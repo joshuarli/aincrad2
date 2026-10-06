@@ -15,6 +15,8 @@ mod apothecary;
 pub use apothecary::{ApothecaryDef, RemedyDef, RemedyKind, MAX_BELT, REMEDY_KINDS};
 mod fare;
 pub use fare::{FareDef, MAX_LAST_MEALS};
+mod labyrinth;
+pub use labyrinth::{Ground, GroundDef, LabyrinthDef, LevelDef};
 pub mod registry;
 pub mod making;
 pub mod runtime;
@@ -102,6 +104,10 @@ pub struct Content {
     pub remedies: Vec<RemedyDef>,
     /// What the shelf, the pack and the belt run on.
     pub apothecary: ApothecaryDef,
+    /// The labyrinths, in source order: at most one to a floor.
+    pub labyrinths: Vec<LabyrinthDef>,
+    /// What the ground of each place is, where anybody has said, in source order.
+    pub grounds: Vec<GroundDef>,
     pub fighting: FightingDef,
     /// The fighting styles, in the order they are tried.
     pub styles: Vec<StyleDef>,
@@ -214,6 +220,8 @@ impl Content {
             pastimes: Vec::new(),
             remedies: Vec::new(),
             apothecary: ApothecaryDef::default(),
+            labyrinths: Vec::new(),
+            grounds: Vec::new(),
             fighting: FightingDef::default(),
             styles: Vec::new(),
             angling: AnglingDef::default(),

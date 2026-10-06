@@ -1,36 +1,59 @@
 // Imported from content cards.
-// Greyback Wolf. Greyback Wolf belongs to the wolf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+// Greyback Wolf. An old wolf gone grey down to the skin, scarred by elf spears and thrown out of no pack because it leads one. It meets the strongest blade first and will not be turned by shouting or firebrands.
 
 world {
     monster "Greyback Wolf" {
         level 16
-        col-min 128
-        col-max 256
-        drop "Mist Wolf Pelt" chance=650 quantity=1
-        drop "Greyback Fang" chance=500 quantity=1
+        col-min 160
+        col-max 250
+        drop "Greyback Fang" chance=600 quantity=1
+        drop "Mist Wolf Pelt" chance=450 quantity=1
     }
 }
 
 battle {
-    cue "spinnerets-raised"
-    cue "web-sheet-bright"
+    cue "greyback-wolf-crouch-deepening"
+    cue "greyback-wolf-haunches-gathering"
+    cue "greyback-wolf-jaws-parting"
 
-    // thrown web sheet
-    ability "web-cast" tags="melee utility pointed natural" {
-        intent "control" "single"
-        phases startup=15 resolve=2 recovery=22
-        cost stamina=10
+    // An old scarred wolf that has stopped circling: it crouches once, deeply, and puts its whole weight through the chest.
+    ability "greyback-wolf-savage-pounce" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=22 resolve=2 recovery=32
+        cost stamina=14
         selector "enemy"
-        effect "apply-status" "netted" ticks=72
-        telegraph at=0 cue="spinnerets-raised" specificity=1
-        telegraph at=9 cue="web-sheet-bright" specificity=3
+        effect "damage" scale=2800 accuracy=-2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=20
+            }
+        }
+        telegraph at=0 cue="greyback-wolf-crouch-deepening" specificity=2
+        telegraph at=14 cue="greyback-wolf-haunches-gathering" specificity=3
         interrupt by="stagger"
+        cooldown 300
+    }
+
+    // Gets its jaws round a forearm or throat and hangs on, shaking, until the blood runs faster than the arm can answer.
+    ability "greyback-wolf-throat-hold" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=26
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=3 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=54
+            }
+        }
+        telegraph at=0 cue="greyback-wolf-jaws-parting" specificity=2
+        interrupt by="stagger"
+        aimable
     }
 
     equipment "greyback-wolf-jaws" slot="jaws" natural=#true {
-        weapon family="wolf-jaws" power=4 channel="pierce" penetration=50 hands=0
-        modifier stat="accuracy" kind="flat" amount=-48
-        grants "web-cast"
+        weapon family="wolf-jaws" power=5 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "greyback-wolf-savage-pounce"
+        grants "greyback-wolf-throat-hold"
     }
 
     equipment "greyback-wolf-hide" slot="hide" natural=#true {
@@ -38,17 +61,17 @@ battle {
             covers "vital" 900
             covers "limb" 700
             protection "slash" 3
-            protection "pierce" 2
-            protection "blunt" 3
+            protection "pierce" 3
+            protection "blunt" 2
         }
     }
 
-    // Watch web cast: its late tell is the safest moment to commit a dodge or counter.
-    species "greyback-wolf" body="quadruped" doctrine="bold" bulk=900 tags="quadruped bruiser" mirrors-monster="Greyback Wolf" {
-        attribute "might" 11
-        attribute "agility" 9
-        attribute "endurance" 9
-        attribute "perception" 9
+    // Do not show it your back when it bleeds: a hurt greyback guards and waits, and its next rush is its worst.
+    species "greyback-wolf" body="quadruped" doctrine="guard-when-low" bulk=850 tags="beast quadruped bruiser" mirrors-monster="Greyback Wolf" {
+        attribute "might" 13
+        attribute "agility" 11
+        attribute "endurance" 11
+        attribute "perception" 11
         attribute "experience" 16
         attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
@@ -59,9 +82,11 @@ battle {
 }
 
 text {
-    term "cue" "spinnerets-raised" "the spider lifting its abdomen"
-    term "cue" "web-sheet-bright" "a pale sheet gathering between the spinnerets"
-    term "ability" "web-cast" "thrown web sheet"
+    term "cue" "greyback-wolf-crouch-deepening" "the grey body crouching impossibly low"
+    term "cue" "greyback-wolf-haunches-gathering" "the scarred haunches gathering at once"
+    term "cue" "greyback-wolf-jaws-parting" "the grey jaws parting without sound"
+    term "ability" "greyback-wolf-savage-pounce" "old wolf's pounce"
+    term "ability" "greyback-wolf-throat-hold" "hold on the throat"
     term "equipment" "greyback-wolf-jaws" "jaws"
     term "species" "greyback-wolf" "greyback wolf" plural="greyback wolves"
 }

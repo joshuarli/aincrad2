@@ -1,62 +1,77 @@
 // Imported from content cards.
-// Storm Hornet. Storm Hornet belongs to the wasp family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.
+// Storm Hornet. A hornet the length of a forearm, dark with the cave's warmth, that guards the nests of the limestone cave. Cutting its right wing from it is the only way to the venom sac, and it never holds still for the cut.
 
 world {
     monster "Storm Hornet" {
         level 12
-        col-min 80
+        col-min 110
         col-max 160
-        drop "Ox Horn" chance=650 quantity=1
-        drop "Taurus Iron Ring" chance=250 quantity=1
+        drop "Windwasp Wing" chance=450 quantity=1
+        drop "Hornet Venom Sac" chance=300 quantity=1
     }
 }
 
 battle {
-    cue "taurus-side-set"
-    cue "taurus-drive-step"
+    cue "storm-hornet-climbing-sunward"
+    cue "storm-hornet-abdomen-curling"
+    cue "storm-hornet-wings-locking"
+    cue "storm-hornet-beating-wings"
 
-    // horned shoulder check
-    ability "taurus-shoulder-check" tags="melee heavy blunt natural" {
+    // Climbs until it is a speck sunward, curls, locks its wings and falls sting first on whoever it circled first.
+    ability "storm-hornet-sky-drop" tags="melee heavy pointed natural" {
         intent "damage" "single"
-        phases startup=22 resolve=2 recovery=31
-        cost stamina=14
+        phases startup=24 resolve=2 recovery=32
+        cost stamina=15
         selector "enemy"
-        effect "damage" scale=2500 accuracy=-1 channel="blunt" {
+        effect "damage" scale=2800 accuracy=-5 channel="pierce" {
             on-hit {
-                effect "push" bands=1
-                effect "apply-status" "off-balance" ticks=30
+                effect "apply-status" "poisoned" ticks=48
             }
         }
-        telegraph at=0 cue="taurus-side-set" specificity=2
-        telegraph at=14 cue="taurus-drive-step" specificity=3
+        telegraph at=0 cue="storm-hornet-climbing-sunward" specificity=1
+        telegraph at=9 cue="storm-hornet-abdomen-curling" specificity=2
+        telegraph at=16 cue="storm-hornet-wings-locking" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        cooldown 300
+        aimable
+    }
+
+    // Hangs loud in the air before someone's face and is gone sideways the instant a blade rises to it.
+    ability "storm-hornet-feint-pass" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "drain" gauge="poise" amount=6
+        telegraph at=0 cue="storm-hornet-beating-wings" specificity=1
+        cooldown 100
     }
 
     equipment "storm-hornet-sting" slot="stinger" natural=#true {
-        weapon family="sting" power=4 channel="pierce" penetration=80 hands=0
-        modifier stat="accuracy" kind="flat" amount=-47
-        grants "taurus-shoulder-check"
+        weapon family="sting" power=5 channel="pierce" penetration=300 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "storm-hornet-sky-drop"
+        grants "storm-hornet-feint-pass"
     }
 
     equipment "storm-hornet-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 2
-            protection "pierce" 2
+            protection "slash" 4
+            protection "pierce" 5
             protection "blunt" 2
         }
     }
 
-    // Watch taurus shoulder check: its late tell is the safest moment to commit a dodge or counter.
-    species "storm-hornet" body="insect" doctrine="cautious" bulk=500 tags="insect ambusher" mirrors-monster="Storm Hornet" {
+    // The climb is the question and the wings are the answer: locked flat means the drop is coming, still beating means only a feint.
+    species "storm-hornet" body="insect" doctrine="duelist" bulk=400 tags="insect elite" mirrors-monster="Storm Hornet" {
         attribute "might" 9
-        attribute "agility" 11
-        attribute "endurance" 9
-        attribute "perception" 10
+        attribute "agility" 14
+        attribute "endurance" 8
+        attribute "perception" 12
         attribute "experience" 12
-        attribute "will" 9
+        attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
         natural "storm-hornet-sting"
         natural "storm-hornet-hide"
@@ -65,9 +80,12 @@ battle {
 }
 
 text {
-    term "cue" "taurus-side-set" "one horned shoulder turning forward"
-    term "cue" "taurus-drive-step" "the rear hoof digging in for a driving step"
-    term "ability" "taurus-shoulder-check" "horned shoulder check"
-    term "equipment" "storm-hornet-sting" "stinger"
+    term "cue" "storm-hornet-climbing-sunward" "the hornet climbing toward the sun"
+    term "cue" "storm-hornet-abdomen-curling" "the abdomen curling under at the top of the climb"
+    term "cue" "storm-hornet-wings-locking" "the wings locking flat for the drop"
+    term "cue" "storm-hornet-beating-wings" "the wings beating loud and holding still"
+    term "ability" "storm-hornet-sky-drop" "sunward drop"
+    term "ability" "storm-hornet-feint-pass" "feint pass"
+    term "equipment" "storm-hornet-sting" "heavy sting"
     term "species" "storm-hornet" "storm hornet" plural="storm hornets"
 }

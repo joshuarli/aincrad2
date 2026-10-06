@@ -1,0 +1,191 @@
+// Imported from content cards.
+// Nephila Regina, the field boss of floor 3, whose fall opens the way into its labyrinth. The queen of the Spider Glade's broods, a spider the size of a cart who has ruled the low cave for longer than the elves have fought over it. She keeps her silk chambers full of young and her spinnerets working day and night, and the glade's quiet is her doing.
+
+world {
+    pattern "Silk and Patience" {
+    }
+
+    pattern "The Brood Answers" {
+    }
+
+    pattern "The Queen's Descent" {
+    }
+
+    boss "Nephila Regina" {
+        location "Queen Spider Cave"
+        sentinel "Brood Spider"
+        reward "Regina Fang Blade"
+        recommended-power 3040
+        xp 2000
+        col 12160
+        raid-min-level 17
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Silk and Patience" hp=1760
+        phase 2 below-hp=450 pattern="The Brood Answers" hp=1440
+    }
+}
+
+battle {
+    cue "nephila-regina-spinnerets-working"
+    cue "nephila-regina-sheet-spreading"
+    cue "nephila-regina-rearing-up"
+    cue "nephila-regina-fangs-parting"
+    cue "nephila-regina-abdomen-drumming"
+    cue "nephila-regina-cave-shivering"
+
+    // Combs a whole white sheet of silk out between her hind legs and flings it over the front rank, where it tightens as it dries.
+    ability "nephila-regina-silk-casting" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=26
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=4 channel="slash" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=44
+            }
+        }
+        telegraph at=0 cue="nephila-regina-spinnerets-working" specificity=2
+        telegraph at=10 cue="nephila-regina-sheet-spreading" specificity=3
+        interrupt by="stagger"
+    }
+
+    // Rears half her height above the raid and comes straight down, driving both black fangs through whatever did not move.
+    ability "nephila-regina-queen-bite" tags="melee heavy pointed natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=34
+        cost stamina=15
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-2 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=60
+            }
+        }
+        telegraph at=0 cue="nephila-regina-rearing-up" specificity=1
+        telegraph at=16 cue="nephila-regina-fangs-parting" specificity=3
+        interrupt by="stagger"
+        cooldown 320
+        aimable
+    }
+
+    // Drums her abdomen on the cave floor until the stone shivers, and the brood chambers answer with legs.
+    ability "nephila-regina-brood-tremor" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=24 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=2600 accuracy=-4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "staggered" ticks=30
+            }
+        }
+        telegraph at=0 cue="nephila-regina-abdomen-drumming" specificity=2
+        telegraph at=15 cue="nephila-regina-cave-shivering" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+    }
+
+    // Rears exactly as for the killing bite and checks herself at the top, dropping back down while the shields are still raised.
+    ability "nephila-regina-false-plunge" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=26
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1500 channel="pierce"
+        telegraph at=0 cue="nephila-regina-rearing-up" specificity=1
+        interrupt by="stagger"
+    }
+
+    // Sets her abdomen drumming as if to wake the cave, then stills it and turns aside with no silk cast.
+    ability "nephila-regina-false-weave" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=24
+        cost stamina=12
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=2 channel="slash"
+        telegraph at=0 cue="nephila-regina-abdomen-drumming" specificity=2
+        interrupt by="stagger"
+    }
+
+    equipment "nephila-regina-fangs" slot="jaws" natural=#true {
+        weapon family="mandible" power=6 channel="pierce" penetration=320 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "nephila-regina-silk-casting"
+        grants "nephila-regina-queen-bite"
+        grants "nephila-regina-brood-tremor"
+        grants "nephila-regina-false-plunge"
+        grants "nephila-regina-false-weave"
+    }
+
+    equipment "nephila-regina-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 5
+            protection "pierce" 6
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    // Ruin her spinnerets early and half her war is gone: without silk she cannot bind you, and an unbound raid can face fangs.
+    species "nephila-regina" body="spider" doctrine="opportunist" bulk=4200 tags="spider boss fieldboss" {
+        attribute "might" 13
+        attribute "agility" 17
+        attribute "endurance" 14
+        attribute "perception" 16
+        attribute "experience" 19
+        attribute "will" 12
+        gauges "blood" "stamina" "shock" "poise"
+        scale "vitality" 3508
+        scale "blood" 2631
+        scale "shock" 1754
+        scale "poise" 1754
+        natural "nephila-regina-fangs"
+        natural "nephila-regina-hide"
+        ability "advance"
+    }
+
+    // Holds the webbed rear of the cave and casts silk over the front rank, biting only what the silk has slowed.
+    doctrine "nephila-regina-phase-1" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="nephila-regina-queen-bite" target="highest(threat)"
+        rule do="nephila-regina-silk-casting" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=400 mobility=300 idle=10
+        boldness 1000
+    }
+
+    // Drums the brood out of the side chambers and fights quickened among them, striking past her young at whoever leads.
+    doctrine "nephila-regina-phase-2" {
+        rule do="advance" target="nearest" when="not(in-range(engaged))"
+        rule do="nephila-regina-queen-bite" target="highest(threat)"
+        rule do="nephila-regina-brood-tremor" target="highest(threat)"
+        rule do="tag:basic" target="highest(threat)"
+        utility damage=1000 defense=200 mobility=300 idle=10
+        boldness 1000
+    }
+
+    boss mirrors-boss="Nephila Regina" species="nephila-regina" sentinel="brood-spider" {
+        phase below=1000 doctrine="nephila-regina-phase-1"
+        phase below=450 doctrine="nephila-regina-phase-2" adds=1 per=3 status="hasted"
+        pattern "Silk and Patience" tag="silk-and-patience"
+        pattern "The Brood Answers" tag="the-brood-answers"
+        pattern "The Queen's Descent" tag="the-queens-descent"
+    }
+}
+
+text {
+    term "cue" "nephila-regina-spinnerets-working" "the great spinnerets working visibly"
+    term "cue" "nephila-regina-sheet-spreading" "a white sheet spreading between her legs"
+    term "cue" "nephila-regina-rearing-up" "the queen rearing half her height"
+    term "cue" "nephila-regina-fangs-parting" "the black fangs parting overhead"
+    term "cue" "nephila-regina-abdomen-drumming" "her abdomen drumming on the cave floor"
+    term "cue" "nephila-regina-cave-shivering" "the whole cave floor shivering"
+    term "ability" "nephila-regina-silk-casting" "cast of queen silk"
+    term "ability" "nephila-regina-queen-bite" "the queen's bite"
+    term "ability" "nephila-regina-brood-tremor" "tremor that wakes the brood"
+    term "ability" "nephila-regina-false-plunge" "feinted plunge"
+    term "ability" "nephila-regina-false-weave" "feinted weaving"
+    term "equipment" "nephila-regina-fangs" "fangs"
+    term "species" "nephila-regina" "nephila regina" plural="nephila reginas"
+}

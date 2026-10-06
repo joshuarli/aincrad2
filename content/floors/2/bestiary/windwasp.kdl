@@ -1,60 +1,79 @@
 // Imported from content cards.
-// Windwasp. Windwasp belongs to the wasp family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.
+// Windwasp. A dust-coloured wasp no longer than a thumb, that hunts the lee side of moving herds. Anglers prize its grubs for bait, and every herder on the pasture has been stung in the ankle learning where they nest.
 
 world {
     monster "Windwasp" {
         level 10
-        col-min 80
-        col-max 160
-        drop "Ox Horn" chance=650 quantity=1
-        drop "Hornet Venom Sac" chance=250 quantity=1
+        col-min 90
+        col-max 130
+        drop "Windwasp Wing" chance=600 quantity=1
     }
 }
 
 battle {
-    cue "ring-drawn-back"
-    cue "ring-arm-straight"
+    cue "windwasp-swinging-low"
+    cue "windwasp-rising-through-dust"
+    cue "windwasp-wings-folding"
 
-    // thrown iron ring
-    ability "ring-hurl" tags="melee skill blunt natural" {
+    // Skims the grass to the lee side and puts its sting into whatever leg or ankle it finds there.
+    ability "windwasp-side-sting" tags="melee aimed pointed natural" {
         intent "damage" "single"
-        phases startup=15 resolve=1 recovery=22
-        cost stamina=10
+        phases startup=9 resolve=1 recovery=16
+        cost stamina=6
         selector "enemy"
-        effect "damage" scale=1450 accuracy=5 channel="blunt" {
+        effect "damage" scale=1000 accuracy=5 channel="pierce" {
             on-hit {
-                effect "drain" gauge="poise" amount=80
+                effect "apply-status" "poisoned" ticks=12
             }
         }
-        telegraph at=0 cue="ring-drawn-back" specificity=2
-        telegraph at=9 cue="ring-arm-straight" specificity=3
+        telegraph at=0 cue="windwasp-swinging-low" specificity=1
         interrupt by="stagger"
+        cooldown 60
+        aimable
+    }
+
+    // Rises through the dust the herd kicks up and darts headlong at whoever breathes hardest, folding its wings at the last breath.
+    ability "windwasp-dust-dart" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=13 resolve=1 recovery=22
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1400 accuracy=10 channel="pierce" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=10
+            }
+        }
+        telegraph at=0 cue="windwasp-rising-through-dust" specificity=1
+        telegraph at=7 cue="windwasp-wings-folding" specificity=2
+        interrupt by="stagger"
+        cooldown 140
     }
 
     equipment "windwasp-sting" slot="stinger" natural=#true {
-        weapon family="sting" power=4 channel="pierce" penetration=80 hands=0
-        modifier stat="accuracy" kind="flat" amount=-47
-        grants "ring-hurl"
+        weapon family="sting" power=3 channel="pierce" penetration=200 hands=0
+        modifier stat="accuracy" kind="flat" amount=-45
+        grants "windwasp-side-sting"
+        grants "windwasp-dust-dart"
     }
 
     equipment "windwasp-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 2
-            protection "pierce" 2
-            protection "blunt" 2
+            protection "slash" 3
+            protection "pierce" 4
+            protection "blunt" 1
         }
     }
 
-    // Watch ring hurl: its late tell is the safest moment to commit a dodge or counter.
-    species "windwasp" body="insect" doctrine="bold" bulk=500 tags="insect swarm" mirrors-monster="Windwasp" {
-        attribute "might" 9
-        attribute "agility" 9
-        attribute "endurance" 9
-        attribute "perception" 9
+    // Watch the lee side at knee height, not the sky: the low swing along the grass is the sting, and only the folded wings mean the headlong dart.
+    species "windwasp" body="insect" doctrine="mob" bulk=300 tags="insect swarm" mirrors-monster="Windwasp" {
+        attribute "might" 6
+        attribute "agility" 13
+        attribute "endurance" 5
+        attribute "perception" 11
         attribute "experience" 10
-        attribute "will" 9
+        attribute "will" 6
         gauges "blood" "stamina" "shock" "poise"
         natural "windwasp-sting"
         natural "windwasp-hide"
@@ -63,9 +82,11 @@ battle {
 }
 
 text {
-    term "cue" "ring-drawn-back" "an iron ring drawn beside the ear"
-    term "cue" "ring-arm-straight" "the throwing arm straightening toward the target"
-    term "ability" "ring-hurl" "thrown iron ring"
-    term "equipment" "windwasp-sting" "stinger"
+    term "cue" "windwasp-swinging-low" "the wasp swinging low along the ground"
+    term "cue" "windwasp-rising-through-dust" "the wasp rising straight through blown dust"
+    term "cue" "windwasp-wings-folding" "the wings folding flat for an instant"
+    term "ability" "windwasp-side-sting" "lee-side sting"
+    term "ability" "windwasp-dust-dart" "dust dart"
+    term "equipment" "windwasp-sting" "thin sting"
     term "species" "windwasp" "windwasp" plural="windwasps"
 }

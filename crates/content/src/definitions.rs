@@ -142,8 +142,9 @@ spelled!(
 definition!(
     /// What a fear is of: `what` says it in words, and the rest is what in a world sets it
     /// off. `creatures` are tags a kind of creature carries in a fight; `places` are kinds
-    /// of place. A fear with neither is of something no world holds yet.
-    FearedDef { what:String, creatures:Vec<String>, places:Vec<LocationKind> });
+    /// of place and `ground` what the ground of a place may be. A fear with none of the
+    /// three is of something no world holds yet.
+    FearedDef { what:String, creatures:Vec<String>, places:Vec<LocationKind>, ground:Vec<crate::Ground> });
 /// What a trait is a trait about, where it is about one thing. A knack names the build
 /// node of the battle pack its holder fights with, at the level the knack is held.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]

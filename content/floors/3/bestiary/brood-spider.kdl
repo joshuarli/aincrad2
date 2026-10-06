@@ -1,61 +1,74 @@
 // Imported from content cards.
-// Brood Spider. Brood Spider belongs to the spider family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+// Brood Spider. The queen's young, hatched in clutches of hundreds in the silk chambers under the glade and the cave. One is no bigger than a thumbnail and no trouble; the trouble is that there is never one.
 
 world {
     monster "Brood Spider" {
         level 15
         col-min 128
-        col-max 256
-        drop "Greyback Fang" chance=650 quantity=1
+        col-max 200
+        drop "Glassweb Silk" chance=550 quantity=1
         drop "Spider Venom Sac" chance=250 quantity=1
     }
 }
 
 battle {
-    cue "root-hauls-free"
-    cue "root-overhead"
+    cue "brood-spider-litter-stirring"
+    cue "brood-spider-ground-darkening"
+    cue "brood-spider-legs-rising"
 
-    // root hammer
-    ability "root-hammer" tags="melee heavy blunt natural" {
+    // Comes up out of the litter with the rest of the clutch, each one biting once at whatever ankle is nearest.
+    ability "brood-spider-swarm-bite" tags="melee basic pointed natural" {
         intent "damage" "single"
-        phases startup=25 resolve=3 recovery=37
-        cost stamina=15
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=5
+        overdraw
         selector "enemy"
-        effect "damage" scale=2750 accuracy=-4 channel="blunt" {
+        effect "damage" scale=1000 accuracy=5 channel="pierce"
+        telegraph at=0 cue="brood-spider-litter-stirring" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The whole clutch climbs at once, up boots and greaves, biting wherever cloth gives under the weight of them.
+    ability "brood-spider-overrun" tags="melee area pointed natural" {
+        intent "damage" "area"
+        phases startup=20 resolve=3 recovery=34
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1200 accuracy=-4 channel="pierce" {
             on-hit {
-                effect "drain" gauge="poise" amount=170
+                effect "apply-status" "slowed" ticks=27
             }
         }
-        telegraph at=0 cue="root-hauls-free" specificity=1
-        telegraph at=16 cue="root-overhead" specificity=3
+        telegraph at=0 cue="brood-spider-ground-darkening" specificity=1
+        telegraph at=12 cue="brood-spider-legs-rising" specificity=2
         interrupt by="stagger"
-        cooldown 400
+        cooldown 300
     }
 
     equipment "brood-spider-fangs" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=60 hands=0
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "root-hammer"
+        weapon family="mandible" power=3 channel="pierce" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "brood-spider-swarm-bite"
+        grants "brood-spider-overrun"
     }
 
     equipment "brood-spider-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 3
+            protection "slash" 1
             protection "pierce" 2
-            protection "blunt" 3
         }
     }
 
-    // Watch root hammer: its late tell is the safest moment to commit a dodge or counter.
-    species "brood-spider" body="spider" doctrine="bold" bulk=500 tags="spider swarm" mirrors-monster="Brood Spider" {
-        attribute "might" 9
-        attribute "agility" 9
-        attribute "endurance" 9
+    // If the leaf litter moves with no wind, do not stop to look: keep walking and shake your boots out at the treeline.
+    species "brood-spider" body="spider" doctrine="bold" bulk=350 tags="spider fodder" mirrors-monster="Brood Spider" {
+        attribute "might" 6
+        attribute "agility" 12
+        attribute "endurance" 4
         attribute "perception" 9
         attribute "experience" 15
-        attribute "will" 9
+        attribute "will" 4
         gauges "blood" "stamina" "shock" "poise"
         natural "brood-spider-fangs"
         natural "brood-spider-hide"
@@ -64,9 +77,11 @@ battle {
 }
 
 text {
-    term "cue" "root-hauls-free" "a heavy root pulling free of the earth"
-    term "cue" "root-overhead" "the root lifting overhead like a club"
-    term "ability" "root-hammer" "root hammer"
+    term "cue" "brood-spider-litter-stirring" "the leaf litter stirring underfoot"
+    term "cue" "brood-spider-ground-darkening" "the ground darkening with young spiders"
+    term "cue" "brood-spider-legs-rising" "a hundred legs rising at once"
+    term "ability" "brood-spider-swarm-bite" "swarming bite"
+    term "ability" "brood-spider-overrun" "clutch overrun"
     term "equipment" "brood-spider-fangs" "fangs"
     term "species" "brood-spider" "brood spider" plural="brood spiders"
 }

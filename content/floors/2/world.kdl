@@ -34,7 +34,7 @@ location "Taran" {
     tavern-session 1260 1380
 }
 
-// Knee-high yellow grass with no cover from a charging herd.
+// Knee-high yellow grass runs unbroken to a shallow tarn, with wild leek and rye along its rim. From the low rise at its far edge a herder can count every head in the herds below.
 location "South Pasture" {
     kind "field"
     safe #false
@@ -47,7 +47,7 @@ location "South Pasture" {
     encounter-table "South Pasture"
 }
 
-// A long ledge where the wind blows dust straight across the path.
+// A long mountain ledge where dust blows straight across the path and juniper clings flat to the rock. Below the outer edge the cut falls away far enough that goats cross single file on the wall side.
 location "Windcut Shelf" {
     kind "field"
     safe #false
@@ -60,20 +60,20 @@ location "Windcut Shelf" {
     encounter-table "Windcut Shelf"
 }
 
-// A dry cut between mesas, littered with loose red stone.
+// A dry cut between two mesas floored with loose red stone that slides underfoot. A spring pool gathers at its narrow end, with rock cress growing in the damp around it.
 location "Redstone Gully" {
     kind "field"
     safe #false
     level-min 11
     level-max 14
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Redstone Gully"
 }
 
-// Broad grazing ground below the labyrinth mesa.
+// Broad grazing ground under the labyrinth mesa, thick with clover and puffballs after rain. The herds drift across it in the open, with nowhere to hide from what comes down from the rocks.
 location "North Table" {
     kind "field"
     safe #false
@@ -86,20 +86,20 @@ location "North Table" {
     encounter-table "North Table"
 }
 
-// A shallow limestone cave warmed by dense hornet nests.
+// A shallow limestone hollow whose inner walls are covered in layered hornet nests that warm the air. The humming is heard before the mouth is seen, and the floor is littered with chewed bone and wax.
 location "Hornet Cave" {
     kind "field"
     safe #false
     level-min 13
     level-max 15
     inn-price 0
-    encounters-per-hour 4
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Hornet Cave"
 }
 
-// A trampled hollow behind a split boulder, marked by broken horns.
+// A trampled hollow behind a split boulder, its edges strewn with broken horns. A stone basin holds water in the shade, beside a herders' grain chest bound with iron.
 location "Bullbous Den" {
     kind "field"
     safe #false
@@ -107,23 +107,88 @@ location "Bullbous Den" {
     level-max 15
     hidden #true
     inn-price 0
-    encounters-per-hour 1
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Bullbous Den"
 }
 
-// Blue-veined ramps and chambers built at the scale of horned giants.
+// A wide ramp of blue-veined stone rises straight from the cave mouth into the mesa heart, broad enough for a yoke of oxen. Wind pours down it all day, carrying dust and the far lowing of the herds below.
 location "Lapis Labyrinth" {
     kind "labyrinth"
     safe #false
-    level-min 15
+    level-min 13
+    level-max 14
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Lapis Labyrinth"
+}
+
+// A narrower blue ramp switchbacks up the mesa flank, its outer edge open to four hundred feet of air. The stone hums underfoot when the wind gusts, and blue veins glitter where boots have worn them smooth.
+location "Blue Ramp Approach" {
+    kind "labyrinth"
+    safe #false
+    level-min 13
     level-max 15
     inn-price 0
-    encounters-per-hour 4
-    spawn-pool 60
-    respawn-per-hour 15
-    encounter-table "Lapis Labyrinth"
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Blue Ramp Approach"
+}
+
+// A long gallery lined with paired horns set into the walls like the ribs of some great beast. The air hangs still and close here, and every footstep comes back doubled from the stone.
+location "Horned Gallery" {
+    kind "labyrinth"
+    safe #false
+    level-min 14
+    level-max 15
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Horned Gallery"
+}
+
+// A vertical shaft cut through the mesa cap lets the sky in, with stairs winding round its walls past juniper roots. Gusts climb the shaft without warning and throw dust across the steps, so the edge rail is polished by gripping hands.
+location "Wind Shaft Stairs" {
+    kind "labyrinth"
+    safe #false
+    level-min 14
+    level-max 16
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Wind Shaft Stairs"
+}
+
+// A round court strewn with thrown iron rings half buried in red dust, ringed by low pillars scored with horn grooves. The wind moves in circles here, lifting dust devils that cross and recross the floor.
+location "Ring Court" {
+    kind "labyrinth"
+    safe #false
+    level-min 15
+    level-max 16
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Ring Court"
+}
+
+// A steep stair of dark blue stone climbs between tall pillars toward the throne hall, the veins in the walls running thick as ropes. The air thins and cools near the top, and the hoof-scored floor rings like a bell under iron.
+location "Throne Approach" {
+    kind "labyrinth"
+    safe #false
+    level-min 15
+    level-max 16
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Throne Approach"
 }
 
 // A round hall of pillars and deep hoof-scored grooves.
@@ -202,7 +267,7 @@ edge "floor-2-route-7" {
     encounter-rate 0
 }
 
-edge "floor-2-route-8" {
+edge "floor-2-labyrinth-door" {
     from "Hornet Cave"
     to "Lapis Labyrinth"
     minutes 40
@@ -210,11 +275,51 @@ edge "floor-2-route-8" {
     encounter-rate 0
 }
 
-edge "floor-2-route-9" {
-    from "Lapis Labyrinth"
-    to "Taurus Throne"
+edge "floor-2-level-1-stair" {
+    from "Blue Ramp Approach"
+    to "Lapis Labyrinth"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-2-level-2-stair" {
+    from "Blue Ramp Approach"
+    to "Horned Gallery"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-2-level-3-stair" {
+    from "Horned Gallery"
+    to "Wind Shaft Stairs"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-2-level-4-stair" {
+    from "Ring Court"
+    to "Wind Shaft Stairs"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-2-level-5-stair" {
+    from "Ring Court"
+    to "Throne Approach"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-2-level-6-stair" {
+    from "Taurus Throne"
+    to "Throne Approach"
     minutes 45
-    hidden #false
+    hidden #true
     encounter-rate 0
 }
 
@@ -235,6 +340,13 @@ vendor "urbus-smith" {
     stock "Redstone Spear" price=276
     stock "Ur Broadblade" price=288
     stock "Taurus Pick" price=300
+    stock "Mesa Plain Sword" price=270
+    stock "Mesa Plain Curved Sword" price=276
+    stock "Mesa Plain Knife" price=240
+    stock "Mesa Plain Greataxe" price=300
+    stock "Mesa Plain Staff" price=252
+    stock "Mesa Plain Halberd" price=288
+    stock "Mesa Plain Hammer" price=264
 }
 
 vendor "urbus-armorer" {
@@ -245,6 +357,8 @@ vendor "urbus-armorer" {
     stock "Taurus Mail Sleeves" price=985
     stock "Redstone Greaves" price=1082
     stock "Mesa Guard" price=1180
+    stock "Mesa Hide Bracers" price=840
+    stock "Mesa Plain Leggings" price=900
 }
 
 vendor "urbus-general" {
@@ -258,61 +372,137 @@ vendor "urbus-apothecary" {
     smith #false
     stock "Sting Salve" price=160
     stock "Wind Tonic" price=200
+    stock "Rye Field Bind" price=140
+    stock "Mesa Slow Draught" price=220
+    stock "Hornet Smoke" price=140
+    stock "Windwasp Snare" price=180
 }
 
 encounter-table "South Pasture" {
-    group "Trembling Ox" count=1 weight=2
-    group "Trembling Ox" count=2 weight=1
-    group "Rocky Cow" count=1 weight=1
-    group "Rocky Cow" count=2 weight=1
-    group "Mesa Goat" count=1 weight=1
-    group "Mesa Goat" count=2 weight=1
+    group "Rocky Cow" count=2 weight=20
+    group "Rocky Cow" count=3 weight=13
+    group "Rocky Cow" count=4 weight=6
+    group "Trembling Ox" count=2 weight=17
+    group "Trembling Ox" count=3 weight=11
+    group "Trembling Ox" count=4 weight=5
+    group "Windwasp" count=2 weight=12
+    group "Windwasp" count=3 weight=8
+    group "Windwasp" count=4 weight=4
 }
 
 encounter-table "Windcut Shelf" {
-    group "Windwasp" count=1 weight=1
-    group "Windwasp" count=2 weight=1
-    group "Windwasp" count=3 weight=1
-    group "Storm Hornet" count=1 weight=1
-    group "Storm Hornet" count=2 weight=1
+    group "Trembling Ox" count=1 weight=15
+    group "Trembling Ox" count=2 weight=10
+    group "Trembling Ox" count=3 weight=5
+    group "Mesa Goat" count=2 weight=20
+    group "Mesa Goat" count=3 weight=13
+    group "Mesa Goat" count=4 weight=6
+    group "Windwasp" count=1 weight=15
+    group "Windwasp" count=2 weight=10
+    group "Windwasp" count=3 weight=5
 }
 
 encounter-table "Redstone Gully" {
-    group "Trembling Ox" count=1 weight=2
-    group "Trembling Ox" count=2 weight=1
-    group "Rocky Cow" count=1 weight=1
-    group "Rocky Cow" count=2 weight=1
-    group "Mesa Goat" count=1 weight=1
-    group "Mesa Goat" count=2 weight=1
+    group "Jagged Worm" count=1 weight=20
+    group "Jagged Worm" count=2 weight=10
+    group "Lesser Taurus Striker" count=1 weight=17
+    group "Lesser Taurus Striker" count=2 weight=11
+    group "Lesser Taurus Striker" count=3 weight=5
+    group "Redstone Burrower" count=1 weight=23
+    group "Redstone Burrower" count=2 weight=11
 }
 
 encounter-table "North Table" {
-    group "Windwasp" count=1 weight=1
-    group "Windwasp" count=2 weight=1
-    group "Windwasp" count=3 weight=1
-    group "Storm Hornet" count=1 weight=1
-    group "Storm Hornet" count=2 weight=1
-    group "Jagged Worm" count=1 weight=1
-    group "Jagged Worm" count=2 weight=1
+    group "Storm Hornet" count=2 weight=15
+    group "Storm Hornet" count=3 weight=10
+    group "Storm Hornet" count=4 weight=5
+    group "Taurus Ringhurler" count=1 weight=23
+    group "Taurus Ringhurler" count=2 weight=11
+    group "Crag Bull" count=1 weight=23
+    group "Crag Bull" count=2 weight=11
 }
 
 encounter-table "Hornet Cave" {
-    group "Lesser Taurus Striker" count=1 weight=2
-    group "Lesser Taurus Striker" count=2 weight=1
-    group "Taurus Ringhurler" count=1 weight=1
-    group "Taurus Ringhurler" count=2 weight=1
-    group "Taurus Ironguard" count=1 weight=1
-    group "Taurus Ironguard" count=2 weight=1
+    group "Storm Hornet" count=1 weight=26
+    group "Storm Hornet" count=2 weight=13
+    group "Storm Hornet" count=3 weight=40
+    group "Storm Hornet" count=4 weight=20
 }
 
 encounter-table "Bullbous Den" {
-    group "Bullbous Bow" count=1 weight=1
+    group "Trembling Ox" count=2 weight=15
+    group "Trembling Ox" count=3 weight=10
+    group "Trembling Ox" count=4 weight=5
+    group "Mesa Goat" count=2 weight=15
+    group "Mesa Goat" count=3 weight=10
+    group "Mesa Goat" count=4 weight=5
+    group "Crag Bull" count=1 weight=20
+    group "Crag Bull" count=2 weight=13
+    group "Crag Bull" count=3 weight=6
 }
 
 encounter-table "Lapis Labyrinth" {
-    group "Jagged Worm" count=1 weight=2
-    group "Jagged Worm" count=2 weight=1
-    group "Redstone Burrower" count=1 weight=1
-    group "Redstone Burrower" count=2 weight=1
+    group "Lesser Taurus Striker" count=1 weight=25
+    group "Lesser Taurus Striker" count=2 weight=16
+    group "Lesser Taurus Striker" count=3 weight=8
+    group "Taurus Ringhurler" count=1 weight=20
+    group "Taurus Ringhurler" count=2 weight=10
+    group "Crag Bull" count=1 weight=13
+    group "Crag Bull" count=2 weight=6
+}
+
+encounter-table "Blue Ramp Approach" {
+    group "Lesser Taurus Striker" count=2 weight=20
+    group "Lesser Taurus Striker" count=3 weight=13
+    group "Lesser Taurus Striker" count=4 weight=6
+    group "Taurus Ironguard" count=1 weight=23
+    group "Taurus Ironguard" count=2 weight=11
+    group "Crag Bull" count=1 weight=12
+    group "Crag Bull" count=2 weight=8
+    group "Crag Bull" count=3 weight=4
+}
+
+encounter-table "Horned Gallery" {
+    group "Taurus Ringhurler" count=2 weight=30
+    group "Taurus Ringhurler" count=3 weight=15
+    group "Taurus Ironguard" count=1 weight=17
+    group "Taurus Ironguard" count=2 weight=11
+    group "Taurus Ironguard" count=3 weight=5
+    group "Crag Bull" count=2 weight=10
+    group "Crag Bull" count=3 weight=6
+    group "Crag Bull" count=4 weight=3
+}
+
+encounter-table "Wind Shaft Stairs" {
+    group "Taurus Ironguard" count=1 weight=23
+    group "Taurus Ironguard" count=2 weight=11
+    group "Lapis Winder" count=1 weight=20
+    group "Lapis Winder" count=2 weight=13
+    group "Lapis Winder" count=3 weight=6
+    group "Vein Tender" count=1 weight=16
+    group "Vein Tender" count=2 weight=8
+}
+
+encounter-table "Ring Court" {
+    group "Taurus Ringhurler" count=1 weight=15
+    group "Taurus Ringhurler" count=2 weight=10
+    group "Taurus Ringhurler" count=3 weight=5
+    group "Lapis Winder" count=2 weight=20
+    group "Lapis Winder" count=3 weight=13
+    group "Lapis Winder" count=4 weight=6
+    group "Vein Tender" count=1 weight=15
+    group "Vein Tender" count=2 weight=10
+    group "Vein Tender" count=3 weight=5
+}
+
+encounter-table "Throne Approach" {
+    group "Taurus Ironguard" count=2 weight=20
+    group "Taurus Ironguard" count=3 weight=10
+    group "Crag Bull" count=1 weight=13
+    group "Crag Bull" count=2 weight=6
+    group "Lapis Winder" count=1 weight=16
+    group "Lapis Winder" count=2 weight=8
+    group "Vein Tender" count=2 weight=16
+    group "Vein Tender" count=3 weight=8
 }
 

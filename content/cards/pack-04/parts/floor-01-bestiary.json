@@ -1,0 +1,807 @@
+{
+ "part": "floor-01-bestiary",
+ "cards": [
+  {
+   "card": "boss",
+   "id": "rusk-the-chain-captain",
+   "title": "Rusk the Chain Captain",
+   "floor": 1,
+   "room": "town-watch-beat",
+   "creature": {
+    "id": "rusk-the-chain-captain",
+    "name": "Rusk the Chain Captain",
+    "plural": "Chain Captains",
+    "floor": 1,
+    "zones": [
+     "town-watch-beat"
+    ],
+    "level": 10,
+    "role": "field-boss",
+    "body": "humanoid",
+    "bulk": 2400,
+    "attributes": {
+     "might": 17,
+     "agility": 11,
+     "endurance": 14,
+     "perception": 12,
+     "will": 15,
+     "experience": 10
+    },
+    "natural_weapons": [
+     {
+      "id": "rusk-the-chain-captain-notched-sword",
+      "name": "notched sword",
+      "type": "sword",
+      "power": 7,
+      "channel": "slash",
+      "accuracy": 0,
+      "penetration": 200
+     },
+     {
+      "id": "rusk-the-chain-captain-weighted-chain",
+      "name": "weighted chain",
+      "type": "mace",
+      "power": 5,
+      "channel": "blunt",
+      "accuracy": -5,
+      "penetration": 100
+     }
+    ],
+    "wears": [
+     "sentinel-plate"
+    ],
+    "hide": null,
+    "moves": [
+     "rusk-the-chain-captain-chain-drag-cut",
+     "rusk-the-chain-captain-hook-and-haul",
+     "rusk-the-chain-captain-low-sweep",
+     "rusk-the-chain-captain-shoulder-barge",
+     "rusk-the-chain-captain-feigned-haul"
+    ],
+    "behavior": {
+     "doctrine": "captain",
+     "boldness": 850,
+     "retreat_below": 0,
+     "focus": "threat",
+     "notes": "Holds the middle of the patrol yard and calls his sentinels only when bloodied. He turns on whoever breaks his line and will not chase beyond the yard wall."
+    },
+    "group_min": 1,
+    "group_max": 1,
+    "resists": [
+     {
+      "channel": "slash",
+      "share": 200
+     }
+    ],
+    "weak_to": [
+     {
+      "channel": "fire",
+      "share": 250
+     }
+    ],
+    "breakable": [
+     {
+      "part": "left-arm",
+      "drop": null,
+      "disables": [
+       "rusk-the-chain-captain-hook-and-haul"
+      ]
+     }
+    ],
+    "drops": [],
+    "col_min": 0,
+    "col_max": 0,
+    "world": {
+     "hp": 1680,
+     "attack": 0,
+     "defense": 0
+    },
+    "lore": "Rusk was a watch sergeant who kept his chains when the kobolds took the beat, and now drills them in the old patrol yard with the same calls. He fights with a cut sword in one hand and a weighted watch-chain in the other, and answers every rush with the chain first.",
+    "tell": "When the chain goes slack across his front he means to cut, and when it swings wide he means to haul: watch the chain, not the sword.",
+    "verbs": [
+     "hewed",
+     "dragged",
+     "felled"
+    ]
+   },
+   "phases": [
+    {
+     "below": 1000,
+     "pattern": "Chain Line",
+     "moves": [
+      "rusk-the-chain-captain-chain-drag-cut",
+      "rusk-the-chain-captain-low-sweep"
+     ],
+     "adds": null,
+     "status": null,
+     "behavior": "Stands his ground behind the swinging chain and trades cut for cut with whoever faces him."
+    },
+    {
+     "below": 450,
+     "pattern": "Slack Chain",
+     "moves": [
+      "rusk-the-chain-captain-hook-and-haul",
+      "rusk-the-chain-captain-shoulder-barge",
+      "rusk-the-chain-captain-low-sweep"
+     ],
+     "adds": {
+      "monster": "ruin-kobold-sentinel",
+      "count": 1,
+      "per_raiders": 4
+     },
+     "status": "braced",
+     "behavior": "Gives ground toward the yard gate, hauls fighters off their feet and lets his sentinels close round them."
+    }
+   ],
+   "rumor": {
+    "phase": 1,
+    "believed": "High Call",
+    "moves": [
+     "rusk-the-chain-captain-feigned-haul"
+    ]
+   },
+   "reward": "rusk-sigil-blade",
+   "recommended_party": 8,
+   "recommended_level": 10
+  },
+  {
+   "card": "monster",
+   "id": "gutter-mastiff",
+   "name": "Gutter Mastiff",
+   "plural": "Gutter Mastiffs",
+   "floor": 1,
+   "zones": [
+    "town-watch-beat"
+   ],
+   "level": 11,
+   "role": "pack-hunter",
+   "body": "quadruped",
+   "bulk": 750,
+   "attributes": {
+    "might": 12,
+    "agility": 11,
+    "endurance": 10,
+    "perception": 9,
+    "will": 7,
+    "experience": 11
+   },
+   "natural_weapons": [
+    {
+     "id": "gutter-mastiff-jaws",
+     "name": "jaws",
+     "type": "wolf-jaws",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 0,
+     "penetration": 150
+    },
+    {
+     "id": "gutter-mastiff-claws",
+     "name": "claws",
+     "type": "claw",
+     "power": 4,
+     "channel": "slash",
+     "accuracy": 5,
+     "penetration": 50
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 2,
+    "pierce": 2,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "gutter-mastiff-throat-lunge",
+    "gutter-mastiff-hamstring-snap"
+   ],
+   "behavior": {
+    "doctrine": "wolf-pack",
+    "boldness": 700,
+    "retreat_below": 200,
+    "focus": "weakest",
+    "notes": "Runs in a loose pack and pulls at the weakest legs first. It will not follow into deep water and scatters if its lead hound drops."
+   },
+   "group_min": 2,
+   "group_max": 4,
+   "resists": [
+    {
+     "channel": "blunt",
+     "share": 200
+    }
+   ],
+   "weak_to": [
+    {
+     "channel": "fire",
+     "share": 300
+    }
+   ],
+   "breakable": [
+    {
+     "part": "left-foreleg",
+     "drop": null,
+     "disables": [
+      "gutter-mastiff-hamstring-snap"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "wolf-fang",
+     "chance": 550,
+     "quantity": 1
+    },
+    {
+     "item": "wolf-pelt",
+     "chance": 450,
+     "quantity": 1
+    }
+   ],
+   "col_min": 60,
+   "col_max": 90,
+   "world": {
+    "hp": 528,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A low brindled hound the kobolds feed on scraps and loose to run the drains beneath the beat. It hunts in silence and hits the legs first, so that the pack feeds where the fighter falls.",
+   "tell": "It circles wide before it snaps at the legs, and only crouches low when it means the throat: watch whether it circles or crouches.",
+   "verbs": [
+    "worried",
+    "hamstrung",
+    "dragged down"
+   ]
+  },
+  {
+   "card": "monster",
+   "id": "drowned-weaver",
+   "name": "Drowned Weaver",
+   "plural": "Drowned Weavers",
+   "floor": 1,
+   "zones": [
+    "town-watch-beat"
+   ],
+   "level": 12,
+   "role": "ambusher",
+   "body": "spider",
+   "bulk": 680,
+   "attributes": {
+    "might": 10,
+    "agility": 12,
+    "endurance": 9,
+    "perception": 12,
+    "will": 8,
+    "experience": 12
+   },
+   "natural_weapons": [
+    {
+     "id": "drowned-weaver-fangs",
+     "name": "fangs",
+     "type": "mandible",
+     "power": 6,
+     "channel": "pierce",
+     "accuracy": 0,
+     "penetration": 220
+    },
+    {
+     "id": "drowned-weaver-leg-spurs",
+     "name": "leg spurs",
+     "type": "claw",
+     "power": 3,
+     "channel": "slash",
+     "accuracy": 5,
+     "penetration": 60
+    }
+   ],
+   "wears": [],
+   "hide": {
+    "slash": 3,
+    "pierce": 4,
+    "blunt": 1,
+    "fire": 0
+   },
+   "moves": [
+    "drowned-weaver-deep-bite",
+    "drowned-weaver-silt-web-cast"
+   ],
+   "behavior": {
+    "doctrine": "opportunist",
+    "boldness": 600,
+    "retreat_below": 150,
+    "focus": "weakest",
+    "notes": "Waits hung over water and strikes at whoever touches the silk first. It fears fire and will cut its own web to get from it."
+   },
+   "group_min": 1,
+   "group_max": 3,
+   "resists": [
+    {
+     "channel": "pierce",
+     "share": 250
+    }
+   ],
+   "weak_to": [
+    {
+     "channel": "blunt",
+     "share": 350
+    }
+   ],
+   "breakable": [
+    {
+     "part": "spinnerets",
+     "drop": null,
+     "disables": [
+      "drowned-weaver-silt-web-cast"
+     ]
+    }
+   ],
+   "drops": [
+    {
+     "item": "wasp-chitin",
+     "chance": 600,
+     "quantity": 1
+    },
+    {
+     "item": "burrower-hide",
+     "chance": 300,
+     "quantity": 1
+    }
+   ],
+   "col_min": 70,
+   "col_max": 110,
+   "world": {
+    "hp": 576,
+    "attack": 0,
+    "defense": 0
+   },
+   "lore": "A grey river spider that came up the drains when the ruins sank and strung its webs across the drowned rooms. It hangs still over black water and drops when something brushes the silk.",
+   "tell": "If the spinnerets lift clear of the water it means silk, and if it rears back it means fangs: look at the rear end first.",
+   "verbs": [
+    "bit",
+    "snared",
+    "dragged under"
+   ]
+  },
+  {
+   "card": "move",
+   "id": "rusk-the-chain-captain-chain-drag-cut",
+   "name": "chain-drag cut",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1600,
+   "accuracy": 0,
+   "startup": 14,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 14,
+   "cooldown": 120,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rusk-the-chain-captain-chain-slack-taken",
+     "looks_like": "the loose chain going taut across his front",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "rusk-the-chain-captain-sword-dragging",
+     "looks_like": "the sword dragging low behind the chain",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "slashed",
+    "cut",
+    "laid open"
+   ],
+   "description": "Drags the sword low behind the taut chain and cuts upward as the chain pulls the guard aside."
+  },
+  {
+   "card": "move",
+   "id": "rusk-the-chain-captain-hook-and-haul",
+   "name": "hook and haul",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "blunt",
+   "damage": 2800,
+   "accuracy": -5,
+   "startup": 24,
+   "active": 2,
+   "recovery": 32,
+   "stamina": 15,
+   "cooldown": 300,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rusk-the-chain-captain-chain-swinging-wide",
+     "looks_like": "the chain swinging wide round his left side",
+     "specificity": 1
+    },
+    {
+     "at": 14,
+     "cue": "rusk-the-chain-captain-hook-coming-high",
+     "looks_like": "the hook coming high over the shoulder",
+     "specificity": 3
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "smashed",
+    "dragged",
+    "dashed"
+   ],
+   "description": "Swings the weighted chain wide, hooks a leg or arm with it and hauls the fighter off balance for the sword."
+  },
+  {
+   "card": "move",
+   "id": "rusk-the-chain-captain-low-sweep",
+   "name": "low chain sweep",
+   "known_as": null,
+   "user": "natural",
+   "kind": "area",
+   "channel": "blunt",
+   "damage": 1200,
+   "accuracy": -10,
+   "startup": 16,
+   "active": 2,
+   "recovery": 28,
+   "stamina": 16,
+   "cooldown": 250,
+   "aimable": false,
+   "area": true,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "off-balance",
+     "ticks": 30,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rusk-the-chain-captain-chain-pooling",
+     "looks_like": "the chain pooling loose at his feet",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "tripped",
+    "swept",
+    "caught"
+   ],
+   "description": "Lets the chain pool at his feet and whips it round in a low circle that catches every ankle in reach."
+  },
+  {
+   "card": "move",
+   "id": "rusk-the-chain-captain-shoulder-barge",
+   "name": "shoulder barge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "blunt",
+   "damage": 1500,
+   "accuracy": 5,
+   "startup": 12,
+   "active": 1,
+   "recovery": 24,
+   "stamina": 12,
+   "cooldown": 100,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "staggered",
+     "ticks": 30,
+     "on_self": false,
+     "chance": 500
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rusk-the-chain-captain-shoulder-dropping",
+     "looks_like": "the shoulder dropping and the feet planting",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "slammed",
+    "drove back",
+    "bowled over"
+   ],
+   "description": "Plants his feet, drops the shoulder and drives straight through whoever stands in front of him."
+  },
+  {
+   "card": "move",
+   "id": "rusk-the-chain-captain-feigned-haul",
+   "name": "feigned haul",
+   "known_as": null,
+   "user": "natural",
+   "kind": "mobility",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 12,
+   "active": 1,
+   "recovery": 14,
+   "stamina": 6,
+   "cooldown": 120,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "push",
+     "bands": 1
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "rusk-the-chain-captain-chain-slack-taken",
+     "looks_like": "the loose chain going taut across his front",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": "rusk-the-chain-captain-chain-drag-cut",
+   "verbs": [
+    "feinted",
+    "slipped past",
+    "withdrew from"
+   ],
+   "description": "Takes the slack from the chain as if to cut, then steps out sideways and lets the line fall loose."
+  },
+  {
+   "card": "move",
+   "id": "gutter-mastiff-throat-lunge",
+   "name": "throat lunge",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "pierce",
+   "damage": 1600,
+   "accuracy": 5,
+   "startup": 14,
+   "active": 2,
+   "recovery": 24,
+   "stamina": 13,
+   "cooldown": 100,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "bleeding",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 700
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "gutter-mastiff-crouching-low",
+     "looks_like": "the hound crouching low with its head down",
+     "specificity": 1
+    },
+    {
+     "at": 8,
+     "cue": "gutter-mastiff-jaws-opening",
+     "looks_like": "the jaws opening wide for the throat",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "tore",
+    "seized",
+    "worried"
+   ],
+   "description": "Crouches low, springs from the hind legs and fastens on the throat with its full weight."
+  },
+  {
+   "card": "move",
+   "id": "gutter-mastiff-hamstring-snap",
+   "name": "hamstring snap",
+   "known_as": null,
+   "user": "natural",
+   "kind": "skill",
+   "channel": "slash",
+   "damage": 1400,
+   "accuracy": 0,
+   "startup": 12,
+   "active": 1,
+   "recovery": 22,
+   "stamina": 12,
+   "cooldown": 90,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "hamstrung",
+     "ticks": 40,
+     "on_self": false,
+     "chance": 600
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "gutter-mastiff-circling-wide",
+     "looks_like": "the hound circling wide toward the legs",
+     "specificity": 1
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "hamstrung",
+    "gashed",
+    "hocked"
+   ],
+   "description": "Darts wide round the legs, snaps at the back of the knee and worries the hamstring before letting go."
+  },
+  {
+   "card": "move",
+   "id": "drowned-weaver-deep-bite",
+   "name": "deep bite",
+   "known_as": null,
+   "user": "natural",
+   "kind": "heavy",
+   "channel": "pierce",
+   "damage": 2600,
+   "accuracy": -5,
+   "startup": 22,
+   "active": 2,
+   "recovery": 30,
+   "stamina": 14,
+   "cooldown": 280,
+   "aimable": true,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": true,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "poisoned",
+     "ticks": 80,
+     "on_self": false,
+     "chance": 800
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "drowned-weaver-rearing-back",
+     "looks_like": "the spider rearing back on its hind legs",
+     "specificity": 1
+    },
+    {
+     "at": 12,
+     "cue": "drowned-weaver-fangs-spreading",
+     "looks_like": "the fangs spreading wide above the head",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "bit",
+    "sank fangs into",
+    "envenomed"
+   ],
+   "description": "Rears back over the water, spreads its fangs wide and drives them down with its body behind them."
+  },
+  {
+   "card": "move",
+   "id": "drowned-weaver-silt-web-cast",
+   "name": "silt web cast",
+   "known_as": null,
+   "user": "natural",
+   "kind": "utility",
+   "channel": null,
+   "damage": 0,
+   "accuracy": 0,
+   "startup": 18,
+   "active": 2,
+   "recovery": 26,
+   "stamina": 10,
+   "cooldown": 150,
+   "aimable": false,
+   "area": false,
+   "min_proficiency": 0,
+   "interruptible": false,
+   "effects": [
+    {
+     "effect": "apply-status",
+     "status": "netted",
+     "ticks": 60,
+     "on_self": false,
+     "chance": 1000
+    }
+   ],
+   "tells": [
+    {
+     "at": 0,
+     "cue": "drowned-weaver-spinnerets-lifting",
+     "looks_like": "the spinnerets lifting clear of the water",
+     "specificity": 2
+    }
+   ],
+   "lookalike_of": null,
+   "verbs": [
+    "snared",
+    "entangled",
+    "bound"
+   ],
+   "description": "Lifts clear of the water and flings a sheet of silted web that folds round the legs and holds them."
+  },
+  {
+   "card": "weapon",
+   "id": "rusk-sigil-blade",
+   "name": "Rusk Sigil Blade",
+   "type": "sword",
+   "floor": 1,
+   "rarity": "rare",
+   "power": 3,
+   "channel": "slash",
+   "accuracy": 2,
+   "penetration": 180,
+   "durability": 125,
+   "encumbrance": 5,
+   "upgrade_cap": 5,
+   "buy_price": null,
+   "sell_price": 320,
+   "sources": [
+    {
+     "how": "boss-reward",
+     "from": "rusk-the-chain-captain"
+    }
+   ],
+   "flavor": "A short watch sword with a link of Rusk's chain set through the pommel, kept bright by the sentries he drilled."
+  }
+ ]
+}

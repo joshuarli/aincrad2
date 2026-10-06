@@ -105,14 +105,14 @@
       "rarity": "rare",
       "describe": "The matched sweep from Bullbous retains a broad collar at its base, but cutting it demands standing inside the charge.",
       "from": {
-        "how": "drop",
+        "how": "boss-part",
         "id": "bullbous-bow"
       },
       "harvest": {
         "part": "horns",
-        "state": "severed"
+        "state": "broken"
       },
-      "chance": 200,
+      "chance": 1000,
       "wanted_for": [
         "make-bullbous-hook-axe",
         "make-herd-king-greataxe"
@@ -2897,7 +2897,7 @@
       "card": "chest",
       "id": "lapis-die-coffer",
       "floor": 2,
-      "zone": "lapis-labyrinth",
+      "zone": "wind-shaft-stairs",
       "describe": "A metalworker's die lies below a tray of useless cracked rings in the coffer's second compartment.",
       "searching_min": 620,
       "loot": {
@@ -2911,7 +2911,7 @@
       "card": "chest",
       "id": "throneward-supply-box",
       "floor": 2,
-      "zone": "lapis-labyrinth",
+      "zone": "throne-approach",
       "describe": "The last supply box before the throne passage sits behind a stone panel shaped like an ordinary buttress.",
       "searching_min": 790,
       "loot": {

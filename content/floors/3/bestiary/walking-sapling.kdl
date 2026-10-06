@@ -1,41 +1,58 @@
 // Imported from content cards.
-// Walking Sapling. Walking Sapling belongs to the treant family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+// Walking Sapling. A young beech given legs by the wet of the Rootway, no taller than a child and twice as stubborn. It blocks the root-bridges against anything that walks them, lashing with green switches until the path is clear of people.
 
 world {
     monster "Walking Sapling" {
         level 15
-        col-min 128
-        col-max 256
-        drop "Glassweb Silk" chance=650 quantity=1
-        drop "Ironbark Knot" chance=250 quantity=1
+        col-min 130
+        col-max 210
+        drop "Ironbark Knot" chance=300 quantity=1
     }
 }
 
 battle {
-    cue "elf-point-low"
-    cue "elf-front-foot-still"
+    cue "walking-sapling-bough-bending"
+    cue "walking-sapling-switch-hissing"
+    cue "walking-sapling-ground-ridging"
 
-    // branch feint into thrust
-    ability "branch-feint" tags="melee skill pointed natural" {
+    // Bends one whippy green limb back past straight and lets it fly at the face, to knock the guard sideways.
+    ability "walking-sapling-whip" tags="melee skill blunt natural" {
         intent "damage" "single"
-        phases startup=15 resolve=1 recovery=23
-        cost stamina=11
+        phases startup=13 resolve=2 recovery=24
+        cost stamina=12
         selector "enemy"
-        effect "damage" scale=1500 accuracy=5 channel="pierce" {
+        effect "damage" scale=1500 accuracy=2 channel="blunt" {
             on-hit {
-                effect "apply-status" "off-balance" ticks=19
+                effect "apply-status" "off-balance" ticks=27
             }
         }
-        telegraph at=0 cue="elf-point-low" specificity=1
-        telegraph at=9 cue="elf-front-foot-still" specificity=3
+        telegraph at=0 cue="walking-sapling-bough-bending" specificity=2
+        telegraph at=8 cue="walking-sapling-switch-hissing" specificity=3
         interrupt by="stagger"
         aimable
     }
 
-    equipment "walking-sapling-limb" slot="jaws" natural=#true {
-        weapon family="slam" power=5 channel="blunt" penetration=40 hands=0
-        modifier stat="accuracy" kind="flat" amount=-52
-        grants "branch-feint"
+    // Shoves its shallow roots up through the moss round a walker's boots and pulls while the walker is stepping.
+    ability "walking-sapling-root-trip" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=4 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=16
+            }
+        }
+        telegraph at=0 cue="walking-sapling-ground-ridging" specificity=1
+        interrupt by="stagger"
+    }
+
+    equipment "walking-sapling-switch" slot="vines" natural=#true {
+        weapon family="lash" power=3 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "walking-sapling-whip"
+        grants "walking-sapling-root-trip"
     }
 
     equipment "walking-sapling-hide" slot="hide" natural=#true {
@@ -44,29 +61,31 @@ battle {
             covers "limb" 700
             protection "slash" 3
             protection "pierce" 2
-            protection "blunt" 3
+            protection "blunt" 2
         }
     }
 
-    // Watch branch feint: its late tell is the safest moment to commit a dodge or counter.
-    species "walking-sapling" body="plant" doctrine="bold" bulk=900 tags="plant fodder" mirrors-monster="Walking Sapling" {
+    // It will not chase you: walk round the ground it stands on and it will let you, but do not step between it and its soil.
+    species "walking-sapling" body="plant" doctrine="vanguard" bulk=700 tags="plant skirmisher" mirrors-monster="Walking Sapling" {
         attribute "might" 9
-        attribute "agility" 9
-        attribute "endurance" 9
-        attribute "perception" 9
+        attribute "agility" 10
+        attribute "endurance" 8
+        attribute "perception" 8
         attribute "experience" 15
-        attribute "will" 9
+        attribute "will" 6
         gauges "blood" "stamina" "shock" "poise"
-        natural "walking-sapling-limb"
+        natural "walking-sapling-switch"
         natural "walking-sapling-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "elf-point-low" "an elf point held low behind the hip"
-    term "cue" "elf-front-foot-still" "the front foot staying planted while the shoulder turns"
-    term "ability" "branch-feint" "branch feint into thrust"
-    term "equipment" "walking-sapling-limb" "heavy limb"
+    term "cue" "walking-sapling-bough-bending" "a green bough bending back too far"
+    term "cue" "walking-sapling-switch-hissing" "the switch hissing through wet air"
+    term "cue" "walking-sapling-ground-ridging" "the moss ridging up round the feet"
+    term "ability" "walking-sapling-whip" "green whip-lash"
+    term "ability" "walking-sapling-root-trip" "trip of the shallow roots"
+    term "equipment" "walking-sapling-switch" "switch"
     term "species" "walking-sapling" "walking sapling" plural="walking saplings"
 }

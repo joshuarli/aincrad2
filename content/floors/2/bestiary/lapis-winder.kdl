@@ -1,0 +1,93 @@
+// Imported from content cards.
+// Lapis Winder. A blue-banded serpent that lives in the light shafts of the labyrinth, drinking the seep off the lapis veins. Meeting one is leaning on a pretty pillar and finding it already moving.
+
+world {
+    monster "Lapis Winder" {
+        level 15
+        col-min 115
+        col-max 160
+        drop "Redstone Core" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "lapis-winder-sliding-down"
+    cue "lapis-winder-coils-looping"
+    cue "lapis-winder-head-darting"
+
+    // Slides down the veined pillar and loops its coils round whoever leans on it, drawing tighter whenever they breathe out.
+    ability "lapis-winder-vein-coil" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=13 resolve=2 recovery=26
+        cost stamina=14
+        selector "enemy"
+        effect "damage" scale=1500 channel="blunt" {
+            on-hit {
+                effect "apply-status" "constricted" ticks=48
+            }
+        }
+        telegraph at=0 cue="lapis-winder-sliding-down" specificity=1
+        telegraph at=7 cue="lapis-winder-coils-looping" specificity=2
+        interrupt by="stagger"
+        cooldown 170
+    }
+
+    // Darts its head out of the dark shaft and snaps at whatever hand holds a lamp, then is back in the dark.
+    ability "lapis-winder-shaft-drop" tags="melee aimed pointed natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=16
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=5 channel="pierce" {
+            on-hit {
+                effect "apply-status" "poisoned" ticks=15
+            }
+        }
+        telegraph at=0 cue="lapis-winder-head-darting" specificity=1
+        interrupt by="stagger"
+        cooldown 60
+        aimable
+    }
+
+    equipment "lapis-winder-fangs" slot="jaws" natural=#true {
+        weapon family="bite" power=5 channel="pierce" penetration=300 hands=0
+        modifier stat="accuracy" kind="flat" amount=-45
+        grants "lapis-winder-vein-coil"
+        grants "lapis-winder-shaft-drop"
+    }
+
+    equipment "lapis-winder-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 4
+            protection "pierce" 5
+            protection "blunt" 3
+            protection "fire" 1
+        }
+    }
+
+    // It fights one at a time and quits when cut: the looping coil is the crush coming, and a freed coil means it is already gone down the shaft.
+    species "lapis-winder" body="serpent" doctrine="honorable" bulk=900 tags="serpent ambusher" mirrors-monster="Lapis Winder" {
+        attribute "might" 12
+        attribute "agility" 12
+        attribute "endurance" 10
+        attribute "perception" 12
+        attribute "experience" 15
+        attribute "will" 10
+        gauges "blood" "stamina" "shock" "poise"
+        natural "lapis-winder-fangs"
+        natural "lapis-winder-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "lapis-winder-sliding-down" "the winder sliding down the blue vein"
+    term "cue" "lapis-winder-coils-looping" "the coils looping once round the pillar"
+    term "cue" "lapis-winder-head-darting" "the head darting out of the dark shaft"
+    term "ability" "lapis-winder-vein-coil" "pillar coil"
+    term "ability" "lapis-winder-shaft-drop" "shaft snap"
+    term "equipment" "lapis-winder-fangs" "blue fangs"
+    term "species" "lapis-winder" "lapis winder" plural="lapis winders"
+}

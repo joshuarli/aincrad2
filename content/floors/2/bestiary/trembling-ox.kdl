@@ -1,71 +1,88 @@
 // Imported from content cards.
-// Trembling Ox. Trembling Ox belongs to the herd family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.
+// Trembling Ox. A lean pasture ox that shakes in its skin at any sudden movement and is dangerous exactly because of it. Sparing its horns means letting it keep the gore it shies into, and herders pay for whole horns.
 
 world {
     monster "Trembling Ox" {
         level 10
-        col-min 80
-        col-max 160
-        drop "Highland Hide" chance=650 quantity=1
+        col-min 90
+        col-max 130
+        drop "Ox Horn" chance=550 quantity=1
+        drop "Highland Hide" chance=450 quantity=1
     }
 }
 
 battle {
-    cue "ox-head-down"
-    cue "ox-line-locked"
+    cue "trembling-ox-pawing-start"
+    cue "trembling-ox-horns-dropping"
+    cue "trembling-ox-tail-tucking"
 
-    // shoulder-first rush
-    ability "ox-shoulder-rush" tags="melee heavy blunt natural" {
+    // Starts at nothing, paws once on flat grass and runs at whoever moved last with its horns level.
+    ability "trembling-ox-skittish-gore" tags="melee skill pointed natural" {
         intent "damage" "single"
-        phases startup=24 resolve=3 recovery=36
+        phases startup=14 resolve=2 recovery=26
         cost stamina=15
         selector "enemy"
-        effect "damage" scale=2600 accuracy=-5 channel="blunt" {
+        effect "damage" scale=1600 accuracy=5 channel="pierce" {
             on-hit {
-                effect "push" bands=1
+                effect "apply-status" "bleeding" ticks=36
             }
         }
-        telegraph at=0 cue="ox-head-down" specificity=1
-        telegraph at=14 cue="ox-line-locked" specificity=3
+        telegraph at=0 cue="trembling-ox-pawing-start" specificity=1
+        telegraph at=8 cue="trembling-ox-horns-dropping" specificity=2
         interrupt by="stagger"
-        cooldown 400
+        cooldown 180
+        aimable
     }
 
-    equipment "trembling-ox-horn" slot="horns" natural=#true {
-        weapon family="horn" power=4 channel="pierce" penetration=100 hands=0
+    // Tucks its tail and wheels the whole herd round, shouldering past whoever bars the turn.
+    ability "trembling-ox-wheel-away" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=16
+        cost stamina=8
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="trembling-ox-tail-tucking" specificity=1
+        cooldown 120
+    }
+
+    equipment "trembling-ox-horns" slot="horns" natural=#true {
+        weapon family="horn" power=4 channel="pierce" penetration=200 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
-        grants "ox-shoulder-rush"
+        grants "trembling-ox-skittish-gore"
+        grants "trembling-ox-wheel-away"
     }
 
     equipment "trembling-ox-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 2
-            protection "pierce" 2
-            protection "blunt" 2
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 1
         }
     }
 
-    // Watch ox shoulder rush: its late tell is the safest moment to commit a dodge or counter.
-    species "trembling-ox" body="ox" doctrine="bold" bulk=2600 tags="ox bruiser" mirrors-monster="Trembling Ox" {
-        attribute "might" 11
+    // The paw is the warning and the tucked tail is the flight: horns level means run at, tail tucked means run away, and both start with a start at nothing.
+    species "trembling-ox" body="ox" doctrine="cautious" bulk=2600 tags="beast ox packhunter" mirrors-monster="Trembling Ox" {
+        attribute "might" 10
         attribute "agility" 9
-        attribute "endurance" 9
-        attribute "perception" 9
+        attribute "endurance" 8
+        attribute "perception" 8
         attribute "experience" 10
-        attribute "will" 9
+        attribute "will" 6
         gauges "blood" "stamina" "shock" "poise"
-        natural "trembling-ox-horn"
+        natural "trembling-ox-horns"
         natural "trembling-ox-hide"
         ability "advance"
     }
 }
 
 text {
-    term "cue" "ox-head-down" "the shoulders bunching behind a lowered head"
-    term "cue" "ox-line-locked" "the hooves lining up for a straight rush"
-    term "ability" "ox-shoulder-rush" "shoulder-first rush"
-    term "equipment" "trembling-ox-horn" "horns"
+    term "cue" "trembling-ox-pawing-start" "the forefoot pawing though the ground is flat"
+    term "cue" "trembling-ox-horns-dropping" "the horns dropping level with the grass"
+    term "cue" "trembling-ox-tail-tucking" "the tail tucking hard under the belly"
+    term "ability" "trembling-ox-skittish-gore" "skittish gore"
+    term "ability" "trembling-ox-wheel-away" "wheel away"
+    term "equipment" "trembling-ox-horns" "sharp horns"
     term "species" "trembling-ox" "trembling ox" plural="trembling oxen"
 }

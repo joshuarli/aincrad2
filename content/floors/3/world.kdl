@@ -34,7 +34,7 @@ location "Dessel" {
     tavern-session 1260 1380
 }
 
-// Pale trunks vanish after twenty paces in the standing fog.
+// Fog hangs between pale trunks so the trail narrows to the next twenty paces. Bats cut the mist overhead while wolves move where the fallen leaves stay damp.
 location "South Mistwood" {
     kind "field"
     safe #false
@@ -47,20 +47,20 @@ location "South Mistwood" {
     encounter-table "South Mistwood"
 }
 
-// A maze of giant roots forming bridges, walls and sudden hollows.
+// Roots thick as walls arch over the trail and drop into sudden hollows of fern. Velvet mushrooms pale the undersides where the light never falls straight.
 location "Rootway" {
     kind "field"
     safe #false
     level-min 14
     level-max 17
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Rootway"
 }
 
-// Marked trees and abandoned camps show where the two elf patrols cross.
+// Notched trunks and cold camp rings mark where the two elf patrols cross each other. Rain finds the one gap in the canopy and keeps the rowan leaves dripping.
 location "Elf Frontier" {
     kind "field"
     safe #false
@@ -73,33 +73,33 @@ location "Elf Frontier" {
     encounter-table "Elf Frontier"
 }
 
-// A clearing roofed in old web, too quiet even for birds.
+// Old web sheets roof the clearing and deaden every step underneath. Nettles choke the edges where no bird calls.
 location "Spider Glade" {
     kind "field"
     safe #false
     level-min 16
     level-max 19
     inn-price 0
-    encounters-per-hour 3
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Spider Glade"
 }
 
-// A low cave where web sheets divide the passages into chambers.
+// Low passages divided by hanging web sheets, each chamber warmer than the last. Silk lines brush the face before the chamber floor is ever seen.
 location "Queen Spider Cave" {
     kind "field"
     safe #false
     level-min 17
     level-max 19
     inn-price 0
-    encounters-per-hour 4
+    encounters-per-hour 2
     spawn-pool 60
     respawn-per-hour 15
     encounter-table "Queen Spider Cave"
 }
 
-// A ring of silver-barked trees reached only through a false wall of roots.
+// Silver-barked trees ring a black pool behind a false wall of roots. Fallen beech nuts lie untouched in the moss, and nothing larger stirs in the open.
 location "Moonroot Grove" {
     kind "field"
     safe #false
@@ -113,17 +113,82 @@ location "Moonroot Grove" {
     encounter-table "Moonroot Grove"
 }
 
-// A timber and stone tower whose halls are open to drifting fog.
+// The tower foot is timber baulks sunk between living roots, with fog lying knee-high across the first hall. Water drips from every joint and the chalk marks of both elf patrols show through the damp.
 location "Mist Labyrinth" {
     kind "labyrinth"
     safe #false
-    level-min 19
+    level-min 17
+    level-max 18
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Mist Labyrinth"
+}
+
+// A ramp of split logs climbs through open shutter bays where the mist pours in and out with the wind. Moth wings beat somewhere above the rail and the steps are worn hollow in the middle.
+location "Fogbound Ascent" {
+    kind "labyrinth"
+    safe #false
+    level-min 17
     level-max 19
     inn-price 0
-    encounters-per-hour 4
-    spawn-pool 60
-    respawn-per-hour 15
-    encounter-table "Mist Labyrinth"
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Fogbound Ascent"
+}
+
+// Great roots pass straight through the stonework here and carry the roof, with platforms built round them like shelves. The two elf patrols cross in this hall and neither will fight near the cut marks on the main root.
+location "Root Hall" {
+    kind "labyrinth"
+    safe #false
+    level-min 18
+    level-max 19
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Root Hall"
+}
+
+// A plain stone chapel the elves use by turns, with benches pushed into a barricade along one wall. Tallow stubs burn under a smoke hole and the lancer guard keeps its long arms stacked by the door.
+location "Frontier Chapel" {
+    kind "labyrinth"
+    safe #false
+    level-min 18
+    level-max 20
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Frontier Chapel"
+}
+
+// The stair opens into a belfry hung with old grey web from beam to beam, too thick to see through. The bell rope is long gone and the floorboards give under a boot where the rot has taken them.
+location "Webbed Belfry" {
+    kind "labyrinth"
+    safe #false
+    level-min 19
+    level-max 20
+    inn-price 0
+    encounters-per-hour 3
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Webbed Belfry"
+}
+
+// A straight stone stair climbs out of the fog into cold air below the roofless sanctum court. Sentinel shields line the parapet and the last landing smells of cut bark and wet iron.
+location "Sanctum Stair" {
+    kind "labyrinth"
+    safe #false
+    level-min 19
+    level-max 20
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 24
+    respawn-per-hour 6
+    encounter-table "Sanctum Stair"
 }
 
 // A roofless circular court built around a black-rooted stump.
@@ -202,7 +267,7 @@ edge "floor-3-route-7" {
     encounter-rate 0
 }
 
-edge "floor-3-route-8" {
+edge "floor-3-labyrinth-door" {
     from "Mist Labyrinth"
     to "Queen Spider Cave"
     minutes 40
@@ -210,11 +275,51 @@ edge "floor-3-route-8" {
     encounter-rate 0
 }
 
-edge "floor-3-route-9" {
-    from "Mist Labyrinth"
+edge "floor-3-level-1-stair" {
+    from "Fogbound Ascent"
+    to "Mist Labyrinth"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-3-level-2-stair" {
+    from "Fogbound Ascent"
+    to "Root Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-3-level-3-stair" {
+    from "Frontier Chapel"
+    to "Root Hall"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-3-level-4-stair" {
+    from "Frontier Chapel"
+    to "Webbed Belfry"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-3-level-5-stair" {
+    from "Sanctum Stair"
+    to "Webbed Belfry"
+    minutes 30
+    hidden #true
+    encounter-rate 0
+}
+
+edge "floor-3-level-6-stair" {
+    from "Sanctum Stair"
     to "Treant Sanctum"
     minutes 45
-    hidden #false
+    hidden #true
     encounter-rate 0
 }
 
@@ -235,6 +340,13 @@ vendor "zumfut-smith" {
     stock "Silk Cutter" price=442
     stock "Elf Pike" price=461
     stock "Blackbark Maul" price=480
+    stock "Fogbound Sword" price=384
+    stock "Mist Thorn Knife" price=399
+    stock "Root Knob Mace" price=414
+    stock "Mistfall Greatsword" price=432
+    stock "Fogsplit Greataxe" price=450
+    stock "Mist Glade Halberd" price=465
+    stock "Grove Thorn War Pick" price=480
 }
 
 vendor "zumfut-armorer" {
@@ -245,6 +357,8 @@ vendor "zumfut-armorer" {
     stock "Glassweb Bracers" price=1576
     stock "Elf Mail Chausses" price=1732
     stock "Barkward Cloak" price=1887
+    stock "Fog Cured Bracers" price=1296
+    stock "Root Hide Leggings" price=1422
 }
 
 vendor "zumfut-general" {
@@ -258,64 +372,110 @@ vendor "zumfut-apothecary" {
     smith #false
     stock "Antivenom Paste" price=256
     stock "Clear-Sight Tonic" price=320
+    stock "Mistwood Draught" price=390
+    stock "Spiderweb Dressing" price=150
+    stock "Mist Snare Net" price=210
+    stock "Fog Veil Pot" price=180
 }
 
 encounter-table "South Mistwood" {
-    group "Mist Wolf" count=1 weight=1
-    group "Mist Wolf" count=2 weight=1
-    group "Mist Wolf" count=3 weight=1
-    group "Greyback Wolf" count=1 weight=1
-    group "Greyback Wolf" count=2 weight=1
-    group "Fog Bat" count=1 weight=1
-    group "Fog Bat" count=2 weight=1
-    group "Fog Bat" count=3 weight=1
+    group "Fog Bat" count=2 weight=27
+    group "Fog Bat" count=3 weight=18
+    group "Fog Bat" count=4 weight=9
+    group "Mist Wolf" count=2 weight=30
+    group "Mist Wolf" count=3 weight=15
 }
 
 encounter-table "Rootway" {
-    group "Glassweb Spider" count=1 weight=2
-    group "Glassweb Spider" count=2 weight=1
-    group "Brood Spider" count=1 weight=1
-    group "Brood Spider" count=2 weight=1
-    group "Brood Spider" count=3 weight=1
+    group "Mist Wolf" count=2 weight=23
+    group "Mist Wolf" count=3 weight=11
+    group "Walking Sapling" count=1 weight=20
+    group "Walking Sapling" count=2 weight=10
+    group "Greyback Wolf" count=2 weight=23
+    group "Greyback Wolf" count=3 weight=11
 }
 
 encounter-table "Elf Frontier" {
-    group "Mist Wolf" count=1 weight=1
-    group "Mist Wolf" count=2 weight=1
-    group "Mist Wolf" count=3 weight=1
-    group "Greyback Wolf" count=1 weight=1
-    group "Greyback Wolf" count=2 weight=1
-    group "Walking Sapling" count=1 weight=1
-    group "Walking Sapling" count=2 weight=1
+    group "Forest Elf Scout" count=1 weight=20
+    group "Forest Elf Scout" count=2 weight=10
+    group "Greyback Wolf" count=2 weight=16
+    group "Greyback Wolf" count=3 weight=8
+    group "Dark Elf Skirmisher" count=1 weight=12
+    group "Dark Elf Skirmisher" count=2 weight=8
+    group "Dark Elf Skirmisher" count=3 weight=4
+    group "Forest Elf Lancer" count=1 weight=13
+    group "Forest Elf Lancer" count=2 weight=6
 }
 
 encounter-table "Spider Glade" {
-    group "Glassweb Spider" count=1 weight=2
-    group "Glassweb Spider" count=2 weight=1
-    group "Brood Spider" count=1 weight=1
-    group "Brood Spider" count=2 weight=1
-    group "Brood Spider" count=3 weight=1
-    group "Forest Elf Scout" count=1 weight=1
-    group "Forest Elf Scout" count=2 weight=1
+    group "Glassweb Spider" count=2 weight=23
+    group "Glassweb Spider" count=3 weight=11
+    group "Brood Spider" count=2 weight=20
+    group "Brood Spider" count=3 weight=13
+    group "Brood Spider" count=4 weight=6
+    group "Ironbark Treant" count=1 weight=25
 }
 
 encounter-table "Queen Spider Cave" {
-    group "Walking Sapling" count=1 weight=2
-    group "Walking Sapling" count=2 weight=1
-    group "Ironbark Treant" count=1 weight=1
-    group "Ironbark Treant" count=2 weight=1
+    group "Brood Spider" count=2 weight=30
+    group "Brood Spider" count=3 weight=20
+    group "Brood Spider" count=4 weight=10
+    group "Glassweb Spider" count=2 weight=26
+    group "Glassweb Spider" count=3 weight=13
 }
 
 encounter-table "Moonroot Grove" {
-    group "Nephila Regina" count=1 weight=1
+    group "Ironbark Treant" count=1 weight=50
+    group "Hollow Warden" count=1 weight=33
+    group "Hollow Warden" count=2 weight=16
 }
 
 encounter-table "Mist Labyrinth" {
-    group "Forest Elf Scout" count=1 weight=2
-    group "Forest Elf Scout" count=2 weight=1
-    group "Forest Elf Lancer" count=1 weight=1
-    group "Forest Elf Lancer" count=2 weight=1
-    group "Dark Elf Skirmisher" count=1 weight=1
-    group "Dark Elf Skirmisher" count=2 weight=1
+    group "Forest Elf Scout" count=1 weight=25
+    group "Forest Elf Scout" count=2 weight=16
+    group "Forest Elf Scout" count=3 weight=8
+    group "Dark Elf Skirmisher" count=1 weight=25
+    group "Dark Elf Skirmisher" count=2 weight=16
+    group "Dark Elf Skirmisher" count=3 weight=8
+}
+
+encounter-table "Fogbound Ascent" {
+    group "Forest Elf Scout" count=1 weight=40
+    group "Forest Elf Scout" count=2 weight=20
+    group "Mist Moth" count=2 weight=20
+    group "Mist Moth" count=3 weight=13
+    group "Mist Moth" count=4 weight=6
+}
+
+encounter-table "Root Hall" {
+    group "Dark Elf Skirmisher" count=1 weight=25
+    group "Dark Elf Skirmisher" count=2 weight=16
+    group "Dark Elf Skirmisher" count=3 weight=8
+    group "Forest Elf Lancer" count=1 weight=33
+    group "Forest Elf Lancer" count=2 weight=16
+}
+
+encounter-table "Frontier Chapel" {
+    group "Forest Elf Lancer" count=1 weight=40
+    group "Forest Elf Lancer" count=2 weight=20
+    group "Hollow Warden" count=1 weight=40
+}
+
+encounter-table "Webbed Belfry" {
+    group "Dark Elf Sentinel" count=1 weight=26
+    group "Dark Elf Sentinel" count=2 weight=13
+    group "Mist Moth" count=2 weight=20
+    group "Mist Moth" count=3 weight=10
+    group "Hollow Warden" count=1 weight=20
+    group "Hollow Warden" count=2 weight=10
+}
+
+encounter-table "Sanctum Stair" {
+    group "Dark Elf Sentinel" count=1 weight=33
+    group "Dark Elf Sentinel" count=2 weight=16
+    group "Forest Elf Scout" count=1 weight=20
+    group "Forest Elf Scout" count=2 weight=10
+    group "Dark Elf Skirmisher" count=1 weight=13
+    group "Dark Elf Skirmisher" count=2 weight=6
 }
 

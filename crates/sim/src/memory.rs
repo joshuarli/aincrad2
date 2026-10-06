@@ -316,7 +316,7 @@ fn content_backing(content: &Content) -> u64 {
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, storylets, templates, names,
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
         materials, keys, ingredients, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
-        chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes, remedies, apothecary,
+        chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes, remedies, apothecary, labyrinths, grounds,
         fighting: a2_content::FightingDef {afraid: _, feared_danger_per_level: _}, styles,
         // What fishing is, in numbers: all of it inline.
         angling: _, fare,
@@ -325,6 +325,8 @@ fn content_backing(content: &Content) -> u64 {
     } = content;
     vec_backing(retired)
         + table(remedies, |remedy| string_backing(&remedy.describe))
+        + table(labyrinths, labyrinth_def_backing)
+        + table(grounds, |def| { let a2_content::GroundDef {location: _, ground, note} = def; vec_backing(ground) + string_backing(note) })
         + vec_backing(&apothecary.carries) + vec_backing(&apothecary.against_venom) + apothecary.aid_node.as_ref().map_or(0, string_backing)
         + pack_meta_backing(meta)
         + tuning_def_backing(tuning)
@@ -719,9 +721,19 @@ fn trait_def_backing(value: &a2_content::TraitDef) -> u64 {
     string_backing(name) + string_backing(title) + table(low, string_backing) + table(levels, string_backing) + string_backing(describe) + vec_backing(modifiers) + optional_string_backing(earned_by)
         + match about {
             a2_content::TraitAbout::Knack(node) => string_backing(node),
-            a2_content::TraitAbout::Feared(a2_content::FearedDef {what, creatures, places}) => string_backing(what) + table(creatures, string_backing) + vec_backing(places),
+            a2_content::TraitAbout::Feared(a2_content::FearedDef {what, creatures, places, ground}) => string_backing(what) + table(creatures, string_backing) + vec_backing(places) + vec_backing(ground),
             a2_content::TraitAbout::Nothing | a2_content::TraitAbout::Weapon(_) | a2_content::TraitAbout::Skill(_) => 0,
         }
+}
+
+fn labyrinth_def_backing(value: &a2_content::LabyrinthDef) -> u64 {
+    let a2_content::LabyrinthDef {
+        name, floor: _, entrance: _, levels,
+    } = value;
+    string_backing(name) + table(levels, |level| {
+        let a2_content::LevelDef {location: _, stair: _, stair_difficulty: _, barred_by: _, describe, holds} = level;
+        string_backing(describe) + string_backing(holds)
+    })
 }
 
 fn drift_rule_def_backing(value: &a2_content::DriftRuleDef) -> u64 {
@@ -1124,7 +1136,7 @@ mod tests {
         assert_eq!((size_of::<crate::sheet::Sheet>(),size_of::<(TraitId,u8)>()),(32,4),"a sheet is 32 B in the person and 4 B for each trait held");
         let before=state_allocation_bound(&world);
         let content=std::sync::Arc::make_mut(&mut world.content);
-        content.traits.push(a2_content::TraitDef {title:String::with_capacity(3),low:vec![String::with_capacity(5)],levels:vec![String::with_capacity(7)],describe:String::with_capacity(11),modifiers:Vec::with_capacity(2),about:a2_content::TraitAbout::Feared(a2_content::FearedDef {what:String::with_capacity(13),creatures:Vec::new(),places:Vec::new()}),..a2_content::TraitDef::axis(TraitId(0),"")});
+        content.traits.push(a2_content::TraitDef {title:String::with_capacity(3),low:vec![String::with_capacity(5)],levels:vec![String::with_capacity(7)],describe:String::with_capacity(11),modifiers:Vec::with_capacity(2),about:a2_content::TraitAbout::Feared(a2_content::FearedDef {what:String::with_capacity(13),creatures:Vec::new(),places:Vec::new(),ground:Vec::new()}),..a2_content::TraitDef::axis(TraitId(0),"")});
         content.weapon_types.push(a2_content::WeaponTypeDef {id:WeaponTypeId(0),name:String::with_capacity(17),title:String::with_capacity(19)});
         content.backgrounds.push(a2_content::BackgroundDef {id:BackgroundId(1),name:String::with_capacity(23),title:String::with_capacity(29),age_min:1,age_max:2,cost:0,grants:Vec::with_capacity(3),comfort_foods:Vec::with_capacity(4),first_line:String::with_capacity(31)});
         content.comfort_foods.push(String::with_capacity(37));

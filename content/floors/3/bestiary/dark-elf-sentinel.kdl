@@ -1,52 +1,68 @@
 // Imported from content cards.
-// Dark Elf Sentinel. Dark Elf Sentinel belongs to the elf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+// Dark Elf Sentinel. A dark elf of the tower guard, set at the mist-labyrinth door with a curved blade and no orders to yield it. It duels whoever climbs, showing one cut and dealing another, and has never yet left its post.
 
 world {
     monster "Dark Elf Sentinel" {
         level 18
-        col-min 128
-        col-max 384
-        drop "Spider Venom Sac" chance=450 quantity=1
+        col-min 192
+        col-max 320
+        drop "Elf-Tempered Rivet" chance=350 quantity=1
+        drop "Glassweb Silk" chance=450 quantity=1
     }
 }
 
 battle {
-    cue "twig-hand-spreads"
-    cue "splinters-angle"
+    cue "dark-elf-sentinel-blade-lifting"
+    cue "dark-elf-sentinel-wrist-turning"
+    cue "dark-elf-sentinel-hem-stirring"
 
-    // splintering rake
-    ability "nerius-splinter-rake" tags="melee heavy edged natural" {
+    // Lifts the curved blade level with the eyes so the target watches their own face in it, and cuts on the turn of the wrist.
+    ability "dark-elf-sentinel-mirror-cut" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=20 resolve=3 recovery=31
+        phases startup=13 resolve=2 recovery=24
         cost stamina=14
         selector "enemy"
-        effect "damage" scale=2600 accuracy=1 channel="slash" {
+        effect "damage" scale=1700 accuracy=7 channel="slash"
+        telegraph at=0 cue="dark-elf-sentinel-blade-lifting" specificity=2
+        telegraph at=8 cue="dark-elf-sentinel-wrist-turning" specificity=3
+        interrupt by="stagger"
+        aimable
+    }
+
+    // Keeps the blade down behind the cloak hem and sweeps it once at ankle height when the parry goes high.
+    ability "dark-elf-sentinel-low-sweep" tags="melee basic edged natural" {
+        intent "damage" "single"
+        phases startup=9 resolve=1 recovery=16
+        cost stamina=6
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=5 channel="slash" {
             on-hit {
-                effect "apply-status" "bleeding" ticks=54
+                effect "apply-status" "slowed" ticks=27
             }
         }
-        telegraph at=0 cue="twig-hand-spreads" specificity=2
-        telegraph at=12 cue="splinters-angle" specificity=3
+        telegraph at=0 cue="dark-elf-sentinel-hem-stirring" specificity=1
         interrupt by="stagger"
-        cooldown 400
     }
 
     equipment "dark-elf-sentinel-blade" slot="main-hand" integrity=100 {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "nerius-splinter-rake"
+        weapon family="curved-sword" power=5 channel="slash" penetration=250 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-47
+        grants "dark-elf-sentinel-mirror-cut"
+        grants "dark-elf-sentinel-low-sweep"
     }
 
-    // Watch nerius splinter rake: its late tell is the safest moment to commit a dodge or counter.
-    species "dark-elf-sentinel" body="humanoid" doctrine="captain" bulk=950 tags="humanoid elite" mirrors-monster="Dark Elf Sentinel" {
-        attribute "might" 11
-        attribute "agility" 9
+    // Answer the second cut, not the first: the blade it shows you is never the blade that lands.
+    species "dark-elf-sentinel" body="humanoid" doctrine="duelist" bulk=900 tags="elf humanoid elite" mirrors-monster="Dark Elf Sentinel" {
+        attribute "might" 13
+        attribute "agility" 15
         attribute "endurance" 11
-        attribute "perception" 9
+        attribute "perception" 14
         attribute "experience" 18
-        attribute "will" 11
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         carries "dark-elf-sentinel-blade"
+        carries "glassweb-bracers"
         carries "barkward-cloak"
         ability "advance"
         ability "guard"
@@ -54,9 +70,11 @@ battle {
 }
 
 text {
-    term "cue" "twig-hand-spreads" "a branch-hand spreading into hooked twigs"
-    term "cue" "splinters-angle" "the twig points angling across the target"
-    term "ability" "nerius-splinter-rake" "splintering rake"
-    term "equipment" "dark-elf-sentinel-blade" "weapon"
+    term "cue" "dark-elf-sentinel-blade-lifting" "the curved blade lifting to mirror height"
+    term "cue" "dark-elf-sentinel-wrist-turning" "the wrist turning the edge over"
+    term "cue" "dark-elf-sentinel-hem-stirring" "the cloak hem stirring though no wind blows"
+    term "ability" "dark-elf-sentinel-mirror-cut" "mirror cut"
+    term "ability" "dark-elf-sentinel-low-sweep" "sweep at the ankle"
+    term "equipment" "dark-elf-sentinel-blade" "curved blade"
     term "species" "dark-elf-sentinel" "dark elf sentinel" plural="dark elf sentinels"
 }

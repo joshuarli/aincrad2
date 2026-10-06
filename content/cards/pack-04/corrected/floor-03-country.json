@@ -1,0 +1,483 @@
+{
+ "part": "floor-03-country",
+ "cards": [
+  {
+   "card": "zone",
+   "id": "south-mistwood",
+   "floor": 3,
+   "name": "South Mistwood",
+   "kind": "forest",
+   "safe": false,
+   "hidden": false,
+   "level_min": 13,
+   "level_max": 16,
+   "description": "Fog hangs between pale trunks so the trail narrows to the next twenty paces. Bats cut the mist overhead while wolves move where the fallen leaves stay damp.",
+   "connects": [
+    {
+     "to": "zumfut",
+     "minutes": 20
+    },
+    {
+     "to": "rootway",
+     "minutes": 30
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "fog-bat",
+     "count_min": 2,
+     "count_max": 4,
+     "weight": 55
+    },
+    {
+     "monster": "mist-wolf",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 45
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "rootway",
+   "floor": 3,
+   "name": "Rootway",
+   "kind": "forest",
+   "safe": false,
+   "hidden": false,
+   "level_min": 14,
+   "level_max": 17,
+   "description": "Roots thick as walls arch over the trail and drop into sudden hollows of fern. Velvet mushrooms pale the undersides where the light never falls straight.",
+   "connects": [
+    {
+     "to": "dessel",
+     "minutes": 25
+    },
+    {
+     "to": "south-mistwood",
+     "minutes": 30
+    },
+    {
+     "to": "elf-frontier",
+     "minutes": 30
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "mist-wolf",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 35
+    },
+    {
+     "monster": "walking-sapling",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "greyback-wolf",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 35
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "elf-frontier",
+   "floor": 3,
+   "name": "Elf Frontier",
+   "kind": "forest",
+   "safe": false,
+   "hidden": false,
+   "level_min": 15,
+   "level_max": 18,
+   "description": "Notched trunks and cold camp rings mark where the two elf patrols cross each other. Rain finds the one gap in the canopy and keeps the rowan leaves dripping.",
+   "connects": [
+    {
+     "to": "rootway",
+     "minutes": 30
+    },
+    {
+     "to": "spider-glade",
+     "minutes": 30
+    },
+    {
+     "to": "moonroot-grove",
+     "minutes": 20
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "forest-elf-scout",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "greyback-wolf",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 25
+    },
+    {
+     "monster": "dark-elf-skirmisher",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 25
+    },
+    {
+     "monster": "forest-elf-lancer",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "spider-glade",
+   "floor": 3,
+   "name": "Spider Glade",
+   "kind": "forest",
+   "safe": false,
+   "hidden": false,
+   "level_min": 16,
+   "level_max": 19,
+   "description": "Old web sheets roof the clearing and deaden every step underneath. Nettles choke the edges where no bird calls.",
+   "connects": [
+    {
+     "to": "elf-frontier",
+     "minutes": 30
+    },
+    {
+     "to": "queen-spider-cave",
+     "minutes": 30
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "glassweb-spider",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 35
+    },
+    {
+     "monster": "brood-spider",
+     "count_min": 2,
+     "count_max": 4,
+     "weight": 40
+    },
+    {
+     "monster": "ironbark-treant",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 25
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "queen-spider-cave",
+   "floor": 3,
+   "name": "Queen Spider Cave",
+   "kind": "cave",
+   "safe": false,
+   "hidden": false,
+   "level_min": 17,
+   "level_max": 19,
+   "description": "Low passages divided by hanging web sheets, each chamber warmer than the last. Silk lines brush the face before the chamber floor is ever seen.",
+   "connects": [
+    {
+     "to": "spider-glade",
+     "minutes": 30
+    },
+    {
+     "to": "mist-labyrinth",
+     "minutes": 40
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "brood-spider",
+     "count_min": 2,
+     "count_max": 4,
+     "weight": 60
+    },
+    {
+     "monster": "glassweb-spider",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 40
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "moonroot-grove",
+   "floor": 3,
+   "name": "Moonroot Grove",
+   "kind": "hidden",
+   "safe": false,
+   "hidden": true,
+   "level_min": 18,
+   "level_max": 19,
+   "description": "Silver-barked trees ring a black pool behind a false wall of roots. Fallen beech nuts lie untouched in the moss, and nothing larger stirs in the open.",
+   "connects": [
+    {
+     "to": "elf-frontier",
+     "minutes": 20
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "ironbark-treant",
+     "count_min": 1,
+     "count_max": 1,
+     "weight": 50
+    },
+    {
+     "monster": "hollow-warden",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 50
+    }
+   ],
+   "encounters_per_hour": 1,
+   "inn_price": null
+  },
+  {
+   "card": "weapon",
+   "id": "fogbound-sword",
+   "name": "Fogbound Sword",
+   "type": "sword",
+   "floor": 3,
+   "rarity": "common",
+   "power": 4,
+   "channel": "slash",
+   "accuracy": 3,
+   "penetration": 150,
+   "durability": 192,
+   "encumbrance": 5,
+   "upgrade_cap": 5,
+   "buy_price": 384,
+   "sell_price": 128,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "zumfut-smith"
+    }
+   ],
+   "flavor": "A plain straight blade oiled against the damp, with a beech grip that swells tight in wet air."
+  },
+  {
+   "card": "weapon",
+   "id": "mist-thorn-knife",
+   "name": "Mist Thorn Knife",
+   "type": "knife",
+   "floor": 3,
+   "rarity": "common",
+   "power": 4,
+   "channel": "pierce",
+   "accuracy": 6,
+   "penetration": 220,
+   "durability": 205,
+   "encumbrance": 2,
+   "upgrade_cap": 5,
+   "buy_price": 399,
+   "sell_price": 133,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "zumfut-smith"
+    }
+   ],
+   "flavor": "A short narrow knife ground for slipping between bark plates and spider joints."
+  },
+  {
+   "card": "weapon",
+   "id": "root-knob-mace",
+   "name": "Root Knob Mace",
+   "type": "mace",
+   "floor": 3,
+   "rarity": "common",
+   "power": 4,
+   "channel": "blunt",
+   "accuracy": 0,
+   "penetration": 120,
+   "durability": 198,
+   "encumbrance": 6,
+   "upgrade_cap": 5,
+   "buy_price": 414,
+   "sell_price": 138,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "zumfut-smith"
+    }
+   ],
+   "flavor": "A knotty root burl bound with iron bands, heavy at the head and plain at the haft."
+  },
+  {
+   "card": "weapon",
+   "id": "mistfall-greatsword",
+   "name": "Mistfall Greatsword",
+   "type": "greatsword",
+   "floor": 3,
+   "rarity": "common",
+   "power": 4,
+   "channel": "slash",
+   "accuracy": -2,
+   "penetration": 180,
+   "durability": 218,
+   "encumbrance": 10,
+   "upgrade_cap": 5,
+   "buy_price": 432,
+   "sell_price": 144,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "zumfut-smith"
+    }
+   ],
+   "flavor": "A long mist-grey blade that needs both hands under dripping branches, balanced a finger past the guard."
+  },
+  {
+   "card": "weapon",
+   "id": "fogsplit-greataxe",
+   "name": "Fogsplit Greataxe",
+   "type": "greataxe",
+   "floor": 3,
+   "rarity": "common",
+   "power": 4,
+   "channel": "slash",
+   "accuracy": -4,
+   "penetration": 200,
+   "durability": 224,
+   "encumbrance": 12,
+   "upgrade_cap": 5,
+   "buy_price": 450,
+   "sell_price": 150,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "zumfut-smith"
+    }
+   ],
+   "flavor": "A broad wedge of a head on a blackwood haft, made for felling saplings and whatever walks like one."
+  },
+  {
+   "card": "weapon",
+   "id": "mist-glade-halberd",
+   "name": "Mist Glade Halberd",
+   "type": "halberd",
+   "floor": 3,
+   "rarity": "common",
+   "power": 4,
+   "channel": "slash",
+   "accuracy": 2,
+   "penetration": 240,
+   "durability": 210,
+   "encumbrance": 9,
+   "upgrade_cap": 5,
+   "buy_price": 465,
+   "sell_price": 155,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "zumfut-smith"
+    }
+   ],
+   "flavor": "A spear head with an axe blade behind it, long enough to keep a wolf from closing in the fog."
+  },
+  {
+   "card": "weapon",
+   "id": "grove-thorn-war-pick",
+   "name": "Grove Thorn War Pick",
+   "type": "war-pick",
+   "floor": 3,
+   "rarity": "common",
+   "power": 4,
+   "channel": "pierce",
+   "accuracy": 4,
+   "penetration": 300,
+   "durability": 201,
+   "encumbrance": 5,
+   "upgrade_cap": 5,
+   "buy_price": 480,
+   "sell_price": 160,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "zumfut-smith"
+    }
+   ],
+   "flavor": "A single down-curved beak on a short haft, pointed for punching through bark and chitin."
+  },
+  {
+   "card": "armor",
+   "id": "fog-cured-bracers",
+   "name": "Fog Cured Bracers",
+   "floor": 3,
+   "rarity": "common",
+   "slot": "arms",
+   "class": "leather",
+   "protection": {
+    "slash": 5,
+    "pierce": 4,
+    "blunt": 5,
+    "fire": 0
+   },
+   "coverage": 780,
+   "encumbrance": 4,
+   "durability": 204,
+   "buy_price": 1296,
+   "sell_price": 432,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "zumfut-armorer"
+    }
+   ],
+   "flavor": "Wolf-hide bracers cured in wood smoke, laced tight so web strands slide off the forearm."
+  },
+  {
+   "card": "armor",
+   "id": "root-hide-leggings",
+   "name": "Root Hide Leggings",
+   "floor": 3,
+   "rarity": "common",
+   "slot": "legs",
+   "class": "hide",
+   "protection": {
+    "slash": 5,
+    "pierce": 5,
+    "blunt": 6,
+    "fire": 1
+   },
+   "coverage": 820,
+   "encumbrance": 6,
+   "durability": 210,
+   "buy_price": 1422,
+   "sell_price": 474,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "zumfut-armorer"
+    }
+   ],
+   "flavor": "Thick uncured hide leggings waxed against bog water, cut full for stepping over roots."
+  }
+ ]
+}

@@ -203,7 +203,7 @@ chest "queen-cave-workbox" {
 }
 
 chest "mistwall-sewing-case" {
-    location "Mist Labyrinth"
+    location "Fogbound Ascent"
     describe "A sewing case was slid into the gap between an inner plank wall and the stone behind it."
     searching-min 450
     book "The Dry Thread"
@@ -227,7 +227,7 @@ chest "moonroot-thread-coffer" {
 }
 
 chest "frontier-mending-cache" {
-    location "Mist Labyrinth"
+    location "Sanctum Stair"
     describe "The cache is tucked inside an overturned supply basket whose rotten bottom looks empty from above."
     searching-min 660
     key "Frontier Shear Plate"

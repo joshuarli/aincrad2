@@ -1,0 +1,869 @@
+{
+ "part": "floor-02-places",
+ "cards": [
+  {
+   "card": "level",
+   "id": "lapis-labyrinth",
+   "name": "Lapis Labyrinth",
+   "floor": 2,
+   "labyrinth": "lapis-labyrinth",
+   "order": 1,
+   "level_min": 13,
+   "level_max": 14,
+   "stair_difficulty": 300,
+   "barred_by": "bullbous-bow",
+   "describe": "A wide ramp of blue-veined stone rises straight from the cave mouth into the mesa heart, broad enough for a yoke of oxen. Wind pours down it all day, carrying dust and the far lowing of the herds below.",
+   "ground": [
+    "open",
+    "heights"
+   ],
+   "encounters": [
+    {
+     "monster": "lesser-taurus-striker",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 50
+    },
+    {
+     "monster": "taurus-ringhurler",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "crag-bull",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "lapis-sewing-box"
+   ],
+   "holds": "A hollow behind the first horned pillar holds dry straw and a water jar left by herders, where a party can wait out a patrol unseen."
+  },
+  {
+   "card": "level",
+   "id": "blue-ramp-approach",
+   "name": "Blue Ramp Approach",
+   "floor": 2,
+   "labyrinth": "lapis-labyrinth",
+   "order": 2,
+   "level_min": 13,
+   "level_max": 15,
+   "stair_difficulty": 340,
+   "barred_by": null,
+   "describe": "A narrower blue ramp switchbacks up the mesa flank, its outer edge open to four hundred feet of air. The stone hums underfoot when the wind gusts, and blue veins glitter where boots have worn them smooth.",
+   "ground": [
+    "narrow",
+    "heights"
+   ],
+   "encounters": [
+    {
+     "monster": "lesser-taurus-striker",
+     "count_min": 2,
+     "count_max": 4,
+     "weight": 40
+    },
+    {
+     "monster": "taurus-ironguard",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "crag-bull",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 25
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [],
+   "holds": "A cracked slab halfway up lifts to a shallow cache where climbers leave spare rope against the wind taking theirs."
+  },
+  {
+   "card": "level",
+   "id": "horned-gallery",
+   "name": "Horned Gallery",
+   "floor": 2,
+   "labyrinth": "lapis-labyrinth",
+   "order": 3,
+   "level_min": 14,
+   "level_max": 15,
+   "stair_difficulty": 375,
+   "barred_by": null,
+   "describe": "A long gallery lined with paired horns set into the walls like the ribs of some great beast. The air hangs still and close here, and every footstep comes back doubled from the stone.",
+   "ground": [
+    "dark",
+    "narrow"
+   ],
+   "encounters": [
+    {
+     "monster": "taurus-ringhurler",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 45
+    },
+    {
+     "monster": "taurus-ironguard",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 35
+    },
+    {
+     "monster": "crag-bull",
+     "count_min": 2,
+     "count_max": 4,
+     "weight": 20
+    }
+   ],
+   "encounters_per_hour": 3,
+   "chests": [],
+   "holds": "A low side niche behind the third horn pair fits two people lying flat, out of sight of anything walking the gallery floor."
+  },
+  {
+   "card": "level",
+   "id": "wind-shaft-stairs",
+   "name": "Wind Shaft Stairs",
+   "floor": 2,
+   "labyrinth": "lapis-labyrinth",
+   "order": 4,
+   "level_min": 14,
+   "level_max": 16,
+   "stair_difficulty": 410,
+   "barred_by": null,
+   "describe": "A vertical shaft cut through the mesa cap lets the sky in, with stairs winding round its walls past juniper roots. Gusts climb the shaft without warning and throw dust across the steps, so the edge rail is polished by gripping hands.",
+   "ground": [
+    "heights",
+    "loose-footing"
+   ],
+   "encounters": [
+    {
+     "monster": "taurus-ironguard",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "lapis-winder",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 40
+    },
+    {
+     "monster": "vein-tender",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "lapis-die-coffer"
+   ],
+   "holds": "A ledge curtained by juniper roots halfway up stays out of the gusts, and its worn footholds mark the only safe rest above the shaft floor."
+  },
+  {
+   "card": "level",
+   "id": "ring-court",
+   "name": "Ring Court",
+   "floor": 2,
+   "labyrinth": "lapis-labyrinth",
+   "order": 5,
+   "level_min": 15,
+   "level_max": 16,
+   "stair_difficulty": 450,
+   "barred_by": null,
+   "describe": "A round court strewn with thrown iron rings half buried in red dust, ringed by low pillars scored with horn grooves. The wind moves in circles here, lifting dust devils that cross and recross the floor.",
+   "ground": [
+    "open",
+    "overlooked"
+   ],
+   "encounters": [
+    {
+     "monster": "taurus-ringhurler",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 30
+    },
+    {
+     "monster": "lapis-winder",
+     "count_min": 2,
+     "count_max": 4,
+     "weight": 40
+    },
+    {
+     "monster": "vein-tender",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 3,
+   "chests": [],
+   "holds": "A loose pillar base at the east side turns to a crawlspace where a scout can watch the whole court through a horn groove."
+  },
+  {
+   "card": "level",
+   "id": "throne-approach",
+   "name": "Throne Approach",
+   "floor": 2,
+   "labyrinth": "lapis-labyrinth",
+   "order": 6,
+   "level_min": 15,
+   "level_max": 16,
+   "stair_difficulty": 485,
+   "barred_by": null,
+   "describe": "A steep stair of dark blue stone climbs between tall pillars toward the throne hall, the veins in the walls running thick as ropes. The air thins and cools near the top, and the hoof-scored floor rings like a bell under iron.",
+   "ground": [
+    "dark",
+    "overlooked"
+   ],
+   "encounters": [
+    {
+     "monster": "taurus-ironguard",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 30
+    },
+    {
+     "monster": "crag-bull",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 20
+    },
+    {
+     "monster": "lapis-winder",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 25
+    },
+    {
+     "monster": "vein-tender",
+     "count_min": 2,
+     "count_max": 3,
+     "weight": 25
+    }
+   ],
+   "encounters_per_hour": 2,
+   "chests": [
+    "throneward-supply-box"
+   ],
+   "holds": "A blind turn below the last flight hides a shelf of old bandages and horn shavings where wounded climbers once bound themselves before the final climb."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "south-pasture",
+   "ground": [
+    "open"
+   ],
+   "note": "Knee-high yellow grass with no wall or tree to break it, so the mesa wind runs straight across and a herd can be heard long before it is seen."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "windcut-shelf",
+   "ground": [
+    "narrow",
+    "heights"
+   ],
+   "note": "A ledge two carts wide with the mesa wall on one side and four hundred feet of air on the other, where dust blows straight across and hats must be tied on."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "redstone-gully",
+   "ground": [
+    "narrow",
+    "loose-footing"
+   ],
+   "note": "A dry cut floored with loose red stone that slides underfoot, with walls that throw back heat and funnel every gust into dust."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "north-table",
+   "ground": [
+    "open",
+    "overlooked"
+   ],
+   "note": "Broad grazing under the labyrinth mesa with a long drop at its rim, where wind combs the grass flat and puffballs scatter at a footstep."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "hornet-cave",
+   "ground": [
+    "dark",
+    "narrow"
+   ],
+   "note": "A shallow limestone mouth choked with nest paper and the drone of wings, dark a dozen paces in and close with heat and venom smell."
+  },
+  {
+   "card": "zone-ground",
+   "zone": "bullbous-den",
+   "ground": [
+    "open",
+    "loose-footing"
+   ],
+   "note": "A trampled hollow behind a split boulder strewn with broken horn, open to the sky and scoured by dust devils that blind for a breath."
+  },
+  {
+   "card": "creature-kinds",
+   "floor": 2,
+   "of": [
+    {
+     "creature": "rocky-cow",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "trembling-ox",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "mesa-goat",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "windwasp",
+     "kinds": [
+      "insect"
+     ]
+    },
+    {
+     "creature": "jagged-worm",
+     "kinds": [
+      "serpent"
+     ]
+    },
+    {
+     "creature": "lesser-taurus-striker",
+     "kinds": [
+      "taurus",
+      "humanoid"
+     ]
+    },
+    {
+     "creature": "storm-hornet",
+     "kinds": [
+      "insect"
+     ]
+    },
+    {
+     "creature": "redstone-burrower",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "taurus-ringhurler",
+     "kinds": [
+      "taurus",
+      "humanoid"
+     ]
+    },
+    {
+     "creature": "taurus-ironguard",
+     "kinds": [
+      "taurus",
+      "humanoid"
+     ]
+    },
+    {
+     "creature": "crag-bull",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "lapis-winder",
+     "kinds": [
+      "serpent"
+     ]
+    },
+    {
+     "creature": "vein-tender",
+     "kinds": [
+      "taurus",
+      "humanoid"
+     ]
+    },
+    {
+     "creature": "bullbous-bow",
+     "kinds": [
+      "beast"
+     ]
+    },
+    {
+     "creature": "asterius-the-taurus-king",
+     "kinds": [
+      "giant",
+      "taurus"
+     ]
+    }
+   ]
+  },
+  {
+   "card": "remedy",
+   "id": "sting-salve",
+   "name": "Sting Salve",
+   "floor": 2,
+   "rarity": "common",
+   "kind": "antidote",
+   "describe": "Rock cress pounded with salt pork fat into a green paste that draws hornet venom from a sting. It cools the swelling but sets no bone and closes no cut.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "poisoned",
+   "gives": null,
+   "lasts_ticks": 600,
+   "price": 160,
+   "sold_by": [
+    "urbus-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "still",
+    "difficulty": 140,
+    "minutes": 60,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": "rock-cress",
+      "group": null,
+      "qty": 3
+     },
+     {
+      "id": "salt",
+      "group": null,
+      "qty": 1
+     }
+    ],
+    "fuel": [],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "wind-tonic",
+   "name": "Wind Tonic",
+   "floor": 2,
+   "rarity": "uncommon",
+   "kind": "tonic",
+   "describe": "White clover tips steeped with tea leaf into a bitter draught that steadies breath taken by mesa gusts. It gives back wind for a climb but mends no wound and draws no poison.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "winded",
+   "gives": "hasted",
+   "lasts_ticks": 600,
+   "price": 200,
+   "sold_by": [
+    "urbus-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "still",
+    "difficulty": 280,
+    "minutes": 50,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": "white-clover-tips",
+      "group": null,
+      "qty": 2
+     },
+     {
+      "id": "tea-leaf",
+      "group": null,
+      "qty": 2
+     }
+    ],
+    "fuel": [],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "rye-field-bind",
+   "name": "Rye Field Bind",
+   "floor": 2,
+   "rarity": "common",
+   "kind": "bandage",
+   "describe": "Strips of clean ryestraw linen boiled in salt water and rolled tight for field binding. It stanches a bleeding cut but eases no poisoning and steadies no shaking limbs.",
+   "heals": null,
+   "over_ticks": null,
+   "treats": "bleeding",
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 140,
+   "sold_by": [
+    "urbus-apothecary"
+   ],
+   "making": {
+    "craft": "tailoring",
+    "station": "loom",
+    "difficulty": 120,
+    "minutes": 90,
+    "makes_qty": 2,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 6
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "remedy",
+   "id": "mesa-slow-draught",
+   "name": "Mesa Slow Draught",
+   "floor": 2,
+   "rarity": "uncommon",
+   "kind": "slow-draught",
+   "describe": "Puffball and wild rye simmered with flour water into a thick broth that knits a cut slowly over an hour. It is no use against venom, wind loss, or shaking fear.",
+   "heals": 320,
+   "over_ticks": 2400,
+   "treats": null,
+   "gives": null,
+   "lasts_ticks": null,
+   "price": 220,
+   "sold_by": [
+    "urbus-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "still",
+    "difficulty": 320,
+    "minutes": 80,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": "puffball-buttons",
+      "group": null,
+      "qty": 3
+     },
+     {
+      "id": "flour",
+      "group": null,
+      "qty": 1
+     }
+    ],
+    "fuel": [],
+    "parts": []
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "hornet-smoke",
+   "name": "Hornet Smoke",
+   "floor": 2,
+   "rarity": "common",
+   "kind": "smoke-pot",
+   "describe": "A clay pot of smouldering puffball and rye chaff that pours out thick white smoke. It blinds pursuing hornets long enough to run, but holds nothing and heals nothing.",
+   "puts": "smoke-blind",
+   "lasts_ticks": 450,
+   "price": 140,
+   "sold_by": [
+    "urbus-apothecary"
+   ],
+   "making": {
+    "craft": "mixing",
+    "station": "still",
+    "difficulty": 130,
+    "minutes": 40,
+    "makes_qty": 2,
+    "ingredients": [
+     {
+      "id": "puffball-buttons",
+      "group": null,
+      "qty": 2
+     },
+     {
+      "id": "salt",
+      "group": null,
+      "qty": 1
+     }
+    ],
+    "fuel": [
+     {
+      "stock": "wood",
+      "amount": 2
+     }
+    ],
+    "parts": [
+     {
+      "id": "pot",
+      "qty": 1
+     }
+    ]
+   }
+  },
+  {
+   "card": "field-tool",
+   "id": "windwasp-snare",
+   "name": "Windwasp Snare",
+   "floor": 2,
+   "rarity": "common",
+   "kind": "net",
+   "describe": "A cord net weighted with taurus-iron slugs, sized to throw over a swooping windwasp. It tangles wings for a breath but cuts nothing and smokes nothing out.",
+   "puts": "netted",
+   "lasts_ticks": 220,
+   "price": 180,
+   "sold_by": [
+    "urbus-apothecary"
+   ],
+   "making": {
+    "craft": "tailoring",
+    "station": "loom",
+    "difficulty": 150,
+    "minutes": 90,
+    "makes_qty": 1,
+    "ingredients": [],
+    "fuel": [
+     {
+      "stock": "fibre",
+      "amount": 8
+     },
+     {
+      "stock": "metal",
+      "amount": 2
+     }
+    ],
+    "parts": []
+   }
+  },
+  {
+   "card": "dwelling",
+   "id": "the-blue-vein-room",
+   "name": "The Blue Vein Room",
+   "floor": 2,
+   "zone": "urbus",
+   "rung": "let-room",
+   "rent_weekly": 320,
+   "price": null,
+   "beds": 2,
+   "comfort": 3,
+   "features": [
+    "view"
+   ],
+   "furnish_slots": 4,
+   "describe": "A small room cut into blue-veined stone above a carver's workshop, cool at midday when the mesa glares. The vein in the back wall glows faintly at dusk and the carver shares milk each morning.",
+   "drawback": "The carver's chisel starts at first light and the stone dust settles on everything left uncovered."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-horn-rack-loft",
+   "name": "The Horn Rack Loft",
+   "floor": 2,
+   "zone": "urbus",
+   "rung": "let-room",
+   "rent_weekly": 480,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [
+    "larder"
+   ],
+   "furnish_slots": 3,
+   "describe": "A loft over a horn-rack store where polished horns hang in rows like pale timber. The rack master lets lodgers pick a horn cup from the seconds bin each month.",
+   "drawback": "The loft sits above the drying racks and smells of horn oil, and the stair is a ladder set in a wind shaft."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-high-ledge-room",
+   "name": "The High Ledge Room",
+   "floor": 2,
+   "zone": "urbus",
+   "rung": "let-room",
+   "rent_weekly": 560,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "bath",
+    "view"
+   ],
+   "furnish_slots": 4,
+   "describe": "A corner room on the mesa lip with a window over four hundred feet of air and the herds below. Three cots fit round the hearth and the evening wind keeps it free of flies.",
+   "drawback": "The lip path to the town square narrows to a cart's width and is impassable when gusts throw dust across it."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-juniper-room",
+   "name": "The Juniper Room",
+   "floor": 2,
+   "zone": "urbus",
+   "rung": "let-room",
+   "rent_weekly": 640,
+   "price": null,
+   "beds": 3,
+   "comfort": 4,
+   "features": [
+    "kitchen",
+    "garden"
+   ],
+   "furnish_slots": 5,
+   "describe": "A juniper-beamed room behind a baker's oven, warm through the night from the day's firing. Lodgers get hot ryecakes when the bake runs long.",
+   "drawback": "Juniper smoke hangs low on still mornings and the oven door bangs until the bread is out."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-lapis-workshop-house",
+   "name": "The Lapis Workshop House",
+   "floor": 2,
+   "zone": "urbus",
+   "rung": "lease",
+   "rent_weekly": 2200,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "forge",
+    "bench",
+    "stable"
+   ],
+   "furnish_slots": 6,
+   "describe": "A stone house with a lapis-cutting bench and a yard walled against the wind. Five beds fill the upper floor and the bench earns its rent when rings need mending.",
+   "drawback": "Stone dust from the bench coats the beds and the grinding wheel turns from dawn till dusk."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-crown-market-house",
+   "name": "The Crown Market House",
+   "floor": 2,
+   "zone": "urbus",
+   "rung": "lease",
+   "rent_weekly": 3100,
+   "price": null,
+   "beds": 6,
+   "comfort": 3,
+   "features": [
+    "shopfront",
+    "cellar",
+    "view"
+   ],
+   "furnish_slots": 6,
+   "describe": "A broad house on the mesa crown a minute from the market stalls, with a shopfront below and six beds above. The shopfront takes dairy and grain on commission without a stall fee.",
+   "drawback": "Market noise starts before light and the whole crown walks past the door on sale days."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-windbreak-loft",
+   "name": "The Windbreak Loft",
+   "floor": 2,
+   "zone": "taran",
+   "rung": "let-room",
+   "rent_weekly": 280,
+   "price": null,
+   "beds": 2,
+   "comfort": 2,
+   "features": [
+    "stable"
+   ],
+   "furnish_slots": 3,
+   "describe": "A loft in a stockade windbreak built of rye bales and hide, the quietest corner in gusty Taran. The herder below lends a wind cloak to each lodger.",
+   "drawback": "Twenty minutes on foot from the labyrinth road and the bales shed chaff into the bedding."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-herd-smoke-room",
+   "name": "The Herd Smoke Room",
+   "floor": 2,
+   "zone": "taran",
+   "rung": "let-room",
+   "rent_weekly": 420,
+   "price": null,
+   "beds": 2,
+   "comfort": 3,
+   "features": [
+    "curing-rack"
+   ],
+   "furnish_slots": 4,
+   "describe": "A low room over a smokehouse where beef hangs through winter, warm and smelling of cured meat. Lodgers take a strip from each hanging for the road.",
+   "drawback": "The smoke seeps through the floorboards and every cloak comes away reeking for days."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-clover-room",
+   "name": "The Clover Room",
+   "floor": 2,
+   "zone": "taran",
+   "rung": "let-room",
+   "rent_weekly": 520,
+   "price": null,
+   "beds": 3,
+   "comfort": 3,
+   "features": [
+    "bench",
+    "loom"
+   ],
+   "furnish_slots": 4,
+   "describe": "A whitewashed room facing the clover pasture, with three cots and a loom for mending. The clover honey on the sill is free to lodgers each week.",
+   "drawback": "Pasture flies gather at the window by day and the herd passes under it bawling before dawn."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-gully-view-room",
+   "name": "The Gully View Room",
+   "floor": 2,
+   "zone": "taran",
+   "rung": "let-room",
+   "rent_weekly": 600,
+   "price": null,
+   "beds": 3,
+   "comfort": 4,
+   "features": [
+    "still",
+    "garden"
+   ],
+   "furnish_slots": 5,
+   "describe": "An upper room looking down the redstone gully to the mesa drop beyond, bright late into the evening. The redstone lamp in the stair never goes out.",
+   "drawback": "The stair is open to the gully wind and the dust coats the cots red by evening."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-stockade-longhouse",
+   "name": "The Stockade Longhouse",
+   "floor": 2,
+   "zone": "taran",
+   "rung": "lease",
+   "rent_weekly": 1800,
+   "price": null,
+   "beds": 5,
+   "comfort": 3,
+   "features": [
+    "kitchen",
+    "curing-rack",
+    "stable"
+   ],
+   "furnish_slots": 6,
+   "describe": "A long stockade house with a curing rack and stable for two oxen, holding five beds down its sides. The rack smokes meat all winter without extra fuel.",
+   "drawback": "Mucking the stable falls to the leaseholders and the whole house shakes when the herd runs past."
+  },
+  {
+   "card": "dwelling",
+   "id": "the-taran-high-barn",
+   "name": "The Taran High Barn",
+   "floor": 2,
+   "zone": "taran",
+   "rung": "lease",
+   "rent_weekly": 2900,
+   "price": null,
+   "beds": 6,
+   "comfort": 3,
+   "features": [
+    "loom",
+    "cellar",
+    "garden"
+   ],
+   "furnish_slots": 6,
+   "describe": "A high barn converted with six beds in the hayloft above a grain store and garden plot. The garden grows leek and rye enough to halve the food bill.",
+   "drawback": "The barn stands at the village edge nearest the hornet flight path, so shutters stay barred at dusk."
+  }
+ ]
+}

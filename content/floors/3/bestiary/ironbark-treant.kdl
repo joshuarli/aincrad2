@@ -1,60 +1,77 @@
 // Imported from content cards.
-// Ironbark Treant. Ironbark Treant belongs to the treant family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+// Ironbark Treant. An old treant whose bark has gone to iron with the years, rooted where the webs meet the glade paths. It walks when it must, tearing its own roots free, and every sapling near it stands straighter while it stands.
 
 world {
     monster "Ironbark Treant" {
         level 18
-        col-min 128
-        col-max 384
+        col-min 180
+        col-max 256
+        drop "Ironbark Knot" chance=350 quantity=1
         drop "Glassweb Silk" chance=450 quantity=1
-        drop "Elf-Tempered Rivet" chance=250 quantity=1
     }
 }
 
 battle {
-    cue "elf-front-foot-slides"
+    cue "ironbark-treant-ground-lifting"
+    cue "ironbark-treant-roots-tearing-free"
+    cue "ironbark-treant-crown-swaying"
+    cue "ironbark-treant-bough-descending"
 
-    // long mist lunge
-    ability "mist-lunge" tags="melee skill pointed natural" {
-        intent "damage" "single"
-        phases startup=17 resolve=1 recovery=26
-        cost stamina=13
+    // Rips its own roots out of the soil and walks on them, three great strides through whatever line stood in its way.
+    ability "ironbark-treant-root-stride" tags="melee movement blunt natural" {
+        intent "control" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=10
         selector "enemy"
-        effect "damage" scale=1650 accuracy=4 channel="pierce" {
+        effect "push" bands=1
+        telegraph at=0 cue="ironbark-treant-ground-lifting" specificity=2
+        telegraph at=9 cue="ironbark-treant-roots-tearing-free" specificity=3
+        interrupt by="stagger"
+        cooldown 200
+    }
+
+    // Sways once and brings a whole limb down like a falling tree, with no aim but the ground where the fighter stood.
+    ability "ironbark-treant-bough-crush" tags="melee heavy blunt natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=3 recovery=36
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=3000 accuracy=-6 channel="blunt" {
             on-hit {
-                effect "drain" gauge="poise" amount=110
+                effect "drain" gauge="poise" amount=160
             }
         }
-        telegraph at=0 cue="elf-point-low" specificity=1
-        telegraph at=10 cue="elf-front-foot-slides" specificity=3
+        telegraph at=0 cue="ironbark-treant-crown-swaying" specificity=1
+        telegraph at=16 cue="ironbark-treant-bough-descending" specificity=3
         interrupt by="stagger"
-        aimable
+        cooldown 340
     }
 
     equipment "ironbark-treant-limb" slot="jaws" natural=#true {
-        weapon family="slam" power=5 channel="blunt" penetration=40 hands=0
+        weapon family="slam" power=6 channel="blunt" penetration=200 hands=0
         modifier stat="accuracy" kind="flat" amount=-52
-        grants "mist-lunge"
+        grants "ironbark-treant-root-stride"
+        grants "ironbark-treant-bough-crush"
     }
 
     equipment "ironbark-treant-hide" slot="hide" natural=#true {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 3
-            protection "pierce" 2
-            protection "blunt" 3
+            protection "slash" 6
+            protection "pierce" 5
+            protection "blunt" 6
         }
     }
 
-    // Watch mist lunge: its late tell is the safest moment to commit a dodge or counter.
-    species "ironbark-treant" body="plant" doctrine="captain" bulk=900 tags="plant elite" mirrors-monster="Ironbark Treant" {
-        attribute "might" 11
-        attribute "agility" 9
-        attribute "endurance" 11
+    // Cut at the roots to hold it in place, but know it strikes harder standing: the anchored tree has nothing left to spend but its limbs.
+    species "ironbark-treant" body="plant" doctrine="captain" bulk=2400 tags="plant bruiser" mirrors-monster="Ironbark Treant" {
+        attribute "might" 15
+        attribute "agility" 5
+        attribute "endurance" 14
         attribute "perception" 9
         attribute "experience" 18
-        attribute "will" 11
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         natural "ironbark-treant-limb"
         natural "ironbark-treant-hide"
@@ -63,8 +80,12 @@ battle {
 }
 
 text {
-    term "cue" "elf-front-foot-slides" "the front foot sliding silently through the mist"
-    term "ability" "mist-lunge" "long mist lunge"
-    term "equipment" "ironbark-treant-limb" "heavy limb"
+    term "cue" "ironbark-treant-ground-lifting" "the ground lifting round its roots"
+    term "cue" "ironbark-treant-roots-tearing-free" "roots tearing free of the soil"
+    term "cue" "ironbark-treant-crown-swaying" "the whole crown swaying without wind"
+    term "cue" "ironbark-treant-bough-descending" "a limb thick as a beam coming down"
+    term "ability" "ironbark-treant-root-stride" "stride of the deep roots"
+    term "ability" "ironbark-treant-bough-crush" "crushing bough"
+    term "equipment" "ironbark-treant-limb" "limb"
     term "species" "ironbark-treant" "ironbark treant" plural="ironbark treants"
 }

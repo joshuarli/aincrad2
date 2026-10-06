@@ -384,6 +384,7 @@ trait "afraid-of-deep-water" {
     weight -1
     levels "Afraid of deep water"
     feared "water too deep to stand in: lakes, canals and the open sea"
+    fears-place "deep-water"
     modifier stat="stress-gain:fear" kind="scale" amount=25 per-level=#true
 }
 
@@ -394,7 +395,7 @@ trait "afraid-of-dark-places" {
     weight -2
     levels "Afraid of dark places"
     feared "unlit caves, buried rooms and tunnels beyond visible exits"
-    fears-place "labyrinth" "boss"
+    fears-place "labyrinth" "boss" "dark"
     modifier stat="stress-gain:fear" kind="scale" amount=25 per-level=#true
 }
 
@@ -405,6 +406,7 @@ trait "afraid-of-heights" {
     weight -1
     levels "Afraid of heights"
     feared "cliff edges, high bridges and exposed drops"
+    fears-place "heights"
     modifier stat="stress-gain:fear" kind="scale" amount=25 per-level=#true
 }
 

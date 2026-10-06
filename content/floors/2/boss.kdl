@@ -1,118 +1,300 @@
 // Imported from content cards.
-// Asterius The Taurus King, lord of floor 2. The floor lord of The Table Mountains. Its size and body plan make the breakable left-arm a raid objective rather than incidental damage.
+// Asterius The Taurus King, lord of floor 2. A bull-headed giant in mail sleeves and redstone greaves, his broad axe old and his left forearm locked in a horn-shaped brace. He waits among the pillars of his round hall and measures every raid with one dragging step.
 
 world {
-    pattern "Opening Measure" {
+    pattern "The King's Measure" {
     }
 
-    pattern "Broken Rhythm" {
+    pattern "Guard of the Throne" {
     }
 
-    pattern "Last Gate" {
+    pattern "Wrath of Taurus" {
     }
 
-    pattern "False Pattern" {
+    pattern "The Kneeling Guard" {
     }
 
     boss "Asterius The Taurus King" {
         location "Taurus Throne"
-        sentinel "Trembling Ox"
+        sentinel "Lesser Taurus Striker"
         reward "Kingbreaker Axe"
-        recommended-power 2400
+        recommended-power 6000
         xp 2000
-        col 9600
+        col 24000
         raid-min-level 13
         raid-min-size 3
-        phase 1 below-hp=1000 pattern="Opening Measure" hp=2764
-        phase 2 below-hp=600 pattern="Broken Rhythm" hp=2073
-        phase 3 below-hp=300 pattern="Last Gate" hp=2073
+        phase 1 below-hp=1000 pattern="The King's Measure" hp=2380
+        phase 2 below-hp=650 pattern="Guard of the Throne" hp=2380
+        phase 3 below-hp=300 pattern="Wrath of Taurus" hp=2040
     }
 }
 
 battle {
-    equipment "asterius-the-taurus-king-weapon" slot="jaws" natural=#true {
-        weapon family="horn" power=6 channel="pierce" penetration=180 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
-        grants "asterius-double-sweep"
-        grants "asterius-downsplit"
-        grants "asterius-charge"
-        grants "asterius-butt-strike"
-    }
+    cue "asterius-the-taurus-king-axe-dragging"
+    cue "asterius-the-taurus-king-step-measuring"
+    cue "asterius-the-taurus-king-head-ducking"
+    cue "asterius-the-taurus-king-foot-lifting"
+    cue "asterius-the-taurus-king-axe-rising"
+    cue "asterius-the-taurus-king-brace-gleaming"
+    cue "asterius-the-taurus-king-haft-sliding"
+    cue "asterius-the-taurus-king-knees-bending"
+    cue "asterius-the-taurus-king-chest-heaving"
+    cue "asterius-the-taurus-king-axe-circling"
+    cue "asterius-the-taurus-king-eyes-fixing"
+    cue "asterius-the-taurus-king-pawing-flags"
+    cue "asterius-the-taurus-king-crown-lowering"
 
-    equipment "asterius-the-taurus-king-hide" slot="hide" natural=#true {
-        armor layer=1 {
-            covers "vital" 900
-            covers "limb" 700
-            protection "slash" 6
-            protection "pierce" 4
-            protection "blunt" 6
-            protection "fire" 1
+    // Drags the broad axe across the flags to measure the distance, then takes one measured step and lays the edge on whoever stands there.
+    ability "asterius-the-taurus-king-axe-measure" tags="melee skill edged natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=1700 channel="slash" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=42
+            }
         }
+        telegraph at=0 cue="asterius-the-taurus-king-axe-dragging" specificity=1
+        telegraph at=8 cue="asterius-the-taurus-king-step-measuring" specificity=2
+        interrupt by="stagger"
+        cooldown 180
+        aimable
     }
 
-    // The dangerous phase change comes after half vitality; watch the late cue on asterius charge rather than trusting old route notes.
-    species "asterius-the-taurus-king" body="giant" doctrine="captain" bulk=11000 tags="giant boss fieldboss" {
-        attribute "might" 16
-        attribute "agility" 12
-        attribute "endurance" 16
+    // Ducks his crowned head without breaking step and juts a horn into whoever presses closest.
+    ability "asterius-the-taurus-king-horn-jut" tags="melee aimed pointed natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=6
+        selector "enemy"
+        effect "damage" scale=1000 channel="pierce" {
+            on-hit {
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="asterius-the-taurus-king-head-ducking" specificity=1
+        interrupt by="stagger"
+        cooldown 60
+        aimable
+    }
+
+    // Lifts his great foot over the hoof-scored flags and stamps, shaking everyone standing in the round hall.
+    ability "asterius-the-taurus-king-throne-stamp" tags="melee area blunt natural" {
+        intent "damage" "area"
+        phases startup=15 resolve=2 recovery=30
+        cost stamina=16
+        selector "enemy" shape="row(front)"
+        effect "damage" scale=1100 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=24
+            }
+        }
+        telegraph at=0 cue="asterius-the-taurus-king-foot-lifting" specificity=2
+        interrupt by="stagger"
+        cooldown 260
+    }
+
+    // Raises the axe high over his crown, sets the braced left arm under the haft, and reaps it sideways through whoever holds the middle.
+    ability "asterius-the-taurus-king-king-s-hook" tags="melee heavy edged natural" {
+        intent "damage" "single"
+        phases startup=26 resolve=2 recovery=36
+        cost stamina=17
+        selector "enemy"
+        effect "damage" scale=3200 channel="slash" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=48
+            }
+        }
+        telegraph at=0 cue="asterius-the-taurus-king-axe-rising" specificity=1
+        telegraph at=16 cue="asterius-the-taurus-king-brace-gleaming" specificity=3
+        interrupt by="stagger"
+        cooldown 340
+        aimable
+    }
+
+    // Slides his hands wide on the haft, bends to the low line and sweeps the axe through everyone's legs round the pillars.
+    ability "asterius-the-taurus-king-low-sweep" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=28
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=1600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "hamstrung" ticks=35
+            }
+        }
+        telegraph at=0 cue="asterius-the-taurus-king-haft-sliding" specificity=1
+        telegraph at=9 cue="asterius-the-taurus-king-knees-bending" specificity=2
+        interrupt by="stagger"
+        cooldown 190
+    }
+
+    // Heaves once, circles the axe overhead and brings the whole arc down on the one helm his eyes have fixed.
+    ability "asterius-the-taurus-king-wrath-arc" tags="melee heavy edged natural" {
+        intent "damage" "control" "single"
+        phases startup=28 resolve=2 recovery=38
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=3400 accuracy=-5 channel="slash" {
+            on-hit {
+                effect "apply-status" "stunned" ticks=18
+            }
+        }
+        telegraph at=0 cue="asterius-the-taurus-king-chest-heaving" specificity=1
+        telegraph at=12 cue="asterius-the-taurus-king-axe-circling" specificity=2
+        telegraph at=20 cue="asterius-the-taurus-king-eyes-fixing" specificity=3
+        interrupt by="stagger"
+        cooldown 360
+        aimable
+    }
+
+    // Paws once on the flags, lowers his crown and rushes whoever bleeds freest, horns first between the pillars.
+    ability "asterius-the-taurus-king-gore-rush" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=16 resolve=2 recovery=28
+        cost stamina=18
+        selector "enemy"
+        effect "damage" scale=1800 channel="pierce" {
+            on-hit {
+                effect "apply-status" "bleeding" ticks=64
+            }
+        }
+        telegraph at=0 cue="asterius-the-taurus-king-pawing-flags" specificity=1
+        telegraph at=10 cue="asterius-the-taurus-king-crown-lowering" specificity=2
+        interrupt by="stagger"
+        cooldown 200
+        aimable
+    }
+
+    // Lifts the axe high as if for the reaping hook, sinks to one knee instead, and rises turning away down the hall.
+    ability "asterius-the-taurus-king-false-kneel" tags="melee movement edged natural" {
+        intent "control" "single"
+        phases startup=12 resolve=1 recovery=16
+        cost stamina=8
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="asterius-the-taurus-king-axe-rising" specificity=1
+        cooldown 120
+    }
+
+    // Slides his hands wide on the haft as if for the low sweep, then steps back among the pillars with the axe grounded.
+    ability "asterius-the-taurus-king-false-wide-grip" tags="melee movement edged natural" {
+        intent "control" "single"
+        phases startup=10 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="asterius-the-taurus-king-haft-sliding" specificity=1
+        cooldown 100
+    }
+
+    equipment "asterius-the-taurus-king-axe" slot="main-hand" integrity=100 {
+        weapon family="greataxe" power=6 channel="slash" penetration=350 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "asterius-the-taurus-king-axe-measure"
+        grants "asterius-the-taurus-king-horn-jut"
+        grants "asterius-the-taurus-king-throne-stamp"
+        grants "asterius-the-taurus-king-king-s-hook"
+        grants "asterius-the-taurus-king-low-sweep"
+        grants "asterius-the-taurus-king-wrath-arc"
+        grants "asterius-the-taurus-king-gore-rush"
+        grants "asterius-the-taurus-king-false-kneel"
+        grants "asterius-the-taurus-king-false-wide-grip"
+    }
+
+    equipment "asterius-the-taurus-king-horns" slot="jaws" natural=#true {
+        weapon family="horn" power=5 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-50
+    }
+
+    // The hands tell the blow: wide on the haft means low, high over the crown with the brace set means the hook, and the kneel that follows the rise is the lie told to scouts.
+    species "asterius-the-taurus-king" body="giant" doctrine="captain" bulk=12000 tags="taurus giant boss fieldboss" {
+        attribute "might" 18
+        attribute "agility" 10
+        attribute "endurance" 17
         attribute "perception" 12
-        attribute "experience" 20
+        attribute "experience" 16
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 9000
-        scale "blood" 6750
-        scale "shock" 4500
-        scale "poise" 4500
-        natural "asterius-the-taurus-king-weapon"
-        natural "asterius-the-taurus-king-hide"
-        natural "fists"
+        scale "vitality" 8854
+        scale "blood" 6640
+        scale "shock" 4427
+        scale "poise" 4427
+        natural "asterius-the-taurus-king-horns"
+        carries "asterius-the-taurus-king-axe"
+        carries "taurus-mail-sleeves"
+        carries "redstone-greaves"
         ability "advance"
         ability "guard"
     }
 
-    // Tests the raid with the two most readable attacks and turns toward the highest threat.
+    // Keeps the middle of the hall and measures each fighter in turn, stamping the flags when they crowd him.
     doctrine "asterius-the-taurus-king-phase-1" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="asterius-downsplit" target="highest(threat)"
-        rule do="asterius-double-sweep"
+        rule do="asterius-the-taurus-king-axe-measure" target="highest(threat)"
+        rule do="asterius-the-taurus-king-throne-stamp"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=400 mobility=300 idle=10
         boldness 1000
     }
 
-    // Shortens the pause between commitments and changes targets after every miss.
+    // Sets the braced arm under the haft, calls his strikers to the pillars, and sweeps the low line behind their charge.
     doctrine "asterius-the-taurus-king-phase-2" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="asterius-downsplit" target="highest(threat)"
-        rule do="asterius-charge" target="highest(threat)"
+        rule do="asterius-the-taurus-king-king-s-hook" target="highest(threat)"
+        rule do="asterius-the-taurus-king-low-sweep" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    // Stops yielding ground and chains its heaviest attack whenever the raid bunches together.
+    // Casts all guard aside, fixes one helm at a time for the great arc, and rushes whoever bleeds between blows.
     doctrine "asterius-the-taurus-king-phase-3" {
         rule do="advance" target="nearest" when="not(in-range(engaged))"
-        rule do="asterius-charge" target="highest(threat)"
-        rule do="asterius-butt-strike" target="highest(threat)"
+        rule do="asterius-the-taurus-king-wrath-arc" target="highest(threat)"
+        rule do="asterius-the-taurus-king-gore-rush" target="highest(threat)"
         rule do="tag:basic" target="highest(threat)"
         utility damage=1000 defense=200 mobility=300 idle=10
         boldness 1000
     }
 
-    boss mirrors-boss="Asterius The Taurus King" species="asterius-the-taurus-king" sentinel="trembling-ox" {
+    boss mirrors-boss="Asterius The Taurus King" species="asterius-the-taurus-king" sentinel="lesser-taurus-striker" {
         phase below=1000 doctrine="asterius-the-taurus-king-phase-1"
-        phase below=600 doctrine="asterius-the-taurus-king-phase-2" adds=1 per=5
+        phase below=650 doctrine="asterius-the-taurus-king-phase-2" adds=2 per=8 status="braced"
         phase below=300 doctrine="asterius-the-taurus-king-phase-3" status="berserk"
-        pattern "Opening Measure" tag="opening-measure"
-        pattern "Broken Rhythm" tag="broken-rhythm"
-        pattern "Last Gate" tag="last-gate"
-        pattern "False Pattern" tag="false-pattern"
+        pattern "The King's Measure" tag="the-kings-measure"
+        pattern "Guard of the Throne" tag="guard-of-the-throne"
+        pattern "Wrath of Taurus" tag="wrath-of-taurus"
+        pattern "The Kneeling Guard" tag="the-kneeling-guard"
         drop part="left-arm" item="Asterius King Horn"
     }
 }
 
 text {
-    term "equipment" "asterius-the-taurus-king-weapon" "boss weapon"
+    term "cue" "asterius-the-taurus-king-axe-dragging" "the broad axe dragging a groove across the flags"
+    term "cue" "asterius-the-taurus-king-step-measuring" "the measured step closing the distance"
+    term "cue" "asterius-the-taurus-king-head-ducking" "the crowned head ducking suddenly"
+    term "cue" "asterius-the-taurus-king-foot-lifting" "the great foot lifting over the grooved flags"
+    term "cue" "asterius-the-taurus-king-axe-rising" "the axe rising high over the crown"
+    term "cue" "asterius-the-taurus-king-brace-gleaming" "the horn brace gleaming as the left arm sets"
+    term "cue" "asterius-the-taurus-king-haft-sliding" "the hands sliding wide apart on the haft"
+    term "cue" "asterius-the-taurus-king-knees-bending" "the knees bending for the low line"
+    term "cue" "asterius-the-taurus-king-chest-heaving" "the great chest heaving before the blow"
+    term "cue" "asterius-the-taurus-king-axe-circling" "the axe circling once overhead"
+    term "cue" "asterius-the-taurus-king-eyes-fixing" "the eyes fixing on one helm"
+    term "cue" "asterius-the-taurus-king-pawing-flags" "a hoof pawing once on the flags"
+    term "cue" "asterius-the-taurus-king-crown-lowering" "the crown lowering between the pillars"
+    term "ability" "asterius-the-taurus-king-axe-measure" "axe measure"
+    term "ability" "asterius-the-taurus-king-horn-jut" "crown jut"
+    term "ability" "asterius-the-taurus-king-throne-stamp" "throne stamp"
+    term "ability" "asterius-the-taurus-king-king-s-hook" "king's hook"
+    term "ability" "asterius-the-taurus-king-low-sweep" "pillar sweep"
+    term "ability" "asterius-the-taurus-king-wrath-arc" "wrath arc"
+    term "ability" "asterius-the-taurus-king-gore-rush" "crown rush"
+    term "ability" "asterius-the-taurus-king-false-kneel" "kneel and rise"
+    term "ability" "asterius-the-taurus-king-false-wide-grip" "wide grip step"
+    term "equipment" "asterius-the-taurus-king-axe" "broad kingly axe"
+    term "equipment" "asterius-the-taurus-king-horns" "crowned horns"
     term "species" "asterius-the-taurus-king" "asterius the taurus king" plural="asterius the taurus kings"
 }

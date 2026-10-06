@@ -211,6 +211,18 @@ chest "warrens-forge-niche" 4
 chest "den-drowned-shelf" 5
 chest "den-web-sack" 6
 chest "depths-armour-stand" 7
+dwelling "The Lamp Room" 13
+dwelling "The Scribe's Spare Room" 14
+dwelling "The Carter's Loft" 15
+dwelling "The Well Court House" 16
+dwelling "The Commons Gallery House" 17
+dwelling "The Moss Loft" 18
+dwelling "The Forester's Spare Room" 19
+dwelling "The Brookside House" 20
+dwelling "The Roofer's Loft" 21
+dwelling "The Watch Stair Room" 22
+dwelling "The Ashpit Garret" 23
+dwelling "The Tower Lane House" 24
 quest "Secret Medicine of the Forest" 0
 vista "The Beacon Stone" 0
 vista "The Rim" 1

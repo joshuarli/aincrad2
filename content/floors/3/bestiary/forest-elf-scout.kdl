@@ -1,62 +1,72 @@
 // Imported from content cards.
-// Forest Elf Scout. Forest Elf Scout belongs to the elf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+// Forest Elf Scout. A forest elf of the outer patrols, grey-cloaked and patient, who watches the frontier crossings for days without moving. It kills with one spear-thrust from the fog and carries the news home before the body is cold.
 
 world {
     monster "Forest Elf Scout" {
         level 15
-        col-min 128
-        col-max 256
-        drop "Spider Venom Sac" chance=650 quantity=1
+        col-min 150
+        col-max 240
+        drop "Mist Wolf Pelt" chance=500 quantity=1
+        drop "Elf-Tempered Rivet" chance=250 quantity=1
     }
 }
 
 battle {
-    cue "black-branch-drawn"
-    cue "black-leaves-shiver"
+    cue "forest-elf-scout-mist-stilling"
+    cue "forest-elf-scout-spear-showing"
 
-    // black branch cleave
-    ability "nerius-branch-cleave" tags="melee area edged natural" {
-        intent "damage" "area"
-        phases startup=22 resolve=3 recovery=33
-        cost stamina=15
-        selector "enemy" shape="row(front)"
-        effect "damage" scale=1450 accuracy=-3 channel="slash" {
-            on-hit {
-                effect "drain" gauge="poise" amount=150
-            }
-        }
-        telegraph at=0 cue="black-branch-drawn" specificity=1
-        telegraph at=14 cue="black-leaves-shiver" specificity=3
+    // Stands motionless in the fog until the patrol is past, then puts the spear through the last walker's back from two paces.
+    ability "forest-elf-scout-mist-thrust" tags="melee skill pointed natural" {
+        intent "damage" "single"
+        phases startup=14 resolve=2 recovery=24
+        cost stamina=13
+        selector "enemy"
+        effect "damage" scale=1600 accuracy=5 channel="pierce"
+        telegraph at=0 cue="forest-elf-scout-mist-stilling" specificity=1
+        telegraph at=9 cue="forest-elf-scout-spear-showing" specificity=3
         interrupt by="stagger"
-        cooldown 300
+        aimable
     }
 
-    equipment "forest-elf-scout-blade" slot="main-hand" integrity=100 {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "nerius-branch-cleave"
+    // Takes one quiet step backwards into thicker fog instead of thrusting, leaving the spear's line empty for whoever rushed it.
+    ability "forest-elf-scout-fall-back" tags="melee movement pointed natural" {
+        intent "control" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="forest-elf-scout-mist-stilling" specificity=1
+        cooldown 120
     }
 
-    // Watch nerius branch cleave: its late tell is the safest moment to commit a dodge or counter.
-    species "forest-elf-scout" body="humanoid" doctrine="cautious" bulk=950 tags="humanoid skirmisher" mirrors-monster="Forest Elf Scout" {
+    equipment "forest-elf-scout-spear" slot="main-hand" integrity=100 {
+        weapon family="spear" power=4 channel="pierce" penetration=200 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-46
+        grants "forest-elf-scout-mist-thrust"
+        grants "forest-elf-scout-fall-back"
+    }
+
+    // Still mist at shoulder height is not mist: put your back to a trunk until it moves or shows steel.
+    species "forest-elf-scout" body="humanoid" doctrine="skilled" bulk=850 tags="elf humanoid skirmisher" mirrors-monster="Forest Elf Scout" {
         attribute "might" 9
-        attribute "agility" 11
-        attribute "endurance" 9
-        attribute "perception" 10
+        attribute "agility" 14
+        attribute "endurance" 8
+        attribute "perception" 15
         attribute "experience" 15
-        attribute "will" 9
+        attribute "will" 10
         gauges "blood" "stamina" "shock" "poise"
-        carries "forest-elf-scout-blade"
-        carries "wolfhide-coat"
+        carries "forest-elf-scout-spear"
+        carries "mist-hood"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "black-branch-drawn" "a black branch drawing far across the trunk"
-    term "cue" "black-leaves-shiver" "dead leaves shivering along the branch"
-    term "ability" "nerius-branch-cleave" "black branch cleave"
-    term "equipment" "forest-elf-scout-blade" "weapon"
+    term "cue" "forest-elf-scout-mist-stilling" "the mist going still at shoulder height"
+    term "cue" "forest-elf-scout-spear-showing" "a spearhead showing through the grey"
+    term "ability" "forest-elf-scout-mist-thrust" "thrust out of the mist"
+    term "ability" "forest-elf-scout-fall-back" "step back into the fog"
+    term "equipment" "forest-elf-scout-spear" "spear"
     term "species" "forest-elf-scout" "forest elf scout" plural="forest elf scouts"
 }

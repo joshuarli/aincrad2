@@ -41,9 +41,9 @@ world {
 
     key "Regina Silk Heart" {
         describe "The queen's silk reservoir stays joined to a clean spinning lip only while her web-making parts remain uncrippled."
-        from how="drop" id="Nephila Regina"
+        from how="boss-part" id="Nephila Regina"
         harvest part="spinnerets" state="intact"
-        chance 200
+        chance 1000
     }
 
     item "Ironbark Root Crook" {
@@ -689,7 +689,7 @@ battle {
     }
 
     equipment "sleeve-rivet-sword" slot="main-hand" integrity=126 encumbrance=4 tags="able-to-parry" mirrors-item="Sleeve Rivet Sword" {
-        weapon family="sword" power=21 channel="slash" penetration=155 reach=0 hands=1 block=8
+        weapon family="sword" power=19 channel="slash" penetration=155 reach=0 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=3
     }
 
@@ -724,7 +724,7 @@ battle {
     }
 
     equipment "rootfather-splitter" slot="main-hand" integrity=176 encumbrance=8 tags="able-to-parry" mirrors-item="Rootfather Splitter" {
-        weapon family="greataxe" power=25 channel="slash" penetration=215 reach=1 hands=2 block=5
+        weapon family="greataxe" power=23 channel="slash" penetration=215 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=1
     }
 

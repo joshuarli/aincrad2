@@ -1,52 +1,66 @@
 // Imported from content cards.
-// Taurus Ironguard. Taurus Ironguard belongs to the taurus family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.
+// Taurus Ironguard. A broad bull-man in mail sleeves and redstone greaves, set where the blue-veined ramps narrow. Meeting one is finding three hammers already standing where you must come.
 
 world {
     monster "Taurus Ironguard" {
         level 14
-        col-min 80
-        col-max 240
-        drop "Windwasp Wing" chance=450 quantity=1
+        col-min 110
+        col-max 160
+        drop "Taurus Iron Ring" chance=200 quantity=1
     }
 }
 
 battle {
-    cue "king-axe-short"
-    cue "king-haft-forward"
+    cue "taurus-ironguard-hammer-trailing"
+    cue "taurus-ironguard-hips-turning"
+    cue "taurus-ironguard-feet-setting"
 
-    // double-axe haft strike
-    ability "asterius-butt-strike" tags="melee heavy blunt natural" {
+    // Trails the hammer low and turns the whole swing through whoever crowds the stairhead, to clear the step in one pass.
+    ability "taurus-ironguard-iron-sweep" tags="melee skill blunt natural" {
         intent "damage" "single"
-        phases startup=20 resolve=2 recovery=31
-        cost stamina=13
+        phases startup=15 resolve=2 recovery=28
+        cost stamina=16
         selector "enemy"
-        effect "damage" scale=2500 channel="blunt" {
+        effect "damage" scale=1600 channel="blunt" {
             on-hit {
-                effect "drain" gauge="poise" amount=180
+                effect "apply-status" "off-balance" ticks=28
             }
         }
-        telegraph at=0 cue="king-axe-short" specificity=2
-        telegraph at=12 cue="king-haft-forward" specificity=3
+        telegraph at=0 cue="taurus-ironguard-hammer-trailing" specificity=1
+        telegraph at=9 cue="taurus-ironguard-hips-turning" specificity=2
         interrupt by="stagger"
-        cooldown 400
+        cooldown 180
     }
 
-    equipment "taurus-ironguard-blade" slot="main-hand" integrity=100 {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "asterius-butt-strike"
+    // Sets its feet wide on the step and takes the charge on its sleeves and greaves, giving no ground while the patrol steadies.
+    ability "taurus-ironguard-stand-fast" tags="melee counter blunt natural" {
+        intent "defense"
+        phases startup=8 resolve=2 recovery=20
+        cost stamina=10
+        effect "apply-status" "guarding" ticks=2 who="actor"
+        effect "apply-status" "braced" ticks=150 who="actor"
+        telegraph at=0 cue="taurus-ironguard-feet-setting" specificity=1
+        cooldown 220
     }
 
-    // Watch asterius butt strike: its late tell is the safest moment to commit a dodge or counter.
-    species "taurus-ironguard" body="humanoid" doctrine="captain" bulk=950 tags="humanoid elite" mirrors-monster="Taurus Ironguard" {
-        attribute "might" 11
-        attribute "agility" 9
-        attribute "endurance" 11
-        attribute "perception" 9
+    equipment "taurus-ironguard-hammer" slot="main-hand" integrity=100 {
+        weapon family="hammer" power=6 channel="blunt" penetration=250 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "taurus-ironguard-iron-sweep"
+        grants "taurus-ironguard-stand-fast"
+    }
+
+    // The trailing hammer is the sweep and the set feet are the wall: scatter when it trails low, and do not charge the step once the feet go wide.
+    species "taurus-ironguard" body="humanoid" doctrine="captain" bulk=950 tags="taurus humanoid guardian" mirrors-monster="Taurus Ironguard" {
+        attribute "might" 13
+        attribute "agility" 8
+        attribute "endurance" 12
+        attribute "perception" 10
         attribute "experience" 14
-        attribute "will" 11
+        attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
-        carries "taurus-ironguard-blade"
+        carries "taurus-ironguard-hammer"
+        carries "taurus-mail-sleeves"
         carries "redstone-greaves"
         ability "advance"
         ability "guard"
@@ -54,9 +68,11 @@ battle {
 }
 
 text {
-    term "cue" "king-axe-short" "the double axe shortening across the chest"
-    term "cue" "king-haft-forward" "the butt end pointing straight ahead"
-    term "ability" "asterius-butt-strike" "double-axe haft strike"
-    term "equipment" "taurus-ironguard-blade" "weapon"
+    term "cue" "taurus-ironguard-hammer-trailing" "the hammer trailing low along the ground"
+    term "cue" "taurus-ironguard-hips-turning" "the hips turning into the swing"
+    term "cue" "taurus-ironguard-feet-setting" "the feet setting wide on the step"
+    term "ability" "taurus-ironguard-iron-sweep" "iron sweep"
+    term "ability" "taurus-ironguard-stand-fast" "stand fast"
+    term "equipment" "taurus-ironguard-hammer" "guard's hammer"
     term "species" "taurus-ironguard" "taurus ironguard" plural="taurus ironguards"
 }

@@ -729,7 +729,7 @@ battle {
     }
 
     equipment "cove-jaw-greataxe" slot="main-hand" integrity=224 encumbrance=8 tags="able-to-parry" mirrors-item="Cove Jaw Greataxe" {
-        weapon family="greataxe" power=33 channel="slash" penetration=315 reach=1 hands=2 block=5
+        weapon family="greataxe" power=31 channel="slash" penetration=315 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-2
     }
 }

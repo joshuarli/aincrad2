@@ -1,0 +1,83 @@
+// Imported from content cards.
+// Mist Moth. A moth the size of a spread cloak that breeds in the fogged halls of the tower, dusted white with blinding scales. It does not bite or sting; it hangs in the dark and shakes the sight out of whoever walks under it.
+
+world {
+    monster "Mist Moth" {
+        level 19
+        col-min 180
+        col-max 256
+        drop "Glassweb Silk" chance=600 quantity=1
+    }
+}
+
+battle {
+    cue "mist-moth-dust-thickening"
+    cue "mist-moth-wings-shivering"
+
+    // Beats its dusted wings once in the face, filling eyes and mouth with choking glitter while the wings themselves strike.
+    ability "mist-moth-wing-buffet" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=8 resolve=1 recovery=14
+        cost stamina=5
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 accuracy=2 channel="blunt" {
+            on-hit {
+                effect "apply-status" "dazed" ticks=16
+            }
+        }
+        telegraph at=0 cue="mist-moth-dust-thickening" specificity=1
+        interrupt by="stagger"
+    }
+
+    // Shivers in place without advancing and shakes a whole cloud of pale dust off its wings, which hangs and blinds.
+    ability "mist-moth-dust-veil" tags="melee utility blunt natural" {
+        intent "control" "single"
+        phases startup=14 resolve=1 recovery=22
+        cost stamina=9
+        selector "enemy"
+        effect "apply-status" "smoke-blind" ticks=97
+        telegraph at=0 cue="mist-moth-wings-shivering" specificity=2
+        interrupt by="stagger"
+        cooldown 180
+    }
+
+    equipment "mist-moth-winglash" slot="jaws" natural=#true {
+        weapon family="lash" power=3 channel="blunt" penetration=100 hands=0
+        modifier stat="accuracy" kind="flat" amount=-49
+        grants "mist-moth-wing-buffet"
+        grants "mist-moth-dust-veil"
+    }
+
+    equipment "mist-moth-hide" slot="hide" natural=#true {
+        armor layer=1 {
+            covers "vital" 900
+            covers "limb" 700
+            protection "slash" 1
+            protection "pierce" 2
+        }
+    }
+
+    // Cover your eyes when the fog glitters: the blindness lasts longer than the moth stays.
+    species "mist-moth" body="insect" doctrine="support" bulk=500 tags="insect swarm" mirrors-monster="Mist Moth" {
+        attribute "might" 6
+        attribute "agility" 13
+        attribute "endurance" 6
+        attribute "perception" 12
+        attribute "experience" 19
+        attribute "will" 8
+        gauges "blood" "stamina" "shock" "poise"
+        natural "mist-moth-winglash"
+        natural "mist-moth-hide"
+        ability "advance"
+    }
+}
+
+text {
+    term "cue" "mist-moth-dust-thickening" "the fog glittering with wing-dust"
+    term "cue" "mist-moth-wings-shivering" "the great wings shivering in place"
+    term "ability" "mist-moth-wing-buffet" "blinding wing-beat"
+    term "ability" "mist-moth-dust-veil" "veil of wing-dust"
+    term "equipment" "mist-moth-winglash" "wing edge"
+    term "species" "mist-moth" "mist moth" plural="mist moths"
+}

@@ -1,0 +1,278 @@
+// The creatures and bosses of floor 3, the Wavering Mists, as their cards were imported, against
+// hunters of the floor in what its shops sell: the plain sword, the plain coat and one quick
+// draught each. Three hunters meet a creature in the middle of the group it wanders in, at a
+// level below it, at it and above it. The field boss is met by a strong party or two and the
+// floor's boss by a raid, at the top of the floor's levels and told nothing. The floor is not
+// built, so these are run against a copy of the content tree that lists it.
+
+scenario "floor3-fog-bat" {
+    seeds 1 60
+    vary "level" 12 13 14
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" count=3 retreat-below=300 potion-below=400 {
+            equip weapon="fogbound-sword" armor="wolfhide-coat"
+            carry "mist-draught" count=1
+            proficiency "sword" 600
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="fog-bat" count=4
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-mist-wolf" {
+    seeds 1 60
+    vary "level" 13 14 15
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" count=3 retreat-below=300 potion-below=400 {
+            equip weapon="fogbound-sword" armor="wolfhide-coat"
+            carry "mist-draught" count=1
+            proficiency "sword" 600
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="mist-wolf" count=3
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-glassweb-spider" {
+    seeds 1 60
+    vary "level" 13 14 15
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" count=3 retreat-below=300 potion-below=400 {
+            equip weapon="fogbound-sword" armor="wolfhide-coat"
+            carry "mist-draught" count=1
+            proficiency "sword" 600
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="glassweb-spider"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-brood-spider" {
+    seeds 1 60
+    vary "level" 14 15 16
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" count=3 retreat-below=300 potion-below=400 {
+            equip weapon="fogbound-sword" armor="wolfhide-coat"
+            carry "mist-draught" count=1
+            proficiency "sword" 600
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="brood-spider" count=3
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-walking-sapling" {
+    seeds 1 60
+    vary "level" 14 15 16
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" count=3 retreat-below=300 potion-below=400 {
+            equip weapon="fogbound-sword" armor="wolfhide-coat"
+            carry "mist-draught" count=1
+            proficiency "sword" 600
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="walking-sapling" count=3
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-forest-elf-scout" {
+    seeds 1 60
+    vary "level" 14 15 16
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" count=3 retreat-below=300 potion-below=400 {
+            equip weapon="fogbound-sword" armor="wolfhide-coat"
+            carry "mist-draught" count=1
+            proficiency "sword" 600
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="forest-elf-scout"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-greyback-wolf" {
+    seeds 1 60
+    vary "level" 15 16 17
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" count=3 retreat-below=300 potion-below=400 {
+            equip weapon="fogbound-sword" armor="wolfhide-coat"
+            carry "mist-draught" count=1
+            proficiency "sword" 600
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="greyback-wolf" count=2
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-dark-elf-skirmisher" {
+    seeds 1 60
+    vary "level" 15 16 17
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" count=3 retreat-below=300 potion-below=400 {
+            equip weapon="fogbound-sword" armor="wolfhide-coat"
+            carry "mist-draught" count=1
+            proficiency "sword" 600
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="dark-elf-skirmisher" count=2
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-forest-elf-lancer" {
+    seeds 1 60
+    vary "level" 16 17 18
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" count=3 retreat-below=300 potion-below=400 {
+            equip weapon="fogbound-sword" armor="wolfhide-coat"
+            carry "mist-draught" count=1
+            proficiency "sword" 600
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="forest-elf-lancer"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-ironbark-treant" {
+    seeds 1 60
+    vary "level" 17 18 19
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" count=3 retreat-below=300 potion-below=400 {
+            equip weapon="fogbound-sword" armor="wolfhide-coat"
+            carry "mist-draught" count=1
+            proficiency "sword" 600
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="ironbark-treant"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-dark-elf-sentinel" {
+    seeds 1 60
+    vary "level" 17 18 19
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" count=3 retreat-below=300 potion-below=400 {
+            equip weapon="fogbound-sword" armor="wolfhide-coat"
+            carry "mist-draught" count=1
+            proficiency "sword" 600
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="dark-elf-sentinel"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-mist-moth" {
+    seeds 1 60
+    vary "level" 18 19 20
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" count=3 retreat-below=300 potion-below=400 {
+            equip weapon="fogbound-sword" armor="wolfhide-coat"
+            carry "mist-draught" count=1
+            proficiency "sword" 600
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="mist-moth" count=3
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-hollow-warden" {
+    seeds 1 60
+    vary "level" 19 20 21
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" count=3 retreat-below=300 potion-below=400 {
+            equip weapon="fogbound-sword" armor="wolfhide-coat"
+            carry "mist-draught" count=1
+            proficiency "sword" 600
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="hollow-warden"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-nephila-regina" {
+    seeds 1 20
+    limits events=600000 ticks=24000
+    vary "company" 6 12
+    side "raid" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" level=19 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="fogbound-sword" armor="wolfhide-coat"
+            carry "mist-draught" count=1
+            proficiency "sword" 600
+            bind count=#true
+        }
+    }
+    side "boss" objective="kill" {
+        combatant "boss" species="nephila-regina" boss="Nephila Regina"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-nerius-the-evil-treant" {
+    seeds 1 20
+    limits events=600000 ticks=24000
+    vary "company" 18 24
+    side "raid" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" level=19 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="fogbound-sword" armor="wolfhide-coat"
+            carry "mist-draught" count=1
+            proficiency "sword" 600
+            bind count=#true
+        }
+    }
+    side "boss" objective="kill" {
+        combatant "boss" species="nerius-the-evil-treant" boss="Nerius The Evil Treant"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}

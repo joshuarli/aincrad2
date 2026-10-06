@@ -1,53 +1,73 @@
 // Imported from content cards.
-// Lesser Taurus Striker. Lesser Taurus Striker belongs to the taurus family of Floor 2. Its movement and equipment fit the floor rather than appearing outside it.
+// Lesser Taurus Striker. A young bull-man in a herdsman's jerkin, given a stone hammer and the front of the patrol. Meeting one is meeting the charge that opens the narrows for everything behind it.
 
 world {
     monster "Lesser Taurus Striker" {
         level 12
-        col-min 80
-        col-max 160
-        drop "Windwasp Wing" chance=650 quantity=1
+        col-min 100
+        col-max 150
+        drop "Taurus Iron Ring" chance=300 quantity=1
     }
 }
 
 battle {
-    cue "king-axe-overhead"
-    cue "king-elbows-lock"
+    cue "lesser-taurus-striker-hammer-lifting"
+    cue "lesser-taurus-striker-front-foot-planting"
+    cue "lesser-taurus-striker-shoulder-dropping"
 
-    // two-hand downward split
-    ability "asterius-downsplit" tags="melee heavy edged natural" {
+    // Plants its front foot square and brings the stone hammer straight down on whoever holds the narrows.
+    ability "lesser-taurus-striker-hammer-fall" tags="melee skill blunt natural" {
         intent "damage" "single"
-        phases startup=28 resolve=3 recovery=42
-        cost stamina=17
+        phases startup=14 resolve=2 recovery=26
+        cost stamina=16
         selector "enemy"
-        effect "damage" scale=3200 accuracy=-6 channel="slash" {
+        effect "damage" scale=1700 channel="blunt" {
             on-hit {
-                effect "apply-status" "staggered" ticks=19
+                effect "apply-status" "staggered" ticks=18
             }
         }
-        telegraph at=0 cue="king-axe-overhead" specificity=1
-        telegraph at=18 cue="king-elbows-lock" specificity=3
+        telegraph at=0 cue="lesser-taurus-striker-hammer-lifting" specificity=1
+        telegraph at=8 cue="lesser-taurus-striker-front-foot-planting" specificity=2
         interrupt by="stagger"
-        cooldown 400
+        cooldown 180
         aimable
     }
 
-    equipment "lesser-taurus-striker-blade" slot="main-hand" integrity=100 {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "asterius-downsplit"
+    // Drops a shoulder and runs through whoever stands lightest, to open the narrows for the patrol behind it.
+    ability "lesser-taurus-striker-shoulder-charge" tags="melee basic blunt natural" {
+        intent "damage" "single"
+        phases startup=10 resolve=2 recovery=18
+        cost stamina=7
+        overdraw
+        selector "enemy"
+        effect "damage" scale=1000 channel="blunt" {
+            on-hit {
+                effect "apply-status" "off-balance" ticks=15
+                effect "push" bands=1
+            }
+        }
+        telegraph at=0 cue="lesser-taurus-striker-shoulder-dropping" specificity=1
+        interrupt by="stagger"
+        cooldown 80
     }
 
-    // Watch asterius downsplit: its late tell is the safest moment to commit a dodge or counter.
-    species "lesser-taurus-striker" body="humanoid" doctrine="bold" bulk=950 tags="humanoid bruiser" mirrors-monster="Lesser Taurus Striker" {
-        attribute "might" 11
+    equipment "lesser-taurus-striker-hammer" slot="main-hand" integrity=100 {
+        weapon family="hammer" power=5 channel="blunt" penetration=200 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "lesser-taurus-striker-hammer-fall"
+        grants "lesser-taurus-striker-shoulder-charge"
+    }
+
+    // The planted front foot is the whole warning: once it stands square the hammer is already falling, so be elsewhere before the foot lands.
+    species "lesser-taurus-striker" body="humanoid" doctrine="vanguard" bulk=950 tags="taurus humanoid bruiser" mirrors-monster="Lesser Taurus Striker" {
+        attribute "might" 12
         attribute "agility" 9
-        attribute "endurance" 9
+        attribute "endurance" 10
         attribute "perception" 9
         attribute "experience" 12
-        attribute "will" 9
+        attribute "will" 10
         gauges "blood" "stamina" "shock" "poise"
-        carries "lesser-taurus-striker-blade"
+        carries "lesser-taurus-striker-hammer"
         carries "highland-jerkin"
         ability "advance"
         ability "guard"
@@ -55,9 +75,11 @@ battle {
 }
 
 text {
-    term "cue" "king-axe-overhead" "the double axe rising overhead"
-    term "cue" "king-elbows-lock" "both elbows locking beneath the axe head"
-    term "ability" "asterius-downsplit" "two-hand downward split"
-    term "equipment" "lesser-taurus-striker-blade" "weapon"
+    term "cue" "lesser-taurus-striker-hammer-lifting" "the hammer lifting past the shoulder"
+    term "cue" "lesser-taurus-striker-front-foot-planting" "the front foot planting square in the narrows"
+    term "cue" "lesser-taurus-striker-shoulder-dropping" "the near shoulder dropping for the run"
+    term "ability" "lesser-taurus-striker-hammer-fall" "hammer fall"
+    term "ability" "lesser-taurus-striker-shoulder-charge" "shoulder charge"
+    term "equipment" "lesser-taurus-striker-hammer" "stone hammer"
     term "species" "lesser-taurus-striker" "lesser taurus striker" plural="lesser taurus strikers"
 }

@@ -11,6 +11,12 @@ world {
 }
 
 battle {
+    status "blinded" tags="sight" {
+        duration 100
+        modifier stat="accuracy" kind="permille" amount=-320 category="sight"
+        modifier stat="perception" kind="stage" amount=-3 category="sight"
+    }
+
     cue "false-mask-light"
 
     // believed mask glare
@@ -48,6 +54,7 @@ battle {
 }
 
 text {
+    term "status" "blinded" "unable to see cleanly"
     term "cue" "false-mask-light" "a pale glimmer imagined in the mask slit"
     term "ability" "false-fuscus-beam" "believed mask glare"
     term "equipment" "reaver-champion-blade" "weapon"

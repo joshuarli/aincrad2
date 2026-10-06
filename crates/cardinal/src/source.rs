@@ -177,6 +177,20 @@ pub fn declarations(tree:&Path)->Result<Vec<Declared>> {
     Ok(out)
 }
 
+/// The ways between places a content tree's world pack declares, each as the name it is
+/// declared under and the two places it joins. The compiled pack knows a way by its
+/// number; a tool that writes a declaration naming one needs the name.
+pub fn ways(tree:&Path)->Result<Vec<(String,String,String)>> {
+    let mut out=Vec::new();
+    for file in read_facet(tree,Facet::World)? {
+        for source in file.nodes.iter().filter(|source|source.category()=="edge") {
+            let end=|field:&str|text(&source.node,field).ok_or_else(||source.error(format!("missing string {field}")));
+            out.push((source.name()?.to_owned(),end("from")?,end("to")?));
+        }
+    }
+    Ok(out)
+}
+
 /// Writes one pack's part of a content tree as a plain directory of that pack alone:
 /// the same files at the same paths, each holding only that pack's declarations. What
 /// compiles from the result is what compiles from the tree, which lets a test or a tool

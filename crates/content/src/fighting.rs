@@ -51,7 +51,7 @@ mod tests {
         content.scales.push(ScaleDef {id:ScaleId(0),name:"temperament-level".into(),quantity:"temperament".into(),describe:String::new(),below:String::new(),rungs:[50,150,250,350,450].into_iter().map(|at|ScaleRung {at,rank:None,word:String::new()}).collect()});
         content.traits.push(TraitDef::axis(COURAGE,"boldness"));
         for (id,name) in [(FEINT,"knack-feint"),(RIPOSTE,"knack-riposte")] {content.traits.push(TraitDef {family:TraitFamily::Knack,about:TraitAbout::Knack(name.into()),..TraitDef::axis(id,name)});}
-        let fear=|id:TraitId,name:&str,places:Vec<LocationKind>|TraitDef {family:TraitFamily::Fear,about:TraitAbout::Feared(FearedDef {what:name.into(),creatures:Vec::new(),places}),..TraitDef::axis(id,name)};
+        let fear=|id:TraitId,name:&str,places:Vec<LocationKind>|TraitDef {family:TraitFamily::Fear,about:TraitAbout::Feared(FearedDef {what:name.into(),creatures:Vec::new(),places,ground:Vec::new()}),..TraitDef::axis(id,name)};
         content.traits.push(fear(DARK,"afraid-of-the-dark",vec![LocationKind::Labyrinth,LocationKind::Boss]));
         content.traits.push(fear(HEIGHTS,"afraid-of-heights",Vec::new()));
         let style=|name:&str,needs:Vec<StyleNeed>|StyleDef {name:name.into(),fights_as:name.into(),needs,carries:Vec::new()};

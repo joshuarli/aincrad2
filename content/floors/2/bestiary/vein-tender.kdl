@@ -1,0 +1,78 @@
+// Imported from content cards.
+// Vein Tender. A grey-muzzled bull-man with a stone mallet, set to work the blue veins of the deep ramps. Meeting one is interrupting slow careful work it will kill to get back to.
+
+world {
+    monster "Vein Tender" {
+        level 14
+        col-min 110
+        col-max 160
+        drop "Taurus Iron Ring" chance=250 quantity=1
+    }
+}
+
+battle {
+    cue "vein-tender-mallet-raising"
+    cue "vein-tender-other-hand-steadying"
+    cue "vein-tender-shield-setting"
+
+    // Raises its mallet slow the way it does for the stone and brings it down on whoever's armor shines nearest the vein face.
+    ability "vein-tender-tending-blow" tags="melee skill blunt natural" {
+        intent "damage" "single"
+        phases startup=15 resolve=2 recovery=28
+        cost stamina=16
+        selector "enemy"
+        effect "damage" scale=1600 channel="blunt" {
+            on-hit {
+                effect "apply-status" "armor-cracked" ticks=36
+            }
+        }
+        telegraph at=0 cue="vein-tender-mallet-raising" specificity=1
+        telegraph at=9 cue="vein-tender-other-hand-steadying" specificity=2
+        interrupt by="stagger"
+        cooldown 180
+        aimable
+    }
+
+    // Sets its guard across the blue vein and stands over the stone it tends, turning every cut toward the shield.
+    ability "vein-tender-hold-the-vein" tags="melee counter blunt natural" {
+        intent "defense"
+        phases startup=8 resolve=3 recovery=22
+        cost stamina=10
+        effect "apply-status" "guarding" ticks=3 who="actor"
+        effect "apply-status" "braced" ticks=120 who="actor"
+        telegraph at=0 cue="vein-tender-shield-setting" specificity=1
+        cooldown 200
+    }
+
+    equipment "vein-tender-mallet" slot="main-hand" integrity=100 {
+        weapon family="mace" power=5 channel="blunt" penetration=200 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-50
+        grants "vein-tender-tending-blow"
+        grants "vein-tender-hold-the-vein"
+    }
+
+    // The slow mallet is the warning, not the work: raised slow over the stone means raised slow over you, and the set guard means the vein, not the tender, is what it defends.
+    species "vein-tender" body="humanoid" doctrine="kobold-guard" bulk=950 tags="taurus humanoid guardian" mirrors-monster="Vein Tender" {
+        attribute "might" 13
+        attribute "agility" 8
+        attribute "endurance" 12
+        attribute "perception" 10
+        attribute "experience" 14
+        attribute "will" 13
+        gauges "blood" "stamina" "shock" "poise"
+        carries "vein-tender-mallet"
+        carries "mesa-guard"
+        ability "advance"
+        ability "guard"
+    }
+}
+
+text {
+    term "cue" "vein-tender-mallet-raising" "the mallet raising slow over the vein"
+    term "cue" "vein-tender-other-hand-steadying" "the free hand steadying itself on the stone"
+    term "cue" "vein-tender-shield-setting" "the guard setting across the vein face"
+    term "ability" "vein-tender-tending-blow" "tending blow"
+    term "ability" "vein-tender-hold-the-vein" "hold the vein"
+    term "equipment" "vein-tender-mallet" "vein mallet"
+    term "species" "vein-tender" "vein tender" plural="vein tenders"
+}

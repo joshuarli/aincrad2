@@ -1,0 +1,489 @@
+{
+ "part": "floor-02-country",
+ "cards": [
+  {
+   "card": "zone",
+   "id": "south-pasture",
+   "floor": 2,
+   "name": "South Pasture",
+   "kind": "field",
+   "safe": false,
+   "hidden": false,
+   "level_min": 9,
+   "level_max": 12,
+   "description": "Knee-high yellow grass runs unbroken to a shallow tarn, with wild leek and rye along its rim. From the low rise at its far edge a herder can count every head in the herds below.",
+   "connects": [
+    {
+     "to": "urbus",
+     "minutes": 20
+    },
+    {
+     "to": "windcut-shelf",
+     "minutes": 30
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "rocky-cow",
+     "count_min": 2,
+     "count_max": 4,
+     "weight": 40
+    },
+    {
+     "monster": "trembling-ox",
+     "count_min": 2,
+     "count_max": 5,
+     "weight": 35
+    },
+    {
+     "monster": "windwasp",
+     "count_min": 2,
+     "count_max": 4,
+     "weight": 25
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "windcut-shelf",
+   "floor": 2,
+   "name": "Windcut Shelf",
+   "kind": "mountain",
+   "safe": false,
+   "hidden": false,
+   "level_min": 10,
+   "level_max": 13,
+   "description": "A long mountain ledge where dust blows straight across the path and juniper clings flat to the rock. Below the outer edge the cut falls away far enough that goats cross single file on the wall side.",
+   "connects": [
+    {
+     "to": "taran",
+     "minutes": 25
+    },
+    {
+     "to": "south-pasture",
+     "minutes": 30
+    },
+    {
+     "to": "redstone-gully",
+     "minutes": 30
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "trembling-ox",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 30
+    },
+    {
+     "monster": "mesa-goat",
+     "count_min": 2,
+     "count_max": 5,
+     "weight": 40
+    },
+    {
+     "monster": "windwasp",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 30
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "redstone-gully",
+   "floor": 2,
+   "name": "Redstone Gully",
+   "kind": "mountain",
+   "safe": false,
+   "hidden": false,
+   "level_min": 11,
+   "level_max": 14,
+   "description": "A dry cut between two mesas floored with loose red stone that slides underfoot. A spring pool gathers at its narrow end, with rock cress growing in the damp around it.",
+   "connects": [
+    {
+     "to": "windcut-shelf",
+     "minutes": 30
+    },
+    {
+     "to": "north-table",
+     "minutes": 30
+    },
+    {
+     "to": "bullbous-den",
+     "minutes": 20
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "jagged-worm",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 30
+    },
+    {
+     "monster": "lesser-taurus-striker",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 35
+    },
+    {
+     "monster": "redstone-burrower",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "north-table",
+   "floor": 2,
+   "name": "North Table",
+   "kind": "field",
+   "safe": false,
+   "hidden": false,
+   "level_min": 12,
+   "level_max": 15,
+   "description": "Broad grazing ground under the labyrinth mesa, thick with clover and puffballs after rain. The herds drift across it in the open, with nowhere to hide from what comes down from the rocks.",
+   "connects": [
+    {
+     "to": "redstone-gully",
+     "minutes": 30
+    },
+    {
+     "to": "hornet-cave",
+     "minutes": 30
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "storm-hornet",
+     "count_min": 2,
+     "count_max": 4,
+     "weight": 30
+    },
+    {
+     "monster": "taurus-ringhurler",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    },
+    {
+     "monster": "crag-bull",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 35
+    }
+   ],
+   "encounters_per_hour": 3,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "hornet-cave",
+   "floor": 2,
+   "name": "Hornet Cave",
+   "kind": "cave",
+   "safe": false,
+   "hidden": false,
+   "level_min": 13,
+   "level_max": 15,
+   "description": "A shallow limestone hollow whose inner walls are covered in layered hornet nests that warm the air. The humming is heard before the mouth is seen, and the floor is littered with chewed bone and wax.",
+   "connects": [
+    {
+     "to": "north-table",
+     "minutes": 30
+    },
+    {
+     "to": "lapis-labyrinth",
+     "minutes": 40
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "storm-hornet",
+     "count_min": 1,
+     "count_max": 2,
+     "weight": 40
+    },
+    {
+     "monster": "storm-hornet",
+     "count_min": 3,
+     "count_max": 6,
+     "weight": 60
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "zone",
+   "id": "bullbous-den",
+   "floor": 2,
+   "name": "Bullbous Den",
+   "kind": "hidden",
+   "safe": false,
+   "hidden": true,
+   "level_min": 14,
+   "level_max": 15,
+   "description": "A trampled hollow behind a split boulder, its edges strewn with broken horns. A stone basin holds water in the shade, beside a herders' grain chest bound with iron.",
+   "connects": [
+    {
+     "to": "redstone-gully",
+     "minutes": 20
+    }
+   ],
+   "encounters": [
+    {
+     "monster": "trembling-ox",
+     "count_min": 2,
+     "count_max": 4,
+     "weight": 30
+    },
+    {
+     "monster": "mesa-goat",
+     "count_min": 2,
+     "count_max": 5,
+     "weight": 30
+    },
+    {
+     "monster": "crag-bull",
+     "count_min": 1,
+     "count_max": 3,
+     "weight": 40
+    }
+   ],
+   "encounters_per_hour": 2,
+   "inn_price": null
+  },
+  {
+   "card": "weapon",
+   "id": "mesa-plain-sword",
+   "name": "Mesa Plain Sword",
+   "type": "sword",
+   "floor": 2,
+   "rarity": "common",
+   "power": 3,
+   "channel": "slash",
+   "accuracy": 0,
+   "penetration": 120,
+   "durability": 180,
+   "encumbrance": 5,
+   "upgrade_cap": 5,
+   "buy_price": 270,
+   "sell_price": 90,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "urbus-smith"
+    }
+   ],
+   "flavor": "A straight urbus-forged blade with a horn grip, made for close work among cattle that shy at anything bright."
+  },
+  {
+   "card": "weapon",
+   "id": "mesa-plain-curved-sword",
+   "name": "Mesa Plain Curved Sword",
+   "type": "curved-sword",
+   "floor": 2,
+   "rarity": "common",
+   "power": 3,
+   "channel": "slash",
+   "accuracy": 2,
+   "penetration": 100,
+   "durability": 176,
+   "encumbrance": 4,
+   "upgrade_cap": 5,
+   "buy_price": 276,
+   "sell_price": 92,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "urbus-smith"
+    }
+   ],
+   "flavor": "A short curved blade that rides high on the hip so it clears the stirrup when a herder mounts in a hurry."
+  },
+  {
+   "card": "weapon",
+   "id": "mesa-plain-knife",
+   "name": "Mesa Plain Knife",
+   "type": "knife",
+   "floor": 2,
+   "rarity": "common",
+   "power": 3,
+   "channel": "pierce",
+   "accuracy": 5,
+   "penetration": 200,
+   "durability": 164,
+   "encumbrance": 2,
+   "upgrade_cap": 5,
+   "buy_price": 240,
+   "sell_price": 80,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "urbus-smith"
+    }
+   ],
+   "flavor": "A plain skinning knife with a juniper handle, sold to herders who need it for calves, rope and meals in that order."
+  },
+  {
+   "card": "weapon",
+   "id": "mesa-plain-greataxe",
+   "name": "Mesa Plain Greataxe",
+   "type": "greataxe",
+   "floor": 2,
+   "rarity": "common",
+   "power": 3,
+   "channel": "slash",
+   "accuracy": -5,
+   "penetration": 80,
+   "durability": 196,
+   "encumbrance": 11,
+   "upgrade_cap": 5,
+   "buy_price": 300,
+   "sell_price": 100,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "urbus-smith"
+    }
+   ],
+   "flavor": "A heavy two-handed axe with a redstone-weighted poll, balanced for felling juniper and splitting cordwood."
+  },
+  {
+   "card": "weapon",
+   "id": "mesa-plain-staff",
+   "name": "Mesa Plain Staff",
+   "type": "staff",
+   "floor": 2,
+   "rarity": "common",
+   "power": 3,
+   "channel": "blunt",
+   "accuracy": 3,
+   "penetration": 0,
+   "durability": 168,
+   "encumbrance": 6,
+   "upgrade_cap": 5,
+   "buy_price": 252,
+   "sell_price": 84,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "urbus-smith"
+    }
+   ],
+   "flavor": "A shoulder-high shaft of seasoned mesa oak, shod at both ends against the loose stone of the gully paths."
+  },
+  {
+   "card": "weapon",
+   "id": "mesa-plain-halberd",
+   "name": "Mesa Plain Halberd",
+   "type": "halberd",
+   "floor": 2,
+   "rarity": "common",
+   "power": 3,
+   "channel": "pierce",
+   "accuracy": -2,
+   "penetration": 220,
+   "durability": 188,
+   "encumbrance": 9,
+   "upgrade_cap": 5,
+   "buy_price": 288,
+   "sell_price": 96,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "urbus-smith"
+    }
+   ],
+   "flavor": "A long-hafted head with an ox-tongue point, meant to keep a charging beast at the length of the shaft."
+  },
+  {
+   "card": "weapon",
+   "id": "mesa-plain-hammer",
+   "name": "Mesa Plain Hammer",
+   "type": "hammer",
+   "floor": 2,
+   "rarity": "common",
+   "power": 3,
+   "channel": "blunt",
+   "accuracy": -3,
+   "penetration": 60,
+   "durability": 184,
+   "encumbrance": 8,
+   "upgrade_cap": 5,
+   "buy_price": 264,
+   "sell_price": 88,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "urbus-smith"
+    }
+   ],
+   "flavor": "A square-faced hammer with a hide-wrapped haft, made for driving fence pins and denting horn plate."
+  },
+  {
+   "card": "armor",
+   "id": "mesa-hide-bracers",
+   "name": "Mesa Hide Bracers",
+   "floor": 2,
+   "rarity": "common",
+   "slot": "arms",
+   "class": "hide",
+   "protection": {
+    "slash": 4,
+    "pierce": 3,
+    "blunt": 5,
+    "fire": 0
+   },
+   "coverage": 780,
+   "encumbrance": 4,
+   "durability": 172,
+   "buy_price": 840,
+   "sell_price": 280,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "urbus-armorer"
+    }
+   ],
+   "flavor": "Layered ox hide sewn with horn toggles, cut to turn a grazing horn without catching on rope."
+  },
+  {
+   "card": "armor",
+   "id": "mesa-plain-leggings",
+   "name": "Mesa Plain Leggings",
+   "floor": 2,
+   "rarity": "common",
+   "slot": "legs",
+   "class": "leather",
+   "protection": {
+    "slash": 5,
+    "pierce": 4,
+    "blunt": 3,
+    "fire": 1
+   },
+   "coverage": 820,
+   "encumbrance": 5,
+   "durability": 178,
+   "buy_price": 900,
+   "sell_price": 300,
+   "sources": [
+    {
+     "how": "shop",
+     "from": "urbus-armorer"
+    }
+   ],
+   "flavor": "Soft highland leather worked with mutton fat against the gully dust, loose enough to ride in and walk out of."
+  }
+ ]
+}

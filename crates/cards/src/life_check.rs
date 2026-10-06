@@ -129,6 +129,8 @@ const ALLOWANCES: &[Allowance] = &[
         why: "the floor's meat is a crocodile's, a crab's and a turtle's: three kinds of creature, and the crab is built on the turtle's body plan" },
     Allowance { problem: "floor-08 / water hollow-trunk-backwater: is hidden and its zone `hollow-trunk` is open: a hidden water is in a hidden zone and only there",
         why: "the floor's hidden place is a nest in the canopy and holds no water; its hidden water is a backwater inside the Hollow Trunk, found by searching there" },
+    Allowance { problem: "floor-03 / key regina-silk-heart: is not what breaking that part of `nephila-regina` yields",
+        why: "the queen is the floor's field boss, and her silk heart is had only if her spinnerets are whole when she dies: the opposite of what a broken part yields, and what the key has asked since it was written" },
     Allowance { problem: "floor-10: 2 attempts at the food of home where the request asks 1",
         why: "the eastern floor's kitchen makes two dishes of home, a cutlet bowl and buckwheat noodles, and neither is less of an attempt than the other" },
 ];

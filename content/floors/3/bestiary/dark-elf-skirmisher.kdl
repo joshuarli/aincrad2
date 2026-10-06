@@ -1,62 +1,76 @@
 // Imported from content cards.
-// Dark Elf Skirmisher. Dark Elf Skirmisher belongs to the elf family of Floor 3. Its movement and equipment fit the floor rather than appearing outside it.
+// Dark Elf Skirmisher. A dark elf runner of the deep patrols, knife-fighter and cloak-fighter, quick in fog that blinds anyone else. It never stands to trade blows; the cut on your leg is the first you know of it, and the second comes from the other side.
 
 world {
     monster "Dark Elf Skirmisher" {
         level 16
-        col-min 128
-        col-max 256
-        drop "Spider Venom Sac" chance=650 quantity=1
+        col-min 160
+        col-max 250
+        drop "Elf-Tempered Rivet" chance=300 quantity=1
+        drop "Mist Wolf Pelt" chance=500 quantity=1
     }
 }
 
 battle {
-    cue "treant-leans-back"
-    cue "treant-shadow-falls"
+    cue "dark-elf-skirmisher-cloak-swinging"
+    cue "dark-elf-skirmisher-knife-flashing"
 
-    // falling trunk blow
-    ability "nerius-trunk-fall" tags="melee heavy blunt natural" {
+    // Swings the cloak wide to hide the knife hand and cuts low across the back of the leg as it passes.
+    ability "dark-elf-skirmisher-low-cut" tags="melee skill edged natural" {
         intent "damage" "single"
-        phases startup=30 resolve=3 recovery=43
-        cost stamina=18
+        phases startup=12 resolve=2 recovery=22
+        cost stamina=12
         selector "enemy"
-        effect "damage" scale=3300 accuracy=-6 channel="blunt" {
+        effect "damage" scale=1500 accuracy=6 channel="slash" {
             on-hit {
-                effect "apply-status" "staggered" ticks=22
+                effect "apply-status" "bleeding" ticks=24
             }
         }
-        telegraph at=0 cue="treant-leans-back" specificity=1
-        telegraph at=20 cue="treant-shadow-falls" specificity=3
+        telegraph at=0 cue="dark-elf-skirmisher-cloak-swinging" specificity=1
+        telegraph at=8 cue="dark-elf-skirmisher-knife-flashing" specificity=3
         interrupt by="stagger"
-        cooldown 400
+        aimable
     }
 
-    equipment "dark-elf-skirmisher-blade" slot="main-hand" integrity=100 {
-        weapon family="sword" power=4 channel="slash" penetration=60 hands=1 block=6
-        modifier stat="accuracy" kind="flat" amount=-49
-        grants "nerius-trunk-fall"
+    // Swings the cloak exactly as for the low cut and steps through instead of cutting, so the answering blow meets cloth and fog.
+    ability "dark-elf-skirmisher-veil-step" tags="melee movement edged natural" {
+        intent "control" "single"
+        phases startup=7 resolve=1 recovery=13
+        cost stamina=6
+        selector "enemy"
+        effect "push" bands=1
+        telegraph at=0 cue="dark-elf-skirmisher-cloak-swinging" specificity=1
+        cooldown 100
     }
 
-    // Watch nerius trunk fall: its late tell is the safest moment to commit a dodge or counter.
-    species "dark-elf-skirmisher" body="humanoid" doctrine="cautious" bulk=950 tags="humanoid skirmisher" mirrors-monster="Dark Elf Skirmisher" {
-        attribute "might" 9
-        attribute "agility" 11
-        attribute "endurance" 9
-        attribute "perception" 10
+    equipment "dark-elf-skirmisher-knife" slot="main-hand" integrity=100 {
+        weapon family="knife" power=4 channel="slash" penetration=150 hands=1 block=6
+        modifier stat="accuracy" kind="flat" amount=-45
+        grants "dark-elf-skirmisher-low-cut"
+        grants "dark-elf-skirmisher-veil-step"
+    }
+
+    // When the cloak swings low, the knife is already moving: step back from the cloth, not toward it.
+    species "dark-elf-skirmisher" body="humanoid" doctrine="opportunist" bulk=850 tags="elf humanoid skirmisher" mirrors-monster="Dark Elf Skirmisher" {
+        attribute "might" 10
+        attribute "agility" 15
+        attribute "endurance" 8
+        attribute "perception" 13
         attribute "experience" 16
         attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
-        carries "dark-elf-skirmisher-blade"
-        carries "elf-mail-chausses"
+        carries "dark-elf-skirmisher-knife"
+        carries "wolfhide-coat"
         ability "advance"
         ability "guard"
     }
 }
 
 text {
-    term "cue" "treant-leans-back" "the whole treant leaning away from the target"
-    term "cue" "treant-shadow-falls" "its crown tipping forward and filling the ground with shadow"
-    term "ability" "nerius-trunk-fall" "falling trunk blow"
-    term "equipment" "dark-elf-skirmisher-blade" "weapon"
+    term "cue" "dark-elf-skirmisher-cloak-swinging" "the dark cloak swinging low"
+    term "cue" "dark-elf-skirmisher-knife-flashing" "the knife flashing below the knee"
+    term "ability" "dark-elf-skirmisher-low-cut" "low knife cut"
+    term "ability" "dark-elf-skirmisher-veil-step" "step behind the veil"
+    term "equipment" "dark-elf-skirmisher-knife" "knife"
     term "species" "dark-elf-skirmisher" "dark elf skirmisher" plural="dark elf skirmishers"
 }

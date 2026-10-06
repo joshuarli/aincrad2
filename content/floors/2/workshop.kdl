@@ -41,9 +41,9 @@ world {
 
     key "Bullbous Horn" {
         describe "The matched sweep from Bullbous retains a broad collar at its base, but cutting it demands standing inside the charge."
-        from how="drop" id="Bullbous Bow"
-        harvest part="horns" state="severed"
-        chance 200
+        from how="boss-part" id="Bullbous Bow"
+        harvest part="horns" state="broken"
+        chance 1000
     }
 
     item "Uncracked Ox Horn" {
@@ -714,7 +714,7 @@ battle {
     }
 
     equipment "seal-head-staff" slot="main-hand" integrity=114 encumbrance=3 tags="able-to-parry" mirrors-item="Seal Head Staff" {
-        weapon family="staff" power=19 channel="blunt" penetration=130 reach=1 hands=2 block=5
+        weapon family="staff" power=17 channel="blunt" penetration=130 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=4
     }
 
@@ -729,7 +729,7 @@ battle {
     }
 
     equipment "herd-king-greataxe" slot="main-hand" integrity=164 encumbrance=8 tags="able-to-parry" mirrors-item="Herd King Greataxe" {
-        weapon family="greataxe" power=23 channel="slash" penetration=190 reach=1 hands=2 block=5
+        weapon family="greataxe" power=21 channel="slash" penetration=190 reach=1 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-2
     }
 }

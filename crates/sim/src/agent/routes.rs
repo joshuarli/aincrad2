@@ -657,7 +657,7 @@ mod tests {
         let mut content = pack();
         content.locations[2].kind = LocationKind::Labyrinth;
         let dark = TraitId(u16::try_from(content.traits.len()).unwrap());
-        content.traits.push(TraitDef { family: TraitFamily::Fear, about: TraitAbout::Feared(FearedDef { what: "the dark".into(), creatures: Vec::new(), places: vec![LocationKind::Labyrinth] }), ..TraitDef::axis(dark, "afraid-of-the-dark") });
+        content.traits.push(TraitDef { family: TraitFamily::Fear, about: TraitAbout::Feared(FearedDef { what: "the dark".into(), creatures: Vec::new(), places: vec![LocationKind::Labyrinth], ground: Vec::new() }), ..TraitDef::axis(dark, "afraid-of-the-dark") });
         content.fighting.feared_danger_per_level = 1;
         let mut actor = view();
         actor.me.level = 3;
