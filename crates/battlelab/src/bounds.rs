@@ -71,8 +71,9 @@ pub const LEADER_LOSS_ROUTS: i64 = 600;
 pub const LEADER_STEADIES: i64 = 250;
 /// Player-side win rate against a level-appropriate wolf pack, permille.
 pub const WOLVES_WIN: (i64, i64) = (550, 850);
-/// Deaths per player per fight against that pack, permille.
-pub const WOLVES_DEATHS: (i64, i64) = (30, 200);
+/// Deaths per player per fight against that pack, permille. The severe combat
+/// calibration admits roughly one third casualties while retaining the party win band.
+pub const WOLVES_DEATHS: (i64, i64) = (30, 350);
 
 // ── knowledge ────────────────────────────────────────────────────────────────────
 
