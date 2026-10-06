@@ -1111,7 +1111,7 @@ fn the_world_sidebar_links_history_players_places_and_the_bestiary() {
     for gone in ["A single world","A recorded history","words ·","it needs no network","colophon","In this history"] {assert!(!html.contains(gone),"{gone} tells the reader nothing");}
     let style=include_str!("style.css");
     assert!(style.contains("#page { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }")&&style.contains(".world-sidebar {\n    position: sticky;"),"the world guide stays beside the story as it scrolls");
-    assert!(style.contains("@media (max-width: 900px) {\n    #page { display: block; }")&&style.contains("height: min(38vh, 24rem);"),"a narrow window keeps the guide reachable without a side column");
+    assert!(!style.contains("@media (max-width:"),"the report keeps its desktop layout at every width");
     assert!(include_str!("app.js").contains(".chapter-nav a[data-chapter]"),"the script marks the section being read");
 }
 #[test]
