@@ -47,7 +47,7 @@ pub fn capture(world: &World) {
 /// Conservative upper bound on the World's live allocation requests, including its
 /// inline storage, spare collection capacity, shared packs and tombstones.
 /// Shared packs are counted in full for each world, including their Arc headers.
-/// Only chronicle backing is excluded. Propagation, stories, inputs and enabled
+/// Only chronicle backing is excluded. Propagation, inputs and enabled
 /// traces remain resident in World and are counted. This is not measured RSS:
 /// allocator metadata, fragmentation, stack temporaries and caller-owned copies
 /// are outside this accounting. The tree bound assumes the pinned standard
@@ -55,8 +55,8 @@ pub fn capture(world: &World) {
 pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
         seed: _, content_fp: _, battle_fp: _, time: _, seq: _, players, items, parties, raids,
-        commitments, messages, locations, bosses, floors, market, queue, chronicle: _,
-        propagation, stories, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
+        commitments, messages, locations, bosses, floors, market, queue, chronicle: _, decision_events, goal_events,
+        propagation, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
         money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, ledger, decision_scratch, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, links,
         waters, chests, batches, dwellings, weather: _, first_made, lots, traps, rooms,
@@ -82,8 +82,8 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + decision_scratch.backing()
         + vec_backing(messages) + vec_backing(locations) + vec_backing(bosses) + vec_backing(floors)
         + crate::life::larder::waters_backing(waters) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + vec_backing(first_made) + vec_backing(lots) + crate::life::home::dwellings_backing(dwellings)
-        + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns)
-        + vec_backing(propagation) + table(stories, |story| vec_backing(&story.actors))
+        + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns) + vec_backing(decision_events) + vec_backing(goal_events)
+        + vec_backing(propagation)
         + table(input_log, |input| turn_backing(&input.turn)) + vec_backing(decision_queue) + vec_backing(battle_inputs)
         + vec_backing(traced)
         + table(traces, |record| {
@@ -865,7 +865,7 @@ fn commitment_kind_def_backing(value: &a2_content::CommitmentKindDef) -> u64 {
 
 fn chronicle_kind_def_backing(value: &a2_content::ChronicleKindDef) -> u64 {
     let a2_content::ChronicleKindDef {
-        id: _, name, significance: _, template, magnitude_curve: _,
+        id: _, name, significance: _, template, magnitude_curve: _, schema: _,
     } = value;
     string_backing(name)
         + string_backing(template)
@@ -882,12 +882,11 @@ fn storylet_role_def_backing(value: &a2_content::StoryletRoleDef) -> u64 {
 
 fn storylet_def_backing(value: &a2_content::StoryletDef) -> u64 {
     let a2_content::StoryletDef {
-        id: _, name, kind: _, anchor, roles, requires,
+        id: _, name, roles, requires,
         considerations, verb: _, offer: _, window_minutes: _, quantity: _, price_multiplier: _,
         base_price: _, weight: _, cooldown_minutes: _, present,
     } = value;
     string_backing(name)
-        + string_backing(anchor)
         + table(roles, storylet_role_def_backing)
         + table(requires, string_backing)
         + table(considerations, weighted_consideration_backing)
@@ -1242,26 +1241,23 @@ mod tests {
         world.traps.reserve_exact(5);world.rooms.reserve_exact(3);
         assert_eq!(state_allocation_bound(&world)-dungeon,u64::try_from(5*size_of::<crate::dungeon::TrapState>()+3*size_of::<crate::dungeon::RoomState>()).unwrap());
         assert_eq!((size_of::<crate::dungeon::TrapState>(),size_of::<crate::dungeon::RoomState>()),(12,16),"a trap is 12 B of state and a hidden room 16 B");
-        assert_eq!((size_of::<Expedition>(),size_of::<Tally>(),size_of::<Detail>(),size_of::<LogEntry>(),size_of::<(SimTime,LocationId)>(),size_of::<ChronicleEvent>(),size_of::<Activity>()),(136,36,56,36,8,88,96),
-            "an expedition that is over, weighed something and is not told is 136 B, 36 B of it its tally, and 4 B for each of its people and again for each it lost; one that is out or told keeps 56 B more, 8 B for each place it came to and 36 B for each line of its log; a chronicle event is 88 B and an action 96 B, 8 B of each the expedition it belongs to");
+        assert_eq!((size_of::<Expedition>(),size_of::<Tally>(),size_of::<Detail>(),size_of::<LogEntry>(),size_of::<(SimTime,LocationId)>(),size_of::<ChronicleEvent>(),size_of::<Activity>()),(136,36,56,36,8,112,96),
+            "an expedition that is over, weighed something and is not told is 136 B, 36 B of it its tally, and 4 B for each of its people and again for each it lost; one that is out or told keeps 56 B more, 8 B for each place it came to and 36 B for each line of its log; a chronicle event is 112 B with its typed fact and second-number slots, and an action is 96 B, 8 B of each the expedition it belongs to");
     }
 
     #[test]
     fn only_chronicle_backing_is_excluded() {
         let mut world = world();
         let before = state_allocation_bound(&world);
-        world.chronicle.push(ChronicleEvent {id:EventId(0),time:SimTime::ZERO,kind:ChronicleKindId(0),actors:vec![PlayerId(0);100],location:LocationId(0),reasons:Vec::with_capacity(100),item:None,commitment:None,value:0,expedition:None});
+        world.chronicle.push(ChronicleEvent {id:EventId(0),time:SimTime::ZERO,kind:ChronicleKindId(0),actors:vec![PlayerId(0);100],location:LocationId(0),reasons:Vec::with_capacity(100),item:None,commitment:None,value:0,expedition:None,fact:None,second:None});
         world.chronicle.reserve_exact(100);
         assert_eq!(state_allocation_bound(&world), before);
         world.propagation.reserve_exact(5);
         let propagation = state_allocation_bound(&world);
         assert_eq!(propagation - before, u64::try_from(world.propagation.capacity() * std::mem::size_of::<PropagationRecord>()).unwrap());
-        world.stories.reserve_exact(5);
-        let stories = state_allocation_bound(&world);
-        assert_eq!(stories - propagation, u64::try_from(world.stories.capacity() * std::mem::size_of::<StoryMatch>()).unwrap());
         world.input_log.reserve_exact(5);
         let inputs = state_allocation_bound(&world);
-        assert_eq!(inputs - stories, u64::try_from(world.input_log.capacity() * std::mem::size_of::<InputRecord>()).unwrap());
+        assert_eq!(inputs - propagation, u64::try_from(world.input_log.capacity() * std::mem::size_of::<InputRecord>()).unwrap());
         world.traces.reserve_exact(5);
         assert_eq!(state_allocation_bound(&world) - inputs, u64::try_from(world.traces.capacity() * std::mem::size_of::<DecisionRecord>()).unwrap());
     }

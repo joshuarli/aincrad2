@@ -7,12 +7,12 @@ use a2_base::{Permille, SimTime};
 use a2_battle::BattlePack;
 use a2_content::Content;
 use a2_content::runtime::{TraitName,ChronicleName, DriftName, FactName};
-use a2_protocol::{Action, FightMode, Policy, ShareMode, Turn, TurnReport, Failure};
+use a2_protocol::{Action, FightMode, Policy, Reason, ReasonRef, ShareMode, Turn, TurnReport, Failure};
 use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=34;
+pub const SAVE_FORMAT:u32=36;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -28,6 +28,14 @@ const SNAPSHOT_MAGIC:[u8;4]=*b"A2SV";
 
 fn empty_content()->Arc<Content> { Arc::new(Content::empty("snapshot")) }
 
+fn deduplicate_causal_reasons(reasons:&mut Vec<Reason>) {
+    let mut seen=Vec::<ReasonRef>::new();
+    reasons.retain(|reason|match &reason.reference {
+        reference @ (ReasonRef::Event(_)|ReasonRef::Commitment(_))=>if seen.contains(reference){false}else{seen.push(reference.clone());true},
+        _=>true,
+    });
+}
+
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct World {
     pub seed:u64, pub content_fp:[u8;32],
@@ -40,11 +48,15 @@ pub struct World {
     pub floors:Vec<FloorState>,
     pub market:Vec<Vec<u32>>, pub queue:BTreeMap<(SimTime,u64),EventKind>,
     pub chronicle:Vec<ChronicleEvent>,
+    /// The last intention event and the adoption event for each live goal, by person.
+    /// Goal slots are fixed at the same three-goal limit as `MindStatus`.
+    pub(crate) decision_events:Vec<Option<EventId>>,
+    pub(crate) goal_events:Vec<[Option<(GoalKindId,EventId)>;3]>,
     /// Encounters worth keeping, ascending by id, and how many encounters were fought in all.
     pub fights:Vec<crate::bridge::FightRecord>, pub fight_count:u32,
     /// The expeditions the run holds, ascending by id: every one that is out and the ended ones that weighed something. How many
     /// ever began, which of the ended keep their logs (ascending), and every ended one counted.
-    pub expeditions:Vec<crate::expedition::Expedition>, pub expedition_count:u32, pub told:Vec<ExpeditionId>, pub outings:crate::expedition::OutingCounts, pub propagation:Vec<PropagationRecord>, pub stories:Vec<StoryMatch>,
+    pub expeditions:Vec<crate::expedition::Expedition>, pub expedition_count:u32, pub told:Vec<ExpeditionId>, pub outings:crate::expedition::OutingCounts, pub propagation:Vec<PropagationRecord>,
     pub storylet_cooldowns:BTreeMap<(StoryletId,[u32;4]),SimTime>,
     pub ended:Option<EndReason>, pub input_log:Vec<InputRecord>, pub pending:Option<PendingDecision>,
     /// The fight the pending decision is about, when it is a choice inside one, and the
@@ -114,7 +126,7 @@ impl World {
             players:Vec::new(),items:Vec::new(),parties:Vec::new(),raids:Vec::new(),commitments:Vec::new(),messages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
-            market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),stories:Vec::new(),
+            market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),decision_events:Vec::new(),goal_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
             waters:crate::life::larder::waters(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),traps:crate::dungeon::traps(&content),rooms:crate::dungeon::rooms(&content),first_made:Vec::new(),lots:Vec::new(),dwellings:crate::life::home::dwellings(&content),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
@@ -150,6 +162,7 @@ impl World {
             let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:*id,value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:a2_base::FixedVec::new(),intention:None,recent_shock:None};
             self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,party:None,raid:None,expedition:None,wallet:population.wallet,
                 policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},traits,beliefs:Vec::new(),relations:Vec::new(),commitments:Vec::new(),inbox:Vec::new(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,injuries:Vec::new(),stress:0,build:a2_battle::Build::default(),cognition:Default::default(),mind,last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),leisure:Default::default(),apothecary:Default::default(),medicine:Default::default(),days:Vec::new()});
+            self.decision_events.push(None);self.goal_events.push([None;3]);
             // An authored person arrives with the weapon type written for them; anyone else with that of their best aptitude.
             let kind=authored.map(|member|member.weapon_type).or_else(||crate::sheet::starting_weapon_type(&self.content,self.players[id.index()].sheet.traits.iter().copied()));
             let weapon=self.create_item(crate::sheet::starting_weapon(&self.content,kind),id, crate::ledger::Source::Birth); self.players[id.index()].weapon=Some(weapon);
@@ -274,27 +287,50 @@ impl World {
             let (turn,uses,trace)=crate::allocation::phase(crate::allocation::Phase::Decision, || {
             let held=std::mem::take(&mut self.players[player.index()].mind);
             let mut view=self.observe_view_minding(player,held);
+            let prior_mind=view.mind.clone();
+            let prior_view=view.clone();
+            let prior_shock=crate::agent::recent_career_shock(&prior_view);
             let old_career=view.mind.career;
-            let old_intention=view.mind.intention.as_ref().map(|intention|(intention.method,intention.started));
+            let old_intention=view.mind.intention.as_ref().map(|intention|(intention.goal,intention.method,intention.started));
             let (mind,cause,goal_transitions)=crate::agent::review_counted_in_view(&mut view,&self.content,Some(&diagnostics));
-            let career_reasons=if old_career!=mind.career {mind.career.as_ref().map(|career|crate::agent::career_reasons_view(&view,&self.content,*career))}else{None};
+            let career_reasons=if old_career!=mind.career {mind.career.as_ref().map(|career|crate::agent::career_reasons_for_change_view(&prior_view,&self.content,*career,&prior_mind,prior_shock))}else{None};
             let transitions:Vec<_>=goal_transitions.into_iter().map(|transition|{
                 let (kind,goal)=match transition {crate::agent::GoalTransition::Adopted(goal)=>(ChronicleName::GoalAdopted,goal),crate::agent::GoalTransition::Achieved(goal)=>(ChronicleName::GoalAchieved,goal),crate::agent::GoalTransition::Abandoned(goal)=>(ChronicleName::GoalAbandoned,goal)};
                 if kind==ChronicleName::GoalAdopted&&self.content.runtime.goal_name(goal.kind)==Some(a2_content::runtime::GoalName::ClearBoss) {diagnostics.note(crate::instrumentation::Stage::BossDesired,crate::agent::standing_boss(&view,&self.content).map(|boss|boss.id),Ok(()));}
                 let reasons=crate::agent::goal_reasons_view(&view,&self.content,&goal);
-                (kind,goal.kind,reasons)
+                (kind,goal,reasons)
             }).collect();
             // Preserve derived perception across the review's mutations. Subjective sets
             // are borrowed again afterwards.
             let mut projection=view.into_projection();
             crate::cognition_metrics::record_review(&mut self.players[player.index()].cognition,&projection,&mind,self.time,cause==crate::agent::ReviewCause::Voluntary);
             self.players[player.index()].mind=mind;
+            let mut career_event=None;
             if let Some(reasons)=career_reasons {
                 let career=self.players[player.index()].mind.career.as_ref().expect("review adopts a career");
-                let event=self.record(ChronicleName::CareerChange,vec![player],self.players[player.index()].body.location,None,None,i32::from(career.0));self.chronicle[event.index()].reasons=reasons;
+                career_event=Some(self.record_with_evidence(ChronicleName::CareerChange,vec![player],self.players[player.index()].body.location,None,None,i32::from(career.0),reasons,None));
             }
-            for (kind,goal,reasons) in transitions {let event=self.record(kind,vec![player],self.players[player.index()].body.location,None,None,i32::from(goal.0));self.chronicle[event.index()].reasons=reasons;}
-            if old_intention!=self.players[player.index()].mind.intention.as_ref().map(|intention|(intention.method,intention.started)){self.record(ChronicleName::IntentionChange,vec![player],self.players[player.index()].body.location,None,None,self.players[player.index()].mind.intention.as_ref().map_or(-1,|intention|i32::from(intention.method.0)));}
+            for (kind,goal,reasons) in transitions {
+                let mut frozen=self.freeze_memory_causes(player,&reasons);
+                if kind==ChronicleName::GoalAdopted && let Some(event)=career_event {frozen.push(Reason {reference:ReasonRef::Event(event),weight:1000});}
+                if kind!=ChronicleName::GoalAdopted && let Some(adoption)=self.goal_event(player,goal.kind) {
+                    frozen.push(Reason {reference:ReasonRef::Event(adoption),weight:1000});
+                }
+                let event=self.record_with_slots_and_evidence(kind,vec![player],self.players[player.index()].body.location,None,None,None,i32::from(goal.kind.0),None,Some(reasons),frozen,None);
+                match kind {
+                    ChronicleName::GoalAdopted=>self.set_goal_event(player,goal.kind,event),
+                    ChronicleName::GoalAchieved|ChronicleName::GoalAbandoned=>self.clear_goal_event(player,goal.kind),
+                    _=>unreachable!("goal transitions use their lifecycle chronicle kinds"),
+                }
+            }
+            let intention=self.players[player.index()].mind.intention.as_ref().map(|intention|(intention.goal,intention.method,intention.started));
+            if old_intention!=intention {
+                let method=intention.map(|(_,method,_)|i32::from(method.0));
+                let causes=intention.and_then(|(slot,_,_)|self.players[player.index()].mind.goals.get(usize::from(slot)))
+                    .and_then(|goal|self.goal_event(player,goal.kind)).map(|event|vec![Reason {reference:ReasonRef::Event(event),weight:1000}]).unwrap_or_default();
+                let event=self.record_with_slots_and_evidence(ChronicleName::IntentionChange,vec![player],self.players[player.index()].body.location,None,None,None,i32::from(intention.is_some()),method,Some(causes),Vec::new(),None);
+                self.decision_events[player.index()]=intention.is_some().then_some(event);
+            }
             std::mem::swap(&mut projection.mind,&mut self.players[player.index()].mind);
             let mut view=self.borrow_projection(player,projection);
             let opportunities=self.counted_offer_opportunities_view(&view,&diagnostics);view.set_opportunities(opportunities);
@@ -417,6 +453,23 @@ impl World {
         let today=self.time.day();
         if let Some(mark)=self.players[id.index()].days.last_mut()&&u32::from(mark.day)==today {mark.held|=DayMark::DRUNK;}
     }
+    /// Encodes one fight target in the shared chronicle domain, with bosses after monsters.
+    pub(crate) fn combatant_value(&self,target:Combatant)->i32 {
+        let index=match target {Combatant::Monster(id)=>usize::from(id.0),Combatant::Boss(id)=>self.content.monsters.len().checked_add(usize::from(id.0)).expect("combatant index fits")};
+        i32::try_from(index).expect("combatant fits chronicle value")
+    }
+    /// Encodes a death's tagged cause after all combatants in the pack.
+    pub(crate) fn death_cause_value(&self,cause:DeathCause)->i32 {
+        let combatants=self.content.monsters.len().checked_add(self.content.bosses.len()).expect("combatant count fits");
+        let index=match cause {
+            DeathCause::Combatant(target)=>usize::try_from(self.combatant_value(target)).expect("combatant value is nonnegative"),
+            DeathCause::Trap=>combatants,
+            DeathCause::Bleeding=>combatants.checked_add(1).expect("death cause index fits"),
+            DeathCause::Infection=>combatants.checked_add(2).expect("death cause index fits"),
+            DeathCause::Unknown=>combatants.checked_add(3).expect("death cause index fits"),
+        };
+        i32::try_from(index).expect("death cause fits chronicle value")
+    }
     pub(crate) fn create_item(&mut self,kind:ItemKindId,player:PlayerId,source:crate::ledger::Source)->ItemId {let id=ItemId(u32::try_from(self.items.len()).expect("items fit"));let durability=self.content.items[kind.index()].durability;self.items.push(ItemInstance {id,kind,owner:ItemOwner::Player(player),plus:0,durability,created:self.time,maker:None,owners:vec![player],upgrades:Vec::new(),kills:0,facts:Vec::new(),author:None,mended:None,won:None,grade:0});self.players[player.index()].unique_items.push(id);self.ledger.item_source(kind,source,1);id}
     pub(crate) fn transfer_item(&mut self,item:ItemId,owner:ItemOwner) {
         if owner==ItemOwner::Destroyed {self.ledger.item_loss(self.items[item.index()].kind,crate::ledger::Loss::Destroyed,1);}
@@ -428,14 +481,161 @@ impl World {
         if let ItemOwner::Player(old)=self.items[item.index()].owner {self.players[old.index()].unique_items.retain(|id|*id!=item);if self.players[old.index()].weapon==Some(item){self.players[old.index()].weapon=None;}
         if self.players[old.index()].armor==Some(item){self.players[old.index()].armor=None;}}
         if let ItemOwner::Player(p)=owner {self.players[p.index()].unique_items.push(item);self.players[p.index()].unique_items.sort();let owners=&mut self.items[item.index()].owners;if owners.len()>=16{owners.remove(0);}owners.push(p);}let left=match (&self.items[item.index()].owner,&owner) {(ItemOwner::Player(old),ItemOwner::Player(new)) if old!=new=>Some(*old),_=>None};let went=match owner {ItemOwner::Player(_)=>TRANSFER_TO_SOMEONE,ItemOwner::Location(_)=>TRANSFER_LEFT_LYING,ItemOwner::Destroyed=>TRANSFER_DESTROYED,ItemOwner::Dwelling(_)=>TRANSFER_INTO_A_HOME};self.items[item.index()].owner=owner.clone();let actors:Vec<PlayerId>=self.items[item.index()].owners.last().copied().into_iter().chain(left).collect();let location=match owner{ItemOwner::Player(p)=>self.players[p.index()].body.location,ItemOwner::Location(l)=>l,ItemOwner::Destroyed=>self.content.population.start,ItemOwner::Dwelling(dwelling)=>self.content.dwellings[dwelling.index()].location};self.record(ChronicleName::ItemTransferred,actors,location,Some(item),None,went);}
-    pub(crate) fn record(&mut self,name:ChronicleName,actors:Vec<PlayerId>,location:LocationId,item:Option<ItemId>,commitment:Option<CommitmentId>,value:i32)->EventId {let kind=self.content.runtime.chronicle(name).unwrap_or_else(||panic!("missing chronicle kind {}",name.name()));let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));let reasons=actors.first().and_then(|id|self.players[id.index()].mind.intention.as_ref()).map(|i|i.reasons.iter().cloned().collect()).unwrap_or_default();
+    pub(crate) fn record(&mut self,name:ChronicleName,actors:Vec<PlayerId>,location:LocationId,item:Option<ItemId>,commitment:Option<CommitmentId>,value:i32)->EventId {
+        self.record_with_slots(name,actors,location,item,commitment,None,value,None)
+    }
+    /// Records the two event facts that cannot be recovered from actor or item slots later.
+    pub(crate) fn record_with_slots(&mut self,name:ChronicleName,actors:Vec<PlayerId>,location:LocationId,item:Option<ItemId>,commitment:Option<CommitmentId>,fact:Option<FactKey>,value:i32,second:Option<i32>)->EventId {
+        self.record_with_slots_and_evidence(name,actors,location,item,commitment,fact,value,second,None,Vec::new(),None)
+    }
+    pub(crate) fn record_with_evidence(&mut self,name:ChronicleName,actors:Vec<PlayerId>,location:LocationId,item:Option<ItemId>,commitment:Option<CommitmentId>,value:i32,reasons:Vec<Reason>,decision_actor:Option<PlayerId>)->EventId {
+        self.record_with_slots_and_evidence(name,actors,location,item,commitment,None,value,None,Some(reasons),Vec::new(),decision_actor)
+    }
+    pub(crate) fn record_with_decision(&mut self,name:ChronicleName,actors:Vec<PlayerId>,location:LocationId,item:Option<ItemId>,commitment:Option<CommitmentId>,value:i32,decision_actor:PlayerId)->EventId {
+        self.record_with_slots_and_evidence(name,actors,location,item,commitment,None,value,None,None,Vec::new(),Some(decision_actor))
+    }
+    fn goal_event(&self,player:PlayerId,goal:GoalKindId)->Option<EventId> {
+        self.goal_events.get(player.index())?.iter().flatten().find_map(|(kind,event)|(*kind==goal).then_some(*event))
+    }
+    fn set_goal_event(&mut self,player:PlayerId,goal:GoalKindId,event:EventId) {
+        let slots=self.goal_events.get_mut(player.index()).expect("one cause record per player");
+        if let Some(slot)=slots.iter_mut().find(|slot|slot.is_some_and(|(kind,_)|kind==goal)) {*slot=Some((goal,event));return;}
+        let slot=slots.iter_mut().find(|slot|slot.is_none()).expect("at most three active goals");
+        *slot=Some((goal,event));
+    }
+    fn clear_goal_event(&mut self,player:PlayerId,goal:GoalKindId) {
+        if let Some(slot)=self.goal_events[player.index()].iter_mut().find(|slot|slot.is_some_and(|(kind,_)|kind==goal)) {*slot=None;}
+    }
+    fn freeze_memory_causes(&self,player:PlayerId,reasons:&[Reason])->Vec<Reason> {
+        reasons.iter().filter_map(|reason|match &reason.reference {
+            ReasonRef::Event(_)|ReasonRef::Commitment(_)=>Some(reason.clone()),
+            ReasonRef::Memory {about,slot}=>self.players[player.index()].relations.iter().find(|relation|relation.to==*about)
+                .and_then(|relation|relation.memories.get(usize::from(*slot))).map(|memory|Reason {reference:ReasonRef::Event(memory.event),weight:reason.weight}),
+            _=>None,
+        }).collect()
+    }
+    pub(crate) fn record_with_slots_and_evidence(&mut self,name:ChronicleName,actors:Vec<PlayerId>,location:LocationId,item:Option<ItemId>,commitment:Option<CommitmentId>,fact:Option<FactKey>,value:i32,second:Option<i32>,reasons:Option<Vec<Reason>>,causes:Vec<Reason>,decision_actor:Option<PlayerId>)->EventId {
+        let kind=self.content.runtime.chronicle(name).unwrap_or_else(||panic!("missing chronicle kind {}",name.name()));
+        let definition=&self.content.chronicle_kinds[kind.index()];
+        let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));
+        let decision_actor=self.decision_actor(&definition.schema,&actors,decision_actor);
+        let terms=reasons.unwrap_or_else(||decision_actor.or_else(||actors.first().copied()).and_then(|id|self.players[id.index()].mind.intention.as_ref()).map(|intention|intention.reasons.iter().cloned().collect()).unwrap_or_default());
+        assert!(definition.schema.caused||causes.is_empty(),"chronicle `{}` receives causes without declaring `caused`",definition.name);
+        let mut reasons=Vec::new();let mut direct_causes=causes;
+        for reason in terms {
+            if matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_)) {if definition.schema.caused {direct_causes.push(reason);}}
+            else {reasons.push(reason);}
+        }
+        reasons.extend(direct_causes.into_iter().filter(|reason|matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_))));
+        if let Some(actor)=decision_actor && let Some(event)=self.decision_events.get(actor.index()).copied().flatten() {
+            reasons.push(Reason {reference:ReasonRef::Event(event),weight:1000});
+        }
+        deduplicate_causal_reasons(&mut reasons);
         // What happens to people who are out belongs to their outing, and where it is a kind of thing a log tells, goes into it.
         let expedition=actors.iter().find_map(|actor|self.players[actor.index()].expedition);
-        self.chronicle.push(ChronicleEvent {id,time:self.time,kind,actors,location,reasons,item,commitment,value,expedition});
+        self.validate_record_schema(kind,&actors,item,commitment,fact,value,second,&reasons);
+        self.chronicle.push(ChronicleEvent {id,time:self.time,kind,actors,location,reasons,item,commitment,fact,value,second,expedition});
         if let Some(expedition)=expedition {self.expedition_event(expedition,name,id,value);}
         id}
+    fn decision_actor(&self,schema:&a2_content::ChronicleSchemaDef,actors:&[PlayerId],requested:Option<PlayerId>)->Option<PlayerId> {
+        let Some(name)=schema.decided_by.as_deref() else {assert!(requested.is_none(),"a chronicle writer supplied a decision actor to a schema without `decided-by`");return None;};
+        let mut offset=0usize;
+        for role in &schema.roles {
+            if role.name==name {
+                let actor=match role.value_type {
+                    a2_content::ChronicleValueType::Id(a2_content::ChronicleDomain::Person)=>actors.get(offset).copied(),
+                    a2_content::ChronicleValueType::Group {..}=>requested.filter(|actor|actors[offset..].contains(actor)),
+                    _=>panic!("chronicle schema has an invalid decided-by role `{name}`"),
+                };
+                let actor=actor.expect("a chronicle's decided-by role names its decision maker");
+                assert!(requested.is_none_or(|requested|requested==actor),"the supplied chronicle decision maker does not fill its decided-by role");
+                return Some(actor);
+            }
+            match role.value_type {
+                a2_content::ChronicleValueType::Id(a2_content::ChronicleDomain::Person)=>{
+                    if offset<actors.len(){offset+=1;}else{assert!(role.optional,"chronicle is missing required actor `{}`",role.name);}
+                },
+                a2_content::ChronicleValueType::Group {..}=>offset=actors.len(),
+                _=>unreachable!("chronicle roles are people"),
+            }
+        }
+        unreachable!("compiled decided-by role exists")
+    }
+    fn validate_record_schema(&self,kind:ChronicleKindId,actors:&[PlayerId],item:Option<ItemId>,commitment:Option<CommitmentId>,fact:Option<FactKey>,value:i32,second:Option<i32>,reasons:&[Reason]) {
+        let definition=&self.content.chronicle_kinds[kind.index()];
+        let schema=&definition.schema;
+        let group=schema.roles.iter().find_map(|role|match role.value_type {a2_content::ChronicleValueType::Group {max}=>Some((role.optional,max)),_=>None});
+        let singles=schema.roles.iter().filter(|role|matches!(role.value_type,a2_content::ChronicleValueType::Id(_))).count();
+        let required_singles=schema.roles.iter().filter(|role|!role.optional&&matches!(role.value_type,a2_content::ChronicleValueType::Id(_))).count();
+        let max_actors=singles+usize::from(group.map_or(0,|(_,max)|max));
+        let min_actors=required_singles;
+        assert!((min_actors..=max_actors).contains(&actors.len()),"chronicle `{}` has {} actors; its schema allows {min_actors}..={max_actors}",definition.name,actors.len());
+        assert!(actors.iter().all(|actor|actor.index()<self.players.len()),"chronicle `{}` names an unknown actor",definition.name);
+        if let Some((_,max))=group {assert!(actors.len().saturating_sub(singles)<=usize::from(max),"chronicle `{}` exceeds its group role bound",definition.name);}
+        let has_item=schema.fields.iter().any(|field|matches!(field.slot,a2_content::ChronicleFieldSlot::Item|a2_content::ChronicleFieldSlot::ItemKind));
+        let item_required=schema.fields.iter().any(|field|matches!(field.slot,a2_content::ChronicleFieldSlot::Item|a2_content::ChronicleFieldSlot::ItemKind)&&!field.optional);
+        assert!(!item_required||item.is_some(),"chronicle `{}` is missing its required item",definition.name);
+        assert!(item.is_none()||has_item,"chronicle `{}` carries an undeclared item",definition.name);
+        if let Some(item)=item {assert!(item.index()<self.items.len(),"chronicle `{}` names an unknown item",definition.name);}
+        let has_commitment=schema.fields.iter().any(|field|field.slot==a2_content::ChronicleFieldSlot::Commitment);
+        let commitment_required=schema.fields.iter().any(|field|field.slot==a2_content::ChronicleFieldSlot::Commitment&&!field.optional);
+        assert!(!commitment_required||commitment.is_some(),"chronicle `{}` is missing its required commitment",definition.name);
+        assert!(commitment.is_none()||has_commitment,"chronicle `{}` carries an undeclared commitment",definition.name);
+        if let Some(commitment)=commitment {assert!(commitment.index()<self.commitments.len(),"chronicle `{}` names an unknown commitment",definition.name);}
+        let has_fact=schema.fields.iter().any(|field|field.slot==a2_content::ChronicleFieldSlot::Fact);
+        let fact_required=schema.fields.iter().any(|field|field.slot==a2_content::ChronicleFieldSlot::Fact&&!field.optional);
+        assert!(!fact_required||fact.is_some(),"chronicle `{}` is missing its required fact",definition.name);
+        assert!(fact.is_none()||has_fact,"chronicle `{}` carries an undeclared fact",definition.name);
+        if let Some(fact)=fact {assert!(fact.kind.index()<self.content.facts.len(),"chronicle `{}` names an unknown fact kind",definition.name);}
+        let has_value=schema.fields.iter().any(|field|field.slot==a2_content::ChronicleFieldSlot::Value);
+        let has_second=schema.fields.iter().any(|field|field.slot==a2_content::ChronicleFieldSlot::Second);
+        let second_required=schema.fields.iter().any(|field|field.slot==a2_content::ChronicleFieldSlot::Second&&!field.optional);
+        assert!(has_value||value==0,"chronicle `{}` has an undeclared primary number",definition.name);
+        assert!(!second_required||second.is_some(),"chronicle `{}` is missing its required second number",definition.name);
+        assert!(second.is_none()||has_second,"chronicle `{}` has an undeclared second number",definition.name);
+        for field in &schema.fields {
+            let raw=match field.slot {a2_content::ChronicleFieldSlot::Value=>Some(value),a2_content::ChronicleFieldSlot::Second=>second,_=>None};
+            let (Some(raw),a2_content::ChronicleValueType::Id(domain))=(raw,field.value_type) else {continue;};
+            let id=u32::try_from(raw).expect("typed chronicle ids are nonnegative");
+            let len=self.content.domain_len(domain).unwrap_or_else(||match domain {
+                a2_content::ChronicleDomain::Person=>self.players.len(),a2_content::ChronicleDomain::Item=>self.items.len(),a2_content::ChronicleDomain::Commitment=>self.commitments.len(),
+                a2_content::ChronicleDomain::Expedition=>usize::try_from(self.expedition_count).expect("expedition count fits usize"),
+                _=>unreachable!("every other domain is the pack's"),
+            });
+            assert!(usize::try_from(id).expect("chronicle ids fit usize")<len,"chronicle `{}` field `{}` names an unknown {} id {id}",definition.name,field.name,domain.name());
+        }
+        let causal=reasons.iter().filter(|reason|matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_))).collect::<Vec<_>>();
+        assert!(schema.caused||causal.is_empty(),"chronicle `{}` records causes without declaring `caused`",definition.name);
+        assert!(causal.len()<=8,"chronicle `{}` records more than eight direct causes",definition.name);
+        let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));
+        for reason in causal {
+            match reason.reference {
+                ReasonRef::Event(prior)=>assert!(self.chronicle.get(prior.index()).is_some_and(|event|event.id==prior&&(event.time,event.id)<(self.time,id)),"chronicle `{}` cites an event that is not strictly earlier",definition.name),
+                ReasonRef::Commitment(prior)=>assert!(self.commitments.get(prior.index()).is_some()&&self.chronicle.iter().any(|event|event.commitment==Some(prior)&&(event.time,event.id)<(self.time,id)),"chronicle `{}` cites a commitment with no earlier event",definition.name),
+                _=>unreachable!("only event and commitment references are causal"),
+            }
+        }
+    }
     pub fn validate_invariants(&self)->Result<(),String> {
         self.tallies.validate(self.content.bosses.len())?;
+        if self.decision_events.len()!=self.players.len()||self.goal_events.len()!=self.players.len() {return Err("causal agent references do not match the roster".into());}
+        for (index,event) in self.chronicle.iter().enumerate() {
+            if event.id.index()!=index||event.kind.index()>=self.content.chronicle_kinds.len()||event.actors.iter().any(|actor|actor.index()>=self.players.len()) {return Err("chronicle identity or actor reference violated".into());}
+            let schema=&self.content.chronicle_kinds[event.kind.index()].schema;
+            let mut causes=0usize;
+            for reason in &event.reasons {match &reason.reference {
+                ReasonRef::Event(prior)=>{
+                    causes+=1;
+                    if !schema.caused||prior.index()>=index||!self.chronicle.get(prior.index()).is_some_and(|source|source.id==*prior&&(source.time,source.id)<(event.time,event.id)) {return Err("chronicle event cause is not a permitted earlier event".into());}
+                },
+                ReasonRef::Commitment(prior)=>{
+                    causes+=1;
+                    if !schema.caused||prior.index()>=self.commitments.len()||!self.chronicle[..index].iter().any(|source|source.commitment==Some(*prior)&&(source.time,source.id)<(event.time,event.id)) {return Err("chronicle commitment cause has no earlier receipt".into());}
+                },
+                _=>{},
+            }}
+            if causes>8 {return Err("chronicle has more than eight direct causes".into());}
+        }
         let total:u64=self.players.iter().map(|p|u64::from(p.wallet)).sum();
         let available=self.money_initial.checked_add(self.money_sources).ok_or("money ledger overflow")?;
         let expected=available.checked_sub(self.money_sinks).ok_or("money sinks exceed sources")?;
@@ -463,6 +663,16 @@ impl World {
         let condition_ends:std::collections::BTreeSet<(PlayerId,ConditionId,SimTime)>=self.queue.values().filter_map(|event|match event {EventKind::ConditionEnd {player,condition,until}=>Some((*player,*condition,*until)),_=>None}).collect();
         for (index,p) in self.players.iter().enumerate() {
             if p.id.index()!=index||p.name.index()>=self.content.names.len()||p.body.level==0||p.body.hp>p.body.hp_max||p.body.location.index()>=self.locations.len() {return Err("player body invariant violated".into());}
+            if let Some(id)=self.decision_events[index] {
+                let valid=self.chronicle.get(id.index()).is_some_and(|event|event.id==id&&event.actors==vec![p.id]&&event.value==1&&self.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::IntentionChange));
+                if !valid||p.mind.intention.as_ref().is_none_or(|intention|self.chronicle[id.index()].second!=Some(i32::from(intention.method.0))) {return Err("current decision event reference violated".into());}
+            }
+            let goals=&self.goal_events[index];
+            if goals.iter().flatten().any(|(goal,id)|{
+                self.chronicle.get(id.index()).is_none_or(|event|event.id!=*id||event.actors!=vec![p.id]||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::GoalAdopted)||event.value!=i32::from(goal.0))
+                    ||!p.mind.goals.iter().any(|active|active.kind==*goal)
+            })||goals.iter().flatten().map(|(goal,_)|*goal).collect::<Vec<_>>().len()!=goals.iter().flatten().map(|(goal,_)|*goal).collect::<std::collections::BTreeSet<_>>().len()
+                ||p.mind.goals.iter().any(|goal|!goals.iter().flatten().any(|(kind,_)|*kind==goal.kind)) {return Err("active goal event references violated".into());}
             if let Some(activity)=&p.activity {
                 if p.is_alive()&&activity.ends<self.time {return Err("living player activity is overdue".into());}
                 let attribution=&activity.attribution;

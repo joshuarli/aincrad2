@@ -20,13 +20,17 @@ Commands:
       Compile a battle narration directory against a compiled battle pack.
   build-scenarios <DIR> --battle-pack <BATTLE_PACK> -o, --out <OUT>
       Compile scenario files against a compiled battle pack.
+  build-story <DIR> --world-pack <WORLD_PACK> -o, --out <OUT> [--overlay <OVERLAY>]...
+      Compile observer patterns against a world pack's chronicle schemas.
+  story-explain <DIR> <STORYLET> [--overlay <OVERLAY>]...
+      Show the backward binding plan for an observer pattern.
 
 Options:
   -h, --help  Print this help (also accepted after a command)
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS: [&str; 5] = ["build", "build-battle", "check-bridge", "build-battle-text", "build-scenarios"];
+const COMMANDS: [&str; 7] = ["build", "build-battle", "check-bridge", "build-battle-text", "build-scenarios", "build-story", "story-explain"];
 
 enum Cmd {
     Build { dir: PathBuf, out: PathBuf, overlay: Vec<PathBuf> },
@@ -34,6 +38,8 @@ enum Cmd {
     CheckBridge { world: PathBuf, battle: PathBuf },
     BuildBattleText { dir: PathBuf, battle_pack: PathBuf, out: PathBuf },
     BuildScenarios { dir: PathBuf, battle_pack: PathBuf, out: PathBuf },
+    BuildStory { dir: PathBuf, world_pack: PathBuf, out: PathBuf, overlay: Vec<PathBuf> },
+    StoryExplain { dir: PathBuf, storylet: String, overlay: Vec<PathBuf> },
 }
 
 enum Parsed { Help, Command(Cmd) }
@@ -64,16 +70,17 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
     };
     if !COMMANDS.contains(&name.as_str()) { return Err(format!("unknown command '{name}'; see --help").into()); }
     let mut values = Vec::new();
-    let (mut out, mut battle_pack) = (None, None);
+    let (mut out, mut battle_pack, mut world_pack) = (None, None, None);
     let (mut overlay, mut layers) = (Vec::new(), Vec::new());
     while let Some(arg) = parser.next()? {
         match (name.as_str(), arg) {
             (_, Short('h') | Long("help")) => return Ok(Parsed::Help),
             (_, Value(value)) => values.push(value),
-            ("build" | "build-battle" | "build-battle-text" | "build-scenarios", Short('o') | Long("out")) => out = Some(path(&mut parser)?),
-            ("build", Long("overlay")) => overlay.push(path(&mut parser)?),
+            ("build" | "build-battle" | "build-battle-text" | "build-scenarios" | "build-story", Short('o') | Long("out")) => out = Some(path(&mut parser)?),
+            ("build" | "build-story" | "story-explain", Long("overlay")) => overlay.push(path(&mut parser)?),
             ("build-battle", Long("with")) => layers.push(path(&mut parser)?),
             ("build-battle-text" | "build-scenarios", Long("battle-pack")) => battle_pack = Some(path(&mut parser)?),
+            ("build-story", Long("world-pack")) => world_pack = Some(path(&mut parser)?),
             (_, arg) => return Err(arg.unexpected().into()),
         }
     }
@@ -83,6 +90,8 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         "check-bridge" => { let [world, battle] = positionals(values, ["WORLD", "BATTLE"])?; Cmd::CheckBridge { world, battle } }
         "build-battle-text" => { let [dir] = positionals(values, ["DIR"])?; Cmd::BuildBattleText { dir, battle_pack: required(battle_pack, "--battle-pack")?, out: required(out, "--out")? } }
         "build-scenarios" => { let [dir] = positionals(values, ["DIR"])?; Cmd::BuildScenarios { dir, battle_pack: required(battle_pack, "--battle-pack")?, out: required(out, "--out")? } }
+        "build-story" => { let [dir] = positionals(values, ["DIR"])?; Cmd::BuildStory { dir, world_pack: required(world_pack, "--world-pack")?, out: required(out, "--out")?, overlay } }
+        "story-explain" => { let [dir, storylet] = <[OsString; 2]>::try_from(values).map_err(|values| format!("{}", if values.is_empty() { "missing argument <DIR>" } else if values.len()==1 { "missing argument <STORYLET>" } else { "unexpected extra argument" }))?; Cmd::StoryExplain { dir: PathBuf::from(dir), storylet: storylet.into_string().map_err(|_| "storylet names must be valid UTF-8")?, overlay } }
         other => unreachable!("{other} is in COMMANDS but has no case"),
     };
     Ok(Parsed::Command(cmd))
@@ -154,6 +163,22 @@ fn run(cmd: Cmd) -> Result<()> {
             let bytes = scenarios.to_bytes();
             let fingerprint = *blake3::hash(&bytes).as_bytes();
             write(&out, bytes, fingerprint)
+        }
+        Cmd::BuildStory { dir, world_pack, out, overlay } => {
+            let world_bytes = std::fs::read(&world_pack)?;
+            let world = a2_content::Content::from_bytes(&world_bytes).map_err(|error| format!("{}: {error}", world_pack.display()))?;
+            let pack = a2_cardinal::story::compile(&dir, &overlay, &world)?;
+            if let Some(parent) = out.parent() { std::fs::create_dir_all(parent)?; }
+            let bytes = pack.to_bytes();
+            std::fs::write(&out, &bytes)?;
+            #[allow(clippy::print_stdout)] { println!("{} {}", a2_battle::hex(&pack.fingerprint()), out.display()); }
+            Ok(())
+        }
+        Cmd::StoryExplain { dir, storylet, overlay } => {
+            let world = a2_cardinal::compile_with_overlays(&dir, &overlay)?;
+            let pack = a2_cardinal::story::compile(&dir, &overlay, &world)?;
+            println!("{}", pack.program()?.explain(&storylet)?);
+            Ok(())
         }
     }
 }

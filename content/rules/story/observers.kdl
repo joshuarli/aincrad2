@@ -1,0 +1,223 @@
+pack "story"
+
+// Each storylet says what it recognises, how it is told of the people in it (`told`),
+// how the world's history says it (`history`, by chapter), and comes with a fixture: a
+// chronicle written by hand in which it matches where expected and nearly matches where
+// a clause stops it. The pack does not compile while a fixture fails.
+
+// Five different customers had a weapon tempered by one smith.
+storylet "specialist-smith" {
+    kind "observe"
+    stage "work" {
+        kind "upgrade"
+        bind "smith" "s"
+        bind "customer" "c"
+        where "ge(plus, 1)"
+        where "ne(c, s)"
+    }
+    per "s"
+    distinct "c"
+    at-least 5
+    cast "s"
+    weight 800
+    cooldown-minutes 1440
+    told "s" "Built a smithing practice, tempering weapons for five different customers."
+    history "work" "{s} stood out as a specialist smith, successfully upgrading equipment for five different customers between day {first-day} and day {last-day}."
+}
+
+fixture "specialist-smith" {
+    event "first" kind="upgrade" day=1 { smith 1; customer 2; piece 0; piece-kind 0; plus 1 }
+    event "again" kind="upgrade" day=2 { smith 1; customer 2; piece 0; piece-kind 0; plus 2 }
+    event "failed" kind="upgrade" day=2 minute=10 { smith 1; customer 9; piece 1; piece-kind 0; plus 0 }
+    event "own" kind="upgrade" day=2 minute=20 { smith 1; customer 1; piece 2; piece-kind 0; plus 1 }
+    event "second" kind="upgrade" day=3 { smith 1; customer 3; piece 3; piece-kind 0; plus 1 }
+    event "third" kind="upgrade" day=4 { smith 1; customer 4; piece 4; piece-kind 0; plus 1 }
+    event "fourth" kind="upgrade" day=5 { smith 1; customer 5; piece 5; piece-kind 0; plus 1 }
+    event "fifth" kind="upgrade" day=6 { smith 1; customer 6; piece 6; piece-kind 0; plus 1 }
+    event "sixth" kind="upgrade" day=7 { smith 1; customer 7; piece 7; piece-kind 0; plus 1 }
+    expect "fifth" 1
+    miss "again" at="tally"
+    miss "failed" at="work"
+    miss "own" at="work"
+    miss "fourth" at="tally"
+    miss "sixth" at="tally"
+}
+
+// Five different people paid one seller for a fact or a guide.
+storylet "information-broker" {
+    kind "observe"
+    stage "sale" {
+        kind "fact-sold" "guide-sold"
+        bind "seller" "s"
+        bind "buyer" "b"
+        where "ne(b, s)"
+    }
+    per "s"
+    distinct "b"
+    at-least 5
+    cast "s"
+    weight 800
+    cooldown-minutes 1440
+    told "s" "Built a trade in knowledge, selling what they knew to five different people."
+    history "work" "Information also became something people paid one another to obtain. {s} had sold facts or guides to five different customers by day {last-day}."
+}
+
+fixture "information-broker" {
+    event "first" kind="fact-sold" day=1 { seller 1; buyer 2; sale 0; what "location-exists" "Hidden Hollow"; price 40 }
+    event "again" kind="fact-sold" day=2 { seller 1; buyer 2; sale 1; what "location-exists" "Hidden Hollow"; price 40 }
+    event "second" kind="guide-sold" day=3 { seller 1; buyer 3; guide 0; guide-kind 0; sale 2; price 90 }
+    event "third" kind="fact-sold" day=4 { seller 1; buyer 4; sale 3; what "location-exists" "Hidden Hollow"; price 40 }
+    event "fourth" kind="guide-sold" day=5 { seller 1; buyer 5; guide 1; guide-kind 0; sale 4; price 90 }
+    event "fifth" kind="fact-sold" day=6 { seller 1; buyer 6; sale 5; what "location-exists" "Hidden Hollow"; price 40 }
+    expect "fifth" 1
+    miss "again" at="tally"
+    miss "fourth" at="tally"
+}
+
+// Someone turned a person away, citing a promise that person broke and they did not,
+// for the first time since it was broken.
+storylet "broken-commitment-refusal" {
+    kind "observe"
+    stage "asked" {
+        kind "commitment-proposed" "raid-announced"
+        bind "promise" "c"
+    }
+    stage "broken" {
+        kind "commitment-broken"
+        bind "breaker" "b"
+        bind "wronged" "a"
+        bind "promise" "c"
+    }
+    stage "refusal" {
+        kind "commitment-refused"
+        bind "refuser" "a"
+        bind "proposer" "b"
+        directly-because "broken"
+    }
+    unless "mutual" {
+        kind "commitment-broken"
+        bind "breaker" "a"
+        bind "promise" "c"
+        between "asked" "refusal"
+    }
+    unless "earlier" {
+        kind "commitment-refused"
+        bind "refuser" "a"
+        bind "proposer" "b"
+        between "broken" "refusal"
+    }
+    cast "a" "b"
+    weight 800
+    cooldown-minutes 1440
+    told "a" "Refused {b}'s proposal, citing an earlier broken promise."
+    told "b" "Had a proposal refused by {a}, who cited an earlier broken promise."
+    history "consequences" "On day {refusal.day}, {a} refused a proposal from {b}. The refusal cites a promise {b} broke on day {broken.day}."
+}
+
+fixture "broken-commitment-refusal" {
+    event "asked" kind="commitment-proposed" day=1 { proposer 1; recipient 2; promise 0 }
+    event "broke" kind="commitment-broken" day=2 { breaker 1; wronged 2; promise 0 }
+    event "refused" kind="commitment-refused" day=3 { refuser 2; proposer 1; promise 1; because "broke" }
+    event "refused-again" kind="commitment-refused" day=4 { refuser 2; proposer 1; promise 2; because "broke" }
+    // A lapse both sides share is no one's betrayal to cite.
+    event "called" kind="commitment-proposed" day=5 { proposer 3; recipient 4; promise 3 }
+    event "lapsed" kind="commitment-broken" day=6 { breaker 3; wronged 4; promise 3 }
+    event "lapsed-too" kind="commitment-broken" day=6 minute=1 { breaker 4; wronged 3; promise 3 }
+    event "both-lapsed" kind="commitment-refused" day=7 { refuser 4; proposer 3; promise 4; because "lapsed" }
+    event "uncited" kind="commitment-refused" day=8 { refuser 5; proposer 1; promise 5 }
+    expect "refused" 2 1
+    miss "refused-again" at="unless earlier"
+    miss "both-lapsed" at="unless mutual"
+    miss "uncited" at="broken"
+}
+
+// Three people hunted together as a party five times.
+storylet "recurring-party" {
+    kind "observe"
+    stage "hunt" {
+        kind "party-hunt"
+        bind "members" "x" "y" "z"
+    }
+    per "x" "y" "z"
+    at-least 5
+    cast "x" "y" "z"
+    weight 800
+    cooldown-minutes 1440
+    // Worlds that run their full length are expected to show this one.
+    required
+    told "x" "y" "z" "Kept returning to the hunt with {others}."
+    history "company" "A recurring hunting group brought together {x}, {y} and {z}. By day {last-day} they had hunted together five times, the first of them on day {first-day}."
+}
+
+fixture "recurring-party" {
+    event "one" kind="party-hunt" day=1 { members 1 2 3 4; wins 2 }
+    event "pair" kind="party-hunt" day=1 minute=30 { members 8 9; wins 1 }
+    event "two" kind="party-hunt" day=2 { members 1 2 3; wins 2 }
+    event "three" kind="party-hunt" day=3 { members 3 2 1; wins 0 }
+    event "four" kind="party-hunt" day=4 { members 1 2 3 5; wins 4 }
+    event "five" kind="party-hunt" day=5 { members 1 2 3; wins 1 }
+    event "six" kind="party-hunt" day=6 { members 1 2 3; wins 1 }
+    expect "five" 1 2 3
+    miss "pair" at="hunt"
+    miss "four" at="tally"
+    miss "six" at="tally"
+}
+
+// A death is among the recorded causes of someone taking up another career.
+storylet "death-caused-career-change" {
+    kind "observe"
+    stage "loss" {
+        kind "death"
+        bind "who" "v"
+    }
+    stage "change" {
+        kind "career-change"
+        bind "who" "p"
+        bind "career" "k"
+        because "loss"
+    }
+    cast "p"
+    weight 800
+    cooldown-minutes 1440
+    history "consequences" "Another explicit connection runs from the death of {v} on day {loss.day} to {p} choosing the {k} career on day {change.day}. The later choice cites that death."
+}
+
+fixture "death-caused-career-change" {
+    event "death" kind="death" day=1 { who 1; cause 0 }
+    event "turned" kind="career-change" day=2 { who 2; career "hunter"; because "death" }
+    event "scare" kind="near-death" day=3 { survivor 3; hp-share 40; because "death" }
+    event "turned-later" kind="career-change" day=4 { who 3; career "townie"; because "scare" }
+    event "restless" kind="career-change" day=5 { who 4; career "smith" }
+    expect "turned" 2
+    expect "turned-later" 3
+    miss "restless" at="loss"
+}
+
+// Someone learned of a hidden place at third hand or further.
+storylet "hidden-location-three-hops" {
+    kind "observe"
+    stage "learned" {
+        kind "fact-learned"
+        bind "learner" "p"
+        where "eq(what-kind, fact:location-exists)"
+        where "hidden(what-first)"
+        where "ge(value, 1)"
+        where "ge(hops, 3)"
+    }
+    cast "p"
+    weight 800
+    cooldown-minutes 1440
+    told "p" "Learned of a hidden place through a chain of other players' knowledge."
+    history "reach" "Knowledge of a hidden location reached {p} after at least three recorded handoffs. This is the point where one discovery becomes a longer social trail: the receiver need not have accompanied the original explorer."
+}
+
+fixture "hidden-location-three-hops" {
+    event "found" kind="fact-learned" day=1 { learner 1; what "location-exists" "Hidden Hollow"; value 1; hops 0 }
+    event "second-hand" kind="fact-learned" day=2 { learner 2; what "location-exists" "Hidden Hollow"; value 1; hops 2 }
+    event "third-hand" kind="fact-learned" day=3 { learner 3; what "location-exists" "Hidden Hollow"; value 1; hops 3 }
+    event "open-road" kind="fact-learned" day=4 { learner 4; what "location-exists" "Illfang's Chamber"; value 1; hops 5 }
+    expect "third-hand" 3
+    miss "found" at="learned"
+    miss "second-hand" at="learned"
+    miss "open-road" at="learned"
+}

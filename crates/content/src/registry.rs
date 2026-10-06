@@ -101,16 +101,6 @@ pub const VIEW_PREDICATES: &[&str] = &[
     Predicate::SafeTown.name(),
     Predicate::Trustworthy.name(),
 ];
-pub const OBSERVE_PREDICATES: &[&str] = &[
-    Predicate::BrokenCommitmentRefusal.name(),
-    Predicate::DeathCausedCareerChange.name(),
-    Predicate::HiddenLocationThreeHops.name(),
-    Predicate::InformationBroker.name(),
-    Predicate::LowRiskTownStayers.name(),
-    Predicate::RecurringParty.name(),
-    Predicate::SpecialistSmith.name(),
-];
-
 pub fn view_predicate(name: &str) -> bool { VIEW_PREDICATES.binary_search(&name).is_ok() }
 pub fn view_selector(name: &str) -> bool { VIEW_SELECTORS.binary_search(&name).is_ok() }
 
@@ -122,7 +112,7 @@ pub fn contains(category: &str, name: &str) -> bool {
         "require" => REQUIRES,
         "resolver" => RESOLVERS,
         "truth" => TRUTHS,
-        "predicate" => return view_predicate(name) || OBSERVE_PREDICATES.binary_search(&name).is_ok(),
+        "predicate" => return view_predicate(name),
         _ => return false,
     };
     list.binary_search(&name).is_ok()
@@ -134,15 +124,15 @@ mod tests {
 
     #[test]
     fn registries_are_sorted_and_unique() {
-        for list in [INPUTS, SELECTORS, CONDITIONS, METHOD_OPERATORS, REQUIRES, RESOLVERS, TRUTHS, VIEW_SELECTORS, VIEW_PREDICATES, OBSERVE_PREDICATES] {
+        for list in [INPUTS, SELECTORS, CONDITIONS, METHOD_OPERATORS, REQUIRES, RESOLVERS, TRUTHS, VIEW_SELECTORS, VIEW_PREDICATES] {
             assert!(list.windows(2).all(|pair| pair[0] < pair[1]), "unsorted registry: {list:?}");
         }
     }
 
     #[test]
-    fn offers_cannot_register_observational_predicates() {
-        assert!(contains("predicate", "specialist-smith"));
-        assert!(!view_predicate("specialist-smith"));
+    fn a_predicate_is_one_that_reads_the_actors_view() {
+        // What is recognised in the chronicle is a pattern of the story pack, and no predicate at all.
+        assert!(!contains("predicate", "specialist-smith"));
         assert!(view_predicate("knows-boss"));
         assert!(!contains("resolver", "misspelled-resolver"));
     }

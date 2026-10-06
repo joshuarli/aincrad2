@@ -188,7 +188,8 @@ pub fn death_story<'a>(world:&World,content:&Content,decisions:&'a Decisions,pla
     let fight=kept.map(|fight|fight.id);
     // Every attempt on a boss is kept, and a death in one records the boss where another records the creature.
     let boss=kept.and_then(|fight|fight.boss).filter(|_|of.is_none());
-    let monster=if of.is_some()||boss.is_some() {None} else {u16::try_from(record.value).ok().map(MonsterId).filter(|monster|monster.index()<content.monsters.len())};
+    let combatant=usize::try_from(record.value).ok();
+    let monster=if of.is_some()||boss.is_some() {None} else {combatant.filter(|index|*index<content.monsters.len()).and_then(|index|u16::try_from(index).ok()).map(MonsterId)};
     let before=&world.chronicle[..event.index()];
     let own=|event:&&ChronicleEvent|event.actors.contains(&player);
     let last_arrival=before.iter().rev().filter(own).find(|event|name(event)==Some(ChronicleName::TravelArrived));
@@ -196,7 +197,7 @@ pub fn death_story<'a>(world:&World,content:&Content,decisions:&'a Decisions,pla
     // Whoever had last come somewhere else, or never left where everyone began, died on the way.
     let on_the_way_from=match last_arrival {Some(event)=>(event.location!=place).then_some(event.location),None=>(content.population.start!=place).then_some(content.population.start)};
     let pursuing=before.iter().rev().find(|event|name(event)==Some(ChronicleName::IntentionChange)&&event.actors.first()==Some(&player))
-        .and_then(|event|u16::try_from(event.value).ok().map(|method|(MethodId(method),event.id))).filter(|(method,_)|method.index()<content.methods.len());
+        .and_then(|event|event.second.and_then(|method|u16::try_from(method).ok().map(|method|(MethodId(method),event.id)))).filter(|(method,_)|method.index()<content.methods.len());
     let key=content.runtime.fact(FactName::ZoneDanger).map(|kind|FactKey {kind,a:u32::from(place.0),b:0});
     let held=key.and_then(|key|world.players[player.index()].beliefs.iter().find(|belief|belief.key==key));
     let danger=Danger {believed:held.map(|belief|belief.value),confidence:held.map_or(0,|belief|i32::from(belief.confidence.get())),actual:key.and_then(|key|world.truth(&key)),
@@ -251,7 +252,7 @@ mod tests {
         let (content,_)=twelve_days();
         let kept=[decision(0,100,10),decision(0,200,30),decision(1,150,20)];
         let decisions=Decisions::new(2,&kept);
-        let event=|id:u32,time:u32,actor:u32|ChronicleEvent {id:EventId(id),time:SimTime(time),kind:a2_base::ids::ChronicleKindId(0),actors:vec![PlayerId(actor)],location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,value:0,expedition:None};
+        let event=|id:u32,time:u32,actor:u32|ChronicleEvent {id:EventId(id),time:SimTime(time),kind:a2_base::ids::ChronicleKindId(0),actors:vec![PlayerId(actor)],location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,value:0,expedition:None,fact:None,second:None};
         assert_eq!(decisions.behind(content,&event(35,260,0)).map(|decision|decision.recorded),Some(30));
         assert_eq!(decisions.behind(content,&event(29,200,0)).map(|decision|decision.recorded),Some(10),"an event recorded before the later decision began is the earlier one's");
         assert_eq!(decisions.behind(content,&event(25,180,1)).map(|decision|decision.recorded),Some(20));

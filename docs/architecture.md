@@ -188,9 +188,10 @@ pub struct World {
     pub queue: BTreeMap<(SimTime, u64), EventKind>,
     pub decision_queue: Vec<PlayerId>,  // players owed a decision, in order
     pub chronicle: Vec<ChronicleEvent>, // Tier 2
+    pub decision_events: Vec<Option<EventId>>, // each person's current decision event
+    pub goal_events: Vec<[Option<(GoalKindId, EventId)>; 3]>, // each active goal's adoption event
     pub fights: Vec<FightRecord>,       // encounters worth keeping, ascending by id
     pub propagation: Vec<PropagationRecord>, // who learned which fact from whom (never readable by agents)
-    pub stories: Vec<StoryMatch>,       // one entry per offer storylet used; observe matches are computed by analysis and never stored here
     pub storylet_cooldowns: BTreeMap<(StoryletId, [u32; 4]), SimTime>, // keyed by exact cast (unused roles = u32::MAX)
     pub input_log: Vec<InputRecord>,    // every external turn submitted
     pub pending: Option<PendingDecision>,
@@ -532,10 +533,10 @@ both to reach the saved hash. Behavior drift is judged separately with multi-see
 
 | Tier | Content | When | Who reads it |
 |---|---|---|---|
-| 0 | `meta.json` (seed, content and battle fingerprints, executable digest, players, day cap, end reason, final hash), the compiled packs and the input log | always | replay |
+| 0 | `meta.json` (seed, content and battle fingerprints, executable digest, players, day cap, end reason, final hash), the compiled packs including `story.pack`, and the input log | always | replay and analysis |
 | 1 | snapshots: full `World` | every sim-day and at the end | replay, worldlab |
 | 1 | weekly aggregate state, prices and classified flow differences | initial state, elapsed-week boundaries and one replaceable final checkpoint | worldlab inspection |
-| 2 | chronicle: significant events with reason codes; fight records; propagation records; story log: observe-storylet matches (never readable by agents) | always, bounded | biographies, worldlab |
+| 2 | chronicle: significant events with reason codes; fight records; propagation records; derived typed story matches (never read by the simulation) | always, bounded | biographies, worldlab |
 | 3 | decision traces with full consideration breakdowns | on demand, by replaying between two snapshots with a trace player set | worldlab only |
 
 A run lives in a directory:
@@ -543,11 +544,11 @@ A run lives in a directory:
 ```
 runs/<name>/
   meta.json          seed, content and battle fingerprints, executable digest, params, end reason (RUN_FORMAT)
-  content.pack  battle.pack  battle-text.pack   the three packs the run was made with
+  content.pack  battle.pack  battle-text.pack  story.pack
   inputs.log         length-prefixed postcard frames, one InputRecord each; empty if no externals
   snapshots/d000.bin … dNNN.bin, final.bin
   weekly.bin         checksummed aggregate samples; completion binds the final world hash
-  chronicle.bin  fights.bin  propagation.bin  story-log.bin   Tier 2, also embedded in the snapshots, kept apart for fast queries
+  chronicle.bin  fights.bin  propagation.bin  story-log.bin   Tier 2, kept apart for fast queries
   observations.json  peak-state-bytes.txt                    emergence detections; peak of the memory bound
 ```
 
@@ -585,6 +586,7 @@ element size plus nested owned allocations.
 | Wealth history | 7 × 4 B inline, plus the review day |
 | Paid knowledge sales | `KnowledgeSales { week, count }`, 8 B inline, no heap |
 | Recent shock | `ShockStatus { event, time }` is 8 B; its `Option` is 12 B, inline in the mind, no heap |
+| Causal references | Per person, one optional decision event and three optional `(GoalKindId, EventId)` pairs, 44 B on the 64-bit target; held in two world-owned vectors indexed by `PlayerId`, with vector capacity counted |
 | Traits and drift | current and base traits, cumulative and pending drift (ordered maps) and per-trait weekly drift buckets; all tree backing counted. Each `DriftWeek` is 16 B (seven `i16` buckets and a flag). Review day 4 B and wealth-loss latch 1 B inline |
 | Skills and inventory | two inline skill slots; proficiency and stack-inventory ordered maps; unique item reference vector |
 | Mind | 1,080 B inline, including the optional 840 B intention. `FixedVec` stores at most 3 goals (176 B), 8 intention steps (584 B), 4 assumptions (104 B) and 3 reasons (128 B) inline, including slot discriminants and length fields, counted within `Player`. Careers, goals and methods hold IDs; repeat conditions are fixed `a2_base::Condition` values. Trait projections, goal abandonment records (up to 256 authored conditions) and consideration names in reasons retain counted backing |
@@ -747,7 +749,7 @@ from the normal build.
 
 **Chronicle.** Chronicle storage is measured separately against **< 2 KB per player
 per sim-day**, using the serialized events (`chronicle_bytes_per_player_day`; seed 1
-is 874 B). An event's `expedition` is one byte when it has none and two to four when it has one, as a varint behind its tag.
+is 874 B). An event's `expedition` is one byte when it has none and two to four when it has one, as a varint behind its tag. Each empty typed slot adds one byte; populated fact and second-number slots add at most 14 and 6 bytes respectively with postcard's varints. The chronicle gate measures the resulting bytes per player-day.
 
 ## 12. Modules
 

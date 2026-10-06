@@ -224,7 +224,7 @@ pub(super) fn proposal_value(view: &AgentView<'_>, content: &Content, proposal: 
     }
 }
 
-pub(super) fn proposal_score(view: &Deliberation, content: &Content, message: &InboxMessage, proposal: &Proposal) -> ProposalScore {
+fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, message: &InboxMessage, proposal: &Proposal) -> (ProposalScore,i32) {
     let edge = view.relationships.with(message.from);
     let trust = edge.as_ref().map_or_else(|| belief(view, content, FactName::Reputation, message.from.0, 0).map_or(0, |b| b.value), |r| i32::from(r.trust));
     let affinity = edge.as_ref().map_or(0, |r| i32::from(r.affinity));
@@ -273,8 +273,14 @@ pub(super) fn proposal_score(view: &Deliberation, content: &Content, message: &I
             if route(view, content, *at).is_none() => i32::from(content.tuning.proposal_threshold) + 1000,
         _ => 0,
     };
-    let utility = score_input(i64::from(proposal_value(view, content, proposal)) + i64::from(trust) + i64::from(affinity) - i64::from(risk) - i64::from(conflict) + terms.iter().map(|r| i64::from(r.weight)).sum::<i64>());
-    ProposalScore { message: message.id, utility, accept: utility >= i32::from(content.tuning.proposal_threshold), terms }
+    let base=i64::from(proposal_value(view, content, proposal))+i64::from(trust)+i64::from(affinity)-i64::from(risk)-i64::from(conflict);
+    let utility=score_input(base+terms.iter().map(|reason|i64::from(reason.weight)).sum::<i64>());
+    let without_memory=score_input(base+terms.iter().filter(|reason|!matches!(reason.reference,ReasonRef::Memory {..})).map(|reason|i64::from(reason.weight)).sum::<i64>());
+    (ProposalScore {message:message.id,utility,accept:utility>=i32::from(content.tuning.proposal_threshold),terms},without_memory)
+}
+
+pub(super) fn proposal_score(view: &Deliberation, content: &Content, message: &InboxMessage, proposal: &Proposal) -> ProposalScore {
+    proposal_score_and_without_memory(view,content,message,proposal).0
 }
 
 pub(super) fn window(view: &AgentView<'_>, content: &Content) -> Window {
@@ -324,14 +330,18 @@ pub(super) fn of_plan_in_hand(view: &AgentView<'_>, c: &CommitmentStatus) -> boo
     }))
 }
 
-// Resolving one reply needs only that proposal's evidence. Reconstructing all
-// career and method candidates adds unrelated planning work to every reply.
-pub(crate) fn reply_reasons_view(view: &AgentView<'_>, content: &Content, message: MessageId) -> Vec<Reason> {
-    let view = &Deliberation::new(view, content);
-    view.inbox.iter().find(|entry| entry.id == message).and_then(|entry| match &entry.content {
-        MessageContent::Proposal(proposal) => Some(proposal_score(view, content, entry, proposal).terms),
-        _ => None,
-    }).unwrap_or_default()
+pub(crate) fn reply_evidence_view(view:&AgentView<'_>,content:&Content,message:MessageId)->(Vec<Reason>,Vec<Reason>) {
+    let view=Deliberation::new(view,content);
+    let Some(entry)=view.inbox.iter().find(|entry|entry.id==message) else{return (Vec::new(),Vec::new());};
+    let MessageContent::Proposal(proposal)=&entry.content else{return (Vec::new(),Vec::new());};
+    let (score,without_memory)=proposal_score_and_without_memory(&view,content,entry,proposal);
+    if score.accept||without_memory<i32::from(content.tuning.proposal_threshold) {return (score.terms,Vec::new());}
+    let causes=score.terms.iter().filter_map(|reason|match &reason.reference {
+        ReasonRef::Memory {about,slot}=>view.relationships.with(*about).and_then(|edge|edge.memories.iter().nth(usize::from(*slot)))
+            .map(|memory|Reason {reference:ReasonRef::Event(memory.event),weight:reason.weight}),
+        _=>None,
+    }).take(8).collect();
+    (score.terms,causes)
 }
 
 #[cfg(test)]
@@ -505,7 +515,7 @@ mod tests {
         content.verbs[1].kind = VerbKind::Act;
         content.verbs[1].kind = VerbKind::Act;
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }];
-        content.storylets.push(StoryletDef { id: StoryletId(0), name: "offer-surplus".into(), kind: StoryletKind::Offer, anchor: "here".into(), roles: vec![], requires: vec![], considerations: vec![], verb: None, offer: Some(OfferKind::SellMaterials), window_minutes: 360, quantity: 5, price_multiplier: 1000, base_price: 0, weight: 100, cooldown_minutes: 0, present: "offer-surplus".into() });
+        content.storylets.push(StoryletDef { id: StoryletId(0), name: "offer-surplus".into(), roles: vec![], requires: vec![], considerations: vec![], verb: None, offer: Some(OfferKind::SellMaterials), window_minutes: 360, quantity: 5, price_multiplier: 1000, base_price: 0, weight: 100, cooldown_minutes: 0, present: "offer-surplus".into() });
         let mut actor = view();
         actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 5, plus: 0, durability: 0, grade: 0 });
         actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![], buyback: vec![BuybackQuote { kind: actor.me.inventory[0].kind, unit_price: 4 }], services: vec![] });
@@ -604,6 +614,17 @@ mod tests {
         let turn = finish_turn(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, vec![], Action::Travel { to: LocationId(1) });
         assert_eq!(turn.acts.iter().filter(|act| matches!(act, Act::Reply { accept: true, .. })).count(), 1);
         assert!(matches!(turn.action, Action::Wait { .. }));
+    }
+
+    #[test]
+    fn nobody_invites_someone_to_a_party_on_their_way_out_of_the_place() {
+        let mut content = pack();
+        let actor = view();
+        let invite = Act::Propose { to: PlayerId(1), proposal: Proposal::PartyInvite, via: Some(StoryletId(0)) };
+        let mut turn = |action| finish_turn(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, vec![invite.clone()], action);
+        // Whoever said yes would wait where they were asked for someone already gone.
+        assert!(turn(Action::Travel { to: LocationId(1) }).acts.is_empty());
+        assert_eq!(turn(Action::Wait { minutes: 30 }).acts, vec![invite.clone()]);
     }
 
     #[test]
@@ -1057,7 +1078,7 @@ mod tests {
         content.tuning.raid_notice_minutes = 360;
         actor.beliefs.retain(|belief| belief.fact.kind.0 < 3);
         actor.here.players.clear();
-        content.storylets.push(StoryletDef { id: StoryletId(0), name: "announce-meeting".into(), kind: StoryletKind::Offer, anchor: "here".into(), roles: vec![], requires: vec![], considerations: vec![], verb: None, offer: Some(OfferKind::AnnounceRaid), window_minutes: 60, quantity: 0, price_multiplier: 1000, base_price: 0, weight: 100, cooldown_minutes: 0, present: "announce-meeting".into() });
+        content.storylets.push(StoryletDef { id: StoryletId(0), name: "announce-meeting".into(), roles: vec![], requires: vec![], considerations: vec![], verb: None, offer: Some(OfferKind::AnnounceRaid), window_minutes: 60, quantity: 0, price_multiplier: 1000, base_price: 0, weight: 100, cooldown_minutes: 0, present: "announce-meeting".into() });
         let offer = Act::AnnounceRaid { boss: BossId(0), at: actor.me.location, window: Window { start: now(&subjective(&actor,&mut content)).plus_minutes(720), end: now(&subjective(&actor,&mut content)).plus_minutes(780) } };
         actor.opportunities.push(Opportunity { storylet: StoryletId(0), description: "announce meeting".into(), cast: vec![], act: offer.clone() });
         actor.mind = review(&actor, &content);

@@ -357,7 +357,7 @@ mod tests {
         act(&mut world,reader,Act::Read {item:book}).unwrap();
         world.learn_recipe(other,BLADE);
         world.players[reader.index()].body.location=HOLLOW;world.players[reader.index()].body.hp=0;
-        world.die(reader,HOLLOW,&[],&[],&[],0);
+        world.die(reader,HOLLOW,&[],&[],&[],crate::state::DeathCause::Unknown);
         assert_eq!(world.items[book.index()].owner,ItemOwner::Location(HOLLOW));
         assert_eq!(told(&world,ChronicleName::BookLost).iter().map(|event|event.item).collect::<Vec<_>>(),[Some(book)]);
         assert_eq!(told(&world,ChronicleName::LastReaderDied).iter().map(|event|(event.actors.clone(),event.value)).collect::<Vec<_>>(),[(vec![reader],i32::from(IRONWORK.0))]);
@@ -368,7 +368,7 @@ mod tests {
         assert_eq!(told(&world,ChronicleName::BookFound).iter().map(|event|(event.actors.clone(),event.item)).collect::<Vec<_>>(),[(vec![finder],Some(book))]);
         // Someone whose book still has a living reader leaves no such gap.
         world.players[other.index()].body.hp=0;
-        world.die(other,LocationId(0),&[],&[],&[],0);
+        world.die(other,LocationId(0),&[],&[],&[],crate::state::DeathCause::Unknown);
         assert_eq!(told(&world,ChronicleName::LastReaderDied).len(),2,"the primer's only reader has died too");
         world.validate_invariants().unwrap();
     }

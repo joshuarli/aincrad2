@@ -1,9 +1,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 use a2_base::fixed::mul_div;
-use a2_content::Content;
+use a2_base::ids::PlayerId;
+use a2_content::{Content, LocationKind};
+use a2_content::runtime::TraitName;
 use a2_sim::World;
 use serde::{Deserialize, Serialize};
 use crate::statistics::{gini_permille, percentile};
+use crate::stories::Recognised;
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Metrics {
@@ -11,7 +14,37 @@ pub struct Metrics {
     pub unavailable: Vec<String>,
 }
 
-pub fn measure(world: &World, content: &Content) -> Metrics {
+/// A world's metrics with no story program read over it: nothing is recognised.
+pub fn measure(world: &World, content: &Content) -> Metrics { measure_recognised(world, content, &Recognised::default()) }
+
+/// The low-risk town-stayers result is a population statistic, not an event pattern.
+pub fn low_risk_town_stayers(world:&World,content:&Content)->Vec<PlayerId> {
+    let Some(field)=content.locations.iter().filter(|location|location.kind==LocationKind::Field&&!content.is_retired(location.id))
+        .min_by_key(|location|(location.level_min,location.id)) else {return Vec::new();};
+    let mut left_town=vec![false;world.players.len()];
+    for event in &world.chronicle {
+        if event.time.day()>3&&!content.locations[event.location.index()].safe&&event.location!=field.id {
+            for actor in &event.actors {left_town[actor.index()]=true;}
+        }
+    }
+    let stayers:Vec<_>=world.players.iter().filter(|player|{
+        let survived_day_three=match player.life {
+            a2_sim::state::Life::Alive=>world.time.day()>3,
+            a2_sim::state::Life::Dead {at,..}=>at.day()>3,
+        };
+        survived_day_three&&(content.locations[player.body.location.index()].safe||player.body.location==field.id)
+            &&!left_town[player.id.index()]
+    }).map(|player|player.id).collect();
+    if stayers.len()<5 {return Vec::new();}
+    let Some(boldness)=content.runtime.trait_kind(TraitName::Boldness) else {return Vec::new();};
+    let risk=|player:PlayerId|u64::from(world.players[player.index()].traits[&boldness].get());
+    let group_sum:u64=stayers.iter().copied().map(risk).sum();
+    let population_sum:u64=world.players.iter().map(|player|risk(player.id)).sum();
+    if group_sum*(world.players.len() as u64)<population_sum*(stayers.len() as u64) {stayers} else {Vec::new()}
+}
+
+/// A world's metrics, with what a story program recognised in it counted and told.
+pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)->Metrics {
     let mut metrics = Metrics::default();
     let values = &mut metrics.values;
     values.insert("funnel.schema_version".into(),i64::from(a2_sim::instrumentation::SCHEMA_VERSION));
@@ -93,7 +126,7 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
             *values.entry(format!("deaths.zone.{}", content.locations[event.location.index()].name)).or_default() += 1;
             *values.entry(format!("deaths.day.{}", event.time.day())).or_default() += 1;
             // A death no fight ended names what did; one in a fight names what was fought.
-            match crate::medicine::death_cause(event.value) {
+            match crate::medicine::death_cause(content,event.value) {
                 Some(cause)=>*values.entry(format!("deaths.cause.{cause}")).or_default()+=1,
                 None=>{let source=if content.locations[event.location.index()].kind==a2_content::LocationKind::Boss {"boss"}else{"monster"};
                     *values.entry(format!("deaths.cause.{source}.{}",event.value)).or_default()+=1;}
@@ -115,10 +148,8 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
     for event in &world.chronicle {if event.value>0 {match content.chronicle_kinds[event.kind.index()].name.as_str(){"upgrade"=>player_upgrades+=1,"npc-upgrade"=>npc_upgrades+=1,_=>{}}}}
     values.insert("upgrades_by_players".into(),player_upgrades);values.insert("upgrades_by_npcs".into(),npc_upgrades);
     making(world,content,values);
-    let detected=crate::stories::detect(world,content);
-    let party_evidence:BTreeSet<_>=detected.iter().filter(|d|d.pattern=="recurring-party").map(|d|d.evidence.clone()).collect();
-    values.insert("recurring_parties".into(),party_evidence.len() as i64);
-    values.insert("town_stayers".into(),detected.iter().find(|d|d.pattern=="low-risk-town-stayers").map_or(0,|d|d.actors.len() as i64));
+    for (storylet,count) in &recognised.counts {values.insert(format!("story.{storylet}"),*count as i64);}
+    values.insert("town_stayers".into(),low_risk_town_stayers(world,content).len() as i64);
     let friendships:BTreeSet<_>=world.players.iter().flat_map(|player|player.relations.iter().filter(|edge|edge.friend).map(move |edge|if player.id<edge.to {(player.id,edge.to)}else{(edge.to,player.id)})).collect();
     values.insert("friendships".into(),friendships.len() as i64);
     values.insert("failed_boss_attempts".into(),*values.get("events.boss-retreat").unwrap_or(&0));
@@ -338,7 +369,7 @@ pub fn measure(world: &World, content: &Content) -> Metrics {
     values.insert("home.places".into(),content.dwellings.len() as i64);
     values.insert("home.places_held".into(),held);
     values.insert("home.places_ever_held".into(),ever);
-    leisure(world,content,values);
+    leisure(world,content,values,recognised);
     for name in ["clear_day","propagation_hops_p50","career_aligned_waking_share_permille",
         "completed_intention_duration_p50_minutes","daily_intention_persistence_p50_permille",
         "agent_days_above_seventy_percent_persistence_permille","method_5gram_diversity_permille",
@@ -524,7 +555,7 @@ fn making(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
 /// their days people with one began shaken, against people without; which pastime each
 /// person favours and how many different sets of pastimes are returned to; who holds a
 /// way of life; and in how many life stories one is told.
-fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
+fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>,recognised:&Recognised) {
     if content.pastimes.is_empty() {return;}
     for pastime in &content.pastimes {values.insert(format!("leisure.favourite.{}",pastime.name),0);values.insert(format!("leisure.returned_to.{}",pastime.name),0);}
     for rule in &content.lifestyles {values.insert(format!("leisure.lifestyle.{}",content.traits[rule.earns.index()].name),0);}
@@ -561,7 +592,7 @@ fn leisure(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
     if let Some(value)=percentile(&stress,50) {values.insert("leisure.stress_p50".into(),i64::from(value));}
     // A life story tells of a way of life when one of its lines rests on its being earned.
     let earned=content.chronicle_kinds.iter().find(|kind|kind.name=="lifestyle-earned").map(|kind|kind.id);
-    let lives=crate::biography::BiographyIndex::new(world,content,&crate::history::significance_scores(world,content));
+    let lives=crate::biography::BiographyIndex::with(world,content,&crate::history::significance_scores(world,content),&recognised.lines,&[]);
     let (mut told,mut told_of)=(0i64,0i64);
     for player in &world.players {
         let lines=lives.lines(player.id);
@@ -725,7 +756,7 @@ mod tests {
         world.players[0].larder.angling=Angling {hours:20,caught:7,traded:3,to_cooks:2,sold:4,earned:55,records:Vec::new()};
         world.players[1].larder.angling=Angling {hours:15,caught:3,traded:0,to_cooks:0,sold:3,earned:9,records:Vec::new()};
         let kind=|name:&str|content.chronicle_kinds.iter().find(|definition|definition.name==name).unwrap().id;
-        let event=|id:u32,name:&str,actors:&[u32]|ChronicleEvent {id:EventId(id),time:a2_base::SimTime(10),kind:kind(name),actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value:1,expedition:None};
+        let event=|id:u32,name:&str,actors:&[u32]|ChronicleEvent {id:EventId(id),time:a2_base::SimTime(10),kind:kind(name),actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value:1,expedition:None,fact:None,second:None};
         world.chronicle=vec![event(0,"hidden-water-found",&[0]),event(1,"water-secret-sold",&[0,1])];
         let secret=FactKey {kind:content.facts.iter().find(|fact|fact.name=="hidden-water").unwrap().id,a:1,b:0};
         let learned=|learner:u32,source|PropagationRecord {time:a2_base::SimTime(10),learner:PlayerId(learner),key:secret,value:1,confidence:a2_base::Permille::ONE,source,hops:1};
@@ -783,7 +814,7 @@ mod tests {
         assert!(!none.values.contains_key("clear_day"));
         for name in ["clear_day","clear_day.floor1","clear_day.floor2"] {assert!(none.unavailable.iter().any(|missing|missing==name),"{name} could not be measured");}
         let recorded=|id:u32,day:u32,kind:&str,boss:BossId|a2_sim::state::ChronicleEvent {id:EventId(id),time:SimTime(day*1440),kind:content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,
-            actors:vec![PlayerId(0)],location:content.population.start,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0),expedition:None};
+            actors:vec![PlayerId(0)],location:content.population.start,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0),expedition:None,fact:None,second:None};
         // A retreat from the first floor's boss; the stray boss beaten on day 2; the first floor
         // cleared on day 5; two retreats from the second floor's boss, which falls on day 9.
         world.chronicle=vec![recorded(0,1,"boss-retreat",first),recorded(1,2,"boss-cleared",stray),recorded(2,5,"boss-cleared",first),recorded(3,6,"boss-retreat",second),recorded(4,7,"boss-retreat",second),recorded(5,9,"boss-cleared",second)];

@@ -1,10 +1,9 @@
 //! Curated turning points assembled from recorded events and authored presentation templates.
 use std::collections::{BTreeMap,BTreeSet};
 use a2_base::{SimTime,ids::{EventId,PlayerId,TraitId}};
-use a2_content::{Content,LocationKind,StoryletKind,TraitFamily,runtime::ScaleName};
-use a2_protocol::ReasonRef;
+use a2_content::{Content,LocationKind,TraitFamily,runtime::ScaleName};
 use a2_sim::{World,state::{ChronicleEvent,Life}};
-use crate::{character,history,stories::{self,Detection},told::{Entity,Mentioned,Told}};
+use crate::{character,history,stories::StoryLine,told::{Entity,Mentioned,Told}};
 
 mod fare;
 mod work;
@@ -39,25 +38,22 @@ impl BiographyLine {
 /// Text never uses current memory-ring slots to explain an earlier decision.
 pub struct BiographyIndex {players:Vec<Vec<BiographyLine>>,openings:Vec<Told>}
 impl BiographyIndex {
-    pub fn new(world:&World,content:&Content,scores:&[i64])->Self {
-        Self::with_detections(world,content,scores,&stories::detect(world,content))
-    }
-    pub fn with_detections(world:&World,content:&Content,scores:&[i64],detections:&[Detection])->Self {Self::with_fights(world,content,scores,detections,&[])}
-    /// As `with_detections`, with the story shapes found in kept fights offered as lines too.
-    pub fn with_fights(world:&World,content:&Content,scores:&[i64],detections:&[Detection],promoted:&[crate::fights::Promoted])->Self {
+    /// The lives as the chronicle alone tells them, with no recognised shape and no kept fight.
+    pub fn new(world:&World,content:&Content,scores:&[i64])->Self {Self::with(world,content,scores,&[],&[])}
+    /// As `new`, with what the story program recognised and what kept fights were read as offered as lines too.
+    pub fn with(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted])->Self {
         assert_eq!(scores.len(),world.chronicle.len(),"one significance score per chronicle event");
         let mut events=vec![Vec::new();world.players.len()];
-        let mut by_id=BTreeMap::new();let mut commitments=BTreeMap::<_,Vec<_>>::new();
+        let mut by_id=BTreeMap::new();
         for (index,event) in world.chronicle.iter().enumerate() {
             assert!(by_id.insert(event.id,event).is_none(),"chronicle event IDs are unique");
             let actors:BTreeSet<_>=event.actors.iter().copied().collect();
             for actor in actors {events[actor.index()].push((event,scores[index]));}
-            if let Some(commitment)=event.commitment {commitments.entry(commitment).or_default().push(event);}
         }
         let templates:BTreeMap<_,_>=content.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let ledgers=work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(content,PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect());
-        let context=Context {world,content,templates,by_id,commitments,promoted,clears:crate::floors::clears(world,content),ledgers};
-        let lives:Vec<Vec<Candidate>>=events.iter().enumerate().map(|(index,events)|context.candidates(PlayerId(u32::try_from(index).expect("player ID fits")),events,detections)).collect();
+        let context=Context {world,content,templates,by_id,stories,promoted,causes:history::Causes::new(world),clears:crate::floors::clears(world,content),ledgers};
+        let lives:Vec<Vec<Candidate>>=events.iter().enumerate().map(|(index,events)|context.candidates(PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect();
         let mut common=Commonness::default();
         for life in &lives {
             for shape in life.iter().map(|candidate|candidate.line.shape.as_str()).collect::<BTreeSet<_>>() {*common.holders.entry(shape.to_owned()).or_default()+=1;}
@@ -131,10 +127,14 @@ fn select(mut candidates:Vec<Weighed>,lives:usize)->Vec<BiographyLine> {
 }
 /// What a line read out of a kept fight is counted as: it is the narrator's sentence and comes of no template here.
 const KEPT_FIGHT:&str="kept-fight";
+/// What a line the story program recognised is counted as: its words are its storylet's.
+const RECOGNISED:&str="recognised";
 struct Context<'a> {
     world:&'a World,content:&'a Content,templates:BTreeMap<&'a str,&'a a2_content::TemplateDef>,
-    by_id:BTreeMap<EventId,&'a ChronicleEvent>,commitments:BTreeMap<a2_base::ids::CommitmentId,Vec<&'a ChronicleEvent>>,
+    by_id:BTreeMap<EventId,&'a ChronicleEvent>,
+    stories:&'a [StoryLine],
     promoted:&'a [crate::fights::Promoted],
+    causes:history::Causes<'a>,
     /// The floors completed by the time of this history, in the order they fell.
     clears:Vec<crate::floors::Clear>,
     /// What each person's days came to.
@@ -280,20 +280,9 @@ impl Context<'_> {
     fn alive_at(&self,player:PlayerId,event:&ChronicleEvent)->bool {
         match self.world.players[player.index()].life {Life::Alive=>true,Life::Dead {at,event:death}=>(event.time,event.id)<(at,death)}
     }
-    // Event links and commitment IDs survive history. A final memory-ring slot does not.
+    // Biographies and patterns use the same durable cause relation.
     fn causes(&self,event:&ChronicleEvent)->Vec<&ChronicleEvent> {
-        let mut pending=vec![event];let mut visited=BTreeSet::from([event.id]);let mut causes=Vec::new();
-        while let Some(current)=pending.pop() {
-            for reason in &current.reasons {
-                let prior:Vec<_>=match &reason.reference {
-                    ReasonRef::Event(id)=>self.by_id.get(id).copied().into_iter().collect(),
-                    ReasonRef::Commitment(id)=>self.commitments.get(id).cloned().unwrap_or_default(),
-                    _=>Vec::new(),
-                };
-                for prior in prior {if (prior.time,prior.id)<(current.time,current.id)&&visited.insert(prior.id){causes.push(prior);pending.push(prior);}}
-            }
-        }
-        causes.sort_by_key(|event|(event.time,event.id));causes
+        self.causes.chain(event.id).into_iter().filter(|cause|cause.id!=event.id).collect()
     }
     fn turn(&self,event:&ChronicleEvent,player:PlayerId)->Option<(Telling,Emphasis,Theme)> {
         let kind=self.kind(event);let primary=event.actors.first().copied()?;
@@ -324,19 +313,13 @@ impl Context<'_> {
                     ("biography-career-turn",vec![("{career}",Told::naming(&career.name.replace('-'," "),Entity::Career(career.id))),("{cause}",cause_text)],Theme::Career)
                 }else{
                     if event.value==0{return None;}
-                    let trait_=event.reasons.iter().find_map(|reason|match &reason.reference {ReasonRef::Trait(trait_)=>Some(Told::naming(&self.content.traits[trait_.index()].title.to_lowercase(),Entity::Trait(*trait_))),_=>None}).expect("trait change records its affected trait");
+                    let trait_id=a2_base::ids::TraitId(u16::try_from(event.second.expect("trait change records its affected trait")).expect("trait id fits"));
+                    let trait_=Told::naming(&self.content.traits[trait_id.index()].title.to_lowercase(),Entity::Trait(trait_id));
                     (if event.value<0 {"biography-trait-fell"} else {"biography-trait-rose"},vec![("{trait}",trait_),("{cause}",cause_text)],Theme::Personality)
                 };
                 let mut line=self.point(event,template,&values);line.evidence.push(cause.id);Some((line,Emphasis::CausalConsequence,theme))
             }
-            "commitment-refused"|"proposal-refused" if event.actors.len()>=2=>{
-                let proposer=event.actors[1];let causes=self.causes(event);
-                let broken=causes.iter().rev().find(|cause|self.kind(cause)=="commitment-broken"&&cause.actors.first()==Some(&proposer)&&cause.actors.contains(&primary))?;
-                let template=if personal{"biography-refusal"}else if proposer==player{"biography-rejected"}else{return None;};
-                let other=if personal{proposer}else{primary};
-                let mut line=self.point(event,template,&[("{other}",self.player(other))]);line.evidence.push(broken.id);Some((line,Emphasis::CausalConsequence,Theme::Promises))
-            }
-            "boss-clear"|"boss-cleared"=>Some((self.point(event,"biography-boss-clear",&[]),Emphasis::Consequence,Theme::Boss)),
+            "boss-cleared"=>Some((self.point(event,"biography-boss-clear",&[]),Emphasis::Consequence,Theme::Boss)),
             "boss-attempt"=>Some((self.point(event,"biography-boss-attempt",&[]),Emphasis::Recognition,Theme::Boss)),
             "boss-surprise"=>Some((self.point(event,"biography-boss-surprise",&[]),Emphasis::Consequence,Theme::Boss)),
             "boss-retreat"|"retreated" if kind=="boss-retreat"||self.content.locations[event.location.index()].kind==LocationKind::Boss=>{
@@ -497,7 +480,7 @@ impl Context<'_> {
         self.content.lifestyles.iter().any(|rule|rule.earns==way&&matches!(rule.source,a2_content::LifestyleSource::Pastime(pastime) if self.of_their_trade(player,pastime)))
     }
     /// Everything that could be told of one life, before any of it is chosen.
-    fn candidates(&self,player:PlayerId,events:&[(&ChronicleEvent,i64)],detections:&[Detection])->Vec<Candidate> {
+    fn candidates(&self,player:PlayerId,events:&[(&ChronicleEvent,i64)])->Vec<Candidate> {
         if events.is_empty(){return Vec::new();}
         let mut candidates=Vec::new();
         candidates.extend(self.work_lines(player,events));
@@ -523,19 +506,9 @@ impl Context<'_> {
             }
             if let Some((line,emphasis,theme))=self.turn(event,player) {candidates.push(Candidate {line,emphasis,theme,score:*score,mandatory,living:false});}
         }
-        let mut recognized=BTreeMap::<&str,&Detection>::new();
-        for detection in detections.iter().filter(|detection|detection.actors.contains(&player)&&!detection.evidence.is_empty()) {
-            if !matches!(detection.pattern.as_str(),"specialist-smith"|"information-broker"|"recurring-party"|"hidden-location-three-hops"){continue;}
-            if recognized.get(detection.pattern.as_str()).is_none_or(|prior|detection.evidence.len()>prior.evidence.len()) {recognized.insert(&detection.pattern,detection);}
-        }
-        for detection in recognized.into_values() {
-            let Some(definition)=self.content.storylets.iter().find(|definition|definition.kind==StoryletKind::Observe&&definition.requires==[detection.pattern.clone()])else{continue;};
-            let evidence:Vec<_>=detection.evidence.iter().filter_map(|id|self.by_id.get(id).copied()).collect();
-            let Some(first)=evidence.iter().min_by_key(|event|(event.time,event.id))else{continue;};
-            let last=evidence.iter().max_by_key(|event|(event.time,event.id)).expect("story has evidence");
-            let (template,sustained)=match detection.pattern.as_str() {"specialist-smith"=>("biography-specialist-smith",true),"information-broker"=>("biography-information-broker",true),"recurring-party"=>("biography-recurring-party",true),_=>("biography-hidden-knowledge",false)};
-            let companions=self.list(detection.actors.iter().filter(|id|**id!=player).map(|id|self.player(*id)));
-            candidates.push(Candidate {line:self.told(if sustained{first.time}else{last.time},last.time,template,vec![("{companions}",companions)],detection.evidence.clone()),emphasis:Emphasis::Recognition,theme:Theme::Recognition,score:i64::from(definition.weight),mandatory:false,living:false});
+        // What the story program recognised in a life is told in its storylet's words, weighed as the storylet says.
+        for story in self.stories.iter().filter(|story|story.player==player) {
+            candidates.push(Candidate {line:Telling {line:BiographyLine {from:story.from,to:story.to,text:story.told.text.clone(),mentions:story.told.mentions.clone(),evidence:story.evidence.clone()},kind:RECOGNISED,values:Vec::new(),shape:shape(&story.told.text,&story.told.mentions)},emphasis:Emphasis::Recognition,theme:Theme::Recognition,score:i64::from(story.weight),mandatory:false,living:false});
         }
         // What a kept fight was read as is part of the life of whoever was in it, in the narrator's own words.
         for told in self.promoted.iter().filter(|told|told.player==player) {
@@ -561,7 +534,7 @@ impl Context<'_> {
 mod tests {
     use super::*;
     use a2_base::ids::LocationId;
-    use a2_protocol::{Reason};
+    use a2_protocol::{Reason,ReasonRef};
 
     fn fixture()->(Content,World) {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
@@ -571,9 +544,20 @@ mod tests {
     }
     fn recorded(content:&Content,id:u32,time:u32,kind:&str,actors:&[u32],value:i32)->ChronicleEvent {
         ChronicleEvent {id:EventId(id),time:SimTime(time),kind:content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,
-            actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value,expedition:None}
+            actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value,expedition:None,fact:None,second:None}
     }
     fn index(world:&World,content:&Content)->BiographyIndex {BiographyIndex::new(world,content,&vec![100;world.chronicle.len()])}
+    /// As `index`, with what the shipped story pack recognises in the chronicle told too. The
+    /// chronicle must then be one a world could record: every event with what its kind requires.
+    fn recognising(world:&World,content:&Content)->BiographyIndex {
+        let story=a2_cardinal::story::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),&[],content).unwrap();
+        let recognised=crate::stories::Recognised::of(&story.program().unwrap(),world,content).unwrap();
+        BiographyIndex::with(world,content,&vec![100;world.chronicle.len()],&recognised.lines,&[])
+    }
+    /// An event that carries a promise.
+    fn promised(content:&Content,id:u32,time:u32,kind:&str,actors:&[u32],promise:u32)->ChronicleEvent {
+        ChronicleEvent {commitment:Some(a2_base::ids::CommitmentId(promise)),..recorded(content,id,time,kind,actors,0)}
+    }
 
     #[test]
     fn a_home_and_a_household_are_told_to_those_they_happened_to() {
@@ -598,13 +582,13 @@ mod tests {
         let (mut content,mut world)=fixture();
         if !content.chronicle_kinds.iter().any(|kind|kind.name=="level-up") {
             let id=a2_base::ids::ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap());
-            content.chronicle_kinds.push(a2_content::ChronicleKindDef {id,name:"level-up".into(),significance:300,magnitude_curve:None,template:"legacy level".into()});
+            content.chronicle_kinds.push(a2_content::ChronicleKindDef {id,name:"level-up".into(),significance:300,magnitude_curve:None,template:"legacy level".into(),schema:a2_content::ChronicleSchemaDef {roles:vec![a2_content::ChronicleRoleDef {name:"who".into(),value_type:a2_content::ChronicleValueType::Id(a2_content::ChronicleDomain::Person),optional:false}],fields:vec![a2_content::ChronicleFieldDef {name:"level".into(),value_type:a2_content::ChronicleValueType::Number,optional:false,slot:a2_content::ChronicleFieldSlot::Value}],caused:false,decided_by:None}});
         }
         world.players[0].name=a2_base::ids::NameId(0);content.names[0]="Shun Ito".into();
         let level_goal=content.goals.iter().find(|goal|goal.name=="level-up").unwrap().id;
         let discover_goal=content.goals.iter().find(|goal|goal.name=="discover").unwrap().id;
         let mut drift=recorded(&content,7,6*1440,"trait-drift",&[0],10);
-        drift.reasons.push(Reason {reference:ReasonRef::Trait(content.traits[0].id),weight:10});
+        drift.second=Some(i32::from(content.traits[0].id.0));
         world.chronicle=vec![recorded(&content,0,0,"career-change",&[0],0),recorded(&content,1,1440,"conversation",&[0,1],0),
             recorded(&content,2,2*1440,"hunt",&[0],1),recorded(&content,3,3*1440,"buy",&[0],50),
             recorded(&content,4,6*1440,"level-up",&[0],10),recorded(&content,5,6*1440,"goal-achieved",&[0],i32::from(level_goal.0)),
@@ -627,7 +611,7 @@ mod tests {
         world.players[1].name=a2_base::ids::NameId(1);world.players[2].name=a2_base::ids::NameId(2);
         for day in 1..6 {world.chronicle.push(recorded(&content,day-1,day*1440,"party-hunt",&[0,1,2],1));}
         world.chronicle.push(recorded(&content,5,7*1440,"near-death",&[0],10));world.time=SimTime(8*1440);
-        let biography=index(&world,&content);let lines=biography.lines(PlayerId(0));
+        let biography=recognising(&world,&content);let lines=biography.lines(PlayerId(0));
         let arc=lines.iter().find(|line|line.evidence.len()==5).unwrap();
         assert_eq!((arc.from.day(),arc.to.day()),(1,5));assert!(arc.render(false).starts_with("Days 1–5"));
         let close_call=lines.iter().find(|line|line.evidence.first()==Some(&EventId(5))).unwrap();
@@ -640,11 +624,12 @@ mod tests {
         let (mut content,mut world)=fixture();
         world.players[0].name=a2_base::ids::NameId(0);world.players[1].name=a2_base::ids::NameId(1);
         content.names[0]="Shun Ito".into();content.names[1]="Riku Sasaki".into();
-        let broken=recorded(&content,0,1440,"commitment-broken",&[1,0],0);
-        let mut refusal=recorded(&content,1,2*1440,"commitment-refused",&[0,1],0);
-        refusal.reasons.push(Reason {reference:ReasonRef::Event(EventId(0)),weight:-100});world.chronicle=vec![broken,refusal];world.time=SimTime(3*1440);
-        let biography=index(&world,&content);let lines=biography.lines(PlayerId(0));
-        assert_eq!(lines.len(),1);assert_eq!(lines[0].evidence,vec![EventId(1),EventId(0)]);
+        let asked=promised(&content,0,720,"commitment-proposed",&[1,0],0);
+        let broken=promised(&content,1,1440,"commitment-broken",&[1,0],0);
+        let mut refusal=promised(&content,2,2*1440,"commitment-refused",&[0,1],1);
+        refusal.reasons.push(Reason {reference:ReasonRef::Event(EventId(1)),weight:-100});world.chronicle=vec![asked,broken,refusal];world.time=SimTime(3*1440);
+        let biography=recognising(&world,&content);let lines=biography.lines(PlayerId(0));
+        assert_eq!(lines.len(),1,"{lines:?}");assert_eq!(lines[0].evidence,[0,1,2].map(EventId));
         assert_eq!(lines[0].from,SimTime(2*1440));assert_eq!(lines[0].from,lines[0].to);
         assert!(lines[0].text.contains("Riku Sasaki"));assert!(!lines[0].text.contains("Shun Ito"));
     }
@@ -779,42 +764,30 @@ mod tests {
     }
 
     #[test]
-    fn several_of_one_kind_in_a_life_are_told_as_one_counted_line() {
+    fn a_refusal_over_a_broken_promise_is_told_once_of_each_pair_and_from_both_sides() {
         let (mut content,mut world)=fixture();
-        for (player,name) in ["Shun Ito","Riku Sasaki","Mio Abe","Kota Mori","Hina Sato","Sota Kimura"].into_iter().enumerate() {world.players[player].name=a2_base::ids::NameId(u16::try_from(player).unwrap());content.names[player]=name.into();}
-        // Four people broke a promise to the first, who then turned down five proposals: two of them from the same one.
-        for other in 1..=4 {world.chronicle.push(recorded(&content,other-1,other*1440,"commitment-broken",&[other,0],0));}
-        for (at,proposer) in [1,2,2,3,4].into_iter().enumerate() {
-            let at=u32::try_from(at).unwrap();
-            let mut refusal=recorded(&content,4+at,(10+at)*1440,"commitment-refused",&[0,proposer],0);
-            refusal.reasons.push(Reason {reference:ReasonRef::Event(EventId(proposer-1)),weight:-100});world.chronicle.push(refusal);
+        for (player,name) in ["Shun Ito","Riku Sasaki","Mio Abe"].into_iter().enumerate() {world.players[player].name=a2_base::ids::NameId(u16::try_from(player).unwrap());content.names[player]=name.into();}
+        // Two people each broke a promise to the first, who then turned the second of them away twice and the other once.
+        for other in 1..=2 {
+            world.chronicle.push(promised(&content,(other-1)*2,other*1440,"commitment-proposed",&[other,0],other));
+            world.chronicle.push(promised(&content,(other-1)*2+1,other*1440+60,"commitment-broken",&[other,0],other));
         }
-        // One refusal of another kind stands alone, told as a single one is.
-        let mut alone=recorded(&content,9,20*1440,"commitment-refused",&[5,1],0);
-        alone.reasons.push(Reason {reference:ReasonRef::Event(EventId(0)),weight:-100});
-        world.chronicle.insert(1,recorded(&content,10,1440,"commitment-broken",&[1,5],0));alone.reasons[0].reference=ReasonRef::Event(EventId(10));world.chronicle.push(alone);
+        for (at,proposer) in [2,2,1].into_iter().enumerate() {
+            let at=u32::try_from(at).unwrap();
+            let mut refusal=promised(&content,4+at,(10+at)*1440,"commitment-refused",&[0,proposer],10+at);
+            refusal.reasons.push(Reason {reference:ReasonRef::Event(EventId((proposer-1)*2+1)),weight:-100});world.chronicle.push(refusal);
+        }
         world.time=SimTime(30*1440);
-        let lives=index(&world,&content);
-        let lines=lives.lines(PlayerId(0));
-        assert_eq!(lines.len(),1,"{lines:?}");
-        let line=&lines[0];
-        // From the first to the last, resting on each refusal and on the promise broken before it.
-        assert_eq!((line.from.day(),line.to.day()),(10,14));
-        assert_eq!(line.evidence,[4,0,5,1,6,7,2,8,3].map(EventId));
-        // The count is said in the pack's word for it, each person once, and past the third how many more.
-        assert!(line.text.contains("five"),"{}",line.text);
-        assert!(line.text.contains("Riku Sasaki, Mio Abe, Kota Mori and one more"),"{}",line.text);
-        assert_eq!(line.text.matches("Mio Abe").count(),1);assert!(!line.text.contains("Hina Sato"));
+        let lives=recognising(&world,&content);
+        let told=|player:u32|lives.lines(PlayerId(player)).iter().filter(|line|!line.evidence.is_empty()).map(|line|(line.text.clone(),line.evidence.clone())).collect::<Vec<_>>();
+        // The first refusal of each is the story; the second of the same person, citing the same break, is not one more.
+        assert_eq!(told(0),[("Refused Mio Abe's proposal, citing an earlier broken promise.".to_owned(),[2,3,4].map(EventId).to_vec()),("Refused Riku Sasaki's proposal, citing an earlier broken promise.".to_owned(),[0,1,6].map(EventId).to_vec())]);
+        // Whoever was turned away has it from their side, each naming the other and never themself.
+        assert_eq!(told(2),[("Had a proposal refused by Shun Ito, who cited an earlier broken promise.".to_owned(),[2,3,4].map(EventId).to_vec())]);
+        assert_eq!(told(1),[("Had a proposal refused by Shun Ito, who cited an earlier broken promise.".to_owned(),[0,1,6].map(EventId).to_vec())]);
         // Each name is still a name a page can link.
-        assert_eq!(line.mentions.iter().map(|mention|(&line.text[mention.range.clone()],mention.entity)).collect::<Vec<_>>(),[("Riku Sasaki",Entity::Player(PlayerId(1))),("Mio Abe",Entity::Player(PlayerId(2))),("Kota Mori",Entity::Player(PlayerId(3)))]);
-        let single=lives.lines(PlayerId(5));
-        assert_eq!(single.len(),1);assert_eq!((single[0].from,single[0].evidence.clone()),(single[0].to,vec![EventId(9),EventId(10)]));
-        assert_ne!(single[0].text.replace("Riku Sasaki",""),line.text.replace("Riku Sasaki",""),"one refusal and five are worded differently");
-        // Those turned away have it from their side: whoever was turned away twice, by one person or by two, in one line.
-        // (Whoever broke a promise has that counted in a line of its own, which rests on no event.)
-        assert_eq!(lives.lines(PlayerId(1)).iter().filter(|line|!line.evidence.is_empty()).map(|line|line.evidence.clone()).collect::<Vec<_>>(),[[4,0,9,10].map(EventId).to_vec()]);
-        assert_eq!(lives.lines(PlayerId(2)).iter().filter(|line|!line.evidence.is_empty()).map(|line|line.evidence.clone()).collect::<Vec<_>>(),[[5,1,6].map(EventId).to_vec()]);
-        assert_eq!(lives.lines(PlayerId(3)).iter().filter(|line|!line.evidence.is_empty()).map(|line|(line.from==line.to,line.evidence.clone())).collect::<Vec<_>>(),[(true,[7,2].map(EventId).to_vec())]);
+        let lines=lives.lines(PlayerId(1));let line=lines.iter().find(|line|!line.evidence.is_empty()).unwrap();
+        assert_eq!(line.mentions.iter().map(|mention|(&line.text[mention.range.clone()],mention.entity)).collect::<Vec<_>>(),[("Shun Ito",Entity::Player(PlayerId(0)))]);
     }
 
     #[test]
@@ -922,7 +895,7 @@ mod tests {
             for repetition in 0..4 {
                 let id=u32::try_from(world.chronicle.len()).unwrap();
                 let actors=if repetition%2==0{vec![0,other]}else{vec![other,0]};
-                world.chronicle.push(recorded(&content,id,id,"commitment-broken",&actors,0));all_broken.push(EventId(id));
+                world.chronicle.push(promised(&content,id,id,"commitment-broken",&actors,id));all_broken.push(EventId(id));
             }
         }
         let career=u32::try_from(world.chronicle.len()).unwrap();
@@ -933,7 +906,7 @@ mod tests {
         }
         let death=u32::try_from(world.chronicle.len()).unwrap();world.chronicle.push(recorded(&content,death,50,"death",&[0],0));
         world.players[0].life=Life::Dead {at:SimTime(50),event:EventId(death)};world.time=SimTime(60);
-        let biography=index(&world,&content);let lines=biography.lines(PlayerId(0));
+        let biography=recognising(&world,&content);let lines=biography.lines(PlayerId(0));
         assert!(lines.len()<=MAX_BIOGRAPHY_LINES);
         assert!(lines.iter().any(|line|line.text.contains("profession")));
         assert!(lines.iter().any(|line|line.text.contains("Kept returning to the hunt")));

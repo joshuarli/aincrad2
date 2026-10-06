@@ -51,13 +51,13 @@ pub(crate) fn source_files(dir:&Path)->Result<Vec<std::path::PathBuf>> {
     Ok(files)
 }
 
-/// Which pack a declaration belongs to. One content tree feeds all three: a creature's
-/// file says what it is to the world, how it fights and what it is called, side by side.
+/// Which pack a declaration belongs to. Story source stays separate so observer edits
+/// cannot change the simulation pack's fingerprint.
 #[derive(Clone,Copy,PartialEq,Eq,Debug)]
-pub(crate) enum Facet { World, Battle, Text }
+pub(crate) enum Facet { World, Battle, Text, Story }
 impl Facet {
-    pub const ALL:[Facet;3]=[Facet::World,Facet::Battle,Facet::Text];
-    pub fn name(self)->&'static str { match self {Facet::World=>"world",Facet::Battle=>"battle",Facet::Text=>"text"} }
+    pub const ALL:[Facet;4]=[Facet::World,Facet::Battle,Facet::Text,Facet::Story];
+    pub fn name(self)->&'static str { match self {Facet::World=>"world",Facet::Battle=>"battle",Facet::Text=>"text",Facet::Story=>"story"} }
     fn named(name:&str)->Option<Facet> { Facet::ALL.into_iter().find(|facet|facet.name()==name) }
 }
 
@@ -100,8 +100,8 @@ pub(crate) fn pack_name(dir:&Path)->Result<String> {
     Ok(match manifest(dir)? {Some(found)=>found.name,None=>dir.file_name().map(|name|name.to_string_lossy().into_owned()).unwrap_or_default()})
 }
 
-/// Where a facet's id lock lives. A content tree keeps all three at its root; a plain
-/// directory keeps its own (the world's beside the directory, as it always has).
+/// Where a content facet's id lock lives. The authored packs keep their locks at the
+/// content root; a plain directory keeps its own (the world's beside the directory).
 pub(crate) fn lock_path(dir:&Path,facet:Facet)->Result<std::path::PathBuf> {
     Ok(match (manifest(dir)?.is_some(),facet) {
         (true,Facet::World)=>dir.join("ids.lock"),
@@ -118,8 +118,9 @@ pub(crate) struct FacetFile { pub path:String, pub blake3:[u8;32], pub text:Stri
 ///
 /// A file says which pack its declarations belong to in one of two ways: a first line
 /// `pack "<facet>"` for a file that is all one pack's, or blocks `world { }`,
-/// `battle { }` and `text { }` holding each pack's part. In a content tree (a directory
-/// with a manifest) every file must say; only the floors the manifest lists are read.
+/// `battle { }` and `text { }` holding each pack's part. Story declarations use their own
+/// files because their source hashes must not enter the simulation pack. In a content
+/// tree (a directory with a manifest) every file must say; only listed floors are read.
 /// A plain directory is all one pack's, so its bare declarations are whoever asks.
 pub(crate) fn read_facet(dir:&Path,facet:Facet)->Result<Vec<FacetFile>> {
     let tree=manifest(dir)?;
@@ -127,34 +128,86 @@ pub(crate) fn read_facet(dir:&Path,facet:Facet)->Result<Vec<FacetFile>> {
     for path in source_files(dir)? {
         let rel=path.strip_prefix(dir).unwrap_or(&path).to_string_lossy().replace('\\',"/");
         if tree.is_some()&&rel==MANIFEST { continue; }
+        if facet!=Facet::Story&&rel.starts_with("rules/story/") { continue; }
         if let Some(tree)=&tree&&let Some(rest)=rel.strip_prefix("floors/") {
             let floor=rest.split('/').next().and_then(|name|name.parse::<u32>().ok()).ok_or_else(||Error::new(format!("{}: a floor's directory is named by its number",path.display())))?;
             if !tree.floors.contains(&floor) { continue; }
         }
         let parsed=parse_source(&path)?;
+        if facet==Facet::Story&&tree.is_some()&&rel.starts_with("rules/story/") {
+            let owner=parsed.nodes.first().filter(|source|source.category()=="pack").and_then(|source|string(&source.node,0));
+            if owner!=Some("story") { return Err(Error::new(format!("{}: files under rules/story start with `pack \"story\"`",path.display()))); }
+        }
         let mut whole:Option<Facet>=None;
         let mut nodes=Vec::new();
+        let (mut has_story,mut has_other)=(false,false);
         for (index,source) in parsed.nodes.into_iter().enumerate() {
             let block=Facet::named(source.category()).filter(|_|source.node.entries().is_empty());
             if source.category()=="pack" {
                 if index!=0 { return Err(source.error("`pack` is the first line of a file or absent")); }
-                whole=Some(Facet::named(source.name()?).ok_or_else(||source.error("a file belongs to world, battle or text"))?);
+                let owner=Facet::named(source.name()?).ok_or_else(||source.error("a file belongs to world, battle, text or story"))?;
+                has_story|=owner==Facet::Story;
+                has_other|=owner!=Facet::Story;
+                whole=Some(owner);
             } else if let Some(block)=block {
+                if block==Facet::Story { return Err(source.error("story declarations use a file starting with `pack \"story\"` and cannot be placed in facet blocks")); }
+                has_other=true;
                 if block!=facet { continue; }
                 for child in source.node.children().unwrap_or_default() {
                     nodes.push(SourceNode {node:child.clone(),path:source.path.clone(),line:child.line()});
                 }
             } else {
                 match whole {
-                    Some(owner)=>if owner==facet { nodes.push(source); },
-                    None if tree.is_some()=>return Err(source.error("say which pack this belongs to: start the file with `pack \"world\"`, `pack \"battle\"` or `pack \"text\"`, or put it in a `world { }`, `battle { }` or `text { }` block")),
-                    None=>nodes.push(source),
+                    Some(owner)=>{
+                        has_story|=owner==Facet::Story;
+                        has_other|=owner!=Facet::Story;
+                        if owner==facet { nodes.push(source); }
+                    },
+                    None if tree.is_some()=>return Err(source.error("say which pack this belongs to: start the file with `pack \"world\"`, `pack \"battle\"`, `pack \"text\"` or `pack \"story\"`, or put it in a facet block")),
+                    None=>{ has_story|=facet==Facet::Story; has_other|=facet!=Facet::Story; nodes.push(source); },
                 }
             }
         }
+        if has_story&&has_other { return Err(Error::new(format!("{}: story declarations must be in a file of their own so their edits cannot change another pack fingerprint",path.display()))); }
         if !nodes.is_empty() { out.push(FacetFile {path:rel,blake3:parsed.blake3,text:parsed.text,nodes}); }
     }
     Ok(out)
+}
+
+/// Reads an overlay for one pack. Unmarked overlays remain world overlays; story
+/// overlays must name their facet so the world compiler can exclude their source hash.
+pub(crate) fn read_overlay(path:&Path,facet:Facet)->Result<Option<FacetFile>> {
+    let parsed=parse_source(path)?;
+    let mut whole=None;
+    let mut nodes=Vec::new();
+    for (index,source) in parsed.nodes.into_iter().enumerate() {
+        if source.category()=="pack" {
+            if index!=0 { return Err(source.error("`pack` is the first line of an overlay or absent")); }
+            whole=Some(Facet::named(source.name()?).ok_or_else(||source.error("an overlay belongs to world, battle, text or story"))?);
+            continue;
+        }
+        if Facet::named(source.category()).is_some_and(|_|source.node.entries().is_empty()) {
+            return Err(source.error("an overlay uses one `pack` declaration, not facet blocks"));
+        }
+        let owner=whole.unwrap_or(Facet::World);
+        if owner==Facet::Story&&source.category()!="storylet" {
+            return Err(source.error("a story overlay contains only observer patterns"));
+        }
+        if owner==Facet::Story&&source.category()=="storylet"&&text(&source.node,"kind").as_deref()!=Some("observe") {
+            return Err(source.error("the story facet accepts only observe patterns"));
+        }
+        if owner==Facet::World&&whole.is_none()&&source.category()=="storylet"&&text(&source.node,"kind").as_deref()==Some("observe") {
+            return Err(source.error("observer patterns must be in an overlay starting with `pack \"story\"`"));
+        }
+        if owner==facet { nodes.push(source); }
+    }
+    if nodes.is_empty() { return Ok(None); }
+    Ok(Some(FacetFile {
+        path:format!("overlay/{}",path.file_name().unwrap_or_default().to_string_lossy()),
+        blake3:parsed.blake3,
+        text:parsed.text,
+        nodes,
+    }))
 }
 
 /// One declaration of a content tree: the file it is written in by its path from the
@@ -196,7 +249,7 @@ pub fn ways(tree:&Path)->Result<Vec<(String,String,String)>> {
 /// compiles from the result is what compiles from the tree, which lets a test or a tool
 /// change one pack without carrying the other two.
 pub fn export_facet(tree:&Path,facet:&str,into:&Path)->Result<()> {
-    let facet=Facet::named(facet).ok_or_else(||Error::new(format!("a pack is world, battle or text, not {facet}")))?;
+    let facet=Facet::named(facet).ok_or_else(||Error::new(format!("a pack is world, battle, text or story, not {facet}")))?;
     for file in read_facet(tree,facet)? {
         let to=into.join(&file.path);
         if let Some(parent)=to.parent() { std::fs::create_dir_all(parent)?; }

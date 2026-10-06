@@ -571,7 +571,7 @@ mod tests {
     }
     fn push(world: &mut World, content: &Content, minute: u32, name: ChronicleName, actors: &[u32], item: Option<ItemId>, value: i32) -> EventId {
         let id = EventId(u32::try_from(world.chronicle.len()).unwrap());
-        world.chronicle.push(ChronicleEvent { id, time: SimTime(minute), kind: content.runtime.chronicle(name).unwrap(), actors: actors.iter().map(|actor| PlayerId(*actor)).collect(), location: TOWN, reasons: Vec::new(), item, commitment: None, value, expedition: None });
+        world.chronicle.push(ChronicleEvent { id, time: SimTime(minute), kind: content.runtime.chronicle(name).unwrap(), actors: actors.iter().map(|actor| PlayerId(*actor)).collect(), location: TOWN, reasons: Vec::new(), item, commitment: None, value, expedition: None ,fact:None,second:None});
         id
     }
     fn thing(world: &mut World, kind: ItemKindId, owner: u32, created: u32, grade: u8) -> ItemId {

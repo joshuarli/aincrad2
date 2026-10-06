@@ -844,7 +844,7 @@ mod tests {
     #[test]
     fn a_dead_makers_discarded_batch_removes_its_reserved_cask() {
         let mut world=world(MIXING,300);let ale=recipe(&world,"ale");
-        let content=std::sync::Arc::make_mut(&mut world.content);content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"last-reader-died".into(),significance:10,magnitude_curve:None,template:"reader died".into()});content.resolve_runtime().unwrap();
+        let content=std::sync::Arc::make_mut(&mut world.content);content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"last-reader-died".into(),significance:10,magnitude_curve:None,template:crate::tests::shipped_template("last-reader-died"),schema:crate::tests::shipped_schema("last-reader-died")});content.resolve_runtime().unwrap();
         world.add_graded(ME,GREENS,2,2,Some(crate::ledger::Source::Birth)).unwrap();world.add_parts(ME,Part::Cask,1,Some(crate::ledger::Source::Birth)).unwrap();
         world.finish_make(ME,ale,None,None,None).unwrap();world.ledger.validate(&world.ledger_holdings()).unwrap();
         let purse=world.players[ME.index()].wallet;world.die(ME,TOWN,&[ME],&[],&[],0);

@@ -73,7 +73,7 @@ fn turn_to(world:&mut World,day:u32) {
 fn on_day(world:&mut World,day:u32) {turn_to(world,day);world.validate_invariants().unwrap();}
 fn kill(world:&mut World,id:PlayerId) {
     let location=world.players[id.index()].body.location;
-    world.players[id.index()].body.hp=0;world.die(id,location,&[],&[],&[],0);
+    world.players[id.index()].body.hp=0;world.die(id,location,&[],&[],&[],crate::state::DeathCause::Unknown);
 }
 fn told(world:&World,kind:&str)->Vec<Vec<PlayerId>> {
     world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name==kind).map(|event|event.actors.clone()).collect()

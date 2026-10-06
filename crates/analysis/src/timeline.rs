@@ -154,7 +154,7 @@ mod run_tests {
         world.time=SimTime(300);world.players[0].life=Life::Alive;
         world.chronicle=[(100,elsewhere),(100,origin),(200,elsewhere)].into_iter().enumerate().map(|(id,(time,location))|a2_sim::state::ChronicleEvent {
             id:EventId(u32::try_from(id).unwrap()),time:SimTime(time),kind,actors:vec![PlayerId(0)],location,reasons:Vec::new(),item:None,commitment:None,value:0,expedition:None,
-        }).collect();
+        fact:None,second:None}).collect();
         assert_eq!(stays(&world,content)[0],vec![Stay {place:origin,from:SimTime::ZERO,to:SimTime(200)},Stay {place:elsewhere,from:SimTime(200),to:SimTime(300)}]);
     }
 

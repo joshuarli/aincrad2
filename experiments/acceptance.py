@@ -5,22 +5,6 @@ import json
 import re
 from pathlib import Path
 
-RUN_FORMAT = 6
-
-PATTERNS = (
-    "specialist-smith", "information-broker", "low-risk-town-stayers",
-    "broken-commitment-refusal", "recurring-party",
-    "death-caused-career-change",
-)
-OPTIONAL_PATTERNS = ("hidden-location-three-hops",)
-ALLOWED_PATTERNS = PATTERNS + OPTIONAL_PATTERNS
-MVP_REQUIRED_PATTERNS = (
-    "low-risk-town-stayers", "broken-commitment-refusal", "recurring-party",
-)
-DIAGNOSTIC_PATTERNS = (
-    tuple(pattern for pattern in PATTERNS if pattern not in MVP_REQUIRED_PATTERNS)
-    + OPTIONAL_PATTERNS
-)
 SAMPLED_MEMORY_NOTE = (
     "Owned allocation upper bound, sampled initially, daily and finally; excludes "
     "chronicle backing, allocator metadata, fragmentation and temporary allocations. "
@@ -58,7 +42,8 @@ def digest(value, label):
 
 def metadata(run):
     meta = load(run / "meta.json")
-    if not isinstance(meta, dict) or type(meta.get("format")) is not int or meta["format"] != RUN_FORMAT:
+    # The format is whatever the executable under test writes; a batch must share its reference run's.
+    if not isinstance(meta, dict) or type(meta.get("format")) is not int:
         raise ValueError(f"{run}: unsupported run metadata")
     for key in ("seed", "day_cap", "elapsed_micros"):
         integer(meta.get(key), f"{run}: {key}")
@@ -110,7 +95,14 @@ def gate(observations, threshold, name):
             "failed_seeds": failed, "missing_seeds": missing}
 
 
-def report_batch(root, reference_code):
+def names(value, label):
+    if not isinstance(value, list) or any(not isinstance(name, str) for name in value) or len(set(value)) != len(value):
+        raise ValueError(label)
+    return value
+
+
+def report_batch(root, reference):
+    reference_code = reference["code"]
     rows = load(root / "metrics.json")
     if not isinstance(rows, list) or not rows:
         raise ValueError(f"{root}: expected nonempty batch rows")
@@ -122,7 +114,7 @@ def report_batch(root, reference_code):
         if seed in metas:
             raise ValueError(f"{root}: duplicate seed {seed}")
         meta = metadata(root / f"s{seed}")
-        if meta["seed"] != seed or meta["code"] != reference_code:
+        if meta["seed"] != seed or meta["code"] != reference_code or meta["format"] != reference["format"]:
             raise ValueError(f"{root}: seed {seed} has mismatched seed or stale compiled identity")
         if row.get("final_hash") != meta["final_hash"]:
             raise ValueError(f"{root}: seed {seed} batch hash differs from saved run")
@@ -157,13 +149,13 @@ def report_batch(root, reference_code):
             raise ValueError(f"{root}: seed {seed} clear follows recorded end")
         has_clear_metric = "clear_day" in values
         has_cleared_end_reason = FLOOR_CLEARED_END_REASON.fullmatch(meta["end_reason"]) is not None
-        if has_clear_metric != has_cleared_end_reason:
-            raise ValueError(f"{root}: seed {seed} clear_day metric conflicts with saved end reason")
+        # `clear_day` is the first built floor's fall. A world of several floors goes on past it,
+        # so only a run that ended on a clear must have one.
+        if has_cleared_end_reason and not has_clear_metric:
+            raise ValueError(f"{root}: seed {seed} ended on a clear with no clear_day metric")
         if "invariant_error" not in row or (row["invariant_error"] is not None and not isinstance(row["invariant_error"], str)):
             raise ValueError(f"{root}: seed {seed} missing invariant result")
-        patterns = row.get("patterns")
-        if not isinstance(patterns, list) or any(pattern not in ALLOWED_PATTERNS for pattern in patterns) or len(set(patterns)) != len(patterns):
-            raise ValueError(f"{root}: seed {seed} malformed emergence evidence")
+        names(row.get("patterns"), f"{root}: seed {seed} malformed emergence evidence")
         metas[seed] = meta
     if len({meta["content_fingerprint"] for meta in metas.values()}) != 1:
         raise ValueError(f"{root}: mixed content fingerprints")
@@ -177,6 +169,8 @@ def report_batch(root, reference_code):
         if not isinstance(evaluation, dict) or evaluation.get("source") != reference_code or not isinstance(evaluation.get("hard_gates"), dict):
             raise ValueError(f"{root}: stale or malformed evaluation evidence")
         hard = evaluation["hard_gates"]
+        if not isinstance(evaluation.get("emergence"), dict):
+            raise ValueError(f"{root}: malformed emergence evidence")
         for name in ("speed", "native_determinism", "replay"):
             if name in hard and not isinstance(hard[name], dict):
                 raise ValueError(f"{root}: malformed {name} evidence")
@@ -259,21 +253,35 @@ def report_batch(root, reference_code):
             raise ValueError(f"{root}: unrecognized {name} evidence")
         gates[name] = {"status": status}
     required = (14 * len(rows) + 19) // 20
-    counts = {pattern: sum(pattern in row["patterns"] for row in rows) for pattern in ALLOWED_PATTERNS}
+    # Which storylets and population metrics a batch must show is the story pack's and the
+    # evaluator's to say; the batch's evaluation carries both. Without one nothing is required,
+    # and such a batch is never final evidence.
+    stated = evaluation["emergence"] if evaluation is not None else {}
+    required_patterns = names(stated.get("required_patterns", []), f"{root}: malformed required patterns")
+    diagnostic_patterns = names(stated.get("diagnostic_patterns", []), f"{root}: malformed diagnostic patterns")
+    required_metrics = names(stated.get("required_metrics", []), f"{root}: malformed required metrics")
+    final = final and evaluation is not None
+    seen = sorted(set(required_patterns) | set(diagnostic_patterns) | {pattern for row in rows for pattern in row["patterns"]})
+    counts = {pattern: sum(pattern in row["patterns"] for row in rows) for pattern in seen}
+    metric_counts = {name: sum(row["metrics"]["values"].get(name, 0) > 0 for row in rows) for name in required_metrics}
     clears = [row["metrics"]["values"]["clear_day"] for row in rows if "clear_day" in row["metrics"]["values"]]
     clear_range = max(clears) - min(clears) if len(clears) >= 2 else None
-    required_pattern_pass = all(counts[pattern] >= required for pattern in MVP_REQUIRED_PATTERNS)
+    required_pattern_pass = all(counts[pattern] >= required for pattern in required_patterns)
+    required_metric_pass = all(count >= required for count in metric_counts.values())
     clear_count_pass = len(clears) >= required
     required_pattern_status = "pass" if final and required_pattern_pass else "fail" if final else "diagnostic"
     clear_count_status = "pass" if final and clear_count_pass else "fail" if final else "diagnostic"
     emergence = {
-        "status": "pass" if final and required_pattern_pass and clear_count_pass else "fail" if final else "diagnostic",
+        "status": "pass" if final and required_pattern_pass and required_metric_pass and clear_count_pass else "fail" if final else "diagnostic",
         "seeds": len(rows),
         "counts": counts,
-        "diagnostic_patterns": list(DIAGNOSTIC_PATTERNS),
-        "required_patterns": list(MVP_REQUIRED_PATTERNS),
+        "diagnostic_patterns": diagnostic_patterns,
+        "required_patterns": required_patterns,
+        "required_metrics": required_metrics,
+        "metric_counts": metric_counts,
         "required_occurrences": required,
         "required_pattern_status": required_pattern_status,
+        "required_metric_status": "pass" if final and required_metric_pass else "fail" if final else "diagnostic",
         "clear_count": len(clears),
         "required_clear_count": required,
         "clear_count_status": clear_count_status,
@@ -302,7 +310,7 @@ def main():
     args = parser.parse_args()
     try:
         reference = metadata(args.reference_run.resolve(strict=True))
-        reports = [report_batch(path.resolve(strict=True), reference["code"]) for path in args.batch]
+        reports = [report_batch(path.resolve(strict=True), reference) for path in args.batch]
         if len({tuple(report["seeds"]) for report in reports}) != 1:
             raise ValueError("paired batches must contain identical seed sets")
     except (ValueError, OSError) as error:

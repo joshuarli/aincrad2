@@ -91,7 +91,7 @@ fn the_board_names_the_costliest_falsehood_with_what_it_cost_and_whose_word_it_w
     let key=FactKey {kind:danger,a:u32::from(field.0),b:0};
     saved.world.propagation.push(PropagationRecord {time:SimTime(10),learner:PlayerId(0),key,value:2,confidence:Permille::ONE,source:Source::Told(PlayerId(1)),hops:1});
     let used=event(&mut saved,"wrong-belief-use",vec![PlayerId(0)],300);
-    saved.world.chronicle[used.index()].reasons=vec![Reason {reference:ReasonRef::Belief(key.into()),weight:2}];saved.world.chronicle[used.index()].value=5;
+    saved.world.chronicle[used.index()].fact=Some(key);saved.world.chronicle[used.index()].second=Some(2);saved.world.chronicle[used.index()].value=5;
     let harm=event(&mut saved,"misinformation-harm",vec![PlayerId(0)],300);
     saved.world.chronicle[harm.index()].reasons=vec![Reason {reference:ReasonRef::Event(used),weight:1}];saved.world.chronicle[harm.index()].value=37;
     let html=render(&saved);

@@ -491,7 +491,6 @@ The names content may use for executable functions are listed once, in
 | `RESOLVERS` | verbs: `world, episode -> Outcome` |
 | `TRUTHS` | fact kinds: `world, key -> Option<i32>` |
 | `VIEW_SELECTORS`, `VIEW_PREDICATES` | offer storylets: roles and `require`, read from the actor's own view only |
-| `OBSERVE_PREDICATES` | observe storylets: patterns recognised over the chronicle |
 | `MAX_INTENTION_STEPS` (8) | the most steps one intention may hold after sub-methods expand |
 
 The pack stores **names**. The simulation implements every name in the list and
@@ -594,10 +593,10 @@ for other behavior and adds no per-agent state.
   `dry-days-to-clear` is positive. A scale has 1 to 8 rungs in strictly ascending
   order. An unknown condition named by `then` or `without` is reported as an
   unknown person condition, apart from the goal conditions of the registry (§4).
-- Storylets declare a `kind`; every role is reachable from the anchor through an
-  indexed relation; offer storylets reference only view-level predicates (never
-  truth) and carry an offer verb; observe storylets only record a match, anchored
-  on a chronicle kind; at most 4 roles including the anchor.
+- A world storylet is an offer (`kind "offer"`): every role is reachable from the
+  deciding person through an indexed relation, it references only view-level
+  predicates (never truth), and it carries an offer verb; at most 4 people in all.
+  Observe patterns are authored in the story pack ([STORY.md](STORY.md)).
 
 ## 7. The compiled pack
 

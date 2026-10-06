@@ -1,0 +1,409 @@
+//! Finds every match of a program in a chronicle, starting each pattern at the events
+//! that could complete it and binding its earlier stages backwards.
+
+use std::collections::{BTreeMap, BTreeSet};
+use a2_base::ids::EventId;
+use serde::Serialize;
+use crate::{StoryError, build::{Access, Bind, CAUSE_DEPTH, Expr, Op, Path, Pattern, Program, Stage, Tally, Type}, model::*};
+
+type Env = Vec<Option<Value>>;
+const UNBOUND: u32 = u32::MAX;
+
+/// A checked chronicle. Events are in chronicle order (time, then id), so a position in
+/// `events` orders two events and every list below is ascending.
+struct Index<'a> {
+    events: &'a [Event],
+    ids: Vec<(EventId, u32)>,
+    by_kind: Vec<Vec<u32>>,
+    keyed: BTreeMap<(KindId, Access), BTreeMap<Value, Vec<u32>>>,
+}
+
+fn read(event: &Event, access: Access) -> Option<Value> {
+    match access {
+        Access::Event => Some(Value::Event(event.id)),
+        Access::Time => i32::try_from(event.time.0).ok().map(Value::Number),
+        Access::Place => Some(Value::Entity(event.place)),
+        Access::Slot(slot) => event.values[usize::from(slot)].clone(),
+        Access::Part(slot, part) => match &event.values[usize::from(slot)] { Some(Value::Fact(parts)) => parts.get(usize::from(part)).cloned(), _ => None },
+    }
+}
+
+fn fits(value: &Value, value_type: Type) -> bool {
+    match (value, value_type) {
+        (Value::Number(_), Type::Number) => true,
+        (Value::Entity(entity), Type::Id(domain)) => entity.domain == domain,
+        (Value::Fact(parts), Type::Fact) => matches!(parts.first(), Some(Value::Entity(_))) && parts.len() <= 3,
+        (Value::Group(members), Type::Group(domain, max)) => members.len() <= usize::from(max) && members.iter().all(|member| member.domain == domain) && members.windows(2).all(|pair| pair[0] < pair[1]),
+        _ => false,
+    }
+}
+
+impl<'a> Index<'a> {
+    fn build(program: &Program, events: &'a [Event]) -> Result<Self, StoryError> {
+        let mut lookups = vec![Vec::new(); program.schemas.len()];
+        for (kind, access) in &program.lookups { lookups[usize::from(kind.0)].push(*access); }
+        let mut index = Self { events, ids: Vec::with_capacity(events.len()), by_kind: vec![Vec::new(); program.schemas.len()], keyed: BTreeMap::new() };
+        let mut seen = BTreeMap::new();
+        for (position, event) in events.iter().enumerate() {
+            let at = u32::try_from(position).map_err(|_| StoryError("the chronicle has too many events".into()))?;
+            let wrong = |what: String| StoryError(format!("event {} {what}", event.id.0));
+            let schema = program.schemas.get(usize::from(event.kind.0)).ok_or_else(|| wrong("is of an unknown chronicle kind".into()))?;
+            if position > 0 && (events[position - 1].time, events[position - 1].id) >= (event.time, event.id) { return Err(wrong("is not in chronicle order".into())); }
+            if event.values.len() != schema.fields.len() { return Err(wrong(format!("does not give the fields of `{}`", schema.name))); }
+            for (value, (name, value_type, optional)) in event.values.iter().zip(&schema.fields) {
+                match value {
+                    None if !optional => return Err(wrong(format!("lacks `{name}`, which `{}` requires", schema.name))),
+                    Some(value) if !fits(value, *value_type) => return Err(wrong(format!("gives `{name}` a value of the wrong type for `{}`", schema.name))),
+                    _ => {}
+                }
+            }
+            if !schema.caused && !event.causes.is_empty() { return Err(wrong(format!("records causes, and `{}` declares none", schema.name))); }
+            // Only events already seen are earlier, so this is also the check that a cause is.
+            if let Some(cause) = event.causes.iter().find(|cause| !seen.contains_key(*cause)) { return Err(wrong(format!("names event {} as a cause, which is not an earlier event", cause.0))); }
+            if seen.insert(event.id, at).is_some() { return Err(wrong("occurs more than once".into())); }
+            index.by_kind[usize::from(event.kind.0)].push(at);
+            for access in &lookups[usize::from(event.kind.0)] {
+                let keys = match read(event, *access) { Some(Value::Group(members)) => members.into_iter().map(Value::Entity).collect(), Some(value) => vec![value], None => Vec::new() };
+                for key in keys { index.keyed.entry((event.kind, *access)).or_default().entry(key).or_default().push(at); }
+            }
+        }
+        index.ids = seen.into_iter().collect();
+        Ok(index)
+    }
+
+    fn position(&self, id: EventId) -> u32 { self.ids[self.ids.binary_search_by_key(&id, |(known, _)| *known).expect("a recorded cause is an event of the chronicle")].1 }
+    fn event(&self, at: u32) -> &'a Event { &self.events[at as usize] }
+
+    fn field(&self, stage: &Stage, field: usize, event: &Event) -> Option<Value> {
+        let accesses = &stage.fields[field].2;
+        read(event, accesses[stage.kinds.iter().position(|kind| *kind == event.kind).unwrap_or(0)])
+    }
+
+    /// Every event a chain of at most `CAUSE_DEPTH` direct causes leads back to, latest first.
+    fn ancestors(&self, at: u32) -> Vec<u32> {
+        let mut found = BTreeSet::new();
+        let mut frontier = vec![at];
+        for _ in 0..CAUSE_DEPTH {
+            let mut next = Vec::new();
+            for event in frontier { for cause in &self.event(event).causes { let cause = self.position(*cause); if found.insert(cause) { next.push(cause); } } }
+            if next.is_empty() { break; }
+            frontier = next;
+        }
+        found.into_iter().rev().collect()
+    }
+
+    /// The events of a stage's kinds that hold `key` where its lookup reads, between two
+    /// positions, both excluded.
+    fn keyed(&self, stage: &Stage, field: usize, key: &Value, after: Option<u32>, before: u32) -> Vec<u32> {
+        let mut found = Vec::new();
+        for (kind, access) in stage.kinds.iter().zip(&stage.fields[field].2) {
+            let Some(events) = self.keyed.get(&(*kind, *access)).and_then(|values| values.get(key)) else { continue; };
+            let from = after.map_or(0, |after| events.partition_point(|event| *event <= after));
+            found.extend_from_slice(&events[from..events.partition_point(|event| *event < before)]);
+        }
+        if stage.kinds.len() > 1 { found.sort_unstable(); }
+        found
+    }
+}
+
+/// The answer of `why_not` for one event that could have completed a pattern.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+pub struct WhyNot { pub event: EventId, pub matched: bool, pub stopped_at: Option<String>, pub nearest: Option<EventId>, pub detail: String }
+
+/// Where a search for one trigger got furthest before it failed.
+struct Trace { depth: usize, stopped_at: String, nearest: Option<EventId>, detail: String }
+
+struct Instance { env: Env, events: Vec<u32> }
+
+struct Search<'a> {
+    program: &'a Program,
+    pattern: &'a Pattern,
+    index: &'a Index<'a>,
+    diagnose: bool,
+    trace: Option<Trace>,
+}
+
+fn set(env: &mut Env, variable: usize, value: Value) -> bool {
+    match &env[variable] { Some(held) => *held == value, None => { env[variable] = Some(value); true } }
+}
+
+/// Assigns distinct members to the variables in ascending order, as one cast however they stood.
+fn choose(members: &[EntityId], variables: &[usize], env: Env, out: &mut Vec<Env>) {
+    let Some((first, rest)) = variables.split_first() else { out.push(env); return; };
+    for at in 0..(members.len() + 1).saturating_sub(variables.len()) {
+        let mut next = env.clone();
+        if set(&mut next, *first, Value::Entity(members[at])) { choose(&members[at + 1..], rest, next, out); }
+    }
+}
+
+impl<'a> Search<'a> {
+    fn note(&mut self, depth: usize, stopped_at: &str, nearest: Option<u32>, detail: impl FnOnce() -> String) {
+        if self.diagnose && self.trace.as_ref().is_none_or(|trace| depth > trace.depth) {
+            self.trace = Some(Trace { depth, stopped_at: stopped_at.to_owned(), nearest: nearest.map(|at| self.index.event(at).id), detail: detail() });
+        }
+    }
+
+    /// Every environment in which one binding holds of an event. A group gives one for
+    /// each choice of members; anything else at most one.
+    fn apply(&self, stage: &Stage, bind: &Bind, event: &Event, envs: Vec<Env>) -> Vec<Env> {
+        let Some(value) = self.index.field(stage, bind.field, event) else { return Vec::new(); };
+        let mut out = Vec::new();
+        match value {
+            Value::Group(members) => for mut env in envs {
+                match (bind.vars.as_slice(), bind.vars.first().and_then(|variable| env[*variable].clone())) {
+                    ([_], Some(Value::Entity(held))) => if members.binary_search(&held).is_ok() { out.push(env); },
+                    ([variable], None) => for member in &members { let mut next = env.clone(); next[*variable] = Some(Value::Entity(*member)); out.push(next); },
+                    ([_], Some(_)) => {}
+                    _ => choose(&members, &bind.vars, std::mem::take(&mut env), &mut out),
+                }
+            },
+            Value::Fact(parts) => {
+                let variables = bind.parts.expect("a fact binding has its part variables");
+                for mut env in envs {
+                    let whole = set(&mut env, bind.vars[0], Value::Fact(parts.clone()));
+                    // A part the fact lacks cannot equal anything already bound.
+                    let each = (0..3).all(|part| match parts.get(part) { Some(value) => set(&mut env, variables[part], value.clone()), None => env[variables[part]].is_none() });
+                    if whole && each { out.push(env); }
+                }
+            }
+            value => for mut env in envs { if set(&mut env, bind.vars[0], value.clone()) { out.push(env); } },
+        }
+        out
+    }
+
+    /// The value of a filter's expression, or nothing where it reads what an event lacks.
+    fn value(&self, expr: &Expr, env: &Env, bound: &[u32], trying: Option<(&Stage, &Event)>) -> Option<Value> {
+        let truth = |expr: &Expr| match self.value(expr, env, bound, trying)? { Value::Bool(value) => Some(value), _ => None };
+        Some(match expr {
+            Expr::Const(value) => value.clone(),
+            Expr::Var(variable) => env[*variable].clone()?,
+            Expr::Field { stage: Some(stage), field } => self.index.field(&self.pattern.stages[*stage], *field, self.index.event(bound[*stage]))?,
+            Expr::Field { stage: None, field } => { let (stage, event) = trying?; self.index.field(stage, *field, event)? }
+            Expr::Compare(op, left, right) => {
+                let (left, right) = (self.value(left, env, bound, trying)?, self.value(right, env, bound, trying)?);
+                Value::Bool(match op {
+                    Op::Eq => left == right,
+                    Op::Ne => left != right,
+                    _ => { let (Value::Number(left), Value::Number(right)) = (left, right) else { return None; }; match op { Op::Lt => left < right, Op::Le => left <= right, Op::Ge => left >= right, _ => left > right } }
+                })
+            }
+            Expr::And(parts) => { let mut all = true; for part in parts { all &= truth(part)?; } Value::Bool(all) }
+            Expr::Or(parts) => { let mut any = false; for part in parts { any |= truth(part)?; } Value::Bool(any) }
+            Expr::Not(part) => Value::Bool(!truth(part)?),
+            Expr::In(table, part) => Value::Bool(self.program.tables[*table].binary_search(&self.value(part, env, bound, trying)?).is_ok()),
+        })
+    }
+
+    /// The events that could be stage `at`, latest first.
+    fn candidates(&self, at: usize, env: &Env, bound: &[u32]) -> Vec<u32> {
+        let stage = &self.pattern.stages[at];
+        let before = bound[at + 1];
+        let mut found = match &stage.path {
+            Path::Trigger => unreachable!("only the last stage is a trigger"),
+            Path::DirectCauses(later) => { let mut causes: Vec<_> = self.index.event(bound[*later]).causes.iter().map(|cause| self.index.position(*cause)).collect(); causes.sort_unstable(); causes }
+            Path::Ancestors(later) => { let mut causes = self.index.ancestors(bound[*later]); causes.reverse(); causes }
+            Path::Lookup { field, var } => env[*var].as_ref().map_or_else(Vec::new, |key| self.index.keyed(stage, *field, key, None, before)),
+        };
+        found.retain(|event| *event < before && (stage.kinds.is_empty() || stage.kinds.contains(&self.index.event(*event).kind)));
+        found.reverse();
+        found
+    }
+
+    /// Tries one event as stage `at`, and through it every earlier stage. Says whether
+    /// any instance was completed.
+    fn stage(&mut self, at: usize, event: u32, env: &Env, bound: &mut [u32], out: &mut Vec<Instance>) -> bool {
+        let (pattern, index) = (self.pattern, self.index);
+        let (stage, depth) = (&pattern.stages[at], pattern.stages.len() - at);
+        for link in &stage.links {
+            let (earlier, later) = (index.event(event), index.event(bound[link.later]));
+            let gap = later.time.0 - earlier.time.0;
+            let holds = match link.kind {
+                LinkKind::After => gap >= link.minutes,
+                LinkKind::Within => gap <= link.minutes,
+                LinkKind::DirectlyBecause => later.causes.contains(&earlier.id),
+                // The stage's own candidates already come from that chain.
+                LinkKind::Because => matches!(stage.path, Path::Ancestors(found) if found == link.later) || index.ancestors(bound[link.later]).contains(&event),
+            };
+            if !holds {
+                self.note(depth, &stage.name, Some(event), || match link.kind {
+                    LinkKind::After => format!("is less than {} minutes before {}", link.minutes, pattern.stages[link.later].name),
+                    LinkKind::Within => format!("is more than {} minutes before {}", link.minutes, pattern.stages[link.later].name),
+                    _ => format!("is not a recorded cause of {}", pattern.stages[link.later].name),
+                });
+                return false;
+            }
+        }
+        let mut envs = vec![env.clone()];
+        for bind in &stage.binds {
+            envs = self.apply(stage, bind, index.event(event), envs);
+            if envs.is_empty() { self.note(depth, &stage.name, Some(event), || format!("{} is not {}", stage.fields[bind.field].0, bind.vars.iter().map(|variable| pattern.variables[*variable].as_str()).collect::<Vec<_>>().join(", "))); return false; }
+        }
+        bound[at] = event;
+        let mut found = false;
+        'envs: for env in envs {
+            for filter in &stage.decides {
+                let filter = &pattern.filters[*filter];
+                if self.value(&filter.expr, &env, bound, None) != Some(Value::Bool(true)) { self.note(depth, &pattern.stages[filter.stage].name, Some(bound[filter.stage]), || format!("where {}", filter.source)); continue 'envs; }
+            }
+            if at == 0 { found |= self.complete(&env, bound, out); continue; }
+            let candidates = self.candidates(at - 1, &env, bound);
+            if candidates.is_empty() { self.note(depth + 1, &pattern.stages[at - 1].name, None, || "no candidate".to_owned()); }
+            for candidate in candidates {
+                // Once the identity is fixed, the latest earlier events that complete it are the match.
+                if self.stage(at - 1, candidate, &env, bound, out) { found = true; if pattern.stages[at - 1].settled { break; } }
+            }
+        }
+        bound[at] = UNBOUND;
+        found
+    }
+
+    fn complete(&mut self, env: &Env, bound: &[u32], out: &mut Vec<Instance>) -> bool {
+        let (pattern, index) = (self.pattern, self.index);
+        for negative in &pattern.negatives {
+            let Path::Lookup { field, var } = &negative.stage.path else { unreachable!("a negative stage is looked up") };
+            let Some(key) = &env[*var] else { continue; };
+            let happened = index.keyed(&negative.stage, *field, key, Some(bound[negative.between[0]]), bound[negative.between[1]]).into_iter().find(|candidate| {
+                let event = index.event(*candidate);
+                let mut envs = vec![env.clone()];
+                for bind in &negative.stage.binds { envs = self.apply(&negative.stage, bind, event, envs); }
+                envs.iter().any(|env| negative.filters.iter().all(|filter| self.value(filter, env, bound, Some((&negative.stage, event))) == Some(Value::Bool(true))))
+            });
+            if let Some(happened) = happened {
+                self.note(pattern.stages.len() + 1, &format!("unless {}", negative.stage.name), Some(happened), || format!("happened between {} and {}", pattern.stages[negative.between[0]].name, pattern.stages[negative.between[1]].name));
+                return false;
+            }
+        }
+        // A cast member read as a domain is one only where the value turned out to be of it.
+        if pattern.cast.iter().any(|(variable, domain)| domain.is_some_and(|domain| !matches!(&env[*variable], Some(Value::Entity(entity)) if entity.domain == domain))) { return false; }
+        out.push(Instance { env: env.clone(), events: bound.to_vec() });
+        true
+    }
+
+    /// Every instance of the pattern in chronicle order of its trigger, one for each
+    /// identity a trigger gives, with `given` bound beforehand.
+    fn instances(&mut self, given: &Env, mut each: impl FnMut(u32, Option<Trace>)) -> Vec<Instance> {
+        let pattern = self.pattern;
+        let trigger = pattern.stages.len() - 1;
+        let mut triggers: Vec<u32> = pattern.stages[trigger].kinds.iter().flat_map(|kind| self.index.by_kind[usize::from(kind.0)].iter().copied()).collect();
+        triggers.sort_unstable();
+        let mut all = Vec::new();
+        for event in triggers {
+            let mut found = Vec::new();
+            self.trace = None;
+            self.stage(trigger, event, given, &mut vec![UNBOUND; pattern.stages.len()], &mut found);
+            each(event, self.trace.take());
+            // Stable, so of two bindings with one identity the one found first, from the latest events, is kept.
+            found.sort_by_cached_key(|instance| identity(pattern, &instance.env));
+            found.dedup_by_key(|instance| identity(pattern, &instance.env));
+            all.extend(found);
+        }
+        all
+    }
+}
+
+fn identity(pattern: &Pattern, env: &Env) -> Vec<Value> {
+    let variables: Vec<usize> = match &pattern.tally { Some(tally) => tally.per.iter().copied().chain(tally.distinct).collect(), None => pattern.cast.iter().map(|(variable, _)| *variable).collect() };
+    variables.into_iter().map(|variable| env[variable].clone().expect("an instance binds its identity")).collect()
+}
+
+/// How far one trigger brought its tally's key.
+enum Progress { Counted(usize), Latched(u32) }
+
+/// Folds instances into a tally. A key matches once, at the instance that first brings
+/// it to the threshold, and rests on the trigger events counted there.
+fn tally(pattern: &Pattern, tally: &Tally, number: u16, index: &Index<'_>, instances: Vec<Instance>, progress: &mut BTreeMap<u32, Progress>) -> Vec<StoryMatch> {
+    struct Counted { value: Option<Value>, trigger: u32 }
+    let mut buckets = BTreeMap::<Vec<Value>, Vec<Counted>>::new();
+    let mut latched = BTreeMap::<Vec<Value>, u32>::new();
+    let mut matches = Vec::new();
+    for instance in instances {
+        let trigger = *instance.events.last().expect("an instance has its trigger");
+        let key: Vec<Value> = tally.per.iter().map(|variable| instance.env[*variable].clone().expect("an instance binds its key")).collect();
+        if let Some(at) = latched.get(&key) { progress.insert(trigger, Progress::Latched(*at)); continue; }
+        let bucket = buckets.entry(key.clone()).or_default();
+        let time = index.event(trigger).time.0;
+        if let Some(span) = tally.span_minutes { bucket.retain(|counted| time - index.event(counted.trigger).time.0 <= span); }
+        let value = tally.distinct.map(|variable| instance.env[variable].clone().expect("an instance binds what it counts"));
+        match bucket.iter_mut().find(|counted| value.is_some() && counted.value == value) {
+            // Under a span it is each value's latest contribution that counts.
+            Some(counted) => if tally.span_minutes.is_some() { counted.trigger = trigger; },
+            None => bucket.push(Counted { value, trigger }),
+        }
+        progress.insert(trigger, Progress::Counted(bucket.len()));
+        if bucket.len() < tally.at_least { continue; }
+        let mut evidence: Vec<u32> = bucket.iter().map(|counted| counted.trigger).collect();
+        // One event may be counted for several values, and is cited once.
+        evidence.sort_unstable();
+        evidence.dedup();
+        let values = instance.env.iter().enumerate().map(|(variable, value)| value.clone().filter(|_| tally.per.contains(&variable))).collect();
+        matches.push(StoryMatch { pattern: number, cast: pattern.cast.iter().map(|(variable, _)| instance.env[*variable].clone().expect("the cast is part of the key")).collect(), values,
+            completed: index.event(trigger).id, evidence: evidence.into_iter().map(|event| index.event(event).id).collect(), repeat: false });
+        latched.insert(key, trigger);
+    }
+    matches
+}
+
+fn matches_of(program: &Program, number: u16, index: &Index<'_>, instances: Vec<Instance>, progress: &mut BTreeMap<u32, Progress>) -> Vec<StoryMatch> {
+    let pattern = &program.patterns[usize::from(number)];
+    if let Some(counted) = &pattern.tally { return tally(pattern, counted, number, index, instances, progress); }
+    instances.into_iter().map(|instance| StoryMatch {
+        pattern: number, cast: identity(pattern, &instance.env), completed: index.event(*instance.events.last().expect("an instance has its trigger")).id,
+        evidence: instance.events.iter().map(|event| index.event(*event).id).collect(), values: instance.env, repeat: false,
+    }).collect()
+}
+
+/// Rebuilds every match from a whole chronicle. Events must be in chronicle order, each
+/// must satisfy its kind's schema, and a cause must be an earlier event. Matches are
+/// ordered by completing event, then storylet, then cast.
+pub fn recognise(program: &Program, events: &[Event]) -> Result<Vec<StoryMatch>, StoryError> {
+    let index = Index::build(program, events)?;
+    let mut matches = Vec::new();
+    for (number, pattern) in program.patterns.iter().enumerate() {
+        let mut search = Search { program, pattern, index: &index, diagnose: false, trace: None };
+        let instances = search.instances(&vec![None; pattern.variables.len()], |_, _| {});
+        matches.extend(matches_of(program, number as u16, &index, instances, &mut BTreeMap::new()));
+    }
+    matches.sort_by_cached_key(|matched| (index.position(matched.completed), matched.pattern, matched.cast.clone()));
+    // A match is a repeat when one of the same identity that was not itself a repeat
+    // completed less than the storylet's cooldown before it.
+    let mut told = BTreeMap::<(u16, Vec<Value>), u32>::new();
+    for matched in &mut matches {
+        let time = index.event(index.position(matched.completed)).time.0;
+        let key = (matched.pattern, matched.cast.clone());
+        matched.repeat = told.get(&key).is_some_and(|last| time - last < program.definition.patterns[usize::from(matched.pattern)].cooldown_minutes);
+        if !matched.repeat { told.insert(key, time); }
+    }
+    Ok(matches)
+}
+
+impl Program {
+    /// Answers, for every event that could have completed a storylet under the given
+    /// bindings, whether it did, or else the clause that stopped it where the search got
+    /// furthest and the candidate that came nearest.
+    pub fn why_not(&self, name: &str, events: &[Event], bindings: &BTreeMap<String, Value>) -> Result<Vec<WhyNot>, StoryError> {
+        let number = self.pattern_id(name).ok_or_else(|| StoryError(format!("unknown storylet `{name}`")))?;
+        let pattern = &self.patterns[usize::from(number)];
+        let mut given = vec![None; pattern.variables.len()];
+        for (variable, value) in bindings {
+            let at = pattern.variables.iter().position(|known| known == variable).ok_or_else(|| StoryError(format!("storylet `{name}` has no variable `{variable}`")))?;
+            given[at] = Some(value.clone());
+        }
+        let index = Index::build(self, events)?;
+        let mut search = Search { program: self, pattern, index: &index, diagnose: true, trace: None };
+        let mut traces = Vec::new();
+        let instances = search.instances(&given, |event, trace| traces.push((event, trace)));
+        let mut progress = BTreeMap::new();
+        let matched: BTreeSet<EventId> = matches_of(self, number, &index, instances, &mut progress).into_iter().map(|matched| matched.completed).collect();
+        let source = &self.definition.patterns[usize::from(number)];
+        Ok(traces.into_iter().map(|(at, trace)| {
+            let event = index.event(at).id;
+            if matched.contains(&event) { return WhyNot { event, matched: true, stopped_at: None, nearest: None, detail: "matched".into() }; }
+            match (progress.get(&at), trace) {
+                (Some(Progress::Latched(first)), _) => WhyNot { event, matched: false, stopped_at: Some("tally".into()), nearest: Some(index.event(*first).id), detail: "its key had already matched".into() },
+                (Some(Progress::Counted(count)), _) => { let tally = source.tally.as_ref().expect("only a tally counts"); WhyNot { event, matched: false, stopped_at: Some("tally".into()), nearest: None, detail: format!("{count} of {} {}", tally.at_least, if tally.distinct.is_some() { "distinct" } else { "instances" }) } }
+                (None, Some(trace)) => WhyNot { event, matched: false, stopped_at: Some(trace.stopped_at), nearest: trace.nearest, detail: trace.detail },
+                (None, None) => WhyNot { event, matched: false, stopped_at: None, nearest: None, detail: "its cast is not what the storylet reads it as".into() },
+            }
+        }).collect())
+    }
+}

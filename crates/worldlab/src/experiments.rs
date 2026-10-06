@@ -91,7 +91,7 @@ fn value(row:&BatchRow,name:&str)->Option<i64> {
     if boss.is_some_and(|boss|i64::from(boss)>=bosses) {return None;}
     match count {Count::Attempts|Count::Passed|Count::Refused=>Some(0)}
 }
-fn timing_metric(name:&str)->bool {name=="elapsed_micros"||name=="decisions_per_second"||name.starts_with("ns_per_")||name.ends_with(".elapsed_nanos")||name.ends_with(".exclusive_nanos")||name.ends_with(".ns_per_invocation")}
+fn timing_metric(name:&str)->bool {name=="elapsed_micros"||name=="story.recognition_micros"||name=="decisions_per_second"||name.starts_with("ns_per_")||name.ends_with(".elapsed_nanos")||name.ends_with(".exclusive_nanos")||name.ends_with(".ns_per_invocation")}
 fn outcome(name:&str)->bool {name=="deaths"||name=="day"||name.starts_with("clear_day")||name.ends_with(".fallen_day")}
 fn rate(name:&str)->bool {name.starts_with("funnel.")&&name.ends_with("_permille")}
 /// Scale the measured bootstrap half-width by the square root of the pair count.
@@ -163,7 +163,8 @@ fn prepare(options:&RunOptions)->Result<PathBuf> {
 fn measured(seeds:&[u64],options:&RunOptions,content:&Arc<Content>,battle:&BattleRules,root:&Path)->Result<Vec<BatchRow>> {
     content.validate_runtime_cache()?;content.validate_runtime()?;a2_cardinal::battle::check_bridge(content,&battle.pack)?;
     let mut options=options.clone();options.output=Some(root.to_owned());
-    let rows=batch_kernel(seeds,&options,content,battle)?;write_batch_metrics(root,&rows)?;
+    let story=compile_story(&options,content)?;
+    let rows=batch_kernel(seeds,&options,content,battle,&story)?;write_batch_metrics(root,&rows)?;
     for row in &rows {if let Some(error)=&row.invariant_error {return Err(format!("experiment {} seed {} violates an invariant: {error}",root.display(),row.seed).into());}}
     Ok(rows)
 }
@@ -278,8 +279,8 @@ mod tests {
     #[test]
     fn an_empty_ablation_preserves_the_pack_and_the_batchs_semantic_results() {
         let (content,battle)=packs();let unchanged=without(content,&[]).unwrap();assert_eq!(unchanged.to_bytes(),content.to_bytes());
-        let options=RunOptions {players:Some(3),day_cap:1,..Default::default()};
-        let whole=batch_kernel(&[1,2,3],&options,content,battle).unwrap();let neutral=batch_kernel(&[1,2,3],&options,&unchanged,battle).unwrap();
+        let options=options();let story=compile_story(&options,content).unwrap();
+        let whole=batch_kernel(&[1,2,3],&options,content,battle,&story).unwrap();let neutral=batch_kernel(&[1,2,3],&options,&unchanged,battle,&story).unwrap();
         assert!(whole.iter().chain(&neutral).all(|row|row.invariant_error.is_none()));
         assert_eq!(whole.iter().map(|row|(&row.final_hash,&row.patterns,&row.invariant_error)).collect::<Vec<_>>(),neutral.iter().map(|row|(&row.final_hash,&row.patterns,&row.invariant_error)).collect::<Vec<_>>());
         assert!(paired(&whole,&neutral,false).unwrap().iter().all(|effect|effect.difference==0&&effect.interval==(0,0)));

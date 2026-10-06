@@ -32,12 +32,13 @@ fn climb()->&'static (SavedRun,String) {
         world.bosses[boss.index()].fallen=Some((world.time,by));
         world.floors[1].opened=Some(a2_sim::state::Opening {at:world.time,by:Some(by)});
         let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
-        world.chronicle.push(ChronicleEvent {id,time:world.time,kind:content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").unwrap().id,actors:vec![by],location:content.bosses[boss.index()].location,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0),expedition:None});
+        world.chronicle.push(ChronicleEvent {id,time:world.time,kind:content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").unwrap().id,actors:vec![by],location:content.bosses[boss.index()].location,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0),expedition:None,fact:None,second:None});
         world.validate_invariants().unwrap();
         let first=crate::storage::FloorSnapshot {floor:1,boss,time:world.time,world:world.clone()};
         world.run_until(SimTime(8*1440));
         let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
-        let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:world.content.as_ref().clone(),battle:pack.clone(),text:text.clone(),world,inputs:vec![],floors:vec![first]};
+        let content=world.content.as_ref().clone();let (story,story_program,recognised)=story_runtime(&content,&world);
+        let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),story,story_program,recognised,world,inputs:vec![],floors:vec![first]};
         let html=render(&saved);
         (saved,html)
     })
@@ -53,6 +54,13 @@ fn battle()->&'static (a2_battle::BattlePack,a2_battle_text::NarrationPack) {
         (pack,text)
     })
 }
+fn story_runtime(content:&a2_content::Content,world:&World)->(a2_story::StoryPack,a2_story::Program,a2_analysis::stories::Recognised) {
+    let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+    let story=a2_cardinal::story::compile(&root,&[],content).unwrap();
+    let program=story.program().unwrap();
+    let recognised=a2_analysis::stories::Recognised::of(&program,world,content).unwrap();
+    (story,program,recognised)
+}
 fn fixture()->SavedRun {
     static FIXTURE:std::sync::OnceLock<SavedRun>=std::sync::OnceLock::new();
     FIXTURE.get_or_init(make_fixture).clone()
@@ -67,7 +75,8 @@ fn make_fixture()->SavedRun {
     let (pack,text)=(&first.battle,&first.text);
     let mut world=World::new(&content,pack,1);world.chronicle.clear();world.time=SimTime(14400);world.ended=Some(EndReason::Stalled);
     let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:10,end_reason:"Stalled".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
-    SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),world,inputs:vec![],floors:vec![]}
+    let (story,story_program,recognised)=story_runtime(&content,&world);
+    SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),story,story_program,recognised,world,inputs:vec![],floors:vec![]}
 }
 /// Recorded fights from a fixed eight-day corpus, reused without rerunning decisions.
 fn corpus(seed:u64)->&'static World {
@@ -77,9 +86,12 @@ fn corpus(seed:u64)->&'static World {
         world.run_until(SimTime(8*1440));world
     })
 }
+/// Reads the run's chronicle for stories again, after a test has written events into it.
+/// The events must then be ones a world could record, each with what its kind requires.
+fn recognise_again(saved:&mut SavedRun) {saved.recognised=a2_analysis::stories::Recognised::of(&saved.story_program,&saved.world,&saved.content).unwrap();}
 fn event(saved:&mut SavedRun,name:&str,actors:Vec<PlayerId>,time:u32)->EventId {
     let id=EventId(saved.world.chronicle.len() as u32);
-    saved.world.chronicle.push(ChronicleEvent {id,time:SimTime(time),kind:saved.content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors,location:saved.content.population.start,reasons:vec![],item:None,commitment:None,value:0,expedition:None});id
+    saved.world.chronicle.push(ChronicleEvent {id,time:SimTime(time),kind:saved.content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors,location:saved.content.population.start,reasons:vec![],item:None,commitment:None,value:0,expedition:None,fact:None,second:None});id
 }
 /// An encounter the run kept: the first two players, the first hurt, against two hill wolves.
 fn kept_fight(saved:&SavedRun,events:Vec<EventId>)->FightRecord {
@@ -270,7 +282,7 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     assert!(!sheet_in(&library,"p1").contains("<h3>Notable works</h3>"));
     // The page lists it after its chapters and names the section in its guide.
     let scores=history::significance_scores(&saved.world,&saved.content);
-    let page=html(&saved,&[],"Stalled",&scores,&[]);
+    let page=html(&saved,&[],"Stalled",&scores);
     assert!(page.contains("<section id=\"works\" class=\"works\">")&&page.contains("<a href=\"#works\" data-chapter=\"works\">Notable works</a>"));
 }
 #[test]
@@ -320,14 +332,15 @@ fn a_work_is_told_in_the_chronicles_own_words_with_what_it_names_as_links() {
     let content=crate::test_support::content();let (pack,text)=battle();
     let mut told=0;
     for seed in [1,2] {
-        let run=SavedRun {decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),world:corpus(seed).clone(),inputs:vec![],floors:vec![]};
+        let world=corpus(seed).clone();let (story,story_program,recognised)=story_runtime(&content,&world);
+        let run=SavedRun {decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),story,story_program,recognised,world,inputs:vec![],floors:vec![]};
         let ctx=context(&run);
         for work in a2_analysis::works::notable(&run.world,&run.content) {
             for id in std::iter::once(work.event).chain(work.story.iter().copied()) {
                 let recorded=&run.world.chronicle[id.index()];
                 // A death in another story is said plainly, and a trade by what it came to.
                 if matches!(run.content.chronicle_kinds[recorded.kind.index()].name.as_str(),"death"|"fair-trade") {continue;}
-                let plain=escape(&history::sentence(&run.world,&run.content,recorded,&[])).replace(" ()","");
+                let plain=escape(&history::sentence(&run.world,recorded,&[])).replace(" ()","");
                 let linked=ctx.told_event(recorded);
                 assert_eq!(unlinked(&linked),plain,"seed {seed} event {}",id.0);
                 assert!(recorded.actors.is_empty()||linked.contains("data-kind=\"player\""),"{linked}");
@@ -389,7 +402,7 @@ fn chapter_fight_chips_deduplicate_across_paragraphs_without_receipt_ids() {
     chapter.add("The party entered the arena.".into(),[attempt]);
     chapter.add("The party withdrew.".into(),[attempt]);
     let scores=history::significance_scores(&saved.world,&saved.content);
-    let html=html(&saved,&[chapter],"Stalled",&scores,&[]);
+    let html=html(&saved,&[chapter],"Stalled",&scores);
     let chapter=html.split("<section id=\"chapter-0\">").nth(1).unwrap().split("</section>").next().unwrap();
     assert_eq!(chapter.matches("class=\"chip\"").count(),1);
     assert!(!chapter.contains("event-0")&&!chapter.contains("recorded event #0"));
@@ -613,18 +626,24 @@ fn the_design_system_adapts_to_color_scheme_motion_and_print() {
 fn recurring_group_narrative_has_real_joint_hunts_and_deduplicated_cast() {
     let mut saved=fixture();
     for time in 1..=5 {event(&mut saved,"party-hunt",vec![PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3)],time);}
+    recognise_again(&mut saved);
     let html=render(&saved);
+    // Four people are four trios, and the history tells the shape once.
     assert_eq!(html.matches("A recurring hunting group").count(),1);
-    assert!(html.contains("five joint hunts"));
+    assert!(html.contains("they had hunted together five times"));
     assert!(!html.contains("id=\"event-4\""));
 }
 #[test]
 fn betrayal_requires_recorded_causal_evidence_not_adjacent_events() {
     let mut saved=fixture();
-    let broken=event(&mut saved,"commitment-broken",vec![PlayerId(1),PlayerId(0)],10);
-    let refusal=event(&mut saved,"commitment-refused",vec![PlayerId(0),PlayerId(1)],20);
+    let promised=|saved:&mut SavedRun,name:&str,actors:[u32;2],time:u32,promise:u32|{let id=event(saved,name,actors.map(PlayerId).to_vec(),time);saved.world.chronicle[id.index()].commitment=Some(a2_base::ids::CommitmentId(promise));id};
+    promised(&mut saved,"commitment-proposed",[1,0],5,0);
+    let broken=promised(&mut saved,"commitment-broken",[1,0],10,0);
+    let refusal=promised(&mut saved,"commitment-refused",[0,1],20,1);
+    recognise_again(&mut saved);
     assert!(!render(&saved).contains("earlier broken promise"));
     saved.world.chronicle[refusal.index()].reasons.push(a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(broken),weight:-500});
+    recognise_again(&mut saved);
     assert!(render(&saved).contains("earlier broken promise"));
 }
 
@@ -646,7 +665,8 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
         world.validate_invariants().unwrap();
         assert!(world.fights.len()>=10,"seed {seed} kept only {} fights",world.fights.len());
         let meta=RunMeta {format:RUN_FORMAT,seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
-        let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),world,inputs:vec![],floors:vec![]};
+        let (story,story_program,recognised)=story_runtime(&content,&world);
+        let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),story,story_program,recognised,world,inputs:vec![],floors:vec![]};
         let ctx=context(&saved);
         // What the tellings recall from before each fight is in the dossier, or this fails naming the sentence.
         let recollection=a2_analysis::fights::recollection(&saved.world,&saved.content,text).unwrap();
@@ -1223,7 +1243,8 @@ fn a_real_runs_report_says_quantities_in_words_outside_its_calculation_views() {
     let content=crate::test_support::content();let (pack,text)=battle();
     let mut world=corpus(3).clone();
     // Someone the standings name, alive and practiced at a slotted skill, so their sheet is in the page.
-    let run=SavedRun {decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),world:world.clone(),inputs:vec![],floors:vec![]};
+    let (story,story_program,recognised)=story_runtime(&content,&world);
+    let run=SavedRun {decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),story,story_program,recognised,world:world.clone(),inputs:vec![],floors:vec![]};
     let practiced=|player:&a2_sim::state::Player|player.slots.iter().flatten().find_map(|skill|player.proficiency.get(skill).filter(|held|held.get()>0).map(|held|(*skill,i32::from(held.get()))));
     let (player,(skill,held))=Standings::new(&run).order.iter().take(10).find_map(|id|{let player=&world.players[id.index()];practiced(player).filter(|_|player.is_alive()).map(|found|(*id,found))}).expect("one of the ten strongest is alive and practiced");
     let condition=content.conditions.iter().find(|condition|condition.graded).expect("the pack has a graded condition");

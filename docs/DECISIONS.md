@@ -1201,3 +1201,73 @@ smith and a player's is content's to set.
 
 **Revisit when.** A story that depended on someone not knowing where a friend was, or
 on a forgotten road, is wanted back.
+
+### D68 — An accepted party invitation nobody attends lapses
+
+**Decision.** If neither player joins the party before an accepted party invitation
+expires, both presence obligations are void. If one player attends and the other is
+elsewhere, only the absent player's obligation is broken.
+
+**Why.** A shared absence gives neither player a betrayal to remember. A one-sided
+absence still identifies who failed to attend, while the person who came kept their
+word.
+
+**As built.** The deadline handler applies the same attendance rule to meetings and
+accepted party invitations. A regression test covers an invitation accepted while
+both players are away from its meeting place.
+
+### D69 — Chronicle schemas belong to the world event definition
+
+**Decision.** A chronicle kind's named roles, typed fields and cause contract are
+authored with that kind in the world pack. Cardinal compiles them into
+`ChronicleKindDef`; `World::record` validates each event against them. The story
+pack receives the same schemas when it compiles its observer patterns. Pattern
+source remains in the story facet and does not change the world fingerprint.
+
+**Why.** Event validation happens in the simulation at the point of recording, but
+the simulation cannot depend on or load the story runtime. Putting the schema on the
+world kind gives the recorder that contract without importing `a2-story`; keeping
+patterns in their own facet preserves the independent authoring loop.
+
+**Cost.** Schema edits change the world content fingerprint and invalidate saved
+runs against the old event contract. The world pack format and snapshot format
+change with the schema and chronicle payload slots.
+
+### D70 — A storylet's words and its proof are authored with it
+
+**Decision.** An observe storylet carries the line it puts in a life (`told`), the line
+it puts in the world's history (`history`), whether a full-length batch must show it
+(`required`), and a `fixture`: a hand-written chronicle with the events it must match
+at and, for each near miss, the clause that must stop it. The story compiler runs every
+fixture and refuses a tree storylet without one. No Rust names a storylet.
+
+**Why.** Recognition moved to content, but its words, its weight in the acceptance
+gate and its tests had stayed in Rust, keyed by storylet name, so adding a pattern
+still meant editing the biography, the report, the batch evaluator and a test. Three
+of those had already drifted from the pack.
+
+**Cost.** A storylet's prose is plain text with tokens, not the richer templates the
+biography uses elsewhere: several matches of one storylet in one life are separate
+lines, with no counted form. `World.stories` is removed; the `storylet-offer` event is
+the record of who used which offer.
+
+### D71 — Nobody invites someone to a party on their way out
+
+**Decision.** An optional party invitation is not offered in a turn whose action is
+travel. Invitations made by a method, which proposes and then attends the answer, are
+unchanged.
+
+**Why.** Someone who invited and left in the same turn was still counted as present
+while they walked. Whoever accepted was held waiting for that journey to end, was never
+attached to the party, and at the deadline stood at the meeting place while the inviter
+was recorded as breaking faith. In a 40-day world of 200 people (seed 2) that was 578
+of 759 broken promises, 79% of them broken by the inviter, and it put a refusal over a
+broken promise into 64 lives.
+
+**Measured** on that world: party invitations broken fell from 578 to 89, and
+`broken-commitment-refusal` from 59 matches in 64 lives to 12 in 18.
+
+**Cost.** People invite less: invitations sent fell from 14,300 to 6,265, parties
+formed from them from 2,599 to 1,423, and `recurring-party` matches from 43 to 21.
+This is one seed; judge party formation with a batch. If it is too low, the
+alternative is for an inviter to wait for answers before leaving.

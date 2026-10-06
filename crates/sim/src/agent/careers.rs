@@ -7,7 +7,7 @@ pub(super) fn witnessed_death(memory: &MemoryView<'_>) -> bool {
     memory.class.witnessed_death
 }
 
-pub(super) fn recent_career_shock(view: &AgentView<'_>) -> Option<EventId> {
+pub(crate) fn recent_career_shock(view: &AgentView<'_>) -> Option<EventId> {
     let recent = |time: SimTime| time.day() >= view.mind.last_review_day.unwrap_or(view.time.day) && time.day() <= view.time.day;
     let witnessed = view.relationships.iter().flat_map(|relationship| relationship.memories.iter())
         .filter(|memory| recent(memory.time) && (witnessed_death(memory) || memory.class.broken || memory.class.betrayal))
@@ -24,16 +24,33 @@ pub(super) fn known_locations(view: &AgentView<'_>, content: &Content) -> i32 {
 
 pub fn career_reasons_view(view: &AgentView<'_>, content: &Content, career: CareerId) -> Vec<Reason> {
     let view = &Deliberation::new(view, content);
-    let mut reasons = top_reasons(career_candidates(view, content).into_iter().find(|candidate| candidate.id == career.0)
-        .map_or_else(Vec::new, |candidate| candidate.terms));
-    if let Some(event) = recent_career_shock(view) {
-        // The shock changed the switching threshold rather than candidate utility.
-        // Keep that actual causal event without inflating its scored contribution.
-        reasons.truncate(2);
-        let half = i32::try_from(mul_div(i64::from(content.tuning.career_margin), 1, 2)).expect("career margin fits");
-        reasons.push(Reason { reference: ReasonRef::Event(event), weight: i32::from(content.tuning.career_margin) - half });
+    top_reasons(career_candidates(view, content).into_iter().find(|candidate| candidate.id == career.0)
+        .map_or_else(Vec::new, |candidate| candidate.terms))
+}
+
+pub(crate) fn career_reasons_for_change_view(view:&AgentView<'_>,content:&Content,career:CareerId,prior:&MindStatus,shock:Option<EventId>)->Vec<Reason> {
+    let mut reasons=career_reasons_view(view,content,career);
+    if shock.is_some_and(|_|career_switch_needs_shock(view,content,career,prior)) {
+        reasons.push(Reason {reference:ReasonRef::Event(shock.expect("shock checked")),weight:1});
     }
-    top_reasons(reasons)
+    reasons
+}
+
+fn career_switch_needs_shock(view:&AgentView<'_>,content:&Content,career:CareerId,prior:&MindStatus)->bool {
+    let Some(current_id)=prior.career else {return false;};
+    let view=&Deliberation::new(view,content);
+    let candidates=career_candidates(view,content);
+    let Some(best)=candidates.iter().find(|candidate|candidate.allowed) else {return false;};
+    if best.id!=career.0||best.id==current_id.0 {return false;}
+    let current=candidates.iter().find(|candidate|candidate.id==current_id.0);
+    let clears_margin=match current {
+        None=>true,
+        Some(current) if current.id==best.id=>false,
+        Some(current) if !current.allowed=>true,
+        Some(current)=>best.utility>=current.utility+i32::from(content.tuning.career_margin),
+    };
+    let reviews=if prior.candidate_career.is_some_and(|candidate|candidate.0==best.id) {prior.candidate_reviews.saturating_add(1)}else{1};
+    !clears_margin||reviews<content.tuning.career_reviews
 }
 
 pub(super) fn target(view: &Deliberation, content: &Content, goal: GoalKindId) -> i32 {
@@ -451,12 +468,19 @@ mod tests {
         actor.relationships.push(RelationshipStatus { player: PlayerId(1), trust: 0, affinity: 40, respect: 0, familiarity: Permille::new(60), friend: false,
             memories: vec![MemoryStatus { kind: "party-member-died".into(), event: EventId(7), time: now(&subjective(&actor,&mut content)), weight: 40, text: "companion died during shared combat".into() }], seen: None, dead: false, occupation: None });
         assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Input::DaysSinceWitnessedDeath, None), 0);
+        let prior=actor.mind.clone();
+        let prior_view=subjective(&actor,&mut content);
+        let shock=recent_career_shock(&prior_view);
         let (changed, cause) = review_with_cause(&actor, &content);
         assert_eq!(changed.career.unwrap(), CareerId(1));
         assert_eq!(cause, ReviewCause::CareerChanged);
-        let reasons = career_reasons(&actor, &content, CareerId(1));
-        assert_eq!(reasons.len(), 3);
-        assert!(reasons.iter().any(|reason| reason.reference == ReasonRef::Event(EventId(7)) && reason.weight == 75));
+        let reasons=career_reasons_for_change_view(&prior_view,&content,CareerId(1),&prior,shock);
+        assert!(reasons.iter().any(|reason|reason.reference==ReasonRef::Event(EventId(7))));
+        let mut already_eligible=prior.clone();already_eligible.candidate_career=Some(CareerId(1));already_eligible.candidate_reviews=content.tuning.career_reviews.saturating_sub(1);
+        assert!(career_reasons_for_change_view(&prior_view,&content,CareerId(1),&already_eligible,shock).iter().any(|reason|reason.reference==ReasonRef::Event(EventId(7))),"enough reviews do not clear the full margin, so the shock still decided it");
+        // A switch that clears the full margin after enough reviews happens with or without the shock, and does not cite it.
+        let mut marginless=content.clone();marginless.tuning.career_margin=0;
+        assert!(!career_reasons_for_change_view(&prior_view,&marginless,CareerId(1),&already_eligible,shock).iter().any(|reason|reason.reference==ReasonRef::Event(EventId(7))));
         actor.time.day += 2;
         assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Input::DaysSinceWitnessedDeath, None), 2);
         actor.mind.last_review_day = Some(2);

@@ -1,5 +1,10 @@
 # Inspecting a stalled world
 
+The measurements in this guide describe the frozen pre-story, pre-balance build.
+The inspection commands remain available in the integrated build; its new story
+recognition and balance rules require fresh evidence before comparing outcomes.
+The remaining validation is tracked in [BALANCE.md](BALANCE.md).
+
 The inspection tools explain evaluated gates, current readiness, physical flows,
 and changes across paired seeds. They do not require a world to clear floor three.
 The examples below use the shipped three-floor pack, 200 people, seeds 1, 2, and

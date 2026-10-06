@@ -17,6 +17,7 @@ dependencies = [
  "a2-content",
  "a2-protocol",
  "a2-sim",
+ "a2-story",
  "postcard",
  "serde",
 ]
@@ -73,6 +74,7 @@ dependencies = [
  "a2-battle-text",
  "a2-content",
  "a2-sim",
+ "a2-story",
  "blake3",
  "lexopt",
 ]
@@ -125,6 +127,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "a2-story"
+version = "0.0.0"
+dependencies = [
+ "a2-base",
+ "blake3",
+ "postcard",
+ "serde",
+]
+
+[[package]]
 name = "a2-worldlab"
 version = "0.0.0"
 dependencies = [
@@ -137,6 +149,7 @@ dependencies = [
  "a2-content",
  "a2-protocol",
  "a2-sim",
+ "a2-story",
  "blake3",
  "lexopt",
  "postcard",

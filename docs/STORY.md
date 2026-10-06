@@ -1,16 +1,154 @@
 # Story: recognising what happened
 
-Status: **plan; the runtime exists and nothing is wired to it.** S1 is this document.
-Of S2, the crate `a2-story`, Cardinal's reader for the notation
-(`a2_cardinal::story`) and the six detectors as patterns (`tests/story/`) are built
-and tested against the Rust detectors (`crates/analysis/tests/story_differential.rs`).
-No pack carries a program, no chronicle kind in `content/` has a schema, and
-`worldlab` calls none of it. S0 and S3 are plan. This document opens the campaign that follows
-[ENRICHMENT.md](ENRICHMENT.md) and the first milestone of [FRONTIER.md](FRONTIER.md) (three
-longer floors), and comes before the rest of that plan ([DECISIONS.md](DECISIONS.md) D65). It gives
-every chronicle kind a schema (who did what to whom, in named roles and typed fields),
-audits what the chronicle records as the cause of each event, and replaces the Rust
-functions that recognise story shapes with patterns written in content.
+Status: **S0 and S2 are built and their code gates pass; S3 has its first six
+storylets. What is left is measurement and authoring, listed under "Open" below.**
+
+## Where this stands
+
+**Built.**
+
+- Every chronicle kind has an authored schema and `World::record` checks each event
+  against it. A ten-seed batch of full-length worlds ran with no event refused and no
+  invariant error. The typed domains are one enum, `a2_content::ChronicleDomain`,
+  shared by the schema compiler, the recorder, the template reader and the story pack.
+- One reading of a chronicle template, `World::event_words`, serves the journal, the
+  history and the report. A test tells every event of a real run through it and
+  through every person's journal.
+- One cause relation, `a2_analysis::history::Causes`, serves `why`, biographies and
+  recognition. It is indexed once for a chronicle.
+- `a2-story` is the recogniser. Names are resolved when a program is built; a filter is
+  decided at the stage where everything it reads is bound; only the lookups a plan
+  uses are indexed. Recognising a hundred-day world of two hundred people takes about
+  0.2 s, against 15 to 30 s to simulate it.
+- The story pack carries a storylet's words and weight. `told` gives the line a match
+  puts in the life of a cast member, `history` the line it puts in a chapter of the
+  world's history, and `required` says a full-length batch must show it. Nothing in
+  `a2-analysis` or `worldlab` names a storylet.
+- A storylet enters the pack with a `fixture` (§8): a chronicle written by hand, the
+  events it must match at, and for each near miss the clause that must stop it. The
+  story compiler runs every fixture, so a pack with a failing one does not build, and a
+  storylet of the tree without one is refused.
+- Gone from Rust: the six detectors, `observe`, the observe-predicate registry and its
+  seven `Predicate` variants, `StoryletKind` and `anchor`, `World.stories` and the
+  simulation's `StoryMatch`, the biography's own test for a refusal over a broken
+  promise, the report's per-pattern paragraphs, and the emergence constants.
+- `worldlab stories <RUN> --story <DIR> [--overlay <FILE>]` reads a finished run again
+  with another story pack, which is the authoring loop of §8.
+
+**Measured** on ten full-length worlds of 200 people (seeds 1 to 10, ending on days 97
+to 129), matches that are not repeats:
+
+| Storylet | Per world |
+|---|---|
+| `recurring-party` | 9 to 43, in all ten |
+| `information-broker` | 2 to 11, in all ten |
+| `specialist-smith` | 0 to 2, in nine |
+| `death-caused-career-change` | 0 or 1, in one |
+| `hidden-location-three-hops` | none |
+| `broken-commitment-refusal` | 152 to 272, in all ten |
+
+**Open.**
+
+1. **`broken-commitment-refusal` was common for a reason in the simulation, now
+   fixed, and wants a batch.** On ten worlds it matched 152 to 272 times each, in
+   over half of all lives. The cause was inviters who left in the turn they invited
+   and were recorded as breaking faith (D71). With that rule, a 40-day run of seed 2
+   went from 59 matches in 64 lives to 12 in 18. Full-length worlds have not been run
+   since, so the figures in the table above predate the fix.
+2. **The behaviour gate of S0 was not run.** There is no batch from before the schema
+   work to compare with, because the checkpoint this started from could not run a
+   world. Compare against a batch of the last commit before it if the gate matters.
+3. **Enrichment's corpus is partly authored.** Six storylets were written after their
+   shapes were seen in seed 2 (`rules/story/enrichment.kdl`), and each was checked in
+   that one world only; S3's three-worlds-in-ten floor is unmeasured. Tried and not
+   found there, so not added: the empty chest sold (no `chest-unopened` fact was sold),
+   the feast before the raid, befriending a rescuer, turning away a deserter, and a
+   teacher of three. Eviction followed by being taken in matched in over half of all
+   lives and was dropped. Not writable until the chronicle records more: the cook
+   everyone waits for (`fine-meal` has no cook), the angler's secret (a catch does not
+   say its water), the book nobody would sell (a refusal does not say what was asked
+   for), drowning grief as nights of drinking (no event for a night out), and every
+   epithet (no tracked fact about a person).
+4. **The biography keeps three readings of cause in Rust**: a career or trait turn and
+   what it followed, and a death or close call after acting on something untrue. They
+   are the next to become storylets.
+5. **Roles by name in the readers.** `a2-analysis` and `worldlab` still index
+   `event.actors` in about 130 places. The frontier's eight storylets wait on the kinds
+   that campaign builds.
+
+**Where the limits are now.** The recogniser and the authoring loop are not what holds
+the story system back. In order of how much each matters:
+
+1. **The chronicle cannot say half the wanted corpus.** Four of enrichment's eight
+   shapes and every epithet are unwritable (item 3 above). That is the ceiling, and
+   raising it is work on what the simulation records, not on patterns.
+2. **The evidence is thin.** No ten-seed batch of full-length worlds has run since D71.
+   The six enrichment storylets were checked in one world. How many lives
+   `broken-commitment-refusal` touches at full length is known only as a bound: 32 to
+   46 matches a world on seeds 1 to 3 can involve at most 92 of 200 people.
+3. **Party formation since D71 is unjudged.** `recurring-party` still shows in all of
+   seeds 1 to 3, with about 3,000 invitations kept and 2,000 to 2,700 party hunts a
+   world, but there are no full-length figures from before the rule to set them
+   against.
+4. **A storylet's line is poorer than the biography's own.** It has no counted form, so
+   several matches in one life are several lines; every recognised line has the one
+   theme, of which a life is told two at most; and a storylet cannot say how it stands
+   against the hand-written lines beyond its weight. At thirty storylets this will
+   show.
+5. **Cause readings and positional roles remain in Rust** (items 4 and 5 above).
+6. **D71 was found by accident.** A storylet was too common, and the reason was a flaw
+   in a decision. Nothing looks for the next one. A world still records some 550 other
+   broken promises (about 300 meetings, 120 exchanges, and raid sign-ups, commissions
+   and outings), none of them examined, and the share of events with a recorded cause
+   is reported for no kind, which "what can go wrong" in §10 asks for.
+
+**Follow-up work**, most useful first:
+
+- Run seeds 1 to 10 at full length. Report for each storylet the worlds it matches in
+  and the lives it touches, which settles 2 and S3's floor and ceiling together. Have
+  `worldlab batch` report lives touched for each storylet, so the ceiling is a metric
+  and not a calculation by hand.
+- Compare that batch with one built from the commit before D71 for parties formed,
+  party hunts and first-clear day. If party formation has fallen too far, the
+  alternative in D71 is for an inviter to wait for answers.
+- Look at broken meetings and exchanges as the invitations were looked at: who breaks,
+  what they did in the minute they promised, and whether the one recorded as breaking
+  is the one who failed.
+- Report, for each chronicle kind, the share of events with at least one recorded
+  cause, and for deaths, refusals and career changes the share whose chain reaches a
+  second link.
+- Give a told line a counted form and a theme, when the biography shows the lack.
+- Record what the unwritable shapes need, each with the campaign that builds it: a
+  cook on a meal, the water on a catch, the thing asked for on a refusal, an event for
+  a night out, and tracked facts about a person.
+- Move the biography's three cause readings into storylets.
+
+Not worth doing until something reads them: forward recognition (§11.1), the `earn`
+kind (§6.4), and a syntax of its own.
+
+**To do in this document.**
+
+- Say what the notation owes to earlier story sifters (Sheldon, Felt, Winnow) and where
+  it departs: backward binding, cause as a recorded relation with three distinct
+  words, and tallies. Only §11.1 cites any of them.
+- In §4.3, give the reason for "latest first, one match for each identity": two
+  bindings that differ only in which events bound them read as one story.
+- In §4.5, lead with when a constraint holds. A filter on a stage is true at that
+  stage; a query over a finished run tests the end. The old `specialist-smith`, which
+  read the final career, is the worked example.
+- Decide whether a storylet should be able to say that a death of one of its people
+  ends it, in place of an `unless` in each pattern. Count the storylets that would use
+  it first.
+- Move §7 and §7.1 to an appendix or cut them to their findings: they audit a recorder
+  that has been replaced.
+- Remeasure the table above on full-length worlds since D71, or mark it historical.
+- Replace §6.5 with the short list of what the chronicle must record for each shape
+  that cannot yet be written.
+- Make §8 open with how a pattern is written now: the fixture, then
+  `worldlab stories <RUN> --story <DIR> --overlay <FILE>` over saved runs.
+
+The sections below are the design. Where a status column or a "remains" note in them
+disagrees with this section, this section is current.
 
 > **Scope change.** Observe storylets become authored patterns over typed events.
 > When built, that supersedes the observe half of [STORYLETS.md](STORYLETS.md) (the
@@ -30,43 +168,49 @@ about a third. What was cut, and what would bring each piece back, is §11.
 
 Enrichment adds dozens of things a person can do, and its last milestone wants eight
 story shapes and a set of epithets recognised in them. The frontier wants eight more,
-and wants roles and guild histories that say who did what to whom. Today a new shape
-is a new branch in one Rust function, and nothing in the pack says what the second
-actor of an event is.
+and wants roles and guild histories that say who did what to whom. Historically a
+new shape meant a branch in one Rust function. The prototype moves six shapes into
+content. Event schemas now cover the world pack; production behavior and the larger
+enrichment and frontier story corpus remain to be verified and authored.
 
 | Exists today (and is built on) | Missing (and is this plan) |
 |---|---|
-| A chronicle of events, each with a kind, actors, a place, reasons, an optional item and commitment, and one number. 83 kinds are declared in `chronicle.kdl` | Any statement of what an event's parts mean. `actors[1]` is the customer of an `upgrade`, the rescuer of a `saved`, the lowest-numbered other party of a `commitment-broken`. `value` is a plus, a price, a career, a monster or a boss |
-| Reason references on events, and `worldlab why` walking them | One definition of "caused". `why` and the biographies walk the references by different rules (§7), and most kinds record no cause at all |
-| Six detectors and one population statistic in `a2_analysis::stories::detect`, named from content by `require` and listed in `OBSERVE_PREDICATES` | Recognition an author can write. The content entry holds an anchor, a weight and a template; what the shape *is* lives in Rust |
-| A story log that is already outside the world: observe matches are computed by the analysis crate after the fact and written to `story-log.bin`. Nothing in the simulation reads them | A structural guarantee of that, and a type for a match that names more than its actors |
-| A compiler with a reader, overlays, locks, one-line errors, and a precedent for expressions written as strings (`content/rules/battle/doctrines.kdl`) | Stages, bindings and filters in content |
+| Every current world chronicle declaration has an authored schema; Cardinal rejects incomplete declarations, and `World::record` checks role counts, payload slots, and cause ordering. Fact and second-number slots are typed | Simulation batches must still establish that production writers satisfy every schema and the S0 behavior and size gates |
+| `why`, biographies, and the story adapter use one cause walker over event and commitment references; action and goal decision references are recorded | A complete semantic cause audit and saved-run agreement check across all writers (§7) |
+| Six legacy detectors remain in `a2_analysis::stories::detect`; six content patterns now run through `a2-story` | Removal of the old detectors and parity/near-miss fixtures for the full saved-run corpus |
+| Worldlab stores derived typed matches in `story-log.bin`; the simulation never reads them | Recognition coverage for the planned enrichment and frontier patterns, plus rare-pattern weighting in biography presentation |
+| Cardinal compiles schemas and patterns into a fingerprinted story pack; `explain` and `why-not` are available | Reconcile the corpus table below with the implementation and validate actual writer payloads in saved runs |
 
 Three things about the present system that the plan depends on, each checked against
 the code:
 
-- **71 of the 83 kinds are recorded.** Twelve are declared and never written:
-  `boss-clear`, `commitment-excused`, `inheritance`, `last-attack-bonus`,
-  `level-milestone`, `lie-detected`, `missed-clear`, `raid-no-show`,
-  `relationship-band`, `trade`, `upgrade-failure`, `upgrade-success`. The runtime
-  also knows a name no kind declares, `proposal-refused`, and two branches read it.
-  The eleven daily-life verbs scaffolded for enrichment record nothing yet.
-- **Two outputs, and only one is read.** `detect` returns every detection (pattern,
-  actors, evidence); biographies, the report, the metrics and the emergence gates
-  read it. `observe` turns detections into the story log by a cooldown and by an
-  anchor rule that drops a detection whose last evidence event is not of the anchor
-  kind, so a broker whose last sale was a guide is detected and never logged. Only
-  `worldlab stories` reads the log.
+- **The old kind inventory is obsolete.** Before this schema pass, the world pack
+  declared 182 chronicle kinds; twelve kinds with no production writer have since
+  been removed and the content ID lock regenerated. Enrichment content includes
+  `fine-meal`, `taste-of-home`,
+  `first-drunk`, `drunk-promise`, `chest-opened`, `chest-empty`, `book-read`,
+  `hidden-water-found`, `room-found`, `room-rested`, `grief`, `forage` and
+  `forage-found`. The former 71-of-83 audit is historical. The schema sources now
+  compile, but writer behavior and exact corpus payload mappings still need review.
+- **Two observer paths remain.** The legacy `detect` and `observe` functions still
+  exist for analysis callers. Worldlab saves authored pattern matches in
+  `story-log.bin`; its stories command, run summary, rendered report and saved-run
+  biographies use the story program. The generic `analysis::metrics::measure`,
+  `report::explained`, and `BiographyIndex::new` compatibility paths still call the
+  legacy detector. The legacy `observe` wrapper also keeps its anchor check and RNG
+  representative selection for casts larger than four. The typed recognizer itself
+  uses no randomness, and the simulation never reads either result.
 - **`World.stories` is not the story log.** It holds one entry per offer storylet
   used, beside the `storylet-offer` event that says the same, and
   `World.storylet_cooldowns` holds offer cooldowns. Both are in the world hash.
   The cooldowns are read by the simulation and stay. `architecture.md` called
   `World.stories` observe matches; it is corrected with this document.
 
-What it is for. The one causal line a biography has today, "Refused Ren's proposal,
-citing an earlier broken promise", stands in about half of all lives and is true of
-none of them in the sense a reader takes it (§7.1). And a biography cannot say any
-of these, because nobody wrote the Rust:
+What it is for. In the historical runs measured in §7.1, the line "Refused Ren's
+proposal, citing an earlier broken promise" appeared in about half of all lives and
+was true of none of them in the sense a reader takes it. That measurement needs a
+fresh run against the current pack. A biography cannot say any of these yet; they
+are examples for the later content campaigns:
 
 ```
 drank at the Tolbana tavern nine nights running after Kaede died · promised, drunk,
@@ -118,7 +262,7 @@ Each is a few stages over events the simulation already means to record.
 | Kind | Reads | Its result is | In this campaign |
 |---|---|---|---|
 | **offer** | one person's view | an act that person could have made anyway | untouched |
-| **observe** | the chronicle | a match in a log nothing in the world reads | **built** |
+| **observe** | the chronicle | a match in a log nothing in the world reads | **partial prototype** |
 | **earn** | what one person has themselves lived | that person's own state, which their decisions and the rules read | named, not built |
 
 **Offers stay where they are.** An offer storylet is part of cognition. Its
@@ -278,41 +422,40 @@ stage events in order, or a tally's as above).
   long before. Repeats are kept and marked. Counts, gates and tools read every
   match; a reader telling a story reads those that are not repeats. This is the one
   concession to pacing, and it deletes nothing.
-- **No randomness.** Today a cast above four is cut to one member drawn from an RNG
-  stream. Nothing in a pattern draws.
+- **No randomness.** Recognition draws none.
 
 ## 5. The notation
 
-Schemas and patterns are KDL in the content tree, read by Cardinal with the reader
-and one-line errors it has. No file extension, no second parser. Schemas are part
-of the world pack. Patterns compile into a **story pack** of their own, against a
-world pack's schemas and ids. Two reasons: a saved run is bound to its world
-pack's fingerprint, and a pattern must be edited and run again over saved runs
-(§8); and the world pack is what the simulation loads, which must not hold a
-program the simulation could run (rule 6).
+Each world chronicle declares its schema alongside its display template in
+`content/rules/world/chronicle.kdl`. Cardinal compiles that schema into the world
+pack so `World::record` can validate the event without loading the story runtime.
+Observer patterns alone live in `content/rules/story/` and compile into the
+independent **story pack** against the world's chronicle kinds and ids. A schema
+change changes the world fingerprint because it changes the event contract; a
+pattern change leaves that fingerprint alone, so the same saved run can be
+re-recognised with an edited pattern (§8). The simulation never loads the pattern
+program (rule 6).
 
 ### 5.1 A schema, on its chronicle kind
 
 ```kdl
 chronicle "commitment-broken" {
+    significance 900
+    template "{p0} broke faith at {loc}: {reasons}."
     actor "breaker"
     actors "wronged" max=49
     commitment "promise"
     caused
-    significance 900
-    template "{breaker} broke faith at {place}: {reasons}."
 }
 
 chronicle "upgrade" {
+    significance 400
+    template "{p0} tempered {p1}'s weapon to +{value}."
     actor "smith"
     actor "customer" optional=#true
     item "piece"
-    commitment "commission" optional=#true
     value "plus" type="number"
-    decided-by "smith"
-    magnitude-curve "chronicle-upgrade-magnitude"
-    significance 400
-    template "{smith} risked steel and col on a +{plus} upgrade at {place}."
+    caused
 }
 
 chronicle "fact-learned" {
@@ -321,11 +464,13 @@ chronicle "fact-learned" {
     fact "what"
     value "value" type="number"
     second "hops" type="number"
-    caused
-    significance 100
-    template "{learner} learned something true at {place} ({reasons})."
 }
 ```
+
+Roles and fields are schema children of the world's `chronicle` declaration. They
+are part of the world pack and are checked by `World::record`; Cardinal also copies
+them into the story program so patterns bind the same names and types. `decided-by`
+marks the role whose current decision event is a cause.
 
 | Field | Meaning |
 |---|---|
@@ -343,6 +488,8 @@ Every event also has the fields `event` (itself), `time` (minutes) and `place`.
 A fact's two arguments are typed by its fact kind, which an event schema cannot
 know. They are read as `arg` values: a filter may compare one with a variable of
 any id type or pass it to a content table. It is the one loose place in the types.
+Fact arguments of `FactType::Trap` and `FactType::Room` map to the `trap` and
+`hidden-room` story domains.
 
 ### 5.2 A storylet
 
@@ -379,7 +526,7 @@ storylet "broken-commitment-refusal" {
     }
     cast "a" "b"
     weight 800
-    present "broken-commitment-refusal"
+    told "a" "Refused {b}'s proposal, citing an earlier broken promise."
 }
 ```
 
@@ -396,7 +543,10 @@ turned b away, citing that break, for the first time since it.
 | `because`, `directly-because`, `after`, `within` | links to an earlier stage (§4.2); the last two take `days=` or `minutes=` |
 | `per`, `distinct`, `at-least`, `span-days` | the tally (§4.4) |
 | `cast "<var>"…` | the match's cast, in presentation order (`{p0}`, `{p1}`…); several `cast` lines add up. `as="person"` on a line with one variable says what an `arg` variable is. Under a tally the cast is drawn from the key |
-| `weight`, `cooldown-minutes`, `present` | as today |
+| `weight`, `cooldown-minutes` | the salience weight and repeat window |
+| `told "<var>"… "<line>"` | the line a match puts in the life of whoever holds one of the named cast variables. Tokens: `{var}` for any variable the match holds, `{others}` for the rest of the cast's people (such a line is told once of each person, of everyone they shared the storylet with), `{first-day}`, `{last-day}`, and `{stage.day}` for a staged match |
+| `history "<chapter>" "<line>"` | the line it puts in a chapter of the world's history: `company`, `work`, `consequences` or `reach`. Said of the storylet's match that rests on the most significant events |
+| `required` | a full-length batch must show the storylet in fourteen worlds of twenty |
 
 `anchor` and `require` are gone from observe storylets: the trigger is the last
 stage and there is no detector to name.
@@ -447,7 +597,6 @@ storylet "specialist-smith" {
     at-least 5
     cast "s"
     weight 800
-    present "specialist-smith"
 }
 
 storylet "information-broker" {
@@ -463,7 +612,6 @@ storylet "information-broker" {
     at-least 5
     cast "s"
     weight 800
-    present "information-broker"
 }
 
 storylet "recurring-party" {
@@ -473,7 +621,6 @@ storylet "recurring-party" {
     at-least 5
     cast "x" "y" "z"
     weight 800
-    present "recurring-party"
 }
 
 storylet "death-caused-career-change" {
@@ -483,7 +630,6 @@ storylet "death-caused-career-change" {
     cast "p"
     weight 800
     cooldown-minutes 1440
-    present "death-caused-career-change"
 }
 
 storylet "hidden-location-three-hops" {
@@ -499,7 +645,6 @@ storylet "hidden-location-three-hops" {
     cast "p"
     weight 800
     cooldown-minutes 1440
-    present "hidden-location-three-hops"
 }
 ```
 
@@ -526,9 +671,9 @@ What changes in their meaning, all of it intended:
   is any other party to the promise who kept faith; today it is the break's second
   actor, which is the lowest-numbered other party, or the commitment's proposer or
   recipient, which for a raid sign-up left out most of the people a no-show wronged.
-- **`hidden-location-three-hops` reads the event.** Today it joins the propagation
-  ledger to the chronicle by time, learner and fact. The event carries the hops
-  and the fact itself (§6.5).
+- **`hidden-location-three-hops` reads the event.** The typed event stores the
+  propagation count and fact directly (§6.5); its observer does not join the
+  propagation ledger.
 - **`upgrade-success` is not read.** The detector accepts it beside `upgrade`; the
   simulation has never recorded one.
 - **A cause recorded earlier in the same minute is a cause.** The detectors want
@@ -634,10 +779,9 @@ storylet "the-feast-before-the-raid" {
 storylet "the-drunk-promise-kept" {
     kind "observe"
     stage "agreed" {
-        kind "commitment-accepted"
-        bind "accepter" "p"
+        kind "drunk-promise"
+        bind "promiser" "p"
         bind "promise" "c"
-        where "eq(loosened-by, condition:drunk)"
     }
     stage "kept" { kind "commitment-kept"; bind "keeper" "p"; bind "promise" "c" }
     cast "p"
@@ -671,7 +815,7 @@ storylet "the-empty-chest" {
         where "eq(what-kind, fact:chest-unopened)"
         where "eq(what-first, c)"
     }
-    stage "empty" { kind "chest-found-empty"; bind "finder" "b"; bind "chest" "c" }
+    stage "empty" { kind "chest-empty"; bind "finder" "b"; bind "chest" "c" }
     cast "b" "s" "o"
 }
 
@@ -877,27 +1021,34 @@ pattern may make.
 
 ### 6.5 What the corpus asks of the chronicle
 
-Requirements on S0 and on the campaigns that add the kinds. "Exists" is the state
-of the code under this document.
+Requirements on S0 and on the campaigns that add the kinds. This audit table still
+contains pre-migration payload assumptions: it was written against a 182-kind pack,
+before twelve unwritten declarations were removed and schemas were added. The
+remaining rows are corpus questions to reconcile, not a current inventory of missing
+schemas. Re-audit writer payloads and cause semantics before using this table to
+judge S0 or S1.
 
 | Kind | Exists | The corpus needs |
 |---|---|---|
-| `fact-learned` | yes: learner, the learned value; the fact rides in a reason; teller and hops are only in the propagation ledger | the fact in the fact slot, the teller as an optional second actor, hops as the second number |
-| `fact-sold` | yes: seller, buyer, price; the fact rides in a zero-weight reason | the fact in the fact slot |
-| `misinformed` | yes: who, teller, the old confidence | the fact, and the actual value as its number |
-| `wrong-belief-use` | yes: who, the actual value; the fact and the believed value ride in a reason | the fact in the fact slot, believed as the second number |
-| `commitment-refused`, `commitment-proposed` | yes: two people and the commitment | the proposal kind as a number, the item asked for when there is one |
-| `commitment-accepted` | **no**: accepting leaves no event | the kind, with the condition that loosened the judgement when one did |
-| `item-transferred` | yes: one actor, the newest owner on record | `from` and `to` as roles, either optional |
-| `party-formed` | yes: the whole roster, sorted | the joiner as a role, the roster as a group |
-| `hunt` | yes, twice: an episode (the number is fights won) and one won fight (the number is the monster) | two kinds: `hunt` and `fight-won` |
-| `death` | yes: the number is a monster or a boss, and nothing says which | two fields, or two kinds of cause |
-| `trait-drift` | yes: the change; the trait rides in a reason | the trait as a typed number, the change as the second |
-| `quest-completed` | yes: who, the reward item, the quest | nothing more |
-| `condition-taken`, `relaxed`, `fed`, `fished`, `chest-opened`, `chest-found-empty`, `tenancy-began`, `moved-out`, `tenancy-lapsed` | **no** (enrichment) | as written in §6.1 and §6.3; a tenancy that ends by its tenant's death is its own kind and cites the death |
-| tracked fact kinds for what people are known for; `chest-unopened` | **no** (enrichment) | fact kinds with `track`, the person or the chest as first argument |
-| `group-left`, `group-joined`, `briefed`, `role-taken`, `gate-opened`, `guild-chartered`; `stock-price` | **no** (frontier) | as written in §6.3; `gate-opened` names the town it opens from, so that a pattern can reach it by a key |
-| content tables `hidden`, `book`, `charter` | the data exists or will | compiled into the program from the pack |
+| `fact-learned` | yes: learner, learned value, fact and hops; teller is not yet written | record the fact and hops in typed slots; add a teller role only when the writer has one |
+| `fact-sold` | yes: seller, buyer, fact and price | expose the fact in its typed slot |
+| `misinformed` | yes: learner, teller and old confidence; the fact is not a field | put the fact and actual value in typed fields |
+| `wrong-belief-use` | yes: actor and actual value; the fact and believed value ride in reasons | put the fact in its slot and believed value in the second number |
+| `commitment-refused`, `commitment-proposed` | yes: participants and commitment; proposal kind and requested item are not explicit fields | name the proposal kind and requested item where the corpus needs them |
+| `commitment-accepted` | no generic event. `drunk-promise` records the accepted promise only when its promiser is drunk | use `drunk-promise` for that story; add a separate event only if a pattern needs every accepted promise |
+| `item-transferred` | yes: new owner followed by previous owner for player-to-player transfers; otherwise the last recorded player owner | expose old and new owners as optional named roles |
+| `party-formed` | yes: the roster, sorted by player ID | preserve the roster as a group and record the joiner explicitly |
+| `hunt`, `party-hunt` | yes: these are the episode kinds; fight outcomes have their own kinds | use the event kinds and fields that actually record the desired hunt outcome |
+| `death` | yes: its number is either a monster or a boss ID, without saying which | split the cause into typed fields or distinct event kinds before a pattern reads it |
+| `trait-drift` | yes: the change; the trait is still carried in a reason | put trait and change in typed fields |
+| `quest-completed` | yes: actor, quest and reward item are already recorded | name the quest and reward fields in the schema |
+| `fine-meal`, `taste-of-home`, `first-drunk`, `drunk-promise`, `grief`, `hidden-water-found`, `book-read`, `room-found`, `room-rested`, `forage`, `forage-found` | each is declared and emitted by a production writer; their roles and payloads are not yet fully described here | assign named roles and typed fields, then check which authored patterns they support |
+| `chest-opened`, `chest-empty` | both are emitted; the chest ID is in `value`, and `chest-opened` may carry the found item | type the chest ID and found item for the patterns in §6.1 |
+| `condition-taken`, `relaxed`, `fed`, `fished`, `chest-found-empty`, `tenancy-began`, `moved-out`, `tenancy-lapsed` | not declared under these names | map the desired shapes to existing kinds or add the missing event kinds; current home events include `home-taken`, `household-formed`, `household-split` and `evicted` |
+| `chest-unopened`, `stock-price` | both fact kinds exist; `chest-unopened` is tracked, while `stock-price` is not | check which fact-learned and wrong-belief-use events each pattern can observe |
+| `group-left`, `group-joined`, `briefed`, `role-taken`, `gate-opened`, `guild-chartered` | not declared under these names | map the §6.3 frontier stories to current kinds or add the needed kinds; preserve a town key if `gate-opened` remains |
+| content tables `hidden`, `book`, `charter` | `hidden` and `book` compile into the story program; `charter` does not | provide a charter table only if the built corpus needs one |
+| `level-milestone`, `commitment-excused`, `upgrade-success`, `upgrade-failure`, `trade`, `lie-detected`, `raid-no-show`, `last-attack-bonus`, `missed-clear`, `inheritance`, `relationship-band`, `boss-clear` | these twelve declarations had no production writer and are now removed | add a kind only with an authored schema and production writer |
 
 ### 6.6 The language, as cut
 
@@ -976,13 +1127,19 @@ Six findings follow.
 5. **The first actor is not always the one who acted.** Reasons, and the right to
    see them in a journal, go to `actors[0]`: the person saved, not the rescuer; the
    lowest id in a party, not whoever joined.
-6. **What the simulation calls a broken promise is mostly a shared lapse** (§7.1).
+6. **The old shared-lapse measurements are historical.** Since D65, a missed
+   meeting is broken only by the participant who was absent when the other came;
+   when neither came, both obligations lapse. The same lapse rule now applies to
+   an accepted party invitation (§12, decision 4).
 
 ### 7.1 A worked example: the refusal everyone makes
 
-Nearly every rendered life carries "Refused X's proposal, citing an earlier broken
-promise." Measured on three worlds of a hundred people (seeds 1 to 3, cleared on
-days 31, 24 and 18):
+These measurements are from the earlier 83-kind content snapshot and are not a
+baseline for the current 182-kind pack or its fresh floors. Re-run them before using
+them to judge current story frequency. In that earlier run, nearly every rendered
+life carried "Refused X's proposal, citing an earlier broken promise." The figures
+were measured on three worlds of a hundred people (seeds 1 to 3, cleared on days 31,
+24 and 18):
 
 | | seed 1 | seed 2 | seed 3 |
 |---|---|---|---|
@@ -998,12 +1155,12 @@ Four causes, all in the code, none of them the detector's test of who refused wh
 (it does require that the refusal is of the breaker, by someone party to the break):
 
 - **A lapse is recorded as two betrayals.** A meeting or an accepted party
-  invitation holds one presence obligation for each side. When its window closes,
-  every obligation still pending is broken for a no-show. If neither came, each is
-  recorded as breaking faith with the other, each takes a betrayal memory of the
-  other, and each drifts as betrayed. Party invitations are about four fifths of
-  all breaks and meetings nearly all the rest. So A "cites B's broken promise"
-  about a promise A broke in the same minute.
+  invitation holds one presence obligation for each side. In this historical run,
+  when neither came, each was recorded as breaking faith with the other. D65 later
+  changed meetings so an absent participant breaks only when the other attended;
+  both obligations lapse when neither attended. That rule also applies to an
+  accepted party invitation after the decision recorded in D68. The old event
+  counts do not describe the current behavior.
 - **Every memory is cited, decisive or not.** The refusal's reasons are every term
   of the score. A party invitation refused because the refuser is already in a
   party still lists the memory. In a third to a half of detections the answer
@@ -1021,60 +1178,58 @@ Four causes, all in the code, none of them the detector's test of who refused wh
 The pattern of §5.2 answers what a pattern can: one side broke it, the other is
 the refuser, the break is a direct reason, and it is the first refusal since.
 What it cannot answer is whether the memory decided the refusal. That is for the
-simulation to record (fix 9 below), and whether a shared lapse should be a broken
-promise at all is a rule of the simulation (decision 4).
+simulation to record (fix 9 below). Shared attendance lapses are settled by the
+simulation's rule in D65 and D68.
 
-### What S0 fixes before patterns lean on it
+### S0 changes and remaining checks
 
-Every fix below changes what is written to the chronicle and therefore every world
-hash and saved run. **None changes what anyone decides.** No decision reads an
-event's reasons; a ten-seed batch before and after must agree on every behaviour
-metric, and that is S0's gate.
+The structural record changes below are implemented in this checkpoint. They change
+the chronicle and therefore world hashes and saved runs. They are intended to leave
+decisions unchanged, but the ten-seed behavior comparison has not been run.
 
-1. **One walker.** §4.2 is implemented once, where a chronicle is turned into
-   typed events, and `why`, the biographies and the patterns use it. The memory
-   ring is never read to explain the past.
-2. **Memories are recorded as events.** Wherever a reason names a memory, the
-   event it remembers is recorded beside it at that moment, as the refusal does.
-3. **Payload leaves reasons** for the fact slot and the second number (§6.5).
-4. **Acts cite decisions.** A kind marked `decided-by` cites its actor's current
-   `intention-change`; an `intention-change` cites the `goal-adopted` of the goal
-   it serves; a goal cites its origin. That is one event reference on each act, and
-   one remembered event id per person and per goal (a size note for
-   `architecture.md`). It makes "drank because of a death" a three-link chain
-   the simulation actually recorded, and it gives a group's event the decision of
-   the member whose act it was.
-5. **Causes are kept apart from terms.** The three-heaviest cut applies to scoring
-   terms only; event and commitment references are never cut, and at most eight are
-   kept.
-6. **Edges the simulation already knows**: a death or near-death cites the
-   episode's `misinformation-harm`; a `fact-learned` cites the `guide-read` or the
-   briefing it came from; `trait-drift` cites the events whose drift it applies,
-   kept when the drift is incurred; a fight's social events cite the fight.
-7. **The career change cites a shock only when the shock decided it**: when the
-   change would not have passed at the full margin and the full count of reviews.
-   This lowers the count of `death-caused-career-change`, a diagnostic emergence
-   check. It is the one fix that moves a number anyone watches (decision 1).
-8. **Kinds are cleaned as they get schemas**: the twelve never recorded and
-   `proposal-refused` are deleted (decision 8); `hunt` is split; `party-formed`
-   and `item-transferred` say who.
-9. **A refusal cites a memory only when the memory decided it**: when the score
-   refused and, without the memory terms, would have reached the threshold. A
-   refusal whose score said yes cites none. The terms stay as words to print, and
-   the world goes on working them out the same way for every controller. This is
-   the career change's rule (fix 7) applied to the other causal detector, and it
-   lowers that pattern's count too.
+1. **One walker.** The shared cause walk is implemented in `analysis::history` and
+   used by `why`, biographies, and the story adapter. The memory ring is not read to
+   explain past events.
+2. **Memory causes.** Cause references are recorded with events at selected writer
+   sites, including decisive refusal memories. Audit remaining memory-based reason
+   paths; do not read the current memory ring to explain the past.
+3. **Payload leaves reasons** for typed fact and second-number fields where the
+   corpus needs it (§6.5). The source table still needs reconciliation.
+4. **Acts cite decisions.** Schemas marked `decided-by` record their actor's current
+   `intention-change`; intention changes can cite the adopted goal, and goals retain
+   their origin. Decision references for a group must name the member whose act it
+   was. The new per-player and per-goal storage is documented in `architecture.md`.
+5. **Causes are kept apart from terms.** Scoring terms are capped separately from
+   event and commitment references. The writer validates that direct causes are
+   declared and strictly earlier, with a bound of eight.
+6. **Known semantic edges still need a writer audit.** Check death and near-death
+   against `misinformation-harm`, `fact-learned` against its guide or briefing,
+   `trait-drift` against the changes it applies, and social fight events against
+   their fight.
+7. **Career changes cite decisive shocks.** The switch records a shock only when
+   removing it would fail the full margin and review-count conditions. Verify the
+   `death-caused-career-change` rate as part of the diagnostic gate.
+8. **Kinds were cleaned.** Twelve unwritten declarations and the unregistered
+   `proposal-refused` name were removed; hunt events were split and party and item
+   transfer roles were made explicit.
+9. **Refusals cite decisive memories.** A refusal cites a memory only when removing
+   its memory terms would change the score from refusal to acceptance. Validate the
+   resulting `broken-commitment-refusal` rate after the writer and behavior checks.
 
 ## 8. The runtime and its tools
 
-**The crate.** `a2-story` holds the program as authored (`ProgramDef`: schemas,
-tables, patterns, all by name; this is what a pack will carry), the build step that
-checks and plans it (`Program::build`, where the binding rule is enforced), the
-typed event it is fed, the runtime (`Chronicle::new`, `recognise`), and the two
-tools. It depends on `a2-base` and `serde`. Cardinal reads KDL into a `ProgramDef`
-(built) and will write it as the story pack; `a2-analysis` will turn a world's
-chronicle into typed events (the one place §4.2 is implemented; today a test
-harness does it) and call the runtime; `worldlab` will print.
+**The crate.** `a2-story` holds the authored program (`ProgramDef`: schemas,
+tables and patterns), the compiler checks and backward binding plan
+(`Program::build`), typed events, `recognise`, `explain` and `why_not`. Its only
+crate dependency is `a2-base`. Cardinal reads KDL and builds a story pack against
+the world-pack fingerprint. `a2-analysis` adapts a world's chronicle into typed
+events and runs the program. `worldlab` builds and saves the story pack and its
+matches for each run, and reads them in `stories`, metrics, reports and biographies.
+
+The adapter, `why`, and biographies use the shared event and commitment cause walk.
+Cardinal rejects a world chronicle kind without its authored schema, and the record
+path checks each event against that schema. The semantic accuracy of every cause and
+payload still needs a production-writer audit and saved-run batch.
 
 **Rebuild only.** v1 recognises over a whole chronicle, finished or in progress:
 index events by kind and by the keys the plans use, then for each storylet walk its
@@ -1082,25 +1237,26 @@ trigger's events in order. The semantics are written so that an incremental runt
 would give the same matches (a match depends only on events up to its completing
 event; a tally latches), and none is built.
 
-**`explain`** (a library function today; `a2-cardinal story-explain <tree>
-<storylet>` when wired) gives the plan: the trigger, each stage's access path and
+**`explain`** (`a2-cardinal story-explain <tree> <storylet>`) gives the plan: the trigger, each stage's access path and
 key, where each variable is first bound, the bound on each choice, and the step at
 which each filter, link and negative stage is decided. As it prints:
 
 ```
 broken-commitment-refusal
   trigger  refusal    every event of its kind, in order  commitment-refused; binds a <- refuser; binds b <- proposer
-  then     broken     direct causes of refusal           commitment-broken; b = breaker; a in wronged (at most 49); binds c <- promise; check unless earlier
-  then     asked      events with promise = c            commitment-proposed, raid-announced; c = promise; check unless mutual
-  unless   mutual     events with breaker = a            commitment-broken; c = promise; between asked and refusal
-  unless   earlier    events with refuser = a            commitment-refused; b = proposer; between broken and refusal
+  then     broken     direct causes of refusal           commitment-broken; b <- breaker; a <- wronged (distinct group members, max 49); c <- promise
+  then     asked      events with promise = c            commitment-proposed, raid-announced; c <- promise
+  unless   mutual     commitment-broken with breaker = a between asked and refusal
+  unless   earlier    commitment-refused with refuser = a between broken and refusal
   cast a, b
 ```
 
-**`why_not`** (`worldlab stories <RUN> why-not <storylet> --bind a=Haru --bind b=Ren`
-when wired) takes a storylet and some bindings and answers for every event that
+**`why_not`** (`worldlab stories <RUN> why-not <storylet> --bind a=Haru --bind b=Ren`)
+takes a storylet and some bindings and answers for every event that
 could have completed it: matched, or the clause that stopped it where the search
 got furthest, with the candidate that came nearest.
+When the saved chronicle has no event of the trigger kinds, it reports
+`no-trigger-events`.
 
 ```
 #1881 broken: no candidate (direct causes of refusal)
@@ -1119,20 +1275,41 @@ matched and ask `why-not` about what should have; only then decide whether the
 simulation lacks a cause. A pattern enters the pack with a fixture: a few typed
 events that match and a few that nearly do.
 
+A fixture is written beside its storylet:
+
+```kdl
+fixture "found-a-chest-empty" {
+    event "opened" kind="chest-opened" day=1 { opener 1; chest 0 }
+    event "late" kind="chest-empty" day=4 { finder 2; chest 0 }
+    event "elsewhere" kind="chest-empty" day=5 { finder 2; chest 1 }
+    expect "late" 2 1
+    miss "elsewhere" at="opened"
+}
+```
+
+Events are in chronicle order. A field is an id by number or, for what the pack names,
+by name; a group is its members; a fact is its kind and then its arguments; `because`
+lists direct causes. `expect` names an event the storylet completes at and may give
+the cast; any match elsewhere fails the fixture. `miss` names the clause `why-not` must
+report for an event that nearly matches.
+
+A story overlay starts with `pack "story"`. World compilation ignores it, so trying
+a pattern over saved runs leaves the simulation content fingerprint unchanged.
+
 ## 9. Contracts this changes
 
-| Where | Change |
+| Where | Target change | Current status |
 |---|---|
-| World pack | a chronicle kind gains roles, fields and where its causes come from (S0). Observe storylets leave it (S2). `PACK_FORMAT` bumps twice |
-| Story pack | new (S2): the authored program (`ProgramDef`) behind a magic, a format and the fingerprint of the world pack it was compiled against. An observe storylet gains stages, a tally and a cast and loses `anchor` and `require`. Changing a pattern changes no world fingerprint |
-| World state | `ChronicleEvent` gains a fact slot and a second number; a person keeps the id of their current decision's event and each goal the id of its adoption (S0). `World.stories` and `StoryMatch` leave `a2-sim` (S2). `SAVE_FORMAT` bumps twice |
-| Protocol | none in v1. A journal entry already carries text, participants and reasons; a client that wants roles gets them when the browser game is planned |
-| Registry | `OBSERVE_PREDICATES` and the seven observe variants of `Predicate` are deleted (S2). View predicates and selectors are untouched |
-| Crates | new `a2-story` (`a2-base` only). `a2-cardinal` depends on it for the program, `a2-analysis` and `a2-worldlab` for the runtime. `a2-content` and `a2-sim` do not, and a check from `cargo metadata` holds that, as one holds the battle engine apart today |
-| Run directory | the story pack is saved beside the others; `story-log.bin` holds the new matches; `observations.json` is written from them |
-| Commands | `a2-cardinal story-explain`; `worldlab stories <RUN> why-not`; `worldlab stories` prints matches |
-| Evaluation | `low-risk-town-stayers` is computed as a metric and gates as before; `broken-commitment-refusal` moves from the required emergence checks to the diagnostic ones; the checks count matches |
-| Docs | STORYLETS §§2, 3, 4, 7, 8; content-cardinal §§4, 6, 9; worldlab §§1, 3, 8; architecture (the event, the budget table, the story log); STRUCTURE (crate list and graph); AGENTS (layout, the convention for a new chronicle kind); DECISIONS |
+| World pack | a chronicle kind gains roles, fields and where its causes come from (S0). Observe storylets leave it (S2). `PACK_FORMAT` bumps twice | Built. `PACK_FORMAT` is 33; schemas use `a2_content::ChronicleDomain` |
+| Story pack | new (S2): the authored program (`ProgramDef`) behind a magic, a format and the fingerprint of the world pack it was compiled against. An observe storylet gains stages, a tally and a cast and loses `anchor` and `require`. Changing a pattern changes no world fingerprint | Built. `STORY_FORMAT` is 3 and `RUN_FORMAT` is 9. A storylet also carries `told`, `history` and `required`, and has no `present` |
+| World state | `ChronicleEvent` gains a fact slot and a second number; a person keeps the id of their current decision's event and each goal the id of its adoption (S0). `World.stories` and `StoryMatch` leave `a2-sim` (S2). `SAVE_FORMAT` bumps twice | Built. `SAVE_FORMAT` is 35; `World.stories` and the simulation's `StoryMatch` are gone |
+| Protocol | none in v1. A journal entry already carries text, participants and reasons; a client that wants roles gets them when the browser game is planned | Unchanged |
+| Registry | `OBSERVE_PREDICATES` and the seven observe variants of `Predicate` are deleted (S2). View predicates and selectors are untouched | Built: deleted, with `StoryletKind` and `anchor` |
+| Crates | new `a2-story` (`a2-base` only). `a2-cardinal` depends on it for the program, `a2-analysis` and `a2-worldlab` for the runtime. `a2-content` and `a2-sim` do not | Implemented. `a2-sim` has no `a2-story` dependency |
+| Run directory | the story pack is saved beside the others; `story-log.bin` holds the new matches; `observations.json` is written from them | Implemented and fingerprint checked on load |
+| Commands | `a2-cardinal story-explain`; `worldlab stories <RUN> why-not`; `worldlab stories` prints matches | Built, with `worldlab stories <RUN> --story <DIR> [--overlay <FILE>]` |
+| Evaluation | `low-risk-town-stayers` is computed as a metric and gates as before; `broken-commitment-refusal` moves from the required emergence checks to the diagnostic ones; the checks count matches | Built. Required storylets are those the story pack marks `required`; `experiments/acceptance.py` reads them from the batch's evaluation |
+| Docs | STORYLETS §§2, 3, 4, 7, 8; content-cardinal §§4, 6, 9; worldlab §§1, 3, 8; architecture (the event, the budget table, the story log); STRUCTURE (crate list and graph); AGENTS (layout, the convention for a new chronicle kind); DECISIONS | STORY, ROADMAP, STRUCTURE, architecture, worldlab, STORYLETS and AGENTS have been updated for the prototype and its current limits |
 
 Invariants that do not move: integers only; ordered iteration; no clock; decisions
 see only the view; nothing in the simulation reads a match.
@@ -1143,12 +1320,12 @@ The campaign follows enrichment and the frontier's three floors. S0 comes
 before the browser game (planned separately), whose journal needs named roles; the
 rest comes before the frontier.
 
-| # | Milestone | Builds | Done when |
-|---|---|---|---|
-| **S0** | **Schemas and causes** | a schema on every chronicle kind; `record` checking each event against it; the fact slot and the second number; the fixes of §7; templates, the report and the biographies reading roles by name; the journal's hidden kinds marked in content | a kind without a schema does not compile and no kind is declared that nothing records; a ten-seed batch runs with no event refused; no template holds `{p0}`, `{p1}` or `{p2}` and nothing in `a2-analysis` or `worldlab` indexes `actors` outside one accessor; no reason carries a fact or a trait; `why` and the biographies give the same chain for every event of a saved run; every behaviour metric of the ten-seed batch equals the batch before; chronicle bytes per player-day stay inside their gate |
-| **S1** | **The corpus and the cut** | §6 of this document | done by this document; when S0 lands, §6.5 is re-checked row by row against the kinds that then exist, and every row still missing is moved to the campaign that builds it |
-| **S2** | **Patterns** | `a2-story`: program, runtime, `explain`, `why-not`; the KDL front end in Cardinal and the story pack; the six detectors as storylets; the Rust detectors, `observe` and the observe-predicate registry deleted; the town-stayers metric; `World.stories` gone | `a2-story` has `a2-base` as its only crate beneath it and `a2-sim` does not depend on it; on a saved ten-seed batch the six storylets recognise the same casts as the detectors they replace (the same cast and completing event for the three that are not tallies), apart from the changes §5.4 lists; a pattern that breaks the binding rule is refused with the variable named; each of the six has a fixture whose near-miss `why-not` names the clause; removing every observe storylet from the pack changes no event of a run |
-| **S3** | **The corpus, authored** | enrichment's eight and its epithets, then the frontier's eight as that campaign builds what they recognise; biography lines and history chapters reading them | each authored storylet has a fixture; a commit that adds one touches no Rust; each of enrichment's eight matches in at least 3 of 10 worlds or is recorded with the cause that is missing, and none matches in more than a quarter of lives; the hundred-biography review cites a recognised shape in a third of lives |
+| # | Milestone | Builds | Done when | Current status |
+|---|---|---|---|---|
+| **S0** | **Schemas and causes** | a schema on every chronicle kind; `record` checking each event against it; the fact slot and the second number; the fixes of §7; templates, the report and the biographies reading roles by name; the journal's hidden kinds marked in content | a kind without a schema does not compile and no kind is declared that nothing records; a ten-seed batch runs with no event refused; no template holds `{p0}`, `{p1}` or `{p2}` and nothing in `a2-analysis` or `worldlab` indexes `actors` outside one accessor; no reason carries a fact or a trait; `why` and the biographies give the same chain for every event of a saved run; every behaviour metric of the ten-seed batch equals the batch before; chronicle bytes per player-day stay inside their gate | Structural schema, typed-slot, decision-reference, and shared-walker changes are implemented. Runtime writer checks, semantic cause coverage, saved-run agreement, behavior metrics, and event-size gates remain unverified |
+| **S1** | **The corpus and the cut** | §6 of this document | current corpus rows checked against the rebased pack; when S0 lands, §6.5 is re-checked row by row against the kinds that then exist, and every row still missing is moved to the campaign that builds it | Twelve unwritten declarations were removed and schemas were authored. The stale §6.5 table, exact payload mapping, and refreshed corpus measurements remain |
+| **S2** | **Patterns** | `a2-story`: program, runtime, `explain`, `why-not`; the KDL front end in Cardinal and the story pack; the six detectors as storylets; the Rust detectors, `observe` and the observe-predicate registry deleted; the town-stayers metric; `World.stories` gone | `a2-story` has `a2-base` as its only crate beneath it and `a2-sim` does not depend on it; on a saved ten-seed batch the six storylets recognise the same casts as the detectors they replace (the same cast and completing event for the three that are not tallies), apart from the changes §5.4 lists; a pattern that breaks the binding rule is refused with the variable named; each of the six has a fixture whose near-miss `why-not` names the clause; removing every observe storylet from the pack changes no event of a run | Runtime, compiler, six patterns and Worldlab integration exist; parity, required fixtures and legacy-code removal are incomplete |
+| **S3** | **The corpus, authored** | enrichment's eight and its epithets, then the frontier's eight as that campaign builds what they recognise; biography lines and history chapters reading them | each authored storylet has a fixture; a commit that adds one touches no Rust; each of enrichment's eight matches in at least 3 of 10 worlds or is recorded with the cause that is missing, and none matches in more than a quarter of lives; the hundred-biography review cites a recognised shape in a third of lives | Not started |
 
 What can go wrong, and what watches for it:
 
@@ -1182,7 +1359,7 @@ Each line says what would bring it back.
   methods and considerations together.
 - **A syntax and parser of its own.** S3's corpus proving unreadable as KDL.
 - **Live threads** (tracking half-finished shapes). A director that needs to know
-  what is unresolved.
+  what is unresolved. What it would be is §11.1.
 - **Story composition** (a match as a stage of another pattern). A wanted pattern
   that cannot be written over events alone.
 - **The director boundary, event storylets, visual and example-driven authoring.**
@@ -1203,6 +1380,80 @@ Each line says what would bring it back.
 - **Randomness in recognition.** Nothing.
 - **Anything about WebAssembly or a browser runtime.** The browser game's plan.
 
+### 11.1 Live threads, if they are built
+
+Recognition here is retrospective: a match is found from the event that completes it
+(rule 4). That is the limit Winnow was designed to remove (Kreminski, Dickinson and
+Mateas, *Winnow: A Domain-Specific Language for Incremental Story Sifting*, AIIDE
+2021). A sifter that only sees finished shapes cannot say that one is forming, so it
+cannot foreshadow, cannot tell a reader which story is half-made, and cannot later
+tell an expectation that failed. This section records what the forward form would be,
+so that deferring it is a known trade and not an unknown one.
+
+**The patterns already allow it.** Winnow's condition for running a pattern
+incrementally is that it be temporally divisible: an ordered kernel of event clauses,
+each constraint attached to the clause at which it must hold. A staged storylet is
+that. Stages are in the order they happened, a filter belongs to a stage, state is
+read only through the events that changed it (§4.5), and `unless … between` is
+Winnow's `unless-event … between`. No storylet would be rewritten.
+
+**The model.** A pool of partial matches, each the bindings of a storylet's first *N*
+stages. For each new event, in chronicle order, each partial match of a storylet the
+event's kind concerns does one of three things:
+
+- **dies**, if the event fits an `unless` whose two stages are the last bound and the
+  next;
+- **forks and advances**, if the event fits stage *N + 1* under its bindings. The
+  parent stays in the pool, because a later event may advance it differently; the
+  child holds the new event and bindings, and is a match when it has bound the last
+  stage;
+- **passes** otherwise.
+
+An event that fits a first stage starts a partial match.
+
+**What does not carry over directly.**
+
+- *Forward and backward bind different things first.* The backward plan finds an
+  earlier stage from a later one, by cause or by a keyed lookup. Forward, a later
+  stage must be found from an earlier one: a partial match waits on events that have
+  one of its bound values in a known field. The binding rule (rule 7) has to be
+  checked in that direction too, and a storylet that plans backwards may not plan
+  forwards. A stage of no kind reached only as a cause (`the-schism`) is the clear
+  case: forwards, every event is a candidate grievance.
+- *An `unless` between stages that are not adjacent* (`mutual`, from `asked` to
+  `refusal`) stays live across the stages between them, not only at one step.
+- *A tally is already incremental.* It latches at the instance that reaches the
+  threshold, so its partial state is a count per key, and "3 of 5" is what `why-not`
+  prints today.
+- *Latest first becomes a choice.* Backwards, an identity is built from the most
+  recent events that give it, and the search stops at the first that completes. A
+  pool holds every way of reaching the same identity until one completes.
+
+**The cost is the pool.** Winnow removes a partial match only when it completes or
+dies, and names unbounded growth as the open problem. That is no small matter here:
+`commitment-proposed` alone is recorded some three hundred times a day in a world of
+two hundred people, and each would open a partial `broken-commitment-refusal`. A
+forward runtime would need, from the first day:
+
+- one partial match for each identity and not for each way of reaching it, once the
+  identity (§4.6) is bound: advance in place and stop forking. Winnow suggests the
+  same for a match whose non-event variables are all bound, for the reason §4.3
+  already gives: two matches that differ only in which events bound them read as one
+  story;
+- a horizon on every storylet. `within` gives one where it is written; a storylet
+  with none would have to state how long a partial match may lie dormant;
+- pruning by the world's own facts, the death of a bound person first, without an
+  `unless` for it in every storylet.
+
+**The gate.** Over a saved batch, the matches a forward run completes equal the matches
+a rebuild gives, storylet and cast and completing event, with only the documented
+difference in which earlier events are cited. The largest pool of each run is reported
+beside recognition time.
+
+**What would bring it back** is unchanged: a reader that needs to know what is
+unresolved. Until there is one, a partial match has no consumer, and rebuilding a
+hundred-day chronicle takes a fifth of a second.
+
 ## 12. Decisions wanted
 
 1. **May fixing causality change behaviour?** Recommended: no. Every fix in §7 is
@@ -1218,25 +1469,19 @@ Each line says what would bring it back.
    Recommended, with its move from the required emergence checks to the
    diagnostic ones, since it will be absent from some worlds. The alternative
    keeps a line that is in half of all lives.
-4. **Is a lapse both sides share a broken promise?** Today a meeting or party
-   invitation nobody came to is two betrayals: two memories, two drifts, and the
-   root of §7.1. Recommended: no. When every side with a presence obligation
-   failed it the commitment lapses, void for all; a break needs someone who came.
-   This *does* change behaviour (trust, drift, what people refuse), so it is not
-   part of S0's record-only gate: it is one change judged on its own ten-seed
-   batch, before S0 so that S0's baseline has it.
-5. **Where S0 sits.** Recommended: before the browser game, because its journal
-   needs named roles, and every kind enrichment adds is cheaper to describe once
-   than to migrate twice.
-6. **Acts cite decisions** (§7, fix 4). Recommended. It is the difference between
-   a causal graph and eight hand-made edges. Cost: one reference per act event and
-   sixteen bytes a person.
-7. **Two new slots on the event.** Recommended. The alternative is a join against
-   the propagation ledger for every pattern about knowledge, and reasons that go on
-   carrying payload.
-8. **The twelve kinds nothing records.** Recommended: delete them and
-   `proposal-refused`. Whoever wants one adds it with a schema and an emitter.
-   `relationship-band` in particular is superseded by the frontier's roles.
+4. **Shared lapses.** Resolved: when neither side attends a meeting or accepted
+   party invitation, both obligations lapse. An absent participant breaks only
+   when the other came (D65 and D68).
+5. **Where S0 sits.** Resolved by D65: the story campaign follows F0's three
+   floors and precedes the rest of the frontier.
+6. **Acts cite decisions** (§7, fix 4). Resolved: implemented with bounded
+   per-player and per-goal event references and documented in the memory budget.
+7. **Two new slots on the event.** Resolved: the fact and second-number fields are
+   part of the chronicle and its saved format.
+8. **The unwritten kinds.** Resolved: twelve declarations with no production writer
+   and the unregistered `proposal-refused` name were removed. Add any future kind
+   with an authored schema and a production emitter. `relationship-band` is
+   superseded by the frontier's roles.
 9. **`World.stories`.** Recommended: delete it in S2. The `storylet-offer` event
    already says who used which offer.
 10. **Repeats are marked, not dropped** (§4.6). Recommended, so that a count and a

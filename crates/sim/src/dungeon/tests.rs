@@ -23,7 +23,7 @@ fn dungeon_content(count:u16)->Content {
     for (name,args) in [("trap-set",FactType::Trap),("hidden-room",FactType::Room)] {
         content.facts.push(FactKindDef {id:FactKindId(u16::try_from(content.facts.len()).unwrap()),name:name.into(),args:vec![args],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:80,lie_allowed:true,truth:Some(name.into()),track:false,floor:0,cap:24});
     }
-    for name in ["trap-spotted","trap-disarmed","trap-sprung","room-found","room-rested","chance-stranger","chance-collapse","chance-spring","chance-cache","chance-meeting","explore","conversation"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});}
+    for name in ["trap-spotted","trap-disarmed","trap-sprung","room-found","room-rested","chance-stranger","chance-collapse","chance-spring","chance-cache","chance-meeting","explore","conversation"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});}
     content.tuning.assumption_confidence=500;content.tuning.confidence_tell=700;content.tuning.hop_decay=900;content.tuning.explore_minutes=60;
     content
 }
@@ -131,7 +131,7 @@ fn a_trap_can_kill_and_the_death_is_laid_to_it() {
     world.meet_traps(&[P],FIELD,EpisodeId(0),false);
     let Life::Dead {event,..}=world.players[0].life else {panic!("a pit takes more than they had left")};
     let death=&world.chronicle[event.index()];
-    assert_eq!(death.value,DEATH_TRAP);
+    assert_eq!(death.value,world.death_cause_value(DeathCause::Trap));
     assert!(death.reasons.iter().any(|reason|matches!(reason.reference,ReasonRef::Event(cause) if world.content.chronicle_kinds[world.chronicle[cause.index()].kind.index()].name=="trap-sprung")));
     // Nobody is left out on it: it is over, and worth telling.
     let ended=world.expedition(outing).unwrap();

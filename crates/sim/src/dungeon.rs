@@ -17,8 +17,6 @@ use crate::rng::{stream,RngTag};
 use crate::state::*;
 use crate::World;
 
-/// The chronicle value of a death a trap caused, where a fight's death names what killed.
-pub const DEATH_TRAP:i32= -3;
 /// Where in an episode a trap's or a lair's fight stands among its encounters: past
 /// every encounter an hour's hunting can hold, so the fight a trap brings is its own.
 const ALARM_FIGHTS:u16=0x8000;
@@ -112,7 +110,7 @@ impl World {
         if self.players[victim.index()].body.hp==0 {
             let heirs:Vec<PlayerId>=members.iter().copied().filter(|member|*member!=victim).collect();
             let outing=self.players[victim.index()].expedition;
-            self.die(victim,location,members,&heirs,&[Reason {reference:ReasonRef::Event(sprung),weight:1000}],DEATH_TRAP);
+            self.die(victim,location,members,&heirs,&[Reason {reference:ReasonRef::Event(sprung),weight:1000}],DeathCause::Trap);
             // No fight is waiting to be logged: the outing can be judged over now.
             if let Some(outing)=outing {self.expedition_settle(outing);}
             return;
@@ -131,7 +129,7 @@ impl World {
             let roll=rng.range(0,weight);let mut cumulative=0;
             let group=groups.iter().find(|group|{cumulative+=u32::from(group.weight);roll<cumulative}).expect("weighted group");
             let index=ALARM_FIGHTS|(trap.id.0&0x0fff)<<2|u16::from(extra);
-            self.combat(&living,location,group.monster,group.count,episode,index);
+            self.combat(&living,location,group.monster,group.count,episode,index,Some(sprung));
         }
     }
 
@@ -169,12 +167,13 @@ impl World {
             let odds=if known {1000} else {(i32::from(self.reach(finder,SkillName::Searching))+1000-i32::from(room.difficulty)).clamp(0,1000)};
             if !stream(self.seed,RngTag::Room,u64::from(finder.0),u64::from(episode.0)<<16|u64::from(room.id.0)).roll(Permille::new(odds)) {continue;}
             // Told when it is news to one of them, not each time they walk back into it.
-            if living.iter().any(|member|!self.holds_dungeon(*member,FactName::HiddenRoom,room.id.0)) {
+            let room_event=if living.iter().any(|member|!self.holds_dungeon(*member,FactName::HiddenRoom,room.id.0)) {
                 if self.rooms[room.id.index()].found.is_none() {self.rooms[room.id.index()].found=Some(Opening {at:self.time,by:Some(finder)});}
-                self.record(ChronicleName::RoomFound,living.clone(),location,None,None,i32::from(room.id.0));
+                let event=self.record(ChronicleName::RoomFound,living.clone(),location,None,None,i32::from(room.id.0));
                 for &member in &living {self.learn_dungeon(member,FactName::HiddenRoom,room.id.0);}
                 self.grow_skill(finder,SkillName::Searching,rules.practice);
-            }
+                Some(event)
+            }else{self.chronicle.iter().rev().find(|event|self.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::RoomFound)&&event.location==location&&event.value==i32::from(room.id.0)).map(|event|event.id)};
             match room.holds {
                 RoomHolds::Nothing=>{},
                 RoomHolds::Cache {col,item}=>if !self.rooms[room.id.index()].emptied {
@@ -191,7 +190,7 @@ impl World {
                     self.record(ChronicleName::RoomRested,living.clone(),location,None,None,i32::from(room.id.0));
                 },
                 RoomHolds::Lair {monster,count}=>if !self.rooms[room.id.index()].emptied {
-                    let fought=self.combat(&living,location,monster,count,episode,LAIR_FIGHTS|room.id.0&0x3fff);
+                    let fought=self.combat(&living,location,monster,count,episode,LAIR_FIGHTS|room.id.0&0x3fff,room_event);
                     if fought.won {self.rooms[room.id.index()].emptied=true;}
                 },
             }

@@ -6,35 +6,50 @@ pack "world"
 
 chronicle "fine-meal" {
     significance 150
-    template "{p0} sat down in {loc} to a meal they would still be describing a week later."
+    template "{diner} sat down in {loc} to a meal they would still be describing a week later."
+    actor "diner"
+    value "dish-kind" type="item-kind"
 }
 
 chronicle "taste-of-home" {
     significance 300
-    template "{p0} ate something in {loc} that tasted nearly like home."
+    template "{diner} ate something in {loc} that tasted nearly like home."
+    actor "diner"
+    value "dish-kind" type="item-kind"
 }
 
 chronicle "first-drunk" {
     significance 150
-    template "{p0} got drunk in {loc}, for the first time since the gates closed."
+    template "{drinker} got drunk in {loc}, for the first time since the gates closed."
+    actor "drinker"
 }
 
 chronicle "secret-slipped" {
     significance 400
-    template "{p0}, drunk at a table in {loc}, said in front of {p1} what they had meant to keep."
+    template "{speaker}, drunk at a table in {loc}, said in front of {listeners} what they had meant to keep."
+    actor "speaker"
+    actors "listeners" max=4
+    value "secret-kind" type="fact"
 }
 
 chronicle "drunk-promise" {
     significance 350
-    template "{p0}, drunk in {loc}, gave {p1} their word."
+    template "{promiser}, drunk in {loc}, gave {recipient} their word."
+    actor "promiser"
+    actor "recipient"
+    commitment "promise"
 }
 
 chronicle "became-dependent" {
     significance 500
-    template "{p0} found, in {loc}, that a day without it had become a day to be got through."
+    template "{user} found, in {loc}, that a day without it had become a day to be got through."
+    actor "user"
+    value "habit" type="habit"
 }
 
 chronicle "got-out" {
     significance 600
-    template "{p0} had gone without for long enough that it no longer had hold of them."
+    template "{user} had gone without for long enough that it no longer had hold of them."
+    actor "user"
+    value "habit" type="habit"
 }

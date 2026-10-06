@@ -1,0 +1,206 @@
+//! The constructs of the pattern language, each on a chronicle small enough to read.
+//! The shipped storylets are checked by their own fixtures when the story pack compiles;
+//! these cover what a pattern may be written with beyond what those use.
+
+use std::collections::BTreeMap;
+use a2_base::{SimTime, ids::EventId};
+use crate::*;
+
+const DAY: u32 = 1440;
+const PERSON: u16 = 1;
+
+fn id(domain: &str) -> ValueType { ValueType::Id(domain.into()) }
+fn schema(kind: &str, caused: bool, fields: &[(&str, ValueType, bool)]) -> SchemaDef {
+    SchemaDef { kind: kind.into(), caused, fields: fields.iter().map(|(name, value_type, optional)| FieldDef { name: (*name).into(), value_type: value_type.clone(), optional: *optional }).collect() }
+}
+fn definition(patterns: Vec<PatternDef>) -> ProgramDef {
+    ProgramDef {
+        domains: ["location", "person", "fact", "career", "company"].map(String::from).to_vec(),
+        constants: vec![ConstantDef { domain: "career".into(), name: "smith".into(), id: 0 }, ConstantDef { domain: "fact".into(), name: "water-here".into(), id: 7 }],
+        tables: vec![TableDef { name: "hidden".into(), values: vec![place(9)] }],
+        schemas: vec![
+            schema("joined", true, &[("member", id("person"), false), ("company", id("company"), false)]),
+            schema("left", true, &[("member", id("person"), false), ("company", id("company"), false)]),
+            schema("trade", true, &[("who", id("person"), false), ("career", id("career"), false)]),
+            schema("quarrel", false, &[("who", id("person"), false)]),
+            schema("learned", false, &[("learner", id("person"), false), ("teller", id("person"), true), ("what", ValueType::Fact, false), ("hops", ValueType::Number, false)]),
+            schema("fished", false, &[("angler", id("person"), false), ("water", id("location"), false)]),
+            schema("hunt", false, &[("members", ValueType::Group { domain: "person".into(), max: 6 }, false)]),
+        ],
+        patterns,
+    }
+}
+fn stage(name: &str, kinds: &[&str], binds: &[(&str, &[&str])], filters: &[&str], links: &[(LinkKind, &str, u32)]) -> StageDef {
+    StageDef { name: name.into(), kinds: kinds.iter().map(|kind| (*kind).into()).collect(), binds: binds.iter().map(|(field, variables)| BindDef { field: (*field).into(), variables: variables.iter().map(|variable| (*variable).into()).collect() }).collect(),
+        filters: filters.iter().map(|filter| (*filter).into()).collect(), links: links.iter().map(|(kind, stage, minutes)| LinkDef { kind: *kind, stage: (*stage).into(), minutes: *minutes }).collect() }
+}
+fn pattern(name: &str, stages: Vec<StageDef>, cast: &[&str]) -> PatternDef {
+    PatternDef { name: name.into(), stages, unless: Vec::new(), tally: None, cast: cast.iter().map(|variable| CastDef { variable: (*variable).into(), as_domain: None }).collect(), weight: 500, cooldown_minutes: 0, required: false, told: Vec::new(), history: Vec::new() }
+}
+fn person(id: u32) -> Value { Value::Entity(EntityId { domain: DomainId(PERSON), id }) }
+fn place(id: u32) -> Value { Value::Entity(EntityId { domain: DomainId(0), id }) }
+fn of(domain: u16, id: u32) -> Value { Value::Entity(EntityId { domain: DomainId(domain), id }) }
+
+/// A chronicle under construction: each event takes the next id, in the order given.
+struct Chronicle<'a> { program: &'a Program, events: Vec<Event> }
+impl Chronicle<'_> {
+    fn add(&mut self, kind: &str, minute: u32, values: Vec<Option<Value>>, causes: &[u32]) -> u32 {
+        let id = self.events.len() as u32;
+        self.events.push(Event { id: EventId(id), time: SimTime(minute), kind: self.program.kind_id(kind).unwrap(), place: EntityId { domain: DomainId(0), id: 0 }, values, causes: causes.iter().copied().map(EventId).collect() });
+        id
+    }
+    fn completed(&self) -> Vec<(u32, Vec<Value>)> { recognise(self.program, &self.events).unwrap().into_iter().map(|matched| (matched.completed.0, matched.cast)).collect() }
+    fn stopped(&self, name: &str, event: u32) -> String { self.program.why_not(name, &self.events, &BTreeMap::new()).unwrap().into_iter().find(|answer| answer.event == EventId(event)).unwrap().stopped_at.unwrap() }
+}
+
+#[test]
+fn a_filter_is_decided_when_what_it_reads_is_bound_and_state_is_read_through_its_events() {
+    // A working smith left one company and joined another within a day.
+    let mut poached = pattern("poached", vec![
+        stage("trade", &["trade"], &[("who", &["p"])], &["eq(career, career:smith)"], &[]),
+        stage("leaving", &["left"], &[("member", &["p"]), ("company", &["g"])], &[], &[]),
+        stage("joining", &["joined"], &[("member", &["p"]), ("company", &["h"])], &["ne(h, g)"], &[(LinkKind::Within, "leaving", DAY)]),
+    ], &["p", "g", "h"]);
+    poached.unless.push(NegativeDef { stage: stage("retrained", &["trade"], &[("who", &["p"])], &[], &[]), between: ["trade".into(), "leaving".into()] });
+    let program = Program::build(definition(vec![poached])).unwrap();
+    let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+    let company = |id| Some(of(4, id));
+    chronicle.add("trade", 0, vec![Some(person(1)), Some(of(3, 0))], &[]);
+    chronicle.add("left", DAY, vec![Some(person(1)), company(1)], &[]);
+    let back = chronicle.add("joined", DAY + 10, vec![Some(person(1)), company(1)], &[]);
+    let poached = chronicle.add("joined", DAY + 20, vec![Some(person(1)), company(2)], &[]);
+    // Someone who took up another trade before leaving is no smith to poach.
+    chronicle.add("trade", 0, vec![Some(person(2)), Some(of(3, 0))], &[]);
+    chronicle.add("trade", 3 * DAY, vec![Some(person(2)), Some(of(3, 1))], &[]);
+    chronicle.add("left", 4 * DAY, vec![Some(person(2)), company(1)], &[]);
+    let retrained = chronicle.add("joined", 4 * DAY + 5, vec![Some(person(2)), company(2)], &[]);
+    chronicle.add("left", 6 * DAY, vec![Some(person(1)), company(2)], &[]);
+    let late = chronicle.add("joined", 8 * DAY, vec![Some(person(1)), company(3)], &[]);
+    chronicle.events.sort_by_key(|event| (event.time, event.id));
+    assert_eq!(chronicle.completed(), [(poached, vec![person(1), of(4, 1), of(4, 2)])]);
+    // The filter of the last stage reads `g`, which only the stage before it binds.
+    assert_eq!(chronicle.stopped("poached", back), "joining");
+    assert_eq!(chronicle.stopped("poached", retrained), "unless retrained");
+    assert_eq!(chronicle.stopped("poached", late), "leaving");
+}
+
+#[test]
+fn a_tally_under_a_span_counts_what_lies_within_it_and_a_stage_of_no_kind_is_any_cause() {
+    // Three members left one company within a week, each citing the same event.
+    let mut schism = pattern("schism", vec![
+        stage("grievance", &[], &[("event", &["why"])], &[], &[]),
+        stage("leaving", &["left"], &[("member", &["m"]), ("company", &["g"])], &[], &[(LinkKind::DirectlyBecause, "grievance", 0)]),
+    ], &["g", "why"]);
+    schism.tally = Some(TallyDef { per: vec!["g".into(), "why".into()], distinct: Some("m".into()), at_least: 3, span_minutes: Some(7 * DAY) });
+    let program = Program::build(definition(vec![schism])).unwrap();
+    let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+    let quarrel = chronicle.add("quarrel", 0, vec![Some(person(9))], &[]);
+    let left = |chronicle: &mut Chronicle, member, day: u32, cause: &[u32]| chronicle.add("left", day * DAY, vec![Some(person(member)), Some(of(4, 1))], cause);
+    left(&mut chronicle, 1, 1, &[quarrel]);
+    left(&mut chronicle, 2, 2, &[quarrel]);
+    left(&mut chronicle, 2, 3, &[quarrel]);
+    let stale = left(&mut chronicle, 3, 9, &[quarrel]);
+    left(&mut chronicle, 4, 10, &[]);
+    let third = left(&mut chronicle, 5, 10, &[quarrel]);
+    // The first leaving is more than a week before the fourth; the second member's later one is not.
+    assert_eq!(chronicle.stopped("schism", stale), "tally");
+    assert_eq!(chronicle.completed(), [(third, vec![of(4, 1), Value::Event(EventId(quarrel))])]);
+    let matched = &recognise(&program, &chronicle.events).unwrap()[0];
+    assert_eq!(matched.evidence, [3, stale, third].map(EventId), "each member's latest leaving inside the span is what is counted");
+}
+
+#[test]
+fn a_fact_is_bound_whole_and_by_its_parts_and_a_stage_is_found_by_whichever_is_known() {
+    // Found a hidden water, fished it three times, and told nobody.
+    let mut secret = pattern("secret", vec![
+        stage("found", &["learned"], &[("learner", &["p"]), ("what", &["f"])], &["eq(f-kind, fact:water-here)", "hidden(f-first)", "eq(hops, 0)"], &[]),
+        stage("cast", &["fished"], &[("angler", &["p"]), ("water", &["f-first"])], &[], &[]),
+    ], &["p"]);
+    secret.unless.push(NegativeDef { stage: stage("told", &["learned"], &[("teller", &["p"]), ("what", &["f"])], &[], &[]), between: ["found".into(), "cast".into()] });
+    secret.tally = Some(TallyDef { per: vec!["p".into(), "f-first".into()], distinct: None, at_least: 3, span_minutes: None });
+    let program = Program::build(definition(vec![secret])).unwrap();
+    assert!(program.explain("secret").unwrap().contains("events with learner = p"), "{}", program.explain("secret").unwrap());
+    let water = |at| Some(Value::Fact(vec![of(2, 7), place(at)]));
+    let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+    for angler in [1, 2] { chronicle.add("learned", 0, vec![Some(person(angler)), None, water(9), Some(Value::Number(0))], &[]); }
+    chronicle.add("learned", 1, vec![Some(person(3)), None, water(4), Some(Value::Number(0))], &[]);
+    let mut last = BTreeMap::new();
+    for cast in 0..3 {
+        for (angler, at) in [(1, 9), (2, 9), (3, 4)] { last.insert(angler, chronicle.add("fished", 10 + cast * 10, vec![Some(person(angler)), Some(place(at))], &[])); }
+        // After their second cast the second angler tells someone, and it is a secret no longer.
+        if cast == 1 { chronicle.add("learned", 25, vec![Some(person(8)), Some(person(2)), water(9), Some(Value::Number(1))], &[]); }
+    }
+    assert_eq!(chronicle.completed(), [(last[&1], vec![person(1)])]);
+    assert_eq!(chronicle.stopped("secret", last[&2]), "unless told");
+    assert_eq!(chronicle.stopped("secret", last[&3]), "found", "a water anyone can see is no secret");
+}
+
+#[test]
+fn because_follows_recorded_causes_eight_links_back_and_no_further() {
+    let turned = pattern("turned", vec![
+        stage("quarrel", &["quarrel"], &[("who", &["q"])], &[], &[]),
+        stage("change", &["trade"], &[("who", &["p"])], &[], &[(LinkKind::Because, "quarrel", 0)]),
+    ], &["p", "q"]);
+    let program = Program::build(definition(vec![turned])).unwrap();
+    for links in [8, 9] {
+        let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+        let mut cause = chronicle.add("quarrel", 0, vec![Some(person(1))], &[]);
+        for link in 1..links { cause = chronicle.add("left", link, vec![Some(person(2)), Some(of(4, 1))], &[cause]); }
+        let change = chronicle.add("trade", 100, vec![Some(person(2)), Some(of(3, 0))], &[cause]);
+        if links == 8 { assert_eq!(chronicle.completed(), [(change, vec![person(2), person(1)])]); }
+        else { assert!(chronicle.completed().is_empty()); assert_eq!(chronicle.stopped("turned", change), "quarrel"); }
+    }
+}
+
+#[test]
+fn a_group_binds_distinct_members_as_one_cast_and_a_repeat_is_marked_and_kept() {
+    let mut pair = pattern("pair", vec![stage("hunt", &["hunt"], &[("members", &["x", "y"])], &[], &[])], &["x", "y"]);
+    pair.cooldown_minutes = DAY;
+    let program = Program::build(definition(vec![pair])).unwrap();
+    let members = |ids: &[u32]| vec![Some(Value::Group(ids.iter().map(|id| EntityId { domain: DomainId(PERSON), id: *id }).collect()))];
+    let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+    chronicle.add("hunt", 0, members(&[1, 2, 3]), &[]);
+    chronicle.add("hunt", 60, members(&[1, 2]), &[]);
+    chronicle.add("hunt", 2 * DAY, members(&[1, 2]), &[]);
+    let matches = recognise(&program, &chronicle.events).unwrap();
+    assert_eq!(matches.iter().map(|matched| (matched.completed.0, matched.cast.clone(), matched.repeat)).collect::<Vec<_>>(), [
+        (0, vec![person(1), person(2)], false), (0, vec![person(1), person(3)], false), (0, vec![person(2), person(3)], false),
+        (1, vec![person(1), person(2)], true), (2, vec![person(1), person(2)], false),
+    ]);
+}
+
+#[test]
+fn a_pattern_with_no_bounded_plan_or_ill_typed_parts_is_refused_naming_what_is_wrong() {
+    let refused = |pattern: PatternDef| Program::build(definition(vec![pattern])).unwrap_err().0;
+    let unbound = refused(pattern("p", vec![stage("before", &["quarrel"], &[("who", &["q"])], &[], &[]), stage("after", &["trade"], &[("who", &["p"])], &[], &[])], &["p"]));
+    assert!(unbound.contains("stage `before` cannot be found") && unbound.contains("unbound: q"), "{unbound}");
+    // Three of six is twenty casts; three of forty-eight is too many to try for every event.
+    let mut wide = definition(vec![pattern("p", vec![stage("hunt", &["hunt"], &[("members", &["a", "b", "c"])], &[], &[])], &["a"])]);
+    wide.schemas[6].fields[0].value_type = ValueType::Group { domain: "person".into(), max: 48 };
+    assert!(Program::build(wide).unwrap_err().0.contains("17296 choices"));
+    let mut outside = pattern("p", vec![stage("change", &["trade"], &[("who", &["p"]), ("career", &["k"])], &[], &[])], &["k"]);
+    outside.tally = Some(TallyDef { per: vec!["p".into()], distinct: None, at_least: 2, span_minutes: None });
+    assert!(refused(outside).contains("cast `k` is not part of the tally's key"));
+    let typed = refused(pattern("p", vec![stage("change", &["trade"], &[("who", &["p"])], &["eq(career, p)"], &[])], &["p"]));
+    assert!(typed.contains("compares values of different types"), "{typed}");
+    let misspelt = refused(pattern("p", vec![stage("change", &["trade"], &[("who", &["p"])], &["eq(career, career:smyth)"], &[])], &["p"]));
+    assert!(misspelt.contains("`career:smyth` names nothing in the pack"), "{misspelt}");
+    let uncaused = refused(pattern("p", vec![stage("a", &["trade"], &[("who", &["p"])], &[], &[]), stage("b", &["quarrel"], &[("who", &["p"])], &[], &[(LinkKind::Because, "a", 0)])], &["p"]));
+    assert!(uncaused.contains("chronicle kind `quarrel` records none"), "{uncaused}");
+    let any = refused(pattern("p", vec![stage("anything", &[], &[("event", &["e"])], &[], &[])], &["e"]));
+    assert!(any.contains("needs a kind"), "{any}");
+    let mut worded = pattern("p", vec![stage("change", &["trade"], &[("who", &["p"])], &[], &[])], &["p"]);
+    worded.told.push(ToldDef { of: vec!["p".into()], text: "Took up {career}.".into() });
+    assert!(refused(worded).contains("unknown token `{career}`"));
+}
+
+#[test]
+fn a_chronicle_that_breaks_its_schemas_or_its_order_is_refused() {
+    let program = Program::build(definition(Vec::new())).unwrap();
+    let refused = |build: &dyn Fn(&mut Chronicle)| { let mut chronicle = Chronicle { program: &program, events: Vec::new() }; build(&mut chronicle); recognise(&program, &chronicle.events).unwrap_err().0 };
+    assert!(refused(&|chronicle| { chronicle.add("quarrel", 0, vec![None], &[]); }).contains("lacks `who`"));
+    assert!(refused(&|chronicle| { chronicle.add("quarrel", 0, vec![Some(place(1))], &[]); }).contains("wrong type"));
+    assert!(refused(&|chronicle| { chronicle.add("quarrel", 5, vec![Some(person(1))], &[]); chronicle.add("quarrel", 4, vec![Some(person(1))], &[]); }).contains("not in chronicle order"));
+    assert!(refused(&|chronicle| { chronicle.add("quarrel", 0, vec![Some(person(1))], &[0]); }).contains("declares none"));
+    assert!(refused(&|chronicle| { chronicle.add("left", 0, vec![Some(person(1)), Some(of(4, 1))], &[0]); }).contains("not an earlier event"));
+}

@@ -50,7 +50,7 @@ pub fn journal(entries:&[JournalEntry],world:&World)->String {
     if entries.is_empty() {return "Nothing recorded.".into();}
     entries.iter().map(|entry|{
         let event=world.chronicle.iter().find(|event|event.id==entry.event).expect("a journal entry is of a recorded event");
-        format!("Day {} · #{} {}",entry.time.day(),entry.event.0,a2_analysis::history::sentence(world,&world.content,event,&entry.reasons))
+        format!("Day {} · #{} {}",entry.time.day(),entry.event.0,a2_analysis::history::sentence(world,event,&entry.reasons))
     }).collect::<Vec<_>>().join("\n")
 }
 

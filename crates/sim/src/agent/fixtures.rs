@@ -19,7 +19,7 @@ pub(super) fn career_reasons(view:&Observation,content:&Content,career:CareerId)
 
 pub(super) fn goal_reasons(view:&Observation,content:&Content,goal:&GoalStatus)->Vec<Reason> {super::goal_reasons(view,&prepared(content),goal)}
 
-pub(super) fn reply_reasons(view:&Observation,content:&Content,message:MessageId)->Vec<Reason> {super::reply_reasons(view,&prepared(content),message)}
+pub(super) fn reply_reasons(view:&Observation,content:&Content,message:MessageId)->Vec<Reason> {super::reply_evidence_view(&AgentView::from_observation(view),&prepared(content),message).0}
 
 pub(super) fn travel_minutes(view:&Observation,content:&Content,target:LocationId)->Option<u32> {super::travel_minutes(view,&prepared(content),target)}
 

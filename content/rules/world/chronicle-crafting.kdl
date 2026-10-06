@@ -6,48 +6,75 @@ pack "world"
 
 chronicle "recipe-first" {
     significance 500
-    template "{p0} made {recipe} at {loc}: the first of it anyone in this world had made."
+    template "{maker} made {recipe} at {loc}: the first of it anyone in this world had made."
+    actor "maker"
+    item "piece" optional=#true
+    value "recipe" type="recipe"
 }
 
 chronicle "made-rare" {
     significance 700
-    template "{p0} made {item} at {loc}, {gear-grade} work of a kind no shop sells."
+    template "{maker} made {item} at {loc}, {gear-grade} work of a kind no shop sells."
+    actor "maker"
+    actor "customer" optional=#true
+    item "piece"
+    commitment "order" optional=#true
+    value "grade" type="number"
 }
 
 chronicle "masterwork" {
     significance 900
-    template "{p0} finished a masterwork at {loc}: {item}."
+    template "{maker} finished a masterwork at {loc}: {item}."
+    actor "maker"
+    item "piece"
+    value "recipe" type="recipe"
 }
 
 chronicle "made-to-order" {
     significance 300
-    template "{p0} made {recipe} to {p1}'s order at {loc}."
+    template "{maker} made {recipe} to {customer}'s order at {loc}."
+    actor "maker"
+    actor "customer" optional=#true
+    item "piece" optional=#true
+    commitment "order"
+    value "recipe" type="recipe"
 }
 
 chronicle "batch-laid" {
     significance 100
-    template "{p0} laid down a batch of {recipe} at {loc}."
+    template "{maker} laid down a batch of {recipe} at {loc}."
+    actor "maker"
+    value "recipe" type="recipe"
 }
 
 chronicle "batch-opened" {
     significance 200
-    template "{p0} opened a batch at {loc} and found it {fare-grade}."
+    template "{maker} opened a batch at {loc} and found it {fare-grade}."
+    actor "maker"
+    value "grade" type="number"
 }
 
 chronicle "recipe-worked-out" {
     significance 600
-    template "{p0} worked out how {recipe} is made, at {loc}, with nobody to teach it."
+    template "{maker} worked out how {recipe} is made, at {loc}, with nobody to teach it."
+    actor "maker"
+    value "recipe" type="recipe"
 }
 
 // `{finest}` is what was made and `{finest-grade}` how good it came out.
 chronicle "finest-yet" {
     significance 600
-    template "{p0} made {finest} at {loc}: {finest-grade} work, and nothing of its craft in this world had yet been as good."
+    template "{maker} made {finest} at {loc}: {finest-grade} work, and nothing of its craft in this world had yet been as good."
+    actor "maker"
+    value "recipe-and-grade" type="number"
 }
 
 chronicle "taken-apart" {
     significance 300
-    template "{p0} took {item} apart at {loc} to learn how it was made."
+    template "{maker} took {item} apart at {loc} to learn how it was made."
+    actor "maker"
+    item "piece"
+    value "learned" type="number"
 }
 
 // A thing made, or a count of something made that the world goes on following: `{made}`
@@ -55,21 +82,34 @@ chronicle "taken-apart" {
 // food, drink and remedies only when they are better than a tavern serves or of a rare kind.
 chronicle "made" {
     significance 300
-    template "{p0} made {made} at {loc}."
+    template "{maker} made {made} at {loc}."
+    actor "maker"
+    actor "customer" optional=#true
+    item "piece" optional=#true
+    commitment "order" optional=#true
+    value "recipe-reach-and-ingredient-grade" type="number"
 }
 
 // What became of a followed count: `{lot}` is how many of what, and whose making or catch.
 chronicle "lot-passed" {
     significance 150
-    template "{p0} passed {lot} to {p1} at {loc}."
+    template "{giver} passed {lot} to {recipient} at {loc}."
+    actor "giver"
+    actor "recipient"
+    commitment "transfer" optional=#true
+    value "lot-and-quantity" type="number"
 }
 
 chronicle "lot-used" {
     significance 150
-    template "{p0} had {lot} at {loc}."
+    template "{user} had {lot} at {loc}."
+    actor "user"
+    value "lot-and-quantity" type="number"
 }
 
 chronicle "lot-sold" {
     significance 150
-    template "{p0} sold {lot} to a shop at {loc}."
+    template "{seller} sold {lot} to a shop at {loc}."
+    actor "seller"
+    value "lot-and-quantity" type="number"
 }

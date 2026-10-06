@@ -8,7 +8,7 @@ use a2_sim::World;
 use crate::Result;
 use serde::{Deserialize, Serialize};
 
-pub const RUN_FORMAT: u32 = 9;
+pub const RUN_FORMAT: u32 = 10;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RunMeta {
@@ -56,6 +56,10 @@ pub struct SavedRun {
     pub battle: a2_battle::BattlePack,
     /// The narration fights are told with, compiled against `battle`.
     pub text: a2_battle_text::NarrationPack,
+    pub story: a2_story::StoryPack,
+    pub story_program: a2_story::Program,
+    /// What the story program recognised in the run, as its story log holds it.
+    pub recognised: a2_analysis::stories::Recognised,
     pub world: World,
     pub inputs: Vec<Input>,
     /// One for each floor `meta` lists, in the same order.
@@ -122,7 +126,8 @@ pub fn read_inputs(path: &Path) -> Result<Vec<Input>> {
     Ok(inputs)
 }
 
-pub fn create(root: &Path, content: &Content, battle: &a2_battle::BattlePack, text: &a2_battle_text::NarrationPack, world: &World) -> Result<()> {
+pub fn create(root: &Path, content: &Content, battle: &a2_battle::BattlePack, text: &a2_battle_text::NarrationPack, story: &a2_story::StoryPack, world: &World) -> Result<()> {
+    story.check_world(&content.fingerprint())?;
     if let Some(parent) = root.parent().filter(|parent| !parent.as_os_str().is_empty()) {
         fs::create_dir_all(parent)?;
     }
@@ -131,6 +136,7 @@ pub fn create(root: &Path, content: &Content, battle: &a2_battle::BattlePack, te
     fs::write(root.join("content.pack"), content.to_bytes())?;
     fs::write(root.join("battle.pack"), battle.to_bytes())?;
     fs::write(root.join("battle-text.pack"), text.to_bytes())?;
+    fs::write(root.join("story.pack"), story.to_bytes())?;
     write_snapshot(&root.join("snapshots/d000.bin"), world)?;
     write_inputs(&root.join("inputs.log"), &[])?;
     crate::weekly::Writer::begin(root,world)?.finish(world)
@@ -157,6 +163,10 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     let text = a2_battle_text::NarrationPack::from_bytes(&fs::read(root.join("battle-text.pack"))?)
         .map_err(|error| error.to_string())?;
     if text.battle != battle.fingerprint() { return Err("run narration pack was compiled against another battle pack".into()); }
+    let story = a2_story::StoryPack::from_bytes(&fs::read(root.join("story.pack"))?)
+        .map_err(|error| error.to_string())?;
+    story.check_world(&content.fingerprint()).map_err(|error| error.to_string())?;
+    let story_program = story.program().map_err(|error| error.to_string())?;
     let world = World::restore(&content, &battle, &fs::read(root.join("snapshots/final.bin"))?)
         .map_err(|error| error.to_string())?;
     if a2_sim::world::hex(&content.fingerprint()) != meta.content_fingerprint
@@ -173,8 +183,15 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     if inputs != world.input_log { return Err("input log differs from final snapshot".into()); }
     crate::weekly::read(root,&world)?;
     let floors = load_floors(root, &meta, &content, &battle, &world)?;
+    let story_matches: Vec<a2_story::StoryMatch> = read_binary(&root.join("story-log.bin"))?;
+    for matched in &story_matches {
+        if usize::from(matched.pattern) >= story.definition.patterns.len() || matched.values.len() != story_program.variables(matched.pattern).len() { return Err("story log names a pattern outside its saved story pack".into()); }
+        // An event's id is its place in the chronicle, which the restored world has checked.
+        if matched.evidence.iter().chain([&matched.completed]).any(|id| id.index() >= world.chronicle.len()) { return Err("story log references an event outside its saved chronicle".into()); }
+    }
+    let recognised = a2_analysis::stories::Recognised::from_matches(&story_program, &world, &content, story_matches);
     let decisions = crate::decisions::read(root)?;
-    Ok(SavedRun { root: root.to_owned(), meta, content, battle, text, world, inputs, floors, decisions })
+    Ok(SavedRun { root: root.to_owned(), meta, content, battle, text, story, story_program, recognised, world, inputs, floors, decisions })
 }
 
 /// Each listed floor's stored world, required to be the state the metadata names: of this
@@ -315,13 +332,15 @@ mod snapshot_tests {
         let root=std::env::temp_dir().join(format!("a2-saved-day-{name}-{}",std::process::id()));
         let content=Content::empty("saved day test");let mut world=World::new(&content,&a2_battle::BattlePack::default(),19);
         let text=a2_battle_text::NarrationPack {battle:world.battle_fp,..Default::default()};
-        create(&root,&content,&world.battle,&text,&world).unwrap();
+        let story=a2_story::StoryPack {world_fingerprint:content.fingerprint(),definition:a2_story::ProgramDef::default()};
+        create(&root,&content,&world.battle,&text,&story,&world).unwrap();
         let mut weekly=crate::weekly::Writer::resume(&root,&world).unwrap();
         world.run_until(SimTime(1440));world.next_episode=7;
         write_snapshot(&root.join("snapshots/d001.bin"),&world).unwrap();
         world.run_until(SimTime(4320));
         let meta=RunMeta {format:RUN_FORMAT,seed:19,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:"another executable".into(),players:0,day_cap:3,end_reason:"day-cap".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
         weekly.checkpoint(&world).unwrap();
+        write_binary(&root.join("story-log.bin"),&Vec::<a2_story::StoryMatch>::new()).unwrap();
         finish(&root,&meta,&world,&[]).unwrap();load(&root).unwrap()
     }
     #[test]
@@ -353,7 +372,8 @@ mod snapshot_tests {
         let content = Content::empty("storage test");
         let mut world = World::new(&content,&a2_battle::BattlePack::default(),19);
         let text = a2_battle_text::NarrationPack { battle: world.battle_fp, ..Default::default() };
-        create(&root, &content, &world.battle, &text, &world).unwrap();
+        let story = a2_story::StoryPack { world_fingerprint: content.fingerprint(), definition: a2_story::ProgramDef::default() };
+        create(&root, &content, &world.battle, &text, &story, &world).unwrap();
         let mut weekly=crate::weekly::Writer::resume(&root,&world).unwrap();
         world.run_until(SimTime(1440));
         let meta = RunMeta { format: RUN_FORMAT, seed: 19,
@@ -361,7 +381,9 @@ mod snapshot_tests {
             code: code_identity().unwrap(), players: 0, day_cap: 1,
             end_reason: "day-cap".into(), final_hash: a2_sim::world::hex(&world.hash()),
             elapsed_micros: 0, floors: Vec::new() };
-        weekly.checkpoint(&world).unwrap();finish(&root, &meta, &world, &[]).unwrap();
+        weekly.checkpoint(&world).unwrap();
+        write_binary(&root.join("story-log.bin"), &Vec::<a2_story::StoryMatch>::new()).unwrap();
+        finish(&root, &meta, &world, &[]).unwrap();
         let restored = load(&root).unwrap();
         assert_eq!(restored.world.hash(), world.hash());
         assert_eq!(*restored.world.content, content);

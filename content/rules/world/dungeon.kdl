@@ -137,59 +137,83 @@ fact "hidden-room" {
 
 chronicle "trap-spotted" {
     significance 40
-    template "{p0} saw the {trap} at {loc} before anyone stepped in it."
+    template "{spotters} saw the {trap} at {loc} before anyone stepped in it."
+    actors "spotters" max=64
+    value "trap" type="trap"
 }
 
 chronicle "trap-disarmed" {
     significance 70
-    template "{p0} made the {trap} at {loc} safe."
+    template "{disarmer} made the {trap} at {loc} safe."
+    actor "disarmer"
+    value "trap" type="trap"
 }
 
 chronicle "trap-sprung" {
     significance 160
-    template "{p0} did not see the {trap} at {loc}, and it took them."
+    template "{victim} did not see the {trap} at {loc}, and it took them."
+    actor "victim"
+    value "trap" type="trap"
 }
 
 chronicle "room-found" {
     significance 220
-    template "{p0} found the {room}, hidden off {loc}."
+    template "{discoverers} found the {room}, hidden off {loc}."
+    actors "discoverers" max=64
+    value "room" type="hidden-room"
 }
 
 chronicle "room-rested" {
     significance 20
-    template "{p0} rested in the {room}, off {loc}."
+    template "{resters} rested in the {room}, off {loc}."
+    actors "resters" max=64
+    value "room" type="hidden-room"
 }
 
 chronicle "chance-stranger" {
     significance 80
-    template "{p0} came on a hurt party of strangers at {loc}."
+    template "{travelers} came on a hurt party of strangers at {loc}."
+    actors "travelers" max=64
+    value "reward" type="number"
 }
 
 chronicle "chance-collapse" {
     significance 50
-    template "The way into {loc} had come down, and {p0} dug through."
+    template "The way into {loc} had come down, and {diggers} dug through."
+    actors "diggers" max=64
+    value "fatigue" type="number"
 }
 
 chronicle "chance-spring" {
     significance 50
-    template "{p0} found clean water running at {loc} and drank."
+    template "{drinkers} found clean water running at {loc} and drank."
+    actors "drinkers" max=64
+    value "healing" type="number"
 }
 
 chronicle "chance-cache" {
     significance 90
-    template "{p0} turned up a cache someone had left at {loc}."
+    template "{finders} turned up a cache someone had left at {loc}."
+    actors "finders" max=64
+    value "col" type="number"
 }
 
 chronicle "chance-meeting" {
     significance 60
-    template "{p0} met {p1} in the dark at {loc}, and each told the other what they knew of the place."
+    template "{traveler} met {stranger} in the dark at {loc}, and each told the other what they knew of the place."
+    actor "traveler"
+    actor "stranger"
+    value "facts-told" type="number"
 }
 
 // An outing that came to something is told as over when the last of its people is in
 // or dead. Its value is the expedition, which is what a history opens from the line.
 chronicle "expedition-ended" {
     significance 120
-    template "The outing {p0} led was over at {loc}."
+    template "The outing {leader} led was over at {loc}."
+    actor "leader"
+    actors "members" max=63
+    value "expedition" type="expedition"
 }
 
 template "biography-expedition" {

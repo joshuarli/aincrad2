@@ -1,230 +1,214 @@
+//! Reads a world's chronicle as the story program's typed events, and says what the
+//! program recognised in the words its storylets give. This is the only place that
+//! knows both a chronicle event's slots and a story value.
+
 use std::collections::{BTreeMap, BTreeSet};
-use a2_base::ids::{EventId, PlayerId};
-use a2_content::{Content, LocationKind};
-use a2_content::runtime::{CareerName, ChronicleName, FactName, TraitName};
-use a2_protocol::ReasonRef;
+use a2_base::SimTime;
+use a2_base::ids::{BossId, CareerId, EventId, ItemId, ItemKindId, LocationId, MonsterId, PlayerId, TraitId};
+use a2_content::{ChronicleDomain, ChronicleFieldSlot, ChronicleValueType, Content, FactType};
 use a2_sim::World;
-use serde::{Deserialize, Serialize};
+use a2_sim::state::FactKey;
+use a2_story::{DomainId, EntityId, Piece, Program, StoryError, StoryMatch, Value};
+use crate::told::{Entity, Told};
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
-pub struct Detection {
-    pub pattern: String,
-    pub actors: Vec<PlayerId>,
-    pub evidence: Vec<EventId>,
+fn entity(domain: ChronicleDomain, id: u32) -> Value { Value::Entity(EntityId { domain: DomainId(domain as u16), id }) }
+
+/// A story program's domains are positions in the chronicle's list; a program built
+/// against another list would read every id as something else.
+fn check_domains(program: &Program) -> Result<(), StoryError> {
+    if program.definition.domains.iter().map(String::as_str).eq(ChronicleDomain::ALL.iter().map(|(_, name)| *name)) { Ok(()) }
+    else { Err(StoryError("the story program's value domains are not the chronicle's".into())) }
 }
 
-/// Recognition reads evidence without inserting desired outcomes into simulation state.
-pub fn detect(world: &World, content: &Content) -> Vec<Detection> {
-    let mut matches = Vec::new();
-    let kind = |event: &a2_sim::state::ChronicleEvent| content.runtime.chronicle_name(event.kind);
-    let mut upgraded: BTreeMap<PlayerId, (BTreeSet<PlayerId>, Vec<EventId>)> = BTreeMap::new();
-    let mut sold: BTreeMap<PlayerId, (BTreeSet<PlayerId>, Vec<EventId>)> = BTreeMap::new();
-    let mut joint_hunts: BTreeMap<[PlayerId;3], Vec<EventId>> = BTreeMap::new();
-    let mut left_town = vec![false; world.players.len()];
-    let lowest_field = content.locations.iter().filter(|location| location.kind == LocationKind::Field && !content.is_retired(location.id))
-        .min_by_key(|location| (location.level_min, location.id));
-    let tracked_hidden = |record: &&a2_sim::state::PropagationRecord| record.hops >= 3 && record.value > 0
-        && content.runtime.fact_name(record.key.kind) == Some(FactName::LocationExists)
-        && content.locations.get(record.key.a as usize).is_some_and(|location| location.hidden);
-    // Only propagated hidden discoveries need learning-event evidence. Later chronicle
-    // occurrences overwrite earlier ones just as a reverse search did.
-    let mut learned: BTreeMap<_, Option<EventId>> = world.propagation.iter().filter(tracked_hidden)
-        .map(|record| ((record.time, record.learner, record.key), None)).collect();
-    for event in &world.chronicle {
-        if event.time.day() > 3 && !content.locations[event.location.index()].safe
-            && lowest_field.is_none_or(|field| event.location != field.id) {
-            for actor in &event.actors { left_town[actor.index()] = true; }
+fn fact_value(content: &Content, fact: FactKey) -> Value {
+    let mut parts = vec![entity(ChronicleDomain::Fact, u32::from(fact.kind.0))];
+    for (kind, raw) in content.facts[fact.kind.index()].args.iter().zip([fact.a, fact.b]) {
+        parts.push(match kind.domain() {
+            Some(domain) => entity(domain, raw),
+            None if *kind == FactType::Bool => Value::Bool(raw != 0),
+            None => Value::Number(i32::try_from(raw).expect("a fact's numeric argument fits a story number")),
+        });
+    }
+    Value::Fact(parts)
+}
+
+/// The chronicle as typed events, each with its recorded direct causes.
+pub fn typed_events(world: &World, content: &Content, program: &Program) -> Result<Vec<a2_story::Event>, StoryError> {
+    check_domains(program)?;
+    let kinds = content.chronicle_kinds.iter().map(|kind| {
+        let id = program.kind_id(&kind.name).ok_or_else(|| StoryError(format!("the story program has no schema for chronicle kind `{}`", kind.name)))?;
+        let fields = &program.definition.schemas[usize::from(id.0)].fields;
+        if !fields.iter().map(|field| &field.name).eq(kind.schema.roles.iter().map(|role| &role.name).chain(kind.schema.fields.iter().map(|field| &field.name))) {
+            return Err(StoryError(format!("the story program's schema for `{}` is not the world pack's", kind.name)));
         }
-        if kind(event) == Some(ChronicleName::FactLearned) && let Some(&learner) = event.actors.first() {
-            for reason in &event.reasons {
-                if let ReasonRef::Belief(fact) = &reason.reference
-                    && let Some(evidence) = learned.get_mut(&(event.time, learner, a2_sim::state::FactKey::from(fact))) {
-                    *evidence = Some(event.id);
+        Ok(id)
+    }).collect::<Result<Vec<_>, _>>()?;
+    let causes = crate::history::Causes::new(world);
+    world.chronicle.iter().map(|event| {
+        let definition = &content.chronicle_kinds[event.kind.index()];
+        let mut values = Vec::with_capacity(definition.schema.roles.len() + definition.schema.fields.len());
+        let mut actors = event.actors.iter();
+        for role in &definition.schema.roles {
+            values.push(match role.value_type {
+                ChronicleValueType::Group { .. } => {
+                    let members: BTreeSet<EntityId> = actors.by_ref().map(|actor| EntityId { domain: DomainId(ChronicleDomain::Person as u16), id: actor.0 }).collect();
+                    Some(Value::Group(members.into_iter().collect()))
+                }
+                _ => actors.next().map(|actor| entity(ChronicleDomain::Person, actor.0)),
+            });
+        }
+        for field in &definition.schema.fields {
+            let typed = |raw: i32| match field.value_type {
+                ChronicleValueType::Id(domain) => entity(domain, u32::try_from(raw).expect("a typed chronicle id is nonnegative")),
+                _ => Value::Number(raw),
+            };
+            values.push(match field.slot {
+                ChronicleFieldSlot::Item => event.item.map(|item| entity(ChronicleDomain::Item, item.0)),
+                ChronicleFieldSlot::ItemKind => event.item.map(|item| entity(ChronicleDomain::ItemKind, u32::from(world.items[item.index()].kind.0))),
+                ChronicleFieldSlot::Commitment => event.commitment.map(|commitment| entity(ChronicleDomain::Commitment, commitment.0)),
+                ChronicleFieldSlot::Fact => event.fact.map(|fact| fact_value(content, fact)),
+                ChronicleFieldSlot::Value => Some(typed(event.value)),
+                ChronicleFieldSlot::Second => event.second.map(typed),
+            });
+        }
+        Ok(a2_story::Event {
+            id: event.id, time: event.time, kind: kinds[event.kind.index()],
+            place: EntityId { domain: DomainId(ChronicleDomain::Location as u16), id: u32::from(event.location.0) },
+            values, causes: if definition.schema.caused { causes.direct(event) } else { Vec::new() },
+        })
+    }).collect()
+}
+
+/// Every match of the program in a world's chronicle.
+pub fn recognise(program: &Program, world: &World, content: &Content) -> Result<Vec<StoryMatch>, StoryError> {
+    a2_story::recognise(program, &typed_events(world, content, program)?)
+}
+
+/// What a recognised shape says in the life of one of its cast.
+#[derive(Clone, Debug)]
+pub struct StoryLine { pub player: PlayerId, pub pattern: u16, pub from: SimTime, pub to: SimTime, pub told: Told, pub evidence: Vec<EventId>, pub weight: u16 }
+
+/// What was recognised in one world: its matches, counted and told. A world read with no
+/// story program has none of either.
+#[derive(Clone, Debug, Default)]
+pub struct Recognised {
+    pub matches: Vec<StoryMatch>,
+    pub lines: Vec<StoryLine>,
+    /// For each storylet of the program, how many matches it has that are not repeats.
+    pub counts: BTreeMap<String, usize>,
+}
+
+impl Recognised {
+    pub fn of(program: &Program, world: &World, content: &Content) -> Result<Self, StoryError> {
+        Ok(Self::from_matches(program, world, content, recognise(program, world, content)?))
+    }
+
+    /// As `of`, for matches already rebuilt from this world and this program.
+    pub fn from_matches(program: &Program, world: &World, content: &Content, matches: Vec<StoryMatch>) -> Self {
+        let teller = Teller { program, world, content };
+        let lines = teller.lines(&matches);
+        let counts = program.definition.patterns.iter().enumerate().map(|(index, pattern)| (pattern.name.clone(), matches.iter().filter(|matched| usize::from(matched.pattern) == index && !matched.repeat).count())).collect();
+        Self { matches, lines, counts }
+    }
+}
+
+/// Says matches in the words their storylets give, naming what a value is in its world.
+pub struct Teller<'a> { pub program: &'a Program, pub world: &'a World, pub content: &'a Content }
+
+impl Teller<'_> {
+    fn template(&self, name: &str) -> &str {
+        &self.content.templates.iter().find(|template| template.name == name).unwrap_or_else(|| panic!("missing presentation template {name}")).text
+    }
+    fn person(&self, player: PlayerId) -> Told { Told::naming(crate::history::player_name(self.world, self.content, player), Entity::Player(player)) }
+    fn day(&self, event: EventId) -> Told { self.world.chronicle[event.index()].time.day().to_string().into() }
+    fn row(&self, parts: Vec<Told>) -> Told {
+        let last = parts.len().saturating_sub(1);
+        let mut row = Told::default();
+        for (index, part) in parts.into_iter().enumerate() {
+            if index > 0 { row.push(self.template(if index == last { "biography-list-last-separator" } else { "biography-list-separator" })); }
+            row.push(part);
+        }
+        row
+    }
+
+    fn value(&self, value: &Value) -> Told {
+        let Value::Entity(named) = value else {
+            return match value {
+                Value::Number(number) => number.to_string().into(),
+                Value::Bool(truth) => if *truth { "true" } else { "false" }.into(),
+                Value::Event(event) => crate::history::sentence(self.world,&self.world.chronicle[event.index()], &[]).into(),
+                Value::Group(members) => self.row(members.iter().map(|member| self.value(&Value::Entity(*member))).collect()),
+                Value::Fact(parts) => Told::join(parts.iter().map(|part| self.value(part)), " "),
+                Value::Entity(_) => unreachable!("handled above"),
+            };
+        };
+        let domain = ChronicleDomain::ALL[usize::from(named.domain.0)].0;
+        let id = named.id;
+        let words = self.world.domain_words(domain, i32::try_from(id).expect("an id fits a chronicle value")).unwrap_or_else(|| panic!("a match names {} {id}, which the world does not have", domain.name()));
+        let short = |id: u32| u16::try_from(id).expect("a content id fits its type");
+        match domain {
+            ChronicleDomain::Person => self.person(PlayerId(id)),
+            ChronicleDomain::Location => Told::naming(&words, Entity::Location(LocationId(short(id)))),
+            ChronicleDomain::Item => Told::naming(&words, Entity::Gear(ItemId(id))),
+            ChronicleDomain::ItemKind => Told::naming(&words, Entity::Kind(ItemKindId(short(id)))),
+            ChronicleDomain::Monster => Told::naming(&words, Entity::Monster(MonsterId(short(id)))),
+            ChronicleDomain::Boss => Told::naming(&words, Entity::Boss(BossId(short(id)))),
+            ChronicleDomain::Career => Told::naming(&words.replace('-', " "), Entity::Career(CareerId(short(id)))),
+            ChronicleDomain::Trait => Told::naming(&words.to_lowercase(), Entity::Trait(TraitId(short(id)))),
+            _ => words.replace('-', " ").into(),
+        }
+    }
+
+    /// The people of a match's cast, in cast order.
+    pub fn people(&self, matched: &StoryMatch) -> Vec<PlayerId> {
+        matched.cast.iter().filter_map(|value| match value { Value::Entity(named) if named.domain.0 == ChronicleDomain::Person as u16 => Some(PlayerId(named.id)), _ => None }).collect()
+    }
+
+    /// One authored line of a match. `others` is whoever the line calls the others.
+    pub fn say(&self, matched: &StoryMatch, pieces: &[Piece], others: &[PlayerId]) -> Told {
+        let mut told = Told::default();
+        for piece in pieces {
+            match piece {
+                Piece::Text(text) => told.push(text.as_str()),
+                // Only an argument a fact turned out not to have is unbound in a match; a schema cannot know a fact's arity.
+                Piece::Variable(variable) => told.push(matched.values[*variable].as_ref().map_or_else(|| "something".into(), |value| self.value(value))),
+                Piece::Others => told.push(self.row(others.iter().map(|player| self.person(*player)).collect())),
+                Piece::FirstDay => told.push(self.day(matched.evidence[0])),
+                Piece::LastDay => told.push(self.day(*matched.evidence.last().expect("a match rests on events"))),
+                Piece::StageDay(stage) => told.push(self.day(matched.evidence[*stage])),
+            }
+        }
+        told
+    }
+
+    /// The lines the matches give each of their people. A line that speaks of the others
+    /// is told once of each person, of everyone they shared that storylet with.
+    pub fn lines(&self, matches: &[StoryMatch]) -> Vec<StoryLine> {
+        let time = |event: &EventId| self.world.chronicle[event.index()].time;
+        let mut shared = BTreeMap::<(u16, usize, PlayerId), Vec<&StoryMatch>>::new();
+        let mut lines = Vec::new();
+        for matched in matches.iter().filter(|matched| !matched.repeat) {
+            let weight = self.program.definition.patterns[usize::from(matched.pattern)].weight;
+            for (index, line) in self.program.told(matched.pattern).iter().enumerate() {
+                for variable in &line.of {
+                    let Some(Value::Entity(named)) = &matched.values[*variable] else { continue; };
+                    if named.domain.0 != ChronicleDomain::Person as u16 { continue; }
+                    let player = PlayerId(named.id);
+                    if line.pieces.contains(&Piece::Others) { shared.entry((matched.pattern, index, player)).or_default().push(matched); continue; }
+                    // What was counted up to is told from its first event to its last; anything else on the day it completed.
+                    let to = time(&matched.completed);
+                    let from = if self.program.definition.patterns[usize::from(matched.pattern)].tally.is_some() { time(&matched.evidence[0]) } else { to };
+                    lines.push(StoryLine { player, pattern: matched.pattern, from, to, told: self.say(matched, &line.pieces, &[]), evidence: matched.evidence.clone(), weight });
                 }
             }
         }
-        match kind(event) {
-            Some(ChronicleName::PartyHunt) => {
-                let mut members=event.actors.clone();members.sort();members.dedup();
-                for a in 0..members.len() {for b in a+1..members.len() {for c in b+1..members.len() {
-                    joint_hunts.entry([members[a],members[b],members[c]]).or_default().push(event.id);
-                }}}
-            }
-            Some(ChronicleName::UpgradeSuccess) | Some(ChronicleName::Upgrade) if event.value > 0 && event.actors.len() >= 2 && event.actors[0] != event.actors[1] => {
-                let entry = upgraded.entry(event.actors[0]).or_default();
-                entry.0.insert(event.actors[1]); entry.1.push(event.id);
-            }
-            Some(ChronicleName::FactSold) | Some(ChronicleName::GuideSold) if event.actors.len() >= 2 && event.actors[0] != event.actors[1] => {
-                let entry = sold.entry(event.actors[0]).or_default();
-                entry.0.insert(event.actors[1]); entry.1.push(event.id);
-            }
-            Some(ChronicleName::ProposalRefused) | Some(ChronicleName::CommitmentRefused) | Some(ChronicleName::CareerChange) => {
-                let chain = crate::history::causal_chain(world, event.id);
-                let cause = if kind(event) == Some(ChronicleName::ProposalRefused) || kind(event) == Some(ChronicleName::CommitmentRefused) { Some(ChronicleName::CommitmentBroken) } else { Some(ChronicleName::Death) };
-                if let Some(prior) = chain.iter().find(|prior| {
-                    if kind(prior)!=cause || prior.time>=event.time {return false;}
-                    if cause==Some(ChronicleName::Death) {return true;}
-                    if event.actors.len()<2 || prior.actors.first()!=event.actors.get(1) {return false;}
-                    let wronged=event.actors[0];
-                    prior.actors.get(1)==Some(&wronged) || prior.commitment.and_then(|id|world.commitments.get(id.index()))
-                        .is_some_and(|commitment|commitment.created_by==wronged||commitment.recipient==wronged)
-                }) {
-                    matches.push(Detection {pattern:if cause==Some(ChronicleName::Death) {"death-caused-career-change"}else{"broken-commitment-refusal"}.into(),
-                        actors:event.actors.clone(),evidence:vec![prior.id,event.id]});
-                }
-            }
-            _ => {}
+        for ((pattern, index, player), matches) in shared {
+            let others: BTreeSet<PlayerId> = matches.iter().flat_map(|matched| self.people(matched)).filter(|other| *other != player).collect();
+            let evidence: BTreeSet<EventId> = matches.iter().flat_map(|matched| matched.evidence.iter().copied()).collect();
+            let evidence: Vec<EventId> = evidence.into_iter().collect();
+            let told = self.say(matches[0], &self.program.told(pattern)[index].pieces, &others.into_iter().collect::<Vec<_>>());
+            lines.push(StoryLine { player, pattern, from: evidence.iter().map(time).min().expect("a match rests on events"), to: evidence.iter().map(time).max().expect("a match rests on events"), told, evidence, weight: self.program.definition.patterns[usize::from(pattern)].weight });
         }
-    }
-    for (player, (customers, evidence)) in upgraded {
-        if customers.len() >= 5 && world.players[player.index()].mind.career.as_ref().is_some_and(|career| world.content.runtime.career_name(*career) == Some(CareerName::Smith)) {
-            matches.push(Detection { pattern:"specialist-smith".into(), actors:vec![player], evidence });
-        }
-    }
-    for (player, (customers, evidence)) in sold {
-        if customers.len() >= 5 { matches.push(Detection { pattern:"information-broker".into(), actors:vec![player], evidence }); }
-    }
-    for (members,evidence) in joint_hunts {
-        if evidence.len()>=5 {matches.push(Detection {pattern:"recurring-party".into(),actors:members.to_vec(),evidence});}
-    }
-    for record in &world.propagation {
-        if record.hops >= 3 && record.value > 0 && content.runtime.fact_name(record.key.kind) == Some(FactName::LocationExists)
-            && content.locations.get(record.key.a as usize).is_some_and(|location| location.hidden) {
-            let evidence=learned.get(&(record.time,record.learner,record.key)).copied().flatten().into_iter().collect();
-            matches.push(Detection { pattern:"hidden-location-three-hops".into(), actors:vec![record.learner], evidence });
-        }
-    }
-    if let Some(field) = lowest_field {
-        let town_stayers: Vec<PlayerId> = world.players.iter().filter(|player| {
-            let survived_day_three = match player.life { a2_sim::state::Life::Alive => world.time.day() > 3,
-                a2_sim::state::Life::Dead { at, .. } => at.day() > 3 };
-            survived_day_three && (content.locations[player.body.location.index()].safe || player.body.location==field.id)
-                && !left_town[player.id.index()]
-        }).map(|player| player.id).collect();
-        if town_stayers.len() >= 5 && let Some(boldness) = content.runtime.trait_kind(TraitName::Boldness) {
-            let risk = |player: PlayerId| u64::from(world.players[player.index()].traits[&boldness].get());
-            let group_sum: u64 = town_stayers.iter().copied().map(risk).sum();
-            let population_sum: u64 = world.players.iter().map(|player| risk(player.id)).sum();
-            if group_sum * (world.players.len() as u64) < population_sum * (town_stayers.len() as u64) {
-                matches.push(Detection { pattern:"low-risk-town-stayers".into(), actors:town_stayers, evidence:world.chronicle.iter().rev().find(|event|kind(event)==Some(ChronicleName::RunEnded)).map(|event|vec![event.id]).unwrap_or_default() });
-            }
-        }
-    }
-    matches.sort_by(|a,b| (&a.pattern,&a.actors,&a.evidence).cmp(&(&b.pattern,&b.actors,&b.evidence)));
-    matches
-}
-
-/// Observe matches are kept outside causal world state and cannot feed agent decisions.
-pub fn observe(world:&World,content:&Content)->Vec<a2_sim::state::StoryMatch> {
-    use a2_sim::state::StoryMatch;
-    let mut candidates=Vec::new();
-    let mut definitions=BTreeMap::new();
-    for definition in content.storylets.iter().filter(|definition|definition.kind==a2_content::StoryletKind::Observe&&definition.requires.len()==1) {
-        definitions.entry(definition.requires[0].as_str()).or_insert(definition);
-    }
-    for detection in detect(world,content) {
-        let Some(definition)=definitions.get(detection.pattern.as_str()) else {continue;};
-        let Some(event)=detection.evidence.last().and_then(|id|world.chronicle.get(id.index()).filter(|event|event.id==*id)
-            .or_else(||world.chronicle.iter().find(|event|event.id==*id))) else {continue;};
-        if content.runtime.storylet(definition.id).anchor!=Some(event.kind) {continue;}
-        let mut actors=detection.actors;
-        if actors.len()>4 {
-            let mut rng=a2_sim::rng::stream(world.seed,a2_sim::rng::RngTag::Storylet,u64::from(definition.id.0),u64::from(event.id.0));
-            let representative=actors[rng.range(0,actors.len() as u32) as usize];actors=vec![representative];
-        }
-        candidates.push((event.time,event.id,definition.weight,definition.id,actors,definition.cooldown_minutes));
-    }
-    candidates.sort_by(|left,right| (left.0,left.1,std::cmp::Reverse(left.2),left.3,&left.4)
-        .cmp(&(right.0,right.1,std::cmp::Reverse(right.2),right.3,&right.4)));
-    let mut cooldowns=BTreeMap::new();let mut matched=BTreeSet::new();let mut matches=Vec::new();
-    for (time,event,_,storylet,actors,cooldown) in candidates {
-        let key=(storylet,actors.clone());
-        if cooldowns.get(&key).is_some_and(|until|*until>time)||!matched.insert((storylet,event)){continue;}
-        cooldowns.insert(key,time.plus_minutes(u32::from(cooldown)));
-        matches.push(StoryMatch {storylet,time,actors,event});
-    }
-    matches
-}
-
-pub const EMERGENCE_PATTERNS: &[&str] = &["specialist-smith", "information-broker", "low-risk-town-stayers",
-    "broken-commitment-refusal", "recurring-party", "death-caused-career-change"];
-pub const OPTIONAL_EMERGENCE_PATTERNS: &[&str] = &["hidden-location-three-hops"];
-pub const MVP_REQUIRED_PATTERNS: &[&str] = &["low-risk-town-stayers", "broken-commitment-refusal", "recurring-party"];
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use a2_base::{Permille, SimTime};
-    use a2_base::ids::LocationId;
-    use a2_protocol::{Reason,ReasonRef};
-    use a2_sim::state::{ChronicleEvent, FactKey, PropagationRecord, Source};
-
-    fn fixture()->(Content,World) {
-        let content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
-        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();(content,world)
-    }
-    fn event(content:&Content,id:u32,name:&str,actors:Vec<PlayerId>,time:u32)->ChronicleEvent {
-        ChronicleEvent {id:EventId(id),time:SimTime(time),kind:content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors,location:LocationId(0),reasons:vec![],item:None,commitment:None,value:0,expedition:None}
-    }
-    #[test]
-    fn town_stayers_use_each_players_actual_post_day_three_attendance() {
-        let (content, mut world) = fixture();
-        world.time = SimTime(5 * a2_base::time::MINUTES_PER_DAY);
-        let boldness = content.traits.iter().find(|trait_| trait_.name == "boldness").unwrap().id;
-        let field = content.locations.iter().filter(|location| location.kind == LocationKind::Field && !content.is_retired(location.id))
-            .min_by_key(|location| (location.level_min, location.id)).unwrap().id;
-        let dangerous = content.locations.iter().find(|location| location.kind == LocationKind::Labyrinth).unwrap().id;
-        for player in &mut world.players { player.traits.insert(boldness, if player.id.0 < 5 { Permille::ZERO } else { Permille::ONE }); }
-        for player in 5..world.players.len() as u32 {
-            let mut visit = event(&content, player - 5, "travel-arrived", vec![PlayerId(player)], 4 * a2_base::time::MINUTES_PER_DAY);
-            visit.location = dangerous;
-            world.chronicle.push(visit);
-        }
-        let mut earlier = event(&content, world.chronicle.len() as u32, "travel-arrived", vec![PlayerId(0)], 3 * a2_base::time::MINUTES_PER_DAY - a2_base::time::T0_MINUTE_OF_DAY);
-        earlier.location = dangerous;
-        world.chronicle.push(earlier);
-        let mut field_visit = event(&content, world.chronicle.len() as u32, "travel-arrived", vec![PlayerId(1)], 4 * a2_base::time::MINUTES_PER_DAY);
-        field_visit.location = field;
-        world.chronicle.push(field_visit);
-        let matches = detect(&world, &content);
-        let stayers = matches.iter().find(|detection| detection.pattern == "low-risk-town-stayers").unwrap();
-        assert_eq!(stayers.actors, (0..5).map(PlayerId).collect::<Vec<_>>());
-    }
-
-    #[test]
-    fn propagation_evidence_keeps_the_latest_matching_learning_event() {
-        let (content, mut world) = fixture();
-        let location = content.locations.iter().find(|location| location.hidden).unwrap().id;
-        let kind = content.facts.iter().find(|kind| kind.name == "location-exists").unwrap().id;
-        let key = FactKey { kind, a: u32::from(location.0), b: 0 };
-        world.propagation = vec![PropagationRecord { time: SimTime(1), learner: PlayerId(0), key, value: 1, confidence: Permille::ONE, source: Source::Told(PlayerId(1)), hops: 3 }];
-        for id in 0..2 {
-            let mut learned = event(&content, id, "fact-learned", vec![PlayerId(0)], 1);
-            learned.reasons.push(Reason { reference: ReasonRef::Belief(key.into()), weight: 100 });
-            world.chronicle.push(learned);
-        }
-        let matches = detect(&world, &content);
-        let propagation = matches.iter().find(|detection| detection.pattern == "hidden-location-three-hops").unwrap();
-        assert_eq!(propagation.evidence, vec![EventId(1)]);
-    }
-
-    #[test]
-    fn recurring_party_requires_the_same_core_in_actual_hunts() {
-        let (content,mut world)=fixture();
-        for id in 0..5 {world.chronicle.push(event(&content,id,"party-hunt",vec![PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3+id)],id+1));}
-        assert!(detect(&world,&content).iter().any(|d|d.pattern=="recurring-party"&&d.actors==vec![PlayerId(0),PlayerId(1),PlayerId(2)]&&d.evidence.len()==5));
-        world.chronicle[4].actors=vec![PlayerId(0),PlayerId(1),PlayerId(9)];
-        assert!(!detect(&world,&content).iter().any(|d|d.pattern=="recurring-party"));
-    }
-    #[test]
-    fn refusal_requires_a_causal_break_between_the_same_two_players() {
-        let (content,mut world)=fixture();
-        let broken=event(&content,0,"commitment-broken",vec![PlayerId(1),PlayerId(0)],1);
-        let mut refusal=event(&content,1,"commitment-refused",vec![PlayerId(0),PlayerId(1)],2);
-        refusal.reasons.push(Reason {reference:ReasonRef::Event(EventId(0)),weight:-420});
-        world.chronicle=vec![broken,refusal];
-        assert!(detect(&world,&content).iter().any(|d|d.pattern=="broken-commitment-refusal"&&d.evidence==vec![EventId(0),EventId(1)]));
-        world.chronicle[0].actors=vec![PlayerId(2),PlayerId(3)];
-        assert!(!detect(&world,&content).iter().any(|d|d.pattern=="broken-commitment-refusal"));
+        lines
     }
 }

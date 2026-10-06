@@ -28,8 +28,6 @@ pub enum VerbKind { Action, Act }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum FactType { Location, Item, Boss, Player, Skill, Quest, Phase, Aspect, Bool, Minutes, Level, Yield, Col, Pattern, Time, Occupation, Opinion, Power, Proficiency, Monster, Water, Stock, Chest, Dwelling, Trap, Room }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum StoryletKind { Offer, Observe }
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum OfferKind { InviteParty, ShareFacts, SellFact, SellMaterials, AskMaterials, Meet, AskEscort, Commission, RaidSignup, Friend, AnnounceRaid }
 
 // Zero tuning denotes a kernel-only pack. Playable packs must populate every field.
@@ -231,9 +229,55 @@ definition!(VerbDef { id:VerbId, name:String, kind:VerbKind, resolver:String, de
 definition!(RelRuleDef { id:RelRuleId, name:String, trust:i16, affinity:i16, respect:i16, familiarity:i16, memory:bool });
 definition!(MemoryKindDef { id:MemoryKindId, name:String });
 definition!(CommitmentKindDef { name:String, grace_minutes:u16 });
-definition!(ChronicleKindDef { id:ChronicleKindId, name:String, significance:u16, template:String, magnitude_curve:Option<CurveId> });
+/// What an id carried by a chronicle event names. This one list serves the schema
+/// compiler, the recorder's range check, the words a reader gives an id, and the value
+/// domains of the story pack, whose domain ids are positions in `ALL`.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub enum ChronicleDomain {
+    Location, Person, Item, ItemKind, Commitment, Fact, Monster, Boss, Combatant, DeathCause, Career, Goal, Condition, Pastime, Trait,
+    Role, Quest, Skill, Water, Chest, Dwelling, Trap, HiddenRoom, Pattern, Method, Recipe, Habit, Feast, Expedition, Storylet,
+}
+impl ChronicleDomain {
+    pub const ALL: &'static [(Self, &'static str)] = &[
+        (Self::Location, "location"), (Self::Person, "person"), (Self::Item, "item"), (Self::ItemKind, "item-kind"), (Self::Commitment, "commitment"), (Self::Fact, "fact"),
+        (Self::Monster, "monster"), (Self::Boss, "boss"), (Self::Combatant, "combatant"), (Self::DeathCause, "death-cause"), (Self::Career, "career"), (Self::Goal, "goal"),
+        (Self::Condition, "condition"), (Self::Pastime, "pastime"), (Self::Trait, "trait"), (Self::Role, "role"), (Self::Quest, "quest"), (Self::Skill, "skill"), (Self::Water, "water"),
+        (Self::Chest, "chest"), (Self::Dwelling, "dwelling"), (Self::Trap, "trap"), (Self::HiddenRoom, "hidden-room"), (Self::Pattern, "pattern"), (Self::Method, "method"),
+        (Self::Recipe, "recipe"), (Self::Habit, "habit"), (Self::Feast, "feast"), (Self::Expedition, "expedition"), (Self::Storylet, "storylet"),
+    ];
+    pub fn name(self) -> &'static str { Self::ALL[self as usize].1 }
+    pub fn parse(name: &str) -> Option<Self> { Self::ALL.iter().find(|(_, known)| *known == name).map(|(domain, _)| *domain) }
+}
+impl FactType {
+    /// What an argument or value of this type names, or nothing where it is a number or a truth.
+    pub fn domain(self) -> Option<ChronicleDomain> {
+        Some(match self {
+            Self::Location => ChronicleDomain::Location, Self::Item => ChronicleDomain::ItemKind, Self::Boss => ChronicleDomain::Boss, Self::Player => ChronicleDomain::Person,
+            Self::Skill => ChronicleDomain::Skill, Self::Quest => ChronicleDomain::Quest, Self::Pattern => ChronicleDomain::Pattern, Self::Monster => ChronicleDomain::Monster,
+            Self::Water => ChronicleDomain::Water, Self::Chest => ChronicleDomain::Chest, Self::Dwelling => ChronicleDomain::Dwelling, Self::Trap => ChronicleDomain::Trap,
+            Self::Room => ChronicleDomain::HiddenRoom, Self::Occupation => ChronicleDomain::Career,
+            Self::Phase | Self::Aspect | Self::Bool | Self::Minutes | Self::Level | Self::Yield | Self::Col | Self::Time | Self::Opinion | Self::Power | Self::Proficiency | Self::Stock => return None,
+        })
+    }
+}
+/// A group is always of people, and holds at most `max` of them.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum ChronicleValueType {
+    Number,
+    Id(ChronicleDomain),
+    Fact,
+    Group { max:u8 },
+}
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub enum ChronicleFieldSlot { Item, ItemKind, Commitment, Fact, Value, Second }
+definition!(ChronicleRoleDef { name:String, value_type:ChronicleValueType, optional:bool });
+definition!(ChronicleFieldDef { name:String, value_type:ChronicleValueType, optional:bool, slot:ChronicleFieldSlot });
+definition!(ChronicleSchemaDef {
+    roles:Vec<ChronicleRoleDef>, fields:Vec<ChronicleFieldDef>, caused:bool, decided_by:Option<String>
+});
+definition!(ChronicleKindDef { id:ChronicleKindId, name:String, significance:u16, template:String, magnitude_curve:Option<CurveId>, schema:ChronicleSchemaDef });
 definition!(StoryletRoleDef { name:String, selector:String, requires:Vec<String> });
-definition!(StoryletDef { id:StoryletId, name:String, kind:StoryletKind, anchor:String,
+definition!(StoryletDef { id:StoryletId, name:String,
     roles:Vec<StoryletRoleDef>, requires:Vec<String>, considerations:Vec<WeightedConsideration>,
     verb:Option<VerbId>, offer:Option<OfferKind>, window_minutes:u16, quantity:u16, price_multiplier:u16,
     base_price:u16, weight:u16, cooldown_minutes:u16, present:String });

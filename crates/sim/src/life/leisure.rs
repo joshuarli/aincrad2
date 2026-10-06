@@ -761,7 +761,7 @@ mod tests {
         c.floor_lives.push(FloorLifeDef {floor:1,weather:vec![(Weather::Clear,600),(Weather::Rain,400)],weather_note:String::new(),scarce:None,tempering_keys:Vec::new()});
         c.feast_days.push(FeastDayDef {id:FeastDayId(0),name:"midwinter".into(),title:"Midwinter".into(),day_of_year:20,describe:String::new(),served:ItemKindId(1)});
         for name in ["nerve-broken","nerve-mended","lifestyle-earned","lifestyle-lost","outing-kept","outing-broken","spar","feast-kept","feast-alone","grief","vista-found","commitment-proposed","commitment-kept","commitment-broken","commitment-void"] {
-            c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});
+            c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});
         }
         for (name,affinity) in [("commitment-kept",0),("commitment-broken",0),("outing",30),("spar",10)] {c.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(c.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity,respect:0,familiarity:0,memory:false});}
         let chronicle=|name:&str|c.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id;
@@ -821,6 +821,11 @@ mod tests {
     fn stresses(world:&World)->Vec<u16> {world.players.iter().map(|player|player.stress).collect()}
     fn fade(world:&World)->u16 {u16::try_from(world.bridge().stress_fade).unwrap()}
     /// Puts a plan to someone and has them take it up.
+    /// A promise between two people that nothing settles while a test runs, for events that must name one.
+    fn standing(world:&mut World,from:PlayerId,to:PlayerId)->CommitmentId {
+        let start=SimTime(300*MINUTES_PER_DAY);
+        agreed(world,from,to,Proposal::Meet {at:TOWN,window:Window {start,end:start.plus_minutes(60)}})
+    }
     fn agreed(world:&mut World,from:PlayerId,to:PlayerId,proposal:Proposal)->CommitmentId {
         world.propose(from,to,proposal,None).unwrap();
         let message=*world.players[to.index()].inbox.last().unwrap();
@@ -1112,9 +1117,9 @@ mod tests {
 
     #[test]
     fn what_happened_to_someone_is_read_from_the_chronicle_once_and_can_be_undone() {
-        let mut world=world(2);
+        let mut world=world(2);let promise=standing(&mut world,P[1],P[0]);
         world.record(ChronicleName::LastingInjury,vec![P[0]],TOWN,None,None,0);
-        world.record(ChronicleName::CommitmentKept,vec![P[1],P[0]],TOWN,None,None,0);
+        world.record(ChronicleName::CommitmentKept,vec![P[1],P[0]],TOWN,None,Some(promise),0);
         next_day(&mut world);
         assert_eq!(world.players.iter().map(|player|player.leisure.lifestyle.clone()).collect::<Vec<_>>(),[vec![(SCARRED,1)],vec![(OATHKEEPER,1)]]);
         assert_eq!(told(&world,ChronicleName::LifestyleEarned),[(vec![P[0]],i32::from(SCARRED.0)),(vec![P[1]],i32::from(OATHKEEPER.0))]);
@@ -1123,7 +1128,7 @@ mod tests {
         world.record(ChronicleName::LastingInjury,vec![P[0]],TOWN,None,None,0);
         next_day(&mut world);next_day(&mut world);
         assert_eq!(world.players[0].leisure.earning.iter().map(|entry|entry.count).collect::<Vec<_>>(),[2]);
-        world.record(ChronicleName::CommitmentBroken,vec![P[1],P[0]],TOWN,None,None,0);
+        world.record(ChronicleName::CommitmentBroken,vec![P[1],P[0]],TOWN,None,Some(promise),0);
         next_day(&mut world);
         assert!(world.players[1].leisure.lifestyle.is_empty());
         assert_eq!(told(&world,ChronicleName::LifestyleLost),[(vec![P[1]],i32::from(OATHKEEPER.0))]);
@@ -1199,9 +1204,28 @@ mod tests {
     }
 
     #[test]
+    fn an_accepted_party_invitation_that_nobody_joins_lapses_without_betrayal() {
+        let mut world=world(2);
+        warm(&mut world,P[0],P[1]);
+        world.propose(P[0],P[1],Proposal::PartyInvite,None).unwrap();
+        let message=*world.players[1].inbox.last().unwrap();
+        for player in &mut world.players {player.body.location=FIELD;}
+        world.reply(P[1],message,true).unwrap();
+        let plan=world.messages[message.index()].commitment;
+        let deadline=world.commitments[plan.index()].window.end;
+
+        world.run_until(deadline);
+
+        assert!(world.commitments[plan.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Void));
+        assert!(told(&world,ChronicleName::CommitmentBroken).is_empty());
+        assert_eq!(stresses(&world),[0,0]);
+    }
+
+    #[test]
     fn a_promise_the_rules_failed_for_someone_who_came_is_not_theirs_to_answer_for() {
         let mut world=world(2);
-        for id in [P[0],P[1]] {world.record(ChronicleName::CommitmentKept,vec![id],TOWN,None,None,0);}
+        let promise=standing(&mut world,P[0],P[1]);
+        for id in [P[0],P[1]] {world.record(ChronicleName::CommitmentKept,vec![id],TOWN,None,Some(promise),0);}
         let plan=agreed(&mut world,P[0],P[1],Proposal::Meet {at:TOWN,window:Window {start:SimTime(60),end:SimTime(120)}});
         world.players[1].body.location=FIELD;
         world.run_until(SimTime(120));

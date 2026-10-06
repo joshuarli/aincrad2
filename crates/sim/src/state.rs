@@ -214,11 +214,16 @@ pub struct PendingBattle { pub player:PlayerId, pub episode:EpisodeId, pub index
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct PropagationRecord { pub time:SimTime, pub learner:PlayerId, pub key:FactKey, pub value:i32, pub confidence:Permille, pub source:Source, pub hops:u8 }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct ChronicleEvent { pub id:EventId, pub time:SimTime, pub kind:ChronicleKindId, pub actors:Vec<PlayerId>, pub location:LocationId, pub reasons:Vec<a2_protocol::Reason>, pub item:Option<ItemId>, pub commitment:Option<CommitmentId>, pub value:i32,
+pub struct ChronicleEvent { pub id:EventId, pub time:SimTime, pub kind:ChronicleKindId, pub actors:Vec<PlayerId>, pub location:LocationId, pub reasons:Vec<a2_protocol::Reason>, pub item:Option<ItemId>, pub commitment:Option<CommitmentId>, pub fact:Option<FactKey>, pub value:i32, pub second:Option<i32>,
     /// The expedition it happened on: the one its first actor who was out on any was out on.
     pub expedition:Option<ExpeditionId> }
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct StoryMatch { pub storylet:StoryletId, pub time:SimTime, pub actors:Vec<PlayerId>, pub event:EventId }
+/// A fight target needs one event domain even though monster and boss IDs each start at zero.
+#[derive(Clone,Copy,PartialEq,Eq,Debug)]
+pub(crate) enum Combatant { Monster(MonsterId), Boss(BossId) }
+/// The cause stored on a death receipt, including the four noncombat ways a person can die.
+#[derive(Clone,Copy,PartialEq,Eq,Debug)]
+pub(crate) enum DeathCause { Combatant(Combatant), Trap, Bleeding, Infection, #[allow(dead_code)] Unknown }
+
 
 /// A belief a traced decision rested on, as it was held when the decision was made:
 /// what was believed, what was then so where the pack can say, and how it had come to

@@ -16,9 +16,10 @@ impl Context<'_> {
     /// What became of a promise `player` made drunk, with the template that tells it: the
     /// last of their obligations under it to be broken, or else kept, or else taken back.
     fn drunk_promise_outcome(&self,promise:&ChronicleEvent,player:PlayerId)->Option<(&ChronicleEvent,&'static str)> {
-        let later=self.commitments.get(&promise.commitment?)?.iter().filter(|event|(event.time,event.id)>(promise.time,promise.id)&&event.actors.first()==Some(&player));
+        let commitment=promise.commitment?;
+        let later=self.world.chronicle.iter().filter(|event|event.commitment==Some(commitment)&&(event.time,event.id)>(promise.time,promise.id)&&event.actors.first()==Some(&player));
         [("commitment-broken","biography-drunk-promise-broken"),("commitment-kept","biography-drunk-promise-kept"),("commitment-withdrawn","biography-drunk-promise-withdrawn")].into_iter()
-            .find_map(|(kind,template)|later.clone().rfind(|event|self.kind(event)==kind).map(|event|(*event,template)))
+            .find_map(|(kind,template)|later.clone().rfind(|event|self.kind(event)==kind).map(|event|(event,template)))
     }
     pub(super) fn fare_turn(&self,event:&ChronicleEvent,player:PlayerId)->Option<(Telling,Emphasis,Theme)> {
         let primary=event.actors.first().copied()?;
@@ -82,7 +83,7 @@ mod tests {
         }
         fn record(&mut self,day:u32,kind:&str,actors:&[u32],commitment:Option<u32>,value:i32)->EventId {
             let id=EventId(u32::try_from(self.world.chronicle.len()).unwrap());
-            self.world.chronicle.push(ChronicleEvent {id,time:SimTime(day*1440),kind:self.content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:commitment.map(CommitmentId),value,expedition:None});
+            self.world.chronicle.push(ChronicleEvent {id,time:SimTime(day*1440),kind:self.content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:commitment.map(CommitmentId),value,expedition:None,fact:None,second:None});
             id
         }
         /// Each line of a life as what it stands on and what it says.

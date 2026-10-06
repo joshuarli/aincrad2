@@ -1,0 +1,326 @@
+//! KDL reader for the story pack: observer patterns, the words they are told in, and the
+//! fixtures every pattern is checked against whenever the pack is compiled.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+use a2_base::{SimTime, ids::EventId};
+use a2_content::{ChronicleDomain, ChronicleValueType, Content, FactType, ItemKind};
+use a2_story::{BindDef, CastDef, Chapter, ConstantDef, DomainId, EntityId, Event, FieldDef, HistoryDef, LinkDef, LinkKind, NegativeDef, PatternDef, Program, ProgramDef, SchemaDef, StageDef, StoryPack, TableDef, TallyDef, ToldDef, Value, ValueType};
+use crate::{Error, Result, kdl::Node, source::{self, Facet, SourceNode, children, integer, string}};
+
+/// Compiles the observation half of the content into its independent story pack. The
+/// pack carries the fingerprint of the world pack whose chronicle kinds and ids its
+/// program was checked against. Every storylet of the tree must come with a fixture,
+/// and every fixture, of the tree or of an overlay, must hold.
+pub fn compile(tree: &Path, overlays: &[PathBuf], world: &Content) -> Result<StoryPack> {
+    let authored: Vec<SourceNode> = source::read_facet(tree, Facet::Story)?.into_iter().flat_map(|file| file.nodes).collect();
+    let mut tried = Vec::new();
+    for path in overlays {
+        if let Some(file)=source::read_overlay(path,Facet::Story)? { tried.extend(file.nodes); }
+    }
+    let mut patterns = Vec::new();
+    let mut fixtures = Vec::new();
+    for source in authored.iter().chain(&tried) {
+        match source.category() {
+            "storylet" => patterns.push(parse_pattern(source)?),
+            "fixture" => fixtures.push(source),
+            other => return Err(source.error(format!("unknown story declaration `{other}`"))),
+        }
+    }
+    let field = |name:&String,value_type:ChronicleValueType,optional:bool| FieldDef {name:name.clone(),optional,value_type:match value_type {
+        ChronicleValueType::Number=>ValueType::Number,
+        ChronicleValueType::Fact=>ValueType::Fact,
+        ChronicleValueType::Id(domain)=>ValueType::Id(domain.name().into()),
+        ChronicleValueType::Group {max}=>ValueType::Group {domain:ChronicleDomain::Person.name().into(),max},
+    }};
+    let schemas = world.chronicle_kinds.iter().map(|kind| SchemaDef {
+        kind:kind.name.clone(),caused:kind.schema.caused,
+        fields:kind.schema.roles.iter().map(|role|field(&role.name,role.value_type,role.optional)).chain(kind.schema.fields.iter().map(|slot|field(&slot.name,slot.value_type,slot.optional))).collect(),
+    }).collect();
+    let definition = ProgramDef { domains: ChronicleDomain::ALL.iter().map(|(_, name)| (*name).to_owned()).collect(), constants: constants(world), schemas, tables: tables(world), patterns };
+    let program = Program::build(definition.clone()).map_err(Error::new)?;
+    for source in &fixtures { check_fixture(source, world, &program)?; }
+    for source in authored.iter().filter(|source| source.category() == "storylet") {
+        let proven = |clause: &str| fixtures.iter().any(|fixture| string(&fixture.node, 0) == string(&source.node, 0) && children(&fixture.node).iter().any(|node| node.name() == clause));
+        if !proven("expect") || !proven("miss") { return Err(source.error("a storylet enters the pack with a fixture that expects a match and one that names what a near miss lacked")); }
+    }
+    Ok(StoryPack { world_fingerprint: world.fingerprint(), definition })
+}
+
+fn parse_pattern(source: &SourceNode) -> Result<PatternDef> {
+    validate_shape(source,&source.node,1,1,&[],true)?;
+    let mut pattern = PatternDef { name: source.name()?.to_owned(), stages: Vec::new(), unless: Vec::new(), tally: None, cast: Vec::new(), weight: 0, cooldown_minutes: 0, required: false, told: Vec::new(), history: Vec::new() };
+    let mut per = Vec::new();
+    let (mut distinct, mut at_least, mut span_minutes, mut weight) = (None, None, None, None);
+    let mut seen = BTreeSet::new();
+    let number = |node: &Node| u32::try_from(integer(node,0).expect("validated")).map_err(Error::new);
+    for node in children(&source.node) {
+        match node.name() {
+            "kind" => {
+                unique_child(source,node,&mut seen)?;
+                validate_string_args(source,node,1,1,&[],false)?;
+                // Recognition that changes its holder's state would have to run inside the simulation, and nothing does yet.
+                if string(node,0)!=Some("observe") { return Err(source.error("the story pack holds only patterns of kind \"observe\"")); }
+            }
+            "stage" => pattern.stages.push(parse_stage(source,node,false)?.0),
+            "unless" => {
+                let (stage,between)=parse_stage(source,node,true)?;
+                pattern.unless.push(NegativeDef { stage, between: between.ok_or_else(|| source.error("unless requires a between clause"))? });
+            }
+            "per" => { validate_string_args(source,node,1,usize::MAX,&[],false)?; per.extend(positional_strings(node).map(str::to_owned)); }
+            "distinct" => { unique_child(source,node,&mut seen)?; validate_string_args(source,node,1,1,&[],false)?; distinct=Some(string(node,0).expect("validated").to_owned()); }
+            "at-least" => { unique_child(source,node,&mut seen)?; validate_integer(source,node,true)?; at_least=Some(number(node)?); }
+            "span-days" => { unique_child(source,node,&mut seen)?; validate_integer(source,node,true)?; span_minutes=Some(number(node)?.checked_mul(1440).ok_or_else(|| source.error("span-days exceeds simulation time"))?); }
+            "cast" => {
+                validate_string_args(source,node,1,usize::MAX,&[("as",PropertyType::String)],false)?;
+                let as_domain = node.prop("as").and_then(|value| value.as_string()).map(str::to_owned);
+                pattern.cast.extend(positional_strings(node).map(|variable| CastDef { variable: variable.to_owned(), as_domain: as_domain.clone() }));
+            }
+            "weight" => {
+                unique_child(source,node,&mut seen)?;
+                validate_integer(source,node,false)?;
+                weight=Some(u16::try_from(integer(node,0).expect("validated")).ok().filter(|weight|*weight<=1000).ok_or_else(||source.error("story pattern weight must be at most 1000"))?);
+            }
+            "cooldown-minutes" => { unique_child(source,node,&mut seen)?; validate_integer(source,node,false)?; pattern.cooldown_minutes=number(node)?; }
+            "required" => { unique_child(source,node,&mut seen)?; validate_shape(source,node,0,0,&[],false)?; pattern.required=true; }
+            // A line told of whoever holds one of the named cast variables; the last string is the line.
+            "told" => {
+                validate_string_args(source,node,2,usize::MAX,&[],false)?;
+                let mut of: Vec<String> = positional_strings(node).map(str::to_owned).collect();
+                let text = of.pop().expect("validated");
+                pattern.told.push(ToldDef { of, text });
+            }
+            "history" => { validate_string_args(source,node,2,2,&[],false)?; pattern.history.push(HistoryDef { chapter: Chapter::parse(string(node,0).expect("validated")).ok_or_else(||source.error("history speaks in the company, work, consequences or reach chapter"))?, text: string(node,1).expect("validated").to_owned() }); }
+            other => return Err(source.error(format!("unknown story pattern field `{other}`"))),
+        }
+    }
+    if !seen.contains("kind") { return Err(source.error("story pattern requires kind \"observe\"")); }
+    pattern.weight = weight.ok_or_else(|| source.error("story pattern requires weight"))?;
+    if at_least.is_some() || !per.is_empty() || distinct.is_some() || span_minutes.is_some() {
+        pattern.tally = Some(TallyDef { per, distinct, at_least: at_least.ok_or_else(|| source.error("a tally requires at-least"))?, span_minutes });
+    }
+    Ok(pattern)
+}
+
+fn parse_stage(source: &SourceNode, node: &Node, negative: bool) -> Result<(StageDef,Option<[String;2]>)> {
+    validate_shape(source,node,1,1,&[],true)?;
+    let name = string(node, 0).filter(|name|!name.is_empty()).ok_or_else(|| source.error(format!("{} requires a name", node.name())))?.to_owned();
+    let mut stage = StageDef { name, kinds: Vec::new(), binds: Vec::new(), filters: Vec::new(), links: Vec::new() };
+    let mut between=None;
+    for clause in children(node) {
+        let first = || string(clause,0).expect("validated").to_owned();
+        match clause.name() {
+            "kind" => { validate_string_args(source,clause,1,usize::MAX,&[],false)?; stage.kinds.extend(positional_strings(clause).map(str::to_owned)); }
+            "bind" => {
+                validate_string_args(source,clause,2,usize::MAX,&[],false)?;
+                let mut values = positional_strings(clause).map(str::to_owned);
+                stage.binds.push(BindDef { field: values.next().expect("validated"), variables: values.collect() });
+            }
+            "where" => { validate_string_args(source,clause,1,1,&[],false)?; stage.filters.push(first()); }
+            "because" => { validate_string_args(source,clause,1,1,&[],false)?; stage.links.push(LinkDef { kind: LinkKind::Because, stage: first(), minutes: 0 }); }
+            "directly-because" => { validate_string_args(source,clause,1,1,&[],false)?; stage.links.push(LinkDef { kind: LinkKind::DirectlyBecause, stage: first(), minutes: 0 }); }
+            "after" | "within" => {
+                validate_string_args(source,clause,1,1,&[("days",PropertyType::Integer),("minutes",PropertyType::Integer)],false)?;
+                let minutes = match (clause.prop("days").and_then(|value|value.as_integer()),clause.prop("minutes").and_then(|value|value.as_integer())) {
+                    (Some(days),None)=>days.checked_mul(1440),
+                    (None,Some(minutes))=>Some(minutes),
+                    _=>return Err(source.error(format!("{} needs exactly one of days= or minutes=",clause.name()))),
+                }.and_then(|minutes|u32::try_from(minutes).ok()).ok_or_else(||source.error(format!("{} needs a duration within simulation time",clause.name())))?;
+                stage.links.push(LinkDef { kind: if clause.name()=="after" { LinkKind::After } else { LinkKind::Within }, stage: first(), minutes });
+            }
+            "between" if negative && between.is_none() => {
+                validate_string_args(source,clause,2,2,&[],false)?;
+                between=Some([first(),string(clause,1).expect("validated").to_owned()]);
+            }
+            other => return Err(source.error(format!("unknown or repeated stage clause `{other}`"))),
+        }
+    }
+    Ok((stage,between))
+}
+
+#[derive(Clone,Copy)]
+enum PropertyType { Integer, String }
+
+fn validate_shape(source:&SourceNode,node:&Node,min:usize,max:usize,properties:&[(&str,PropertyType)],nested:bool)->Result<()> {
+    let positional=node.entries().iter().filter(|entry|entry.name().is_none()).count();
+    if positional<min||positional>max { return Err(source.error(format!("{} takes {min} to {max} positional argument(s)",node.name()))); }
+    if !nested&&node.children().is_some() { return Err(source.error(format!("{} cannot contain a nested block",node.name()))); }
+    let mut seen=std::collections::BTreeSet::new();
+    for entry in node.entries().iter().filter(|entry|entry.name().is_some()) {
+        let name=entry.name().unwrap();
+        if !seen.insert(name) { return Err(source.error(format!("duplicate property {name} on {}",node.name()))); }
+        let kind=properties.iter().find(|(known,_)|*known==name).map(|(_,kind)|*kind).ok_or_else(||source.error(format!("unknown property {name} on {}",node.name())))?;
+        let valid=match kind { PropertyType::Integer=>entry.value().as_integer().is_some(),PropertyType::String=>entry.value().as_string().is_some() };
+        if !valid { return Err(source.error(format!("invalid property type for {name} on {}",node.name()))); }
+    }
+    Ok(())
+}
+
+fn validate_string_args(source:&SourceNode,node:&Node,min:usize,max:usize,properties:&[(&str,PropertyType)],nested:bool)->Result<()> {
+    validate_shape(source,node,min,max,properties,nested)?;
+    if node.entries().iter().filter(|entry|entry.name().is_none()).any(|entry|entry.value().as_string().is_none()) { return Err(source.error(format!("{} arguments must be strings",node.name()))); }
+    Ok(())
+}
+
+fn validate_integer(source:&SourceNode,node:&Node,positive:bool)->Result<()> {
+    validate_shape(source,node,1,1,&[],false)?;
+    let Some(value)=integer(node,0) else { return Err(source.error(format!("{} requires an integer",node.name()))); };
+    if (positive&&value<=0)||(!positive&&value<0) { return Err(source.error(format!("{} requires a {}integer",node.name(),if positive{"positive "}else{"nonnegative "}))); }
+    Ok(())
+}
+
+fn positional_strings(node:&Node)->impl Iterator<Item=&str> {
+    node.entries().iter().filter(|entry|entry.name().is_none()).filter_map(|entry|entry.value().as_string())
+}
+
+fn unique_child(source:&SourceNode,node:&Node,seen:&mut std::collections::BTreeSet<&'static str>)->Result<()> {
+    let name=match node.name() { "kind"=>"kind","distinct"=>"distinct","at-least"=>"at-least","span-days"=>"span-days","weight"=>"weight","cooldown-minutes"=>"cooldown-minutes","required"=>"required",_=>unreachable!() };
+    if !seen.insert(name) { return Err(source.error(format!("story pattern has one {name} field"))); }
+    Ok(())
+}
+
+fn entity(domain: ChronicleDomain, id: u32) -> Value { Value::Entity(EntityId { domain: DomainId(domain as u16), id }) }
+
+fn tables(content: &Content) -> Vec<TableDef> {
+    let hidden = content.locations.iter().filter(|location| location.hidden && !content.is_retired(location.id))
+        .map(|location| entity(ChronicleDomain::Location, u32::from(location.id.0))).collect();
+    let books = content.items.iter().filter(|item| item.kind == ItemKind::Book && !content.is_retired(item.id))
+        .map(|item| entity(ChronicleDomain::ItemKind, u32::from(item.id.0))).collect();
+    vec![TableDef { name: "hidden".into(), values: hidden }, TableDef { name: "book".into(), values: books }]
+}
+
+fn constants(content: &Content) -> Vec<ConstantDef> {
+    let mut result = Vec::new();
+    macro_rules! add {
+        ($domain:literal, $table:expr) => { for value in $table.iter() { result.push(ConstantDef { domain: $domain.into(), name: value.name.clone(), id: u32::from(value.id.0) }); } };
+    }
+    add!("location", content.locations);
+    add!("item-kind", content.items);
+    add!("fact", content.facts);
+    add!("monster", content.monsters);
+    add!("boss", content.bosses);
+    add!("career", content.careers);
+    add!("goal", content.goals);
+    add!("condition", content.conditions);
+    add!("pastime", content.pastimes);
+    add!("trait", content.traits);
+    add!("role", content.rel_rules);
+    add!("quest", content.quests);
+    add!("skill", content.skills);
+    add!("water", content.waters);
+    add!("chest", content.chests);
+    add!("dwelling", content.dwellings);
+    add!("trap", content.traps);
+    add!("hidden-room", content.hidden_rooms);
+    add!("pattern", content.patterns);
+    add!("method", content.methods);
+    add!("recipe", content.recipes);
+    add!("habit", content.habits);
+    add!("feast", content.feast_days);
+    add!("storylet", content.storylets);
+    result
+}
+
+
+/// Runs one fixture: a short chronicle written by hand, the events at which its storylet
+/// must match, and for each near miss the clause that must be what stopped it.
+///
+/// ```kdl
+/// fixture "specialist-smith" {
+///     event "first" kind="upgrade" minute=10 { smith 1; customer 2; piece 0; piece-kind "Iron Sword"; plus 1 }
+///     expect "fifth" 1
+///     miss "fourth" at="tally"
+/// }
+/// ```
+///
+/// An event's children are its fields by name. An id is written as its number or, for
+/// what the pack names, its name; a group as its members; a fact as its kind and then
+/// its arguments. `because` lists the events that are its direct causes.
+fn check_fixture(source: &SourceNode, world: &Content, program: &Program) -> Result<()> {
+    let storylet = source.name()?;
+    let pattern = program.pattern_id(storylet).ok_or_else(|| source.error(format!("fixture is for unknown storylet `{storylet}`")))?;
+    let constant = |domain: ChronicleDomain, name: &str| program.definition.constants.iter().find(|constant| constant.domain == domain.name() && constant.name == name).map(|constant| constant.id)
+        .ok_or_else(|| source.error(format!("fixture names `{name}`, which is no {} of the pack", domain.name())));
+    let id = |domain: ChronicleDomain, value: &crate::kdl::Value| match value {
+        crate::kdl::Value::Integer(id) => u32::try_from(*id).map_err(|_| source.error("a fixture id is a nonnegative number")),
+        crate::kdl::Value::String(name) => constant(domain, name),
+        crate::kdl::Value::Bool(_) => Err(source.error("a fixture id is a number or a name")),
+    };
+    let mut names = BTreeMap::new();
+    let mut events = Vec::new();
+    let (mut expected, mut missed) = (Vec::new(), Vec::new());
+    for node in children(&source.node) {
+        let named = |names: &BTreeMap<String, u32>, name: &str| names.get(name).copied().map(EventId).ok_or_else(|| source.error(format!("fixture refers to event `{name}` before it happens")));
+        match node.name() {
+            "event" => {
+                let name = string(node, 0).ok_or_else(|| source.error("a fixture event has a name"))?;
+                let kind_name = node.prop("kind").and_then(|value| value.as_string()).ok_or_else(|| source.error("a fixture event has a kind"))?;
+                let kind = program.kind_id(kind_name).ok_or_else(|| source.error(format!("fixture event `{name}` is of unknown kind `{kind_name}`")))?;
+                let minutes = [("day", 1440), ("minute", 1)].into_iter().filter_map(|(unit, each)| node.prop(unit).and_then(|value| value.as_integer()).map(|count| count * each)).sum::<i128>();
+                let time = SimTime(u32::try_from(minutes).map_err(|_| source.error("a fixture event's time is within simulation time"))?);
+                let place = node.prop("place").map_or(Ok(0), |value| id(ChronicleDomain::Location, value))?;
+                let schema = &program.definition.schemas[usize::from(kind.0)];
+                let mut values = vec![None; schema.fields.len()];
+                let mut causes = Vec::new();
+                for field in children(node) {
+                    let args: Vec<&crate::kdl::Value> = field.entries().iter().filter(|entry| entry.name().is_none()).map(|entry| entry.value()).collect();
+                    if field.name() == "because" {
+                        for cause in &args { causes.push(named(&names, cause.as_string().ok_or_else(|| source.error("because names events"))?)?); }
+                        continue;
+                    }
+                    let slot = schema.fields.iter().position(|known| known.name == field.name()).ok_or_else(|| source.error(format!("`{kind_name}` has no field `{}`", field.name())))?;
+                    let one = || args.first().copied().filter(|_| args.len() == 1).ok_or_else(|| source.error(format!("fixture field `{}` takes one value", field.name())));
+                    let domain_of = |name: &String| ChronicleDomain::parse(name).expect("a schema names a chronicle domain");
+                    values[slot] = Some(match &schema.fields[slot].value_type {
+                        ValueType::Number => Value::Number(one()?.as_integer().and_then(|number| i32::try_from(number).ok()).ok_or_else(|| source.error(format!("fixture field `{}` is a number", field.name())))?),
+                        ValueType::Id(domain) => entity(domain_of(domain), id(domain_of(domain), one()?)?),
+                        ValueType::Group { domain, .. } => {
+                            let members = args.iter().map(|member| Ok(EntityId { domain: DomainId(domain_of(domain) as u16), id: id(domain_of(domain), member)? })).collect::<Result<BTreeSet<_>>>()?;
+                            Value::Group(members.into_iter().collect())
+                        }
+                        ValueType::Fact => {
+                            let kind = constant(ChronicleDomain::Fact, args.first().and_then(|kind| kind.as_string()).ok_or_else(|| source.error("a fixture fact begins with its kind's name"))?)?;
+                            let definition = &world.facts[kind as usize];
+                            if args.len() - 1 != definition.args.len() { return Err(source.error(format!("fact `{}` takes {} arguments", definition.name, definition.args.len()))); }
+                            let mut parts = vec![entity(ChronicleDomain::Fact, kind)];
+                            for (argument, value) in definition.args.iter().zip(&args[1..]) {
+                                parts.push(match argument.domain() {
+                                    Some(domain) => entity(domain, id(domain, value)?),
+                                    None if *argument == FactType::Bool => Value::Bool(value.as_bool().ok_or_else(|| source.error("a fact's truth is #true or #false"))?),
+                                    None => Value::Number(value.as_integer().and_then(|number| i32::try_from(number).ok()).ok_or_else(|| source.error("a fact's number is a number"))?),
+                                });
+                            }
+                            Value::Fact(parts)
+                        }
+                    });
+                }
+                let event = u32::try_from(events.len()).expect("a fixture is short");
+                if names.insert(name.to_owned(), event).is_some() { return Err(source.error(format!("fixture names two events `{name}`"))); }
+                events.push(Event { id: EventId(event), time, kind, place: EntityId { domain: DomainId(ChronicleDomain::Location as u16), id: place }, values, causes });
+            }
+            "expect" => expected.push((named(&names, string(node, 0).ok_or_else(|| source.error("expect names an event"))?)?, node.entries()[1..].iter().map(|entry| entry.value().clone()).collect::<Vec<_>>())),
+            "miss" => missed.push((named(&names, string(node, 0).ok_or_else(|| source.error("miss names an event"))?)?, node.prop("at").and_then(|value| value.as_string()).ok_or_else(|| source.error("miss says at=\"<the clause that stops it>\""))?)),
+            other => return Err(source.error(format!("unknown fixture clause `{other}`"))),
+        }
+    }
+    let said = |event: EventId| names.iter().find(|(_, known)| **known == event.0).map_or("?", |(name, _)| name.as_str());
+    let matches: Vec<_> = a2_story::recognise(program, &events).map_err(|error| source.error(error))?.into_iter().filter(|matched| matched.pattern == pattern).collect();
+    for (event, cast) in &expected {
+        let fits = |matched: &&a2_story::StoryMatch| matched.completed == *event && (cast.is_empty() || cast.len() == matched.cast.len() && cast.iter().zip(&matched.cast).all(|(wanted, held)| match (wanted, held) {
+            (crate::kdl::Value::Integer(wanted), Value::Entity(held)) => i128::from(held.id) == *wanted,
+            (crate::kdl::Value::Integer(wanted), Value::Number(held)) => i128::from(*held) == *wanted,
+            (crate::kdl::Value::String(wanted), Value::Event(held)) => names.get(wanted) == Some(&held.0),
+            _ => false,
+        }));
+        if !matches.iter().any(|matched| fits(&matched)) { return Err(source.error(format!("`{storylet}` does not match at `{}` with the cast the fixture expects", said(*event)))); }
+    }
+    if let Some(stray) = matches.iter().find(|matched| !expected.iter().any(|(event, _)| *event == matched.completed)) { return Err(source.error(format!("`{storylet}` matches at `{}`, which the fixture does not expect", said(stray.completed)))); }
+    let answers = program.why_not(storylet, &events, &BTreeMap::new()).map_err(|error| source.error(error))?;
+    for (event, at) in missed {
+        let answer = answers.iter().find(|answer| answer.event == event).ok_or_else(|| source.error(format!("`{}` is not an event that could complete `{storylet}`", said(event))))?;
+        if answer.matched || answer.stopped_at.as_deref() != Some(at) {
+            return Err(source.error(format!("`{storylet}` at `{}` was expected to stop at `{at}`, and {}", said(event), if answer.matched { "matched".to_owned() } else { format!("stopped at `{}`: {}", answer.stopped_at.as_deref().unwrap_or("nothing"), answer.detail) })));
+        }
+    }
+    Ok(())
+}

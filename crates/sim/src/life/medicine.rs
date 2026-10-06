@@ -19,13 +19,9 @@ use a2_protocol::{Care, CareQuote, Failure, Graded, Hurt, LocalCare, MedicineSta
 use serde::{Deserialize, Serialize};
 use crate::bridge::Wounding;
 use crate::rng::{stream, RngTag};
-use crate::state::{Belief, FactKey, Player, Source};
+use crate::state::{Belief, DeathCause, FactKey, Player, Source};
 use crate::World;
 
-/// What a death that no fight ended is recorded as having been caused by, where a death
-/// in a fight names what was fought.
-pub const DEATH_BLED_OUT:i32= -1;
-pub const DEATH_INFECTION:i32= -2;
 const MINUTES_PER_DAY:u32=1440;
 
 /// What a person's part in medicine has come to, counted for the telling and never read
@@ -188,7 +184,7 @@ impl World {
             self.apply_condition_lasting(id,condition,1,ends.0-self.time.0);
             return true;
         }
-        if bleed {self.medical_death(id,ChronicleName::BledOut,DEATH_BLED_OUT);return true;}
+        if bleed {self.medical_death(id,ChronicleName::BledOut,DeathCause::Bleeding);return true;}
         // The last stage has run out. In a limb it may take the limb and leave the life.
         let part=self.players[id.index()].injuries.iter().find(|wound|wound.infected).map(|wound|wound.part).filter(|part|self.limb(*part));
         if let Some(part)=part&&stream(self.seed,RngTag::Infection,u64::from(id.0),(u64::from(self.time.0)<<8)|0x40).roll(Permille::new(i32::from(rules.rot_limb.min(1000)))) {
@@ -197,7 +193,7 @@ impl World {
             self.record(ChronicleName::LimbLostToRot,vec![id],location,None,None,lost);
             return true;
         }
-        self.medical_death(id,ChronicleName::DiedOfInfection,DEATH_INFECTION);
+        self.medical_death(id,ChronicleName::DiedOfInfection,DeathCause::Infection);
         true
     }
     /// Whether a part of a person's body is one that can come off.
@@ -238,7 +234,7 @@ impl World {
     /// Someone dies of what no fight is going on to end: the bleed or the infection is
     /// told, then the death, with whoever of their company is by them as its witnesses
     /// and heirs. The company they leave is put in order as an episode's end would.
-    fn medical_death(&mut self,id:PlayerId,told:ChronicleName,cause:i32) {
+    fn medical_death(&mut self,id:PlayerId,told:ChronicleName,cause:DeathCause) {
         self.tallies.note(crate::instrumentation::Stage::TreatmentLost,None,Err(crate::instrumentation::Reason::Late));
         let location=self.players[id.index()].body.location;
         let by:Vec<PlayerId>=self.group_members(id).into_iter().filter(|member|self.players[member.index()].body.location==location).collect();
@@ -715,7 +711,7 @@ pub(crate) mod tests {
         for (name,kind,min,max) in [("treat",VerbKind::Action,45,45),("forage",VerbKind::Action,60,360),("practise",VerbKind::Act,0,0),("wait",VerbKind::Action,1,360),("explore",VerbKind::Action,120,120)] {c.verbs.push(VerbDef {id:VerbId(u16::try_from(c.verbs.len()).unwrap()),name:name.into(),kind,resolver:name.into(),describe:String::new(),min_minutes:min,max_minutes:max,fatigue_per_hour:0,learns:vec![],chronicles:vec![]});}
         for name in ["treated","wound-infected","infection-worsened","infection-cured","infection-cured-by","limb-taken","limb-taken-by","limb-lost-to-rot","died-of-infection","bled-out","bleeding-stopped","bleeding-stopped-by","patient-seen","healer-visited","practice-opened","practice-closed","forage","forage-found","discovery","explore"] {
             if c.chronicle_kinds.iter().any(|kind|kind.name==name) {continue;}
-            c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});
+            c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});
         }
         c.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(c.rel_rules.len()).unwrap()),name:"treated-me".into(),trust:50,affinity:50,respect:10,familiarity:1,memory:false});
         // A way found is a way known.
@@ -899,7 +895,7 @@ pub(crate) mod tests {
         world.run_until(SimTime(5760+2160-1));assert!(world.players[0].is_alive());
         world.run_until(SimTime(5760+2160));
         assert!(matches!(world.players[0].life,Life::Dead {..})&&world.players[0].body.hp==0);
-        assert_eq!((told(&world,"infection-worsened"),told(&world,"died-of-infection").len(),told(&world,"death")),(vec![(vec![ME],2),(vec![ME],3)],1,vec![(vec![ME],DEATH_INFECTION)]));
+        assert_eq!((told(&world,"infection-worsened"),told(&world,"died-of-infection").len(),told(&world,"death")),(vec![(vec![ME],2),(vec![ME],3)],1,vec![(vec![ME],world.death_cause_value(DeathCause::Infection))]));
         world.validate_invariants().unwrap();
         // In a limb, where the pack says rot always takes the limb: the limb goes and the life stays.
         let mut content=clinic_content(2);content.medicine.rot_limb=1000;
@@ -979,14 +975,14 @@ pub(crate) mod tests {
     #[test]
     fn a_followers_medical_death_preserves_the_order_of_scheduled_arrivals() {
         let mut content=clinic_content(3);
-        for name in ["travel","travel-arrived"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});}
+        for name in ["travel","travel-arrived"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});}
         let mut world=crate::combat::tests::world_of(&content);world.queue.clear();
         world.parties.push(crate::state::Party {id:PartyId(0),leader:ME,members:vec![ME,FRIEND],pending_members:Vec::new(),active:true,suspended:false,hunts:0,loot_cursor:0});
         for member in [ME,FRIEND] {world.players[member.index()].party=Some(PartyId(0));}
         for player in &mut world.players {player.body.location=TOWN;}
         for member in [ME,PlayerId(2)] {assert_eq!(world.apply(member,a2_protocol::Turn {acts:Vec::new(),action:Action::Travel {to:FIELD}}).action_failure,None);}
         world.time=SimTime(10);
-        world.medical_death(FRIEND,ChronicleName::BledOut,DEATH_BLED_OUT);
+        world.medical_death(FRIEND,ChronicleName::BledOut,DeathCause::Bleeding);
         let arrivals:Vec<PlayerId>=world.queue.values().filter_map(|event|match event {crate::EventKind::Wake {player,generation} if world.players[player.index()].wake_gen==*generation=>Some(*player),_=>None}).collect();
         world.time=SimTime(30);world.queue.clear();
         for arrival in arrivals {world.complete_episode(arrival);}
@@ -998,7 +994,7 @@ pub(crate) mod tests {
     fn a_leader_who_bleeds_out_on_the_road_leaves_the_rest_to_finish_the_walk() {
         for size in [2u32,3] {
             let mut content=clinic_content(3);
-            for name in ["travel","travel-arrived"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});}
+            for name in ["travel","travel-arrived"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});}
             let mut world=crate::combat::tests::world_of(&content);world.queue.clear();
             let members:Vec<PlayerId>=(0..size).map(PlayerId).collect();
             world.parties.push(crate::state::Party {id:PartyId(0),leader:ME,members:members.clone(),pending_members:Vec::new(),active:true,suspended:false,hunts:0,loot_cursor:0});
@@ -1006,7 +1002,7 @@ pub(crate) mod tests {
             assert_eq!(world.apply(ME,a2_protocol::Turn {acts:Vec::new(),action:Action::Travel {to:FIELD}}).action_failure,None);
             // Ten minutes out, with twenty still to walk, the one leading them dies of a bleed.
             world.time=SimTime(10);world.players[0].body.hp=0;
-            world.medical_death(ME,ChronicleName::BledOut,DEATH_BLED_OUT);
+            world.medical_death(ME,ChronicleName::BledOut,DeathCause::Bleeding);
             assert!(world.players[1].activity.is_some(),"the walk goes on without them");
             world.validate_invariants().unwrap();
             // The first of those left leads now, and is woken at the end of the walk for all of them.
@@ -1035,7 +1031,7 @@ pub(crate) mod tests {
         world.run_until(SimTime(179));assert!(world.players[0].is_alive());
         world.run_until(SimTime(180));
         assert!(matches!(world.players[0].life,Life::Dead {at:SimTime(180),..}));
-        assert_eq!((told(&world,"bled-out").len(),told(&world,"death")),(1,vec![(vec![ME],DEATH_BLED_OUT)]));
+        assert_eq!((told(&world,"bled-out").len(),told(&world,"death")),(1,vec![(vec![ME],world.death_cause_value(DeathCause::Bleeding))]));
         world.validate_invariants().unwrap();
         // With half their blood already gone, half the time; with almost none, the half hour everyone has.
         for (blood,minutes) in [(whole/2,90),(1,30),(0,30)] {
@@ -1111,7 +1107,7 @@ pub(crate) mod tests {
         let carry=Carryover {actor:a2_battle::ActorId(0),vitality:10,vitality_max:100,vitality_start:100,blood:whole,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:Vec::new(),proficiency:Vec::new(),alive:true,status:a2_battle::LifeState::Active,statuses:Vec::new(),kills:0};
         let mut world=clinic(2);
         {let content=std::sync::Arc::make_mut(&mut world.content);
-            for name in ["party-formed","travel","travel-arrived"] {if !content.chronicle_kinds.iter().any(|kind|kind.name==name) {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:name.into(),magnitude_curve:None});}}
+            for name in ["party-formed","travel","travel-arrived"] {if !content.chronicle_kinds.iter().any(|kind|kind.name==name) {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name)});}}
             content.resolve_runtime().unwrap();}
         // The friend answers for themself, so the test says when they are asked.
         world.setup_external(FRIEND,0).unwrap();world.queue.clear();world.decision_queue.clear();world.pending=None;

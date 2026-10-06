@@ -120,7 +120,7 @@ mod tests {
     #[test]
     fn the_shipped_styles_are_read_in_order_with_what_each_asks() {
         let fixture=Fixture::new();
-        written(&fixture,"fighting {\n    afraid \"hungry-graded\"\n    feared-danger-per-level 2\n}\ncondition \"hungry-graded\" {\n    title \"T\"\n    describe \"D\"\n    lasts-minutes 30\n    graded #true\n}\nchronicle \"overcome-by-fear\" {\n    significance 1\n    template \"{p0}\"\n}\nfighting-style \"first\" {\n    fights-as \"cautious\"\n    temperament \"boldness\" end=\"low\" level=2\n    proficiency 300\n}\nfighting-style \"second\" {\n    fights-as \"duelist\"\n    holds \"knack-riposte\" \"knack-feint\" level=2\n}\n");
+        written(&fixture,"fighting {\n    afraid \"hungry-graded\"\n    feared-danger-per-level 2\n}\ncondition \"hungry-graded\" {\n    title \"T\"\n    describe \"D\"\n    lasts-minutes 30\n    graded #true\n}\nchronicle \"overcome-by-fear\" {\n    significance 1\n    template \"{fighter}\"\n    actor \"fighter\"\n    value \"fear\" type=\"trait\"\n}\nfighting-style \"first\" {\n    fights-as \"cautious\"\n    temperament \"boldness\" end=\"low\" level=2\n    proficiency 300\n}\nfighting-style \"second\" {\n    fights-as \"duelist\"\n    holds \"knack-riposte\" \"knack-feint\" level=2\n}\n");
         let pack=crate::compile(&fixture.dir).unwrap();
         let named=|name:&str|pack.traits.iter().find(|def|def.name==name).unwrap().id;
         let afraid=pack.conditions.iter().find(|def|def.name=="hungry-graded").unwrap().id;

@@ -176,7 +176,7 @@ fn a_things_sheet_follows_the_tab_and_tells_its_story_as_far_as_that_floors_fall
     // Tempered by the day floor 1 fell; sold on the day the second did.
     let tempered=|world:&mut World,content:&a2_content::Content|{
         let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
-        world.chronicle.push(ChronicleEvent {id,time:world.time,kind:content.chronicle_kinds.iter().find(|kind|kind.name=="npc-upgrade").unwrap().id,actors:vec![PlayerId(0)],location:content.population.start,reasons:vec![],item:Some(blade),commitment:None,value:1,expedition:None});
+        world.chronicle.push(ChronicleEvent {id,time:world.time,kind:content.chronicle_kinds.iter().find(|kind|kind.name=="npc-upgrade").unwrap().id,actors:vec![PlayerId(0)],location:content.population.start,reasons:vec![],item:Some(blade),commitment:None,value:1,expedition:None,fact:None,second:None});
         world.items[blade.index()].plus=1;
     };
     let content=saved.content.clone();

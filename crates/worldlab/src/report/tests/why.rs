@@ -11,9 +11,10 @@ fn reasoned()->&'static (SavedRun,String) {
         let content=crate::test_support::content();let (pack,text)=battle();
         let world=corpus(1).clone();
         let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,floors:Vec::new()};
-        let mut saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:world.content.as_ref().clone(),battle:pack.clone(),text:text.clone(),world,inputs:vec![],floors:vec![]};
+        let content=world.content.as_ref().clone();let (story,story_program,recognised)=story_runtime(&content,&world);
+        let mut saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),story,story_program,recognised,world,inputs:vec![],floors:vec![]};
         let wants=crate::decisions::wanted(&saved);
-        let traced=crate::decisions::trace(World::new(content,pack,1),&wants,&[],saved.world.time).unwrap();
+        let traced=crate::decisions::trace(World::new(&saved.content,pack,1),&wants,&[],saved.world.time).unwrap();
         saved.decisions=crate::decisions::within_budget(&saved,traced);
         let html=render(&saved);
         (saved,html)
@@ -34,7 +35,7 @@ fn the_decisions_a_page_links_to_are_kept_and_are_the_same_however_the_days_are_
     let (content,pack)=(crate::test_support::content(),&battle().0);
     let mut first=World::new(content,pack,1);first.run_until(SimTime(3*1440));
     let stored=World::restore(&saved.content,pack,&first.snapshot()).unwrap();
-    let mut halves=crate::decisions::trace(World::new(content,pack,1),&wants,&[],SimTime(3*1440)).unwrap();
+    let mut halves=crate::decisions::trace(World::new(&saved.content,pack,1),&wants,&[],SimTime(3*1440)).unwrap();
     halves.extend(crate::decisions::trace(stored,&wants,&[],saved.world.time).unwrap());
     assert_eq!(crate::decisions::within_budget(saved,halves),saved.decisions);
 }

@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use a2_content::*;
 
 pub mod battle;
+pub mod story;
 mod error;
 mod fighting;
 mod fare;
@@ -55,9 +56,13 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Cont
         absorb(file.nodes,false,&mut nodes)?;
     }
     for path in overlays {
-        let parsed=parse_source(path)?;
-        sources.push(SourceFile {path:format!("overlay/{}",path.file_name().unwrap_or_default().to_string_lossy()),blake3:parsed.blake3});
-        absorb(parsed.nodes,true,&mut nodes)?;
+        if let Some(file)=source::read_overlay(path,source::Facet::World)? {
+            sources.push(SourceFile {path:file.path,blake3:file.blake3});
+            absorb(file.nodes,true,&mut nodes)?;
+        }
+    }
+    if let Some(source)=nodes.iter().find(|source|source.category()=="storylet"&&text(&source.node,"kind").as_deref()==Some("observe")) {
+        return Err(source.error("observer storylets belong to the story facet, not the world pack"));
     }
     let lock_path=source::lock_path(dir,source::Facet::World)?;
     if matches!(policy,IdPolicy::Dense) {
@@ -412,6 +417,11 @@ mod tests {
         assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),12);assert_eq!(first.population.count,200);assert_eq!(first.facts.len(),25);assert_eq!(first.verbs.len(),45);
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="upgrade").unwrap().magnitude_curve.is_some());
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="career-change").unwrap().magnitude_curve.is_none());
+        let death=&first.chronicle_kinds.iter().find(|kind|kind.name=="death").unwrap().schema;
+        assert_eq!(death.roles.iter().map(|role|role.name.as_str()).collect::<Vec<_>>(),vec!["who"]);
+        assert_eq!(death.fields[0].name,"cause");
+        assert_eq!(death.fields[0].value_type,ChronicleValueType::Id(a2_content::ChronicleDomain::DeathCause));
+        assert!(death.caused);
         for path in source_files(&fixture.dir).unwrap() {let source=std::fs::read_to_string(&path).unwrap();std::fs::write(path,source.replace('\n',"\r\n")).unwrap();}
         assert_eq!(first,compile(&fixture.dir).unwrap());
         for (index,location) in first.locations.iter().enumerate(){assert_eq!(location.id.index(),index);}
@@ -423,6 +433,13 @@ mod tests {
         let first=compile(&root.join("content")).unwrap();
         assert_eq!(std::fs::read(root.join("content/ids.lock")).unwrap(),committed,"compiling the shipped tree must not change content/ids.lock");
         assert_eq!(first.fingerprint(),compile(&root.join("content")).unwrap().fingerprint());
+    }
+    #[test]
+    fn chronicle_actor_roles_are_ordered_and_the_optional_role_must_be_last() {
+        let fixture=Fixture::new();
+        fixture.replace("chronicle.kdl","    actor \"who\"\n    value \"cause\" type=\"death-cause\"","    actor \"who\" optional=#true\n    actor \"witness\"\n    value \"cause\" type=\"death-cause\"");
+        let error=compile(&fixture.dir).unwrap_err().to_string();
+        assert!(error.contains("the optional actor role is last"),"{error}");
     }
     #[test]
     fn boss_scouting_waits_for_preparation_in_the_authored_pack() {
@@ -616,7 +633,7 @@ mod tests {
     }
     #[test]
     fn offers_cannot_read_history_and_disconnected_maps_fail() {
-        let fixture=Fixture::new();fixture.replace("storylets.kdl","require \"needs-party\"","require \"recurring-party\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("truth or history"));
+        let fixture=Fixture::new();fixture.replace("storylets.kdl","require \"needs-party\"","require \"recurring-party\"");assert!(compile(&fixture.dir).is_err(),"a pattern over the chronicle is no predicate an offer can require");
         let fixture=Fixture::new();fixture.replace("world.kdl","to \"Illfang's Chamber\"","to \"Burrow Depths\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("disconnected"));
     }
     #[test]

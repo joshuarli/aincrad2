@@ -1,7 +1,7 @@
 //! What became of the authored people of a world. They are found by name: a handle is
 //! its owner's alone, and nothing in a world says who was written.
 
-use a2_content::{CastDef,Content,LocationKind};
+use a2_content::{CastDef,Content};
 use a2_sim::{World,state::{Life,Player}};
 use crate::history;
 
@@ -39,8 +39,8 @@ pub fn fates(world:&World,content:&Content)->Vec<Fate> {
             Life::Alive=>None,
             Life::Dead {at,event}=>{
                 let death=&world.chronicle[event.index()];
-                // A death records what was being fought: a floor's boss in its room, a monster anywhere else.
-                let killer=usize::try_from(death.value).ok().and_then(|index|if content.locations[death.location.index()].kind==LocationKind::Boss {content.bosses.get(index).map(|boss|boss.name.as_str())} else {content.monsters.get(index).map(|monster|monster.name.as_str())});
+                // The shared combatant domain puts boss IDs after monster IDs in the pack.
+                let killer=usize::try_from(death.value).ok().and_then(|index|if index<content.monsters.len() {content.monsters.get(index).map(|monster|monster.name.as_str())} else {content.bosses.get(index-content.monsters.len()).map(|boss|boss.name.as_str())});
                 Some((at.day(),killer.unwrap_or("something unrecorded").to_owned()))
             }
         };
@@ -50,7 +50,7 @@ pub fn fates(world:&World,content:&Content)->Vec<Fate> {
         let own_death=match player.life {Life::Dead {event,..}=>Some(event),Life::Alive=>None};
         // What someone did is an event that names them first. The earliest on a tie.
         let known_for=world.chronicle.iter().filter(|event|event.actors.first()==Some(&player.id)&&Some(event.id)!=own_death).max_by_key(|event|(worth(event),std::cmp::Reverse(event.id)))
-            .map(|event|format!("d{} {}",event.time.day(),history::sentence(world,content,event,&event.reasons)));
+            .map(|event|format!("d{} {}",event.time.day(),history::sentence(world,event,&event.reasons)));
         Fate {handle:content.names[member.handle.index()].clone(),died,level:player.body.level,career:player.mind.career.map(|career|content.careers[career.index()].name.clone()),weapon,closest,known_for}
     }).collect()
 }

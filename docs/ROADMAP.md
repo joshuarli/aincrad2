@@ -90,6 +90,10 @@ stand as a release on their own.
 
 ### 3. Story: recognising what happened
 
+**Prototype note.** A partial `a2-story` runtime, Cardinal reader and Worldlab
+integration are being built ahead of this slot to test the design. They do not
+complete S0 or S2, and the campaign order and exit gates below still apply.
+
 **Why third.** Enrichment adds dozens of things a person can do, and the chronicle
 still cannot say what the second actor of an event is, or what caused most events.
 The frontier's roles, guild histories and story shapes all need that said, and so
