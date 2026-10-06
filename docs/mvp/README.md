@@ -1,10 +1,10 @@
-# MVP: Floor 1, headless
+# MVP: Floors 1–3, headless
 
 ## One-line summary
 
-Simulate the first floor of the death game, 100 players from login day until the
-floor boss falls or nobody is left trying, with no renderer, and find out whether
-the lives it produces are worth reading.
+Simulate the first three floors of the death game, 100 players from login day until
+the third floor boss falls, everyone dies, or the run stalls, with no renderer, and
+find out whether the lives it produces are worth reading.
 
 ## What the MVP answers
 
@@ -29,9 +29,9 @@ single authored definitions and explains paired-seed experiments.
 | Parameter | Value |
 |---|---|
 | Players | 100 |
-| World | Floor 1 only, 12 locations as a graph. Floors 2 to 10 sit in the content tree and are not built (`content/pack.kdl` lists the built floors) |
-| End condition | Floor boss defeated **or** all players dead; experiments also cap at 365 days ("stalled") |
-| Expected run length | 30 to 60 sim-days to first clear (tuning target; [floor1.md](floor1.md#12-population-and-calibration-targets) says where the content stands) |
+| World | Floors 1–3 as a connected climb. Floors 4 to 10 sit in the content tree and are not built (`content/pack.kdl` lists the built floors) |
+| End condition | The highest built floor's boss defeated **or** all players dead; runs also cap at 365 days ("stalled") |
+| Expected run length | 30 to 60 sim-days to the first clear (Floor 1; tuning target; [floor1.md](floor1.md#12-population-and-calibration-targets) says where the content stands). The three-floor run is not yet calibrated. |
 | Death | Permanent for everyone, human included |
 | Starting knowledge | The same for everyone: no player begins knowing more than another |
 | External controllers | Lockstep only |
@@ -53,7 +53,7 @@ single authored definitions and explains paired-seed experiments.
   messages, commitments with a full lifecycle, parties, raid groups, decentralized
   reputation. Automatic tavern gossip and unsolicited fact sharing are deferred
   (`gossip-facts 0` in the tuning). See [knowledge-and-social.md](knowledge-and-social.md).
-- **World**: Floor 1's locations, leveling, three skills in two slots, materials,
+- **World**: Floors 1–3's locations, leveling, three skills in two slots, materials,
   weapon upgrades and durability, system vendors and quests, the labyrinth and the
   floor boss. See [floor1.md](floor1.md).
 - **Battle**: every encounter and every boss attempt is a real fight in the battle
@@ -79,7 +79,7 @@ single authored definitions and explains paired-seed experiments.
 ## Explicitly out of scope
 
 - Any renderer, WebGPU or otherwise. Nothing draws.
-- Floors beyond 1 in the built world. Floors 2 to 10 are built by the campaign in
+- Floors beyond 3 in the built world. Floors 4 to 10 are built by the campaign in
   [FRONTIER.md](../FRONTIER.md), which follows enrichment, three or four floors at
   a time ([ROADMAP.md](../ROADMAP.md)).
 - Guilds (canon unlocks them on Floor 3) and any formal organization beyond parties

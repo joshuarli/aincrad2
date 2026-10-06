@@ -349,76 +349,652 @@ encounter-table "Town Watch Beat" 4
 encounter-table "Kobold Warrens" 5
 encounter-table "Sunken Spider Den" 6
 encounter-table "Burrow Depths" 7
-item "Black Bread" 144
-recipe "black-bread" 69
-item "Barley Porridge" 145
-recipe "porridge" 70
-item "Boiled Eggs" 146
-recipe "boiled-eggs" 71
-item "Plain Stew" 147
-recipe "plain-stew" 72
-item "Fish on a Stick" 148
-recipe "fish-on-a-stick" 73
-item "Butter and Sugar Toast" 149
-recipe "sugar-toast" 74
-item "Rice Balls" 150
-recipe "rice-balls" 75
-item "Tea over Rice" 151
-recipe "tea-over-rice" 76
-item "Sweet Bean Buns" 152
-recipe "sweet-bean-buns" 77
-item "Egg Fried Rice" 153
-recipe "egg-fried-rice" 78
-item "Midwinter Cream Cake" 154
-recipe "cream-cake" 79
-item "Rice Cake Soup" 155
-recipe "rice-cake-soup" 80
-item "Three-Colour Dumplings" 156
-recipe "three-colour-dumplings" 81
-item "Red Bean Rice" 157
-recipe "red-bean-rice" 82
-item "Warm Milk" 158
-recipe "warm-milk" 83
-item "Pressed Fruit Juice" 159
-recipe "pressed-fruit" 84
-item "Green Tea" 160
-recipe "green-tea" 85
-item "Strong Black Tea" 161
-recipe "black-tea" 86
-item "Coffee" 162
-recipe "coffee" 87
-item "Milk Coffee" 163
-recipe "milk-coffee" 88
-item "Chilled Barley Tea" 164
-recipe "chilled-barley-tea" 89
-item "Small Beer" 165
-recipe "small-beer" 90
-item "Barley Ale" 166
-recipe "barley-ale" 91
-item "Rough Cider" 167
-recipe "rough-cider" 92
-item "Table Wine" 168
-recipe "table-wine" 93
-recipe "herbal-draught" 94
-item "Strong Draught" 169
-recipe "strong-draught" 95
-item "Flour" 170
-item "Salt" 171
-item "Butter" 172
-item "Eggs" 173
-item "Milk" 174
-item "Cream" 175
-item "Rice" 176
-item "Sugar" 177
-item "Cooking Oil" 178
-item "Vinegar" 179
-item "Dried Red Beans" 180
-item "Coffee Beans" 181
-item "Tea Leaf" 182
-item "Hops" 183
-item "Barley" 184
-item "Leaven" 185
-item "Black Pepper" 186
+monster "Crag Bull" 12
+monster "Jagged Worm" 13
+monster "Lapis Winder" 14
+monster "Lesser Taurus Striker" 15
+monster "Mesa Goat" 16
+monster "Redstone Burrower" 17
+monster "Rocky Cow" 18
+monster "Storm Hornet" 19
+monster "Taurus Ironguard" 20
+monster "Taurus Ringhurler" 21
+monster "Trembling Ox" 22
+monster "Vein Tender" 23
+monster "Windwasp" 24
+pattern "The King's Measure" 4
+pattern "Guard of the Throne" 5
+pattern "Wrath of Taurus" 6
+pattern "The Kneeling Guard" 7
+boss "Asterius The Taurus King" 1
+dwelling "The Trough Loft" 25
+dwelling "The Cream Room" 26
+dwelling "The West Lip Room" 27
+dwelling "The Bath Landing" 28
+dwelling "The Herder's Spare Room" 29
+dwelling "The Rye Attic" 30
+dwelling "The Horn Carver's Room" 31
+dwelling "The Redstone Smithy" 32
+dwelling "The Low Pasture House" 33
+dwelling "The Mesa Rim House" 34
+pattern "Pawing the Dust" 8
+pattern "Hook and Guard" 9
+pattern "Dust and Turn" 10
+boss "Bullbous Bow" 2
+item "Highland Hide" 144
+item "Ox Horn" 145
+item "Windwasp Wing" 146
+item "Hornet Venom Sac" 147
+item "Taurus Iron Ring" 148
+item "Redstone Core" 149
+item "Highland Draught" 150
+item "Cracked Taurus Seal" 151
+item "Bullbous Horn" 152
+item "Asterius King Horn" 153
+item "Mesa Fleuret" 154
+item "Wind Hook" 155
+item "Herdsman Mace" 156
+item "Redstone Spear" 157
+item "Ur Broadblade" 158
+item "Taurus Pick" 159
+item "Gale Staff" 160
+item "Kingbreaker Axe" 161
+item "Bullbous Horn Maul" 162
+item "Mesa Plain Sword" 163
+item "Mesa Plain Curved Sword" 164
+item "Mesa Plain Knife" 165
+item "Mesa Plain Greataxe" 166
+item "Mesa Plain Staff" 167
+item "Mesa Plain Halberd" 168
+item "Mesa Plain Hammer" 169
+item "Windward Cap" 170
+item "Highland Jerkin" 171
+item "Taurus Mail Sleeves" 172
+item "Redstone Greaves" 173
+item "Mesa Guard" 174
+item "Mesa Hide Bracers" 175
+item "Mesa Plain Leggings" 176
+item "Ox Shin" 177
+item "Mesa Goat Flank" 178
+item "Redstone Belly Strip" 179
+item "Highland Leek" 180
+item "Rock Cress" 181
+item "Mesa Juniper Berry" 182
+item "Puffball Buttons" 183
+item "Wild Rye Heads" 184
+item "White Clover Tips" 185
+item "Curd Bait" 186
+item "Wind Grub" 187
+item "Tremble Cream" 188
+item "Herder's Milk Stew" 189
+recipe "herder-s-milk-stew" 69
+item "Cress-Rubbed Goat" 190
+recipe "cress-rubbed-goat" 70
+item "Red Belly and Rye" 191
+recipe "red-belly-and-rye" 71
+item "Tarn Fish Griddle" 192
+recipe "tarn-fish-griddle" 72
+item "Gully Fish Dumplings" 193
+recipe "gully-fish-dumplings" 73
+item "Tarn and Spring Chowder" 194
+recipe "tarn-and-spring-chowder" 74
+item "Hookjaw and Slate Roast" 195
+recipe "hookjaw-and-slate-roast" 75
+item "The Herdsmen's Long Table" 196
+recipe "the-herdsmen-s-long-table" 76
+item "Clover and Puffball Broth" 197
+recipe "clover-and-puffball-broth" 77
+item "Tremble Shortcake" 198
+recipe "tremble-shortcake" 78
+item "Mesa Beef Bowl" 199
+recipe "mesa-beef-bowl" 79
+item "Salted Curd and Grubs" 200
+recipe "salted-curd-and-grubs" 80
+item "Taran Leek Pie" 201
+recipe "taran-leek-pie" 81
+item "Windcut Rye Cakes" 202
+recipe "windcut-rye-cakes" 82
+item "Urbus Cream Tea" 203
+recipe "urbus-cream-tea" 83
+item "Taran Clover Milk" 204
+recipe "taran-clover-milk" 84
+item "Juniper Small Beer" 205
+recipe "juniper-small-beer" 85
+item "Pasture Mead" 206
+recipe "pasture-mead" 86
+item "Cress Draught" 207
+recipe "cress-draught" 87
+item "Strong Cress Draught" 208
+recipe "strong-cress-draught" 88
+item "Rye Water" 209
+recipe "rye-water" 89
+item "The Herdsman's Workshop" 210
+item "Milk, Grain and the High Table" 211
+item "Casks Above the Grass" 212
+item "A Staff for the Shelf Road" 213
+item "Horn at the Socket" 214
+item "Four Corners in Leather" 215
+item "The Balanced Butt" 216
+item "At the Taurus Throne" 217
+item "Still Water on the Tables" 218
+chest "hornet-store-chest" 8
+chest "lapis-sewing-box" 9
+chest "tarn-keeper-s-case" 10
+chest "bullbous-grain-chest" 11
+chest "lapis-die-coffer" 12
+chest "throneward-supply-box" 13
+dwelling "The Blue Vein Room" 35
+dwelling "The Horn Rack Loft" 36
+dwelling "The High Ledge Room" 37
+dwelling "The Juniper Room" 38
+dwelling "The Lapis Workshop House" 39
+dwelling "The Crown Market House" 40
+dwelling "The Windbreak Loft" 41
+dwelling "The Herd Smoke Room" 42
+dwelling "The Clover Room" 43
+dwelling "The Gully View Room" 44
+dwelling "The Stockade Longhouse" 45
+dwelling "The Taran High Barn" 46
+recipe "sting-salve" 90
+recipe "wind-tonic" 91
+recipe "rye-field-bind" 92
+recipe "mesa-slow-draught" 93
+recipe "hornet-smoke" 94
+recipe "windwasp-snare" 95
+recipe "make-mesa-plain-sword" 96
+recipe "make-mesa-plain-curved-sword" 97
+recipe "make-mesa-plain-knife" 98
+recipe "make-mesa-plain-greataxe" 99
+recipe "make-mesa-plain-staff" 100
+recipe "make-mesa-plain-halberd" 101
+recipe "make-mesa-plain-hammer" 102
+recipe "make-mesa-hide-bracers" 103
+recipe "make-mesa-plain-leggings" 104
+quest "Horns for the Smith" 1
+item "Sting Salve" 219
+item "Wind Tonic" 220
+item "Rye Field Bind" 221
+item "Mesa Slow Draught" 222
+item "Hornet Smoke" 223
+item "Windwasp Snare" 224
+vista "The Herd Shadow" 2
+vista "The Cut Shelf" 3
+errand "the-missing-tally" 3
+errand "seal-for-the-winter-herd" 4
+errand "a-bowl-that-holds" 5
+vendor "urbus-tavern" 10
+vendor "urbus-grocer" 11
+vendor "taran-tavern" 12
+vendor "taran-grocer" 13
+item "Tarn Minnow" 225
+item "Gully Loach" 226
+item "Redfin Rudd" 227
+item "Pasture Carp" 228
+item "Stone Dace" 229
+item "Spring Chub" 230
+item "Saddle Char" 231
+item "Redstone Perch" 232
+item "Blue Tarn Trout" 233
+item "Hookjaw Lake Trout" 234
+item "Slate Burbot" 235
+item "Broadback" 236
+item "Copper Bell" 237
+water "The Wind Tarn" 4
+water "Redstone Spring Pool" 5
+water "Bullbous Stone Basin" 6
+item "Uncracked Ox Horn" 238
+item "Storm Hornet Wing Rib" 239
+item "Broadback Gill Bar" 240
+item "Copper Bell Otolith" 241
+item "Redstone Cooper Pin" 242
+item "Lapis Rivet Die" 243
+item "Herd Ledger Seal" 244
+item "Horn Ferrule Spear" 245
+recipe "make-horn-ferrule-spear" 105
+item "Wing Rib Fleuret" 246
+recipe "make-wing-rib-fleuret" 106
+item "Cooper's Cap" 247
+recipe "make-cooper-s-cap" 107
+item "Square Rivet Jerkin" 248
+recipe "make-square-rivet-jerkin" 108
+item "Seal Head Staff" 249
+recipe "make-seal-head-staff" 109
+item "Bullbous Hook Axe" 250
+recipe "make-bullbous-hook-axe" 110
+item "Broadback War Pick" 251
+recipe "make-broadback-war-pick" 111
+item "Herd King Greataxe" 252
+recipe "make-herd-king-greataxe" 112
+item "Pasture Switch Rod" 253
+recipe "make-pasture-switch-rod" 113
+item "Copper Ring Rod" 254
+recipe "make-copper-ring-rod" 114
+item "Urbus Cream Cupboard" 255
+recipe "make-urbus-cream-cupboard" 115
+item "Taran Hide Rug" 256
+recipe "make-taran-hide-rug" 116
+item "Mesa Window Bench" 257
+recipe "make-mesa-window-bench" 117
+recipe "make-mesa-fleuret" 118
+recipe "make-wind-hook" 119
+recipe "make-herdsman-mace" 120
+recipe "make-redstone-spear" 121
+recipe "make-ur-broadblade" 122
+recipe "make-taurus-pick" 123
+recipe "make-windward-cap" 124
+recipe "make-highland-jerkin" 125
+recipe "make-taurus-mail-sleeves" 126
+recipe "make-redstone-greaves" 127
+recipe "make-mesa-guard" 128
+recipe "make-gale-staff" 129
+recipe "make-kingbreaker-axe" 130
+recipe "shape-mesa-haft" 131
+recipe "fit-mesa-rivets" 132
+location "Urbus" 12
+location "Taran" 13
+location "South Pasture" 14
+location "Windcut Shelf" 15
+location "Redstone Gully" 16
+location "North Table" 17
+location "Hornet Cave" 18
+location "Bullbous Den" 19
+location "Lapis Labyrinth" 20
+location "Blue Ramp Approach" 21
+location "Horned Gallery" 22
+location "Wind Shaft Stairs" 23
+location "Ring Court" 24
+location "Throne Approach" 25
+location "Taurus Throne" 26
+edge "floor-2-route-0" 12
+edge "floor-2-route-1" 13
+edge "floor-2-route-2" 14
+edge "floor-2-route-3" 15
+edge "floor-2-route-4" 16
+edge "floor-2-route-5" 17
+edge "floor-2-route-6" 18
+edge "floor-2-route-7" 19
+edge "floor-2-labyrinth-door" 20
+edge "floor-2-level-1-stair" 21
+edge "floor-2-level-2-stair" 22
+edge "floor-2-level-3-stair" 23
+edge "floor-2-level-4-stair" 24
+edge "floor-2-level-5-stair" 25
+edge "floor-2-level-6-stair" 26
+edge "floor-2-stair" 27
+vendor "urbus-smith" 14
+vendor "urbus-armorer" 15
+vendor "urbus-general" 16
+vendor "urbus-apothecary" 17
+encounter-table "South Pasture" 8
+encounter-table "Windcut Shelf" 9
+encounter-table "Redstone Gully" 10
+encounter-table "North Table" 11
+encounter-table "Hornet Cave" 12
+encounter-table "Bullbous Den" 13
+encounter-table "Lapis Labyrinth" 14
+encounter-table "Blue Ramp Approach" 15
+encounter-table "Horned Gallery" 16
+encounter-table "Wind Shaft Stairs" 17
+encounter-table "Ring Court" 18
+encounter-table "Throne Approach" 19
+monster "Brood Spider" 25
+monster "Dark Elf Sentinel" 26
+monster "Dark Elf Skirmisher" 27
+monster "Fog Bat" 28
+monster "Forest Elf Lancer" 29
+monster "Forest Elf Scout" 30
+monster "Glassweb Spider" 31
+monster "Greyback Wolf" 32
+monster "Hollow Warden" 33
+monster "Ironbark Treant" 34
+monster "Mist Moth" 35
+monster "Mist Wolf" 36
+monster "Walking Sapling" 37
+pattern "The Roots Wake" 11
+pattern "The Saplings Rise" 12
+pattern "The Heartwood Shows" 13
+pattern "The Pale Bloom" 14
+boss "Nerius The Evil Treant" 3
+dwelling "The Root Crawl" 47
+dwelling "The Nettle Kitchen Room" 48
+dwelling "The Beech Window" 49
+dwelling "The Weaver's High Room" 50
+dwelling "The Still Bath Room" 51
+dwelling "The Mushroom Landing" 52
+dwelling "The Frontier Clerk's Room" 53
+dwelling "The Rivet Court" 54
+dwelling "The Chestnut Cellar House" 55
+dwelling "The Beech Fork House" 56
+pattern "Silk and Patience" 15
+pattern "The Brood Answers" 16
+pattern "The Queen's Descent" 17
+boss "Nephila Regina" 4
+item "Mist Wolf Pelt" 258
+item "Greyback Fang" 259
+item "Glassweb Silk" 260
+item "Spider Venom Sac" 261
+item "Ironbark Knot" 262
+item "Elf-Tempered Rivet" 263
+item "Mist Draught" 264
+item "Split Banner Token" 265
+item "Regina Silk Heart" 266
+item "Nerius Black Heartwood" 267
+item "Fog Needle" 268
+item "Root Crescent" 269
+item "Mistwood Staff" 270
+item "Silk Cutter" 271
+item "Elf Pike" 272
+item "Blackbark Maul" 273
+item "Sentinel Greatsword" 274
+item "Nerius Cleaver" 275
+item "Regina Fang Blade" 276
+item "Fogbound Sword" 277
+item "Mist Thorn Knife" 278
+item "Root Knob Mace" 279
+item "Mistfall Greatsword" 280
+item "Fogsplit Greataxe" 281
+item "Mist Glade Halberd" 282
+item "Grove Thorn War Pick" 283
+item "Mist Hood" 284
+item "Wolfhide Coat" 285
+item "Glassweb Bracers" 286
+item "Elf Mail Chausses" 287
+item "Barkward Cloak" 288
+item "Fog Cured Bracers" 289
+item "Root Hide Leggings" 290
+item "Mist Wolf Rib" 291
+item "Fog Bat Breast" 292
+item "Brood Spider Leg Meat" 293
+item "Forest Chestnut" 294
+item "Velvet Mushroom" 295
+item "Rowan Fruit" 296
+item "Fern Crozier" 297
+item "Rain Nettle" 298
+item "Beech Nut" 299
+item "Chestnut Paste Bait" 300
+item "Silk Nest Grub" 301
+item "Dessel Acorn Meal" 302
+item "Wolf Ribs with Chestnuts" 303
+recipe "wolf-ribs-with-chestnuts" 133
+item "Bat Breast with Rowan" 304
+recipe "bat-breast-with-rowan" 134
+item "Spider Leg Cream Pan" 305
+recipe "spider-leg-cream-pan" 135
+item "Beech Reach Fish Loaf" 306
+recipe "beech-reach-fish-loaf" 136
+item "Root Run Fry" 307
+recipe "root-run-fry" 137
+item "Forest Three-Fish Pot" 308
+recipe "forest-three-fish-pot" 138
+item "Char and Barbel under Leaves" 309
+recipe "char-and-barbel-under-leaves" 139
+item "The Beech Feast" 310
+recipe "the-beech-feast" 140
+item "Nettle Root Broth" 311
+recipe "nettle-root-broth" 141
+item "Rowan Nut Tart" 312
+recipe "rowan-nut-tart" 142
+item "Dessel Mushroom Noodles" 313
+recipe "dessel-mushroom-noodles" 143
+item "Forest Dumpling Skewers" 314
+recipe "forest-dumpling-skewers" 144
+item "Zumfut Chestnut Supper" 315
+recipe "zumfut-chestnut-supper" 145
+item "Dessel Rowan Milk Cakes" 316
+recipe "dessel-rowan-milk-cakes" 146
+item "Zumfut Nut Ale" 317
+recipe "zumfut-nut-ale" 147
+item "Dessel Rowan Cup" 318
+recipe "dessel-rowan-cup" 148
+item "Beech Milk Tea" 319
+recipe "beech-milk-tea" 149
+item "Rowan Cellar Wine" 320
+recipe "rowan-cellar-wine" 150
+item "Rain Nettle Draught" 321
+recipe "rain-nettle-draught" 151
+item "Strong Rain Nettle Draught" 322
+recipe "strong-rain-nettle-draught" 152
+item "Warm Chestnut Milk" 323
+recipe "warm-chestnut-milk" 153
+item "Bark, Rivet and Seam" 324
+item "A Mistwood Forester's Table" 325
+item "Under a Low Cellar Roof" 326
+item "The Frontier Blade" 327
+item "Iron around Living Wood" 328
+item "The Dry Thread" 329
+item "Grain beneath the Hand" 330
+item "Nerius Cut Open" 331
+item "Where the Beech Falls" 332
+chest "queen-cave-workbox" 14
+chest "mistwall-sewing-case" 15
+chest "root-hanger-chest" 16
+chest "moonroot-thread-coffer" 17
+chest "frontier-mending-cache" 18
+chest "cave-foreman-s-box" 19
+dwelling "The Mist Loft" 57
+dwelling "The Fern Floor Room" 58
+dwelling "The Silk Mending Room" 59
+dwelling "The Hollow Trunk Room" 60
+dwelling "The Rain Barrel Room" 61
+dwelling "The Hollow Bough House" 62
+dwelling "The Mist Road House" 63
+dwelling "The Velvet Cap Loft" 64
+dwelling "The Rowan Berth" 65
+dwelling "The Beech Mast Garret" 66
+dwelling "The Root Bridge House" 67
+dwelling "The Grove Edge House" 68
+recipe "antivenom-paste" 154
+recipe "clear-sight-tonic" 155
+recipe "mistwood-draught" 156
+recipe "spiderweb-dressing" 157
+recipe "mist-snare-net" 158
+recipe "fog-veil-pot" 159
+recipe "make-fogbound-sword" 160
+recipe "make-mist-thorn-knife" 161
+recipe "make-root-knob-mace" 162
+recipe "make-mistfall-greatsword" 163
+recipe "make-fogsplit-greataxe" 164
+recipe "make-mist-glade-halberd" 165
+recipe "make-grove-thorn-war-pick" 166
+recipe "make-fog-cured-bracers" 167
+recipe "make-root-hide-leggings" 168
+quest "Silk for the Weaver" 2
+item "Antivenom Paste" 333
+item "Clear-Sight Tonic" 334
+item "Mistwood Draught" 335
+item "Spiderweb Dressing" 336
+item "Mist Snare Net" 337
+item "Fog Veil Pot" 338
+vista "The Pale Trunk Clearing" 4
+vista "The Frontier Rain Gap" 5
+errand "cloth-for-a-straight-blade" 6
+errand "the-last-good-teeth" 7
+errand "three-changes-of-water" 8
+vendor "zumfut-tavern" 18
+vendor "zumfut-grocer" 19
+vendor "dessel-tavern" 20
+vendor "dessel-grocer" 21
+item "Leaf Minnow" 339
+item "Root Gudgeon" 340
+item "Mist Roach" 341
+item "Woodland Chub" 342
+item "Dessel Dace" 343
+item "Russet Perch" 344
+item "Rain Trout" 345
+item "Moss Eel" 346
+item "Beech Bream" 347
+item "Long Barbel" 348
+item "Black Pool Char" 349
+item "Rootfather" 350
+item "Needle Rain" 351
+water "Fallen Beech Reach" 7
+water "Dessel Root Run" 8
+water "Moonroot Black Pool" 9
+item "Ironbark Root Crook" 352
+item "Elf Sleeve Rivet" 353
+item "Rootfather Jaw Fork" 354
+item "Needle Rain Fin Ray" 355
+item "Moonroot Spool" 356
+item "Frontier Shear Plate" 357
+item "Dessel Weaver's Comb" 358
+item "Root Crook Hammer" 359
+recipe "make-root-crook-hammer" 169
+item "Sleeve Rivet Sword" 360
+recipe "make-sleeve-rivet-sword" 170
+item "Moonroot Silk Hood" 361
+recipe "make-moonroot-silk-hood" 171
+item "Shear Plate Bracers" 362
+recipe "make-shear-plate-bracers" 172
+item "Weaver's Beech Staff" 363
+recipe "make-weaver-s-beech-staff" 173
+item "Regina Thread Rapier" 364
+recipe "make-regina-thread-rapier" 174
+item "Rootfather Splitter" 365
+recipe "make-rootfather-splitter" 175
+item "Grove Silk Greatsword" 366
+recipe "make-grove-silk-greatsword" 176
+item "Beech Run Rod" 367
+recipe "make-beech-run-rod" 177
+item "Needle Rain Rod" 368
+recipe "make-needle-rain-rod" 178
+item "Rootway Drip Shelf" 369
+recipe "make-rootway-drip-shelf" 179
+item "Zumfut Silk Curtain" 370
+recipe "make-zumfut-silk-curtain" 180
+item "Dessel Chestnut Bed" 371
+recipe "make-dessel-chestnut-bed" 181
+recipe "make-fog-needle" 182
+recipe "make-root-crescent" 183
+recipe "make-mistwood-staff" 184
+recipe "make-silk-cutter" 185
+recipe "make-elf-pike" 186
+recipe "make-blackbark-maul" 187
+recipe "make-mist-hood" 188
+recipe "make-wolfhide-coat" 189
+recipe "make-glassweb-bracers" 190
+recipe "make-elf-mail-chausses" 191
+recipe "make-barkward-cloak" 192
+recipe "make-sentinel-greatsword" 193
+recipe "make-nerius-cleaver" 194
+recipe "shape-mistwood-haft" 195
+recipe "fit-mistwood-rivets" 196
+location "Zumfut" 27
+location "Dessel" 28
+location "South Mistwood" 29
+location "Rootway" 30
+location "Elf Frontier" 31
+location "Spider Glade" 32
+location "Queen Spider Cave" 33
+location "Moonroot Grove" 34
+location "Mist Labyrinth" 35
+location "Fogbound Ascent" 36
+location "Root Hall" 37
+location "Frontier Chapel" 38
+location "Webbed Belfry" 39
+location "Sanctum Stair" 40
+location "Treant Sanctum" 41
+edge "floor-3-route-0" 28
+edge "floor-3-route-1" 29
+edge "floor-3-route-2" 30
+edge "floor-3-route-3" 31
+edge "floor-3-route-4" 32
+edge "floor-3-route-5" 33
+edge "floor-3-route-6" 34
+edge "floor-3-route-7" 35
+edge "floor-3-labyrinth-door" 36
+edge "floor-3-level-1-stair" 37
+edge "floor-3-level-2-stair" 38
+edge "floor-3-level-3-stair" 39
+edge "floor-3-level-4-stair" 40
+edge "floor-3-level-5-stair" 41
+edge "floor-3-level-6-stair" 42
+edge "floor-3-stair" 43
+vendor "zumfut-smith" 22
+vendor "zumfut-armorer" 23
+vendor "zumfut-general" 24
+vendor "zumfut-apothecary" 25
+encounter-table "South Mistwood" 20
+encounter-table "Rootway" 21
+encounter-table "Elf Frontier" 22
+encounter-table "Spider Glade" 23
+encounter-table "Queen Spider Cave" 24
+encounter-table "Moonroot Grove" 25
+encounter-table "Mist Labyrinth" 26
+encounter-table "Fogbound Ascent" 27
+encounter-table "Root Hall" 28
+encounter-table "Frontier Chapel" 29
+encounter-table "Webbed Belfry" 30
+encounter-table "Sanctum Stair" 31
+item "Black Bread" 372
+recipe "black-bread" 197
+item "Barley Porridge" 373
+recipe "porridge" 198
+item "Boiled Eggs" 374
+recipe "boiled-eggs" 199
+item "Plain Stew" 375
+recipe "plain-stew" 200
+item "Fish on a Stick" 376
+recipe "fish-on-a-stick" 201
+item "Butter and Sugar Toast" 377
+recipe "sugar-toast" 202
+item "Rice Balls" 378
+recipe "rice-balls" 203
+item "Tea over Rice" 379
+recipe "tea-over-rice" 204
+item "Sweet Bean Buns" 380
+recipe "sweet-bean-buns" 205
+item "Egg Fried Rice" 381
+recipe "egg-fried-rice" 206
+item "Midwinter Cream Cake" 382
+recipe "cream-cake" 207
+item "Rice Cake Soup" 383
+recipe "rice-cake-soup" 208
+item "Three-Colour Dumplings" 384
+recipe "three-colour-dumplings" 209
+item "Red Bean Rice" 385
+recipe "red-bean-rice" 210
+item "Warm Milk" 386
+recipe "warm-milk" 211
+item "Pressed Fruit Juice" 387
+recipe "pressed-fruit" 212
+item "Green Tea" 388
+recipe "green-tea" 213
+item "Strong Black Tea" 389
+recipe "black-tea" 214
+item "Coffee" 390
+recipe "coffee" 215
+item "Milk Coffee" 391
+recipe "milk-coffee" 216
+item "Chilled Barley Tea" 392
+recipe "chilled-barley-tea" 217
+item "Small Beer" 393
+recipe "small-beer" 218
+item "Barley Ale" 394
+recipe "barley-ale" 219
+item "Rough Cider" 395
+recipe "rough-cider" 220
+item "Table Wine" 396
+recipe "table-wine" 221
+recipe "herbal-draught" 222
+item "Strong Draught" 397
+recipe "strong-draught" 223
+item "Flour" 398
+item "Salt" 399
+item "Butter" 400
+item "Eggs" 401
+item "Milk" 402
+item "Cream" 403
+item "Rice" 404
+item "Sugar" 405
+item "Cooking Oil" 406
+item "Vinegar" 407
+item "Dried Red Beans" 408
+item "Coffee Beans" 409
+item "Tea Leaf" 410
+item "Hops" 411
+item "Barley" 412
+item "Leaven" 413
+item "Black Pepper" 414
 condition "draught-sick" 0
 condition "dressed" 1
 condition "salved" 2
@@ -715,18 +1291,18 @@ consideration "armor-available" 75
 consideration "armor-benefit" 76
 consideration "upgrade-material-source-unknown" 77
 consideration "formed-raid-member" 78
-recipe "temper-1" 96
-recipe "temper-2" 97
-recipe "temper-3" 98
-recipe "temper-4" 99
-recipe "temper-5" 100
-recipe "temper-6" 101
-recipe "temper-7" 102
-recipe "temper-8" 103
-recipe "temper-9" 104
-recipe "make-iron-hand" 105
-recipe "make-braced-arm" 106
-recipe "make-peg-leg" 107
+recipe "temper-1" 224
+recipe "temper-2" 225
+recipe "temper-3" 226
+recipe "temper-4" 227
+recipe "temper-5" 228
+recipe "temper-6" 229
+recipe "temper-7" 230
+recipe "temper-8" 231
+recipe "temper-9" 232
+recipe "make-iron-hand" 233
+recipe "make-braced-arm" 234
+recipe "make-peg-leg" 235
 drift "narrow-survival" 0
 drift "clear-participation" 1
 drift "betrayed" 2
@@ -759,50 +1335,50 @@ fact "monster-technique" 23
 fact "boss-fallen" 24
 condition "afraid" 35
 chronicle "overcome-by-fear" 141
-item "Plank Bed" 187
-recipe "make-plank-bed" 108
-item "Box Bed" 188
-recipe "make-box-bed" 109
-item "Straw Tick" 189
-recipe "make-straw-tick" 110
-item "Quilt and Bolster" 190
-recipe "make-quilt-and-bolster" 111
-item "Trestle Table" 191
-recipe "make-trestle-table" 112
-item "Joined Table" 192
-recipe "make-joined-table" 113
-item "Three-Legged Stools" 193
-recipe "make-stools" 114
-item "Ladder-Back Chairs" 194
-recipe "make-ladder-back-chairs" 115
-item "Tallow Lamp" 195
-recipe "make-tallow-lamp" 116
-item "Horn Lantern" 196
-recipe "make-horn-lantern" 117
-item "Rag Rug" 197
-recipe "make-rag-rug" 118
-item "Hide Rug" 198
-recipe "make-hide-rug" 119
-item "Wall Shelf" 199
-recipe "make-wall-shelf" 120
-item "Standing Bookcase" 200
-recipe "make-standing-bookcase" 121
-item "Iron Brazier" 201
-recipe "make-iron-brazier" 122
-item "Box Stove" 202
-recipe "make-box-stove" 123
-item "Washtub" 203
-recipe "make-washtub" 124
-item "Soaking Tub" 204
-recipe "make-soaking-tub" 125
-item "Sacking Curtains" 205
-recipe "make-sacking-curtains" 126
-item "Plank Chest" 206
-recipe "make-plank-chest" 127
-item "Iron-Bound Chest" 207
-recipe "make-iron-bound-chest" 128
-item "Mantel Shelf" 208
-recipe "make-mantel-shelf" 129
+item "Plank Bed" 415
+recipe "make-plank-bed" 236
+item "Box Bed" 416
+recipe "make-box-bed" 237
+item "Straw Tick" 417
+recipe "make-straw-tick" 238
+item "Quilt and Bolster" 418
+recipe "make-quilt-and-bolster" 239
+item "Trestle Table" 419
+recipe "make-trestle-table" 240
+item "Joined Table" 420
+recipe "make-joined-table" 241
+item "Three-Legged Stools" 421
+recipe "make-stools" 242
+item "Ladder-Back Chairs" 422
+recipe "make-ladder-back-chairs" 243
+item "Tallow Lamp" 423
+recipe "make-tallow-lamp" 244
+item "Horn Lantern" 424
+recipe "make-horn-lantern" 245
+item "Rag Rug" 425
+recipe "make-rag-rug" 246
+item "Hide Rug" 426
+recipe "make-hide-rug" 247
+item "Wall Shelf" 427
+recipe "make-wall-shelf" 248
+item "Standing Bookcase" 428
+recipe "make-standing-bookcase" 249
+item "Iron Brazier" 429
+recipe "make-iron-brazier" 250
+item "Box Stove" 430
+recipe "make-box-stove" 251
+item "Washtub" 431
+recipe "make-washtub" 252
+item "Soaking Tub" 432
+recipe "make-soaking-tub" 253
+item "Sacking Curtains" 433
+recipe "make-sacking-curtains" 254
+item "Plank Chest" 434
+recipe "make-plank-chest" 255
+item "Iron-Bound Chest" 435
+recipe "make-iron-bound-chest" 256
+item "Mantel Shelf" 436
+recipe "make-mantel-shelf" 257
 goal "level-up" 1
 goal "upgrade-weapon" 2
 goal "acquire-item" 3
@@ -844,12 +1420,12 @@ chronicle "feast-alone" 150
 chronicle "grief" 151
 chronicle "vista-found" 152
 scale "temperament-level" 0
-item "Hoops and Hinges" 209
-item "Straight Seams" 210
-item "The Joiner's Rule" 211
-item "The Common Pot" 212
-item "Small Beer and Better" 213
-item "On Keeping House" 214
+item "Hoops and Hinges" 437
+item "Straight Seams" 438
+item "The Joiner's Rule" 439
+item "The Common Pot" 440
+item "Small Beer and Better" 441
+item "On Keeping House" 442
 method "practise-at-station" 4
 method "gather-for-craft" 5
 method "buy-for-craft" 6
@@ -899,15 +1475,15 @@ method "buy-armor-for-training" 49
 method "buy-armor-for-boss" 50
 method "find-upgrade-material-source" 51
 method "continue-formed-raid" 52
-recipe "make-ash-haft" 130
-recipe "make-riven-hafts" 131
-recipe "make-cask" 132
-recipe "make-firkins" 133
-recipe "make-cord-grip" 134
-recipe "make-leather-grips" 135
-recipe "make-plain-fittings" 136
-recipe "make-fittings-by-the-set" 137
-recipe "make-pot" 138
+recipe "make-ash-haft" 258
+recipe "make-riven-hafts" 259
+recipe "make-cask" 260
+recipe "make-firkins" 261
+recipe "make-cord-grip" 262
+recipe "make-leather-grips" 263
+recipe "make-plain-fittings" 264
+recipe "make-fittings-by-the-set" 265
+recipe "make-pot" 266
 pastime "fishing" 0
 pastime "meal-out" 1
 pastime "evening-drinking" 2

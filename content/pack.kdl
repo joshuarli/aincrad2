@@ -6,4 +6,4 @@
 
 name "aincrad"
 // The floors the packs are built from. Others may sit in the tree unbuilt.
-floors 1
+floors 1 2 3

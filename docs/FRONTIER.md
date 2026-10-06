@@ -1,6 +1,7 @@
 # The frontier: ten floors, and the people who clear them together
 
-Status: **plan, nothing built.** This document opens the campaign after
+Status: **plan, partly playable.** Floors 1–3 are listed in the built world, but
+their content is not calibrated and the campaign's systems are not complete. This document opens the campaign after
 [ENRICHMENT.md](ENRICHMENT.md). Enrichment makes the people of the first floor into
 individuals with a life outside fighting. This campaign gives them somewhere to go,
 longer to live, and each other: ten floors, a long first one and nine that each take
@@ -52,7 +53,7 @@ exists, the ledger first:
 | Anatomy, techniques with tells, phased bosses, doctrines, orders, fifteen weapon types a person can hold with use-based family proficiency; spec nodes that work, of which enrichment's eight knacks are the only ones written; six fighting styles chosen from the sheet | A build. A person is one `combat` skill, their family proficiency and perhaps a knack. Nothing but the sheet hands out a node, no skill has one, and no type has more than five named techniques, so two fencers of one level carry the same things |
 | A labyrinth on floor 1 of four tiers found in order, each hop a hidden route that is a fact | Depth that costs anything (exploring a tier finds the next with certainty). On floors 2 to 10 the labyrinth is one location. No field boss gates one: Bullbous Bow, Nephila Regina and the seven above them are in the bestiary as ordinary encounter groups |
 | A `market-price` fact from player trades, `vendor-price` beliefs that go stale | A price that moves. Vendors are bottomless at one price |
-| Floors 2 to 10 in the tree: for each, ten locations, twelve creatures (one of them a field boss), a boss, four shops selling eleven pieces of gear and a draught, one quest, a stair edge from the floor below | Those floors in the world. `pack.kdl` says `floors 1`, a clear ends the run, and the content is uncalibrated and written from one template: all nine bosses name their phases "Opening Measure", "Broken Rhythm" and "Last Gate"; the Storm Hornet fights with a bull-man's shoulder check and the Windwasp drops ox horn; Urbus sells six weapons at 240 to 300 col where Tolbana asks 900 for one, and a bed in Sazanka is 1,718 col a night. Each floor's shops sell six weapons of at most six of the fifteen types, and no shop above Tolbana sells a one-handed sword. And none of the nine has a life: no stock, key, water, dish, book, chest or dwelling exists above the first floor |
+| Floors 2 to 10 in the tree: for each, ten locations, twelve creatures (one of them a field boss), a boss, four shops selling eleven pieces of gear and a draught, one quest, a stair edge from the floor below | Floors 2 and 3 are listed in `pack.kdl` as playable draft content; clearing a lower floor opens the climb and the highest built floor ends the run. These floors are not calibrated and retain content mismatches: all nine bosses name their phases "Opening Measure", "Broken Rhythm" and "Last Gate"; the Storm Hornet fights with a bull-man's shoulder check and the Windwasp drops ox horn; Urbus sells six weapons at 240 to 300 col where Tolbana asks 900 for one, and a bed in Sazanka is 1,718 col a night. Floors 4 to 10 remain unbuilt |
 | The `boss-strength` fact, which everyone can hold | Anything that reads it |
 
 Enrichment will have added, before this starts: person stats and modifiers,

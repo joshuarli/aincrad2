@@ -458,7 +458,8 @@ same bridge ([BATTLE.md §9](../BATTLE.md#bosses)), with these additions.
    `boss-retreat` and the raid is over. The room is open at once to whoever comes
    next. He keeps his wounds until he has been left alone for `boss-reset-minutes`
    (10080, a week); a later failed attempt starts that time over.
-6. **Victory.** The floor is cleared and **the run ends** (MVP). Before it ends,
+6. **Victory.** The floor is cleared. The climb continues unless this is the
+   highest built floor. Before the run ends,
    the final event applies everything a clear causes, so it appears in biographies
    and the final snapshot: the last-attack prize (Coat of Midnight) to whoever
    struck the blow that ended it, or failing that to whoever of the living did the
