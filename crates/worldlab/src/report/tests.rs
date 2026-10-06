@@ -745,6 +745,33 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     assert_eq!(library.matches(&format!("data-sheet=\"{guard}\"")).count(),1);
     assert!(tip_of(&library,&guard).contains("Level"),"{guard}: {}",tip_of(&library,&guard));
 }
+/// Every stat of a person this pack can spell: the plain ones, and one for each stress
+/// cause, fight attribute, skill, habit, weapon type, pastime and food group. A new
+/// variant of the stat set belongs here, or its entry is never asked for.
+fn person_stats(content:&a2_content::Content)->Vec<a2_content::stats::Stat> {
+    use a2_content::stats::{FightAttribute,Stat,StressCause};
+    let mut stats=vec![Stat::FatigueRate,Stat::RestRate,Stat::MendingRate,Stat::HpRecovery,Stat::StressGain,Stat::StressFade,Stat::ShakenAt,Stat::LeisureNeed,Stat::WarmthGain,Stat::Persuasion,Stat::ComfortNeed,
+        Stat::XpGain,Stat::Carry,Stat::BeliefCapacity,Stat::Haggle,Stat::AlcoholTolerance];
+    stats.extend(StressCause::ALL.iter().map(|cause|Stat::StressGainFrom(*cause)));
+    stats.extend(FightAttribute::ALL.iter().map(|attribute|Stat::Fight(*attribute)));
+    for skill in &content.skills {stats.extend([Stat::Speed(skill.id),Stat::ProficiencyGain(skill.id),Stat::Reach(skill.id),Stat::Yield(skill.id)]);}
+    stats.extend(content.habits.iter().map(|habit|Stat::HabitGain(habit.id)));
+    stats.extend(content.weapon_types.iter().map(|kind|Stat::FamilyGain(kind.id)));
+    stats.extend(content.pastimes.iter().map(|pastime|Stat::Enjoys(pastime.id)));
+    stats.extend(a2_content::FoodGroup::ALL.iter().map(|group|Stat::EnjoysFood(*group)));
+    // One of every kind of stat, so that a kind added to the set and not listed above fails here.
+    for stat in &stats {
+        match stat {
+            Stat::FatigueRate|Stat::RestRate|Stat::MendingRate|Stat::HpRecovery|Stat::StressGain|Stat::StressGainFrom(_)|Stat::StressFade|Stat::ShakenAt|Stat::LeisureNeed|Stat::WarmthGain|Stat::Persuasion|Stat::ComfortNeed
+            |Stat::Speed(_)|Stat::HabitGain(_)|Stat::Fight(_)|Stat::XpGain|Stat::ProficiencyGain(_)|Stat::FamilyGain(_)|Stat::Carry|Stat::BeliefCapacity|Stat::Haggle|Stat::Reach(_)|Stat::Yield(_)|Stat::Enjoys(_)|Stat::EnjoysFood(_)|Stat::AlcoholTolerance=>{},
+        }
+    }
+    stats
+}
+/// One row of an entry's table of facts, as the sheet holds it.
+fn fact_row<'a>(sheet:&'a str,label:&str)->Option<&'a str> {
+    sheet.split(&format!("<dt>{label}</dt><dd>")).nth(1).map(|rest|rest.split("</dd>").next().unwrap())
+}
 /// Every term the packs define and every word of the report's own, each once.
 fn every_term(saved:&SavedRun)->Vec<Term> {
     use a2_analysis::told::Rule;
@@ -772,6 +799,7 @@ fn every_term(saved:&SavedRun)->Vec<Term> {
     terms.extend(content.backgrounds.iter().map(|background|Term::Background(background.id)));terms.extend(content.weapon_types.iter().map(|kind|Term::WeaponType(kind.id)));
     terms.extend(content.conditions.iter().map(|condition|Term::Condition(condition.id)));terms.extend(content.habits.iter().map(|habit|Term::Habit(habit.id)));
     terms.extend(content.scales.iter().map(|scale|Term::Scale(scale.id)));
+    terms.extend(person_stats(content).into_iter().map(Term::PersonStat));
     terms.extend(Word::ALL.map(Term::Word));
     terms
 }
@@ -1120,8 +1148,8 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
     assert!(eyebrow=="Gift"&&text.contains(&hardy.describe),"{text}");
     // What is true of every gift, and of every axis, is said once under the family's own word and not in each entry.
     let (_,gift)=entry(Term::Word(Word::Gift));let (_,temperament)=entry(Term::Word(Word::Temperament));
-    assert!(gift.contains("Held at a level from I to V.")&&gift.contains("never changes")&&!text.contains("Held at a level"),"{gift}");
-    assert!(temperament.contains("drifts with what happens to them")&&!entry(Term::Trait(bold.id)).1.contains("drifts with what happens"),"{temperament}");
+    assert!(gift.contains("at a level from I to V")&&gift.contains("never changes")&&!text.contains("at a level from"),"{gift}");
+    assert!(temperament.contains(&format!("never more than {} from where it began",scales::percent(i64::from(content.tuning.trait_drift_limit))))&&!entry(Term::Trait(bold.id)).1.contains("from where it began"),"{temperament}");
     assert!(who.contains(&format!("data-term=\"{}\"",key(Term::Word(Word::Gift))))&&who.contains(&format!("data-term=\"{}\"",key(Term::Word(Word::Temperament)))),"the family labels open their words");
     assert_eq!(row(&text,"Levels").unwrap(),"Hardy at every level, I to V");
     assert_eq!(row(&text,"Costs").unwrap(),"2 points at level I, 6 at II, 12 at III, 20 at IV, 30 at V");
@@ -1147,4 +1175,151 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
     assert_eq!(row(&text,"Comfort foods").unwrap(),background.comfort_foods.iter().map(|dish|content.comfort_foods[dish.index()].as_str()).collect::<Vec<_>>().join(" · "));
     let (eyebrow,text)=entry(Term::WeaponType(kind));
     assert!(eyebrow=="Weapon type"&&text.contains(&format!("data-title=\"{blade}\""))&&row(&text,"Aptitude").unwrap()=="Sword Aptitude"&&row(&text,"Weapons").is_some()&&row(&text,"In a fight").unwrap().starts_with("sword"),"{text}");
+}
+/// The sentence an entry says of something no rule reads.
+const UNREAD:&str="Nothing reads this yet.";
+#[test]
+fn every_person_stat_names_the_rule_that_reads_it_and_those_nothing_reads_are_exactly_these() {
+    use a2_content::stats::{Stat,StressCause};
+    let saved=fixture();let content=&saved.content;
+    let stats=person_stats(content);
+    let ctx=context(&saved);
+    for stat in &stats {ctx.mention(Term::PersonStat(*stat));}
+    let library=ctx.library();
+    let mut unread:Vec<Stat>=Vec::new();
+    for stat in &stats {
+        let key=Ref::Term(Term::PersonStat(*stat)).key();
+        let sheet=sheet_in(&library,&key);
+        assert!(sheet.contains("data-eyebrow=\"Person stat\""),"{key} is a person's stat: {sheet}");
+        // An entry either names its readers or says there are none, never both and never neither.
+        let (read,said)=(fact_row(sheet,"Read by").is_some(),tooltip(&library,&key).ends_with(UNREAD));
+        assert_ne!(read,said,"{key}: {sheet}");
+        if said {unread.push(*stat);}
+    }
+    // What no rule reads today. Whoever gives one of these a reader takes it off this
+    // list and says in its entry which rule reads it, with that rule's numbers.
+    let skill=|name:&str|content.skills.iter().find(|skill|skill.name==name).unwrap().id;
+    let mut expected=vec![Stat::LeisureNeed,Stat::ComfortNeed,Stat::AlcoholTolerance];
+    expected.extend(StressCause::ALL.iter().map(|cause|Stat::StressGainFrom(*cause)));
+    expected.extend(content.habits.iter().map(|habit|Stat::HabitGain(habit.id)));
+    expected.extend(content.pastimes.iter().map(|pastime|Stat::Enjoys(pastime.id)));
+    expected.extend(a2_content::FoodGroup::ALL.iter().map(|group|Stat::EnjoysFood(*group)));
+    for known in &content.skills {
+        expected.push(Stat::Yield(known.id));
+        // Pace and reach are read of searching alone, and practice of the three skills something trains.
+        if known.id!=skill("searching") {expected.extend([Stat::Speed(known.id),Stat::Reach(known.id)]);}
+        if ![skill("combat"),skill("searching"),skill("smithing")].contains(&known.id) {expected.push(Stat::ProficiencyGain(known.id));}
+    }
+    // Practice with a kind of weapon is read where the fight rules have a family of that kind.
+    expected.extend(content.weapon_types.iter().filter(|kind|!saved.world.links.family_types.contains(&Some(kind.id))).map(|kind|Stat::FamilyGain(kind.id)));
+    unread.sort();expected.sort();
+    assert_eq!(unread,expected);
+    // A reader is told with the number the pack gives its rule, and the pack's changes to the stat are listed.
+    let fatigue=sheet_in(&library,&Ref::Term(Term::PersonStat(Stat::FatigueRate)).key());
+    let read=unlinked(fact_row(fatigue,"Read by").unwrap());
+    assert!(read.contains(&format!("{} points of fatigue hunting, {} exploring and {} travelling",content.tuning.hunt_fatigue,content.tuning.explore_fatigue,content.tuning.travel_fatigue)),"{read}");
+    let changed=fact_row(fatigue,"Changed by").unwrap();
+    let hardy=content.traits.iter().find(|def|def.name=="hardy").unwrap();
+    assert!(changed.contains(&format!("data-term=\"{}\"",Ref::Term(Term::Trait(hardy.id)).key()))&&unlinked(changed).contains(&format!("Hardy {} per level",scales::signed_percent(i64::from(hardy.modifiers[0].amount)))),"{changed}");
+}
+#[test]
+fn a_gifts_what_it_does_row_opens_the_entry_of_every_stat_it_changes() {
+    let saved=fixture();let content=&saved.content;
+    let hardy=content.traits.iter().find(|def|def.name=="hardy").unwrap();
+    assert!(hardy.modifiers.len()>=2,"the gift changes more than one stat");
+    let ctx=context(&saved);ctx.mention(Term::Trait(hardy.id));
+    let library=ctx.library();
+    let sheet=sheet_in(&library,&Ref::Term(Term::Trait(hardy.id)).key());
+    let does=fact_row(sheet,"What it does").unwrap();
+    for modifier in &hardy.modifiers {
+        let key=Ref::Term(Term::PersonStat(modifier.stat)).key();
+        assert!(does.contains(&format!("<a data-term=\"{key}\" href=\"#{key}\">")),"{key} opens from: {does}");
+        // The stat's own entry is in the page, says which rule reads it and names the gift among what changes it.
+        let entry=sheet_in(&library,&key);
+        assert!(fact_row(entry,"Read by").is_some()&&unlinked(fact_row(entry,"Changed by").unwrap()).contains(&hardy.title),"{entry}");
+    }
+    // What hovering says is the same changes as figures, each beside the stat it is a change to.
+    let tip=tooltip(&library,&Ref::Term(Term::Trait(hardy.id)).key());
+    assert!(tip.starts_with("A gift. For each level held: fatigue rate ")&&!tip.contains(&hardy.describe),"{tip}");
+    assert_eq!(unlinked(fact_row(sheet,"Described as").unwrap()),hardy.describe,"the pack's own words for it are a row, not the explanation");
+}
+#[test]
+fn a_temperament_axis_says_what_reads_it_from_the_pack_and_the_one_nothing_reads_says_so() {
+    use a2_content::runtime::{CurveName,Input};
+    use a2_content::ConsiderationArgument;
+    let saved=fixture();let content=&saved.content;
+    let named=|name:&str|content.traits.iter().find(|def|def.name==name).unwrap();
+    let (bold,longing)=(named("boldness"),named("longing"));
+    let ctx=context(&saved);ctx.mention(Term::Trait(bold.id));ctx.mention(Term::Trait(longing.id));ctx.mention(Term::Word(Word::Temperament));
+    let library=ctx.library();
+    let sheet=sheet_in(&library,&Ref::Term(Term::Trait(bold.id)).key());
+    // Every career that weighs a consideration read off this axis is named, on the side its curve leans to.
+    let careers=fact_row(sheet,"Careers").expect("careers weigh courage");
+    let mut weighing=0;
+    for career in &content.careers {
+        for weighed in &career.considerations {
+            let consideration=&content.considerations[weighed.consideration.index()];
+            if content.runtime.input(consideration.id)!=Input::Trait||consideration.argument!=Some(ConsiderationArgument::Trait(bold.id)) {continue;}
+            let curve=&content.curves[consideration.curve.index()].curve;
+            let side=if curve.eval(1000)>=curve.eval(0) {"toward "} else {"against "};
+            let clause=careers.split("; ").find(|clause|clause.starts_with(side)).unwrap_or_else(||panic!("a clause {side}: {careers}"));
+            let key=Ref::Term(Term::Career(career.id)).key();
+            assert!(clause.contains(&format!("<a data-term=\"{key}\" href=\"#{key}\">{}</a>",career.name.replace('-'," "))),"{} is weighed {side}: {careers}",career.name);
+            weighing+=1;
+        }
+    }
+    assert!(weighing>=4&&careers.contains("toward ")&&careers.contains("against "),"the pack weighs courage both ways: {careers}");
+    assert_eq!(careers.matches("data-term=\"career-").count(),weighing,"and names no career that does not weigh it");
+    // A rule of the code is told with the authored curve's values at the two ends of the axis.
+    let retreat=&content.curves[content.runtime.curve(CurveName::PolicyRetreatByBoldness).unwrap().index()].curve;
+    let breaking=fact_row(sheet,"Breaking off").unwrap();
+    assert!(breaking.contains(&format!("{} at the {} end, {} at the {} end",scales::percent(i64::from(retreat.eval(0))),bold.low[4],scales::percent(i64::from(retreat.eval(1000))),bold.levels[4])),"{breaking}");
+    let tip=tooltip(&library,&Ref::Term(Term::Trait(bold.id)).key()).replace("&#39;","'");
+    assert!(tip.starts_with(&format!("A temperament axis from {} (0%) to {} (100%). A person's own decisions read it, for: ",bold.low[4],bold.levels[4]))&&tip.contains("careers")&&!tip.contains(&bold.describe),"{tip}");
+    // The axis no rule and no consideration reads says so, and the word for them all names it.
+    let unread=sheet_in(&library,&Ref::Term(Term::Trait(longing.id)).key());
+    assert!(tooltip(&library,&Ref::Term(Term::Trait(longing.id)).key()).ends_with(UNREAD)&&fact_row(unread,"Careers").is_none()&&fact_row(unread,"Ways of working").is_none(),"{unread}");
+    let said:Vec<&str>=content.traits.iter().filter(|def|def.family==a2_content::TraitFamily::Temperament&&tooltip(&library,&Ref::Term(Term::Trait(def.id)).key()).ends_with(UNREAD)).map(|def|def.name.as_str()).collect();
+    assert_eq!(said,["longing"],"the axes nothing reads today");
+    let all=sheet_in(&library,&Ref::Term(Term::Word(Word::Temperament)).key());
+    assert_eq!(unlinked(fact_row(all,"Unread").unwrap()),format!("{}: nothing reads this yet",longing.title));
+}
+#[test]
+fn a_family_of_trait_says_its_price_and_what_it_does_and_those_nothing_reads_are_exactly_these() {
+    use a2_content::{TraitFamily,LEVEL_COST};
+    let saved=fixture();let content=&saved.content;
+    let ctx=context(&saved);
+    for family in TraitFamily::ALL {ctx.mention(Term::Word(Word::of_family(*family)));}
+    let named=|name:&str|content.traits.iter().find(|def|def.name==name).unwrap();
+    let (parry,insects)=(named("knack-parry"),named("afraid-of-insects"));
+    ctx.mention(Term::Trait(parry.id));ctx.mention(Term::Trait(insects.id));ctx.mention(Term::Trait(named("afraid-of-dark-places").id));
+    let library=ctx.library();
+    let key=|family:TraitFamily|Ref::Term(Term::Word(Word::of_family(family))).key();
+    // The families that do nothing in play today. Whoever gives one a reader takes it off this list.
+    let inert:Vec<&str>=TraitFamily::ALL.iter().filter(|family|tooltip(&library,&key(**family)).contains(UNREAD.trim_end_matches('.'))).map(|family|family.name()).collect();
+    assert_eq!(inert,["keeping","lifestyle"]);
+    let steps=LEVEL_COST.iter().map(i32::to_string).collect::<Vec<_>>().join(", ");
+    let budget=content.population.sheet_budget;
+    let gift=sheet_in(&library,&key(TraitFamily::Gift));
+    assert!(fact_row(gift,"Price").unwrap().starts_with(&format!("its weight × {steps} points in all for levels I to V, from the {budget} a sheet is built from")),"{gift}");
+    // A gift is its stat changes: the stats this pack's gifts change open from the family's word.
+    let changes=fact_row(gift,"Changes").unwrap();
+    assert!(changes.contains(&format!("data-term=\"{}\"",Ref::Term(Term::PersonStat(a2_content::stats::Stat::FatigueRate)).key())),"{changes}");
+    let flaw=sheet_in(&library,&key(TraitFamily::Flaw));
+    assert!(fact_row(flaw,"Gives back").unwrap().contains(&format!("A sheet is given back {} points at most, of the {budget} it is built from",a2_content::sheet::refund_cap(content,budget)))&&fact_row(flaw,"Price").is_none(),"{flaw}");
+    // An aptitude's own rules: what a person arrives with and how far they keep to it.
+    let aptitude=sheet_in(&library,&key(TraitFamily::Aptitude));
+    assert!(unlinked(fact_row(aptitude,"Arrives with").unwrap()).replace("&#39;","'").ends_with(&format!("With no weapon aptitude: {}",proper_name(&content.items[content.population.weapon.index()].name))),"{aptitude}");
+    assert!(fact_row(aptitude,"Keeps to it").unwrap().ends_with(&format!("only when its attack is more than {} higher",scales::percent(i64::from(content.tuning.weapon_type_margin)))),"{aptitude}");
+    // A knack and a fear say what holding them does, with the numbers the packs give.
+    let knack=tooltip(&library,&Ref::Term(Term::Trait(parry.id)).key()).replace("&#39;","'");
+    let node=saved.battle.spec_nodes.iter().find(|node|node.name==parry.name).expect("the fight rules define the knack");
+    assert!(knack.starts_with("A knack for parry.")&&knack.contains(" In a fight, its holder's parry techniques get ")&&knack.contains(" for each level held")&&knack.matches(" techniques ").count()<=node.tunes.len()&&knack.ends_with("with a weapon that has none of that kind it changes nothing."),"{knack}");
+    let fear=tooltip(&library,&Ref::Term(Term::Trait(insects.id)).key()).replace("&#39;","'");
+    let afraid=&content.conditions[content.fighting.afraid.expect("the pack names what fear puts on a person").index()];
+    assert!(fear.contains(&format!("A fight begun against any insect puts its holder into it {} at the grade of the fear's level, a stack for each grade: ",afraid.title))&&fear.contains(" per stack.")&&!fear.contains("changes nothing in play"),"{fear}");
+    // A fear of a place also weighs on where its holder chooses to go.
+    let dark=named("afraid-of-dark-places");
+    let dark=unlinked(&sheet_in(&library,&Ref::Term(Term::Trait(dark.id)).key()));
+    assert!(dark.contains(&format!("the labyrinth and a boss room counts as {} level more dangerous than they believe it for each level of the fear",content.fighting.feared_danger_per_level)),"{dark}");
 }

@@ -7,20 +7,25 @@
 //! pack with more of anything is explained without a change here. Only what no pack
 //! defines is worded by hand, and all of it lives in the tables at the end of this
 //! file: how a change to a person's stat is said, the engine's own notions, the roles
-//! the engine gives named gauges and stats, and the report's own vocabulary.
+//! the engine gives named gauges and stats, and the report's own vocabulary. What the
+//! code itself does with a person's stats, a temperament axis or a family of traits is
+//! no pack's to say either: those rules are worded by hand in `stat_rules`, `axis_rules`
+//! and `family`, each with the numbers the packs give it, and what nothing reads says so.
 use std::collections::BTreeMap;
 use a2_analysis::character;
 use a2_analysis::scales::{self,percent,signed_percent,times};
 use a2_analysis::told::Rule;
+use a2_base::fixed::{mul_div,Curve};
 use a2_base::ids::{BackgroundId,CareerId,ConditionId,FactKindId,HabitId,PatternId,ScaleId,SkillId,TraitId,WeaponTypeId};
 use a2_battle::expr::{Op,Predicate,Quantity};
-use a2_battle::pack::{AbilityDef,Bias,Effect,EquipKind,GuardKind,Leave,ModKind,Modifier,MoveDir,Power,Stacking,StatSource,Visibility,Who};
+use a2_battle::pack::{AbilityDef,Bias,Effect,EquipKind,GuardKind,Leave,ModKind,Modifier,MoveDir,Power,Stacking,StatSource,Tune,Tuned,Visibility,Who};
 use a2_battle::{AbilityId,BattlePack,BodyPlanId,DoctrineId,GaugeId,ItemRef,PartId,StatId,StatusId,TagId};
 use a2_battle_text::Concept;
 use a2_battle_text::pack::TermKind;
-use a2_content::runtime::ScaleName;
-use a2_content::stats::{ModifierDef,ModifierKind,Stat,StressCause};
-use a2_content::{ItemKind,LocationKind,TraitAbout,TraitFamily};
+use a2_content::runtime::{CurveName,Input,Predicate as Requirement,ScaleName,SkillName,TraitName};
+use a2_content::stats::{FightAttribute,ModifierDef,ModifierKind,Stat,StressCause,FIGHT_ATTRIBUTE_STEP};
+use a2_content::{ConsiderationArgument,ConsiderationDef,FearedDef,ItemKind,LocationKind,Purchase,TraitAbout,TraitDef,TraitFamily,LEVEL_COST};
+use a2_sim::state::{MAX_BELIEFS,MAX_STACK_KINDS,MIN_STACK_KINDS,STACK_KINDS};
 use super::sheets::{Ctx,Entry,Facts,Prose,Ref};
 use super::{escape,proper_name,readable};
 
@@ -52,6 +57,8 @@ pub(super) enum Term {
     Habit(HabitId),
     /// The ladder of words a quantity is read on.
     Scale(ScaleId),
+    /// A quantity the world's rules read about one person, which traits and conditions change.
+    PersonStat(Stat),
     Word(Word),
 }
 
@@ -77,6 +84,23 @@ impl Word {
             TraitFamily::Temperament=>Word::Temperament,TraitFamily::Gift=>Word::Gift,TraitFamily::Flaw=>Word::Flaw,TraitFamily::Fear=>Word::Fear,TraitFamily::Aptitude=>Word::Aptitude,
             TraitFamily::Knack=>Word::Knack,TraitFamily::Appetite=>Word::Appetite,TraitFamily::Keeping=>Word::Keeping,TraitFamily::Lifestyle=>Word::Lifestyle,
         }
+    }
+    /// The family of trait a word is the word for, if it is one.
+    fn family(self)->Option<TraitFamily> {TraitFamily::ALL.iter().copied().find(|family|Word::of_family(*family)==self)}
+}
+
+/// A person stat's place among the library's keys: its authored spelling, with the id of
+/// whatever it is one per. A stat of the fight rules is keyed by a number, so the two never meet.
+fn stat_key(stat:Stat)->String {
+    match stat {
+        Stat::FatigueRate=>"fatigue-rate".into(),Stat::RestRate=>"rest-rate".into(),Stat::MendingRate=>"mending-rate".into(),Stat::HpRecovery=>"hp-recovery".into(),
+        Stat::StressGain=>"stress-gain".into(),Stat::StressGainFrom(cause)=>format!("stress-gain-{}",cause.name()),Stat::StressFade=>"stress-fade".into(),Stat::ShakenAt=>"shaken-at".into(),
+        Stat::LeisureNeed=>"leisure-need".into(),Stat::WarmthGain=>"warmth-gain".into(),Stat::Persuasion=>"persuasion".into(),Stat::ComfortNeed=>"comfort-need".into(),
+        Stat::Speed(skill)=>format!("speed-{}",skill.0),Stat::HabitGain(habit)=>format!("habit-gain-{}",habit.0),Stat::Fight(attribute)=>format!("fight-{}",attribute.name()),
+        Stat::XpGain=>"xp-gain".into(),Stat::ProficiencyGain(skill)=>format!("proficiency-gain-{}",skill.0),Stat::FamilyGain(kind)=>format!("family-gain-{}",kind.0),
+        Stat::Carry=>"carry".into(),Stat::BeliefCapacity=>"belief-capacity".into(),Stat::Haggle=>"haggle".into(),
+        Stat::Reach(skill)=>format!("reach-{}",skill.0),Stat::Yield(skill)=>format!("yield-{}",skill.0),
+        Stat::Enjoys(pastime)=>format!("enjoys-{}",pastime.0),Stat::EnjoysFood(group)=>format!("enjoys-food-{}",group.name()),Stat::AlcoholTolerance=>"alcohol-tolerance".into(),
     }
 }
 
@@ -110,6 +134,7 @@ impl Term {
             Term::Skill(id)=>format!("skill-{}",id.0),Term::Fact(id)=>format!("fact-{}",id.0),Term::Career(id)=>format!("career-{}",id.0),Term::Trait(id)=>format!("trait-{}",id.0),Term::Pattern(id)=>format!("pattern-{}",id.0),
             Term::Background(id)=>format!("background-{}",id.0),Term::WeaponType(id)=>format!("weapon-{}",id.0),
             Term::Condition(id)=>format!("condition-{}",id.0),Term::Habit(id)=>format!("habit-{}",id.0),Term::Scale(id)=>format!("scale-{}",id.0),
+            Term::PersonStat(stat)=>format!("stat-{}",stat_key(stat)),
             Term::Word(word)=>format!("word-{}",spaced(word).replace(' ',"-")),
         }
     }
@@ -123,7 +148,7 @@ impl Term {
             },
             Term::Consumable(_)|Term::WeaponType(_)=>"gear",Term::Doctrine(_)=>"creature",Term::Body(_)=>"part",
             Term::Skill(_)|Term::Fact(_)|Term::Career(_)|Term::Trait(_)|Term::Background(_)|Term::Pattern(_)|Term::Habit(_)|Term::Scale(_)=>"lore",
-            Term::Condition(_)=>"status",
+            Term::Condition(_)=>"status",Term::PersonStat(_)=>"stat",
             Term::Word(_)=>"word",
         }
     }
@@ -151,6 +176,14 @@ impl Explained {
     fn new(eyebrow:impl Into<String>,title:impl Into<String>,summary:Prose)->Self {Self {eyebrow:eyebrow.into(),title:title.into(),summary,facts:Vec::new()}}
     /// A row of the sheet; one with nothing to say is left out.
     fn fact(mut self,label:&'static str,value:Prose)->Self {if !value.is_empty() {self.facts.push((label,value));}self}
+}
+
+/// A list as one row. One long enough to bury its sheet is cut, and says how much it left out.
+fn cut(parts:impl IntoIterator<Item=Prose>)->Prose {
+    const SHOWN:usize=14;
+    let mut parts=parts.into_iter();
+    let listed=Prose::join(parts.by_ref().take(SHOWN)," · ");
+    match parts.count() {0=>listed,more=>listed.say(format!(" · and {more} more"))}
 }
 
 /// The effects reachable from a list, through whatever they nest.
@@ -198,6 +231,7 @@ impl<'a> Ctx<'a> {
             // What an author gave a title goes by it, and a scale by the quantity it reads.
             Term::Trait(id)=>content.traits[id.index()].title.clone(),Term::Background(id)=>content.backgrounds[id.index()].title.clone(),Term::WeaponType(id)=>content.weapon_types[id.index()].title.clone(),
             Term::Condition(id)=>content.conditions[id.index()].title.clone(),Term::Habit(id)=>content.habits[id.index()].title.clone(),Term::Scale(id)=>content.scales[id.index()].quantity.clone(),
+            Term::PersonStat(stat)=>self.stat_name(stat),
             Term::Word(word)=>word_name(word).to_owned(),
         }
     }
@@ -258,21 +292,10 @@ impl<'a> Ctx<'a> {
         }
         out.push_str(&escape(&text[at..]));out
     }
-    fn list(&self,terms:impl IntoIterator<Item=Term>)->Prose {
-        // A list long enough to bury its sheet is cut, and says how much it left out.
-        const SHOWN:usize=14;
-        let terms:Vec<Term>=terms.into_iter().collect();let more=terms.len().saturating_sub(SHOWN);
-        let listed=Prose::join(terms.into_iter().take(SHOWN).map(|term|self.the(term))," · ");
-        if more>0 {listed.say(format!(" · and {more} more"))} else {listed}
-    }
+    fn list(&self,terms:impl IntoIterator<Item=Term>)->Prose {cut(terms.into_iter().map(|term|self.the(term)))}
     /// Reverse indexes describe other definitions without expanding the linked codex
     /// to every weapon and technique that shares a stat, gauge or tell.
-    fn related(&self,terms:impl IntoIterator<Item=Term>)->Prose {
-        const SHOWN:usize=14;
-        let terms:Vec<Term>=terms.into_iter().collect();let more=terms.len().saturating_sub(SHOWN);
-        let listed=Prose::join(terms.into_iter().take(SHOWN).map(|term|Prose::new(self.term_label(term)))," · ");
-        if more>0 {listed.say(format!(" · and {more} more"))} else {listed}
-    }
+    fn related(&self,terms:impl IntoIterator<Item=Term>)->Prose {cut(terms.into_iter().map(|term|Prose::new(self.term_label(term))))}
     /// A tag as a word. A namespaced tag (`treat:bleed`) is called by what follows the namespace.
     fn tag(&self,tag:TagId)->String {let name=&self.pack().tags[tag.index()];readable(name.rsplit(':').next().unwrap_or(name))}
     fn tags(&self,tags:&[TagId])->String {tags.iter().map(|tag|self.tag(*tag)).collect::<Vec<_>>().join(", ")}
@@ -284,26 +307,27 @@ impl<'a> Ctx<'a> {
     /// 1.5% slower per grade". `step` is what the carrier counts it in, a condition's
     /// grade or a trait's level. A rate is kept in thousandths of the ordinary rate, so a
     /// flat amount on one and a scaling of one are the same share of it; a flat amount on
-    /// a stat counted in points is that many points.
+    /// a stat counted in points is that many points. The words that say which stat
+    /// changed open that stat's own entry, where the rule that reads it is told.
     fn person_modifier(&self,modifier:&ModifierDef,step:&str)->Prose {
         let amount=i64::from(modifier.amount);
         let per=if modifier.per_level {format!(" per {step}")} else {String::new()};
+        let own=Term::PersonStat(modifier.stat);
         let said=match (modifier.stat,modifier.kind) {
             (Stat::Fight(attribute),kind)=>{
-                let known=self.pack().attributes.iter().position(|name|name==attribute.name()).map(|index|Rule::Attribute(a2_battle::AttributeId(index as u8)));
                 Prose::new(match kind {ModifierKind::Flat=>format!("{amount:+} "),ModifierKind::Scale=>format!("{} ",signed_percent(amount))})
-                    .then(known.map_or_else(||Prose::new(attribute.name()),|rule|self.rule(rule))).say(" in a fight")
+                    .then(self.fight_attribute(attribute).map_or_else(||Prose::new(attribute.name()),|rule|self.rule(rule))).say(" ").name(own,"in a fight")
             },
-            (Stat::ShakenAt,ModifierKind::Flat)=>Prose::new(format!("nerve is shaken {} of stress {}",count(amount.abs(),"point"),if amount>0 {"later"} else {"sooner"})),
+            (Stat::ShakenAt,ModifierKind::Flat)=>Prose::default().name(own,"nerve is shaken").say(format!(" {} of stress {}",count(amount.abs(),"point"),if amount>0 {"later"} else {"sooner"})),
             (stat,kind)=>{
                 let (lead,more,less)=stat_words(stat);
                 let lead=match stat {
-                    Stat::HabitGain(habit)=>self.the(Term::Habit(habit)).say(format!(" {lead}")),
-                    Stat::ProficiencyGain(skill)=>Prose::new(format!("{lead} ")).then(self.the(Term::Skill(skill))),
-                    Stat::FamilyGain(kind)=>Prose::new(format!("{lead} the ")).name(Term::WeaponType(kind),self.term_label(Term::WeaponType(kind)).to_lowercase()),
-                    _=>Prose::new(lead),
+                    Stat::HabitGain(habit)=>self.the(Term::Habit(habit)).say(" ").name(own,lead),
+                    Stat::ProficiencyGain(skill)=>Prose::default().name(own,lead).say(" ").then(self.the(Term::Skill(skill))),
+                    Stat::FamilyGain(kind)=>Prose::default().name(own,lead).say(" the ").name(Term::WeaponType(kind),self.term_label(Term::WeaponType(kind)).to_lowercase()),
+                    _=>Prose::default().name(own,lead),
                 };
-                let by=if kind==ModifierKind::Flat&&matches!(stat,Stat::Persuasion|Stat::LeisureNeed|Stat::ComfortNeed|Stat::Carry|Stat::BeliefCapacity|Stat::Haggle) {count(amount.abs(),"point")} else {percent(amount.abs())};
+                let by=if kind==ModifierKind::Flat&&counted_in_points(stat) {count(amount.abs(),"point")} else {percent(amount.abs())};
                 let said=lead.say(format!(" {by} {}",if amount>0 {more} else {less}));
                 match stat {
                     Stat::StressGainFrom(cause)=>said.say(format!(" from {}",stress_cause_name(cause))),
@@ -742,50 +766,27 @@ impl<'a> Ctx<'a> {
             },
             Term::Trait(id)=>{
                 let def=&content.traits[id.index()];
-                // The words for the levels: one for each from I to V, or one that serves them all.
-                let ladder=|names:&[String]|Prose::new(match names {
-                    [name]=>format!("{name} at every level, {} to {}",scales::numeral(1),scales::numeral(5)),
-                    names=>names.iter().zip(1..=5u8).map(|(name,level)|format!("{} {name}",scales::numeral(level))).collect::<Vec<_>>().join(" · "),
-                });
-                let eyebrow=character::family_words(def.family).0;
-                if def.family==TraitFamily::Temperament {
-                    let moved=content.drift.iter().flat_map(|rule|rule.changes.iter().filter(|(changed,_)|*changed==id).map(move |(_,amount)|format!("{} {}",readable(&rule.name),signed_percent(i64::from(*amount))))).collect::<Vec<_>>().join(" · ");
-                    // What is true of every axis alike is said once, under the word for them all.
-                    let summary=Prose::new(&def.describe);
-                    return Explained::new(eyebrow,def.title.clone(),summary).fact("Toward one end",ladder(&def.low)).fact("Toward the other",ladder(&def.levels))
-                        .fact("Levels",self.the(Term::Scale(self.scale(ScaleName::TemperamentLevel).def.id)).say(": how far from the middle each level begins"))
-                        .fact("Moved by",Prose::new(moved));
-                }
-                let summary=Prose::new(&def.describe);
+                // What is true of every axis alike is said once, under the word for them all.
+                if def.family==TraitFamily::Temperament {return self.axis(def);}
                 let about=match &def.about {
                     TraitAbout::Nothing=>None,
                     TraitAbout::Weapon(kind)=>Some(("For",self.the(Term::WeaponType(*kind)))),
                     TraitAbout::Skill(skill)=>Some(("For",self.the(Term::Skill(*skill)))),
                     // A knack is a build node of the fight rules: it is for the techniques that node changes in its holder's hands.
-                    TraitAbout::Knack(node)=>Some(("Technique",Prose::new(pack.spec_nodes.iter().find(|spec|spec.name==*node).map_or_else(||readable(node),|spec|{
-                        let mut tags:Vec<String>=spec.tunes.iter().map(|tune|self.tag(tune.tag)).collect();tags.dedup();tags.join(" and ")})))),
+                    TraitAbout::Knack(node)=>Some(("Technique",Prose::new(self.knack_techniques(node)))),
                     TraitAbout::Feared(feared)=>Some(("Feared",Prose::new(&feared.what))),
-                };
-                // What in this world brings a fear on, where anything does.
-                let set_off=match &def.about {
-                    TraitAbout::Feared(feared)=>{
-                        let kind=|kind:&LocationKind|match kind {LocationKind::Town=>"a town",LocationKind::Village=>"a village",LocationKind::Field=>"open country",LocationKind::Labyrinth=>"the labyrinth",LocationKind::Boss=>"a boss room"};
-                        let met:Vec<String>=feared.creatures.iter().map(|tag|format!("any {} in a fight",readable(tag))).chain(feared.places.iter().map(|place|format!("a fight in {}",kind(place)))).collect();
-                        Some(Prose::new(if met.is_empty() {"nothing this world holds yet".to_owned()} else {met.join(", ")}))
-                    }
-                    _=>None,
                 };
                 let prices=(1..=5u8).map(|level|{let points=def.cost(level).abs();if level==1 {format!("{} at level {}",count(points,"point"),scales::numeral(level))} else {format!("{points} at {}",scales::numeral(level))}}).collect::<Vec<_>>().join(", ");
                 let (costs,refunds)=match def.weight.signum() {1=>(prices,String::new()),-1=>(String::new(),prices),_=>(String::new(),String::new())};
                 let holders=saved.world.players.iter().filter(|player|player.sheet.level(id)>0).count();
-                let mut told=Explained::new(eyebrow,def.title.clone(),summary).fact("Levels",ladder(&def.levels))
+                let mut told=Explained::new(character::family_words(def.family).0,def.title.clone(),self.trait_summary(def)).fact("Levels",level_words(&def.levels))
                     .fact("What it does",Prose::join(def.modifiers.iter().map(|modifier|self.person_modifier(modifier,"level")),"; "));
                 if let Some((label,value))=about {told=told.fact(label,value);}
-                if let Some(met)=set_off {told=told.fact("Set off by",met);}
                 told.fact("Opposite",def.opposite.map_or_else(Prose::default,|opposite|self.the(Term::Trait(opposite)).say(": nobody holds both")))
                     .fact("Costs",Prose::new(costs)).fact("Gives back",Prose::new(refunds))
                     .fact("Comes with",self.list(content.backgrounds.iter().filter(|background|background.grants.iter().any(|(granted,_)|*granted==id)).map(|background|Term::Background(background.id))))
                     .fact("Held by",Prose::new(format!("{holders} of {} players in this run",saved.world.players.len())))
+                    .fact("Described as",Prose::new(&def.describe))
             },
             Term::Background(id)=>{
                 let def=&content.backgrounds[id.index()];
@@ -852,7 +853,23 @@ impl<'a> Ctx<'a> {
                 let summary=Prose::new(&def.describe).say(format!(" The words for {}, from the least: {words}.",def.quantity));
                 Explained::new("Scale",title,summary).fact("Rungs",Prose::new(scale.ladder()))
             },
-            Term::Word(word)=>Explained::new("",title,self.word(word)),
+            Term::PersonStat(stat)=>{
+                let (what,readers)=self.stat_rules(stat);
+                let mut name=self.stat_name(stat);
+                if let Some(first)=name.get(..1) {name=format!("{}{}",first.to_uppercase(),&name[1..]);}
+                // How a stat is counted is its reader's to say, so one nothing reads is not counted at all.
+                let counted=if readers.is_empty() {"Nothing reads this yet."} else if matches!(stat,Stat::ShakenAt) {""}
+                    else if counted_in_points(stat) {"Counted in points: 0 with nothing changing it."} else {"A multiplier: 100% with nothing changing it, and never below 0%."};
+                let adds=if readers.is_empty() {String::new()} else if matches!(stat,Stat::Fight(_)) {format!("one trait or condition moves it by {FIGHT_ATTRIBUTE_STEP} at most, however high its level; several add up")}
+                    else if counted_in_points(stat) {String::new()} else {"every percentage is summed and applied once: two of +10% make +20% and do not compound".to_owned()};
+                Explained::new("Person stat",name,Prose::new(what).say(if counted.is_empty() {""} else {" "}).say(counted))
+                    .fact("Read by",Prose::join(readers," · ")).fact("Changes add",Prose::new(adds)).fact("Changed by",self.stat_changers(stat))
+            },
+            Term::Word(word)=>match word.family() {
+                Some(TraitFamily::Temperament)=>self.temperament(),
+                Some(family)=>self.family(family),
+                None=>Explained::new("",title,self.word(word)),
+            },
         }
     }
 
@@ -944,27 +961,422 @@ impl<'a> Ctx<'a> {
             Word::Commission=>Prose::new("An agreement between two players for work on a piece of equipment: the customer hands over the piece and materials, the smith attempts the upgrade, returns it and is paid."),
             Word::FloorBoss=>Prose::new(format!("The enemy whose defeat clears the floor and ends the run. Players at level {} or above gather a raid of at least {} to try it.",tuning.raid_min_level,tuning.raid_min_size)),
             Word::Party=>Prose::new("Players who travel and fight together and share what a fight earns."),
-            Word::Temperament=>Prose::new(format!("Where a person leans by nature. Everyone stands somewhere on each axis, and is called by the word for how far they lean toward either end; in the middle there is no word. It is set when the player arrives and drifts with what happens to them, never more than {} of the whole from where it began; a week's drift past {} is a turn worth telling in a life.",percent(i64::from(tuning.trait_drift_limit)),percent(i64::from(tuning.trait_drift_significance)))),
-            Word::Gift|Word::Flaw|Word::Fear|Word::Aptitude|Word::Knack|Word::Appetite|Word::Keeping|Word::Lifestyle=>{
-                let what=match word {
-                    Word::Gift=>"An advantage a person arrived with.",
-                    Word::Flaw=>"A weakness a person arrived with.",
-                    Word::Fear=>"Something a person cannot face calmly.",
-                    Word::Aptitude=>"A feel for one kind of weapon or one skill, which is learned the faster for it.",
-                    Word::Knack=>"A feel for one technique of the fight. Nobody has more than one.",
-                    Word::Appetite=>"How a person takes to food.",
-                    Word::Keeping=>"How much a person needs around them to be at ease.",
-                    _=>"What living has made of someone.",
-                };
-                let levels=format!("Held at a level from {} to {}.",scales::numeral(1),scales::numeral(5));
-                let held=match word {
-                    Word::Lifestyle=>"It is earned by how a person lives and fades when they stop; it costs nothing and is no part of the sheet they arrived with.".to_owned(),
-                    Word::Flaw|Word::Fear=>format!("It is part of the sheet a person arrives with and never changes. It gives points back to that sheet, more at each level, up to {} of the budget.",percent(i64::from(saved.content.population.refund_cap))),
-                    _=>"It is part of the sheet a person arrives with and never changes. It is bought from that sheet's budget of points, at a price that climbs with each level.".to_owned(),
-                };
-                Prose::new(format!("{what} {levels} {held}"))
+            Word::Temperament|Word::Gift|Word::Flaw|Word::Fear|Word::Aptitude|Word::Knack|Word::Appetite|Word::Keeping|Word::Lifestyle=>unreachable!("a family of trait is told as a rule, with rows of its own"),
+        }
+    }
+
+    // ── A person's stats, temperament and sheet, as rules ────────────────────
+    // What the code does with each is worded by hand here, with the packs' numbers.
+
+    fn fight_attribute(&self,attribute:FightAttribute)->Option<Rule> {
+        self.pack().attributes.iter().position(|name|name==attribute.name()).map(|index|Rule::Attribute(a2_battle::AttributeId(index as u8)))
+    }
+    /// A person stat's name as a word in a sentence.
+    fn stat_name(&self,stat:Stat)->String {
+        let content=&self.saved.content;
+        let skill=|id:SkillId|readable(&content.skills[id.index()].name);
+        match stat {
+            Stat::FatigueRate=>"fatigue rate".into(),Stat::RestRate=>"rest rate".into(),Stat::MendingRate=>"mending rate".into(),Stat::HpRecovery=>"health recovery".into(),
+            Stat::StressGain=>"stress gain".into(),Stat::StressGainFrom(cause)=>format!("stress from {}",stress_cause_name(cause)),Stat::StressFade=>"stress fade".into(),Stat::ShakenAt=>"shaken threshold".into(),
+            Stat::LeisureNeed=>"leisure need".into(),Stat::WarmthGain=>"warmth gain".into(),Stat::Persuasion=>"persuasion".into(),Stat::ComfortNeed=>"comfort need".into(),
+            Stat::Speed(id)=>format!("speed at {}",skill(id)),Stat::HabitGain(id)=>format!("{} habit gain",content.habits[id.index()].title.to_lowercase()),
+            Stat::Fight(attribute)=>format!("{} in a fight",attribute.name()),Stat::XpGain=>"experience gain".into(),
+            Stat::ProficiencyGain(id)=>format!("learning of {}",skill(id)),Stat::FamilyGain(id)=>format!("learning of the {}",content.weapon_types[id.index()].title.to_lowercase()),
+            Stat::Carry=>"carrying".into(),Stat::BeliefCapacity=>"belief capacity".into(),Stat::Haggle=>"haggling".into(),
+            Stat::Reach(id)=>format!("reach of {}",skill(id)),Stat::Yield(id)=>format!("yield of {}",skill(id)),
+            Stat::Enjoys(id)=>format!("enjoyment of {}",content.pastimes[id.index()].title.to_lowercase()),Stat::EnjoysFood(group)=>format!("enjoyment of {}",readable(group.name())),
+            Stat::AlcoholTolerance=>"alcohol tolerance".into(),
+        }
+    }
+    /// What one of a person's stats is, and every rule that reads it, each named and
+    /// given the numbers this run's packs set for it. The stats are a closed set and
+    /// their readers are code, so this table is kept by hand: whoever gives a stat a
+    /// reader says so here, and until then its entry says that nothing reads it.
+    fn stat_rules(&self,stat:Stat)->(String,Vec<Prose>) {
+        let (content,tuning,pack)=(&self.saved.content,&self.saved.content.tuning,self.pack());
+        let bridge=pack.bridge.as_ref();
+        let named=|id:SkillId|readable(&content.skills[id.index()].name);
+        let is=|id:SkillId,name:SkillName|content.runtime.skill(name)==Some(id);
+        let share=|thousandths:u16|percent(i64::from(thousandths));
+        let (what,readers):(String,Vec<String>)=match stat {
+            Stat::FatigueRate=>("How fast activity tires a person.".into(),vec![format!("tiring: an hour adds {} points of fatigue hunting, {} exploring and {} travelling, times this stat. Fatigue runs to 1000; a person plans hunts to stay under {}{}",
+                tuning.hunt_fatigue,tuning.explore_fatigue,tuning.travel_fatigue,tuning.emergency_fatigue.min(tuning.fatigue_penalty_at),bridge.map_or(String::new(),|bridge|format!(", and one fully tired enters a fight without {} of their stamina",percent(i64::from(bridge.fatigue_stamina)))))]),
+            Stat::RestRate=>("How fast rest clears fatigue.".into(),vec![format!("resting: an hour of rest clears {} points of fatigue, times this stat",tuning.rest_fatigue_per_hour)]),
+            Stat::HpRecovery=>("How fast rest restores health.".into(),vec![format!("resting: {} of rest restores full health, and each hour restores its share of that times this stat",scales::duration(u32::from(tuning.rest_full_hp_minutes)))]),
+            Stat::MendingRate=>("How fast wounds mend.".into(),std::iter::once(format!("mending, once a day: every wound that has been tended closes sooner by {} for each 10% this stat stands above 100%, and later by as much for each 10% below",scales::duration(a2_base::time::MINUTES_PER_DAY/10)))
+                .chain(bridge.filter(|bridge|bridge.convalesce>0).map(|bridge|format!("bed rest: an hour in bed takes {} more off the time every mending wound has left, times this stat",scales::duration(u32::try_from(bridge.convalesce).expect("checked positive"))))).collect()),
+            Stat::StressFade=>("How fast carried stress eases.".into(),bridge.map_or_else(Vec::new,|bridge|vec![format!("easing, once a day: {} of carried stress go, times this stat",count(bridge.stress_fade.max(0),"point")),format!("bed rest: an hour in bed eases {}, times this stat",count(bridge.convalesce_stress.max(0),"point"))])),
+            Stat::StressGain=>("How much of the stress a fight adds a person carries out of it.".into(),pack.core.stress.map_or_else(Vec::new,|gauge|vec![format!("after a fight: the stress it added to what was carried in is multiplied by this stat, and what is carried out stays within the {} the gauge holds",pack.gauges[gauge.index()].max_base)])),
+            Stat::StressGainFrom(cause)=>(format!("How much stress {} puts on a person.",stress_cause_name(cause)),Vec::new()),
+            Stat::ShakenAt=>("The carried stress at which a person loses their nerve.".into(),bridge.map_or_else(Vec::new,|bridge|vec![format!("breaking off a fight: with carried stress at or above this, {} with nothing changing it, a person leaves a fight at {} of the share of health they would otherwise leave at",count(bridge.stress_shaken,"point"),percent(i64::from(bridge.shaken_retreat)))])),
+            Stat::LeisureNeed=>("How much leisure a person needs.".into(),Vec::new()),
+            Stat::WarmthGain=>{
+                let warming:Vec<&a2_content::RelRuleDef>=content.rel_rules.iter().filter(|rule|rule.affinity>0).collect();
+                ("How readily a person warms to others.".into(),warming.iter().max_by_key(|rule|(rule.affinity,std::cmp::Reverse(rule.id))).map_or_else(Vec::new,|most|vec![format!("relationships: every gain of warmth toward someone is multiplied by this stat. {} give warmth, the most {} for {}; warmth lost is never scaled",count(warming.len() as i64,"relationship rule"),count(most.affinity,"point"),readable(&most.name))]))
+            },
+            Stat::Persuasion=>("How well a person puts a proposal.".into(),vec![format!("proposals: each point adds {} to what any proposal they send is worth to whoever receives it; a proposal is taken up when all it is worth comes to {} or more",tuning.persuasion_weight,tuning.proposal_threshold)]),
+            Stat::ComfortNeed=>("How much comfort a person needs around them.".into(),Vec::new()),
+            Stat::Speed(id)=>(format!("How fast work at {} goes.",named(id)),if is(id,SkillName::Searching) {vec![format!("exploring: the {} a search of a place takes is divided by this stat",scales::duration(u32::from(tuning.explore_minutes)))]} else {Vec::new()}),
+            Stat::HabitGain(id)=>(format!("How much faster each use lets {} take hold.",content.habits[id.index()].title.to_lowercase()),Vec::new()),
+            Stat::Fight(attribute)=>(format!("Points added to a person's {} when they enter a fight.",attribute.name()),if self.fight_attribute(attribute).is_some()&&bridge.is_some() {vec!["entering a fight: added, for the whole fight, to what the fighter's level gives of their ".to_owned()]} else {Vec::new()}),
+            Stat::XpGain=>("How fast a person gains experience.".into(),vec![format!("experience: every award is multiplied by this stat, a won encounter's and the {} for a place first reached alike",tuning.discovery_xp)]),
+            Stat::ProficiencyGain(id)=>(format!("How fast practice at {} turns into proficiency.",named(id)),
+                if is(id,SkillName::Combat) {vec![format!("practice: a won encounter teaches up to {} of what is left to learn of the skill, times this stat, while the skill is slotted",share(tuning.combat_skill_gain))]}
+                else if is(id,SkillName::Searching) {vec![format!("practice: an hour hunting or exploring teaches up to {} of what is left to learn of the skill, times this stat, while the skill is slotted",share(tuning.searching_skill_gain))]}
+                else if is(id,SkillName::Smithing) {vec![format!("practice: a repair teaches {} of what is left to learn of the skill, and a try at an upgrade as much for each plus tried, {} over when it succeeds, times this stat, while the skill is slotted",share(tuning.smithing_skill_gain),count(tuning.smithing_success_gain_multiplier,"time"))]}
+                else {Vec::new()}),
+            Stat::FamilyGain(id)=>(format!("How fast fighting with weapons of the {} type turns into proficiency with them.",content.weapon_types[id.index()].title.to_lowercase()),
+                match bridge {Some(bridge) if self.saved.world.links.family_types.contains(&Some(id))=>vec![format!("practice in a fight: each action resolved with such a weapon teaches {} of what is left to learn of its family, times this stat",percent(i64::from(bridge.use_gain)))],_=>Vec::new()}),
+            Stat::Carry=>("How much a person can carry.".into(),vec![format!("carrying: each point is {} more kinds of thing in the pack than the ordinary {STACK_KINDS}, never fewer than {MIN_STACK_KINDS} nor more than {MAX_STACK_KINDS}",tuning.carry_kinds_per_point)]),
+            Stat::BeliefCapacity=>("How many beliefs a person can hold.".into(),vec![format!("remembering: each point is {} more beliefs than the ordinary {}, never more than {MAX_BELIEFS}",tuning.belief_capacity_step,tuning.belief_limit)]),
+            Stat::Haggle=>("How well a person bargains with a vendor.".into(),vec![format!("vendors: each point takes {} off what a vendor charges them and adds as much to what it pays them",share(tuning.haggle_step))]),
+            Stat::Reach(id)=>(format!("How far proficiency at {} reaches in what it can find or make.",named(id)),if is(id,SkillName::Searching) {vec!["exploring: proficiency, from 0 to 1000, is multiplied by this stat (to 1000 at most) before a hidden way is looked for. The chance of finding one is 100%, more by a tenth of a percent for each point of that and less by as much for each point of the hidden place's difficulty".to_owned()]} else {Vec::new()}),
+            Stat::Yield(id)=>(format!("How much comes of what {} finds or makes.",named(id)),Vec::new()),
+            Stat::Enjoys(id)=>(format!("How much more {} eases a person.",content.pastimes[id.index()].title.to_lowercase()),Vec::new()),
+            Stat::EnjoysFood(group)=>(format!("How much more a dish of {} pleases a person.",readable(group.name())),Vec::new()),
+            Stat::AlcoholTolerance=>("How much drink it takes for a person to be drunk.".into(),Vec::new()),
+        };
+        let mut readers:Vec<Prose>=readers.into_iter().map(Prose::new).collect();
+        // The attribute a fight stat moves is a term of the fight rules, and is linked as one.
+        if let (Stat::Fight(attribute),Some(line))=(stat,readers.first_mut())&&let Some(rule)=self.fight_attribute(attribute) {*line=std::mem::take(line).then(self.rule(rule));}
+        (what,readers)
+    }
+    /// Whether any rule reads a person stat under this run's packs.
+    pub(super) fn stat_is_read(&self,stat:Stat)->bool {!self.stat_rules(stat).1.is_empty()}
+    /// A change to a person stat as a figure beside the stat's name: "fatigue rate -2%".
+    fn stat_change(&self,modifier:&ModifierDef)->Prose {self.the(Term::PersonStat(modifier.stat)).say(format!(" {}",stat_amount(modifier)))}
+    /// Everything in the pack that changes a person stat: each trait and condition with a
+    /// modifier on it, and by how much.
+    fn stat_changers(&self,stat:Stat)->Prose {
+        let content=&self.saved.content;
+        let by=|modifiers:&[ModifierDef],term:Term,step:&str|modifiers.iter().filter(|modifier|modifier.stat==stat).map(|modifier|self.the(term).say(format!(" {}{}",stat_amount(modifier),if modifier.per_level {format!(" per {step}")} else {String::new()}))).collect::<Vec<_>>();
+        cut(content.traits.iter().flat_map(|def|by(&def.modifiers,Term::Trait(def.id),"level")).chain(content.conditions.iter().flat_map(|def|by(&def.modifiers,Term::Condition(def.id),"grade"))))
+    }
+
+    /// One of the pack's named curves, where the pack has it.
+    fn curve(&self,name:CurveName)->Option<&'a Curve> {let content=&self.saved.content;content.runtime.curve(name).map(|id|&content.curves[id.index()].curve)}
+    /// The rules of the code that read a temperament axis: each a labelled line with the
+    /// numbers this run's packs give it. `low` and `high` are the words for the two ends,
+    /// which stand at 0% and 100% along the axis. No pack says what the code does with an
+    /// axis, so this table is kept by hand; what the pack itself weighs an axis by is
+    /// derived beside it, in `axis_weights`.
+    fn axis_rules(&self,axis:TraitName,low:&str,high:&str)->Vec<(&'static str,Prose)> {
+        let (tuning,bridge)=(&self.saved.content.tuning,self.pack().bridge.as_ref());
+        let ends=|at_low:String,at_high:String|format!("{at_low} at the {low} end, {at_high} at the {high} end");
+        let needed=format!("a proposal is taken up when all it is worth comes to {} or more",tuning.proposal_threshold);
+        let worth=|points:i64|if points==0 {"nothing".to_owned()} else {points.to_string()};
+        let mut rows:Vec<(&'static str,Prose)>=Vec::new();
+        let mut row=|label:&'static str,text:String|rows.push((label,Prose::new(text)));
+        match axis {
+            TraitName::Boldness=>{
+                if let Some(curve)=self.curve(CurveName::PolicyPotionByBoldness) {row("Draughts",format!("drinks a draught in a fight once below a share of their health: {}",ends(percent(i64::from(curve.eval(0))),percent(i64::from(curve.eval(1000))))));}
+                if let Some(curve)=self.curve(CurveName::PolicyRetreatByBoldness) {
+                    row("Breaking off",format!("turns back after an encounter once anyone with them is below a share of their health: {}{}",ends(percent(i64::from(curve.eval(0))),percent(i64::from(curve.eval(1000)))),bridge.map_or(String::new(),|bridge|if bridge.flee_share==1000 {"; leaves a fight already joined at the same share".to_owned()} else {format!("; leaves a fight already joined at {} of that",percent(i64::from(bridge.flee_share)))})));
+                }
+                if let Some(curve)=self.curve(CurveName::RiskLevelsByBoldness) {
+                    let weighed=self.weighing_inputs(&[Input::BelievedFrontierDangerMinusRiskTolerance,Input::BelievedTrainingDangerMinusRiskTolerance]);
+                    row("Danger accepted",format!("will not hunt, explore or travel where enemies are believed more than so many levels above their own, and leaves a group bound there: {}{}",stepped(curve,|levels|count(levels,"level")),if weighed.is_empty() {String::new()} else {format!(". The same limit is weighed by these ways of working: {weighed}")}));
+                }
+                let weighed=self.weighing_inputs(&[Input::BelievedZoneDangerMinusRiskTolerance]);
+                if !weighed.is_empty() {row("Hunting grounds",format!("in weighing a known hunting ground, every 10% along the axis cancels one level of believed danger above their own. Weighed by: {weighed}"));}
+                row("Raid sign-ups",format!("a call to join a raid is worth less by {}; {needed}",ends(worth(1000),worth(0))));
+                rows.extend(self.offers_requiring(Requirement::Bold));
+            },
+            TraitName::Ambition=>{
+                row("Raid sign-ups",format!("a call to join a raid is worth {}; {needed}",ends(worth(0),worth(1000))));
+                if tuning.last_attack_envy_divisor>0 {row("Last blow",format!("warmth toward whoever took the last blow on a floor boss falls by {}",ends("nothing".into(),count(mul_div(1000,1,i64::from(tuning.last_attack_envy_divisor)),"point"))));}
+            },
+            TraitName::Curiosity=>{},
+            TraitName::Greed=>{
+                if let Some(curve)=self.curve(CurveName::ProposalCommercialByGreed) {row("Trades",format!("an exchange, commission or escort offered to them is worth more by {}; {needed}",ends(worth(i64::from(curve.eval(0))),worth(i64::from(curve.eval(1000))))));}
+                row("Parting with facts",format!("a fact given away in an exchange counts as costing them a share of its price: {}",ends(percent(0),percent(1000))));
+                if let Some(curve)=self.curve(CurveName::PolicyShareByGreed) {
+                    let said=stepped(curve,|mode|match mode {0=>"anything".to_owned(),1=>"facts kept at secrecy under 30%".to_owned(),_=>"only reputations and deaths".to_owned()});
+                    row("Tavern talk",format!("what they will tell of what they know: {said}{}",if tuning.gossip_facts==0 {". Tavern talk passes on no facts under this pack, so nothing comes of this yet"} else {""}));
+                }
+            },
+            TraitName::Longing=>{},
+            TraitName::Loyalty=>{
+                let fades=|at:i64|match mul_div(i64::from(tuning.relationship_trust_decay),1000-at,1000) {0=>"nothing".to_owned(),points=>format!("{} a day",count(points,"point"))};
+                let weight=i64::from(tuning.obligation_loyalty_weight);
+                row("Promises",format!("keeping a commitment is worth {}, and more by {}, against whatever else they could be doing",tuning.obligation_base,ends(worth(0),worth(weight))));
+                row("Staying with a group",format!("staying with a party headed elsewhere than their own plan is worth more by {}",ends(worth(0),worth(weight))));
+                row("Trust earned and lost",format!("trust gained from what someone does is {}; trust lost is {}",ends("the rule's amount".into(),"twice it".into()),ends("the rule's amount".into(),"nothing".into())));
+                row("Trust fading",format!("trust in someone not met that day fades by {}",ends(fades(0),fades(1000))));
+                rows.extend(self.offers_requiring(Requirement::Loyal));
+            },
+            TraitName::Sociability=>{
+                if let Some(curve)=self.curve(CurveName::PolicyTalkBySociability) {row("Company",format!("how many people they talk with at one tavern sitting: {}",stepped(curve,|partners|partners.to_string())));}
+                row("Invitations",format!("an offer of friendship, a party or a meeting is worth {}; {needed}",ends(worth(0),worth(1000))));
             },
         }
+        rows
+    }
+    /// The offers a person makes only when far enough along an axis: those the pack requires it of.
+    fn offers_requiring(&self,requirement:Requirement)->Option<(&'static str,Prose)> {
+        let content=&self.saved.content;
+        let names:Vec<Prose>=content.storylets.iter().filter(|def|{let known=content.runtime.storylet(def.id);known.requires.contains(&requirement)||known.roles.iter().any(|role|role.requires.contains(&requirement))}).map(|def|Prose::new(readable(&def.name))).collect();
+        (!names.is_empty()).then(||("Offers made",Prose::new(format!("only from {} along the axis: ",percent(i64::from(content.tuning.offer_trait_threshold)))).then(cut(names))))
+    }
+    /// The ways of working that weigh a consideration reading one of `inputs`, by name.
+    fn weighing_inputs(&self,inputs:&[Input])->String {
+        let content=&self.saved.content;
+        let read=|id:a2_base::ids::ConsiderationId|inputs.contains(&content.runtime.input(id));
+        cut(content.methods.iter().filter(|method|method.considerations.iter().any(|weighed|read(weighed.consideration))).map(|method|Prose::new(readable(&method.name)))).text
+    }
+    /// What the pack weighs a temperament axis by: every consideration whose input is the
+    /// axis, with the careers, ways of working and offers that count it, for or against,
+    /// and those it closes to anyone standing where its curve gives nothing.
+    fn axis_weights(&self,axis:TraitId,low:&str,high:&str)->Vec<(&'static str,Prose)> {
+        let (content,tuning)=(&self.saved.content,&self.saved.content.tuning);
+        let about:Vec<&ConsiderationDef>=content.considerations.iter().filter(|consideration|content.runtime.input(consideration.id)==Input::Trait&&consideration.argument==Some(ConsiderationArgument::Trait(axis))).collect();
+        // `users` gives who counts a consideration, or only who is gated by it.
+        let row=|users:&dyn Fn(&ConsiderationDef,bool)->Vec<Prose>,margin:String|{
+            let mut clauses:Vec<Prose>=Vec::new();
+            for consideration in &about {
+                let curve=&content.curves[consideration.curve.index()].curve;
+                let (at_low,at_high)=(curve.eval(0),curve.eval(1000));
+                let most=mul_div(i64::from(consideration.weight),i64::from(at_low.max(at_high)),1000);
+                let counting=users(consideration,false);
+                if !counting.is_empty()&&most!=0 {clauses.push(Prose::new(if at_high>=at_low {"toward "} else {"against "}).then(cut(counting)).say(format!(", up to {most:+} at the {} end",if at_high>=at_low {high} else {low})));}
+                let gated=users(consideration,true);
+                if !gated.is_empty() {clauses.push(Prose::new(format!("open only {}: ",open_where(curve))).then(cut(gated)));}
+            }
+            if clauses.is_empty() {Prose::default()} else {Prose::join(clauses,"; ").say(margin)}
+        };
+        let counts=|weighed:&[a2_content::WeightedConsideration],consideration:&ConsiderationDef,gated:bool|weighed.iter().any(|known|known.consideration==consideration.id&&(known.gate||!gated));
+        [("Careers",row(&|consideration,gated|content.careers.iter().filter(|career|counts(&career.considerations,consideration,gated)).map(|career|self.the(Term::Career(career.id))).collect(),format!(". A career is left for one scoring {} higher at {} reviews running",tuning.career_margin,tuning.career_reviews))),
+         ("Ways of working",row(&|consideration,gated|content.methods.iter().filter(|method|counts(&method.considerations,consideration,gated)).map(|method|Prose::new(readable(&method.name))).collect(),format!(". Work in hand is dropped for work scoring {} higher",tuning.method_margin))),
+         ("Offers weighed",row(&|consideration,gated|content.storylets.iter().filter(|offer|counts(&offer.considerations,consideration,gated)).map(|offer|Prose::new(readable(&offer.name))).collect(),String::new()))]
+            .into_iter().filter(|(_,value)|!value.is_empty()).collect()
+    }
+    /// Every line that tells what reads a temperament axis: the code's, then the pack's.
+    fn axis_readers(&self,def:&TraitDef)->Vec<(&'static str,Prose)> {
+        let content=&self.saved.content;
+        let end=|names:&[String],plain:&str|names.last().cloned().unwrap_or_else(||plain.to_owned());
+        let (low,high)=(end(&def.low,"low"),end(&def.levels,"high"));
+        let mut rows=TraitName::ALL.iter().copied().find(|name|content.runtime.trait_kind(*name)==Some(def.id)).map_or_else(Vec::new,|name|self.axis_rules(name,&low,&high));
+        rows.extend(self.axis_weights(def.id,&low,&high));
+        rows
+    }
+    /// A temperament axis: where its ends stand, what reads it and what moves it.
+    fn axis(&self,def:&TraitDef)->Explained {
+        let content=&self.saved.content;
+        let rows=self.axis_readers(def);
+        let moved=content.drift.iter().flat_map(|rule|rule.changes.iter().filter(|(changed,_)|*changed==def.id).map(move |(_,amount)|format!("{} {}",readable(&rule.name),signed_percent(i64::from(*amount))))).collect::<Vec<_>>().join(" · ");
+        let ends=match (def.low.last(),def.levels.last()) {(Some(low),Some(high))=>format!(" from {low} (0%) to {high} (100%)"),_=>String::new()};
+        let read=if rows.is_empty() {"Nothing reads this yet.".to_owned()} else {format!("A person's own decisions read it, for: {}.",rows.iter().map(|(label,_)|label.to_lowercase()).collect::<Vec<_>>().join(", "))};
+        let mut told=Explained::new(character::family_words(def.family).0,def.title.clone(),Prose::new(format!("A temperament axis{ends}. {read}")))
+            .fact("Toward one end",level_words(&def.low)).fact("Toward the other",level_words(&def.levels))
+            .fact("Levels",self.the(Term::Scale(self.scale(ScaleName::TemperamentLevel).def.id)).say(": how far from the middle each level begins"));
+        for (label,value) in rows {told=told.fact(label,value);}
+        told.fact("Moved by",Prose::new(moved)).fact("Described as",Prose::new(&def.describe))
+    }
+    /// Temperament as a rule: how many axes, how a value is set, read and moved.
+    fn temperament(&self)->Explained {
+        let (content,tuning)=(&self.saved.content,&self.saved.content.tuning);
+        let axes:Vec<&TraitDef>=content.traits.iter().filter(|def|def.family==TraitFamily::Temperament).collect();
+        let unread:Vec<Term>=axes.iter().filter(|def|self.axis_readers(def).is_empty()).map(|def|Term::Trait(def.id)).collect();
+        let named=self.scale(ScaleName::TemperamentLevel).def.rungs.first().map_or(String::new(),|rung|format!(" It is called by its axis's word once it stands {} from the middle, at a level from {} to {}.",percent(i64::from(rung.at)),scales::numeral(1),scales::numeral(5)));
+        let ranges:Vec<(u16,u16,u16)>=content.population.trait_ranges.iter().map(|&(_,least,usual,most)|(least,usual,most)).collect();
+        let drawn=match ranges.first() {
+            Some(&(least,usual,most)) if ranges.iter().all(|range|*range==(least,usual,most))=>format!("each axis is drawn on arrival between {} and {}, most often near {}",percent(i64::from(least)),percent(i64::from(most)),percent(i64::from(usual))),
+            Some(_)=>"each axis is drawn on arrival from its own range in the pack".to_owned(),
+            None=>String::new(),
+        };
+        let authored=if content.cast.iter().any(|member|!member.temperament.is_empty()) {"; an authored person stands where their author put them"} else {""};
+        let summary=Prose::new(format!("A value from 0% to 100% on each of {}, which that person's own decisions read: each axis says which, with the numbers.{named}",match axes.len() {1=>"one axis".to_owned(),many=>format!("{many} axes")}));
+        Explained::new("",proper_name(word_name(Word::Temperament)),summary).fact("Axes",self.list(axes.iter().map(|def|Term::Trait(def.id))))
+            .fact("Set",Prose::new(if drawn.is_empty() {String::new()} else {format!("{drawn}{authored}")}))
+            .fact("Drift",Prose::new(format!("what happens to a person moves an axis by a fixed amount, listed under “Moved by” in its entry, never more than {} from where it began; a week's drift past {} is told in their life",percent(i64::from(tuning.trait_drift_limit)),percent(i64::from(tuning.trait_drift_significance)))))
+            .fact("Unread",if unread.is_empty() {Prose::default()} else {self.list(unread).say(": nothing reads this yet")})
+    }
+
+    /// What holding a sheet trait changes, as figures beside each stat's name, and which
+    /// of those changes no rule reads. What the code leaves unread of a knack and of a
+    /// fear is no stat's to say, and is worded here.
+    fn trait_summary(&self,def:&TraitDef)->Prose {
+        let one=character::family_words(def.family).0.to_lowercase();
+        let one=if matches!(def.family,TraitFamily::Appetite|TraitFamily::Keeping|TraitFamily::Lifestyle) {format!("{one} trait")} else {one};
+        let about=match &def.about {
+            TraitAbout::Nothing=>Prose::default(),
+            TraitAbout::Weapon(kind)=>Prose::new(" for the ").name(Term::WeaponType(*kind),self.term_label(Term::WeaponType(*kind)).to_lowercase()),
+            TraitAbout::Skill(skill)=>Prose::new(" for ").then(self.the(Term::Skill(*skill))),
+            TraitAbout::Knack(node)=>Prose::new(format!(" for {}",self.knack_techniques(node))),
+            TraitAbout::Feared(feared)=>Prose::new(format!(" of {}",feared.what)),
+        };
+        let changes=|per_level:bool|Prose::join(def.modifiers.iter().filter(|modifier|modifier.per_level==per_level).map(|modifier|self.stat_change(modifier)),", ");
+        let (levelled,flat)=(changes(true),changes(false));
+        let mut summary=Prose::new(format!("{} {one}",if one.starts_with(['a','e','i','o','u']) {"An"} else {"A"})).then(about).say(".");
+        if let TraitAbout::Feared(feared)=&def.about {summary=summary.say(" ").then(self.fear_in_play(feared));}
+        if !levelled.is_empty() {summary=summary.say(" For each level held: ").then(levelled).say(".");}
+        if !flat.is_empty() {summary=summary.say(" At any level: ").then(flat).say(".");}
+        if def.modifiers.is_empty()&&!matches!(def.about,TraitAbout::Knack(_)|TraitAbout::Feared(_)) {summary=summary.say(" It changes none of a person's stats.");}
+        if def.family==TraitFamily::Knack {summary=summary.say(" In a fight, ").then(self.knack_in_a_fight(def));}
+        let mut unread:Vec<Stat>=Vec::new();
+        for modifier in &def.modifiers {if !self.stat_is_read(modifier.stat)&&!unread.contains(&modifier.stat) {unread.push(modifier.stat);}}
+        if !unread.is_empty() {
+            let all=def.modifiers.iter().all(|modifier|unread.contains(&modifier.stat))&&!matches!(def.about,TraitAbout::Knack(_)|TraitAbout::Feared(_));
+            summary=summary.say(" Nothing reads ").then(Prose::join(unread.iter().map(|stat|self.the(Term::PersonStat(*stat)))," or ")).say(if all {" yet, so holding it changes nothing in play."} else {" yet."});
+        }
+        summary
+    }
+    /// The techniques a knack is for: the tags its build node changes the techniques of.
+    fn knack_techniques(&self,node:&str)->String {
+        self.pack().spec_nodes.iter().find(|spec|spec.name==node).map_or_else(||readable(node),|spec|{let mut tags:Vec<String>=spec.tunes.iter().map(|tune|self.tag(tune.tag)).collect();tags.dedup();tags.join(" and ")})
+    }
+    /// What a knack does in a fight: its holder fights with the build node of its name
+    /// at the level the knack is held, and this is what that node changes.
+    fn knack_in_a_fight(&self,def:&TraitDef)->Prose {
+        let pack=self.pack();
+        let TraitAbout::Knack(named)=&def.about else {return Prose::default();};
+        let Some(node)=pack.spec_nodes.iter().find(|node|node.name==*named) else {return Prose::new("the fight rules define nothing under this knack's name, so it changes nothing.");};
+        // What a node changes of one tag's techniques under one condition is said together.
+        let mut groups:Vec<(&Tune,Vec<String>)>=Vec::new();
+        for tune in &node.tunes {
+            let amount=match tune.what {
+                Tuned::Accuracy=>format!("{:+} accuracy",tune.amount),Tuned::Guard=>format!("{:+} guard",tune.amount),Tuned::Evasion=>format!("{:+} evasion",tune.amount),
+                Tuned::Power=>format!("{} of the weapon's power",signed_percent(i64::from(tune.amount))),Tuned::Toll=>format!("{} to what a guard held with it costs",signed_percent(i64::from(tune.amount))),
+                Tuned::Startup=>format!("{} to the time it takes to begin",signed_percent(i64::from(tune.amount))),
+            };
+            match groups.iter_mut().find(|(first,_)|first.tag==tune.tag&&first.when==tune.when&&first.per_level==tune.per_level) {Some((_,amounts))=>amounts.push(amount),None=>groups.push((tune,vec![amount]))}
+        }
+        let tunes=Prose::join(groups.into_iter().map(|(tune,amounts)|{
+            let said=Prose::new(format!("{} techniques get {}{}",self.tag(tune.tag),amounts.join(", "),if tune.per_level {" for each level held"} else {""}));
+            if tune.when==Predicate::True {said} else {said.say(", when ").then(self.predicate(&tune.when))}
+        }),"; ");
+        Prose::new("its holder's ").then(tunes).say(". It teaches no technique: with a weapon that has none of that kind it changes nothing.")
+    }
+    /// What holding a fear does: what sets it off, what a fight begun that way puts on
+    /// its holder, and how much more dangerous the places it is of seem to them.
+    fn fear_in_play(&self,feared:&FearedDef)->Prose {
+        let (content,pack)=(&self.saved.content,self.pack());
+        let kind=|kind:&LocationKind|match kind {LocationKind::Town=>"a town",LocationKind::Village=>"a village",LocationKind::Field=>"open country",LocationKind::Labyrinth=>"the labyrinth",LocationKind::Boss=>"a boss room"};
+        let met:Vec<String>=feared.creatures.iter().map(|tag|format!("against any {}",readable(tag))).chain(feared.places.iter().map(|place|format!("in {}",kind(place)))).collect();
+        if met.is_empty() {return Prose::new("Nothing this world holds sets it off, so in play it only gives points back.");}
+        let mut said=match content.fighting.afraid {
+            Some(afraid)=>{
+                let mut said=Prose::new(format!("A fight begun {} puts its holder into it ",met.join(" or "))).then(self.the(Term::Condition(afraid))).say(" at the grade of the fear's level, a stack for each grade");
+                if let Some(status)=self.saved.world.links.conditions.get(afraid.index()).copied().flatten() {
+                    let def=&pack.statuses[status.index()];
+                    if !def.modifiers.is_empty() {said=said.say(": ").then(self.modifiers(&def.modifiers));}
+                }
+                said.say(".")
+            }
+            None=>Prose::new(format!("This pack names no condition for fear, so a fight begun {} is fought as any other.",met.join(" or "))),
+        };
+        let per_level=content.fighting.feared_danger_per_level;
+        if per_level>0&&!feared.places.is_empty() {
+            said=said.say(format!(" When its holder weighs where to hunt or which way to go, {} counts as {} more dangerous than they believe it for each level of the fear.",feared.places.iter().map(kind).collect::<Vec<_>>().join(" and "),count(i32::from(per_level),"level")));
+        }
+        said
+    }
+    /// A family of sheet traits as a rule: what holding one does in play, what it costs
+    /// and how it is dealt, with the numbers of this run's pack. What the code does with
+    /// a family beyond its traits' stat changes is worded by hand in each arm.
+    fn family(&self,family:TraitFamily)->Explained {
+        let (saved,content)=(self.saved,&self.saved.content);let (population,tuning)=(&content.population,&content.tuning);
+        let members:Vec<&TraitDef>=content.traits.iter().filter(|def|def.family==family).collect();
+        let one=character::family_words(family).0.to_lowercase();
+        let levels=format!("at a level from {} to {}",scales::numeral(1),scales::numeral(5));
+        let steps=LEVEL_COST.iter().map(i32::to_string).collect::<Vec<_>>().join(", ");
+        let weights=match (members.iter().map(|def|def.weight.unsigned_abs()).min(),members.iter().map(|def|def.weight.unsigned_abs()).max()) {
+            (Some(least),Some(most)) if least==most=>format!(". Every one in this pack weighs {least}"),(Some(least),Some(most))=>format!(". This pack's weigh {least} to {most}"),_=>String::new(),
+        };
+        let budget=population.sheet_budget;
+        let mut changed:Vec<Stat>=Vec::new();
+        for modifier in members.iter().flat_map(|def|&def.modifiers) {if !changed.contains(&modifier.stat) {changed.push(modifier.stat);}}
+        let unread:Vec<Stat>=changed.iter().copied().filter(|stat|!self.stat_is_read(*stat)).collect();
+        let stats=|stats:&[Stat]|cut(stats.iter().map(|stat|self.the(Term::PersonStat(*stat))));
+        // A family whose every change is to a stat no rule reads does nothing in play.
+        let nothing=||Prose::new(" Nothing reads this yet: ").then(match changed.len() {
+            0=>Prose::new(format!("this pack's {one} traits change none of a person's stats")),
+            1=>Prose::new(format!("the only stat this pack's {one} traits change is ")).then(stats(&changed)).say(", which no rule reads"),
+            _=>Prose::new(format!("the only stats this pack's {one} traits change are ")).then(stats(&changed)).say(", which no rule reads"),
+        });
+        let acts="It changes one or more of the person's stats by a fixed amount for each level held, listed under “What it does” in its own entry; each stat's entry names the rule that reads it.";
+        let purchase=|wanted:Purchase|{let total:i64=population.buys.iter().map(|(_,share)|i64::from(*share)).sum();population.buys.iter().find(|(purchase,_)|*purchase==wanted).filter(|_|total>0).map(|(_,share)|percent(mul_div(i64::from(*share),1000,total)))};
+        let bought=matches!(family,TraitFamily::Gift|TraitFamily::Aptitude|TraitFamily::Knack|TraitFamily::Appetite|TraitFamily::Keeping);
+        let mut dealt=match (family,purchase(Purchase::New(family))) {
+            (TraitFamily::Flaw|TraitFamily::Fear,_)=>format!("a sheet takes a first flaw or fear {chance} of the time and after one a second {chance} of the time, each drawn evenly from both families and held at level {} {} of the time, else at {}",scales::numeral(2),percent(i64::from(population.flaw_level_two)),scales::numeral(1),chance=percent(i64::from(population.flaw_chance))),
+            (_,Some(share)) if bought=>format!("the points left after a background, a weapon aptitude and any flaws go one purchase at a time: a new {one} {share} of the time while one can be afforded{}",purchase(Purchase::Raise).map_or(String::new(),|raise|format!(", one more level of something held {raise}"))),
+            _=>String::new(),
+        };
+        let mut told=match family {
+            TraitFamily::Temperament=>unreachable!("temperament is values on axes, not a family of sheet traits"),
+            TraitFamily::Gift=>Explained::new("","",Prose::new(format!("A trait bought for a character sheet {levels}. {acts} It never changes after arrival."))),
+            TraitFamily::Flaw=>Explained::new("","",Prose::new(format!("A trait taken on a character sheet {levels}, for points back. {acts} It never changes after arrival."))),
+            TraitFamily::Fear=>{
+                let afraid=content.fighting.afraid.map_or_else(||Prose::new("This pack names no condition for fear, so meeting what is feared changes nothing in a fight."),|afraid|Prose::new("A fight that begins against a creature the fear is of, or in a place it is of, puts its holder into that fight ").then(self.the(Term::Condition(afraid))).say(" at the grade of the fear's level, the deepest fear counting where two apply."));
+                let per_level=content.fighting.feared_danger_per_level;
+                let danger=if per_level==0 {String::new()} else {format!(" A place a fear is of counts as {} more dangerous than its holder believes it for each level of the fear, when they weigh where to hunt and which way to go.",count(i32::from(per_level),"level"))};
+                Explained::new("","",Prose::new(format!("A flaw about one thing, which its entry names, taken on a character sheet {levels} for points back. ")).then(afraid).say(danger))
+            },
+            TraitFamily::Aptitude=>{
+                let gains:Vec<i64>=members.iter().flat_map(|def|&def.modifiers).filter(|modifier|matches!(modifier.stat,Stat::FamilyGain(_)|Stat::ProficiencyGain(_))&&modifier.per_level).map(|modifier|i64::from(modifier.amount)).collect();
+                let faster=match (gains.iter().min(),gains.iter().max()) {(Some(least),Some(most)) if least==most=>format!(" Each level makes practice with it turn into proficiency {} faster.",percent(*least)),(Some(least),Some(most))=>format!(" Each level makes practice with it turn into proficiency {} to {} faster.",percent(*least),percent(*most)),_=>String::new()};
+                // Which weapon a person arrives with is read off their sheet when they are made,
+                // and decisions about weapons afterwards read the same type off it.
+                let types=&population.weapon_types;let total:i64=types.iter().map(|(_,share)|i64::from(*share)).sum();
+                let common=types.iter().max_by_key(|(kind,share)|(*share,std::cmp::Reverse(*kind))).filter(|_|total>0).map_or(String::new(),|(kind,share)|format!(", most often for the {} ({})",content.weapon_types[kind.index()].title.to_lowercase(),percent(mul_div(i64::from(*share),1000,total))));
+                dealt=format!("a sheet whose background brought no weapon aptitude is first dealt one at level {}, by the population's shares{common}{}",scales::numeral(1),if dealt.is_empty() {String::new()} else {format!(". Then {dealt}")});
+                Explained::new("","",Prose::new(format!("A trait bought for a character sheet {levels}, for one kind of weapon or one skill.{faster} The highest weapon aptitude on a sheet is the person's weapon type: it decides the weapon they arrive with and the kind they keep to.")))
+                    .fact("Arrives with",Prose::new("the practice weapon of the type of their highest weapon aptitude; between equal aptitudes the type more arrivals are dealt, then the one the pack defines first. With no weapon aptitude: ").then(self.the(Ref::Kind(population.weapon))))
+                    .fact("Keeps to it",Prose::new(format!("wields and shops for a weapon of their own type first, and takes up one of another type only when its attack is more than {} higher",percent(i64::from(tuning.weapon_type_margin)))))
+            },
+            TraitFamily::Knack=>Explained::new("","",Prose::new(format!("A trait bought for a character sheet {levels}, for one kind of technique of the fight; a sheet holds one at most. Its holder uses every technique of that kind with better numbers, by a fixed amount for each level held, given in the knack's own entry. It teaches no technique: with a weapon that has none of that kind it changes nothing."))),
+            TraitFamily::Appetite|TraitFamily::Keeping=>{
+                let summary=Prose::new(format!("A trait bought for a character sheet {levels}."));
+                Explained::new("","",if unread.len()==changed.len() {summary.then(nothing()).say(". In play it only costs points.")} else {summary.say(format!(" {acts}")).say(if family==TraitFamily::Appetite {" No rule of eating or drinking reads it."} else {""})})
+            },
+            // Nothing in the code gives a person a lifestyle or takes one away.
+            TraitFamily::Lifestyle=>Explained::new("","",Prose::new(format!("A trait earned by how a person lives and not bought: it costs nothing and is no part of the sheet they arrive with. Nothing reads this yet: no rule gives anyone one, and this pack defines {}.",if members.is_empty() {"none".to_owned()} else {members.len().to_string()}))),
+        };
+        told.title=proper_name(word_name(Word::of_family(family)));
+        if members.is_empty() {return told;}
+        let holders=saved.world.players.iter().filter(|player|player.sheet.traits.iter().any(|(kind,_)|content.traits[kind.index()].family==family)).count();
+        let price=format!("its weight × {steps} points in all for levels {} to {}",scales::numeral(1),scales::numeral(5));
+        told.fact("Price",Prose::new(if bought {format!("{price}, from the {budget} a sheet is built from{weights}. What a background comes with is free")} else {String::new()}))
+            .fact("Gives back",Prose::new(if matches!(family,TraitFamily::Flaw|TraitFamily::Fear) {format!("{price}, to spend on the rest of the sheet{weights}. A sheet is given back {} at most, of the {budget} it is built from",count(a2_content::sheet::refund_cap(content,budget),"point"))} else {String::new()}))
+            .fact("Dealt",Prose::new(dealt))
+            .fact("Changes",stats(&changed))
+            .fact("Unread",if unread.is_empty()||unread.len()==changed.len() {Prose::default()} else {stats(&unread).say(if unread.len()==1 {": nothing reads this yet"} else {": nothing reads these yet"})})
+            .fact("Held by",Prose::new(format!("{holders} of {} players in this run hold at least one",saved.world.players.len())))
+    }
+}
+
+/// The words for a trait's levels: one for each from I to V, or one that serves them all.
+fn level_words(names:&[String])->Prose {
+    Prose::new(match names {
+        [name]=>format!("{name} at every level, {} to {}",scales::numeral(1),scales::numeral(5)),
+        names=>names.iter().zip(1..=5u8).map(|(name,level)|format!("{} {name}",scales::numeral(level))).collect::<Vec<_>>().join(" · "),
+    })
+}
+/// Whether a flat change to a stat is so many points of it. Every other stat is a pace
+/// kept in thousandths of the ordinary one, where a flat amount is a share like any other.
+fn counted_in_points(stat:Stat)->bool {matches!(stat,Stat::Persuasion|Stat::LeisureNeed|Stat::ComfortNeed|Stat::Carry|Stat::BeliefCapacity|Stat::Haggle|Stat::ShakenAt|Stat::Fight(_))}
+/// A change to a person stat as a signed figure: points where the stat is counted in them, else a percentage.
+fn stat_amount(modifier:&ModifierDef)->String {
+    if modifier.kind==ModifierKind::Flat&&counted_in_points(modifier.stat) {format!("{:+}",modifier.amount)} else {signed_percent(i64::from(modifier.amount))}
+}
+/// What a curve read along an axis gives, where its whole-number result changes: "0 below
+/// 30.1%, 1 from 30.1%, 2 from 70%". The axis runs from 0% to 100%.
+fn stepped(curve:&Curve,said:impl Fn(i32)->String)->String {
+    let mut steps:Vec<(i32,i32)>=Vec::new();
+    for at in 0..=1000 {let value=curve.eval(at);if steps.last().is_none_or(|(_,last)|*last!=value) {steps.push((at,value));}}
+    let next=steps.get(1).map(|(at,_)|*at);
+    steps.iter().map(|&(at,value)|match (at,next) {
+        (0,Some(next))=>format!("{} below {} along the axis",said(value),percent(i64::from(next))),(0,None)=>format!("{} anywhere along the axis",said(value)),
+        (1000,_)=>format!("{} at 100% alone",said(value)),_=>format!("{} from {}",said(value),percent(i64::from(at))),
+    }).collect::<Vec<_>>().join(", ")
+}
+/// Where along an axis a gating curve lets someone through: wherever it gives anything but zero.
+fn open_where(curve:&Curve)->String {
+    let open=|at:&i32|curve.eval(*at)!=0;
+    match ((0..=1000).find(open),(0..=1000).rev().find(open)) {
+        (Some(0),Some(1000))=>"anywhere along the axis".into(),(Some(from),Some(1000))=>format!("from {} along the axis",percent(i64::from(from))),
+        (Some(0),Some(to))=>format!("up to {} along the axis",percent(i64::from(to))),(Some(from),Some(to))=>format!("from {} to {} along the axis",percent(i64::from(from)),percent(i64::from(to))),
+        _=>"nowhere along the axis".into(),
     }
 }
 
