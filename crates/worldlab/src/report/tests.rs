@@ -581,7 +581,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
     let (pack,text)=battle();
     let (mut weighty,mut kept,mut fights,mut told_deaths)=(0u64,0u64,0usize,0usize);
     let (mut recalled,mut recallable,mut lines)=(0u64,0u64,0usize);
-    let (mut clauses,mut tallies)=(0usize,0usize);
+    let (mut figures,mut between)=(0usize,0usize);
     let mut kinds=BTreeSet::new();let mut missed=std::collections::BTreeMap::new();
     for seed in [1,2] {
         let world=corpus(seed).clone();
@@ -635,11 +635,15 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
             let shown:i64=told.split("data-damage=\"").skip(1).map(|rest|rest.split('"').next().unwrap().parse::<i64>().unwrap()).sum();
             let counted:i64=super::fight::tally(pack,fight,&outcome).iter().map(|row|row.taken).sum();
             assert_eq!(shown,counted,"{label}: the blow by blow shows {shown} damage and the summary counts {counted}");
-            clauses+=told.matches("class=\"outcome clause\"").count();tallies+=told.matches("class=\"outcome\"").count();
-            // A blow's clause continues its sentence: it stands before the sentence's full stop and after what was struck.
-            for clause in told.split("<span class=\"outcome clause\"").skip(1) {
-                let text=clause.split("</span>.").next().unwrap();
-                assert!(clause.contains("</span>.")&&unlinked(text).contains(" damage"),"{label}: a clause ends its sentence: {clause}");
+            // Nothing is hung after a sentence: a blow's figure stands inside the sentence that tells the blow.
+            assert!(!told.contains("class=\"tag")&&!told.contains("class=\"outcome"),"{label}: something trails a sentence");
+            for line in told.split("<span class=\"line\">").skip(1) {
+                let line=&line[..["</span></summary>","</span></div>"].iter().filter_map(|close|line.find(close)).min().unwrap()];
+                let said=unlinked(line);
+                assert!(said.ends_with(['.','!','?','"']),"{label}: `{said}` does not end as a sentence");
+                let here=line.matches("class=\"damage-value\" data-damage=").count();
+                if here>0 {assert!(said.contains(" damage"),"{label}: a figure without its damage: {said}");}
+                if line.contains(" damage between blows.") {between+=here;} else {figures+=here;}
             }
             fights+=1;
         }
@@ -650,7 +654,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
     assert!(kinds.len()>=bounds::BEAT_KINDS,"only {} beat kinds across {fights} kept fights",kinds.len());
     assert!(recalled*1000>=recallable*bounds::CALLBACK_SHARE,"only {recalled} of {recallable} summaries recall anything from before the fight");
     assert!(lines>0,"no story shape in {fights} kept fights weighed enough to enter a life");
-    assert!(clauses>10&&tallies>10,"blows say what they did, in their sentence ({clauses}) or after it ({tallies})");
+    assert!(figures>50&&figures>between,"blows say what they took in their own sentence ({figures}); only what no blow took is said between them ({between})");
 }
 #[test]
 fn a_kept_fights_every_entity_is_a_link_in_each_tier_and_in_the_calculation() {
@@ -815,7 +819,7 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     let style=include_str!("style.css");
     assert!(style.contains(".damage-value { color: var(--bad); }")&&style.contains(".healing-value { color: var(--good); }")&&style.contains(".damage-value[data-emphasis=\"extreme\"], .healing-value[data-emphasis=\"extreme\"] { font-weight: 800; text-shadow:"),"high damage and healing are bold; extreme values glow");
     let (_,full,calculations)=panels(sheet);
-    let mentioned=|term:Term|{let key=Ref::Term(term).key();full.contains(&format!("<a data-term=\"{key}\" href=\"#{key}\">")).then_some(key)};
+    let mentioned=|term:Term|{let key=Ref::Term(term).key();full.contains(&format!("<a data-term=\"{key}\" href=\"#{key}\"")).then_some(key)};
     assert!(calculations.contains("class=\"damage-value\""),"opened calculation traces color and tier the actual vitality loss");
     // A status the fight put on someone and the telling names.
     let (status,key)=outcome.log.events.iter().find_map(|event|match event.kind {EventKind::StatusApplied {status,..}=>mentioned(Term::Rule(Rule::Status(status))).map(|key|(status,key)),_=>None}).expect("the log names a status");
@@ -827,8 +831,13 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     }
     if !def.periodic.is_empty() {assert!(text.contains(&format!("Every {} tick",def.interval)),"{text}");}
     assert!(text.contains("<dt>Caused by</dt>"),"what causes {}: {text}",def.name);
-    // Authored prose often tells a thing in other words; the step then names it beside the sentence.
-    assert!(full.contains("<span class=\"tag about\"><a data-term=\""),"what a step tells of without naming is named beside it");
+    // Authored prose often tells a status in other words; those words are then its link, and nothing is hung beside the sentence.
+    assert!(!full.contains("class=\"tag"),"no step carries a tag after its sentence");
+    let reworded=outcome.log.events.iter().filter_map(|event|match event.kind {EventKind::StatusApplied {status,..}=>Some(status),_=>None}).any(|status|{
+        let (key,name)=(Ref::Term(Term::Rule(Rule::Status(status))).key(),ctx.term_label(Term::Rule(Rule::Status(status))));
+        full.split(&format!("<a data-term=\"{key}\" href=\"#{key}\">")).skip(1).any(|rest|rest.split("</a>").next().unwrap()!=name)
+    });
+    assert!(reworded,"a status told in other words is linked from the words that tell it");
     // A wound a blow left.
     let (wound,key)=outcome.log.events.iter().find_map(|event|match event.kind {EventKind::WoundCreated {kind,..}=>mentioned(Term::Rule(Rule::Wound(kind))).map(|key|(kind,key)),_=>None}).expect("the log names a wound");
     let (def,text)=(&pack.wounds[wound.index()],entry_text(&library,&key));
@@ -838,6 +847,9 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     // A technique someone struck with.
     let (ability,key)=outcome.log.events.iter().find_map(|event|match event.kind {EventKind::AttackResolved {ability,..} if !pack.abilities[ability.index()].telegraph.is_empty()=>mentioned(Term::Rule(Rule::Ability(ability))).map(|key|(ability,key)),_=>None}).expect("the log names a technique with a tell");
     let (def,text)=(&pack.abilities[ability.index()],entry_text(&library,&key));
+    // Wherever it is named and on its own sheet, a technique says where it stands.
+    let standing=format!(" data-standing=\"{}\"",saved.text.standing(pack,ability).name());
+    assert!(full.contains(&format!("<a data-term=\"{key}\" href=\"#{key}\"{standing}>"))&&sheet_in(&library,&key).contains(&standing)&&text.contains("<dt>Standing</dt>"),"{key} carries its standing: {text}");
     assert!(text.contains(&format!("{} tick",def.startup))&&text.contains(&format!("{} tick",def.recovery)),"its timings: {text}");
     for (gauge,cost) in &def.costs {assert!(text.contains(&format!("{cost} {}",pack.gauges[gauge.index()].name.replace('-'," "))),"what it costs: {text}");}
     for tell in &def.telegraph {assert!(text.contains(&format!("at tick {}: {}",tell.at,pack.cues[tell.cue.index()].name.replace('-'," "))),"what it looks like: {text}");}
@@ -927,7 +939,9 @@ fn the_codex_explains_everything_the_packs_define_and_every_word_of_its_own() {
     for term in &terms {
         let link=ctx.mention(*term);let key=Ref::Term(*term).key();
         assert!(key.contains('-'),"{key}: a term's key cannot be an entity's");
-        assert!(link.starts_with(&format!("<a data-term=\"{key}\" href=\"#{key}\">"))&&!link.contains("><"),"{key} is mentioned under a name: {link}");
+        // A technique's link also says where it stands; no other term's link says anything but its key.
+        let standing=match term {Term::Rule(a2_analysis::told::Rule::Ability(ability))=>format!(" data-standing=\"{}\"",saved.text.standing(&saved.battle,*ability).name()),_=>String::new()};
+        assert!(link.starts_with(&format!("<a data-term=\"{key}\" href=\"#{key}\"{standing}>"))&&!link.contains("><"),"{key} is mentioned under a name: {link}");
     }
     let library=ctx.library();
     for key in &keys {

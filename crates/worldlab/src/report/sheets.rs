@@ -203,8 +203,17 @@ impl<'a> Ctx<'a> {
             Ref::Fight(id)=>format!("<a class=\"chip\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"battle\" data-result=\"{}\">{label}</a>",super::fight::result_name(self.fight(id).result).1),
             Ref::Work(id)=>format!("<a class=\"chip work\" href=\"#{key}\" data-ref=\"{key}\" data-kind=\"work\" data-field=\"{}\">{label}</a>",self.work_field(id)),
             // A term is mentioned far more often than anything else, so its link carries the
-            // key and nothing more: the key's first word is what the stylesheet tints it by.
-            Ref::Term(_)=>format!("<a data-term=\"{key}\" href=\"#{key}\"{}>{label}</a>",note.map_or(String::new(),|note|format!(" data-note=\"{}\"",escape(note)))),
+            // key and little more: the key's first word is what the stylesheet tints it by.
+            // A technique also says where it stands, so that a skill does not read like a plain cut.
+            Ref::Term(term)=>format!("<a data-term=\"{key}\" href=\"#{key}\"{}{}>{label}</a>",self.standing_attr(term),note.map_or(String::new(),|note|format!(" data-note=\"{}\"",escape(note)))),
+        }
+    }
+    /// The attribute a technique is marked by wherever it is named or explained: where it
+    /// stands among techniques. Nothing for any other term.
+    pub(super) fn standing_attr(&self,term:Term)->String {
+        match term {
+            Term::Rule(Rule::Ability(ability))=>format!(" data-standing=\"{}\"",self.saved.text.standing(&self.saved.battle,ability).name()),
+            _=>String::new(),
         }
     }
     /// What something is called when a passage has no words of its own for it.

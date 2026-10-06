@@ -149,18 +149,23 @@ battle {
         interrupt by="stagger"
     }
 
-    // The whirl: the long blade through everyone in reach.
-    ability "tsumujiguruma" tags="melee heavy area nodachi" {
+    // The whirl: the long blade through everyone in reach. It is the worst of him, and he has
+    // it in him twice: the blade turns for a long moment before it comes round, and when it
+    // has gone by he stands open behind it. A person pays for a weapon's last word in momentum;
+    // he keeps none, and what he pays is the three quarters of himself it takes to make him
+    // draw the long blade at all.
+    ability "tsumujiguruma" tags="melee heavy area nodachi ultimate" {
         intent "damage" "area"
-        phases startup=22 resolve=2 recovery=34
-        cost stamina=14
+        phases startup=26 resolve=2 recovery=40
+        cost stamina=20
         selector "enemy" shape="row(front)"
-        effect "damage" scale=2800 accuracy=0
+        effect "damage" scale=3400 accuracy=0
         telegraph at=0 cue="long-blade-low" specificity=1
-        telegraph at=8 cue="long-blade-turning" specificity=2
-        telegraph at=16 cue="long-blade-turning" specificity=3
+        telegraph at=9 cue="long-blade-turning" specificity=2
+        telegraph at=18 cue="long-blade-turning" specificity=3
         interrupt by="stagger"
-        cooldown 80
+        cooldown 120
+        charges 2
     }
 
     // The rising cut that lifts someone off their feet for what comes next.
@@ -380,6 +385,26 @@ text {
         text "{actor}'s tail hung dead behind it."
         text "Something in {actor}'s tail gave, and it dragged on the stone after that."
         text "{actor}'s tail would not answer it any more."
+    }
+
+    // His two moves that take a whole rank at once, each by how it comes: the tail low and
+    // from behind the axe, the long blade round the whole room.
+    phrase "sweep" when="ability=tail-sweep" {
+        text "{attacker}'s {ability} came round at knee height and {reached}."
+        text "{attacker} turned, and the {ability} {reached}."
+        text "{attacker}'s {ability} came round at knee height and {reached}. {missed} got over it."
+        text "{attacker} turned, and the {ability} {reached}. {missed} had seen the tail coil and stepped clear."
+        text "{attacker}'s {ability} came round at knee height and found nobody: {missed} got over it."
+        text "{attacker} turned, and the {ability} cut only air; {missed} had seen the tail coil and stepped clear."
+    }
+
+    phrase "sweep" when="ability=tsumujiguruma" {
+        text "{attacker} spun with the long blade out, and the {ability} {reached}."
+        text "{attacker}'s {ability} went round the whole room at chest height: it {reached}."
+        text "{attacker} spun with the long blade out, and the {ability} {reached}. {missed} dropped under it."
+        text "{attacker}'s {ability} went round the whole room at chest height: it {reached}. Only {missed} got out of its circle."
+        text "{attacker} spun with the long blade out, and the {ability} found no one: {missed} had dropped under it."
+        text "{attacker}'s {ability} went round the whole room at chest height and met nothing; {missed} had got out of its circle."
     }
 
     storylet "lord-called-his-guard" kind="observe" {
