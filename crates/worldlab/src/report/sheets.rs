@@ -267,6 +267,14 @@ impl<'a> Ctx<'a> {
             _=>String::new(),
         }
     }
+    /// A rule-status mention carries its authored status name for styling; keep it on the
+    /// one term template so calculation references can recover that same attribute.
+    pub(super) fn reference_status_attr(&self,term:Term)->String {
+        match term {
+            Term::Rule(Rule::Status(status))=>format!(" data-reference-status=\"{}\"",escape(&self.saved.battle.statuses[status.index()].name)),
+            _=>String::new(),
+        }
+    }
     /// What something is called when a passage has no words of its own for it.
     pub(super) fn label(&self,target:Ref)->String {
         let saved=self.saved;

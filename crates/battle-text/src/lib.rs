@@ -23,4 +23,5 @@ pub use mention::{Concept, Links, Marked, Mention, Plain, Span};
 pub use narrate::{Narration, Narrator, Sentence, Tier, narrate};
 pub use pack::NarrationPack;
 pub use reading::{Beat, Features, Reading, Source, Viewpoint};
+pub use sheet::DeferredLinks;
 pub use storylet::{Match, Matcher, Storylet};

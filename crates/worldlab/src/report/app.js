@@ -1,10 +1,25 @@
-// Reading interface for the world history. The page works as plain text
-// without this script; it adds the explanations: a tooltip on whatever is
-// hovered or focused, sheets that open as stacked dialogs, and the tabs that
-// show the history as it stood when each floor fell. Nothing here fetches or
-// computes history, and nothing here knows one kind of entry from another:
-// every mention names a key, and each tab's library holds one entry per key,
-// whether it is a player, a fight or the meaning of a word.
+// Expand shared report fragments, then add the explanations, sheets and tabs.
+// The report and this code are self-contained; nothing fetches or computes history.
+function expandFragments() {
+    const bank = document.getElementById('report-fragments');
+    if (!bank) return;
+    const fragments = Array.from(bank.content.children);
+    function expand(root) {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT);
+        const markers = [];
+        while (walker.nextNode()) if (/^f\d+$/.test(walker.currentNode.data)) markers.push(walker.currentNode);
+        for (const marker of markers) {
+            const fragment = fragments[Number(marker.data.slice(1))];
+            if (!fragment) throw new Error(`unknown report fragment ${marker.data}`);
+            marker.replaceWith(fragment.content.cloneNode(true));
+        }
+        for (const template of root.querySelectorAll('template')) expand(template.content);
+    }
+    expand(document);
+    bank.remove();
+}
+expandFragments();
+
 const page = document.getElementById('page');
 const tabLinks = Array.from(document.querySelectorAll('.floor-tabs [data-floor]'));
 const tabs = tabLinks.map(link => link.dataset.floor);
@@ -36,12 +51,36 @@ const addressOf = (tab, name) => (tab === lastTab ? name : name ? `${tab}/${name
 
 // Gives the mentions under `root` what only their tab knows: an address that
 // opens the entry in this tab, and for a player where they stand in it.
+function dressMention(mention, tab) {
+    const key = keyOf(mention);
+    mention.setAttribute('href', `#${addressOf(tab, key)}`);
+    const standing = mention.dataset.kind === 'player' ? standings.get(tab).get(key) : null;
+    if (standing) for (const name of ['tier', 'rank', 'medal']) if (standing[name]) mention.dataset[name] = standing[name];
+}
+
 function dress(root, tab) {
-    for (const mention of root.querySelectorAll(MENTION)) {
-        const key = keyOf(mention);
-        mention.setAttribute('href', `#${addressOf(tab, key)}`);
-        const standing = mention.dataset.kind === 'player' ? standings.get(tab).get(key) : null;
-        if (standing) for (const name of ['tier', 'rank', 'medal']) if (standing[name]) mention.dataset[name] = standing[name];
+    for (const mention of root.querySelectorAll(MENTION)) dressMention(mention, tab);
+}
+
+function hydrateDeferredReferences(hit) {
+    const markers = hit.querySelectorAll('m[data-deferred-ref]');
+    if (markers.length === 0) return;
+    const holder = document.createElement('template');
+    for (const marker of markers) {
+        const key = marker.dataset.deferredRef;
+        const entry = library.get(key);
+        if (!entry) throw new Error(`deferred reference ${key} has no sheet`);
+        const standing = key[0] === 'p' ? standings.get(currentTab).get(key) : null;
+        holder.innerHTML = deferredReferenceHtml(key, marker.textContent, {
+            rarity: entry.dataset.rarity,
+            standing,
+            shared: tabs.length > 1,
+            termStanding: entry.dataset.standing,
+            termStatus: entry.dataset.referenceStatus,
+        });
+        const mention = holder.content.firstElementChild;
+        marker.replaceWith(mention);
+        dressMention(mention, currentTab);
     }
 }
 const closeIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 3.5 9 9m0-9-9 9"/></svg>';
@@ -215,6 +254,10 @@ document.addEventListener('click', event => {
     // The close button, or a click on the dimmed surround outside the dialog.
     if (event.target.closest('.modal-close') || event.target.classList.contains('modal-layer')) closeTop();
 });
+document.addEventListener('toggle', event => {
+    const hit = event.target;
+    if (hit instanceof HTMLDetailsElement && hit.open && hit.matches('[data-battle-sheet] details.hit')) hydrateDeferredReferences(hit);
+}, true);
 document.addEventListener('keydown', event => {
     // Escape closes the topmost thing: a tooltip if one is up, else the topmost dialog.
     if (event.key === 'Escape') {

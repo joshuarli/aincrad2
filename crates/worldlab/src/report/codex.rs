@@ -251,7 +251,7 @@ impl<'a> Ctx<'a> {
         for (label,value) in &told.facts {facts=facts.add(label,self.prose(value));}
         let body=format!("<p class=\"lede\">{}</p>{}",self.prose(&told.summary),if told.facts.is_empty() {String::new()} else {facts.html("wide")});
         // A term's tooltip is its lede, which the page's script reads from the sheet.
-        Entry {kind:term.kind(),eyebrow:told.eyebrow,title:told.title,tip:String::new(),body,attrs:format!(" data-size=\"narrow\"{}",self.standing_attr(term))}
+        Entry {kind:term.kind(),eyebrow:told.eyebrow,title:told.title,tip:String::new(),body,attrs:format!(" data-size=\"narrow\"{}{}",self.standing_attr(term),self.reference_status_attr(term))}
     }
 
     fn rule(&self,rule:Rule)->Prose {self.the(rule)}

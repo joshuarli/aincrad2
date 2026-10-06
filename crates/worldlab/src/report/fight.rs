@@ -5,7 +5,7 @@ use a2_analysis::{fights,history,scales};
 use a2_analysis::told::Rule;
 use a2_base::fixed::mul_div;
 use a2_battle::{AbilityId,ActorId,Degree,Event,EventKind,GaugeId,LifeState,Log,Outcome,PartId,SideId,SpeciesId,StatusId,WoundId};
-use a2_battle_text::{Links,Mention,Reading,Source,Viewpoint};
+use a2_battle_text::{DeferredLinks,Links,Mention,Reading,Source,Viewpoint};
 use a2_content::runtime::ScaleName;
 use a2_sim::bridge::{FightRecord,FightResult};
 use super::codex::{Term,Word};
@@ -164,9 +164,24 @@ fn hp_bar(before:i32,after:i32,max:i32,label:&str)->String {
 /// fight knows of who and what it was about: a thing of the world opens its sheet, and a
 /// term of the rules opens its explanation.
 struct FightLinks<'c,'a> {ctx:&'c Ctx<'a>,fight:&'a FightRecord}
+impl FightLinks<'_,'_> {
+    fn target(&self,mention:Mention)->Option<Ref> {
+        fights::entity(&self.ctx.saved.world,self.fight,mention).map(Ref::from)
+    }
+}
 impl Links for FightLinks<'_,'_> {
     fn link(&self,mention:Mention,label:&str)->String {
-        match fights::entity(&self.ctx.saved.world,self.fight,mention) {Some(entity)=>self.ctx.mention_as(Ref::from(entity),label),None=>escape(label)}
+        match self.target(mention) {Some(target)=>self.ctx.mention_as(target,label),None=>escape(label)}
+    }
+}
+impl DeferredLinks for FightLinks<'_,'_> {
+    fn deferred_reference(&self,mention:Mention)->Option<String> {
+        let target=self.target(mention)?;
+        match target {
+            Ref::Term(Term::Rule(Rule::Status(_)|Rule::Ability(_)))=>Some(self.ctx.key(target)),
+            Ref::Term(_)=>None,
+            _=>Some(self.ctx.key(target)),
+        }
     }
 }
 
@@ -285,6 +300,13 @@ impl<'a> Ctx<'a> {
     /// An encounter the run kept: how it came out for everyone, who went in and as what,
     /// then the fight itself, told from the record by resolving it again.
     pub(super) fn fight_sheet(&self,fight:&'a FightRecord)->Entry {
+        self.fight_sheet_with(fight,true)
+    }
+    #[cfg(test)]
+    pub(super) fn legacy_fight_sheet(&self,fight:&'a FightRecord)->Entry {
+        self.fight_sheet_with(fight,false)
+    }
+    fn fight_sheet_with(&self,fight:&'a FightRecord,deferred:bool)->Entry {
         let saved=self.saved;let pack=&saved.battle;
         let links=FightLinks {ctx:self,fight};
         let outcome=fights::replay(pack,fight);
@@ -320,7 +342,8 @@ impl<'a> Ctx<'a> {
         body.push_str("<h3>The fight, as told</h3>");
         let dossier=fights::dossier(&saved.world,&saved.content,fight);
         let reading=Reading::new(Source {pack,text:&saved.text,setup:&fight.setup,dossier:&dossier,log:&outcome.log,trace:outcome.trace.as_ref()});
-        body.push_str(&a2_battle_text::sheet::sheet(&reading,Viewpoint::Omniscient,&links));
+        if deferred {body.push_str(&a2_battle_text::sheet::sheet_deferred(&reading,Viewpoint::Omniscient,&links));}
+        else {body.push_str(&a2_battle_text::sheet::sheet(&reading,Viewpoint::Omniscient,&links));}
         let tip=format!("{} · {}",proper_name(&saved.content.locations[fight.location.index()].name),fighters(fight.players.len()));
         Entry {kind:"battle",eyebrow:format!("{} · day {}",label(saved,fight),fight.time.day()),title:self.fight_enemy(fight),tip,body,
             attrs:format!(" data-size=\"wide\" data-result=\"{}\"",result_name(fight.result).1)}
