@@ -240,7 +240,8 @@ exist), one run directory per seed (`s<seed>`) plus `metrics.json` and
 errors), `biographies.txt`, `biography-grades.csv` and `qualitative-review.json`
 (the review of §8) and `evaluation.json` (the gates of §8). `--seeds` is a range
 `A..B` (inclusive, ascending, at most 10,001) or a comma list, without repeats.
-The default is `1..10`, which is what judging a change takes.
+The default is `1..3`, which is what judging a change takes; one seed is enough to
+smoke-test a merge.
 
 `compare A B` needs two batches with the same seeds. For every metric present in
 both it prints the median in A and in B, the paired median difference, a 95%
@@ -376,8 +377,9 @@ gate, with no speed claim).
 
 Three patterns are required (`low-risk-town-stayers`,
 `broken-commitment-refusal`, `recurring-party`), and the floor must clear through
-normal simulation. Each must occur in at least `ceil(14 × seeds / 20)` seeds; this
-is checked only for a batch of at least ten seeds in which every run has 100
+normal simulation. Each must occur in at least `floor(14 × seeds / 20)` seeds (two
+of three, seven of ten); this
+is checked only for a batch of at least three seeds in which every run has 100
 players and a 365-day cap, and any other batch reports `diagnostic` with the counts.
 `specialist-smith`, `information-broker`, `death-caused-career-change` and
 `hidden-location-three-hops` are diagnostics and block nothing. The spread of

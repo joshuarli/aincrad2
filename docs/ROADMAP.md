@@ -23,18 +23,17 @@ and return with the observer, below.
 
 ## The plan
 
-Four campaigns, in this order. Each has its own document, its own milestones and its
+Five campaigns, in this order. Each has its own document, its own milestones and its
 own exit. A campaign that fails its exit sends work *inward* (a better simulation),
 never *outward* (more content).
 
 ```
-performance ──► enrichment ──► the frontier ──► ten floors ──► (the observer, society, the game)
-   PERF.md       ENRICHMENT.md    FRONTIER.md      below
+performance ──► enrichment ──► story ──► the frontier ──► ten floors ──► (the observer, society, the game)
+   PERF.md       ENRICHMENT.md   STORY.md   FRONTIER.md      below
 ```
 
-Between the second and the third the owner reads the HTML history of an enriched
-first floor. That review is a stopping point: the third campaign begins after it and
-may be changed by it.
+After the second the owner reads the HTML history of an enriched first floor. That
+review is a stopping point: what follows begins after it and may be changed by it.
 
 ### 1. Performance
 
@@ -80,9 +79,34 @@ lives more distinct than before; nothing added is left without two measured effe
 on things that already existed. E0 to E3 (primitives, the sheet, the cast, making)
 stand as a release on their own.
 
-### 3. The frontier: three floors, and the people who clear them together
+### 3. Story: recognising what happened
 
-**Why third.** Enrichment deepens one life at a time. What stays thin is what several
+**Why third.** Enrichment adds dozens of things a person can do, and the chronicle
+still cannot say what the second actor of an event is, or what caused most events.
+The frontier's roles, guild histories and story shapes all need that said, and so
+does a journal a person plays from.
+
+**What.** [STORY.md](STORY.md), milestones S0 to S3: a schema on every chronicle
+kind (named roles, typed fields) with every recorded event checked against it; an
+audit and repair of what the chronicle records as each event's cause; story shapes
+written in content as patterns over typed events, in a runtime crate the simulation
+does not depend on, with `explain` and `why-not`; the six existing detectors
+migrated and their Rust deleted; then enrichment's eight story shapes and its
+epithets authored without new Rust. Offer storylets are not touched.
+
+**Order.** It follows enrichment and the owner's review. Its first milestone, S0
+(schemas and causes), comes before the browser game, planned separately, whose
+journal needs named roles. S1 to S3 come before the frontier, which authors its own
+eight shapes in the language as it builds what they recognise.
+
+**Exit.** The plan's own: no kind without a schema and none that nothing records;
+one definition of cause, used by `why`, biographies and patterns; the migrated
+detectors recognise the same casts; a new story shape is a content change with a
+fixture and no Rust; behaviour metrics unchanged throughout.
+
+### 4. The frontier: three floors, and the people who clear them together
+
+**Why fourth.** Enrichment deepens one life at a time. What stays thin is what several
 people do together over weeks, and there is no time for it: floor 1 clears on day 18
 to 49 (median about 22) and the run ends there. Enrichment reports honestly where a
 gate could not be met for want of time; this campaign's first milestone is what lifts
@@ -115,14 +139,14 @@ guild histories pass a biography-style review; the hundred-biography review grad
 lives more shaped by relationships than at the end of enrichment. F0 stands as a
 release on its own.
 
-### 4. Ten floors
+### 5. Ten floors
 
-**Why fourth.** Floors 4 to 10 exist as content: zones, creatures, bosses and gear
+**Why fifth.** Floors 4 to 10 exist as content: zones, creatures, bosses and gear
 are in the tree, compile, fight and are narrated. They are not built into the world,
-not calibrated, and mostly written from one template. The third campaign builds the
-machinery for a world of several floors and proves it on three.
+not calibrated, and mostly written from one template. The frontier campaign builds
+the machinery for a world of several floors and proves it on three.
 
-**What it takes** (to be planned in full when the third campaign ends):
+**What it takes** (to be planned in full when the frontier campaign ends):
 
 - **Calibration, floor by floor.** Each floor's creatures, field boss and boss are
   tuned with `battlelab sweep` against parties of that floor's levels, then judged by
@@ -135,7 +159,7 @@ machinery for a world of several floors and proves it on three.
 - **Growth past level twenty.** A fifth skill slot, weapon tiers, what a tenth-floor
   smith can make that a third-floor one cannot.
 - **More people, longer runs.** People thin out over ten floors, and ten clears are
-  more than a year. Population and run length are set from what the third campaign
+  more than a year. Population and run length are set from what the frontier campaign
   measured; the history report has to stay readable at several times the events.
 - **Bosses that are not Illfang.** Seven more, each with phases, a wrong story about
   it that people come to believe, and a part worth breaking.
@@ -282,8 +306,9 @@ the metrics).
 - **DSL v2.** If the corpus of KDL methods, considerations and storylets shows
   that data definitions are straining, design a real language from that
   evidence ([content-cardinal.md §9](mvp/content-cardinal.md#9-when-to-design-a-real-dsl)).
-  Storylets (roles, joins, temporal predicates) are the most likely first
-  candidate.
+  Recognition is planned already, as patterns in KDL ([STORY.md](STORY.md)); what
+  waits here is cognition's logic (offers, methods, considerations) and a syntax of
+  its own, each only on evidence.
 - **Scale.** 2,000–10,000 players (canon is 10,000). Deterministic parallel
   decision passes on native if profiling demands (decide in parallel against a
   frozen view, apply serially by ID); browser stays single-threaded or uses a

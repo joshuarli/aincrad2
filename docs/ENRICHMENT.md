@@ -1244,9 +1244,10 @@ below that needs months of someone's life may be unreachable; where that is so t
 milestone records the gate as unmet for want of time and the next campaign's first
 milestone measures it again. No number is tuned to force such a gate.
 
-Each milestone ends with tests green, a ten-seed `worldlab batch` compared against
-the one before it, and the boss still cleared in at least 8 of 10 worlds. Ten seeds is
-the size of every batch in this plan. Primitives
+Each milestone ends with tests green, a three-seed `worldlab batch` compared against
+the one before it, and the boss still cleared in every one of the three. Three seeds is
+the size of every batch in this plan; a gate below that says "most worlds" means two
+of the three. Primitives
 first; then the sheet, which everything reads; then the cast, which is cheap once the
 sheet exists and the best way to see whether sheets work; then making, because the
 table and the cup are recipes; then the larder; then a roof to put it all under; then
@@ -1264,7 +1265,15 @@ leisure, which needs every place the others built.
 | **E7** | **A door that locks** | the ladder, named dwellings, rent and eviction, storage with a limit that chests and shelves raise, stations, furnishing and comfort, households, heirs and estate sales | by day 30 most of the living have an address and a tenth share one; every named place on the floor is held in most worlds; an eviction, an inheritance and an estate sale each appear in at least 5 of 10; someone adds storage to a home in most worlds |
 | **E8** | **Leisure and nerve** | the stress table and its upper states, pastimes, freshness and company, weather, the calendar, outings and sparring, lifestyle traits, the longing axis if taken | nine people in ten have a pastime they return to; time shaken falls for people who have one against those who do not; lifestyle traits appear in most biographies; the front is no slower than before the campaign |
 | **EA** | **The apothecary** | remedies that differ in kind (quick and slow draughts, bandage, antidote, tonic, nerve draught) and field tools (smoke pot, net, fire flask, venom phial) as made things, each a world item with its counterpart in a fight; salve, poultice and sleeping draught as conditions; their recipes, grades and the keys the best ask for; the pack (one limit on everything carried and not worn, bulk included; the rest kept in a home's store) and the belt within it; packing for a trip by the believed danger of the place, its length and company; when each fighting style uses each thing; draught-sickness. Built after E3 to E8, on `make`, homes, the fight bridge and the styles | at least six kinds are used in fights in most worlds and the plain quick draught is under half of all uses; a bandage or an antidote is used on what it treats in most worlds; most of what is used was made by a person; four different belts are each carried by a tenth of the living; people carry more remedies to a place they believe more dangerous, and a trip ends on a full pack in most worlds; people with a home keep more than their pack holds and people without one sell or leave what they cannot carry; deaths per world do not rise |
-| **E9** | **Telling and tuning** | chronicle kinds with templates and weights; biography chapters (a home, a craft, a habit, a household); observe storylets (drowning grief, the cook everyone waits for, the angler's secret, the feast before the raid, the drunk promise kept, the book nobody would sell, the empty chest, the room that fell vacant); epithets; codex entries; card kinds and the second pack prompt; the economy pass; docs | the hundred-biography review grades lives more distinct than before the campaign; "shaped by material conditions" rises; all hard gates pass |
+| **E9** | **Telling and tuning** | chronicle kinds with templates and weights; biography chapters (a home, a craft, a habit, a household); codex entries; card kinds and the second pack prompt; the economy pass; docs | the biography review grades lives more distinct than before the campaign; "shaped by material conditions" rises; all hard gates pass |
+
+The eight story shapes this campaign first planned for E9 (drowning grief, the cook
+everyone waits for, the angler's secret, the feast before the raid, the drunk promise
+kept, the book nobody would sell, the empty chest, the room that fell vacant) and its
+epithets are not built here. They are written as story patterns in the campaign that
+follows ([STORY.md](STORY.md)), which gives recognition a language of its own; writing
+them first as Rust detectors would be writing them twice. E9 records the chronicle
+events those patterns will read.
 
 What can go wrong, and what watches for it:
 

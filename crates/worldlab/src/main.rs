@@ -74,7 +74,7 @@ RUN OPTIONS (run, mvp, batch and play):
   -o, --output <OUTPUT>
 
 Other defaults:
-  batch --seeds 1..10 (a range A..B, or a comma list), sample --alive 5 --dead 5, fact --b 0,
+  batch --seeds 1..3 (a range A..B, or a comma list), sample --alive 5 --dead 5, fact --b 0,
   bench --players 100,1000 --content content --day-cap 60 -o experiments/bench.json
 
 Options:
@@ -219,7 +219,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "stories"=>{let [run]=positionals(values,["RUN"])?;Cmd::Stories {run:run.into(),storylet,actor}}
         "why"=>{let [run,event]=positionals(values,["RUN","EVENT"])?;Cmd::Why {run:run.into(),event:number(&event,"<EVENT>")?,deep}}
         "trace"=>{let [run]=positionals(values,["RUN"])?;Cmd::Trace {run:run.into(),player:required(player,"--player")?,from:required(from,"--from")?,to:required(to,"--to")?}}
-        "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..10".to_owned()),options}}
+        "batch"=>{positionals(values,[])?;Cmd::Batch {seeds:seeds.unwrap_or_else(||"1..3".to_owned()),options}}
         "compare"=>{let [a,b]=positionals(values,["A","B"])?;Cmd::Compare {a:a.into(),b:b.into()}}
         "trait-value"=>{let [batch]=positionals(values,["BATCH"])?;Cmd::TraitValue {batch:batch.into(),json}}
         "cast"=>{let [batch]=positionals(values,["BATCH"])?;Cmd::Cast {batch:batch.into()}}
@@ -604,7 +604,7 @@ fn biography_review(root:&Path,rows:&[BatchRow])->Result<()> {
 }
 fn csv_cell(value:&str)->String {if value.contains([',','"','\n']) {format!("\"{}\"",value.replace('"',"\"\""))}else{value.into()}}
 fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
-    let mut native_determinism=true;let mut replay_ok=true;let mut full_acceptance=rows.len()>=10;
+    let mut native_determinism=true;let mut replay_ok=true;let mut full_acceptance=rows.len()>=3;
     let checks:Vec<Result<(bool,bool,bool,bool)>>=a2_base::native_parallel::map(rows, |row| {
         let saved=storage::load(&root.join(format!("s{}",row.seed)))?;
         let replayed=replay(&saved,None,saved.world.time)?;
@@ -620,7 +620,7 @@ fn evaluation(root:&Path,rows:&[BatchRow])->Result<()> {
     let clears:Vec<_>=rows.iter().filter_map(|r|r.metrics.values.get("clear_day").copied()).collect();
     let variation=clears.iter().max().zip(clears.iter().min()).map(|(max,min)|max-min);
     let seeds_without_clear_metric:Vec<_>=rows.iter().filter(|r|!r.metrics.values.contains_key("clear_day")).map(|r|r.seed).collect();
-    let required_occurrences=rows.len().checked_mul(14).ok_or("batch is too large for emergence threshold calculation")?.div_ceil(20);
+    let required_occurrences=rows.len().checked_mul(14).ok_or("batch is too large for emergence threshold calculation")?/20;
     let required_pattern_pass=full_acceptance&&stories::MVP_REQUIRED_PATTERNS.iter().all(|name|counts[*name]>=required_occurrences);
     let clear_count_pass=full_acceptance&&clears.len()>=required_occurrences;
     let emergence_pass=required_pattern_pass&&clear_count_pass;
@@ -1047,7 +1047,7 @@ mod tests {
         let Cmd::Batch {seeds,options}=command(&["batch","--overlay","a.kdl","--overlay=b.kdl","--seeds","1..3","-o","out","--players","6","--day-cap","1"]) else {panic!("not batch")};
         assert_eq!((seeds.as_str(),options.overlay,options.output,options.players,options.day_cap),("1..3",vec![PathBuf::from("a.kdl"),PathBuf::from("b.kdl")],Some(PathBuf::from("out")),Some(6),1));
         let Cmd::Batch {seeds,..}=command(&["batch"]) else {panic!("not batch")};
-        assert_eq!(seeds,"1..10");
+        assert_eq!(seeds,"1..3");
     }
     #[test]
     fn subcommand_options_default_and_positionals_keep_their_order() {

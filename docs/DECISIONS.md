@@ -986,3 +986,65 @@ home loses what they cannot carry.
 **Revisit when.** One belt is carried by most of the living, or a remedy is never
 used in a ten-seed batch.
 
+
+
+### D63 — Story shapes are patterns over typed chronicle events; offers stay in Rust
+
+**Decision.** Recognition gets a language and cognition does not, yet. A campaign,
+[STORY.md](STORY.md), sits after enrichment and the owner's review and before the
+frontier. Its first milestone (S0) gives every chronicle kind a schema of named
+roles and typed fields, checks every recorded event against it, and repairs what
+the chronicle records as each event's cause; it comes before the browser game,
+planned separately. Then observe storylets become patterns written in KDL and
+compiled into a pack of their own, so that a pattern can change without changing a
+world's fingerprint and the simulation never loads one: stages
+over typed events, three causal words that are never aliases (`after`, `because`,
+`directly-because`), keyed counts that latch, state read only through the events
+that changed it, and a binding rule that makes every pattern bounded or refuses it.
+The runtime is a crate of its own, `a2-story`, depending on `a2-base` alone; it
+rebuilds matches from a chronicle and ships with `explain` and `why-not`. The six
+detectors are migrated and their Rust and the observe-predicate registry deleted;
+`low-risk-town-stayers` becomes an analysis metric that gates as before.
+
+This supersedes, when built, the part of D8 that keeps all content logic in named
+Rust functions and the part of D17 that makes an observe storylet the name of a
+detector. D8 and D17 stand for offer storylets, methods, considerations and
+selectors. D17's event storylets stay unbuilt.
+
+The plan is a rewrite of a longer draft, cut after review. Not built, each with what
+would bring it back in STORY.md §11: offers in the language, a syntax and parser of
+its own, live threads, story composition, the director boundary, event storylets,
+visual and example-driven authoring, an incremental runtime, snapshot patterns and
+reads of present truth, byte-exact parity with the old detectors, a cost model at
+ten thousand players, and anything about a browser runtime.
+
+**Why.** D8 and D17 both named their own revisit condition, and content-cardinal §9
+named this one: recognition needs queries over the chronicle that a list of detector
+names cannot express. Enrichment's last milestone wants eight story shapes and
+epithets, the frontier eight more, and each is a new branch of one Rust function
+today. The prerequisite is not syntax. No kind says what its actors or its number
+mean, and the audit in STORY.md §7 found that an event's reasons are by default
+copied from its first actor's intention, which never names an event: the causal
+graph is eight hand-made edges and nearly every chain ends after one link. Schemas
+and causes pay outside the language, in biographies, the report and a journal.
+Offers are left alone because they are cognition: their helpers are shared with
+methods, considerations and selectors, and that is one decision for all of them.
+
+**Cost.** S0 changes what every event records, so every world hash and saved run
+changes, `SAVE_FORMAT` and `PACK_FORMAT` bump, and the event grows by a fact slot
+and a second number. It must not change what anyone decides, and a ten-seed batch
+holds it to that. `specialist-smith` changes meaning on purpose: it is recognised
+when the fifth customer is served and no longer asks what the person's career is
+when the run ends. `broken-commitment-refusal` does too: the audit found it in half
+of all lives because a meeting nobody came to is recorded as two broken promises and
+every remembered break is cited whether or not it decided the refusal; rewritten to
+one side breaking and the other refusing for the first time since, it is rare, and
+it leaves the required emergence checks for the diagnostic ones. Lifestyle traits and relationship roles have the shape of these
+patterns and feed back into the world; that third kind is named and not built, and
+the separate crate is what keeps it possible.
+
+**Revisit when.** A wanted pattern needs a construct that was cut (it returns with
+that pattern); S3's authors find the KDL unreadable (a syntax is designed from that
+corpus); recognition time on the frontier's longer runs is measured as a problem
+(the incremental runtime); or the decision to move cognition's logic into content is
+taken, which reopens offers.

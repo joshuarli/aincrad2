@@ -16,6 +16,15 @@ to emergent history without rewriting it. Code: `crates/sim/src/storylet.rs` (of
 Battle narration is a separate engine with the same three kinds and guardrails
 ([BATTLE.md §5](BATTLE.md#5-narration-battle-storylets)).
 
+> **Planned change.** [STORY.md](STORY.md) plans observe storylets as authored
+> patterns over typed chronicle events. When its milestones land it supersedes, here:
+> the observe rows of §2's anatomy table and the whole of *The observe storylets*
+> (the detector table, the anchor rule, the sampled representative); the observe
+> half of §3 (anchoring on a chronicle kind) and of §4 (detectors written in Rust,
+> the unbuilt temporal predicates); the last two paragraphs of §7; and the
+> `story-log.bin` and `stories` lines of §8. Offer storylets, §5 and §6 are not
+> touched by it. Nothing is superseded yet: this document describes what is built.
+
 ## 1. Where they sit
 
 Three kinds, because they have different powers and risks. The compiler accepts `offer` and `observe`.

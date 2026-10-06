@@ -116,8 +116,9 @@ acknowledgement step; judge them with `worldlab batch` and `worldlab compare`
 - `cargo xtask determinism` runs each determinism seed, and each battle scenario
   marked for it, twice in separate native processes and requires identical
   hashes. No hash is stored, so a failure always means real nondeterminism.
-- Behavior changes are judged with `worldlab batch` over ten seeds and
-  `worldlab compare`, not from one run and not from a pinned hash.
+- Behavior changes are judged with `worldlab batch` over three seeds (its default)
+  and `worldlab compare`, not from a pinned hash. One seed is enough to smoke-test
+  a merge; it judges nothing.
 
 ## Layout
 

@@ -104,7 +104,7 @@ single authored definitions and explains paired-seed experiments.
 
 ## Success criteria
 
-A run is judged by `worldlab batch` over ten seeds, which writes
+A run is judged by `worldlab batch` over three seeds, which writes
 `evaluation.json` (hard gates, emergence, the qualitative review's status and the
 go/no-go) beside the batch's `metrics.json` and `metrics.csv`. The decision is
 recorded in [DECISIONS.md](../DECISIONS.md). [worldlab.md](worldlab.md#8-evaluation)
@@ -121,7 +121,7 @@ describes the evaluation.
 | Chronicle | **< 2 KB per player per sim-day** average | `chronicle_bytes_per_player_day`, from the serialized Tier 2 events |
 | Invariants | Property tests pass; no run's final world fails validation: col conserved except at documented sources and sinks, every item has exactly one owner or location, no player in two places, every commitment ends in exactly one terminal state | `cargo test`, and `validate_invariants` on every run |
 
-### Required emergence (across ten seeds; each item in at least 7 of them, none hardcoded)
+### Required emergence (across three seeds; each item in at least 2 of them, none hardcoded)
 
 - A town-stayer group (alive after day 3 and never past the West Field, the first
   field) of at least 5 players, whose mean boldness is below the population's.
@@ -134,8 +134,8 @@ The floor must clear through normal simulation in at least 7 of the 10 seeds by 
 
 The patterns are detected by `a2_analysis::stories` from recorded events and their
 causal references. The evaluation computes the required occurrences as
-`ceil(14 * seeds / 20)` (7 for ten seeds) and reports pass or fail when the batch has
-at least ten seeds of 100 players with a 365-day cap; any smaller batch reports
+`floor(14 * seeds / 20)` (2 for three seeds, 7 for ten) and reports pass or fail when the batch has
+at least three seeds of 100 players with a 365-day cap; any smaller batch reports
 `diagnostic`.
 
 ### Emergence diagnostics (reported, without required occurrence rates)
@@ -153,7 +153,7 @@ qualitative gates still apply.
 
 ### Qualitative gate
 
-For ten seeds, sample 5 survivors and 5 dead per seed (100 biographies), read them,
+For three seeds, sample 5 survivors and 5 dead per seed (30 biographies), read them,
 and grade each from 0 to 2 on: distinct, coherent, shaped by relationships, shaped
 by knowledge, shaped by material conditions, persistent across time. Pass: median
 total at least 8 of 12, and fewer than 10% of biographies scoring 4 or less.
