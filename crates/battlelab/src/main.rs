@@ -40,7 +40,7 @@ Commands:
       Report the first event at which two saved runs diverge.
   bench <SCENARIO> [--fights <FIGHTS>]
       Time fights under each recorder. --fights defaults to 2000.
-  tournament [--seeds <SEEDS>] [--dashboard <HTML>] [--json]
+  tournament [--seeds <SEEDS>] [--only <TITLE>] [--dashboard <HTML>] [--json]
       Fight every weapon against every weapon and every doctrine against every doctrine; report
       who beats whom and whether anything beats nearly everything. --seeds is the number of
       seeds a pairing is fought over, each from both sides (default 150). --dashboard also
@@ -80,7 +80,7 @@ enum Cmd {
     Html { scenario: String, seed: u64, viewpoint: String, cell: usize, out: PathBuf },
     TraceDiff { a: PathBuf, b: PathBuf },
     Bench { scenario: String, fights: u64 },
-    Tournament { seeds: u32, dashboard: Option<PathBuf>, json: bool },
+    Tournament { seeds: u32, only: Option<String>, dashboard: Option<PathBuf>, json: bool },
     Check { full: bool, docs: bool, only: Option<String> },
 }
 
@@ -148,7 +148,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
             (Some("tournament"), Long("dashboard")) => dashboard = Some(path(&mut parser)?),
             (Some("check"), Long("full")) => full = true,
             (Some("check"), Long("docs")) => docs = true,
-            (Some("check"), Long("only")) => only = Some(text(&mut parser)?),
+            (Some("check" | "tournament"), Long("only")) => only = Some(text(&mut parser)?),
             (_, arg) => return Err(arg.unexpected().into()),
         }
     }
@@ -164,7 +164,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         "html" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Html { scenario, seed, viewpoint: viewpoint.unwrap_or_else(|| "omniscient".to_owned()), cell, out: required(out, "--out")? } }
         "trace-diff" => { let [a, b] = positionals(values, ["A", "B"])?; Cmd::TraceDiff { a: a.into(), b: b.into() } }
         "bench" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Bench { scenario, fights: fights.unwrap_or(2000) } }
-        "tournament" => { positionals(values, [])?; Cmd::Tournament { seeds: seed_count.unwrap_or(a2_battlelab::bounds::TOURNAMENT_SEEDS), dashboard, json } }
+        "tournament" => { positionals(values, [])?; Cmd::Tournament { seeds: seed_count.unwrap_or(a2_battlelab::bounds::TOURNAMENT_SEEDS), only, dashboard, json } }
         "check" => { positionals(values, [])?; Cmd::Check { full, docs, only } }
         other => unreachable!("{other} is in COMMANDS but has no case"),
     };
@@ -242,17 +242,22 @@ fn run(cli: Cli) -> Result<ExitCode> {
             let load = |path: &PathBuf| -> Result<a2_battle::Outcome> { serde_json::from_slice(&std::fs::read(path)?).map_err(Into::into) };
             println!("{}", diff::report(&load(&a)?.log, &load(&b)?.log));
         }
-        Cmd::Tournament { seeds, dashboard, json } => {
+        Cmd::Tournament { seeds, only, dashboard, json } => {
             let lab = Lab::load(&cli.sources)?;
-            let tables = a2_battlelab::tournament::standard(&lab, seeds).map_err(|error| error.to_string())?;
+            let tables = a2_battlelab::tournament::standard(&lab, seeds, only.as_deref()).map_err(|error| error.to_string())?;
             if json { println!("{}", serde_json::to_string_pretty(&tables)?); }
-            else { for table in &tables { print!("{}", a2_battlelab::tournament::report(table)); } }
+            else {
+                for table in &tables { print!("{}", a2_battlelab::tournament::report(table)); }
+                if only.as_deref().is_none_or(|wanted| "Knacks".contains(wanted)) { print!("{}", a2_battlelab::tournament::knack_report(&lab, a2_battlelab::bounds::KNACK_SEEDS)?); }
+            }
             if let Some(path) = dashboard {
                 if let Some(parent) = path.parent() { std::fs::create_dir_all(parent)?; }
                 std::fs::write(&path, a2_battlelab::tournament::dashboard(&tables, &a2_cardinal::battle::lint::budget_report(&lab.pack)))?;
                 println!("dashboard: {}", path.display());
             }
-            if tables.iter().any(|table| !table.dominant().is_empty()) { std::process::exit(1); }
+            let failures = a2_battlelab::tournament::failures(&tables);
+            for failure in &failures { eprintln!("FAIL {failure}"); }
+            if !failures.is_empty() { std::process::exit(1); }
         }
         Cmd::Bench { scenario, fights } => {
             let lab = Lab::load(&cli.sources)?;
@@ -290,8 +295,8 @@ mod tests {
         let Cmd::Run { scenario, seed, recorder, cell, out } = cli.cmd else { panic!("not run") };
         assert_eq!((scenario.as_str(), seed, recorder.as_str(), cell, out), ("duel-mirror", 1, "log", 0, None));
         assert_eq!((cli.sources.content, cli.sources.layer), (PathBuf::from("content"), PathBuf::from("tests/battle/content")));
-        let Cmd::Tournament { seeds, dashboard, json } = self::cli(&["tournament"]).cmd else { panic!("not tournament") };
-        assert_eq!((seeds, dashboard, json), (a2_battlelab::bounds::TOURNAMENT_SEEDS, None, false));
+        let Cmd::Tournament { seeds, only, dashboard, json } = self::cli(&["tournament"]).cmd else { panic!("not tournament") };
+        assert_eq!((seeds, only, dashboard, json), (a2_battlelab::bounds::TOURNAMENT_SEEDS, None, None, false));
     }
 
     #[test]

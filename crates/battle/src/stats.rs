@@ -22,6 +22,7 @@ enum From {
     Status(StatusId),
     Equipment(EquipmentId),
     Stance(StanceId),
+    Node(SpecNodeId),
 }
 
 impl Battle<'_> {
@@ -128,6 +129,14 @@ impl Battle<'_> {
         if let Some(stance) = fighter.stance {
             for modifier in &pack.stances[stance.index()].modifiers { out.push(Sourced { modifier: *modifier, amount: modifier.amount, from: From::Stance(stance) }); }
         }
+        for held in &fighter.nodes {
+            let def = &pack.spec_nodes[held.node.index()];
+            if !self.node_applies(actor, def) { continue; }
+            for modifier in &def.modifiers {
+                let amount = if modifier.per_stack { modifier.amount * i32::from(held.level) } else { modifier.amount };
+                out.push(Sourced { modifier: *modifier, amount, from: From::Node(held.node) });
+            }
+        }
         // Within a stacking category only the strongest contribution of each kind counts;
         // the earliest wins a tie so the result does not depend on later additions.
         let mut kept: Vec<Sourced> = Vec::with_capacity(out.len());
@@ -160,6 +169,7 @@ impl Battle<'_> {
             From::Status(status) => StatPart::Status(status, amount),
             From::Equipment(equipment) => StatPart::Equipment(equipment, amount),
             From::Stance(stance) => StatPart::Stance(stance, amount),
+            From::Node(node) => StatPart::Node(node, amount),
         };
         let mine = || modifiers.iter().filter(move |sourced| sourced.modifier.stat == stat);
         for sourced in mine().filter(|sourced| sourced.modifier.kind == ModKind::Flat) { value += sourced.amount; note(part_of(sourced.from, sourced.amount)); }
@@ -212,6 +222,59 @@ impl Battle<'_> {
             let def = &self.pack.equipment[gear.def.index()];
             match &def.kind { EquipKind::Weapon(weapon) if !def.natural => Some(self.proficiency(actor, weapon.family)), _ => None }
         }).unwrap_or(0)
+    }
+
+    /// Whether a node gives its holder anything right now: always, unless it asks for a
+    /// weapon family, and then only with a weapon of that family in a hand that can use it.
+    fn node_applies(&self, actor: usize, node: &SpecNodeDef) -> bool {
+        let Some(family) = node.requires_family else { return true; };
+        self.st.actors[actor].gear.iter().any(|gear| gear.usable && matches!(&self.pack.equipment[gear.def.index()].kind, EquipKind::Weapon(weapon) if weapon.family == family))
+    }
+
+    /// The technique a combatant is holding at this moment (a guard up, a dodge under
+    /// way): the action of a clock in its active phase.
+    pub(crate) fn holding(&self, actor: usize) -> Option<AbilityId> {
+        self.st.actors[actor].clocks.iter().find(|clock| clock.phase == crate::state::Phase::Active).and_then(|clock| clock.action).map(|action| action.ability)
+    }
+
+    /// What each node `actor` holds adds to `what` of its own use of `ability`: one entry
+    /// per node that adds anything. A node counts when the technique carries a tag the
+    /// node tunes, its family requirement is met and the tune's condition holds of the
+    /// holder now.
+    fn tunes(&self, actor: usize, ability: AbilityId, what: Tuned) -> impl Iterator<Item = (SpecNodeId, i32)> + '_ {
+        let pack = self.pack;
+        let tags = &pack.abilities[ability.index()].tags;
+        self.st.actors[actor].nodes.iter().filter_map(move |held| {
+            let def = &pack.spec_nodes[held.node.index()];
+            if !def.tunes.iter().any(|tune| tune.what == what && tags.contains(&tune.tag)) || !self.node_applies(actor, def) { return None; }
+            let amount: i32 = def.tunes.iter().filter(|tune| tune.what == what && tags.contains(&tune.tag))
+                .filter(|tune| matches!(tune.when, crate::expr::Predicate::True) || crate::expr::holds(&tune.when, &TruthLens { battle: self, who: actor, actor }))
+                .map(|tune| if tune.per_level { tune.amount * i32::from(held.level) } else { tune.amount }).sum();
+            (amount != 0).then_some((held.node, amount))
+        })
+    }
+
+    /// The sum of what the nodes `actor` holds add to `what` of `ability`; 0 for someone
+    /// who holds none, and for no technique.
+    pub(crate) fn tuned(&self, actor: usize, ability: Option<AbilityId>, what: Tuned) -> i32 {
+        let Some(ability) = ability else { return 0; };
+        if self.st.actors[actor].nodes.is_empty() { return 0; }
+        self.tunes(actor, ability, what).map(|(_, amount)| amount).sum()
+    }
+
+    /// Records, for the trace, each node's part in `tuned`.
+    pub(crate) fn note_tuned(&mut self, actor: usize, ability: Option<AbilityId>, what: Tuned, event: EventId) {
+        let Some(ability) = ability else { return; };
+        if !self.tracing() || self.st.actors[actor].nodes.is_empty() { return; }
+        let id = self.st.actors[actor].id;
+        let parts: Vec<(SpecNodeId, i32)> = self.tunes(actor, ability, what).collect();
+        for (node, amount) in parts { self.detail(event, crate::record::Detail::Tuned { actor: id, node, what, amount }); }
+    }
+
+    /// An authored duration of `ability` as its holder's nodes leave it.
+    pub(crate) fn tuned_ticks(&self, actor: usize, ability: AbilityId, what: Tuned, base: u32) -> u32 {
+        let shift = self.tuned(actor, Some(ability), what);
+        if shift == 0 { base } else { u32::try_from(pm(i32::try_from(base).expect("an authored duration fits"), (1000 + shift).max(0))).expect("a scaled duration is not negative") }
     }
 
     pub(crate) fn proficiency(&self, actor: usize, family: FamilyId) -> i32 {

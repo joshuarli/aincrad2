@@ -19,6 +19,8 @@ pub mod tell;
 pub mod tournament;
 
 #[cfg(test)]
+mod node_tests;
+#[cfg(test)]
 mod storylet_tests;
 #[cfg(test)]
 mod tests;

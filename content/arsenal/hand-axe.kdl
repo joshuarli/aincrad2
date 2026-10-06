@@ -19,16 +19,22 @@ battle {
         ability "splitter-step"
         ability "close-hew"
         ability "returning-bite"
+        ability "hand-axe-short-chop"
+        ability "hand-axe-hook"
+        ability "hand-axe-hook-chop"
+        ability "hand-axe-half-swing"
     }
 
     // The plain hand axe attack.
     ability "hand-axe-chop" tags="melee basic edged" {
         intent "damage" "single"
-        phases startup=10 resolve=2 recovery=18
+        phases startup=10 resolve=2 recovery=17
         cost stamina=6
         overdraw
         selector "enemy"
         effect "damage" scale=1050 accuracy=-2
+        telegraph at=0 cue="weapon-raised" specificity=1
+        telegraph at=6 cue="cut-committed" specificity=2
     }
 
     // A measured hand axe attack placed on a chosen body part.
@@ -53,15 +59,16 @@ battle {
     // Bearded Hook is a practised hand axe technique whose commitment becomes clear only late in the wind-up.
     ability "bearded-hook" tags="melee skill edged" {
         intent "damage" "single"
-        phases startup=13 resolve=2 recovery=23
+        phases startup=13 resolve=2 recovery=27
         cost stamina=13
         selector "enemy"
-        effect "damage" scale=1450 accuracy=2 {
+        effect "damage" scale=1550 accuracy=2 {
             on-hit {
                 effect "apply-status" "off-balance" ticks=36
             }
         }
         telegraph at=0 cue="hand-axe-side-cock" specificity=1
+        telegraph at=6 cue="cut-committed" specificity=2
         telegraph at=8 cue="bearded-hook-turn" specificity=3
         interrupt by="stagger"
         proficiency 260
@@ -80,6 +87,7 @@ battle {
             }
         }
         telegraph at=0 cue="hand-axe-side-cock" specificity=1
+        telegraph at=6 cue="cut-committed" specificity=2
         telegraph at=8 cue="splitter-step-drop" specificity=3
         interrupt by="stagger"
         proficiency 430
@@ -120,9 +128,61 @@ battle {
         proficiency 840
     }
 
+    // A chop from the elbow into a gap.
+    ability "hand-axe-short-chop" tags="melee counter riposte edged" {
+        intent "damage" "single"
+        phases startup=4 resolve=1 recovery=13
+        cost stamina=6
+        selector "enemy"
+        requires "opening(engaged)"
+        effect "damage" scale=800
+        telegraph at=0 cue="quick-answer" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The beard held out to hook a blow aside: it can wait for the blow, and the arm pays when it comes.
+    ability "hand-axe-hook" tags="defensive parry" {
+        intent "defense"
+        phases startup=1 active=8 recovery=4
+        cost stamina=4
+        effect "apply-status" "beating" ticks=8 who="actor"
+        telegraph at=0 cue="weapon-set" specificity=1
+    }
+
+    // The hook drags the other's weapon wide and the edge follows it in.
+    ability "hand-axe-hook-chop" tags="melee counter edged" {
+        intent "damage" "single"
+        selector "enemy"
+        cost stamina=4
+        effect "damage" scale=800 {
+            on-hit {
+                effect "drain" gauge="poise" amount=50
+            }
+        }
+        reaction on="parried" delay=2
+    }
+
+    // A swing shown from the side and cut off at half. It does little by itself; whoever has set
+    // themselves to answer the first sign is caught set.
+    ability "hand-axe-half-swing" tags="melee feint edged" {
+        intent "damage" "control" "single"
+        phases startup=7 resolve=1 recovery=12
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=450 accuracy=30
+        effect "if" when="has-tag(stance)" {
+            then {
+                effect "apply-status" "staggered" ticks=12
+            }
+        }
+        telegraph at=0 cue="hand-axe-side-cock" specificity=1
+        interrupt by="stagger"
+        proficiency 450
+    }
+
     // The plain hand axe: numbers derived from the timing of its basic attack.
-    equipment "hand-axe" slot="main-hand" integrity=120 encumbrance=5 {
-        weapon family="hand-axe" power=14 channel="slash" penetration=0 reach=0 hands=1 block=4
+    equipment "hand-axe" slot="main-hand" integrity=120 encumbrance=5 tags="able-to-parry" {
+        weapon family="hand-axe" power=13 channel="slash" penetration=0 reach=0 hands=1 block=4
     }
 }
 
@@ -143,6 +203,10 @@ text {
     term "cue" "close-hew-rise" "the elbow tucking for a rising bite"
     term "cue" "hand-axe-wide-wind" "the axe drawn outside the shoulder"
     term "cue" "returning-bite-reverse" "the grip reversing as the first arc ends"
+    term "ability" "hand-axe-hook" "hooking parry"
+    term "ability" "hand-axe-hook-chop" "chop off the hook"
+    term "ability" "hand-axe-short-chop" "short chop"
+    term "ability" "hand-axe-half-swing" "half swing" known="Half Swing"
     verbs "hand-axe" family="hand-axe" {
         tier 0 "nicked" "grazed" "scored"
         tier 1 "chopped" "hewed" "cut"

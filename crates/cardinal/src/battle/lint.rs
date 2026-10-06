@@ -153,12 +153,14 @@ pub(crate) fn check(pack: &BattlePack, nodes: &[SourceNode]) -> Result<()> {
     // ── spec nodes: each must change behavior, and none may be strictly worse than another ──
     for (index, spec) in pack.spec_nodes.iter().enumerate() {
         let source = node(nodes, "spec", index);
-        if spec.abilities.is_empty() { return Err(source.error("a spec node must grant an ability: a node of bare numbers changes no decision")); }
+        if spec.abilities.is_empty() && spec.tunes.is_empty() { return Err(source.error("a spec node must grant an ability or tune a technique: a node of bare numbers changes no decision")); }
+        // A tune on a tag no technique carries could never do anything.
+        if let Some(tune) = spec.tunes.iter().find(|tune| !pack.abilities.iter().any(|ability| ability.tags.contains(&tune.tag))) { return Err(source.error(format!("tunes the tag {}, which no technique carries", pack.tags[tune.tag.index()]))); }
         for (other_index, other) in pack.spec_nodes.iter().enumerate() {
             if other_index == index || other.requires_family != spec.requires_family { continue; }
-            let covers = spec.abilities.iter().all(|ability| other.abilities.contains(ability))
+            let covers = spec.abilities.iter().all(|ability| other.abilities.contains(ability)) && spec.tunes.iter().all(|tune| other.tunes.contains(tune))
                 && spec.modifiers.iter().all(|modifier| other.modifiers.iter().any(|better| better.stat == modifier.stat && better.kind == modifier.kind && better.amount >= modifier.amount));
-            let strictly = other.abilities.len() > spec.abilities.len() || other.modifiers.len() > spec.modifiers.len() || other.modifiers.iter().any(|better| spec.modifiers.iter().any(|modifier| better.stat == modifier.stat && better.kind == modifier.kind && better.amount > modifier.amount));
+            let strictly = other.abilities.len() > spec.abilities.len() || other.tunes.len() > spec.tunes.len() || other.modifiers.len() > spec.modifiers.len() || other.modifiers.iter().any(|better| spec.modifiers.iter().any(|modifier| better.stat == modifier.stat && better.kind == modifier.kind && better.amount > modifier.amount));
             if covers && strictly { return Err(source.error(format!("dominated on every axis by spec node {}: nobody would ever pick this one", other.name))); }
         }
     }

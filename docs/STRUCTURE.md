@@ -146,10 +146,10 @@ Current versions:
 |---|---|---|
 | `PROTOCOL_VERSION` | 9 | `crates/protocol/src/lib.rs` |
 | `PACK_FORMAT` | 11 | `crates/content/src/lib.rs` |
-| `BATTLE_PACK_FORMAT` | 7 | `crates/battle/src/pack.rs` |
+| `BATTLE_PACK_FORMAT` | 8 | `crates/battle/src/pack.rs` |
 | `NARRATION_FORMAT` | 6 | `crates/battle-text/src/pack.rs` |
-| `SCENARIO_FORMAT` | 2 | `crates/battle/src/scenario.rs` |
-| `SAVE_FORMAT` | 12 | `crates/sim/src/world.rs` |
+| `SCENARIO_FORMAT` | 3 | `crates/battle/src/scenario.rs` |
+| `SAVE_FORMAT` | 13 | `crates/sim/src/world.rs` |
 | `RUN_FORMAT` | 6 | `crates/worldlab/src/storage.rs` |
 
 Any other value is rejected with a clear error before decoding. Packs are rebuilt

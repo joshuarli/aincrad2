@@ -5,7 +5,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::ids::*;
-use crate::pack::{GuardKind, Leave};
+use crate::pack::{GuardKind, Leave, Tuned};
 use crate::setup::SideResult;
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
@@ -162,6 +162,8 @@ pub enum StatPart {
     Status(StatusId, i32),
     Equipment(EquipmentId, i32),
     Stance(StanceId, i32),
+    /// A spec node the combatant holds, at the level they hold it.
+    Node(SpecNodeId, i32),
     Wound(i32),
     Stages(i32, i32),
     Clamp(i32),
@@ -193,6 +195,8 @@ pub enum Detail {
     Capacity { capacity: CapacityId, from: i32, to: i32 },
     /// A duration and the rate that scaled it.
     Timing { base: u32, rate: i32, debt: u32, ticks: u32 },
+    /// What a held spec node added to one number of its holder's technique.
+    Tuned { actor: ActorId, node: SpecNodeId, what: Tuned, amount: i32 },
     /// Why a decision came out as it did: the rule that fired, or the utility of the choice.
     Choice { rule: Option<u16>, score: i32, candidates: u16 },
 }

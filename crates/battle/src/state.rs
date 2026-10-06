@@ -184,7 +184,7 @@ pub struct Fighter {
     pub doctrine: DoctrineId,
     pub retreat_below: i32,
     pub potion_below: i32,
-    pub nodes: Vec<SpecNodeId>,
+    pub nodes: Vec<HeldNode>,
     pub proficiency: Vec<(FamilyId, i32)>,
     /// Actions resolved per weapon family: proficiency grows by use.
     pub family_uses: Vec<(FamilyId, u16)>,

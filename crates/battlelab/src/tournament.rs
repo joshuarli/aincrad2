@@ -5,19 +5,21 @@
 use std::fmt::Write as _;
 
 use a2_battle::pack::EquipKind;
-use a2_battle::{ActorId, Arena, CombatantSetup, DoctrineId, EquipmentId, Equipped, Limits, LifeState, Objective, Recorder, Setup, SideId, SideResult, SideSetup, SpeciesId};
+use a2_battle::{ActorId, Arena, CombatantSetup, DoctrineId, EquipmentId, Equipped, HeldNode, Limits, LifeState, Objective, Order, Placement, Recorder, Setup, SideId, SideResult, SideSetup, SpecNodeId, SpeciesId, TagId};
 use a2_base::native_parallel;
 
 use crate::bounds;
 use crate::lab::Lab;
 
-/// One side of a duel: a person with a weapon, perhaps a mail shirt, and a way of fighting.
+/// One side of a duel: a person with a weapon, perhaps a mail shirt, a way of fighting
+/// and perhaps a knack.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct Entrant {
     pub name: String,
     pub weapon: EquipmentId,
     pub armor: Option<EquipmentId>,
     pub doctrine: DoctrineId,
+    pub knack: Option<HeldNode>,
 }
 
 /// What a pairing came to over its fights, from the row entrant's side.
@@ -60,6 +62,21 @@ impl Table {
         }).collect()
     }
 
+    /// Where the table lies outside the style bounds: an entrant whose share of all its
+    /// fights is under `share`, or a pairing one side wins more than `pairing` of, permille.
+    pub fn lopsided(&self, share: i64, pairing: i64) -> Vec<String> {
+        let mut out = Vec::new();
+        for (row, name) in self.names.iter().enumerate() {
+            let rate = i64::from(self.total(row).win_rate());
+            if rate < share { out.push(format!("{name} wins {}.{}% of its fights", rate / 10, rate % 10)); }
+            for (column, other) in self.names.iter().enumerate() {
+                let rate = i64::from(self.cells[row][column].win_rate());
+                if column != row && rate > pairing { out.push(format!("{name} wins {}.{}% against {other}", rate / 10, rate % 10)); }
+            }
+        }
+        out
+    }
+
     /// Everything an entrant's fights against all the others came to, summed.
     pub fn total(&self, row: usize) -> Pairing {
         (0..self.names.len()).filter(|&column| column != row).fold(Pairing::default(), |sum, column| {
@@ -89,6 +106,7 @@ fn fighter(lab: &Lab, human: SpeciesId, entrant: &Entrant, id: u16) -> Combatant
     // Practised enough with what they hold to have every technique of it: the question
     // is what the weapon can do, not what a novice can.
     if let EquipKind::Weapon(weapon) = &pack.equipment[entrant.weapon.index()].kind { build.proficiency.push((weapon.family, 1000)); }
+    build.nodes.extend(entrant.knack);
     CombatantSetup {
         id: ActorId(id), side: SideId(id as u8), species: human, body: pack.species[human.index()].body, attributes: Vec::new(), build,
         equipment: std::iter::once(entrant.weapon).chain(entrant.armor).map(wear).collect(), consumables: Vec::new(), injuries: Vec::new(), start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(),
@@ -96,15 +114,27 @@ fn fighter(lab: &Lab, human: SpeciesId, entrant: &Entrant, id: u16) -> Combatant
     }
 }
 
+/// What a duel is fought under besides who fights it.
+#[derive(Clone, Copy, Default)]
+struct Terms {
+    /// The two start a band from each other on a field two bands long, not within reach.
+    apart: bool,
+    /// Both sides are under an order to go for a part carrying this tag.
+    aim: Option<TagId>,
+}
+
 /// One duel between two entrants; the first is side 0.
-fn duel(lab: &Lab, human: SpeciesId, first: &Entrant, second: &Entrant, seed: u64) -> Setup {
-    Setup { seed, limits: Limits { max_events: 40_000, max_ticks: 6000 }, arena: Arena { zones: Vec::new(), bands: 1 },
-        sides: vec![SideSetup { id: SideId(0), objective: Objective::Kill, orders: Vec::new() }, SideSetup { id: SideId(1), objective: Objective::Kill, orders: Vec::new() }],
-        combatants: vec![fighter(lab, human, first, 0), fighter(lab, human, second, 1)], script: Vec::new() }
+fn duel(lab: &Lab, human: SpeciesId, first: &Entrant, second: &Entrant, seed: u64, terms: Terms) -> Setup {
+    let mut combatants = vec![fighter(lab, human, first, 0), fighter(lab, human, second, 1)];
+    if terms.apart { combatants[1].placement = Placement { band: 1, ..Placement::default() }; }
+    let side = |id: u8| SideSetup { id: SideId(id), objective: Objective::Kill, orders: terms.aim.map(Order::FocusPart).into_iter().collect() };
+    Setup { seed, limits: Limits { max_events: 40_000, max_ticks: 6000 }, arena: Arena { zones: Vec::new(), bands: if terms.apart { 2 } else { 1 } }, sides: vec![side(0), side(1)], combatants, script: Vec::new() }
 }
 
 /// Fights every pairing from both sides over `seeds` seeds.
-pub fn round_robin(lab: &Lab, title: &str, entrants: &[Entrant], seeds: u32) -> Result<Table, String> {
+pub fn round_robin(lab: &Lab, title: &str, entrants: &[Entrant], seeds: u32) -> Result<Table, String> { fought(lab, title, entrants, seeds, Terms::default()) }
+
+fn fought(lab: &Lab, title: &str, entrants: &[Entrant], seeds: u32, terms: Terms) -> Result<Table, String> {
     let human = SpeciesId(by_name(&lab.pack.species, |species| &species.name, "human").ok_or("the pack has no human species")?);
     let pairs: Vec<(usize, usize)> = (0..entrants.len()).flat_map(|row| (row + 1..entrants.len()).map(move |column| (row, column))).collect();
     let fought: Vec<((usize, usize), Pairing, Pairing)> = native_parallel::map(&pairs, |&(row, column)| {
@@ -113,7 +143,7 @@ pub fn round_robin(lab: &Lab, title: &str, entrants: &[Entrant], seeds: u32) -> 
             // Each seed is fought twice with the sides exchanged, so that who stands where is nobody's edge.
             for swapped in [false, true] {
                 let (first, second) = if swapped { (&entrants[column], &entrants[row]) } else { (&entrants[row], &entrants[column]) };
-                let outcome = a2_battle::resolve(&lab.pack, &duel(lab, human, first, second, seed * 2 + u64::from(swapped) + 1), &mut a2_battle::Doctrine::new(&lab.pack), Recorder::Off);
+                let outcome = a2_battle::resolve(&lab.pack, &duel(lab, human, first, second, seed * 2 + u64::from(swapped) + 1, terms), &mut a2_battle::Doctrine::new(&lab.pack), Recorder::Off);
                 let won = |side: u8| outcome.results.iter().any(|(id, result)| id.0 == side && *result == SideResult::Won);
                 for (pairing, side) in [(&mut ours, u8::from(swapped)), (&mut theirs, u8::from(!swapped))] {
                     let carry = &outcome.carryover[usize::from(side)];
@@ -149,24 +179,100 @@ pub fn weapons(lab: &Lab, armor: Option<&str>, doctrine: &str) -> Result<Vec<Ent
         // A weapon people practise: its type has at least one technique that asks for skill.
         EquipKind::Weapon(weapon) => pack.families[weapon.family.index()].abilities.iter().any(|ability| pack.abilities[ability.index()].proficiency > 0),
         EquipKind::Armor(_) => false,
-    }).map(|(index, equipment)| Entrant { name: equipment.name.clone(), weapon: EquipmentId(index as u16), armor, doctrine }).collect())
+    }).map(|(index, equipment)| Entrant { name: equipment.name.clone(), weapon: EquipmentId(index as u16), armor, doctrine, knack: None }).collect())
 }
 
 /// One weapon in the hands of every way of fighting a person might have.
 pub fn doctrines(lab: &Lab, weapon: &str, names: &[&str]) -> Result<Vec<Entrant>, String> {
     let pack = &lab.pack;
     let weapon = EquipmentId(by_name(&pack.equipment, |equipment| &equipment.name, weapon).ok_or_else(|| format!("the pack has no weapon {weapon}"))?);
-    names.iter().map(|name| Ok(Entrant { name: (*name).to_owned(), weapon, armor: None, doctrine: DoctrineId(by_name(&pack.doctrines, |doctrine| &doctrine.name, name).ok_or_else(|| format!("the pack has no doctrine {name}"))?) })).collect()
+    names.iter().map(|name| Ok(Entrant { name: (*name).to_owned(), weapon, armor: None, doctrine: DoctrineId(by_name(&pack.doctrines, |doctrine| &doctrine.name, name).ok_or_else(|| format!("the pack has no doctrine {name}"))?), knack: None })).collect()
+}
+
+/// Where a knack is measured: a weapon whose family has the technique it names, a way of
+/// fighting that uses the technique, and an opponent with the same weapon who gives it
+/// occasion to. The holder's wins are read against the same fighter's without the knack.
+pub struct KnackTrial {
+    pub knack: &'static str,
+    pub weapon: &'static str,
+    pub doctrine: &'static str,
+    pub against: &'static str,
+    /// The two start out of each other's reach.
+    pub apart: bool,
+    /// Both are under an order to go for a part carrying this tag: no style places its
+    /// blows without one.
+    pub aim: Option<&'static str>,
+}
+
+/// One trial a knack. `guard-when-low` stands in for a style that guards: none of the
+/// seven holds a plain guard while it has a weapon in hand that can turn a blow.
+pub const KNACK_TRIALS: [KnackTrial; 8] = [
+    KnackTrial { knack: "knack-riposte", weapon: "longsword", doctrine: "duelist", against: "duelist", apart: false, aim: None },
+    KnackTrial { knack: "knack-parry", weapon: "longsword", doctrine: "cautious", against: "skilled", apart: false, aim: None },
+    KnackTrial { knack: "knack-feint", weapon: "longsword", doctrine: "duelist", against: "opportunist", apart: false, aim: None },
+    KnackTrial { knack: "knack-charge", weapon: "longsword", doctrine: "bold", against: "bold", apart: true, aim: None },
+    KnackTrial { knack: "knack-aimed-blow", weapon: "longsword", doctrine: "skilled", against: "skilled", apart: false, aim: Some("limb") },
+    KnackTrial { knack: "knack-guard", weapon: "longsword", doctrine: "guard-when-low", against: "guard-when-low", apart: false, aim: None },
+    KnackTrial { knack: "knack-dodge", weapon: "longsword", doctrine: "opportunist", against: "skilled", apart: false, aim: None },
+    KnackTrial { knack: "knack-first-strike", weapon: "longsword", doctrine: "skilled", against: "skilled", apart: false, aim: None },
+];
+/// The levels a knack is measured at; 0 is the same fighter without it.
+pub const KNACK_LEVELS: [u8; 4] = [0, 1, 3, 5];
+
+/// How the trial's fighter does against its opponent holding `knack` at `level` (not at
+/// all at level 0): same weapon in both hands, every seed fought from both sides.
+pub fn knack_duels(lab: &Lab, trial: &KnackTrial, level: u8, seeds: u32) -> Result<Pairing, String> {
+    let node = SpecNodeId(by_name(&lab.pack.spec_nodes, |node| &node.name, trial.knack).ok_or_else(|| format!("the pack has no spec node {}", trial.knack))?);
+    let mut entrants = doctrines(lab, trial.weapon, &[trial.doctrine, trial.against])?;
+    if level > 0 { entrants[0].knack = Some(HeldNode { node, level }); }
+    let aim = trial.aim.map(|tag| lab.pack.tag(tag).ok_or_else(|| format!("the pack has no tag {tag}"))).transpose()?;
+    Ok(fought(lab, trial.knack, &entrants, seeds, Terms { apart: trial.apart, aim })?.cells[0][1])
+}
+
+/// Every knack at every measured level, as text: the holder's share of the duels.
+pub fn knack_report(lab: &Lab, seeds: u32) -> Result<String, String> {
+    let mut out = format!("Knacks (wins against the same opponent without the knack and holding it at a level, {} fights each)\n", seeds * 2);
+    for trial in &KNACK_TRIALS {
+        let _ = write!(out, "  {:<19} {}, {} against {}{}{}:", trial.knack, trial.weapon, trial.doctrine, trial.against, if trial.apart { ", starting apart" } else { "" }, trial.aim.map_or(String::new(), |tag| format!(", ordered to go for a {tag}")));
+        for level in KNACK_LEVELS {
+            let rate = knack_duels(lab, trial, level, seeds)?.win_rate();
+            let _ = write!(out, " {} {}.{}%", if level == 0 { "without".to_owned() } else { format!("level {level}") }, rate / 10, rate % 10);
+        }
+        out.push('\n');
+    }
+    Ok(out)
+}
+
+/// The ways of fighting a person may be given.
+pub const STYLES: [&str; 7] = ["cautious", "duelist", "opportunist", "honorable", "skilled", "bold", "adventurer"];
+const STYLE_TITLE: &str = "Styles, ";
+
+/// What the tables hold that they must not: anything that beats nearly everything, and,
+/// for a weapon people are handed, a way of fighting that cannot be fought with it.
+pub fn failures(tables: &[Table]) -> Vec<String> {
+    let mut out = Vec::new();
+    for table in tables {
+        for (name, beaten, others) in table.dominant() { out.push(format!("{}: {name} wins {}% or more against {beaten} of {others}", table.title, bounds::DOMINANT_WIN / 10)); }
+        if table.title.strip_prefix(STYLE_TITLE).is_some_and(|weapon| bounds::HANDED_WEAPONS.contains(&weapon)) {
+            for found in table.lopsided(bounds::STYLE_SHARE, bounds::STYLE_PAIRING) { out.push(format!("{}: {found}", table.title)); }
+        }
+    }
+    out
 }
 
 /// The tournaments run as a matter of course: plain weapons bare and in mail under one
-/// competent doctrine, and one sword under every way of fighting written for a person.
-pub fn standard(lab: &Lab, seeds: u32) -> Result<Vec<Table>, String> {
-    Ok(vec![
-        round_robin(lab, "Weapons, unarmored", &weapons(lab, None, "skilled")?, seeds)?,
-        round_robin(lab, "Weapons, in a mail shirt", &weapons(lab, Some("mail-shirt"), "skilled")?, seeds)?,
-        round_robin(lab, "Doctrines, longsword", &doctrines(lab, "longsword", &["swing", "bold", "cautious", "opportunist", "skilled", "honorable", "duelist", "adventurer"])?, seeds)?,
-    ])
+/// competent doctrine, one sword under every way of fighting written for a person, and
+/// for every plain weapon the styles against each other with that weapon in both hands.
+/// `only` keeps the tables whose title contains it.
+pub fn standard(lab: &Lab, seeds: u32, only: Option<&str>) -> Result<Vec<Table>, String> {
+    let held = weapons(lab, None, "skilled")?;
+    let mut fields = vec![
+        ("Weapons, unarmored".to_owned(), held.clone()),
+        ("Weapons, in a mail shirt".to_owned(), weapons(lab, Some("mail-shirt"), "skilled")?),
+        ("Doctrines, longsword".to_owned(), doctrines(lab, "longsword", &["swing", "bold", "cautious", "opportunist", "skilled", "honorable", "duelist", "adventurer"])?),
+    ];
+    for weapon in &held { fields.push((format!("{STYLE_TITLE}{}", weapon.name), doctrines(lab, &weapon.name, &STYLES)?)); }
+    fields.iter().filter(|(title, _)| only.is_none_or(|wanted| title.contains(wanted))).map(|(title, entrants)| round_robin(lab, title, entrants, seeds)).collect()
 }
 
 /// The table as text: standings, then anything that beats nearly everything.
@@ -264,5 +370,62 @@ mod tests {
         assert!(report(&table).contains("tyrant             wins  80.0% of its fights, dies in  0.0%, breaks off in  0.0%, 0 ticks a fight"), "{}", report(&table));
         let page = dashboard(&[table], &["slash: 1.0 a tick".to_owned()]);
         assert!(page.contains("tyrant wins 70% or more against 5 of 5") && page.contains("<td class=\"self\">") && page.contains("slash: 1.0 a tick"));
+    }
+
+    #[test]
+    fn a_style_table_is_held_to_its_bounds_only_for_a_weapon_people_are_handed() {
+        let cell = |wins: u32| Pairing { fights: 100, wins, losses: 100 - wins, ..Pairing::default() };
+        // Three ways of fighting: the first beats the second 85 to 15, and the third wins 35 and 20 of 100 against them.
+        let rate = |row: usize, column: usize| match (row, column) { (0, 1) => 85, (1, 0) => 15, (2, 0) => 35, (0, 2) => 65, (2, 1) => 20, (1, 2) => 80, _ => 50 };
+        let table = |title: &str| Table { title: title.to_owned(), names: ["a", "b", "c"].iter().map(|name| (*name).to_owned()).collect(), cells: (0..3).map(|row| (0..3).map(|column| if row == column { Pairing::default() } else { cell(rate(row, column)) }).collect()).collect(), seeds: 50 };
+        assert_eq!(table("any").lopsided(300, 800), vec!["a wins 85.0% against b".to_owned(), "c wins 27.5% of its fights".to_owned()]);
+        assert_eq!(failures(&[table("Styles, spear")]), vec!["Styles, spear: a wins 85.0% against b".to_owned(), "Styles, spear: c wins 27.5% of its fights".to_owned()]);
+        assert!(failures(&[table("Styles, warhammer"), table("Weapons, unarmored")]).is_empty(), "a weapon nobody is handed, and a table that is not of styles");
+    }
+
+    #[test]
+    fn every_weapon_people_are_handed_gives_every_style_its_own_answers() {
+        let lab = lab();
+        let (parry, turner) = (lab.pack.tag("parry").unwrap(), lab.pack.tag("able-to-parry").unwrap());
+        let field = weapons(&lab, None, "skilled").unwrap();
+        for held in bounds::HANDED_WEAPONS { assert!(field.iter().any(|entrant| entrant.name == held), "{held} is a plain weapon of the main hand"); }
+        for (index, equipment) in lab.pack.equipment.iter().enumerate() {
+            let EquipKind::Weapon(weapon) = &equipment.kind else { continue; };
+            let tagged = |tag: &str| lab.pack.families[weapon.family.index()].abilities.iter().any(|ability| lab.pack.abilities[ability.index()].tags.contains(&lab.pack.tag(tag).unwrap()));
+            // What the styles ask of the weapon in hand: a return blow, a way to turn a blow, a false start.
+            if field.iter().any(|entrant| entrant.weapon.index() == index) { for tag in ["basic", "skill", "aimed", "riposte", "parry", "feint"] { assert!(tagged(tag), "{} has no technique tagged {tag}", equipment.name); } }
+            // A style waits on a blow only with something in hand to turn it, and knows it by this tag.
+            let in_hand = lab.pack.slots[usize::from(equipment.slot.0)] == "main-hand";
+            if in_hand && !equipment.natural && lab.pack.families[weapon.family.index()].abilities.iter().any(|ability| lab.pack.abilities[ability.index()].tags.contains(&parry)) {
+                assert!(equipment.tags.contains(&turner), "{} can turn a blow and is not tagged able-to-parry", equipment.name);
+            }
+        }
+    }
+
+    #[test]
+    fn every_knack_helps_its_technique_and_more_at_a_higher_level() {
+        let lab = lab();
+        for trial in &KNACK_TRIALS {
+            let [without, low, high] = [0, 1, 5].map(|level| knack_duels(&lab, trial, level, bounds::KNACK_SEEDS).unwrap().win_rate());
+            assert!(without < low && low < high, "{}: {without}‰ without, {low}‰ at level 1, {high}‰ at level 5", trial.knack);
+        }
+    }
+
+    #[test]
+    fn a_knack_for_a_technique_the_weapon_lacks_changes_nothing() {
+        let lab = lab();
+        let human = SpeciesId(by_name(&lab.pack.species, |species| &species.name, "human").unwrap());
+        let charge = lab.pack.tag("charge").unwrap();
+        let node = SpecNodeId(by_name(&lab.pack.spec_nodes, |node| &node.name, "knack-charge").unwrap());
+        // A spear has nothing that closes the distance with a blow, and the bold would use it if it had.
+        let plain = doctrines(&lab, "spear", &["bold", "bold"]).unwrap();
+        let EquipKind::Weapon(spear) = &lab.pack.equipment[plain[0].weapon.index()].kind else { panic!("a spear is a weapon") };
+        assert!(!lab.pack.families[spear.family.index()].abilities.iter().any(|ability| lab.pack.abilities[ability.index()].tags.contains(&charge)));
+        let holder = Entrant { knack: Some(HeldNode { node, level: 5 }), ..plain[0].clone() };
+        for seed in 1..=40 {
+            let terms = Terms { apart: true, aim: None };
+            let fight = |first: &Entrant| a2_battle::resolve(&lab.pack, &duel(&lab, human, first, &plain[1], seed, terms), &mut a2_battle::Doctrine::new(&lab.pack), Recorder::Off).state_digest;
+            assert_eq!(fight(&holder), fight(&plain[0]), "seed {seed}");
+        }
     }
 }

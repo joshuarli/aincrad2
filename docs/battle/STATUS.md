@@ -100,23 +100,61 @@ tail sweeps and before none.
 
 *Narration* (`check --only narration-quality`): summaries cover 948‰ of weighty events,
 32 beat kinds appear, 82‰ of five-word runs echo an earlier sentence of the same fight
-(allowed 150‰), 105 of the pack's 182 blow verbs are reached, summaries average 10.5
+(allowed 150‰), 106 of the pack's 185 blow verbs are reached, summaries average 10.5
 sentences, and 12 of 23 storylets fire in the corpus (all have fixtures).
 
-*Weapons and doctrines* (`battlelab tournament`, 300 fights a pairing; `make
-battle-dashboard` for the page): the tournament exits zero. Among thirteen plain weapons
-nothing wins 70% against 80% of the field, bare (warhammer 75.6% best, staff 24.8% worst)
-or in mail (warhammer 76.9% best, halberd 23.2% worst); the warhammer wins 70% or more
-against 7 of the 12 others bare and 8 in mail, where 10 would flag it (see the gaps).
-Among doctrines with a longsword `cautious` and `duelist` win 54.0%, `bold` 53.8%,
-`skilled` 51.9%, `opportunist` 50.7%, `honorable` 50.2%, `adventurer` 44.7% and the plain
-`swing` 40.3%. The most one-sided pairing among the seven a person might fight by is
-`duelist` over `opportunist` at 72.0%; over 2,000 fights a pairing (`--seeds 1000`) the
-seven win 46.5% to 53.8% and the widest pairing is `duelist` over `bold` at 69.2%. What a
-style pays for its wins differs more than how many it has: `bold` never breaks off and
-dies in 40.2% of its fights; the other six die in 3.6% (`honorable`) to 10.2%
-(`opportunist`) and break off in 38.8% to 50.2%. `cautious` breaks off in 40.6% and dies
-in 5.3%. Fights with `opportunist` in them are the longest (325 ticks against 243 to 290).
+*Weapons and doctrines* (`battlelab tournament`, 300 fights a pairing; `--only <title>`
+for one table; `make battle-dashboard` for the page): the tournament exits zero. Among
+fourteen plain weapons nothing wins 70% against 80% of the field, bare (longsword 65.4%
+best, rapier 40.2% worst) or in mail (staff 57.2% best, greatsword 39.7% worst); the
+warhammer wins 54.3% and 56.4%. Among doctrines with a longsword `cautious` and `duelist`
+win 54.0%, `bold` 53.8%, `skilled` 51.9%, `opportunist` 50.7%, `honorable` 50.2%,
+`adventurer` 44.7% and the plain `swing` 40.3%; over 2,000 fights a pairing
+(`--seeds 1000`) the seven win 46.5% to 53.8% and the widest pairing is `duelist` over
+`bold` at 69.2%. What a style pays for its wins differs more than how many it has: `bold`
+never breaks off and dies in 40.2% of its fights; the other six die in 3.6% (`honorable`)
+to 10.2% (`opportunist`) and break off in 38.8% to 50.2%.
+
+*Styles by weapon* (the same command: one round-robin of the seven styles for each plain
+weapon, the same weapon in both hands, its family trained): share of all its fights each
+style wins, and the most one-sided pairing. The tournament exits nonzero if, with a
+weapon people are handed on arrival (the first eleven rows), a style wins under 30% or a
+pairing goes past 80 to 20.
+
+| weapon | cautious | duelist | opportunist | honorable | skilled | bold | adventurer | widest pairing |
+|---|---|---|---|---|---|---|---|---|
+| longsword | 54.2 | 50.8 | 49.7 | 46.0 | 53.7 | 51.6 | 43.7 | duelist over opportunist 71.0 |
+| curved-sword | 44.7 | 55.3 | 42.3 | 50.0 | 61.5 | 47.1 | 48.7 | honorable over bold 76.0 |
+| rapier | 48.0 | 67.1 | 44.8 | 36.8 | 52.2 | 57.1 | 43.6 | duelist over honorable 80.0 |
+| mace | 51.3 | 59.4 | 41.1 | 53.1 | 48.1 | 59.5 | 37.2 | duelist over adventurer 73.0 |
+| hand-axe | 54.3 | 48.7 | 56.6 | 48.8 | 51.3 | 50.1 | 40.0 | bold over opportunist 75.6 |
+| spear | 45.0 | 57.1 | 54.8 | 36.2 | 52.6 | 60.2 | 43.8 | duelist over honorable 70.3 |
+| knife | 44.8 | 63.3 | 56.4 | 37.0 | 52.5 | 54.5 | 41.3 | duelist over cautious 74.6 |
+| greatsword | 48.9 | 58.7 | 41.1 | 42.1 | 54.3 | 57.8 | 46.8 | duelist over honorable 74.3 |
+| greataxe | 59.5 | 65.1 | 56.6 | 35.7 | 41.4 | 50.6 | 40.8 | cautious over honorable 75.0 |
+| staff | 53.1 | 47.5 | 58.0 | 49.9 | 43.2 | 57.1 | 40.8 | opportunist over honorable 66.3 |
+| halberd | 44.4 | 60.5 | 46.6 | 41.5 | 54.5 | 51.6 | 50.6 | adventurer over honorable 73.6 |
+| katana | 55.3 | 60.6 | 59.0 | 37.4 | 48.6 | 46.7 | 42.1 | cautious over bold 73.0 |
+| war-pick | 55.0 | 55.7 | 43.1 | 48.4 | 50.3 | 56.1 | 41.1 | skilled over opportunist 76.3 |
+| warhammer | 44.6 | 64.1 | 47.2 | 33.8 | 54.3 | 61.5 | 44.2 | duelist over cautious 90.6 |
+
+*Knacks* (the same command, 2,000 fights a level): a fighter's wins against the same
+opponent, same weapon in both hands, holding no knack and holding one at levels 1, 3
+and 5.
+
+| knack | fought as | without | 1 | 3 | 5 |
+|---|---|---|---|---|---|
+| `knack-riposte` | `duelist` against `duelist` | 49.7 | 55.3 | 59.1 | 66.5 |
+| `knack-parry` | `cautious` against `skilled` | 55.6 | 64.4 | 64.4 | 71.5 |
+| `knack-feint` | `duelist` against `opportunist` | 66.0 | 66.8 | 67.8 | 69.2 |
+| `knack-charge` | `bold` against `bold`, starting a band apart | 50.0 | 51.7 | 56.9 | 61.8 |
+| `knack-aimed-blow` | `skilled` against `skilled`, both ordered to go for a limb | 48.8 | 49.9 | 60.2 | 63.5 |
+| `knack-guard` | `guard-when-low` against itself | 50.3 | 51.0 | 53.5 | 55.3 |
+| `knack-dodge` | `opportunist` against `skilled` | 54.5 | 59.2 | 66.4 | 72.9 |
+| `knack-first-strike` | `skilled` against `skilled` | 49.4 | 51.6 | 54.8 | 56.0 |
+
+A knack for a technique the weapon in hand lacks changes nothing: `knack-charge` with a
+spear ends every fight in the same state as no knack at all.
 
 *A world batch* (`worldlab batch --seeds 1..40 -o <dir>`, release, 365-day cap):
 
@@ -134,41 +172,40 @@ in 5.3%. Fights with `opportunist` in them are the longest (325 ticks against 24
 
 Each says what is not as intended, why it was left and what would close it.
 
-**The answers to a blow belong to the sword alone.** With a longsword no way of fighting
-wins seven duels in ten against most others (above), and a defensive one is no longer a
-slow death. But `riposte`, `parry` with its `counter-cut`, and `feint` exist only in the
-sword family, and the doctrines name them. With a spear, a mace, a rapier or a warhammer
-in every hand (`duel-doctrine-matrix` widened to the eight doctrines, the weapon changed
-and its family trained, 200 fights a pairing) `cautious` wins 8% to 35% of the round-robin
-and `opportunist` 5% to 26%: they guard, dodge and strike plainly, which is all those
-weapons give them. `bold`, which never breaks off, wins 66% to 83%. No world shows it,
-because everyone on Floor 1 carries a sword (a gap of its own, below). It matters for the
-character sheet planned in [../ENRICHMENT.md](../ENRICHMENT.md), which gives people a
-weapon type and a fighting style together. To close it, give each weapon family a return blow and a
-way to turn one, tag them, have the doctrines pick by tag as they pick `tag:basic`, and
-run the doctrine table once per family.
+**Three knacks have no style that uses their technique in an ordinary world fight.** No
+style of the seven holds a plain guard while it has a weapon in hand that can turn a blow
+(`cautious` guards only disarmed), so `knack-guard` is measured with `guard-when-low`. No
+style places its blows without an order to go for a part: `opportunist`'s rule for a
+measured blow sits behind a rule that always fires first for a weapon that can parry, so
+`knack-aimed-blow` is measured under such an order. And a blow that closes the distance
+needs distance: only the sword family has one (`sonic-leap`), only `bold` uses it, and
+every world fight is fought on one band, where nobody starts apart. To close it, give
+`cautious` a guard for when it has no breath left to parry, move `opportunist`'s measured
+blow ahead of its pause, start world fights a band apart, and re-run the tournament and a
+world batch for each: all three change how a style fights with every weapon.
+
+**The style tables hold as measured and not by much.** A duel between two fixed ways of
+fighting settles into a rhythm, and a tick more or less of recovery on one technique can
+move a pairing by twenty points. The numbers of each family's return blow, turn and false
+start (`content/arsenal/`) were found by search against that family's own table, so a
+change to a style's rules or to a shared action (`guard`, `dodge`, `watch`) moves all
+fourteen tables at once. The rapier's widest pairing sits exactly on the bound, and with a
+warhammer, which nobody is handed, `duelist` beats `cautious` nine times in ten. To close
+it, a style needs some spread in when it acts, so that two of them do not lock step.
 
 **The defensive styles stand on the price of a parry.** A held parry costs its bearer the
 blow's force in stamina (`parrying`, `content/rules/battle/statuses.kdl`) and `cautious`
 parries only above 55% of its breath, so it turns the first two or three blows of a duel
 and then one in several. Those are few and large events, and the stamina arithmetic behind
 them moves in steps: with the price a tenth lower `cautious` wins 63.3% of its fights and
-beats `honorable` and `adventurer` 83%; a tenth higher, 47.9%. A fighter with more
+beats `honorable` and `adventurer` 83%; a tenth higher, 47.9%. `knack-parry` shows the same
+step: the first point of breath it saves on a parried cut is worth nine duels in a hundred. A fighter with more
 endurance than the ordinary ten sits on a different step. It was left because a parry
 turns a blow whole or not at all, and nothing in content makes it turn part of one. No
 world fight parries, ripostes or feints, so pricing the parry moved nothing in a world
 (ten seeds, every metric the same). To close it, let a parry fail by degrees or cost
 footing as a guard does, so that a duel does not hang on three of them, and re-run the
 tournament.
-
-**The warhammer wins three duels in four once people break off.** The weapon tables are
-fought by `skilled`, which now leaves below a quarter of its vitality as the people it
-stands for do. A weapon that lands fewer and heavier blows empties that quarter first: the
-warhammer wins 75.6% bare and 76.9% in mail, where the best weapon won 65% when both
-fought to the death. It is short of the flag (70% against 7 and 8 of the 12 others; 10
-would raise it). Weapon numbers were left alone because no world carries anything but a
-sword. To close it, tune the hammer family (`content/arsenal/hammer.kdl`) against
-`battlelab tournament` before weapon types reach the world.
 
 **The styles are tuned as duels between people, not against a pack.** Nobody in a world
 fights by any of them but `adventurer` yet. Alone against two hill wolves at the fourth

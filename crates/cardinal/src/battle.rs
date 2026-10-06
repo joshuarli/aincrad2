@@ -701,11 +701,24 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
 
     for source in of("spec") {
         let at = At::top(source);
-        at.allow(&["family"], &["ability", "modifier"])?;
+        at.allow(&["family", "levels"], &["ability", "modifier", "tune"])?;
+        let levels: u8 = at.int_or("levels", 1)?;
+        if levels == 0 { return Err(at.error("a spec node has at least one level")); }
+        // One `tune` line names a tag and any of the numbers it changes; each number is one entry.
+        let mut tunes = Vec::new();
+        for tune in at.named("tune") {
+            tune.allow(&["accuracy", "power", "guard", "evasion", "toll", "startup", "when", "per-level"], &[])?;
+            let (tag, when, per_level) = (names.tag(tune.arg_str(0)?), names.pred(tune, tune.prop_str("when"))?, tune.prop_bool("per-level")?);
+            let before = tunes.len();
+            for (key, what) in [("accuracy", Tuned::Accuracy), ("power", Tuned::Power), ("guard", Tuned::Guard), ("evasion", Tuned::Evasion), ("toll", Tuned::Toll), ("startup", Tuned::Startup)] {
+                if let Some(amount) = tune.prop_int::<i32>(key)? { tunes.push(Tune { tag, when: when.clone(), what, amount, per_level }); }
+            }
+            if tunes.len() == before { return Err(tune.error("a tune changes at least one of accuracy, power, guard, evasion, toll, startup")); }
+        }
         pack.spec_nodes.push(SpecNodeDef {
             name: source.name()?.to_owned(), abilities: at.named("ability").map(|ability| names.ability(ability, ability.arg_str(0)?)).collect::<Result<_>>()?,
-            modifiers: at.named("modifier").map(|modifier| names.modifier(modifier)).collect::<Result<_>>()?,
-            requires_family: at.prop_str("family").map(|family| Ok::<_, Error>(FamilyId(names.get(at, "family", family)? as u8))).transpose()?,
+            modifiers: at.named("modifier").map(|modifier| names.modifier(modifier)).collect::<Result<_>>()?, tunes,
+            requires_family: at.prop_str("family").map(|family| Ok::<_, Error>(FamilyId(names.get(at, "family", family)? as u8))).transpose()?, levels,
         });
     }
 
@@ -1289,6 +1302,11 @@ mod tests {
             // A build node of bare numbers, and one strictly worse than another.
             ("spec \"plus-two\" {\n    modifier stat=\"accuracy\" kind=\"flat\" amount=2\n}\n", "must grant an ability"),
             ("spec \"lesser\" {\n    ability \"guard\"\n}\nspec \"greater\" {\n    ability \"guard\"\n    ability \"dodge\"\n}\n", "dominated on every axis by spec node greater"),
+            // A node tuned to a technique nobody has, one that tunes nothing, one with no level to hold it at, and one outdone tune for tune.
+            ("spec \"knack-juggling\" {\n    tune \"juggling\" accuracy=2\n}\n", "tunes the tag juggling, which no technique carries"),
+            ("spec \"knack-nothing\" {\n    tune \"basic\"\n}\n", "a tune changes at least one of"),
+            ("spec \"knack-never\" levels=0 {\n    tune \"basic\" accuracy=2\n}\n", "at least one level"),
+            ("spec \"keen\" {\n    tune \"basic\" accuracy=2\n}\nspec \"keener\" {\n    tune \"basic\" accuracy=2\n    tune \"basic\" power=50\n}\n", "dominated on every axis by spec node keener"),
             // A boss that cannot be staggered because it has nothing to stagger, and one that shrugs control off.
             ("species \"unmoved\" body=\"humanoid\" doctrine=\"adventurer\" tags=\"boss\" {\n    gauges \"blood\" \"stamina\" \"shock\"\n    natural \"fists\"\n}\n", "a boss cannot be immune by lacking the poise gauge"),
             ("ability \"shrug\" tags=\"defensive\" {\n    intent \"defense\"\n    phases startup=2 active=2 recovery=2\n    effect \"remove-status\" tag=\"control\" who=\"actor\"\n}\nspecies \"unheld\" body=\"humanoid\" doctrine=\"adventurer\" tags=\"boss\" {\n    gauges \"blood\" \"stamina\" \"shock\" \"poise\"\n    natural \"fists\"\n    ability \"shrug\"\n}\n", "a boss cannot shake off control at will"),

@@ -50,7 +50,10 @@ impl Battle<'_> {
         let channel_def = &pack.channels[channel.index()];
         let base = match spec.power { Power::Weapon => weapon.zip(ctx.via).map_or(0, |(weapon, gear)| pm(weapon.power, self.gear_worth(attacker, usize::from(gear)))), Power::Fixed(power) => power };
         let power_stat = pack.core.power.map_or(1000, |stat| self.st.actors[attacker].stats[stat.index()]);
-        let mut power = pm(pm(base, spec.scale), if spec.unavoidable { 1000 } else { power_stat }).max(0);
+        // What the attacker has made of this technique, and the defender of the one they are holding.
+        let (tuned_power, tuned_accuracy) = if spec.unavoidable { (0, 0) } else { (self.tuned(attacker, ctx.ability, Tuned::Power), self.tuned(attacker, ctx.ability, Tuned::Accuracy)) };
+        let held = if spec.unavoidable { None } else { self.holding(target) };
+        let mut power = pm(pm(base, spec.scale + tuned_power), if spec.unavoidable { 1000 } else { power_stat }).max(0);
 
         // Stage: the margin ladder.
         let helpless = self.helpless(target);
@@ -63,13 +66,14 @@ impl Battle<'_> {
         } else {
             let open = self.has_flag(target, |def| def.open);
             let aim = if ctx.aim.is_some() { rules.aim_penalty } else { 0 };
-            let attack = self.stat(attacker, pack.core.accuracy) + spec.accuracy - aim;
+            let attack = self.stat(attacker, pack.core.accuracy) + spec.accuracy + tuned_accuracy - aim;
             let posture = if helpless { 0 } else { self.posture(target) };
+            let slip = self.tuned(target, held, Tuned::Evasion);
             // Having timed the blow is worth a step out of its way; having timed it for
             // something else is being set for a blow that is not this one.
             let timed = if self.read_of == Some(ctx.cause) { self.reads.iter().find(|(watcher, _)| usize::from(*watcher) == target).map(|(_, right)| *right) } else { None };
             let read = match timed { Some(true) => rules.read_evasion, Some(false) => -rules.misread_evasion, None => 0 };
-            let defense = pm((self.stat(target, pack.core.evasion) + read).max(0), posture);
+            let defense = pm((self.stat(target, pack.core.evasion) + read + slip).max(0), posture);
             if read != 0 { self.detail(ctx.cause, Detail::Reading { watcher: target_id, shift: read }); }
             // Two draws make the perturbation triangular: small, bounded, and it only
             // matters when the scores are already close.
@@ -84,6 +88,8 @@ impl Battle<'_> {
             event = self.emit(EventKind::AttackResolved { attacker: attacker_id, target: target_id, ability: ctx.ability.unwrap_or(pack.core.wait), location: part.map(|part| PartId(part as u8)), margin, degree }, Some(ctx.cause));
             if let Some((part, roll, total)) = located { self.detail(event, Detail::Location { roll, total, part: PartId(part as u8), aimed: ctx.aim }); }
             if self.tracing() {
+                for what in [Tuned::Power, Tuned::Accuracy] { self.note_tuned(attacker, ctx.ability, what, event); }
+                self.note_tuned(target, held, Tuned::Evasion, event);
                 if let Some(accuracy) = pack.core.accuracy { let parts = self.explain_stat(attacker, accuracy); let value = self.st.actors[attacker].stats[accuracy.index()]; self.detail(event, Detail::Stat { actor: attacker_id, stat: accuracy, value, parts }); }
                 if let Some(evasion) = pack.core.evasion { let parts = self.explain_stat(target, evasion); let value = self.st.actors[target].stats[evasion.index()]; self.detail(event, Detail::Stat { actor: target_id, stat: evasion, value, parts }); }
                 self.detail(event, Detail::Margin { attack, defense, posture, aim, perturbation, stream: (RngTag::MarginPerturbation as u8, attacker_id.0, ctx.counter), margin, graze_band: rules.graze_band, precise_at, helpless });
@@ -114,19 +120,21 @@ impl Battle<'_> {
         // Stage: guard. A held block soaks force for stamina; a parry is all or nothing.
         if !spec.unavoidable && !helpless && let Some((status, defend)) = self.guard_of(target) {
             let block = (0..self.st.actors[target].gear.len()).filter(|&index| !self.st.actors[target].gear[index].lost).filter_map(|index| match &pack.equipment[self.st.actors[target].gear[index].def.index()].kind { EquipKind::Weapon(weapon) => Some(pm(weapon.block, self.gear_worth(target, index))), EquipKind::Armor(_) => None }).max().unwrap_or(0);
-            let guard = self.stat(target, pack.core.guard) + defend.bonus;
-            let attack = self.stat(attacker, pack.core.accuracy) + spec.accuracy;
-            let (held, absorbed) = match defend.kind {
+            let guard = self.stat(target, pack.core.guard) + defend.bonus + self.tuned(target, held, Tuned::Guard);
+            let attack = self.stat(attacker, pack.core.accuracy) + spec.accuracy + tuned_accuracy;
+            let toll = (1000 + self.tuned(target, held, Tuned::Toll)).max(0);
+            let (stopped, absorbed) = match defend.kind {
                 // A guard score of 100 delivers the blocking piece's full value.
                 GuardKind::Block => (true, delivered.min(pm(block, guard.max(0) * 10))),
-                GuardKind::Parry => { let held = guard + margin_slack(margin) >= attack; (held, if held { delivered } else { 0 }) }
+                GuardKind::Parry => { let stopped = guard + margin_slack(margin) >= attack; (stopped, if stopped { delivered } else { 0 }) }
             };
-            let stamina = pm(absorbed, defend.stamina);
-            let poise = if held { pm(absorbed, defend.poise) } else { 0 };
+            let stamina = pm(pm(absorbed, defend.stamina), toll);
+            let poise = if stopped { pm(pm(absorbed, defend.poise), toll) } else { 0 };
             delivered -= absorbed;
-            let guard_event = self.emit(EventKind::GuardResolved { defender: target_id, attacker: attacker_id, kind: defend.kind, held, absorbed }, Some(event));
+            let guard_event = self.emit(EventKind::GuardResolved { defender: target_id, attacker: attacker_id, kind: defend.kind, held: stopped, absorbed }, Some(event));
+            for what in [Tuned::Guard, Tuned::Toll] { self.note_tuned(target, held, what, guard_event); }
             self.detail(guard_event, Detail::Guard { kind: defend.kind, guard, attack, absorbed, stamina, poise });
-            if held {
+            if stopped {
                 self.st.actors[target].moments[Moment::Guarded as usize] = self.st.now + 1;
                 if let Some(gauge) = pack.core.stamina { self.change_gauge(target, gauge, -stamina, guard_event, false); }
                 if let Some(momentum) = pack.core.momentum { self.change_gauge(target, momentum, rules.momentum_gain, guard_event, false); }

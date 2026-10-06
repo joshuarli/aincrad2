@@ -19,6 +19,10 @@ battle {
         ability "rising-cut"
         ability "crossing-cut"
         ability "falling-reed-katana"
+        ability "katana-draw-return"
+        ability "katana-deflection"
+        ability "katana-returning-cut"
+        ability "katana-false-draw"
     }
 
     // The plain katana attack.
@@ -29,6 +33,8 @@ battle {
         overdraw
         selector "enemy"
         effect "damage" scale=1050 accuracy=5
+        telegraph at=0 cue="weapon-raised" specificity=1
+        telegraph at=5 cue="cut-committed" specificity=2
     }
 
     // A measured katana attack placed on a chosen body part.
@@ -53,10 +59,10 @@ battle {
     // Draw Cut is a practised katana technique whose commitment becomes clear only late in the wind-up.
     ability "draw-cut" tags="melee skill edged" {
         intent "damage" "single"
-        phases startup=11 resolve=2 recovery=22
+        phases startup=11 resolve=2 recovery=24
         cost stamina=13
         selector "enemy"
-        effect "damage" scale=1500 accuracy=10 {
+        effect "damage" scale=1400 accuracy=10 {
             on-hit {
                 effect "drain" gauge="poise" amount=100
             }
@@ -120,9 +126,57 @@ battle {
         proficiency 850
     }
 
+    // A short cut from where the blade already is.
+    ability "katana-draw-return" tags="melee counter riposte edged" {
+        intent "damage" "single"
+        phases startup=2 resolve=1 recovery=14
+        cost stamina=6
+        selector "enemy"
+        requires "opening(engaged)"
+        effect "damage" scale=950
+        telegraph at=0 cue="quick-answer" specificity=1
+        interrupt by="stagger"
+    }
+
+    // The blow is received on the flat and shed past the shoulder.
+    ability "katana-deflection" tags="defensive parry" {
+        intent "defense"
+        phases startup=1 active=8 recovery=3
+        cost stamina=4
+        effect "apply-status" "parrying" ticks=8 who="actor"
+        telegraph at=0 cue="weapon-set" specificity=1
+    }
+
+    // The cut on the way back from the deflection: at once, and not deep.
+    ability "katana-returning-cut" tags="melee counter edged" {
+        intent "damage" "single"
+        selector "enemy"
+        cost stamina=5
+        effect "damage" scale=700
+        reaction on="parried" delay=2
+    }
+
+    // The hand goes to the grip as for a draw cut, and something smaller comes. It does little by itself; whoever has set
+    // themselves to answer the first sign is caught set.
+    ability "katana-false-draw" tags="melee feint edged" {
+        intent "damage" "control" "single"
+        phases startup=4 resolve=1 recovery=7
+        cost stamina=8
+        selector "enemy"
+        effect "damage" scale=600 accuracy=30
+        effect "if" when="has-tag(stance)" {
+            then {
+                effect "apply-status" "staggered" ticks=12
+            }
+        }
+        telegraph at=0 cue="katana-sheathed-grip" specificity=1
+        interrupt by="stagger"
+        proficiency 500
+    }
+
     // The plain katana: numbers derived from the timing of its basic attack.
-    equipment "katana" slot="main-hand" integrity=140 encumbrance=15 {
-        weapon family="katana" power=14 channel="slash" penetration=0 reach=0 hands=2 block=7
+    equipment "katana" slot="main-hand" integrity=140 encumbrance=15 tags="able-to-parry" {
+        weapon family="katana" power=16 channel="slash" penetration=0 reach=0 hands=2 block=7
     }
 }
 
@@ -143,6 +197,10 @@ text {
     term "cue" "crossing-cut-step" "the hips passing the target before the edge turns"
     term "cue" "katana-high-guard" "the blade raised straight above the crown"
     term "cue" "falling-reed-katana-line" "the hands drawing onto a single vertical line"
+    term "ability" "katana-deflection" "deflection"
+    term "ability" "katana-returning-cut" "returning cut"
+    term "ability" "katana-draw-return" "short return cut"
+    term "ability" "katana-false-draw" "false draw" known="False Draw"
     verbs "katana" family="katana" {
         tier 0 "nicked" "grazed" "scored"
         tier 1 "cut" "sliced" "hewed"

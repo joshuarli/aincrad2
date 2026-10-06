@@ -19,16 +19,22 @@ battle {
         ability "iron-knell"
         ability "shield-breaker"
         ability "pilgrims-fall"
+        ability "mace-short-return"
+        ability "mace-beat"
+        ability "mace-return-blow"
+        ability "mace-false-heft"
     }
 
     // The plain mace attack.
     ability "mace-swing" tags="melee basic blunt" {
         intent "damage" "single"
-        phases startup=10 resolve=2 recovery=18
+        phases startup=10 resolve=2 recovery=23
         cost stamina=6
         overdraw
         selector "enemy"
         effect "damage" scale=1050 accuracy=-1
+        telegraph at=0 cue="weapon-raised" specificity=1
+        telegraph at=6 cue="smash-committed" specificity=2
     }
 
     // A measured mace attack placed on a chosen body part.
@@ -53,15 +59,16 @@ battle {
     // Bell Ringer is a practised mace technique whose commitment becomes clear only late in the wind-up.
     ability "bell-ringer" tags="melee skill blunt" {
         intent "damage" "single"
-        phases startup=13 resolve=2 recovery=23
+        phases startup=13 resolve=2 recovery=25
         cost stamina=13
         selector "enemy"
-        effect "damage" scale=1450 accuracy=3 {
+        effect "damage" scale=1350 accuracy=3 {
             on-hit {
                 effect "apply-status" "dazed" ticks=30
             }
         }
         telegraph at=0 cue="mace-shoulder-cock" specificity=1
+        telegraph at=6 cue="smash-committed" specificity=2
         telegraph at=8 cue="bell-ringer-rise" specificity=3
         interrupt by="stagger"
         proficiency 240
@@ -80,6 +87,7 @@ battle {
             }
         }
         telegraph at=0 cue="mace-shoulder-cock" specificity=1
+        telegraph at=6 cue="smash-committed" specificity=2
         telegraph at=8 cue="iron-knell-drop" specificity=3
         interrupt by="stagger"
         proficiency 420
@@ -120,8 +128,60 @@ battle {
         proficiency 840
     }
 
+    // A short blow from the wrist into a gap: there at once and heavier than a blade's, and the head is slow to gather after it.
+    ability "mace-short-return" tags="melee counter riposte blunt" {
+        intent "damage" "single"
+        phases startup=2 resolve=1 recovery=15
+        cost stamina=7
+        selector "enemy"
+        requires "opening(engaged)"
+        effect "damage" scale=850
+        telegraph at=0 cue="quick-answer" specificity=1
+        interrupt by="stagger"
+    }
+
+    // A beat: the head knocks the blow off its line. Nothing fine about it, a short moment to do it in, and the arm pays.
+    ability "mace-beat" tags="defensive parry" {
+        intent "defense"
+        phases startup=2 active=6 recovery=2
+        cost stamina=5
+        effect "apply-status" "beating" ticks=6 who="actor"
+        telegraph at=0 cue="weapon-set" specificity=1
+    }
+
+    // The head that beat the blow aside comes back along the same road.
+    ability "mace-return-blow" tags="melee counter blunt" {
+        intent "damage" "single"
+        selector "enemy"
+        cost stamina=5
+        effect "damage" scale=650 {
+            on-hit {
+                effect "drain" gauge="poise" amount=80
+            }
+        }
+        reaction on="parried" delay=6
+    }
+
+    // The mace cocked as for a full blow and thrown short. It does little by itself; whoever has set
+    // themselves to answer the first sign is caught set.
+    ability "mace-false-heft" tags="melee feint blunt" {
+        intent "damage" "control" "single"
+        phases startup=9 resolve=1 recovery=12
+        cost stamina=9
+        selector "enemy"
+        effect "damage" scale=550 accuracy=25
+        effect "if" when="has-tag(stance)" {
+            then {
+                effect "apply-status" "staggered" ticks=12
+            }
+        }
+        telegraph at=0 cue="mace-shoulder-cock" specificity=1
+        interrupt by="stagger"
+        proficiency 450
+    }
+
     // The plain mace: numbers derived from the timing of its basic attack.
-    equipment "mace" slot="main-hand" integrity=120 encumbrance=5 {
+    equipment "mace" slot="main-hand" integrity=120 encumbrance=5 tags="able-to-parry" {
         weapon family="mace" power=14 channel="blunt" penetration=100 reach=0 hands=1 block=4
     }
 }
@@ -143,6 +203,10 @@ text {
     term "cue" "shield-breaker-drive" "the shoulder rolling straight through the haft"
     term "cue" "mace-high-reach" "the mace lifting above the crown"
     term "cue" "pilgrims-fall-hop" "the rear foot leaving the ground"
+    term "ability" "mace-beat" "beat"
+    term "ability" "mace-return-blow" "return blow"
+    term "ability" "mace-short-return" "short return blow"
+    term "ability" "mace-false-heft" "false heft" known="False Heft"
     verbs "mace" family="mace" {
         tier 0 "clipped" "glanced off"
         tier 1 "struck" "clubbed" "battered"

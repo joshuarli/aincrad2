@@ -195,15 +195,15 @@ world {
 
 battle {
     // What the people of the first floor carry.
-    equipment "practice-blade" slot="main-hand" integrity=100 mirrors-item="Recruit's Practice Blade" {
+    equipment "practice-blade" slot="main-hand" integrity=100 tags="able-to-parry" mirrors-item="Recruit's Practice Blade" {
         weapon family="sword" power=11 channel="slash" hands=1 block=6
     }
 
-    equipment "anneal-blade" slot="main-hand" integrity=120 mirrors-item="Anneal Blade" {
+    equipment "anneal-blade" slot="main-hand" integrity=120 tags="able-to-parry" mirrors-item="Anneal Blade" {
         weapon family="sword" power=16 channel="slash" hands=1 block=8
     }
 
-    equipment "tolbana-iron-sword" slot="main-hand" integrity=120 mirrors-item="Tolbana Iron Sword" {
+    equipment "tolbana-iron-sword" slot="main-hand" integrity=120 tags="able-to-parry" mirrors-item="Tolbana Iron Sword" {
         weapon family="sword" power=15 channel="slash" hands=1 block=8
     }
 

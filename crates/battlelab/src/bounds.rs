@@ -44,6 +44,17 @@ pub const DOMINANT_WIN: i64 = 700;
 pub const DOMINANT_SPREAD: usize = 800;
 /// Seeds a tournament pairing is fought over (each from both sides).
 pub const TOURNAMENT_SEEDS: u32 = 150;
+/// With the same weapon in both hands, each way of fighting a person may be given wins at
+/// least this share of its duels against the other six, permille.
+pub const STYLE_SHARE: i64 = 300;
+/// No way of fighting wins more than this share of its duels against any one other, permille.
+pub const STYLE_PAIRING: i64 = 800;
+/// The plain weapons of the types people are handed when they arrive: the two style
+/// bounds are held for these.
+pub const HANDED_WEAPONS: [&str; 11] = ["longsword", "curved-sword", "rapier", "mace", "hand-axe", "spear", "knife", "greatsword", "greataxe", "staff", "halberd"];
+/// Seeds a knack is measured over at each level (each from both sides): a knack moves a
+/// duel by a few fights in a hundred, which a tournament pairing's seeds would not show.
+pub const KNACK_SEEDS: u32 = 1000;
 /// Duels the stall check runs, and the stalemates allowed among them, permille.
 pub const STALL_DUELS: u64 = 10_000;
 pub const STALL_LIMIT: u64 = 1;
