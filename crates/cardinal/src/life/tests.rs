@@ -347,10 +347,13 @@ fn relationship_rules_reject_missing_invalid_and_duplicate_declarations() {
         let error=crate::compile(&fixture.dir).unwrap_err().to_string();
         assert!(error.contains(message),"{error}");
     }
-    let fixture=Fixture::new();std::fs::remove_file(fixture.dir.join("rules/world/relationships.kdl")).unwrap();
+    let fixture=Fixture::new();let path=fixture.dir.join("rules/world/relationships.kdl");let source=std::fs::read_to_string(&path).unwrap();
+    let start=source.find("relationships \"ordinary\" {").unwrap();let end=start+source[start..].find("\n}").unwrap()+2;
+    std::fs::write(&path,format!("{}{}",&source[..start],&source[end..])).unwrap();
     assert!(crate::compile(&fixture.dir).unwrap_err().to_string().contains("require a relationships block"));
     let fixture=Fixture::new();let path=fixture.dir.join("rules/world/relationships.kdl");let source=std::fs::read_to_string(&path).unwrap();
-    std::fs::write(path,format!("{source}\n{}",source.replace("relationships \"ordinary\"","relationships \"second\"").replace("pack \"world\"", ""))).unwrap();
+    let start=source.find("relationships \"ordinary\" {").unwrap();let end=start+source[start..].find("\n}").unwrap()+2;
+    std::fs::write(path,format!("{source}\n{}",source[start..end].replace("relationships \"ordinary\"","relationships \"second\""))).unwrap();
     assert!(crate::compile(&fixture.dir).unwrap_err().to_string().contains("one relationships block"));
 }
 

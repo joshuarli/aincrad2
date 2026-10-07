@@ -29,8 +29,10 @@ Compiler cache disabled (`RUSTC_WRAPPER=''`), isolated target and two build jobs
   **one each passed**. The conflicting date/commission and existing reservation
   regressions failed before the reciprocal acceptance guards were added.
 - Protocol relationship fixtures **2 passed**, Cardinal identity **1 passed**,
-  simulation identity/projection **1 passed**. Authored story fixtures were also
-  checked during implementation.
+  simulation identity/projection **1 passed**. Subsequent Cardinal relationship
+  rules/story checks **4 passed**, and receipt metrics **1 passed**. The negative
+  rules fixture now removes or duplicates only the rules block, preserving the
+  separate deed definitions needed by its chronicle schemas.
 
 Measured native layouts: `Romance` 104 B; marriage record 24 B; courtship 20 B;
 affair belief 32 B. Eight courtships plus eight beliefs use 416 B of backing at
