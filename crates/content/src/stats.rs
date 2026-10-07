@@ -112,6 +112,32 @@ pub struct ModifierDef { pub stat: Stat, pub kind: ModifierKind, pub amount: i16
 /// a source that scaled with its level could otherwise decide a fight on its own.
 pub const FIGHT_ATTRIBUTE_STEP: i64 = 2;
 
+/// Summed effects for one stat, with fight-attribute flats clamped per source.
+/// Reuse across bases only while the source modifiers and their levels are identical.
+#[derive(Clone, Copy, Debug)]
+pub struct ModifierTotals { flat:i64, scale:i64 }
+
+impl ModifierTotals {
+    pub fn collect<'a>(stat:Stat,sources:impl IntoIterator<Item=(&'a [ModifierDef],u8)>)->Self {
+        let (mut flat, mut scale) = (0i64, 0i64);
+        for (modifiers, level) in sources {
+            let (mut own_flat, mut own_scale) = (0i64, 0i64);
+            for modifier in modifiers.iter().filter(|modifier| modifier.stat == stat) {
+                let amount = i64::from(modifier.amount) * if modifier.per_level { i64::from(level) } else { 1 };
+                match modifier.kind { ModifierKind::Flat => own_flat += amount, ModifierKind::Scale => own_scale += amount }
+            }
+            if matches!(stat, Stat::Fight(_)) { own_flat = own_flat.clamp(-FIGHT_ATTRIBUTE_STEP, FIGHT_ATTRIBUTE_STEP); }
+            flat += own_flat;
+            scale += own_scale;
+        }
+        Self {flat,scale}
+    }
+
+    pub fn apply(self,base:i32)->i32 {
+        i32::try_from(mul_div(i64::from(base) + self.flat, (1000 + self.scale).max(0), 1000)).expect("a modified stat fits")
+    }
+}
+
 /// A person's value of `stat`: `floor((base + flats) * max(0, 1000 + scales) / 1000)`.
 ///
 /// Each source is a list of modifiers and the level it is held at. Both sums commute, so
@@ -119,18 +145,7 @@ pub const FIGHT_ATTRIBUTE_STEP: i64 = 2;
 /// `stat` the result is `base` exactly. A source's flat total on a fight attribute is
 /// clamped to [`FIGHT_ATTRIBUTE_STEP`] either way before it is added.
 pub fn modified<'a>(stat: Stat, base: i32, sources: impl IntoIterator<Item = (&'a [ModifierDef], u8)>) -> i32 {
-    let (mut flat, mut scale) = (0i64, 0i64);
-    for (modifiers, level) in sources {
-        let (mut own_flat, mut own_scale) = (0i64, 0i64);
-        for modifier in modifiers.iter().filter(|modifier| modifier.stat == stat) {
-            let amount = i64::from(modifier.amount) * if modifier.per_level { i64::from(level) } else { 1 };
-            match modifier.kind { ModifierKind::Flat => own_flat += amount, ModifierKind::Scale => own_scale += amount }
-        }
-        if matches!(stat, Stat::Fight(_)) { own_flat = own_flat.clamp(-FIGHT_ATTRIBUTE_STEP, FIGHT_ATTRIBUTE_STEP); }
-        flat += own_flat;
-        scale += own_scale;
-    }
-    i32::try_from(mul_div(i64::from(base) + flat, (1000 + scale).max(0), 1000)).expect("a modified stat fits")
+    ModifierTotals::collect(stat,sources).apply(base)
 }
 
 #[cfg(test)]
@@ -173,6 +188,26 @@ mod tests {
         assert_eq!(modified(Stat::FatigueRate, 1000, [(&fed[..], 1)]), 981);
         assert_eq!(modified(Stat::FatigueRate, 1000, [(&fed[..], 4)]), 936);
         assert_eq!(modified(Stat::FatigueRate, 1000, [(&fed[..], 4), (&fed[..], 2)]), 902);
+    }
+
+    #[test]
+    fn collected_modifiers_apply_to_each_base_with_the_same_floor_rounding() {
+        let first=[modifier(Stat::Steadiness,ModifierKind::Flat,3,true),modifier(Stat::Steadiness,ModifierKind::Scale,125,true)];
+        let second=[modifier(Stat::Steadiness,ModifierKind::Flat,-4,false),modifier(Stat::Steadiness,ModifierKind::Scale,-375,false)];
+        let totals=ModifierTotals::collect(Stat::Steadiness,[(&first[..],2),(&second[..],5)]);
+        for (base,expected) in [(-13,-10),(-3,-1),(0,1),(20,19),(40,36),(60,54),(80,71),(100,89)] {
+            assert_eq!(totals.apply(base),expected);
+        }
+    }
+
+    #[test]
+    fn collected_modifiers_preserve_checked_result_overflow() {
+        let scale=[modifier(Stat::RestRate,ModifierKind::Scale,1000,false)];
+        let totals=ModifierTotals::collect(Stat::RestRate,[(&scale[..],1)]);
+        for base in [i32::MAX,i32::MIN] {
+            assert!(std::panic::catch_unwind(||totals.apply(base)).is_err());
+            assert!(std::panic::catch_unwind(||modified(Stat::RestRate,base,[(&scale[..],1)])).is_err());
+        }
     }
 
     #[test]

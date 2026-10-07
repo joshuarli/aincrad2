@@ -230,14 +230,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
             values.insert(format!("material_price_spread.{}",item.name),i64::from(spread));
         }
     }
-    for location in content.locations.iter().filter(|location|location.hidden) {
-        if let Some(fact)=content.facts.iter().find(|fact|fact.name=="location-exists") {
-            for day in 0..=world.time.day() {
-                let learners:BTreeSet<_>=world.propagation.iter().filter(|record|record.key.kind==fact.id&&record.key.a==u32::from(location.id.0)&&record.value>0&&record.time.day()<=day).map(|record|record.learner).collect();
-                if !world.players.is_empty(){values.insert(format!("hidden_knowledge_ever_share.{}.d{day}",location.name),mul_div(learners.len() as i64,1000,world.players.len() as i64));}
-            }
-        }
-    }
+    hidden_knowledge(world,content,values);
     let decisions:i64=world.players.iter().map(|player|i64::from(player.cognition.decisions)).sum();
     let switches:i64=world.players.iter().map(|player|i64::from(player.cognition.voluntary_switches)).sum();
     values.insert("decision_count".into(),decisions);
@@ -517,6 +510,33 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     metrics
 }
 
+/// Ever knowing a hidden place begins at the first positive acquisition, even if
+/// later records deny it or reinforce it. Death does not change the population
+/// denominator, and record order does not change the first day it was known.
+fn hidden_knowledge(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
+    if world.players.is_empty() {return;}
+    let Some(fact)=content.facts.iter().find(|fact|fact.name=="location-exists") else {return;};
+    let horizon=world.time.day();
+    let mut learned:BTreeMap<u32,BTreeMap<PlayerId,u32>>=content.locations.iter().filter(|location|location.hidden)
+        .map(|location|(u32::from(location.id.0),BTreeMap::new())).collect();
+    if learned.is_empty() {return;}
+    for record in &world.propagation {
+        if record.key.kind!=fact.id||record.value<=0||record.time.day()>horizon {continue;}
+        if let Some(people)=learned.get_mut(&record.key.a) {
+            people.entry(record.learner).and_modify(|day|*day=(*day).min(record.time.day())).or_insert(record.time.day());
+        }
+    }
+    for location in content.locations.iter().filter(|location|location.hidden) {
+        let mut days=BTreeMap::<u32,i64>::new();
+        for day in learned[&u32::from(location.id.0)].values() {*days.entry(*day).or_default()+=1;}
+        let mut count=0;
+        for day in 0..=horizon {
+            count+=days.get(&day).copied().unwrap_or(0);
+            values.insert(format!("hidden_knowledge_ever_share.{}.d{day}",location.name),mul_div(count,1000,world.players.len() as i64));
+        }
+    }
+}
+
 /// The water: how long lines were in it and how many people held one, what was landed by
 /// rarity and by grade, how much of the catch reached someone else and how much of that a
 /// cook, what vendors took and paid for, how many hidden waters were found, told of and
@@ -724,6 +744,66 @@ mod tests {
         world.pending=Some(PendingDecision {player:PlayerId(0),seq:0,attempt:0});
         assert!(world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Hunt {hours:1}}).action_failure.is_none());
         world.advance_until_external();world.validate_invariants().unwrap();world
+    }
+
+    fn hidden_knowledge_reference(world:&World,content:&Content)->BTreeMap<String,i64> {
+        let mut values=BTreeMap::new();
+        for location in content.locations.iter().filter(|location|location.hidden) {
+            if let Some(fact)=content.facts.iter().find(|fact|fact.name=="location-exists") {
+                for day in 0..=world.time.day() {
+                    let learners:BTreeSet<_>=world.propagation.iter().filter(|record|record.key.kind==fact.id&&record.key.a==u32::from(location.id.0)&&record.value>0&&record.time.day()<=day).map(|record|record.learner).collect();
+                    if !world.players.is_empty() {values.insert(format!("hidden_knowledge_ever_share.{}.d{day}",location.name),mul_div(learners.len() as i64,1000,world.players.len() as i64));}
+                }
+            }
+        }
+        values
+    }
+
+    fn knowledge_world()->World {
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=3;
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),0);world.queue.clear();world.propagation.clear();world
+    }
+
+    #[test]
+    fn hidden_knowledge_counts_first_positive_acquisitions_by_day_in_any_record_order() {
+        use a2_sim::state::{FactKey,PropagationRecord,Source};
+        let mut world=knowledge_world();world.time=a2_base::SimTime(5*1440);
+        let hidden:Vec<_>=world.content.locations.iter().filter(|location|location.hidden).map(|location|location.id).take(2).collect();
+        assert_eq!(hidden.len(),2);
+        let fact=world.content.facts.iter().find(|fact|fact.name=="location-exists").unwrap().id;
+        let learned=|day:u32,person:u32,location:a2_base::ids::LocationId,value:i32|PropagationRecord {time:a2_base::SimTime(day*1440),learner:PlayerId(person),key:FactKey {kind:fact,a:u32::from(location.0),b:0},value,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0};
+        world.propagation=vec![learned(3,0,hidden[0],1),learned(1,0,hidden[0],1),learned(2,0,hidden[0],0),learned(0,1,hidden[0],2),learned(4,2,hidden[0],1),
+            learned(2,0,hidden[1],1),learned(4,0,hidden[1],-1),learned(1,1,hidden[1],0),learned(9,2,hidden[1],1),learned(0,2,world.players[0].body.location,1)];
+        world.players[1].life=a2_sim::state::Life::Dead {at:a2_base::SimTime(2*1440),event:a2_base::ids::EventId(0)};
+        world.players[1].body.hp=0;
+        let mut values=BTreeMap::new();hidden_knowledge(&world,&world.content,&mut values);
+        assert_eq!(values,hidden_knowledge_reference(&world,&world.content));
+        let shares=|location:a2_base::ids::LocationId|(0..=5).map(|day|values[&format!("hidden_knowledge_ever_share.{}.d{day}",world.content.locations[location.index()].name)]).collect::<Vec<_>>();
+        assert_eq!(shares(hidden[0]),[333,666,666,666,1000,1000],"death and later false beliefs do not erase ever knowing");
+        assert_eq!(shares(hidden[1]),[0,0,333,333,333,333],"future acquisitions and nonpositive beliefs do not count");
+        world.propagation.reverse();let mut reversed=BTreeMap::new();hidden_knowledge(&world,&world.content,&mut reversed);
+        assert_eq!(values,reversed);
+        let actual=measure(&world,&world.content);let mut reference=actual.clone();
+        reference.values.retain(|name,_|!name.starts_with("hidden_knowledge_ever_share."));
+        reference.values.extend(hidden_knowledge_reference(&world,&world.content));
+        assert_eq!(actual.values,reference.values);assert_eq!(actual.unavailable,reference.unavailable);
+    }
+
+    #[test]
+    fn hidden_knowledge_keeps_zero_shares_and_omits_unmeasurable_series() {
+        let mut world=knowledge_world();world.time=a2_base::SimTime(2*1440);
+        let mut values=BTreeMap::new();hidden_knowledge(&world,&world.content,&mut values);
+        assert!(!values.is_empty());assert!(values.values().all(|share|*share==0));
+        assert_eq!(values,hidden_knowledge_reference(&world,&world.content));
+        let mut absent=(*world.content).clone();absent.facts.retain(|fact|fact.name!="location-exists");
+        let mut values=BTreeMap::new();hidden_knowledge(&world,&absent,&mut values);
+        assert_eq!(values,hidden_knowledge_reference(&world,&absent));assert!(values.is_empty());
+        let mut visible=(*world.content).clone();for location in &mut visible.locations {location.hidden=false;}
+        hidden_knowledge(&world,&visible,&mut values);
+        assert_eq!(values,hidden_knowledge_reference(&world,&visible));assert!(values.is_empty());
+        world.players.clear();hidden_knowledge(&world,&world.content,&mut values);
+        assert_eq!(values,hidden_knowledge_reference(&world,&world.content));assert!(values.is_empty());
     }
 
     #[test]

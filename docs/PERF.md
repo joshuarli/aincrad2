@@ -12,6 +12,47 @@ request with its allocation targets unmet) is recorded in
 
 ## Where it stands
 
+### Headless runtime follow-up, 2026-10-07
+
+Against `af23f00`, including the HTML reporting overhaul, three alternating
+baseline/candidate pairs used the `iteration` profile, seed 42, 200 players,
+three built floors and a 30-day cap. Median complete command time fell from
+20.05 s to 10.27 s (1.95×); measured simulation time fell from 18.59 s to
+8.84 s (2.10×). All six final world hashes, 3,160 non-timing metric values
+and metric availability lists match exactly. Each command validates final
+world invariants. [Raw timing evidence](perf/headless-2026-10-07.json) includes
+individual timings and binary hashes. Host load varied in the last pair;
+its complete-command ratio was still 1.93×. These are focused iteration
+measurements, not release acceptance or a complete CI result.
+
+An external 99 Hz CPU profile attributed 46.6% of samples to stat aggregation
+and 18.6% to the repeated trait/Cold scan. Nerve stat queries now aggregate
+Steadiness modifiers once and apply them to each threshold base, and check
+for Cold only when calculating warmth. `ModifierTotals::collect/apply` is
+an additive content API; existing `modified` delegates to it. Checked
+overflow, source clamps, rounding and lazy early returns are unchanged.
+No player state, schema, dependency or simulation behavior changes.
+
+Hidden-place knowledge metrics now scan propagation once instead of once
+per place and day. On the frozen earlier campaign, this calculation fell
+from 219.27 ms to 0.77 ms; all metric values and availability matched.
+That local ratio is not a whole-run speedup.
+
+Headless run, batch and matrix paths do not call the HTML renderer. They
+still compute requested metrics and story recognition; ordinary batch
+evaluation additionally verifies replay and runs its correctness gates.
+The older `origin/codex/perf-walltime-4x` tip is already an ancestor of
+main, and its applicable decision fast paths remain incorporated.
+
+Focused checks pass: seven content stat tests, two independent legacy
+reducer comparisons, and two hidden-knowledge tests. Three broader
+analysis combat fixture failures also reproduce on pristine `af23f00`;
+this pass leaves those failures unchanged. Full `make ci` verification
+is deferred at the owner's request. The optimized rebuild itself took
+123.62 s, separately from the runtime timings above.
+
+### Earlier integrated baseline
+
 Measured at `ccda78e` with the `iteration` profile (optimized, no LTO, the profile
 `make run` and `make probe` use), seed 42, three built floors, on a 32-core machine.
 Release is somewhat faster; these are the numbers the daily loop sees.

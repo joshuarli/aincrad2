@@ -155,11 +155,121 @@ pub fn starting_weapon_type(content:&Content,traits:impl Iterator<Item=(TraitId,
 
 /// Standing strain affects only the owner's known state and the authored stat rows.
 pub fn nerve_stat_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>+Clone,conditions:impl Iterator<Item=(ConditionId,u8)>+Clone,stress:u16,stat:Stat,base:i32)->i32 {
-    let threshold=|at:u16|stat_of(content,traits.clone(),conditions.clone(),Stat::Steadiness,i32::from(at)).clamp(1,100);
+    // Each threshold has a different base and the same sources. Collect once, only
+    // when a threshold is needed, so early returns retain their failure behavior.
+    let steadiness=std::cell::OnceCell::new();
+    let threshold=|at:u16|steadiness.get_or_init(||a2_content::stats::ModifierTotals::collect(Stat::Steadiness,modifier_sources(content,traits.clone(),conditions.clone()))).apply(i32::from(at)).clamp(1,100);
     if stat==Stat::DutyWeight&&content.nerve.levels.get(1).is_some_and(|level|i32::from(stress)<threshold(level.at)) {return base;}
     let value=stat_of(content,traits.clone(),conditions.clone(),stat,base);
-    let cold=traits.clone().any(|(kind,_)|content.nerve_entries.iter().any(|entry|entry.mark==kind&&entry.effect==a2_content::NerveEffect::Cold));
-    if cold&&stat==Stat::WarmthGain {return 0;}
+    if stat==Stat::WarmthGain&&traits.clone().any(|(kind,_)|content.nerve_entries.iter().any(|entry|entry.mark==kind&&entry.effect==a2_content::NerveEffect::Cold)) {return 0;}
     let modifiers=content.nerve.levels.iter().filter(|row|i32::from(stress)>=threshold(row.at)).map(|row|(row.modifiers.as_slice(),1));
     a2_content::stats::modified(stat,value,modifiers)
+}
+
+#[cfg(test)]
+mod nerve_stat_tests {
+    use super::*;
+    use a2_content::stats::{FightAttribute,ModifierKind,FIGHT_ATTRIBUTE_STEP};
+    use a2_content::{ConditionDef,NerveEffect,NerveEntryDef,NerveLevelDef,NerveNeed,TraitDef};
+
+    // Keep the earlier reducer independent so rounding, source clamps and early
+    // returns remain observable when the production aggregation changes.
+    fn legacy_modified<'a>(stat:Stat,base:i32,sources:impl IntoIterator<Item=(&'a [ModifierDef],u8)>)->i32 {
+        let (mut flat,mut scale)=(0i64,0i64);
+        for (modifiers,level) in sources {
+            let (mut own_flat,mut own_scale)=(0i64,0i64);
+            for modifier in modifiers.iter().filter(|modifier|modifier.stat==stat) {
+                let amount=i64::from(modifier.amount)*if modifier.per_level {i64::from(level)} else {1};
+                match modifier.kind {ModifierKind::Flat=>own_flat+=amount,ModifierKind::Scale=>own_scale+=amount}
+            }
+            if matches!(stat,Stat::Fight(_)) {own_flat=own_flat.clamp(-FIGHT_ATTRIBUTE_STEP,FIGHT_ATTRIBUTE_STEP);}
+            flat+=own_flat;scale+=own_scale;
+        }
+        i32::try_from(mul_div(i64::from(base)+flat,(1000+scale).max(0),1000)).expect("a modified stat fits")
+    }
+
+    fn legacy_nerve_stat(content:&Content,traits:&[(TraitId,u8)],conditions:&[(ConditionId,u8)],stress:u16,stat:Stat,base:i32)->i32 {
+        let value=|stat,base|legacy_modified(stat,base,modifier_sources(content,traits.iter().copied(),conditions.iter().copied()));
+        let threshold=|at:u16|value(Stat::Steadiness,i32::from(at)).clamp(1,100);
+        if stat==Stat::DutyWeight&&content.nerve.levels.get(1).is_some_and(|level|i32::from(stress)<threshold(level.at)) {return base;}
+        let value=value(stat,base);
+        let cold=traits.iter().any(|&(kind,_)|content.nerve_entries.iter().any(|entry|entry.mark==kind&&entry.effect==NerveEffect::Cold));
+        if cold&&stat==Stat::WarmthGain {return 0;}
+        let modifiers=content.nerve.levels.iter().filter(|row|i32::from(stress)>=threshold(row.at)).map(|row|(row.modifiers.as_slice(),1));
+        legacy_modified(stat,value,modifiers)
+    }
+
+    fn stats()->Vec<Stat> {
+        let mut stats=vec![Stat::FatigueRate,Stat::RestRate,Stat::MendingRate,Stat::HpRecovery,Stat::StressGain,Stat::StressFade,Stat::ShakenAt,Stat::Steadiness,Stat::LeisureNeed,Stat::WarmthGain,Stat::TrustGain,Stat::ProposalValue,Stat::DutyWeight,Stat::PlainFood,Stat::Persuasion,Stat::ComfortNeed,Stat::XpGain,Stat::Carry,Stat::BeliefCapacity,Stat::Haggle,Stat::AlcoholTolerance,Stat::Notice];
+        for id in [0,1] {
+            stats.extend([Stat::StressGainFrom(StressCauseId(id)),Stat::Speed(SkillId(id)),Stat::HabitGain(HabitId(id)),Stat::ProficiencyGain(SkillId(id)),Stat::FamilyGain(WeaponTypeId(id)),Stat::Reach(SkillId(id)),Stat::Yield(SkillId(id)),Stat::Enjoys(PastimeId(id))]);
+        }
+        stats.extend(FightAttribute::ALL.iter().copied().map(Stat::Fight));
+        stats.extend(a2_content::FoodGroup::ALL.iter().copied().map(Stat::EnjoysFood));
+        stats
+    }
+
+    fn modifier(stat:Stat,kind:ModifierKind,amount:i16,per_level:bool)->ModifierDef {ModifierDef {stat,kind,amount,per_level}}
+
+    fn content()->Content {
+        let mut content=Content::empty("nerve-stat-test");
+        for raw in 0..3 {content.traits.push(TraitDef::axis(TraitId(raw),&format!("source-{raw}")));}
+        for raw in 0..2 {content.conditions.push(ConditionDef {id:ConditionId(raw),name:format!("condition-{raw}"),title:String::new(),slot:None,describe:String::new(),lasts_minutes:1,graded:true,modifiers:Vec::new(),in_a_fight:None,then:None});}
+        for stat in stats() {
+            content.traits[0].modifiers.extend([modifier(stat,ModifierKind::Flat,3,false),modifier(stat,ModifierKind::Scale,75,true)]);
+            content.traits[1].modifiers.extend([modifier(stat,ModifierKind::Flat,-4,true),modifier(stat,ModifierKind::Scale,-125,false)]);
+            content.conditions[0].modifiers.extend([modifier(stat,ModifierKind::Flat,1,true),modifier(stat,ModifierKind::Scale,40,true)]);
+            content.conditions[1].modifiers.extend([modifier(stat,ModifierKind::Flat,-2,false),modifier(stat,ModifierKind::Scale,-70,true)]);
+        }
+        for (at,flat,scale) in [(20,2,-80),(40,-1,125),(60,4,-350),(80,-2,450),(100,1,-850)] {
+            content.nerve.levels.push(NerveLevelDef {at,title:String::new(),modifiers:stats().into_iter().flat_map(|stat|[modifier(stat,ModifierKind::Flat,flat,false),modifier(stat,ModifierKind::Scale,scale,false)]).collect()});
+        }
+        content.nerve_entries.push(NerveEntryDef {id:NerveEntryId(0),name:"cold".into(),title:String::new(),level:5,held:false,weight:1,need:NerveNeed::Any,effect:NerveEffect::Cold,mark:TraitId(2),amount:0,days:0,relation:None,leans:Vec::new()});
+        content
+    }
+
+    #[test]
+    fn nerve_stats_match_the_legacy_reducer_across_sources_levels_and_arguments() {
+        let content=content();
+        for cold in [false,true] {for level in [1,3,5] {for grade in [1,2,5] {
+            let mut traits=vec![(TraitId(0),level),(TraitId(1),6-level)];
+            if cold {traits.push((TraitId(2),1));}
+            let conditions=[(ConditionId(0),grade),(ConditionId(1),6-grade)];
+            for stress in 0..=101 {for stat in stats() {for base in [-13,0,1,17,999,1000] {
+                assert_eq!(nerve_stat_of(&content,traits.iter().copied(),conditions.iter().copied(),stress,stat,base),legacy_nerve_stat(&content,&traits,&conditions,stress,stat,base),"{stat:?} stress={stress} base={base} cold={cold} level={level} grade={grade}");
+            }}}
+        }}}
+    }
+
+    fn checked_result(content:&Content,stat:Stat,base:i32,stress:u16)->Result<i32,String> {
+        std::panic::catch_unwind(||nerve_stat_of(content,[(TraitId(0),255)].into_iter(),[].into_iter(),stress,stat,base)).map_err(|panic|panic.downcast_ref::<String>().cloned().or_else(||panic.downcast_ref::<&str>().map(|message|(*message).to_owned())).expect("stat panic carries a message"))
+    }
+
+    fn checked_legacy(content:&Content,stat:Stat,base:i32,stress:u16)->Result<i32,String> {
+        std::panic::catch_unwind(||legacy_nerve_stat(content,&[(TraitId(0),255)],&[],stress,stat,base)).map_err(|panic|panic.downcast_ref::<String>().cloned().or_else(||panic.downcast_ref::<&str>().map(|message|(*message).to_owned())).expect("stat panic carries a message"))
+    }
+
+    #[test]
+    fn lazy_thresholds_and_early_returns_preserve_checked_failures() {
+        let mut content=content();
+        for source in &mut content.traits {source.modifiers.clear();}
+        content.nerve_entries[0].mark=TraitId(0);
+        let overflowing=|stat|[modifier(stat,ModifierKind::Flat,i16::MAX,true),modifier(stat,ModifierKind::Scale,i16::MAX,true)];
+        content.traits[0].modifiers.extend(overflowing(Stat::Steadiness));
+        assert_eq!(checked_result(&content,Stat::WarmthGain,1000,100),Ok(0));
+        assert_eq!(checked_result(&content,Stat::WarmthGain,1000,100),checked_legacy(&content,Stat::WarmthGain,1000,100));
+        assert!(checked_result(&content,Stat::HpRecovery,1000,100).is_err());
+        assert_eq!(checked_result(&content,Stat::HpRecovery,1000,100),checked_legacy(&content,Stat::HpRecovery,1000,100));
+        content.nerve.levels.clear();
+        assert_eq!(checked_result(&content,Stat::HpRecovery,1000,100),Ok(1000));
+        content.traits[0].modifiers=overflowing(Stat::WarmthGain).to_vec();
+        assert!(checked_result(&content,Stat::WarmthGain,1000,100).is_err(),"the stat is computed before a cold mark stops warmth");
+        assert_eq!(checked_result(&content,Stat::WarmthGain,1000,100),checked_legacy(&content,Stat::WarmthGain,1000,100));
+        content.nerve.levels=vec![NerveLevelDef {at:20,title:String::new(),modifiers:Vec::new()},NerveLevelDef {at:40,title:String::new(),modifiers:Vec::new()}];
+        content.traits[0].modifiers=overflowing(Stat::DutyWeight).to_vec();
+        assert_eq!(checked_result(&content,Stat::DutyWeight,i32::MAX,39),Ok(i32::MAX));
+        assert_eq!(checked_result(&content,Stat::DutyWeight,i32::MAX,39),checked_legacy(&content,Stat::DutyWeight,i32::MAX,39));
+        assert!(checked_result(&content,Stat::DutyWeight,i32::MAX,40).is_err());
+        assert_eq!(checked_result(&content,Stat::DutyWeight,i32::MAX,40),checked_legacy(&content,Stat::DutyWeight,i32::MAX,40));
+    }
 }

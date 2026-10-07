@@ -269,6 +269,12 @@ are read at base 1000 and applied as a permille share of the tuning number at th
 point of use; `shaken-at` is read over the bridge's threshold and a fight attribute
 over 0, as the points to add.
 
+`a2_content::stats::ModifierTotals::collect` aggregates the same sources once;
+`apply` evaluates distinct bases with the existing floor rounding, scale clamp
+and checked result conversion. Fight attribute flats are still clamped per
+source. Nerve thresholds reuse these totals locally within one stat query;
+there is no persistent cache or added player state.
+
 `World::use_habit` raises a habit's level by its authored gain (scaled by the
 person's `habit-gain` for it, capped at 1000) and marks today; a fifth habit takes
 the place of the one with the least hold. At each day start, for every living
