@@ -8,6 +8,24 @@ pub(super) struct History {pub changes:Vec<a2_sim::life::nerve::LedgerLine>,pub 
 const LARGEST:usize=5;
 /// How many people a nerve card on the board of fields ranks.
 const BOARD:usize=5;
+/// Plot the stress course with eased cubic segments between its recorded values.
+/// Thousandths of a viewBox unit keep nearby events distinct before drawing.
+fn course_path(changes:&[a2_sim::life::nerve::LedgerLine],until:u32)->String {
+    let mut points=Vec::with_capacity(changes.len()+2);points.push((28_000_u64,112_i32));
+    for line in changes {
+        let x=28_000+u64::from(line.minute)*320_000/u64::from(until);
+        points.push((x,112-i32::from(line.after.min(100))));
+    }
+    let final_y=112-i32::from(changes.last().map_or(0,|line|line.after.min(100)));
+    if points.last()!=Some(&(348_000,final_y)) {points.push((348_000,final_y));}
+    let mut path=String::new();write!(path,"M28 112").expect("string write");
+    for pair in points.windows(2) {
+        let (x0,y0)=pair[0];let (x1,y1)=pair[1];let third=(x1-x0)/3;
+        path.push_str(" C");write_x(&mut path,x0+third);write!(path," {y0} ").expect("string write");write_x(&mut path,x1-third);write!(path," {y1} ").expect("string write");write_x(&mut path,x1);write!(path," {y1}").expect("string write");
+    }
+    path
+}
+fn write_x(out:&mut String,x:u64) {write!(out,"{}.{:03}",x/1000,x%1000).expect("string write");}
 pub(super) fn bar(stress:u16,label:&str)->String {
     let stress=stress.min(100);let width=u32::from(stress)*120/100;
     let mut out=format!("<span class=\"nerve-reading\"><svg class=\"nerve-bar\" viewBox=\"0 0 122 16\" role=\"img\" aria-label=\"{}: {stress}/100, five nerve levels\"><title>{}: {stress}/100</title><rect class=\"nerve-rail\" x=\"1\" y=\"2\" width=\"120\" height=\"12\" rx=\"3\"/>",escape(label),escape(label));
@@ -45,13 +63,10 @@ impl Ctx<'_> {
         out.push_str("<h4>Stress over time</h4><figure class=\"nerve-history\"><svg class=\"nerve-course\" viewBox=\"0 0 360 136\" role=\"img\" aria-label=\"Stress course over the run, with crossing tests\">");
         for threshold in &content.nerve.levels {write!(out,"<path class=\"nerve-grid\" d=\"M28 {}H348\"/>",112-threshold.at.min(100)).expect("string write");}
         out.push_str("<text class=\"chart-label\" x=\"20\" y=\"16\" text-anchor=\"end\">100</text><text class=\"chart-label\" x=\"20\" y=\"115\" text-anchor=\"end\">0</text><text class=\"chart-label\" x=\"28\" y=\"130\">Day 0</text>");
-        write!(out,"<text class=\"chart-label\" x=\"348\" y=\"130\" text-anchor=\"end\">Day {}</text><path class=\"nerve-area\" d=\"M28 112",until/1440).expect("string write");
-        for line in &history.changes {write!(out," H{} V{}",28+u64::from(line.minute)*320/u64::from(until),112-line.after.min(100)).expect("string write");}
-        let final_y=112-history.changes.last().map_or(0,|line|line.after.min(100));
-        write!(out," H348 V{final_y} L348 112Z\"/><path class=\"nerve-line\" d=\"M28 112").expect("string write");
-        for line in &history.changes {write!(out," H{} V{}",28+u64::from(line.minute)*320/u64::from(until),112-line.after.min(100)).expect("string write");}
-        out.push_str(" H348\"/>");
-        for &(minute,level,held,stress) in &history.tests {let x=28+u64::from(minute)*320/u64::from(until);write!(out,"<circle class=\"nerve-test\" data-held=\"{held}\" cx=\"{x}\" cy=\"{}\" r=\"2.5\"><title>Day {}: {} at level {level}</title></circle>",112-stress.min(100),minute/1440,if held {"Held"} else {"Broke"}).expect("string write");}
+        write!(out,"<text class=\"chart-label\" x=\"348\" y=\"130\" text-anchor=\"end\">Day {}</text>",until/1440).expect("string write");
+        let path=course_path(&history.changes,until);
+        write!(out,"<path class=\"nerve-area\" d=\"{path} L348 112Z\"/><path class=\"nerve-line\" d=\"{path}\"/>").expect("string write");
+        for &(minute,level,held,stress) in &history.tests {let x=28_000+u64::from(minute)*320_000/u64::from(until);write!(out,"<circle class=\"nerve-test\" data-held=\"{held}\" cx=\"").expect("string write");write_x(&mut out,x);write!(out,"\" cy=\"{}\" r=\"2.5\"><title>Day {}: {} at level {level}</title></circle>",112-stress.min(100),minute/1440,if held {"Held"} else {"Broke"}).expect("string write");}
         out.push_str("</svg><figcaption>Stress by day, ruled where each level begins. A hollow mark is a test held, a filled one a break.</figcaption></figure>");
         if history.changes.is_empty() {return out;}
         out.push_str("<h4>Biggest changes</h4><ol class=\"nerve-changes\">");

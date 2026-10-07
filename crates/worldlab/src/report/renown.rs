@@ -4,12 +4,26 @@ use std::fmt::Write;
 use a2_base::fixed::mul_div;
 use a2_base::ids::*;
 use a2_content::runtime::FactName;
-use super::{escape,grouped,readable,sheets::{Ctx,Ref},works::plural};
+use super::{escape,readable,sheets::{Ctx,Ref},works::plural};
 pub(super) const TITLE:&str="Fame and karma";
 /// How many people a card of the panel ranks, and how many deeds, judgments or fortunes a sheet lists.
 const RANKED:usize=6;
 /// The columns the panel's drawing sorts everyone's karma into, half of them either side of zero.
 const BINS:i64=10;
+
+/// A display name for the confidence-weighted fame tally; 1,500 is where a known
+/// person's harmful deeds and refusals begin to carry their authored cost.
+fn fame_level(fame:u32)->&'static str {
+    match fame {
+        0..=1_499=>"Citizen",
+        1_500..=4_999=>"Established",
+        5_000..=14_999=>"Distinguished",
+        15_000..=49_999=>"Illustrious",
+        50_000..=149_999=>"Exalted",
+        150_000..=499_999=>"Legendary",
+        _=>"Godlike",
+    }
+}
 
 fn karma_bar(value:i16,limit:i16)->String {
     let width=if limit>0 {mul_div(i64::from(value).abs(),58,i64::from(limit)).min(58)}else{0};
@@ -55,8 +69,8 @@ pub(super) fn section(ctx:&Ctx,anchor:&str)->String {
     let mut famous:Vec<_>=world.players.iter().map(|person|(ctx.renown_index().people[person.id.index()].fame,person.id)).filter(|(fame,_)|*fame>0).collect();
     famous.sort_by_key(|(fame,id)|(std::cmp::Reverse(*fame),*id));
     if !famous.is_empty() {
-        write!(out,"<article class=\"field\"><h3>Most famous</h3><p class=\"field-by\">By True Fame. {} have any.</p><ol>",plural(i64::try_from(famous.len()).expect("people fit"),"person","people")).expect("string write");
-        for (index,(fame,id)) in famous.iter().take(RANKED).enumerate() {out.push_str(&rank(index,*id,format!("{} fame{}",grouped(u64::try_from(*fame).unwrap_or(0)),moved(index+1,*id))));}
+        write!(out,"<article class=\"field\"><h3>Most famous</h3><p class=\"field-by\">By Fame level. {} have a known name.</p><ol>",plural(i64::try_from(famous.len()).expect("people fit"),"person","people")).expect("string write");
+        for (index,(fame,id)) in famous.iter().take(RANKED).enumerate() {out.push_str(&rank(index,*id,format!("{}{}",fame_level(*fame),moved(index+1,*id))));}
         out.push_str("</ol></article>");
     }
     let limit=content.renown.karma_limit;
@@ -171,7 +185,7 @@ impl Ctx<'_> {
         let content=&self.saved.content;
         if content.deeds.is_empty() {return String::new();}
         let world=&self.saved.world;let person=&world.players[id.index()];let Some(kind)=content.runtime.fact(FactName::Deed) else{return String::new();};
-        let mut out=format!("<h3>{title}</h3><dl class=\"facts\"><div><dt>True Fame</dt><dd>{}</dd></div><div><dt>Hidden karma</dt><dd>{}</dd></div></dl><p class=\"note\">Nobody in the world can read this judgment.</p>",grouped(u64::from(self.renown_index().people[id.index()].fame)),karma_bar(person.renown.karma,content.renown.karma_limit));
+        let mut out=format!("<h3>{title}</h3><dl class=\"facts\"><div><dt>Fame level</dt><dd>{}</dd></div><div><dt>Hidden karma</dt><dd>{}</dd></div></dl><p class=\"note\">Nobody in the world can read this judgment.</p>",fame_level(self.renown_index().people[id.index()].fame),karma_bar(person.renown.karma,content.renown.karma_limit));
         // What they did, how many living people hold an account of it, and how many of those have the count wrong.
         let mut deeds=Vec::new();
         for deed in &content.deeds {

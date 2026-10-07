@@ -1823,7 +1823,7 @@ fn renown_report_separates_hidden_judgment_from_delayed_public_names() {
     saved.world.players[0].renown.karma=600;
     saved.world.registries.push(a2_sim::renown::RegistryBoard {location,day:7,names:vec![a2_sim::renown::RegistryName {person,weight:900,standing:600,deed,count:1}]});
     let html=render(&saved);
-    assert!(html.contains("True Fame"));assert!(html.contains("<h3>On the Registry</h3>")&&html.contains("As posted on day 7 in"));
+    assert!(html.contains("Fame level"));assert!(html.contains("<h3>On the Registry</h3>")&&html.contains("As posted on day 7 in"));
     assert!(html.contains("Nobody in the world can read this judgment."));
     assert!(html.contains("Karma leans this draw by at most"));
     assert!(html.contains("<h3>Hidden karma</h3>")&&html.contains("class=\"tl-plot karma-spread\""),"everyone's karma is one drawing");
@@ -1852,7 +1852,7 @@ fn renown_sheet_counts_living_first_beliefs_and_uses_propagation_order() {
     let ctx=context(&saved);let sheet=ctx.person_renown(subject,"Fame and karma");
     assert!(sheet.contains("<td class=\"number\">2</td><td class=\"number\">2 <small data-valence=\"bad\">1 wrongly</small>"),"{sheet}");
     assert!(sheet.contains(&format!("{} <small>day 3</small>",ctx.mention(Ref::Player(PlayerId(2))))),"the first receipt follows record order: {sheet}");
-    assert!(sheet.contains(&format!("<dt>True Fame</dt><dd>{}</dd>",grouped(u64::from(saved.world.fame(subject))))));
+    assert!(sheet.contains("<dt>Fame level</dt><dd>Established</dd>"));
     assert!(sheet.contains("1 think them lucky</span> · <span data-valence=\"bad\">0 unlucky</span> · 1 neither"));
 }
 

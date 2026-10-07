@@ -40,7 +40,7 @@ trap victims, encounter difficulty and fish rarity use domain merit weights, whi
 choices with no favourable ordering have zero lean. Weekly authored fortunes use a
 continued stream, preserve eight receipts, count their money source, and teach luck
 beliefs. Ordinary visible catches, trap outcomes, masterworks and infection changes
-also teach luck. The report shows true Fame, the last Registry posting with how long
+also teach luck. The report shows Fame by level, the last Registry posting with how long
 each name has been posted, private judgment and its authored causes, fortunes, belief
 gaps and each chance ceiling.
 
@@ -171,6 +171,12 @@ a week, the names most spoken of on that floor.
 - The **Fame figure** is the world's own tally: for each person, the weighted deeds
   of theirs that living people hold, by confidence. It is truth about what is
   believed, kept by the game layer, as a boss's strength is.
+- The HTML report shows that tally as a level, not a number: **Citizen** below
+  1,500; **Established** from 1,500; **Distinguished** from 5,000;
+  **Illustrious** from 15,000; **Exalted** from 50,000; **Legendary** from
+  150,000; and **Godlike** from 500,000. The first boundary is the fame cost
+  threshold at which harmful deeds and refusals draw added strain; later
+  boundaries rise by roughly threefold as held deeds reach a wider audience.
 - The Registry's board is a thing people read by standing in front of it. Reading it
   teaches the top names and what each is most known for, as told by the Registry.
   So the board is itself gossip, a week late and one floor wide, and being on it

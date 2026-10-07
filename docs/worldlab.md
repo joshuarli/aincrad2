@@ -1001,7 +1001,11 @@ how far, how many fights and how it ended, and ends in a chip that opens its she
   for when), everyone who put their name to it with what became of the promise, the
   muster, who left before it was over, the plan it agreed phase by phase with how sure
   it was and whether each was right, the other times it set out, and what the boss's
-  fall paid each of them, from the kept fight's receipt.
+  fall paid each of them, from the kept fight's receipt. Its battle list shows every
+  fight the outing logs or retained fight records identify, in time order, with the
+  enemy, place, outcome and recorded costs and rewards; a retained fight opens its
+  full battle sheet. If saved tallies count fights whose individual log lines were
+  not kept, the sheet says how many cannot be detailed.
 - **Who went**, each with what became of them.
 - **The log.** Every line dated to the minute, in the order things happened: each place
   come to (and by whom, once a group has parted), each fight with what was met, how it
@@ -1742,7 +1746,7 @@ expeditions, companies and households, bands, names and luck, what the world kne
 things, and last the small wonders. Each shows what ranks and leaves the rest to
 the sheets it opens:
 
-- **Fame and karma** has a card for the most famous by True Fame, a drawing of
+- **Fame and karma** has a card for the most famous by Fame level, a drawing of
   everyone's hidden karma as columns either side of zero with those below it
   named, and the last Registry posting (one list for towns that posted the same
   names) with the weeks each name has been posted. The chance ceilings are

@@ -3,9 +3,12 @@
 //! hunting together, every household and every raid's company. `a2_analysis::ties`
 //! weighs and gathers; this words it and draws it.
 use std::fmt::Write;
+use a2_analysis::expeditions::{self,Line};
 use a2_analysis::ties::{self,Bond,Company,Ended,Household,Leaving,RaidCompany,RaidOutcome,Sort,Tie,Ties};
-use a2_base::ids::{DwellingId,EventId,PlayerId,RaidId};
+use a2_base::ids::{DwellingId,EventId,FightId,LocationId,PlayerId,RaidId};
+use a2_base::SimTime;
 use a2_content::runtime::{ChronicleName,ScaleName};
+use a2_sim::bridge::FightResult;
 use a2_sim::state::Life;
 use super::sheets::{Ctx,Entry,Facts,Ref};
 use super::works::plural;
@@ -25,6 +28,12 @@ const ROUND:[(i64,i64);DRAWN]=[(0,-1000),(500,-866),(866,-500),(1000,0),(866,500
 
 /// The groups of one history, gathered once.
 pub(super) struct Groups {pub(super) companies:Vec<Company>,pub(super) households:Vec<Household>,pub(super) raids:Vec<RaidCompany>}
+
+/// A dungeon battle as much as the saved outing log or retained fight record can tell.
+struct RaidBattle {
+    id:FightId,time:SimTime,place:LocationId,enemy:Ref,count:u16,result:FightResult,
+    harm:Option<u32>,remedies:Option<u16>,xp:u32,col:u32,
+}
 
 fn sort_name(sort:Sort)->&'static str {match sort {Sort::Warm=>"warm",Sort::Party=>"party",Sort::House=>"home",Sort::Trade=>"trade",Sort::Harm=>"harm",Sort::Loss=>"loss"}}
 fn sort_said(sort:Sort)->&'static str {
@@ -230,6 +239,61 @@ impl<'a> Ctx<'a> {
         Entry {kind:"group",eyebrow:"Household".into(),title:proper_name(&def.name),tip,body,attrs:String::new()}
     }
 
+    /// Every fight the raid's outings still identify, including those too small to have
+    /// kept a complete combat record. The outing log keeps its outcome and receipt; a
+    /// retained fight opens the full battle sheet.
+    fn raid_battle_log(&self,company:&RaidCompany)->String {
+        let world=&self.saved.world;
+        let outings:Vec<_>=world.expeditions_of_raid(company.raid).collect();
+        let outing_ids:Vec<_>=outings.iter().map(|expedition|expedition.id).collect();
+        let mut battles=Vec::<RaidBattle>::new();
+        let mut seen=Vec::<FightId>::new();
+        for expedition in &outings {
+            for line in expeditions::lines(world,&self.saved.content,expedition) {
+                let Line::Fight {time,fight,place,monster,count,boss,result,harm,remedies,xp,col}=line else {continue;};
+                if seen.contains(&fight) {continue;}
+                seen.push(fight);
+                battles.push(RaidBattle {id:fight,time,place,enemy:boss.map_or(Ref::Monster(monster),Ref::Boss),count,result,harm:Some(harm),remedies:Some(remedies),xp,col});
+            }
+        }
+        // A retained battle still belongs in the raid account if its outing log was not
+        // kept, or if the detail log filled before it reached that fight.
+        for fight in world.fights.iter().filter(|fight|fight.raid==Some(company.raid)||fight.expedition.is_some_and(|id|outing_ids.contains(&id))) {
+            if seen.contains(&fight.id) {continue;}
+            seen.push(fight.id);
+            let (xp,col)=fight.rewards.iter().fold((0u32,0u32),|(xp,col),reward|(xp+reward.xp,col+reward.col));
+            battles.push(RaidBattle {id:fight.id,time:fight.time,place:fight.location,enemy:fight.boss.map_or(Ref::Monster(fight.monster),Ref::Boss),count:fight.count,result:fight.result,harm:None,remedies:None,xp,col});
+        }
+        battles.sort_by_key(|battle|(battle.time,battle.id));
+        if battles.is_empty() {return String::new();}
+
+        let mut out=String::from("<h3>Every battle</h3><ol class=\"story\" data-raid-battles>");
+        for battle in &battles {
+            let (_,result_key)=super::fight::result_name(battle.result);
+            let result=match battle.result {FightResult::Won=>"won",FightResult::Fled=>"ran",FightResult::Defeated=>"lost",FightResult::Stalemate=>"broke off with nothing settled"};
+            let enemy=match battle.enemy {
+                Ref::Boss(id)=>self.mention(Ref::Boss(id)),
+                Ref::Monster(id)=>format!("{} ×{}",self.mention(Ref::Monster(id)),battle.count),
+                _=>unreachable!("a raid battle is against a monster or boss"),
+            };
+            let mut receipt=Vec::new();
+            if let Some(harm)=battle.harm {receipt.push(format!("{} HP lost",super::grouped(u64::from(harm))));}
+            if let Some(remedies)=battle.remedies.filter(|count|*count>0) {receipt.push(plural(i64::from(remedies),"remedy used","remedies used"));}
+            if battle.xp>0 {receipt.push(format!("{} XP",super::grouped(u64::from(battle.xp))));}
+            if battle.col>0 {receipt.push(format!("{} col",super::works::col(i64::from(battle.col))));}
+            let at=world.fights.binary_search_by_key(&battle.id,|kept|kept.id).ok();
+            let detail=at.map_or_else(||"<span class=\"meta\">Outing log only</span>".to_owned(),|_|format!("<span class=\"fights\">{}</span>",self.mention_as(Ref::Fight(battle.id),"Full battle sheet")));
+            write!(out,"<li data-battle=\"{}\" data-result=\"{result_key}\"><span class=\"day\">Day {} · {:02}:{:02}</span>Met {enemy} at {} and {result}{}.{detail}</li>",battle.id.0,battle.time.day(),battle.time.minute_of_day()/60,battle.time.minute_of_day()%60,self.mention(Ref::Location(battle.place)),if receipt.is_empty(){String::new()}else{format!(": {}",receipt.join(", "))}).expect("string write");
+        }
+        out.push_str("</ol>");
+        let expected:u32=outings.iter().map(|expedition|expedition.tally.fights()).sum();
+        let missing=expected.saturating_sub(u32::try_from(battles.len()).expect("raid battles fit"));
+        if missing>0 {
+            write!(out,"<p class=\"note\">{} more {} are counted in the outing totals, but their individual log entries were not kept.</p>",missing,if missing==1{"battle"}else{"battles"}).expect("string write");
+        }
+        out
+    }
+
     pub(super) fn raid_sheet(&self,raid:RaidId)->Entry {
         let company=self.raid(raid);
         let outcome=match company.outcome {
@@ -244,6 +308,7 @@ impl<'a> Ctx<'a> {
         // What they did together is the boss fight: its sheet tells it blow by blow.
         let chips:String=company.fights.iter().map(|fight|self.mention(Ref::Fight(*fight))).collect();
         if !chips.is_empty() {write!(body,"<h3>The fight</h3><p class=\"fights\">{chips}</p>").expect("string write");}
+        body.push_str(&self.raid_battle_log(company));
         // Each time they set out is told whole on its own sheet, from the call to what came after, where the run still holds it.
         let marches:String=self.saved.world.expeditions_of_raid(raid).map(|expedition|self.mention(Ref::Expedition(expedition.id))).collect();
         if !marches.is_empty() {write!(body,"<h3>The march</h3><p class=\"fights\" data-marches>{marches}</p>").expect("string write");}
