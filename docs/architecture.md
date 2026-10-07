@@ -473,7 +473,10 @@ that derived observation locally across review recording, moves its mind separat
 and borrows the current subjective sets again afterward. `SelfView` registry,
 nerve, pack and leisure statuses use `Cow` backing, so converting an external
 observation or reopening the frozen native perception borrows their existing
-backing. The text client serializes the owned `Observation` adapter.
+backing. `Beliefs::of_kind` selects the contiguous kind range in sorted native
+keys before projecting it; the owned adapter filters raw keys in supplied order,
+including duplicates. This query adds no working cache or persistent backing.
+The text client serializes the owned `Observation` adapter.
 
 Both adapters apply the same local attention limit before building expensive
 perceptions. Physically visible living members of the observer's active,

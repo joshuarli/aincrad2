@@ -642,7 +642,7 @@ pub(super) fn replace_weapon(view: &Deliberation, content: &Content, acts: &mut 
         Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }
     } else {
         let fact = fact_kind(content, FactName::VendorPrice)?;
-        let destination = view.beliefs.iter().filter(|belief| belief.fact.kind == fact && belief.confidence.get() >= content.tuning.assumption_confidence)
+        let destination = view.beliefs.of_kind(fact).filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)
             .filter_map(|belief| {
                 let item = ItemKindId(u16::try_from(belief.fact.b).ok()?);
                 let price = u32::try_from(belief.value).ok()?;
@@ -785,7 +785,7 @@ pub(super) fn finish_decision(view: &Deliberation, content: &Content, mut acts: 
         let start = u32::from(view.me.location.0);
         let target = u32::from(to.0);
         let public = view.here.routes.iter().filter(|route| route.to == to).map(|route| i32::from(route.minutes)).min();
-        if let Some(route) = view.beliefs.iter().filter(|belief| belief.fact.kind == kind && belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
+        if let Some(route) = view.beliefs.of_kind(kind).filter(|belief| belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
             .filter(|belief| (belief.fact.a == start && belief.fact.b == target) || (belief.fact.a == target && belief.fact.b == start))
             .min_by_key(|belief| (belief.value, belief.fact.a, belief.fact.b))
             && public.is_none_or(|minutes| route.value < minutes) { used.push(route); }

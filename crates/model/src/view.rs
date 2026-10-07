@@ -176,6 +176,22 @@ impl Beliefs<'_> {
         self.get(index)
     }
 
+    /// Native facts of one kind are contiguous in key order. Owned observations
+    /// keep their supplied order, including duplicate keys.
+    pub fn of_kind(&self, kind: FactKindId) -> impl DoubleEndedIterator<Item = BeliefStatus> + '_ {
+        let (start, end) = match self.source {
+            BeliefProjection::Owned(beliefs) => (0, beliefs.len()),
+            BeliefProjection::Borrowed { beliefs, .. } => (
+                beliefs.partition_point(|held| held.key.kind < kind),
+                beliefs.partition_point(|held| held.key.kind <= kind),
+            ),
+        };
+        (start..end).filter(move |&index| match self.source {
+            BeliefProjection::Owned(beliefs) => beliefs[index].fact.kind == kind,
+            BeliefProjection::Borrowed { beliefs, .. } => beliefs[index].key.kind == kind,
+        }).map(|index| self.get(index).expect("belief index is in bounds"))
+    }
+
     #[inline]
     pub fn get(&self, index: usize) -> Option<BeliefStatus> {
         match self.source {

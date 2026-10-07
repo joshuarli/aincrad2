@@ -295,7 +295,7 @@ pub(crate) fn offer_for(view: &AgentView<'_>, content: &Content, buyer: &Perceiv
 
 /// Whether someone is believed to hold a home: the town says so of whoever holds a named place.
 fn householder(view: &AgentView<'_>, content: &Content, player: PlayerId) -> bool {
-    fact_kind(content, FactName::DwellingHolder).is_some_and(|kind| view.beliefs.iter().any(|held| held.fact.kind == kind && u32::try_from(held.value).ok() == Some(player.0) && held.confidence.get() >= content.tuning.assumption_confidence))
+    fact_kind(content, FactName::DwellingHolder).is_some_and(|kind| view.beliefs.of_kind(kind).any(|held| u32::try_from(held.value).ok() == Some(player.0) && held.confidence.get() >= content.tuning.assumption_confidence))
 }
 
 /// What one of a part is worth: what the cheapest way of making one costs.

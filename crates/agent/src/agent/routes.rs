@@ -8,7 +8,7 @@ pub(super) fn knows_location(view: &Deliberation, content: &Content, id: Locatio
 pub(super) fn knows_location_directly(view: &AgentView<'_>, content: &Content, id: LocationId) -> bool {
     id == view.me.location || view.here.routes.iter().any(|r| r.to == id) || view.map.shows(id)
         || belief(view, content, FactName::LocationExists, u32::from(id.0), 0).is_some_and(|b| b.value != 0 && b.confidence.get() >= content.tuning.assumption_confidence)
-        || fact_kind(content, FactName::Route).is_some_and(|kind| view.beliefs.iter().any(|belief| belief.fact.kind == kind && belief.value > 0
+        || fact_kind(content, FactName::Route).is_some_and(|kind| view.beliefs.of_kind(kind).any(|belief| belief.value > 0
             && belief.confidence.get() >= content.tuning.assumption_confidence && (belief.fact.a == u32::from(id.0) || belief.fact.b == u32::from(id.0))))
 }
 
@@ -26,14 +26,14 @@ pub(super) fn known_locations_table(view: &AgentView<'_>, content: &Content) -> 
     // Only the first belief about a place's existence speaks for it, as a lookup would find it.
     if let Some(kind) = fact_kind(content, FactName::LocationExists) {
         let mut answered = vec![false; count];
-        for b in view.beliefs.iter().filter(|b| b.fact.kind == kind && b.fact.b == 0) {
+        for b in view.beliefs.of_kind(kind).filter(|b| b.fact.b == 0) {
             let Some(seen) = usize::try_from(b.fact.a).ok().and_then(|index| answered.get_mut(index)) else { continue };
             if std::mem::replace(seen, true) { continue; }
             if b.value != 0 && b.confidence.get() >= threshold { mark(b.fact.a); }
         }
     }
     if let Some(kind) = fact_kind(content, FactName::Route) {
-        for b in view.beliefs.iter().filter(|b| b.fact.kind == kind && b.value > 0 && b.confidence.get() >= threshold) { mark(b.fact.a); mark(b.fact.b); }
+        for b in view.beliefs.of_kind(kind).filter(|b| b.value > 0 && b.confidence.get() >= threshold) { mark(b.fact.a); mark(b.fact.b); }
     }
     known
 }
@@ -53,7 +53,7 @@ pub(super) fn zone_dangers_table(view: &AgentView<'_>, content: &Content) -> Vec
     let mut dangers = vec![None; count];
     let Some(kind) = fact_kind(content, FactName::ZoneDanger) else { return dangers };
     let mut answered = vec![false; count];
-    for b in view.beliefs.iter().filter(|b| b.fact.kind == kind && b.fact.b == 0) {
+    for b in view.beliefs.of_kind(kind).filter(|b| b.fact.b == 0) {
         let Some(index) = usize::try_from(b.fact.a).ok().filter(|index| *index < count) else { continue };
         if std::mem::replace(&mut answered[index], true) { continue; }
         if b.confidence.get() >= content.tuning.assumption_confidence { dangers[index] = Some(b.value); }
@@ -82,7 +82,7 @@ pub(super) fn shortest_routes(view: &AgentView<'_>, content: &Content) -> Vec<Op
     for r in &view.here.routes { known.push((start, r.to, u32::from(r.minutes))); }
     for way in view.map.ways().filter(|way| way.open) { known.push((way.from, way.to, u32::from(way.minutes))); }
     if let Some(kind) = fact_kind(content, FactName::Route) {
-        for b in view.beliefs.iter().filter(|b| b.fact.kind == kind && b.value > 0 && b.confidence.get() >= content.tuning.assumption_confidence) {
+        for b in view.beliefs.of_kind(kind).filter(|b| b.value > 0 && b.confidence.get() >= content.tuning.assumption_confidence) {
             if let (Ok(a), Ok(z)) = (u16::try_from(b.fact.a), u16::try_from(b.fact.b)) {
                 known.push((LocationId(a), LocationId(z), u32::try_from(b.value).expect("positive route duration")));
             }
@@ -348,8 +348,8 @@ pub(super) fn material_zone(view: &Deliberation, content: &Content, kind: ItemKi
     // A key is had where the person has learned it comes from.
     if content.key(kind).is_some() && let Some(known) = belief(view, content, FactName::KeySource, u32::from(kind.0), 0).and_then(|held| u16::try_from(held.value).ok()).map(LocationId)
         .filter(|location| location.index() < content.locations.len() && risk(view, content, *location) <= 0 && route(view, content, *location).is_some()) { return Some(known); }
-    fact_kind(content, FactName::ZoneMaterial).and_then(|fact| view.beliefs.iter()
-        .filter(|belief| belief.fact.kind == fact && yields(belief.fact.b) && belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
+    fact_kind(content, FactName::ZoneMaterial).and_then(|fact| view.beliefs.of_kind(fact)
+        .filter(|belief| yields(belief.fact.b) && belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
         .filter_map(|belief| {
             let location = LocationId(u16::try_from(belief.fact.a).ok()?);
             if location.index() >= content.locations.len() || risk(view, content, location) > 0 { return None; }
@@ -360,7 +360,7 @@ pub(super) fn material_zone(view: &Deliberation, content: &Content, kind: ItemKi
 /// What a town is believed to charge for a unit of a stock: the price last carried away
 /// from it, or else what it ordinarily charges.
 fn town_price(view: &AgentView<'_>, content: &Content, town: LocationId, stock: a2_base::Stock) -> u32 {
-    fact_kind(content, FactName::StockPrice).and_then(|kind| view.beliefs.iter().find(|held| held.fact.kind == kind && held.fact.a == u32::from(town.0) && held.fact.b == stock.index() as u32))
+    fact_kind(content, FactName::StockPrice).and_then(|kind| view.beliefs.of(&FactRef {kind,a:u32::from(town.0),b:stock.index() as u32}))
         .and_then(|held| u32::try_from(held.value).ok())
         .unwrap_or_else(|| content.stock_market(town).map_or(0, |market| u32::from(market.prices[stock.index()])))
 }
@@ -404,7 +404,7 @@ pub(super) fn known_page_vendor(view: &Deliberation, content: &Content) -> Optio
     let page = content.items.iter().find(|item| item.kind == ItemKind::Page && !content.is_retired(item.id))?.id;
     if view.here.vendors.iter().any(|vendor| vendor.stock.iter().any(|quote| quote.kind == page && quote.buy_price <= uncommitted_col(view))) { return Some(view.me.location); }
     let kind = fact_kind(content, FactName::VendorPrice)?;
-    view.beliefs.iter().filter(|belief| belief.fact.kind == kind && belief.fact.b == u32::from(page.0) && belief.confidence.get() >= content.tuning.assumption_confidence)
+    view.beliefs.of_kind(kind).filter(|belief| belief.fact.b == u32::from(page.0) && belief.confidence.get() >= content.tuning.assumption_confidence)
         .filter_map(|belief| {
             let price = u32::try_from(belief.value).ok()?;
             let location = LocationId(u16::try_from(belief.fact.a).ok()?);
@@ -432,7 +432,7 @@ pub(super) fn armor_supply(view: &Deliberation, content: &Content) -> Option<(Lo
     let mut supplies: Vec<_> = view.here.vendors.iter().flat_map(|vendor| &vendor.stock)
         .filter_map(|quote| candidate(view.me.location, quote.kind, quote.buy_price)).collect();
     if let Some(prices) = fact_kind(content, FactName::VendorPrice) {
-        supplies.extend(view.beliefs.iter().filter(|belief| belief.fact.kind == prices && belief.confidence.get() >= content.tuning.assumption_confidence)
+        supplies.extend(view.beliefs.of_kind(prices).filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)
             .filter_map(|belief| {
                 let location = LocationId(u16::try_from(belief.fact.a).ok()?);
                 if location == view.me.location { return None; }
@@ -461,7 +461,7 @@ pub(super) fn weapon_supply(view: &Deliberation, content: &Content) -> Option<(L
     let mut supplies: Vec<_> = view.here.vendors.iter().flat_map(|vendor| &vendor.stock)
         .filter_map(|quote| candidate(view.me.location, quote.kind, quote.buy_price)).collect();
     if let Some(prices) = fact_kind(content, FactName::VendorPrice) {
-        supplies.extend(view.beliefs.iter().filter(|belief| belief.fact.kind == prices && belief.confidence.get() >= content.tuning.assumption_confidence)
+        supplies.extend(view.beliefs.of_kind(prices).filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)
             .filter_map(|belief| {
                 let location = LocationId(u16::try_from(belief.fact.a).ok()?);
                 if location == view.me.location { return None; }
@@ -542,7 +542,7 @@ pub(super) fn joinable_raid_meeting(view: &Deliberation, content: &Content, boss
     if view.me.raid.is_some()||raid_attendance(view,boss).is_some() {return {no(R::AlreadyGrouped);None};}
     let Some(kind)=fact_kind(content,FactName::RaidMeeting) else {return {no(R::UnknownMeeting);None};};
     let mut heard=false;
-    let found=view.beliefs.iter().filter(|held|held.fact.kind==kind&&held.fact.a==u32::from(boss.0)).filter_map(|meeting| {
+    let found=view.beliefs.of_kind(kind).filter(|held|held.fact.a==u32::from(boss.0)).filter_map(|meeting| {
             heard=true;
             if meeting.confidence.get()<content.tuning.assumption_confidence {return {no(R::UnknownMeeting);None};}
             let to=PlayerId(meeting.fact.b);

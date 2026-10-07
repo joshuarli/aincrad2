@@ -68,7 +68,7 @@ pub fn input(view: &Deliberation, content: &Content, name: Input, argument: Opti
         }
         Input::UnsoldValuableFacts => i32::try_from(view.knowledge(content).filter(|b| content.facts[b.fact.kind.index()].price > 0 && b.confidence.get() >= content.tuning.assumption_confidence).count()).expect("bounded beliefs"),
         // What is held of the boss the person stands before; what they know of one long fallen prepares them for nothing.
-        Input::BossPatternConfidence => fact_kind(content, FactName::BossPattern).zip(standing_boss(view, content)).map_or(0, |(kind, boss)| view.beliefs.iter().filter(|b| b.fact.kind == kind && b.fact.a == u32::from(boss.id.0)).map(|b| i32::from(b.confidence.get())).min().unwrap_or(0)),
+        Input::BossPatternConfidence => fact_kind(content, FactName::BossPattern).zip(standing_boss(view, content)).map_or(0, |(kind, boss)| view.beliefs.of_kind(kind).filter(|b| b.fact.a == u32::from(boss.id.0)).map(|b| i32::from(b.confidence.get())).min().unwrap_or(0)),
         Input::PartySize => view.me.party.as_ref().filter(|p| !p.suspended).map_or(1, |p| i32::try_from(p.members.len()).expect("bounded party")),
         Input::Trust | Input::Affinity | Input::KnownReliability => {
             let target = best_smith(view, content).or_else(|| friend(view));

@@ -13,6 +13,73 @@ mod tests {
     use crate::state::{Belief, Relationship, Source};
 
     #[test]
+    fn belief_kind_queries_preserve_native_projection_and_supplied_owned_order() {
+        use a2_protocol::{BeliefSource,FactRef};
+
+        let mut content=crate::tests::fixture();
+        for id in 0..5 {
+            content.facts.push(FactKindDef {id:FactKindId(id),name:format!("known-{id}"),args:vec![FactType::Location,FactType::Location],value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:1,cap:128});
+        }
+        let mut guide=content.items[0].clone();
+        guide.id=ItemKindId(2);guide.name="Guide".into();guide.kind=a2_content::ItemKind::Guide;
+        guide.attack=0;guide.per_plus=0;guide.max_plus=0;
+        content.items.push(guide);
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),42);
+        let authored=world.create_item(ItemKindId(2),PlayerId(0),crate::ledger::Source::Birth);
+        world.items[authored.index()].author=Some(PlayerId(1));
+        let printed=world.create_item(ItemKindId(2),PlayerId(0),crate::ledger::Source::Birth);
+        world.players[0].beliefs=[
+            (0,0,0,Source::Observed),
+            (2,0,0,Source::Told(PlayerId(1))),
+            (2,0,1,Source::Registry(LocationId(0))),
+            (2,1,0,Source::Book(authored)),
+            (2,1,1,Source::Book(printed)),
+            (4,0,0,Source::Observed),
+        ].into_iter().enumerate().map(|(index,(kind,a,b,source))|Belief {
+            key:crate::FactKey {kind:FactKindId(kind),a,b},value:i32::try_from(index).unwrap(),confidence:Permille::new(700),source,hops:1,learned:SimTime(12),contested:false,
+        }).collect();
+        let mut owned=world.observe_state(PlayerId(0));
+        let borrowed=world.observe_view_minding(PlayerId(0),world.players[0].mind.status());
+        let external=AgentView::from_observation(&owned);
+        for kind in [0,1,2,3,4,5,u16::MAX].map(FactKindId) {
+            let expected:Vec<_>=borrowed.beliefs.iter().filter(|held|held.fact.kind==kind).collect();
+            assert_eq!(borrowed.beliefs.of_kind(kind).collect::<Vec<_>>(),expected);
+            assert_eq!(external.beliefs.of_kind(kind).collect::<Vec<_>>(),expected);
+            let reversed:Vec<_>=expected.into_iter().rev().collect();
+            assert_eq!(borrowed.beliefs.of_kind(kind).rev().collect::<Vec<_>>(),reversed);
+            assert_eq!(external.beliefs.of_kind(kind).rev().collect::<Vec<_>>(),reversed);
+        }
+        let matching:Vec<_>=borrowed.beliefs.of_kind(FactKindId(2)).collect();
+        assert_eq!(matching.iter().map(|held|held.source.clone()).collect::<Vec<_>>(),[
+            BeliefSource::Told {source:PlayerId(1)},BeliefSource::Registry {location:LocationId(0)},
+            BeliefSource::Guide {author:PlayerId(1),item:authored},BeliefSource::Observed,
+        ]);
+        drop(external);drop(borrowed);
+
+        owned.beliefs.reverse();
+        let mut duplicate=owned.beliefs[1].clone();
+        duplicate.value=99;duplicate.last_confirmed=SimTime(14);
+        owned.beliefs.insert(0,duplicate.clone());
+        let external=AgentView::from_observation(&owned);
+        for kind in [0,1,2,3,4,5,u16::MAX].map(FactKindId) {
+            let expected:Vec<_>=external.beliefs.iter().filter(|held|held.fact.kind==kind).collect();
+            assert_eq!(external.beliefs.of_kind(kind).collect::<Vec<_>>(),expected);
+            assert_eq!(external.beliefs.of_kind(kind).rev().collect::<Vec<_>>(),expected.into_iter().rev().collect::<Vec<_>>());
+        }
+        assert_eq!(external.beliefs.of_kind(duplicate.fact.kind).find(|held|held.fact==duplicate.fact),Some(duplicate.clone()));
+        assert_eq!(external.beliefs.of(&FactRef {kind:duplicate.fact.kind,a:duplicate.fact.a,b:duplicate.fact.b}),Some(duplicate));
+        drop(external);
+
+        world.players[0].beliefs.clear();owned.beliefs.clear();
+        let borrowed=world.observe_view_minding(PlayerId(0),world.players[0].mind.status());
+        let external=AgentView::from_observation(&owned);
+        for view in [&borrowed,&external] {
+            assert_eq!(view.beliefs.of_kind(FactKindId(2)).next(),None);
+            assert_eq!(view.beliefs.of_kind(FactKindId(2)).next_back(),None);
+        }
+    }
+
+    #[test]
     fn borrowed_self_sets_and_memory_text_preserve_the_owned_observation() {
         let mut content=crate::tests::fixture();
         for id in 0..4 {content.conditions.push(a2_content::ConditionDef {id:ConditionId(id),name:format!("condition-{id}"),title:String::new(),slot:None,describe:String::new(),lasts_minutes:600,graded:true,modifiers:Vec::new(),in_a_fight:None,then:None});}
@@ -151,6 +218,12 @@ mod tests {
                 if frozen.me.alive&&frozen.run_end.is_none() { frozen.set_opportunities(world.offer_opportunities_view(&frozen)); }
                 assert_eq!(borrowed.clone().into_observation(),owned);
                 assert_eq!(frozen.clone().into_observation(),owned);
+                for kind in world.content.facts.iter().map(|kind|kind.id) {
+                    let expected:Vec<_>=owned.beliefs.iter().filter(|held|held.fact.kind==kind).cloned().collect();
+                    assert_eq!(borrowed.beliefs.of_kind(kind).collect::<Vec<_>>(),expected);
+                    assert_eq!(frozen.beliefs.of_kind(kind).collect::<Vec<_>>(),expected);
+                    assert_eq!(AgentView::from_observation(&owned).beliefs.of_kind(kind).collect::<Vec<_>>(),expected);
+                }
                 // A finished world still exposes every player's subjective history,
                 // but accepts no further controller decisions.
                 if borrowed.run_end.is_some() { continue; }

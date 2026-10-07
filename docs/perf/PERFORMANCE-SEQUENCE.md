@@ -236,3 +236,12 @@ test fails under fixed blocks and passes with amortized reservation, but the rea
 89.5 to 117.2 MB; causal files, snapshots and HTML remain identical. The existing
 allocation policy is retained, and the complete prototype and its test are removed.
 The tenfold target remains unmet.
+
+[Belief kind ranges](belief-kind-1000-30d-2026-10-07.json)
+select existing native key ranges before projection and preserve supplied order
+for owned observations. Native time is 19.48 seconds, repeating at 19.41, against
+19.74 seconds for the receipt-buffer repeat. Whole history takes 27.84 and
+27.48 seconds. All causal files, snapshots, memory accounting and HTML remain
+byte identical, and five focused view tests pass. The added Rust query requires
+no new cache, backing or mutation contract. The original baseline is about 8×
+slower; the tenfold native target remains unmet.
