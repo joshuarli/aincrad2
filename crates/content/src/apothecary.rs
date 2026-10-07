@@ -82,8 +82,10 @@ pub struct ApothecaryDef {
 }
 
 impl Content {
+    #[inline]
     pub fn remedy(&self, item: ItemKindId) -> Option<&RemedyDef> { self.remedies.iter().find(|def| def.item == item) }
     /// What kind of thing on the shelf an item is, if it is one.
+    #[inline]
     pub fn remedy_kind(&self, item: ItemKindId) -> Option<RemedyKind> { self.remedy(item).map(|def| def.kind) }
     /// How many of an item go to one place of a pack or a store: a remedy or a field tool
     /// by the shelf's measure, anything else that is counted by the stack's.

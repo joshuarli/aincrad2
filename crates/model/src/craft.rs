@@ -22,7 +22,7 @@ pub fn own_craft(view: &AgentView<'_>, content: &Content) -> Option<SkillId> {
 /// Whether the person may follow a recipe: its craft is slotted, and they know it or it
 /// is the craft's own trade.
 pub fn can_follow(view: &AgentView<'_>, content: &Content, recipe: &RecipeDef) -> bool {
-    craft_proficiency(view, recipe.craft).is_some() && (content.trade_recipe(recipe) || view.me.making.recipes.binary_search(&recipe.id).is_ok())
+    craft_proficiency(view, recipe.craft).is_some() && (view.me.making.recipes.binary_search(&recipe.id).is_ok() || content.trade_recipe(recipe))
 }
 
 /// The recipe that would temper the weapon in hand once more, if it can take more.
@@ -60,4 +60,3 @@ pub fn craft_stocks(view: &AgentView<'_>, content: &Content) -> [u32; 5] {
     }
     most.map(|asked| asked * u32::from(content.crafting.stock_pieces))
 }
-

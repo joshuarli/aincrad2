@@ -610,6 +610,7 @@ impl RuntimeRefs {
         }
         bytes
     }
+    #[inline]
     pub fn fact(&self, name: FactName) -> Option<FactKindId> { self.fact_ids[name as usize] }
     pub fn fact_name(&self, id: FactKindId) -> Option<FactName> { self.fact_names.get(id.index()).copied().flatten() }
     pub fn chronicle(&self, name: ChronicleName) -> Option<ChronicleKindId> { self.chronicle_ids[name as usize] }

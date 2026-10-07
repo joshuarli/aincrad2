@@ -101,4 +101,8 @@ tenfold target remains unmet. All three candidate seeds reproduce and have
 valid invariants; fights and deaths change modestly and neither policy reaches
 a boss attempt. All three controls also reproduce in separate processes. The parallel batch
 evaluation exceeded allocation capacity; six saved runs were verified
-sequentially instead. The 90-day performance stage, balance, roadmap and frontier stages have not started.
+sequentially instead. [Exact lookup and arithmetic shortcuts](exact-local-1000-30d-2026-10-07.json)
+further reduce native time to 21.899497 seconds (7.09× against the original),
+with complete history wall time 30.71 seconds. Saved causal state and HTML
+remain identical. The tenfold target is still unmet. The 90-day performance
+stage, balance, roadmap and frontier stages have not started.

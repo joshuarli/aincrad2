@@ -35,7 +35,8 @@ impl World {
         // the contiguous deeds of this person; the shared reducer keeps their order.
         let subject=(kind,person.0);
         let start=beliefs.partition_point(|belief|(belief.key.kind,belief.key.a)<subject);
-        let end=beliefs.partition_point(|belief|(belief.key.kind,belief.key.a)<=subject);
+        if !beliefs.get(start).is_some_and(|belief|(belief.key.kind,belief.key.a)==subject) {return a2_model::renown::Name::default();}
+        let end=start+beliefs[start..].partition_point(|belief|(belief.key.kind,belief.key.a)==subject);
         a2_model::renown::name(&self.content,person,beliefs[start..end].iter().map(status))
     }
     /// The game's tally of what living people hold, in person order. No controller reads it.
@@ -359,11 +360,11 @@ mod tests {
         for confidence in [0,1,333,1000] {for duplicate in [false,true] {
             for holder in &mut world.players {
                 let held=|person,deed,value|Belief {key:FactKey {kind,a:person,b:deed},value,confidence:Permille::new(confidence),source:Source::Observed,hops:0,learned:world.time,contested:false};
-                holder.beliefs=vec![held(0,0,9),held(0,1,2),held(1,0,-4),held(2,1,3),Belief {key:FactKey {kind:other,a:0,b:0},..held(0,0,i32::MAX)}];
+                holder.beliefs=vec![held(0,0,9),held(0,1,2),held(1,0,-4),held(2,1,3),held(4,0,7),Belief {key:FactKey {kind:other,a:0,b:0},..held(0,0,i32::MAX)}];
                 if duplicate {holder.beliefs.push(held(0,0,4));}
                 holder.beliefs.sort_by_key(|belief|belief.key);
             }
-            for person in [PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3),PlayerId(u32::MAX)] {
+            for person in [PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3),PlayerId(4),PlayerId(5),PlayerId(u32::MAX)] {
                 for holder in &world.players {
                     assert_eq!(world.held_name(holder.id,person),a2_model::renown::name(&world.content,person,holder.beliefs.iter().map(status)));
                 }

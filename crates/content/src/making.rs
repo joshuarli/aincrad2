@@ -52,6 +52,7 @@ impl Content {
     /// Whether a recipe is the craft's own trade, known to whoever has the craft slotted:
     /// one that no book teaches. Tempering, a made limb and the plainest things of each
     /// craft are.
+    #[inline]
     pub fn trade_recipe(&self, recipe: &RecipeDef) -> bool { !self.books.iter().any(|book| book.teaches.contains(&recipe.id)) }
     /// Whether a recipe is work on a piece or for a person, which nobody does for stock:
     /// tempering a weapon, and making a limb for whoever is to wear it.

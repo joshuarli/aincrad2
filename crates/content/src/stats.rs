@@ -135,8 +135,9 @@ impl ModifierTotals {
 
     #[inline]
     pub fn apply(self,base:i32)->i32 {
-        if self.flat==0&&self.scale==0 {return base;}
-        i32::try_from(mul_div(i64::from(base) + self.flat, (1000 + self.scale).max(0), 1000)).expect("a modified stat fits")
+        let value=i64::from(base)+self.flat;
+        if self.scale==0 {return i32::try_from(value).expect("a modified stat fits");}
+        i32::try_from(mul_div(value, (1000 + self.scale).max(0), 1000)).expect("a modified stat fits")
     }
 }
 
@@ -210,6 +211,15 @@ mod tests {
             assert!(std::panic::catch_unwind(||totals.apply(base)).is_err());
             assert!(std::panic::catch_unwind(||modified(Stat::RestRate,base,[(&scale[..],1)])).is_err());
         }
+    }
+
+    #[test]
+    fn unscaled_flat_totals_preserve_results_and_overflow() {
+        for flat in [-17,0,17,i64::MIN,i64::MAX] {for base in [i32::MIN,-7,0,7,i32::MAX] {
+            let expected=std::panic::catch_unwind(||i32::try_from(mul_div(i64::from(base)+flat,1000,1000)).expect("a modified stat fits"));
+            let actual=std::panic::catch_unwind(||ModifierTotals {flat,scale:0}.apply(base));
+            match (actual,expected) {(Ok(actual),Ok(expected))=>assert_eq!(actual,expected),(Err(_),Err(_))=>{},_=>panic!("unscaled total changed overflow behavior")}
+        }}
     }
 
     #[test]
