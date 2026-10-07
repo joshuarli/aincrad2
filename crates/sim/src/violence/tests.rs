@@ -77,7 +77,8 @@ fn a_resumed_fatal_attack_keeps_its_guilds_and_only_teaches_its_frozen_witnesses
     }
     let victim_group=world.players[victim.index()].group.unwrap().group;let attacker_group=world.players[attacker.index()].group.unwrap().group;
     let remote=world.content.locations.iter().find(|location|location.id!=world.players[attacker.index()].body.location).unwrap().id;world.players[absent.index()].body.location=remote;
-    evil(&mut world,attacker);world.players[victim.index()].body.hp=1;world.setup_external(attacker,0).unwrap();world.players[attacker.index()].policy.fights=a2_protocol::FightMode::ByHand;
+    evil(&mut world,attacker);world.players[victim.index()].body.hp=(world.players[victim.index()].body.hp_max/100).max(1);world.players[victim.index()].policy.retreat_below=Permille::ZERO;world.players[victim.index()].apothecary.belt.clear();world.players[victim.index()].nerve.stress=0;
+    world.setup_external(attacker,0).unwrap();world.players[attacker.index()].policy.fights=a2_protocol::FightMode::ByHand;
     world.attack_player(attacker,victim,AttackSituation::Evil).unwrap();let pending=world.violence.pending.as_ref().unwrap();
     assert_eq!(pending.groups,[Some(victim_group),Some(attacker_group)]);assert!(!pending.witnesses.contains(&absent));
     let bytes=world.snapshot();world=World::restore(&world.content,&world.battle,&bytes).unwrap();assert_eq!(world.snapshot(),bytes);
