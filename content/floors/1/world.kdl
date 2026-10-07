@@ -220,7 +220,7 @@ edge "route-8" {
     from "Town Watch Beat"
     to "Kobold Warrens"
     minutes 30
-    hidden #true
+    hidden #false
     encounter-rate 1
 }
 
@@ -228,7 +228,7 @@ edge "route-9" {
     from "Kobold Warrens"
     to "Sunken Spider Den"
     minutes 30
-    hidden #true
+    hidden #false
     encounter-rate 1
 }
 
@@ -236,7 +236,7 @@ edge "route-10" {
     from "Sunken Spider Den"
     to "Burrow Depths"
     minutes 30
-    hidden #true
+    hidden #false
     encounter-rate 1
 }
 
@@ -244,7 +244,7 @@ edge "route-11" {
     from "Burrow Depths"
     to "Illfang's Chamber"
     minutes 30
-    hidden #true
+    hidden #false
     encounter-rate 1
 }
 

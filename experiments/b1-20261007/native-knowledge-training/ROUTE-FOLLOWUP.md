@@ -55,3 +55,24 @@ to the economy lane after verification.
 Raw evidence, failing-test logs and passing-test logs are under
 `.work/navigation-route-followup/`. The saved read-only exports are under
 `.work/learning-followup/` and `.work/economy-followup/`.
+
+## Easier candidate follow-up
+
+The frozen easier candidate `92c54b5` also completed three valid seven-day
+smokes with no calls or clears. Seed 1 player 815 held a purchase plan while
+recovering in Tolbana after completing the Depths search at minute 9540.
+The saved final state has level 11 and a legal raid announcement opportunity.
+The observation-only scratch reader removed the terminal flag solely to
+restore the opportunity list that final observations suppress; it neither
+advanced time nor ran a decision. This proves current-state eligibility,
+not the exact historical opportunity list at minute 9750.
+
+Recovery previously skipped all opportunistic offers even after the prepared
+plan prefix repair. The ordinary offer collector is now shared with recovery,
+which considers only raid announcements and keeps utility, qualification,
+place, timing, act limit, collateral and recovery fee checks. The held plan
+and selected recovery remain intact. A focused test reproduced the omission
+before the fix, then passed with qualification and utility refusal checks.
+Actions 41 and methods 28 passed; Cargo was released to the parent. Raw
+evidence and logs are in `.work/navigation-nextgap/`. No new campaign or
+public schema change was made for this repair.

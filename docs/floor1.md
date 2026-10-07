@@ -28,7 +28,7 @@ A graph of 12 locations. No positions within a location.
         └──────────────── 240m ─────────────[East Hills]──60m──[Tolbana]
                                                                   │ 30m
    [Town Watch Beat]──[Kobold Warrens]──[Sunken Spider Den]──[Burrow Depths]──[Illfang's Chamber]
-   (30m between each; every hop after Town Watch Beat is hidden until found, in order)
+   (30m between each; the main passage is visible from each adjacent location)
 
   * hidden: unreachable for planning until a player believes it exists
 ```
@@ -43,9 +43,9 @@ A graph of 12 locations. No positions within a location.
 | East Hills | field | | 5–8 | 32 / 8 | Thornback Wasp, Hill Wolf; the road to Tolbana |
 | Tolbana | town | yes | none | none | inn 60; better vendor; **system NPC smith**; tavern; raid meetings happen here by habit, not rule |
 | Town Watch Beat | labyrinth tier 1 | | 6–8 | 24 / 6 | Ruin Kobold Sentry; *kobold iron* |
-| Kobold Warrens | labyrinth tier 2, hidden | | 7–9 | 24 / 6 | Ruin Kobold Guard |
-| Sunken Spider Den | labyrinth tier 3, hidden | | 8–10 | 24 / 6 | Ruin Kobold Trooper |
-| Burrow Depths | labyrinth tier 4, hidden | | 9–11 | 24 / 6 | Ruin Kobold Vanguard |
+| Kobold Warrens | labyrinth tier 2, visible passage | | 7–9 | 24 / 6 | Ruin Kobold Guard |
+| Sunken Spider Den | labyrinth tier 3, visible passage | | 8–10 | 24 / 6 | Ruin Kobold Trooper |
+| Burrow Depths | labyrinth tier 4, visible passage | | 9–11 | 24 / 6 | Ruin Kobold Vanguard |
 | Illfang's Chamber | boss | | none | none | Illfang the Kobold Lord and his Sentinels; found by exploring Burrow Depths |
 
 Each tier is found by exploring the previous one. The three towns share one tavern
