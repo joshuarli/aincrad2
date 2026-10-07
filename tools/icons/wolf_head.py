@@ -5,6 +5,9 @@ from sp import *
 from engrave import tufts, pip, bbox
 from engrave2 import Field, streamlines, furstrokes
 
+import os
+WOOD = os.environ.get('ICON_STYLE') == 'woodcut'
+K = 2.0 if WOOD else 1.0
 STRUCT_ONLY = len(sys.argv) > 1 and sys.argv[1] == 'struct'
 
 sil = [(2.3,10.55),(3.0,10.05),(4.6,9.5),(6.2,8.95),(7.3,8.5),(8.2,7.4),(9.1,6.8),(10.4,2.4),(12.8,5.9),(13.6,5.6),(15.2,2.9),(16.3,6.8),(17.4,8.0),
@@ -46,11 +49,11 @@ lines = ['M' + l[1:] if False else l for l in lines]
 fills = [[(2.3,10.55),(3.3,10.0),(3.8,10.4),(3.8,11.3),(3.2,11.45),(2.45,11.35)], [(7.3,9.1),(7.8,9.0),(7.9,9.5),(7.4,9.6)], [(6.1,9.5),(6.9,9.0),(6.9,9.2),(6.4,9.7)]]
 hair = []; lights = {}
 if not STRUCT_ONLY:
-    fur_dark = furstrokes(out, F, flow, spacing=0.32, length=(0.6, 1.6), seed=24, tone_lo=0.38, density=lambda t: 0.1 + 0.7 * t)
-    fur_light = furstrokes(out, F, flow, spacing=0.3, length=(0.5, 1.4), seed=25, tone_hi=0.5, density=lambda t: 0.85 - t)
-    hat = streamlines(out, F, 0.6, spacing=0.34, length=2.6, seed=21, hi=0.95)
+    fur_dark = furstrokes(out, F, flow, spacing=0.32 * K, length=(0.7, 1.9), seed=24, tone_lo=0.38, density=lambda t: 0.1 + 0.7 * t)
+    fur_light = furstrokes(out, F, flow, spacing=0.3 * K, length=(0.5, 1.4), seed=25, tone_hi=0.5, density=lambda t: 0.85 - t)
+    hat = streamlines(out, F, 0.6, spacing=0.34 * K, length=2.6, seed=21, hi=0.95)
     ears_h = hatch(ear1_in, 68, 0.15) + hatch(ear2_in, 68, 0.15)
-    pale_fur = ''.join(furstrokes(r, F, lambda x, y, r=r: flow(x, y), spacing=0.34, length=(0.35, 0.9), seed=31 + i, density=lambda t: 0.55) for i, r in enumerate(pale_all))
+    pale_fur = ''.join(furstrokes(r, F, lambda x, y, r=r: flow(x, y), spacing=0.34 * K, length=(0.35, 0.9), seed=31 + i, density=lambda t: 0.55) for i, r in enumerate(pale_all))
     ear_tufts = ''.join(f'M{q(x)} {q(y)}L{q(x+dx)} {q(y+dy)}' for x, y, dx, dy in [(10.4,6.6,0.15,-0.9),(10.9,6.6,0.3,-1.0),(11.4,6.5,0.45,-0.9),(11.9,6.2,0.5,-0.8),(15.2,6.7,0.1,-0.8),(15.7,6.6,0.3,-0.8),(16.0,6.3,0.3,-0.7)])
-    hair = [hat, ears_h, pale_fur, fur_dark]; lights = {'a': fur_light}; lines = lines + [ear_tufts]
+    hair = [hat, ears_h, pale_fur, fur_dark]; lights = {} if WOOD else {'a': fur_light}; lines = lines + [ear_tufts]
 raw('wolf', 'a: coat  b: pale muzzle, cheek and throat  c: eye', planes, hair=hair, lines=lines, lights=lights, fills=fills, check=False)

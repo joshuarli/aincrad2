@@ -1,6 +1,6 @@
 """Spline helpers (scratch). Points are (x,y) or (x,y,'k') for a corner. Output is absolute cubic paths on a quarter grid."""
 def q(v):
-    v = round(v * 4) / 4
+    v = round(v * 20) / 20
     s = ('%.2f' % v).rstrip('0').rstrip('.')
     return s if s != '-0' else '0'
 

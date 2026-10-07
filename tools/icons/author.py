@@ -2,7 +2,7 @@
 import os
 import pathlib
 REPO = pathlib.Path(__file__).resolve().parents[2]
-SHAPES = str(REPO / 'content' / 'icons' / 'shapes')
+SHAPES = os.environ.get('ICON_OUT') or str(REPO / 'content' / 'icons' / 'shapes')
 
 def n(v):
     s = ('%.2f' % v).rstrip('0').rstrip('.')
@@ -45,12 +45,19 @@ def write_svg(name, slots, items):
 import re
 from sp import scale_d
 SCALE = 10
+ENGRAVE = True
+from kinds import KINDS
 SHAPES_DIR = None
 def raw(name, slots, items, lines=(), hair=(), check=True, fills=(), lights=None):
     """Design units are 0..24 (a third of a drawing unit); the file is written on a 72 grid.
     items: (class, d[, inner]) in paint order; a/b/c are outlined unless inner. lines: detail strokes (class ink).
     hair: hatching strokes (class h). fills: ink-filled forms (class k)."""
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {24*SCALE} {24*SCALE}">', f'<!-- {slots} -->']
+    if ENGRAVE and name in KINDS:
+        from autoeng import engrave_items
+        auto_hair, auto_lights = engrave_items(name, [(it[0], it[1]) for it in items], KINDS[name])
+        hair = list(auto_hair); lights = dict(lights or {})
+        for k_, d_ in auto_lights.items(): lights[k_] = lights.get(k_, '') + d_
     for it in items:
         c, d = it[0], it[1]
         cls = c + (' in' if len(it) > 2 and it[2] else '')
