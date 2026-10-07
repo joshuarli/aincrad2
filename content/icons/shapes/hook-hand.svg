@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
 <!-- a: cuff  b: iron -->
-<path class="b" d="M47.2 39L47.2 22.5L43.5 13.5L36 9.8L28.5 13.5L26.2 22.5L32.2 21L34.5 17.2L37.5 16.5L39.8 19.5L41.2 24L41.2 39Z"/>
-<path class="b" d="M18 39L18 31.5L21 28.5L24 31.5L24.8 39Z"/>
-<path class="a" d="M16.5 37.5L54 37.5L54 61.5L16.5 61.5Z"/>
-<path class="a-light" d="M18.8 40.5L25.5 40.5L24 58.5L18.8 58.5Z"/>
-<path class="a-shade" d="M46.5 40.5L51.8 40.5L51.8 58.5L45 58.5Z"/>
-<path class="b" d="M15.8 45.8L54.8 45.8L54.8 50.2L15.8 50.2Z"/>
+<path class="b" d="M157.5 130L157.5 75L145 45L120 32.5L95 45L87.5 75L107.5 70L115 57.5L125 55L132.5 65L137.5 80L137.5 130Z"/>
+<path class="b" d="M60 130L60 105L70 95L80 105L82.5 130Z"/>
+<path class="a" d="M55 125L180 125L180 205L55 205Z"/>
+<path class="a-light" d="M62.5 135L85 135L80 195L62.5 195Z"/>
+<path class="a-shade" d="M155 135L172.5 135L172.5 195L150 195Z"/>
+<path class="b" d="M52.5 152.5L182.5 152.5L182.5 167.5L52.5 167.5Z"/>
 </svg>

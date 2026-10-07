@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
 <!-- a: hood  b: lining -->
-<path class="a" d="M36 10.5L42.8 15L49.5 24L55.5 37.5L61.5 52.5L55.5 58.5L36 59.2L36 59.2L16.5 58.5L10.5 52.5L16.5 37.5L22.5 24L29.2 15L36 10.5Z"/>
-<path class="a-light" d="M25.5 19.5L30 13.5L31.5 16.5L22.5 39L16.5 54L15 49.5Z"/>
-<path class="a-shade" d="M49.5 31.5L54 37.5L59.2 52.5L52.5 55.5Z"/>
-<path class="b" d="M36 21.8L45 31.5L45 43.5L36 51.8L27 43.5L27 31.5Z"/>
-<path class="b-shade" d="M36 21.8L45 31.5L45 43.5L40.5 48L40.5 31.5Z"/>
+<path class="a" d="M120 35L142.5 50L165 80L185 125L205 175L185 195L120 197.5L120 197.5L55 195L35 175L55 125L75 80L97.5 50L120 35Z"/>
+<path class="a-light" d="M85 65L100 45L105 55L75 130L55 180L50 165Z"/>
+<path class="a-shade" d="M165 105L180 125L197.5 175L175 185Z"/>
+<path class="b" d="M120 72.5L150 105L150 145L120 172.5L90 145L90 105Z"/>
+<path class="b-shade" d="M120 72.5L150 105L150 145L135 160L135 105Z"/>
 </svg>

@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
 <!-- a: blade  b: grip  c: cup and pommel -->
-<path class="a" d="M29.2 39.8L57 13.5L63 9L58.5 15L32.2 42.8Z"/>
-<path class="a-light" d="M30.8 41.2L29.2 39.8L57 13.5L60.8 11.2Z"/>
-<path class="a-shade" d="M30.8 41.2L32.2 42.8L58.5 15L60.8 11.2Z"/>
-<path class="b" d="M13.5 55.5L16.5 58.5L25.5 49.5L22.5 46.5Z"/>
-<path class="b-shade" d="M15 57L16.5 58.5L25.5 49.5L24 48Z"/>
-<path class="c" d="M29.2 53.2L31.5 53.2L33.8 48.8L33 44.2L30.8 41.2L27.8 39L23.2 38.2L18.8 40.5L18.8 42.8L24.8 47.2Z"/>
-<path class="c-shade" d="M24.8 47.2L29.2 53.2L31.5 52.5L33.8 48.8L32.2 44.2L30.8 41.2Z"/>
-<path class="c" d="M13.5 57L10.5 57L9 58.5L9 61.5L10.5 63L13.5 63L15 61.5L15 58.5Z"/>
-<path class="ink" d="M31.5 40.5L60.8 11.2"/>
-<path class="ink" d="M18 57L16.5 52.5"/>
-<path class="ink" d="M19.5 55.5L18 51"/>
-<path class="ink" d="M21 54L19.5 49.5"/>
-<path class="ink" d="M22.5 52.5L21 48"/>
-<path class="ink" d="M20.2 41.2L23.2 41.2L26.2 42.8"/>
-<path class="ink" d="M30.8 51.8L30.8 48.8L29.2 45.8"/>
-<path class="ink" d="M24 48L24 48"/>
-<path class="k" d="M12 59.2L12 59.2L11.2 60L11.2 60L12 60.8L12 60.8L12.8 60L12.8 60Z"/>
+<path class="a" d="M97.5 132.5L190 45L210 30L195 50L107.5 142.5Z"/>
+<path class="a-light" d="M102.5 137.5L97.5 132.5L190 45L202.5 37.5Z"/>
+<path class="a-shade" d="M102.5 137.5L107.5 142.5L195 50L202.5 37.5Z"/>
+<path class="b" d="M45 185L55 195L85 165L75 155Z"/>
+<path class="b-shade" d="M50 190L55 195L85 165L80 160Z"/>
+<path class="c" d="M97.5 177.5L105 177.5L112.5 162.5L110 147.5L102.5 137.5L92.5 130L77.5 127.5L62.5 135L62.5 142.5L82.5 157.5Z"/>
+<path class="c-shade" d="M82.5 157.5L97.5 177.5L105 175L112.5 162.5L107.5 147.5L102.5 137.5Z"/>
+<path class="c" d="M45 190L35 190L30 195L30 205L35 210L45 210L50 205L50 195Z"/>
+<path class="ink" d="M105 135L202.5 37.5"/>
+<path class="ink" d="M60 190L55 175"/>
+<path class="ink" d="M65 185L60 170"/>
+<path class="ink" d="M70 180L65 165"/>
+<path class="ink" d="M75 175L70 160"/>
+<path class="ink" d="M67.5 137.5L77.5 137.5L87.5 142.5"/>
+<path class="ink" d="M102.5 172.5L102.5 162.5L97.5 152.5"/>
+<path class="ink" d="M80 160L80 160"/>
+<path class="k" d="M40 197.5L40 197.5L37.5 200L37.5 200L40 202.5L40 202.5L42.5 200L42.5 200Z"/>
 </svg>

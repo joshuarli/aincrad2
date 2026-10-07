@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
 <!-- a: cloth  b: collar and lining -->
-<path class="a" d="M36 12L42.8 10.5L52.5 13.5L57 19.5L61.5 42L57.8 43.5L55.5 31.5L53.2 30L54.8 61.5L36 61.5L36 61.5L17.2 61.5L18.8 30L16.5 31.5L14.2 43.5L10.5 42L15 19.5L19.5 13.5L29.2 10.5L36 12Z"/>
-<path class="a-light" d="M16.5 18L21 14.2L25.5 16.5L21 39L18 40.5L15 39Z"/>
-<path class="a-shade" d="M46.5 34.5L53.2 30.8L54.8 60L45 60Z"/>
-<path class="b" d="M27 11.2L36 28.5L45 11.2L42 10.5L36 19.5L30 10.5Z"/>
-<path class="ink" d="M36 28.5L36 61.5"/>
-<path class="ink" d="M21 31.5L18 40.5"/>
-<path class="ink" d="M51 31.5L54 40.5"/>
-<path class="ink" d="M38.4 36L38.4 36"/>
-<path class="ink" d="M38.4 45L38.4 45"/>
+<path class="a" d="M120 40L142.5 35L175 45L190 65L205 140L192.5 145L185 105L177.5 100L182.5 205L120 205L120 205L57.5 205L62.5 100L55 105L47.5 145L35 140L50 65L65 45L97.5 35L120 40Z"/>
+<path class="a-light" d="M55 60L70 47.5L85 55L70 130L60 135L50 130Z"/>
+<path class="a-shade" d="M155 115L177.5 102.5L182.5 200L150 200Z"/>
+<path class="b" d="M90 37.5L120 95L150 37.5L140 35L120 65L100 35Z"/>
+<path class="ink" d="M120 95L120 205"/>
+<path class="ink" d="M70 105L60 135"/>
+<path class="ink" d="M170 105L180 135"/>
+<path class="ink" d="M128 120L128.1 120"/>
+<path class="ink" d="M128 150L128.1 150"/>
 </svg>

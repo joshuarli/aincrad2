@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<!-- a: seat  b: legs -->
+<path class="b" d="M40 130L65 130L60 205L35 205Z"/>
+<path class="b" d="M175 130L200 130L205 205L180 205Z"/>
+<path class="b" d="M60 165L185 165L185 177.5L60 177.5Z"/>
+<path class="a" d="M25 80L215 80L210 130L30 130Z"/>
+<path class="a-light" d="M30 85L210 85L210 95L30 95Z"/>
+<path class="a-shade" d="M150 95L212.5 95L210 130L145 130Z"/>
+<path class="h" d="M207.5 95L212.5 102.5M200 95L210 112.5M192.5 95L210 122.5M185 95L207.5 130M177.5 95L200 130M170 95L192.5 130M162.5 95L185 130M155 95L180 130M150 97.5L172.5 130M147.5 107.5L165 130M147.5 115L157.5 130M145 125L150 130"/>
+<path class="ink" d="M30 110L212 110"/>
+<path class="ink" d="M65 98L95 98M120 102L160 102"/>
+<path class="ink" d="M50 145L54 190M190 145L194 190"/>
+</svg>

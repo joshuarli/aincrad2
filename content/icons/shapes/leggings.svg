@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
 <!-- a: leggings  b: waistband -->
-<path class="a" d="M19.5 16.5L52.5 16.5L54.8 37.5L52.5 61.5L39.8 61.5L38.2 37.5L36 32.2L33.8 37.5L32.2 61.5L19.5 61.5L17.2 37.5Z"/>
-<path class="a-light" d="M21 22.5L27 22.5L24.8 58.5L21 58.5L21.8 37.5Z"/>
-<path class="a-shade" d="M46.5 24L52.5 24L54 37.5L51 58.5L45 58.5L46.5 37.5Z"/>
-<path class="b" d="M18.8 11.2L53.2 11.2L52.5 21L19.5 21Z"/>
+<path class="a" d="M65 55L175 55L182.5 125L175 205L132.5 205L127.5 125L120 107.5L112.5 125L107.5 205L65 205L57.5 125Z"/>
+<path class="a-light" d="M70 75L90 75L82.5 195L70 195L72.5 125Z"/>
+<path class="a-shade" d="M155 80L175 80L180 125L170 195L150 195L155 125Z"/>
+<path class="b" d="M62.5 37.5L177.5 37.5L175 70L65 70Z"/>
 </svg>

@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
 <!-- a: cap  b: band -->
-<path class="a" d="M7.5 48L13.5 46.5L16.5 33L25.5 22.5L39 20.2L52.5 25.5L58.5 37.5L58.5 48L36 50.2Z"/>
-<path class="a-light" d="M21 34.5L27 26.2L37.5 24L33 27.8L26.2 36.8Z"/>
-<path class="a-shade" d="M48 30L54 37.5L56.2 46.5L46.5 47.2L49.5 39Z"/>
-<path class="b in" d="M15.8 42L58.5 42L58.5 49.5L13.5 49.5Z"/>
+<path class="a" d="M25 160L45 155L55 110L85 75L130 67.5L175 85L195 125L195 160L120 167.5Z"/>
+<path class="a-light" d="M70 115L90 87.5L125 80L110 92.5L87.5 122.5Z"/>
+<path class="a-shade" d="M160 100L180 125L187.5 155L155 157.5L165 130Z"/>
+<path class="b in" d="M52.5 140L195 140L195 165L45 165Z"/>
 </svg>

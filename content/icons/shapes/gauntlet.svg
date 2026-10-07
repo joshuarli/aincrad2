@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
 <!-- a: glove  b: cuff -->
-<path class="a" d="M21 57L21 40.5L17.2 28.5L13.5 24L15 19.5L19.5 21L22.5 27L24 12L28.5 10.5L30 25.5L33 9L37.5 9L38.2 25.5L42 11.2L46.5 12L45 27L49.5 18L54 19.5L51 34.5L51 40.5L51 57Z"/>
-<path class="a-light" d="M24 37.5L25.5 30L30 31.5L28.5 40.5Z"/>
-<path class="a-shade" d="M43.5 34.5L49.5 33L50.2 54L42 54Z"/>
-<path class="b" d="M18 46.5L54 46.5L54 61.5L18 61.5Z"/>
-<path class="ink" d="M24 31.5L49.5 31.5"/>
+<path class="a" d="M70 190L70 135L57.5 95L45 80L50 65L65 70L75 90L80 40L95 35L100 85L110 30L125 30L127.5 85L140 37.5L155 40L150 90L165 60L180 65L170 115L170 135L170 190Z"/>
+<path class="a-light" d="M80 125L85 100L100 105L95 135Z"/>
+<path class="a-shade" d="M145 115L165 110L167.5 180L140 180Z"/>
+<path class="b" d="M60 155L180 155L180 205L60 205Z"/>
+<path class="ink" d="M80 105L165 105"/>
 </svg>

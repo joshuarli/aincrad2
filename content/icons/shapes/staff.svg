@@ -1,29 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
 <!-- a: pole  b: fittings -->
-<path class="a" d="M7.5 61.5L10.5 64.5L64.5 10.5L61.5 7.5Z"/>
-<path class="a-light" d="M9 62.2L7.5 61.5L61.5 7.5L62.2 9Z"/>
-<path class="a-shade" d="M9 63L10.5 64.5L64.5 10.5L63 9Z"/>
-<path class="b" d="M6.8 61.5L10.5 65.2L13.5 62.2L9.8 58.5Z"/>
-<path class="b-shade" d="M8.2 63.8L10.5 65.2L13.5 62.2L12 60.8Z"/>
-<path class="b" d="M58.5 9.8L62.2 13.5L65.2 10.5L61.5 6.8Z"/>
-<path class="b-shade" d="M60.8 12L62.2 13.5L65.2 10.5L63.8 8.2Z"/>
-<path class="b" d="M33 35.2L36.8 39L39 36.8L35.2 33Z"/>
-<path class="b-shade" d="M34.5 37.5L36.8 39L39 36.8L37.5 34.5Z"/>
-<path class="ink" d="M11.2 61.5L14.2 58.5"/>
-<path class="ink" d="M14.2 57L20.2 51"/>
-<path class="ink" d="M20.2 51.8L25.5 46.5"/>
-<path class="ink" d="M24.8 45.8L28.5 42"/>
-<path class="ink" d="M29.2 43.5L33 40.5"/>
-<path class="ink" d="M34.5 36.8L40.5 30.8"/>
-<path class="ink" d="M39.8 32.2L44.2 27.8"/>
-<path class="ink" d="M42.8 27.8L46.5 24"/>
-<path class="ink" d="M49.5 23.2L52.5 20.2"/>
-<path class="ink" d="M53.2 18L59.2 12"/>
-<path class="ink" d="M57.8 14.2L61.5 10.5"/>
-<path class="ink" d="M7.5 61.5L10.5 64.5"/>
-<path class="ink" d="M9 59.2L12.8 63"/>
-<path class="ink" d="M59.2 9L63 12.8"/>
-<path class="ink" d="M61.5 7.5L64.5 10.5"/>
-<path class="ink" d="M33.8 35.2L36.8 38.2"/>
-<path class="ink" d="M35.2 33.8L38.2 36.8"/>
+<path class="a" d="M25 205L35 215L215 35L205 25Z"/>
+<path class="a-light" d="M30 207.5L25 205L205 25L207.5 30Z"/>
+<path class="a-shade" d="M30 210L35 215L215 35L210 30Z"/>
+<path class="b" d="M22.5 205L35 217.5L45 207.5L32.5 195Z"/>
+<path class="b-shade" d="M27.5 212.5L35 217.5L45 207.5L40 202.5Z"/>
+<path class="b" d="M195 32.5L207.5 45L217.5 35L205 22.5Z"/>
+<path class="b-shade" d="M202.5 40L207.5 45L217.5 35L212.5 27.5Z"/>
+<path class="b" d="M110 117.5L122.5 130L130 122.5L117.5 110Z"/>
+<path class="b-shade" d="M115 125L122.5 130L130 122.5L125 115Z"/>
+<path class="ink" d="M37.5 205L47.5 195"/>
+<path class="ink" d="M47.5 190L67.5 170"/>
+<path class="ink" d="M67.5 172.5L85 155"/>
+<path class="ink" d="M82.5 152.5L95 140"/>
+<path class="ink" d="M97.5 145L110 135"/>
+<path class="ink" d="M115 122.5L135 102.5"/>
+<path class="ink" d="M132.5 107.5L147.5 92.5"/>
+<path class="ink" d="M142.5 92.5L155 80"/>
+<path class="ink" d="M165 77.5L175 67.5"/>
+<path class="ink" d="M177.5 60L197.5 40"/>
+<path class="ink" d="M192.5 47.5L205 35"/>
+<path class="ink" d="M25 205L35 215"/>
+<path class="ink" d="M30 197.5L42.5 210"/>
+<path class="ink" d="M197.5 30L210 42.5"/>
+<path class="ink" d="M205 25L215 35"/>
+<path class="ink" d="M112.5 117.5L122.5 127.5"/>
+<path class="ink" d="M117.5 112.5L127.5 122.5"/>
 </svg>

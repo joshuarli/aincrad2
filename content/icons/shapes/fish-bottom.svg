@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
 <!-- a: back  b: belly  c: fins -->
-<path class="c" d="M51 37.5L65.2 32.2L65.2 45L51 40.5ZM40.5 28.5L45 21L52.5 31.5ZM28.5 45.8L30 52.5L37.5 46.5Z"/>
-<path class="a" d="M7.5 37.5L10.5 30.8L19.5 27L30 26.2L42 28.5L53.2 34.5L53.2 39L42 43.5L28.5 45.8L15 45L8.2 42Z"/>
-<path class="a-light" d="M13.5 32.2L21 28.5L31.5 27.8L21 33Z"/>
-<path class="b in" d="M9 41.2L18 40.5L30 41.2L42 41.2L52.5 38.2L42 43.5L28.5 45.8L15 45Z"/>
-<path class="a-shade" d="M28.5 33.8L42 34.5L51.8 36.8L40.5 38.2L28.5 37.5Z"/>
-<path class="ink" d="M8.2 39.8L6 47.2"/>
-<path class="ink" d="M10.5 42.8L9 51"/>
-<path class="ink" d="M9.8 33.8L6.8 29.2"/>
-<path class="ink" d="M20.2 27.8L18 45"/>
+<path class="c" d="M170 125L217.5 107.5L217.5 150L170 135ZM135 95L150 70L175 105ZM95 152.5L100 175L125 155Z"/>
+<path class="a" d="M25 125L35 102.5L65 90L100 87.5L140 95L177.5 115L177.5 130L140 145L95 152.5L50 150L27.5 140Z"/>
+<path class="a-light" d="M45 107.5L70 95L105 92.5L70 110Z"/>
+<path class="b in" d="M30 137.5L60 135L100 137.5L140 137.5L175 127.5L140 145L95 152.5L50 150Z"/>
+<path class="a-shade" d="M95 112.5L140 115L172.5 122.5L135 127.5L95 125Z"/>
+<path class="ink" d="M27.5 132.5L20 157.5"/>
+<path class="ink" d="M35 142.5L30 170"/>
+<path class="ink" d="M32.5 112.5L22.5 97.5"/>
+<path class="ink" d="M67.5 92.5L60 150"/>
 <path class="k" d="M4.75 11.5L5.75 11L5.75 12Z"/>
 </svg>

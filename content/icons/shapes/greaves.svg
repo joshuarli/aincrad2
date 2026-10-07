@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
 <!-- a: plate  b: straps -->
-<path class="a" d="M22.5 12L25.5 9.8L36 9L46.5 9.8L49.5 12L48 27L45 48L46.5 58.5L49.5 61.5L22.5 61.5L25.5 58.5L27 48L24 27Z"/>
-<path class="a-light" d="M26.2 15L32.2 14.2L30.8 39L31.5 58.5L28.5 58.5L29.2 39Z"/>
-<path class="a-shade" d="M42 15L47.2 15L43.5 46.5L44.2 58.5L40.5 58.5L41.2 45Z"/>
-<path class="b" d="M23.2 24L48.8 24L48 30L24 30Z"/>
-<path class="b" d="M26.2 42.8L45.8 42.8L45 48.8L27 48.8Z"/>
+<path class="a" d="M75 40L85 32.5L120 30L155 32.5L165 40L160 90L150 160L155 195L165 205L75 205L85 195L90 160L80 90Z"/>
+<path class="a-light" d="M87.5 50L107.5 47.5L102.5 130L105 195L95 195L97.5 130Z"/>
+<path class="a-shade" d="M140 50L157.5 50L145 155L147.5 195L135 195L137.5 150Z"/>
+<path class="b" d="M77.5 80L162.5 80L160 100L80 100Z"/>
+<path class="b" d="M87.5 142.5L152.5 142.5L150 162.5L90 162.5Z"/>
 </svg>

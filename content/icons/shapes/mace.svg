@@ -1,19 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
 <!-- a: head  b: haft  c: fittings -->
-<path class="b" d="M11.2 57.8L14.2 60.8L47.2 27.8L44.2 24.8Z"/>
-<path class="b-light" d="M12.8 58.5L11.2 57.8L44.2 24.8L45.8 25.5Z"/>
-<path class="b-shade" d="M13.5 59.2L14.2 60.8L47.2 27.8L46.5 26.2Z"/>
-<path class="a" d="M59.2 12.8L54.8 12.8L50.2 10.5L48 15L43.5 16.5L46.5 21L46.5 25.5L51 25.5L55.5 28.5L57 24L61.5 21.8L59.2 17.2Z"/>
-<path class="a-light" d="M49.5 21.8L45.8 18L48 14.2L51.8 13.5L52.5 18.8Z"/>
-<path class="a-shade" d="M50.2 22.5L54 26.2L57.8 24L58.5 20.2L53.2 19.5Z"/>
-<path class="c" d="M47.2 30L42 24.8L45 21.8L50.2 27Z"/>
-<path class="c" d="M14.2 61.5L10.5 57.8L13.5 54.8L17.2 58.5Z"/>
-<path class="h" d="M56.2 20.2L58.5 21.8M54 19.5L57.8 24M52.5 20.2L56.2 24.8M51 21.8L54.8 25.5"/>
-<path class="ink" d="M15.8 57L19.5 53.2"/>
-<path class="ink" d="M19.5 51.8L27 44.2"/>
-<path class="ink" d="M27 45L33 39"/>
-<path class="ink" d="M32.2 38.2L36.8 33.8"/>
-<path class="ink" d="M38.2 34.5L42 30.8"/>
-<path class="ink" d="M48 24L57 15"/>
-<path class="ink" d="M57 24L48 15"/>
+<path class="b" d="M37.5 192.5L47.5 202.5L157.5 92.5L147.5 82.5Z"/>
+<path class="b-light" d="M42.5 195L37.5 192.5L147.5 82.5L152.5 85Z"/>
+<path class="b-shade" d="M45 197.5L47.5 202.5L157.5 92.5L155 87.5Z"/>
+<path class="a" d="M197.5 42.5L182.5 42.5L167.5 35L160 50L145 55L155 70L155 85L170 85L185 95L190 80L205 72.5L197.5 57.5Z"/>
+<path class="a-light" d="M165 72.5L152.5 60L160 47.5L172.5 45L175 62.5Z"/>
+<path class="a-shade" d="M167.5 75L180 87.5L192.5 80L195 67.5L177.5 65Z"/>
+<path class="c" d="M157.5 100L140 82.5L150 72.5L167.5 90Z"/>
+<path class="c" d="M47.5 205L35 192.5L45 182.5L57.5 195Z"/>
+<path class="h" d="M187.5 67.5L195 72.5M180 65L192.5 80M175 67.5L187.5 82.5M170 72.5L182.5 85"/>
+<path class="ink" d="M52.5 190L65 177.5"/>
+<path class="ink" d="M65 172.5L90 147.5"/>
+<path class="ink" d="M90 150L110 130"/>
+<path class="ink" d="M107.5 127.5L122.5 112.5"/>
+<path class="ink" d="M127.5 115L140 102.5"/>
+<path class="ink" d="M160 80L190 50"/>
+<path class="ink" d="M190 80L160 50"/>
 </svg>
