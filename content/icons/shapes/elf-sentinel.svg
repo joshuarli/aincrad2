@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<!-- a: skin  b: cloth and hair  c: iron -->
+<path class="c" d="M51 61.5L51 37.5L54.8 37.5L54.8 61.5Z"/>
+<path class="c" d="M51 37.5L48 24L51 10.5L61.5 6L62.2 16.5L57 28.5L54.8 37.5Z"/>
+<path class="c-shade" d="M57.8 8.2L61.5 6L62.2 16.5L57 28.5L54.8 37.5Z"/>
+<path class="a" d="M34.5 24L48 15L42 31.5L36 33Z"/>
+<path class="a-shade" d="M39 21L48 15L42 31.5L38.2 32.2Z"/>
+<path class="a" d="M15 28.5L18 22.5L20.2 17.2L27 13.5L36 15L40.5 24L39 36L34.5 39L25.5 39L19.5 37.5L17.2 39.8L18 34.5L15.8 32.2Z"/>
+<path class="a-light" d="M15.8 29.2L19.5 24L24 19.5L25.5 28.5L19.5 33Z"/>
+<path class="a-shade" d="M31.5 30L39.8 25.5L39 36L34.5 39L27 39Z"/>
+<path class="b" d="M20.2 17.2L25.5 10.5L37.5 9.8L43.5 16.5L42.8 30L40.5 24L36 15L27 13.5Z"/>
+<path class="b-shade" d="M37.5 9.8L43.5 16.5L42.8 30L40.5 24L36 15Z"/>
+<path class="b" d="M22.5 45L30 39L39 39L51 42L61.5 48L64.5 61.5L16.5 61.5L16.5 51Z"/>
+<path class="b-shade" d="M45 45L54 43.5L63 51L63.8 60.8L45 60.8Z"/>
+<path class="c" d="M25.5 39L37.5 39L40.5 46.5L27 48Z"/>
+<path class="h" d="M59.2 48L63 52.5M53.2 43.5L63.8 56.2M51 44.2L63.8 60M48 44.2L62.2 60.8M45.8 45L59.2 60.8M45 47.2L56.2 60.8M45 50.2L54 60.8M45 54L51 60.8M45 57L48 60.8M45 60L45.8 60.8"/>
+<path class="h" d="M38.2 26.2L39.8 27.8M36.8 27L39 30M35.2 27.8L39 33M33.8 28.5L39 35.2M32.2 30L38.2 36.8M30.8 31.5L36.8 37.5M30 33L34.5 39M29.2 34.5L33 39M28.5 36.8L30.8 39M27.8 38.2L27.8 39"/>
+<path class="ink" d="M19.5 22.5L22.5 25.5"/>
+<path class="ink" d="M16.2 30L18.6 31.8"/>
+<path class="ink" d="M18 35.4L23.4 35.1"/>
+<path class="ink" d="M51 34.5L54 12.6"/>
+<path class="ink" d="M52.8 42L52.8 60"/>
+<path class="ink" d="M24 12L28.5 18M31.5 10.8L36 16.5"/>
+<path class="ink" d="M22.5 45L27 60M36 42L39 60M48 45L52.5 60"/>
+<path class="k" d="M20.2 26.2L24 25.5L24.8 27L21 27.8Z"/>
+</svg>

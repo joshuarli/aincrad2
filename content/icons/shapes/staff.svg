@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<!-- a: pole  b: fittings -->
+<path class="a" d="M7.5 61.5L10.5 64.5L64.5 10.5L61.5 7.5Z"/>
+<path class="a-light" d="M9 62.2L7.5 61.5L61.5 7.5L62.2 9Z"/>
+<path class="a-shade" d="M9 63L10.5 64.5L64.5 10.5L63 9Z"/>
+<path class="b" d="M6.8 61.5L10.5 65.2L13.5 62.2L9.8 58.5Z"/>
+<path class="b-shade" d="M8.2 63.8L10.5 65.2L13.5 62.2L12 60.8Z"/>
+<path class="b" d="M58.5 9.8L62.2 13.5L65.2 10.5L61.5 6.8Z"/>
+<path class="b-shade" d="M60.8 12L62.2 13.5L65.2 10.5L63.8 8.2Z"/>
+<path class="b" d="M33 35.2L36.8 39L39 36.8L35.2 33Z"/>
+<path class="b-shade" d="M34.5 37.5L36.8 39L39 36.8L37.5 34.5Z"/>
+<path class="ink" d="M11.2 61.5L14.2 58.5"/>
+<path class="ink" d="M14.2 57L20.2 51"/>
+<path class="ink" d="M20.2 51.8L25.5 46.5"/>
+<path class="ink" d="M24.8 45.8L28.5 42"/>
+<path class="ink" d="M29.2 43.5L33 40.5"/>
+<path class="ink" d="M34.5 36.8L40.5 30.8"/>
+<path class="ink" d="M39.8 32.2L44.2 27.8"/>
+<path class="ink" d="M42.8 27.8L46.5 24"/>
+<path class="ink" d="M49.5 23.2L52.5 20.2"/>
+<path class="ink" d="M53.2 18L59.2 12"/>
+<path class="ink" d="M57.8 14.2L61.5 10.5"/>
+<path class="ink" d="M7.5 61.5L10.5 64.5"/>
+<path class="ink" d="M9 59.2L12.8 63"/>
+<path class="ink" d="M59.2 9L63 12.8"/>
+<path class="ink" d="M61.5 7.5L64.5 10.5"/>
+<path class="ink" d="M33.8 35.2L36.8 38.2"/>
+<path class="ink" d="M35.2 33.8L38.2 36.8"/>
+</svg>

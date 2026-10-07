@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<!-- a: head  b: shaft  c: collar and butt -->
+<path class="b" d="M8.2 61.5L10.5 63.8L54 20.2L51.8 18Z"/>
+<path class="b-light" d="M9 62.2L8.2 61.5L51.8 18L52.5 18.8Z"/>
+<path class="b-shade" d="M9 63L10.5 63.8L54 20.2L53.2 18.8Z"/>
+<path class="c" d="M42.8 25.5L46.5 29.2L50.2 24.8L47.2 21.8Z"/>
+<path class="c-shade" d="M44.2 27.8L46.5 29.2L50.2 24.8L48.8 23.2Z"/>
+<path class="c" d="M6.8 61.5L10.5 65.2L12.8 63L9 59.2Z"/>
+<path class="c-shade" d="M8.2 63.8L10.5 65.2L12.8 63L11.2 61.5Z"/>
+<path class="a" d="M48.8 26.2L50.2 30.8L51.8 34.5L54 29.2L53.2 21.8Z"/>
+<path class="a" d="M47.2 21.8L42.8 21L37.5 18L40.5 12.8L46.5 9.8L50.2 12.8L52.5 17.2Z"/>
+<path class="a-light" d="M45.8 20.2L50.2 15L48 12.8L42 14.2L40.5 18.8Z"/>
+<path class="a" d="M48.8 19.5L52.5 23.2L59.2 15L65.2 6.8L57 12.8Z"/>
+<path class="a-shade" d="M51 21L52.5 21.8L59.2 15L62.2 9.8Z"/>
+<path class="h" d="M52.5 22.5L53.2 22.5M51.8 23.2L53.2 24.8M51 24L53.2 27M50.2 24.8L53.2 28.5M48.8 26.2L53.2 30.8M49.5 28.5L52.5 31.5M50.2 31.5L52.5 33"/>
+<path class="ink" d="M11.2 61.5L14.2 58.5"/>
+<path class="ink" d="M14.2 57L20.2 51"/>
+<path class="ink" d="M20.2 51.8L25.5 46.5"/>
+<path class="ink" d="M24.8 46.5L28.5 42"/>
+<path class="ink" d="M29.2 43.5L32.2 40.5"/>
+<path class="ink" d="M34.5 36.8L40.5 30.8"/>
+<path class="ink" d="M39.8 32.2L44.2 27.8"/>
+<path class="ink" d="M42.8 27.8L46.5 24"/>
+<path class="ink" d="M49.5 23.2L52.5 20.2"/>
+<path class="ink" d="M43.5 25.5L46.5 28.5"/>
+<path class="ink" d="M46.5 22.5L49.5 25.5"/>
+<path class="ink" d="M7.5 61.5L10.5 64.5"/>
+<path class="ink" d="M9 60L12 63"/>
+<path class="ink" d="M51 21L63.8 8.2"/>
+<path class="ink" d="M39 18L41.2 13.5L46.5 11.2"/>
+<path class="k" d="M45.8 17.2L45.8 17.2L45 17.2L45 18L45.8 18.8L45.8 18.8L46.5 18L46.5 17.2Z"/>
+</svg>

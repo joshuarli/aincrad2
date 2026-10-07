@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<!-- a: liquid  b: stopper  c: glass -->
+<path class="c" d="M30 15L42 15L42 27.8L52.5 36.8L52.5 58.5L49.5 61.5L22.5 61.5L19.5 58.5L19.5 36.8L30 27.8Z"/>
+<path class="c-light" d="M21.8 39L24 37.5L24 57L21.8 57Z"/>
+<path class="c-shade" d="M48 39.8L50.2 41.2L50.2 57.8L48 58.5Z"/>
+<path class="c-light" d="M30.8 16.5L33 16.5L33 28.5L30.8 27Z"/>
+<path class="a in" d="M24 41.2L48 41.2L48 57L46.5 58.5L25.5 58.5L24 57Z"/>
+<path class="a-light" d="M25.5 43.5L28.5 43.5L28.5 55.5L25.5 55.5Z"/>
+<path class="a-shade" d="M40.5 43.5L46.5 43.5L46.5 56.2L40.5 56.2Z"/>
+<path class="c" d="M28.5 13.5L43.5 13.5L43.5 17.2L28.5 17.2Z"/>
+<path class="b" d="M28.5 7.5L43.5 7.5L42 16.5L30 16.5Z"/>
+<path class="b-light" d="M29.2 8.2L32.2 8.2L31.5 15.8L30.8 15.8Z"/>
+<path class="b-shade" d="M38.2 8.2L42.8 8.2L41.2 15.8L38.2 15.8Z"/>
+<path class="h" d="M45.8 43.5L46.5 44.2M44.2 43.5L46.5 47.2M43.5 45L46.5 50.2M43.5 48L46.5 53.2M43.5 51L46.5 56.2M43.5 54L44.2 56.2"/>
+<path class="ink" d="M24 41.2Q36 43.8 48 41.2"/>
+<path class="ink" d="M20.7 39L20.7 57"/>
+<path class="ink" d="M51.3 39L51.3 57"/>
+<path class="ink" d="M30 21L42 22.8M30 24L42 25.8"/>
+<path class="ink" d="M30.6 10.8L33.6 11.7M37.8 9.6L41.4 10.2M31.8 13.8L36 14.4M38.4 13.2L41.1 13.8"/>
+<path class="ink" d="M23.2 59.7L48.8 59.7"/>
+<path class="k" d="M30.8 49.5L31.5 48L33 49.5L31.5 50.2Z"/>
+<path class="k" d="M36 45.8L36.8 45L37.5 45.8L36.8 46.5Z"/>
+<path class="k" d="M33.8 52.5L34.5 52.5L34.5 52.5L34.5 53.2Z"/>
+</svg>

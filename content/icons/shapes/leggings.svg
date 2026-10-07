@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<!-- a: leggings  b: waistband -->
+<path class="a" d="M19.5 16.5L52.5 16.5L54.8 37.5L52.5 61.5L39.8 61.5L38.2 37.5L36 32.2L33.8 37.5L32.2 61.5L19.5 61.5L17.2 37.5Z"/>
+<path class="a-light" d="M21 22.5L27 22.5L24.8 58.5L21 58.5L21.8 37.5Z"/>
+<path class="a-shade" d="M46.5 24L52.5 24L54 37.5L51 58.5L45 58.5L46.5 37.5Z"/>
+<path class="b" d="M18.8 11.2L53.2 11.2L52.5 21L19.5 21Z"/>
+</svg>

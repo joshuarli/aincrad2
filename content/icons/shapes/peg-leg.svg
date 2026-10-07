@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<!-- a: post  b: pad  c: cup and ferrule -->
+<path class="a" d="M31.5 33L40.5 33L39 60L33 60Z"/>
+<path class="a-light" d="M32.2 36L35.2 36L34.5 58.5L33 58.5Z"/>
+<path class="a-shade" d="M38.2 36L39.8 36L38.2 58.5L36.8 58.5Z"/>
+<path class="c" d="M24 15L48 15L45 30L42 36L30 36L27 30Z"/>
+<path class="c-shade" d="M40.5 18L46.5 18L44.2 30L41.2 34.5Z"/>
+<path class="b" d="M21.8 10.5L50.2 10.5L50.2 18L21.8 18Z"/>
+<path class="c" d="M30 57.8L42 57.8L43.5 63L28.5 63Z"/>
+<path class="ink" d="M27.8 24.8L44.2 24.8"/>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<!-- a: strap frame  b: bands and socket -->
+<path class="a" d="M16.5 24L17.2 15.8L25.5 10.5L36 9.8L46.5 10.5L54 15.8L55.5 24L46.5 24L43.5 25.5L43.5 52.5L28.5 52.5L28.5 25.5L25.5 24Z"/>
+<path class="a-light" d="M21 19.5L26.2 14.2L33 13.5L25.5 21Z"/>
+<path class="a-shade" d="M43.5 15L49.5 18L51.8 22.5L45 22.5Z"/>
+<path class="b" d="M27.8 28.5L44.2 28.5L44.2 33L27.8 33Z"/>
+<path class="b" d="M27.8 40.5L44.2 40.5L44.2 45L27.8 45Z"/>
+<path class="b" d="M25.5 51L46.5 51L48 63L24 63Z"/>
+<path class="ink" d="M27 59.2L45 59.2"/>
+</svg>

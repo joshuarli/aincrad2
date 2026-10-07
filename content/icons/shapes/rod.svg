@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<!-- a: rod  b: grip  c: butt and reel -->
+<path class="b" d="M9 60L12 63L24 51L21 48Z"/>
+<path class="b-shade" d="M10.5 61.5L12 63L24 51L22.5 49.5Z"/>
+<path class="c" d="M9.8 65.2L6.8 62.2L9 60L12 63Z"/>
+<path class="a" d="M21.8 48L64.5 6.8L65.2 7.5L24 50.2Z"/>
+<path class="a-light" d="M22.5 48.8L21.8 48L64.5 6.8L64.5 6.8Z"/>
+<path class="c" d="M20.2 57L18 57L15.8 58.5L15.8 61.5L18 63L20.2 63L21.8 61.5L21.8 58.5Z"/>
+<path class="c" d="M22.5 47.2L24.8 49.5L26.2 48L24 45.8Z"/>
+<path class="c-shade" d="M24 48L24.8 49.5L26.2 48L24.8 47.2Z"/>
+<path class="c" d="M31.5 38.2L33.8 40.5L34.5 39.8L32.2 37.5Z"/>
+<path class="c-shade" d="M32.2 39.8L33.8 40.5L34.5 39.8L33.8 39Z"/>
+<path class="c" d="M42 27.8L44.2 30L45.8 29.2L42.8 26.2Z"/>
+<path class="c-shade" d="M43.5 29.2L44.2 30L45.8 29.2L44.2 27.8Z"/>
+<path class="c" d="M53.2 16.5L55.5 18.8L56.2 18L54 15.8Z"/>
+<path class="c-shade" d="M54 18L55.5 18.8L56.2 18L55.5 17.2Z"/>
+<path class="ink" d="M12 58.5L13.5 57.8"/>
+<path class="ink" d="M15.8 57L17.2 54.8"/>
+<path class="ink" d="M18 53.2L19.5 51"/>
+<path class="ink" d="M16.5 57.8L18 59.2"/>
+<path class="ink" d="M32.2 38.2L30.8 36.8L32.2 35.2L33.8 36.8"/>
+<path class="ink" d="M43.5 27.8L41.2 26.2L42.8 24.8L44.2 26.2"/>
+<path class="ink" d="M54 16.5L52.5 15L54 13.5L55.5 15"/>
+<path class="ink" d="M23.2 46.5L25.5 48.8"/>
+<path class="ink" d="M32.2 38.2L33.8 39.8"/>
+<path class="ink" d="M42.8 27L45 29.2"/>
+<path class="ink" d="M54 16.5L55.5 18"/>
+<path class="k" d="M19.5 59.2L18.8 59.2L18 60L18 60L18.8 60.8L19.5 60.8L19.5 60L19.5 60Z"/>
+</svg>

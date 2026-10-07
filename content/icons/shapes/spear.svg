@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<!-- a: head  b: shaft  c: socket and butt -->
+<path class="b" d="M7.5 61.5L10.5 64.5L53.2 21L51 18.8Z"/>
+<path class="b-light" d="M8.2 62.2L7.5 61.5L51 18.8L51.8 19.5Z"/>
+<path class="b-shade" d="M9 63L10.5 64.5L53.2 21L52.5 20.2Z"/>
+<path class="a" d="M48.8 20.2L50.2 16.5L52.5 11.2L58.5 9.8L65.2 6.8L62.2 13.5L60.8 19.5L55.5 21.8L51.8 23.2Z"/>
+<path class="a-light" d="M52.5 18.8L51 15.8L53.2 11.2L58.5 9.8L61.5 9L58.5 12.8Z"/>
+<path class="a-shade" d="M53.2 19.5L56.2 21L60.8 18.8L62.2 13.5L63 10.5L59.2 13.5Z"/>
+<path class="c" d="M45 22.5L49.5 27L53.2 22.5L49.5 18.8Z"/>
+<path class="c-shade" d="M47.2 24.8L49.5 27L53.2 22.5L51.8 21Z"/>
+<path class="c" d="M6.8 62.2L9.8 65.2L13.5 61.5L10.5 58.5Z"/>
+<path class="c-shade" d="M8.2 63.8L9.8 65.2L13.5 61.5L12 60Z"/>
+<path class="h" d="M62.2 11.2L63 12M60.8 12L62.2 13.5M60 12.8L61.5 15M58.5 14.2L61.5 16.5M57.8 15L60.8 18M56.2 15.8L59.2 19.5M55.5 17.2L57.8 20.2M54 18L57 21M53.2 19.5L54 20.2"/>
+<path class="ink" d="M11.2 61.5L15 57.8"/>
+<path class="ink" d="M15 56.2L21.8 49.5"/>
+<path class="ink" d="M21.8 50.2L27.8 44.2"/>
+<path class="ink" d="M27 44.2L31.5 39.8"/>
+<path class="ink" d="M32.2 40.5L36 37.5"/>
+<path class="ink" d="M37.5 33.8L45 26.2"/>
+<path class="ink" d="M43.5 28.5L49.5 22.5"/>
+<path class="ink" d="M47.2 23.2L50.2 21"/>
+<path class="ink" d="M52.5 19.5L63.8 8.2"/>
+<path class="ink" d="M46.5 22.5L49.5 25.5"/>
+<path class="ink" d="M48.8 19.5L52.5 23.2"/>
+<path class="ink" d="M7.5 61.5L10.5 64.5"/>
+<path class="ink" d="M9.8 59.2L12.8 62.2"/>
+<path class="ink" d="M15.8 55.5L17.2 54M18 53.2L19.5 51.8M21 50.2L22.5 48.8M24 48L25.5 46.5"/>
+</svg>

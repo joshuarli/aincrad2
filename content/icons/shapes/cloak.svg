@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<!-- a: cloth  b: lining  c: clasp -->
+<path class="a" d="M36 10.5L43.5 11.2L50.2 15.8L54.8 27L60 43.5L62.2 57L55.5 60.8L49.5 58.5L43.5 61.5L36 59.2L36 59.2L28.5 61.5L22.5 58.5L16.5 60.8L9.8 57L12 43.5L17.2 27L21.8 15.8L28.5 11.2L36 10.5Z"/>
+<path class="a-light" d="M22.5 19.5L27 15L30 19.5L24.8 39L18 57L15 55.5L19.5 36Z"/>
+<path class="a-shade" d="M43.5 19.5L50.2 18L54.8 30L59.2 52.5L60 57L55.5 58.5L51 39Z"/>
+<path class="b in" d="M30.8 11.2L36 12L41.2 11.2L39 19.5L36 21.8L33 19.5Z"/>
+<path class="c" d="M31.5 20.2L36 17.2L40.5 20.2L36 23.2Z"/>
+<path class="ink" d="M36 25.5L36 58.5"/>
+<path class="ink" d="M28.5 27L25.5 58.5"/>
+<path class="ink" d="M43.5 27L46.5 58.5"/>
+</svg>

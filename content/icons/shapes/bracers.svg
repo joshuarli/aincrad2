@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<!-- a: leather  b: straps -->
+<path class="a" d="M21 10.5L51 10.5L46.5 61.5L25.5 61.5Z"/>
+<path class="a-light" d="M22.5 12.8L28.5 12.8L31.5 59.2L27.8 59.2Z"/>
+<path class="a-shade" d="M42 12.8L49.5 12.8L45 59.2L39.8 59.2Z"/>
+<path class="b" d="M21 21L51 21L50.2 27.8L21.8 27.8Z"/>
+<path class="b" d="M23.2 40.5L48.8 40.5L48 47.2L24 47.2Z"/>
+</svg>

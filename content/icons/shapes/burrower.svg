@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">
+<!-- a: hide  b: underside  c: claw -->
+<path class="c" d="M25.5 39L33 40.5L34.5 48L30 55.5L24 59.2L26.2 52.5L25.5 46.5Z"/>
+<path class="c-shade" d="M25.5 39L33 40.5L34.5 48L30 55.5L24 59.2L26.2 52.5L25.5 46.5Z"/>
+<path class="a" d="M7.5 31.5L10.5 27L18 24L25.5 19.5L34.5 18L45 21L55.5 28.5L63 39L64.5 51L58.5 60L42 61.5L30 57L25.5 48L19.5 43.5L13.5 40.5L9 37.5Z"/>
+<path class="a-light" d="M12 31.5L18 27L25.5 22.5L33 21L30 27L21 31.5L15 34.5Z"/>
+<path class="a-shade" d="M33 30L51 31.5L61.5 43.5L57 57L42 58.5L34.5 45Z"/>
+<path class="b in" d="M9 34.5L15 33.8L19.5 37.5L22.5 42L18 42L13.5 39L9 37.5Z"/>
+<path class="c" d="M15 42L24 40.5L27 46.5L22.5 54L15 60L9 61.5L12 55.5L15 49.5Z"/>
+<path class="c-light" d="M15.8 42.8L21.8 42L24 46.5L18 48Z"/>
+<path class="c-shade" d="M22.5 54L15 60L9 61.5L12 55.5L15 49.5L19.5 51Z"/>
+<path class="h" d="M48 31.5L60.8 45.8M45 30.8L60 48.8M41.2 30.8L58.5 51.8M38.2 30.8L57.8 54M34.5 30L57 57M33 32.2L54 57M33.8 36L51.8 57.8M33.8 40.5L48.8 57.8M34.5 45L45.8 58.5M40.5 55.5L42.8 58.5"/>
+<path class="ink" d="M30 28.5Q40.5 36 34.5 48"/>
+<path class="ink" d="M39 24Q51 30 52.5 42"/>
+<path class="ink" d="M43.5 52.5Q51 55.5 57 52.5"/>
+<path class="ink" d="M13.5 48L23.4 49.5M12.6 54L19.8 55.8"/>
+<path class="ink" d="M9 36.6L16.5 37.8"/>
+<path class="k" d="M15.8 27.8L18 27.8L18 30L15.8 30Z"/>
+<path class="k" d="M7.5 31.5L10.5 30L10.5 34.5L8.2 35.2Z"/>
+</svg>
