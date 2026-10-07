@@ -8,7 +8,7 @@ use a2_sim::World;
 use crate::Result;
 use serde::{Deserialize, Serialize};
 
-pub const RUN_FORMAT: u32 = 11;
+pub const RUN_FORMAT: u32 = 12;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RunMeta {
@@ -60,6 +60,8 @@ pub struct SavedRun {
     /// The narration fights are told with, compiled against `battle`.
     pub text: a2_battle_text::NarrationPack,
     pub story: a2_story::StoryPack,
+    /// What is said of the world's things. Nothing causal reads it; the report does.
+    pub codex: a2_content::codex::CodexPack,
     pub story_program: a2_story::Program,
     /// What the story program recognised in the run, as its story log holds it.
     pub recognised: a2_analysis::stories::Recognised,
@@ -163,8 +165,9 @@ pub fn read_inputs(path: &Path) -> Result<Vec<Input>> {
     Ok(inputs)
 }
 
-pub fn create(root: &Path, content: &Content, battle: &a2_battle::BattlePack, text: &a2_battle_text::NarrationPack, story: &a2_story::StoryPack, world: &World) -> Result<()> {
+pub fn create(root: &Path, content: &Content, battle: &a2_battle::BattlePack, text: &a2_battle_text::NarrationPack, story: &a2_story::StoryPack, codex: &a2_content::codex::CodexPack, world: &World) -> Result<()> {
     story.check_world(&content.fingerprint())?;
+    codex.check_world(&content.fingerprint())?;
     if let Some(parent) = root.parent().filter(|parent| !parent.as_os_str().is_empty()) {
         fs::create_dir_all(parent)?;
     }
@@ -174,6 +177,7 @@ pub fn create(root: &Path, content: &Content, battle: &a2_battle::BattlePack, te
     fs::write(root.join("battle.pack"), battle.to_bytes())?;
     fs::write(root.join("battle-text.pack"), text.to_bytes())?;
     fs::write(root.join("story.pack"), story.to_bytes())?;
+    fs::write(root.join("codex.pack"), codex.to_bytes())?;
     write_snapshot(&root.join("snapshots/d000.bin"), world)?;
     write_inputs(&root.join("inputs.log"), &[])?;
     crate::weekly::Writer::begin(root,world)?.finish(world)
@@ -204,6 +208,9 @@ pub fn load(root: &Path) -> Result<SavedRun> {
         .map_err(|error| error.to_string())?;
     story.check_world(&content.fingerprint()).map_err(|error| error.to_string())?;
     let story_program = story.program().map_err(|error| error.to_string())?;
+    let codex = a2_content::codex::CodexPack::from_bytes(&fs::read(root.join("codex.pack"))?)
+        .map_err(|error| error.to_string())?;
+    codex.check_world(&content.fingerprint()).map_err(|error| error.to_string())?;
     let world = World::restore(&content, &battle, &fs::read(root.join("snapshots/final.bin"))?)
         .map_err(|error| error.to_string())?;
     if a2_sim::world::hex(&content.fingerprint()) != meta.content_fingerprint
@@ -228,7 +235,7 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     }
     let recognised = a2_analysis::stories::Recognised::from_matches(&story_program, &world, &content, story_matches);
     let decisions = crate::decisions::read(root)?;
-    Ok(SavedRun { root: root.to_owned(), meta, content, battle, text, story, story_program, recognised, world, inputs, floors, decisions })
+    Ok(SavedRun { root: root.to_owned(), meta, content, battle, text, story, codex, story_program, recognised, world, inputs, floors, decisions })
 }
 
 /// Each listed floor's stored world, required to be the state the metadata names: of this
@@ -393,7 +400,7 @@ mod snapshot_tests {
         let content=Content::empty("saved day test");let mut world=World::new(&content,&a2_battle::BattlePack::default(),19);
         let text=a2_battle_text::NarrationPack {battle:world.battle_fp,..Default::default()};
         let story=a2_story::StoryPack {world_fingerprint:content.fingerprint(),definition:a2_story::ProgramDef::default()};
-        create(&root,&content,&world.battle,&text,&story,&world).unwrap();
+        create(&root,&content,&world.battle,&text,&story,&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();
         let mut weekly=crate::weekly::Writer::resume(&root,&world).unwrap();
         world.run_until(SimTime(1440));world.next_episode=7;
         write_snapshot(&root.join("snapshots/d001.bin"),&world).unwrap();
@@ -443,7 +450,7 @@ mod snapshot_tests {
         let mut world = World::new(&content,&a2_battle::BattlePack::default(),19);
         let text = a2_battle_text::NarrationPack { battle: world.battle_fp, ..Default::default() };
         let story = a2_story::StoryPack { world_fingerprint: content.fingerprint(), definition: a2_story::ProgramDef::default() };
-        create(&root, &content, &world.battle, &text, &story, &world).unwrap();
+        create(&root, &content, &world.battle, &text, &story,&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();
         let mut weekly=crate::weekly::Writer::resume(&root,&world).unwrap();
         world.run_until(SimTime(1440));
         let meta = RunMeta { format: RUN_FORMAT, seed: 19,

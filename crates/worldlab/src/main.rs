@@ -496,6 +496,9 @@ fn apply_run_overrides(content:&mut Content,options:&RunOptions)->Result<()> {
     content.resolve_runtime()?;
     Ok(())
 }
+fn compile_codex(options:&RunOptions,content:&Content)->Result<a2_content::codex::CodexPack> {
+    Ok(a2_cardinal::codex::compile(&options.content,content)?)
+}
 fn compile_story(options:&RunOptions,content:&Content)->Result<a2_story::StoryPack> {
     Ok(a2_cardinal::story::compile(&options.content,&options.overlay,content)?)
 }
@@ -525,7 +528,7 @@ fn recognise(story:&a2_story::StoryPack,world:&World)->Result<(stories::Recognis
 fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&BattleRules,story:&a2_story::StoryPack,progress:bool)->Result<MeasuredRun> {
     let simulate=|| -> Result<(World,stories::Recognised,u64,u64,u64,Option<u64>)> {
     let mut world=World::new_shared(Arc::clone(content),Arc::clone(&battle.pack),options.seed);
-    let mut weekly=options.output.as_ref().map(|root|unmeasured(|| {storage::create(root,content,&battle.pack,&battle.text,story,&world)?;weekly::Writer::resume(root,&world)})).transpose()?;
+    let mut weekly=options.output.as_ref().map(|root|unmeasured(|| {storage::create(root,content,&battle.pack,&battle.text,story,&compile_codex(options,content)?,&world)?;weekly::Writer::resume(root,&world)})).transpose()?;
     let mut tuning=options.output.as_ref().map(|root|unmeasured(|| tuning::Writer::begin(root,&mut world))).transpose()?;
     let mut elapsed=std::time::Duration::ZERO; let _=cap_time(options.day_cap)?;let mut peak=state_bytes(&world);let mut day100=None;
     for day in 1..=options.day_cap {
@@ -1054,7 +1057,7 @@ fn play(player:&str,options:&RunOptions,json:bool)->Result<()> {
     let content=compile(options)?;let story=compile_story(options,&content)?;let battle=compile_battle(options,&content)?;let mut world=World::new_shared(Arc::clone(&content),Arc::clone(&battle.pack),options.seed);
     let id=if let Ok(raw)=player.parse::<u32>() {PlayerId(raw)}else{let ids:Vec<_>=world.players.iter().filter(|p|content.names[p.name.index()]==player).map(|p|p.id).collect();match ids.as_slice(){[id]=>*id,_=>return Err("player name is absent or ambiguous; use an ID".into())}};
     world.setup_external(id,0).map_err(|e|e.to_string())?;
-    let mut weekly=options.output.as_ref().map(|root|{storage::create(root,&content,&battle.pack,&battle.text,&story,&world)?;weekly::Writer::resume(root,&world)}).transpose()?;
+    let mut weekly=options.output.as_ref().map(|root|{storage::create(root,&content,&battle.pack,&battle.text,&story,&compile_codex(options,&content)?,&world)?;weekly::Writer::resume(root,&world)}).transpose()?;
     #[allow(clippy::disallowed_types)]
     let start=Instant::now();let until=cap_time(options.day_cap)?;let mut peak=state_bytes(&world);let stdin=io::stdin();let mut lines=stdin.lock().lines();let mut draft=Vec::new();let mut last_observation=None;
     loop {
@@ -1200,7 +1203,7 @@ mod tests {
         world.setup_external(PlayerId(0),7).unwrap();
         let root=std::env::temp_dir().join(format!("a2-external-run-test-{}",std::process::id()));
         let story=story_pack(&content);
-        storage::create(&root,&content,&rules.pack,&rules.text,&story,&world).unwrap();
+        storage::create(&root,&content,&rules.pack,&rules.text,&story,&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();
         let mut weekly=weekly::Writer::resume(&root,&world).unwrap();
         world.run_until(SimTime(60));
         let rejected=world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Travel {to:LocationId(u16::MAX)}});
@@ -1244,7 +1247,7 @@ mod tests {
         let before_completion=world.clone();world.advance_until_external();
         assert!(!world.players[0].is_alive());assert!(world.players[1].is_alive());assert!(world.ended.is_none());assert_eq!(world.decision_queue,vec![PlayerId(1)]);
         let story=story_pack(&content);let story_program=story.program().unwrap();
-        let saved=SavedRun {decisions:Vec::new(),root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()},content,battle:(*world.battle).clone(),text:battle_rules().text.clone(),story,story_program,recognised:Default::default(),inputs:world.input_log.clone(),floors:Vec::new(),world:world.clone()};
+        let saved=SavedRun {decisions:Vec::new(),root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:0,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:2,day_cap:365,end_reason:"external-dead".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()},content,battle:(*world.battle).clone(),text:battle_rules().text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised:Default::default(),inputs:world.input_log.clone(),floors:Vec::new(),world:world.clone()};
         let mut replayed=before_completion.clone();advance_replay_boundary(&mut replayed,&saved,world.time,true);
         assert_eq!(replayed.hash(),world.hash(),"external driver stops before same-minute survivor decisions");
         let mut historical=before_completion;advance_replay_boundary(&mut historical,&saved,world.time,false);
@@ -1442,7 +1445,7 @@ mod tests {
         assert_eq!(weekly::read(&native,&saved.world).unwrap().samples.iter().map(|sample|sample.time.0).collect::<Vec<_>>(),[0,7*1440,14*1440,15*1440]);
         fs::remove_dir_all(native).unwrap();
         let interactive=std::env::temp_dir().join(format!("a2-weekly-play-{}",std::process::id()));let mut world=World::new(&content,&rules.pack,1);
-        storage::create(&interactive,&content,&rules.pack,&rules.text,&story_pack(&content),&world).unwrap();let mut weekly=weekly::Writer::resume(&interactive,&world).unwrap();let mut peak=state_bytes(&world);
+        storage::create(&interactive,&content,&rules.pack,&rules.text,&story_pack(&content),&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();let mut weekly=weekly::Writer::resume(&interactive,&world).unwrap();let mut peak=state_bytes(&world);
         advance_play(&mut world,SimTime(15*1440),Some(&interactive),Some(&mut weekly),&mut peak).unwrap();save_final(&interactive,&content,&world,&story_pack(&content),&recognise(&story_pack(&content),&world).unwrap().0,None,15,0,peak,&mut weekly).unwrap();
         assert_eq!(weekly::read(&interactive,&storage::load(&interactive).unwrap().world).unwrap().samples.iter().map(|sample|sample.time.0).collect::<Vec<_>>(),[0,7*1440,14*1440,15*1440]);
         let day=storage::restore_snapshot(&content,&rules.pack,&interactive.join("snapshots/d007.bin"),&world.chronicle).unwrap();assert_eq!(day.time,SimTime(7*1440));
@@ -1467,7 +1470,7 @@ mod tests {
         assert!(ends.0>0&&ends.0<1440,"the boss falls inside the first day, at minute {}",ends.0);
         let root=std::env::temp_dir().join(format!("a2-floor-snapshot-{}",std::process::id()));
         let story=story_pack(&content);
-        storage::create(&root,&content,&rules.pack,&rules.text,&story,&start).unwrap();
+        storage::create(&root,&content,&rules.pack,&rules.text,&story,&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&start).unwrap();
         let mut world=start;run_days(&root,&mut world,3);
         let saved=storage::load(&root).unwrap();
         let cleared=saved.world.chronicle.iter().find(|event|saved.content.chronicle_kinds[event.kind.index()].name=="boss-cleared").expect("the clear is recorded");
@@ -1500,7 +1503,7 @@ mod tests {
         let mut world=World::new(&content,&rules.pack,5);
         let root=std::env::temp_dir().join(format!("a2-floor-then-on-{}",std::process::id()));
         let story=story_pack(&content);
-        storage::create(&root,&content,&rules.pack,&rules.text,&story,&world).unwrap();
+        storage::create(&root,&content,&rules.pack,&rules.text,&story,&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();
         let mut weekly=weekly::Writer::resume(&root,&world).unwrap();world.run_until(SimTime(500));
         let kind=content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").unwrap().id;
         world.chronicle.push(a2_sim::state::ChronicleEvent {id:EventId(u32::try_from(world.chronicle.len()).unwrap()),time:SimTime(500),kind,actors:vec![PlayerId(0)],location:content.bosses[boss.index()].location,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0),expedition:None,fact:None,second:None});

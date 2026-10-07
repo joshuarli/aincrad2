@@ -64,6 +64,33 @@ A file says so in one of two ways.
 A file that is all one pack's starts with `pack "world"`, `pack "battle"` or
 `pack "text"`. Everything under `rules/` is written this way.
 
+Two packs are only ever written this way, in files of their own: `pack "story"` and
+`pack "codex"`. A file's hash enters every pack it gives a declaration to, so a
+description beside a world declaration would change the world fingerprint each time
+it was reworded.
+
+The codex pack is what is said of the world's things and what its creatures eat.
+Nothing in the simulation reads it; the report shows it on item, place and creature
+sheets. A floor's is `floors/<n>/codex.kdl`:
+
+```kdl
+pack "codex"
+
+item "Boar Hide" "The skin of a frenzy boar from West Field, thick over the shoulder."
+place "West Field" "Wheat, pasture and thorn hedge from the town wall to the rim."
+fodder "Field Roots" "What is under the turf of West Field and the wood's edge."
+creature "Frenzy Boar" {
+    says "The wild pig of West Field: bristled, black-brown, high as a man's thigh."
+    sign "Turf turned over in strips as though by a bad ploughman."
+    eats "Field Roots" "Crab Apples"
+}
+```
+
+`item`, `place` and `creature` name things of the world pack compiled from the same
+tree. `fodder` declares something eaten that the world pack has no entry for. `eats`
+names creatures, items or fodder; what eats a creature is derived. A thing is
+described once and no two things share a description.
+
 A file about one thing holds each pack's part in a block, so that what the world
 knows of a creature, how it fights and what it is called are read together:
 
@@ -122,6 +149,9 @@ battle pack (each `--with` layers a further directory on top, as the battle test
 rules layer does), `build-battle-text` the narration pack against a compiled battle
 pack, `build-scenarios` the scenario files, `check-bridge` the pairing of world and
 battle entries, and `inventory` prints what the packs define as JSON.
+`build-codex` compiles the codex pack, and `codex-gaps` lists every item, place and
+creature it leaves unsaid, every described creature with no sign, and every one
+outside the food web.
 The separate `a2-cards` binary provides `cards-schema`, `pack-prompt`,
 `check-cards` and `import-cards` (below). `make content` and `make battle-content`
 run the builds into

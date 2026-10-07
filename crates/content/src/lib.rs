@@ -38,6 +38,7 @@ pub mod runtime;
 pub mod sheet;
 mod materials;
 pub use materials::{MaterialsDef, Need, StockMarketDef};
+pub mod codex;
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct SourceFile {

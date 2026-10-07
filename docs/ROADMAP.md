@@ -459,7 +459,8 @@ recognizable individuals.
 
 ### The full castle
 
-- **100 floors.** The complete death game: the end condition is the original one
+- **100 floors.** Their content is written ahead of this, top-down from
+  [CASTLE.md](CASTLE.md), and sits in the tree unbuilt (D80). The complete death game: the end condition is the original one
   — Floor 100 cleared, or everyone dead. Canon took two years to reach Floor 75;
   pacing must make a run of that length playable (time acceleration while the
   human rests, chapter structure from dramaturgy).
@@ -488,5 +489,6 @@ recognizable individuals.
 - Fidelity or outcomes that depend on what is being watched.
 - Dramaturgy that rewrites causality to manufacture drama.
 - Content that declares outcomes ("the legendary smith", "the betrayal on day 30").
-- Breadth before depth: no new floor until the current ones produce lives worth
-  reading.
+- Building breadth before depth: no floor is listed in `pack.kdl` until the ones
+  below it produce lives worth reading. Writing a floor's content ahead of that is
+  allowed and planned (D80, [CASTLE.md](CASTLE.md)).

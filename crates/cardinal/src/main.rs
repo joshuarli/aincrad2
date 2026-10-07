@@ -24,13 +24,17 @@ Commands:
       Compile observer patterns against a world pack's chronicle schemas.
   story-explain <DIR> <STORYLET> [--overlay <OVERLAY>]...
       Show the backward binding plan for an observer pattern.
+  build-codex <DIR> -o, --out <OUT>
+      Compile what is said of the world's things against the world pack of the same tree.
+  codex-gaps <DIR>
+      List every item, place and creature of the tree's world pack the codex leaves unsaid.
 
 Options:
   -h, --help  Print this help (also accepted after a command)
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS: [&str; 7] = ["build", "build-battle", "check-bridge", "build-battle-text", "build-scenarios", "build-story", "story-explain"];
+const COMMANDS: [&str; 9] = ["build", "build-battle", "check-bridge", "build-battle-text", "build-scenarios", "build-story", "story-explain", "build-codex", "codex-gaps"];
 
 enum Cmd {
     Build { dir: PathBuf, out: PathBuf, overlay: Vec<PathBuf> },
@@ -40,6 +44,8 @@ enum Cmd {
     BuildScenarios { dir: PathBuf, battle_pack: PathBuf, out: PathBuf },
     BuildStory { dir: PathBuf, world_pack: PathBuf, out: PathBuf, overlay: Vec<PathBuf> },
     StoryExplain { dir: PathBuf, storylet: String, overlay: Vec<PathBuf> },
+    BuildCodex { dir: PathBuf, out: PathBuf },
+    CodexGaps { dir: PathBuf },
 }
 
 enum Parsed { Help, Command(Cmd) }
@@ -76,7 +82,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         match (name.as_str(), arg) {
             (_, Short('h') | Long("help")) => return Ok(Parsed::Help),
             (_, Value(value)) => values.push(value),
-            ("build" | "build-battle" | "build-battle-text" | "build-scenarios" | "build-story", Short('o') | Long("out")) => out = Some(path(&mut parser)?),
+            ("build" | "build-battle" | "build-battle-text" | "build-scenarios" | "build-story" | "build-codex", Short('o') | Long("out")) => out = Some(path(&mut parser)?),
             ("build" | "build-story" | "story-explain", Long("overlay")) => overlay.push(path(&mut parser)?),
             ("build-battle", Long("with")) => layers.push(path(&mut parser)?),
             ("build-battle-text" | "build-scenarios", Long("battle-pack")) => battle_pack = Some(path(&mut parser)?),
@@ -92,6 +98,8 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         "build-scenarios" => { let [dir] = positionals(values, ["DIR"])?; Cmd::BuildScenarios { dir, battle_pack: required(battle_pack, "--battle-pack")?, out: required(out, "--out")? } }
         "build-story" => { let [dir] = positionals(values, ["DIR"])?; Cmd::BuildStory { dir, world_pack: required(world_pack, "--world-pack")?, out: required(out, "--out")?, overlay } }
         "story-explain" => { let [dir, storylet] = <[OsString; 2]>::try_from(values).map_err(|values| format!("{}", if values.is_empty() { "missing argument <DIR>" } else if values.len()==1 { "missing argument <STORYLET>" } else { "unexpected extra argument" }))?; Cmd::StoryExplain { dir: PathBuf::from(dir), storylet: storylet.into_string().map_err(|_| "storylet names must be valid UTF-8")?, overlay } }
+        "build-codex" => { let [dir] = positionals(values, ["DIR"])?; Cmd::BuildCodex { dir, out: required(out, "--out")? } }
+        "codex-gaps" => { let [dir] = positionals(values, ["DIR"])?; Cmd::CodexGaps { dir } }
         other => unreachable!("{other} is in COMMANDS but has no case"),
     };
     Ok(Parsed::Command(cmd))
@@ -172,6 +180,19 @@ fn run(cmd: Cmd) -> Result<()> {
             let bytes = pack.to_bytes();
             std::fs::write(&out, &bytes)?;
             #[allow(clippy::print_stdout)] { println!("{} {}", a2_battle::hex(&pack.fingerprint()), out.display()); }
+            Ok(())
+        }
+        Cmd::BuildCodex { dir, out } => {
+            let world = a2_cardinal::compile(&dir)?;
+            let pack = a2_cardinal::codex::compile(&dir, &world)?;
+            write(&out, pack.to_bytes(), pack.fingerprint())
+        }
+        Cmd::CodexGaps { dir } => {
+            let world = a2_cardinal::compile(&dir)?;
+            let pack = a2_cardinal::codex::compile(&dir, &world)?;
+            let gaps = a2_cardinal::codex::gaps(&world, &pack);
+            #[allow(clippy::print_stdout)]
+            { for gap in &gaps { println!("{gap}"); } println!("{} unsaid", gaps.len()); }
             Ok(())
         }
         Cmd::StoryExplain { dir, storylet, overlay } => {

@@ -267,7 +267,7 @@ mod tests {
         assert_eq!(world.time,days[0].1.time);assert!(world.ended.is_some());assert!(days[0].1.ended.is_none());
         let story=a2_story::StoryPack {world_fingerprint:content.fingerprint(),definition:a2_story::ProgramDef::default()};
         let saved=SavedRun {root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:1,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),players:0,day_cap:7,end_reason:"Stalled".into(),final_hash:String::new(),elapsed_micros:0,profile:None,floors:Vec::new()},
-            battle:(*world.battle).clone(),text:a2_battle_text::NarrationPack::default(),story_program:story.program().unwrap(),story,recognised:Default::default(),content,world,inputs:Vec::new(),floors:Vec::new(),decisions:Vec::new()};
+            battle:(*world.battle).clone(),text:a2_battle_text::NarrationPack::default(),story_program:story.program().unwrap(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,recognised:Default::default(),content,world,inputs:Vec::new(),floors:Vec::new(),decisions:Vec::new()};
         let progression=Value::Null;
         let context=Context {saved:&saved,events:None,trace_from_minute:None,passive_gate_records:false,progression:&progression,days:&days};
         let selected=context.day(7).unwrap();
