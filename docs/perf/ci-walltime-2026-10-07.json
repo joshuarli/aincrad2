@@ -1,0 +1,428 @@
+{
+  "machine": {
+    "cores": 10,
+    "memory_gib": 32
+  },
+  "scheduling_commit": "9db187f",
+  "simulation_commit": "c2c542f",
+  "notes": [
+    "All timed commands ran sequentially; CI stages intentionally overlap inside each CI command.",
+    "Artifacts were built before runtime comparisons.",
+    "Tests use --no-fail-fast to compare the full workload despite existing failures.",
+    "The refreshed sequential sum already includes the faster scenario-equivalence check.",
+    "A2_WORKERS=10 changes the battle worker budget as well as determinism; CI tests retain one native worker.",
+    "The candidate setup overlapped the arrival of c2c542f; updated-test-build refreshed its artifacts before all current-revision runtime comparisons. Setup builds are excluded from the speedup."
+  ],
+  "refreshed_sequential_seconds": 293.8528359589982,
+  "comparisons": {
+    "ci-five-seed-budget": {
+      "failures_match": true,
+      "digests_match": true,
+      "failed_tests": 25,
+      "digests": 165,
+      "stages_seconds": {
+        "battle checks": 9.36,
+        "layout": 0.01,
+        "determinism": 98.36,
+        "tests": 177.9
+      }
+    },
+    "ci-ten-worker-budget": {
+      "failures_match": true,
+      "digests_match": true,
+      "failed_tests": 25,
+      "digests": 165,
+      "stages_seconds": {
+        "battle checks": 13.17,
+        "layout": 0.02,
+        "determinism": 101.98,
+        "tests": 230.54
+      }
+    }
+  },
+  "timings": [
+    {
+      "name": "baseline-test-build",
+      "command": [
+        "cargo",
+        "test",
+        "--profile",
+        "iteration-test",
+        "--workspace",
+        "--all-features",
+        "--no-run"
+      ],
+      "seconds": 0.09921512499568053,
+      "exit": 0
+    },
+    {
+      "name": "baseline-release-build",
+      "command": [
+        "cargo",
+        "build",
+        "--release",
+        "-p",
+        "a2-worldlab",
+        "-p",
+        "a2-battlelab"
+      ],
+      "seconds": 82.60797395801637,
+      "exit": 0
+    },
+    {
+      "name": "baseline-xtask-build",
+      "command": [
+        "cargo",
+        "build",
+        "-p",
+        "xtask"
+      ],
+      "seconds": 0.07398400001693517,
+      "exit": 0
+    },
+    {
+      "name": "baseline-check",
+      "command": [
+        "make",
+        "check"
+      ],
+      "seconds": 0.40492966599413194,
+      "exit": 0
+    },
+    {
+      "name": "baseline-scenario-1",
+      "command": [
+        "/tmp/aincrad2-ci-walltime/baseline-battlelab",
+        "check",
+        "--only",
+        "scenario-equivalence"
+      ],
+      "seconds": 0.9617190409917384,
+      "exit": 0
+    },
+    {
+      "name": "baseline-scenario-2",
+      "command": [
+        "/tmp/aincrad2-ci-walltime/baseline-battlelab",
+        "check",
+        "--only",
+        "scenario-equivalence"
+      ],
+      "seconds": 0.813323832990136,
+      "exit": 0
+    },
+    {
+      "name": "baseline-battle",
+      "command": [
+        "/tmp/aincrad2-ci-walltime/baseline-battlelab",
+        "check"
+      ],
+      "seconds": 7.4301897500117775,
+      "exit": 1
+    },
+    {
+      "name": "baseline-docs",
+      "command": [
+        "/tmp/aincrad2-ci-walltime/baseline-battlelab",
+        "check",
+        "--docs"
+      ],
+      "seconds": 0.012946292001288384,
+      "exit": 0
+    },
+    {
+      "name": "baseline-tests",
+      "command": [
+        "cargo",
+        "test",
+        "--profile",
+        "iteration-test",
+        "--workspace",
+        "--all-features",
+        "--no-fail-fast"
+      ],
+      "seconds": 226.48006529200939,
+      "exit": 101
+    },
+    {
+      "name": "baseline-determinism",
+      "command": [
+        "/tmp/aincrad2-ci-walltime/baseline-xtask",
+        "determinism"
+      ],
+      "seconds": 365.84595254200394,
+      "exit": 0
+    },
+    {
+      "name": "workers-probe-4-0",
+      "seconds": 81.8313175420044,
+      "exit": 0,
+      "workers": 4,
+      "day_cap": 30
+    },
+    {
+      "name": "workers-probe-5-1",
+      "seconds": 59.17368483298924,
+      "exit": 0,
+      "workers": 5,
+      "day_cap": 30
+    },
+    {
+      "name": "workers-probe-10-2",
+      "seconds": 37.38020987500204,
+      "exit": 0,
+      "workers": 10,
+      "day_cap": 30
+    },
+    {
+      "name": "workers-probe-10-3",
+      "seconds": 36.18212333400152,
+      "exit": 0,
+      "workers": 10,
+      "day_cap": 30
+    },
+    {
+      "name": "workers-probe-5-4",
+      "seconds": 57.913977165997494,
+      "exit": 0,
+      "workers": 5,
+      "day_cap": 30
+    },
+    {
+      "name": "workers-probe-4-5",
+      "seconds": 79.88239887499367,
+      "exit": 0,
+      "workers": 4,
+      "day_cap": 30
+    },
+    {
+      "name": "candidate-test-build",
+      "command": [
+        "cargo",
+        "test",
+        "--profile",
+        "iteration-test",
+        "--workspace",
+        "--all-features",
+        "--no-run"
+      ],
+      "seconds": 108.29304941699957,
+      "exit": 0
+    },
+    {
+      "name": "candidate-release-build",
+      "command": [
+        "cargo",
+        "build",
+        "--release",
+        "-p",
+        "a2-worldlab",
+        "-p",
+        "a2-battlelab"
+      ],
+      "seconds": 68.93453066700022,
+      "exit": 0
+    },
+    {
+      "name": "candidate-xtask-build",
+      "command": [
+        "cargo",
+        "build",
+        "-p",
+        "xtask"
+      ],
+      "seconds": 0.8258594580111094,
+      "exit": 0
+    },
+    {
+      "name": "updated-test-build",
+      "command": [
+        "cargo",
+        "test",
+        "--profile",
+        "iteration-test",
+        "--workspace",
+        "--all-features",
+        "--no-run"
+      ],
+      "seconds": 70.9246842499997,
+      "exit": 0
+    },
+    {
+      "name": "updated-release-build",
+      "command": [
+        "cargo",
+        "build",
+        "--release",
+        "-p",
+        "a2-worldlab",
+        "-p",
+        "a2-battlelab"
+      ],
+      "seconds": 0.12117270901217125,
+      "exit": 0
+    },
+    {
+      "name": "old-scenario-pair-0",
+      "command": [
+        "/tmp/aincrad2-ci-walltime/baseline-battlelab",
+        "check",
+        "--only",
+        "scenario-equivalence"
+      ],
+      "seconds": 0.7862607919960283,
+      "exit": 0
+    },
+    {
+      "name": "new-scenario-pair-0",
+      "command": [
+        "/tmp/aincrad2-ci-walltime/updated-battlelab",
+        "check",
+        "--only",
+        "scenario-equivalence"
+      ],
+      "seconds": 0.37776320899138227,
+      "exit": 0
+    },
+    {
+      "name": "old-scenario-pair-1",
+      "command": [
+        "/tmp/aincrad2-ci-walltime/baseline-battlelab",
+        "check",
+        "--only",
+        "scenario-equivalence"
+      ],
+      "seconds": 0.7870417500089388,
+      "exit": 0
+    },
+    {
+      "name": "new-scenario-pair-1",
+      "command": [
+        "/tmp/aincrad2-ci-walltime/updated-battlelab",
+        "check",
+        "--only",
+        "scenario-equivalence"
+      ],
+      "seconds": 0.3742172080092132,
+      "exit": 0
+    },
+    {
+      "name": "old-scenario-pair-2",
+      "command": [
+        "/tmp/aincrad2-ci-walltime/baseline-battlelab",
+        "check",
+        "--only",
+        "scenario-equivalence"
+      ],
+      "seconds": 0.7889937919971999,
+      "exit": 0
+    },
+    {
+      "name": "new-scenario-pair-2",
+      "command": [
+        "/tmp/aincrad2-ci-walltime/updated-battlelab",
+        "check",
+        "--only",
+        "scenario-equivalence"
+      ],
+      "seconds": 0.36362429201835766,
+      "exit": 0
+    },
+    {
+      "name": "new-scenario-full",
+      "command": [
+        "/tmp/aincrad2-ci-walltime/updated-battlelab",
+        "check",
+        "--full",
+        "--only",
+        "scenario-equivalence"
+      ],
+      "seconds": 1.0374311250052415,
+      "exit": 0
+    },
+    {
+      "name": "old-scenario-full",
+      "command": [
+        "/tmp/aincrad2-ci-walltime/baseline-battlelab",
+        "check",
+        "--full",
+        "--only",
+        "scenario-equivalence"
+      ],
+      "seconds": 3.073549124994315,
+      "exit": 0
+    },
+    {
+      "name": "updated-baseline-tests",
+      "command": [
+        "env",
+        "A2_WORKERS=4",
+        "cargo",
+        "test",
+        "--profile",
+        "iteration-test",
+        "--workspace",
+        "--all-features",
+        "--no-fail-fast"
+      ],
+      "seconds": 149.08450179200736,
+      "exit": 101
+    },
+    {
+      "name": "updated-baseline-determinism",
+      "command": [
+        "/tmp/aincrad2-ci-walltime/baseline-xtask",
+        "determinism"
+      ],
+      "seconds": 137.4820271669887,
+      "exit": 0
+    },
+    {
+      "name": "updated-battle",
+      "command": [
+        "/tmp/aincrad2-ci-walltime/updated-battlelab",
+        "check"
+      ],
+      "seconds": 6.867874084011419,
+      "exit": 1
+    },
+    {
+      "name": "updated-docs",
+      "command": [
+        "/tmp/aincrad2-ci-walltime/updated-battlelab",
+        "check",
+        "--docs"
+      ],
+      "seconds": 0.013503249996574596,
+      "exit": 0
+    },
+    {
+      "name": "ci-five-seed-budget",
+      "command": [
+        "make",
+        "ci"
+      ],
+      "seconds": 178.80958037500386,
+      "exit": 2
+    },
+    {
+      "name": "ci-ten-worker-budget",
+      "command": [
+        "env",
+        "A2_WORKERS=10",
+        "make",
+        "ci"
+      ],
+      "seconds": 231.09273429197492,
+      "exit": 2
+    }
+  ],
+  "binary_sha256": {
+    "baseline-worldlab": "b6c8875a9afa9c4a23bf96621e05911860e5a40a7e812d9d27bf26dd65a661fa",
+    "baseline-battlelab": "fecd89a91df28a396b2f0fde29985c348567596756e9c91a6a8d7aec47d0969b",
+    "baseline-xtask": "6d42b55580909af12a6b1b099c6b0199352d299d5739056e77ab94589fa0a62f",
+    "updated-worldlab": "a0699c79710dd9f706da9086d6c5e25c87c536d5a2000fabb59af84acaae8fe9",
+    "updated-battlelab": "3efb3ed49affc24a0af96ec330860ff5ca4a13e5f4ca390b6db79dc7f34a4d1d",
+    "updated-xtask": "2d16c3583c650a51969aa56301ced708b98aaa536b6328592d9189704ebf38dc"
+  }
+}

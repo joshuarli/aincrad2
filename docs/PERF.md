@@ -397,8 +397,8 @@ and between worker budgets. The second sweep reversed the budget order.
 
 Ten workers reduced this execution workload by about 55% compared with four.
 Standalone determinism now schedules both copies independently and can fill all
-available CPUs up to its ten jobs. CI initially reserves a worker per seed while
-its other gates execute; its end-to-end comparison also accounts for contention.
+available CPUs up to its ten jobs. CI reserves a worker per seed while its other
+gates execute, based on the combined measurements below.
 
 The original gate exits early on existing test failures. To measure the complete
 workload, the baseline attempted every test target with `--no-fail-fast` and timed
@@ -406,3 +406,30 @@ all gates independently: tests 226.48 s, determinism 354.15 s excluding its rebu
 battle checks 7.43 s, and static/layout checks 0.42 s. Their combined execution was
 588.48 s. This is the full gate workload, not the elapsed time of an invocation
 that stops at the first failure.
+
+After the headless runtime gain in `c2c542f`, refreshed standalone gates took
+149.08 s for tests, 137.48 s for the original determinism scheduler, 6.87 s for
+battle checks and 0.42 s for static/layout checks: 293.85 s combined. This
+conservative baseline already includes the faster scenario-equivalence check.
+Both CI variants used the same current simulation and test artifacts, with warm
+build caches and unchanged optimization profiles.
+
+| Combined CI execution | Wall time | Test gate | Determinism gate |
+|---|---:|---:|---:|
+| Default: five determinism workers, four battle workers | 178.81 s | 177.90 s | 98.36 s |
+| Explicit `A2_WORKERS=10` | 231.09 s | 230.54 s | 101.98 s |
+
+The default reduced the complete gate workload by 39.1%. Increasing the shared
+worker setting to ten increased contention and lost, so CI keeps the bounded
+default. Standalone determinism retains its larger budget. CI tests use one native
+worker in both variants; their harness still runs tests concurrently.
+
+Scenario equivalence's three alternating pairs had median times of 0.787 s
+before and 0.374 s after parallelization; its full tier took 3.074 s before and
+1.037 s after. Success output and fight counts matched exactly. Both complete CI
+runs reproduced all 165 baseline digest lines and the same 25 existing failing
+tests; the existing `boss-clears` calibration failure also remained. These runs
+verify unchanged gate results, not a green CI. The combined variants were timed
+once each; the worker probes and normal scenario check were repeated.
+[Raw measurements](perf/ci-walltime-2026-10-07.json) record setup builds separately
+from runtime and include the individual gate times and comparison results.
