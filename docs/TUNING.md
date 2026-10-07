@@ -8,10 +8,10 @@ The [initial diagnostic matrix](tuning/campaign-probe-2026-10-07.md) and
 [active calibration](tuning/campaign-calibration-2026-10-07.md) record the measured
 candidates and subsequent mechanical fixes; no learning or combat candidate is adopted.
 
-Performance comes first: optimize the individual 1,000-player, three-floor
-30-day run, then the 90-day run, with a tenfold native speed target. Resume this
-balance loop afterward; keep 1,000 players and 30 days as the main iteration
-case. [The execution sequence](perf/PERFORMANCE-SEQUENCE.md) records the order.
+The owner accepts performance after mimalloc integration and focused verification.
+Resume this balance loop with parallel independent experiments; keep 1,000 players
+and 30 days as the main iteration case. The tenfold and separate 90-day performance
+gates are waived. [The execution sequence](perf/PERFORMANCE-SEQUENCE.md) records the order.
 
 ## 1. Fix the campaign contract
 
@@ -115,7 +115,8 @@ failed clears beside them. An ablation changes a whole subsystem, so follow a us
 result with a focused experiment and test combinations separately.
 
 Freeze a selected candidate and evaluate it at 1,000 players, three floors and 180 days.
-Check repeatability, invariants and the balance guardrails; then run `make ci` and the
-required [performance](PERF.md), emergence and biography checks
+Check repeatability, invariants and the balance guardrails with focused checks.
+Defer `make ci` until this balance target and roadmap waves two and three are
+complete; then run it and clean its failures. Retain emergence and biography checks
 ([experiments](../experiments/README.md)). Passing correctness checks does not establish
 balance. Store the candidate, identities, results and remaining uncertainty together.

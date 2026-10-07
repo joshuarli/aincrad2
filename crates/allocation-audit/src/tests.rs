@@ -1,5 +1,6 @@
 use super::*;
-use std::alloc::{GlobalAlloc, Layout};
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::cell::Cell;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
 // Each request owns one valid, nonzero allocation and frees it with the same
@@ -10,10 +11,10 @@ fn request(bytes: usize) {
     // SAFETY: The layout is nonzero. A successful pointer remains live until
     // deallocation below, which uses the exact allocation layout.
     unsafe {
-        let pointer = AuditAllocator.alloc(layout);
+        let pointer = AuditAllocator(System).alloc(layout);
         assert!(!pointer.is_null());
         std::hint::black_box(pointer);
-        AuditAllocator.dealloc(pointer, layout);
+        AuditAllocator(System).dealloc(pointer, layout);
     }
 }
 
@@ -27,23 +28,95 @@ fn system_forwarding_preserves_alignment_bytes_zeroing_and_reallocation() {
         // accessing their allocated bounds, and each successful allocation is
         // freed once using its final layout. Reallocation consumes the old pointer.
         unsafe {
-            let pointer = AuditAllocator.alloc(initial);
+            let pointer = AuditAllocator(System).alloc(initial);
             assert!(!pointer.is_null());assert_eq!(pointer.addr() % 16, 0);
             pointer.write_bytes(0x7f, 16);
-            let pointer = AuditAllocator.realloc(pointer, initial, 32);
+            let pointer = AuditAllocator(System).realloc(pointer, initial, 32);
             assert!(!pointer.is_null());assert_eq!(pointer.addr() % 16, 0);
             for offset in 0..16 {assert_eq!(pointer.add(offset).read(), 0x7f);}
-            AuditAllocator.dealloc(pointer, grown);
-            let pointer = AuditAllocator.alloc_zeroed(zeroed);
+            AuditAllocator(System).dealloc(pointer, grown);
+            let pointer = AuditAllocator(System).alloc_zeroed(zeroed);
             assert!(!pointer.is_null());assert_eq!(pointer.addr() % 8, 0);
             for offset in 0..8 {assert_eq!(pointer.add(offset).read(), 0);}
-            AuditAllocator.dealloc(pointer, zeroed);
+            AuditAllocator(System).dealloc(pointer, zeroed);
         }
     });
     assert_eq!(counts.total, Counters {allocations: 2, reallocations: 1, deallocations: 2, requested_bytes: 56});
     assert_eq!(counts.total.allocation_requests(), 3);
     assert_eq!(counts.decisions, PhaseCounts::default());
     assert_eq!(counts.fights, PhaseCounts::default());
+}
+
+#[test]
+fn selected_allocator_receives_every_request_unchanged() {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    enum Call {
+        Allocate(Layout),
+        AllocateZeroed(Layout),
+        Reallocate(*mut u8, Layout, usize),
+        Deallocate(*mut u8, Layout),
+    }
+    struct TrackingAllocator { calls: Cell<[Option<Call>; 5]>, next: Cell<usize> }
+    impl TrackingAllocator {
+        fn record(&self, call: Call) {
+            let mut calls = self.calls.get();
+            let slot = calls.get_mut(self.next.get()).unwrap_or_else(|| std::process::abort());
+            *slot = Some(call);self.calls.set(calls);
+            self.next.set(self.next.get().checked_add(1).unwrap_or_else(|| std::process::abort()));
+        }
+    }
+    // SAFETY: Every request is passed unchanged to System. The fixed call log
+    // allocates no memory and aborts on exhaustion instead of unwinding.
+    unsafe impl GlobalAlloc for TrackingAllocator {
+        unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+            self.record(Call::Allocate(layout));
+            // SAFETY: The caller supplies a valid allocation layout.
+            unsafe { System.alloc(layout) }
+        }
+        unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
+            self.record(Call::AllocateZeroed(layout));
+            // SAFETY: The caller supplies a valid allocation layout.
+            unsafe { System.alloc_zeroed(layout) }
+        }
+        unsafe fn realloc(&self, pointer: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
+            self.record(Call::Reallocate(pointer, layout, new_size));
+            // SAFETY: The caller supplies a live pointer, its layout and a valid new size.
+            unsafe { System.realloc(pointer, layout, new_size) }
+        }
+        unsafe fn dealloc(&self, pointer: *mut u8, layout: Layout) {
+            self.record(Call::Deallocate(pointer, layout));
+            // SAFETY: The caller supplies a live pointer and its allocation layout.
+            unsafe { System.dealloc(pointer, layout) }
+        }
+    }
+    let allocator = AuditAllocator(TrackingAllocator {calls: Cell::new([None; 5]), next: Cell::new(0)});
+    let initial = Layout::from_size_align(16, 32).unwrap();
+    let grown = Layout::from_size_align(64, 32).unwrap();
+    let zeroed = Layout::from_size_align(8, 16).unwrap();
+    let (expected, counts) = measure_run(|| {
+        // SAFETY: All layouts are valid and nonzero. Successful pointers are
+        // checked before accessing their bounds and freed once with their final
+        // layout. Reallocation consumes the initial allocation.
+        unsafe {
+            let initial_pointer = allocator.alloc(initial);
+            assert!(!initial_pointer.is_null());assert_eq!(initial_pointer.addr() % initial.align(), 0);
+            initial_pointer.write_bytes(0x7f, initial.size());
+            let grown_pointer = allocator.realloc(initial_pointer, initial, grown.size());
+            assert!(!grown_pointer.is_null());assert_eq!(grown_pointer.addr() % grown.align(), 0);
+            for offset in 0..initial.size() {assert_eq!(grown_pointer.add(offset).read(), 0x7f);}
+            allocator.dealloc(grown_pointer, grown);
+            let zeroed_pointer = allocator.alloc_zeroed(zeroed);
+            assert!(!zeroed_pointer.is_null());assert_eq!(zeroed_pointer.addr() % zeroed.align(), 0);
+            for offset in 0..zeroed.size() {assert_eq!(zeroed_pointer.add(offset).read(), 0);}
+            allocator.dealloc(zeroed_pointer, zeroed);
+            [Some(Call::Allocate(initial)), Some(Call::Reallocate(initial_pointer, initial, grown.size())),
+                Some(Call::Deallocate(grown_pointer, grown)), Some(Call::AllocateZeroed(zeroed)),
+                Some(Call::Deallocate(zeroed_pointer, zeroed))]
+        }
+    });
+    assert_eq!(allocator.0.calls.get(), expected);
+    assert_eq!(allocator.0.next.get(), 5);
+    assert_eq!(counts.total, Counters {allocations: 2, reallocations: 1, deallocations: 2, requested_bytes: 88});
 }
 
 #[test]

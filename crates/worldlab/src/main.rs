@@ -13,9 +13,13 @@ mod progression_health;
 mod subsystem_health;
 mod anomalies;
 
+#[cfg(not(feature="allocation-audit"))]
+#[global_allocator]
+static ALLOCATOR: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 #[cfg(feature="allocation-audit")]
 #[global_allocator]
-static ALLOCATION_AUDIT: a2_allocation_audit::AuditAllocator = a2_allocation_audit::AuditAllocator;
+static ALLOCATOR: a2_allocation_audit::AuditAllocator<mimalloc::MiMalloc> = a2_allocation_audit::AuditAllocator(mimalloc::MiMalloc);
 
 #[cfg(feature="allocation-audit")]
 use a2_allocation_audit::unmeasured;

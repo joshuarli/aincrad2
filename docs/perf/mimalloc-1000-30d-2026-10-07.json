@@ -1,0 +1,89 @@
+{
+  "date": "2026-10-07",
+  "case": {
+    "players": 1000,
+    "floors": 3,
+    "days": 30,
+    "seed": 1,
+    "profile": "exercise",
+    "build_profile": "iteration"
+  },
+  "decision": "Keep user-requested static mimalloc integration. The owner accepts performance goals after focused verification and waives the tenfold and separate 90-day gates. Proceed to canonical balance; no further performance prototypes.",
+  "allocator": {
+    "crate": "mimalloc",
+    "version": "0.1.52",
+    "sys_crate": "libmimalloc-sys 0.1.49",
+    "features": "Upstream defaults; no runtime or compiler overrides.",
+    "upstream": "https://github.com/purpleprotocol/mimalloc_rust"
+  },
+  "runs": {
+    "belief-kind-repeat": {
+      "meta": {
+        "format": 11,
+        "seed": 1,
+        "content_fingerprint": "7d50e06b0bdc00d06238f41188e6155d5966c54fadb18c8cd799496c3db4b88f",
+        "battle_fingerprint": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+        "code": "f39d9683639a021440433289e2fc702f995e880e1da3e0866f66b2b56e6ea62e",
+        "players": 1000,
+        "day_cap": 30,
+        "end_reason": "Stalled",
+        "final_hash": "4f670f923deb7d6a295793e1e6b897cb9f397fd4bf031746195b9d2646d5c68b",
+        "elapsed_micros": 19410899,
+        "profile": "exercise",
+        "floors": []
+      },
+      "user_seconds": 25.94,
+      "system_seconds": 1.38,
+      "peak_rss_kib": 1253740.0,
+      "wall_seconds": 27.48
+    },
+    "mimalloc-run": {
+      "meta": {
+        "format": 11,
+        "seed": 1,
+        "content_fingerprint": "7d50e06b0bdc00d06238f41188e6155d5966c54fadb18c8cd799496c3db4b88f",
+        "battle_fingerprint": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+        "code": "83a555d35ee13fe54185eb0afca0cfd451cba66dfc53550c3417a9db45b31910",
+        "players": 1000,
+        "day_cap": 30,
+        "end_reason": "Stalled",
+        "final_hash": "4f670f923deb7d6a295793e1e6b897cb9f397fd4bf031746195b9d2646d5c68b",
+        "elapsed_micros": 16409026,
+        "profile": "exercise",
+        "floors": []
+      },
+      "user_seconds": 22.78,
+      "system_seconds": 0.22,
+      "peak_rss_kib": 1381592.0,
+      "wall_seconds": 23.15
+    }
+  },
+  "artifact_differences": [],
+  "comparison_scope": "Every causal artifact, pack, snapshot, bounded-state memory accounting file and HTML byte matches. Elapsed/provenance metadata excluded; tuning source header differs but all subsequent frames match.",
+  "binary_sha256": "6d4d5bbbb3ee955ff7e406a4f2fea80b507a8d297376e9b4c745949e9929b579",
+  "checks": [
+    "Default iteration Worldlab build passed.",
+    "Allocation-audit feature Worldlab build passed.",
+    "Selected-allocator regression demonstrated failure before the forwarding fix; all 13 audit tests pass after the fix.",
+    "100-player, one-day audited runtime smoke reports positive allocation counts."
+  ],
+  "audit_smoke": {
+    "players": 100,
+    "day_cap": 1,
+    "final_hash": "11e51ded5c3995556fa69daf70abcd9db471180e11c8a23c003a0815298bb9ca",
+    "allocation_audit": true,
+    "allocations": 331262
+  },
+  "contracts": [
+    "Worldlab always selects mimalloc; allocation-audit wraps that same allocator.",
+    "AuditAllocator<A>(A) replaces the System-only unit type; every request and layout forwards unchanged to the selected allocator.",
+    "No protocol, pack or snapshot format changes."
+  ],
+  "native_speedup_against_original": 9.464171121430363,
+  "limitations": [
+    "One matched-case integration check; no claim of broad timing reliability.",
+    "Peak RSS is about 125 MiB greater than the preceding System allocator process.",
+    "No direct same-code jemalloc comparison; older shared-library timings used earlier source.",
+    "Full CI is deferred until canonical balance and roadmap waves two and three are complete, per the owner."
+  ]
+}

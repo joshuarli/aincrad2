@@ -3,14 +3,16 @@
 ## Current execution order
 
 The owner's order on 2026-10-07 is [performance, balance, then campaigns and frontier](perf/PERFORMANCE-SEQUENCE.md).
-First optimize individual runs at 1,000 players on three floors for 30 days,
-then 90 days, targeting at least tenfold faster native simulation. Only afterward
-resume canonical balance at 1,000 players: use the 30-day case for iteration,
-expect a sound Floor 1 clear within the first week, and judge the full campaign
-over 180 days. Diagnose Town of Beginnings retention and failure to reach the
-boss. Then complete waves two and three and finish the ten-floor frontier.
-Small fidelity losses are acceptable for substantial performance gains;
-determinism and shared transaction rules remain hard invariants. `make run`
+The owner accepts the performance work after the requested mimalloc integration
+and focused verification; the tenfold target and separate 90-day performance
+stage no longer block progress. Resume canonical balance at 1,000 players: use
+the 30-day case for iteration, expect a sound Floor 1 clear within the first week,
+and judge the full campaign over 180 days. Diagnose Town of Beginnings retention
+and failure to reach the boss. Then complete waves two and three and finish the
+ten-floor frontier. Fan out independent balance experiments and compare their
+saved outcomes. Use focused verification while iterating; run `make ci` and clean
+its failures only after the balance target and waves two and three are complete.
+Determinism and shared transaction rules remain hard invariants. `make run`
 defaults to 90 days and accepts `PLAYERS=1000 FLOORS=3 DAYS=n`.
 
 
@@ -91,7 +93,9 @@ otherwise happen in that time, guild formation first. Clearing a floor is not a 
 of any of them. Measured before they began, the front dies on the second floor and no
 world lived past day 115; that is left for the frontier.
 
-**Exit.** Light on purpose. Every milestone: `make ci` passes; `make exercise` (three
+**Exit.** Light on purpose. For this execution sequence, the owner defers `make ci`
+until balance and waves two and three are complete. Each milestone uses focused
+checks and `make exercise` (three
 seeds, 180 days) shows each thing the milestone names happening in two of three
 worlds, inside the performance budget; and the owner reads one history. No clear
 rates, no windows, no ten-seed batches, no biography review. The campaign set is done

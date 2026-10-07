@@ -16,6 +16,7 @@ allocation-audit = ["dep:a2-allocation-audit", "a2-sim/allocation-audit"]
 
 [dependencies]
 hashbrown.workspace = true
+mimalloc.workspace = true
 a2-base.workspace = true
 a2-allocation-audit = { workspace = true, optional = true }
 a2-protocol.workspace = true

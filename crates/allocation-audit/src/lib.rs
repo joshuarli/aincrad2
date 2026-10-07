@@ -1,49 +1,49 @@
 //! Allocation measurements for tools that explicitly install `AuditAllocator`.
 //!
 //! A run counts requests on its current thread only. Child threads are excluded;
-//! independent seed workers can each measure their own run. The allocator uses
-//! `System` unchanged, and this library does not select a global allocator.
+//! independent seed workers can each measure their own run. The wrapper forwards
+//! to its chosen allocator unchanged; this library does not select a global allocator.
 //!
 //! Counted bytes are requested sizes, including the full new size of a realloc;
 //! they are allocation traffic, not live or peak memory. Failed allocation
-//! requests also count. Compiler-elided allocations and direct `System` calls
+//! requests also count. Compiler-elided allocations and calls bypassing the wrapper
 //! are outside this counter's observation.
 
 #![deny(unsafe_op_in_unsafe_fn)]
 #![deny(unused_must_use)]
 
-use std::alloc::{GlobalAlloc, Layout, System};
+use std::alloc::{GlobalAlloc, Layout};
 use std::cell::RefCell;
 // Timings are passive tool metadata, outside simulation state and decisions.
 #[allow(clippy::disallowed_types)]
 use std::time::Instant;
 
-/// Forward every request unchanged to the system allocator. Installing this as
+/// Forward every request unchanged to the chosen allocator. Installing this as
 /// a global allocator is an explicit choice made by the measurement tool.
-pub struct AuditAllocator;
+pub struct AuditAllocator<A>(pub A);
 
 // SAFETY: Every pointer, layout and size goes unchanged to the corresponding
-// System method. Recording never allocates, dereferences user memory, or unwinds.
-unsafe impl GlobalAlloc for AuditAllocator {
+// chosen allocator method. Recording never allocates, dereferences user memory, or unwinds.
+unsafe impl<A: GlobalAlloc> GlobalAlloc for AuditAllocator<A> {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
         record(Request::Allocate, layout.size());
         // SAFETY: The caller provides the layout required by GlobalAlloc.
-        unsafe { System.alloc(layout) }
+        unsafe { self.0.alloc(layout) }
     }
     unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
         record(Request::Allocate, layout.size());
         // SAFETY: The caller provides the layout required by GlobalAlloc.
-        unsafe { System.alloc_zeroed(layout) }
+        unsafe { self.0.alloc_zeroed(layout) }
     }
     unsafe fn realloc(&self, pointer: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
         record(Request::Reallocate, new_size);
         // SAFETY: The caller provides a live pointer, its layout, and a valid new size.
-        unsafe { System.realloc(pointer, layout, new_size) }
+        unsafe { self.0.realloc(pointer, layout, new_size) }
     }
     unsafe fn dealloc(&self, pointer: *mut u8, layout: Layout) {
         record(Request::Deallocate, 0);
         // SAFETY: The caller provides a live pointer and its allocation layout.
-        unsafe { System.dealloc(pointer, layout) }
+        unsafe { self.0.dealloc(pointer, layout) }
     }
 }
 

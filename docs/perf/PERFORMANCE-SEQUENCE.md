@@ -1,13 +1,14 @@
 # Execution sequence
 
-Owner instructions, 2026-10-07, including the later population and early-clear revision. Complete and record each stage before starting
+Owner instructions, 2026-10-07, including the later population, early-clear and
+performance acceptance revisions. Complete and record each stage before starting
 the next. The first two stages concern individual simulations and complete
 history generation, not just running independent seeds in parallel.
 
 | Stage | Population | Floors | Days | Objective |
 |---|---:|---:|---:|---|
-| 1 | 1,000 | 3 | 30 | Optimize individual simulation and complete history; target at least tenfold faster native simulation against the frozen pre-optimization baseline. |
-| 2 | 1,000 | 3 | 90 | Verify long-run scaling and remove increasing social, history and bookkeeping costs; keep the tenfold individual-simulation target. |
+| 1 | 1,000 | 3 | 30 | Accepted by the owner after mimalloc integration and focused verification; no further numerical performance gate. |
+| 2 | 1,000 | 3 | 90 | Separate performance stage waived by the owner; proceed to canonical balance. |
 | 3 | 1,000 | 3 | 30, then 180 | Resume canonical balance: sound Floor 1 clear within the first week, approximately 90% Floor 3 completion by day 180, about 2% living rank-II+ at Floor 1 clear, and effectively absent early rank V. |
 | 4 | As specified | As specified | As specified | Finish waves two and three in the roadmap, in their documented dependency order. |
 | 5 | 1,000 | 10 | 180 | Finish the frontier with respectable measured speed; target the Floor 9 clear time's 90th percentile at or below day 180. |
@@ -50,6 +51,12 @@ Keep stage status, verified changes, unsuccessful trials and the next concrete
 action in checkpoints. A shorter day cap is not a throughput speedup.
 
 ## Current status
+
+On 2026-10-07 the owner requested mimalloc, then accepted the performance goals
+once that integration and focused verification finish, to expedite campaign work.
+The tenfold native target and separate 90-day performance stage are superseded;
+historical measurements below retain their actual outcomes. Further performance
+prototypes were stopped. Canonical balance follows the allocator integration.
 
 The superseded three-day stage is complete. [Three quiet unprofiled pairs](single-run-1000-3d-2026-10-07.json)
 measure median native time 14.455583 → 3.396864 seconds (4.26×),
@@ -245,3 +252,13 @@ for owned observations. Native time is 19.48 seconds, repeating at 19.41, agains
 byte identical, and five focused view tests pass. The added Rust query requires
 no new cache, backing or mutation contract. The original baseline is about 8×
 slower; the tenfold native target remains unmet.
+
+[Static mimalloc integration](mimalloc-1000-30d-2026-10-07.json)
+takes 16.41 seconds native and 23.15 seconds for complete history, against the
+previous 19.41 and 27.48 seconds. All saved causal artifacts and snapshots remain
+identical. Peak RSS rises by about 125 MiB. The audit wrapper now forwards to the
+chosen allocator, with a reproduced regression and thirteen passing tests; normal
+and audited Worldlab builds both select mimalloc. The owner accepts the performance
+work after this integration and waives the numerical and 90-day gates. Proceed to
+parallel canonical balance experiments, then waves two and three. `make ci` is
+explicitly deferred until balance and both waves are complete.

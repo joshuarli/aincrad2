@@ -3,7 +3,9 @@
 This std-only library contains the owner-approved isolated unsafe allocator
 forwarder. It installs no global allocator itself. Worldlab installs it only
 with its default-off `allocation-audit` feature; sim's matching feature enables
-passive phase scopes. Normal worldlab builds do not link this crate.
+passive phase scopes. Normal worldlab builds do not link this crate. Worldlab
+selects mimalloc in both modes; the audit wrapper takes that same allocator as
+`AuditAllocator(mimalloc::MiMalloc)`.
 
 Use `measure_run` around one worker's simulation, `measure_phase` around named
 operations, `unmeasured` around tool work, and the returned `RunCounts` when
@@ -20,7 +22,7 @@ assembling metrics. Counters and timings never enter simulation state or decisio
   requests are recorded separately.
 - Requested bytes include each allocation's size and the entire new size of a
   reallocation. This counts traffic, not live or peak memory. Failed requests
-  count too. Elided allocations and direct calls to `System` are not observed.
+  count too. Elided allocations and direct calls to the inner allocator are not observed.
 - Whole-run totals include all requests while the operation runs. Returning a
   value may allocate inside that operation; its later destruction is excluded.
 - View, review, offers, decision, and fight scopes record invocations, gross costs,
@@ -38,7 +40,7 @@ assembling metrics. Counters and timings never enter simulation state or decisio
 ## Unsafe surface and constraints
 
 Production unsafe is one `unsafe impl GlobalAlloc`, its four trait methods, and
-four blocks forwarding calls unchanged to `System`. This code performs no raw
+four blocks forwarding calls unchanged to its selected `GlobalAlloc`. This code performs no raw
 pointer reads, writes, casts, ownership changes, custom alignment, or bookkeeping
 in user allocations. Pointer/layout validity remains the caller's allocator
 contract. Unit tests exercise raw pointers with owned valid allocations.
@@ -62,7 +64,7 @@ rustc --edition=2024 --test src/lib.rs -o /tmp/a2-allocation-audit-tests
 /tmp/a2-allocation-audit-tests
 ```
 
-The twelve tests cover memory forwarding, alignment, retained bytes during resizing,
+The thirteen tests cover memory forwarding, alignment, retained bytes during resizing,
 zero initialization, request/deallocation counts, nested gross/exclusive phases,
 all named subphases, sequential reset, panic restoration, independent threads,
 exclusion of tool work, balanced nested timings, and abort rather than unwind
