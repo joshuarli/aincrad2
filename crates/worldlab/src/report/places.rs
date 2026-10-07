@@ -165,6 +165,7 @@ impl<'a> Ctx<'a> {
         let mut facts=Facts::default().add("Ground",self.mention(ground_word)).add(self.mention_as(Word::LevelBand,"Level band"),level_band(place))
             .add("Visited by",format!("{} of {people} players",held.visitors)).add(format!("Here {}",self.moment.when()),held.here.len());
         if content.floors.len()>1&&let Some(floor)=a2_analysis::floors::of_location(content,id) {facts=facts.add("Floor",floor.number);}
+        if let Some(text)=saved.codex.place(id) {facts=facts.add("Described as",super::escape(text));}
         let mut body=facts.html("");
         let mut wide=Facts::default();
         // What lives there, with the numbers its encounters run on.

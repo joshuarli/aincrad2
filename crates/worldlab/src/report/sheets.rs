@@ -492,6 +492,19 @@ impl<'a> Ctx<'a> {
         if !haunts.is_empty() {facts=facts.add("Met in",haunts.join(" · "));}
         if !guarded.is_empty() {facts=facts.add("Summoned by",guarded.join(" · "));}
         if !drops.is_empty() {facts=facts.add(self.mention_as(Word::Drops,"Drops"),drops.join("<br>"));}
+        if let Some(lore)=saved.codex.creature(id) {
+            use a2_content::codex::Eaten;
+            facts=facts.add("Described as",escape(&lore.says));
+            if let Some(sign)=&lore.sign {facts=facts.add("Sign",escape(sign));}
+            let eats:Vec<String>=lore.eats.iter().map(|eaten|match *eaten {
+                Eaten::Creature(prey)=>self.mention(Ref::Monster(prey)),
+                Eaten::Item(item)=>self.mention(Ref::Kind(item)),
+                Eaten::Fodder(at)=>escape(&saved.codex.lore.fodder[usize::from(at)].name),
+            }).collect();
+            if !eats.is_empty() {facts=facts.add("Eats",eats.join(" · "));}
+        }
+        let eaters:Vec<String>=saved.codex.eaters(a2_content::codex::Eaten::Creature(id)).map(|eater|self.mention(Ref::Monster(eater))).collect();
+        if !eaters.is_empty() {facts=facts.add("Eaten by",eaters.join(" · "));}
         Entry {kind:"monster",eyebrow:"Creature".into(),title:self.label(Ref::Monster(id)),tip:format!("Level {}",monster.level),body:facts.html("wide"),attrs:String::new()}
     }
     pub(super) fn fight(&self,id:FightId)->&'a FightRecord {
@@ -511,6 +524,7 @@ impl<'a> Ctx<'a> {
         let saved=self.saved;let item=&saved.content.items[id.index()];let links=&saved.world.links;
         // The kind line already says the rarity and the class.
         let mut facts=Facts::default();
+        if let Some(text)=saved.codex.item(id) {facts=facts.add("Described as",escape(text));}
         facts=match item.kind {
             a2_content::ItemKind::Weapon=>facts.add(self.mention_as(Word::Attack,"Attack"),item.attack).add(self.mention_as(Word::Upgrade,"Per plus"),format!("+{}",item.per_plus)).add(self.mention_as(Word::Upgrade,"Max plus"),format!("+{}",item.max_plus)),
             a2_content::ItemKind::Armor=>facts.add(self.mention_as(Word::Defense,"Defense"),item.defense),

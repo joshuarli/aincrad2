@@ -79,7 +79,7 @@ of them in the same change and say which.
 
 ## Content tree
 
-`content/` feeds the world pack, the battle pack, the narration pack and the story pack. A file says
+`content/` feeds the world pack, the battle pack, the narration pack, the story pack and the codex pack. A file says
 which pack its declarations are for in one of two ways:
 
 - `pack "world"` (or `"battle"`, `"text"`, `"story"`) as its first line, when the whole file is one
@@ -91,6 +91,10 @@ which pack its declarations are for in one of two ways:
   weapon type in `arsenal/<type>.kdl`, and never split one thing across directories.
   Story declarations stay in their own `rules/story/` files because their source
   must not affect the world pack fingerprint.
+- `pack "codex"` files (`floors/<n>/codex.kdl`) hold what is said of items, places and
+  creatures and what each creature eats. They are files of their own for the same
+  reason; nothing in the simulation reads them. `a2-cardinal codex-gaps content` lists
+  what is still unsaid.
 
 Source order is ID order: files are read by path, declarations in file order. The
 world, battle and text packs have root locks (`ids.lock`, `battle.ids.lock`,

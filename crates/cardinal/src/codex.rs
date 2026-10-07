@@ -1,0 +1,190 @@
+//! KDL reader for the codex pack: what is said of the world's things and what its
+//! creatures eat, resolved against a compiled world pack.
+//!
+//! ```kdl
+//! pack "codex"
+//!
+//! item "Boar Hide" "The skin of a frenzy boar, thick over the shoulder."
+//! place "West Field" "Open grass with nothing in it to stand behind."
+//! fodder "Field Clover" "Low and sweet; it is what the boars are in the field for."
+//! creature "Frenzy Boar" {
+//!     says "A low, heavy pig that grazes in the open."
+//!     sign "Turf turned over in a line, as if by a narrow plough."
+//!     eats "Field Clover"
+//! }
+//! ```
+
+use std::collections::BTreeMap;
+use std::path::Path;
+use a2_content::Content;
+use a2_content::codex::{CodexPack, CreatureLore, Eaten, FodderDef, Lore};
+use crate::{Result, source::{self, Facet, SourceNode, check_fields, children, string}};
+
+/// Compiles the codex half of a content tree against the world pack compiled from the
+/// same tree. Every name must be one the world pack declares, or fodder the codex declares, a
+/// thing is described once, and no two things share a description.
+pub fn compile(tree: &Path, world: &Content) -> Result<CodexPack> {
+    let nodes: Vec<SourceNode> = source::read_facet(tree, Facet::Codex)?.into_iter().flat_map(|file| file.nodes).collect();
+    let mut lore = Lore::default();
+    // The first declaration to use each text, so a second can be told where the first is.
+    let mut texts: BTreeMap<String, String> = BTreeMap::new();
+    let mut said = |source: &SourceNode, text: Option<&str>| -> Result<String> {
+        let text = text.map(str::trim).filter(|text| !text.is_empty()).ok_or_else(|| source.error("expected a nonempty description"))?;
+        let here = format!("{}:{}", source.path, source.line);
+        if let Some(first) = texts.insert(text.to_owned(), here) { return Err(source.error(format!("this description is already used at {first}; a description is true of one thing"))); }
+        Ok(text.to_owned())
+    };
+
+    for source in nodes.iter().filter(|source| source.category() == "fodder") {
+        check_fields(source, &source.node, &[], &[])?;
+        let name = source.name()?;
+        if lore.fodder.iter().any(|known| known.name == name) { return Err(source.error(format!("fodder {name} is declared twice"))); }
+        if world.monsters.iter().any(|def| def.name == name) || world.items.iter().any(|def| def.name == name) { return Err(source.error(format!("{name} is already a thing of the world pack; describe it there and do not declare it as fodder"))); }
+        let says = said(source, string(&source.node, 1))?;
+        lore.fodder.push(FodderDef { name: name.to_owned(), says });
+    }
+
+    for source in &nodes {
+        match source.category() {
+            "fodder" => {}
+            "item" => {
+                check_fields(source, &source.node, &[], &[])?;
+                let name = source.name()?;
+                let item = world.items.iter().find(|def| def.name == name).ok_or_else(|| source.error(format!("unknown item {name}")))?.id;
+                if lore.items.iter().any(|(id, _)| *id == item) { return Err(source.error(format!("item {name} is described twice"))); }
+                lore.items.push((item, said(source, string(&source.node, 1))?));
+            }
+            "place" => {
+                check_fields(source, &source.node, &[], &[])?;
+                let name = source.name()?;
+                let place = world.locations.iter().find(|def| def.name == name).ok_or_else(|| source.error(format!("unknown place {name}")))?.id;
+                if lore.places.iter().any(|(id, _)| *id == place) { return Err(source.error(format!("place {name} is described twice"))); }
+                lore.places.push((place, said(source, string(&source.node, 1))?));
+            }
+            "creature" => {
+                check_fields(source, &source.node, &["says", "sign", "eats"], &[])?;
+                let name = source.name()?;
+                let monster = world.monsters.iter().find(|def| def.name == name).ok_or_else(|| source.error(format!("unknown creature {name}")))?.id;
+                if lore.creatures.iter().any(|known| known.monster == monster) { return Err(source.error(format!("creature {name} is described twice"))); }
+                let one = |field: &str| -> Result<Option<&str>> {
+                    let mut found = children(&source.node).iter().filter(|child| child.name() == field);
+                    let first = found.next();
+                    if found.next().is_some() { return Err(source.error(format!("{field} is written once"))); }
+                    Ok(first.and_then(|child| string(child, 0)))
+                };
+                let says = said(source, one("says")?)?;
+                let sign = match children(&source.node).iter().any(|child| child.name() == "sign") { true => Some(said(source, one("sign")?)?), false => None };
+                let mut eats = Vec::new();
+                for child in children(&source.node).iter().filter(|child| child.name() == "eats") {
+                    if child.entries().is_empty() { return Err(source.error("eats names at least one thing")); }
+                    for entry in child.entries() {
+                        let prey = entry.value().as_string().filter(|_| entry.name().is_none()).ok_or_else(|| source.error("eats takes names"))?;
+                        let eaten = eaten(world, &lore.fodder, prey).ok_or_else(|| source.error(format!("{name} eats {prey}, which is no creature, item or fodder")))?;
+                        if eaten == Eaten::Creature(monster) { return Err(source.error(format!("{name} eats itself"))); }
+                        if eats.contains(&eaten) { return Err(source.error(format!("{name} eats {prey} twice"))); }
+                        eats.push(eaten);
+                    }
+                }
+                eats.sort();
+                lore.creatures.push(CreatureLore { monster, says, sign, eats });
+            }
+            other => return Err(source.error(format!("unknown codex declaration `{other}`"))),
+        }
+    }
+    lore.items.sort_by_key(|(id, _)| *id);
+    lore.places.sort_by_key(|(id, _)| *id);
+    lore.creatures.sort_by_key(|known| known.monster);
+    Ok(CodexPack { world_fingerprint: world.fingerprint(), lore })
+}
+
+/// A name in an `eats` line: a creature first, then a thing of the world pack, then fodder.
+fn eaten(world: &Content, fodder: &[FodderDef], name: &str) -> Option<Eaten> {
+    if let Some(def) = world.monsters.iter().find(|def| def.name == name) { return Some(Eaten::Creature(def.id)); }
+    if let Some(def) = world.items.iter().find(|def| def.name == name) { return Some(Eaten::Item(def.id)); }
+    fodder.iter().position(|known| known.name == name).map(|at| Eaten::Fodder(at as u16))
+}
+
+/// What a codex leaves unsaid about a world pack: each item, place and creature with no
+/// description, and each described creature that eats nothing and that nothing eats,
+/// one line apiece in id order.
+pub fn gaps(world: &Content, codex: &CodexPack) -> Vec<String> {
+    let mut out = Vec::new();
+    for def in &world.items { if codex.item(def.id).is_none() { out.push(format!("item {}", def.name)); } }
+    for def in &world.locations { if codex.place(def.id).is_none() { out.push(format!("place {}", def.name)); } }
+    for def in &world.monsters {
+        match codex.creature(def.id) {
+            None => out.push(format!("creature {}", def.name)),
+            Some(known) => {
+                if known.sign.is_none() { out.push(format!("creature {} leaves no sign", def.name)); }
+                if known.eats.is_empty() && codex.eaters(Eaten::Creature(def.id)).next().is_none() { out.push(format!("creature {} is outside the food web", def.name)); }
+            }
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    fn tree() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content") }
+
+    /// The shipped world pack, and a directory holding `codex` as its only file.
+    fn with_codex(name: &str, codex: &str) -> (PathBuf, Content) {
+        let dir = std::env::temp_dir().join(format!("a2-codex-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("codex.kdl"), codex).unwrap();
+        (dir, crate::compile(&tree()).unwrap())
+    }
+
+    fn refused(name: &str, codex: &str) -> String {
+        let (dir, world) = with_codex(name, codex);
+        compile(&dir, &world).unwrap_err().to_string()
+    }
+
+    #[test]
+    fn the_shipped_codex_compiles_against_the_shipped_world_and_round_trips() {
+        let world = crate::compile(&tree()).unwrap();
+        let pack = compile(&tree(), &world).unwrap();
+        pack.check_world(&world.fingerprint()).unwrap();
+        assert_eq!(CodexPack::from_bytes(&pack.to_bytes()).unwrap(), pack);
+    }
+
+    #[test]
+    fn a_codex_file_does_not_enter_the_world_fingerprint() {
+        let dir = std::env::temp_dir().join(format!("a2-codex-apart-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let copy = |from: &Path, to: &Path| { fn walk(from: &Path, to: &Path) { std::fs::create_dir_all(to).unwrap(); for entry in std::fs::read_dir(from).unwrap() { let entry = entry.unwrap(); let target = to.join(entry.file_name()); if entry.path().is_dir() { walk(&entry.path(), &target); } else { std::fs::copy(entry.path(), target).unwrap(); } } } walk(from, to) };
+        copy(&tree(), &dir);
+        let before = crate::compile(&dir).unwrap().fingerprint();
+        std::fs::write(dir.join("floors/1/zz-test-codex.kdl"), "pack \"codex\"\nfodder \"Test Moss\" \"It grows on the north side of nothing in particular.\"\n").unwrap();
+        let world = crate::compile(&dir).unwrap();
+        assert_eq!(world.fingerprint(), before, "a codex file is no part of the world pack");
+        assert!(compile(&dir, &world).unwrap().lore.fodder.iter().any(|known| known.name == "Test Moss"));
+    }
+
+    #[test]
+    fn names_resolve_and_a_creature_knows_what_eats_it() {
+        let (dir, world) = with_codex("web", "fodder \"Test Clover\" \"Low and sweet.\"\ncreature \"Frenzy Boar\" {\n    says \"A low heavy pig.\"\n    sign \"Turned turf.\"\n    eats \"Test Clover\"\n}\ncreature \"Dire Wolf\" {\n    says \"A grey wolf of the hills.\"\n    eats \"Frenzy Boar\"\n}\n");
+        let pack = compile(&dir, &world).unwrap();
+        let id = |name: &str| world.monsters.iter().find(|def| def.name == name).unwrap().id;
+        assert_eq!(pack.creature(id("Frenzy Boar")).unwrap().eats, [Eaten::Fodder(0)]);
+        assert_eq!(pack.eaters(Eaten::Creature(id("Frenzy Boar"))).collect::<Vec<_>>(), [id("Dire Wolf")]);
+        let gaps = gaps(&world, &pack);
+        assert!(gaps.contains(&"creature Dire Wolf leaves no sign".to_owned()));
+        assert!(!gaps.iter().any(|gap| gap.contains("Frenzy Boar")));
+    }
+
+    #[test]
+    fn what_cannot_be_true_is_refused() {
+        assert!(refused("unknown", "item \"No Such Thing\" \"It is not there.\"").contains("unknown item No Such Thing"));
+        assert!(refused("prey", "creature \"Frenzy Boar\" {\n    says \"A pig.\"\n    eats \"Moonbeams\"\n}").contains("which is no creature, item or fodder"));
+        assert!(refused("self", "creature \"Frenzy Boar\" {\n    says \"A pig.\"\n    eats \"Frenzy Boar\"\n}").contains("eats itself"));
+        assert!(refused("stamp", "fodder \"A\" \"Found on this floor.\"\nfodder \"B\" \"Found on this floor.\"").contains("a description is true of one thing"));
+        assert!(refused("twice", "fodder \"A\" \"One.\"\nfodder \"A\" \"Two.\"").contains("declared twice"));
+        assert!(refused("empty", "fodder \"A\" \"  \"").contains("nonempty description"));
+        assert!(refused("field", "creature \"Frenzy Boar\" {\n    says \"A pig.\"\n    lives \"West Field\"\n}").contains("unknown field lives"));
+    }
+}
