@@ -195,3 +195,13 @@ disassembly shows the linker still selects the existing libc copy routine.
 The run takes 20.26 seconds native and 29.00 seconds for complete history;
 saved causal artifacts remain identical. The flags were rejected: this trial
 did not substitute the intended implementation or show a useful gain.
+
+[The installed allocator trial](jemalloc-trial-1000-30d-2026-10-07.json)
+uses the same dynamically linked binary with either the default allocator or
+the installed jemalloc library. Warm native time falls from 20.33 seconds to
+16.71 seconds; complete history falls from 28.01 to 22.27 seconds. Both
+allocator processes and both controls preserve every saved causal artifact,
+snapshot, memory-accounting file, tuning frame and HTML byte. The gain is
+17.8% native and 20.5% whole history. Dependency approval is pending before
+production integration; this external-library trial alone remains below the
+tenfold native target.
