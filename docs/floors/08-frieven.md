@@ -794,7 +794,7 @@ is dark green and taken by the mouthful.
 a bite. It ends a tree serpent's poison and keeps a second bite from
 taking for a while. Root boatmen carry it in a leaf.
 
-**Bridgewalker Tonic.** A hot lemongrass and ginger-root tonic that warms
+**Bridgewalker Tonic.** A hot lemongrass tonic that warms
 the legs and quickens the feet for the length of one long crossing. It
 restores nothing that has been lost.
 
