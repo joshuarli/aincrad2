@@ -423,7 +423,7 @@ mod tests {
         content.population.count=count;content.names=(0..count).map(|id|format!("Person {id}")).collect();
         content.guilds.levels=[6,12,20,30,40,48].into_iter().map(|members|a2_content::guilds::GuildLevel {members,..Default::default()}).collect();
         content.guilds.meeting_minutes=60;content.guilds.standing_benefit=10;content.guilds.standing_cost=4;content.guilds.grievance_weight=11;content.guilds.prestige_shelter_penalty=25;
-        for name in ["guild-standing-reviewed","guild-meeting-called","guild-vote-cast","guild-leader-deposed","guild-schism-founded","guild-plot-backed","guild-pact-made","guild-feud-declared","guild-stance-ended","guild-merger","guild-member-cast-out","guild-sheltered","guild-red","guild-betrayed","guild-plot-sounded","guild-constitution-changed"] {
+        for name in ["fact-learned","guild-standing-reviewed","guild-meeting-called","guild-vote-cast","guild-leader-deposed","guild-schism-founded","guild-plot-backed","guild-pact-made","guild-feud-declared","guild-stance-ended","guild-merger","guild-member-cast-out","guild-sheltered","guild-red","guild-betrayed","guild-plot-sounded","guild-constitution-changed"] {
             if content.chronicle_kinds.iter().any(|kind|kind.name==name) {continue;}
             content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:450,template:crate::tests::shipped_template(name),schema:crate::tests::shipped_schema(name),consequences:Vec::new(),magnitude_curve:None});
         }
@@ -435,7 +435,7 @@ mod tests {
 
     fn guild(world:&mut World,rule:GuildRule) {
         accept(world,PlayerId(0),PlayerId(1));accept(world,PlayerId(0),PlayerId(2));
-        world.groups[0].guild.level=1;world.groups[0].guild.rule=Some(rule);
+        world.groups[0].guild.level=1;world.groups[0].guild.rule=Some(rule);world.groups[0].guild.open_admission=true;
     }
 
     fn backing(world:&mut World,challenger:PlayerId,member:PlayerId,bribe:u32)->CommitmentId {
@@ -566,7 +566,7 @@ mod tests {
         content.dwellings.push(a2_content::DwellingDef {id:hall,name:"Hall".into(),location:LocationId(0),rung:a2_content::DwellingRung::Lease,rent_weekly:Some(5),price:None,beds:6,comfort:2,features:Vec::new(),furnish_slots:10,describe:String::new(),drawback:String::new()});
         world.dwellings.push(Default::default());world.groups[0].guild.halls.push(hall);
         world.weekly_guild_standing(GroupId(0));assert_eq!(world.guild_standing(PlayerId(1)).benefits,0);
-        world.record(Receipt::Rest {resters:[PlayerId(1)].into(),minutes:60},LocationId(0));world.weekly_guild_standing(GroupId(0));
+        world.record_with_decision(Receipt::Rest {resters:[PlayerId(1)].into(),minutes:60},LocationId(0),PlayerId(1));world.weekly_guild_standing(GroupId(0));
         assert_eq!(world.guild_standing(PlayerId(1)).benefits,10);assert_eq!(world.guild_standing(PlayerId(2)).benefits,0);
     }
 
