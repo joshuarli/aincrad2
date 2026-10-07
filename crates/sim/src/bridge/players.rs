@@ -110,7 +110,7 @@ impl World {
         for (slot,&id) in pair.iter().enumerate() {if dead[slot] {self.die(id,location,&[],&[],&[],crate::state::DeathCause::Player(pair[1-slot]));}}
         let id=FightId(self.fight_count);self.fight_count=self.fight_count.checked_add(1).expect("fight count fits");
         let result=match winner {Some(winner) if winner==pair[0]=>FightResult::Won,Some(_)=>FightResult::Fled,None=>FightResult::Stalemate};
-        let events=(event_start..self.chronicle.len()).map(|raw|EventId(u32::try_from(raw).expect("events fit"))).collect();
+        let events=self.chronicle[event_start..].iter().filter(|event|event.location==location&&event.actors.iter().any(|id|pair.contains(id))).map(|event|event.id).collect();
         self.retain_fight(FightRecord {id,time:self.time,episode:battle.episode,encounter_index:0,location,raid:None,expedition:None,monster:MonsterId(0),count:0,boss:None,players:pair.to_vec(),setup:setup.clone(),result,events,significance:self.bridge().retain.social.max(1),digest:outcome.state_digest,choices,rewards:Vec::new()});
         self.battle_inputs.retain(|input|input.episode!=battle.episode);
         Some(PlayerFight {id,pair,winner,dead,harmed})
