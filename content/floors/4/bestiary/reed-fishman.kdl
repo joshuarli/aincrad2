@@ -3,7 +3,7 @@
 
 world {
     monster "Reed Fishman" {
-        level 10
+        level 4
         col-min 1200
         col-max 2040
         drop "Fishman Cord" chance=260 quantity=5
@@ -57,7 +57,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 8
         attribute "perception" 10
-        attribute "experience" 18
+        attribute "experience" 13
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         carries "reed-fishman-weapon-1"

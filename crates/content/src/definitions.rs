@@ -1,6 +1,6 @@
 //! Typed, direct-indexed content tables shared by native and WebAssembly runs.
 
-use a2_base::fixed::{Curve, Permille};
+use a2_base::fixed::{mul_div, Curve, Permille};
 use a2_base::ids::*;
 use serde::{Deserialize, Serialize};
 use crate::stats::{ConditionSlot, ModifierDef};
@@ -34,7 +34,8 @@ pub enum OfferKind { InviteParty, ShareFacts, SellFact, SellMaterials, AskMateri
 // `fled_xp_share` is what someone who left a fight their party went on to win has of
 // the experience their part in it earned, permille.
 definition!(#[derive(Default)] TuningDef {
-    hp_base: u16, hp_per_level: u16, xp_per_level: u16, discovery_xp: u16,
+    hp_base: u16, hp_per_level: u16,
+    xp_first_level: u16, xp_growth: u16, encounter_xp: u16, discovery_xp: u16,
     xp_danger: Vec<(i16, u16)>, party_xp: Vec<u16>, fled_xp_share: u16,
 
     hunt_fatigue: u16, explore_fatigue: u16, travel_fatigue: u16,
@@ -64,6 +65,45 @@ definition!(#[derive(Default)] TuningDef {
     // How much more attack, permille, a weapon of another type must have before a person takes it over one of their own.
     weapon_type_margin:u16
 });
+impl TuningDef {
+    /// HP is the authored base plus one increment for every attained level.
+    pub fn hp_at_level(&self,level:u8)->u32 {
+        assert!(level>=1,"player level must be positive");
+        u32::from(self.hp_base).checked_add(u32::from(self.hp_per_level).checked_mul(u32::from(level)).expect("level HP exceeds u32")).expect("level HP exceeds u32")
+    }
+
+    /// The cost to advance from this level. Every growth step floors independently,
+    /// so the same integer recurrence applies when granting XP and reconstructing totals.
+    /// Kernel packs have no progression curve and cannot calculate a playable cost.
+    pub fn xp_to_next(&self,level:u8)->u32 {
+        assert!(level>=1,"player level must be positive");
+        assert!(self.xp_first_level>0 && self.xp_growth>1000,"playable XP curve is required");
+        let mut cost=u32::from(self.xp_first_level);
+        for _ in 1..level {cost=self.grow_xp_cost(cost);}
+        cost
+    }
+
+    /// Lifetime XP includes every completed level's cost and the current remainder.
+    /// A wider total preserves progression order once completed costs exceed stored XP.
+    pub fn total_xp(&self,level:u8,remainder:u32)->u64 {
+        assert!(level>=1,"player level must be positive");
+        assert!(self.xp_first_level>0 && self.xp_growth>1000,"playable XP curve is required");
+        let mut total=u64::from(remainder);
+        let mut cost=u32::from(self.xp_first_level);
+        for completed in 1..level {
+            total=total.checked_add(u64::from(cost)).expect("total XP exceeds u64");
+            if completed<level-1 {cost=self.grow_xp_cost(cost);}
+        }
+        total
+    }
+
+    fn grow_xp_cost(&self,cost:u32)->u32 {
+        let next=u32::try_from(mul_div(i64::from(cost),i64::from(self.xp_growth),1000)).expect("level XP cost exceeds u32");
+        assert!(next>cost,"level XP cost must grow each level");
+        next
+    }
+}
+
 /// What a point of a sheet's budget may go on: a trait of a family not yet held, at its
 /// first level, or one more level of a trait already held.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -800,6 +840,60 @@ impl From<WeaponTypeId> for RetiredId { fn from(id:WeaponTypeId)->Self { Self::W
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn progression_tuning()->TuningDef {
+        TuningDef {xp_first_level:1000,xp_growth:1150,encounter_xp:200,..TuningDef::default()}
+    }
+
+    #[test]
+    fn progression_hp_uses_every_attained_level() {
+        let tuning=TuningDef {hp_base:160,hp_per_level:320,..TuningDef::default()};
+        assert_eq!((tuning.hp_at_level(1),tuning.hp_at_level(100)),(480,32160));
+    }
+
+    #[test]
+    #[should_panic(expected="level XP cost must grow each level")]
+    fn progression_rejects_growth_lost_to_rounding() {
+        TuningDef {xp_first_level:1,xp_growth:1001,..TuningDef::default()}.xp_to_next(2);
+    }
+
+    #[test]
+    fn progression_costs_floor_each_exponential_step() {
+        let tuning=progression_tuning();
+        assert_eq!((1..=5).map(|level|tuning.xp_to_next(level)).collect::<Vec<_>>(),vec![1000,1150,1322,1520,1748]);
+        assert_eq!(tuning.total_xp(1,999),999);
+        assert_eq!(tuning.total_xp(2,0),1000);
+        assert_eq!(tuning.total_xp(3,0),2150);
+        assert_eq!(tuning.total_xp(4,17),3489);
+    }
+
+    #[test]
+    fn progression_total_is_monotonic_through_level_one_hundred() {
+        let tuning=progression_tuning();
+        for level in 1..100 {
+            let cost=tuning.xp_to_next(level);
+            assert!(cost<tuning.xp_to_next(level+1));
+            assert_eq!(tuning.total_xp(level,cost-1)+1,tuning.total_xp(level+1,0));
+        }
+        assert_eq!(tuning.xp_to_next(100),1_018_737_347);
+        assert!(tuning.total_xp(100,0)>u64::from(u32::MAX));
+    }
+
+    #[test]
+    #[should_panic(expected="playable XP curve is required")]
+    fn progression_kernel_has_no_implicit_cost() { TuningDef::default().xp_to_next(1); }
+
+    #[test]
+    #[should_panic(expected="playable XP curve is required")]
+    fn progression_kernel_cannot_reconstruct_total() { TuningDef::default().total_xp(1,7); }
+
+    #[test]
+    #[should_panic(expected="player level must be positive")]
+    fn progression_rejects_level_zero() { progression_tuning().xp_to_next(0); }
+
+    #[test]
+    #[should_panic(expected="level XP cost exceeds u32")]
+    fn progression_rejects_an_unrepresentable_level_cost() { progression_tuning().xp_to_next(120); }
 
     #[test]
     fn a_scale_reads_each_value_as_the_highest_rung_it_has_reached() {

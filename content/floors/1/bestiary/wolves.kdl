@@ -9,7 +9,7 @@ world {
     }
 
     monster "Dire Wolf" {
-        level 3
+        level 1
         col-min 40
         col-max 80
         drop "Wolf Fang" chance=700 quantity=5
@@ -17,7 +17,7 @@ world {
     }
 
     monster "Hill Wolf" {
-        level 7
+        level 2
         col-min 140
         col-max 280
         drop "Wolf Fang" chance=800 quantity=5
@@ -75,7 +75,7 @@ battle {
         attribute "agility" 11
         attribute "endurance" 3
         attribute "perception" 9
-        attribute "experience" 3
+        attribute "experience" 1
         attribute "will" 6
         gauges "blood" "stamina" "shock" "poise"
         natural "dire-wolf-fangs"
@@ -87,7 +87,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 4
         attribute "perception" 10
-        attribute "experience" 7
+        attribute "experience" 5
         attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
         natural "hill-wolf-fangs"

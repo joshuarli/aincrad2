@@ -3,7 +3,7 @@
 
 world {
     monster "Bamboo Viper" {
-        level 27
+        level 10
         col-min 17360
         col-max 18460
         drop "Bamboo Viper Venom" chance=260 quantity=5
@@ -71,7 +71,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 12
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 37
         attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
         natural "bamboo-viper-weapon-1"

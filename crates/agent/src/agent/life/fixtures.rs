@@ -6,7 +6,7 @@ use a2_protocol::*;
 fn resolver_pack()->Content {
     let mut c=Content::empty("fixture");
     c.tuning.player_upgrade_success_base=500;c.tuning.player_upgrade_skill_divisor=2;c.tuning.smithing_success_gain_multiplier=2;c.tuning.conflicting_evidence_divisor=2;c.tuning.misinformation_trust_divisor=5;c.tuning.encounter_group_danger_after=2;c.tuning.encounter_group_danger_cap=2;
-    c.tuning.hp_base=200;c.tuning.hp_per_level=40;c.tuning.xp_per_level=1000;c.tuning.max_episode_minutes=360;
+    c.tuning.hp_base=200;c.tuning.hp_per_level=40;c.tuning.xp_first_level=1000;c.tuning.xp_growth=1150;c.tuning.encounter_xp=1000;c.tuning.max_episode_minutes=360;
     c.tuning.rest_full_hp_minutes=360;c.tuning.rest_fatigue_per_hour=150;
     c.tuning.belief_limit=256;c.tuning.relationship_limit=64;c.tuning.confidence_tell=600;
     c.tuning.default_potion_below=350;c.tuning.default_retreat_below=250;

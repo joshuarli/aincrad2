@@ -3,7 +3,7 @@
 
 world {
     monster "Ringed Tree Serpent" {
-        level 23
+        level 8
         col-min 6995
         col-max 8445
         drop "Tree Serpent Scale" chance=260 quantity=5
@@ -71,7 +71,7 @@ battle {
         attribute "agility" 8
         attribute "endurance" 12
         attribute "perception" 8
-        attribute "experience" 20
+        attribute "experience" 29
         attribute "will" 11
         gauges "blood" "stamina" "shock" "poise"
         natural "ringed-tree-serpent-weapon-1"

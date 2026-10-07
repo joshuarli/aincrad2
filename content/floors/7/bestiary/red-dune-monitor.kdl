@@ -3,7 +3,7 @@
 
 world {
     monster "Red-Dune Monitor" {
-        level 20
+        level 7
         col-min 4430
         col-max 5730
         drop "Red-Dune Hide" chance=260 quantity=5
@@ -68,7 +68,7 @@ battle {
         attribute "agility" 14
         attribute "endurance" 11
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 25
         attribute "will" 7
         gauges "blood" "stamina" "shock" "poise"
         natural "red-dune-monitor-weapon-1"

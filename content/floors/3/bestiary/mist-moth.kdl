@@ -3,7 +3,7 @@
 
 world {
     monster "Mist Moth" {
-        level 19
+        level 5
         col-min 900
         col-max 1280
         drop "Glassweb Silk" chance=600 quantity=5
@@ -64,7 +64,7 @@ battle {
         attribute "agility" 13
         attribute "endurance" 6
         attribute "perception" 12
-        attribute "experience" 19
+        attribute "experience" 17
         attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
         natural "mist-moth-winglash"

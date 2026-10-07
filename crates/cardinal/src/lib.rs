@@ -342,6 +342,24 @@ mod tests {
     }
 
     #[test]
+    fn progression_tuning_compiles_and_rejects_invalid_curve_fields() {
+        let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
+        assert_eq!((pack.tuning.xp_first_level,pack.tuning.xp_growth,pack.tuning.encounter_xp,pack.tuning.discovery_xp),(1000,1150,200,80));
+        assert_eq!(Content::from_bytes(&pack.to_bytes()).unwrap().tuning,pack.tuning);
+        for (name,value,invalid,message) in [("xp-first-level",1000,0,"xp-first-level must be positive"),("encounter-xp",200,0,"encounter-xp must be positive"),("xp-growth",1150,1000,"xp-growth must exceed 1000")] {
+            let fixture=Fixture::new();fixture.replace("tuning.kdl",&format!("{name} {value}"),&format!("{name} {invalid}"));
+            let error=compile(&fixture.dir).unwrap_err().to_string();
+            assert!(error.contains("tuning.kdl:1:"));assert!(error.contains(message),"{error}");
+        }
+        let fixture=Fixture::new();fixture.replace("tuning.kdl","xp-first-level 1000","xp-first-level 1");
+        assert!(compile(&fixture.dir).unwrap_err().to_string().contains("level XP cost must grow each level"));
+        for (name,value) in [("xp-first-level",1000),("xp-growth",1150),("encounter-xp",200)] {
+            let fixture=Fixture::new();fixture.replace("tuning.kdl",&format!("    {name} {value}\n"),"");
+            assert!(compile(&fixture.dir).unwrap_err().to_string().contains(&format!("missing integer {name}")));
+        }
+    }
+
+    #[test]
     fn content_deletion_reindexes_dense_tables_and_rebuilds_the_lock() {
         let fixture=Fixture::new();let base=compile(&fixture.dir).unwrap();
         let path=fixture.file("skills.kdl");let source=std::fs::read_to_string(&path).unwrap();
@@ -580,9 +598,9 @@ mod tests {
     }
     #[test]
     fn balance_coefficients_are_required_and_divisors_are_positive() {
-        let fields=[("player-upgrade-success-base",500),("player-upgrade-skill-divisor",2),("smithing-success-gain-multiplier",2),("conflicting-evidence-divisor",2),("misinformation-trust-divisor",5),("encounter-group-danger-after",2),("encounter-group-danger-cap",2)];
+        let fields=[("player-upgrade-success-base",500),("player-upgrade-skill-divisor",2),("smithing-success-gain-multiplier",2),("conflicting-evidence-divisor",2),("misinformation-trust-divisor",5),("encounter-group-danger-after",2),("encounter-group-danger-cap",1)];
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();let tuning=&pack.tuning;
-        assert_eq!((tuning.player_upgrade_success_base,tuning.player_upgrade_skill_divisor,tuning.smithing_success_gain_multiplier,tuning.conflicting_evidence_divisor,tuning.misinformation_trust_divisor,tuning.encounter_group_danger_after,tuning.encounter_group_danger_cap),(500,2,2,2,5,2,2));
+        assert_eq!((tuning.player_upgrade_success_base,tuning.player_upgrade_skill_divisor,tuning.smithing_success_gain_multiplier,tuning.conflicting_evidence_divisor,tuning.misinformation_trust_divisor,tuning.encounter_group_danger_after,tuning.encounter_group_danger_cap),(500,2,2,2,5,2,1));
         assert_eq!(Content::from_bytes(&pack.to_bytes()).unwrap().tuning,pack.tuning);
         for (name,value) in fields {
             let fixture=Fixture::new();let path=fixture.file("tuning.kdl");let source=std::fs::read_to_string(&path).unwrap();
@@ -600,7 +618,7 @@ mod tests {
     #[test]
     fn balance_coefficients_allow_zero_effects_and_clamped_ranges() {
         let fixture=Fixture::new();
-        for (name,value) in [("player-upgrade-success-base",500),("smithing-success-gain-multiplier",2),("encounter-group-danger-after",2),("encounter-group-danger-cap",2)] {
+        for (name,value) in [("player-upgrade-success-base",500),("smithing-success-gain-multiplier",2),("encounter-group-danger-after",2),("encounter-group-danger-cap",1)] {
             fixture.replace("tuning.kdl",&format!("{name} {value}"),&format!("{name} 0"));
         }
         let pack=compile(&fixture.dir).unwrap();

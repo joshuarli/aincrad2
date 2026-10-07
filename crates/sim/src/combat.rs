@@ -338,7 +338,7 @@ impl World {
             }
             let slain=u32::try_from(outcome.carryover.iter().skip(party.len()).filter(|carry|carry.status==LifeState::Dead).count()).expect("monsters fit");
             let party_factor=self.content.tuning.party_xp[members.len().saturating_sub(1).min(self.content.tuning.party_xp.len()-1)];
-            let xp=mul_div(i64::from(self.content.tuning.xp_per_level),i64::from(share),1000);
+            let xp=mul_div(i64::from(self.content.tuning.encounter_xp),i64::from(share),1000);
             let xp=u32::try_from(mul_div(xp,i64::from(party_factor),1000)).expect("xp fits");
             let mut rng=self.chance_stream(RngTag::Drop,u64::from(episode.0),u64::from(index));
             let col=rng.range(self,DrawKind::DropCol,winners[0],u32::from(definition.col_min),u32::from(definition.col_max)+1)*slain;
@@ -576,7 +576,7 @@ pub(crate) mod tests {
         content.population=PopulationDef {count,kit:vec![(ItemKindId(1),2)],..PopulationDef::default()};
         // The draught everyone carries is a quick draught, and there is a belt to hang it on.
         content.remedies.push(RemedyDef {item:ItemKindId(1),kind:RemedyKind::QuickDraught,potency:1000,heals:150,eases:0,condition:None});content.apothecary.belt_places=4;content.give_blank_background();
-        content.tuning=TuningDef {encounter_group_danger_after:2,encounter_group_danger_cap:2,hp_base:200,xp_per_level:1000,xp_danger:vec![(-3,0),(-2,50),(-1,120),(0,200),(1,300),(2,450),(3,650)],party_xp:vec![1000,750,600,500,450,400],combat_skill_gain:30,fatigue_penalty_at:700,belief_limit:64,relationship_limit:64,boss_reset_minutes:60,last_attack_envy_divisor:10,trait_drift_limit:200,..TuningDef::default()};
+        content.tuning=TuningDef {encounter_group_danger_after:2,encounter_group_danger_cap:2,hp_base:200,xp_first_level:1000,xp_growth:1150,encounter_xp:1000,xp_danger:vec![(-3,0),(-2,50),(-1,120),(0,200),(1,300),(2,450),(3,650)],party_xp:vec![1000,750,600,500,450,400],combat_skill_gain:30,fatigue_penalty_at:700,belief_limit:64,relationship_limit:64,boss_reset_minutes:60,last_attack_envy_divisor:10,trait_drift_limit:200,..TuningDef::default()};
         content.locations.push(LocationDef {id:LocationId(0),name:"field".into(),kind:LocationKind::Field,safe:false,level_min:1,level_max:4,hidden:false,difficulty:0,inn_price:0,encounter_table:Some(EncounterTableId(0)),encounters_per_hour:4,spawn_pool:12,respawn_per_hour:0,tavern_sessions:vec![],monument:false});
         content.items.push(ItemKindDef {id:ItemKindId(0),name:"Recruit's Practice Blade".into(),kind:ItemKind::Weapon, rarity:a2_content::ItemRarity::Common,attack:30,defense:0,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:0,sell_price:0, weapon_type: None});
         content.items.push(ItemKindDef {id:ItemKindId(1),name:"Herbal Draught".into(),kind:ItemKind::Consumable, rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:150,buy_price:0,sell_price:0, weapon_type: None});
@@ -1106,8 +1106,62 @@ pub(crate) mod tests {
         let mut world=fixture(1);std::sync::Arc::make_mut(&mut world.content).tuning.hp_per_level=20;
         world.players[0].body.hp_max=220;world.players[0].body.hp=100;
         let events=world.chronicle.clone();world.gain_xp(PlayerId(0),2500);
-        assert_eq!((world.players[0].body.level,world.players[0].body.xp,world.players[0].body.hp,world.players[0].body.hp_max),(3,500,140,260));
+        assert_eq!((world.players[0].body.level,world.players[0].body.xp,world.players[0].body.hp,world.players[0].body.hp_max),(3,350,140,260));
         assert_eq!(world.chronicle,events);
+    }
+
+    #[test]
+    fn exponential_progression_spends_each_boundary_and_preserves_total_xp() {
+        let mut world=fixture(1);
+        let player=PlayerId(0);
+        for (award,level,remainder) in [(999,1,999),(1,2,0),(1149,2,1149),(1,3,0),(1321,3,1321),(1,4,0)] {
+            let before=world.content.tuning.total_xp(world.players[0].body.level,world.players[0].body.xp);
+            assert_eq!(world.gain_xp(player,award),award);
+            let body=&world.players[0].body;
+            assert_eq!((body.level,body.xp),(level,remainder));
+            assert_eq!(world.content.tuning.total_xp(body.level,body.xp),before+u64::from(award));
+            let observed=world.observe_state(player);
+            assert_eq!(observed.me.xp_next,world.content.tuning.xp_to_next(level));
+            let native=world.borrow_projection(player,observed.clone());
+            let external=crate::view::AgentView::from_observation(&observed);
+            assert_eq!((native.me.level,native.me.xp,native.me.xp_next),(external.me.level,external.me.xp,external.me.xp_next));
+        }
+    }
+
+    #[test]
+    fn exponential_progression_accepts_a_large_award_with_a_nonzero_remainder() {
+        let mut world=fixture(1);
+        world.gain_xp(PlayerId(0),999);
+        world.gain_xp(PlayerId(0),u32::MAX);
+        let body=&world.players[0].body;
+        assert_eq!(world.content.tuning.total_xp(body.level,body.xp),u64::from(u32::MAX)+999);
+        assert!(body.xp<world.content.tuning.xp_to_next(body.level));
+        assert_eq!(body.hp,body.hp_max);
+    }
+
+    #[test]
+    fn compiled_frontier_uses_the_same_experience_scale_for_players_and_monsters() {
+        let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let content=a2_cardinal::compile(&root).expect("world content compiles");
+        let battle=battle_pack();
+        let links=crate::bridge::Links::new(&content,battle);
+        let experience=battle.core.experience.expect("experience attribute");
+        let bridge=battle.bridge.as_ref().unwrap();
+        let (_,base,growth)=bridge.attributes.iter().find(|entry|entry.0==experience).copied().unwrap();
+        assert_eq!((base,growth),(1,4000));
+        for monster in &content.monsters {
+            let species=links.monsters[monster.id.index()].expect("monster has a battle counterpart");
+            let expected=base+i32::try_from(a2_base::fixed::mul_div(i64::from(monster.level)-1,i64::from(growth),1000)).unwrap();
+            assert_eq!(battle.species[species.index()].attributes[experience.index()],expected,"{}",monster.name);
+        }
+        assert_eq!(content.floors.len(),10);
+        for floor in &content.floors {
+            let boss=&content.bosses[floor.boss.unwrap().index()];
+            assert_eq!(boss.raid_min_level,u16::from(floor.number)+1,"{}",boss.name);
+            let mapped=&bridge.bosses[usize::from(links.bosses[boss.id.index()].expect("boss counterpart"))];
+            let expected=base+i32::try_from(a2_base::fixed::mul_div(i64::from(boss.raid_min_level)-1,i64::from(growth),1000)).unwrap();
+            assert_eq!(battle.species[mapped.species.index()].attributes[experience.index()],expected,"{}",boss.name);
+        }
     }
 
     #[test]

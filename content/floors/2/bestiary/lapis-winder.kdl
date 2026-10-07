@@ -3,7 +3,7 @@
 
 world {
     monster "Lapis Winder" {
-        level 15
+        level 4
         col-min 575
         col-max 800
         drop "Redstone Core" chance=250 quantity=5
@@ -73,7 +73,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 10
         attribute "perception" 12
-        attribute "experience" 15
+        attribute "experience" 13
         attribute "will" 10
         gauges "blood" "stamina" "shock" "poise"
         natural "lapis-winder-fangs"

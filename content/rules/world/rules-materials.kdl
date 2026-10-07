@@ -13,7 +13,7 @@ materials-rules "world" {
     game-grade 220
     game-grade 70
     game-grade 10
-    third-slot-level 6
+    third-slot-level 2
     // The chance that one search of a place notices a chest that is there.
     chest-notice 350
     lesson-minutes 60

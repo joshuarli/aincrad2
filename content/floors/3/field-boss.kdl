@@ -16,9 +16,9 @@ world {
         sentinel "Brood Spider"
         reward "Regina Fang Blade"
         recommended-power 760
-        xp 3000
+        xp 500
         col 18240
-        raid-min-level 9
+        raid-min-level 4
         raid-min-size 1
         phase 1 below-hp=1000 pattern="Silk and Patience" hp=440
         phase 2 below-hp=450 pattern="The Brood Answers" hp=360
@@ -133,7 +133,7 @@ battle {
         attribute "agility" 17
         attribute "endurance" 14
         attribute "perception" 16
-        attribute "experience" 19
+        attribute "experience" 13
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise" "rage"
         scale "vitality" 877

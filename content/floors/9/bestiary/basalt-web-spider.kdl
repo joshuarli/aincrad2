@@ -3,7 +3,7 @@
 
 world {
     monster "Basalt Web Spider" {
-        level 28
+        level 10
         col-min 10995
         col-max 12345
         drop "Wyvern Membrane" chance=560 quantity=5
@@ -68,7 +68,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 13
         attribute "perception" 15
-        attribute "experience" 20
+        attribute "experience" 37
         attribute "will" 10
         gauges "blood" "stamina" "shock" "poise"
         natural "basalt-web-spider-weapon-1"

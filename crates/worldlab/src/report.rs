@@ -111,7 +111,7 @@ struct Standings {order:Vec<PlayerId>,players:Vec<Standing>}
 impl Standings {
     fn new(saved:&SavedRun)->Self {
         let xp:Vec<_>=saved.world.players.iter().map(|player| {
-            u64::from(player.body.level.checked_sub(1).expect("players start at level one"))*u64::from(saved.content.tuning.xp_per_level)+u64::from(player.body.xp)
+            saved.content.tuning.total_xp(player.body.level,player.body.xp)
         }).collect();
         let mut order:Vec<_>=saved.world.players.iter().map(|player|player.id).collect();
         order.sort_by_key(|id|(std::cmp::Reverse(xp[id.index()]),*id));

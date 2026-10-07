@@ -3,7 +3,7 @@
 
 world {
     monster "Red Scree Salamander" {
-        level 20
+        level 7
         col-min 2920
         col-max 4420
         drop "Redscale Plate" chance=560 quantity=5
@@ -62,7 +62,7 @@ battle {
         attribute "agility" 11
         attribute "endurance" 11
         attribute "perception" 9
-        attribute "experience" 20
+        attribute "experience" 25
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
         natural "red-scree-salamander-weapon-1"

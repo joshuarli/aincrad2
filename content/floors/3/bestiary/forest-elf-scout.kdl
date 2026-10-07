@@ -3,7 +3,7 @@
 
 world {
     monster "Forest Elf Scout" {
-        level 15
+        level 4
         col-min 750
         col-max 1200
         drop "Mist Wolf Pelt" chance=500 quantity=5
@@ -52,7 +52,7 @@ battle {
         attribute "agility" 14
         attribute "endurance" 8
         attribute "perception" 15
-        attribute "experience" 15
+        attribute "experience" 13
         attribute "will" 10
         gauges "blood" "stamina" "shock" "poise"
         carries "forest-elf-scout-spear"

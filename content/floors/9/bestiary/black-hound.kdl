@@ -3,7 +3,7 @@
 
 world {
     monster "Black Hound" {
-        level 24
+        level 9
         col-min 10905
         col-max 11955
         drop "Black Hound Hide" chance=560 quantity=5
@@ -62,7 +62,7 @@ battle {
         attribute "agility" 13
         attribute "endurance" 12
         attribute "perception" 9
-        attribute "experience" 20
+        attribute "experience" 33
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         natural "black-hound-weapon-1"

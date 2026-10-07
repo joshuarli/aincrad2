@@ -1085,8 +1085,8 @@ impl<'a> Ctx<'a> {
         let (saved,tuning,pack)=(self.saved,&self.saved.content.tuning,self.pack());
         let bridge=pack.bridge.as_ref();
         let summary=match word {
-            Word::Level=>Prose::new(format!("+1 per {} ",tuning.xp_per_level)).then(self.the(Word::Xp)).say(format!(". Each level gives +{} maximum health.",tuning.hp_per_level)),
-            Word::Xp=>Prose::new(format!("Experience. Earned by winning encounters and by discoveries ({} each). {} make a level.",tuning.discovery_xp,tuning.xp_per_level)),
+            Word::Level=>Prose::new(format!("The first level costs {} ",tuning.xp_first_level)).then(self.the(Word::Xp)).say(format!("; each following cost is multiplied by {} permille, rounding down. Each level gives +{} maximum health.",tuning.xp_growth,tuning.hp_per_level)),
+            Word::Xp=>Prose::new(format!("Experience. Earned by winning challenging encounters and by discoveries ({} each). The first level costs {}; later costs grow exponentially.",tuning.discovery_xp,tuning.xp_first_level)),
             Word::Rank=>Prose::new("Place among all players, living and dead, by total experience. Ties go to the lower player id."),
             Word::Col=>Prose::new(format!("Money. Everyone starts with {}.",saved.content.population.wallet)),
             Word::Karma=>Prose::new("The game's hidden judgment of a person's deeds; good and bad karma can lean eligible draws."),

@@ -3,7 +3,7 @@
 
 world {
     monster "Stoneback Gecko" {
-        level 19
+        level 7
         col-min 2845
         col-max 4095
         drop "Quarry Scale" chance=560 quantity=5
@@ -68,7 +68,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 11
         attribute "perception" 13
-        attribute "experience" 20
+        attribute "experience" 25
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         natural "stoneback-gecko-weapon-1"

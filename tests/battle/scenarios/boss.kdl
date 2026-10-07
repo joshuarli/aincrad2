@@ -1,12 +1,12 @@
 // The lord of the first floor against the companies that come for him.
 //
-// The reference company is the least the floor lets through the door as a raid: three
-// adventurers of the eighth level with the sword the floor's smiths sell, still in the
+// The reference company has three adventurers of the second level with the sword
+// the floor's smiths sell, still in the
 // cloaks they started in, one draught each, leaving and drinking when anyone would.
 // They have been told what he does in each phase: rightly ("known"), with the old story
 // that has a talwar where the long blade is ("stale"), or nothing at all ("unbriefed").
 // The first company size is the reference. Two adventurers diagnose going short;
-// one alone checks that the lord cannot be cleared by a lone adventurer.
+// one alone measures the cost of going without a company.
 
 scenario "boss-floor1" determinism=#true {
     seeds 1 400
@@ -30,7 +30,7 @@ scenario "boss-floor1" determinism=#true {
     matrix "raid.briefing" "known" "stale" "unbriefed"
     vary "company" 3 2 1
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=8 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=2 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="tolbana-iron-sword" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 500
@@ -43,7 +43,7 @@ scenario "boss-floor1" determinism=#true {
     metric "win-rate" per="matrix"
 }
 
-// What a world usually sends: veterans three levels past the least asked, still swinging
+// What a world usually sends: veterans one level past the least asked, still swinging
 // the blade they started with, one draught left between hunts, nobody having told them
 // anything. Two of them, or three.
 scenario "boss-floor1-veterans" {
@@ -51,7 +51,7 @@ scenario "boss-floor1-veterans" {
     limits events=120000 ticks=12000
     vary "company" 2 3
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=11 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=3 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="kobold-hide-vest"
             carry "herbal-draught" count=1
             proficiency "sword" 800
@@ -70,7 +70,7 @@ scenario "boss-floor1-tail" {
     limits events=120000 ticks=12000
     side "raid" objective="kill" {
         order "focus-part" "tail"
-        combatant "raider" species="human" doctrine="adventurer" level=11 leader=#true retreat-below=300 potion-below=400 count=4 {
+        combatant "raider" species="human" doctrine="adventurer" level=3 leader=#true retreat-below=300 potion-below=400 count=4 {
             equip weapon="anneal-blade" armor="kobold-hide-vest"
             carry "herbal-draught" count=2
             proficiency "sword" 800

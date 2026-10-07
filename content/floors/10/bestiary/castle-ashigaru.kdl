@@ -3,7 +3,7 @@
 
 world {
     monster "Castle Ashigaru" {
-        level 27
+        level 10
         col-min 17405
         col-max 18655
         drop "Castle Rivet" chance=560 quantity=5
@@ -57,7 +57,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 8
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 37
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         carries "castle-ashigaru-weapon-1"

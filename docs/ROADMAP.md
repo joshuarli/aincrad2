@@ -283,7 +283,8 @@ it is never ten uncalibrated floors at once:
   the third floor to the ninth.
 - **Floors 4 to 6** (F5), then **relationship roles** recognised from history (F6)
   and **local markets** whose prices move (F7), then **floors 7 to 10** (F8).
-  Growth from level 12 to level 48 stays horizontal. A world of ten floors has a
+  Character levels track floor progression, with experienced frontliners a modest lead;
+  exponential XP costs keep later growth logarithmic in lifetime XP. A world of ten floors has a
   front, a middle and a great many people who settled, and the cleared floors are
   where most of them live.
 

@@ -3,7 +3,7 @@
 
 world {
     monster "Reed Crab" {
-        level 10
+        level 4
         col-min 1155
         col-max 2040
         drop "Reed Crab Shell" chance=560 quantity=5
@@ -77,7 +77,7 @@ battle {
         attribute "agility" 13
         attribute "endurance" 11
         attribute "perception" 7
-        attribute "experience" 18
+        attribute "experience" 13
         attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
         natural "reed-crab-weapon-1"

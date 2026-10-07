@@ -170,7 +170,8 @@ permille. Check the named input and its curve together before moving points.
 Time fields use simulation minutes unless named per-hour or per-day. Tavern
 sessions are minutes of the simulated day. Fatigue is a bounded integer;
 `hunt-fatigue` is the hourly hunting cost. HP, XP, col and item
-quantities use their own integer units. The XP danger table gives a permille share of `xp-per-level`;
+quantities use their own integer units. The XP danger table gives a permille share of the fixed `encounter-xp` award;
+`xp-first-level` and `xp-growth` define an independently growing level cost;
 the party-size table gives another reward multiplier in permille. At the
 authored level cost of 1,000, the share and resulting solo XP happen to be
 numerically equal; changing the level cost changes those XP rewards. Fact decay is a confidence change per day.

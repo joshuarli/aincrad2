@@ -2,35 +2,35 @@
 
 world {
     monster "Ruin Kobold Sentry" {
-        level 6
+        level 2
         col-min 125
         col-max 250
         drop "Kobold Iron" chance=650 quantity=5
     }
 
     monster "Ruin Kobold Guard" {
-        level 7
+        level 2
         col-min 150
         col-max 300
         drop "Kobold Iron" chance=700 quantity=5
     }
 
     monster "Ruin Kobold Trooper" {
-        level 8
+        level 2
         col-min 175
         col-max 350
         drop "Kobold Iron" chance=750 quantity=5
     }
 
     monster "Ruin Kobold Vanguard" {
-        level 9
+        level 3
         col-min 200
         col-max 400
         drop "Kobold Iron" chance=800 quantity=5
     }
 
     monster "Ruin Kobold Sentinel" {
-        level 10
+        level 3
         col-min 400
         col-max 600
         drop "Kobold Iron" chance=1000 quantity=5
@@ -222,7 +222,7 @@ battle {
         attribute "agility" 9
         attribute "endurance" 2
         attribute "perception" 10
-        attribute "experience" 6
+        attribute "experience" 5
         attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
         natural "fists"
@@ -238,7 +238,7 @@ battle {
         attribute "agility" 9
         attribute "endurance" 3
         attribute "perception" 9
-        attribute "experience" 7
+        attribute "experience" 5
         attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
         natural "fists"
@@ -254,7 +254,7 @@ battle {
         attribute "agility" 9
         attribute "endurance" 3
         attribute "perception" 9
-        attribute "experience" 8
+        attribute "experience" 5
         attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
         natural "fists"
@@ -286,7 +286,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 8
         attribute "perception" 10
-        attribute "experience" 10
+        attribute "experience" 9
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         natural "fists"

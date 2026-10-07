@@ -3,7 +3,7 @@
 
 world {
     monster "Quarry Seam Mason" {
-        level 20
+        level 7
         col-min 2875
         col-max 4225
         drop "Warden Joint Pin" chance=260 quantity=5
@@ -57,7 +57,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 8
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 25
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         carries "quarry-seam-mason-weapon-1"

@@ -3,7 +3,7 @@
 
 world {
     monster "Dark Elf Soldier" {
-        level 24
+        level 9
         col-min 10980
         col-max 12280
         drop "Dark Elf Rivet" chance=260 quantity=5
@@ -52,7 +52,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 8
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 33
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         carries "dark-elf-soldier-weapon-1"

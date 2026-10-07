@@ -43,6 +43,27 @@ pub fn low_risk_town_stayers(world:&World,content:&Content)->Vec<PlayerId> {
     if group_sum*(world.players.len() as u64)<population_sum*(stayers.len() as u64) {stayers} else {Vec::new()}
 }
 
+// Whole-population progression and present residents answer different questions:
+// a cleared frontier does not imply everyone has moved up with it.
+fn living_levels(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
+    let mut measure=|prefix:&str,levels:Vec<u32>| {
+        let count=i64::try_from(levels.len()).expect("population fits");
+        values.insert(format!("{prefix}.count"),count);
+        if count==0 {return;}
+        let sum=levels.iter().map(|level|i64::from(*level)).sum();
+        values.insert(format!("{prefix}.mean_permille"),mul_div(sum,1000,count));
+        values.insert(format!("{prefix}.median"),crate::statistics::median(&levels.iter().map(|level|i64::from(*level)).collect::<Vec<_>>()).expect("population is nonempty"));
+        for (name,percent) in [("p90",90),("max",100)] {
+            values.insert(format!("{prefix}.{name}"),i64::from(percentile(&levels,percent).expect("population is nonempty")));
+        }
+    };
+    measure("living.level",world.players.iter().filter(|player|player.is_alive()).map(|player|u32::from(player.body.level)).collect());
+    for floor in &content.floors {
+        measure(&format!("floor.{}.living.level",floor.number),world.players.iter().filter(|player|player.is_alive()&&content.runtime.floor_of(player.body.location)==floor.number).map(|player|u32::from(player.body.level)).collect());
+    }
+    values.insert("floors.unlocked".into(),i64::try_from(world.floors.iter().filter(|floor|floor.opened.is_some()).count()).expect("floor count fits"));
+}
+
 /// A world's metrics, with what a story program recognised in it counted and told.
 pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)->Metrics {
     let mut metrics = Metrics::default();
@@ -400,6 +421,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     water(world,content,values);
     // What the living could do at the end: the sum of their levels, a plain measure of the population's strength.
     values.insert("living_level_sum".into(),world.players.iter().filter(|player|player.is_alive()).map(|player|i64::from(player.body.level)).sum());
+    living_levels(world,content,values);
     let misinformation=&world.misinformation_metrics;
     values.insert("misinformation_caused_harms".into(),i64::from(misinformation.attributed_harms));
     values.insert("misinformation_injured_episodes".into(),i64::from(misinformation.injured_episodes));
@@ -731,7 +753,7 @@ mod tests {
         // The lethal meeting is three of them at once; the world's own level is what the bands are counted from.
         let group=&mut content.encounter_tables[table.index()].groups[0];group.count=if lethal {3}else{1};group.weight=1;
         let monster=&mut content.monsters[group.monster.index()];monster.level=if lethal {3}else{1};
-        if !lethal {content.tuning.xp_per_level=10;content.tuning.xp_danger=vec![(-255,1000)];}
+        if !lethal {content.tuning.xp_first_level=10;content.tuning.xp_growth=1150;content.tuning.encounter_xp=10;content.tuning.xp_danger=vec![(-255,1000)];}
         let mut world=World::new(&content,battle_pack(),0);world.setup_external(PlayerId(0),0).unwrap();world.queue.clear();
         for player in &mut world.players {player.body.location=location;player.policy.retreat_below=a2_base::Permille::ZERO;player.apothecary.belt.clear();}
         if players==2 {
@@ -744,6 +766,23 @@ mod tests {
         world.pending=Some(PendingDecision {player:PlayerId(0),seq:0,attempt:0});
         assert!(world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Hunt {hours:1}}).action_failure.is_none());
         world.advance_until_external();world.validate_invariants().unwrap();world
+    }
+
+    #[test]
+    fn progression_metrics_count_all_living_people_and_separate_floor_residents() {
+        let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let mut content=a2_cardinal::compile(&root).unwrap();
+        content.population.count=4;
+        let mut world=World::new(&content,battle_pack(),0);
+        for (player,level) in world.players.iter_mut().zip([1,3,5,100]) {player.body.level=level;}
+        world.players[3].life=a2_sim::state::Life::Dead {at:a2_base::SimTime(0),event:a2_base::ids::EventId(0)};
+        world.players[2].body.location=content.floors[1].locations[0];
+        let mut values=BTreeMap::new();living_levels(&world,&content,&mut values);
+        assert_eq!((values["living.level.count"],values["living.level.mean_permille"],values["living.level.median"],values["living.level.max"]),(3,3000,3,5));
+        assert_eq!((values["floor.1.living.level.count"],values["floor.1.living.level.mean_permille"]),(2,2000));
+        assert_eq!((values["floor.2.living.level.count"],values["floor.2.living.level.mean_permille"]),(1,5000));
+        assert_eq!(values["floor.3.living.level.count"],0);
+        assert!(!values.contains_key("floor.3.living.level.mean_permille"));
     }
 
     fn hidden_knowledge_reference(world:&World,content:&Content)->BTreeMap<String,i64> {

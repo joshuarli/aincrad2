@@ -8,8 +8,8 @@ pack "world"
 location "Zumfut" {
     kind "town"
     safe #true
-    level-min 13
-    level-max 13
+    level-min 4
+    level-max 4
     inn-price 64
     encounters-per-hour 0
     spawn-pool 0
@@ -23,8 +23,8 @@ location "Zumfut" {
 location "Dessel" {
     kind "village"
     safe #true
-    level-min 13
-    level-max 13
+    level-min 4
+    level-max 4
     inn-price 64
     encounters-per-hour 0
     spawn-pool 0
@@ -38,8 +38,8 @@ location "Dessel" {
 location "South Mistwood" {
     kind "field"
     safe #false
-    level-min 13
-    level-max 16
+    level-min 4
+    level-max 4
     inn-price 0
     encounters-per-hour 3
     spawn-pool 10
@@ -51,8 +51,8 @@ location "South Mistwood" {
 location "Rootway" {
     kind "field"
     safe #false
-    level-min 14
-    level-max 17
+    level-min 4
+    level-max 5
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -64,8 +64,8 @@ location "Rootway" {
 location "Elf Frontier" {
     kind "field"
     safe #false
-    level-min 15
-    level-max 18
+    level-min 4
+    level-max 5
     inn-price 0
     encounters-per-hour 3
     spawn-pool 10
@@ -77,8 +77,8 @@ location "Elf Frontier" {
 location "Spider Glade" {
     kind "field"
     safe #false
-    level-min 14
-    level-max 19
+    level-min 4
+    level-max 5
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -90,8 +90,8 @@ location "Spider Glade" {
 location "Queen Spider Cave" {
     kind "field"
     safe #false
-    level-min 14
-    level-max 19
+    level-min 4
+    level-max 5
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -103,8 +103,8 @@ location "Queen Spider Cave" {
 location "Moonroot Grove" {
     kind "field"
     safe #false
-    level-min 18
-    level-max 20
+    level-min 5
+    level-max 5
     hidden #true
     inn-price 0
     encounters-per-hour 1
@@ -117,8 +117,8 @@ location "Moonroot Grove" {
 location "Mist Labyrinth" {
     kind "labyrinth"
     safe #false
-    level-min 15
-    level-max 18
+    level-min 4
+    level-max 5
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -130,8 +130,8 @@ location "Mist Labyrinth" {
 location "Fogbound Ascent" {
     kind "labyrinth"
     safe #false
-    level-min 15
-    level-max 19
+    level-min 4
+    level-max 5
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -143,8 +143,8 @@ location "Fogbound Ascent" {
 location "Root Hall" {
     kind "labyrinth"
     safe #false
-    level-min 16
-    level-max 19
+    level-min 4
+    level-max 5
     inn-price 0
     encounters-per-hour 3
     spawn-pool 4
@@ -156,8 +156,8 @@ location "Root Hall" {
 location "Frontier Chapel" {
     kind "labyrinth"
     safe #false
-    level-min 17
-    level-max 20
+    level-min 5
+    level-max 5
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -169,8 +169,8 @@ location "Frontier Chapel" {
 location "Webbed Belfry" {
     kind "labyrinth"
     safe #false
-    level-min 18
-    level-max 20
+    level-min 5
+    level-max 5
     inn-price 0
     encounters-per-hour 3
     spawn-pool 4
@@ -182,8 +182,8 @@ location "Webbed Belfry" {
 location "Sanctum Stair" {
     kind "labyrinth"
     safe #false
-    level-min 15
-    level-max 20
+    level-min 4
+    level-max 5
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -195,8 +195,8 @@ location "Sanctum Stair" {
 location "Treant Sanctum" {
     kind "boss"
     safe #false
-    level-min 19
-    level-max 19
+    level-min 5
+    level-max 5
     inn-price 0
     encounters-per-hour 0
     spawn-pool 0

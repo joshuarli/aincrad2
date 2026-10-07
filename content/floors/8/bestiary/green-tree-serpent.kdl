@@ -3,7 +3,7 @@
 
 world {
     monster "Green Tree Serpent" {
-        level 21
+        level 8
         col-min 6980
         col-max 8380
         drop "Tree Serpent Scale" chance=260 quantity=5
@@ -71,7 +71,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 11
         attribute "perception" 7
-        attribute "experience" 20
+        attribute "experience" 29
         attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
         natural "green-tree-serpent-weapon-1"

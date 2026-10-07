@@ -2,17 +2,20 @@ pack "world"
 
 tuning {
     // Player progression: HP scaling uses integer points.
-    hp-base 400
-    hp-per-level 80
-    // Experience points: level cost and discovery reward; encounter XP tables follow below.
-    xp-per-level 200
-    discovery-xp 200
+    hp-base 160
+    hp-per-level 320
+    // Experience points: the first level cost grows by this permille factor each level.
+    xp-first-level 1000
+    xp-growth 1150
+    // Encounter rewards use a fixed base, independent of the increasing level cost.
+    encounter-xp 200
+    discovery-xp 80
     // Someone who ran from a fight their party went on to win keeps half of what their
     // part in it earned.
     fled-xp-share 500
     // Additional encounter danger in levels: enemies beyond this count add one level each, up to the cap.
     encounter-group-danger-after 2
-    encounter-group-danger-cap 2
+    encounter-group-danger-cap 1
     // Fatigue: points per hour; penalty threshold is permille.
     hunt-fatigue 200
     explore-fatigue 120
@@ -111,10 +114,10 @@ tuning {
     // How much more attack, permille, a weapon of another type must have before a person
     // takes it over one of their own type: a tier up is worth changing for, a plus is not.
     weapon-type-margin 250
-    // Encounter XP by signed effective enemy-level difference; permille share of the level cost.
+    // Encounter XP by signed effective enemy-level difference; permille share of the encounter reward.
     xp-danger -3 0
-    xp-danger -2 250
-    xp-danger -1 600
+    xp-danger -2 0
+    xp-danger -1 0
     xp-danger 0 1000
     xp-danger 1 1500
     xp-danger 2 2250
@@ -219,8 +222,8 @@ curve "readiness-met" {
 
 // Dungeon solitude adds enemy levels; only companions actually alongside help.
 curve "dungeon-caution-by-companions" {
-    point 0 5
-    point 1 2
+    point 0 2
+    point 1 1
     point 2 0
 }
 
@@ -228,10 +231,10 @@ curve "dungeon-caution-by-companions" {
 curve "risk-levels-by-boldness" {
     point 0 0
     point 300 0
-    point 301 1
-    point 699 1
-    point 700 2
-    point 1000 2
+    point 301 0
+    point 699 0
+    point 700 1
+    point 1000 1
 }
 
 // Greed and normalized exchange surplus map to proposal utility points.
@@ -265,8 +268,8 @@ curve "chronicle-col-magnitude" {
 // Shortest known travel time in minutes maps to uncertain frontier danger in levels.
 curve "uncertainty-danger-by-travel-minutes" {
     point 20 1
-    point 60 2
-    point 240 4
+    point 60 1
+    point 240 1
 }
 
 // Affordable armor defense gain in points maps to preparation utility points.

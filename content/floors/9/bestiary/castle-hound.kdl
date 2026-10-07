@@ -3,7 +3,7 @@
 
 world {
     monster "Castle Hound" {
-        level 27
+        level 9
         col-min 10920
         col-max 12020
         drop "Black Hound Hide" chance=560 quantity=5
@@ -67,7 +67,7 @@ battle {
         attribute "agility" 6
         attribute "endurance" 13
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 33
         attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
         natural "castle-hound-weapon-1"

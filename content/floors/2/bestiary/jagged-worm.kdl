@@ -3,7 +3,7 @@
 
 world {
     monster "Jagged Worm" {
-        level 11
+        level 3
         col-min 475
         col-max 700
         drop "Redstone Core" chance=250 quantity=5
@@ -68,7 +68,7 @@ battle {
         attribute "agility" 8
         attribute "endurance" 9
         attribute "perception" 9
-        attribute "experience" 11
+        attribute "experience" 9
         attribute "will" 7
         gauges "blood" "stamina" "shock" "poise"
         natural "jagged-worm-jaws"

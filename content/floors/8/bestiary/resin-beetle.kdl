@@ -3,7 +3,7 @@
 
 world {
     monster "Resin Beetle" {
-        level 21
+        level 8
         col-min 6890
         col-max 7990
         drop "Resin Shell" chance=560 quantity=5
@@ -68,7 +68,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 11
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 29
         attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
         natural "resin-beetle-weapon-1"

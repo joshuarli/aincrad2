@@ -3,7 +3,7 @@
 
 world {
     monster "Silk Spool Spider" {
-        level 25
+        level 9
         col-min 6965
         col-max 8315
         drop "Mantis Blade" chance=260 quantity=5
@@ -73,7 +73,7 @@ battle {
         attribute "agility" 15
         attribute "endurance" 12
         attribute "perception" 15
-        attribute "experience" 20
+        attribute "experience" 33
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
         natural "silk-spool-spider-weapon-1"

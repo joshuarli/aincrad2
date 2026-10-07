@@ -3,7 +3,7 @@
 
 world {
     monster "Storm Hornet" {
-        level 12
+        level 3
         col-min 550
         col-max 800
         drop "Windwasp Wing" chance=450 quantity=5
@@ -70,7 +70,7 @@ battle {
         attribute "agility" 14
         attribute "endurance" 8
         attribute "perception" 12
-        attribute "experience" 12
+        attribute "experience" 9
         attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
         natural "storm-hornet-sting"

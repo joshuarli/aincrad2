@@ -17,7 +17,7 @@ world {
     }
 
     monster "Little Nepent" {
-        level 4
+        level 1
         col-min 60
         col-max 120
         drop "Wolf Fang" chance=300 quantity=5
@@ -26,7 +26,7 @@ world {
     }
 
     monster "Flowering Nepent" {
-        level 5
+        level 2
         col-min 100
         col-max 200
         drop "Nepent Stalk" chance=600 quantity=5
@@ -85,7 +85,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 3
         attribute "perception" 7
-        attribute "experience" 4
+        attribute "experience" 1
         attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
         natural "nepent-vines"

@@ -3,7 +3,7 @@
 
 world {
     monster "Taurus Ironguard" {
-        level 14
+        level 4
         col-min 550
         col-max 800
         drop "Taurus Iron Ring" chance=200 quantity=5
@@ -56,7 +56,7 @@ battle {
         attribute "agility" 8
         attribute "endurance" 12
         attribute "perception" 10
-        attribute "experience" 14
+        attribute "experience" 13
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         carries "taurus-ironguard-hammer"

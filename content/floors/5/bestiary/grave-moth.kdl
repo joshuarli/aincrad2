@@ -3,7 +3,7 @@
 
 world {
     monster "Grave Moth" {
-        level 17
+        level 6
         col-min 1790
         col-max 2790
         drop "Gargoyle Stone" chance=560 quantity=5
@@ -73,7 +73,7 @@ battle {
         attribute "agility" 16
         attribute "endurance" 10
         attribute "perception" 8
-        attribute "experience" 20
+        attribute "experience" 21
         attribute "will" 10
         gauges "blood" "stamina" "shock" "poise"
         natural "grave-moth-weapon-1"

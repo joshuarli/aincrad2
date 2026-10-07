@@ -16,9 +16,9 @@ world {
         sentinel "Mudjaw Crocodile"
         reward "Sunscale Cove Maul"
         recommended-power 2600
-        xp 3000
+        xp 750
         col 33600
-        raid-min-level 20
+        raid-min-level 7
         raid-min-size 1
         phase 1 below-hp=1000 pattern="Cove Mouth" hp=770
         phase 2 below-hp=450 pattern="Sandbar Roll" hp=630
@@ -142,7 +142,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 18
         attribute "perception" 13
-        attribute "experience" 20
+        attribute "experience" 25
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
         scale "vitality" 833

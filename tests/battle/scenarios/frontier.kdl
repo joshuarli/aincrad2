@@ -4,7 +4,7 @@
 
 scenario "floor2-crag-bull" {
     seeds 1 40
-    vary "level" 12 14 16
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -22,7 +22,7 @@ scenario "floor2-crag-bull" {
 
 scenario "floor2-jagged-worm" {
     seeds 1 40
-    vary "level" 9 11 13
+    vary "level" 2 3 4
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -40,7 +40,7 @@ scenario "floor2-jagged-worm" {
 
 scenario "floor2-lapis-winder" {
     seeds 1 40
-    vary "level" 13 15 17
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -58,7 +58,7 @@ scenario "floor2-lapis-winder" {
 
 scenario "floor2-lesser-taurus-striker" {
     seeds 1 40
-    vary "level" 10 12 14
+    vary "level" 2 3 4
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -76,7 +76,7 @@ scenario "floor2-lesser-taurus-striker" {
 
 scenario "floor2-mesa-goat" {
     seeds 1 40
-    vary "level" 8 10 12
+    vary "level" 2 3 4
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -94,7 +94,7 @@ scenario "floor2-mesa-goat" {
 
 scenario "floor2-redstone-burrower" {
     seeds 1 40
-    vary "level" 11 13 15
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -112,7 +112,7 @@ scenario "floor2-redstone-burrower" {
 
 scenario "floor2-rocky-cow" {
     seeds 1 40
-    vary "level" 7 9 11
+    vary "level" 2 3 4
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -130,7 +130,7 @@ scenario "floor2-rocky-cow" {
 
 scenario "floor2-storm-hornet" {
     seeds 1 40
-    vary "level" 10 12 14
+    vary "level" 2 3 4
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -148,7 +148,7 @@ scenario "floor2-storm-hornet" {
 
 scenario "floor2-taurus-ironguard" {
     seeds 1 40
-    vary "level" 12 14 16
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -166,7 +166,7 @@ scenario "floor2-taurus-ironguard" {
 
 scenario "floor2-taurus-ringhurler" {
     seeds 1 40
-    vary "level" 11 13 15
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -184,7 +184,7 @@ scenario "floor2-taurus-ringhurler" {
 
 scenario "floor2-trembling-ox" {
     seeds 1 40
-    vary "level" 8 10 12
+    vary "level" 2 3 4
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -202,7 +202,7 @@ scenario "floor2-trembling-ox" {
 
 scenario "floor2-vein-tender" {
     seeds 1 40
-    vary "level" 12 14 16
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -220,7 +220,7 @@ scenario "floor2-vein-tender" {
 
 scenario "floor2-windwasp" {
     seeds 1 40
-    vary "level" 8 10 12
+    vary "level" 2 3 4
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -255,7 +255,7 @@ scenario "field-floor2" {
     matrix "raid.briefing" "known" "stale" "unbriefed"
     vary "company" 1 3
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=6 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=3 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 500
@@ -292,7 +292,7 @@ scenario "boss-floor2" {
     matrix "raid.briefing" "known" "stale" "unbriefed"
     vary "company" 1 3
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=6 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=3 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 500
@@ -308,7 +308,7 @@ scenario "boss-floor2" {
 
 scenario "floor3-brood-spider" {
     seeds 1 40
-    vary "level" 13 15 17
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -326,7 +326,7 @@ scenario "floor3-brood-spider" {
 
 scenario "floor3-dark-elf-sentinel" {
     seeds 1 40
-    vary "level" 16 18 20
+    vary "level" 4 5 6
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -344,7 +344,7 @@ scenario "floor3-dark-elf-sentinel" {
 
 scenario "floor3-dark-elf-skirmisher" {
     seeds 1 40
-    vary "level" 14 16 18
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -362,7 +362,7 @@ scenario "floor3-dark-elf-skirmisher" {
 
 scenario "floor3-fog-bat" {
     seeds 1 40
-    vary "level" 11 13 15
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -380,7 +380,7 @@ scenario "floor3-fog-bat" {
 
 scenario "floor3-forest-elf-lancer" {
     seeds 1 40
-    vary "level" 15 17 19
+    vary "level" 4 5 6
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -398,7 +398,7 @@ scenario "floor3-forest-elf-lancer" {
 
 scenario "floor3-forest-elf-scout" {
     seeds 1 40
-    vary "level" 13 15 17
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -416,7 +416,7 @@ scenario "floor3-forest-elf-scout" {
 
 scenario "floor3-glassweb-spider" {
     seeds 1 40
-    vary "level" 12 14 16
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -434,7 +434,7 @@ scenario "floor3-glassweb-spider" {
 
 scenario "floor3-greyback-wolf" {
     seeds 1 40
-    vary "level" 14 16 18
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -452,7 +452,7 @@ scenario "floor3-greyback-wolf" {
 
 scenario "floor3-hollow-warden" {
     seeds 1 40
-    vary "level" 18 20 22
+    vary "level" 4 5 6
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -470,7 +470,7 @@ scenario "floor3-hollow-warden" {
 
 scenario "floor3-ironbark-treant" {
     seeds 1 40
-    vary "level" 16 18 20
+    vary "level" 4 5 6
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -488,7 +488,7 @@ scenario "floor3-ironbark-treant" {
 
 scenario "floor3-mist-moth" {
     seeds 1 40
-    vary "level" 17 19 21
+    vary "level" 4 5 6
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -506,7 +506,7 @@ scenario "floor3-mist-moth" {
 
 scenario "floor3-mist-wolf" {
     seeds 1 40
-    vary "level" 12 14 16
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -524,7 +524,7 @@ scenario "floor3-mist-wolf" {
 
 scenario "floor3-walking-sapling" {
     seeds 1 40
-    vary "level" 13 15 17
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -559,7 +559,7 @@ scenario "field-floor3" {
     matrix "raid.briefing" "known" "stale" "unbriefed"
     vary "company" 1 3
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=9 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=4 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 500
@@ -596,7 +596,7 @@ scenario "boss-floor3" {
     matrix "raid.briefing" "known" "stale" "unbriefed"
     vary "company" 1 3
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=9 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=4 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 500
@@ -612,7 +612,7 @@ scenario "boss-floor3" {
 
 scenario "floor4-canal-leech" {
     seeds 1 40
-    vary "level" 10 12 14
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -630,7 +630,7 @@ scenario "floor4-canal-leech" {
 
 scenario "floor4-fishman-captain" {
     seeds 1 40
-    vary "level" 12 14 16
+    vary "level" 4 5 6
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -648,7 +648,7 @@ scenario "floor4-fishman-captain" {
 
 scenario "floor4-fishman-netter" {
     seeds 1 40
-    vary "level" 9 11 13
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -666,7 +666,7 @@ scenario "floor4-fishman-netter" {
 
 scenario "floor4-fishman-spearman" {
     seeds 1 40
-    vary "level" 10 12 14
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -684,7 +684,7 @@ scenario "floor4-fishman-spearman" {
 
 scenario "floor4-iron-shell-crab" {
     seeds 1 40
-    vary "level" 11 13 15
+    vary "level" 4 5 6
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -702,7 +702,7 @@ scenario "floor4-iron-shell-crab" {
 
 scenario "floor4-lake-serpent" {
     seeds 1 40
-    vary "level" 12 14 16
+    vary "level" 4 5 6
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -720,7 +720,7 @@ scenario "floor4-lake-serpent" {
 
 scenario "floor4-marsh-serpent" {
     seeds 1 40
-    vary "level" 8 10 12
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -738,7 +738,7 @@ scenario "floor4-marsh-serpent" {
 
 scenario "floor4-mud-turtle" {
     seeds 1 40
-    vary "level" 9 11 13
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -756,7 +756,7 @@ scenario "floor4-mud-turtle" {
 
 scenario "floor4-reed-crab" {
     seeds 1 40
-    vary "level" 8 10 12
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -774,7 +774,7 @@ scenario "floor4-reed-crab" {
 
 scenario "floor4-reed-fishman" {
     seeds 1 40
-    vary "level" 8 10 12
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -792,7 +792,7 @@ scenario "floor4-reed-fishman" {
 
 scenario "floor4-reed-heron" {
     seeds 1 40
-    vary "level" 7 9 11
+    vary "level" 3 4 5
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -810,7 +810,7 @@ scenario "floor4-reed-heron" {
 
 scenario "floor4-sluice-gear-crab" {
     seeds 1 40
-    vary "level" 12 14 16
+    vary "level" 4 5 6
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -828,7 +828,7 @@ scenario "floor4-sluice-gear-crab" {
 
 scenario "floor4-stone-drip-eel" {
     seeds 1 40
-    vary "level" 12 14 16
+    vary "level" 4 5 6
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -863,7 +863,7 @@ scenario "field-floor4" {
     matrix "raid.briefing" "known" "stale" "unbriefed"
     vary "company" 1 3
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=11 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=4 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 500
@@ -900,7 +900,7 @@ scenario "boss-floor4" {
     matrix "raid.briefing" "known" "stale" "unbriefed"
     vary "company" 1 3
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=12 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=5 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 500
@@ -916,7 +916,7 @@ scenario "boss-floor4" {
 
 scenario "floor5-ash-scorpion" {
     seeds 1 40
-    vary "level" 11 13 15
+    vary "level" 4 5 6
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -934,7 +934,7 @@ scenario "floor5-ash-scorpion" {
 
 scenario "floor5-catacomb-guardian" {
     seeds 1 40
-    vary "level" 15 17 19
+    vary "level" 5 6 7
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -952,7 +952,7 @@ scenario "floor5-catacomb-guardian" {
 
 scenario "floor5-dry-hill-reaver" {
     seeds 1 40
-    vary "level" 13 15 17
+    vary "level" 4 5 6
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -970,7 +970,7 @@ scenario "floor5-dry-hill-reaver" {
 
 scenario "floor5-dust-skeleton" {
     seeds 1 40
-    vary "level" 10 12 14
+    vary "level" 4 5 6
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -988,7 +988,7 @@ scenario "floor5-dust-skeleton" {
 
 scenario "floor5-grave-moth" {
     seeds 1 40
-    vary "level" 15 17 19
+    vary "level" 5 6 7
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1006,7 +1006,7 @@ scenario "floor5-grave-moth" {
 
 scenario "floor5-grave-soldier" {
     seeds 1 40
-    vary "level" 12 14 16
+    vary "level" 4 5 6
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1024,7 +1024,7 @@ scenario "floor5-grave-soldier" {
 
 scenario "floor5-ossuary-hound" {
     seeds 1 40
-    vary "level" 11 13 15
+    vary "level" 4 5 6
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1042,7 +1042,7 @@ scenario "floor5-ossuary-hound" {
 
 scenario "floor5-ossuary-lintel-keeper" {
     seeds 1 40
-    vary "level" 15 17 19
+    vary "level" 5 6 7
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1060,7 +1060,7 @@ scenario "floor5-ossuary-lintel-keeper" {
 
 scenario "floor5-reaver-champion" {
     seeds 1 40
-    vary "level" 15 17 19
+    vary "level" 5 6 7
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1078,7 +1078,7 @@ scenario "floor5-reaver-champion" {
 
 scenario "floor5-ruin-gargoyle" {
     seeds 1 40
-    vary "level" 13 15 17
+    vary "level" 4 5 6
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1096,7 +1096,7 @@ scenario "floor5-ruin-gargoyle" {
 
 scenario "floor5-ruin-jackal" {
     seeds 1 40
-    vary "level" 12 14 16
+    vary "level" 4 5 6
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1114,7 +1114,7 @@ scenario "floor5-ruin-jackal" {
 
 scenario "floor5-stone-page" {
     seeds 1 40
-    vary "level" 11 13 15
+    vary "level" 4 5 6
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1132,7 +1132,7 @@ scenario "floor5-stone-page" {
 
 scenario "floor5-tomb-beetle" {
     seeds 1 40
-    vary "level" 10 12 14
+    vary "level" 4 5 6
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1167,7 +1167,7 @@ scenario "field-floor5" {
     matrix "raid.briefing" "known" "stale" "unbriefed"
     vary "company" 1 3
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=14 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=5 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 500
@@ -1204,7 +1204,7 @@ scenario "boss-floor5" {
     matrix "raid.briefing" "known" "stale" "unbriefed"
     vary "company" 1 3
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=15 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=6 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 500
@@ -1220,7 +1220,7 @@ scenario "boss-floor5" {
 
 scenario "floor6-block-warden" {
     seeds 1 40
-    vary "level" 18 20 22
+    vary "level" 6 7 8
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1238,7 +1238,7 @@ scenario "floor6-block-warden" {
 
 scenario "floor6-canyon-bat" {
     seeds 1 40
-    vary "level" 13 15 17
+    vary "level" 5 6 7
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1256,7 +1256,7 @@ scenario "floor6-canyon-bat" {
 
 scenario "floor6-chisel-golem" {
     seeds 1 40
-    vary "level" 18 20 22
+    vary "level" 6 7 8
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1274,7 +1274,7 @@ scenario "floor6-chisel-golem" {
 
 scenario "floor6-cliff-vulture" {
     seeds 1 40
-    vary "level" 14 16 18
+    vary "level" 5 6 7
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1292,7 +1292,7 @@ scenario "floor6-cliff-vulture" {
 
 scenario "floor6-quarry-golem" {
     seeds 1 40
-    vary "level" 15 17 19
+    vary "level" 5 6 7
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1310,7 +1310,7 @@ scenario "floor6-quarry-golem" {
 
 scenario "floor6-quarry-lizard" {
     seeds 1 40
-    vary "level" 13 15 17
+    vary "level" 5 6 7
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1328,7 +1328,7 @@ scenario "floor6-quarry-lizard" {
 
 scenario "floor6-quarry-seam-mason" {
     seeds 1 40
-    vary "level" 18 20 22
+    vary "level" 6 7 8
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1346,7 +1346,7 @@ scenario "floor6-quarry-seam-mason" {
 
 scenario "floor6-razor-kite" {
     seeds 1 40
-    vary "level" 16 18 20
+    vary "level" 5 6 7
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1364,7 +1364,7 @@ scenario "floor6-razor-kite" {
 
 scenario "floor6-red-scree-salamander" {
     seeds 1 40
-    vary "level" 18 20 22
+    vary "level" 6 7 8
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1382,7 +1382,7 @@ scenario "floor6-red-scree-salamander" {
 
 scenario "floor6-redscale-lizard" {
     seeds 1 40
-    vary "level" 15 17 19
+    vary "level" 5 6 7
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1400,7 +1400,7 @@ scenario "floor6-redscale-lizard" {
 
 scenario "floor6-scree-centipede" {
     seeds 1 40
-    vary "level" 14 16 18
+    vary "level" 5 6 7
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1418,7 +1418,7 @@ scenario "floor6-scree-centipede" {
 
 scenario "floor6-stone-tick" {
     seeds 1 40
-    vary "level" 16 18 20
+    vary "level" 5 6 7
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1436,7 +1436,7 @@ scenario "floor6-stone-tick" {
 
 scenario "floor6-stoneback-gecko" {
     seeds 1 40
-    vary "level" 17 19 21
+    vary "level" 6 7 8
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1471,7 +1471,7 @@ scenario "field-floor6" {
     matrix "raid.briefing" "known" "stale" "unbriefed"
     vary "company" 1 3
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=17 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=6 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 500
@@ -1508,7 +1508,7 @@ scenario "boss-floor6" {
     matrix "raid.briefing" "known" "stale" "unbriefed"
     vary "company" 1 3
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=18 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=7 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 500
@@ -1524,7 +1524,7 @@ scenario "boss-floor6" {
 
 scenario "floor7-estuary-stone-ape" {
     seeds 1 40
-    vary "level" 20 22 24
+    vary "level" 7 8 9
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1542,7 +1542,7 @@ scenario "floor7-estuary-stone-ape" {
 
 scenario "floor7-lizardman-shieldbearer" {
     seeds 1 40
-    vary "level" 19 21 23
+    vary "level" 6 7 8
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1560,7 +1560,7 @@ scenario "floor7-lizardman-shieldbearer" {
 
 scenario "floor7-lizardman-spearman" {
     seeds 1 40
-    vary "level" 17 19 21
+    vary "level" 6 7 8
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1578,7 +1578,7 @@ scenario "floor7-lizardman-spearman" {
 
 scenario "floor7-mudjaw-crocodile" {
     seeds 1 40
-    vary "level" 19 21 23
+    vary "level" 6 7 8
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1596,7 +1596,7 @@ scenario "floor7-mudjaw-crocodile" {
 
 scenario "floor7-palm-ape" {
     seeds 1 40
-    vary "level" 17 19 21
+    vary "level" 6 7 8
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1614,7 +1614,7 @@ scenario "floor7-palm-ape" {
 
 scenario "floor7-razor-claw-crab" {
     seeds 1 40
-    vary "level" 18 20 22
+    vary "level" 6 7 8
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1632,7 +1632,7 @@ scenario "floor7-razor-claw-crab" {
 
 scenario "floor7-red-dune-monitor" {
     seeds 1 40
-    vary "level" 18 20 22
+    vary "level" 6 7 8
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1650,7 +1650,7 @@ scenario "floor7-red-dune-monitor" {
 
 scenario "floor7-river-crocodile" {
     seeds 1 40
-    vary "level" 17 19 21
+    vary "level" 6 7 8
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1668,7 +1668,7 @@ scenario "floor7-river-crocodile" {
 
 scenario "floor7-river-lizardman" {
     seeds 1 40
-    vary "level" 16 18 20
+    vary "level" 6 7 8
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1686,7 +1686,7 @@ scenario "floor7-river-lizardman" {
 
 scenario "floor7-shore-jackal" {
     seeds 1 40
-    vary "level" 16 18 20
+    vary "level" 6 7 8
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1704,7 +1704,7 @@ scenario "floor7-shore-jackal" {
 
 scenario "floor7-surf-turtle" {
     seeds 1 40
-    vary "level" 18 20 22
+    vary "level" 6 7 8
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1722,7 +1722,7 @@ scenario "floor7-surf-turtle" {
 
 scenario "floor7-tide-crab" {
     seeds 1 40
-    vary "level" 16 18 20
+    vary "level" 6 7 8
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1740,7 +1740,7 @@ scenario "floor7-tide-crab" {
 
 scenario "floor7-tidepool-skate" {
     seeds 1 40
-    vary "level" 20 22 24
+    vary "level" 7 8 9
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1775,7 +1775,7 @@ scenario "field-floor7" {
     matrix "raid.briefing" "known" "stale" "unbriefed"
     vary "company" 1 3
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=20 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=7 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 500
@@ -1812,7 +1812,7 @@ scenario "boss-floor7" {
     matrix "raid.briefing" "known" "stale" "unbriefed"
     vary "company" 1 3
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=21 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=8 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 500
@@ -1828,7 +1828,7 @@ scenario "boss-floor7" {
 
 scenario "floor8-bark-viper" {
     seeds 1 40
-    vary "level" 21 23 25
+    vary "level" 7 8 9
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1846,7 +1846,7 @@ scenario "floor8-bark-viper" {
 
 scenario "floor8-black-crown-centipede" {
     seeds 1 40
-    vary "level" 23 25 27
+    vary "level" 8 9 10
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1864,7 +1864,7 @@ scenario "floor8-black-crown-centipede" {
 
 scenario "floor8-branch-ape" {
     seeds 1 40
-    vary "level" 19 21 23
+    vary "level" 7 8 9
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1882,7 +1882,7 @@ scenario "floor8-branch-ape" {
 
 scenario "floor8-bridge-mantis" {
     seeds 1 40
-    vary "level" 22 24 26
+    vary "level" 7 8 9
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1900,7 +1900,7 @@ scenario "floor8-bridge-mantis" {
 
 scenario "floor8-canopy-hornbill" {
     seeds 1 40
-    vary "level" 19 21 23
+    vary "level" 7 8 9
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1918,7 +1918,7 @@ scenario "floor8-canopy-hornbill" {
 
 scenario "floor8-green-tree-serpent" {
     seeds 1 40
-    vary "level" 19 21 23
+    vary "level" 7 8 9
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1936,7 +1936,7 @@ scenario "floor8-green-tree-serpent" {
 
 scenario "floor8-ironarm-ape" {
     seeds 1 40
-    vary "level" 22 24 26
+    vary "level" 7 8 9
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1954,7 +1954,7 @@ scenario "floor8-ironarm-ape" {
 
 scenario "floor8-red-faced-ape" {
     seeds 1 40
-    vary "level" 20 22 24
+    vary "level" 7 8 9
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1972,7 +1972,7 @@ scenario "floor8-red-faced-ape" {
 
 scenario "floor8-resin-beetle" {
     seeds 1 40
-    vary "level" 19 21 23
+    vary "level" 7 8 9
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -1990,7 +1990,7 @@ scenario "floor8-resin-beetle" {
 
 scenario "floor8-ringed-tree-serpent" {
     seeds 1 40
-    vary "level" 21 23 25
+    vary "level" 7 8 9
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2008,7 +2008,7 @@ scenario "floor8-ringed-tree-serpent" {
 
 scenario "floor8-root-turtle" {
     seeds 1 40
-    vary "level" 21 23 25
+    vary "level" 7 8 9
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2026,7 +2026,7 @@ scenario "floor8-root-turtle" {
 
 scenario "floor8-saw-wing-cicada" {
     seeds 1 40
-    vary "level" 20 22 24
+    vary "level" 7 8 9
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2044,7 +2044,7 @@ scenario "floor8-saw-wing-cicada" {
 
 scenario "floor8-silk-spool-spider" {
     seeds 1 40
-    vary "level" 23 25 27
+    vary "level" 8 9 10
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2079,7 +2079,7 @@ scenario "field-floor8" {
     matrix "raid.briefing" "known" "stale" "unbriefed"
     vary "company" 1 3
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=23 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=8 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 500
@@ -2116,7 +2116,7 @@ scenario "boss-floor8" {
     matrix "raid.briefing" "known" "stale" "unbriefed"
     vary "company" 1 3
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=24 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=9 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 500
@@ -2132,7 +2132,7 @@ scenario "boss-floor8" {
 
 scenario "floor9-ash-wing-wyvern" {
     seeds 1 40
-    vary "level" 24 26 28
+    vary "level" 8 9 10
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2150,7 +2150,7 @@ scenario "floor9-ash-wing-wyvern" {
 
 scenario "floor9-basalt-ram" {
     seeds 1 40
-    vary "level" 22 24 26
+    vary "level" 8 9 10
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2168,7 +2168,7 @@ scenario "floor9-basalt-ram" {
 
 scenario "floor9-basalt-web-spider" {
     seeds 1 40
-    vary "level" 26 28 30
+    vary "level" 9 10 11
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2186,7 +2186,7 @@ scenario "floor9-basalt-web-spider" {
 
 scenario "floor9-black-hound" {
     seeds 1 40
-    vary "level" 22 24 26
+    vary "level" 8 9 10
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2204,7 +2204,7 @@ scenario "floor9-black-hound" {
 
 scenario "floor9-blackrock-crawler" {
     seeds 1 40
-    vary "level" 22 24 26
+    vary "level" 8 9 10
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2222,7 +2222,7 @@ scenario "floor9-blackrock-crawler" {
 
 scenario "floor9-castle-hound" {
     seeds 1 40
-    vary "level" 25 27 29
+    vary "level" 8 9 10
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2240,7 +2240,7 @@ scenario "floor9-castle-hound" {
 
 scenario "floor9-crag-wyvern" {
     seeds 1 40
-    vary "level" 23 25 27
+    vary "level" 8 9 10
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2258,7 +2258,7 @@ scenario "floor9-crag-wyvern" {
 
 scenario "floor9-dark-elf-knight" {
     seeds 1 40
-    vary "level" 25 27 29
+    vary "level" 8 9 10
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2276,7 +2276,7 @@ scenario "floor9-dark-elf-knight" {
 
 scenario "floor9-dark-elf-lancer" {
     seeds 1 40
-    vary "level" 24 26 28
+    vary "level" 8 9 10
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2294,7 +2294,7 @@ scenario "floor9-dark-elf-lancer" {
 
 scenario "floor9-dark-elf-soldier" {
     seeds 1 40
-    vary "level" 22 24 26
+    vary "level" 8 9 10
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2312,7 +2312,7 @@ scenario "floor9-dark-elf-soldier" {
 
 scenario "floor9-iron-jaw-hound" {
     seeds 1 40
-    vary "level" 23 25 27
+    vary "level" 8 9 10
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2330,7 +2330,7 @@ scenario "floor9-iron-jaw-hound" {
 
 scenario "floor9-keep-door-bearer" {
     seeds 1 40
-    vary "level" 26 28 30
+    vary "level" 9 10 11
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2348,7 +2348,7 @@ scenario "floor9-keep-door-bearer" {
 
 scenario "floor9-ridge-vulture" {
     seeds 1 40
-    vary "level" 24 26 28
+    vary "level" 8 9 10
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2383,7 +2383,7 @@ scenario "field-floor9" {
     matrix "raid.briefing" "known" "stale" "unbriefed"
     vary "company" 1 3
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=26 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=9 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 500
@@ -2420,7 +2420,7 @@ scenario "boss-floor9" {
     matrix "raid.briefing" "known" "stale" "unbriefed"
     vary "company" 1 3
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=27 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=10 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 500
@@ -2436,7 +2436,7 @@ scenario "boss-floor9" {
 
 scenario "floor10-bamboo-bell-spider" {
     seeds 1 40
-    vary "level" 29 31 33
+    vary "level" 10 11 12
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2454,7 +2454,7 @@ scenario "floor10-bamboo-bell-spider" {
 
 scenario "floor10-bamboo-viper" {
     seeds 1 40
-    vary "level" 25 27 29
+    vary "level" 9 10 11
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2472,7 +2472,7 @@ scenario "floor10-bamboo-viper" {
 
 scenario "floor10-castle-ashigaru" {
     seeds 1 40
-    vary "level" 25 27 29
+    vary "level" 9 10 11
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2490,7 +2490,7 @@ scenario "floor10-castle-ashigaru" {
 
 scenario "floor10-castle-constrictor" {
     seeds 1 40
-    vary "level" 28 30 32
+    vary "level" 9 10 11
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2508,7 +2508,7 @@ scenario "floor10-castle-constrictor" {
 
 scenario "floor10-green-scale-snakefolk" {
     seeds 1 40
-    vary "level" 25 27 29
+    vary "level" 9 10 11
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2526,7 +2526,7 @@ scenario "floor10-green-scale-snakefolk" {
 
 scenario "floor10-hill-boar" {
     seeds 1 40
-    vary "level" 25 27 29
+    vary "level" 9 10 11
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2544,7 +2544,7 @@ scenario "floor10-hill-boar" {
 
 scenario "floor10-iron-mask-samurai" {
     seeds 1 40
-    vary "level" 28 30 32
+    vary "level" 9 10 11
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2562,7 +2562,7 @@ scenario "floor10-iron-mask-samurai" {
 
 scenario "floor10-razorback-boar" {
     seeds 1 40
-    vary "level" 27 29 31
+    vary "level" 9 10 11
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2580,7 +2580,7 @@ scenario "floor10-razorback-boar" {
 
 scenario "floor10-red-ring-serpent" {
     seeds 1 40
-    vary "level" 26 28 30
+    vary "level" 9 10 11
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2598,7 +2598,7 @@ scenario "floor10-red-ring-serpent" {
 
 scenario "floor10-red-stair-stoneguard" {
     seeds 1 40
-    vary "level" 29 31 33
+    vary "level" 10 11 12
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2616,7 +2616,7 @@ scenario "floor10-red-stair-stoneguard" {
 
 scenario "floor10-serpent-castle-duelist" {
     seeds 1 40
-    vary "level" 27 29 31
+    vary "level" 9 10 11
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2634,7 +2634,7 @@ scenario "floor10-serpent-castle-duelist" {
 
 scenario "floor10-snakefolk-spearman" {
     seeds 1 40
-    vary "level" 26 28 30
+    vary "level" 9 10 11
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2652,7 +2652,7 @@ scenario "floor10-snakefolk-spearman" {
 
 scenario "floor10-white-coil-sentinel" {
     seeds 1 40
-    vary "level" 28 30 32
+    vary "level" 9 10 11
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -2687,7 +2687,7 @@ scenario "field-floor10" {
     matrix "raid.briefing" "known" "stale" "unbriefed"
     vary "company" 1 3
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=29 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=10 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 500
@@ -2724,7 +2724,7 @@ scenario "boss-floor10" {
     matrix "raid.briefing" "known" "stale" "unbriefed"
     vary "company" 1 3
     side "raid" objective="kill" {
-        combatant "raider" species="human" doctrine="adventurer" level=30 leader=#true retreat-below=300 potion-below=400 {
+        combatant "raider" species="human" doctrine="adventurer" level=11 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 500

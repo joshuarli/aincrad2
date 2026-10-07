@@ -10,7 +10,7 @@ world {
     }
 
     monster "Warren Burrower" {
-        level 6
+        level 2
         col-min 125
         col-max 250
         drop "Burrower Hide" chance=700 quantity=5
@@ -61,7 +61,7 @@ battle {
         attribute "agility" 11
         attribute "endurance" 4
         attribute "perception" 8
-        attribute "experience" 6
+        attribute "experience" 5
         attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
         natural "burrower-claws"

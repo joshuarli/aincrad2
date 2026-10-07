@@ -68,7 +68,7 @@ impl TuningEvent {
 }
 
 #[derive(Clone, PartialEq, Eq, Debug)]
-struct OpenEpisode { activity:Activity, location:LocationId, observed_from:SimTime, xp:u32, col:u32 }
+struct OpenEpisode { activity:Activity, location:LocationId, observed_from:SimTime, xp:u64, col:u32 }
 
 // The clock cannot distinguish attaching after an instant fare was paid from
 // observing the activity's start. Only an observed start includes that payment.
@@ -316,7 +316,7 @@ impl World {
             self.tuning_episode_ended(player,&prior,EpisodeEnd::Interrupted);
         }
         let p=&self.players[player.index()];
-        let xp=u32::from(p.body.level-1)*u32::from(self.content.tuning.xp_per_level)+p.body.xp;
+        let xp=self.content.tuning.total_xp(p.body.level,p.body.xp);
         // A gate fare is paid before its instant activity starts, and belongs in
         // that activity's money change when the observer sees the whole episode.
         let fare=if matches!(capture,EpisodeCapture::Started)&&matches!(activity.action,Action::Travel {..})&&activity.started==activity.ends {u32::from(self.content.tuning.gate_fee)}else{0};
@@ -331,10 +331,10 @@ impl World {
     pub(crate) fn tuning_episode_ended(&mut self,player:PlayerId,activity:&Activity,end_reason:EpisodeEnd) {observer(|| {
         if self.tuning_trace.is_none() {return;}
         let p=&self.players[player.index()];
-        let total=u32::from(p.body.level-1)*u32::from(self.content.tuning.xp_per_level)+p.body.xp;
+        let total=self.content.tuning.total_xp(p.body.level,p.body.xp);
         let trace=self.tuning_trace.as_mut().expect("trace enabled");let prior=trace.open.remove(&player);
         if let Some(prior)=&prior {assert_eq!(prior.activity.id,activity.id,"observed actor episode must match completion");}
-        let (location,observed_from,xp,col)=prior.map_or((p.body.location,self.time,None,None),|row|(row.location,row.observed_from,Some(total.checked_sub(row.xp).expect("XP cannot decrease")),Some(i64::from(p.wallet)-i64::from(row.col))));
+        let (location,observed_from,xp,col)=prior.map_or((p.body.location,self.time,None,None),|row|(row.location,row.observed_from,Some(u32::try_from(total.checked_sub(row.xp).expect("XP cannot decrease")).expect("episode XP fits")),Some(i64::from(p.wallet)-i64::from(row.col))));
         trace.events.push(TuningEvent::Episode {player,episode:activity.id,action:activity.action.clone(),location,start:activity.started,observed_from,end:self.time,planned_end:activity.ends,end_reason,xp,col});
     })}
     pub(crate) fn tuning_current_episode_ended(&mut self,player:PlayerId,end_reason:EpisodeEnd) {
@@ -392,7 +392,7 @@ mod tests {
         let content=std::sync::Arc::make_mut(&mut plain.content);let condition=ConditionId(u16::try_from(content.conditions.len()).unwrap());
         content.conditions.push(a2_content::ConditionDef {id:condition,name:"passive-test-steadiness".into(),title:String::new(),slot:None,describe:String::new(),lasts_minutes:10,graded:false,modifiers:vec![a2_content::stats::ModifierDef {stat:a2_content::stats::Stat::Steadiness,kind:a2_content::stats::ModifierKind::Flat,amount:60,per_level:false}],in_a_fight:None,then:None});content.resolve_runtime().unwrap();
         let mut traced=plain.clone();traced.enable_tuning_trace();
-        for world in [&mut plain,&mut traced] {world.apply_condition(player,condition,1);world.time=SimTime(10);world.end_condition(player,condition,SimTime(10));world.gain_xp(player,2*u32::from(world.content.tuning.xp_per_level));world.ease_nerve(player,100);}
+        for world in [&mut plain,&mut traced] {world.apply_condition(player,condition,1);world.time=SimTime(10);world.end_condition(player,condition,SimTime(10));world.gain_xp(player,2*u32::from(world.content.tuning.xp_first_level));world.ease_nerve(player,100);}
         assert_eq!(plain.snapshot(),traced.snapshot());assert_eq!(plain.hash(),traced.hash());
         let states:Vec<_>=traced.take_tuning_trace().into_iter().filter(|event|matches!(event,TuningEvent::NerveState {player:PlayerId(0),..})).collect();
         assert!(matches!(states[0],TuningEvent::NerveState {band:3,..}));assert!(states.iter().any(|event|matches!(event,TuningEvent::NerveState {time:SimTime(0),band:0,..})));

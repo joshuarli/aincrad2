@@ -8,8 +8,8 @@ pack "world"
 location "Frieven" {
     kind "town"
     safe #true
-    level-min 21
-    level-max 21
+    level-min 8
+    level-max 8
     inn-price 671
     encounters-per-hour 0
     spawn-pool 0
@@ -23,8 +23,8 @@ location "Frieven" {
 location "Sluve" {
     kind "village"
     safe #true
-    level-min 21
-    level-max 21
+    level-min 8
+    level-max 8
     inn-price 671
     encounters-per-hour 0
     spawn-pool 0
@@ -38,8 +38,8 @@ location "Sluve" {
 location "Canopy Road" {
     kind "field"
     safe #false
-    level-min 21
-    level-max 23
+    level-min 8
+    level-max 8
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -51,8 +51,8 @@ location "Canopy Road" {
 location "Bridge Grove" {
     kind "field"
     safe #false
-    level-min 21
-    level-max 24
+    level-min 8
+    level-max 8
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -64,8 +64,8 @@ location "Bridge Grove" {
 location "Flooded Roots" {
     kind "field"
     safe #false
-    level-min 21
-    level-max 24
+    level-min 8
+    level-max 8
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -77,8 +77,8 @@ location "Flooded Roots" {
 location "Resin Glade" {
     kind "field"
     safe #false
-    level-min 21
-    level-max 25
+    level-min 8
+    level-max 9
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -90,8 +90,8 @@ location "Resin Glade" {
 location "Hollow Trunk" {
     kind "field"
     safe #false
-    level-min 21
-    level-max 25
+    level-min 8
+    level-max 9
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
@@ -103,8 +103,8 @@ location "Hollow Trunk" {
 location "High Nest" {
     kind "field"
     safe #false
-    level-min 23
-    level-max 24
+    level-min 8
+    level-max 8
     hidden #false
     inn-price 0
     encounters-per-hour 1
@@ -117,8 +117,8 @@ location "High Nest" {
 location "Black Crown Tree" {
     kind "labyrinth"
     safe #false
-    level-min 21
-    level-max 25
+    level-min 8
+    level-max 9
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -130,8 +130,8 @@ location "Black Crown Tree" {
 location "Black Crown Tree Level 2" {
     kind "labyrinth"
     safe #false
-    level-min 21
-    level-max 25
+    level-min 8
+    level-max 9
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -143,8 +143,8 @@ location "Black Crown Tree Level 2" {
 location "Black Crown Tree Level 3" {
     kind "labyrinth"
     safe #false
-    level-min 21
-    level-max 26
+    level-min 8
+    level-max 9
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -156,8 +156,8 @@ location "Black Crown Tree Level 3" {
 location "Black Crown Tree Level 4" {
     kind "labyrinth"
     safe #false
-    level-min 21
-    level-max 26
+    level-min 8
+    level-max 9
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -169,8 +169,8 @@ location "Black Crown Tree Level 4" {
 location "Black Crown Tree Level 5" {
     kind "labyrinth"
     safe #false
-    level-min 21
-    level-max 26
+    level-min 8
+    level-max 9
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -182,8 +182,8 @@ location "Black Crown Tree Level 5" {
 location "Black Crown Tree Level 6" {
     kind "labyrinth"
     safe #false
-    level-min 23
-    level-max 26
+    level-min 8
+    level-max 9
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -195,8 +195,8 @@ location "Black Crown Tree Level 6" {
 location "Crown Heart" {
     kind "boss"
     safe #false
-    level-min 24
-    level-max 24
+    level-min 8
+    level-max 8
     inn-price 0
     encounters-per-hour 0
     spawn-pool 0

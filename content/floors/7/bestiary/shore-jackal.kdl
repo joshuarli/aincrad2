@@ -3,7 +3,7 @@
 
 world {
     monster "Shore Jackal" {
-        level 18
+        level 7
         col-min 4370
         col-max 5470
         drop "Red-Dune Hide" chance=260 quantity=5
@@ -62,7 +62,7 @@ battle {
         attribute "agility" 7
         attribute "endurance" 11
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 25
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         natural "shore-jackal-weapon-1"

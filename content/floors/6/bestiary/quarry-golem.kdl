@@ -3,7 +3,7 @@
 
 world {
     monster "Quarry Golem" {
-        level 17
+        level 6
         col-min 2800
         col-max 3900
         drop "Golem Chiselstone" chance=260 quantity=5
@@ -72,7 +72,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 12
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 21
         attribute "will" 10
         gauges "blood" "stamina" "shock" "poise"
         natural "quarry-golem-weapon-1"

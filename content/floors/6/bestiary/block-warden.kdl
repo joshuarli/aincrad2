@@ -3,7 +3,7 @@
 
 world {
     monster "Block Warden" {
-        level 20
+        level 7
         col-min 2800
         col-max 3900
         drop "Warden Joint Pin" chance=260 quantity=5
@@ -52,7 +52,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 8
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 25
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         carries "block-warden-weapon-1"

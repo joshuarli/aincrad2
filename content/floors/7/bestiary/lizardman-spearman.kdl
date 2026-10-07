@@ -3,7 +3,7 @@
 
 world {
     monster "Lizardman Spearman" {
-        level 19
+        level 7
         col-min 4460
         col-max 5860
         drop "Lizardman Scale" chance=560 quantity=5
@@ -52,7 +52,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 8
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 25
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         carries "lizardman-spearman-weapon-1"

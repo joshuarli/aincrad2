@@ -3,7 +3,7 @@
 
 world {
     monster "Dust Skeleton" {
-        level 12
+        level 5
         col-min 1835
         col-max 2985
         drop "Grave Bone" chance=560 quantity=5
@@ -57,7 +57,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 8
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 17
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         carries "dust-skeleton-weapon-1"

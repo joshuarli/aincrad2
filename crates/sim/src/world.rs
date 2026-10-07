@@ -156,7 +156,7 @@ impl World {
             // Where an authored person stands on an axis is written; every other axis keeps what was drawn for it.
             if let Some(member)=authored {traits.extend(member.temperament.iter().copied());}
             let sheet=given.iter().find(|(who,_)|*who==id).map_or_else(||authored.map_or_else(||crate::sheet::generate(&self.content,self.seed,id),|member|member.sheet.clone()),|(_,sheet)|sheet.clone());
-            let hp=u32::from(self.content.tuning.hp_base)+u32::from(self.content.tuning.hp_per_level);
+            let hp=self.content.tuning.hp_at_level(1);
             let name=authored.map_or(names[raw as usize],|member|member.handle);
             let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:*id,value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:a2_base::FixedVec::new(),intention:None,recent_shock:None,unproductive_training:Vec::new()};
             self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,group:None,party:None,raid:None,expedition:None,wallet:population.wallet,

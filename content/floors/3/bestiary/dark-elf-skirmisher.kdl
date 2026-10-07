@@ -3,7 +3,7 @@
 
 world {
     monster "Dark Elf Skirmisher" {
-        level 16
+        level 4
         col-min 800
         col-max 1250
         drop "Elf-Tempered Rivet" chance=300 quantity=5
@@ -56,7 +56,7 @@ battle {
         attribute "agility" 15
         attribute "endurance" 8
         attribute "perception" 13
-        attribute "experience" 16
+        attribute "experience" 13
         attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
         carries "dark-elf-skirmisher-knife"

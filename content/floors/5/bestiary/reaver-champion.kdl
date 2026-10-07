@@ -3,7 +3,7 @@
 
 world {
     monster "Reaver Champion" {
-        level 17
+        level 6
         col-min 1865
         col-max 3115
         drop "Old Bronze Clasp" chance=560 quantity=5
@@ -57,7 +57,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 8
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 21
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         carries "reaver-champion-weapon-1"

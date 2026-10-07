@@ -3,7 +3,7 @@
 
 world {
     monster "Black Crown Centipede" {
-        level 25
+        level 9
         col-min 7025
         col-max 8575
         drop "Canopy Feather" chance=260 quantity=5
@@ -68,7 +68,7 @@ battle {
         attribute "agility" 13
         attribute "endurance" 12
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 33
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
         natural "black-crown-centipede-weapon-1"

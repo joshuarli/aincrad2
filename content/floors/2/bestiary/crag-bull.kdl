@@ -3,7 +3,7 @@
 
 world {
     monster "Crag Bull" {
-        level 14
+        level 4
         col-min 600
         col-max 800
         drop "Ox Horn" chance=500 quantity=5
@@ -78,7 +78,7 @@ battle {
         attribute "agility" 7
         attribute "endurance" 13
         attribute "perception" 8
-        attribute "experience" 14
+        attribute "experience" 13
         attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
         natural "crag-bull-horns"

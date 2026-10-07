@@ -3,7 +3,7 @@
 
 world {
     monster "White-Coil Sentinel" {
-        level 30
+        level 10
         col-min 17465
         col-max 18915
         drop "White-Coil Fang" chance=560 quantity=5
@@ -57,7 +57,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 8
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 37
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         carries "white-coil-sentinel-weapon-1"

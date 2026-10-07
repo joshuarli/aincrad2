@@ -3,7 +3,7 @@
 
 world {
     monster "Mudjaw Crocodile" {
-        level 21
+        level 7
         col-min 4430
         col-max 5730
         drop "Crocodile Tooth" chance=260 quantity=5
@@ -73,7 +73,7 @@ battle {
         attribute "agility" 16
         attribute "endurance" 11
         attribute "perception" 14
-        attribute "experience" 20
+        attribute "experience" 25
         attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
         natural "mudjaw-crocodile-weapon-1"

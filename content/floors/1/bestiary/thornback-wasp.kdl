@@ -10,7 +10,7 @@ world {
     }
 
     monster "Thornback Wasp" {
-        level 6
+        level 2
         col-min 120
         col-max 240
         drop "Wolf Fang" chance=500 quantity=5
@@ -92,7 +92,7 @@ battle {
         attribute "agility" 13
         attribute "endurance" 2
         attribute "perception" 11
-        attribute "experience" 6
+        attribute "experience" 5
         attribute "will" 6
         gauges "blood" "stamina" "shock" "poise"
         natural "wasp-stinger"

@@ -3,7 +3,7 @@
 
 world {
     monster "Saw-Wing Cicada" {
-        level 22
+        level 8
         col-min 6935
         col-max 8185
         drop "Resin Shell" chance=560 quantity=5
@@ -73,7 +73,7 @@ battle {
         attribute "agility" 9
         attribute "endurance" 12
         attribute "perception" 13
-        attribute "experience" 20
+        attribute "experience" 29
         attribute "will" 10
         gauges "blood" "stamina" "shock" "poise"
         natural "saw-wing-cicada-weapon-1"

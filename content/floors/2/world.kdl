@@ -8,8 +8,8 @@ pack "world"
 location "Urbus" {
     kind "town"
     safe #true
-    level-min 9
-    level-max 9
+    level-min 3
+    level-max 3
     inn-price 40
     encounters-per-hour 0
     spawn-pool 0
@@ -23,8 +23,8 @@ location "Urbus" {
 location "Taran" {
     kind "village"
     safe #true
-    level-min 9
-    level-max 9
+    level-min 3
+    level-max 3
     inn-price 40
     encounters-per-hour 0
     spawn-pool 0
@@ -38,8 +38,8 @@ location "Taran" {
 location "South Pasture" {
     kind "field"
     safe #false
-    level-min 9
-    level-max 12
+    level-min 3
+    level-max 3
     inn-price 0
     encounters-per-hour 3
     spawn-pool 10
@@ -51,8 +51,8 @@ location "South Pasture" {
 location "Windcut Shelf" {
     kind "field"
     safe #false
-    level-min 10
-    level-max 13
+    level-min 3
+    level-max 4
     inn-price 0
     encounters-per-hour 3
     spawn-pool 10
@@ -64,8 +64,8 @@ location "Windcut Shelf" {
 location "Redstone Gully" {
     kind "field"
     safe #false
-    level-min 11
-    level-max 14
+    level-min 3
+    level-max 4
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -77,8 +77,8 @@ location "Redstone Gully" {
 location "North Table" {
     kind "field"
     safe #false
-    level-min 12
-    level-max 15
+    level-min 3
+    level-max 4
     inn-price 0
     encounters-per-hour 3
     spawn-pool 10
@@ -90,8 +90,8 @@ location "North Table" {
 location "Hornet Cave" {
     kind "field"
     safe #false
-    level-min 12
-    level-max 15
+    level-min 3
+    level-max 4
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -103,8 +103,8 @@ location "Hornet Cave" {
 location "Bullbous Den" {
     kind "field"
     safe #false
-    level-min 10
-    level-max 15
+    level-min 3
+    level-max 4
     hidden #true
     inn-price 0
     encounters-per-hour 2
@@ -117,8 +117,8 @@ location "Bullbous Den" {
 location "Lapis Labyrinth" {
     kind "labyrinth"
     safe #false
-    level-min 12
-    level-max 14
+    level-min 3
+    level-max 4
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -130,8 +130,8 @@ location "Lapis Labyrinth" {
 location "Blue Ramp Approach" {
     kind "labyrinth"
     safe #false
-    level-min 12
-    level-max 15
+    level-min 3
+    level-max 4
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -143,8 +143,8 @@ location "Blue Ramp Approach" {
 location "Horned Gallery" {
     kind "labyrinth"
     safe #false
-    level-min 13
-    level-max 15
+    level-min 4
+    level-max 4
     inn-price 0
     encounters-per-hour 3
     spawn-pool 4
@@ -156,8 +156,8 @@ location "Horned Gallery" {
 location "Wind Shaft Stairs" {
     kind "labyrinth"
     safe #false
-    level-min 14
-    level-max 16
+    level-min 4
+    level-max 4
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -169,8 +169,8 @@ location "Wind Shaft Stairs" {
 location "Ring Court" {
     kind "labyrinth"
     safe #false
-    level-min 13
-    level-max 16
+    level-min 4
+    level-max 4
     inn-price 0
     encounters-per-hour 3
     spawn-pool 4
@@ -182,8 +182,8 @@ location "Ring Court" {
 location "Throne Approach" {
     kind "labyrinth"
     safe #false
-    level-min 14
-    level-max 16
+    level-min 4
+    level-max 4
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -195,8 +195,8 @@ location "Throne Approach" {
 location "Taurus Throne" {
     kind "boss"
     safe #false
-    level-min 15
-    level-max 15
+    level-min 4
+    level-max 4
     inn-price 0
     encounters-per-hour 0
     spawn-pool 0

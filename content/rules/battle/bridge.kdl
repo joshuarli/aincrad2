@@ -5,8 +5,8 @@ pack "battle"
 // How a person of the world becomes a combatant, and what a fight leaves on them.
 bridge {
     player species="human" doctrine="adventurer"
-    // A level is a point of experience; the rest of a person is what they arrived with.
-    attribute "experience" base=1 per-level=1000
+    // A world level adds four points of combat experience; body attributes come from the person.
+    attribute "experience" base=1 per-level=4000
     // The world's combat skill is proficiency with whatever is in hand.
     proficiency 1000
     // What a kind of weapon teaches by being used: slowly, and less the more is known.

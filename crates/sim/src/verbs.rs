@@ -495,10 +495,10 @@ impl World {
             let member=prior.id;let p=&self.players[member.index()];
             let hp=mul_div(i64::from(p.body.hp),1000,i64::from(p.body.hp_max));
             if p.is_alive()&&p.episode_damage>0&&hp<i64::from(self.content.tuning.narrow_survival_hp_threshold) {self.own_shock(member,ChronicleName::NearDeath,i32::try_from(hp).expect("HP fraction fits"));self.apply_drift(member,DriftName::NarrowSurvival);self.strain(member,a2_content::stats::StressCauseName::NearDeath);}
-            let p=&mut self.players[member.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);let p=&self.players[member.index()];let unit=u32::from(self.content.tuning.xp_per_level);let total_before=u32::from(prior.level-1)*unit+prior.xp;let total_after=u32::from(p.body.level-1)*unit+p.body.xp;
+            let p=&mut self.players[member.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);let p=&self.players[member.index()];let total_before=self.content.tuning.total_xp(prior.level,prior.xp);let total_after=self.content.tuning.total_xp(p.body.level,p.body.xp);
             let loot=p.inventory.iter().filter_map(|(&kind,&quantity)|{let gain=quantity.saturating_sub(prior.inventory.binary_search_by_key(&kind,|(kind,_)|*kind).map_or(0,|index|prior.inventory[index].1));(gain>0).then_some(InventoryEntry {item:None,kind,qty:gain,plus:0,durability:0,grade:0})}).chain(p.making.taken.iter().map(|&(kind,qty)|InventoryEntry {item:None,kind,qty,plus:0,durability:0,grade:0})).collect();
             let learned=p.beliefs.iter().filter(|b|prior.beliefs.binary_search(&(b.key,b.value)).is_err()).map(|b|self.belief_status(b)).collect();
-            let outcome=ActionOutcome {action:activity.action.clone(),minutes,encounters_won:wins,damage_taken:p.episode_damage,remedies_used:p.episode_remedies,col:i32::try_from(i64::from(p.wallet)-i64::from(prior.col)-i64::from(fare)).expect("wallet difference fits"),xp:total_after.saturating_sub(total_before),loot,learned,events:self.chronicle[prior.event_start..].iter().filter(|event|event.actors.contains(&member)&&!self.truth_diagnostic(event.kind)).map(|event|self.content.chronicle_kinds[event.kind.index()].name.clone()).collect()};
+            let outcome=ActionOutcome {action:activity.action.clone(),minutes,encounters_won:wins,damage_taken:p.episode_damage,remedies_used:p.episode_remedies,col:i32::try_from(i64::from(p.wallet)-i64::from(prior.col)-i64::from(fare)).expect("wallet difference fits"),xp:u32::try_from(total_after.checked_sub(total_before).expect("XP cannot decrease")).expect("episode XP fits"),loot,learned,events:self.chronicle[prior.event_start..].iter().filter(|event|event.actors.contains(&member)&&!self.truth_diagnostic(event.kind)).map(|event|self.content.chronicle_kinds[event.kind.index()].name.clone()).collect()};
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             self.tuning_current_episode_ended(member,EpisodeEnd::Completed);
             self.players[member.index()].activity=None;self.tuning_activity_state(member);self.tuning_nerve_state(member);
@@ -523,7 +523,31 @@ impl World {
     /// finds it and `share` permille of what an explorer's chance would be. Returns the
     /// places it led to whose way this person did not know.
     pub(crate) fn search_ways(&mut self,id:PlayerId,episode:EpisodeId,tag:RngTag,reach:u16,share:i64)->Vec<LocationId>{let mut found=Vec::new();let location=self.players[id.index()].body.location;let edges:Vec<_>=self.content.edges.iter().filter(|e|e.hidden&&(e.from==location||e.to==location)&&self.edge_open(e)).cloned().collect();for edge in edges {let target=if edge.from==location{edge.to}else{edge.from};let difficulty=edge.difficulty.max(self.content.locations[target.index()].difficulty);let chance=i32::from(reach)+1000-i32::from(difficulty);let chance=Permille::new(if share==1000 {chance} else {i32::try_from(mul_div(i64::from(chance.max(0)),share,1000).min(1000)).expect("clamped")});if self.chance(match tag {RngTag::Encounter=>DrawKind::Route,RngTag::Forage=>DrawKind::ForageRoute,_=>panic!("unsupported route search stream")},id,u64::from(id.0),u64::from(episode.0)+u64::from(edge.id.0),Odds::roll(chance)).happened(){if !self.knows_route(id,location,target) {found.push(target);}self.discover(id,target);self.chart_way(id,&edge);}}found}
-    pub(crate) fn gain_xp(&mut self,id:PlayerId,xp:u32)->u32{let xp=u32::try_from(mul_div(i64::from(xp),self.rate(id,Stat::XpGain),1000)).expect("xp fits");let p=&mut self.players[id.index()];let level_before=p.body.level;p.body.xp=p.body.xp.checked_add(xp).expect("xp overflow");let unit=u32::from(self.content.tuning.xp_per_level);assert!(unit>0,"playable content must define XP per level");while p.body.xp>=unit {p.body.xp-=unit;p.body.level=p.body.level.checked_add(1).expect("level overflow");let before=p.body.hp_max;p.body.hp_max=u32::from(self.content.tuning.hp_base)+u32::from(self.content.tuning.hp_per_level)*u32::from(p.body.level);p.body.hp+=p.body.hp_max-before;}let level_after=p.body.level;if self.tuning_trace.is_some() {self.tuning_event(TuningEvent::XpGain {time:self.time,player:id,location:self.players[id.index()].body.location,xp,level_before,level_after});self.tuning_nerve_state(id);}xp}
+    // Awards are scaled once, then spent against the cost of each crossed level. The
+    // wide intermediate also permits an award larger than the remaining XP slot.
+    pub(crate) fn gain_xp(&mut self,id:PlayerId,xp:u32)->u32 {
+        let xp=u32::try_from(mul_div(i64::from(xp),self.rate(id,Stat::XpGain),1000)).expect("xp fits");
+        let tuning=&self.content.tuning;
+        let p=&mut self.players[id.index()];
+        let level_before=p.body.level;
+        let mut remaining=u64::from(p.body.xp)+u64::from(xp);
+        loop {
+            let cost=u64::from(tuning.xp_to_next(p.body.level));
+            if remaining<cost {break;}
+            remaining-=cost;
+            p.body.level=p.body.level.checked_add(1).expect("level overflow");
+            let before=p.body.hp_max;
+            p.body.hp_max=tuning.hp_at_level(p.body.level);
+            p.body.hp=p.body.hp.checked_add(p.body.hp_max.checked_sub(before).expect("maximum HP cannot decrease on level gain")).expect("HP fits");
+        }
+        p.body.xp=u32::try_from(remaining).expect("remainder XP fits");
+        let level_after=p.body.level;
+        if self.tuning_trace.is_some() {
+            self.tuning_event(TuningEvent::XpGain {time:self.time,player:id,location:self.players[id.index()].body.location,xp,level_before,level_after});
+            self.tuning_nerve_state(id);
+        }
+        xp
+    }
     pub(crate) fn apply_drift(&mut self,id:PlayerId,name:DriftName){if let Some(rule)=self.content.runtime.drift(name).map(|kind|&self.content.drift[kind.index()]){for &(trait_id,delta) in &rule.changes {let drift=self.players[id.index()].pending_drift.entry(trait_id).or_default();*drift=drift.saturating_add(delta);}}}
     pub(crate) fn own_shock(&mut self,id:PlayerId,name:ChronicleName,value:i32) {
         let causes=if name==ChronicleName::NearDeath {self.players[id.index()].activity.as_ref().and_then(|activity|activity.attribution.harm).into_iter().map(|event|Reason {reference:ReasonRef::Event(event),weight:1000}).collect()}else{Vec::new()};
@@ -627,6 +651,29 @@ mod tests {
             ordinary.rest(&[player],recovered);
             assert_eq!((world.players[player.index()].body.hp,world.players[player.index()].body.fatigue),(ordinary.players[player.index()].body.hp,ordinary.players[player.index()].body.fatigue));
         }
+    }
+
+    #[test]
+    fn progression_episode_receipts_and_passive_trace_conserve_nonlinear_xp() {
+        let content=crate::tests::fixture();
+        let mut plain=World::new(&content,&a2_battle::BattlePack::default(),7);
+        let mut traced=plain.clone();
+        traced.enable_tuning_trace();
+        for world in [&mut plain,&mut traced] {
+            assert!(world.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());
+            let p=&world.players[0];
+            let before=EpisodeBefore {id:PlayerId(0),event_start:world.chronicle.len(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()};
+            world.gain_xp(PlayerId(0),3500);
+            world.time=SimTime(60);
+            let activity=world.players[0].activity.clone().unwrap();
+            world.finish_episode(PlayerId(0),activity,60,0,vec![before]);
+            assert_eq!(world.players[0].last_outcome.as_ref().unwrap().xp,3500);
+            assert_eq!((world.players[0].body.level,world.players[0].body.xp),(4,28));
+        }
+        assert_eq!(plain.hash(),traced.hash());
+        let events=traced.finish_tuning_trace();
+        assert!(events.iter().any(|event|matches!(event,TuningEvent::Episode {player:PlayerId(0),xp:Some(3500),..})));
+        assert!(events.iter().any(|event|matches!(event,TuningEvent::XpGain {xp:3500,level_before:1,level_after:4,..})));
     }
 
     #[test]

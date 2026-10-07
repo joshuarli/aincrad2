@@ -16,9 +16,9 @@ world {
         sentinel "White-Coil Sentinel"
         reward "White Coil Crest Spear"
         recommended-power 3500
-        xp 3000
+        xp 1150
         col 46080
-        raid-min-level 29
+        raid-min-level 10
         raid-min-size 1
         phase 1 below-hp=1000 pattern="Forge Door" hp=1056
         phase 2 below-hp=450 pattern="Crest and Spear" hp=864
@@ -136,7 +136,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 18
         attribute "perception" 13
-        attribute "experience" 20
+        attribute "experience" 37
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
         scale "vitality" 833

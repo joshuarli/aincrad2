@@ -8,8 +8,8 @@ pack "world"
 location "Rovia" {
     kind "town"
     safe #true
-    level-min 9
-    level-max 9
+    level-min 4
+    level-max 4
     inn-price 102
     encounters-per-hour 0
     spawn-pool 0
@@ -23,8 +23,8 @@ location "Rovia" {
 location "Usco" {
     kind "village"
     safe #true
-    level-min 9
-    level-max 9
+    level-min 4
+    level-max 4
     inn-price 102
     encounters-per-hour 0
     spawn-pool 0
@@ -38,8 +38,8 @@ location "Usco" {
 location "Canal Reach" {
     kind "field"
     safe #false
-    level-min 9
-    level-max 12
+    level-min 4
+    level-max 4
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -51,8 +51,8 @@ location "Canal Reach" {
 location "Caldera Lake" {
     kind "field"
     safe #false
-    level-min 10
-    level-max 14
+    level-min 4
+    level-max 5
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -64,8 +64,8 @@ location "Caldera Lake" {
 location "Reed Marsh" {
     kind "field"
     safe #false
-    level-min 9
-    level-max 14
+    level-min 4
+    level-max 5
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -77,8 +77,8 @@ location "Reed Marsh" {
 location "Drowned Orchard" {
     kind "field"
     safe #false
-    level-min 11
-    level-max 14
+    level-min 4
+    level-max 5
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -90,8 +90,8 @@ location "Drowned Orchard" {
 location "Crab-Pot Grotto" {
     kind "field"
     safe #false
-    level-min 10
-    level-max 14
+    level-min 4
+    level-max 5
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
@@ -103,8 +103,8 @@ location "Crab-Pot Grotto" {
 location "Sunken Chapel" {
     kind "field"
     safe #false
-    level-min 11
-    level-max 14
+    level-min 4
+    level-max 5
     hidden #false
     inn-price 0
     encounters-per-hour 1
@@ -117,8 +117,8 @@ location "Sunken Chapel" {
 location "Floodgate Labyrinth" {
     kind "labyrinth"
     safe #false
-    level-min 10
-    level-max 14
+    level-min 4
+    level-max 5
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -130,8 +130,8 @@ location "Floodgate Labyrinth" {
 location "Floodgate Labyrinth Level 2" {
     kind "labyrinth"
     safe #false
-    level-min 11
-    level-max 14
+    level-min 4
+    level-max 5
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -143,8 +143,8 @@ location "Floodgate Labyrinth Level 2" {
 location "Floodgate Labyrinth Level 3" {
     kind "labyrinth"
     safe #false
-    level-min 9
-    level-max 14
+    level-min 4
+    level-max 5
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -156,8 +156,8 @@ location "Floodgate Labyrinth Level 3" {
 location "Floodgate Labyrinth Level 4" {
     kind "labyrinth"
     safe #false
-    level-min 10
-    level-max 14
+    level-min 4
+    level-max 5
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -169,8 +169,8 @@ location "Floodgate Labyrinth Level 4" {
 location "Floodgate Labyrinth Level 5" {
     kind "labyrinth"
     safe #false
-    level-min 11
-    level-max 14
+    level-min 4
+    level-max 5
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -182,8 +182,8 @@ location "Floodgate Labyrinth Level 5" {
 location "Floodgate Labyrinth Level 6" {
     kind "labyrinth"
     safe #false
-    level-min 12
-    level-max 14
+    level-min 4
+    level-max 5
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -195,8 +195,8 @@ location "Floodgate Labyrinth Level 6" {
 location "Hippocampus Basin" {
     kind "boss"
     safe #false
-    level-min 12
-    level-max 12
+    level-min 4
+    level-max 4
     inn-price 0
     encounters-per-hour 0
     spawn-pool 0

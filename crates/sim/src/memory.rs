@@ -429,7 +429,7 @@ fn content_backing(content: &Content) -> u64 {
 
 fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
     let a2_content::TuningDef {
-        hp_base: _, hp_per_level: _, xp_per_level: _, fled_xp_share: _,
+        hp_base: _, hp_per_level: _, xp_first_level: _, xp_growth: _, encounter_xp: _, fled_xp_share: _,
         discovery_xp: _, xp_danger, party_xp,
         hunt_fatigue: _, explore_fatigue: _, travel_fatigue: _, fatigue_penalty_at: _,
         rest_fatigue_per_hour: _, rest_full_hp_minutes: _, explore_minutes: _, repair_minutes: _,

@@ -8,8 +8,8 @@ pack "world"
 location "Karluin" {
     kind "town"
     safe #true
-    level-min 12
-    level-max 12
+    level-min 5
+    level-max 5
     inn-price 164
     encounters-per-hour 0
     spawn-pool 0
@@ -23,8 +23,8 @@ location "Karluin" {
 location "Shiyaya" {
     kind "village"
     safe #true
-    level-min 12
-    level-max 12
+    level-min 5
+    level-max 5
     inn-price 164
     encounters-per-hour 0
     spawn-pool 0
@@ -38,8 +38,8 @@ location "Shiyaya" {
 location "Ash Hills" {
     kind "field"
     safe #false
-    level-min 12
-    level-max 15
+    level-min 5
+    level-max 5
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -51,8 +51,8 @@ location "Ash Hills" {
 location "Broken Forum" {
     kind "field"
     safe #false
-    level-min 12
-    level-max 16
+    level-min 5
+    level-max 6
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -64,8 +64,8 @@ location "Broken Forum" {
 location "Dry Wash" {
     kind "field"
     safe #false
-    level-min 13
-    level-max 17
+    level-min 5
+    level-max 6
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -77,8 +77,8 @@ location "Dry Wash" {
 location "Grave Field" {
     kind "field"
     safe #false
-    level-min 12
-    level-max 17
+    level-min 5
+    level-max 6
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -90,8 +90,8 @@ location "Grave Field" {
 location "Lower Catacombs" {
     kind "field"
     safe #false
-    level-min 12
-    level-max 17
+    level-min 5
+    level-max 6
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
@@ -103,8 +103,8 @@ location "Lower Catacombs" {
 location "Sealed Ossuary" {
     kind "field"
     safe #false
-    level-min 13
-    level-max 17
+    level-min 5
+    level-max 6
     hidden #false
     inn-price 0
     encounters-per-hour 1
@@ -117,8 +117,8 @@ location "Sealed Ossuary" {
 location "Colossus Labyrinth" {
     kind "labyrinth"
     safe #false
-    level-min 12
-    level-max 17
+    level-min 5
+    level-max 6
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -130,8 +130,8 @@ location "Colossus Labyrinth" {
 location "Colossus Labyrinth Level 2" {
     kind "labyrinth"
     safe #false
-    level-min 13
-    level-max 17
+    level-min 5
+    level-max 6
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -143,8 +143,8 @@ location "Colossus Labyrinth Level 2" {
 location "Colossus Labyrinth Level 3" {
     kind "labyrinth"
     safe #false
-    level-min 12
-    level-max 17
+    level-min 5
+    level-max 6
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -156,8 +156,8 @@ location "Colossus Labyrinth Level 3" {
 location "Colossus Labyrinth Level 4" {
     kind "labyrinth"
     safe #false
-    level-min 15
-    level-max 17
+    level-min 5
+    level-max 6
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -169,8 +169,8 @@ location "Colossus Labyrinth Level 4" {
 location "Colossus Labyrinth Level 5" {
     kind "labyrinth"
     safe #false
-    level-min 15
-    level-max 17
+    level-min 5
+    level-max 6
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -182,8 +182,8 @@ location "Colossus Labyrinth Level 5" {
 location "Colossus Labyrinth Level 6" {
     kind "labyrinth"
     safe #false
-    level-min 15
-    level-max 17
+    level-min 5
+    level-max 6
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -195,8 +195,8 @@ location "Colossus Labyrinth Level 6" {
 location "Vacant Court" {
     kind "boss"
     safe #false
-    level-min 15
-    level-max 15
+    level-min 5
+    level-max 5
     inn-price 0
     encounters-per-hour 0
     spawn-pool 0

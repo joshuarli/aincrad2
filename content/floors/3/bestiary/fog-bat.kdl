@@ -3,7 +3,7 @@
 
 world {
     monster "Fog Bat" {
-        level 13
+        level 4
         col-min 640
         col-max 1000
         drop "Glassweb Silk" chance=550 quantity=5

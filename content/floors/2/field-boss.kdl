@@ -16,9 +16,9 @@ world {
         sentinel "Taurus Ironguard"
         reward "Bullbous Horn Maul"
         recommended-power 600
-        xp 3000
+        xp 500
         col 14400
-        raid-min-level 6
+        raid-min-level 3
         raid-min-size 1
         phase 1 below-hp=1000 pattern="Pawing the Dust" hp=330
         phase 2 below-hp=450 pattern="Hook and Guard" hp=270
@@ -148,7 +148,7 @@ battle {
         attribute "agility" 9
         attribute "endurance" 16
         attribute "perception" 10
-        attribute "experience" 15
+        attribute "experience" 9
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise" "rage"
         scale "vitality" 833

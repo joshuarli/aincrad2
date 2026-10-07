@@ -3,7 +3,7 @@
 
 world {
     monster "Brood Spider" {
-        level 15
+        level 4
         col-min 640
         col-max 1000
         drop "Glassweb Silk" chance=550 quantity=5
@@ -67,7 +67,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 4
         attribute "perception" 9
-        attribute "experience" 15
+        attribute "experience" 13
         attribute "will" 4
         gauges "blood" "stamina" "shock" "poise"
         natural "brood-spider-fangs"

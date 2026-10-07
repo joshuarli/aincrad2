@@ -6,7 +6,7 @@
 
 scenario "floor1-frenzy-boar" determinism=#true {
     seeds 1 400
-    vary "level" 1 2 3 4
+    vary "level" 1 2
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -23,7 +23,7 @@ scenario "floor1-frenzy-boar" determinism=#true {
 
 scenario "floor1-frenzy-boar-pair" {
     seeds 1 400
-    vary "level" 1 2 3 4
+    vary "level" 1 2
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -40,7 +40,7 @@ scenario "floor1-frenzy-boar-pair" {
 
 scenario "floor1-dire-wolf" {
     seeds 1 400
-    vary "level" 1 2 3 4 5 6
+    vary "level" 1 2
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -57,7 +57,7 @@ scenario "floor1-dire-wolf" {
 
 scenario "floor1-dire-wolf-pair" determinism=#true {
     seeds 1 400
-    vary "level" 1 2 3 4 5 6
+    vary "level" 1 2
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -74,7 +74,7 @@ scenario "floor1-dire-wolf-pair" determinism=#true {
 
 scenario "floor1-little-nepent" {
     seeds 1 400
-    vary "level" 1 2 3 4 5 6 7
+    vary "level" 1 2
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -91,7 +91,7 @@ scenario "floor1-little-nepent" {
 
 scenario "floor1-little-nepent-pair" {
     seeds 1 400
-    vary "level" 1 2 3 4 5 6 7
+    vary "level" 1 2
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -108,7 +108,7 @@ scenario "floor1-little-nepent-pair" {
 
 scenario "floor1-flowering-nepent" determinism=#true {
     seeds 1 400
-    vary "level" 2 3 4 5 6 7 8
+    vary "level" 1 2 3
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -125,7 +125,7 @@ scenario "floor1-flowering-nepent" determinism=#true {
 
 scenario "floor1-flowering-nepent-pair" {
     seeds 1 400
-    vary "level" 2 3 4 5 6 7 8
+    vary "level" 1 2 3
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -142,7 +142,7 @@ scenario "floor1-flowering-nepent-pair" {
 
 scenario "floor1-warren-burrower" {
     seeds 1 400
-    vary "level" 3 4 5 6 7 8 9
+    vary "level" 1 2 3
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -159,7 +159,7 @@ scenario "floor1-warren-burrower" {
 
 scenario "floor1-warren-burrower-pair" determinism=#true {
     seeds 1 400
-    vary "level" 3 4 5 6 7 8 9
+    vary "level" 1 2 3
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -176,7 +176,7 @@ scenario "floor1-warren-burrower-pair" determinism=#true {
 
 scenario "floor1-thornback-wasp" {
     seeds 1 400
-    vary "level" 3 4 5 6 7 8 9
+    vary "level" 1 2 3
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -193,7 +193,7 @@ scenario "floor1-thornback-wasp" {
 
 scenario "floor1-thornback-wasp-pair" determinism=#true {
     seeds 1 400
-    vary "level" 3 4 5 6 7 8 9
+    vary "level" 1 2 3
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -210,7 +210,7 @@ scenario "floor1-thornback-wasp-pair" determinism=#true {
 
 scenario "floor1-hill-wolf" determinism=#true {
     seeds 1 400
-    vary "level" 4 5 6 7 8 9 10
+    vary "level" 1 2 3
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -227,7 +227,7 @@ scenario "floor1-hill-wolf" determinism=#true {
 
 scenario "floor1-hill-wolf-pair" {
     seeds 1 400
-    vary "level" 4 5 6 7 8 9 10
+    vary "level" 1 2 3
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -247,7 +247,7 @@ scenario "floor1-hill-wolf-pair" {
 scenario "floor1-hill-wolf-party" {
     seeds 1 60
     side "party" objective="kill" {
-        combatant "hunter" species="human" doctrine="adventurer" level=6 count=3 retreat-below=300 potion-below=400 {
+        combatant "hunter" species="human" doctrine="adventurer" level=2 count=3 retreat-below=300 potion-below=400 {
             equip weapon="practice-blade" armor="traveling-cloak"
             carry "herbal-draught" count=1
             proficiency "sword" 300
@@ -261,7 +261,7 @@ scenario "floor1-hill-wolf-party" {
 
 scenario "floor1-ruin-kobold-sentry" {
     seeds 1 400
-    vary "level" 3 4 5 6 7 8 9
+    vary "level" 1 2 3
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -278,7 +278,7 @@ scenario "floor1-ruin-kobold-sentry" {
 
 scenario "floor1-ruin-kobold-sentry-pair" {
     seeds 1 400
-    vary "level" 3 4 5 6 7 8 9
+    vary "level" 1 2 3
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -295,7 +295,7 @@ scenario "floor1-ruin-kobold-sentry-pair" {
 
 scenario "floor1-ruin-kobold-guard" {
     seeds 1 400
-    vary "level" 4 5 6 7 8 9 10
+    vary "level" 1 2 3
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -312,7 +312,7 @@ scenario "floor1-ruin-kobold-guard" {
 
 scenario "floor1-ruin-kobold-guard-pair" determinism=#true {
     seeds 1 400
-    vary "level" 4 5 6 7 8 9 10
+    vary "level" 1 2 3
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -329,7 +329,7 @@ scenario "floor1-ruin-kobold-guard-pair" determinism=#true {
 
 scenario "floor1-ruin-kobold-trooper" {
     seeds 1 400
-    vary "level" 5 6 7 8 9 10 11
+    vary "level" 1 2 3
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -346,7 +346,7 @@ scenario "floor1-ruin-kobold-trooper" {
 
 scenario "floor1-ruin-kobold-trooper-pair" {
     seeds 1 400
-    vary "level" 5 6 7 8 9 10 11
+    vary "level" 1 2 3
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -363,7 +363,7 @@ scenario "floor1-ruin-kobold-trooper-pair" {
 
 scenario "floor1-ruin-kobold-vanguard" {
     seeds 1 400
-    vary "level" 6 7 8 9 10 11 12
+    vary "level" 2 3 4
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -380,7 +380,7 @@ scenario "floor1-ruin-kobold-vanguard" {
 
 scenario "floor1-ruin-kobold-vanguard-pair" {
     seeds 1 400
-    vary "level" 6 7 8 9 10 11 12
+    vary "level" 2 3 4
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -397,7 +397,7 @@ scenario "floor1-ruin-kobold-vanguard-pair" {
 
 scenario "floor1-ruin-kobold-sentinel" determinism=#true {
     seeds 1 400
-    vary "level" 7 8 9 10 11 12 13
+    vary "level" 2 3 4
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"
@@ -414,7 +414,7 @@ scenario "floor1-ruin-kobold-sentinel" determinism=#true {
 
 scenario "floor1-ruin-kobold-sentinel-pair" {
     seeds 1 400
-    vary "level" 7 8 9 10 11 12 13
+    vary "level" 2 3 4
     side "party" objective="kill" {
         combatant "hunter" species="human" doctrine="adventurer" {
             equip weapon="practice-blade" armor="traveling-cloak"

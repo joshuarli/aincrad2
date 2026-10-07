@@ -3,7 +3,7 @@
 
 world {
     monster "Blackrock Crawler" {
-        level 24
+        level 9
         col-min 10995
         col-max 12345
         drop "Wyvern Membrane" chance=560 quantity=5
@@ -68,7 +68,7 @@ battle {
         attribute "agility" 13
         attribute "endurance" 12
         attribute "perception" 15
-        attribute "experience" 20
+        attribute "experience" 33
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         natural "blackrock-crawler-weapon-1"

@@ -3,7 +3,7 @@
 
 world {
     monster "Ruin Gargoyle" {
-        level 15
+        level 5
         col-min 1835
         col-max 2985
         drop "Gargoyle Stone" chance=560 quantity=5
@@ -67,7 +67,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 10
         attribute "perception" 11
-        attribute "experience" 20
+        attribute "experience" 17
         attribute "will" 7
         gauges "blood" "stamina" "shock" "poise"
         natural "ruin-gargoyle-weapon-1"

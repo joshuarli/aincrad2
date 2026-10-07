@@ -8,8 +8,8 @@ pack "world"
 location "Rixio" {
     kind "town"
     safe #true
-    level-min 18
-    level-max 18
+    level-min 7
+    level-max 7
     inn-price 419
     encounters-per-hour 0
     spawn-pool 0
@@ -23,8 +23,8 @@ location "Rixio" {
 location "Volupta" {
     kind "town"
     safe #true
-    level-min 18
-    level-max 18
+    level-min 7
+    level-max 7
     inn-price 419
     encounters-per-hour 0
     spawn-pool 0
@@ -38,8 +38,8 @@ location "Volupta" {
 location "River Levee" {
     kind "field"
     safe #false
-    level-min 18
-    level-max 20
+    level-min 7
+    level-max 7
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -51,8 +51,8 @@ location "River Levee" {
 location "Salt Marsh" {
     kind "field"
     safe #false
-    level-min 18
-    level-max 20
+    level-min 7
+    level-max 7
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -64,8 +64,8 @@ location "Salt Marsh" {
 location "Palm Shore" {
     kind "field"
     safe #false
-    level-min 18
-    level-max 21
+    level-min 7
+    level-max 7
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -77,8 +77,8 @@ location "Palm Shore" {
 location "Red-Dune Estuary" {
     kind "field"
     safe #false
-    level-min 18
-    level-max 22
+    level-min 7
+    level-max 8
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -90,8 +90,8 @@ location "Red-Dune Estuary" {
 location "Tide Cave" {
     kind "field"
     safe #false
-    level-min 19
-    level-max 22
+    level-min 7
+    level-max 8
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
@@ -103,8 +103,8 @@ location "Tide Cave" {
 location "Smuggler's Cove" {
     kind "field"
     safe #false
-    level-min 19
-    level-max 21
+    level-min 7
+    level-max 7
     hidden #false
     inn-price 0
     encounters-per-hour 1
@@ -117,8 +117,8 @@ location "Smuggler's Cove" {
 location "Wyrm Labyrinth" {
     kind "labyrinth"
     safe #false
-    level-min 18
-    level-max 22
+    level-min 7
+    level-max 8
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -130,8 +130,8 @@ location "Wyrm Labyrinth" {
 location "Wyrm Labyrinth Level 2" {
     kind "labyrinth"
     safe #false
-    level-min 18
-    level-max 22
+    level-min 7
+    level-max 8
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -143,8 +143,8 @@ location "Wyrm Labyrinth Level 2" {
 location "Wyrm Labyrinth Level 3" {
     kind "labyrinth"
     safe #false
-    level-min 19
-    level-max 23
+    level-min 7
+    level-max 8
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -156,8 +156,8 @@ location "Wyrm Labyrinth Level 3" {
 location "Wyrm Labyrinth Level 4" {
     kind "labyrinth"
     safe #false
-    level-min 18
-    level-max 23
+    level-min 7
+    level-max 8
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -169,8 +169,8 @@ location "Wyrm Labyrinth Level 4" {
 location "Wyrm Labyrinth Level 5" {
     kind "labyrinth"
     safe #false
-    level-min 18
-    level-max 23
+    level-min 7
+    level-max 8
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -182,8 +182,8 @@ location "Wyrm Labyrinth Level 5" {
 location "Wyrm Labyrinth Level 6" {
     kind "labyrinth"
     safe #false
-    level-min 20
-    level-max 23
+    level-min 7
+    level-max 8
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -195,8 +195,8 @@ location "Wyrm Labyrinth Level 6" {
 location "Wyrm Crucible" {
     kind "boss"
     safe #false
-    level-min 21
-    level-max 21
+    level-min 7
+    level-max 7
     inn-price 0
     encounters-per-hour 0
     spawn-pool 0

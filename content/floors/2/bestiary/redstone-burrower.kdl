@@ -3,7 +3,7 @@
 
 world {
     monster "Redstone Burrower" {
-        level 13
+        level 4
         col-min 525
         col-max 775
         drop "Redstone Core" chance=300 quantity=5

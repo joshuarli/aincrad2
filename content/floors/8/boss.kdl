@@ -19,9 +19,9 @@ world {
         sentinel "Branch Ape"
         reward "Canopy King's Axe"
         recommended-power 3400
-        xp 3000
+        xp 900
         col 93600
-        raid-min-level 24
+        raid-min-level 9
         raid-min-size 1
         phase 1 below-hp=1000 pattern="Five Limb Crown" hp=1377
         phase 2 below-hp=680 pattern="Living Column" hp=1420
@@ -217,7 +217,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 18
         attribute "perception" 13
-        attribute "experience" 20
+        attribute "experience" 33
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
         scale "vitality" 2187

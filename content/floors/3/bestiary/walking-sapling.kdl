@@ -3,7 +3,7 @@
 
 world {
     monster "Walking Sapling" {
-        level 15
+        level 4
         col-min 650
         col-max 1050
         drop "Ironbark Knot" chance=300 quantity=5
@@ -71,7 +71,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 8
         attribute "perception" 8
-        attribute "experience" 15
+        attribute "experience" 13
         attribute "will" 6
         gauges "blood" "stamina" "shock" "poise"
         natural "walking-sapling-switch"

@@ -3,7 +3,7 @@
 
 world {
     monster "Keep Door Bearer" {
-        level 28
+        level 10
         col-min 10980
         col-max 12280
         drop "Dark Elf Rivet" chance=260 quantity=5
@@ -57,7 +57,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 8
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 37
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         carries "keep-door-bearer-weapon-1"

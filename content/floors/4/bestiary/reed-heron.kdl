@@ -3,7 +3,7 @@
 
 world {
     monster "Reed Heron" {
-        level 9
+        level 4
         col-min 1170
         col-max 2040
         drop "Marsh Serpent Scale" chance=560 quantity=5
@@ -67,7 +67,7 @@ battle {
         attribute "agility" 13
         attribute "endurance" 9
         attribute "perception" 8
-        attribute "experience" 17
+        attribute "experience" 13
         attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
         natural "reed-heron-weapon-1"

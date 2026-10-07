@@ -3,7 +3,7 @@
 
 world {
     monster "Lake Serpent" {
-        level 14
+        level 5
         col-min 1200
         col-max 2040
         drop "Lake Serpent Fang" chance=260 quantity=5
@@ -76,7 +76,7 @@ battle {
         attribute "agility" 7
         attribute "endurance" 10
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 17
         attribute "will" 13
         gauges "blood" "stamina" "shock" "poise"
         natural "lake-serpent-weapon-1"

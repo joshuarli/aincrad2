@@ -7,10 +7,11 @@ with a current target of 1,000 players, ten floors, 180 days and a ninth-floor c
 in at least 90% of seeds. Floors 4–10 are now listed together in `pack.kdl`. Their
 authored creatures, life content, field bosses and six-level labyrinths are retained;
 required routes are visible, stair discovery is immediate, and combat and raid
-thresholds are reduced. Boss preparation levels rise by three per floor, from 12
-on Floor 4 to 30 on Floor 10. These are deliberate difficulty and pacing changes.
+thresholds are reduced. Boss preparation asks one level above the floor: level 5 on Floor 4 through level 11
+on Floor 10. Ordinary monsters use levels near their floor, and every battle mirror
+uses the same authored experience mapping as a player. These are deliberate difficulty and pacing changes.
 
-This overrides the staged activation, difficulty freeze and level-48 ladder below
+This overrides the staged activation, difficulty freeze and earlier level ladder below
 for the current execution. Compilation, bridge checks and reference battle sweeps
 verify the authored candidate; they do not establish the population clear target.
 The integrated 1,000-player world batch remains the acceptance evidence. Earlier
@@ -53,7 +54,7 @@ Six subcampaigns, on five shared primitives:
 
 | | Subcampaign | What it adds |
 |---|---|---|
-| **A** | Ten floors, each long enough | floors 2 to 10 built in three stages, each rewritten and calibrated before it is listed; a first floor of six to eight weeks and later floors of two to four; the gate; growth from level 12 to level 48; a world with real backwaters |
+| **A** | Ten floors, each long enough | floors 2 to 10 built in three stages, each rewritten and calibrated before it is listed; a first floor of six to eight weeks and later floors of two to four; the gate; character levels near the floor frontier; a world with real backwaters |
 | **B** | Organisations | companies from day one; guilds by charter on the third floor, with seven floors to live on; purse, store, hall, policy, pooled knowledge |
 | **C** | Builds | weapon and support skills competing for slots; a technique loadout; build nodes that work; five kinds of tempering |
 | **D** | The raid as a campaign | what a labyrinth level holds; encounters as authored things; scouting, briefing, assigned tasks, blame; two quest graphs, one of them running from the third floor to the ninth |
@@ -227,8 +228,8 @@ new. Dues ride on the week-turn event rent already uses.
 
 Two bounded lists per person, both chosen by the person:
 
-- **Skill slots**, 2 at level 1, a third at 6, a fourth at 12, a fifth at 20 and a
-  sixth at 32 (canon's counts to twenty; §4.5 and decision 9 say why it stops at
+- **Skill slots**, 2 at level 1, a third at 2, a fourth at 3, a fifth at 5 and a
+  sixth at 8 (canon's counts to twenty; §4.5 and decision 9 say why it stops at
   six). Every skill, of any kind, competes for them. Unslotting still resets
   proficiency.
 - **A technique loadout**: the techniques (Sword Skills) a person carries into a
@@ -313,7 +314,7 @@ existing day start, in ascending location id.
 
 A world clears floor 1 on day 18 to 49 (median about 22) and stops. Most attempts on
 the boss are made by two people; the least the floor lets through the door is two of
-the eighth level in shop gear. A frontliner is level 10 by day 15 to 30, and the
+the second level in shop gear. A frontliner is around level 3 by day 15 to 30, and the
 labyrinth is four explores deep. So the floor is over when **two people** are ready,
 and that takes three weeks. Nothing that needs a month can happen, and nothing
 collective has a reason to: a raid of two needs no organisation.
@@ -355,7 +356,7 @@ item is something a milestone builds and the batch can measure being absent:
 | A later floor is quicker because | Which is | Built in |
 |---|---|---|
 | the raid already exists | companies and guilds persist across the stair; a call obliges members; the days between "fifteen are ready" and "fifteen are at the door" fall from a week or more to a day or two | F1, F4 |
-| people arrive at the level | each floor's band overlaps the one below by three levels, so the front starts a new floor inside its content. The first floor starts at level 1 | F0 |
+| people arrive at the level | adjacent floors overlap around their common frontier level, so the front starts a new floor inside its content. The first floor starts at level 1 | F0 |
 | people arrive geared | made gear and its tempers come up the stair; a smith who is an Adept needs the new floor's keys and a book, not a new craft | enrichment, F2 |
 | finding things is a trade by then | mappers with Searching slotted, charts sold the day they are drawn, a scout who has looked at three bosses | F2, F3 |
 | the first floor's lessons are known | what a false story is, that a field boss bars the door, that a briefing can be wrong: beliefs about the game itself, which people hold and act on after the first time | F3 |
@@ -443,16 +444,18 @@ override activates the authored ten-floor candidate before population qualificat
 Floors pass in stages (§13): 1 to 3, then 4 to 6, then 7 to 10. Within a stage they
 pass in order, and a stage's batch runs to its highest floor.
 
-### 4.5 Growth past level twelve
+### 4.5 Growth across the frontier
 
-The floors' content runs from level 9 to 15 on the second to 41 to 48 on the tenth,
-four levels a floor. Ten floors of hit points on a line (200 + 40 a level) end at
-2,120, nine times a new arrival's. Everything else that grows, grows sideways
+Ordinary monsters run from levels 3 to 4 on Floor 2 through 10 to 11 on Floor 10.
+Players begin at level 1. A floor lord asks a raid at one level above its floor.
+Level costs start at 1,000 XP and grow by 1,150 permille at each integer step;
+encounter rewards have an independent fixed basis, so costs outgrow repetition.
+Outside fights, player health is 160 + 320 per level, beginning at 480. Everything else that grows, grows sideways
 ([BATTLE.md](BATTLE.md) §4.12), and ten floors ask more of that than three did:
 
 | What | Three floors needed | Ten floors need |
 |---|---|---|
-| **Slots** | four, the last at level 12 | a fifth at 20 (the fourth floor) and a sixth at 32 (the seventh). Canon gives a sixth at 30 and a seventh at 40; this plan stops at six, because with about thirty-six skills a seventh makes a frontliner self-sufficient (decision 9) |
+| **Slots** | four, the last at level 3 | a fifth at 5 (the fourth floor) and a sixth at 8 (the seventh). Canon gives a sixth at 30 and a seventh at 40; this plan stops at six, because with about thirty-six skills a seventh makes a frontliner self-sufficient (decision 9) |
 | **Techniques** | each weapon type's four or five named ones, opening by proficiency | a library: twelve named techniques a type, three at each rank from Journeyman to Master, the third of each rank **rare** (§6.2). Today eleven types have five, the hammer and the spear two, the knife three and the bare hand none. With six carried from twelve known, a loadout is still a choice on the tenth floor |
 | **Proficiency** | never came near its ceiling | has to last ten floors. Use is paced so that a frontliner's main weapon is Adept about the third floor, Expert about the sixth and Master about the ninth, and a second weapon is always a real cost |
 | **Weapon skills that open late** | Martial arts, from the second floor's master | and the katana, which nobody is taught: it opens to whoever has made the curved sword an Expert's weapon, as in canon, and the tenth floor is the first place one can be bought |
@@ -572,16 +575,16 @@ names. The levels are as authored today.
 
 | Floor | Hub, second town | Levels | Field boss | Labyrinth | Boss | Canon gives it |
 |---|---|---|---|---|---|---|
-| 1 | Town of Beginnings; Horunka, Tolbana | 1 to 12 | to be written from the kobolds (a warband holding the Town Watch Beat) | the four tiers, grown to eight | Illfang the Kobold Lord | the Anneal Blade; the first raid; the Coat of Midnight |
-| 2 The Table Mountains | Urbus; Taran | 9 to 15 | **Bullbous Bow**, in its den | Lapis Labyrinth | Asterius the Taurus King | the Martial Arts master (§6.2); the smith who could not fight |
-| 3 The Wavering Mists | Zumfut; Dessel | 13 to 19 | **Nephila Regina**, in the Queen Spider Cave | Mist Labyrinth | Nerius the Evil Treant | the two elf peoples (§7.5); the guild quest (§5.3) |
-| 4 The Waterways | Rovia; Usco | 17 to 23 | Great Shellback | Floodgate Labyrinth | Wythege the Hippocampus | canals in place of roads; the old shipwright and the boat one has to have built; the fifth slot |
-| 5 The Dry Ruins | Karluin; Shiyaya | 21 to 27 | the Buried Centurion | Colossus Labyrinth | Fuscus the Vacant Colossus | relics picked out of the ruins; the catacombs; a guild's standard, made from what the Colossus leaves, one to a world, and two guilds wanting it |
-| 6 The Stone Canyons | Stachion; Gosukai | 25 to 31 | Great Stoneback | Pentagonal Labyrinth | the Irrational Cube | the town of puzzles, where a door is a lock to be worked out; the war's middle step (§7.5) |
-| 7 The Warm Coast | Rixio; Volupta | 29 to 35 | Sunscale Crocodile | Wyrm Labyrinth | Aghiera the Igneous Wyrm | two roads to the same tower, a hard one and an easy one through the gambling town; the sixth slot |
-| 8 The Giant Trees | Frieven; Sluve | 33 to 39 | Silk Matron | the Black Crown Tree | Orun the Canopy King | towns in the branches; canon says little, so the pack's base stands |
-| 9 The Black Highlands | Karn; Veld | 37 to 43 | Blackfang Wyvern | the Black Keep | Varang the Black Wyvern | the dark elves' castle, and the end of the war begun on the third floor (§7.5) |
-| 10 The Thousand Serpents | Sazanka; Kuroe | 41 to 48 | White-Coil General | Thousand Snake Castle | Kagachi the Samurai Lord | the first katanas, and the people who earned the skill before there was one to buy |
+| 1 | Town of Beginnings; Horunka, Tolbana | 1 to 3 | to be written from the kobolds (a warband holding the Town Watch Beat) | the four tiers, grown to eight | Illfang the Kobold Lord | the Anneal Blade; the first raid; the Coat of Midnight |
+| 2 The Table Mountains | Urbus; Taran | 3 to 4 | **Bullbous Bow**, in its den | Lapis Labyrinth | Asterius the Taurus King | the Martial Arts master (§6.2); the smith who could not fight |
+| 3 The Wavering Mists | Zumfut; Dessel | 4 to 5 | **Nephila Regina**, in the Queen Spider Cave | Mist Labyrinth | Nerius the Evil Treant | the two elf peoples (§7.5); the guild quest (§5.3) |
+| 4 The Waterways | Rovia; Usco | 4 to 5 | Great Shellback | Floodgate Labyrinth | Wythege the Hippocampus | canals in place of roads; the old shipwright and the boat one has to have built; the fifth slot |
+| 5 The Dry Ruins | Karluin; Shiyaya | 5 to 6 | the Buried Centurion | Colossus Labyrinth | Fuscus the Vacant Colossus | relics picked out of the ruins; the catacombs; a guild's standard, made from what the Colossus leaves, one to a world, and two guilds wanting it |
+| 6 The Stone Canyons | Stachion; Gosukai | 6 to 7 | Great Stoneback | Pentagonal Labyrinth | the Irrational Cube | the town of puzzles, where a door is a lock to be worked out; the war's middle step (§7.5) |
+| 7 The Warm Coast | Rixio; Volupta | 7 to 8 | Sunscale Crocodile | Wyrm Labyrinth | Aghiera the Igneous Wyrm | two roads to the same tower, a hard one and an easy one through the gambling town; the sixth slot |
+| 8 The Giant Trees | Frieven; Sluve | 8 to 9 | Silk Matron | the Black Crown Tree | Orun the Canopy King | towns in the branches; canon says little, so the pack's base stands |
+| 9 The Black Highlands | Karn; Veld | 9 to 10 | Blackfang Wyvern | the Black Keep | Varang the Black Wyvern | the dark elves' castle, and the end of the war begun on the third floor (§7.5) |
+| 10 The Thousand Serpents | Sazanka; Kuroe | 10 to 11 | White-Coil General | Thousand Snake Castle | Kagachi the Samurai Lord | the first katanas, and the people who earned the skill before there was one to buy |
 
 Three things in that table are mechanisms and not flavour, and each is small:
 

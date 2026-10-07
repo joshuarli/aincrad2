@@ -3,7 +3,7 @@
 
 world {
     monster "Ridge Vulture" {
-        level 26
+        level 9
         col-min 10935
         col-max 12085
         drop "Ash-Wing Talon" chance=260 quantity=5
@@ -67,7 +67,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 12
         attribute "perception" 11
-        attribute "experience" 20
+        attribute "experience" 33
         attribute "will" 7
         gauges "blood" "stamina" "shock" "poise"
         natural "ridge-vulture-weapon-1"

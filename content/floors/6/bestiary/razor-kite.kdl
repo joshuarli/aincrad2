@@ -3,7 +3,7 @@
 
 world {
     monster "Razor Kite" {
-        level 18
+        level 6
         col-min 2770
         col-max 3770
         drop "Cliff Vulture Quill" chance=560 quantity=5
@@ -67,7 +67,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 11
         attribute "perception" 8
-        attribute "experience" 20
+        attribute "experience" 21
         attribute "will" 11
         gauges "blood" "stamina" "shock" "poise"
         natural "razor-kite-weapon-1"

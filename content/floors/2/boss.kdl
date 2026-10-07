@@ -19,9 +19,9 @@ world {
         sentinel "Lesser Taurus Striker"
         reward "Kingbreaker Axe"
         recommended-power 1500
-        xp 3000
+        xp 500
         col 36000
-        raid-min-level 6
+        raid-min-level 3
         raid-min-size 1
         phase 1 below-hp=1000 pattern="The King's Measure" hp=595
         phase 2 below-hp=650 pattern="Guard of the Throne" hp=595
@@ -214,7 +214,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 17
         attribute "perception" 12
-        attribute "experience" 16
+        attribute "experience" 9
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise" "rage"
         scale "vitality" 2213

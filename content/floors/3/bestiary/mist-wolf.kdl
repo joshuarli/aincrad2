@@ -3,7 +3,7 @@
 
 world {
     monster "Mist Wolf" {
-        level 14
+        level 4
         col-min 700
         col-max 1100
         drop "Mist Wolf Pelt" chance=600 quantity=5
@@ -70,7 +70,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 8
         attribute "perception" 12
-        attribute "experience" 14
+        attribute "experience" 13
         attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
         natural "mist-wolf-jaws"

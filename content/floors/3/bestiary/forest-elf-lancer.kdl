@@ -3,7 +3,7 @@
 
 world {
     monster "Forest Elf Lancer" {
-        level 17
+        level 5
         col-min 850
         col-max 1280
         drop "Elf-Tempered Rivet" chance=350 quantity=5

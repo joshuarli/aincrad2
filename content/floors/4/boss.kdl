@@ -19,9 +19,9 @@ world {
         sentinel "Fishman Netter"
         reward "Hippocampus Glaive"
         recommended-power 2200
-        xp 3000
+        xp 500
         col 55200
-        raid-min-level 12
+        raid-min-level 5
         raid-min-size 1
         phase 1 below-hp=1000 pattern="Platforms in Reach" hp=840
         phase 2 below-hp=680 pattern="Sluice Wake" hp=866
@@ -216,7 +216,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 18
         attribute "perception" 13
-        attribute "experience" 20
+        attribute "experience" 17
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
         scale "vitality" 2187

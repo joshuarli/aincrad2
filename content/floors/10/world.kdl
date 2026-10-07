@@ -8,8 +8,8 @@ pack "world"
 location "Sazanka" {
     kind "town"
     safe #true
-    level-min 27
-    level-max 27
+    level-min 10
+    level-max 10
     inn-price 1718
     encounters-per-hour 0
     spawn-pool 0
@@ -23,8 +23,8 @@ location "Sazanka" {
 location "Kuroe" {
     kind "village"
     safe #true
-    level-min 27
-    level-max 27
+    level-min 10
+    level-max 10
     inn-price 1718
     encounters-per-hour 0
     spawn-pool 0
@@ -38,8 +38,8 @@ location "Kuroe" {
 location "Bamboo Hills" {
     kind "field"
     safe #false
-    level-min 27
-    level-max 28
+    level-min 10
+    level-max 10
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -51,8 +51,8 @@ location "Bamboo Hills" {
 location "Stone Terraces" {
     kind "field"
     safe #false
-    level-min 27
-    level-max 29
+    level-min 10
+    level-max 10
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -64,8 +64,8 @@ location "Stone Terraces" {
 location "Serpent Road" {
     kind "field"
     safe #false
-    level-min 27
-    level-max 30
+    level-min 10
+    level-max 10
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -77,8 +77,8 @@ location "Serpent Road" {
 location "Red Gate Pass" {
     kind "field"
     safe #false
-    level-min 28
-    level-max 30
+    level-min 10
+    level-max 10
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -90,8 +90,8 @@ location "Red Gate Pass" {
 location "Ronin Shrine" {
     kind "field"
     safe #false
-    level-min 28
-    level-max 31
+    level-min 10
+    level-max 11
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
@@ -103,8 +103,8 @@ location "Ronin Shrine" {
 location "Hidden Forge" {
     kind "field"
     safe #false
-    level-min 27
-    level-max 30
+    level-min 10
+    level-max 10
     hidden #false
     inn-price 0
     encounters-per-hour 1
@@ -117,8 +117,8 @@ location "Hidden Forge" {
 location "Thousand Snake Castle" {
     kind "labyrinth"
     safe #false
-    level-min 27
-    level-max 31
+    level-min 10
+    level-max 11
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -130,8 +130,8 @@ location "Thousand Snake Castle" {
 location "Thousand Snake Castle Level 2" {
     kind "labyrinth"
     safe #false
-    level-min 27
-    level-max 31
+    level-min 10
+    level-max 11
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -143,8 +143,8 @@ location "Thousand Snake Castle Level 2" {
 location "Thousand Snake Castle Level 3" {
     kind "labyrinth"
     safe #false
-    level-min 27
-    level-max 32
+    level-min 10
+    level-max 11
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -156,8 +156,8 @@ location "Thousand Snake Castle Level 3" {
 location "Thousand Snake Castle Level 4" {
     kind "labyrinth"
     safe #false
-    level-min 27
-    level-max 32
+    level-min 10
+    level-max 11
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -169,8 +169,8 @@ location "Thousand Snake Castle Level 4" {
 location "Thousand Snake Castle Level 5" {
     kind "labyrinth"
     safe #false
-    level-min 29
-    level-max 32
+    level-min 10
+    level-max 11
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -182,8 +182,8 @@ location "Thousand Snake Castle Level 5" {
 location "Thousand Snake Castle Level 6" {
     kind "labyrinth"
     safe #false
-    level-min 28
-    level-max 32
+    level-min 10
+    level-max 11
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -195,8 +195,8 @@ location "Thousand Snake Castle Level 6" {
 location "Serpent Banner Hall" {
     kind "boss"
     safe #false
-    level-min 30
-    level-max 30
+    level-min 10
+    level-max 10
     inn-price 0
     encounters-per-hour 0
     spawn-pool 0

@@ -3,7 +3,7 @@
 
 world {
     monster "Lesser Taurus Striker" {
-        level 12
+        level 3
         col-min 500
         col-max 750
         drop "Taurus Iron Ring" chance=300 quantity=5
@@ -64,7 +64,7 @@ battle {
         attribute "agility" 9
         attribute "endurance" 10
         attribute "perception" 9
-        attribute "experience" 12
+        attribute "experience" 9
         attribute "will" 10
         gauges "blood" "stamina" "shock" "poise"
         carries "lesser-taurus-striker-hammer"

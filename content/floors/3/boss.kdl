@@ -19,9 +19,9 @@ world {
         sentinel "Walking Sapling"
         reward "Nerius Cleaver"
         recommended-power 1900
-        xp 3000
+        xp 500
         col 45600
-        raid-min-level 9
+        raid-min-level 4
         raid-min-size 1
         phase 1 below-hp=1000 pattern="The Roots Wake" hp=770
         phase 2 below-hp=650 pattern="The Saplings Rise" hp=770
@@ -219,7 +219,7 @@ battle {
         attribute "agility" 6
         attribute "endurance" 17
         attribute "perception" 12
-        attribute "experience" 20
+        attribute "experience" 13
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise" "rage"
         scale "vitality" 2291

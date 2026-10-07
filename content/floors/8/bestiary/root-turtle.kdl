@@ -3,7 +3,7 @@
 
 world {
     monster "Root Turtle" {
-        level 23
+        level 8
         col-min 6875
         col-max 7925
         drop "Resin Shell" chance=560 quantity=5
@@ -72,7 +72,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 14
         attribute "perception" 9
-        attribute "experience" 20
+        attribute "experience" 29
         attribute "will" 11
         gauges "blood" "stamina" "shock" "poise"
         natural "root-turtle-weapon-1"

@@ -19,9 +19,9 @@ world {
         sentinel "Iron-Mask Samurai"
         reward "Kagachi Katana"
         recommended-power 4000
-        xp 3000
+        xp 1150
         col 115200
-        raid-min-level 30
+        raid-min-level 11
         raid-min-size 1
         phase 1 below-hp=1000 pattern="Banners at Rest" hp=1680
         phase 2 below-hp=680 pattern="Pillar Measure" hp=1732
@@ -211,7 +211,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 18
         attribute "perception" 13
-        attribute "experience" 20
+        attribute "experience" 41
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
         scale "vitality" 2187

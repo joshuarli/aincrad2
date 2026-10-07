@@ -3,7 +3,7 @@
 
 world {
     monster "Chisel Golem" {
-        level 20
+        level 7
         col-min 2800
         col-max 3900
         drop "Golem Chiselstone" chance=260 quantity=5
@@ -72,7 +72,7 @@ battle {
         attribute "agility" 8
         attribute "endurance" 13
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 25
         attribute "will" 13
         gauges "blood" "stamina" "shock" "poise"
         natural "chisel-golem-weapon-1"

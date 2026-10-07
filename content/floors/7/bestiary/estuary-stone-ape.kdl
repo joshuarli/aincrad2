@@ -3,7 +3,7 @@
 
 world {
     monster "Estuary Stone Ape" {
-        level 22
+        level 8
         col-min 4445
         col-max 5795
         drop "Palm Ape Sinew" chance=560 quantity=5
@@ -61,7 +61,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 8
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 29
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         carries "estuary-stone-ape-weapon-1"

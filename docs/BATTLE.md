@@ -190,8 +190,9 @@ Stackable combat modifiers (accuracy, evasion, damage dealt and taken) are
 **categorical stages** with clamps, not free percentages, so AI can reason about
 them and logs can explain them.
 
-A world level is the sixth attribute, `experience`: one point per level for players (the
-`bridge` block) and an authored value for each monster. Accuracy, evasion, power,
+A world level maps to the sixth attribute, `experience`: a new player has one point,
+and each later level adds four points through the authored `bridge`. Every monster
+uses the same mapping from its world level. Accuracy, evasion, power,
 toughness, frame and fleetness each take a term from it, and nobody has any unless a
 setup says so. Five body attributes could not carry the weight levels need (at ten points
 apiece a level's worth of agility moves the action rate by a tenth), and one attribute
@@ -1091,7 +1092,7 @@ times the blow for the wrong moment, and that is how a wrong briefing bites with
 rule of its own (§4.10). Over 400 seeds, the reference company clears him in 68.0% of
 fights told the truth, 34.5% told the old story, and 20.7% told nothing (`boss-clears`, §10).
 The reference company matches the authored minimum raid: three adventurers of the
-eighth level (`raid-min-level 8`, `raid-min-size 3`) with the sword the floor's smiths
+second level (`raid-min-level 2`, `raid-min-size 3`) with the sword the floor's smiths
 sell, the cloak everyone starts in and one draught each. The first authored company
 size is the calibration reference. Pairs remain a diagnostic cell and one alone
 checks the lone-adventurer bound. `boss-floor1-veterans` measures older adventurers.
@@ -1262,7 +1263,7 @@ scenario).
 
 *The lord of a floor* (§9).
 
-- `boss-clears`: the reference company (three adventurers of the eighth level, one draught
+- `boss-clears`: the reference company (three adventurers of the second level, one draught
   each) told the truth clears `boss-floor1` in 35 to 75% of fights; told the old story it
   clears at least 20 points less often; one adventurer alone clears under 5%.
 - `boss-tail`: a company ordered to take the tail breaks it in at least 25% of fights;
@@ -1679,8 +1680,8 @@ are referred to by the suites in §10 and by the tools.
 | `party-guarded-rear`, `party-3v3-wolves`, `party-vs-kobolds`, `party-leader-death`, `flee-from-many` | Party behavior: interception, level-appropriate packs, morale, flight against numbers |
 | `duel-caster-vs-veteran`, `party-wrong-briefing`, `duel-conditioning`, `duel-feint` | Recognition, misinformation, pattern memory, feints |
 | `party-voices` | Speech acts chosen by doctrine |
-| `boss-floor1` | The Floor 1 boss against the minimum reference raid (three of the eighth level), told the truth, the old story or nothing; pairs and one alone remain diagnostics |
-| `boss-floor1-veterans` | The same boss against what a world usually sends: two or three of the eleventh level, told nothing |
+| `boss-floor1` | The Floor 1 boss against the minimum reference raid (three of the second level), told the truth, the old story or nothing; pairs and one alone remain diagnostics |
+| `boss-floor1-veterans` | The same boss against what a world usually sends: two or three of the third level, told nothing |
 | `boss-floor1-tail` | A company ordered to take the tail: what breaking it removes |
 | `floor1-<creature>`, `floor1-<creature>-pair`, `floor1-hill-wolf-party` | Each Floor 1 creature, alone and in a pair, against people over a ladder of levels (`vary "level"`); the sweeps creatures are tuned with |
 

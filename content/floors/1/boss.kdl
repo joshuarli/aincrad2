@@ -19,10 +19,10 @@ world {
         sentinel "Ruin Kobold Sentinel"
         reward "Coat of Midnight"
         recommended-power 300
-        xp 3000
+        xp 500
         col 7200
         // What it asks of a raid: the least level worth bringing and the fewest who go in.
-        raid-min-level 3
+        raid-min-level 2
         raid-min-size 1
         phase 1 below-hp=1000 pattern="Axe and Buckler" hp=375
         phase 2 below-hp=500 pattern="Sentinels" hp=187
@@ -302,7 +302,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 14
         attribute "perception" 12
-        attribute "experience" 13
+        attribute "experience" 5
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise" "control" "rage"
         // Half again a man's height and several times his weight: it takes that much more to

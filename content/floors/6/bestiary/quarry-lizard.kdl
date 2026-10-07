@@ -3,7 +3,7 @@
 
 world {
     monster "Quarry Lizard" {
-        level 15
+        level 6
         col-min 2815
         col-max 3965
         drop "Quarry Scale" chance=560 quantity=5
@@ -68,7 +68,7 @@ battle {
         attribute "agility" 11
         attribute "endurance" 10
         attribute "perception" 11
-        attribute "experience" 20
+        attribute "experience" 21
         attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
         natural "quarry-lizard-weapon-1"

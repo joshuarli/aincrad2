@@ -3,7 +3,7 @@
 
 world {
     monster "Ironbark Treant" {
-        level 18
+        level 5
         col-min 900
         col-max 1280
         drop "Ironbark Knot" chance=350 quantity=5
@@ -70,7 +70,7 @@ battle {
         attribute "agility" 5
         attribute "endurance" 14
         attribute "perception" 9
-        attribute "experience" 18
+        attribute "experience" 17
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         natural "ironbark-treant-limb"

@@ -3,7 +3,7 @@
 
 world {
     monster "Hollow Warden" {
-        level 20
+        level 5
         col-min 950
         col-max 1280
         drop "Ironbark Knot" chance=350 quantity=5
@@ -73,7 +73,7 @@ battle {
         attribute "agility" 6
         attribute "endurance" 15
         attribute "perception" 11
-        attribute "experience" 20
+        attribute "experience" 17
         attribute "will" 13
         gauges "blood" "stamina" "shock" "poise"
         natural "hollow-warden-limb"

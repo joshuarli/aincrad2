@@ -3,7 +3,7 @@
 
 world {
     monster "Red Stair Stoneguard" {
-        level 31
+        level 11
         col-min 17480
         col-max 18980
         drop "Castle Rivet" chance=560 quantity=5
@@ -56,7 +56,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 8
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 41
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         carries "red-stair-stoneguard-weapon-1"

@@ -594,7 +594,7 @@ fn no_inspector_pane_remains_and_sheets_open_as_stacked_dialogs_that_escape_dism
 #[test]
 fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
     let mut saved=fixture();
-    saved.content.tuning.xp_per_level=100;
+    saved.content.tuning.xp_first_level=100;saved.content.tuning.xp_growth=1150;saved.content.tuning.encounter_xp=100;
     for player in &mut saved.world.players {player.body.level=1;player.body.xp=0;}
     saved.world.players[0].body.xp=99;
     saved.world.players[1].body.level=2;

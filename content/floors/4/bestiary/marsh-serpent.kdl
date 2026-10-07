@@ -3,7 +3,7 @@
 
 world {
     monster "Marsh Serpent" {
-        level 10
+        level 4
         col-min 1215
         col-max 2040
         drop "Marsh Serpent Scale" chance=560 quantity=5
@@ -71,7 +71,7 @@ battle {
         attribute "agility" 11
         attribute "endurance" 9
         attribute "perception" 11
-        attribute "experience" 18
+        attribute "experience" 13
         attribute "will" 9
         gauges "blood" "stamina" "shock" "poise"
         natural "marsh-serpent-weapon-1"

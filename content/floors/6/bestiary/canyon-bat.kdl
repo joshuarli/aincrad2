@@ -3,7 +3,7 @@
 
 world {
     monster "Canyon Bat" {
-        level 15
+        level 6
         col-min 2770
         col-max 3770
         drop "Quarry Scale" chance=560 quantity=5
@@ -72,7 +72,7 @@ battle {
         attribute "agility" 14
         attribute "endurance" 10
         attribute "perception" 8
-        attribute "experience" 20
+        attribute "experience" 21
         attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
         natural "canyon-bat-weapon-1"

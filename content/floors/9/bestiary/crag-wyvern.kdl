@@ -3,7 +3,7 @@
 
 world {
     monster "Crag Wyvern" {
-        level 25
+        level 9
         col-min 10905
         col-max 11955
         drop "Wyvern Membrane" chance=560 quantity=5
@@ -67,7 +67,7 @@ battle {
         attribute "agility" 15
         attribute "endurance" 12
         attribute "perception" 9
-        attribute "experience" 20
+        attribute "experience" 33
         attribute "will" 14
         gauges "blood" "stamina" "shock" "poise"
         natural "crag-wyvern-weapon-1"

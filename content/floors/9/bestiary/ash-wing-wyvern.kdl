@@ -3,7 +3,7 @@
 
 world {
     monster "Ash-Wing Wyvern" {
-        level 26
+        level 9
         col-min 10965
         col-max 12215
         drop "Ash-Wing Talon" chance=260 quantity=5
@@ -72,7 +72,7 @@ battle {
         attribute "agility" 15
         attribute "endurance" 12
         attribute "perception" 13
-        attribute "experience" 20
+        attribute "experience" 33
         attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
         natural "ash-wing-wyvern-weapon-1"

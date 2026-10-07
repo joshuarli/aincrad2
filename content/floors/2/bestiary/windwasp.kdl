@@ -3,7 +3,7 @@
 
 world {
     monster "Windwasp" {
-        level 10
+        level 3
         col-min 450
         col-max 650
         drop "Windwasp Wing" chance=600 quantity=5
@@ -72,7 +72,7 @@ battle {
         attribute "agility" 13
         attribute "endurance" 5
         attribute "perception" 11
-        attribute "experience" 10
+        attribute "experience" 9
         attribute "will" 6
         gauges "blood" "stamina" "shock" "poise"
         natural "windwasp-sting"

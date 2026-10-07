@@ -3,7 +3,7 @@
 
 world {
     monster "Serpent Castle Duelist" {
-        level 29
+        level 10
         col-min 17510
         col-max 19110
         drop "Samurai Mask Shard" chance=260 quantity=5
@@ -52,7 +52,7 @@ battle {
         attribute "agility" 10
         attribute "endurance" 8
         attribute "perception" 10
-        attribute "experience" 20
+        attribute "experience" 37
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise"
         carries "serpent-castle-duelist-weapon-1"

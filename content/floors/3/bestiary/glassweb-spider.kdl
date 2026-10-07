@@ -3,7 +3,7 @@
 
 world {
     monster "Glassweb Spider" {
-        level 14
+        level 4
         col-min 750
         col-max 1150
         drop "Glassweb Silk" chance=650 quantity=5
@@ -67,7 +67,7 @@ battle {
         attribute "agility" 12
         attribute "endurance" 6
         attribute "perception" 13
-        attribute "experience" 14
+        attribute "experience" 13
         attribute "will" 7
         gauges "blood" "stamina" "shock" "poise"
         natural "glassweb-spider-fangs"

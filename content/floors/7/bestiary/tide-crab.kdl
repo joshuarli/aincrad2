@@ -3,7 +3,7 @@
 
 world {
     monster "Tide Crab" {
-        level 18
+        level 7
         col-min 4325
         col-max 5275
         drop "Tide Shell" chance=260 quantity=5
@@ -77,7 +77,7 @@ battle {
         attribute "agility" 11
         attribute "endurance" 13
         attribute "perception" 7
-        attribute "experience" 20
+        attribute "experience" 25
         attribute "will" 13
         gauges "blood" "stamina" "shock" "poise"
         natural "tide-crab-weapon-1"
