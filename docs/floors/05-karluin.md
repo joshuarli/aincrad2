@@ -186,524 +186,764 @@ this floor stone is cut, and that what is cut does not always stay where it
 was put. The half-true thing is the roots that bind the lintel keeper, which
 suggest a green country; the floor above is as dry as this one.
 
+## Who eats whom
+
+Almost nothing grows here, and the floor's living things are few and lean
+because of it. Grey grass covers the hills. Low among it, easy to miss,
+grow the flat pods of **hill lentils**. A stand of palms above the wash's
+one seep bears **wash dates**. A fig has split the paving of the old forum
+and gives **ruin fig**; a bush high in a broken wall gives **wall capers**;
+**grave marjoram** grows grey in the limy cracks between burial slabs; and
+**dry shallot** sits deep under a papery neck wherever a little soil has
+gathered. That is the list.
+
+On it live lizards, mice, beetles and the small birds that nest in ruins,
+and on those live the floor's two hunters above ground. The **ruin
+jackal** eats lizards, mice, fallen figs, dates and scorpions, and follows
+the reavers for their scraps. The **ash scorpion** eats beetles, moths and
+lizards and is eaten by jackals, who have learned to bite off the tail
+first.
+
+The hill people are part of the same thin web. The **dry-hill reaver** and
+the **reaver champion** gather lentil and date, hunt jackal, keep a few
+jackals of their own on collars, and rob the graves for bronze, which they
+wear and trade among themselves.
+
+Below ground the food is the dead. The builders buried their people
+wrapped in linen and sealed in wax, by the thousand, and that store has
+fed a whole dark country ever since. The **tomb beetle** eats what is in
+the tombs and carries its one grub in a hollow shell on its back. The
+**grave moth** lays in burial linen; its grubs eat cloth and wax and the
+moth itself eats nothing. The **ossuary hound** gnaws old bone, which is
+why it is found at the ossuary and among the markers, and eats beetles
+and whatever else it can run down.
+
+Several things on this floor eat nothing at all, and that is the plainest
+fact about it. The **dust skeleton** and the **grave soldier** are the
+builders' own dead, walking. The **stone page**, the **ruin gargoyle** and
+the **catacomb guardian** are carved stone. The **ossuary lintel keeper**
+is stone too, though the roots that bind it drink what damp there is in
+the masonry. None of them is hunted by anything, and none of them hunts:
+they keep posts.
+
+In the dark water the web starts with what falls in: dust, moths,
+insects blown down the shafts. The **dust minnow** lives in the thin clear
+band above the settled silt and eats them. The **blind well loach** and
+the **longfin well loach** feel for the same on the bottom. **Sunscale
+carp**, **clay bream** and the **well barbel** root in the rubble.
+**Stone perch**, the **cistern catfish**, the **marbled catfish** and the
+**bone white eel** eat the smaller fish, and the **oldhead pike** eats
+them. Two fish have been in the dark long enough to be named: **The
+Stonemason**, a catfish under the forum, and **The Widow**, an eel in the
+ossuary sump.
+
+**The Buried Centurion** and **Fuscus the Vacant Colossus** eat nothing
+and fear nothing.
+
+People eat jackal, scorpion, beetle grub, every fish, and the little that
+grows, and buy the rest. What kills people on this floor does not eat
+them afterwards.
+
 ## What lives here
 
 ### The walking dead
 
 They are the builders' garrison, buried at their posts with the arms they
-carried, and they have not been relieved.
+carried, and they have not been relieved. They do not eat or sleep, and
+what moves them nobody on the floor claims to know. They are whose dead
+they are: soldiers of a people who built in stone and measured
+everything, and they still keep the lines those people drew.
 
-**Dust Skeleton.** A dry-boned guard in a cracked leather belt, with fine ash
-lodged in its eye sockets. It walks the hills, the forum and the ridge. It
-raises a chipped short sword and chops without checking the return, and it
-walks through a shield blow to hook a heel with a loose shin bone. A veteran
-says: it does not guard and it does not stop. Ash spills from the sockets when
-the sword starts down.
+**Dust Skeleton.** A guard reduced to dry bone and a cracked leather
+belt, with the fine pale ash of the hills packed into its eye sockets
+and every joint. It walks the Ash Hills, the forum and the grave field
+on rounds that were once somebody's orders. Its trail is a double line
+scuffed through the dust, with no heel or toe to it, and a little heap of
+ash wherever it has stood. It raises a chipped short sword and chops
+without checking the return, and it walks straight through a shield blow
+to hook a heel with a loose shin bone. It does not guard itself and it
+does not stop. Ash spills from the sockets when the sword starts down,
+and that is the moment to move.
 
-**Grave Soldier.** A tomb guard with bronze scales sewn over a linen coat,
-fastened by a square clasp stamped with three shallow lines. It keeps the
-lower corridors. It sets a short spear across the passage and stabs for a
-shoulder; hurt, it locks a round shield against the wall and pushes out from
-the hips. A veteran says: it was put there to hold a corridor. Do not meet it
-in one.
+**Grave Soldier.** A tomb guard in a coat of bronze scales sewn on linen,
+fastened at the shoulder with a square clasp, with a short spear and a
+round shield. It keeps the lower corridors. Bronze scales lying on a
+corridor floor, green side up, show where one stands its watch. It sets
+the spear across the passage and stabs for a shoulder, taking and giving
+blows evenly; when it has been badly hurt it locks the shield against
+the wall and pushes outward from the hips, to hold the corridor a little
+longer. It was put there to hold a corridor, and people who mean to pass
+try to meet it somewhere wider.
 
 ### Hounds and jackals
 
-**Ruin Jackal.** A narrow jackal with a pale muzzle and a dark stripe down its
-spine that ends at the left shoulder. It lives among the columns and on the
-hills, eats lizards, figs and what the reavers leave, and wears a collar when
-it is one of theirs. It shows its teeth round the edge of a column and darts
-at an overextended hand, or passes close without biting and turns on the heel
-that follows. A veteran says: it wants you to chase it.
+**Ruin Jackal.** A narrow sand-coloured jackal, pale in the muzzle, with a
+dark stripe down its spine. It lives among the fallen columns and on the
+hills, alone, on lizards, mice, figs, dates and scorpions. Some wear a
+collar with a bronze buckle and belong to the reavers. Its scat is full
+of fig seed and date stone, and its prints ring the seep every morning.
+It will not fight in the open. It shows its teeth round the edge of a
+column and darts at a hand that has reached too far, or passes close
+without biting and turns on the heel that follows it. Everything it does
+is meant to be chased, and the shepherds' advice from six floors down,
+that a single wolf should be left alone, holds for it too.
 
-**Ossuary Hound.** A lean hound with its ribs showing through pale grave dust
-and one black ear with a round notch cut clean out of it. Someone notched
-those ears. It runs the wash and the ridge in threes: one low for the weakest
-ankle while two circle behind. It grips a boot and shakes its head against
-the nearest marker stone. A veteran says: when you see the notched ear, look
-for the other two before you look at it again.
+**Ossuary Hound.** A lean pale hound with its ribs showing through a
+coat of grave dust, and one ear notched: every one of them has a round
+piece cut clean out of the same ear. Somebody does that, and has done it
+for generations of hounds. They gnaw bone at the ossuary and run the wash
+and the grave ridge in threes after anything alive. A marker stone with
+splintered bone at its foot is where a pack lies up. One hound runs low
+for the weakest ankle while two circle behind; whichever gets a grip
+shakes its catch against the nearest stone. They draw off when they are
+hurt. A person who sees one notched ear looks for the other two before
+looking at that one again.
 
 ### Scorpions and beetles
 
-**Ash Scorpion.** Soot-brown, long in the pincer, low in the abdomen, with a
-thin orange line at the base of the sting. It lives under stones in the wash
-and among broken urns, eats beetles and is eaten by jackals. It waits beside
-an urn and reaches round a slow swing with one pincer, then raises its tail
-and brings the sting down on an unguarded back. Some carry an amber-coloured
-barb. A veteran says: it waits for your big swing. Do not give it one.
+Armour and a sting, or armour and jaws. Here they live under stones and
+under the dead.
 
-**Tomb Beetle.** A black beetle the size of a shield with a dent in its shell
-like a thumbprint. It lives in the lower corridors on what is in them,
-carrying a nesting shell with one pale grub under it. It pushes beneath a
-fallen column and bites any leg caught above, and it rolls from its back to
-drive its shell lip through loose bone. A veteran says: it comes on until it
-is dead, so be on the far side of something.
+**Ash Scorpion.** A soot-brown scorpion the length of a man's leg, long in
+the pincer and low to the ground, with an orange seam at the root of the
+sting. It lives under slabs in the dry wash and among the broken urns of
+the ruins, eats beetles, moths and lizards, and is eaten by jackals. Its
+track in dust is two rows of fine stitches with a line drawn between
+them. It is a patient animal. It waits beside an urn until someone swings
+at it, reaches round the swing with one pincer while the swordsman is
+still recovering, and then brings the sting down over its own back onto
+whatever is unguarded. Slow, heavy blows are what it is waiting for.
+About one in a dozen carries an amber-coloured barb.
 
-**Grave Moth.** A broad pale moth that nests in the dust above sealed tombs in
-the tower's top levels, with powder the colour of old bone on both wings. It
-lays its eggs round a grain of chalky stone. It beats a low cloud across the
-front rank and claws at a shut eye, or lies still against a door until someone
-turns. A veteran says: a door with a pale patch on it is not a door yet.
+**Tomb Beetle.** A black beetle the size of a round shield that lives in
+the lower corridors on what the tombs hold. Each carries a hollow shell
+on its back, taken from something else, with a single pale grub inside.
+A corridor where beetles work is gritty with bone chips, and there is a
+dragged furrow in the dust where the shell has been pulled through a low
+door. It comes on until it is killed. It shoves itself under a fallen
+column and bites any leg above it, and if it is flipped it rolls upright
+and drives the lip of its shell through whatever is in front. Diggers
+keep a column between themselves and it.
+
+**Grave Moth.** A broad pale moth that nests in the dust above sealed
+tomb doors in the tower's top levels, its wings powdered the colour of
+old bone. Its grubs eat burial linen and wax. A lintel with a bloom of
+bone-coloured powder on it has moths lying against the door beneath. It
+beats a low cloud of that dust across the front rank and claws at eyes
+that have shut against it; or it lies flat and still on a door until
+someone turns their back, and then snaps its wings closed on them. It
+guards its door and goes for whoever harmed it.
 
 ### Made things
 
-Stone given a task by the builders. They are not the golems of the floor above
-and should not be read as such: these were carved to serve, each for one duty.
+Stone given a task by the builders. They are older than the golems of the
+floor above and are a different kind of thing: each was carved for one
+duty, by a hand, and does that duty.
 
-**Stone Page.** A small carved attendant in a slate apron marked with a row of
-square cuts, carrying a stone tablet. It still walks the forum on errands
-nobody has given it. It throws the tablet's edge past the front rank at an
-exposed wrist, steps back, and strikes the floor with both palms to rattle the
-grit. It fights fairly and stops when it is beaten. A veteran says: the marks
-on its apron straighten as it draws back to throw.
+**Stone Page.** A carved attendant no taller than a child, in a slate
+apron, carrying a stone tablet. They still cross the broken forum on
+errands nobody has given them for a very long time, and wait at doors
+that are no longer there. Small square footprints in the dust, in a
+straight line between two points that used to matter, are theirs. A page
+defends itself fairly and stops when it is beaten: it throws the edge of
+its tablet past the front rank at an exposed wrist, steps back, and
+strikes the floor with both palms to set the grit rattling underfoot.
+People who leave them alone are not troubled by them.
 
-**Ruin Gargoyle.** A winged stone watcher with a hooked beak and chipped toes,
-its left shoulder polished pale by the yearly rain. It sits on the broken
-cornices. It drops and pecks at the back of a helm, and folds its wings across
-its chest to let a sword glance. A veteran says: it shows you a blow it does
-not mean. Watch the pale shoulder, not the beak.
+**Ruin Gargoyle.** A winged watcher of grey stone with a hooked beak and
+chipped toes, which sits on the broken cornices of the forum and the
+tower's second level. The yearly rain has polished its shoulders pale.
+Stone chips on the paving directly under a cornice mean one has shifted
+its feet above. It drops on the back of a helm and pecks, and folds its
+wings across its chest to let a sword glance off. It shows blows it does
+not mean to land, and the one that lands comes from the side it was not
+looking toward.
 
-**Catacomb Guardian.** A broad stone keeper in a burial mantle cut too short
-at the wrists, with a bronze chain sunk into its right forearm. It holds the
-doorways of the lower catacombs with a square-headed maul, and when one beside
-it falls it raises its free arm and draws the next blow to itself. A veteran
-says: kill it first or kill it last. Never in the middle.
+**Catacomb Guardian.** A broad keeper of stone, taller than a door, in a
+carved burial mantle, with a length of bronze chain sunk into one
+forearm. It holds the doorways of the lower catacombs with a
+square-headed maul, and the floor of each doorway it has held is dished
+by the blows. It brings the maul down beside the front rank to keep them
+from the threshold, and when anything fighting beside it falls, it
+raises its free arm and draws the next blows to itself, so that the rest
+can recover. Others stand steadier for it. It is best killed first or
+last and never in the middle.
 
-**Ossuary Lintel Keeper.** An idol grown round a lintel block in the tower,
-bound by dry roots, three of which hang in loops below its stone brow like
-fingers. It draws a root out of the masonry to lash the ankles of whoever
-crosses, and sinks its lower roots into a seam to lift the lintel's edge as a
-shield. A veteran says: do not answer it with a long swing. It leaves when its
-trick has failed.
+**Ossuary Lintel Keeper.** An idol that was carved as part of a doorway
+and has since been bound by dry roots, which hang in loops below its
+stone brow like fingers. It is found in the tower's upper levels, in
+doorways. A lintel that sits a finger's width proud of its jambs has one
+grown round it. It draws a root out of the masonry and lashes the ankles
+of whoever crosses, and sinks its lower roots into a seam to lift the
+lintel's own edge as a shield. If its lash has failed it gives up the
+doorway and is still again.
 
 ### Reavers
 
-The living people of the hills. They are lean, dust-cloaked, and wear what
-they take from graves, which is bronze. They do not come into the towns and
-the towns do not go to them.
+The living people of the hills: lean, cloaked the colour of dust, and
+dressed in what they have taken from graves, which is bronze. They do not
+come into the towns, and the towns do not go looking for them. Their sign
+is a grave opened and left tidy, with the slab leaned against its marker,
+and a cold fire of palm frond in the lee of a wall.
 
-**Dry-Hill Reaver.** A hill fighter with a curved bronze blade and a leather
-cord tied round the right wrist. It offers the blade flat, as if to trade, and
-slashes the hand that reaches; it steps back from a fallen foe. A small bronze
-guard encloses its weapon thumb. A veteran says: when the cord turns outward,
-take your hand back.
+**Dry-Hill Reaver.** A hill fighter with a curved bronze blade and a
+leather cord round the wrist of the sword hand, which all of them wear. It
+ranges the hills and the wash in twos and threes. A reaver holds its
+blade out flat, as though to trade, and slashes the hand that reaches for
+it; it turns blows aside rather than meet them, and it steps back from
+anyone who has fallen and will not finish them. If its trick has failed
+it leaves. A small bronze guard encloses the thumb of its weapon hand.
 
-**Reaver Champion.** A tall raider in a patched mail shirt and a bronze face
-strip with a white scratch down its centre. It sets a long axe across a tomb
-mouth and makes the first fighter come to it, and lifts a shield over the
-reaver beside it. A veteran says: it has chosen the ground. Choose other
-ground.
+**Reaver Champion.** A tall raider in a patched mail shirt with a strip of
+bronze over the face. It leads at the grave field and the ossuary. It
+chooses its ground first: it sets a long axe across the mouth of a tomb
+and makes the first fighter come to it, and it lifts a shield over
+whichever reaver is beside it. The others hold while it does. Karluin's
+diggers say there is no shame in choosing other ground.
 
 ### The field boss
 
-**The Buried Centurion.** A giant burial guard whose crest still bears the
-mark of the old forum. Clay dust falls from his neck when he ducks beneath the
-ossuary lintel. In **Ossuary March** he advances between the bone niches and
-swings a stone maul into whoever holds the doorway, dragging its weight the
-full width of the room. In **Crest Under Stone** he ducks under the lintel and
-drives bodily forward out of the wall-side shadow, without checking his flank.
-A dry scrape from the crest means the head is going down; a raised shoulder is
-a different blow. Breaking the head frees the long bronze socket that held the
-crest.
+**The Buried Centurion.** A giant burial guard, carved or grown, nobody
+is sure which, with a crested helm that still bears the mark of the old
+forum. It keeps the white ossuary. Clay dust falls from its neck whenever
+it ducks under the lintel, and the lintel is scored where the crest has
+scraped it. In **Ossuary March** it advances between the bone niches and
+swings a stone maul into whoever holds the doorway, dragging its weight
+the full width of the room. In **Crest Under Stone** it ducks under the
+lintel and drives bodily forward out of the wall-side shadow without
+looking to its flank. A dry scrape from the crest means the head is
+going down; a raised shoulder is a different blow. Breaking the head
+frees the long bronze socket that held the crest.
 
-*The false story.* **The White Niche Charge**: that when he ducks his crest
-under the stone, a low blow of the head comes across the doorway, and the
-front rank should jump it. He ducks, and what follows is his whole body. There
-is nothing to jump.
+*The false story.* **The White Niche Charge**: that when it ducks its
+crest under the stone, a low blow of the head comes across the doorway,
+and the front rank should jump it. It ducks, and what follows is its
+whole body. There is nothing to jump.
 
 ### The floor boss
 
-**Fuscus the Vacant Colossus.** A stone court guardian shaped to stand beside
-an empty throne. His left arm is set a little forward, as if the court had
-once given it a shield; it carries an empty faceplate. In **Empty Seat** he
-holds the throne side and strikes only when the raid crosses the floor
-grooves, drawing his arm level with the throne and swinging through the
-approach to it. In **Stone Measure** he braces his back on the dais and uses
-the grooves to funnel a party into one lane, bringing a stone palm down across
-it. In **The Vacant Reach** he leaves the throne behind and advances with his
-right side turned. He shifts his weight onto the open corner before striking
-along a line. Breaking the left arm releases the mask whole.
+**Fuscus the Vacant Colossus.** A stone court guardian made to stand
+beside a throne, in a court where the throne is empty. Its left arm is
+set a little forward, as though it had once been given a shield; it
+carries there an empty faceplate with no eyeholes. In **Empty Seat** it
+holds the throne side and strikes only when the raid crosses the grooves
+in the floor, drawing its arm level with the throne and swinging through
+the approach. In **Stone Measure** it braces its back on the dais and
+uses the grooves to funnel a party into one lane, then brings a stone
+palm down across the lane. In **The Vacant Reach** it leaves the throne
+behind and advances with its right side turned forward. It shifts its
+weight onto the open corner before it strikes along a line. Breaking the
+left arm releases the mask whole.
 
-*The false story.* **The Throneward Sweep**: that he turns toward the throne
-and brings a blow down the higher side of the court, so the raid should stand
-low. Scouts saw the arm turn to the dais and the grit lift. What follows is a
-swing of the body from the other side, along the grooves, where the low ground
-is.
+*The false story.* **The Throneward Sweep**: that it turns toward the
+throne and brings a blow down the higher side of the court, so the raid
+should stand low. Scouts saw the arm turn to the dais and the grit lift.
+What follows is a swing of the whole body from the other side, along the
+grooves, where the low ground is.
 
 ### Plants
 
-Grey grass; wild lentil; date palm at the seep; fig in the forum paving; caper
-on the walls; marjoram between grave slabs; shallot deep under a papery neck.
+Grey grass; wild lentil; date palm at the seep; fig in the forum paving;
+caper on the walls; marjoram between grave slabs; shallot deep under a
+papery neck.
 
-**The floor's one flower** grows only in carved letters. Where an inscription
-holds the year's dust and a little damp behind the stone, a thread of green
-comes up in the cut of the letter the morning after the rain, and by noon
-there are red flowers the size of a lentil spelling out words nobody can read.
-They are gone in two days. A few masons know that a wall where it flowers has
-water somewhere behind it. It has no name.
+**The floor's one flower** grows only in carved letters. Where an
+inscription holds the year's dust and a little damp behind the stone, a
+thread of green comes up in the cut of the letter the morning after the
+rain, and by noon there are red flowers the size of a lentil spelling out
+words nobody can read. They are gone in two days. A few masons know that
+a wall where it flowers has water somewhere behind it. It has no name.
 
 ### Fish
 
-**Dust Minnow.** It keeps to a thin clear band above the cistern's settled
-dust.
+**Dust Minnow.** A grey minnow that lives in the thin band of clear
+water above the cistern's settled dust and never goes below it. A pebble
+dropped down the shaft sends up a cloud, and the minnows rise through it
+like sparks.
 
-**Blind Well Loach.** Its eyes are pale pinpoints; it lives under the stone
-lip of the wash well.
+**Blind Well Loach.** A pale loach with eyes shrunk to pinpoints, from
+under the stone lip of the wash well. It finds a bait by smell and takes
+a long time about it.
 
-**Sunscale Carp.** Copper scales that brighten where the cistern shaft admits
-its square of light.
+**Sunscale Carp.** A carp with copper scales that keeps to the one place
+in the forum cistern where the shaft lets in a square of light, and
+turns in it. It is the only fish in that water with any colour.
 
-**Clay Bream.** Fine red silt collects along its lower fin and brushes off in
-the creel.
+**Clay Bream.** A bream that roots in red silt, which gathers along its
+lower fin and brushes off in the creel. Its flesh is clean in spite of
+it.
 
-**Well Barbel.** Short white feelers search the rubble that has been dropped
-into the old well.
+**Well Barbel.** A small barbel with short white feelers that searches
+the rubble thrown into the old well. Shiyaya has been throwing rubble in
+for a long time, and the barbel have done well by it.
 
-**Stone Perch.** Broken dark bands that match the stone and shadow under the
-well's edge.
+**Stone Perch.** A perch whose broken dark bars match stone and shadow
+under the well's edge. It is caught by lowering a bait past the shadow
+line and waiting for the shadow to move.
 
-**Cistern Catfish.** A flat head lets it slide beneath the lowest surviving
-stone channel.
+**Cistern Catfish.** A catfish with a head flattened to slide beneath the
+lowest surviving stone channel. It is hauled up the shaft tail first,
+since it will not come the other way.
 
-**Longfin Well Loach.** Its long paired fins feel their way round a stone
-before the fish commits its body.
+**Longfin Well Loach.** A loach with paired fins as long as its body,
+with which it feels round a stone before trusting itself past. It is
+the commoner of the two loaches and the less strange to eat.
 
-**Bone White Eel.** No stripe breaks its colour in the lightless sump.
+**Bone White Eel.** An eel of the lightless sump, white from end to end.
+It has never seen anything and does not shy from a lamp.
 
-**Oldhead Pike.** From the cistern's cold bottom, with a squared jaw and a
-scar across one gill cover.
+**Oldhead Pike.** A pike from the cold bottom of the forum cistern, with
+a squared jaw and a scar across one gill cover. There are perhaps a
+dozen in all that water, and each is the lord of a corner.
 
-**Marbled Catfish.** Brown islands on pale skin, each outlined as sharply as
-a piece of mosaic.
+**Marbled Catfish.** A pale catfish marked with brown islands, each
+outlined as sharply as a piece set in a floor. It is the best eating
+the cisterns give.
 
-**The Stonemason.** A massive catfish of the forum cistern that can rest its
-whole chin on the worn edge of a step. Searchers say a fresh scrape on a
-dressed block means it has moved another stone in the night.
+**The Stonemason.** A massive catfish of the forum cistern that can rest
+its whole chin on the worn edge of a step. Searchers say a fresh scrape
+on a dressed block means it has moved another stone in the night.
 
-**The Widow.** A long white eel of the ossuary sump with a dark ring round
-her head and no other mark from jaw to tail. The water is said to rise a
-finger's width when she uncoils beneath the lowest stair.
+**The Widow.** A long white eel of the ossuary sump with a dark ring
+round her head and no other mark from jaw to tail. The water is said to
+rise a finger's width when she uncoils beneath the lowest stair.
 
 ## What people make of it
 
 ### Materials
 
-**Grave Bone.** Dry bone from a walker, a hound or the leavings of a tomb
-beetle, hard as horn from long keeping. Karluin works it and does not discuss
-whose it was.
+**Grave Bone.** Dry bone from a walker, from a hound's leavings or from
+what a tomb beetle has carried about, hard as horn from long keeping.
+Karluin's carvers work it into handles, toggles and inlay. Nobody asks
+whose it was, and the carvers do not offer.
 
-**Old Bronze Clasp.** A clasp, a scale or a plaque from grave harness, green
-at the edges and sound within. It is the floor's metal: the towns melt what
-the dead and their attendants wore.
+**Old Bronze Clasp.** A clasp, a scale or a wall plaque from grave
+harness, green at the edges and sound within. It is the floor's metal.
+The towns melt what the dead and their stone attendants wore, and what
+the forum's smith sells was all buried once.
 
-**Gargoyle Stone.** A chalky nodule from a cornice watcher's broken body, or
-the grain a grave moth laid its eggs round. It carves like bone and is used
-where bone would be.
+**Gargoyle Stone.** A chalky nodule from the broken body of a cornice
+watcher, or the grain a grave moth laid its eggs round. It carves as
+easily as bone and takes a polish, and is used wherever bone would be
+when bone is not thought decent.
 
-**Guardian Core.** The bronze armature from inside a stone keeper, a heavy
-knot of rods where a heart would be. It is the best metal on the floor.
+**Guardian Core.** The bronze armature from inside a stone keeper: a
+heavy knot of rods where a heart would be, and the stubs of others that
+ran into the limbs. It is the best metal on the floor, a harder alloy
+than the clasps, and smiths keep it for edges.
 
-**Ash Scorpion Stinger.** The curved sting, hollow, with its orange base. Cut
-and polished, it makes awls and hooks.
+**Ash Scorpion Stinger.** The curved sting of the wash scorpion, hollow,
+orange at the root. Cut and polished it makes awls, hooks and the
+needles Shiyaya's cloth menders prefer.
 
-**Reaver Buckle.** A bronze buckle off a reaver's harness or a jackal's
-collar, recast so often that nothing of its first shape is left.
+**Reaver Buckle.** A bronze buckle from a reaver's harness or a jackal's
+collar. The hill people recast their bronze so often that nothing of its
+first shape is left, and it is softer than grave bronze for it.
 
 ### Keys
 
-**Centurion Crested Helm.** The dented helm with its long bronze crest socket,
-freed when the centurion's head is broken.
+**Centurion Crested Helm.** The dented helm of the buried centurion, with
+the long bronze socket that held his crest. It is freed when the head is
+broken. The mark stamped on its brow is the same as the one over the
+forum's surviving arch.
 
-**Fuscus Empty Mask.** The faceplate the colossus carried against his left
-arm. It has no eyeholes.
+**Fuscus Empty Mask.** The faceplate the colossus carried against its
+left arm, released whole when that arm breaks. It is a face with no
+eyeholes and no mouth, life size, made for someone who never came to
+wear it.
 
-**Scorpion Amber Barb.** An amber-coloured barb that keeps its mounting root
-only if the scorpion's abdomen was never crippled.
+**Scorpion Amber Barb.** An amber-coloured barb from the sting of one
+scorpion in a dozen. It keeps the root it is mounted on only if the
+scorpion's abdomen was never crippled.
 
-**Reaver Thumb Guard.** A small bronze guard that comes free with the hand,
-before repeated blows flatten its rim.
+**Reaver Thumb Guard.** A small bronze guard from a reaver's weapon
+thumb. It comes free with the hand, and only before repeated blows have
+flattened its rim.
 
-**Stonemason Cheek Bone.** The great catfish's flat cheek bone, worn smooth
-on dressed stone.
+**Stonemason Cheek Bone.** A flat plate of bone from the great catfish's
+cheek, worn smooth where it rested on dressed stone.
 
-**Widow Spine Segment.** One pale vertebra from the hidden eel, with a bore
-through its centre that needs almost no drilling.
+**Widow Spine Segment.** One pale vertebra from the white eel of the
+sump, with a hole through its centre that needs almost no drilling.
 
-**Ossuary Linen Roll.** A sealed roll of linen that never touched the dust,
-of a width nobody on the floor can weave.
+**Ossuary Linen Roll.** A sealed roll of linen from a coffer on bronze
+feet inside the ossuary, which the dust never reached. It is of a width
+nobody on the floor can weave, and still white.
 
-**Catacomb Bronze Eye.** A pierced bronze eye from an old burial chest, thick
-on one side to take a sideways pull.
+**Catacomb Bronze Eye.** A pierced bronze eye from an old burial chest,
+thick on one side to take a sideways pull. It lay under a false tray of
+stone chips that somebody chose for being worthless.
 
-**Karluin Mason's Square.** A small bronze square with its point worn smooth,
-given by a mason to whoever feeds his cistern crew.
+**Karluin Mason's Square.** A little bronze square with its point worn
+round, a mason's own. He gives it to whoever feeds the crew that is
+rebuilding a cistern stair, and does not sell them.
 
-**Ossuary Tablet.** A clay tablet from a sealed niche, closely written in the
-builders' letters. Karluin's archive pays for them to copy the names.
+**Ossuary Tablet.** A clay tablet from a sealed niche, closely written in
+the builders' letters. Karluin's archive pays for them so that the names
+can be copied before the tablets crumble, though nobody there can read a
+name.
 
-### Food
+### What the floor gives the pot
 
-**Ruin Jackal Haunch.** A hard-running haunch whose tough outer membrane is
-peeled before the meat is diced.
+**Ruin Jackal Haunch.** The haunch of a hill jackal, hard from running,
+under a tough outer skin that is peeled off before the meat is diced. It
+is lean and a little sweet from the figs.
 
-**Ash Scorpion Meat.** Small white portions from inside the body casing, kept
-well apart from the bitter scraps round the sting.
+**Ash Scorpion Meat.** Small white portions from inside the body casing,
+kept well apart from the bitter scraps round the sting. It is the
+nearest thing the floor has to shellfish.
 
-**Tomb Beetle Grub.** A plump pale grub from under the nesting shell, nutty
-when toasted.
+**Tomb Beetle Grub.** The one fat pale grub from under a beetle's
+carried shell. Toasted, it tastes of nuts, and nobody in Karluin
+thinks about what the beetle ate.
 
-**Hill Lentils.** Flat pods on low dusty plants, missed by anyone looking too
-high.
+**Hill Lentils.** Flat pods from low dusty plants on the Ash Hills,
+gathered by people who know to look at their feet. They are the floor's
+bread and its meat on most days.
 
-**Wash Dates.** Small dry bunches from above the seep.
+**Wash Dates.** Small dry bunches from the palms above the seep, dark
+and very sweet. Shiyaya dries them further on racks and presses the rest.
 
-**Ruin Fig.** Sweet fruit from the tree that split the forum paving.
+**Ruin Fig.** A fig from the tree that split the forum's paving, picked
+standing on a fallen column drum. The town counts the crop.
 
-**Grave Marjoram.** Grey leaves from the cracks between grave slabs, scented
-under a thumb.
+**Grave Marjoram.** Grey leaves from the cracks between burial slabs,
+which give up their scent under a thumb. It is the smell of every
+kitchen on the floor and of most of its medicine.
 
-**Wall Capers.** Unopened buds from a bush rooted high in a wall whose lower
-stones are gone.
+**Wall Capers.** Unopened buds from a bush rooted high in a wall whose
+lower courses have gone. They are picked from a ladder and put down in
+salt.
 
-**Dry Shallot.** Small bulbs that keep their bite after the leaves wither.
+**Dry Shallot.** A small bulb from deep under a papery neck, which keeps
+its bite long after the leaves above have withered.
 
-**Date Paste Bait.** Crushed dates stiffened into pellets for the cistern
-fish, with a clean portion kept for pan bread.
+**Date Paste Bait.** Dates crushed and stiffened into pellets for the
+cistern fish. A clean portion is always kept back from the bait bowl for
+pan bread.
 
-**Lentil Dough Bait.** A coarse dough that outlasts the small fish that would
-strip a softer paste.
+**Lentil Dough Bait.** A coarse dough of lentil meal that stays on a
+hook down a long shaft, where the small fish would strip anything
+softer.
 
-**Sieved Lentil Meal.** Fine yellow meal with the dark skins taken out, which
-the Karluin miller keeps behind the counter.
+**Sieved Lentil Meal.** A fine yellow meal with the dark skins taken out
+before grinding. The Karluin miller keeps it behind the counter for
+people who have brought him clean lentils.
 
-**Salted Mesa Goat.** Goat flank from the mesas three floors down, tightly
-salted for the road. A change from jackal.
+**Salted Mesa Goat.** Goat flank from the mesas three floors below,
+tightly salted for the road. It is the one red meat in Karluin that
+is not jackal, and the town pays for the difference.
 
-**Jackal and Caper Pot.** Small cubes simmered with capers until the broth
-will soak a heel of flatbread.
+### What is cooked from it
 
-**Scorpion with Fig Vinegar.** White meat warmed in oil and dressed with a
-reduced spoonful.
+**Jackal and Caper Pot.** Small cubes of jackal simmered with capers
+until the broth is sharp enough to be worth soaking a heel of flatbread
+in.
 
-**Toasted Tomb Grubs.** Stirred until gold, with marjoram crumbled into the
-fat.
+**Scorpion with Fig Vinegar.** White scorpion meat warmed briefly in
+oil and dressed with a spoonful of fig boiled down in vinegar. It is
+served cold in the heat of the day.
 
-**Cistern Fish Flatbread.** Flaked carp and bream on soft bread, baked a
-second time to fix them.
+**Toasted Tomb Grubs.** Grubs stirred in a dry pan until their sides
+turn gold, with marjoram crumbled into the fat they give up.
 
-**Well Fish with Lentils.** Barbel and perch on a lentil bed that catches the
-juices.
+**Cistern Fish Flatbread.** Flaked carp and bream spread on soft
+flatbread and baked a second time, briefly, to fix them. It is carried
+underground in a cloth.
 
-**The Three Depths Pot.** Catfish, longfin loach and white eel from three dark
-waters, lightened with a little traded cream.
+**Well Fish with Lentils.** Barbel and perch laid on a bed of lentils,
+which take up the juices without going to paste.
 
-**Pike and Marble under Salt.** A salt crust cracked at the table over two
-fish with marjoram between their skins.
+**The Three Depths Pot.** Catfish from the cistern, longfin loach from
+the well and white eel from the sump, in one pot with a little cream
+bought from below. The name is the three waters, each darker than the
+last.
 
-**The Cistern Feast.** The Stonemason in broad white portions, the Widow
-curled round a dish of date-sweetened lentils.
+**Pike and Marble under Salt.** Pike and marbled catfish baked together
+under a crust of salt with marjoram between their skins. The crust is
+cracked at the table.
 
-**Shallot and Well Broth.** Small fish strained out before the shallots
-soften, leaving a nearly clear broth.
+**The Cistern Feast.** The Stonemason cut into broad white portions,
+with the Widow curled whole round a dish of lentils sweetened with date.
+It would empty both dark waters of their oldest tenants, and it has not
+been cooked.
 
-**Fig and Date Slab.** Pressed fruit between two firm sheets of pastry, made
-to travel without a plate.
+**Shallot and Well Broth.** A nearly clear broth of small well fish,
+strained out before the shallots soften, with dried marjoram at the end.
 
-**Lentil Supper Curry.** Lentil meal toasted brown into a thick shallot sauce
-that its maker calls curry, in spite of the capers.
+**Fig and Date Slab.** Pressed fig and date between two firm sheets of
+pastry. It travels without a plate and keeps a week, and diggers take
+it down.
 
-**Two-Paste Griddle Bread.** Date paste folded once through lentil dough,
-leaving a dark seam in each wedge.
+**Lentil Supper Curry.** Lentil meal toasted brown and cooked with
+shallot into a thick sauce. The person who first made it calls it curry,
+in spite of the capers, and so now does the town.
 
-**Karluin Goat and Lentils.** Salted goat soaked and used to season a whole
-pot of lentils.
+**Two-Paste Griddle Bread.** Date paste folded once through lentil
+dough and cooked on a griddle, so that each hot wedge has a dark seam.
 
-**Shiyaya Thin Bread.** Lentil bread stretched until the marjoram shows
+**Karluin Goat and Lentils.** The Shaded Arch's dish: salted goat soaked
+overnight and used, sparingly, to season a whole pot of lentils.
+
+**Shiyaya Thin Bread.** The Thin Loaf's bread: lentil dough stretched
+against the oven wall until a marjoram leaf pressed into it shows
 through.
 
-**Karluin Date Wine.** Poured from a narrow-necked jar.
+### What is drunk
 
-**Shiyaya Fig Water.** Split figs steeped overnight in cool water under the
-bread counter.
+**Karluin Date Wine.** A dark sweet wine of dates, poured from a
+narrow-necked jar so that the sediment stays behind. It is kept under
+the paving, where it is cool.
 
-**Dust Road Coffee.** Bitter, with one date served beside it and not in it.
+**Shiyaya Fig Water.** Split figs steeped overnight in cool water. The
+jug stands under the shaded bench of the bread counter and is free to
+anyone who has bought a loaf.
 
-**Dry Fig Spirit.** A clear spirit from fig ferment, kept in a short cask
-until its first harsh smell softens.
+**Dust Road Coffee.** Bitter coffee served with one date beside it,
+never dissolved in it, for travellers who want the sweetness between
+sips.
 
-**Cooled Lentil Water.** The clear water off the lentil pot, cooled and
-sharpened, because nothing wet is thrown into the street here.
+**Dry Fig Spirit.** A clear spirit run off fermented figs in a small
+still and kept in a short cask until its first harsh smell has gone.
+
+**Cooled Lentil Water.** The clear water from the lentil pot, cooled
+and sharpened with something sour. Nothing wet is thrown into the street
+on this floor.
 
 ### Remedies and the shelf
 
-**Dust Draught.** The common draught made on marjoram. It smells of a warm
-wall and closes a shallow cut.
+**Dust Draught.** The common green draught as Karluin's apothecary makes
+it, on marjoram. It smells of a warm wall and closes a shallow cut.
 
-**Marjoram Draught.** The leaves are washed of dust before they go in.
+**Marjoram Draught.** The household's steeped version. The leaves are
+washed of dust first, in water that is then kept for the lentils.
 
-**Strong Marjoram Draught.** Concentrated; it leaves a herb smell on the cloth
-used to wipe the cup.
+**Strong Marjoram Draught.** The same boiled down. It leaves the smell
+of the herb on the cloth used to wipe the cup, for days.
 
-**Shock Salts.** Salts scented with grave marjoram, for hands left shaking
-after the corridors. They mend nothing else.
+**Shock Salts.** Coarse salts scented with grave marjoram, held under
+the nose. They are for hands left shaking after the corridors and for
+nothing else, and they are the apothecary's steadiest sale.
 
-**Stoneguard Tonic.** A marjoram cup that quickens the hands for one broken
-approach.
+**Stoneguard Tonic.** A sharp marjoram cup that quickens the hands for
+one broken approach through the forum. It heals nothing.
 
-**Catacomb Slow Draught.** Dates simmered down. It gives strength back slowly
-on a climb.
+**Catacomb Slow Draught.** Dates simmered to a syrup. It gives strength
+back slowly, over the time it takes to climb out, and is drunk on the
+stair.
 
-**Karluin Caper Antidote.** Capers in vinegar. It clears a scorpion's poison
-and holds off another dose for a while.
+**Karluin Caper Antidote.** Capers pounded in vinegar. It clears a
+scorpion's poison and keeps another dose off for a while.
 
-**Karluin Ash Smoke Pot.** A lidded clay pot that throws smoke across a narrow
-door, giving a party room to change places.
+**Karluin Ash Smoke Pot.** A lidded clay pot of smouldering marjoram
+stalk and palm fibre that throws grey smoke across a narrow door, giving
+a party room to change who stands in front.
 
-**Karluin Fig Fire Flask.** A small oil flask with a clay stopper, for a stone
-page or a pile of dry bone.
+**Karluin Fig Fire Flask.** A small oil flask with a clay stopper. It
+breaks on a stone page or a heap of dry bone and burns for a short
+while, which below ground is as long as anyone wants.
 
 ### Gear
 
 **From the Karluin smith.**
 
-- **Karluin Pick.** A war pick on a mason's pattern, with a square beak for
-  the seam between a stone thing's blocks.
-- **Grave Mace.** A bronze head cast in a mould taken from a tomb guard's own,
-  flanged, green in the hollows.
-- **Reaver Sabre.** A curved bronze blade, broad near the point, copied from
-  the hill raiders and a little longer than they make it.
-- **Bronze-Leaf Spear.** A leaf-shaped bronze head on an imported shaft. The
-  shaft costs more than the head.
-- **Catacomb Greatsword.** A long straight blade with a blunt squared tip,
-  because a point is no use on bone and catches in door frames.
-- **Ash Halberd.** A pale bronze blade on a grey shaft, both the colour of the
-  hills by the end of a day.
-- **Karluin Plain Sword.** A short crossguard that lies flat beside a tomb
-  wall, and an undecorated blade easy to draw in dust.
-- **Karluin Plain Rapier.** A small cup shelters the fingers from bone
-  splinters; the point is for layered burial coats.
-- **Karluin Plain Knife.** An ash grip with a thumb hollow worn at the
-  smith's own bench, for when a lantern fills the other hand.
-- **Karluin Plain Hammer.** A low square head that clears an ossuary lintel.
-- **Karluin Plain Staff.** Dark wood with no bronze on it to ring against a
-  corridor wall.
-- **Karluin Plain Hand Axe.** A stubby haft that sits below the belt and
-  leaves room to stoop.
-- **Karluin Plain Greataxe.** File strokes where trim would be; its swing
-  wants the open court.
+- **Karluin Pick.** A war pick on a mason's pattern, with a square beak
+  that seats in the seam between a stone thing's blocks and can be
+  levered.
+- **Grave Mace.** A bronze mace head cast in a mould taken from a tomb
+  guard's own, flanged, and green in the hollows from the day it is
+  made.
+- **Reaver Sabre.** A curved bronze blade, broad near the point, copied
+  from the hill raiders' and made a little longer than they make it.
+- **Bronze-Leaf Spear.** A leaf-shaped bronze head on a shaft brought
+  up from wooded floors. The shaft costs more than the head.
+- **Catacomb Greatsword.** A long straight blade with a blunt squared
+  tip, since a point is no use against bone and catches in door frames.
+- **Ash Halberd.** A pale bronze blade on a grey shaft. By the end of a
+  day on the hills both are the colour of the hills.
+- **Karluin Plain Sword.** A sword with a short crossguard that lies
+  flat against a tomb wall and an undecorated blade that draws easily in
+  a passage full of dust.
+- **Karluin Plain Rapier.** A narrow thrusting blade with a small cup
+  to keep bone splinters from the fingers. The point is for getting
+  through layers of burial coat.
+- **Karluin Plain Knife.** A knife with a grip of imported ash, in which
+  the smith wears a hollow for the thumb at his own bench. It is made
+  for the hand that is not holding a lantern.
+- **Karluin Plain Hammer.** A hammer with a low square head that passes
+  under an ossuary lintel without catching.
+- **Karluin Plain Staff.** A staff of dark wood with no bronze anywhere
+  on it, so that it does not ring on a corridor wall when it is used to
+  steady a descent.
+- **Karluin Plain Hand Axe.** A short-hafted axe that sits below the
+  belt and leaves its owner room to stoop through stone doors.
+- **Karluin Plain Greataxe.** A greataxe that shows the smith's file
+  strokes where trim would be. It needs the open court to swing in.
 
 **From the Karluin armorer.**
 
-- **Dust Veil.** A fine linen cloth for the nose and mouth, tied at the nape.
-  Everyone who goes down wears one and nobody remarks on it.
-- **Grave Mail.** A coat of small bronze scales re-sewn on new linen, each
-  scale stamped with three shallow lines.
-- **Stoneguard Vambraces.** Forearm guards of bronze rod, made up from a
-  keeper's armature.
-- **Reaver Greaves.** Shin plates of recast buckle bronze, light, thin, and
-  dented by the second day.
-- **Ossuary Shield.** A round shield faced with a clay niche lid in a bronze
-  rim. It breaks, and is cheap to face again.
-- **Karluin Plain Armguards.** With a dust flap over the wrist seam.
-- **Karluin Plain Leggings.** Hide greaves that overlap the boot tops so
-  broken paving cannot catch a strap.
+- **Dust Veil.** A fine linen cloth for the nose and mouth, tied at the
+  nape. Everyone who goes down wears one, and it is the first thing a
+  newcomer is sold.
+- **Grave Mail.** A coat of small bronze scales taken from the dead and
+  sewn on new linen. The linen is imported; the scales are not.
+- **Stoneguard Vambraces.** Forearm guards made up from the bronze rods
+  of a keeper's armature, bent to the arm.
+- **Reaver Greaves.** Shin plates of recast buckle bronze, thin, light,
+  and dented by the second day.
+- **Ossuary Shield.** A round shield faced with a clay niche lid in a
+  bronze rim. The clay breaks under a hard blow, and a new lid costs
+  very little.
+- **Karluin Plain Armguards.** Leather guards with a flap over the wrist
+  seam to keep ash out of the glove.
+- **Karluin Plain Leggings.** Hide greaves that lap over the boot tops,
+  so that broken paving has no strap to catch.
 
 **Earned, found or made from keys.**
 
-- **Ossuary Hammer.** A heavy square hammer kept true against a mason's
-  little bronze square. Karluin's archive gives one for a tablet, an errand it
-  calls Names on the Tablet, and
-  a mason teaches the making to whoever supplies his repair bench.
-- **Vacant Edge.** A greatsword with the empty mask for its guard and the
-  catfish's cheek bone let into the grip.
-- **Centurion Crest Hammer.** A hammer crested with the bronze of the
-  centurion's shattered head. Old tomb dust remains under the rivets.
-- **Amber Barb Pick.** A pick beaked with the amber barb on its own root. One
-  lies in a pay box in the hollow back of a fallen stone seat in the tower.
-- **Reaver Guard Sabre.** A sabre fitted with a reaver's thumb guard, for a
-  hand that means to hold on.
-- **Ossuary Linen Veil.** A veil cut from the sealed roll, wider and finer
-  than any other on the floor.
-- **Bronze Eye Sleeves.** Sleeves laced through the burial chest's pierced
-  eye, with the knots kept clear of the elbow.
-- **Mason's Square Staff.** A staff with the bronze square set in its head.
-- **Crest Channel Mace.** A mace built on the crest socket.
-- **Stonemason Greatblade.** The same mask and cheek bone as the vacant edge,
-  to a broader pattern.
-- **Linen Crest Hammer.** The crest socket hafted through the eel's bored
-  vertebra and bound in clean linen.
+- **Ossuary Hammer.** A heavy square hammer whose face is kept true
+  against a mason's little bronze square. Karluin's archive gives one
+  for a tablet, an errand it calls Names on the Tablet, and a mason
+  teaches the making to whoever supplies his repair bench.
+- **Vacant Edge.** A greatsword with the colossus's empty mask for its
+  guard and the catfish's flat cheek bone let into the grip. The mask
+  faces the wielder.
+- **Centurion Crest Hammer.** A hammer crested with bronze from the
+  centurion's shattered head. Old tomb dust is still under the rivets.
+- **Crest Channel Mace.** A mace built on the long crest socket itself,
+  which gives it reach a mace does not usually have.
+- **Linen Crest Hammer.** A hammer whose haft passes through the white
+  eel's bored vertebra and is bound in clean ossuary linen.
+- **Amber Barb Pick.** A war pick beaked with the amber barb on its own
+  root. One lies in a narrow pay box in the hollow back of a fallen
+  stone seat in the tower.
+- **Reaver Guard Sabre.** A sabre fitted with a reaver's thumb guard,
+  for a hand that means to keep hold.
+- **Ossuary Linen Veil.** A veil cut from the sealed roll, wider and
+  finer than any other on the floor, and white.
+- **Bronze Eye Sleeves.** Sleeves laced through the burial chest's
+  pierced eye, with every knot kept clear of the bend of the arm.
+- **Mason's Square Staff.** A staff with the bronze square set in its
+  head, point up.
 
 **Rods.**
 
-- **Cistern Drop Rod.** A short straight tip that lowers a baited line down a
-  narrow shaft without scraping the stone mouth.
-- **Widow Bore Rod.** Clean ossuary linen wound wet round a narrow joint and
-  dried under tension, so the rod still passes the cistern mouth.
+- **Cistern Drop Rod.** A rod with a short straight tip, for lowering a
+  baited line down a narrow shaft without scraping the stone mouth.
+- **Widow Bore Rod.** A rod whose joint is wound in ossuary linen put
+  on wet and dried under tension, slim enough still to pass the cistern
+  mouth.
 
 **For a room.**
 
-- **Karluin Shade Curtain.** A pale layer to the street and a darker one
-  within, against glare off dusty paving.
-- **Shiyaya Bread Table.** A removable smooth board covers the joints when
-  thin dough is rolled.
-- **Catacomb Bronze Lamp.** A wide bronze foot keeps it steady on shelves cut
-  unevenly into old stone.
+- **Karluin Shade Curtain.** A curtain of two layers, pale toward the
+  street and dark within, against the glare that comes up off dusty
+  paving.
+- **Shiyaya Bread Table.** A table with a smooth board that lifts on
+  and off, to cover the joints while thin dough is rolled.
+- **Catacomb Bronze Lamp.** A small oil lamp on a wide bronze foot,
+  which stands steady on a shelf cut unevenly into old stone.
 
 ### Books
 
-**Tools for Old Stone.** Its compiler uses broken paving for a bench and
-lists the wood and cloth the ruins cannot supply.
+**Tools for Old Stone.** A workshop book whose compiler uses broken
+paving for a bench, and lists near the front the wood and cloth the
+ruins cannot supply.
 
-**The Dry Kitchen.** A baker records how much soaking water can be saved for
-the next pot without carrying grit.
+**The Dry Kitchen.** A baker's book that records how much soaking water
+can be kept for the next pot without carrying grit over with it.
 
-**Wine beneath the Paving.** Hot street jars compared with casks lowered into
-shaded stone rooms.
+**Wine beneath the Paving.** Cellar notes comparing jars left in the
+hot street with casks lowered into shaded stone rooms.
 
-**Water under Karluin.** A searcher's soundings of three separate waters.
+**Water under Karluin.** A searcher's soundings, which trace three
+separate waters where the town had assumed every well reached the same
+cistern.
 
-**The Mason's Heavy Hand.** The ossuary hammer drawn beside the square that
-keeps its face true.
+**The Mason's Heavy Hand.** The ossuary hammer, drawn beside the square
+that keeps its face true.
 
-**Bronze at the Grip.** Old guards, crest channels and one barb, treated as
-fittings to be measured; from a tool chest under a stone lid left leaning
-against its own empty niche.
+**Bronze at the Grip.** Old guards, crest channels and one preserved
+barb, treated as fittings to be measured and not as trophies. It was in
+a tool chest under a stone lid left leaning against its own empty
+niche.
 
-**Keeping Dust outside.** A veil pattern and sleeve ties; from a linen case
-behind a plaster repair.
+**Keeping Dust outside.** A veil pattern and a page of sleeve ties. It
+was in a shallow linen case behind a plaster repair that followed an
+older crack.
 
-**Down the Cistern Mouth.** How much linen binding a lowered rod joint can
-carry; from a line measurer's box in a collapsed drain.
+**Down the Cistern Mouth.** A drawing, made from the cistern's mouth
+looking down, of how much linen binding a rod joint can carry and still
+pass. It was in a line measurer's box inside a collapsed drain.
 
-**The Empty Court Forge.** One thin bronze-covered volume under the fallen
-faceplate rack in the Vacant Court, after Fuscus is defeated.
+**The Empty Court Forge.** One thin volume in bronze covers, under the
+fallen faceplate rack in the Vacant Court, found after Fuscus is
+defeated.
 
 ### Rooms and houses
 
-In Karluin: **The Fig Courtyard Room**, opening on a fig rooted in broken
-paving. **The Cistern Bath Room**, a stone tub fed from the household's own
-cistern. **The Inscription Room**, whose window frames an inscribed wall, clear
-in the low morning light. **The Cloth Mender's Room**, with a loom fixed into
-old stone sockets. **Karluin Forum Stair Room**, a clerk's, above the old
-steps. **Karluin Cool Archive Loft**, over the shelves of rubbings, shuttered
-and dim. **Karluin Bronze Yard Room**, over the yard where clasps are sorted.
-**Karluin West Wall Room**, with a deep sill and a view of the Ash Hills.
-**The Bronze Court**, a small forge on a court wide enough to dress long
-blades. **Karluin Broken Arch House**, under the surviving arch, which sheds
-grit. **Karluin Bronze Court House**, a former merchants' house facing the
-forum. **The Broken Arch House**, fitted into three standing bays of an old
-arcade and sold outright; the fourth bay is open to the weather.
+**In Karluin.**
 
-In Shiyaya: **The Cool Niche**, an old wall niche widened just enough for a
-pallet. **The Bread Oven Loft**, with the oven after the thin bread is done.
-**The Caper Landing**, with a cupboard against the buried half of the house.
-**Shiyaya Date Rack Loft**, where the dates are turned before daylight.
-**Shiyaya Caper Window Room**, over the caper beds. **Shiyaya Oven Side
-Room**, with a warm loaf after the evening firing. **Shiyaya Stonecutters
-Room**, a bench and a door straight onto the old road. **The Date Cellar
-House**, built for fruit jars under a thick paved roof. **Shiyaya Date Cellar
-Lease**, beside the presses. **Shiyaya Mason Yard House**, with a forge and a
-yard that locks.
+- **The Fig Courtyard Room.** A low room opening on a courtyard where a
+  fig has rooted in the broken paving. Fallen fruit has to be gathered
+  each evening or the insects come.
+- **The Cistern Bath Room.** A room with a private tub of fitted stone,
+  filled from the household's own cistern and not the street well. The
+  water is warmed in pots, and there is little daylight.
+- **The Inscription Room.** A room whose window frames an inscribed wall
+  across the lane, clear in the low morning light. Dust from the lane
+  settles in the letters and on the sill alike.
+- **The Cloth Mender's Room.** A room with a loom fixed into old stone
+  sockets under a high opening. Thread is imported, and cannot be
+  counted on at the nearest stall.
+- **Karluin Forum Stair Room.** A clerk's quiet room above the old forum
+  steps, looking over the market wall. The market bells begin before
+  the sun reaches the east arch.
+- **Karluin Cool Archive Loft.** A loft above the archive's shelves of
+  rubbings, cool, shuttered against dust, and dim at midday.
+- **Karluin Bronze Yard Room.** A spare room over the fenced yard where
+  a bronze worker sorts broken clasps. The tapping begins when the shade
+  reaches the yard.
+- **Karluin West Wall Room.** Two beds under the surviving wall, with a
+  deep sill and a view of the Ash Hills. In a dry spell the wind drives
+  grey dust under the sill.
+- **The Bronze Court.** A small forge opening on a court wide enough to
+  dress a long blade in without blocking the shop door. Every stick of
+  fuel is carried in from the road.
+- **Karluin Bronze Court House.** A former merchants' house facing the
+  forum, with a bath and a shopfront on the ground floor. The market
+  road is crowded until the last stall is folded.
+- **The Broken Arch House.** A house fitted into three standing bays of
+  an old arcade, round a private court, with a common kitchen and a
+  cellar. The fourth bay is open to the weather and sheds grit into the
+  front room after every wind.
+
+**In Shiyaya.**
+
+- **The Cool Niche.** An old wall niche widened just enough for a
+  pallet and a curtain. It has no window, and its stone is clammy on the
+  hottest day.
+- **The Bread Oven Loft.** A loft beside the village oven, with use of
+  the oven once the thin bread is done and a warm loaf left after the
+  evening firing. The wall stays hot until midnight.
+- **The Caper Landing.** A room off a landing with a shaded cupboard
+  against the buried half of the house, where jars keep cool. The outer
+  stair has no roof and is slippery in the one rain.
+- **Shiyaya Caper Window Room.** A room with a small window over the
+  caper beds of the upper terrace. The gatherers pass below with their
+  baskets at first light.
+- **Shiyaya Date Rack Loft.** A loft above a rack of drying dates,
+  behind a thick stone gable. The dates are turned before daylight and
+  the ladder creaks at each trip.
+- **Shiyaya Stonecutters Room.** A stonecutter's back room with a
+  sturdy bench and a door straight onto the old road. Offcuts stacked
+  outside narrow the way in.
+- **The Date Cellar House.** A house of five rooms beside the date
+  presses, built over cool lower rooms that were made for fruit jars
+  under a thick paved roof. The cellar stair is steep, and the press
+  runs long hours at harvest.
+- **Shiyaya Mason Yard House.** A stone house with a forge and a yard
+  that locks. The forge draws the cool air out of every room.
 
 ## Small things
 
@@ -753,3 +993,13 @@ is two floors higher, by warm water. Both floors are certain.
   below where the castle's table has golems begin; they are written as a
   different and older thing. The reavers are a living people the castle's list
   of Lowland peoples does not name.
+
+## Held twice in the content tree
+
+The content tree holds each of these under two names. The book describes it
+once, under the first.
+
+- Vacant Edge; also Stonemason Greatblade.
+- The Broken Arch House; also Karluin Broken Arch House.
+- The Bread Oven Loft; also Shiyaya Oven Side Room.
+- The Date Cellar House; also Shiyaya Date Cellar Lease.
