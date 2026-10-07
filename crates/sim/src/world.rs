@@ -287,7 +287,8 @@ impl World {
             let held=std::mem::take(&mut self.players[player.index()].mind);
             let previous_intention=held.intention.recorded();
             let held=held.into_status();
-            let mut view=self.observe_view_minding(player,held);
+            let mut projection=self.observe_projection(player,Default::default());
+            let mut view=self.borrow_frozen_projection(player,&projection,held);
             let old_career=view.mind.career;
             let old_intention=view.mind.intention.as_ref().map(|intention|(intention.goal,intention.method,intention.started));
             let (mind,cause,goal_transitions)=crate::agent::review_counted_in_view(&mut view,&self.content,Some(&diagnostics));
@@ -300,9 +301,11 @@ impl World {
                 let reasons=crate::agent::goal_reasons_view(&view,&self.content,&goal);
                 (kind,goal,reasons)
             }).collect();
-            // Preserve derived perception across the review's mutations. Subjective sets
-            // are borrowed again afterwards.
-            let mut projection=view.into_projection();
+            // Review restores the original mind. Keep it for passive review metrics;
+            // the local perception survives recording without borrowing world state.
+            let previous_mind=std::mem::take(&mut view.mind);
+            drop(view);
+            projection.mind=previous_mind;
             crate::cognition_metrics::record_review(&mut self.players[player.index()].cognition,&projection,&mind,self.time,cause==crate::agent::ReviewCause::Voluntary);
             self.players[player.index()].mind=crate::mind::Mind::reviewed(mind,previous_intention);
             let mut career_event=None;
@@ -339,8 +342,7 @@ impl World {
             }
             let held=std::mem::take(&mut self.players[player.index()].mind);
             let previous_intention=held.intention.recorded();
-            projection.mind=held.into_status();
-            let mut view=self.borrow_projection(player,projection);
+            let mut view=self.borrow_frozen_projection(player,&projection,held.into_status());
             let opportunities=self.counted_offer_opportunities_view(&view,&diagnostics);view.set_opportunities(opportunities);
             let trace=tracing.then(||crate::agent::trace_view(&view,&self.content));
             let (turn,uses)=crate::agent::decide_counted_view(&view,&self.content,&diagnostics);

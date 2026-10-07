@@ -468,8 +468,12 @@ compile-fail example in `a2-agent` shows that production code cannot import
 `a2_sim::World`. `a2-model` owns the view and the plain state and reckonings that
 decisions and resolvers share, and it cannot reach `a2-agent` or `a2-sim`. Native
 decisions borrow inventory, skills, beliefs, relationships and memories; visible
-perception and message projections are built once per wake. The text client
-serializes the owned `Observation` adapter.
+perception and message projections are built once per wake. A native wake keeps
+that derived observation locally across review recording, moves its mind separately,
+and borrows the current subjective sets again afterward. `SelfView` registry,
+nerve, pack and leisure statuses use `Cow` backing, so converting an external
+observation or reopening the frozen native perception borrows their existing
+backing. The text client serializes the owned `Observation` adapter.
 
 Both adapters apply the same local attention limit before building expensive
 perceptions. Physically visible living members of the observer's active,

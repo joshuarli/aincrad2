@@ -205,3 +205,15 @@ snapshot, memory-accounting file, tuning frame and HTML byte. The gain is
 17.8% native and 20.5% whole history. Dependency approval is pending before
 production integration; this external-library trial alone remains below the
 tenfold native target.
+
+[The frozen projection and streaming hash trial](frozen-projection-hash-trial-1000-30d-2026-10-07.json)
+keeps derived perception locally across review recording and borrows self
+statuses. Native time is20.00 seconds, repeating at19.95, against20.68 seconds
+for an adjacent direct-mind control; whole history takes28.86 and28.74 seconds
+against29.30. All saved causal files, snapshots, memory accounting and HTML
+remain byte identical, and four focused view tests pass. The internal view
+ownership API changes to borrowed `Cow` statuses; serialized formats remain
+unchanged. A snapshot hash stream passes its byte-equivalence checks but
+regresses complete history to35.37 and35.63 seconds; helper inlining still
+takes34.76 seconds. The entire streaming prototype was removed. The tenfold
+target remains unmet.

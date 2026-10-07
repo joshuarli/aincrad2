@@ -108,7 +108,7 @@ impl World {
     /// The view of `id` around a mind handed in. A decision takes the player's mind out for
     /// its own view and puts it back before the turn is applied, so that deciding copies
     /// the mind once (in the review) and not once per place it is looked at.
-    fn observe_projection(&self,id:PlayerId,mind:MindStatus)->Observation {
+    pub(crate) fn observe_projection(&self,id:PlayerId,mind:MindStatus)->Observation {
         crate::allocation::phase(crate::allocation::Phase::View, || {
         let player=&self.players[id.index()];let location=player.body.location;
         let party=player.party.map(|id|{let party=&self.parties[id.index()];PartyStatus {id,suspended:party.suspended,next_action:self.players[party.leader.index()].activity.as_ref().map(|a|a.action.clone()),leader:party.leader,members:party.members.clone()}});
@@ -138,6 +138,10 @@ impl World {
     pub(crate) fn borrow_projection(&self,id:PlayerId,projection:Observation)->crate::view::AgentView<'_> {
         let player=&self.players[id.index()];
         crate::view::AgentView::borrowed(projection,crate::view::Own {name:player.name,map:&player.map,beliefs:&player.beliefs,relations:&player.relations,sheet:&player.sheet,slots:&player.slots,proficiency:&player.proficiency,inventory:&player.inventory,unique_items:&player.unique_items,explored_locations:&player.explored_locations},&self.content,&self.items,&self.chronicle)
+    }
+    pub(crate) fn borrow_frozen_projection<'a>(&'a self,id:PlayerId,projection:&'a Observation,mind:MindStatus)->crate::view::AgentView<'a> {
+        let player=&self.players[id.index()];
+        crate::view::AgentView::borrowed_projection(projection,mind,crate::view::Own {name:player.name,map:&player.map,beliefs:&player.beliefs,relations:&player.relations,sheet:&player.sheet,slots:&player.slots,proficiency:&player.proficiency,inventory:&player.inventory,unique_items:&player.unique_items,explored_locations:&player.explored_locations},&self.content,&self.items,&self.chronicle)
     }
     fn offered_items(&self,commitment:&Commitment)->Vec<OfferedItem> {
         if !matches!(commitment.phase,CPhase::Proposed|CPhase::Open){return Vec::new();}

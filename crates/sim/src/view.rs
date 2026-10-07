@@ -36,6 +36,10 @@ mod tests {
             world.players[0].life=life;
             let owned=world.observe_state(PlayerId(0));
             let borrowed=world.observe_view_minding(PlayerId(0),world.players[0].mind.status());
+            let projection=world.observe_projection(PlayerId(0),Default::default());
+            let frozen=world.borrow_frozen_projection(PlayerId(0),&projection,world.players[0].mind.status());
+            assert_eq!(frozen.clone().into_observation(),owned);
+            assert_eq!(frozen.into_projection(),borrowed.clone().into_projection());
             assert_eq!(borrowed.me.inventory.iter().collect::<Vec<_>>(),owned.me.inventory);
             assert_eq!(borrowed.me.skills.iter().collect::<Vec<_>>(),owned.me.skills);
             assert_eq!(owned.me.conditions,[ConditionStatus {kind:ConditionId(3),grade:4,until:SimTime(600)},ConditionStatus {kind:ConditionId(1),grade:1,until:SimTime(90)}],"as held, in the order held");
@@ -64,6 +68,68 @@ mod tests {
     }
 
     #[test]
+    fn frozen_and_external_views_borrow_self_statuses_and_convert_exactly() {
+        use std::borrow::Cow;
+        use a2_protocol::{Graded,PastimeDone,RegistryEntry,RegistryStatus,SheetTrait};
+
+        let content=crate::tests::fixture();
+        let world=World::new(&content,&a2_battle::BattlePack::default(),42);
+        let player=PlayerId(0);
+        let mut observation=world.observe_state(player);
+        observation.me.registry=Some(RegistryStatus {day:4,names:vec![RegistryEntry {person:PlayerId(1),deed:DeedKindId(0),count:7}]});
+        observation.me.nerve.marks=vec![SheetTrait {kind:TraitId(0),level:2}];
+        observation.me.pack.belt=vec![Graded {kind:ItemKindId(1),grade:3,qty:2}];
+        observation.me.leisure.lifestyle=vec![SheetTrait {kind:TraitId(0),level:2}];
+        observation.me.leisure.recent=vec![PastimeDone {pastime:PastimeId(0),day:3}];
+        let external=AgentView::from_observation(&observation);
+        let frozen=world.borrow_frozen_projection(player,&observation,observation.mind.clone());
+        for view in [&external,&frozen] {
+            assert!(matches!(view.me.registry.as_ref(),Some(Cow::Borrowed(registry)) if std::ptr::eq(*registry,observation.me.registry.as_ref().unwrap())));
+            assert!(matches!(&view.me.nerve,Cow::Borrowed(nerve) if std::ptr::eq(*nerve,&observation.me.nerve)));
+            assert!(matches!(&view.me.pack,Cow::Borrowed(pack) if std::ptr::eq(*pack,&observation.me.pack)));
+            assert!(matches!(&view.me.leisure,Cow::Borrowed(leisure) if std::ptr::eq(*leisure,&observation.me.leisure)));
+        }
+        let owned=world.borrow_projection(player,observation.clone());
+        assert_eq!(external.into_observation(),observation);
+        assert_eq!(frozen.into_observation(),observation);
+        assert_eq!(owned.into_observation(),observation);
+    }
+
+    #[test]
+    fn frozen_projection_preserves_perception_while_self_sets_are_borrowed_again() {
+        let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let mut content=a2_cardinal::compile(&directory).unwrap();
+        content.population.count=3;
+        let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();
+        let mut world=World::new(&content,&battle,42);
+        let player=PlayerId(0);
+        let mut projection=world.observe_projection(player,Default::default());
+        let owned_projection=world.observe_view_minding(player,world.players[player.index()].mind.status()).into_projection();
+        let mut view=world.borrow_frozen_projection(player,&projection,world.players[player.index()].mind.status());
+        assert_eq!(view.clone().into_projection(),owned_projection);
+        let prior_mind=std::mem::take(&mut view.mind);
+        drop(view);
+        projection.mind=prior_mind;
+
+        world.record(Receipt::Conversation {speaker:player,partner:PlayerId(1)},LocationId(0));
+        let own=&mut world.players[player.index()];
+        own.wallet+=1;own.nerve.stress+=1;
+        own.map.stand_in(LocationId(1));own.explored_locations.push(LocationId(1));
+        *own.inventory.entry(ItemKindId(0)).or_default()+=1;
+
+        let mut frozen=world.borrow_frozen_projection(player,&projection,world.players[player.index()].mind.status());
+        let mut borrowed=world.borrow_projection(player,owned_projection);
+        assert_eq!(frozen.me.col,projection.me.col,"derived self values stay frozen");
+        assert_eq!(frozen.me.stress,projection.me.stress);
+        assert!(frozen.map.been(LocationId(1)),"subjective sets are borrowed after the mutation");
+        assert!(frozen.me.explored_locations.contains(&LocationId(1)));
+        assert_eq!(frozen.clone().into_observation(),borrowed.clone().into_observation());
+        assert_eq!(crate::agent::review_in_view(&mut frozen,&world.content),crate::agent::review_in_view(&mut borrowed,&world.content));
+        assert_eq!(crate::agent::decide_with_evidence_view(&frozen,&world.content),crate::agent::decide_with_evidence_view(&borrowed,&world.content));
+        assert_eq!(crate::agent::trace_view(&frozen,&world.content),crate::agent::trace_view(&borrowed,&world.content));
+    }
+
+    #[test]
     fn native_and_owned_controllers_make_the_same_reviews_and_turns() {
         let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let content=a2_cardinal::compile(&directory).unwrap();
@@ -79,17 +145,27 @@ mod tests {
             for player in &world.players {
                 let mut owned=world.observe(player.id);
                 let mut borrowed=world.observe_view_minding(player.id,player.mind.status());
+                let projection=world.observe_projection(player.id,Default::default());
+                let mut frozen=world.borrow_frozen_projection(player.id,&projection,player.mind.status());
                 if borrowed.me.alive&&borrowed.run_end.is_none() { borrowed.set_opportunities(world.offer_opportunities_view(&borrowed)); }
+                if frozen.me.alive&&frozen.run_end.is_none() { frozen.set_opportunities(world.offer_opportunities_view(&frozen)); }
                 assert_eq!(borrowed.clone().into_observation(),owned);
+                assert_eq!(frozen.clone().into_observation(),owned);
                 // A finished world still exposes every player's subjective history,
                 // but accepts no further controller decisions.
                 if borrowed.run_end.is_some() { continue; }
                 let actual=crate::agent::review_in_view(&mut borrowed,&world.content);
+                let projected=crate::agent::review_in_view(&mut frozen,&world.content);
                 let expected=crate::agent::review_with_transitions(&owned,&world.content);
                 assert_eq!(actual,expected);
-                borrowed.mind=actual.0;owned.mind=expected.0;
+                assert_eq!(projected,expected);
+                assert_eq!(frozen.clone().into_observation(),owned,"review restores every initial subjective field");
+                assert_eq!(frozen.clone().into_projection(),borrowed.clone().into_projection());
+                borrowed.mind=actual.0;frozen.mind=projected.0;owned.mind=expected.0;
                 assert_eq!(crate::agent::decide_with_evidence_view(&borrowed,&world.content),crate::agent::decide_with_evidence(&owned,&world.content));
                 assert_eq!(crate::agent::trace_view(&borrowed,&world.content),crate::agent::trace(&owned,&world.content));
+                assert_eq!(crate::agent::decide_with_evidence_view(&frozen,&world.content),crate::agent::decide_with_evidence(&owned,&world.content));
+                assert_eq!(crate::agent::trace_view(&frozen,&world.content),crate::agent::trace(&owned,&world.content));
             }
         }
         let clone=world.clone();assert!(std::sync::Arc::ptr_eq(&world.content,&clone.content));assert!(std::sync::Arc::ptr_eq(&world.battle,&clone.battle));assert_eq!(clone.snapshot(),world.snapshot());
