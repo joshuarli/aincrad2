@@ -355,7 +355,7 @@ mod tests {
     fn sold(world:&mut World,seller:u32,buyer:u32,goods:Vec<Good>,col:u32) {
         let window=Window {start:SimTime(0),end:SimTime(60)};
         let duty=|who:u32|Obligation {who:PlayerId(who),duty:Duty::BePresent,status:OStatus::Met};
-        world.standing.commitments.push(Commitment {id:CommitmentId(u32::try_from(world.standing.commitments.len()).unwrap()),created:SimTime(0),created_by:PlayerId(seller),recipient:PlayerId(buyer),
+        world.standing.commitments.push(Commitment {receipt:None,id:CommitmentId(u32::try_from(world.standing.commitments.len()).unwrap()),created:SimTime(0),created_by:PlayerId(seller),recipient:PlayerId(buyer),
             proposal:Proposal::Exchange {give:Bundle {goods},want:Bundle {goods:vec![Good::Col {amount:col}]},at:LocationId(0),window:window.clone()},window,location:Some(LocationId(0)),obligations:vec![duty(seller),duty(buyer)],phase:CPhase::Closed,via:None});
     }
 

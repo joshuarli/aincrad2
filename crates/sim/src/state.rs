@@ -140,7 +140,10 @@ pub struct Obligation { pub who:PlayerId, pub duty:Duty, pub status:OStatus }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum CPhase { Proposed, Refused, Expired, Open, Closed }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Commitment { pub id:CommitmentId, pub created:SimTime, pub created_by:PlayerId, pub recipient:PlayerId, pub proposal:Proposal, pub window:a2_protocol::Window, pub location:Option<LocationId>, pub obligations:Vec<Obligation>, pub phase:CPhase, pub via:Option<StoryletId> }
+pub struct Commitment { pub id:CommitmentId, pub created:SimTime, pub created_by:PlayerId, pub recipient:PlayerId, pub proposal:Proposal, pub window:a2_protocol::Window, pub location:Option<LocationId>, pub obligations:Vec<Obligation>, pub phase:CPhase, pub via:Option<StoryletId>,
+    /// The earliest recorded receipt for this promise, by time then event ID.
+    /// It is absent until recording the promise, and checked against history on load.
+    pub receipt:Option<EventId> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Message { pub id:MessageId, pub from:PlayerId, pub to:PlayerId, pub created:SimTime, pub commitment:CommitmentId, pub read:bool,
     /// How well it was put: the sender's persuasion when it was sent.

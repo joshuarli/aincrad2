@@ -600,7 +600,7 @@ impl World {
         let id=CommitmentId(u32::try_from(self.standing.commitments.len()).expect("commitments fit"));
         let duty=|who|Obligation {who,duty:Duty::BePresent,status:OStatus::Pending};
         crate::world::room_for_one(&mut self.standing.commitments);
-        self.standing.commitments.push(Commitment {id,created:self.time,created_by:from,recipient:to,proposal,window:window.clone(),location:Some(at),obligations:vec![duty(from),duty(to)],phase:CPhase::Proposed,via:None});
+        self.standing.commitments.push(Commitment {receipt:None,id,created:self.time,created_by:from,recipient:to,proposal,window:window.clone(),location:Some(at),obligations:vec![duty(from),duty(to)],phase:CPhase::Proposed,via:None});
         self.compact_commitment_refs(from);self.compact_commitment_refs(to);
         self.players[from.index()].standing.commitments.push(id);self.players[to.index()].standing.commitments.push(id);
         self.players[from.index()].nerve.leisure.asked_day=Some(self.time.day());

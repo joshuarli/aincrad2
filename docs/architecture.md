@@ -214,7 +214,7 @@ A player keeps domain state in its owner modules: `life::leisure::Nerve`,
 `fighting::FightingCarry` and `social::Standing`. The world keeps the full
 commitment and message histories in `social::CommitmentHistory`; people hold
 bounded references into them. All values and collection orders are preserved.
-The grouping used snapshot format 37; Whimsy extended it to format 38 with personal journals and world first discoveries. Format 39 owns a decision receipt inside its active plan and removes the separate decision-event vector. `SAVE_FORMAT` 40 adds a person's exact bad-night recovery expiry, distinct from their longer poor-sleep course. Format 41 guards pending battles whose full morale trace also records the company multiplier. Company support adds no persistent per-agent state; each retained full morale breakdown gains one integer. Earlier snapshots are rejected rather than migrated.
+The grouping used snapshot format 37; Whimsy extended it to format 38 with personal journals and world first discoveries. Format 39 owns a decision receipt inside its active plan and removes the separate decision-event vector. `SAVE_FORMAT` 40 adds a person's exact bad-night recovery expiry, distinct from their longer poor-sleep course. Format 41 guards pending battles whose full morale trace also records the company multiplier. Company support adds no persistent per-agent state; each retained full morale breakdown gains one integer. Format 42 gives each commitment its own optional earliest receipt ID, so recording later causes no longer searches accumulated history. Earlier snapshots are rejected rather than migrated.
 
 ```rust
 pub struct Player {
@@ -485,8 +485,12 @@ state. World pack format 40 requires this curve; older packs are rejected.
 Full snapshot validation walks the chronicle in order and retains each
 commitment's earliest preceding receipt in a temporary dense vector. Causes
 must still name a strictly earlier time/ID pair in the preceding prefix;
-current or later events cannot justify them. This removes a history scan per
-commitment cause without adding persistent state or changing saved formats.
+current or later events cannot justify them. Each commitment also retains its
+earliest receipt ID for constant-time cause validation while recording. The
+writer sets it before consequences run, and full validation checks it against
+the ordered pass. This adds an 8 B optional event ID per retained commitment on
+the native target, with no new per-agent allocation. Snapshot format 42 guards
+the changed commitment layout; protocol and content formats are unchanged.
 
 A `Turn` is up to 32 instant `acts` plus one time-consuming `action` or `Wait`
 ([protocol.md](protocol.md)).

@@ -34,7 +34,7 @@ pub(super) fn raided()->SavedRun {
     let room=saved.content.bosses[0].location;
     let people=vec![PlayerId(0),PlayerId(1),PlayerId(2)];
     let duty=|who:u32,status:OStatus|Obligation {who:PlayerId(who),duty:Duty::BePresent,status};
-    saved.world.standing.commitments.push(Commitment {id:CommitmentId(0),created:SimTime(1500),created_by:PlayerId(0),recipient:PlayerId(0),proposal:Proposal::RaidSignup {boss},window:Window {start:SimTime(4320),end:SimTime(4380)},location:Some(town),
+    saved.world.standing.commitments.push(Commitment {receipt:None,id:CommitmentId(0),created:SimTime(1500),created_by:PlayerId(0),recipient:PlayerId(0),proposal:Proposal::RaidSignup {boss},window:Window {start:SimTime(4320),end:SimTime(4380)},location:Some(town),
         obligations:vec![duty(0,OStatus::Met),duty(1,OStatus::Met),duty(2,OStatus::Met),duty(3,OStatus::Broken(BreakReason::NoShow)),duty(4,OStatus::Withdrawn)],phase:CPhase::Closed,via:None});
     let announced=event(&mut saved,"raid-announced",vec![PlayerId(0)],1500);saved.world.chronicle[announced.index()].commitment=Some(CommitmentId(0));
     let formed=event(&mut saved,"raid-formed",people.clone(),4380);saved.world.chronicle[formed.index()].commitment=Some(CommitmentId(0));

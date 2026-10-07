@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=41;
+pub const SAVE_FORMAT:u32=42;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -288,13 +288,12 @@ impl World {
             let previous_intention=held.intention.recorded();
             let held=held.into_status();
             let mut view=self.observe_view_minding(player,held);
-            let prior_mind=view.mind.clone();
-            let prior_view=view.clone();
-            let prior_shock=crate::agent::recent_career_shock(&prior_view);
             let old_career=view.mind.career;
             let old_intention=view.mind.intention.as_ref().map(|intention|(intention.goal,intention.method,intention.started));
             let (mind,cause,goal_transitions)=crate::agent::review_counted_in_view(&mut view,&self.content,Some(&diagnostics));
-            let career_reasons=if old_career!=mind.career {mind.career.as_ref().map(|career|crate::agent::career_reasons_for_change_view(&prior_view,&self.content,*career,&prior_mind,prior_shock))}else{None};
+            // Review restores the prior subjective mind and perception, so career
+            // evidence can be read here without copying the view at every wake.
+            let career_reasons=if old_career!=mind.career {mind.career.as_ref().map(|career|crate::agent::career_reasons_for_change_view(&view,&self.content,*career,&view.mind,crate::agent::recent_career_shock(&view)))}else{None};
             let transitions:Vec<_>=goal_transitions.into_iter().map(|transition|{
                 let (kind,goal)=match transition {crate::agent::GoalTransition::Adopted(goal)=>(ChronicleName::GoalAdopted,goal),crate::agent::GoalTransition::Achieved(goal)=>(ChronicleName::GoalAchieved,goal),crate::agent::GoalTransition::Abandoned(goal)=>(ChronicleName::GoalAbandoned,goal)};
                 if kind==ChronicleName::GoalAdopted&&self.content.runtime.goal_name(goal.kind)==Some(a2_content::runtime::GoalName::ClearBoss) {diagnostics.note(crate::instrumentation::Stage::BossDesired,crate::agent::standing_boss(&view,&self.content).map(|boss|boss.id),Ok(()));}
@@ -546,6 +545,7 @@ impl World {
                 *receipt=Some(receipt.map_or(current,|prior|prior.min(current)));
             }
         }
+        if self.standing.commitments.iter().zip(&commitment_receipts).any(|(commitment,receipt)|commitment.receipt!=receipt.map(|(_,id)|id)) {return Err("commitment receipt index disagrees with chronicle".into());}
         let total:u64=self.players.iter().map(|p|u64::from(p.wallet)).chain(self.groups.iter().map(|group|u64::from(group.purse))).sum();
         let available=self.money_initial.checked_add(self.money_sources).ok_or("money ledger overflow")?;
         let expected=available.checked_sub(self.money_sinks).ok_or("money sinks exceed sources")?;

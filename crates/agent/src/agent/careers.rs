@@ -428,6 +428,23 @@ mod tests {
     use a2_content::*;
 
     #[test]
+    fn review_restores_the_subjective_view_on_every_return_path() {
+        let mut content = pack();
+        let mut actor = view();
+        for (alive, empty_careers, injured) in [(true, false, false), (false, false, false), (true, true, false), (true, false, true)] {
+            actor.me.alive = alive;
+            actor.me.hp = if injured { 1 } else { actor.me.hp_max };
+            let careers = if empty_careers { std::mem::take(&mut content.careers) } else { Vec::new() };
+            let mut observed = subjective(&actor, &mut content);
+            let before = observed.clone().into_observation();
+            let (_, cause, _) = review_in_view(&mut observed, &content);
+            assert_eq!(observed.into_observation(), before);
+            assert_eq!(cause, if !alive || empty_careers { ReviewCause::Retained } else if injured { ReviewCause::Emergency } else { ReviewCause::Initial });
+            if empty_careers { content.careers = careers; }
+        }
+    }
+
+    #[test]
     fn career_switch_requires_consecutive_daily_reviews_and_plan_survives_recovery() {
         let content = pack();
         let mut actor = view();
@@ -469,13 +486,17 @@ mod tests {
             memories: vec![MemoryStatus { kind: "party-member-died".into(), event: EventId(7), time: now(&subjective(&actor,&mut content)), weight: 40, text: "companion died during shared combat".into() }], seen: None, dead: false, occupation: None });
         assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Input::DaysSinceWitnessedDeath, None), 0);
         let prior=actor.mind.clone();
-        let prior_view=subjective(&actor,&mut content);
+        let mut prior_view=subjective(&actor,&mut content);
         let shock=recent_career_shock(&prior_view);
         let (changed, cause) = review_with_cause(&actor, &content);
+        let reviewed=review_in_view(&mut prior_view,&content);
+        assert_eq!((&reviewed.0,reviewed.1),(&changed,cause));
+        assert_eq!(prior_view.clone().into_observation(),actor);
         assert_eq!(changed.career.unwrap(), CareerId(1));
         assert_eq!(cause, ReviewCause::CareerChanged);
         let reasons=career_reasons_for_change_view(&prior_view,&content,CareerId(1),&prior,shock);
         assert!(reasons.iter().any(|reason|reason.reference==ReasonRef::Event(EventId(7))));
+        assert_eq!(career_reasons_for_change_view(&prior_view,&content,CareerId(1),&prior_view.mind,recent_career_shock(&prior_view)),reasons);
         let mut already_eligible=prior.clone();already_eligible.candidate_career=Some(CareerId(1));already_eligible.candidate_reviews=content.tuning.career_reviews.saturating_sub(1);
         assert!(career_reasons_for_change_view(&prior_view,&content,CareerId(1),&already_eligible,shock).iter().any(|reason|reason.reference==ReasonRef::Event(EventId(7))),"enough reviews do not clear the full margin, so the shock still decided it");
         // A switch that clears the full margin after enough reviews happens with or without the shock, and does not cite it.

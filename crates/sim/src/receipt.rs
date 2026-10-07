@@ -162,6 +162,11 @@ impl World {
         let expedition=actors.iter().find_map(|actor|self.players[actor.index()].expedition);
         self.validate_record_schema(kind,&actors,item,commitment,fact,value,second,&reasons);
         self.chronicle.push(ChronicleEvent {id,time:self.time,kind,actors,location,reasons,item,commitment,fact,value,second,expedition});
+        // Establish the promise's receipt before consequences can cite it.
+        if let Some(commitment)=commitment {
+            let held=&mut self.standing.commitments[commitment.index()];
+            if held.receipt.is_none_or(|prior|(self.chronicle[prior.index()].time,prior)>(self.time,id)) {held.receipt=Some(id);}
+        }
         if let Some(expedition)=expedition {self.expedition_event(expedition,name,id,value);}
         self.chronicle_consequences(id,broken_word);
         id}
@@ -240,7 +245,7 @@ impl World {
         for reason in causal {
             match reason.reference {
                 ReasonRef::Event(prior)=>assert!(self.chronicle.get(prior.index()).is_some_and(|event|event.id==prior&&(event.time,event.id)<(self.time,id)),"chronicle `{}` cites an event that is not strictly earlier",definition.name),
-                ReasonRef::Commitment(prior)=>assert!(self.standing.commitments.get(prior.index()).is_some()&&self.chronicle.iter().any(|event|event.commitment==Some(prior)&&(event.time,event.id)<(self.time,id)),"chronicle `{}` cites a commitment with no earlier event",definition.name),
+                ReasonRef::Commitment(prior)=>assert!(self.standing.commitments.get(prior.index()).and_then(|commitment|commitment.receipt).and_then(|receipt|self.chronicle.get(receipt.index()).filter(|event|event.id==receipt)).is_some_and(|event|event.commitment==Some(prior)&&(event.time,event.id)<(self.time,id)),"chronicle `{}` cites a commitment with no earlier event",definition.name),
                 _=>unreachable!("only event and commitment references are causal"),
             }
         }

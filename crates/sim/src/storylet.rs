@@ -501,7 +501,7 @@ mod tests {
 
     fn fixture() -> (Content, Observation) {
         let mut content = crate::tests::empty_content("offers");
-        for (id,name,points) in [(0,"gossip-worth-by-price",vec![(0,0),(40,2000),(120,6000)]),(1,"gossip-stake-by-relevance",vec![(0,0),(1000,2000)])] {content.curves.push(a2_content::CurveDef {id:CurveId(id),name:name.into(),curve:a2_base::Curve::new(&points).unwrap()});}
+        for (name,points) in [("gossip-worth-by-price",vec![(0,0),(40,2000),(120,6000)]),("gossip-stake-by-relevance",vec![(0,0),(1000,2000)])] {content.curves.push(a2_content::CurveDef {id:CurveId(u16::try_from(content.curves.len()).unwrap()),name:name.into(),curve:a2_base::Curve::new(&points).unwrap()});}
         content.tuning.assumption_confidence = 300;
         content.tuning.gossip_facts = 3;
         content.facts.push(FactKindDef { id: FactKindId(0), name: "location-exists".into(), args: vec![FactType::Location], value: FactType::Bool,

@@ -367,7 +367,7 @@ impl World {
         if window.start>window.end||window.end<=self.time||location.is_some_and(|l|l.index()>=self.content.locations.len()) {return Err(Failure::InvalidParams);}
         let id=CommitmentId(u32::try_from(self.standing.commitments.len()).expect("commitments fit"));
         crate::world::room_for_one(&mut self.standing.commitments);
-        self.standing.commitments.push(Commitment {id,created:self.time,created_by:player,recipient:to,proposal,window:window.clone(),location,obligations,phase:CPhase::Proposed,via});
+        self.standing.commitments.push(Commitment {receipt:None,id,created:self.time,created_by:player,recipient:to,proposal,window:window.clone(),location,obligations,phase:CPhase::Proposed,via});
         self.compact_commitment_refs(player);self.compact_commitment_refs(to);
         self.players[player.index()].standing.commitments.push(id);self.players[to.index()].standing.commitments.push(id);
         self.send_proposal_message(player,to,id);
@@ -456,7 +456,7 @@ impl World {
         let meeting_time=i32::try_from(window.start.0).map_err(|_|Failure::InvalidParams)?;
         let id=CommitmentId(u32::try_from(self.standing.commitments.len()).expect("commitments fit"));
         crate::world::room_for_one(&mut self.standing.commitments);
-        self.standing.commitments.push(Commitment {id,created:self.time,created_by:player,recipient:player,proposal:Proposal::RaidSignup {boss},window:window.clone(),location:Some(at),obligations:vec![obligation(player,Duty::BePresent)],phase:CPhase::Open,via:None});
+        self.standing.commitments.push(Commitment {receipt:None,id,created:self.time,created_by:player,recipient:player,proposal:Proposal::RaidSignup {boss},window:window.clone(),location:Some(at),obligations:vec![obligation(player,Duty::BePresent)],phase:CPhase::Open,via:None});
         self.compact_commitment_refs(player);self.players[player.index()].standing.commitments.push(id);
         self.schedule(window.start,EventKind::CommitmentWindowOpen {id});self.schedule(window.end,EventKind::CommitmentDeadline {id});
         for (name,value) in [(FactName::RaidMeeting,meeting_time),(FactName::RaidMeetingLocation,i32::from(at.0))] {

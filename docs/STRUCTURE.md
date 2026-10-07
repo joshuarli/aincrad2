@@ -163,7 +163,7 @@ Current versions:
 | `NARRATION_FORMAT` | 10 | `crates/battle-text/src/pack.rs` |
 | `STORY_FORMAT` | 1 | `crates/story/src/lib.rs` |
 | `SCENARIO_FORMAT` | 4 | `crates/battle/src/scenario.rs` |
-| `SAVE_FORMAT` | 41 | `crates/sim/src/world.rs` |
+| `SAVE_FORMAT` | 42 | `crates/sim/src/world.rs` |
 | `RUN_FORMAT` | 11 | `crates/worldlab/src/storage.rs` |
 
 Any other value is rejected with a clear error before decoding. Packs are rebuilt

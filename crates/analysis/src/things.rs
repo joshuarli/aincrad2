@@ -602,7 +602,7 @@ mod tests {
         let made = push(&mut world, &content, 100, ChronicleName::Made, &[0], Some(blade), made_value(recipe.id, Some(640), None));
         let first = push(&mut world, &content, 100, ChronicleName::RecipeFirst, &[0], Some(blade), i32::from(recipe.id.0));
         // Sold to the second for 300 col, by the terms the two agreed.
-        world.standing.commitments.push(Commitment { id: CommitmentId(0), created: SimTime(150), created_by: PlayerId(0), recipient: PlayerId(1),
+        world.standing.commitments.push(Commitment {receipt:None, id: CommitmentId(0), created: SimTime(150), created_by: PlayerId(0), recipient: PlayerId(1),
             proposal: Proposal::Exchange { give: Bundle { goods: vec![Good::Item { item: blade }] }, want: Bundle { goods: vec![Good::Col { amount: 300 }] }, at: TOWN, window: Window { start: SimTime(150), end: SimTime(400) } },
             window: Window { start: SimTime(150), end: SimTime(400) }, location: Some(TOWN), obligations: vec![Obligation { who: PlayerId(0), duty: Duty::Give(Bundle { goods: vec![Good::Item { item: blade }] }), status: OStatus::Met }], phase: CPhase::Closed, via: None });
         let sold = push(&mut world, &content, 200, ChronicleName::ItemTransferred, &[1, 0], Some(blade), TRANSFER_TO_SOMEONE);
@@ -674,7 +674,7 @@ mod tests {
         let recipe = content.recipes.iter().find(|recipe| recipe.makes == Made::Item(dish)).map_or(RecipeId(0), |recipe| recipe.id);
         let made = push(&mut world, &content, 100, ChronicleName::Made, &[0], None, made_value(recipe, Some(700), Some(3)));
         world.lots.push(Lot { kind: dish, grade: 4, count: 6, origin: made, of: None });
-        world.standing.commitments.push(Commitment { id: CommitmentId(0), created: SimTime(150), created_by: PlayerId(0), recipient: PlayerId(1),
+        world.standing.commitments.push(Commitment {receipt:None, id: CommitmentId(0), created: SimTime(150), created_by: PlayerId(0), recipient: PlayerId(1),
             proposal: Proposal::Exchange { give: Bundle { goods: vec![Good::Graded { kind: dish, grade: 4, qty: 3 }] }, want: Bundle { goods: vec![Good::Col { amount: 45 }] }, at: TOWN, window: Window { start: SimTime(150), end: SimTime(400) } },
             window: Window { start: SimTime(150), end: SimTime(400) }, location: Some(TOWN), obligations: Vec::new(), phase: CPhase::Closed, via: None });
         let passed = push(&mut world, &content, 200, ChronicleName::LotPassed, &[0, 1], None, lot_value(LotId(0), 3));

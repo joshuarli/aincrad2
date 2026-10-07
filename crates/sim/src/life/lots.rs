@@ -251,7 +251,7 @@ mod tests {
         // Two pass to a guest, who is then the one holding them.
         let cut=world.lots_cut(cook,STEW,4,2);
         let promise=CommitmentId(0);
-        world.standing.commitments.push(Commitment {id:promise,created:SimTime::ZERO,created_by:cook,recipient:guest,
+        world.standing.commitments.push(Commitment {receipt:None,id:promise,created:SimTime::ZERO,created_by:cook,recipient:guest,
             proposal:Proposal::Meet {at:TOWN,window:a2_protocol::Window {start:SimTime::ZERO,end:SimTime(60)}},
             window:a2_protocol::Window {start:SimTime::ZERO,end:SimTime(60)},location:Some(TOWN),obligations:Vec::new(),phase:CPhase::Closed,via:None});
         world.take_graded(cook,STEW,4,2, Some(crate::ledger::Loss::Used)).unwrap();world.add_graded(guest,STEW,4,2, Some(crate::ledger::Source::Birth)).unwrap();world.pass_lots(cook,guest,&cut,Some(promise));
