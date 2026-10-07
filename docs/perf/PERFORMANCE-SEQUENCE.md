@@ -181,3 +181,10 @@ profiled process. All causal artifacts, snapshots and HTML remain identical.
 Training and guided builds each take approximately three minutes. These
 experimental flags remain outside the default workflow; the tenfold target
 is unmet.
+
+[The direct mind transfer and CPU tuning trial](direct-mind-cpu-trial-1000-30d-2026-10-07.json)
+measures 20.35 seconds native with the final observation conversion removed,
+and 20.43 seconds with CPU-specific compiler flags. Both preserve all saved
+causal artifacts and controller parity. The direct transfer remains as a
+simplification; CPU-specific default flags were rejected. Neither demonstrates
+a useful speed gain. The tenfold target remains unmet.

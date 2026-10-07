@@ -344,7 +344,7 @@ impl World {
             let opportunities=self.counted_offer_opportunities_view(&view,&diagnostics);view.set_opportunities(opportunities);
             let trace=tracing.then(||crate::agent::trace_view(&view,&self.content));
             let (turn,uses)=crate::agent::decide_counted_view(&view,&self.content,&diagnostics);
-            self.players[player.index()].mind=crate::mind::Mind::reviewed(view.into_projection().mind,previous_intention);
+            self.players[player.index()].mind=crate::mind::Mind::reviewed(view.mind,previous_intention);
             (turn,uses,trace)
             });
             self.tallies.merge(&mut diagnostics);
