@@ -156,8 +156,9 @@ impl World {
         let mut store=self.groups[group.index()].store.clone();let mut unique=std::collections::BTreeSet::new();
         for good in &bundle.goods {if matches!(good,Good::Col {..}|Good::Fact {..}) {return Err(Failure::InvalidParams);}if let Good::Item {item}=good {if !unique.insert(*item){return Err(Failure::MissingItems);}}crate::life::home::put(&mut store,who,good)?;}
         if crate::life::home::places_of(&self.content,store.iter().map(|lot|&lot.good))>u32::from(self.content.bands.store_places){return Err(Failure::NoRoom);}
-        let before=self.players[who.index()].clone();
-        for good in &bundle.goods {if let Err(error)=self.give_up(who,good){self.players[who.index()]=before;return Err(error);}}
+        let before=self.players[who.index()].clone();let tuning_before=self.tuning_trace.clone();self.tuning_transfer_begin(who);
+        for good in &bundle.goods {if let Err(error)=self.give_up(who,good){self.players[who.index()]=before;self.tuning_trace=tuning_before;return Err(error);}}
+        for good in &bundle.goods {self.tuning_store_put(who,crate::tuning_trace::TraceStore::Group(group),good);}
         self.groups[group.index()].store=store;
         for item in unique {self.transfer_item(item,ItemOwner::Group(group));}
         for good in &bundle.goods {self.groups[group.index()].goods(self.time,who,LedgerKind::Stored,who,good);}self.record(Receipt::GroupStored {member:who,company:group,promise:None},self.players[who.index()].body.location);Ok(())
@@ -167,10 +168,10 @@ impl World {
         let mut store=self.groups[group.index()].store.clone();let mut unique=std::collections::BTreeSet::new();let mut taken=Vec::new();
         for good in &bundle.goods {if let Good::Item {item}=good {if !unique.insert(*item){return Err(Failure::MissingItems);}}taken.extend(crate::life::home::draw(&mut store,who,good)?);}
         let person=&self.players[who.index()];if person.unique_items.len()+unique.len()>16||!crate::life::apothecary::fits_all(&self.content,person,bundle.goods.iter()){return Err(Failure::NoRoom);}
-        let before=person.clone();
-        for good in bundle.goods.iter().filter(|good|!matches!(good,Good::Item {..})) {if let Err(error)=self.receive(who,good){self.players[who.index()]=before;return Err(error);}}
+        let before=person.clone();let tuning_before=self.tuning_trace.clone();
+        for good in bundle.goods.iter().filter(|good|!matches!(good,Good::Item {..})) {if let Err(error)=self.receive(who,good){self.players[who.index()]=before;self.tuning_trace=tuning_before;return Err(error);}}
         self.groups[group.index()].store=store;for item in unique {self.transfer_item(item,ItemOwner::Player(who));}
-        for (of,good) in taken {self.groups[group.index()].goods(self.time,who,LedgerKind::Taken,of,&good);}self.record(Receipt::GroupTaken {member:who,company:group,promise:None},self.players[who.index()].body.location);Ok(())
+        for (of,good) in taken {self.tuning_store_take(who,crate::tuning_trace::TraceStore::Group(group),of,&good);self.groups[group.index()].goods(self.time,who,LedgerKind::Taken,of,&good);}self.record(Receipt::GroupTaken {member:who,company:group,promise:None},self.players[who.index()].body.location);Ok(())
     }
     /// A company controls loot only when the whole winning company belongs to it.
     /// Outsiders retain the ordinary party rules, and membership alone grants nothing.

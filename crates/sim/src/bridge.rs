@@ -515,12 +515,14 @@ impl World {
     /// Mends a piece: back to the share of its full durability the work was good for, never
     /// below what it still had, and the piece remembers whose work it was.
     pub(crate) fn mend_item(&mut self,item:ItemId,smith:Option<PlayerId>) {
+        let before=self.items[item.index()].durability;
         let quality=self.repair_quality(smith);
         let full=self.content.items[self.items[item.index()].kind.index()].durability;
         let restored=u16::try_from(mul_div(i64::from(full),i64::from(quality),1000)).expect("durability fits");
         let (now,instance)=(self.time,&mut self.items[item.index()]);
         instance.durability=instance.durability.max(restored);
         instance.mended=Some(crate::state::Mend {time:now,by:smith,quality,count:instance.mended.map_or(0,|mend|mend.count).saturating_add(1)});
+        self.tuning_mended(item,smith,before);
     }
 
     /// What a fight taught of each kind of weapon used in it, at the pace this person learns that kind.

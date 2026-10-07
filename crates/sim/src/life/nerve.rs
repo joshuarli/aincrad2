@@ -43,6 +43,7 @@ impl World {
             self.nerve_test(id,level,cause.expect("a rising crossing has a cause"),source_event);
         }
         self.trim_beliefs(id);
+        self.tuning_nerve_state(id);
     }
     /// Attacks require the same shared violence resolver as ordinary player attacks;
     /// that circumstance is unavailable while the world has no such resolver.
@@ -72,6 +73,7 @@ impl World {
         let grade=if let Some((_,grade))=self.players[id.index()].nerve.leisure.lifestyle.iter_mut().find(|(kind,_)|*kind==row.mark) {*grade=grade.saturating_add(1).min(3);*grade} else {self.players[id.index()].nerve.leisure.lifestyle.push((row.mark,1));self.players[id.index()].nerve.leisure.lifestyle.sort_by_key(|held|held.0);1};
         if !self.players[id.index()].nerve.course.marks.iter().any(|mark|content.nerve_entries[mark.entry.index()].mark==row.mark&&mark.grade==grade) {self.players[id.index()].nerve.course.marks.push(MarkGrade {entry:row.id,grade,day:self.time.day(),cause});}
         self.trim_beliefs(id);
+        self.tuning_nerve_state(id);
         let mut causes:Vec<_>=source.into_iter().map(|event|a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}).collect();
         if let Some(leader)=self.players[id.index()].nerve.course.ignored_by
             &&let Some(pushed)=self.chronicle.iter().rev().find(|prior|content.runtime.chronicle_name(prior.kind)==Some(ChronicleName::PushedOn)&&prior.actors==[leader,id]).map(|prior|prior.id) {

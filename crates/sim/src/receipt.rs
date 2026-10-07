@@ -182,6 +182,7 @@ impl World {
             if held.receipt.is_none_or(|prior|(self.chronicle[prior.index()].time,prior)>(self.time,id)) {held.receipt=Some(id);}
         }
         if let Some(expedition)=expedition {self.expedition_event(expedition,name,id,value);}
+        self.tuning_receipt(id);
         self.chronicle_consequences(id,broken_word);
         id}
     fn decision_actor(&self,schema:&a2_content::ChronicleSchemaDef,actors:&[PlayerId],requested:Option<PlayerId>)->Option<PlayerId> {

@@ -118,7 +118,7 @@ impl World {
             let ways=&mut self.players[id.index()].whimsy.ways;
             ways.retain(|(kind,_)|*kind!=def.trait_kind);
             if level>0 {ways.push((def.trait_kind,level));ways.sort_by_key(|(kind,_)|*kind);}
-            self.trim_beliefs(id);
+            self.trim_beliefs(id);self.tuning_nerve_state(id);
             let receipt=if level>previous {Receipt::WayEarned {who:id,way:def.trait_kind,level:i32::from(level)}} else {Receipt::WayLost {who:id,way:def.trait_kind,level:i32::from(level)}};
             self.record(receipt,self.players[id.index()].body.location);
         }

@@ -19,7 +19,7 @@ impl World {
         let mut causes=Vec::new();
         for used in uses {
             assert_eq!(used.decision_maker,actor,"decision evidence belongs to its actor");
-            let key=FactKey::from(&used.fact);
+            let key=FactKey::from(&used.fact);self.tuning_belief_used(actor,key);
             if let Some(actual)=self.truth(&key) && actual!=used.value {causes.push(self.record_wrong_use(actor,key,used.value,actual));}
         }
         for index in 0..self.players.len() {

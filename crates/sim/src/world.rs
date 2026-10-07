@@ -283,7 +283,7 @@ impl World {
             // What a decision records from here on is its own doing: the review's changes, its acts and its episode.
             let recorded=u32::try_from(self.chronicle.len()).expect("chronicle fits");
             let mut diagnostics=self.decision_scratch.take();
-            let (turn,uses,trace)=crate::allocation::phase(crate::allocation::Phase::Decision, || {
+            let (turn,uses,trace,bindable)=crate::allocation::phase(crate::allocation::Phase::Decision, || {
             let held=std::mem::take(&mut self.players[player.index()].mind);
             let previous_intention=held.intention.recorded();
             let held=held.into_status();
@@ -346,8 +346,9 @@ impl World {
             let opportunities=self.counted_offer_opportunities_view(&view,&diagnostics);view.set_opportunities(opportunities);
             let trace=tracing.then(||crate::agent::trace_view(&view,&self.content));
             let (turn,uses)=crate::agent::decide_counted_view(&view,&self.content,&diagnostics);
+            let bindable=if self.tuning_trace.is_some() {crate::tuning_trace::observer(||!matches!(turn.action,Action::Wait {..})||crate::agent::trace_view(&view,&self.content).methods.iter().any(|row|row.allowed))}else{false};
             self.players[player.index()].mind=crate::mind::Mind::reviewed(view.mind,previous_intention);
-            (turn,uses,trace)
+            (turn,uses,trace,bindable)
             });
             self.tallies.merge(&mut diagnostics);
             self.decision_scratch.put(diagnostics);
@@ -356,6 +357,7 @@ impl World {
                 let key=FactKey::from(&used.fact);
                 BeliefUsed {key,value:used.value,truth:self.truth(&key),held:self.players[player.index()].beliefs.iter().find(|belief|belief.key==key).map(|belief|(belief.source.clone(),belief.hops,belief.learned))}
             }).collect()} else {Vec::new()};
+            self.tuning_decision_made(player,bindable);
             let first_episode=self.next_episode;let report=self.apply(player,turn.clone());
             self.count_turn_report(player,&report);
             if report.action_failure.is_none(){self.capture_decision_evidence(player,first_episode,&turn.action,uses);}
@@ -392,6 +394,7 @@ impl World {
         let Some(pending)=self.pending.clone() else {return TurnReport {act_failures:Vec::new(),action_failure:Some(Failure::InvalidParams)};};
         if pending.player!=player {return TurnReport {act_failures:Vec::new(),action_failure:Some(Failure::InvalidParams)};}
         self.daily_review(player);
+        if self.tuning_trace.is_some() {let bindable=crate::tuning_trace::observer(||crate::agent::trace_view(&self.observe_view_minding(player,self.players[player.index()].mind.status()),&self.content).methods.iter().any(|row|row.allowed));self.tuning_decision_made(player,bindable);}
         self.input_log.push(InputRecord {time:self.time,seq:pending.seq,player,attempt:pending.attempt,turn:turn.clone()});
         let report=self.apply(player,turn);
         self.count_turn_report(player,&report);

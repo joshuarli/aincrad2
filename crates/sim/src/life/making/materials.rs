@@ -451,7 +451,7 @@ impl World {
     pub(crate) fn hand_key(&mut self,id:PlayerId,kind:ItemKindId,location:LocationId,source:crate::ledger::Source)->bool {
         let player=&self.players[id.index()];
         if !player.inventory.contains_key(&kind)&&i64::try_from(player.inventory.len()).expect("stacks fit")>=MAX_STACK_KINDS||player.inventory.get(&kind).is_some_and(|held|*held==u16::MAX) {self.ledger.item_source(kind,source,1);self.ledger.item_loss(kind,crate::ledger::Loss::Discarded,1);return false;}
-        *self.players[id.index()].inventory.entry(kind).or_default()+=1;self.ledger.item_source(kind,source,1);
+        *self.players[id.index()].inventory.entry(kind).or_default()+=1;self.ledger.item_source(kind,source,1);self.tuning_good_added(id,crate::tuning_trace::TraceGood::Items(kind),1,Some(source));
         self.key_gained(id,kind,location);
         true
     }

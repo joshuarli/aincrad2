@@ -388,6 +388,7 @@ impl World {
             home.slept=Some(night);
             home.nights[place]=home.nights[place].saturating_add(1);
             home.away=if bed==Bed::Home||home.dwelling.is_none() {0} else {home.away.saturating_add(1)};
+            self.tuning_slept(member,matches!(bed,Bed::Bunk|Bed::Room|Bed::Home));
             let left=if poor_sleep {badly} else {leaves.or(if comfort>=need {well} else if comfort+short<=need {badly} else {None})};
             if let Some(condition)=left {self.apply_condition(member,condition,1);}
             if bed==Bed::Rough {self.strain(member,StressCauseName::SleptRough);} else if !poor_sleep {self.ease_nerve_from(member,u16::try_from(i64::from(comfort.max(0))*i64::from(self.content.nerve.comfort_eases)).expect("comfort ease fits"),self.cause_named("home"));}
@@ -536,7 +537,7 @@ impl World {
         let here=self.players[who.index()].is_alive()&&self.players[who.index()].body.location==location;
         if here&&!held {
             let own:Vec<Good>=self.dwellings[dwelling.index()].store.iter().filter(|lot|lot.by==who).map(|lot|lot.good.clone()).collect();
-            for good in own {if self.receive(who,&good).is_ok() {self.dwellings[dwelling.index()].store.retain(|lot|!(lot.by==who&&same(&lot.good,&good)));}}
+            for good in own {if self.receive(who,&good).is_ok() {self.tuning_store_take(who,crate::tuning_trace::TraceStore::Home(dwelling),who,&good);self.dwellings[dwelling.index()].store.retain(|lot|!(lot.by==who&&same(&lot.good,&good)));}}
             let stood:Vec<ItemId>=self.dwellings[dwelling.index()].furnishings.iter().copied().filter(|item|self.items[item.index()].owners.last()==Some(&who)).collect();
             for item in stood {
                 if self.players[who.index()].unique_items.len()>=16 {continue;}
@@ -574,9 +575,10 @@ impl World {
                     let full=if def.buy_price>0 {i64::from(def.buy_price)} else {i64::from(def.sell_price)*2};
                     let price=u32::try_from(mul_div(full,markdown,1000).max(1)).expect("a marked-down price fits");
                     // Whose it was is said of the one who died, whoever of the house had put it by.
+                    self.tuning_store_move(crate::tuning_trace::TraceStore::Home(dwelling),by,Some((crate::tuning_trace::TraceStore::Estate(dwelling),if told {of}else{by})),&good);
                     self.dwellings[dwelling.index()].sale.push(SaleLot {of:if told {of} else {by},good,price});sold+=1;
                 }
-                None=>{self.discard_good(&good,crate::ledger::Loss::Discarded);if let Good::Item {item}=good {self.items[item.index()].owner=ItemOwner::Destroyed;}},
+                None=>{self.tuning_store_move(crate::tuning_trace::TraceStore::Home(dwelling),by,None,&good);self.discard_good(&good,crate::ledger::Loss::Discarded);if let Good::Item {item}=good {self.items[item.index()].owner=ItemOwner::Destroyed;}},
             }
         }
         if sold>0 {
@@ -587,7 +589,7 @@ impl World {
     }
     fn end_sale(&mut self,dwelling:DwellingId) {
         let unsold=std::mem::take(&mut self.dwellings[dwelling.index()].sale);
-        for lot in unsold {self.discard_good(&lot.good,crate::ledger::Loss::Discarded);if let Good::Item {item}=lot.good {self.items[item.index()].owner=ItemOwner::Destroyed;}}
+        for lot in unsold {self.tuning_store_move(crate::tuning_trace::TraceStore::Estate(dwelling),lot.of,None,&lot.good);self.discard_good(&lot.good,crate::ledger::Loss::Discarded);if let Good::Item {item}=lot.good {self.items[item.index()].owner=ItemOwner::Destroyed;}}
         self.dwellings[dwelling.index()].sale_until_day=0;
     }
     /// What becomes of a home when someone who lived in it dies. A living heir is left
@@ -629,7 +631,7 @@ impl World {
                 let inventory=&mut self.players[id.index()].inventory;
                 if !inventory.contains_key(kind)&&i64::try_from(inventory.len()).expect("stacks fit")>=crate::state::MAX_STACK_KINDS {return Err(Failure::InvalidParams);}
                 let total=inventory.get(kind).copied().unwrap_or(0).checked_add(*qty).ok_or(Failure::InvalidParams)?;
-                inventory.insert(*kind,total);
+                inventory.insert(*kind,total);self.tuning_good_added(id,crate::tuning_trace::TraceGood::Items(*kind),*qty,None);
             },
             Good::Item {item}=>{if self.players[id.index()].unique_items.len()>=16 {return Err(Failure::InvalidParams);}self.transfer_item(*item,ItemOwner::Player(id));},
             Good::Stock {stock,amount}=>self.add_stock(id,*stock,*amount, None)?,
@@ -662,7 +664,7 @@ impl World {
         let dwelling=self.home_here(id)?;
         if goods.goods.is_empty() {return Err(Failure::InvalidParams);}
         let person=&self.players[id.index()];
-        let before=(person.inventory.clone(),person.making.clone(),person.larder.clone(),self.dwellings[dwelling.index()].store.clone());
+        let before=(person.inventory.clone(),person.making.clone(),person.larder.clone(),self.dwellings[dwelling.index()].store.clone());let tuning_before=self.tuning_trace.clone();self.tuning_transfer_begin(id);
         let mut moved=Vec::new();
         let done=goods.goods.iter().try_for_each(|good|{
             if let Good::Item {item}=good {if moved.contains(item) {return Err(Failure::MissingItems);}moved.push(*item);}
@@ -671,10 +673,11 @@ impl World {
         }).and_then(|()|if self.store_used(dwelling)>self.store_places(dwelling) {Err(Failure::NoRoom)} else {Ok(())});
         if let Err(failure)=done {
             let person=&mut self.players[id.index()];
-            (person.inventory,person.making,person.larder,self.dwellings[dwelling.index()].store)=before;
+            (person.inventory,person.making,person.larder,self.dwellings[dwelling.index()].store)=before;self.tuning_trace=tuning_before;
             if failure==Failure::NoRoom {let refused=&mut self.dwellings[dwelling.index()].stows_refused;*refused=refused.saturating_add(1);}
             return Err(failure);
         }
+        for good in &goods.goods {self.tuning_store_put(id,crate::tuning_trace::TraceStore::Home(dwelling),good);}
         for item in moved {self.transfer_item(item,ItemOwner::Dwelling(dwelling));}
         let shelf=&mut self.players[id.index()].apothecary.shelf;shelf.stowed=shelf.stowed.saturating_add(1);
         Ok(())
@@ -691,7 +694,7 @@ impl World {
         };
         if goods.goods.is_empty() {return Err(Failure::InvalidParams);}
         let person=&self.players[id.index()];
-        let before=(person.inventory.clone(),person.making.clone(),person.larder.clone(),self.dwellings[dwelling.index()].clone());
+        let before=(person.inventory.clone(),person.making.clone(),person.larder.clone(),self.dwellings[dwelling.index()].clone());let tuning_before=self.tuning_trace.clone();
         let unique=person.unique_items.len()+goods.goods.iter().filter(|good|matches!(good,Good::Item {..})).count();
         // What is taken out has to be carried: a pack with no room for all of it takes none of it.
         let carried=crate::life::apothecary::fits_all(&self.content,person,goods.goods.iter().filter(|good|!matches!(good,Good::Item {item} if self.dwellings[dwelling.index()].furnishings.contains(item))));
@@ -713,11 +716,12 @@ impl World {
         }).and_then(|()|if self.store_used(dwelling)>self.store_places(dwelling) {Err(Failure::NoRoom)} else {Ok(())})};
         if let Err(failure)=done {
             let person=&mut self.players[id.index()];
-            (person.inventory,person.making,person.larder,self.dwellings[dwelling.index()])=before;
+            (person.inventory,person.making,person.larder,self.dwellings[dwelling.index()])=before;self.tuning_trace=tuning_before;
             return Err(failure);
         }
         let day=self.time.day();
         for (of,good) in taken {
+            self.tuning_store_take(id,crate::tuning_trace::TraceStore::Home(dwelling),of,&good);
             if let Good::Item {item}=&good {self.transfer_item(*item,ItemOwner::Player(id));}
             let state=&mut self.dwellings[dwelling.index()];
             if of!=id&&state.tenants.contains(&of) {
@@ -792,6 +796,7 @@ impl World {
         let before=self.comfort_band(dwelling);
         self.transfer_item(item,ItemOwner::Dwelling(dwelling));
         self.dwellings[dwelling.index()].furnishings.push(item);
+        let tenants=self.dwellings[dwelling.index()].tenants.clone();for tenant in tenants {self.tuning_item_used(tenant,item);}
         if self.storing(item)>0 {let added=&mut self.dwellings[dwelling.index()].storage_added;*added=added.saturating_add(1);}
         if before.is_some()&&self.comfort_band(dwelling)!=before {
             let mut actors=vec![id];actors.extend(self.dwellings[dwelling.index()].tenants.iter().copied().filter(|tenant|*tenant!=id));
@@ -884,15 +889,16 @@ impl World {
         let cost=u32::try_from(cost).ok().filter(|cost|*cost<=i32::MAX as u32).ok_or(Failure::InvalidParams)?;
         if self.players[id.index()].wallet<cost {return Err(Failure::InsufficientCol);}
         let person=&self.players[id.index()];
-        let before=(person.inventory.clone(),person.larder.clone());
+        let before=(person.inventory.clone(),person.larder.clone());let tuning_before=self.tuning_trace.clone();
         if person.unique_items.len()+bought.iter().filter(|(_,_,_,good,_)|matches!(good,Good::Item {..})).count()>16 {return Err(Failure::InvalidParams);}
         let fits=bought.iter().filter(|(_,_,_,good,_)|!matches!(good,Good::Item {..})).try_for_each(|(_,_,_,good,_)|self.receive(id,good));
-        if let Err(failure)=fits {let person=&mut self.players[id.index()];(person.inventory,person.larder)=before;return Err(failure);}
+        if let Err(failure)=fits {let person=&mut self.players[id.index()];(person.inventory,person.larder)=before;self.tuning_trace=tuning_before;return Err(failure);}
         self.players[id.index()].wallet-=cost;self.money_sinks+=u64::from(cost);
         let mut emptied:Vec<(DwellingId,usize)>=Vec::new();
         for (dwelling,at,of,good,left) in bought {
             let lot=&mut self.dwellings[dwelling.index()].sale[at];
             match counted(&lot.good,left).filter(|_|left>0) {Some(rest)=>lot.good=rest,None=>emptied.push((dwelling,at))}
+            self.tuning_store_take(id,crate::tuning_trace::TraceStore::Estate(dwelling),of,&good);
             let item=if let Good::Item {item}=good {Some(item)} else {None};
             if let Some(item)=item {self.transfer_item(item,ItemOwner::Player(id));}
             self.record(Receipt::EstateBought {buyer:id,deceased:of,purchase:(item),price:i32::try_from(cost).expect("checked to fit")},location);

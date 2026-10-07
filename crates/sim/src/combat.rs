@@ -154,6 +154,7 @@ impl World {
         let hunted=match met {Met::Monsters {monster,count}=>Some((monster,count,self.content.monsters[monster.index()].clone())),Met::Boss(_)=>None};
         let event_start=self.chronicle.len();
         let party=self.living_members(members);
+        if self.tuning_trace.is_some() {for &player in &party {let equipment=[self.players[player.index()].weapon,self.players[player.index()].armor];for item in equipment.into_iter().flatten() {self.tuning_item_used(player,item);}}}
         // The outings this fight belongs to are the ones its people are on as it begins: a fight's dead are off theirs before it is logged.
         let outings=self.outings_entering(&party);
         let remedies_before:u32=party.iter().map(|id|u32::from(self.players[id.index()].episode_remedies)).sum();
@@ -202,6 +203,7 @@ impl World {
             }
             outcome
         };
+        self.tuning_battle_support(&party,&setup,&choosers,&choices,&outcome);
         let tempo=&mut self.combat_metrics.tempo;tempo.openings+=1;
         let meeting=setup.opening.as_ref().map(|o|o.reading(&self.battle,setup.seed));
         let deaths=outcome.carryover.iter().take(party.len()).filter(|carry|!carry.alive).count() as u32;
@@ -488,7 +490,7 @@ impl World {
                     self.relation_effect(claimant,owner,RelRuleName::LootEnvy,event,None);
                 }
                 Some((owner,FightLoot::Unique {item}))
-            }else {*self.players[owner.index()].inventory.entry(kind).or_default()+=1;self.ledger.item_source(kind,crate::ledger::Source::Dropped,1);self.key_gained(owner,kind,location);Some((owner,FightLoot::Stack {kind,quantity:1}))}
+            }else {*self.players[owner.index()].inventory.entry(kind).or_default()+=1;self.ledger.item_source(kind,crate::ledger::Source::Dropped,1);self.tuning_good_added(owner,crate::tuning_trace::TraceGood::Items(kind),1,Some(crate::ledger::Source::Dropped));self.key_gained(owner,kind,location);Some((owner,FightLoot::Stack {kind,quantity:1}))}
         }
         else {
             // Nobody had a place for it: it lies where it fell.
@@ -510,10 +512,10 @@ impl World {
         let mut causes=reasons.to_vec();
         if let Some(harm)=self.players[id.index()].activity.as_ref().and_then(|activity|activity.attribution.harm) {causes.push(Reason {reference:ReasonRef::Event(harm),weight:1000});}
         let event=self.record_with_causes(Receipt::Death {who:id,cause,danger:(danger).map(|value|value),believed_danger:believed},location,None,causes,None);
-        self.players[id.index()].life=Life::Dead {at:self.time,event};
+        self.players[id.index()].life=Life::Dead {at:self.time,event};self.tuning_nerve_state(id);
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         self.tuning_current_episode_ended(id,EpisodeEnd::Death);
-        self.players[id.index()].activity=None;
+        self.players[id.index()].activity=None;self.tuning_activity_state(id);
         self.players[id.index()].wake_gen=self.players[id.index()].wake_gen.checked_add(1).expect("wake generation fits");
         let (survivors,heirs)=(self.living_members(members),self.living_members(heirs));
         for item in self.players[id.index()].unique_items.clone() {

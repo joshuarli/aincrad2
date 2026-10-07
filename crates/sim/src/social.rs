@@ -725,6 +725,7 @@ impl World {
 
     /// Takes a bundle from whoever gives it, and says what of it was of lots they held.
     fn debit_bundle(&mut self,from:PlayerId,bundle:&Bundle)->Vec<crate::life::LotHeld> {
+        self.tuning_bundle_debit(from,bundle);
         let mut lots=Vec::new();
         for good in &bundle.goods {match good {Good::Col {amount}=>self.players[from.index()].wallet-=amount,Good::Items {kind,qty}=>*self.players[from.index()].inventory.get_mut(kind).expect("validated stock")-=qty,Good::Item {..}|Good::Fact {..}=>{},
             Good::Stock {stock,amount}=>self.spend_stock(from,*stock,*amount, None).expect("validated stock"),
@@ -740,13 +741,14 @@ impl World {
     fn credit_bundle(&mut self,from:PlayerId,to:PlayerId,bundle:&Bundle,facts:&[Belief],lots:&[crate::life::LotHeld],under:CommitmentId) {
         for good in &bundle.goods {match good {
             Good::Col {amount}=>{self.players[to.index()].wallet=self.players[to.index()].wallet.checked_add(*amount).expect("wallet overflow");self.note_group_earnings(to,*amount);},
-            Good::Items {kind,qty}=>{let stack=self.players[to.index()].inventory.entry(*kind).or_default();*stack=stack.checked_add(*qty).expect("inventory overflow");},
+            Good::Items {kind,qty}=>{let stack=self.players[to.index()].inventory.entry(*kind).or_default();*stack=stack.checked_add(*qty).expect("inventory overflow");self.tuning_good_added(to,crate::tuning_trace::TraceGood::Items(*kind),*qty,None);},
             Good::Item {item}=>self.transfer_item(*item,ItemOwner::Player(to)),
             Good::Fact {fact}=>{let key=FactKey::from(fact);let belief=self.map_states(from,&key).or_else(||facts.iter().find(|b|b.key==key).cloned()).expect("validated belief");self.tell_fact(from,to,belief);},
             Good::Stock {stock,amount}=>self.add_stock(to,*stock,*amount, None).expect("the holding was checked to fit"),
             Good::Parts {part,qty}=>self.add_parts(to,*part,*qty, None).expect("the holding was checked to fit"),
             Good::Graded {kind,grade,qty}=>{self.add_graded(to,*kind,*grade,*qty, None).expect("the pantry was checked to fit");self.note_graded_given(from,to,*kind,*qty);},
         }}
+        self.tuning_bundle_received(from,to,bundle,under);
         self.pass_lots(from,to,lots,Some(under));
         // A key that changed hands is a key gained, however it was come by.
         let keys:Vec<ItemKindId>=bundle.goods.iter().filter_map(|good|match good {Good::Items {kind,..} if self.content.key(*kind).is_some()=>Some(*kind),_=>None}).collect();
@@ -843,7 +845,7 @@ impl World {
         crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         let p=&mut self.players[player.index()];
-        p.last_outcome=Some(a2_protocol::ActionOutcome {action:activity.action,minutes:self.time.0-activity.started.0,encounters_won:0,damage_taken:0,remedies_used:0,col:0,xp:0,loot:Vec::new(),learned:Vec::new(),events:Vec::new()});
+        p.last_outcome=Some(a2_protocol::ActionOutcome {action:activity.action,minutes:self.time.0-activity.started.0,encounters_won:0,damage_taken:0,remedies_used:0,col:0,xp:0,loot:Vec::new(),learned:Vec::new(),events:Vec::new()});self.tuning_activity_state(player);
     }
 
     // Combat resolves before pending recruits join, so only living members
@@ -1045,7 +1047,7 @@ impl World {
             let p=&mut self.players[player.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             self.players[player.index()].last_outcome=Some(a2_protocol::ActionOutcome {action:activity.action,minutes:self.time.0-activity.started.0,encounters_won:0,damage_taken:0,remedies_used:0,col:0,xp:0,loot:Vec::new(),learned:Vec::new(),events:vec!["conversation".into()]});
-            self.players[player.index()].activity=None;self.players[player.index()].wake_gen+=1;let generation=self.players[player.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player,generation});}
+            self.players[player.index()].activity=None;self.tuning_activity_state(player);self.players[player.index()].wake_gen+=1;let generation=self.players[player.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player,generation});}
     }
 }
 

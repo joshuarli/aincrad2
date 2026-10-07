@@ -83,6 +83,7 @@ impl World {
         let memory_changed=changes_memory(&def.modifiers)||place.is_some_and(|index|changes_memory(&content.conditions[held[index].kind.index()].modifiers));
         match place {Some(index)=>held[index]=fresh,None=>held.push(fresh)}
         if memory_changed {self.trim_beliefs(player);}
+        self.tuning_nerve_state(player);
         self.schedule(fresh.until,EventKind::ConditionEnd {player,condition,until:fresh.until});
     }
 
@@ -92,6 +93,7 @@ impl World {
         let held=&mut self.players[player.index()].conditions;
         let Some(index)=held.iter().position(|known|known.kind==condition&&known.until==until) else {return;};
         held.remove(index);
+        self.tuning_nerve_state(player);
         // A bleed or an infection that has run its time has its own say in what follows.
         let memory_changed=changes_memory(&self.content.conditions[condition.index()].modifiers);
         if self.ran_its_course(player,condition) {if memory_changed {self.trim_beliefs(player);}return;}
@@ -104,6 +106,7 @@ impl World {
         let held=&mut self.players[player.index()].conditions;
         let Some(index)=held.iter().position(|known|known.kind==condition) else {return false;};
         held.remove(index);
+        self.tuning_nerve_state(player);
         if changes_memory(&self.content.conditions[condition.index()].modifiers) {self.trim_beliefs(player);}
         true
     }

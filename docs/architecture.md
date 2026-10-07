@@ -797,6 +797,17 @@ World-owned state is counted in the same bound but not per player:
   The native writer drains event rows daily; buffer capacity, nested action,
   injury, condition and lot vectors, and a conservative map-node allocation bound
   participate in `World::instrumentation_state_bytes` and the memory bound.
+  Passive gate capture also caches nerve tuples and waiting/sleep state per actor,
+  plus provenance for fungible goods, stored goods and unique items. Provenance uses
+  FIFO accounting for indistinguishable servings and preserves unknown stock rather
+  than assigning it a maker. Each supplier action is counted only after another
+  person uses its result; repeated use by that person is emitted once. State caches
+  use ordered maps and supplier-use identities use an ordered set. Their map-node
+  bounds and nested origin/count vector capacities are included in the memory bound.
+  These are observer allocations only: no per-agent causal bytes are added, the
+  world still carries the same 8 B optional pointer, and snapshots omit the caches.
+  Actual aid in fights is attributed by replaying only fights with aid contributions
+  against their frozen setup and accepted choices, asserting the same final digest.
   Bytes grow with events since the last drain plus currently open activities;
   the trace is an optional measurement cost outside the simulation's normal
   resident-state allowance. Every resolved encounter emits an actor row before

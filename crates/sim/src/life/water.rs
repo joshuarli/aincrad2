@@ -204,7 +204,7 @@ impl World {
                 let player=&mut self.players[id.index()];
                 // It is carried whatever else is: only the bound on what anyone can carry stops it.
                 let room=player.inventory.contains_key(&key.item)||i64::try_from(player.inventory.len()).expect("stacks fit")<MAX_STACK_KINDS;
-                if room {let held=player.inventory.entry(key.item).or_default();*held=held.checked_add(1).expect("keys fit");}self.ledger.item_source(key.item,crate::ledger::Source::Found,1);if !room {self.ledger.item_loss(key.item,crate::ledger::Loss::Discarded,1);}
+                if room {let held=player.inventory.entry(key.item).or_default();*held=held.checked_add(1).expect("keys fit");}if room {self.tuning_good_added(id,crate::tuning_trace::TraceGood::Items(key.item),1,Some(crate::ledger::Source::Found));}self.ledger.item_source(key.item,crate::ledger::Source::Found,1);if !room {self.ledger.item_loss(key.item,crate::ledger::Loss::Discarded,1);}
             }
         }
         if !kept {return;}

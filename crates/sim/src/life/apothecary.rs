@@ -274,6 +274,7 @@ impl World {
         if id!=by {shelf.aided_out=shelf.aided_out.saturating_add(1);}
         // Tending anyone, oneself included, is practice for whoever has given it a slot.
         if !matches!(remedy.kind,RemedyKind::QuickDraught|RemedyKind::SlowDraught|RemedyKind::SleepingDraught|RemedyKind::NerveDraught) {self.grow_skill(by,SkillName::FirstAid,content.apothecary.aid_gain,SkillLearningSource::Remedy,Some(0));}
+        self.tuning_remedy_aid(by,id,tuning_before.as_ref(),sets||draws,remedy.condition);
         self.tuning_consumed(id,kind,grade,&cut,tuning_before);
         Ok(())
     }

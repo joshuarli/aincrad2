@@ -78,6 +78,7 @@ impl World {
             Err(_) if pantry.len()>=MAX_PANTRY=>return Err(Failure::InvalidParams),
             Err(at)=>pantry.insert(at,Graded {kind,grade,qty}),
         }
+        self.tuning_good_added(id,crate::tuning_trace::TraceGood::Graded(kind,grade),qty,source);
         if let Some(source)=source {self.ledger.item_source(kind,source,u64::from(qty));}Ok(())
     }
     /// Takes graded things out of someone's pantry, or nothing if they are short.
@@ -87,6 +88,7 @@ impl World {
         let at=pantry.binary_search_by_key(&(kind,grade),|held|(held.kind,held.grade)).map_err(|_|Failure::MissingItems)?;
         pantry[at].qty=pantry[at].qty.checked_sub(qty).ok_or(Failure::MissingItems)?;
         if pantry[at].qty==0 {pantry.remove(at);}
+        self.tuning_good_removed(id,crate::tuning_trace::TraceGood::Graded(kind,grade),qty,loss);
         self.trim_lots(id,kind,grade);
         if let Some(loss)=loss {self.ledger.item_loss(kind,loss,u64::from(qty));}
         Ok(())
@@ -203,7 +205,7 @@ impl World {
             let held=&mut self.players[id.index()].conditions;
             let longing=held.iter().position(|known|known.kind==fare.homesick);
             // Its scheduled end finds nothing to end.
-            if let Some(at)=longing {held.remove(at);}
+            if let Some(at)=longing {held.remove(at);self.tuning_nerve_state(id);}
             let first=!std::mem::replace(&mut self.players[id.index()].larder.tasted_home,true);
             if first||longing.is_some() {self.record(Receipt::TasteOfHome {diner:id,dish_kind:dish.item},location);}
         }

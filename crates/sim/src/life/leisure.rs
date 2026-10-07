@@ -500,7 +500,7 @@ impl World {
             (Ok(at),_)=>leisure.lifestyle[at].1=level,
             (Err(at),_)=>leisure.lifestyle.insert(at,(earns,level)),
         }
-        self.trim_beliefs(id);
+        self.trim_beliefs(id);self.tuning_nerve_state(id);
         let receipt=if level>held {Receipt::LifestyleEarned {holder:id,lifestyle:earns}} else {Receipt::LifestyleLost {holder:id,lifestyle:earns}};
         self.record(receipt,self.players[id.index()].body.location);
     }

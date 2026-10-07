@@ -70,6 +70,7 @@ impl World {
         if self.bulk_room(id,stock)<u32::from(amount) {return Err(Failure::NoRoom);}
         let held=&mut self.players[id.index()].making.stocks[stock.index()];
         *held=held.checked_add(amount).ok_or(Failure::InvalidParams)?;
+        self.tuning_good_added(id,crate::tuning_trace::TraceGood::Stock(stock),u16::from(amount),source);
         if let Some(source)=source {self.ledger.stock_source(stock,source,u64::from(amount));}
         Ok(())
     }
@@ -77,18 +78,21 @@ impl World {
     pub fn spend_stock(&mut self,id:PlayerId,stock:Stock,amount:u16,loss:Option<crate::ledger::Loss>)->Result<(),Failure> {
         let held=&mut self.players[id.index()].making.stocks[stock.index()];
         *held=held.checked_sub(amount).ok_or(Failure::MissingItems)?;
+        self.tuning_good_removed(id,crate::tuning_trace::TraceGood::Stock(stock),u16::from(amount),loss);
         if let Some(loss)=loss {self.ledger.stock_loss(stock,loss,u64::from(amount));}
         Ok(())
     }
     pub fn add_parts(&mut self,id:PlayerId,part:Part,qty:u8,source:Option<crate::ledger::Source>)->Result<(),Failure> {
         let held=&mut self.players[id.index()].making.parts[part.index()];
         *held=held.checked_add(qty).ok_or(Failure::InvalidParams)?;
+        self.tuning_good_added(id,crate::tuning_trace::TraceGood::Parts(part),u16::from(qty),source);
         if let Some(source)=source {self.ledger.part_source(part,source,u64::from(qty));}
         Ok(())
     }
     pub fn take_parts(&mut self,id:PlayerId,part:Part,qty:u8,loss:Option<crate::ledger::Loss>)->Result<(),Failure> {
         let held=&mut self.players[id.index()].making.parts[part.index()];
         *held=held.checked_sub(qty).ok_or(Failure::MissingItems)?;
+        self.tuning_good_removed(id,crate::tuning_trace::TraceGood::Parts(part),u16::from(qty),loss);
         if let Some(loss)=loss {self.ledger.part_loss(part,loss,u64::from(qty));}
         Ok(())
     }
