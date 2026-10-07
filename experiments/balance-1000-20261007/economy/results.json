@@ -1,0 +1,5274 @@
+{
+  "scope": "diagnostic 30-day runs started before the staged day-7 contract update; none adopted",
+  "screens": {
+    "keep-one-day-s1": {
+      "metrics": {
+        "deaths": 8,
+        "town_stayers": 905,
+        "climb.living_level_p90": 2,
+        "climb.living_level_max": 12,
+        "climb.floor1.boss.attempts": 0,
+        "climb.floor1.boss.raids_announced": 0,
+        "climb.floor1.boss.raids_mustered": 0,
+        "room.found": 1,
+        "room.emptied": 0,
+        "normal_encounter_participant_deaths": 5,
+        "apothecary.bought": 1376,
+        "apothecary.used_in_fights": 125,
+        "home.nights.rough": 9707,
+        "home.nights.bunk": 4639,
+        "home.nights.home": 1261,
+        "events.rest": 32053,
+        "pack.full": 26,
+        "wealth_gini_permille": 940,
+        "ledger.col.sink.beds": 79140,
+        "ledger.col.sink.food": 92360,
+        "ledger.col.sink.gear": 62267,
+        "ledger.col.sink.remedies": 55750,
+        "ledger.col.sink.pastimes": 78834,
+        "ledger.col.sink.rent": 43771,
+        "ledger.col.source.monsters": 131761
+      },
+      "gear_kind_counts": {
+        "Tolbana Iron Sword": {
+          "held": 2,
+          "bought": 2
+        },
+        "Tolbana Iron Sabre": {
+          "held": 0,
+          "bought": 0
+        },
+        "Tolbana Iron Rapier": {
+          "held": 1,
+          "bought": 1
+        },
+        "Tolbana Iron Spear": {
+          "held": 0,
+          "bought": 0
+        },
+        "Tolbana Iron Mace": {
+          "held": 3,
+          "bought": 3
+        },
+        "Tolbana Iron Knife": {
+          "held": 1,
+          "bought": 1
+        },
+        "Tolbana Iron Hatchet": {
+          "held": 0,
+          "bought": 0
+        },
+        "Tolbana Iron Greatsword": {
+          "held": 1,
+          "bought": 1
+        },
+        "Tolbana Iron Greataxe": {
+          "held": 0,
+          "bought": 0
+        },
+        "Tolbana Ironshod Staff": {
+          "held": 0,
+          "bought": 0
+        },
+        "Tolbana Iron Halberd": {
+          "held": 0,
+          "bought": 0
+        },
+        "Novice's Traveling Cloak": {
+          "held": 306,
+          "bought": 306
+        },
+        "Kobold Hide Vest": {
+          "held": 9,
+          "bought": 9
+        }
+      },
+      "gear_count_scope": "held includes unworn items and estates; bought is cumulative, not current equipment",
+      "equipped_weapon_types_among_living": {
+        "weapon_type.curved-sword": 114,
+        "weapon_type.greataxe": 35,
+        "weapon_type.greatsword": 55,
+        "weapon_type.halberd": 36,
+        "weapon_type.hammer": 0,
+        "weapon_type.hand-axe": 51,
+        "weapon_type.katana": 0,
+        "weapon_type.knife": 72,
+        "weapon_type.mace": 74,
+        "weapon_type.rapier": 90,
+        "weapon_type.spear": 96,
+        "weapon_type.staff": 35,
+        "weapon_type.sword": 334,
+        "weapon_type.unarmed": 0,
+        "weapon_type.war-pick": 0
+      },
+      "identity": {
+        "battle": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+        "code": "83a555d35ee13fe54185eb0afca0cfd451cba66dfc53550c3417a9db45b31910",
+        "content": "7434586ba7c035334314f2cb1c11d2b25300b609366911df4b4e743411a8dcff",
+        "final_hash": "db310b1bd133605d79f30c793ea5f236eb2c0a9479f975599261eea3e1c98760"
+      },
+      "terminal_reason": "Stalled",
+      "clears": [
+        {
+          "censored_at_minute": 43200,
+          "clear_burden": null,
+          "clear_day": null,
+          "clear_minute": null,
+          "clear_ranks": {
+            "available": false,
+            "reason": "no recorded floor clear"
+          },
+          "floor": 1,
+          "in_scope": true,
+          "interval_minutes": null
+        },
+        {
+          "censored_at_minute": 43200,
+          "clear_burden": null,
+          "clear_day": null,
+          "clear_minute": null,
+          "clear_ranks": {
+            "available": false,
+            "reason": "no recorded floor clear"
+          },
+          "floor": 2,
+          "in_scope": true,
+          "interval_minutes": null
+        },
+        {
+          "censored_at_minute": 43200,
+          "clear_burden": null,
+          "clear_day": null,
+          "clear_minute": null,
+          "clear_ranks": {
+            "available": false,
+            "reason": "no recorded floor clear"
+          },
+          "floor": 3,
+          "in_scope": true,
+          "interval_minutes": null
+        }
+      ],
+      "horizon_burden": {
+        "cohort": "initial population; injury counts among living players at this minute",
+        "deaths": 8,
+        "living_injured": 41,
+        "living_injury_count": 108,
+        "minute": 43200
+      },
+      "horizon_living_rank_ii_plus": 52,
+      "horizon_living_rank_v": 0,
+      "progression": {
+        "boss": "Illfang the Kobold Lord",
+        "boss_gates": [
+          {
+            "evaluations": 543,
+            "passed": 543,
+            "refusals": [],
+            "stage": "boss-desired"
+          },
+          {
+            "evaluations": 70140,
+            "passed": 0,
+            "refusals": [
+              {
+                "count": 70140,
+                "reason": "unknown-room"
+              }
+            ],
+            "stage": "boss-call-candidate"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-called"
+          },
+          {
+            "evaluations": 96,
+            "passed": 0,
+            "refusals": [
+              {
+                "count": 96,
+                "reason": "unknown-meeting"
+              }
+            ],
+            "stage": "boss-signup-candidate"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-signup"
+          },
+          {
+            "evaluations": 565812,
+            "passed": 64213,
+            "refusals": [
+              {
+                "count": 246276,
+                "reason": "under-level"
+              },
+              {
+                "count": 62868,
+                "reason": "already-grouped"
+              },
+              {
+                "count": 192455,
+                "reason": "utility"
+              }
+            ],
+            "stage": "boss-qualification"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-arrival"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-muster"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-room"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-attempt"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-win"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-caller-present"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-fight-ready"
+          }
+        ],
+        "current_hurt_ready": 34,
+        "current_route_ready": 6,
+        "first_current_shortfall": "raid calls",
+        "floor": 1,
+        "minute": 43200,
+        "observation": "present-state readiness and retained milestones; refusal tallies are cumulative gate evaluations, not individual or historical causes",
+        "steps": [
+          {
+            "check": "living people",
+            "count": 992,
+            "needed": 3
+          },
+          {
+            "check": "people on the floor",
+            "count": 992,
+            "needed": 3
+          },
+          {
+            "check": "people at the requested level",
+            "count": 49,
+            "needed": 3
+          },
+          {
+            "check": "ready people with the clear-boss goal",
+            "count": 18,
+            "needed": 1
+          },
+          {
+            "check": "raid calls",
+            "count": 0,
+            "needed": 1
+          },
+          {
+            "check": "signers on the last call",
+            "count": 0,
+            "needed": 3
+          },
+          {
+            "check": "attendance met on the last call",
+            "count": 0,
+            "needed": 3
+          },
+          {
+            "check": "companies mustered",
+            "count": 0,
+            "needed": 1
+          },
+          {
+            "check": "living people at the boss place now",
+            "count": 0,
+            "needed": 3
+          },
+          {
+            "check": "boss attempts",
+            "count": 0,
+            "needed": 1
+          },
+          {
+            "check": "boss wins",
+            "count": 0,
+            "needed": 1
+          }
+        ]
+      },
+      "route_history": {
+        "available": true,
+        "bosses": [
+          {
+            "boss_id": 0,
+            "censored_at_minute": 43200,
+            "cleared_minute": null,
+            "eligible_to_discovery_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_room_knowledge_delay": {
+              "available": true,
+              "max_minutes": 10080,
+              "min_minutes": 7925,
+              "unit": "elapsed minutes; negative discovery delay means discovery preceded eligibility"
+            },
+            "eligible_to_subjective_route_delay": {
+              "available": true,
+              "max_minutes": 10080,
+              "min_minutes": 7925,
+              "unit": "elapsed minutes; negative discovery delay means discovery preceded eligibility"
+            },
+            "first_any_eligible": {
+              "actors": [
+                116
+              ],
+              "exact": true,
+              "from_minute": 2155,
+              "receipt": null,
+              "to_minute": 2155
+            },
+            "first_discovery": null,
+            "first_eligible_room_known": {
+              "actors": [
+                273,
+                959
+              ],
+              "exact": false,
+              "from_minute": 10080,
+              "receipt": null,
+              "to_minute": 11520
+            },
+            "first_eligible_route": {
+              "actors": [
+                273,
+                959
+              ],
+              "exact": false,
+              "from_minute": 10080,
+              "receipt": null,
+              "to_minute": 11520
+            },
+            "first_on_floor_eligible": {
+              "actors": [
+                116
+              ],
+              "exact": false,
+              "from_minute": 1440,
+              "receipt": null,
+              "to_minute": 2155
+            },
+            "first_raid_call": null,
+            "first_room_known": {
+              "actors": [
+                273,
+                959
+              ],
+              "exact": false,
+              "from_minute": 10080,
+              "receipt": null,
+              "to_minute": 11520
+            },
+            "floor": 1,
+            "opened_minute": 0,
+            "required_level": 8,
+            "room": 11
+          },
+          {
+            "boss_id": 1,
+            "censored_at_minute": 43200,
+            "cleared_minute": null,
+            "eligible_to_discovery_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_room_knowledge_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_subjective_route_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "first_any_eligible": null,
+            "first_discovery": null,
+            "first_eligible_room_known": null,
+            "first_eligible_route": null,
+            "first_on_floor_eligible": null,
+            "first_raid_call": null,
+            "first_room_known": null,
+            "floor": 2,
+            "opened_minute": null,
+            "required_level": 13,
+            "room": 26
+          },
+          {
+            "boss_id": 2,
+            "censored_at_minute": 43200,
+            "cleared_minute": null,
+            "eligible_to_discovery_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_room_knowledge_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_subjective_route_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "first_any_eligible": {
+              "actors": [
+                273
+              ],
+              "exact": true,
+              "from_minute": 9495,
+              "receipt": null,
+              "to_minute": 9495
+            },
+            "first_discovery": null,
+            "first_eligible_room_known": null,
+            "first_eligible_route": null,
+            "first_on_floor_eligible": null,
+            "first_raid_call": null,
+            "first_room_known": null,
+            "floor": 2,
+            "opened_minute": null,
+            "required_level": 11,
+            "room": 19
+          },
+          {
+            "boss_id": 3,
+            "censored_at_minute": 43200,
+            "cleared_minute": null,
+            "eligible_to_discovery_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_room_knowledge_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_subjective_route_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "first_any_eligible": null,
+            "first_discovery": null,
+            "first_eligible_room_known": null,
+            "first_eligible_route": null,
+            "first_on_floor_eligible": null,
+            "first_raid_call": null,
+            "first_room_known": null,
+            "floor": 3,
+            "opened_minute": null,
+            "required_level": 17,
+            "room": 41
+          },
+          {
+            "boss_id": 4,
+            "censored_at_minute": 43200,
+            "cleared_minute": null,
+            "eligible_to_discovery_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_room_knowledge_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_subjective_route_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "first_any_eligible": null,
+            "first_discovery": null,
+            "first_eligible_room_known": null,
+            "first_eligible_route": null,
+            "first_on_floor_eligible": null,
+            "first_raid_call": null,
+            "first_room_known": null,
+            "floor": 3,
+            "opened_minute": null,
+            "required_level": 15,
+            "room": 33
+          }
+        ],
+        "criteria": {
+          "eligibility": "living and level >= authored raid_min_level; no gear, readiness or willingness requirement",
+          "on_floor": "current location belongs to boss floor",
+          "room_known": "subjective map, perception or confident location/route belief",
+          "route": "agent travel_minutes from own observation; subjective usable route from current location"
+        },
+        "format": 1,
+        "initial_minute": 0,
+        "observation": "first sampled qualifying state; bounds are previous sample through current sample, and transient states between samples may be missed; receipt milestones are exact",
+        "sampled_through_minute": 43200
+      },
+      "mechanical_failures": [],
+      "behavioral_review_counts": {
+        "repeated-rejected-actions": 16,
+        "sustained-idle-waiting": 2
+      },
+      "invariant_error": null
+    },
+    "preparation-share-600-s1-retry": {
+      "metrics": {
+        "deaths": 10,
+        "town_stayers": 904,
+        "climb.living_level_p90": 2,
+        "climb.living_level_max": 12,
+        "climb.floor1.boss.attempts": 0,
+        "climb.floor1.boss.raids_announced": 0,
+        "climb.floor1.boss.raids_mustered": 0,
+        "room.found": 1,
+        "room.emptied": 0,
+        "normal_encounter_participant_deaths": 8,
+        "apothecary.bought": 1949,
+        "apothecary.used_in_fights": 161,
+        "home.nights.rough": 9286,
+        "home.nights.bunk": 5311,
+        "home.nights.home": 1257,
+        "events.rest": 32407,
+        "pack.full": 30,
+        "wealth_gini_permille": 940,
+        "ledger.col.sink.beds": 82730,
+        "ledger.col.sink.food": 93094,
+        "ledger.col.sink.gear": 40530,
+        "ledger.col.sink.remedies": 93098,
+        "ledger.col.sink.pastimes": 73878,
+        "ledger.col.sink.rent": 45475,
+        "ledger.col.source.monsters": 148270
+      },
+      "gear_kind_counts": {
+        "Tolbana Iron Sword": {
+          "held": 4,
+          "bought": 4
+        },
+        "Tolbana Iron Sabre": {
+          "held": 1,
+          "bought": 1
+        },
+        "Tolbana Iron Rapier": {
+          "held": 1,
+          "bought": 1
+        },
+        "Tolbana Iron Spear": {
+          "held": 1,
+          "bought": 1
+        },
+        "Tolbana Iron Mace": {
+          "held": 1,
+          "bought": 1
+        },
+        "Tolbana Iron Knife": {
+          "held": 1,
+          "bought": 1
+        },
+        "Tolbana Iron Hatchet": {
+          "held": 0,
+          "bought": 0
+        },
+        "Tolbana Iron Greatsword": {
+          "held": 1,
+          "bought": 1
+        },
+        "Tolbana Iron Greataxe": {
+          "held": 0,
+          "bought": 0
+        },
+        "Tolbana Ironshod Staff": {
+          "held": 0,
+          "bought": 0
+        },
+        "Tolbana Iron Halberd": {
+          "held": 0,
+          "bought": 0
+        },
+        "Novice's Traveling Cloak": {
+          "held": 180,
+          "bought": 180
+        },
+        "Kobold Hide Vest": {
+          "held": 2,
+          "bought": 2
+        }
+      },
+      "gear_count_scope": "held includes unworn items and estates; bought is cumulative, not current equipment",
+      "equipped_weapon_types_among_living": {
+        "weapon_type.curved-sword": 113,
+        "weapon_type.greataxe": 35,
+        "weapon_type.greatsword": 55,
+        "weapon_type.halberd": 37,
+        "weapon_type.hammer": 0,
+        "weapon_type.hand-axe": 50,
+        "weapon_type.katana": 0,
+        "weapon_type.knife": 72,
+        "weapon_type.mace": 76,
+        "weapon_type.rapier": 91,
+        "weapon_type.spear": 95,
+        "weapon_type.staff": 35,
+        "weapon_type.sword": 331,
+        "weapon_type.unarmed": 0,
+        "weapon_type.war-pick": 0
+      },
+      "identity": {
+        "battle": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+        "code": "83a555d35ee13fe54185eb0afca0cfd451cba66dfc53550c3417a9db45b31910",
+        "content": "0993bb0520ca0562b18b3fce7791afba1bf9f9e27ffdffd72bf54b0808d2df13",
+        "final_hash": "2cfcbe045c4561354b66072a9c51527b1f59759a9a892385254b05d779f31656"
+      },
+      "terminal_reason": "Stalled",
+      "clears": [
+        {
+          "censored_at_minute": 43200,
+          "clear_burden": null,
+          "clear_day": null,
+          "clear_minute": null,
+          "clear_ranks": {
+            "available": false,
+            "reason": "no recorded floor clear"
+          },
+          "floor": 1,
+          "in_scope": true,
+          "interval_minutes": null
+        },
+        {
+          "censored_at_minute": 43200,
+          "clear_burden": null,
+          "clear_day": null,
+          "clear_minute": null,
+          "clear_ranks": {
+            "available": false,
+            "reason": "no recorded floor clear"
+          },
+          "floor": 2,
+          "in_scope": true,
+          "interval_minutes": null
+        },
+        {
+          "censored_at_minute": 43200,
+          "clear_burden": null,
+          "clear_day": null,
+          "clear_minute": null,
+          "clear_ranks": {
+            "available": false,
+            "reason": "no recorded floor clear"
+          },
+          "floor": 3,
+          "in_scope": true,
+          "interval_minutes": null
+        }
+      ],
+      "horizon_burden": {
+        "cohort": "initial population; injury counts among living players at this minute",
+        "deaths": 10,
+        "living_injured": 38,
+        "living_injury_count": 97,
+        "minute": 43200
+      },
+      "horizon_living_rank_ii_plus": 61,
+      "horizon_living_rank_v": 0,
+      "progression": {
+        "boss": "Illfang the Kobold Lord",
+        "boss_gates": [
+          {
+            "evaluations": 505,
+            "passed": 505,
+            "refusals": [],
+            "stage": "boss-desired"
+          },
+          {
+            "evaluations": 69780,
+            "passed": 18,
+            "refusals": [
+              {
+                "count": 2,
+                "reason": "not-allowed-here"
+              },
+              {
+                "count": 69760,
+                "reason": "unknown-room"
+              }
+            ],
+            "stage": "boss-call-candidate"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-called"
+          },
+          {
+            "evaluations": 417,
+            "passed": 0,
+            "refusals": [
+              {
+                "count": 417,
+                "reason": "unknown-meeting"
+              }
+            ],
+            "stage": "boss-signup-candidate"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-signup"
+          },
+          {
+            "evaluations": 574803,
+            "passed": 66473,
+            "refusals": [
+              {
+                "count": 248912,
+                "reason": "under-level"
+              },
+              {
+                "count": 63867,
+                "reason": "already-grouped"
+              },
+              {
+                "count": 195551,
+                "reason": "utility"
+              }
+            ],
+            "stage": "boss-qualification"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-arrival"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-muster"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-room"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-attempt"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-win"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-caller-present"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-fight-ready"
+          }
+        ],
+        "current_hurt_ready": 33,
+        "current_route_ready": 6,
+        "first_current_shortfall": "raid calls",
+        "floor": 1,
+        "minute": 43200,
+        "observation": "present-state readiness and retained milestones; refusal tallies are cumulative gate evaluations, not individual or historical causes",
+        "steps": [
+          {
+            "check": "living people",
+            "count": 990,
+            "needed": 3
+          },
+          {
+            "check": "people on the floor",
+            "count": 990,
+            "needed": 3
+          },
+          {
+            "check": "people at the requested level",
+            "count": 54,
+            "needed": 3
+          },
+          {
+            "check": "ready people with the clear-boss goal",
+            "count": 17,
+            "needed": 1
+          },
+          {
+            "check": "raid calls",
+            "count": 0,
+            "needed": 1
+          },
+          {
+            "check": "signers on the last call",
+            "count": 0,
+            "needed": 3
+          },
+          {
+            "check": "attendance met on the last call",
+            "count": 0,
+            "needed": 3
+          },
+          {
+            "check": "companies mustered",
+            "count": 0,
+            "needed": 1
+          },
+          {
+            "check": "living people at the boss place now",
+            "count": 0,
+            "needed": 3
+          },
+          {
+            "check": "boss attempts",
+            "count": 0,
+            "needed": 1
+          },
+          {
+            "check": "boss wins",
+            "count": 0,
+            "needed": 1
+          }
+        ]
+      },
+      "route_history": {
+        "available": true,
+        "bosses": [
+          {
+            "boss_id": 0,
+            "censored_at_minute": 43200,
+            "cleared_minute": null,
+            "eligible_to_discovery_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_room_knowledge_delay": {
+              "available": true,
+              "max_minutes": 8640,
+              "min_minutes": 7070,
+              "unit": "elapsed minutes; negative discovery delay means discovery preceded eligibility"
+            },
+            "eligible_to_subjective_route_delay": {
+              "available": true,
+              "max_minutes": 8640,
+              "min_minutes": 7070,
+              "unit": "elapsed minutes; negative discovery delay means discovery preceded eligibility"
+            },
+            "first_any_eligible": {
+              "actors": [
+                2
+              ],
+              "exact": true,
+              "from_minute": 1570,
+              "receipt": null,
+              "to_minute": 1570
+            },
+            "first_discovery": null,
+            "first_eligible_room_known": {
+              "actors": [
+                670
+              ],
+              "exact": false,
+              "from_minute": 8640,
+              "receipt": null,
+              "to_minute": 10080
+            },
+            "first_eligible_route": {
+              "actors": [
+                670
+              ],
+              "exact": false,
+              "from_minute": 8640,
+              "receipt": null,
+              "to_minute": 10080
+            },
+            "first_on_floor_eligible": {
+              "actors": [
+                2
+              ],
+              "exact": false,
+              "from_minute": 1440,
+              "receipt": null,
+              "to_minute": 1570
+            },
+            "first_raid_call": null,
+            "first_room_known": {
+              "actors": [
+                670
+              ],
+              "exact": false,
+              "from_minute": 8640,
+              "receipt": null,
+              "to_minute": 10080
+            },
+            "floor": 1,
+            "opened_minute": 0,
+            "required_level": 8,
+            "room": 11
+          },
+          {
+            "boss_id": 1,
+            "censored_at_minute": 43200,
+            "cleared_minute": null,
+            "eligible_to_discovery_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_room_knowledge_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_subjective_route_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "first_any_eligible": null,
+            "first_discovery": null,
+            "first_eligible_room_known": null,
+            "first_eligible_route": null,
+            "first_on_floor_eligible": null,
+            "first_raid_call": null,
+            "first_room_known": null,
+            "floor": 2,
+            "opened_minute": null,
+            "required_level": 13,
+            "room": 26
+          },
+          {
+            "boss_id": 2,
+            "censored_at_minute": 43200,
+            "cleared_minute": null,
+            "eligible_to_discovery_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_room_knowledge_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_subjective_route_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "first_any_eligible": {
+              "actors": [
+                670
+              ],
+              "exact": true,
+              "from_minute": 9450,
+              "receipt": null,
+              "to_minute": 9450
+            },
+            "first_discovery": null,
+            "first_eligible_room_known": null,
+            "first_eligible_route": null,
+            "first_on_floor_eligible": null,
+            "first_raid_call": null,
+            "first_room_known": null,
+            "floor": 2,
+            "opened_minute": null,
+            "required_level": 11,
+            "room": 19
+          },
+          {
+            "boss_id": 3,
+            "censored_at_minute": 43200,
+            "cleared_minute": null,
+            "eligible_to_discovery_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_room_knowledge_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_subjective_route_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "first_any_eligible": null,
+            "first_discovery": null,
+            "first_eligible_room_known": null,
+            "first_eligible_route": null,
+            "first_on_floor_eligible": null,
+            "first_raid_call": null,
+            "first_room_known": null,
+            "floor": 3,
+            "opened_minute": null,
+            "required_level": 17,
+            "room": 41
+          },
+          {
+            "boss_id": 4,
+            "censored_at_minute": 43200,
+            "cleared_minute": null,
+            "eligible_to_discovery_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_room_knowledge_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_subjective_route_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "first_any_eligible": null,
+            "first_discovery": null,
+            "first_eligible_room_known": null,
+            "first_eligible_route": null,
+            "first_on_floor_eligible": null,
+            "first_raid_call": null,
+            "first_room_known": null,
+            "floor": 3,
+            "opened_minute": null,
+            "required_level": 15,
+            "room": 33
+          }
+        ],
+        "criteria": {
+          "eligibility": "living and level >= authored raid_min_level; no gear, readiness or willingness requirement",
+          "on_floor": "current location belongs to boss floor",
+          "room_known": "subjective map, perception or confident location/route belief",
+          "route": "agent travel_minutes from own observation; subjective usable route from current location"
+        },
+        "format": 1,
+        "initial_minute": 0,
+        "observation": "first sampled qualifying state; bounds are previous sample through current sample, and transient states between samples may be missed; receipt milestones are exact",
+        "sampled_through_minute": 43200
+      },
+      "mechanical_failures": [],
+      "behavioral_review_counts": {
+        "repeated-rejected-actions": 12,
+        "sustained-idle-waiting": 4
+      },
+      "invariant_error": null
+    },
+    "f1-gear-half-price-s1": {
+      "metrics": {
+        "deaths": 8,
+        "town_stayers": 901,
+        "climb.living_level_p90": 2,
+        "climb.living_level_max": 12,
+        "climb.floor1.boss.attempts": 0,
+        "climb.floor1.boss.raids_announced": 0,
+        "climb.floor1.boss.raids_mustered": 0,
+        "room.found": 1,
+        "room.emptied": 0,
+        "normal_encounter_participant_deaths": 7,
+        "apothecary.bought": 1448,
+        "apothecary.used_in_fights": 120,
+        "home.nights.rough": 8752,
+        "home.nights.bunk": 6251,
+        "home.nights.home": 1307,
+        "events.rest": 32828,
+        "pack.full": 30,
+        "wealth_gini_permille": 940,
+        "ledger.col.sink.beds": 97710,
+        "ledger.col.sink.food": 100704,
+        "ledger.col.sink.gear": 37323,
+        "ledger.col.sink.remedies": 59233,
+        "ledger.col.sink.pastimes": 76270,
+        "ledger.col.sink.rent": 48794,
+        "ledger.col.source.monsters": 151432
+      },
+      "gear_kind_counts": {
+        "Tolbana Iron Sword": {
+          "held": 4,
+          "bought": 4
+        },
+        "Tolbana Iron Sabre": {
+          "held": 1,
+          "bought": 1
+        },
+        "Tolbana Iron Rapier": {
+          "held": 1,
+          "bought": 1
+        },
+        "Tolbana Iron Spear": {
+          "held": 2,
+          "bought": 2
+        },
+        "Tolbana Iron Mace": {
+          "held": 1,
+          "bought": 1
+        },
+        "Tolbana Iron Knife": {
+          "held": 0,
+          "bought": 0
+        },
+        "Tolbana Iron Hatchet": {
+          "held": 0,
+          "bought": 0
+        },
+        "Tolbana Iron Greatsword": {
+          "held": 2,
+          "bought": 2
+        },
+        "Tolbana Iron Greataxe": {
+          "held": 0,
+          "bought": 0
+        },
+        "Tolbana Ironshod Staff": {
+          "held": 1,
+          "bought": 1
+        },
+        "Tolbana Iron Halberd": {
+          "held": 0,
+          "bought": 0
+        },
+        "Novice's Traveling Cloak": {
+          "held": 330,
+          "bought": 332
+        },
+        "Kobold Hide Vest": {
+          "held": 13,
+          "bought": 13
+        }
+      },
+      "gear_count_scope": "held includes unworn items and estates; bought is cumulative, not current equipment",
+      "equipped_weapon_types_among_living": {
+        "weapon_type.curved-sword": 114,
+        "weapon_type.greataxe": 35,
+        "weapon_type.greatsword": 55,
+        "weapon_type.halberd": 37,
+        "weapon_type.hammer": 0,
+        "weapon_type.hand-axe": 50,
+        "weapon_type.katana": 0,
+        "weapon_type.knife": 73,
+        "weapon_type.mace": 76,
+        "weapon_type.rapier": 89,
+        "weapon_type.spear": 96,
+        "weapon_type.staff": 35,
+        "weapon_type.sword": 331,
+        "weapon_type.unarmed": 0,
+        "weapon_type.war-pick": 0
+      },
+      "identity": {
+        "battle": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+        "code": "83a555d35ee13fe54185eb0afca0cfd451cba66dfc53550c3417a9db45b31910",
+        "content": "86e4391ef0d02e4ddbb3962a58d3518159f5a28c500f3ef7b47977decfcb0695",
+        "final_hash": "46c525e38aefd556f1ade5893befbc4ae521f5c417856da36e189def925b0140"
+      },
+      "terminal_reason": "Stalled",
+      "clears": [
+        {
+          "censored_at_minute": 43200,
+          "clear_burden": null,
+          "clear_day": null,
+          "clear_minute": null,
+          "clear_ranks": {
+            "available": false,
+            "reason": "no recorded floor clear"
+          },
+          "floor": 1,
+          "in_scope": true,
+          "interval_minutes": null
+        },
+        {
+          "censored_at_minute": 43200,
+          "clear_burden": null,
+          "clear_day": null,
+          "clear_minute": null,
+          "clear_ranks": {
+            "available": false,
+            "reason": "no recorded floor clear"
+          },
+          "floor": 2,
+          "in_scope": true,
+          "interval_minutes": null
+        },
+        {
+          "censored_at_minute": 43200,
+          "clear_burden": null,
+          "clear_day": null,
+          "clear_minute": null,
+          "clear_ranks": {
+            "available": false,
+            "reason": "no recorded floor clear"
+          },
+          "floor": 3,
+          "in_scope": true,
+          "interval_minutes": null
+        }
+      ],
+      "horizon_burden": {
+        "cohort": "initial population; injury counts among living players at this minute",
+        "deaths": 8,
+        "living_injured": 39,
+        "living_injury_count": 100,
+        "minute": 43200
+      },
+      "horizon_living_rank_ii_plus": 65,
+      "horizon_living_rank_v": 2,
+      "progression": {
+        "boss": "Illfang the Kobold Lord",
+        "boss_gates": [
+          {
+            "evaluations": 485,
+            "passed": 485,
+            "refusals": [],
+            "stage": "boss-desired"
+          },
+          {
+            "evaluations": 69100,
+            "passed": 0,
+            "refusals": [
+              {
+                "count": 69100,
+                "reason": "unknown-room"
+              }
+            ],
+            "stage": "boss-call-candidate"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-called"
+          },
+          {
+            "evaluations": 101,
+            "passed": 0,
+            "refusals": [
+              {
+                "count": 101,
+                "reason": "unknown-meeting"
+              }
+            ],
+            "stage": "boss-signup-candidate"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-signup"
+          },
+          {
+            "evaluations": 570258,
+            "passed": 63664,
+            "refusals": [
+              {
+                "count": 249652,
+                "reason": "under-level"
+              },
+              {
+                "count": 63362,
+                "reason": "already-grouped"
+              },
+              {
+                "count": 193580,
+                "reason": "utility"
+              }
+            ],
+            "stage": "boss-qualification"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-arrival"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-muster"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-room"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-attempt"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-win"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-caller-present"
+          },
+          {
+            "evaluations": 0,
+            "passed": 0,
+            "refusals": [],
+            "stage": "boss-fight-ready"
+          }
+        ],
+        "current_hurt_ready": 34,
+        "current_route_ready": 7,
+        "first_current_shortfall": "raid calls",
+        "floor": 1,
+        "minute": 43200,
+        "observation": "present-state readiness and retained milestones; refusal tallies are cumulative gate evaluations, not individual or historical causes",
+        "steps": [
+          {
+            "check": "living people",
+            "count": 992,
+            "needed": 3
+          },
+          {
+            "check": "people on the floor",
+            "count": 992,
+            "needed": 3
+          },
+          {
+            "check": "people at the requested level",
+            "count": 49,
+            "needed": 3
+          },
+          {
+            "check": "ready people with the clear-boss goal",
+            "count": 13,
+            "needed": 1
+          },
+          {
+            "check": "raid calls",
+            "count": 0,
+            "needed": 1
+          },
+          {
+            "check": "signers on the last call",
+            "count": 0,
+            "needed": 3
+          },
+          {
+            "check": "attendance met on the last call",
+            "count": 0,
+            "needed": 3
+          },
+          {
+            "check": "companies mustered",
+            "count": 0,
+            "needed": 1
+          },
+          {
+            "check": "living people at the boss place now",
+            "count": 0,
+            "needed": 3
+          },
+          {
+            "check": "boss attempts",
+            "count": 0,
+            "needed": 1
+          },
+          {
+            "check": "boss wins",
+            "count": 0,
+            "needed": 1
+          }
+        ]
+      },
+      "route_history": {
+        "available": true,
+        "bosses": [
+          {
+            "boss_id": 0,
+            "censored_at_minute": 43200,
+            "cleared_minute": null,
+            "eligible_to_discovery_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_room_knowledge_delay": {
+              "available": true,
+              "max_minutes": 8640,
+              "min_minutes": 6330,
+              "unit": "elapsed minutes; negative discovery delay means discovery preceded eligibility"
+            },
+            "eligible_to_subjective_route_delay": {
+              "available": true,
+              "max_minutes": 8640,
+              "min_minutes": 6330,
+              "unit": "elapsed minutes; negative discovery delay means discovery preceded eligibility"
+            },
+            "first_any_eligible": {
+              "actors": [
+                74
+              ],
+              "exact": true,
+              "from_minute": 3750,
+              "receipt": null,
+              "to_minute": 3750
+            },
+            "first_discovery": null,
+            "first_eligible_room_known": {
+              "actors": [
+                605
+              ],
+              "exact": false,
+              "from_minute": 10080,
+              "receipt": null,
+              "to_minute": 11520
+            },
+            "first_eligible_route": {
+              "actors": [
+                605
+              ],
+              "exact": false,
+              "from_minute": 10080,
+              "receipt": null,
+              "to_minute": 11520
+            },
+            "first_on_floor_eligible": {
+              "actors": [
+                74
+              ],
+              "exact": false,
+              "from_minute": 2880,
+              "receipt": null,
+              "to_minute": 3750
+            },
+            "first_raid_call": null,
+            "first_room_known": {
+              "actors": [
+                605
+              ],
+              "exact": false,
+              "from_minute": 10080,
+              "receipt": null,
+              "to_minute": 11520
+            },
+            "floor": 1,
+            "opened_minute": 0,
+            "required_level": 8,
+            "room": 11
+          },
+          {
+            "boss_id": 1,
+            "censored_at_minute": 43200,
+            "cleared_minute": null,
+            "eligible_to_discovery_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_room_knowledge_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_subjective_route_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "first_any_eligible": null,
+            "first_discovery": null,
+            "first_eligible_room_known": null,
+            "first_eligible_route": null,
+            "first_on_floor_eligible": null,
+            "first_raid_call": null,
+            "first_room_known": null,
+            "floor": 2,
+            "opened_minute": null,
+            "required_level": 13,
+            "room": 26
+          },
+          {
+            "boss_id": 2,
+            "censored_at_minute": 43200,
+            "cleared_minute": null,
+            "eligible_to_discovery_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_room_knowledge_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_subjective_route_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "first_any_eligible": {
+              "actors": [
+                605
+              ],
+              "exact": true,
+              "from_minute": 8460,
+              "receipt": null,
+              "to_minute": 8460
+            },
+            "first_discovery": null,
+            "first_eligible_room_known": null,
+            "first_eligible_route": null,
+            "first_on_floor_eligible": null,
+            "first_raid_call": null,
+            "first_room_known": null,
+            "floor": 2,
+            "opened_minute": null,
+            "required_level": 11,
+            "room": 19
+          },
+          {
+            "boss_id": 3,
+            "censored_at_minute": 43200,
+            "cleared_minute": null,
+            "eligible_to_discovery_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_room_knowledge_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_subjective_route_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "first_any_eligible": null,
+            "first_discovery": null,
+            "first_eligible_room_known": null,
+            "first_eligible_route": null,
+            "first_on_floor_eligible": null,
+            "first_raid_call": null,
+            "first_room_known": null,
+            "floor": 3,
+            "opened_minute": null,
+            "required_level": 17,
+            "room": 41
+          },
+          {
+            "boss_id": 4,
+            "censored_at_minute": 43200,
+            "cleared_minute": null,
+            "eligible_to_discovery_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_room_knowledge_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "eligible_to_subjective_route_delay": {
+              "available": false,
+              "reason": "one or both milestones were not observed"
+            },
+            "first_any_eligible": null,
+            "first_discovery": null,
+            "first_eligible_room_known": null,
+            "first_eligible_route": null,
+            "first_on_floor_eligible": null,
+            "first_raid_call": null,
+            "first_room_known": null,
+            "floor": 3,
+            "opened_minute": null,
+            "required_level": 15,
+            "room": 33
+          }
+        ],
+        "criteria": {
+          "eligibility": "living and level >= authored raid_min_level; no gear, readiness or willingness requirement",
+          "on_floor": "current location belongs to boss floor",
+          "room_known": "subjective map, perception or confident location/route belief",
+          "route": "agent travel_minutes from own observation; subjective usable route from current location"
+        },
+        "format": 1,
+        "initial_minute": 0,
+        "observation": "first sampled qualifying state; bounds are previous sample through current sample, and transient states between samples may be missed; receipt milestones are exact",
+        "sampled_through_minute": 43200
+      },
+      "mechanical_failures": [],
+      "behavioral_review_counts": {
+        "repeated-rejected-actions": 12,
+        "sustained-idle-waiting": 3
+      },
+      "invariant_error": null
+    }
+  },
+  "pairs": [
+    {
+      "seed": 1,
+      "baseline": {
+        "metrics": {
+          "deaths": 6,
+          "town_stayers": 883,
+          "climb.living_level_p90": 2,
+          "climb.living_level_max": 12,
+          "climb.floor1.boss.attempts": 0,
+          "climb.floor1.boss.raids_announced": 0,
+          "climb.floor1.boss.raids_mustered": 0,
+          "room.found": 1,
+          "room.emptied": 0,
+          "normal_encounter_participant_deaths": 4,
+          "apothecary.bought": 1371,
+          "apothecary.used_in_fights": 107,
+          "home.nights.rough": 9478,
+          "home.nights.bunk": 5166,
+          "home.nights.home": 1315,
+          "events.rest": 33404,
+          "pack.full": 32,
+          "wealth_gini_permille": 942,
+          "ledger.col.sink.beds": 86870,
+          "ledger.col.sink.food": 92142,
+          "ledger.col.sink.gear": 70297,
+          "ledger.col.sink.remedies": 54708,
+          "ledger.col.sink.pastimes": 71390,
+          "ledger.col.sink.rent": 44146,
+          "ledger.col.source.monsters": 139211
+        },
+        "gear_kind_counts": {
+          "Tolbana Iron Sword": {
+            "held": 6,
+            "bought": 6
+          },
+          "Tolbana Iron Sabre": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Iron Rapier": {
+            "held": 2,
+            "bought": 2
+          },
+          "Tolbana Iron Spear": {
+            "held": 4,
+            "bought": 4
+          },
+          "Tolbana Iron Mace": {
+            "held": 1,
+            "bought": 1
+          },
+          "Tolbana Iron Knife": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Iron Hatchet": {
+            "held": 1,
+            "bought": 1
+          },
+          "Tolbana Iron Greatsword": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Iron Greataxe": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Ironshod Staff": {
+            "held": 1,
+            "bought": 1
+          },
+          "Tolbana Iron Halberd": {
+            "held": 0,
+            "bought": 0
+          },
+          "Novice's Traveling Cloak": {
+            "held": 313,
+            "bought": 314
+          },
+          "Kobold Hide Vest": {
+            "held": 11,
+            "bought": 11
+          }
+        },
+        "gear_count_scope": "held includes unworn items and estates; bought is cumulative, not current equipment",
+        "equipped_weapon_types_among_living": {
+          "weapon_type.curved-sword": 114,
+          "weapon_type.greataxe": 34,
+          "weapon_type.greatsword": 55,
+          "weapon_type.halberd": 37,
+          "weapon_type.hammer": 0,
+          "weapon_type.hand-axe": 51,
+          "weapon_type.katana": 0,
+          "weapon_type.knife": 72,
+          "weapon_type.mace": 76,
+          "weapon_type.rapier": 91,
+          "weapon_type.spear": 96,
+          "weapon_type.staff": 35,
+          "weapon_type.sword": 333,
+          "weapon_type.unarmed": 0,
+          "weapon_type.war-pick": 0
+        },
+        "identity": {
+          "battle": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+          "code": "83a555d35ee13fe54185eb0afca0cfd451cba66dfc53550c3417a9db45b31910",
+          "content": "1c9422ef8da1add4cc78eefa3c2f5453a8dbc17e0db8c83750a6874ead64fe51",
+          "final_hash": "51e74e3ca82d8c2a7669937f381b5a503ab8dd2b63e0c36663035bf06f835fe0"
+        },
+        "terminal_reason": "Stalled",
+        "clears": [
+          {
+            "censored_at_minute": 43200,
+            "clear_burden": null,
+            "clear_day": null,
+            "clear_minute": null,
+            "clear_ranks": {
+              "available": false,
+              "reason": "no recorded floor clear"
+            },
+            "floor": 1,
+            "in_scope": true,
+            "interval_minutes": null
+          },
+          {
+            "censored_at_minute": 43200,
+            "clear_burden": null,
+            "clear_day": null,
+            "clear_minute": null,
+            "clear_ranks": {
+              "available": false,
+              "reason": "no recorded floor clear"
+            },
+            "floor": 2,
+            "in_scope": true,
+            "interval_minutes": null
+          },
+          {
+            "censored_at_minute": 43200,
+            "clear_burden": null,
+            "clear_day": null,
+            "clear_minute": null,
+            "clear_ranks": {
+              "available": false,
+              "reason": "no recorded floor clear"
+            },
+            "floor": 3,
+            "in_scope": true,
+            "interval_minutes": null
+          }
+        ],
+        "horizon_burden": {
+          "cohort": "initial population; injury counts among living players at this minute",
+          "deaths": 6,
+          "living_injured": 42,
+          "living_injury_count": 108,
+          "minute": 43200
+        },
+        "horizon_living_rank_ii_plus": 64,
+        "horizon_living_rank_v": 1,
+        "progression": {
+          "boss": "Illfang the Kobold Lord",
+          "boss_gates": [
+            {
+              "evaluations": 540,
+              "passed": 540,
+              "refusals": [],
+              "stage": "boss-desired"
+            },
+            {
+              "evaluations": 68872,
+              "passed": 0,
+              "refusals": [
+                {
+                  "count": 68872,
+                  "reason": "unknown-room"
+                }
+              ],
+              "stage": "boss-call-candidate"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-called"
+            },
+            {
+              "evaluations": 205,
+              "passed": 0,
+              "refusals": [
+                {
+                  "count": 205,
+                  "reason": "unknown-meeting"
+                }
+              ],
+              "stage": "boss-signup-candidate"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-signup"
+            },
+            {
+              "evaluations": 565236,
+              "passed": 65045,
+              "refusals": [
+                {
+                  "count": 244632,
+                  "reason": "under-level"
+                },
+                {
+                  "count": 62804,
+                  "reason": "already-grouped"
+                },
+                {
+                  "count": 192755,
+                  "reason": "utility"
+                }
+              ],
+              "stage": "boss-qualification"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-arrival"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-muster"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-room"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-attempt"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-win"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-caller-present"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-fight-ready"
+            }
+          ],
+          "current_hurt_ready": 32,
+          "current_route_ready": 1,
+          "first_current_shortfall": "raid calls",
+          "floor": 1,
+          "minute": 43200,
+          "observation": "present-state readiness and retained milestones; refusal tallies are cumulative gate evaluations, not individual or historical causes",
+          "steps": [
+            {
+              "check": "living people",
+              "count": 994,
+              "needed": 3
+            },
+            {
+              "check": "people on the floor",
+              "count": 994,
+              "needed": 3
+            },
+            {
+              "check": "people at the requested level",
+              "count": 46,
+              "needed": 3
+            },
+            {
+              "check": "ready people with the clear-boss goal",
+              "count": 18,
+              "needed": 1
+            },
+            {
+              "check": "raid calls",
+              "count": 0,
+              "needed": 1
+            },
+            {
+              "check": "signers on the last call",
+              "count": 0,
+              "needed": 3
+            },
+            {
+              "check": "attendance met on the last call",
+              "count": 0,
+              "needed": 3
+            },
+            {
+              "check": "companies mustered",
+              "count": 0,
+              "needed": 1
+            },
+            {
+              "check": "living people at the boss place now",
+              "count": 0,
+              "needed": 3
+            },
+            {
+              "check": "boss attempts",
+              "count": 0,
+              "needed": 1
+            },
+            {
+              "check": "boss wins",
+              "count": 0,
+              "needed": 1
+            }
+          ]
+        },
+        "route_history": {
+          "available": true,
+          "bosses": [
+            {
+              "boss_id": 0,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": true,
+                "max_minutes": 8640,
+                "min_minutes": 6450,
+                "unit": "elapsed minutes; negative discovery delay means discovery preceded eligibility"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": true,
+                "max_minutes": 8640,
+                "min_minutes": 6450,
+                "unit": "elapsed minutes; negative discovery delay means discovery preceded eligibility"
+              },
+              "first_any_eligible": {
+                "actors": [
+                  333
+                ],
+                "exact": true,
+                "from_minute": 3630,
+                "receipt": null,
+                "to_minute": 3630
+              },
+              "first_discovery": null,
+              "first_eligible_room_known": {
+                "actors": [
+                  382
+                ],
+                "exact": false,
+                "from_minute": 10080,
+                "receipt": null,
+                "to_minute": 11520
+              },
+              "first_eligible_route": {
+                "actors": [
+                  382
+                ],
+                "exact": false,
+                "from_minute": 10080,
+                "receipt": null,
+                "to_minute": 11520
+              },
+              "first_on_floor_eligible": {
+                "actors": [
+                  333
+                ],
+                "exact": false,
+                "from_minute": 2880,
+                "receipt": null,
+                "to_minute": 3630
+              },
+              "first_raid_call": null,
+              "first_room_known": {
+                "actors": [
+                  382
+                ],
+                "exact": false,
+                "from_minute": 10080,
+                "receipt": null,
+                "to_minute": 11520
+              },
+              "floor": 1,
+              "opened_minute": 0,
+              "required_level": 8,
+              "room": 11
+            },
+            {
+              "boss_id": 1,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": null,
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 2,
+              "opened_minute": null,
+              "required_level": 13,
+              "room": 26
+            },
+            {
+              "boss_id": 2,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": {
+                "actors": [
+                  249
+                ],
+                "exact": true,
+                "from_minute": 8070,
+                "receipt": null,
+                "to_minute": 8070
+              },
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 2,
+              "opened_minute": null,
+              "required_level": 11,
+              "room": 19
+            },
+            {
+              "boss_id": 3,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": null,
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 3,
+              "opened_minute": null,
+              "required_level": 17,
+              "room": 41
+            },
+            {
+              "boss_id": 4,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": null,
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 3,
+              "opened_minute": null,
+              "required_level": 15,
+              "room": 33
+            }
+          ],
+          "criteria": {
+            "eligibility": "living and level >= authored raid_min_level; no gear, readiness or willingness requirement",
+            "on_floor": "current location belongs to boss floor",
+            "room_known": "subjective map, perception or confident location/route belief",
+            "route": "agent travel_minutes from own observation; subjective usable route from current location"
+          },
+          "format": 1,
+          "initial_minute": 0,
+          "observation": "first sampled qualifying state; bounds are previous sample through current sample, and transient states between samples may be missed; receipt milestones are exact",
+          "sampled_through_minute": 43200
+        },
+        "mechanical_failures": [],
+        "behavioral_review_counts": {
+          "repeated-rejected-actions": 8,
+          "sustained-idle-waiting": 3
+        },
+        "invariant_error": null
+      },
+      "half_price": {
+        "metrics": {
+          "deaths": 8,
+          "town_stayers": 901,
+          "climb.living_level_p90": 2,
+          "climb.living_level_max": 12,
+          "climb.floor1.boss.attempts": 0,
+          "climb.floor1.boss.raids_announced": 0,
+          "climb.floor1.boss.raids_mustered": 0,
+          "room.found": 1,
+          "room.emptied": 0,
+          "normal_encounter_participant_deaths": 7,
+          "apothecary.bought": 1448,
+          "apothecary.used_in_fights": 120,
+          "home.nights.rough": 8752,
+          "home.nights.bunk": 6251,
+          "home.nights.home": 1307,
+          "events.rest": 32828,
+          "pack.full": 30,
+          "wealth_gini_permille": 940,
+          "ledger.col.sink.beds": 97710,
+          "ledger.col.sink.food": 100704,
+          "ledger.col.sink.gear": 37323,
+          "ledger.col.sink.remedies": 59233,
+          "ledger.col.sink.pastimes": 76270,
+          "ledger.col.sink.rent": 48794,
+          "ledger.col.source.monsters": 151432
+        },
+        "gear_kind_counts": {
+          "Tolbana Iron Sword": {
+            "held": 4,
+            "bought": 4
+          },
+          "Tolbana Iron Sabre": {
+            "held": 1,
+            "bought": 1
+          },
+          "Tolbana Iron Rapier": {
+            "held": 1,
+            "bought": 1
+          },
+          "Tolbana Iron Spear": {
+            "held": 2,
+            "bought": 2
+          },
+          "Tolbana Iron Mace": {
+            "held": 1,
+            "bought": 1
+          },
+          "Tolbana Iron Knife": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Iron Hatchet": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Iron Greatsword": {
+            "held": 2,
+            "bought": 2
+          },
+          "Tolbana Iron Greataxe": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Ironshod Staff": {
+            "held": 1,
+            "bought": 1
+          },
+          "Tolbana Iron Halberd": {
+            "held": 0,
+            "bought": 0
+          },
+          "Novice's Traveling Cloak": {
+            "held": 330,
+            "bought": 332
+          },
+          "Kobold Hide Vest": {
+            "held": 13,
+            "bought": 13
+          }
+        },
+        "gear_count_scope": "held includes unworn items and estates; bought is cumulative, not current equipment",
+        "equipped_weapon_types_among_living": {
+          "weapon_type.curved-sword": 114,
+          "weapon_type.greataxe": 35,
+          "weapon_type.greatsword": 55,
+          "weapon_type.halberd": 37,
+          "weapon_type.hammer": 0,
+          "weapon_type.hand-axe": 50,
+          "weapon_type.katana": 0,
+          "weapon_type.knife": 73,
+          "weapon_type.mace": 76,
+          "weapon_type.rapier": 89,
+          "weapon_type.spear": 96,
+          "weapon_type.staff": 35,
+          "weapon_type.sword": 331,
+          "weapon_type.unarmed": 0,
+          "weapon_type.war-pick": 0
+        },
+        "identity": {
+          "battle": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+          "code": "83a555d35ee13fe54185eb0afca0cfd451cba66dfc53550c3417a9db45b31910",
+          "content": "86e4391ef0d02e4ddbb3962a58d3518159f5a28c500f3ef7b47977decfcb0695",
+          "final_hash": "46c525e38aefd556f1ade5893befbc4ae521f5c417856da36e189def925b0140"
+        },
+        "terminal_reason": "Stalled",
+        "clears": [
+          {
+            "censored_at_minute": 43200,
+            "clear_burden": null,
+            "clear_day": null,
+            "clear_minute": null,
+            "clear_ranks": {
+              "available": false,
+              "reason": "no recorded floor clear"
+            },
+            "floor": 1,
+            "in_scope": true,
+            "interval_minutes": null
+          },
+          {
+            "censored_at_minute": 43200,
+            "clear_burden": null,
+            "clear_day": null,
+            "clear_minute": null,
+            "clear_ranks": {
+              "available": false,
+              "reason": "no recorded floor clear"
+            },
+            "floor": 2,
+            "in_scope": true,
+            "interval_minutes": null
+          },
+          {
+            "censored_at_minute": 43200,
+            "clear_burden": null,
+            "clear_day": null,
+            "clear_minute": null,
+            "clear_ranks": {
+              "available": false,
+              "reason": "no recorded floor clear"
+            },
+            "floor": 3,
+            "in_scope": true,
+            "interval_minutes": null
+          }
+        ],
+        "horizon_burden": {
+          "cohort": "initial population; injury counts among living players at this minute",
+          "deaths": 8,
+          "living_injured": 39,
+          "living_injury_count": 100,
+          "minute": 43200
+        },
+        "horizon_living_rank_ii_plus": 65,
+        "horizon_living_rank_v": 2,
+        "progression": {
+          "boss": "Illfang the Kobold Lord",
+          "boss_gates": [
+            {
+              "evaluations": 485,
+              "passed": 485,
+              "refusals": [],
+              "stage": "boss-desired"
+            },
+            {
+              "evaluations": 69100,
+              "passed": 0,
+              "refusals": [
+                {
+                  "count": 69100,
+                  "reason": "unknown-room"
+                }
+              ],
+              "stage": "boss-call-candidate"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-called"
+            },
+            {
+              "evaluations": 101,
+              "passed": 0,
+              "refusals": [
+                {
+                  "count": 101,
+                  "reason": "unknown-meeting"
+                }
+              ],
+              "stage": "boss-signup-candidate"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-signup"
+            },
+            {
+              "evaluations": 570258,
+              "passed": 63664,
+              "refusals": [
+                {
+                  "count": 249652,
+                  "reason": "under-level"
+                },
+                {
+                  "count": 63362,
+                  "reason": "already-grouped"
+                },
+                {
+                  "count": 193580,
+                  "reason": "utility"
+                }
+              ],
+              "stage": "boss-qualification"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-arrival"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-muster"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-room"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-attempt"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-win"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-caller-present"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-fight-ready"
+            }
+          ],
+          "current_hurt_ready": 34,
+          "current_route_ready": 7,
+          "first_current_shortfall": "raid calls",
+          "floor": 1,
+          "minute": 43200,
+          "observation": "present-state readiness and retained milestones; refusal tallies are cumulative gate evaluations, not individual or historical causes",
+          "steps": [
+            {
+              "check": "living people",
+              "count": 992,
+              "needed": 3
+            },
+            {
+              "check": "people on the floor",
+              "count": 992,
+              "needed": 3
+            },
+            {
+              "check": "people at the requested level",
+              "count": 49,
+              "needed": 3
+            },
+            {
+              "check": "ready people with the clear-boss goal",
+              "count": 13,
+              "needed": 1
+            },
+            {
+              "check": "raid calls",
+              "count": 0,
+              "needed": 1
+            },
+            {
+              "check": "signers on the last call",
+              "count": 0,
+              "needed": 3
+            },
+            {
+              "check": "attendance met on the last call",
+              "count": 0,
+              "needed": 3
+            },
+            {
+              "check": "companies mustered",
+              "count": 0,
+              "needed": 1
+            },
+            {
+              "check": "living people at the boss place now",
+              "count": 0,
+              "needed": 3
+            },
+            {
+              "check": "boss attempts",
+              "count": 0,
+              "needed": 1
+            },
+            {
+              "check": "boss wins",
+              "count": 0,
+              "needed": 1
+            }
+          ]
+        },
+        "route_history": {
+          "available": true,
+          "bosses": [
+            {
+              "boss_id": 0,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": true,
+                "max_minutes": 8640,
+                "min_minutes": 6330,
+                "unit": "elapsed minutes; negative discovery delay means discovery preceded eligibility"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": true,
+                "max_minutes": 8640,
+                "min_minutes": 6330,
+                "unit": "elapsed minutes; negative discovery delay means discovery preceded eligibility"
+              },
+              "first_any_eligible": {
+                "actors": [
+                  74
+                ],
+                "exact": true,
+                "from_minute": 3750,
+                "receipt": null,
+                "to_minute": 3750
+              },
+              "first_discovery": null,
+              "first_eligible_room_known": {
+                "actors": [
+                  605
+                ],
+                "exact": false,
+                "from_minute": 10080,
+                "receipt": null,
+                "to_minute": 11520
+              },
+              "first_eligible_route": {
+                "actors": [
+                  605
+                ],
+                "exact": false,
+                "from_minute": 10080,
+                "receipt": null,
+                "to_minute": 11520
+              },
+              "first_on_floor_eligible": {
+                "actors": [
+                  74
+                ],
+                "exact": false,
+                "from_minute": 2880,
+                "receipt": null,
+                "to_minute": 3750
+              },
+              "first_raid_call": null,
+              "first_room_known": {
+                "actors": [
+                  605
+                ],
+                "exact": false,
+                "from_minute": 10080,
+                "receipt": null,
+                "to_minute": 11520
+              },
+              "floor": 1,
+              "opened_minute": 0,
+              "required_level": 8,
+              "room": 11
+            },
+            {
+              "boss_id": 1,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": null,
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 2,
+              "opened_minute": null,
+              "required_level": 13,
+              "room": 26
+            },
+            {
+              "boss_id": 2,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": {
+                "actors": [
+                  605
+                ],
+                "exact": true,
+                "from_minute": 8460,
+                "receipt": null,
+                "to_minute": 8460
+              },
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 2,
+              "opened_minute": null,
+              "required_level": 11,
+              "room": 19
+            },
+            {
+              "boss_id": 3,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": null,
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 3,
+              "opened_minute": null,
+              "required_level": 17,
+              "room": 41
+            },
+            {
+              "boss_id": 4,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": null,
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 3,
+              "opened_minute": null,
+              "required_level": 15,
+              "room": 33
+            }
+          ],
+          "criteria": {
+            "eligibility": "living and level >= authored raid_min_level; no gear, readiness or willingness requirement",
+            "on_floor": "current location belongs to boss floor",
+            "room_known": "subjective map, perception or confident location/route belief",
+            "route": "agent travel_minutes from own observation; subjective usable route from current location"
+          },
+          "format": 1,
+          "initial_minute": 0,
+          "observation": "first sampled qualifying state; bounds are previous sample through current sample, and transient states between samples may be missed; receipt milestones are exact",
+          "sampled_through_minute": 43200
+        },
+        "mechanical_failures": [],
+        "behavioral_review_counts": {
+          "repeated-rejected-actions": 12,
+          "sustained-idle-waiting": 3
+        },
+        "invariant_error": null
+      },
+      "baseline_day7": {
+        "minute": 10080,
+        "floor_one": {
+          "alive": 998,
+          "beliefs": 68456,
+          "fed": 455,
+          "floor": 1,
+          "housed": 84,
+          "hurt": 32,
+          "infected": 1,
+          "levels": {
+            "p10": 1,
+            "p50": 1,
+            "p90": 1
+          },
+          "purses": {
+            "p10": 1,
+            "p50": 66,
+            "p90": 157
+          }
+        },
+        "coin_sources": {
+          "birth": 0,
+          "monsters": 24605,
+          "bosses": 0,
+          "quests": 0,
+          "chests": 480,
+          "item-sales": 9038,
+          "stock-sales": 5753,
+          "fortunes": 900
+        },
+        "coin_sinks": {
+          "goods": 17194,
+          "food": 42598,
+          "drink": 4125,
+          "gear": 47226,
+          "remedies": 23310,
+          "bulk-stock": 19236,
+          "beds": 45110,
+          "rent": 11083,
+          "stations": 1500,
+          "repairs": 0,
+          "tempering": 300,
+          "care": 60,
+          "pastimes": 48104,
+          "services": 0,
+          "lost": 0
+        },
+        "coin_inflow": 40776,
+        "coin_outflow": 259846,
+        "sink_to_inflow_permille": 6372,
+        "initial_wallet_is_outside_window": true
+      },
+      "half_price_day7": {
+        "minute": 10080,
+        "floor_one": {
+          "alive": 994,
+          "beliefs": 69491,
+          "fed": 510,
+          "floor": 1,
+          "housed": 84,
+          "hurt": 34,
+          "infected": 1,
+          "levels": {
+            "p10": 1,
+            "p50": 1,
+            "p90": 1
+          },
+          "purses": {
+            "p10": 4,
+            "p50": 80,
+            "p90": 162
+          }
+        },
+        "coin_sources": {
+          "birth": 0,
+          "monsters": 26009,
+          "bosses": 0,
+          "quests": 0,
+          "chests": 180,
+          "item-sales": 9994,
+          "stock-sales": 5481,
+          "fortunes": 900
+        },
+        "coin_sinks": {
+          "goods": 17154,
+          "food": 45638,
+          "drink": 4270,
+          "gear": 23983,
+          "remedies": 23189,
+          "bulk-stock": 18823,
+          "beds": 48910,
+          "rent": 11884,
+          "stations": 1488,
+          "repairs": 240,
+          "tempering": 0,
+          "care": 180,
+          "pastimes": 49672,
+          "services": 0,
+          "lost": 0
+        },
+        "coin_inflow": 42564,
+        "coin_outflow": 245431,
+        "sink_to_inflow_permille": 5766,
+        "initial_wallet_is_outside_window": true
+      }
+    },
+    {
+      "seed": 2,
+      "baseline": {
+        "metrics": {
+          "deaths": 8,
+          "town_stayers": 908,
+          "climb.living_level_p90": 1,
+          "climb.living_level_max": 12,
+          "climb.floor1.boss.attempts": 0,
+          "climb.floor1.boss.raids_announced": 0,
+          "climb.floor1.boss.raids_mustered": 0,
+          "room.found": 1,
+          "room.emptied": 0,
+          "normal_encounter_participant_deaths": 7,
+          "apothecary.bought": 1421,
+          "apothecary.used_in_fights": 132,
+          "home.nights.rough": 10069,
+          "home.nights.bunk": 5261,
+          "home.nights.home": 1195,
+          "events.rest": 34451,
+          "pack.full": 25,
+          "wealth_gini_permille": 939,
+          "ledger.col.sink.beds": 87120,
+          "ledger.col.sink.food": 92981,
+          "ledger.col.sink.gear": 66707,
+          "ledger.col.sink.remedies": 57382,
+          "ledger.col.sink.pastimes": 74811,
+          "ledger.col.sink.rent": 43948,
+          "ledger.col.source.monsters": 144828
+        },
+        "gear_kind_counts": {
+          "Tolbana Iron Sword": {
+            "held": 3,
+            "bought": 3
+          },
+          "Tolbana Iron Sabre": {
+            "held": 1,
+            "bought": 1
+          },
+          "Tolbana Iron Rapier": {
+            "held": 2,
+            "bought": 2
+          },
+          "Tolbana Iron Spear": {
+            "held": 3,
+            "bought": 3
+          },
+          "Tolbana Iron Mace": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Iron Knife": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Iron Hatchet": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Iron Greatsword": {
+            "held": 1,
+            "bought": 1
+          },
+          "Tolbana Iron Greataxe": {
+            "held": 2,
+            "bought": 2
+          },
+          "Tolbana Ironshod Staff": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Iron Halberd": {
+            "held": 0,
+            "bought": 0
+          },
+          "Novice's Traveling Cloak": {
+            "held": 301,
+            "bought": 302
+          },
+          "Kobold Hide Vest": {
+            "held": 11,
+            "bought": 11
+          }
+        },
+        "gear_count_scope": "held includes unworn items and estates; bought is cumulative, not current equipment",
+        "equipped_weapon_types_among_living": {
+          "weapon_type.curved-sword": 95,
+          "weapon_type.greataxe": 50,
+          "weapon_type.greatsword": 56,
+          "weapon_type.halberd": 29,
+          "weapon_type.hammer": 0,
+          "weapon_type.hand-axe": 45,
+          "weapon_type.katana": 0,
+          "weapon_type.knife": 93,
+          "weapon_type.mace": 74,
+          "weapon_type.rapier": 107,
+          "weapon_type.spear": 106,
+          "weapon_type.staff": 26,
+          "weapon_type.sword": 310,
+          "weapon_type.unarmed": 0,
+          "weapon_type.war-pick": 0
+        },
+        "identity": {
+          "battle": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+          "code": "83a555d35ee13fe54185eb0afca0cfd451cba66dfc53550c3417a9db45b31910",
+          "content": "1c9422ef8da1add4cc78eefa3c2f5453a8dbc17e0db8c83750a6874ead64fe51",
+          "final_hash": "3bfc1490b2606a36e4bb264e032d92068553b3d4e43fb379802b8ebf906586e6"
+        },
+        "terminal_reason": "Stalled",
+        "clears": [
+          {
+            "censored_at_minute": 43200,
+            "clear_burden": null,
+            "clear_day": null,
+            "clear_minute": null,
+            "clear_ranks": {
+              "available": false,
+              "reason": "no recorded floor clear"
+            },
+            "floor": 1,
+            "in_scope": true,
+            "interval_minutes": null
+          },
+          {
+            "censored_at_minute": 43200,
+            "clear_burden": null,
+            "clear_day": null,
+            "clear_minute": null,
+            "clear_ranks": {
+              "available": false,
+              "reason": "no recorded floor clear"
+            },
+            "floor": 2,
+            "in_scope": true,
+            "interval_minutes": null
+          },
+          {
+            "censored_at_minute": 43200,
+            "clear_burden": null,
+            "clear_day": null,
+            "clear_minute": null,
+            "clear_ranks": {
+              "available": false,
+              "reason": "no recorded floor clear"
+            },
+            "floor": 3,
+            "in_scope": true,
+            "interval_minutes": null
+          }
+        ],
+        "horizon_burden": {
+          "cohort": "initial population; injury counts among living players at this minute",
+          "deaths": 8,
+          "living_injured": 35,
+          "living_injury_count": 105,
+          "minute": 43200
+        },
+        "horizon_living_rank_ii_plus": 78,
+        "horizon_living_rank_v": 0,
+        "progression": {
+          "boss": "Illfang the Kobold Lord",
+          "boss_gates": [
+            {
+              "evaluations": 570,
+              "passed": 570,
+              "refusals": [],
+              "stage": "boss-desired"
+            },
+            {
+              "evaluations": 69392,
+              "passed": 0,
+              "refusals": [
+                {
+                  "count": 69392,
+                  "reason": "unknown-room"
+                }
+              ],
+              "stage": "boss-call-candidate"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-called"
+            },
+            {
+              "evaluations": 231,
+              "passed": 0,
+              "refusals": [
+                {
+                  "count": 231,
+                  "reason": "unknown-meeting"
+                }
+              ],
+              "stage": "boss-signup-candidate"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-signup"
+            },
+            {
+              "evaluations": 555471,
+              "passed": 66364,
+              "refusals": [
+                {
+                  "count": 239424,
+                  "reason": "under-level"
+                },
+                {
+                  "count": 61719,
+                  "reason": "already-grouped"
+                },
+                {
+                  "count": 187964,
+                  "reason": "utility"
+                }
+              ],
+              "stage": "boss-qualification"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-arrival"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-muster"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-room"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-attempt"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-win"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-caller-present"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-fight-ready"
+            }
+          ],
+          "current_hurt_ready": 31,
+          "current_route_ready": 7,
+          "first_current_shortfall": "raid calls",
+          "floor": 1,
+          "minute": 43200,
+          "observation": "present-state readiness and retained milestones; refusal tallies are cumulative gate evaluations, not individual or historical causes",
+          "steps": [
+            {
+              "check": "living people",
+              "count": 992,
+              "needed": 3
+            },
+            {
+              "check": "people on the floor",
+              "count": 992,
+              "needed": 3
+            },
+            {
+              "check": "people at the requested level",
+              "count": 47,
+              "needed": 3
+            },
+            {
+              "check": "ready people with the clear-boss goal",
+              "count": 16,
+              "needed": 1
+            },
+            {
+              "check": "raid calls",
+              "count": 0,
+              "needed": 1
+            },
+            {
+              "check": "signers on the last call",
+              "count": 0,
+              "needed": 3
+            },
+            {
+              "check": "attendance met on the last call",
+              "count": 0,
+              "needed": 3
+            },
+            {
+              "check": "companies mustered",
+              "count": 0,
+              "needed": 1
+            },
+            {
+              "check": "living people at the boss place now",
+              "count": 0,
+              "needed": 3
+            },
+            {
+              "check": "boss attempts",
+              "count": 0,
+              "needed": 1
+            },
+            {
+              "check": "boss wins",
+              "count": 0,
+              "needed": 1
+            }
+          ]
+        },
+        "route_history": {
+          "available": true,
+          "bosses": [
+            {
+              "boss_id": 0,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": true,
+                "max_minutes": 12960,
+                "min_minutes": 10770,
+                "unit": "elapsed minutes; negative discovery delay means discovery preceded eligibility"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": true,
+                "max_minutes": 12960,
+                "min_minutes": 10770,
+                "unit": "elapsed minutes; negative discovery delay means discovery preceded eligibility"
+              },
+              "first_any_eligible": {
+                "actors": [
+                  134
+                ],
+                "exact": true,
+                "from_minute": 3630,
+                "receipt": null,
+                "to_minute": 3630
+              },
+              "first_discovery": null,
+              "first_eligible_room_known": {
+                "actors": [
+                  976
+                ],
+                "exact": false,
+                "from_minute": 14400,
+                "receipt": null,
+                "to_minute": 15840
+              },
+              "first_eligible_route": {
+                "actors": [
+                  976
+                ],
+                "exact": false,
+                "from_minute": 14400,
+                "receipt": null,
+                "to_minute": 15840
+              },
+              "first_on_floor_eligible": {
+                "actors": [
+                  134
+                ],
+                "exact": false,
+                "from_minute": 2880,
+                "receipt": null,
+                "to_minute": 3630
+              },
+              "first_raid_call": null,
+              "first_room_known": {
+                "actors": [
+                  976
+                ],
+                "exact": false,
+                "from_minute": 14400,
+                "receipt": null,
+                "to_minute": 15840
+              },
+              "floor": 1,
+              "opened_minute": 0,
+              "required_level": 8,
+              "room": 11
+            },
+            {
+              "boss_id": 1,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": null,
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 2,
+              "opened_minute": null,
+              "required_level": 13,
+              "room": 26
+            },
+            {
+              "boss_id": 2,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": {
+                "actors": [
+                  320
+                ],
+                "exact": true,
+                "from_minute": 9555,
+                "receipt": null,
+                "to_minute": 9555
+              },
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 2,
+              "opened_minute": null,
+              "required_level": 11,
+              "room": 19
+            },
+            {
+              "boss_id": 3,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": null,
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 3,
+              "opened_minute": null,
+              "required_level": 17,
+              "room": 41
+            },
+            {
+              "boss_id": 4,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": null,
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 3,
+              "opened_minute": null,
+              "required_level": 15,
+              "room": 33
+            }
+          ],
+          "criteria": {
+            "eligibility": "living and level >= authored raid_min_level; no gear, readiness or willingness requirement",
+            "on_floor": "current location belongs to boss floor",
+            "room_known": "subjective map, perception or confident location/route belief",
+            "route": "agent travel_minutes from own observation; subjective usable route from current location"
+          },
+          "format": 1,
+          "initial_minute": 0,
+          "observation": "first sampled qualifying state; bounds are previous sample through current sample, and transient states between samples may be missed; receipt milestones are exact",
+          "sampled_through_minute": 43200
+        },
+        "mechanical_failures": [],
+        "behavioral_review_counts": {
+          "repeated-rejected-actions": 21,
+          "sustained-idle-waiting": 4
+        },
+        "invariant_error": null
+      },
+      "half_price": {
+        "metrics": {
+          "deaths": 3,
+          "town_stayers": 913,
+          "climb.living_level_p90": 2,
+          "climb.living_level_max": 12,
+          "climb.floor1.boss.attempts": 0,
+          "climb.floor1.boss.raids_announced": 0,
+          "climb.floor1.boss.raids_mustered": 0,
+          "room.found": 1,
+          "room.emptied": 0,
+          "normal_encounter_participant_deaths": 1,
+          "apothecary.bought": 1295,
+          "apothecary.used_in_fights": 84,
+          "home.nights.rough": 9309,
+          "home.nights.bunk": 6143,
+          "home.nights.home": 1249,
+          "events.rest": 34220,
+          "pack.full": 33,
+          "wealth_gini_permille": 944,
+          "ledger.col.sink.beds": 94700,
+          "ledger.col.sink.food": 100436,
+          "ledger.col.sink.gear": 36583,
+          "ledger.col.sink.remedies": 51268,
+          "ledger.col.sink.pastimes": 79225,
+          "ledger.col.sink.rent": 40999,
+          "ledger.col.source.monsters": 134788
+        },
+        "gear_kind_counts": {
+          "Tolbana Iron Sword": {
+            "held": 5,
+            "bought": 5
+          },
+          "Tolbana Iron Sabre": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Iron Rapier": {
+            "held": 2,
+            "bought": 2
+          },
+          "Tolbana Iron Spear": {
+            "held": 2,
+            "bought": 2
+          },
+          "Tolbana Iron Mace": {
+            "held": 2,
+            "bought": 2
+          },
+          "Tolbana Iron Knife": {
+            "held": 1,
+            "bought": 1
+          },
+          "Tolbana Iron Hatchet": {
+            "held": 1,
+            "bought": 1
+          },
+          "Tolbana Iron Greatsword": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Iron Greataxe": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Ironshod Staff": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Iron Halberd": {
+            "held": 0,
+            "bought": 0
+          },
+          "Novice's Traveling Cloak": {
+            "held": 330,
+            "bought": 330
+          },
+          "Kobold Hide Vest": {
+            "held": 11,
+            "bought": 11
+          }
+        },
+        "gear_count_scope": "held includes unworn items and estates; bought is cumulative, not current equipment",
+        "equipped_weapon_types_among_living": {
+          "weapon_type.curved-sword": 95,
+          "weapon_type.greataxe": 49,
+          "weapon_type.greatsword": 56,
+          "weapon_type.halberd": 30,
+          "weapon_type.hammer": 0,
+          "weapon_type.hand-axe": 45,
+          "weapon_type.katana": 0,
+          "weapon_type.knife": 93,
+          "weapon_type.mace": 75,
+          "weapon_type.rapier": 107,
+          "weapon_type.spear": 106,
+          "weapon_type.staff": 26,
+          "weapon_type.sword": 315,
+          "weapon_type.unarmed": 0,
+          "weapon_type.war-pick": 0
+        },
+        "identity": {
+          "battle": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+          "code": "83a555d35ee13fe54185eb0afca0cfd451cba66dfc53550c3417a9db45b31910",
+          "content": "86e4391ef0d02e4ddbb3962a58d3518159f5a28c500f3ef7b47977decfcb0695",
+          "final_hash": "7e29b2fd72683903c58a234cb59bacd2722c8c117a39c546b591634436887968"
+        },
+        "terminal_reason": "Stalled",
+        "clears": [
+          {
+            "censored_at_minute": 43200,
+            "clear_burden": null,
+            "clear_day": null,
+            "clear_minute": null,
+            "clear_ranks": {
+              "available": false,
+              "reason": "no recorded floor clear"
+            },
+            "floor": 1,
+            "in_scope": true,
+            "interval_minutes": null
+          },
+          {
+            "censored_at_minute": 43200,
+            "clear_burden": null,
+            "clear_day": null,
+            "clear_minute": null,
+            "clear_ranks": {
+              "available": false,
+              "reason": "no recorded floor clear"
+            },
+            "floor": 2,
+            "in_scope": true,
+            "interval_minutes": null
+          },
+          {
+            "censored_at_minute": 43200,
+            "clear_burden": null,
+            "clear_day": null,
+            "clear_minute": null,
+            "clear_ranks": {
+              "available": false,
+              "reason": "no recorded floor clear"
+            },
+            "floor": 3,
+            "in_scope": true,
+            "interval_minutes": null
+          }
+        ],
+        "horizon_burden": {
+          "cohort": "initial population; injury counts among living players at this minute",
+          "deaths": 3,
+          "living_injured": 33,
+          "living_injury_count": 95,
+          "minute": 43200
+        },
+        "horizon_living_rank_ii_plus": 67,
+        "horizon_living_rank_v": 1,
+        "progression": {
+          "boss": "Illfang the Kobold Lord",
+          "boss_gates": [
+            {
+              "evaluations": 562,
+              "passed": 562,
+              "refusals": [],
+              "stage": "boss-desired"
+            },
+            {
+              "evaluations": 69402,
+              "passed": 0,
+              "refusals": [
+                {
+                  "count": 69402,
+                  "reason": "unknown-room"
+                }
+              ],
+              "stage": "boss-call-candidate"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-called"
+            },
+            {
+              "evaluations": 297,
+              "passed": 0,
+              "refusals": [
+                {
+                  "count": 297,
+                  "reason": "unknown-meeting"
+                }
+              ],
+              "stage": "boss-signup-candidate"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-signup"
+            },
+            {
+              "evaluations": 557694,
+              "passed": 65295,
+              "refusals": [
+                {
+                  "count": 242588,
+                  "reason": "under-level"
+                },
+                {
+                  "count": 61966,
+                  "reason": "already-grouped"
+                },
+                {
+                  "count": 187845,
+                  "reason": "utility"
+                }
+              ],
+              "stage": "boss-qualification"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-arrival"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-muster"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-room"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-attempt"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-win"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-caller-present"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-fight-ready"
+            }
+          ],
+          "current_hurt_ready": 24,
+          "current_route_ready": 2,
+          "first_current_shortfall": "raid calls",
+          "floor": 1,
+          "minute": 43200,
+          "observation": "present-state readiness and retained milestones; refusal tallies are cumulative gate evaluations, not individual or historical causes",
+          "steps": [
+            {
+              "check": "living people",
+              "count": 997,
+              "needed": 3
+            },
+            {
+              "check": "people on the floor",
+              "count": 997,
+              "needed": 3
+            },
+            {
+              "check": "people at the requested level",
+              "count": 37,
+              "needed": 3
+            },
+            {
+              "check": "ready people with the clear-boss goal",
+              "count": 12,
+              "needed": 1
+            },
+            {
+              "check": "raid calls",
+              "count": 0,
+              "needed": 1
+            },
+            {
+              "check": "signers on the last call",
+              "count": 0,
+              "needed": 3
+            },
+            {
+              "check": "attendance met on the last call",
+              "count": 0,
+              "needed": 3
+            },
+            {
+              "check": "companies mustered",
+              "count": 0,
+              "needed": 1
+            },
+            {
+              "check": "living people at the boss place now",
+              "count": 0,
+              "needed": 3
+            },
+            {
+              "check": "boss attempts",
+              "count": 0,
+              "needed": 1
+            },
+            {
+              "check": "boss wins",
+              "count": 0,
+              "needed": 1
+            }
+          ]
+        },
+        "route_history": {
+          "available": true,
+          "bosses": [
+            {
+              "boss_id": 0,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": true,
+                "max_minutes": 11520,
+                "min_minutes": 9420,
+                "unit": "elapsed minutes; negative discovery delay means discovery preceded eligibility"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": true,
+                "max_minutes": 11520,
+                "min_minutes": 9420,
+                "unit": "elapsed minutes; negative discovery delay means discovery preceded eligibility"
+              },
+              "first_any_eligible": {
+                "actors": [
+                  10
+                ],
+                "exact": true,
+                "from_minute": 2100,
+                "receipt": null,
+                "to_minute": 2100
+              },
+              "first_discovery": null,
+              "first_eligible_room_known": {
+                "actors": [
+                  891
+                ],
+                "exact": false,
+                "from_minute": 11520,
+                "receipt": null,
+                "to_minute": 12960
+              },
+              "first_eligible_route": {
+                "actors": [
+                  891
+                ],
+                "exact": false,
+                "from_minute": 11520,
+                "receipt": null,
+                "to_minute": 12960
+              },
+              "first_on_floor_eligible": {
+                "actors": [
+                  10
+                ],
+                "exact": false,
+                "from_minute": 1440,
+                "receipt": null,
+                "to_minute": 2100
+              },
+              "first_raid_call": null,
+              "first_room_known": {
+                "actors": [
+                  891
+                ],
+                "exact": false,
+                "from_minute": 11520,
+                "receipt": null,
+                "to_minute": 12960
+              },
+              "floor": 1,
+              "opened_minute": 0,
+              "required_level": 8,
+              "room": 11
+            },
+            {
+              "boss_id": 1,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": null,
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 2,
+              "opened_minute": null,
+              "required_level": 13,
+              "room": 26
+            },
+            {
+              "boss_id": 2,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": {
+                "actors": [
+                  891
+                ],
+                "exact": true,
+                "from_minute": 11055,
+                "receipt": null,
+                "to_minute": 11055
+              },
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 2,
+              "opened_minute": null,
+              "required_level": 11,
+              "room": 19
+            },
+            {
+              "boss_id": 3,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": null,
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 3,
+              "opened_minute": null,
+              "required_level": 17,
+              "room": 41
+            },
+            {
+              "boss_id": 4,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": null,
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 3,
+              "opened_minute": null,
+              "required_level": 15,
+              "room": 33
+            }
+          ],
+          "criteria": {
+            "eligibility": "living and level >= authored raid_min_level; no gear, readiness or willingness requirement",
+            "on_floor": "current location belongs to boss floor",
+            "room_known": "subjective map, perception or confident location/route belief",
+            "route": "agent travel_minutes from own observation; subjective usable route from current location"
+          },
+          "format": 1,
+          "initial_minute": 0,
+          "observation": "first sampled qualifying state; bounds are previous sample through current sample, and transient states between samples may be missed; receipt milestones are exact",
+          "sampled_through_minute": 43200
+        },
+        "mechanical_failures": [],
+        "behavioral_review_counts": {
+          "repeated-rejected-actions": 13,
+          "sustained-idle-waiting": 1
+        },
+        "invariant_error": null
+      },
+      "baseline_day7": {
+        "minute": 10080,
+        "floor_one": {
+          "alive": 993,
+          "beliefs": 67837,
+          "fed": 499,
+          "floor": 1,
+          "housed": 80,
+          "hurt": 37,
+          "infected": 0,
+          "levels": {
+            "p10": 1,
+            "p50": 1,
+            "p90": 1
+          },
+          "purses": {
+            "p10": 0,
+            "p50": 66,
+            "p90": 156
+          }
+        },
+        "coin_sources": {
+          "birth": 0,
+          "monsters": 24258,
+          "bosses": 0,
+          "quests": 160,
+          "chests": 630,
+          "item-sales": 9773,
+          "stock-sales": 5596,
+          "fortunes": 875
+        },
+        "coin_sinks": {
+          "goods": 17250,
+          "food": 42919,
+          "drink": 4731,
+          "gear": 46275,
+          "remedies": 23165,
+          "bulk-stock": 19462,
+          "beds": 45480,
+          "rent": 8672,
+          "stations": 1738,
+          "repairs": 0,
+          "tempering": 0,
+          "care": 0,
+          "pastimes": 48835,
+          "services": 0,
+          "lost": 0
+        },
+        "coin_inflow": 41292,
+        "coin_outflow": 258527,
+        "sink_to_inflow_permille": 6260,
+        "initial_wallet_is_outside_window": true
+      },
+      "half_price_day7": {
+        "minute": 10080,
+        "floor_one": {
+          "alive": 998,
+          "beliefs": 69606,
+          "fed": 535,
+          "floor": 1,
+          "housed": 77,
+          "hurt": 31,
+          "infected": 0,
+          "levels": {
+            "p10": 1,
+            "p50": 1,
+            "p90": 1
+          },
+          "purses": {
+            "p10": 4,
+            "p50": 77,
+            "p90": 161
+          }
+        },
+        "coin_sources": {
+          "birth": 0,
+          "monsters": 23402,
+          "bosses": 0,
+          "quests": 200,
+          "chests": 780,
+          "item-sales": 10178,
+          "stock-sales": 6272,
+          "fortunes": 875
+        },
+        "coin_sinks": {
+          "goods": 17250,
+          "food": 45872,
+          "drink": 4713,
+          "gear": 24794,
+          "remedies": 22298,
+          "bulk-stock": 19716,
+          "beds": 49870,
+          "rent": 6929,
+          "stations": 1536,
+          "repairs": 0,
+          "tempering": 0,
+          "care": 60,
+          "pastimes": 52204,
+          "services": 0,
+          "lost": 0
+        },
+        "coin_inflow": 41707,
+        "coin_outflow": 245242,
+        "sink_to_inflow_permille": 5880,
+        "initial_wallet_is_outside_window": true
+      }
+    },
+    {
+      "seed": 42,
+      "baseline": {
+        "metrics": {
+          "deaths": 10,
+          "town_stayers": 910,
+          "climb.living_level_p90": 2,
+          "climb.living_level_max": 12,
+          "climb.floor1.boss.attempts": 0,
+          "climb.floor1.boss.raids_announced": 1,
+          "climb.floor1.boss.raids_mustered": 0,
+          "room.found": 1,
+          "room.emptied": 0,
+          "normal_encounter_participant_deaths": 8,
+          "apothecary.bought": 1544,
+          "apothecary.used_in_fights": 143,
+          "home.nights.rough": 8994,
+          "home.nights.bunk": 5064,
+          "home.nights.home": 1277,
+          "events.rest": 32437,
+          "pack.full": 31,
+          "wealth_gini_permille": 940,
+          "ledger.col.sink.beds": 86990,
+          "ledger.col.sink.food": 92951,
+          "ledger.col.sink.gear": 62121,
+          "ledger.col.sink.remedies": 62095,
+          "ledger.col.sink.pastimes": 73889,
+          "ledger.col.sink.rent": 43156,
+          "ledger.col.source.monsters": 151414
+        },
+        "gear_kind_counts": {
+          "Tolbana Iron Sword": {
+            "held": 3,
+            "bought": 3
+          },
+          "Tolbana Iron Sabre": {
+            "held": 1,
+            "bought": 1
+          },
+          "Tolbana Iron Rapier": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Iron Spear": {
+            "held": 2,
+            "bought": 2
+          },
+          "Tolbana Iron Mace": {
+            "held": 1,
+            "bought": 1
+          },
+          "Tolbana Iron Knife": {
+            "held": 2,
+            "bought": 2
+          },
+          "Tolbana Iron Hatchet": {
+            "held": 1,
+            "bought": 1
+          },
+          "Tolbana Iron Greatsword": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Iron Greataxe": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Ironshod Staff": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Iron Halberd": {
+            "held": 2,
+            "bought": 2
+          },
+          "Novice's Traveling Cloak": {
+            "held": 287,
+            "bought": 287
+          },
+          "Kobold Hide Vest": {
+            "held": 8,
+            "bought": 8
+          }
+        },
+        "gear_count_scope": "held includes unworn items and estates; bought is cumulative, not current equipment",
+        "equipped_weapon_types_among_living": {
+          "weapon_type.curved-sword": 98,
+          "weapon_type.greataxe": 39,
+          "weapon_type.greatsword": 47,
+          "weapon_type.halberd": 41,
+          "weapon_type.hammer": 0,
+          "weapon_type.hand-axe": 52,
+          "weapon_type.katana": 0,
+          "weapon_type.knife": 90,
+          "weapon_type.mace": 77,
+          "weapon_type.rapier": 87,
+          "weapon_type.spear": 112,
+          "weapon_type.staff": 29,
+          "weapon_type.sword": 318,
+          "weapon_type.unarmed": 0,
+          "weapon_type.war-pick": 0
+        },
+        "identity": {
+          "battle": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+          "code": "83a555d35ee13fe54185eb0afca0cfd451cba66dfc53550c3417a9db45b31910",
+          "content": "1c9422ef8da1add4cc78eefa3c2f5453a8dbc17e0db8c83750a6874ead64fe51",
+          "final_hash": "bbe9b00ca0497de6c7aeedd987e3282b19780247a8e0dfe3c3da1497fce6c7e0"
+        },
+        "terminal_reason": "Stalled",
+        "clears": [
+          {
+            "censored_at_minute": 43200,
+            "clear_burden": null,
+            "clear_day": null,
+            "clear_minute": null,
+            "clear_ranks": {
+              "available": false,
+              "reason": "no recorded floor clear"
+            },
+            "floor": 1,
+            "in_scope": true,
+            "interval_minutes": null
+          },
+          {
+            "censored_at_minute": 43200,
+            "clear_burden": null,
+            "clear_day": null,
+            "clear_minute": null,
+            "clear_ranks": {
+              "available": false,
+              "reason": "no recorded floor clear"
+            },
+            "floor": 2,
+            "in_scope": true,
+            "interval_minutes": null
+          },
+          {
+            "censored_at_minute": 43200,
+            "clear_burden": null,
+            "clear_day": null,
+            "clear_minute": null,
+            "clear_ranks": {
+              "available": false,
+              "reason": "no recorded floor clear"
+            },
+            "floor": 3,
+            "in_scope": true,
+            "interval_minutes": null
+          }
+        ],
+        "horizon_burden": {
+          "cohort": "initial population; injury counts among living players at this minute",
+          "deaths": 10,
+          "living_injured": 42,
+          "living_injury_count": 100,
+          "minute": 43200
+        },
+        "horizon_living_rank_ii_plus": 75,
+        "horizon_living_rank_v": 1,
+        "progression": {
+          "boss": "Illfang the Kobold Lord",
+          "boss_gates": [
+            {
+              "evaluations": 497,
+              "passed": 497,
+              "refusals": [],
+              "stage": "boss-desired"
+            },
+            {
+              "evaluations": 58238,
+              "passed": 16,
+              "refusals": [
+                {
+                  "count": 21,
+                  "reason": "not-allowed-here"
+                },
+                {
+                  "count": 1,
+                  "reason": "busy-promise"
+                },
+                {
+                  "count": 58198,
+                  "reason": "unknown-room"
+                },
+                {
+                  "count": 2,
+                  "reason": "duplicate"
+                }
+              ],
+              "stage": "boss-call-candidate"
+            },
+            {
+              "evaluations": 1,
+              "passed": 1,
+              "refusals": [],
+              "stage": "boss-called"
+            },
+            {
+              "evaluations": 202,
+              "passed": 2,
+              "refusals": [
+                {
+                  "count": 3,
+                  "reason": "not-at-location"
+                },
+                {
+                  "count": 186,
+                  "reason": "unknown-meeting"
+                },
+                {
+                  "count": 11,
+                  "reason": "duplicate"
+                }
+              ],
+              "stage": "boss-signup-candidate"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-signup"
+            },
+            {
+              "evaluations": 459225,
+              "passed": 54104,
+              "refusals": [
+                {
+                  "count": 198088,
+                  "reason": "under-level"
+                },
+                {
+                  "count": 51025,
+                  "reason": "already-grouped"
+                },
+                {
+                  "count": 156008,
+                  "reason": "utility"
+                }
+              ],
+              "stage": "boss-qualification"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-arrival"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-muster"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-room"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-attempt"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-win"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-caller-present"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-fight-ready"
+            }
+          ],
+          "current_hurt_ready": 38,
+          "current_route_ready": 9,
+          "first_current_shortfall": "signers on the last call",
+          "floor": 1,
+          "minute": 43200,
+          "observation": "present-state readiness and retained milestones; refusal tallies are cumulative gate evaluations, not individual or historical causes",
+          "steps": [
+            {
+              "check": "living people",
+              "count": 990,
+              "needed": 3
+            },
+            {
+              "check": "people on the floor",
+              "count": 990,
+              "needed": 3
+            },
+            {
+              "check": "people at the requested level",
+              "count": 52,
+              "needed": 3
+            },
+            {
+              "check": "ready people with the clear-boss goal",
+              "count": 17,
+              "needed": 1
+            },
+            {
+              "check": "raid calls",
+              "count": 1,
+              "needed": 1
+            },
+            {
+              "check": "signers on the last call",
+              "count": 1,
+              "needed": 3
+            },
+            {
+              "check": "attendance met on the last call",
+              "count": 0,
+              "needed": 3
+            },
+            {
+              "check": "companies mustered",
+              "count": 0,
+              "needed": 1
+            },
+            {
+              "check": "living people at the boss place now",
+              "count": 0,
+              "needed": 3
+            },
+            {
+              "check": "boss attempts",
+              "count": 0,
+              "needed": 1
+            },
+            {
+              "check": "boss wins",
+              "count": 0,
+              "needed": 1
+            }
+          ]
+        },
+        "route_history": {
+          "available": true,
+          "bosses": [
+            {
+              "boss_id": 0,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": true,
+                "max_minutes": 12960,
+                "min_minutes": 11400,
+                "unit": "elapsed minutes; negative discovery delay means discovery preceded eligibility"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": true,
+                "max_minutes": 12960,
+                "min_minutes": 11400,
+                "unit": "elapsed minutes; negative discovery delay means discovery preceded eligibility"
+              },
+              "first_any_eligible": {
+                "actors": [
+                  2
+                ],
+                "exact": true,
+                "from_minute": 3000,
+                "receipt": null,
+                "to_minute": 3000
+              },
+              "first_discovery": null,
+              "first_eligible_room_known": {
+                "actors": [
+                  194,
+                  531
+                ],
+                "exact": false,
+                "from_minute": 14400,
+                "receipt": null,
+                "to_minute": 15840
+              },
+              "first_eligible_route": {
+                "actors": [
+                  194,
+                  531
+                ],
+                "exact": false,
+                "from_minute": 14400,
+                "receipt": null,
+                "to_minute": 15840
+              },
+              "first_on_floor_eligible": {
+                "actors": [
+                  2
+                ],
+                "exact": false,
+                "from_minute": 2880,
+                "receipt": null,
+                "to_minute": 3000
+              },
+              "first_raid_call": {
+                "actors": [
+                  864
+                ],
+                "exact": true,
+                "from_minute": 41100,
+                "receipt": 1798843,
+                "to_minute": 41100
+              },
+              "first_room_known": {
+                "actors": [
+                  194,
+                  531
+                ],
+                "exact": false,
+                "from_minute": 14400,
+                "receipt": null,
+                "to_minute": 15840
+              },
+              "floor": 1,
+              "opened_minute": 0,
+              "required_level": 8,
+              "room": 11
+            },
+            {
+              "boss_id": 1,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": null,
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 2,
+              "opened_minute": null,
+              "required_level": 13,
+              "room": 26
+            },
+            {
+              "boss_id": 2,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": {
+                "actors": [
+                  445
+                ],
+                "exact": true,
+                "from_minute": 8160,
+                "receipt": null,
+                "to_minute": 8160
+              },
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 2,
+              "opened_minute": null,
+              "required_level": 11,
+              "room": 19
+            },
+            {
+              "boss_id": 3,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": null,
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 3,
+              "opened_minute": null,
+              "required_level": 17,
+              "room": 41
+            },
+            {
+              "boss_id": 4,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": null,
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 3,
+              "opened_minute": null,
+              "required_level": 15,
+              "room": 33
+            }
+          ],
+          "criteria": {
+            "eligibility": "living and level >= authored raid_min_level; no gear, readiness or willingness requirement",
+            "on_floor": "current location belongs to boss floor",
+            "room_known": "subjective map, perception or confident location/route belief",
+            "route": "agent travel_minutes from own observation; subjective usable route from current location"
+          },
+          "format": 1,
+          "initial_minute": 0,
+          "observation": "first sampled qualifying state; bounds are previous sample through current sample, and transient states between samples may be missed; receipt milestones are exact",
+          "sampled_through_minute": 43200
+        },
+        "mechanical_failures": [],
+        "behavioral_review_counts": {
+          "repeated-rejected-actions": 16,
+          "sustained-idle-waiting": 4
+        },
+        "invariant_error": null
+      },
+      "half_price": {
+        "metrics": {
+          "deaths": 4,
+          "town_stayers": 898,
+          "climb.living_level_p90": 2,
+          "climb.living_level_max": 12,
+          "climb.floor1.boss.attempts": 0,
+          "climb.floor1.boss.raids_announced": 1,
+          "climb.floor1.boss.raids_mustered": 0,
+          "room.found": 1,
+          "room.emptied": 0,
+          "normal_encounter_participant_deaths": 4,
+          "apothecary.bought": 1430,
+          "apothecary.used_in_fights": 132,
+          "home.nights.rough": 8653,
+          "home.nights.bunk": 6071,
+          "home.nights.home": 1335,
+          "events.rest": 33435,
+          "pack.full": 28,
+          "wealth_gini_permille": 937,
+          "ledger.col.sink.beds": 97660,
+          "ledger.col.sink.food": 99317,
+          "ledger.col.sink.gear": 39026,
+          "ledger.col.sink.remedies": 57667,
+          "ledger.col.sink.pastimes": 78236,
+          "ledger.col.sink.rent": 40472,
+          "ledger.col.source.monsters": 142166
+        },
+        "gear_kind_counts": {
+          "Tolbana Iron Sword": {
+            "held": 5,
+            "bought": 5
+          },
+          "Tolbana Iron Sabre": {
+            "held": 2,
+            "bought": 2
+          },
+          "Tolbana Iron Rapier": {
+            "held": 4,
+            "bought": 4
+          },
+          "Tolbana Iron Spear": {
+            "held": 2,
+            "bought": 2
+          },
+          "Tolbana Iron Mace": {
+            "held": 2,
+            "bought": 2
+          },
+          "Tolbana Iron Knife": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Iron Hatchet": {
+            "held": 1,
+            "bought": 1
+          },
+          "Tolbana Iron Greatsword": {
+            "held": 0,
+            "bought": 0
+          },
+          "Tolbana Iron Greataxe": {
+            "held": 1,
+            "bought": 1
+          },
+          "Tolbana Ironshod Staff": {
+            "held": 1,
+            "bought": 1
+          },
+          "Tolbana Iron Halberd": {
+            "held": 1,
+            "bought": 1
+          },
+          "Novice's Traveling Cloak": {
+            "held": 307,
+            "bought": 307
+          },
+          "Kobold Hide Vest": {
+            "held": 14,
+            "bought": 14
+          }
+        },
+        "gear_count_scope": "held includes unworn items and estates; bought is cumulative, not current equipment",
+        "equipped_weapon_types_among_living": {
+          "weapon_type.curved-sword": 98,
+          "weapon_type.greataxe": 42,
+          "weapon_type.greatsword": 47,
+          "weapon_type.halberd": 41,
+          "weapon_type.hammer": 0,
+          "weapon_type.hand-axe": 53,
+          "weapon_type.katana": 0,
+          "weapon_type.knife": 90,
+          "weapon_type.mace": 75,
+          "weapon_type.rapier": 87,
+          "weapon_type.spear": 112,
+          "weapon_type.staff": 29,
+          "weapon_type.sword": 322,
+          "weapon_type.unarmed": 0,
+          "weapon_type.war-pick": 0
+        },
+        "identity": {
+          "battle": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+          "code": "83a555d35ee13fe54185eb0afca0cfd451cba66dfc53550c3417a9db45b31910",
+          "content": "86e4391ef0d02e4ddbb3962a58d3518159f5a28c500f3ef7b47977decfcb0695",
+          "final_hash": "eabe02c6a656095d9cd39e39130bac7f373882991f6c24662b7401b2754a2e44"
+        },
+        "terminal_reason": "Stalled",
+        "clears": [
+          {
+            "censored_at_minute": 43200,
+            "clear_burden": null,
+            "clear_day": null,
+            "clear_minute": null,
+            "clear_ranks": {
+              "available": false,
+              "reason": "no recorded floor clear"
+            },
+            "floor": 1,
+            "in_scope": true,
+            "interval_minutes": null
+          },
+          {
+            "censored_at_minute": 43200,
+            "clear_burden": null,
+            "clear_day": null,
+            "clear_minute": null,
+            "clear_ranks": {
+              "available": false,
+              "reason": "no recorded floor clear"
+            },
+            "floor": 2,
+            "in_scope": true,
+            "interval_minutes": null
+          },
+          {
+            "censored_at_minute": 43200,
+            "clear_burden": null,
+            "clear_day": null,
+            "clear_minute": null,
+            "clear_ranks": {
+              "available": false,
+              "reason": "no recorded floor clear"
+            },
+            "floor": 3,
+            "in_scope": true,
+            "interval_minutes": null
+          }
+        ],
+        "horizon_burden": {
+          "cohort": "initial population; injury counts among living players at this minute",
+          "deaths": 4,
+          "living_injured": 43,
+          "living_injury_count": 104,
+          "minute": 43200
+        },
+        "horizon_living_rank_ii_plus": 90,
+        "horizon_living_rank_v": 0,
+        "progression": {
+          "boss": "Illfang the Kobold Lord",
+          "boss_gates": [
+            {
+              "evaluations": 496,
+              "passed": 496,
+              "refusals": [],
+              "stage": "boss-desired"
+            },
+            {
+              "evaluations": 57851,
+              "passed": 12,
+              "refusals": [
+                {
+                  "count": 7,
+                  "reason": "unknown-route"
+                },
+                {
+                  "count": 6,
+                  "reason": "busy-promise"
+                },
+                {
+                  "count": 57822,
+                  "reason": "unknown-room"
+                },
+                {
+                  "count": 4,
+                  "reason": "duplicate"
+                }
+              ],
+              "stage": "boss-call-candidate"
+            },
+            {
+              "evaluations": 1,
+              "passed": 1,
+              "refusals": [],
+              "stage": "boss-called"
+            },
+            {
+              "evaluations": 156,
+              "passed": 12,
+              "refusals": [
+                {
+                  "count": 144,
+                  "reason": "unknown-meeting"
+                }
+              ],
+              "stage": "boss-signup-candidate"
+            },
+            {
+              "evaluations": 6,
+              "passed": 4,
+              "refusals": [
+                {
+                  "count": 2,
+                  "reason": "invalid-params"
+                }
+              ],
+              "stage": "boss-signup"
+            },
+            {
+              "evaluations": 459630,
+              "passed": 54833,
+              "refusals": [
+                {
+                  "count": 197912,
+                  "reason": "under-level"
+                },
+                {
+                  "count": 51070,
+                  "reason": "already-grouped"
+                },
+                {
+                  "count": 155815,
+                  "reason": "utility"
+                }
+              ],
+              "stage": "boss-qualification"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-arrival"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-muster"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-room"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-attempt"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-win"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-caller-present"
+            },
+            {
+              "evaluations": 0,
+              "passed": 0,
+              "refusals": [],
+              "stage": "boss-fight-ready"
+            }
+          ],
+          "current_hurt_ready": 33,
+          "current_route_ready": 4,
+          "first_current_shortfall": "signers on the last call",
+          "floor": 1,
+          "minute": 43200,
+          "observation": "present-state readiness and retained milestones; refusal tallies are cumulative gate evaluations, not individual or historical causes",
+          "steps": [
+            {
+              "check": "living people",
+              "count": 996,
+              "needed": 3
+            },
+            {
+              "check": "people on the floor",
+              "count": 996,
+              "needed": 3
+            },
+            {
+              "check": "people at the requested level",
+              "count": 43,
+              "needed": 3
+            },
+            {
+              "check": "ready people with the clear-boss goal",
+              "count": 16,
+              "needed": 1
+            },
+            {
+              "check": "raid calls",
+              "count": 1,
+              "needed": 1
+            },
+            {
+              "check": "signers on the last call",
+              "count": 2,
+              "needed": 3
+            },
+            {
+              "check": "attendance met on the last call",
+              "count": 0,
+              "needed": 3
+            },
+            {
+              "check": "companies mustered",
+              "count": 0,
+              "needed": 1
+            },
+            {
+              "check": "living people at the boss place now",
+              "count": 0,
+              "needed": 3
+            },
+            {
+              "check": "boss attempts",
+              "count": 0,
+              "needed": 1
+            },
+            {
+              "check": "boss wins",
+              "count": 0,
+              "needed": 1
+            }
+          ]
+        },
+        "route_history": {
+          "available": true,
+          "bosses": [
+            {
+              "boss_id": 0,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": true,
+                "max_minutes": 14400,
+                "min_minutes": 12050,
+                "unit": "elapsed minutes; negative discovery delay means discovery preceded eligibility"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": true,
+                "max_minutes": 14400,
+                "min_minutes": 12050,
+                "unit": "elapsed minutes; negative discovery delay means discovery preceded eligibility"
+              },
+              "first_any_eligible": {
+                "actors": [
+                  950
+                ],
+                "exact": true,
+                "from_minute": 2350,
+                "receipt": null,
+                "to_minute": 2350
+              },
+              "first_discovery": null,
+              "first_eligible_room_known": {
+                "actors": [
+                  569,
+                  793
+                ],
+                "exact": false,
+                "from_minute": 14400,
+                "receipt": null,
+                "to_minute": 15840
+              },
+              "first_eligible_route": {
+                "actors": [
+                  569,
+                  793
+                ],
+                "exact": false,
+                "from_minute": 14400,
+                "receipt": null,
+                "to_minute": 15840
+              },
+              "first_on_floor_eligible": {
+                "actors": [
+                  950
+                ],
+                "exact": false,
+                "from_minute": 1440,
+                "receipt": null,
+                "to_minute": 2350
+              },
+              "first_raid_call": {
+                "actors": [
+                  250
+                ],
+                "exact": true,
+                "from_minute": 42960,
+                "receipt": 1878433,
+                "to_minute": 42960
+              },
+              "first_room_known": {
+                "actors": [
+                  569,
+                  793
+                ],
+                "exact": false,
+                "from_minute": 14400,
+                "receipt": null,
+                "to_minute": 15840
+              },
+              "floor": 1,
+              "opened_minute": 0,
+              "required_level": 8,
+              "room": 11
+            },
+            {
+              "boss_id": 1,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": null,
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 2,
+              "opened_minute": null,
+              "required_level": 13,
+              "room": 26
+            },
+            {
+              "boss_id": 2,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": {
+                "actors": [
+                  444
+                ],
+                "exact": true,
+                "from_minute": 10950,
+                "receipt": null,
+                "to_minute": 10950
+              },
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 2,
+              "opened_minute": null,
+              "required_level": 11,
+              "room": 19
+            },
+            {
+              "boss_id": 3,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": null,
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 3,
+              "opened_minute": null,
+              "required_level": 17,
+              "room": 41
+            },
+            {
+              "boss_id": 4,
+              "censored_at_minute": 43200,
+              "cleared_minute": null,
+              "eligible_to_discovery_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_room_knowledge_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "eligible_to_subjective_route_delay": {
+                "available": false,
+                "reason": "one or both milestones were not observed"
+              },
+              "first_any_eligible": null,
+              "first_discovery": null,
+              "first_eligible_room_known": null,
+              "first_eligible_route": null,
+              "first_on_floor_eligible": null,
+              "first_raid_call": null,
+              "first_room_known": null,
+              "floor": 3,
+              "opened_minute": null,
+              "required_level": 15,
+              "room": 33
+            }
+          ],
+          "criteria": {
+            "eligibility": "living and level >= authored raid_min_level; no gear, readiness or willingness requirement",
+            "on_floor": "current location belongs to boss floor",
+            "room_known": "subjective map, perception or confident location/route belief",
+            "route": "agent travel_minutes from own observation; subjective usable route from current location"
+          },
+          "format": 1,
+          "initial_minute": 0,
+          "observation": "first sampled qualifying state; bounds are previous sample through current sample, and transient states between samples may be missed; receipt milestones are exact",
+          "sampled_through_minute": 43200
+        },
+        "mechanical_failures": [],
+        "behavioral_review_counts": {
+          "repeated-rejected-actions": 8,
+          "sustained-idle-waiting": 1
+        },
+        "invariant_error": null
+      },
+      "baseline_day7": {
+        "minute": 10080,
+        "floor_one": {
+          "alive": 996,
+          "beliefs": 68103,
+          "fed": 437,
+          "floor": 1,
+          "housed": 81,
+          "hurt": 33,
+          "infected": 0,
+          "levels": {
+            "p10": 1,
+            "p50": 1,
+            "p90": 1
+          },
+          "purses": {
+            "p10": 1,
+            "p50": 66,
+            "p90": 151
+          }
+        },
+        "coin_sources": {
+          "birth": 0,
+          "monsters": 24648,
+          "bosses": 0,
+          "quests": 0,
+          "chests": 630,
+          "item-sales": 9728,
+          "stock-sales": 5264,
+          "fortunes": 575
+        },
+        "coin_sinks": {
+          "goods": 20333,
+          "food": 42097,
+          "drink": 4809,
+          "gear": 42354,
+          "remedies": 24992,
+          "bulk-stock": 19270,
+          "beds": 44030,
+          "rent": 10326,
+          "stations": 1638,
+          "repairs": 360,
+          "tempering": 300,
+          "care": 120,
+          "pastimes": 48848,
+          "services": 0,
+          "lost": 0
+        },
+        "coin_inflow": 40845,
+        "coin_outflow": 259477,
+        "sink_to_inflow_permille": 6352,
+        "initial_wallet_is_outside_window": true
+      },
+      "half_price_day7": {
+        "minute": 10080,
+        "floor_one": {
+          "alive": 997,
+          "beliefs": 69164,
+          "fed": 548,
+          "floor": 1,
+          "housed": 80,
+          "hurt": 27,
+          "infected": 2,
+          "levels": {
+            "p10": 1,
+            "p50": 1,
+            "p90": 1
+          },
+          "purses": {
+            "p10": 2,
+            "p50": 78,
+            "p90": 162
+          }
+        },
+        "coin_sources": {
+          "birth": 0,
+          "monsters": 20885,
+          "bosses": 0,
+          "quests": 0,
+          "chests": 330,
+          "item-sales": 10520,
+          "stock-sales": 4944,
+          "fortunes": 575
+        },
+        "coin_sinks": {
+          "goods": 20333,
+          "food": 45248,
+          "drink": 4647,
+          "gear": 23521,
+          "remedies": 24236,
+          "bulk-stock": 18979,
+          "beds": 48330,
+          "rent": 8544,
+          "stations": 1622,
+          "repairs": 0,
+          "tempering": 0,
+          "care": 180,
+          "pastimes": 51066,
+          "services": 0,
+          "lost": 0
+        },
+        "coin_inflow": 37254,
+        "coin_outflow": 246706,
+        "sink_to_inflow_permille": 6622,
+        "initial_wallet_is_outside_window": true
+      }
+    }
+  ],
+  "horizon_wallets_seed1": {
+    "baseline": {
+      "living_observed": 994,
+      "p50": 1,
+      "below_ten_col": 822,
+      "below_one_hundred_col": 916
+    },
+    "half_price": {
+      "living_observed": 992,
+      "p50": 1,
+      "below_ten_col": 821,
+      "below_one_hundred_col": 899
+    }
+  }
+}

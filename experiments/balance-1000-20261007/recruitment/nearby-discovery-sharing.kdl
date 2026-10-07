@@ -1,0 +1,9 @@
+// Diagnostic coordination change: let valuable discoveries be told to nearby
+// trustworthy people through the existing shared Tell verb and offer validation.
+// This changes the audience only; topic count, ranking, price, confidence, routes,
+// combat, eligibility, and commitment rules retain their authored definitions.
+patch storylet "share-useful-discovery" {
+    role "counterparty" from="nearby-player" {
+        require "trustworthy"
+    }
+}

@@ -9,6 +9,7 @@ pub(super) struct Report {
     pub root:String,
     pub coverage:Value,
     pub floors:Vec<Value>,
+    pub balance:Value,
     pub seeds:Vec<Value>,
     pub unavailable:Vec<String>,
 }
@@ -102,6 +103,11 @@ fn observe(saved:&SavedRun)->Result<Value> {
     let progression_history=progression_health::observe(saved,evidence.as_ref().map(|evidence|&evidence.progression),events)?;
     let subsystem_delivery=subsystem_health::report(world,events)?;
     let anomaly_report=anomalies::report(world,events)?;
+    let days=balance_markers::load_days(saved)?;
+    let balance=balance_markers::observe(&balance_markers::Context {saved,events,
+        trace_from_minute:evidence.as_ref().map(tuning::Evidence::from_minute),
+        passive_gate_records:evidence.as_ref().is_some_and(tuning::Evidence::passive_gate_records),
+        progression:&progression_history,days:&days})?;
     let numbers:Vec<_>=saved.content.floors.iter().map(|floor|floor.number).collect();
     let canonical_configuration=saved.meta.players==1000&&numbers==[1,2,3]&&matches!(saved.meta.day_cap,7|14|30|180)&&saved.meta.profile.is_none();
     let mut previous=Some(0u32);
@@ -123,7 +129,7 @@ fn observe(saved:&SavedRun)->Result<Value> {
             "classification":if canonical_configuration {"canonical configuration; overlay and starting-condition provenance unavailable"} else {"noncanonical"}},
         "terminal_reason":saved.meta.end_reason,"observed_horizon_minute":world.time.0,"invariant_error":world.validate_invariants().err(),
         "floors":floors,"horizon_burden":burden(world),"horizon_ranks":ranks(world),"progression":progression(world),"fishing":fishing(&measured,world.time.0),"anomalies":anomalies,
-        "passive_trace_available":evidence.is_some(),"learning_history":learning_history,"progression_history":progression_history,"subsystem_delivery":subsystem_delivery,"anomaly_report":anomaly_report}))
+        "passive_trace_available":evidence.is_some(),"learning_history":learning_history,"progression_history":progression_history,"subsystem_delivery":subsystem_delivery,"anomaly_report":anomaly_report,"balance":balance}))
 }
 
 fn distribution(values:&[i64])->Value {
@@ -159,17 +165,22 @@ pub(super) fn assemble(root:&Path)->Result<Report> {
         if let Some(job)=&job {
             if job["seed"].as_u64()!=seed||!matches!(job["status"].as_str(),Some("pending"|"complete"|"failed")) {return Err(format!("invalid matrix job identity or status in {}",path.join("job.json").display()).into());}
         }
-        let value=if let Some(job)=job.as_ref().filter(|job|job["status"]=="failed") {json!({"seed":seed,"status":if job["kind"]=="invariant" {"invalid"} else {"execution-failed"},"error":job["reason"],"failure_kind":job["kind"],"artifact":path})}
+        let mut value=if let Some(job)=job.as_ref().filter(|job|job["status"]=="failed") {json!({"seed":seed,"status":if job["kind"]=="invariant" {"invalid"} else {"execution-failed"},"error":job["reason"],"failure_kind":job["kind"],"artifact":path})}
             else if job.as_ref().is_some_and(|job|job["status"]=="pending") {json!({"seed":seed,"status":"pending","error":"matrix job has no completed result","artifact":path})}
             else if !path.join("meta.json").exists() {json!({"seed":seed,"status":"missing","error":"completed run metadata missing","artifact":path})}
             else if let Some(error)=invariant {json!({"seed":seed,"status":"invalid","invariant_error":error,"artifact":path})}
             else {match storage::load(&path) {Ok(saved) if seed.is_none_or(|seed|seed==saved.meta.seed)=>match observe(&saved) {Ok(value)=>value,Err(error)=>json!({"seed":saved.meta.seed,"status":"invalid","error":error.to_string(),"artifact":path})},Ok(_)=>json!({"seed":seed,"status":"invalid","error":"batch seed differs from saved metadata","artifact":path}),Err(error)=>json!({"seed":seed,"status":"invalid","error":error.to_string(),"artifact":path})}};
+        if value["status"]!="completed" {
+            let reason=value.get("error").or_else(||value.get("invariant_error")).map_or_else(||"run evidence unavailable".to_owned(),|reason|reason.as_str().map_or_else(||reason.to_string(),str::to_owned));
+            value["balance"]=balance_markers::unavailable(&reason)?;
+        }
         seeds.push(value);
     }
-    Ok(summarize(root,&seeds,requested_known))
+    summarize(root,&seeds,requested_known)
 }
 
-fn summarize(root:&Path,seeds:&[Value],requested_known:bool)->Report {
+fn summarize(root:&Path,seeds:&[Value],requested_known:bool)->Result<Report> {
+    let balance=balance_markers::summarize(seeds,requested_known)?;
     let valid:Vec<_>=seeds.iter().filter(|seed|seed["status"]=="completed"&&seed["invariant_error"].is_null()).collect();
     let mut terminal=BTreeMap::<String,usize>::new();for seed in &valid {if let Some(reason)=seed["terminal_reason"].as_str() {*terminal.entry(reason.to_owned()).or_default()+=1;}}
     let floors=(0..3).map(|index|{
@@ -185,17 +196,17 @@ fn summarize(root:&Path,seeds:&[Value],requested_known:bool)->Report {
             "clear_days_successful_only":distribution(&days),"interval_minutes_successful_only":distribution(&intervals),
             "valid_uncleared":rows.len()-days.len(),"reliability_interval":if index==2&&complete {completion_interval(days.len(),seeds.len())} else {json!({"available":false,"reason":"complete in-scope requested seed evidence required"})}})
     }).collect();
-    Report {format:1,root:root.display().to_string(),coverage:json!({"requested_seeds":if requested_known {Some(seeds.len())} else {None},"observed_seed_artifacts":seeds.len(),"completed_valid":valid.len(),"missing":seeds.iter().filter(|seed|seed["status"]=="missing").count(),"pending":seeds.iter().filter(|seed|seed["status"]=="pending").count(),"execution_failed":seeds.iter().filter(|seed|seed["status"]=="execution-failed").count(),"invalid":seeds.iter().filter(|seed|seed["status"]=="invalid"||!seed["invariant_error"].is_null()).count(),"terminal_reasons":terminal,
+    Ok(Report {format:2,root:root.display().to_string(),coverage:json!({"requested_seeds":if requested_known {Some(seeds.len())} else {None},"observed_seed_artifacts":seeds.len(),"completed_valid":valid.len(),"missing":seeds.iter().filter(|seed|seed["status"]=="missing").count(),"pending":seeds.iter().filter(|seed|seed["status"]=="pending").count(),"execution_failed":seeds.iter().filter(|seed|seed["status"]=="execution-failed").count(),"invalid":seeds.iter().filter(|seed|seed["status"]=="invalid"||!seed["invariant_error"].is_null()).count(),"terminal_reasons":terminal,
         "requested_runs_complete":requested_known&&valid.len()==seeds.len(),
         "passive_trace_runs":valid.iter().filter(|seed|seed["passive_trace_available"]==true).count(),
         "mechanical_failures":valid.iter().filter_map(|seed|seed["anomaly_report"]["mechanical_failures"].as_array()).map(Vec::len).sum::<usize>(),
-        "trace_evidence_complete":requested_known&&valid.len()==seeds.len()&&valid.iter().all(|seed|seed["passive_trace_available"]==true&&seed["anomaly_report"]["mechanical_failures"].as_array().is_some_and(Vec::is_empty)),"requested_seed_source":if root.join("meta.json").exists() {"saved run meta.json"} else if root.join("requested-seeds.json").exists() {"requested-seeds.json"} else if root.join("metrics.json").exists() {"batch metrics.json rows"} else if requested_known {"provided seed records"} else {"unavailable; discovered seed directories only"}}),floors,seeds:seeds.to_vec(),
+        "trace_evidence_complete":requested_known&&valid.len()==seeds.len()&&valid.iter().all(|seed|seed["passive_trace_available"]==true&&seed["anomaly_report"]["mechanical_failures"].as_array().is_some_and(Vec::is_empty)),"requested_seed_source":if root.join("meta.json").exists() {"saved run meta.json"} else if root.join("requested-seeds.json").exists() {"requested-seeds.json"} else if root.join("metrics.json").exists() {"batch metrics.json rows"} else if requested_known {"provided seed records"} else {"unavailable; discovered seed directories only"}}),floors,balance,seeds:seeds.to_vec(),
         unavailable:[(!seeds.iter().all(|seed|seed["learning_history"]["available"]==true),"first-attainment and source history unavailable in one or more requested runs; clear-time proficiency is separate"),
             (true,"historical first failed decision gate; present readiness, route milestones and cumulative refusals are separate observations"),
             (true,"continuous injury burden and full net income including opportunity costs"),
             (true,"overlay and authored-start provenance unavailable in saved run metadata"),
             (true,"population, front, route, economy, cohesion and cost markers without readers remain unread; clear coverage does not establish a sound clear or balance acceptance"),
-            (true,"fixed-day progression series: inspect saved weekly evidence with worldlab weekly")].into_iter().filter(|(missing,_)|*missing).map(|(_,reason)|reason.to_owned()).collect()}
+            (true,"watch markers without complete evidence or an implemented reader remain explicitly unobserved")].into_iter().filter(|(missing,_)|*missing).map(|(_,reason)|reason.to_owned()).collect()})
 }
 
 fn render(report:&Report)->String {
@@ -206,7 +217,7 @@ fn render(report:&Report)->String {
     }
     out.push_str(&format!("Terminal reasons: {}\n",report.coverage["terminal_reasons"]));
     for seed in &report.seeds {
-        if seed["status"]!="completed" {out.push_str(&format!("seed {}: {} — {}\n",seed["seed"],seed["status"],seed.get("error").unwrap_or(&seed["invariant_error"])));continue;}
+        if seed["status"]!="completed" {out.push_str(&format!("seed {}: {} — {}\n",seed["seed"],seed["status"],seed.get("error").unwrap_or(&seed["invariant_error"])));render_balance(&mut out,&seed["balance"],false);continue;}
         let clear=&seed["floors"][0]["clear_ranks"];
         let ii=clear["living_ii_or_above"].as_array().map(|people|people.len().to_string()).unwrap_or_else(||"unavailable".into());
         let v=clear["retained_v_or_above_including_casualties"].as_array().map(|people|people.len().to_string()).unwrap_or_else(||"unavailable".into());
@@ -218,8 +229,26 @@ fn render(report:&Report)->String {
         if let Some(candidates)=candidates {for candidate in candidates.iter().take(5) {
             out.push_str(&format!("    actor {}: {} (evidence and window in health.json)\n",candidate["player_id"],candidate["kind"].as_str().unwrap_or("unnamed review candidate")));
         }}
+        render_balance(&mut out,&seed["balance"],false);
     }
+    out.push_str("Batch balance markers: observed medians with requested evidence coverage; B0 baseline judges no stage.\n");
+    render_balance(&mut out,&report.balance,true);
     out.push_str("Campaign targets (1000 players, three floors): F1 by day 7 (~90%); F2 by day 14 (~75%); F3 by day 30 (~90%); fresh-seed confirmation over 180 days.\nF1 clear ranks: distinct living II+ about 2% of initial players (20/1000); rank V effectively absent. Missing clear-time ranks stay unavailable.\nHealth markers without readers remain unread; clear coverage does not establish a sound clear or balance acceptance.\nConfiguration, uncertainty, gate refusals, yield denominators and unsupported measurements: health.json.\n");out
+}
+
+fn render_balance(out:&mut String,balance:&Value,batch:bool) {
+    if let Some(rows)=balance["rows"].as_array() {for row in rows {
+        let checkpoint=if let Some(day)=row["day"].as_u64() {format!("day {day}")} else {format!("floor {}",row["floor"])};
+        let reading=if batch {format!("median {} milli; {} observed, {} unobserved / {} requested; {} met, {} miss, {} uncertain",row["median_milli"],row["observed_seeds"],row["unobserved_requested_seeds"],row["requested_seeds"],row["met_seeds"],row["miss_seeds"],row["uncertain_seeds"])}
+            else {format!("{} / {}; {} milli; {}; {}",row["numerator"],row["denominator"],row["value_milli"],row["status"].as_str().expect("validated reading status"),row["caption"].as_str().expect("normalized reading caption"))};
+        out.push_str(&format!("  [{}] {} — {} ({checkpoint}): {reading}; band {}; review {}",row["class"].as_str().expect("registered marker class"),row["section"].as_str().expect("registered section"),row["marker"].as_str().expect("registered marker"),row["band"].as_str().expect("registered band"),row["review"]["status"].as_str().expect("computed band review")));
+        if let Some(reason)=row["reason"].as_str().or_else(||row["review"]["reason"].as_str()) {out.push_str(&format!("; {reason}"));}
+        if batch {
+            let counts=row["seed_readings"].as_array().expect("batch seed reading list").iter().map(|seed|format!("seed {}: {}/{} ({})",seed["seed"],seed["numerator"],seed["denominator"],seed["status"].as_str().expect("batch reading status"))).collect::<Vec<_>>().join(", ");
+            out.push_str(&format!("; {counts}"));
+        }
+        out.push('\n');
+    }}
 }
 
 pub(super) fn show(root:&Path,json_output:bool)->Result<()> {
@@ -274,7 +303,7 @@ mod tests {
 
     #[test]
     fn rendered_targets_describe_the_current_campaign_and_unread_markers() {
-        let report=summarize(Path::new("fixture"),&[],true);
+        let report=summarize(Path::new("fixture"),&[],true).unwrap();
         let text=render(&report);
         assert!(text.contains("F1 by day 7 (~90%); F2 by day 14 (~75%); F3 by day 30 (~90%)"));
         assert!(text.contains("20/1000"));
@@ -289,6 +318,7 @@ mod tests {
         let mut saved=SavedRun {root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:1,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),players:world.players.len() as u32,day_cap:180,end_reason:"running".into(),final_hash:String::new(),elapsed_micros:0,profile:None,floors:Vec::new()},
             battle:(*world.battle).clone(),text:a2_battle_text::NarrationPack::default(),story_program:story.program().unwrap(),story,recognised:Default::default(),content,world,inputs:Vec::new(),floors:Vec::new(),decisions:Vec::new()};
         let report=observe(&saved).unwrap();
+        assert_eq!(report["balance"]["gate_markers"],28);assert_eq!(report["balance"]["gate_reader_coverage_complete"],true);
         assert_eq!(report["floors"][0]["clear_ranks"]["available"],false);
         assert_eq!(report["floors"][0]["clear_ranks"]["reason"],"no recorded floor clear");
         assert!(report["floors"][0]["clear_day"].is_null());assert_eq!(report["horizon_ranks"]["available"],true);
@@ -309,7 +339,7 @@ mod tests {
     #[test]
     fn missing_runs_remain_in_completion_denominator_and_uncleared_times_are_absent() {
         let seed=json!({"seed":1,"status":"completed","invariant_error":null,"terminal_reason":"day-cap","floors":[{"in_scope":true,"clear_day":null},{"in_scope":true,"clear_day":null},{"in_scope":true,"clear_day":null}]});
-        let report=summarize(Path::new("fixture"),&[seed,json!({"seed":2,"status":"missing"})],true);
+        let report=summarize(Path::new("fixture"),&[seed,json!({"seed":2,"status":"missing"})],true).unwrap();
         assert_eq!(report.floors[0]["completion_fraction"]["denominator"],2);
         assert!(report.floors[0]["clear_days_successful_only"]["median"].is_null());assert_eq!(report.coverage["missing"],1);
         assert_eq!(report.coverage["requested_runs_complete"],false);
@@ -318,7 +348,7 @@ mod tests {
     #[test]
     fn execution_failure_preserves_requested_coverage_without_becoming_a_stall() {
         let completed=|seed|json!({"seed":seed,"status":"completed","invariant_error":null,"terminal_reason":"FloorCleared","floors":[{"in_scope":true,"clear_day":30,"interval_minutes":43200},{"in_scope":true,"clear_day":60,"interval_minutes":43200},{"in_scope":true,"clear_day":90,"interval_minutes":43200}]});
-        let report=summarize(Path::new("matrix"),&[completed(1),completed(2),json!({"seed":3,"status":"execution-failed","error":"worker panicked"})],true);
+        let report=summarize(Path::new("matrix"),&[completed(1),completed(2),json!({"seed":3,"status":"execution-failed","error":"worker panicked"})],true).unwrap();
         assert_eq!(report.coverage["requested_seeds"],3);assert_eq!(report.coverage["execution_failed"],1);assert_eq!(report.coverage["requested_runs_complete"],false);
         assert_eq!(report.floors[2]["completion_fraction"]["denominator"],3);assert_eq!(report.floors[2]["completed"],2);assert_eq!(report.floors[2]["valid_uncleared"],0);
         assert!(report.floors[2]["completion_fraction"]["value_milli"].is_null());assert_eq!(report.floors[2]["reliability_interval"]["available"],false);
@@ -336,7 +366,12 @@ mod tests {
         storage::finish(&root,&meta,&world,&[]).unwrap();
         fs::write(root.join("job.json"),serde_json::to_vec(&json!({"variant":"baseline","seed":1,"status":"complete"})).unwrap()).unwrap();
         let report=assemble(&root).unwrap();
+        assert_eq!(report.format,2);assert_eq!(report.balance["gate_markers"],28);
         assert_eq!(report.seeds[0]["seed"],1);assert_eq!(report.coverage["completed_valid"],1);assert_eq!(report.coverage["requested_seed_source"],"saved run meta.json");
+        fs::write(root.join("snapshots/d000.bin"),b"corrupt checkpoint").unwrap();
+        let invalid=assemble(&root).unwrap();assert_eq!(invalid.seeds[0]["status"],"invalid");
+        assert_eq!(invalid.seeds[0]["balance"]["rows"][0]["implementation"],"not-evaluated");
+        fs::remove_file(root.join("snapshots/d000.bin")).unwrap();
         fs::write(root.join("job.json"),serde_json::to_vec(&json!({"variant":"baseline","seed":2,"status":"complete"})).unwrap()).unwrap();
         assert_eq!(assemble(&root).unwrap().seeds[0]["status"],"invalid");
         fs::remove_dir_all(root.parent().unwrap().parent().unwrap()).unwrap();

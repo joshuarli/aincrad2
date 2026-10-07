@@ -1,0 +1,4 @@
+// Diagnostic: retain one day of bed and board instead of three. No prices or income change.
+patch leisure "rules" {
+    day wake=360 night-from=1380 late-per-level=30 night-urge=3000 work-urge=3000 keep-days=1 meals=2
+}

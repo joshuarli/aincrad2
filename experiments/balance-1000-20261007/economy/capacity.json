@@ -1,0 +1,386 @@
+{
+  "dwelling_beds": {
+    "Tolbana": 48,
+    "Horunka": 27,
+    "Town of Beginnings": 71
+  },
+  "total_dwelling_beds": 146,
+  "dwelling_details": [
+    {
+      "name": "The Dairy Loft",
+      "town": "Tolbana",
+      "beds": 2,
+      "weekly_rent": 420
+    },
+    {
+      "name": "Over the Whetstone",
+      "town": "Tolbana",
+      "beds": 1,
+      "weekly_rent": 300
+    },
+    {
+      "name": "The Bell Room",
+      "town": "Tolbana",
+      "beds": 1,
+      "weekly_rent": 450
+    },
+    {
+      "name": "The Tanner's Back Room",
+      "town": "Horunka",
+      "beds": 1,
+      "weekly_rent": 160
+    },
+    {
+      "name": "The Gatehouse Garret",
+      "town": "Town of Beginnings",
+      "beds": 1,
+      "weekly_rent": 50
+    },
+    {
+      "name": "The Church Dormitory",
+      "town": "Town of Beginnings",
+      "beds": 24,
+      "weekly_rent": 30
+    },
+    {
+      "name": "Miller's Rest",
+      "town": "Tolbana",
+      "beds": 4,
+      "weekly_rent": 1600
+    },
+    {
+      "name": "The Chandler's Shop",
+      "town": "Tolbana",
+      "beds": 3,
+      "weekly_rent": 1200
+    },
+    {
+      "name": "The Old Forge",
+      "town": "Tolbana",
+      "beds": 2,
+      "weekly_rent": 900
+    },
+    {
+      "name": "Hollow Farm",
+      "town": "Horunka",
+      "beds": 5,
+      "weekly_rent": null
+    },
+    {
+      "name": "The Lamplighters' Hall",
+      "town": "Town of Beginnings",
+      "beds": 28,
+      "weekly_rent": 56
+    },
+    {
+      "name": "The Woodcutters' Bunkhouse",
+      "town": "Horunka",
+      "beds": 12,
+      "weekly_rent": 150
+    },
+    {
+      "name": "The Carters' Yard",
+      "town": "Tolbana",
+      "beds": 22,
+      "weekly_rent": 300
+    },
+    {
+      "name": "The Lamp Room",
+      "town": "Town of Beginnings",
+      "beds": 2,
+      "weekly_rent": 280
+    },
+    {
+      "name": "The Scribe's Spare Room",
+      "town": "Town of Beginnings",
+      "beds": 3,
+      "weekly_rent": 350
+    },
+    {
+      "name": "The Carter's Loft",
+      "town": "Town of Beginnings",
+      "beds": 3,
+      "weekly_rent": 210
+    },
+    {
+      "name": "The Well Court House",
+      "town": "Town of Beginnings",
+      "beds": 5,
+      "weekly_rent": 1600
+    },
+    {
+      "name": "The Commons Gallery House",
+      "town": "Town of Beginnings",
+      "beds": 5,
+      "weekly_rent": 1900
+    },
+    {
+      "name": "The Moss Loft",
+      "town": "Horunka",
+      "beds": 3,
+      "weekly_rent": 240
+    },
+    {
+      "name": "The Forester's Spare Room",
+      "town": "Horunka",
+      "beds": 2,
+      "weekly_rent": 180
+    },
+    {
+      "name": "The Brookside House",
+      "town": "Horunka",
+      "beds": 4,
+      "weekly_rent": 1100
+    },
+    {
+      "name": "The Roofer's Loft",
+      "town": "Tolbana",
+      "beds": 3,
+      "weekly_rent": 320
+    },
+    {
+      "name": "The Watch Stair Room",
+      "town": "Tolbana",
+      "beds": 3,
+      "weekly_rent": 260
+    },
+    {
+      "name": "The Ashpit Garret",
+      "town": "Tolbana",
+      "beds": 1,
+      "weekly_rent": 150
+    },
+    {
+      "name": "The Tower Lane House",
+      "town": "Tolbana",
+      "beds": 6,
+      "weekly_rent": 2100
+    }
+  ],
+  "encounter_locations": [
+    {
+      "name": "West Field",
+      "daily_pool": 10,
+      "groups": [
+        {
+          "monster": "Frenzy Boar",
+          "count": 1,
+          "weight": 80
+        },
+        {
+          "monster": "Dire Wolf",
+          "count": 1,
+          "weight": 20
+        }
+      ],
+      "min_gross_col_per_fill": 100,
+      "max_gross_col_per_fill": 800
+    },
+    {
+      "name": "Horunka Forest",
+      "daily_pool": 6,
+      "groups": [
+        {
+          "monster": "Little Nepent",
+          "count": 1,
+          "weight": 85
+        },
+        {
+          "monster": "Flowering Nepent",
+          "count": 1,
+          "weight": 5
+        },
+        {
+          "monster": "Dire Wolf",
+          "count": 1,
+          "weight": 10
+        }
+      ],
+      "min_gross_col_per_fill": 240,
+      "max_gross_col_per_fill": 1200
+    },
+    {
+      "name": "Hidden Hollow",
+      "daily_pool": 2,
+      "groups": [
+        {
+          "monster": "Warren Burrower",
+          "count": 1,
+          "weight": 100
+        }
+      ],
+      "min_gross_col_per_fill": 250,
+      "max_gross_col_per_fill": 500
+    },
+    {
+      "name": "East Hills",
+      "daily_pool": 5,
+      "groups": [
+        {
+          "monster": "Thornback Wasp",
+          "count": 1,
+          "weight": 60
+        },
+        {
+          "monster": "Hill Wolf",
+          "count": 1,
+          "weight": 40
+        }
+      ],
+      "min_gross_col_per_fill": 600,
+      "max_gross_col_per_fill": 1400
+    },
+    {
+      "name": "Town Watch Beat",
+      "daily_pool": 4,
+      "groups": [
+        {
+          "monster": "Ruin Kobold Sentry",
+          "count": 1,
+          "weight": 85
+        },
+        {
+          "monster": "Ruin Kobold Sentry",
+          "count": 2,
+          "weight": 15
+        }
+      ],
+      "min_gross_col_per_fill": 500,
+      "max_gross_col_per_fill": 2000
+    },
+    {
+      "name": "Kobold Warrens",
+      "daily_pool": 4,
+      "groups": [
+        {
+          "monster": "Ruin Kobold Guard",
+          "count": 1,
+          "weight": 85
+        },
+        {
+          "monster": "Ruin Kobold Guard",
+          "count": 2,
+          "weight": 15
+        }
+      ],
+      "min_gross_col_per_fill": 600,
+      "max_gross_col_per_fill": 2400
+    },
+    {
+      "name": "Sunken Spider Den",
+      "daily_pool": 4,
+      "groups": [
+        {
+          "monster": "Ruin Kobold Trooper",
+          "count": 1,
+          "weight": 85
+        },
+        {
+          "monster": "Ruin Kobold Trooper",
+          "count": 2,
+          "weight": 15
+        }
+      ],
+      "min_gross_col_per_fill": 700,
+      "max_gross_col_per_fill": 2800
+    },
+    {
+      "name": "Burrow Depths",
+      "daily_pool": 4,
+      "groups": [
+        {
+          "monster": "Ruin Kobold Vanguard",
+          "count": 1,
+          "weight": 85
+        },
+        {
+          "monster": "Ruin Kobold Vanguard",
+          "count": 2,
+          "weight": 15
+        }
+      ],
+      "min_gross_col_per_fill": 800,
+      "max_gross_col_per_fill": 3200
+    }
+  ],
+  "monsters": {
+    "Frenzy Boar": {
+      "level": 1,
+      "col_min": 10,
+      "col_max": 30
+    },
+    "Little Nepent": {
+      "level": 4,
+      "col_min": 60,
+      "col_max": 120
+    },
+    "Flowering Nepent": {
+      "level": 5,
+      "col_min": 100,
+      "col_max": 200
+    },
+    "Ruin Kobold Sentry": {
+      "level": 6,
+      "col_min": 125,
+      "col_max": 250
+    },
+    "Ruin Kobold Guard": {
+      "level": 7,
+      "col_min": 150,
+      "col_max": 300
+    },
+    "Ruin Kobold Trooper": {
+      "level": 8,
+      "col_min": 175,
+      "col_max": 350
+    },
+    "Ruin Kobold Vanguard": {
+      "level": 9,
+      "col_min": 200,
+      "col_max": 400
+    },
+    "Ruin Kobold Sentinel": {
+      "level": 10,
+      "col_min": 400,
+      "col_max": 600
+    },
+    "Thornback Wasp": {
+      "level": 6,
+      "col_min": 120,
+      "col_max": 240
+    },
+    "Warren Burrower": {
+      "level": 6,
+      "col_min": 125,
+      "col_max": 250
+    },
+    "Dire Wolf": {
+      "level": 3,
+      "col_min": 40,
+      "col_max": 80
+    },
+    "Hill Wolf": {
+      "level": 7,
+      "col_min": 140,
+      "col_max": 280
+    }
+  },
+  "day7_refill_count": 7,
+  "day7_initial_fills": 1,
+  "day7_ordinary_groups_upper": 312,
+  "day7_direct_monster_col_upper": 114400,
+  "qualification_xp_at_default_rate": 7000,
+  "coin_benchmark": {
+    "iron_weapon": 900,
+    "vest": 700,
+    "bandage": 20,
+    "medkit": 90,
+    "seven_nights_tolbana_bunk": 420,
+    "fourteen_cheapest_meals": 42,
+    "total": 2172,
+    "starting_wallet": 300,
+    "net_income_needed": 1872,
+    "initial_draughts": 2,
+    "scope": "neutral vendor prices; optional gear package; injury/repair/tempering excluded; not a legal raid admission minimum"
+  }
+}

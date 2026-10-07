@@ -1,0 +1,5 @@
+// Test whether shorter notice reduces abandonment before the meeting without
+// changing qualification, roster size, routes, or commitment validation.
+patch tuning {
+    raid-notice-minutes 720
+}

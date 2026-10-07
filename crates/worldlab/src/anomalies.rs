@@ -95,6 +95,8 @@ fn time_and_player(event:&TuningEvent)->(SimTime,PlayerId) {
         TuningEvent::SkillGain {time,player,..}|TuningEvent::XpGain {time,player,..}|TuningEvent::Encounter {time,player,..}
         |TuningEvent::Consumed {time,player,..}|TuningEvent::SkillSlotChanged {time,player,..}|TuningEvent::SkillLost {time,player,..}=>(*time,*player),
         TuningEvent::Episode {end,player,..}=>(*end,*player),TuningEvent::EpisodeStarted {observed_from,player,..}=>(*observed_from,*player),
+        TuningEvent::NerveState {time,player,..}|TuningEvent::DecisionMade {time,player,..}|TuningEvent::WaitingState {time,player,..}|TuningEvent::SleepingState {time,player,..}|TuningEvent::Slept {time,player,..}=>(*time,*player),
+        TuningEvent::SupportUsed {time,recipient,..}=>(*time,*recipient),
     }
 }
 
@@ -187,6 +189,7 @@ pub(super) fn report(world:&World,events:Option<&[TuningEvent]>)->Result<Value> 
                     }
                 }
                 TuningEvent::XpGain {..}|TuningEvent::Consumed {..}|TuningEvent::SkillSlotChanged {..}|TuningEvent::SkillLost {..}=>{},
+                TuningEvent::NerveState {..}|TuningEvent::DecisionMade {..}|TuningEvent::WaitingState {..}|TuningEvent::SleepingState {..}|TuningEvent::Slept {..}|TuningEvent::SupportUsed {..}=>{},
             }
         }
     }

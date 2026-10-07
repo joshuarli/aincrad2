@@ -1,0 +1,409 @@
+//! Economy and trade observations over saved states and actual transaction receipts.
+use super::*;
+use a2_base::{ids::*, Stock};
+use a2_content::{runtime::SkillName, ItemKind};
+use a2_protocol::{Good, Proposal};
+use a2_sim::{ledger::{Loss, Source}, state::{Duty, OStatus, Player}};
+use a2_sim::tuning_trace::TuningEvent;
+use serde_json::{json, Value};
+
+const ECONOMY: &str = "The economy";
+const TRADES: &str = "Trades";
+const ECONOMY_ROWS: [&str; 22] = [
+    "Coin leaving the world in the week, against coin entering it",
+    "Coin held by the richest tenth",
+    "Coin lying in dead estates",
+    "Payments between players, per living person per week",
+    "Front carrying a weapon better than the one they started with",
+    "Front wearing armour bought or made since the start",
+    "Raiders' median weapon plus at the clear of that stage's floor",
+    "Days from being able to afford the next upgrade to having it, median on the front",
+    "Upgrades done by player smiths",
+    "Made goods in use, sold or eaten within a week of making",
+    "Meals eaten that a player cooked",
+    "Fish caught that are eaten or cooked, not sold to a shop",
+    "A full-time maker's median weekly net income against a hunter's",
+    "The poorest tenth who slept in a bed and ate that day",
+    "Field and front who leave a safe place carrying a potion",
+    "A field day's median net earnings, against a day's bed and meals",
+    "Days of field earnings to buy what the next boss's level wants (the next plus, armour, three potions)",
+    "Median purse growth in the week",
+    "Goods bought from players, of goods bought, by value",
+    "Days a town's shops had no potion, plain meal or plain weapon to sell",
+    "Bulk prices against their authored start",
+    "Spread of a material's price between towns",
+];
+const TRADE_ROWS: [&str; 9] = [
+    "Living practitioners of each of the eight",
+    "A practitioner's working hours spent working, not waiting for stuff or custom",
+    "Fishing hours that caught nothing",
+    "Made goods graded above plain",
+    "Superb works in a world",
+    "Made parts that went into another maker's work",
+    "Repairs done by a player",
+    "Makers who sold to or made for at least three different people that week",
+    "Those who took up a trade and dropped it within a week",
+];
+const SKILLS: [SkillName; 8] = [SkillName::Smithing, SkillName::Tailoring, SkillName::Carpentry,
+    SkillName::Cooking, SkillName::Mixing, SkillName::Fishing, SkillName::Foraging, SkillName::FirstAid];
+
+fn missing(section: &str, marker: &str, day: u32, reason: &str) -> Value {
+    json!({"section":section,"marker":marker,"day":day,"status":"unobserved",
+        "numerator":null,"denominator":null,"value_milli":null,"reason":reason})
+}
+fn fraction(section: &str, marker: &str, day: u32, numerator: i64, denominator: i64) -> Value {
+    if denominator <= 0 {
+        let mut row = missing(section, marker, day, "zero denominator");
+        row["numerator"] = json!(numerator); row["denominator"] = json!(denominator); return row;
+    }
+    json!({"section":section,"marker":marker,"day":day,"status":"observed",
+        "numerator":numerator,"denominator":denominator,
+        "value_milli":a2_base::fixed::mul_div(numerator,1000,denominator)})
+}
+fn count(section: &str, marker: &str, day: u32, value: i64) -> Value {
+    fraction(section, marker, day, value, 1)
+}
+fn has_skill(world: &World, player: &Player, skill: SkillId) -> bool {
+    player.slots.contains(&Some(skill)) || player.mind.career.is_some_and(|career|world.content.careers[career.index()].slot==Some(skill))
+}
+fn power(world: &World, item: ItemId) -> i64 {
+    let item = &world.items[item.index()]; let kind = &world.content.items[item.kind.index()];
+    let attack=i64::from(kind.attack)+i64::from(kind.per_plus)*i64::from(item.plus);
+    let quality=if item.grade==0 {1000} else {(1000+(i64::from(item.grade)-i64::from(a2_content::making::PLAIN))*i64::from(world.content.crafting.quality_per_grade)).max(1)};
+    a2_base::fixed::mul_div(attack,quality,1000)
+}
+fn better_weapon(world: &World, initial: &World, player: &Player) -> bool {
+    player.weapon.is_some_and(|item|world.items[item.index()].durability>0&&initial.players[player.id.index()].weapon.is_some_and(|old|power(world,item)>power(initial,old)))
+}
+
+fn poorest_day(world: &World, events: Option<&[TuningEvent]>, trace_from: Option<u32>, sleep_records: bool, day: u32) -> Value {
+    let from=world.time.0.saturating_sub(a2_base::time::MINUTES_PER_DAY);
+    if !sleep_records {return missing(ECONOMY,ECONOMY_ROWS[13],day,"legacy trace has no counted-night bed-choice records");}
+    let Some(events)=events.filter(|_|trace_from.is_some_and(|start|start<=from)) else {
+        return missing(ECONOMY,ECONOMY_ROWS[13],day,"passive sleep and consumption coverage does not include the complete final day");
+    };
+    let mut living:Vec<_>=world.players.iter().filter(|player|player.is_alive()).collect();
+    living.sort_by_key(|player|(player.wallet,player.id));
+    living.truncate(living.len().div_ceil(10));
+    let mut beds=BTreeSet::new();let mut meals=BTreeSet::new();
+    for event in events {
+        match event {
+            TuningEvent::Slept {time,player,bed:true,..} if time.0>from&&time.0<=world.time.0=>{beds.insert(*player);},
+            TuningEvent::Consumed {time,player,item,..} if time.0>from&&time.0<=world.time.0&&world.content.items[item.index()].kind==ItemKind::Food=>{meals.insert(*player);},
+            _=>{},
+        }
+    }
+    let both=living.iter().filter(|player|beds.contains(&player.id)&&meals.contains(&player.id)).count();
+    let mut row=fraction(ECONOMY,ECONOMY_ROWS[13],day,both as i64,living.len() as i64);
+    row["details"]=json!({"from_minute":from,"through_minute":world.time.0,"cohort":"living poorest tenth by end-day wallet, ties ascending player ID","people":living.iter().map(|player|player.id.0).collect::<Vec<_>>(),"slept_in_bed":living.iter().filter(|player|beds.contains(&player.id)).count(),"ate_proper_meal":living.iter().filter(|player|meals.contains(&player.id)).count()});row
+}
+
+/// Successful obligations are persistent and ordered. Comparing their statuses at
+/// both window boundaries counts actual transfers, including unfinished commissions.
+fn payment_delta(now: &World, before: &World) -> (i64, i64) {
+    let mut payments = 0; let mut goods_value = 0;
+    for commitment in &now.standing.commitments {
+        let prior = before.standing.commitments.get(commitment.id.index());
+        for (index, obligation) in commitment.obligations.iter().enumerate() {
+            if obligation.status != OStatus::Met || prior.and_then(|old|old.obligations.get(index)).is_some_and(|old|old.status==OStatus::Met) { continue; }
+            let amount = match &obligation.duty {
+                Duty::Pay(amount) => i64::from(*amount),
+                Duty::Give(bundle) => bundle.goods.iter().filter_map(|good|match good {Good::Col {amount}=>Some(i64::from(*amount)),_=>None}).sum(),
+                _ => 0,
+            };
+            if amount == 0 { continue; }
+            payments += 1;
+            let physical = |goods: &[Good]|goods.iter().any(|good|!matches!(good,Good::Col {..}|Good::Fact {..}));
+            let buys_goods = match &commitment.proposal {
+                Proposal::Exchange {give,want,..} => physical(if obligation.who==commitment.created_by {&want.goods} else {&give.goods}),
+                Proposal::Commission {recipe,..} => index==3 && !matches!(now.content.recipes[recipe.index()].makes,a2_content::Made::Tempering {..}),
+                _ => false,
+            };
+            if buys_goods { goods_value += amount; }
+        }
+    }
+    (payments, goods_value)
+}
+
+fn weekly(context: &super::balance_markers::Context<'_>, world: &World, day: u32, rows: &mut [Value]) -> Result<()> {
+    let span=7*a2_base::time::MINUTES_PER_DAY;
+    let start=world.time.0.saturating_sub(span);
+    let before=(start.is_multiple_of(a2_base::time::MINUTES_PER_DAY)).then(||context.day(start/a2_base::time::MINUTES_PER_DAY)).flatten();
+    let Some(before) = before.filter(|before|before.time.0==start) else {
+        for index in [0,3,17,18] { rows[index]=missing(ECONOMY,ECONOMY_ROWS[index],day,"exact snapshot at start of the seven-day window is unavailable"); }
+        return Ok(());
+    };
+    let delta = world.ledger.delta(&before.ledger)?;
+    let sources = i64::try_from(delta.money_sources.iter().sum::<u64>())?;
+    let sinks = i64::try_from(delta.money_sinks.iter().sum::<u64>())?;
+    rows[0]=fraction(ECONOMY,ECONOMY_ROWS[0],day,sinks,sources);
+    rows[0]["details"]=json!({"from_minute":before.time.0,"through_minute":world.time.0,"sources":delta.money_sources,"sinks":delta.money_sinks,"arrival_wealth_is_outside_window":true});
+    let (payments, player_goods)=payment_delta(world,before);
+    let living=world.players.iter().filter(|player|player.is_alive()).count() as i64;
+    let elapsed=i64::from(world.time.0-before.time.0);
+    rows[3]=if elapsed==i64::from(span) {fraction(ECONOMY,ECONOMY_ROWS[3],day,payments,living)}
+        else {fraction(ECONOMY,ECONOMY_ROWS[3],day,payments*i64::from(span),living*elapsed)};
+    rows[3]["details"]=json!({"counting":"one completed positive-col payment obligation per payer; includes exchanges, commissions and direct payments","actual_payments":payments,"living_people":living,"observed_minutes":elapsed,"rate_unit_minutes":span,"partial_early_completion_window":elapsed<i64::from(span)});
+    let mut growth=Vec::new(); let mut zero=0;
+    for player in world.players.iter().filter(|player|player.is_alive()) {
+        let old=&before.players[player.id.index()];
+        if old.wallet==0 {zero+=1;} else {growth.push(a2_base::fixed::mul_div(i64::from(player.wallet)-i64::from(old.wallet),1000,i64::from(old.wallet)));}
+    }
+    if zero==0 {
+        if let Some(median)=statistics::median(&growth) {rows[17]=fraction(ECONOMY,ECONOMY_ROWS[17],day,median,1000);}
+    } else {rows[17]=missing(ECONOMY,ECONOMY_ROWS[17],day,"percentage growth is undefined for living players with a zero purse at the start of the week");}
+    rows[17]["details"]=json!({"living_people":living,"zero_start_purses":zero,"defined_growth_observations":growth.len()});
+    let shop_goods=i64::try_from(delta.items.iter().chain(&delta.stocks).chain(&delta.parts).map(|flow|flow.col_spent).sum::<u64>())?;
+    rows[18]=fraction(ECONOMY,ECONOMY_ROWS[18],day,player_goods,player_goods+shop_goods);
+    rows[18]["details"]=json!({"player_goods_col":player_goods,"shop_goods_col":shop_goods,"barter":"unpriced barter is excluded; only actual positive-col consideration is valued"});
+    Ok(())
+}
+
+fn prices(world: &World, day: u32, rows: &mut [Value]) {
+    let mut deviations=Vec::new(); let mut spreads=Vec::new();let mut unavailable=BTreeSet::new();
+    for stock in Stock::ALL {
+        let mut prices=Vec::new();
+        for market in &world.content.stock_markets {
+            let open=world.content.floors.iter().position(|floor|floor.locations.contains(&market.location)).is_some_and(|floor|world.floors[floor].opened.is_some());
+            if !open {unavailable.insert(market.location.0);continue;}
+            let base=i64::from(market.prices[stock.index()]);
+            if let Some(price)=world.stock_price(market.location,*stock) {
+                let deviation=a2_base::fixed::mul_div((i64::from(price)-base).abs(),1000,base);
+                deviations.push(json!({"town":market.location.0,"stock":stock.name(),"authored":base,"current":price,"value_milli":deviation}));
+                prices.push(price);
+            }
+        }
+        if let (Some(minimum),Some(maximum))=(prices.iter().min(),prices.iter().max()) {
+            if prices.len()>=2 {spreads.push(json!({"stock":stock.name(),"towns":prices.len(),"minimum":minimum,"maximum":maximum,"value_milli":a2_base::fixed::mul_div(i64::from(*maximum)-i64::from(*minimum),1000,i64::from(*minimum))}));}
+        }
+    }
+    if let Some(maximum)=deviations.iter().filter_map(|row|row["value_milli"].as_i64()).max() {
+        rows[20]=fraction(ECONOMY,ECONOMY_ROWS[20],day,maximum,1000);
+        rows[20]["details"]=json!({"aggregation":"maximum absolute deviation across open authored markets and stocks","per_market":deviations,"unobserved_closed_markets":unavailable});
+    } else {rows[20]=missing(ECONOMY,ECONOMY_ROWS[20],day,"no authored bulk market is available");}
+    if let Some(maximum)=spreads.iter().filter_map(|row|row["value_milli"].as_i64()).max() {
+        rows[21]=fraction(ECONOMY,ECONOMY_ROWS[21],day,maximum,1000);
+        let minimum=spreads.iter().filter_map(|row|row["value_milli"].as_i64()).min().unwrap();
+        rows[21]["details"]=json!({"aggregation":"every material must satisfy both bounds across open towns; scalar maximum is for display","value_milli_min":minimum,"value_milli_max":maximum,"per_stock":spreads,"unobserved_closed_markets":unavailable});
+    } else {rows[21]=missing(ECONOMY,ECONOMY_ROWS[21],day,"fewer than two authored bulk markets");}
+}
+
+fn fish(world: &World, day: u32) -> Value {
+    let mut caught=0i64; let mut consumed=0i64; let mut ambiguous=false; let mut details=Vec::new();
+    let kinds:BTreeSet<_>=world.content.waters.iter().flat_map(|water|&water.catches).map(|catch|catch.fish).collect();
+    for kind in kinds {
+        let flow=&world.ledger.items[kind.index()];
+        let landed=flow.sources[Source::Found as usize];
+        let used=flow.losses[Loss::Eaten as usize]+flow.losses[Loss::Recipe as usize];
+        ambiguous|=flow.sources.iter().enumerate().any(|(source,count)|source!=Source::Found as usize&&*count>0);
+        caught+=landed as i64;consumed+=used as i64;
+        details.push(json!({"kind":kind.0,"landed":landed,"eaten_or_recipe_input":used}));
+    }
+    let total_catches:i64=world.players.iter().map(|player|i64::from(player.larder.angling.caught)).sum();
+    let mut row=if ambiguous||total_catches!=caught {missing(ECONOMY,ECONOMY_ROWS[11],day,"fish inputs include unproven catch origins; caught units cannot be distinguished from other ingress")}
+        else {fraction(ECONOMY,ECONOMY_ROWS[11],day,consumed,caught)};
+    row["details"]=json!({"per_kind":details,"angler_catches":total_catches,"scope":"physical fish inputs eaten or used in recipes; shop sales excluded"});row
+}
+
+/// Authored vendor shelves have no quantity or replenishment state. Availability is
+/// therefore fixed for each open town, and its opening timestamp bounds exposure.
+fn shop_absence(world: &World, day: u32) -> Value {
+    let end=world.time.0;let from=end.saturating_sub(7*a2_base::time::MINUTES_PER_DAY);
+    let mut towns=Vec::new();
+    for town in &world.content.towns {
+        let Some(floor)=world.content.floors.iter().position(|floor|floor.locations.contains(&town.location)) else {continue;};
+        let Some(opened)=world.floors[floor].opened.as_ref() else {continue;};
+        let mut potion=false;let mut meal=false;let mut weapon=false;
+        for stock in world.content.vendors.iter().filter(|vendor|vendor.location==town.location).flat_map(|vendor|&vendor.stock) {
+            potion|=world.content.remedy(stock.item).is_some_and(|remedy|matches!(remedy.kind,a2_content::RemedyKind::QuickDraught|a2_content::RemedyKind::SlowDraught));
+            meal|=world.content.items[stock.item.index()].kind==ItemKind::Food;
+            weapon|=world.content.items[stock.item.index()].kind==ItemKind::Weapon;
+        }
+        let days=(from/a2_base::time::MINUTES_PER_DAY..end.div_ceil(a2_base::time::MINUTES_PER_DAY)).filter(|elapsed|{
+            let finish=(elapsed+1)*a2_base::time::MINUTES_PER_DAY;
+            opened.at.0<finish.min(end)
+        }).count();
+        towns.push(json!({"town":town.location.0,"open_days":days,"missing_potion":!potion,"missing_meal":!meal,"missing_weapon":!weapon,"days_without_any_required_good":if potion&&meal&&weapon {0}else{days}}));
+    }
+    let Some(maximum)=towns.iter().filter_map(|town|town["days_without_any_required_good"].as_i64()).max() else {
+        return missing(ECONOMY,ECONOMY_ROWS[19],day,"no open authored town was observed in the window");
+    };
+    let mut row=count(ECONOMY,ECONOMY_ROWS[19],day,maximum);
+    row["details"]=json!({"from_minute":from,"through_minute":end,"aggregation":"most days missing any required good in one town","per_town":towns,"shelf_contract":"authored quantities are unlimited; no dynamic shop stock state","plain_goods":"ordinary authored shelf weapon or meal, and quick or slow healing draught"});row
+}
+
+pub(super) fn observe(context: &super::balance_markers::Context<'_>) -> Result<Vec<Value>> {
+    let mut output=Vec::new();
+    for day in [7,14,30] {
+        let mut economy:Vec<_>=ECONOMY_ROWS.iter().map(|marker|missing(ECONOMY,marker,day,"requested day snapshot is unavailable")).collect();
+        let mut trades:Vec<_>=TRADE_ROWS.iter().map(|marker|missing(TRADES,marker,day,"requested day snapshot is unavailable")).collect();
+        let Some(world)=context.day(day) else {economy.remove(6);output.extend(economy);output.extend(trades);continue;};
+        let living:Vec<_>=world.players.iter().filter(|player|player.is_alive()).collect();
+        let level=match day {7=>8,14=>13,_=>17};
+        let front:Vec<_>=living.iter().copied().filter(|player|player.body.level>=level).collect();
+        let mut purses:Vec<_>=living.iter().map(|player|(player.wallet,player.id)).collect();
+        purses.sort_by_key(|(wallet,id)|(std::cmp::Reverse(*wallet),*id));
+        let richest=purses.len().div_ceil(10);
+        economy[1]=fraction(ECONOMY,ECONOMY_ROWS[1],day,purses.iter().take(richest).map(|(wallet,_)|i64::from(*wallet)).sum(),purses.iter().map(|(wallet,_)|i64::from(*wallet)).sum());
+        economy[1]["details"]=json!({"people":richest,"cohort":"living personal purses; band purses and dead estates excluded"});
+        let held=world.ledger_holdings();
+        economy[2]=fraction(ECONOMY,ECONOMY_ROWS[2],day,i64::try_from(held.estates_col)?,i64::try_from(held.col)?);
+        if let Some(initial)=context.day(0) {
+            let better=front.iter().filter(|player|better_weapon(world,initial,player)).count();
+            economy[4]=fraction(ECONOMY,ECONOMY_ROWS[4],day,better as i64,front.len() as i64);
+            economy[4]["details"]=json!({"stage_level":level,"comparison":"working equipped weapon's attack plus authored per-plus power and crafting quality versus that player's equipped initial weapon"});
+            let bought:BTreeSet<_>=world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="buy").filter_map(|event|event.item).collect();
+            let armor=front.iter().filter(|player|player.armor.is_some_and(|item|initial.players[player.id.index()].armor!=Some(item)&&(world.items[item.index()].maker.is_some()||bought.contains(&item)))).count();
+            economy[5]=fraction(ECONOMY,ECONOMY_ROWS[5],day,armor as i64,front.len() as i64);
+        } else {economy[4]=missing(ECONOMY,ECONOMY_ROWS[4],day,"initial equipment snapshot unavailable");economy[5]=missing(ECONOMY,ECONOMY_ROWS[5],day,"initial equipment snapshot unavailable");}
+        let player_upgrades=world.chronicle.iter().filter(|event|event.value>0&&world.content.chronicle_kinds[event.kind.index()].name=="upgrade").count() as i64;
+        let npc_upgrades=world.chronicle.iter().filter(|event|event.value>0&&world.content.chronicle_kinds[event.kind.index()].name=="npc-upgrade").count() as i64;
+        economy[8]=fraction(ECONOMY,ECONOMY_ROWS[8],day,player_upgrades,player_upgrades+npc_upgrades);
+        economy[11]=fish(world,day);
+        for (index,reason) in [
+            (7,"first affordability of the next upgrade is not captured; day marks cannot establish exact purchasable service/material state"),
+            (9,"ordinary graded goods and parts have no complete make-to-use provenance or timestamps; notable lots cover only a subset"),
+            (10,"ordinary consumed meals do not retain their maker; lot ancestry is partial"),
+            (12,"full-time work cohorts and all per-player income/spending transactions are not captured"),
+            (14,"travel-start passive records lack the carried potion inventory and field/front membership at departure"),
+            (15,"field-day net cash and contemporaneous bed/board costs are not captured per actor"),
+            (16,"no complete field-day earnings or authored next-boss equipment requirement package is recorded"),
+        ] {economy[index]=missing(ECONOMY,ECONOMY_ROWS[index],day,reason);}
+        economy[13]=poorest_day(world,context.events,context.trace_from_minute,context.passive_gate_records,day);
+        weekly(context,world,day,&mut economy)?;
+        prices(world,day,&mut economy);
+        economy[19]=shop_absence(world,day);
+        let mut practitioners=Vec::new();
+        for name in SKILLS {
+            let count=world.content.runtime.skill(name).map(|skill|living.iter().filter(|player|has_skill(world,player,skill)).count());
+            practitioners.push(json!({"trade":name.name(),"numerator":count,"denominator":living.len(),"value_milli":count.filter(|_|!living.is_empty()).map(|count|a2_base::fixed::mul_div(count as i64,1000,living.len() as i64))}));
+        }
+        if practitioners.iter().all(|row|!row["numerator"].is_null()) {
+            let minimum=practitioners.iter().filter_map(|row|row["numerator"].as_i64()).min().unwrap();
+            trades[0]=fraction(TRADES,TRADE_ROWS[0],day,minimum,living.len() as i64);
+        } else {trades[0]=missing(TRADES,TRADE_ROWS[0],day,"one or more of the eight trade skills are absent from the saved pack");}
+        trades[0]["details"]=json!({"aggregation":"least represented trade","per_trade":practitioners,"cohort":"living with skill slotted or corresponding career adopted"});
+        let hours:i64=world.waters.iter().map(|water|i64::from(water.tally.hours)).sum();
+        let empty:i64=world.waters.iter().map(|water|i64::from(water.tally.empty)).sum();
+        trades[2]=fraction(TRADES,TRADE_ROWS[2],day,empty,hours);
+        let made:i64=world.players.iter().flat_map(|player|player.making.works.made.iter()).flat_map(|grades|grades.iter()).map(|count|i64::from(*count)).sum();
+        let better:i64=world.players.iter().flat_map(|player|player.making.works.made.iter()).flat_map(|grades|grades.iter().skip(usize::from(a2_content::making::PLAIN))).map(|count|i64::from(*count)).sum();
+        let superb:i64=world.players.iter().flat_map(|player|player.making.works.made.iter()).map(|grades|i64::from(grades[4])).sum();
+        trades[3]=fraction(TRADES,TRADE_ROWS[3],day,better,made);
+        trades[4]=count(TRADES,TRADE_ROWS[4],day,superb);
+        let repairs:Vec<_>=world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="repair").collect();
+        trades[6]=fraction(TRADES,TRADE_ROWS[6],day,repairs.iter().filter(|event|event.value==a2_sim::world::MENDED_BY_HAND).count() as i64,repairs.len() as i64);
+        for (index,reason) in [
+            (1,"trade-specific working-time cohort and waiting-for-custom attribution are not recorded; generic episode time cannot distinguish main trade work"),
+            (5,"parts consumed in recipes retain neither their maker nor a transfer-to-another-maker receipt"),
+            (7,"ordinary graded sales do not retain maker attribution; fulfilled commissions and unique sales cover only part of maker clientele"),
+            (8,"trade adoption and abandonment across skill slots and careers have no complete shared lifecycle record"),
+        ] {trades[index]=missing(TRADES,TRADE_ROWS[index],day,reason);}
+        economy.remove(6); output.extend(economy); output.extend(trades);
+    }
+    for floor in [1,2,3] {
+        let mut row=missing(ECONOMY,ECONOMY_ROWS[6],0,"floor has not cleared");
+        row.as_object_mut().unwrap().remove("day");row["floor"]=json!(floor);
+        if let Some(clear)=context.saved.floors.iter().find(|clear|clear.floor==floor) {
+            let world=&clear.world;
+            let event=world.chronicle.iter().rev().find(|event|event.time==clear.time&&world.content.chronicle_kinds[event.kind.index()].name=="boss-cleared");
+            if let Some(event)=event {
+                let attempt=event.reasons.iter().filter_map(|reason|match &reason.reference {a2_protocol::ReasonRef::Event(id)=>world.chronicle.get(id.index()),_=>None}).find(|event|world.content.chronicle_kinds[event.kind.index()].name=="boss-attempt");
+                let Some(attempt)=attempt else {row["reason"]=json!("clear receipt has no causal boss-attempt participant record");output.push(row);continue;};
+                let pluses:Vec<_>=attempt.actors.iter().filter_map(|id|world.players[id.index()].weapon.map(|item|i64::from(world.items[item.index()].plus))).collect();
+                if pluses.len()==attempt.actors.len()&&!pluses.is_empty() {
+                    let median=statistics::median(&pluses).unwrap();
+                    row=json!({"section":ECONOMY,"marker":ECONOMY_ROWS[6],"floor":floor,"status":"observed","numerator":median,"denominator":1,"value_milli":median*1000,"details":{"clear_minute":clear.time.0,"participants":attempt.actors.iter().map(|id|id.0).collect::<Vec<_>>(),"weapon_pluses":pluses,"includes_raiders_killed_in_the_clear":true}});
+                } else {row["reason"]=json!("clear participants lack a complete equipped-weapon observation");}
+            } else {row["reason"]=json!("clear snapshot has no matching boss-clear participant receipt");}
+        }
+        output.push(row);
+    }
+    Ok(output)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn world() -> World {
+        let mut content=crate::test_support::content().clone();
+        content.population.count=10;content.population.cast=false;
+        World::new(&content,&a2_battle::BattlePack::default(),1)
+    }
+    fn meal(world: &World, player: PlayerId, time: u32) -> TuningEvent {
+        let item=world.content.items.iter().find(|item|item.kind==ItemKind::Food).unwrap().id;
+        TuningEvent::Consumed {time:a2_base::SimTime(time),player,item,grade:2,hp_change:0,fatigue_change:0,stress_change:0,
+            conditions:Vec::new(),lots:Vec::new(),conditions_before:Vec::new(),conditions_after:Vec::new()}
+    }
+    #[test]
+    fn the_poorest_person_needs_both_an_actual_bed_night_and_a_meal_in_the_day() {
+        let mut world=world();world.time=a2_base::SimTime(10080);
+        world.players[0].wallet=0;world.players[1].wallet=0;
+        let location=world.players[0].body.location;
+        let sleep=TuningEvent::Slept {time:a2_base::SimTime(9000),player:PlayerId(0),location,bed:true};
+        let wrong_person=vec![sleep.clone(),meal(&world,PlayerId(1),9100)];
+        assert_eq!(poorest_day(&world,Some(&wrong_person),Some(0),true,7)["numerator"],0);
+        let correct=vec![sleep.clone(),meal(&world,PlayerId(0),9100)];
+        let row=poorest_day(&world,Some(&correct),Some(0),true,7);
+        assert_eq!(row["numerator"],1);assert_eq!(row["denominator"],1);
+        assert_eq!(row["details"]["people"],json!([0]),"wallet ties end in ascending player ID");
+        let yesterday=vec![sleep,meal(&world,PlayerId(0),8640)];
+        assert_eq!(poorest_day(&world,Some(&yesterday),Some(0),true,7)["numerator"],0);
+    }
+    #[test]
+    fn sleep_capture_distinguishes_observed_no_sleep_from_legacy_or_partial_trace() {
+        let mut world=world();world.time=a2_base::SimTime(10080);
+        let observed=poorest_day(&world,Some(&[]),Some(0),true,7);
+        assert_eq!(observed["status"],"observed");assert_eq!(observed["numerator"],0);
+        for (from,captured) in [(Some(0),false),(Some(9000),true),(None,true)] {
+            assert_eq!(poorest_day(&world,Some(&[]),from,captured,7)["status"],"unobserved");
+        }
+    }
+    #[test]
+    fn equipment_upgrade_requires_stronger_working_equipment_than_the_actual_start() {
+        let initial=world();let mut now=initial.clone();let id=now.players[0].weapon.unwrap();
+        assert!(!better_weapon(&now,&initial,&now.players[0]));
+        now.items[id.index()].plus=1;
+        assert!(better_weapon(&now,&initial,&now.players[0]));
+        now.items[id.index()].durability=0;
+        assert!(!better_weapon(&now,&initial,&now.players[0]));
+        now.players[0].weapon=None;
+        assert!(!better_weapon(&now,&initial,&now.players[0]));
+    }
+    #[test]
+    fn payments_count_completed_obligations_once_and_goods_value_excludes_direct_gifts() {
+        use a2_protocol::{Bundle,Window};
+        use a2_sim::state::{CPhase,Commitment,Obligation};
+        let mut before=world();let at=before.players[0].body.location;
+        let window=Window {start:a2_base::SimTime(0),end:a2_base::SimTime(1440)};
+        let make=|id,proposal,duty|Commitment {id:CommitmentId(id),created:a2_base::SimTime(0),created_by:PlayerId(0),recipient:PlayerId(1),proposal,window:window.clone(),location:Some(at),obligations:vec![Obligation {who:PlayerId(0),duty,status:OStatus::Pending}],phase:CPhase::Open,via:None,receipt:None};
+        before.standing.commitments.push(make(0,Proposal::Pay {amount:50,at,window:window.clone()},Duty::Pay(50)));
+        let give=Bundle {goods:vec![Good::Col {amount:60}]};
+        let want=Bundle {goods:vec![Good::Item {item:before.players[1].weapon.unwrap()}]};
+        before.standing.commitments.push(make(1,Proposal::Exchange {give:give.clone(),want,at,window:window.clone()},Duty::Give(give)));
+        let mut after=before.clone();
+        assert_eq!(payment_delta(&after,&before),(0,0),"pending promises are not income");
+        for commitment in &mut after.standing.commitments {commitment.obligations[0].status=OStatus::Met;}
+        assert_eq!(payment_delta(&after,&before),(2,60));
+        assert_eq!(payment_delta(&after,&after),(0,0),"old completed payments are not counted again");
+    }
+    #[test]
+    fn an_observed_share_keeps_counts_and_exact_marker_identity() {
+        let row=fraction(ECONOMY,ECONOMY_ROWS[4],7,3,5);
+        assert_eq!(row["status"],"observed");assert_eq!(row["numerator"],3);
+        assert_eq!(row["denominator"],5);assert_eq!(row["value_milli"],600);
+        assert_eq!(row["marker"],ECONOMY_ROWS[4]);assert_eq!(row["day"],7);
+    }
+    #[test]
+    fn an_empty_cohort_is_unobserved_and_never_an_observed_zero() {
+        let row=fraction(TRADES,TRADE_ROWS[2],14,0,0);
+        assert_eq!(row["status"],"unobserved");assert!(row["value_milli"].is_null());
+        assert_eq!(row["reason"],"zero denominator");assert_eq!(row["denominator"],0);
+    }
+    #[test]
+    fn absent_provenance_retains_the_reason_instead_of_inventing_a_count() {
+        let row=missing(ECONOMY,ECONOMY_ROWS[10],30,"ordinary meals lack a maker");
+        assert!(row["numerator"].is_null());assert!(row["denominator"].is_null());
+        assert_eq!(row["status"],"unobserved");assert_eq!(row["reason"],"ordinary meals lack a maker");
+    }
+}

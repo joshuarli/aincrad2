@@ -6,7 +6,7 @@ use serde_json::{Value,json};
 use std::fs::{File,OpenOptions};
 use std::io::{Read,Seek,Write};
 
-const FORMAT:u32=1;
+const FORMAT:u32=2;
 const FILE:&str="tuning.bin";
 
 #[derive(Clone,Debug,Serialize,Deserialize)]
@@ -69,6 +69,10 @@ pub(super) struct Evidence {
     pub events:Vec<TuningEvent>,
     pub progression:Value,
 }
+impl Evidence {
+    pub(super) fn from_minute(&self)->u32 {self.header.initial_minute}
+    pub(super) fn passive_gate_records(&self)->bool {self.header.format==2}
+}
 fn frame(file:&mut File)->Result<Option<Frame>> {
     let mut length=[0;4];if file.read(&mut length[..1])?==0 {return Ok(None);}
     file.read_exact(&mut length[1..])?;let length=u32::from_le_bytes(length);
@@ -80,17 +84,13 @@ fn frame(file:&mut File)->Result<Option<Frame>> {
     Ok(Some(postcard::from_bytes(&bytes)?))
 }
 fn event_minute(event:&TuningEvent)->u32 {
-    match event {
-        TuningEvent::SkillGain {time,..}|TuningEvent::SkillSlotChanged {time,..}|TuningEvent::SkillLost {time,..}|TuningEvent::XpGain {time,..}|TuningEvent::Encounter {time,..}|TuningEvent::Consumed {time,..}=>time.0,
-        TuningEvent::EpisodeStarted {observed_from,..}=>observed_from.0,
-        TuningEvent::Episode {end,..}=>end.0,
-    }
+    event.time().0
 }
 pub(super) fn read(saved:&SavedRun)->Result<Option<Evidence>> {
     let path=saved.root.join(FILE);if !path.exists() {return Ok(None);}
     let mut file=File::open(&path)?;
     let Some(Frame::Header(header))=frame(&mut file)? else {return Err("tuning evidence has no header".into());};
-    if header.format!=FORMAT||header.seed!=saved.meta.seed||header.code!=saved.meta.code||header.content!=saved.world.content_fp||header.battle!=saved.world.battle_fp||header.players.len()!=saved.world.players.len() {
+    if !matches!(header.format,1|2)||header.seed!=saved.meta.seed||header.code!=saved.meta.code||header.content!=saved.world.content_fp||header.battle!=saved.world.battle_fp||header.players.len()!=saved.world.players.len() {
         return Err("tuning evidence identity differs from saved run".into());
     }
     for (index,player) in header.players.iter().enumerate() {

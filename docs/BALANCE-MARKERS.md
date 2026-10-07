@@ -136,7 +136,7 @@ nobody used.
 | **Of those, fit to fight (above 80% health, no serious wound, nerve not in its two worst levels, a working weapon)** | at least 70% | at least 70% | at least 70% |
 | Their median level | 9–11 | 14–16 | 18–20 |
 | **Raiders killed in the clear** | at most a tenth | at most a tenth | at most a tenth |
-| **Its survivors who meet the next boss's ask within five days** | n/a | at least 60% | at least 60% |
+| **Survivors of the previous floor's clear who meet this floor's ask within five days of that clear** | n/a | at least 60% | at least 60% |
 | New qualifiers in the week before the clear, against front deaths in it | at least 3 to 1 | at least 2 to 1 | at least 2 to 1 |
 
 Across twenty seeds, at least five see a failed boss attempt on some floor and at most
@@ -146,6 +146,11 @@ time are the players' to work out and are not marked; only what their choice cos
 and what it left standing is. By day 30
 at least 40% of the living meet the first floor's ask: the middle has followed the
 front, at a distance, and the floors it left are lived on.
+
+The survivor row follows the previous clear: Floor 2 measures Floor 1's surviving
+raiders reaching level 13 within five days of the Floor 1 clear; Floor 3 measures
+Floor 2's surviving raiders reaching level 17 within five days of the Floor 2 clear.
+The owner clarified this on 2026-10-07; Floor 1 has no previous clear.
 
 ## The way to the boss
 
@@ -368,7 +373,7 @@ The boss asks are levels 8, 13 and 17.
 | Level of the highest tenth | 8–10 | 12–15 | 16–20 |
 | Front's median level above everyone's median | at most 7 | at most 9 | at most 11 |
 | Experience earned in fights at or above the fighter's own level | at least 55% | at least 60% | at least 60% |
-| **Rank II or above in any skill** | about 2% | 5–10% | 15–25% |
+| **Rank II or above in any skill** | 1–3% | 5–10% | 15–25% |
 | Rank III or above | none | at most 1% | 2–6% |
 | **Rank V** | none | none | at most 3 people |
 | Skill gained from work whose result somebody used | at least 60% | at least 70% | at least 75% |
@@ -376,6 +381,9 @@ The boss asks are levels 8, 13 and 17.
 
 The lowest tenth has a floor because a person left at level 1 for a month has been
 abandoned by the world, not by their own caution.
+
+The owner set the day-seven rank-II gate's range to 1–3% on 2026-10-07. Its
+denominator is the living population at that checkpoint, as for other day shares.
 
 ## Trades
 
@@ -469,4 +477,3 @@ Not balance, but nothing above can be read without it.
 | Turns the world refused | at most 1% | at most 1% | at most 1% |
 | Living people at their belief limit | at most 5% | at most 5% | at most 5% |
 | People in sustained waiting that health flags | at most 1% | at most 0.5% | at most 0.5% |
-

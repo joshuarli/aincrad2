@@ -45,15 +45,61 @@ and `canonical_target_people: 20`; `target_people` scales the 2% reference to th
 saved initial population, rounded down for a fractional person. This reference
 does not set an acceptance tolerance or make a diagnostic population canonical.
 Clear coverage and target labels alone do not establish a sound clear or marker
-acceptance. Population, front, route, economy, cohesion and cost markers without
-a reader remain unread. See [the balance contract](TUNING-DESIGN.md#1-balance-contract).
+acceptance. See [the balance contract](TUNING-DESIGN.md#1-balance-contract).
+
+Health report **format 2** adds `balance` to each seed and the batch, while retaining
+the earlier observations and error coverage. Its registry prints every gate and
+watch row in [Balance markers](BALANCE-MARKERS.md), in authored table order, at days
+7/14/30 or floor clears 1/2/3. Each seed row names its section, marker, checkpoint,
+gate/watch `class`, normative `band`, integer `numerator`, `denominator` and
+`value_milli`, observation `status` and band `review`. Shares use 1,000 milli-units
+per whole; counts, ratios, levels and elapsed days use 1,000 milli-units per unit.
+The actual `observed_minute`, `early_completed` flag and `caption` label an early
+completed campaign's final state when it substitutes for a later day. A stall or
+truncation never supplies that substitute.
+
+An implemented reader with missing run evidence reports `status: unobserved`, a
+null value and a reason. A missing reader reports `implementation: pending`;
+failed or missing runs report `implementation: not-evaluated`. Missing gate
+readers make `gate_reader_coverage_complete` false. Unknown markers, duplicate
+rows, malformed values and invalid checkpoints fail the saved observation.
+No unavailable gate is counted as met. A sampled route timestamp whose bounds
+straddle its deadline has `review.status: uncertain`. A nonapplicable `n/a` column
+has `review.status: not-required`. Watch bands requiring an unsupported comparison
+retain the band and report `review.status: unsupported`. Material-price spread
+checks each seed's minimum and maximum, rather than treating a scalar maximum as
+proof that every material meets both bounds.
+
+Batch rows show `median_milli` among observed seed readings, their values and
+observed/unobserved requested counts, plus met/miss/uncertain counts.
+Per-row `seed_readings` retain the original numerators, denominators, values and
+absence reasons; a median has no invented pooled numerator or denominator. Failed,
+invalid, pending and missing requested runs remain in the unobserved count and
+`non_met_requested_seeds`. An unknown requested seed set retains null requested
+counts. Per-material band comparisons remain per seed; the batch scalar median
+cannot establish both material bounds. The report labels its purpose as a B0
+baseline and evaluates no stage acceptance. Three seeds smoke-test the readers
+and judge no stage. Older runs lacking daily checkpoints or the required passive
+records retain explicit evidence gaps.
+
+`health` loads existing verified daily checkpoints from day 0 through the lesser
+of day 30 and the observed horizon, reusing its verified passive trace. This may
+retain several gigabytes for a 1,000-player seed; seeds are assembled sequentially.
+An exact daily checkpoint takes precedence over a final world at the same minute:
+the checkpoint precedes terminal cleanup, which can void pending promises and
+close commitments without moving the clock. This preserves the same day-prefix
+reading at shorter and longer caps. The final world is a fallback when no exact
+checkpoint exists, or when an early completed campaign supplies a later day.
+Health performs no replay. Present but corrupt checkpoints fail verification.
 
 New `run`, `world`, batch and matrix artifacts contain `tuning.bin`, a passive
 event stream with a separate format version, checked frames and a final record
 bound to the run's code, pack identities, seed and outcome hash. It captures all
 resolved encounters, including ones omitted from retained fight histories, plus
 learning, skill-slot resets, authored skill losses with causal receipts, observed
-activity starts/ends and consumed effects.
+activity starts/ends and consumed effects. Trace format 2 also certifies passive
+service-use, actual sleep location, waiting and decision capture; legacy format 1
+does not certify that these records exhaustively cover a window.
 Daily drains bound the simulation's transient buffer. This adds no causal state
 or snapshot/protocol change. Existing directories remain readable and label
 missing trace measurements as unavailable. The external text client currently
@@ -206,7 +252,9 @@ executable cannot reproduce to the stored hash.
 `snapshots/dNNN.bin`, and never replays: `--at 0` reads the initial state and
 `--at 7` reads minute 10,080. The tool prints the actual calendar day, clock
 and simulation minute. These boundaries are 18:00, not the calendar midnight
-that `d7` means to commands taking a time. Only retained weekly boundaries are available. A missing boundary, a day beyond the
+that `d7` means to commands taking a time. New saved native and text-client runs
+retain exact daily boundaries; older runs may retain only weekly boundaries.
+A missing boundary, a day beyond the
 recorded end, or a snapshot with the wrong time, seed, population or input
 prefix is an error; another stored moment is never substituted.
 
@@ -217,7 +265,7 @@ players, day cap, end reason, final hash, elapsed time, optional profile, and `f
 floor completed, in the order they fell, with its number, its boss, the minute
 and day the boss fell and the hash of the world stored for that minute),
 `content.pack`, `battle.pack`, `battle-text.pack`, `snapshots/` (`d000.bin` and
-retained weekly `dNNN.bin` boundaries, then `final.bin`, and `floor-NN.bin` for
+retained daily `dNNN.bin` boundaries, then `final.bin`, and `floor-NN.bin` for
 each completed floor), `inputs.log` (the external players' turns; empty for an all-heuristic
 run), `chronicle.bin`, `fights.bin` (kept fights, boss attempts among them),
 `propagation.bin`, optional `decisions.bin` (choice scores requested with

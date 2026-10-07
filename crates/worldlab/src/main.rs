@@ -10,6 +10,14 @@ mod health;
 mod matrix;
 mod tuning;
 mod progression_health;
+mod stage_health;
+mod balance_markers;
+mod marker_life;
+mod marker_catalogue;
+mod marker_economy;
+mod marker_combat;
+mod marker_knowledge;
+mod marker_mind;
 mod subsystem_health;
 mod anomalies;
 
@@ -528,7 +536,7 @@ fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&B
         // Saved runs validate before reporting a completed day or publishing a checkpoint.
         if options.output.is_some() {unmeasured(||world.validate_invariants().map_err(|error|format!("day {day}: {error}")))?;}
         peak=peak.max(state_bytes(&world));
-        if storage::weekly_snapshot_due(day,&world) {if let Some(root)=&options.output {unmeasured(|| storage::write_checkpoint(&root.join(format!("snapshots/d{day:03}.bin")),&mut world))?;}}
+        if storage::daily_snapshot_due(day,&world) {if let Some(root)=&options.output {unmeasured(|| storage::write_checkpoint(&root.join(format!("snapshots/d{day:03}.bin")),&mut world))?;}}
         if let Some(weekly)=&mut weekly {unmeasured(|| weekly.sample_if_due(&world))?;}
         if let Some(tuning)=&mut tuning {unmeasured(|| tuning.sample(&mut world))?;}
         if progress {unmeasured(|| eprintln!("Day {day}/{}{}",options.day_cap,if world.ended.is_some() {" — simulation ended"} else {" complete"}));}
@@ -1034,7 +1042,7 @@ fn advance_play(world:&mut World,until:SimTime,root:Option<&Path>,mut weekly:Opt
         let boundary=day.checked_mul(a2_base::time::MINUTES_PER_DAY).ok_or("saved day exceeds simulation time range")?;
         world.run_until(SimTime(boundary.min(until.0)));*peak=(*peak).max(state_bytes(world));
         if let Some(weekly)=&mut weekly {weekly.sample_if_due(world)?;}
-        if storage::weekly_snapshot_due(day,world) {if let Some(root)=root {storage::write_checkpoint(&root.join(format!("snapshots/d{day:03}.bin")),world)?;}}
+        if storage::daily_snapshot_due(day,world) {if let Some(root)=root {storage::write_checkpoint(&root.join(format!("snapshots/d{day:03}.bin")),world)?;}}
         if world.pending_decision().is_some()||world.ended.is_some()||world.time>=until {return Ok(());}
     }
 }

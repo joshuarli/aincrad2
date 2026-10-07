@@ -1,0 +1,11 @@
+// Can stronger local relief keep dangerous nerve states temporary while retaining their sources and consequences?
+patch nerve "rules" {
+    comfort-eases 6
+    bath-share 750
+    confide-eases 36
+    quiet-eases 30
+    camp-eases 12
+}
+patch leisure "rules" {
+    weather clear-eases=4 rain-indoors=300 fog-danger=500
+}

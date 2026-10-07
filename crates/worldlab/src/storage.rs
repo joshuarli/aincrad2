@@ -299,6 +299,11 @@ pub fn weekly_snapshot_due(day: u32, world: &World) -> bool {
     day % 7 == 0 && day.checked_mul(a2_base::time::MINUTES_PER_DAY)==Some(world.time.0) && world.ended.is_none()
 }
 
+/// Persist exact day boundaries for saved observation; partial days use the final state.
+pub fn daily_snapshot_due(day:u32,world:&World)->bool {
+    day>0&&day.checked_mul(a2_base::time::MINUTES_PER_DAY)==Some(world.time.0)&&world.ended.is_none()
+}
+
 /// The exact day boundary a run stored, without advancing or replaying it. Day numbers
 /// are snapshot suffixes: the initial state is 0, and day 1 is minute 1440.
 pub fn saved_day(run:&SavedRun,day:u32)->Result<World> {
@@ -365,6 +370,23 @@ pub fn code_identity() -> Result<String> {
 #[cfg(test)]
 mod snapshot_tests {
     use super::*;
+
+    #[test]
+    fn daily_checkpoints_preserve_state_and_require_an_exact_live_boundary() {
+        let content=Content::empty("daily checkpoint");let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        assert!(!daily_snapshot_due(0,&world));
+        for day in [1,2,7,14,30] {
+            world.time=SimTime(day*1440);
+            assert!(daily_snapshot_due(day,&world));assert!(!daily_snapshot_due(day+1,&world));
+        }
+        let root=std::env::temp_dir().join(format!("a2-daily-checkpoint-{}",std::process::id()));fs::create_dir_all(&root).unwrap();
+        let before=world.hash();write_checkpoint(&root.join("d030.bin"),&mut world).unwrap();
+        assert_eq!(world.hash(),before);
+        assert_eq!(restore_snapshot(&content,&world.battle,&root.join("d030.bin"),&world.chronicle).unwrap().hash(),before);
+        world.time=SimTime(30*1440-1);assert!(!daily_snapshot_due(30,&world));
+        world.time=SimTime(30*1440);world.ended=Some(a2_sim::state::EndReason::AllDead);assert!(!daily_snapshot_due(30,&world));
+        assert!(!daily_snapshot_due(u32::MAX,&world));fs::remove_dir_all(root).unwrap();
+    }
 
     fn day_fixture(name:&str)->SavedRun {
         let root=std::env::temp_dir().join(format!("a2-saved-day-{name}-{}",std::process::id()));

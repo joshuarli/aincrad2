@@ -32,6 +32,9 @@ struct BossMilestones {
     first_room_known:Option<Milestone>,
     first_eligible_room_known:Option<Milestone>,
     first_eligible_route:Option<Milestone>,
+    first_usable_route:Option<Milestone>,
+    first_half_front_route:Option<Milestone>,
+    route_samples:Vec<RouteSample>,
     first_discovery:Option<Milestone>,
     first_raid_call:Option<Milestone>,
 }
@@ -39,9 +42,13 @@ struct BossMilestones {
 #[derive(Default)]
 struct Candidates {
     eligible:Vec<PlayerId>,on_floor:Vec<PlayerId>,known:Vec<PlayerId>,eligible_known:Vec<PlayerId>,route:Vec<PlayerId>,
+    usable:Vec<PlayerId>,front:usize,front_route:Vec<PlayerId>,
 }
 
-/// Only first occurrences are kept; daily sampling retains no world snapshots.
+#[derive(Clone,Debug,Serialize,Deserialize)]
+struct RouteSample {from_minute:u32,to_minute:u32,front:usize,front_route:usize}
+
+/// First occurrences and route diffusion counts are passive samples, with no world snapshots.
 #[derive(Clone,Debug,Serialize,Deserialize)]
 pub(super) struct Recorder {
     initial_minute:u32,
@@ -56,7 +63,7 @@ impl Recorder {
             let floor=world.content.runtime.floor_of(boss.location);
             (floor>0&&!world.content.is_retired(boss.id)).then_some(BossMilestones {boss:boss.id,floor,room:boss.location,required_level:boss.raid_min_level,
                 opened_minute:None,cleared_minute:None,first_any_eligible:None,first_on_floor_eligible:None,first_room_known:None,
-                first_eligible_room_known:None,first_eligible_route:None,first_discovery:None,first_raid_call:None})
+                first_eligible_room_known:None,first_eligible_route:None,first_usable_route:None,first_half_front_route:None,route_samples:Vec::new(),first_discovery:None,first_raid_call:None})
         }).collect();
         let location_floors=world.content.locations.iter().map(|location|world.content.runtime.floor_of(location.id)).collect();
         let mut recorder=Self {initial_minute:world.time.0,sampled_through_minute:world.time.0,chronicle_cursor:0,location_floors,bosses};
@@ -106,31 +113,43 @@ impl Recorder {
                 let qualifies=u16::from(player.body.level)>=boss.required_level;
                 let here=world.content.runtime.floor_of(player.body.location)==boss.floor;
                 if qualifies {if boss.first_any_eligible.is_none() {found.eligible.push(player.id);}if here&&boss.first_on_floor_eligible.is_none() {found.on_floor.push(player.id);}}
-                if boss.first_room_known.is_some()&&(!qualifies||!here||boss.first_eligible_route.is_some()&&boss.first_eligible_room_known.is_some()) {continue;}
+                if boss.opened_minute.is_none() {continue;}
+                if qualifies {found.front+=1;}
                 let view=observed.get_or_insert_with(||world.observe(player.id));
                 if knows_room(view,&world.content,boss.room) {if boss.first_room_known.is_none() {found.known.push(player.id);}if qualifies&&here&&boss.first_eligible_room_known.is_none() {found.eligible_known.push(player.id);}}
-                if qualifies&&here&&boss.first_eligible_route.is_none()&&a2_sim::agent::travel_minutes(view,&world.content,boss.room).is_some() {found.route.push(player.id);}
+                if a2_sim::agent::travel_minutes(view,&world.content,boss.room).is_some() {
+                    if boss.first_usable_route.is_none() {found.usable.push(player.id);}
+                    if qualifies {found.front_route.push(player.id);if here&&boss.first_eligible_route.is_none() {found.route.push(player.id);}}
+                }
             }
         }
         for (boss,found) in self.bosses.iter_mut().zip(candidates) {
             for (slot,actors) in [(&mut boss.first_any_eligible,found.eligible),(&mut boss.first_on_floor_eligible,found.on_floor),(&mut boss.first_room_known,found.known),
-                (&mut boss.first_eligible_room_known,found.eligible_known),(&mut boss.first_eligible_route,found.route)] {
+                (&mut boss.first_eligible_room_known,found.eligible_known),(&mut boss.first_eligible_route,found.route),(&mut boss.first_usable_route,found.usable)] {
                 if slot.is_none()&&!actors.is_empty() {*slot=Some(Milestone::sampled(from,to,actors));}
+            }
+            if boss.opened_minute.is_some()&&boss.cleared_minute.is_none_or(|clear|clear>=to) {
+                boss.route_samples.push(RouteSample {from_minute:from,to_minute:to,front:found.front,front_route:found.front_route.len()});
+                if boss.first_half_front_route.is_none()&&found.front>0&&found.front_route.len()*2>=found.front {
+                    boss.first_half_front_route=Some(Milestone::sampled(from,to,found.front_route));
+                }
             }
         }
         self.chronicle_cursor=world.chronicle.len();self.sampled_through_minute=to;
     }
 
     pub(super) fn report(&self)->Value {
-        json!({"format":1,"available":true,"initial_minute":self.initial_minute,"sampled_through_minute":self.sampled_through_minute,
+        json!({"format":2,"available":true,"initial_minute":self.initial_minute,"sampled_through_minute":self.sampled_through_minute,
             "observation":"first sampled qualifying state; bounds are previous sample through current sample, and transient states between samples may be missed; receipt milestones are exact",
             "criteria":{"eligibility":"living and level >= authored raid_min_level; no gear, readiness or willingness requirement",
                 "on_floor":"current location belongs to boss floor", "room_known":"subjective map, perception or confident location/route belief",
-                "route":"agent travel_minutes from own observation; subjective usable route from current location"},
+                "route":"agent travel_minutes from own observation; subjective usable route from current location",
+                "front_route":"all living people at or above this boss's authored level ask, wherever they currently stand"},
             "bosses":self.bosses.iter().map(|boss|json!({"boss_id":boss.boss,"floor":boss.floor,"room":boss.room,"required_level":boss.required_level,
                 "opened_minute":boss.opened_minute,"cleared_minute":boss.cleared_minute,"censored_at_minute":if boss.cleared_minute.is_none(){Some(self.sampled_through_minute)}else{None},
                 "first_any_eligible":boss.first_any_eligible,"first_on_floor_eligible":boss.first_on_floor_eligible,"first_room_known":boss.first_room_known,
                 "first_eligible_room_known":boss.first_eligible_room_known,"first_eligible_route":boss.first_eligible_route,
+                "first_usable_route":boss.first_usable_route,"first_half_front_route":boss.first_half_front_route,"route_samples":boss.route_samples,
                 "first_discovery":boss.first_discovery,"first_raid_call":boss.first_raid_call,
                 "eligible_to_discovery_delay":delay(boss.first_on_floor_eligible.as_ref(),boss.first_discovery.as_ref()),
                 "eligible_to_room_knowledge_delay":delay(boss.first_on_floor_eligible.as_ref(),boss.first_eligible_room_known.as_ref()),
@@ -263,6 +282,25 @@ mod tests {
         let recorder=Recorder::new(&world);let report=recorder.report();
         let row=report["bosses"].as_array().unwrap().iter().find(|row|row["boss_id"]==json!(boss.id)).unwrap();
         assert!(!row["first_on_floor_eligible"].is_null());assert!(row["first_eligible_route"].is_null());assert!(row["first_room_known"].is_null());
+    }
+
+    #[test]
+    fn route_diffusion_uses_living_qualifiers_and_records_uncertain_sample_bounds() {
+        let mut world=world();let boss=world.content.bosses[world.content.floors[0].boss.unwrap().index()].clone();
+        for player in &mut world.players {player.body.level=0;player.map=a2_sim::map::Map::default();player.beliefs.clear();}
+        world.players[0].body.location=boss.location;
+        for index in [1,2,3] {world.players[index].body.level=u8::try_from(boss.raid_min_level).unwrap();}
+        world.players[3].life=a2_sim::Life::Dead {at:SimTime::ZERO,event:EventId(0)};
+        let hash=world.hash();let mut recorder=Recorder::new(&world);assert_eq!(world.hash(),hash);
+        let report=recorder.report();let row=report["bosses"].as_array().unwrap().iter().find(|row|row["boss_id"]==json!(boss.id)).unwrap();
+        assert_eq!(row["first_usable_route"]["actors"],json!([0]));assert!(row["first_half_front_route"].is_null());
+        assert_eq!(row["route_samples"][0]["front"],2);assert_eq!(row["route_samples"][0]["front_route"],0);
+        world.time=SimTime(100);world.players[1].body.location=boss.location;
+        let hash=world.hash();recorder.sample(&world);assert_eq!(world.hash(),hash);
+        let report=recorder.report();let row=report["bosses"].as_array().unwrap().iter().find(|row|row["boss_id"]==json!(boss.id)).unwrap();
+        assert_eq!(row["first_half_front_route"]["actors"],json!([1]));
+        assert_eq!(row["first_half_front_route"]["from_minute"],0);assert_eq!(row["first_half_front_route"]["to_minute"],100);
+        assert_eq!(row["route_samples"][1]["front"],2);assert_eq!(row["route_samples"][1]["front_route"],1);
     }
 
     #[test]

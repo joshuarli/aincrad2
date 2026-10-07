@@ -1,0 +1,5 @@
+// Test whether recruits need more time to finish safe-place preparation before
+// standing ready. The meeting's six-hour window is preserved.
+patch commitment "raid-sign-up" {
+    grace-minutes 180
+}

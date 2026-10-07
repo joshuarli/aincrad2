@@ -1,0 +1,4 @@
+// Does reputational strain from repeated known failures dominate nerve damage and prevent reliable cooperation?
+patch renown "renown" {
+    failure-strain 5
+}

@@ -1,0 +1,109 @@
+{
+  "population": 1000,
+  "day_start_minutes": [
+    360,
+    1800,
+    3240,
+    4680,
+    6120,
+    7560,
+    9000
+  ],
+  "locations": [
+    {
+      "location": "West Field",
+      "spawn_pool": 10,
+      "respawn_per_hour": 15,
+      "max_random_groups_by_day3": 40,
+      "max_random_groups_by_day7": 80,
+      "nominal_daily_mean_monster_col_times_100": 28000,
+      "daily_max_monster_col": 800
+    },
+    {
+      "location": "Horunka Forest",
+      "spawn_pool": 6,
+      "respawn_per_hour": 10,
+      "max_random_groups_by_day3": 24,
+      "max_random_groups_by_day7": 48,
+      "nominal_daily_mean_monster_col_times_100": 54000,
+      "daily_max_monster_col": 1200
+    },
+    {
+      "location": "Hidden Hollow",
+      "spawn_pool": 2,
+      "respawn_per_hour": 1,
+      "max_random_groups_by_day3": 8,
+      "max_random_groups_by_day7": 16,
+      "nominal_daily_mean_monster_col_times_100": 37500,
+      "daily_max_monster_col": 500
+    },
+    {
+      "location": "East Hills",
+      "spawn_pool": 5,
+      "respawn_per_hour": 8,
+      "max_random_groups_by_day3": 20,
+      "max_random_groups_by_day7": 40,
+      "nominal_daily_mean_monster_col_times_100": 96000,
+      "daily_max_monster_col": 1400
+    },
+    {
+      "location": "Town Watch Beat",
+      "spawn_pool": 4,
+      "respawn_per_hour": 6,
+      "max_random_groups_by_day3": 16,
+      "max_random_groups_by_day7": 32,
+      "nominal_daily_mean_monster_col_times_100": 86250,
+      "daily_max_monster_col": 2000
+    },
+    {
+      "location": "Kobold Warrens",
+      "spawn_pool": 4,
+      "respawn_per_hour": 6,
+      "max_random_groups_by_day3": 16,
+      "max_random_groups_by_day7": 32,
+      "nominal_daily_mean_monster_col_times_100": 103500,
+      "daily_max_monster_col": 2400
+    },
+    {
+      "location": "Sunken Spider Den",
+      "spawn_pool": 4,
+      "respawn_per_hour": 6,
+      "max_random_groups_by_day3": 16,
+      "max_random_groups_by_day7": 32,
+      "nominal_daily_mean_monster_col_times_100": 120750,
+      "daily_max_monster_col": 2800
+    },
+    {
+      "location": "Burrow Depths",
+      "spawn_pool": 4,
+      "respawn_per_hour": 6,
+      "max_random_groups_by_day3": 16,
+      "max_random_groups_by_day7": 32,
+      "nominal_daily_mean_monster_col_times_100": 138000,
+      "daily_max_monster_col": 3200
+    }
+  ],
+  "groups_per_full_refill": 39,
+  "random_groups_upper_by_day3": 156,
+  "random_groups_upper_by_day7": 312,
+  "xp_per_level": 1000,
+  "xp_from_level1_to8": 7000,
+  "xp_for_60_qualifiers": 420000,
+  "party_xp_permille": [
+    1000,
+    750,
+    600,
+    500,
+    450,
+    400
+  ],
+  "nominal_monster_col_upper_day7": 114400,
+  "nominal_mean_monster_col_day7_times100": 5312000,
+  "random_pool_bound_excludes": [
+    "fixed guardroom lair, whose successful victory empties it once",
+    "boss fights",
+    "nonlethal practice bouts",
+    "failed lair retries"
+  ],
+  "assumptions": "All pools reachable and drained before each reset, normal XP/coin rates, no deaths/retreat/repeated actors when counting first-fight coverage. These are feasibility bounds, not forecasts."
+}
