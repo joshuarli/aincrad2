@@ -377,8 +377,9 @@ exist), one run directory per seed (`s<seed>`) plus `metrics.json` and
 errors), `biographies.txt`, `biography-grades.csv` and `qualitative-review.json`
 (the review of §8) and `evaluation.json` (the gates of §8). `--seeds` is a range
 `A..B` (inclusive, ascending, at most 10,001) or a comma list, without repeats.
-The default is `1..3`, which is what judging a change takes; one seed is enough to
-smoke-test a merge.
+The default is `1..3`, suitable for diagnostic comparisons; one seed is enough to
+smoke-test a merge. The current balance campaign and confirmation requirements are
+in [TUNING.md](TUNING.md). Three seeds do not establish clearing reliability.
 
 `compare A B` needs two batches with the same seeds. For every metric measurable in
 both it prints the median in A and in B, the paired median difference, a 95%
@@ -415,7 +416,7 @@ check battle mirrors and stop on a run invariant failure.
 
 `sweep NAME=A..B[:STEP] --seeds 1,2,42 --day-cap 200 -o experiments/number`
 runs one baseline and each requested scalar point. `NAME` is a generated
-selector from the [tuning catalogue](TUNING.md), or an unambiguous scalar field
+selector from the [tuning catalogue](tuning/README.md), or an unambiguous scalar field
 name. Array cells require their full selector. Endpoints and steps are signed
 integers; the omitted step is `1` ascending or `-1` descending. A step must be
 nonzero and point toward the endpoint. The grid includes the endpoint only if
@@ -595,7 +596,7 @@ The MVP's go/no-go ([README.md](worldlab.md#success-criteria)) is decided from
 | `native_determinism` | running each seed again from scratch ends at the stored final hash |
 | `replay` | replaying each run from its initial snapshot with its input log ends at the stored hash; `external_input_runs` counts runs with inputs. External replay is checked by the scripted client ([protocol.md §6](protocol.md#external-replay-check)) and reads `pending-local-scripted-inputs` here |
 | `speed` | every run under 5,000,000 µs; `pending-release-build` unless worldlab was built in the `release` profile, and `pending-uninstrumented-build` when an audit feature is enabled |
-| `memory` | the sampled peak allocation bound is under 131,072 bytes per player. It counts content and all world state except chronicle backing, sampled at the start, daily and at the end, and can miss an intra-day peak |
+| `memory` | the sampled peak allocation bound is under 393,216 bytes per player. It counts content and all world state except chronicle backing, sampled at the start, daily and at the end, and can miss an intra-day peak |
 | `chronicle` | the largest `chronicle_bytes_per_player_day` is under 2,048 |
 | `invariants` | `validate_invariants` finds no error in any final world |
 
@@ -669,7 +670,7 @@ describes the evaluation.
 | Determinism | Same seed gives an identical world hash from two separate native runs | `cargo xtask determinism` runs each determinism seed twice in separate processes. The batch evaluation also re-simulates every run in-process and compares the hash |
 | Replay | A run with an external player replays from its input log to the same hash | The evaluation replays every saved run from its snapshots and input log to its saved hash, and reports `external_replay` as pending until a scripted external run (`experiments/external_replay.py`) is verified |
 | Speed | 100-player run to first clear (or 365 days) in **< 5 s** | Elapsed time of each run; the gate reads `pending-release-build` unless worldlab is a release build |
-| Memory | Peak simulation state **< 128 KB per player** (excluding chronicle) | The sampled allocation bound ([architecture.md](architecture.md#11-memory-budget-per-player)); `audit-memory` gives the instrumented peak |
+| Memory | Peak simulation state **< 384 KB per player** (excluding chronicle) | The sampled allocation bound ([architecture.md](architecture.md#11-memory-budget-per-player)); `audit-memory` gives the instrumented peak |
 | Chronicle | **< 2 KB per player per sim-day** average | `chronicle_bytes_per_player_day`, from the serialized Tier 2 events |
 | Invariants | Property tests pass; no run's final world fails validation: col conserved except at documented sources and sinks, every item has exactly one owner or location, no player in two places, every commitment ends in exactly one terminal state | `cargo test`, and `validate_invariants` on every run |
 

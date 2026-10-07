@@ -57,204 +57,7 @@ names!(FactName {
     Vista => "vista",
 });
 
-names!(ChronicleName {
-    EncounterDisagreed => "encounter-disagreed",
-    MomentFound => "moment-found",
-    MomentEcho => "moment-echo",
-    MomentShared => "moment-shared",
-    MomentNamed => "moment-named",
-    KeepsakeGiven => "keepsake-given",
-    WayEarned => "way-earned",
-    WayLost => "way-lost",
-    GroupDissolved => "group-dissolved",
-    GroupLootChanged => "group-loot-changed",
-    GroupLootCarried => "group-loot-carried",
-    BandFounded => "band-founded", GroupJoined => "group-joined", GroupLeft => "group-left",
-    GroupDues => "group-dues", GroupDuesBroken => "group-dues-broken", GroupPolicyChanged => "group-policy-changed",
-    PurseGiven => "purse-given", PursePaid => "purse-paid", GroupStored => "group-stored", GroupTaken => "group-taken",
-
-    FightComeback => "fight-comeback",
-    FightRout => "fight-rout",
-    SlippedPast => "slipped-past",
-    TurnedFight => "turned-fight",
-    Heartened => "heartened",
-    LostHeartFirst => "lost-heart-first",
-    TurnBackAsked=>"turn-back-asked", LevelReached=>"level-reached", Broke=>"broke", Held=>"held", Confided=>"confided", TurnedBack=>"turned-back", PushedOn=>"pushed-on", WakeKept=>"wake-kept", NerveEased=>"nerve-eased", NerveStrained=>"nerve-strained",
-    FloorReached => "floor-reached",
-    ExpeditionEnded => "expedition-ended",
-    TrapSpotted => "trap-spotted",
-    TrapDisarmed => "trap-disarmed",
-    TrapSprung => "trap-sprung",
-    RoomFound => "room-found",
-    RoomRested => "room-rested",
-    ChanceStranger => "chance-stranger",
-    ChanceCollapse => "chance-collapse",
-    ChanceSpring => "chance-spring",
-    ChanceCache => "chance-cache",
-    ChanceMeeting => "chance-meeting",
-    MedicSaved => "medic-saved",
-    BledOut => "bled-out",
-    BleedingStopped => "bleeding-stopped",
-    BleedingStoppedBy => "bleeding-stopped-by",
-    HealerVisited => "healer-visited",
-    DiedOfInfection => "died-of-infection",
-    Forage => "forage",
-    ForageFound => "forage-found",
-    InfectionCured => "infection-cured",
-    InfectionCuredBy => "infection-cured-by",
-    InfectionWorsened => "infection-worsened",
-    LimbLostToRot => "limb-lost-to-rot",
-    LimbTaken => "limb-taken",
-    LimbTakenBy => "limb-taken-by",
-    PracticeClosed => "practice-closed",
-    PracticeOpened => "practice-opened",
-    PatientSeen => "patient-seen",
-    TendedSelf => "tended-self",
-    WoundInfected => "wound-infected",
-    RemedySaved => "remedy-saved",
-    RemedyRanOut => "remedy-ran-out",
-    ToolTurnedFight => "tool-turned-fight",
-    LeftBehind => "left-behind",
-    PackFull => "pack-full",
-    Abandoned => "abandoned",
-    BookBought => "book-bought",
-    BookCopied => "book-copied",
-    BookFound => "book-found",
-    BookLent => "book-lent",
-    BookLost => "book-lost",
-    BookRead => "book-read",
-    BookReturned => "book-returned",
-    BookSold => "book-sold",
-    BossAttempt => "boss-attempt",
-    BossCleared => "boss-cleared",
-    BossRetreat => "boss-retreat",
-    BossSurprise => "boss-surprise",
-    Buy => "buy",
-    CareerChange => "career-change",
-    ChestEmpty => "chest-empty",
-    ChestOpened => "chest-opened",
-    ClearMissed => "clear-missed",
-    CommitmentBroken => "commitment-broken",
-    CommitmentKept => "commitment-kept",
-    CommitmentProposed => "commitment-proposed",
-    CommitmentRefused => "commitment-refused",
-    CommitmentVoid => "commitment-void",
-    CommitmentWithdrawn => "commitment-withdrawn",
-    Convalesced => "convalesced",
-    Conversation => "conversation",
-    Death => "death",
-    Fortune => "fortune",
-    Discovery => "discovery",
-    Explore => "explore",
-    FactLearned => "fact-learned",
-    FactSold => "fact-sold",
-    FairTrade => "fair-trade",
-    Flight => "flight",
-    FriendAdded => "friend-added",
-    FriendlyFire => "friendly-fire",
-    GoalAbandoned => "goal-abandoned",
-    GoalAchieved => "goal-achieved",
-    GoalAdopted => "goal-adopted",
-    GuideCopied => "guide-copied",
-    GuideRead => "guide-read",
-    GuideSold => "guide-sold",
-    GuideWritten => "guide-written",
-    HiddenWaterFound => "hidden-water-found",
-    HarvestSpoiled => "harvest-spoiled",
-    Hunt => "hunt",
-    HuntEpisode => "hunt-episode",
-    IntentionChange => "intention-change",
-    ItemTransferred => "item-transferred",
-    KeyTaken => "key-taken",
-    LastAttack => "last-attack",
-    LastReaderDied => "last-reader-died",
-    LastingInjury => "lasting-injury",
-    LessonGiven => "lesson-given",
-    Lie => "lie",
-    LootAfterDeath => "loot-after-death",
-    LootClaim => "loot-claim",
-    Mercy => "mercy",
-    MisinformationAttributionUnknown => "misinformation-attribution-unknown",
-    MisinformationHarm => "misinformation-harm",
-    Misinformed => "misinformed",
-    NamedFishLanded => "named-fish-landed",
-    NamedFishLost => "named-fish-lost",
-    NearDeath => "near-death",
-    NpcUpgrade => "npc-upgrade",
-    OvercomeByFear => "overcome-by-fear",
-    PartyFormed => "party-formed",
-    PartyHunt => "party-hunt",
-    PartyLeft => "party-left",
-    ProstheticLost => "prosthetic-lost",
-    ProstheticMade => "prosthetic-made",
-    QuestCompleted => "quest-completed",
-    QuestTaken => "quest-taken",
-    RaidAnnounced => "raid-announced",
-    RaidFormed => "raid-formed",
-    RaidLeft => "raid-left",
-    RareCatch => "rare-catch",
-    Repair => "repair",
-    Rest => "rest",
-    Retreated => "retreated",
-    RunEnded => "run-ended",
-    Saved => "saved",
-    Sell => "sell",
-    StoryletOffer => "storylet-offer",
-    Surrender => "surrender",
-    TraitDrift => "trait-drift",
-    Travel => "travel",
-    TravelArrived => "travel-arrived",
-    Treated => "treated",
-    TrophyCatch => "trophy-catch",
-    Upgrade => "upgrade",
-    WaterSecretSold => "water-secret-sold",
-    WealthLoss => "wealth-loss",
-    WrongBeliefUse => "wrong-belief-use",
-    // The table and the cup.
-    BecameDependent => "became-dependent",
-    DrunkPromise => "drunk-promise",
-    FineMeal => "fine-meal",
-    FirstDrunk => "first-drunk",
-    GotOut => "got-out",
-    SecretSlipped => "secret-slipped",
-    TasteOfHome => "taste-of-home",
-    // A home: taking one, sharing one, losing one, and what becomes of it.
-    HomeTaken => "home-taken",
-    HouseholdFormed => "household-formed",
-    HouseholdSplit => "household-split",
-    RentMissed => "rent-missed",
-    Evicted => "evicted",
-    HomeFurnished => "home-furnished",
-    HeirNamed => "heir-named",
-    HomeInherited => "home-inherited",
-    EstateSale => "estate-sale",
-    EstateBought => "estate-bought",
-    StoreEmptied => "store-emptied",
-    BatchLaid => "batch-laid",
-    BatchOpened => "batch-opened",
-    MadeRare => "made-rare",
-    MadeToOrder => "made-to-order",
-    Masterwork => "masterwork",
-    RecipeFirst => "recipe-first",
-    RecipeWorkedOut => "recipe-worked-out",
-    TakenApart => "taken-apart",
-    FeastAlone => "feast-alone",
-    FeastKept => "feast-kept",
-    Grief => "grief",
-    LifestyleEarned => "lifestyle-earned",
-    LifestyleLost => "lifestyle-lost",
-    NerveBroken => "nerve-broken",
-    NerveMended => "nerve-mended",
-    OutingBroken => "outing-broken",
-    OutingKept => "outing-kept",
-    Spar => "spar",
-    VistaFound => "vista-found",
-    FinestYet => "finest-yet",
-    Made => "made",
-    LotPassed => "lot-passed",
-    LotUsed => "lot-used",
-    LotSold => "lot-sold",
-});
+pub use crate::native_chronicles::ChronicleName;
 
 names!(CurveName {
     ArmorPreparationValue => "armor-preparation-value",
@@ -833,6 +636,8 @@ impl RuntimeRefs {
     pub fn storylet(&self, id: StoryletId) -> &RuntimeStorylet { &self.storylets[id.index()] }
     /// The number of the floor a place was written under; 0 for a place of no floor.
     pub fn floor_of(&self, location: LocationId) -> u8 { self.location_floors.get(location.index()).copied().unwrap_or(0) }
+    /// Progression order includes only bosses on built floors. Floorless fixtures
+    /// retain their bosses without requiring campaign floor definitions.
     pub fn boss_order(&self) -> &[BossId] { &self.boss_order }
 }
 impl Content {
@@ -898,7 +703,7 @@ impl Content {
         runtime.location_floors = vec![0; self.locations.len()];
         // A small fixture may name a floor's places without defining them.
         for floor in &self.floors { for location in &floor.locations { if let Some(slot) = runtime.location_floors.get_mut(location.index()) { *slot = floor.number; } } }
-        let mut order: Vec<_> = self.bosses.iter().filter(|boss| !self.is_retired(boss.id)).map(|boss| (runtime.location_floors.get(boss.location.index()).copied().unwrap_or(0), !boss.field, boss.id)).collect();
+        let mut order: Vec<_> = self.bosses.iter().filter(|boss| !self.is_retired(boss.id) && (self.floors.is_empty() || runtime.location_floors.get(boss.location.index()).is_some_and(|floor| *floor > 0))).map(|boss| (runtime.location_floors.get(boss.location.index()).copied().unwrap_or(0), !boss.field, boss.id)).collect();
         order.sort();
         runtime.boss_order = order.into_iter().map(|(_, _, id)| id).collect();
         for fact in &self.facts { runtime.truths.push(fact.truth.as_deref().map(|name| Truth::parse(name).ok_or_else(|| format!("unavailable truth function {name}"))).transpose()?); }
@@ -975,6 +780,9 @@ impl Content {
 
     fn validate_chronicle_schemas(&self) -> Result<(),String> {
         for kind in &self.chronicle_kinds {
+            if let Some(native)=ChronicleName::parse(&kind.name) && kind.schema!=native.native_schema() {
+                return Err(format!("chronicle `{}` schema disagrees with its native receipt",kind.name));
+            }
             let schema=&kind.schema;
             let mut names=std::collections::BTreeSet::new();
             for (index,role) in schema.roles.iter().enumerate() {
@@ -1071,6 +879,15 @@ mod tests {
         FactKindDef { id: FactKindId(0), name: name.into(), args: vec![FactType::Player], value: FactType::Bool,
             secrecy: Permille::ZERO, news: Permille::ZERO, decay_per_day: 0, price: 0, lie_allowed: false,
             truth: truth.map(str::to_owned), track: false, floor: 0, cap: 1 }
+    }
+
+    #[test]
+    fn native_receipt_schema_mismatches_are_refused_before_a_run() {
+        let mut content=Content::empty("native-schema");
+        content.chronicle_kinds.push(crate::ChronicleKindDef {id:ChronicleKindId(0),name:"pack-full".into(),significance:100,template:"{carrier}".into(),magnitude_curve:None,
+            schema:crate::ChronicleSchemaDef {roles:vec![crate::ChronicleRoleDef {name:"carrier".into(),value_type:ChronicleValueType::Id(ChronicleDomain::Person),optional:false}],fields:vec![crate::ChronicleFieldDef {name:"count".into(),value_type:ChronicleValueType::Number,optional:false,slot:ChronicleFieldSlot::Value}],caused:false,decided_by:None},consequences:Vec::new()});
+        assert!(content.resolve_runtime().unwrap_err().contains("native receipt"));
+        assert!(matches!(Content::from_bytes(&content.to_bytes()),Err(crate::LoadError::Runtime(error)) if error.contains("native receipt")));
     }
 
     #[test]

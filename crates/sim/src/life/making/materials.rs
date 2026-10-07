@@ -1,11 +1,12 @@
 //! What the world is made of: bulk that is only ever a number, the town price of it,
 //! keys and what a fight must leave of a body to yield one, and the chests of a place.
 
+use crate::receipt::Receipt;
 use a2_base::ids::*;
 use a2_base::fixed::mul_div;
 use a2_base::{Permille, Stock};
 use a2_battle::{Carryover, Order};
-use a2_content::runtime::{ChronicleName, FactName, SkillName};
+use a2_content::runtime::{FactName, SkillName};
 use a2_content::{HarvestDef, HarvestState, ItemKind, KeyDef, Need, Origin};
 use a2_protocol::{Failure, Good, StockQuotes};
 use crate::rng::{stream, RngTag};
@@ -197,7 +198,7 @@ impl World {
         self.players[id.index()].wallet-=cost;self.money_sinks+=u64::from(cost);self.ledger.money_sink(crate::ledger::MoneySink::BulkStock,u64::from(cost));self.ledger.stock_bought(stock,u64::from(cost));
         self.note_spent(id,ItemKind::Material,cost);
         self.remember_price(id,location,stock);
-        self.record(ChronicleName::Buy,vec![id],location,None,None,i32::try_from(cost).expect("price fits"));
+        self.record(Receipt::Buy {buyer:id,purchase:None,price:i32::try_from(cost).expect("price fits")},location);
         Ok(())
     }
     pub(crate) fn sell_stock(&mut self,id:PlayerId,vendor:VendorId,stock:Stock,amount:u16)->Result<(),Failure> {
@@ -210,7 +211,7 @@ impl World {
         self.players[id.index()].wallet=balance;self.money_sources+=u64::from(paid);self.ledger.money_source(crate::ledger::MoneySource::StockSales,u64::from(paid));self.ledger.stock_sold(stock,u64::from(paid));self.note_group_earnings(id,paid);
         self.note_earned(id,ItemKind::Material,paid);
         self.remember_price(id,location,stock);
-        self.record(ChronicleName::Sell,vec![id],location,None,None,i32::try_from(paid).expect("price fits"));
+        self.record(Receipt::Sell {seller:id,sale:None,price:i32::try_from(paid).expect("price fits")},location);
         Ok(())
     }
     /// Buys bulk a shop sells by the piece, at the shop's price for it. What is bought is
@@ -227,7 +228,7 @@ impl World {
         self.add_stock(id,stock,amount, Some(crate::ledger::Source::Converted))?;self.ledger.item_source(item,crate::ledger::Source::Bought,u64::from(qty));self.ledger.item_loss(item,crate::ledger::Loss::ConvertedToStock,u64::from(qty));
         self.players[id.index()].wallet-=cost;self.money_sinks+=u64::from(cost);self.ledger.money_sink(crate::ledger::MoneySink::BulkStock,u64::from(cost));self.ledger.item_bought(item,u64::from(cost));
         self.note_spent(id,ItemKind::Material,cost);
-        self.record(ChronicleName::Buy,vec![id],location,None,None,i32::try_from(cost).expect("price fits"));
+        self.record(Receipt::Buy {buyer:id,purchase:None,price:i32::try_from(cost).expect("price fits")},location);
         Ok(())
     }
     /// Anyone standing in a town sees what it charges. Only someone who traded a stock
@@ -312,7 +313,7 @@ impl World {
     pub(crate) fn note_spoiled(&mut self,winners:&[PlayerId],location:LocationId,spoiled:&[ItemKindId]) {
         for &kind in spoiled {
             let Some(&wanted_by)=winners.iter().find(|member|self.wants_key(**member,kind).is_some()) else {continue;};
-            self.record(ChronicleName::HarvestSpoiled,vec![wanted_by],location,None,None,i32::from(kind.0));
+            self.record(Receipt::HarvestSpoiled {harvester:wanted_by,material_kind:kind},location);
         }
     }
 
@@ -366,7 +367,7 @@ impl World {
         if self.content.key(kind).is_none() {return;}
         // The order is asked after the key is held, so it is found by what is still pending of it.
         let order=self.players[id.index()].standing.commitments.iter().copied().find(|cid|{let commitment=&self.standing.commitments[cid.index()];commitment.phase==CPhase::Open&&commitment.obligations.iter().any(|duty|duty.who==id&&duty.status==OStatus::Pending&&matches!(&duty.duty,Duty::Give(bundle) if bundle.goods.iter().any(|good|matches!(good,Good::Items {kind:asked,..} if *asked==kind))))});
-        self.record(ChronicleName::KeyTaken,vec![id],location,None,order,i32::from(kind.0));
+        self.record(Receipt::KeyTaken {finder:id,order:(order),key_kind:kind},location);
         self.learn_key_source(id,kind,Source::Observed,Permille::ONE);
     }
     pub(crate) fn learn_key_source(&mut self,id:PlayerId,kind:ItemKindId,source:Source,confidence:Permille) {
@@ -458,7 +459,7 @@ impl World {
             if rng.roll(self,DrawKind::FindKey,id,key.chance) {self.hand_key(id,key.item,location, crate::ledger::Source::Found);}
         }
         let lying:Vec<ItemId>=self.items.iter().filter(|item|item.owner==ItemOwner::Location(location)&&content.items[item.kind.index()].kind==ItemKind::Book).map(|item|item.id).collect();
-        for item in lying {if self.players[id.index()].unique_items.len()<16 {self.transfer_item(item,ItemOwner::Player(id));self.record(ChronicleName::BookFound,vec![id],location,Some(item),None,1);}}
+        for item in lying {if self.players[id.index()].unique_items.len()<16 {self.transfer_item(item,ItemOwner::Player(id));self.record(Receipt::BookFound {finder:id,book:item,recovered:1},location);}}
         if rng.roll(self,DrawKind::BookNotice,id,Permille::new(i32::from(content.materials_rules.chest_notice))) {self.find_book(id,location);}
         let Some(fact)=content.runtime.fact(FactName::ChestUnopened) else {return;};
         let searching=self.reach(id,SkillName::Searching);
@@ -468,7 +469,7 @@ impl World {
             if self.chests[chest.id.index()].opened_by.is_some() {
                 // Someone who came for it learns better; nobody else learns that it ever was.
                 if believed==Some(1) {
-                    self.record(ChronicleName::ChestEmpty,vec![id],location,None,None,i32::from(chest.id.0));
+                    self.record(Receipt::ChestEmpty {finder:id,chest:chest.id},location);
                     self.learn(id,Belief {key,value:0,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
                 }
                 continue;
@@ -484,7 +485,7 @@ impl World {
             let copies=chest.book.and_then(|book|content.book(book)).and_then(|book|book.copies).unwrap_or(1);
             let mut book=None;
             if let Some(kind)=chest.book {for _ in 0..copies.max(1) {book=Some(self.hand_unique(id,kind, crate::ledger::Source::Found));}}
-            self.record(ChronicleName::ChestOpened,vec![id],location,book,None,i32::from(chest.id.0));
+            self.record(Receipt::ChestOpened {opener:id,find:(book),chest:chest.id},location);
             if let Some(gear)=chest.gear {self.hand_unique(id,gear, crate::ledger::Source::Found);}
             if let Some(found)=chest.key {self.hand_key(id,found,location, crate::ledger::Source::Found);}
             self.players[id.index()].wallet=self.players[id.index()].wallet.checked_add(chest.col).expect("wallet fits");self.money_sources+=u64::from(chest.col);self.ledger.money_source(crate::ledger::MoneySource::Chest,u64::from(chest.col));self.note_group_earnings(id,chest.col);
@@ -495,6 +496,7 @@ impl World {
 
 #[cfg(test)]
 pub(crate) mod tests {
+    use a2_content::runtime::ChronicleName;
     use super::*;
     use a2_base::SimTime;
     use a2_content::*;

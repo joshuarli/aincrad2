@@ -1,4 +1,5 @@
 //! Behavioral checks for the shared resolver and lockstep boundary.
+use crate::receipt::Receipt;
 use a2_content::runtime::*;
 use a2_base::ids::*;
 use a2_base::{Permille,SimTime};
@@ -294,7 +295,7 @@ fn selling_unique_gear_selects_lowest_unequipped_item_and_keeps_equipment() {
 #[test]
 fn journal_renders_names_and_locations_without_another_participants_private_reasons() {
     let mut c=fixture();let kind=c.chronicle_kinds.iter_mut().find(|k|k.name=="conversation").unwrap();kind.template="{speaker} talked to {partner} at {loc}: {reasons}.".into();
-    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let event=w.record(ChronicleName::Conversation,vec![PlayerId(0),PlayerId(1)],LocationId(0),None,None,0);w.chronicle[event.index()].reasons=vec![Reason {reference:ReasonRef::Consideration {id:ConsiderationId(0),name:"private-plan".into()},weight:100}];
+    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let event=w.record(Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},LocationId(0));w.chronicle[event.index()].reasons=vec![Reason {reference:ReasonRef::Consideration {id:ConsiderationId(0),name:"private-plan".into()},weight:100}];
     let owner=w.journal(PlayerId(0));let other=w.journal(PlayerId(1));assert!(owner[0].text.contains("private-plan +100"));assert!(!other[0].text.contains("private-plan"));assert!(other[0].reasons.is_empty());assert!(other[0].text.contains("Town"));assert!(!other[0].text.contains('{'));
 }
 
@@ -557,8 +558,8 @@ fn relationship_memory_uses_its_actual_event_minute_without_other_private_histor
     let mut c=fixture();c.population.count=3;c.names.push("Three".into());c.memory_kinds=vec![MemoryKindDef {id:MemoryKindId(0),name:"misinformed-me".into()}];c.rel_rules=vec![RelRuleDef {id:RelRuleId(0),name:"misinformed-me".into(),trust:-160,affinity:0,respect:0,familiarity:10,memory:true}];
     c.facts=vec![FactKindDef {id:FactKindId(0),name:"news".into(),args:vec![FactType::Location],value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:1,cap:40}];
     let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);
-    w.time=SimTime(431);let wrong=crate::FactKey {kind:FactKindId(0),a:0,b:0};let witnessed=w.record_with_slots(ChronicleName::Misinformed,vec![PlayerId(0),PlayerId(1)],LocationId(0),None,None,Some(wrong),600,Some(0));w.relation_effect(PlayerId(0),PlayerId(1),RelRuleName::MisinformedMe,witnessed,None);
-    w.time=SimTime(453);let private=w.record_with_slots(ChronicleName::Misinformed,vec![PlayerId(1),PlayerId(2)],LocationId(0),None,None,Some(wrong),600,Some(0));w.relation_effect(PlayerId(1),PlayerId(2),RelRuleName::MisinformedMe,private,None);
+    w.time=SimTime(431);let wrong=crate::FactKey {kind:FactKindId(0),a:0,b:0};let witnessed=w.record(Receipt::Misinformed {learner:PlayerId(0),teller:PlayerId(1),what:wrong,confidence:600,actual:0},LocationId(0));w.relation_effect(PlayerId(0),PlayerId(1),RelRuleName::MisinformedMe,witnessed,None);
+    w.time=SimTime(453);let private=w.record(Receipt::Misinformed {learner:PlayerId(1),teller:PlayerId(2),what:wrong,confidence:600,actual:0},LocationId(0));w.relation_effect(PlayerId(1),PlayerId(2),RelRuleName::MisinformedMe,private,None);
     let view=w.observe(PlayerId(0));let memory=&view.relationships[0].memories[0];assert_eq!(memory.event,witnessed);assert_eq!(memory.time,SimTime(431));assert!(view.relationships.iter().flat_map(|relation|&relation.memories).all(|memory|memory.event!=private));assert!(w.journal(PlayerId(0)).iter().all(|entry|entry.event!=private));assert_eq!(w.observe(PlayerId(1)).relationships[0].memories[0].time,SimTime(453));
 }
 #[test]

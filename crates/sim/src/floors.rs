@@ -1,5 +1,6 @@
 //! The climb: which ways have opened, what a boss's fall changes beyond its fight, who
 //! first stood on a floor, and when a run is over.
+use crate::receipt::Receipt;
 use a2_base::ids::*;
 use a2_base::{Permille,SimTime};
 use a2_content::{EdgeDef,Opens};
@@ -85,7 +86,7 @@ impl World {
         // A floor stood on has a way up to it, however it was come by.
         if self.floors[index].opened.is_none() {self.floors[index].opened=Some(Opening {at:self.time,by:Some(first)});}
         let living:Vec<PlayerId>=members.iter().copied().filter(|member|self.players[member.index()].is_alive()).collect();
-        if self.content.runtime.chronicle(ChronicleName::FloorReached).is_some() {self.record(ChronicleName::FloorReached,living,location,None,None,i32::from(self.content.floors[index].number));}
+        if self.content.runtime.chronicle(ChronicleName::FloorReached).is_some() {self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(living).into_iter();let receipt=Receipt::FloorReached {pioneer:receipt_actors.next().expect("receipt requires pioneer"),companions:receipt_actors.by_ref().collect(),floor:i32::from(self.content.floors[index].number)};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location);}
     }
     /// Whether the front has stood still too long: the lowest floor whose boss still
     /// stands has been open for as many days as the pack allows a floor.

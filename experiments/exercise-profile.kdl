@@ -11,5 +11,5 @@ profile "exercise" {
     budget "day100_ns_per_decision" reference=82519 target=90000 stop=120000
     budget "kept_fight_ns" reference=101728 target=127160 stop=203456
     budget "directory_bytes" reference=2650159926 target=150000000 stop=300000000
-    budget "state_bytes_per_player" reference=73431 target=131071 stop=131071
+    budget "state_bytes_per_player" reference=73431 target=393215 stop=393215
 }

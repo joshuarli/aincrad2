@@ -1,4 +1,5 @@
 //! Shared validation and episode resolution for all controller kinds.
+use crate::receipt::Receipt;
 use a2_base::ids::*;
 use a2_base::{Permille,SimTime};
 use a2_base::fixed::mul_div;
@@ -57,7 +58,7 @@ impl World {
     }
     fn validate_via(&self,id:PlayerId,via:Option<StoryletId>,act:&Act)->Result<Option<Opportunity>,Failure> {
         if let Some(via)=via {
-            let view=self.observe_view_minding(id,self.players[id.index()].mind.clone());
+            let view=self.observe_view_minding(id,self.players[id.index()].mind.status());
             let offer=crate::storylet::matching_offer_view(&view,&self.content,self.seed,via,act,|offer|self.offer_available(offer)).ok_or(Failure::InvalidParams)?;
             return Ok(Some(offer));
         }
@@ -88,7 +89,7 @@ impl World {
         if !matches!(kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide|ItemKind::Book)&&self.players[id.index()].inventory.get(&item).copied().unwrap_or(0).checked_add(qty).is_none(){return Err(Failure::InvalidParams);}self.players[id.index()].wallet-=cost;self.money_sinks+=u64::from(cost);self.ledger.money_sink(crate::ledger::bought_kind(kind),u64::from(cost));self.ledger.item_bought(item,u64::from(cost));self.note_spent(id,kind,cost);
         // A purchase of something that is one of a kind names it (the last, of several), so the thing's own history begins at the counter.
         let mut piece=None;
-        if matches!(kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide|ItemKind::Book){for _ in 0..qty{let bought=self.create_item(item,id, crate::ledger::Source::Bought);self.note_book_bought(id,bought);piece=Some(bought);}}else {let count=self.players[id.index()].inventory.entry(item).or_default();*count=count.checked_add(qty).ok_or(Failure::InvalidParams)?;self.ledger.item_source(item,crate::ledger::Source::Bought,u64::from(qty));}self.record(ChronicleName::Buy,vec![id],location,piece,None,i32::try_from(cost).expect("price fits"));}
+        if matches!(kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide|ItemKind::Book){for _ in 0..qty{let bought=self.create_item(item,id, crate::ledger::Source::Bought);self.note_book_bought(id,bought);piece=Some(bought);}}else {let count=self.players[id.index()].inventory.entry(item).or_default();*count=count.checked_add(qty).ok_or(Failure::InvalidParams)?;self.ledger.item_source(item,crate::ledger::Source::Bought,u64::from(qty));}self.record(Receipt::Buy {buyer:id,purchase:(piece),price:i32::try_from(cost).expect("price fits")},location);}
             // What is kept graded in the pantry is sold from there, unless some of its kind is carried loose.
             Act::Sell {vendor,item,qty} if !self.players[id.index()].inventory.contains_key(&item)&&self.players[id.index()].larder.pantry.iter().any(|held|held.kind==item)=>self.sell_graded(id,vendor,item,qty)?,
             Act::Sell {vendor,item,qty}=>{
@@ -109,7 +110,7 @@ impl World {
                 self.players[id.index()].wallet=balance;self.money_sources+=u64::from(price);self.ledger.money_source(crate::ledger::MoneySource::ItemSales,u64::from(price));self.ledger.item_sold(item,u64::from(price));self.note_group_earnings(id,price);
                 self.tallies.note_amount(crate::instrumentation::Stage::ItemsSold,None,Ok(()),u64::from(qty));
                 self.note_earned(id,self.content.items[item.index()].kind,price);
-                self.record(ChronicleName::Sell,vec![id],location,piece,None,i32::try_from(price).expect("validated price fits"));
+                self.record(Receipt::Sell {seller:id,sale:(piece),price:i32::try_from(price).expect("validated price fits")},location);
             }
             Act::TakeQuest {quest} if self.content.errand(quest).is_some()=>self.take_errand(id,quest)?,
             Act::TurnIn {quest} if self.content.errand(quest).is_some()=>self.turn_in_errand(id,quest)?,
@@ -118,19 +119,19 @@ impl World {
                 let teachings:Vec<_>=q.teaches.iter().map(|fact|{let key=FactKey {kind:fact.kind,a:fact.a,b:fact.b};let value=self.truth(&key).expect("quest teaching requires authored truth");Belief {key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false}}).collect();
                 let asked=q.needs;
                 self.players[id.index()].quests.push(quest);self.players[id.index()].quests.sort();
-                self.record(ChronicleName::QuestTaken,vec![id],location,None,None,i32::from(quest.0));for belief in teachings{self.learn(id,belief);}
+                self.record(Receipt::QuestTaken {quester:id,quest},location);for belief in teachings{self.learn(id,belief);}
                 // Whoever asks for a key says where one is to be had.
                 self.learn_key_source(id,asked,Source::Observed,Permille::ONE);
             }
             Act::TurnIn {quest}=>{let q=self.content.quests.get(quest.index()).ok_or(Failure::TargetUnavailable)?.clone();if q.location!=location{return Err(Failure::NotAtLocation);}
         if !self.players[id.index()].quests.contains(&quest){return Err(Failure::InvalidParams);}
-        if self.players[id.index()].unique_items.len()>=16{return Err(Failure::InvalidParams);}self.pay_need(id,q.needs,q.quantity, crate::ledger::Loss::Quest)?;self.players[id.index()].quests.retain(|q|*q!=quest);self.players[id.index()].completed_quests.push(quest);self.players[id.index()].completed_quests.sort();let item=self.create_item(q.reward,id, crate::ledger::Source::Quest);self.record(ChronicleName::QuestCompleted,vec![id],location,Some(item),None,i32::from(quest.0));}
+        if self.players[id.index()].unique_items.len()>=16{return Err(Failure::InvalidParams);}self.pay_need(id,q.needs,q.quantity, crate::ledger::Loss::Quest)?;self.players[id.index()].quests.retain(|q|*q!=quest);self.players[id.index()].completed_quests.push(quest);self.players[id.index()].completed_quests.sort();let item=self.create_item(q.reward,id, crate::ledger::Source::Quest);self.record(Receipt::QuestCompleted {quester:id,reward:Some(item),quest},location);}
             Act::Equip {item}=>{let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id){return Err(Failure::MissingItems);}let made=instance.maker.is_some();match self.content.items[instance.kind.index()].kind {ItemKind::Weapon=>self.players[id.index()].weapon=Some(item),ItemKind::Armor=>self.players[id.index()].armor=Some(item),_=>return Err(Failure::InvalidParams)}if made {self.tallies.note(crate::instrumentation::Stage::MadeEquipped,None,Ok(()));}}
             Act::Use {kind,grade,on}=>self.use_remedy(id,kind,grade,on)?,
             Act::Belt {places}=>self.hang_belt(id,&places)?,
             Act::Practise {open}=>self.keep_practice(id,open)?,
             Act::Read {item} if self.items.get(item.index()).is_some_and(|held|held.owner==ItemOwner::Player(id)&&self.content.items[held.kind.index()].kind==ItemKind::Book)=>self.read_book(id,item)?,
-            Act::Read {item}=>{let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id)||self.content.items[instance.kind.index()].kind!=ItemKind::Guide{return Err(Failure::MissingItems);}let facts=instance.facts.clone();let read=self.record(ChronicleName::GuideRead,vec![id],location,Some(item),None,0);for mut belief in facts{belief.source=Source::Book(item);belief.learned=self.time;belief.confidence=Permille::new(i32::from(self.content.tuning.confidence_tell));belief.hops=belief.hops.saturating_add(1);self.learn_with_causes(id,belief,vec![read]);}}
+            Act::Read {item}=>{let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id)||self.content.items[instance.kind.index()].kind!=ItemKind::Guide{return Err(Failure::MissingItems);}let facts=instance.facts.clone();let read=self.record(Receipt::GuideRead {reader:id,guide:item},location);for mut belief in facts{belief.source=Source::Book(item);belief.learned=self.time;belief.confidence=Permille::new(i32::from(self.content.tuning.confidence_tell));belief.hops=belief.hops.saturating_add(1);self.learn_with_causes(id,belief,vec![read]);}}
             Act::SetSkillSlot {slot,skill}=>{if slot>=3||skill.index()>=self.content.skills.len(){return Err(Failure::InvalidParams);}let third=self.content.materials_rules.third_slot_level;let p=&mut self.players[id.index()];
         // The third slot opens with experience, in a pack that has one.
         if slot==2&&(third==0||p.body.level<third){return Err(Failure::InvalidParams);}
@@ -139,9 +140,9 @@ impl World {
             Act::SetPolicy {policy}=>{if policy.tavern_talk>4{return Err(Failure::InvalidParams);}self.players[id.index()].policy=policy;}
             Act::Tell {to,facts,via}=>{let offer=self.validate_via(id,via,&act)?;if !self.social_can_talk(id,to){return Err(Failure::TargetUnavailable);}let mut selected=Vec::new();for assertion in facts {if !crate::social::valid_fact(&self.content,&assertion.fact){return Err(Failure::InvalidParams);}let key=FactKey::from(&assertion.fact);let kind=self.content.facts.get(key.kind.index()).ok_or(Failure::InvalidParams)?;let held=self.knowledge_of(id,&key).ok_or(Failure::InvalidParams)?;let value=assertion.value.unwrap_or(held.value);if !self.valid_assertion_value(kind.value,value){return Err(Failure::InvalidParams);}
                 if value!=held.value&&!kind.lie_allowed{return Err(Failure::LieNotAllowed);}let lie=value!=held.value;let mut belief=held;belief.value=value;selected.push((belief,lie));}
-                for (belief,lie) in selected {self.tell_fact(id,to,belief);if lie {self.record(ChronicleName::Lie,vec![id,to],location,None,None,0);}}
+                for (belief,lie) in selected {self.tell_fact(id,to,belief);if lie {self.record(Receipt::Lie {liar:id,listener:to},location);}}
                 // Whatever was asserted, the two have spoken: one that asserts nothing is an introduction. They know each other the better for it, and pass on what they know of people.
-                let event=self.record(ChronicleName::Conversation,vec![id,to],location,None,None,0);self.relation_effect(id,to,RelRuleName::Conversation,event,None);self.relation_effect(to,id,RelRuleName::Conversation,event,None);
+                let event=self.record(Receipt::Conversation {speaker:id,partner:to},location);self.relation_effect(id,to,RelRuleName::Conversation,event,None);self.relation_effect(to,id,RelRuleName::Conversation,event,None);
                 self.exchange_news(id,to);
                 self.consume_storylet(offer);}
             Act::Propose {to,proposal,via}=>{let offer=self.validate_via(id,via,&act)?;self.propose(id,to,proposal,via)?;self.consume_storylet(offer);}
@@ -170,7 +171,7 @@ impl World {
         if !v.smith&&matches!(service,NpcService::Upgrade {..}){return Err(Failure::NotAllowedHere);}let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id){return Err(Failure::MissingItems);}
         let kind=self.content.items[instance.kind.index()].kind;
         // A shop mends whatever wears; only a blade can be tempered further.
-        if !(kind==ItemKind::Weapon||(kind==ItemKind::Armor&&matches!(service,NpcService::Repair)&&self.content.items[instance.kind.index()].durability>0)){return Err(Failure::InvalidParams);}match service {NpcService::Repair=>{let fee=u32::from(self.content.tuning.npc_repair_fee);self.pay_sink(id,fee, crate::ledger::MoneySink::Repair)?;self.ledger.service(crate::ledger::Service::Repair,u64::from(fee));self.mend_item(item,None);self.record(ChronicleName::Repair,vec![id],location,Some(item),None,crate::world::MENDED_AT_A_SHOP);},NpcService::Upgrade {plus}=>self.temper_at_shop(id,item,plus)?}}
+        if !(kind==ItemKind::Weapon||(kind==ItemKind::Armor&&matches!(service,NpcService::Repair)&&self.content.items[instance.kind.index()].durability>0)){return Err(Failure::InvalidParams);}match service {NpcService::Repair=>{let fee=u32::from(self.content.tuning.npc_repair_fee);self.pay_sink(id,fee, crate::ledger::MoneySink::Repair)?;self.ledger.service(crate::ledger::Service::Repair,u64::from(fee));self.mend_item(item,None);self.record(Receipt::Repair {owner:id,piece:item,service:crate::world::MENDED_AT_A_SHOP},location);},NpcService::Upgrade {plus}=>self.temper_at_shop(id,item,plus)?}}
         }
         Ok(())
     }
@@ -211,7 +212,7 @@ impl World {
             self.storylet_cooldowns.insert((id,cast),SimTime(self.time.0.checked_add(u32::from(cooldown)).expect("time fits")));
             let actors:Vec<_>=offer.cast.to_vec();let actor=actors[0];
             // The chronicle is the record of who used which offer; nothing else keeps one.
-            self.record(ChronicleName::StoryletOffer,actors,self.players[actor.index()].body.location,None,None,i32::from(id.0));
+            self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::StoryletOffer {offerer:receipt_actors.next().expect("receipt requires offerer"),cast:receipt_actors.by_ref().collect(),storylet:id};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},self.players[actor.index()].body.location);
         }
     }
     pub(crate) fn consume(&mut self,id:PlayerId,kind:ItemKindId,qty:u16,loss:Option<crate::ledger::Loss>)->Result<(),Failure>{let p=&mut self.players[id.index()];let count=p.inventory.get_mut(&kind).ok_or(Failure::MissingItems)?;if *count<qty{return Err(Failure::MissingItems);}*count-=qty;if *count==0 {
@@ -223,6 +224,7 @@ impl World {
         if let Some(party)=self.players[id.index()].party && self.parties[party.index()].active&&!self.parties[party.index()].suspended{return self.parties[party.index()].members.iter().copied().filter(|p|self.players[p.index()].is_alive()).collect();}vec![id]}
     fn start_action(&mut self,id:PlayerId,action:Action)->Result<(),Failure>{
         let p=&self.players[id.index()];let location=p.body.location;let safe=self.content.locations[location.index()].safe;
+        if let Action::Travel {to}=&action && (to.index()>=self.content.locations.len()||self.content.is_retired(*to)) {return Err(Failure::UnknownRoute);}
         if self.players[id.index()].nerve.course.collapse_until>self.time.day()&&!matches!(action,Action::Rest {..}|Action::RestToHeal {..}|Action::Wait {..}) {return Err(Failure::NotAllowedHere);}
         if self.nerve_level(id)>=4&&matches!(action,Action::FightBoss) {return Err(Failure::NotAllowedHere);}
         if matches!(action,Action::Travel {to} if self.depth_of(to)>0)&&self.nerve_mark(id,a2_content::NerveEffect::NeverDungeon) {return Err(Failure::NotAllowedHere);}
@@ -231,7 +233,7 @@ impl World {
         let duration=match &action {
             Action::Confide {to}=>{self.can_confide(id,*to)?;60},
             Action::KeepWake {dead}=>{self.can_keep_wake(id,*dead)?;60},
-            Action::Travel {to}=>{if to.index()>=self.content.locations.len()||self.content.is_retired(*to){return Err(Failure::UnknownRoute);}let edge=self.edge_between(location,*to).ok_or(Failure::UnknownRoute)?;if edge.hidden&&!self.knows_route(id,location,*to){return Err(Failure::UnknownRoute);}
+            Action::Travel {to}=>{let edge=self.edge_between(location,*to).ok_or(Failure::UnknownRoute)?;if edge.hidden&&!self.knows_route(id,location,*to){return Err(Failure::UnknownRoute);}
                 // A way that has not opened is not walked, whoever believes it has.
                 if !self.edge_open(edge){return Err(Failure::RouteBarred);}u32::from(edge.minutes)},
             Action::Rest {hours}=>{if !safe&&self.depth_of(location)==0{return Err(Failure::NotAllowedHere);}
@@ -370,11 +372,11 @@ impl World {
         let mut wins=0u16;let location=self.players[id.index()].body.location;
         self.nerve_party_choice(id,&activity.action);
         match activity.action.clone(){
-            Action::Travel {to}=>{let edge=self.edge_between(location,to).expect("travel route validated").clone();if edge.encounter_rate>0{let encounter=self.encounters(id,to,minutes,edge.encounter_rate,activity.id);wins=encounter.wins;if encounter.retreated {if self.content.runtime.floor_of(to)>self.content.runtime.floor_of(location) {for member in &members {self.tallies.note(crate::instrumentation::Stage::AscentArrival,None,Err(if self.players[member.index()].is_alive() {crate::instrumentation::Reason::Fled}else{crate::instrumentation::Reason::Dead}));}}for &member in &members{self.fatigue(member,minutes,self.content.tuning.travel_fatigue);}self.record_with_decision(ChronicleName::Travel,members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"),id);
+            Action::Travel {to}=>{let edge=self.edge_between(location,to).expect("travel route validated").clone();if edge.encounter_rate>0{let encounter=self.encounters(id,to,minutes,edge.encounter_rate,activity.id);wins=encounter.wins;if encounter.retreated {if self.content.runtime.floor_of(to)>self.content.runtime.floor_of(location) {for member in &members {self.tallies.note(crate::instrumentation::Stage::AscentArrival,None,Err(if self.players[member.index()].is_alive() {crate::instrumentation::Reason::Fled}else{crate::instrumentation::Reason::Dead}));}}for &member in &members{self.fatigue(member,minutes,self.content.tuning.travel_fatigue);}self.record_with_decision(Receipt::Travel {travelers:members.iter().copied().collect(),minutes:i32::try_from(minutes).expect("duration fits")},location,id);
                 // Driven back before they were out of a safe place: that is the whole of the outing.
                 if self.content.locations[location.index()].safe {for &member in &members {self.expedition_home(member);}}
                 return self.finish_episode(id,activity,minutes,wins,before);}}
-                let mut first_steps=false;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.players[member.index()].body.location=to;if !self.players[member.index()].map.been(to){first_steps=true;}self.fatigue(member,minutes,self.content.tuning.travel_fatigue);self.chart_way(member,&edge);self.discover(member,to);self.observe_facts(member);self.settle_commitments(member);if self.content.locations[to.index()].safe&&!self.content.locations[location.index()].safe {self.returned(member,location);}}let arrived=self.record_with_decision(ChronicleName::TravelArrived,members.clone(),to,None,None,i32::try_from(minutes).expect("duration fits"),id);if self.content.runtime.floor_of(to)>self.content.runtime.floor_of(location) {for member in &members {self.tallies.note(crate::instrumentation::Stage::AscentArrival,None,if self.players[member.index()].is_alive() {Ok(())}else{Err(crate::instrumentation::Reason::Dead)});}}
+                let mut first_steps=false;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.players[member.index()].body.location=to;if !self.players[member.index()].map.been(to){first_steps=true;}self.fatigue(member,minutes,self.content.tuning.travel_fatigue);self.chart_way(member,&edge);self.discover(member,to);self.observe_facts(member);self.settle_commitments(member);if self.content.locations[to.index()].safe&&!self.content.locations[location.index()].safe {self.returned(member,location);}}let arrived=self.record_with_decision(Receipt::TravelArrived {travelers:members.iter().copied().collect(),minutes:i32::try_from(minutes).expect("duration fits")},to,id);if self.content.runtime.floor_of(to)>self.content.runtime.floor_of(location) {for member in &members {self.tallies.note(crate::instrumentation::Stage::AscentArrival,None,if self.players[member.index()].is_alive() {Ok(())}else{Err(crate::instrumentation::Reason::Dead)});}}
                 if let Some(raid)=self.players[id.index()].raid&&self.raids[raid.index()].active&&self.content.bosses[self.raids[raid.index()].boss.index()].location==to {self.tallies.note(crate::instrumentation::Stage::BossRoom,Some(self.raids[raid.index()].boss),Ok(()));}
                 self.arrive(&members,to);
                 self.expedition_arrived(&members,to);
@@ -385,20 +387,20 @@ impl World {
                 if self.content.locations[to.index()].safe {for &member in &members {self.expedition_home(member);}}},
             Action::Confide {to}=>{let result=self.complete_confide(id,to);self.note_completion(&result);if let Err(failure)=result {self.players[id.index()].failures.push(failure);}},
             Action::KeepWake {dead}=>{let result=self.complete_wake(id,dead);self.note_completion(&result);if let Err(failure)=result {self.players[id.index()].failures.push(failure);}},
-            Action::Rest {..}=>{if self.depth_of(location)>0 {self.camp_nerve(&members,location,minutes);} else {self.rest(&members,minutes);}self.slept(&members,minutes);self.record_with_decision(ChronicleName::Rest,members.clone(),location,None,None,i32::try_from(minutes).expect("duration fits"),id);},
-            Action::Hunt {..}=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;if let Some(party)=self.players[id.index()].party{self.parties[party.index()].hunts+=1;self.record_with_decision(ChronicleName::PartyHunt,members.clone(),location,None,None,i32::from(wins),id);}for &member in &members {if self.players[member.index()].is_alive(){self.fatigue(member,minutes,self.content.tuning.hunt_fatigue);self.grow_searching_for_episode(member,minutes,encounter.danger_share);self.observe_facts(member);}}if self.players[id.index()].party.is_none(){self.record_with_decision(ChronicleName::HuntEpisode,members.clone(),location,None,None,i32::from(wins),id);}},
+            Action::Rest {..}=>{if self.depth_of(location)>0 {self.camp_nerve(&members,location,minutes);} else {self.rest(&members,minutes);}self.slept(&members,minutes);self.record_with_decision(Receipt::Rest {resters:members.iter().copied().collect(),minutes:i32::try_from(minutes).expect("duration fits")},location,id);},
+            Action::Hunt {..}=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;if let Some(party)=self.players[id.index()].party{self.parties[party.index()].hunts+=1;self.record_with_decision(Receipt::PartyHunt {members:members.iter().copied().collect(),wins:i32::from(wins)},location,id);}for &member in &members {if self.players[member.index()].is_alive(){self.fatigue(member,minutes,self.content.tuning.hunt_fatigue);self.grow_searching_for_episode(member,minutes,encounter.danger_share);self.observe_facts(member);}}if self.players[id.index()].party.is_none(){self.record_with_decision(Receipt::HuntEpisode {hunters:members.iter().copied().collect(),wins:i32::from(wins)},location,id);}},
             Action::Explore=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.fatigue(member,minutes,self.content.tuning.explore_fatigue);if !encounter.retreated {if !self.players[member.index()].explored_locations.contains(&location){self.players[member.index()].explored_locations.push(location);self.players[member.index()].explored_locations.sort();}self.explore(member,activity.id);self.life_explore(member,location,activity.id);}
                 // Searching a place is what teaches searching, whatever was met there: all of the time counts. Driven off, only what the fight taught does.
                 self.grow_searching_for_episode(member,minutes,if encounter.retreated {encounter.danger_share}else{1000});self.observe_facts(member);}
                 // A place searched without being driven off gives up its traps and its hidden rooms to those with the eye for them.
                 if !encounter.retreated {self.search_dungeon(&members,location,activity.id);}
-                self.record_with_decision(ChronicleName::Explore,members.clone(),location,None,None,0,id);},
-            Action::Repair {item}=>{if self.items[item.index()].owner!=ItemOwner::Player(id){self.note_completion(&Err(Failure::MissingItems));self.players[id.index()].failures.push(Failure::MissingItems);}else{self.note_completion(&Ok(()));self.mend_item(item,Some(id));let craft=self.content.runtime.skill(SkillName::Smithing).expect("repair needs smithing");let tier=self.content.items[self.items[item.index()].kind.index()].rarity;self.grow_craft(id,craft,tier,self.content.tuning.smithing_skill_gain);self.record(ChronicleName::Repair,vec![id],location,Some(item),None,crate::world::MENDED_BY_HAND);}},
+                self.record_with_decision(Receipt::Explore {explorers:members.iter().copied().collect()},location,id);},
+            Action::Repair {item}=>{if self.items[item.index()].owner!=ItemOwner::Player(id){self.note_completion(&Err(Failure::MissingItems));self.players[id.index()].failures.push(Failure::MissingItems);}else{self.note_completion(&Ok(()));self.mend_item(item,Some(id));let craft=self.content.runtime.skill(SkillName::Smithing).expect("repair needs smithing");let tier=self.content.items[self.items[item.index()].kind.index()].rarity;self.grow_craft(id,craft,tier,self.content.tuning.smithing_skill_gain);self.record(Receipt::Repair {owner:id,piece:item,service:crate::world::MENDED_BY_HAND},location);}},
             Action::Treat {patient,care}=>{let result=self.complete_treat(id,patient,care);self.tallies.note(crate::instrumentation::Stage::TreatmentCompleted,None,result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from));self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}},
             Action::Forage {..}=>{wins=self.complete_forage(id,minutes,activity.id);},
             Action::RestToHeal {..}=>{
                 self.rest(&members,minutes);self.slept(&members,minutes);
-                for &member in &members {let eased=self.convalesce(member,minutes);self.record(ChronicleName::Convalesced,vec![member],location,None,None,i32::from(eased));}
+                for &member in &members {let eased=self.convalesce(member,minutes);self.record(Receipt::Convalesced {patient:member,stress_eased:i32::from(eased)},location);}
             },
             Action::WriteGuide {facts}=>{
                 let result=self.complete_write_guide(id,&facts);self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}
@@ -424,15 +426,15 @@ impl World {
         let selected:Result<Vec<_>,_>=facts.iter().map(|fact|self.knowledge_of(id,&FactKey::from(fact)).ok_or(Failure::InvalidParams)).collect();
         let selected=selected?;let page=self.content.items.iter().find(|i|i.kind==ItemKind::Page).expect("page definition").id;let guide=self.content.items.iter().find(|i|i.kind==ItemKind::Guide).expect("guide definition").id;
         self.consume(id,page,1, Some(crate::ledger::Loss::Recipe))?;let item=self.create_item(guide,id, crate::ledger::Source::Made);self.items[item.index()].facts=selected;self.items[item.index()].author=Some(id);
-        self.record(ChronicleName::GuideWritten,vec![id],self.players[id.index()].body.location,Some(item),None,0);Ok(())
+        self.record(Receipt::GuideWritten {author:id,guide:item},self.players[id.index()].body.location);Ok(())
     }
     fn complete_copy_guide(&mut self,id:PlayerId,item:ItemId)->Result<(),Failure> {
         if self.players[id.index()].unique_items.len()>=16{return Err(Failure::InvalidParams);}
         let original=self.items.get(item.index()).filter(|i|i.owner==ItemOwner::Player(id)&&matches!(self.content.items[i.kind.index()].kind,ItemKind::Guide|ItemKind::Book)).cloned().ok_or(Failure::MissingItems)?;
         let page=self.content.items.iter().find(|i|i.kind==ItemKind::Page).expect("page definition").id;self.consume(id,page,1, Some(crate::ledger::Loss::Recipe))?;
         let copy=self.create_item(original.kind,id, crate::ledger::Source::Made);self.items[copy.index()].facts=original.facts;self.items[copy.index()].author=original.author;self.items[copy.index()].maker=Some(id);
-        let told=if self.content.items[original.kind.index()].kind==ItemKind::Book {ChronicleName::BookCopied} else {ChronicleName::GuideCopied};
-        self.record(told,vec![id],self.players[id.index()].body.location,Some(copy),None,0);Ok(())
+        let receipt=if self.content.items[original.kind.index()].kind==ItemKind::Book {Receipt::BookCopied {copyist:id,copy}} else {Receipt::GuideCopied {copyist:id,copy}};
+        self.record(receipt,self.players[id.index()].body.location);Ok(())
     }
     fn finish_episode(&mut self,id:PlayerId,activity:Activity,minutes:u32,wins:u16,before:Vec<EpisodeBefore>) {
         let members:Vec<_>=before.iter().map(|p|p.id).collect();
@@ -461,7 +463,7 @@ impl World {
     /// What finding a place is worth to whoever reaches it or the way to it, once each. Their map is drawn by whoever calls.
     fn discover(&mut self,id:PlayerId,location:LocationId){let first=!self.locations[location.index()].discovered;self.locations[location.index()].discovered=true;
         if !self.players[id.index()].rewarded_discoveries.contains(&location){self.players[id.index()].rewarded_discoveries.push(location);self.players[id.index()].rewarded_discoveries.sort();self.gain_xp(id,u32::from(self.content.tuning.discovery_xp));}
-        if first {self.record(ChronicleName::Discovery,vec![id],location,None,None,0);}}
+        if first {self.record(Receipt::Discovery {explorer:id},location);}}
     pub(crate) fn explore(&mut self,id:PlayerId,episode:EpisodeId){let searching=self.reach(id,SkillName::Searching);self.search_ways(id,episode,RngTag::Encounter,searching,1000);}
     /// Looks for each hidden way out of where `id` stands, with `reach` of whatever skill
     /// finds it and `share` permille of what an explorer's chance would be. Returns the
@@ -471,7 +473,12 @@ impl World {
     pub(crate) fn apply_drift(&mut self,id:PlayerId,name:DriftName){if let Some(rule)=self.content.runtime.drift(name).map(|kind|&self.content.drift[kind.index()]){for &(trait_id,delta) in &rule.changes {let drift=self.players[id.index()].pending_drift.entry(trait_id).or_default();*drift=drift.saturating_add(delta);}}}
     pub(crate) fn own_shock(&mut self,id:PlayerId,name:ChronicleName,value:i32) {
         let causes=if name==ChronicleName::NearDeath {self.players[id.index()].activity.as_ref().and_then(|activity|activity.attribution.harm).into_iter().map(|event|Reason {reference:ReasonRef::Event(event),weight:1000}).collect()}else{Vec::new()};
-        let event=self.record_with_slots_and_evidence(name,vec![id],self.players[id.index()].body.location,None,None,None,value,None,None,causes,None);
+        let receipt=match name {
+            ChronicleName::NearDeath=>Receipt::NearDeath {survivor:id,hp_share:value},
+            ChronicleName::WealthLoss=>Receipt::WealthLoss {who:id,loss:value},
+            _=>unreachable!("a career shock is narrow survival or lost wealth"),
+        };
+        let event=self.record_with_causes(receipt,self.players[id.index()].body.location,None,causes,None);
         self.players[id.index()].mind.recent_shock=Some(ShockStatus {event,time:self.time});
     }
     pub(crate) fn apply_pending_drift(&mut self,id:PlayerId) {
@@ -504,7 +511,7 @@ impl World {
             }
             causes.sort();causes.dedup();causes.reverse();causes.truncate(2);
             let reasons=causes.into_iter().map(|event|Reason {reference:ReasonRef::Event(event),weight:total.abs()}).collect();
-            self.record_with_slots_and_evidence(ChronicleName::TraitDrift,vec![id],self.players[id.index()].body.location,None,None,None,total,Some(i32::from(trait_id.0)),Some(Vec::new()),reasons,None);
+            self.record_with_causes(Receipt::TraitDrift {who:id,change:total,r#trait:trait_id},self.players[id.index()].body.location,Some(Vec::new()),reasons,None);
         }
     }
 

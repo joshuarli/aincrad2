@@ -1,4 +1,5 @@
 //! Crossing tests, permanent marks, and one bounded ledger of a person's nerve.
+use crate::receipt::Receipt;
 use a2_base::{ids::*,SimTime,Permille};
 use a2_base::fixed::mul_div;
 use a2_content::{NerveEntryDef,NerveNeed,NerveEffect,DrawKind};
@@ -23,27 +24,17 @@ impl World {
     pub(crate) fn nerve_changed_caused(&mut self,id:PlayerId,before:u16,cause:Option<StressCauseId>,event:Option<EventId>) {
         let after=self.players[id.index()].nerve.stress;
         let mut source_event=None;
-        if after!=before {if !self.content.nerve.levels.is_empty() {source_event=Some(self.record_with_slots_and_evidence(if after>before {ChronicleName::NerveStrained} else {ChronicleName::NerveEased},vec![id],self.players[id.index()].body.location,None,None,None,i32::from(after),cause.map(|cause|i32::from(cause.0)),Some(Vec::new()),event.map(|event|vec![a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}]).unwrap_or_default(),None));}self.expedition_nerve(id,before,after);let course=&mut self.players[id.index()].nerve.course;if course.recent.len()==16 {course.recent.remove(0);}course.recent.push(LedgerLine {minute:self.time.0,cause,change:i16::try_from(i32::from(after)-i32::from(before)).expect("stress delta fits"),after});}
+        if after!=before {if !self.content.nerve.levels.is_empty() {source_event=Some(self.record_with_causes(if after>before {Receipt::NerveStrained {who:id,value:i32::from(after),source:cause.expect("increased stress has a source")}} else {Receipt::NerveEased {who:id,value:i32::from(after),source:cause}},self.players[id.index()].body.location,Some(Vec::new()),event.map(|event|vec![a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}]).unwrap_or_default(),None));}self.expedition_nerve(id,before,after);let course=&mut self.players[id.index()].nerve.course;if course.recent.len()==16 {course.recent.remove(0);}course.recent.push(LedgerLine {minute:self.time.0,cause,change:i16::try_from(i32::from(after)-i32::from(before)).expect("stress delta fits"),after});}
         for level in 0..self.content.nerve.levels.len() {let threshold=self.nerve_threshold(id,level);let rearm=self.nerve_threshold(id,level.saturating_sub(1));
             if after<rearm {self.players[id.index()].nerve.course.armed|=1<<level;}
             if before>=threshold||after<threshold {continue;}
             self.players[id.index()].nerve.course.highest=self.players[id.index()].nerve.course.highest.max(level as u8+1);
-            self.record_with_slots_and_evidence(ChronicleName::LevelReached,vec![id],self.players[id.index()].body.location,None,None,None,i32::try_from(level+1).expect("level fits"),None,Some(Vec::new()),source_event.map(|event|vec![a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}]).unwrap_or_default(),None);
+            self.record_with_causes(Receipt::LevelReached {who:id,value:i32::try_from(level+1).expect("level fits")},self.players[id.index()].body.location,Some(Vec::new()),source_event.map(|event|vec![a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}]).unwrap_or_default(),None);
             if self.players[id.index()].nerve.course.armed&(1<<level)==0 {continue;}
             self.players[id.index()].nerve.course.armed&=!(1<<level);
             self.nerve_test(id,level,cause.expect("a rising crossing has a cause"),source_event);
         }
-        self.trim_strained_beliefs(id);
-    }
-    /// Standing strain can lower memory capacity between observations. Evict by the
-    /// same news, confidence, age and key order used when a new belief arrives.
-    fn trim_strained_beliefs(&mut self,id:PlayerId) {
-        let limit=self.belief_limit(id);
-        while self.players[id.index()].beliefs.len()>limit {
-            let player=&self.players[id.index()];
-            let victim=player.beliefs.iter().enumerate().filter(|(_,belief)|!player.mind.intention.as_ref().is_some_and(|intention|intention.assumptions.iter().any(|assumption|crate::state::FactKey::from(&assumption.fact)==belief.key))&&!(self.content.facts[belief.key.kind.index()].args.first()==Some(&a2_content::FactType::Player)&&player.relations.iter().any(|tie|tie.friend&&tie.to.0==belief.key.a))).min_by_key(|(_,belief)|{let news=self.content.facts[belief.key.kind.index()].news.get();let freshness=mul_div(1000,1,i64::from(self.time.day().saturating_sub(belief.learned.day()))+1);(i64::from(belief.confidence.get())*i64::from(news)*freshness,belief.learned,belief.key)}).map(|(at,_)|at).expect("strained belief capacity holds its protected facts");
-            self.players[id.index()].beliefs.remove(victim);
-        }
+        self.trim_beliefs(id);
     }
     /// Attacks require the same shared violence resolver as ordinary player attacks;
     /// that circumstance is unavailable while the world has no such resolver.
@@ -72,12 +63,14 @@ impl World {
         course.reprieve_until=self.time.plus_minutes(u32::from(rules.reprieve_minutes));
         let grade=if let Some((_,grade))=self.players[id.index()].nerve.leisure.lifestyle.iter_mut().find(|(kind,_)|*kind==row.mark) {*grade=grade.saturating_add(1).min(3);*grade} else {self.players[id.index()].nerve.leisure.lifestyle.push((row.mark,1));self.players[id.index()].nerve.leisure.lifestyle.sort_by_key(|held|held.0);1};
         if !self.players[id.index()].nerve.course.marks.iter().any(|mark|content.nerve_entries[mark.entry.index()].mark==row.mark&&mark.grade==grade) {self.players[id.index()].nerve.course.marks.push(MarkGrade {entry:row.id,grade,day:self.time.day(),cause});}
+        self.trim_beliefs(id);
         let mut causes:Vec<_>=source.into_iter().map(|event|a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}).collect();
         if let Some(leader)=self.players[id.index()].nerve.course.ignored_by
             &&let Some(pushed)=self.chronicle.iter().rev().find(|prior|content.runtime.chronicle_name(prior.kind)==Some(ChronicleName::PushedOn)&&prior.actors==[leader,id]).map(|prior|prior.id) {
             causes.push(a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(pushed),weight:1000});
         }
-        let event=self.record_with_slots_and_evidence(if held {ChronicleName::Held} else {ChronicleName::Broke},vec![id],self.players[id.index()].body.location,None,None,None,i32::from(row.id.0),Some(i32::from(cause.0)),Some(Vec::new()),causes,None);
+        let receipt=if held {Receipt::Held {who:id,entry:row.id,strain:cause}} else {Receipt::Broke {who:id,entry:row.id,strain:cause}};
+        let event=self.record_with_causes(receipt,self.players[id.index()].body.location,Some(Vec::new()),causes,None);
         self.nerve_outcome(id,row,event);
     }
     pub(crate) fn nerve_outcome(&mut self,id:PlayerId,row:&NerveEntryDef,event:EventId) {
@@ -124,7 +117,7 @@ impl World {
         Ok(())
     }
     pub(crate) fn complete_confide(&mut self,id:PlayerId,to:PlayerId)->Result<(),a2_protocol::Failure> {
-        self.can_confide(id,to)?;let event=self.record(ChronicleName::Confided,vec![id,to],self.players[id.index()].body.location,None,None,0);
+        self.can_confide(id,to)?;let event=self.record(Receipt::Confided {who:id,other:to,value:0},self.players[id.index()].body.location);
         for (from,target) in [(id,to),(to,id)] {self.ease_nerve_from(from,self.content.nerve.confide_eases,self.cause_named("confiding"));self.players[from.index()].nerve.course.confided_day=Some(self.time.day());self.relation_effect(from,target,a2_content::runtime::RelRuleName::Confided,event,None);}
         Ok(())
     }
@@ -138,7 +131,7 @@ impl World {
         self.can_keep_wake(id,dead)?;self.pay_sink(id,u32::from(self.content.nerve.wake_cost),crate::ledger::MoneySink::Pastime)?;
         let here=self.players[id.index()].body.location;
         let guests=self.wake_guests(id,dead);
-        self.record(ChronicleName::WakeKept,vec![id,dead],here,None,None,i32::try_from(guests.len()).expect("guests fit"));
+        self.record(Receipt::WakeKept {who:id,other:dead,value:i32::try_from(guests.len()).expect("guests fit")},here);
         for guest in guests {self.players[guest.index()].nerve.leisure.mourning_until=self.time.day();self.ease_nerve_from(guest,self.content.nerve.confide_eases,self.cause_named("wake"));}Ok(())
     }
     pub(crate) fn light_nerve(&mut self,id:PlayerId,kind:ItemKindId)->Result<(),a2_protocol::Failure> {
@@ -200,13 +193,14 @@ impl World {
         let Some(party)=self.players[leader.index()].party else {return;};let members=self.parties[party.index()].members.clone();
         for member in members {if member==leader||!self.players[member.index()].is_alive()||!self.players[member.index()].nerve.course.asked_turnback {continue;}
             let leaving=matches!(action,a2_protocol::Action::Travel {to} if self.depth_of(*to)<self.depth_of(self.players[member.index()].body.location)||self.content.locations[to.index()].safe);
-            if leaving {self.record(ChronicleName::TurnedBack,vec![leader,member],self.players[leader.index()].body.location,None,None,0);self.players[member.index()].nerve.course.ignored_by=None;} else if matches!(action,a2_protocol::Action::Hunt {..}|a2_protocol::Action::Explore|a2_protocol::Action::FightBoss) {self.record(ChronicleName::PushedOn,vec![leader,member],self.players[leader.index()].body.location,None,None,0);self.players[member.index()].nerve.course.ignored_by=Some(leader);if self.nerve_level(member)>=4 {self.leave_party(member);}}
+            if leaving {self.record(Receipt::TurnedBack {who:leader,other:member,value:0},self.players[leader.index()].body.location);self.players[member.index()].nerve.course.ignored_by=None;} else if matches!(action,a2_protocol::Action::Hunt {..}|a2_protocol::Action::Explore|a2_protocol::Action::FightBoss) {self.record(Receipt::PushedOn {who:leader,other:member,value:0},self.players[leader.index()].body.location);self.players[member.index()].nerve.course.ignored_by=Some(leader);if self.nerve_level(member)>=4 {self.leave_party(member);}}
         }
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use crate::state::{Combatant,DeathCause};
     use super::*;
     use crate::state::Relationship;
     use a2_base::Signed;
@@ -337,7 +331,7 @@ mod tests {
     }
     #[test]
     fn a_wake_is_a_paid_shared_hour_and_eases_every_friend_who_stays() {
-        let mut world=world(true);let dead=PlayerId(2);let death=world.record(ChronicleName::Death,vec![dead],world.players[dead.index()].body.location,None,None,0);
+        let mut world=world(true);let dead=PlayerId(2);let death=world.record(Receipt::Death {who:dead,cause:DeathCause::Combatant(Combatant::Monster(MonsterId(0))),danger:None,believed_danger:None},world.players[dead.index()].body.location);
         world.players[dead.index()].life=crate::state::Life::Dead {at:world.time,event:death};
         for id in [P,Q] {world.players[id.index()].relations.push(Relationship {to:dead,familiarity:Permille::ONE,trust:Signed::new(700),affinity:Signed::new(700),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:true,occupation:None});world.players[id.index()].nerve.stress=50;world.players[id.index()].nerve.leisure.mourning_until=7;}
         let before=world.players[P.index()].wallet;let report=world.apply(P,Turn {acts:Vec::new(),action:Action::KeepWake {dead}});assert_eq!(report.action_failure,None);
@@ -355,20 +349,20 @@ mod tests {
     #[test]
     fn a_night_of_drinking_and_gambling_spends_on_pastimes_without_inventing_goods() {
         let mut world=world(true);let source=cause(&world);
-        for effect in [NerveEffect::Drink,NerveEffect::Gamble] {let row=world.content.nerve_entries.iter().find(|row|row.effect==effect).unwrap().clone();let before=world.players[P.index()].wallet;let event=world.record_with_slots(ChronicleName::Broke,vec![P],world.players[P.index()].body.location,None,None,None,i32::from(row.id.0),Some(i32::from(source.0)));world.nerve_outcome(P,&row,event);assert!(world.players[P.index()].wallet<before);world.ledger.validate(&world.ledger_holdings()).unwrap();}
+        for effect in [NerveEffect::Drink,NerveEffect::Gamble] {let row=world.content.nerve_entries.iter().find(|row|row.effect==effect).unwrap().clone();let before=world.players[P.index()].wallet;let event=world.record(Receipt::Broke {who:P,entry:row.id,strain:source},world.players[P.index()].body.location);world.nerve_outcome(P,&row,event);assert!(world.players[P.index()].wallet<before);world.ledger.validate(&world.ledger_holdings()).unwrap();}
         let alcohol=world.content.fare.as_ref().unwrap().alcohol;assert!(world.habit_level(P,alcohol)>=world.content.habits[alcohol.index()].tolerance_at);assert_eq!(world.players[P.index()].nerve.course.drink_return,world.content.leisure.strain_of(world.cause_named("drink-return").unwrap()));
     }
     #[test]
     fn wandering_cancels_the_plan_and_its_causal_reference_together() {
         let mut world=world(true);let method=MethodId(0);
-        world.players[P.index()].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method,step:0,steps:a2_base::FixedVec::new(),last_step_at:world.time,assumptions:a2_base::FixedVec::new(),utility:0,started:world.time,protected_until:world.time,failures:0,reasons:a2_base::FixedVec::new()});
-        let adopted=world.record_with_slots(ChronicleName::IntentionChange,vec![P],world.players[P.index()].body.location,None,None,None,1,Some(i32::from(method.0)));world.decision_events[P.index()]=Some(adopted);
+        world.players[P.index()].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method,step:0,steps:a2_base::FixedVec::new(),last_step_at:world.time,assumptions:a2_base::FixedVec::new(),utility:0,started:world.time,protected_until:world.time,failures:0,reasons:a2_base::FixedVec::new()}).into();
+        let adopted=world.record(Receipt::IntentionChange {planner:P,active:1,method:Some(method)},world.players[P.index()].body.location);world.players[P.index()].mind.intention.record_adoption(adopted);
         world.validate_invariants().unwrap();
         let row=world.content.nerve_entries.iter().find(|row|row.effect==NerveEffect::Wander).unwrap().clone();let source=cause(&world);
-        let broke=world.record_with_slots(ChronicleName::Broke,vec![P],world.players[P.index()].body.location,None,None,None,i32::from(row.id.0),Some(i32::from(source.0)));
+        let broke=world.record(Receipt::Broke {who:P,entry:row.id,strain:source},world.players[P.index()].body.location);
         world.nerve_outcome(P,&row,broke);
         world.validate_invariants().unwrap();
-        assert!(world.players[P.index()].mind.intention.is_none());assert!(world.decision_events[P.index()].is_none());
+        assert!(world.players[P.index()].mind.intention.is_none());assert!(world.players[P.index()].mind.intention.receipt().is_none());
         let cancelled=world.chronicle.iter().rev().find(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::IntentionChange)).unwrap();
         assert_eq!((cancelled.value,cancelled.second),(0,None));assert!(cancelled.reasons.iter().any(|reason|reason.reference==a2_protocol::ReasonRef::Event(broke)));
         assert_eq!(World::restore(&world.content,&world.battle,&world.snapshot()).unwrap().hash(),world.hash());
@@ -382,7 +376,7 @@ mod tests {
         world.leave_party(P);assert!(world.players[P.index()].party.is_none());
         let row=world.content.nerve_entries.iter().find(|row|row.effect==NerveEffect::WalkOut).unwrap().clone();
         assert!(world.nerve_eligible(P,&row));
-        let source=cause(&world);let event=world.record_with_slots(ChronicleName::Broke,vec![P],world.players[P.index()].body.location,None,None,None,i32::from(row.id.0),Some(i32::from(source.0)));
+        let source=cause(&world);let event=world.record(Receipt::Broke {who:P,entry:row.id,strain:source},world.players[P.index()].body.location);
         world.nerve_outcome(P,&row,event);
         assert!(world.players[P.index()].group.is_none());assert_eq!(world.groups[group.index()].members,vec![Q]);
         assert!(world.chronicle.iter().any(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::GroupLeft)&&event.actors==[P]&&event.second==Some(a2_protocol::GroupLeaveReason::Fear as i32)));
@@ -423,7 +417,7 @@ impl World {
         let player=&self.players[id.index()];let party=player.party.ok_or(a2_protocol::Failure::NotAllowedHere)?;let leader=self.parties[party.index()].leader;
         if leader==id||self.nerve_level(id)<3||self.depth_of(player.body.location)==0||player.nerve.course.asked_turnback {return Err(a2_protocol::Failure::NotAllowedHere);}
         self.players[id.index()].nerve.course.asked_turnback=true;
-        self.record(ChronicleName::TurnBackAsked,vec![id,leader],self.players[id.index()].body.location,None,None,i32::from(self.nerve_level(id)));Ok(())
+        self.record(Receipt::TurnBackAsked {who:id,leader,level:i32::from(self.nerve_level(id))},self.players[id.index()].body.location);Ok(())
     }
 }
 

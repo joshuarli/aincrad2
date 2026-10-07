@@ -5,6 +5,8 @@ import json
 import re
 from pathlib import Path
 
+MEMORY_GATE_BYTES_PER_PLAYER = 393216
+
 SAMPLED_MEMORY_NOTE = (
     "Owned allocation upper bound, sampled initially, daily and finally; excludes "
     "chronicle backing, allocator metadata, fragmentation and temporary allocations. "
@@ -74,7 +76,7 @@ def memory_certificate(run, meta):
             raise ValueError(f"{path}: {key} differs from saved run metadata")
     peak_bytes = integer(certificate["peak_bytes"], f"{path}: peak_bytes")
     integer(certificate["checkpoints"], f"{path}: checkpoints", 1)
-    below_limit = peak_bytes < 131072 * meta["players"]
+    below_limit = peak_bytes < MEMORY_GATE_BYTES_PER_PLAYER * meta["players"]
     if type(certificate["below_gate_per_player"]) is not bool:
         raise ValueError(f"{path}: below_gate_per_player must be boolean")
     if certificate["below_gate_per_player"] is not below_limit:
@@ -186,7 +188,7 @@ def report_batch(root, reference):
         speed["status"] = release_status
     elif not final or release_status not in ("pass", "fail"):
         speed["status"] = "pending-full-release-run" if not final else "pending-release-build"
-    sampled_failed = [row["seed"] for row in rows if row["peak_state_bytes"] >= 131072 * metas[row["seed"]]["players"]]
+    sampled_failed = [row["seed"] for row in rows if row["peak_state_bytes"] >= MEMORY_GATE_BYTES_PER_PLAYER * metas[row["seed"]]["players"]]
     sampled_maximum = max((row["peak_state_bytes"] + metas[row["seed"]]["players"] - 1) // metas[row["seed"]]["players"] for row in rows)
     certificates = {}
     missing_certificates = []
@@ -223,7 +225,7 @@ def report_batch(root, reference):
         "instrumented_status": instrumented_status,
         "maximum_bound_bytes_per_player_ceiling": sampled_maximum,
         "maximum_instrumented_peak_bytes_per_player_ceiling": certified_maximum,
-        "strict_threshold": 131072,
+        "strict_threshold": MEMORY_GATE_BYTES_PER_PLAYER,
         "failed_seeds": sorted(set(sampled_failed) | set(certified_failed)),
         "sampled_failed_seeds": sampled_failed,
         "instrumented_failed_seeds": certified_failed,

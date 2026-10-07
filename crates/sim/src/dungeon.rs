@@ -3,6 +3,7 @@
 //! room is, is a fact: whoever sees one holds it, can tell it and can sell it, and a
 //! trap someone in a group holds to be there is looked for and found.
 
+use crate::receipt::Receipt;
 use std::sync::Arc;
 use a2_base::fixed::mul_div;
 use a2_base::ids::*;
@@ -88,7 +89,7 @@ impl World {
             // Seeing one is told when it is news to them; a trap they knew of is gone round and nothing is said.
             if !known {
                 let state=&mut self.traps[trap.id.index()];state.spotted=state.spotted.saturating_add(1);
-                self.record(ChronicleName::TrapSpotted,living.clone(),location,None,None,i32::from(trap.id.0));
+                self.record(Receipt::TrapSpotted {spotters:living.iter().copied().collect(),trap:trap.id},location);
                 for &member in &living {self.grow_skill(member,SkillName::Searching,rules.practice);}
             }
             for &member in &living {self.learn_dungeon(member,FactName::TrapSet,trap.id.0);}
@@ -98,7 +99,7 @@ impl World {
             let state=&mut self.traps[trap.id.index()];
             state.safe_until=SimTime(self.time.0.saturating_add(rules.rearm_minutes));state.disarmed=state.disarmed.saturating_add(1);
             self.traps[trap.id.index()].idol_active=false;
-            self.record(ChronicleName::TrapDisarmed,vec![hand],location,None,None,i32::from(trap.id.0));
+            self.record(Receipt::TrapDisarmed {disarmer:hand,trap:trap.id},location);
             self.grow_skill(hand,SkillName::Searching,rules.practice);
         }
     }
@@ -106,7 +107,7 @@ impl World {
     /// A trap goes off under `victim`: what its kind does, and everyone there now knows it is there.
     fn spring(&mut self,trap:&TrapDef,kind:&TrapKindDef,victim:PlayerId,members:&[PlayerId],location:LocationId,episode:EpisodeId) {
         let state=&mut self.traps[trap.id.index()];state.sprung=state.sprung.saturating_add(1);
-        let sprung=self.record(ChronicleName::TrapSprung,vec![victim],location,None,None,i32::from(trap.id.0));
+        let sprung=self.record(Receipt::TrapSprung {victim,trap:trap.id},location);
         for &member in members {self.learn_dungeon(member,FactName::TrapSet,trap.id.0);}
         self.trap_nerve(victim,members,trap,location);
         let player=&mut self.players[victim.index()];
@@ -153,7 +154,7 @@ impl World {
         self.open_wound(&mut made,self.foul_at(location,0),0);
         let lasting=made.lasting(&self.battle);
         self.players[victim.index()].fighting.injuries.push(made);
-        if lasting {self.record(ChronicleName::LastingInjury,vec![victim],location,None,None,made.chronicle_value());}
+        if lasting {self.record(Receipt::LastingInjury {injured:victim,injury:made.chronicle_value()},location);}
         // A body keeps a bounded record, as after a fight.
         let injuries=&mut self.players[victim.index()].fighting.injuries;
         while injuries.len()>limit {
@@ -178,7 +179,7 @@ impl World {
             // Told when it is news to one of them, not each time they walk back into it.
             let room_event=if living.iter().any(|member|!self.holds_dungeon(*member,FactName::HiddenRoom,room.id.0)) {
                 if self.rooms[room.id.index()].found.is_none() {self.rooms[room.id.index()].found=Some(Opening {at:self.time,by:Some(finder)});}
-                let event=self.record(ChronicleName::RoomFound,living.clone(),location,None,None,i32::from(room.id.0));
+                let event=self.record(Receipt::RoomFound {discoverers:living.iter().copied().collect(),room:room.id},location);
                 for &member in &living {self.learn_dungeon(member,FactName::HiddenRoom,room.id.0);}
                 self.grow_skill(finder,SkillName::Searching,rules.practice);
                 Some(event)
@@ -197,7 +198,7 @@ impl World {
                         let back=u32::try_from(mul_div(i64::from(body.hp_max),i64::from(rules.rest_heals),1000)).expect("rest fits");
                         body.hp=body.hp.saturating_add(back).min(body.hp_max);body.fatigue=body.fatigue.saturating_sub(rules.rest_eases);
                     }
-                    self.record(ChronicleName::RoomRested,living.clone(),location,None,None,i32::from(room.id.0));
+                    self.record(Receipt::RoomRested {resters:living.iter().copied().collect(),room:room.id},location);
                 },
                 RoomHolds::Lair {monster,count}=>if !self.rooms[room.id.index()].emptied {
                     let fought=self.combat(&living,location,monster,count,episode,LAIR_FIGHTS|room.id.0&0x3fff,room_event);
@@ -232,22 +233,22 @@ impl World {
             match def.kind {
                 ChanceKind::Spring=>{
                     for &member in &living {let body=&mut self.players[member.index()].body;let back=u32::try_from(mul_div(i64::from(body.hp_max),i64::from(def.amount.min(1000)),1000)).expect("a share fits");body.hp=body.hp.saturating_add(back).min(body.hp_max);}
-                    self.record(ChronicleName::ChanceSpring,living,location,None,None,amount);
+                    self.record(Receipt::ChanceSpring {drinkers:(living).into_iter().collect(),healing:amount},location);
                 },
                 ChanceKind::Collapse=>{
                     for &member in &living {let body=&mut self.players[member.index()].body;body.fatigue=body.fatigue.saturating_add(u16::try_from(def.amount.min(1000)).expect("clamped")).min(1000);}
-                    self.record(ChronicleName::ChanceCollapse,living,location,None,None,amount);
+                    self.record(Receipt::ChanceCollapse {diggers:(living).into_iter().collect(),fatigue:amount},location);
                 },
-                ChanceKind::Cache=>{self.share_col(&living,def.amount);self.record(ChronicleName::ChanceCache,living,location,None,None,amount);},
+                ChanceKind::Cache=>{self.share_col(&living,def.amount);self.record(Receipt::ChanceCache {finders:(living).into_iter().collect(),col:amount},location);},
                 // A hurt party met on the way: someone here who has given a slot to first aid sees to
                 // them and is thanked; a group with nobody who can passes by with nothing to give.
                 ChanceKind::Stranger=>match living.iter().copied().filter(|member|self.has_skill(*member,SkillName::FirstAid)).max_by_key(|member|(self.skill(*member,SkillName::FirstAid),std::cmp::Reverse(*member))) {
                     Some(medic)=>{
                         self.share_col(&living,def.amount);self.grow_skill(medic,SkillName::FirstAid,content.dungeon.practice);
                         let mut told=vec![medic];told.extend(living.iter().copied().filter(|member|*member!=medic));
-                        self.record(ChronicleName::ChanceStranger,told,location,None,None,amount);
+                        self.record(Receipt::ChanceStranger {travelers:(told).into_iter().collect(),reward:amount},location);
                     },
-                    None=>{self.record(ChronicleName::ChanceStranger,living,location,None,None,0);},
+                    None=>{self.record(Receipt::ChanceStranger {travelers:(living).into_iter().collect(),reward:0},location);},
                 },
                 // Another group standing in the same place: each tells the other what it holds of the place's traps and rooms.
                 ChanceKind::Meeting=>{
@@ -263,7 +264,7 @@ impl World {
                             for &hearer in hearers.iter().filter(|member|!self.holds_dungeon(**member,name,subject)).collect::<Vec<_>>() {self.tell_fact(teller,hearer,belief.clone());passed+=1;}
                         }
                     }}
-                    let event=self.record(ChronicleName::ChanceMeeting,vec![living[0],other],location,None,None,passed);
+                    let event=self.record(Receipt::ChanceMeeting {traveler:living[0],stranger:other,facts_told:passed},location);
                     if self.content.runtime.rel_rule(RelRuleName::Conversation).is_some() {self.relation_effect(living[0],other,RelRuleName::Conversation,event,None);self.relation_effect(other,living[0],RelRuleName::Conversation,event,None);}
                 },
             }

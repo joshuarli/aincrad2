@@ -496,7 +496,7 @@ mod tests {
         let trace=a2_sim::agent::trace(&poor,&pack);
         assert!(!trace.methods.iter().find(|method|method.id==armor.0).unwrap().allowed);
         assert!(trace.methods.iter().find(|method|method.id==train.0).unwrap().allowed);
-        world.players[player.index()].mind=view.mind.clone();
+        world.players[player.index()].mind=view.mind.clone().into();
         let report=world.apply(player,a2_sim::agent::decide(&view,&pack));assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());
         let owned=world.players[player.index()].unique_items.iter().copied().filter(|id|pack.items[world.items[id.index()].kind.index()].kind==ItemKind::Armor).collect::<Vec<_>>();
         assert_eq!(owned.len(),1);assert_eq!(world.items[owned[0].index()].durability,pack.items[world.items[owned[0].index()].kind.index()].durability,"bought whole");assert!(world.items[owned[0].index()].durability>0,"armor wears, so it has something to wear down");
@@ -521,7 +521,7 @@ mod tests {
         let acquire=pack.goals.iter().find(|goal|goal.name=="acquire-item").unwrap();let mut goal=view.mind.goals[0].clone();
         goal.kind=acquire.id;goal.target=i32::from(quest.reward.0);goal.failures=0;goal.abandonment.clear();
         view.mind.goals=[goal].into();view.mind.intention=None;view.mind.last_review_day=Some(view.time.day);view.mind=a2_sim::agent::review(&view,&pack);
-        assert_eq!(pack.methods[view.mind.intention.as_ref().unwrap().method.index()].name,"quest-reward");world.players[player.index()].mind=view.mind.clone();
+        assert_eq!(pack.methods[view.mind.intention.as_ref().unwrap().method.index()].name,"quest-reward");world.players[player.index()].mind=view.mind.clone().into();
         let report=world.submit_external(player,a2_sim::agent::decide(&view,&pack));assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());
         assert!(world.players[player.index()].quests.contains(&quest.id));
         let source=quest.teaches.iter().find(|fact|pack.facts[fact.kind.index()].name=="zone-material").unwrap();
@@ -681,6 +681,14 @@ mod tests {
         let lock=std::fs::read_to_string(&path).unwrap();std::fs::write(&path,format!("{lock}name \"duplicate-name\" 0\n")).unwrap();
         assert!(compile_legacy(&fixture.dir).unwrap_err().to_string().contains("duplicate numeric ID"));
     }
+    #[test]
+    fn a_native_receipt_schema_change_is_a_compile_error() {
+        let fixture=Fixture::new();
+        fixture.replace("apothecary.kdl","    actor \"carrier\"\n}","    actor \"carrier\"\n    value \"count\" type=\"number\"\n}");
+        let error=compile(&fixture.dir).unwrap_err().to_string();
+        assert!(error.contains("pack-full")&&error.contains("native receipt"),"{error}");
+    }
+
     #[test]
     fn calibration_warnings_do_not_prevent_experiments() {
         let fixture=Fixture::new();fixture.replace("wolves.kdl","level 3","level 20");assert!(compile(&fixture.dir).is_ok());

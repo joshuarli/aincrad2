@@ -11,7 +11,7 @@ are tuned with `worldlab batch` against the targets in §12 ([TUNING.md](TUNING.
   givers, monsters, drops, the boss. These are the only true NPCs: fixed,
   rule-bound, mechanical. They anchor prices, create money sources and sinks,
   and pose the problems.
-- **The players**: 100 of them. Every role (smith, broker, merchant, raid
+- **The players**: 200 of them in the current canonical campaign. Every role (smith, broker, merchant, raid
   leader, coward, hero) is theirs to take, and all of them start knowing the same.
 
 ## 2. Map
@@ -513,19 +513,31 @@ values are defined once, in `content/floors/1/` and the battle pack.
 
 ## 12. Population and calibration targets
 
-### Spawn
+### Current canonical campaign
 
-- 100 players, names drawn by the `Names` stream.
-- 20 players placed in pre-made friend groups of 2–5 (they logged in together):
-  friends, familiarity 600, trust 400, affinity 400.
-- Everyone starts in the Town of Beginnings at day 0, 18:00: level 1, Recruit's
-  Practice Blade +0, no armor, 300 col, 2 Herbal Draughts, the same knowledge.
-
-### Targets (median over ten seeds unless noted)
+The canonical campaign now has 200 players, three floors and a 180-day horizon.
+Use the shipped [population](../content/rules/world/population.kdl), authored cast
+and starting conditions without an easing overlay. The current agreed targets are:
 
 | Metric | Target |
 |---|---|
-| Day of first clear | 30–60 (median ~40) |
+| Floor 1 median clear day | 30 ±7 days (23–37) |
+| Floor 3 completion by day 180 | Approximately 90% of runs |
+| Living players with any skill at rank II or above at the Floor 1 clear | About 2% of the initial 200: roughly four distinct players |
+| Rank V before the Floor 1 clear | Effectively absent; investigate every occurrence |
+
+[TUNING-DESIGN.md](TUNING-DESIGN.md#1-balance-contract) defines denominators,
+failure handling and unresolved guardrails. The earlier combat/world measurements
+above are historical and do not establish these targets for the current pack.
+
+### Earlier benchmarks requiring revalidation
+
+These additional benchmarks came from the earlier 100-player calibration. Review
+them for the current campaign before treating them as acceptance gates. Historical
+medians below used ten seeds unless noted.
+
+| Metric | Target |
+|---|---|
 | Deaths before the clear | 15–35% of players |
 | Town-stayers (never past West Field after day 3) | 15–30% |
 | Raid size on the clearing attempt | 15–35 |
@@ -534,7 +546,6 @@ values are defined once, in `content/floors/1/` and the battle pack.
 | Won fights for a frontliner to reach level 10 (mostly in parties, discovery XP included) | 40–70 |
 | Day a frontliner reaches level 10 | 15–30 |
 | Seeds with ≥ 1 failed attempt before the clear | at least 5 of 10 |
-| Seeds that stall (no clear by day 365) | at most 1 of 10 |
 | Smith careers per seed | 1–6 |
 | Players who ever learn the hidden hollow | 20–70% (varies by seed, which is the point) |
 

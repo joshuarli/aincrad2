@@ -131,7 +131,7 @@ fn a_trap_can_kill_and_the_death_is_laid_to_it() {
     world.meet_traps(&[P],FIELD,EpisodeId(0),false);
     let Life::Dead {event,..}=world.players[0].life else {panic!("a pit takes more than they had left")};
     let death=&world.chronicle[event.index()];
-    assert_eq!(death.value,world.death_cause_value(DeathCause::Trap));
+    assert_eq!(death.value,i32::try_from(world.content.monsters.len()+world.content.bosses.len()).unwrap());
     assert!(death.reasons.iter().any(|reason|matches!(reason.reference,ReasonRef::Event(cause) if world.content.chronicle_kinds[world.chronicle[cause.index()].kind.index()].name=="trap-sprung")));
     // Nobody is left out on it: it is over, and worth telling.
     let ended=world.expedition(outing).unwrap();

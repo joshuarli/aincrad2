@@ -4,11 +4,12 @@
 //! Tempering a weapon, making a limb for someone and taking a made thing apart to learn
 //! it are the same verb with a piece or a person named.
 
+use crate::receipt::Receipt;
 use a2_base::ids::*;
 use a2_base::fixed::{ceil_div, mul_div};
 use a2_base::{Part, Permille, SimTime, Station, Stock};
 use a2_content::making::{Output, PLAIN};
-use a2_content::runtime::{ChronicleName, CurveName, RelRuleName, SkillName};
+use a2_content::runtime::{CurveName, RelRuleName, SkillName};
 use a2_content::stats::Stat;
 use a2_content::{ItemKind, ItemRarity, Made, RecipeDef};
 use a2_protocol::{BatchStatus, Bundle, Failure, Good, Graded, StationQuote};
@@ -269,7 +270,7 @@ impl World {
             // told: everyone's tally of the craft says what the best so far was.
             let best=self.players.iter().filter_map(|player|player.making.works.made[at].iter().rposition(|count|*count>0)).max().map_or(0,|best|best+1);
             if grade>PLAIN&&usize::from(grade)>best {
-                self.record(ChronicleName::FinestYet,vec![id],self.players[id.index()].body.location,None,None,crate::life::making::finest_value(def.id,grade));
+                self.record(Receipt::FinestYet {maker:id,recipe_and_grade:crate::life::making::finest_value(def.id,grade)},self.players[id.index()].body.location);
             }
             let made=&mut self.players[id.index()].making.works.made[at][usize::from(grade.clamp(1,5))-1];
             *made=made.saturating_add(1);
@@ -285,13 +286,12 @@ impl World {
         let count=self.output_count(id,def);
         let customer=commission.map(|cid|self.standing.commitments[cid.index()].created_by).filter(|customer|*customer!=id);
         let mut actors=vec![id];actors.extend(customer);
-        let value=i32::from(def.id.0);
-        if unknown {self.learn_recipe(id,def.id);self.record(ChronicleName::RecipeWorkedOut,vec![id],location,None,None,value);}
+        if unknown {self.learn_recipe(id,def.id);self.record(Receipt::RecipeWorkedOut {maker:id,recipe:def.id},location);}
         let (mut first,mut delivered)=(None,None);
         if def.batch_days>0 {
             let ready=SimTime(self.time.0.checked_add(u32::from(def.batch_days)*1440).expect("time fits"));
             self.batches.push(Batch {owner:id,recipe:def.id,at:location,grade,ready});
-            self.record(ChronicleName::BatchLaid,vec![id],location,None,None,value);
+            self.record(Receipt::BatchLaid {maker:id,recipe:def.id},location);
         } else {
             match output {
                 Output::Unique(kind)=>for _ in 0..def.quantity {
@@ -308,17 +308,17 @@ impl World {
         }
         if let Err(at)=self.first_made.binary_search(&def.id) {
             self.first_made.insert(at,def.id);
-            self.record(ChronicleName::RecipeFirst,vec![id],location,first,None,value);
+            self.record(Receipt::RecipeFirst {maker:id,piece:(first),recipe:def.id},location);
         }
         if let Some(made)=first {
-            if def.tier>=ItemRarity::Rare {self.record(ChronicleName::MadeRare,actors.clone(),location,Some(made),commission,i32::from(grade));}
-            if grade==5&&self.content.items[self.items[made.index()].kind.index()].rarity>=ItemRarity::Rare {self.record(ChronicleName::Masterwork,vec![id],location,Some(made),None,value);}
+            if def.tier>=ItemRarity::Rare {self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors.clone()).into_iter();let receipt=Receipt::MadeRare {maker:receipt_actors.next().expect("receipt requires maker"),customer:receipt_actors.next(),piece:made,order:(commission),grade:i32::from(grade)};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location);}
+            if grade==5&&self.content.items[self.items[made.index()].kind.index()].rarity>=ItemRarity::Rare {self.record(Receipt::Masterwork {maker:id,piece:made,recipe:def.id},location);}
         }
         if let Some(cid)=commission {
             // What was made is now what the maker owes: the thing itself, or the count of it.
             let due=match (first,delivered) {(Some(made),_)=>Duty::ReturnItem(made),(None,Some(good))=>Duty::Give(Bundle {goods:vec![good]}),(None,None)=>unreachable!("nothing that stands is made to order")};
             self.work_done(id,cid,def.id,None,Some(due));
-            self.record(ChronicleName::MadeToOrder,actors,location,first,Some(cid),value);
+            self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::MadeToOrder {maker:receipt_actors.next().expect("receipt requires maker"),customer:receipt_actors.next(),piece:(first),order:cid,recipe:def.id};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location);
         }
         Ok(())
     }
@@ -353,7 +353,10 @@ impl World {
         }
         let mut actors=vec![id];
         if let Some(cid)=commission {let customer=self.standing.commitments[cid.index()].created_by;if customer!=id {actors.push(customer);}}
-        self.record(if smith.is_some() {ChronicleName::Upgrade}else{ChronicleName::NpcUpgrade},actors,self.players[id.index()].body.location,Some(item),commission,if won {i32::from(plus)}else{-i32::from(plus)});
+        let mut actors=actors.into_iter();let maker=actors.next().expect("upgrade has its maker");let customer=actors.next();assert!(actors.next().is_none(),"upgrade names only its maker and customer");
+        let changed=if won {i32::from(plus)}else{-i32::from(plus)};
+        let receipt=if smith.is_some() {Receipt::Upgrade {smith:maker,customer,piece:item,commission,plus:changed}}else{assert!(commission.is_none()&&customer.is_none(),"a shop upgrade has no commission or second customer");Receipt::NpcUpgrade {customer:maker,piece:item,plus:changed}};
+        self.record(receipt,self.players[id.index()].body.location);
         if let Some(cid)=commission {
             let recipe=self.content.tempering(plus).expect("the work was by a tempering recipe").id;
             self.work_done(id,cid,recipe,Some(item),None);
@@ -400,7 +403,7 @@ impl World {
         let worn=self.players[patient.index()].fighting.injuries.iter_mut().find(|injury|injury.part==part&&injury.bare_loss()).expect("the plan found the loss");
         worn.prosthetic=Some(item);
         let actors=if smith==patient {vec![smith]}else{vec![smith,patient]};
-        let event=self.record(ChronicleName::ProstheticMade,actors,location,Some(item),None,i32::from(part));
+        let event=self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::ProstheticMade {maker:receipt_actors.next().expect("receipt requires maker"),patient:receipt_actors.next(),prosthetic:item,part:i32::from(part)};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location);
         if smith!=patient {self.relation_effect(patient,smith,RelRuleName::MadeMyLimb,event,None);}
     }
 
@@ -413,7 +416,7 @@ impl World {
         let learned=self.chance(DrawKind::Making,id,u64::from(item.0),u64::from(self.next_episode),Odds::roll(Permille::new(chance))).happened();
         self.destroy_item(item,crate::ledger::Loss::Destroyed);
         if learned {self.learn_recipe(id,def.id);}
-        self.record(ChronicleName::TakenApart,vec![id],location,Some(item),None,i32::from(learned));
+        self.record(Receipt::TakenApart {maker:id,piece:item,learned:i32::from(learned)},location);
         let gain=mul_div(i64::from(rules.practice_gain),i64::from(def.minutes),60).clamp(0,1000);
         self.grow_craft(id,def.craft,self.training_tier(def),u16::try_from(gain).expect("bounded craft gain"));
         Ok(())
@@ -443,7 +446,7 @@ impl World {
         self.batches.remove(index);
         // The cask the batch stood in comes back with it; one too many to carry is left behind.
         if def.needs_cask {let casks=&mut self.players[id.index()].making.parts[Part::Cask.index()];if *casks==u8::MAX {self.ledger.part_loss(Part::Cask,crate::ledger::Loss::Discarded,1);}*casks=casks.saturating_add(1);}
-        self.record(ChronicleName::BatchOpened,vec![id],held.at,None,None,i32::from(grade));
+        self.record(Receipt::BatchOpened {maker:id,grade:i32::from(grade)},held.at);
         Ok(())
     }
 

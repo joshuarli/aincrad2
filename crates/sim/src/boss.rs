@@ -2,6 +2,7 @@
 //! battle engine through the same path as every encounter; this module is the world's
 //! part of it: what the group goes in believing, what the boss still has left from
 //! earlier attempts, and what follows from how it ends.
+use crate::receipt::Receipt;
 use a2_content::runtime::*;
 use a2_base::ids::*;
 use a2_base::{Permille,SimTime};
@@ -109,7 +110,7 @@ impl World {
         let raid=self.players[id.index()].raid.filter(|raid|self.raids[raid.index()].active);
         let prepared=self.boss_preparation(boss.id,&members);
         let fact=self.content.runtime.fact(FactName::BossPattern);
-        let attempt=self.record_with_decision(ChronicleName::BossAttempt,members.clone(),location,None,None,i32::from(boss.id.0),id);
+        let attempt=self.record_with_decision(Receipt::BossAttempt {raiders:members.iter().copied().collect(),boss:boss.id},location,id);
         let fight=FightId(self.fight_count);
         let engaged=self.engage(&members,location,Met::Boss(boss.id),episode,0,Some(attempt));
         // The fight is waiting on someone's choice: nothing has happened yet, and whoever
@@ -129,7 +130,7 @@ impl World {
                 // The plan that was wrong, and how sure of it they were: nothing where the pack has no such fact, and no confidence where nobody had a plan.
                 let plan=fact.map(|kind|FactKey {kind,a:u32::from(boss.id.0),b:u32::from(number)});
                 let confidence=plan.map(|_|preparation.map_or(0,|(_,_,confidence)|i32::from(confidence.get())));
-                self.record_with_slots_and_evidence(ChronicleName::BossSurprise,members.clone(),location,None,None,plan,i32::from(number),confidence,Some(Vec::new()),vec![Reason {reference:ReasonRef::Event(attempt),weight:1000}],None);
+                self.record_with_causes(Receipt::BossSurprise {raiders:members.iter().copied().collect(),phase:i32::from(number),plan:(plan).map(|value|value),confidence},location,Some(Vec::new()),vec![Reason {reference:ReasonRef::Event(attempt),weight:1000}],None);
             }
             if let Some(kind)=fact {
                 for member in self.living_members(&members) {
@@ -177,9 +178,9 @@ impl World {
                 if let Some(record)=self.fights.iter_mut().find(|record|record.id==fight) {crate::combat::record_gain(&mut record.rewards,member,gained,col);}
                 self.expedition_gain(member,fight,gained,col);
             }
-            let last=self.record(ChronicleName::LastAttack,vec![winner],location,Some(item),None,i32::from(boss.id.0));
+            let last=self.record(Receipt::LastAttack {winner,reward:item,boss:boss.id},location);
             let mut cleared=members.clone();cleared.retain(|member|*member!=id);cleared.insert(0,id);
-            let clear=self.record_with_slots_and_evidence(ChronicleName::BossCleared,cleared,location,None,None,None,i32::from(boss.id.0),None,None,vec![Reason {reference:ReasonRef::Event(attempt),weight:1000}],Some(id));
+            let clear=self.record_with_causes({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(cleared).into_iter();let receipt=Receipt::BossCleared {leader:receipt_actors.next().expect("receipt requires leader"),raiders:receipt_actors.by_ref().collect(),boss:boss.id};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location,None,vec![Reason {reference:ReasonRef::Event(attempt),weight:1000}],Some(id));
             for &member in &living {
                 // Bringing down what stood in a way is a fight won; only a floor's own boss is a clear.
                 if !boss.field {self.apply_drift(member,DriftName::ClearParticipation);self.apply_pending_drift(member);}
@@ -193,7 +194,7 @@ impl World {
             }
             // A clear is missed by whoever wanted one and was fit for this one; nobody misses the fall of a boss they were not yet up to.
             let absent:Vec<_>=self.players.iter().filter(|player|!boss.field&&player.is_alive()&&!members.contains(&player.id)&&u16::from(player.body.level)>=boss.raid_min_level&&player.mind.goals.iter().any(|goal|self.content.runtime.goal_name(goal.kind)==Some(GoalName::ClearBoss))).map(|player|player.id).collect();
-            for member in absent {self.record(ChronicleName::ClearMissed,vec![member],self.players[member.index()].body.location,None,None,i32::from(boss.id.0));}
+            for member in absent {self.record(Receipt::ClearMissed {absentee:member,boss:boss.id},self.players[member.index()].body.location);}
             // Everyone who lived saw it fall, and the way it barred stands open before them.
             for &member in &living {self.learn_fallen(member,boss.id);}
             self.bosses[boss.id.index()].engaged_by=None;
@@ -201,7 +202,7 @@ impl World {
             fallen_to=Some(winner);
         } else {
             self.tallies.note(crate::instrumentation::Stage::BossWin,Some(boss.id),Err(if living.is_empty() {crate::instrumentation::Reason::WipedOut}else{crate::instrumentation::Reason::Fled}));
-            self.record_with_slots_and_evidence(ChronicleName::BossRetreat,members.clone(),location,None,None,None,i32::from(boss.id.0),None,None,vec![Reason {reference:ReasonRef::Event(attempt),weight:1000}],Some(id));
+            self.record_with_causes(Receipt::BossRetreat {raiders:members.iter().copied().collect(),boss:boss.id},location,None,vec![Reason {reference:ReasonRef::Event(attempt),weight:1000}],Some(id));
             // The room is open again to whoever comes next, and the boss is as this fight
             // left it until it has had its time undisturbed: a later attempt starts that time over.
             self.bosses[boss.id.index()].engaged_by=None;

@@ -1,4 +1,5 @@
 //! Belief acquisition, communication, and obligations resolved against truth.
+use crate::receipt::Receipt;
 use a2_content::runtime::*;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -21,6 +22,17 @@ pub struct Standing {pub commitments:Vec<CommitmentId>,pub inbox:Vec<MessageId>}
 pub struct CommitmentHistory {pub commitments:Vec<Commitment>,pub messages:Vec<Message>}
 
 impl World {
+    /// Memory capacity can fall when strain rises or a learned way of life fades.
+    /// Keep protected facts; evict the rest by news, confidence, age and key.
+    pub(crate) fn trim_beliefs(&mut self,id:PlayerId) {
+        let limit=self.belief_limit(id);
+        while self.players[id.index()].beliefs.len()>limit {
+            let player=&self.players[id.index()];
+            let victim=player.beliefs.iter().enumerate().filter(|(_,belief)|!player.mind.intention.as_ref().is_some_and(|intention|intention.assumptions.iter().any(|assumption|crate::state::FactKey::from(&assumption.fact)==belief.key))&&!(self.content.facts[belief.key.kind.index()].args.first()==Some(&a2_content::FactType::Player)&&player.relations.iter().any(|tie|tie.friend&&tie.to.0==belief.key.a))).min_by_key(|(_,belief)|{let news=self.content.facts[belief.key.kind.index()].news.get();let freshness=mul_div(1000,1,i64::from(self.time.day().saturating_sub(belief.learned.day()))+1);(i64::from(belief.confidence.get())*i64::from(news)*freshness,belief.learned,belief.key)}).map(|(at,_)|at).expect("memory capacity holds its protected facts");
+            self.players[id.index()].beliefs.remove(victim);
+        }
+    }
+
     /// Takes in something seen, told or read. What the person's own map already answers
     /// is not a belief: they have walked it, and nothing said of it is kept.
     pub(crate) fn learn(&mut self, player:PlayerId, incoming:Belief) {
@@ -52,7 +64,7 @@ impl World {
             } else if incoming.source==Source::Observed {
                 if let Source::Told(teller)=old.source && old.hops==1 {
                     let location=self.players[player.index()].body.location;
-                    let event=self.record_with_slots(ChronicleName::Misinformed,vec![player,teller],location,None,None,Some(old.key),i32::from(old.confidence.get()),Some(incoming.value));
+                    let event=self.record(Receipt::Misinformed {learner:player,teller,what:old.key,confidence:i32::from(old.confidence.get()),actual:incoming.value},location);
                     misinformation=Some((teller,event,old.confidence));
                 }
                 incoming.contested=true;
@@ -123,7 +135,7 @@ impl World {
             crate::world::room_for_one(&mut self.propagation);
             self.propagation.push(PropagationRecord {time:self.time,learner:player,key:incoming.key,value:incoming.value,confidence:incoming.confidence,source:incoming.source.clone(),hops:incoming.hops});
             let causes=causes.into_iter().map(|event|Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}).collect();
-            self.record_with_slots_and_evidence(ChronicleName::FactLearned,vec![player],self.players[player.index()].body.location,None,None,Some(incoming.key),incoming.value,Some(i32::from(incoming.hops)),Some(Vec::new()),causes,None);
+            self.record_with_causes(Receipt::FactLearned {learner:player,what:incoming.key,value:incoming.value,hops:i32::from(incoming.hops)},self.players[player.index()].body.location,Some(Vec::new()),causes,None);
         }
         // Relationship feedback learns an observed reputation and can correct another claim.
         // Commit this correction first so mutually sourced reputations cannot blame stale claims forever.
@@ -280,7 +292,9 @@ impl World {
         if let Proposal::RaidSignup {boss}=proposal {
             if self.nerve_level(player)>=4 {return Err(Failure::NotAllowedHere);}
             let id=self.standing.commitments.iter().find(|c|c.phase==CPhase::Open&&c.created_by==to&&matches!(c.proposal,Proposal::RaidSignup {boss:b} if b==boss)&&self.time<c.window.start).map(|c|c.id).ok_or(Failure::TargetUnavailable)?;
-            if self.standing.commitments[id.index()].obligations.iter().any(|o|o.who==player)||self.standing.messages.iter().any(|m|m.from==player&&m.to==to&&m.commitment==id&&!m.read) {return Err(Failure::InvalidParams);}
+            // A refusal resolves this applicant's request for this call. Resending it
+            // would wake waiting companions again without advancing the meeting.
+            if self.standing.commitments[id.index()].obligations.iter().any(|o|o.who==player)||self.standing.messages.iter().any(|m|m.from==player&&m.to==to&&m.commitment==id) {return Err(Failure::InvalidParams);}
             self.send_proposal_message(player,to,id);
             return Ok(());
         }
@@ -357,7 +371,7 @@ impl World {
         self.players[player.index()].standing.commitments.push(id);self.players[to.index()].standing.commitments.push(id);
         self.send_proposal_message(player,to,id);
         self.schedule(window.end,EventKind::CommitmentDeadline {id});
-        self.record(ChronicleName::CommitmentProposed,vec![player,to],self.players[player.index()].body.location,None,Some(id),0);
+        self.record(Receipt::CommitmentProposed {proposer:player,recipient:to,promise:id},self.players[player.index()].body.location);
         Ok(())
     }
 
@@ -409,7 +423,7 @@ impl World {
                 self.tallies.note(crate::instrumentation::Stage::CommitmentAccepted,None,Err(crate::instrumentation::Reason::Refused));
                 let commitment=&mut self.standing.commitments[c.id.index()];commitment.phase=CPhase::Refused;for o in &mut commitment.obligations {o.status=OStatus::Void;}
                 let mut reasons=proposal_reasons;reasons.extend(refusal_causes);
-                let event=self.record_with_evidence(ChronicleName::CommitmentRefused,vec![player,c.created_by],self.players[player.index()].body.location,None,Some(c.id),0,reasons,None);
+                let event=self.record_with_evidence(Receipt::CommitmentRefused {refuser:player,proposer:c.created_by,promise:c.id},self.players[player.index()].body.location,reasons,None);
                 self.relation_effect(c.created_by,player,RelRuleName::RefusedMyProposal,event,Some(c.id));
                 if self.fame(player)>=self.content.renown.cost_threshold&&self.content.renown.cost_threshold>0 {
                     let deed=self.content.renown.refusal_deed.expect("known refusals have an authored deed");
@@ -444,7 +458,7 @@ impl World {
             let kind=self.content.runtime.fact(name).expect("raid fact kind exists");
             self.learn(player,Belief {key:FactKey {kind,a,b},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
         }
-        self.record(ChronicleName::RaidAnnounced,vec![player],at,None,Some(id),0);Ok(())
+        self.record(Receipt::RaidAnnounced {organizer:player,promise:id},at);Ok(())
     }
 
     pub(crate) fn withdraw(&mut self,player:PlayerId,id:CommitmentId)->Result<(),Failure> {
@@ -466,8 +480,15 @@ impl World {
         self.tallies.note(Stage::CommitmentOutcome,boss,outcome);
         let (name,rule)=match status {OStatus::Met=>(ChronicleName::CommitmentKept,Some(RelRuleName::CommitmentKept)),OStatus::Broken(_)=>(ChronicleName::CommitmentBroken,Some(RelRuleName::CommitmentBroken)),OStatus::Withdrawn=>(ChronicleName::CommitmentWithdrawn,Some(RelRuleName::WithdrewInAdvance)),OStatus::Void=>(ChronicleName::CommitmentVoid,None),OStatus::Pending=>unreachable!()};
         let mut others:Vec<PlayerId>=self.standing.commitments[id.index()].obligations.iter().map(|o|o.who).chain([self.standing.commitments[id.index()].created_by,self.standing.commitments[id.index()].recipient]).filter(|p|*p!=who).collect();others.sort();others.dedup();
-        let mut actors=vec![who];actors.extend(others.iter().copied());
-        let event=self.record_obligation(name,actors,self.players[who.index()].body.location,id,&status);
+        let participants=others.iter().copied().collect();
+        let receipt=match name {
+            ChronicleName::CommitmentKept=>Receipt::CommitmentKept {keeper:who,beneficiaries:participants,promise:id},
+            ChronicleName::CommitmentBroken=>Receipt::CommitmentBroken {breaker:who,wronged:participants,promise:id},
+            ChronicleName::CommitmentWithdrawn=>Receipt::CommitmentWithdrawn {withdrawer:who,participants,promise:id},
+            ChronicleName::CommitmentVoid=>Receipt::CommitmentVoid {promiser:who,participants,promise:id},
+            _=>unreachable!("terminal obligation statuses have a lifecycle receipt"),
+        };
+        let event=self.record_obligation(receipt,self.players[who.index()].body.location,&status);
         if let OStatus::Broken(reason)=&status {self.word_broken(id,who,&others,reason);}
         if let Some(rule)=rule {for other in others {self.relation_effect(other,who,rule,event,Some(id));if matches!(status,OStatus::Broken(_)){self.apply_drift(other,DriftName::Betrayed);}}}
         if self.standing.commitments[id.index()].obligations.iter().all(|o|o.status!=OStatus::Pending){self.standing.commitments[id.index()].phase=CPhase::Closed;}
@@ -485,7 +506,7 @@ impl World {
         if let Proposal::Membership=c.proposal {self.accept_membership(id);return;}
         if let Proposal::Friend=c.proposal {
             for (a,b) in [(c.created_by,c.recipient),(c.recipient,c.created_by)] {
-                let event=self.record(ChronicleName::FriendAdded,vec![a,b],self.players[a.index()].body.location,None,Some(id),0);
+                let event=self.record(Receipt::FriendAdded {befriender:a,friend:b,promise:id},self.players[a.index()].body.location);
                 self.relation_effect(a,b,RelRuleName::Conversation,event,Some(id));
                 self.players[a.index()].relations.iter_mut().find(|r|r.to==b).expect("friendship edge").friend=true;
             }
@@ -521,7 +542,7 @@ impl World {
                 self.record_paid_knowledge_exchange(c.created_by,c.recipient,give,want,id);self.record_paid_knowledge_exchange(c.recipient,c.created_by,want,give,id);
                 // A deal is told by the col that changed hands in it, whichever way it went.
                 let col:u64=give.goods.iter().chain(&want.goods).filter_map(|good|if let Good::Col {amount}=good {Some(u64::from(*amount))}else{None}).sum();
-                let event=self.record(ChronicleName::FairTrade,vec![c.created_by,c.recipient],self.players[c.created_by.index()].body.location,None,Some(id),i32::try_from(col).unwrap_or(i32::MAX));
+                let event=self.record(Receipt::FairTrade {proposer:c.created_by,recipient:c.recipient,trade:id,payment:i32::try_from(col).unwrap_or(i32::MAX)},self.players[c.created_by.index()].body.location);
                 self.relation_effect(c.created_by,c.recipient,RelRuleName::FairTrade,event,Some(id));self.relation_effect(c.recipient,c.created_by,RelRuleName::FairTrade,event,Some(id));
             },
             Proposal::Commission {..}=> {
@@ -744,8 +765,8 @@ impl World {
         if facts.is_empty()&&guides.is_empty(){return;}
         self.note_knowledge_sale(seller);
         let location=self.players[seller.index()].body.location;
-        for fact in facts {self.note_fact_sold(seller,buyer,&fact,commitment,payment);self.record_with_slots(ChronicleName::FactSold,vec![seller,buyer],location,None,Some(commitment),Some(FactKey::from(&fact)),payment,None);}
-        for guide in guides {self.record(ChronicleName::GuideSold,vec![seller,buyer],location,Some(guide),Some(commitment),payment);}
+        for fact in facts {self.note_fact_sold(seller,buyer,&fact,commitment,payment);self.record(Receipt::FactSold {seller,buyer,sale:commitment,what:FactKey::from(&fact),price:payment},location);}
+        for guide in guides {self.record(Receipt::GuideSold {seller,buyer,guide,sale:commitment,price:payment},location);}
     }
 
     fn validate_friendship(&self,a:PlayerId,b:PlayerId)->Result<(),Failure> {
@@ -804,7 +825,7 @@ impl World {
 
     fn attach_party_member(&mut self,id:PartyId,member:PlayerId) {
         self.parties[id.index()].members.push(member);self.parties[id.index()].members.sort();self.players[member.index()].party=Some(id);
-        self.record_with_decision(ChronicleName::PartyFormed,self.parties[id.index()].members.clone(),self.players[member.index()].body.location,None,None,0,member);
+        self.record_with_decision(Receipt::PartyFormed {members:self.parties[id.index()].members.iter().copied().collect()},self.players[member.index()].body.location,member);
     }
 
     // Cancelling a social wait accounts only the elapsed time; the old wake becomes stale.
@@ -855,7 +876,7 @@ impl World {
         if !self.parties[id.index()].active {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             for pending in std::mem::take(&mut self.parties[id.index()].pending_members){self.finish_wait(pending);self.players[pending.index()].wake_gen+=1;let generation=self.players[pending.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:pending,generation});}}
-        self.record(ChronicleName::PartyLeft,vec![player],self.players[player.index()].body.location,None,None,0);
+        self.record(Receipt::PartyLeft {leaver:player},self.players[player.index()].body.location);
         let commitments=self.players[player.index()].standing.commitments.clone();
         for cid in commitments {let c=self.standing.commitments[cid.index()].clone();if c.phase==CPhase::Open&&matches!(c.proposal,Proposal::Escort {..})&&self.time>=c.window.start {for (i,o) in c.obligations.iter().enumerate(){if o.who==player&&o.status==OStatus::Pending{self.terminal_obligation(cid,i,OStatus::Broken(BreakReason::LeftEarly));}}}}
     }
@@ -876,7 +897,7 @@ impl World {
         if let Some(activity)=self.players[player.index()].activity.take(){let p=&mut self.players[player.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);}
         self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
         self.raids[raid.index()].members.retain(|p|*p!=player);let members=self.raids[raid.index()].members.clone();
-        self.record(ChronicleName::RaidLeft,vec![player],self.players[player.index()].body.location,None,None,0);
+        self.record(Receipt::RaidLeft {leaver:player},self.players[player.index()].body.location);
         if members.len()<usize::from(self.content.bosses[self.raids[raid.index()].boss.index()].raid_min_size){self.dissolve_raid(raid);for member in members {self.reschedule_group_episode(member);}}
         else if was_leader {let leader=self.respected_leader(&members);self.raids[raid.index()].leader=leader;self.reschedule_group_episode(leader);}
         if let Some(party)=self.players[player.index()].party {self.refresh_suspended_party(party);}
@@ -941,7 +962,7 @@ impl World {
             let remaining:Vec<_>=self.parties[party.index()].members.iter().copied().filter(|p|!present.contains(p)&&self.players[p.index()].is_alive()).collect();
             for player in remaining {self.reschedule_group_episode(player);}
         }
-        self.record(ChronicleName::RaidFormed,present.clone(),at,None,Some(id),present.len() as i32);
+        self.record(Receipt::RaidFormed {raiders:present.iter().copied().collect(),signup:id,size:present.len() as i32},at);
         present.sort_by_key(|p|(*p!=leader,*p));
         for player in &present {self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");}
         self.decision_queue.retain(|p|!present.contains(p));
@@ -970,7 +991,7 @@ impl World {
             }
         }
         for (a,b) in pairs {
-            let event=self.record(ChronicleName::Conversation,vec![a,b],location,None,None,0);
+            let event=self.record(Receipt::Conversation {speaker:a,partner:b},location);
             for (speaker,listener) in [(a,b),(b,a)].into_iter().filter(|_|exchange_facts) {
                 let scorer=crate::topics::TopicScorer::new(&self.content,&contexts[&speaker]);let mut topics=originals[&speaker].clone();topics.sort_by_cached_key(|fact|(std::cmp::Reverse(scorer.score(&fact.key.into(),fact.value,fact.learned)),fact.key));
                 let share=self.players[speaker.index()].policy.share.clone();
@@ -1027,6 +1048,25 @@ mod tests {
         c.commitment_kinds.push(CommitmentKindDef {name:"raid-sign-up".into(),grace_minutes:30});
         c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:10,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:2});
         let mut world=World::new(&c,&a2_battle::BattlePack::default(),1);world.queue.clear();world
+    }
+
+    #[test]
+    fn a_refused_signup_cannot_request_the_same_call_again() {
+        let mut world=fixture();
+        world.queue.clear();
+        let caller=PlayerId(0);let applicant=PlayerId(1);let boss=BossId(0);
+        world.announce_raid(caller,boss,LocationId(0),Window {start:SimTime(60),end:SimTime(90)}).unwrap();
+        world.propose(applicant,caller,Proposal::RaidSignup {boss},None).unwrap();
+        let message=*world.players[caller.index()].standing.inbox.last().unwrap();
+        world.reply(caller,message,false).unwrap();
+        let messages=world.standing.messages.len();let queued=world.queue.len();
+        assert_eq!(world.propose(applicant,caller,Proposal::RaidSignup {boss},None),Err(Failure::InvalidParams));
+        assert_eq!(world.standing.messages.len(),messages);
+        assert_eq!(world.queue.len(),queued);
+        world.time=SimTime(100);
+        world.deadline(CommitmentId(0));
+        world.announce_raid(caller,boss,LocationId(0),Window {start:SimTime(160),end:SimTime(190)}).unwrap();
+        assert_eq!(world.propose(applicant,caller,Proposal::RaidSignup {boss},None),Ok(()));
     }
     fn belief(value:i32,confidence:i32,source:Source)->Belief {Belief {key:FactKey {kind:FactKindId(0),a:0,b:0},value,confidence:Permille::new(confidence),source,hops:1,learned:SimTime::ZERO,contested:false}}
     fn window()->Window {Window {start:SimTime(10),end:SimTime(100)}}
@@ -1092,7 +1132,7 @@ mod tests {
             let before=known(0,0,0,1);let after=known(2,0,0,1);
             w.players[0].beliefs=vec![before.clone(),known(1,0,0,1),known(1,0,1,100),known(1,1,0,1),known(1,2,0,100),known(1,2,1,200),after.clone()];
             w.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
-            w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:[a2_protocol::AssumptionStatus {fact:FactKey {kind:FactKindId(1),a:0,b:0}.into(),value:1,confidence_min:Permille::ZERO}].into(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()});
+            w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:[a2_protocol::AssumptionStatus {fact:FactKey {kind:FactKindId(1),a:0,b:0}.into(),value:1,confidence_min:Permille::ZERO}].into(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()}).into();
             let incoming=known(1,2,2,confidence);
             w.learn(PlayerId(0),incoming.clone());
             assert_eq!(w.players[0].beliefs,vec![before,known(1,0,0,1),known(1,1,0,1),if confidence==50{known(1,2,1,200)}else{incoming},after]);
@@ -1126,7 +1166,7 @@ mod tests {
             let mut incoming=belief(1,confidence,Source::Observed);incoming.key=FactKey {kind:FactKindId(1),a:2,b:1};
             if let Some(friend)=friend {w.players[0].relations.push(Relationship {to:friend,familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});}
             let mut assumptions=Vec::new();for (pinned,key) in [(pin_incoming,incoming.key),(pin_held,FactKey {kind:FactKindId(1),a:0,b:0})] {if pinned {assumptions.push(a2_protocol::AssumptionStatus {fact:key.into(),value:1,confidence_min:Permille::ZERO});}}
-            if !assumptions.is_empty(){w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:assumptions.into_iter().collect(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()});}
+            if !assumptions.is_empty(){w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:assumptions.into_iter().collect(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()}).into();}
             let expected=reference(&w,&incoming);let learned=usize::from(expected.iter().any(|b|b.key==incoming.key));let propagation=w.propagation.len();let events=w.chronicle.len();
             w.learn(PlayerId(0),incoming);assert_eq!(w.players[0].beliefs,expected);assert_eq!(w.players[0].beliefs.capacity(),4);assert_eq!(w.propagation.len(),propagation+learned);assert_eq!(w.chronicle.len(),events+learned);
         }
@@ -1312,7 +1352,7 @@ mod tests {
 
     #[test]
     fn refusal_preserves_the_memory_and_original_break_event_as_reasons() {
-        let mut w=fixture();w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(200),end:SimTime(300)}},None).unwrap();reply_latest(&mut w,PlayerId(1));let promise=w.standing.commitments.last().unwrap().id;let cause=w.record(ChronicleName::CommitmentBroken,vec![PlayerId(0),PlayerId(1)],LocationId(0),None,Some(promise),0);w.relation_effect(PlayerId(1),PlayerId(0),RelRuleName::CommitmentBroken,cause,None);
+        let mut w=fixture();w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(200),end:SimTime(300)}},None).unwrap();reply_latest(&mut w,PlayerId(1));let promise=w.standing.commitments.last().unwrap().id;let cause=w.record(Receipt::CommitmentBroken {breaker:PlayerId(0),wronged:vec![PlayerId(1)].into_iter().collect(),promise},LocationId(0));w.relation_effect(PlayerId(1),PlayerId(0),RelRuleName::CommitmentBroken,cause,None);
         w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();let message=*w.players[1].standing.inbox.last().unwrap();
         // The break is cited as a cause only where it decides the answer: the two are otherwise warm enough to meet, and the bar sits just above the score the memory leaves.
         w.players[1].relations.iter_mut().find(|edge|edge.to==PlayerId(0)).unwrap().affinity=a2_base::Signed::new(600);
@@ -1334,17 +1374,17 @@ mod tests {
         for step in 0..3 {
             let mut w=fixture();w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();for _ in 0..7 {w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();}
             w.time=SimTime(100);for raw in 0..8 {w.deadline(CommitmentId(raw));}assert!(w.raids.is_empty());assert_eq!(w.standing.commitments[0].obligations[0].status,OStatus::Met);
-            w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step,steps:[a2_protocol::BoundStep::Attend {commitment:CommitmentId(0)},a2_protocol::BoundStep::Action(Action::Travel {to:LocationId(1)}),a2_protocol::BoundStep::Action(Action::FightBoss)].into(),last_step_at:w.time,assumptions:a2_base::FixedVec::new(),utility:1,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()});
+            w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step,steps:[a2_protocol::BoundStep::Attend {commitment:CommitmentId(0)},a2_protocol::BoundStep::Action(Action::Travel {to:LocationId(1)}),a2_protocol::BoundStep::Action(Action::FightBoss)].into(),last_step_at:w.time,assumptions:a2_base::FixedVec::new(),utility:1,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()}).into();
             let next=Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(110),end:SimTime(120)}};w.propose(PlayerId(0),PlayerId(1),next.clone(),None).unwrap();assert_eq!(w.players[0].standing.commitments,vec![CommitmentId(0),CommitmentId(8)]);assert_eq!(w.players[1].standing.commitments,(1..9).map(CommitmentId).collect::<Vec<_>>());
             let view=w.observe(PlayerId(0));assert!(view.me.raid.is_none());assert_eq!(view.commitments.iter().find(|c|c.id==CommitmentId(0)).unwrap().state,a2_protocol::CommitmentState::Kept);assert_eq!(w.standing.commitments.len(),9);
-            for _ in 0..6 {w.propose(PlayerId(0),PlayerId(1),next.clone(),None).unwrap();}assert_eq!(w.players[0].standing.commitments.len(),8);w.players[0].mind.intention=None;w.propose(PlayerId(0),PlayerId(1),next,None).unwrap();assert_eq!(w.players[0].standing.commitments,(8..16).map(CommitmentId).collect::<Vec<_>>());assert_eq!(w.standing.commitments[0].phase,CPhase::Closed);w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
+            for _ in 0..6 {w.propose(PlayerId(0),PlayerId(1),next.clone(),None).unwrap();}assert_eq!(w.players[0].standing.commitments.len(),8);w.players[0].mind.intention=Default::default();w.propose(PlayerId(0),PlayerId(1),next,None).unwrap();assert_eq!(w.players[0].standing.commitments,(8..16).map(CommitmentId).collect::<Vec<_>>());assert_eq!(w.standing.commitments[0].phase,CPhase::Closed);w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
         }
     }
 
     #[test]
     fn active_work_and_intention_referenced_terminal_results_share_the_reference_limit() {
         let mut w=fixture();w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();let next=Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(110),end:SimTime(120)}};for _ in 0..7 {w.propose(PlayerId(0),PlayerId(1),next.clone(),None).unwrap();}
-        w.time=SimTime(40);w.open_commitment(CommitmentId(0));assert_eq!(w.standing.commitments[0].phase,CPhase::Closed);w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:[a2_protocol::BoundStep::Attend {commitment:CommitmentId(0)}].into(),last_step_at:w.time,assumptions:a2_base::FixedVec::new(),utility:1,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()});
+        w.time=SimTime(40);w.open_commitment(CommitmentId(0));assert_eq!(w.standing.commitments[0].phase,CPhase::Closed);w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:[a2_protocol::BoundStep::Attend {commitment:CommitmentId(0)}].into(),last_step_at:w.time,assumptions:a2_base::FixedVec::new(),utility:1,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()}).into();
         let before=w.snapshot();assert_eq!(w.propose(PlayerId(0),PlayerId(1),next,None),Err(Failure::InvalidParams));assert_eq!(w.snapshot(),before);w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
     }
 
@@ -1398,14 +1438,14 @@ mod tests {
     fn pending_recruit_is_released_when_last_party_member_dies_before_attachment() {
         let mut w=fixture();w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}});w.time=SimTime(10);w.join_party(PlayerId(0),PlayerId(1)).unwrap();
         assert_eq!(w.parties[0].members,vec![PlayerId(0)]);assert_eq!(w.parties[0].pending_members,vec![PlayerId(1)]);assert_eq!(w.players[1].party,None);assert_eq!(w.players[1].activity.as_ref().unwrap().ends,SimTime(60));
-        w.time=SimTime(60);let event=w.record(ChronicleName::Death,vec![PlayerId(0)],LocationId(0),None,None,0);w.players[0].life=Life::Dead {at:w.time,event};w.players[0].body.hp=0;w.players[0].activity=None;let events=w.chronicle.len();let hp=w.players[1].body.hp;let xp=w.players[1].body.xp;
+        w.time=SimTime(60);let event=w.record(Receipt::Death {who:PlayerId(0),cause:DeathCause::Combatant(Combatant::Monster(MonsterId(0))),danger:None,believed_danger:None},LocationId(0));w.players[0].life=Life::Dead {at:w.time,event};w.players[0].body.hp=0;w.players[0].activity=None;let events=w.chronicle.len();let hp=w.players[1].body.hp;let xp=w.players[1].body.xp;
         assert!(w.activate_party_joins(PartyId(0)).is_empty());assert!(!w.parties[0].active);assert!(w.parties[0].members.is_empty());assert!(w.parties[0].pending_members.is_empty());assert_eq!(w.players[1].party,None);assert!(w.players[1].activity.is_none());assert_eq!(w.players[1].body.hp,hp);assert_eq!(w.players[1].body.xp,xp);assert_eq!(w.players[1].last_outcome.as_ref().unwrap().minutes,50);assert_eq!(w.players[1].cognition.waking_minutes,50);
         assert!(w.chronicle[events..].iter().all(|event|w.content.chronicle_kinds[event.kind.index()].name!="party-formed"));assert!(w.queue.iter().any(|((at,_),event)|*at==w.time&&matches!(event,EventKind::Wake {player,generation} if *player==PlayerId(1)&&*generation==w.players[1].wake_gen)));w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
     }
     #[test]
     fn pending_recruit_attaches_to_living_successor_without_dead_party_actors() {
         let mut w=fixture();w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.queue.clear();w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}});w.time=SimTime(10);w.join_party(PlayerId(0),PlayerId(2)).unwrap();
-        w.time=SimTime(60);let event=w.record(ChronicleName::Death,vec![PlayerId(0)],LocationId(0),None,None,0);w.players[0].life=Life::Dead {at:w.time,event};w.players[0].body.hp=0;w.players[0].activity=None;w.players[1].activity=None;let events=w.chronicle.len();
+        w.time=SimTime(60);let event=w.record(Receipt::Death {who:PlayerId(0),cause:DeathCause::Combatant(Combatant::Monster(MonsterId(0))),danger:None,believed_danger:None},LocationId(0));w.players[0].life=Life::Dead {at:w.time,event};w.players[0].body.hp=0;w.players[0].activity=None;w.players[1].activity=None;let events=w.chronicle.len();
         assert_eq!(w.activate_party_joins(PartyId(0)),vec![PlayerId(2)]);assert_eq!(w.parties[0].leader,PlayerId(1));assert_eq!(w.parties[0].members,vec![PlayerId(1),PlayerId(2)]);assert_eq!(w.players[2].party,Some(PartyId(0)));assert_eq!(w.players[2].last_outcome.as_ref().unwrap().action,Action::Wait {minutes:50});
         let formed=w.chronicle[events..].iter().find(|event|w.content.chronicle_kinds[event.kind.index()].name=="party-formed").unwrap();assert_eq!(formed.actors,vec![PlayerId(1),PlayerId(2)]);w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
     }
@@ -1483,7 +1523,7 @@ mod tests {
 
     #[test]
     fn refusal_journals_name_the_refuser_and_protect_their_private_reasoning() {
-        let mut w=fixture();std::sync::Arc::make_mut(&mut w.content).chronicle_kinds.iter_mut().find(|k|k.name=="commitment-refused").unwrap().template="{refuser} refused {proposer}: {reasons}".into();w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(200),end:SimTime(300)}},None).unwrap();reply_latest(&mut w,PlayerId(1));let promise=w.standing.commitments.last().unwrap().id;let cause=w.record(ChronicleName::CommitmentBroken,vec![PlayerId(0),PlayerId(1)],LocationId(0),None,Some(promise),0);w.relation_effect(PlayerId(1),PlayerId(0),RelRuleName::CommitmentBroken,cause,None);w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();let message=*w.players[1].standing.inbox.last().unwrap();w.reply(PlayerId(1),message,false).unwrap();
+        let mut w=fixture();std::sync::Arc::make_mut(&mut w.content).chronicle_kinds.iter_mut().find(|k|k.name=="commitment-refused").unwrap().template="{refuser} refused {proposer}: {reasons}".into();w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(200),end:SimTime(300)}},None).unwrap();reply_latest(&mut w,PlayerId(1));let promise=w.standing.commitments.last().unwrap().id;let cause=w.record(Receipt::CommitmentBroken {breaker:PlayerId(0),wronged:vec![PlayerId(1)].into_iter().collect(),promise},LocationId(0));w.relation_effect(PlayerId(1),PlayerId(0),RelRuleName::CommitmentBroken,cause,None);w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();let message=*w.players[1].standing.inbox.last().unwrap();w.reply(PlayerId(1),message,false).unwrap();
         let refuser=w.journal(PlayerId(1)).into_iter().find(|event|w.content.chronicle_kinds[event.kind.index()].name=="commitment-refused").unwrap();let proposer=w.journal(PlayerId(0)).into_iter().find(|event|w.content.chronicle_kinds[event.kind.index()].name=="commitment-refused").unwrap();let expected=format!("{} refused {}:",w.player_name(PlayerId(1)),w.player_name(PlayerId(0)));assert!(refuser.text.starts_with(&expected));assert!(proposer.text.starts_with(&expected));assert!(refuser.reasons.iter().any(|r|matches!(r.reference,a2_protocol::ReasonRef::Memory {..})));assert!(proposer.reasons.is_empty());assert!(!proposer.text.contains("memory"));
     }
 

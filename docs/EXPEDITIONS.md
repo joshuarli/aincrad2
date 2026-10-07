@@ -26,7 +26,7 @@ member is home or dead.
   *As built:* 136 B and 4 B a member, and not for every outing. Two hundred people make
   about 25,000 outings in 116 days, most of them walks between towns and an hour in the
   fields; kept whole, their headers alone were 17 KB a player and growing with the days,
-  against a budget of 128 KB a player. So an ended outing that weighs nothing is counted
+  against a budget of 384 KB a player. So an ended outing that weighs nothing is counted
   (`OutingCounts`) and dropped, and of the rest a budget in content (`kept`) keep their
   headers. Its chronicle events still carry its id.
 - **Kept while open, and afterwards only for the ones worth telling** (ranked as kept

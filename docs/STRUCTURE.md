@@ -163,7 +163,7 @@ Current versions:
 | `NARRATION_FORMAT` | 10 | `crates/battle-text/src/pack.rs` |
 | `STORY_FORMAT` | 1 | `crates/story/src/lib.rs` |
 | `SCENARIO_FORMAT` | 4 | `crates/battle/src/scenario.rs` |
-| `SAVE_FORMAT` | 38 | `crates/sim/src/world.rs` |
+| `SAVE_FORMAT` | 39 | `crates/sim/src/world.rs` |
 | `RUN_FORMAT` | 11 | `crates/worldlab/src/storage.rs` |
 
 Any other value is rejected with a clear error before decoding. Packs are rebuilt
@@ -185,6 +185,18 @@ Content IDs are dense indexes from deterministic source order for one pack, reco
 in the lock files and regenerated on build ([content-cardinal.md](content-cardinal.md)).
 Reordering, adding or removing definitions can renumber IDs and change the
 fingerprint; runs and snapshots require the exact original pack fingerprints.
+
+### Native receipts and decision state
+
+Native chronicle writers construct `a2_sim::receipt::Receipt`, whose variants have
+named, typed roles and fields. Cardinal and content loading require each native
+kind's authored schema to agree with the same contract; unrelated authored kinds
+still receive the ordinary schema checks. Stored event slots have one encoder.
+
+Snapshot 39 stores each active plan with its own decision receipt and removes the
+separate decision-event table. Clearing a plan clears its receipt together. Earlier
+snapshots are rejected. Controller observations still carry `MindStatus`; protocol
+21 and the pack representation are unchanged.
 
 ### Wire rules for the controller protocol
 

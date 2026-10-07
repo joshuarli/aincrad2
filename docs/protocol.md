@@ -224,7 +224,10 @@ bundle must not exceed `i32::MAX`. Aggregate validation runs before mutation;
 splitting an excessive payment into smaller entries does not bypass the limit.
 
 `announce-raid` (`boss`, `at`, `window`) establishes a meeting before other players
-send `raid-signup` proposals to the organizer; raid formation follows accepted
+send `raid-signup` proposals to the organizer. Each applicant can request a
+particular call once, including when the organizer refuses it; a later call
+allows a new request. Duplicate requests fail with `invalid-params` and send no
+message or wake. Raid formation follows accepted
 sign-ups and actual attendance. `use` takes `kind: ItemKindId` and consumes one
 stackable consumable; stack entries have no unique item id, so their observation
 `item` is `null`. Equipment and guide references use `ItemId`.

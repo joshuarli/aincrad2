@@ -62,6 +62,12 @@ where a run takes seconds.
 4. **Wave three**: Guilds G4 and G5 (politics; between guilds), Renown R4 (prestige,
    red guilds), Whimsy W2 and W3.
 
+Native boundary hardening completed on 2026-10-07: active plans own their
+receipts, capacity reductions reconcile memory for living players and casualties,
+and typed native receipts are checked against authored schemas before execution.
+Belief and resident-state allowances were tripled. The 200-player, two-floor run
+completed all 180 days; wave two remains set aside.
+
 A coupling whose provider is late is left out and added when it lands; no milestone
 blocks on another campaign.
 
@@ -77,6 +83,18 @@ worlds, inside the performance budget; and the owner reads one history. No clear
 rates, no windows, no ten-seed batches, no biography review. The campaign set is done
 when every milestone of the six has passed that and the exercise overlay lists what
 is owed.
+
+## Balance tooling and canonical calibration
+
+The current balance campaign is 200 players on three floors over 180 days.
+Its targets are approximately 90% Floor 3 completion, Floor 1 median clear at
+30 ±7 days, and about 2% of the initial population at skill rank II or above
+when Floor 1 clears; rank V should be effectively absent that early.
+[TUNING.md](TUNING.md) is the operating guide. [TUNING-DESIGN.md](TUNING-DESIGN.md)
+defines the metric semantics and proposed health reports, connected investigation,
+parallel experiment matrices and interaction measurements. Later-floor timing bands
+and remaining guardrails need definition. This work is planned; it does not mark
+those tools or balance targets achieved or replace feature-campaign exit checks.
 
 ## The frontier: ten floors, and the people who clear them together
 

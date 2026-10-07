@@ -523,7 +523,7 @@ mod tests {
         let world = crate::World::new(&content, &a2_battle::BattlePack::default(), 42);
         for player in &world.players {
             let owned = world.observe_state(player.id);
-            let borrowed = world.observe_view_minding(player.id, player.mind.clone());
+            let borrowed = world.observe_view_minding(player.id, player.mind.status());
             let expected = super::offers(&owned, &world.content, world.seed);
             assert_eq!(offers_view(&borrowed, &world.content, world.seed), expected, "player {}", player.id.0);
             for storylet in &content.storylets {

@@ -5,6 +5,7 @@
 //! Everything else that happens out there points here: a chronicle event, a kept fight,
 //! an action and a person each name the expedition they belong to.
 
+use crate::receipt::Receipt;
 use a2_base::ids::*;
 use a2_base::SimTime;
 use a2_content::runtime::ChronicleName;
@@ -402,7 +403,7 @@ impl World {
             let expedition=&self.expeditions[at];
             let mut people=vec![expedition.leader];people.extend(expedition.members.iter().copied().filter(|member|*member!=expedition.leader));
             let place=expedition.detail.as_ref().and_then(|detail|detail.path.last()).map_or(expedition.deepest,|(_,place)|*place);
-            let event=self.record(ChronicleName::ExpeditionEnded,people,place,None,None,i32::try_from(id.0).expect("expedition IDs fit chronicle values"));
+            let event=self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(people).into_iter();let receipt=Receipt::ExpeditionEnded {leader:receipt_actors.next().expect("receipt requires leader"),members:receipt_actors.by_ref().collect(),expedition:id};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},place);
             // Nobody is out on it any more, so nobody's being out says whose event this is.
             self.chronicle[event.index()].expedition=Some(id);
         }

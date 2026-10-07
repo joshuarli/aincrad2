@@ -19,6 +19,17 @@ class AcceptanceTests(unittest.TestCase):
     def save(self, path, value):
         path.write_text(json.dumps(value))
 
+    def test_tripled_memory_certificate_budget_keeps_a_strict_boundary(self):
+        self.assertEqual(acceptance.MEMORY_GATE_BYTES_PER_PLAYER, 393216)
+        meta = {"seed": 1, "code": self.code, "content_fingerprint": "b" * 64,
+                "final_hash": "c" * 64, "players": 2}
+        limit = 393216 * meta["players"]
+        for peak, passes in ((limit - 1, True), (limit, False), (limit + 1, False)):
+            with self.subTest(peak=peak):
+                self.save(self.root / "memory-audit.json", self.certificate(meta, peak))
+                certificate = acceptance.memory_certificate(self.root, meta)
+                self.assertEqual(certificate["below_gate_per_player"], passes)
+
     def certificate(self, meta, peak_bytes=None, **overrides):
         if peak_bytes is None:
             peak_bytes = 65535 * meta["players"]
@@ -27,7 +38,7 @@ class AcceptanceTests(unittest.TestCase):
             "content_fingerprint": meta["content_fingerprint"],
             "final_hash": meta["final_hash"], "players": meta["players"],
             "peak_bytes": peak_bytes, "checkpoints": 1,
-            "below_gate_per_player": peak_bytes < 131072 * meta["players"],
+            "below_gate_per_player": peak_bytes < acceptance.MEMORY_GATE_BYTES_PER_PLAYER * meta["players"],
             "measurement": (
                 "instrumented peak conservative owned-state allocation bound; excludes "
                 "chronicle backing, allocator overhead, fragmentation and temporary allocations"
@@ -105,12 +116,12 @@ class AcceptanceTests(unittest.TestCase):
         root, rows = self.batch()
         for row in rows:
             meta = acceptance.metadata(root / f"s{row['seed']}")
-            peak_bytes = 131072 * meta["players"] if row["seed"] == 2 else 131072 * meta["players"] - 1
+            peak_bytes = acceptance.MEMORY_GATE_BYTES_PER_PLAYER * meta["players"] if row["seed"] == 2 else acceptance.MEMORY_GATE_BYTES_PER_PLAYER * meta["players"] - 1
             self.save(root / f"s{row['seed']}" / "memory-audit.json",
                       self.certificate(meta, peak_bytes))
         # This sample already exceeds the limit. A separately supplied passing
         # audit certificate must not turn that observed failure into a pass.
-        rows[0]["peak_state_bytes"] = 131072 * 100
+        rows[0]["peak_state_bytes"] = acceptance.MEMORY_GATE_BYTES_PER_PLAYER * 100
         self.save(root / "metrics.json", rows)
         report = acceptance.report_batch(root, self.code)
         memory = report["gates"]["memory"]
@@ -158,7 +169,7 @@ class AcceptanceTests(unittest.TestCase):
         root, rows = self.batch()
         row = rows[0]
         row["elapsed_micros"] = 5_000_000
-        row["peak_state_bytes"] = 131072 * 100
+        row["peak_state_bytes"] = acceptance.MEMORY_GATE_BYTES_PER_PLAYER * 100
         row["metrics"]["values"]["chronicle_bytes_per_player_day"] = 2048
         meta = acceptance.metadata(root / "s1")
         meta["elapsed_micros"] = row["elapsed_micros"]
@@ -173,7 +184,7 @@ class AcceptanceTests(unittest.TestCase):
 
     def test_memory_comparison_does_not_round_into_the_limit(self):
         root, rows = self.batch()
-        rows[0]["peak_state_bytes"] = 131072 * 100 - 1
+        rows[0]["peak_state_bytes"] = acceptance.MEMORY_GATE_BYTES_PER_PLAYER * 100 - 1
         self.save(root / "metrics.json", rows)
         memory = acceptance.report_batch(root, self.code)["gates"]["memory"]
         self.assertEqual(memory["sampled_status"], "pass-sampled-bound")

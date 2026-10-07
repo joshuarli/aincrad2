@@ -8,6 +8,7 @@ pub const PACK_FORMAT: u32 = 37;
 
 #[macro_use]
 pub mod stats;
+mod native_chronicles;
 mod definitions;
 pub use definitions::*;
 pub mod fighting;
