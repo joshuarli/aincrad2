@@ -8,8 +8,10 @@ use crate::{World,receipt::Receipt,state::{Belief,FactKey,Source,CPhase,Duty,Obl
 
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
 pub enum ViolenceKind {Duel {promise:CommitmentId,terms:DuelTerms,public:bool},Attack {attacker:PlayerId,situation:AttackSituation,exempt:bool}}
+// Guild identities follow the battle's sorted pair and survive deaths or
+// membership changes while an external controller supplies retained choices.
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
-pub struct PendingViolence {pub battle:crate::bridge::players::PlayerBattle,pub kind:ViolenceKind,pub witnesses:Vec<PlayerId>,pub event_start:u32}
+pub struct PendingViolence {pub battle:crate::bridge::players::PlayerBattle,pub groups:[Option<GroupId>;2],pub kind:ViolenceKind,pub witnesses:Vec<PlayerId>,pub event_start:u32}
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
 pub struct ViolenceRecord {pub fight:FightId,pub time:SimTime,pub pair:[PlayerId;2],pub kind:ViolenceKind,pub winner:Option<PlayerId>,pub dead:[bool;2],pub harmed:[bool;2],pub witnesses:Vec<PlayerId>,pub event:EventId}
 #[derive(Clone,PartialEq,Eq,Debug,Default,Serialize,Deserialize)]
@@ -45,7 +47,8 @@ impl World {
         if pair.iter().any(|id|!self.players[id.index()].is_alive()||self.players[id.index()].body.location!=at||self.players[id.index()].activity.as_ref().is_some_and(|activity|matches!(activity.action,a2_protocol::Action::Travel {..}))) {return;}
         let witnesses=self.player_fight_witnesses(pair,public);
         let battle=self.player_battle(pair[0],pair[1],Some(terms));
-        self.violence.pending=Some(PendingViolence {battle,kind:ViolenceKind::Duel {promise:id,terms,public},witnesses,event_start:u32::try_from(self.chronicle.len()).expect("events fit")});
+        let groups=battle.pair.map(|person|self.players[person.index()].group.map(|member|member.group));
+        self.violence.pending=Some(PendingViolence {battle,groups,kind:ViolenceKind::Duel {promise:id,terms,public},witnesses,event_start:u32::try_from(self.chronicle.len()).expect("events fit")});
         self.resume_player_violence();
     }
 
@@ -60,7 +63,8 @@ impl World {
         let exempt=match situation {AttackSituation::Defense=>self.defense_truth(attacker,target)||self.caught_thief(attacker,target),AttackSituation::Bounty=>self.marked_bounty(target),_=>false};
         let witnesses=self.player_fight_witnesses([attacker,target],true);
         let battle=self.player_battle(attacker,target,None);
-        self.violence.pending=Some(PendingViolence {battle,kind:ViolenceKind::Attack {attacker,situation,exempt},witnesses,event_start:u32::try_from(self.chronicle.len()).expect("events fit")});
+        let groups=battle.pair.map(|person|self.players[person.index()].group.map(|member|member.group));
+        self.violence.pending=Some(PendingViolence {battle,groups,kind:ViolenceKind::Attack {attacker,situation,exempt},witnesses,event_start:u32::try_from(self.chronicle.len()).expect("events fit")});
         self.resume_player_violence();Ok(())
     }
 
@@ -171,6 +175,7 @@ impl World {
                 self.teach_player_harm(event,FactName::PlayerAttacked,target,attacker,&pending.witnesses);
                 let target_slot=usize::from(target!=fight.pair[0]);
                 if fight.harmed[target_slot] {
+                    self.guild_assaulted(attacker,target,pending.groups[target_slot],pending.groups[1-target_slot],event,&pending.witnesses);
                     if !exempt {self.mark_criminal(attacker,Mark::Orange);}
                     self.harm_strain(attacker,self.content.violence.harm_strain,event);
                 }

@@ -2,10 +2,13 @@ use super::*;
 use a2_content::runtime::TraitName;
 
 fn world()->World {
+    world_with_population(3)
+}
+fn world_with_population(count:u16)->World {
     let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
     static CONTENT:std::sync::OnceLock<a2_content::Content>=std::sync::OnceLock::new();
     let mut content=CONTENT.get_or_init(||a2_cardinal::compile(&root).expect("world content compiles")).clone();
-    content.population.count=3;content.population.friend_count=0;content.cast.clear();
+    content.population.count=count;content.population.friend_count=0;content.cast.clear();
     let battle=crate::combat::tests::battle_pack();
     let mut world=World::new(&content,battle,9);
     let field=content.locations.iter().find(|location|!location.safe).expect("a field").id;
@@ -64,6 +67,30 @@ fn by_hand_player_fights_wait_without_applying_a_blow_twice() {
         world.resume_player_violence();
     }
     assert!(world.violence.pending.is_none());assert_eq!(world.violence.fights.len(),1);
+}
+
+#[test]
+fn a_resumed_fatal_attack_keeps_its_guilds_and_only_teaches_its_frozen_witnesses() {
+    let mut world=world_with_population(4);let (victim,attacker,witness,absent)=(PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3));
+    for (founder,member) in [(victim,witness),(attacker,absent)] {
+        world.propose_membership(founder,member,None).unwrap();let message=*world.players[member.index()].standing.inbox.last().unwrap();world.reply(member,message,true).unwrap();
+    }
+    let victim_group=world.players[victim.index()].group.unwrap().group;let attacker_group=world.players[attacker.index()].group.unwrap().group;
+    let remote=world.content.locations.iter().find(|location|location.id!=world.players[attacker.index()].body.location).unwrap().id;world.players[absent.index()].body.location=remote;
+    evil(&mut world,attacker);world.players[victim.index()].body.hp=1;world.setup_external(attacker,0).unwrap();world.players[attacker.index()].policy.fights=a2_protocol::FightMode::ByHand;
+    world.attack_player(attacker,victim,AttackSituation::Evil).unwrap();let pending=world.violence.pending.as_ref().unwrap();
+    assert_eq!(pending.groups,[Some(victim_group),Some(attacker_group)]);assert!(!pending.witnesses.contains(&absent));
+    let bytes=world.snapshot();world=World::restore(&world.content,&world.battle,&bytes).unwrap();assert_eq!(world.snapshot(),bytes);
+    for _ in 0..10_000 {
+        if world.violence.pending.is_none() {break;}
+        let waiting=world.pending_battle.take().unwrap();let intent=a2_battle::Decider::choose(&mut a2_battle::Doctrine::new(&world.battle),&waiting.view);
+        world.battle_inputs.push(crate::state::BattleInput {episode:waiting.episode,index:waiting.index,actor:waiting.actor,intent});world.resume_player_violence();
+    }
+    assert!(world.violence.pending.is_none());assert!(!world.players[victim.index()].is_alive());assert!(world.players[victim.index()].group.is_none());
+    let fact=world.content.facts.iter().find(|fact|fact.name=="guild-attacked").unwrap().id;let key=FactKey {kind:fact,a:victim_group.0,b:attacker_group.0};
+    assert!(world.knowledge_of(witness,&key).is_some());assert!(world.knowledge_of(absent,&key).is_none());
+    let event=world.violence.fights.last().unwrap().event;let learned=world.chronicle.iter().find(|event|event.actors.first()==Some(&witness)&&event.fact==Some(key)).unwrap();
+    assert!(learned.reasons.iter().any(|reason|reason.reference==ReasonRef::Event(event)));
 }
 
 #[test]
