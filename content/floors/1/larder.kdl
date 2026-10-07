@@ -210,13 +210,13 @@ recipe "mutton-pie" {
 item "Sardines on Toast" {
     rarity "common"
     kind "food"
-    buy-price 25
-    sell-price 6
+    buy-price 150
+    sell-price 65
 }
 
 dish "Sardines on Toast" {
     savour "fish"
-    price 25
+    price 150
 }
 
 recipe "sardines-on-toast" {
@@ -339,8 +339,8 @@ recipe "eel-over-rice" {
 item "Fisherman's Chowder" {
     rarity "uncommon"
     kind "food"
-    buy-price 0
-    sell-price 0
+    buy-price 120
+    sell-price 45
 }
 
 dish "Fisherman's Chowder" {

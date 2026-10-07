@@ -128,6 +128,9 @@ definition!(
 definition!(VendorStockDef { item:ItemKindId, price:u16 });
 definition!(VendorDef { id:VendorId, name:String, location:LocationId, smith:bool, stock:Vec<VendorStockDef> });
 definition!(QuestFactDef { kind:FactKindId, a:u32, b:u32 });
+definition!(
+    /// Truthful geography posted at a safe hub, read equally by everybody there.
+    PublicBriefingDef { location:LocationId, teaches:Vec<QuestFactDef> });
 definition!(QuestDef { id:QuestId, name:String, location:LocationId, needs:ItemKindId, quantity:u16, reward:ItemKindId, teaches:Vec<QuestFactDef> });
 definition!(SkillDef { id:SkillId, name:String });
 definition!(FactKindDef { id:FactKindId, name:String, args:Vec<FactType>, value:FactType,

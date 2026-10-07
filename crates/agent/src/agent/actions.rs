@@ -228,13 +228,14 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
         .or_else(|| view.me.party.as_ref().filter(|party| !party.suspended).map(|party| (&party.leader, party.next_action.as_ref())));
     let Some((leader, action)) = group else { return false; };
     if *leader == view.me.id { return false; }
-    if emergency(view, content) || combat_recovery_needed(view, content) {
+    if emergency(view, content) || combat_recovery_needed(view, content) || serious_injury_mending(view) {
         let compatible = match action {
             Some(Action::Travel { to }) => {
                 let destination = safe_town(view, content, false);
                 destination.and_then(|destination| route(view, content, destination)).is_some_and(|(first, _)| first == *to)
             }
-            Some(Action::Rest { .. } | Action::RestToHeal { .. }) if (health_emergency(view, content) || combat_recovery_needed(view, content)) && content.locations[view.me.location.index()].safe => {
+            Some(Action::RestToHeal {..}) if content.locations[view.me.location.index()].safe=>view.here.inn.as_ref().is_some_and(|quote|quote.fee<=view.me.col),
+            Some(Action::Rest { .. }) if !serious_injury_mending(view) && (health_emergency(view, content) || combat_recovery_needed(view, content)) && content.locations[view.me.location.index()].safe => {
                 view.here.inn.as_ref().is_some_and(|quote| quote.fee <= view.me.col)
             }
             _ => false,
@@ -372,8 +373,12 @@ pub(super) fn equip_owned(view: &AgentView<'_>, content: &Content, acts: &mut Ve
 pub(super) fn bed_rest_wanted(view: &AgentView<'_>, content: &Content, hours: u8) -> bool {
     let Some(verb) = content.runtime.verb(VerbName::RestToHeal).map(|id| &content.verbs[id.index()]) else { return false; };
     if u32::from(hours) * MINUTES_PER_HOUR < u32::from(verb.min_minutes) { return false; }
-    view.me.stress >= view.me.stress_shaken
-        || view.me.injuries.iter().any(|injury| injury.severity >= 2 && injury.mends.is_some() && (injury.treated || !injury.needs_treatment))
+    view.me.stress >= view.me.stress_shaken || serious_injury_mending(view)
+}
+
+pub(super) fn serious_injury_mending(view:&AgentView<'_>)->bool {
+    view.me.injuries.iter().any(|injury|injury.severity>=2 && !injury.permanent
+        && injury.mends.is_some_and(|until|until>now(view)) && (injury.treated || !injury.needs_treatment))
 }
 
 /// Seeing to the body borrows an episode the way mending a blade does: a wound that
@@ -382,7 +387,8 @@ pub(super) fn bed_rest_wanted(view: &AgentView<'_>, content: &Content, hours: u8
 pub(super) fn tend_body(view: &AgentView<'_>, content: &Content) -> Option<Action> {
     // A leader's episode is the company's: their own body waits until they are not holding others to it.
     if !content.locations[view.me.location.index()].safe || !view.failures.is_empty() || leads_company(view) { return None; }
-    if content.runtime.verb(VerbName::Treat).is_some() && view.me.injuries.iter().any(|injury| injury.needs_treatment && !injury.treated && !injury.permanent) {
+    if content.runtime.verb(VerbName::Treat).is_some() && view.me.injuries.iter().any(|injury| !injury.treated && !injury.permanent
+        && (injury.needs_treatment || injury.support_until.is_some_and(|until|until>now(view) && injury.mends.is_some_and(|known|until<known)))) {
         return Some(Action::Treat { patient: view.me.id, care: a2_protocol::Care::Own });
     }
     // A limb is made by whoever may follow the recipe for it, holds what it asks and stands at a station for it.
@@ -449,7 +455,22 @@ pub(super) fn quoted_purchase_cost(view: &AgentView<'_>, act: &Act) -> Option<u6
 pub(super) fn routine_purchase_available(view: &AgentView<'_>, content: &Content, act: &Act, planned: &[Act]) -> bool {
     let Some(required) = quoted_purchase_cost(view, act) else { return false; };
     let Some(spent) = planned.iter().map(|act| quoted_purchase_cost(view, act)).try_fold(0u64, |total, cost| cost.map(|cost| total + cost)) else { return false; };
-    required + spent <= u64::from(uncommitted_col(view)) && super::life::purchases_fit(view, content, planned.iter().chain(std::iter::once(act)))
+    let optional=match act {
+        Act::NpcService {service:NpcService::Upgrade {..},..}=>true,
+        Act::Buy {item,..}=>match content.items[item.index()].kind {
+            ItemKind::Weapon=>working_equipment_owned(view,content,ItemKind::Weapon),
+            ItemKind::Armor=>working_equipment_owned(view,content,ItemKind::Armor),
+            _=>false,
+        },
+        _=>false,
+    };
+    (!optional || required<=u64::from(life::discretionary_col(view,content,planned)))
+        && required + spent <= u64::from(uncommitted_col(view)) && super::life::purchases_fit(view, content, planned.iter().chain(std::iter::once(act)))
+}
+
+pub(super) fn working_equipment_owned(view:&AgentView<'_>,content:&Content,kind:ItemKind)->bool {
+    view.me.weapon.iter().chain(view.me.armor.iter()).any(|piece|piece.durability>0&&content.items[piece.kind.index()].kind==kind)
+        || view.me.inventory.iter().any(|piece|piece.item.is_some()&&piece.durability>0&&content.items[piece.kind.index()].kind==kind)
 }
 
 /// How many of a carried kind are spoken for: by the person's own next tempering, or by
@@ -850,17 +871,20 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
         acts.push(Act::SetSkillSlot { slot, skill });
     }
     equip_owned(view, content, &mut acts);
-    let needs_rest = health_emergency(view, content) || combat_recovery_needed(view, content)
+    let needs_rest = health_emergency(view, content) || combat_recovery_needed(view, content) || serious_injury_mending(view)
         || (acts.contains(&Act::LeaveParty) && planned_combat_recovery_needed(view, content));
     // Recovery takes the episode, while meals and carried remedies still happen in passing.
     let passing_upkeep = needs_rest || view.me.nerve.collapse_until.is_some() || view.me.nerve.wandering_until.is_some();
-    if passing_upkeep { let _ = super::life::upkeep(view, content, &mut acts, false); }
-    if let Some(action) = mandatory_nerve_response(view, content, &mut acts) { return finish_decision(view, content, acts, action, capture, false); }
-    // A bleed, an infection or an open wound comes before the rest of the day.
-    if let Some(action) = super::life::tend_urgently(view, content, &mut acts) {
-        if !passing_upkeep { let _ = super::life::upkeep(view, content, &mut acts, false); }
+    if let Some(action) = mandatory_nerve_response(view, content, &mut acts) {
+        if passing_upkeep {super::life::upkeep_reserving(view,content,&mut acts,&action);}
         return finish_decision(view, content, acts, action, capture, false);
     }
+    // A bleed, an infection or an open wound comes before the rest of the day.
+    if let Some(action) = super::life::tend_urgently(view, content, &mut acts) {
+        super::life::upkeep_reserving(view,content,&mut acts,&action);
+        return finish_decision(view, content, acts, action, capture, false);
+    }
+    if passing_upkeep { let _ = super::life::upkeep(view, content, &mut acts, false); }
     if !health_emergency(view, content) && let Some(action) = replace_weapon(view, content, &mut acts) {
         return finish_decision(view, content, acts, action, capture, false);
     }
@@ -1139,6 +1163,45 @@ mod tests {
         actor.me.stress = 60; actor.me.stress_shaken = 60;
         assert!(bed_rest_wanted(&subjective(&actor,&mut content), &content, 6));
         assert!(!bed_rest_wanted(&subjective(&actor,&mut content), &pack(), 6), "a world without the verb has nobody choosing it");
+    }
+
+    #[test]
+    fn projected_closed_wound_support_is_taken_once_and_finished_in_bed() {
+        let mut content=infirmary();
+        let mut actor=view();
+        let mut sprain=hurt(1,Some("sprain"),false,false);
+        sprain.support_until=Some(SimTime(7000));
+        actor.me.injuries=vec![sprain];
+        assert_eq!(tend_body(&subjective(&actor,&mut content),&content),Some(Action::Treat {patient:actor.me.id,care:Care::Own}));
+        actor.me.injuries[0].treated=true;
+        actor.me.injuries[0].support_until=None;
+        actor.me.injuries[0].mends=Some(SimTime(7000));
+        assert_eq!(tend_body(&subjective(&actor,&mut content),&content),None);
+        assert!(bed_rest_wanted(&subjective(&actor,&mut content),&content,6));
+        assert_eq!(decide(&actor,&content).action,Action::RestToHeal {hours:6},"a still-mending serious injury needs recovery even before fatigue or low HP");
+        actor.me.injuries[0].mends=Some(SimTime::ZERO);
+        assert!(!bed_rest_wanted(&subjective(&actor,&mut content),&content,6));
+    }
+
+    #[test]
+    fn optional_equipment_shares_the_living_reserve_and_queued_purchase_budget() {
+        let mut content=pack();
+        content.leisure.day.meals_a_day=1;content.leisure.day.keep_days=1;content.locations[0].inn_price=10;
+        for (id,kind,defense) in [(0,ItemKind::Armor,10),(1,ItemKind::Armor,20),(2,ItemKind::Food,0)] {
+            content.items.push(ItemKindDef {id:ItemKindId(id),name:format!("piece-{id}"),kind,rarity:ItemRarity::Common,attack:0,defense,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:60,sell_price:0,weapon_type:None});
+        }
+        let mut actor=view();
+        actor.me.armor=Some(EquipmentStatus {item:ItemId(0),kind:ItemKindId(0),plus:0,durability:100,grade:0});
+        actor.here.vendors=vec![VendorStatus {vendor:VendorId(0),stock:vec![VendorStock {kind:ItemKindId(1),buy_price:60,sell_price:0},VendorStock {kind:ItemKindId(2),buy_price:20,sell_price:0}],buyback:vec![],services:vec![NpcServiceQuote::Repair {item:ItemId(0),fee:60},NpcServiceQuote::Upgrade {item:ItemId(0),plus:1,fee:60,recipe:RecipeId(0),success:Permille::ONE}]}];
+        let upgrade=Act::Buy {vendor:VendorId(0),item:ItemKindId(1),qty:1};
+        let meal=Act::Buy {vendor:VendorId(0),item:ItemKindId(2),qty:1};
+        let seen=subjective(&actor,&mut content);
+        assert!(routine_purchase_available(&seen,&content,&upgrade,&[]));
+        assert!(!routine_purchase_available(&seen,&content,&upgrade,std::slice::from_ref(&meal)));
+        assert!(routine_purchase_available(&seen,&content,&Act::NpcService {vendor:VendorId(0),item:ItemId(0),service:NpcService::Repair},std::slice::from_ref(&meal)));
+        assert!(!routine_purchase_available(&seen,&content,&Act::NpcService {vendor:VendorId(0),item:ItemId(0),service:NpcService::Upgrade {plus:1}},std::slice::from_ref(&meal)));
+        actor.me.armor=None;
+        assert!(routine_purchase_available(&subjective(&actor,&mut content),&content,&upgrade,std::slice::from_ref(&meal)),"essential missing armor can use uncommitted funds");
     }
 
     #[test]

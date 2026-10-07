@@ -101,9 +101,18 @@ Three verbs see to a body, the same for every controller:
 
 | Verb | Where | Time | What it does |
 |---|---|---|---|
-| `treat(patient)` | safe place, patient present (or oneself) | 45 min | Sets and dresses every wound on the patient that needs it. From then each mends in its authored days instead of twice that. The patient remembers who did it. |
+| `treat(patient)` | safe place, patient present (or oneself) | Authored course, adjusted by care | Sets and dresses useful wounds. A trained hand may also support an untreated serious closed wound when its actual healing deadline becomes earlier. Permanent damage remains. The patient remembers who did it. |
 | `rest-to-heal(hours)` | an inn | 4–6 h | Everything `rest` restores. Each hour also counts as three more hours of mending for wounds that are mending (not for a bone nobody has set) and eases stress by 5. |
 | `craft-prosthetic(patient, part)` | safe place, Smithing, patient present (or oneself) | 2 h | Makes and fits a part where one was lost: an Iron Hand, a Braced Arm, a Peg Leg. The patient pays 200 col (`prosthetic-fee`) or what they have of it. The part is theirs, remembers its maker, gives back part of what the limb did (an iron hand closes on a hilt at three fifths of a hand's grip), and stays until a blow knocks it off. |
+
+Each successful treatment course earns one authored First Aid practice award,
+regardless of wound count. Repeated care with no benefit is refused. A paid
+practitioner accepts one concurrent patient course while present, alive and idle,
+waiting or resting at their practice. Waiting party followers share that reservation;
+only the named patient receives care. Fees and kit use settle at completion after
+revalidating both patient and practitioner. Own observations report the trained
+self-care deadline and whether an available practitioner offers useful closed-wound
+support; decisions need no hidden injury constants or clinician skill.
 
 Stress (0–100) has authored thresholds at 20, 40, 60, 80 and 100, shifted by
 steadiness. Every armed upward crossing tests nerve and leaves a permanent graded
@@ -259,10 +268,11 @@ simulated or human.
    rate, into zones with an encounter table, and use the destination zone's
    groups; safe routes are safe.
 6. **Fighting is tiring.** Hunting costs +200 fatigue per hour and a hunt is
-   budgeted to stay below 700, so a player fights about 3 hours a day (about six
-   encounters at two an hour, fewer where the pool is low) before needing rest.
-   Together with spawn pools shared by 100 players, this paces leveling: a
-   frontliner reaches level ~10 around day 15–30.
+   budgeted to stay below 700. A Hunt lasts at most one hour, with at most two
+   ordinary encounters at Floor 1 frequency, before another decision. Fatigue,
+   healing and finite shared pools constrain daily participation. The current
+   1,000-player pacing candidate awaits stage validation; historical leveling
+   estimates from smaller populations do not describe its expected outcome.
 7. **Levels top out before the floor does.** Floor 1 has nothing worth XP above
    level ~12. The last stretch before the boss is about gear, knowledge,
    discovery and organizing a raid, by design, not a grind wall.

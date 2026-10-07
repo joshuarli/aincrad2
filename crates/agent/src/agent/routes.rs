@@ -157,6 +157,8 @@ pub(super) fn training_zone(view: &Deliberation, content: &Content) -> Option<Lo
     *view.training_zone.get_or_init(|| {
         content.locations.iter().filter(|location| !location.safe && location.kind != a2_content::LocationKind::Boss && !content.is_retired(location.id))
             .filter_map(|location| {
+                if view.mind.unproductive_training.binary_search_by_key(&location.id,|ground|ground.location)
+                    .is_ok_and(|index|view.mind.unproductive_training[index].day==view.time.day) {return None;}
                 let share = training_share(view, content, location.id)?;
                 if share == 0 || risk(view, content, location.id) > 0 { return None; }
                 route(view, content, location.id).map(|(_, minutes)| (std::cmp::Reverse(share), minutes, location.id))
@@ -433,7 +435,8 @@ pub(super) fn owned_armor_defense(view: &AgentView<'_>, content: &Content) -> u1
 // the improvement. An unequipped owned coat already meets that preparation need.
 pub(super) fn armor_supply(view: &Deliberation, content: &Content) -> Option<(LocationId, ItemKindId, u16)> {
     let owned = owned_armor_defense(view, content);
-    let affordable = uncommitted_col(view);
+    let means=life::means(view,content);
+    let affordable = if working_equipment_owned(view,content,ItemKind::Armor) {means.spare()} else {means.free};
     let candidate = |location: LocationId, kind: ItemKindId, price: u32| {
         let item = content.items.get(kind.index())?;
         if location.index() >= content.locations.len() || content.is_retired(location) || content.is_retired(kind) || item.kind != ItemKind::Armor || item.defense <= owned || price > affordable { return None; }
@@ -462,7 +465,8 @@ pub(super) fn weapon_supply(view: &Deliberation, content: &Content) -> Option<(L
     // A piece already owned that is as good is taken up before another is bought.
     let held = view.me.inventory.iter().filter(|entry| entry.item.is_some() && content.items[entry.kind.index()].kind == ItemKind::Weapon && content.items[entry.kind.index()].weapon_type == own)
         .map(|entry| weapon_attack(content, entry.kind, entry.plus, entry.durability)).max().unwrap_or(0).max(held);
-    let affordable = uncommitted_col(view);
+    let means=life::means(view,content);
+    let affordable = if working_equipment_owned(view,content,ItemKind::Weapon) {means.spare()} else {means.free};
     let candidate = |location: LocationId, kind: ItemKindId, price: u32| {
         let item = content.items.get(kind.index())?;
         if location.index() >= content.locations.len() || content.is_retired(location) || content.is_retired(kind) || item.kind != ItemKind::Weapon || item.weapon_type != own || u32::from(item.attack) <= held || price > affordable { return None; }

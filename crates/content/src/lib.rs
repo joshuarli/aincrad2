@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 43;
+pub const PACK_FORMAT: u32 = 44;
 
 #[macro_use]
 pub mod stats;
@@ -72,6 +72,7 @@ pub struct Content {
     pub items: Vec<ItemKindDef>,
     pub vendors: Vec<VendorDef>,
     pub quests: Vec<QuestDef>,
+    pub public_briefings: Vec<PublicBriefingDef>,
     pub skills: Vec<SkillDef>,
     pub facts: Vec<FactKindDef>,
     pub traits: Vec<TraitDef>,
@@ -228,6 +229,7 @@ impl Content {
             items: Vec::new(),
             vendors: Vec::new(),
             quests: Vec::new(),
+            public_briefings: Vec::new(),
             skills: Vec::new(),
             facts: Vec::new(),
             traits: Vec::new(),
@@ -346,6 +348,7 @@ impl Content {
             });
         }
         c.validate_dwelling_capacities().map_err(LoadError::Runtime)?;
+        c.validate_public_briefings().map_err(LoadError::Runtime)?;
         c.resolve_runtime().map_err(LoadError::Runtime)?;
         if !c.meta.sources.is_empty() && c.retired.is_empty() { c.validate_runtime().map_err(LoadError::Runtime)?; }
         Ok(c)
@@ -354,6 +357,41 @@ impl Content {
     // Receipt capacities also constrain partial packs that omit full runtime validation.
     fn validate_dwelling_capacities(&self)->Result<(),String> {
         for dwelling in &self.dwellings {dwelling.validate_beds()?;}
+        Ok(())
+    }
+
+    /// Public notices carry authored geography, never secret places or personal state.
+    pub fn validate_public_briefings(&self)->Result<(),String> {
+        let mut previous=None;
+        for briefing in &self.public_briefings {
+            if previous.is_some_and(|location|location>=briefing.location) {return Err("public briefings must have unique locations in ascending order".into());}
+            previous=Some(briefing.location);
+            let hub=self.locations.get(briefing.location.index()).ok_or("public briefing names a missing hub")?;
+            if !hub.safe || !matches!(hub.kind,LocationKind::Town|LocationKind::Village) || self.is_retired(hub.id) {return Err("a briefing belongs at an active safe public hub".into());}
+            if briefing.teaches.is_empty() {return Err("a public briefing teaches at least one fact".into());}
+            let mut seen=std::collections::BTreeSet::new();
+            for fact in &briefing.teaches {
+                let def=self.facts.get(fact.kind.index()).ok_or("public briefing names a missing fact kind")?;
+                if self.is_retired(def.id) || def.truth.as_deref()!=Some("zone-danger") || def.args!=[FactType::Location] {return Err("public briefings teach active zone-danger geography only".into());}
+                if !seen.insert((fact.kind,fact.a,fact.b)) {return Err("duplicate fact in a public briefing".into());}
+                for (value,kind) in [(fact.a,def.args.first()),(fact.b,def.args.get(1))] {
+                    match kind {
+                        Some(FactType::Location)=>{
+                            let raw=u16::try_from(value).map_err(|_|"public briefing location argument is out of range")?;
+                            let place=self.locations.get(usize::from(raw)).ok_or("public briefing names a missing place")?;
+                            if place.hidden || self.is_retired(place.id) {return Err("a public briefing cannot reveal a hidden place or retired place".into());}
+                        }
+                        Some(FactType::Item)=>{
+                            let raw=u16::try_from(value).map_err(|_|"public briefing item argument is out of range")?;
+                            let item=self.items.get(usize::from(raw)).ok_or("public briefing names a missing item")?;
+                            if self.is_retired(item.id) {return Err("public briefing names a retired item".into());}
+                        }
+                        None if value==0=>{},
+                        _=>return Err("public briefing has a non-geographic fact argument".into()),
+                    }
+                }
+            }
+        }
         Ok(())
     }
 
@@ -373,6 +411,34 @@ mod tests {
         let back = Content::from_bytes(&c.to_bytes()).unwrap();
         assert_eq!(back, c);
         assert_eq!(back.fingerprint(), c.fingerprint());
+    }
+
+    #[test]
+    fn public_briefing_loader_rejects_invalid_hubs_facts_and_secret_arguments() {
+        use a2_base::ids::*;
+        use a2_base::Permille;
+        let mut content=Content::empty("public-briefing");
+        for (id,kind,safe,hidden) in [(0,LocationKind::Town,true,false),(1,LocationKind::Field,false,false),(2,LocationKind::Field,false,true)] {
+            content.locations.push(LocationDef {id:LocationId(id),name:format!("place-{id}"),kind,safe,level_min:0,level_max:0,hidden,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:vec![],monument:false});
+        }
+        content.facts.push(FactKindDef {id:FactKindId(0),name:"zone-danger".into(),args:vec![FactType::Location],value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("zone-danger".into()),track:false,floor:0,cap:8});
+        content.public_briefings.push(PublicBriefingDef {location:LocationId(0),teaches:vec![QuestFactDef {kind:FactKindId(0),a:1,b:0}]});
+        content.resolve_runtime().unwrap();
+        assert_eq!(Content::from_bytes(&content.to_bytes()).unwrap(),content);
+        let valid=content.clone();
+        for malformed in [0,1,2,3,4,5] {
+            let mut content=valid.clone();
+            match malformed {
+                0=>content.public_briefings[0].location=LocationId(1),
+                1=>content.public_briefings[0].teaches[0].a=2,
+                2=>content.public_briefings[0].teaches[0].a=u32::MAX,
+                3=>content.public_briefings[0].teaches[0].kind=FactKindId(1),
+                4=>content.public_briefings.push(content.public_briefings[0].clone()),
+                5=>content.public_briefings[0].teaches.clear(),
+                _=>unreachable!(),
+            }
+            assert!(matches!(Content::from_bytes(&content.to_bytes()),Err(LoadError::Runtime(_))));
+        }
     }
 
     #[test]

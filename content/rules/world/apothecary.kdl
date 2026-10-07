@@ -51,8 +51,9 @@ apothecary "rules" {
     // First aid. Whoever has the skill slotted takes the battle pack's first-aid node into
     // a fight, at one level and one more for every quarter of the way to mastery. Out of a
     // fight, each level makes a remedy they put on someone do a tenth more, a wound they set
-    // mend a tenth sooner, and the setting of it take a tenth less time. Each treatment,
-    // in a fight or out of one, is practice worth this much. Someone with an aptitude for
+    // mend a tenth sooner, and the setting of it take a tenth less time. Each timed care
+    // course earns this practice once, however many wounds it improves. In a fight each
+    // actual aid action earns it. Someone with an aptitude for
     // it gives it a slot their trade does not ask for, and so does someone who goes out
     // in company and is steadfast: three levels or more toward loyalty's far end.
     first-aid node="first-aid" step=250 care=100 mends=100 speed=100 gain=15 devotion=3

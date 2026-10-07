@@ -27,7 +27,7 @@ verb "hunt" {
     resolver "hunt"
     describe "Fight substantial encounters for XP, col and materials. Death here is permanent."
     min-minutes 60
-    max-minutes 240
+    max-minutes 60
     fatigue-per-hour 200
     learns "zone-danger" "zone-material" "location-exists"
     chronicle "hunt" "party-hunt" "death" "saved" "retreated" "loot-after-death"

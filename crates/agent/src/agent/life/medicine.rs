@@ -46,6 +46,24 @@ fn visit(content:&Content,quote:&CareQuote,quality:u8,hurt:Hurt,town:bool)->(u32
     let ends=stage.is_some_and(|stage|town||content.medicine.cures_at.get(stage).is_some_and(|needed|quality>=*needed));
     (quote.visit+if hurt.bleeding {quote.staunch} else {0}+stage.filter(|_|ends).and_then(|stage|quote.cures.get(stage)).copied().unwrap_or(0),ends)
 }
+/// The quoted fee of a selected course, using the same patient and claimed quality
+/// that admitted it. Passing purchases must leave this payment available.
+pub(super) fn fee(view:&Deliberation,content:&Content,patient:PlayerId,care:Care)->u32 {
+    if care==Care::Own {return 0;}
+    let hurt=if patient==view.me.id {own_hurt(view,content)} else {view.here.players.iter().find(|person|person.player==patient).expect("selected treatment requires a visible patient").hurt};
+    match care {
+        Care::Own=>0,
+        Care::Town=>{
+            let quote=view.here.life.care.healer.as_ref().expect("selected town care requires its public quote");
+            visit(content,quote,quote.quality,hurt,true).0
+        },
+        Care::Medic {medic}=>{
+            let practice=view.here.life.care.practices.iter().find(|practice|practice.medic==medic).expect("selected practitioner requires their public quote");
+            visit(content,&practice.quote,believed_quality(view,content,medic),hurt,false).0
+        },
+    }
+}
+
 /// How good they believe a medic's work at their practice to be: by what they have
 /// heard of the hand, or the least a practice asks where they have heard nothing, with
 /// the best kit there is.
@@ -101,6 +119,27 @@ fn kit_for_sale(view:&Deliberation,content:&Content,held:i32)->Option<(VendorId,
         .max().map(|(points,_,kind,vendor)|(vendor,kind.0,points))
 }
 
+/// A closed serious injury needs a first supporting course only when the patient's
+/// own prognosis or an available practitioner's service quote promises real benefit.
+/// Paid support preserves tonight's bed and meals; immediate bleeding and infection
+/// remain the separate urgent-care path that can spend everything.
+fn closed_support(view:&Deliberation,content:&Content,acts:&[Act])->Option<Care> {
+    let now=crate::agent::now(view);
+    let pending=|wound:&&a2_protocol::InjuryStatus|!wound.permanent&&!wound.treated&&wound.severity>=2&&!wound.open&&wound.mends.is_some_and(|mends|mends>now);
+    let mut wounds=view.me.injuries.iter().filter(pending).peekable();
+    if wounds.peek().is_none() {return None;}
+    let hurt=own_hurt(view,content);
+    if hurt.bleeding||hurt.infection>0 {return None;}
+    view.note(crate::instrumentation::Stage::TreatmentNeeded,None,Ok(()));
+    if wounds.any(|wound|wound.support_until.zip(wound.mends).is_some_and(|(support,mends)|support<mends)) {return Some(Care::Own);}
+    let means=super::means(view,content);
+    let spent:u64=acts.iter().map(|act|super::cost(view,act)).sum();
+    let purse=u64::from(means.free).saturating_sub(spent).saturating_sub(u64::from(means.board)+u64::from(means.bed));
+    view.here.life.care.practices.iter().filter(|practice|practice.supports_closed_wound)
+        .filter(|practice|view.gate(crate::instrumentation::Stage::TreatmentCandidate,None,u64::from(practice.quote.visit)<=purse,crate::instrumentation::Reason::InsufficientCol))
+        .min_by_key(|practice|(practice.quote.visit,practice.medic)).map(|practice|Care::Medic {medic:practice.medic})
+}
+
 /// What cannot wait for the plan. Whoever decides for themself, or for a company, sees
 /// first to whoever among them is bleeding out, then to an infection, then to what is
 /// open or wants setting; and heads for a town when an infection is past what they can
@@ -153,6 +192,7 @@ pub(in crate::agent) fn urgent(view:&Deliberation,content:&Content,acts:&mut Vec
     if !sick.is_empty()&&!content.healer_at(view.me.location) && let Some((to,_))=safe_town(view,content,false).filter(|town|*town!=view.me.location).and_then(|town|route(view,content,town)) {
         return Some(Action::Travel {to});
     }
+    if let Some(care)=closed_support(view,content,acts) {return treat(view.me.id,care);}
     // What is open or wants setting: theirs, then a companion's.
     let asked=wanted(content,severe);
     if needs(me,asked,own) && let Some(care)=choose_care(view,content,me,asked,kit) {
@@ -240,4 +280,39 @@ mod diagnostic_tests {
             if expected.is_none() {assert_eq!(counted.refused(R::InsufficientCol),1);assert_eq!(tallies.count(Stage::TreatmentAvailable).refused(R::NoCare),1);}else{assert!(counted.passed>0);}
         }
     }
+    #[test]
+    fn economy_closed_support_uses_a_real_self_or_practitioner_quote() {
+        use a2_base::SimTime;
+        use a2_protocol::{InjuryStatus,PracticeQuote};
+        let mut content=pack();
+        let mut actor=view();actor.me.col=100;
+        actor.me.injuries.push(InjuryStatus {part:1,part_name:"ankle".into(),wound:Some("sprain".into()),severity:2,permanent:false,needs_treatment:false,treated:false,open:false,dressing:0,infected:false,severable:false,prosthetic:None,limb:None,mends:Some(SimTime(5000)),support_until:None});
+        actor.here.life.care.practices=vec![PracticeQuote {medic:PlayerId(7),supports_closed_wound:true,quote:CareQuote {visit:40,staunch:0,cures:Vec::new(),quality:0}}];
+        let offered=|actor:&a2_protocol::Observation,content:&mut Content|closed_support(&Deliberation::new(&subjective(actor,content),content),content,&[]);
+        assert_eq!(offered(&actor,&mut content),Some(Care::Medic {medic:PlayerId(7)}),"an untrained patient can buy the doctor's advertised beneficial course without guessing their skill");
+        actor.here.life.care.practices[0].supports_closed_wound=false;
+        assert_eq!(offered(&actor,&mut content),None,"a presence or a remembered medic does not establish a useful course");
+        actor.me.injuries[0].support_until=Some(SimTime(4000));
+        assert_eq!(offered(&actor,&mut content),Some(Care::Own));
+        actor.me.injuries[0].treated=true;
+        assert_eq!(offered(&actor,&mut content),None,"a treated sprain needs recovery instead of another course");
+    }
+
+    #[test]
+    fn economy_paid_closed_support_keeps_tonights_bed_and_meals() {
+        use a2_base::SimTime;
+        use a2_protocol::{InjuryStatus,PracticeQuote,VendorStatus,VendorStock};
+        let mut content=pack();content.locations[0].inn_price=10;content.leisure.day.meals_a_day=2;
+        let bread=ItemKindId(u16::try_from(content.items.len()).unwrap());
+        content.items.push(a2_content::ItemKindDef {id:bread,name:"bread".into(),kind:a2_content::ItemKind::Food,rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:3,sell_price:1,weapon_type:None});
+        let mut actor=view();actor.me.col=55;
+        actor.here.vendors=vec![VendorStatus {vendor:VendorId(0),stock:vec![VendorStock {kind:bread,buy_price:3,sell_price:1}],buyback:Vec::new(),services:Vec::new()}];
+        actor.me.injuries.push(InjuryStatus {part:1,part_name:"ankle".into(),wound:Some("sprain".into()),severity:2,permanent:false,needs_treatment:false,treated:false,open:false,dressing:0,infected:false,severable:false,prosthetic:None,limb:None,mends:Some(SimTime(5000)),support_until:None});
+        actor.here.life.care.practices=vec![PracticeQuote {medic:PlayerId(7),supports_closed_wound:true,quote:CareQuote {visit:40,staunch:0,cures:Vec::new(),quality:0}}];
+        let offered=|actor:&a2_protocol::Observation,content:&mut Content|closed_support(&Deliberation::new(&subjective(actor,content),content),content,&[]);
+        assert_eq!(offered(&actor,&mut content),None,"forty col would leave less than the sixteen-col bed and board");
+        actor.me.col=56;
+        assert_eq!(offered(&actor,&mut content),Some(Care::Medic {medic:PlayerId(7)}));
+    }
+
 }

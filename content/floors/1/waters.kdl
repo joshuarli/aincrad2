@@ -6,8 +6,8 @@ pack "world"
 item "Mud Minnow" {
     rarity "poor"
     kind "ingredient"
-    buy-price 1
-    sell-price 1
+    buy-price 5
+    sell-price 5
 }
 
 fish "Mud Minnow" {
@@ -16,8 +16,8 @@ fish "Mud Minnow" {
 item "Pond Loach" {
     rarity "poor"
     kind "ingredient"
-    buy-price 2
-    sell-price 2
+    buy-price 10
+    sell-price 10
 }
 
 fish "Pond Loach" {
@@ -26,8 +26,8 @@ fish "Pond Loach" {
 item "Silver Sardine" {
     rarity "common"
     kind "ingredient"
-    buy-price 3
-    sell-price 3
+    buy-price 15
+    sell-price 15
 }
 
 fish "Silver Sardine" {
@@ -36,8 +36,8 @@ fish "Silver Sardine" {
 item "River Dace" {
     rarity "common"
     kind "ingredient"
-    buy-price 4
-    sell-price 4
+    buy-price 20
+    sell-price 20
 }
 
 fish "River Dace" {
@@ -46,8 +46,8 @@ fish "River Dace" {
 item "Brown Perch" {
     rarity "common"
     kind "ingredient"
-    buy-price 6
-    sell-price 6
+    buy-price 30
+    sell-price 30
 }
 
 fish "Brown Perch" {
@@ -56,8 +56,8 @@ fish "Brown Perch" {
 item "Pond Carp" {
     rarity "common"
     kind "ingredient"
-    buy-price 7
-    sell-price 7
+    buy-price 35
+    sell-price 35
 }
 
 fish "Pond Carp" {
@@ -66,8 +66,8 @@ fish "Pond Carp" {
 item "Crayfish" {
     rarity "common"
     kind "ingredient"
-    buy-price 5
-    sell-price 5
+    buy-price 25
+    sell-price 25
 }
 
 fish "Crayfish" {

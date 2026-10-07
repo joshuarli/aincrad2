@@ -516,7 +516,7 @@ mod tests {
                 location, explored_locations: vec![], quests: vec![], weapon: None, armor: None, skills: vec![], inventory: vec![], party: None, raid: None,
                 policy: Policy { potion_below: Permille::new(400), retreat_below: Permille::new(200), tavern_talk: 2, share: ShareMode::Open, fights: FightMode::Habit, encounters: a2_protocol::EncounterPolicy::AvoidStronger, lodging: a2_base::Lodging::Bunk }, injuries: Vec::new(), stress: 0, stress_shaken: u16::MAX , conditions: Vec::new(), habits: Vec::new(), making: Default::default(), larder: Default::default(), pack: Default::default(), home: None, heir: None, leisure: Default::default()},
             mind: MindStatus { traits: vec![], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0,
-                last_review_day: None, goals: [].into(), intention: None, recent_shock: None },
+                last_review_day: None, goals: [].into(), intention: None, recent_shock: None, unproductive_training: Vec::new() },
             here: LocalPerception { location, inn: None, players: vec![PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }],
                 vendors: vec![], quest_givers: vec![], landmarks: vec![], routes: vec![], barred: vec![], life: LocalLife { care: Default::default(), weather: a2_base::Weather::Clear, waters: vec![], market: None, housing: Default::default(), stations: Vec::new(), leisure: Default::default() } },
             last_outcome: None, map: MapStatus::default(), beliefs: vec![BeliefStatus { fact: FactRef { kind: FactKindId(0), a: 7, b: 0 }, value: 1,

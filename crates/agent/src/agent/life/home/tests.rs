@@ -396,3 +396,50 @@ fn housing_diagnostics_count_the_actual_reserve_and_suitability_vetoes() {
         else {assert_eq!(selected,Some(DORMITORY));assert!(tallies.count(Stage::HousingOffer).passed>0);}
     }
 }
+
+#[test]
+fn economy_private_room_keeps_the_days_meals_affordable() {
+    let mut content=content();
+    content.household.room_nights=1;
+    content.leisure.day.meals_a_day=2;
+    let bread=ItemKindId(u16::try_from(content.items.len()).unwrap());
+    content.items.push(ItemKindDef {id:bread,name:"bread".into(),kind:ItemKind::Food,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:3,sell_price:1,weapon_type:None});
+    let mut actor=townsperson(&content,30);
+    actor.here.life.housing.beds[1].fee=10;
+    actor.here.vendors=vec![a2_protocol::VendorStatus {vendor:VendorId(0),stock:vec![a2_protocol::VendorStock {kind:bread,buy_price:3,sell_price:1}],buyback:Vec::new(),services:Vec::new()}];
+    assert_eq!(lodging(&subjective(&actor,&mut content),&content),Lodging::Bunk,"a private room must not spend the six col left for today's meals");
+    actor.me.col=36;
+    assert_eq!(lodging(&subjective(&actor,&mut content),&content),Lodging::Room);
+}
+
+#[test]
+fn economy_paid_leisure_and_rental_entry_share_one_wallet() {
+    let mut content=content();
+    let pastime=PastimeId(0);
+    content.pastimes.push(a2_content::PastimeDef {id:pastime,name:"bath".into(),title:"bath".into(),describe:String::new(),needs:None,fee:80,eases_per_hour:20,leaves:None,company:a2_content::Company::Alone,liked_by:Vec::new(),also_gives:None});
+    content.leisure.session_hours=2;content.leisure.daily_minutes=120;content.leisure.relax_from=10;content.leisure.urge_per_stress=20;
+    let mut actor=townsperson(&content,100);
+    actor.time.minute_of_day=600;actor.me.stress=50;actor.me.stress_shaken=60;
+    actor.here.life.leisure.pastimes=vec![a2_protocol::PastimeOffer {pastime,fee:80,comfort:2}];
+    let view=subjective(&actor,&mut content);
+    let mut acts=Vec::new();
+    let action=crate::agent::life::upkeep(&Deliberation::new(&view,&content),&content,&mut acts,true);
+    assert_eq!(action,Some(Action::Relax {pastime,hours:2}));
+    assert!(!acts.iter().any(|act|matches!(act,Act::Rent {..})),"the eighty-col pastime leaves too little for the thirty-col rental entry");
+}
+
+#[test]
+fn economy_entering_a_home_replaces_the_reserved_inn_fee() {
+    let mut content=content();content.locations[0].inn_price=10;
+    content.leisure.day.wake=360;content.leisure.day.night_from=1380;content.leisure.day.night_urge=3000;
+    let mut actor=townsperson(&content,35);actor.time.minute_of_day=1380;
+    actor.here.life.housing.beds[1].fee=10;actor.here.inn=Some(InnQuote {fee:10,minutes:420});
+    let view=subjective(&actor,&mut content);
+    let view=Deliberation::new(&view,&content);
+    let offers=vec![(crate::instrumentation::Stage::LifeChoice,Candidate {score:1000,acts:Vec::new(),action:Some(Action::Rest {hours:6})}),
+        (crate::instrumentation::Stage::HousingChoice,Candidate {score:60,acts:vec![Act::Rent {dwelling:DORMITORY}],action:None})];
+    let (acts,action)=crate::agent::life::choose_counted(offers,8,35,true,|act|crate::agent::life::cost(&view,act),
+        |action,acts|crate::agent::life::action_cost(&view,&content,action,acts),|_,_|true,None);
+    assert!(matches!(action,Some(Action::Rest {..})));
+    assert!(acts.contains(&Act::Rent {dwelling:DORMITORY}),"thirty col enters the home and leaves five; the ten-col inn fee no longer applies");
+}

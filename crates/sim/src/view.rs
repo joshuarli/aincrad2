@@ -13,6 +13,27 @@ mod tests {
     use crate::state::{Belief, Relationship, Source};
 
     #[test]
+    fn subjective_training_memory_and_public_briefing_preserve_owned_borrowed_projection() {
+        let mut content=crate::tests::fixture();
+        content.facts.push(FactKindDef {id:FactKindId(0),name:"zone-danger".into(),args:vec![FactType::Location],value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some("zone-danger".into()),track:false,floor:0,cap:8});
+        content.public_briefings.push(a2_content::PublicBriefingDef {location:LocationId(0),teaches:vec![a2_content::QuestFactDef {kind:FactKindId(0),a:1,b:0}]});
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),42);
+        world.players[0].mind.unproductive_training=vec![a2_protocol::UnproductiveTrainingStatus {location:LocationId(1),day:0}];
+        let owned=world.observe_state(PlayerId(0));
+        let borrowed=world.observe_view_minding(PlayerId(0),world.players[0].mind.status());
+        assert_eq!(borrowed.into_observation(),owned);
+        assert_eq!(owned.mind.unproductive_training,world.players[0].mind.unproductive_training);
+        assert!(owned.beliefs.iter().any(|belief|belief.fact.kind==FactKindId(0)&&belief.fact.a==1&&belief.source==a2_protocol::BeliefSource::Observed));
+        assert!(!owned.map.places.contains(&LocationId(1)),"a briefing never pretends somebody visited the ground");
+        let restored=World::restore(&content,&a2_battle::BattlePack::default(),&world.snapshot()).unwrap();
+        assert_eq!(restored.players[0].mind.unproductive_training,world.players[0].mind.unproductive_training);
+        assert_eq!(restored.hash(),world.hash());
+        let repeated=world.players[0].mind.unproductive_training[0].clone();
+        world.players[0].mind.unproductive_training.push(repeated);
+        assert!(World::restore(&content,&a2_battle::BattlePack::default(),&world.snapshot()).unwrap_err().contains("training-ground memory"));
+    }
+
+    #[test]
     fn belief_kind_queries_preserve_native_projection_and_supplied_owned_order() {
         use a2_protocol::{BeliefSource,FactRef};
 

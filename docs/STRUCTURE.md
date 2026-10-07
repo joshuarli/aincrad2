@@ -157,17 +157,28 @@ Current versions:
 
 | Constant | Value | Defined in |
 |---|---|---|
-| `PROTOCOL_VERSION` | 23 | `crates/protocol/src/lib.rs` |
-| `PACK_FORMAT` | 42 | `crates/content/src/lib.rs` |
+| `PROTOCOL_VERSION` | 24 | `crates/protocol/src/lib.rs` |
+| `PACK_FORMAT` | 44 | `crates/content/src/lib.rs` |
 | `BATTLE_PACK_FORMAT` | 12 | `crates/battle/src/pack.rs` |
 | `NARRATION_FORMAT` | 10 | `crates/battle-text/src/pack.rs` |
 | `STORY_FORMAT` | 1 | `crates/story/src/lib.rs` |
 | `SCENARIO_FORMAT` | 4 | `crates/battle/src/scenario.rs` |
-| `SAVE_FORMAT` | 42 | `crates/sim/src/world.rs` |
-| `RUN_FORMAT` | 11 | `crates/worldlab/src/storage.rs` |
+| `SAVE_FORMAT` | 43 | `crates/sim/src/world.rs` |
+| `RUN_FORMAT` | 12 | `crates/worldlab/src/storage.rs` |
 
 Any other value is rejected with a clear error before decoding. Packs are rebuilt
-from KDL; runs and snapshots are not migrated. Bump a version on every change that
+from KDL; runs and snapshots are not migrated. Protocol 24 and snapshot 43 add each
+person's sorted, unique `unproductive_training` records, bounded by the pack's
+location count. Records contain the location and public calendar day of a
+completed, unrewarding training attempt; they expire at the next review on a new calendar day.
+Protocol 24 also projects a person's exact beneficial closed-wound support
+deadline in `InjuryStatus.support_until` and a patient's available practitioner
+admission quote in `PracticeQuote.supports_closed_wound`, without exposing battle
+metadata or another person's private skill. Pack 44 adds `public_briefings`,
+authored as non-ID `briefing "<safe town or village>"` declarations with typed
+quest-style `teach "zone-danger" { a "<public place>" }` rows. Everybody at that
+hub observes the same truthful authored facts; neither hidden places nor boss
+route knowledge are implied. Bump a version on every change that
 makes an old file misread. Protocol 7 replaces observation wrapper objects with
 bare typed IDs and stores repeat conditions as registered enum values; protocol 9
 adds a person's conditions and habits to `SelfStatus`. Snapshot

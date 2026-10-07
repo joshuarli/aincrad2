@@ -37,6 +37,8 @@ contract! {
         /// It will not mend rightly until someone treats it.
         pub needs_treatment: bool,
         pub treated: bool,
+        /// The earlier deadline a trained own hand can offer for a closed wound.
+        pub support_until: Option<SimTime>,
         /// It broke the skin and has not closed over: it can go bad.
         pub open: bool,
         /// How well it is dressed, 1..=5; 0 for one nobody has dressed.
@@ -347,6 +349,9 @@ contract! {
 
     pub struct ShockStatus { pub event: EventId, pub time: SimTime }
 
+    /// A full training attempt that returned nothing, remembered for this calendar day.
+    pub struct UnproductiveTrainingStatus { pub location: LocationId, pub day: u32 }
+
     pub struct MindStatus {
         pub traits: Vec<TraitStatus>,
         pub career: Option<CareerId>,
@@ -355,6 +360,7 @@ contract! {
         pub candidate_reviews: u8,
         pub last_review_day: Option<u32>,
         pub recent_shock: Option<ShockStatus>,
+        pub unproductive_training: Vec<UnproductiveTrainingStatus>,
         pub goals: FixedVec<GoalStatus,3>,
         pub intention: Option<IntentionStatus>,
     }
@@ -438,7 +444,12 @@ contract! {
     #[derive(Default)]
     pub struct LocalCare { pub healer: Option<CareQuote>, pub practices: Vec<PracticeQuote> }
     pub struct CareQuote { pub visit: u32, pub staunch: u32, pub cures: Vec<u32>, pub quality: u8 }
-    pub struct PracticeQuote { pub medic: PlayerId, pub quote: CareQuote }
+    pub struct PracticeQuote {
+        pub medic: PlayerId,
+        pub quote: CareQuote,
+        /// This practitioner can advance this observer's closed-wound recovery.
+        pub supports_closed_wound: bool,
+    }
 
     /// What the person has of medicine beyond what they carry: the dressings left in the
     /// kit they have open, where they keep a practice, and how many levels of first
@@ -721,7 +732,7 @@ contract! {
 /// with the view a decision is being made from.
 impl Default for MindStatus {
     fn default() -> Self {
-        MindStatus { traits: Vec::new(), career: None, career_since: SimTime(0), candidate_career: None, candidate_reviews: 0, last_review_day: None, recent_shock: None, goals: FixedVec::new(), intention: None }
+        MindStatus { traits: Vec::new(), career: None, career_since: SimTime(0), candidate_career: None, candidate_reviews: 0, last_review_day: None, recent_shock: None, unproductive_training: Vec::new(), goals: FixedVec::new(), intention: None }
     }
 }
 

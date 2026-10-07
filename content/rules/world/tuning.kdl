@@ -120,8 +120,9 @@ tuning {
     xp-danger 1 1500
     xp-danger 2 2250
     xp-danger 3 3250
-    // Party XP multipliers in permille, ordered by party size from one through six.
-    party-xp 1000 750 600 500 450 400
+    // Per-participant level XP multipliers in permille, ordered by party size from one through six.
+    // Level rewards make each challenging win consequential while skill practice follows its danger.
+    party-xp 2000 1500 1200 1000 900 800
 }
 
 // Utility response curves: inputs and outputs are integer points; point inputs must ascend.

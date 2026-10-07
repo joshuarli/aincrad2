@@ -428,7 +428,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             "cast"=>{}
             "fare"=>fare::compile(source,ids,pack)?,
             // Read below, once every vendor has the stock it was declared with.
-            "shelf"|"pages"=>{}
+            "shelf"|"pages"|"briefing"=>{}
             category if life::owns(category)=>life::compile(source,ids,pack)?,
             category if fighting::owns(category)=>fighting::compile(source,ids,pack)?,
             category if bands::owns(category)=>bands::compile(source,pack)?,
@@ -485,6 +485,26 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             book.teaches.push(recipe);
         }
     }
+    for source in nodes.iter().filter(|source|source.category()=="briefing") {
+        validate_fields(source)?;
+        let r=Reader {source,ids};
+        let location=LocationId(r.id("location",source.name()?)?);
+        if pack.public_briefings.iter().any(|briefing|briefing.location==location) {return Err(source.error("duplicate briefing at a public hub"));}
+        if !pack.locations[location.index()].safe || !matches!(pack.locations[location.index()].kind,LocationKind::Town|LocationKind::Village) {return Err(source.error("a briefing belongs at a safe public hub"));}
+        let teaches:Vec<_>=children(r.node()).iter().map(|node|quest_fact(&r,nodes,node)).collect::<Result<_>>()?;
+        let mut seen=BTreeSet::new();
+        for fact in &teaches {
+            let def=&pack.facts[fact.kind.index()];
+            if def.truth.as_deref()!=Some("zone-danger") || def.args!=[FactType::Location] {return Err(source.error("public briefings teach zone-danger geography only"));}
+            for (value,kind) in [(fact.a,def.args.first()),(fact.b,def.args.get(1))] {
+                if kind==Some(&FactType::Location) && pack.locations[usize::try_from(value).expect("authored location index fits")].hidden {return Err(source.error("a public briefing cannot reveal a hidden place"));}
+            }
+            if !seen.insert((fact.kind,fact.a,fact.b)) {return Err(source.error("duplicate fact in a public briefing"));}
+        }
+        if teaches.is_empty() {return Err(source.error("a public briefing teaches at least one fact"));}
+        pack.public_briefings.push(PublicBriefingDef {location,teaches});
+    }
+    pack.public_briefings.sort_by_key(|briefing|briefing.location);
     life::finish(pack);
     macro_rules! sort {($($field:ident),*)=>{$(pack.$field.sort_by_key(|def|def.id);)*};}
     sort!(locations,edges,monsters,encounter_tables,patterns,bosses,items,vendors,quests,skills,facts,traits,drift,curves,considerations,careers,goals,methods,verbs,rel_rules,memory_kinds,chronicle_kinds,storylets,conditions,habits,scales,weapon_types,backgrounds,cast);
@@ -793,7 +813,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "cast"=>&["handle","real-name","tier","age","background","budget","comfort-food","weapon-type","temperament","trait","friend","starts","starts-with"],
         "boss"=>&["location","sentinel","reward","recommended-power","xp","col","phase","field","raid-min-level","raid-min-size"],
         "item"=>&["kind","rarity","attack","defense","per-plus","max-plus","durability","heal","buy-price","sell-price","weapon-type"],
-        "vendor"=>&["location","smith","stock"],"shelf"=>&["stock"],"pages"=>&["teaches"],
+        "vendor"=>&["location","smith","stock"],"shelf"=>&["stock"],"pages"=>&["teaches"],"briefing"=>&["teach"],
         "quest"=>&["location","needs","quantity","reward","teach"],
         "fact"=>&["args","value","truth","secrecy","news","decay-per-day","price","lie-allowed","track","floor","cap"],
         "drift"=>&["trait"],"curve"=>&["point"],"consideration"=>&["says","input","argument","curve","weight"],

@@ -2,6 +2,9 @@ pack "world"
 
 // Medicine: wounds that stay open until someone dresses them, what a dressing is worth,
 // how a wound goes bad, bleeding out, tending for pay, and foraging.
+// A trained hand may also support an untreated closed serious wound once, when its
+// first-aid mending benefit shortens the healing course. It cannot restore permanent
+// damage. A practising medic sees one timed patient at a time and needs free hands.
 
 medicine "rules" {
     // A wound that broke the skin is open until someone dresses it. A dressing has a

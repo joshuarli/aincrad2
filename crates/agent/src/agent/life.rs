@@ -194,11 +194,45 @@ fn cost(view: &AgentView<'_>, act: &Act) -> u64 {
         Act::Buy { vendor, item, qty } => {
             let shelf = view.here.vendors.iter().find(|quote| quote.vendor == *vendor).and_then(|quote| quote.stock.iter().find(|stock| stock.kind == *item)).map(|stock| stock.buy_price);
             let estate = || view.here.life.housing.estate.iter().filter(|lot| lot.vendor == *vendor && lot.kind == *item).map(|lot| lot.price).min();
-            u64::from(shelf.or_else(estate).unwrap_or(0)) * u64::from(*qty)
+            u64::from(shelf.or_else(estate).expect("queued purchase requires its observed quote")) * u64::from(*qty)
         },
-        Act::BuyStock { stock, amount, .. } => view.here.life.market.as_ref().map_or(0, |market| u64::from(market.buy[stock.index()]) * u64::from(*amount)),
-        Act::Rent { dwelling } => view.here.life.housing.dwellings.iter().find(|quote| quote.dwelling == *dwelling).map_or(0, |quote| u64::from(quote.due)),
+        Act::BuyStock { stock, amount, .. } => view.here.life.market.as_ref().map(|market|u64::from(market.buy[stock.index()])*u64::from(*amount)).expect("queued bulk purchase requires its observed market"),
+        Act::Rent { dwelling } => view.here.life.housing.dwellings.iter().find(|quote|quote.dwelling==*dwelling).map(|quote|u64::from(quote.due)).expect("queued rental entry requires its observed quote"),
+        Act::NpcService {vendor,service,item} => view.here.vendors.iter().find(|quote|quote.vendor==*vendor).and_then(|vendor|vendor.services.iter().find_map(|quote|match (service,quote) {
+            (a2_protocol::NpcService::Repair,a2_protocol::NpcServiceQuote::Repair {item:quoted,fee}) if item==quoted=>Some(u64::from(*fee)),
+            (a2_protocol::NpcService::Upgrade {plus},a2_protocol::NpcServiceQuote::Upgrade {item:quoted,plus:quoted_plus,fee,..}) if item==quoted&&plus==quoted_plus=>Some(u64::from(*fee)),_=>None,
+        })).expect("queued NPC service requires its observed quote"),
         _ => 0,
+    }
+}
+
+/// Optional purchases share what remains after bed, meals and already queued charges.
+/// A proposed sale is not cash until the resolver has accepted it.
+pub(in crate::agent) fn discretionary_col(view:&AgentView<'_>,content:&Content,acts:&[Act])->u32 {
+    u32::try_from(u64::from(means(view,content).spare()).saturating_sub(acts.iter().map(|act|cost(view,act)).sum())).expect("remaining discretionary col fits")
+}
+
+/// Fees for timed life choices are reserved together with their instant purchases.
+/// Entering a home before resting makes that rest free; a prepaid bed quote also costs zero.
+fn action_cost(view:&Deliberation,content:&Content,action:&Action,acts:&[Act])->u64 {
+    match action {
+        Action::Relax {pastime,..}=>u64::from(view.here.life.leisure.pastimes.iter().find(|offer|offer.pastime==*pastime).expect("selected pastime requires its observed offer").fee),
+        Action::Rest {..}|Action::RestToHeal {..}=>{
+            if view.me.home.as_deref().is_some_and(|home|content.dwellings[home.dwelling.index()].location==view.me.location)||acts.iter().any(|act|matches!(act,Act::Rent {dwelling} if content.dwellings[dwelling.index()].location==view.me.location)) {return 0;}
+            let bed=acts.iter().rev().find_map(|act|match act {Act::SetPolicy {policy}=>Some(policy.lodging),_=>None}).unwrap_or_else(||home::lodging(view,content));
+            view.here.life.housing.beds.iter().find(|quote|quote.bed==bed).map(|quote|u64::from(quote.fee)).or_else(||view.here.inn.as_ref().map(|quote|u64::from(quote.fee))).unwrap_or(0)
+        },
+        Action::Make {recipe,..}=>{
+            let def=&content.recipes[recipe.index()];
+            let speed=i64::from(view.stat(content,a2_content::stats::Stat::Speed(def.craft),1000).max(1));
+            let known=view.me.making.recipes.contains(recipe)||content.trade_recipe(def);
+            let slowed=if matches!(action,Action::Make {item:None,..})&&!known {i64::from(content.crafting.work_out_minutes.max(1000))} else {1000};
+            let minutes=a2_base::fixed::ceil_div(i64::from(def.minutes)*slowed,speed).max(1);
+            u64::from(crate::agent::craft::station_here(view,def.station).expect("selected recipe requires an observed station"))*u64::try_from(a2_base::fixed::ceil_div(minutes,60)).expect("recipe hours fit")
+        },
+        Action::Treat {patient,care}=>u64::from(medicine::fee(view,content,*patient,*care)),
+        Action::Travel {to}=>u64::from(view.here.routes.iter().find(|route|route.to==*to).expect("selected travel requires an observed route").fee),
+        _=>0,
     }
 }
 
@@ -254,19 +288,23 @@ pub(super) fn purchases_fit<'a>(view: &AgentView<'_>, content: &Content, acts: i
 /// and with `timed`, the most pressing thing that takes time, whose action is returned.
 /// Between equals the one offered first comes first.
 #[cfg(test)]
-fn choose(offered:Vec<Candidate>,room:usize,purse:u64,timed:bool,price:impl Fn(&Act)->u64)->(Vec<Act>,Option<Action>) {choose_counted(offered.into_iter().map(|candidate|(crate::instrumentation::Stage::LifeChoice,candidate)).collect(),room,purse,timed,price,|_,_|true,None)}
-fn choose_counted(mut offered:Vec<(crate::instrumentation::Stage,Candidate)>,room:usize,mut purse:u64,timed:bool,price:impl Fn(&Act)->u64,available:impl Fn(&[Act],&[Act])->bool,diagnostics:Option<&crate::instrumentation::DecisionTallies>)->(Vec<Act>,Option<Action>) {
+fn choose(offered:Vec<Candidate>,room:usize,purse:u64,timed:bool,price:impl Fn(&Act)->u64)->(Vec<Act>,Option<Action>) {choose_counted(offered.into_iter().map(|candidate|(crate::instrumentation::Stage::LifeChoice,candidate)).collect(),room,purse,timed,price,|_,_|0,|_,_|true,None)}
+fn choose_counted(mut offered:Vec<(crate::instrumentation::Stage,Candidate)>,room:usize,mut purse:u64,timed:bool,price:impl Fn(&Act)->u64,action_price:impl Fn(&Action,&[Act])->u64,available:impl Fn(&[Act],&[Act])->bool,diagnostics:Option<&crate::instrumentation::DecisionTallies>)->(Vec<Act>,Option<Action>) {
     use crate::instrumentation::Reason as R;
     offered.sort_by_key(|(_,candidate)|std::cmp::Reverse(candidate.score));
-    let (mut acts,mut action)=(Vec::new(),None);
+    let (mut acts,mut action,mut reserved_fee)=(Vec::new(),None,0u64);
     let note=|stage,result|if let Some(counts)=diagnostics {counts.note(stage,None,result);};
     for (stage,candidate) in offered {
         if candidate.action.is_some()&&(!timed||action.is_some()) {note(stage,Err(if !timed {R::Follower}else{R::Busy}));continue;}
-        let asked:u64=candidate.acts.iter().map(&price).sum();
         if acts.len()+candidate.acts.len()>room {note(stage,Err(R::ActBudget));continue;}
-        if asked>purse {note(stage,Err(R::InsufficientCol));continue;}
+        let proposed:Vec<Act>=acts.iter().chain(&candidate.acts).cloned().collect();
+        let next_fee=candidate.action.as_ref().or(action.as_ref()).map_or(0,|action|action_price(action,&proposed));
+        let asked=candidate.acts.iter().map(&price).sum::<u64>()+next_fee;
+        // Later entry into a home can replace an already reserved inn fee with zero.
+        let available_col=purse.checked_add(reserved_fee).expect("reserved fees remain in the purse");
+        if asked>available_col {note(stage,Err(R::InsufficientCol));continue;}
         if !available(&acts,&candidate.acts) {note(stage,Err(R::NoRoom));continue;}
-        note(stage,Ok(()));purse-=asked;acts.extend(candidate.acts);action=action.or(candidate.action);
+        note(stage,Ok(()));purse=available_col-asked;reserved_fee=next_fee;acts.extend(candidate.acts);action=action.or(candidate.action);
     }
     (acts,action)
 }
@@ -275,6 +313,17 @@ fn choose_counted(mut offered:Vec<(crate::instrumentation::Stage,Candidate)>,roo
 /// thing that takes the person's time, which is then what they do next. Each part is
 /// asked in a fixed order, which settles ties between them.
 pub(super) fn upkeep(view: &Deliberation, content: &Content, acts: &mut Vec<Act>, timed: bool) -> Option<Action> {
+    upkeep_with_reservation(view,content,acts,timed,0)
+}
+
+/// Instant daily care may accompany a chosen course without spending its quoted fee.
+pub(super) fn upkeep_reserving(view:&Deliberation,content:&Content,acts:&mut Vec<Act>,action:&Action) {
+    let fee=action_cost(view,content,action,acts);
+    let chosen=upkeep_with_reservation(view,content,acts,false,fee);
+    debug_assert!(chosen.is_none(),"passing upkeep never selects another timed action");
+}
+
+fn upkeep_with_reservation(view:&Deliberation,content:&Content,acts:&mut Vec<Act>,timed:bool,reserved:u64)->Option<Action> {
     use crate::instrumentation::Stage;
     let offered=leisure::light_candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)).chain(making::candidates(view,content).into_iter().map(|candidate|(Stage::MakingChoice,candidate)))
         .chain(larder::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
@@ -283,8 +332,9 @@ pub(super) fn upkeep(view: &Deliberation, content: &Content, acts: &mut Vec<Act>
         .chain(leisure::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
         .chain(apothecary::candidates(view,content).into_iter().map(|candidate|(Stage::TreatmentChoice,candidate)))
         .chain(medicine::candidates(view,content).into_iter().map(|candidate|(Stage::TreatmentChoice,candidate))).collect();
-    let purse = u64::from(uncommitted_col(view)).saturating_sub(acts.iter().map(|act| cost(view, act)).sum());
+    let purse = u64::from(uncommitted_col(view)).saturating_sub(acts.iter().map(|act| cost(view, act)).sum()).saturating_sub(reserved);
     let (added, action) = choose_counted(offered, MAX_ACTS_PER_TURN.saturating_sub(acts.len()), purse, timed, |act| cost(view, act),
+        |action,chosen|action_cost(view,content,action,&acts.iter().chain(chosen).cloned().collect::<Vec<_>>()),
         |chosen,candidate| purchases_fit(view,content,acts.iter().chain(chosen).chain(candidate)),view.diagnostics);
     acts.extend(added);
     action
@@ -455,7 +505,7 @@ mod tests {
         let travel = Action::Travel { to: LocationId(1) };
         let offered = vec![(crate::instrumentation::Stage::TreatmentChoice, Candidate { score: 26, acts: vec![Act::Buy { vendor: VendorId(0), item: ItemKindId(2), qty: 1 }], action: None }),
             (crate::instrumentation::Stage::LifeChoice, Candidate { score: 20, acts: Vec::new(), action: Some(travel.clone()) })];
-        let (acts, action) = choose_counted(offered, 8, 10_000, true, |act| cost(&view, act),
+        let (acts, action) = choose_counted(offered, 8, 10_000, true, |act| cost(&view, act), |_,_|0,
             |chosen, candidate| purchases_fit(&view, &scene.content, chosen.iter().chain(candidate)), None);
         assert!(acts.is_empty());
         assert_eq!(action, Some(travel));

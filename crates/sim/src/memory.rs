@@ -240,9 +240,10 @@ fn cognition_backing(cognition: &crate::cognition_metrics::CognitionMetrics) -> 
 fn mind_backing(mind: &crate::mind::Mind) -> u64 {
     let crate::mind::Mind {
         traits, career: _, career_since: _, candidate_career: _, candidate_reviews: _, last_review_day: _,
-        recent_shock: _, goals, intention,
+        recent_shock: _, unproductive_training, goals, intention,
     } = mind;
     vec_backing(traits)
+        + vec_backing(unproductive_training)
         + goals.iter().map(goal_backing).sum::<u64>()
         + intention.as_ref().map_or(0, |intention| {
             intention.steps.iter().map(|step| match step {
@@ -326,7 +327,7 @@ fn outcome_backing(outcome: &ActionOutcome) -> u64 {
 fn content_backing(content: &Content) -> u64 {
     let Content {
         retired, meta, tuning, population, locations, edges, monsters, encounter_tables,
-        patterns, bosses, items, vendors, quests, skills, facts,
+        patterns, bosses, items, vendors, quests, public_briefings, skills, facts,
         traits, drift, curves, considerations, careers, goals, methods, verbs,
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, chance_rules, deeds, fortunes, renown:_, storylets, templates, names,
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
@@ -363,6 +364,7 @@ fn content_backing(content: &Content) -> u64 {
         + vec_backing(&crafting.stations)
         + table(vendors, vendor_def_backing)
         + table(quests, quest_def_backing)
+        + table(public_briefings, |briefing| vec_backing(&briefing.teaches))
         + table(skills, skill_def_backing)
         + table(facts, fact_kind_def_backing)
         + table(traits, trait_def_backing)
@@ -1126,6 +1128,19 @@ mod tests {
     }
 
     #[test]
+    fn subjective_training_and_public_briefing_rows_count_their_reserved_backing() {
+        let mut world=world();
+        let before=state_allocation_bound(&world);
+        world.players[0].mind.unproductive_training.reserve_exact(5);
+        assert_eq!(state_allocation_bound(&world)-before,u64::try_from(world.players[0].mind.unproductive_training.capacity()*size_of::<a2_protocol::UnproductiveTrainingStatus>()).unwrap());
+        std::sync::Arc::make_mut(&mut world.content).public_briefings.push(a2_content::PublicBriefingDef {location:LocationId(0),teaches:Vec::new()});
+        let before=state_allocation_bound(&world);
+        std::sync::Arc::make_mut(&mut world.content).public_briefings[0].teaches.reserve_exact(3);
+        assert_eq!(state_allocation_bound(&world)-before,u64::try_from(world.content.public_briefings[0].teaches.capacity()*size_of::<a2_content::QuestFactDef>()).unwrap());
+        assert_eq!((size_of::<crate::mind::Mind>(),size_of::<a2_protocol::MindStatus>(),size_of::<a2_protocol::UnproductiveTrainingStatus>()),(1176,1168,8));
+    }
+
+    #[test]
     fn kept_fights_include_record_setup_and_nested_backing() {
         use a2_battle::{ActorId,Arena,Build,CombatantSetup,Limits,Placement,Setup,SideId};
         let mut world=world();let before=state_allocation_bound(&world);
@@ -1232,7 +1247,7 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3472,240,136,36,144,112,2,6,4,8,20),"a person is 3,472 B, including an 8 B decision receipt owned with the plan, 16 B of membership, 56 B of journal handles and 176 B of hidden judgment, fortune receipts and renown collection handles, 8 B of alignment added by its domain structs, 24 B of it the handle of their day marks, 8 B of it the expedition they are out on and 876 B of it daily life, 136 B of that its nerve course, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3496,240,136,36,144,112,2,6,4,8,20),"a person is 3,496 B, including a 24 B handle for subjective training memory and an 8 B decision receipt owned with the plan, 16 B of membership, 56 B of journal handles and 176 B of hidden judgment, fortune receipts and renown collection handles, 8 B of alignment added by its domain structs, 24 B of it the handle of their day marks, 8 B of it the expedition they are out on and 876 B of it daily life, 136 B of that its nerve course, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
     }
 
     #[test]

@@ -46,6 +46,7 @@ pub struct Mind {
     pub candidate_reviews:u8,
     pub last_review_day:Option<u32>,
     pub recent_shock:Option<ShockStatus>,
+    pub unproductive_training:Vec<a2_protocol::UnproductiveTrainingStatus>,
     pub goals:FixedVec<GoalStatus,3>,
     pub intention:Intention,
 }
@@ -53,8 +54,8 @@ pub struct Mind {
 impl Mind {
     pub fn status(&self)->MindStatus {self.clone().into_status()}
     pub fn into_status(self)->MindStatus {
-        let Self {traits,career,career_since,candidate_career,candidate_reviews,last_review_day,recent_shock,goals,intention}=self;
-        MindStatus {traits,career,career_since,candidate_career,candidate_reviews,last_review_day,recent_shock,goals,intention:intention.into_status()}
+        let Self {traits,career,career_since,candidate_career,candidate_reviews,last_review_day,recent_shock,unproductive_training,goals,intention}=self;
+        MindStatus {traits,career,career_since,candidate_career,candidate_reviews,last_review_day,recent_shock,unproductive_training,goals,intention:intention.into_status()}
     }
     /// A review may advance steps without adopting a different plan. Preserve its
     /// receipt only when the plan's identity is unchanged.
@@ -68,14 +69,25 @@ impl Mind {
 
 impl From<MindStatus> for Mind {
     fn from(status:MindStatus)->Self {
-        let MindStatus {traits,career,career_since,candidate_career,candidate_reviews,last_review_day,recent_shock,goals,intention}=status;
-        Self {traits,career,career_since,candidate_career,candidate_reviews,last_review_day,recent_shock,goals,intention:intention.into()}
+        let MindStatus {traits,career,career_since,candidate_career,candidate_reviews,last_review_day,recent_shock,unproductive_training,goals,intention}=status;
+        Self {traits,career,career_since,candidate_career,candidate_reviews,last_review_day,recent_shock,unproductive_training,goals,intention:intention.into()}
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn training_memory_roundtrips_through_native_owned_and_serialized_minds() {
+        use a2_base::ids::LocationId;
+        let mut status=MindStatus::default();
+        status.unproductive_training=vec![a2_protocol::UnproductiveTrainingStatus {location:LocationId(1),day:3}];
+        let mind=Mind::from(status.clone());
+        assert_eq!(mind.status(),status);
+        assert_eq!(postcard::from_bytes::<Mind>(&postcard::to_allocvec(&mind).unwrap()).unwrap(),mind);
+        assert_eq!(mind.into_status(),status);
+    }
 
     fn planning()->Mind {
         Mind::from(MindStatus {intention:Some(IntentionStatus {goal:0,method:MethodId(0),step:0,steps:FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:FixedVec::new(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:FixedVec::new()}),..MindStatus::default()})

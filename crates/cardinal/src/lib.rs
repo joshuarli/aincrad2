@@ -106,6 +106,7 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Cont
     }
     climb(&mut pack);
     tables::validate(&nodes,&pack)?;
+    pack.validate_public_briefings().map_err(Error::new)?;
     pack.resolve_runtime().map_err(Error::new)?;
     if matches!(policy,IdPolicy::Dense) { pack.validate_runtime().map_err(Error::new)?; }
     write_lock(&lock_path,&lock)?;
@@ -204,7 +205,7 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             }
             target.path=source.path;target.line=source.line;
         } else {
-            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"commitment"|"template"|"shelf"|"pages"|"chance-draw"|"renown") && !fighting::owns(source.category()) && !labyrinth::owns(source.category()) && !expeditions::owns(source.category()) && !bands::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
+            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"commitment"|"template"|"shelf"|"pages"|"briefing"|"chance-draw"|"renown") && !fighting::owns(source.category()) && !labyrinth::owns(source.category()) && !expeditions::owns(source.category()) && !bands::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
             if (CATEGORIES.contains(&source.category()) || life::KEYED.contains(&source.category()) || labyrinth::owns(source.category()) || matches!(source.category(),"template"|"commitment"|"fighting-style"|"chance-draw")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
             nodes.push(source);
         }
@@ -674,6 +675,45 @@ mod tests {
         let fixture=Fixture::new();fixture.replace("methods.kdl","argument=\"armor\"","argument=\"undefined-armor\"");let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains("methods.kdl:"));assert!(error.contains("unsupported buy argument undefined-armor"));
         let fixture=Fixture::new();fixture.replace("methods.kdl","step \"hunt\" until=\"level-at-least\"","step \"tell\" until=\"level-at-least\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("until can only repeat"));
         let fixture=Fixture::new();fixture.replace("quests.kdl","a \"Horunka Forest\"","a \"undefined-zone\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("unknown location undefined-zone"));
+    }
+
+    #[test]
+    fn a_public_briefing_teaches_only_its_authored_fact_to_every_controller_at_its_hub() {
+        use a2_base::ids::PlayerId;
+        use a2_sim::{FactKey, Source, World};
+        let fixture=Fixture::new();
+        let pack=compile(&fixture.dir).unwrap();
+        assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
+        let mut world=World::new(&pack,&a2_battle::BattlePack::default(),1);
+        world.setup_external(PlayerId(0),0).unwrap();
+        let danger=pack.facts.iter().find(|fact|fact.name=="zone-danger").unwrap().id;
+        let west=pack.locations.iter().find(|place|place.name=="West Field").unwrap().id;
+        let east=pack.locations.iter().find(|place|place.name=="East Hills").unwrap().id;
+        let key=FactKey {kind:danger,a:u32::from(west.0),b:0};
+        for id in [PlayerId(0),PlayerId(1)] {
+            let held=world.players[id.index()].beliefs.iter().find(|belief|belief.key==key).unwrap();
+            assert_eq!(held.value,world.truth(&key).unwrap());
+            assert_eq!(held.source,Source::Observed);
+            assert_eq!(held.confidence,a2_base::Permille::ONE);
+            assert!(!world.players[id.index()].map.been(west));
+            assert!(!world.players[id.index()].beliefs.iter().any(|belief|belief.key.kind==danger&&belief.key.a==u32::from(east.0)));
+            let owned=world.observe(id);
+            assert!(owned.beliefs.iter().any(|belief|belief.fact.kind==danger&&belief.fact.a==u32::from(west.0)));
+        }
+    }
+
+    #[test]
+    fn public_briefings_reject_unsafe_duplicate_secret_and_non_teaching_fields() {
+        for (source,expected) in [
+            ("briefing \"West Field\" { teach \"zone-danger\" { a \"West Field\"; } }", "safe public hub"),
+            ("briefing \"Town of Beginnings\" { teach \"zone-danger\" { a \"West Field\"; } }\nbriefing \"Town of Beginnings\" { teach \"zone-danger\" { a \"East Hills\"; } }", "duplicate briefing"),
+            ("briefing \"Town of Beginnings\" { teach \"zone-danger\" { a \"Hidden Hollow\"; } }", "hidden place"),
+            ("briefing \"Town of Beginnings\" { goal \"level-up\"; }", "unknown field goal"),
+        ] {
+            let fixture=Fixture::new();std::fs::write(fixture.file("briefing.kdl"),format!("pack \"world\"\n{source}\n")).unwrap();
+            let error=compile(&fixture.dir).unwrap_err().to_string();
+            assert!(error.contains(expected),"{error}");
+        }
     }
     #[test]
     fn raw_and_expanded_methods_fit_the_intention_budget() {

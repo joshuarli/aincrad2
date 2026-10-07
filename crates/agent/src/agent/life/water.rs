@@ -24,7 +24,11 @@ fn skill(view: &Deliberation, content: &Content, name: SkillName) -> Option<i32>
     view.me.skills.iter().find(|held| held.skill == id).map(|held| i32::from(held.proficiency.get()))
 }
 /// Fishing proficiency as the person has it: nothing, without the skill in a slot.
-fn proficiency(view: &Deliberation, content: &Content) -> i32 { skill(view, content, SkillName::Fishing).unwrap_or(0) }
+fn proficiency(view: &Deliberation, content: &Content) -> i32 {
+    let raw=skill(view,content,SkillName::Fishing).unwrap_or(0);
+    let reach=content.runtime.skill(SkillName::Fishing).map_or(1000,|skill|view.stat(content,a2_content::stats::Stat::Reach(skill),1000).max(0));
+    i32::try_from(mul_div(i64::from(raw),i64::from(reach),1000).min(1000)).expect("fishing reach fits")
+}
 fn is_angler(view: &Deliberation, content: &Content) -> bool { view.mind.career.is_some() && view.mind.career == content.runtime.career(CareerName::Angler) }
 fn is_fish(content: &Content, kind: ItemKindId) -> bool { content.fish.iter().any(|fish| fish.item == kind) }
 /// How many of a kind the person has by them, in the pantry or carried loose.
@@ -67,12 +71,41 @@ fn within_reach(view: &Deliberation, content: &Content, line: &CatchDef, hour: u
         && line.weather.is_none_or(|wanted| wanted == view.here.life.weather)
         && line.bait.is_none_or(|bait| held(view, bait) > 0) && rod_holds(view, content, line.fish)
 }
-/// What an hour at a water is worth to this person now: what each line they know of and
-/// could take sells for, by its share of the table.
+/// Expected net vendor col per hour, in thousandths, for catch lines known and
+/// reachable now. A local stock quote discounts bites; a remote water's current
+/// depletion is unknown, so its authored full stock is the planning estimate.
+/// Grade payouts round before expectations, as the actual vendor payment does.
 fn hour_worth(view: &Deliberation, content: &Content, water: &WaterDef) -> i64 {
-    let hour = view.time.minute_of_day / 60;
-    water.catches.iter().filter(|line| knows_line(view, content, water, line) && within_reach(view, content, line, hour))
-        .map(|line| i64::from(line.weight) * i64::from(content.items[line.fish.index()].sell_price)).sum()
+    let rules=&content.angling;
+    let reached=i64::from(proficiency(view,content));
+    let shift=content.tools.iter().filter(|tool|tool.kind==ToolKind::Rod&&view.me.inventory.iter().any(|held|held.kind==tool.item)).map(|tool|tool.grade_shift).max().unwrap_or(0);
+    let yielded=content.runtime.skill(SkillName::Fishing).map_or(1000,|skill|view.stat(content,a2_content::stats::Stat::Yield(skill),1000).max(0));
+    let empty=i64::from(rules.empty_at_novice)-mul_div(i64::from(rules.empty_at_novice)-i64::from(rules.empty_at_master),reached,1000);
+    let skilled=mul_div(1000-empty,i64::from(yielded),1000).clamp(0,1000);
+    let stock=view.here.life.waters.iter().find(|seen|seen.water==water.id).map_or(water.stock_per_day,|seen|seen.stock).min(water.stock_per_day);
+    let bite=mul_div(skilled,i64::from(stock),i64::from(water.stock_per_day.max(1)));
+    let hour=view.time.minute_of_day/60;
+    let (mut total,mut paid)=(0i64,0i64);
+    for line in water.catches.iter().filter(|line|knows_line(view,content,water,line)&&within_reach(view,content,line,hour)) {
+        let rarity=content.items[line.fish.index()].rarity as i64;
+        let weight=i64::from(line.weight)*1000+mul_div(i64::from(line.weight)*i64::from(rules.rare_shift)*rarity,reached,1000);
+        let grade=u8::try_from((1+mul_div(reached-i64::from(line.min_proficiency),1,i64::from(rules.grade_step.max(1)))+i64::from(shift)).clamp(1,4)).expect("catch grade fits");
+        let cash=|grade|{
+            let base=i64::from(graded_worth(content,line.fish,grade));
+            mul_div(base,(1000+i64::from(view.stat(content,a2_content::stats::Stat::Haggle,0))*i64::from(content.tuning.haggle_step)).max(0),1000)
+        };
+        let mut worth=cash(grade)*(1000-i64::from(rules.grade_luck))+cash(grade+1)*i64::from(rules.grade_luck);
+        if water.named_fish==Some(line.fish) {
+            let strength=content.fish.iter().find(|fish|fish.item==line.fish).and_then(|fish|fish.strength).unwrap_or(0);
+            let hold=(i64::from(rules.contest_even)+reached+i64::from(shift)*i64::from(rules.rod_pull)-i64::from(strength)).clamp(i64::from(rules.contest_floor),i64::from(rules.contest_cap));
+            for _ in 0..rules.contest_rounds {worth=mul_div(worth,hold,1000);}
+        }
+        // Every bite consumes its bait, even when a named fish escapes.
+        let bait=line.bait.map_or(0,|bait|view.here.vendors.iter().flat_map(|vendor|&vendor.stock).filter(|quote|quote.kind==bait).map(|quote|quote.buy_price).min().unwrap_or(u32::from(content.items[bait.index()].buy_price)));
+        worth-=i64::from(bait)*1000;
+        total+=weight;paid+=weight*worth;
+    }
+    if total==0 {0} else {mul_div(mul_div(paid,1,total),bite,1000).max(0)}
 }
 /// Whether the great fish of a water could take this person's hook in the bout that
 /// begins now: they are good enough, the sky is right, the hook is baited, the line can
@@ -105,7 +138,7 @@ pub(in crate::agent) fn working_water<'c>(view: &Deliberation, content: &'c Cont
 pub(in crate::agent) fn fish_here(view: &Deliberation, content: &Content, named: bool) -> Option<Action> {
     if !named && hours(view, content) != Hours::Work { return None; }
     view.here.life.waters.iter().filter(|seen| seen.stock > 0).map(|seen| &content.waters[seen.water.index()])
-        .filter(|water| !named || named_within_reach(view, content, water))
+        .filter(|water| if named {named_within_reach(view,content,water)} else {hour_worth(view,content,water)>0})
         .max_by_key(|water| (hour_worth(view, content, water), std::cmp::Reverse(water.id)))
         .map(|water| Action::Fish { water: water.id, hours: if named { bout_hours(content) } else { work_bout(view, content) } })
 }
@@ -364,22 +397,57 @@ mod tests {
     }
 
     #[test]
+    fn economy_fishing_values_the_observed_stock_and_integer_graded_payout() {
+        let mut content=waters();
+        content.angling.grade_luck=0;
+        content.waters[BANK.index()].catches=vec![CatchDef {fish:MINNOW,weight:1000,min_proficiency:0,hours:None,weather:None,bait:None}];
+        let mut actor=at_the_field(angler(0));
+        let worth=|actor:&Observation,content:&Content|asked(actor,content,|view,content|hour_worth(view,content,&content.waters[BANK.index()]));
+        assert_eq!(worth(&actor,&content),450,"a novice gets a bite in forty-five percent of full-stock hours, paying one col for a grade-I two-col fish");
+        actor.here.life.waters[0].stock=50;
+        assert_eq!(worth(&actor,&content),225,"a half-stock quote halves bite chance");
+        actor.here.life.waters[0].stock=0;
+        assert_eq!(worth(&actor,&content),0,"an observed empty water is not an income source");
+        actor.here.life.waters[0].stock=100;
+        content.items[MINNOW.index()].sell_price=1;
+        assert_eq!(worth(&actor,&content),0,"rounding a grade-I one-col fish pays zero; listed value is not earnings");
+        content.items[MINNOW.index()].sell_price=5;
+        assert_eq!(worth(&actor,&content),1350,"the revised five-col fish pays three whole col at grade I before the bite probability is applied");
+    }
+
+    #[test]
+    fn economy_fishing_normalizes_table_weights_and_charges_consumed_bait() {
+        let mut content=waters();content.angling.grade_luck=0;
+        content.items[MINNOW.index()].sell_price=10;
+        content.waters[BANK.index()].catches=vec![CatchDef {fish:MINNOW,weight:1000,min_proficiency:0,hours:None,weather:None,bait:Some(WORM)}];
+        let mut actor=at_the_field(angler(0));
+        actor.me.larder.pantry.push(fish(WORM,1,1));
+        actor.beliefs.push(belief(FISH_RISES,u32::from(BANK.0),u32::from(MINNOW.0),1));
+        let worth=|content:&Content|asked(&actor,content,|view,content|hour_worth(view,content,&content.waters[BANK.index()]));
+        assert_eq!(worth(&content),2250,"a seven-col catch less two-col bait, in forty-five percent of hours");
+        content.waters[BANK.index()].catches[0].weight=1;
+        assert_eq!(worth(&content),2250,"a one-line table has the same conditional payout at every positive weight");
+        content.items[MINNOW.index()].sell_price=2;
+        assert_eq!(worth(&content),0,"the one-col catch does not cover two-col bait");
+    }
+
+    #[test]
     fn a_water_is_worth_what_the_person_knows_it_holds_and_a_hidden_one_only_once_they_are_told_of_it() {
         let content = waters();
         let mut actor = angler(200);
         let best = |actor: &Observation| asked(actor, &content, |view, content| fishing_water(view, content, false).map(|water| water.id));
         let worth = |actor: &Observation, water: WaterId| asked(actor, &content, |view, content| hour_worth(view, content, &content.waters[water.index()]));
         assert_eq!(best(&actor), Some(BANK));
-        assert_eq!(worth(&actor, BANK), 700 * 2, "only the minnow is plain: nobody has shown them the evening trout");
+        assert_eq!(worth(&actor, BANK), 1060, "only the minnow is plain: nobody has shown them the evening trout");
         actor.beliefs.push(belief(FISH_RISES, 0, u32::from(TROUT.0), 1));
-        assert_eq!(worth(&actor, BANK), 700 * 2 + 200 * 20);
+        assert_eq!(worth(&actor, BANK), 2761);
         actor.time.minute_of_day = 12 * 60;
-        assert_eq!(worth(&actor, BANK), 700 * 2, "and it rises only in the evening");
+        assert_eq!(worth(&actor, BANK), 1060, "and it rises only in the evening");
         actor.me.skills[1].proficiency = Permille::new(50);
         actor.time.minute_of_day = 18 * 60;
-        assert_eq!(worth(&actor, BANK), 700 * 2, "nor for a beginner");
+        assert_eq!(worth(&actor, BANK), 540, "nor for a beginner");
         // The pool is richer, and nowhere until its whereabouts are known.
-        assert_eq!(worth(&actor, POOL), 1000 * 20);
+        assert_eq!(worth(&actor, POOL), 7003);
         assert_eq!(best(&actor), Some(BANK));
         actor.beliefs.push(belief(HIDDEN_WATER, u32::from(POOL.0), 0, 1));
         assert_eq!(best(&actor), Some(POOL));

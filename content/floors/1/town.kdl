@@ -109,7 +109,7 @@ vendor "town-of-beginnings-tavern" {
     stock "Barley Ale" price=12
     stock "Rough Cider" price=12
     stock "Table Wine" price=40
-    stock "Sardines on Toast" price=25
+    stock "Sardines on Toast" price=150
     stock "Honey Milk" price=9
 }
 

@@ -797,6 +797,66 @@ mod table_tests {
         act(&mut world,Q,Act::Reply {message,accept:false}).unwrap();
         assert!(told(&world,"drunk-promise").is_empty());
     }
+    #[test]
+    fn economy_shipped_quotes_pay_cooks_without_an_instant_resale_loop() {
+        let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let content=a2_cardinal::compile(&directory).unwrap();
+        let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();
+        let town=content.locations.iter().find(|location|location.name=="Town of Beginnings").unwrap().id;
+        let toast=content.items.iter().find(|item|item.name=="Sardines on Toast").unwrap().id;
+        let fish_names=["Mud Minnow","Pond Loach","Silver Sardine","River Dace","Brown Perch","Pond Carp","Crayfish"];
+        let ordinary:Vec<_>=content.items.iter().filter(|item|fish_names.contains(&item.name.as_str())).map(|item|item.id).collect();
+        assert_eq!(ordinary.len(),fish_names.len());
+        assert!(content.vendors.iter().all(|vendor|vendor.stock.iter().all(|stock|!ordinary.contains(&stock.item))),"ordinary fish have no authored or generated NPC purchase source");
+        let mut world=World::new(&content,&battle,1);
+        let neutral=world.players.iter().find(|player|player.body.location==town&&world.stat(player.id,a2_content::stats::Stat::Haggle,0)==0).unwrap().id;
+        let observed=world.observe(neutral);
+        let cheapest=observed.here.vendors.iter().flat_map(|vendor|&vendor.stock).filter(|quote|content.items[quote.kind.index()].kind==ItemKind::Food&&quote.buy_price>0).map(|quote|quote.buy_price).min().unwrap();
+        assert_eq!(cheapest,3,"basic food remains at its actual public price");
+        assert_eq!(cheapest*2+observed.here.inn.as_ref().unwrap().fee,16);
+        for place in content.towns.iter().filter(|place|content.runtime.floor_of(place.location)==1) {
+            world.players[neutral.index()].body.location=place.location;
+            let observed=world.observe(neutral);
+            assert!(observed.here.vendors.iter().flat_map(|vendor|&vendor.stock).all(|quote|!ordinary.contains(&quote.kind)),"no local quote manufactures a raw-fish shelf");
+            let cheapest=observed.here.vendors.iter().flat_map(|vendor|&vendor.stock).filter(|quote|content.items[quote.kind.index()].kind==ItemKind::Food&&quote.buy_price>0).map(|quote|quote.buy_price).min().unwrap();
+            assert_eq!(cheapest,3,"each first-floor town retains the basic public meal");
+        }
+        world.players[neutral.index()].body.location=town;
+        let sharp=content.traits.iter().find(|trait_|trait_.name=="sharp-dealer").unwrap().id;
+        let easy=content.traits.iter().find(|trait_|trait_.name=="easy-mark").unwrap().id;
+        let regular=content.traits.iter().find(|trait_|trait_.name=="market-regular").unwrap().id;
+        let trader=world.players.iter().find(|player|player.body.location==town&&!content.backgrounds[player.sheet.background.index()].grants.iter().any(|(kind,_)|*kind==easy)).unwrap().id;
+        let player=&mut world.players[trader.index()];
+        player.sheet.traits.retain(|(kind,_)|*kind!=easy);
+        player.sheet.hold(sharp,5);
+        player.sheet.budget=u8::try_from(a2_content::sheet::cost(&content,&player.sheet)).unwrap();
+        a2_content::sheet::validate(&content,&player.sheet).unwrap();
+        player.nerve.leisure.lifestyle.retain(|(kind,_)|*kind!=regular);
+        player.nerve.leisure.lifestyle.push((regular,5));player.nerve.leisure.lifestyle.sort_by_key(|(kind,_)|*kind);
+        let (rule_index,rule)=content.lifestyles.iter().enumerate().find(|(_,rule)|rule.earns==regular).unwrap();
+        let count=u32::from(rule.first)+4*u32::from(rule.each);
+        let count=if rule.unit==a2_content::LifestyleUnit::Hours {count*60} else {count};
+        let rule_index=u8::try_from(rule_index).unwrap();
+        player.nerve.leisure.earning.retain(|entry|entry.rule!=rule_index);
+        player.nerve.leisure.earning.push(crate::life::leisure::Earning {rule:rule_index,days:32,count:u16::try_from(count).unwrap(),last_day:world.time.day()});
+        player.nerve.leisure.earning.sort_by_key(|entry|entry.rule);
+        assert_eq!(world.stat(trader,a2_content::stats::Stat::Haggle,0),10,"both authored positive modifiers at their legal maximum");
+        let observed=world.observe(trader);
+        let (vendor,quote)=observed.here.vendors.iter().find_map(|vendor|vendor.stock.iter().find(|quote|quote.kind==toast).map(|quote|(vendor.vendor,quote))).unwrap();
+        assert_eq!(quote.buy_price,120);
+        let before=world.players[trader.index()].wallet;
+        act(&mut world,trader,Act::Buy {vendor,item:toast,qty:1}).unwrap();
+        let bought=world.players[trader.index()].larder.pantry.iter().find(|held|held.kind==toast).unwrap();
+        assert_eq!((bought.grade,bought.qty),(3,1),"the actual house purchase is grade III, never a crafted trophy");
+        let after_buy=world.players[trader.index()].wallet;
+        assert_eq!(before-after_buy,quote.buy_price);
+        act(&mut world,trader,Act::Sell {vendor,item:toast,qty:1}).unwrap();
+        let after_sell=world.players[trader.index()].wallet;
+        assert_eq!(after_sell-after_buy,100);
+        assert!(after_sell<=before,"buying and immediately reselling cannot mint col");
+        world.validate_invariants().unwrap();
+    }
+
 }
 
 #[cfg(test)]
@@ -838,4 +898,5 @@ mod tests {
         world.players[me.index()].larder.pantry[0].qty=0;
         assert_eq!(world.validate_larder(),Err("pantry violated".into()));
     }
+
 }

@@ -51,7 +51,7 @@ pub(in crate::agent) fn lodging(view:&AgentView<'_>,content:&Content)->Lodging {
     // Food comes before a bed: a day's plain meals are kept back from what a bunk is paid with.
     if bunk>0&&u64::from(uncommitted_col(view))<u64::from(bunk)+u64::from(means(view,content).board) {return Lodging::Rough;}
     let nights=i64::from(content.household.room_nights);
-    if nights>0&&room>0&&i64::from(uncommitted_col(view))>=i64::from(room)*nights {Lodging::Room} else {Lodging::Bunk}
+    if nights>0&&room>0&&i64::from(uncommitted_col(view).saturating_sub(means(view,content).board))>=i64::from(room)*nights {Lodging::Room} else {Lodging::Bunk}
 }
 
 /// What an invitation to share a home is worth to the one asked. It is worth nothing to

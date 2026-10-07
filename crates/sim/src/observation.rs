@@ -39,7 +39,7 @@ impl World {
         player.fighting.injuries.iter().map(|injury|{
             let wound=injury.wound.map(|wound|&self.battle.wounds[usize::from(wound)]);
             InjuryStatus {part:injury.part,part_name:body.parts[usize::from(injury.part)].name.clone(),wound:wound.map(|def|def.name.clone()),severity:injury.severity,permanent:injury.permanent,
-                needs_treatment:wound.is_some_and(|def|def.needs_treatment),treated:injury.treated,open:injury.open(self.time),dressing:injury.dressing,infected:injury.infected,severable:body.parts[usize::from(injury.part)].severable,prosthetic:injury.prosthetic,limb:if injury.bare_loss() {self.links.prosthetic_for(&self.battle,injury.part)}else{None},mends:injury.mends}
+                needs_treatment:wound.is_some_and(|def|def.needs_treatment),treated:injury.treated,support_until:self.support_until(injury,player.id),open:injury.open(self.time),dressing:injury.dressing,infected:injury.infected,severable:body.parts[usize::from(injury.part)].severable,prosthetic:injury.prosthetic,limb:if injury.bare_loss() {self.links.prosthetic_for(&self.battle,injury.part)}else{None},mends:injury.mends}
         }).collect()
     }
     fn equipment(&self,id:ItemId)->EquipmentStatus {let item=&self.items[id.index()];EquipmentStatus {item:id,kind:item.kind,plus:item.plus,durability:item.durability,grade:item.grade}}

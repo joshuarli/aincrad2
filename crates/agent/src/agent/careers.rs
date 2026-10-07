@@ -141,12 +141,14 @@ pub(super) fn condition(view: &Deliberation, content: &Content, goal: &GoalStatu
             && npc_smith_location(view, content).is_none(),
         Condition::NothingSellable => !view.knowledge(content).any(|b| content.facts[b.fact.kind.index()].price > 0 && b.confidence.get() >= content.tuning.assumption_confidence)
             && !view.me.inventory.iter().any(|i| i.qty > 0 && content.items[i.kind.index()].kind == ItemKind::Guide),
-        Condition::NoSafeHuntingZone => hunting_zone(view, content, true).is_none(),
+        Condition::NoSafeHuntingZone => hunting_zone(view, content, true).is_none()
+            && !content.locations.iter().any(|place| !place.safe && place.kind!=a2_content::LocationKind::Boss
+                && !content.is_retired(place.id) && knows_location(view, content, place.id)
+                && route(view, content, place.id).is_some() && zone_danger(view, content, place.id).is_none()),
         Condition::RaidLevelReady => u16::from(view.me.level) >= raid_level_asked(view, content),
         Condition::UpgradeMaterialsOwned => upgrade_deficit(view, content) == 0,
         Condition::QuestItemsOwned => view.me.quests.iter().any(|quest| quest.accepted && !quest.completed && quest_ready(view, content, quest)),
-        Condition::SourceExhausted => view.last_outcome.as_ref().is_some_and(|outcome| matches!(outcome.action, Action::Hunt { .. })
-            && outcome.encounters_won == 0 && outcome.xp == 0 && outcome.col <= 0 && outcome.loot.is_empty()),
+        Condition::SourceExhausted => completed_empty_hunt(view),
         Condition::NoProfitableTrade => {
             let mut compared = false;
             for vendor in &view.here.vendors {
@@ -197,7 +199,7 @@ pub fn trace_view(view: &AgentView<'_>, content: &Content) -> DecisionTrace {
             let assumptions_valid = assumptions_valid(view, i);
             let inertia = i32::from(content.tuning.method_margin);
             RetentionScore { method: i.method, current: i.utility, best_alternative: alternative, inertia, protected, assumptions_valid,
-                retained: assumptions_valid && planned_purchases_fit(view, content, i) && !social_step_failed(view, i) && (view.failures.is_empty() || planned_episode_succeeded(view, i)) && (protected || alternative <= i.utility + inertia) }
+                retained: assumptions_valid && planned_purchases_fit(view, content, i) && !training_source_exhausted(view, content, i) && !social_step_failed(view, i) && (view.failures.is_empty() || planned_episode_succeeded(view, i)) && (protected || alternative <= i.utility + inertia) }
         }),
         careers: career_candidates(view, content), methods,
         proposals: view.inbox.iter().filter_map(|m| match &m.content {
@@ -291,6 +293,7 @@ fn reviewed_goals(view: &Deliberation<'_, '_>, content: &Content) -> Goals {
     let mut mind = view.mind.clone();
     let mut cause = ReviewCause::Retained;
     if !view.me.alive || content.careers.is_empty() { return Goals::Settled(mind, cause, transitions); }
+    remember_training_outcome(view, content, &mut mind);
     let daily = mind.last_review_day != Some(view.time.day);
     if daily {
         let candidates = career_candidates(view, content);
@@ -385,6 +388,16 @@ fn reviewed_goals(view: &Deliberation<'_, '_>, content: &Content) -> Goals {
             },
             _ => false,
         })).map(|intention| intention.goal);
+    // Charting a waypoint can satisfy the count before its planned exploration.
+    // Finish that authored field work while its assumptions and admission remain valid.
+    let discovery_cleanup=mind.intention.as_ref().filter(|intention|view.mind.goals.get(usize::from(intention.goal))
+        .is_some_and(|goal|content.runtime.goal_name(goal.kind)==Some(GoalName::Discover)))
+        .filter(|intention|intention.steps.iter().skip(usize::from(intention.step)).any(|step|match step {
+            BoundStep::Action(Action::Explore)=>true,
+            BoundStep::Pending {method,step,..}=>matches!(content.methods[method.index()].steps[usize::from(*step)].operator,
+                StepOperator::Verb(id) if content.runtime.verb_name(id)==Some(VerbName::Explore)),
+            _=>false,
+        })).map(|intention|intention.goal);
     let previous = mind.goals.len();
     mind.goals.retain(|goal| {
         let retain = !goal.abandonment.iter().any(|timer| now(view).0.saturating_sub(timer.since.0) >= u32::from(content.goals[goal.kind.index()].abandon_if[usize::from(timer.condition)].days) * MINUTES_PER_DAY);
@@ -393,7 +406,7 @@ fn reviewed_goals(view: &Deliberation<'_, '_>, content: &Content) -> Goals {
     });
     mind.goals.retain(|goal| {
         let complete = goal_completed(view, content, goal);
-        let cleanup = quest_cleanup.is_some_and(|slot| view.mind.goals.get(usize::from(slot)).is_some_and(|active| active.kind == goal.kind));
+        let cleanup = quest_cleanup.or(discovery_cleanup).is_some_and(|slot| view.mind.goals.get(usize::from(slot)).is_some_and(|active| active.kind == goal.kind));
         let retain = !content.is_retired(goal.kind) && (!complete || cleanup) && u16::from(goal.failures) < content.goals[goal.kind.index()].abandon_after_failures;
         if !retain { transitions.push(if complete { GoalTransition::Achieved(goal.clone()) } else { GoalTransition::Abandoned(goal.clone()) }); }
         retain
@@ -402,11 +415,14 @@ fn reviewed_goals(view: &Deliberation<'_, '_>, content: &Content) -> Goals {
         mind.intention = None;
         if cause == ReviewCause::Retained || cause == ReviewCause::MethodCompleted { cause = ReviewCause::GoalCompleted; }
     }
-    if daily {
+    let renew_discovery=transitions.iter().any(|transition|matches!(transition,GoalTransition::Achieved(goal)
+        if content.runtime.goal_name(goal.kind)==Some(GoalName::Discover)));
+    if daily || renew_discovery {
         let career = &content.careers[mind.career.as_ref().expect("career chosen").index()];
         let mut proposals = career.goals.clone();
         proposals.sort_by_key(|(id, priority)| (std::cmp::Reverse(*priority), *id));
         for (id, priority) in proposals {
+            if !daily && content.runtime.goal_name(id)!=Some(GoalName::Discover) {continue;}
             if content.is_retired(id) { continue; }
             if let Some(goal) = mind.goals.iter_mut().find(|g| g.kind == id) { goal.priority = i32::from(priority); continue; }
             if mind.goals.len() == 3 { break; }
@@ -417,7 +433,7 @@ fn reviewed_goals(view: &Deliberation<'_, '_>, content: &Content) -> Goals {
         }
     }
     for goal in &mut mind.goals { goal.progress = goal_progress(view, content, goal); }
-    Goals::Reviewed { mind, cause, transitions, cleaning_up: quest_cleanup.is_some(), at: now(view) }
+    Goals::Reviewed { mind, cause, transitions, cleaning_up: quest_cleanup.is_some()||discovery_cleanup.is_some(), at: now(view) }
 }
 
 #[cfg(test)]
@@ -426,6 +442,23 @@ mod tests {
     use crate::agent::fixtures::{review,review_with_cause,review_with_transitions,decide,career_reasons,subjective,pack,view,zone_belief};
     use a2_base::fixed::Curve;
     use a2_content::*;
+
+    #[test]
+    fn missing_training_danger_does_not_abandon_an_unmet_level_goal() {
+        let mut content = pack();
+        content.goals[0].abandon_if = vec![GoalAbandonDef { condition: "no-safe-hunting-zone".into(), days: 0 }];
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        actor.beliefs.clear();
+        actor.time.minute_of_day += 60;
+        let (mind, _, transitions) = review_with_transitions(&actor, &content);
+        assert_eq!(mind.goals.len(), 1);
+        assert!(!transitions.iter().any(|transition| matches!(transition, GoalTransition::Abandoned(_))));
+        actor.beliefs = vec![zone_belief(1, 20), zone_belief(2, 20)];
+        let (mind, _, transitions) = review_with_transitions(&actor, &content);
+        assert!(mind.goals.is_empty());
+        assert!(transitions.iter().any(|transition| matches!(transition, GoalTransition::Abandoned(_))));
+    }
 
     #[test]
     fn review_restores_the_subjective_view_on_every_return_path() {

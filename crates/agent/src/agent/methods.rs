@@ -154,7 +154,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                             // The shop's smith quotes only what it will do, and only to someone who has brought what the work asks.
                             let plus = u8::try_from(goal.target).ok()?;
                             let fee = vendor.services.iter().find_map(|quote| match quote { NpcServiceQuote::Upgrade { item, plus: quoted, fee, .. } if Some(*item) == weapon() && *quoted == plus => Some(*fee), _ => None })?;
-                            if uncommitted_col(view)<fee {return view.binding_none(Diagnostic::InsufficientCol);}
+                            if life::means(view,content).spare()<fee {return view.binding_none(Diagnostic::InsufficientCol);}
                             if shortfall(view,content,content.tempering(plus)?).total()>0 {return view.binding_none(Diagnostic::MissingItems);}
                             NpcService::Upgrade { plus }
                         }
@@ -324,8 +324,10 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                         StepArgument::Material => ItemKind::Material, StepArgument::Weapon => ItemKind::Weapon, StepArgument::Armor => ItemKind::Armor,
                         unknown => panic!("unregistered purchase argument {unknown:?}"),
                     };
+                    let means=life::means(view,content);
+                    let affordable=if matches!(wanted,ItemKind::Weapon|ItemKind::Armor)&&working_equipment_owned(view,content,wanted) {means.spare()} else {means.free};
                     let candidate = view.here.vendors.iter().flat_map(|v| v.stock.iter().map(move |s| (v, s)))
-                        .filter(|(_, s)| !content.is_retired(s.kind) && content.items[s.kind.index()].kind == wanted && s.buy_price <= uncommitted_col(view) && (content.runtime.goal_complete(goal.kind) != Condition::OwnsTargetItem || i32::from(s.kind.0) == goal.target))
+                        .filter(|(_, s)| !content.is_retired(s.kind) && content.items[s.kind.index()].kind == wanted && s.buy_price <= affordable && (content.runtime.goal_complete(goal.kind) != Condition::OwnsTargetItem || i32::from(s.kind.0) == goal.target))
                         .filter(|(_, stock)| wanted != ItemKind::Armor || content.items[stock.kind.index()].defense > owned_armor_defense(view, content))
                         // A weapon is bought to be better than the one in hand: the one a known supplier is gone to for.
                         .filter(|(_, stock)| wanted != ItemKind::Weapon || content.runtime.goal_complete(goal.kind) == Condition::OwnsTargetItem || weapon_supply(view, content).is_some_and(|(_, kind, _)| kind == stock.kind))
@@ -1113,6 +1115,128 @@ mod tests {
         assert_eq!(training_zone(&Deliberation::new(&subjective(&actor,&mut content), &content), &content), None);
         assert_eq!(hunting_zone(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, false), Some(LocationId(1)));
         assert_eq!(input(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Input::NeedsNewTrainingZone, None), 1000);
+    }
+
+    #[test]
+    fn completed_empty_training_replans_to_other_known_ground_without_abandoning_its_goal() {
+        let mut content = pack();
+        content.tuning.xp_danger=vec![(-3,0),(-2,50),(0,200)];
+        content.methods[0].steps[0].selector = Some("best-training-zone".into());
+        content.methods[0].steps[1].until = Some("level-at-least".into());
+        let mut actor = view();
+        actor.beliefs = vec![zone_belief(1, 4), zone_belief(2, 4)];
+        actor.me.location = LocationId(1);
+        actor.here.location = actor.me.location;
+        actor.here.routes = vec![RouteStatus { fee: 0, to: LocationId(2), minutes: 30 }];
+        actor.mind = review(&actor, &content);
+        actor.mind.intention.as_mut().unwrap().step = 1;
+        let original_goal = actor.mind.goals[0].clone();
+        actor.time.minute_of_day += 60;
+        actor.last_outcome = Some(ActionOutcome { action: Action::Hunt { hours: 1 }, minutes: 60, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        assert!(!crate::agent::fixtures::trace(&actor,&content).retention.unwrap().retained);
+        actor.mind = review(&actor, &content);
+        assert_eq!(actor.mind.goals[0].kind, original_goal.kind);
+        assert_eq!(actor.mind.goals[0].target, original_goal.target);
+        assert_eq!(actor.mind.goals[0].failures, 0);
+        assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(2) });
+    }
+
+    #[test]
+    fn interrupted_hunts_and_useful_resource_hunts_do_not_report_empty_training_ground() {
+        let mut content = pack();
+        content.tuning.xp_danger=vec![(-3,0),(-2,50),(0,200)];
+        content.methods[0].steps[0].selector = Some("best-training-zone".into());
+        content.methods[0].steps[1].until = Some("level-at-least".into());
+        for (minutes, wins, damage, col, xp, loot) in [
+            (30, 0, 0, 0, 0, vec![]),
+            (60, 0, 1, 0, 0, vec![]),
+            (60, 1, 0, 0, 0, vec![]),
+            (60, 0, 0, 1, 0, vec![]),
+            (60, 0, 0, 0, 1, vec![]),
+            (60, 0, 0, 0, 0, vec![InventoryEntry { item: None, kind: ItemKindId(0), qty: 1, plus: 0, durability: 0, grade: 0 }]),
+        ] {
+            let mut actor = view();
+            actor.me.location = LocationId(1);
+            actor.here.location = actor.me.location;
+            actor.mind = review(&actor, &content);
+            actor.mind.intention.as_mut().unwrap().step = 1;
+            actor.time.minute_of_day += 60;
+            actor.last_outcome = Some(ActionOutcome { action: Action::Hunt { hours: 1 }, minutes, encounters_won: wins, damage_taken: damage, remedies_used: 0, col, xp, loot, learned: vec![], events: vec![] });
+            actor.mind = review(&actor, &content);
+            assert!(matches!(decide(&actor, &content).action, Action::Hunt { .. }), "a productive or interrupted attempt is not proof that the ground is empty");
+        }
+    }
+
+    #[test]
+    fn empty_training_is_remembered_through_waiting_then_retried_on_the_next_calendar_day() {
+        let mut content=pack();
+        content.tuning.xp_danger=vec![(-3,0),(-2,50),(0,200)];
+        content.methods[0].steps[0].selector=Some("best-training-zone".into());
+        content.methods[0].steps[1].until=Some("level-at-least".into());
+        let mut actor=view();
+        actor.me.location=LocationId(1);actor.here.location=actor.me.location;
+        actor.beliefs=vec![zone_belief(1,4)];
+        actor.mind=review(&actor,&content);
+        actor.time.minute_of_day+=60;
+        actor.last_outcome=Some(ActionOutcome {action:Action::Hunt {hours:1},minutes:60,encounters_won:0,damage_taken:0,remedies_used:0,col:0,xp:0,loot:vec![],learned:vec![],events:vec![]});
+        actor.mind=review(&actor,&content);
+        assert_eq!(actor.mind.unproductive_training,vec![UnproductiveTrainingStatus {location:LocationId(1),day:0}]);
+        assert_eq!(actor.mind.goals.len(),1);
+        assert!(!matches!(decide(&actor,&content).action,Action::Hunt {..}));
+        actor.time.minute_of_day+=60;
+        actor.last_outcome=Some(ActionOutcome {action:Action::Wait {minutes:60},minutes:60,encounters_won:0,damage_taken:0,remedies_used:0,col:0,xp:0,loot:vec![],learned:vec![],events:vec![]});
+        actor.mind=review(&actor,&content);
+        assert!(!matches!(decide(&actor,&content).action,Action::Hunt {..}));
+        actor.time.day=1;actor.time.minute_of_day=0;
+        actor.mind=review(&actor,&content);
+        assert!(actor.mind.unproductive_training.is_empty());
+        assert!(matches!(decide(&actor,&content).action,Action::Hunt {..}));
+    }
+
+    #[test]
+    fn empty_cash_hunts_do_not_create_training_memory_and_own_returns_clear_it() {
+        let mut content=pack();
+        content.methods[0].steps[1].until=Some("wallet-at-least".into());
+        let mut actor=view();actor.me.location=LocationId(1);actor.here.location=actor.me.location;
+        actor.me.col=0;
+        actor.mind=review(&actor,&content);
+        actor.time.minute_of_day+=60;
+        actor.last_outcome=Some(ActionOutcome {action:Action::Hunt {hours:1},minutes:60,encounters_won:0,damage_taken:0,remedies_used:0,col:0,xp:0,loot:vec![],learned:vec![],events:vec![]});
+        actor.mind=review(&actor,&content);
+        assert!(actor.mind.unproductive_training.is_empty());
+        assert!(matches!(decide(&actor,&content).action,Action::Hunt {..}));
+        actor.mind.unproductive_training=vec![UnproductiveTrainingStatus {location:LocationId(1),day:0}];
+        actor.last_outcome.as_mut().unwrap().col=1;
+        actor.mind=review(&actor,&content);
+        assert!(actor.mind.unproductive_training.is_empty());
+    }
+
+    #[test]
+    fn a_scout_finishes_authored_exploration_after_charting_a_waypoint_and_renews_successful_discovery() {
+        let mut content=pack();
+        content.goals[0].name="discover".into();content.goals[0].complete="known-locations-at-least".into();
+        content.verbs.push(VerbDef {id:VerbId(2),name:"explore".into(),kind:VerbKind::Action,resolver:"explore".into(),describe:"Explore".into(),min_minutes:60,max_minutes:60,fatigue_per_hour:0,learns:vec![],chronicles:vec![]});
+        content.methods[0].steps[0].selector=Some("frontier-target".into());
+        content.methods[0].steps[1].operator=StepOperator::Verb(VerbId(2));
+        let mut actor=view();actor.mind=review(&actor,&content);
+        assert_eq!(decide(&actor,&content).action,Action::Travel {to:LocationId(1)});
+        actor.time.minute_of_day+=20;actor.me.location=LocationId(1);actor.here.location=actor.me.location;
+        actor.map.places=vec![LocationId(0),LocationId(1),LocationId(2)];
+        actor.here.routes=vec![RouteStatus {fee:0,to:LocationId(0),minutes:20},RouteStatus {fee:0,to:LocationId(2),minutes:30}];
+        actor.last_outcome=Some(ActionOutcome {action:Action::Travel {to:LocationId(1)},minutes:20,encounters_won:0,damage_taken:0,remedies_used:0,col:0,xp:0,loot:vec![],learned:vec![],events:vec![]});
+        actor.mind=review(&actor,&content);
+        assert_eq!(decide(&actor,&content).action,Action::Explore);
+        actor.time.minute_of_day+=60;actor.me.explored_locations.push(LocationId(1));
+        actor.last_outcome.as_mut().unwrap().action=Action::Explore;
+        let (mind,_,transitions)=crate::agent::fixtures::review_with_transitions(&actor,&content);
+        assert!(transitions.iter().any(|transition|matches!(transition,GoalTransition::Achieved(_))));
+        assert_eq!(mind.goals.len(),1);assert_eq!(mind.goals[0].target,4);
+        actor.mind=mind;
+        let same_minute=review(&actor,&content);
+        assert_eq!(same_minute.goals,actor.mind.goals,"a repeated review cannot renew a still-unmet target");
+        actor.mind.goals[0].failures=3;
+        let failed=review(&actor,&content);
+        assert!(failed.goals.is_empty(),"failed discovery is not reproposed in the same breath");
     }
 
     #[test]

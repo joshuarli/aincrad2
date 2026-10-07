@@ -11,7 +11,7 @@ use a2_content::runtime::{FactName, SkillName};
 use a2_content::{Content, ItemKind, Made, RemedyKind, TraitAbout};
 use a2_protocol::{Act, Action, BeltPlace, BoundStep, Bundle, Good, Graded, MAX_ACTS_PER_TURN};
 use super::Candidate;
-use crate::agent::actions::{group_follower, uncommitted_col};
+use crate::agent::actions::group_follower;
 use crate::agent::craft::{can_follow, shortfall, station_here};
 use crate::agent::routes::{hunting_zone, route, safe_town, zone_danger};
 use crate::agent::{belief, Deliberation};
@@ -113,7 +113,7 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
     }
     if safe {
         // What a town sells for what ails them: salve for a mending wound, something to sleep on for a heavy day.
-        let free=share(uncommitted_col(view),rules.spend_share);
+        let free=share(super::means(view,content).spare(),rules.spend_share);
         let room=view.me.pack.used<view.me.pack.places;
         let needs=[(mending,RemedyKind::Salve),(u32::from(view.me.stress)*4>=u32::from(view.me.stress_shaken)*3,RemedyKind::SleepingDraught)];
         for (needed,kind) in needs {
@@ -178,7 +178,7 @@ pub(in crate::agent) fn pack(view:&Deliberation,content:&Content,action:&Action,
     }
     list.truncate(places);
     let home=view.me.home.as_deref().filter(|home|content.dwellings[home.dwelling.index()].location==here);
-    let mut budget=share(uncommitted_col(view),rules.spend_share);
+    let mut budget=share(super::discretionary_col(view,content,acts),rules.spend_share);
     let mut free=u32::from(view.me.pack.places.saturating_sub(view.me.pack.used));
     let mut taken=Vec::new();
     // For each thing of the list: how many are held, how many are wanted, and the place it would hang from.

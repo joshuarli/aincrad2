@@ -1,0 +1,7 @@
+pack "world"
+
+briefing "Town of Beginnings" {
+    teach "zone-danger" {
+        a "West Field"
+    }
+}

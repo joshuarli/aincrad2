@@ -203,6 +203,13 @@ impl World {
         let location=self.players[player.index()].body.location;
         self.chart_here(player);self.see_people(player);
         let mut keys=Vec::new();
+        if let Some(briefing)=self.content.public_briefings.iter().find(|briefing|briefing.location==location) {
+            keys.extend(briefing.teaches.iter().map(|fact|{
+                let key=FactKey {kind:fact.kind,a:fact.a,b:fact.b};
+                self.truth(&key).expect("public briefing requires authored geographic truth");
+                key
+            }));
+        }
         for def in &self.content.facts {
             match self.content.runtime.fact_name(def.id) {
                 Some(FactName::ZoneDanger)=>keys.push(FactKey {kind:def.id,a:u32::from(location.0),b:0}),

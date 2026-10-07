@@ -97,6 +97,19 @@ impl World {
             None=>(None,after(u32::from(rules.close_days))),
         }
     }
+    /// The prognosis for one supporting course from this hand. Closed serious
+    /// injuries qualify only while the trained course advances their real deadline;
+    /// supporting permanent damage or repeating finished care offers no benefit.
+    pub(crate) fn support_until(&self,wound:&Wounding,hand:PlayerId)->Option<SimTime> {
+        if wound.permanent||wound.treated||wound.severity<2||self.breaks_skin(wound.wound)
+            ||self.content.apothecary.aid_mends==0||self.aid_level(hand)==0 {return None;}
+        wound.mends.zip(self.healing(wound,0,Some(hand)).0).and_then(|(known,mends)|(mends<known).then_some(mends))
+    }
+    /// Skin care and bone setting retain their separate benefits from supporting
+    /// a closed injury: setting is useful without a trained hand.
+    fn care_sets(&self,wound:&Wounding,hand:Option<PlayerId>)->bool {
+        wound.untended(&self.battle)||hand.and_then(|hand|self.support_until(wound,hand)).is_some()
+    }
     /// What medicine makes of a wound a fight has just left: one that broke the skin is
     /// open, fouled by what made it, and dressed only if it was bound in the fight, at
     /// `bound` quality.
@@ -298,16 +311,30 @@ impl World {
         else if self.players[hand.index()].medicine.practice==Some(location) {CarePlace::Practice}
         else {CarePlace::Town}
     }
-    /// Whether a medic keeps a practice at `location` and is in.
+    /// Whether a medic is present and has free hands. Waiting and ordinary rest
+    /// at the practice allow a patient; productive work requires those same hands.
     fn practising(&self,medic:&Player,location:LocationId)->bool {
         medic.is_alive()&&medic.body.location==location&&medic.medicine.practice==Some(location)&&self.aid_level(medic.id)>0
-            &&!matches!(medic.activity.as_ref().map(|activity|&activity.action),Some(a2_protocol::Action::Travel {..}))
+            &&matches!(medic.activity.as_ref().map(|activity|&activity.action),None|Some(a2_protocol::Action::Wait {..}|a2_protocol::Action::Rest {..}))
+    }
+    /// The named patient's timed course reserves their practitioner. Followers hold
+    /// copies of that same episode while waiting; those copies are not extra patients.
+    fn booked_practitioners(&self,requester:PlayerId)->Vec<PlayerId> {
+        let completing=self.players[requester.index()].activity.as_ref().map(|activity|activity.id);
+        let mut booked:Vec<PlayerId>=self.players.iter().filter(|player|player.id!=requester&&player.is_alive()).filter_map(|player|match player.activity.as_ref().map(|activity|&activity.action) {
+            Some(a2_protocol::Action::Treat {care:Care::Medic {medic},..}) if player.activity.as_ref().map(|activity|activity.id)!=completing=>Some(*medic),_=>None,
+        }).collect();
+        booked.sort_unstable();booked.dedup();booked
+    }
+    fn practice_available(&self,medic:&Player,location:LocationId,booked:&[PlayerId])->bool {
+        self.practising(medic,location)&&booked.binary_search(&medic.id).is_err()
     }
     /// What tending `patient` would come to now, in the hands `care` names, for `actor`
     /// who asks for it and pays for it.
     pub(crate) fn care_plan(&self,actor:PlayerId,patient:PlayerId,care:Care)->Result<CarePlan,Failure> {
         let rules=&self.content.medicine;
-        let location=self.players[actor.index()].body.location;
+        let requester=self.players.get(actor.index()).filter(|player|player.is_alive()).ok_or(Failure::TargetUnavailable)?;
+        let location=requester.body.location;
         let other=self.players.get(patient.index()).ok_or(Failure::TargetUnavailable)?;
         if !other.is_alive()||other.body.location!=location {return Err(Failure::TargetUnavailable);}
         let unset=other.fighting.injuries.iter().any(|injury|injury.untended(&self.battle));
@@ -319,7 +346,7 @@ impl World {
         }
         let (hand,level,kit,quality)=match care {
             Care::Own=>{
-                let mut company:Vec<PlayerId>=self.group_members(actor).into_iter().filter(|member|self.players[member.index()].body.location==location).collect();
+                let mut company:Vec<PlayerId>=self.group_members(actor).into_iter().filter(|member|self.players[member.index()].is_alive()&&self.players[member.index()].body.location==location).collect();
                 if !company.contains(&actor) {company.push(actor);}
                 let hand=company.iter().copied().max_by_key(|member|(self.aid_level(*member),*member==actor,std::cmp::Reverse(*member))).expect("the actor is of their own company");
                 // The hand's own kit first, then the patient's, then anyone's.
@@ -331,7 +358,7 @@ impl World {
             }
             Care::Medic {medic}=>{
                 let keeper=self.players.get(medic.index()).ok_or(Failure::TargetUnavailable)?;
-                if medic==actor||!self.practising(keeper,location) {return Err(Failure::TargetUnavailable);}
+                if medic==actor||!self.practice_available(keeper,location,&self.booked_practitioners(actor)) {return Err(Failure::TargetUnavailable);}
                 let kit=self.best_kit(&[medic]);
                 let level=self.aid_level(medic);
                 (Some(medic),level,kit,rules.quality(level,kit.map_or(0,|kit|kit.3),CarePlace::Practice))
@@ -347,7 +374,8 @@ impl World {
         let cures=stage.is_some_and(|stage|hand.is_none()||rules.cures_at.get(stage).is_some_and(|needed|quality>=*needed));
         let takes=stage.filter(|stage|!cures&&stage+1==rules.stages.len()).and_then(|_|other.fighting.injuries.iter().find(|wound|wound.infected)).map(|wound|wound.part).filter(|part|self.limb(*part));
         let dresses=other.fighting.injuries.iter().any(|wound|wound.open(self.time)&&wound.dressing<quality);
-        if !(staunch||unset||dresses||cures||takes.is_some()) {return Err(Failure::InvalidParams);}
+        let sets=other.fighting.injuries.iter().any(|wound|self.care_sets(wound,hand));
+        if !(staunch||sets||dresses||cures||takes.is_some()) {return Err(Failure::InvalidParams);}
         let ends=stage.filter(|_|cures||takes.is_some());
         let fee=match care {Care::Own=>0,Care::Medic {..}=>rules.practice_fee(staunch,ends),Care::Town=>rules.town_fee(staunch,ends)};
         if self.players[actor.index()].wallet<fee {return Err(Failure::InsufficientCol);}
@@ -408,7 +436,7 @@ impl World {
         let mut dressed=0u16;
         for at in 0..self.players[patient.index()].fighting.injuries.len() {
             let mut wound=self.players[patient.index()].fighting.injuries[at];
-            let sets=wound.untended(&self.battle);
+            let sets=if rules.on() {self.care_sets(&wound,plan.hand)} else {wound.untended(&self.battle)};
             let dresses=rules.on()&&wound.open(self.time)&&wound.dressing<plan.quality;
             if !sets&&!dresses {continue;}
             if sets {wound.treated=true;}
@@ -447,6 +475,7 @@ impl World {
                 }
             }
         }
+        assert!(done>0,"a validated treatment course must improve its patient");
         let Some(hand)=plan.hand else {return Ok(());};
         // Seeing to oneself is told as that, where the pack tells of it.
         let own=hand==patient&&content.runtime.chronicle(ChronicleName::TendedSelf).is_some();
@@ -461,7 +490,8 @@ impl World {
                 self.learn(patient,Belief {key:FactKey {kind,a:hand.0,b:u32::from(skill.0)},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
             }
         }
-        self.grow_skill(hand,SkillName::FirstAid,content.apothecary.aid_gain.saturating_mul(done.max(1)),SkillLearningSource::Treatment,if hand==actor {self.players[actor.index()].activity.as_ref().filter(|activity|matches!(activity.action,a2_protocol::Action::Treat {..})).map(|activity|self.time.0-activity.started.0)} else {Some(0)});
+        // A timed course is one practice opportunity, however many wounds it sees to.
+        self.grow_skill(hand,SkillName::FirstAid,content.apothecary.aid_gain,SkillLearningSource::Treatment,if hand==actor {self.players[actor.index()].activity.as_ref().filter(|activity|matches!(activity.action,a2_protocol::Action::Treat {..})).map(|activity|self.time.0-activity.started.0)} else {Some(0)});
         Ok(())
     }
     /// A poultice put on someone who is inflamed draws it out: the stages a poultice
@@ -643,7 +673,9 @@ impl World {
         if !rules.on()||!self.content.locations[location.index()].safe {return LocalCare::default();}
         let stages=0..rules.stages.len();
         let healer=self.content.healer_at(location).then(||CareQuote {visit:rules.town_fee(false,None),staunch:u32::from(rules.staunch_fee),cures:stages.clone().map(|stage|rules.town_fee(false,Some(stage))-rules.town_fee(false,None)).collect(),quality:rules.town_quality});
-        let practices=self.players.iter().filter(|medic|medic.id!=player.id&&self.practising(medic,location)).map(|medic|PracticeQuote {medic:medic.id,
+        let booked=self.booked_practitioners(player.id);
+        let practices=self.players.iter().filter(|medic|medic.id!=player.id&&self.practice_available(medic,location,&booked)).map(|medic|PracticeQuote {medic:medic.id,
+            supports_closed_wound:player.fighting.injuries.iter().any(|wound|self.support_until(wound,medic.id).is_some()),
             quote:CareQuote {visit:rules.practice_fee(false,None),staunch:rules.practice_fee(true,None)-rules.practice_fee(false,None),cures:stages.clone().map(|stage|rules.practice_fee(false,Some(stage))-rules.practice_fee(false,None)).collect(),quality:0}}).collect();
         LocalCare {healer,practices}
     }
@@ -782,6 +814,122 @@ pub(crate) mod tests {
     fn stage(world:&World,id:PlayerId)->Option<usize> {world.infection_stage(&world.players[id.index()])}
     const ME:PlayerId=PlayerId(0);
     const FRIEND:PlayerId=PlayerId(1);
+
+    #[test]
+    fn treatment_practice_is_one_course_even_when_several_wounds_are_dressed() {
+        let mut single=clinic(2);
+        let mut several=clinic(2);
+        for world in [&mut single,&mut several] {
+            train(world,ME,0);
+            world.players[ME.index()].body.location=TOWN;
+            hurt(world,ME,"left-arm",Some("cut"),0);
+        }
+        hurt(&mut several,ME,"right-arm",Some("gash"),0);
+        hurt(&mut several,ME,"torso",Some("puncture"),0);
+        treat(&mut single,ME,ME,Care::Own).unwrap();
+        treat(&mut several,ME,ME,Care::Own).unwrap();
+        assert_eq!(told(&single,"treated").last().unwrap().1,1);
+        assert_eq!(told(&several,"treated").last().unwrap().1,3);
+        assert_eq!(several.players[ME.index()].proficiency[&FIRST_AID],single.players[ME.index()].proficiency[&FIRST_AID],"one treatment course earns the authored practice regardless of wound count");
+        let proficiency=several.players[ME.index()].proficiency[&FIRST_AID];
+        let receipts=several.chronicle.len();
+        assert_eq!(treat(&mut several,ME,ME,Care::Own),Err(Failure::InvalidParams));
+        assert_eq!(several.players[ME.index()].proficiency[&FIRST_AID],proficiency);
+        assert_eq!(several.chronicle.len(),receipts);
+    }
+
+    #[test]
+    fn a_serious_closed_wound_can_receive_one_course_of_practised_care() {
+        let mut world=clinic(2);
+        for id in [ME,FRIEND] {world.players[id.index()].body.location=TOWN;}
+        train(&mut world,FRIEND,500);
+        world.players[FRIEND.index()].medicine.practice=Some(TOWN);
+        std::sync::Arc::make_mut(&mut world.content).apothecary.aid_mends=100;
+        let at=hurt(&mut world,ME,"left-arm",Some("sprain"),0);
+        let before=world.players[ME.index()].fighting.injuries[at];
+        assert_eq!((before.open_until,before.treated),(None,false));
+        assert!(world.observe(ME).here.life.care.practices.iter().any(|quote|quote.medic==FRIEND&&quote.supports_closed_wound),"the patient can ask about the practitioner's beneficial support without knowing their skill");
+        assert_eq!(world.start_treat(ME,ME,Care::Own),Err(Failure::InvalidParams),"an untrained hand has no structural benefit to offer");
+        assert_eq!(world.start_treat(ME,ME,Care::Town),Err(Failure::InvalidParams),"the town quote offers dressing, not a trained hand's structural improvement");
+        treat(&mut world,ME,ME,Care::Medic {medic:FRIEND}).unwrap();
+        let after=world.players[ME.index()].fighting.injuries[at];
+        assert!(after.treated);
+        assert_eq!((after.open_until,after.dressing),(None,0),"supporting a closed wound does not open or dress its skin");
+        assert!(after.mends<before.mends,"a practised course brings its structural healing forward");
+        let proficiency=world.players[FRIEND.index()].proficiency[&FIRST_AID];
+        assert!(world.observe(ME).here.life.care.practices.iter().all(|quote|!quote.supports_closed_wound),"a completed supporting course is not advertised again");
+        assert_eq!(treat(&mut world,ME,ME,Care::Medic {medic:FRIEND}),Err(Failure::InvalidParams));
+        assert_eq!(world.players[FRIEND.index()].proficiency[&FIRST_AID],proficiency);
+        world.players[ME.index()].fighting.injuries.clear();
+        hurt(&mut world,ME,"left-arm",Some("nerve-damage"),0);
+        assert_eq!(world.start_treat(ME,ME,Care::Medic {medic:FRIEND}),Err(Failure::InvalidParams),"permanent structural damage cannot be reversed by a treatment course");
+    }
+
+    #[test]
+    fn a_practitioner_accepts_one_timed_patient_and_finishes_that_reservation() {
+        let mut world=clinic(3);
+        let medic=PlayerId(2);
+        for player in &mut world.players {player.body.location=TOWN;}
+        train(&mut world,medic,250);
+        world.players[medic.index()].medicine.practice=Some(TOWN);
+        for id in [ME,FRIEND] {hurt(&mut world,id,"left-arm",Some("cut"),0);}
+        let care=Care::Medic {medic};
+        begin(&mut world,ME,Action::Treat {patient:ME,care}).unwrap();
+        assert!(world.observe(FRIEND).here.life.care.practices.is_empty(),"the observer cannot offer a practitioner already tending someone");
+        assert_eq!(world.start_treat(FRIEND,FRIEND,care),Err(Failure::TargetUnavailable));
+        let wallet=world.players[ME.index()].wallet;
+        world.time=world.players[ME.index()].activity.as_ref().unwrap().ends;
+        world.complete_episode(ME);
+        assert!(world.players[ME.index()].failures.is_empty(),"the patient completing their own reservation is accepted");
+        assert_eq!(wallet-world.players[ME.index()].wallet,42);
+        assert_eq!(world.players[medic.index()].medicine.tally.patients,1);
+        assert_eq!(world.observe(FRIEND).here.life.care.practices.len(),1);
+        begin(&mut world,medic,Action::Treat {patient:FRIEND,care:Care::Own}).unwrap();
+        assert_eq!(world.start_treat(FRIEND,FRIEND,care),Err(Failure::TargetUnavailable),"productive work makes the hand unavailable");
+        assert!(world.observe(FRIEND).here.life.care.practices.is_empty());
+        world.players[medic.index()].activity=None;
+        begin(&mut world,medic,Action::Wait {minutes:60}).unwrap();
+        assert!(world.start_treat(FRIEND,FRIEND,care).is_ok(),"waiting at the practice permits a patient");
+        world.players[medic.index()].life=Life::Dead {at:world.time,event:EventId(0)};
+        assert_eq!(world.start_treat(FRIEND,FRIEND,care),Err(Failure::TargetUnavailable));
+    }
+
+    #[test]
+    fn a_companys_shared_patient_episode_is_one_practitioner_reservation() {
+        let mut world=clinic(4);
+        let medic=PlayerId(2);
+        let outsider=PlayerId(3);
+        for player in &mut world.players {player.body.location=TOWN;}
+        train(&mut world,medic,250);
+        world.players[medic.index()].medicine.practice=Some(TOWN);
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        if !content.chronicle_kinds.iter().any(|kind|kind.name=="party-formed") {
+            content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"party-formed".into(),significance:1,template:crate::tests::shipped_template("party-formed"),magnitude_curve:None,schema:crate::tests::shipped_schema("party-formed"),consequences:crate::tests::shipped_consequences("party-formed")});
+            content.resolve_runtime().unwrap();
+        }
+        world.join_party(ME,FRIEND).unwrap();
+        for id in [ME,FRIEND,outsider] {hurt(&mut world,id,"left-arm",Some("cut"),0);}
+        let waiting_wound=world.players[FRIEND.index()].fighting.injuries[0];
+        let wallets=[ME,FRIEND,medic].map(|id|world.players[id.index()].wallet);
+        let care=Care::Medic {medic};
+        let minutes=world.start_treat(ME,ME,care).unwrap();
+        begin(&mut world,ME,Action::Treat {patient:ME,care}).unwrap();
+        assert_eq!(world.players[ME.index()].activity.as_ref().unwrap().ends.0-world.time.0,minutes);
+        assert_eq!(world.players[ME.index()].activity.as_ref().unwrap().id,world.players[FRIEND.index()].activity.as_ref().unwrap().id);
+        assert_eq!(world.start_treat(outsider,outsider,care),Err(Failure::TargetUnavailable));
+        world.time=world.players[ME.index()].activity.as_ref().unwrap().ends;
+        world.complete_episode(ME);
+        assert!(world.players[ME.index()].failures.is_empty(),"followers sharing the patient's course are not another reservation");
+        assert_eq!(world.players[medic.index()].medicine.tally.patients,1);
+        assert_eq!([ME,FRIEND,medic].map(|id|world.players[id.index()].wallet),[wallets[0]-42,wallets[1],wallets[2]+42]);
+        assert_eq!(world.players[FRIEND.index()].fighting.injuries[0],waiting_wound,"only the named patient receives care; followers wait through the same episode");
+        assert_eq!(world.players[medic.index()].proficiency[&FIRST_AID],Permille::new(262),"one gain of fifteen on the remaining750 practice points");
+        assert!(world.players[ME.index()].activity.is_none()&&world.players[FRIEND.index()].activity.is_none());
+        world.complete_episode(FRIEND);
+        assert_eq!(world.players[medic.index()].medicine.tally.patients,1);
+        assert_eq!(world.players[medic.index()].proficiency[&FIRST_AID],Permille::new(262));
+        assert_eq!(world.observe(outsider).here.life.care.practices.len(),1);
+    }
 
     #[test]
     fn a_wound_that_broke_the_skin_is_open_until_dressed_and_mends_by_how_it_was() {
@@ -1189,7 +1337,7 @@ pub(crate) mod tests {
         // What the town offers someone standing in it: its healer, and the practice, at seven tenths.
         let care=world.observe(ME).here.life.care;
         assert_eq!(care.healer,Some(CareQuote {visit:60,staunch:40,cures:vec![60,200,500],quality:3}));
-        assert_eq!(care.practices,[PracticeQuote {medic,quote:CareQuote {visit:42,staunch:28,cures:vec![42,140,350],quality:0}}]);
+        assert_eq!(care.practices,[PracticeQuote {medic,supports_closed_wound:false,quote:CareQuote {visit:42,staunch:28,cures:vec![42,140,350],quality:0}}]);
         assert!(world.observe(medic).here.life.care.practices.is_empty(),"nobody is their own patient for pay");
         assert_eq!((world.observe(medic).me.medicine.practice,world.observe(medic).me.medicine.hand),(Some(TOWN),2));
         // A patient with an open wound: dressed at the practice by a hand of two levels with a kit.

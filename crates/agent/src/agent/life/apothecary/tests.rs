@@ -84,3 +84,23 @@ fn away_from_a_town_a_hurt_person_drinks_the_slow_draught_first_and_a_quick_one_
     scene.observers[me.index()].me.hp=scene.observers[me.index()].me.hp_max;
     assert_eq!(drinks(&scene),None,"whoever is whole drinks nothing");
 }
+
+#[test]
+fn economy_preparation_keeps_bed_and_meals_after_queued_purchases() {
+    let Shelved {mut scene,me,field,bandage,..}=shelf_scene();
+    scene.content.locations[0].inn_price=10;
+    scene.content.leisure.day.keep_days=3;scene.content.leisure.day.meals_a_day=2;
+    let bread=ItemKindId(u16::try_from(scene.content.items.len()).unwrap());
+    scene.content.items.push(a2_content::ItemKindDef {id:bread,name:"bread".into(),kind:ItemKind::Food,rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:4,sell_price:1,weapon_type:None});
+    scene.content.vendors[0].stock.push(a2_content::VendorStockDef {item:bread,price:4});
+    scene.observers[me.index()].me.col=104;
+    believe(&mut scene,me,FactName::ZoneDanger,field,1);
+    let initial=packing(&scene,me,field);
+    assert_eq!(initial.iter().filter(|act|matches!(act,Act::Buy {..})).count(),1,"only one fifty-col remedy fits beyond the fifty-four-col keep");
+    assert!(initial.iter().any(|act|matches!(act,Act::Buy {item,..} if *item==bandage)));
+    let observed=scene.observation(me);
+    let view=crate::view::AgentView::from_observation(&observed);
+    let mut acts=vec![Act::Buy {vendor:VendorId(0),item:bread,qty:1}];
+    pack(&Deliberation::new(&view,&scene.content),&scene.content,&Action::Travel {to:field},&mut acts);
+    assert_eq!(acts.iter().filter(|act|matches!(act,Act::Buy {..})).count(),1,"a queued meal leaves only forty-six discretionary col, so no remedy is bought");
+}

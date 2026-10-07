@@ -197,8 +197,43 @@ pub(super) fn social_step_failed(view: &AgentView<'_>, intention: &IntentionStat
     failed_social_commitment(view, intention).is_some()
 }
 
-// Levelling can exhaust a once-useful source while the parent purpose remains
-// unmet. Cash and material hunts retain their source despite trivial XP.
+// Only a full, uneventful hunt with no returns establishes an empty attempt.
+// Being interrupted or retreating says nothing about whether the ground has work.
+pub(super) fn completed_empty_hunt(view: &AgentView<'_>) -> bool {
+    view.last_outcome.as_ref().is_some_and(|outcome| {
+        let Action::Hunt { hours }=outcome.action else {return false;};
+        hours>0 && outcome.minutes>=u32::from(hours)*MINUTES_PER_HOUR
+            && outcome.encounters_won==0 && outcome.xp==0 && outcome.col<=0 && outcome.loot.is_empty()
+            && outcome.damage_taken==0 && outcome.remedies_used==0 && outcome.learned.is_empty()
+            && !outcome.events.iter().any(|event|matches!(event.as_str(),"encounter"|"encounter-avoided"|"flight"|"retreated"|"boss-attempt"|"boss-retreat"))
+    })
+}
+
+// The calendar offers a new opportunity to retry; this is memory of a person's
+// own attempt, not a claim about the population of creatures in any place.
+pub(super) fn remember_training_outcome(view: &Deliberation, content: &Content, mind: &mut MindStatus) {
+    mind.unproductive_training.retain(|ground|ground.day==view.time.day);
+    if let Some(outcome)=&view.last_outcome && matches!(outcome.action,Action::Hunt {..})
+        && (outcome.encounters_won>0 || outcome.xp>0 || outcome.col>0 || !outcome.loot.is_empty()) {
+        mind.unproductive_training.retain(|ground|ground.location!=view.me.location);
+    }
+    let Some(intention)=view.mind.intention.as_ref() else {return;};
+    if now(view)<=intention.last_step_at || !completed_empty_hunt(view) {return;}
+    let slot=usize::from(intention.step);
+    let Some(BoundStep::Repeat {action,until,goal:kind,target})=intention.steps.get(slot) else {return;};
+    if !matches!(until,Condition::LevelAtLeast|Condition::RaidLevelReady)
+        || !matches!(action,Action::Hunt {..}) {return;}
+    if view.mind.goals.get(usize::from(intention.goal)).is_none_or(|parent|condition(view,content,&step_goal(parent,kind,*target),*until)) {return;}
+    let source=intention.steps.iter().take(slot).rev().find_map(|step|if let BoundStep::Action(Action::Travel {to})=step {Some(*to)} else {None}).unwrap_or(view.me.location);
+    if source!=view.me.location {return;}
+    if let Err(index)=mind.unproductive_training.binary_search_by_key(&source,|ground|ground.location) {
+        assert!(mind.unproductive_training.len()<content.locations.len(),"training memories are bounded by known locations");
+        mind.unproductive_training.insert(index,UnproductiveTrainingStatus {location:source,day:view.time.day});
+    }
+}
+
+// A training attempt can run out of work while its parent purpose remains unmet.
+// Cash and material hunts retain their source despite trivial XP.
 pub(super) fn training_source_exhausted(view: &Deliberation, content: &Content, intention: &IntentionStatus) -> bool {
     let slot = usize::from(intention.step);
     let Some(BoundStep::Repeat { action: Action::Hunt { .. }, until, goal: kind, target }) = intention.steps.get(slot) else { return false; };
@@ -206,6 +241,9 @@ pub(super) fn training_source_exhausted(view: &Deliberation, content: &Content, 
     if view.mind.goals.get(usize::from(intention.goal)).is_some_and(|parent| condition(view, content, &step_goal(parent, kind, *target), *until)) { return false; }
     let source = intention.steps.iter().take(slot).rev().find_map(|step| if let BoundStep::Action(Action::Travel { to }) = step { Some(*to) } else { None }).unwrap_or(view.me.location);
     training_share(view, content, source) == Some(0)
+        || view.mind.unproductive_training.binary_search_by_key(&source,|ground|ground.location)
+            .is_ok_and(|index|view.mind.unproductive_training[index].day==view.time.day)
+        || source==view.me.location && now(view)>intention.last_step_at && completed_empty_hunt(view)
 }
 
 pub(super) fn proposal_value(view: &AgentView<'_>, content: &Content, proposal: &Proposal) -> i32 {
