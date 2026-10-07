@@ -27,7 +27,7 @@ Next come performance, enrichment, then ten floors ([docs/ROADMAP.md](docs/ROADM
 make setup     # once (installs the pinned Rust toolchain)
 make help      # everything else
 make ci        # the gate a change must pass: check, test, determinism, battle suites
-make run       # simulate one world and write runs/run.*/history.html (SEED=n)
+make run       # simulate 90 days and write runs/run.*/history.html (SEED=n, DAYS=n)
 ```
 
 ## Headless tools

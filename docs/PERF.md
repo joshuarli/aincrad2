@@ -242,7 +242,8 @@ before decoding, so finding a week no longer decodes every snapshot in a run.
 `stuck --at` asks for an exact stored boundary, so its available days are now weekly.
 
 `experiments/exercise-profile.kdl` owns the cap, smoke cap, floors, seeds, overlay,
-counter table and measured budget references. `make run` uses its 180-day cap;
+counter table and measured budget references. `make run` defaults to a 90-day cap
+(`DAYS=n` overrides it);
 `make probe` uses its 60-day smoke cap; `make exercise` runs three seeds to 180 days.
 The profile runs seeds serially so each simulation cost is measured alone, comparable
 with the lone-seed budget, while ordinary unprofiled `batch` retains its independent

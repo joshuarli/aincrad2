@@ -7,6 +7,7 @@ SHELL := bash
 MAKEFLAGS += --no-print-directory
 
 SEED ?= 1
+DAYS ?= 90
 
 .PHONY: help setup check lint lint-floats lint-banned test \
         content battle-content battle-check battle-dashboard determinism run probe exercise ci clean clean-runs
@@ -80,14 +81,14 @@ determinism: ## Determinism seeds and battle scenarios: two separate runs must p
 	cargo xtask determinism
 
 # ── running ───────────────────────────────────────────────────────────────────
-run: ## Write offline campaign history (SEED=n, PLAYERS=n, FLOORS=n; 180 days by profile)
+run: ## Write offline campaign history (SEED=n, PLAYERS=n, FLOORS=n, DAYS=n; default 90 days)
 	cargo build --profile iteration -p a2-worldlab
 	@mkdir -p runs
 	@set -eu; run_dir=$$(mktemp -d runs/run.XXXXXX); \
 		rmdir "$$run_dir"; \
 		run_source=$$(mktemp -d runs/run-source.XXXXXX); \
 		cp target/iteration/worldlab "$$run_source/worldlab"; \
-		"$$run_source/worldlab" world --profile exercise --progress --seed $(SEED) $(if $(PLAYERS),--players $(PLAYERS),) $(if $(FLOORS),--floors $(FLOORS),) --content content -o "$$run_dir"; \
+		"$$run_source/worldlab" world --profile exercise --progress --seed $(SEED) --day-cap $(DAYS) $(if $(PLAYERS),--players $(PLAYERS),) $(if $(FLOORS),--floors $(FLOORS),) --content content -o "$$run_dir"; \
 		code=$$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["code"])' "$$run_dir/meta.json"); \
 		mkdir -p runs/programs; \
 		if test -f "runs/programs/$$code"; then cmp "$$run_source/worldlab" "runs/programs/$$code"; rm "$$run_source/worldlab"; else mv "$$run_source/worldlab" "runs/programs/$$code"; fi; \
