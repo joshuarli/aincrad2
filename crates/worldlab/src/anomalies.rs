@@ -143,7 +143,10 @@ pub(super) fn report(world:&World,events:Option<&[TuningEvent]>)->Result<Value> 
             let (time,player)=time_and_player(event);
             if player.index()>=world.players.len() {failures.push(json!({"kind":"trace-actor-reference","trace_index":index,"player_id":player.0}));continue;}
             let death=match world.players[player.index()].life {Life::Dead {at,..}=>Some(at.0),Life::Alive=>None};
-            if time.0>world.time.0||death.is_some_and(|at|time.0>at) {failures.push(json!({"kind":"trace-outside-actor-lifetime","trace_index":index,"player_id":player.0,"minute":time.0,"death_minute":death,"horizon_minute":world.time.0}));continue;}
+            // Upkeep still changes retained corpse stress. Its observed state is
+            // metadata about a dead slot, rather than an action by that person.
+            let deceased_state=matches!(event,TuningEvent::NerveState {alive:false,..});
+            if time.0>world.time.0||death.is_some_and(|at|time.0>at&&!deceased_state) {failures.push(json!({"kind":"trace-outside-actor-lifetime","trace_index":index,"player_id":player.0,"minute":time.0,"death_minute":death,"horizon_minute":world.time.0}));continue;}
             let actor=&mut actors[player.index()];
             match event {
                 TuningEvent::EpisodeStarted {start,observed_from:from,planned_end,episode,..}=>{
@@ -307,6 +310,21 @@ mod tests {
         let value=report(&world,Some(&[invalid])).unwrap();
         assert!(value["mechanical_failures"].as_array().unwrap().iter().any(|failure|failure["kind"]=="invalid-episode-interval"));
         assert!(value["behavioral_review_candidates"].as_array().unwrap().is_empty());
+    }
+
+    #[test]
+    fn deceased_nerve_metadata_is_valid_but_later_decisions_and_live_states_are_not() {
+        let content=crate::test_support::content();let mut world=World::new(content,&a2_battle::BattlePack::default(),1);
+        world.time=SimTime(30);world.players[0].life=Life::Dead {at:SimTime(10),event:EventId(0)};
+        let events=[
+            TuningEvent::NerveState {time:SimTime(20),player:PlayerId(0),stress:84,band:4,actor_level:1,alive:false},
+            TuningEvent::DecisionMade {time:SimTime(20),player:PlayerId(0),any_bindable_step:false},
+            TuningEvent::NerveState {time:SimTime(20),player:PlayerId(0),stress:84,band:4,actor_level:1,alive:true},
+            TuningEvent::NerveState {time:SimTime(40),player:PlayerId(0),stress:74,band:4,actor_level:1,alive:false},
+        ];
+        let value=report(&world,Some(&events)).unwrap();
+        let indices=value["mechanical_failures"].as_array().unwrap().iter().filter_map(|failure|failure["trace_index"].as_u64()).collect::<Vec<_>>();
+        assert_eq!(indices,vec![1,2,3]);
     }
 
     fn captured_hunts(days:u32,danger:i32,count:u16,mixed_work:bool)->(World,Vec<TuningEvent>) {
