@@ -1,6 +1,6 @@
 //! A fact in words: what it is of, and what a value of it says. One place, so that a
 //! belief reads the same on a why, a death, a fact's own sheet and a person's.
-use a2_base::ids::{BossId,CareerId,ItemKindId,LocationId,MonsterId,PatternId,PlayerId,SkillId};
+use a2_base::ids::{BossId,CareerId,GroupId,ItemKindId,LocationId,MonsterId,PatternId,PlayerId,SkillId};
 use a2_content::FactType;
 use a2_sim::state::FactKey;
 use super::codex::Term;
@@ -43,6 +43,7 @@ impl Ctx<'_> {
             FactType::Col=>Part::Words(format!("{raw} col")),
             // A deed and a small wonder are said in the pack's own words for them, without the sentence's full stop.
             FactType::Deed=>Part::Words(content.deeds.get(index?)?.describe.trim_end_matches('.').to_owned()),
+            FactType::Group=>Part::Thing(Ref::Group(GroupId(u32::try_from(raw).ok().filter(|id|(*id as usize)<self.saved.world.groups.len())?))),
             FactType::Moment=>Part::Words(content.moments.get(index?)?.title.clone()),
             FactType::Time=>Part::Words(format!("day {}",a2_base::SimTime(u32::try_from(raw).ok()?).day())),
             _=>Part::Words(raw.to_string()),

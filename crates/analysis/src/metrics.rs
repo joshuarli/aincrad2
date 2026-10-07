@@ -335,13 +335,13 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
         values.insert("chronicle_bytes_per_player_day".into(), mul_div(chronicle_bytes, 1440, world.players.len() as i64 * i64::from(world.time.0)));
     }
     values.insert("snapshot_bytes".into(), world.snapshot().len() as i64);
-    for kind in ["exchange","commission","pay","meet","escort","party-invite","friend","raid-signup","date","marriage","intimacy","reconcile"] {
+    for kind in ["duel","bribe","exchange","commission","pay","meet","escort","party-invite","friend","raid-signup","date","marriage","intimacy","reconcile"] {
         for status in ["created","kept","broken","withdrawn","void","proposed","refused","expired","open"] {values.insert(format!("commitments.{kind}.{status}"),0);}
     }
     for commitment in &world.standing.commitments {
         use a2_protocol::Proposal;
         use a2_sim::state::{CPhase,OStatus};
-        let kind=match commitment.proposal {Proposal::GuildAttackOrder {..}=>"guild-attack-order",Proposal::GuildBacking {..}=>"guild-backing",Proposal::GuildPact {..}=>"guild-pact",Proposal::GuildMerger {..}=>"guild-merger",Proposal::GuildOrder {..}=>"guild-order",Proposal::Exchange{..}=>"exchange",Proposal::Commission{..}=>"commission",Proposal::Pay{..}=>"pay",Proposal::Meet{..}=>"meet",Proposal::Escort{..}=>"escort",Proposal::Membership=>"membership",Proposal::PartyInvite=>"party-invite",Proposal::Friend=>"friend",Proposal::RaidSignup{..}=>"raid-signup",Proposal::Lesson{..}=>"lesson",Proposal::Outing{..}=>"outing",Proposal::Spar{..}=>"spar",Proposal::Tenancy{..}=>"tenancy",Proposal::Loan{..}=>"loan",Proposal::Date{..}=>"date",Proposal::Marriage{..}=>"marriage",Proposal::Intimacy{..}=>"intimacy",Proposal::Reconcile{..}=>"reconcile"};
+        let kind=match commitment.proposal {Proposal::Duel {..}=>"duel",Proposal::Bribe {..}=>"bribe",Proposal::GuildAttackOrder {..}=>"guild-attack-order",Proposal::GuildBacking {..}=>"guild-backing",Proposal::GuildPact {..}=>"guild-pact",Proposal::GuildMerger {..}=>"guild-merger",Proposal::GuildOrder {..}=>"guild-order",Proposal::Exchange{..}=>"exchange",Proposal::Commission{..}=>"commission",Proposal::Pay{..}=>"pay",Proposal::Meet{..}=>"meet",Proposal::Escort{..}=>"escort",Proposal::Membership=>"membership",Proposal::PartyInvite=>"party-invite",Proposal::Friend=>"friend",Proposal::RaidSignup{..}=>"raid-signup",Proposal::Lesson{..}=>"lesson",Proposal::Outing{..}=>"outing",Proposal::Spar{..}=>"spar",Proposal::Tenancy{..}=>"tenancy",Proposal::Loan{..}=>"loan",Proposal::Date{..}=>"date",Proposal::Marriage{..}=>"marriage",Proposal::Intimacy{..}=>"intimacy",Proposal::Reconcile{..}=>"reconcile"};
         *values.entry(format!("commitments.{kind}.created")).or_default()+=1;
         let status=match commitment.phase {CPhase::Proposed=>"proposed",CPhase::Refused=>"refused",CPhase::Expired=>"expired",CPhase::Open=>"open",CPhase::Closed=>{
             if commitment.obligations.iter().any(|o|matches!(o.status,OStatus::Broken(_))){"broken"}

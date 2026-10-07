@@ -71,21 +71,21 @@ pub(super) enum Word {
     Durability,Upgrade,Vendor,Drops,SafeHaven,DangerousGround,LevelBand,Phase,AdvisedPower,
     LastBlow,DamageDealt,DamageTaken,Outcome,Kills,Side,
     Draughts,DrinkBelow,LeaveBelow,OldWounds,Commission,FloorBoss,Party,
-    Temperament,Gift,Flaw,Fear,Aptitude,Knack,Appetite,Keeping,Lifestyle,
+    Temperament,Gift,Flaw,Fear,Aptitude,Knack,Appetite,Keeping,Lifestyle,Innate,
     Dressing,Infection,BleedingOut,PaidCare,Foraging,Karma,
 }
 impl Word {
-    pub(super) const ALL:[Word;47]=[Word::Level,Word::Xp,Word::Rank,Word::Col,Word::Health,Word::Attack,Word::Defense,Word::SkillSlot,Word::Proficiency,Word::Belief,
+    pub(super) const ALL:[Word;48]=[Word::Level,Word::Xp,Word::Rank,Word::Col,Word::Health,Word::Attack,Word::Defense,Word::SkillSlot,Word::Proficiency,Word::Belief,
         Word::Durability,Word::Upgrade,Word::Vendor,Word::Drops,Word::SafeHaven,Word::DangerousGround,Word::LevelBand,Word::Phase,Word::AdvisedPower,
         Word::LastBlow,Word::DamageDealt,Word::DamageTaken,Word::Outcome,Word::Kills,Word::Side,
         Word::Draughts,Word::DrinkBelow,Word::LeaveBelow,Word::OldWounds,Word::Commission,Word::FloorBoss,Word::Party,
-        Word::Temperament,Word::Gift,Word::Flaw,Word::Fear,Word::Aptitude,Word::Knack,Word::Appetite,Word::Keeping,Word::Lifestyle,
+        Word::Temperament,Word::Gift,Word::Flaw,Word::Fear,Word::Aptitude,Word::Knack,Word::Appetite,Word::Keeping,Word::Lifestyle,Word::Innate,
         Word::Dressing,Word::Infection,Word::BleedingOut,Word::PaidCare,Word::Foraging,Word::Karma];
     /// The word for a family of trait: what is true of every trait of the family is said there, once.
     pub(super) fn of_family(family:TraitFamily)->Word {
         match family {
             TraitFamily::Temperament=>Word::Temperament,TraitFamily::Gift=>Word::Gift,TraitFamily::Flaw=>Word::Flaw,TraitFamily::Fear=>Word::Fear,TraitFamily::Aptitude=>Word::Aptitude,
-            TraitFamily::Knack=>Word::Knack,TraitFamily::Appetite=>Word::Appetite,TraitFamily::Keeping=>Word::Keeping,TraitFamily::Lifestyle=>Word::Lifestyle,
+            TraitFamily::Knack=>Word::Knack,TraitFamily::Appetite=>Word::Appetite,TraitFamily::Keeping=>Word::Keeping,TraitFamily::Lifestyle=>Word::Lifestyle,TraitFamily::Innate=>Word::Innate,
         }
     }
     /// The family of trait a word is the word for, if it is one.
@@ -1140,7 +1140,7 @@ impl<'a> Ctx<'a> {
             },
             Word::Party=>Prose::new("Players who travel and fight together and share what a fight earns."),
             Word::Dressing|Word::Infection|Word::BleedingOut|Word::PaidCare|Word::Foraging=>return self.medicine_word(word,title),
-            Word::Temperament|Word::Gift|Word::Flaw|Word::Fear|Word::Aptitude|Word::Knack|Word::Appetite|Word::Keeping|Word::Lifestyle=>unreachable!("a family of trait is told as a rule, with rows of its own"),
+            Word::Temperament|Word::Gift|Word::Flaw|Word::Fear|Word::Aptitude|Word::Knack|Word::Appetite|Word::Keeping|Word::Lifestyle|Word::Innate=>unreachable!("a family of trait is told as a rule, with rows of its own"),
         };
         Explained::new("",title,summary)
     }
@@ -1293,6 +1293,7 @@ impl<'a> Ctx<'a> {
                 if let Some(curve)=self.curve(CurveName::PolicyTalkBySociability) {row("Company",format!("how many people they talk with at one tavern sitting: {}",stepped(curve,|partners|partners.to_string())));}
                 row("Invitations",format!("an offer of friendship, a party or a meeting is worth {}; {needed}",ends(worth(0),worth(1000))));
             },
+            TraitName::Evil|TraitName::Selfless|TraitName::Vain|TraitName::LightFingered=>{},
         }
         rows
     }
@@ -1513,6 +1514,11 @@ impl<'a> Ctx<'a> {
             },
             // Nothing in the code gives a person a lifestyle or takes one away.
             TraitFamily::Lifestyle=>Explained::new("","",Prose::new(format!("Earned by how a person lives, not bought. No effect yet: no rule grants one. This pack defines {}.",if members.is_empty() {"none".to_owned()} else {members.len().to_string()}))),
+            TraitFamily::Innate=>{
+                let crime=&content.crime;
+                dealt=format!("each arrival is dealt each nature separately: {} evil, {} selfless, {} vain, {} light-fingered",percent(i64::from(crime.evil_chance)),percent(i64::from(crime.selfless_chance)),percent(i64::from(crime.vain_chance)),percent(i64::from(crime.light_fingered_chance)));
+                Explained::new("","",Prose::new("Dealt on arrival, not bought. Present at level I or absent, never raised. Fixed after arrival. Changes no stat: what each nature does is in its entry."))
+            },
         };
         told.title=proper_name(word_name(Word::of_family(family)));
         if members.is_empty() {return told;}
@@ -1609,7 +1615,7 @@ fn word_name(word:Word)->&'static str {
         Word::AdvisedPower=>"advised power",Word::LastBlow=>"last blow",
         Word::DamageDealt=>"damage dealt",Word::DamageTaken=>"damage taken",Word::Outcome=>"outcome",Word::Kills=>"kills",Word::Side=>"side",Word::Draughts=>"draughts",
         Word::DrinkBelow=>"drinking threshold",Word::LeaveBelow=>"retreat threshold",Word::OldWounds=>"old wounds",Word::Commission=>"commission",Word::FloorBoss=>"floor boss",Word::Party=>"party",Word::Temperament=>"temperament",
-        Word::Gift=>"gift",Word::Flaw=>"flaw",Word::Fear=>"fear",Word::Aptitude=>"aptitude",Word::Knack=>"knack",Word::Appetite=>"appetite",Word::Keeping=>"keeping",Word::Lifestyle=>"lifestyle",
+        Word::Gift=>"gift",Word::Flaw=>"flaw",Word::Fear=>"fear",Word::Aptitude=>"aptitude",Word::Knack=>"knack",Word::Appetite=>"appetite",Word::Keeping=>"keeping",Word::Lifestyle=>"lifestyle",Word::Innate=>"innate",
         Word::Dressing=>"dressing",Word::Infection=>"infection",Word::BleedingOut=>"bleeding out",Word::PaidCare=>"care for pay",Word::Foraging=>"foraging",
         Word::Karma=>"karma",
     }

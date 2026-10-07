@@ -54,7 +54,7 @@ pub fn family_words(family:TraitFamily)->(&'static str,&'static str) {
     match family {
         TraitFamily::Temperament=>("Temperament","Temperament"),TraitFamily::Gift=>("Gift","Gifts"),TraitFamily::Flaw=>("Flaw","Flaws"),TraitFamily::Fear=>("Fear","Fears"),
         TraitFamily::Aptitude=>("Aptitude","Aptitudes"),TraitFamily::Knack=>("Knack","Knacks"),TraitFamily::Appetite=>("Appetite","Appetite"),TraitFamily::Keeping=>("Keeping","Keeping"),
-        TraitFamily::Lifestyle=>("Lifestyle","Lifestyle"),
+        TraitFamily::Lifestyle=>("Lifestyle","Lifestyle"),TraitFamily::Innate=>("Innate","Innate"),
     }
 }
 
