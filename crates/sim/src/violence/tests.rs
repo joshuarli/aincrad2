@@ -73,3 +73,17 @@ fn killer_cursor_is_permanent_and_orange_needs_both_time_and_restitution() {
     let purse=world.players[0].wallet;world.pay_sink(PlayerId(0),purse,crate::ledger::MoneySink::Goods).unwrap();world.crime_day();assert_eq!(world.players[0].renown.mark,Mark::Orange);
     world.players[0].renown.restitution=0;world.crime_day();assert_eq!(world.players[0].renown.mark,Mark::Clear);assert_eq!(world.players[1].renown.mark,Mark::Red);
 }
+
+#[test]
+fn a_vengeful_attack_records_the_held_account_that_admitted_it() {
+    let mut world=world();let actor=PlayerId(0);let target=PlayerId(1);let friend=PlayerId(2);let at=world.players[0].body.location;
+    world.players[0].relations.push(crate::state::Relationship {to:friend,familiarity:Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(400),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+    world.players[friend.index()].body.hp=0;world.die(friend,at,&[],&[],&[],crate::state::DeathCause::Unknown);world.learn_death(actor,friend);
+    let key=FactKey {kind:world.content.runtime.fact(FactName::PlayerKilled).unwrap(),a:friend.0,b:target.0};
+    world.learn_with_causes(actor,Belief {key,value:1,confidence:Permille::ONE,source:Source::Told(target),hops:1,learned:world.time,contested:false},&[]);
+    let heard=world.chronicle.iter().rev().find(|event|event.fact==Some(key)&&event.actors.first()==Some(&actor)).unwrap().id;
+    world.attack_player(actor,target,AttackSituation::Vengeance).unwrap();
+    let event=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name=="attacked-player").unwrap();
+    assert!(event.reasons.iter().any(|reason|reason.reference==ReasonRef::Belief(key.into())));
+    assert!(event.reasons.iter().any(|reason|reason.reference==ReasonRef::Event(heard)));
+}
