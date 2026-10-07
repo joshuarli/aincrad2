@@ -206,222 +206,346 @@ burrower. The true part is that the floor above has horned beasts, red rock and
 things that come up from under. The half-true part is the old web, which belongs
 to a floor higher still.
 
+## Who eats whom
+
+What grows on this floor was mostly put there. Wheat and barley stand in West
+Field, with pasture between; hawthorn, blackthorn and hazel make the hedges;
+the Horunka wood is oak over hazel, dropping acorns and nuts; alder lines the
+river and reed the mere. At the edges of all this are the things people
+gather and did not plant: **hill thyme** on the dry banks, **watercress**
+where the springs break out, **brown cap mushroom** in the oak litter, **crab
+apples** where the wood meets the fields, and **wild honey**, which is the
+work of bees that live in hollow oaks and feed on hedge blossom.
+
+Grass and grain feed the small things first. Mice and voles live in the hedge
+bottoms and the **field hare** on the open ground, and the farms keep sheep,
+a few cows and hens. This is the whole of the floor's meat, and there is not
+much of it, which is why nothing large lives here.
+
+The **frenzy boar** is the one big animal that feeds itself straight from
+the ground: roots, acorns, fallen grain, crab apples, and anything it finds
+dead. The **dire wolf** lives on hares and voles and takes a lamb or a boar
+piglet when it can. The **hill wolf**, in its pack, has learned sheep, and
+is the reason the farms round Tolbana fold their stock at night. Foxes and
+owls take what the wolves do not trouble with.
+
+In the wood, the **little nepent** stands where hares run and takes them
+with a vine; it takes mice, birds, and now and then a wolf that came for
+the same hare. The **flowering nepent** does better by baiting: its bloom
+smells of ripe fruit and brings bees, wasps, boars and foragers within
+reach. Nothing eats a nepent, though boars will root up a seedling.
+
+The **thornback wasp** of the hills is the floor's undertaker. It strips
+every carcass the pack leaves, feeds the meat to its grubs, and robs bee
+trees for the comb. Under the hollow, the **warren burrower** eats beetle
+grubs, roots and the eggs of ground-nesting birds, and digs up wasp nests
+for the grubs when it finds one, which no other animal will risk.
+
+In the water, weed and the wash from the fields feed the **mud minnow**,
+the **pond loach** and the **silver sardine**, which crosses the mere in
+shoals grazing the green bloom. The **river dace** takes flies in the race.
+The **pond carp** roots in mud for worms and seed, and **crayfish** clean
+the stones of anything dead. Above them are the hunters: **brown perch**
+among the reeds, **rainbow trout** and **speckled char** in the cold clean
+water, the **river eel** and the **whiskered catfish** by night, and the
+**glass pike** under the lily beds, which eats perch and young carp.
+**Moonscale salmon** pass through and seem to eat nothing while they do.
+The **golden koi** in its hidden pool eats what falls from the root wall.
+Two fish are old enough to have names: **The Old King of the Mere**, a carp
+that nothing can swallow, and **The Millrace Widow**, a pike that has eaten
+every other pike in her water. Kingfishers and herons take the small fish;
+people take all of them.
+
+Under the hills the kobolds keep a different larder. The **ruin kobold
+sentry**, **ruin kobold guard**, **ruin kobold trooper**, **ruin kobold
+vanguard** and **ruin kobold sentinel** eat pale mushrooms grown on the
+warren floors, rats, blind fish from the old cisterns, and mutton when a
+raiding party has been out through the mill tunnel. Nothing hunts them
+below ground. **Illfang the Kobold Lord** eats what his garrison brings
+him, and by the size of him it brings a great deal.
+
+People are at the top of this and eat nearly everything in it. On this
+floor nothing eats people as a matter of course. Wolves and boars kill
+those who corner them; the nepents kill the careless; the kobolds kill
+whoever comes down.
+
 ## What lives here
 
 ### Boars
 
-**Frenzy Boar.** The wild pig of West Field, bristled black-brown, as high as a
-man's thigh. It lives in the hedge bottoms and the reed edge of the mere, eats
-roots, fallen grain, acorns and anything dead, and is eaten by wolves when young
-and by people at any age. Its sign is turf turned over in strips as though by a
-bad ploughman, and a mud wallow by the water. It is the first of the boar lineage
-and the plainest: this country gave it soft ground and a short temper and nothing
-else. It butts, and then it backs off a few paces and charges in a straight line
-at whoever hurt it most. A veteran says: it cannot turn once it has started, so
-let it start, and be somewhere else.
+**Frenzy Boar.** The wild pig of West Field: bristled, black-brown,
+high as a man's thigh, heavier than it looks. It lies up by day in the
+hedge bottoms and the reed edge of the mere and comes out at dusk to root.
+It eats roots, acorns, fallen grain, crab apples and carrion; wolves take
+its piglets, and people take it at any age for the loin and the hide. The
+signs of it are everywhere on the field once a person knows them: turf
+turned over in strips as though by a bad ploughman, a mud wallow at the
+water's edge, and coarse hair on the lower strands of every fence. This is
+where the boar family begins, and the country has made it simple. It has
+soft ground, enough to eat and a short temper. It butts whatever comes
+close; then it backs off a few paces and charges in a straight line at
+whoever hurt it most. It cannot turn once it has started. The farmers of
+West Field deal with one by standing beside a gatepost and stepping behind
+it.
 
 ### Wolves
 
-**Dire Wolf.** A big grey wolf that goes alone. It crosses West Field and the
-Horunka wood on the same lines each week, takes hares, lambs and boar piglets, and
-leaves a fresh kill half eaten. Farming broke up its packs long ago; what is left
-is the animal that does without one. It is not looking for a fight and only turns
-on what hurts it, and then it goes for an arm or a leg. A veteran says: one wolf
-in a field is a wolf minding its business. Leave it its business.
+**Dire Wolf.** A big grey wolf that goes alone. Farming broke up its packs
+a long time ago, and what is left on the low ground is the animal that
+manages without one. It crosses West Field and the Horunka wood on the same
+lines each week, hunting hares and voles and taking a lamb or a piglet when
+one is offered, and it leaves a fresh kill half eaten for the foxes. Nothing
+hunts it but shepherds. A track of single prints running dead straight
+along a hedge, with scat on the same stone each time, is a dire wolf's
+road. It is not looking for a fight and will pass a person at forty paces
+without turning its head. If it is hurt it turns on whoever hurt it and
+goes for an arm or a leg, and it does not stop until one of them is down.
 
-**Hill Wolf.** Leaner, paler, and never alone. The pack dens in the gorse of the
-East Hills, runs sheep and each other's young, and comes down to the dairy farms
-at night. Its sign is wool on the wire and a heifer missing. This is the wolf
-lineage as it will be met all the way up the castle: all of them on whoever is
-nearest to falling, and the big bite for a leg, so that what they have chosen
-cannot leave. The largest in a pack carries an upper fang twice the length of any
-other. A veteran says: count them before you draw, and then stand next to
-whoever looks worst.
+**Hill Wolf.** Leaner and paler, and never alone. The pack dens in the
+gorse of the East Hills and lives on sheep, with hares between, and comes
+down to the dairy farms round Tolbana after dark. Wool caught on the wire,
+a heifer missing, and at night the sound of several animals answering each
+other from different hillsides: those are its signs. This is the wolf as it
+will be met all the way up the castle. The pack chooses whoever is nearest
+to falling and all of them go for that one, and the heaviest bite is aimed
+at a leg, so that what they have chosen cannot leave. They break off when
+two or three of them are hurt. The largest in each pack carries an upper
+fang twice the length of any other, and it is the first to come in and the
+last to go.
 
 ### Plants that hunt
 
-**Little Nepent.** A walking pitcher: a woody stalk as tall as a man, a mouth at
-the top of it, and two vines it strikes with. It stands in the old coppice stools
-of the Horunka wood where the light is green and still, and takes whatever passes
-within a vine's length, which is mostly hares and now and then a wolf. Wolf fangs
-are found inside one, clean, the only part it could not dissolve. Its sign is a
-ring of bare earth with nothing growing in it. It lashes with one vine and lets
-the other fall in a coil from above. A veteran says: it has no bait. It only
-looks like a stump. Do not walk up to stumps.
+Rooted, patient and baited. The family starts in this wood, among the
+overgrown hazel, where a thing that does not move is least looked for.
 
-**Flowering Nepent.** The same plant in its second year, with a pale bloom on the
-crown that smells of ripe fruit. The smell is the bait, and it works on game, on
-bees, and on foragers who should know better. Under the bloom swells a seed-bulb
-the size of a fist. Cut the bloom and the bulb bursts, so whoever wants it has to
-kill the plant through the stalk and leave the easiest target on it alone. The
-false thing said of it in Horunka is that the flower calls the others; it does
-not, but people who strike a bloom are standing in a wood full of nepents with
-their attention elsewhere, and the story is close enough to keep them alive.
+**Little Nepent.** A walking pitcher: a woody stalk as tall as a man with
+a mouth at the top of it and two long vines. It can shift itself a few
+paces on its roots and seldom does. It stands in an old coppice stool
+beside a hare run and takes what passes within a vine's length: hares,
+mice, low-flying birds, and sometimes a wolf, whose fangs are found
+afterwards inside the stalk, clean, the only part it could not dissolve.
+Around every nepent is a ring of bare earth the width of its reach, where
+nothing has been allowed to grow or walk, and that ring can be seen before
+the plant can. It lashes with one vine at whatever comes into the ring and
+lets the other fall in a coil from above. It has no bait and does not need
+one. It only looks like a stump.
+
+**Flowering Nepent.** The same plant in its second year, with a pale bloom
+on the crown that smells of ripe fruit. The smell carries a long way on a
+still evening, and it brings bees, wasps, boars and people. A flowering
+nepent is fatter than a plain one for that reason, and the ring of bare
+earth round it is littered with wing cases. Beneath the bloom swells a
+seed-bulb the size of a fist. A cut to the bloom bursts it, so whoever
+wants the bulb whole has to kill the plant through the stalk and leave the
+softest part of it alone. Horunka says the flower calls the other nepents.
+It does not. But a person striking at a bloom is standing in a wood full of
+nepents with their mind on something else, and the saying has kept people
+alive who believed it.
 
 ### Wasps
 
-**Thornback Wasp.** A wasp the length of a forearm with a ridge of horn plates
-down its back. It nests in the sheep scrapes and sandstone hollows of the East
-Hills, builds in grey paper, and feeds its grubs on carrion stripped from the
-pack's kills; it carries pieces of comb when it moves nest, and often a tooth, for
-it studs the nest mouth with whatever is hard. Nothing eats it but the old hunter's
-fish. It stings on the pass, stings harder dropping from above, and stings once
-more when a back is turned to leave. The wound is small and goes on hurting, and a
-second sting only makes it last. Perhaps one in twenty-five carries a black barb as
-long as a hand. A veteran says: do not run from one. It punishes backs.
+**Thornback Wasp.** A wasp the length of a forearm with a ridge of horn
+plates down its back. It nests in the sheep scrapes and sandstone hollows
+of the East Hills, in grey paper it chews from fence rails, and it studs
+the mouth of the nest with teeth and bone chips from the carcasses it
+strips. It feeds its grubs on carrion and robs bee trees for itself.
+Burrowers dig out the nests; nothing else will. Fence rails gnawed pale
+in long stripes are the first sign, and a wolf kill picked white in a day
+is the second. It stings in passing, harder when it drops from above, and
+once more at any back that turns to leave. The wound is small. What it
+leaves goes on hurting for a while, and a second sting only makes it last
+longer. About one wasp in twenty-five carries a black barb as long as a
+hand, low in the abdomen, and Horunka's old hunter says the trick of the
+hills is never to run from one.
 
 ### Burrowers
 
-**Warren Burrower.** A blunt, loose-skinned digger the size of a sheepdog, nearly
-blind, with a great claw on each forelimb. It lives under the Hidden Hollow, eats
-grubs, roots and the eggs of ground birds, and comes above ground after dark. Its
-sign is fresh earth thrown over things, including a flat stone that someone once
-hid a book under. Its hide is thick and loose and the best on the floor. It
-swipes with one claw and then sweeps with both. A veteran says: it comes up where
-you were standing a moment ago. Keep moving and it is always late.
+**Warren Burrower.** A blunt, loose-skinned digger the size of a sheepdog,
+nearly blind, with a great curved claw on each forelimb. It lives in
+tunnels under the Hidden Hollow and comes above ground after dark. It eats
+beetle grubs, roots, the eggs of ground birds and whole wasp nests, and
+nothing eats it, since nothing can get at it. Its sign is fresh earth:
+heaps thrown up along the pool's bank, a path undermined, a flat stone
+buried that was plain to see last month. The digging turns up beads of old
+amber from roots long gone. The first of the burrower family, it is slow
+above ground and quick below. It comes up underneath where a person was
+standing a moment ago, swipes with one claw, and then sweeps with both.
+Anyone who keeps moving finds that it is always a step late. Its hide is
+thick, loose and the best on the floor.
 
 ### Kobolds
 
-Small, grey-skinned, long in the jaw, tool-using, and never met singly. The ruin
-kobolds are a garrison. They smelt a dark soft iron from the bog ore that lies
-under the mere's edge, forge it at low heat with long soaking, and set an edge
-with whatever is harder than the iron. Each rank fights as its weapon and its
-place ask; all of them close, pick up a weapon that has been knocked away, and go
-for whoever has hurt them most.
+Small, grey-skinned, long in the jaw, and never met singly. The ruin
+kobolds took the old diggings under the hills and the tower above them and
+have held both for longer than Tolbana has stood. They are a garrison, with
+ranks and posts, and they keep them. They smelt a dark soft iron from the
+bog ore that lies under the mere's edge, at low heat with long soaking, and
+set an edge with whatever is harder than the iron. They eat mushrooms, rats
+and stolen mutton. The signs of them above ground are few and plain: a
+tunnel mouth bricked up from the town side, a sheep's fleece left where the
+rest was carried off, and at night a red light in the tower door where the
+sentries' fire-basket burns. All of them close with an enemy, pick up a
+weapon that has been knocked from their hands, and go for whoever has hurt
+them most. What differs between the ranks is where the slow blow goes.
 
-**Ruin Kobold Sentry.** Walks the outer beat with a spear. It keeps people off
-with the point, and its long thrust goes for a leg. A veteran says: it wants you
-at the end of the spear. Be inside it or be gone.
+**Ruin Kobold Sentry.** The lowest rank, set to walk the outermost
+passages on a fixed round with a spear a head longer than itself. It keeps
+people at the length of the spear and thrusts, with its whole body, for a
+leg. Its beat can be learned from the dust, which is trodden bare along
+the line it walks and thick everywhere else. Inside the spear's point it
+has very little to offer.
 
-**Ruin Kobold Guard.** Holds a doorway in the warrens with an axe and takes
-whatever limb is offered, with a chop that goes up slowly and comes down fast. A
-veteran says: do not fight it in the door. Make it come out.
+**Ruin Kobold Guard.** Posted at a doorway in the warrens with an axe. It
+does not leave the door. The axe goes up slowly and comes down fast on
+whatever limb has been put through the opening, and a guard that has been
+drawn out of its doorway into the open is half the trouble it was.
 
-**Ruin Kobold Trooper.** Carries a mace, and the mace is for the arm that holds a
-sword. It winds up wide and plain to see. A veteran says: when the mace goes back,
-your sword arm goes back further.
+**Ruin Kobold Trooper.** Carries an iron mace cast in one piece and uses
+it on the arm that holds a sword. The swing is wide, wound up over the
+shoulder, and easy to see coming for anyone who is looking at the mace and
+not at the kobold's face. Troopers hold the flooded den and have strung
+its old web into trip lines.
 
-**Ruin Kobold Vanguard.** Goes in first and never covers up. It is the one kept
-behind the hanging in the top tier. A veteran says: it will trade any blow for
-any blow, and it has more blows than you.
+**Ruin Kobold Vanguard.** The one sent in first. It carries a heavy
+chopping blade and never covers up, trading any blow for any blow, and it
+has more blows in it than most people do. The top tier of the tower is
+theirs, and one is kept behind a hanging in a guardroom there for whoever
+searches too well.
 
-**Ruin Kobold Sentinel.** Stands behind a breastplate in the lord's hall and lets
-the fight come to it; it covers up sooner than any of the others. The plate comes
-away whole only if the fight never got through to the body beneath. A veteran
-says: the plate is what it trusts. Go round the plate.
+**Ruin Kobold Sentinel.** The lord's own guard, behind a breastplate of
+kobold iron beaten thicker than they beat anything else. It stands in his
+hall and lets the fight come to it, and covers up sooner than any other
+rank. The plate is what it trusts. It comes away sound only if nothing
+ever got through to the body beneath, which means going round the plate,
+to the head or the limbs.
 
 ### The field boss
 
-The first floor has none. The tower door has never been barred by anything but
-the sentries' beat.
+The first floor has none. The tower door has never been barred by anything
+but the sentries' beat.
 
 ### The floor boss
 
-**Illfang the Kobold Lord.** Half again a man's height and several times his
-weight, red-furred, heavy in the belly, with a tail that ends in a spike of bone.
-He holds the hall with an axe and a buckler, and people call that part of the
-fight **Axe and Buckler**: a wide sweep, and an overhead chop called the Skull
-Splitter that is slow to come and ends whoever is under it. The tail has a moment
-of its own, low, across everyone in front of him at once. Past half he stops
-pressing, takes the middle of the room with his sentinels round him and makes the
-raid come to him; that is **Sentinels**. In the last quarter he throws axe and
-buckler away and draws a long two-handed blade, and what he gained by holding back
-he throws away with them. That is **Nodachi**: a rising cut, a lifting cut that
-takes someone off their feet for what follows, and a whirl of the long blade
-through everyone in reach, after which he stands open.
+**Illfang the Kobold Lord.** Half again a man's height and several times
+his weight, red-furred, heavy in the belly, with a tail that ends in a
+spike of bone. He sits at the far end of a pillared hall lit by iron
+fire-baskets and is fed there. Raids have named the parts of the fight.
+**Axe and Buckler**: he comes forward with a broad axe and a small shield,
+sweeping wide, and now and again raises the axe for an overhead chop
+called the Skull Splitter that is slow to come and ends whoever is under
+it. His tail has a moment of its own, low, across everyone in front of
+him at once. **Sentinels**: past half his strength he stops pressing,
+takes the middle of the room with his guard round him, and makes the raid
+come to him. **Nodachi**: in the last quarter he throws axe and buckler
+away and draws a long two-handed blade, and whatever he gained by holding
+back he throws away with them. There is a rising cut, a lifting cut that
+takes someone off their feet for what follows, and a whirl of the long
+blade through everyone in reach, after which he stands open. Breaking the
+tail takes the low sweep from him and leaves the spine on the floor.
 
-Breaking the tail takes the low sweep from him and leaves the spine on the floor.
-
-*The false story.* It is said that when he is hurt enough he draws a broad curved
-sword, a talwar, and people can describe its two blows: a wide curving cut and a
-dropping cut. Nothing on the floor carries such a sword and he has never drawn
-one. The story's blows begin exactly as the long blade's do, a great blade
-turning, a great blade rising, and they are slower. Whoever knows them takes the
-long blade for them and is still waiting when it arrives.
+*The false story.* It is said that when he is hurt enough he draws a broad
+curved sword, a talwar, and people can describe its two blows: a wide
+curving cut and a dropping cut. Nothing on the floor carries such a sword
+and he has never drawn one. The story's blows begin exactly as the long
+blade's do, a great blade turning, a great blade rising, and they are
+slower. Whoever knows them takes the long blade for them and is still
+waiting when it arrives.
 
 ### Plants
 
-Wheat and barley in West Field; hawthorn, blackthorn and hazel in the hedges; oak
-over hazel in the wood; alder on the river; gorse and thyme on the hills; reed,
-lily and cress at the mere. **Hill Thyme**, **Watercress**, **Brown Cap
-Mushroom**, **Crab Apples** and **Wild Honey** are what people gather. Beside the
-brown cap grows a paler mushroom that turns the stomach raw; pickers who cannot
-tell the two apart cook everything.
+Wheat and barley in West Field; hawthorn, blackthorn and hazel in the
+hedges; oak over hazel in the wood; alder on the river; gorse and thyme on
+the hills; reed, lily and cress at the mere. Beside the brown cap in the
+oak litter grows a paler mushroom that turns the stomach raw; pickers who
+cannot tell the two apart cook everything.
 
-**The floor's one flower** grows in the red dust and nowhere else: on east-facing
-sills and wall tops in Tolbana where the dust lies undisturbed, a low mat of
-grey-green leaves with a white flower the size of a shirt button. It will not
-grow in soil. A leaf crushed in water takes the red stain out of linen, which a
-few laundresses know and most people do not. It has no name.
+**The floor's one flower** grows in the red dust and nowhere else: on
+east-facing sills and wall tops in Tolbana where the dust lies undisturbed,
+a low mat of grey-green leaves with a white flower the size of a shirt
+button. It will not grow in soil. A leaf crushed in water takes the red
+stain out of linen, which a few laundresses know and most people do not.
+It has no name.
 
 ### Fish
 
-**Mud Minnow.** A brown finger of a fish from the still margins of the mere, the
-pond and the slack of the race, more bone than meat. It is what a first cast
-brings up, and it mostly goes back.
+**Mud Minnow.** A brown finger of a fish from the still margins of the
+mere, the pond and the slack of the race, more bone than meat. It is what
+a first cast brings up, and it mostly goes back. Perch eat it, and so does
+everything else.
 
-**Pond Loach.** A whiskered bottom fish the length of a hand, from the mere and
-Horunka's pond. It buries itself in silt when the weather turns and comes out for
-a worm.
+**Pond Loach.** A whiskered bottom fish the length of a hand, from the
+mere and Horunka's pond. It buries itself in silt when the weather turns
+and comes out for a worm. Horunka's children keep them in jars to tell
+the rain by.
 
-**Silver Sardine.** A small bright fish found only in the mere, where it crosses
-in shoals. A cast into a shoal fills a basket; a cast between shoals brings
-nothing. The Silver Shoal is named for it.
+**Silver Sardine.** A small bright fish found only in the mere, where it
+crosses in shoals wide enough to darken the water. A cast into a shoal
+fills a basket; a cast between shoals brings nothing. The Silver Shoal is
+named for it and lives on it.
 
-**River Dace.** A slim silver fish that holds in the race with its nose upstream,
-takes anything that drifts past and fights for about a breath.
+**River Dace.** A slim silver fish that holds in the race with its nose
+upstream, takes anything that drifts past and fights for about a breath.
+It is the trout's food and the beginner's catch.
 
-**Brown Perch.** Striped and spiny-backed, it waits among the reed stems of the
-mere and under the root wall of the Amber Pool. The flesh is white and comes off
-the bone in flakes.
+**Brown Perch.** Striped and spiny-backed, it waits among the reed stems
+of the mere and under the root wall of the Amber Pool for something
+smaller. The flesh is white and comes off the bone in flakes, and it is
+the best ordinary eating on the floor.
 
-**Pond Carp.** A deep bronze fish that roots in the mud of the mere and the
-village pond, and tastes of whichever it came from unless cooked with something
-sharp or sweet.
+**Pond Carp.** A deep bronze fish that roots in the mud of the mere and
+the village pond. It tastes of whichever it came from unless it is cooked
+with something sharp or sweet, and Horunka keeps them a week in a tub of
+clean water first.
 
-**Crayfish.** Dull green, taken on a worm and a string from the stones of the race
-at night and from Horunka Pond at any hour, by anyone patient enough not to pull.
+**Crayfish.** Dull green, the length of a finger, walking the stones of
+the race backwards at night. It is taken on a worm tied to a string, with
+no hook, by anyone patient enough not to pull.
 
-**Rainbow Trout.** Spotted, with a red band down the side, found only in clean
-moving water: the race at dusk, and the Amber Pool. It is gone at the first shadow
-on the bank.
+**Rainbow Trout.** Spotted, with a red band down the side, found only in
+clean moving water: the race at dusk, and the Amber Pool. It rises to
+whatever lands on the surface and is gone at the first shadow on the
+bank.
 
-**Speckled Char.** A dark, pale-spotted fish of the coldest water on the floor,
-the spring pool and the race in rain. It runs straight for the stones and parts
-any line that is not on a proper rod.
+**Speckled Char.** A dark, pale-spotted fish of the coldest water on the
+floor, the spring pool and the race when it rains. It bites hard, runs
+straight for the stones, and parts any line that is not on a proper rod.
 
-**Whiskered Catfish.** Broad-headed, scaleless and as long as an arm, it lies in
-the mere's deepest mud by day and feeds after dark, by smell.
+**Whiskered Catfish.** Broad-headed, scaleless and as long as an arm, it
+lies in the mere's deepest mud by day and feeds after dark, by smell. It
+is hauled out more than played, and grunts when it is landed.
 
-**River Eel.** A yard of brown-backed eel that leaves the mill stonework at night
-to hunt. It is still moving an hour after it is landed.
+**River Eel.** A yard of brown-backed eel that leaves the mill stonework
+at night to hunt crayfish and dace. It is still moving an hour after it is
+landed, and the skin has to be nailed to a board to be drawn off.
 
-**Golden Koi.** A carp the colour of new brass that lives in the Amber Pool and
-nowhere else, and takes a bait only under a grey sky. Somebody put the first of
-them there; the hut by the pool was theirs.
+**Golden Koi.** A carp the colour of new brass that lives in the Amber
+Pool and nowhere else, and takes a bait only under a grey sky. Somebody
+put the first of them there, and the hut by the pool was theirs.
 
-**Moonscale Salmon.** A silver salmon whose flanks go pale blue in moonlight. It
-runs the race around midnight on clear nights and is back in deep water before
-the sky greys.
+**Moonscale Salmon.** A silver salmon whose flanks go pale blue in
+moonlight. It runs the race around midnight on clear nights and is back in
+deep water before the sky greys. Nobody knows where it spends the day.
 
 **Glass Pike.** A long pale pike, nearly clear along the belly, that hangs
-motionless under the mere's lily beds in the first light. The first an angler
-knows of it is the strike.
+motionless under the mere's lily beds in the first light. The first an
+angler knows of it is the strike.
 
-**The Old King of the Mere.** A carp the size of a hall door, grey-gold, with a
-notch out of his tail fin. He keeps to the deep middle and comes into the shallows
-on fog mornings. Anglers at the Silver Shoal say he has taken the line off every
-pole on that bank at one time or another, and comes up afterwards to look at
-whoever lost him. He has only ever been hooked in fog, on a wasp grub.
+**The Old King of the Mere.** A carp the size of a hall door, grey-gold,
+with a notch out of his tail fin. He keeps to the deep middle and comes
+into the shallows on fog mornings. Anglers at the Silver Shoal say he has
+taken the line off every pole on that bank at one time or another, and
+comes up afterwards to look at whoever lost him. He has only ever been
+hooked in fog, on a wasp grub.
 
-**The Millrace Widow.** A hen pike as long as a tall man's leg, black along the
-back, who holds in the pool below the wheel. Tolbana says there were once cock
-pike in the race and that she ate the last of them. She moves in the last dark
-before dawn, and every line that has hooked her came back cut on the stones.
+**The Millrace Widow.** A hen pike as long as a tall man's leg, black
+along the back, who holds in the pool below the wheel. Tolbana says there
+were once cock pike in the race and that she ate the last of them. She
+moves in the last dark before dawn, and every line that has hooked her
+came back cut on the stones.
 
-There is a third great fish that nobody has landed or named. Something in the
-Amber Pool takes koi whole from below, and the person who lived in the hut drew
-its shadow in a margin and wrote nothing beside it.
+There is a third great fish that nobody has landed or named. Something in
+the Amber Pool takes koi whole from below, and the person who lived in the
+hut drew its shadow in a margin and wrote nothing beside it.
 
 ## What people make of it
 
@@ -827,36 +951,114 @@ common shelf.
 
 ### Rooms and houses
 
-In the Town of Beginnings: **The Church Dormitory**, two dozen cots under the
-church roof, let for almost nothing to those who have nothing. **The
-Lamplighters' Hall**, curtained cots off the square where the lamplighters once
-slept between rounds. **The Gatehouse Garret**, under the north gate roof, with
-no hearth and ice in the jug. **The Lamp Room**, over the lamplighter's store,
-which he walks through at dusk and dawn. **The Scribe's Spare Room**, behind the
-record office, quiet only after the evening bell. **The Carter's Loft**, a
-hayloft at the gate with a patch of garden. **The Well Court House**, a stone
-house on a shared well. **The Commons Gallery House**, with a shopfront and a
-loom left by a weaver who died in the square.
+**In the Town of Beginnings.**
 
-In Horunka: **The Tanner's Back Room**, ten steps from the vats. **The
-Woodcutters' Bunkhouse**, with axes nobody has claimed still hanging by the door.
-**The Moss Loft**, over a smoke shed. **The Forester's Spare Room**, an hour from
-the well. **The Brookside House**, where the brook meets the river, with a small
-still. **Hollow Farm**, a farmhouse sold outright with its fields, close enough
-to the wood to hear it.
+- **The Church Dormitory.** The long upper room of the church: two dozen
+  cots in rows, one shared table, and a stove that someone always keeps
+  lit. It is let for almost nothing to those who have nothing, and nobody
+  in it eats alone. There is no door between the rows, and the youngest
+  are awake at dawn.
+- **The Lamplighters' Hall.** An upper hall off the fountain square where
+  the town's lamplighters once slept between rounds, with curtained cots,
+  a stove at each end and a peg for every coat. A curtain is not a wall,
+  and the far stove is never lit before the near one.
+- **The Gatehouse Garret.** A room under the roof of the north gatehouse,
+  reached by the watch stair: a bed, a bolt on the inside of the door, and
+  a slit window that looks along the wall. There is no hearth and nowhere
+  to put one, and in winter the jug has ice on it by morning.
+- **The Lamp Room.** A spare room over a lamplighter's store on the
+  square, with a window above the muster yard. The oil below is kept
+  trimmed day and night, and the lamplighter walks through the room to
+  his roof ladder at dusk and again at dawn.
+- **The Scribe's Spare Room.** A room behind the record office, with leave
+  to use the scribe's kitchen and his copying bench after hours. He takes
+  pupils at the table from midday to supper, and it is quiet only after
+  the evening bell.
+- **The Carter's Loft.** A hayloft over a carter's stalls at the gate,
+  with a patch of garden behind the yard and leave to keep one beast. The
+  gate teams harness below from first light and the floor shakes with
+  every cart.
+- **The Well Court House.** A whole stone house on a shared well court,
+  with a dry cellar and a yard big enough for five to drill in. Four other
+  houses draw from the same well, and the queue at the rope is longest at
+  washing hour.
+- **The Commons Gallery House.** A long gallery house on the commons with
+  a shop counter and a loom left by a weaver who died in the square. It
+  faces the drill field, and every beginner's shouting comes straight
+  through the shutters.
 
-In Tolbana: **The Dairy Loft**, with the town's only private bath and the herd
-under the floorboards. **Over the Whetstone**, warm and never quiet. **The Bell
-Room**, in the turret, with the road to the tower visible from the bed. **The
-Carters' Yard**, where most of those who go up every morning sleep. **The
-Roofer's Loft**, two lanes from the tower road, with a tin bath and first pick of
-offcut planks. **The Watch Stair Room**, stone and cool, where parties muster on
-the stair outside at all hours. **The Ashpit Garret**, one bed under the eaves
-with frost on the inside of the shutter. **Miller's
-Rest**, the miller's house, empty since the wheel stopped, where trout rise
-within a rod's length of the back door. **The Chandler's Shop** on the square, a counter with three small rooms above it as an afterthought; on market day the whole floor walks past its window.
-**The Old Forge**, cold at the end of a lane too narrow for custom to find. **The
-Tower Lane House**, with a working forge.
+**In Horunka.**
+
+- **The Tanner's Back Room.** A lean-to behind the tannery with a cot, a
+  hook, and a curing rack along one wall that the tenant may use. The vats
+  are ten steps from the door, and people in the tavern can tell where a
+  tenant lives.
+- **The Woodcutters' Bunkhouse.** A low log house at the forest end of the
+  village, built for cutting gangs that never came: bunks along two walls,
+  an iron stove, and axes nobody has claimed still hanging by the door.
+  The wood starts where the yard ends and can be heard at night.
+- **The Moss Loft.** A loft over a hunter's smoke shed at the wood's edge,
+  with a curing rack and a share of the salt meat. The smoke comes up
+  through the boards, and any cloth kept there smells of it within a day.
+- **The Forester's Spare Room.** A room in a forester's hut with a
+  workbench under the eave and leave to dig in the bean rows. It is an
+  hour's walk from the village well, and water comes up in pails.
+- **The Brookside House.** A low timber house where the brook meets the
+  river, with a small still and a plank dock for washing and dipping. The
+  floor is damp through the spring, and boots left by the door are wet by
+  morning.
+- **Hollow Farm.** A farmhouse with a walled garden and a barn on the
+  track between Horunka and the forest, sold outright with its fields:
+  five beds, a kitchen with its own well, and no neighbour within a
+  shout. The nearest smith is half a day's walk away, and the wood's edge
+  is close enough to hear.
+
+**In Tolbana.**
+
+- **The Dairy Loft.** A loft over a dairy farmer's kitchen at the edge of
+  town, with the only private bath in Tolbana and fresh milk on the stair
+  each morning. The herd is brought in under the floorboards before first
+  light, every day of the week.
+- **Over the Whetstone.** One room above the smith's shop, with a
+  workbench under the window that the last tenant bolted to the floor. The
+  forge keeps it warm in any weather. The hammer starts early and the
+  grindstone runs till dusk.
+- **The Bell Room.** The turret room at the top of the Bell, right under
+  the bell, with windows on three sides. On a clear day the whole road to
+  the tower can be seen from the bed. It is four flights up, the dearest
+  single room on the floor, and every raid meeting comes up through the
+  boards.
+- **The Carters' Yard.** Rooms over the stables of a carters' yard behind
+  the square, two and three beds to a room, let by the bed. Most of those
+  who go up to the tower every morning come down these stairs. The gate is
+  barred at midnight and opened before dawn, with a noise.
+- **The Roofer's Loft.** A loft over a roofer's workshop two lanes from
+  the tower road, with a tin bath and first pick of the offcut planks. The
+  sawing starts at first bell, and anyone who sleeps by day needs wax for
+  their ears.
+- **The Watch Stair Room.** A stone room at the foot of the old watch
+  stair, cool in summer, with leave to keep kit in a dry cellar. Parties
+  muster on the stair at all hours, and their boots sound on the stone
+  past midnight.
+- **The Ashpit Garret.** A garret of one bed under the eaves, with a
+  single shuttered window over the ashpit lane. It has no hearth, and
+  frost stands on the inside of the shutter through the winter.
+- **Miller's Rest.** The miller's house beside the old mill, empty since
+  the wheel stopped: four beds, a stone-flagged kitchen, a cellar cut into
+  the bank, and a landing stage where trout rise within a rod's length of
+  the back door. The race is loud at night and the cellar floor is wet
+  after a day of rain.
+- **The Chandler's Shop.** A narrow shop on the market square with a
+  counter, a shuttered front and three small rooms above it as an
+  afterthought. On market day the whole floor walks past its window, and
+  a tenant with nothing to sell is paying for a counter.
+- **The Old Forge.** A smithy at the end of a lane, cold for a long time:
+  a brick forge, a stone trough, an anvil on its stump, and a room of two
+  beds behind. There is soot in everything, the roof leaks over the second
+  bed, and the lane is too narrow for custom to find without being told.
+- **The Tower Lane House.** A tall corner house on Tower Lane with a
+  working forge and a counter onto the street for mending. The forge is
+  hired out three days in the week, and the noise drives all talk indoors.
 
 ## Small things
 
