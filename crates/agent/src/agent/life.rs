@@ -202,13 +202,56 @@ fn cost(view: &AgentView<'_>, act: &Act) -> u64 {
     }
 }
 
+/// Purchases share the pack's remaining places, including the space inside a held
+/// stack. Other acts have not settled, so no room is assumed from a proposed sale
+/// or from something that might be consumed later in the turn.
+pub(super) fn purchases_fit<'a>(view: &AgentView<'_>, content: &Content, acts: impl IntoIterator<Item = &'a Act>) -> bool {
+    if content.apothecary.pack_places == 0 { return true; }
+    let mut stacks = std::collections::BTreeMap::<(ItemKindId, Option<u8>), u32>::new();
+    let mut stocks = [0u32; 5];
+    let mut added = 0u32;
+    for act in acts {
+        match act {
+            Act::Buy { item, qty, .. } => {
+                let kind = content.items[item.index()].kind;
+                if let a2_content::Need::Stock(stock, amount) = content.need(*item, *qty) {
+                    stocks[stock.index()] += u32::from(amount);
+                } else if matches!(kind, ItemKind::Weapon | ItemKind::Armor | ItemKind::Guide | ItemKind::Book) {
+                    added += u32::from(*qty);
+                } else {
+                    let grade = if kind == ItemKind::Consumable { Some(a2_content::making::PLAIN) }
+                        else { content.fare.as_ref().filter(|_| matches!(kind, ItemKind::Food | ItemKind::Drink | ItemKind::Ingredient))
+                            .map(|fare| a2_model::reckon::sold_grade(content, fare, view.me.location, *item)) };
+                    *stacks.entry((*item, grade)).or_default() += u32::from(*qty);
+                }
+            },
+            Act::BuyStock { stock, amount, .. } => stocks[stock.index()] += u32::from(*amount),
+            _ => {},
+        }
+    }
+    for ((kind, grade), qty) in stacks {
+        let held = match grade {
+            Some(grade) => view.me.larder.pantry.iter().find(|held| held.kind == kind && held.grade == grade).map_or(0, |held| u32::from(held.qty)),
+            None => view.me.inventory.iter().filter(|held| held.kind == kind && held.item.is_none()).map(|held| u32::from(held.qty)).sum(),
+        };
+        let Some(total) = held.checked_add(qty).filter(|total| *total <= u32::from(u16::MAX)) else { return false; };
+        added += content.item_places(kind, total) - content.item_places(kind, held);
+    }
+    for stock in a2_base::Stock::ALL {
+        let held = view.me.making.stocks[stock.index()];
+        let Ok(total) = u16::try_from(u32::from(held) + stocks[stock.index()]) else { return false; };
+        added += content.household.places.bulk(total) - content.household.places.bulk(held);
+    }
+    added <= u32::from(view.me.pack.places.saturating_sub(view.me.pack.used))
+}
+
 /// Takes from what is offered what a turn does: everything in passing, the most pressing
 /// first, as far as the turn has `room` for its acts and the `purse` has col for them;
 /// and with `timed`, the most pressing thing that takes time, whose action is returned.
 /// Between equals the one offered first comes first.
 #[cfg(test)]
-fn choose(offered:Vec<Candidate>,room:usize,purse:u64,timed:bool,price:impl Fn(&Act)->u64)->(Vec<Act>,Option<Action>) {choose_counted(offered.into_iter().map(|candidate|(crate::instrumentation::Stage::LifeChoice,candidate)).collect(),room,purse,timed,price,None)}
-fn choose_counted(mut offered:Vec<(crate::instrumentation::Stage,Candidate)>,room:usize,mut purse:u64,timed:bool,price:impl Fn(&Act)->u64,diagnostics:Option<&crate::instrumentation::DecisionTallies>)->(Vec<Act>,Option<Action>) {
+fn choose(offered:Vec<Candidate>,room:usize,purse:u64,timed:bool,price:impl Fn(&Act)->u64)->(Vec<Act>,Option<Action>) {choose_counted(offered.into_iter().map(|candidate|(crate::instrumentation::Stage::LifeChoice,candidate)).collect(),room,purse,timed,price,|_,_|true,None)}
+fn choose_counted(mut offered:Vec<(crate::instrumentation::Stage,Candidate)>,room:usize,mut purse:u64,timed:bool,price:impl Fn(&Act)->u64,available:impl Fn(&[Act],&[Act])->bool,diagnostics:Option<&crate::instrumentation::DecisionTallies>)->(Vec<Act>,Option<Action>) {
     use crate::instrumentation::Reason as R;
     offered.sort_by_key(|(_,candidate)|std::cmp::Reverse(candidate.score));
     let (mut acts,mut action)=(Vec::new(),None);
@@ -218,6 +261,7 @@ fn choose_counted(mut offered:Vec<(crate::instrumentation::Stage,Candidate)>,roo
         let asked:u64=candidate.acts.iter().map(&price).sum();
         if acts.len()+candidate.acts.len()>room {note(stage,Err(R::ActBudget));continue;}
         if asked>purse {note(stage,Err(R::InsufficientCol));continue;}
+        if !available(&acts,&candidate.acts) {note(stage,Err(R::NoRoom));continue;}
         note(stage,Ok(()));purse-=asked;acts.extend(candidate.acts);action=action.or(candidate.action);
     }
     (acts,action)
@@ -236,7 +280,8 @@ pub(super) fn upkeep(view: &Deliberation, content: &Content, acts: &mut Vec<Act>
         .chain(apothecary::candidates(view,content).into_iter().map(|candidate|(Stage::TreatmentChoice,candidate)))
         .chain(medicine::candidates(view,content).into_iter().map(|candidate|(Stage::TreatmentChoice,candidate))).collect();
     let purse = u64::from(uncommitted_col(view)).saturating_sub(acts.iter().map(|act| cost(view, act)).sum());
-    let (added, action) = choose_counted(offered, MAX_ACTS_PER_TURN.saturating_sub(acts.len()), purse, timed, |act| cost(view, act),view.diagnostics);
+    let (added, action) = choose_counted(offered, MAX_ACTS_PER_TURN.saturating_sub(acts.len()), purse, timed, |act| cost(view, act),
+        |chosen,candidate| purchases_fit(view,content,acts.iter().chain(chosen).chain(candidate)),view.diagnostics);
     acts.extend(added);
     action
 }
@@ -355,6 +400,114 @@ mod tests {
 
     fn candidate(score: i32, acts: usize, minutes: Option<u16>) -> Candidate { Candidate { score, acts: vec![Act::Use { kind: ItemKindId(u16::try_from(score).unwrap()), grade: 1, on: None }; acts], action: minutes.map(|minutes| Action::Wait { minutes }) } }
     fn used(acts: &[Act]) -> Vec<u16> { acts.iter().map(|act| match act { Act::Use { kind, .. } => kind.0, other => panic!("not one of the test's acts: {other:?}") }).collect() }
+
+    #[test]
+    fn routine_purchases_require_room_in_the_observed_pack() {
+        let content = fixtures::shelf_content();
+        let mut scene = fixtures::Scene::new(content);
+        let actor = &mut scene.observers[0].me;
+        actor.col = 10_000;
+        actor.pack.places = 6;
+        actor.pack.used = 6;
+        let observed = scene.observation(PlayerId(0));
+        let view = crate::view::AgentView::from_observation(&observed);
+        assert!(!crate::agent::actions::routine_purchase_available(&view, &scene.content, &Act::Buy { vendor: VendorId(0), item: ItemKindId(2), qty: 1 }, &[]), "a missing remedy cannot begin a stack in a full pack");
+    }
+
+    #[test]
+    fn purchases_share_room_and_merge_only_with_the_grade_sold() {
+        let mut scene = fixtures::Scene::new(fixtures::shelf_content());
+        let actor = &mut scene.observers[0].me;
+        actor.col = 10_000;
+        actor.pack.places = 6;
+        actor.pack.used = 6;
+        actor.larder.pantry = vec![Graded { kind: ItemKindId(2), grade: a2_content::making::PLAIN, qty: 1 }];
+        let buy = |item, qty| Act::Buy { vendor: VendorId(0), item, qty };
+        let fits = |scene: &fixtures::Scene, acts: &[Act]| {
+            let observed = scene.observation(PlayerId(0));
+            purchases_fit(&crate::view::AgentView::from_observation(&observed), &scene.content, acts)
+        };
+        assert!(fits(&scene, &[buy(ItemKindId(2), 2)]), "two bandages fit beside the held plain one");
+        assert!(!fits(&scene, &[buy(ItemKindId(2), 3)]), "the fourth starts another place");
+        assert!(!fits(&scene, &[buy(ItemKindId(2), 1), buy(ItemKindId(2), 2)]), "two purchases cannot reuse the same space inside a stack");
+        scene.observers[0].me.larder.pantry[0].grade = 3;
+        assert!(!fits(&scene, &[buy(ItemKindId(2), 1)]), "a plain purchase does not merge with a fine stack");
+        scene.observers[0].me.pack.used = 5;
+        assert!(!fits(&scene, &[buy(ItemKindId(2), 1), buy(ItemKindId(3), 1)]), "two missing remedies need two places");
+        assert!(fits(&scene, &[buy(ItemKindId(0), 1)]));
+        assert!(!fits(&scene, &[buy(ItemKindId(0), 2)]), "unique weapons each need one place");
+        scene.content.apothecary.pack_places = 0;
+        scene.observers[0].me.pack = PackStatus::default();
+        assert!(fits(&scene, &[buy(ItemKindId(0), 2)]), "a pack with no capacity rule is unbounded");
+    }
+
+    #[test]
+    fn rejecting_a_purchase_leaves_the_useful_action_available() {
+        let mut scene = fixtures::Scene::new(fixtures::shelf_content());
+        scene.observers[0].me.pack.places = 6;
+        scene.observers[0].me.pack.used = 6;
+        let observed = scene.observation(PlayerId(0));
+        let view = crate::view::AgentView::from_observation(&observed);
+        let travel = Action::Travel { to: LocationId(1) };
+        let offered = vec![(crate::instrumentation::Stage::TreatmentChoice, Candidate { score: 26, acts: vec![Act::Buy { vendor: VendorId(0), item: ItemKindId(2), qty: 1 }], action: None }),
+            (crate::instrumentation::Stage::LifeChoice, Candidate { score: 20, acts: Vec::new(), action: Some(travel.clone()) })];
+        let (acts, action) = choose_counted(offered, 8, 10_000, true, |act| cost(&view, act),
+            |chosen, candidate| purchases_fit(&view, &scene.content, chosen.iter().chain(candidate)), None);
+        assert!(acts.is_empty());
+        assert_eq!(action, Some(travel));
+    }
+
+    #[test]
+    fn purchase_room_counts_bulk_conversion_and_the_towns_food_grade() {
+        let mut content = fixtures::materials_pack();
+        content.apothecary.pack_places = 6;
+        content.household.places.stock = 20;
+        content.household.places.stack = 10;
+        let table = fixtures::fixture::lay(&mut content);
+        let mut scene = fixtures::Scene::new(content);
+        let actor = &mut scene.observers[0].me;
+        actor.pack.places = 6;
+        actor.pack.used = 6;
+        actor.making.stocks[a2_base::Stock::Metal.index()] = 16;
+        actor.larder.pantry = vec![Graded { kind: table.chowder, grade: 3, qty: 9 }];
+        let fits = |scene: &fixtures::Scene, acts: &[Act]| {
+            let observed = scene.observation(PlayerId(0));
+            purchases_fit(&crate::view::AgentView::from_observation(&observed), &scene.content, acts)
+        };
+        let iron = Act::Buy { vendor: VendorId(0), item: fixtures::IRON, qty: 1 };
+        assert!(fits(&scene, std::slice::from_ref(&iron)), "one iron item becomes four units of the held metal stock");
+        assert!(!fits(&scene, &[iron.clone(), iron]), "two iron purchases cross the twenty-unit stock boundary");
+        assert!(!fits(&scene, &[Act::BuyStock { vendor: VendorId(0), stock: a2_base::Stock::Metal, amount: 5 }]));
+        let chowder = Act::Buy { vendor: table.tavern, item: table.chowder, qty: 1 };
+        assert!(fits(&scene, std::slice::from_ref(&chowder)), "the house dish is sold at the town's house grade");
+        scene.observers[0].me.larder.pantry[0].grade = 2;
+        assert!(!fits(&scene, &[chowder]), "the house grade does not merge into a plain meal stack");
+    }
+
+    #[test]
+    fn a_full_pack_cannot_bind_a_purchase_ahead_of_a_viable_journey() {
+        let mut content = pack();
+        content.apothecary.pack_places = 6;
+        content.household.places.stack = 10;
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "Paper".into(), kind: ItemKind::Page, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 1, sell_price: 0, weapon_type: None });
+        content.verbs.push(a2_content::VerbDef { id: VerbId(2), name: "buy".into(), kind: a2_content::VerbKind::Act, resolver: "buy".into(), describe: String::new(), min_minutes: 0, max_minutes: 0, fatigue_per_hour: 0, learns: Vec::new(), chronicles: Vec::new() });
+        let mut journey = content.methods[0].clone();
+        journey.id = MethodId(1);
+        content.methods[0].steps = vec![a2_content::StepDef { operator: a2_content::StepOperator::Verb(VerbId(2)), selector: None, argument: Some("page".into()), until: None }];
+        content.methods.push(journey);
+        content.goals[0].methods = vec![MethodId(0), MethodId(1)];
+        let mut actor = view();
+        actor.me.pack.places = 6;
+        actor.me.pack.used = 6;
+        actor.here.vendors = vec![VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: ItemKindId(0), buy_price: 1, sell_price: 0 }], buyback: Vec::new(), services: Vec::new() }];
+        actor.me.pack.used = 0;
+        actor.mind = crate::agent::fixtures::review(&actor, &content);
+        assert_eq!(actor.mind.intention.as_ref().expect("the purchase initially fits").method, MethodId(0));
+        actor.me.pack.used = 6;
+        actor.mind = crate::agent::fixtures::review(&actor, &content);
+        assert_eq!(actor.mind.intention.as_ref().expect("the journey remains viable").method, MethodId(1));
+        assert_eq!(crate::agent::fixtures::decide(&actor, &content).action, Action::Travel { to: LocationId(1) });
+    }
 
     #[test]
     fn everything_in_passing_is_done_most_pressing_first_and_one_thing_that_takes_time() {

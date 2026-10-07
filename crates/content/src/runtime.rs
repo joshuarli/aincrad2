@@ -42,7 +42,7 @@ names!(FactName {
     PlayerSkill => "player-skill",
     QuestAvailable => "quest-available",
     RaidMeeting => "raid-meeting",
-    RaidOrganizer => "raid-organizer",
+    RaidMeetingLocation => "raid-meeting-location",
     Reputation => "reputation",
     Deed => "deed", Luck => "luck",
     Route => "route",
@@ -425,7 +425,7 @@ names!(Truth {
     PlayerSkill => "player-skill",
     QuestAvailable => "quest-available",
     RaidMeeting => "raid-meeting",
-    RaidOrganizer => "raid-organizer",
+    RaidMeetingLocation => "raid-meeting-location",
     Route => "route",
     StockPrice => "stock-price",
     TrapSet => "trap-set",
@@ -641,6 +641,19 @@ impl RuntimeRefs {
     pub fn boss_order(&self) -> &[BossId] { &self.boss_order }
 }
 impl Content {
+    // Each caller has its own time and location tuple. Their types must agree
+    // with the resolver before any authored pack can be used by controllers.
+    fn validate_raid_fact_shapes(&self) -> Result<(),String> {
+        for (name,value,truth) in [(FactName::RaidMeeting,crate::FactType::Time,Truth::RaidMeeting),(FactName::RaidMeetingLocation,crate::FactType::Location,Truth::RaidMeetingLocation)] {
+            let id=self.runtime.fact(name).ok_or_else(||format!("missing runtime fact {}",name.name()))?;
+            let fact=&self.facts[id.index()];
+            if fact.args!=[crate::FactType::Boss,crate::FactType::Player]||fact.value!=value||self.runtime.truth(id)!=Some(truth) {
+                return Err(format!("runtime fact {} requires boss/player arguments, {value:?} value and {} truth",name.name(),truth.name()));
+            }
+        }
+        Ok(())
+    }
+
     /// Rebuild after constructing or deliberately editing a pack. Missing named
     /// definitions remain explicit for small fixtures; executable names must exist.
     pub fn resolve_runtime(&mut self) -> Result<(), String> {
@@ -831,7 +844,8 @@ impl Content {
             if self.runtime.fact(FactName::MomentPlace).is_none()||!self.chance_rules.iter().any(|row|row.kind==crate::DrawKind::Moment) {return Err("moments need a place fact and a moment chance rule".into());}
         }
         if self.runtime.commitment(CommitmentName::RaidSignUp).is_none() { return Err("missing runtime commitment raid-sign-up".into()); }
-        for name in &[FactName::BossPattern, FactName::BossStrength, FactName::LocationExists, FactName::MarketPrice, FactName::MonsterTechnique, FactName::PlayerSkill, FactName::QuestAvailable, FactName::RaidMeeting, FactName::RaidOrganizer, FactName::Reputation, FactName::Route, FactName::VendorPrice, FactName::ZoneDanger, FactName::ZoneMaterial] { if self.runtime.fact(*name).is_none() { return Err(format!("missing runtime fact {}", name.name())); } }
+        for name in &[FactName::BossPattern, FactName::BossStrength, FactName::LocationExists, FactName::MarketPrice, FactName::MonsterTechnique, FactName::PlayerSkill, FactName::QuestAvailable, FactName::RaidMeeting, FactName::RaidMeetingLocation, FactName::Reputation, FactName::Route, FactName::VendorPrice, FactName::ZoneDanger, FactName::ZoneMaterial] { if self.runtime.fact(*name).is_none() { return Err(format!("missing runtime fact {}", name.name())); } }
+        self.validate_raid_fact_shapes()?;
         for name in &[ChronicleName::Abandoned, ChronicleName::BossAttempt, ChronicleName::BossCleared, ChronicleName::BossRetreat, ChronicleName::BossSurprise, ChronicleName::Buy, ChronicleName::CareerChange, ChronicleName::ClearMissed, ChronicleName::CommitmentBroken, ChronicleName::CommitmentKept, ChronicleName::CommitmentProposed, ChronicleName::CommitmentRefused, ChronicleName::CommitmentVoid, ChronicleName::CommitmentWithdrawn, ChronicleName::Convalesced, ChronicleName::Conversation, ChronicleName::Death, ChronicleName::Discovery, ChronicleName::Explore, ChronicleName::FactLearned, ChronicleName::FactSold, ChronicleName::FairTrade, ChronicleName::Flight, ChronicleName::FriendAdded, ChronicleName::FriendlyFire, ChronicleName::GoalAbandoned, ChronicleName::GoalAchieved, ChronicleName::GoalAdopted, ChronicleName::GuideCopied, ChronicleName::GuideRead, ChronicleName::GuideSold, ChronicleName::GuideWritten, ChronicleName::Hunt, ChronicleName::HuntEpisode, ChronicleName::IntentionChange, ChronicleName::ItemTransferred, ChronicleName::LastAttack, ChronicleName::LastingInjury, ChronicleName::Lie, ChronicleName::LootAfterDeath, ChronicleName::LootClaim, ChronicleName::Mercy, ChronicleName::MisinformationAttributionUnknown, ChronicleName::MisinformationHarm, ChronicleName::Misinformed, ChronicleName::NearDeath, ChronicleName::NpcUpgrade, ChronicleName::PartyFormed, ChronicleName::PartyHunt, ChronicleName::PartyLeft, ChronicleName::ProstheticLost, ChronicleName::ProstheticMade, ChronicleName::QuestCompleted, ChronicleName::QuestTaken, ChronicleName::RaidAnnounced, ChronicleName::RaidFormed, ChronicleName::RaidLeft, ChronicleName::Repair, ChronicleName::Rest, ChronicleName::Retreated, ChronicleName::RunEnded, ChronicleName::Saved, ChronicleName::Sell, ChronicleName::StoryletOffer, ChronicleName::Surrender, ChronicleName::TraitDrift, ChronicleName::Travel, ChronicleName::TravelArrived, ChronicleName::Treated, ChronicleName::Upgrade, ChronicleName::WealthLoss, ChronicleName::WrongBeliefUse, ChronicleName::BatchLaid, ChronicleName::BatchOpened, ChronicleName::MadeRare, ChronicleName::MadeToOrder, ChronicleName::Masterwork, ChronicleName::RecipeFirst, ChronicleName::RecipeWorkedOut, ChronicleName::TakenApart, ChronicleName::FinestYet,
             ChronicleName::FeastAlone, ChronicleName::FeastKept, ChronicleName::Grief, ChronicleName::LifestyleEarned, ChronicleName::LifestyleLost, ChronicleName::NerveBroken, ChronicleName::NerveMended, ChronicleName::OutingBroken, ChronicleName::OutingKept, ChronicleName::Spar, ChronicleName::VistaFound] { if self.runtime.chronicle(*name).is_none() { return Err(format!("missing runtime chronicle {}", name.name())); } }
         for name in &[CurveName::FriendshipEligibility, CurveName::GossipStakeByRelevance, CurveName::GossipWorthByPrice, CurveName::PolicyPotionByBoldness, CurveName::PolicyRetreatByBoldness, CurveName::PolicyShareByGreed, CurveName::PolicyTalkBySociability, CurveName::ProposalCommercialByGreed, CurveName::ProposalExchangeSurplus, CurveName::RiskLevelsByBoldness, CurveName::TrustFactor, CurveName::UncertaintyDangerByTravelMinutes, CurveName::CraftPracticeByTier, CurveName::CraftTrainingCeilingByTier] { if self.runtime.curve(*name).is_none() { return Err(format!("missing runtime curve {}", name.name())); } }
@@ -879,6 +893,21 @@ mod tests {
         FactKindDef { id: FactKindId(0), name: name.into(), args: vec![FactType::Player], value: FactType::Bool,
             secrecy: Permille::ZERO, news: Permille::ZERO, decay_per_day: 0, price: 0, lie_allowed: false,
             truth: truth.map(str::to_owned), track: false, floor: 0, cap: 1 }
+    }
+
+    #[test]
+    fn raid_fact_shapes_reject_old_keys_wrong_values_and_wrong_truth() {
+        let mut content=Content::empty("raid-facts");
+        for (id,name,value) in [(0,"raid-meeting",crate::FactType::Time),(1,"raid-meeting-location",crate::FactType::Location)] {
+            let mut definition=fact(name,Some(name));definition.id=FactKindId(id);definition.args=vec![crate::FactType::Boss,crate::FactType::Player];definition.value=value;content.facts.push(definition);
+        }
+        content.resolve_runtime().unwrap();assert_eq!(content.validate_raid_fact_shapes(),Ok(()));
+        let valid=content.clone();
+        for index in 0..2 {
+            content=valid.clone();content.facts[index].args=vec![crate::FactType::Boss,crate::FactType::Location];content.resolve_runtime().unwrap();assert!(content.validate_raid_fact_shapes().unwrap_err().contains("requires boss/player"));
+            content=valid.clone();content.facts[index].value=crate::FactType::Moment;content.resolve_runtime().unwrap();assert!(content.validate_raid_fact_shapes().is_err());
+            content=valid.clone();content.facts[index].truth=Some("boss-strength".into());content.resolve_runtime().unwrap();assert!(content.validate_raid_fact_shapes().is_err());
+        }
     }
 
     #[test]

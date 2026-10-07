@@ -4,8 +4,9 @@ Use this loop to find a balance problem, change its cause and judge the tradeoff
 The [tooling design](TUNING-DESIGN.md) defines the detailed plan; the
 [reference](tuning/reference.md) holds knob locations, units and recorded evidence.
 Current implementation changes and outstanding checks are in [BALANCE.md](BALANCE.md).
-The [canonical diagnostic matrix](tuning/campaign-probe-2026-10-07.md) records the
-latest measured candidates; none is adopted.
+The [initial diagnostic matrix](tuning/campaign-probe-2026-10-07.md) and
+[active calibration](tuning/campaign-calibration-2026-10-07.md) record the measured
+candidates and subsequent mechanical fixes; no learning or combat candidate is adopted.
 
 ## 1. Fix the campaign contract
 

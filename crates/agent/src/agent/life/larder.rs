@@ -256,6 +256,33 @@ mod tests {
     }
 
     #[test]
+    fn recovery_and_mandatory_nerve_responses_include_passing_meals_once() {
+        use crate::agent::fixtures::{decide, infirmary, hurt};
+        let mut content = infirmary();
+        let table = fixture::lay(&mut content);
+        let mut actor = view();
+        actor.me.hp = 10;
+        actor.me.fatigue = content.tuning.emergency_fatigue;
+        actor.me.injuries = vec![hurt(2, Some("deep-cut"), false, true)];
+        actor.me.larder.pantry = vec![kept(table.bread, 2, 3)];
+        let turn = decide(&actor, &content);
+        assert_eq!(turn.action, Action::RestToHeal { hours: 6 });
+        assert_eq!(turn.acts.iter().filter(|act| matches!(act, Act::Consume { kind, .. } if *kind == table.bread)).count(), 1);
+        actor.me.nerve.collapse_until = Some(actor.time.day + 7);
+        let turn = decide(&actor, &content);
+        assert_eq!(turn.action, Action::Rest { hours: 6 });
+        assert_eq!(turn.acts.iter().filter(|act| matches!(act, Act::Consume { kind, .. } if *kind == table.bread)).count(), 1);
+        actor.me.nerve.collapse_until = None;
+        actor.me.hp = actor.me.hp_max;
+        actor.me.fatigue = 0;
+        actor.me.injuries = vec![hurt(2, Some("fracture"), true, false)];
+        content.medicine.quality_step = 1;
+        let turn = decide(&actor, &content);
+        assert!(matches!(turn.action, Action::Treat { .. }));
+        assert_eq!(turn.acts.iter().filter(|act| matches!(act, Act::Consume { kind, .. } if *kind == table.bread)).count(), 1);
+    }
+
+    #[test]
     fn whoever_has_nothing_in_them_eats_the_best_they_can_sensibly_afford_and_buys_for_the_road() {
         let (content, table) = laid();
         // A twentieth of a hundred col buys the bread, and two more of it are kept by.

@@ -12,8 +12,8 @@ pub struct LedgerLine {pub minute:u32,pub cause:Option<StressCauseId>,pub change
 #[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
 pub struct MarkGrade {pub entry:NerveEntryId,pub grade:u8,pub day:u32,pub cause:StressCauseId}
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
-pub struct Course {pub armed:u8,pub highest:u8,pub breaks:[u16;5],pub holds:[u16;5],pub recent:Vec<LedgerLine>,pub marks:Vec<MarkGrade>,pub reprieve_until:SimTime,pub poor_sleep_until:u32,pub unfed_until:u32,pub next_grade_loss:bool,pub drink_return:u16,pub bathed_day:Option<u32>,pub confided_day:Option<u32>,pub light_until:SimTime,pub dungeon_minutes:u16,pub collapse_until:u32,pub wandering_until:u32,pub ignored_by:Option<PlayerId>,pub asked_turnback:bool,pub light_from:SimTime,pub fire_until:SimTime}
-impl Default for Course {fn default()->Self {Self {armed:31,highest:0,breaks:[0;5],holds:[0;5],recent:Vec::new(),marks:Vec::new(),reprieve_until:SimTime(0),poor_sleep_until:0,unfed_until:0,next_grade_loss:false,drink_return:0,bathed_day:None,confided_day:None,light_until:SimTime(0),dungeon_minutes:0,collapse_until:0,wandering_until:0,ignored_by:None,asked_turnback:false,light_from:SimTime(0),fire_until:SimTime(0)}}}
+pub struct Course {pub armed:u8,pub highest:u8,pub breaks:[u16;5],pub holds:[u16;5],pub recent:Vec<LedgerLine>,pub marks:Vec<MarkGrade>,pub reprieve_until:SimTime,pub poor_sleep_until:u32,pub no_rest_until:SimTime,pub unfed_until:u32,pub next_grade_loss:bool,pub drink_return:u16,pub bathed_day:Option<u32>,pub confided_day:Option<u32>,pub light_until:SimTime,pub dungeon_minutes:u16,pub collapse_until:u32,pub wandering_until:u32,pub ignored_by:Option<PlayerId>,pub asked_turnback:bool,pub light_from:SimTime,pub fire_until:SimTime}
+impl Default for Course {fn default()->Self {Self {armed:31,highest:0,breaks:[0;5],holds:[0;5],recent:Vec::new(),marks:Vec::new(),reprieve_until:SimTime(0),poor_sleep_until:0,no_rest_until:SimTime::ZERO,unfed_until:0,next_grade_loss:false,drink_return:0,bathed_day:None,confided_day:None,light_until:SimTime(0),dungeon_minutes:0,collapse_until:0,wandering_until:0,ignored_by:None,asked_turnback:false,light_from:SimTime(0),fire_until:SimTime(0)}}}
 impl World {
     pub fn nerve_threshold(&self,id:PlayerId,level:usize)->u16 {let base=i32::from(self.content.nerve.levels[level].at);u16::try_from(self.stat(id,Stat::Steadiness,base).clamp(1,100)).expect("threshold fits")}
     pub fn nerve_level(&self,id:PlayerId)->u8 {(0..self.content.nerve.levels.len()).rev().find(|&level|self.players[id.index()].nerve.stress>=self.nerve_threshold(id,level)).map_or(0,|level|level as u8+1)}
@@ -78,7 +78,13 @@ impl World {
         match row.effect {
             NerveEffect::Hold=>{},
             NerveEffect::Strike=>unreachable!("player attacks require a violence resolver"),
-            NerveEffect::BadNight|NerveEffect::Dreams=>self.players[id.index()].nerve.course.poor_sleep_until=until,
+            NerveEffect::BadNight=>{
+                let wake=u32::from(self.content.leisure.day.wake);
+                let minute=self.time.minute_of_day();
+                let minutes=if minute<wake {wake-minute} else {a2_base::time::MINUTES_PER_DAY-minute+wake};
+                self.players[id.index()].nerve.course.no_rest_until=SimTime(self.time.0.checked_add(minutes).expect("bad night expiry fits"));
+            },
+            NerveEffect::Dreams=>self.players[id.index()].nerve.course.poor_sleep_until=until,
             NerveEffect::OffFood=>self.players[id.index()].nerve.course.unfed_until=until,
             NerveEffect::ShakingHand=>self.players[id.index()].nerve.course.next_grade_loss=true,
             NerveEffect::Snap|NerveEffect::Quarrel|NerveEffect::Accuse|NerveEffect::Cling=>{
@@ -143,10 +149,20 @@ impl World {
 }
 
 impl World {
+    // Only the affected authored night blocks recovery. Naps and the hours after
+    // morning still count, including those in an episode that crosses dawn.
+    pub(crate) fn blocked_rest_minutes(&self,id:PlayerId,minutes:u32)->u32 {
+        let until=self.players[id.index()].nerve.course.no_rest_until.0;
+        let day=&self.content.leisure.day;
+        let (wake,night)=(u32::from(day.wake),u32::from(day.night_from));
+        let length=if wake>=night {wake-night} else {a2_base::time::MINUTES_PER_DAY-night+wake};
+        self.time.0.min(until).saturating_sub(self.time.0.saturating_sub(minutes).max(until.saturating_sub(length)))
+    }
+
     pub(crate) fn observe_nerve(&self,id:PlayerId)->a2_protocol::NerveStatus {
         let course=&self.players[id.index()].nerve.course;
         let marks=self.players[id.index()].nerve.leisure.lifestyle.iter().filter(|(kind,_)|course.marks.iter().any(|mark|self.content.nerve_entries[mark.entry.index()].mark==*kind)).map(|&(kind,level)|a2_protocol::SheetTrait {kind,level}).collect();
-        a2_protocol::NerveStatus {poor_sleep_until:(course.poor_sleep_until>self.time.day()).then_some(course.poor_sleep_until),unfed_until:(course.unfed_until>self.time.day()).then_some(course.unfed_until),asked_turnback:course.asked_turnback,level:self.nerve_level(id),highest:course.highest,armed:course.armed,breaks:course.breaks,holds:course.holds,marks,light_until:(course.light_until>self.time).then_some(course.light_until),confided_day:course.confided_day,collapse_until:(course.collapse_until>self.time.day()).then_some(course.collapse_until),wandering_until:(course.wandering_until>self.time.day()).then_some(course.wandering_until)}
+        a2_protocol::NerveStatus {poor_sleep_until:(course.poor_sleep_until>self.time.day()).then_some(course.poor_sleep_until),no_rest_until:(course.no_rest_until>self.time).then_some(course.no_rest_until),unfed_until:(course.unfed_until>self.time.day()).then_some(course.unfed_until),asked_turnback:course.asked_turnback,level:self.nerve_level(id),highest:course.highest,armed:course.armed,breaks:course.breaks,holds:course.holds,marks,light_until:(course.light_until>self.time).then_some(course.light_until),confided_day:course.confided_day,collapse_until:(course.collapse_until>self.time.day()).then_some(course.collapse_until),wandering_until:(course.wandering_until>self.time.day()).then_some(course.wandering_until)}
     }
 }
 
@@ -220,6 +236,48 @@ mod tests {
     fn cross(world:&mut World,amount:i64) {world.strain_by(P,cause(world),amount);}
     fn friendly(world:&mut World) {
         for (from,to) in [(P,Q),(Q,P)] {world.players[from.index()].relations.push(Relationship {to,familiarity:Permille::ONE,trust:Signed::new(700),affinity:Signed::new(700),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});}
+    }
+    #[test]
+    fn bad_night_ends_at_the_next_authored_morning_without_changing_dreams() {
+        let mut world=world(true);
+        world.queue.clear();
+        let row=world.content.nerve_entries.iter().find(|row|row.effect==NerveEffect::BadNight).unwrap().clone();
+        world.players[P.index()].nerve.course.poor_sleep_until=11;
+        let wake=u32::from(world.content.leisure.day.wake);
+        let first_morning=a2_base::time::MINUTES_PER_DAY-a2_base::time::T0_MINUTE_OF_DAY+wake;
+        for (at,until) in [(SimTime::ZERO,first_morning),(SimTime(first_morning-1),first_morning),(SimTime(first_morning),first_morning+a2_base::time::MINUTES_PER_DAY)] {
+            world.time=at;
+            let source=cause(&world);
+            let event=world.record(Receipt::Broke {who:P,entry:row.id,strain:source},world.players[P.index()].body.location);
+            world.nerve_outcome(P,&row,event);
+            assert_eq!(world.players[P.index()].nerve.course.no_rest_until,SimTime(until));
+            assert_eq!(world.observe_nerve(P).no_rest_until,Some(SimTime(until)));
+            assert_eq!(world.players[P.index()].nerve.course.poor_sleep_until,11);
+        }
+        let restored=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();
+        assert_eq!(restored.observe_nerve(P),world.observe_nerve(P));
+        assert_eq!(restored.hash(),world.hash());
+        let mut previous=world.snapshot();previous[4..8].copy_from_slice(&39u32.to_le_bytes());
+        assert!(World::restore(&world.content,&world.battle,&previous).unwrap_err().contains("snapshot format 39, expected 40"));
+        world.time=world.players[P.index()].nerve.course.no_rest_until;
+        assert_eq!(world.observe_nerve(P).no_rest_until,None);
+    }
+
+    #[test]
+    fn dreams_and_a_bad_night_leave_poor_sleep_without_zeroing_all_day_recovery() {
+        for effect in [NerveEffect::Dreams,NerveEffect::BadNight] {
+            let mut world=world(true);
+            let row=world.content.nerve_entries.iter().find(|row|row.effect==effect).unwrap().clone();
+            let source=cause(&world);
+            let event=world.record(Receipt::Broke {who:P,entry:row.id,strain:source},world.players[P.index()].body.location);
+            world.nerve_outcome(P,&row,event);
+            let wake=u32::from(world.content.leisure.day.wake);
+            world.time=SimTime(a2_base::time::MINUTES_PER_DAY-a2_base::time::T0_MINUTE_OF_DAY+wake);
+            world.take_beds(&[P]).unwrap();
+            world.slept(&[P],u32::from(world.content.household.night_minutes));
+            let badly=world.content.household.slept_badly.unwrap();
+            assert!(world.players[P.index()].conditions.iter().any(|held|held.kind==badly));
+        }
     }
     #[test]
     fn tuning_trace_records_authored_skill_loss_and_relearning_from_zero() {
@@ -401,6 +459,33 @@ mod tests {
         assert!(world.chronicle.iter().any(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::GroupLeft)&&event.actors==[P]&&event.second==Some(a2_protocol::GroupLeaveReason::Fear as i32)));
         world.validate_groups().unwrap();world.ledger.validate(&world.ledger_holdings()).unwrap();world.validate_invariants().unwrap();
         let restored=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();assert_eq!(restored.hash(),world.hash());
+    }
+    #[test]
+    fn collapse_precedes_overlapping_wandering_until_it_expires() {
+        let mut world=world(false);
+        let collapsed=world.content.nerve_entries.iter().find(|row|row.effect==NerveEffect::Collapse).unwrap().clone();
+        let wandered=world.content.nerve_entries.iter().find(|row|row.effect==NerveEffect::Wander).unwrap().clone();
+        let source=cause(&world);
+        let event=world.record(Receipt::Broke {who:P,entry:collapsed.id,strain:source},world.players[P.index()].body.location);
+        world.nerve_outcome(P,&collapsed,event);
+        let collapse_until=world.players[P.index()].nerve.course.collapse_until;
+        world.time=SimTime((collapse_until-1)*a2_base::time::MINUTES_PER_DAY-a2_base::time::T0_MINUTE_OF_DAY);
+        assert!(world.nerve_eligible(P,&wandered));
+        let event=world.record(Receipt::Broke {who:P,entry:wandered.id,strain:source},world.players[P.index()].body.location);
+        world.nerve_outcome(P,&wandered,event);
+        assert!(world.players[P.index()].nerve.course.wandering_until>collapse_until);
+        let to=world.content.edges.iter().filter(|edge|!edge.hidden&&world.edge_open(edge)).find_map(|edge|{
+            let here=world.players[P.index()].body.location;
+            let to=if edge.from==here {edge.to} else if edge.to==here {edge.from} else {return None;};
+            (!world.content.locations[to.index()].safe).then_some(to)
+        }).unwrap();
+        let turn=|action|Turn {acts:Vec::new(),action};
+        assert_eq!(world.apply(P,turn(Action::Travel {to})).action_failure,Some(a2_protocol::Failure::NotAllowedHere));
+        assert_eq!(world.apply(P,turn(Action::Rest {hours:1})).action_failure,None);
+        world.players[P.index()].activity=None;
+        world.time=SimTime(collapse_until*a2_base::time::MINUTES_PER_DAY-a2_base::time::T0_MINUTE_OF_DAY);
+        assert_eq!(world.apply(P,turn(Action::Rest {hours:1})).action_failure,Some(a2_protocol::Failure::NotAllowedHere));
+        assert_eq!(world.apply(P,turn(Action::Travel {to})).action_failure,None);
     }
     #[test]
     fn held_nerve_is_witnessed_as_a_deed_and_karma_leans_the_hold_draw() {

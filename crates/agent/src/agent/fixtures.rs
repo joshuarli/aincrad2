@@ -162,8 +162,8 @@ pub(super) fn raid_planning_fixture() -> (Content, Observation) {
     let mut content = pack();
     content.goals[0].complete = "ongoing".into();
     content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:8,raid_min_size:0 });
-    for (id, name) in [(3, "raid-meeting"), (4, "raid-organizer")] {
-        content.facts.push(FactKindDef { id: FactKindId(id), name: name.into(), args: vec![], value: FactType::Level, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
+    for (id, name, value) in [(3, "raid-meeting", FactType::Time), (4, "raid-meeting-location", FactType::Location)] {
+        content.facts.push(FactKindDef { id: FactKindId(id), name: name.into(), args: vec![FactType::Boss, FactType::Player], value, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
     }
     for (id, name) in [(2, "announce-raid"), (3, "propose")] {
         content.verbs.push(VerbDef { id: VerbId(id), name: name.into(), kind: VerbKind::Act, resolver: name.into(), describe: name.into(), min_minutes: 0, max_minutes: 0, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
@@ -175,8 +175,8 @@ pub(super) fn raid_planning_fixture() -> (Content, Observation) {
     let mut actor = view();
     actor.me.level = 8;
     actor.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
-    for (kind, value) in [(3, 120), (4, 1)] {
-        actor.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(kind), a: 0, b: 0 }, value, ..zone_belief(0, 0) });
+    for (kind, value) in [(3, 120), (4, 0)] {
+        actor.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(kind), a: 0, b: 1 }, value, ..zone_belief(0, 0) });
     }
     (content, actor)
 }

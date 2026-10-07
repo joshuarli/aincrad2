@@ -54,6 +54,31 @@ pub(super) fn planned_combat_recovery_needed(view: &Deliberation, content: &Cont
 
 pub(super) fn emergency(view: &Deliberation, content: &Content) -> bool { health_emergency(view, content) }
 
+// A break constrains legal work before health, promises or leisure can choose it.
+// Collapse prevents walking even when an overlapping wandering course remains active.
+pub(super) fn mandatory_nerve_response(view: &Deliberation, content: &Content, acts: &mut Vec<Act>) -> Option<Action> {
+    let place = &content.locations[view.me.location.index()];
+    let wait = Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) };
+    let action = if view.me.nerve.collapse_until.is_some() {
+        let dungeon = place.kind == a2_content::LocationKind::Labyrinth
+            || content.level(place.id).is_some()
+            || content.bosses.iter().any(|boss| boss.location == place.id && !boss.field);
+        if dungeon || place.safe && view.here.inn.as_ref().is_some_and(|quote| fund_inn(view, content, acts, quote.fee)) {
+            let hours = u8::try_from(mul_div(i64::from(content.tuning.max_episode_minutes), 1, i64::from(MINUTES_PER_HOUR))).expect("rest hours fit").clamp(1, 6);
+            Action::Rest { hours }
+        } else { wait }
+    } else if view.me.nerve.wandering_until.is_some() {
+        if place.safe {
+            view.here.routes.iter().map(|way| way.to)
+                .filter(|to| !content.is_retired(*to) && !content.locations[to.index()].safe)
+                .filter(|to| route(view, content, *to).is_some_and(|(first, _)| first == *to))
+                .min().map_or(wait, |to| Action::Travel { to })
+        } else { wait }
+    } else { return None; };
+    if group_follower(view) && !matches!(action, Action::Wait { .. }) && !acts.contains(&Act::LeaveParty) { acts.push(Act::LeaveParty); }
+    Some(action)
+}
+
 pub(super) fn quest_ready(view: &AgentView<'_>, content: &Content, quest: &QuestStatus) -> bool {
     bill_short(view, content, &[(quest.needs.kind, quest.needs.qty)]).is_empty()
 }
@@ -103,7 +128,7 @@ pub(super) fn next_action(view: &Deliberation, content: &Content, acts: &mut Vec
             BoundStep::Act(Act::Propose { to, proposal, .. }) if applied_proposal(view, *to, proposal).is_some() => {},
             BoundStep::Act(Act::AnnounceRaid { boss, at, window }) if applied_raid_announcement(view, *boss, *at, window) => {},
             BoundStep::Act(act) => {
-                if !routine_purchase_available(view, act, acts) { return None; }
+                if !routine_purchase_available(view, content, act, acts) { return None; }
                 acts.push(act.clone());
             },
             BoundStep::Pending { .. } => return None,
@@ -111,14 +136,17 @@ pub(super) fn next_action(view: &Deliberation, content: &Content, acts: &mut Vec
             BoundStep::Action(Action::Travel { to }) => {
                 if *to != view.me.location { return route(view, content, *to).map(|(to, _)| Action::Travel { to }); }
             }
-            BoundStep::Action(Action::Hunt { .. }) | BoundStep::Repeat { action: Action::Hunt { .. }, .. } => {
+            // Recovery can move someone after their planned travel. Resume field
+            // work at that destination rather than trying it where they recovered.
+            BoundStep::Action(action) | BoundStep::Repeat { action, .. }
+                if matches!(action, Action::Hunt { .. } | Action::Explore | Action::Forage { .. } | Action::Fish { .. }) => {
                 let index = usize::from(intention.step) + offset;
                 if let Some(destination) = intention.steps.iter().take(index).rev().find_map(|step| match step {
                     BoundStep::Action(Action::Travel { to }) => Some(*to), _ => None,
                 }) && destination != view.me.location {
                     return route(view, content, destination).map(|(to, _)| Action::Travel { to });
                 }
-                return Some(Action::Hunt { hours: hunt_hours(view, content) });
+                return Some(if matches!(action, Action::Hunt { .. }) { Action::Hunt { hours: hunt_hours(view, content) } } else { action.clone() });
             },
             BoundStep::Action(Action::HangOut { .. }) | BoundStep::Repeat { action: Action::HangOut { .. }, .. } => return tavern_attendance(view, content).map(|(_, action)| action),
             BoundStep::Action(action) | BoundStep::Repeat { action, .. } => return Some(action.clone()),
@@ -404,10 +432,10 @@ pub(super) fn quoted_purchase_cost(view: &AgentView<'_>, act: &Act) -> Option<u6
     }
 }
 
-pub(super) fn routine_purchase_available(view: &AgentView<'_>, act: &Act, planned: &[Act]) -> bool {
+pub(super) fn routine_purchase_available(view: &AgentView<'_>, content: &Content, act: &Act, planned: &[Act]) -> bool {
     let Some(required) = quoted_purchase_cost(view, act) else { return false; };
     let Some(spent) = planned.iter().map(|act| quoted_purchase_cost(view, act)).try_fold(0u64, |total, cost| cost.map(|cost| total + cost)) else { return false; };
-    required + spent <= u64::from(uncommitted_col(view))
+    required + spent <= u64::from(uncommitted_col(view)) && super::life::purchases_fit(view, content, planned.iter().chain(std::iter::once(act)))
 }
 
 /// How many of a carried kind are spoken for: by the person's own next tempering, or by
@@ -565,6 +593,26 @@ pub(super) fn replace_weapon(view: &Deliberation, content: &Content, acts: &mut 
         let remaining = commission.window.as_ref().map_or(u32::from(content.tuning.max_episode_minutes), |window| window.end.0.saturating_sub(now(view).0));
         return Some(Action::Wait { minutes: u16::try_from(remaining.clamp(1, u32::from(content.tuning.max_episode_minutes))).expect("bounded weapon return wait") });
     }
+    // A broken owned blade can be restored without consuming another pack place.
+    // Repair its full attack value, keeping upgrades rather than buying a plain copy.
+    let own = own_weapon_type(view, content);
+    if content.locations[view.me.location.index()].safe {
+        let smithing = skill_id(content, SkillName::Smithing).is_some_and(|skill| view.me.skills.iter().any(|held| held.skill == skill));
+        let repairable = view.me.inventory.iter().filter(|held| held.item.is_some() && held.durability == 0
+            && !content.is_retired(held.kind) && content.items[held.kind.index()].kind == ItemKind::Weapon && content.items[held.kind.index()].durability > 0)
+            .filter_map(|held| {
+                let item = held.item.expect("unique owned weapon");
+                let vendor = view.here.vendors.iter().filter(|vendor| vendor.services.iter().any(|quote| matches!(quote,NpcServiceQuote::Repair {item:quoted,fee} if *quoted == item && *fee <= uncommitted_col(view)))).map(|vendor| vendor.vendor).min();
+                (smithing || vendor.is_some()).then_some((held, vendor))
+            }).min_by_key(|(held, _)| (std::cmp::Reverse(weapon_rank(content, own, held.kind, held.plus, content.items[held.kind.index()].durability)), held.item));
+        if let Some((held, vendor)) = repairable {
+            let item = held.item.expect("unique owned weapon");
+            if smithing { return Some(Action::Repair {item}); }
+            acts.push(Act::NpcService {vendor:vendor.expect("quoted repair"),service:NpcService::Repair,item});
+            acts.push(Act::Equip {item});
+            return Some(Action::Wait {minutes:content.tuning.max_episode_minutes.max(1)});
+        }
+    }
     let spent = acts.iter().filter_map(|act| if let Act::Buy { vendor, item, qty } = act {
         view.here.vendors.iter().find(|quote| quote.vendor == *vendor)?.stock.iter().find(|quote| quote.kind == *item)
             .map(|quote| u64::from(quote.buy_price) * u64::from(*qty))
@@ -572,7 +620,8 @@ pub(super) fn replace_weapon(view: &Deliberation, content: &Content, acts: &mut 
     let affordable = u64::from(uncommitted_col(view)).saturating_sub(spent);
     let own = own_weapon_type(view, content);
     let local = view.here.vendors.iter().flat_map(|vendor| vendor.stock.iter().map(move |quote| (vendor.vendor, quote)))
-        .filter(|(_, quote)| content.items[quote.kind.index()].kind == ItemKind::Weapon && u64::from(quote.buy_price) <= affordable)
+        .filter(|(vendor, quote)| content.items[quote.kind.index()].kind == ItemKind::Weapon && u64::from(quote.buy_price) <= affordable
+            && super::life::purchases_fit(view, content, acts.iter().chain(std::iter::once(&Act::Buy {vendor:*vendor,item:quote.kind,qty:1}))))
         .min_by_key(|(vendor, quote)| (content.items[quote.kind.index()].weapon_type != own, quote.buy_price, quote.kind, *vendor));
     let action = if let Some((vendor, quote)) = local {
         acts.push(Act::Buy { vendor, item: quote.kind, qty: 1 });
@@ -594,7 +643,7 @@ pub(super) fn replace_weapon(view: &Deliberation, content: &Content, acts: &mut 
 }
 
 // Recruitment shares only the held announcement matching the actor's own live
-// sign-up. A remembered organizer for another meeting cannot redirect this message.
+// sign-up. Calls by different organizers keep separate time and location keys.
 /// The most ways into a muster's place a caller says with the call: what one telling has room for beside the call itself.
 const WAYS_TOLD_WITH_A_CALL: usize = 4;
 
@@ -609,27 +658,33 @@ pub(super) fn raid_recruitment_facts(view: &AgentView<'_>, content: &Content) ->
             let window = commitment.window.as_ref()?;
             let at = commitment.location.as_ref()?;
             if now(view) >= window.end { return None; }
-            let meeting = belief(view, content, FactName::RaidMeeting, u32::from(boss.0), u32::from(at.0))
+            let meeting = belief(view, content, FactName::RaidMeeting, u32::from(boss.0), view.me.id.0)
                 .filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)?;
-            let organizer = belief(view, content, FactName::RaidOrganizer, u32::from(boss.0), 0)
+            let place = belief(view, content, FactName::RaidMeetingLocation, u32::from(boss.0), view.me.id.0)
                 .filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence)?;
-            if i64::from(meeting.value) != i64::from(window.start.0) || i64::from(organizer.value) != i64::from(view.me.id.0) { return None; }
-            let mut facts = vec![meeting.fact.clone(), organizer.fact.clone()];
-            let location = content.bosses[boss.index()].location;
-            if let Some(exists) = fact_kind(content, FactName::LocationExists).and_then(|kind| view.knowledge_of(content, &FactRef { kind, a: u32::from(location.0), b: 0 }))
-                .filter(|belief| belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence) { facts.push(exists.fact.clone()); }
-            // Where it gathers is no use to someone who cannot get there: the ways into the
-            // place that the caller has walked or been told of go with the call, the shortest
-            // first. A hearer whose own map has a way keeps nothing of it; anyone else holds
-            // it as a thing told until they walk it.
-            if let Some(kind) = fact_kind(content, FactName::Route) {
-                let mut ways: Vec<_> = view.knowledge(content).filter(|belief| belief.fact.kind == kind && belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence
-                    && (belief.fact.a == u32::from(at.0) || belief.fact.b == u32::from(at.0))).collect();
-                ways.sort_by_key(|belief| (belief.value, belief.fact.a, belief.fact.b));
-                facts.extend(ways.into_iter().take(WAYS_TOLD_WITH_A_CALL).map(|belief| belief.fact));
-            }
-            Some((commitment.id, facts))
+            if i64::from(meeting.value) != i64::from(window.start.0) || place.value != i32::from(at.0) { return None; }
+            Some((commitment.id, raid_call_facts(view, content, boss, *at)?))
         }).min_by_key(|(id, _)| *id).map(|(_, facts)| facts)
+}
+
+// The announcement supplies its keyed time and location facts when it resolves.
+// Everything said beside those comes from the caller's held knowledge.
+fn raid_call_facts(view: &AgentView<'_>, content: &Content, boss: BossId, at: LocationId) -> Option<Vec<FactRef>> {
+    let mut facts=vec![FactRef {kind:fact_kind(content,FactName::RaidMeeting)?,a:u32::from(boss.0),b:view.me.id.0},FactRef {kind:fact_kind(content,FactName::RaidMeetingLocation)?,a:u32::from(boss.0),b:view.me.id.0}];
+    let location=content.bosses[boss.index()].location;
+    if let Some(exists)=fact_kind(content,FactName::LocationExists).and_then(|kind|view.knowledge_of(content,&FactRef {kind,a:u32::from(location.0),b:0}))
+        .filter(|belief|belief.value>0&&belief.confidence.get()>=content.tuning.assumption_confidence) {facts.push(exists.fact);}
+    // Where it gathers is no use to someone who cannot get there: the ways into the
+    // place that the caller has walked or been told of go with the call, the shortest
+    // first. A hearer whose own map has a way keeps nothing of it; anyone else holds
+    // it as a thing told until they walk it.
+    if let Some(kind)=fact_kind(content,FactName::Route) {
+        let mut ways:Vec<_>=view.knowledge(content).filter(|belief|belief.fact.kind==kind&&belief.value>0&&belief.confidence.get()>=content.tuning.assumption_confidence
+            &&(belief.fact.a==u32::from(at.0)||belief.fact.b==u32::from(at.0))).collect();
+        ways.sort_by_key(|belief|(belief.value,belief.fact.a,belief.fact.b));
+        facts.extend(ways.into_iter().take(WAYS_TOLD_WITH_A_CALL).map(|belief|belief.fact));
+    }
+    Some(facts)
 }
 
 pub(super) fn raid_recruit(view:&Deliberation,content:&Content,player:&PerceivedPlayer)->bool {
@@ -642,7 +697,10 @@ pub(super) fn raid_recruit(view:&Deliberation,content:&Content,player:&Perceived
 // An announced self-sign-up is a recruiting purpose even while another plan is
 // selected. Planned acts and replies retain their budget priority.
 pub(super) fn recruit_raid(view: &Deliberation, content: &Content, acts: &mut Vec<Act>) {
-    let Some(facts) = raid_recruitment_facts(view, content) else { return; };
+    // Instant acts resolve in order. A call queued before these messages creates
+    // the facts they tell, so local recruits need not wait for the next episode.
+    let facts=raid_recruitment_facts(view,content).or_else(||acts.iter().find_map(|act|if let Act::AnnounceRaid {boss,at,..}=act {raid_call_facts(view,content,*boss,*at)}else{None}));
+    let Some(facts)=facts else {return;};
     let mut players: Vec<_> = view.here.players.iter().filter(|player| raid_recruit(view, content, player)).collect();
     players.sort_by_key(|player| player.player);
     for player in players {
@@ -660,12 +718,16 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
     let (mut joining, mut taking_work) = (false, false);
     // Someone about to do work they took an order for goes nowhere with anyone until it is done.
     let at_work = matches!(action, Action::Make { commission: Some(_), .. });
+    // These invitations replace the selected episode with waiting or group work,
+    // which cannot replace the response required by an active nerve break.
+    let nerve_break = view.me.nerve.collapse_until.is_some() || view.me.nerve.wandering_until.is_some();
     for message in view.inbox.iter() {
         if essential.len() == MAX_ACTS_PER_TURN { break; }
         if let MessageContent::Proposal(proposal) = &message.content {
             let group_invitation = matches!(proposal, Proposal::PartyInvite | Proposal::Meet { .. } | Proposal::Escort { .. });
             let scored=proposal_score(view,content,message,proposal).accept;
-            let accept=scored&&(!group_invitation||!joining&&!at_work);
+            let accept=scored&&(!group_invitation||!joining&&!at_work&&!nerve_break)
+                &&(!matches!(proposal,Proposal::Commission {..})||!nerve_break);
             view.note(crate::instrumentation::Stage::CommitmentCandidate,match proposal {Proposal::RaidSignup {boss}=>Some(*boss),_=>None},if accept {Ok(())}else{Err(if !scored {crate::instrumentation::Reason::Utility}else{crate::instrumentation::Reason::Busy})});
             if accept && group_invitation { joining = true; }
             if accept && matches!(proposal, Proposal::Commission { .. }) { taking_work = true; }
@@ -776,8 +838,15 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
     equip_owned(view, content, &mut acts);
     let needs_rest = health_emergency(view, content) || combat_recovery_needed(view, content)
         || (acts.contains(&Act::LeaveParty) && planned_combat_recovery_needed(view, content));
+    // Recovery takes the episode, while meals and carried remedies still happen in passing.
+    let passing_upkeep = needs_rest || view.me.nerve.collapse_until.is_some() || view.me.nerve.wandering_until.is_some();
+    if passing_upkeep { let _ = super::life::upkeep(view, content, &mut acts, false); }
+    if let Some(action) = mandatory_nerve_response(view, content, &mut acts) { return finish_decision(view, content, acts, action, capture, false); }
     // A bleed, an infection or an open wound comes before the rest of the day.
-    if let Some(action) = super::life::tend_urgently(view, content, &mut acts) { return finish_decision(view, content, acts, action, capture, false); }
+    if let Some(action) = super::life::tend_urgently(view, content, &mut acts) {
+        if !passing_upkeep { let _ = super::life::upkeep(view, content, &mut acts, false); }
+        return finish_decision(view, content, acts, action, capture, false);
+    }
     if !health_emergency(view, content) && let Some(action) = replace_weapon(view, content, &mut acts) {
         return finish_decision(view, content, acts, action, capture, false);
     }
@@ -785,7 +854,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
         // Someone who follows still sees to themself in passing, and does what their own plan
         // has them do where they stand before it next takes them anywhere: a purchase or an
         // offer waits on nobody. Where they go is the leader's to say.
-        let _ = super::life::upkeep(view, content, &mut acts, false);
+        if !passing_upkeep { let _ = super::life::upkeep(view, content, &mut acts, false); }
         let mut own = Vec::new();
         let _ = next_action(view, content, &mut own);
         let room = MAX_ACTS_PER_TURN.saturating_sub(acts.len());
@@ -860,6 +929,85 @@ mod tests {
     use crate::agent::fixtures::{review,review_with_cause,decide,subjective,pack,view,zone_belief,infirmary,hurt,tempering,forge,recipe};
     use a2_base::fixed::Curve;
     use a2_content::*;
+
+    #[test]
+    fn mandatory_nerve_wandering_precedes_emergency_recovery() {
+        let content = pack();
+        let mut actor = view();
+        actor.me.id = PlayerId(16);
+        actor.me.location = LocationId(1);
+        actor.here.location = actor.me.location;
+        actor.here.inn = None;
+        actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
+        actor.me.fatigue = content.tuning.emergency_fatigue;
+        actor.me.stress = 100;
+        actor.me.nerve.wandering_until = Some(actor.time.day + 3);
+        assert_eq!(decide(&actor, &content).action, Action::Wait { minutes: content.tuning.max_episode_minutes });
+
+        actor.me.location = LocationId(0);
+        actor.here.location = actor.me.location;
+        actor.here.inn = view().here.inn;
+        actor.here.routes = vec![RouteStatus { to: LocationId(2), minutes: 30 }, RouteStatus { to: LocationId(1), minutes: 20 }];
+        assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(1) });
+    }
+
+    #[test]
+    fn mandatory_nerve_collapse_rests_only_where_rest_is_legal() {
+        let mut content = pack();
+        let mut actor = view();
+        actor.me.nerve.collapse_until = Some(actor.time.day + 7);
+        actor.me.nerve.wandering_until = Some(actor.time.day + 3);
+        actor.me.fatigue = content.tuning.emergency_fatigue;
+        assert_eq!(decide(&actor, &content).action, Action::Rest { hours: 6 });
+
+        actor.me.location = LocationId(1);
+        actor.here.location = actor.me.location;
+        actor.here.inn = None;
+        actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
+        assert_eq!(decide(&actor, &content).action, Action::Wait { minutes: content.tuning.max_episode_minutes });
+        content.locations[1].kind = LocationKind::Labyrinth;
+        assert_eq!(decide(&actor, &content).action, Action::Rest { hours: 6 });
+    }
+
+    #[test]
+    fn mandatory_nerve_wandering_cannot_be_replaced_by_joining_a_party() {
+        let content = pack();
+        let mut actor = view();
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: PlayerId(1), time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::PartyInvite), via: None, appeal: 0 });
+        assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: true }));
+        actor.me.nerve.wandering_until = Some(actor.time.day + 3);
+        let turn = decide(&actor, &content);
+        assert_eq!(turn.action, Action::Travel { to: LocationId(1) });
+        assert!(turn.acts.contains(&Act::Reply { message: MessageId(0), accept: false }));
+    }
+
+    #[test]
+    fn mandatory_nerve_collapse_precedes_urgent_treatment_and_unaffordable_rest() {
+        let content = infirmary();
+        let mut actor = view();
+        actor.me.injuries = vec![hurt(2, Some("fracture"), true, false)];
+        assert!(matches!(decide(&actor, &content).action, Action::Treat { .. }));
+        actor.me.nerve.collapse_until = Some(actor.time.day + 7);
+        assert_eq!(decide(&actor, &content).action, Action::Rest { hours: 6 });
+        actor.here.inn.as_mut().unwrap().fee = actor.me.col + 1;
+        assert_eq!(decide(&actor, &content).action, Action::Wait { minutes: content.tuning.max_episode_minutes });
+    }
+
+    #[test]
+    fn interrupted_scouting_returns_to_its_planned_ground_before_exploring() {
+        let mut content = pack();
+        content.verbs.push(VerbDef { id: VerbId(2), name: "explore".into(), kind: VerbKind::Action, resolver: "explore".into(), describe: "Explore".into(), min_minutes: 60, max_minutes: 60, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
+        content.methods[0].steps[1].operator = StepOperator::Verb(VerbId(2));
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        let intention = actor.mind.intention.as_mut().unwrap();
+        intention.step = 1;
+        intention.steps = [BoundStep::Action(Action::Travel {to:LocationId(1)}), BoundStep::Action(Action::Explore)].into();
+        assert_eq!(decide(&actor, &content).action, Action::Travel {to:LocationId(1)});
+        actor.me.location = LocationId(1);
+        actor.here.location = LocationId(1);
+        assert_eq!(decide(&actor, &content).action, Action::Explore);
+    }
 
     #[test]
     fn identical_self_state_with_different_beliefs_produces_different_plans() {
@@ -1474,6 +1622,25 @@ mod tests {
         actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: ItemKindId(0), qty: 1, plus: 0, durability: 100, grade: 0 });
         actor.me.col = 0;
         assert!(decide(&actor, &content).acts.contains(&Act::Equip { item: ItemId(3) }));
+    }
+
+    #[test]
+    fn a_weaponless_agent_mends_an_owned_broken_blade_before_buying_another() {
+        let mut content = pack();
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity: ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
+        let mut actor = view();
+        actor.me.col = 100;
+        actor.me.pack.used = 1;
+        actor.me.pack.places = 1;
+        actor.me.inventory.push(InventoryEntry { item: Some(ItemId(3)), kind: ItemKindId(0), qty: 1, plus: 2, durability: 0, grade: 0 });
+        actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: ItemKindId(0), buy_price: 100, sell_price: 25 }], buyback: vec![], services: vec![NpcServiceQuote::Repair {item:ItemId(3),fee:25}] });
+        let turn = decide(&actor, &content);
+        assert!(turn.acts.contains(&Act::NpcService { vendor: VendorId(0), service: NpcService::Repair, item: ItemId(3) }));
+        assert!(turn.acts.contains(&Act::Equip {item:ItemId(3)}));
+        assert!(!turn.acts.iter().any(|act|matches!(act,Act::Buy {..})));
+        actor.here.vendors[0].services.clear();
+        actor.me.skills.push(SkillStatus {slot:1,skill:SkillId(1),proficiency:Permille::ZERO});
+        assert_eq!(decide(&actor, &content).action, Action::Repair {item:ItemId(3)});
     }
 
     #[test]

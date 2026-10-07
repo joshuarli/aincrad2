@@ -93,8 +93,9 @@ when Floor 1 clears; rank V should be effectively absent that early.
 [TUNING.md](TUNING.md) is the operating guide. [TUNING-DESIGN.md](TUNING-DESIGN.md)
 defines the metric semantics and proposed health reports, connected investigation,
 parallel experiment matrices and interaction measurements. Later-floor timing bands
-and remaining guardrails need definition. This work is planned; it does not mark
-those tools or balance targets achieved or replace feature-campaign exit checks.
+and remaining guardrails need definition. Health reports and bounded experiment matrices are implemented. Connected
+investigation and further interaction analysis remain planned, and the balance
+targets have not been achieved. This does not replace feature-campaign exit checks.
 
 ## The frontier: ten floors, and the people who clear them together
 

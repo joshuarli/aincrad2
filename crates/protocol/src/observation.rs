@@ -221,8 +221,9 @@ contract! {
     pub enum FameRung {Unknown,HeardOfHere,KnownOnFloor,KnownEverywhere}
     pub struct RegistryEntry {pub person:PlayerId,pub deed:DeedKindId,pub count:i32}
     pub struct RegistryStatus {pub day:u32,pub names:Vec<RegistryEntry>}
+    // One night's recovery block ends at a minute; longer poor sleep ends on a day.
     #[derive(Default)]
-    pub struct NerveStatus {pub poor_sleep_until:Option<u32>,pub unfed_until:Option<u32>,pub asked_turnback:bool,pub level:u8,pub highest:u8,pub armed:u8,pub breaks:[u16;5],pub holds:[u16;5],pub marks:Vec<SheetTrait>,pub light_until:Option<SimTime>,pub confided_day:Option<u32>,pub collapse_until:Option<u32>,pub wandering_until:Option<u32>}
+    pub struct NerveStatus {pub poor_sleep_until:Option<u32>,pub no_rest_until:Option<SimTime>,pub unfed_until:Option<u32>,pub asked_turnback:bool,pub level:u8,pub highest:u8,pub armed:u8,pub breaks:[u16;5],pub holds:[u16;5],pub marks:Vec<SheetTrait>,pub light_until:Option<SimTime>,pub confided_day:Option<u32>,pub collapse_until:Option<u32>,pub wandering_until:Option<u32>}
 
     pub struct SelfStatus {
         pub fame_rung:FameRung,
@@ -737,6 +738,15 @@ mod bounded_sequence_tests {
 #[cfg(test)]
 mod reference_tests {
     use super::*;
+
+    #[test]
+    fn nerve_timers_roundtrip_with_distinct_day_and_minute_expiries() {
+        let json:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/nerve-status.json")).unwrap();
+        let nerve: NerveStatus=serde_json::from_value(json.clone()).unwrap();
+        assert_eq!(nerve.poor_sleep_until,Some(8));
+        assert_eq!(nerve.no_rest_until,Some(SimTime(720)));
+        assert_eq!(serde_json::to_value(&nerve).unwrap(),json);
+    }
 
     #[test]
     fn observation_references_are_bare_ids_on_the_wire() {

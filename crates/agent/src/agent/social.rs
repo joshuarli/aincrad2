@@ -1026,7 +1026,7 @@ mod tests {
         actor.here.players.clear();
         assert!(bind_step(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &goal, &content.methods[0].steps[0], &runtime_step(&content.methods[0].steps[0]), 0).is_some());
         actor.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: actor.relationships[0].player, level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
-        actor.beliefs.iter_mut().find(|belief| belief.fact.kind == FactKindId(3)).unwrap().fact.b = 1;
+        actor.beliefs.iter_mut().find(|belief| belief.fact.kind == FactKindId(4)).unwrap().value = 1;
         actor.beliefs.iter_mut().find(|belief| belief.fact.kind == FactKindId(3)).unwrap().value = 10;
         assert!(bind_step(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &goal, &content.methods[0].steps[0], &runtime_step(&content.methods[0].steps[0]), 0).is_some());
     }
@@ -1116,6 +1116,26 @@ mod tests {
     }
 
     #[test]
+    fn a_new_raid_call_is_told_to_local_recruits_before_its_first_wait() {
+        let (mut content,mut actor)=raid_planning_fixture();
+        content.tuning.raid_notice_minutes=360;actor.beliefs.retain(|belief|belief.fact.kind.0<3);
+        actor.mind=review(&actor,&content);let turn=decide(&actor,&content);
+        let announcement=turn.acts.iter().position(|act|matches!(act,Act::AnnounceRaid {..})).expect("the caller opens the meeting");
+        let told=turn.acts.iter().position(|act|matches!(act,Act::Tell {to:PlayerId(1),..})).expect("nearby recruits hear the call before the caller waits");
+        assert!(announcement<told);assert!(actor.commitments.is_empty());
+        let Act::AnnounceRaid {boss,..}=&turn.acts[announcement] else {unreachable!()};
+        let Act::Tell {facts,..}=&turn.acts[told] else {unreachable!()};
+        assert!(facts.iter().all(|assertion|assertion.value.is_none()));
+        assert!(facts.iter().any(|assertion|assertion.fact==FactRef {kind:FactKindId(3),a:u32::from(boss.0),b:actor.me.id.0}));
+        assert!(facts.iter().any(|assertion|assertion.fact==FactRef {kind:FactKindId(4),a:u32::from(boss.0),b:actor.me.id.0}));
+        for id in 2..40 {actor.here.players.push(PerceivedPlayer {asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:PlayerId(id),level:8,weapon:None,party:None,raid:None,missing_parts:Vec::new()});}
+        actor.inbox.push(InboxMessage {id:MessageId(0),from:PlayerId(1),time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::Friend),via:None,appeal:0});
+        let crowded=decide(&actor,&content);assert_eq!(crowded.acts.len(),MAX_ACTS_PER_TURN);
+        let reply=crowded.acts.iter().position(|act|matches!(act,Act::Reply {message:MessageId(0),..})).expect("the reply retains its turn budget");
+        let first_tell=crowded.acts.iter().position(|act|matches!(act,Act::Tell {..})).unwrap();assert!(reply<first_tell);
+    }
+
+    #[test]
     fn a_planned_raid_announcement_reserves_its_slot_and_prevents_another_offer() {
         let (mut content, mut actor) = raid_planning_fixture();
         content.tuning.raid_notice_minutes = 360;
@@ -1155,8 +1175,8 @@ mod tests {
     fn a_muster_is_not_weighed_against_the_plan_that_called_it_and_is_told_with_the_ways_into_its_place() {
         let mut content = pack();
         content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:8,raid_min_size:0 });
-        for (id, name) in [(3, "raid-meeting"), (4, "raid-organizer")] {
-            content.facts.push(FactKindDef { id: FactKindId(id), name: name.into(), args: vec![], value: FactType::Level, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
+        for (id, name, value) in [(3, "raid-meeting", FactType::Time), (4, "raid-meeting-location", FactType::Location)] {
+            content.facts.push(FactKindDef { id: FactKindId(id), name: name.into(), args: vec![FactType::Boss, FactType::Player], value, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
         }
         let mut actor = view();
         actor.me.level = 8;
@@ -1180,8 +1200,8 @@ mod tests {
         }
         // What the caller says of the muster: when, whose, where the boss is, and the ways into the place it gathers, the shortest first.
         let place = u32::from(at.0);
-        let facts = [FactRef { kind: FactKindId(3), a: 0, b: place }, FactRef { kind: FactKindId(4), a: 0, b: 0 }, FactRef { kind: FactKindId(0), a: 2, b: 0 }];
-        for (fact, value) in facts.iter().cloned().zip([60, i32::try_from(organizer.0).unwrap(), 1]) {actor.beliefs.push(BeliefStatus { fact, value, ..zone_belief(0, 0) });}
+        let facts = [FactRef { kind: FactKindId(3), a: 0, b: organizer.0 }, FactRef { kind: FactKindId(4), a: 0, b: organizer.0 }, FactRef { kind: FactKindId(0), a: 2, b: 0 }];
+        for (fact, value) in facts.iter().cloned().zip([60, i32::from(at.0), 1]) {actor.beliefs.push(BeliefStatus { fact, value, ..zone_belief(0, 0) });}
         let ways = [(FactRef { kind: FactKindId(2), a: 9, b: place }, 40), (FactRef { kind: FactKindId(2), a: place, b: 8 }, 15), (FactRef { kind: FactKindId(2), a: 8, b: 9 }, 5)];
         for (fact, value) in ways.iter().cloned() {actor.beliefs.push(BeliefStatus { fact, value, ..zone_belief(0, 0) });}
         let told = crate::agent::actions::raid_recruitment_facts(&subjective(&actor, &mut content), &content).expect("a live call of their own");
@@ -1192,8 +1212,8 @@ mod tests {
     fn explicit_raid_recruitment_reaches_local_peers_with_only_the_matching_held_meeting() {
         let mut content = pack();
         content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:8,raid_min_size:0 });
-        for (id, name) in [(3, "raid-meeting"), (4, "raid-organizer")] {
-            content.facts.push(FactKindDef { id: FactKindId(id), name: name.into(), args: vec![], value: FactType::Level, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
+        for (id, name, value) in [(3, "raid-meeting", FactType::Time), (4, "raid-meeting-location", FactType::Location)] {
+            content.facts.push(FactKindDef { id: FactKindId(id), name: name.into(), args: vec![FactType::Boss, FactType::Player], value, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
         }
         let mut actor = view();
         actor.me.level = 8;

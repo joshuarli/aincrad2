@@ -227,6 +227,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
             "dealt" => has(Hole::Degree) == (!frame.degree && matches!(features.degree, Some(Degree::Graze | Degree::Precise))) && has(Hole::Ward) == (!frame.guard && features.guard.is_some() && features.held == Some(true)),
             "left" => has(Hole::Wound) == features.wound.is_some() && has(Hole::States) != features.left.is_empty(),
             "spent" => has(Hole::Degree),
+            "deed" => has(Hole::Count) == (features.count > 1),
             _ => true,
         }
     }
@@ -800,7 +801,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 let grave = |beat: &Beat| beat.storylet.is_none() && beat.evidence.iter().filter_map(|id| reading.source.log.get(*id)).any(|event| matches!(event.kind, EventKind::Died { .. } | EventKind::PartSevered { .. } | EventKind::Routed { .. } | EventKind::Stabilized { .. }));
                 let ending = reading.beats.iter().find(|beat| beat.key == "battle-ended").map(|beat| beat.id);
                 let mut mandatory: Vec<&Beat> = reading.beats.iter().filter(|beat| grave(beat) || Some(beat.id) == ending).collect();
-                let mut optional: Vec<&Beat> = reading.beats.iter().filter(|beat| beat.significance >= text.beat_threshold && !grave(beat) && Some(beat.id) != ending).collect();
+                let mut optional: Vec<&Beat> = reading.beats.iter().filter(|beat| beat.significance >= text.beat_threshold && beat.key != "deed" && !grave(beat) && Some(beat.id) != ending).collect();
                 optional.sort_by_key(|beat| (std::cmp::Reverse(beat.significance), beat.id));
                 // Grouped consequences are told at the ending, so it must survive
                 // every compression step even when a death weighs more than it.
@@ -862,6 +863,37 @@ impl<'r, 'a> Narrator<'r, 'a> {
         if let Some((sentence, _)) = self.realize("held", &features, ending.lead, Saying { beat: ending.id, evidence, storylet: None, essential: true }) { out.push(sentence); }
     }
 
+    /// A deed belongs beside the moment that caused it, even when its witnesses had
+    /// their own reactions.
+    fn deed_home(&self, beat: &Beat) -> Option<u32> {
+        self.reading.source.log.events[beat.root].cause
+            .and_then(|cause|self.reading.source.index_of(cause))
+            .and_then(|index|self.reading.owner[index])
+    }
+
+    /// Repeated deeds with the same meaning and participants share a counted account.
+    /// Groups retain the order of their first occurrence; different deeds never borrow
+    /// one another's evidence or imply that they happened in the same moment.
+    fn deeds(&mut self, beats: &[&Beat], counted: bool, out: &mut Vec<Sentence>) {
+        let mut groups: Vec<Vec<&Beat>>=Vec::new();
+        for beat in beats {
+            let event=self.reading.source.log.events[beat.root];
+            if let Some(group)=groups.iter_mut().find(|group|counted&&self.reading.source.log.events[group[0].root].kind==event.kind) {group.push(beat);} else {groups.push(vec![beat]);}
+        }
+        for group in groups {
+            let first=group[0];
+            let mut features=self.focus(first,first.root);
+            features.count=group.len().try_into().expect("deed count fits the narration count");
+            let evidence=group.iter().flat_map(|beat|beat.evidence.iter().copied()).collect();
+            (self.beat,self.counter)=(first.id,0);
+            if let Some((sentence,told))=self.realize("deed",&features,first.root,Saying {beat:first.id,evidence,storylet:None,essential:true}) {
+                out.push(sentence);
+                let stated=std::mem::take(&mut self.stated);
+                for beat in group {self.followups(beat,&told,&stated,self.reading.source.text.beat_threshold,out);}
+            }
+        }
+    }
+
     /// The person a fight is most about: a named combatant who died in it, else one who lost
     /// or ruined a part, else one who went down, else the first named. Ties go to the lowest id.
     fn principal(&self) -> Option<ActorId> {
@@ -919,12 +951,14 @@ impl<'r, 'a> Narrator<'r, 'a> {
     /// Tells the chosen beats in order. Beats in `tolled` are not told one by one: a single
     /// sentence counts them, placed just before the ending. Blows among `passed` (weighty
     /// beats there was no room for) are likewise counted in one sentence, so a summary
-    /// never pretends the moments it tells were the only ones that mattered.
+    /// never pretends the moments it tells were the only ones that mattered. Deeds join
+    /// their selected causal moments; the rest are counted by meaning and participants.
     fn summary(&mut self, ids: &[u32], tolled: &[u32], passed: &[u32], with_runs: bool) -> Vec<Sentence> {
         let reading = self.reading;
         let text = reading.source.text;
         let mut sentences = Vec::new();
         let mut run: Vec<u32> = Vec::new();
+        let deeds:Vec<&Beat>=reading.beats.iter().filter(|beat|beat.key=="deed"&&beat.storylet.is_none()&&beat.significance>=text.beat_threshold&&!ids.contains(&beat.id)&&!tolled.contains(&beat.id)).collect();
         for beat in reading.order.iter().map(|id| &reading.beats[*id as usize]) {
             if ids.contains(&beat.id) {
                 if with_runs && run.len() >= 2 { self.flush_run(&mut run, &mut sentences); } else { run.clear(); }
@@ -936,6 +970,10 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 }
                 if beat.key == "battle-ended" {
                     self.meanwhile(beat, passed, &mut sentences); self.held(beat, passed, &mut sentences);
+                    let omitted:Vec<&Beat>=deeds.iter().copied().filter(|deed|self.deed_home(deed).is_none_or(|home|!ids.contains(&home))).collect();
+                    let mut accounts=Vec::new();
+                    self.deeds(&omitted,true,&mut accounts);
+                    if let Some(sentence)=compose_consequences(accounts) {sentences.push(sentence);}
                     // A selected account of the principal's carried wounds already recalls that history.
                     let carried=self.principal().is_some_and(|actor|reading.beats.iter().any(|other|ids.contains(&other.id)&&other.key=="entered-hurt"&&other.features.actor==Some(actor)));
                     if !carried {self.recall(beat, true, &mut sentences);}
@@ -943,6 +981,8 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 // Inside a summary only the gravest consequences of a beat get their own sentence.
                 let mut moment=Vec::new();
                 self.beat_sentences(beat, text.beat_threshold, &mut moment);
+                let caused:Vec<&Beat>=deeds.iter().copied().filter(|deed|self.deed_home(deed)==Some(beat.id)).collect();
+                self.deeds(&caused,false,&mut moment);
                 if let Some(sentence)=compose_consequences(moment) {sentences.push(sentence);}
             } else if beat.key == "attack-resolved" && beat.features.degree.is_some_and(|degree| degree != Degree::Miss) {
                 run.push(beat.id);
@@ -969,6 +1009,73 @@ pub fn weapon_family(pack: &a2_battle::BattlePack, equipment: EquipmentId) -> Op
 #[cfg(test)]
 mod summary_tests {
     use super::*;
+
+    #[test]
+    fn a_short_summary_groups_repeated_deeds_with_their_actual_doer_and_evidence() {
+        use a2_battle::record::{Event, Log};
+        use a2_battle::setup::{Arena, Limits, Setup};
+        use a2_battle::tempo::Deed;
+        use crate::dossier::{Dossier, PersonCard};
+        use crate::reading::Source;
+
+        let pack=a2_battle::BattlePack::default();
+        let setup=Setup {seed:1,limits:Limits {max_events:100,max_ticks:100},arena:Arena::default(),sides:Vec::new(),combatants:Vec::new(),script:Vec::new(),opening:None};
+        let dossier=Dossier {people:vec![PersonCard {actor:ActorId(0),name:"Asha".into(),..PersonCard::default()},PersonCard {actor:ActorId(1),name:"Ren".into(),..PersonCard::default()}],..Dossier::default()};
+        let words=|pieces|Template {pieces};
+        let person=|role|Piece::Hole(Hole::Person(role,Form::Name));
+        let text=NarrationPack {beat_threshold:400,line_threshold:100,summary_limit:2,keys:vec!["script-event".into(),"deed".into(),"battle-ended".into()],phrases:vec![
+            Phrase {note:None,key:KeyId(0),when:Vec::new(),texts:vec![words(vec![Piece::Text("Exchange ".into()),Piece::Hole(Hole::Count),Piece::Text(" landed.".into())])]},
+            Phrase {note:None,key:KeyId(1),when:vec![Cond::Deed(Deed::TellingBlow)],texts:vec![words(vec![person(Role::Actor),Piece::Text(" put heart into the others.".into())])]},
+            Phrase {note:None,key:KeyId(1),when:vec![Cond::Deed(Deed::TellingBlow),Cond::CountAtLeast(2)],texts:vec![words(vec![Piece::Hole(Hole::Count),Piece::Text(" of ".into()),person(Role::Actor),Piece::Text("'s blows put heart into the others.".into())])]},
+            Phrase {note:None,key:KeyId(2),when:Vec::new(),texts:vec![words(vec![Piece::Text("The fight ended.".into())])]},
+        ],..NarrationPack::default()};
+        let mut log=Log::default();
+        let mut beats=Vec::new();
+        let mut owner=Vec::new();
+        for tick in 0..6 {
+            let cause=EventId(log.events.len() as u32);
+            for kind in [EventKind::ScriptEvent {actor:Some(ActorId(0)),step:tick as u16},EventKind::Deed {actor:ActorId(0),target:ActorId(1),kind:Deed::TellingBlow},EventKind::GaugeChanged {actor:ActorId(1),gauge:GaugeId(0),from:0,to:1}] {
+                let id=EventId(log.events.len() as u32);
+                log.events.push(Event {id,tick,cause:(id!=cause).then_some(if matches!(kind,EventKind::GaugeChanged {..}) {EventId(id.0-1)} else {cause}),kind});
+                if matches!(kind,EventKind::GaugeChanged {..}) {beats.last_mut().map(|beat:&mut Beat|beat.evidence.push(id));owner.push(Some(beats.len() as u32-1));continue;}
+                let beat=beats.len() as u32;
+                beats.push(Beat {id:beat,root:log.events.len()-1,lead:log.events.len()-1,key:kind.key(),features:Features {actor:Some(ActorId(1)),target:Some(ActorId(1)),count:tick as u16+1,deed:matches!(kind,EventKind::Deed {..}).then_some(Deed::TellingBlow),..Features::default()},evidence:vec![id],span:(tick,tick),significance:400,followups:Vec::new(),storylet:None,sweep:None});
+                owner.push(Some(beat));
+            }
+        }
+        let end=EventId(log.events.len() as u32);
+        log.events.push(Event {id:end,tick:6,cause:None,kind:EventKind::BattleEnded {stalled:false}});
+        let last=beats.len() as u32;
+        beats.push(Beat {id:last,root:log.events.len()-1,lead:log.events.len()-1,key:"battle-ended",features:Features::default(),evidence:vec![end],span:(6,6),significance:1000,followups:Vec::new(),storylet:None,sweep:None});
+        owner.push(Some(last));
+        let reading=Reading {source:Source {pack:&pack,text:&text,setup:&setup,dossier:&dossier,log:&log,trace:None},order:(0..beats.len() as u32).collect(),beats,owner,duel:false,hits:0};
+        let summary=narrate(&reading,Tier::Summary,Viewpoint::Omniscient);
+        assert!(summary.sentences.len()<=2);
+        assert!(summary.text().contains("Six of Asha's blows put heart into the others"),"{}",summary.text());
+        for event in log.events.iter().filter(|event|matches!(event.kind,EventKind::Deed {..}|EventKind::GaugeChanged {..})) {assert!(summary.covers(event.id),"missing {}",event.id.0);}
+        assert!(summary.text().split_whitespace().count()<25,"{}",summary.text());
+        assert_eq!(summary.text(),narrate(&reading,Tier::Summary,Viewpoint::Omniscient).text());
+
+        let mut distinct=log.clone();
+        for index in [10,13] {distinct.events[index].kind=EventKind::Deed {actor:ActorId(1),target:ActorId(0),kind:Deed::TellingBlow};}
+        let different=Reading {source:Source {log:&distinct,..reading.source},beats:reading.beats.clone(),order:reading.order.clone(),owner:reading.owner.clone(),duel:false,hits:0};
+        let summary=narrate(&different,Tier::Summary,Viewpoint::Omniscient);
+        assert!(summary.text().contains("Four of Asha's blows"),"{}",summary.text());
+        assert!(summary.text().contains("two of Ren's blows"),"{}",summary.text());
+        assert!(summary.sentences.len()<=2);
+
+        let roomy=NarrationPack {summary_limit:12,..text.clone()};
+        let selected=Reading {source:Source {text:&roomy,..reading.source},beats:reading.beats.clone(),order:reading.order.clone(),owner:reading.owner.clone(),duel:false,hits:0};
+        let summary=narrate(&selected,Tier::Summary,Viewpoint::Omniscient);
+        for sentence in summary.sentences.iter().filter(|sentence|sentence.key==KeyId(0)) {
+            assert!(sentence.text.contains("Asha put heart into the others"),"{}",sentence.text);
+            let cause=selected.beats[sentence.beat as usize].evidence[0];
+            assert!(sentence.evidence.contains(&EventId(cause.0+1)));
+            assert!(sentence.evidence.contains(&EventId(cause.0+2)));
+            assert!(!sentence.evidence.contains(&EventId(cause.0+4)));
+        }
+        assert!(summary.sentences.iter().any(|sentence|sentence.key==KeyId(0)));
+    }
 
     #[test]
     fn a_composed_moment_preserves_names_evidence_and_one_terminal_stop() {

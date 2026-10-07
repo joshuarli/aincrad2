@@ -215,6 +215,7 @@ pub(super) fn risk(view: &Deliberation, content: &Content, location: LocationId)
 
 /// New waypoints come before revisiting explored zones, even when a waypoint is a town.
 /// Town travel reveals onward public routes without requiring a wilderness action.
+/// Examined ground with known danger cannot hide a frontier that still needs training.
 pub(super) fn frontier(view: &Deliberation, content: &Content) -> Option<LocationId> {
     *view.frontier.get_or_init(|| {
         let visited = |id| view.map.been(id);
@@ -225,7 +226,7 @@ pub(super) fn frontier(view: &Deliberation, content: &Content) -> Option<Locatio
                 let ascent=content.runtime.floor_of(l.id)>content.runtime.floor_of(view.me.location);
                 let denied=|reason|{if ascent {view.note(Stage::AscentCandidate,None,Err(reason));}None};
                 if !knows_location(view,content,l.id) {return denied(R::UnknownRoom);}
-                if l.safe&&visited(l.id) {return denied(R::NoNeed);}
+                if information_gain(view,content,l.id)==0 {return denied(R::NoNeed);}
                 if risk(view,content,l.id)>0 {return denied(R::Risk);}
                 if l.id==view.me.location&&view.last_outcome.as_ref().is_some_and(|outcome|matches!(outcome.action,Action::Explore)) {return denied(R::NoNeed);}
                 let Some((_,distance))=route(view,content,l.id) else {return denied(R::UnknownRoute);};
@@ -480,22 +481,25 @@ pub(super) fn joinable_raid_meeting(view: &Deliberation, content: &Content, boss
     use crate::instrumentation::{Stage,Reason as R};
     let no=|reason|view.note(Stage::BossSignupCandidate,Some(boss),Err(reason));
     if view.me.raid.is_some()||raid_attendance(view,boss).is_some() {return {no(R::AlreadyGrouped);None};}
-    let Some(organizer)=belief(view,content,FactName::RaidOrganizer,u32::from(boss.0),0).filter(|belief|belief.confidence.get()>=content.tuning.assumption_confidence) else {return {no(R::UnknownOrganizer);None};};
-    let Ok(raw)=u32::try_from(organizer.value) else {return {no(R::UnknownOrganizer);None};};let to=PlayerId(raw);
-    if to==view.me.id {return {no(R::Duplicate);None};}
-    if view.relationships.with(to).map_or(0,|edge|i32::from(edge.trust))+name_standing(view,content,to)<0 {return {no(R::Distrusted);None};}
-    if !view.here.players.iter().any(|player|player.player==to)&&!view.relationships.iter().any(|edge|edge.player==to&&edge.friend) {return {no(R::NotAtLocation);None};}
-    if known_dead(view,to) {return {no(R::Dead);None};}
-    if !can_propose(view,content,to,&Proposal::RaidSignup {boss}) {return {no(R::BusyPromise);None};}
     let Some(kind)=fact_kind(content,FactName::RaidMeeting) else {return {no(R::UnknownMeeting);None};};
-    let found=view.beliefs.iter().filter(|belief|belief.fact.kind==kind&&belief.fact.a==u32::from(boss.0)&&belief.confidence.get()>=content.tuning.assumption_confidence)
-        .filter_map(|belief| {
-            let Ok(start)=u32::try_from(belief.value) else {return {no(R::UnknownMeeting);None};};
-            let Ok(raw)=u16::try_from(belief.fact.b) else {return {no(R::UnknownMeeting);None};};let at=LocationId(raw);
+    let mut heard=false;
+    let found=view.beliefs.iter().filter(|held|held.fact.kind==kind&&held.fact.a==u32::from(boss.0)).filter_map(|meeting| {
+            heard=true;
+            if meeting.confidence.get()<content.tuning.assumption_confidence {return {no(R::UnknownMeeting);None};}
+            let to=PlayerId(meeting.fact.b);
+            if to==view.me.id {return {no(R::Duplicate);None};}
+            if view.relationships.with(to).map_or(0,|edge|i32::from(edge.trust))+name_standing(view,content,to)<0 {return {no(R::Distrusted);None};}
+            if !view.here.players.iter().any(|player|player.player==to)&&!view.relationships.iter().any(|edge|edge.player==to&&edge.friend) {return {no(R::NotAtLocation);None};}
+            if known_dead(view,to) {return {no(R::Dead);None};}
+            if !can_propose(view,content,to,&Proposal::RaidSignup {boss}) {return {no(R::BusyPromise);None};}
+            let Some(place)=belief(view,content,FactName::RaidMeetingLocation,u32::from(boss.0),to.0).filter(|held|held.confidence.get()>=content.tuning.assumption_confidence) else {return {no(R::UnknownMeeting);None};};
+            let (Ok(start),Ok(raw))=(u32::try_from(meeting.value),u16::try_from(place.value)) else {return {no(R::UnknownMeeting);None};};let at=LocationId(raw);
+            if at.index()>=content.locations.len()||content.is_retired(at) {return {no(R::UnknownMeeting);None};}
             let Some((_,minutes))=route(view,content,at) else {return {no(R::UnknownRoute);None};};
             if now(view).0>=start||minutes>start-now(view).0 {return {no(R::Late);None};}
-            view.note(Stage::BossSignupCandidate,Some(boss),Ok(()));Some((start,at))
-        }).min().map(|(_,at)|(to,at));
+            view.note(Stage::BossSignupCandidate,Some(boss),Ok(()));Some((start,at,to))
+        }).min().map(|(_,at,to)|(to,at));
+    if !heard {no(R::UnknownMeeting);}
     found
 }
 
@@ -565,11 +569,7 @@ pub(super) fn location_selector(view: &Deliberation, content: &Content, name: Se
             knows_location(view, content, boss.location).then_some(boss.location)
         },
         Selector::RaidMeeting => {
-            let kind = fact_kind(content, FactName::RaidMeeting)?;
-            view.beliefs.iter().filter(|b| b.fact.kind == kind && b.value >= i32::try_from(now(view).0).expect("clock fits score"))
-                // A call against a boss held to have fallen is nobody's meeting any more.
-                .filter(|b| u16::try_from(b.fact.a).ok().is_some_and(|boss| usize::from(boss) < content.bosses.len() && !believes_fallen(view, content, BossId(boss))))
-                .min_by_key(|b| (b.value, b.fact.b)).and_then(|b| u16::try_from(b.fact.b).ok().map(LocationId))
+            joinable_raid(view,content).map(|(_,_,at)|at)
         }
         unknown => panic!("unregistered location selector {unknown:?}"),
     }
@@ -617,6 +617,36 @@ mod tests {
             }
         }
         assert!(routed > 1000 && unreachable > 1000 && tied > 100, "the cases cover ways, no ways and ways of no length: {routed} {unreachable} {tied}");
+    }
+
+    #[test]
+    fn examined_ground_does_not_hide_the_need_to_train_for_a_risky_frontier() {
+        let mut content = pack();
+        content.tuning.xp_danger = vec![(-1, 1000)];
+        let mut actor = view();
+        actor.map.places.push(LocationId(1));
+        actor.me.explored_locations.push(LocationId(1));
+        let scene = subjective(&actor, &mut content);
+        let deliberation = Deliberation::new(&scene, &content);
+        assert_eq!(training_zone(&deliberation, &content), Some(LocationId(1)));
+        assert!(risk(&deliberation, &content, LocationId(2)) > 0);
+        assert_eq!(frontier(&deliberation, &content), None);
+        assert_eq!(input(&deliberation, &content, Input::NeedsTrainingForFrontier, None), 1000);
+    }
+
+    #[test]
+    fn discovery_refreshes_unknown_danger_instead_of_selecting_examined_nearby_ground() {
+        let mut content = pack();
+        let mut actor = view();
+        actor.me.level = 5;
+        actor.map.places.extend([LocationId(1), LocationId(2)]);
+        actor.me.explored_locations.extend([LocationId(1), LocationId(2)]);
+        actor.beliefs.retain(|belief| belief.fact.a != 2);
+        let scene = subjective(&actor, &mut content);
+        let deliberation = Deliberation::new(&scene, &content);
+        assert_eq!(information_gain(&deliberation, &content, LocationId(1)), 0);
+        assert_eq!(information_gain(&deliberation, &content, LocationId(2)), 1000);
+        assert_eq!(frontier(&deliberation, &content), Some(LocationId(2)));
     }
 
     #[test]
@@ -906,5 +936,17 @@ mod tests {
         actor.mind = review(&actor, &content);
         assert_eq!(actor.mind.intention.as_ref().unwrap().method, MethodId(0));
         assert!(decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::AnnounceRaid { boss: BossId(0), .. })));
+    }
+    #[test]
+    fn raid_selection_keeps_call_pairs_and_breaks_equal_appointments_by_organizer_id() {
+        let (mut content,mut actor)=raid_planning_fixture();
+        let mut second=actor.here.players[0].clone();second.player=PlayerId(2);actor.here.players.insert(0,second);
+        for (kind,value) in [(3,120),(4,0)] {actor.beliefs.insert(0,BeliefStatus {fact:FactRef {kind:FactKindId(kind),a:0,b:2},value,..zone_belief(0,0)});}
+        let select=|actor:&Observation,content:&mut Content|joinable_raid_meeting(&Deliberation::new(&subjective(actor,content),content),content,BossId(0));
+        assert_eq!(select(&actor,&mut content),Some((PlayerId(1),LocationId(0))));
+        actor.beliefs.retain(|held|!(held.fact.kind==FactKindId(4)&&held.fact.b==1));
+        assert_eq!(select(&actor,&mut content),Some((PlayerId(2),LocationId(0))),"a missing location cannot borrow another call's location");
+        actor.beliefs.iter_mut().find(|held|held.fact.kind==FactKindId(4)).unwrap().confidence=Permille::ZERO;
+        assert_eq!(select(&actor,&mut content),None);
     }
 }

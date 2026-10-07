@@ -6,6 +6,12 @@ workflow, and the [tooling design](../TUNING-DESIGN.md) for planned improvements
 Authored content is the source of current values. Historical experiments retain
 their original populations, floor caps, profiles and horizons.
 
+Pack 37 replaces `raid-organizer` with `raid-meeting-location`. Both
+`raid-meeting` (start time) and `raid-meeting-location` (location) are keyed by
+boss and organizer. The frozen generated inventory retains its original fact
+names and source identity; consult [the current fact contract](../knowledge-and-social.md#raids)
+when interpreting raid calls.
+
 ## Nerve settings
 
 [Nerve tuning](nerve.md) indexes the authored tables and runtime readers.

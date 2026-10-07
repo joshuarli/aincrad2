@@ -129,6 +129,20 @@ does (one or two existing effects), and the mark it leaves. Starting set:
 | **IV** | **walked out** (leaves their party, band or household that hour · *a leaver*) · **turned on a friend** (accuses someone close of something untrue, and believes it · *suspicious*: trust builds slower for good) · **gave up the craft** (drops their second skill · *lost the heart for it*) · **can't be alone / can't be near people** (one of two · *clinging* or *solitary*) · **struck someone** (a blow at whoever provoked it, for the hard-hearted only; it is an attack on a player, [RENOWN.md](RENOWN.md) §5) |
 | **V** | **collapse** (bedridden for a week, tended or not · *fragile*: all five thresholds a little lower for good) · **will not go down again** (never enters a labyrinth again · *done with it*) · **walked into the wild** (leaves town alone and without a plan for some days · *a wanderer*) · **went cold** (feels nothing: stress stops rising from others' deaths, and ties stop warming · *callous*) |
 
+Collapse takes precedence while active: only rest or waiting is allowed. If a
+wandering course overlaps it, the urge to leave town resumes after collapse ends
+for whatever wandering days remain. Native decisions obey these restrictions
+before treatment, recovery or plans; a collapsed person in the open waits, since
+rest is allowed only in safe places or a dungeon.
+
+BadNight blocks HP and fatigue recovery only within one authored night, ending at
+the next morning (`day.wake`); rest crossing the night or morning boundary still
+recovers for its unblocked minutes. Dreams keeps its authored days of poor sleep:
+each qualifying night leaves `slept-badly` and gives no comfort relief, while rest
+still recovers at the person's modified rates. The permanent marks keep their
+authored recovery penalties. Passing meals and remedies accompany mandatory nerve,
+emergency recovery and urgent treatment turns.
+
 **Holding** has a table too, one entry a level, and its mark is a gift: *steady
 hands*, *clear-headed*, *unbowed*, *iron*, and at level V *came through it* (every
 threshold a little higher for good, and those who know of it are heartened beside
@@ -322,10 +336,10 @@ shown:
 | World pack | stress causes become rows (they are a Rust enum today), so other campaigns add causes in content; the five levels and their effects; `break` and `hold` tables; marks as traits referenced by typed entries, with saved grade provenance; the `steadiness` stat; `ease` and `strain` consequence lines on chronicle kinds; trap kinds; light as a field tool; quiet rooms; overnight easing by comfort; the bath's wash; drink's return; confiding as a rel-rule and an act. `PACK_FORMAT` bump |
 | Battle pack | a `strain` effect and an `ease` effect; `steady`, `jest`; `rally` eases; `dreadful`; the fight entries of the break table; stress visible to its owner. `BATTLE_PACK_FORMAT` bump |
 | Setup and outcome | armed levels with odds and entries in; tests taken and their results out |
-| Per-person state | a 136 B course, including armed/highest levels, twenty bytes of counters, interval flags and collection handles; a 16-entry ring (16 × 12 B backing), plus 12 B per grade provenance record. Marks remain graded traits, bounded by the authored distinct mark count × three. Exact sizes are in a row in the memory budget of [architecture.md](architecture.md). Every test is a chronicle event, so the page reads a life's breaks from the chronicle and not from state. `SAVE_FORMAT` bump |
+| Per-person state | a 136 B course, including armed/highest levels, twenty bytes of counters, interval flags and collection handles; its 4 B exact bad-night expiry uses existing native padding. A 16-entry ring (16 × 12 B backing), plus 12 B per grade provenance record. Marks remain graded traits, bounded by the authored distinct mark count × three. Exact sizes are in a row in the memory budget of [architecture.md](architecture.md). Every test is a chronicle event, so the page reads a life's breaks from the chronicle and not from state. Snapshot format 40 saves the distinct bad-night expiry |
 | RNG | `Break`, appended |
 | Chronicle | kinds `level-reached`, `broke`, `held`, `confided`, `turned-back`, `pushed-on`, `wake-kept`, each with schema, template and weight. `nerve-broken` becomes the level V case of `broke` |
-| Protocol | `SelfStatus` gains level and marks; what is seen of another person gains how they look. `PROTOCOL_VERSION` bump |
+| Protocol | `SelfStatus` gains level and marks; what is seen of another person gains how they look. Protocol 22 gives the owner `NerveStatus.no_rest_until: Option<SimTime>`, distinct from the day-based `poor_sleep_until` |
 | Docs | BATTLE §4.8 and §6 (the single threshold and "no random affliction table" are replaced); floor1.md's nerve section; agents.md; worldlab.md's sheets; tuning catalogue |
 
 ## 9. Plan

@@ -1,0 +1,16 @@
+{
+  "poor_sleep_until": 8,
+  "no_rest_until": 720,
+  "unfed_until": null,
+  "asked_turnback": false,
+  "level": 1,
+  "highest": 2,
+  "armed": 31,
+  "breaks": [1, 1, 0, 0, 0],
+  "holds": [0, 0, 0, 0, 0],
+  "marks": [],
+  "light_until": null,
+  "confided_day": null,
+  "collapse_until": null,
+  "wandering_until": null
+}

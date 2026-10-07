@@ -3,6 +3,17 @@ use a2_protocol::{Action, Act, BoundStep, GoalOrigin, GoalStatus, IntentionStatu
 use a2_sim::{Belief, FactKey, Source, World};
 
 #[test]
+fn playable_raid_facts_reject_incompatible_argument_schemas_on_load() {
+    let valid=crate::test_support::content().clone();
+    for name in ["raid-meeting","raid-meeting-location"] {
+        let mut content=valid.clone();let definition=content.facts.iter_mut().find(|fact|fact.name==name).unwrap();
+        definition.args=vec![a2_content::FactType::Boss,a2_content::FactType::Location];content.resolve_runtime().unwrap();
+        assert!(content.validate_runtime().unwrap_err().contains("requires boss/player"));
+        assert!(matches!(a2_content::Content::from_bytes(&content.to_bytes()),Err(a2_content::LoadError::Runtime(error)) if error.contains("requires boss/player")));
+    }
+}
+
+#[test]
 fn the_authored_tavern_sales_plan_offers_a_paid_fact_after_its_social_episode() {
     let mut content = crate::test_support::content().clone();
     content.population.count = 2;
@@ -98,12 +109,14 @@ fn explicit_recruitment_works_without_gossip_through_the_shared_controller_verbs
     let learner = PlayerId(1);
     let view = world.observe(learner);
     let meeting_kind = content.facts.iter().find(|fact| fact.name == "raid-meeting").unwrap().id;
-    let organizer_kind = content.facts.iter().find(|fact| fact.name == "raid-organizer").unwrap().id;
+    let place_kind = content.facts.iter().find(|fact| fact.name == "raid-meeting-location").unwrap().id;
     let meeting = view.beliefs.iter().find(|belief| belief.fact.kind == meeting_kind);
     assert!(meeting.is_some());
-    let organizer_fact = view.beliefs.iter().find(|belief| belief.fact.kind == organizer_kind).unwrap();
-    assert_eq!(organizer_fact.value, 0);
-    assert!(organizer_fact.confidence.get() >= content.tuning.assumption_confidence);
+    let place_fact = view.beliefs.iter().find(|belief| belief.fact.kind == place_kind).unwrap();
+    assert_eq!(place_fact.value, i32::from(world.players[organizer.index()].body.location.0));
+    assert_eq!(place_fact.fact.b, organizer.0);
+    assert_eq!(meeting.unwrap().fact.b, organizer.0);
+    assert!(place_fact.confidence.get() >= content.tuning.assumption_confidence);
     let request = world.apply(learner, Turn { acts: vec![Act::Propose { to: organizer, proposal: Proposal::RaidSignup { boss: boss.id }, via: None }], action: Action::Wait { minutes: 1 } });
     assert!(request.act_failures.is_empty());
     assert_eq!(request.action_failure, None);

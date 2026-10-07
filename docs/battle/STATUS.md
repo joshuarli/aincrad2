@@ -31,6 +31,9 @@ works is in [../BATTLE.md](../BATTLE.md); how to add to it is in [AUTHORING.md](
   turns). `battlelab narrate --explain` names the phrase and evidence behind every
   sentence, `explain` prints a blow's calculation from the trace, and a telling can recall
   one thing known of the principal from before the fight, checked against the dossier.
+  Summaries tell witnessed deeds beside the moments that caused them; omitted repeated
+  deeds with the same doer, target and meaning share a counted account. Each account
+  cites the deeds and their reactions without changing the significance or length limits.
 - **The bridge** (`crates/sim/src/bridge.rs`, `combat.rs`, `boss.rs`) makes every world
   encounter and the floor boss a fight in the engine. People carry injuries that mend by
   the day or never, stress, wear on their gear and what their weapon family has taught
@@ -331,3 +334,10 @@ The fight sheet shows the opening calculation, witnessed deeds, causal gauge
 chips, authored notes, tide and private nerve pips. Cohesion is replaced by
 tide and two upper morale rungs with explicit counterweights. Focused behavioral
 checks pass; integrated duel and world calibration measurements are pending.
+
+The morale fixture removes its leader at tick 50, with the recruits still standing.
+The health check requires the scripted death and counts routs caused by it against an
+identical company with a living leader. Across seeds 1..2000, those rates are 100.0%
+and 0.3%, passing the unchanged 60% minimum and 25 percentage point gap. The former
+tick 70 intervention could be skipped after an early win, or meet recruits whose
+witnessed victories had already buffered the morale loss.

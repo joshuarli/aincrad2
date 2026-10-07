@@ -228,11 +228,13 @@ impl World {
     fn start_action(&mut self,id:PlayerId,action:Action)->Result<(),Failure>{
         let p=&self.players[id.index()];let location=p.body.location;let safe=self.content.locations[location.index()].safe;
         if let Action::Travel {to}=&action && (to.index()>=self.content.locations.len()||self.content.is_retired(*to)) {return Err(Failure::UnknownRoute);}
-        if self.players[id.index()].nerve.course.collapse_until>self.time.day()&&!matches!(action,Action::Rest {..}|Action::RestToHeal {..}|Action::Wait {..}) {return Err(Failure::NotAllowedHere);}
+        let collapsed=p.nerve.course.collapse_until>self.time.day();
+        if collapsed&&!matches!(action,Action::Rest {..}|Action::RestToHeal {..}|Action::Wait {..}) {return Err(Failure::NotAllowedHere);}
         if self.nerve_level(id)>=4&&matches!(action,Action::FightBoss) {return Err(Failure::NotAllowedHere);}
         if matches!(action,Action::Travel {to} if self.depth_of(to)>0)&&self.nerve_mark(id,a2_content::NerveEffect::NeverDungeon) {return Err(Failure::NotAllowedHere);}
         if safe&&self.withdrawn(p)&&p.nerve.course.wandering_until<=self.time.day()&&matches!(action,Action::Travel {to} if self.content.locations.get(to.index()).is_some_and(|place|!place.safe)) {return Err(Failure::NotAllowedHere);}
-        if p.nerve.course.wandering_until>self.time.day() {if safe&&!matches!(action,Action::Travel {to} if self.content.locations.get(to.index()).is_some_and(|place|!place.safe))||!safe&&matches!(action,Action::Travel {to} if self.content.locations.get(to.index()).is_some_and(|place|place.safe)) {return Err(Failure::NotAllowedHere);}}
+        // A bedridden person cannot obey the urge to leave town until they can walk again.
+        if !collapsed&&p.nerve.course.wandering_until>self.time.day() {if safe&&!matches!(action,Action::Travel {to} if self.content.locations.get(to.index()).is_some_and(|place|!place.safe))||!safe&&matches!(action,Action::Travel {to} if self.content.locations.get(to.index()).is_some_and(|place|place.safe)) {return Err(Failure::NotAllowedHere);}}
         let duration=match &action {
             Action::Confide {to}=>{self.can_confide(id,*to)?;60},
             Action::KeepWake {dead}=>{self.can_keep_wake(id,*dead)?;60},
@@ -336,7 +338,16 @@ impl World {
     }
     /// What sleep restores: breath and blood, by the time spent.
     fn rest(&mut self,members:&[PlayerId],minutes:u32) {
-        for &member in members {let bed=if self.time.day()<self.players[member.index()].nerve.course.poor_sleep_until {0} else {self.bed_rest(member)};let (rest,recovery)=(mul_div(self.rate(member,Stat::RestRate),bed,1000),mul_div(self.rate(member,Stat::HpRecovery),bed,1000));let p=&mut self.players[member.index()];let recovered=mul_div(i64::from(minutes)*i64::from(self.content.tuning.rest_fatigue_per_hour),rest,60_000);p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)-recovered).max(0)).expect("fatigue fits");let heal=mul_div(i64::from(p.body.hp_max)*i64::from(minutes),recovery,i64::from(self.content.tuning.rest_full_hp_minutes)*1000);p.body.hp=u32::try_from((i64::from(p.body.hp)+heal).min(i64::from(p.body.hp_max))).expect("hp fits");}
+        for &member in members {
+            let minutes=minutes.checked_sub(self.blocked_rest_minutes(member,minutes)).expect("blocked rest is within the episode");
+            let bed=self.bed_rest(member);
+            let (rest,recovery)=(mul_div(self.rate(member,Stat::RestRate),bed,1000),mul_div(self.rate(member,Stat::HpRecovery),bed,1000));
+            let p=&mut self.players[member.index()];
+            let recovered=mul_div(i64::from(minutes)*i64::from(self.content.tuning.rest_fatigue_per_hour),rest,60_000);
+            p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)-recovered).max(0)).expect("fatigue fits");
+            let heal=mul_div(i64::from(p.body.hp_max)*i64::from(minutes),recovery,i64::from(self.content.tuning.rest_full_hp_minutes)*1000);
+            p.body.hp=u32::try_from((i64::from(p.body.hp)+heal).min(i64::from(p.body.hp_max))).expect("hp fits");
+        }
     }
     /// Bed rest: every wound that is mending mends that much sooner, and the nerves settle.
     /// Returns how many wounds it helped.
@@ -534,6 +545,42 @@ impl World {
 mod tests {
     use super::*;
     use a2_content::{FactKindDef, FactType};
+
+    #[test]
+    fn dreams_allow_daytime_and_overnight_body_recovery() {
+        let content=crate::tests::fixture();
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        let player=PlayerId(0);
+        world.players[player.index()].nerve.course.poor_sleep_until=8;
+        for end in [SimTime(720),SimTime(1080)] {
+            world.time=end;
+            let body=&mut world.players[player.index()].body;
+            body.hp=100;body.hp_max=200;body.fatigue=600;
+            world.rest(&[player],360);
+            assert!(world.players[player.index()].body.hp>100,"dreams do not prevent wounds recovering");
+            assert!(world.players[player.index()].body.fatigue<600,"poor sleep still gives some rest");
+        }
+    }
+
+    #[test]
+    fn bad_night_blocks_only_its_night_and_splits_recovery_at_both_boundaries() {
+        let mut content=crate::tests::fixture();
+        content.leisure.day.wake=360;content.leisure.day.night_from=1380;
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        let player=PlayerId(0);
+        world.players[player.index()].nerve.course.no_rest_until=SimTime(720);
+        for (end,minutes,recovered) in [(240,120,120),(480,120,0),(360,120,60),(780,120,60),(2160,360,360)] {
+            world.time=SimTime(end);
+            let body=&mut world.players[player.index()].body;
+            body.hp=10;body.hp_max=200;body.fatigue=900;
+            let mut ordinary=world.clone();
+            ordinary.players[player.index()].nerve.course.no_rest_until=SimTime::ZERO;
+            assert_eq!(world.blocked_rest_minutes(player,minutes),minutes-recovered);
+            world.rest(&[player],minutes);
+            ordinary.rest(&[player],recovered);
+            assert_eq!((world.players[player.index()].body.hp,world.players[player.index()].body.fatigue),(ordinary.players[player.index()].body.hp,ordinary.players[player.index()].body.fatigue));
+        }
+    }
 
     #[test]
     fn episode_reports_only_new_or_changed_belief_values_in_key_order() {

@@ -197,7 +197,7 @@ pub fn trace_view(view: &AgentView<'_>, content: &Content) -> DecisionTrace {
             let assumptions_valid = assumptions_valid(view, i);
             let inertia = i32::from(content.tuning.method_margin);
             RetentionScore { method: i.method, current: i.utility, best_alternative: alternative, inertia, protected, assumptions_valid,
-                retained: assumptions_valid && !social_step_failed(view, i) && (view.failures.is_empty() || planned_episode_succeeded(view, i)) && (protected || alternative <= i.utility + inertia) }
+                retained: assumptions_valid && planned_purchases_fit(view, content, i) && !social_step_failed(view, i) && (view.failures.is_empty() || planned_episode_succeeded(view, i)) && (protected || alternative <= i.utility + inertia) }
         }),
         careers: career_candidates(view, content), methods,
         proposals: view.inbox.iter().filter_map(|m| match &m.content {
@@ -341,7 +341,7 @@ fn reviewed_goals(view: &Deliberation<'_, '_>, content: &Content) -> Goals {
         let priority = mind.goals.get(usize::from(intention.goal)).map_or(0, |g| g.priority);
         let (utility, allowed) = super::utility(view, content, &method.considerations, priority);
         intention.utility = utility;
-        let valid = allowed && !content.is_retired(intention.method) && assumptions_valid(view, &intention) && !training_source_exhausted(view, content, &intention) && !life::water::line_out_of_reach(view, &intention);
+        let valid = allowed && !content.is_retired(intention.method) && assumptions_valid(view, &intention) && !training_source_exhausted(view, content, &intention) && !life::water::line_out_of_reach(view, &intention) && planned_purchases_fit(view, content, &intention);
         if social_step_failed(view, &intention) || !view.failures.is_empty() && !planned_episode_succeeded(view, &intention) {
             cause = ReviewCause::Failure;
             if let Some(goal) = mind.goals.get_mut(usize::from(intention.goal)) { goal.failures = goal.failures.saturating_add(1); }

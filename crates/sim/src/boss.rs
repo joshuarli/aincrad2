@@ -413,6 +413,9 @@ pub(crate) mod tests {
         let mut calm=chamber(3);raid(&mut calm,&TRUE_PLAN);
         std::sync::Arc::make_mut(&mut calm.content).traits.push(TraitDef::axis(TraitId(0),"ambition"));std::sync::Arc::make_mut(&mut calm.content).resolve_runtime().unwrap();
         std::sync::Arc::make_mut(&mut calm.content).rel_rules.iter_mut().find(|rule|rule.name=="last-attack-envy").unwrap().respect=80;
+        // Heartening is credited separately; this fixture isolates the clear and
+        // last-blow relationship effects from the fight's witnessed deeds.
+        std::sync::Arc::make_mut(&mut calm.content).rel_rules.iter_mut().find(|rule|rule.name=="heartened").unwrap().respect=0;
         for player in &mut calm.players {player.traits.insert(TraitId(0),Permille::ZERO);}
         let calm=attempt_where(&calm,|world|cleared(world)&&living(world)==3);
         let episode=calm.fights[0].episode;

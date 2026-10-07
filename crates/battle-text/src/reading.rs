@@ -354,7 +354,9 @@ impl<'a> Reading<'a> {
                 EventKind::Intercepted { protector, protected, attacker } => { features.other = Some(attacker); if features.actor.is_none() { features.actor = Some(protector); features.target = Some(protected); } }
                 EventKind::Fled { actor } | EventKind::Routed { actor } | EventKind::Surrendered { actor } | EventKind::Left { actor, how: Leave::Flee | Leave::Surrender }
                 | EventKind::TriggerCapped { actor } | EventKind::IntentRejected { actor, .. } => { if features.actor.is_none() { features.actor = Some(actor); } }
-                EventKind::MoraleStateChanged { actor, .. } | EventKind::Moved { actor, .. } => { features.actor = Some(actor); }
+                // A witness reacting to a blow is not the fighter who struck it.
+                EventKind::MoraleStateChanged { actor, .. } => { if features.actor.is_none() { features.actor = Some(actor); } }
+                EventKind::Moved { actor, .. } => { features.actor = Some(actor); }
                 EventKind::Stabilized { actor, by } | EventKind::Treated { actor, by, .. } | EventKind::TempoGranted { actor, by } | EventKind::SurrenderRefused { actor, by } => {
                     if features.actor.is_none() || matches!(event.kind, EventKind::SurrenderRefused { .. }) { features.actor = Some(actor); features.target = Some(by); }
                 }
@@ -505,4 +507,32 @@ fn followup(kind: &EventKind) -> bool {
     matches!(kind, EventKind::PartSevered { .. } | EventKind::ItemDropped { .. } | EventKind::Downed { .. } | EventKind::Died { .. } | EventKind::ActionInterrupted { .. }
         | EventKind::StatusApplied { .. } | EventKind::PartConditionChanged { to: Condition::Crippled, .. } | EventKind::Fled { .. } | EventKind::Surrendered { .. }
         | EventKind::Caught { .. } | EventKind::SurrenderRefused { .. } | EventKind::Stabilized { .. } | EventKind::Intercepted { .. } | EventKind::Routed { .. } | EventKind::MercyShown { .. })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_battle::record::MoraleState;
+    use a2_battle::setup::{Arena, Limits};
+
+    #[test]
+    fn a_witness_reaction_preserves_the_blow_and_deed_participants() {
+        let pack=BattlePack::default();
+        let text=NarrationPack {weights:vec![400;a2_battle::record::EVENT_KINDS],..NarrationPack::default()};
+        let setup=Setup {seed:1,limits:Limits {max_events:100,max_ticks:100},arena:Arena::default(),sides:Vec::new(),combatants:Vec::new(),script:Vec::new(),opening:None};
+        let dossier=Dossier::default();
+        let log=Log {events:vec![
+            Event {id:EventId(0),tick:0,cause:None,kind:EventKind::BattleStarted},
+            Event {id:EventId(1),tick:1,cause:Some(EventId(0)),kind:EventKind::AttackResolved {attacker:ActorId(0),target:ActorId(1),ability:AbilityId(0),location:None,margin:0,degree:Degree::Hit}},
+            Event {id:EventId(2),tick:1,cause:Some(EventId(1)),kind:EventKind::MoraleStateChanged {actor:ActorId(1),state:MoraleState::Shaken}},
+            Event {id:EventId(3),tick:1,cause:Some(EventId(1)),kind:EventKind::Deed {actor:ActorId(0),target:ActorId(1),kind:a2_battle::tempo::Deed::FirstBlood}},
+            Event {id:EventId(4),tick:1,cause:Some(EventId(3)),kind:EventKind::MoraleStateChanged {actor:ActorId(1),state:MoraleState::Steady}},
+        ]};
+        let reading=Reading::new(Source {pack:&pack,text:&text,setup:&setup,dossier:&dossier,log:&log,trace:None});
+        for event in [EventId(1),EventId(3)] {
+            let beat=&reading.beats[reading.owner[event.0 as usize].unwrap() as usize];
+            assert_eq!(beat.features.actor,Some(ActorId(0)),"{}",beat.key);
+            assert_eq!(beat.features.target,Some(ActorId(1)),"{}",beat.key);
+        }
+    }
 }

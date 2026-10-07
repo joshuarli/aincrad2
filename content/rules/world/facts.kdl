@@ -127,7 +127,7 @@ fact "boss-strength" {
 }
 
 fact "raid-meeting" {
-    args "boss" "location"
+    args "boss" "player"
     value "time"
     truth "raid-meeting"
     secrecy 0
@@ -140,10 +140,10 @@ fact "raid-meeting" {
     track #true
 }
 
-fact "raid-organizer" {
-    args "boss"
-    value "player"
-    truth "raid-organizer"
+fact "raid-meeting-location" {
+    args "boss" "player"
+    value "location"
+    truth "raid-meeting-location"
     secrecy 0
     news 900
     floor 100

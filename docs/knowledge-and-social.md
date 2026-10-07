@@ -102,8 +102,8 @@ only). A `FactKey` is the kind and two `u32` arguments. Store sizes are in the m
 | `market-price` | item kind | col | rolling mean of recent player trades | 100 | 200 | 100 / 16 | 50 | 20 | yes | no |
 | `boss-pattern` | boss, phase | pattern id | yes | 300 | 900 | 100 / 16 | 5 | 120 | no | yes |
 | `boss-strength` | boss | recommended raid power | yes | 100 | 800 | 100 / 16 | 5 | 80 | no | no |
-| `raid-meeting` | boss, location | window start (`SimTime`) | yes (an open sign-up) | 0 | 1000 | 100 / 8 | 100 | 0 | no | yes |
-| `raid-organizer` | boss | player | yes (an open sign-up) | 0 | 900 | 100 / 8 | 100 | 0 | no | no |
+| `raid-meeting` | boss, organizer (player) | window start (`SimTime`) | yes (that organizer's open sign-up) | 0 | 1000 | 100 / 8 | 100 | 0 | no | yes |
+| `raid-meeting-location` | boss, organizer (player) | location | yes (that organizer's open sign-up) | 0 | 900 | 100 / 8 | 100 | 0 | no | no |
 | `player-skill` | player, skill | proficiency | yes | 100 | 400 | 100 / 40 | 15 | 20 | yes | no |
 | `reputation` | player, aspect | signed opinion | **none** | 0 | 700 | 100 / 40 | 10 | 0 | yes | no |
 | `monster-technique` | monster | bool | yes (always true) | 200 | 100 | 50 / 16 | 0 | 10 | no | no |
@@ -634,12 +634,20 @@ open sign-up commitment with their own attendance obligation. Heuristic organize
 call the meeting `raid-notice-minutes` ahead (2880, two days), so that word can go
 round and those who hear it can get there. This validates
 the boss, meeting place and future window through the same resolver for every
-controller. A second open meeting for the same organizer is rejected.
-The organizer observes `raid-meeting` and `raid-organizer` facts; they are then
+controller. A second open meeting for the same organizer is rejected. The boss and
+organizer keys identify that organizer's current call; they are not a permanent
+call ID. A later call by the same organizer reuses the keys, so stale time or
+location claims still use the normal belief conflict rules.
+The organizer observes `raid-meeting` and `raid-meeting-location` facts, both keyed
+by boss and organizer. Concurrent organizers keep separate appointments even when
+they gather at the same place. A signup requires sufficiently confident time and
+location facts for the same organizer, an available conversation channel, and a
+held route arriving before the start. Equally early calls prefer the lower location
+ID, then the lower organizer ID. These facts are then
 spread by ordinary explicit messages or information exchange, and
 players join by proposing to the organizer, which creates obligations in one
 `Raid sign-up` commitment. Heuristic organizers with their own live announcement
-tell their held meeting and organizer facts, plus the boss location when
+tell their held meeting time and location facts, plus the boss location when
 known, to local raid-ready players and friends. Planned acts and inbox replies
 retain priority within the shared turn budget. This recruitment works while
 automatic tavern gossip is disabled. When its window opens at the meeting place

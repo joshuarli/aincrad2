@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=39;
+pub const SAVE_FORMAT:u32=40;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -373,11 +373,17 @@ impl World {
         metrics.rejected_acts=metrics.rejected_acts.checked_add(u32::try_from(report.act_failures.len()).expect("act failure count fits")).expect("act rejection count overflow");
     }
     // The fallback advances time without replacing the rejected turn's diagnostic.
+    // A course that forbids waiting still needs a later decision after rejected work.
     fn wait_after_rejection(&mut self,player:PlayerId) {
         let metrics=&mut self.players[player.index()].cognition;metrics.retry_fallbacks=metrics.retry_fallbacks.checked_add(1).expect("retry fallback count overflow");
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         let failures=std::mem::take(&mut self.players[player.index()].failures);
-        let _=self.apply(player,Turn {acts:Vec::new(),action:Action::Wait {minutes:30}});
+        let report=self.apply(player,Turn {acts:Vec::new(),action:Action::Wait {minutes:30}});
+        if report.action_failure.is_some()&&self.ended.is_none()&&self.players[player.index()].is_alive()&&self.players[player.index()].activity.is_none() {
+            let generation=self.players[player.index()].wake_gen;
+            let at=SimTime(self.time.0.checked_add(30).expect("retry time fits"));
+            self.schedule(at,EventKind::Wake {player,generation});
+        }
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         self.players[player.index()].failures=failures;
     }

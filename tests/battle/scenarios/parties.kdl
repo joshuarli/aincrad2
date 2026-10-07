@@ -96,7 +96,7 @@ scenario "party-leader-death" determinism=#true {
             equip weapon="kobold-cleaver" armor="kobold-hide"
         }
     }
-    script at=70 remove="lead" bind=#true
+    script at=50 remove="lead" bind=#true
     metric "rout-rate" per="vary"
 }
 

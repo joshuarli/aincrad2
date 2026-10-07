@@ -157,13 +157,13 @@ Current versions:
 
 | Constant | Value | Defined in |
 |---|---|---|
-| `PROTOCOL_VERSION` | 21 | `crates/protocol/src/lib.rs` |
-| `PACK_FORMAT` | 36 | `crates/content/src/lib.rs` |
+| `PROTOCOL_VERSION` | 22 | `crates/protocol/src/lib.rs` |
+| `PACK_FORMAT` | 37 | `crates/content/src/lib.rs` |
 | `BATTLE_PACK_FORMAT` | 11 | `crates/battle/src/pack.rs` |
 | `NARRATION_FORMAT` | 10 | `crates/battle-text/src/pack.rs` |
 | `STORY_FORMAT` | 1 | `crates/story/src/lib.rs` |
 | `SCENARIO_FORMAT` | 4 | `crates/battle/src/scenario.rs` |
-| `SAVE_FORMAT` | 39 | `crates/sim/src/world.rs` |
+| `SAVE_FORMAT` | 40 | `crates/sim/src/world.rs` |
 | `RUN_FORMAT` | 11 | `crates/worldlab/src/storage.rs` |
 
 Any other value is rejected with a clear error before decoding. Packs are rebuilt
@@ -181,10 +181,19 @@ status mirrors. Run format 7 carries the same fight reward receipts in `fights.b
 Run format 9 requires a completed `weekly.bin` series with pack identity, ordered
 weekly state and ledger samples, and a final checkpoint matching the saved world.
 
+Protocol 22 exposes the owner's exact one-night `no_rest_until` expiry separately
+from the day-based poor-sleep course. Snapshot 40 saves that timer; previous
+snapshots are rejected.
+
 Content IDs are dense indexes from deterministic source order for one pack, recorded
 in the lock files and regenerated on build ([content-cardinal.md](content-cardinal.md)).
 Reordering, adding or removing definitions can renumber IDs and change the
 fingerprint; runs and snapshots require the exact original pack fingerprints.
+
+Pack 37 keys raid meeting time and location by boss and organizer, replacing the
+shared organizer fact. Earlier packs are rejected so their location and organizer
+arguments cannot be interpreted with the new meanings. This raid schema change
+does not alter protocol, save or run layouts.
 
 ### Native receipts and decision state
 

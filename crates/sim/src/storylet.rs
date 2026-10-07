@@ -218,12 +218,15 @@ impl<'a, 'v> CandidateIndex<'a, 'v> {
             Selector::Friend => self.relationships().iter().filter(|edge| edge.friend && self.eligible(edge.player)).map(|edge| &edge.player).collect(),
             Selector::KnownSmith => self.occupations(&[self.content.runtime.career(CareerName::Smith)]),
             Selector::KnownBuyer => self.occupations(&[self.content.runtime.career(CareerName::Smith), self.content.runtime.career(CareerName::Merchant)]),
-            Selector::KnownRaidOrganizer => known_boss(self.view, self.content).and_then(|boss|
-                fact(self.view, self.content, FactName::RaidOrganizer, u32::from(boss.0), 0))
-                .and_then(|belief| u32::try_from(belief.value).ok())
-                .and_then(|player| self.known_player(PlayerId(player))).into_iter().collect(),
+            Selector::KnownRaidOrganizer => known_boss(self.view,self.content).into_iter().flat_map(|boss| {
+                self.view.beliefs.iter().filter(move |held|Some(held.fact.kind)==self.content.runtime.fact(FactName::RaidMeeting)&&held.fact.a==u32::from(boss.0)
+                    &&held.confidence.get()>=self.content.tuning.assumption_confidence&&u32::try_from(held.value).is_ok_and(|start|start>now(self.view).0))
+                    .filter(|held|fact(self.view,self.content,FactName::RaidMeetingLocation,held.fact.a,held.fact.b).is_some())
+                    .filter_map(|held|self.known_player(PlayerId(held.fact.b)))
+            }).collect(),
             unknown => panic!("unsupported offer role selector {}", unknown.name()),
         };
+        known.sort();known.dedup();
         if known.len() > CANDIDATES_PER_ROLE {
             let mut rng = crate::rng::stream(seed, crate::rng::RngTag::Storylet, u64::from(self.view.me.id.0), u64::from(now(self.view).0));
             for index in 0..CANDIDATES_PER_ROLE {
@@ -347,12 +350,11 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
         OfferKind::RaidSignup => {
             let boss = known_boss(view, content)?;
             // Nobody answers a call to a place they know no way to, or cannot reach before it gathers.
-            let meeting = content.runtime.fact(FactName::RaidMeeting)?;
-            let reachable = view.beliefs.iter().filter(|belief| belief.fact.kind == meeting && belief.fact.a == u32::from(boss.0) && belief.confidence.get() >= content.tuning.assumption_confidence).any(|belief| {
-                let (Ok(start), Ok(at)) = (u32::try_from(belief.value), u16::try_from(belief.fact.b)) else { return false; };
-                time.0 < start && crate::agent::travel_minutes_view(view, content, LocationId(at)).is_some_and(|minutes| minutes <= start - time.0)
-            });
-            if !reachable { return None; }
+            let meeting=fact(view,content,FactName::RaidMeeting,u32::from(boss.0),to.0)?;
+            let place=fact(view,content,FactName::RaidMeetingLocation,u32::from(boss.0),to.0)?;
+            let (Ok(start),Ok(raw))=(u32::try_from(meeting.value),u16::try_from(place.value)) else {return None;};let at=LocationId(raw);
+            if at.index()>=content.locations.len()||content.is_retired(at)||time.0>=start
+                ||crate::agent::travel_minutes_view(view,content,at).is_none_or(|minutes|minutes>start-time.0) {return None;}
             Proposal::RaidSignup { boss }
         },
         OfferKind::AnnounceRaid | OfferKind::ShareFacts => unreachable!("handled before target proposals"),
@@ -534,6 +536,25 @@ mod tests {
     }
 
     #[test]
+    fn a_signup_offer_requires_the_selected_organizers_complete_reachable_call() {
+        let (mut content,mut view)=fixture();
+        for id in 0..8 {content.locations.push(a2_content::LocationDef {id:LocationId(id),name:format!("place-{id}"),kind:a2_content::LocationKind::Town,safe:true,level_min:1,level_max:8,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false});}
+        content.bosses.push(a2_content::BossDef {id:BossId(0),name:"boss".into(),location:LocationId(7),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:100,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:0});
+        for (id,name,value) in [(1,"raid-meeting",FactType::Time),(2,"raid-meeting-location",FactType::Location)] {let mut definition=content.facts[0].clone();definition.id=FactKindId(id);definition.name=name.into();definition.args=vec![FactType::Boss,FactType::Player];definition.value=value;content.facts.push(definition);}
+        content.storylets[0].offer=Some(OfferKind::RaidSignup);view.here.routes.push(RouteStatus {to:LocationId(2),minutes:20});
+        for (kind,value) in [(1,120),(2,0)] {view.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(kind),a:0,b:2},value,..view.beliefs[0].clone()});}
+        content.resolve_runtime().unwrap();let cast=[view.me.id,PlayerId(1)];let facts=OfferFacts::default();
+        let offer=|view:&Observation|build(&crate::view::AgentView::from_observation(view),&content,&content.storylets[0],&cast,&facts);
+        assert!(offer(&view).is_none(),"another organizer's route cannot justify this signup");
+        for (kind,value) in [(1,160),(2,7)] {view.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(kind),a:0,b:1},value,..view.beliefs[0].clone()});}
+        assert!(offer(&view).is_none(),"this organizer's meeting has no known route");
+        view.beliefs.iter_mut().find(|belief|belief.fact.kind==FactKindId(2)&&belief.fact.b==1).unwrap().value=0;
+        assert!(matches!(offer(&view),Some(Act::Propose {to:PlayerId(1),proposal:Proposal::RaidSignup {boss:BossId(0)},..})));
+        view.beliefs.iter_mut().find(|belief|belief.fact.kind==FactKindId(1)&&belief.fact.b==1).unwrap().confidence=Permille::ZERO;
+        assert!(offer(&view).is_none(),"both parts of the call require sufficient confidence");
+    }
+
+    #[test]
     fn raid_announcement_offers_yield_to_a_known_reachable_meeting() {
         let (mut content, mut view) = fixture();
         content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:8,raid_min_size:0 });
@@ -549,12 +570,12 @@ mod tests {
         }
         view.here.routes.push(RouteStatus { to: LocationId(7), minutes: 60 });
         assert_eq!(offers(&view, &content, 42).len(), 1);
-        for (id, name, value) in [(1, "raid-organizer", 1), (2, "raid-meeting", 120)] {
+        for (id, name, value) in [(1, "raid-meeting-location", 0), (2, "raid-meeting", 120)] {
             let mut definition = content.facts[0].clone();
             definition.id = FactKindId(id);
-            definition.name = name.into();
+            definition.name = name.into();definition.args=vec![FactType::Boss,FactType::Player];definition.value=if id==1 {FactType::Location}else{FactType::Time};
             content.facts.push(definition);
-            view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(id), a: 0, b: 0 }, value, ..view.beliefs[0].clone() });
+            view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(id), a: 0, b: 1 }, value, ..view.beliefs[0].clone() });
         }
         assert!(offers(&view, &content, 42).is_empty());
         view.here.players.clear();
@@ -568,12 +589,13 @@ mod tests {
         for id in 0..8 {
             content.locations.push(a2_content::LocationDef { id: LocationId(id), name: format!("place-{id}"), kind: a2_content::LocationKind::Town, safe: true, level_min: 1, level_max: 8, hidden: false, difficulty: 0, inn_price: 0, encounter_table: None, encounters_per_hour: 0, spawn_pool: 0, respawn_per_hour: 0, tavern_sessions: vec![], monument: false });
         }
-        let mut meeting = content.facts[0].clone();meeting.id = FactKindId(1);meeting.name = "raid-meeting".into();content.facts.push(meeting);
+        for (id,name,value) in [(1,"raid-meeting",FactType::Time),(2,"raid-meeting-location",FactType::Location)] {let mut definition=content.facts[0].clone();definition.id=FactKindId(id);definition.name=name.into();definition.args=vec![FactType::Boss,FactType::Player];definition.value=value;content.facts.push(definition);}
         content.resolve_runtime().unwrap();
         content.storylets[0].offer = Some(OfferKind::RaidSignup);
         let start = now(&AgentView::from_observation(&view)).0 + 120;
         // The muster is at place 3, two hours off, and the caller stands beside them.
-        view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(1), a: 0, b: 3 }, value: i32::try_from(start).unwrap(), ..view.beliefs[0].clone() });
+        view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(1), a: 0, b: 1 }, value: i32::try_from(start).unwrap(), ..view.beliefs[0].clone() });
+        view.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(2),a:0,b:1},value:3,..view.beliefs[0].clone()});
         let answered = |view: &Observation| build(&AgentView::from_observation(view), &content, &content.storylets[0], &[PlayerId(0), PlayerId(1)], &OfferFacts::default());
         assert_eq!(answered(&view), None, "no way to the place is known");
         view.here.routes.push(RouteStatus { to: LocationId(3), minutes: 121 });
@@ -703,8 +725,9 @@ mod tests {
             Selector::Friend => view.relationships.iter().any(|edge| edge.player == *player && edge.friend),
             Selector::KnownSmith => occupation(view, content, *player, CareerName::Smith),
             Selector::KnownBuyer => occupation(view, content, *player, CareerName::Smith) || occupation(view, content, *player, CareerName::Merchant),
-            Selector::KnownRaidOrganizer => known_boss(view, content).is_some_and(|boss|
-                fact(view, content, FactName::RaidOrganizer, u32::from(boss.0), 0).is_some_and(|belief| belief.value == i32::try_from(player.0).expect("player ID fits fact"))),
+            Selector::KnownRaidOrganizer => known_boss(view,content).is_some_and(|boss|
+                fact(view,content,FactName::RaidMeeting,u32::from(boss.0),player.0).is_some_and(|held|u32::try_from(held.value).is_ok_and(|start|start>now(view).0))
+                    &&fact(view,content,FactName::RaidMeetingLocation,u32::from(boss.0),player.0).is_some()),
             unknown => panic!("unsupported test selector {}", unknown.name()),
         });
         if known.len() > CANDIDATES_PER_ROLE {
@@ -725,10 +748,7 @@ mod tests {
         for (id, name) in [(0, "smith"), (1, "merchant"), (2, "scout")] {
             content.careers.push(a2_content::CareerDef { id: CareerId(id), name: name.into(), slot: None, goals: vec![], considerations: vec![] });
         }
-        let mut organizer = content.facts[0].clone();
-        organizer.id = FactKindId(1);
-        organizer.name = "raid-organizer".into();
-        content.facts.push(organizer);
+        for (id,name,value) in [(1,"raid-meeting-location",FactType::Location),(2,"raid-meeting",FactType::Time)] {let mut definition=content.facts[0].clone();definition.id=FactKindId(id);definition.name=name.into();definition.args=vec![FactType::Boss,FactType::Player];definition.value=value;content.facts.push(definition);}
         content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:0,raid_min_size:0 });
         view.here.players = (1..=1000).rev().map(|id| PerceivedPlayer {group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         for id in (4..=1200).step_by(17) {
@@ -745,7 +765,7 @@ mod tests {
         for id in (1..=1100).step_by(101) {
             view.relationships.push(RelationshipStatus { player: PlayerId(id), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: true, occupation: None });
         }
-        view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(1), a: 0, b: 0 }, value: 37, ..view.beliefs[0].clone() });
+        for (kind,value) in [(1,0),(2,120)] {view.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(kind),a:0,b:37},value,..view.beliefs[0].clone()});}
         view.beliefs.sort_by_key(|belief| (belief.fact.kind, belief.fact.a, belief.fact.b));
         content.resolve_runtime().unwrap();
         let borrowed = AgentView::from_observation(&view);
@@ -765,10 +785,7 @@ mod tests {
         for (id, name) in [(0, "smith"), (1, "merchant"), (2, "scout")] {
             content.careers.push(a2_content::CareerDef { id: CareerId(id), name: name.into(), slot: None, goals: vec![], considerations: vec![] });
         }
-        let mut organizer = content.facts[0].clone();
-        organizer.id = FactKindId(1);
-        organizer.name = "raid-organizer".into();
-        content.facts.push(organizer);
+        for (id,name,value) in [(1,"raid-meeting-location",FactType::Location),(2,"raid-meeting",FactType::Time)] {let mut definition=content.facts[0].clone();definition.id=FactKindId(id);definition.name=name.into();definition.args=vec![FactType::Boss,FactType::Player];definition.value=value;content.facts.push(definition);}
         content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:0,raid_min_size:0 });
         view.here.players = (1..=3).map(|id| PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         // Three people here are known by their trade, and two friends elsewhere by theirs.
@@ -776,7 +793,7 @@ mod tests {
             view.relationships.push(RelationshipStatus { player: PlayerId(player), trust: 0, affinity: 0, respect: 0,
                 familiarity: Permille::ZERO, friend: player >= 4, memories: vec![], seen: None, dead: false, occupation: Some(CareerId(career)) });
         }
-        view.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(1), a: 0, b: 0 }, value: 4, ..view.beliefs[0].clone() });
+        for (kind,value) in [(1,0),(2,120)] {view.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(kind),a:0,b:4},value,..view.beliefs[0].clone()});}
         content.resolve_runtime().unwrap();
         let borrowed = AgentView::from_observation(&view);
         let index = CandidateIndex::new(&borrowed, &content);

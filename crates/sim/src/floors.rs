@@ -144,7 +144,7 @@ pub(crate) mod tests {
         let floor=|number,locations:&[LocationId],boss|FloorDef {number,locations:locations.to_vec(),monsters:Vec::new(),boss:Some(boss),items:Vec::new(),vendors:Vec::new(),quests:Vec::new()};
         content.floors=vec![floor(1,&[ROOM,BELOW],LORD),floor(2,&[ABOVE,THRONE],KING)];
         let fact=|id:FactKindId,name:&str,args:Vec<FactType>,value|FactKindDef {id,name:name.into(),args,value,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some(name.into()),track:false,floor:0,cap:1000};
-        content.facts.extend([fact(ROUTE,"route",vec![FactType::Location,FactType::Location],FactType::Minutes),fact(FALLEN,"boss-fallen",vec![FactType::Boss],FactType::Bool),fact(FactKindId(3),"raid-meeting",vec![FactType::Boss,FactType::Location],FactType::Time),fact(FactKindId(4),"raid-organizer",vec![FactType::Boss],FactType::Player)]);
+        content.facts.extend([fact(ROUTE,"route",vec![FactType::Location,FactType::Location],FactType::Minutes),fact(FALLEN,"boss-fallen",vec![FactType::Boss],FactType::Bool),fact(FactKindId(3),"raid-meeting",vec![FactType::Boss,FactType::Player],FactType::Time),fact(FactKindId(4),"raid-meeting-location",vec![FactType::Boss,FactType::Player],FactType::Location)]);
         for name in ["floor-reached","travel-arrived","raid-announced","commitment-void"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         content.tuning.max_episode_minutes=240;
         content.resolve_runtime().unwrap();

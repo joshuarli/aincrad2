@@ -134,6 +134,10 @@ phrase "status-expired" when="status=winded" {
 }
 phrase "gauge-changed" {
     text "{actor}'s {gauge} went from {from} to {to}."
+    text "For {actor}, {gauge} shifted: {from} became {to}."
+    text "{actor}'s {gauge}: {from} before, {to} after."
+    text "{gauge} for {actor} changed: {from}, then {to}."
+    text "{actor}'s {gauge} stood at {to}, having been {from}."
 }
 phrase "gauge-changed" when="ability=rouse" {
     text "{actor} was hauled back onto unsteady feet; {actor.their} {gauge} went from {from} to {to}."
@@ -263,4 +267,40 @@ phrase "deed" when="deed=rallied" {
 }
 phrase "deed" when="deed=taunted" {
     text "{actor}'s words shook {target}."
+}
+
+// Repeated deeds are counted across the fight when their individual moments do not fit.
+// The doer, affected combatant and kind must match before their evidence is combined.
+phrase "deed" when="deed=telling-blow count-at-least=2" {
+    text "{count} of {actor}'s blows put heart into the others."
+}
+phrase "deed" when="deed=foe-felled count-at-least=2" {
+    text "{actor} brought {target} down {count} times, steadying the others."
+}
+phrase "deed" when="deed=part-broken count-at-least=2" {
+    text "{actor} broke parts of {target} {count} times, giving the others hope."
+}
+phrase "deed" when="deed=turned-aside count-at-least=2" {
+    text "{actor} turned aside {count} blows, steadying the others."
+}
+phrase "deed" when="deed=rescued count-at-least=2" {
+    text "{count} times {actor} stood between {target} and danger, and the others saw."
+}
+phrase "deed" when="deed=interrupted count-at-least=2" {
+    text "{actor} broke {count} wind-ups before they could land, and the others breathed again."
+}
+phrase "deed" when="deed=abandoned count-at-least=2" {
+    text "{count} times {actor} left {target} to it, turning the others towards the way out."
+}
+phrase "deed" when="deed=expected-phase count-at-least=2" {
+    text "{actor} faced {count} expected changes in the fight without wavering."
+}
+phrase "deed" when="deed=unknown-phase count-at-least=2" {
+    text "{count} unexpected changes in the fight shook {actor}'s nerve."
+}
+phrase "deed" when="deed=rallied count-at-least=2" {
+    text "{count} times {actor}'s words put heart back into {target}."
+}
+phrase "deed" when="deed=taunted count-at-least=2" {
+    text "{count} times {actor}'s words shook {target}."
 }

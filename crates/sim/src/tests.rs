@@ -445,6 +445,34 @@ fn external_retry_exhaustion_preserves_rejection_when_fallback_wait_completes() 
 }
 
 #[test]
+fn rejected_retry_wait_keeps_a_wandering_external_player_scheduled() {
+    let c=fixture();let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);
+    w.setup_external(PlayerId(0),0).unwrap();w.setup_external(PlayerId(1),1).unwrap();
+    w.players[0].nerve.course.wandering_until=2;
+    let player=w.advance_until_external().unwrap();assert_eq!(player,PlayerId(0));
+    for _ in 0..3 {let report=w.submit_external(player,Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(99)}});assert_eq!(report.action_failure,Some(Failure::UnknownRoute));}
+    assert!(w.players[0].activity.is_none());
+    assert_eq!(w.observe(player).failures,vec![Failure::UnknownRoute]);
+    assert!(w.queue.iter().any(|((at,_),event)|*at==SimTime(30)&&matches!(event,EventKind::Wake {player:pending,generation} if *pending==player&&*generation==w.players[player.index()].wake_gen)));
+    let other=w.advance_until_external().unwrap();assert_eq!(other,PlayerId(1));
+    assert_eq!(w.submit_external(other,wait(60)).action_failure,None);
+    assert_eq!(w.advance_until_external(),Some(player));assert_eq!(w.time,SimTime(30));
+    assert_eq!(w.observe(player).failures,vec![Failure::UnknownRoute]);
+}
+
+#[test]
+fn rejected_retry_wait_keeps_a_wandering_native_player_scheduled() {
+    let c=false_route_plan_fixture();let mut w=misinformed_route_world(&c);
+    w.players[0].nerve.course.wandering_until=2;w.run_until(SimTime::ZERO);
+    assert_eq!(w.players[0].cognition.retry_fallbacks,1);
+    assert!(w.players[0].activity.is_none());
+    assert_eq!(w.observe(PlayerId(0)).failures,vec![Failure::NotAllowedHere]);
+    assert!(w.queue.iter().any(|((at,_),event)|*at==SimTime(30)&&matches!(event,EventKind::Wake {player:PlayerId(0),generation} if *generation==w.players[0].wake_gen)));
+    w.run_until(SimTime(30));assert_eq!(w.players[0].cognition.retry_fallbacks,2);
+    assert_eq!(w.observe(PlayerId(0)).failures,vec![Failure::NotAllowedHere]);
+}
+
+#[test]
 fn followers_acknowledge_with_wait_or_leave_before_an_independent_action() {
     for external in [false,true] {let mut c=fixture();c.locations[1].encounter_table=Some(EncounterTableId(0));c.encounter_tables=vec![EncounterTableDef {id:EncounterTableId(0),name:"Field encounters".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]}];c.monsters=vec![MonsterDef {id:MonsterId(0),name:"Field creature".into(),level:1,col_min:0,col_max:0,drops:Vec::new()}];let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.players[0].body.location=LocationId(1);w.players[1].body.location=LocationId(1);w.join_party(PlayerId(0),PlayerId(1)).unwrap();if external{w.setup_external(PlayerId(1),0).unwrap();}
         assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Hunt {hours:1}}).action_failure,None);let activity=w.players[1].activity.clone();

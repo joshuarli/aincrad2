@@ -1524,7 +1524,7 @@ fact "market-price" 15
 fact "boss-pattern" 16
 fact "boss-strength" 17
 fact "raid-meeting" 18
-fact "raid-organizer" 19
+fact "raid-meeting-location" 19
 fact "player-skill" 20
 fact "reputation" 21
 fact "monster-technique" 22

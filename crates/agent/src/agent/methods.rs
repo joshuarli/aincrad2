@@ -1,6 +1,14 @@
 //! Method binding, assumptions and persistent step advancement.
 use super::*;
 
+// Immediate purchases must still fit after other work changed the pack. Future
+// purchases beyond a timed step are checked when that step is reached.
+pub(super) fn planned_purchases_fit(view: &AgentView<'_>, content: &Content, intention: &IntentionStatus) -> bool {
+    life::purchases_fit(view, content, intention.steps.iter().skip(usize::from(intention.step))
+        .take_while(|step| matches!(step, BoundStep::Act(_)))
+        .filter_map(|step| if let BoundStep::Act(act) = step { Some(act) } else { None }))
+}
+
 pub(super) fn hunt_fatigue_budget(view: &AgentView<'_>, content: &Content) -> u16 {
     content.tuning.emergency_fatigue.min(content.tuning.fatigue_penalty_at).saturating_sub(view.me.fatigue)
 }
@@ -350,6 +358,8 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                 VerbName::LeaveParty => BoundStep::Act(Act::LeaveParty),
                 unknown => panic!("unregistered method operator {unknown:?}"),
             };
+            if let BoundStep::Act(act @ (Act::Buy { .. } | Act::BuyStock { .. })) = &bound
+                && !life::purchases_fit(view, content, std::iter::once(act)) { return view.binding_none(Diagnostic::NoRoom); }
             let bound = if let Some(until) = runtime.until {
                 let BoundStep::Action(action) = bound else { panic!("only actions can repeat"); };
                 BoundStep::Repeat { action, until, goal: goal.kind, target: goal.target }

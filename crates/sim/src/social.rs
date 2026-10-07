@@ -186,8 +186,8 @@ impl World {
             Truth::MarketPrice=> {let prices=self.market.get(usize::try_from(key.a).ok()?)?;if prices.is_empty(){None}else{Some(mul_div(prices.iter().map(|p|i64::from(*p)).sum(),1,prices.len() as i64) as i32)}},
             Truth::BossPattern=>self.content.bosses.get(usize::try_from(key.a).ok()?)?.phases.get(usize::try_from(key.b.checked_sub(1)?).ok()?).map(|p|i32::from(p.pattern.0)),
             Truth::BossStrength=>self.content.bosses.get(usize::try_from(key.a).ok()?).map(|b|i32::try_from(b.recommended_power).expect("power fits fact")),
-            Truth::RaidMeeting=>self.standing.commitments.iter().filter(|c|c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)&&c.location.is_some_and(|l|u32::from(l.0)==key.b)).map(|c|i32::try_from(c.window.start.0).expect("meeting time fits fact")).next(),
-            Truth::RaidOrganizer=>self.standing.commitments.iter().find(|c|c.phase==CPhase::Open&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).map(|c|i32::try_from(c.recipient.0).expect("player fits fact")),
+            Truth::RaidMeeting=>self.standing.commitments.iter().find(|c|c.phase==CPhase::Open&&c.created_by.0==key.b&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).map(|c|i32::try_from(c.window.start.0).expect("meeting time fits fact")),
+            Truth::RaidMeetingLocation=>self.standing.commitments.iter().find(|c|c.phase==CPhase::Open&&c.created_by.0==key.b&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).and_then(|c|c.location).map(|at|i32::from(at.0)),
             Truth::DwellingHolder=>self.dwelling_holder(key.a),
             Truth::StockPrice=>self.stock_price(LocationId(u16::try_from(key.a).ok()?),*a2_base::Stock::ALL.get(usize::try_from(key.b).ok()?)?).map(|price|i32::try_from(price).expect("a price fits a fact")),
             Truth::KeySource=>self.content.key(ItemKindId(u16::try_from(key.a).ok()?)).and_then(|key|self.key_source(key)).map(|location|i32::from(location.0)),
@@ -423,13 +423,17 @@ impl World {
             } else {
                 self.tallies.note(crate::instrumentation::Stage::CommitmentAccepted,None,Err(crate::instrumentation::Reason::Refused));
                 let commitment=&mut self.standing.commitments[c.id.index()];commitment.phase=CPhase::Refused;for o in &mut commitment.obligations {o.status=OStatus::Void;}
-                let mut reasons=proposal_reasons;reasons.extend(refusal_causes);
-                let event=self.record_with_evidence(Receipt::CommitmentRefused {refuser:player,proposer:c.created_by,promise:c.id},self.players[player.index()].body.location,reasons,None);
-                self.relation_effect(c.created_by,player,RelRuleName::RefusedMyProposal,event,Some(c.id));
-                if self.fame(player)>=self.content.renown.cost_threshold&&self.content.renown.cost_threshold>0 {
-                    let deed=self.content.renown.refusal_deed.expect("known refusals have an authored deed");
-                    self.witness_deed(event,player,deed);
-                }
+            }
+        }
+        if !accept {
+            // A raid applicant owns the request even though the shared call belongs
+            // to its organizer. Refusing that request leaves the call open.
+            let mut reasons=proposal_reasons;reasons.extend(refusal_causes);
+            let event=self.record_with_evidence(Receipt::CommitmentRefused {refuser:player,proposer:msg.from,promise:c.id},self.players[player.index()].body.location,reasons,None);
+            self.relation_effect(msg.from,player,RelRuleName::RefusedMyProposal,event,Some(c.id));
+            if self.fame(player)>=self.content.renown.cost_threshold&&self.content.renown.cost_threshold>0 {
+                let deed=self.content.renown.refusal_deed.expect("known refusals have an authored deed");
+                self.witness_deed(event,player,deed);
             }
         }
         self.standing.messages[message.index()].read=true;self.players[player.index()].standing.inbox.retain(|id|*id!=message);
@@ -455,9 +459,9 @@ impl World {
         self.standing.commitments.push(Commitment {id,created:self.time,created_by:player,recipient:player,proposal:Proposal::RaidSignup {boss},window:window.clone(),location:Some(at),obligations:vec![obligation(player,Duty::BePresent)],phase:CPhase::Open,via:None});
         self.compact_commitment_refs(player);self.players[player.index()].standing.commitments.push(id);
         self.schedule(window.start,EventKind::CommitmentWindowOpen {id});self.schedule(window.end,EventKind::CommitmentDeadline {id});
-        for (name,a,b,value) in [(FactName::RaidMeeting,u32::from(boss.0),u32::from(at.0),meeting_time),(FactName::RaidOrganizer,u32::from(boss.0),0,i32::try_from(player.0).expect("player fact fits"))] {
+        for (name,value) in [(FactName::RaidMeeting,meeting_time),(FactName::RaidMeetingLocation,i32::from(at.0))] {
             let kind=self.content.runtime.fact(name).expect("raid fact kind exists");
-            self.learn(player,Belief {key:FactKey {kind,a,b},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+            self.learn(player,Belief {key:FactKey {kind,a:u32::from(boss.0),b:player.0},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
         }
         self.record(Receipt::RaidAnnounced {organizer:player,promise:id},at);Ok(())
     }
@@ -1039,7 +1043,7 @@ mod tests {
         c.tuning.conflicting_evidence_divisor=2;c.tuning.misinformation_trust_divisor=5;c.tuning.hp_base=100;c.tuning.xp_per_level=100;c.tuning.belief_limit=256;c.tuning.relationship_limit=64;c.tuning.max_episode_minutes=240;c.tuning.confidence_tell=600;c.tuning.hop_decay=900;c.tuning.gossip_facts=3;
         for raw in 0..2 {c.locations.push(LocationDef {id:LocationId(raw),name:format!("Town {raw}"),kind:LocationKind::Town,safe:true,level_min:1,level_max:1,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:vec![(0,60)],monument:false});}
         for (raw,kind) in [(0,ItemKind::Weapon),(1,ItemKind::Material)] {c.items.push(ItemKindDef {id:ItemKindId(raw),name:format!("Item {raw}"),kind,rarity:a2_content::ItemRarity::Common,attack:1,defense:0,per_plus:1,max_plus:8,durability:100,heal:0,buy_price:1,sell_price:1, weapon_type: None});}
-        for (raw,name,args,value,truth) in [(0,"zone-danger",vec![FactType::Location],FactType::Level,Some("zone-danger")),(1,"reputation",vec![FactType::Player,FactType::Aspect],FactType::Opinion,None),(2,"raid-meeting",vec![FactType::Boss,FactType::Location],FactType::Time,Some("raid-meeting")),(3,"raid-organizer",vec![FactType::Boss],FactType::Player,Some("raid-organizer"))] {c.facts.push(FactKindDef {id:FactKindId(raw),name:name.into(),args,value,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:truth.map(str::to_owned),track:true,floor:1,cap:256});}
+        for (raw,name,args,value,truth) in [(0,"zone-danger",vec![FactType::Location],FactType::Level,Some("zone-danger")),(1,"reputation",vec![FactType::Player,FactType::Aspect],FactType::Opinion,None),(2,"raid-meeting",vec![FactType::Boss,FactType::Player],FactType::Time,Some("raid-meeting")),(3,"raid-meeting-location",vec![FactType::Boss,FactType::Player],FactType::Location,Some("raid-meeting-location"))] {c.facts.push(FactKindDef {id:FactKindId(raw),name:name.into(),args,value,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:truth.map(str::to_owned),track:true,floor:1,cap:256});}
         for (raw,name,trust,memory) in [(0,"misinformed-me",0,true),(1,"commitment-kept",40,true),(2,"commitment-broken",-150,true),(3,"withdrew-in-advance",-50,false),(4,"conversation",0,false),(5,"fair-trade",20,false),(6,"refused-my-proposal",0,false)] {c.rel_rules.push(RelRuleDef {id:RelRuleId(raw),name:name.into(),trust,affinity:0,respect:0,familiarity:10,memory});c.memory_kinds.push(MemoryKindDef {id:MemoryKindId(raw),name:name.into()});}
         for (raw,name) in ["misinformed","commitment-proposed","commitment-kept","commitment-broken","commitment-withdrawn","commitment-void","commitment-refused","fair-trade","friend-added","party-formed","party-left","raid-announced","raid-formed","conversation","fact-sold","guide-sold","item-transferred","fact-learned","raid-left","death","hunt-episode"].iter().enumerate() {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(raw as u16),name:(*name).into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         c.curves.push(CurveDef {id:CurveId(0),name:"trust-factor".into(),curve:Curve::new(&[(-1000,0),(0,600),(1000,1000)]).unwrap()});
@@ -1050,6 +1054,56 @@ mod tests {
         c.commitment_kinds.push(CommitmentKindDef {name:"raid-sign-up".into(),grace_minutes:30});
         c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:10,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:2});
         let mut world=World::new(&c,&a2_battle::BattlePack::default(),1);world.queue.clear();world
+    }
+
+    #[test]
+    fn concurrent_true_raid_calls_retain_each_organizers_facts_without_conflict() {
+        let mut world=fixture();let listener=PlayerId(2);let boss=BossId(0);
+        for (caller,start) in [(PlayerId(0),60),(PlayerId(1),120)] {
+            world.announce_raid(caller,boss,LocationId(0),Window {start:SimTime(start),end:SimTime(start+30)}).unwrap();
+            let facts=world.players[caller.index()].beliefs.iter().filter(|belief|matches!(belief.key.kind,FactKindId(2)|FactKindId(3))).map(|belief|a2_protocol::Assertion {fact:belief.key.into(),value:None}).collect();
+            let report=world.apply(caller,a2_protocol::Turn {acts:vec![a2_protocol::Act::Tell {to:listener,facts,via:None}],action:Action::Wait {minutes:1}});assert!(report.act_failures.is_empty());
+        }
+        let calls:Vec<_>=world.players[listener.index()].beliefs.iter().filter(|belief|matches!(belief.key.kind,FactKindId(2)|FactKindId(3))).collect();
+        assert_eq!(calls.len(),4,"the listener retains both complete calls");
+        for caller in [PlayerId(0),PlayerId(1)] {
+            for kind in [FactKindId(2),FactKindId(3)] {
+                let key=FactKey {kind,a:0,b:caller.0};let held=world.knowledge_of(listener,&key).unwrap();
+                assert_eq!(held.confidence,Permille::new(540));assert!(!held.contested);assert_eq!(world.truth(&key),Some(held.value));
+            }
+        }
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn an_announcement_can_tell_its_new_facts_in_the_same_turn() {
+        let mut world=fixture();let caller=PlayerId(0);let recruit=PlayerId(1);let boss=BossId(0);
+        let meeting=FactKey {kind:FactKindId(2),a:0,b:0};let organizer=FactKey {kind:FactKindId(3),a:0,b:0};
+        assert!(world.knowledge_of(caller,&meeting).is_none());
+        let report=world.apply(caller,a2_protocol::Turn {acts:vec![
+            a2_protocol::Act::AnnounceRaid {boss,at:LocationId(0),window:Window {start:SimTime(60),end:SimTime(90)}},
+            a2_protocol::Act::Tell {to:recruit,facts:vec![a2_protocol::Assertion {fact:meeting.into(),value:None},a2_protocol::Assertion {fact:organizer.into(),value:None}],via:None}],
+            action:Action::Wait {minutes:30}});
+        assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());
+        for (key,value) in [(meeting,60),(organizer,0)] {let held=world.knowledge_of(recruit,&key).expect("the recruit hears the newly established call");assert_eq!(held.value,value);assert_eq!(held.source,Source::Told(caller));}
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn a_refused_signup_records_the_applicant_without_closing_the_call() {
+        let mut world=fixture();let caller=PlayerId(0);let applicant=PlayerId(1);let other=PlayerId(2);let boss=BossId(0);
+        std::sync::Arc::make_mut(&mut world.content).rel_rules.iter_mut().find(|rule|rule.name=="refused-my-proposal").unwrap().memory=true;
+        world.announce_raid(caller,boss,LocationId(0),Window {start:SimTime(60),end:SimTime(90)}).unwrap();
+        world.propose(applicant,caller,Proposal::RaidSignup {boss},None).unwrap();
+        let message=*world.players[caller.index()].standing.inbox.last().unwrap();world.reply(caller,message,false).unwrap();
+        let refused=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name=="commitment-refused").expect("the applicant receives a refusal receipt");
+        assert_eq!(refused.actors,vec![caller,applicant]);assert_eq!(refused.commitment,Some(CommitmentId(0)));
+        let edge=world.players[applicant.index()].relations.iter().find(|edge|edge.to==caller).unwrap();
+        assert!(edge.memories.iter().any(|memory|memory.event==refused.id&&memory.commitment==Some(CommitmentId(0))));
+        assert_eq!(world.standing.commitments[0].phase,CPhase::Open);assert_eq!(world.standing.commitments[0].obligations.len(),1);
+        assert!(world.players[applicant.index()].standing.commitments.is_empty());
+        world.propose(other,caller,Proposal::RaidSignup {boss},None).unwrap();reply_latest(&mut world,caller);
+        assert_eq!(world.standing.commitments[0].obligations.len(),2);world.validate_invariants().unwrap();
     }
 
     #[test]
