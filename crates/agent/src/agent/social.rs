@@ -133,7 +133,7 @@ pub(super) fn same_proposal_purpose(first: &Proposal, second: &Proposal) -> bool
 // Completed attendance results remain needed until the whole intention ends,
 // including results from its completed prefix. They share slots with active work.
 pub(super) fn commitment_slots_used(view: &AgentView<'_>) -> usize {
-    view.commitments.iter().filter(|commitment| !(matches!(commitment.proposal,Proposal::Membership)&&commitment.state==CommitmentState::Active)&&matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active)
+    view.commitments.iter().filter(|commitment| !(matches!(commitment.proposal,Proposal::Membership|Proposal::GuildBacking {..}|Proposal::GuildPact {..}|Proposal::GuildMerger {..})&&commitment.state==CommitmentState::Active)&&matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active)
         || view.mind.intention.as_ref().is_some_and(|intention| intention.steps.iter().any(|step| matches!(step, BoundStep::Attend { commitment: id } if *id == commitment.id)))).count()
 }
 
@@ -261,6 +261,9 @@ pub(super) fn proposal_value(view: &AgentView<'_>, content: &Content, proposal: 
         },
         Proposal::Commission { payment, .. } | Proposal::Escort { payment, .. } => score_input(bundle_value(view, content, payment)),
         Proposal::Pay { amount, .. } => score_input(i64::from(*amount)),
+        Proposal::GuildAttackOrder {..}=>view.me.group.as_ref().filter(|group|group.guild.standards.contains(&a2_protocol::GuildStandard::BloodOath)).map_or(-1000,|group|i32::from(group.guild.standing.total)),
+        Proposal::GuildBacking {..}|Proposal::GuildPact {..}|Proposal::GuildMerger {..}=>super::guild_politics::proposal_value(view,content,proposal).unwrap_or(0),
+        Proposal::GuildOrder {..}=>view.me.group.as_ref().map_or(0,|group|i32::from(group.guild.standing.total))+trait_value(view,content,TraitName::Loyalty),
         Proposal::Membership | Proposal::Friend | Proposal::PartyInvite | Proposal::Meet { .. } => trait_value(view, content, TraitName::Sociability),
         Proposal::RaidSignup { .. } => trait_value(view, content, TraitName::Ambition),
         Proposal::Tenancy { dwelling } => super::life::tenancy_value(view, content, *dwelling),
@@ -298,7 +301,8 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
             terms.push(Reason {reference:ReasonRef::Belief(belief.fact),weight:score_input(weight)});
         }
     }
-    let proposal_worth=proposal_value(view,content,proposal) + if matches!(proposal, Proposal::PartyInvite) { dungeon_invitation_value(view, content, message.from) } else { 0 };
+    let fellow=view.me.group.as_ref().is_some_and(|group|group.members.contains(&message.from))&&edge.as_ref().is_some_and(|edge|edge.affinity>0&&edge.trust>=0);
+    let proposal_worth=super::guild_politics::social_stance_value(view,content,message.from)+i32::from(if fellow {content.guilds.member_weight}else{0})+proposal_value(view,content,proposal) + if matches!(proposal, Proposal::PartyInvite) { dungeon_invitation_value(view, content, message.from) } else { 0 };
     for mark in &view.me.nerve.marks {let weight=a2_content::stats::modified(a2_content::stats::Stat::ProposalValue,proposal_worth,[(content.traits[mark.kind.index()].modifiers.as_slice(),mark.level)])-proposal_worth;if weight!=0 {terms.push(Reason {reference:ReasonRef::Trait(mark.kind),weight});}}
     if let Some(ref edge) = edge {
         for (slot, memory) in edge.memories.iter().enumerate().filter(|(_, m)| m.class.broken || m.class.betrayal) {
@@ -388,7 +392,7 @@ pub(super) fn obligation_score(view: &Deliberation, content: &Content, c: &Commi
         BoundStep::Action(Action::Wait { minutes }) => u32::from(*minutes),
         _ => 0,
     });
-    let due = !matches!(c.proposal,Proposal::Membership)&&c.window.as_ref().is_none_or(|w| travel.is_some_and(|t| w.start <= now(view).plus_minutes(t.checked_add(horizon).expect("obligation horizon overflow"))) && now(view) <= w.end);
+    let due = !matches!(c.proposal,Proposal::Membership|Proposal::GuildBacking {..}|Proposal::GuildPact {..}|Proposal::GuildMerger {..})&&c.window.as_ref().is_none_or(|w| travel.is_some_and(|t| w.start <= now(view).plus_minutes(t.checked_add(horizon).expect("obligation horizon overflow"))) && now(view) <= w.end);
     // A promise the plan in hand was made to keep is not that plan's rival: whoever called a
     // muster and is still gathering people for it does not weigh the muster against the gathering.
     let alternative = if of_plan_in_hand(view, c) { 0 } else { alternative };
@@ -636,12 +640,12 @@ mod tests {
         content.verbs[1].kind = VerbKind::Act;
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("service-customers".into()), argument: Some("own-occupation".into()), until: None }];
         let mut actor = view();
-        actor.here.players.push(PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         assert!(actor.mind.career.is_some(), "someone with a trade to speak of");
         let turn = decide(&actor, &content);
         assert!(turn.acts.iter().any(|act| matches!(act, Act::Tell { to: PlayerId(1), facts, .. } if facts.is_empty())));
-        actor.here.players.push(PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(2), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(2), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.relationships.push(RelationshipStatus { player: actor.here.players[0].player, trust: 0, affinity: 0, respect: 0, familiarity: Permille::new(100), friend: false, memories: vec![], seen: None, dead: false, occupation: None });
         actor.mind.intention = None;
         actor.mind = review(&actor, &content);
@@ -790,7 +794,7 @@ mod tests {
     #[test]
     fn a_locally_visible_party_member_is_not_an_available_invitation_target() {
         let mut actor = view();
-        actor.here.players.push(PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: Some(PartyId(1)), raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: Some(PartyId(1)), raid: None, missing_parts: Vec::new() });
         assert!(!party_invite_available(&AgentView::from_observation(&actor), PlayerId(1)));
     }
 
@@ -852,7 +856,7 @@ mod tests {
         content.methods[0].steps.insert(1, StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None });
         let mut actor = view();
         let partner = PlayerId(1);
-        actor.here.players.push(PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: partner, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: partner, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         for (id, proposal, state) in [(0, Proposal::Friend, CommitmentState::Kept), (1, Proposal::PartyInvite, CommitmentState::Proposed)] {
             actor.commitments.push(CommitmentStatus { id: CommitmentId(id), proposer: (actor.me.id), recipient: partner, proposal, state, obligations: vec![], offered_items: vec![], window: Some(window(&subjective(&actor,&mut content), &content)), location: Some(actor.me.location) });
@@ -930,7 +934,7 @@ mod tests {
         content.verbs[1].kind = VerbKind::Act;
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("party-candidates".into()), argument: Some("party-invite".into()), until: None }, StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None }];
         let mut actor = view();
-        for id in 1..3 { actor.here.players.push(PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(id), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() }); }
+        for id in 1..3 { actor.here.players.push(PerceivedPlayer {rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(id), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() }); }
         actor.mind = review(&actor, &content);
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: (actor.me.id), recipient: actor.here.players[0].player, proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(window(&subjective(&actor,&mut content), &content)), location: Some(actor.me.location) });
         actor.mind = review(&actor, &content);
@@ -945,7 +949,7 @@ mod tests {
         content.verbs[1].resolver = "propose".into();
         content.verbs[1].kind = VerbKind::Act;
         content.methods[0].steps=vec![StepDef {operator:StepOperator::Verb(VerbId(1)),selector:Some("party-candidates".into()),argument:Some("party-invite".into()),until:None},StepDef {operator:StepOperator::Attend,selector:None,argument:None,until:None}];
-        let mut actor=view();for id in 1..3 {actor.here.players.push(PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player:PlayerId(id),level:3,weapon:None,party:None,raid:None, missing_parts: Vec::new() });}
+        let mut actor=view();for id in 1..3 {actor.here.players.push(PerceivedPlayer {rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player:PlayerId(id),level:3,weapon:None,party:None,raid:None, missing_parts: Vec::new() });}
         let response=now(&subjective(&actor,&mut content));actor.time.minute_of_day+=u32::from(content.tuning.max_episode_minutes);
         actor.relationships.push(RelationshipStatus {player:actor.here.players[0].player,trust:0,affinity:-20,respect:0,familiarity:Permille::new(100),friend:false,memories:vec![MemoryStatus {kind:"refused-my-proposal".into(),event:EventId(0),time:response,weight:10,text:"declined".into()}],seen:None,dead:false,occupation:None});
         actor.mind=review(&actor,&content);let turn=decide(&actor,&content);
@@ -966,7 +970,7 @@ mod tests {
         content.verbs[1].kind = VerbKind::Act;
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("friend-to-accompany".into()), argument: Some("party-invite".into()), until: None }];
         let mut actor = view();
-        actor.here.players.push(PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         assert!(actor.mind.intention.is_none());
         content.methods[0].steps[0].selector = Some("party-candidates".into());
@@ -1142,7 +1146,7 @@ mod tests {
         actor.relationships[0].trust = 0;
         actor.here.players.clear();
         assert!(bind_step(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &goal, &content.methods[0].steps[0], &runtime_step(&content.methods[0].steps[0]), 0).is_none(),"a known reachable meeting still takes priority before its caller is contacted");
-        actor.here.players.push(PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: actor.relationships[0].player, level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: actor.relationships[0].player, level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.beliefs.iter_mut().find(|belief| belief.fact.kind == FactKindId(4)).unwrap().value = 1;
         actor.beliefs.iter_mut().find(|belief| belief.fact.kind == FactKindId(3)).unwrap().value = 10;
         assert!(bind_step(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &goal, &content.methods[0].steps[0], &runtime_step(&content.methods[0].steps[0]), 0).is_some());
@@ -1245,7 +1249,7 @@ mod tests {
         assert!(facts.iter().all(|assertion|assertion.value.is_none()));
         assert!(facts.iter().any(|assertion|assertion.fact==FactRef {kind:FactKindId(3),a:u32::from(boss.0),b:actor.me.id.0}));
         assert!(facts.iter().any(|assertion|assertion.fact==FactRef {kind:FactKindId(4),a:u32::from(boss.0),b:actor.me.id.0}));
-        for id in 2..40 {actor.here.players.push(PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20,asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:PlayerId(id),level:8,weapon:None,party:None,raid:None,missing_parts:Vec::new()});}
+        for id in 2..40 {actor.here.players.push(PerceivedPlayer {rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:PlayerId(id),level:8,weapon:None,party:None,raid:None,missing_parts:Vec::new()});}
         actor.inbox.push(InboxMessage {id:MessageId(0),from:PlayerId(1),time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::Friend),via:None,appeal:0});
         let crowded=decide(&actor,&content);assert_eq!(crowded.acts.len(),MAX_ACTS_PER_TURN);
         let reply=crowded.acts.iter().position(|act|matches!(act,Act::Reply {message:MessageId(0),..})).expect("the reply retains its turn budget");
@@ -1347,7 +1351,7 @@ mod tests {
             actor.beliefs.push(BeliefStatus { fact, value, ..zone_belief(0, 0) });
         }
         for id in (1..=8).rev() {
-            actor.here.players.push(PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: if id <= 6 { 8 } else { 1 }, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+            actor.here.players.push(PerceivedPlayer {rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: if id <= 6 { 8 } else { 1 }, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         }
         actor.relationships.push(RelationshipStatus { player: actor.here.players[0].player, affinity: 100, trust: 100, respect: 0, familiarity: Permille::ONE, friend: true, memories: vec![], seen: None, dead: false, occupation: None });
         let turn = decide(&actor, &content);
@@ -1372,7 +1376,7 @@ mod tests {
         let repeated = finish_decision(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, vec![one_tell], Action::Wait { minutes: 60 }, false, true).0;
         assert_eq!(repeated.acts.len(), 7);
         for id in 10..50 {
-            actor.here.players.push(PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+            actor.here.players.push(PerceivedPlayer {rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         }
         actor.inbox.push(InboxMessage { id: MessageId(0), from: actor.here.players[0].player, time: now(&subjective(&actor,&mut content)), content: MessageContent::Proposal(Proposal::Friend), via: None, appeal: 0 });
         let bounded = finish_decision(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, vec![], Action::Wait { minutes: 60 }, false, true).0;

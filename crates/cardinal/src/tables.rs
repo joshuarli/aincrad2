@@ -50,7 +50,7 @@ fn property_string<'a>(reader:&Reader<'_>,node:&'a Node,name:&str)->Result<&'a s
     node.prop(name).and_then(|value|value.as_string()).ok_or_else(||reader.source.error(format!("missing string property {name}")))
 }
 fn typed(reader:&Reader<'_>,name:&str)->Result<FactType> {
-    Ok(match name {"location"=>FactType::Location,"item"=>FactType::Item,"boss"=>FactType::Boss,"player"=>FactType::Player,"skill"=>FactType::Skill,"quest"=>FactType::Quest,"phase"=>FactType::Phase,"aspect"=>FactType::Aspect,"trap"=>FactType::Trap,"hidden-room"=>FactType::Room,"deed"=>FactType::Deed,"moment"=>FactType::Moment,"bool"=>FactType::Bool,"minutes"=>FactType::Minutes,"level"=>FactType::Level,"yield"=>FactType::Yield,"col"=>FactType::Col,"pattern"=>FactType::Pattern,"time"=>FactType::Time,"occupation"=>FactType::Occupation,"opinion"=>FactType::Opinion,"power"=>FactType::Power,"proficiency"=>FactType::Proficiency,"monster"=>FactType::Monster,"water"=>FactType::Water,"stock"=>FactType::Stock,"chest"=>FactType::Chest,"dwelling"=>FactType::Dwelling,_=>return Err(reader.source.error(format!("unknown fact type {name}")))})
+    Ok(match name {"group"=>FactType::Group,"location"=>FactType::Location,"item"=>FactType::Item,"boss"=>FactType::Boss,"player"=>FactType::Player,"skill"=>FactType::Skill,"quest"=>FactType::Quest,"phase"=>FactType::Phase,"aspect"=>FactType::Aspect,"trap"=>FactType::Trap,"hidden-room"=>FactType::Room,"deed"=>FactType::Deed,"moment"=>FactType::Moment,"bool"=>FactType::Bool,"minutes"=>FactType::Minutes,"level"=>FactType::Level,"yield"=>FactType::Yield,"col"=>FactType::Col,"pattern"=>FactType::Pattern,"time"=>FactType::Time,"occupation"=>FactType::Occupation,"opinion"=>FactType::Opinion,"power"=>FactType::Power,"proficiency"=>FactType::Proficiency,"monster"=>FactType::Monster,"water"=>FactType::Water,"stock"=>FactType::Stock,"chest"=>FactType::Chest,"dwelling"=>FactType::Dwelling,_=>return Err(reader.source.error(format!("unknown fact type {name}")))})
 }
 fn registry(reader:&Reader<'_>,category:&str,name:String,refs:&mut Vec<String>)->Result<String> {
     if reader.node().prop("retired").and_then(|value|value.as_bool())==Some(true) {return Ok(name);}
@@ -436,6 +436,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             "shelf"|"pages"|"briefing"=>{}
             category if life::owns(category)=>life::compile(source,ids,pack)?,
             category if fighting::owns(category)=>fighting::compile(source,ids,pack)?,
+            category if guilds::owns(category)=>guilds::compile(source,pack)?,
             category if bands::owns(category)=>bands::compile(source,pack)?,
             category if expeditions::owns(category)=>expeditions::compile(source,ids,pack)?,
             category if labyrinth::owns(category)=>labyrinth::compile(source,ids,pack)?,
@@ -666,6 +667,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     life::validate(nodes,pack)?;
     fighting::validate(nodes,pack)?;
     bands::validate(nodes,pack)?;
+    guilds::validate(nodes,pack)?;
     expeditions::validate(nodes,pack)?;
     labyrinth::validate(nodes,pack)?;
     fare::validate(nodes,pack)?;
@@ -783,7 +785,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     }
     for verb in pack.verbs.iter().filter(|def|!pack.is_retired(def.id)) {if verb.describe.is_empty() || verb.resolver.is_empty() || verb.min_minutes>verb.max_minutes || (verb.kind==VerbKind::Action && verb.min_minutes==0&&verb.resolver!="travel") {return Err(fail("verb description, resolver or duration is invalid"));}}
     for fact in pack.facts.iter().filter(|def|!pack.is_retired(def.id)) {if fact.floor>1000 || fact.cap==0 || fact.cap>256{return Err(fail("fact floors require 0..1000 and caps require 1..256"));}
-        if fact.args.iter().any(|argument|!matches!(argument,FactType::Location|FactType::Item|FactType::Boss|FactType::Player|FactType::Skill|FactType::Quest|FactType::Phase|FactType::Aspect|FactType::Monster|FactType::Water|FactType::Stock|FactType::Chest|FactType::Dwelling|FactType::Trap|FactType::Room|FactType::Deed|FactType::Moment)){return Err(fail("fact arguments must be typed entity or schema keys"));}
+        if fact.args.iter().any(|argument|!matches!(argument,FactType::Location|FactType::Item|FactType::Boss|FactType::Player|FactType::Skill|FactType::Quest|FactType::Phase|FactType::Aspect|FactType::Monster|FactType::Water|FactType::Stock|FactType::Chest|FactType::Dwelling|FactType::Trap|FactType::Room|FactType::Deed|FactType::Moment|FactType::Group)){return Err(fail("fact arguments must be typed entity or schema keys"));}
         if fact.args.len()>2 {return Err(fail("facts accept at most two arguments"));}}
     let policy_curve=|name:&str|pack.curves.iter().find(|curve|curve.name==name).ok_or_else(||fail("trait policy curve is missing"));
     let potion=policy_curve("policy-potion-by-boldness")?;let retreat=policy_curve("policy-retreat-by-boldness")?;
@@ -813,7 +815,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
 
 fn validate_fields(source:&SourceNode)->Result<()> {
     // These were held to their shapes when they were read.
-    if life::owns(source.category()) || fighting::owns(source.category()) || labyrinth::owns(source.category()) || bands::owns(source.category()) || expeditions::owns(source.category()) || source.category()=="fare" {return Ok(());}
+    if life::owns(source.category()) || fighting::owns(source.category()) || labyrinth::owns(source.category()) || guilds::owns(source.category()) || bands::owns(source.category()) || expeditions::owns(source.category()) || source.category()=="fare" {return Ok(());}
     let allowed:&[&str]=match source.category() {
         "tuning"=>&["hp-base","hp-per-level","xp-first-level","xp-growth","encounter-xp","discovery-xp","fled-xp-share","xp-danger","party-xp","hunt-fatigue","explore-fatigue","travel-fatigue","fatigue-penalty-at","rest-fatigue-per-hour","rest-full-hp-minutes","explore-minutes","repair-minutes","write-guide-minutes","copy-guide-minutes","max-episode-minutes","npc-success-multiplier","npc-upgrade-fee","npc-repair-fee","prosthetic-fee","player-repair-fee","combat-skill-gain","searching-skill-gain","smithing-skill-gain","boss-reset-minutes","career-margin","method-margin","trait-drift-limit","confidence-tell","belief-limit","relationship-limit","gossip-facts","default-retreat-below","default-potion-below","stall-days-first","stall-days","gate-fee","career-reviews","assumption-confidence","emergency-hp","emergency-fatigue","offer-threshold","proposal-threshold","obligation-base","obligation-loyalty-weight","obligation-relationship-weight","offer-trait-threshold","raid-grace-minutes","raid-notice-minutes","hop-decay","relationship-familiarity-decay","relationship-trust-decay","relationship-affinity-decay","last-attack-envy-divisor","significance-rarity-bonus","significance-participant-weight","significance-reversal-bonus","narrow-survival-hp-threshold","wealth-loss-threshold","trait-drift-significance","knowledge-sales-week-target","player-upgrade-success-base","player-upgrade-skill-divisor","smithing-success-gain-multiplier","conflicting-evidence-divisor","misinformation-trust-divisor","encounter-group-danger-after","encounter-group-danger-cap","belief-capacity-step","haggle-step","persuasion-weight","weapon-type-margin"],
         "population"=>&["given-names","family-names","count","start","start-minute","wallet","weapon","kit","combat-skill","friend-count","friend-min","friend-max","trait","gender","sheet-budget","refund-cap","flaw-chance","flaw-level-two","background","weapon-type","buy","cast","cast-extended-from"],

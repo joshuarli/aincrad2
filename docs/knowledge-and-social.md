@@ -731,3 +731,6 @@ Money remains conserved across wallets and purses; store items have typed group
 ownership. The household lot routines also serve band stores. Controllers get their
 own membership and current terms; the band of someone visibly here is public. All
 founding, policy, purse and store operations use shared controller acts.
+
+
+Registered guild membership holds authority and terms separately from parties. Pooled claims are learned only by consultation, and plot knowledge is an ordinary typed fact. Standing and private backing are projected only to their owners; public offices, standards and Registry entries are visible terms.

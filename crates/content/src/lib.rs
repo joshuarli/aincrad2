@@ -20,6 +20,7 @@ mod fare;
 pub use fare::{FareDef, MAX_LAST_MEALS};
 mod whimsy;
 pub use whimsy::*;
+pub mod guilds;
 mod bands;
 pub use bands::BandRules;
 mod relationships;
@@ -158,6 +159,7 @@ pub struct Content {
     pub materials_rules: MaterialsDef,
     /// The rules of lodging and of keeping house together.
     pub bands: BandRules,
+    pub guilds:guilds::GuildRules,
     pub household: HouseholdDef,
     pub crafting: CraftingDef,
     /// What nerve and leisure run by; what each pastime is to a person beyond its card,
@@ -296,6 +298,7 @@ impl Content {
             stock_markets: Vec::new(),
             materials_rules: MaterialsDef::default(),
             bands: BandRules::default(),
+            guilds:Default::default(),
             household: HouseholdDef::default(),
             crafting: CraftingDef::default(),
             moments: Vec::new(), ways_of_life: Vec::new(), whimsy: WhimsyDef::default(), countryside: CountrysideDef::default(),

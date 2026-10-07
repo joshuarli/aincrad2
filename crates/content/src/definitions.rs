@@ -26,7 +26,7 @@ spelled!(ItemRarity { Poor => "poor", Common => "common", Uncommon => "uncommon"
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum VerbKind { Action, Act }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum FactType { Location, Item, Boss, Player, Skill, Quest, Phase, Aspect, Bool, Minutes, Level, Yield, Col, Pattern, Time, Occupation, Opinion, Power, Proficiency, Monster, Water, Stock, Chest, Dwelling, Trap, Room, Deed, Moment }
+pub enum FactType { Location, Item, Boss, Player, Skill, Quest, Phase, Aspect, Bool, Minutes, Level, Yield, Col, Pattern, Time, Occupation, Opinion, Power, Proficiency, Monster, Water, Stock, Chest, Dwelling, Trap, Room, Deed, Moment, Group }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum OfferKind { InviteParty, ShareFacts, SellFact, SellMaterials, AskMaterials, Meet, AskEscort, Commission, RaidSignup, Friend, AnnounceRaid }
 
@@ -302,7 +302,7 @@ impl FactType {
     /// What an argument or value of this type names, or nothing where it is a number or a truth.
     pub fn domain(self) -> Option<ChronicleDomain> {
         Some(match self {
-            Self::Deed=>ChronicleDomain::Deed, Self::Location => ChronicleDomain::Location, Self::Item => ChronicleDomain::ItemKind, Self::Boss => ChronicleDomain::Boss, Self::Player => ChronicleDomain::Person,
+            Self::Group=>ChronicleDomain::Group, Self::Deed=>ChronicleDomain::Deed, Self::Location => ChronicleDomain::Location, Self::Item => ChronicleDomain::ItemKind, Self::Boss => ChronicleDomain::Boss, Self::Player => ChronicleDomain::Person,
             Self::Skill => ChronicleDomain::Skill, Self::Quest => ChronicleDomain::Quest, Self::Pattern => ChronicleDomain::Pattern, Self::Monster => ChronicleDomain::Monster,
             Self::Water => ChronicleDomain::Water, Self::Chest => ChronicleDomain::Chest, Self::Dwelling => ChronicleDomain::Dwelling, Self::Trap => ChronicleDomain::Trap,
             Self::Moment => ChronicleDomain::Moment, Self::Room => ChronicleDomain::HiddenRoom, Self::Occupation => ChronicleDomain::Career,

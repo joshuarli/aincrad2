@@ -1,6 +1,6 @@
 # Guilds: bands, halls, and who leads
 
-Status: **bands implemented; registration, works, command and politics planned.** Campaign G of [CAMPAIGNS.md](CAMPAIGNS.md). It
+Status: **registered guilds, works, command, politics and diplomacy implemented; concurrent combat and crime integration in progress.** Campaign G of [CAMPAIGNS.md](CAMPAIGNS.md). It
 replaces subcampaign B of [FRONTIER.md](FRONTIER.md) (its §5, and milestones F1 and
 F4) and keeps that plan's primitive, the group (its §3.1).
 
@@ -116,7 +116,7 @@ already exists in the world, for every member who comes home to it.
 | **Trophy hall** | what the guild has taken, shown; members start a fight a little heartened when the guild's name stands high | prestige; the bridge's conditions |
 | **Cellar** | drink, kept | drink, and what it costs |
 
-Twelve to choose from and ten places at most, so two guilds of the same level are
+Fifteen to choose from and ten places at most, so two guilds of the same level are
 not the same guild. A guild of smiths and a guild of raiders furnish differently and
 it shows in who they keep.
 
@@ -347,7 +347,7 @@ Gates are those of [CAMPAIGNS.md](CAMPAIGNS.md) §3.
 |---|---|---|---|
 | **G0** | **Bands** | the group on the household; `found-band`, joining and leaving with reasons; purse, store, ledger; dues and `loot`; a band as a party that persists; a band's page | bands of three or more exist by day 20; dues are paid and broken; someone leaves citing a reason; a band outlasts a member's death |
 | **G1** | **Guilds** | registration at the Registry; levels and their fees; the hall in the guild's name; succession; emblem; all policies; officers and powers; recruits; the pool, `pool` and `consult`. Needs [RENOWN.md](RENOWN.md) R0 for the figure | a guild is registered; an officer uses a power; a pooled fact is acted on by someone who did not find it; a guild changes leader on a death |
-| **G2** | **Works and standards** | the twelve works with upkeep and going dark; the standards with their `battlelab` matrices; membership read in members' ties. Standards that touch the switch want [TEMPO.md](TEMPO.md) T3 | a work is built and one goes dark; a standard is in force in a kept fight and the sheet says so; the "together or apart" panel has rows |
+| **G2** | **Works and standards** | the fifteen works with upkeep and going dark; the standards with their `battlelab` matrices; membership read in members' ties. Standards that touch the switch want [TEMPO.md](TEMPO.md) T3 | a work is built and one goes dark; a standard is in force in a kept fight and the sheet says so; the "together or apart" panel has rows |
 | **G3** | **Command** | squads and captains; orders outside a fight with authority; aims; the marshal's orders in a fight | a squad re-forms across days; an order is kept and another refused; a world fight is fought under an order |
 | **G4** | **Politics** | standing and grievances; `rule`; sounding out, backing, the `plot` fact; meetings, votes, the duel for leadership; deposing, schism, merger, poaching | a plot is sounded out; someone tells; a leader is deposed or a challenger let go; a schism founds a band |
 | **G5** | **Between guilds** | prestige and its ladder; pacts and feuds; shelter and casting out; red guilds; guild bounties; the Registry page. Needs [RENOWN.md](RENOWN.md) R3 for the dark half | two guilds hold a stance toward each other; a pact musters members of both; a guild rises a level |
@@ -457,3 +457,81 @@ GroupNames RNG stream is tag 27, after Fortune and Moment.
 Departures caused by a nerve break carry the earlier break receipt through the
 validated recorder. The departure schema declares that causal link; it is checked
 when the receipt is created and survives snapshot restoration.
+
+## Registered guild implementation
+
+The group now carries the registered ladder, delegated offices, halls, works,
+standards, standing squads, commands, private backing and public stances.
+Registration checks the leader, a town Registry, the authored membership and fame
+thresholds, and the purse fee before changing anything. Level fees, two unpaid
+weekly reviews, officer capacity and active work capacity use the authored table.
+A downgrade retains supplies and dark construction; its excess members leave with
+ordinary terminal membership receipts. Dissolution releases halls, private backing
+and both sides of live stances while retaining typed history.
+
+There are fifteen separately selectable works in the table above, including the
+four separate craft stations. They read physical hall attendance. The mess spends
+actual store food at the authored evening meal time and records its named takings.
+Dormitory beds, comfort, baths, treatment, stations, books, teaching, sparring,
+storage, briefing confidence and wakes use the existing life resolvers. The vault
+adds general capacity; the cellar adds capacity only for drink. Darkening either
+prevents further overcapacity deposits and retains supplies already stored.
+
+The leader holds only powers that have not been delegated. Officers hold their
+one named power. Probation controls store access; admission may be closed. A pool
+contains members' claims and preserves their sources. Membership copies no claim
+into a person's beliefs; consultation at a held hall does. Native members consult
+and contribute through the same acts as external controllers, at most once per day.
+
+Squads record a party whose members already accepted it. Their daily reformation
+leaves other parties, raids and active work alone. Muster orders have ordinary
+acceptance, refusal and terminal obligations. Work requests use commissions;
+scouting uses the shared aim and ordinary exploration. A weekly aim weights the
+member's own career goals. Published combat commands carry their issuer, expiry
+and guild or squad scope; the engine retains each fighter's judgment.
+
+Standing is each member's stored total and five terms. Benefits come from actual
+hall services and held squad ties, costs from their payments and contributions,
+and regard from their own relationships and name beliefs. Concrete grievances
+retain a causal receipt and the latest reason. A member receives no other member's
+standing or private pledge. Accepted backing has a separate bounded ring of forty-eight
+references and appears only to its participants; it does not consume the eight
+ordinary work slots. An assembly can therefore gather a majority larger than eight.
+
+Founder succession honors a named heir; council succession prefers an officer.
+Remaining ties end in ascending person ID. Council and assembly meetings take a
+strict majority of eligible voters. Failed challenges release pledges and expel
+the challenger; a successful challenger keeps the former leader as a member.
+Constitution changes follow the current rule. A blade reform waits for the agreed
+duel's actual outcome. A schism moves only people who personally backed its founder.
+A merger first records the leaders' terms and then asks each person to move for
+themselves. Expired pacts settle at their agreed minute. Feuds and pacts change
+native proposal incentives and allied raid attendance.
+
+Guild deeds retain a typed `guild-deed` claim after a contributor leaves. Prestige
+counts the claims living people hold and current members' own names. Crime and duel
+resolvers provide their frozen lawful audience; private crime records never become
+public guild fame merely because they exist. Shelter, casting out, blind-eye entry,
+vault theft records, explicit blood orders and purse-funded bounties use the crime
+resolver's shared marks and escrow. There is no guild war exemption.
+
+Public sightings carry the member's rank badge without exposing their standing or
+private backing. Registered services require a clear public mark. A Treasurer's
+`guild-bounty` spends the common purse through the same bounty escrow as personal
+postings, and records the paying institution. Native treasury choices read the
+posted wanted board and retain the authored weekly fee as a reserve. Private hall
+shelter permits own care only at a maintained dormitory; it grants no guard immunity.
+Combat command weight is the recipient's held respect for the issuer, zero when
+unknown. Rank supplies eligibility and scope, without inventing personal regard.
+
+The branch boundary is intentional: the combat branch supplies the eight mirrored
+standard statuses and the per-recipient order seam; the crime branch supplies marks,
+actual duels and bounty escrow. The common recorder contains typed schemas for all
+guild events. `a2_analysis::guilds::page` supplies the roster with ranks, standing
+terms and stress, works, commands, stances and the plot graph to the current report
+renderer. It is an observer projection and is never passed to a controller.
+
+Focused simulation coverage includes forty-one guild tests. Separate controller
+checks cover held ties, standards, plots, votes and diplomacy. Multi-seed exercise
+calibration and the combined battle/crime checks run after the concurrent branches
+are merged; this implementation report does not claim the complete CI gate.

@@ -651,7 +651,7 @@ element size plus nested owned allocations.
 
 | Component | Bound / allocation accounting |
 |---|---|
-| Core `Player` | 3,496 B inline after the subjective training memory handle, owned decision receipt, renown, whimsy, bands, encounter policy and the nerve course (3,072 B after domain grouping): body, activity, policy, wealth history, build, mind, cognition metrics and collection handles. Player vector capacity × `size_of::<Player>()` counts this storage once, including unused retained slots |
+| Core `Player` | `size_of::<Player>()` inline after the subjective training memory handle, owned decision receipt, renown, whimsy, guild membership, encounter policy and the nerve course: body, activity, policy, wealth history, build, mind, cognition metrics and collection handles. Player vector capacity × `size_of::<Player>()` counts this storage once, including unused retained slots |
 | Episode attribution | `EpisodeAttribution` is 40 B, inside the 88 B `Activity`; the cause `EventId` list is separately counted at capacity × 4 B |
 | Wealth history | 7 × 4 B inline, plus the review day |
 | Renown | 176 B inline: signed karma and recovery ceiling (4 B), eight optional fortune receipts of 12 B (96 B), receipt cursor, and three vector handles for objective deed counts, floors where the person read their own posted name, and per-town publication receipts. Deed counts use 4 B per authored kind, allocated on the first deed; named floors use 1 B per encountered floor and publication receipts use 8 B per read town. Deed and luck beliefs use the existing bounded belief storage, each capped at 24. Registry board history is world-owned: 32 B per board plus 20 B per posted name at its authored bound; all capacities are counted |
@@ -665,7 +665,7 @@ element size plus nested owned allocations.
 | Beliefs | bounded by the pack's `belief-limit` (160 shipped) and per-kind caps; vector capacity × 32 B (a belief), so 5 KB at the limit and about 2.2 KB at the median of 70 held. `monster-technique` takes at most 16 of them (its cap), inside that limit. Raid meeting time and location are keyed by boss and organizer, each capped at eight: at most 16 existing belief slots (512 B), without new per-agent state or an increased bound. Nothing of a person's whereabouts, life or trade and nothing a person has walked is among them |
 | Identity | `Gender` is a one-byte enum stored inline in each `Player`, with no backing allocation. Own and present controller projections carry it; present profiles add the existing one-byte sheet age. Generated identity uses one keyed draw per person and no retained RNG state. The full player allocation includes alignment padding |
 | Relationships | bounded by `relationship-limit` (64 shipped); 64 B per edge, 16 B of it what is known of the person (where and when they were last seen, 12 B; that they are dead; what they do, 4 B), so 4 KB at the limit; plus the edge's separately allocated memory ring of at most 4 memories at 20 B |
-| Persistent membership | `Option<Membership>` is 16 B inline: group ID, open membership receipt and this week's earned col, including the option discriminant. This is the reserved membership reference; active membership does not occupy one of the eight ordinary work refs. The shared founding receipt retains a separate terminal obligation for each founder |
+| Persistent membership | `Option<Membership>` is bounded to 80 B inline with no heap: group ID, open membership receipt, weekly earnings, join time, own standing and five terms, private backing, an accepted explicit attack order, one knowledge visit day, and grievance provenance. This is the reserved membership reference; active membership does not occupy one of the eight ordinary work refs. The shared founding receipt retains a separate terminal obligation for each founder |
 | Standing | `Standing { commitments, inbox }`, 48 B inline on the 64-bit target, contains the existing two vector handles: at most 8 commitment refs (active commitments and the terminal results the current intention still references), at most 32 inbox refs; the full history is world-owned. Grouping adds no allocation |
 | Quests, exploration and failures | active and completed quest refs, completed explorations (`explored_locations`), rewarded discoveries and failures, each a vector at capacity × element size (2 B for a location id); the last action outcome (128 B inline, its loot, learned facts and event strings on the heap) |
 | Fighting carry | `FightingCarry { injuries, build }` is 96 B inline on the 64-bit target: the existing `Vec<Wounding>` handle (28 B per wound, at most the battle pack's `injury-limit`, 12 shipped: 336 B of backing), and a `Build` of three vectors (72 B inline; one 8 B entry per weapon family used). Grouping adds no allocation or injury. A piece of gear remembers its last mending and what it was won from inside its 144 B item instance, no heap |
@@ -957,10 +957,11 @@ completion probability or treated as exclusive sold/used/kept fates.
 
 ### Persistent travelling bands
 
-A band has a 136 B inline slot, retained after dissolution. Live backing is bounded
-by six ascending members, 32 household `Lot` entries (20 B each), sixteen ledger
+A group has an inline slot bounded to 768 B, retained after dissolution. A registered
+guild has at most forty-eight ascending members; a band has six. Shared backing is bounded
+by the level table, 32 household `Lot` entries (20 B each), sixteen ledger
 entries (40 B each), and 96 carried-loot references (4 B each). Vector spare capacity
-is counted by `state_allocation_bound`; a band is about 2 KB at those bounds.
+is counted by `state_allocation_bound`; the former band was about 2 KB at those bounds. Registered backing additionally counts six offices, two hall references, ten works, five standards, eight squads of six, sixty-four pooled claims, eight stances, forty-eight private backing references, nine commands and forty-eight expiring visitor grants. Every nested capacity participates in the allocation bound.
 Dissolution releases the backing, returns the purse to the last member (or their
 estate), leaves unique store items at its address, and classifies discarded bulk as
 lost. Its typed name, founding date and ending date remain available to histories.

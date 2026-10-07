@@ -1,0 +1,577 @@
+pack "world"
+guilds {
+    registration-members 5
+    registration-fame 12000
+    registration-fee 600
+    probation-days 7
+    mess-minute 1080
+    aim-weight 120
+    member-weight 40
+    standing-benefit 40
+    standing-cost 20
+    grievance-weight 100
+    leave-standing -350
+    meeting-minutes 1440
+    backing-threshold 0
+    prestige-shelter-penalty 500
+    pool-capacity 64
+    level 0 { members 6; officers 0; standards 0; works 0; prestige 0; fee 0; weekly 0; }
+    level 1 { members 12; officers 2; standards 1; works 2; prestige 12000; fee 600; weekly 30; }
+    level 2 { members 20; officers 3; standards 2; works 4; prestige 24000; fee 900; weekly 50; }
+    level 3 { members 30; officers 4; standards 3; works 6; prestige 40000; fee 1200; weekly 80; }
+    level 4 { members 40; officers 5; standards 4; works 8; prestige 60000; fee 1800; weekly 120; }
+    level 5 { members 48; officers 6; standards 5; works 10; prestige 90000; fee 2400; weekly 180; }
+    work "mess" { cost 180; upkeep 12; effect 10; }
+    work "dormitory" { cost 180; upkeep 12; effect 3; }
+    work "bathhouse" { cost 180; upkeep 12; effect 2; }
+    work "infirmary" { cost 180; upkeep 12; effect 250; }
+    work "forge" { cost 180; upkeep 12; effect 1; station "forge"; }
+    work "workshop" { cost 180; upkeep 12; effect 1; station "bench"; }
+    work "kitchen" { cost 180; upkeep 12; effect 1; station "kitchen"; }
+    work "still-room" { cost 180; upkeep 12; effect 1; station "still"; }
+    work "library" { cost 180; upkeep 12; effect 250; }
+    work "yard" { cost 180; upkeep 12; effect 10; }
+    work "vault" { cost 180; upkeep 12; effect 120; }
+    work "war-room" { cost 180; upkeep 12; effect 100; }
+    work "memorial" { cost 180; upkeep 12; effect 2; }
+    work "trophy-hall" { cost 180; upkeep 12; effect 100; }
+    work "cellar" { cost 180; upkeep 12; effect 60; }
+    standard "shield-wall" { cost 120; cooldown-days 7; effect 100; condition "guild-shield-wall"; }
+    standard "switch-drill" { cost 120; cooldown-days 7; effect 100; condition "guild-switch-drill"; }
+    standard "no-one-left-behind" { cost 120; cooldown-days 7; effect 100; condition "guild-no-one-left-behind"; }
+    standard "scouts-eyes" { cost 120; cooldown-days 7; effect 100; condition "guild-scouts-eyes"; }
+    standard "one-voice" { cost 120; cooldown-days 7; effect 100; condition "guild-one-voice"; }
+    standard "quartermaster" { cost 120; cooldown-days 7; effect 100; }
+    standard "iron-discipline" { cost 120; cooldown-days 7; effect 100; condition "guild-iron-discipline"; }
+    standard "fellowship" { cost 120; cooldown-days 7; effect 100; condition "guild-fellowship"; }
+    standard "hunters" { cost 120; cooldown-days 7; effect 100; condition "guild-hunters"; }
+    standard "long-road" { cost 120; cooldown-days 7; effect 100; }
+    standard "open-hand" { cost 120; cooldown-days 7; effect 100; }
+    standard "blood-oath" { cost 120; cooldown-days 7; effect 100; }
+}
+
+fact "plot" { truth "none"; args "group" "player"; value "bool"; secrecy 800; news 600; decay-per-day 0; price 80; lie-allowed #true; track #true; floor 0; cap 16; }
+
+chronicle "guild-registered" {
+    significance 450
+    template "{member} registered {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-level-raised" {
+    significance 450
+    template "{member} raised the level of {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-level-lost" {
+    significance 450
+    template "{member} lost a level of {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-appointed" {
+    significance 450
+    template "{member} appointed an officer of {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-policy-set" {
+    significance 450
+    template "{member} set policy for {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-hall-leased" {
+    significance 450
+    template "{member} leased a hall for {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-fact-pooled" {
+    significance 450
+    template "{member} pooled knowledge for {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-pool-consulted" {
+    significance 450
+    template "{member} consulted knowledge of {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-successor-named" {
+    significance 450
+    template "{member} named a successor for {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-succeeded" {
+    significance 450
+    template "{member} inherited leadership of {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-work-built" {
+    significance 450
+    template "{member} built works for {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-work-dark" {
+    significance 450
+    template "{member} could not keep lit the works of {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-work-lit" {
+    significance 450
+    template "{member} restored the works of {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-standard-chosen" {
+    significance 450
+    template "{member} chose a standard for {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-squad-formed" {
+    significance 450
+    template "{member} formed a squad of {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-aim-set" {
+    significance 450
+    template "{member} set the weekly aim of {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-order-given" {
+    significance 450
+    template "{member} gave orders for {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-standard-used" {
+    significance 450
+    template "{member} fought under the standard of {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-standing-reviewed" {
+    significance 450
+    template "{member} reviewed their place in {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-meeting-called" {
+    significance 450
+    template "{member} called an assembly of {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-vote-cast" {
+    caused
+    significance 450
+    template "{member} cast a vote in {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-leader-deposed" {
+    significance 450
+    template "{member} changed leadership of {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-schism-founded" {
+    significance 450
+    template "{member} split from {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-plot-backed" {
+    significance 450
+    template "{member} backed a challenger in {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-pact-made" {
+    significance 450
+    template "{member} made a pact with {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-feud-declared" {
+    significance 450
+    template "{member} declared a feud with {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-stance-ended" {
+    significance 450
+    template "{member} ended a stance toward {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-merger" {
+    significance 450
+    template "{member} joined the merger of {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-member-cast-out" {
+    significance 450
+    template "{member} cast a member out of {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-sheltered" {
+    significance 450
+    template "{member} sheltered marked members of {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-red" {
+    significance 450
+    template "{member} raised the red standard of {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-betrayed" {
+    caused
+    significance 450
+    template "{member} betrayed {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+chronicle "guild-plot-sounded" {
+    significance 450
+    template "{member} sounded out a plot in {company} ({detail})."
+    actor "member"
+    actor "other" optional=#true
+    value "company" type="group"
+    second "detail" type="number"
+}
+
+verb "register-guild" {
+    kind "act"
+    resolver "register-guild"
+    describe "Register guild."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "guild-registered"
+}
+
+verb "raise-guild-level" {
+    kind "act"
+    resolver "raise-guild-level"
+    describe "Raise guild level."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "guild-level-raised"
+}
+
+verb "let-go" {
+    kind "act"
+    resolver "let-go"
+    describe "Let go."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "guild-member-cast-out"
+}
+
+verb "appoint" {
+    kind "act"
+    resolver "appoint"
+    describe "Appoint."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "guild-appointed"
+}
+
+verb "guild-policy" {
+    kind "act"
+    resolver "guild-policy"
+    describe "Guild policy."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "guild-policy-set"
+}
+
+verb "name-guild-heir" {
+    kind "act"
+    resolver "name-guild-heir"
+    describe "Name guild heir."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "guild-successor-named"
+}
+
+verb "lease-hall" {
+    kind "act"
+    resolver "lease-hall"
+    describe "Lease hall."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "guild-hall-leased"
+}
+
+verb "pool" {
+    kind "act"
+    resolver "pool"
+    describe "Pool."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "guild-fact-pooled"
+}
+
+verb "consult-pool" {
+    kind "act"
+    resolver "consult-pool"
+    describe "Consult pool."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "guild-pool-consulted"
+}
+
+verb "build-work" {
+    kind "act"
+    resolver "build-work"
+    describe "Build work."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "guild-work-built"
+}
+
+verb "choose-standard" {
+    kind "act"
+    resolver "choose-standard"
+    describe "Choose standard."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "guild-standard-chosen"
+}
+
+verb "form-squad" {
+    kind "act"
+    resolver "form-squad"
+    describe "Form squad."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "guild-squad-formed"
+}
+
+verb "set-aim" {
+    kind "act"
+    resolver "set-aim"
+    describe "Set aim."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "guild-aim-set"
+}
+
+verb "guild-order" {
+    kind "act"
+    resolver "guild-order"
+    describe "Guild order."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "guild-order-given"
+}
+
+verb "call-meeting" {
+    kind "act"
+    resolver "call-meeting"
+    describe "Call meeting."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "guild-meeting-called"
+}
+
+verb "guild-vote" {
+    kind "act"
+    resolver "guild-vote"
+    describe "Guild vote."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "guild-vote-cast"
+}
+
+verb "guild-schism" {
+    kind "act"
+    resolver "guild-schism"
+    describe "Guild schism."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "guild-schism-founded"
+}
+
+verb "set-stance" {
+    kind "act"
+    resolver "set-stance"
+    describe "Set stance."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "guild-pact-made"
+}
+
+verb "cast-out" {
+    kind "act"
+    resolver "cast-out"
+    describe "Cast out."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "guild-member-cast-out"
+}
+
+deed "guild-founder" { describe "Founded a registered guild."; witness "all-present"; unit "event"; every 1; weight 900; regard 300; news 800; decay-per-day 0; }
+
+chronicle "guild-constitution-changed" { significance 450; template "{member} changed {company} constitution ({detail})."; actor "member"; actor "other" optional=#true; value "company" type="group"; second "detail" type="number"; }
+verb "guild-constitution" {kind "act"; resolver "guild-constitution"; describe "Propose a guild constitution."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns; chronicle "guild-constitution-changed";}
+verb "guild-attack-order" {kind "act"; resolver "guild-attack-order"; describe "Propose an explicit order to attack a person."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns; chronicle "guild-order-given";}
+
+fact "guild-deed" {truth "none"; args "group" "deed"; value "yield"; secrecy 0; news 900; decay-per-day 0; price 0; lie-allowed #true; track #true; floor 0; cap 24;}
+deed "guild-open-hand" {describe "Supported someone outside their company."; witness "all-present"; unit "event"; every 1; weight 100; regard 300; news 600; decay-per-day 0;}
+
+verb "set-guild-combat-order" {kind "act"; resolver "set-guild-combat-order"; describe "Set a command for the next guild fights."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns; chronicle "guild-order-given";}
+
+chronicle "guild-grievance" {significance 350; template "{member} remembered a wrong by {company} ({detail})."; caused; actor "member"; actor "other" optional=#true; value "company" type="group"; second "detail" type="number";}
+
+chronicle "guild-bounty-posted" {significance 450; template "{member} posted a {detail} col bounty on {other} from {company} purse."; actor "member"; actor "other" optional=#true; value "company" type="group"; second "detail" type="number";}
+verb "guild-bounty" {kind "act"; resolver "guild-bounty"; describe "Post a bounty from the guild purse."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns; chronicle "guild-bounty-posted";}

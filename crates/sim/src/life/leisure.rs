@@ -358,7 +358,7 @@ impl World {
         let place=match pastime.needs {
             None=>if at_home {own()} else {open},
             Some(PastimeNeed::Tavern)=>{town.ok_or(Failure::NotAllowedHere)?;public(0)},
-            Some(PastimeNeed::Feature(feature))=>if home.is_some_and(|dwelling|dwelling.features.contains(&feature)) {own()} else {
+            Some(PastimeNeed::Feature(feature))=>if home.is_some_and(|dwelling|dwelling.features.contains(&feature))||feature==DwellingFeature::Bath&&self.guild_work_effect(player.id,a2_protocol::GuildWork::Bathhouse)>0 {own()} else {
                 let town=town.filter(|_|!at_home).ok_or(Failure::NotAllowedHere)?;
                 public(match feature {DwellingFeature::Bath=>u32::from(town.bathhouse_fee.ok_or(Failure::NotAllowedHere)?),DwellingFeature::Kitchen=>u32::from(town.kitchen_fee),_=>return Err(Failure::NotAllowedHere)})
             },
@@ -642,6 +642,10 @@ impl World {
         let event=self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(told).into_iter();let receipt=Receipt::Spar {fighter:receipt_actors.next().expect("receipt requires fighter"),opponent:receipt_actors.next().expect("receipt requires opponent"),bout:commitment,decisive:i32::from(bout.winner.is_some())};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location);
         if let Some(fight)=bout.fight&&let Some(kept)=self.fights.iter_mut().find(|kept|kept.id==fight) {kept.events.push(event);}
         for (who,with) in [(pair[0],pair[1]),(pair[1],pair[0])] {
+            let drill=self.guild_work_effect(who,a2_protocol::GuildWork::Yard).max(0);
+            if drill>0&&self.players[who.index()].group.is_some_and(|member|self.players[with.index()].group.is_some_and(|other|member.group==other.group)) {
+                if let Some(tie)=self.players[who.index()].relations.iter_mut().find(|tie|tie.to==with) {tie.familiarity=Permille::new(i32::from(tie.familiarity.get())+i32::from(drill));}
+            }
             if content.runtime.rel_rule(RelRuleName::Spar).is_some() {self.relation_effect(who,with,RelRuleName::Spar,event,Some(commitment));}
             if let Some(pastime)=content.pastimes.iter().find(|pastime|pastime.needs==Some(PastimeNeed::Partner)) {
                 let warm=self.players[who.index()].relations.iter().any(|tie|tie.to==with&&(tie.friend||tie.affinity.get()>=content.leisure.company_from));

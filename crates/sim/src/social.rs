@@ -150,7 +150,7 @@ impl World {
     /// What is so of a fact in this minute, where the pack says how it is known. A reader
     /// of a finished run may ask; a decision never holds a world to ask it of.
     pub fn truth(&self,key:&FactKey)->Option<i32> {
-        if !valid_fact(&self.content,&(*key).into()){return None;}
+        if !self.valid_world_fact(&(*key).into()){return None;}
         let truth=self.content.runtime.truth(key.kind)?;
         match truth {
             // Every kind of monster has a way of fighting that can be learned: there is something to know.
@@ -348,6 +348,11 @@ impl World {
                 if destination.index()>=self.content.locations.len(){return Err(Failure::InvalidParams);}
                 (window.clone(),Some(*destination),vec![obligation(player,Duty::BePresent),obligation(to,Duty::BePresent),obligation(player,Duty::Give(payment.clone()))])
             },
+            Proposal::GuildAttackOrder {target}=>return self.propose_guild_attack_order(player,to,*target,via),
+            Proposal::GuildBacking {challenger,bribe}=>return self.propose_guild_backing(player,to,*challenger,*bribe,via),
+            Proposal::GuildPact {group,until}=>return self.propose_guild_pact(player,to,*group,*until,via),
+            Proposal::GuildMerger {group}=>return self.propose_guild_merger(player,to,*group,via),
+            Proposal::GuildOrder {at,window}=>return self.guild_order(player,to,*at,window.clone()),
             Proposal::Membership=>return self.propose_membership(player,to,via),
             Proposal::PartyInvite=> {
                 self.validate_party_invitation(player,to)?;
@@ -429,7 +434,7 @@ impl World {
             if c.phase!=CPhase::Proposed||self.time>=c.window.end {return Err(Failure::TargetUnavailable);}
             if accept {
                 if crate::relationships::romantic(&c.proposal) {self.accept_romantic(c.id)?;}
-                match c.proposal {Proposal::Membership=>self.validate_membership(c.created_by,c.recipient)?,Proposal::Friend=>self.validate_friendship(c.created_by,c.recipient)?,Proposal::PartyInvite=>self.validate_party_join(c.created_by,c.recipient)?,_=>{}}
+                match c.proposal {Proposal::GuildAttackOrder {target}=>self.validate_guild_attack_order(c.created_by,c.recipient,target)?,Proposal::GuildBacking {challenger,bribe}=>self.validate_guild_backing(c.created_by,c.recipient,challenger,bribe)?,Proposal::GuildPact {group,until}=>self.validate_guild_pact(c.created_by,c.recipient,group,until)?,Proposal::GuildMerger {group}=>self.validate_guild_merger(c.created_by,c.recipient,group)?,Proposal::Membership=>self.validate_membership(c.created_by,c.recipient)?,Proposal::Friend=>self.validate_friendship(c.created_by,c.recipient)?,Proposal::PartyInvite=>self.validate_party_join(c.created_by,c.recipient)?,_=>{}}
                 self.tallies.note(crate::instrumentation::Stage::CommitmentAccepted,None,Ok(()));
                 self.standing.commitments[c.id.index()].phase=CPhase::Open;
                 if c.window.start>self.time {self.schedule(c.window.start,EventKind::CommitmentWindowOpen {id:c.id});}
@@ -520,6 +525,7 @@ impl World {
             if self.time<formation {self.schedule(formation,EventKind::CommitmentWindowOpen {id});return;}
             self.form_raid(id);return;
         }
+        match c.proposal {Proposal::GuildAttackOrder {..}=>{self.accept_guild_attack_order(id);return;},Proposal::GuildBacking {..}=>{self.guild_accept_backing(id);return;},Proposal::GuildPact {..}=>{self.guild_accept_pact(id);return;},Proposal::GuildMerger {..}=>{self.guild_accept_merger(id);return;},_=>{}}
         if let Proposal::Membership=c.proposal {self.accept_membership(id);return;}
         if let Proposal::Friend=c.proposal {
             for (a,b) in [(c.created_by,c.recipient),(c.recipient,c.created_by)] {
@@ -591,6 +597,8 @@ impl World {
             Proposal::Friend|Proposal::RaidSignup {..}=>{},
             Proposal::Tenancy {dwelling}=>self.settle_tenancy(id,*dwelling),
             Proposal::Lesson {..}=>self.settle_lesson(id),
+            Proposal::GuildOrder {..}=>{for (index,obligation) in c.obligations.iter().enumerate(){if obligation.status==OStatus::Pending&&self.players[obligation.who.index()].body.location==c.location.expect("order location"){self.terminal_obligation(id,index,OStatus::Met);}}},
+            Proposal::GuildAttackOrder {..}|Proposal::GuildBacking {..}|Proposal::GuildPact {..}|Proposal::GuildMerger {..}=>{},
             Proposal::Membership=>{},
             Proposal::Loan {..}=>self.settle_loan(id),
             Proposal::Outing {..}|Proposal::Spar {..}=>self.settle_leisure(id),
@@ -600,7 +608,8 @@ impl World {
 
     pub(crate) fn deadline(&mut self,id:CommitmentId) {
         if crate::relationships::romantic(&self.standing.commitments[id.index()].proposal) {let player=self.standing.commitments[id.index()].created_by;if self.players[player.index()].activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Relationship {commitment} if commitment==id)&&activity.ends<=self.time) {self.complete_romantic(id);}else {self.interrupt_romantic(player,id);}return;}
-        if self.standing.commitments[id.index()].phase==CPhase::Open&&matches!(self.standing.commitments[id.index()].proposal,Proposal::Membership) {return;}
+        if self.standing.commitments[id.index()].phase==CPhase::Open&&let Proposal::GuildPact {group,..}=self.standing.commitments[id.index()].proposal {self.guild_stance_review(group);return;}
+        if self.standing.commitments[id.index()].phase==CPhase::Open&&matches!(self.standing.commitments[id.index()].proposal,Proposal::Membership|Proposal::GuildBacking {..}|Proposal::GuildPact {..}|Proposal::GuildMerger {..}) {return;}
         let pending:Vec<(MessageId,PlayerId)>=self.standing.messages.iter().filter(|m|m.commitment==id&&!m.read).map(|m|(m.id,m.to)).collect();
         for (message,to) in pending {self.standing.messages[message.index()].read=true;self.players[to.index()].standing.inbox.retain(|m|*m!=message);}
         if self.standing.commitments[id.index()].phase==CPhase::Proposed {
@@ -698,7 +707,7 @@ impl World {
             // Bulk is never a thing to hand over: it changes hands as so much of its stock.
             Good::Items {kind,qty}=> {if *qty==0||kind.index()>=self.content.items.len()||self.content.material(*kind).is_some(){return Err(Failure::InvalidParams);}*stacks.entry(*kind).or_default()+=u32::from(*qty);},
             Good::Item {item}=>if !items.insert(*item)||self.items.get(item.index()).is_none_or(|i|i.owner!=ItemOwner::Player(player)){return Err(Failure::MissingItems);},
-            Good::Fact {fact}=> {let key=FactKey::from(fact);if !facts.insert(key)||!valid_fact(&self.content,fact)||self.knowledge_of(p.id,&key).is_none(){return Err(Failure::InvalidParams);}},
+            Good::Fact {fact}=> {let key=FactKey::from(fact);if !facts.insert(key)||!self.valid_world_fact(fact)||self.knowledge_of(p.id,&key).is_none(){return Err(Failure::InvalidParams);}},
             Good::Stock {stock,amount}=>{if *amount==0{return Err(Failure::InvalidParams);}stocks[stock.index()]+=u32::from(*amount);},
             Good::Parts {part,qty}=>{if *qty==0{return Err(Failure::InvalidParams);}parts[part.index()]+=u32::from(*qty);},
             Good::Graded {kind,grade,qty}=>{if *qty==0||!(1..=5).contains(grade)||kind.index()>=self.content.items.len(){return Err(Failure::InvalidParams);}*graded.entry((*kind,*grade)).or_default()+=u32::from(*qty);},
@@ -1089,7 +1098,7 @@ pub(crate) fn valid_fact(content:&a2_content::Content,fact:&a2_protocol::FactRef
     let Some(def)=content.facts.get(fact.kind.index()) else {return false;};
     let arguments=[fact.a,fact.b];
     if def.args.len()>2||arguments.iter().skip(def.args.len()).any(|a|*a!=0){return false;}
-    def.args.iter().zip(arguments).all(|(kind,value)|match kind {FactType::Location=>value<(content.locations.len() as u32),FactType::Item=>value<(content.items.len() as u32),FactType::Boss=>value<(content.bosses.len() as u32),FactType::Skill=>value<(content.skills.len() as u32),FactType::Quest=>value<(content.quests.len() as u32),FactType::Player=>value<u32::from(content.population.count),FactType::Phase=>content.bosses.get(fact.a as usize).is_some_and(|b|value>0&&value<=(b.phases.len() as u32)),FactType::Aspect=>value<4,FactType::Trap=>value<(content.traps.len() as u32),FactType::Moment=>value<(content.moments.len() as u32),FactType::Room=>value<(content.hidden_rooms.len() as u32),FactType::Deed=>value<(content.deeds.len() as u32),FactType::Monster=>value<(content.monsters.len() as u32),FactType::Water=>value<(content.waters.len() as u32),FactType::Stock=>value<(a2_base::Stock::ALL.len() as u32),FactType::Chest=>value<(content.chests.len() as u32),FactType::Dwelling=>value<(content.dwellings.len() as u32),_=>false})
+    def.args.iter().zip(arguments).all(|(kind,value)|match kind {FactType::Group=>true,FactType::Location=>value<(content.locations.len() as u32),FactType::Item=>value<(content.items.len() as u32),FactType::Boss=>value<(content.bosses.len() as u32),FactType::Skill=>value<(content.skills.len() as u32),FactType::Quest=>value<(content.quests.len() as u32),FactType::Player=>value<u32::from(content.population.count),FactType::Phase=>content.bosses.get(fact.a as usize).is_some_and(|b|value>0&&value<=(b.phases.len() as u32)),FactType::Aspect=>value<4,FactType::Trap=>value<(content.traps.len() as u32),FactType::Moment=>value<(content.moments.len() as u32),FactType::Room=>value<(content.hidden_rooms.len() as u32),FactType::Deed=>value<(content.deeds.len() as u32),FactType::Monster=>value<(content.monsters.len() as u32),FactType::Water=>value<(content.waters.len() as u32),FactType::Stock=>value<(a2_base::Stock::ALL.len() as u32),FactType::Chest=>value<(content.chests.len() as u32),FactType::Dwelling=>value<(content.dwellings.len() as u32),_=>false})
 }
 
 #[cfg(test)]

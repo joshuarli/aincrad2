@@ -118,6 +118,222 @@ macro_rules! native_chronicles {
                 piece: ItemId => item("piece", Item, false, 0),
                 company: GroupId => value("company", Group, false, 0),
             }
+            GuildConstitutionChanged("guild-constitution-changed", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildGrievance("guild-grievance", true, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildBountyPosted("guild-bounty-posted", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildRegistered("guild-registered", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildLevelRaised("guild-level-raised", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildLevelLost("guild-level-lost", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildAppointed("guild-appointed", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildPolicySet("guild-policy-set", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildHallLeased("guild-hall-leased", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildFactPooled("guild-fact-pooled", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildPoolConsulted("guild-pool-consulted", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildSuccessorNamed("guild-successor-named", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildSucceeded("guild-succeeded", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildWorkBuilt("guild-work-built", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildWorkDark("guild-work-dark", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildWorkLit("guild-work-lit", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildStandardChosen("guild-standard-chosen", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildSquadFormed("guild-squad-formed", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildAimSet("guild-aim-set", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildOrderGiven("guild-order-given", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildStandardUsed("guild-standard-used", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildStandingReviewed("guild-standing-reviewed", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildMeetingCalled("guild-meeting-called", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildVoteCast("guild-vote-cast", true, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildLeaderDeposed("guild-leader-deposed", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildSchismFounded("guild-schism-founded", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildPlotBacked("guild-plot-backed", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildPactMade("guild-pact-made", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildFeudDeclared("guild-feud-declared", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildStanceEnded("guild-stance-ended", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildMerger("guild-merger", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildMemberCastOut("guild-member-cast-out", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildSheltered("guild-sheltered", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildRed("guild-red", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildBetrayed("guild-betrayed", true, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
+            GuildPlotSounded("guild-plot-sounded", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
             BandFounded("band-founded", false, None) {
                 member: PlayerId => actor("member", Person, false, 0),
                 promise: Option<CommitmentId> => commitment_optional("promise", Commitment, true, 0),

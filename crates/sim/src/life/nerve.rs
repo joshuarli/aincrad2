@@ -149,7 +149,7 @@ impl World {
         let here=self.players[id.index()].body.location;
         let guests=self.wake_guests(id,dead);
         self.record(Receipt::WakeKept {who:id,other:dead,value:i32::try_from(guests.len()).expect("guests fit")},here);
-        for guest in guests {self.players[guest.index()].nerve.leisure.mourning_until=self.time.day();self.ease_nerve_from(guest,self.content.nerve.confide_eases,self.cause_named("wake"));}Ok(())
+        for guest in guests {self.players[guest.index()].nerve.leisure.mourning_until=self.time.day();let memorial=u16::try_from(self.guild_work_effect(guest,a2_protocol::GuildWork::Memorial).max(0)).expect("memorial ease fits");self.ease_nerve_from(guest,self.content.nerve.confide_eases.saturating_add(memorial),self.cause_named("wake"));}Ok(())
     }
     pub(crate) fn light_nerve(&mut self,id:PlayerId,kind:ItemKindId)->Result<(),a2_protocol::Failure> {
         let tool=self.content.tools.iter().find(|tool|tool.item==kind&&tool.kind==a2_content::ToolKind::Light).ok_or(a2_protocol::Failure::InvalidParams)?;

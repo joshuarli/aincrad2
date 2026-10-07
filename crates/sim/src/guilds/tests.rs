@@ -1,5 +1,5 @@
 use super::*;
-fn world()->World {
+pub(crate) fn world()->World {
     let mut content=crate::tests::fixture();content.population.count=3;content.names.push("Third".into());
     content.bands=a2_content::BandRules {loot:GroupLoot::ByTurn,names:vec!["Company".into()],dues:1,store_places:120,invitation_affinity:100,leave_affinity:-350,reserve_col:60};
     for name in ["band-founded","group-joined","group-left","group-dues","group-dues-broken","group-policy-changed","purse-given","purse-paid","group-stored","group-taken","group-loot-carried","group-loot-changed","group-dissolved"] {
@@ -8,7 +8,7 @@ fn world()->World {
     for name in ["commitment-kept","commitment-broken","withdrew-in-advance","refused-my-proposal"] {content.rel_rules.push(a2_content::RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});}
     World::new(&content,&a2_battle::BattlePack::default(),7)
 }
-fn accept(world:&mut World,from:PlayerId,to:PlayerId) {
+pub(crate) fn accept(world:&mut World,from:PlayerId,to:PlayerId) {
     world.propose(from,to,Proposal::Membership,None).unwrap();
     let message=*world.players[to.index()].standing.inbox.last().unwrap();
     world.reply(to,message,true).unwrap();
@@ -118,8 +118,8 @@ fn loot_by_claim_and_delivery_to_the_store_use_the_same_drop_resolver() {
 
 #[test]
 fn group_state_has_counted_bounded_backing_and_membership_has_no_heap() {
-    assert_eq!(std::mem::size_of::<Option<Membership>>(),16);
-    assert_eq!(std::mem::size_of::<Group>(),136);
+    assert!(std::mem::size_of::<Option<Membership>>()<=80,"membership stays fixed inline storage");
+    assert!(std::mem::size_of::<Group>()<=768,"bounded guild collections stay behind vector headers");
     assert_eq!(std::mem::size_of::<LedgerEntry>(),40);
     let mut world=world();accept(&mut world,PlayerId(0),PlayerId(1));
     let before=crate::memory::state_allocation_bound(&world);

@@ -4,6 +4,11 @@ use a2_protocol::{Act,GroupLeaveReason,Proposal,MAX_ACTS_PER_TURN};
 use super::{Deliberation,social::can_propose};
 pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
     if content.bands.names.is_empty()||acts.len()>=MAX_ACTS_PER_TURN {return;}
+    super::guild_politics::acts(view,content,acts);
+    if acts.iter().any(|act|matches!(act,Act::LeaveGroup {..}|Act::GuildSchism {..})){return;}
+    super::guild_admin::acts(view,content,acts);
+    super::guild_works::acts(view,content,acts);
+    if acts.len()>=MAX_ACTS_PER_TURN {return;}
     if let Some(group)=&view.me.group {
         if view.me.location==group.address&&!group.loot_due.is_empty() {
             acts.push(Act::GroupStow {goods:a2_protocol::Bundle {goods:group.loot_due.iter().map(|item|a2_protocol::Good::Item {item:*item}).collect()}});return;
@@ -11,12 +16,12 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         let leader_affinity=group.leader.and_then(|leader|view.relationships.with(leader)).map(|edge|edge.affinity);
         let reason=if group.owed>0&&view.me.col.saturating_sub(content.bands.reserve_col)<group.owed {Some(GroupLeaveReason::Cost)}else if group.leader!=Some(view.me.id)&&leader_affinity.is_some_and(|affinity|affinity<content.bands.leave_affinity) {Some(GroupLeaveReason::Leader)}else{None};
         if let Some(reason)=reason {acts.push(Act::LeaveGroup {reason});return;}
-        if group.leader!=Some(view.me.id) {return;}
+        if group.leader!=Some(view.me.id)||group.guild.level>0&&!group.guild.open_admission {return;}
     }
     // One offer at a time leaves room for replies and avoids a batch founding several bands.
     if view.commitments.iter().any(|promise|matches!(promise.proposal,Proposal::Membership)&&promise.state==a2_protocol::CommitmentState::Proposed)
         ||acts.iter().any(|act|matches!(act,Act::Reply {accept:true,..})) {return;}
-    let candidate=view.here.players.iter().filter(|_|view.me.group.as_ref().is_none_or(|group|group.members.len()<6)).filter(|seen|seen.group.is_none()).filter(|seen|view.me.group.as_ref().is_none_or(|group|!group.members.contains(&seen.player)))
+    let candidate=view.here.players.iter().filter(|_|view.me.group.as_ref().is_none_or(|group|group.members.len()<usize::from(group.guild.capacity))).filter(|seen|seen.group.is_none()).filter(|seen|view.me.group.as_ref().is_none_or(|group|!group.members.contains(&seen.player)))
         .filter_map(|seen|view.relationships.with(seen.player).map(|edge|(seen.player,edge)))
         .filter(|(id,edge)|edge.affinity>=content.bands.invitation_affinity&&edge.trust>=0&&can_propose(view,content,*id,&Proposal::Membership))
         .max_by(|a,b|(i32::from(a.1.affinity)+super::social::name_standing(view,content,a.0),a.1.trust).cmp(&(i32::from(b.1.affinity)+super::social::name_standing(view,content,b.0),b.1.trust)).then_with(||b.0.cmp(&a.0))).map(|(id,_)|id);
@@ -44,7 +49,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         content.deeds.push(DeedDef {id:DeedKindId(0),name:"saved-life".into(),describe:"Saved a life.".into(),witness:DeedWitness::AllPresent,unit:DeedUnit::Event,every:1,weight:900,regard:900,news:Permille::ONE,decay_per_day:0});
         content.resolve_runtime().unwrap();
         for id in [PlayerId(1),PlayerId(2)] {
-            actor.here.players.push(a2_protocol::PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20,asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:id,level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
+            actor.here.players.push(a2_protocol::PerceivedPlayer {rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:id,level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
             actor.relationships.push(a2_protocol::RelationshipStatus {player:id,affinity:200,trust:300,respect:0,familiarity:Permille::new(500),friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
         }
         let held=subjective(&actor,&mut content);let mut selected=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut selected);
@@ -58,7 +63,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         let mut content=pack();let mut actor=view();
         content.bands=a2_content::BandRules {names:vec!["Company".into()],loot:a2_base::GroupLoot::ByTurn,dues:1,store_places:120,invitation_affinity:100,leave_affinity:-350,reserve_col:60};
         for id in [PlayerId(1),PlayerId(2)] {
-            actor.here.players.push(a2_protocol::PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20,asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:id,level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
+            actor.here.players.push(a2_protocol::PerceivedPlayer {rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:id,level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
             actor.relationships.push(a2_protocol::RelationshipStatus {player:id,affinity:200,trust:300,respect:0,familiarity:a2_base::Permille::new(500),friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
         }
         actor.here.players[0].group=Some(a2_base::ids::GroupId(0));
