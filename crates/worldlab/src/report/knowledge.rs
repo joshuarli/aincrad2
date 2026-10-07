@@ -118,14 +118,14 @@ impl<'a> Ctx<'a> {
         known.sort_by_key(|(travel,hearing)|(hearing.time,travel.key));
         if !known.is_empty() {
             let told=known.iter().take(LISTED).map(|(travel,hearing)|format!("{} <span class=\"meta\">day {}, {}</span>",self.mention(Ref::Fact(travel.key)),hearing.time.day(),self.hearing_said(hearing,true))).collect::<Vec<_>>().join("<br>");
-            facts=facts.add(format!("Knows of note ({})",known.len()),format!("{told}{}",if known.len()>LISTED {format!("<br>and {} more",known.len()-LISTED)} else {String::new()}));
+            facts=facts.add(format!("Notable facts ({})",known.len()),format!("{told}{}",if known.len()>LISTED {format!("<br>and {} more",known.len()-LISTED)} else {String::new()}));
         }
         // What they hold that is not so at this moment, the surest first.
         let mut wrong:Vec<&knowledge::Held>=held.iter().filter(|belief|belief.wrong()==Some(true)).collect();
         wrong.sort_by_key(|belief|(std::cmp::Reverse(belief.confidence),belief.key));
         if !wrong.is_empty() {
             let told=wrong.iter().take(LISTED).map(|belief|format!("{}: holds {}; it is {} <span class=\"meta\">{}, day {}</span>",self.fact_said(belief.key),self.fact_value(belief.key,belief.value),self.fact_value(belief.key,belief.truth.expect("a wrong belief has a truth")),match (belief.told_by,belief.read) {(Some(by),_)=>format!("{}'s word",self.mention(Ref::Player(by))),(None,true)=>"a book".into(),(None,false)=>"their own eyes".into()},belief.learned.day())).collect::<Vec<_>>().join("<br>");
-            facts=facts.add(format!("Believes falsely {} ({} of {})",self.moment.when(),wrong.len(),held.len()),format!("{told}{}",if wrong.len()>LISTED {format!("<br>and {} more",wrong.len()-LISTED)} else {String::new()}));
+            facts=facts.add(format!("False beliefs {} ({} of {})",self.moment.when(),wrong.len(),held.len()),format!("{told}{}",if wrong.len()>LISTED {format!("<br>and {} more",wrong.len()-LISTED)} else {String::new()}));
         }
         if !dealings.sold.is_empty() {
             let col:u64=dealings.sold.iter().map(|sale|u64::from(sale.3)).sum();
@@ -133,9 +133,9 @@ impl<'a> Ctx<'a> {
             facts=facts.add(format!("Sold ({} for {} col)",dealings.sold.len(),grouped(col)),format!("{told}{}",if dealings.sold.len()>LISTED {format!("<br>and {} more",dealings.sold.len()-LISTED)} else {String::new()}));
         }
         if dealings.told>0 {facts=facts.add("Told",format!("{} of facts the world tracks, taken in by {}",plural(i64::from(dealings.told),"telling","tellings"),plural(i64::try_from(dealings.told_to).expect("people fit"),"person","people")));}
-        if !dealings.first.is_empty() {facts=facts.add("First of anyone to know",dealings.first.iter().map(|key|self.mention(Ref::Fact(*key))).collect::<Vec<_>>().join(" · "));}
+        if !dealings.first.is_empty() {facts=facts.add("Learned first",dealings.first.iter().map(|key|self.mention(Ref::Fact(*key))).collect::<Vec<_>>().join(" · "));}
         let rows=facts.html("wide");
-        if rows.contains("<dt>") {format!("<h3>What they knew</h3>{rows}")} else {String::new()}
+        if rows.contains("<dt>") {format!("<h3>Knowledge</h3>{rows}")} else {String::new()}
     }
 
     /// The world's knowledge as a section of the story: a few cards, then the facts that travelled.

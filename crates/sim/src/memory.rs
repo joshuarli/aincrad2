@@ -781,9 +781,10 @@ fn curve_def_backing(value: &a2_content::CurveDef) -> u64 {
 
 fn consideration_def_backing(value: &a2_content::ConsiderationDef) -> u64 {
     let a2_content::ConsiderationDef {
-        id: _, name, input, argument: _, curve: _, weight: _,
+        id: _, name, says, input, argument: _, curve: _, weight: _,
     } = value;
     string_backing(name)
+        + string_backing(says)
         + string_backing(input)
 }
 
@@ -834,9 +835,10 @@ fn step_def_backing(value: &a2_content::StepDef) -> u64 {
 
 fn method_def_backing(value: &a2_content::MethodDef) -> u64 {
     let a2_content::MethodDef {
-        id: _, name, goal: _, min_minutes: _, considerations, steps,
+        id: _, name, says, goal: _, min_minutes: _, considerations, steps,
     } = value;
     string_backing(name)
+        + string_backing(says)
         + table(considerations, weighted_consideration_backing)
         + table(steps, step_def_backing)
 }
@@ -938,7 +940,7 @@ fn scale_rung_backing(value: &a2_content::ScaleRung) -> u64 {
 
 fn scale_def_backing(value: &a2_content::ScaleDef) -> u64 {
     let a2_content::ScaleDef {
-        id: _, name, quantity, describe, below, rungs,
+        id: _, name, quantity, describe, below, better: _, rungs,
     } = value;
     string_backing(name)
         + string_backing(quantity)
@@ -1157,7 +1159,7 @@ mod tests {
         let content=std::sync::Arc::make_mut(&mut world.content);
         content.conditions.push(a2_content::ConditionDef {id:ConditionId(0),name:String::with_capacity(3),title:String::with_capacity(5),slot:None,describe:String::with_capacity(7),lasts_minutes:1,graded:false,modifiers:Vec::with_capacity(4),in_a_fight:Some(String::with_capacity(11)),then:None});
         content.habits.push(a2_content::HabitDef {id:HabitId(0),name:String::with_capacity(13),title:String::with_capacity(17),describe:String::with_capacity(19),gain_per_use:1,fade_per_day:1,tolerance_at:1,dependence_at:2,without:ConditionId(0),dry_days_to_clear:1});
-        content.scales.push(a2_content::ScaleDef {id:ScaleId(0),name:String::with_capacity(23),quantity:String::with_capacity(29),describe:String::with_capacity(31),below:String::with_capacity(37),rungs:vec![a2_content::ScaleRung {at:1,rank:Some(String::with_capacity(41)),word:String::with_capacity(43)}]});
+        content.scales.push(a2_content::ScaleDef {better: a2_content::ScaleBetter::Neither, id:ScaleId(0),name:String::with_capacity(23),quantity:String::with_capacity(29),describe:String::with_capacity(31),below:String::with_capacity(37),rungs:vec![a2_content::ScaleRung {at:1,rank:Some(String::with_capacity(41)),word:String::with_capacity(43)}]});
         let (conditions,habits,scales,rungs)=(content.conditions.capacity(),content.habits.capacity(),content.scales.capacity(),content.scales[0].rungs.capacity());
         let (condition,habit,scale)=(&content.conditions[0],&content.habits[0],&content.scales[0]);
         let strings:usize=[&condition.name,&condition.title,&condition.describe,condition.in_a_fight.as_ref().unwrap(),&habit.name,&habit.title,&habit.describe,&scale.name,&scale.quantity,&scale.describe,&scale.below,scale.rungs[0].rank.as_ref().unwrap(),&scale.rungs[0].word].iter().map(|text|text.capacity()).sum();

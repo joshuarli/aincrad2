@@ -11,6 +11,12 @@ use super::{escape,proper_name,readable};
 /// sheet for, or plain words.
 enum Part {Thing(Ref),Words(String)}
 
+/// A fact's kind and what it is about as a phrase: "zone danger of West Field", and where it
+/// is about two things "deed of Agil: Kept word".
+fn said(kind:String,about:Vec<String>)->String {
+    match about.as_slice() {[]=>kind,[one]=>format!("{kind} of {one}"),[first,rest @ ..]=>format!("{kind} of {first}: {}",rest.join(", "))}
+}
+
 impl Ctx<'_> {
     fn fact_part(&self,of:FactType,raw:i64)->Option<Part> {
         let content=&self.saved.content;
@@ -35,6 +41,9 @@ impl Ctx<'_> {
             FactType::Level=>Part::Words(format!("level {raw}")),
             FactType::Minutes=>Part::Words(format!("{raw} minutes")),
             FactType::Col=>Part::Words(format!("{raw} col")),
+            // A deed and a small wonder are said in the pack's own words for them, without the sentence's full stop.
+            FactType::Deed=>Part::Words(content.deeds.get(index?)?.describe.trim_end_matches('.').to_owned()),
+            FactType::Moment=>Part::Words(content.moments.get(index?)?.title.clone()),
             FactType::Time=>Part::Words(format!("day {}",a2_base::SimTime(u32::try_from(raw).ok()?).day())),
             _=>Part::Words(raw.to_string()),
         })
@@ -49,13 +58,13 @@ impl Ctx<'_> {
     pub(super) fn fact_said(&self,key:FactKey)->String {
         let about:Vec<String>=self.fact_about(key).into_iter().map(|part|self.linked(part)).collect();
         let kind=self.mention(Term::Fact(key.kind));
-        if about.is_empty() {kind} else {format!("{kind} ({})",about.join(", "))}
+        said(kind,about)
     }
     /// The same as plain words, for a title or a link's own name.
     pub(super) fn fact_name(&self,key:FactKey)->String {
         let about:Vec<String>=self.fact_about(key).into_iter().map(|part|self.plain(part)).collect();
         let kind=self.term_label(Term::Fact(key.kind));
-        if about.is_empty() {kind} else {format!("{kind} ({})",about.join(", "))}
+        said(kind,about)
     }
     /// What one value of a fact says ("level 5", "so", a place).
     pub(super) fn fact_value(&self,key:FactKey,value:i32)->String {

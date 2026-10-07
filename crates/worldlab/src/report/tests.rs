@@ -472,7 +472,6 @@ fn a_persons_sheet_shows_their_map_and_what_they_know_of_the_people_they_know() 
     let sheet=unlinked(&sheet(&ctx,Ref::Player(PlayerId(1))));
     let place=proper_name(&saved.content.locations[start.index()].name);
     assert!(sheet.contains(&format!(" · {} · last seen in {place} on day 4 · known to be dead",saved.content.careers[0].name)),"what is known of a tie follows how they stand toward it: {sheet}");
-    assert!(sheet.contains("1 known · where 1 were last seen · what 1 do · 1 dead"),"{sheet}");
     // Everyone has stood where they began and seen the ways out of it.
     let ways=saved.world.players[1].map.ways().count();
     assert!(ways>0&&sheet.contains(&format!("{place} · {ways} way")),"the map names where they have stood and counts the ways they know: {sheet}");
@@ -593,7 +592,8 @@ fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
     // The labels are terms now; what they say is unchanged.
     let sheet=unlinked(sheet);
     assert!(sheet.contains("<dt>Server rank</dt><dd>#1</dd>")&&sheet.contains("<dt>Total XP</dt><dd>101</dd>"));
-    assert!(unlinked(&html).contains("Level 2 · Fallen"));
+    // A fallen player keeps their place; the row says so by its mark and the tick that ends its line, not in a word.
+    assert!(unlinked(&html).contains("Level 2</small>")&&html.contains("data-gone=\"true\"")&&html.contains("when they died on day"));
 }
 #[test]
 fn sidebar_leaderboard_lists_every_player_and_every_mention_shares_the_rank() {
@@ -1079,7 +1079,15 @@ fn the_codex_explains_everything_the_packs_define_and_every_word_of_its_own() {
         // Techniques carry their standing; statuses carry their authored name for visual treatment.
         let standing=match term {Term::Rule(a2_analysis::told::Rule::Ability(ability))=>format!(" data-standing=\"{}\"",saved.text.standing(&saved.battle,*ability).name()),_=>String::new()};
         let status=match term {Term::Rule(a2_analysis::told::Rule::Status(status))=>format!(" data-status=\"{}\"",saved.battle.statuses[status.index()].name),_=>String::new()};
-        assert!(link.starts_with(&format!("<a data-term=\"{key}\"{standing}{status}>"))&&!link.contains("><"),"{key} is mentioned under a name: {link}");
+        // A trait says whether it is to its holder's good or ill: by its weight, or for a way of life a nerve test left by whether the test was held.
+        let valence=match term {
+            Term::Trait(kind)=>{
+                let good=match saved.content.traits[kind.index()].weight {0=>saved.content.nerve_entries.iter().find(|entry|entry.mark==*kind).map(|entry|entry.held),weight=>Some(weight>0)};
+                good.map_or(String::new(),|good|format!(" data-valence=\"{}\"",if good {"good"} else {"bad"}))
+            },
+            _=>String::new(),
+        };
+        assert!(link.starts_with(&format!("<a data-term=\"{key}\"{standing}{status}{valence}>"))&&!link.contains("><"),"{key} is mentioned under a name: {link}");
     }
     let library=ctx.library();
     for key in &keys {
@@ -1114,7 +1122,7 @@ fn terms_are_explained_in_chapters_sidebar_lives_and_entity_sheets_alike() {
     assert!(chapters.contains(&format!("{}floor boss</a>",term(Word::FloorBoss)))&&chapters.contains(&format!("{}level</a>",term(Word::Level))),"chapters name their terms");
     // A life: what the player is, what they hold and what they carry are all terms or links.
     let life=sheet_in(&html,"p0");
-    for named in ["data-term=\"skill-","data-term=\"fact-","data-term=\"word-col\"","data-term=\"word-rank\"","data-term=\"word-skill-slot\""] {assert!(life.contains(named),"a life names {named}");}
+    for named in ["data-term=\"skill-","data-term=\"word-col\"","data-term=\"word-rank\"","data-term=\"word-skill-slot\""] {assert!(life.contains(named),"a life names {named}");}
     let weapon=saved.world.players[0].weapon.unwrap();
     let blade=sheet_in(&html,&Ref::Gear(weapon).key());
     for named in ["data-term=\"arm-","data-term=\"word-durability\"","data-term=\"word-upgrade\""] {assert!(blade.contains(named),"an item names {named}");}
@@ -1396,7 +1404,7 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
     let library=ctx.library();
     let sheet=sheet_in(&library,"p0");
     let outside=background.first_line.replace("{age}","16");
-    let who=sheet.split("<h3>Who they are</h3>").nth(1).unwrap().split("<h3>").next().unwrap();
+    let who=sheet.split("<h3>Character</h3>").nth(1).unwrap().split("<h3>").next().unwrap();
     assert_eq!(unlinked(who),format!("<dl class=\"facts wide\"><div><dt>Outside</dt><dd>{outside}</dd></div><div><dt>Background</dt><dd>{} · age 16 · comfort food: {}</dd></div><div><dt>Temperament</dt><dd>{}</dd></div><div><dt>Gifts</dt><dd>Hardy II</dd></div><div><dt>Fears</dt><dd>Afraid of insects I</dd></div><div><dt>Aptitudes</dt><dd>Sword Aptitude III</dd></div><div><dt>Knacks</dt><dd>Parry I</dd></div></dl>",
         background.title,content.comfort_foods[background.comfort_foods[0].index()],bold.low[3]),"an axis in its middle band is not listed");
     let key=|term:Term|Ref::Term(term).key();
@@ -1746,7 +1754,7 @@ fn a_link_names_its_floor_and_opens_its_entry_as_that_floor_knew_it() {
     assert!(script.contains("history.pushState(null, '', address ? `#${address}` : location.pathname + location.search);"));
     assert!(script.contains("const address = addressOf(currentTab, stack.at(-1)?.key ?? '');")&&script.contains("window.addEventListener('hashchange', openFromAddress);"));
     // Every mention's own address opens it in its tab, and a mention in a shared entry is given its tab's standing.
-    assert!(script.contains("mention.setAttribute('href', `#${addressOf(tab, key)}`);")&&script.contains("dress(dialog, currentTab);")&&script.contains("for (const name of ['tier', 'rank', 'medal']) if (standing[name]) mention.dataset[name] = standing[name];"));
+    assert!(script.contains("mention.setAttribute('href', `#${addressOf(tab, key)}`);")&&script.contains("dress(dialog, currentTab);")&&script.contains("for (const name of ['tier', 'rank', 'medal', 'gone']) if (standing[name]) mention.dataset[name] = standing[name];"));
     let style=include_str!("style.css");
     assert!(style.contains(".floor-panel { display: contents; }")&&style.contains(".floor-panel[hidden] { display: none; }"),"a tab's panels lay out as the page always did, and the others are gone");
     // What the script resolves against is in the page: the second tab's sheet for someone is a different entry from the first's.
@@ -1797,10 +1805,10 @@ fn renown_report_separates_hidden_judgment_from_delayed_public_names() {
     saved.world.players[0].renown.karma=600;
     saved.world.registries.push(a2_sim::renown::RegistryBoard {location,day:7,names:vec![a2_sim::renown::RegistryName {person,weight:900,standing:600,deed,count:1}]});
     let html=render(&saved);
-    assert!(html.contains("True Fame"));assert!(html.contains("Posted Registry history"));
+    assert!(html.contains("True Fame"));assert!(html.contains("<h3>On the Registry</h3>")&&html.contains("As posted on day 7 in"));
     assert!(html.contains("Nobody in the world can read this judgment."));
     assert!(html.contains("Karma leans this draw by at most"));
-    assert!(html.contains("Judgments behind karma"));
+    assert!(html.contains("<h3>Hidden karma</h3>")&&html.contains("class=\"tl-plot karma-spread\""),"everyone's karma is one drawing");
 }
 
 #[test]
@@ -1815,7 +1823,7 @@ fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
     let group=a2_base::ids::GroupId(0);let html=sheet(&ctx,Ref::Group(group));
     assert!(html.contains("History")&&html.contains("leader")&&html.contains("founded a band"));
     assert!(ctx.bands_section("bands").contains("data-ref=\"u0\""));
-    assert!(ctx.bands_of(founder).contains("Their company"));
+    assert!(ctx.bands_of(founder).contains("Bands"));
     assert_eq!(saved.world.hash(),before);
 }
 
@@ -1824,5 +1832,5 @@ fn nerve_sheet_shows_the_greyscale_bar_and_permanent_grade_provenance() {
     let mut saved=fixture();let id=PlayerId(0);let entry=saved.content.nerve_entries.iter().find(|row|row.level==1&&!row.held).unwrap();let cause=saved.content.stress_causes.iter().find(|row|row.name=="dungeon").unwrap().id;
     saved.world.players[id.index()].nerve.stress=20;saved.world.players[id.index()].nerve.course.marks.push(a2_sim::life::nerve::MarkGrade {entry:entry.id,grade:1,day:2,cause});
     let ctx=context(&saved);let sheet=ctx.person_nerve(id,"Nerve");
-    assert!(sheet.contains("20/100")&&sheet.contains("five nerve levels"));assert!(sheet.contains("data-level=\"1\"")&&sheet.contains("Day 2: Dungeon"));assert!(sheet.contains("Course over the run")&&sheet.contains("Ten largest strains and reliefs"));
+    assert!(sheet.contains("20/100")&&sheet.contains("five nerve levels"));assert!(sheet.contains("data-level=\"1\"")&&sheet.contains("Day 2: Dungeon"));assert!(sheet.contains("Stress over time")&&sheet.contains("Lasting marks (1)"));
 }

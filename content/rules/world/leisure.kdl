@@ -205,6 +205,7 @@ curve "at-home-here" {
 
 // Someone who longs for outside wants the floor cleared.
 consideration "longs-for-outside" {
+    says "their longing for the world outside"
     input "trait"
     argument "longing"
     curve "longing-for-outside"
@@ -213,6 +214,7 @@ consideration "longs-for-outside" {
 
 // Someone at home here turns to a trade and to a quiet life.
 consideration "at-home-here" {
+    says "feeling at home here"
     input "trait"
     argument "longing"
     curve "at-home-here"

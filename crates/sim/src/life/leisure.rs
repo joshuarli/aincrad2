@@ -724,7 +724,7 @@ mod tests {
         for (id,name,modifiers) in [(BATH_REGULAR,"bath-regular",vec![scale(Stat::Enjoys(BATH),60,true)]),(SCARRED,"scarred",vec![scale(Stat::StressGainFrom(a2_base::ids::StressCauseId(StressCauseName::NearDeath as u16)),-500,false)]),(OATHKEEPER,"oathkeeper",Vec::new())] {
             c.traits.push(TraitDef {family:TraitFamily::Lifestyle,modifiers,..TraitDef::axis(id,name)});
         }
-        c.scales.push(ScaleDef {id:ScaleId(0),name:"temperament-level".into(),quantity:String::new(),describe:String::new(),below:String::new(),rungs:[50,150,250,350,450].into_iter().map(|at|ScaleRung {at,rank:None,word:String::new()}).collect()});
+        c.scales.push(ScaleDef {better: a2_content::ScaleBetter::Neither, id:ScaleId(0),name:"temperament-level".into(),quantity:String::new(),describe:String::new(),below:String::new(),rungs:[50,150,250,350,450].into_iter().map(|at|ScaleRung {at,rank:None,word:String::new()}).collect()});
         for (id,name,slot,lasts_minutes) in [(GRIEVING,"grieving",ConditionSlot::Mood,1440),(GOOD,"in-good-spirits",ConditionSlot::Mood,360),(WORN,"worn-down",ConditionSlot::Mood,720),(BROKEN,"broken-nerve",ConditionSlot::Mood,480),(ROUGH,"slept-rough",ConditionSlot::Sleep,720),(CLEAN,"clean-and-rested",ConditionSlot::Mood,480),(HOMESICK,"homesick",ConditionSlot::Mood,720)] {
             c.conditions.push(ConditionDef {id,name:name.into(),title:name.into(),slot:Some(slot),describe:String::new(),lasts_minutes,graded:false,modifiers:Vec::new(),in_a_fight:None,then:None});
         }

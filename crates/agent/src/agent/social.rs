@@ -902,7 +902,7 @@ mod tests {
         content.goals[0].complete = "boss-defeated".into();
         content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:0,raid_min_size:0 });
         content.verbs.push(VerbDef { id: VerbId(2), name: "fight-boss".into(), kind: VerbKind::Action, resolver: "fight-boss".into(), describe: "Fight".into(), min_minutes: 1, max_minutes: 180, fatigue_per_hour: 200, learns: vec![], chronicles: vec![] });
-        content.considerations.push(ConsiderationDef { id: ConsiderationId(2), name: "formed-raid-member".into(), input: "formed-raid-member".into(), argument: None, curve: CurveId(0), weight: 0 });
+        content.considerations.push(ConsiderationDef {says: String::new(),  id: ConsiderationId(2), name: "formed-raid-member".into(), input: "formed-raid-member".into(), argument: None, curve: CurveId(0), weight: 0 });
         content.methods[0].name = "continue-formed-raid".into();
         content.methods[0].considerations = vec![WeightedConsideration { consideration: ConsiderationId(2), gate: true }];
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("own-raid-boss-room".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: None, until: None }];
@@ -951,7 +951,7 @@ mod tests {
         let mut stronger_content = content.clone();
         stronger_content.goals.push(GoalDef { id: GoalKindId(1), name: "upgrade-weapon".into(), complete: "ongoing".into(), abandon_after_failures: 3, abandon_if: vec![], methods: vec![MethodId(1)] });
         stronger_content.careers[0].goals.push((GoalKindId(1), 1500));
-        stronger_content.methods.push(MethodDef { id: MethodId(1), name: "gather-materials".into(), goal: GoalKindId(1), min_minutes: 60, considerations: vec![], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("best-hunting-zone".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }] });
+        stronger_content.methods.push(MethodDef {says: String::new(),  id: MethodId(1), name: "gather-materials".into(), goal: GoalKindId(1), min_minutes: 60, considerations: vec![], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("best-hunting-zone".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }] });
         let mut stronger = follower;
         stronger.beliefs[0].value = 9;
         stronger.time.day = 1;

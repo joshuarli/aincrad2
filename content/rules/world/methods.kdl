@@ -1,6 +1,7 @@
 pack "world"
 
 method "hunt-best-zone" {
+    says "hunt where the training was best"
     for "level-up"
     min-minutes 60
     consider "training-source-known" gate=#true
@@ -11,6 +12,7 @@ method "hunt-best-zone" {
 }
 
 method "party-hunt" {
+    says "gather a party and hunt"
     for "level-up"
     min-minutes 60
     consider "training-source-known" gate=#true
@@ -24,6 +26,7 @@ method "party-hunt" {
 }
 
 method "level-by-quest" {
+    says "take a quest for the experience"
     for "level-up"
     min-minutes 60
     consider "curious"
@@ -36,6 +39,7 @@ method "level-by-quest" {
 }
 
 method "commission-known-smith" {
+    says "have a smith they knew temper their weapon"
     consider "weapon-upgrade-possible" gate=#true
     consider "upgrade-materials-ready" gate=#true
     for "upgrade-weapon"
@@ -47,6 +51,7 @@ method "commission-known-smith" {
 }
 
 method "self-upgrade" {
+    says "temper their own weapon"
     consider "weapon-upgrade-possible" gate=#true
     consider "upgrade-materials-ready" gate=#true
     for "upgrade-weapon"
@@ -57,6 +62,7 @@ method "self-upgrade" {
 }
 
 method "buy-from-vendor" {
+    says "buy what they needed from a shop"
     for "acquire-item"
     min-minutes 60
     consider "needs-money"
@@ -64,6 +70,7 @@ method "buy-from-vendor" {
 }
 
 method "quest-reward" {
+    says "earn what they needed from a quest"
     for "acquire-item"
     min-minutes 60
     consider "curious"
@@ -76,6 +83,7 @@ method "quest-reward" {
 }
 
 method "buy-from-player" {
+    says "buy what they needed from another player"
     for "acquire-item"
     min-minutes 60
     consider "social"
@@ -84,6 +92,7 @@ method "buy-from-player" {
 }
 
 method "hunt-and-sell" {
+    says "hunt and sell the loot"
     for "earn-col"
     min-minutes 60
     consider "risk-fits"
@@ -94,6 +103,7 @@ method "hunt-and-sell" {
 }
 
 method "sell-services" {
+    says "offer their services at a tavern"
     for "earn-col"
     min-minutes 60
     consider "smith-experience"
@@ -103,6 +113,7 @@ method "sell-services" {
 }
 
 method "sell-facts" {
+    says "sell what they knew at a tavern"
     for "earn-col"
     min-minutes 60
     consider "valuable-facts" gate=#true
@@ -112,6 +123,7 @@ method "sell-facts" {
 }
 
 method "arbitrage" {
+    says "buy materials and carry them to a smith"
     for "earn-col"
     min-minutes 60
     consider "greedy"
@@ -123,6 +135,7 @@ method "arbitrage" {
 }
 
 method "take-commissions" {
+    says "take commissions at a tavern"
     for "practice-craft"
     min-minutes 60
     consider "smith-experience"
@@ -132,6 +145,7 @@ method "take-commissions" {
 }
 
 method "upgrade-own-weapon" {
+    says "practise by tempering their own weapon"
     consider "weapon-upgrade-possible" gate=#true
     consider "upgrade-materials-ready" gate=#true
     for "practice-craft"
@@ -142,6 +156,7 @@ method "upgrade-own-weapon" {
 }
 
 method "explore-frontier" {
+    says "explore the frontier"
     consider "frontier-information-gain" gate=#true
     for "discover"
     min-minutes 60
@@ -152,6 +167,7 @@ method "explore-frontier" {
 }
 
 method "explore-known-zone" {
+    says "explore ground they already hunted"
     consider "known-zone-information-gain" gate=#true
     for "discover"
     min-minutes 60
@@ -163,6 +179,7 @@ method "explore-known-zone" {
 
 
 method "scout-boss-room" {
+    says "scout the way to the boss"
     consider "raid-level-ready" gate=#true
     consider "frontier-information-gain" gate=#true
     for "clear-boss"
@@ -175,6 +192,7 @@ method "scout-boss-room" {
 }
 
 method "organize-raid" {
+    says "call a raid on the boss"
     consider "raid-level-ready" gate=#true
     for "clear-boss"
     min-minutes 60
@@ -189,6 +207,7 @@ method "organize-raid" {
 }
 
 method "join-raid" {
+    says "join a raid on the boss"
     consider "raid-level-ready" gate=#true
     for "clear-boss"
     min-minutes 60
@@ -201,6 +220,7 @@ method "join-raid" {
 }
 
 method "write-and-sell-guide" {
+    says "write a guide and sell it"
     for "sell-knowledge"
     min-minutes 60
     consider "valuable-facts" gate=#true
@@ -212,6 +232,7 @@ method "write-and-sell-guide" {
 }
 
 method "offer-facts-at-tavern" {
+    says "let a tavern know they had knowledge to sell"
     for "sell-knowledge"
     min-minutes 60
     consider "valuable-facts" gate=#true
@@ -224,6 +245,7 @@ method "offer-facts-at-tavern" {
 }
 
 method "sell-to-known-buyers" {
+    says "sell their knowledge to people who wanted it"
     for "sell-knowledge"
     min-minutes 60
     consider "valuable-facts" gate=#true
@@ -239,6 +261,7 @@ method "sell-to-known-buyers" {
 // leaves nothing in carrying bulk from one counter to another and a good deal in
 // standing between two people.
 method "keep-a-stall" {
+    says "keep a stall at a tavern"
     for "trade-for-profit"
     min-minutes 60
     consider "greedy"
@@ -250,6 +273,7 @@ method "keep-a-stall" {
 // where it is cheap is carried to the town that charges most for it, when that is
 // enough more to be worth the road.
 method "carry-stock" {
+    says "carry goods to the town that paid most"
     for "trade-for-profit"
     min-minutes 60
     consider "stock-dearer-elsewhere" gate=#true
@@ -259,6 +283,7 @@ method "carry-stock" {
 }
 
 method "invite-friend" {
+    says "ask a friend along on a hunt"
     for "keep-company"
     min-minutes 60
     consider "social"
@@ -269,6 +294,7 @@ method "invite-friend" {
 }
 
 method "visit-friend" {
+    says "go and see a friend"
     for "keep-company"
     min-minutes 60
     consider "loyal"
@@ -277,6 +303,7 @@ method "visit-friend" {
 }
 
 method "tavern-company" {
+    says "find company at a tavern"
     for "keep-company"
     min-minutes 60
     consider "social"
@@ -285,6 +312,7 @@ method "tavern-company" {
 }
 
 method "safe-hunt" {
+    says "hunt the safest ground they knew"
     for "stay-safe"
     min-minutes 60
     consider "timid"
@@ -294,6 +322,7 @@ method "safe-hunt" {
 }
 
 method "cheap-inn" {
+    says "rest in the nearest town"
     for "stay-safe"
     min-minutes 60
     consider "timid"
@@ -302,6 +331,7 @@ method "cheap-inn" {
 }
 
 method "safe-tavern" {
+    says "keep safe at a tavern"
     for "stay-safe"
     min-minutes 60
     consider "timid"
@@ -312,6 +342,7 @@ method "safe-tavern" {
 
 
 method "npc-upgrade" {
+    says "have a town smith temper their weapon"
     consider "weapon-upgrade-possible" gate=#true
     consider "upgrade-materials-ready" gate=#true
     for "upgrade-weapon"
@@ -323,6 +354,7 @@ method "npc-upgrade" {
 
 
 method "buy-frontier-information" {
+    says "ask around for word of the frontier"
     for "discover"
     min-minutes 60
     consider "social"
@@ -330,6 +362,7 @@ method "buy-frontier-information" {
 }
 
 method "buy-player-weapon" {
+    says "buy a tempered weapon from another player"
     for "upgrade-weapon"
     min-minutes 60
     step "propose" selector="upgraded-weapon-seller" argument="buy-upgraded-weapon"
@@ -337,6 +370,7 @@ method "buy-player-weapon" {
 }
 
 method "train-for-boss" {
+    says "train until they were ready for the raid"
     for "clear-boss"
     min-minutes 60
     consider "training-source-known" gate=#true
@@ -347,6 +381,7 @@ method "train-for-boss" {
 }
 
 method "gather-upgrade-materials" {
+    says "gather materials to temper their weapon"
     for "upgrade-weapon"
     min-minutes 60
     consider "weapon-upgrade-possible" gate=#true
@@ -356,6 +391,7 @@ method "gather-upgrade-materials" {
 }
 
 method "find-training-ground" {
+    says "look for new ground to train on"
     for "level-up"
     min-minutes 60
     consider "needs-training-ground" gate=#true
@@ -366,6 +402,7 @@ method "find-training-ground" {
 }
 
 method "find-boss-training-ground" {
+    says "look for ground to train on for the boss"
     for "clear-boss"
     min-minutes 60
     consider "raid-training-needed" gate=#true
@@ -377,6 +414,7 @@ method "find-boss-training-ground" {
 }
 
 method "prepare-to-explore" {
+    says "level up, then explore the frontier"
     for "discover"
     min-minutes 60
     consider "needs-frontier-training" gate=#true
@@ -387,6 +425,7 @@ method "prepare-to-explore" {
 }
 
 method "sell-surplus-to-vendor" {
+    says "sell what they could spare to a shop"
     for "earn-col"
     min-minutes 60
     step "travel" selector="nearest-safe-town"
@@ -394,6 +433,7 @@ method "sell-surplus-to-vendor" {
 }
 
 method "buy-armor-for-training" {
+    says "buy better armor to train in"
     for "level-up"
     min-minutes 60
     consider "armor-available" gate=#true
@@ -403,6 +443,7 @@ method "buy-armor-for-training" {
 }
 
 method "buy-armor-for-boss" {
+    says "buy better armor for the boss"
     for "clear-boss"
     min-minutes 60
     consider "armor-available" gate=#true
@@ -412,6 +453,7 @@ method "buy-armor-for-boss" {
 }
 
 method "find-upgrade-material-source" {
+    says "look for where tempering materials are found"
     for "upgrade-weapon"
     min-minutes 60
     consider "weapon-upgrade-possible" gate=#true
@@ -426,6 +468,7 @@ method "find-upgrade-material-source" {
 
 
 method "continue-formed-raid" {
+    says "go on with the raid they had joined"
     for "clear-boss"
     min-minutes 60
     consider "formed-raid-member" gate=#true

@@ -48,7 +48,7 @@ mod tests {
 
     fn content()->Content {
         let mut content=Content::empty("fighting");
-        content.scales.push(ScaleDef {id:ScaleId(0),name:"temperament-level".into(),quantity:"temperament".into(),describe:String::new(),below:String::new(),rungs:[50,150,250,350,450].into_iter().map(|at|ScaleRung {at,rank:None,word:String::new()}).collect()});
+        content.scales.push(ScaleDef {better: crate::ScaleBetter::Neither, id:ScaleId(0),name:"temperament-level".into(),quantity:"temperament".into(),describe:String::new(),below:String::new(),rungs:[50,150,250,350,450].into_iter().map(|at|ScaleRung {at,rank:None,word:String::new()}).collect()});
         content.traits.push(TraitDef::axis(COURAGE,"boldness"));
         for (id,name) in [(FEINT,"knack-feint"),(RIPOSTE,"knack-riposte")] {content.traits.push(TraitDef {family:TraitFamily::Knack,about:TraitAbout::Knack(name.into()),..TraitDef::axis(id,name)});}
         let fear=|id:TraitId,name:&str,places:Vec<LocationKind>|TraitDef {family:TraitFamily::Fear,about:TraitAbout::Feared(FearedDef {what:name.into(),creatures:Vec::new(),places,ground:Vec::new()}),..TraitDef::axis(id,name)};

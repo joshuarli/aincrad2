@@ -79,6 +79,23 @@ pub(super) fn axis(scale:&Scale,days:u32)->String {
     lane(" tl-axis","Day","",scale,16,&format!("Days 0 to {days}"),&format!("<path class=\"tl-rule\" d=\"M0 .5H{}{ticks}\"/>{labels}",scale.width))
 }
 
+/// A course in the space of a word: the values in order as one line on their own scale,
+/// with a dot on the last. `said` names it for whoever cannot see it and under a resting
+/// pointer. Nothing where there are not two values to join.
+pub(super) fn spark(values:&[i64],said:&str)->String {
+    if values.len()<2 {return String::new();}
+    // A long course is read at even steps, always with its last value.
+    let step=values.len().div_ceil(48);
+    let mut read:Vec<i64>=values.iter().copied().step_by(step).collect();
+    if (values.len()-1)%step!=0 {read.push(values[values.len()-1]);}
+    let (low,high)=read.iter().fold((i64::MAX,i64::MIN),|(low,high),value|(low.min(*value),high.max(*value)));
+    let last=i64::try_from(read.len()-1).expect("values fit");
+    let at=|index:usize,value:i64|(2+mul_div(i64::try_from(index).expect("values fit"),56,last),if high==low {7} else {2+mul_div(high-value,10,high-low)});
+    let points=read.iter().enumerate().map(|(index,value)|{let (x,y)=at(index,*value);format!("{x},{y}")}).collect::<Vec<_>>().join(" ");
+    let (x,y)=at(read.len()-1,read[read.len()-1]);
+    format!("<svg class=\"spark-line\" viewBox=\"0 0 60 14\" role=\"img\"><title>{}</title><polyline points=\"{points}\"/><circle cx=\"{x}\" cy=\"{y}\" r=\"1.75\"/></svg>",escape(said))
+}
+
 /// Marks that share a day sit in rows: the first on the lane's middle line, the rest above and below it by turns.
 fn stacked(count:usize,rows:usize)->i64 {
     let slot=i64::try_from(count%rows).expect("rows fit");

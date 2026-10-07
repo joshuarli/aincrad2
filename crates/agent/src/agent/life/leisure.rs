@@ -196,7 +196,7 @@ mod tests {
     fn content() -> Content {
         let mut content = pack();
         content.tuning.obligation_base = 500;
-        content.scales.push(ScaleDef { id: ScaleId(0), name: "temperament-level".into(), quantity: String::new(), describe: String::new(), below: String::new(), rungs: [50, 150, 250, 350, 450].into_iter().map(|at| ScaleRung { at, rank: None, word: String::new() }).collect() });
+        content.scales.push(ScaleDef {better: a2_content::ScaleBetter::Neither,  id: ScaleId(0), name: "temperament-level".into(), quantity: String::new(), describe: String::new(), below: String::new(), rungs: [50, 150, 250, 350, 450].into_iter().map(|at| ScaleRung { at, rank: None, word: String::new() }).collect() });
         for (id, name, needs, eases_per_hour, company) in [(BATH, "bath", None, 14, Company::Either), (DRINKING, "drinking", Some(PastimeNeed::Tavern), 12, Company::Together), (SPARRING, "sparring", Some(PastimeNeed::Partner), 7, Company::Together), (WALK, "walk", None, 9, Company::Either), (CARDS, "cards", None, 8, Company::Alone)] {
             content.pastimes.push(PastimeDef { id, name: name.into(), title: name.into(), describe: String::new(), needs, fee: 0, eases_per_hour, leaves: None, company, liked_by: Vec::new(), also_gives: None });
         }

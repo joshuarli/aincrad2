@@ -22,6 +22,7 @@ function deferredReferenceHtml(key, label, metadata = {}) {
         if (metadata.standing.tier) attributes += ` data-tier="${escapeDeferredText(metadata.standing.tier)}"`;
         if (metadata.standing.rank) attributes += ` data-rank="${escapeDeferredText(metadata.standing.rank)}"`;
         if (metadata.standing.medal) attributes += ` data-medal="${escapeDeferredText(metadata.standing.medal)}"`;
+        if (metadata.standing.gone) attributes += ' data-gone="true"';
     }
     return `<a${attributes}>${escapeDeferredText(label)}</a>`;
 }

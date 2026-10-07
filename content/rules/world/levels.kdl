@@ -4,6 +4,7 @@ pack "world"
 // middle of the axis, 500, whichever way it leans; the word for a level is the axis's own.
 
 scale "temperament-level" {
+    better "neither"
     quantity "temperament"
     describe "How far a person stands from the middle of a temperament axis, toward either end. Each axis has its own word for every level."
     below ""

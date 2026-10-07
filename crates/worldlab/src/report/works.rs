@@ -97,7 +97,8 @@ impl<'a> Ctx<'a> {
             ChronicleValueType::Id(ChronicleDomain::Group)=>self.mention(Ref::Group(a2_base::ids::GroupId(u32::try_from(raw).expect("group id is nonnegative")))),
             ChronicleValueType::Id(ChronicleDomain::Person)=>person(&PlayerId(u32::try_from(raw).expect("a person's id is nonnegative"))),
             ChronicleValueType::Id(ChronicleDomain::Location)=>self.mention(Ref::Location(a2_base::ids::LocationId(u16::try_from(raw).expect("a place's id fits")))),
-            ChronicleValueType::Id(domain)=>escape(&saved.world.domain_words(domain,raw).unwrap_or_else(||raw.to_string())),
+            // What the world names by its pack name (a goal, a career) is said in words, without the hyphens.
+            ChronicleValueType::Id(domain)=>escape(&super::readable(&saved.world.domain_words(domain,raw).unwrap_or_else(||raw.to_string()))),
             _=>raw.to_string(),
         };
         if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::GroupLootChanged)&&token=="policy" {return Some(a2_base::GroupLoot::ALL[usize::try_from(event.second.expect("loot policy is recorded")).expect("loot code is nonnegative")].name().replace('-'," "));}
@@ -135,6 +136,8 @@ impl<'a> Ctx<'a> {
             "feast"=>escape(&content.feast_days.get(named?)?.title),
             "gear-grade"=>escape(content.grade_word(ScaleName::GearGrade,event.value)),
             "fare-grade"=>escape(content.grade_word(ScaleName::FareGrade,event.value)),
+            // An injury is recorded as one number for the part and the wound; it is said as both.
+            "injury"=>escape(&a2_sim::bridge::injury_words(&saved.battle,event.value)),
             "reasons"=>String::new(),
             "value"=>event.value.to_string(),
             _=>typed(field?.value_type,event.value),

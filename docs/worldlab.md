@@ -735,7 +735,12 @@ title, anchor, place around the chapters, visibility rule and renderer. The same
 order drives the guide and story. Person and fight sections have their own
 ordered registries in `report/person.rs` and `report/fight.rs`, with section
 renderers in separate files. A new panel or section needs its renderer and one
-registry entry.
+registry entry. A person's section also names its column: the summary runs across
+the top of the sheet, the life (lifeline, story, expeditions, works, ties, knowledge,
+journal) is told down the wide column, and how the person stands (who they are,
+standing, nerve, renown, livelihood, company, things, gear) down the narrow one
+beside it. The sheet is the page's widest dialog and falls to one column on a
+narrow window.
 
 The panel refactor alone preserves the seed 1, 60-day history byte for byte.
 A separate narration correction changes summary wording: followups of one causal
@@ -1179,15 +1184,19 @@ not kept.
 - **A why** (`y` and the event's id) follows every line of a life story whose
   evidence holds an event its person did with reasons recorded, and every listed
   notable work of the same kind: a small `why` after the line. Its sheet tells the
-  event, then *what they were choosing between* (when it was decided and what
-  they went on to do, how many ways were open, and a row for each kept option
-  with its score and the terms that weighed most; the chosen one is marked), how
-  far it stood above or below the next and whether that is within the margin a way
-  in hand is held by (`method-margin`), and *what set it apart*: the consideration
-  worth most more to it than to the next, a link to the trait where it reads one.
+  event, then *what they were choosing between*, in sentences without figures:
+  when they decided and how many courses were open, what they chose and went on
+  to do, whether it was a clear choice over the next best, a close call or kept
+  against something that looked a little better (a course under way is kept
+  unless another is clearly better, `method-margin`), and the consideration that
+  decided it most, a link to the trait where it reads one. Under the sentences every kept option is a dot on one
+  line, better to the right, the chosen one filled. The figures (how many points
+  apart, both scores, the margin, and a row for each option with its score and
+  the considerations that counted most) are behind a disclosure. A method and a consideration are said in the pack's own words
+  for them (`says`).
   Then *what they believed that mattered*: each belief the decision used, what was
   believed, whether it was true then and what was so, and whose word it was. Then
-  the reasons recorded on the event. The decision behind an event is its
+  what was on their mind when it happened: the reasons recorded on the event. The decision behind an event is its
   person's last one made before the event was recorded, within the longest an
   episode runs and an hour.
 - **A death** (`d` and the player's id) has a sheet for every one of the dead,
@@ -1220,7 +1229,7 @@ them and not what they wore, which the kept fight's sheet has when there is one.
 (`report/knowledge.rs` words and draws it). A person's beliefs are read through
 `knowledge::held` and nowhere else in the page; a fact is said the same way
 everywhere (`report/facts.rs`): its kind as a term and what it is about in
-brackets, `zone danger (West Field)`, and a value by its type (`level 5`, `so`, a
+brackets, `zone danger of West Field` (and `deed of Agil: Kept word` where it is about two things), and a value by its type (`level 5`, `so`, a
 place).
 
 A **fact of note** has a sheet (`f`, then the fact kind's id, `x` and each of its
@@ -1549,8 +1558,12 @@ These are serialized disk costs, not resident allocation measurements.
 
 `worldlab guilds <RUN>` prints each persistent company's founding, joins,
 departures with reasons, dues, policy changes and movements of purse and store.
-The history page lists its companies; each opens a roster, address, holdings and
-chronological history. A person's sheet links every band they were of. These readers
+The history page gives a card to each of the twelve largest companies still together
+with more than one member (who is in it, when it was founded, what its purse holds)
+and names the rest, ended or dwindled, behind a disclosure. Each opens a roster,
+address, holdings and chronological history: what happened to the company itself is
+in view, and the promises sworn to it wait behind a disclosure. A person's sheet
+links every band they were of. These readers
 only reconstruct typed receipts and never advance a simulation.
 
 The text client accepts `found-band <PLAYER>`, `leave-group <cost|leader|company|fear>`,
@@ -1559,21 +1572,29 @@ The text client accepts `found-band <PLAYER>`, `leave-group <cost|leader|company
 JSON object. The corresponding acts and `membership` proposal have the same wire
 shape for external programs and the native controller.
 
-The kept fight sheet includes how the sides met, recorded notice calculations,
-first moments, a tide strip, and causal gauge chips. Three inline changes are
-shown beside each step, followed by an overflow count; the full ledger remains
-available below. Authored mechanic notes appear once per fight. Nerve rows show
+The kept fight sheet includes how the sides met (with the recorded notice
+calculations and first moments behind its line), a tide strip, and causal gauge
+chips. Three inline changes are shown beside each step, followed by an overflow
+count. A sentence that says only that a gauge moved is left out of the telling
+until the reader ticks the box above it, and has no chip of its own; the full
+ledger remains available below, behind a disclosure that says how many changes
+it holds. A fight nobody turned, with nothing recorded of anyone's heart, has no
+heart panel. Authored mechanic notes appear once per fight. Nerve rows show
 start, low and end values with five pips and accumulated stress. Participant
 views hide other fighters’ exact gauges and opening inputs; the chronicler sees
 all of them. The roster records approach and what was in hand. The heart panel
 attributes the sustained turn, largest lift and earliest loss of heart.
 ### Nerve inspection
 
-Person sheets include a five-shade outlined bar, permanent grade provenance, the
-run's grey course with break/hold notches, and the ten largest strains or reliefs.
-Fight rosters show entry and returned stress. Expedition pages include entry/after
-bars per member and bounded stage bars; the board lists the most worn, those who
-have reached all five levels and those who held. Metrics expose current levels,
+Person sheets include a five-shade outlined bar, the run's grey course with
+break/hold notches, the five largest strains or reliefs, and behind a disclosure
+what the tests left: one row for each way of life with the grade it reached and
+when and from what it first came, every deepening behind the row's tooltip.
+Fight rosters show entry and returned stress. Expedition pages have a row per
+member: entry and after bars, and between them the stress at each recorded stage
+as one small line. The board of fields ends with three nerve cards: the most worn,
+those who held most tests, and those who reached all five levels by the marks it
+left them. Metrics expose current levels,
 per-level tests, retests, deepened marks, source strain/relief totals and deaths
 within one day of a break. Source events have zero narrative significance and
 retain typed causes; reporting indexes the chronicle once for each saved report.
@@ -1589,6 +1610,66 @@ invalid state before the history reader reaches the final run.
 
 Nerve and tide charts use the report's paper, ink, typography and panel roles in
 both colour schemes. Nerve charts label time and strain and distinguish hollow hold
-markers from filled break markers. Karma has a centred, signed scale. Discovery
-records use the existing journal voice and cards, and band histories use the same
-chronological treatment as a person's story.
+markers from filled break markers. Karma has a centred, signed scale. Band
+histories use the same chronological treatment as a person's story.
+
+The panels after the chapters run from what was done to what was said: works,
+expeditions, companies and households, bands, names and luck, what the world knew,
+things, and last the small wonders. Each shows what ranks and leaves the rest to
+the sheets it opens:
+
+- **Names and luck** has a card for the most famous by True Fame, a drawing of
+  everyone's hidden karma as columns either side of zero with those below it
+  named, and the last Registry posting (one list for towns that posted the same
+  names) with the weeks each name has been posted. The chance ceilings are
+  behind a disclosure.
+- **Small wonders** are cards in the order they were first seen.
+- **A person's renown** is a table of what they are known for, how often they did
+  it, how many living people believe it (and how many wrongly, and on which
+  floors once it has carried past one) and who first held it. Judgments of one
+  kind and size are one line with their sum; fortunes say their lean; what
+  people make of their luck is a count each way. A part with nothing in it is
+  not headed.
+- **A journal of firsts** tells each discovery in full and names every other
+  first among its kind (places stood in, dishes tasted, fish landed).
+
+Good and ill are tinted, lightly. A trait says which it is by the sign of its
+`weight`; a way of life a nerve test left, which weighs nothing, is good when the
+test was held and ill when it broke. Its mentions, sheet and tooltip wear the
+tint, a temperament and anything else that leans neither way is left the colour
+of the text, and strains, reliefs, judgments, fortunes and deeds (by their
+`regard`) are tinted the same way. So is a figure read on a scale that says
+which end is `better`, where it reads in the good or the bad third of the scale:
+`cold`, `wary`, `exhausted` lean ill and `devoted`, `hale`, `fresh` lean good. Facts that take a line to say are ruled rows
+with the label beside the value; only the few figures a sheet opens with are
+boxed.
+
+Prose says a thing in words and leaves its figures behind a disclosure or a
+tooltip. Three drawings carry what lists did:
+
+- **Every life in small** (`report/lives.rs`) is beside each name in the guide's
+  list of players: their level from the first day to the history's moment as a
+  stepped line on scales the whole column shares, a dot at the end for the
+  living and a red tick where a death ended it. Read down, the column shows who
+  climbed, who stalled and when the dying came. A row says who has died by
+  the mark on the name and the tick, not in a word.
+- **Sparklines** (`timeline::spark`) sit beside a name where a figure is really
+  a course: how loudly the Registries posted a name week by week, and the stress
+  of the most worn over the run. Cards and stat tiles have a rule and no box.
+- **A death's last half day** is one strip above its chain: where they were as
+  bands tinted by ground, their stress as a line, and a tick for each decision,
+  the close call in the warning colour, ending at the death. Whether any of
+  those decisions was a near thing is said in a sentence; the table of them is
+  behind a disclosure.
+
+A chronicle line says an injury as its part and wound and a goal or career in
+words. A fact is named as its kind and what it is about (`zone danger of West
+Field`).
+
+The dead are marked wherever they are named, as things stood at the tab's
+moment: a hollow dot, quieter ink and a dagger after the name, and the same on
+the head of their sheet. A mention inside a shared entry takes this from the
+tab's list of players, as it takes its rank.
+
+On a floor's map each of the dead is a square of its own under the place where
+they died, and opens that death; pointing at it says the day.

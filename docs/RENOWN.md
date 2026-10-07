@@ -40,8 +40,9 @@ trap victims, encounter difficulty and fish rarity use domain merit weights, whi
 choices with no favourable ordering have zero lean. Weekly authored fortunes use a
 continued stream, preserve eight receipts, count their money source, and teach luck
 beliefs. Ordinary visible catches, trap outcomes, masterworks and infection changes
-also teach luck. The report shows true Fame, posted history, private judgment and
-its authored causes, fortunes, belief gaps and each chance ceiling.
+also teach luck. The report shows true Fame, the last Registry posting with how long
+each name has been posted, private judgment and its authored causes, fortunes, belief
+gaps and each chance ceiling.
 
 Chronicle lines for Tempo's turned fights, Nerve's held breaks, Whimsy's moments and
 Guilds' founding and joining are applied when those lanes are integrated. Those

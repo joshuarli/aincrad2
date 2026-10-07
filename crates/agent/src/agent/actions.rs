@@ -980,9 +980,9 @@ mod tests {
         content.goals[0].name = "upgrade-weapon".into();
         content.goals[0].complete = "ongoing".into();
         content.methods[0].steps[0].selector = Some("upgrade-material-zone".into());
-        content.considerations.push(ConsiderationDef { id: ConsiderationId(2), name: "unknown-source".into(), input: "upgrade-material-source-unavailable".into(), argument: None, curve: CurveId(0), weight: 0 });
+        content.considerations.push(ConsiderationDef {says: String::new(),  id: ConsiderationId(2), name: "unknown-source".into(), input: "upgrade-material-source-unavailable".into(), argument: None, curve: CurveId(0), weight: 0 });
         content.verbs.push(VerbDef { id: VerbId(2), name: "explore".into(), kind: VerbKind::Action, resolver: "explore".into(), describe: "Explore".into(), min_minutes: 30, max_minutes: 60, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
-        content.methods.push(MethodDef { id: MethodId(1), name: "find-upgrade-material-source".into(), goal: GoalKindId(0), min_minutes: 60, considerations: vec![WeightedConsideration { consideration: ConsiderationId(2), gate: true }], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("frontier-target".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: None, until: None }] });
+        content.methods.push(MethodDef {says: String::new(),  id: MethodId(1), name: "find-upgrade-material-source".into(), goal: GoalKindId(0), min_minutes: 60, considerations: vec![WeightedConsideration { consideration: ConsiderationId(2), gate: true }], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("frontier-target".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: None, until: None }] });
         content.goals[0].methods.push(MethodId(1));
         let mut actor = view();
         let mut unrelated_source = zone_belief(1, 100);
@@ -1350,9 +1350,9 @@ mod tests {
         }
         content.curves.push(CurveDef { id: CurveId(content.curves.len() as u16), name: "armor-value".into(), curve: Curve::new(&[(0, 0), (6, 1000), (20, 1000)]).unwrap() });
         let curve = content.curves.last().unwrap().id;
-        content.considerations.push(ConsiderationDef { id: ConsiderationId(2), name: "armor-benefit".into(), input: "armor-defense-gain".into(), argument: None, curve, weight: 2000 });
+        content.considerations.push(ConsiderationDef {says: String::new(),  id: ConsiderationId(2), name: "armor-benefit".into(), input: "armor-defense-gain".into(), argument: None, curve, weight: 2000 });
         content.verbs.push(VerbDef { id: VerbId(2), name: "buy".into(), kind: VerbKind::Act, resolver: "buy".into(), describe: "Buy".into(), min_minutes: 0, max_minutes: 0, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
-        content.methods.push(MethodDef { id: MethodId(1), name: "buy-armor".into(), goal: GoalKindId(0), min_minutes: 60, considerations: vec![WeightedConsideration { consideration: ConsiderationId(2), gate: true }], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("known-armor-vendor-location".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: Some("armor".into()), until: None }] });
+        content.methods.push(MethodDef {says: String::new(),  id: MethodId(1), name: "buy-armor".into(), goal: GoalKindId(0), min_minutes: 60, considerations: vec![WeightedConsideration { consideration: ConsiderationId(2), gate: true }], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("known-armor-vendor-location".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: Some("armor".into()), until: None }] });
         content.goals[0].methods.push(MethodId(1));
         let mut actor = view();
         actor.me.col = 150;

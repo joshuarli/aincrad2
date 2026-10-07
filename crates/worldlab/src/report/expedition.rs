@@ -209,7 +209,7 @@ impl<'a> Ctx<'a> {
         body.push_str(&self.raid_part(expedition));
         body.push_str("<h3>Who went</h3><ul class=\"gearlist\" data-members>");
         for member in &expedition.members {
-            let fate=if expedition.lost.contains(member) {"died on it"} else if expedition.open() {if world.players[member.index()].expedition==Some(id) {"still out"} else {"home"}} else {"came back"};
+            let fate=if expedition.lost.contains(member) {"died"} else if expedition.open() {if world.players[member.index()].expedition==Some(id) {"still out"} else {"home"}} else {"came back"};
             write!(body,"<li><span>{}</span><span class=\"slot\">{fate}</span></li>",self.mention(Ref::Player(*member))).expect("string write");
         }
         body.push_str("</ul>");
@@ -217,10 +217,21 @@ impl<'a> Ctx<'a> {
         for line in &lines {
             if let Line::Fight {fight,boss:Some(_),..}=line && let Ok(at)=world.fights.binary_search_by_key(fight,|kept|kept.id) {body.push_str(&self.fight_rewards(&world.fights[at]));}
         }
-        body.push_str("<h3>Nerve during the run</h3><ul>");
-        for member in &expedition.nerve {write!(body,"<li>{} entering {} → after {} · +{} / −{}</li>",self.mention(Ref::Player(member.player)),super::nerve::bar(member.entered,"Entering"),super::nerve::bar(member.after,"After"),member.strain,member.eased).expect("string write");}
-        body.push_str("</ul>");
-        if let Some(detail)=&expedition.detail {for stage in &detail.nerve {write!(body,"<p>Day {} · {} {}</p>",stage.time.day(),self.mention(Ref::Player(stage.player)),super::nerve::bar(stage.stress,"During expedition")).expect("string write");}}
+        // What the outing did to each member's nerve: how they went in, how it ran where the
+        // outing kept its stages, how they came out, and what it put on and took off between.
+        if !expedition.nerve.is_empty() {
+            let stages=expedition.detail.as_ref().map_or(&[][..],|detail|&detail.nerve[..]);
+            let course=|player:PlayerId|{
+                let read:Vec<u16>=stages.iter().filter(|stage|stage.player==player).map(|stage|stage.stress.min(100)).collect();
+                if read.len()<2 {return String::new();}
+                let last=i64::try_from(read.len()-1).expect("stages fit");
+                let points=read.iter().enumerate().map(|(index,stress)|format!("{},{}",2+a2_base::fixed::mul_div(i64::try_from(index).expect("stages fit"),116,last),22-i64::from(*stress)/5)).collect::<Vec<_>>().join(" ");
+                format!("<svg class=\"nerve-spark\" viewBox=\"0 0 120 24\" role=\"img\" aria-label=\"Stress at {} stages of the outing, from {} to {}, highest {}\"><path class=\"nerve-grid\" d=\"M2 22.5H118\"/><polyline class=\"nerve-line\" points=\"{points}\"/></svg>",read.len(),read[0],read[read.len()-1],read.iter().max().expect("stages were read"))
+            };
+            body.push_str("<h3>Nerve</h3><div class=\"tally-scroll\"><table class=\"tally-table\"><thead><tr><th>Member</th><th>Entering</th><th>On the way</th><th>After</th><th class=\"num\">Strain</th><th class=\"num\">Relief</th></tr></thead><tbody>");
+            for member in &expedition.nerve {write!(body,"<tr><th>{}</th><td>{}</td><td>{}</td><td>{}</td><td class=\"num\"><span data-valence=\"bad\">+{}</span></td><td class=\"num\"><span data-valence=\"good\">−{}</span></td></tr>",self.mention(Ref::Player(member.player)),super::nerve::bar(member.entered,"Entering"),course(member.player),super::nerve::bar(member.after,"After"),member.strain,member.eased).expect("string write");}
+            body.push_str("</tbody></table></div>");
+        }
         body.push_str("<h3>The log</h3>");
         if lines.is_empty() {body.push_str("<p class=\"empty\">Nothing the chronicle tells happened on it.</p>");} else {body.push_str(&self.expedition_log(expedition,&lines));}
         let after=expeditions::aftermath(world,content,expedition,AFTERMATH_MINUTES);

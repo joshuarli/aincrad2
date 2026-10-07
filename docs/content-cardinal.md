@@ -307,6 +307,13 @@ places, items and creatures. What the files do not say:
   and prices. A **quest** may `teach` facts when it is taken.
 - A **fact** names a `truth` function from the registry (§4) unless its truth is
   `none`.
+- Every **method** and every **consideration** has `says`: the words a reader
+  meets it by. A method's follow "chose to" (`says "hunt and sell the loot"`); a
+  consideration's are a noun phrase that can end "what decided it most was" and
+  begin "weighed for it" (`says "the state of their purse"`). Every **scale** says
+  which end is `better`. The simulation reads none of the three; the history page
+  words decisions with the first two and tints a reading at the good or bad
+  third of its scale with the last.
 - An input may take one typed `argument`, bound in the consideration
   (`input "can-slot"` with `argument "smithing"`). A step's `selector`, a goal's
   `complete` and `abandon-if`, and a step's `until` are registry names (§4) the
@@ -314,6 +321,7 @@ places, items and creatures. What the files do not say:
 
 ```kdl
 method "commission-known-smith" {
+    says "have a smith they knew temper their weapon"   // what follows "chose to"
     for "upgrade-weapon"
     min-minutes 60
     consider "weapon-upgrade-possible" gate=#true
@@ -354,6 +362,7 @@ scale "skill-proficiency" {
     quantity "skill proficiency"
     describe "..."
     below "Untrained"           // the word for anything under the first rung
+    better "higher"             // which end is to a person's good: higher, lower or neither
     rung 1 "Novice" rank="I"    // from this value up to the next rung's; rank optional
     rung 200 "Journeyman" rank="II"
 }

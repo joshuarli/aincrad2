@@ -176,3 +176,21 @@ fn a_month_in_one_town_and_a_level_that_stopped_are_said_in_figures() {
     assert_eq!(lane(life,"Level").unwrap().0,"1 → 3");
     assert_eq!(lane(life,"Where").unwrap().0,"1 place");
 }
+
+#[test]
+fn the_guide_draws_every_life_on_shared_scales_and_a_death_ends_its_line_in_a_tick() {
+    let mut saved=fixture();
+    let died=event(&mut saved,"death",vec![PlayerId(1)],2*1440);
+    saved.world.players[1].life=Life::Dead {at:SimTime(2*1440),event:died};
+    let html=render(&saved);let world=&saved.world;
+    let guide=html.split("<ol class=\"sidebar-players\">").nth(1).unwrap().split("</ol>").next().unwrap();
+    assert!(html.contains("<p class=\"sidebar-note\">By standing. Each line is their level from day 0 to day"));
+    let dead=world.players.iter().filter(|player|!player.is_alive()).count();
+    assert!(dead>0);
+    assert_eq!(guide.matches("<svg class=\"life-spark\" viewBox=\"0 0 100 26\"").count(),world.players.len(),"a drawing for each person, every one the same box");
+    assert_eq!((guide.matches("class=\"tl-died\"").count(),guide.matches("class=\"life-now\"").count()),(dead,world.players.len()-dead),"a tick for each of the dead and a dot for each of the living");
+    // The dead are marked as such wherever they are named.
+    let key=Ref::Player(world.players[1].id).key();
+    assert!(guide.contains(&format!("data-ref=\"{key}\" data-kind=\"player\""))&&guide.split(&format!("data-ref=\"{key}\"")).nth(1).unwrap().split('>').next().unwrap().contains("data-gone=\"true\""));
+    assert_eq!(guide.matches("data-gone=\"true\"").count(),dead);
+}

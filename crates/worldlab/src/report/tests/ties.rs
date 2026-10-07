@@ -4,7 +4,7 @@ use a2_analysis::ties::{self,Ties};
 use a2_base::ids::RaidId;
 
 /// The block of a person's sheet that tells who mattered to them, where it has one.
-fn mattered(sheet:&str)->Option<&str> {sheet.split("<h3>People who mattered</h3>").nth(1).map(|rest|rest.split("<h3>Lifeline</h3>").next().unwrap())}
+fn mattered(sheet:&str)->Option<&str> {sheet.split("<h3>Relationships</h3>").nth(1).map(|rest|rest.split("<h3>Lifeline</h3>").next().unwrap())}
 /// The keys a fragment's links open, in order.
 fn opened(fragment:&str)->Vec<&str> {fragment.split("data-ref=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect()}
 /// The rows of the block: one for each of the weightiest ties.

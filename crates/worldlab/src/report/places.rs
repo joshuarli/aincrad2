@@ -87,10 +87,14 @@ impl<'a> Ctx<'a> {
             let under=!spot.deep&&spot.column%2==1;
             let label=if spot.deep {format!("<text class=\"map-name\" x=\"{}\" y=\"{}\">{}</text>",x+radius+6,y+3,escape(&name(spot.place)))} else {format!("<text class=\"map-name\" x=\"{x}\" y=\"{}\" text-anchor=\"middle\">{}</text>",if under {y+radius+12} else {y-radius-5},escape(&name(spot.place)))};
             let count=if held.here.is_empty() {String::new()} else {format!("<text class=\"map-count\" x=\"{x}\" y=\"{}\" text-anchor=\"middle\">{}</text>",y+3,held.here.len())};
-            // The dead: a square each under the place, a row of eight at most.
+            write!(nodes,"<a class=\"tl-mark map-place\" data-ref=\"{key}\" data-kind=\"location\" data-ground=\"{}\" data-note=\"{}\"><circle cx=\"{x}\" cy=\"{y}\" r=\"{radius}\"/>{count}{label}</a>",ground(place.kind),escape(&note.join(" · "))).expect("string write");
+            // The dead: a square each under the place, a row of eight at most. Each is a mark
+            // of its own beside the place's, so that it opens the death it stands for.
             let below=y+radius+if under {17} else {3};
-            let fell:String=(0..held.fell.len()).map(|index|{let index=i64::try_from(index).expect("deaths fit");format!("<rect class=\"tl-death\" x=\"{}\" y=\"{}\" width=\"4\" height=\"4\"/>",x-radius+(index%8)*5,below+(index/8)*5)}).collect();
-            write!(nodes,"<a class=\"tl-mark map-place\" data-ref=\"{key}\" data-kind=\"location\" data-ground=\"{}\" data-note=\"{}\"><circle cx=\"{x}\" cy=\"{y}\" r=\"{radius}\"/>{count}{label}{fell}</a>",ground(place.kind),escape(&note.join(" · "))).expect("string write");
+            for (index,(player,at,_)) in held.fell.iter().enumerate() {
+                let index=i64::try_from(index).expect("deaths fit");
+                write!(nodes,"<a class=\"tl-mark\" data-ref=\"{}\" data-kind=\"death\" data-note=\"Died here on day {}\"><rect class=\"tl-death\" x=\"{}\" y=\"{}\" width=\"5\" height=\"5\"/></a>",self.key(Ref::Death(*player)),at.day(),x-radius+(index%8)*7,below+(index/8)*7).expect("string write");
+            }
         }
         let here:usize=layout.spots.iter().map(|spot|figures[spot.place.index()].here.len()).sum();
         let fell:usize=layout.spots.iter().map(|spot|figures[spot.place.index()].fell.len()).sum();

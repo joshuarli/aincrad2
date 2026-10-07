@@ -658,14 +658,14 @@ mod tests {
     }
     #[test]
     fn raw_and_expanded_methods_fit_the_intention_budget() {
-        let method=|name:&str,goal:&str,count:usize|format!("method {name:?} {{\n for {goal:?}\n min-minutes 60\n{}\n}}\n", " step \"wait\"\n".repeat(count));
+        let method=|name:&str,goal:&str,count:usize|format!("method {name:?} {{\n says \"wait about\"\n for {goal:?}\n min-minutes 60\n{}\n}}\n", " step \"wait\"\n".repeat(count));
         let fixture=Fixture::new();let path=fixture.file("methods.kdl");let source=std::fs::read_to_string(&path).unwrap();
         std::fs::write(&path,format!("{source}{}",method("too-long","level-up",9))).unwrap();
         let error=compile(&fixture.dir).expect_err("nine authored steps must fail").to_string();
         assert!(error.contains("methods.kdl:"));assert!(error.contains("authored steps exceed 8"));
 
         let fixture=Fixture::new();let path=fixture.file("methods.kdl");let source=std::fs::read_to_string(&path).unwrap();
-        let parent="method \"expanded-parent\" {\n for \"level-up\"\n min-minutes 60\n step \"wait\"\n step \"acquire-item\" kind=\"subgoal\"\n step \"wait\"\n}\n";
+        let parent="method \"expanded-parent\" {\n says \"wait about\"\n for \"level-up\"\n min-minutes 60\n step \"wait\"\n step \"acquire-item\" kind=\"subgoal\"\n step \"wait\"\n}\n";
         fixture.replace("goals.kdl","methods \"buy-from-vendor\" \"quest-reward\" \"buy-from-player\"", "methods \"buy-from-vendor\" \"quest-reward\" \"buy-from-player\" \"bounded-child\"");
         std::fs::write(&path,format!("{source}{parent}{}",method("bounded-child","acquire-item",6))).unwrap();
         assert!(compile(&fixture.dir).is_ok());
@@ -691,7 +691,7 @@ mod tests {
     }
     const TEST_CONDITION:&str="condition \"test-warm\" {\n    title \"Warm\"\n    slot \"mood\"\n    describe \"Warm for now.\"\n    lasts-minutes 90\n    graded #true\n    modifier stat=\"fatigue-rate\" kind=\"scale\" amount=-17 per-level=#true\n    modifier stat=\"will\" kind=\"flat\" amount=1\n    modifier stat=\"speed:searching\" kind=\"scale\" amount=21\n    modifier stat=\"habit-gain:test-tea\" kind=\"scale\" amount=-100\n    modifier stat=\"stress-gain:fear\" kind=\"scale\" amount=41\n    in-a-fight \"Steadier.\"\n    then \"test-cold\"\n}\ncondition \"test-cold\" {\n    title \"Cold\"\n    describe \"Cold again.\"\n    lasts-minutes 10080\n}";
     const TEST_HABIT:&str="habit \"test-tea\" {\n    title \"Tea\"\n    describe \"A cup at the same hour.\"\n    gain-per-use 30\n    fade-per-day 5\n    tolerance-at 310\n    dependence-at 610\n    without \"test-cold\"\n    dry-days-to-clear 9\n}";
-    const TEST_SCALE:&str="scale \"test-depth\" {\n    quantity \"depth\"\n    describe \"How far down.\"\n    below \"dry\"\n    rung -5 \"damp\"\n    rung 10 \"deep\" rank=\"II\"\n}";
+    const TEST_SCALE:&str="scale \"test-depth\" {\n    better \"higher\"\n    quantity \"depth\"\n    describe \"How far down.\"\n    below \"dry\"\n    rung -5 \"damp\"\n    rung 10 \"deep\" rank=\"II\"\n}";
 
     #[test]
     fn conditions_habits_and_scales_compile_from_their_declarations() {

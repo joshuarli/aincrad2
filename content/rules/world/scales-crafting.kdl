@@ -3,6 +3,7 @@ pack "world"
 // The words for a grade: how good one made thing is among others of its kind.
 
 scale "gear-grade" {
+    better "higher"
     quantity "grade of gear"
     describe "How good one made piece is among others of its kind. A plain piece is what a shop sells. Superb quality is the top grade; only rare or rarer pieces at that grade are declared masterworks."
     below "ungraded"
@@ -14,6 +15,7 @@ scale "gear-grade" {
 }
 
 scale "fare-grade" {
+    better "higher"
     quantity "grade of food and drink"
     describe "How good one dish or drink is among others of its kind, by what went into it and whose hands made it."
     below "ungraded"

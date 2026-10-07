@@ -1,6 +1,7 @@
 pack "world"
 
 consideration "fishing-experience" {
+    says "their skill at fishing"
     input "proficiency"
     argument "fishing"
     curve "linear"
@@ -8,6 +9,7 @@ consideration "fishing-experience" {
 }
 
 consideration "fishing-slot-cost" {
+    says "what it would cost them to take up fishing"
     input "slot-switch-cost"
     argument "fishing"
     curve "slot-cost"
@@ -15,6 +17,7 @@ consideration "fishing-slot-cost" {
 }
 
 consideration "content-with-little" {
+    says "being content with little"
     input "trait"
     argument "ambition"
     curve "inverse"
@@ -22,6 +25,7 @@ consideration "content-with-little" {
 }
 
 consideration "fishing-water-known" {
+    says "knowing a water to fish"
     input "fishing-water-known"
     curve "boolean-gate"
     weight 300
@@ -29,24 +33,28 @@ consideration "fishing-water-known" {
 
 // Whether there is a water to fish at all: a gate on taking up the trade, which adds nothing to its pull.
 consideration "can-fish-somewhere" {
+    says "having somewhere to fish"
     input "fishing-water-known"
     curve "boolean-gate"
     weight 0
 }
 
 consideration "named-fish-within-reach" {
+    says "a named fish being within reach"
     input "named-fish-within-reach"
     curve "boolean-gate"
     weight 1500
 }
 
 consideration "unsearched-place-known" {
+    says "knowing a place not yet searched"
     input "unsearched-place-known"
     curve "boolean-gate"
     weight 0
 }
 
 consideration "curious-about-water" {
+    says "their curiosity about the water"
     input "trait"
     argument "curiosity"
     curve "linear"
@@ -54,12 +62,14 @@ consideration "curious-about-water" {
 }
 
 consideration "catch-buyer-known" {
+    says "knowing someone who buys a catch"
     input "catch-buyer-known"
     curve "boolean-gate"
     weight 0
 }
 
 consideration "catch-for-buyer" {
+    says "having a catch to sell"
     input "catch-for-buyer"
     curve "boolean-gate"
     weight 1500
@@ -86,6 +96,7 @@ goal "work-the-water" {
 // Bout after bout at the water worth most now until the creel is full or the water is fished out,
 // then to a town, where the catch is sold in passing.
 method "fish-the-best-water" {
+    says "fish the best water they knew"
     for "work-the-water"
     min-minutes 60
     consider "fishing-water-known" gate=#true
@@ -96,6 +107,7 @@ method "fish-the-best-water" {
 }
 
 method "sell-catch-to-cook" {
+    says "sell their catch to someone who would cook it"
     for "work-the-water"
     min-minutes 60
     consider "catch-buyer-known" gate=#true
@@ -106,6 +118,7 @@ method "sell-catch-to-cook" {
 }
 
 method "find-better-water" {
+    says "look for better water"
     for "work-the-water"
     min-minutes 60
     consider "unsearched-place-known" gate=#true
@@ -115,6 +128,7 @@ method "find-better-water" {
 }
 
 method "go-after-the-named-fish" {
+    says "go after the named fish"
     for "work-the-water"
     min-minutes 60
     consider "named-fish-within-reach" gate=#true

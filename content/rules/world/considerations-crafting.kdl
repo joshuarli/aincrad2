@@ -5,6 +5,7 @@ pack "world"
 // and those who miss home to the cask.
 
 consideration "can-slot-tailoring" {
+    says "being free to take up tailoring"
     input "can-slot"
     argument "tailoring"
     curve "boolean-gate"
@@ -12,6 +13,7 @@ consideration "can-slot-tailoring" {
 }
 
 consideration "tailor-interest" {
+    says "their loyalty, which draws a person to tailoring"
     input "trait"
     argument "loyalty"
     curve "specialist-interest"
@@ -19,6 +21,7 @@ consideration "tailor-interest" {
 }
 
 consideration "tailor-motivation" {
+    says "their loyalty, which keeps a tailor at the work"
     input "trait"
     argument "loyalty"
     curve "linear"
@@ -26,6 +29,7 @@ consideration "tailor-motivation" {
 }
 
 consideration "tailor-experience" {
+    says "their skill at tailoring"
     input "proficiency"
     argument "tailoring"
     curve "linear"
@@ -33,6 +37,7 @@ consideration "tailor-experience" {
 }
 
 consideration "tailor-slot-cost" {
+    says "what it would cost them to take up tailoring"
     input "slot-switch-cost"
     argument "tailoring"
     curve "slot-cost"
@@ -40,6 +45,7 @@ consideration "tailor-slot-cost" {
 }
 
 consideration "can-slot-carpentry" {
+    says "being free to take up carpentry"
     input "can-slot"
     argument "carpentry"
     curve "boolean-gate"
@@ -47,6 +53,7 @@ consideration "can-slot-carpentry" {
 }
 
 consideration "carpenter-interest" {
+    says "their curiosity, which draws a person to carpentry"
     input "trait"
     argument "curiosity"
     curve "specialist-interest"
@@ -54,6 +61,7 @@ consideration "carpenter-interest" {
 }
 
 consideration "carpenter-motivation" {
+    says "their curiosity, which keeps a carpenter at the work"
     input "trait"
     argument "curiosity"
     curve "linear"
@@ -61,6 +69,7 @@ consideration "carpenter-motivation" {
 }
 
 consideration "carpenter-experience" {
+    says "their skill at carpentry"
     input "proficiency"
     argument "carpentry"
     curve "linear"
@@ -68,6 +77,7 @@ consideration "carpenter-experience" {
 }
 
 consideration "carpenter-slot-cost" {
+    says "what it would cost them to take up carpentry"
     input "slot-switch-cost"
     argument "carpentry"
     curve "slot-cost"
@@ -75,6 +85,7 @@ consideration "carpenter-slot-cost" {
 }
 
 consideration "can-slot-cooking" {
+    says "being free to take up cooking"
     input "can-slot"
     argument "cooking"
     curve "boolean-gate"
@@ -82,6 +93,7 @@ consideration "can-slot-cooking" {
 }
 
 consideration "cook-interest" {
+    says "their sociability, which draws a person to cooking"
     input "trait"
     argument "sociability"
     curve "specialist-interest"
@@ -89,6 +101,7 @@ consideration "cook-interest" {
 }
 
 consideration "cook-motivation" {
+    says "their sociability, which keeps a cook at the work"
     input "trait"
     argument "sociability"
     curve "linear"
@@ -96,6 +109,7 @@ consideration "cook-motivation" {
 }
 
 consideration "cook-experience" {
+    says "their skill at cooking"
     input "proficiency"
     argument "cooking"
     curve "linear"
@@ -103,6 +117,7 @@ consideration "cook-experience" {
 }
 
 consideration "cook-slot-cost" {
+    says "what it would cost them to take up cooking"
     input "slot-switch-cost"
     argument "cooking"
     curve "slot-cost"
@@ -110,6 +125,7 @@ consideration "cook-slot-cost" {
 }
 
 consideration "can-slot-mixing" {
+    says "being free to take up mixing draughts"
     input "can-slot"
     argument "mixing"
     curve "boolean-gate"
@@ -117,6 +133,7 @@ consideration "can-slot-mixing" {
 }
 
 consideration "brewer-interest" {
+    says "their longing for the world outside, which draws a person to mixing draughts"
     input "trait"
     argument "longing"
     curve "specialist-interest"
@@ -124,6 +141,7 @@ consideration "brewer-interest" {
 }
 
 consideration "brewer-motivation" {
+    says "their longing for the world outside, which keeps a brewer at the work"
     input "trait"
     argument "longing"
     curve "linear"
@@ -131,6 +149,7 @@ consideration "brewer-motivation" {
 }
 
 consideration "brewer-experience" {
+    says "their skill at mixing draughts"
     input "proficiency"
     argument "mixing"
     curve "linear"
@@ -138,6 +157,7 @@ consideration "brewer-experience" {
 }
 
 consideration "brewer-slot-cost" {
+    says "what it would cost them to take up mixing draughts"
     input "slot-switch-cost"
     argument "mixing"
     curve "slot-cost"
@@ -148,6 +168,7 @@ consideration "brewer-slot-cost" {
 // the carpenter wants no more than the bench, the cook looks after their own, and the
 // brewer likes a full room.
 consideration "tailor-patience" {
+    says "their patience for slow, careful work"
     input "trait"
     argument "boldness"
     curve "inverse"
@@ -155,6 +176,7 @@ consideration "tailor-patience" {
 }
 
 consideration "carpenter-contentment" {
+    says "how content they are with steady work"
     input "trait"
     argument "ambition"
     curve "inverse"
@@ -162,6 +184,7 @@ consideration "carpenter-contentment" {
 }
 
 consideration "cook-care" {
+    says "the care they take of other people"
     input "trait"
     argument "loyalty"
     curve "linear"
@@ -169,6 +192,7 @@ consideration "cook-care" {
 }
 
 consideration "brewer-company" {
+    says "their liking for company"
     input "trait"
     argument "sociability"
     curve "linear"
@@ -177,6 +201,7 @@ consideration "brewer-company" {
 
 // A maker goes to a station only with something to make there in hand.
 consideration "can-make" {
+    says "being able to make something"
     input "can-make"
     curve "boolean-gate"
     weight 800
@@ -184,18 +209,21 @@ consideration "can-make" {
 
 // A maker short of fuel for the next thing worth making goes for it where it is found.
 consideration "craft-material-needed" {
+    says "needing materials for their craft"
     input "craft-material-needed"
     curve "boolean-gate"
     weight 600
 }
 
 consideration "has-wares" {
+    says "having wares to sell"
     input "has-wares"
     curve "boolean-gate"
     weight 700
 }
 
 consideration "weapon-available" {
+    says "a better weapon being for sale"
     input "weapon-supply-available"
     curve "boolean-gate"
     weight 0
@@ -203,6 +231,7 @@ consideration "weapon-available" {
 
 // A stronger weapon is worth the journey by how much stronger it is, as armor is.
 consideration "weapon-benefit" {
+    says "how much a better weapon would help"
     input "weapon-attack-gain"
     curve "armor-preparation-value"
     weight 2000
@@ -210,6 +239,7 @@ consideration "weapon-benefit" {
 
 // A maker short of something a shop sells for the next thing worth making goes and buys it.
 consideration "craft-supplies-known" {
+    says "knowing where to buy supplies for their craft"
     input "craft-supplies-known"
     curve "boolean-gate"
     weight 700
@@ -217,6 +247,7 @@ consideration "craft-supplies-known" {
 
 // A dealer holding a load that another town pays enough more for takes it there.
 consideration "stock-dearer-elsewhere" {
+    says "goods selling dearer in another town"
     input "stock-dearer-elsewhere"
     curve "boolean-gate"
     weight 600

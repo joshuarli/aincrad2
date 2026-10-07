@@ -372,7 +372,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
                     "friends-in-occupation"=>Some(ConsiderationArgument::Career(CareerId(r.id("career",authored_argument.as_deref().ok_or_else(||source.error("occupation input requires a career argument"))?)?))),
                     _=>{if authored_argument.is_some(){return Err(source.error(format!("input {input} does not accept an argument")));}None}
                 };
-                pack.considerations.push(ConsiderationDef{id:ConsiderationId(r.own()?),name:name()?,input,argument,curve:CurveId(r.reference("curve","curve")?),weight:r.n("weight")?});}
+                pack.considerations.push(ConsiderationDef{id:ConsiderationId(r.own()?),name:name()?,says:r.s("says")?,input,argument,curve:CurveId(r.reference("curve","curve")?),weight:r.n("weight")?});}
             "career"=>{let goals=children(node).iter().filter(|node|node.name()=="goal").map(|node|Ok((GoalKindId(r.id("goal",string(node,0).ok_or_else(||source.error("career goal requires name"))?)?),property(&r,node,"weight")?))).collect::<Result<_>>()?;pack.careers.push(CareerDef{id:CareerId(r.own()?),name:name()?,slot:text(node,"slot").map(|name|r.id("skill",&name).map(SkillId)).transpose()?,goals,considerations:r.considers()?});}
             "goal"=>{let complete=registry(&r,"condition",r.s("complete")?,&mut pack.registry_refs.conditions)?;pack.goals.push(GoalDef{id:GoalKindId(r.own()?),name:name()?,complete,abandon_after_failures:r.n("abandon-after-failures")?,abandon_if:children(node).iter().filter(|node|node.name()=="abandon-if").map(|node|Ok(GoalAbandonDef{condition:registry(&r,"condition",string(node,0).ok_or_else(||source.error("abandon-if requires a condition"))?.to_owned(),&mut pack.registry_refs.conditions)?,days:property(&r,node,"days")?})).collect::<Result<_>>()?,methods:r.refs("methods","method")?.into_iter().map(MethodId).collect()});}
             "method"=>{let mut steps=Vec::new();for step in children(node).iter().filter(|node|node.name()=="step") {let operator=string(step,0).ok_or_else(||source.error("step needs operator"))?;let kind=step.prop("kind").and_then(|value|value.as_string());if kind!=Some("subgoal") && operator!="attend" && source.node.prop("retired").and_then(|value|value.as_bool())!=Some(true) {
@@ -380,7 +380,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
                     if let Some(argument)=step.prop("argument").and_then(|value|value.as_string()) && !content_registry::valid_method_argument(operator,argument){return Err(source.error(format!("unsupported {operator} argument {argument}")));}
                 }
                 let operator=if kind==Some("subgoal"){StepOperator::Subgoal(GoalKindId(r.id("goal",operator)?))}else if operator=="attend"{StepOperator::Attend}else{StepOperator::Verb(VerbId(r.id("verb",operator)?))};let selector=step.prop("selector").and_then(|value|value.as_string()).map(|name|registry(&r,"selector",name.to_owned(),&mut pack.registry_refs.selectors)).transpose()?;let argument=step.prop("argument").and_then(|value|value.as_string()).map(str::to_owned);let until=step.prop("until").and_then(|value|value.as_string()).map(|name|registry(&r,"condition",name.to_owned(),&mut pack.registry_refs.conditions)).transpose()?;if until.is_some() && !matches!(operator,StepOperator::Verb(id) if nodes.iter().find(|source|source.category()=="verb" && ids.values.get(&("verb".to_owned(),source.name().expect("assigned verb name").to_owned()))==Some(&id.0)).is_some_and(|source|text(&source.node,"kind").as_deref()==Some("action"))) {return Err(source.error("until can only repeat a time-consuming action"));}
-                steps.push(StepDef{operator,selector,argument,until});}pack.methods.push(MethodDef{id:MethodId(r.own()?),name:name()?,goal:GoalKindId(r.reference("for","goal")?),min_minutes:r.n("min-minutes")?,considerations:r.considers()?,steps});}
+                steps.push(StepDef{operator,selector,argument,until});}pack.methods.push(MethodDef{id:MethodId(r.own()?),name:name()?,says:r.s("says")?,goal:GoalKindId(r.reference("for","goal")?),min_minutes:r.n("min-minutes")?,considerations:r.considers()?,steps});}
             "verb"=>{let kind=match r.s("kind")?.as_str(){"action"=>VerbKind::Action,"act"=>VerbKind::Act,_=>return Err(source.error("invalid verb kind"))};let resolver=registry(&r,"resolver",r.s("resolver")?,&mut pack.registry_refs.resolvers)?;pack.verbs.push(VerbDef{id:VerbId(r.own()?),name:name()?,kind,resolver,describe:r.s("describe")?,min_minutes:r.n("min-minutes")?,max_minutes:r.n("max-minutes")?,fatigue_per_hour:r.n("fatigue-per-hour")?,learns:r.refs("learns","fact")?.into_iter().map(FactKindId).collect(),chronicles:r.refs("chronicle","chronicle")?.into_iter().map(ChronicleKindId).collect()});}
             "rel-rule"=>pack.rel_rules.push(RelRuleDef{id:RelRuleId(r.own()?),name:name()?,trust:r.opt_n("trust")?,affinity:r.opt_n("affinity")?,respect:r.opt_n("respect")?,familiarity:r.opt_n("familiarity")?,memory:r.b("memory")?}),
             "memory"=>pack.memory_kinds.push(MemoryKindDef{id:MemoryKindId(r.own()?),name:name()?}),
@@ -421,7 +421,8 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
                 let rungs=children(node).iter().filter(|node|node.name()=="rung").map(|node|Ok(ScaleRung{at:positional(&r,node,0)?,rank:node.prop("rank").and_then(|value|value.as_string()).map(str::to_owned),word:string(node,1).ok_or_else(||source.error("rung requires a value and a word"))?.to_owned()})).collect::<Result<Vec<_>>>()?;
                 if rungs.is_empty() || rungs.len()>8 {return Err(source.error("a scale has 1..8 rungs"));}
                 if rungs.windows(2).any(|pair|pair[0].at>=pair[1].at) {return Err(source.error("scale rungs must be strictly ascending"));}
-                pack.scales.push(ScaleDef{id:ScaleId(r.own()?),name:name()?,quantity:r.s("quantity")?,describe:r.s("describe")?,below:r.s("below")?,rungs});
+                let better=r.s("better")?;let better=ScaleBetter::parse(&better).ok_or_else(||source.error(format!("a scale is better higher, lower or neither, not {better}")))?;
+                pack.scales.push(ScaleDef{id:ScaleId(r.own()?),name:name()?,quantity:r.s("quantity")?,describe:r.s("describe")?,below:r.s("below")?,better,rungs});
             }
             // Read below, once every dish a background names has its place.
             "cast"=>{}
@@ -795,9 +796,9 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "vendor"=>&["location","smith","stock"],"shelf"=>&["stock"],"pages"=>&["teaches"],
         "quest"=>&["location","needs","quantity","reward","teach"],
         "fact"=>&["args","value","truth","secrecy","news","decay-per-day","price","lie-allowed","track","floor","cap"],
-        "drift"=>&["trait"],"curve"=>&["point"],"consideration"=>&["input","argument","curve","weight"],
+        "drift"=>&["trait"],"curve"=>&["point"],"consideration"=>&["says","input","argument","curve","weight"],
         "career"=>&["slot","goal","consider"],"goal"=>&["complete","abandon-after-failures","abandon-if","methods"],
-        "method"=>&["for","min-minutes","consider","step"],
+        "method"=>&["says","for","min-minutes","consider","step"],
         "verb"=>&["kind","resolver","describe","min-minutes","max-minutes","fatigue-per-hour","learns","chronicle"],
         "rel-rule"=>&["trust","affinity","respect","familiarity","memory"],
         "chance-draw"=>&["stream","good","lean"],
@@ -807,7 +808,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "commitment"=>&["grace-minutes"],"chronicle"=>&["significance","template","magnitude-curve","actor","actors","item","commitment","fact","value","second","caused","decided-by","strain","deed","karma","luck","ease"],
         "condition"=>&["title","slot","describe","lasts-minutes","graded","modifier","in-a-fight","then"],
         "habit"=>&["title","describe","gain-per-use","fade-per-day","tolerance-at","dependence-at","without","dry-days-to-clear"],
-        "scale"=>&["quantity","describe","below","rung"],
+        "scale"=>&["quantity","describe","below","better","rung"],
         "template"=>&["text","many"],"storylet"=>&["kind","role","require","consider","verb","offer","window-minutes","quantity","price-multiplier","weight","cooldown-minutes","present","base-price"],
         _=>&[]
     };

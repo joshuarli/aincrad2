@@ -4,6 +4,7 @@ function expandFragments() {
     const bank = document.getElementById('report-fragments');
     if (!bank) return;
     const fragments = Array.from(bank.content.children);
+    const SVG = 'http://www.w3.org/2000/svg';
     function expand(root) {
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT);
         const markers = [];
@@ -11,7 +12,13 @@ function expandFragments() {
         for (const marker of markers) {
             const fragment = fragments[Number(marker.data.slice(1))];
             if (!fragment) throw new Error(`unknown report fragment ${marker.data}`);
-            marker.replaceWith(fragment.content.cloneNode(true));
+            // A fragment is parsed as HTML. One that stands inside a drawing is parsed again as
+            // part of the drawing, or its elements would be in the wrong namespace and not draw.
+            if (marker.parentNode?.namespaceURI === SVG) {
+                const holder = document.createElementNS(SVG, 'svg');
+                holder.innerHTML = fragment.innerHTML;
+                marker.replaceWith(...holder.childNodes);
+            } else marker.replaceWith(fragment.content.cloneNode(true));
         }
         for (const template of root.querySelectorAll('template')) expand(template.content);
     }
@@ -55,7 +62,7 @@ function dressMention(mention, tab) {
     const key = keyOf(mention);
     mention.setAttribute('href', `#${addressOf(tab, key)}`);
     const standing = mention.dataset.kind === 'player' ? standings.get(tab).get(key) : null;
-    if (standing) for (const name of ['tier', 'rank', 'medal']) if (standing[name]) mention.dataset[name] = standing[name];
+    if (standing) for (const name of ['tier', 'rank', 'medal', 'gone']) if (standing[name]) mention.dataset[name] = standing[name];
 }
 
 function dress(root, tab) {
@@ -102,7 +109,7 @@ function buildModal(key) {
     dialog.setAttribute('aria-modal', 'true');
     dialog.tabIndex = -1;
     dialog.dataset.key = key;
-    for (const name of ['kind', 'size', 'rank', 'medal', 'rarity', 'result', 'standing']) if (entry.dataset[name]) dialog.dataset[name] = entry.dataset[name];
+    for (const name of ['kind', 'size', 'rank', 'medal', 'rarity', 'result', 'standing', 'valence', 'gone']) if (entry.dataset[name]) dialog.dataset[name] = entry.dataset[name];
     const titleId = `modal-title-${++serial}`;
     dialog.setAttribute('aria-labelledby', titleId);
     dialog.innerHTML = `<header class="modal-head">
@@ -312,6 +319,7 @@ function openTip(target, pointer) {
     el.setAttribute('role', 'tooltip');
     el.dataset.kind = entry.dataset.kind;
     if (entry.dataset.standing) el.dataset.standing = entry.dataset.standing;
+    if (entry.dataset.valence) el.dataset.valence = entry.dataset.valence;
     // An entry with no tooltip text of its own (a term) says in the tooltip what its sheet opens
     // with, links and all.
     const first = entry.content.firstElementChild;

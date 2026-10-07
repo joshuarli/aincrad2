@@ -251,7 +251,7 @@ impl<'a> Ctx<'a> {
         for (label,value) in &told.facts {facts=facts.add(label,self.prose(value));}
         let body=format!("<p class=\"lede\">{}</p>{}",self.prose(&told.summary),if told.facts.is_empty() {String::new()} else {facts.html("wide")});
         // A term's tooltip is its lede, which the page's script reads from the sheet.
-        Entry {kind:term.kind(),eyebrow:told.eyebrow,title:told.title,tip:String::new(),body,attrs:format!(" data-size=\"narrow\"{}{}",self.standing_attr(term),self.reference_status_attr(term))}
+        Entry {kind:term.kind(),eyebrow:told.eyebrow,title:told.title,tip:String::new(),body,attrs:format!(" data-size=\"narrow\"{}{}{}",self.standing_attr(term),self.reference_status_attr(term),self.valence_attr(term))}
     }
 
     fn rule(&self,rule:Rule)->Prose {self.the(rule)}
@@ -771,11 +771,14 @@ impl<'a> Ctx<'a> {
             Term::Fact(id)=>{
                 let def=&content.facts[id.index()];
                 let about=def.args.iter().map(spaced).collect::<Vec<_>>().join(" and ");
-                let summary=Prose::new("A kind of fact a player can hold a ").then(self.the(Word::Belief)).say(format!(" in: it gives {} for {}. Confidence in it {}; it is kept back from telling at secrecy {} and spreads as news at {}{}.",
-                    article(&spaced(def.value)),if about.is_empty() {"the world at large".to_owned()} else {article(&about)},if def.decay_per_day>0 {format!("fades by {} of certainty a day",percent(i64::from(def.decay_per_day)))} else {"does not fade".to_owned()},
-                    percent(i64::from(def.secrecy.get())),percent(i64::from(def.news.get())),if def.price>0 {format!("; it sells for about {} col",def.price)} else {String::new()}));
+                // What it is in a sentence; how it fades, is kept back, spreads and sells are figures of their own under it.
+                let summary=Prose::new("Something a player can hold a ").then(self.the(Word::Belief)).say(format!(" about: {} of {}.",
+                    match def.value {a2_content::FactType::Bool=>"whether something is so".to_owned(),other=>article(&spaced(other))},if about.is_empty() {"the world at large".to_owned()} else {article(&about)}));
                 let holders=saved.world.players.iter().filter(|player|player.beliefs.iter().any(|belief|belief.key.kind==id)).count();
-                Explained::new("Kind of fact",title,summary).fact("Held by",Prose::new(format!("{holders} of {} players {}",saved.world.players.len(),self.moment.when())))
+                Explained::new("Kind of fact",title,summary)
+                    .fact("Certainty",Prose::new(if def.decay_per_day>0 {format!("fades by {} a day unless confirmed",percent(i64::from(def.decay_per_day)))} else {"does not fade".to_owned()}))
+                    .fact("Telling",Prose::new(format!("kept back at secrecy {}, spreads as news at {}{}",percent(i64::from(def.secrecy.get())),percent(i64::from(def.news.get())),if def.price>0 {format!(", sells for about {} col",def.price)} else {String::new()})))
+                    .fact("Held by",Prose::new(format!("{holders} of {} players {}",saved.world.players.len(),self.moment.when())))
                     .fact("Lies",Prose::new(if def.lie_allowed {"May be told falsely"} else {"Cannot be told falsely"}))
             },
             Term::Career(id)=>{

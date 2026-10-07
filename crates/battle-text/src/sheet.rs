@@ -281,9 +281,13 @@ fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, tick_ga
         Some(EventKind::PartSevered { .. }) => "maim",
         Some(EventKind::ItemDropped { .. }) => "drop",
         Some(EventKind::BattleStarted | EventKind::BattleEnded { .. }) => "frame",
+        // A sentence that says only that a gauge moved is bookkeeping: a reader may leave it out.
+        Some(EventKind::GaugeChanged { .. }) if sentence.evidence.iter().filter_map(|id| source.log.get(*id)).all(|event| matches!(event.kind, EventKind::GaugeChanged { .. })) => "gauge",
         _ => "turn",
     };
-    let line = format!("<span class=\"line\">{}</span><aside class=\"step-ledger\">{}</aside>", sentence.html(&Figures { links, amounts: &accounts.damage_values, counted: true }),chips(reading,sentence,viewpoint,links));
+    // Such a sentence has already said its change; a chip beside it would say it again.
+    let beside = if kind == "gauge" { String::new() } else { chips(reading,sentence,viewpoint,links) };
+    let line = format!("<span class=\"line\">{}</span><span class=\"step-ledger\">{beside}</span>", sentence.html(&Figures { links, amounts: &accounts.damage_values, counted: true }));
     let line=format!("{line}{notes}");
     let blows: Vec<(ActorId, Vec<Line>)> = if kind == "strike" && source.trace.is_some() {
         sentence.evidence.iter().filter_map(|id| source.log.get(*id)).filter_map(|event| match event.kind { EventKind::AttackResolved { target, .. } => Some((target, explain::explain(source, event.id))), _ => None }).collect()
@@ -315,18 +319,10 @@ pub fn sheet_deferred(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn D
     render_sheet(reading, viewpoint, links, &deferred)
 }
 
-/// Gauge entries retain their causal parent, including costs and changes between blows.
+/// How each fighter's nerve ran, then every gauge change behind a disclosure. Gauge entries
+/// retain their causal parent, including costs and changes between blows.
 fn ledger(reading: &Reading<'_>, viewpoint:Viewpoint, links: &dyn Links) -> String {
-    let source=reading.source;let mut out=String::from("<section class=\"fight-ledger\"><h4>Nerve and effort</h4><ol>");
-    for event in &source.log.events {
-        if let EventKind::GaugeChanged {actor,gauge,from,to}=event.kind {
-            if matches!(viewpoint,Viewpoint::Participant(who) if who!=actor) {continue;}
-            let label=naming::term(source,TermKind::Gauge,u16::from(gauge.0),&source.pack.gauges[gauge.index()].name);
-            let delta=to-from;
-            write!(out,"<li data-event=\"{}\" data-cause=\"{}\" data-tick=\"{}\">{} <span class=\"gauge-chip\">{} {:+} ({from} → {to})</span></li>",event.id.0,event.cause.map_or(String::new(),|id|id.0.to_string()),event.tick,name_of(source,actor,links),escape(&label),delta).expect("string write");
-        }
-    }
-    out.push_str("</ol>");
+    let source=reading.source;let mut out=String::from("<section class=\"fight-ledger\"><h4>Nerve and effort</h4>");
     let opened=source.opening();
     if let Some(morale)=source.pack.core.morale {
         out.push_str("<ul class=\"nerve-course\">");
@@ -344,9 +340,17 @@ fn ledger(reading: &Reading<'_>, viewpoint:Viewpoint, links: &dyn Links) -> Stri
         }
         out.push_str("</ul>");
     }
-    out.push_str("<details class=\"fight-notes\"><summary>What changed their nerve</summary>");
-    out.push_str("<p>The notes beside the exchanges explain each mechanic when it first matters.</p>");
-    out.push_str("</details></section>");out
+    let mut changes=String::new();let mut count=0;
+    for event in &source.log.events {
+        if let EventKind::GaugeChanged {actor,gauge,from,to}=event.kind {
+            if matches!(viewpoint,Viewpoint::Participant(who) if who!=actor) {continue;}
+            let label=naming::term(source,TermKind::Gauge,u16::from(gauge.0),&source.pack.gauges[gauge.index()].name);
+            let delta=to-from;count+=1;
+            write!(changes,"<li data-event=\"{}\" data-cause=\"{}\" data-tick=\"{}\">{} <span class=\"gauge-chip\">{} {:+} ({from} → {to})</span></li>",event.id.0,event.cause.map_or(String::new(),|id|id.0.to_string()),event.tick,name_of(source,actor,links),escape(&label),delta).expect("string write");
+        }
+    }
+    if count>0 {write!(out,"<details class=\"fight-notes\"><summary>All {count} gauge changes</summary><ol>{changes}</ol></details>").expect("string write");}
+    out.push_str("</section>");out
 }
 
 fn render_sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, calc_links: &dyn Links) -> String {
@@ -364,13 +368,13 @@ fn render_sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, 
     }
     if let Some(event)=reading.source.log.events.iter().find(|event|matches!(event.kind,EventKind::Opening{..})) {
         if let EventKind::Opening {kind,distance,parts,approaches,..}=event.kind {
-            write!(out,"<section class=\"opening\"><h4>How they met</h4><details><summary>{}; {} against {}, {} bands apart.</summary><dl>",kind.words(),approaches[0].words(),approaches[1].words(),distance).expect("string write");
+            write!(out,"<section class=\"opening\"><h4>Opening</h4><details><summary>{}; {} against {}, {} bands apart.</summary><dl>",kind.words(),approaches[0].words(),approaches[1].words(),distance).expect("string write");
             for (side,part) in parts.iter().enumerate() {if let Viewpoint::Participant(who)=viewpoint {if usize::from(reading.source.opening().state().actors.iter().find(|a|a.id==who).expect("participant exists").side)!=side {continue;}}write!(out,"<dt>Side {} noticed</dt><dd>Watch {} + approach {} − stealth {} − concealment {} − ground {} + chance {} = {}</dd>",side+1,part.watch,part.approach,part.stealth,part.hidden,part.ground,part.perturbation,part.margin).expect("string write");}
-            out.push_str("</dl></details><ol>");
+            out.push_str("</dl><ol>");
             let mut first:Vec<_>=reading.source.log.events.iter().filter_map(|event|match event.kind {EventKind::FirstMove {actor,quickness,in_hand,surprise,at,..}=>Some((at,actor,quickness,in_hand,surprise)),_=>None}).collect();
             first.sort_by_key(|(at,actor,..)|(*at,*actor));
             for (at,actor,quickness,in_hand,surprise) in first {if matches!(viewpoint,Viewpoint::Participant(who) if who!=actor) {write!(out,"<li>{}: first moment {at}.</li>",name_of(reading.source,actor,links)).expect("string write");continue;}write!(out,"<li>{}: first moment {at}, quickness {quickness}, weapon burden {in_hand}, surprise delay {surprise}.</li>",name_of(reading.source,actor,links)).expect("string write");}
-            out.push_str("</ol></section>");
+            out.push_str("</ol></details></section>");
         }
     }
     let until=reading.source.log.events.last().map_or(1,|event|event.tick.max(1));
@@ -391,6 +395,8 @@ fn render_sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, 
     out.push_str("<div class=\"tiers\" role=\"tablist\"><button type=\"button\" data-tier=\"summary\" aria-selected=\"false\">Summary</button><button type=\"button\" data-tier=\"full\" aria-selected=\"true\">Blow by blow</button></div>");
     write!(out, "<section class=\"tier\" data-tier-panel=\"summary\" hidden><p>{}</p></section>", summary.html(&quoted)).expect("string write");
     out.push_str("<section class=\"tier\" data-tier-panel=\"full\">");
+    // The telling opens on what was done; the small movements of breath, blood and nerve between are a tick away.
+    out.push_str("<label class=\"show-gauges\"><input type=\"checkbox\"> Also tell every change of breath, blood and nerve</label>");
     out.push_str("<ol class=\"steps\">");
     let mut last_tick: Option<u32> = None;
     let mut noted=BTreeSet::new();

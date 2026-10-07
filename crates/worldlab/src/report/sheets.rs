@@ -214,7 +214,9 @@ impl<'a> Ctx<'a> {
     /// Someone's figure said in the scale's words, as a mention of the scale. The figure
     /// itself rides behind the words as a note for whoever hovers: `subject` is whose it is.
     pub(super) fn reading(&self,reading:scales::Reading<'_>,subject:&str)->String {
-        self.link(Ref::Term(Term::Scale(reading.scale().def.id)),Some(&reading.short()),Some(&reading.explain(subject)))
+        // A reading at the good or the bad end of its scale is tinted as a trait is.
+        let mark=match reading.leaning() {Some(true)=>" data-valence=\"good\"",Some(false)=>" data-valence=\"bad\"",None=>""};
+        self.link_marked(Ref::Term(Term::Scale(reading.scale().def.id)),Some(&reading.short()),Some(&reading.explain(subject)),mark)
     }
     /// The key of something a drawing's mark opens; its entry joins the library as a mention's does.
     pub(super) fn key(&self,target:Ref)->String {
@@ -226,7 +228,9 @@ impl<'a> Ctx<'a> {
     /// The kept fight a chronicle event belongs to, where the run kept one.
     pub(super) fn fight_of(&self,event:EventId)->Option<Ref> {self.battles.fights(&[event]).into_iter().next().map(|index|self.battles.targets[index])}
     /// `note` is said under the entry's own words in this one mention's tooltip.
-    fn link(&self,target:Ref,label:Option<&str>,note:Option<&str>)->String {
+    fn link(&self,target:Ref,label:Option<&str>,note:Option<&str>)->String {self.link_marked(target,label,note,"")}
+    /// The same with attributes of this one mention's own on a term's link.
+    fn link_marked(&self,target:Ref,label:Option<&str>,note:Option<&str>,mark:&str)->String {
         let key=self.key(target);
         let label=escape(&label.map_or_else(||self.label(target),str::to_owned));
         match target {
@@ -237,7 +241,8 @@ impl<'a> Ctx<'a> {
             Ref::Player(_) if self.shared&&self.writing.get().is_some()=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"player\">{label}</a>"),
             Ref::Player(id)=>{
                 let standing=self.standings.players[id.index()];
-                format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"player\" data-tier=\"{}\"{}>{label}</a>",standing.strength,rank_attrs(standing.rank))
+                // The dead are marked as such wherever they are named, as things stood at this history's moment.
+                format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"player\" data-tier=\"{}\"{}{}>{label}</a>",standing.strength,rank_attrs(standing.rank),if self.saved.world.players[id.index()].is_alive() {""} else {" data-gone=\"true\""})
             },
             Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"item\" data-rarity=\"{}\">{label}</a>",rarity_name(self.item_of(target).rarity)),
             Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)|Ref::Fact(_)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"{}\">{label}</a>",entity_kind(target)),
@@ -250,7 +255,7 @@ impl<'a> Ctx<'a> {
             // A term is mentioned far more often than anything else, so its link carries the
             // key and little more: the key's first word is what the stylesheet tints it by.
             // A technique also says where it stands, so that a skill does not read like a plain cut.
-            Ref::Term(term)=>format!("<a data-term=\"{key}\"{}{}{}>{label}</a>",self.standing_attr(term),self.status_attr(term),note.map_or(String::new(),|note|format!(" data-note=\"{}\"",escape(note)))),
+            Ref::Term(term)=>format!("<a data-term=\"{key}\"{}{}{}{mark}{}>{label}</a>",self.standing_attr(term),self.status_attr(term),self.valence_attr(term),note.map_or(String::new(),|note|format!(" data-note=\"{}\"",escape(note)))),
         }
     }
     /// A status keeps its authored name as a presentation hook; its numeric key changes with pack order.
@@ -259,6 +264,21 @@ impl<'a> Ctx<'a> {
             Term::Rule(Rule::Status(status))=>format!(" data-status=\"{}\"",escape(&self.saved.battle.statuses[status.index()].name)),
             _=>String::new(),
         }
+    }
+    /// The attribute a trait is marked by wherever it is named or explained: whether it is
+    /// to its holder's good or ill. The pack says which by the sign of the trait's weight;
+    /// a way of life a nerve test left, which weighs nothing, is good when the test was
+    /// held and ill when it broke. A temperament, and anything else that leans neither
+    /// way, carries nothing, and so does every other term.
+    pub(super) fn valence_attr(&self,term:Term)->String {
+        let Term::Trait(kind)=term else {return String::new();};
+        let content=&self.saved.content;
+        let good=match content.traits[kind.index()].weight {
+            weight if weight>0=>true,
+            weight if weight<0=>false,
+            _=>match content.nerve_entries.iter().find(|entry|entry.mark==kind) {Some(entry)=>entry.held,None=>return String::new()},
+        };
+        format!(" data-valence=\"{}\"",if good {"good"} else {"bad"})
     }
     /// The attribute a technique is marked by wherever it is named or explained: where it
     /// stands among techniques. Nothing for any other term.

@@ -337,6 +337,7 @@ template "biography-forage-found" {
 // than kill. In a party they are its medic; in a town they keep a practice and go out
 // for what the shelf is made from.
 consideration "can-slot-first-aid" {
+    says "being free to take up first aid"
     input "can-slot"
     argument "first-aid"
     curve "boolean-gate"
@@ -344,6 +345,7 @@ consideration "can-slot-first-aid" {
 }
 
 consideration "medic-interest" {
+    says "their loyalty, which draws a person to first aid"
     input "trait"
     argument "loyalty"
     curve "specialist-interest"
@@ -351,6 +353,7 @@ consideration "medic-interest" {
 }
 
 consideration "medic-motivation" {
+    says "their loyalty, which keeps a medic at the work"
     input "trait"
     argument "loyalty"
     curve "linear"
@@ -358,6 +361,7 @@ consideration "medic-motivation" {
 }
 
 consideration "medic-care" {
+    says "their feeling for other people"
     input "trait"
     argument "sociability"
     curve "linear"
@@ -365,6 +369,7 @@ consideration "medic-care" {
 }
 
 consideration "medic-experience" {
+    says "their skill at first aid"
     input "proficiency"
     argument "first-aid"
     curve "linear"
@@ -372,6 +377,7 @@ consideration "medic-experience" {
 }
 
 consideration "medic-slot-cost" {
+    says "what it would cost them to take up first aid"
     input "slot-switch-cost"
     argument "first-aid"
     curve "slot-cost"

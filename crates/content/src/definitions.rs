@@ -215,7 +215,10 @@ definition!(DriftRuleDef { id:DriftRuleId, name:String, changes:Vec<(TraitId,i16
 definition!(CurveDef { id:CurveId, name:String, curve:Curve });
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum ConsiderationArgument { Trait(TraitId), Skill(SkillId), Location(LocationId), Career(CareerId) }
-definition!(ConsiderationDef { id:ConsiderationId, name:String, input:String, argument:Option<ConsiderationArgument>, curve:CurveId, weight:u16 });
+definition!(
+    /// `says` is the consideration as a reader meets it: a noun phrase that can end "what
+    /// decided it most was" and begin "weighed for it". Nothing in the simulation reads it.
+    ConsiderationDef { id:ConsiderationId, name:String, says:String, input:String, argument:Option<ConsiderationArgument>, curve:CurveId, weight:u16 });
 definition!(WeightedConsideration { consideration:ConsiderationId, gate:bool });
 definition!(CareerDef { id:CareerId, name:String, slot:Option<SkillId>, goals:Vec<(GoalKindId,u16)>, considerations:Vec<WeightedConsideration> });
 definition!(GoalAbandonDef { condition:String, days:u16 });
@@ -223,7 +226,10 @@ definition!(GoalDef { id:GoalKindId, name:String, complete:String, abandon_after
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum StepOperator { Verb(VerbId), Subgoal(GoalKindId), Attend }
 definition!(StepDef { operator:StepOperator, selector:Option<String>, argument:Option<String>, until:Option<String> });
-definition!(MethodDef { id:MethodId, name:String, goal:GoalKindId, min_minutes:u16, considerations:Vec<WeightedConsideration>, steps:Vec<StepDef> });
+definition!(
+    /// `says` is the method as a reader meets it: what someone "chose to" do, as the words
+    /// that follow "to". Nothing in the simulation reads it.
+    MethodDef { id:MethodId, name:String, says:String, goal:GoalKindId, min_minutes:u16, considerations:Vec<WeightedConsideration>, steps:Vec<StepDef> });
 definition!(VerbDef { id:VerbId, name:String, kind:VerbKind, resolver:String, describe:String,
     min_minutes:u16, max_minutes:u16, fatigue_per_hour:u16, learns:Vec<FactKindId>, chronicles:Vec<ChronicleKindId> });
 definition!(RelRuleDef { id:RelRuleId, name:String, trust:i16, affinity:i16, respect:i16, familiarity:i16, memory:bool });
@@ -306,8 +312,27 @@ definition!(ScaleRung { at:i32, rank:Option<String>, word:String });
 definition!(
     /// The words for a number: each rung names every value from its `at` up to the next
     /// rung's, and `below` names whatever lies under the first.
-    ScaleDef { id:ScaleId, name:String, quantity:String, describe:String, below:String, rungs:Vec<ScaleRung> });
+    ///
+    /// `better` says which end of it is to a person's good, for a reader's eye only.
+    ScaleDef { id:ScaleId, name:String, quantity:String, describe:String, below:String, better:ScaleBetter, rungs:Vec<ScaleRung> });
+spelled!(
+    /// Which end of a scale is the good one: its higher readings, its lower, or neither.
+    ScaleBetter { Higher => "higher", Lower => "lower", Neither => "neither" }
+);
 impl ScaleDef {
+    /// Whether `value` reads in the good third of the scale (`Some(true)`), the bad third
+    /// (`Some(false)`) or between them, counting `below` and each rung as one step. A
+    /// scale with no better end leans nowhere.
+    pub fn leaning(&self, value:i32)->Option<bool> {
+        let steps=self.rungs.len()+1;
+        let step=self.rung(value).map_or(0,|index|index+1);
+        let high=3*(steps-1-step)<steps;let low=3*step<steps;
+        match self.better {
+            ScaleBetter::Neither=>None,
+            ScaleBetter::Higher=>if high {Some(true)} else if low {Some(false)} else {None},
+            ScaleBetter::Lower=>if low {Some(true)} else if high {Some(false)} else {None},
+        }
+    }
     fn rung(&self, value:i32)->Option<usize> { self.rungs.iter().rposition(|rung|rung.at<=value) }
     /// The rank, where the scale has them, and the word for `value`.
     pub fn read(&self, value:i32)->(Option<&str>,&str) {
@@ -762,7 +787,7 @@ mod tests {
     #[test]
     fn a_scale_reads_each_value_as_the_highest_rung_it_has_reached() {
         let rung=|at:i32,rank:Option<&str>,word:&str|ScaleRung {at,rank:rank.map(str::to_owned),word:word.into()};
-        let scale=ScaleDef {id:ScaleId(0),name:"skill-proficiency".into(),quantity:"skill proficiency".into(),describe:String::new(),below:"Untrained".into(),rungs:vec![rung(1,Some("I"),"Novice"),rung(200,Some("II"),"Journeyman"),rung(400,None,"Adept")]};
+        let scale=ScaleDef {better: crate::ScaleBetter::Neither, id:ScaleId(0),name:"skill-proficiency".into(),quantity:"skill proficiency".into(),describe:String::new(),below:"Untrained".into(),rungs:vec![rung(1,Some("I"),"Novice"),rung(200,Some("II"),"Journeyman"),rung(400,None,"Adept")]};
         for (value,rank,word,bounds) in [(i32::MIN,None,"Untrained",(None,Some(1))),(0,None,"Untrained",(None,Some(1))),(1,Some("I"),"Novice",(Some(1),Some(200))),(199,Some("I"),"Novice",(Some(1),Some(200))),(200,Some("II"),"Journeyman",(Some(200),Some(400))),(399,Some("II"),"Journeyman",(Some(200),Some(400))),(400,None,"Adept",(Some(400),None)),(i32::MAX,None,"Adept",(Some(400),None))] {
             assert_eq!(scale.read(value),(rank,word),"{value}");assert_eq!(scale.bounds(value),bounds,"{value}");
         }
@@ -786,7 +811,7 @@ mod tests {
     #[test]
     fn a_temperament_value_reads_as_an_end_and_a_level_by_its_distance_from_the_middle() {
         let mut content=crate::Content::empty("levels");
-        content.scales.push(ScaleDef {id:ScaleId(0),name:"temperament-level".into(),quantity:"temperament".into(),describe:String::new(),below:String::new(),rungs:[(50,"I"),(150,"II"),(250,"III"),(350,"IV"),(450,"V")].into_iter().map(|(at,word)|ScaleRung {at,rank:None,word:word.into()}).collect()});
+        content.scales.push(ScaleDef {better: crate::ScaleBetter::Neither, id:ScaleId(0),name:"temperament-level".into(),quantity:"temperament".into(),describe:String::new(),below:String::new(),rungs:[(50,"I"),(150,"II"),(250,"III"),(350,"IV"),(450,"V")].into_iter().map(|(at,word)|ScaleRung {at,rank:None,word:word.into()}).collect()});
         content.resolve_runtime().unwrap();
         let read=|value:i32|content.temperament_level(Permille::new(value));
         for (value,end,level) in [(500,TemperamentEnd::High,0),(549,TemperamentEnd::High,0),(550,TemperamentEnd::High,1),(649,TemperamentEnd::High,1),(650,TemperamentEnd::High,2),(750,TemperamentEnd::High,3),(849,TemperamentEnd::High,3),(850,TemperamentEnd::High,4),(949,TemperamentEnd::High,4),(950,TemperamentEnd::High,5),(1000,TemperamentEnd::High,5),

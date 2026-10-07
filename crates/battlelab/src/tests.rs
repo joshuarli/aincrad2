@@ -1316,7 +1316,7 @@ fn tempo_sheet_shows_causes_notes_pips_and_keeps_other_peoples_hidden_gauges_pri
     use a2_battle_text::{Reading,Viewpoint};
     let lab=lab();let told=crate::tell::Told::new(&lab,lab.scenario("tempo-prepared").unwrap(),1,0).unwrap();let reading=Reading::new(told.source(&lab));
     let full=a2_battle_text::sheet::sheet(&reading,Viewpoint::Omniscient,&a2_battle_text::Plain);
-    for hook in ["step-ledger","gauge-chip","data-cause","nerve-pips","tide-course","How they met","What changed their nerve"] {assert!(full.contains(hook),"missing {hook}");}
+    for hook in ["step-ledger","gauge-chip","data-cause","nerve-pips","tide-course","Opening","gauge changes"] {assert!(full.contains(hook),"missing {hook}");}
     let note=lab.text.term(a2_battle_text::pack::TermKind::Gauge,u16::from(lab.pack.core.morale.unwrap().0)).unwrap().note.as_ref().unwrap();
     assert_eq!(full.matches(note).count(),1);
     let own=a2_battle_text::sheet::sheet(&reading,Viewpoint::Participant(a2_battle::ActorId(0)),&a2_battle_text::Plain);

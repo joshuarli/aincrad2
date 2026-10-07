@@ -7,6 +7,7 @@ use a2_content::FloorDef;
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
 use crate::storage::SavedRun;
 mod bands;
+mod lives;
 mod board;
 mod whimsy;
 mod nerve;
@@ -414,10 +415,11 @@ fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
     }
     out.push_str(&panels::nav(ctx,tab,panels::Place::AfterChapters));
     out.push_str("</ul></nav><details class=\"sidebar-section\" open><summary>Players <span class=\"sidebar-count\">");
-    write!(out,"{}</span></summary><ol class=\"sidebar-players\">",saved.world.players.len()).expect("string write");
+    // Beside each name is the life in small: their level over the run, on scales the whole column shares.
+    write!(out,"{}</span></summary><p class=\"sidebar-note\">By standing. Each line is their level from day 0 to day {}; a red tick is a death.</p><ol class=\"sidebar-players\">",saved.world.players.len(),saved.world.time.day()).expect("string write");
     for id in &ctx.standings.order {
         let player=&saved.world.players[id.index()];let standing=ctx.standings.players[id.index()];
-        write!(out,"<li class=\"leaderboard-row\" data-rank=\"{}\"><span class=\"sidebar-rank\">{}</span><div class=\"sidebar-person\">{}<small>{} {} · {} {} · {}</small></div></li>",standing.rank,standing.rank,ctx.mention(Ref::Player(*id)),grouped(standing.xp),ctx.mention_as(Word::Xp,"XP"),ctx.mention_as(Word::Level,"Level"),player.body.level,if player.is_alive(){"Alive"}else{"Fallen"}).expect("string write");
+        write!(out,"<li class=\"leaderboard-row\" data-rank=\"{}\"><span class=\"sidebar-rank\">{}</span><div class=\"sidebar-person\">{}<small>{} {} · {} {}</small></div>{}</li>",standing.rank,standing.rank,ctx.mention(Ref::Player(*id)),grouped(standing.xp),ctx.mention_as(Word::Xp,"XP"),ctx.mention_as(Word::Level,"Level"),player.body.level,ctx.life_spark(*id)).expect("string write");
     }
     let monsters:Vec<_>=content.monsters.iter().filter(|monster|ctx.reached_monster(monster.id)).collect();
     out.push_str("</ol></details><details class=\"sidebar-section\" open><summary>Bestiary <span class=\"sidebar-count\">");
