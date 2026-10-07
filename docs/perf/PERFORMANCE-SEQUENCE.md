@@ -172,3 +172,12 @@ all causal files, snapshots, memory accounting and HTML. Targeted training and
 guided builds take1m47s and1m55s; training histories add82 seconds. The warm
 native gain is6% and the original baseline is about8.15× slower. Default build
 configuration remains as shipped; the tenfold target remains unmet.
+
+[The release compiler trial](pgo-release-trial-1000-30d-2026-10-07.json)
+uses profile feedback, optimization level 3, thin LTO and one codegen unit.
+Held-out seed 1 takes 18.20 seconds native, about 8.53× faster than the
+original iteration baseline. Complete history takes 30.56 seconds in this
+profiled process. All causal artifacts, snapshots and HTML remain identical.
+Training and guided builds each take approximately three minutes. These
+experimental flags remain outside the default workflow; the tenfold target
+is unmet.

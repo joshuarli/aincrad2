@@ -77,7 +77,11 @@
       "elapsed_micros": 20261893,
       "profile": "exercise",
       "floors": []
-    }
+    },
+    "wall_seconds": 29.13,
+    "user_seconds": 27.18,
+    "system_seconds": 1.52,
+    "peak_rss_kib": 1473932
   },
   "candidate": {
     "meta": {
