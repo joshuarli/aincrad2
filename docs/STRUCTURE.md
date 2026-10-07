@@ -220,6 +220,8 @@ Protocol 23 adds a required per-traveler `fee` to each local route quote. Ordina
 routes quote zero; instant routes quote zero minutes and the authored gate fee.
 World pack 42 replaces `gate-minutes` with `gate-fee`; compiled gates connect each
 floor's first authored safe location and unlock when both floors are open.
+Hub pairs belong to generated gates; Cardinal rejects authored routes joining
+the same pair so travel cannot take a parallel route that bypasses the fare.
 Routing uses subjective perception, maps and beliefs, minimizing minutes, then
 total fares, with explicit ID ties. Fees leave the world through the existing
 service money sink. Snapshots and run layouts are unchanged, and the changed

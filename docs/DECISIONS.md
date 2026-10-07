@@ -1463,6 +1463,10 @@ existing order at the current time. Money is accounted through the service sink,
 and the travel outcome and observer trace include the fee. Perception exposes
 the minutes and fee; native routing uses only perceived, mapped or believed ways,
 tracks total fares and prefers fewer fares among equally fast routes.
+Hub pairs are reserved for generated gates: authored routes connecting the same
+pair are rejected instead of providing a parallel route that bypasses the fare.
+Observer capture enabled after payment records only subsequent money changes,
+even when an instant arrival shares the payment's timestamp.
 
 Protocol 23 adds the required route fee. World pack 42 replaces `gate-minutes`
 with `gate-fee` and compiles zero-minute gates. The world content fingerprint

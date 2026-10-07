@@ -216,6 +216,19 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn hub_travel_trace_enabled_after_payment_excludes_the_already_paid_fare() {
+        let (mut world,hubs)=hub_world();let first=PlayerId(0);
+        world.boss_fell(world.content.floors[0].boss.unwrap(),first);
+        assert_eq!(walk(&mut world,first,hubs[1]),None);let paid=world.players[0].wallet;let at=world.time;
+        world.enable_tuning_trace();world.complete_episode(first);
+        assert_eq!(world.time,at);assert_eq!(world.players[0].wallet,paid);
+        assert_eq!(world.players[0].last_outcome.as_ref().unwrap().col,-5);
+        let events=world.take_tuning_trace();
+        let trace=events.iter().find(|event|matches!(event,crate::tuning_trace::TuningEvent::Episode {player,action:Action::Travel {..},..} if *player==first)).unwrap();
+        assert!(matches!(trace,crate::tuning_trace::TuningEvent::Episode {col:Some(0),start,end,..} if start==end),"{trace:?}");
+    }
+
+    #[test]
     fn hub_travel_skips_open_floors_and_does_not_connect_other_safe_places() {
         let (mut world,hubs)=hub_world();let first=PlayerId(0);
         for floor in 0..2 {world.boss_fell(world.content.floors[floor].boss.unwrap(),first);}

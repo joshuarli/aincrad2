@@ -94,6 +94,15 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Cont
         if edge.opens==a2_content::Opens::Always {edge.opens=a2_content::Opens::Fallen(boss);}
     }
     pack.floors=floors_table(dir,&placed,&ids,&pack.bosses)?;
+    // Hub pairs belong to the generated paid gate graph. An authored route would
+    // precede its generated gate and let travel resolve through the wrong edge.
+    for source in nodes.iter().filter(|source|source.category()=="edge") {
+        let id=ids.values.get(&("edge".to_owned(),source.name()?.to_owned())).expect("authored edges have assigned IDs");
+        let edge=&pack.edges[usize::from(*id)];
+        if !pack.is_retired(edge.id)&&pack.hub_travel_fee(edge.from,edge.to).is_some() {
+            return Err(source.error("floor-hub gates cannot share endpoints with authored routes"));
+        }
+    }
     climb(&mut pack);
     tables::validate(&nodes,&pack)?;
     pack.resolve_runtime().map_err(Error::new)?;
@@ -1055,6 +1064,19 @@ mod tests {
         }
         let fixture=Fixture::new();fixture.replace("world.kdl","minutes 20","minutes 0");
         assert!(compile(&fixture.dir).unwrap_err().to_string().contains("edge duration must be positive"));
+    }
+
+    #[test]
+    fn authored_routes_cannot_bypass_a_generated_paid_hub_gate() {
+        for (from,to) in [("Town of Beginnings","Upper Hub"),("Upper Hub","Town of Beginnings")] {
+            let fixture=Fixture::new();std::fs::create_dir_all(fixture.dir.join("floors/2")).unwrap();
+            let town="location \"Upper Hub\" { kind \"town\"; safe #true; level-min 1; level-max 1; inn-price 0; encounters-per-hour 0; spawn-pool 0; respawn-per-hour 0; }";
+            let source=format!("{SECOND_FLOOR}\n{town}\nedge \"free-hub-route\" {{ from {from:?}; to {to:?}; minutes 20; hidden #false; encounter-rate 0; }}\n");
+            std::fs::write(fixture.dir.join("floors/2/world.kdl"),source).unwrap();
+            let error=match compile(&fixture.dir) {Ok(_)=>panic!("an authored physical route bypassed the paid hub gate"),Err(error)=>error.to_string()};
+            assert!(error.contains("floor-hub gates cannot share endpoints with authored routes"),"{error}");
+            assert!(error.contains("floors/2/world.kdl"),"the error names the authored route: {error}");
+        }
     }
 
     #[test]

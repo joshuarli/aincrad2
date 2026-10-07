@@ -70,6 +70,10 @@ impl TuningEvent {
 #[derive(Clone, PartialEq, Eq, Debug)]
 struct OpenEpisode { activity:Activity, location:LocationId, observed_from:SimTime, xp:u32, col:u32 }
 
+// The clock cannot distinguish attaching after an instant fare was paid from
+// observing the activity's start. Only an observed start includes that payment.
+enum EpisodeCapture { Existing, Started }
+
 // A world may clone and discard trial states inside a measured turn. The measurement
 // buffer's allocation and destruction belong to the observer even in those trials.
 #[derive(PartialEq, Eq, Debug, Default)]
@@ -135,7 +139,7 @@ impl World {
         for raw in 0..self.players.len() {let player=PlayerId(u32::try_from(raw).expect("player fits"));
         let p=&self.players[raw];let goods:Vec<_>=p.inventory.iter().map(|(&kind,&qty)|(TraceGood::Items(kind),qty)).chain(p.larder.pantry.iter().map(|row|(TraceGood::Graded(row.kind,row.grade),row.qty))).chain(a2_base::Stock::ALL.iter().map(|&stock|(TraceGood::Stock(stock),p.making.stocks[stock.index()]))).chain(a2_base::Part::ALL.iter().map(|&part|(TraceGood::Parts(part),u16::from(p.making.parts[part.index()])))).filter(|(_,qty)|*qty>0).collect();
         for (good,qty) in goods {self.tuning_good_added(player,good,qty,Some(crate::ledger::Source::Birth));}
-        self.tuning_nerve_state(player);if self.players[raw].activity.as_ref().is_some_and(|a|matches!(a.action,Action::Wait {..})) {let bindable=crate::agent::trace_view(&self.observe_view_minding(player,self.players[raw].mind.status()),&self.content).methods.iter().any(|row|row.allowed);self.tuning_trace.as_mut().expect("trace enabled").bindable.insert(player,bindable);}self.tuning_activity_state(player);self.tuning_episode_started(player);}
+        self.tuning_nerve_state(player);if self.players[raw].activity.as_ref().is_some_and(|a|matches!(a.action,Action::Wait {..})) {let bindable=crate::agent::trace_view(&self.observe_view_minding(player,self.players[raw].mind.status()),&self.content).methods.iter().any(|row|row.allowed);self.tuning_trace.as_mut().expect("trace enabled").bindable.insert(player,bindable);}self.tuning_activity_state(player);self.capture_tuning_episode(player,EpisodeCapture::Existing);}
     })}
     /// Drain completed measurements while preserving observed starts of activities still in progress.
     pub fn take_tuning_trace(&mut self)->Vec<TuningEvent> {observer(|| {
@@ -300,7 +304,10 @@ impl World {
         }
     })}
     // A group start may replace a member's unfinished activity; its elapsed interval still belongs to the earlier work.
-    pub(crate) fn tuning_episode_started(&mut self,player:PlayerId) {observer(|| {
+    pub(crate) fn tuning_episode_started(&mut self,player:PlayerId) {
+        self.capture_tuning_episode(player,EpisodeCapture::Started);
+    }
+    fn capture_tuning_episode(&mut self,player:PlayerId,capture:EpisodeCapture) {observer(|| {
         if self.tuning_trace.is_none() {return;}
         self.tuning_activity_state(player);
         let Some(activity)=self.players[player.index()].activity.clone() else {return;};
@@ -312,7 +319,7 @@ impl World {
         let xp=u32::from(p.body.level-1)*u32::from(self.content.tuning.xp_per_level)+p.body.xp;
         // A gate fare is paid before its instant activity starts, and belongs in
         // that activity's money change when the observer sees the whole episode.
-        let fare=if matches!(activity.action,Action::Travel {..})&&activity.started==activity.ends {u32::from(self.content.tuning.gate_fee)}else{0};
+        let fare=if matches!(capture,EpisodeCapture::Started)&&matches!(activity.action,Action::Travel {..})&&activity.started==activity.ends {u32::from(self.content.tuning.gate_fee)}else{0};
         let col=p.wallet.checked_add(fare).expect("wallet before the gate fare fits");
         let row=OpenEpisode {activity:activity.clone(),location:p.body.location,observed_from:self.time,xp,col};
         let location=row.location;let observed_from=row.observed_from;
