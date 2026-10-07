@@ -1,4 +1,3 @@
-use std::collections::BTreeMap;
 use a2_analysis::{history,scales,told::Rule};
 use a2_base::{fixed::mul_div,ids::PlayerId};
 use a2_content::runtime::ScaleName;
@@ -6,22 +5,30 @@ use a2_sim::state::Life;
 use super::super::{grouped,codex::{Term,Word},sheets::{Ctx,Facts,Ref}};
 
 impl Ctx<'_> {
-    pub(super) fn person_facts(&self,id:PlayerId,_title:&str)->String {
+    /// The top of a sheet: who this is in a line, then the few figures a reader looks for first.
+    pub(super) fn person_summary(&self,id:PlayerId)->String {
         let saved=self.saved;let player=&saved.world.players[id.index()];
         let standing=self.standings.players[id.index()];
         let known=a2_analysis::ties::acquaintances(&saved.world,id);
-        let col=|amount:u32|format!("{amount} {}",self.mention(Word::Col));
+        let col=|amount:u32|format!("{} {}",grouped(u64::from(amount)),self.mention(Word::Col));
         let name=history::player_name(&saved.world,&saved.content,id);
-        let read=|scale:ScaleName,value:i32,of:&str|self.reading(self.scale(scale).read(value),&format!("{name}{of}"));
+        let read=|scale:ScaleName,value:i32|self.reading(self.scale(scale).read(value),&name);
         let mut facts=Facts::default().add(self.mention_as(Word::Rank,"Server rank"),format!("#{}",standing.rank)).add(self.mention_as(Word::Xp,"Total XP"),grouped(standing.xp));
         facts=match player.life {
             // How the body and nerves stand is said of the living only, and in words: the figures are behind them.
             Life::Alive=>facts.add("Wallet",col(player.wallet)).add("Location",self.mention(Ref::Location(player.body.location))).add("Knows",format!("{known} players"))
-                .add(self.mention_as(Word::Health,"Health"),read(ScaleName::HealthBetweenFights,i32::try_from(mul_div(i64::from(player.body.hp),1000,i64::from(player.body.hp_max.max(1)))).expect("a share fits"),""))
-                .add("Fatigue",read(ScaleName::Fatigue,i32::from(player.body.fatigue),"")).add("Stress",read(ScaleName::Stress,i32::from(player.nerve.stress),"")),
+                .add(self.mention_as(Word::Health,"Health"),read(ScaleName::HealthBetweenFights,i32::try_from(mul_div(i64::from(player.body.hp),1000,i64::from(player.body.hp_max.max(1)))).expect("a share fits")))
+                .add("Fatigue",read(ScaleName::Fatigue,i32::from(player.body.fatigue))).add("Stress",read(ScaleName::Stress,i32::from(player.nerve.stress))),
             Life::Dead {..}=>facts.add("Held",col(player.wallet)).add("Knew",format!("{known} players")),
         };
-        // What takes a line to say gets a row of its own under the short facts.
+        format!("<p class=\"lede\">{}</p>{}",self.prose(&self.life_line(player)),facts.html("summary"))
+    }
+
+    /// What takes a line to say of how they stand: a row each.
+    pub(super) fn person_facts(&self,id:PlayerId,title:&str)->String {
+        let saved=self.saved;let player=&saved.world.players[id.index()];
+        let name=history::player_name(&saved.world,&saved.content,id);
+        let read=|scale:ScaleName,value:i32,of:&str|self.reading(self.scale(scale).read(value),&format!("{name}{of}"));
         let mut held_facts=Facts::default();
         let skills:Vec<String>=player.slots.iter().flatten().map(|skill|format!("{} {}",self.mention(Term::Skill(*skill)),read(ScaleName::SkillProficiency,player.proficiency.get(skill).map_or(0,|held|i32::from(held.get())),""))).collect();
         if !skills.is_empty() {held_facts=held_facts.add(self.mention_as(Word::SkillSlot,"Skills"),skills.join(" · "));}
@@ -36,15 +43,12 @@ impl Ctx<'_> {
         if !player.habits.is_empty() {
             held_facts=held_facts.add("Habits",player.habits.iter().map(|known|format!("{} {}",self.mention(Term::Habit(known.kind)),read(ScaleName::Habit,i32::from(known.level),&format!("'s {}",self.term_label(Term::Habit(known.kind)).to_lowercase())))).collect::<Vec<_>>().join(" · "));
         }
-        // Of everyone they know: how many they could say where they last saw, what they do, and that they are dead.
+        // Of the three they know best, what they know. How they stand toward each is told with the people who mattered to them.
         if !player.relations.is_empty() {
-            let (seen,trades,dead)=(player.relations.iter().filter(|edge|edge.seen.is_some()).count(),player.relations.iter().filter(|edge|edge.occupation.is_some()).count(),player.relations.iter().filter(|edge|edge.dead).count());
-            held_facts=held_facts.add("Knows of people",format!("{} known · where {seen} were last seen · what {trades} do · {dead} dead",player.relations.len()));
-            // And of the three they know best, what that is. How they stand toward each is told with the people who mattered to them.
             let mut best:Vec<&a2_sim::state::Relationship>=player.relations.iter().filter(|edge|edge.familiarity.get()>0&&(edge.seen.is_some()||edge.occupation.is_some()||edge.dead)).collect();
             best.sort_by_key(|edge|(std::cmp::Reverse(edge.friend),std::cmp::Reverse(edge.familiarity.get()),edge.to));
             if !best.is_empty() {
-                held_facts=held_facts.add("Knows of them",best.iter().take(3).map(|edge|{
+                held_facts=held_facts.add("Knows best",best.iter().take(3).map(|edge|{
                     let mut known=self.mention(Ref::Player(edge.to));
                     if let Some(career)=edge.occupation {known.push_str(&format!(" · {}",self.mention(Term::Career(career))));}
                     if let Some(seen)=edge.seen {known.push_str(&format!(" · last seen in {} on day {}",self.mention(Ref::Location(seen.at)),seen.time.day()));}
@@ -84,12 +88,7 @@ impl Ctx<'_> {
             if tally.forage_minutes>0 {tended.push(format!("{} of {}, {} things found{}",scales::duration(tally.forage_minutes),self.mention_as(Word::Foraging,"foraging"),tally.foraged,if tally.forage_finds>0 {format!(" and {} hidden ways",tally.forage_finds)} else {String::new()}));}
             if !tended.is_empty() {held_facts=held_facts.add(self.mention_as(Word::Dressing,"Medicine"),tended.join(" · "));}
         }
-        let mut held=BTreeMap::<a2_base::ids::FactKindId,usize>::new();
-        for belief in a2_analysis::knowledge::held(&saved.world,id) {*held.entry(belief.key.kind).or_default()+=1;}
-        if !held.is_empty() {
-            held_facts=held_facts.add(self.mention_as(Word::Belief,"Beliefs"),held.into_iter().map(|(kind,count)|format!("{} ×{count}",self.mention(Term::Fact(kind)))).collect::<Vec<_>>().join(" · "));
-        }
-        let life_line=self.life_line(player);
-        format!("<p class=\"lede\">{}</p>{}{}",self.prose(&life_line),facts.html(""),held_facts.html("wide"))
+        let rows=held_facts.html("wide");
+        if rows.contains("<dt>") {format!("<h3>{title}</h3>{rows}")} else {String::new()}
     }
 }

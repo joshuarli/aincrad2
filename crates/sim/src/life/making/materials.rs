@@ -932,7 +932,7 @@ pub(crate) mod tests {
         for (offset,argument) in ["weapon","armor","remedy","page"].into_iter().enumerate() {
             let (goal,method)=(GoalKindId(u16::try_from(first+offset).unwrap()),MethodId(u16::try_from(content.methods.len()).unwrap()));
             content.goals.push(GoalDef {id:goal,name:format!("get-{argument}"),complete:"ongoing".into(),abandon_after_failures:0,abandon_if:Vec::new(),methods:vec![method]});
-            content.methods.push(MethodDef {id:method,name:format!("buy-{argument}"),goal,min_minutes:0,considerations:Vec::new(),steps:vec![StepDef {operator:StepOperator::Verb(buy),selector:None,argument:Some(argument.into()),until:None}]});
+            content.methods.push(MethodDef {says: String::new(), id:method,name:format!("buy-{argument}"),goal,min_minutes:0,considerations:Vec::new(),steps:vec![StepDef {operator:StepOperator::Verb(buy),selector:None,argument:Some(argument.into()),until:None}]});
         }
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
         let me=PlayerId(0);

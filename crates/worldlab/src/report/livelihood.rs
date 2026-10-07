@@ -12,7 +12,7 @@ use super::sheets::{Ctx,Facts,Ref};
 use super::readable;
 
 /// "1st", "2nd", "3rd", "4th", "11th", "22nd".
-fn ordinal(place:usize)->String {
+pub(super) fn ordinal(place:usize)->String {
     let suffix=match (place%10,place%100) {(_,11..=13)=>"th",(1,_)=>"st",(2,_)=>"nd",(3,_)=>"rd",_=>"th"};
     format!("{place}{suffix}")
 }
@@ -44,10 +44,11 @@ impl Ctx<'_> {
             let Some((place,placing))=field.place(id) else {continue;};
             let label=match field.skill {Some(skill)=>self.mention_as(Term::Skill(skill),&field.title),None=>super::escape(&field.title)};
             let figures:Vec<String>=placing.figures.iter().map(|figure|self.told(&figure.text,&figure.mentions)).collect();
-            facts=add(0,facts,label,format!("{} of {}{}{}",ordinal(place),field.placings.len(),if figures.is_empty() {""} else {" · "},figures.join(" · ")));
+            facts=add(0,facts,label,format!("{} of {}{}{}{}",ordinal(place),field.placings.len(),if figures.is_empty() {""} else {" · "},figures.join(" · "),self.craft_link(id,field.skill)));
         }
         // What they made that carries their name, the rarest and best first.
-        let mut made:Vec<_>=world.items.iter().filter(|item|item.maker==Some(id)&&item.grade>0).collect();
+        // A piece of the lowest grade is not among anyone's best works.
+        let mut made:Vec<_>=world.items.iter().filter(|item|item.maker==Some(id)&&item.grade>super::craft::LOWEST_GRADE).collect();
         made.sort_by_key(|item|(std::cmp::Reverse(content.items[item.kind.index()].rarity),std::cmp::Reverse(item.grade),item.id));
         if !made.is_empty() {
             let more=made.len().saturating_sub(3);

@@ -958,7 +958,7 @@ mod tests {
         let mut content = Content::empty("method-argument");
         content.goals.push(GoalDef { id: GoalKindId(0), name: "ongoing-goal".into(), complete: "ongoing".into(), abandon_after_failures: 0, abandon_if: Vec::new(), methods: vec![MethodId(0)] });
         content.verbs.push(VerbDef { id: VerbId(0), name: "propose".into(), kind: VerbKind::Act, resolver: "propose".into(), describe: "propose".into(), min_minutes: 0, max_minutes: 0, fatigue_per_hour: 0, learns: Vec::new(), chronicles: Vec::new() });
-        content.methods.push(MethodDef { id: MethodId(0), name: "purchase".into(), goal: GoalKindId(0), min_minutes: 0, considerations: Vec::new(), steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: None, argument: Some("buy-materials".into()), until: None }] });
+        content.methods.push(MethodDef {says: String::new(),  id: MethodId(0), name: "purchase".into(), goal: GoalKindId(0), min_minutes: 0, considerations: Vec::new(), steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: None, argument: Some("buy-materials".into()), until: None }] });
         let bytes = content.to_bytes();
         let loaded = Content::from_bytes(&bytes).unwrap();
         assert_eq!(loaded.runtime.step(MethodId(0), 0).argument, Some(StepArgument::BuyMaterials));

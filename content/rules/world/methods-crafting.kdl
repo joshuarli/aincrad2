@@ -4,6 +4,7 @@ pack "world"
 // after what the next piece needs, or at the tavern with what is already made.
 
 method "practise-at-station" {
+    says "practise their craft at a work station"
     for "practice-craft"
     min-minutes 60
     consider "can-make" gate=#true
@@ -12,6 +13,7 @@ method "practise-at-station" {
 }
 
 method "gather-for-craft" {
+    says "gather materials for their craft"
     for "practice-craft"
     min-minutes 60
     consider "craft-material-needed" gate=#true
@@ -21,6 +23,7 @@ method "gather-for-craft" {
 }
 
 method "buy-for-craft" {
+    says "buy supplies for their craft"
     for "practice-craft"
     min-minutes 60
     consider "craft-supplies-known" gate=#true
@@ -29,6 +32,7 @@ method "buy-for-craft" {
 }
 
 method "sell-wares" {
+    says "sell what they had made"
     for "earn-col"
     min-minutes 60
     consider "has-wares" gate=#true
@@ -40,6 +44,7 @@ method "sell-wares" {
 
 // A better weapon of one's own kind, where a shop is known to sell one that can be paid for.
 method "buy-weapon-for-training" {
+    says "buy a better weapon to train with"
     for "level-up"
     min-minutes 60
     consider "weapon-available" gate=#true
@@ -49,6 +54,7 @@ method "buy-weapon-for-training" {
 }
 
 method "buy-weapon-for-boss" {
+    says "buy a better weapon for the boss"
     for "clear-boss"
     min-minutes 60
     consider "weapon-available" gate=#true

@@ -82,6 +82,12 @@ const MEASURES: [Measure; 2] = [
     Measure { scale: "belief-age", place: |at| at / 100, how: "at / 100", why: "the age of a belief is read in whole days" },
 ];
 
+/// Which end of each scale the game reads is the good one. The cards carry words and
+/// rungs; this is the game's to say, as where a rung is placed is.
+const BETTER: &[(&str, &str)] = &[("gear-grade", "higher"), ("fare-grade", "higher"), ("skill-proficiency", "neither"), ("belief-confidence", "neither"), ("belief-age", "neither"),
+    ("warmth", "higher"), ("trust", "higher"), ("respect", "higher"), ("stress", "lower"), ("health-between-fights", "higher"), ("fatigue", "lower"), ("success-chance", "higher"),
+    ("home-comfort", "higher"), ("habit", "lower"), ("armor-protection", "higher")];
+
 fn scales(life: &Life<'_>, notes: &mut Vec<String>) -> String {
     let mut out = String::new();
     for card in life.cards().filter_map(|card| match card { Card::Scale(card) => Some(card), _ => None }) { scale(card, notes, &mut out); }
@@ -91,7 +97,9 @@ fn scales(life: &Life<'_>, notes: &mut Vec<String>) -> String {
 fn scale(card: &Scale, notes: &mut Vec<String>, out: &mut String) {
     if !out.is_empty() { out.push('\n'); }
     let measure = MEASURES.iter().find(|measure| measure.scale == card.id);
-    let _ = writeln!(out, "scale {:?} {{\n    quantity {:?}\n    describe {:?}\n    below {:?}", card.id, card.quantity, card.describe, card.below);
+    // A card does not say which end of a scale is to a person's good; the game does, for the scales it reads.
+    let better = BETTER.iter().find(|(scale, _)| *scale == card.id).map_or_else(|| { notes.push(format!("scale {}: the cards do not say which end is better, so it is written as neither", card.id)); "neither" }, |(_, better)| *better);
+    let _ = writeln!(out, "scale {:?} {{\n    quantity {:?}\n    describe {:?}\n    below {:?}\n    better {better:?}", card.id, card.quantity, card.describe, card.below);
     let mut moved = Vec::new();
     for rung in &card.rungs {
         let at = measure.map_or(rung.at, |measure| (measure.place)(rung.at));
@@ -526,7 +534,7 @@ mod tests {
         let imported = import(&[part], &have);
         let text = |path: &str| imported.files.iter().find(|file| file.path == path).unwrap_or_else(|| panic!("{path} is written")).text.as_str();
         // Stress comes down from 0..1000 to 0..100 and a belief's age to whole days; no other scale moves.
-        assert_eq!(text("rules/world/scales.kdl"), format!("pack \"world\"\n\n{MARK}\n// The scales that turn a number into a word for the reader.\n\nscale \"stress\" {{\n    quantity \"stress\"\n    describe \"What has piled up.\"\n    below \"calm\"\n    rung 5 \"easy\"\n    rung 19 \"uneasy\"\n    rung 100 \"broken\" rank=\"V\"\n}}\n\nscale \"belief-age\" {{\n    quantity \"age\"\n    describe \"How old.\"\n    below \"new\"\n    rung 1 \"fresh\"\n    rung 2 \"settled\"\n}}\n\nscale \"warmth\" {{\n    quantity \"warmth\"\n    describe \"How \\\"warm\\\".\"\n    below \"cold\"\n    rung 100 \"civil\"\n}}\n"));
+        assert_eq!(text("rules/world/scales.kdl"), format!("pack \"world\"\n\n{MARK}\n// The scales that turn a number into a word for the reader.\n\nscale \"stress\" {{\n    quantity \"stress\"\n    describe \"What has piled up.\"\n    below \"calm\"\n    better \"lower\"\n    rung 5 \"easy\"\n    rung 19 \"uneasy\"\n    rung 100 \"broken\" rank=\"V\"\n}}\n\nscale \"belief-age\" {{\n    quantity \"age\"\n    describe \"How old.\"\n    below \"new\"\n    better \"neither\"\n    rung 1 \"fresh\"\n    rung 2 \"settled\"\n}}\n\nscale \"warmth\" {{\n    quantity \"warmth\"\n    describe \"How \\\"warm\\\".\"\n    below \"cold\"\n    better \"higher\"\n    rung 100 \"civil\"\n}}\n"));
         // A skill the world has and a habit and a pastime the pack has are kept; a modifier that
         // grows with the grade is written as it is; what the game has no word for yet is a comment.
         assert_eq!(text("rules/world/conditions.kdl"), format!("pack \"world\"\n\n{MARK}\n// The timed states a person can be in, and what each does to them.\n\ncondition \"keen\" {{\n    title \"Keen\"\n    describe \"Sharp for a while.\"\n    lasts-minutes 90\n    graded #true\n    modifier stat=\"perception\" kind=\"flat\" amount=1 per-level=#true\n    modifier stat=\"speed:searching\" kind=\"scale\" amount=20\n    // speed:mixing (scale -30 per level) is left out: the world has no mixing skill yet\n    modifier stat=\"habit-gain:tea\" kind=\"scale\" amount=40\n    // habit-gain:dice (scale 40) is left out: the world has no dice habit yet\n    modifier stat=\"carry\" kind=\"flat\" amount=2\n    modifier stat=\"enjoys:fishing\" kind=\"scale\" amount=60\n    // enjoys:golf (scale 60) is left out: the world has no golf pastime yet\n}}\n"));

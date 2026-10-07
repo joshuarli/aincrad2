@@ -134,7 +134,7 @@ impl<'a> Ctx<'a> {
         let mut out=String::new();
         if !mattered.is_empty() {
             let standings=ties::standings(world,id);
-            write!(out,"<h3>People who mattered</h3>{}<ol class=\"ties\">",self.ego(id,&mattered)).expect("string write");
+            write!(out,"<h3>Relationships</h3>{}<ol class=\"ties\">",self.ego(id,&mattered)).expect("string write");
             for tie in mattered.iter().take(TOLD) {
                 let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);
                 let mut tags=Vec::new();
@@ -154,7 +154,7 @@ impl<'a> Ctx<'a> {
                 write!(out,"<li><div class=\"tie-who\">{}<small>{}</small></div><p class=\"tie-now\">{}</p><p class=\"tie-passed\">{}{}.</p>{}</li>",self.mention(Ref::Player(tie.other)),tags.join(" · "),self.standing_said(id,standing,tie.other),super::works::capital(&passed),if more>0 {format!("; and {more} more")} else {String::new()},if chips.is_empty() {String::new()} else {format!("<span class=\"fights\">{chips}</span>")}).expect("string write");
             }
             out.push_str("</ol>");
-            if mattered.len()>TOLD {write!(out,"<p class=\"note\">{} more had something pass between them and this one; the drawing shows the first {}.</p>",mattered.len()-TOLD,mattered.len().min(DRAWN)).expect("string write");}
+            if mattered.len()>TOLD {write!(out,"<p class=\"note\">And {} more; the drawing shows the first {}.</p>",mattered.len()-TOLD,mattered.len().min(DRAWN)).expect("string write");}
         }
         // The groups they were of, each a link to its own sheet.
         let groups=self.groups();let mut of=Facts::default();

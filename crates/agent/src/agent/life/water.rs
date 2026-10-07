@@ -339,7 +339,7 @@ mod tests {
         content.verbs.push(VerbDef { id: VerbId(2), name: "fish".into(), kind: VerbKind::Action, resolver: "fish".into(), describe: "Fish".into(), min_minutes: 60, max_minutes: 240, fatigue_per_hour: 15, learns: vec![], chronicles: vec![] });
         content.goals.push(GoalDef { id: GoalKindId(1), name: "work-the-water".into(), complete: "ongoing".into(), abandon_after_failures: 3, abandon_if: Vec::new(), methods: vec![MethodId(1)] });
         let step = |verb, selector: &str| StepDef { operator: StepOperator::Verb(VerbId(verb)), selector: Some(selector.into()), argument: None, until: None };
-        content.methods.push(MethodDef { id: MethodId(1), name: "fish-the-best-water".into(), goal: GoalKindId(1), min_minutes: 60, considerations: vec![],
+        content.methods.push(MethodDef {says: String::new(),  id: MethodId(1), name: "fish-the-best-water".into(), goal: GoalKindId(1), min_minutes: 60, considerations: vec![],
             steps: vec![step(0, "fishing-water"), StepDef { until: Some("creel-full".into()), ..step(2, "fishing-water") }, step(0, "nearest-safe-town")] });
         content.careers.push(CareerDef { id: ANGLER, name: "angler".into(), slot: Some(FISHING), goals: vec![(GoalKindId(1), 900)], considerations: vec![] });
         content

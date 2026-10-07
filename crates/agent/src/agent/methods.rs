@@ -923,7 +923,7 @@ mod tests {
         let mut content = pack();
         content.methods[0].steps[1].until = Some("level-at-least".into());
         content.goals.push(GoalDef { id: GoalKindId(1), name: "parent-purpose".into(), complete: "ongoing".into(), abandon_after_failures: 3, abandon_if: vec![], methods: vec![MethodId(1)] });
-        content.methods.push(MethodDef { id: MethodId(1), name: "prepare-and-return".into(), goal: GoalKindId(1), min_minutes: 360, considerations: vec![], steps: vec![StepDef { operator: StepOperator::Subgoal(GoalKindId(0)), selector: None, argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("nearest-safe-town".into()), argument: None, until: None }] });
+        content.methods.push(MethodDef {says: String::new(),  id: MethodId(1), name: "prepare-and-return".into(), goal: GoalKindId(1), min_minutes: 360, considerations: vec![], steps: vec![StepDef { operator: StepOperator::Subgoal(GoalKindId(0)), selector: None, argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("nearest-safe-town".into()), argument: None, until: None }] });
         content.careers[0].goals = vec![(GoalKindId(1), 600)];
         let mut actor = view();
         actor.mind = review(&actor, &content);

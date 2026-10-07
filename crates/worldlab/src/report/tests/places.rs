@@ -15,7 +15,7 @@ fn each_floor_reached_is_a_map_of_its_places_with_who_is_there_and_where_the_dea
     for (tab,world,reached) in [("floor-1",&saved.floors[0].world,1u8),("floor-2",&saved.world,2)] {
         let (guide,story)=tab_panels(html,tab);
         let anchor=if tab=="floor-2" {"places".to_owned()} else {format!("{tab}/places")};
-        assert!(guide.contains(&format!("<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">The floors as they stood</a></li>")));
+        assert!(guide.contains(&format!("<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">Floors</a></li>")));
         let drawn=maps(story,&anchor);
         assert_eq!(drawn.iter().map(|(floor,_)|*floor).collect::<Vec<_>>(),(1..=reached).collect::<Vec<_>>(),"{tab} draws the floors it has reached and no other");
         let figures=places::figures(world,content);
@@ -23,7 +23,7 @@ fn each_floor_reached_is_a_map_of_its_places_with_who_is_there_and_where_the_dea
             let floor=content.floors.iter().find(|floor|floor.number==number).unwrap();
             let layout=places::layout(content,floor);
             // Every place of the floor is a mark that opens it, and says how many are there.
-            let mut marked=opened(map);marked.sort();
+            let mut marked:Vec<&str>=opened(map).into_iter().filter(|key|key.starts_with('l')).collect();marked.sort();
             let mut wanted:Vec<String>=floor.locations.iter().map(|place|Ref::Location(*place).key()).collect();wanted.sort();
             assert_eq!(marked,wanted,"{tab}: floor {number} marks each of its places once");
             let (mut here,mut fell)=(0,0);
@@ -34,9 +34,12 @@ fn each_floor_reached_is_a_map_of_its_places_with_who_is_there_and_where_the_dea
                 assert!(mark.contains(&format!("data-note=\"{} here",held.here.len())),"{mark}");
                 assert_eq!(mark.contains(&format!("<text class=\"map-count\"")),!held.here.is_empty());
                 if !held.here.is_empty() {assert!(mark.contains(&format!(">{}</text><text class=\"map-name\"",held.here.len())),"{mark}");}
-                assert_eq!(mark.matches("class=\"tl-death\"").count(),held.fell.len(),"a square for each who died there");
+                // Each of the dead is a mark of their own beside the place's, and opens that death.
+                assert!(!mark.contains("class=\"tl-death\""),"{mark}");
+                for (player,at,_) in &held.fell {assert!(map.contains(&format!("<a class=\"tl-mark\" data-ref=\"{}\" data-kind=\"death\" data-note=\"Died here on day {}\"><rect class=\"tl-death\"",Ref::Death(*player).key(),at.day())),"a square for each who died there");}
                 here+=held.here.len();fell+=held.fell.len();
             }
+            assert_eq!(map.matches("class=\"tl-death\"").count(),fell,"{tab}: floor {number} has one square for each of its dead");
             assert!(map.contains(&format!("aria-label=\"Floor {number}: {here} people in {} places, {fell} deaths here\"",layout.spots.len())));
             // The ways of the floor are drawn, a closed one as closed.
             let inner:Vec<&a2_content::EdgeDef>=content.edges.iter().filter(|edge|floor.locations.contains(&edge.from)&&floor.locations.contains(&edge.to)).collect();

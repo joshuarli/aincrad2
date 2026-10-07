@@ -12,7 +12,9 @@ use crate::told::{Entity,Told};
 
 /// One person in a field: the phrases that say what they did in it, the weightiest first.
 #[derive(Clone,Debug,PartialEq,Eq)]
-pub struct Placing {pub player:PlayerId,pub figures:Vec<Told>}
+pub struct Placing {pub player:PlayerId,pub figures:Vec<Told>,
+    /// The best grade of anything they made, in a field that grades what is made and for someone who made something.
+    pub best:Option<u8>}
 
 /// One kind of work with everyone who did any of it, best first.
 #[derive(Clone,Debug,PartialEq,Eq)]
@@ -31,7 +33,7 @@ impl Field {
     pub fn ranked(title:impl Into<String>,skill:Option<SkillId>,ranked_by:impl Into<String>,mut entries:Vec<(PlayerId,Vec<u64>,Vec<Told>)>)->Option<Field> {
         if entries.is_empty() {return None;}
         entries.sort_by(|a,b|b.1.cmp(&a.1).then(a.0.cmp(&b.0)));
-        Some(Field {title:title.into(),skill,ranked_by:ranked_by.into(),placings:entries.into_iter().map(|(player,_,figures)|Placing {player,figures}).collect()})
+        Some(Field {title:title.into(),skill,ranked_by:ranked_by.into(),placings:entries.into_iter().map(|(player,_,figures)|Placing {player,figures,best:None}).collect()})
     }
     /// Where someone stands in the field, counting from one, and what they did in it.
     pub fn place(&self,player:PlayerId)->Option<(usize,&Placing)> {
@@ -108,7 +110,7 @@ impl<'a> Read<'a> {
                 pieces[maker.index()][usize::from(item.grade.clamp(1,5))-1]+=1;
                 if content.items[item.kind.index()].rarity>=ItemRarity::Rare {rare[maker.index()]+=1;}
             }
-            let entries=self.people().filter_map(|player|{
+            let entries:Vec<(PlayerId,Vec<u64>,Vec<Told>)>=self.people().filter_map(|player|{
                 let at=player.id.index();
                 let made:[u64;5]=match kept {Some(craft)=>player.making.works.made[craft].map(u64::from),None=>pieces[at]};
                 let total:u64=made.iter().sum();
@@ -132,7 +134,12 @@ impl<'a> Read<'a> {
                 if orders>0 {figures.push(counted(orders,"order filled","orders filled"));}
                 Some((player.id,vec![best.map_or(0,|best|best as u64+1),best.map_or(0,|best|made[best]),total,rare[at],orders+for_others,tempers.len() as u64+batches],figures))
             }).collect();
-            Field::ranked(heading(&skill.name),Some(skill.id),"the best grade made, how many at that grade, then pieces made",entries)
+            // A craft's first score is the best grade made, or nothing.
+            let bests:BTreeMap<PlayerId,u64>=entries.iter().map(|(player,scores,_):&(PlayerId,Vec<u64>,Vec<Told>)|(*player,scores[0])).collect();
+            Field::ranked(heading(&skill.name),Some(skill.id),"the best grade made, how many at that grade, then pieces made",entries).map(|mut field|{
+                for placing in &mut field.placings {placing.best=bests.get(&placing.player).and_then(|best|u8::try_from(*best).ok()).filter(|best|*best>0);}
+                field
+            })
         }).collect()
     }
 

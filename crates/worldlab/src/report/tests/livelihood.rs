@@ -58,7 +58,7 @@ fn a_sheet_says_what_someone_did_for_a_living_and_what_living_cost_them() {
     assert_eq!(row(&living,"Col spent"),"140 on food · 6 on drink · 40 on beds · 300 on rent");
     // The blocks stand between who the person is and their life story, and what they name opens.
     let at=|heading:&str|sheet.find(&format!("<h3>{heading}</h3>")).unwrap_or_else(||panic!("a {heading} block"));
-    assert!(at("Who they are")<at("Work")&&at("Work")<at("Living")&&at("Living")<at("Equipment"));
+    assert!(at("Character")<at("Work")&&at("Work")<at("Living")&&at("Living")<at("Equipment"));
     for opened in [Ref::Term(Term::Career(angler.id)).key(),Ref::Term(Term::Skill(content.runtime.skill(SkillName::Fishing).unwrap())).key(),Ref::Gear(weapon).key(),Ref::Kind(fish).key(),Ref::Term(Term::Scale(scales::scale(&content,ScaleName::FareGrade).def.id)).key()] {
         assert!(sheet.contains(&format!("=\"{opened}\""))&&html.contains(&format!("data-sheet=\"{opened}\"")),"{opened} is a link with an entry behind it");
     }

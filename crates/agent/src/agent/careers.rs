@@ -457,7 +457,7 @@ mod tests {
         content.curves.push(CurveDef { id: CurveId(content.curves.len() as u16), name: "constant-motive".into(), curve: Curve::new(&[(0, 100), (1000, 100)]).unwrap() });
         let curve = content.curves.last().unwrap().id;
         for id in 2..4 {
-            content.considerations.push(ConsiderationDef { id: ConsiderationId(id), name: format!("other-motive-{id}"), input: "trait".into(), argument: Some(ConsiderationArgument::Trait(TraitId(0))), curve, weight: 1000 });
+            content.considerations.push(ConsiderationDef {says: String::new(),  id: ConsiderationId(id), name: format!("other-motive-{id}"), input: "trait".into(), argument: Some(ConsiderationArgument::Trait(TraitId(0))), curve, weight: 1000 });
             for career in &mut content.careers { career.considerations.push(WeightedConsideration { consideration: ConsiderationId(id), gate: false }); }
         }
         let mut actor = view();
@@ -507,7 +507,7 @@ mod tests {
     #[test]
     fn review_reports_only_a_protected_then_beaten_valid_plan_as_voluntary() {
         let mut content = pack();
-        content.considerations.push(ConsiderationDef { id: ConsiderationId(2), name: "curiosity".into(), input: "trait".into(), argument: Some(ConsiderationArgument::Trait(TraitId(2))), curve: CurveId(0), weight: 1000 });
+        content.considerations.push(ConsiderationDef {says: String::new(),  id: ConsiderationId(2), name: "curiosity".into(), input: "trait".into(), argument: Some(ConsiderationArgument::Trait(TraitId(2))), curve: CurveId(0), weight: 1000 });
         let mut alternative = content.methods[0].clone();
         alternative.id = MethodId(1);
         alternative.name = "curious-alternative".into();

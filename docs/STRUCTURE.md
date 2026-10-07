@@ -158,7 +158,7 @@ Current versions:
 | Constant | Value | Defined in |
 |---|---|---|
 | `PROTOCOL_VERSION` | 22 | `crates/protocol/src/lib.rs` |
-| `PACK_FORMAT` | 37 | `crates/content/src/lib.rs` |
+| `PACK_FORMAT` | 38 | `crates/content/src/lib.rs` |
 | `BATTLE_PACK_FORMAT` | 11 | `crates/battle/src/pack.rs` |
 | `NARRATION_FORMAT` | 10 | `crates/battle-text/src/pack.rs` |
 | `STORY_FORMAT` | 1 | `crates/story/src/lib.rs` |
@@ -194,6 +194,10 @@ Pack 37 keys raid meeting time and location by boss and organizer, replacing the
 shared organizer fact. Earlier packs are rejected so their location and organizer
 arguments cannot be interpreted with the new meanings. This raid schema change
 does not alter protocol, save or run layouts.
+
+Pack 38 combines the raid fact meanings with reader-facing consideration and
+method phrases and scale direction. Both branches used version 37 for different
+contracts, so their packs are rejected and must be rebuilt from KDL.
 
 ### Native receipts and decision state
 

@@ -1,4 +1,4 @@
-//! The economy at a glance: a small section of plain bars and lines under the board.
+//! Economy: a small section of plain bars and lines under the board.
 //! What was made, caught, eaten and sold is a bar for each sort with its count at the
 //! tip; where the col went is one bar split by where, with every part named and counted
 //! beside it; where it came from is the same count without a bar; and a town's price
@@ -13,7 +13,7 @@ use super::sheets::{Ctx,Ref};
 use super::{escape,grouped};
 
 
-pub(super) const TITLE:&str="The economy at a glance";
+pub(super) const TITLE:&str="Economy";
 
 
 /// One bar for each sort, as long as its share of the largest, with the count at its tip.
@@ -69,6 +69,22 @@ fn spark(prices:&[u32],low:u32,high:u32,said:&str)->String {
     format!("<svg class=\"spark\" viewBox=\"0 0 {width} {height}\" width=\"{width}\" height=\"{height}\" role=\"img\" aria-label=\"{said}\"><title>{said}</title><polyline points=\"{points}\"/><circle cx=\"{x}\" cy=\"{y}\" r=\"{radius}\"/></svg>",said=escape(said))
 }
 
+/// What a later moment's economy added to an earlier one's: every count and flow as the
+/// difference, the purses as they stood at each end, and the prices of the weeks between.
+fn since(now:&Economy,then:&Economy)->Economy {
+    let less=|line:&economy::Count,known:&[economy::Count]|economy::Count {label:line.label.clone(),amount:line.amount.saturating_sub(known.iter().find(|known|known.label==line.label).map_or(0,|known|known.amount))};
+    let flow=|now:&economy::Flow,then:&economy::Flow|economy::Flow {total:now.total.saturating_sub(then.total),parts:now.parts.iter().map(|part|less(part,&then.parts)).filter(|part|part.amount>0).collect()};
+    Economy {
+        tallies:now.tallies.iter().map(|tally|economy::Tally {title:tally.title,counts:tally.counts,lines:tally.lines.iter().map(|line|less(line,then.tallies.iter().find(|known|known.title==tally.title).map_or(&[][..],|known|&known.lines))).collect()}).collect(),
+        spent:flow(&now.spent,&then.spent),earned:flow(&now.earned,&then.earned),
+        began_with:then.held,held:now.held,estates_held:now.estates_held,
+        markets:now.markets.iter().map(|market|{
+            let weeks=then.markets.iter().find(|known|known.location==market.location).and_then(|known|known.stocks.first()).map_or(0,|(_,prices)|prices.len().saturating_sub(1));
+            economy::Market {location:market.location,stocks:market.stocks.iter().map(|(stock,prices)|(*stock,prices[weeks.min(prices.len().saturating_sub(1))..].to_vec())).collect()}
+        }).collect(),
+    }
+}
+
 impl Ctx<'_> {
     pub(super) fn economy(&self)->&Economy {self.economy.get_or_init(||economy::economy(&self.saved.world,&self.saved.content))}
     /// Each town's price for a unit of each stock: a row to a stock, a column to a town.
@@ -97,13 +113,23 @@ impl Ctx<'_> {
         let economy=self.economy();
         if economy.is_quiet() {return String::new();}
         let col=self.mention(Word::Col);
-        let mut out=format!("<section id=\"{anchor}\" class=\"economy\"><p class=\"label\">The world at work</p><h2>The economy at a glance</h2><p class=\"note\">The world began with {} {col} in its purses. {} more came in and {} went out for good; purses hold {}, including {} in estates.</p><div class=\"econ-grid\">",
-            grouped(economy.began_with),grouped(economy.earned.total),grouped(economy.spent.total),grouped(economy.held),grouped(economy.estates_held));
-        for tally in &economy.tallies {out.push_str(&bars(tally));}
-        if economy.spent.total>0 {write!(out,"<article class=\"econ\"><h3>Where the col went</h3><p class=\"field-by\">{} {col} paid to shops, inns, landlords and stations: none of it came back.</p>{}</article>",grouped(economy.spent.total),parts(&economy.spent,true)).expect("string write");}
-        if economy.earned.total>0 {write!(out,"<article class=\"econ\"><h3>Where the col came from</h3><p class=\"field-by\">{} {col} that entered the world after its first day.</p>{}</article>",grouped(economy.earned.total),parts(&economy.earned,false)).expect("string write");}
-        out.push_str(&self.prices(economy));
-        out.push_str("</div></section>");
+        // One economy as its sentence and its cards: `began` says what the purses' first figure is of.
+        let told=|economy:&Economy,began:&str,entered:&str|{
+            let mut out=format!("<p class=\"note\">{began} {} {col} in its purses. {} more came in and {} went out for good; purses hold {}, including {} in estates.</p><div class=\"econ-grid\">",
+                grouped(economy.began_with),grouped(economy.earned.total),grouped(economy.spent.total),grouped(economy.held),grouped(economy.estates_held));
+            for tally in &economy.tallies {out.push_str(&bars(tally));}
+            if economy.spent.total>0 {write!(out,"<article class=\"econ\"><h3>Where the col went</h3><p class=\"field-by\">{} {col} paid to shops, inns, landlords and stations: none of it came back.</p>{}</article>",grouped(economy.spent.total),parts(&economy.spent,true)).expect("string write");}
+            if economy.earned.total>0 {write!(out,"<article class=\"econ\"><h3>Where the col came from</h3><p class=\"field-by\">{} {col} that entered the world {entered}.</p>{}</article>",grouped(economy.earned.total),parts(&economy.earned,false)).expect("string write");}
+            out.push_str(&self.prices(economy));
+            out.push_str("</div>");out
+        };
+        let mut out=format!("<section id=\"{anchor}\" class=\"economy\"><p class=\"label\">The world at work</p><h2>Economy</h2>");
+        // A later tab tells the stretch since the floor before fell, and keeps the whole run behind a disclosure.
+        match &self.before {
+            Some(before)=>write!(out,"{}<details class=\"more\"><summary>The whole run</summary>{}</details>",told(&since(economy,&before.economy),&format!("When floor {} fell the world had",before.floor),"since then"),told(economy,"The world began with","after its first day")).expect("string write"),
+            None=>out.push_str(&told(economy,"The world began with","after its first day")),
+        }
+        out.push_str("</section>");
         out
     }
 }

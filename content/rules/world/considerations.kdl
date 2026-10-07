@@ -1,6 +1,7 @@
 pack "world"
 
 consideration "bold" {
+    says "their boldness"
     input "trait"
     argument "boldness"
     curve "linear"
@@ -8,6 +9,7 @@ consideration "bold" {
 }
 
 consideration "ambitious" {
+    says "their ambition"
     input "trait"
     argument "ambition"
     curve "linear"
@@ -15,6 +17,7 @@ consideration "ambitious" {
 }
 
 consideration "curious" {
+    says "their curiosity"
     input "trait"
     argument "curiosity"
     curve "linear"
@@ -22,6 +25,7 @@ consideration "curious" {
 }
 
 consideration "social" {
+    says "their sociability"
     input "trait"
     argument "sociability"
     curve "linear"
@@ -29,6 +33,7 @@ consideration "social" {
 }
 
 consideration "loyal" {
+    says "their loyalty"
     input "trait"
     argument "loyalty"
     curve "linear"
@@ -36,6 +41,7 @@ consideration "loyal" {
 }
 
 consideration "greedy" {
+    says "their greed"
     input "trait"
     argument "greed"
     curve "linear"
@@ -43,6 +49,7 @@ consideration "greedy" {
 }
 
 consideration "timid" {
+    says "their caution"
     input "trait"
     argument "boldness"
     curve "inverse"
@@ -50,6 +57,7 @@ consideration "timid" {
 }
 
 consideration "can-slot-smithing" {
+    says "being free to take up smithing"
     input "can-slot"
     argument "smithing"
     curve "boolean-gate"
@@ -57,6 +65,7 @@ consideration "can-slot-smithing" {
 }
 
 consideration "smith-slot-cost" {
+    says "what it would cost them to take up smithing"
     input "slot-switch-cost"
     argument "smithing"
     curve "slot-cost"
@@ -64,6 +73,7 @@ consideration "smith-slot-cost" {
 }
 
 consideration "search-slot-cost" {
+    says "what it would cost them to take up searching"
     input "slot-switch-cost"
     argument "searching"
     curve "slot-cost"
@@ -71,18 +81,21 @@ consideration "search-slot-cost" {
 }
 
 consideration "risk-fits" {
+    says "how the danger they expected of the hunting ground sat with the risk they will bear"
     input "believed-zone-danger-minus-risk-tolerance"
     curve "risk-acceptance"
     weight 900
 }
 
 consideration "needs-money" {
+    says "the state of their purse"
     input "wallet"
     curve "wallet-need"
     weight 600
 }
 
 consideration "smith-experience" {
+    says "their skill at smithing"
     input "proficiency"
     argument "smithing"
     curve "linear"
@@ -90,6 +103,7 @@ consideration "smith-experience" {
 }
 
 consideration "combat-experience" {
+    says "their skill in a fight"
     input "proficiency"
     argument "combat"
     curve "linear"
@@ -97,30 +111,35 @@ consideration "combat-experience" {
 }
 
 consideration "known-smith" {
+    says "knowing a smith"
     input "known-smith-count"
     curve "boolean-gate"
     weight 0
 }
 
 consideration "valuable-facts" {
+    says "holding knowledge worth selling"
     input "unsold-valuable-facts"
     curve "boolean-gate"
     weight 600
 }
 
 consideration "healthy" {
+    says "the state of their health"
     input "hp-fraction"
     curve "linear"
     weight 400
 }
 
 consideration "boss-prepared" {
+    says "how sure they were of the boss's ways"
     input "boss-pattern-confidence"
     curve "linear"
     weight 700
 }
 
 consideration "smith-interest" {
+    says "their greed, which draws a person to smithing"
     input "trait"
     argument "greed"
     curve "specialist-interest"
@@ -128,6 +147,7 @@ consideration "smith-interest" {
 }
 
 consideration "smith-motivation" {
+    says "their greed, which keeps a smith at the work"
     input "trait"
     argument "greed"
     curve "linear"
@@ -135,6 +155,7 @@ consideration "smith-motivation" {
 }
 
 consideration "smith-independence" {
+    says "their taste for working alone"
     input "trait"
     argument "sociability"
     curve "inverse"
@@ -142,96 +163,112 @@ consideration "smith-independence" {
 }
 
 consideration "frontier-risk-fits" {
+    says "how the danger they expected of the frontier sat with the risk they will bear"
     input "believed-frontier-danger-minus-risk-tolerance"
     curve "risk-acceptance"
     weight 900
 }
 
 consideration "knows-npc-smith" {
+    says "knowing a town smith"
     input "knows-npc-smith"
     curve "boolean-gate"
     weight 0
 }
 
 consideration "frontier-information-gain" {
+    says "how much there was still to learn of the frontier"
     input "frontier-information-gain"
     curve "boolean-gate"
     weight 700
 }
 
 consideration "known-zone-information-gain" {
+    says "how much there was still to learn of ground they knew"
     input "known-zone-information-gain"
     curve "boolean-gate"
     weight 700
 }
 
 consideration "raid-training-needed" {
+    says "how far their level fell short of the raid's"
     input "raid-level-gap"
     curve "readiness-needed"
     weight 900
 }
 
 consideration "raid-level-ready" {
+    says "their level being ready for the raid"
     input "raid-level-ready"
     curve "boolean-gate"
     weight 0
 }
 
 consideration "upgrade-materials-needed" {
+    says "lacking the materials to temper their weapon"
     input "upgrade-material-deficit"
     curve "readiness-needed"
     weight 800
 }
 
 consideration "upgrade-materials-ready" {
+    says "having the materials to temper their weapon"
     input "upgrade-material-deficit"
     curve "readiness-met"
     weight 0
 }
 
 consideration "weapon-upgrade-possible" {
+    says "their weapon being fit to temper further"
     input "weapon-upgrade-possible"
     curve "boolean-gate"
     weight 0
 }
 
 consideration "training-source-known" {
+    says "knowing ground that could still train them"
     input "needs-new-training-zone"
     curve "inverse"
     weight 0
 }
 
 consideration "needs-training-ground" {
+    says "having outgrown the ground they train on"
     input "needs-new-training-zone"
     curve "boolean-gate"
     weight 0
 }
 
 consideration "training-risk-fits" {
+    says "how the danger they expected of the training ground sat with the risk they will bear"
     input "believed-training-danger-minus-risk-tolerance"
     curve "risk-acceptance"
     weight 900
 }
 
 consideration "needs-frontier-training" {
+    says "needing more levels before the frontier"
     input "needs-training-for-frontier"
     curve "boolean-gate"
     weight 0
 }
 
 consideration "armor-available" {
+    says "better armor being for sale"
     input "armor-upgrade-available"
     curve "boolean-gate"
     weight 0
 }
 
 consideration "armor-benefit" {
+    says "how much better armor would help"
     input "armor-defense-gain"
     curve "armor-preparation-value"
     weight 2000
 }
 
 consideration "upgrade-material-source-unknown" {
+    says "not knowing where tempering materials are found"
     input "upgrade-material-source-unavailable"
     curve "boolean-gate"
     weight 0
@@ -239,6 +276,7 @@ consideration "upgrade-material-source-unknown" {
 
 
 consideration "formed-raid-member" {
+    says "being pledged to a raid already formed"
     input "formed-raid-member"
     curve "boolean-gate"
     weight 0

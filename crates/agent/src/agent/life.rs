@@ -301,7 +301,7 @@ mod tests {
     fn shaped() -> Content {
         let mut content = pack();
         content.traits.push(a2_content::TraitDef::axis(AMBITION, "ambition"));
-        content.scales.push(ScaleDef { id: ScaleId(0), name: "temperament-level".into(), quantity: String::new(), describe: String::new(), below: String::new(), rungs: [50, 150, 250, 350, 450].into_iter().map(|at| ScaleRung { at, rank: None, word: String::new() }).collect() });
+        content.scales.push(ScaleDef {better: a2_content::ScaleBetter::Neither,  id: ScaleId(0), name: "temperament-level".into(), quantity: String::new(), describe: String::new(), below: String::new(), rungs: [50, 150, 250, 350, 450].into_iter().map(|at| ScaleRung { at, rank: None, word: String::new() }).collect() });
         content.leisure.evening_from = 1080;
         content.leisure.evening_urge = 3000;
         content.leisure.urge_per_stress = 60;

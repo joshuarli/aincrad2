@@ -133,7 +133,7 @@ mod tests {
     /// labyrinth, the state of being afraid and three styles.
     fn content(count:u16)->(Content,Named) {
         let mut content=fixture_content(count);
-        content.scales.push(ScaleDef {id:ScaleId(0),name:"temperament-level".into(),quantity:"temperament".into(),describe:String::new(),below:String::new(),rungs:[50,150,250,350,450].into_iter().map(|at|ScaleRung {at,rank:None,word:String::new()}).collect()});
+        content.scales.push(ScaleDef {better: a2_content::ScaleBetter::Neither, id:ScaleId(0),name:"temperament-level".into(),quantity:"temperament".into(),describe:String::new(),below:String::new(),rungs:[50,150,250,350,450].into_iter().map(|at|ScaleRung {at,rank:None,word:String::new()}).collect()});
         let held=|content:&mut Content,name:&str,family:TraitFamily,about:TraitAbout|{let id=TraitId(u16::try_from(content.traits.len()).unwrap());content.traits.push(TraitDef {family,about,..TraitDef::axis(id,name)});id};
         let courage=held(&mut content,"nerve",TraitFamily::Temperament,TraitAbout::Nothing);
         let riposte=held(&mut content,"knack-riposte",TraitFamily::Knack,TraitAbout::Knack("knack-riposte".into()));

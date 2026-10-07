@@ -4,7 +4,7 @@ use a2_analysis::knowledge;
 
 fn opened(fragment:&str)->Vec<&str> {fragment.split("data-ref=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect()}
 /// A person's block of what they knew, where their sheet has one.
-fn knew(sheet:&str)->Option<&str> {sheet.split("<h3>What they knew</h3>").nth(1).map(|rest|rest.split("</dl>").next().unwrap())}
+fn knew(sheet:&str)->Option<&str> {sheet.split("<h3>Knowledge</h3>").nth(1).map(|rest|rest.split("</dl>").next().unwrap())}
 
 #[test]
 fn every_fact_of_note_has_a_sheet_that_draws_how_it_travelled_as_the_record_has_it() {
@@ -14,7 +14,7 @@ fn every_fact_of_note_has_a_sheet_that_draws_how_it_travelled_as_the_record_has_
         let travels=knowledge::travels(world,&saved.content);
         assert!(travels.iter().any(|travel|travel.tracked)&&travels.iter().any(|travel|!travel.tracked),"{tab}: facts were learned and creatures fought");
         let anchor=if tab=="floor-2" {"knowledge".to_owned()} else {format!("{tab}/knowledge")};
-        assert!(guide.contains(&format!("<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">What the world knew</a></li>")));
+        assert!(guide.contains(&format!("<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">What was known</a></li>")));
         let section=story.split(&format!("<section id=\"{anchor}\" class=\"knowledge\">")).nth(1).expect("the knowledge section").split("</section>").next().unwrap();
         // The page lists the tracked facts the most people came to hold, most first.
         let mut tracked:Vec<&knowledge::Travel>=travels.iter().filter(|travel|travel.tracked).collect();
@@ -63,11 +63,11 @@ fn a_sheet_says_what_its_person_knew_what_they_hold_that_is_not_so_and_what_they
             let noted=travels.iter().filter(|travel|held.iter().any(|belief|belief.key==travel.key)&&travel.hearings.iter().any(|hearing|hearing.learner==player.id)).count();
             let dealings=knowledge::dealings(world,&saved.content,&travels,player.id);
             let Some(block)=knew(sheet) else {assert!(wrong==0&&noted==0&&dealings.sold.is_empty()&&dealings.told==0);continue;};
-            assert_eq!(block.contains(&format!("<dt>Knows of note ({noted})</dt>")),noted>0,"{tab}");
+            assert_eq!(block.contains(&format!("<dt>Notable facts ({noted})</dt>")),noted>0,"{tab}");
             assert_eq!(block.contains(&format!(" ({wrong} of {})</dt>",held.len())),wrong>0,"{tab}: what is false is counted against all they hold");
             assert_eq!(block.contains(&format!("<dt>Sold ({} for ",dealings.sold.len())),!dealings.sold.is_empty());
             assert_eq!(block.contains("<dt>Told</dt>"),dealings.told>0);
-            assert_eq!(block.contains("<dt>First of anyone to know</dt>"),!dealings.first.is_empty());
+            assert_eq!(block.contains("<dt>Learned first</dt>"),!dealings.first.is_empty());
             for key in opened(block) {assert_eq!(serves(key),1,"{tab}: {key} opens one entry of this tab");}
             told+=1;mistaken+=wrong;
         }
@@ -98,7 +98,7 @@ fn the_board_names_the_costliest_falsehood_with_what_it_cost_and_whose_word_it_w
     let section=html.split("<section id=\"knowledge\" class=\"knowledge\">").nth(1).unwrap().split("</section>").next().unwrap();
     let card=unlinked(section.split("<h3>The costliest falsehood</h3>").nth(1).unwrap().split("</article>").next().unwrap());
     let (victim,teller,place)=(escape(history::player_name(&saved.world,&saved.content,PlayerId(0))),escape(history::player_name(&saved.world,&saved.content,PlayerId(1))),escape(&proper_name(&saved.content.locations[field.index()].name)));
-    assert!(card.contains(&format!("{victim} acted on zone danger ({place}) as level 2 when it was level 5, and lost 37 strength on day 0. It was {teller}'s word.")),"{card}");
+    assert!(card.contains(&format!("{victim} acted on zone danger of {place} as level 2 when it was level 5, and lost 37 strength on day 0. It was {teller}'s word.")),"{card}");
     // The fact's own sheet tells the cost too, and who had it from whom.
     let sheet=sheet_in(&html,&Ref::Fact(key).key());
     assert!(sheet.contains("<h3>What acting on it cost</h3>")&&unlinked(sheet).contains(&format!("first held by {victim} on day 0, from {teller}.")),"{}",unlinked(sheet));

@@ -76,6 +76,8 @@ impl<'a> Scale<'a> {
 impl<'a> Reading<'a> {
     pub fn scale(&self) -> Scale<'a> { self.scale }
     pub fn word(&self) -> &'a str { self.scale.def.read(self.value).1 }
+    /// Whether the figure reads at the scale's good end, its bad end or neither.
+    pub fn leaning(&self) -> Option<bool> { self.scale.def.leaning(self.value) }
     pub fn rank(&self) -> Option<&'a str> { self.scale.def.read(self.value).0 }
     /// What a sheet says in place of the figure: `II (Journeyman)`, or the word alone on
     /// a scale without ranks.
@@ -156,11 +158,11 @@ mod tests {
 
     fn rung(at: i32, rank: Option<&str>, word: &str) -> ScaleRung { ScaleRung { at, rank: rank.map(str::to_owned), word: word.into() } }
     fn ranked() -> ScaleDef {
-        ScaleDef { id: ScaleId(0), name: "craft".into(), quantity: "craft".into(), describe: String::new(), below: "Raw".into(),
+        ScaleDef {better: a2_content::ScaleBetter::Neither,  id: ScaleId(0), name: "craft".into(), quantity: "craft".into(), describe: String::new(), below: "Raw".into(),
             rungs: vec![rung(1, Some("I"), "Prentice"), rung(200, Some("II"), "Hand"), rung(850, Some("III"), "Elder")] }
     }
     fn unranked() -> ScaleDef {
-        ScaleDef { id: ScaleId(1), name: "regard".into(), quantity: "regard".into(), describe: String::new(), below: "chill".into(),
+        ScaleDef {better: a2_content::ScaleBetter::Neither,  id: ScaleId(1), name: "regard".into(), quantity: "regard".into(), describe: String::new(), below: "chill".into(),
             rungs: vec![rung(100, None, "mild"), rung(500, None, "glad")] }
     }
 

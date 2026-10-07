@@ -373,7 +373,7 @@ chronicle "commitment-withdrawn" {
 
 chronicle "commitment-void" {
     significance 400
-    template "The promise binding {promiser} died on its own at {loc}."
+    template "{promiser}'s promise lapsed at {loc}: nothing was left to keep or break."
     actor "promiser"
     actors "participants" max=49
     commitment "promise"
@@ -726,7 +726,7 @@ chronicle "encounter-disagreed" {
 
 chronicle "level-reached" {
     significance 350
-    template "{who} reached a nerve level at {loc} ({value})."
+    template "{who}'s strain rose to nerve level {value} at {loc}."
     actor "who"
     value "value" type="number"
     caused
@@ -734,7 +734,7 @@ chronicle "level-reached" {
 
 chronicle "broke" {
     significance 350
-    template "{who} broke under strain at {loc} ({entry}), after {strain}."
+    template "{who} broke under strain at {loc}. The last straw: {strain}. What it left: {entry}."
     actor "who"
     value "entry" type="nerve-entry"
     second "strain" type="stress-cause"
@@ -743,7 +743,7 @@ chronicle "broke" {
 
 chronicle "held" {
     significance 350
-    template "{who} held under strain at {loc} ({entry}), after {strain}."
+    template "{who} was pushed to breaking at {loc} and held. The last straw: {strain}. What it left: {entry}."
     actor "who"
     deed "who" "held-nerve"
     value "entry" type="nerve-entry"
@@ -753,7 +753,7 @@ chronicle "held" {
 
 chronicle "nerve-eased" {
     significance 0
-    template "{who} felt their nerve ease to {value} at {loc}."
+    template "{who}'s stress eased to {value} of 100 at {loc}."
     actor "who"
     value "value" type="number"
     second "source" type="stress-cause" optional=#true
@@ -792,6 +792,6 @@ chronicle "pushed-on" {
     value "value" type="number"
 }
 
-chronicle "nerve-strained" { significance 0; template "{who} carried {value} stress after {source} at {loc}."; actor "who"; value "value" type="number"; second "source" type="stress-cause"; caused; }
+chronicle "nerve-strained" { significance 0; template "{who}'s stress rose to {value} of 100 at {loc}, from this: {source}."; actor "who"; value "value" type="number"; second "source" type="stress-cause"; caused; }
 
 chronicle "turn-back-asked" { significance 300; template "{who} asked {leader} to turn back at {loc}."; actor "who"; actor "leader"; value "level" type="number"; }

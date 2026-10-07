@@ -25,27 +25,32 @@ fn lifeline(sheet:&str)->&str {sheet.split("<h3>Lifeline</h3><div class=\"timeli
 fn the_run_in_time_is_drawn_under_the_masthead_in_lanes_whose_figures_are_the_worlds() {
     let (saved,html)=climb();
     let (guide,story)=tab_panels(html,"floor-2");
-    assert!(guide.contains("<li><a href=\"#timeline\" data-chapter=\"timeline\">The run in time</a></li>"));
+    assert!(guide.contains("<li><a href=\"#timeline\" data-chapter=\"timeline\">Timeline</a></li>"));
     assert!(story.split("<main").next().unwrap().contains("<figure id=\"timeline\" class=\"timeline\""),"the timeline is part of the masthead");
     let drawn=figure(story);let world=&saved.world;
     let told=timeline::world_timeline(world,&saved.content);
     let alive=world.players.iter().filter(|player|player.is_alive()).count();
     assert_eq!(lane(drawn,"Alive").unwrap().0,format!("{alive} of {}",world.players.len()));
+    // Under the floors every lane is the stretch this tab tells: what has happened since the first floor fell.
+    let since=saved.floors[0].time;
+    let late:Vec<_>=told.deaths.iter().filter(|death|death.time>since).collect();
     let (count,deaths)=lane(drawn,"Deaths").unwrap();
-    assert_eq!((count.parse::<usize>().unwrap(),deaths.matches("class=\"tl-death\"").count()),(world.players.len()-alive,world.players.len()-alive),"one square for each of the dead");
-    let mut fallen:Vec<String>=told.deaths.iter().map(|death|Ref::Death(death.player).key()).collect();fallen.sort();
+    assert_eq!((count.parse::<usize>().unwrap(),deaths.matches("class=\"tl-death\"").count()),(late.len(),late.len()),"one square for each who died in the stretch");
+    let mut fallen:Vec<String>=late.iter().map(|death|Ref::Death(death.player).key()).collect();fallen.sort();
     let mut squares:Vec<String>=marked(deaths).into_iter().map(str::to_owned).collect();squares.sort();
     assert_eq!(squares,fallen,"each square opens the death it is");
     let (kept,fights)=lane(drawn,"Kept fights").unwrap();
-    assert_eq!(kept,format!("{} of {}",world.fights.len(),grouped(u64::from(world.fight_count))));
-    assert_eq!(marked(fights),world.fights.iter().map(|fight|Ref::Fight(fight.id).key()).collect::<Vec<_>>(),"every kept fight is a mark, in the order they were fought");
+    let fought:Vec<_>=world.fights.iter().filter(|fight|fight.time>since).collect();
+    assert_eq!(kept,fought.len().to_string());
+    assert_eq!(marked(fights),fought.iter().map(|fight|Ref::Fight(fight.id).key()).collect::<Vec<_>>(),"every fight kept in the stretch is a mark, in the order they were fought");
+    assert!(drawn.contains("<rect class=\"tl-stretch\""),"the floors' lane shades the stretch on the scale of the whole run");
     // The floors: the first fell at the tab before this one's moment and the second stands open.
     let floors=lane(drawn,"Floors").unwrap().1;
     let fell=saved.floors[0].time.day();
     assert!(floors.contains(&format!(">Floor 1 · opened day 0 · fell day {fell}</text>"))&&floors.contains(&format!(">Floor 2 · opened day {fell} · standing</text>")),"{floors}");
     assert_eq!(floors.matches("class=\"tl-floor\"").count(),2,"a floor nobody has opened is not drawn");
     assert_eq!(marked(floors),vec![Ref::Boss(BossId(0)).key()],"the fall opens the boss where no fight of it was kept");
-    assert!(drawn.contains(&format!("aria-label=\"Days 0 to {}\"",world.time.day())));
+    assert!(drawn.contains(&format!("aria-label=\"Days {fell} to {}\"",world.time.day())),"the days under the lanes are the stretch's");
     // Nobody called a raid in these days, so no lane says anything of one.
     assert!(told.raids.is_empty()&&lane(drawn,"Raids").is_none());
 }
@@ -93,13 +98,14 @@ fn a_tab_draws_time_up_to_its_own_moment_and_every_mark_opens_an_entry_of_that_t
     recognise_again(&mut saved);
     let html=render(&saved);let html=html.as_str();
     let entries=templates(html);
-    for (tab,world) in [("floor-1",&saved.floors[0].world),("floor-2",&saved.world)] {
+    for (tab,world,since) in [("floor-1",&saved.floors[0].world,None),("floor-2",&saved.world,Some(saved.floors[0].time))] {
+        let within=|time:SimTime|since.is_none_or(|since|time>since);
         let (_,story)=tab_panels(html,tab);let drawn=figure(story);
         let serves=|key:&str|entries.iter().filter(|(known,tabs,_)|*known==key&&tabs.as_ref().is_none_or(|tabs|tabs.contains(&tab))).count();
-        assert!(drawn.contains(&format!("aria-label=\"Days 0 to {}\"",world.time.day())),"{tab} runs to its own day");
-        let dead=world.players.iter().filter(|player|!player.is_alive()).count();
-        assert_eq!(drawn.matches("class=\"tl-death\"").count(),dead,"{tab} counts the dead of its moment");
-        assert_eq!(drawn.matches("class=\"tl-fight\"").count(),world.fights.len());
+        assert!(drawn.contains(&format!("aria-label=\"Days {} to {}\"",since.map_or(0,|since:SimTime|since.day()),world.time.day())),"{tab} runs from where its stretch began to its own day");
+        let dead=world.players.iter().filter(|player|matches!(player.life,Life::Dead {at,..} if within(at))).count();
+        assert_eq!(drawn.matches("class=\"tl-death\"").count(),dead,"{tab} counts the dead of its stretch");
+        assert_eq!(drawn.matches("class=\"tl-fight\"").count(),world.fights.iter().filter(|fight|within(fight.time)).count());
         let mut keys=marked(drawn);
         for player in &world.players {
             let sheet=entry_in(html,tab,&Ref::Player(player.id).key());
@@ -175,4 +181,33 @@ fn a_month_in_one_town_and_a_level_that_stopped_are_said_in_figures() {
     assert!(unlinked(life).contains(&format!("Longest in one place: 40 days in {town}, days 0–40. Level 3 since day 5: 35 days without another. Nothing is told of days 0–40: 40 days.")),"{}",unlinked(life));
     assert_eq!(lane(life,"Level").unwrap().0,"1 → 3");
     assert_eq!(lane(life,"Where").unwrap().0,"1 place");
+}
+
+#[test]
+fn the_guide_draws_every_life_on_shared_scales_and_a_death_ends_its_line_in_a_tick() {
+    let mut saved=fixture();
+    let died=event(&mut saved,"death",vec![PlayerId(1)],2*1440);
+    saved.world.players[1].life=Life::Dead {at:SimTime(2*1440),event:died};
+    let html=render(&saved);let world=&saved.world;
+    let guide=html.split("<ol class=\"sidebar-players\">").nth(1).unwrap().split("</ol>").next().unwrap();
+    assert!(html.contains("<p class=\"sidebar-note\">By standing. Each line is their level from day 0 to day"));
+    let dead=world.players.iter().filter(|player|!player.is_alive()).count();
+    assert!(dead>0);
+    assert_eq!(guide.matches("<svg class=\"life-spark\" viewBox=\"0 0 100 26\"").count(),world.players.len(),"a drawing for each person, every one the same box");
+    assert_eq!((guide.matches("class=\"tl-died\"").count(),guide.matches("class=\"life-now\"").count()),(dead,world.players.len()-dead),"a tick for each of the dead and a dot for each of the living");
+    // The dead are marked as such wherever they are named.
+    let key=Ref::Player(world.players[1].id).key();
+    assert!(guide.contains(&format!("data-ref=\"{key}\" data-kind=\"player\""))&&guide.split(&format!("data-ref=\"{key}\"")).nth(1).unwrap().split('>').next().unwrap().contains("data-gone=\"true\""));
+    assert_eq!(guide.matches("data-gone=\"true\"").count(),dead);
+}
+
+#[test]
+fn a_later_tab_says_what_changed_since_the_floor_before_and_folds_what_an_earlier_tab_told() {
+    let (saved,html)=climb();
+    let (_,story)=tab_panels(html,"floor-2");let (_,first)=tab_panels(html,"floor-1");
+    let fell=saved.floors[0].time.day();
+    assert!(story.contains(&format!("<section class=\"since\"><p class=\"label\">Since floor 1 fell · days {fell}–{}</p>",saved.world.time.day())),"the later tab opens on what changed");
+    assert!(!first.contains("class=\"since\"")&&!first.contains("class=\"tl-stretch\""),"the first tab has nothing before it");
+    assert!(story.contains("<details class=\"more\"><summary>Floor 1, already cleared</summary><h3>Floor 1</h3>")&&story.contains("</details><h3>Floor 2</h3>")&&!first.contains("already cleared"),"the floor an earlier tab told is folded under the one this tab tells");
+    assert!(html.contains("<details class=\"floor-pick\"><summary><span class=\"floor-now\"><span>Floor 2</span>"),"several floors are a menu that shows the one in view");
 }

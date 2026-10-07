@@ -1,4 +1,4 @@
-//! The economy at a glance, as the page shows it.
+//! Economy, as the page shows it.
 use super::*;
 use a2_sim::ledger::{Source,Loss,MoneySource,MoneySink,Service};
 
@@ -44,7 +44,7 @@ fn the_economy_is_bars_a_divided_bar_and_lines_with_every_figure_in_the_text() {
     let saved=busy();
     let html=render(&saved);
     let sidebar=html.split("<aside class=\"world-sidebar\">").nth(1).unwrap().split("</aside>").next().unwrap();
-    assert!(sidebar.contains("<a href=\"#economy\" data-chapter=\"economy\">The economy at a glance</a>")&&html.contains("<section id=\"economy\" class=\"economy\">"));
+    assert!(sidebar.contains("<a href=\"#economy\" data-chapter=\"economy\">Economy</a>")&&html.contains("<section id=\"economy\" class=\"economy\">"));
     let section=section(&html).expect("the economy section");
     assert!(unlinked(section).contains(&format!("The world began with {} col in its purses. 400 more came in and 1,000 went out for good;",grouped(saved.world.money_initial))),"{section}");
     // A bar for each sort, as long as its share of the largest, with its count beside it.
@@ -100,7 +100,11 @@ fn each_tab_has_the_economy_as_it_stood_at_its_moment() {
     assert!(lower_story.contains("<section id=\"floor-1/economy\" class=\"economy\">")&&lower_guide.contains("href=\"#floor-1/economy\" data-chapter=\"floor-1/economy\""));
     assert!(upper_story.contains("<section id=\"economy\" class=\"economy\">")&&upper_guide.contains("href=\"#economy\" data-chapter=\"economy\""));
     assert!(card(section(lower_story).unwrap(),"Where the col went").contains("<b>100 col</b><small>100%</small>"));
-    assert!(card(section(upper_story).unwrap(),"Where the col went").contains("<b>300 col</b><small>100%</small>"));
+    // The later tab tells what was spent since the first floor fell, and keeps the whole run under a disclosure.
+    let upper=section(upper_story).unwrap();
+    assert!(card(upper,"Where the col went").contains("<b>200 col</b><small>100%</small>"),"{upper}");
+    let whole=upper.split("<summary>The whole run</summary>").nth(1).expect("the whole run is kept");
+    assert!(card(whole,"Where the col went").contains("<b>300 col</b><small>100%</small>")&&!section(lower_story).unwrap().contains("The whole run"));
     // The first floor fell on day five, in the first week, and the second on day nine, in the second.
     let weeks=|story:&str|card(section(story).unwrap(),"Town prices for stock").split("<polyline points=\"").nth(1).unwrap().split('"').next().unwrap().split(' ').count();
     assert_eq!((weeks(lower_story),weeks(upper_story)),(1,2));

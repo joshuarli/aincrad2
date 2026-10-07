@@ -810,7 +810,7 @@ mod tests {
     #[test]
     fn evidence_covers_the_selected_risk_input_but_excludes_unused_and_recovery_facts() {
         let mut content = pack();
-        content.considerations.push(ConsiderationDef { id: ConsiderationId(2), name: "selected-risk".into(), input: "believed-zone-danger-minus-risk-tolerance".into(), argument: None, curve: CurveId(1), weight: 1000 });
+        content.considerations.push(ConsiderationDef {says: String::new(),  id: ConsiderationId(2), name: "selected-risk".into(), input: "believed-zone-danger-minus-risk-tolerance".into(), argument: None, curve: CurveId(1), weight: 1000 });
         content.methods[0].considerations.push(WeightedConsideration { consideration: ConsiderationId(2), gate: true });
         let mut actor = view();
         actor.mind = review(&actor, &content);
@@ -919,7 +919,7 @@ mod tests {
         actor.beliefs.push(known_room);
         content.edges.push(EdgeDef { id: EdgeId(0), from: LocationId(1), to: LocationId(2), minutes: 20, hidden: false, encounter_rate: 0,difficulty:0,opens:a2_content::Opens::Always });
         content.verbs.push(VerbDef { id: VerbId(4), name: "explore".into(), kind: VerbKind::Action, resolver: "explore".into(), describe: "Explore".into(), min_minutes: 30, max_minutes: 60, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
-        content.methods.push(MethodDef { id: MethodId(2), name: "scout-route".into(), goal: GoalKindId(0), min_minutes: 60, considerations: vec![], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("frontier-target".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(4)), selector: None, argument: None, until: None }] });
+        content.methods.push(MethodDef {says: String::new(),  id: MethodId(2), name: "scout-route".into(), goal: GoalKindId(0), min_minutes: 60, considerations: vec![], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("frontier-target".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(4)), selector: None, argument: None, until: None }] });
         content.goals[0].methods.push(MethodId(2));
         assert!(!can_announce_raid(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, BossId(0)));
         actor.mind = review(&actor, &content);

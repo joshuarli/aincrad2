@@ -60,7 +60,7 @@ pub(super) fn pack() -> Content {
         content.curves.push(CurveDef { id: CurveId(content.curves.len() as u16), name: name.into(), curve: Curve::new(&points).unwrap() });
     }
     for id in 0..2 {
-        content.considerations.push(ConsiderationDef { id: ConsiderationId(id), name: format!("risk-{id}"), input: "trait".into(), argument: Some(ConsiderationArgument::Trait(TraitId(0))), curve: CurveId(id), weight: 1000 });
+        content.considerations.push(ConsiderationDef {says: String::new(),  id: ConsiderationId(id), name: format!("risk-{id}"), input: "trait".into(), argument: Some(ConsiderationArgument::Trait(TraitId(0))), curve: CurveId(id), weight: 1000 });
     }
     for id in 0..2 {
         content.careers.push(CareerDef { id: CareerId(id), name: format!("career-{id}"), slot: if id == 1 { Some(SkillId(1)) } else { None }, goals: vec![(GoalKindId(0), 600)], considerations: vec![WeightedConsideration { consideration: ConsiderationId(id), gate: false }] });
@@ -68,7 +68,7 @@ pub(super) fn pack() -> Content {
     content.goals.push(GoalDef { id: GoalKindId(0), name: "level-up".into(), complete: "level-at-least".into(), abandon_after_failures: 3, abandon_if: Vec::new(), methods: vec![MethodId(0)] });
     content.verbs.push(VerbDef { id: VerbId(0), name: "travel".into(), kind: VerbKind::Action, resolver: "travel".into(), describe: "Travel".into(), min_minutes: 20, max_minutes: 60, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
     content.verbs.push(VerbDef { id: VerbId(1), name: "hunt".into(), kind: VerbKind::Action, resolver: "hunt".into(), describe: "Hunt".into(), min_minutes: 60, max_minutes: 60, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
-    content.methods.push(MethodDef { id: MethodId(0), name: "known-zone".into(), goal: GoalKindId(0), min_minutes: 240, considerations: vec![], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("best-hunting-zone".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }] });
+    content.methods.push(MethodDef {says: String::new(),  id: MethodId(0), name: "known-zone".into(), goal: GoalKindId(0), min_minutes: 240, considerations: vec![], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("best-hunting-zone".into()), argument: None, until: None }, StepDef { operator: StepOperator::Verb(VerbId(1)), selector: None, argument: None, until: None }] });
     for id in 0..3 {
         content.locations.push(LocationDef { id: LocationId(id), name: format!("place-{id}"), kind: if id == 0 { LocationKind::Town } else { LocationKind::Field }, safe: id == 0, level_min: 1, level_max: 5, hidden: false, difficulty: 0, inn_price: 0, encounter_table: None, encounters_per_hour: 0, spawn_pool: 0, respawn_per_hour: 0, tavern_sessions: vec![], monument: false });
     }
@@ -170,7 +170,7 @@ pub(super) fn raid_planning_fixture() -> (Content, Observation) {
     }
     content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(2)), selector: Some("raid-meeting".into()), argument: None, until: None }];
     content.methods[0].considerations = vec![WeightedConsideration { consideration: ConsiderationId(0), gate: false }];
-    content.methods.push(MethodDef { id: MethodId(1), name: "join".into(), goal: GoalKindId(0), min_minutes: 60, considerations: vec![], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(3)), selector: Some("raid-meeting".into()), argument: Some("raid-sign-up".into()), until: None }, StepDef { operator: StepOperator::Attend, selector: Some("raid-meeting".into()), argument: None, until: None }] });
+    content.methods.push(MethodDef {says: String::new(),  id: MethodId(1), name: "join".into(), goal: GoalKindId(0), min_minutes: 60, considerations: vec![], steps: vec![StepDef { operator: StepOperator::Verb(VerbId(3)), selector: Some("raid-meeting".into()), argument: Some("raid-sign-up".into()), until: None }, StepDef { operator: StepOperator::Attend, selector: Some("raid-meeting".into()), argument: None, until: None }] });
     content.goals[0].methods.push(MethodId(1));
     let mut actor = view();
     actor.me.level = 8;
