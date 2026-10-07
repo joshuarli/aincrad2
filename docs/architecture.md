@@ -69,6 +69,11 @@ scheduled. Completing it resolves the episode for all members at once. At a stab
 boundary a living player's retained episode cannot end before the world's current
 time; invariant validation rejects overdue activity.
 
+Shared travelers perceive their active companions when location and the leader's
+episode identity, action and timing agree. Dungeon company caution and recruitment
+use this existing perception and group state; they add no persistent per-agent
+storage. Hypothetical recruits only inform recruitment choices, never entry safety.
+
 **Episodes never swallow an obligation.** When `apply` starts an action, its
 duration is truncated so that it ends no later than the player's *leave-by*
 time: the earliest open obligation's window start minus believed travel time.

@@ -37,13 +37,13 @@ goal "practice-craft" {
 goal "discover" {
     complete "known-locations-at-least"
     abandon-after-failures 3
-    methods "explore-frontier" "explore-known-zone" "buy-frontier-information" "prepare-to-explore"
+    methods "explore-frontier" "explore-known-zone" "buy-frontier-information" "prepare-to-explore" "gather-dungeon-scouts"
 }
 
 goal "clear-boss" {
     complete "boss-defeated"
     abandon-after-failures 3
-    methods "scout-boss-room" "train-for-boss" "find-boss-training-ground" "organize-raid" "join-raid" "buy-armor-for-boss" "buy-weapon-for-boss" "continue-formed-raid"
+    methods "scout-boss-room" "train-for-boss" "find-boss-training-ground" "organize-raid" "join-raid" "buy-armor-for-boss" "buy-weapon-for-boss" "continue-formed-raid" "gather-boss-scouts"
 }
 
 goal "sell-knowledge" {

@@ -411,6 +411,21 @@ pub(super) fn materialize(view: &Deliberation, content: &Content, intention: &mu
             let definition = &content.methods[method.index()].steps[usize::from(*step)];
             let context = step_goal(goal, kind, *target);
             let depth = u8::from(*method != intention.method);
+            // One accepted invitation may leave the dungeon too dangerous. Recruit
+            // again before binding travel, using the remaining real local candidates.
+            // This repeats an authored invitation cycle without assuming acceptance.
+            if *method == intention.method && content.runtime.step(*method, usize::from(*step)).selector == Some(Selector::FrontierTarget)
+                && content.methods[method.index()].considerations.iter().any(|weighted| content.runtime.input(weighted.consideration) == Input::RecruitmentFrontierInformationGain)
+                && frontier(view, content).is_none() && recruitment_frontier(view, content).is_some() {
+                if let Some(steps) = bind_method(view, content, &context, *method, depth) {
+                    intention.steps = steps.into_iter().collect();
+                    intention.step = 0;
+                    cursor = 0;
+                    expansions += 1;
+                    assert!(expansions <= 2 * MAX_INTENTION_STEPS, "method expansion exceeds bounded subgoal budget");
+                    continue;
+                }
+            }
             let bound = if definition.operator == StepOperator::Attend {
                 let request = intention.steps.iter().take(cursor).rev().find_map(|step| match step {
                     BoundStep::Act(act @ (Act::Propose { .. } | Act::AnnounceRaid { .. })) => Some(act), _ => None,
@@ -435,6 +450,14 @@ pub(super) fn materialize(view: &Deliberation, content: &Content, intention: &mu
         }
         match &intention.steps[cursor] {
             BoundStep::Act(_) => cursor += 1,
+            // A response can resolve attendance before this pending step is bound.
+            // Its terminal receipt proves completion; spending another wait episode
+            // would delay the next invitation or journey for no remaining duty.
+            BoundStep::Attend { commitment } if view.commitments.iter().find(|held| held.id == *commitment)
+                .is_none_or(|held| !matches!(held.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active)) => {
+                if cursor == usize::from(intention.step) { intention.step = u8::try_from(cursor + 1).expect("bounded method"); }
+                cursor += 1;
+            }
             BoundStep::Repeat { until, goal: kind, target, .. } if condition(view, content, &step_goal(goal, kind, *target), *until) => {
                 if cursor == usize::from(intention.step) { intention.step = u8::try_from(cursor + 1).expect("bounded method"); }
                 cursor += 1;
@@ -658,6 +681,67 @@ mod tests {
     use super::*;
     use crate::agent::fixtures::{review,review_with_cause,decide,subjective,pack,view,zone_belief,tempering,forge};
     use a2_content::*;
+
+    #[test]
+    fn dungeon_scout_recruits_again_until_actual_company_makes_entry_safe() {
+        let (content, mut actor) = crate::agent::fixtures::dungeon_scout_fixture();
+        let complete_wait = |actor: &mut Observation, action: Action| {
+            let Action::Wait { minutes } = action else { panic!("recruitment waits for an actual response"); };
+            let at = now(&AgentView::from_observation(actor)).plus_minutes(u32::from(minutes));
+            actor.time = Clock { day: at.day(), minute_of_day: at.minute_of_day() };
+            actor.last_outcome = Some(ActionOutcome { action: Action::Wait { minutes }, minutes: u32::from(minutes), encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        };
+        actor.beliefs[1].value = 8;
+        for id in 2..4 { actor.here.players.push(PerceivedPlayer { player: PlayerId(id), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: None, raid: None, missing_parts: Vec::new() }); }
+        actor.mind = review(&actor, &content);
+        let first = decide(&actor, &content);
+        assert!(first.acts.iter().any(|act| matches!(act, Act::Propose { to: PlayerId(1), proposal: Proposal::PartyInvite, .. })));
+        // Recruits attach when the leader's current episode ends, then the leader wakes.
+        complete_wait(&mut actor, first.action);
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: actor.me.id, members: vec![actor.me.id, PlayerId(1)], next_action: None });
+        actor.here.players[0].party = Some(PartyId(0));
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: actor.me.id, recipient: PlayerId(1), proposal: Proposal::PartyInvite, state: CommitmentState::Kept, obligations: vec![], offered_items: vec![], window: None, location: Some(actor.me.location) });
+        actor.mind = review(&actor, &content);
+        let second = decide(&actor, &content);
+        assert!(second.acts.iter().any(|act| matches!(act, Act::Propose { to: PlayerId(2), proposal: Proposal::PartyInvite, .. })));
+        assert!(!matches!(second.action, Action::Travel { to: LocationId(2) }));
+        complete_wait(&mut actor, second.action);
+        actor.me.party.as_mut().unwrap().members.push(PlayerId(2));
+        actor.here.players[1].party = Some(PartyId(0));
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(1), proposer: actor.me.id, recipient: PlayerId(2), proposal: Proposal::PartyInvite, state: CommitmentState::Kept, obligations: vec![], offered_items: vec![], window: None, location: Some(actor.me.location) });
+        actor.mind = review(&actor, &content);
+        assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(2) });
+        actor.me.location = LocationId(2);
+        actor.here.location = actor.me.location;
+        actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 30 }];
+        actor.here.inn = None;
+        actor.time.minute_of_day += 30;
+        actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(2) }, minutes: 30, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
+        actor.mind = review(&actor, &content);
+        assert_eq!(decide(&actor, &content).action, Action::Explore);
+    }
+
+    #[test]
+    fn dungeon_scout_does_not_reuse_a_departed_recruits_kept_invitation() {
+        let (mut content, mut actor) = crate::agent::fixtures::dungeon_scout_fixture();
+        actor.beliefs[1].value = 8;
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: actor.me.id, members: vec![actor.me.id, PlayerId(3)], next_action: None });
+        actor.here.players.push(PerceivedPlayer { player: PlayerId(2), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { player: PlayerId(3), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: Some(PartyId(0)), raid: None, missing_parts: Vec::new() });
+        let until = SimTime::ZERO.plus_minutes(u32::from(content.tuning.max_episode_minutes));
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: actor.me.id, recipient: PlayerId(1), proposal: Proposal::PartyInvite, state: CommitmentState::Kept, obligations: vec![], offered_items: vec![], window: Some(Window { start: SimTime::ZERO, end: until }), location: Some(actor.me.location) });
+        actor.mind.intention = None;
+        actor.mind = review(&actor, &content);
+        let turn = decide(&actor, &content);
+        assert!(turn.acts.iter().any(|act| matches!(act, Act::Propose { to: PlayerId(2), proposal: Proposal::PartyInvite, .. })));
+        assert!(!turn.acts.iter().any(|act| matches!(act, Act::Propose { to: PlayerId(1), proposal: Proposal::PartyInvite, .. })));
+        assert!(!matches!(turn.action, Action::Travel { to: LocationId(2) }));
+        let scene = subjective(&actor, &mut content);
+        assert!(!party_invite_available(&scene, PlayerId(1)));
+        actor.time = Clock { day: until.day(), minute_of_day: until.minute_of_day() };
+        let scene = subjective(&actor, &mut content);
+        assert!(party_invite_available(&scene, PlayerId(1)), "a departed member can be recruited again after the prior receipt's window");
+    }
 
     #[test]
     fn step_binding_counts_passes_and_preserves_specific_and_generic_refusals() {

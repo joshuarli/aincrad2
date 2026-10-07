@@ -217,6 +217,13 @@ curve "readiness-met" {
     point 1 0
 }
 
+// Dungeon solitude adds enemy levels; only companions actually alongside help.
+curve "dungeon-caution-by-companions" {
+    point 0 5
+    point 1 2
+    point 2 0
+}
+
 // Boldness permille maps to tolerated enemy levels above the player.
 curve "risk-levels-by-boldness" {
     point 0 0

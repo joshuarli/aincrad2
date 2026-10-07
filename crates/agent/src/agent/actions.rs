@@ -209,6 +209,20 @@ pub(super) fn raid_goal_progress_value(view: &Deliberation, content: &Content, a
     priority + i32::from(content.tuning.obligation_base)
 }
 
+// Shared scouting earns its value from what this follower still wants to learn.
+// Travelling must be the known next hop toward such a dungeon, and exploration
+// must happen there; unrelated journeys and waiting carry no discovery benefit.
+pub(super) fn dungeon_goal_progress_value(view: &Deliberation, content: &Content, action: &Action) -> i32 {
+    let advances = content.locations.iter().filter(|place| !place.safe && place.kind == a2_content::LocationKind::Labyrinth && !content.is_retired(place.id))
+        .filter(|place| knows_location(view, content, place.id) && information_gain(view, content, place.id) > 0 && risk(view, content, place.id) <= 0)
+        .any(|place| match action {
+            Action::Travel { to } if place.id != view.me.location => route(view, content, place.id).is_some_and(|(first, _)| first == *to),
+            Action::Explore => place.id == view.me.location,
+            _ => false,
+        });
+    if advances { dungeon_goal_priority(view, content) } else { 0 }
+}
+
 pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
     let group = view.me.raid.as_ref().map(|raid| (&raid.leader, raid.next_action.as_ref()))
         .or_else(|| view.me.party.as_ref().filter(|party| !party.suspended).map(|party| (&party.leader, party.next_action.as_ref())));
@@ -258,7 +272,7 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
         let relationship = view.relationships.with(*leader).map_or(0, |edge| i32::from(edge.affinity) + i32::from(edge.trust));
         let staying = mul_pm(i32::from(content.tuning.obligation_loyalty_weight), Permille::new(trait_value(view, content, TraitName::Loyalty)))
             + i32::try_from(mul_div(i64::from(relationship), i64::from(content.tuning.obligation_relationship_weight), 1000)).expect("group relationship score fits")
-            + i32::from(content.tuning.method_margin) + raid_goal_progress_value(view, content, action);
+            + i32::from(content.tuning.method_margin) + raid_goal_progress_value(view, content, action).max(dungeon_goal_progress_value(view, content, action));
         // Whoever's own next step is their raid's business does not leave it over the road its
         // leader takes or a pause on the way: the plan they would leave for is the raid's own.
         let led = view.me.raid.is_some() && matches!(action, Action::Travel { .. } | Action::Wait { .. }) && raid_goal_progress_value(view, content, &planned) > 0;
@@ -929,6 +943,31 @@ mod tests {
     use crate::agent::fixtures::{review,review_with_cause,decide,subjective,pack,view,zone_belief,infirmary,hurt,tempering,forge,recipe};
     use a2_base::fixed::Curve;
     use a2_content::*;
+
+    #[test]
+    fn dungeon_scout_followers_value_shared_travel_and_exploration() {
+        let (content, mut actor) = crate::agent::fixtures::dungeon_scout_fixture();
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: PlayerId(1), members: vec![actor.me.id, PlayerId(1)], next_action: Some(Action::Travel { to: LocationId(2) }) });
+        actor.here.players[0].party = Some(PartyId(0));
+        actor.mind.intention.as_mut().unwrap().steps = vec![BoundStep::Action(Action::Travel { to: LocationId(1) })].into_iter().collect();
+        actor.mind.intention.as_mut().unwrap().utility = 700;
+        let travel = decide(&actor, &content);
+        assert!(!travel.acts.contains(&Act::LeaveParty));
+        assert!(matches!(travel.action, Action::Wait { .. }));
+        actor.me.location = LocationId(2);
+        actor.here.location = LocationId(2);
+        actor.here.routes = vec![RouteStatus { to: LocationId(1), minutes: 20 }];
+        actor.here.inn = None;
+        actor.me.party.as_mut().unwrap().next_action = Some(Action::Explore);
+        let explore = decide(&actor, &content);
+        assert!(!explore.acts.contains(&Act::LeaveParty));
+        assert!(matches!(explore.action, Action::Wait { .. }));
+        actor.me.party.as_mut().unwrap().next_action = Some(Action::Hunt { hours: 1 });
+        assert!(decide(&actor, &content).acts.contains(&Act::LeaveParty));
+        actor.me.party.as_mut().unwrap().next_action = Some(Action::Explore);
+        actor.me.hp = 1;
+        assert!(decide(&actor, &content).acts.contains(&Act::LeaveParty));
+    }
 
     #[test]
     fn mandatory_nerve_wandering_precedes_emergency_recovery() {

@@ -1412,3 +1412,26 @@ protocol/save/pack schema or transaction boundary changes.
 
 *Revisit:* a measured hash lookup bottleneck, a new untrusted request boundary,
 or a collection lifecycle that makes a simpler indexed representation possible.
+
+### D77 — Dungeon solitude motivates recruiting a real company
+
+Labyrinth scouting adds an authored subjective danger penalty based on credible,
+perceived active companions: five levels alone, two with one companion, zero with
+two or more. Field danger is unchanged. Scouting goals can use existing party
+invitations to assemble company before shared travel and exploration. Hypothetical
+company makes recruitment worth considering; actual entry requires actual company.
+Invitation recipients and followers value progress toward their own active goals.
+Distrust, refusal memory, obligations and other risk terms remain in force.
+
+Shared travelers retain perception of companions only while membership, location
+and the leader's full travel episode agree. The projection is shared by native
+and external observations. No verb, protocol field or persistent player state is
+added. The required caution curve and recruitment input require pack format 39;
+old compiled packs must be rebuilt. Protocol and save formats are unchanged.
+
+A seed-42 smoke with 200 adventurers through day 30 changes grouped dungeon
+fights from 7 to 33, solo dungeon fights from 285 to 143, and dungeon combat
+deaths from 2 to 0. Total combat deaths remain 19. A separate native process
+reproduces the candidate hash exactly. This single seed does not judge campaign
+balance or overall survival; [the evidence](dungeon-company-2026-10-07.json)
+records the matched battle fingerprint and counting method.

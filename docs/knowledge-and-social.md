@@ -592,6 +592,10 @@ in a raid), the number of `hunts` together and a `loot_cursor` for round-robin l
   refusal pause ends; repaired relations can restore willingness without
   deleting refusal memory. This is subjective selection, not a permanent
   blacklist or new resolver restriction on explicit external proposals.
+  A former member with an own invitation receipt still covering the current
+  minute is not a fresh native invitation target. They become eligible again
+  when that receipt's window ends. An old receipt cannot prove a fresh
+  invitation was accepted.
 - **Acting**: the party is one actor for time-consuming verbs (travel, hunt,
   explore, rest, hang-out, fight the boss). At each party wake the **leader
   decides first**, with the leader's beliefs; then members decide in ID order,
@@ -604,6 +608,20 @@ in a raid), the number of `hunts` together and a `loot_cursor` for round-robin l
   they've soured on the leader; after leaving, their own action can proceed. A
   party left with fewer than two members dissolves; when the leader leaves, the
   lowest-ID member leads. Leaving is chronicled (`party-left`).
+- **Dungeon company**: native scouting adds the authored
+  `dungeon-caution-by-companions` penalty to subjective labyrinth danger: five
+  levels alone, two with one companion, none with two or more. Only perceived,
+  credible members of the active party or raid count. Refused invitations,
+  remote members and suspended parties supply no safety credit. A blocked
+  discovery or boss-scouting goal can recruit locally through ordinary party
+  invitations, repeat recruitment until actual company makes the route safe,
+  and then travel and explore together. Recipients value help toward their own
+  goals; useful shared scouting also gives followers a reason to stay. Own
+  danger beliefs, distrust, urgent obligations and refusal rules still apply.
+- **Travel perception**: companions remain visible during their shared travel
+  only when active membership, location, leader episode, destination and timing
+  agree. Unrelated travelers remain absent from local perception. Native and
+  external controllers receive the same subjective company.
 - **Joining mid-episode**: an accepted co-located invite to a party that is in
   an episode takes effect at the party's next wake; the joiner `wait`s. Dead
   members are pruned before deferred attachment. If the leader died, a living

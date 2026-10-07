@@ -166,6 +166,31 @@ method "explore-frontier" {
     step "explore"
 }
 
+method "gather-dungeon-scouts" {
+    says "gather company to explore the dungeon"
+    for "discover"
+    min-minutes 60
+    consider "recruitment-frontier-information-gain" gate=#true
+    consider "curious"
+    step "propose" selector="party-candidates" argument="party-invite"
+    step "attend"
+    step "travel" selector="frontier-target"
+    step "explore"
+}
+
+method "gather-boss-scouts" {
+    says "gather company to scout the way to the boss"
+    for "clear-boss"
+    min-minutes 60
+    consider "raid-level-ready" gate=#true
+    consider "recruitment-frontier-information-gain" gate=#true
+    consider "curious"
+    step "propose" selector="party-candidates" argument="party-invite"
+    step "attend"
+    step "travel" selector="frontier-target"
+    step "explore"
+}
+
 method "explore-known-zone" {
     says "explore ground they already hunted"
     consider "known-zone-information-gain" gate=#true

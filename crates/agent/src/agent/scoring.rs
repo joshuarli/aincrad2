@@ -26,6 +26,7 @@ pub fn input(view: &Deliberation, content: &Content, name: Input, argument: Opti
         Input::NeedsNewTrainingZone => if training_zone(view, content).is_none() { 1000 } else { 0 },
         Input::BelievedTrainingDangerMinusRiskTolerance => training_zone(view, content).map_or(1000, |location| risk(view, content, location)),
         Input::FrontierInformationGain => frontier(view, content).map_or(0, |location| information_gain(view, content, location)),
+        Input::RecruitmentFrontierInformationGain => recruitment_frontier(view, content).map_or(0, |location| information_gain(view, content, location)),
         Input::KnownZoneInformationGain => hunting_zone(view, content, false).map_or(0, |location| information_gain(view, content, location)),
         Input::RaidLevelGap => i32::from(raid_level_asked(view, content).saturating_sub(u16::from(view.me.level))),
         Input::RaidLevelReady => if u16::from(view.me.level) >= raid_level_asked(view, content) { 1000 } else { 0 },

@@ -244,7 +244,7 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
             terms.push(Reason {reference:ReasonRef::Belief(belief.fact),weight:score_input(weight)});
         }
     }
-    let proposal_worth=proposal_value(view,content,proposal);
+    let proposal_worth=proposal_value(view,content,proposal) + if matches!(proposal, Proposal::PartyInvite) { dungeon_invitation_value(view, content, message.from) } else { 0 };
     for mark in &view.me.nerve.marks {let weight=a2_content::stats::modified(a2_content::stats::Stat::ProposalValue,proposal_worth,[(content.traits[mark.kind.index()].modifiers.as_slice(),mark.level)])-proposal_worth;if weight!=0 {terms.push(Reason {reference:ReasonRef::Trait(mark.kind),weight});}}
     if let Some(ref edge) = edge {
         for (slot, memory) in edge.memories.iter().enumerate().filter(|(_, m)| m.class.broken || m.class.betrayal) {
@@ -368,6 +368,26 @@ mod tests {
     use super::*;
     use crate::agent::fixtures::{runtime_step,review,review_with_cause,decide,trace,goal_reasons,reply_reasons,subjective,pack,view,zone_belief,raid_planning_fixture,tempering,forge};
     use a2_content::*;
+
+    #[test]
+    fn dungeon_invitation_values_the_recipients_own_blocked_goal() {
+        let (mut content, mut actor) = crate::agent::fixtures::dungeon_scout_fixture();
+        content.tuning.proposal_threshold = 700;
+        actor.inbox.push(InboxMessage { id: MessageId(0), from: PlayerId(1), time: SimTime::ZERO, content: MessageContent::Proposal(Proposal::PartyInvite), via: None, appeal: 0 });
+        assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: true }));
+        let utility = trace(&actor, &content).proposals[0].utility;
+        let mut no_purpose = actor.clone();
+        no_purpose.mind.goals.clear();
+        no_purpose.mind.intention = None;
+        assert!(!trace(&no_purpose, &content).proposals[0].accept);
+        let mut remote = actor.clone();
+        remote.here.players.clear();
+        assert!(!trace(&remote, &content).proposals[0].accept);
+        actor.beliefs[1].value = 8;
+        assert_eq!(trace(&actor, &content).proposals[0].utility, utility, "partial company still helps the recipient, but proves no destination safe");
+        actor.beliefs[1].value = 20;
+        assert!(!trace(&actor, &content).proposals[0].accept, "company cannot substitute for the recipient's own strength");
+    }
 
     #[test]
     fn a_strangers_deed_changes_acceptance_and_is_a_reply_reason() {

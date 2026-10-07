@@ -410,6 +410,16 @@ keep both endpoint locations known, including a safe waypoint after returning
 home. `friend-to-accompany` selects an actual friend; it has no stranger
 fallback, while party recruitment can select local players.
 
+Labyrinth risk also adds `dungeon-caution-by-companions`: five danger levels
+alone, two with one credible perceived active companion, none with two or more.
+The recruitment information input asks whether locally recruitable company
+could make a wanted frontier safe under this same subjective risk model. It
+does not credit invitations as company for actual travel or exploration.
+Discover and ClearBoss can invite, attend the exact response, recruit again if
+needed, then travel and explore. Already-terminal attendance receipts advance
+without another wait episode. Followers value shared dungeon scouting that
+advances their own goals, subject to ordinary health, obligation and risk checks.
+
 Beliefs: zone, training and frontier danger against risk tolerance, `knows-location(l)`, `knows-npc-smith`,
 `known-smith-count`, `unsold-valuable-facts`, information gain of a frontier or known zone, whether a new
 training zone or frontier training is needed, `boss-pattern-confidence`, armor availability and gain, upgrade
@@ -579,7 +589,10 @@ accept if accept_score ≥ proposal-threshold (400)
 
 `value` is, by kind: the exchange surplus (curve `proposal-exchange-surplus`) for an exchange; the
 payment for a commission or escort; the amount for a pay; the player's own sociability for a friend,
-party invitation or meeting; the player's own ambition for a raid sign-up. `risk` is the destination's
+party invitation or meeting; the player's own ambition for a raid sign-up. A
+local party invitation also gains the recipient's own Discover/ClearBoss priority,
+bounded by 1000, when company helps a solitude-blocked dungeon frontier.
+`risk` is the destination's
 danger above the player's level times 100 for an escort, `1000 − boldness` for a raid sign-up, 1000 for a
 commission without Smithing slotted, and enough to force a refusal for a party invitation while already
 grouped or a friendship already held. Selling the sole equipped weapon also

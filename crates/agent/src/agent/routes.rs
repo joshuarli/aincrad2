@@ -193,24 +193,79 @@ pub(super) fn feared_danger(view: &AgentView<'_>, content: &Content, location: L
 
 pub(super) fn risk(view: &Deliberation, content: &Content, location: LocationId) -> i32 {
     if content.locations[location.index()].safe { return -1000; }
-    *view.risks(content)[location.index()].get_or_init(|| {
-        let estimate = zone_danger(view, content, location).unwrap_or_else(|| {
-            // A safe origin says nothing about an unknown wilderness destination. Longer
-            // unobserved journeys add uncertainty to the lowest known wilderness danger.
-            let baseline = content.locations.iter().filter(|place| !place.safe)
-                .filter_map(|place| zone_danger(view, content, place.id)).filter(|danger| *danger > 0)
-                .min().unwrap_or(i32::from(view.me.level));
-            let minutes = route(view, content, location).map_or(i32::MAX, |(_, minutes)| score_input(i64::from(minutes)));
-            let uncertainty = content.runtime.curve(CurveName::UncertaintyDangerByTravelMinutes).map(|id| &content.curves[id.index()])
-                .expect("unknown route uncertainty curve exists").curve.eval(minutes);
-            baseline.checked_add(uncertainty).expect("subjective danger overflow")
-        });
-        let tolerance = content.runtime.curve(CurveName::RiskLevelsByBoldness).map(|id| &content.curves[id.index()])
-            .expect("risk tolerance curve exists").curve.eval(trait_value(view, content, TraitName::Boldness));
-        // Fog hides what is coming: a field looks a little more dangerous to someone judging it from under one.
-        let fog = if view.here.life.weather == a2_base::Weather::Fog && content.locations[location.index()].kind == a2_content::LocationKind::Field { i32::from(content.leisure.fog_danger) } else { 0 };
-        (estimate + feared_danger(view, content, location) - i32::from(view.me.level) - tolerance).checked_mul(1000).expect("risk score overflow") + fog
-    })
+    *view.risks(content)[location.index()].get_or_init(|| risk_with_companions(view, content, location, dungeon_companions(view)))
+}
+
+// Only members seen alongside the observer in the active group can help. A roster,
+// suspended party, or a person the observer knows to be dead supplies no protection.
+pub(super) fn dungeon_companions(view: &AgentView<'_>) -> usize {
+    view.here.players.iter().filter(|seen| seen.player != view.me.id && !known_dead(view, seen.player) && willing_to_party_view(view, seen.player))
+        .filter(|seen| view.me.raid.as_ref().is_some_and(|raid| seen.raid == Some(raid.id) && raid.members.contains(&seen.player))
+            || view.me.party.as_ref().is_some_and(|party| !party.suspended && seen.party == Some(party.id) && party.members.contains(&seen.player))).count()
+}
+
+// Hypothetical company is used only to decide whether to recruit. Every actual
+// route and wilderness choice calls risk with the companions actually perceived.
+fn risk_with_companions(view: &Deliberation, content: &Content, location: LocationId, companions: usize) -> i32 {
+    if content.locations[location.index()].safe { return -1000; }
+    let estimate = zone_danger(view, content, location).unwrap_or_else(|| {
+        // A safe origin says nothing about an unknown wilderness destination. Longer
+        // unobserved journeys add uncertainty to the lowest known wilderness danger.
+        let baseline = content.locations.iter().filter(|place| !place.safe)
+            .filter_map(|place| zone_danger(view, content, place.id)).filter(|danger| *danger > 0)
+            .min().unwrap_or(i32::from(view.me.level));
+        let minutes = route(view, content, location).map_or(i32::MAX, |(_, minutes)| score_input(i64::from(minutes)));
+        let uncertainty = content.runtime.curve(CurveName::UncertaintyDangerByTravelMinutes).map(|id| &content.curves[id.index()])
+            .expect("unknown route uncertainty curve exists").curve.eval(minutes);
+        baseline.checked_add(uncertainty).expect("subjective danger overflow")
+    });
+    let tolerance = content.runtime.curve(CurveName::RiskLevelsByBoldness).map(|id| &content.curves[id.index()])
+        .expect("risk tolerance curve exists").curve.eval(trait_value(view, content, TraitName::Boldness));
+    // Fog hides what is coming: a field looks a little more dangerous to someone judging it from under one.
+    let fog = if view.here.life.weather == a2_base::Weather::Fog && content.locations[location.index()].kind == a2_content::LocationKind::Field { i32::from(content.leisure.fog_danger) } else { 0 };
+    let solitude = if content.locations[location.index()].kind == a2_content::LocationKind::Labyrinth {
+        content.curves[content.runtime.curve(CurveName::DungeonCautionByCompanions).expect("dungeon company caution curve exists").index()]
+            .curve.eval(i32::try_from(companions).expect("bounded perceived companions"))
+    } else { 0 };
+    (estimate + feared_danger(view, content, location) + solitude - i32::from(view.me.level) - tolerance).checked_mul(1000).expect("risk score overflow") + fog
+}
+
+fn recruitable_companions(view: &AgentView<'_>, content: &Content) -> usize {
+    let remaining = view.me.party.as_ref().map_or(5, |party| 6usize.saturating_sub(party.members.len()));
+    view.here.players.iter().filter(|seen| !known_dead(view, seen.player) && party_invite_available(view, seen.player)
+        && can_propose(view, content, seen.player, &Proposal::PartyInvite)).count().min(remaining)
+}
+
+// Recruitment uses the same held danger or subjective route uncertainty as entry.
+// A known route to unexplored dungeon ground can therefore warrant seeking company
+// without pretending that the observer knows the creatures waiting there.
+pub(super) fn recruitment_frontier(view: &Deliberation, content: &Content) -> Option<LocationId> {
+    let candidates = recruitable_companions(view, content);
+    if candidates == 0 { return None; }
+    supported_dungeon_frontier(view, content, dungeon_companions(view) + candidates)
+}
+
+fn supported_dungeon_frontier(view: &Deliberation, content: &Content, companions: usize) -> Option<LocationId> {
+    content.locations.iter().filter(|place| !place.safe && place.kind == a2_content::LocationKind::Labyrinth && !content.is_retired(place.id))
+        .filter(|place| knows_location(view, content, place.id) && information_gain(view, content, place.id) > 0)
+        .filter(|place| risk(view, content, place.id) > 0 && risk_with_companions(view, content, place.id, companions) <= 0)
+        .filter_map(|place| route(view, content, place.id).map(|(_, distance)| (distance, place.id))).min().map(|(_, place)| place)
+}
+
+// A local inviter can help the recipient's own blocked exploration, without making
+// any claim about where that inviter intends to go. The benefit cannot exceed the
+// existing social value scale or the recipient's own goal priority.
+pub(super) fn dungeon_invitation_value(view: &Deliberation, content: &Content, inviter: PlayerId) -> i32 {
+    if view.me.party.is_some() || view.me.raid.is_some() || known_dead(view, inviter) || !willing_to_party_view(view, inviter)
+        || !view.here.players.iter().any(|seen| seen.player == inviter) { return 0; }
+    let Some(frontier) = supported_dungeon_frontier(view, content, 5) else { return 0; };
+    if risk_with_companions(view, content, frontier, 1) >= risk(view, content, frontier) { return 0; }
+    dungeon_goal_priority(view, content).clamp(0, 1000)
+}
+
+pub(super) fn dungeon_goal_priority(view: &AgentView<'_>, content: &Content) -> i32 {
+    view.mind.goals.iter().filter(|goal| !content.is_retired(goal.kind) && matches!(content.runtime.goal_name(goal.kind), Some(GoalName::Discover | GoalName::ClearBoss)))
+        .map(|goal| goal.priority).max().unwrap_or(0)
 }
 
 /// New waypoints come before revisiting explored zones, even when a waypoint is a town.
@@ -424,10 +479,14 @@ pub fn willing_to_party_view(view: &AgentView<'_>, target: PlayerId) -> bool {
         .is_none_or(|edge|i32::from(edge.trust)+i32::from(edge.affinity)>=0)
 }
 
+// A matching receipt still belongs to the prior invitation, even if its recruit
+// has since left. Until that receipt's window ends, a new invitation would bind
+// the old result instead of waiting for a fresh acceptance.
 pub(super) fn party_invite_available(view: &AgentView<'_>, target: PlayerId) -> bool {
     target != view.me.id && view.me.raid.is_none()
         && view.me.party.as_ref().is_none_or(|party| !party.suspended && party.members.len() < 6 && !party.members.contains(&target))
         && view.here.players.iter().any(|player| player.player == target && player.party.is_none() && player.raid.is_none())
+        && applied_proposal(view, target, &Proposal::PartyInvite).is_none()
         && !view.commitments.iter().any(|commitment| matches!(commitment.proposal, Proposal::PartyInvite)
             && matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active)
             && (commitment.proposer == target || commitment.recipient == target))
@@ -580,6 +639,77 @@ mod tests {
     use super::*;
     use crate::agent::fixtures::{runtime_step,review,decide,decide_with_evidence,trace,travel_minutes,subjective,pack,view,zone_belief,route_asked_alone,raid_planning_fixture};
     use a2_content::*;
+
+    #[test]
+    fn dungeon_caution_requires_present_active_credible_companions() {
+        let mut content = pack();
+        content.locations[2].kind = LocationKind::Labyrinth;
+        content.curves.iter_mut().find(|curve| curve.name == "dungeon-caution-by-companions").unwrap().curve = a2_base::Curve::new(&[(0, 5), (1, 2), (2, 0)]).unwrap();
+        let mut actor = view();
+        actor.me.level = 8;
+        let danger = |actor: &Observation, content: &mut Content, location| {
+            let scene = subjective(actor, content);
+            risk(&Deliberation::new(&scene, content), content, location)
+        };
+        let solo = danger(&actor, &mut content, LocationId(2));
+        let field = danger(&actor, &mut content, LocationId(1));
+        assert!(solo > 0);
+        actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: actor.me.id, members: vec![actor.me.id, PlayerId(1), PlayerId(2)], next_action: None });
+        assert_eq!(danger(&actor, &mut content, LocationId(2)), solo, "a roster does not establish presence");
+        actor.here.players.push(PerceivedPlayer { player: PlayerId(1), party: Some(PartyId(0)), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, raid: None, missing_parts: Vec::new() });
+        assert_eq!(danger(&actor, &mut content, LocationId(2)), solo - 3000);
+        actor.here.players.push(PerceivedPlayer { player: PlayerId(2), party: Some(PartyId(0)), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, raid: None, missing_parts: Vec::new() });
+        assert_eq!(danger(&actor, &mut content, LocationId(2)), solo - 5000);
+        assert_eq!(danger(&actor, &mut content, LocationId(1)), field);
+        actor.me.party.as_mut().unwrap().suspended = true;
+        assert_eq!(danger(&actor, &mut content, LocationId(2)), solo);
+        actor.me.party.as_mut().unwrap().suspended = false;
+        actor.here.players[0].party = None;
+        assert_eq!(danger(&actor, &mut content, LocationId(2)), solo - 3000);
+        actor.me.party = None;
+        actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: BossId(0), leader: actor.me.id, members: vec![actor.me.id, PlayerId(1), PlayerId(2)], next_action: None });
+        actor.here.players[0].raid = Some(RaidId(0));
+        actor.here.players[1].raid = Some(RaidId(0));
+        assert_eq!(danger(&actor, &mut content, LocationId(2)), solo - 5000);
+        actor.relationships.push(RelationshipStatus { player: PlayerId(1), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: true, occupation: None });
+        assert_eq!(danger(&actor, &mut content, LocationId(2)), solo - 3000);
+        actor.relationships[0].dead = false;
+        actor.relationships[0].trust = -1;
+        assert_eq!(danger(&actor, &mut content, LocationId(2)), solo - 3000);
+        actor.me.level = 14;
+        actor.me.raid = None;
+        assert!(danger(&actor, &mut content, LocationId(2)) <= 0, "overleveled solo exploration remains possible");
+    }
+
+    #[test]
+    fn dungeon_recruitment_never_credits_an_unaccepted_invitation_for_entry() {
+        let (mut content, mut actor) = crate::agent::fixtures::dungeon_scout_fixture();
+        let scene = subjective(&actor, &mut content);
+        let deliberation = Deliberation::new(&scene, &content);
+        assert_eq!(recruitment_frontier(&deliberation, &content), Some(LocationId(2)));
+        assert_eq!(frontier(&deliberation, &content), None);
+        assert!(risk(&deliberation, &content, LocationId(2)) > 0);
+        let turn = decide(&actor, &content);
+        assert!(turn.acts.iter().any(|act| matches!(act, Act::Propose { to: PlayerId(1), proposal: Proposal::PartyInvite, .. })));
+        assert!(!matches!(turn.action, Action::Travel { to: LocationId(2) }));
+        let mut unknown = actor.clone();
+        unknown.beliefs.retain(|belief| belief.fact != FactRef { kind: FactKindId(1), a: 2, b: 0 });
+        let scene = subjective(&unknown, &mut content);
+        let deliberation = Deliberation::new(&scene, &content);
+        assert_eq!(recruitment_frontier(&deliberation, &content), Some(LocationId(2)), "subjective uncertainty can motivate seeking company");
+        assert!(risk(&deliberation, &content, LocationId(2)) > 0, "an unknown dungeon still requires actual company");
+        assert_eq!(frontier(&deliberation, &content), None);
+        actor.here.players.clear();
+        actor.mind = review(&actor, &content);
+        let stranded = decide(&actor, &content);
+        assert!(!stranded.acts.iter().any(|act| matches!(act, Act::Propose { proposal: Proposal::PartyInvite, .. })));
+        assert!(!matches!(stranded.action, Action::Travel { to: LocationId(2) }));
+        actor.here.players.push(PerceivedPlayer { player: PlayerId(1), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer { player: PlayerId(2), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: actor.me.id, recipient: PlayerId(1), proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(Window { start: SimTime::ZERO, end: SimTime(u32::from(content.tuning.max_episode_minutes)) }), location: Some(actor.me.location) });
+        actor.mind = review(&actor, &content);
+        assert!(decide(&actor, &content).acts.iter().any(|act| matches!(act, Act::Propose { to: PlayerId(2), proposal: Proposal::PartyInvite, .. })));
+    }
 
     #[test]
     fn answers_kept_for_one_deliberation_are_the_answers_each_question_gets_alone() {

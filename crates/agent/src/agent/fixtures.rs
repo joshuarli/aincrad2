@@ -51,6 +51,8 @@ pub(super) fn pack() -> Content {
         ("proposal-commercial-by-greed", [(0, 0), (1000, 1000)]),
         ("proposal-exchange-surplus", [(-1000, -1000), (1000, 1000)]),
         ("risk-levels-by-boldness", [(0, 0), (1000, 2)]),
+        // These fixtures isolate the existing trait and belief components of danger.
+        ("dungeon-caution-by-companions", [(0, 0), (2, 0)]),
         ("uncertainty-danger-by-travel-minutes", [(20, 1), (240, 4)]),
         ("policy-potion-by-boldness", [(0, 600), (1000, 200)]),
         ("policy-retreat-by-boldness", [(0, 500), (1000, 100)]),
@@ -188,4 +190,33 @@ pub(super) fn runtime_step(step: &StepDef) -> RuntimeStep {
         argument: step.argument.as_deref().map(|name| StepArgument::parse(name).expect("fixture argument resolves")),
         until: step.until.as_deref().map(|name| Condition::parse(name).expect("fixture condition resolves")),
     }
+}
+
+pub(super) fn dungeon_scout_fixture() -> (Content, Observation) {
+    let mut content = pack();
+    content.locations[2].kind = LocationKind::Labyrinth;
+    content.curves.iter_mut().find(|curve| curve.name == "dungeon-caution-by-companions").unwrap().curve = Curve::new(&[(0, 5), (1, 2), (2, 0)]).unwrap();
+    content.goals[0].name = "discover".into();
+    content.goals[0].complete = "ongoing".into();
+    content.goals[0].methods = vec![MethodId(0), MethodId(1)];
+    for (id, name) in [(2, "explore"), (3, "propose")] {
+        content.verbs.push(VerbDef { id: VerbId(id), name: name.into(), kind: if name == "propose" { VerbKind::Act } else { VerbKind::Action }, resolver: name.into(), describe: name.into(), min_minutes: 0, max_minutes: 60, fatigue_per_hour: 0, learns: vec![], chronicles: vec![] });
+    }
+    for (id, input) in [(2, "frontier-information-gain"), (3, "recruitment-frontier-information-gain")] {
+        content.considerations.push(ConsiderationDef { says: String::new(), id: ConsiderationId(id), name: input.into(), input: input.into(), argument: None, curve: CurveId(0), weight: 700 });
+    }
+    let travel = StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("frontier-target".into()), argument: None, until: None };
+    let explore = StepDef { operator: StepOperator::Verb(VerbId(2)), selector: None, argument: None, until: None };
+    content.methods[0].steps = vec![travel.clone(), explore.clone()];
+    content.methods[0].considerations = vec![WeightedConsideration { consideration: ConsiderationId(2), gate: true }];
+    content.methods.push(MethodDef { says: String::new(), id: MethodId(1), name: "gather-dungeon-scouts".into(), goal: GoalKindId(0), min_minutes: 60,
+        considerations: vec![WeightedConsideration { consideration: ConsiderationId(3), gate: true }],
+        steps: vec![StepDef { operator: StepOperator::Verb(VerbId(3)), selector: Some("party-candidates".into()), argument: Some("party-invite".into()), until: None }, StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None }, travel, explore] });
+    let mut actor = view();
+    actor.me.level = 8;
+    actor.beliefs[1].value = 6;
+    actor.me.explored_locations.push(LocationId(1));
+    actor.here.players.push(PerceivedPlayer { player: PlayerId(1), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+    actor.mind = review(&actor, &content);
+    (content, actor)
 }

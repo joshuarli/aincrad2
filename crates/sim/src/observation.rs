@@ -46,6 +46,21 @@ impl World {
     pub(crate) fn belief_status(&self,b:&Belief)->BeliefStatus {let source=match b.source {Source::Observed=>BeliefSource::Observed,Source::Registry(location)=>BeliefSource::Registry {location},Source::Told(p)=>BeliefSource::Told {source:p},Source::Book(item)=>self.items[item.index()].author.map_or(BeliefSource::Observed,|author|BeliefSource::Guide {author,item})};BeliefStatus {fact:b.key.into(),value:b.value,confidence:b.confidence,source,learned:b.learned,last_confirmed:b.learned,hops:b.hops}}
     pub fn observe(&self,id:PlayerId)->Observation {let mut view=self.observe_state(id);if view.me.alive&&view.run_end.is_none(){view.opportunities=self.offer_opportunities(&view);}view}
     pub(crate) fn observe_state(&self,id:PlayerId)->Observation {self.observe_minding(id,self.players[id.index()].mind.status())}
+    // Departed travelers disappear from local company, but people sharing their
+    // leader's current travel can still see each other. Membership alone supplies
+    // no presence: the group, location, episode, destination and timing must agree.
+    fn traveling_together(&self,observer:&Player,candidate:&Player)->bool {
+        let Some(activity)=observer.activity.as_ref().filter(|activity|matches!(activity.action,Action::Travel {..})) else {return false;};
+        let group=observer.raid.and_then(|id| {
+            let raid=&self.raids[id.index()];raid.active.then_some((raid.leader,&raid.members,candidate.raid==Some(id)))
+        }).or_else(||observer.party.and_then(|id| {
+            let party=&self.parties[id.index()];(party.active&&!party.suspended).then_some((party.leader,&party.members,candidate.party==Some(id)))
+        }));
+        let Some((leader,members,same_group))=group else {return false;};
+        let shares_episode=|member:&Player|member.is_alive()&&member.body.location==observer.body.location&&member.activity.as_ref().is_some_and(|held|
+            held.id==activity.id&&held.action==activity.action&&held.started==activity.started&&held.ends==activity.ends);
+        same_group&&members.contains(&observer.id)&&members.contains(&candidate.id)&&shares_episode(candidate)&&shares_episode(&self.players[leader.index()])
+    }
     /// The view of `id` around a mind handed in. A decision takes the player's mind out for
     /// its own view and puts it back before the turn is applied, so that deciding copies
     /// the mind once (in the review) and not once per place it is looked at.
@@ -57,7 +72,7 @@ impl World {
         let mut quests:Vec<_>=player.quests.iter().chain(&player.completed_quests).copied().collect();
         quests.sort_unstable();quests.dedup();
         let me=SelfStatus {fame_rung:self.fame_rung(id),registry:self.posted_registry(location).map(|board|RegistryStatus {day:board.day,names:board.names.iter().map(|name|RegistryEntry {person:name.person,deed:name.deed,count:name.count}).collect()}),whimsy:self.observe_whimsy(player),group:self.observe_group(id),nerve:self.observe_nerve(id),medicine:self.observe_medicine(player),making:self.observe_making(player),larder:self.observe_larder(player),pack:self.observe_pack(player),home:self.observe_home(player),heir:player.home.heir,leisure:self.observe_leisure(player),knowledge_sales_this_week:if player.knowledge_sales.week==calendar_week(self.time) {player.knowledge_sales.count}else{0},id,name:String::new(),alive:player.is_alive(),level:player.body.level,xp:player.body.xp,xp_next:u32::from(self.content.tuning.xp_per_level),hp:player.body.hp,hp_max:player.body.hp_max,fatigue:player.body.fatigue,col:player.wallet,location,explored_locations:Vec::new(),weapon:player.weapon.map(|id|self.equipment(id)),armor:player.armor.map(|id|self.equipment(id)),injuries:self.injury_statuses(player),stress:player.nerve.stress,stress_shaken:if self.content.nerve.levels.len()==5 {self.nerve_threshold(id,2)} else {self.battle.bridge.as_ref().map_or(u16::MAX,|bridge|u16::try_from(self.stat(id,a2_content::stats::Stat::ShakenAt,bridge.stress_shaken).max(0)).expect("threshold fits"))},conditions:player.conditions.iter().map(|held|ConditionStatus {kind:held.kind,grade:held.grade,until:held.until}).collect(),habits:player.habits.iter().map(|known|HabitStatus {kind:known.kind,level:known.level}).collect(),sheet:crate::view::SheetView::of(&player.sheet).status(false),skills:Vec::new(),inventory:Vec::new(),party,raid,quests:quests.into_iter().map(|id|self.task_status(id,player)).collect(),policy:player.policy.clone()};
-        let mut here=LocalPerception {location,inn:self.lodging_quote(player),players:self.players.iter().filter(|p|p.id!=id&&p.is_alive()&&p.body.location==location&&!matches!(p.activity.as_ref().map(|a|&a.action),Some(Action::Travel{..}))).map(|p|PerceivedPlayer {group:p.group.map(|member|member.group),asked_turnback:p.nerve.course.asked_turnback,nerve_band:match self.nerve_level(p.id) {0..=2=>0,3=>1,_=>2},party:p.party,raid:p.raid,player:p.id,level:p.body.level,weapon:p.weapon.map(|id|self.equipment(id)),missing_parts:p.fighting.injuries.iter().filter(|injury|injury.bare_loss()).filter_map(|injury|self.links.prosthetic_for(&self.battle,injury.part)).collect(),hurt:self.observe_hurt(p)}).collect(),
+        let mut here=LocalPerception {location,inn:self.lodging_quote(player),players:self.players.iter().filter(|p|p.id!=id&&p.is_alive()&&p.body.location==location&&(!matches!(p.activity.as_ref().map(|a|&a.action),Some(Action::Travel{..}))||self.traveling_together(player,p))).map(|p|PerceivedPlayer {group:p.group.map(|member|member.group),asked_turnback:p.nerve.course.asked_turnback,nerve_band:match self.nerve_level(p.id) {0..=2=>0,3=>1,_=>2},party:p.party,raid:p.raid,player:p.id,level:p.body.level,weapon:p.weapon.map(|id|self.equipment(id)),missing_parts:p.fighting.injuries.iter().filter(|injury|injury.bare_loss()).filter_map(|injury|self.links.prosthetic_for(&self.battle,injury.part)).collect(),hurt:self.observe_hurt(p)}).collect(),
             vendors:self.content.vendors.iter().filter(|v|v.location==location&&!self.content.is_retired(v.id)).map(|v|self.vendor_status(v,player)).collect(),
             quest_givers:self.content.quests.iter().filter(|q|q.location==location&&!self.content.is_retired(q.id)).map(|q|q.id).chain(self.errands_at(location)).map(|quest|self.task_status(quest,player)).collect(),
             landmarks:if self.content.locations[location.index()].monument {vec!["monument-of-life".into()]}else{Vec::new()},life:self.observe_life_here(player),
@@ -234,5 +249,76 @@ impl World {
             ReasonRef::Condition(kind)=>format!("being {}",self.content.conditions[kind.index()].title.to_lowercase()),
         };
         format!("{description} {:+}",reason.weight)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_base::SimTime;
+
+    fn traveling_party()->World {
+        let mut content=crate::tests::fixture();content.population.count=5;
+        content.names=(0..5).map(|raw|format!("Traveler {raw}")).collect();
+        content.bosses.push(a2_content::BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:10,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:2});
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        for member in [PlayerId(1),PlayerId(2)] {world.join_party(PlayerId(0),member).unwrap();}
+        let travel=Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}};
+        assert!(world.apply(PlayerId(3),travel.clone()).action_failure.is_none());
+        assert!(world.apply(PlayerId(0),travel).action_failure.is_none());world
+    }
+
+    fn visible(world:&World,observer:PlayerId)->Vec<PlayerId> {
+        let owned=world.observe_state(observer);
+        let borrowed=world.observe_view_minding(observer,world.players[observer.index()].mind.status());
+        assert_eq!(borrowed.into_observation(),owned,"both controller views perceive the same company");
+        owned.here.players.iter().map(|player|player.player).collect()
+    }
+
+    #[test]
+    fn traveling_party_members_see_their_shared_cohort_and_hide_other_travelers() {
+        let world=traveling_party();
+        assert_eq!(visible(&world,PlayerId(0)),vec![PlayerId(1),PlayerId(2),PlayerId(4)]);
+        assert_eq!(visible(&world,PlayerId(1)),vec![PlayerId(0),PlayerId(2),PlayerId(4)]);
+        assert_eq!(visible(&world,PlayerId(2)),vec![PlayerId(0),PlayerId(1),PlayerId(4)]);
+        assert_eq!(visible(&world,PlayerId(3)),vec![PlayerId(4)],"an unrelated traveler cannot see the departing party");
+        assert_eq!(visible(&world,PlayerId(4)),Vec::<PlayerId>::new(),"someone staying behind cannot see departed travelers");
+    }
+
+    #[test]
+    fn traveling_party_visibility_requires_the_same_present_active_episode() {
+        let world=traveling_party();
+        for mismatch in 0..6 {
+            let mut changed=world.clone();
+            match mismatch {
+                0=>changed.players[2].activity.as_mut().unwrap().id=EpisodeId(99),
+                1=>changed.players[2].activity.as_mut().unwrap().action=Action::Travel {to:LocationId(0)},
+                2=>changed.players[2].activity.as_mut().unwrap().started=SimTime(1),
+                3=>changed.players[2].activity.as_mut().unwrap().ends=SimTime(21),
+                4=>changed.players[2].body.location=LocationId(1),
+                5=>changed.players[2].party=None,
+                _=>unreachable!(),
+            }
+            assert_eq!(visible(&changed,PlayerId(0)),vec![PlayerId(1),PlayerId(4)],"mismatch {mismatch} cannot supply a traveling companion");
+        }
+        let mut changed=world.clone();changed.parties[0].suspended=true;
+        assert_eq!(visible(&changed,PlayerId(0)),vec![PlayerId(4)]);
+        changed.parties[0].suspended=false;changed.parties[0].active=false;
+        assert_eq!(visible(&changed,PlayerId(0)),vec![PlayerId(4)]);
+        let mut changed=world;changed.players[0].activity=None;
+        assert_eq!(visible(&changed,PlayerId(0)),vec![PlayerId(4)],"a shared roster alone cannot establish traveling together");
+    }
+
+    #[test]
+    fn traveling_raid_members_see_the_active_raid_with_their_party_suspended() {
+        let mut world=traveling_party();world.parties[0].suspended=true;
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1),PlayerId(2)],active:true,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
+        for player in &mut world.players[..3] {player.raid=Some(RaidId(0));}
+        assert_eq!(visible(&world,PlayerId(0)),vec![PlayerId(1),PlayerId(2),PlayerId(4)]);
+        assert_eq!(visible(&world,PlayerId(1)),vec![PlayerId(0),PlayerId(2),PlayerId(4)]);
+        world.players[2].activity.as_mut().unwrap().id=EpisodeId(99);
+        assert_eq!(visible(&world,PlayerId(1)),vec![PlayerId(0),PlayerId(4)],"the active raid also requires matching episode identity");
+        world.raids[0].active=false;
+        assert_eq!(visible(&world,PlayerId(1)),vec![PlayerId(4)],"a suspended party cannot replace an inactive raid");
     }
 }

@@ -1,0 +1,66 @@
+{
+  "date": "2026-10-07",
+  "scope": "One native smoke comparison; this does not judge campaign balance or overall survival.",
+  "seed": 42,
+  "players": 200,
+  "floors": 3,
+  "day_cap": 30,
+  "baseline": "Frozen pre-change native binary with content archived from e402b52; includes the corrected boss content.",
+  "candidate": "Dungeon solitude caution, scouting recruitment, shared traveler perception, and invitation receipt fixes.",
+  "method": "Checksum-verified passive tuning frames; count unique FightId values, not one record per participant. Combat death counts exclude noncombat causes.",
+  "dungeon_locations": {
+    "7": "Town Watch Beat",
+    "8": "Kobold Warrens",
+    "9": "Sunken Spider Den",
+    "10": "Burrow Depths",
+    "20": "Lapis Labyrinth",
+    "35": "Mist Labyrinth"
+  },
+  "before": {
+    "content_fingerprint": "25a85fbde57b7d62ee51029e49d4cceaa95a4a0294388cb471fd041d2dbb5ce1",
+    "battle_fingerprint": "a7763790ea2c052c2f0319a93bda663eb0d78b712d0a14edfaee6abbcd0dc0c0",
+    "final_hash": "10019eb0f5833019a73b0d647d47c22eaf2d523a9a86c66b173ea21b7720cbb3",
+    "end_reason": "Stalled",
+    "unique_dungeon_fights": 292,
+    "solo_dungeon_fights": 285,
+    "grouped_dungeon_fights": 7,
+    "dungeon_fights_by_company_size": {
+      "1": 285,
+      "2": 7
+    },
+    "solo_dungeon_fights_against_at_least_three_foes": 40,
+    "grouped_dungeon_adventurers": 8,
+    "dungeon_combat_deaths": 2,
+    "all_combat_deaths": 19
+  },
+  "after": {
+    "content_fingerprint": "9976328c9a1ff5c2c5885bfe8157b86dc9ea38ea58ab8850dff54d833c06352c",
+    "battle_fingerprint": "a7763790ea2c052c2f0319a93bda663eb0d78b712d0a14edfaee6abbcd0dc0c0",
+    "final_hash": "2e5123b809f18d2fc045bca052f4a1b2f8155ef57ae0501824c5e157320d8ab1",
+    "end_reason": "Stalled",
+    "unique_dungeon_fights": 176,
+    "solo_dungeon_fights": 143,
+    "grouped_dungeon_fights": 33,
+    "dungeon_fights_by_company_size": {
+      "1": 143,
+      "2": 31,
+      "3": 2
+    },
+    "solo_dungeon_fights_against_at_least_three_foes": 21,
+    "grouped_dungeon_adventurers": 13,
+    "dungeon_combat_deaths": 0,
+    "all_combat_deaths": 19
+  },
+  "candidate_separate_process_repeat_hash": "2e5123b809f18d2fc045bca052f4a1b2f8155ef57ae0501824c5e157320d8ab1",
+  "verification": {
+    "agent_library_tests": 217,
+    "travel_observation_tests": 3,
+    "sorted_registry_test": 1,
+    "content_compilation": "passed; dense world IDs regenerated",
+    "regressions_reproduced": [
+      "old travel filter hides synchronized companions",
+      "recruiting a departed member reuses a still-open kept receipt and exceeds the expansion bound"
+    ]
+  },
+  "reproduce_candidate": "worldlab run --seed 42 --players 200 --floors 3 --day-cap 30 -o <fresh-directory>"
+}
