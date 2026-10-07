@@ -240,8 +240,12 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
             teaches:d.all("teaches").map(|node|d.id("recipe",value(node,0)).map(RecipeId)).collect::<Result<_>>()?,facts:d.all("fact").map(|node|value(node,0).to_owned()).collect(),
             min_proficiency:d.whole("min-proficiency")?,from:d.from()?,copies:d.opt_whole("copies")?,price:d.opt_whole("price")?}),
         "chest"=>pack.chests.push(ChestDef {id:ChestId(d.own()?),name,location:d.location("location")?,describe:d.text("describe"),searching_min:d.whole("searching-min")?,book:d.opt_item("book")?,key:d.opt_item("key")?,gear:d.opt_item("gear")?,col:d.whole("col")?}),
-        "dwelling"=>pack.dwellings.push(DwellingDef {id:DwellingId(d.own()?),name,location:d.location("location")?,rung:d.listed("dwelling rung",&d.text("rung"),DwellingRung::parse)?,rent_weekly:d.opt_whole("rent-weekly")?,price:d.opt_whole("price")?,
-            beds:d.whole("beds")?,comfort:d.whole("comfort")?,features:d.all("feature").map(|node|d.listed("dwelling feature",value(node,0),DwellingFeature::parse)).collect::<Result<_>>()?,furnish_slots:d.whole("furnish-slots")?,describe:d.text("describe"),drawback:d.text("drawback")}),
+        "dwelling"=>{
+            let dwelling=DwellingDef {id:DwellingId(d.own()?),name,location:d.location("location")?,rung:d.listed("dwelling rung",&d.text("rung"),DwellingRung::parse)?,rent_weekly:d.opt_whole("rent-weekly")?,price:d.opt_whole("price")?,
+                beds:d.whole("beds")?,comfort:d.whole("comfort")?,features:d.all("feature").map(|node|d.listed("dwelling feature",value(node,0),DwellingFeature::parse)).collect::<Result<_>>()?,furnish_slots:d.whole("furnish-slots")?,describe:d.text("describe"),drawback:d.text("drawback")};
+            dwelling.validate_beds().map_err(|error|source.error(error))?;
+            pack.dwellings.push(dwelling);
+        }
         "vista"=>pack.vistas.push(VistaDef {id:VistaId(d.own()?),name,location:d.location("location")?,describe:d.text("describe"),best_at:d.text("best-at")}),
         "town"=>{
             let market_day:Option<u8>=d.opt_whole("market-day")?;

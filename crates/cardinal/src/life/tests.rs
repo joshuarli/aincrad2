@@ -20,6 +20,32 @@ fn declared(life:&str)->Fixture {
 }
 
 #[test]
+fn dwelling_household_receipt_capacity_is_checked_at_the_native_boundary() {
+    let accepted=declared(&LIFE.replace("beds 2","beds 64"));
+    let mut pack=crate::compile(&accepted.dir).unwrap();
+    assert_eq!(pack.dwellings[0].beds,64);
+    pack.validate_runtime().unwrap();
+    assert_eq!(a2_content::Content::from_bytes(&pack.to_bytes()).unwrap().dwellings[0].beds,64);
+    pack.dwellings[0].beds=65;
+    let error=pack.validate_runtime().unwrap_err();
+    assert!(error.contains("Test Loft")&&error.contains("65")&&error.contains("64"),"{error}");
+    let error=a2_content::Content::from_bytes(&pack.to_bytes()).unwrap_err().to_string();
+    assert!(error.contains("Test Loft")&&error.contains("65")&&error.contains("64"),"{error}");
+    pack.retired.push(a2_content::RetiredId::Location(pack.locations[0].id));
+    let error=a2_content::Content::from_bytes(&pack.to_bytes()).unwrap_err().to_string();
+    assert!(error.contains("Test Loft")&&error.contains("65")&&error.contains("64"),"{error}");
+    let overlay=accepted.root.join("too-many-beds.kdl");
+    std::fs::write(&overlay,"patch dwelling \"Test Loft\" { beds 65 }\n").unwrap();
+    let error=crate::compile_with_overlays(&accepted.dir,&[overlay]).unwrap_err().to_string();
+    assert!(error.contains("too-many-beds.kdl"),"{error}");
+    assert!(error.contains("Test Loft")&&error.contains("65")&&error.contains("64"),"{error}");
+    let refused=declared(&LIFE.replace("beds 2","beds 65"));
+    let error=crate::compile(&refused.dir).unwrap_err().to_string();
+    assert!(error.contains("life.kdl"),"{error}");
+    assert!(error.contains("Test Loft")&&error.contains("65")&&error.contains("64"),"{error}");
+}
+
+#[test]
 fn every_kind_of_a_floors_life_compiles_from_its_declaration_and_roundtrips() {
     use a2_content::stats::{ModifierDef,ModifierKind,Stat};
     let fixture=declared(LIFE);let pack=crate::compile(&fixture.dir).unwrap();

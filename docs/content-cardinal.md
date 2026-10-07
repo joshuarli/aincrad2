@@ -629,6 +629,10 @@ for other behavior and adds no per-agent state.
   and materials; a boss has phases with descending thresholds and a reachable room.
 - Population distributions have valid ranges and every trait has one; generated
   distinct names ≥ population size.
+- A dwelling has at most 64 beds: the native `household-formed` receipt holds one
+  joining tenant and at most 63 housemates. Cardinal and compiled-pack loading
+  reject larger capacities, including source-less and legacy retired-slot packs.
+  The limit is derived from the native receipt roles rather than a separate tuning value.
 - Tuning divisors and episode limits are positive, and a positive hourly
   hunt-fatigue cost is no greater than the smaller of `emergency-fatigue` and
   `fatigue-penalty-at`. This guarantees a fully recovered player can prepare at

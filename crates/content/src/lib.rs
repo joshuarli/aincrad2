@@ -345,9 +345,16 @@ impl Content {
                 expected: PACK_FORMAT,
             });
         }
+        c.validate_dwelling_capacities().map_err(LoadError::Runtime)?;
         c.resolve_runtime().map_err(LoadError::Runtime)?;
         if !c.meta.sources.is_empty() && c.retired.is_empty() { c.validate_runtime().map_err(LoadError::Runtime)?; }
         Ok(c)
+    }
+
+    // Receipt capacities also constrain partial packs that omit full runtime validation.
+    fn validate_dwelling_capacities(&self)->Result<(),String> {
+        for dwelling in &self.dwellings {dwelling.validate_beds()?;}
+        Ok(())
     }
 
     /// blake3 of the serialized pack.
@@ -366,6 +373,17 @@ mod tests {
         let back = Content::from_bytes(&c.to_bytes()).unwrap();
         assert_eq!(back, c);
         assert_eq!(back.fingerprint(), c.fingerprint());
+    }
+
+    #[test]
+    fn dwelling_household_receipt_capacity_is_checked_when_loading() {
+        let mut content=Content::empty("dwelling-capacity");
+        content.dwellings.push(DwellingDef {id:a2_base::ids::DwellingId(0),name:"Test Loft".into(),location:a2_base::ids::LocationId(0),rung:DwellingRung::LetRoom,
+            rent_weekly:Some(420),price:None,beds:64,comfort:3,features:Vec::new(),furnish_slots:4,describe:"A loft.".into(),drawback:String::new()});
+        assert_eq!(Content::from_bytes(&content.to_bytes()).unwrap().dwellings[0].beds,64);
+        content.dwellings[0].beds=65;
+        let error=Content::from_bytes(&content.to_bytes()).unwrap_err().to_string();
+        assert!(error.contains("Test Loft")&&error.contains("65")&&error.contains("64"),"{error}");
     }
 
     #[test]

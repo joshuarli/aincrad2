@@ -861,6 +861,7 @@ impl Content {
 
     /// Compiled playable packs must supply the names implemented by the runtime.
     pub fn validate_runtime(&self) -> Result<(), String> {
+        self.validate_dwelling_capacities()?;
         if !self.moments.is_empty() {
             for name in [ChronicleName::MomentFound,ChronicleName::MomentEcho,ChronicleName::MomentShared,ChronicleName::MomentNamed,ChronicleName::KeepsakeGiven,ChronicleName::WayEarned,ChronicleName::WayLost] {if self.runtime.chronicle(name).is_none() {return Err(format!("missing runtime chronicle {}",name.name()));}}
             if self.runtime.fact(FactName::MomentPlace).is_none()||!self.chance_rules.iter().any(|row|row.kind==crate::DrawKind::Moment) {return Err("moments need a place fact and a moment chance rule".into());}

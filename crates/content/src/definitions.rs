@@ -485,6 +485,19 @@ definition!(
     BookDef { item:ItemKindId, craft:Option<SkillId>, teaches:Vec<RecipeId>, facts:Vec<String>, min_proficiency:u16, from:Origin, copies:Option<u8>, price:Option<u16> });
 definition!(ChestDef { id:ChestId, name:String, location:LocationId, describe:String, searching_min:u16, book:Option<ItemKindId>, key:Option<ItemKindId>, gear:Option<ItemKindId>, col:u32 });
 definition!(DwellingDef { id:DwellingId, name:String, location:LocationId, rung:DwellingRung, rent_weekly:Option<u32>, price:Option<u32>, beds:u8, comfort:u8, features:Vec<DwellingFeature>, furnish_slots:u8, describe:String, drawback:String });
+impl DwellingDef {
+    /// Every occupied bed must fit the native receipt's joining tenant and housemates.
+    /// Derive the limit from its roles so authoring and recording share one capacity.
+    pub fn validate_beds(&self)->Result<(),String> {
+        let capacity=crate::runtime::ChronicleName::HouseholdFormed.native_schema().roles.iter().map(|role|match role.value_type {
+            ChronicleValueType::Id(ChronicleDomain::Person)=>1,
+            ChronicleValueType::Group {max}=>u16::from(max),
+            _=>0,
+        }).sum::<u16>();
+        if u16::from(self.beds)>capacity {return Err(format!("dwelling {} has {} beds; household-formed supports at most {capacity}",self.name,self.beds));}
+        Ok(())
+    }
+}
 definition!(VistaDef { id:VistaId, name:String, location:LocationId, describe:String, best_at:String });
 definition!(
     /// What a town or village has for those who live in it. `market_day` is a day of the
