@@ -990,6 +990,10 @@ impl World {
             for player in remaining {self.reschedule_group_episode(player);}
         }
         self.record(Receipt::RaidFormed {raiders:present.iter().copied().collect(),signup:id,size:present.len() as i32},at);
+        // The new company changes what its members can pursue. Let their next
+        // ordinary career review renew authored purposes even if an earlier
+        // failed plan left no goals before the next calendar review.
+        for player in &present {self.players[player.index()].mind.last_review_day=None;}
         present.sort_by_key(|p|(*p!=leader,*p));
         for player in &present {self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");}
         self.decision_queue.retain(|p|!present.contains(p));
@@ -1395,6 +1399,31 @@ mod tests {
         w.players[2].body.location=LocationId(1);w.time=SimTime(10);w.open_commitment(CommitmentId(0));assert!(w.raids.is_empty());w.time=SimTime(40);w.open_commitment(CommitmentId(0));
         assert_eq!(w.raids[0].members,vec![PlayerId(0),PlayerId(1)]);assert_eq!(w.players[2].raid,None);assert_eq!(w.standing.commitments[0].obligations[2].status,OStatus::Broken(BreakReason::NoShow));assert_eq!(w.standing.commitments[0].phase,CPhase::Closed);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
     }
+    #[test]
+    fn a_new_muster_lets_a_goal_less_leader_review_authored_purposes_before_travel() {
+        let mut w=native_fixture();
+        let c=std::sync::Arc::make_mut(&mut w.content);
+        c.tuning.emergency_hp=200;c.tuning.emergency_fatigue=800;
+        c.careers=vec![CareerDef {id:CareerId(0),name:"frontliner".into(),slot:None,goals:vec![(GoalKindId(0),700)],considerations:vec![]}];
+        c.goals=vec![GoalDef {id:GoalKindId(0),name:"clear-boss".into(),complete:"boss-defeated".into(),abandon_after_failures:3,abandon_if:vec![],methods:vec![MethodId(0)]}];
+        c.verbs=vec![VerbDef {id:VerbId(0),name:"travel".into(),kind:VerbKind::Action,resolver:"travel".into(),describe:String::new(),min_minutes:1,max_minutes:60,fatigue_per_hour:0,learns:vec![],chronicles:vec![]}];
+        c.methods=vec![MethodDef {id:MethodId(0),name:"continue-formed-raid".into(),says:String::new(),goal:GoalKindId(0),min_minutes:60,considerations:vec![],steps:vec![StepDef {operator:StepOperator::Verb(VerbId(0)),selector:Some("own-raid-boss-room".into()),argument:None,until:None}]}];
+        c.edges=vec![EdgeDef {id:EdgeId(0),from:LocationId(0),to:LocationId(1),minutes:20,hidden:false,encounter_rate:0,difficulty:0,opens:Opens::Always}];
+        c.resolve_runtime().unwrap();
+        for player in &mut w.players {player.mind.career=Some(CareerId(0));player.mind.last_review_day=Some(w.time.day());player.map.show(LocationId(1));}
+        assert!(crate::agent::review(&w.observe(PlayerId(0)),&w.content).goals.is_empty(),"ordinary reviews retain the daily retry cadence before a muster");
+        w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();
+        let mut short=w.clone();short.time=SimTime(40);short.open_commitment(CommitmentId(0));
+        assert!(short.raids.is_empty());
+        assert!(crate::agent::review(&short.observe(PlayerId(0)),&short.content).goals.is_empty(),"an unsuccessful muster does not renew abandoned purposes");
+        w.propose(PlayerId(1),PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));
+        w.time=SimTime(40);w.open_commitment(CommitmentId(0));
+        assert_eq!(w.raids[0].members,vec![PlayerId(0),PlayerId(1)]);
+        let mut seen=w.observe(PlayerId(0));seen.mind=crate::agent::review(&seen,&w.content);
+        assert!(seen.mind.goals.iter().any(|goal|goal.kind==GoalKindId(0)&&goal.priority==700),"a formed company must not wait behind its leader's empty daily goal list");
+        assert_eq!(crate::agent::decide(&seen,&w.content).action,Action::Travel {to:LocationId(1)});
+    }
+
     #[test]
     fn raid_pattern_sharing_keeps_original_senders_when_donors_learn_conflicting_claims() {
         let mut w=fixture();let kind=FactKindId(w.content.facts.len() as u16);
