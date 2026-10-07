@@ -163,3 +163,12 @@ the extra temporary cache and stronger pack-edit rebuild requirement. All
 prototype source changes were removed. A stale snapshot test now checks
 the declared current format while still rejecting legacy format39. Saved
 causal state, snapshots and HTML remain identical. The tenfold target is unmet.
+
+[An iteration profile-guided compiler trial](pgo-iteration-trial-1000-30d-2026-10-07.json)
+trains on seeds2 and3 and measures held-out seed1 at19.56 seconds native,
+repeating at19.05 seconds against20.26 seconds for an adjacent normal control.
+Whole-history times are27.07 and26.14 seconds. Both guided processes preserve
+all causal files, snapshots, memory accounting and HTML. Targeted training and
+guided builds take1m47s and1m55s; training histories add82 seconds. The warm
+native gain is6% and the original baseline is about8.15× slower. Default build
+configuration remains as shipped; the tenfold target remains unmet.

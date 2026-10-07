@@ -1,0 +1,137 @@
+{
+  "date": "2026-10-07",
+  "case": {
+    "players": 1000,
+    "floors": 3,
+    "days": 30,
+    "seed": 1,
+    "profile": "exercise",
+    "build_profile": "iteration"
+  },
+  "decision": "Retain experimental guided binary/evidence; no default build/profile or source configuration changes yet. Tenfold target unmet.",
+  "method": "Profile-guided optimization with original opt2/16 codegen units/noLTO iteration settings. Train complete1000/3/30 histories on seeds2 and3; seed1 held out. Existing matching LLVM tools and profiling runtime used; no dependency installed.",
+  "official_workflow": "https://doc.rust-lang.org/rustc/profile-guided-optimization.html",
+  "training": {
+    "flags": "-C link-arg=-fuse-ld=mold -C profile-generate=/home/josh/d/a2-perf-evidence-2026-10-07/pgo-training-data",
+    "target": "x86_64-unknown-linux-musl",
+    "build_seconds": 107,
+    "binary_sha256": "ad2501b5e4753d9aff62e9e515ecd63fdccada591fcc5301def53a8cdfdee0a4",
+    "runs": [
+      {
+        "meta": {
+          "format": 11,
+          "seed": 2,
+          "content_fingerprint": "7d50e06b0bdc00d06238f41188e6155d5966c54fadb18c8cd799496c3db4b88f",
+          "battle_fingerprint": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+          "code": "ca29cb8e4b464d49ac086458d2ca1d0e44232bbe8db75e7d804b47acd09f097a",
+          "players": 1000,
+          "day_cap": 30,
+          "end_reason": "Stalled",
+          "final_hash": "9b125e9d6f67c1fff825341b4e3972f5fa1918b083bae7a6992e432d4e655f33",
+          "elapsed_micros": 29171260,
+          "profile": "exercise",
+          "floors": []
+        },
+        "wall_seconds": 41.03
+      },
+      {
+        "meta": {
+          "format": 11,
+          "seed": 3,
+          "content_fingerprint": "7d50e06b0bdc00d06238f41188e6155d5966c54fadb18c8cd799496c3db4b88f",
+          "battle_fingerprint": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+          "code": "ca29cb8e4b464d49ac086458d2ca1d0e44232bbe8db75e7d804b47acd09f097a",
+          "players": 1000,
+          "day_cap": 30,
+          "end_reason": "Stalled",
+          "final_hash": "65eeaa6d499713d2b7cd874c840b059bd2f6889917998b44104646063a6381e4",
+          "elapsed_micros": 29345308,
+          "profile": "exercise",
+          "floors": []
+        },
+        "wall_seconds": 41.4
+      }
+    ],
+    "merged_profdata_sha256": "ec9982bbb4e66a4fa36802133adf9563eb9e253da3608a0d0d450ce369bc3a74",
+    "profiled_functions": 43315,
+    "profiled_blocks": 471301,
+    "counter_total": 100963219082
+  },
+  "guided_build": {
+    "flags": "-C link-arg=-fuse-ld=mold -C profile-use=/home/josh/d/a2-perf-evidence-2026-10-07/pgo-merged.profdata -C llvm-args=-pgo-warn-missing-function",
+    "build_seconds": 115,
+    "binary_sha256": "b1bb77d68588ad739e161b6fc7f59180c195144b199a8382ae55d597f1669ffd",
+    "warnings": "233 missing-profile warnings for protocol deserialization functions not linked/exercised during fresh world histories. No hot simulation function warnings or control-flow/hash mismatch warnings."
+  },
+  "control": {
+    "meta": {
+      "format": 11,
+      "seed": 1,
+      "content_fingerprint": "7d50e06b0bdc00d06238f41188e6155d5966c54fadb18c8cd799496c3db4b88f",
+      "battle_fingerprint": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+      "code": "d8f855e829565bf680556168c38e452d34854f9022283f817c8cafa9647a118b",
+      "players": 1000,
+      "day_cap": 30,
+      "end_reason": "Stalled",
+      "final_hash": "4f670f923deb7d6a295793e1e6b897cb9f397fd4bf031746195b9d2646d5c68b",
+      "elapsed_micros": 20261893,
+      "profile": "exercise",
+      "floors": []
+    }
+  },
+  "candidate": {
+    "meta": {
+      "format": 11,
+      "seed": 1,
+      "content_fingerprint": "7d50e06b0bdc00d06238f41188e6155d5966c54fadb18c8cd799496c3db4b88f",
+      "battle_fingerprint": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+      "code": "b9cce5a63871005cec1d00a00ff3dbe362d30a4ae0d5a9e671a3118a895287f7",
+      "players": 1000,
+      "day_cap": 30,
+      "end_reason": "Stalled",
+      "final_hash": "4f670f923deb7d6a295793e1e6b897cb9f397fd4bf031746195b9d2646d5c68b",
+      "elapsed_micros": 19563807,
+      "profile": "exercise",
+      "floors": []
+    },
+    "wall_seconds": 27.07,
+    "user_seconds": 24.88,
+    "system_seconds": 1.63,
+    "peak_rss_kib": 1473944
+  },
+  "candidate_repeat": {
+    "meta": {
+      "format": 11,
+      "seed": 1,
+      "content_fingerprint": "7d50e06b0bdc00d06238f41188e6155d5966c54fadb18c8cd799496c3db4b88f",
+      "battle_fingerprint": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+      "code": "b9cce5a63871005cec1d00a00ff3dbe362d30a4ae0d5a9e671a3118a895287f7",
+      "players": 1000,
+      "day_cap": 30,
+      "end_reason": "Stalled",
+      "final_hash": "4f670f923deb7d6a295793e1e6b897cb9f397fd4bf031746195b9d2646d5c68b",
+      "elapsed_micros": 19050602,
+      "profile": "exercise",
+      "floors": []
+    },
+    "wall_seconds": 26.14,
+    "user_seconds": 24.39,
+    "system_seconds": 1.6,
+    "peak_rss_kib": 1477452
+  },
+  "native_reduction_percent": 3.4453148084436114,
+  "repeat_native_reduction_percent": 5.978172917999325,
+  "native_speedup_against_original_repeat": 8.151859453050355,
+  "tenfold_target_native_seconds": 15.529783,
+  "verification": [
+    "Instrumented training seeds2/3 reproduce established canonical hashes9b125e9d6f67c1fff825341b4e3972f5fa1918b083bae7a6992e432d4e655f33 and65eeaa6d499713d2b7cd874c840b059bd2f6889917998b44104646063a6381e4.",
+    "Both guided holdout seed1 processes reproduce unchanged final hash.",
+    "Control and guided runs have byte-identical all causal artifacts, initial/weekly/final snapshots, HTML, memory accounting and tuning sample/final frames. Only timing/provenance metadata and tuning header code/checksum change.",
+    "Guided candidate runs are identical saved files except elapsed metadata."
+  ],
+  "outstanding": [
+    "Experimental compiler flags and generated training data are not default workflow.",
+    "Tenfold target unmet; next compare guided release with one code generation unit, retaining matched flags between training and use.",
+    "No full CI; later stages remain queued."
+  ]
+}
