@@ -154,6 +154,10 @@ impl Facts {
     pub(super) fn add(mut self,label:impl Display,value:impl Display)->Self {
         write!(self.rows,"<div><dt>{label}</dt><dd>{value}</dd></div>").expect("string write");self
     }
+    /// Long authored prose reads below its label, across the sheet.
+    pub(super) fn described_as(mut self,value:impl Display)->Self {
+        write!(self.rows,"<div class=\"description\"><dt>Described as</dt><dd>{value}</dd></div>").expect("string write");self
+    }
     pub(super) fn html(self,class:&str)->String {format!("<dl class=\"facts {class}\">{}</dl>",self.rows)}
 }
 
@@ -298,7 +302,7 @@ impl<'a> Ctx<'a> {
             // A why is a small word after what it explains; a death reads as a link in its sentence.
             Ref::Why(_)=>format!("<a class=\"why\" data-ref=\"{key}\" data-kind=\"why\">{label}</a>"),
             Ref::Death(_)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"death\">{label}</a>"),
-            Ref::Work(id)=>format!("<a class=\"chip work\" data-ref=\"{key}\" data-kind=\"work\" data-field=\"{}\">{label}</a>",self.work_field(id)),
+            Ref::Work(id)=>format!("<a class=\"chip work\" data-ref=\"{key}\" data-kind=\"work\" data-field=\"{}\"{}>{label}</a>",self.work_field(id),self.work_valence_attr(id)),
             Ref::Expedition(id)=>format!("<a class=\"chip outing\" data-ref=\"{key}\" data-kind=\"expedition\" data-result=\"{}\">{label}</a>",self.expedition_result(id)),
             // A term is mentioned far more often than anything else, so its link carries the
             // key and little more: the key's first word is what the stylesheet tints it by.
@@ -494,7 +498,7 @@ impl<'a> Ctx<'a> {
         if !drops.is_empty() {facts=facts.add(self.mention_as(Word::Drops,"Drops"),drops.join("<br>"));}
         if let Some(lore)=saved.codex.creature(id) {
             use a2_content::codex::Eaten;
-            facts=facts.add("Described as",escape(&lore.says));
+            facts=facts.described_as(escape(&lore.says));
             if let Some(sign)=&lore.sign {facts=facts.add("Sign",escape(sign));}
             let eats:Vec<String>=lore.eats.iter().map(|eaten|match *eaten {
                 Eaten::Creature(prey)=>self.mention(Ref::Monster(prey)),
@@ -525,7 +529,7 @@ impl<'a> Ctx<'a> {
         let saved=self.saved;let item=&saved.content.items[id.index()];let links=&saved.world.links;
         // The kind line already says the rarity and the class.
         let mut facts=Facts::default();
-        if let Some(text)=saved.codex.item(id) {facts=facts.add("Described as",escape(text));}
+        if let Some(text)=saved.codex.item(id) {facts=facts.described_as(escape(text));}
         facts=match item.kind {
             a2_content::ItemKind::Weapon=>facts.add(self.mention_as(Word::Attack,"Attack"),item.attack).add(self.mention_as(Word::Upgrade,"Per plus"),format!("+{}",item.per_plus)).add(self.mention_as(Word::Upgrade,"Max plus"),format!("+{}",item.max_plus)),
             a2_content::ItemKind::Armor=>facts.add(self.mention_as(Word::Defense,"Defense"),item.defense),

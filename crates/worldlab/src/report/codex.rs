@@ -72,15 +72,15 @@ pub(super) enum Word {
     LastBlow,DamageDealt,DamageTaken,Outcome,Kills,Side,
     Draughts,DrinkBelow,LeaveBelow,OldWounds,Commission,FloorBoss,Party,
     Temperament,Gift,Flaw,Fear,Aptitude,Knack,Appetite,Keeping,Lifestyle,
-    Dressing,Infection,BleedingOut,PaidCare,Foraging,
+    Dressing,Infection,BleedingOut,PaidCare,Foraging,Karma,
 }
 impl Word {
-    pub(super) const ALL:[Word;46]=[Word::Level,Word::Xp,Word::Rank,Word::Col,Word::Health,Word::Attack,Word::Defense,Word::SkillSlot,Word::Proficiency,Word::Belief,
+    pub(super) const ALL:[Word;47]=[Word::Level,Word::Xp,Word::Rank,Word::Col,Word::Health,Word::Attack,Word::Defense,Word::SkillSlot,Word::Proficiency,Word::Belief,
         Word::Durability,Word::Upgrade,Word::Vendor,Word::Drops,Word::SafeHaven,Word::DangerousGround,Word::LevelBand,Word::Phase,Word::AdvisedPower,
         Word::LastBlow,Word::DamageDealt,Word::DamageTaken,Word::Outcome,Word::Kills,Word::Side,
         Word::Draughts,Word::DrinkBelow,Word::LeaveBelow,Word::OldWounds,Word::Commission,Word::FloorBoss,Word::Party,
         Word::Temperament,Word::Gift,Word::Flaw,Word::Fear,Word::Aptitude,Word::Knack,Word::Appetite,Word::Keeping,Word::Lifestyle,
-        Word::Dressing,Word::Infection,Word::BleedingOut,Word::PaidCare,Word::Foraging];
+        Word::Dressing,Word::Infection,Word::BleedingOut,Word::PaidCare,Word::Foraging,Word::Karma];
     /// The word for a family of trait: what is true of every trait of the family is said there, once.
     pub(super) fn of_family(family:TraitFamily)->Word {
         match family {
@@ -253,10 +253,15 @@ impl<'a> Ctx<'a> {
     pub(super) fn term_entry(&self,term:Term)->Entry {
         let told=self.explain(term);
         let mut facts=Facts::default();
-        for (label,value) in &told.facts {facts=facts.add(label,self.prose(value));}
-        let body=format!("<p class=\"lede\">{}</p>{}",self.prose(&told.summary),if told.facts.is_empty() {String::new()} else {facts.html("wide")});
+        for (label,value) in &told.facts {facts=if *label=="Described as" {facts.described_as(self.prose(value))} else {facts.add(label,self.prose(value))};}
+        if term==Term::Word(Word::Karma) {
+            for row in &self.saved.content.chance_rules {facts=facts.add(readable(row.kind.name()),format!("{} per thousand",row.lean));}
+        }
+        let has_facts=!told.facts.is_empty()||(term==Term::Word(Word::Karma)&&!self.saved.content.chance_rules.is_empty());
+        let body=format!("<p class=\"lede\">{}</p>{}",self.prose(&told.summary),if has_facts {facts.html("wide")} else {String::new()});
         // A term's tooltip is its lede, which the page's script reads from the sheet.
-        Entry {kind:term.kind(),eyebrow:told.eyebrow,title:told.title,tip:String::new(),body,attrs:format!(" data-size=\"narrow\"{}{}{}",self.standing_attr(term),self.reference_status_attr(term),self.valence_attr(term))}
+        let tip=if term==Term::Word(Word::Karma) {let mut lines=vec!["Good karma leans a draw toward the kinder outcome and bad karma against it; blows in a fight are never leaned.".to_owned()];lines.extend(self.saved.content.chance_rules.iter().map(|row|format!("{}: at most {} per thousand",readable(row.kind.name()),row.lean)));lines.join(" ")} else {String::new()};
+        Entry {kind:term.kind(),eyebrow:told.eyebrow,title:told.title,tip,body,attrs:format!(" data-size=\"narrow\"{}{}{}",self.standing_attr(term),self.reference_status_attr(term),self.valence_attr(term))}
     }
 
     fn rule(&self,rule:Rule)->Prose {self.the(rule)}
@@ -1084,6 +1089,7 @@ impl<'a> Ctx<'a> {
             Word::Xp=>Prose::new(format!("Experience. Earned by winning encounters and by discoveries ({} each). {} make a level.",tuning.discovery_xp,tuning.xp_per_level)),
             Word::Rank=>Prose::new("Place among all players, living and dead, by total experience. Ties go to the lower player id."),
             Word::Col=>Prose::new(format!("Money. Everyone starts with {}.",saved.content.population.wallet)),
+            Word::Karma=>Prose::new("The game's hidden judgment of a person's deeds; good and bad karma can lean eligible draws."),
             Word::Health=>Prose::new(format!("Hit points outside a fight: {} + {} per level for a player. A fight uses vitality; the share lost there is the share of health lost.",tuning.hp_base,tuning.hp_per_level)),
             Word::Attack=>Prose::new("A weapon's strength outside a fight. With upgrades, it sets how good the weapon is in a fight."),
             Word::Defense=>Prose::new("Armor's strength outside a fight. In a fight, armor has coverage and protection instead."),
@@ -1588,6 +1594,7 @@ fn word_name(word:Word)->&'static str {
         Word::DrinkBelow=>"drinking threshold",Word::LeaveBelow=>"retreat threshold",Word::OldWounds=>"old wounds",Word::Commission=>"commission",Word::FloorBoss=>"floor boss",Word::Party=>"party",Word::Temperament=>"temperament",
         Word::Gift=>"gift",Word::Flaw=>"flaw",Word::Fear=>"fear",Word::Aptitude=>"aptitude",Word::Knack=>"knack",Word::Appetite=>"appetite",Word::Keeping=>"keeping",Word::Lifestyle=>"lifestyle",
         Word::Dressing=>"dressing",Word::Infection=>"infection",Word::BleedingOut=>"bleeding out",Word::PaidCare=>"care for pay",Word::Foraging=>"foraging",
+        Word::Karma=>"karma",
     }
 }
 /// What the engine itself does with a gauge it knows by role, whatever the pack calls it.

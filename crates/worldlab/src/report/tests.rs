@@ -1808,12 +1808,12 @@ fn a_run_that_stopped_on_a_floor_it_had_not_completed_ends_on_that_floors_tab() 
 }
 
 #[test]
-fn the_history_footer_names_and_escapes_the_saved_profile() {
+fn the_history_does_not_echo_the_saved_profile() {
     let mut saved=fixture();
     assert!(!compact_render(&saved).contains("Profile:"));
     saved.meta.profile=Some("exercise<&\"".into());
     let html=compact_render(&saved);
-    assert_eq!(html.matches("Profile: exercise&lt;&amp;&quot;").count(),1);
+    assert!(!html.contains("Profile:"));
 }
 
 #[test]
@@ -1825,8 +1825,9 @@ fn renown_report_separates_hidden_judgment_from_delayed_public_names() {
     let html=render(&saved);
     assert!(html.contains("Fame level"));assert!(html.contains("<h3>On the Registry</h3>")&&html.contains("As posted on day 7 in"));
     assert!(html.contains("Nobody in the world can read this judgment."));
-    assert!(html.contains("Karma leans this draw by at most"));
-    assert!(html.contains("<h3>Hidden karma</h3>")&&html.contains("class=\"tl-plot karma-spread\""),"everyone's karma is one drawing");
+    assert!(!html.contains("Karma and chance"));
+    assert!(html.contains("data-term=\"word-karma\"")&&html.contains("data-tip=\"Good karma leans a draw")&&html.contains("drop item: at most"));
+    assert!(html.contains("<h3>Hidden <a data-term=\"word-karma\"")&&html.contains("class=\"tl-plot karma-spread\""),"everyone's karma is one drawing");
 }
 
 #[test]

@@ -597,9 +597,6 @@ fn document(saved:&SavedRun,pages:&[Page])->String {
     for page in pages {out.push_str(&panel(page,&page.guide));}
     out.push_str("</aside><div class=\"reading\">");
     for page in pages {out.push_str(&panel(page,&page.story));}
-    if let Some(profile)=&saved.meta.profile {
-        write!(out,"<footer class=\"column\"><p class=\"note\">Profile: {}</p></footer>",escape(profile)).expect("string write");
-    }
     out.push_str("</div></div>");
     // Sheets open as stacked dialogs in `modals`; tooltips preview whatever is hovered or
     // focused, in `tips`. Both are filled by the script from the library that follows.
