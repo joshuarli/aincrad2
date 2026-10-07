@@ -296,7 +296,7 @@ mod tests {
         assert_eq!(restored.observe_nerve(P),world.observe_nerve(P));
         assert_eq!(restored.hash(),world.hash());
         let mut previous=world.snapshot();previous[4..8].copy_from_slice(&39u32.to_le_bytes());
-        assert!(World::restore(&world.content,&world.battle,&previous).unwrap_err().contains("snapshot format 39, expected 40"));
+        assert!(World::restore(&world.content,&world.battle,&previous).unwrap_err().contains(&format!("snapshot format 39, expected {}",crate::world::SAVE_FORMAT)));
         world.time=world.players[P.index()].nerve.course.no_rest_until;
         assert_eq!(world.observe_nerve(P).no_rest_until,None);
     }

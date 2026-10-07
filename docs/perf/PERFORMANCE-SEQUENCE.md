@@ -154,3 +154,12 @@ and HTML remains identical. The full checked tally is computed once before
 any mutation; no player cache is added. A diagnostic frame-pointer build
 now gives usable Rust caller stacks and identifies scoring inputs as another
 remaining cost. The tenfold target remains unmet.
+
+[The raw consideration cache and exact steadiness-row trial](input-rows-trial-1000-30d-2026-10-07.json)
+was rejected. The adjacent control takes 20.51 seconds native; the candidate
+takes 20.75 seconds and repeats at 20.29 seconds. Whole-history times are
+29.17, 29.42 and 29.07 seconds. This inconsistent result does not justify
+the extra temporary cache and stronger pack-edit rebuild requirement. All
+prototype source changes were removed. A stale snapshot test now checks
+the declared current format while still rejecting legacy format39. Saved
+causal state, snapshots and HTML remain identical. The tenfold target is unmet.
