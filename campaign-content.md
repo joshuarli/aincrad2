@@ -28,17 +28,27 @@ it. Roughly, and in whatever order reads best:
 - The places: its towns and why each is where it is, its stretches of open country,
   its hidden places, its waters, and the levels of its tower with what they give away
   about the floor above.
+- Who eats whom: a section of its own that walks the floor's food web from what
+  grows to what nothing hunts, and names every creature, fish and plant of the floor
+  in it at least once. If a creature cannot be placed in it, the floor does not yet
+  explain that creature. This section is what makes a floor a living place and not a
+  list of fights, and it is written before the entries below, not after.
 - What lives here: every creature, with where it lives, what it eats, what eats it,
-  what sign it leaves, how it fights and what a veteran would tell a newcomer about
-  it; which lineage it belongs to and what this country did to that lineage; the
-  field boss and the floor boss, each with the false story people tell about it. Then
-  the plants and fish, including the floor's one flower.
+  what sign it leaves that a careful person could read before meeting it, how it
+  fights, and what is worth knowing about it; which lineage it belongs to and what
+  this country did to that lineage; the field boss and the floor boss, each with the
+  false story people tell about it. Then the plants and fish, including the floor's
+  one flower.
 - What people make of it: every material and the part or ground it comes from, the
   food and drink, the remedies, the gear the floor is known for, the books in its
   library, the rooms and houses a person might come to live in.
 - Every thing a person can hold gets a description of its own: two or three sentences
   that are true of that thing and no other, say where it is from, and may remember
-  but never foretell.
+  but never foretell. Every thing means the plain sword, the cheap dish, the common
+  fish and the let room as much as the boss's trophy; most of what a person owns in a
+  life here is ordinary, and the ordinary things are where a floor is felt. The
+  Materials section of docs/floors/01-town-of-beginnings.md is the standard. A name
+  followed by one clause is a label, not a description.
 - What the First Company left here, and what this floor has wrong about them.
 - What is left without a name.
 
@@ -46,6 +56,14 @@ Floors 1 to 10 already exist in content/floors/. Their books describe what is th
 keep every name, and give every existing item, creature and place the description it
 lacks. Where what exists contradicts CASTLE.md, write the floor as the castle says it
 should be and note the difference in a line at the end of the book.
+
+What is in the tree is an inheritance, not a standard. Take its names and its facts
+and write the words yourself. Where the tree already has a line for something, do
+not rephrase it: write the fuller description it should have had. And do not carry
+over its habits. The creature cards there tell each kind apart by one animal's
+blemish (a white patch on the left ear, a feather missing near the right wingtip),
+which cannot be true of a species; describe the kind. Where the tree holds the same
+thing twice under two names, write it once and say so at the end of the book.
 
 Floors above 10 are yours. A lower floor is large and holds about what floor 3 holds.
 Floors narrow as they climb (law 5), so a floor in the eighties holds a handful of
@@ -80,7 +98,14 @@ is weak. The questions that matter:
 - Does everything come from somewhere? A hide comes off an animal that lives in a
   named place and eats a named thing. A dish is made of what is caught or grown here.
 - Do any two creatures fight alike, or read alike? A family shares a body, not a
-  script.
+  script. The same goes for the entries themselves: if every creature is introduced
+  by the same shape of sentence and closed by the same phrase, the reader stops
+  seeing animals and starts seeing a form. Let advice arrive in different ways, or
+  not at all where there is nothing worth saying.
+- Put the last quarter of the book beside the first. Is the fortieth thing described
+  as well as the fourth? Is this book as full as the first one in its stratum? Long
+  lists are where the writing thins, and a later floor is owed what an earlier one
+  got.
 - Is there anything here only because floors usually have one?
 - Is there one thing on this floor that someone would tell a friend about?
 
