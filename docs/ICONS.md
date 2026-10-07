@@ -85,7 +85,7 @@ gems, anything that reads as an emoji, anything that reads as a photograph.
 
 ## 3. Colour
 
-- About fifty materials for the whole castle, about twenty-five for the Lowlands. The
+- About fifty materials for the whole castle, about thirty for the Lowlands. The
   first estimate of twelve was for things made; the Lowlands also have fish, food,
   fur, scale, leaf, bloom and glass, each of which wants its own colour. Muted and
   earthy; a material is the colour the stuff is, in shade, not the colour of its name.
