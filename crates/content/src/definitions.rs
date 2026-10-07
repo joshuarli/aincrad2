@@ -178,8 +178,8 @@ definition!(FactKindDef { id:FactKindId, name:String, args:Vec<FactType>, value:
     truth:Option<String>, track:bool, floor:u16, cap:u16 });
 spelled!(
     /// What kind of thing a trait is. A temperament axis is a permille value every person
-    /// has; everything else is held at a level from 1 to 5 or not at all.
-    TraitFamily { Temperament => "temperament", Gift => "gift", Flaw => "flaw", Fear => "fear", Aptitude => "aptitude", Knack => "knack", Appetite => "appetite", Keeping => "keeping", Lifestyle => "lifestyle" }
+    /// has; an innate nature is present or absent, and other traits have levels 1 to 5.
+    TraitFamily { Temperament => "temperament", Gift => "gift", Flaw => "flaw", Fear => "fear", Aptitude => "aptitude", Knack => "knack", Appetite => "appetite", Keeping => "keeping", Lifestyle => "lifestyle", Innate => "innate" }
 );
 definition!(
     /// What a fear is of: `what` says it in words, and the rest is what in a world sets it
@@ -952,3 +952,7 @@ pub enum DeedWitness {AllPresent,Actors,LocalAudience}
 
 #[derive(Clone,Copy,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub enum DeedUnit {Event,Value}
+
+// These authored tables govern harm and its social consequences independently of controllers.
+definition!(#[derive(Default)] RenownCrimeRules {theft_strain:u16,bribe_strain:u16,lie_strain:u16,stolen_sale_share:u16,accusation_deeds:Vec<DeedKindId>,theft_col:u16,lift_notice:u16, take_notice:u16, accusation_threshold:u16, accusation_base:u16, accusation_name_weight:u16, penance_days:u16, bribe_break_odds:u16, bribe_price:u16, robbery_fear:u16, restitution:u32,evil_chance:u16,selfless_chance:u16,vain_chance:u16,light_fingered_chance:u16});
+definition!(#[derive(Default)] ViolenceRules {passing_strain:u16,harm_strain:u16,kill_strain:u16,duel_kill_strain:u16,righteous_kill_strain:u16,evil_kill_ease:u16,kill_ceiling:i16,unseen_kill_karma:i16,righteousness_karma:i16,vengeance_days:u16,equal_strength:u16,callous_strain:u16,duel_kill_karma:i16,duel_fame_divisor:u16});

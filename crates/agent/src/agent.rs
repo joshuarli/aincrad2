@@ -24,6 +24,7 @@ mod bands;
 mod guild_admin;
 mod guild_works;
 mod guild_politics;
+mod renown;
 mod life;
 pub(crate) mod craft;
 use routes::*;

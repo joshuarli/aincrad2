@@ -392,6 +392,8 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             "commitment"=>pack.commitment_kinds.push(CommitmentKindDef{name:name()?,grace_minutes:r.n("grace-minutes")?}),
             "fortune-kind"=>pack.fortunes.push(FortuneDef {id:FortuneKindId(r.own()?),name:name()?,describe:r.s("describe")?,good:r.b("good")?,weight:r.n("weight")?,col:r.n("col")?,strain:r.n("strain")?,luck:r.n("luck")?}),
             "deed"=>pack.deeds.push(DeedDef {id:DeedKindId(r.own()?),name:name()?,describe:r.s("describe")?,witness:match r.s("witness")?.as_str() {"all-present"=>DeedWitness::AllPresent,"actors"=>DeedWitness::Actors,"local-audience"=>DeedWitness::LocalAudience,_=>return Err(source.error("unknown deed witness rule"))},unit:match r.s("unit")?.as_str() {"event"=>DeedUnit::Event,"value"=>DeedUnit::Value,_=>return Err(source.error("unknown deed count unit"))},every:r.n("every")?,weight:r.n("weight")?,regard:r.n("regard")?,news:Permille::new(r.n("news")?),decay_per_day:r.n("decay-per-day")?}),
+            "crime"=>pack.crime=RenownCrimeRules {theft_strain:r.n("theft-strain")?,bribe_strain:r.n("bribe-strain")?,lie_strain:r.n("lie-strain")?,stolen_sale_share:r.n("stolen-sale-share")?,accusation_deeds:r.refs("accusation-deeds","deed")?.into_iter().map(DeedKindId).collect(),theft_col:r.n("theft-col")?,lift_notice:r.n("lift-notice")?,take_notice:r.n("take-notice")?,accusation_threshold:r.n("accusation-threshold")?,accusation_base:r.n("accusation-base")?,accusation_name_weight:r.n("accusation-name-weight")?,penance_days:r.n("penance-days")?,bribe_break_odds:r.n("bribe-break-odds")?,bribe_price:r.n("bribe-price")?,robbery_fear:r.n("robbery-fear")?,restitution:r.n("restitution")?,evil_chance:r.n("evil-chance")?,selfless_chance:r.n("selfless-chance")?,vain_chance:r.n("vain-chance")?,light_fingered_chance:r.n("light-fingered-chance")?},
+            "violence"=>pack.violence=ViolenceRules {passing_strain:r.n("passing-strain")?,harm_strain:r.n("harm-strain")?,kill_strain:r.n("kill-strain")?,duel_kill_strain:r.n("duel-kill-strain")?,righteous_kill_strain:r.n("righteous-kill-strain")?,evil_kill_ease:r.n("evil-kill-ease")?,kill_ceiling:r.n("kill-ceiling")?,unseen_kill_karma:r.n("unseen-kill-karma")?,righteousness_karma:r.n("righteousness-karma")?,vengeance_days:r.n("vengeance-days")?,equal_strength:r.n("equal-strength")?,callous_strain:r.n("callous-strain")?,duel_kill_karma:r.n("duel-kill-karma")?,duel_fame_divisor:r.n("duel-fame-divisor")?},
             "renown"=>pack.renown=RenownDef {karma_limit:r.n("karma-limit")?,karma_settle:r.n("karma-settle")?,board_days:r.n("board-days")?,board_size:r.n("board-size")?,board_confidence:r.n("board-confidence")?,brag_confidence:r.n("brag-confidence")?,proposal_weight:r.n("proposal-weight")?,cost_threshold:r.n("cost-threshold")?,envy:r.n("envy")?,failure_strain:r.n("failure-strain")?,refusal_deed:Some(DeedKindId(r.reference("refusal-deed","deed")?)),fortune_odds:r.n("fortune-odds")?},
             "chance-draw"=>{
                 let kind=DrawKind::parse(&name()?).ok_or_else(||source.error("unknown chance draw"))?;
@@ -528,9 +530,10 @@ fn validate_sheets(nodes:&[SourceNode],pack:&Content)->Result<()> {
     let live=|id:TraitId|!pack.is_retired(id);
     for def in pack.traits.iter().filter(|def|live(def.id)) {
         let refuse=|message:String|Err(at("trait",&def.name).error(format!("trait {}: {message}",def.name)));
-        let sign=match def.family {TraitFamily::Temperament|TraitFamily::Lifestyle=>0,TraitFamily::Flaw|TraitFamily::Fear=>-1,TraitFamily::Gift|TraitFamily::Aptitude|TraitFamily::Knack|TraitFamily::Appetite|TraitFamily::Keeping=>1};
+        let sign=match def.family {TraitFamily::Temperament|TraitFamily::Lifestyle|TraitFamily::Innate=>0,TraitFamily::Flaw|TraitFamily::Fear=>-1,TraitFamily::Gift|TraitFamily::Aptitude|TraitFamily::Knack|TraitFamily::Appetite|TraitFamily::Keeping=>1};
         if i32::from(def.weight).signum()!=sign {return refuse(format!("a {} has a {} weight",def.family.name(),match sign {0=>"zero",1=>"positive",_=>"negative"}));}
         if def.title.is_empty() || def.describe.is_empty() {return refuse("title and describe say what it is and cannot be empty".into());}
+        if def.family==TraitFamily::Innate&&(def.levels.len()!=1||!def.modifiers.is_empty()||def.about!=TraitAbout::Nothing||def.opposite.is_some()) {return refuse("an innate nature has one name, no stat benefit and no purchased opposite".into());}
         if def.family==TraitFamily::Temperament {
             if def.low.len()!=5 || def.levels.len()!=5 {return refuse("a temperament axis names five levels toward each end, in low and in levels".into());}
             if !def.modifiers.is_empty() || def.opposite.is_some() || def.about!=TraitAbout::Nothing || def.earned_by.is_some() {return refuse("a temperament axis is read as a number: it carries no modifier, opposite or subject".into());}
@@ -626,6 +629,9 @@ fn warning(source:&SourceNode,message:impl std::fmt::Display) {
 }
 
 pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
+    for category in ["crime","violence"] {if nodes.iter().filter(|node|node.category()==category).count()>1 {return Err(crate::Error::new(format!("one {category} rule table is required")));}}
+    if nodes.iter().any(|node|node.category()=="crime")&&(pack.crime.stolen_sale_share==0||pack.crime.stolen_sale_share>=1000||pack.crime.penance_days==0||pack.crime.accusation_deeds.is_empty()||pack.crime.accusation_threshold==0||[pack.crime.lift_notice,pack.crime.take_notice,pack.crime.bribe_break_odds,pack.crime.evil_chance,pack.crime.selfless_chance,pack.crime.vain_chance,pack.crime.light_fingered_chance].iter().any(|odds|*odds>1000)) {return Err(crate::Error::new("invalid crime rules"));}
+    if nodes.iter().any(|node|node.category()=="violence")&&(pack.violence.duel_fame_divisor==0||pack.violence.callous_strain>1000||pack.violence.equal_strength<1000||pack.violence.kill_ceiling>0) {return Err(crate::Error::new("invalid violence rules"));}
     if nodes.iter().filter(|node|node.category()=="renown").count()>1 {return Err(crate::Error::new("one renown rule table is required"));}
     if pack.chance_rules.iter().any(|row|row.lean>if row.kind==DrawKind::FortuneKind {167}else{50}) {return Err(crate::Error::new("chance lean exceeds its ceiling"));}
     if !pack.deeds.is_empty() {
@@ -840,6 +846,8 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "chance-draw"=>&["stream","good","lean"],
         "fortune-kind"=>&["describe","good","weight","col","strain","luck"],
         "deed"=>&["describe","witness","unit","every","weight","regard","news","decay-per-day"],
+        "crime"=>&["theft-strain","bribe-strain","lie-strain","stolen-sale-share","accusation-deeds","theft-col","lift-notice","take-notice","accusation-threshold","accusation-base","accusation-name-weight","penance-days","bribe-break-odds","bribe-price","robbery-fear","restitution","evil-chance","selfless-chance","vain-chance","light-fingered-chance"],
+        "violence"=>&["passing-strain","harm-strain","kill-strain","duel-kill-strain","righteous-kill-strain","evil-kill-ease","kill-ceiling","unseen-kill-karma","righteousness-karma","vengeance-days","equal-strength","callous-strain","duel-kill-karma","duel-fame-divisor"],
         "renown"=>&["karma-limit","karma-settle","board-days","board-size","board-confidence","brag-confidence","proposal-weight","cost-threshold","envy","failure-strain","refusal-deed","fortune-odds"],
         "commitment"=>&["grace-minutes"],"chronicle"=>&["significance","template","magnitude-curve","actor","actors","item","commitment","fact","value","second","caused","decided-by","strain","deed","karma","luck","ease"],
         "condition"=>&["title","slot","describe","lasts-minutes","graded","modifier","in-a-fight","then"],
@@ -862,7 +870,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         if !repeated.contains(&name) && !(shares && matches!(name,"weapon-type"|"gender")) && !seen.insert(name){return Err(source.error(format!("duplicate field {name}")));}
         let positional_count=child.entries().iter().filter(|entry|entry.name().is_none()).count();
         let required=match name {
-            "args"|"learns"|"chronicle"|"methods"|"party-xp"|"given-names"|"family-names"|"tier"|"finisher"|"low"|"levels"|"fears-creature"|"fears-place"=>None,
+            "accusation-deeds"|"args"|"learns"|"chronicle"|"methods"|"party-xp"|"given-names"|"family-names"|"tier"|"finisher"|"low"|"levels"|"fears-creature"|"fears-place"=>None,
             "strain"|"luck" if source.category()=="fortune-kind"=>Some(1),
             "strain"|"deed"|"karma"|"luck"|"ease"|"point"|"xp-danger"|"tavern-session"|"rung"|"ages"|"kit"=>Some(2),
             "modifier"=>Some(0),

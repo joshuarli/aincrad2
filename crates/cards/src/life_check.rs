@@ -381,8 +381,9 @@ fn habit(at: At<'_>, card: &Habit, pack: &Pack<'_>, report: &mut Report) {
 }
 
 fn trait_card(at: At<'_>, card: &Trait, pack: &Pack<'_>, report: &mut Report) {
-    let weights = match card.family { Family::Temperament | Family::Lifestyle => 0..=0, Family::Flaw | Family::Fear => -3..=-1, Family::Gift | Family::Aptitude | Family::Knack | Family::Appetite | Family::Keeping => 1..=3 };
+    let weights = match card.family { Family::Temperament | Family::Lifestyle | Family::Innate => 0..=0, Family::Flaw | Family::Fear => -3..=-1, Family::Gift | Family::Aptitude | Family::Knack | Family::Appetite | Family::Keeping => 1..=3 };
     if !weights.contains(&card.weight) { report.at(at, format!("weight {} is outside {}..{} for a {}", card.weight, weights.start(), weights.end(), card.family.name())); }
+    if card.family==Family::Innate&&(card.levels.len()!=1||!card.modifiers.is_empty()||card.opposite.is_some()) {report.at(at,"an innate nature has one name, no stat benefit and no purchased opposite");}
     if card.levels.len() != 5 && card.levels.len() != 1 { report.at(at, format!("names {} levels; five, or one for a trait without levels", card.levels.len())); }
     match (&card.low, card.family) {
         (Some(low), Family::Temperament) => if low.len() != 5 { report.at(at, format!("names {} levels for its low end; five", low.len())); },

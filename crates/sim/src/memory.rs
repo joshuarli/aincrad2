@@ -54,6 +54,7 @@ pub fn capture(world: &World) {
 /// library node layout described below; native and WebAssembly sizes differ.
 pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
+        crimes, violence,
         work, seed: _, content_fp: _, battle_fp: _, time: _, seq: _, players, items, parties, raids, groups,
         standing:crate::state::CommitmentHistory {commitments,messages}, marriages, locations, bosses, floors, market, queue, chronicle: _, registries, goal_events,
         propagation, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
@@ -63,6 +64,10 @@ pub fn state_allocation_bound(world: &World) -> u64 {
     } = world;
     bytes(1, size_of::<World>())
         + table(&work.records,|record|record.setup.heap_bytes()) + vec_backing(&work.attempted)
+        + table(&crimes.ledger,|crime|bundle_backing(&crime.goods)+vec_backing(&crime.witnesses)+vec_backing(&crime.recognised))
+        + tree_backing(&crimes.attempted)+vec_backing(&crimes.accusations)+table(&crimes.postings,|posting|vec_backing(&posting.accusers))+vec_backing(&crimes.bribes)+vec_backing(&crimes.bounties)
+        + table(&violence.fights,|fight|vec_backing(&fight.witnesses))+vec_backing(&violence.guilt)+vec_backing(&violence.strikes)
+        + violence.pending.as_ref().map_or(0,|pending|pending.battle.setup.heap_bytes()+vec_backing(&pending.witnesses))
         + table(registries, |board| vec_backing(&board.names))
         + table(moments, |state|state.name.as_ref().map_or(0,string_backing))
         + table(players, player_backing)
@@ -296,6 +301,8 @@ fn act_backing(act: &Act) -> u64 {
         Act::GuildBounty {..}|Act::SetGuildCombatOrder {..}|Act::GuildConstitution {..}|Act::GuildAttackOrder {..}|Act::RegisterGuild {..}|Act::RaiseGuildLevel|Act::LetGo {..}|Act::Appoint {..}|Act::GuildPolicy {..}|Act::NameGuildHeir {..}|Act::LeaseHall {..}|Act::ConsultPool|Act::BuildWork {..}|Act::ChooseStandard {..}|Act::SetAim {..}|Act::GuildOrder {..}|Act::CallMeeting {..}|Act::GuildVote {..}|Act::SetStance {..}|Act::CastOut {..}=>0,
         Act::NameMoment {name,..}=>string_backing(name),
         Act::Separate|Act::TellAffair {..}|Act::AccuseAffair {..}|Act::AnswerAccusation {..}|Act::GiveKeepsake {..}|Act::GiveGift {..}|Act::ThrowTreat {..}=>0,
+        Act::AnswerPosting {facts,..} => vec_backing(facts),
+        Act::Lift {goods,..}|Act::Steal {goods,..}|Act::Rob {goods,..} => bundle_backing(goods),
         Act::Tell {facts,..} => vec_backing(facts),
         Act::Propose {proposal,..} => proposal_backing(proposal),
         Act::GroupStow {goods} | Act::GroupTake {goods} | Act::Stow {goods} | Act::Take {goods} => bundle_backing(goods),
@@ -305,7 +312,7 @@ fn act_backing(act: &Act) -> u64 {
         | Act::SetPolicy {..} | Act::Reply {..} | Act::Withdraw {..} | Act::LeaveParty
         | Act::AnnounceRaid {..} | Act::NpcService {..}
         | Act::Consume {..} | Act::Rent {..} | Act::MoveOut | Act::Furnish {..} | Act::NameHeir {..} | Act::Collect {..}
-        | Act::FoundBand {..} | Act::LeaveGroup {..} | Act::GroupPolicy {..} | Act::GivePurse {..} | Act::PayFromPurse {..} | Act::BuyStock {..} | Act::SellStock {..} | Act::Practise {..}|Act::Light {..}|Act::AskTurnBack => 0,
+        | Act::FoundBand {..} | Act::LeaveGroup {..} | Act::GroupPolicy {..} | Act::GivePurse {..} | Act::PayFromPurse {..} | Act::BuyStock {..} | Act::SellStock {..} | Act::Practise {..}|Act::Light {..}|Act::AskTurnBack | Act::Accuse {..} | Act::AttackPlayer {..} | Act::PostBounty {..} => 0,
     }
 }
 
@@ -317,7 +324,7 @@ fn proposal_backing(proposal: &Proposal) -> u64 {
         Proposal::Commission {materials,payment,..} => bundle_backing(materials) + bundle_backing(payment),
         Proposal::Escort {payment,..} => bundle_backing(payment),
         Proposal::GuildAttackOrder {..}|Proposal::GuildBacking {..}|Proposal::GuildPact {..}|Proposal::GuildMerger {..}|Proposal::GuildOrder {..}|Proposal::Membership | Proposal::Pay {..} | Proposal::Meet {..} | Proposal::PartyInvite | Proposal::Friend
-        | Proposal::RaidSignup {..}
+        | Proposal::RaidSignup {..} | Proposal::Duel {..} | Proposal::Bribe {..}
         | Proposal::Date {..}|Proposal::Marriage {..}|Proposal::Intimacy {..}|Proposal::Reconcile {..}| Proposal::Lesson {..} | Proposal::Outing {..} | Proposal::Spar {..} | Proposal::Tenancy {..} | Proposal::Loan {..} => 0,
     }
 }
@@ -335,7 +342,7 @@ fn content_backing(content: &Content) -> u64 {
         retired, meta, tuning, population, locations, edges, monsters, encounter_tables,
         patterns, bosses, items, vendors, quests, public_briefings, skills, facts,
         traits, drift, curves, considerations, careers, goals, methods, verbs,
-        rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, chance_rules, deeds, fortunes, renown:_, storylets, templates, names,
+        rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, chance_rules, deeds, fortunes, renown:_, crime, violence:_, storylets, templates, names,
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
         materials, keys, ingredients, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
         chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes, remedies, apothecary, labyrinths, grounds, medicine,
@@ -349,7 +356,7 @@ fn content_backing(content: &Content) -> u64 {
         stock_markets, materials_rules: _, household, crafting,
         moments, ways_of_life, whimsy: _, countryside, leisure, pastime_tastes, lifestyles, floors, bands, guilds, relationships: _, stress_causes, nerve, nerve_entries,
     } = content;
-    vec_backing(&guilds.levels)+table(&guilds.works,|work|string_backing(&work.name))+table(&guilds.standards,|standard|string_backing(&standard.name))+table(&bands.names,string_backing)+table(stress_causes,|cause|string_backing(&cause.name)+string_backing(&cause.title))+table(nerve_entries,|entry|string_backing(&entry.name)+string_backing(&entry.title)+vec_backing(&entry.leans))+table(&nerve.levels,|level|string_backing(&level.title)+vec_backing(&level.modifiers))+vec_backing(retired)
+    vec_backing(&crime.accusation_deeds)+vec_backing(&guilds.levels)+table(&guilds.works,|work|string_backing(&work.name))+table(&guilds.standards,|standard|string_backing(&standard.name))+table(&bands.names,string_backing)+table(stress_causes,|cause|string_backing(&cause.name)+string_backing(&cause.title))+table(nerve_entries,|entry|string_backing(&entry.name)+string_backing(&entry.title)+vec_backing(&entry.leans))+table(&nerve.levels,|level|string_backing(&level.title)+vec_backing(&level.modifiers))+vec_backing(retired)
         + vec_backing(remedies)
         + table(labyrinths, labyrinth_def_backing)
         + table(grounds, |def| { let a2_content::GroundDef {location: _, ground, note} = def; vec_backing(ground) + string_backing(note) })
@@ -1257,7 +1264,7 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3496,240,136,36,144,112,2,6,4,8,20),"a person is 3,496 B, including a 24 B handle for subjective training memory and an 8 B decision receipt owned with the plan, 16 B of membership, 56 B of journal handles and 176 B of hidden judgment, fortune receipts and renown collection handles, 8 B of alignment added by its domain structs, 24 B of it the handle of their day marks, 8 B of it the expedition they are out on and 876 B of it daily life, 136 B of that its nerve course, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3504,240,136,36,144,112,2,6,4,8,20),"a person is 3,504 B, including a 24 B handle for subjective training memory and an 8 B decision receipt owned with the plan, 16 B of membership, 56 B of journal handles and 184 B of hidden judgment, fortune receipts and renown collection handles, 8 B of alignment added by its domain structs, 24 B of it the handle of their day marks, 8 B of it the expedition they are out on and 876 B of it daily life, 136 B of that its nerve course, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
     }
 
     #[test]

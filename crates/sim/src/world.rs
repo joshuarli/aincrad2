@@ -34,6 +34,8 @@ fn empty_content()->Arc<Content> { Arc::new(Content::empty("snapshot")) }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct World {
     pub work:crate::bridge::work::Work,
+    pub crimes:crate::crime::CrimeState,
+    pub violence:crate::violence::ViolenceState,
     pub moments:Vec<crate::life::whimsy::MomentState>,
     pub seed:u64, pub content_fp:[u8;32],
     /// Fingerprint of the battle pack fights are resolved under; a snapshot restores only beside the same pack.
@@ -124,7 +126,7 @@ impl World {
     }
     fn with_shared(content:Arc<Content>,battle:Arc<BattlePack>,seed:u64,given:&[(PlayerId,crate::sheet::Sheet)])->Self {
         validate_content_functions(&content).expect("compiled content references an unavailable function");
-        let mut world=Self { seed,content_fp:content.fingerprint(),battle_fp:battle.fingerprint(),battle:battle.clone(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
+        let mut world=Self {crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp:battle.fingerprint(),battle:battle.clone(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
             players:Vec::new(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),marriages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
@@ -218,6 +220,15 @@ impl World {
         let intent=a2_battle::Decider::choose(&mut a2_battle::Doctrine::new(&self.battle),&waiting.view);
         self.battle_inputs.push(BattleInput {episode:waiting.episode,index:waiting.index,actor:waiting.actor,intent});
     }
+    fn service_player_battle(&mut self) {
+        while self.violence.pending.is_some() {
+            let waiting=self.pending_battle.take().expect("a player fight waiting for a choice has its question");
+            if matches!(self.players[waiting.player.index()].controller,Controller::External(_)) {
+                self.pending=Some(PendingDecision {player:waiting.player,seq:self.seq,attempt:0});self.pending_battle=Some(waiting);return;
+            }
+            self.fight_by_habit(waiting);self.resume_player_violence();
+        }
+    }
     pub(crate) fn schedule(&mut self,time:SimTime,event:EventKind) {assert!(time>=self.time,"events cannot travel backward");self.seq=self.seq.checked_add(1).expect("scheduler sequence exhausted");self.queue.insert((time,self.seq),event);}
     pub fn finish_stalled(&mut self) {if self.ended.is_none()&&self.pending.is_none(){self.finish(EndReason::Stalled);}
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
@@ -241,6 +252,7 @@ impl World {
         // honestly reach in one minute the run stops and says so.
         let (mut minute,mut decided)=(self.time,0usize);
         loop {
+            if self.pending.is_none()&&self.violence.pending.is_some() {self.service_player_battle();}
             if self.ended.is_some()||self.pending.is_some(){break;}
             if until.0==u32::MAX&&!self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){break;}
             if let Some(player)=self.decision_queue.first().copied() {self.decision_queue.remove(0);
@@ -262,6 +274,10 @@ impl World {
                     if completed&&self.fights_may_wait(player) {
                         let mut trial=self.clone();trial.complete_episode(player);
                         if let Some(waiting)=trial.pending_battle.take() {
+                            // A duel can begin while the completed episode settles promises.
+                            // Its frozen setup follows those already finished events, so keep
+                            // that prefix and resume the duel without replaying the outing.
+                            if trial.violence.pending.is_some() {trial.pending_battle=Some(waiting);*self=trial;self.service_player_battle();continue;}
                             self.queue.insert((time,event_seq),EventKind::Wake {player,generation});
                             // Only a controller outside the world can be asked. Anyone else who
                             // fights by hand has habit for a hand.
@@ -272,7 +288,7 @@ impl World {
                     }
                     let episode=self.players[player.index()].activity.as_ref().map(|activity|activity.id);
                     self.complete_episode(player);
-                    assert!(self.pending_battle.is_none(),"an episode that was tried through to its end asks nothing when it is run");
+                    assert!(self.pending_battle.is_none()||self.violence.pending.is_some(),"an episode that was tried through to its end asks nothing when it is run");
                     if let Some(episode)=episode {self.battle_inputs.retain(|input|input.episode!=episode);}
                     self.settle_commitments(player);if !completed&&self.players[player.index()].is_alive(){self.decision_queue.insert(0,player);}
                 }
@@ -422,10 +438,11 @@ impl World {
             // Refused three times: time moves on without them. In a fight that means habit
             // takes the choice, as it does for anyone who leaves fighting to habit.
             match self.pending_battle.take() {
-                Some(waiting)=>{let metrics=&mut self.players[player.index()].cognition;metrics.retry_fallbacks=metrics.retry_fallbacks.checked_add(1).expect("retry fallback count overflow");self.fight_by_habit(waiting)},
+                Some(waiting)=>{let metrics=&mut self.players[player.index()].cognition;metrics.retry_fallbacks=metrics.retry_fallbacks.checked_add(1).expect("retry fallback count overflow");self.fight_by_habit(waiting);if self.violence.pending.is_some() {self.resume_player_violence();}},
                 None=>self.wait_after_rejection(player),
             }
         }else {self.pending.as_mut().expect("pending").attempt+=1;}
+        if self.pending.is_none()&&self.violence.pending.is_some() {self.service_player_battle();}
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         report
     }
@@ -442,6 +459,7 @@ impl World {
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         if self.battle.bridge.is_some() {self.mend();}
         self.renown_day();
+        self.crime_day();
         self.habits_day();
         self.life_day();
         self.day_groups();
@@ -536,6 +554,8 @@ impl World {
     }
     pub fn validate_invariants(&self)->Result<(),String> {
         self.validate_romances()?;
+        self.validate_crime()?;
+        self.validate_violence()?;
         for person in &self.players {
             let grounds=&person.mind.unproductive_training;
             if grounds.len()>self.content.locations.len() || grounds.windows(2).any(|pair|pair[0].location>=pair[1].location)

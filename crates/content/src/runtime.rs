@@ -27,6 +27,8 @@ names!(CommitmentName { RaidSignUp => "raid-sign-up" });
 names!(FactName {
     GuildDeed=>"guild-deed",
     Plot => "plot",
+    Bounty => "bounty",
+    PlayerAttacked => "player-attacked", PlayerKilled => "player-killed",
     // That a boss has fallen: the news of a clear.
     BossFallen => "boss-fallen",
     BossPattern => "boss-pattern",
@@ -93,6 +95,7 @@ names!(CurveName {
 });
 
 names!(TraitName {
+    Evil => "evil", Selfless => "selfless", Vain => "vain", LightFingered => "light-fingered",
     Ambition => "ambition",
     Boldness => "boldness",
     Curiosity => "curiosity",
@@ -103,6 +106,7 @@ names!(TraitName {
 });
 
 names!(MemoryName {
+    KilledFriend => "killed-friend",
     EncounterDisagreed => "encounter-disagreed",
     Abandoned => "abandoned",
     BossClear => "boss-clear",
@@ -133,6 +137,7 @@ names!(DriftName {
 });
 
 names!(RelRuleName {
+    KilledFriend => "killed-friend",
     EncounterDisagreed => "encounter-disagreed",
     MomentShared => "moment-shared",
     KeepsakeGiven => "keepsake-given",
@@ -229,11 +234,14 @@ names!(CareerName {
 });
 
 names!(VerbName {
+    Accuse => "accuse",
     AccuseAffair => "accuse-affair",
     AnnounceRaid => "announce-raid",
     AnswerAccusation => "answer-accusation",
+    AnswerPosting => "answer-posting",
     Appoint => "appoint",
     AskTurnBack => "ask-turn-back",
+    AttackPlayer => "attack-player",
     BattleMove => "battle-move",
     Belt => "belt",
     BuildWork => "build-work",
@@ -276,6 +284,7 @@ names!(VerbName {
     LeaveGroup => "leave-group",
     LeaveParty => "leave-party",
     LetGo => "let-go",
+    Lift => "lift",
     Light => "light",
     Make => "make",
     MoveOut => "move-out",
@@ -286,6 +295,7 @@ names!(VerbName {
     PayFromPurse => "pay-from-purse",
     Picnic => "picnic",
     Pool => "pool",
+    PostBounty => "post-bounty",
     Practise => "practise",
     Propose => "propose",
     RaiseGuildLevel => "raise-guild-level",
@@ -298,6 +308,7 @@ names!(VerbName {
     Reply => "reply",
     Rest => "rest",
     RestToHeal => "rest-to-heal",
+    Rob => "rob",
     Sell => "sell",
     SellStock => "sell-stock",
     Separate => "separate",
@@ -306,6 +317,7 @@ names!(VerbName {
     SetPolicy => "set-policy",
     SetSkillSlot => "set-skill-slot",
     SetStance => "set-stance",
+    Steal => "steal",
     Stow => "stow",
     Take => "take",
     TakeQuest => "take-quest",
@@ -482,11 +494,14 @@ names!(Truth {
 });
 
 names!(Resolver {
+    Accuse => "accuse",
     AccuseAffair => "accuse-affair",
     AnnounceRaid => "announce-raid",
     AnswerAccusation => "answer-accusation",
+    AnswerPosting => "answer-posting",
     Appoint => "appoint",
     AskTurnBack => "ask-turn-back",
+    AttackPlayer => "attack-player",
     BattleMove => "battle-move",
     Belt => "belt",
     BuildWork => "build-work",
@@ -529,6 +544,7 @@ names!(Resolver {
     LeaveGroup => "leave-group",
     LeaveParty => "leave-party",
     LetGo => "let-go",
+    Lift => "lift",
     Light => "light",
     Make => "make",
     MoveOut => "move-out",
@@ -539,6 +555,7 @@ names!(Resolver {
     PayFromPurse => "pay-from-purse",
     Picnic => "picnic",
     Pool => "pool",
+    PostBounty => "post-bounty",
     Practise => "practise",
     Propose => "propose",
     RaiseGuildLevel => "raise-guild-level",
@@ -551,6 +568,7 @@ names!(Resolver {
     Reply => "reply",
     Rest => "rest",
     RestToHeal => "rest-to-heal",
+    Rob => "rob",
     Sell => "sell",
     SellStock => "sell-stock",
     Separate => "separate",
@@ -559,6 +577,7 @@ names!(Resolver {
     SetPolicy => "set-policy",
     SetSkillSlot => "set-skill-slot",
     SetStance => "set-stance",
+    Steal => "steal",
     Stow => "stow",
     Take => "take",
     TakeQuest => "take-quest",
@@ -855,7 +874,7 @@ impl Content {
             ChronicleDomain::Location => self.locations.len(), ChronicleDomain::ItemKind => self.items.len(), ChronicleDomain::Fact => self.facts.len(),
             ChronicleDomain::Monster => self.monsters.len(), ChronicleDomain::Boss => self.bosses.len(),
             // One fight target, bosses after monsters; a death's cause adds the four ways to die outside a fight.
-            ChronicleDomain::Combatant => self.monsters.len() + self.bosses.len(), ChronicleDomain::DeathCause => self.monsters.len() + self.bosses.len() + DEATHS_OUTSIDE_A_FIGHT.len(),
+            ChronicleDomain::Combatant => self.monsters.len() + self.bosses.len(), ChronicleDomain::DeathCause => self.monsters.len() + self.bosses.len() + DEATHS_OUTSIDE_A_FIGHT.len() + usize::from(self.population.count),
             ChronicleDomain::Moment => self.moments.len(), ChronicleDomain::Career => self.careers.len(), ChronicleDomain::Goal => self.goals.len(), ChronicleDomain::Condition => self.conditions.len(),
             ChronicleDomain::Pastime => self.pastimes.len(), ChronicleDomain::Trait => self.traits.len(), ChronicleDomain::Role => self.rel_rules.len(),
             // Errands are taken and turned in as quests are, under the ids that follow the quests'.
@@ -877,7 +896,7 @@ impl Content {
             ChronicleDomain::Location => self.locations[index].name.clone(), ChronicleDomain::ItemKind => self.items[index].name.clone(), ChronicleDomain::Fact => self.facts[index].name.clone(),
             ChronicleDomain::Monster => self.monsters[index].name.clone(), ChronicleDomain::Boss => self.bosses[index].name.clone(),
             ChronicleDomain::Combatant => combatant(index),
-            ChronicleDomain::DeathCause => index.checked_sub(self.monsters.len() + self.bosses.len()).map_or_else(|| combatant(index), |outside| DEATHS_OUTSIDE_A_FIGHT[outside].to_owned()),
+            ChronicleDomain::DeathCause => index.checked_sub(self.monsters.len() + self.bosses.len()).map_or_else(|| combatant(index), |outside| DEATHS_OUTSIDE_A_FIGHT.get(outside).map_or_else(||format!("player {}",outside-DEATHS_OUTSIDE_A_FIGHT.len()),|name|(*name).to_owned())),
             ChronicleDomain::Moment => format!("{}: {}",self.moments[index].title,self.moments[index].describe), ChronicleDomain::Career => self.careers[index].name.clone(), ChronicleDomain::Goal => self.goals[index].name.clone(), ChronicleDomain::Condition => self.conditions[index].title.clone(),
             ChronicleDomain::Pastime => self.pastimes[index].name.clone(), ChronicleDomain::Trait => self.traits[index].title.clone(), ChronicleDomain::Role => self.rel_rules[index].name.clone(),
             ChronicleDomain::Quest => self.quests.get(index).map_or_else(|| self.errands[index - self.quests.len()].title.clone(), |quest| quest.name.clone()),

@@ -734,3 +734,9 @@ founding, policy, purse and store operations use shared controller acts.
 
 
 Registered guild membership holds authority and terms separately from parties. Pooled claims are learned only by consultation, and plot knowledge is an ordinary typed fact. Standing and private backing are projected only to their owners; public offices, standards and Registry entries are visible terms.
+
+## Crime testimony and visible cursors
+
+A theft creates private ledger truth. Its witness learns a deed with an observed evidence event, and telling it creates the ordinary told provenance. An item known to its owner or maker can be recognised when publicly worn; the visible carrier may be suspected even when they innocently bought it. Recognition cannot reveal an unknown earlier thief. The player-attacked and player-killed facts also retain witness provenance and have no public truth function. The system validates a defence exemption separately from the actor's held account.
+
+A Registry posting names its accusers and can be answered with held denials. Weight comes from confidence and the local board's names. Paid silence withholds the named claim from ordinary gossip, while explicit testimony breaks that promise and records why. Paid false testimony never replaces the taker's own knowledge with an observed lie. Bounty amounts are learned from a Registry and can travel as claims; visible cursor colour remains perception, never an inferred belief. No controller receives hidden karma, the crime ledger or another person's beliefs.

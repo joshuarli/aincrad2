@@ -47,7 +47,7 @@ trait "greed" {
     family "temperament"
     title "Grasping"
     describe "The distance between giving freely when there is enough and measuring every advantage as something to keep."
-    low "Generous" "Open-handed" "Free-giving" "Selfless" "Prodigal"
+    low "Generous" "Open-handed" "Free-giving" "Lavish" "Prodigal"
     levels "Careful" "Possessive" "Grasping" "Avaricious" "Miserly"
 }
 

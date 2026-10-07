@@ -49,6 +49,7 @@ pub fn validate(content:&Content,sheet:&Sheet)->Result<(),String> {
     if sheet.comfort_food.index()>=content.comfort_foods.len() {return Err("sheet comfort food is no dish of the pack".into());}
     if sheet.traits.windows(2).any(|pair|pair[0].0>=pair[1].0) {return Err("sheet traits are not in ascending order".into());}
     if sheet.traits.iter().any(|&(kind,level)|!(1..=5).contains(&level)||content.traits.get(kind.index()).is_none_or(|def|def.family==TraitFamily::Temperament)) {return Err("sheet holds something that is no trait at a level from 1 to 5".into());}
+    if sheet.traits.iter().any(|&(kind,level)|content.traits[kind.index()].family==TraitFamily::Innate&&level!=1) {return Err("an innate nature is present at level one or absent".into());}
     if sheet.traits.iter().any(|(kind,_)|content.traits[kind.index()].opposite.is_some_and(|opposite|sheet.level(opposite)>0)) {return Err("sheet holds a trait and its opposite".into());}
     if sheet.traits.iter().filter(|(kind,_)|content.traits[kind.index()].family==TraitFamily::Knack).count()>1 {return Err("sheet holds more than one knack".into());}
     if background.grants.iter().any(|&(kind,level)|sheet.level(kind)<level) {return Err("sheet lacks what its background comes with".into());}

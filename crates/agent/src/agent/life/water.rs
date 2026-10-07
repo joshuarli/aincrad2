@@ -606,7 +606,7 @@ mod tests {
         // A hunter with worms in their pantry, and someone here they hold to be an angler.
         let mut hunter = view();
         hunter.me.larder.pantry.push(fish(WORM, 2, 9));
-        hunter.here.players.push(PerceivedPlayer {rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(7), level: 2, weapon: None, missing_parts: Vec::new(), party: None, raid: None });
+        hunter.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(7), level: 2, weapon: None, missing_parts: Vec::new(), party: None, raid: None });
         assert_eq!(offered(&hunter), [], "nobody here is known to fish for a living");
         hunter.relationships.push(RelationshipStatus { occupation: Some(ANGLER), ..known(PlayerId(7)) });
         let found = offered(&hunter);
@@ -722,7 +722,7 @@ mod tests {
         assert_eq!(value(&cook, true), 93, "half again to someone who will cook it");
         assert_eq!(value(&cook, false), 62);
         // The angler finds the cook by what they are known to practise, where they are.
-        seller.here.players.push(PerceivedPlayer {rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(7), level: 2, weapon: None, missing_parts: Vec::new(), party: None, raid: None });
+        seller.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(7), level: 2, weapon: None, missing_parts: Vec::new(), party: None, raid: None });
         let buyer = |actor: &Observation| asked(actor, &content, |view, content| (catch_buyer(view, content), catch_buyer_location(view, content)));
         assert_eq!(buyer(&seller), (None, None));
         seller.beliefs.push(belief(PLAYER_SKILL, 7, u32::from(COOKING.0), 200));

@@ -95,6 +95,7 @@ impl crate::World {
             add(&mut held.col,u64::from(group.purse));
             for lot in &group.store {match lot.good {Good::Items {kind,qty}|Good::Graded {kind,qty,..}=>add(&mut held.items[kind.index()],u64::from(qty)),Good::Stock {stock,amount}=>add(&mut held.stocks[stock.index()],u64::from(amount)),Good::Parts {part,qty}=>add(&mut held.parts[part.index()],u64::from(qty)),Good::Item {..}=>{},Good::Col {..}|Good::Fact {..}=>panic!("band stores contain physical goods")}}
         }
+        add(&mut held.col,self.crime_col());
         for batch in &self.batches {if self.content.recipes[batch.recipe.index()].needs_cask {add(&mut held.parts[Part::Cask.index()],1);}}
         held
     }

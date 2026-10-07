@@ -309,6 +309,11 @@ impl World {
         }
         self.validate_commitment_capacity(player)?;self.validate_commitment_capacity(to)?;
         let (window,location,obligations)=match &proposal {
+            Proposal::Duel {terms,public,at,window}=>return self.propose_duel(player,to,*terms,*public,*at,window,via),
+            Proposal::Bribe {amount,purpose,at,window}=>{
+                self.validate_bribe(player,to,*amount,purpose,*at,window)?;
+                (window.clone(),Some(*at),vec![obligation(player,Duty::BePresent),obligation(to,Duty::BePresent),obligation(player,Duty::Pay(*amount))])
+            },
             Proposal::Exchange {give,want,at,window}=> {
                 // An order is an exchange agreed before the thing exists: a key the other
                 // does not hold yet may be asked for by a day that has not come.
@@ -370,7 +375,10 @@ impl World {
             Proposal::Loan {item,at,window}=>return self.propose_loan(player,to,*item,*at,window),
             Proposal::Date {..}|Proposal::Marriage {..}|Proposal::Intimacy {..}|Proposal::Reconcile {..}=>return self.propose_romantic(player,to,proposal.clone(),via),
         };
-        self.commit_proposal(player,to,proposal,(window,location,obligations),via)
+        let bribe=if let Proposal::Bribe {amount,..}=&proposal {Some(*amount)} else {None};
+        self.commit_proposal(player,to,proposal,(window,location,obligations),via)?;
+        if let Some(amount)=bribe {self.note_crime_attempt(player);let promise=self.standing.commitments.last().expect("proposal exists").id;let event=self.record(Receipt::BribeOffered {briber:player,witness:to,promise,amount:i32::try_from(amount).expect("validated bribe fits")},self.players[player.index()].body.location);self.harm_strain(player,self.content.crime.bribe_strain,event);}
+        Ok(())
     }
 
     /// Puts a proposal whose terms have been checked before the one it is made to, as a
@@ -434,7 +442,7 @@ impl World {
             if c.phase!=CPhase::Proposed||self.time>=c.window.end {return Err(Failure::TargetUnavailable);}
             if accept {
                 if crate::relationships::romantic(&c.proposal) {self.accept_romantic(c.id)?;}
-                match c.proposal {Proposal::GuildAttackOrder {target}=>self.validate_guild_attack_order(c.created_by,c.recipient,target)?,Proposal::GuildBacking {challenger,bribe}=>self.validate_guild_backing(c.created_by,c.recipient,challenger,bribe)?,Proposal::GuildPact {group,until}=>self.validate_guild_pact(c.created_by,c.recipient,group,until)?,Proposal::GuildMerger {group}=>self.validate_guild_merger(c.created_by,c.recipient,group)?,Proposal::Membership=>self.validate_membership(c.created_by,c.recipient)?,Proposal::Friend=>self.validate_friendship(c.created_by,c.recipient)?,Proposal::PartyInvite=>self.validate_party_join(c.created_by,c.recipient)?,_=>{}}
+                match c.proposal {Proposal::Bribe {..}=>self.validate_bribe_acceptance(c.id)?,Proposal::GuildAttackOrder {target}=>self.validate_guild_attack_order(c.created_by,c.recipient,target)?,Proposal::GuildBacking {challenger,bribe}=>self.validate_guild_backing(c.created_by,c.recipient,challenger,bribe)?,Proposal::GuildPact {group,until}=>self.validate_guild_pact(c.created_by,c.recipient,group,until)?,Proposal::GuildMerger {group}=>self.validate_guild_merger(c.created_by,c.recipient,group)?,Proposal::Membership=>self.validate_membership(c.created_by,c.recipient)?,Proposal::Friend=>self.validate_friendship(c.created_by,c.recipient)?,Proposal::PartyInvite=>self.validate_party_join(c.created_by,c.recipient)?,_=>{}}
                 self.tallies.note(crate::instrumentation::Stage::CommitmentAccepted,None,Ok(()));
                 self.standing.commitments[c.id.index()].phase=CPhase::Open;
                 if c.window.start>self.time {self.schedule(c.window.start,EventKind::CommitmentWindowOpen {id:c.id});}
@@ -445,6 +453,8 @@ impl World {
             }
         }
         if !accept {
+            if matches!(c.proposal,Proposal::Duel {..}) {self.refused_duel(c.id);}
+            if matches!(c.proposal,Proposal::Bribe {..}) {self.bribe_refused(c.id);}
             // A raid applicant owns the request even though the shared call belongs
             // to its organizer. Refusing that request leaves the call open.
             let mut reasons=proposal_reasons;reasons.extend(refusal_causes);
@@ -511,7 +521,13 @@ impl World {
             _=>unreachable!("terminal obligation statuses have a lifecycle receipt"),
         };
         let event=self.record_obligation(receipt,self.players[who.index()].body.location,&status);
-        if let OStatus::Broken(reason)=&status {self.word_broken(id,who,&others,reason);}
+        if let OStatus::Broken(reason)=&status {
+            self.word_broken(id,who,&others,reason);
+            if let Duty::ReturnItem(item)=self.standing.commitments[id.index()].obligations[index].duty {
+                let promise=&self.standing.commitments[id.index()];let lender=if who==promise.created_by {promise.recipient}else{promise.created_by};
+                self.kept_entrusted_item(who,lender,item,event);
+            }
+        }
         if let Some(rule)=rule {for other in others {self.relation_effect(other,who,rule,event,Some(id));if matches!(status,OStatus::Broken(_)){self.apply_drift(other,DriftName::Betrayed);}}}
         if self.standing.commitments[id.index()].obligations.iter().all(|o|o.status!=OStatus::Pending){self.standing.commitments[id.index()].phase=CPhase::Closed;}
     }
@@ -603,6 +619,8 @@ impl World {
             Proposal::Loan {..}=>self.settle_loan(id),
             Proposal::Outing {..}|Proposal::Spar {..}=>self.settle_leisure(id),
             Proposal::Date {..}|Proposal::Marriage {..}|Proposal::Intimacy {..}|Proposal::Reconcile {..}=>{},
+            Proposal::Duel {..}=>self.settle_duel(id),
+            Proposal::Bribe {..}=>self.settle_bribe(id),
         }
     }
 
@@ -698,7 +716,7 @@ impl World {
         if self.players[player.index()].standing.commitments.len()>=8 {let required=self.required_commitment_refs(player);self.players[player.index()].standing.commitments.retain(|id|required.contains(id));}
     }
 
-    fn validate_bundle(&self,player:PlayerId,bundle:&Bundle)->Result<(),Failure> {
+    pub(crate) fn validate_bundle(&self,player:PlayerId,bundle:&Bundle)->Result<(),Failure> {
         let p=&self.players[player.index()];
         let mut col=0u64;let mut stacks=BTreeMap::<ItemKindId,u32>::new();let mut items=BTreeSet::new();let mut facts=BTreeSet::new();
         let (mut stocks,mut parts,mut graded)=([0u32;5],[0u32;5],BTreeMap::<(ItemKindId,u8),u32>::new());
@@ -720,7 +738,7 @@ impl World {
         Ok(())
     }
 
-    fn bundle_fits(&self,receiver:PlayerId,incoming:&Bundle,outgoing:Option<&Bundle>)->bool {
+    pub(crate) fn bundle_fits(&self,receiver:PlayerId,incoming:&Bundle,outgoing:Option<&Bundle>)->bool {
         let p=&self.players[receiver.index()];let mut wallet=i64::from(p.wallet);let mut stacks:BTreeMap<ItemKindId,i64>=p.inventory.iter().map(|(k,q)|(*k,i64::from(*q))).collect();let mut unique=p.unique_items.len() as i64;
         let (mut stocks,mut parts)=(p.making.stocks.map(i64::from),p.making.parts.map(i64::from));
         let mut pantry:BTreeMap<(ItemKindId,u8),i64>=p.larder.pantry.iter().map(|held|((held.kind,held.grade),i64::from(held.qty))).collect();
@@ -1022,7 +1040,7 @@ impl World {
     // listener cannot relay something learned earlier in this same session.
     fn gossip_knowledge(&self,id:PlayerId)->Vec<Belief> {
         let player=&self.players[id.index()];
-        let mut facts=player.beliefs.clone();
+        let mut facts:Vec<_>=player.beliefs.iter().filter(|belief|self.can_tell_crime_fact(id,belief.key)).cloned().collect();
         if let Some(kind)=self.content.runtime.fact(FactName::LocationExists) {
             for place in player.map.shown() {
                 facts.push(self.map_states(id,&FactKey {kind,a:u32::from(place.0),b:0}).expect("charted place is known"));

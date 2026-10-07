@@ -45,7 +45,8 @@ spelled!(
         Gossip => "gossip",
         Fortune => "fortune", FortuneKind => "fortune-kind", FortuneChoice => "fortune-choice",
         Moment => "moment",
-        NerveHold => "nerve-hold", NerveEntry => "nerve-entry"
+        NerveHold => "nerve-hold", NerveEntry => "nerve-entry",
+        CrimeNotice => "crime-notice", BribeSilence => "bribe-silence"
     }
 );
 spelled!(

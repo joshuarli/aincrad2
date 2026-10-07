@@ -1,0 +1,57 @@
+pack "world"
+
+crime "crime" {
+    theft-strain 10
+    bribe-strain 5
+    lie-strain 5
+    stolen-sale-share 250
+    lift-notice 120
+    take-notice 350
+    accusation-deeds "thief" "robber" "briber" "false-witness" "false-accuser" "attacked-player" "killed-player"
+    accusation-threshold 1200
+    accusation-base 300
+    accusation-name-weight 1000
+    penance-days 21
+    bribe-break-odds 5
+    bribe-price 40
+    theft-col 20
+    robbery-fear 500
+    restitution 60
+    evil-chance 8
+    selfless-chance 8
+    vain-chance 80
+    light-fingered-chance 60
+}
+
+deed "thief" { witness "actors"; unit "event"; every 1; describe "Took another person's goods."; weight 300; regard -700; news 950; decay-per-day 8; }
+deed "robber" { witness "actors"; unit "event"; every 1; describe "Threatened a person into giving up their goods."; weight 450; regard -800; news 1000; decay-per-day 5; }
+deed "briber" { witness "actors"; unit "event"; every 1; describe "Bought a person's silence or testimony."; weight 180; regard -500; news 900; decay-per-day 8; }
+deed "false-witness" { witness "actors"; unit "event"; every 1; describe "Sold testimony they did not believe."; weight 250; regard -900; news 900; decay-per-day 5; }
+deed "false-accuser" { witness "actors"; unit "event"; every 1; describe "Laid an accusation that was overturned."; weight 300; regard -900; news 950; decay-per-day 5; }
+
+verb "lift" {kind "act"; resolver "lift"; describe "Take from another person without their noticing, if their watch allows."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns "deed"; chronicle "stole" "caught-stealing";}
+verb "steal" {kind "act"; resolver "steal"; describe "Take goods from an accessible household or company store without permission."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns "deed"; chronicle "stole" "caught-stealing";}
+verb "rob" {kind "act"; resolver "rob"; describe "Demand another person's goods under a threat they may refuse."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns "deed"; chronicle "robbed" "caught-stealing";}
+verb "accuse" {kind "act"; resolver "accuse"; describe "Submit a damaging held deed as public testimony at the Registry."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns "deed"; chronicle "accused" "posted" "marked";}
+verb "answer-posting" {kind "act"; resolver "answer-posting"; describe "Present held counterevidence against an accusation posted at the Registry."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns "deed"; chronicle "posting-fell";}
+verb "post-bounty" {kind "act"; resolver "post-bounty"; describe "Deposit col at the Registry against someone marked."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns; chronicle "bounty-posted";}
+
+chronicle "stole" {significance 600; template "{thief} took goods at {loc}."; actor "thief"; actor "victim" optional=#true; item "thing" optional=#true; value "amount" type="number"; caused; karma "thief" -20;}
+chronicle "robbed" {significance 750; template "{thief} robbed {victim} at {loc}."; actor "thief"; actor "victim"; item "thing" optional=#true; value "amount" type="number"; caused; karma "thief" -40;}
+chronicle "caught-stealing" {significance 650; template "{witness} saw {thief} with another person's goods at {loc}."; actor "thief"; actor "witness"; item "thing" optional=#true; caused;}
+// Settlement also keeps ordinary attendance and payment promises. These judgments
+// include those credits so buying wrongdoing still lowers each participant's karma.
+chronicle "bribe-offered" {significance 550; template "{briber} offered {witness} {amount} col for their voice at {loc}."; actor "briber"; actor "witness"; commitment "promise"; value "amount" type="number"; caused; karma "briber" -25;}
+chronicle "bribe-taken" {significance 600; template "{witness} took {amount} col from {briber} at {loc}."; actor "briber"; actor "witness"; commitment "promise"; value "amount" type="number"; caused; karma "witness" -15;}
+chronicle "bribe-refused" {significance 500; template "{witness} refused {briber}'s offer at {loc}."; actor "briber"; actor "witness"; commitment "promise"; value "amount" type="number"; caused;}
+chronicle "silence-broken" {significance 700; template "{witness} broke the silence {briber} had bought at {loc}."; actor "witness"; actor "briber"; commitment "promise"; fact "what"; caused; karma "witness" -10;}
+chronicle "accused" {significance 600; template "{accuser} accused {accused} at the Registry in {loc}."; actor "accuser"; actor "accused"; fact "what"; value "weight" type="number"; caused;}
+chronicle "posted" {significance 750; template "The Registry posted {accused} at {loc}."; actor "accused"; value "weight" type="number"; caused;}
+chronicle "posting-fell" {significance 700; template "{answerer}'s evidence overturned the posting against {accused} at {loc}."; actor "accused"; actor "answerer"; caused;}
+chronicle "marked" {significance 800; template "{person} was marked at {loc}."; actor "person"; value "mark" type="number"; caused;}
+chronicle "penance-done" {significance 650; template "{person} completed their penance at {loc}."; actor "person"; caused;}
+chronicle "bounty-posted" {significance 600; template "{payer} deposited {amount} col for a bounty on {wanted} at {loc}."; actor "payer"; actor "wanted"; value "amount" type="number"; caused;}
+chronicle "bounty-paid" {significance 750; template "{hunter} collected {amount} col for bringing down {wanted} outside town."; actor "hunter"; actor "wanted"; value "amount" type="number"; caused;}
+chronicle "false-witness" {significance 750; template "{liar} gave bought testimony for {briber} at {loc}."; actor "liar"; actor "briber"; commitment "promise"; fact "what"; caused; karma "liar" -40; karma "briber" -40;}
+
+fact "bounty" {truth "none"; args "player" "location"; value "col"; secrecy 0; news 900; floor 100; cap 12; decay-per-day 0; price 0; lie-allowed #true; track #true;}

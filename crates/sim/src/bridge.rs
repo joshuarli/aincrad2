@@ -17,7 +17,9 @@ use crate::World;
 pub mod work;
 use crate::state::Source;
 
-/// The people of the world always fight as the first side, what they met as the second.
+pub mod players;
+
+/// World encounters put their party on the first side and the creatures met on the second.
 pub const PARTY:SideId=SideId(0);
 pub const MONSTERS:SideId=SideId(1);
 /// Structural bounds on one encounter, far beyond any fight that ends by itself.
@@ -219,7 +221,7 @@ pub struct FightRecord {
     pub expedition:Option<ExpeditionId>,pub monster:MonsterId,pub count:u16,
     /// The boss this was an attempt on. `monster` is then its sentinel and `count` the boss alone.
     pub boss:Option<BossId>,
-    /// The party's combatants, in actor order.
+    /// World players in actor order, including both sides of a player fight.
     pub players:Vec<PlayerId>,
     pub setup:Setup,
     pub result:FightResult,
@@ -617,7 +619,7 @@ impl World {
         if self.fights.len()>usize::from(self.battle.bridge.as_ref().map_or(0,|bridge|bridge.retained_fights)) {return Err("more fights are kept than the bound allows".into());}
         if self.fights.windows(2).any(|pair|pair[0].id>=pair[1].id) {return Err("kept fights are out of order".into());}
         for fight in &self.fights {
-            // A bout is two people and nothing met: `count` is 0 and `monster` says nothing.
+            // A fight between people has no creatures: `count` is 0 and `monster` says nothing.
             let bout=fight.count==0;
             if fight.id.0>=self.fight_count||fight.time>self.time||fight.location.index()>=self.locations.len()||!bout&&fight.monster.index()>=self.content.monsters.len()||bout&&(fight.players.len()!=2||fight.boss.is_some())||fight.significance==0
                 ||fight.raid.is_some_and(|raid|raid.index()>=self.raids.len())||fight.players.is_empty()||fight.players.windows(2).any(|pair|pair[0]>=pair[1])
@@ -637,7 +639,7 @@ impl World {
             // The record is the fight: resolving it again must end in the state it ended in.
             let outcome=fight.resolve(&self.battle,a2_battle::Recorder::Off);
             if outcome.state_digest!=fight.digest {return Err("kept fight does not resolve to its recorded end".into());}
-            let dead=if bout {0} else {outcome.carryover.iter().take(fight.players.len()).filter(|carry|carry.status==LifeState::Dead).count()};
+            let dead=outcome.carryover.iter().take(fight.players.len()).filter(|carry|carry.status==LifeState::Dead).count();
             let recorded=fight.events.iter().filter(|id|self.content.runtime.chronicle_name(self.chronicle[id.index()].kind)==Some(ChronicleName::Death)).count();
             if dead!=recorded {return Err("kept fight death receipts violated".into());}
         }

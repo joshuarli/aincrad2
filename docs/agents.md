@@ -677,3 +677,9 @@ trait references so a lasting mark's change in value can be inspected in `why`.
 
 
 Native guild choices read the same subjective group terms as an external controller. Leaders register, delegate and choose from authored works and standards; members weigh their own standing, answer orders, share claims and vote. Private backing uses reserved references, so political pledges cannot displace ordinary work. An aim weights personal goals and makes no decision for the guild.
+
+## Crime and player violence
+
+The native controller uses subjective deed testimony, physically visible marks and the local Registry board. It cannot read the crime ledger, hidden karma, another person's purse or their private beliefs. Theft requests are amounts or goods visibly available, and innate light-fingered or evil natures admit those choices. Own successful attempts and local accusations prevent repeated submissions. A publicly named accuser can be offered a bribe; unposted witnesses are not discovered through world state. Selfless and vain recipients reject bought testimony even when friendship would otherwise make a proposal attractive. Marked people see closed town services and choose a shown exit; their own company can still tend them. Selfless people include injured strangers in urgent treatment and feel strain when walking past visible grave trouble.
+
+Duels require explicit consent. Refusing a much stronger perceived opponent costs no name. An attack enters native consideration only from held immediate defence, a remembered friend's killing at extremity, a known bounty or an innate evil opportunity. The resolver checks the requested situation separately. A claimed attack cannot grant the system's defence exemption without the corresponding actual harm. Guild orders are specific accepted obligations shown to their recipient.

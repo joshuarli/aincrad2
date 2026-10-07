@@ -1634,3 +1634,5 @@ fn tempo_both_sides_can_turn_a_fight_and_the_turn_has_a_doer() {
         assert!(found,"{name} must show a witnessed turn against the initial run of play");
     }
 }
+
+mod violence_objectives;

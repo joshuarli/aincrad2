@@ -1,0 +1,33 @@
+pack "world"
+
+trait "evil" {
+    family "innate"
+    title "Evil"
+    describe "Harming others costs this person no inward strain. It brings no advantage on the sheet."
+    weight 0
+    levels "Evil"
+}
+
+trait "selfless" {
+    family "innate"
+    title "Selfless"
+    describe "Cannot pass someone in trouble without feeling the cost."
+    weight 0
+    levels "Selfless"
+}
+
+trait "vain" {
+    family "innate"
+    title "Vain"
+    describe "Wants a name and weighs who will hear what they did."
+    weight 0
+    levels "Vain"
+}
+
+trait "light-fingered" {
+    family "innate"
+    title "Light-fingered"
+    describe "Lifts things when the hand can go unseen, for the having of them."
+    weight 0
+    levels "Light-fingered"
+}

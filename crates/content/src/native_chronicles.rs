@@ -1315,6 +1315,112 @@ macro_rules! native_chronicles {
                 companion: PlayerId => actor("companion", Person, false, 0),
                 promise: CommitmentId => commitment("promise", Commitment, false, 0),
             }
+            FalseWitness("false-witness", true, None) {
+                liar:PlayerId => actor("liar",Person,false,0),
+                briber:PlayerId => actor("briber",Person,false,0),
+                promise:CommitmentId => commitment("promise",Commitment,false,0),
+                what:FactKey => fact("what",Fact,false,0),
+            }
+            Stole("stole", true, None) {
+                thief: PlayerId => actor("thief", Person, false, 0),
+                victim: Option<PlayerId> => actor_optional("victim", Person, true, 0),
+                thing: Option<ItemId> => item_optional("thing", Item, true, 0),
+                amount: i32 => value("amount", Number, false, 0),
+            }
+            Robbed("robbed", true, None) {
+                thief: PlayerId => actor("thief", Person, false, 0),
+                victim: PlayerId => actor("victim", Person, false, 0),
+                thing: Option<ItemId> => item_optional("thing", Item, true, 0),
+                amount: i32 => value("amount", Number, false, 0),
+            }
+            CaughtStealing("caught-stealing", true, None) {
+                thief: PlayerId => actor("thief", Person, false, 0),
+                witness: PlayerId => actor("witness", Person, false, 0),
+                thing: Option<ItemId> => item_optional("thing", Item, true, 0),
+            }
+            BribeOffered("bribe-offered", true, None) {
+                briber: PlayerId => actor("briber", Person, false, 0),
+                witness: PlayerId => actor("witness", Person, false, 0),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+                amount: i32 => value("amount", Number, false, 0),
+            }
+            BribeTaken("bribe-taken", true, None) {
+                briber: PlayerId => actor("briber", Person, false, 0),
+                witness: PlayerId => actor("witness", Person, false, 0),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+                amount: i32 => value("amount", Number, false, 0),
+            }
+            BribeRefused("bribe-refused", true, None) {
+                briber: PlayerId => actor("briber", Person, false, 0),
+                witness: PlayerId => actor("witness", Person, false, 0),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+                amount: i32 => value("amount", Number, false, 0),
+            }
+            SilenceBroken("silence-broken", true, None) {
+                witness: PlayerId => actor("witness", Person, false, 0),
+                briber: PlayerId => actor("briber", Person, false, 0),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+                what: FactKey => fact("what", Fact, false, 0),
+            }
+            Accused("accused", true, None) {
+                accuser: PlayerId => actor("accuser", Person, false, 0),
+                accused: PlayerId => actor("accused", Person, false, 0),
+                what: FactKey => fact("what", Fact, false, 0),
+                weight: i32 => value("weight", Number, false, 0),
+            }
+            Posted("posted", true, None) {
+                accused: PlayerId => actor("accused", Person, false, 0),
+                weight: i32 => value("weight", Number, false, 0),
+            }
+            PostingFell("posting-fell", true, None) {
+                accused: PlayerId => actor("accused", Person, false, 0),
+                answerer: PlayerId => actor("answerer", Person, false, 0),
+            }
+            Marked("marked", true, None) {
+                person: PlayerId => actor("person", Person, false, 0),
+                mark: i32 => value("mark", Number, false, 0),
+            }
+            PenanceDone("penance-done", true, None) {
+                person: PlayerId => actor("person", Person, false, 0),
+            }
+            BountyPosted("bounty-posted", true, None) {
+                payer: PlayerId => actor("payer", Person, false, 0),
+                wanted: PlayerId => actor("wanted", Person, false, 0),
+                amount: i32 => value("amount", Number, false, 0),
+            }
+            BountyPaid("bounty-paid", true, None) {
+                hunter: PlayerId => actor("hunter", Person, false, 0),
+                wanted: PlayerId => actor("wanted", Person, false, 0),
+                amount: i32 => value("amount", Number, false, 0),
+            }
+            Duel("duel", true, None) {
+                challenger: PlayerId => actor("challenger", Person, false, 0),
+                opponent: PlayerId => actor("opponent", Person, false, 0),
+                winner: Option<PlayerId> => actor_optional("winner", Person, true, 0),
+                terms: i32 => value("terms", Number, false, 0),
+                public: i32 => second("public", Number, false, 0),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+            }
+            DuelRefused("duel-refused", true, None) {
+                refuser: PlayerId => actor("refuser", Person, false, 0),
+                challenger: PlayerId => actor("challenger", Person, false, 0),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+            }
+            DuelLost("duel-lost", true, None) {
+                challenger: PlayerId => actor("challenger", Person, false, 0),
+                opponent: PlayerId => actor("opponent", Person, false, 0),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+            }
+            AttackedPlayer("attacked-player", true, Some("attacker")) {
+                attacker: PlayerId => actor("attacker", Person, false, 0),
+                victim: PlayerId => actor("victim", Person, false, 0),
+                situation: i32 => value("situation", Number, false, 0),
+            }
+            KilledPlayer("killed-player", true, None) {
+                killer: PlayerId => actor("killer", Person, false, 0),
+                victim: PlayerId => actor("victim", Person, false, 0),
+                situation: i32 => value("situation", Number, false, 0),
+            }
         }
     };
 }

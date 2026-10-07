@@ -101,6 +101,12 @@ pub fn generate(content:&Content,seed:u64,player:PlayerId)->Sheet {
         let &(kind,level,price)=one_of(&mut rng,offer);
         left-=price;sheet.hold(kind,level);
     }
+    // Innate natures are dealt separately from the budget and confer no sheet bonus.
+    // Their own stream keeps ordinary character purchases unchanged.
+    let mut natures=stream(seed,RngTag::Crime,u64::from(player.0)|(1<<33),0);
+    for (name,odds) in [(a2_content::runtime::TraitName::Evil,content.crime.evil_chance),(a2_content::runtime::TraitName::Selfless,content.crime.selfless_chance),(a2_content::runtime::TraitName::Vain,content.crime.vain_chance),(a2_content::runtime::TraitName::LightFingered,content.crime.light_fingered_chance)] {
+        if let Some(kind)=content.runtime.trait_kind(name)&&natures.roll(Permille::new(i32::from(odds))) {sheet.hold(kind,1);}
+    }
     sheet
 }
 

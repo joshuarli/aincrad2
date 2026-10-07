@@ -229,6 +229,7 @@ contract! {
 
     pub struct SelfStatus {
         pub romance:crate::RomanceStatus,
+        pub mark:crate::Mark,
         pub fame_rung:FameRung,
         pub registry:Option<RegistryStatus>,
         pub group:Option<crate::GroupStatus>,
@@ -416,6 +417,7 @@ contract! {
 
     pub struct PerceivedPlayer {
         pub spouse:Option<PlayerId>,
+        pub mark:crate::Mark,
         pub group:Option<a2_base::ids::GroupId>,
         pub rank:Option<crate::GuildRank>,
         #[serde(default)]
@@ -488,6 +490,7 @@ contract! {
         pub sell_price: u32,
     }
 
+    /// The next sellable unit of a kind. Unique units are selected in ascending item order.
     pub struct BuybackQuote { pub kind: ItemKindId, pub unit_price: u32 }
     pub struct ItemRequirement { pub kind: ItemKindId, pub qty: u16 }
 
@@ -518,6 +521,7 @@ contract! {
     }
 
     pub struct LocalPerception {
+        pub crime:crate::CrimeBoard,
         pub location: LocationId,
         pub inn: Option<InnQuote>,
         pub players: Vec<PerceivedPlayer>,

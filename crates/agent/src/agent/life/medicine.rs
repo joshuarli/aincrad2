@@ -155,7 +155,8 @@ pub(in crate::agent) fn urgent(view:&Deliberation,content:&Content,acts:&mut Vec
         if needs {view.note(crate::instrumentation::Stage::TreatmentAvailable,None,Err(if group_follower(view) {crate::instrumentation::Reason::Follower}else{crate::instrumentation::Reason::Busy}));}return None;
     }
     let company=view.me.party.as_ref().filter(|party|!party.suspended&&party.leader==view.me.id).map(|party|party.members.as_slice()).unwrap_or(&[]);
-    let with_me=||view.here.players.iter().filter(|other|company.contains(&other.player));
+    let selfless=super::super::renown::nature(view,content,a2_content::runtime::TraitName::Selfless);
+    let with_me=||view.here.players.iter().filter(|other|company.contains(&other.player)||selfless);
     let treat=|patient:PlayerId,care:Care|Some(Action::Treat {patient,care});
     // A bleed first: theirs, then a companion's. There is no time to shop for it.
     let carried=kit_points(view,content);

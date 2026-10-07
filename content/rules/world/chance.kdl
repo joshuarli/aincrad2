@@ -205,3 +205,6 @@ chance-draw "fortune-choice" {
 
 chance-draw "nerve-hold" { lean 15; stream "break"; good "success"; }
 chance-draw "nerve-entry" { lean 0; stream "break"; good "choice"; }
+
+chance-draw "crime-notice" { lean 20; stream "crime"; good "higher"; }
+chance-draw "bribe-silence" { lean 20; stream "crime"; good "failure"; }

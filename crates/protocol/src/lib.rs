@@ -19,6 +19,10 @@ pub mod romance;
 pub use romance::*;
 pub mod guilds;
 pub use guilds::*;
+pub mod crime;
+pub mod violence;
+pub use crime::*;
+pub use violence::*;
 
 pub use observation::*;
 pub use a2_base::GroupLoot;

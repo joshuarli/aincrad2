@@ -48,7 +48,7 @@ impl ReceiptValue for Combatant {
 impl ReceiptField for DeathCause {const TYPE:ChronicleValueType=ChronicleValueType::Id(ChronicleDomain::DeathCause);}
 impl ReceiptValue for DeathCause {
     fn raw(self,content:&Content)->i32 {
-        let offset=match self {Self::Combatant(target)=>return target.raw(content),Self::Trap=>0,Self::Bleeding=>1,Self::Infection=>2,Self::Unknown=>3};
+        let offset=match self {Self::Combatant(target)=>return target.raw(content),Self::Trap=>0,Self::Bleeding=>1,Self::Infection=>2,Self::Unknown=>3,Self::Player(person)=>4+person.index()};
         let index=content.monsters.len().checked_add(content.bosses.len()).and_then(|count|count.checked_add(offset)).expect("death cause index fits");
         i32::try_from(index).expect("death cause fits chronicle value")
     }
