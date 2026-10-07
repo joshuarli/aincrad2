@@ -232,7 +232,7 @@ impl World {
         self.standing.commitments.push(Commitment {id:promise,created:self.time,created_by:who,recipient,proposal:Proposal::Membership,window:Window {start:self.time,end:SimTime(u32::MAX)},location:Some(address),obligations:leaving.iter().map(|member|Obligation {who:*member,duty:Duty::Membership(group),status:OStatus::Pending}).collect(),phase:CPhase::Open,via:None,receipt:None});
         let mut state=Group {id:group,name,founded:self.time,dissolved:None,leader:Some(who),members:leaving.clone(),purse:0,address,loot_due:Vec::new(),store:Vec::new(),ledger:Vec::new(),dues:self.content.bands.dues,loot:self.content.bands.loot,last_dues_week:calendar_week(self.time),guild:GuildState::default()};
         state.note(self.time,who,LedgerKind::Founded,0,None);self.groups.push(state);
-        for &member in &leaving {self.players[member.index()].group=Some(Membership {group,commitment:promise,earnings:0,joined:self.time,attack_order:None,knowledge_day:u32::MAX,standing:0,standing_terms:[0;5],backing:None,grievance:0});}
+        for &member in &leaving {self.players[member.index()].group=Some(Membership {group,commitment:promise,earnings:0,joined:self.time,attack_order:None,knowledge_day:u32::MAX,standing:0,standing_terms:[0;5],backing:None,grievance:0,last_grievance:None});}
         self.record(Receipt::BandFounded {member:who,company:group,promise:Some(promise)},address);
         for member in leaving.into_iter().filter(|member|*member!=who) {self.groups[group.index()].note(self.time,member,LedgerKind::Joined,0,None);self.record(Receipt::GroupJoined {member,company:group,promise:Some(promise)},address);}
         self.guild_event(who,group,PoliticsEvent::Schism as u8,None,i32::try_from(old.0).expect("group fits receipt"));Ok(())
@@ -347,7 +347,7 @@ impl World {
             self.leave_group(c.recipient,GroupLeaveReason::Company).expect("member move validated");
             self.groups[group.index()].members.push(c.recipient);self.groups[group.index()].members.sort();
             self.groups[group.index()].note(self.time,c.recipient,LedgerKind::Joined,0,None);
-            self.players[c.recipient.index()].group=Some(Membership {group,commitment:promise,earnings:0,joined:self.time,attack_order:None,knowledge_day:u32::MAX,standing:0,standing_terms:[0;5],backing:None,grievance:0});
+            self.players[c.recipient.index()].group=Some(Membership {group,commitment:promise,earnings:0,joined:self.time,attack_order:None,knowledge_day:u32::MAX,standing:0,standing_terms:[0;5],backing:None,grievance:0,last_grievance:None});
             let commitment=&mut self.standing.commitments[promise.index()];commitment.window.end=SimTime(u32::MAX);commitment.obligations.push(Obligation {who:c.recipient,duty:Duty::Membership(group),status:OStatus::Pending});
             for who in [c.created_by,c.recipient] {self.players[who.index()].standing.commitments.retain(|id|*id!=promise);}
             self.record(Receipt::GroupJoined {member:c.recipient,company:group,promise:Some(promise)},self.players[c.recipient.index()].body.location);
