@@ -125,6 +125,7 @@ contract! {
         GuildConstitution {rule:crate::GuildRule},
         GuildAttackOrder {to:PlayerId,target:PlayerId},
         SetGuildCombatOrder {order:crate::GuildCombatOrder},
+        GuildBounty {target:PlayerId,amount:u32},
         RegisterGuild {rule:crate::GuildRule},
         RaiseGuildLevel,
         LetGo {member:PlayerId},

@@ -49,7 +49,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         content.deeds.push(DeedDef {id:DeedKindId(0),name:"saved-life".into(),describe:"Saved a life.".into(),witness:DeedWitness::AllPresent,unit:DeedUnit::Event,every:1,weight:900,regard:900,news:Permille::ONE,decay_per_day:0});
         content.resolve_runtime().unwrap();
         for id in [PlayerId(1),PlayerId(2)] {
-            actor.here.players.push(a2_protocol::PerceivedPlayer {asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:id,level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
+            actor.here.players.push(a2_protocol::PerceivedPlayer {rank:None,asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:id,level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
             actor.relationships.push(a2_protocol::RelationshipStatus {player:id,affinity:200,trust:300,respect:0,familiarity:Permille::new(500),friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
         }
         let held=subjective(&actor,&mut content);let mut selected=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut selected);
@@ -63,7 +63,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         let mut content=pack();let mut actor=view();
         content.bands=a2_content::BandRules {names:vec!["Company".into()],loot:a2_base::GroupLoot::ByTurn,dues:1,store_places:120,invitation_affinity:100,leave_affinity:-350,reserve_col:60};
         for id in [PlayerId(1),PlayerId(2)] {
-            actor.here.players.push(a2_protocol::PerceivedPlayer {asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:id,level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
+            actor.here.players.push(a2_protocol::PerceivedPlayer {rank:None,asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:id,level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
             actor.relationships.push(a2_protocol::RelationshipStatus {player:id,affinity:200,trust:300,respect:0,familiarity:a2_base::Permille::new(500),friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
         }
         actor.here.players[0].group=Some(a2_base::ids::GroupId(0));

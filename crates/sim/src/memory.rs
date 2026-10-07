@@ -290,7 +290,7 @@ fn act_backing(act: &Act) -> u64 {
     match act {
         Act::Pool {facts}=>vec_backing(facts),
         Act::FormSquad {members,..}|Act::GuildSchism {members}=>vec_backing(members),
-        Act::SetGuildCombatOrder {..}|Act::GuildConstitution {..}|Act::GuildAttackOrder {..}|Act::RegisterGuild {..}|Act::RaiseGuildLevel|Act::LetGo {..}|Act::Appoint {..}|Act::GuildPolicy {..}|Act::NameGuildHeir {..}|Act::LeaseHall {..}|Act::ConsultPool|Act::BuildWork {..}|Act::ChooseStandard {..}|Act::SetAim {..}|Act::GuildOrder {..}|Act::CallMeeting {..}|Act::GuildVote {..}|Act::SetStance {..}|Act::CastOut {..}=>0,
+        Act::GuildBounty {..}|Act::SetGuildCombatOrder {..}|Act::GuildConstitution {..}|Act::GuildAttackOrder {..}|Act::RegisterGuild {..}|Act::RaiseGuildLevel|Act::LetGo {..}|Act::Appoint {..}|Act::GuildPolicy {..}|Act::NameGuildHeir {..}|Act::LeaseHall {..}|Act::ConsultPool|Act::BuildWork {..}|Act::ChooseStandard {..}|Act::SetAim {..}|Act::GuildOrder {..}|Act::CallMeeting {..}|Act::GuildVote {..}|Act::SetStance {..}|Act::CastOut {..}=>0,
         Act::NameMoment {name,..}=>string_backing(name),
         Act::GiveKeepsake {..}=>0,
         Act::Tell {facts,..} => vec_backing(facts),

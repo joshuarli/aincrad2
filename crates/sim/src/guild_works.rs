@@ -300,6 +300,10 @@ impl World {
             Some(GuildBattleSupport {person,conditions,standards,commander,order,heartened})
         }).collect()
     }
+    /// Rank admits the command; its weight is only the recipient's own held respect.
+    pub(crate) fn guild_command_authority(&self,person:PlayerId,commander:PlayerId)->i32 {
+        self.players[person.index()].relations.iter().find(|edge|edge.to==commander).map_or(0,|edge|i32::from(edge.respect.get()))
+    }
     pub(crate) fn guild_lesson_minutes(&self,who:PlayerId)->u32 {
         u32::try_from(mul_div(i64::from(self.content.materials_rules.lesson_minutes),1000,1000+i64::from(self.guild_work_effect(who,GuildWork::Library).max(0)))).expect("lesson fits")
     }

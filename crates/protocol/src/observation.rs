@@ -414,6 +414,7 @@ contract! {
 
     pub struct PerceivedPlayer {
         pub group:Option<a2_base::ids::GroupId>,
+        pub rank:Option<crate::GuildRank>,
         #[serde(default)]
         pub nerve_band:u8,
         #[serde(default)]

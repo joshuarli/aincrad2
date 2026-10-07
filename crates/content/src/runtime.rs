@@ -227,6 +227,7 @@ names!(CareerName {
 });
 
 names!(VerbName {
+    GuildBounty=>"guild-bounty",
     SetGuildCombatOrder=>"set-guild-combat-order",
     GuildConstitution=>"guild-constitution", GuildAttackOrder=>"guild-attack-order",
     RegisterGuild => "register-guild",
@@ -492,6 +493,7 @@ names!(Resolver {
     GroupStow=>"group-stow",
     GroupTake=>"group-take",
     GuildAttackOrder=>"guild-attack-order",
+    GuildBounty=>"guild-bounty",
     GuildConstitution=>"guild-constitution",
     GuildOrder=>"guild-order",
     GuildPolicy=>"guild-policy",

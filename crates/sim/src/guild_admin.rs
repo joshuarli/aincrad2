@@ -40,6 +40,7 @@ impl World {
         }).expect("guild prestige fits")
     }
     fn at_registry(&self,who:PlayerId)->Result<(),Failure> {
+        if self.criminal_mark(who)!=a2_protocol::Mark::Clear{return Err(Failure::NotAllowedHere);}
         if self.content.locations[self.players[who.index()].body.location.index()].kind!=a2_content::LocationKind::Town {return Err(Failure::NotAllowedHere);}Ok(())
     }
     pub(crate) fn register_guild(&mut self,who:PlayerId,rule:GuildRule)->Result<(),Failure> {
@@ -312,6 +313,7 @@ impl crate::World {
 
 impl crate::World {
     pub(crate) fn validate_group_bounty(&self,issuer:PlayerId,group:GroupId,amount:u32)->Result<(),Failure> {
+        self.at_registry(issuer)?;
         if self.guild_power(issuer,GuildPower::Treasurer)?!=group||self.groups[group.index()].guild.level==0||amount==0||amount>i32::MAX as u32{return Err(Failure::InvalidParams);}
         if self.groups[group.index()].purse<amount{return Err(Failure::InsufficientCol);}Ok(())
     }
@@ -405,5 +407,19 @@ impl crate::World {
             }));
         }
         commitments.sort();commitments.dedup();commitments
+    }
+}
+
+impl crate::World {
+    pub(crate) fn guild_bounty(&mut self,issuer:PlayerId,target:PlayerId,amount:u32)->Result<(),Failure> {
+        let group=self.guild_power(issuer,GuildPower::Treasurer)?;
+        self.post_group_bounty(issuer,group,target,amount)?;
+        self.record(crate::receipt::Receipt::GuildBountyPosted {member:issuer,other:Some(target),company:group,detail:i32::try_from(amount).expect("bounty validation bounds col")},self.players[issuer.index()].body.location);Ok(())
+    }
+    /// Shelter admits a member to their own maintained bed; it grants no public town service.
+    pub(crate) fn guild_hall_shelter(&self,who:PlayerId)->bool {
+        let Some(member)=self.players[who.index()].group else{return false;};
+        let state=&self.groups[member.group.index()].guild;
+        state.level>0&&state.shelter&&!state.red&&self.guild_work_effect(who,GuildWork::Dormitory)>0
     }
 }

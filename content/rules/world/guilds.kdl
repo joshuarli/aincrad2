@@ -572,3 +572,6 @@ deed "guild-open-hand" {describe "Supported someone outside their company."; wit
 verb "set-guild-combat-order" {kind "act"; resolver "set-guild-combat-order"; describe "Set a command for the next guild fights."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns; chronicle "guild-order-given";}
 
 chronicle "guild-grievance" {significance 350; template "{member} remembered a wrong by {company} ({detail})."; caused; actor "member"; actor "other" optional=#true; value "company" type="group"; second "detail" type="number";}
+
+chronicle "guild-bounty-posted" {significance 450; template "{member} posted a {detail} col bounty on {other} from {company} purse."; actor "member"; actor "other" optional=#true; value "company" type="group"; second "detail" type="number";}
+verb "guild-bounty" {kind "act"; resolver "guild-bounty"; describe "Post a bounty from the guild purse."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns; chronicle "guild-bounty-posted";}

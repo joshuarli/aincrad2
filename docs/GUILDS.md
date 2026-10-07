@@ -515,6 +515,15 @@ public guild fame merely because they exist. Shelter, casting out, blind-eye ent
 vault theft records, explicit blood orders and purse-funded bounties use the crime
 resolver's shared marks and escrow. There is no guild war exemption.
 
+Public sightings carry the member's rank badge without exposing their standing or
+private backing. Registered services require a clear public mark. A Treasurer's
+`guild-bounty` spends the common purse through the same bounty escrow as personal
+postings, and records the paying institution. Native treasury choices read the
+posted wanted board and retain the authored weekly fee as a reserve. Private hall
+shelter permits own care only at a maintained dormitory; it grants no guard immunity.
+Combat command weight is the recipient's held respect for the issuer, zero when
+unknown. Rank supplies eligibility and scope, without inventing personal regard.
+
 The branch boundary is intentional: the combat branch supplies the eight mirrored
 standard statuses and the per-recipient order seam; the crime branch supplies marks,
 actual duels and bounty escrow. The common recorder contains typed schemas for all

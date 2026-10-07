@@ -167,6 +167,7 @@ impl World {
             Act::GuildConstitution {rule}=>self.guild_constitution(id,rule)?,
             Act::GuildAttackOrder {to,target}=>self.propose_guild_attack_order(id,to,target,None)?,
             Act::SetGuildCombatOrder {order}=>self.set_guild_combat_order(id,order)?,
+            Act::GuildBounty {target,amount}=>self.guild_bounty(id,target,amount)?,
             Act::RegisterGuild {rule}=>self.register_guild(id,rule)?,
             Act::RaiseGuildLevel=>self.raise_guild_level(id)?,
             Act::LetGo {member}=>self.let_go(id,member)?,

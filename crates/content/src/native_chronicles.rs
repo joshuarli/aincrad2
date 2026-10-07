@@ -72,6 +72,12 @@ macro_rules! native_chronicles {
                 company: GroupId => value("company", Group, false, 0),
                 detail: i32 => second("detail", Number, false, 0),
             }
+            GuildBountyPosted("guild-bounty-posted", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                other: Option<PlayerId> => actor_optional("other", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                detail: i32 => second("detail", Number, false, 0),
+            }
             GuildRegistered("guild-registered", false, None) {
                 member: PlayerId => actor("member", Person, false, 0),
                 other: Option<PlayerId> => actor_optional("other", Person, true, 0),
