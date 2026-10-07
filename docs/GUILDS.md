@@ -521,6 +521,11 @@ private backing. Registered services require a clear public mark. A Treasurer's
 postings, and records the paying institution. Native treasury choices read the
 posted wanted board and retain the authored weekly fee as a reserve. Private hall
 shelter permits own care only at a maintained dormitory; it grants no guard immunity.
+A Quartermaster standard draws authored draught units from the actual common store
+before a joint field departure, puts them on each recipient's belt and names each
+taking in the physical ledger. Ascending member order resolves scarcity. Solo and
+remote companies receive nothing; existing useful draughts and full belts are kept.
+A delegated Steward makes hall lease choices through the same `lease-hall` verb.
 Combat command weight is the recipient's held respect for the issuer, zero when
 unknown. Rank supplies eligibility and scope, without inventing personal regard.
 
@@ -531,7 +536,11 @@ guild events. `a2_analysis::guilds::page` supplies the roster with ranks, standi
 terms and stress, works, commands, stances and the plot graph to the current report
 renderer. It is an observer projection and is never passed to a controller.
 
-Focused simulation coverage includes forty-one guild tests. Separate controller
+The shelter penalty is derived from held fame once while marked members are being
+sheltered. Rechecking the same policy cannot repeatedly subtract prestige or erase
+the penalty at the weekly refresh.
+
+Focused simulation coverage includes forty-one core guild tests. Separate controller
 checks cover held ties, standards, plots, votes and diplomacy. Multi-seed exercise
 calibration and the combined battle/crime checks run after the concurrent branches
 are merged; this implementation report does not claim the complete CI gate.

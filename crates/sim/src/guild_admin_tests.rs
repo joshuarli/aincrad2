@@ -7,7 +7,7 @@ fn world()->World {
     let base=crate::guilds::tests::world();let mut content=base.content.as_ref().clone();
     content.population.count=6;content.names=(0..6).map(|index|format!("Member {index}")).collect();
     content.guilds=GuildRules {registration_members:2,registration_fame:0,registration_fee:50,pool_capacity:64,probation_days:0,levels:[6,12,20,30,40,48].into_iter().enumerate().map(|(index,members)|GuildLevel {members,officers:index.min(6) as u8,standards:index.min(5) as u8,works:(index*2).min(10) as u8,weekly:10,fee:20,prestige:0}).collect(),..Default::default()};
-    for name in ["guild-registered","guild-level-raised","guild-level-lost","guild-appointed","guild-successor-named","guild-succeeded","guild-fact-pooled","guild-pool-consulted","guild-standing-reviewed","guild-policy-set","guild-member-cast-out","guild-grievance","guild-order-given"] {
+    for name in ["guild-registered","guild-level-raised","guild-level-lost","guild-appointed","guild-successor-named","guild-succeeded","guild-fact-pooled","guild-pool-consulted","guild-standing-reviewed","guild-policy-set","guild-member-cast-out","guild-grievance","guild-order-given","bounty-posted","guild-bounty-posted"] {
         content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:450,template:crate::tests::shipped_template(name),schema:crate::tests::shipped_schema(name),consequences:Vec::new(),magnitude_curve:None});
     }
     content.facts.push(a2_content::FactKindDef {id:FactKindId(0),name:"zone-danger".into(),args:vec![a2_content::FactType::Location],value:a2_content::FactType::Level,secrecy:a2_base::Permille::ZERO,news:a2_base::Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:None,track:false,floor:0,cap:64});
@@ -54,4 +54,19 @@ fn register(world:&mut World,rule:GuildRule){world.give_purse(PlayerId(0),100).u
 #[test] fn founder_succession_preserves_the_named_heir_and_terminalises_the_departure() {
     let mut world=world();register(&mut world,GuildRule::Founder);accept(&mut world,PlayerId(0),PlayerId(2));world.name_guild_heir(PlayerId(0),PlayerId(2)).unwrap();
     world.leave_group(PlayerId(0),GroupLeaveReason::Leader).unwrap();assert_eq!(world.groups[0].leader,Some(PlayerId(2)));world.validate_invariants().unwrap();
+}
+
+#[test] fn guild_bounties_use_delegated_treasury_authority_and_the_real_conserved_escrow() {
+    let mut world=world();register(&mut world,GuildRule::Founder);
+    world.appoint_guild(PlayerId(0),PlayerId(1),GuildPower::Treasurer).unwrap();
+    world.players[2].renown.mark=Mark::Red;
+    let before=world.snapshot();assert_eq!(world.guild_bounty(PlayerId(0),PlayerId(2),15),Err(Failure::InvalidParams));assert_eq!(world.snapshot(),before);
+    let wallet=world.players[1].wallet;let purse=world.groups[0].purse;
+    world.guild_bounty(PlayerId(1),PlayerId(2),15).unwrap();
+    assert_eq!(world.players[1].wallet,wallet);assert_eq!(world.groups[0].purse,purse-15);
+    let bounty=world.crimes.bounties.last().unwrap();assert_eq!((bounty.group,bounty.target,bounty.amount),(Some(GroupId(0)),PlayerId(2),15));
+    assert_eq!(world.content.runtime.chronicle_name(world.chronicle.last().unwrap().kind),Some(a2_content::runtime::ChronicleName::GuildBountyPosted));
+    world.players[1].renown.mark=Mark::Orange;let before=world.snapshot();
+    assert_eq!(world.guild_bounty(PlayerId(1),PlayerId(2),1),Err(Failure::NotAllowedHere));assert_eq!(world.snapshot(),before);
+    world.validate_invariants().unwrap();
 }

@@ -366,7 +366,7 @@ impl World {
     pub(crate) fn guild_review_shelter(&mut self,group:GroupId,has_marked:bool,has_red:bool) {
         let state=&mut self.groups[group.index()];
         let shelter=state.guild.shelter&&has_marked;
-        if shelter {state.guild.prestige=state.guild.prestige.saturating_sub(self.content.guilds.prestige_shelter_penalty);}
+        let shelter_changed=state.guild.sheltered_marked!=shelter;state.guild.sheltered_marked=shelter;
         let red=state.guild.shelter&&has_red&&state.guild.standards.contains(&GuildStandard::BloodOath);
         let changed=state.guild.red!=red;state.guild.red=red;let leader=state.leader;
         if red {
@@ -374,7 +374,8 @@ impl World {
             state.guild.halls.retain(|hall|!lost.contains(hall));
             for work in state.guild.works.iter_mut().filter(|work|lost.contains(&work.hall)) {work.lit=false;}
         }
-        if let Some(leader)=leader {if shelter {self.guild_event(leader,group,PoliticsEvent::Shelter as u8,None,0);}if changed {self.guild_event(leader,group,PoliticsEvent::Red as u8,None,i32::from(red));}}
+        self.groups[group.index()].guild.prestige=self.guild_prestige(group);
+        if let Some(leader)=leader {if shelter_changed&&shelter {self.guild_event(leader,group,PoliticsEvent::Shelter as u8,None,0);}if changed {self.guild_event(leader,group,PoliticsEvent::Red as u8,None,i32::from(red));}}
     }
 
     pub(crate) fn validate_bought_vote(&self,actor:PlayerId,group:GroupId,candidate:PlayerId)->Result<(),Failure> {
@@ -584,12 +585,20 @@ mod tests {
     }
 
     #[test]
-    fn a_blood_oath_guild_turns_red_only_when_it_shelters_a_red_member() {
-        let mut world=world(3);guild(&mut world,GuildRule::Founder);world.groups[0].guild.shelter=true;world.groups[0].guild.standards.push(GuildStandard::BloodOath);world.groups[0].guild.prestige=100;
+    fn a_blood_oath_guild_turns_red_only_when_it_shelters_a_red_member_without_review_drift() {
+        let mut world=world(3);guild(&mut world,GuildRule::Founder);
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        let kind=FactKindId(u16::try_from(content.facts.len()).unwrap());
+        content.facts.push(a2_content::FactKindDef {id:kind,name:"guild-deed".into(),args:vec![a2_content::FactType::Group,a2_content::FactType::Deed],value:a2_content::FactType::Yield,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:None,track:false,floor:0,cap:64});
+        content.deeds.push(a2_content::DeedDef {id:DeedKindId(0),name:"renowned-work".into(),describe:String::new(),witness:a2_content::DeedWitness::Actors,unit:a2_content::DeedUnit::Event,every:1,weight:100,regard:0,news:Permille::ONE,decay_per_day:0});content.resolve_runtime().unwrap();
+        world.players[0].beliefs.push(Belief {key:FactKey {kind,a:0,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});
+        world.groups[0].guild.shelter=true;world.groups[0].guild.standards.push(GuildStandard::BloodOath);
         world.guild_review_shelter(GroupId(0),false,false);assert!(!world.groups[0].guild.red);assert_eq!(world.groups[0].guild.prestige,100);
         world.guild_review_shelter(GroupId(0),true,false);assert!(!world.groups[0].guild.red);assert_eq!(world.groups[0].guild.prestige,75);
-        world.guild_review_shelter(GroupId(0),true,true);assert!(world.groups[0].guild.red);assert_eq!(world.groups[0].guild.prestige,50);
-        world.guild_review_shelter(GroupId(0),false,false);assert!(!world.groups[0].guild.red);assert_eq!(world.groups[0].guild.prestige,50);
+        let before=world.snapshot();world.guild_review_shelter(GroupId(0),true,false);assert_eq!(world.snapshot(),before);
+        world.guild_review_shelter(GroupId(0),true,true);assert!(world.groups[0].guild.red);assert_eq!(world.groups[0].guild.prestige,75);
+        assert_eq!(world.guild_prestige(GroupId(0)),75);
+        world.guild_review_shelter(GroupId(0),false,false);assert!(!world.groups[0].guild.red);assert_eq!(world.groups[0].guild.prestige,100);
     }
 
     #[test]

@@ -14,6 +14,11 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         let order=if boldness>loyalty {a2_protocol::GuildCombatOrder::FocusTarget}else if loyalty>trait_value(view,content,TraitName::Sociability){a2_protocol::GuildCombatOrder::HoldRear}else{a2_protocol::GuildCombatOrder::RetreatAt(view.me.policy.retreat_below)};
         acts.push(Act::SetGuildCombatOrder {order});
     }
+    let steward=guild.officers.iter().find(|office|office.power==GuildPower::Steward).map_or(group.leader==Some(view.me.id),|office|office.person==view.me.id);
+    if guild.level>0&&guild.halls.is_empty()&&!guild.red&&steward&&acts.len()<MAX_ACTS_PER_TURN {
+        let dwelling=view.here.life.housing.dwellings.iter().filter(|quote|quote.vacant>0&&quote.tenants.is_empty()).find(|quote|quote.due<=group.purse).map(|quote|quote.dwelling);
+        if let Some(dwelling)=dwelling {acts.push(Act::LeaseHall {dwelling});return;}
+    }
     if acts.len()>=MAX_ACTS_PER_TURN||group.leader!=Some(view.me.id) {return;}
     if guild.level==0 {
         if view.me.mark==a2_protocol::Mark::Clear&&group.members.len()>=usize::from(guild.registration_members)&&guild.registration_shortfall==0&&group.purse>=guild.registration_fee&&content.locations[view.me.location.index()].kind==a2_content::LocationKind::Town {
@@ -29,10 +34,6 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
     if let (Some(fee),Some(mark))=(guild.next_level_fee,guild.next_level_mark)
         &&view.me.mark==a2_protocol::Mark::Clear&&guild.prestige>=mark&&group.purse>=fee&&content.locations[view.me.location.index()].kind==a2_content::LocationKind::Town {
         acts.push(Act::RaiseGuildLevel);return;
-    }
-    if guild.halls.is_empty()&&!guild.red {
-        let dwelling=view.here.life.housing.dwellings.iter().filter(|quote|quote.vacant>0&&quote.tenants.is_empty()).find(|quote|quote.due<=group.purse).map(|quote|quote.dwelling);
-        if let Some(dwelling)=dwelling {acts.push(Act::LeaseHall {dwelling});return;}
     }
     let max=content.guilds.levels[usize::from(guild.level)].officers;
     if guild.officers.len()<usize::from(max) {
