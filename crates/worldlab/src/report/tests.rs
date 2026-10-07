@@ -520,6 +520,8 @@ fn history_is_offline_escaped_repeatable_and_honest_about_stalling() {
     assert!(html.contains("Stalled"));assert!(html.contains("The floor remained uncleared"));
     assert!(html.contains("&lt;script&gt;alert(&#39;name&#39;)&lt;/script&gt;"));
     assert_eq!(html.matches("<script").count(),1,"only the embedded reading interface script executes");assert!(!html.contains("src=\"http"));assert!(!html.contains("href=\"http"));
+    assert!(html.contains("<section id=\"report-search\"")&&html.contains("aria-controls=\"report-search\""),"the offline export includes its floating search dialog and launcher");
+    assert!(html.contains("const MiniSearch = (() => {")&&html.contains("function createReportSearch(entries)"),"the search engine and index builder are embedded in the file");
     assert!(!html.contains("[intention-change]"));
     assert!(!html.contains("Recorded evidence"));
     assert!(!html.contains("Run provenance"));
@@ -1776,7 +1778,7 @@ fn a_link_names_its_floor_and_opens_its_entry_as_that_floor_knew_it() {
     assert!(script.contains("if (!library.has(key)) return false;")&&script.contains("const entry = library.get(keyOf(target));"));
     // Choosing a tab is a step Back returns from; opening a sheet rewrites the address in place, tab and all.
     assert!(script.contains("history.pushState(null, '', address ? `#${address}` : location.pathname + location.search);"));
-    assert!(script.contains("const address = addressOf(currentTab, stack.at(-1)?.key ?? '');")&&script.contains("window.addEventListener('hashchange', openFromAddress);"));
+    assert!(script.contains("const address = addressOf(currentTab, stack.findLast(open => open.key !== null)?.key ?? '');")&&script.contains("window.addEventListener('hashchange', openFromAddress);"));
     // Every mention's own address opens it in its tab, and a mention in a shared entry is given its tab's standing.
     assert!(script.contains("mention.setAttribute('href', `#${addressOf(tab, key)}`);")&&script.contains("dress(dialog, currentTab);")&&script.contains("for (const name of ['tier', 'rank', 'medal', 'gone']) if (standing[name]) mention.dataset[name] = standing[name];"));
     let style=include_str!("style.css");
@@ -1806,7 +1808,7 @@ fn a_run_that_stopped_on_a_floor_it_had_not_completed_ends_on_that_floors_tab() 
     let mut never=fixture();never.world.time=SimTime(3*1440);
     let html=render(&never);
     assert!(html.contains("<nav class=\"floor-tabs\" aria-label=\"Floors\"><a href=\"#floor-1\" data-floor=\"floor-1\" aria-current=\"true\"><span>Floor 1</span><small>unfinished · day 3</small></a></nav>"));
-    assert!(!html.contains(" hidden>")&&html.contains("<noscript>")&&!html.contains("data-floors="),"one tab hides nothing and the report still expands its shared content");
+    assert!(html.matches("data-floor-panel=\"floor-1\">").count()==2&&html.contains("<noscript>")&&!html.contains("data-floors="),"one tab hides nothing and the report still expands its shared content");
     assert!(html.contains("The floor remained uncleared when this run stopped at its 10-day limit."));
     // A run that ended at its floor's fall has the one tab too, of that floor completed.
     let (mut ended,first,_)=two_floors();ended.world=first.world.clone();ended.floors=vec![first];
