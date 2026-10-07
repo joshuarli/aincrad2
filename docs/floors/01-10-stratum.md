@@ -151,7 +151,7 @@ palm shore and surf; the middle is levee, salt marsh and estuary; the core is th
 tide cave, the cove and the wyrm's tower, which is warm to the hand. Lizard-men
 hold the river above the levee and are slow in the morning. The boatwright of the
 First Company stopped here because the water was warm. The coast still builds to
-that hull, there is a grave above the cove, and new boats go into the water on the
+that hull, there is a grave on the dune behind the river mouth, and new boats go into the water on the
 day the river rises. Winged seeds as long as a hand come spinning over the rim
 from the giant trees.
 
