@@ -252,7 +252,7 @@ fn chips(reading:&Reading<'_>,sentence:&Sentence,viewpoint:Viewpoint,links:&dyn 
 }
 
 /// A sentence that says only that a gauge moved is bookkeeping, and the sheet leaves it untold.
-fn only_gauges(source: Source<'_>, sentence: &Sentence) -> bool {
+pub fn only_gauges(source: Source<'_>, sentence: &Sentence) -> bool {
     // An interpretation is a turn in the telling even when gauge changes are all its evidence.
     sentence.storylet.is_none()
         && sentence.evidence.first().and_then(|id| source.log.get(*id)).is_some_and(|event| matches!(event.kind, EventKind::GaugeChanged { .. }))

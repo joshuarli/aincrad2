@@ -901,8 +901,9 @@ fn terms_of_the_rules_are_mentions_and_the_plain_resolver_gives_the_text_as_it_a
         assert!(wrapped.contains('\u{1}'));
         assert_eq!(wrapped.replace(['\u{1}', '\u{2}'], ""), plain, "{name}");
         // The sheet adds no word to the blow by blow: under its markup every sentence is the narrator's.
+        // It leaves out only the sentences that say nothing but that a gauge moved.
         let bare = plain_text(&plain);
-        for sentence in &narrate(&reading, Tier::Full, Viewpoint::Omniscient).sentences { assert!(bare.contains(&escape(&sentence.text)), "{name}: the sheet changed the sentence `{}`", sentence.text); }
+        for sentence in narrate(&reading, Tier::Full, Viewpoint::Omniscient).sentences.iter().filter(|sentence| !a2_battle_text::sheet::only_gauges(reading.source, sentence)) { assert!(bare.contains(&escape(&sentence.text)), "{name}: the sheet changed the sentence `{}`", sentence.text); }
         outcomes += plain.matches("data-damage=").count();
     }
     assert!(outcomes > 0, "the fights deal damage the sheet tells");
