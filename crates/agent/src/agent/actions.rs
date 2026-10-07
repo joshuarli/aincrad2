@@ -1,5 +1,6 @@
 //! Recovery, group choices, purchases and the final controller turn.
 use super::*;
+use a2_protocol::Gift;
 
 pub(super) fn health_emergency(view: &AgentView<'_>, content: &Content) -> bool {
     ratio(view.me.hp, view.me.hp_max) <= i32::from(content.tuning.emergency_hp)
@@ -223,6 +224,7 @@ pub(super) fn action_minutes(view: &Deliberation, content: &Content, action: &Ac
         Action::Relationship {commitment}=>u32::from(romance::minutes(content,&view.commitments.iter().find(|promise|promise.id==*commitment)
             .expect("selected relationship episode requires its observed commitment").proposal).expect("relationship episode requires a shared proposal")),
         Action::CareForSpouse=>u32::from(content.relationships.care_minutes),
+        Action::Picnic {..}=>verb_minutes(content,VerbName::Picnic),
         Action::Confide {..}|Action::KeepWake {..}=>60,
         Action::Travel { to } => route(view, content, *to).map_or(u32::from(content.tuning.max_episode_minutes), |(_, minutes)| minutes),
         Action::Hunt { hours } | Action::Rest { hours } | Action::RestToHeal { hours } | Action::Fish { hours, .. } | Action::Relax { hours, .. } | Action::Forage { hours } => u32::from(*hours) * MINUTES_PER_HOUR,
@@ -847,15 +849,39 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
     // not yet see: the maker looks again at once instead of going on with something
     // that may outlast the order.
     else if taking_work { action = Action::Wait { minutes: 1 }; }
+    if essential.len()<MAX_ACTS_PER_TURN&&let Some(treat)=field_treat(view,content,&action,&essential) {essential.push(treat);}
     if essential.len()<MAX_ACTS_PER_TURN&&let Some(moment)=view.me.whimsy.moments.iter().find(|moment|moment.can_name) {
         essential.push(Act::NameMoment {moment:moment.moment,name:format!("{}'s {}",view.me.name,moment.title).chars().take(64).collect::<String>().trim_end().to_owned()});
     }
     if essential.len()<MAX_ACTS_PER_TURN&&let Some(keepsake)=view.me.whimsy.keepsakes.iter().find(|keepsake|!keepsake.given&&view.me.whimsy.keepsakes.iter().filter(|held|held.moment!=keepsake.moment).count()>0) {
         if let Some(friend)=view.relationships.iter().find(|tie|tie.friend&&view.here.players.iter().any(|seen|seen.player==tie.player)) {
-            essential.push(Act::GiveKeepsake {item:keepsake.item,to:friend.player});
+            essential.push(Act::GiveGift {gift:Gift::Keepsake {item:keepsake.item},to:friend.player});
+        }
+    }
+    if essential.len()<MAX_ACTS_PER_TURN&&staying&&!matches!(action,Action::Picnic {..}|Action::Make {..}) {
+        if let Some(food)=view.me.larder.pantry.iter().find(|held|held.qty>1&&!essential.iter().any(|act|matches!(act,Act::Consume {kind,..}|Act::ThrowTreat {kind,..} if *kind==held.kind))&&content.countryside.gifts.iter().any(|rule|rule.item==held.kind)) {
+            if let Some(friend)=view.relationships.iter().filter(|tie|tie.friend&&view.here.players.iter().any(|seen|seen.player==tie.player)).min_by_key(|tie|tie.player) {
+                essential.push(Act::GiveGift {gift:Gift::Food {kind:food.kind,grade:food.grade},to:friend.player});
+            }
         }
     }
     Turn { acts: essential, action }
+}
+
+// Creature kinds are authored for the observed place; danger is the person's
+// evidence that an offering may be useful now. No world population is consulted.
+fn field_treat(view:&Deliberation,content:&Content,action:&Action,acts:&[Act])->Option<Act> {
+    if !matches!(action,Action::Hunt {..}|Action::Explore|Action::Forage {..})
+        ||acts.iter().any(|act|matches!(act,Act::ThrowTreat {..})) {return None;}
+    let danger=belief(view,content,FactName::ZoneDanger,u32::from(view.me.location.0),0)?;
+    if danger.value<=0||danger.confidence.get()<content.tuning.assumption_confidence {return None;}
+    let table=content.locations[view.me.location.index()].encounter_table?;
+    content.encounter_tables[table.index()].groups.iter().filter_map(|group|{
+        let taste=content.countryside.tastes.iter().find(|taste|taste.monster==group.monster)?;
+        let food=view.me.larder.pantry.iter().filter(|held|held.kind==taste.loves&&held.qty>1
+            &&!acts.iter().any(|act|matches!(act,Act::Consume {kind,..} if *kind==held.kind))).min_by_key(|held|(held.kind,held.grade))?;
+        Some((taste.monster,food.kind,food.grade))
+    }).min().map(|(monster,kind,grade)|Act::ThrowTreat {monster,kind,grade})
 }
 
 // This is deliberately partial evidence: explicit selected risk inputs and the
@@ -1961,5 +1987,25 @@ mod tests {
         assert_eq!(decide(&actor, &content).action, Action::Wait { minutes: 360 });
         actor.commitments[0].state = CommitmentState::Broken;
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(1) });
+    }
+}
+
+#[cfg(test)]
+mod field_treat_tests {
+    use super::*;
+    use a2_content::{CreatureResponse, CreatureTasteDef, EncounterGroupDef, EncounterTableDef};
+    use crate::agent::fixtures::{pack, subjective, view, zone_belief};
+    #[test]
+    fn field_treat_spends_surplus_only_with_local_danger_evidence() {
+        let mut content=pack();let mut actor=view();actor.me.location=LocationId(1);actor.me.party=None;actor.me.raid=None;
+        let kind=ItemKindId(0);actor.me.larder.pantry=vec![Graded {kind,grade:3,qty:2}];
+        content.locations[1].encounter_table=Some(EncounterTableId(0));
+        content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"field".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1000}]});
+        content.countryside.tastes.push(CreatureTasteDef {monster:MonsterId(0),loves:kind,hates:ItemKindId(1),loved_response:CreatureResponse::StopsToEat,hated_response:CreatureResponse::Enraged,note:String::new()});
+        actor.beliefs.retain(|belief|belief.fact!=zone_belief(1,0).fact);
+        let choose=|actor:&Observation,content:&mut Content|field_treat(&Deliberation::new(&subjective(actor,content),content),content,&Action::Explore,&[]);
+        assert_eq!(choose(&actor,&mut content),None);
+        actor.beliefs.push(zone_belief(1,5));assert_eq!(choose(&actor,&mut content),Some(Act::ThrowTreat {monster:MonsterId(0),kind,grade:3}));
+        actor.me.larder.pantry[0].qty=1;assert_eq!(choose(&actor,&mut content),None);
     }
 }

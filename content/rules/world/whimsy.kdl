@@ -7,6 +7,7 @@ whimsy "rules" {
     echo-chance 3
     cooldown-minutes 1440
     first-grade 4
+    picnic-grade 5
     echo-grade 1
     keepsake-comfort 2
 }

@@ -79,7 +79,7 @@ fn activity_kind(action:&Action)->&'static str {
         Action::Explore=>"exploration",Action::Fish {..}=>"fishing",Action::Forage {..}=>"foraging",
         Action::Make {..}|Action::Repair {..}=>"making",Action::Treat {..}=>"care",
         Action::WriteGuide {..}|Action::CopyGuide {..}=>"knowledge",
-        Action::Relax {..}|Action::HangOut {..}|Action::Confide {..}|Action::KeepWake {..}=>"social-or-leisure",
+        Action::Picnic {..}|Action::Relax {..}|Action::HangOut {..}|Action::Confide {..}|Action::KeepWake {..}=>"social-or-leisure",
         Action::Relationship {..}=>"relationship",
         Action::CareForSpouse=>"spouse-care",
     }

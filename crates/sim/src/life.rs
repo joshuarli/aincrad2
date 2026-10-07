@@ -15,6 +15,8 @@ pub mod water;
 pub mod home;
 pub mod leisure;
 pub mod whimsy;
+pub mod countryside;
+pub mod rituals;
 pub mod nerve;
 pub mod apothecary;
 pub mod lots;
@@ -71,6 +73,7 @@ impl World {
         self.validate_making()?;
         self.validate_crafting()?;
         self.validate_larder()?;
+        self.validate_countryside_state()?;
         self.validate_water()?;
         self.validate_home()?;
         self.validate_apothecary()?;

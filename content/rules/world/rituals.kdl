@@ -1,0 +1,101 @@
+pack "world"
+
+verb "picnic" {
+    kind "action"
+    resolver "picnic"
+    describe "Share food with a friend at a view at its hour."
+    min-minutes 60
+    max-minutes 60
+    fatigue-per-hour 0
+    learns "moment-place"
+    chronicle "picnic" "picnic-spoiled" "moment-found" "moment-echo" "moment-shared"
+}
+verb "give-gift" {
+    kind "act"
+    resolver "give-gift"
+    describe "Give a serving or a keepsake; the recipient's tastes decide its welcome."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns "moment-place"
+    chronicle "gift-welcomed" "gift-slighted" "keepsake-given"
+}
+chronicle "picnic" {
+    significance 600
+    template "{host} and {companion} shared {food} at {moment} in {loc}."
+    actor "host"
+    actor "companion"
+    value "moment" type="moment"
+    second "food" type="item-kind"
+    caused
+}
+chronicle "picnic-spoiled" {
+    significance 320
+    template "{host} brought {food} for {companion}, but their picnic at {moment} was spoiled."
+    actor "host"
+    actor "companion"
+    value "moment" type="moment"
+    second "food" type="item-kind"
+    caused
+}
+chronicle "gift-welcomed" {
+    significance 450
+    template "{giver} gave {gift} to {recipient}, who welcomed it."
+    actor "giver"
+    actor "recipient"
+    value "gift" type="item-kind"
+    item "keepsake" optional=#true
+    second "grade" type="number" optional=#true
+    caused
+}
+chronicle "gift-slighted" {
+    significance 420
+    template "{giver} gave {gift} to {recipient}, who took it as a slight."
+    actor "giver"
+    actor "recipient"
+    value "gift" type="item-kind"
+    item "keepsake" optional=#true
+    second "grade" type="number" optional=#true
+    caused
+}
+rel-rule "gift-welcomed" {
+    trust 8
+    affinity 45
+    respect 5
+    familiarity 15
+    memory #true
+}
+memory "gift-welcomed" {}
+rel-rule "gift-slighted" {
+    trust -5
+    affinity -25
+    respect -5
+    familiarity 15
+    memory #true
+}
+memory "gift-slighted" {}
+
+template "biography-picnic" {
+    text "Shared {food} with {other} at {moment} in {location}."
+    many "Shared {food} with {other} at {moment}."
+}
+template "biography-picnic-spoiled" {
+    text "Brought {food} to {moment} with {other}; the picnic was spoiled."
+    many "A picnic with {other} at {moment} was spoiled."
+}
+template "biography-gift-welcomed" {
+    text "Their gift of {thing} to {other} was welcomed."
+    many "Their gift of {thing} to {other} was welcomed."
+}
+template "biography-gift-slighted" {
+    text "Their gift of {thing} to {other} was taken as a slight."
+    many "Their gift of {thing} to {other} was taken as a slight."
+}
+template "biography-gift-welcome-received" {
+    text "Welcomed {thing}, a gift from {other}."
+    many "Welcomed {thing} from {other}."
+}
+template "biography-gift-slight-received" {
+    text "Took {other}'s gift of {thing} as a slight."
+    many "Took {other}'s gift of {thing} as a slight."
+}

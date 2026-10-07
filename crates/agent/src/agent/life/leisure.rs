@@ -112,6 +112,7 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
     if !safe&&(view.me.nerve.level>=3||view.here.players.iter().any(|other|(other.asked_turnback||other.nerve_band>=2)&&view.me.party.as_ref().is_some_and(|party|other.party==Some(party.id)))) {return safe_town(view,content,false).and_then(|town|route(view,content,town)).map_or(Vec::new(),|(to,_)|only(promise+urge,Some(Action::Travel {to})));}
     if content.nerve.levels.len()==5&&safe&&leisure.mourning_until.is_some()&&view.here.players.len()>0&&means(view,content).spare()>=u32::from(content.nerve.wake_cost) {if let Some(dead)=view.relationships.iter().filter(|tie|tie.dead&&tie.affinity>=rules.company_from).map(|tie|tie.player).min() {return only(promise+urge,Some(Action::KeepWake {dead}));}}
     if content.nerve.levels.len()==5&&safe&&stress>=rules.relax_from&&view.me.nerve.confided_day.is_none_or(|day|now(view).day()>=day+u32::from(content.nerve.confide_days)) {if let Some(to)=view.here.players.iter().filter(|other|view.relationships.with(other.player).is_some_and(|tie|tie.trust>=content.nerve.trust_from)).map(|other|other.player).min() {return only(promise+urge,Some(Action::Confide {to}));}}
+    if let Some(action)=picnic(view,content) {return only(promise+urge,Some(action));}
     // An outing both came to is had while it can be, whatever else was meant.
     if let Some(outing) = &leisure.outing && now(view) < outing.until
         && let Some(offer) = offers.iter().find(|offer| offer.pastime.id == outing.pastime && offer.fee <= view.me.col) {
@@ -538,4 +539,48 @@ pub(super) fn light_candidates(view:&Deliberation,content:&Content)->Vec<Candida
     let wanted=content.tools.iter().filter(|tool|tool.kind==a2_content::ToolKind::Light).map(|tool|if carrying(tool.item) {tool.fuel.unwrap_or(tool.item)} else {tool.item}).collect::<Vec<_>>();
     let best=view.here.vendors.iter().flat_map(|vendor|vendor.stock.iter().filter(|stock|wanted.contains(&stock.kind)&&stock.buy_price<=means(view,content).spare()).map(move |stock|(stock.buy_price,stock.kind,vendor.vendor))).min();
     best.map_or(Vec::new(),|(_,kind,vendor)|vec![Candidate {score,acts:vec![Act::Buy {vendor,item:kind,qty:1}],action:None}])
+}
+
+// A known place and visible friend are enough to try; weather and the moment's
+// hour are checked against the observation before spending a serving.
+fn picnic(view:&Deliberation,content:&Content)->Option<Action> {
+    let verb=content.runtime.verb(a2_content::runtime::VerbName::Picnic)?;
+    let duration=u32::from(content.verbs[verb.index()].min_minutes);
+    if !free_for(view,content,duration)||view.me.raid.is_some()||view.me.party.is_some() {return None;}
+    let with=view.here.players.iter().filter(|seen|seen.party.is_none()&&seen.raid.is_none()&&view.relationships.is_friend(seen.player)).map(|seen|seen.player).min()?;
+    let food=view.me.larder.pantry.iter().find(|held|held.qty>1&&content.items[held.kind.index()].kind==a2_content::ItemKind::Food)?;
+    let hour=u8::try_from(a2_base::fixed::mul_div(i64::from(now(view).plus_minutes(duration).minute_of_day()),1,60)).expect("hour fits");
+    let moment=content.moments.iter().filter(|def|def.occasion==a2_content::MomentOccasion::Vista
+        &&belief(view,content,FactName::MomentPlace,u32::from(def.id.0),0).is_some_and(|known|known.value==i32::from(view.me.location.0))
+        &&!view.me.whimsy.moments.iter().any(|known|known.moment==def.id)
+        &&def.weather.is_none_or(|weather|weather==view.here.life.weather)
+        &&now(view).day()>=u32::from(def.days.0)&&now(view).day()<=u32::from(def.days.1)
+        &&if def.hours.0<=def.hours.1 {(def.hours.0..=def.hours.1).contains(&hour)}else{hour>=def.hours.0||hour<=def.hours.1})
+        .min_by_key(|def|def.id)?;
+    Some(Action::Picnic {moment:moment.id,food:food.kind,grade:food.grade,with})
+}
+
+#[cfg(test)]
+mod picnic_tests {
+    use super::*;
+    use a2_base::{ids::*, Permille};
+    use a2_content::{FactKindDef, FactType, Inspiration, ItemKind, MomentDef, MomentOccasion, VerbDef, VerbKind};
+    use a2_protocol::*;
+    use crate::agent::fixtures::{pack, subjective, view};
+    #[test]
+    fn picnic_requires_subjective_place_lore_visible_company_food_and_the_observed_weather() {
+        let mut content=pack();let mut actor=view();actor.me.party=None;actor.me.raid=None;actor.mind.intention=None;
+        actor.time=Clock {day:1,minute_of_day:600};
+        let mut def=content.items[0].clone();def.id=ItemKindId(u16::try_from(content.items.len()).unwrap());def.kind=ItemKind::Food;let food=def.id;content.items.push(def);
+        actor.me.larder.pantry=vec![Graded {kind:food,grade:4,qty:2}];
+        let moment=MomentId(0);content.moments.push(MomentDef {id:moment,name:"quiet-view".into(),title:"Quiet view".into(),describe:String::new(),location:actor.me.location,occasion:MomentOccasion::Vista,flavour:Inspiration::Wonder,condition:ConditionId(0),weather:Some(actor.here.life.weather),hours:(11,11),days:(0,20),song:false,notice:0,temperament:None,keepsake:None});
+        let fact=FactKindId(u16::try_from(content.facts.len()).unwrap());content.facts.push(FactKindDef {id:fact,name:"moment-place".into(),args:vec![FactType::Moment],value:FactType::Location,secrecy:Permille::ZERO,news:Permille::ZERO,decay_per_day:0,price:0,lie_allowed:true,truth:Some("moment-place".into()),track:true,floor:0,cap:72});
+        content.verbs.push(VerbDef {id:VerbId(u16::try_from(content.verbs.len()).unwrap()),name:"picnic".into(),kind:VerbKind::Action,resolver:"picnic".into(),describe:String::new(),min_minutes:60,max_minutes:60,fatigue_per_hour:0,learns:vec![],chronicles:vec![]});
+        let friend=PlayerId(1);actor.here.players.retain(|seen|seen.player!=friend);actor.here.players.push(PerceivedPlayer {player:friend,group:None,nerve_band:0,asked_turnback:false,level:1,weapon:None,missing_parts:vec![],party:None,raid:None,hurt:Default::default()});actor.relationships.retain(|tie|tie.player!=friend);actor.relationships.push(RelationshipStatus {player:friend,friend:true,affinity:500,trust:500,respect:500,familiarity:Permille::ONE,memories:vec![],seen:None,dead:false,occupation:None});
+        let choose=|actor:&Observation,content:&mut Content|picnic(&Deliberation::new(&subjective(actor,content),content),content);
+        assert_eq!(choose(&actor,&mut content),None,"authored truth alone is not a known place");
+        actor.beliefs.push(BeliefStatus {fact:FactRef {kind:fact,a:0,b:0},value:i32::from(actor.me.location.0),confidence:Permille::ONE,source:BeliefSource::Observed,hops:0,learned:a2_base::SimTime::ZERO,last_confirmed:a2_base::SimTime::ZERO});
+        assert_eq!(choose(&actor,&mut content),Some(Action::Picnic {moment,food,grade:4,with:friend}));
+        actor.here.life.weather=if actor.here.life.weather==Weather::Clear {Weather::Rain}else{Weather::Clear};assert_eq!(choose(&actor,&mut content),None);
+    }
 }

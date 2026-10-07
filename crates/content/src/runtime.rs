@@ -134,6 +134,8 @@ names!(RelRuleName {
     EncounterDisagreed => "encounter-disagreed",
     MomentShared => "moment-shared",
     KeepsakeGiven => "keepsake-given",
+    GiftWelcomed => "gift-welcomed",
+    GiftSlighted => "gift-slighted",
 
     Heartened => "heartened",
     Confided=>"confided",
@@ -235,7 +237,7 @@ names!(VerbName {
     BuyStock => "buy-stock",
     CareForSpouse => "care-for-spouse",
     Collect => "collect",
-    Confide=>"confide", KeepWake=>"keep-wake", Light=>"light",
+    Confide => "confide",
     Consume => "consume",
     CopyGuide => "copy-guide",
     Equip => "equip",
@@ -243,18 +245,27 @@ names!(VerbName {
     FightBoss => "fight-boss",
     Fish => "fish",
     Forage => "forage",
-    FoundBand => "found-band", LeaveGroup => "leave-group", GroupPolicy => "group-policy",
+    FoundBand => "found-band",
     Furnish => "furnish",
+    GiveGift => "give-gift",
     GiveKeepsake => "give-keepsake",
-    GivePurse => "give-purse", PayFromPurse => "pay-from-purse", GroupStow => "group-stow", GroupTake => "group-take",
+    GivePurse => "give-purse",
+    GroupPolicy => "group-policy",
+    GroupStow => "group-stow",
+    GroupTake => "group-take",
     HangOut => "hang-out",
     Hunt => "hunt",
+    KeepWake => "keep-wake",
+    LeaveGroup => "leave-group",
     LeaveParty => "leave-party",
+    Light => "light",
     Make => "make",
     MoveOut => "move-out",
     NameHeir => "name-heir",
     NameMoment => "name-moment",
     NpcService => "npc-service",
+    PayFromPurse => "pay-from-purse",
+    Picnic => "picnic",
     Practise => "practise",
     Propose => "propose",
     Read => "read",
@@ -275,6 +286,7 @@ names!(VerbName {
     TakeQuest => "take-quest",
     Tell => "tell",
     TellAffair => "tell-affair",
+    ThrowTreat => "throw-treat",
     Travel => "travel",
     Treat => "treat",
     TurnIn => "turn-in",
@@ -465,6 +477,7 @@ names!(Resolver {
     Forage => "forage",
     FoundBand => "found-band",
     Furnish => "furnish",
+    GiveGift => "give-gift",
     GiveKeepsake => "give-keepsake",
     GivePurse => "give-purse",
     GroupPolicy => "group-policy",
@@ -482,6 +495,7 @@ names!(Resolver {
     NameMoment => "name-moment",
     NpcService => "npc-service",
     PayFromPurse => "pay-from-purse",
+    Picnic => "picnic",
     Practise => "practise",
     Propose => "propose",
     Read => "read",
@@ -502,6 +516,7 @@ names!(Resolver {
     TakeQuest => "take-quest",
     Tell => "tell",
     TellAffair => "tell-affair",
+    ThrowTreat => "throw-treat",
     Travel => "travel",
     Treat => "treat",
     TurnIn => "turn-in",
@@ -873,9 +888,22 @@ impl Content {
 
     /// Compiled playable packs must supply the names implemented by the runtime.
     pub fn validate_runtime(&self) -> Result<(), String> {
+        self.validate_countryside()?;
+        if !self.countryside.finds.is_empty() {
+            for name in [ChronicleName::NamedFind,ChronicleName::LookAlikeTaken,ChronicleName::LookAlikeSpotted] {if self.runtime.chronicle(name).is_none() {return Err(format!("missing runtime chronicle {}",name.name()));}}
+        }
+        if !self.countryside.tastes.is_empty() {
+            for name in [ChronicleName::TreatTaken,ChronicleName::TreatWasted,ChronicleName::CreatureDrivenOff,ChronicleName::CreatureEnraged] {if self.runtime.chronicle(name).is_none() {return Err(format!("missing runtime chronicle {}",name.name()));}}
+            if self.runtime.verb(VerbName::ThrowTreat).is_none() {return Err("creature tastes require the shared throw-treat verb".into());}
+        }
+        if !self.countryside.gifts.is_empty() {
+            for name in [ChronicleName::GiftWelcomed,ChronicleName::GiftSlighted] {if self.runtime.chronicle(name).is_none() {return Err(format!("missing runtime chronicle {}",name.name()));}}
+            if self.runtime.verb(VerbName::GiveGift).is_none() {return Err("gift rules require the shared give-gift verb".into());}
+        }
         self.validate_dwelling_capacities()?;
         if !self.moments.is_empty() {
-            for name in [ChronicleName::MomentFound,ChronicleName::MomentEcho,ChronicleName::MomentShared,ChronicleName::MomentNamed,ChronicleName::KeepsakeGiven,ChronicleName::WayEarned,ChronicleName::WayLost] {if self.runtime.chronicle(name).is_none() {return Err(format!("missing runtime chronicle {}",name.name()));}}
+            if !(1..=5).contains(&self.whimsy.picnic_grade)||self.whimsy.picnic_grade<=self.whimsy.first_grade {return Err("picnics require a stronger valid inspiration grade".into());}
+            for name in [ChronicleName::MomentFound,ChronicleName::MomentEcho,ChronicleName::MomentShared,ChronicleName::MomentNamed,ChronicleName::KeepsakeGiven,ChronicleName::WayEarned,ChronicleName::WayLost,ChronicleName::Picnic,ChronicleName::PicnicSpoiled,ChronicleName::GiftWelcomed,ChronicleName::GiftSlighted] {if self.runtime.chronicle(name).is_none() {return Err(format!("missing runtime chronicle {}",name.name()));}}
             if self.runtime.fact(FactName::MomentPlace).is_none()||!self.chance_rules.iter().any(|row|row.kind==crate::DrawKind::Moment) {return Err("moments need a place fact and a moment chance rule".into());}
         }
         if self.runtime.commitment(CommitmentName::RaidSignUp).is_none() { return Err("missing runtime commitment raid-sign-up".into()); }

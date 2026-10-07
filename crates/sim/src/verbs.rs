@@ -101,6 +101,8 @@ impl World {
             Act::AnswerAccusation {to,lover,confess}=>self.answer_accusation(id,to,lover,confess)?,
             Act::NameMoment {moment,name}=>self.name_moment(id,moment,&name)?,
             Act::GiveKeepsake {item,to}=>self.give_keepsake(id,item,to)?,
+            Act::GiveGift {gift,to}=>self.give_gift(id,gift,to)?,
+            Act::ThrowTreat {monster,kind,grade}=>self.throw_treat(id,monster,kind,grade)?,
             Act::AskTurnBack=>self.ask_turn_back(id)?,
             Act::Light {kind}=>self.light_nerve(id,kind)?,
             Act::Buy {vendor,item,qty} if self.content.material(item).is_some()=>self.buy_bulk(id,vendor,item,qty)?,
@@ -262,6 +264,7 @@ impl World {
         let duration=match &action {
             Action::Relationship {..}=>unreachable!("shared episode resolved separately"),
             Action::CareForSpouse=>{self.can_care_spouse(id)?;u32::from(self.content.relationships.care_minutes)},
+            Action::Picnic {moment,food,grade,with}=>self.start_picnic(id,*moment,*food,*grade,*with)?,
             Action::Confide {to}=>{self.can_confide(id,*to)?;60},
             Action::KeepWake {dead}=>{self.can_keep_wake(id,*dead)?;60},
             Action::Travel {to}=>{let edge=self.edge_between(location,*to).ok_or(Failure::UnknownRoute)?;if edge.hidden&&!self.knows_route(id,location,*to){return Err(Failure::UnknownRoute);}
@@ -300,7 +303,7 @@ impl World {
         };
         let fee=match &action {Action::Travel {to} if duration==0=>self.content.hub_travel_fee(location,*to),_=>None};
         if duration==0&&fee.is_none() {return Err(Failure::InvalidParams);}
-        let verb_name=match &action {Action::Travel {..}=>VerbName::Travel,Action::Rest {..}=>VerbName::Rest,Action::Hunt {..}=>VerbName::Hunt,Action::Explore=>VerbName::Explore,Action::HangOut {..}=>VerbName::HangOut,Action::Repair {..}=>VerbName::Repair,Action::WriteGuide {..}=>VerbName::WriteGuide,Action::CopyGuide {..}=>VerbName::CopyGuide,Action::FightBoss=>VerbName::FightBoss,Action::Wait {..}=>VerbName::Wait,Action::Treat {..}=>VerbName::Treat,Action::Forage {..}=>VerbName::Forage,Action::RestToHeal {..}=>VerbName::RestToHeal,Action::BattleMove {..}=>unreachable!("refused above"),Action::Make {..}=>VerbName::Make,Action::Fish {..}=>VerbName::Fish,Action::Confide {..}=>VerbName::Confide,Action::KeepWake {..}=>VerbName::KeepWake,Action::Relax {..}=>VerbName::Relax,Action::Relationship {..}=>VerbName::Relationship,Action::CareForSpouse=>VerbName::CareForSpouse};
+        let verb_name=match &action {Action::Travel {..}=>VerbName::Travel,Action::Rest {..}=>VerbName::Rest,Action::Hunt {..}=>VerbName::Hunt,Action::Explore=>VerbName::Explore,Action::HangOut {..}=>VerbName::HangOut,Action::Repair {..}=>VerbName::Repair,Action::WriteGuide {..}=>VerbName::WriteGuide,Action::CopyGuide {..}=>VerbName::CopyGuide,Action::FightBoss=>VerbName::FightBoss,Action::Wait {..}=>VerbName::Wait,Action::Treat {..}=>VerbName::Treat,Action::Forage {..}=>VerbName::Forage,Action::RestToHeal {..}=>VerbName::RestToHeal,Action::BattleMove {..}=>unreachable!("refused above"),Action::Make {..}=>VerbName::Make,Action::Fish {..}=>VerbName::Fish,Action::Confide {..}=>VerbName::Confide,Action::KeepWake {..}=>VerbName::KeepWake,Action::Relax {..}=>VerbName::Relax,Action::Relationship {..}=>VerbName::Relationship,Action::CareForSpouse=>VerbName::CareForSpouse,Action::Picnic {..}=>VerbName::Picnic};
         if let Some(verb)=self.content.runtime.verb(verb_name).map(|kind|&self.content.verbs[kind.index()]) && !matches!(action,Action::Treat {..}) && (duration<u32::from(verb.min_minutes)||duration>u32::from(verb.max_minutes)){return Err(Failure::InvalidParams);}
         // The verb's bounds are on the work; how long the work takes is the worker's own pace.
         let duration=if matches!(action,Action::Explore) {self.paced_minutes(id,SkillName::Searching,duration)}else{duration};
@@ -311,7 +314,7 @@ impl World {
         // Honor the earliest leave-by time from each member's own known routes.
         // Travel already covers this edge; only the remaining route consumes deadline slack.
         let after_location=match &action {Action::Travel {to}=>*to,_=>location};
-        for member in self.group_members(id) {
+        for member in self.picnic_members(id,&action) {
             for cid in &self.players[member.index()].standing.commitments {
                 let c=&self.standing.commitments[cid.index()];if c.phase!=CPhase::Open||c.window.start<=self.time{continue;}
                 let Some(target)=c.location else{continue;};let Some(travel)=self.believed_travel(member,after_location,target) else{continue;};
@@ -322,7 +325,7 @@ impl World {
             }
         }
         if duration==0&&fee.is_none(){return Err(Failure::InvalidParams);}
-        if duration<full_duration&&matches!(action,Action::Travel {..}|Action::Make {..}|Action::Repair {..}|Action::WriteGuide {..}|Action::CopyGuide {..}|Action::FightBoss|Action::Treat {..}){return Err(Failure::InvalidParams);}
+        if duration<full_duration&&matches!(action,Action::Travel {..}|Action::Make {..}|Action::Repair {..}|Action::WriteGuide {..}|Action::CopyGuide {..}|Action::FightBoss|Action::Treat {..}|Action::Picnic {..}){return Err(Failure::InvalidParams);}
         // Every living member pays their own fare. Validate the whole group before
         // charging anyone so one short purse cannot leave a partially paid journey.
         if let Some(fee)=fee {
@@ -340,7 +343,7 @@ impl World {
             self.bosses[boss.index()].engaged_by=Some(id);self.bosses[boss.index()].attempts+=1;
         }
         let ends=SimTime(self.time.0.checked_add(duration).expect("episode time fits"));let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episodes exhausted");
-        let members=self.group_members(id);
+        let members=self.picnic_members(id,&action);
         if let Action::Travel {to}=&action && self.content.locations[location.index()].safe && !self.content.locations[to.index()].safe {for &member in &members {self.departed(member);self.departed_with_kit(member);}self.begin_expedition(id,&members,location);}
         // Anyone still counted out who stands in a safe place and is not leaving it is home.
         else if safe {for &member in &members {self.expedition_home(member);}}
@@ -432,7 +435,7 @@ impl World {
     pub(crate) fn complete_episode(&mut self,id:PlayerId) {
         let Some(activity)=self.players[id.index()].activity.clone()else{return;};
         if let Action::Relationship {commitment}=activity.action {self.complete_romantic(commitment);return;}
-        let members=self.group_members(id);let minutes=self.time.0-activity.started.0;
+        let members=self.picnic_members(id,&activity.action);let minutes=self.time.0-activity.started.0;
         let before:Vec<_>=members.iter().map(|&id|{let p=&self.players[id.index()];EpisodeBefore {id,event_start:self.chronicle.len(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()}}).collect();
         let mut wins=0u16;let location=self.players[id.index()].body.location;
         self.nerve_party_choice(id,&activity.action);
@@ -441,7 +444,7 @@ impl World {
                 // Driven back before they were out of a safe place: that is the whole of the outing.
                 if self.content.locations[location.index()].safe {for &member in &members {self.expedition_home(member);}}
                 return self.finish_episode(id,activity,minutes,wins,before);}}
-                let mut first_steps=false;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.players[member.index()].body.location=to;if !self.players[member.index()].map.been(to){first_steps=true;}self.fatigue(member,minutes,self.content.tuning.travel_fatigue);self.chart_way(member,&edge);self.discover(member,to);self.observe_facts(member);self.settle_commitments(member);if self.content.locations[to.index()].safe&&!self.content.locations[location.index()].safe {self.returned(member,location);}}let arrived=self.record_with_decision(Receipt::TravelArrived {travelers:members.iter().copied().collect(),minutes:i32::try_from(minutes).expect("duration fits")},to,id);if self.content.runtime.floor_of(to)>self.content.runtime.floor_of(location) {for member in &members {self.tallies.note(crate::instrumentation::Stage::AscentArrival,None,if self.players[member.index()].is_alive() {Ok(())}else{Err(crate::instrumentation::Reason::Dead)});}}
+                let mut first_steps=false;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.players[member.index()].body.location=to;self.players[member.index()].larder.countryside.pending_treat=None;if !self.players[member.index()].map.been(to){first_steps=true;}self.fatigue(member,minutes,self.content.tuning.travel_fatigue);self.chart_way(member,&edge);self.discover(member,to);self.observe_facts(member);self.settle_commitments(member);if self.content.locations[to.index()].safe&&!self.content.locations[location.index()].safe {self.returned(member,location);}}let arrived=self.record_with_decision(Receipt::TravelArrived {travelers:members.iter().copied().collect(),minutes:i32::try_from(minutes).expect("duration fits")},to,id);if self.content.runtime.floor_of(to)>self.content.runtime.floor_of(location) {for member in &members {self.tallies.note(crate::instrumentation::Stage::AscentArrival,None,if self.players[member.index()].is_alive() {Ok(())}else{Err(crate::instrumentation::Reason::Dead)});}}
                 if let Some(raid)=self.players[id.index()].raid&&self.raids[raid.index()].active&&self.content.bosses[self.raids[raid.index()].boss.index()].location==to {self.tallies.note(crate::instrumentation::Stage::BossRoom,Some(self.raids[raid.index()].boss),Ok(()));}
                 self.arrive(&members,to);
                 self.expedition_arrived(&members,to);
@@ -452,6 +455,7 @@ impl World {
                 if self.content.locations[to.index()].safe {for &member in &members {self.expedition_home(member);}}},
             Action::Relationship {..}=>unreachable!("shared episode completed separately"),
             Action::CareForSpouse=>{let result=self.care_spouse(id);self.note_completion(&result);if let Err(failure)=result {self.players[id.index()].failures.push(failure);}},
+            Action::Picnic {moment,food,grade,with}=>{let result=self.complete_picnic(id,moment,food,grade,with);self.note_completion(&result);if let Err(failure)=result {self.players[id.index()].failures.push(failure);}},
             Action::Confide {to}=>{let result=self.complete_confide(id,to);self.note_completion(&result);if let Err(failure)=result {self.players[id.index()].failures.push(failure);}},
             Action::KeepWake {dead}=>{let result=self.complete_wake(id,dead);self.note_completion(&result);if let Err(failure)=result {self.players[id.index()].failures.push(failure);}},
             Action::Rest {..}=>{if self.depth_of(location)>0 {self.camp_nerve(&members,location,minutes);} else {self.rest(&members,minutes);}self.slept(&members,minutes);self.record_with_decision(Receipt::Rest {resters:members.iter().copied().collect(),minutes:i32::try_from(minutes).expect("duration fits")},location,id);},

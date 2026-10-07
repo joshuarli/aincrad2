@@ -2,7 +2,7 @@
 
 use a2_base::ids::{
     BossId, GroupId, CommitmentId, DwellingId, FactKindId, ItemId, ItemKindId, LocationId, MessageId, PastimeId, PlayerId, QuestId,
-    MomentId, RecipeId, SkillId, StoryletId, VendorId, WaterId,
+    MomentId, MonsterId, RecipeId, SkillId, StoryletId, VendorId, WaterId,
 };
 use a2_base::{GroupLoot, Lodging, Part, Permille, SimTime, Stock};
 use serde::{Deserialize, Serialize};
@@ -60,6 +60,8 @@ contract! {
         Fish { water: WaterId, hours: u8 },
         /// Spend the hours at a pastime.
         Relax { pastime: PastimeId, hours: u8 },
+        /// Share food with a friend at an authored view.
+        Picnic { moment: MomentId, food: ItemKindId, grade: u8, with: PlayerId },
         Confide {to:PlayerId},
         KeepWake {dead:PlayerId},
         Relationship {commitment:CommitmentId},
@@ -74,6 +76,9 @@ contract! {
         NameMoment { moment: MomentId, name: String },
         /// Give a keepsake to someone standing beside you.
         GiveKeepsake { item: ItemId, to: PlayerId },
+        /// Give one owned serving or a unique keepsake to someone beside you.
+        GiveGift { gift: Gift, to: PlayerId },
+        ThrowTreat { monster: MonsterId, kind: ItemKindId, grade: u8 },
         Buy { vendor: VendorId, item: ItemKindId, qty: u16 },
         Sell { vendor: VendorId, item: ItemKindId, qty: u16 },
         TakeQuest { quest: QuestId },
@@ -136,6 +141,11 @@ contract! {
         AccuseAffair {accused:PlayerId,lover:PlayerId},
         AnswerAccusation {to:PlayerId,lover:PlayerId,confess:bool},
     }
+
+    #[derive(Copy)]
+    #[serde(rename_all = "kebab-case")]
+    /// A graded pantry serving of food, an ingredient or a drink, or a unique keepsake.
+    pub enum Gift { Food { kind: ItemKindId, grade: u8 }, Keepsake { item: ItemId } }
 
     #[derive(Copy)]
     #[serde(rename_all = "kebab-case")]
@@ -502,5 +512,19 @@ impl GroupLeaveReason {
             (Act::GroupPolicy {dues:2,loot:GroupLoot::ByClaim},serde_json::json!({"group-policy":{"dues":2,"loot":"by-claim"}})),
         ] {assert_eq!(serde_json::to_value(&act).unwrap(),value);assert_eq!(serde_json::from_value::<Act>(value).unwrap(),act);}
         assert_eq!(serde_json::to_value(Proposal::Membership).unwrap(),serde_json::json!("membership"));
+    }
+}
+
+#[cfg(test)]
+mod ritual_wire_tests {
+    use super::*;
+    #[test]
+    fn food_keepsake_gifts_and_picnics_round_trip_as_typed_shared_verbs() {
+        let turn=Turn {acts:vec![Act::GiveGift {gift:Gift::Food {kind:ItemKindId(8),grade:4},to:PlayerId(2)},Act::GiveGift {gift:Gift::Keepsake {item:ItemId(19)},to:PlayerId(3)}],action:Action::Picnic {moment:MomentId(12),food:ItemKindId(8),grade:4,with:PlayerId(2)}};
+        let wire=serde_json::to_value(&turn).unwrap();
+        assert_eq!(wire["action"]["picnic"]["with"],2);
+        assert_eq!(wire["acts"][0]["give-gift"]["gift"]["food"]["grade"],4);
+        assert_eq!(wire["acts"][1]["give-gift"]["gift"]["keepsake"]["item"],19);
+        assert_eq!(serde_json::from_value::<Turn>(wire).unwrap(),turn);
     }
 }

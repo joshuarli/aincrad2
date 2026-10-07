@@ -7,13 +7,13 @@ use a2_content::stats::Stat;
 pub use a2_model::whimsy::First;
 use a2_protocol::{Action, Failure, FirstStatus, JournalSubject, KnownMoment, KeepsakeStatus, WhimsyStatus, SheetTrait};
 use serde::{Deserialize, Serialize};
-use crate::{World, Player, ItemOwner, Belief, FactKey, Source};
+use crate::{World, Player, Belief, FactKey, Source};
 use crate::chance::Odds;
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct MomentState { pub first_finder:Option<PlayerId>, pub found:Option<SimTime>, pub name:Option<String> }
 
-fn at_hour(hour:u8,hours:(u8,u8))->bool {if hours.0<=hours.1 {(hours.0..=hours.1).contains(&hour)}else{hour>=hours.0||hour<=hours.1}}
+pub(in crate::life) fn at_hour(hour:u8,hours:(u8,u8))->bool {if hours.0<=hours.1 {(hours.0..=hours.1).contains(&hour)}else{hour>=hours.0||hour<=hours.1}}
 fn occasion(content:&Content,action:&Action)->Option<MomentOccasion> {
     Some(match action {Action::Travel {..}=>MomentOccasion::Walk,Action::Forage {..}=>MomentOccasion::Forage,Action::Fish {..}=>MomentOccasion::Fish,Action::HangOut {..}=>MomentOccasion::Evening,
         Action::Relax {pastime,..}=>match content.pastimes[pastime.index()].needs {Some(a2_content::PastimeNeed::Vista)=>MomentOccasion::Vista,_=>MomentOccasion::Evening},_=>return None})
@@ -123,8 +123,8 @@ impl World {
             self.record(receipt,self.players[id.index()].body.location);
         }
     }
-    fn warm_pair(&mut self,id:PlayerId,to:PlayerId,rule:a2_content::runtime::RelRuleName,event:EventId) {
-        // The existing company rule stores an event-backed relationship memory.
+    pub(in crate::life) fn warm_pair(&mut self,id:PlayerId,to:PlayerId,rule:a2_content::runtime::RelRuleName,event:EventId) {
+        // Both parties remember the same shared receipt through their authored relationship rule.
         self.relation_effect(id,to,rule,event,None);
         self.relation_effect(to,id,rule,event,None);
     }
@@ -142,19 +142,7 @@ impl World {
         item.facts.iter().find(|belief|belief.key.kind==fact).and_then(|belief|u16::try_from(belief.key.a).ok()).map(MomentId)
     }
     pub(crate) fn give_keepsake(&mut self,id:PlayerId,item:ItemId,to:PlayerId)->Result<(),Failure> {
-        let location=self.players[id.index()].body.location;
-        let receiver=self.players.get(to.index()).ok_or(Failure::TargetUnavailable)?;
-        if to==id||!receiver.is_alive()||receiver.body.location!=location||matches!(receiver.activity.as_ref().map(|activity|&activity.action),Some(Action::Travel {..})) {return Err(Failure::NotAtLocation);}
-        let held=self.items.get(item.index()).ok_or(Failure::MissingItems)?;
-        if held.owner!=ItemOwner::Player(id) {return Err(Failure::MissingItems);}
-        let moment=self.keepsake_moment(item).ok_or(Failure::InvalidParams)?;
-        if receiver.unique_items.len()>=16||crate::life::apothecary::pack_free(&self.content,receiver)==0 {return Err(Failure::NoRoom);}
-        let lore=held.facts.clone();
-        self.transfer_item(item,ItemOwner::Player(to));
-        for belief in lore {self.tell_fact(id,to,belief);}
-        let fresh=self.note_first(to,First::Keepsake(moment));
-        let event=self.record(Receipt::KeepsakeGiven {giver:id,recipient:to,keepsake:item,moment},location);
-        if fresh {self.warm_pair(id,to,a2_content::runtime::RelRuleName::KeepsakeGiven,event);}Ok(())
+        self.give_gift(id,a2_protocol::Gift::Keepsake {item},to)
     }
     pub(crate) fn observe_whimsy(&self,player:&Player)->WhimsyStatus {
         let journal=player.whimsy.journal.iter().map(|row|{
@@ -205,6 +193,7 @@ impl World {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::ItemOwner;
     use a2_content::{Inspiration, Way};
     use a2_protocol::{Act, Turn};
     use std::{path::Path,sync::{Arc,OnceLock}};

@@ -10,6 +10,64 @@ macro_rules! native_chronicles {
                 monster: MonsterId => value("monster", Monster, false, 0),
                 declined: i32 => second("declined", Number, false, 0),
             }
+            NamedFind("named-find", true, None) {
+                finder: PlayerId => actor("finder", Person, false, 0),
+                ingredient_kind: ItemKindId => value("ingredient_kind", ItemKind, false, 0),
+            }
+            LookAlikeTaken("look-alike-taken", true, None) {
+                finder: PlayerId => actor("finder", Person, false, 0),
+                ingredient_kind: ItemKindId => value("ingredient_kind", ItemKind, false, 0),
+            }
+            LookAlikeSpotted("look-alike-spotted", true, None) {
+                finder: PlayerId => actor("finder", Person, false, 0),
+                ingredient_kind: ItemKindId => value("ingredient_kind", ItemKind, false, 0),
+            }
+            TreatTaken("treat-taken", true, None) {
+                giver: PlayerId => actor("giver", Person, false, 0),
+                monster: MonsterId => second("monster", Monster, false, 0),
+                ingredient_kind: ItemKindId => value("ingredient_kind", ItemKind, false, 0),
+            }
+            TreatWasted("treat-wasted", true, None) {
+                giver: PlayerId => actor("giver", Person, false, 0),
+                monster: MonsterId => second("monster", Monster, false, 0),
+                ingredient_kind: ItemKindId => value("ingredient_kind", ItemKind, false, 0),
+            }
+            CreatureDrivenOff("creature-driven-off", true, None) {
+                giver: PlayerId => actor("giver", Person, false, 0),
+                monster: MonsterId => second("monster", Monster, false, 0),
+                ingredient_kind: ItemKindId => value("ingredient_kind", ItemKind, false, 0),
+            }
+            CreatureEnraged("creature-enraged", true, None) {
+                giver: PlayerId => actor("giver", Person, false, 0),
+                monster: MonsterId => second("monster", Monster, false, 0),
+                ingredient_kind: ItemKindId => value("ingredient_kind", ItemKind, false, 0),
+            }
+            Picnic("picnic", true, None) {
+                host: PlayerId => actor("host", Person, false, 0),
+                companion: PlayerId => actor("companion", Person, false, 0),
+                moment: MomentId => value("moment", Moment, false, 0),
+                food: ItemKindId => second("food", ItemKind, false, 0),
+            }
+            PicnicSpoiled("picnic-spoiled", true, None) {
+                host: PlayerId => actor("host", Person, false, 0),
+                companion: PlayerId => actor("companion", Person, false, 0),
+                moment: MomentId => value("moment", Moment, false, 0),
+                food: ItemKindId => second("food", ItemKind, false, 0),
+            }
+            GiftWelcomed("gift-welcomed", true, None) {
+                giver: PlayerId => actor("giver", Person, false, 0),
+                recipient: PlayerId => actor("recipient", Person, false, 0),
+                gift: ItemKindId => value("gift", ItemKind, false, 0),
+                keepsake: Option<ItemId> => item_optional("keepsake", Item, true, 0),
+                grade: Option<i32> => second_optional("grade", Number, true, 0),
+            }
+            GiftSlighted("gift-slighted", true, None) {
+                giver: PlayerId => actor("giver", Person, false, 0),
+                recipient: PlayerId => actor("recipient", Person, false, 0),
+                gift: ItemKindId => value("gift", ItemKind, false, 0),
+                keepsake: Option<ItemId> => item_optional("keepsake", Item, true, 0),
+                grade: Option<i32> => second_optional("grade", Number, true, 0),
+            }
             MomentFound("moment-found", true, None) {
                 finder: PlayerId => actor("finder", Person, false, 0),
                 eased: i32 => second("eased", Number, false, 0),

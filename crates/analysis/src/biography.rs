@@ -301,10 +301,30 @@ impl Context<'_> {
                     "moment-found" if personal=>"biography-moment-found",
                     "moment-shared" if event.actors.contains(&player)=>{let other=event.actors.iter().copied().find(|&id|id!=player)?;values.push(("{other}",self.player(other)));"biography-moment-shared"},
                     "moment-named" if personal=>{values.push(("{name}",self.world.moments[moment.id.index()].name.clone()?.into()));"biography-moment-named"},
-                    "keepsake-given" if event.actors.contains(&player)=>{let other=event.actors.iter().copied().find(|&id|id!=player)?;values.push(("{other}",self.player(other)));values.push(("{thing}",self.named_kind(event)));if personal {"biography-keepsake-given"}else{"biography-keepsake-received"}},
+                    "keepsake-given" if event.actors.contains(&player)=>{let other=event.actors.iter().copied().find(|&id|id!=player)?;values.push(("{other}",self.player(other)));values.push(("{thing}",self.thing(event)));if personal {"biography-keepsake-given"}else{"biography-keepsake-received"}},
                     _=>return None,
                 };
                 Some((self.point(event,template,&values),Emphasis::Recognition,if kind=="keepsake-given"||kind=="moment-shared" {Theme::Company}else{Theme::Discovery}))
+            },
+            "picnic"|"picnic-spoiled" if event.actors.contains(&player)=>{
+                let moment=self.content.moments.get(usize::try_from(event.value).ok()?)?;
+                let food=self.content.items.get(usize::try_from(event.second?).ok()?)?;
+                let other=event.actors.iter().copied().find(|&id|id!=player)?;
+                Some((self.point(event,if kind=="picnic" {"biography-picnic"}else{"biography-picnic-spoiled"},&[("{moment}",moment.title.clone().into()),("{food}",Told::naming(&food.name,Entity::Kind(food.id))),("{other}",self.player(other))]),Emphasis::Recognition,Theme::Company))
+            },
+            "gift-welcomed"|"gift-slighted" if event.actors.contains(&player)=>{
+                let other=event.actors.iter().copied().find(|&id|id!=player)?;
+                let template=match (kind,personal) {("gift-welcomed",true)=>"biography-gift-welcomed",("gift-slighted",true)=>"biography-gift-slighted",("gift-welcomed",false)=>"biography-gift-welcome-received",_=>"biography-gift-slight-received"};
+                Some((self.point(event,template,&[("{thing}",self.named_kind(event)),("{other}",self.player(other))]),Emphasis::Recognition,Theme::Company))
+            },
+            "named-find"|"look-alike-taken"|"look-alike-spotted" if personal=>{
+                let template=match kind {"named-find"=>"biography-named-find","look-alike-taken"=>"biography-look-alike-taken",_=>"biography-look-alike-spotted"};
+                Some((self.point(event,template,&[("{thing}",self.named_kind(event))]),Emphasis::Recognition,Theme::Discovery))
+            },
+            "treat-taken"|"treat-wasted"|"creature-driven-off"|"creature-enraged" if personal=>{
+                let monster=self.content.monsters.get(usize::try_from(event.second?).ok()?)?;
+                let template=match kind {"treat-taken"=>"biography-treat-taken","treat-wasted"=>"biography-treat-wasted","creature-driven-off"=>"biography-creature-driven-off",_=>"biography-creature-enraged"};
+                Some((self.point(event,template,&[("{thing}",self.named_kind(event)),("{monster}",Told::naming(&monster.name,Entity::Monster(monster.id)))]),Emphasis::Recognition,Theme::Discovery))
             },
             "way-earned"|"way-lost" if personal=>{
                 let held=self.content.traits.get(usize::try_from(event.value).ok()?)?;
@@ -1024,4 +1044,34 @@ mod tests {
         let event=&world.chronicle[0];
         assert!(history::render(&world,&content,event).contains("with a lost finger in the right hand"),"the chronicle names the injury the same way");
     }
+    #[test]
+    fn gifted_keepsake_biographies_name_the_unique_item_in_both_lives() {
+        let (content,mut world)=fixture();
+        let moment=content.moments.iter().find(|def|def.keepsake.is_some_and(|kind|kind.0!=def.id.0)).unwrap();
+        let kind=moment.keepsake.unwrap();
+        let mut item=world.items[0].clone();item.id=a2_base::ids::ItemId(u32::try_from(world.items.len()).unwrap());item.kind=kind;
+        let item_id=item.id;world.items.push(item);
+        let mut gift=recorded(&content,0,1440,"keepsake-given",&[0,1],i32::from(moment.id.0));gift.item=Some(item_id);world.chronicle=vec![gift];world.time=SimTime(2*1440);
+        let before=world.snapshot();let lives=index(&world,&content);
+        for player in [PlayerId(0),PlayerId(1)] {
+            let line=lives.lines(player).iter().find(|line|line.evidence==vec![EventId(0)]).unwrap();
+            assert!(line.text.contains(&content.items[kind.index()].name),"{}",line.text);
+            assert!(line.text.contains(&moment.title),"{}",line.text);
+        }
+        assert_eq!(world.snapshot(),before);
+    }
+
+    #[test]
+    fn named_finds_and_creature_treats_name_their_typed_subjects_without_mutation() {
+        let (content,world)=fixture();let thing=content.items.iter().find(|item|item.name=="Peeled Chestnut").unwrap();let monster=&content.monsters[0];
+        for kind in ["named-find","look-alike-taken","look-alike-spotted","treat-taken","treat-wasted","creature-driven-off","creature-enraged"] {
+            let mut world=world.clone();let mut event=recorded(&content,0,1440,kind,&[0],i32::from(thing.id.0));
+            let creature=kind.starts_with("treat-")||kind.starts_with("creature-");if creature {event.second=Some(i32::from(monster.id.0));}
+            world.chronicle=vec![event];world.time=SimTime(2*1440);let before=world.snapshot();let lives=index(&world,&content);
+            let line=lives.lines(PlayerId(0)).iter().find(|line|line.evidence==vec![EventId(0)]).unwrap();
+            assert!(line.text.contains(&thing.name),"{}",line.text);if creature {assert!(line.text.contains(&monster.name),"{}",line.text);}
+            assert_eq!(world.snapshot(),before);
+        }
+    }
+
 }
