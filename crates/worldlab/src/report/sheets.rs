@@ -506,16 +506,16 @@ impl<'a> Ctx<'a> {
         if let Some(remedy)=saved.content.remedy(id) {
             let (rules,places)=(&saved.content.apothecary,&saved.content.household.places);
             facts=facts.add("Kind",remedy.kind.name().replace('-'," "));
-            if remedy.potency!=1000 {facts=facts.add("Potency",format!("{}% of what a plain one of its kind does",remedy.potency/10));}
+            if remedy.potency!=1000 {facts=facts.add("Potency",format!("{}% of the usual for its kind",remedy.potency/10));}
             let mut outside=Vec::new();
-            if remedy.heals>0 {outside.push(format!("gives back {} {}",remedy.heals,self.mention_as(Word::Health,"HP")));}
-            if remedy.eases>0 {outside.push(format!("takes {} off what is on the nerves",remedy.eases));}
-            if let Some(condition)=remedy.condition {let def=&saved.content.conditions[condition.index()];outside.push(format!("leaves its user {} for {} minutes",def.title.to_lowercase(),def.lasts_minutes));}
-            if remedy.kind==a2_content::RemedyKind::Poultice {outside.push("sets one wound nobody has set, as a healer would".to_owned());}
-            if remedy.kind.sickens() && let Some(sick)=rules.draught_sick {outside.push(format!("leaves its user draught-sick for {} minutes, while another gives back {}% of this",saved.content.conditions[sick.index()].lasts_minutes,rules.sick_share/10));}
-            facts=facts.add("Outside a fight",if outside.is_empty() {"nothing: it is only for a fight".to_owned()} else {outside.join("; ")});
-            facts=facts.add("Grade",format!("each grade above or below plain is worth {}% of what a plain one does, in a fight and out of one",rules.per_grade/10));
-            facts=facts.add("Carried",format!("{} of one kind and grade to a place of the pack{}",places.remedy,if remedy.kind.fought_with() {format!("; one place of the belt's {} reaches that many in a fight",rules.belt_places)} else {"; it has no place on a belt".to_owned()}));
+            if remedy.heals>0 {outside.push(format!("+{} {}",remedy.heals,self.mention_as(Word::Health,"HP")));}
+            if remedy.eases>0 {outside.push(format!("-{} stress",remedy.eases));}
+            if let Some(condition)=remedy.condition {let def=&saved.content.conditions[condition.index()];outside.push(format!("{} for {} minutes",def.title.to_lowercase(),def.lasts_minutes));}
+            if remedy.kind==a2_content::RemedyKind::Poultice {outside.push("sets one unset wound, as a healer would".to_owned());}
+            if remedy.kind.sickens() && let Some(sick)=rules.draught_sick {outside.push(format!("draught-sick for {} minutes, when another draught restores only {}%",saved.content.conditions[sick.index()].lasts_minutes,rules.sick_share/10));}
+            facts=facts.add("Outside a fight",if outside.is_empty() {"no effect".to_owned()} else {outside.join("; ")});
+            facts=facts.add("Per grade",format!("±{}% effect for each grade above or below plain",rules.per_grade/10));
+            facts=facts.add("Carried",format!("{} per pack place{}",places.remedy,if remedy.kind.fought_with() {format!("; {} per belt place in a fight, of {} places",places.remedy,rules.belt_places)} else {"; not on a belt".to_owned()}));
         }
         if let Some(instance) = instance {
             let held=&saved.world.items[instance.index()];
@@ -524,7 +524,12 @@ impl<'a> Ctx<'a> {
         }
         // What the piece is once a fight begins: the rules know it by another definition.
         if let Some(equipment)=links.equipment.get(id.index()).copied().flatten() {facts=facts.add("In a fight",self.mention(Rule::Equipment(equipment)));}
-        if let Some(draught)=links.consumables.get(id.index()).copied().flatten() {facts=facts.add("In a fight",self.mention(Term::Consumable(draught)));}
+        if let Some(draught)=links.consumables.get(id.index()).copied().flatten() {
+            // What it does when used, said here so the reader need not open the fight's own entry.
+            let used=&saved.battle.abilities[saved.battle.items[draught.index()].ability.index()];
+            let does=self.prose(&self.effects(&used.effects));
+            facts=facts.add("In a fight",if does.is_empty() {self.mention(Term::Consumable(draught))} else {format!("{does} ({})",self.mention(Term::Consumable(draught)))});
+        }
         if let Some(made)=links.prosthetics.get(id.index()).copied().flatten() {facts=facts.add("In a fight",self.mention(Rule::Prosthetic(made)));}
         let col=self.mention(Word::Col);
         if item.buy_price>0 {facts=facts.add(self.mention_as(Word::Vendor,"Vendor"),format!("Buys at {} · sells at {} {col}",item.buy_price,item.sell_price));}

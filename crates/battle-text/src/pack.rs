@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::storylet::Storylet;
 
-pub const NARRATION_FORMAT: u32 = 10;
+pub const NARRATION_FORMAT: u32 = 11;
 pub const NARRATION_MAGIC: [u8; 4] = *b"A2BN";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -135,7 +135,6 @@ pub enum Ending {
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Phrase {
-    pub note: Option<String>,
     pub key: KeyId,
     pub when: Vec<Cond>,
     pub texts: Vec<Template>,
@@ -274,7 +273,7 @@ pub enum TermKind {
 /// called by its key with the hyphens read as spaces.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Term {
-    /// One sentence explaining what the mechanic did, shown once per fight.
+    /// One short sentence saying what the thing is, for a reader who has never met it.
     pub note: Option<String>,
     pub kind: TermKind,
     pub id: u16,

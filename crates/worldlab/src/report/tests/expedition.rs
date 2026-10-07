@@ -196,14 +196,14 @@ fn the_codex_states_each_kind_of_trap_with_its_numbers_and_its_wound_is_one_the_
     assert_eq!(saved.world.links.trap_wounds.iter().map(|wound|wound.is_some()).collect::<Vec<_>>(),[true,true,false,false,false,false,false,false]);
     let entry=|kind|plain(&sheet(&ctx,Ref::Term(crate::report::codex::Term::Trap(kind))));
     let dart=entry(a2_content::TrapKind::Dart);
-    for said in ["Dart trap","plus 300 when walking through or 700 when searching the place, less the trap's difficulty, as odds in a thousand","a trap anyone there holds to be set is found",
-        "of 350 or more, for 72 hours","noticed while walking, it is gone round","takes 9% of the most hit points of whoever springs it","leaves a puncture in the left arm, open until it is dressed","Kobold Warrens (difficulty 350)"] {
+    for said in ["Dart trap","+ 300 walking or 700 searching, less the trap's difficulty, per thousand","Certain if anyone present believes it is set",
+        "350+, for 72 hours","noticed while walking, it is walked round","-9% of maximum health","puncture in the left arm, open until dressed","Kobold Warrens (difficulty 350)"] {
         assert!(dart.contains(said),"{said}: {dart}");
     }
     let pit=entry(a2_content::TrapKind::Pit);
-    assert!(pit.contains("by nobody: one that is noticed is gone round")&&pit.contains("adds 12% to their fatigue"),"{pit}");
+    assert!(pit.contains("never; once noticed it is walked round")&&pit.contains("+12% fatigue"),"{pit}");
     let alarm=entry(a2_content::TrapKind::Alarm);
-    assert!(alarm.contains("brings 1 more group of the place's creatures down on everyone there"),"{alarm}");
+    assert!(alarm.contains("1 more group of the place's creatures attacks"),"{alarm}");
     let gas=entry(a2_content::TrapKind::Gas);
-    assert!(gas.contains("leaves them Gas-sick for 6 hours"),"{gas}");
+    assert!(gas.contains("Gas-sick for 6 hours"),"{gas}");
 }

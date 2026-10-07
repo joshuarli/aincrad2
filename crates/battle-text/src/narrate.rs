@@ -1024,10 +1024,10 @@ mod summary_tests {
         let words=|pieces|Template {pieces};
         let person=|role|Piece::Hole(Hole::Person(role,Form::Name));
         let text=NarrationPack {beat_threshold:400,line_threshold:100,summary_limit:2,keys:vec!["script-event".into(),"deed".into(),"battle-ended".into()],phrases:vec![
-            Phrase {note:None,key:KeyId(0),when:Vec::new(),texts:vec![words(vec![Piece::Text("Exchange ".into()),Piece::Hole(Hole::Count),Piece::Text(" landed.".into())])]},
-            Phrase {note:None,key:KeyId(1),when:vec![Cond::Deed(Deed::TellingBlow)],texts:vec![words(vec![person(Role::Actor),Piece::Text(" put heart into the others.".into())])]},
-            Phrase {note:None,key:KeyId(1),when:vec![Cond::Deed(Deed::TellingBlow),Cond::CountAtLeast(2)],texts:vec![words(vec![Piece::Hole(Hole::Count),Piece::Text(" of ".into()),person(Role::Actor),Piece::Text("'s blows put heart into the others.".into())])]},
-            Phrase {note:None,key:KeyId(2),when:Vec::new(),texts:vec![words(vec![Piece::Text("The fight ended.".into())])]},
+            Phrase {key:KeyId(0),when:Vec::new(),texts:vec![words(vec![Piece::Text("Exchange ".into()),Piece::Hole(Hole::Count),Piece::Text(" landed.".into())])]},
+            Phrase {key:KeyId(1),when:vec![Cond::Deed(Deed::TellingBlow)],texts:vec![words(vec![person(Role::Actor),Piece::Text(" put heart into the others.".into())])]},
+            Phrase {key:KeyId(1),when:vec![Cond::Deed(Deed::TellingBlow),Cond::CountAtLeast(2)],texts:vec![words(vec![Piece::Hole(Hole::Count),Piece::Text(" of ".into()),person(Role::Actor),Piece::Text("'s blows put heart into the others.".into())])]},
+            Phrase {key:KeyId(2),when:Vec::new(),texts:vec![words(vec![Piece::Text("The fight ended.".into())])]},
         ],..NarrationPack::default()};
         let mut log=Log::default();
         let mut beats=Vec::new();

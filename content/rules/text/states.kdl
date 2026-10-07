@@ -146,7 +146,7 @@ phrase "gauge-changed" when="ability=rouse" {
 phrase "gauge-changed" when="ability=rally" {
     text "{actor} stood a little straighter; {actor.their} {gauge} went from {from} to {to}."
 }
-phrase "morale-state-changed" note="A heartened fighter holds on longer; an exultant one presses harder and lets their guard slip." {
+phrase "morale-state-changed" {
     text "{actor}'s morale became {morale}."
 }
 phrase "moved" {
@@ -213,16 +213,16 @@ phrase "script-event" when="finisher=true killed=true" {
     text "Something that was no part of the fight reached in and took {actor}."
 }
 
-phrase "opening" note="Who saw whom first set their distance and how soon each could act." {
+phrase "opening" {
     text "They met, and the distance between them became the first question."
 }
 phrase "first-move" {
     text "{actor} brought {actor.their} weapon to hand."
 }
-phrase "deed" note="First blood lifts its doer; other deeds lift those who saw them, especially when their side was losing." {
+phrase "deed" {
     text "{actor}'s deed changed how the watching fighters held themselves."
 }
-phrase "tide-changed" note="The tide follows witnessed deeds and settles toward even between them." {
+phrase "tide-changed" {
     text "The fight swung, and those still standing felt it."
 }
 
@@ -258,7 +258,7 @@ phrase "deed" when="deed=unknown-phase" {
     text "{actor} had not expected this, and their nerve wavered."
 }
 
-phrase "second-wind" note="Once in a fight, taking heart gives a winded fighter some breath back." {
+phrase "second-wind" {
     text "{actor} found a second wind."
 }
 

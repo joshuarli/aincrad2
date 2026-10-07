@@ -231,23 +231,7 @@ mod damage_tier_tests {
     }
 }
 
-fn mechanic_notes(reading:&Reading<'_>,sentence:&Sentence,viewpoint:Viewpoint,seen:&mut BTreeSet<String>)->String {
-    let source=reading.source;let mut out=String::new();
-    for event in sentence.evidence.iter().filter_map(|id|source.log.get(*id)) {
-        let note=match event.kind {
-            EventKind::GaugeChanged {actor,gauge,..}=>{
-                if matches!(viewpoint,Viewpoint::Participant(who) if who!=actor) {continue;}
-                source.text.term(TermKind::Gauge,u16::from(gauge.0)).and_then(|term|term.note.as_deref())
-            },
-            EventKind::StatusApplied {status,..}=>source.text.term(TermKind::Status,status.0).and_then(|term|term.note.as_deref()),
-            _=>source.text.key(event.kind.key()).and_then(|key|source.text.phrases.iter().find(|phrase|phrase.key==key&&phrase.note.is_some())).and_then(|phrase|phrase.note.as_deref()),
-        };
-        if let Some(note)=note&&seen.insert(note.to_owned()) {write!(out,"<small class=\"mechanic-note\">↳ {}</small>",escape(note)).expect("string write");}
-    }
-    out
-}
-
-/// Only the largest three changes accompany a sentence; the complete ledger retains the rest.
+/// Only the largest three changes accompany a sentence; the rest are counted, not listed.
 fn chips(reading:&Reading<'_>,sentence:&Sentence,viewpoint:Viewpoint,links:&dyn Links)->String {
     let source=reading.source;
     let mut changes:Vec<_>=sentence.evidence.iter().filter_map(|id|source.log.get(*id)).filter_map(|event|match event.kind {
@@ -257,19 +241,29 @@ fn chips(reading:&Reading<'_>,sentence:&Sentence,viewpoint:Viewpoint,links:&dyn 
     let mut out=String::new();
     for (event,actor,gauge,from,to) in changes.iter().take(3) {
         let name=naming::term(source,TermKind::Gauge,u16::from(gauge.0),&source.pack.gauges[gauge.index()].name);
-        write!(out,"<details class=\"gauge-chip\" data-cause=\"{}\"><summary>{}: {} {:+}</summary><p>{from} → {to}, at moment {}.</p></details>",event.cause.map_or(String::new(),|id|id.0.to_string()),name_of(source,*actor,links),links.link(Mention::Gauge(*gauge),&name),to-from,event.tick).expect("string write");
+        write!(out,"<span class=\"gauge-chip\" data-cause=\"{}\">{}: {} {:+}</span>",event.cause.map_or(String::new(),|id|id.0.to_string()),name_of(source,*actor,links),links.link(Mention::Gauge(*gauge),&name),to-from).expect("string write");
     }
     if changes.len()>3 {write!(out,"<span class=\"more-changes\">+{} more changes</span>",changes.len()-3).expect("string write");}
-    let tide=sentence.evidence.iter().filter_map(|id|source.log.get(*id)).find_map(|event|match event.kind {EventKind::TideChanged {from,to,..}=>Some((from,to)),_=>None});
-    if let Some((from,to))=tide {write!(out,"<span class=\"tide-chip\">{} {} → {}</span>",if from*to<0 {"◆"} else {"Tide"},a2_battle::tempo::TideBand::read(from,&source.pack.rules).words(),a2_battle::tempo::TideBand::read(to,&source.pack.rules).words()).expect("string write");}
+    // The tide is worth a chip only when it leaves one band for another; movement within a band reads as no change.
+    let band=|tide|a2_battle::tempo::TideBand::read(tide,&source.pack.rules);
+    let tide=sentence.evidence.iter().filter_map(|id|source.log.get(*id)).find_map(|event|match event.kind {EventKind::TideChanged {from,to,..} if band(from)!=band(to)=>Some((from,to)),_=>None});
+    if let Some((from,to))=tide {write!(out,"<span class=\"tide-chip\">{} {} → {}</span>",if from*to<0 {"◆"} else {"Tide"},band(from).words(),band(to).words()).expect("string write");}
     out
+}
+
+/// A sentence that says only that a gauge moved is bookkeeping, and the sheet leaves it untold.
+fn only_gauges(source: Source<'_>, sentence: &Sentence) -> bool {
+    // An interpretation is a turn in the telling even when gauge changes are all its evidence.
+    sentence.storylet.is_none()
+        && sentence.evidence.first().and_then(|id| source.log.get(*id)).is_some_and(|event| matches!(event.kind, EventKind::GaugeChanged { .. }))
+        && sentence.evidence.iter().filter_map(|id| source.log.get(*id)).all(|event| matches!(event.kind, EventKind::GaugeChanged { .. }))
 }
 
 /// A sentence as a step: the sentence and nothing after it, expandable in place when it
 /// has a calculation behind it. A sentence that tells several blows, whether one move
 /// reaching several targets or a series of attacks, opens each calculation under whoever
 /// that blow targeted.
-fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, tick_gap: u32, viewpoint:Viewpoint, notes:&str, links: &dyn Links, calc_links: &dyn Links) -> String {
+fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, tick_gap: u32, viewpoint:Viewpoint, links: &dyn Links, calc_links: &dyn Links) -> String {
     let source = reading.source;
     let tick = reading.beats[sentence.beat as usize].span.0;
     let spacing = tick_spacing_attribute(tick_gap);
@@ -281,16 +275,12 @@ fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, tick_ga
         Some(EventKind::PartSevered { .. }) => "maim",
         Some(EventKind::ItemDropped { .. }) => "drop",
         Some(EventKind::BattleStarted | EventKind::BattleEnded { .. }) => "frame",
-        // A sentence that says only that a gauge moved is bookkeeping: a reader may leave it out.
-        Some(EventKind::GaugeChanged { .. }) if sentence.evidence.iter().filter_map(|id| source.log.get(*id)).all(|event| matches!(event.kind, EventKind::GaugeChanged { .. })) => "gauge",
         _ => "turn",
     };
-    // Such a sentence has already said its change; a chip beside it would say it again.
-    let beside = if kind == "gauge" { String::new() } else { chips(reading,sentence,viewpoint,links) };
-    // The sentence ends its own block. What changed beside it, and a note on a mechanic's first
-    // appearance, follow the block and do not trail the sentence.
+    let beside = chips(reading,sentence,viewpoint,links);
+    // The sentence ends its own block. What changed beside it follows the block and does not trail the sentence.
     let line = format!("<span class=\"line\">{}</span>", sentence.html(&Figures { links, amounts: &accounts.damage_values, counted: true }));
-    let after = format!("{}{notes}", if beside.is_empty() { String::new() } else { format!("<div class=\"step-ledger\">{beside}</div>") });
+    let after = if beside.is_empty() { String::new() } else { format!("<div class=\"step-ledger\">{beside}</div>") };
     let blows: Vec<(ActorId, Vec<Line>)> = if kind == "strike" && source.trace.is_some() {
         sentence.evidence.iter().filter_map(|id| source.log.get(*id)).filter_map(|event| match event.kind { EventKind::AttackResolved { target, .. } => Some((target, explain::explain(source, event.id))), _ => None }).collect()
     } else { Vec::new() };
@@ -321,8 +311,7 @@ pub fn sheet_deferred(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn D
     render_sheet(reading, viewpoint, links, &deferred)
 }
 
-/// How each fighter's nerve ran, then every gauge change behind a disclosure. Gauge entries
-/// retain their causal parent, including costs and changes between blows.
+/// How each fighter's nerve ran and the stress the fight put on them.
 fn ledger(reading: &Reading<'_>, viewpoint:Viewpoint, links: &dyn Links) -> String {
     let source=reading.source;let mut out=String::from("<section class=\"fight-ledger\"><h4>Nerve and effort</h4>");
     let opened=source.opening();
@@ -342,16 +331,6 @@ fn ledger(reading: &Reading<'_>, viewpoint:Viewpoint, links: &dyn Links) -> Stri
         }
         out.push_str("</ul>");
     }
-    let mut changes=String::new();let mut count=0;
-    for event in &source.log.events {
-        if let EventKind::GaugeChanged {actor,gauge,from,to}=event.kind {
-            if matches!(viewpoint,Viewpoint::Participant(who) if who!=actor) {continue;}
-            let label=naming::term(source,TermKind::Gauge,u16::from(gauge.0),&source.pack.gauges[gauge.index()].name);
-            let delta=to-from;count+=1;
-            write!(changes,"<li data-event=\"{}\" data-cause=\"{}\" data-tick=\"{}\">{} <span class=\"gauge-chip\">{} {:+} ({from} → {to})</span></li>",event.id.0,event.cause.map_or(String::new(),|id|id.0.to_string()),event.tick,name_of(source,actor,links),escape(&label),delta).expect("string write");
-        }
-    }
-    if count>0 {write!(out,"<details class=\"fight-notes\"><summary>All {count} gauge changes</summary><ol>{changes}</ol></details>").expect("string write");}
     out.push_str("</section>");out
 }
 
@@ -397,18 +376,16 @@ fn render_sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, 
     out.push_str("<div class=\"tiers\" role=\"tablist\"><button type=\"button\" data-tier=\"summary\" aria-selected=\"false\">Summary</button><button type=\"button\" data-tier=\"full\" aria-selected=\"true\">Blow by blow</button></div>");
     write!(out, "<section class=\"tier\" data-tier-panel=\"summary\" hidden><p>{}</p></section>", summary.html(&quoted)).expect("string write");
     out.push_str("<section class=\"tier\" data-tier-panel=\"full\">");
-    // The telling opens on what was done; the small movements of breath, blood and nerve between are a tick away.
-    out.push_str("<label class=\"show-gauges\"><input type=\"checkbox\"> Also tell every change of breath, blood and nerve</label>");
     out.push_str("<ol class=\"steps\">");
     let mut last_tick: Option<u32> = None;
-    let mut noted=BTreeSet::new();
     for (index, sentence) in full.sentences.iter().enumerate() {
-        let span = reading.beats[sentence.beat as usize].span;
-        let tick = span.0;
-        let tick_gap = last_tick.map_or(0, |last| tick.saturating_sub(last));
-        last_tick = Some(last_tick.map_or(span.1, |last| last.max(span.1)));
-        let notes=mechanic_notes(reading,sentence,viewpoint,&mut noted);
-        out.push_str(&step(reading, sentence, &accounts, tick_gap, viewpoint, &notes, links, calc_links));
+        if !only_gauges(reading.source, sentence) {
+            let span = reading.beats[sentence.beat as usize].span;
+            let tick = span.0;
+            let tick_gap = last_tick.map_or(0, |last| tick.saturating_sub(last));
+            last_tick = Some(last_tick.map_or(span.1, |last| last.max(span.1)));
+            out.push_str(&step(reading, sentence, &accounts, tick_gap, viewpoint, links, calc_links));
+        }
         for unsaid in &accounts.between[index] {
             let tick_gap = last_tick.map_or(0, |last| unsaid.first_tick.saturating_sub(last));
             out.push_str(&between_blows(reading.source, unsaid, tick_gap, links));

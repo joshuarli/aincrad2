@@ -1153,30 +1153,18 @@ main > section > p + p { margin-top: var(--space-4); }
 
 /* What changed beside a step sits to its right; a note on a mechanic runs under both. */
 .steps > li:has(> .step-ledger) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); align-items: start; }
-.steps > li > .mechanic-note { grid-column: 1 / -1; margin: 0 var(--space-2) var(--space-2); }
 .step-ledger { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem; max-width: 26rem; padding-top: var(--space-2); font-size: .8em; }
 .more-changes, .tide-chip { align-self: center; color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); white-space: nowrap; }
-/* The telling leaves out sentences that only say a gauge moved until the reader asks for them. */
-.steps > li:has(> .beat[data-kind="gauge"]) { display: none; }
-.battle-sheet:has(.show-gauges input:checked) .steps > li:has(> .beat[data-kind="gauge"]) { display: block; }
-.beat[data-kind="gauge"] .line { color: var(--text-muted); font-size: var(--text-xs); }
-.show-gauges { display: flex; align-items: center; gap: var(--space-2); width: fit-content; color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); cursor: pointer; }
-.opening > details > summary, .fight-notes > summary { width: fit-content; color: var(--text-muted); font: 600 var(--text-sm) / 1.5 var(--font-sans); cursor: pointer; }
+.opening > details > summary { width: fit-content; color: var(--text-muted); font: 600 var(--text-sm) / 1.5 var(--font-sans); cursor: pointer; }
 .opening > details > summary::first-letter { text-transform: uppercase; }
-.opening dl, .opening ol, .fight-notes ol { margin-top: var(--space-2); color: var(--text-muted); font: var(--text-xs) / 1.6 var(--font-sans); }
+.opening dl, .opening ol { margin-top: var(--space-2); color: var(--text-muted); font: var(--text-xs) / 1.6 var(--font-sans); }
 .opening dt { font-weight: 600; }
 .opening ol { padding-left: 1.4em; }
-.fight-notes ol { columns: 18rem 3; column-gap: var(--space-5); padding-left: 2.4em; }
-.fight-notes .gauge-chip { margin: 0; padding: 0 var(--space-1); border: 0; background: none; }
 .fight-ledger h4, .opening h4 { margin: 0 0 var(--space-2); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
 /* A fight's charts keep the size they were drawn for however wide the sheet is. */
 .tide-course svg { max-width: 46rem; }
 /* The small changes beside a blow use the same quiet, expandable treatment as its calculation. */
 .gauge-chip { display: inline-block; margin: var(--space-1) var(--space-1) 0 0; padding: var(--space-1) var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-1); background: var(--sunken); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); font-variant-numeric: tabular-nums; vertical-align: top; }
-.gauge-chip > summary { cursor: pointer; }
-.gauge-chip[open] { display: block; }
-.gauge-chip > p { padding-top: var(--space-2); color: var(--text); }
-.mechanic-note { display: block; margin-top: var(--space-2); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); }
 .nerve-pips { white-space: nowrap; letter-spacing: .12em; color: var(--line-strong); }
 .nerve-pip[data-active="true"] { color: var(--text); }
 .battle-sheet ul.nerve-course { list-style: none; padding: 0; color: var(--text-muted); font: var(--text-xs) / 1.6 var(--font-sans); }

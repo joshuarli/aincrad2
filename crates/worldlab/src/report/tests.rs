@@ -961,12 +961,12 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     // A status the fight put on someone and the telling names.
     let (status,key)=outcome.log.events.iter().find_map(|event|match event.kind {EventKind::StatusApplied {status,..}=>mentioned(Term::Rule(Rule::Status(status))).map(|key|(status,key)),_=>None}).expect("the log names a status");
     let (def,text)=(&pack.statuses[status.index()],entry_text(&library,&key));
-    if def.duration>0 {assert!(text.contains(&format!("Lasts {} tick",def.duration)),"how long {} lasts: {text}",def.name);}
+    if def.duration>0 {assert!(text.contains(&format!("<dt>Duration</dt><dd>{} tick",def.duration)),"how long {} lasts: {text}",def.name);}
     for modifier in &def.modifiers {
         let amount=match modifier.kind {ModKind::Flat=>format!(" {:+}",modifier.amount),ModKind::Stage=>format!(" {:+} stage",modifier.amount),ModKind::Permille=>format!(" {}",scales::signed_percent(i64::from(modifier.amount)))};
-        assert!(text.contains(&format!("{}{amount}",pack.stats[modifier.stat.index()].name.replace('-'," "))),"what {} changes: {text}",def.name);
+        assert!(text.to_lowercase().contains(&format!("{}{amount}",pack.stats[modifier.stat.index()].name.replace('-'," "))),"what {} changes: {text}",def.name);
     }
-    if !def.periodic.is_empty() {assert!(text.contains(&format!("Every {} tick",def.interval)),"{text}");}
+    if !def.periodic.is_empty() {assert!(text.to_lowercase().contains(&format!("every {} tick",def.interval)),"{text}");}
     assert!(text.contains("<dt>Caused by</dt>"),"what causes {}: {text}",def.name);
     // Authored prose often tells a status in other words; those words are then its link, and nothing is hung beside the sentence.
     assert!(!full.contains("class=\"tag"),"no step carries a tag after its sentence");
@@ -978,27 +978,27 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     // A wound a blow left.
     let (wound,key)=outcome.log.events.iter().find_map(|event|match event.kind {EventKind::WoundCreated {kind,..}=>mentioned(Term::Rule(Rule::Wound(kind))).map(|key|(kind,key)),_=>None}).expect("the log names a wound");
     let (def,text)=(&pack.wounds[wound.index()],entry_text(&library,&key));
-    assert!(text.contains(&format!("A severity {} wound",def.severity))&&text.contains(&format!("{}–{} deep",scales::percent(i64::from(def.depth_min)).trim_end_matches('%'),scales::percent(i64::from(def.depth_max)))),"{text}");
-    if !def.permanent {assert!(text.contains(&format!("Mends in {} day",def.heal_days)),"{text}");}
-    if def.bleed>0 {assert!(text.contains(&format!("leeds {} blood",def.bleed)),"{text}");}
+    assert!(text.contains(&format!("Severity {} wound",def.severity))&&text.contains(&format!("{}–{} deep",scales::percent(i64::from(def.depth_min)).trim_end_matches('%'),scales::percent(i64::from(def.depth_max)))),"{text}");
+    if !def.permanent {assert!(text.contains(&format!("<dt>Heals in</dt><dd>{} day",def.heal_days)),"{text}");}
+    if def.bleed>0 {assert!(text.contains(&format!("<dt>Bleeds</dt><dd>{} blood",def.bleed)),"{text}");}
     // A technique someone struck with.
     let (ability,key)=outcome.log.events.iter().find_map(|event|match event.kind {EventKind::AttackResolved {ability,..} if !pack.abilities[ability.index()].telegraph.is_empty()=>mentioned(Term::Rule(Rule::Ability(ability))).map(|key|(ability,key)),_=>None}).expect("the log names a technique with a tell");
     let (def,text)=(&pack.abilities[ability.index()],entry_text(&library,&key));
     // Wherever it is named and on its own sheet, a technique says where it stands.
     let standing=format!(" data-standing=\"{}\"",saved.text.standing(pack,ability).name());
     assert!(full.contains(&format!("<a data-term=\"{key}\"{standing}>"))&&sheet_in(&library,&key).contains(&standing)&&text.contains("<dt>Standing</dt>"),"{key} carries its standing: {text}");
-    assert!(text.contains(&format!("{} tick",def.startup))&&text.contains(&format!("{} tick",def.recovery)),"its timings: {text}");
+    assert!(text.contains(&format!("{} tick",def.startup))&&text.contains(&format!("{} recovery",def.recovery)),"its timings: {text}");
     for (gauge,cost) in &def.costs {assert!(text.contains(&format!("{cost} {}",pack.gauges[gauge.index()].name.replace('-'," "))),"what it costs: {text}");}
-    for tell in &def.telegraph {assert!(text.contains(&format!("at tick {}: {}",tell.at,pack.cues[tell.cue.index()].name.replace('-'," "))),"what it looks like: {text}");}
+    for tell in &def.telegraph {assert!(text.contains(&format!("tick {}: {}",tell.at,pack.cues[tell.cue.index()].name.replace('-'," "))),"what it looks like: {text}");}
     // A gauge: every blow that lands is told in vitality.
     let key=mentioned(Term::Rule(Rule::Gauge(pack.core.vitality))).expect("the log names vitality");
     assert!(calculations.contains(&format!("data-term=\"{key}\"")),"the calculation's own words are terms");
     let (def,text)=(&pack.gauges[pack.core.vitality.index()],entry_text(&library,&key));
     assert!(text.contains(&format!("in {} coarse bands",pack.rules.health_bands)),"{text}");
-    if let Some(stat)=def.max_stat {assert!(text.contains(&format!("Its maximum is {}",pack.stats[stat.index()].name.replace('-'," "))),"{text}");}
+    if let Some(stat)=def.max_stat {assert!(text.contains(&format!("<dt>Maximum</dt><dd>{}",pack.stats[stat.index()].name.replace('-'," "))),"{text}");}
     // A notion of the engine with this pack's numbers, from the calculation.
     let key=mentioned(Term::Rule(Rule::Concept(a2_battle_text::Concept::Margin))).expect("a blow has a margin");
-    assert!(entry_text(&library,&key).contains(&format!("from {} it is precise",pack.rules.crit_margin)));
+    assert!(entry_text(&library,&key).contains(&format!("{} or more: precise",pack.rules.crit_margin)));
     // An item and a creature the fight names are previewed from their one entry as well.
     let guard=Ref::Monster(saved.content.bosses[0].sentinel).key();
     assert!(full.contains(&format!("data-ref=\"{guard}\"")),"the guard is named in the blow by blow");
@@ -1093,7 +1093,8 @@ fn the_codex_explains_everything_the_packs_define_and_every_word_of_its_own() {
     for key in &keys {
         let text=entry_text(&library,key);
         assert!(!text.contains('{')&&!text.contains("  ")&&!sheet_in(&library,key).contains("data-title=\"\""),"{key}: {text}");
-        assert!(tooltip(&library,key).len()>=20,"{key} says what it is: {}",tooltip(&library,key));
+        // A lede is a short line by design; only an empty or one-word one says nothing.
+        assert!(tooltip(&library,key).len()>=6,"{key} says what it is: {}",tooltip(&library,key));
         // A rule's coefficient is a percentage or a multiple, and a line on a scale is the scale's word.
         assert!(!text.contains('‰')&&!text.to_lowercase().contains("permille"),"{key} counts in thousandths at the reader: {text}");
     }
@@ -1149,7 +1150,7 @@ fn a_life_story_explains_the_wound_and_the_part_of_an_injury_it_tells() {
     let (wound_key,part_key)=(Ref::Term(Term::Rule(Rule::Wound(a2_battle::WoundId(wound as u8)))).key(),Ref::Term(Term::Rule(Rule::Part {body,part:a2_battle::PartId(part)})).key());
     assert!(story.contains(&format!("data-term=\"{wound_key}\""))&&story.contains(&format!("data-term=\"{part_key}\"")),"the injury's wound and part are terms in the life: {story}");
     assert_eq!(unlinked(story).matches(&a2_analysis::fights::injury_text(&saved.world,saved.world.chronicle[hurt.index()].value)).count(),1,"and it reads as it always did: {story}");
-    assert!(entry_text(&library,&wound_key).contains("Never mends"));
+    assert!(entry_text(&library,&wound_key).contains("<dt>Heals in</dt><dd>never"));
 }
 
 /// What a sheet's markup says outside its links and outside what a telling quotes: the words
@@ -1359,7 +1360,7 @@ fn a_condition_is_explained_from_its_definition_and_shown_on_whoever_enters_a_fi
     }
     // The entry says what the definition says: its line, how long, what it changes and what it becomes.
     let text=entry_text(&library,&condition_key);
-    assert!(text.contains(&condition.describe)&&text.contains(&format!("Lasts {}",scales::duration(u32::from(condition.lasts_minutes)))),"{text}");
+    assert!(text.contains(&condition.describe)&&text.contains(&format!("<dt>Duration</dt><dd>{}",scales::duration(u32::from(condition.lasts_minutes)))),"{text}");
     if let Some(told)=&condition.in_a_fight {assert!(text.contains(told.as_str()),"{text}");}
     assert!(sheet_in(&library,&condition_key).contains(&format!("data-term=\"{status_key}\"")),"the status it enters a fight as is linked");
     if let Some(slot)=condition.slot {assert!(text.contains(&format!("<dt>Slot</dt><dd>{}",slot.name())),"{text}");}
@@ -1381,10 +1382,10 @@ fn what_a_condition_changes_is_said_in_words() {
     let ctx=context(&saved);ctx.mention(Term::Condition(id));
     let library=ctx.library();
     let text=entry_text(&library,&Ref::Term(Term::Condition(id)).key());
-    let changes=text.split("<dt>While it lasts</dt><dd>").nth(1).expect("its changes are a row").split("</dd>").next().unwrap();
+    let changes=text.split("<dt>Effect</dt><dd>").nth(1).expect("its changes are a row").split("</dd>").next().unwrap();
     let habit=&saved.content.habits[0].title;let skill=saved.content.skills[skill.index()].name.replace('-'," ");
     assert_eq!(changes,format!("tires 1.5% slower per grade; wounds mend 12.5% faster; takes 4% more stress from going unfed; works 10% slower at {skill}; {habit} takes hold 50% faster; nerve is shaken 5 points of stress later per grade; +1 will in a fight per grade; needs 1 point less comfort; persuades 20% better"));
-    assert!(text.contains("Lasts 1 h 30 min, held at a grade from I to V."),"{text}");
+    assert!(text.contains("<dt>Duration</dt><dd>1 h 30 min</dd>")&&text.contains("<dt>Grades</dt><dd>I to V</dd>"),"{text}");
 }
 #[test]
 fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_that_is_right_for_it() {
@@ -1418,41 +1419,41 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
     let (eyebrow,text)=entry(Term::Trait(bold.id));
     assert!(eyebrow=="Temperament"&&text.contains("data-title=\"Courage\"")&&text.contains(&bold.describe),"{text}");
     assert_eq!((row(&text,"Toward one end"),row(&text,"Toward the other")),(Some("I Wary · II Cautious · III Timid · IV Fearful · V Craven".into()),Some("I Bold · II Brave · III Daring · IV Fearless · V Audacious".into())));
-    assert!(row(&text,"Moved by").is_some()&&row(&text,"Costs").is_none()&&row(&text,"Held by").is_none(),"an axis drifts and has no price: {text}");
+    assert!(row(&text,"Moved by").is_some()&&row(&text,"Points cost").is_none()&&row(&text,"Held by").is_none(),"an axis drifts and has no price: {text}");
     let (eyebrow,text)=entry(Term::Trait(hardy.id));
     assert!(eyebrow=="Gift"&&text.contains(&hardy.describe),"{text}");
     // What is true of every gift, and of every axis, is said once under the family's own word and not in each entry.
     let (_,gift)=entry(Term::Word(Word::Gift));let (_,temperament)=entry(Term::Word(Word::Temperament));
-    assert!(gift.contains("at a level from I to V")&&gift.contains("never changes")&&!text.contains("at a level from"),"{gift}");
-    assert!(temperament.contains(&format!("never more than {} from where it began",scales::percent(i64::from(content.tuning.trait_drift_limit))))&&!entry(Term::Trait(bold.id)).1.contains("from where it began"),"{temperament}");
+    assert!(gift.contains("at level I to V")&&gift.contains("Fixed after arrival")&&!text.contains("at level I to V"),"{gift}");
+    assert!(temperament.contains(&format!("at most {} from where it began",scales::percent(i64::from(content.tuning.trait_drift_limit))))&&!entry(Term::Trait(bold.id)).1.contains("from where it began"),"{temperament}");
     assert!(who.contains(&format!("data-term=\"{}\"",key(Term::Word(Word::Gift))))&&who.contains(&format!("data-term=\"{}\"",key(Term::Word(Word::Temperament)))),"the family labels open their words");
     assert_eq!(row(&text,"Levels").unwrap(),"Hardy at every level, I to V");
-    assert_eq!(row(&text,"Costs").unwrap(),"2 points at level I, 6 at II, 12 at III, 20 at IV, 30 at V");
-    assert_eq!((row(&text,"Opposite").unwrap(),row(&text,"Gives back")),("Tires easily: nobody holds both".to_owned(),None));
-    assert!(row(&text,"What it does").unwrap().contains(" per level")&&row(&text,"Comes with").unwrap().contains("Athlete"),"{text}");
-    assert_eq!(row(&text,"Held by").unwrap(),format!("{} of 6 players in this run",saved.world.players.iter().filter(|player|player.sheet.level(hardy.id)>0).count()));
+    assert_eq!(row(&text,"Points cost").unwrap(),"I 2 · II 6 · III 12 · IV 20 · V 30");
+    assert_eq!((row(&text,"Opposite").unwrap(),row(&text,"Points back")),("Tires easily (nobody holds both)".to_owned(),None));
+    assert!(text.contains(" per level")&&row(&text,"Comes with").unwrap().contains("Athlete"),"{text}");
+    assert_eq!(row(&text,"Held by").unwrap(),format!("{} of 6 players",saved.world.players.iter().filter(|player|player.sheet.level(hardy.id)>0).count()));
     let (eyebrow,text)=entry(Term::Trait(frail.id));
-    assert_eq!((eyebrow.as_str(),row(&text,"Gives back").unwrap(),row(&text,"Costs")),("Flaw","2 points at level I, 6 at II, 12 at III, 20 at IV, 30 at V".to_owned(),None));
+    assert_eq!((eyebrow.as_str(),row(&text,"Points back").unwrap(),row(&text,"Points cost")),("Flaw","I 2 · II 6 · III 12 · IV 20 · V 30".to_owned(),None));
     let (eyebrow,text)=entry(Term::Trait(insects.id));
-    assert_eq!((eyebrow.as_str(),row(&text,"Feared").unwrap(),row(&text,"Gives back").unwrap()),("Fear","large insects, swarms and webbed nests".to_owned(),"1 point at level I, 3 at II, 6 at III, 10 at IV, 15 at V".to_owned()));
-    assert_eq!(row(&text,"What it does").unwrap(),"takes 2.5% more stress from fear per level");
+    assert_eq!((eyebrow.as_str(),text.contains("Fear of large insects, swarms and webbed nests."),row(&text,"Points back").unwrap()),("Fear",true,"I 1 · II 3 · III 6 · IV 10 · V 15".to_owned()));
+    assert!(text.contains("Takes 2.5% more stress from fear per level."),"{text}");
     let a2_content::TraitAbout::Weapon(kind)=sword.about else {panic!("a weapon aptitude is about a kind of weapon")};
     let blade=&content.weapon_types[kind.index()].title;
     let (eyebrow,text)=entry(Term::Trait(sword.id));
-    assert_eq!((eyebrow.as_str(),row(&text,"For").unwrap(),row(&text,"What it does").unwrap()),("Aptitude",blade.clone(),format!("learns the {} {} faster per level",blade.to_lowercase(),scales::percent(i64::from(sword.modifiers[0].amount)))));
+    assert!(eyebrow=="Aptitude"&&text.contains(&format!("For the {}.",blade.to_lowercase()))&&text.contains(&format!("Learns the {} {} faster per level.",blade.to_lowercase(),scales::percent(i64::from(sword.modifiers[0].amount)))),"{text}");
     let (eyebrow,text)=entry(Term::Trait(parry.id));
-    assert_eq!((eyebrow.as_str(),row(&text,"Technique").unwrap(),row(&text,"What it does")),("Knack","parry".to_owned(),None));
+    assert!(eyebrow=="Knack"&&text.contains("For parry techniques."),"{text}");
     assert!(row(&text,"Comes with").unwrap().contains(&background.title),"{text}");
     // A background and a kind of weapon are entries too.
     let (eyebrow,text)=entry(Term::Background(background.id));
-    assert!(eyebrow=="Background"&&text.contains(&format!("“{}”",background.first_line.replace("{age}",&format!("{}-to-{}",background.age_min,background.age_max))))&&text.contains(&format!("{} of 6 players in this run came from it.",saved.world.players.iter().filter(|player|player.sheet.background==background.id).count())),"{text}");
-    assert_eq!((row(&text,"Ages").unwrap(),row(&text,"Costs").unwrap(),row(&text,"Comes with").unwrap()),(format!("{} to {}",background.age_min,background.age_max),"2 points of the 20 a sheet is built from".to_owned(),"Sword Aptitude I · Parry I".to_owned()));
+    assert!(eyebrow=="Background"&&text.contains(&background.first_line.replace("{age}",&format!("{}-to-{}",background.age_min,background.age_max))[1..])&&text.contains(&format!("<dt>Players</dt><dd>{} of 6</dd>",saved.world.players.iter().filter(|player|player.sheet.background==background.id).count())),"{text}");
+    assert_eq!((row(&text,"Ages").unwrap(),row(&text,"Points cost").unwrap(),row(&text,"Comes with").unwrap()),(format!("{} to {}",background.age_min,background.age_max),"2 of 20 sheet points".to_owned(),"Sword Aptitude I · Parry I".to_owned()));
     assert_eq!(row(&text,"Comfort foods").unwrap(),background.comfort_foods.iter().map(|dish|content.comfort_foods[dish.index()].as_str()).collect::<Vec<_>>().join(" · "));
     let (eyebrow,text)=entry(Term::WeaponType(kind));
-    assert!(eyebrow=="Weapon type"&&text.contains(&format!("data-title=\"{blade}\""))&&row(&text,"Aptitude").unwrap()=="Sword Aptitude"&&row(&text,"Weapons").is_some()&&row(&text,"In a fight").unwrap().starts_with("sword"),"{text}");
+    assert!(eyebrow=="Weapon type"&&text.contains(&format!("data-title=\"{blade}\""))&&row(&text,"Aptitude").unwrap()=="Sword Aptitude"&&row(&text,"Weapons").is_some()&&row(&text,"Family in a fight").unwrap().starts_with("sword"),"{text}");
 }
 /// The sentence an entry says of something no rule reads.
-const UNREAD:&str="Nothing reads this yet.";
+const UNREAD:&str="No effect yet: nothing reads it.";
 #[test]
 fn every_person_stat_names_the_rule_that_reads_it_and_those_nothing_reads_are_exactly_these() {
     use a2_content::stats::Stat;
@@ -1467,7 +1468,7 @@ fn every_person_stat_names_the_rule_that_reads_it_and_those_nothing_reads_are_ex
         let sheet=sheet_in(&library,&key);
         assert!(sheet.contains("data-eyebrow=\"Person stat\""),"{key} is a person's stat: {sheet}");
         // An entry either names its readers or says there are none, never both and never neither.
-        let (read,said)=(fact_row(sheet,"Read by").is_some(),tooltip(&library,&key).ends_with(UNREAD));
+        let (read,said)=(fact_row(sheet,"Used for").is_some(),tooltip(&library,&key).ends_with(UNREAD));
         assert_ne!(read,said,"{key}: {sheet}");
         if said {unread.push(*stat);}
     }
@@ -1491,8 +1492,8 @@ fn every_person_stat_names_the_rule_that_reads_it_and_those_nothing_reads_are_ex
     assert_eq!(unread,expected);
     // A reader is told with the number the pack gives its rule, and the pack's changes to the stat are listed.
     let fatigue=sheet_in(&library,&Ref::Term(Term::PersonStat(Stat::FatigueRate)).key());
-    let read=unlinked(fact_row(fatigue,"Read by").unwrap());
-    assert!(read.contains(&format!("{} points of fatigue hunting, {} exploring and {} travelling",content.tuning.hunt_fatigue,content.tuning.explore_fatigue,content.tuning.travel_fatigue)),"{read}");
+    let read=unlinked(fact_row(fatigue,"Used for").unwrap());
+    assert!(read.contains(&format!("hunting {}, exploring {}, travelling {}",content.tuning.hunt_fatigue,content.tuning.explore_fatigue,content.tuning.travel_fatigue)),"{read}");
     let changed=fact_row(fatigue,"Changed by").unwrap();
     let hardy=content.traits.iter().find(|def|def.name=="hardy").unwrap();
     assert!(changed.contains(&format!("data-term=\"{}\"",Ref::Term(Term::Trait(hardy.id)).key()))&&unlinked(changed).contains(&format!("Hardy {} per level",scales::signed_percent(i64::from(hardy.modifiers[0].amount)))),"{changed}");
@@ -1505,17 +1506,17 @@ fn a_gifts_what_it_does_row_opens_the_entry_of_every_stat_it_changes() {
     let ctx=context(&saved);ctx.mention(Term::Trait(hardy.id));
     let library=ctx.library();
     let sheet=sheet_in(&library,&Ref::Term(Term::Trait(hardy.id)).key());
-    let does=fact_row(sheet,"What it does").unwrap();
+    let does=sheet.split("<p class=\"lede\">").nth(1).unwrap().split("</p>").next().unwrap();
     for modifier in &hardy.modifiers {
         let key=Ref::Term(Term::PersonStat(modifier.stat)).key();
         assert!(does.contains(&format!("<a data-term=\"{key}\">")),"{key} opens from: {does}");
         // The stat's own entry is in the page, says which rule reads it and names the gift among what changes it.
         let entry=sheet_in(&library,&key);
-        assert!(fact_row(entry,"Read by").is_some()&&unlinked(fact_row(entry,"Changed by").unwrap()).contains(&hardy.title),"{entry}");
+        assert!(fact_row(entry,"Used for").is_some()&&unlinked(fact_row(entry,"Changed by").unwrap()).contains(&hardy.title),"{entry}");
     }
     // What hovering says is the same changes as figures, each beside the stat it is a change to.
     let tip=tooltip(&library,&Ref::Term(Term::Trait(hardy.id)).key());
-    assert!(tip.starts_with("A gift. For each level held: fatigue rate ")&&!tip.contains(&hardy.describe),"{tip}");
+    assert!(tip.starts_with("Tires ")&&!tip.contains(&hardy.describe),"{tip}");
     assert_eq!(unlinked(fact_row(sheet,"Described as").unwrap()),hardy.describe,"the pack's own words for it are a row, not the explanation");
 }
 #[test]
@@ -1550,7 +1551,7 @@ fn a_temperament_axis_says_what_reads_it_from_the_pack_and_the_one_nothing_reads
     let breaking=fact_row(sheet,"Breaking off").unwrap();
     assert!(breaking.contains(&format!("{} at the {} end, {} at the {} end",scales::percent(i64::from(retreat.eval(0))),bold.low[4],scales::percent(i64::from(retreat.eval(1000))),bold.levels[4])),"{breaking}");
     let tip=tooltip(&library,&Ref::Term(Term::Trait(bold.id)).key()).replace("&#39;","'");
-    assert!(tip.starts_with(&format!("A temperament axis from {} (0%) to {} (100%). A person's own decisions read it, for: ",bold.low[4],bold.levels[4]))&&tip.contains("careers")&&!tip.contains(&bold.describe),"{tip}");
+    assert!(tip.starts_with(&format!("Runs from {} (0%) to {} (100%). Read by a person's own decisions: ",bold.low[4],bold.levels[4]))&&tip.contains("careers")&&!tip.contains(&bold.describe),"{tip}");
     // Every axis has a reader today: the crafts' careers weigh longing. Whoever leaves one unread adds it here.
     let said:Vec<&str>=content.traits.iter().filter(|def|def.family==a2_content::TraitFamily::Temperament&&tooltip(&library,&Ref::Term(Term::Trait(def.id)).key()).ends_with(UNREAD)).map(|def|def.name.as_str()).collect();
     assert!(said.is_empty(),"the axes nothing reads today: {said:?}");
@@ -1570,17 +1571,17 @@ fn a_family_of_trait_says_its_price_and_what_it_does_and_those_nothing_reads_are
     let library=ctx.library();
     let key=|family:TraitFamily|Ref::Term(Term::Word(Word::of_family(family))).key();
     // The families that do nothing in play today. Whoever gives one a reader takes it off this list.
-    let inert:Vec<&str>=TraitFamily::ALL.iter().filter(|family|tooltip(&library,&key(**family)).contains(UNREAD.trim_end_matches('.'))).map(|family|family.name()).collect();
+    let inert:Vec<&str>=TraitFamily::ALL.iter().filter(|family|tooltip(&library,&key(**family)).contains("No effect yet")).map(|family|family.name()).collect();
     assert_eq!(inert,["keeping","lifestyle"]);
     let steps=LEVEL_COST.iter().map(i32::to_string).collect::<Vec<_>>().join(", ");
     let budget=content.population.sheet_budget;
     let gift=sheet_in(&library,&key(TraitFamily::Gift));
-    assert!(fact_row(gift,"Price").unwrap().starts_with(&format!("its weight × {steps} points in all for levels I to V, from the {budget} a sheet is built from")),"{gift}");
+    assert!(fact_row(gift,"Price").unwrap().starts_with(&format!("weight × {steps} points for levels I to V, out of {budget} sheet points")),"{gift}");
     // A gift is its stat changes: the stats this pack's gifts change open from the family's word.
     let changes=fact_row(gift,"Changes").unwrap();
     assert!(changes.contains(&format!("data-term=\"{}\"",Ref::Term(Term::PersonStat(a2_content::stats::Stat::FatigueRate)).key())),"{changes}");
     let flaw=sheet_in(&library,&key(TraitFamily::Flaw));
-    assert!(fact_row(flaw,"Gives back").unwrap().contains(&format!("A sheet is given back {} points at most, of the {budget} it is built from",a2_content::sheet::refund_cap(content,budget)))&&fact_row(flaw,"Price").is_none(),"{flaw}");
+    assert!(fact_row(flaw,"Gives back").unwrap().contains(&format!("At most {} points back per sheet",a2_content::sheet::refund_cap(content,budget)))&&fact_row(flaw,"Price").is_none(),"{flaw}");
     // An aptitude's own rules: what a person arrives with and how far they keep to it.
     let aptitude=sheet_in(&library,&key(TraitFamily::Aptitude));
     assert!(unlinked(fact_row(aptitude,"Arrives with").unwrap()).replace("&#39;","'").ends_with(&format!("With no weapon aptitude: {}",proper_name(&content.items[content.population.weapon.index()].name))),"{aptitude}");
@@ -1588,14 +1589,14 @@ fn a_family_of_trait_says_its_price_and_what_it_does_and_those_nothing_reads_are
     // A knack and a fear say what holding them does, with the numbers the packs give.
     let knack=tooltip(&library,&Ref::Term(Term::Trait(parry.id)).key()).replace("&#39;","'");
     let node=saved.battle.spec_nodes.iter().find(|node|node.name==parry.name).expect("the fight rules define the knack");
-    assert!(knack.starts_with("A knack for parry.")&&knack.contains(" In a fight, its holder's parry techniques get ")&&knack.contains(" for each level held")&&knack.matches(" techniques ").count()<=node.tunes.len()&&knack.ends_with("with a weapon that has none of that kind it changes nothing."),"{knack}");
+    assert!(knack.starts_with("For parry techniques.")&&knack.contains(" Parry techniques: ")&&knack.contains(" per level")&&knack.matches(" techniques: ").count()<=node.tunes.len()&&knack.ends_with("Does nothing with a weapon that has no such technique."),"{knack}");
     let fear=tooltip(&library,&Ref::Term(Term::Trait(insects.id)).key()).replace("&#39;","'");
     let afraid=&content.conditions[content.fighting.afraid.expect("the pack names what fear puts on a person").index()];
-    assert!(fear.contains(&format!("A fight begun against any insect puts its holder into it {} at the grade of the fear's level, a stack for each grade: ",afraid.title))&&fear.contains(" per stack.")&&!fear.contains("changes nothing in play"),"{fear}");
+    assert!(fear.contains(&format!("Starts a fight against any insect {}, one stack per level: ",afraid.title))&&fear.contains(" per stack.")&&!fear.contains("No effect in play"),"{fear}");
     // A fear of a place also weighs on where its holder chooses to go.
     let dark=named("afraid-of-dark-places");
     let dark=unlinked(&sheet_in(&library,&Ref::Term(Term::Trait(dark.id)).key()));
-    assert!(dark.contains(&format!("the labyrinth and a boss room counts as {} level more dangerous than they believe it for each level of the fear",content.fighting.feared_danger_per_level)),"{dark}");
+    assert!(dark.contains(&format!("Rates the labyrinth and a boss room {} level more dangerous per level",content.fighting.feared_danger_per_level)),"{dark}");
 }
 
 /// A run of two floors with the world of each one's fall, built by hand: the shipped pack
