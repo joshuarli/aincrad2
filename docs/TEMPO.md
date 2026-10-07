@@ -17,8 +17,10 @@ people for **acting together**, and be **told at the pace it was fought**.
 
 ## Implementation record
 
-T0 provides the gauge ledger, three inline chips with overflow counts, authored notes
-shown once per mechanic, and private start/low/end nerve pips. T1 provides typed
+T0 provides three inline gauge chips per step with overflow counts, a tide chip when
+the tide changes band, and private start/low/end nerve pips. The sheet tells no bare
+gauge movement as a step, lists no full ledger of gauge changes, and carries no
+explanatory notes on mechanics; all three were built and then removed as noise. T1 provides typed
 approaches, deterministic notice breakdowns, surprise, distance, first moments, five
 ground readers, and `Policy.encounters` through the shared `set-policy` act. The
 three scenarios are `tempo-ambush`, `tempo-prepared`, and `tempo-blunder`; narrow
@@ -83,7 +85,7 @@ The work is therefore three parts new rule, two parts showing what is there.
    style tournament are run again when first blood lands (T2) and their new numbers
    recorded in STATUS, and every other sweep keeps its numbers.
 5. **Shown or it did not happen.** Each mechanic ships with its event, its chip on
-   the sheet, its one-sentence note and at least one phrase. No hidden gauge decides
+   the sheet and at least one phrase. No hidden gauge decides
    a fight on the page without the page saying so.
 
 ## 3. The opening
@@ -437,7 +439,6 @@ wolves ◀ ■■■■■■■■□□□□□□□□□□□□ ▶ part
 
 THE FIGHT, AS TOLD
  12  The first wolf had Tomo behind the knee before he had turned.         Tomo: nerve −14 · stress +6
-     ⤷ Surprised: no guard and no answer until he gathers himself.         [note, first time only]
  19  Ren's knife was already out. It did not do much.
  ...
  61 ◆ Mei's Linear went in under the jaw and the wolf dropped.             party: nerve +9 · wolves −12
@@ -453,14 +454,9 @@ THE FIGHT, AS TOLD
 - **The tide.** A slim diverging strip above the telling and a small one beside each
   step. Turns are marked and linked.
 - **A ledger beside each step.** The gauge changes the step caused, as chips: nerve,
-  stress, footing, breath, the tide. Vitality stays as it is. A chip opens the
-  change's cause from the trace. Gauges that are hidden from a fighter are still
+  stress, footing, breath, and the tide when it leaves one band for another. Vitality
+  stays as it is. A chip says who, which gauge and by how much, and nothing more. Gauges that are hidden from a fighter are still
   hidden in a participant's viewpoint and shown in the chronicler's.
-- **Notes.** The first time a mechanic matters in a fight, one sentence under the
-  step says what it is, in the rule's own plain words (authored in the narration
-  pack, one per mechanic, beside the term the codex already holds). After that, only
-  the chip. This is the succinct prose about mechanics the owner asked for, and it
-  cannot become noise because each note is said once.
 - **Each fighter's row** in the roster gains what they brought in (approach, in
   hand, bound to whom) and, after the fight, their nerve's course as five pips and
   the stress the fight put on them.
@@ -476,7 +472,7 @@ panel or its chips with its rule.
 | Setup and scenarios | an approach per side, a usual distance, the arena's ground, bonds per combatant. A scenario that says nothing gets today's start. `SCENARIO_FORMAT` and `SAVE_FORMAT` bumps (a kept fight stores its setup) |
 | Engine events | appended: `opening`, `deed-witnessed`, `tide-changed`, `switched`, `covered`. `morale-state-changed` gains the two rungs |
 | Engine streams | one new named stream for the opening's perturbation |
-| Narration pack | `tide=` and `turn` as template conditions; a `note` per mechanic; reaction phrases; shape names; the new storylets and anchors. `NARRATION_FORMAT` bump |
+| Narration pack | `tide=` and `turn` as template conditions; reaction phrases; shape names; the new storylets and anchors. `NARRATION_FORMAT` bump |
 | World | the approach of an encounter kept and passed in; a place's usual distance and ground; the avoid policy beside the leave threshold; familiarity counted on a tie; chronicle kinds `slipped-past`, `turned-the-fight`, `heartened`, `lost-heart-first`, with schemas, templates and weights. `PACK_FORMAT`, `SAVE_FORMAT` bumps; a size note for the tie's counter |
 | Protocol | the avoid policy on `SelfStatus` and as an act; a fight request's view gains the tide band and the opening. `PROTOCOL_VERSION` bump |
 | Docs | BATTLE §4.1, §4.8, §4.9, §5, §9, Appendix C and E; STATUS's gaps closed (one band, only warnings shouted, raids issue no orders is G3's); AUTHORING; worldlab.md's fight sheet |
@@ -492,7 +488,7 @@ every step. Most of the loop is `battlelab` on a scenario, which takes seconds.
 
 | | Milestone | Builds | Exercised when |
 |---|---|---|---|
-| **T0 built** | **Show what is there** | the sheet of §8 for today's mechanics: the ledger of chips, the notes, nerve pips, a strip drawn from cohesion and morale as they are; plain words for `morale-state-changed`. No rule changes | every kept fight in seed 1 shows a ledger; a party fight shows at least one note; the battle suites are untouched |
+| **T0 built** | **Show what is there** | the sheet of §8 for today's mechanics: the ledger of chips, nerve pips, a strip drawn from cohesion and morale as they are; plain words for `morale-state-changed`. No rule changes | every kept fight in seed 1 shows a ledger; the battle suites are untouched |
 | **T1 built** | **The opening** | approaches from the world; notice; surprise; distance; first moves; ground; the avoid policy; the opening panel; three scenarios (`ambush-wolves`, `drop-on-kobolds`, `corridor-two-abreast`) | ambushes, drops, meetings and a declined fight each occur in the exercise run; no existing scenario's sweep moves |
 | **T2 built** | **The swing** | deeds and witnesses; first blood, with the duel tables run again; the two rungs; the tide; the counterweights; species nerve; the tide strip; the rule facts and their chronicle kinds | fights with a turn occur; someone is heartened by a companion's blow; a comeback and a collapse each occur |
 | **T3** | **Acting together** | bonds; familiarity; the switch; cover; voices in the shipped doctrines | a switch lands in a world fight; a pair with history times one better than strangers in a `battlelab` matrix |
@@ -525,8 +521,6 @@ every step. Most of the loop is `battlelab` on a scenario, which takes seconds.
   floors are calibrated for the next stage.
 - **Chips as clutter.** A step with nine chips is worse than a step with none. A
   step shows at most the three largest changes and a count of the rest.
-- **Notes as a manual.** One sentence, once a fight, per mechanic. A note that needs
-  two sentences means the mechanic is not natural enough (rule 1).
 - **A tide nobody can read in a three-sided fight.** The tide is between the two
   principal sides. A third side has morale and no tide, and the strip says so.
 

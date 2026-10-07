@@ -1354,13 +1354,15 @@ fn tempo_a_second_wind_is_paid_once_and_cornered_nerve_has_a_floor() {
 }
 
 #[test]
-fn tempo_sheet_shows_causes_notes_pips_and_keeps_other_peoples_hidden_gauges_private() {
+fn tempo_sheet_shows_causes_pips_and_keeps_other_peoples_hidden_gauges_private() {
     use a2_battle_text::{Reading,Viewpoint};
     let lab=lab();let told=crate::tell::Told::new(&lab,lab.scenario("tempo-prepared").unwrap(),1,0).unwrap();let reading=Reading::new(told.source(&lab));
     let full=a2_battle_text::sheet::sheet(&reading,Viewpoint::Omniscient,&a2_battle_text::Plain);
-    for hook in ["step-ledger","gauge-chip","data-cause","nerve-pips","tide-course","Opening","gauge changes"] {assert!(full.contains(hook),"missing {hook}");}
-    let note=lab.text.term(a2_battle_text::pack::TermKind::Gauge,u16::from(lab.pack.core.morale.unwrap().0)).unwrap().note.as_ref().unwrap();
-    assert_eq!(full.matches(note).count(),1);
+    for hook in ["step-ledger","gauge-chip","data-cause","nerve-pips","tide-course","Opening"] {assert!(full.contains(hook),"missing {hook}");}
+    // Bare gauge movements are neither told as steps nor listed after the fight, and no mechanic is explained beside a step.
+    for gone in ["gauge changes","show-gauges","data-kind=\"gauge\"","at moment","mechanic-note","↳"] {assert!(!full.contains(gone),"still shows {gone}");}
+    // A tide chip names two different bands.
+    for band in ["routed","on the back foot","even","pressing","surging"] {assert!(!full.contains(&format!("{band} → {band}</span>")),"a tide chip stays within {band}");}
     let own=a2_battle_text::sheet::sheet(&reading,Viewpoint::Participant(a2_battle::ActorId(0)),&a2_battle_text::Plain);
     let ledger=own.split("<section class=\"fight-ledger\">").nth(1).unwrap();
     assert!(!ledger.contains("scout 2"));

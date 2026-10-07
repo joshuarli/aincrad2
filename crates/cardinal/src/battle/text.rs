@@ -367,7 +367,7 @@ pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(Narration
     };
     for source in of("phrase") {
         let at = At::top(source);
-        at.allow(&["when", "note"], &["text"])?;
+        at.allow(&["when"], &["text"])?;
         let key = at.arg_str(0)?;
         let presented = drafts.iter().find(|draft| draft.present == key);
         if !EVENT_KEYS.contains(&key) && !COMPOSED_KEYS.contains(&key) && !CLAUSE_KEYS.contains(&key) && presented.is_none() { return Err(at.error(format!("unknown phrase key {key}: it is neither an event kind nor the `present` key of a storylet"))); }
@@ -379,7 +379,7 @@ pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(Narration
         let texts = at.named("text").map(|line| template(line, key, &people, line.arg_str(0)?)).collect::<Result<Vec<_>>>()?;
         if texts.is_empty() { return Err(at.error("a phrase needs at least one text")); }
         let key = key_of(&mut text, key);
-        text.phrases.push(Phrase { note:at.prop_str("note").map(str::to_owned), key, when, texts });
+        text.phrases.push(Phrase { key, when, texts });
     }
     for (index, key) in text.keys.iter().enumerate() { lock.push_str(&format!("key {key:?} {index}\n")); }
     let replaced = drafts.iter().enumerate().map(|(index, draft)| draft.supersedes.iter().map(|name| {
