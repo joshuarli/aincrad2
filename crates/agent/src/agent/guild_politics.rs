@@ -46,6 +46,15 @@ mod tests {
     }
 
     #[test]
+    fn a_held_attack_on_the_guild_drives_a_feud_without_hidden_membership() {
+        let mut content=pack();let mut actor=view();let mut company=group();company.leader=Some(actor.me.id);actor.me.group=Some(company);
+        let kind=FactKindId(u16::try_from(content.facts.len()).unwrap());content.facts.push(a2_content::FactKindDef {id:kind,name:"guild-attacked".into(),args:vec![a2_content::FactType::Group,a2_content::FactType::Group],value:a2_content::FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:None,track:true,floor:0,cap:24});
+        actor.beliefs.push(BeliefStatus {fact:FactRef {kind,a:0,b:1},value:1,confidence:Permille::ONE,source:BeliefSource::Told {source:PlayerId(2)},learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:1});actor.beliefs.sort_by_key(|belief|(belief.fact.kind,belief.fact.a,belief.fact.b));
+        let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
+        assert_eq!(chosen,vec![Act::SetStance {group:GroupId(1),stance:GuildStance::Feud,until:SimTime(7*a2_base::time::MINUTES_PER_DAY)}]);
+    }
+
+    #[test]
     fn native_pacts_use_the_posted_leader_and_a_held_friendship() {
         let mut content=pack();let mut actor=view();let mut company=group();company.leader=Some(actor.me.id);company.guild.rank=GuildRank::Leader;actor.me.group=Some(company);actor.relationships.push(relationship(PlayerId(3),500));
         actor.me.registry=Some(RegistryStatus {day:0,names:Vec::new(),guilds:vec![GuildRegistryEntry {leader:Some(PlayerId(3)),group:GroupId(1),name:"Partner".into(),level:4,prestige:20,red:false}]});
@@ -114,6 +123,11 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         acts.push(Act::Propose {to,proposal:Proposal::RaidSignup {boss},via:None});return;
     }
     if group.leader==Some(view.me.id) {
+        if guild.level>=4&&let Some(kind)=content.runtime.fact(FactName::GuildAttacked) {
+            let aggressor=view.beliefs.iter().filter(|belief|belief.fact.kind==kind&&belief.fact.a==group.group.0&&belief.value>0&&belief.confidence.get()>=content.tuning.assumption_confidence)
+                .map(|belief|a2_base::ids::GroupId(belief.fact.b)).filter(|other|*other!=group.group&&!guild.stances.iter().any(|relation|relation.group==*other&&relation.until>now(view))).min();
+            if let Some(group)=aggressor {acts.push(Act::SetStance {group,stance:GuildStance::Feud,until:now(view).plus_minutes(7*a2_base::time::MINUTES_PER_DAY)});return;}
+        }
         if let Some(kind)=content.runtime.fact(FactName::Plot) {
             let plotter=view.beliefs.iter().filter(|belief|belief.fact.kind==kind&&belief.fact.a==group.group.0&&belief.value>0)
                 .map(|belief|PlayerId(belief.fact.b)).filter(|plotter|*plotter!=view.me.id&&group.members.contains(plotter)&&regard(view,*plotter)<0).min();

@@ -56,3 +56,15 @@ pub enum GuildCombatOrder {FocusTarget,HoldRear,RetreatAt(a2_base::Permille)}
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct GuildCombatCommand {pub issuer:PlayerId,pub order:GuildCombatOrder,pub expires:SimTime,pub squad:Option<PlayerId>}
+
+#[cfg(test)] mod tests {
+    use super::*;
+    #[test] fn bounty_and_rank_badges_use_the_shared_controller_wire_contract() {
+        let act=crate::Act::GuildBounty {target:PlayerId(7),amount:25};
+        let encoded=serde_json::to_string(&act).unwrap();
+        assert_eq!(encoded,r#"{"guild-bounty":{"target":7,"amount":25}}"#);
+        assert_eq!(serde_json::from_str::<crate::Act>(&encoded).unwrap(),act);
+        assert_eq!(serde_json::to_string(&GuildRank::Captain).unwrap(),r#""captain""#);
+        assert!(serde_json::from_str::<crate::Act>(r#"{"guild-bounty":{"target":7,"amount":25,"treasurer":true}}"#).is_err());
+    }
+}

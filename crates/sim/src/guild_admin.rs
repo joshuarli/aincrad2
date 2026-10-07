@@ -32,12 +32,14 @@ impl World {
     pub fn guild_prestige(&self,group:GroupId)->u32 {
         let group=&self.groups[group.index()];
         let personal=group.members.iter().try_fold(0u32,|sum,person|sum.checked_add(self.fame(*person))).expect("guild name fits");
-        let Some(kind)=self.content.runtime.fact(a2_content::runtime::FactName::GuildDeed) else{return personal;};
-        self.players.iter().filter(|holder|holder.is_alive()).flat_map(|holder|holder.beliefs.iter()).filter(|belief|belief.key.kind==kind&&belief.key.a==group.id.0).try_fold(personal,|sum,belief| {
-            let deed=&self.content.deeds[usize::try_from(belief.key.b).expect("deed fits")];
-            let weight=a2_base::fixed::mul_div(i64::from(deed.weight)*i64::from(belief.value.max(0)),i64::from(belief.confidence.get()),1000);
-            sum.checked_add(u32::try_from(weight).expect("guild fame fits"))
-        }).expect("guild prestige fits")
+        let prestige=if let Some(kind)=self.content.runtime.fact(a2_content::runtime::FactName::GuildDeed) {
+            self.players.iter().filter(|holder|holder.is_alive()).flat_map(|holder|holder.beliefs.iter()).filter(|belief|belief.key.kind==kind&&belief.key.a==group.id.0).try_fold(personal,|sum,belief| {
+                let deed=&self.content.deeds[usize::try_from(belief.key.b).expect("deed fits")];
+                let weight=a2_base::fixed::mul_div(i64::from(deed.weight)*i64::from(belief.value.max(0)),i64::from(belief.confidence.get()),1000);
+                sum.checked_add(u32::try_from(weight).expect("guild fame fits"))
+            }).expect("guild prestige fits")
+        } else {personal};
+        prestige.saturating_sub(if group.guild.sheltered_marked {self.content.guilds.prestige_shelter_penalty}else{0})
     }
     fn at_registry(&self,who:PlayerId)->Result<(),Failure> {
         if self.criminal_mark(who)!=a2_protocol::Mark::Clear{return Err(Failure::NotAllowedHere);}
@@ -91,12 +93,15 @@ impl World {
         if self.groups[group.index()].guild.rule!=Some(GuildRule::Founder)||!self.groups[group.index()].members.contains(&heir)||heir==who{return Err(Failure::InvalidParams);}
         self.groups[group.index()].guild.heir=Some(heir);self.guild_event(who,group,8,Some(heir),0);Ok(())
     }
+    pub(crate) fn guild_hall_owner(&self,dwelling:DwellingId)->Option<GroupId> {
+        self.groups.iter().find(|group|group.dissolved.is_none()&&group.guild.halls.contains(&dwelling)).map(|group|group.id)
+    }
     pub(crate) fn lease_guild_hall(&mut self,who:PlayerId,dwelling:DwellingId)->Result<(),Failure> {
         let group=self.guild_power(who,GuildPower::Steward)?;
         let guild=&self.groups[group.index()].guild;
         let def=self.content.dwellings.get(dwelling.index()).ok_or(Failure::InvalidParams)?;
         let state=&self.dwellings[dwelling.index()];
-        if guild.level==0||guild.red&&self.content.locations[def.location.index()].kind==a2_content::LocationKind::Town||guild.halls.len()>=if guild.level>=3 {2}else{1}||def.location!=self.players[who.index()].body.location||!state.tenants.is_empty()||self.groups.iter().any(|held|held.guild.halls.contains(&dwelling)){return Err(Failure::NotAllowedHere);}
+        if guild.level==0||guild.red&&self.content.locations[def.location.index()].kind==a2_content::LocationKind::Town||guild.halls.len()>=if guild.level>=3 {2}else{1}||def.location!=self.players[who.index()].body.location||!state.tenants.is_empty()||state.estate_of.is_some()||!state.bequests.is_empty()||self.guild_hall_owner(dwelling).is_some(){return Err(Failure::NotAllowedHere);}
         let cost=def.rent_weekly.or(def.price).ok_or(Failure::NotAllowedHere)?;
         self.guild_charge(group,who,cost)?;
         self.groups[group.index()].guild.halls.push(dwelling);
@@ -188,7 +193,7 @@ impl World {
     pub(crate) fn guild_status(&self,who:PlayerId,group:&Group)->GuildStatus {
         let member=self.players[who.index()].group.expect("status is own membership");let guild=&group.guild;
         let next=self.content.guilds.levels.get(usize::from(guild.level)+1);
-        GuildStatus {level:guild.level,capacity:u8::try_from(self.guild_capacity(group.id)).expect("bounded guild"),prestige:guild.prestige,registration_shortfall:self.content.guilds.registration_fame.saturating_sub(guild.prestige),registration_members:self.content.guilds.registration_members,registration_fee:self.content.guilds.registration_fee,rule:guild.rule.unwrap_or(GuildRule::Founder),officers:guild.officers.clone(),halls:guild.halls.clone(),works:guild.works.clone(),combat_commands:guild.combat_commands.clone(),standards:guild.standards.clone(),standards_changed:guild.standards_changed,squads:guild.squads.clone(),aim:guild.aim.clone(),probation_days:guild.probation_days,open_admission:guild.open_admission,shelter:guild.shelter,red:guild.red,rank:self.guild_rank(who),attack_order:member.attack_order,knowledge_day:member.knowledge_day,standing:self.guild_standing(who),backing:member.backing,grievances:member.last_grievance.map(|(event,reason)|vec![(self.chronicle[event.index()].time,reason)]).unwrap_or_default(),meeting:guild.meeting.clone(),stances:guild.stances.clone(),pool_count:u8::try_from(guild.pool.len()).expect("bounded pool"),missed_fees:guild.missed_fees,next_level_fee:next.map(|level|level.fee),next_level_mark:next.map(|level|level.prestige)}
+        GuildStatus {level:guild.level,capacity:u8::try_from(self.guild_capacity(group.id)).expect("bounded guild"),prestige:guild.prestige,registration_shortfall:self.content.guilds.registration_fame.saturating_sub(guild.prestige),registration_members:self.content.guilds.registration_members,registration_fee:self.content.guilds.registration_fee,rule:guild.rule.unwrap_or(GuildRule::Founder),officers:guild.officers.clone(),halls:guild.halls.clone(),works:guild.works.clone(),combat_commands:guild.combat_commands.clone(),standards:guild.standards.clone(),standards_changed:guild.standards_changed,squads:guild.squads.clone(),aim:guild.aim.clone(),probation_days:guild.probation_days,open_admission:guild.open_admission,shelter:guild.shelter,red:guild.red,rank:self.guild_rank(who),attack_order:member.attack_order.filter(|(_,target)|self.blood_order(who,*target)),knowledge_day:member.knowledge_day,standing:self.guild_standing(who),backing:member.backing,grievances:member.last_grievance.map(|(event,reason)|vec![(self.chronicle[event.index()].time,reason)]).unwrap_or_default(),meeting:guild.meeting.clone(),stances:guild.stances.clone(),pool_count:u8::try_from(guild.pool.len()).expect("bounded pool"),missed_fees:guild.missed_fees,next_level_fee:next.map(|level|level.fee),next_level_mark:next.map(|level|level.prestige)}
     }
     pub(crate) fn guild_registry(&self,location:LocationId)->Vec<GuildRegistryEntry> {
         if self.content.locations[location.index()].kind!=a2_content::LocationKind::Town{return Vec::new();}
@@ -262,7 +267,8 @@ impl crate::World {
         let Some(member)=self.players[person.index()].group else{return false;};
         let state=&self.groups[member.group.index()];
         state.guild.standards.contains(&a2_protocol::GuildStandard::BloodOath)
-            &&member.attack_order.is_some_and(|(issuer,ordered)|ordered==target&&self.players[issuer.index()].is_alive()&&self.guild_power(issuer,a2_protocol::GuildPower::Marshal)==Ok(member.group))
+            &&member.attack_order.is_some_and(|(issuer,ordered)|ordered==target&&self.players[issuer.index()].is_alive()&&self.guild_power(issuer,a2_protocol::GuildPower::Marshal)==Ok(member.group)
+                &&self.standing.commitments.iter().rev().any(|promise|promise.created_by==issuer&&promise.recipient==person&&promise.proposal==a2_protocol::Proposal::GuildAttackOrder {target}&&promise.phase==crate::state::CPhase::Closed&&self.time>=promise.window.start&&self.time<promise.window.end))
     }
 }
 
@@ -380,6 +386,7 @@ impl crate::World {
         if !state.deeds.is_empty()&&state.deeds.len()!=self.content.deeds.len(){return Err("guild deed counts violated".into());}
         if state.officers.iter().any(|office|!group.members.contains(&office.person)||group.leader==Some(office.person))||state.officers.windows(2).any(|offices|offices[0].power as u8>=offices[1].power as u8)||state.officers.iter().enumerate().any(|(at,office)|state.officers[..at].iter().any(|prior|prior.person==office.person)){return Err("guild offices violated".into());}
         if state.halls.iter().any(|hall|hall.index()>=self.dwellings.len()||self.groups.iter().any(|other|other.id!=group.id&&other.dissolved.is_none()&&other.guild.halls.contains(hall)))||state.halls.iter().enumerate().any(|(at,hall)|state.halls[..at].contains(hall)){return Err("guild hall ownership violated".into());}
+        if state.halls.iter().any(|hall|{let dwelling=&self.dwellings[hall.index()];!dwelling.tenants.is_empty()||dwelling.estate_of.is_some()||!dwelling.bequests.is_empty()}){return Err("guild hall tenancy violated".into());}
         if state.works.iter().enumerate().any(|(at,work)|work.kind as usize>=self.content.guilds.works.len()||work.hall.index()>=self.dwellings.len()||work.lit&&!state.halls.contains(&work.hall)||state.works[..at].iter().any(|prior|prior.kind==work.kind))||state.standards.iter().any(|standard|*standard as usize>=self.content.guilds.standards.len())||state.standards.windows(2).any(|standards|standards[0] as u8>=standards[1] as u8){return Err("guild works or standards violated".into());}
         let mut assigned=std::collections::BTreeSet::new();
         for squad in &state.squads {if squad.members.is_empty()||squad.members.len()>6||!squad.members.contains(&squad.captain)||squad.members.windows(2).any(|members|members[0]>=members[1])||squad.members.iter().any(|member|!group.members.contains(member)||!assigned.insert(*member)){return Err("guild squad membership violated".into());}}
@@ -421,5 +428,28 @@ impl crate::World {
         let Some(member)=self.players[who.index()].group else{return false;};
         let state=&self.groups[member.group.index()].guild;
         state.level>0&&state.shelter&&!state.red&&self.guild_work_effect(who,GuildWork::Dormitory)>0
+    }
+}
+
+impl crate::World {
+    /// Membership is frozen before harm: a death may have removed it by the time the receipt is kept.
+    /// Only the attack's lawful witnesses receive its institutional claim or personal grievance.
+    pub(crate) fn guild_assaulted(&mut self,attacker:PlayerId,victim:PlayerId,victim_group:Option<GroupId>,attacker_group:Option<GroupId>,event:EventId,witnesses:&[PlayerId]) {
+        let Some(group)=victim_group else{return;};
+        assert!(self.chronicle[event.index()].actors.contains(&attacker)&&self.chronicle[event.index()].actors.contains(&victim),"guild assault names its actual harmed pair");
+        let mut audience=witnesses.to_vec();audience.sort();audience.dedup();
+        for &witness in &audience {
+            if self.players[witness.index()].is_alive()&&self.players[witness.index()].group.is_some_and(|member|member.group==group) {
+                self.guild_grievance(witness,4,Some(attacker),event);
+            }
+        }
+        let (Some(other),Some(kind))=(attacker_group,self.content.runtime.fact(a2_content::runtime::FactName::GuildAttacked)) else{return;};
+        if group==other {return;}
+        let key=FactKey {kind,a:group.0,b:other.0};
+        for witness in audience {
+            if self.players[witness.index()].is_alive() {
+                self.learn_with_causes(witness,Belief {key,value:1,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);
+            }
+        }
     }
 }

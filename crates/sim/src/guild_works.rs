@@ -129,6 +129,28 @@ pub(crate) struct GuildBattleSupport {
         world.players[0].larder.ate_today=false;world.players[0].larder.pantry.push(a2_protocol::Graded {kind:table.bread,grade:2,qty:u16::MAX});
         world.daily_guild_halls();assert_eq!(world.groups[0].store[0].good,a2_protocol::Good::Graded {kind:table.bread,grade:2,qty:1});
     }
+    #[test] fn quartermaster_issues_real_draughts_before_a_joint_departure_without_remote_supply() {
+        let mut world=hall();let kind=ItemKindId(1);
+        world.groups[0].purse=0;world.give_purse(LEADER,100).unwrap();world.groups[0].guild.rule=Some(a2_protocol::GuildRule::Founder);
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        content.apothecary.belt_places=2;
+        content.remedies.push(a2_content::RemedyDef {item:kind,kind:a2_content::RemedyKind::QuickDraught,potency:1000,heals:150,eases:0,condition:None});
+        content.guilds.standards[GuildStandard::Quartermaster as usize].effect=1;
+        world.groups[0].guild.standards.push(GuildStandard::Quartermaster);
+        world.add_graded(LEADER,kind,2,2,Some(crate::ledger::Source::Birth)).unwrap();
+        world.group_stow(LEADER,&a2_protocol::Bundle {goods:vec![a2_protocol::Good::Graded {kind,grade:2,qty:2}]}).unwrap();
+        let before=world.snapshot();world.guild_provision_company(&[LEADER]);assert_eq!(world.snapshot(),before);
+        world.players[0].body.location=LocationId(1);world.players[1].body.location=LocationId(1);
+        let before=world.snapshot();world.guild_provision_company(&[LEADER,MEMBER]);assert_eq!(world.snapshot(),before);
+        world.players[0].body.location=LocationId(0);world.players[1].body.location=LocationId(0);
+        world.join_party(LEADER,MEMBER).unwrap();
+        let report=world.apply(LEADER,a2_protocol::Turn {acts:Vec::new(),action:a2_protocol::Action::Travel {to:LocationId(1)}});
+        assert_eq!(report.action_failure,None);
+        assert!(world.groups[0].store.is_empty());
+        for who in [LEADER,MEMBER] {assert_eq!(world.players[who.index()].apothecary.belt,[(kind,2)]);assert!(world.players[who.index()].larder.pantry.iter().any(|held|held.kind==kind&&held.qty==1));}
+        let takers:Vec<_>=world.groups[0].ledger.iter().filter(|entry|entry.kind==crate::guilds::LedgerKind::Taken).map(|entry|entry.who).collect();assert_eq!(takers,[LEADER,MEMBER]);
+        world.validate_invariants().unwrap();
+    }
     #[test] fn a_sheltering_guild_can_take_the_blood_oath_before_it_is_marked_red() {
         let mut world=hall();let before=world.snapshot();
         assert_eq!(world.choose_standard(LEADER,GuildStandard::BloodOath,None),Err(Failure::InvalidParams));assert_eq!(world.snapshot(),before);
@@ -299,6 +321,31 @@ impl World {
             let heartened=if state.prestige>0 {self.guild_work_effect(person,GuildWork::TrophyHall).max(0)}else{0};
             Some(GuildBattleSupport {person,conditions,standards,commander,order,heartened})
         }).collect()
+    }
+    /// A company draws its field supply while physically leaving the common store.
+    /// Scarce lots are issued in ascending member order; nothing moves from a remote hall.
+    pub(crate) fn guild_provision_company(&mut self,members:&[PlayerId]) {
+        let mut recipients=members.to_vec();recipients.sort();recipients.dedup();
+        for who in recipients.iter().copied() {
+            let Some(member)=self.players[who.index()].group else {continue;};
+            let group=&self.groups[member.group.index()];
+            if group.guild.level==0||!group.guild.standards.contains(&GuildStandard::Quartermaster)
+                ||self.players[who.index()].body.location!=group.address||self.guild_rank(who)==a2_protocol::GuildRank::Recruit
+                ||recipients.iter().filter(|person|self.players[person.index()].is_alive()&&self.players[person.index()].body.location==group.address&&self.players[person.index()].group.is_some_and(|held|held.group==member.group)).count()<2 {continue;}
+            let draught=|kind|matches!(self.content.remedy_kind(kind),Some(a2_content::RemedyKind::QuickDraught|a2_content::RemedyKind::SlowDraught));
+            let player=&self.players[who.index()];
+            if player.apothecary.belt.iter().any(|&(kind,grade)|draught(kind)&&player.larder.pantry.iter().any(|held|(held.kind,held.grade)==(kind,grade)&&held.qty>0)) {continue;}
+            let mut belt:Vec<_>=player.apothecary.belt.iter().filter(|&&(kind,grade)|!draught(kind)&&player.larder.pantry.iter().any(|held|(held.kind,held.grade)==(kind,grade)&&held.qty>0)).map(|&(kind,grade)|a2_protocol::BeltPlace {kind,grade}).collect();
+            if belt.len()>=usize::from(self.content.apothecary.belt_places).min(a2_content::MAX_BELT) {continue;}
+            let units=u16::try_from(self.content.guilds.standards[GuildStandard::Quartermaster as usize].effect.max(0)).expect("authored supply fits");
+            let lot=group.store.iter().filter_map(|lot|match lot.good {a2_protocol::Good::Graded {kind,grade,qty} if draught(kind)&&qty>0=>Some((kind,grade,qty)),_=>None}).min_by_key(|&(kind,grade,_)|(kind,std::cmp::Reverse(grade)));
+            let Some((kind,grade,qty))=lot else {continue;};let qty=qty.min(units);if qty==0 {continue;}
+            let good=a2_protocol::Good::Graded {kind,grade,qty};
+            let pantry_room=player.larder.pantry.iter().find(|held|(held.kind,held.grade)==(kind,grade)).map_or(player.larder.pantry.len()<crate::life::larder::MAX_PANTRY,|held|held.qty.checked_add(qty).is_some());
+            if !pantry_room||!crate::life::apothecary::fits_all(&self.content,player,[&good]) {continue;}
+            self.group_take(who,&a2_protocol::Bundle {goods:vec![good]}).expect("physical supply and pack validated");
+            belt.push(a2_protocol::BeltPlace {kind,grade});self.hang_belt(who,&belt).expect("issued draught fits its belt place");
+        }
     }
     /// Rank admits the command; its weight is only the recipient's own held respect.
     pub(crate) fn guild_command_authority(&self,person:PlayerId,commander:PlayerId)->i32 {

@@ -575,3 +575,5 @@ chronicle "guild-grievance" {significance 350; template "{member} remembered a w
 
 chronicle "guild-bounty-posted" {significance 450; template "{member} posted a {detail} col bounty on {other} from {company} purse."; actor "member"; actor "other" optional=#true; value "company" type="group"; second "detail" type="number";}
 verb "guild-bounty" {kind "act"; resolver "guild-bounty"; describe "Post a bounty from the guild purse."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns; chronicle "guild-bounty-posted";}
+
+fact "guild-attacked" {truth "none"; args "group" "group"; value "bool"; secrecy 0; news 900; decay-per-day 0; price 0; lie-allowed #true; track #true; floor 0; cap 24;}

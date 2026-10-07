@@ -957,7 +957,7 @@ completion probability or treated as exclusive sold/used/kept fates.
 
 ### Persistent travelling bands
 
-A group has an inline slot bounded to 768 B, retained after dissolution. A registered
+A group has an inline slot bounded to 768 B, retained after dissolution. The shelter-effect bit records whether the current prestige reader applies the authored marked-member penalty. A registered
 guild has at most forty-eight ascending members; a band has six. Shared backing is bounded
 by the level table, 32 household `Lot` entries (20 B each), sixteen ledger
 entries (40 B each), and 96 carried-loot references (4 B each). Vector spare capacity

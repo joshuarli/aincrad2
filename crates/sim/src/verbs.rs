@@ -395,7 +395,7 @@ impl World {
         }
         let ends=SimTime(self.time.0.checked_add(duration).expect("episode time fits"));let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episodes exhausted");
         let members=self.picnic_members(id,&action);
-        if let Action::Travel {to}=&action && self.content.locations[location.index()].safe && !self.content.locations[to.index()].safe {for &member in &members {self.departed(member);self.departed_with_kit(member);}self.begin_expedition(id,&members,location);}
+        if let Action::Travel {to}=&action && self.content.locations[location.index()].safe && !self.content.locations[to.index()].safe {self.guild_provision_company(&members);for &member in &members {self.departed(member);self.departed_with_kit(member);}self.begin_expedition(id,&members,location);}
         // Anyone still counted out who stands in a safe place and is not leaving it is home.
         else if safe {for &member in &members {self.expedition_home(member);}}
         for member in &members {
