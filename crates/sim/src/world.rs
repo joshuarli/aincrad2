@@ -600,11 +600,12 @@ impl World {
             }
         }
         if self.standing.commitments.iter().zip(&commitment_receipts).any(|(commitment,receipt)|commitment.receipt!=receipt.map(|(_,id)|id)) {return Err("commitment receipt index disagrees with chronicle".into());}
-        let total:u64=self.players.iter().map(|p|u64::from(p.wallet)).chain(self.groups.iter().map(|group|u64::from(group.purse))).sum();
+        let holdings=self.ledger_holdings();
+        let total=holdings.col;
         let available=self.money_initial.checked_add(self.money_sources).ok_or("money ledger overflow")?;
         let expected=available.checked_sub(self.money_sinks).ok_or("money sinks exceed sources")?;
         if total!=expected {return Err("money conservation violated".into());}
-        self.ledger.validate(&self.ledger_holdings())?;
+        self.ledger.validate(&holdings)?;
         if self.ledger.items.len()!=self.content.items.len()||self.ledger.money_sources[crate::ledger::MoneySource::Birth as usize]!=self.money_initial||self.ledger.money_sources.iter().skip(1).sum::<u64>()!=self.money_sources||self.ledger.money_sinks.iter().sum::<u64>()!=self.money_sinks {return Err("classified money ledger disagrees with world totals".into());}
         if self.queue.keys().any(|(time,_)|*time<self.time) {return Err("event queue contains past events".into());}
         for (index,item) in self.items.iter().enumerate() {

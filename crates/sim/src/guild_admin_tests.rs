@@ -34,14 +34,14 @@ fn register(world:&mut World,rule:GuildRule){world.give_purse(PlayerId(0),100).u
     let purse=world.groups[0].purse;let wallet=world.players[1].wallet;
     for amount in [7,12] {world.players[1].wallet+=amount;world.money_sources+=u64::from(amount);world.ledger.money_source(crate::ledger::MoneySource::Quest,u64::from(amount));world.note_group_earnings(PlayerId(1),amount);}
     assert_eq!(world.players[1].wallet,wallet+16);assert_eq!(world.groups[0].purse,purse+3);assert_eq!(world.observe(PlayerId(1)).me.group.unwrap().owed,0);
-    world.time=SimTime(7*1440);world.queue.clear();world.day_groups();assert_eq!(world.players[1].wallet,wallet+16);world.validate_invariants().unwrap();
+    world.move_clock(SimTime(7*1440));world.queue.clear();world.day_groups();assert_eq!(world.players[1].wallet,wallet+16);world.validate_invariants().unwrap();
 }
 #[test] fn two_unpaid_weeks_reduce_level_and_members_are_kept_within_the_new_capacity() {
     let mut world=world();register(&mut world,GuildRule::Founder);
     for index in 2..6 {accept(&mut world,PlayerId(0),PlayerId(index));}
     let remaining=world.groups[0].purse;world.pay_from_purse(PlayerId(0),PlayerId(2),remaining).unwrap();
-    world.time=SimTime(7*1440);world.queue.clear();world.day_groups();assert_eq!(world.groups[0].guild.level,1);
-    world.time=SimTime(14*1440);world.queue.clear();world.day_groups();assert_eq!(world.groups[0].guild.level,0);assert_eq!(world.groups[0].members.len(),6);world.validate_invariants().unwrap();
+    world.move_clock(SimTime(7*1440));world.queue.clear();world.day_groups();assert_eq!(world.groups[0].guild.level,1);
+    world.move_clock(SimTime(14*1440));world.queue.clear();world.day_groups();assert_eq!(world.groups[0].guild.level,0);assert_eq!(world.groups[0].members.len(),6);world.validate_invariants().unwrap();
 }
 #[test] fn knowledge_is_shared_only_by_consulting_and_only_the_holders_claim_is_pooled() {
     let mut world=world();register(&mut world,GuildRule::Assembly);

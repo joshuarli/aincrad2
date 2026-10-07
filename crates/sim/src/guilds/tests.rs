@@ -28,7 +28,7 @@ fn accepting_membership_founds_a_persistent_band_and_retains_its_commitment() {
 #[test]
 fn dues_transfer_money_and_insufficient_col_breaks_only_that_weeks_obligation() {
     let mut world=world();accept(&mut world,PlayerId(0),PlayerId(1));
-    let total=world.ledger_holdings().col;world.time=world.time.plus_minutes(7*1440);world.queue.clear();
+    let total=world.ledger_holdings().col;world.move_clock(world.time.plus_minutes(7*1440));world.queue.clear();
     let due=12u32;world.groups[0].dues=1;world.note_group_earnings(PlayerId(0),120);world.note_group_earnings(PlayerId(1),120);
     let poorer=PlayerId(1);let excess=world.players[1].wallet;world.players[1].wallet=0;world.players[0].wallet+=excess;
     world.day_groups();assert_eq!(world.groups[0].purse,due);

@@ -66,6 +66,21 @@ pub(crate) struct GuildBattleSupport {
         world.time=world.groups[0].guild.combat_commands[0].expires;
         assert!(world.guild_battle_support(&[LEADER,MEMBER]).iter().all(|entry|entry.commander.is_none()&&entry.order.is_none()));
     }
+    #[test] fn a_lit_trophy_hall_heartens_a_joint_boss_company_away_from_the_hall() {
+        let mut world=hall();
+        world.build_work(LEADER,GuildWork::TrophyHall,DwellingId(0)).unwrap();world.groups[0].guild.prestige=100;
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        content.bosses.push(a2_content::BossDef {id:BossId(0),name:"Lord".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:100,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:0});
+        let room=content.bosses[0].location;
+        for who in [LEADER,MEMBER] {world.players[who.index()].body.location=room;assert_eq!(world.guild_work_effect(who,GuildWork::TrophyHall),0);}
+        let support=world.guild_battle_support(&[LEADER,MEMBER,PlayerId(2)]);
+        assert_eq!(support.iter().map(|entry|(entry.person,entry.heartened)).collect::<Vec<_>>(),[(LEADER,2),(MEMBER,2)]);
+        assert!(world.guild_battle_support(&[LEADER]).is_empty());assert!(world.guild_battle_support(&[LEADER,PlayerId(2)]).is_empty());
+        world.groups[0].guild.works[0].lit=false;
+        assert!(world.guild_battle_support(&[LEADER,MEMBER]).iter().all(|entry|entry.heartened==0));
+        world.groups[0].guild.works[0].lit=true;world.groups[0].guild.prestige=0;
+        assert!(world.guild_battle_support(&[LEADER,MEMBER]).iter().all(|entry|entry.heartened==0));
+    }
     #[test] fn the_cellar_keeps_drink_and_the_vault_keeps_other_goods() {
         let mut world=hall();let group=GroupId(0);let item=world.players[0].weapon.unwrap();
         let kind=world.items[item.index()].kind;

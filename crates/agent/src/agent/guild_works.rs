@@ -60,6 +60,22 @@ fn standard_score(view:&Deliberation,content:&Content,standard:GuildStandard)->i
     use super::*;
     use super::super::fixtures::{pack,view,subjective};
     use a2_base::{ids::*,Permille};
+    #[test] fn a_follower_marshal_forms_the_existing_consented_partys_squad() {
+        use a2_protocol::*;
+        let mut content=pack();let mut actor=view();let captain=PlayerId(1);
+        content.guilds.levels=(0..6).map(|_|a2_content::guilds::GuildLevel {members:20,..Default::default()}).collect();
+        actor.me.party=Some(PartyStatus {id:PartyId(0),suspended:false,leader:captain,members:vec![actor.me.id,captain],next_action:None});
+        actor.me.group=Some(GroupStatus {group:GroupId(0),name:"Company".into(),leader:Some(captain),members:vec![actor.me.id,captain],purse:0,dues:1,owed:0,loot:a2_base::GroupLoot::ByTurn,address:LocationId(0),loot_due:Vec::new(),store:Vec::new(),guild:GuildStatus {level:2,capacity:20,prestige:24000,registration_shortfall:0,registration_members:5,registration_fee:600,rule:GuildRule::Founder,officers:vec![GuildOfficer {person:actor.me.id,power:GuildPower::Marshal}],halls:Vec::new(),works:Vec::new(),standards:Vec::new(),standards_changed:None,squads:Vec::new(),combat_commands:Vec::new(),aim:None,probation_days:0,open_admission:true,shelter:false,red:false,rank:GuildRank::Officer,attack_order:None,knowledge_day:u32::MAX,standing:GuildStanding::default(),backing:None,grievances:Vec::new(),meeting:None,stances:Vec::new(),pool_count:0,missed_fees:0,next_level_fee:None,next_level_mark:None}});
+        let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
+        assert_eq!(chosen,vec![Act::FormSquad {captain,members:vec![actor.me.id,captain]}]);
+        actor.me.group.as_mut().unwrap().guild.officers[0].power=GuildPower::Steward;
+        let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
+        assert!(!chosen.iter().any(|act|matches!(act,Act::FormSquad {..})));
+        actor.me.group.as_mut().unwrap().guild.officers[0].power=GuildPower::Marshal;
+        actor.me.party.as_mut().unwrap().suspended=true;
+        let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
+        assert!(!chosen.iter().any(|act|matches!(act,Act::FormSquad {..})));
+    }
     #[test] fn standards_reflect_the_leaders_own_loyalty_and_boldness() {
         let mut content=pack();let mut actor=view();
         let loyalty=TraitId(u16::try_from(content.traits.len()).unwrap());

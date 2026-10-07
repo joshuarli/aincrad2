@@ -40,7 +40,8 @@ fn duplicated_theft_bundle_fails_without_moving_money() {
 fn a_store_theft_moves_a_stowed_piece_without_revealing_its_hidden_taker() {
     let mut world=world();std::sync::Arc::make_mut(&mut world.content).crime.take_notice=0;
     let (thief,owner)=(PlayerId(0),PlayerId(1));let home=world.content.dwellings[0].id;let at=world.content.dwellings[0].location;
-    world.dwellings[home.index()].tenants=vec![thief,owner];world.players[0].body.location=at;world.players[1].body.location=at;
+    world.dwellings[home.index()].tenants=vec![thief,owner];
+    for person in [thief,owner] {world.players[person.index()].home.dwelling=Some(home);world.players[person.index()].body.location=at;}
     let kind=world.content.books.first().unwrap().item;let item=world.create_item(kind,owner,crate::ledger::Source::Birth);let goods=Bundle {goods:vec![Good::Item {item}]};
     world.stow(owner,&goods).unwrap();world.steal(thief,StoreTarget::Home(home),goods).unwrap();
     assert!(world.dwellings[home.index()].store.is_empty());assert_eq!(world.items[item.index()].owner,ItemOwner::Player(thief));

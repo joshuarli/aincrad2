@@ -37,6 +37,31 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
     use super::*;
     use super::super::fixtures::{pack,view,subjective};
     use a2_base::ids::PlayerId;
+    fn recruiting_group()->a2_protocol::GroupStatus {
+        use a2_protocol::*;
+        use a2_base::ids::*;
+        GroupStatus {group:GroupId(0),name:"Company".into(),leader:Some(PlayerId(1)),members:vec![PlayerId(0),PlayerId(1)],purse:0,dues:1,owed:0,loot:a2_base::GroupLoot::ByTurn,address:LocationId(0),loot_due:Vec::new(),store:Vec::new(),guild:GuildStatus {level:1,capacity:12,prestige:12000,registration_shortfall:0,registration_members:5,registration_fee:600,rule:GuildRule::Founder,officers:vec![GuildOfficer {person:PlayerId(0),power:GuildPower::Recruiter}],halls:Vec::new(),works:Vec::new(),standards:Vec::new(),standards_changed:None,squads:Vec::new(),combat_commands:Vec::new(),aim:None,probation_days:0,open_admission:true,shelter:false,red:false,rank:GuildRank::Officer,attack_order:None,knowledge_day:u32::MAX,standing:GuildStanding::default(),backing:None,grievances:Vec::new(),meeting:None,stances:Vec::new(),pool_count:0,missed_fees:0,next_level_fee:None,next_level_mark:None}}
+    }
+    #[test] fn a_delegated_recruiter_invites_and_the_former_authority_stops_inviting() {
+        use a2_base::Permille;
+        use a2_protocol::*;
+        let mut content=pack();let mut actor=view();let candidate=PlayerId(2);
+        content.bands=a2_content::BandRules {names:vec!["Company".into()],loot:a2_base::GroupLoot::ByTurn,dues:1,store_places:120,invitation_affinity:100,leave_affinity:-350,reserve_col:60};
+        actor.me.group=Some(recruiting_group());
+        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:candidate,level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
+        actor.relationships.push(RelationshipStatus {fights:0,player:candidate,affinity:200,trust:300,respect:0,familiarity:Permille::new(500),friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
+        let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
+        assert!(chosen.contains(&Act::FoundBand {to:candidate}));
+        let guild=actor.me.group.as_mut().unwrap();guild.leader=Some(actor.me.id);guild.guild.rank=GuildRank::Leader;guild.guild.officers[0].person=PlayerId(1);
+        let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
+        assert!(!chosen.iter().any(|act|matches!(act,Act::FoundBand {..})));
+        actor.me.group.as_mut().unwrap().guild.officers.clear();
+        let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
+        assert!(chosen.contains(&Act::FoundBand {to:candidate}));
+        actor.me.group.as_mut().unwrap().guild.open_admission=false;
+        let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
+        assert!(!chosen.iter().any(|act|matches!(act,Act::FoundBand {..})));
+    }
     #[test] fn a_held_deed_changes_which_friend_is_invited() {
         use a2_base::{ids::*,Permille,SimTime};
         use a2_content::{FactKindDef,FactType,DeedDef,DeedWitness,DeedUnit};
