@@ -3,7 +3,7 @@
 
 world {
     monster "Silk Spool Spider" {
-        level 39
+        level 25
         col-min 6965
         col-max 8315
         drop "Mantis Blade" chance=260 quantity=5
@@ -45,14 +45,14 @@ battle {
     }
 
     equipment "silk-spool-spider-weapon-1" slot="claws" natural=#true {
-        weapon family="claw" power=5 channel="slash" penetration=120 hands=0
+        weapon family="claw" power=3 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "silk-spool-spider-bridge-mouth-strand"
         grants "silk-spool-spider-rope-bow-pull"
     }
 
     equipment "silk-spool-spider-weapon-2" slot="natural" natural=#true {
-        weapon family="lash" power=5 channel="slash" penetration=120 hands=0
+        weapon family="lash" power=3 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -60,9 +60,9 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 5
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
             protection "fire" 1
         }
     }

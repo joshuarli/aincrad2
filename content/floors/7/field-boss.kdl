@@ -15,13 +15,13 @@ world {
         location "Smuggler's Cove"
         sentinel "Mudjaw Crocodile"
         reward "Sunscale Cove Maul"
-        recommended-power 5600
+        recommended-power 2600
         xp 3000
         col 33600
-        raid-min-level 31
-        raid-min-size 3
-        phase 1 below-hp=1000 pattern="Cove Mouth" hp=3080
-        phase 2 below-hp=450 pattern="Sandbar Roll" hp=2520
+        raid-min-level 20
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Cove Mouth" hp=770
+        phase 2 below-hp=450 pattern="Sandbar Roll" hp=630
     }
 }
 
@@ -111,7 +111,7 @@ battle {
     }
 
     equipment "sunscale-crocodile-weapon-1" slot="jaws" natural=#true {
-        weapon family="bite" power=6 channel="pierce" penetration=250 hands=0
+        weapon family="bite" power=3 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "sunscale-crocodile-ledge-mouth-bite"
         grants "sunscale-crocodile-tidepool-roll"
@@ -121,7 +121,7 @@ battle {
     }
 
     equipment "sunscale-crocodile-weapon-2" slot="tail" natural=#true {
-        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
+        weapon family="tail" power=2 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -129,9 +129,9 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 5
-            protection "pierce" 4
-            protection "blunt" 5
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
             protection "fire" 1
         }
     }
@@ -145,10 +145,10 @@ battle {
         attribute "experience" 20
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 3333
-        scale "blood" 2499
-        scale "shock" 1666
-        scale "poise" 1666
+        scale "vitality" 833
+        scale "blood" 624
+        scale "shock" 416
+        scale "poise" 416
         natural "sunscale-crocodile-weapon-1"
         natural "sunscale-crocodile-weapon-2"
         natural "sunscale-crocodile-hide"
@@ -177,7 +177,7 @@ battle {
 
     boss mirrors-boss="Sunscale Crocodile" species="sunscale-crocodile" sentinel="mudjaw-crocodile" {
         phase below=1000 doctrine="sunscale-crocodile-phase-1"
-        phase below=450 doctrine="sunscale-crocodile-phase-2" adds=1 status="berserk"
+        phase below=450 doctrine="sunscale-crocodile-phase-2" status="berserk"
         pattern "Cove Mouth" tag="cove-mouth"
         pattern "Sandbar Roll" tag="sandbar-roll"
         pattern "The Sunlit Jaw Lift" tag="the-sunlit-jaw-lift"

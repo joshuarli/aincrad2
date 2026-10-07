@@ -15,13 +15,13 @@ world {
         location "High Nest"
         sentinel "Bridge Mantis"
         reward "Matron Spinneret Halberd"
-        recommended-power 6240
+        recommended-power 2900
         xp 3000
         col 37440
-        raid-min-level 35
-        raid-min-size 3
-        phase 1 below-hp=1000 pattern="Nest Web" hp=3432
-        phase 2 below-hp=450 pattern="Silk Drop" hp=2808
+        raid-min-level 23
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Nest Web" hp=858
+        phase 2 below-hp=450 pattern="Silk Drop" hp=702
     }
 }
 
@@ -111,7 +111,7 @@ battle {
     }
 
     equipment "silk-matron-weapon-1" slot="claws" natural=#true {
-        weapon family="claw" power=6 channel="slash" penetration=120 hands=0
+        weapon family="claw" power=3 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "silk-matron-nest-thread-pull"
         grants "silk-matron-silk-frame-drop"
@@ -121,7 +121,7 @@ battle {
     }
 
     equipment "silk-matron-weapon-2" slot="natural" natural=#true {
-        weapon family="lash" power=4 channel="slash" penetration=120 hands=0
+        weapon family="lash" power=2 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -129,9 +129,9 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 5
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 3
             protection "fire" 1
         }
     }
@@ -145,10 +145,10 @@ battle {
         attribute "experience" 20
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 3333
-        scale "blood" 2499
-        scale "shock" 1666
-        scale "poise" 1666
+        scale "vitality" 833
+        scale "blood" 624
+        scale "shock" 416
+        scale "poise" 416
         natural "silk-matron-weapon-1"
         natural "silk-matron-weapon-2"
         natural "silk-matron-hide"
@@ -177,7 +177,7 @@ battle {
 
     boss mirrors-boss="Silk Matron" species="silk-matron" sentinel="bridge-mantis" {
         phase below=1000 doctrine="silk-matron-phase-1"
-        phase below=450 doctrine="silk-matron-phase-2" adds=1 status="berserk"
+        phase below=450 doctrine="silk-matron-phase-2" status="berserk"
         pattern "Nest Web" tag="nest-web"
         pattern "Silk Drop" tag="silk-drop"
         pattern "The High Thread Fall" tag="the-high-thread-fall"

@@ -8,8 +8,8 @@ pack "world"
 location "Rixio" {
     kind "town"
     safe #true
-    level-min 29
-    level-max 29
+    level-min 18
+    level-max 18
     inn-price 419
     encounters-per-hour 0
     spawn-pool 0
@@ -23,8 +23,8 @@ location "Rixio" {
 location "Volupta" {
     kind "town"
     safe #true
-    level-min 29
-    level-max 29
+    level-min 18
+    level-max 18
     inn-price 419
     encounters-per-hour 0
     spawn-pool 0
@@ -38,8 +38,8 @@ location "Volupta" {
 location "River Levee" {
     kind "field"
     safe #false
-    level-min 29
-    level-max 32
+    level-min 18
+    level-max 20
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -51,8 +51,8 @@ location "River Levee" {
 location "Salt Marsh" {
     kind "field"
     safe #false
-    level-min 30
-    level-max 33
+    level-min 18
+    level-max 20
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -64,8 +64,8 @@ location "Salt Marsh" {
 location "Palm Shore" {
     kind "field"
     safe #false
-    level-min 31
-    level-max 34
+    level-min 18
+    level-max 21
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -77,8 +77,8 @@ location "Palm Shore" {
 location "Red-Dune Estuary" {
     kind "field"
     safe #false
-    level-min 32
-    level-max 35
+    level-min 18
+    level-max 22
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -90,8 +90,8 @@ location "Red-Dune Estuary" {
 location "Tide Cave" {
     kind "field"
     safe #false
-    level-min 33
-    level-max 35
+    level-min 19
+    level-max 22
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
@@ -103,9 +103,9 @@ location "Tide Cave" {
 location "Smuggler's Cove" {
     kind "field"
     safe #false
-    level-min 34
-    level-max 35
-    hidden #true
+    level-min 19
+    level-max 21
+    hidden #false
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
@@ -117,8 +117,8 @@ location "Smuggler's Cove" {
 location "Wyrm Labyrinth" {
     kind "labyrinth"
     safe #false
-    level-min 33
-    level-max 35
+    level-min 18
+    level-max 22
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -130,8 +130,8 @@ location "Wyrm Labyrinth" {
 location "Wyrm Labyrinth Level 2" {
     kind "labyrinth"
     safe #false
-    level-min 33
-    level-max 35
+    level-min 18
+    level-max 22
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -143,8 +143,8 @@ location "Wyrm Labyrinth Level 2" {
 location "Wyrm Labyrinth Level 3" {
     kind "labyrinth"
     safe #false
-    level-min 34
-    level-max 36
+    level-min 19
+    level-max 23
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -156,8 +156,8 @@ location "Wyrm Labyrinth Level 3" {
 location "Wyrm Labyrinth Level 4" {
     kind "labyrinth"
     safe #false
-    level-min 34
-    level-max 36
+    level-min 18
+    level-max 23
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -169,8 +169,8 @@ location "Wyrm Labyrinth Level 4" {
 location "Wyrm Labyrinth Level 5" {
     kind "labyrinth"
     safe #false
-    level-min 34
-    level-max 36
+    level-min 18
+    level-max 23
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -182,8 +182,8 @@ location "Wyrm Labyrinth Level 5" {
 location "Wyrm Labyrinth Level 6" {
     kind "labyrinth"
     safe #false
-    level-min 34
-    level-max 36
+    level-min 20
+    level-max 23
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -195,8 +195,8 @@ location "Wyrm Labyrinth Level 6" {
 location "Wyrm Crucible" {
     kind "boss"
     safe #false
-    level-min 35
-    level-max 35
+    level-min 21
+    level-max 21
     inn-price 0
     encounters-per-hour 0
     spawn-pool 0
@@ -206,7 +206,7 @@ location "Wyrm Crucible" {
 edge "floor-7-route-0" {
     from "River Levee"
     to "Rixio"
-    minutes 20
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -214,7 +214,7 @@ edge "floor-7-route-0" {
 edge "floor-7-route-1" {
     from "Rixio"
     to "Volupta"
-    minutes 15
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -222,7 +222,7 @@ edge "floor-7-route-1" {
 edge "floor-7-route-2" {
     from "Salt Marsh"
     to "Volupta"
-    minutes 25
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -230,7 +230,7 @@ edge "floor-7-route-2" {
 edge "floor-7-route-3" {
     from "River Levee"
     to "Salt Marsh"
-    minutes 30
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -238,7 +238,7 @@ edge "floor-7-route-3" {
 edge "floor-7-route-4" {
     from "Palm Shore"
     to "Salt Marsh"
-    minutes 30
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -246,7 +246,7 @@ edge "floor-7-route-4" {
 edge "floor-7-route-5" {
     from "Palm Shore"
     to "Red-Dune Estuary"
-    minutes 30
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -254,15 +254,15 @@ edge "floor-7-route-5" {
 edge "floor-7-route-6" {
     from "Palm Shore"
     to "Smuggler's Cove"
-    minutes 20
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-7-route-7" {
     from "Red-Dune Estuary"
     to "Tide Cave"
-    minutes 30
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -270,7 +270,7 @@ edge "floor-7-route-7" {
 edge "floor-7-labyrinth-door" {
     from "Tide Cave"
     to "Wyrm Labyrinth"
-    minutes 40
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -278,55 +278,55 @@ edge "floor-7-labyrinth-door" {
 edge "floor-7-level-1-stair" {
     from "Wyrm Labyrinth"
     to "Wyrm Labyrinth Level 2"
-    minutes 30
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-7-level-2-stair" {
     from "Wyrm Labyrinth Level 2"
     to "Wyrm Labyrinth Level 3"
-    minutes 30
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-7-level-3-stair" {
     from "Wyrm Labyrinth Level 3"
     to "Wyrm Labyrinth Level 4"
-    minutes 30
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-7-level-4-stair" {
     from "Wyrm Labyrinth Level 4"
     to "Wyrm Labyrinth Level 5"
-    minutes 30
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-7-level-5-stair" {
     from "Wyrm Labyrinth Level 5"
     to "Wyrm Labyrinth Level 6"
-    minutes 30
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-7-level-6-stair" {
     from "Wyrm Crucible"
     to "Wyrm Labyrinth Level 6"
-    minutes 45
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-7-stair" {
     from "Cube Court"
     to "Rixio"
-    minutes 30
+    minutes 10
     hidden #false
     encounter-rate 0
 }

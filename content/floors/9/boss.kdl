@@ -18,14 +18,14 @@ world {
         location "Iron Audience"
         sentinel "Basalt Ram"
         reward "Wyvern Blackblade"
-        recommended-power 17200
+        recommended-power 3700
         xp 3000
         col 103200
-        raid-min-level 41
-        raid-min-size 3
-        phase 1 below-hp=1000 pattern="Chain Court" hp=6048
-        phase 2 below-hp=680 pattern="Dais and Shadow" hp=6237
-        phase 3 below-hp=350 pattern="Black Wing Guard" hp=6615
+        raid-min-level 27
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Chain Court" hp=1512
+        phase 2 below-hp=680 pattern="Dais and Shadow" hp=1559
+        phase 3 below-hp=350 pattern="Black Wing Guard" hp=1653
     }
 }
 
@@ -182,7 +182,7 @@ battle {
     }
 
     equipment "varang-the-black-wyvern-weapon-1" slot="jaws" natural=#true {
-        weapon family="breath" power=6 channel="fire" penetration=120 hands=0
+        weapon family="breath" power=3 channel="fire" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "varang-the-black-wyvern-chain-screen-peck"
         grants "varang-the-black-wyvern-dais-side-wingbeat"
@@ -196,7 +196,7 @@ battle {
     }
 
     equipment "varang-the-black-wyvern-weapon-2" slot="natural" natural=#true {
-        weapon family="beak" power=4 channel="pierce" penetration=250 hands=0
+        weapon family="beak" power=2 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -204,9 +204,9 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 2
-            protection "pierce" 2
-            protection "blunt" 2
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
         }
     }
 
@@ -219,10 +219,10 @@ battle {
         attribute "experience" 20
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 8750
-        scale "blood" 6562
-        scale "shock" 4375
-        scale "poise" 4375
+        scale "vitality" 2187
+        scale "blood" 1640
+        scale "shock" 1093
+        scale "poise" 1093
         natural "varang-the-black-wyvern-weapon-1"
         natural "varang-the-black-wyvern-weapon-2"
         natural "varang-the-black-wyvern-hide"
@@ -262,7 +262,7 @@ battle {
 
     boss mirrors-boss="Varang The Black Wyvern" species="varang-the-black-wyvern" sentinel="basalt-ram" {
         phase below=1000 doctrine="varang-the-black-wyvern-phase-1"
-        phase below=680 doctrine="varang-the-black-wyvern-phase-2" adds=2 status="braced"
+        phase below=680 doctrine="varang-the-black-wyvern-phase-2" status="braced"
         phase below=350 doctrine="varang-the-black-wyvern-phase-3" status="berserk"
         pattern "Chain Court" tag="chain-court"
         pattern "Dais and Shadow" tag="dais-and-shadow"

@@ -3,7 +3,7 @@
 
 world {
     monster "Bamboo Viper" {
-        level 41
+        level 27
         col-min 17360
         col-max 18460
         drop "Bamboo Viper Venom" chance=260 quantity=5
@@ -44,14 +44,14 @@ battle {
     }
 
     equipment "bamboo-viper-weapon-1" slot="jaws" natural=#true {
-        weapon family="bite" power=5 channel="pierce" penetration=250 hands=0
+        weapon family="bite" power=3 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "bamboo-viper-culm-side-bite"
         grants "bamboo-viper-stem-wall-slide"
     }
 
     equipment "bamboo-viper-weapon-2" slot="tail" natural=#true {
-        weapon family="tail" power=5 channel="blunt" penetration=120 hands=0
+        weapon family="tail" power=3 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -59,9 +59,9 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 3
-            protection "pierce" 3
-            protection "blunt" 2
+            protection "slash" 2
+            protection "pierce" 2
+            protection "blunt" 1
         }
     }
 

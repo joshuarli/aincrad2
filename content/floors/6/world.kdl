@@ -8,8 +8,8 @@ pack "world"
 location "Stachion" {
     kind "town"
     safe #true
-    level-min 25
-    level-max 25
+    level-min 15
+    level-max 15
     inn-price 262
     encounters-per-hour 0
     spawn-pool 0
@@ -23,8 +23,8 @@ location "Stachion" {
 location "Gosukai" {
     kind "village"
     safe #true
-    level-min 25
-    level-max 25
+    level-min 15
+    level-max 15
     inn-price 262
     encounters-per-hour 0
     spawn-pool 0
@@ -38,8 +38,8 @@ location "Gosukai" {
 location "Sun Quarry" {
     kind "field"
     safe #false
-    level-min 25
-    level-max 28
+    level-min 15
+    level-max 20
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -51,8 +51,8 @@ location "Sun Quarry" {
 location "Split Ravine" {
     kind "field"
     safe #false
-    level-min 26
-    level-max 29
+    level-min 15
+    level-max 19
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -64,8 +64,8 @@ location "Split Ravine" {
 location "Red Canyon" {
     kind "field"
     safe #false
-    level-min 27
-    level-max 30
+    level-min 15
+    level-max 20
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -77,8 +77,8 @@ location "Red Canyon" {
 location "Cliff Road" {
     kind "field"
     safe #false
-    level-min 28
-    level-max 31
+    level-min 16
+    level-max 20
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -90,8 +90,8 @@ location "Cliff Road" {
 location "Mason Vault" {
     kind "field"
     safe #false
-    level-min 29
-    level-max 31
+    level-min 17
+    level-max 20
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
@@ -103,9 +103,9 @@ location "Mason Vault" {
 location "Gale Cleft" {
     kind "field"
     safe #false
-    level-min 30
-    level-max 31
-    hidden #true
+    level-min 17
+    level-max 20
+    hidden #false
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
@@ -117,8 +117,8 @@ location "Gale Cleft" {
 location "Pentagonal Labyrinth" {
     kind "labyrinth"
     safe #false
-    level-min 29
-    level-max 31
+    level-min 15
+    level-max 20
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -130,8 +130,8 @@ location "Pentagonal Labyrinth" {
 location "Pentagonal Labyrinth Level 2" {
     kind "labyrinth"
     safe #false
-    level-min 29
-    level-max 31
+    level-min 16
+    level-max 20
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -143,8 +143,8 @@ location "Pentagonal Labyrinth Level 2" {
 location "Pentagonal Labyrinth Level 3" {
     kind "labyrinth"
     safe #false
-    level-min 30
-    level-max 32
+    level-min 16
+    level-max 20
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -156,8 +156,8 @@ location "Pentagonal Labyrinth Level 3" {
 location "Pentagonal Labyrinth Level 4" {
     kind "labyrinth"
     safe #false
-    level-min 30
-    level-max 32
+    level-min 15
+    level-max 20
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -169,8 +169,8 @@ location "Pentagonal Labyrinth Level 4" {
 location "Pentagonal Labyrinth Level 5" {
     kind "labyrinth"
     safe #false
-    level-min 30
-    level-max 32
+    level-min 16
+    level-max 20
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -182,8 +182,8 @@ location "Pentagonal Labyrinth Level 5" {
 location "Pentagonal Labyrinth Level 6" {
     kind "labyrinth"
     safe #false
-    level-min 30
-    level-max 32
+    level-min 18
+    level-max 20
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -195,8 +195,8 @@ location "Pentagonal Labyrinth Level 6" {
 location "Cube Court" {
     kind "boss"
     safe #false
-    level-min 31
-    level-max 31
+    level-min 18
+    level-max 18
     inn-price 0
     encounters-per-hour 0
     spawn-pool 0
@@ -206,7 +206,7 @@ location "Cube Court" {
 edge "floor-6-route-0" {
     from "Stachion"
     to "Sun Quarry"
-    minutes 20
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -214,7 +214,7 @@ edge "floor-6-route-0" {
 edge "floor-6-route-1" {
     from "Gosukai"
     to "Stachion"
-    minutes 15
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -222,7 +222,7 @@ edge "floor-6-route-1" {
 edge "floor-6-route-2" {
     from "Gosukai"
     to "Split Ravine"
-    minutes 25
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -230,7 +230,7 @@ edge "floor-6-route-2" {
 edge "floor-6-route-3" {
     from "Split Ravine"
     to "Sun Quarry"
-    minutes 30
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -238,7 +238,7 @@ edge "floor-6-route-3" {
 edge "floor-6-route-4" {
     from "Red Canyon"
     to "Split Ravine"
-    minutes 30
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -246,7 +246,7 @@ edge "floor-6-route-4" {
 edge "floor-6-route-5" {
     from "Cliff Road"
     to "Red Canyon"
-    minutes 30
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -254,15 +254,15 @@ edge "floor-6-route-5" {
 edge "floor-6-route-6" {
     from "Gale Cleft"
     to "Red Canyon"
-    minutes 20
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-6-route-7" {
     from "Cliff Road"
     to "Mason Vault"
-    minutes 30
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -270,7 +270,7 @@ edge "floor-6-route-7" {
 edge "floor-6-labyrinth-door" {
     from "Mason Vault"
     to "Pentagonal Labyrinth"
-    minutes 40
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -278,55 +278,55 @@ edge "floor-6-labyrinth-door" {
 edge "floor-6-level-1-stair" {
     from "Pentagonal Labyrinth"
     to "Pentagonal Labyrinth Level 2"
-    minutes 30
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-6-level-2-stair" {
     from "Pentagonal Labyrinth Level 2"
     to "Pentagonal Labyrinth Level 3"
-    minutes 30
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-6-level-3-stair" {
     from "Pentagonal Labyrinth Level 3"
     to "Pentagonal Labyrinth Level 4"
-    minutes 30
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-6-level-4-stair" {
     from "Pentagonal Labyrinth Level 4"
     to "Pentagonal Labyrinth Level 5"
-    minutes 30
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-6-level-5-stair" {
     from "Pentagonal Labyrinth Level 5"
     to "Pentagonal Labyrinth Level 6"
-    minutes 30
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-6-level-6-stair" {
     from "Cube Court"
     to "Pentagonal Labyrinth Level 6"
-    minutes 45
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-6-stair" {
     from "Vacant Court"
     to "Stachion"
-    minutes 30
+    minutes 10
     hidden #false
     encounter-rate 0
 }

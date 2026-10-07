@@ -3,7 +3,7 @@
 
 world {
     monster "Tide Crab" {
-        level 30
+        level 18
         col-min 4325
         col-max 5275
         drop "Tide Shell" chance=260 quantity=5
@@ -49,14 +49,14 @@ battle {
     }
 
     equipment "tide-crab-weapon-1" slot="claws" natural=#true {
-        weapon family="claw" power=5 channel="slash" penetration=120 hands=0
+        weapon family="claw" power=3 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "tide-crab-salt-claw-snap"
         grants "tide-crab-pool-side-shove"
     }
 
     equipment "tide-crab-weapon-2" slot="natural" natural=#true {
-        weapon family="slam" power=5 channel="blunt" penetration=120 hands=0
+        weapon family="slam" power=3 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -64,9 +64,9 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 6
-            protection "pierce" 5
-            protection "blunt" 7
+            protection "slash" 3
+            protection "pierce" 3
+            protection "blunt" 3
             protection "fire" 1
         }
     }

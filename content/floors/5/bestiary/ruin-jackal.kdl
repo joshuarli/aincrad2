@@ -3,7 +3,7 @@
 
 world {
     monster "Ruin Jackal" {
-        level 23
+        level 14
         col-min 1805
         col-max 2855
         drop "Reaver Buckle" chance=260 quantity=5
@@ -40,7 +40,7 @@ battle {
     }
 
     equipment "ruin-jackal-weapon-1" slot="jaws" natural=#true {
-        weapon family="bite" power=5 channel="pierce" penetration=250 hands=0
+        weapon family="bite" power=2 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "ruin-jackal-column-edge-snap"
         grants "ruin-jackal-heel-turn-feint"
@@ -50,9 +50,9 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 2
-            protection "pierce" 2
-            protection "blunt" 2
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 1
         }
     }
 

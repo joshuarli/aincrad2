@@ -3,7 +3,7 @@
 
 world {
     monster "Dry-Hill Reaver" {
-        level 24
+        level 15
         col-min 1865
         col-max 3115
         drop "Reaver Buckle" chance=260 quantity=5
@@ -40,7 +40,7 @@ battle {
     }
 
     equipment "dry-hill-reaver-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="curved-sword" power=5 channel="slash" penetration=150 hands=1 block=6
+        weapon family="curved-sword" power=2 channel="slash" penetration=150 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-50
         grants "dry-hill-reaver-open-blade-cut"
         grants "dry-hill-reaver-right-hand-bind"

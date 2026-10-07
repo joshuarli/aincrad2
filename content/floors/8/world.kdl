@@ -8,8 +8,8 @@ pack "world"
 location "Frieven" {
     kind "town"
     safe #true
-    level-min 33
-    level-max 33
+    level-min 21
+    level-max 21
     inn-price 671
     encounters-per-hour 0
     spawn-pool 0
@@ -23,8 +23,8 @@ location "Frieven" {
 location "Sluve" {
     kind "village"
     safe #true
-    level-min 33
-    level-max 33
+    level-min 21
+    level-max 21
     inn-price 671
     encounters-per-hour 0
     spawn-pool 0
@@ -38,8 +38,8 @@ location "Sluve" {
 location "Canopy Road" {
     kind "field"
     safe #false
-    level-min 33
-    level-max 36
+    level-min 21
+    level-max 23
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -51,8 +51,8 @@ location "Canopy Road" {
 location "Bridge Grove" {
     kind "field"
     safe #false
-    level-min 34
-    level-max 37
+    level-min 21
+    level-max 24
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -64,8 +64,8 @@ location "Bridge Grove" {
 location "Flooded Roots" {
     kind "field"
     safe #false
-    level-min 35
-    level-max 38
+    level-min 21
+    level-max 24
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -77,8 +77,8 @@ location "Flooded Roots" {
 location "Resin Glade" {
     kind "field"
     safe #false
-    level-min 36
-    level-max 39
+    level-min 21
+    level-max 25
     inn-price 0
     encounters-per-hour 2
     spawn-pool 10
@@ -90,8 +90,8 @@ location "Resin Glade" {
 location "Hollow Trunk" {
     kind "field"
     safe #false
-    level-min 37
-    level-max 39
+    level-min 21
+    level-max 25
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
@@ -103,9 +103,9 @@ location "Hollow Trunk" {
 location "High Nest" {
     kind "field"
     safe #false
-    level-min 38
-    level-max 39
-    hidden #true
+    level-min 23
+    level-max 24
+    hidden #false
     inn-price 0
     encounters-per-hour 1
     spawn-pool 10
@@ -117,8 +117,8 @@ location "High Nest" {
 location "Black Crown Tree" {
     kind "labyrinth"
     safe #false
-    level-min 37
-    level-max 39
+    level-min 21
+    level-max 25
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -130,8 +130,8 @@ location "Black Crown Tree" {
 location "Black Crown Tree Level 2" {
     kind "labyrinth"
     safe #false
-    level-min 37
-    level-max 39
+    level-min 21
+    level-max 25
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -143,8 +143,8 @@ location "Black Crown Tree Level 2" {
 location "Black Crown Tree Level 3" {
     kind "labyrinth"
     safe #false
-    level-min 38
-    level-max 40
+    level-min 21
+    level-max 26
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -156,8 +156,8 @@ location "Black Crown Tree Level 3" {
 location "Black Crown Tree Level 4" {
     kind "labyrinth"
     safe #false
-    level-min 38
-    level-max 40
+    level-min 21
+    level-max 26
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -169,8 +169,8 @@ location "Black Crown Tree Level 4" {
 location "Black Crown Tree Level 5" {
     kind "labyrinth"
     safe #false
-    level-min 38
-    level-max 40
+    level-min 21
+    level-max 26
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -182,8 +182,8 @@ location "Black Crown Tree Level 5" {
 location "Black Crown Tree Level 6" {
     kind "labyrinth"
     safe #false
-    level-min 38
-    level-max 40
+    level-min 23
+    level-max 26
     inn-price 0
     encounters-per-hour 2
     spawn-pool 4
@@ -195,8 +195,8 @@ location "Black Crown Tree Level 6" {
 location "Crown Heart" {
     kind "boss"
     safe #false
-    level-min 39
-    level-max 39
+    level-min 24
+    level-max 24
     inn-price 0
     encounters-per-hour 0
     spawn-pool 0
@@ -206,7 +206,7 @@ location "Crown Heart" {
 edge "floor-8-route-0" {
     from "Canopy Road"
     to "Frieven"
-    minutes 20
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -214,7 +214,7 @@ edge "floor-8-route-0" {
 edge "floor-8-route-1" {
     from "Frieven"
     to "Sluve"
-    minutes 15
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -222,7 +222,7 @@ edge "floor-8-route-1" {
 edge "floor-8-route-2" {
     from "Bridge Grove"
     to "Sluve"
-    minutes 25
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -230,7 +230,7 @@ edge "floor-8-route-2" {
 edge "floor-8-route-3" {
     from "Bridge Grove"
     to "Canopy Road"
-    minutes 30
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -238,7 +238,7 @@ edge "floor-8-route-3" {
 edge "floor-8-route-4" {
     from "Bridge Grove"
     to "Flooded Roots"
-    minutes 30
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -246,15 +246,15 @@ edge "floor-8-route-4" {
 edge "floor-8-route-5" {
     from "Flooded Roots"
     to "High Nest"
-    minutes 20
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-8-route-6" {
     from "Flooded Roots"
     to "Resin Glade"
-    minutes 30
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -262,7 +262,7 @@ edge "floor-8-route-6" {
 edge "floor-8-route-7" {
     from "Hollow Trunk"
     to "Resin Glade"
-    minutes 30
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -270,7 +270,7 @@ edge "floor-8-route-7" {
 edge "floor-8-labyrinth-door" {
     from "Black Crown Tree"
     to "Hollow Trunk"
-    minutes 40
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -278,55 +278,55 @@ edge "floor-8-labyrinth-door" {
 edge "floor-8-level-1-stair" {
     from "Black Crown Tree"
     to "Black Crown Tree Level 2"
-    minutes 30
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-8-level-2-stair" {
     from "Black Crown Tree Level 2"
     to "Black Crown Tree Level 3"
-    minutes 30
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-8-level-3-stair" {
     from "Black Crown Tree Level 3"
     to "Black Crown Tree Level 4"
-    minutes 30
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-8-level-4-stair" {
     from "Black Crown Tree Level 4"
     to "Black Crown Tree Level 5"
-    minutes 30
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-8-level-5-stair" {
     from "Black Crown Tree Level 5"
     to "Black Crown Tree Level 6"
-    minutes 30
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-8-level-6-stair" {
     from "Black Crown Tree Level 6"
     to "Crown Heart"
-    minutes 45
-    hidden #true
+    minutes 10
+    hidden #false
     encounter-rate 0
 }
 
 edge "floor-8-stair" {
     from "Wyrm Crucible"
     to "Frieven"
-    minutes 30
+    minutes 10
     hidden #false
     encounter-rate 0
 }

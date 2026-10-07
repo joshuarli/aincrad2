@@ -15,13 +15,13 @@ world {
         location "Sunken Chapel"
         sentinel "Reed Crab"
         reward "Shellback Altar Maul"
-        recommended-power 3680
+        recommended-power 1500
         xp 3000
         col 22080
-        raid-min-level 19
-        raid-min-size 3
-        phase 1 below-hp=1000 pattern="Shell Across the Nave" hp=2024
-        phase 2 below-hp=450 pattern="Keel Turn" hp=1656
+        raid-min-level 11
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Shell Across the Nave" hp=506
+        phase 2 below-hp=450 pattern="Keel Turn" hp=414
     }
 }
 
@@ -111,7 +111,7 @@ battle {
     }
 
     equipment "great-shellback-weapon-1" slot="jaws" natural=#true {
-        weapon family="bite" power=6 channel="pierce" penetration=250 hands=0
+        weapon family="bite" power=3 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "great-shellback-altar-side-shove"
         grants "great-shellback-keel-scrape"
@@ -121,7 +121,7 @@ battle {
     }
 
     equipment "great-shellback-weapon-2" slot="claws" natural=#true {
-        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        weapon family="claw" power=2 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -129,9 +129,9 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 6
-            protection "pierce" 5
-            protection "blunt" 7
+            protection "slash" 3
+            protection "pierce" 2
+            protection "blunt" 3
             protection "fire" 1
         }
     }
@@ -145,10 +145,10 @@ battle {
         attribute "experience" 20
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 3333
-        scale "blood" 2499
-        scale "shock" 1666
-        scale "poise" 1666
+        scale "vitality" 833
+        scale "blood" 624
+        scale "shock" 416
+        scale "poise" 416
         natural "great-shellback-weapon-1"
         natural "great-shellback-weapon-2"
         natural "great-shellback-hide"
@@ -177,7 +177,7 @@ battle {
 
     boss mirrors-boss="Great Shellback" species="great-shellback" sentinel="reed-crab" {
         phase below=1000 doctrine="great-shellback-phase-1"
-        phase below=450 doctrine="great-shellback-phase-2" adds=1 status="berserk"
+        phase below=450 doctrine="great-shellback-phase-2" status="berserk"
         pattern "Shell Across the Nave" tag="shell-across-the-nave"
         pattern "Keel Turn" tag="keel-turn"
         pattern "The Dry Altar Turn" tag="the-dry-altar-turn"

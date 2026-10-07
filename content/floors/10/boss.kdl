@@ -18,14 +18,14 @@ world {
         location "Serpent Banner Hall"
         sentinel "Iron-Mask Samurai"
         reward "Kagachi Katana"
-        recommended-power 19200
+        recommended-power 4000
         xp 3000
         col 115200
-        raid-min-level 46
-        raid-min-size 3
-        phase 1 below-hp=1000 pattern="Banners at Rest" hp=6720
-        phase 2 below-hp=680 pattern="Pillar Measure" hp=6930
-        phase 3 below-hp=350 pattern="Lord of the Long Hall" hp=7350
+        raid-min-level 30
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Banners at Rest" hp=1680
+        phase 2 below-hp=680 pattern="Pillar Measure" hp=1732
+        phase 3 below-hp=350 pattern="Lord of the Long Hall" hp=1837
     }
 }
 
@@ -182,7 +182,7 @@ battle {
     }
 
     equipment "kagachi-the-samurai-lord-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="katana" power=6 channel="slash" penetration=150 hands=2 block=5
+        weapon family="katana" power=3 channel="slash" penetration=150 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-49
         grants "kagachi-the-samurai-lord-first-pillar-cut"
         grants "kagachi-the-samurai-lord-banner-line-draw"
@@ -199,9 +199,9 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 2
-            protection "pierce" 2
-            protection "blunt" 3
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 2
         }
     }
 
@@ -214,10 +214,10 @@ battle {
         attribute "experience" 20
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 8750
-        scale "blood" 6562
-        scale "shock" 4375
-        scale "poise" 4375
+        scale "vitality" 2187
+        scale "blood" 1640
+        scale "shock" 1093
+        scale "poise" 1093
         natural "kagachi-the-samurai-lord-hide"
         carries "kagachi-the-samurai-lord-weapon-1"
         ability "advance"
@@ -257,7 +257,7 @@ battle {
 
     boss mirrors-boss="Kagachi The Samurai Lord" species="kagachi-the-samurai-lord" sentinel="iron-mask-samurai" {
         phase below=1000 doctrine="kagachi-the-samurai-lord-phase-1"
-        phase below=680 doctrine="kagachi-the-samurai-lord-phase-2" adds=2 status="braced"
+        phase below=680 doctrine="kagachi-the-samurai-lord-phase-2" status="braced"
         phase below=350 doctrine="kagachi-the-samurai-lord-phase-3" status="berserk"
         pattern "Banners at Rest" tag="banners-at-rest"
         pattern "Pillar Measure" tag="pillar-measure"

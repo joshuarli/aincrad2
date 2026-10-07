@@ -1,0 +1,2739 @@
+// Each ordinary creature meets a lone adventurer carrying the starting blade and cloak.
+// Bosses meet one or three adventurers with the same gear and one draught each.
+// Briefings compare the true techniques, a mistaken account and no account.
+
+scenario "floor2-crag-bull" {
+    seeds 1 40
+    vary "level" 12 14 16
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="crag-bull"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor2-jagged-worm" {
+    seeds 1 40
+    vary "level" 9 11 13
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="jagged-worm"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor2-lapis-winder" {
+    seeds 1 40
+    vary "level" 13 15 17
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="lapis-winder"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor2-lesser-taurus-striker" {
+    seeds 1 40
+    vary "level" 10 12 14
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="lesser-taurus-striker"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor2-mesa-goat" {
+    seeds 1 40
+    vary "level" 8 10 12
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="mesa-goat"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor2-redstone-burrower" {
+    seeds 1 40
+    vary "level" 11 13 15
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="redstone-burrower"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor2-rocky-cow" {
+    seeds 1 40
+    vary "level" 7 9 11
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="rocky-cow"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor2-storm-hornet" {
+    seeds 1 40
+    vary "level" 10 12 14
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="storm-hornet"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor2-taurus-ironguard" {
+    seeds 1 40
+    vary "level" 12 14 16
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="taurus-ironguard"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor2-taurus-ringhurler" {
+    seeds 1 40
+    vary "level" 11 13 15
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="taurus-ringhurler"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor2-trembling-ox" {
+    seeds 1 40
+    vary "level" 8 10 12
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="trembling-ox"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor2-vein-tender" {
+    seeds 1 40
+    vary "level" 12 14 16
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="vein-tender"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor2-windwasp" {
+    seeds 1 40
+    vary "level" 8 10 12
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="windwasp"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "field-floor2" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:bullbous-bow-gore-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:bullbous-bow-trample-round" confidence=230 from="briefed"
+        knows "signature" about="ability:bullbous-bow-horn-hook" confidence=230 from="briefed"
+        knows "signature" about="ability:bullbous-bow-bellow-charge" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:bullbous-bow-gore-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:bullbous-bow-trample-round" confidence=230 from="briefed"
+        knows "signature" about="ability:bullbous-bow-false-paw" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 1 3
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=6 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="bullbous-bow" boss="Bullbous Bow"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "boss-floor2" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:asterius-the-taurus-king-axe-measure" confidence=230 from="briefed"
+        knows "signature" about="ability:asterius-the-taurus-king-horn-jut" confidence=230 from="briefed"
+        knows "signature" about="ability:asterius-the-taurus-king-throne-stamp" confidence=230 from="briefed"
+        knows "signature" about="ability:asterius-the-taurus-king-king-s-hook" confidence=230 from="briefed"
+        knows "signature" about="ability:asterius-the-taurus-king-low-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:asterius-the-taurus-king-wrath-arc" confidence=230 from="briefed"
+        knows "signature" about="ability:asterius-the-taurus-king-gore-rush" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:asterius-the-taurus-king-axe-measure" confidence=230 from="briefed"
+        knows "signature" about="ability:asterius-the-taurus-king-horn-jut" confidence=230 from="briefed"
+        knows "signature" about="ability:asterius-the-taurus-king-false-kneel" confidence=230 from="briefed"
+        knows "signature" about="ability:asterius-the-taurus-king-false-wide-grip" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 1 3
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=6 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="asterius-the-taurus-king" boss="Asterius The Taurus King"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "floor3-brood-spider" {
+    seeds 1 40
+    vary "level" 13 15 17
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="brood-spider"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-dark-elf-sentinel" {
+    seeds 1 40
+    vary "level" 16 18 20
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="dark-elf-sentinel"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-dark-elf-skirmisher" {
+    seeds 1 40
+    vary "level" 14 16 18
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="dark-elf-skirmisher"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-fog-bat" {
+    seeds 1 40
+    vary "level" 11 13 15
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="fog-bat"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-forest-elf-lancer" {
+    seeds 1 40
+    vary "level" 15 17 19
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="forest-elf-lancer"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-forest-elf-scout" {
+    seeds 1 40
+    vary "level" 13 15 17
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="forest-elf-scout"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-glassweb-spider" {
+    seeds 1 40
+    vary "level" 12 14 16
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="glassweb-spider"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-greyback-wolf" {
+    seeds 1 40
+    vary "level" 14 16 18
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="greyback-wolf"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-hollow-warden" {
+    seeds 1 40
+    vary "level" 18 20 22
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="hollow-warden"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-ironbark-treant" {
+    seeds 1 40
+    vary "level" 16 18 20
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="ironbark-treant"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-mist-moth" {
+    seeds 1 40
+    vary "level" 17 19 21
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="mist-moth"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-mist-wolf" {
+    seeds 1 40
+    vary "level" 12 14 16
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="mist-wolf"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor3-walking-sapling" {
+    seeds 1 40
+    vary "level" 13 15 17
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="walking-sapling"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "field-floor3" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:nephila-regina-silk-casting" confidence=230 from="briefed"
+        knows "signature" about="ability:nephila-regina-queen-bite" confidence=230 from="briefed"
+        knows "signature" about="ability:nephila-regina-brood-tremor" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:nephila-regina-silk-casting" confidence=230 from="briefed"
+        knows "signature" about="ability:nephila-regina-queen-bite" confidence=230 from="briefed"
+        knows "signature" about="ability:nephila-regina-false-plunge" confidence=230 from="briefed"
+        knows "signature" about="ability:nephila-regina-false-weave" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 1 3
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=9 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="nephila-regina" boss="Nephila Regina"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "boss-floor3" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:nerius-the-evil-treant-root-grasp" confidence=230 from="briefed"
+        knows "signature" about="ability:nerius-the-evil-treant-vine-lash" confidence=230 from="briefed"
+        knows "signature" about="ability:nerius-the-evil-treant-bough-fall" confidence=230 from="briefed"
+        knows "signature" about="ability:nerius-the-evil-treant-heartwood-slam" confidence=230 from="briefed"
+        knows "signature" about="ability:nerius-the-evil-treant-thorn-spread" confidence=230 from="briefed"
+        knows "signature" about="ability:nerius-the-evil-treant-ground-heave" confidence=230 from="briefed"
+        knows "signature" about="ability:nerius-the-evil-treant-burning-sap" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:nerius-the-evil-treant-root-grasp" confidence=230 from="briefed"
+        knows "signature" about="ability:nerius-the-evil-treant-vine-lash" confidence=230 from="briefed"
+        knows "signature" about="ability:nerius-the-evil-treant-false-bloom-lash" confidence=230 from="briefed"
+        knows "signature" about="ability:nerius-the-evil-treant-false-root-stir" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 1 3
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=9 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="nerius-the-evil-treant" boss="Nerius The Evil Treant"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "floor4-canal-leech" {
+    seeds 1 40
+    vary "level" 10 12 14
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="canal-leech"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor4-fishman-captain" {
+    seeds 1 40
+    vary "level" 12 14 16
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="fishman-captain"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor4-fishman-netter" {
+    seeds 1 40
+    vary "level" 9 11 13
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="fishman-netter"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor4-fishman-spearman" {
+    seeds 1 40
+    vary "level" 10 12 14
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="fishman-spearman"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor4-iron-shell-crab" {
+    seeds 1 40
+    vary "level" 11 13 15
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="iron-shell-crab"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor4-lake-serpent" {
+    seeds 1 40
+    vary "level" 12 14 16
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="lake-serpent"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor4-marsh-serpent" {
+    seeds 1 40
+    vary "level" 8 10 12
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="marsh-serpent"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor4-mud-turtle" {
+    seeds 1 40
+    vary "level" 9 11 13
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="mud-turtle"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor4-reed-crab" {
+    seeds 1 40
+    vary "level" 8 10 12
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="reed-crab"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor4-reed-fishman" {
+    seeds 1 40
+    vary "level" 8 10 12
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="reed-fishman"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor4-reed-heron" {
+    seeds 1 40
+    vary "level" 7 9 11
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="reed-heron"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor4-sluice-gear-crab" {
+    seeds 1 40
+    vary "level" 12 14 16
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="sluice-gear-crab"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor4-stone-drip-eel" {
+    seeds 1 40
+    vary "level" 12 14 16
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="stone-drip-eel"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "field-floor4" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:great-shellback-altar-side-shove" confidence=230 from="briefed"
+        knows "signature" about="ability:great-shellback-keel-scrape" confidence=230 from="briefed"
+        knows "signature" about="ability:great-shellback-four-foot-brace" confidence=230 from="briefed"
+        knows "signature" about="ability:great-shellback-nave-wash" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:great-shellback-altar-side-shove" confidence=230 from="briefed"
+        knows "signature" about="ability:great-shellback-keel-scrape" confidence=230 from="briefed"
+        knows "signature" about="ability:great-shellback-false-tail-dip" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 1 3
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=11 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="great-shellback" boss="Great Shellback"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "boss-floor4" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:wythege-the-hippocampus-west-platform-feint" confidence=230 from="briefed"
+        knows "signature" about="ability:wythege-the-hippocampus-basin-coil" confidence=230 from="briefed"
+        knows "signature" about="ability:wythege-the-hippocampus-sluice-wake" confidence=230 from="briefed"
+        knows "signature" about="ability:wythege-the-hippocampus-deep-water-circle" confidence=230 from="briefed"
+        knows "signature" about="ability:wythege-the-hippocampus-tail-lip-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:wythege-the-hippocampus-platform-bite" confidence=230 from="briefed"
+        knows "signature" about="ability:wythege-the-hippocampus-tail-guard" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:wythege-the-hippocampus-west-platform-feint" confidence=230 from="briefed"
+        knows "signature" about="ability:wythege-the-hippocampus-basin-coil" confidence=230 from="briefed"
+        knows "signature" about="ability:wythege-the-hippocampus-false-head-lift" confidence=230 from="briefed"
+        knows "signature" about="ability:wythege-the-hippocampus-false-current-turn" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 1 3
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=12 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="wythege-the-hippocampus" boss="Wythege The Hippocampus"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "floor5-ash-scorpion" {
+    seeds 1 40
+    vary "level" 11 13 15
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="ash-scorpion"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor5-catacomb-guardian" {
+    seeds 1 40
+    vary "level" 15 17 19
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="catacomb-guardian"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor5-dry-hill-reaver" {
+    seeds 1 40
+    vary "level" 13 15 17
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="dry-hill-reaver"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor5-dust-skeleton" {
+    seeds 1 40
+    vary "level" 10 12 14
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="dust-skeleton"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor5-grave-moth" {
+    seeds 1 40
+    vary "level" 15 17 19
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="grave-moth"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor5-grave-soldier" {
+    seeds 1 40
+    vary "level" 12 14 16
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="grave-soldier"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor5-ossuary-hound" {
+    seeds 1 40
+    vary "level" 11 13 15
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="ossuary-hound"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor5-ossuary-lintel-keeper" {
+    seeds 1 40
+    vary "level" 15 17 19
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="ossuary-lintel-keeper"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor5-reaver-champion" {
+    seeds 1 40
+    vary "level" 15 17 19
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="reaver-champion"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor5-ruin-gargoyle" {
+    seeds 1 40
+    vary "level" 13 15 17
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="ruin-gargoyle"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor5-ruin-jackal" {
+    seeds 1 40
+    vary "level" 12 14 16
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="ruin-jackal"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor5-stone-page" {
+    seeds 1 40
+    vary "level" 11 13 15
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="stone-page"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor5-tomb-beetle" {
+    seeds 1 40
+    vary "level" 10 12 14
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="tomb-beetle"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "field-floor5" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:the-buried-centurion-lintel-head-drive" confidence=230 from="briefed"
+        knows "signature" about="ability:the-buried-centurion-niche-side-maul" confidence=230 from="briefed"
+        knows "signature" about="ability:the-buried-centurion-heel-set" confidence=230 from="briefed"
+        knows "signature" about="ability:the-buried-centurion-ossuary-sweep" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:the-buried-centurion-lintel-head-drive" confidence=230 from="briefed"
+        knows "signature" about="ability:the-buried-centurion-niche-side-maul" confidence=230 from="briefed"
+        knows "signature" about="ability:the-buried-centurion-false-crest-lift" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 1 3
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=14 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="the-buried-centurion" boss="The Buried Centurion"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "boss-floor5" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:fuscus-the-vacant-colossus-throneward-arm-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:fuscus-the-vacant-colossus-groove-step-maul" confidence=230 from="briefed"
+        knows "signature" about="ability:fuscus-the-vacant-colossus-dais-brace" confidence=230 from="briefed"
+        knows "signature" about="ability:fuscus-the-vacant-colossus-floor-line-shock" confidence=230 from="briefed"
+        knows "signature" about="ability:fuscus-the-vacant-colossus-right-side-advance" confidence=230 from="briefed"
+        knows "signature" about="ability:fuscus-the-vacant-colossus-empty-seat-reach" confidence=230 from="briefed"
+        knows "signature" about="ability:fuscus-the-vacant-colossus-stone-palm-fall" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:fuscus-the-vacant-colossus-throneward-arm-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:fuscus-the-vacant-colossus-groove-step-maul" confidence=230 from="briefed"
+        knows "signature" about="ability:fuscus-the-vacant-colossus-false-throne-turn" confidence=230 from="briefed"
+        knows "signature" about="ability:fuscus-the-vacant-colossus-false-arm-feint" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 1 3
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=15 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="fuscus-the-vacant-colossus" boss="Fuscus The Vacant Colossus"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "floor6-block-warden" {
+    seeds 1 40
+    vary "level" 18 20 22
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="block-warden"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor6-canyon-bat" {
+    seeds 1 40
+    vary "level" 13 15 17
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="canyon-bat"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor6-chisel-golem" {
+    seeds 1 40
+    vary "level" 18 20 22
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="chisel-golem"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor6-cliff-vulture" {
+    seeds 1 40
+    vary "level" 14 16 18
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="cliff-vulture"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor6-quarry-golem" {
+    seeds 1 40
+    vary "level" 15 17 19
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="quarry-golem"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor6-quarry-lizard" {
+    seeds 1 40
+    vary "level" 13 15 17
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="quarry-lizard"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor6-quarry-seam-mason" {
+    seeds 1 40
+    vary "level" 18 20 22
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="quarry-seam-mason"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor6-razor-kite" {
+    seeds 1 40
+    vary "level" 16 18 20
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="razor-kite"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor6-red-scree-salamander" {
+    seeds 1 40
+    vary "level" 18 20 22
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="red-scree-salamander"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor6-redscale-lizard" {
+    seeds 1 40
+    vary "level" 15 17 19
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="redscale-lizard"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor6-scree-centipede" {
+    seeds 1 40
+    vary "level" 14 16 18
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="scree-centipede"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor6-stone-tick" {
+    seeds 1 40
+    vary "level" 16 18 20
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="stone-tick"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor6-stoneback-gecko" {
+    seeds 1 40
+    vary "level" 17 19 21
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="stoneback-gecko"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "field-floor6" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:great-stoneback-slab-head-drive" confidence=230 from="briefed"
+        knows "signature" about="ability:great-stoneback-scree-side-tail" confidence=230 from="briefed"
+        knows "signature" about="ability:great-stoneback-cleft-brace" confidence=230 from="briefed"
+        knows "signature" about="ability:great-stoneback-gust-turn-sweep" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:great-stoneback-slab-head-drive" confidence=230 from="briefed"
+        knows "signature" about="ability:great-stoneback-scree-side-tail" confidence=230 from="briefed"
+        knows "signature" about="ability:great-stoneback-false-crown-lift" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 1 3
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=17 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="great-stoneback" boss="Great Stoneback"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "boss-floor6" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:the-irrational-cube-center-groove-step" confidence=230 from="briefed"
+        knows "signature" about="ability:the-irrational-cube-flat-face-hammer" confidence=230 from="briefed"
+        knows "signature" about="ability:the-irrational-cube-corner-shift" confidence=230 from="briefed"
+        knows "signature" about="ability:the-irrational-cube-five-line-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:the-irrational-cube-left-face-brace" confidence=230 from="briefed"
+        knows "signature" about="ability:the-irrational-cube-open-side-strike" confidence=230 from="briefed"
+        knows "signature" about="ability:the-irrational-cube-right-angle-drop" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:the-irrational-cube-center-groove-step" confidence=230 from="briefed"
+        knows "signature" about="ability:the-irrational-cube-flat-face-hammer" confidence=230 from="briefed"
+        knows "signature" about="ability:the-irrational-cube-false-fifth-face-turn" confidence=230 from="briefed"
+        knows "signature" about="ability:the-irrational-cube-false-corner-retreat" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 1 3
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=18 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="the-irrational-cube" boss="The Irrational Cube"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "floor7-estuary-stone-ape" {
+    seeds 1 40
+    vary "level" 20 22 24
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="estuary-stone-ape"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor7-lizardman-shieldbearer" {
+    seeds 1 40
+    vary "level" 19 21 23
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="lizardman-shieldbearer"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor7-lizardman-spearman" {
+    seeds 1 40
+    vary "level" 17 19 21
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="lizardman-spearman"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor7-mudjaw-crocodile" {
+    seeds 1 40
+    vary "level" 19 21 23
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="mudjaw-crocodile"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor7-palm-ape" {
+    seeds 1 40
+    vary "level" 17 19 21
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="palm-ape"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor7-razor-claw-crab" {
+    seeds 1 40
+    vary "level" 18 20 22
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="razor-claw-crab"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor7-red-dune-monitor" {
+    seeds 1 40
+    vary "level" 18 20 22
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="red-dune-monitor"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor7-river-crocodile" {
+    seeds 1 40
+    vary "level" 17 19 21
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="river-crocodile"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor7-river-lizardman" {
+    seeds 1 40
+    vary "level" 16 18 20
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="river-lizardman"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor7-shore-jackal" {
+    seeds 1 40
+    vary "level" 16 18 20
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="shore-jackal"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor7-surf-turtle" {
+    seeds 1 40
+    vary "level" 18 20 22
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="surf-turtle"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor7-tide-crab" {
+    seeds 1 40
+    vary "level" 16 18 20
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="tide-crab"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor7-tidepool-skate" {
+    seeds 1 40
+    vary "level" 20 22 24
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="tidepool-skate"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "field-floor7" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:sunscale-crocodile-ledge-mouth-bite" confidence=230 from="briefed"
+        knows "signature" about="ability:sunscale-crocodile-tidepool-roll" confidence=230 from="briefed"
+        knows "signature" about="ability:sunscale-crocodile-sandbar-tail" confidence=230 from="briefed"
+        knows "signature" about="ability:sunscale-crocodile-cove-wall-brace" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:sunscale-crocodile-ledge-mouth-bite" confidence=230 from="briefed"
+        knows "signature" about="ability:sunscale-crocodile-tidepool-roll" confidence=230 from="briefed"
+        knows "signature" about="ability:sunscale-crocodile-false-head-lift" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 1 3
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=20 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="sunscale-crocodile" boss="Sunscale Crocodile"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "boss-floor7" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-mound-side-beak" confidence=230 from="briefed"
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-channel-wingbeat" confidence=230 from="briefed"
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-ash-line-breath" confidence=230 from="briefed"
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-center-mound-turn" confidence=230 from="briefed"
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-left-wing-rake" confidence=230 from="briefed"
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-channel-crossing" confidence=230 from="briefed"
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-mound-guard" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-mound-side-beak" confidence=230 from="briefed"
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-channel-wingbeat" confidence=230 from="briefed"
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-false-full-flight" confidence=230 from="briefed"
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-false-channel-dive" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 1 3
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=21 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="aghiera-the-igneous-wyrm" boss="Aghiera The Igneous Wyrm"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "floor8-bark-viper" {
+    seeds 1 40
+    vary "level" 21 23 25
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="bark-viper"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor8-black-crown-centipede" {
+    seeds 1 40
+    vary "level" 23 25 27
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="black-crown-centipede"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor8-branch-ape" {
+    seeds 1 40
+    vary "level" 19 21 23
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="branch-ape"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor8-bridge-mantis" {
+    seeds 1 40
+    vary "level" 22 24 26
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="bridge-mantis"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor8-canopy-hornbill" {
+    seeds 1 40
+    vary "level" 19 21 23
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="canopy-hornbill"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor8-green-tree-serpent" {
+    seeds 1 40
+    vary "level" 19 21 23
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="green-tree-serpent"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor8-ironarm-ape" {
+    seeds 1 40
+    vary "level" 22 24 26
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="ironarm-ape"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor8-red-faced-ape" {
+    seeds 1 40
+    vary "level" 20 22 24
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="red-faced-ape"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor8-resin-beetle" {
+    seeds 1 40
+    vary "level" 19 21 23
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="resin-beetle"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor8-ringed-tree-serpent" {
+    seeds 1 40
+    vary "level" 21 23 25
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="ringed-tree-serpent"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor8-root-turtle" {
+    seeds 1 40
+    vary "level" 21 23 25
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="root-turtle"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor8-saw-wing-cicada" {
+    seeds 1 40
+    vary "level" 20 22 24
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="saw-wing-cicada"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor8-silk-spool-spider" {
+    seeds 1 40
+    vary "level" 23 25 27
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="silk-spool-spider"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "field-floor8" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:silk-matron-nest-thread-pull" confidence=230 from="briefed"
+        knows "signature" about="ability:silk-matron-silk-frame-drop" confidence=230 from="briefed"
+        knows "signature" about="ability:silk-matron-spinneret-brace" confidence=230 from="briefed"
+        knows "signature" about="ability:silk-matron-platform-leg-sweep" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:silk-matron-nest-thread-pull" confidence=230 from="briefed"
+        knows "signature" about="ability:silk-matron-silk-frame-drop" confidence=230 from="briefed"
+        knows "signature" about="ability:silk-matron-false-high-thread" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 1 3
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=23 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="silk-matron" boss="Silk Matron"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "boss-floor8" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:orun-the-canopy-king-column-side-club" confidence=230 from="briefed"
+        knows "signature" about="ability:orun-the-canopy-king-limb-root-shove" confidence=230 from="briefed"
+        knows "signature" about="ability:orun-the-canopy-king-living-column-brace" confidence=230 from="briefed"
+        knows "signature" about="ability:orun-the-canopy-king-bough-wide-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:orun-the-canopy-king-right-arm-reach" confidence=230 from="briefed"
+        knows "signature" about="ability:orun-the-canopy-king-sap-line-stomp" confidence=230 from="briefed"
+        knows "signature" about="ability:orun-the-canopy-king-crown-root-turn" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:orun-the-canopy-king-column-side-club" confidence=230 from="briefed"
+        knows "signature" about="ability:orun-the-canopy-king-limb-root-shove" confidence=230 from="briefed"
+        knows "signature" about="ability:orun-the-canopy-king-false-left-arm-drop" confidence=230 from="briefed"
+        knows "signature" about="ability:orun-the-canopy-king-false-column-strike" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 1 3
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=24 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="orun-the-canopy-king" boss="Orun The Canopy King"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "floor9-ash-wing-wyvern" {
+    seeds 1 40
+    vary "level" 24 26 28
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="ash-wing-wyvern"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor9-basalt-ram" {
+    seeds 1 40
+    vary "level" 22 24 26
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="basalt-ram"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor9-basalt-web-spider" {
+    seeds 1 40
+    vary "level" 26 28 30
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="basalt-web-spider"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor9-black-hound" {
+    seeds 1 40
+    vary "level" 22 24 26
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="black-hound"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor9-blackrock-crawler" {
+    seeds 1 40
+    vary "level" 22 24 26
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="blackrock-crawler"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor9-castle-hound" {
+    seeds 1 40
+    vary "level" 25 27 29
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="castle-hound"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor9-crag-wyvern" {
+    seeds 1 40
+    vary "level" 23 25 27
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="crag-wyvern"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor9-dark-elf-knight" {
+    seeds 1 40
+    vary "level" 25 27 29
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="dark-elf-knight"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor9-dark-elf-lancer" {
+    seeds 1 40
+    vary "level" 24 26 28
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="dark-elf-lancer"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor9-dark-elf-soldier" {
+    seeds 1 40
+    vary "level" 22 24 26
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="dark-elf-soldier"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor9-iron-jaw-hound" {
+    seeds 1 40
+    vary "level" 23 25 27
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="iron-jaw-hound"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor9-keep-door-bearer" {
+    seeds 1 40
+    vary "level" 26 28 30
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="keep-door-bearer"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor9-ridge-vulture" {
+    seeds 1 40
+    vary "level" 24 26 28
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="ridge-vulture"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "field-floor9" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:blackfang-wyvern-roadward-beak-drop" confidence=230 from="briefed"
+        knows "signature" about="ability:blackfang-wyvern-wall-side-wing-rake" confidence=230 from="briefed"
+        knows "signature" about="ability:blackfang-wyvern-frost-mark-turn" confidence=230 from="briefed"
+        knows "signature" about="ability:blackfang-wyvern-paved-road-charge" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:blackfang-wyvern-roadward-beak-drop" confidence=230 from="briefed"
+        knows "signature" about="ability:blackfang-wyvern-wall-side-wing-rake" confidence=230 from="briefed"
+        knows "signature" about="ability:blackfang-wyvern-false-right-wing-pass" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 1 3
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=26 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="blackfang-wyvern" boss="Blackfang Wyvern"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "boss-floor9" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:varang-the-black-wyvern-chain-screen-peck" confidence=230 from="briefed"
+        knows "signature" about="ability:varang-the-black-wyvern-dais-side-wingbeat" confidence=230 from="briefed"
+        knows "signature" about="ability:varang-the-black-wyvern-beam-shadow-breath" confidence=230 from="briefed"
+        knows "signature" about="ability:varang-the-black-wyvern-court-line-charge" confidence=230 from="briefed"
+        knows "signature" about="ability:varang-the-black-wyvern-left-wing-brace" confidence=230 from="briefed"
+        knows "signature" about="ability:varang-the-black-wyvern-chain-pull-turn" confidence=230 from="briefed"
+        knows "signature" about="ability:varang-the-black-wyvern-far-wall-fire" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:varang-the-black-wyvern-chain-screen-peck" confidence=230 from="briefed"
+        knows "signature" about="ability:varang-the-black-wyvern-dais-side-wingbeat" confidence=230 from="briefed"
+        knows "signature" about="ability:varang-the-black-wyvern-false-chain-flight" confidence=230 from="briefed"
+        knows "signature" about="ability:varang-the-black-wyvern-false-dais-drop" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 1 3
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=27 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="varang-the-black-wyvern" boss="Varang The Black Wyvern"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "floor10-bamboo-bell-spider" {
+    seeds 1 40
+    vary "level" 29 31 33
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="bamboo-bell-spider"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor10-bamboo-viper" {
+    seeds 1 40
+    vary "level" 25 27 29
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="bamboo-viper"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor10-castle-ashigaru" {
+    seeds 1 40
+    vary "level" 25 27 29
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="castle-ashigaru"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor10-castle-constrictor" {
+    seeds 1 40
+    vary "level" 28 30 32
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="castle-constrictor"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor10-green-scale-snakefolk" {
+    seeds 1 40
+    vary "level" 25 27 29
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="green-scale-snakefolk"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor10-hill-boar" {
+    seeds 1 40
+    vary "level" 25 27 29
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="hill-boar"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor10-iron-mask-samurai" {
+    seeds 1 40
+    vary "level" 28 30 32
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="iron-mask-samurai"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor10-razorback-boar" {
+    seeds 1 40
+    vary "level" 27 29 31
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="razorback-boar"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor10-red-ring-serpent" {
+    seeds 1 40
+    vary "level" 26 28 30
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="red-ring-serpent"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor10-red-stair-stoneguard" {
+    seeds 1 40
+    vary "level" 29 31 33
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="red-stair-stoneguard"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor10-serpent-castle-duelist" {
+    seeds 1 40
+    vary "level" 27 29 31
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="serpent-castle-duelist"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor10-snakefolk-spearman" {
+    seeds 1 40
+    vary "level" 26 28 30
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="snakefolk-spearman"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "floor10-white-coil-sentinel" {
+    seeds 1 40
+    vary "level" 28 30 32
+    side "party" objective="kill" {
+        combatant "hunter" species="human" doctrine="adventurer" retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind level=#true
+        }
+    }
+    side "wild" objective="kill" {
+        combatant "monster" species="white-coil-sentinel"
+    }
+    metric "win-rate" per="vary"
+    metric "death-rate" per="vary"
+}
+
+scenario "field-floor10" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:white-coil-general-hearth-door-thrust" confidence=230 from="briefed"
+        knows "signature" about="ability:white-coil-general-crest-side-turn" confidence=230 from="briefed"
+        knows "signature" about="ability:white-coil-general-forge-bar-brace" confidence=230 from="briefed"
+        knows "signature" about="ability:white-coil-general-threshold-spear-sweep" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:white-coil-general-hearth-door-thrust" confidence=230 from="briefed"
+        knows "signature" about="ability:white-coil-general-crest-side-turn" confidence=230 from="briefed"
+        knows "signature" about="ability:white-coil-general-false-crest-retreat" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 1 3
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=29 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="white-coil-general" boss="White-Coil General"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "boss-floor10" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:kagachi-the-samurai-lord-first-pillar-cut" confidence=230 from="briefed"
+        knows "signature" about="ability:kagachi-the-samurai-lord-banner-line-draw" confidence=230 from="briefed"
+        knows "signature" about="ability:kagachi-the-samurai-lord-pillar-step-turn" confidence=230 from="briefed"
+        knows "signature" about="ability:kagachi-the-samurai-lord-center-line-thrust" confidence=230 from="briefed"
+        knows "signature" about="ability:kagachi-the-samurai-lord-right-arm-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:kagachi-the-samurai-lord-hall-length-advance" confidence=230 from="briefed"
+        knows "signature" about="ability:kagachi-the-samurai-lord-sheath-side-guard" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:kagachi-the-samurai-lord-first-pillar-cut" confidence=230 from="briefed"
+        knows "signature" about="ability:kagachi-the-samurai-lord-banner-line-draw" confidence=230 from="briefed"
+        knows "signature" about="ability:kagachi-the-samurai-lord-false-right-hand-sheathe" confidence=230 from="briefed"
+        knows "signature" about="ability:kagachi-the-samurai-lord-false-pillar-retreat" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 1 3
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=30 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            carry "herbal-draught" count=1
+            proficiency "sword" 500
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="kagachi-the-samurai-lord" boss="Kagachi The Samurai Lord"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}

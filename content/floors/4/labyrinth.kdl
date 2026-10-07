@@ -6,27 +6,27 @@ pack "world"
 
 labyrinth "Floodgate Labyrinth" {
     entrance "floor-4-labyrinth-door"
-    level "Floodgate Labyrinth" stair="floor-4-level-1-stair" difficulty=290 barred-by="Great Shellback" {
+    level "Floodgate Labyrinth" stair="floor-4-level-1-stair" difficulty=0 barred-by="Great Shellback" {
         describe "A gate room opens onto a dry landing above the canal, its stone teeth set into the floor. Water moves on the other side of the closed sluice."
         holds "A shallow notch behind the west gate lets a scout see whether the next chamber is flooded before the stair is searched."
     }
-    level "Floodgate Labyrinth Level 2" stair="floor-4-level-2-stair" difficulty=330 {
+    level "Floodgate Labyrinth Level 2" stair="floor-4-level-2-stair" difficulty=0 {
         describe "The second hall holds two channels divided by a waist-high wall, with iron rings dark from wet hands. A drip keeps time against the lowest ring."
-        holds "The upper ring carries a clean rope mark; it points to a narrow stair hidden behind the dry side of the sluice wall."
+        holds "The upper ring carries a clean rope mark; it points to a narrow stair along the dry side of the sluice wall."
     }
-    level "Floodgate Labyrinth Level 3" stair="floor-4-level-3-stair" difficulty=370 {
+    level "Floodgate Labyrinth Level 3" stair="floor-4-level-3-stair" difficulty=0 {
         describe "A low chamber is crossed by a stone footbridge, and reeds push through a crack above the waterline. Their heads brush the ceiling when the air stirs."
         holds "A loose flagstone beside the bridge covers a dry pocket large enough for a party to wait out the current."
     }
-    level "Floodgate Labyrinth Level 4" stair="floor-4-level-4-stair" difficulty=410 {
+    level "Floodgate Labyrinth Level 4" stair="floor-4-level-4-stair" difficulty=0 {
         describe "The fourth landing circles a round filter well whose stone lip is polished on its north side. Water draws through the holes with a steady hiss."
-        holds "An unlit niche beneath the filter lip hides a side stair; the wet footprints stop just short of it."
+        holds "An unlit niche beneath the filter lip shelters a side stair; the wet footprints stop just short of it."
     }
-    level "Floodgate Labyrinth Level 5" stair="floor-4-level-5-stair" difficulty=450 {
+    level "Floodgate Labyrinth Level 5" stair="floor-4-level-5-stair" difficulty=0 {
         describe "A pair of flood doors divide the fifth level, leaving only a narrow gap above the floor. The timber smells of tar and lake water."
         holds "A dry ledge above the east door is the only place on this level where a net can be mended without standing in current."
     }
-    level "Floodgate Labyrinth Level 6" stair="floor-4-level-6-stair" difficulty=490 {
+    level "Floodgate Labyrinth Level 6" stair="floor-4-level-6-stair" difficulty=0 {
         describe "The final stair winds around four raised platforms with water running between them. A chain groans below the landing whenever the sluice shifts."
         holds "The stair to the basin is behind the platform marked by a fresh shell scrape, not the one with the deepest water."
     }

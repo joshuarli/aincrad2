@@ -1,5 +1,21 @@
 # The frontier: ten floors, and the people who clear them together
 
+## Current execution override (2026-10-07)
+
+The owner authorizes parallel campaign implementation and a generally easier game
+with a current target of 1,000 players, ten floors, 180 days and a ninth-floor clear
+in at least 90% of seeds. Floors 4–10 are now listed together in `pack.kdl`. Their
+authored creatures, life content, field bosses and six-level labyrinths are retained;
+required routes are visible, stair discovery is immediate, and combat and raid
+thresholds are reduced. Boss preparation levels rise by three per floor, from 12
+on Floor 4 to 30 on Floor 10. These are deliberate difficulty and pacing changes.
+
+This overrides the staged activation, difficulty freeze and level-48 ladder below
+for the current execution. Compilation, bridge checks and reference battle sweeps
+verify the authored candidate; they do not establish the population clear target.
+The integrated 1,000-player world batch remains the acceptance evidence. Earlier
+frontier milestones below describe the intended systems and historical gates.
+
 Status: **plan, partly playable.** Floors 1–3 are listed in the built world, but
 their content is not calibrated and the campaign's systems are not complete. The
 first-floor enrichment work gave its people lives outside fighting. This campaign
@@ -61,7 +77,7 @@ exists, the ledger first:
 | Anatomy, techniques with tells, phased bosses, doctrines, orders, fifteen weapon types a person can hold with use-based family proficiency; spec nodes that work, of which enrichment's eight knacks are the only ones written; six fighting styles chosen from the sheet | A build. A person is one `combat` skill, their family proficiency and perhaps a knack. Nothing but the sheet hands out a node, no skill has one, and no type has more than five named techniques, so two fencers of one level carry the same things |
 | A labyrinth on floor 1 of four tiers; six levels on each of floors 2 to 10, each gated by its field boss. Floors 1 to 3 have hidden rooms and traps | Calibrated climbs on the upper floors, rooms and traps beyond floor 3, and the raid campaign content |
 | A `market-price` fact from player trades, `vendor-price` beliefs that go stale | A price that moves. Vendors are bottomless at one price |
-| Floors 2 to 10 in the tree, rewritten with thirteen ordinary creatures, a field boss and floor boss, six labyrinth levels, ground, shop gear, remedies, tools and additional dwellings beside their life content | Floors 2 and 3 are listed in `pack.kdl` as playable draft content; clearing a lower floor opens the climb and the highest built floor ends the run. Floors 4 to 10 remain unbuilt until their stage is calibrated with battle sweeps and world batches |
+| Floors 2 to 10 in the tree, rewritten with thirteen ordinary creatures, a field boss and floor boss, six labyrinth levels, ground, shop gear, remedies, tools and additional dwellings beside their life content | Floors 2 and 3 are listed in `pack.kdl` as playable draft content; clearing a lower floor opens the climb and the highest built floor ends the run. Floors 4 to 10 are now built under the current execution override; integrated population qualification is pending |
 | The `boss-strength` fact, which everyone can hold | Anything that reads it |
 
 Enrichment added before this plan starts: person stats and modifiers,
@@ -134,8 +150,8 @@ floor 1        1 to 3                  the raid, guilds    4 to 6    markets    
 
 F0 is built before the story campaign and the rest of this plan after it
 ([DECISIONS.md](DECISIONS.md) D65). The content expansion is imported whole when it
-arrives, all ten floors and the shared parts; `pack.kdl` lists floors 1 to 3 until the
-later stages pass.
+arrives, all ten floors and the shared parts. The original plan listed floors 1 to 3
+until the later stages passed; the current execution override lists all ten.
 
 The enrichment campaign is finished on the first floor as it stands, and this plan
 begins when it closes, with no stop between ([DECISIONS.md](DECISIONS.md) D66). The
@@ -399,7 +415,8 @@ boss "Bullbous Bow" {
 
 ### 4.4 Calibrating and rewriting a floor
 
-No floor is listed in `pack.kdl` before it passes, in this order:
+The original staged calibration requires the following order; the current execution
+override activates the authored ten-floor candidate before population qualification:
 
 1. **Rewritten.** Its twelve creatures, field boss and boss are rewritten so that no
    two read or fight alike, to the standard floor 1 now meets
@@ -1285,8 +1302,8 @@ technique for every weapon type but the bare hand.
 
 Pack 05 gives floors 4 to 10 the same rewrite: 716 cards in three parts a floor,
 including a six-bed lease fit to be a guild hall on each. These seven floors compile
-with their field bosses and six-level labyrinths, but remain unbuilt until the
-calibration of their stage. Floors 1 to 3 have rooms and traps; the upper floors
+with their field bosses and six-level labyrinths and are built under the current
+execution override. Floors 1 to 3 have rooms and traps; the upper floors
 still need those, kits, manuals, markets whose prices move and support skills
 beyond first aid and foraging.
 

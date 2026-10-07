@@ -15,13 +15,13 @@ world {
         location "Sealed Ossuary"
         sentinel "Ash Scorpion"
         reward "Centurion Crest Hammer"
-        recommended-power 4320
+        recommended-power 1700
         xp 3000
         col 25920
-        raid-min-level 23
-        raid-min-size 3
-        phase 1 below-hp=1000 pattern="Ossuary March" hp=2376
-        phase 2 below-hp=450 pattern="Crest Under Stone" hp=1944
+        raid-min-level 14
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Ossuary March" hp=594
+        phase 2 below-hp=450 pattern="Crest Under Stone" hp=486
     }
 }
 
@@ -111,7 +111,7 @@ battle {
     }
 
     equipment "the-buried-centurion-weapon-1" slot="natural" natural=#true {
-        weapon family="slam" power=6 channel="blunt" penetration=120 hands=0
+        weapon family="slam" power=3 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "the-buried-centurion-lintel-head-drive"
         grants "the-buried-centurion-niche-side-maul"
@@ -121,7 +121,7 @@ battle {
     }
 
     equipment "the-buried-centurion-weapon-2" slot="claws" natural=#true {
-        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        weapon family="claw" power=2 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -129,9 +129,9 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 6
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 3
             protection "fire" 1
         }
     }
@@ -145,10 +145,10 @@ battle {
         attribute "experience" 20
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 3333
-        scale "blood" 2499
-        scale "shock" 1666
-        scale "poise" 1666
+        scale "vitality" 833
+        scale "blood" 624
+        scale "shock" 416
+        scale "poise" 416
         natural "the-buried-centurion-weapon-1"
         natural "the-buried-centurion-weapon-2"
         natural "the-buried-centurion-hide"
@@ -179,7 +179,7 @@ battle {
 
     boss mirrors-boss="The Buried Centurion" species="the-buried-centurion" sentinel="ash-scorpion" {
         phase below=1000 doctrine="the-buried-centurion-phase-1"
-        phase below=450 doctrine="the-buried-centurion-phase-2" adds=1 status="berserk"
+        phase below=450 doctrine="the-buried-centurion-phase-2" status="berserk"
         pattern "Ossuary March" tag="ossuary-march"
         pattern "Crest Under Stone" tag="crest-under-stone"
         pattern "The White Niche Charge" tag="the-white-niche-charge"

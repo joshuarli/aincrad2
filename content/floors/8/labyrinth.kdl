@@ -6,27 +6,27 @@ pack "world"
 
 labyrinth "Black Crown Tree" {
     entrance "floor-8-labyrinth-door"
-    level "Black Crown Tree" stair="floor-8-level-1-stair" difficulty=410 barred-by="Silk Matron" {
+    level "Black Crown Tree" stair="floor-8-level-1-stair" difficulty=0 barred-by="Silk Matron" {
         describe "The first hollow chamber rises around a living root whose bark has been worn smooth by palms. Rain falls through a hole far above."
         holds "The root forks around a hidden stair, but the right fork is slick with resin and should be crossed only from its broad side."
     }
-    level "Black Crown Tree Level 2" stair="floor-8-level-2-stair" difficulty=450 {
+    level "Black Crown Tree Level 2" stair="floor-8-level-2-stair" difficulty=0 {
         describe "A hanging bridge joins two branches across a dark drop. Its middle plank has been replaced with pale wood that bends more than the others."
         holds "The pale plank covers a rope loop attached to the next stair; finding it prevents a search along the exposed outer rail."
     }
-    level "Black Crown Tree Level 3" stair="floor-8-level-3-stair" difficulty=490 {
+    level "Black Crown Tree Level 3" stair="floor-8-level-3-stair" difficulty=0 {
         describe "The third room is a flooded bowl at the meeting of three roots. A dead leaf turns slowly in a quiet eddy under the ceiling."
         holds "The eddy stops above a dry knot-hole where a party can stand without drawing the creatures beneath the water."
     }
-    level "Black Crown Tree Level 4" stair="floor-8-level-4-stair" difficulty=530 {
+    level "Black Crown Tree Level 4" stair="floor-8-level-4-stair" difficulty=0 {
         describe "A trunk shelf runs around a central hollow, with nests built into the upper curve. The wood gives a low hollow knock when struck."
         holds "A section of bark below the lowest nest lifts away and reveals a stair cut between living and dead wood."
     }
-    level "Black Crown Tree Level 5" stair="floor-8-level-5-stair" difficulty=570 {
+    level "Black Crown Tree Level 5" stair="floor-8-level-5-stair" difficulty=0 {
         describe "The fifth level climbs through a charred trunk cavity, where old resin has hardened into clear steps. Small wings click behind the bark."
         holds "The clear resin steps hold weight if crossed one at a time; the darker shelf beside them breaks into the hollow below."
     }
-    level "Black Crown Tree Level 6" stair="floor-8-level-6-stair" difficulty=610 {
+    level "Black Crown Tree Level 6" stair="floor-8-level-6-stair" difficulty=0 {
         describe "At the crown, five limbs meet around a live column with sap moving beneath its skin. The boughs tremble though no wind reaches them."
         holds "The stair to the crown heart follows the limb with the newest cut marks, not the broadest path across the chamber."
     }

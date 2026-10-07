@@ -15,13 +15,13 @@ world {
         location "Hidden Forge"
         sentinel "White-Coil Sentinel"
         reward "White Coil Crest Spear"
-        recommended-power 7680
+        recommended-power 3500
         xp 3000
         col 46080
-        raid-min-level 44
-        raid-min-size 3
-        phase 1 below-hp=1000 pattern="Forge Door" hp=4224
-        phase 2 below-hp=450 pattern="Crest and Spear" hp=3456
+        raid-min-level 29
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Forge Door" hp=1056
+        phase 2 below-hp=450 pattern="Crest and Spear" hp=864
     }
 }
 
@@ -111,7 +111,7 @@ battle {
     }
 
     equipment "white-coil-general-weapon-1" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="spear" power=6 channel="pierce" penetration=220 hands=1 block=6
+        weapon family="spear" power=3 channel="pierce" penetration=220 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-49
         grants "white-coil-general-hearth-door-thrust"
         grants "white-coil-general-crest-side-turn"
@@ -124,9 +124,9 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 2
-            protection "pierce" 2
-            protection "blunt" 3
+            protection "slash" 1
+            protection "pierce" 1
+            protection "blunt" 2
         }
     }
 
@@ -139,10 +139,10 @@ battle {
         attribute "experience" 20
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 3333
-        scale "blood" 2499
-        scale "shock" 1666
-        scale "poise" 1666
+        scale "vitality" 833
+        scale "blood" 624
+        scale "shock" 416
+        scale "poise" 416
         natural "white-coil-general-hide"
         carries "white-coil-general-weapon-1"
         ability "advance"
@@ -171,7 +171,7 @@ battle {
 
     boss mirrors-boss="White-Coil General" species="white-coil-general" sentinel="white-coil-sentinel" {
         phase below=1000 doctrine="white-coil-general-phase-1"
-        phase below=450 doctrine="white-coil-general-phase-2" adds=1 status="berserk"
+        phase below=450 doctrine="white-coil-general-phase-2" status="berserk"
         pattern "Forge Door" tag="forge-door"
         pattern "Crest and Spear" tag="crest-and-spear"
         pattern "The Crest-Broken Retreat" tag="the-crest-broken-retreat"

@@ -18,14 +18,14 @@ world {
         location "Vacant Court"
         sentinel "Reaver Champion"
         reward "Vacant Edge"
-        recommended-power 10800
+        recommended-power 2500
         xp 3000
         col 64800
-        raid-min-level 25
-        raid-min-size 3
-        phase 1 below-hp=1000 pattern="Empty Seat" hp=3897
-        phase 2 below-hp=680 pattern="Stone Measure" hp=4019
-        phase 3 below-hp=350 pattern="The Vacant Reach" hp=4263
+        raid-min-level 15
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Empty Seat" hp=974
+        phase 2 below-hp=680 pattern="Stone Measure" hp=1004
+        phase 3 below-hp=350 pattern="The Vacant Reach" hp=1065
     }
 }
 
@@ -182,7 +182,7 @@ battle {
     }
 
     equipment "fuscus-the-vacant-colossus-weapon-1" slot="natural" natural=#true {
-        weapon family="slam" power=6 channel="blunt" penetration=120 hands=0
+        weapon family="slam" power=3 channel="blunt" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "fuscus-the-vacant-colossus-throneward-arm-sweep"
         grants "fuscus-the-vacant-colossus-groove-step-maul"
@@ -196,7 +196,7 @@ battle {
     }
 
     equipment "fuscus-the-vacant-colossus-weapon-2" slot="claws" natural=#true {
-        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        weapon family="claw" power=2 channel="slash" penetration=120 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -204,9 +204,9 @@ battle {
         armor layer=1 {
             covers "vital" 900
             covers "limb" 700
-            protection "slash" 4
-            protection "pierce" 3
-            protection "blunt" 6
+            protection "slash" 2
+            protection "pierce" 1
+            protection "blunt" 3
             protection "fire" 1
         }
     }
@@ -220,10 +220,10 @@ battle {
         attribute "experience" 20
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 8750
-        scale "blood" 6562
-        scale "shock" 4375
-        scale "poise" 4375
+        scale "vitality" 2187
+        scale "blood" 1640
+        scale "shock" 1093
+        scale "poise" 1093
         natural "fuscus-the-vacant-colossus-weapon-1"
         natural "fuscus-the-vacant-colossus-weapon-2"
         natural "fuscus-the-vacant-colossus-hide"
@@ -265,7 +265,7 @@ battle {
 
     boss mirrors-boss="Fuscus The Vacant Colossus" species="fuscus-the-vacant-colossus" sentinel="reaver-champion" {
         phase below=1000 doctrine="fuscus-the-vacant-colossus-phase-1"
-        phase below=680 doctrine="fuscus-the-vacant-colossus-phase-2" adds=2 status="braced"
+        phase below=680 doctrine="fuscus-the-vacant-colossus-phase-2" status="braced"
         phase below=350 doctrine="fuscus-the-vacant-colossus-phase-3" status="berserk"
         pattern "Empty Seat" tag="empty-seat"
         pattern "Stone Measure" tag="stone-measure"
