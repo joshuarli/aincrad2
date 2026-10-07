@@ -1,4 +1,4 @@
-//! The economy at a glance: a small section of plain bars and lines under the board.
+//! Economy: a small section of plain bars and lines under the board.
 //! What was made, caught, eaten and sold is a bar for each sort with its count at the
 //! tip; where the col went is one bar split by where, with every part named and counted
 //! beside it; where it came from is the same count without a bar; and a town's price
@@ -13,7 +13,7 @@ use super::sheets::{Ctx,Ref};
 use super::{escape,grouped};
 
 
-pub(super) const TITLE:&str="The economy at a glance";
+pub(super) const TITLE:&str="Economy";
 
 
 /// One bar for each sort, as long as its share of the largest, with the count at its tip.
@@ -97,7 +97,7 @@ impl Ctx<'_> {
         let economy=self.economy();
         if economy.is_quiet() {return String::new();}
         let col=self.mention(Word::Col);
-        let mut out=format!("<section id=\"{anchor}\" class=\"economy\"><p class=\"label\">The world at work</p><h2>The economy at a glance</h2><p class=\"note\">The world began with {} {col} in its purses. {} more came in and {} went out for good; purses hold {}, including {} in estates.</p><div class=\"econ-grid\">",
+        let mut out=format!("<section id=\"{anchor}\" class=\"economy\"><p class=\"label\">The world at work</p><h2>Economy</h2><p class=\"note\">The world began with {} {col} in its purses. {} more came in and {} went out for good; purses hold {}, including {} in estates.</p><div class=\"econ-grid\">",
             grouped(economy.began_with),grouped(economy.earned.total),grouped(economy.spent.total),grouped(economy.held),grouped(economy.estates_held));
         for tally in &economy.tallies {out.push_str(&bars(tally));}
         if economy.spent.total>0 {write!(out,"<article class=\"econ\"><h3>Where the col went</h3><p class=\"field-by\">{} {col} paid to shops, inns, landlords and stations: none of it came back.</p>{}</article>",grouped(economy.spent.total),parts(&economy.spent,true)).expect("string write");}

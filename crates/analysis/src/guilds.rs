@@ -17,7 +17,7 @@ pub fn histories(world:&World)->Vec<GroupHistory> {
             let raw=match field.slot {ChronicleFieldSlot::Value=>Some(event.value),ChronicleFieldSlot::Second=>event.second,_=>None};
             if let Some(raw)=raw {named.push(GroupId(u32::try_from(raw).expect("group receipts are nonnegative")));}
         }
-        if let Some(group)=event.commitment.and_then(|promise|promises[promise.index()]) {named.push(group);}
+        if let Some(group)=event.commitment.and_then(|promise|promises.get(promise.index()).copied().flatten()) {named.push(group);}
         named.sort();named.dedup();
         for group in named {histories[group.index()].events.push(event.id);}
     }

@@ -287,17 +287,19 @@ fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, tick_ga
     };
     // Such a sentence has already said its change; a chip beside it would say it again.
     let beside = if kind == "gauge" { String::new() } else { chips(reading,sentence,viewpoint,links) };
-    let line = format!("<span class=\"line\">{}</span><span class=\"step-ledger\">{beside}</span>", sentence.html(&Figures { links, amounts: &accounts.damage_values, counted: true }));
-    let line=format!("{line}{notes}");
+    // The sentence ends its own block. What changed beside it, and a note on a mechanic's first
+    // appearance, follow the block and do not trail the sentence.
+    let line = format!("<span class=\"line\">{}</span>", sentence.html(&Figures { links, amounts: &accounts.damage_values, counted: true }));
+    let after = format!("{}{notes}", if beside.is_empty() { String::new() } else { format!("<div class=\"step-ledger\">{beside}</div>") });
     let blows: Vec<(ActorId, Vec<Line>)> = if kind == "strike" && source.trace.is_some() {
         sentence.evidence.iter().filter_map(|id| source.log.get(*id)).filter_map(|event| match event.kind { EventKind::AttackResolved { target, .. } => Some((target, explain::explain(source, event.id))), _ => None }).collect()
     } else { Vec::new() };
     let calculation: String = match &blows[..] {
-        [] => return format!("<li{spacing}><div class=\"beat\" data-kind=\"{kind}\" data-beat=\"{}\" data-tick=\"{tick}\">{line}</div></li>", sentence.beat),
+        [] => return format!("<li{spacing}><div class=\"beat\" data-kind=\"{kind}\" data-beat=\"{}\" data-tick=\"{tick}\">{line}</div>{after}</li>", sentence.beat),
         [(_, lines)] => calc(lines, source, accounts, calc_links),
         several => several.iter().map(|(target, lines)| format!("<section class=\"blow\" data-target=\"{}\"><h5>{}</h5>{}</section>", target.0, name_of(source, *target, calc_links), calc(lines, source, accounts, calc_links))).collect(),
     };
-    format!("<li{spacing}><details class=\"hit\" data-kind=\"{kind}\" data-beat=\"{}\" data-tick=\"{tick}\" data-blows=\"{}\"><summary>{line}</summary><div class=\"calc\">{calculation}</div></details></li>", sentence.beat, blows.len())
+    format!("<li{spacing}><details class=\"hit\" data-kind=\"{kind}\" data-beat=\"{}\" data-tick=\"{tick}\" data-blows=\"{}\"><summary>{line}</summary><div class=\"calc\">{calculation}</div></details>{after}</li>", sentence.beat, blows.len())
 }
 
 /// Tick gaps add visible breathing room without letting long pauses create huge blanks.

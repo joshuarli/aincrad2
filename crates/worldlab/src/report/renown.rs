@@ -5,7 +5,7 @@ use a2_base::fixed::mul_div;
 use a2_base::ids::*;
 use a2_content::runtime::FactName;
 use super::{escape,grouped,readable,sheets::{Ctx,Ref},works::plural};
-pub(super) const TITLE:&str="Names and luck";
+pub(super) const TITLE:&str="Fame and karma";
 /// How many people a card of the panel ranks, and how many deeds, judgments or fortunes a sheet lists.
 const RANKED:usize=6;
 /// The columns the panel's drawing sorts everyone's karma into, half of them either side of zero.

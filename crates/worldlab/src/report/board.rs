@@ -1,4 +1,4 @@
-//! The best in each field: a card for every kind of work someone in the world did, with
+//! Best in each field: a card for every kind of work someone in the world did, with
 //! the few who did most of it and the figures that earn each their place. Fighting is
 //! ranked by the standings the guide already keeps; every other field is ranked by
 //! `a2_analysis::fields` from what the simulation recorded.
@@ -15,7 +15,7 @@ use super::{escape,grouped,kind};
 pub(super) const PLACES:usize=5;
 
 
-pub(super) const TITLE:&str="The best in each field";
+pub(super) const TITLE:&str="Best in each field";
 
 
 impl Ctx<'_> {
@@ -50,18 +50,25 @@ impl Ctx<'_> {
     pub(super) fn board(&self,anchor:&str)->String {
         let fields=self.fields();
         if fields.is_empty() {return String::new();}
-        let mut out=format!("<section id=\"{anchor}\" class=\"fields\"><p class=\"label\">The world at work</p><h2>The best in each field</h2><div class=\"field-grid\">");
+        let mut out=format!("<section id=\"{anchor}\" class=\"fields\"><p class=\"label\">The world at work</p><h2>Best in each field</h2><div class=\"field-grid\">");
+        // A field where nobody is named has no card: it is said in a line under the cards.
+        let mut unnamed=Vec::new();
         for field in fields {
             let title=match field.skill {Some(skill)=>self.mention_as(Term::Skill(skill),&field.title),None=>escape(&field.title)};
+            if !field.placings.iter().any(|placing|placing.best.is_none_or(|best|best>super::craft::LOWEST_GRADE)) {unnamed.push(title);continue;}
             let worked=field.placings.len();
             write!(out,"<article class=\"field\"><h3>{title}</h3><p class=\"field-by\">By {}. {worked} {}.</p><ol>",escape(&field.ranked_by),if worked==1 {"person"} else {"people"}).expect("string write");
-            for (index,placing) in field.placings.iter().take(PLACES).enumerate() {
+            // Where a field grades what is made, someone whose best is the lowest grade is counted and not named.
+            let named:Vec<_>=field.placings.iter().filter(|placing|placing.best.is_none_or(|best|best>super::craft::LOWEST_GRADE)).take(PLACES).collect();
+            for (index,placing) in named.iter().enumerate() {
                 let figures=placing.figures.iter().map(|figure|self.told(&figure.text,&figure.mentions)).collect::<Vec<_>>().join(" · ");
-                write!(out,"<li><span class=\"field-rank\">{}</span><div class=\"field-person\">{}{}<small>{figures}</small></div></li>",index+1,self.mention(Ref::Player(placing.player)),self.practised(field,placing.player)).expect("string write");
+                write!(out,"<li><span class=\"field-rank\">{}</span><div class=\"field-person\">{}{}<small>{figures}{}</small></div></li>",index+1,self.mention(Ref::Player(placing.player)),self.practised(field,placing.player),self.craft_link(placing.player,field.skill)).expect("string write");
             }
             out.push_str("</ol></article>");
         }
-        out.push_str(&self.nerve_board());out.push_str("</div></section>");
+        out.push_str(&self.nerve_board());out.push_str("</div>");
+        if !unnamed.is_empty() {write!(out,"<p class=\"note\">Nothing above the lowest grade has been made yet in {}.</p>",unnamed.join(", ")).expect("string write");}
+        out.push_str("</section>");
         out
     }
 }

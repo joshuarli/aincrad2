@@ -134,7 +134,10 @@ impl<'a> Ctx<'a> {
         for floor in floors {
             let layout=places::layout(content,floor);
             if layout.spots.is_empty() {continue;}
-            write!(out,"<h3>Floor {}</h3>{}{}",floor.number,self.floor_map(floor,&layout),self.traffic_strip(&layout)).expect("string write");
+            let drawn=format!("<h3>Floor {}</h3>{}{}",floor.number,self.floor_map(floor,&layout),self.traffic_strip(&layout));
+            // A floor already told in an earlier tab is folded away under the one this tab tells.
+            if self.since.is_some()&&self.reached.is_some_and(|reached|floor.number<reached) {write!(out,"<details class=\"more\"><summary>Floor {}, already cleared</summary>{drawn}</details>",floor.number).expect("string write");}
+            else {out.push_str(&drawn);}
         }
         out.push_str("</section>");
         out
@@ -244,4 +247,4 @@ impl<'a> Ctx<'a> {
 }
 
 /// What the guide's chapter list calls the section.
-pub(super) const TITLE:&str="The floors as they stood";
+pub(super) const TITLE:&str="Floors";

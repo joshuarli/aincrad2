@@ -1,4 +1,4 @@
-//! The economy at a glance, as the page shows it.
+//! Economy, as the page shows it.
 use super::*;
 use a2_sim::ledger::{Source,Loss,MoneySource,MoneySink,Service};
 
@@ -44,7 +44,7 @@ fn the_economy_is_bars_a_divided_bar_and_lines_with_every_figure_in_the_text() {
     let saved=busy();
     let html=render(&saved);
     let sidebar=html.split("<aside class=\"world-sidebar\">").nth(1).unwrap().split("</aside>").next().unwrap();
-    assert!(sidebar.contains("<a href=\"#economy\" data-chapter=\"economy\">The economy at a glance</a>")&&html.contains("<section id=\"economy\" class=\"economy\">"));
+    assert!(sidebar.contains("<a href=\"#economy\" data-chapter=\"economy\">Economy</a>")&&html.contains("<section id=\"economy\" class=\"economy\">"));
     let section=section(&html).expect("the economy section");
     assert!(unlinked(section).contains(&format!("The world began with {} col in its purses. 400 more came in and 1,000 went out for good;",grouped(saved.world.money_initial))),"{section}");
     // A bar for each sort, as long as its share of the largest, with its count beside it.

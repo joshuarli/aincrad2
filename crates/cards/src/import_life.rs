@@ -84,7 +84,7 @@ const MEASURES: [Measure; 2] = [
 
 /// Which end of each scale the game reads is the good one. The cards carry words and
 /// rungs; this is the game's to say, as where a rung is placed is.
-const BETTER: &[(&str, &str)] = &[("gear-grade", "higher"), ("fare-grade", "higher"), ("skill-proficiency", "higher"), ("belief-confidence", "neither"), ("belief-age", "neither"),
+const BETTER: &[(&str, &str)] = &[("gear-grade", "higher"), ("fare-grade", "higher"), ("skill-proficiency", "neither"), ("belief-confidence", "neither"), ("belief-age", "neither"),
     ("warmth", "higher"), ("trust", "higher"), ("respect", "higher"), ("stress", "lower"), ("health-between-fights", "higher"), ("fatigue", "lower"), ("success-chance", "higher"),
     ("home-comfort", "higher"), ("habit", "lower"), ("armor-protection", "higher")];
 

@@ -151,7 +151,19 @@ function showTab(tab) {
         if (link.dataset.floor === tab) link.setAttribute('aria-current', 'true');
         else link.removeAttribute('aria-current');
     }
+    // The floors' menu says which is in view and closes once one is picked.
+    const pick = document.querySelector('.floor-pick');
+    const shownLink = tabLinks.find(link => link.dataset.floor === tab);
+    if (pick && shownLink) {
+        pick.querySelector('.floor-now').innerHTML = shownLink.innerHTML;
+        pick.open = false;
+    }
 }
+// The menu also closes when anything outside it is clicked.
+document.addEventListener('click', event => {
+    const pick = document.querySelector('.floor-pick[open]');
+    if (pick && !pick.contains(event.target)) pick.open = false;
+});
 
 function focusTop() {
     stack.at(-1)?.layer.querySelector('.modal').focus({ preventScroll: true });

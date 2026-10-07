@@ -182,5 +182,5 @@ impl<'a> Ctx<'a> {
 }
 
 /// What the guide's chapter list calls the section.
-pub(super) const TITLE:&str="What the world knew";
+pub(super) const TITLE:&str="What was known";
 pub(super) fn any(ctx:&Ctx)->bool {!ctx.travels().is_empty()}

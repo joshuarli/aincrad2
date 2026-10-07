@@ -1051,7 +1051,7 @@ several tabs a player mention inside an entry does not carry it: the script
 gives it the standing of the shown tab's leaderboard. A page of one tab is
 written as it always was.
 
-### The best in each field
+### Best in each field
 
 Under the masthead, before the first chapter, each tab has a board: one card for
 every kind of work someone did by the tab's moment, naming the first five at it.
@@ -1085,7 +1085,7 @@ nobody worked in has no card, and a world in which nobody did anything has no
 board. The board's address is `#fields` (`#floor-1/fields` in an earlier tab)
 and the guide's chapter list links to it.
 
-### The economy at a glance
+### Economy
 
 Under the board, each tab has a small section of the world's economy as it
 stood at the tab's moment (`a2_analysis::economy`, `report/economy.rs`). It
@@ -1679,7 +1679,7 @@ expeditions, companies and households, bands, names and luck, what the world kne
 things, and last the small wonders. Each shows what ranks and leaves the rest to
 the sheets it opens:
 
-- **Names and luck** has a card for the most famous by True Fame, a drawing of
+- **Fame and karma** has a card for the most famous by True Fame, a drawing of
   everyone's hidden karma as columns either side of zero with those below it
   named, and the last Registry posting (one list for towns that posted the same
   names) with the weeks each name has been posted. The chance ceilings are
@@ -1704,6 +1704,32 @@ which end is `better`, where it reads in the good or the bad third of the scale:
 `cold`, `wary`, `exhausted` lean ill and `devoted`, `hale`, `fresh` lean good. Facts that take a line to say are ruled rows
 with the label beside the value; only the few figures a sheet opens with are
 boxed.
+
+A tab tells one floor's stretch, and is laid out so that a tenth floor reads as
+easily as a first:
+
+- With more than one tab the floors are a menu on the guide that shows the one
+  in view, not a row of buttons.
+- A tab after the first opens on **what changed** since the floor before fell:
+  who died, levels gained, the highest level then and now, places found, bands
+  founded and the col the living hold, each as a change and not a total.
+- On the timeline the floors' lane runs across the whole history, with the
+  tab's stretch shaded; every lane under it (the living, deaths, raids, kept
+  fights, works and the days) is drawn over that stretch alone and counts only
+  what is in it.
+- In the floors panel a floor an earlier tab told is folded under its name, and
+  in the guide its creatures and places are folded the same way.
+
+The guide's links are three short lists: the run at a glance, its story, and its
+records. Chapter and panel titles are plain nouns.
+
+**A work record** (`q`, the player's id, `x` and the skill's; `report/craft.rs`)
+opens from someone's figures in a craft, on the board of fields and on their own
+sheet: what they made that the run still holds, by kind and grade, each named
+piece a link. Work of the lowest grade is counted behind a disclosure and is not
+among anyone's best works; on the board someone whose best is the lowest grade
+is not named, and a craft where that is everyone is said in a line under the
+cards.
 
 Prose says a thing in words and leaves its figures behind a disclosure or a
 tooltip. Three drawings carry what lists did:

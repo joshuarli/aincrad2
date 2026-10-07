@@ -28,7 +28,7 @@ fn a_field_is_on_the_board_only_when_someone_worked_in_it() {
     let board=cards(&html);
     assert_eq!(board.iter().map(|(title,players,_)|(title.as_str(),players.clone())).collect::<Vec<_>>(),[("Fishing",vec![2])]);
     let sidebar=html.split("<aside class=\"world-sidebar\">").nth(1).unwrap().split("</aside>").next().unwrap();
-    assert!(sidebar.contains("<a href=\"#fields\" data-chapter=\"fields\">The best in each field</a>")&&html.contains("<section id=\"fields\" class=\"fields\">"));
+    assert!(sidebar.contains("<a href=\"#fields\" data-chapter=\"fields\">Best in each field</a>")&&html.contains("<section id=\"fields\" class=\"fields\">"));
     // The card says what its order is by, how many worked at it, what earned the place, and how practised the person is.
     let card=&board[0].2;
     let reading=scales::read(&saved.content,ScaleName::SkillProficiency,450).short();

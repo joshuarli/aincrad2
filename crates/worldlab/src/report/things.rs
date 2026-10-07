@@ -440,7 +440,7 @@ impl<'a> Ctx<'a> {
 }
 
 /// What the guide's chapter list calls the strip.
-pub(super) const TITLE:&str="Things with a history";
+pub(super) const TITLE:&str="Notable things";
 /// The things and followed counts of a stretch that something happened to after they came
 /// into the world, the weightiest first.
 fn with_a_history<'c>(ctx:&'c Ctx,tells:&impl Fn(SimTime)->bool)->Vec<(i64,Ref,SimTime,String)> {

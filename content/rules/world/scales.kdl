@@ -7,7 +7,7 @@ scale "skill-proficiency" {
     quantity "skill proficiency"
     describe "How practiced someone is at a skill, from first attempts to work they can rely on under pressure."
     below "Untrained"
-    better "higher"
+    better "neither"
     rung 1 "Novice" rank="I"
     rung 200 "Journeyman" rank="II"
     rung 400 "Adept" rank="III"

@@ -14,7 +14,7 @@ fn every_fact_of_note_has_a_sheet_that_draws_how_it_travelled_as_the_record_has_
         let travels=knowledge::travels(world,&saved.content);
         assert!(travels.iter().any(|travel|travel.tracked)&&travels.iter().any(|travel|!travel.tracked),"{tab}: facts were learned and creatures fought");
         let anchor=if tab=="floor-2" {"knowledge".to_owned()} else {format!("{tab}/knowledge")};
-        assert!(guide.contains(&format!("<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">What the world knew</a></li>")));
+        assert!(guide.contains(&format!("<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">What was known</a></li>")));
         let section=story.split(&format!("<section id=\"{anchor}\" class=\"knowledge\">")).nth(1).expect("the knowledge section").split("</section>").next().unwrap();
         // The page lists the tracked facts the most people came to hold, most first.
         let mut tracked:Vec<&knowledge::Travel>=travels.iter().filter(|travel|travel.tracked).collect();
