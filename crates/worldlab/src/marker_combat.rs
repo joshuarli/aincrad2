@@ -99,6 +99,58 @@ fn group_minutes(intervals:&[(u32,u32)])->(u64,u64) {
     assert_eq!(active,0,"episode intervals close");(grouped,total)
 }
 
+struct BandLifetime {id:u32,founded:u32,dissolved:Option<u32>}
+
+// A band that dissolved after its first week survived that week even if nobody is
+// a member now. Lifecycle dates answer this historical question; current rosters
+// and the bounded band ledger do not. Bands too young to reach the anniversary
+// remain outside the denominator, including at an early campaign completion.
+fn band_survival(day:u32,through:u32,lifetimes:&[BandLifetime],coverage:Option<&str>)->Value {
+    let (mut mature,mut together)=(0u64,0u64);
+    let mut dates=Vec::new();
+    for lifetime in lifetimes {
+        let anniversary=u64::from(lifetime.founded)+7*u64::from(a2_base::time::MINUTES_PER_DAY);
+        let eligible=anniversary<=u64::from(through);
+        let survived=eligible.then(||lifetime.dissolved.is_none_or(|at|u64::from(at)>anniversary));
+        if eligible {mature+=1;if survived==Some(true) {together+=1;}}
+        dates.push(json!({"band_id":lifetime.id,"founded_minute":lifetime.founded,"anniversary_minute":anniversary,
+            "dissolved_minute":lifetime.dissolved,"eligible":eligible,"together_at_anniversary":survived}));
+    }
+    let reason=coverage.or(if mature==0 {Some("no band has reached its first-week anniversary at this checkpoint")}else{None});
+    let mut row=reading(BANDS,BAND_ROWS[0],day,Some(together),Some(mature),reason);
+    row["dates"]=json!(dates);
+    row["details"]=json!({"cohort":"bands whose seventh-day anniversary is at or before the actual checkpoint minute",
+        "method":"survived means dissolution absent or strictly after the anniversary; current membership is not used",
+        "source":"founding and dissolution receipts checked against retained lifecycle timestamps","through_minute":through});
+    row
+}
+
+fn band_survival_from_world(world:&World,day:u32)->Result<Value> {
+    let mut founded=BTreeMap::new();let mut dissolved=BTreeMap::new();
+    for event in world.chronicle.iter().filter(|event|event.time<=world.time) {
+        let name=world.content.chronicle_kinds[event.kind.index()].name.as_str();
+        let dates=match name {"band-founded"=>&mut founded,"group-dissolved"=>&mut dissolved,_=>continue};
+        let band=u32::try_from(event.value).map_err(|_|"band lifecycle receipt has a negative identity")?;
+        if dates.insert(band,event.time.0).is_some() {return Err(format!("duplicate {name} receipt for band {band}").into());}
+    }
+    let mut lifetimes=Vec::new();let mut coverage=None;
+    for band in &world.groups {
+        match founded.get(&band.id.0) {
+            Some(&at) if at==band.founded.0=>{},
+            Some(_)=>return Err("band founding receipt disagrees with its retained timestamp".into()),
+            None=>coverage=Some("band lifecycle receipts are incomplete"),
+        }
+        match (dissolved.get(&band.id.0).copied(),band.dissolved.map(|at|at.0)) {
+            (Some(receipt),Some(retained)) if receipt==retained=>{},
+            (Some(_),_)=>return Err("band dissolution receipt disagrees with its retained timestamp".into()),
+            (None,Some(_))=>coverage=Some("band lifecycle receipts are incomplete"),
+            (None,None)=>{},
+        }
+        lifetimes.push(BandLifetime {id:band.id.0,founded:band.founded.0,dissolved:band.dissolved.map(|at|at.0)});
+    }
+    Ok(band_survival(day,world.time.0,&lifetimes,coverage))
+}
+
 fn trace_rows(world:&World,events:&[TuningEvent],day:u32,coverage:Option<&str>,rows:&mut Vec<Value>)->Result<()> {
     let through=world.time.0;
     let mut strata=BTreeMap::<i32,Stratum>::new();let mut missing_danger=false;
@@ -213,12 +265,7 @@ fn snapshot_rows(world:&World,day:u32,rows:&mut Vec<Value>)->Result<()> {
     let mut leaves=share(BANDS,BAND_ROWS[4],day,leaving.values().copied().max().unwrap_or(0),leaving.values().sum());
     leaves["strata"]=json!(leaving.into_iter().map(|(reason,count)|json!({"reason":reason,"count":count})).collect::<Vec<_>>());put(rows,leaves);
     put(rows,share(OUTINGS,OUTING_ROWS[11],day,trap_deaths,deaths));
-    if day!=7 {
-        let mature:Vec<_>=world.groups.iter().filter(|group|group.founded.0.checked_add(10080).is_some_and(|anniversary|anniversary<=world.time.0)).collect();
-        let together=mature.iter().filter(|group|group.dissolved.is_none_or(|at|at.0>group.founded.0+10080)).count();
-        let mut row=share(BANDS,BAND_ROWS[0],day,together as u64,mature.len() as u64);
-        row["details"]=json!({"cohort":"bands whose seventh-day anniversary is observable; together means not dissolved at that anniversary"});put(rows,row);
-    }
+    put(rows,band_survival_from_world(world,day)?);
     let commissions:Vec<_>=world.standing.commitments.iter().filter(|promise|matches!(promise.proposal,Proposal::Commission {..})&&promise.window.end<=world.time&&matches!(promise.phase,CPhase::Open|CPhase::Closed)).collect();
     // A commission's ordered duties are handover, work, delivery and payment.
     // Making the output replaces its delivery duty's payload, but not that slot.
@@ -237,7 +284,6 @@ pub(super) fn observe(context:&super::balance_markers::Context<'_>)->Result<Vec<
     for day in [7,14,30] {
         for (section,names) in [(COHESION,COHESION_ROWS),(OUTINGS,OUTING_ROWS),(BANDS,BAND_ROWS)] {
             for name in names {
-                if section==BANDS&&*name==BAND_ROWS[0]&&day==7 {continue;}
                 rows.push(missing(section,name,day,"historical evidence or an exact cohort definition is unavailable"));
             }
         }
@@ -260,6 +306,51 @@ pub(super) fn observe(context:&super::balance_markers::Context<'_>)->Result<Vec<
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn band_longevity_day_seven_is_read_even_without_a_mature_band() {
+        let lifetimes=[BandLifetime {id:0,founded:1,dissolved:None}];
+        let row=band_survival(7,10080,&lifetimes,None);
+        assert_eq!(row["section"],BANDS);assert_eq!(row["marker"],BAND_ROWS[0]);assert_eq!(row["day"],7);
+        assert_eq!(row["status"],"unobserved");assert_eq!(row["denominator"],0);
+        assert_eq!(row["reason"],"no band has reached its first-week anniversary at this checkpoint");
+        assert!(row["value_milli"].is_null());
+    }
+
+    #[test]
+    fn snapshot_reader_emits_the_day_seven_band_longevity_watch() {
+        let content=crate::test_support::content();let mut world=World::new(content,&a2_battle::BattlePack::default(),1);
+        world.time=a2_base::SimTime(10080);
+        let before=world.hash();let mut rows=Vec::new();snapshot_rows(&world,7,&mut rows).unwrap();
+        let row=rows.iter().find(|row|row["section"]==BANDS&&row["marker"]==BAND_ROWS[0]&&row["day"]==7).expect("day seven is a registered checkpoint even without a required band");
+        assert_eq!(row["status"],"unobserved");assert_eq!(row["denominator"],0);
+        assert_eq!(row["reason"],"no band has reached its first-week anniversary at this checkpoint");
+        assert_eq!(world.hash(),before);
+    }
+
+    #[test]
+    fn band_longevity_uses_anniversary_dates_instead_of_current_membership() {
+        let lifetimes=[
+            BandLifetime {id:0,founded:0,dissolved:Some(10081)},
+            BandLifetime {id:1,founded:0,dissolved:Some(10080)},
+            BandLifetime {id:2,founded:0,dissolved:Some(10079)},
+            BandLifetime {id:3,founded:20000,dissolved:None},
+        ];
+        let row=band_survival(14,20160,&lifetimes,None);
+        assert_eq!(row["status"],"observed");assert_eq!(row["numerator"],1);assert_eq!(row["denominator"],3);
+        assert_eq!(row["value_milli"],333);
+        assert_eq!(row["dates"][0]["together_at_anniversary"],true);
+        assert_eq!(row["dates"][3]["eligible"],false);
+        assert!(row["dates"][3]["together_at_anniversary"].is_null());
+    }
+
+    #[test]
+    fn missing_band_lifecycle_receipts_do_not_become_a_longevity_rate() {
+        let lifetimes=[BandLifetime {id:0,founded:0,dissolved:None}];
+        let row=band_survival(7,10080,&lifetimes,Some("band lifecycle receipts are incomplete"));
+        assert_eq!(row["status"],"unobserved");assert_eq!(row["reason"],"band lifecycle receipts are incomplete");
+        assert!(row["value_milli"].is_null());
+    }
 
     #[test]
     fn matched_risk_comparison_keeps_equal_weights_when_exposure_mix_differs() {

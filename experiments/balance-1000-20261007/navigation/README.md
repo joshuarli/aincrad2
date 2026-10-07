@@ -134,3 +134,36 @@ PATH=/home/josh/.cargo/bin:$PATH cargo test --profile iteration-test -p a2-sim m
 The first command reproduced the missing charted route before the fix (one
 failing test, expected assertion). After the fix, 12 gossip tests and 5 map tests
 passed. Existing dead-field warnings remain. Full CI remains deferred as instructed.
+
+## Remaining coordination watch readers
+
+The route reader now implements First raid call, First muster, Calls that muster,
+Signers who arrive, and the longest stretch with fit qualifiers, a known route
+and no open call. This is observer work only; it changes no simulation or content.
+
+Calls are retained `RaidSignup` commitments against the floor's completion boss.
+Each commitment is counted once, and each accepted person within it once,
+including the caller. Musters are linked through `raid-formed` receipts with that
+commitment ID. A kept presence obligation proves attendance even when the person
+subsequently dies or leaves the raid. Withdrawn, broken and void signups remain
+in the arrival denominator; pending attendance censors the reading.
+
+Floor-column readers use the verified floor-clear world, so later signups,
+formations and attendance outcomes cannot rewrite the clear's reading. Calls
+whose formation remains unresolved at that point also censor the muster rate.
+An uncleared floor remains unobserved, with its horizon call evidence explicitly
+marked censored. The three saved B0 seeds have no floor clear by day 30; this
+reader does not invent one or treat the absent outcomes as successful readings.
+
+For the longest readiness gap, the reader reuses the existing fitness definition
+and prints sampled fit qualifiers, subjective routes and open calls. It leaves
+the continuous duration unobserved: matching daily endpoints cannot establish
+that the condition held between them. Exact measurement needs an initial
+readiness state and timestamped updates at every fitness, level, route-knowledge
+and call-phase transition, with complete capture through the clear.
+
+Four focused regressions were prepared: unique call/person counting and unrelated
+boss filtering, corrupt muster links, preventing later successes from replacing
+pending clear-time outcomes, and keeping sampled readiness distinct from a
+continuous interval. Cargo was not launched while the recruitment component held
+the compiler; root runs the integrated focused checks.

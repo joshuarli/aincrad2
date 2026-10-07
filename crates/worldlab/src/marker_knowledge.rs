@@ -1,8 +1,10 @@
 //! Subjective route milestones and saved knowledge evidence.
 use super::Result;
-use a2_base::{fixed::mul_div,ids::{BossId,LocationId,PlayerId}};
+use a2_base::{fixed::mul_div,ids::{BossId,CommitmentId,LocationId,PlayerId}};
 use a2_content::runtime::{CareerName,FactName};
 use a2_sim::World;
+use a2_sim::state::{CPhase,Duty,OStatus};
+use a2_protocol::Proposal;
 use a2_sim::tuning_trace::{SupportKind,TuningEvent};
 use serde_json::{Value,json};
 use std::collections::{BTreeMap,BTreeSet};
@@ -121,6 +123,108 @@ fn route_readings(context:&super::balance_markers::Context<'_>)->Result<Vec<Valu
     Ok(rows)
 }
 
+#[derive(Default)]
+struct Coordination {
+    first_call:Option<u32>,first_muster:Option<u32>,calls:u64,mustered:u64,
+    signers:u64,arrived:u64,pending_signers:u64,open_calls:u64,details:Vec<Value>,
+}
+
+// Attendance belongs to a particular accepted call, including its caller. A kept
+// presence obligation remains an arrival even if that person later dies or leaves.
+// The reading world's roster prevents later signups or outcomes leaking backward.
+fn coordination(world:&World,boss:BossId,opening:u32)->Result<Coordination> {
+    let calls:Vec<_>=world.standing.commitments.iter().filter(|call|call.proposal==Proposal::RaidSignup {boss}&&call.created.0>=opening&&call.created<=world.time).collect();
+    let ids:BTreeSet<_>=calls.iter().map(|call|call.id).collect();let mut musters=BTreeMap::<CommitmentId,Vec<(u32,u32)>>::new();
+    for event in named(world,"raid-formed",None,world.time.0) {
+        let id=event.commitment.ok_or("raid-formed receipt lacks its signup commitment")?;
+        let call=world.standing.commitments.get(id.index()).ok_or("raid-formed receipt names a missing signup commitment")?;
+        if !matches!(call.proposal,Proposal::RaidSignup {..}) {return Err("raid-formed receipt names a non-raid commitment".into());}
+        if ids.contains(&id)&&event.time.0>=opening {musters.entry(id).or_default().push((event.time.0,event.id.0));}
+    }
+    let mut result=Coordination::default();
+    result.first_call=calls.iter().map(|call|call.created.0).min();
+    result.first_muster=musters.values().flatten().map(|(minute,_)|*minute).min();
+    for call in calls {
+        let mut signers=BTreeSet::new();let mut arrived=BTreeSet::new();let mut pending=BTreeSet::new();let mut withdrawn=BTreeSet::new();let mut void=BTreeSet::new();let mut broken=BTreeSet::new();
+        for obligation in call.obligations.iter().filter(|obligation|obligation.duty==Duty::BePresent) {
+            signers.insert(obligation.who);
+            match &obligation.status {
+                OStatus::Met=>{arrived.insert(obligation.who);},OStatus::Pending=>{pending.insert(obligation.who);},
+                OStatus::Withdrawn=>{withdrawn.insert(obligation.who);},OStatus::Void=>{void.insert(obligation.who);},OStatus::Broken(_)=>{broken.insert(obligation.who);},
+            }
+        }
+        let formed=musters.contains_key(&call.id);
+        result.calls+=1;result.mustered+=u64::from(formed);result.signers+=signers.len() as u64;result.arrived+=arrived.len() as u64;
+        result.pending_signers+=pending.len() as u64;result.open_calls+=u64::from(call.phase==CPhase::Open&&!formed);
+        result.details.push(json!({"call":call.id,"created_minute":call.created.0,"caller":call.created_by,"meeting_start_minute":call.window.start.0,
+            "meeting_end_minute":call.window.end.0,"phase":call.phase,"signers":signers,"arrived":arrived,"pending":pending,
+            "withdrawn":withdrawn,"void":void,"broken":broken,"muster_receipts":musters.get(&call.id).map(|receipts|receipts.iter().map(|(minute,receipt)|json!({"minute":minute,"receipt":receipt})).collect::<Vec<_>>())}));
+    }
+    Ok(result)
+}
+
+fn coordination_share(marker:&str,floor:u8,numerator:Option<u64>,denominator:Option<u64>,reason:Option<&str>,details:Value)->Value {
+    let observed=reason.is_none()&&numerator.is_some()&&denominator.is_some_and(|count|count>0);
+    json!({"section":ROUTE,"marker":marker,"floor":floor,"status":if observed {"observed"}else{"unobserved"},
+        "numerator":numerator,"denominator":denominator,
+        "value_milli":if observed {Some(mul_div(i64::try_from(numerator.unwrap()).expect("coordination count fits"),1000,i64::try_from(denominator.unwrap()).expect("coordination denominator fits")))}else{None},
+        "reason":if observed {None}else{Some(reason.unwrap_or("zero denominator"))},"details":details})
+}
+
+fn readiness_samples(context:&super::balance_markers::Context<'_>,boss:BossId,opening:u32,end:&World)->Result<Vec<Value>> {
+    let mut snapshots:Vec<_>=context.days.iter().map(|(_,world)|world).filter(|world|world.time.0>=opening&&world.time<=end.time).chain(std::iter::once(end)).collect();
+    snapshots.sort_by_key(|world|world.time.0);snapshots.dedup_by_key(|world|world.time.0);
+    let mut samples=Vec::new();
+    for world in snapshots {
+        let front=super::stage_health::front(world,boss);let mut fit=Vec::new();let mut routed=Vec::new();
+        for id in front["fit"]["people"].as_array().ok_or("fitness observation lacks its person cohort")? {
+            let id=PlayerId(u32::try_from(id.as_u64().ok_or("fitness observation has a noninteger person ID")?)?);fit.push(id);
+            if a2_sim::agent::travel_minutes(&world.observe(id),&world.content,world.content.bosses[boss.index()].location).is_some() {routed.push(id);}
+        }
+        let calls:Vec<_>=world.standing.commitments.iter().filter(|call|call.proposal==Proposal::RaidSignup {boss}&&call.phase==CPhase::Open&&call.created<=world.time).map(|call|call.id).collect();
+        let known_fitness=!front["definition"]["worst_nerve_levels_from"].is_null();let roster=world.content.bosses[boss.index()].raid_min_size;
+        samples.push(json!({"minute":world.time.0,"fit_qualifiers":fit,"fit_qualifiers_with_subjective_route":routed,"open_calls":calls,"roster_ask":roster,
+            "fitness_available":known_fitness,"ready_without_call":if known_fitness {Some(fit.len()>=usize::from(roster)&&!routed.is_empty()&&calls.is_empty())}else{None}}));
+    }
+    Ok(samples)
+}
+
+fn coordination_readings(context:&super::balance_markers::Context<'_>)->Result<Vec<Value>> {
+    let saved=context.saved;let mut rows=Vec::new();
+    for floor in 1..=3 {
+        let definition=saved.content.floors.iter().enumerate().find(|(_,definition)|definition.number==floor);
+        let boss=definition.and_then(|(_,definition)|definition.boss);
+        let opening=definition.and_then(|(index,_)|saved.world.floors[index].opened).map(|opening|opening.at.0);
+        let clear=saved.floors.iter().find(|clear|clear.floor==floor);let end=clear.map_or(&saved.world,|clear|&clear.world);
+        let absent=if definition.is_none() {Some("floor is outside the saved pack")}
+            else if boss.is_none() {Some("floor has no authored completion boss")}
+            else if opening.is_none() {Some("floor never opened")}
+            else if clear.is_none() {Some("no verified floor-clear snapshot")}else{None};
+        let evidence=boss.zip(opening).map(|(boss,opening)|coordination(end,boss,opening)).transpose()?;
+        let detail=json!({"window":{"from_minute_inclusive":opening,"through_minute_inclusive":end.time.0,"censored":clear.is_none()},
+            "cohort":"accepted RaidSignup calls against this floor's completion boss; each call and each person within a call counted once; includes the caller",
+            "calls":evidence.as_ref().map(|evidence|&evidence.details)});
+        for (marker,minute) in [("First raid call",evidence.as_ref().and_then(|evidence|evidence.first_call)),("First muster",evidence.as_ref().and_then(|evidence|evidence.first_muster))] {
+            let minutes=minute.zip(opening).map(|(minute,opening)|minute.saturating_sub(opening));
+            rows.push(route_time(marker,floor,minutes.map(|minutes|(minutes,minutes)),absent.or(if minute.is_none() {Some("no matching call or muster observed in the floor window")}else{None}),detail.clone()));
+        }
+        let reason=absent.or_else(||evidence.as_ref().and_then(|evidence|if evidence.calls==0 {Some("no raid calls in the floor window")}
+            else if evidence.open_calls>0 {Some("one or more calls have not resolved their formation by the reading")}else{None}));
+        rows.push(coordination_share("Calls that muster",floor,evidence.as_ref().map(|evidence|evidence.mustered),evidence.as_ref().map(|evidence|evidence.calls),reason,detail.clone()));
+        let reason=absent.or_else(||evidence.as_ref().and_then(|evidence|if evidence.signers==0 {Some("no accepted signup roster in the floor window")}
+            else if evidence.pending_signers>0 {Some("one or more signers have no resolved attendance outcome by the reading")}else{None}));
+        let mut arrivals=detail;arrivals["arrival_proof"]=json!("Met BePresent obligation at the reading; withdrawn, void and broken signups remain in the denominator; pending attendance censors the reading");
+        rows.push(coordination_share("Signers who arrive",floor,evidence.as_ref().map(|evidence|evidence.arrived),evidence.as_ref().map(|evidence|evidence.signers),reason,arrivals));
+        let samples=boss.zip(opening).map(|(boss,opening)|readiness_samples(context,boss,opening,end)).transpose()?;
+        rows.push(route_time("Longest stretch with fit qualifiers enough for the boss's roster ask, a known route and no open call",floor,None,
+            absent.or(Some("continuous fitness and subjective route transitions are not captured; daily samples cannot prove the longest interval")),
+            json!({"window":{"from_minute_inclusive":opening,"through_minute_inclusive":end.time.0,"censored":clear.is_none()},"samples":samples,
+                "predicate":"fit qualifier count meets the roster ask, at least one fit qualifier has a subjective route, and there is no open call against this boss",
+                "capture_needed":"an initial readiness state plus timestamped updates at every fitness, level, route-knowledge and call-phase transition; complete coverage through the clear"})));
+    }
+    Ok(rows)
+}
+
 fn named<'a>(world:&'a World,name:&'a str,from:Option<u32>,to:u32)->impl Iterator<Item=&'a a2_sim::ChronicleEvent> {
     world.chronicle.iter().filter(move|event|from.is_none_or(|from|event.time.0>from)&&event.time.0<=to&&world.content.chronicle_kinds[event.kind.index()].name==name)
 }
@@ -194,7 +298,7 @@ fn knowledge_readings(context:&super::balance_markers::Context<'_>)->Vec<Value> 
 }
 
 pub(super) fn observe(context:&super::balance_markers::Context<'_>)->Result<Vec<Value>> {
-    let mut rows=route_readings(context)?;rows.extend(knowledge_readings(context));Ok(rows)
+    let mut rows=route_readings(context)?;rows.extend(coordination_readings(context)?);rows.extend(knowledge_readings(context));Ok(rows)
 }
 
 #[cfg(test)]
@@ -235,5 +339,92 @@ mod tests {
         assert!(!knows_place(&world,player,place));
         world.players[0].beliefs[0].confidence=a2_base::Permille::new(i32::from(threshold));assert!(knows_place(&world,player,place));
         world.players[0].beliefs.clear();world.players[0].map.show(place);assert!(knows_place(&world,player,place));
+    }
+
+    fn coordination_world()->World {
+        let mut content=crate::test_support::content().clone();content.population.count=6;content.population.cast=false;
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();world.time=a2_base::SimTime(200);world
+    }
+
+    fn call(world:&mut World,boss:BossId,created:u32,phase:CPhase,signers:&[(u32,OStatus)])->CommitmentId {
+        let id=CommitmentId(u32::try_from(world.standing.commitments.len()).unwrap());
+        world.standing.commitments.push(a2_sim::Commitment {id,created:a2_base::SimTime(created),created_by:PlayerId(signers[0].0),recipient:PlayerId(signers[0].0),
+            proposal:Proposal::RaidSignup {boss},window:a2_protocol::Window {start:a2_base::SimTime(120),end:a2_base::SimTime(180)},location:Some(world.content.population.start),
+            obligations:signers.iter().map(|(person,status)|a2_sim::Obligation {who:PlayerId(*person),duty:Duty::BePresent,status:status.clone()}).collect(),phase,via:None,receipt:None});
+        id
+    }
+
+    fn muster(world:&mut World,call:CommitmentId,minute:u32,people:&[u32]) {
+        let kind=world.content.chronicle_kinds.iter().find(|kind|kind.name=="raid-formed").unwrap().id;
+        world.chronicle.push(a2_sim::ChronicleEvent {id:a2_base::ids::EventId(u32::try_from(world.chronicle.len()).unwrap()),time:a2_base::SimTime(minute),kind,
+            actors:people.iter().copied().map(PlayerId).collect(),location:world.content.population.start,reasons:Vec::new(),item:None,commitment:Some(call),
+            value:i32::try_from(people.len()).unwrap(),fact:None,second:None,expedition:None});
+    }
+
+    #[test]
+    fn marker_knowledge_coordination_counts_calls_and_accepted_people_once() {
+        let mut world=coordination_world();let boss=world.content.floors[0].boss.unwrap();let other=world.content.floors[1].boss.unwrap();
+        let first=call(&mut world,boss,10,CPhase::Closed,&[(0,OStatus::Met),(1,OStatus::Met),(2,OStatus::Broken(a2_sim::BreakReason::NoShow))]);
+        call(&mut world,boss,20,CPhase::Closed,&[(3,OStatus::Withdrawn)]);
+        let unrelated=call(&mut world,other,30,CPhase::Closed,&[(4,OStatus::Met),(5,OStatus::Met)]);
+        world.standing.commitments[first.index()].obligations.push(a2_sim::Obligation {who:PlayerId(4),duty:Duty::Pay(5),status:OStatus::Met});
+        muster(&mut world,first,120,&[0,1]);muster(&mut world,first,125,&[0,1]);muster(&mut world,unrelated,130,&[4,5]);
+        world.players[0].life=a2_sim::Life::Dead {at:a2_base::SimTime(150),event:a2_base::ids::EventId(0)};
+        let evidence=coordination(&world,boss,0).unwrap();
+        assert_eq!((evidence.calls,evidence.mustered,evidence.signers,evidence.arrived),(2,1,4,2));
+        assert_eq!((evidence.first_call,evidence.first_muster),(Some(10),Some(120)));assert_eq!(evidence.pending_signers,0);
+        assert_eq!(evidence.details[0]["arrived"],json!([0,1]),"later death does not erase attendance");
+        let later=coordination(&world,boss,15).unwrap();assert_eq!((later.calls,later.mustered,later.signers),(1,0,1));
+    }
+
+    #[test]
+    fn marker_knowledge_coordination_rejects_unlinked_muster_receipts() {
+        let mut world=coordination_world();muster(&mut world,CommitmentId(0),120,&[0,1]);
+        let boss=world.content.floors[0].boss.unwrap();assert!(coordination(&world,boss,0).is_err());
+    }
+
+    fn saved_coordination(world:World,clear:Option<World>)->super::super::storage::SavedRun {
+        use super::super::storage::{FloorSnapshot,RunMeta,SavedRun};
+        let content=(*world.content).clone();let story=a2_story::StoryPack {world_fingerprint:content.fingerprint(),definition:a2_story::ProgramDef::default()};
+        let boss=content.floors[0].boss.unwrap();
+        let floors=clear.into_iter().map(|world|FloorSnapshot {floor:1,boss,time:world.time,world}).collect();
+        SavedRun {root:std::path::PathBuf::new(),meta:RunMeta {format:super::super::storage::RUN_FORMAT,seed:world.seed,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),
+            players:world.players.len() as u32,day_cap:30,end_reason:"running".into(),final_hash:String::new(),elapsed_micros:0,profile:None,floors:Vec::new()},
+            battle:(*world.battle).clone(),text:a2_battle_text::NarrationPack::default(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},
+            story_program:story.program().unwrap(),story,recognised:Default::default(),content,world,inputs:Vec::new(),floors,decisions:Vec::new()}
+    }
+
+    #[test]
+    fn marker_knowledge_pending_attendance_at_clear_is_not_replaced_by_later_success() {
+        let mut clear=coordination_world();let boss=clear.content.floors[0].boss.unwrap();
+        let formed=call(&mut clear,boss,10,CPhase::Closed,&[(0,OStatus::Met),(1,OStatus::Met)]);muster(&mut clear,formed,120,&[0,1]);
+        let pending=call(&mut clear,boss,190,CPhase::Open,&[(2,OStatus::Pending)]);
+        clear.standing.commitments[pending.index()].window=a2_protocol::Window {start:a2_base::SimTime(250),end:a2_base::SimTime(280)};
+        let mut later=clear.clone();later.time=a2_base::SimTime(300);later.standing.commitments[pending.index()].phase=CPhase::Closed;
+        later.standing.commitments[pending.index()].obligations[0].status=OStatus::Met;muster(&mut later,pending,250,&[2]);
+        let mut saved=saved_coordination(later,Some(clear));let progression=Value::Null;
+        let context=super::super::balance_markers::Context {saved:&saved,events:None,trace_from_minute:None,passive_gate_records:false,progression:&progression,days:&[]};
+        let rows=coordination_readings(&context).unwrap();
+        let row=|name:&str|rows.iter().find(|row|row["marker"]==name&&row["floor"]==1).unwrap();
+        assert_eq!(row("First raid call")["details"]["minute_bounds"],json!([10,10]));
+        assert_eq!(row("First muster")["details"]["minute_bounds"],json!([120,120]));
+        assert_eq!(row("Calls that muster")["numerator"],1);assert_eq!(row("Calls that muster")["denominator"],2);
+        assert_eq!(row("Calls that muster")["status"],"unobserved");assert!(row("Calls that muster")["value_milli"].is_null());
+        assert_eq!(row("Signers who arrive")["numerator"],2);assert_eq!(row("Signers who arrive")["denominator"],3);assert_eq!(row("Signers who arrive")["status"],"unobserved");
+        saved.floors.clear();
+        let context=super::super::balance_markers::Context {saved:&saved,events:None,trace_from_minute:None,passive_gate_records:false,progression:&progression,days:&[]};
+        let rows=coordination_readings(&context).unwrap();assert!(rows.iter().filter(|row|row["floor"]==1).all(|row|row["status"]=="unobserved"&&row["reason"]=="no verified floor-clear snapshot"));
+    }
+
+    #[test]
+    fn marker_knowledge_ready_snapshots_cannot_prove_continuous_readiness() {
+        let mut clear=coordination_world();let boss=clear.content.floors[0].boss.unwrap();let ask=clear.content.bosses[boss.index()].raid_min_level;
+        for person in &mut clear.players {person.body.level=u8::try_from(ask).unwrap();person.body.location=clear.content.bosses[boss.index()].location;person.body.hp=person.body.hp_max;person.nerve.stress=0;}
+        let mut earlier=clear.clone();earlier.time=a2_base::SimTime::ZERO;clear.time=a2_base::SimTime(10000);let saved=saved_coordination(clear.clone(),Some(clear));let progression=Value::Null;let days=vec![(0,earlier)];
+        let context=super::super::balance_markers::Context {saved:&saved,events:None,trace_from_minute:None,passive_gate_records:false,progression:&progression,days:&days};
+        let rows=coordination_readings(&context).unwrap();let row=rows.iter().find(|row|row["marker"]=="Longest stretch with fit qualifiers enough for the boss's roster ask, a known route and no open call"&&row["floor"]==1).unwrap();
+        assert_eq!(row["status"],"unobserved");assert!(row["value_milli"].is_null());
+        let samples=row["details"]["evidence"]["samples"].as_array().unwrap();assert_eq!(samples.len(),2);
+        assert!(samples.iter().all(|sample|sample["ready_without_call"]==true));
     }
 }

@@ -49,7 +49,7 @@ fn fought(world:&World,time:SimTime,events:Option<&[TuningEvent]>,trace_from:Opt
 
 // Combat's injury accounting calls severity two or greater serious and separately
 // counts permanent wounds. Both disqualify fitness, even after treatment or a prosthesis.
-fn front(world:&World,boss:BossId)->Value {
+pub(super) fn front(world:&World,boss:BossId)->Value {
     let ask=world.content.bosses[boss.index()].raid_min_level;
     let people=world.players.iter().filter(|player|player.is_alive()&&u16::from(player.body.level)>=ask).collect::<Vec<_>>();
     let mut levels=people.iter().map(|player|player.body.level).collect::<Vec<_>>();levels.sort_unstable();
