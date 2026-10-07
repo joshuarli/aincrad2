@@ -371,7 +371,7 @@ mod tests {
     fn emotional_withdrawal_interrupts_both_consents_and_state_sizes_are_accounted() {
         let mut world=fixture();let (promise,message)=invite(&mut world,A,B,2);world.reply(B,message,true).unwrap();world.start_romantic(A,promise).unwrap();world.time=world.time.plus_minutes(10);
         let cause=world.record(Receipt::Conversation {speaker:A,partner:B},LocationId(0));
-        let outcome=a2_content::NerveEntryDef {id:NerveEntryId(0),name:"collapse".into(),title:"Collapse".into(),level:1,held:false,weight:1,need:a2_content::NerveNeed::Any,effect:a2_content::NerveEffect::Collapse,mark:TraitId(0),amount:1,days:1,relation:None,leans:Vec::new()};
+        let outcome=a2_content::NerveEntryDef {fight:None,id:NerveEntryId(0),name:"collapse".into(),title:"Collapse".into(),level:1,held:false,weight:1,need:a2_content::NerveNeed::Any,effect:a2_content::NerveEffect::Collapse,mark:TraitId(0),amount:1,days:1,relation:None,leans:Vec::new()};
         world.nerve_outcome(B,&outcome,cause);assert!(world.players.iter().all(|person|person.romance.episode.is_none()));assert!(world.players.iter().all(|person|person.activity.is_none()));assert_eq!(count(&world,a2_content::runtime::ChronicleName::IntimacyShared),0);
         println!("romance_inline_bytes={} marriage_bytes={} courtship_bytes={} evidence_bytes={}",std::mem::size_of::<Romance>(),std::mem::size_of::<MarriageStatus>(),std::mem::size_of::<CourtshipStatus>(),std::mem::size_of::<AffairBelief>());
         world.queue.clear();world.validate_invariants().unwrap();

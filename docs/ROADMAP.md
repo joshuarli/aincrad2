@@ -4,21 +4,24 @@
 
 The owner's order on 2026-10-07 is [performance, balance, then campaigns and frontier](perf/PERFORMANCE-SEQUENCE.md).
 The owner accepts the performance work after the requested mimalloc integration
-and focused verification; the tenfold target and separate 90-day performance
-stage no longer block progress. Resume canonical balance at 1,000 players, in the
-[stages below](#balance-tooling-and-canonical-calibration): the gate
-[markers](BALANCE-MARKERS.md) implemented first, then Floor 1 within 7 days,
-Floor 2 within 14 and Floor 3 within 30, confirmed over 180. Town of Beginnings
-retention and failure to reach the boss are its first two diagnoses. The owner now
-prioritizes reliable clears to unblock waves two and three and authorizes parallel
-implementation, including Relationships before the earlier sequence would allow.
-Economy and role-distribution calibration continues alongside that work. Finish
-the ten-floor frontier after integration. Fan out independent balance
-experiments and compare their saved outcomes. Use focused verification while
-iterating; run `make ci` and clean its failures only after the balance target and
-waves two and three are complete.
-Determinism and shared transaction rules remain hard invariants. `make run`
-defaults to 90 days and accepts `PLAYERS=1000 FLOORS=3 DAYS=n`.
+and focused verification. The current balance sequence is incremental:
+
+1. Integrate waves two and three and the authoritative daily fame history.
+2. Make three floors at 200 players solid, with Guilds as the main source of
+   cooperative strength against bosses. Verify membership and consent, supplies,
+   standards, command authority, shared fights and their recorded consequences;
+   then judge autonomous guild formation and boss progress across seeds.
+3. Qualify five floors at 500 players over 90 days, aiming for about 90% of runs
+   clearing the fifth floor. Use twenty seeds for the final clear-rate judgment.
+4. Revisit the ten-floor, 1,000-player frontier after those stages pass.
+
+The earlier 1,000-player early-clear deadlines below remain diagnostic history;
+they are not the current acceptance gate. Economy and role-distribution work
+continues alongside guild calibration. Use focused verification while iterating;
+run `make ci` and clean its failures only after the balance target and waves two
+and three are complete. Determinism and shared transaction rules remain hard
+invariants. `make run` defaults to 90 days and accepts
+`PLAYERS=200 FLOORS=3 DAYS=n`.
 
 
 ## Story: recognising what happened

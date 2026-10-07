@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=44;
+pub const SAVE_FORMAT:u32=45;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -50,6 +50,9 @@ pub struct World {
     pub market:Vec<Vec<u32>>, pub queue:BTreeMap<(SimTime,u64),EventKind>,
     pub chronicle:Vec<ChronicleEvent>,
     pub registries:Vec<crate::renown::RegistryBoard>,
+    /// Running hearsay totals indexed by subject, and every subject's calendar days,
+    /// including days spent in an activity and days after the subject died.
+    pub(crate) fame_totals:Vec<u32>, pub(crate) fame_days:Vec<Vec<FameDay>>,
     /// The adoption event for each live goal, by person.
     /// Goal slots are fixed at the same three-goal limit as `MindStatus`.
     pub(crate) goal_events:Vec<[Option<(GoalKindId,EventId)>;3]>,
@@ -130,7 +133,7 @@ impl World {
             players:Vec::new(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),marriages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
-            work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),registries:Vec::new(),goal_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),
+            work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),registries:Vec::new(),fame_totals:vec![0;usize::from(content.population.count)],fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)],goal_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),tuning_trace:Default::default(),combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
             moments:vec![Default::default();content.moments.len()],waters:crate::life::larder::waters(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),traps:crate::dungeon::traps(&content),rooms:crate::dungeon::rooms(&content),first_made:Vec::new(),lots:Vec::new(),dwellings:crate::life::home::dwellings(&content),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
@@ -260,10 +263,10 @@ impl World {
                 decided+=1;
                 assert!(decided<=DECISIONS_A_MINUTE_EACH*self.players.len().max(1),"minute {} does not end: {} decisions in it, the last one {}'s",self.time.0,decided,self.player_name(player));
                 self.decide_player(player);continue;}
-            let Some((&(time,_),_))=self.queue.first_key_value() else {if self.time<until&&until.0!=u32::MAX {self.time=until;}break;};
-            if time>until {self.time=until;break;}
+            let Some((&(time,_),_))=self.queue.first_key_value() else {if self.time<until&&until.0!=u32::MAX {self.move_clock(until);}break;};
+            if time>until {self.move_clock(until);break;}
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-            let ((time,event_seq),event)=self.queue.pop_first().expect("queue present");self.time=time;
+            let ((time,event_seq),event)=self.queue.pop_first().expect("queue present");self.move_clock(time);
             match event {
                 EventKind::Wake {player,generation} if self.players[player.index()].wake_gen==generation=> {
                     let completed=self.players[player.index()].activity.is_some();
@@ -484,12 +487,14 @@ impl World {
     fn daily_review(&mut self,id:PlayerId) {
         let day=self.time.day();if self.players[id.index()].last_review_day==day{return;}
         self.players[id.index()].last_review_day=day;self.mark_day(id);self.review_wealth(id);self.apply_pending_drift(id);self.observe_facts(id);self.observe_own_skills(id);
+        let fame_before=self.held_fame(id);
         let p=&mut self.players[id.index()];p.wealth_history.rotate_left(1);p.wealth_history[6]=p.wallet;
         for belief in &mut p.beliefs {let decay=if Some(belief.key.kind)==self.content.runtime.fact(FactName::Deed) {self.content.deeds[belief.key.b as usize].decay_per_day} else {self.content.facts[belief.key.kind.index()].decay_per_day};belief.confidence=Permille::new(i32::from(belief.confidence.get())-i32::from(decay));}
         let assumptions=p.mind.intention.as_ref().map(|i|&i.assumptions);
         p.beliefs.retain(|b|b.confidence.get()>=self.content.facts[b.key.kind.index()].floor||assumptions.is_some_and(|assumptions|assumptions.iter().any(|a|FactKey::from(&a.fact)==b.key))||self.content.facts[b.key.kind.index()].args.first()==Some(&a2_content::FactType::Player)&&p.relations.iter().any(|r|r.friend&&r.to.0==b.key.a));
         let loyalty=self.content.runtime.trait_kind(TraitName::Loyalty).and_then(|id|p.traits.get(&id)).copied().unwrap_or(Permille::ZERO);
         for relation in &mut p.relations {if relation.last_contact>=day {continue;}relation.familiarity=Permille::new(i32::from(relation.familiarity.get())-i32::from(self.content.tuning.relationship_familiarity_decay));let trust_decay=i32::try_from(a2_base::fixed::mul_div(i64::from(self.content.tuning.relationship_trust_decay),1000-i64::from(loyalty.get()),1000)).expect("decay fits");let trust=i32::from(relation.trust.get());relation.trust=a2_base::Signed::new(trust-trust.signum()*trust.abs().min(trust_decay));let affinity=i32::from(relation.affinity.get());let decay=i32::from(self.content.tuning.relationship_affinity_decay);relation.affinity=a2_base::Signed::new(affinity-affinity.signum()*affinity.abs().min(decay));}
+        self.update_held_fame(id,fame_before);
 
     }
     /// Leaves the mark of how someone stands as one of their days begins.
@@ -684,6 +689,7 @@ impl World {
         self.validate_floors()?;
         self.validate_expeditions()?;
         self.validate_dungeon()?;
+        self.validate_fame_history()?;
         Ok(())
     }
 
@@ -707,3 +713,129 @@ pub fn hex(bytes:&[u8;32])->String {const DIGITS:&[u8;16]=b"0123456789abcdef";le
 
 #[cfg(test)]
 mod tests {use super::*;#[test]fn same_seed_same_hash(){let c=crate::tests::empty_content("test");assert_eq!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),42).hash());assert_ne!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),43).hash());}#[test]fn snapshot_roundtrip(){let c=crate::tests::empty_content("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));let restored=World::restore(&c,&BattlePack::default(),&w.snapshot()).unwrap();assert_eq!(restored.hash(),w.hash());}}
+
+#[cfg(test)]
+mod daily_fame_tests {
+    use super::*;
+    fn content()->Content {
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=32;content.population.cast=false;content.population.friend_count=0;
+        let kind=content.facts.iter_mut().find(|fact|fact.name=="deed").unwrap();kind.cap=24;kind.floor=100;
+        content.deeds[0].weight=7;content.deeds[0].regard=0;content.deeds[0].decay_per_day=10;
+        content.renown.cost_threshold=0;
+        content.tuning.conflicting_evidence_divisor=4;
+        content
+    }
+    fn world()->World {
+        let mut world=World::new(&content(),crate::combat::tests::battle_pack(),751);
+        for person in &mut world.players {person.beliefs.clear();}
+        world.sync_fame_fixture();world
+    }
+    fn heard(world:&World,person:u32,value:i32,confidence:i32)->Belief {
+        Belief {key:FactKey {kind:world.content.runtime.fact(FactName::Deed).unwrap(),a:person,b:0},value,confidence:Permille::new(confidence),source:Source::Told(PlayerId(1)),hops:2,learned:world.time,contested:false}
+    }
+    fn learn(world:&mut World,holder:u32,person:u32,value:i32,confidence:i32) {world.learn(PlayerId(holder),heard(world,person,value,confidence));}
+    fn parity(world:&World) {
+        for person in &world.players {
+            let days=world.fame_series(person.id);
+            assert_eq!(days.len(),usize::try_from(world.time.day()+1).unwrap());
+            assert_eq!(days.last().unwrap().fame,world.fame(person.id),"subject {}",person.id.0);
+            assert!(days.iter().enumerate().all(|(day,sample)|sample.day==u32::try_from(day).unwrap()));
+        }
+        world.validate_fame_history().unwrap();
+    }
+
+    #[test]
+    fn fame_follows_reinforcement_conflicts_negative_counts_and_no_change() {
+        let mut world=world();learn(&mut world,0,2,3,500);parity(&world);
+        assert_eq!(world.fame_series(PlayerId(2))[0].fame,10);
+        learn(&mut world,0,2,3,500);parity(&world);
+        assert_eq!(world.fame_series(PlayerId(2))[0].fame,15);
+        learn(&mut world,0,2,8,600);parity(&world);
+        assert_eq!(world.fame_series(PlayerId(2))[0].fame,12);
+        let mut observed=heard(&world,2,-4,1000);observed.source=Source::Observed;world.learn(PlayerId(0),observed.clone());parity(&world);
+        assert_eq!(world.fame_series(PlayerId(2))[0].fame,0);
+        observed.value=3;observed.hops=0;world.learn(PlayerId(0),observed.clone());parity(&world);
+        assert_eq!(world.fame_series(PlayerId(2))[0].fame,21);
+        let history=world.fame_series(PlayerId(2)).to_vec();world.learn(PlayerId(0),observed);parity(&world);
+        assert_eq!(world.fame_series(PlayerId(2)),history);
+    }
+
+    #[test]
+    fn fame_loses_cap_evictions_and_below_floor_conflicts() {
+        let mut world=world();
+        for person in 0..24 {learn(&mut world,0,person,1,500);parity(&world);}
+        learn(&mut world,0,24,1,1000);parity(&world);
+        assert_eq!(world.players[0].beliefs.len(),24);assert_eq!(world.fame(PlayerId(0)),0);
+        learn(&mut world,1,31,10,100);assert_eq!(world.fame(PlayerId(31)),7);
+        learn(&mut world,1,31,11,100);parity(&world);
+        assert!(!world.players[1].beliefs.iter().any(|belief|belief.key.a==31));assert_eq!(world.fame(PlayerId(31)),0);
+    }
+
+    #[test]
+    fn fame_loses_deeds_evicted_by_other_facts_and_capacity_trim() {
+        let mut world=world();
+        let kind=world.content.runtime.fact(FactName::Reputation).unwrap();
+        {let content=Arc::make_mut(&mut world.content);content.tuning.belief_limit=2;content.tuning.belief_capacity_step=0;content.facts[kind.index()].cap=32;}
+        learn(&mut world,0,2,10,100);assert_eq!(world.fame(PlayerId(2)),7);
+        for person in [3,4] {world.learn(PlayerId(0),Belief {key:FactKey {kind,a:person,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});}
+        parity(&world);assert_eq!(world.fame(PlayerId(2)),0);
+        learn(&mut world,1,2,1,1000);learn(&mut world,1,3,1,500);
+        Arc::make_mut(&mut world.content).tuning.belief_limit=1;world.trim_beliefs(PlayerId(1));parity(&world);
+        assert_eq!(world.fame(PlayerId(3)),0);assert_eq!(world.fame(PlayerId(2)),7);
+    }
+
+    #[test]
+    fn fame_records_long_activities_every_day_and_seals_before_daily_decay() {
+        let mut world=world();learn(&mut world,0,2,1,1000);learn(&mut world,0,3,10,100);assert_eq!(world.fame(PlayerId(3)),7);
+        world.queue.clear();world.decision_queue.clear();
+        world.players[0].activity=Some(Activity {id:EpisodeId(0),action:Action::Wait {minutes:6000},started:world.time,ends:SimTime(6000),attribution:Default::default(),expedition:None});
+        world.run_until(SimTime(3500));parity(&world);
+        assert_eq!(world.time.day(),3);assert!(world.players[0].days.is_empty());
+        assert_eq!(world.fame_series(PlayerId(2)),&[FameDay {day:0,fame:7},FameDay {day:1,fame:7},FameDay {day:2,fame:7},FameDay {day:3,fame:7}]);
+        // Review can learn other facts; prevent perception from replacing these controlled claims.
+        world.players[0].last_review_day=u32::MAX;world.daily_review(PlayerId(0));parity(&world);
+        assert_eq!(world.fame_series(PlayerId(2))[2].fame,7);assert_eq!(world.fame_series(PlayerId(2))[3].fame,6);
+        assert_eq!(world.fame(PlayerId(3)),0,"confidence below the floor is removed");
+        let today=world.fame_series(PlayerId(2)).to_vec();world.daily_review(PlayerId(0));assert_eq!(world.fame_series(PlayerId(2)),today);
+        world.finish_stalled();parity(&world);assert_eq!(world.time,SimTime(3500));
+    }
+
+    fn death(world:&mut World,person:u32) {
+        let id=PlayerId(person);let location=world.players[id.index()].body.location;world.players[id.index()].body.hp=0;
+        world.die(id,location,&[],&[],&[],DeathCause::Combatant(Combatant::Monster(MonsterId(0))));
+    }
+    #[test]
+    fn fame_removes_dead_holders_but_dead_subjects_can_be_heard_later() {
+        let mut world=world();learn(&mut world,0,2,2,1000);learn(&mut world,1,2,1,1000);parity(&world);
+        death(&mut world,2);parity(&world);assert_eq!(world.fame(PlayerId(2)),21);
+        death(&mut world,0);parity(&world);assert_eq!(world.fame(PlayerId(2)),7);
+        death(&mut world,1);parity(&world);assert_eq!(world.fame(PlayerId(2)),0);
+        world.queue.clear();world.decision_queue.clear();world.run_until(SimTime(1810));
+        learn(&mut world,3,2,3,1000);parity(&world);
+        assert_eq!(world.fame_series(PlayerId(2)),&[FameDay {day:0,fame:0},FameDay {day:1,fame:0},FameDay {day:2,fame:21}]);
+        learn(&mut world,1,2,9,1000);parity(&world);assert_eq!(world.fame(PlayerId(2)),21,"a dead holder contributes nothing");
+    }
+
+    #[test]
+    fn fame_survives_snapshot_resume_and_separate_worlds_with_identical_inputs() {
+        let content=content();let battle=crate::combat::tests::battle_pack();
+        let mut first=World::new(&content,battle,751);let mut second=World::new(&content,battle,751);
+        first.run_until(SimTime(500));second.run_until(SimTime(500));parity(&first);assert_eq!(first.hash(),second.hash());
+        let mut resumed=World::restore(&content,battle,&first.snapshot()).unwrap();parity(&resumed);
+        for world in [&mut first,&mut second,&mut resumed] {world.run_until(SimTime(3000));parity(world);}
+        assert_eq!(first.hash(),second.hash());assert_eq!(first.hash(),resumed.hash());assert_eq!(first.snapshot(),resumed.snapshot());
+        let mut corrupt=first.clone();corrupt.fame_totals[0]=corrupt.fame_totals[0].checked_add(1).unwrap();
+        assert!(World::restore(&content,battle,&corrupt.snapshot()).unwrap_err().contains("fame history"));
+        let mut incomplete=first.clone();incomplete.fame_days[0].remove(0);
+        assert!(World::restore(&content,battle,&incomplete.snapshot()).unwrap_err().contains("fame calendar"));
+    }
+
+    #[test]
+    fn a_pack_without_deeds_still_records_each_subject_each_day() {
+        let content=crate::tests::fixture();let battle=BattlePack::default();let mut world=World::new(&content,&battle,11);
+        assert!(world.content.runtime.fact(FactName::Deed).is_none());world.queue.clear();world.decision_queue.clear();world.run_until(SimTime(3000));parity(&world);
+        assert!(world.fame_series(PlayerId(0)).iter().all(|sample|sample.fame==0));
+        let restored=World::restore(&content,&battle,&world.snapshot()).unwrap();assert_eq!(world.hash(),restored.hash());
+    }
+}

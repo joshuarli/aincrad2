@@ -18,6 +18,96 @@ pub struct RegistryName {pub person:PlayerId,pub weight:u32,pub standing:i32,pub
 pub struct RegistryBoard {pub location:LocationId,pub day:u32,pub names:Vec<RegistryName>}
 fn status(belief:&Belief)->BeliefStatus {BeliefStatus {fact:belief.key.into(),value:belief.value,confidence:belief.confidence,source:BeliefSource::Observed,learned:belief.learned,last_confirmed:belief.learned,hops:belief.hops}}
 impl World {
+    /// Complete calendar-day fame, retained for dead subjects too. The last sample
+    /// follows the current minute; earlier samples are sealed when the clock advances.
+    pub fn fame_series(&self,person:PlayerId)->&[crate::state::FameDay] {&self.fame_days[person.index()]}
+
+    /// Moving the clock seals the preceding day before any event in the next day.
+    /// Carrying the running totals costs one visit per person, with no belief scan.
+    pub(crate) fn move_clock(&mut self,time:a2_base::SimTime) {
+        assert!(time>=self.time,"the clock cannot travel backward");
+        for day in self.time.day().checked_add(1).expect("day fits")..=time.day() {
+            for (days,&fame) in self.fame_days.iter_mut().zip(&self.fame_totals) {
+                if days.len()==days.capacity() {days.reserve_exact(crate::state::DAY_MARK_STEP);}
+                days.push(crate::state::FameDay {day,fame});
+            }
+        }
+        self.time=time;
+    }
+
+    /// Only the holder's sorted deed range contributes. Normally this is bounded
+    /// by the authored deed cap; protected beliefs remain subject to the memory bound.
+    pub(crate) fn held_fame(&self,holder:PlayerId)->Vec<(PlayerId,u32)> {
+        if !self.players[holder.index()].is_alive() {return Vec::new();}
+        let Some(kind)=self.content.runtime.fact(FactName::Deed) else{return Vec::new();};
+        let beliefs=&self.players[holder.index()].beliefs;
+        let start=beliefs.partition_point(|belief|belief.key.kind<kind);
+        let end=beliefs.partition_point(|belief|belief.key.kind<=kind);
+        let mut names=Vec::new();
+        let mut at=start;
+        while at<end {
+            let person=PlayerId(beliefs[at].key.a);
+            names.push((person,self.held_name(holder,person).weight));
+            at+=beliefs[at..end].partition_point(|belief|belief.key.a==person.0);
+        }
+        names
+    }
+
+    /// Non-deed replacements cannot affect fame. New facts at the memory bound
+    /// can evict a deed even when the incoming kind is unrelated.
+    pub(crate) fn fame_before_learning(&self,holder:PlayerId,incoming:FactKey,existing:bool,limit:usize)->Option<Vec<(PlayerId,u32)>> {
+        let Some(kind)=self.content.runtime.fact(FactName::Deed) else{return None;};
+        let length=self.players[holder.index()].beliefs.len();
+        (incoming.kind==kind||length>limit||!existing&&length==limit).then(||self.held_fame(holder))
+    }
+
+    /// Commit each subject's net change once, so unchanged weights neither churn
+    /// history nor risk overflow from subtracting and adding unchanged totals.
+    pub(crate) fn update_held_fame(&mut self,holder:PlayerId,before:Vec<(PlayerId,u32)>) {
+        let after=self.held_fame(holder);
+        let (mut old,mut new)=(0,0);
+        while old<before.len()||new<after.len() {
+            let person=match (before.get(old),after.get(new)) {
+                (Some(a),Some(b))=>a.0.min(b.0),(Some(a),None)=>a.0,(None,Some(b))=>b.0,(None,None)=>unreachable!(),
+            };
+            let removed=if before.get(old).is_some_and(|entry|entry.0==person) {let weight=before[old].1;old+=1;weight} else {0};
+            let added=if after.get(new).is_some_and(|entry|entry.0==person) {let weight=after[new].1;new+=1;weight} else {0};
+            if removed==added {continue;}
+            let total=&mut self.fame_totals[person.index()];
+            *total=if added>removed {total.checked_add(added-removed).expect("fame fits")} else {total.checked_sub(removed-added).expect("held fame was counted")};
+            self.fame_days[person.index()].last_mut().expect("every subject has a fame day").fame=*total;
+        }
+    }
+
+    pub(crate) fn validate_fame_history(&self)->Result<(),String> {
+        if self.fame_totals.len()!=self.players.len()||self.fame_days.len()!=self.players.len() {return Err("fame subject slots disagree".into());}
+        let mut expected=vec![0u32;self.players.len()];
+        for holder in self.players.iter().filter(|holder|holder.is_alive()) {
+            for (subject,weight) in self.held_fame(holder.id) {
+                let total=expected.get_mut(subject.index()).ok_or("held deed subject is outside the population")?;
+                *total=total.checked_add(weight).ok_or("held fame total overflow")?;
+            }
+        }
+        for player in &self.players {
+            let days=&self.fame_days[player.id.index()];
+            if u32::try_from(days.len()).ok()!=self.time.day().checked_add(1)||days.iter().enumerate().any(|(day,sample)|usize::try_from(sample.day).ok()!=Some(day)) {return Err("fame calendar history is incomplete".into());}
+            let total=self.fame_totals[player.id.index()];
+            if days.last().is_none_or(|sample|sample.fame!=total)||total!=expected[player.id.index()] {return Err("fame history disagrees with held deeds".into());}
+        }
+        Ok(())
+    }
+
+    /// Fixtures that directly edit beliefs or authored weights must explicitly
+    /// rebuild the current totals before exercising normal mutations.
+    #[cfg(test)]
+    pub(crate) fn sync_fame_fixture(&mut self) {
+        self.fame_totals=self.players.iter().map(|person|self.fame(person.id)).collect();
+        for (days,&fame) in self.fame_days.iter_mut().zip(&self.fame_totals) {
+            while days.len()<=usize::try_from(self.time.day()).expect("day fits") {days.push(crate::state::FameDay {day:u32::try_from(days.len()).expect("day fits"),fame});}
+            days.last_mut().expect("a fame day exists").fame=fame;
+        }
+    }
+
     pub fn fame_rung(&self,person:PlayerId)->a2_protocol::FameRung {
         use a2_protocol::FameRung;
         let player=&self.players[person.index()];
@@ -216,6 +306,7 @@ mod tests {
         {let content=std::sync::Arc::make_mut(&mut world.content);content.deeds[0].weight=10;content.deeds[0].regard=500;}
         for holder in &mut world.players {holder.beliefs.clear();}
         world.players[0].beliefs.push(Belief {key:FactKey {kind,a:0,b:0},value:2,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});
+        world.sync_fame_fixture();
         let event=world.record(Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},world.players[0].body.location);
         (world,event)
     }
@@ -302,6 +393,7 @@ mod tests {
             world.players[10].body.location=LocationId(1);
             world.players[11].activity=Some(crate::state::Activity {id:EpisodeId(0),action:a2_protocol::Action::Travel {to:LocationId(1)},started:world.time,ends:world.time.plus_minutes(60),attribution:Default::default(),expedition:None});
             for holder in &mut world.players {holder.beliefs.clear();}
+            world.sync_fame_fixture();
             let deed=discovered(&world);let event=world.record(Receipt::Conversation {speaker:person,partner:PlayerId(8)},location);let before=world.chronicle.len();
             world.witness_deed(event,person,deed);
             let expected=(0..=8).map(PlayerId).collect::<Vec<_>>();assert_eq!(deed_holders(&world,person,deed),expected);
@@ -539,6 +631,7 @@ mod tests {
         let mut world=world();let location=world.players[0].body.location;
         world.record(Receipt::Discovery {explorer:PlayerId(0)},location);world.post_registries();
         let kind=world.content.runtime.fact(FactName::Deed).unwrap();world.players[2].beliefs.retain(|belief|belief.key.kind!=kind);
+        world.sync_fame_fixture();
         world.read_registry(PlayerId(2));let first=world.snapshot();
         world.read_registry(PlayerId(2));assert_eq!(first,world.snapshot());
     }

@@ -315,26 +315,25 @@ impl Ctx<'_> {
                     dots:largest.into_iter().take(NOTABLE).map(|judged|(judged.time,after(judged.time),format!("Day {} · {} · {:+} · karma {:+} of ±{limit}",judged.time.day(),readable(&content.chronicle_kinds[judged.kind.index()].name),judged.amount,after(judged.time)))).collect(),
                 }));
             }
-            let heard:Vec<_>=self.fame_course(id).iter().filter(|step|up_to_end(step.time)).collect();
-            // A name still being made is reckoned as the world reckons it now; one that stopped with a life is as that life left it.
-            let now=(player.is_alive()).then(||self.fame_now(id)).map(i64::from);
-            if !heard.is_empty()||now.is_some_and(|now|now>0) {
-                let mut points:Vec<(SimTime,i64)>=std::iter::once((SimTime(0),0)).chain(heard.iter().map(|step|(step.time,i64::from(step.fame)))).collect();
-                if let Some(now)=now.filter(|now|Some(*now)!=points.last().map(|(_,fame)|*fame)) {points.push((end,now));}
-                let (last,highest)=(points.last().expect("a start").1,points.iter().map(|(_,fame)|*fame).max().expect("a start"));
-                // What was heard on one day of one deed is one rise: how much it added and how many took it in.
-                let mut rises=BTreeMap::<(u32,a2_base::ids::DeedKindId),(i64,u32,SimTime,i64)>::new();
-                for step in heard.iter().filter(|step|step.change>0) {
-                    let Some(deed)=step.deed else {continue;};
-                    let rise=rises.entry((step.time.day(),deed)).or_default();
-                    *rise=(rise.0+step.change,rise.1+1,step.time,i64::from(step.fame));
-                }
-                let mut largest:Vec<_>=rises.into_iter().collect();largest.sort_by_key(|((day,deed),(total,..))|(std::cmp::Reverse(*total),*day,*deed));
-                traces.push(trace(&scale,end,Trace {
-                    name:"Fame",figure:fame_level(u32::try_from(last).expect("fame fits")).to_owned(),zero:None,low:0,high:highest.max(1),
-                    said:format!("Fame {last} ({}) on day {}; the highest was {highest}",fame_level(u32::try_from(last).expect("fame fits")),end.day()),
+            let fame=self.fame_course(id);
+            if fame.iter().any(|day|day.fame>0) {
+                // Completed days are sampled at their closing midnight; the current day
+                // ends at this snapshot. Fame keeps changing after its subject dies.
+                let at=|day:u32|day_start(day+1).min(world.time);
+                let points:Vec<_>=fame.iter().map(|day|(at(day.day),i64::from(day.fame))).collect();
+                let last=self.fame_now(id);let highest=fame.iter().map(|day|day.fame).max().expect("a recorded day");
+                let mut rises:Vec<_>=fame.windows(2).filter(|days|days[1].fame>days[0].fame)
+                    .map(|days|(days[1].day,days[1].fame-days[0].fame,days[1].fame)).collect();
+                // Equal daily rises are marked in ascending calendar day order.
+                rises.sort_by_key(|(day,rise,_)|(std::cmp::Reverse(*rise),*day));
+                traces.push(trace(&scale,world.time,Trace {
+                    name:"Fame",figure:fame_level(last).to_owned(),zero:None,low:0,high:i64::from(highest.max(1)),
+                    said:format!("Fame {last} ({}) on day {}; the highest was {highest}",fame_level(last),world.time.day()),
                     points,
-                    dots:largest.into_iter().take(NOTABLE).map(|((day,deed),(total,hearers,time,fame))|(time,fame,format!("Day {day} · {total:+} · {} heard: {}",super::works::plural(i64::from(hearers),"person","people"),deed_words(&content.deeds[deed.index()])))).collect(),
+                    dots:rises.into_iter().take(NOTABLE).map(|(day,rise,value)| {
+                        let heard=self.fame_deed_on_day(id,day).map_or(String::new(),|deed|format!(" · heard: {}",deed_words(&content.deeds[deed.index()])));
+                        (at(day),i64::from(value),format!("Day {day} · {rise:+} since day {} · fame {value}{heard}",day-1))
+                    }).collect(),
                 }));
             }
         }

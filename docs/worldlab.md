@@ -260,7 +260,7 @@ prefix is an error; another stored moment is never substituted.
 
 ### A run directory
 
-`meta.json` (run format 13, seed, content and battle fingerprints, code identity,
+`meta.json` (run format 14, seed, content and battle fingerprints, code identity,
 players, day cap, end reason, final hash, elapsed time, optional profile, and `floors`: each
 floor completed, in the order they fell, with its number, its boss, the minute
 and day the boss fell and the hash of the world stored for that minute),
@@ -924,12 +924,16 @@ and fame. Each course is a line with a dot at the five changes that moved it mos
 dot says what it was (the day, the cause, the change and where it left them) when it is
 pointed at or focused. Stress is read from the nerve changes in the chronicle. Karma is
 replayed from the chronicle's karma judgments with the world's daily settling toward
-zero, and ends where the world has it. Fame is replayed from what each person learned of
-each deed and when (the propagation log) less the accounts of holders who died, so a
-rise is a day on which people took in a deed, and a living person's course ends on the
-fame the world reckons now; an account a holder was made to forget leaves no record,
-which is the one way a course can differ from the world's own tally. A course with
-nothing to show is not drawn.
+zero, and ends where the world has it. Fame comes from the simulation's authoritative
+recorded daily tally of living holders' beliefs. Every calendar day is retained,
+including days with no completed activity; previous days freeze at their closing
+midnight, and the final sample records the current minute. Forgetting, confidence
+decay and holder deaths therefore appear in the line. A subject's fame continues after
+their death, and its endpoint, sheet figure and ranking all use the same recorded
+value. Dots mark the five largest positive day-over-day rises, with equal rises in
+ascending day order. Propagation receipts do not supply fame values. Older saved runs
+without this series are rejected by snapshot format 45 and run format 14; the reader
+never fabricates missing history. A course with nothing to show is not drawn.
 
 **A way of life someone came by** (a name earned by how they spent their leisure,
 what a nerve test left, what a widening journal made of them) is a link, under

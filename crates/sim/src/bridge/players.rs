@@ -27,6 +27,7 @@ impl World {
         let objective=match terms {Some(DuelTerms::FirstBlood)=>Objective::FirstBlood,Some(DuelTerms::Half)=>Objective::Half,_=>Objective::Kill};
         let mut setup=Setup {seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),0),limits:LIMITS,arena:Arena {zones:Vec::new(),bands:1},
             sides:vec![SideSetup {id:PARTY,objective,orders:Vec::new()},SideSetup {id:MONSTERS,objective,orders:Vec::new()}],combatants,script:Vec::new(),opening:None};
+        if terms.is_some() {self.prepare_guild_support(&mut setup,&pair);}
         if terms.is_none() {
             self.prepare_opening(&mut setup,&pair,false,location);
             let attacking_side=usize::from(first!=pair[0]);
@@ -61,6 +62,7 @@ impl World {
         }};
         let event_start=self.chronicle.len();
         self.battle_nerve_outcome(&pair,setup,&outcome,location,None);
+        self.complete_guild_support(setup,&pair,&outcome);
         let winner=outcome.results.iter().find(|(_,result)|*result==a2_battle::SideResult::Won).map(|(side,_)|pair[usize::from(side.0)]);
         let dead=std::array::from_fn(|slot|!outcome.carryover[slot].alive);
         let harmed=std::array::from_fn(|slot|outcome.carryover[slot].vitality<outcome.carryover[slot].vitality_start);

@@ -471,7 +471,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],ending:&str
         .standing(tab.moment(),tab.floor,shared).telling_since(tab.since.map(|fall|fall.time))
         .after(before.zip(tab.since).map(|(before,_)|{
             let then=&before.saved;
-            let mut famous:Vec<_>=then.world.players.iter().map(|person|(then.world.fame(person.id),person.id)).filter(|(fame,_)|*fame>0).collect();
+            let mut famous:Vec<_>=then.world.players.iter().map(|person|(then.world.fame_series(person.id).last().expect("every person has an initial fame sample").fame,person.id)).filter(|(fame,_)|*fame>0).collect();
             famous.sort_by_key(|(fame,id)|(std::cmp::Reverse(*fame),*id));
             sheets::Before {famous:famous.into_iter().map(|(_,id)|id).collect()}
         }));

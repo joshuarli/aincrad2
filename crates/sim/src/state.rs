@@ -69,6 +69,10 @@ pub const MAX_BELIEFS:i64=768;
 pub struct DayMark { pub day:u16, pub level:u8,
     /// Which of the states below held: the first four as the day began, the last at any hour of it.
     pub held:u8, pub wallet:u32 }
+/// Fame held by living observers at the end of a calendar day. The final entry
+/// is the current minute's value until the clock crosses into the next day.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct FameDay {pub day:u32,pub fame:u32}
 impl DayMark {
     /// A home of their own.
     pub const HOUSED:u8=1;

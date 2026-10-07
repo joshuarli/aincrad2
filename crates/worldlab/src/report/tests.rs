@@ -1846,41 +1846,86 @@ fn renown_report_separates_hidden_judgment_from_delayed_public_names() {
 }
 
 #[test]
-fn a_names_course_follows_what_the_living_heard_and_who_died_and_marks_its_biggest_rises() {
-    use a2_base::Permille;
-    use a2_content::runtime::FactName;
-    use a2_sim::state::{Belief,FactKey,PropagationRecord,Source,Life};
-    let mut saved=fixture();let subject=PlayerId(0);let deed=saved.content.deeds[0].clone();
-    let key=FactKey {kind:saved.content.runtime.fact(FactName::Deed).unwrap(),a:subject.0,b:u32::from(deed.id.0)};
-    for person in &mut saved.world.players {person.beliefs.clear();}
-    saved.world.time=SimTime(10*1440);
-    // Two people hear of one deed on different days, and the first of them dies after.
-    let died=event(&mut saved,"death",vec![PlayerId(1)],5*1440);
-    saved.world.players[1].life=Life::Dead {at:SimTime(5*1440),event:died};
-    saved.world.players[2].beliefs.push(Belief {key,value:2,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime(3*1440),contested:false});
-    saved.world.propagation=vec![
-        PropagationRecord {time:SimTime(1440),learner:PlayerId(1),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0},
-        PropagationRecord {time:SimTime(3*1440),learner:PlayerId(2),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0},
-        PropagationRecord {time:SimTime(3*1440+1),learner:PlayerId(2),key,value:2,confidence:Permille::ONE,source:Source::Observed,hops:0},
-    ];
-    let ctx=context(&saved);
-    let weight=i64::from(deed.weight);
-    let course:Vec<_>=ctx.fame_course(subject).iter().map(|step|(step.time.0,i64::from(step.fame),step.change,step.deed.is_some())).collect();
-    // One hears of it, another hears once and then twice as much, and the first one's death takes their account away.
-    assert_eq!(course,vec![(1440,weight,weight,true),(3*1440,2*weight,weight,true),(3*1440+1,3*weight,weight,true),(5*1440,2*weight,-weight,false)],"{course:?}");
-    // Their sheet marks the days a name carried furthest, and says what was heard when the mark is pointed at.
+fn a_names_course_uses_recorded_daily_fame_and_marks_its_biggest_rises() {
+    let (saved,_)=climb();
+    let subject=saved.world.players.iter().max_by_key(|person| {
+        let rise=saved.world.fame_series(person.id).windows(2).map(|days|days[1].fame.saturating_sub(days[0].fame)).max().unwrap_or(0);
+        (rise,std::cmp::Reverse(person.id))
+    }).unwrap().id;
+    let ctx=context(saved);
+    let course=ctx.fame_course(subject);
+    assert!(course.iter().any(|day|day.fame>0),"the real run must have a name to draw");
+    assert_eq!(course,saved.world.fame_series(subject));
+    let mut rises:Vec<_>=course.windows(2).filter(|days|days[1].fame>days[0].fame)
+        .map(|days|(days[1].day,days[1].fame-days[0].fame,days[1].fame)).collect();
+    rises.sort_by_key(|(day,rise,_)|(std::cmp::Reverse(*rise),*day));
+    assert!(!rises.is_empty(),"the real run must contain a daily rise");
     let life=ctx.lifeline(subject,ctx.biographies.lines(subject));
     let reveals:Vec<_>=life.split("data-reveal=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect();
-    let words=deed.describe.trim_end_matches('.');
-    assert!(reveals.iter().any(|said|said.starts_with("Day 3 ·")&&said.contains("2 people heard")&&said.ends_with(words)),"{reveals:?}");
-    assert!(reveals.iter().any(|said|said.starts_with("Day 1 ·")&&said.contains("1 person heard")),"{reveals:?}");
-    // A name still being made ends on the fame the world reckons now.
+    for (day,rise,fame) in rises.iter().take(5) {
+        let said=format!("Day {day} · {rise:+} since day {} · fame {fame}",day-1);
+        assert!(reveals.iter().any(|reveal|reveal.starts_with(&said)),"{said}: {reveals:?}");
+    }
+    assert!(life.contains(&format!("Fame {} (",ctx.fame_now(subject))),"{life}");
     assert!(life.contains("<span class=\"tl-name\">Fame<small>"),"{life}");
-    // Their fame and karma stand at the head of their sheet, with the figures a reader looks for first, and nothing of them is tabled beside it.
     let figures=ctx.person_figures(subject);
-    assert!(figures.contains("<dt>Fame</dt>")&&figures.contains("class=\"karma-reading\"")&&figures.contains("data-reveal=\"Hidden karma +0 of ±"),"{figures}");
-    let sheet=sheet(&ctx,Ref::Player(subject));
-    assert!(!sheet.contains("Known for")&&!sheet.contains("Karma changes")&&!sheet.contains("Fortunes")&&!sheet.contains("Reputed luck"),"{sheet}");
+    assert!(figures.contains("<dt>Fame</dt>")&&figures.contains("class=\"karma-reading\""),"{figures}");
+    let page=sheet(&ctx,Ref::Player(subject));
+    assert!(!page.contains("Known for")&&!page.contains("Karma changes")&&!page.contains("Fortunes")&&!page.contains("Reputed luck"),"{page}");
+
+    // Learned-account receipts cannot reconstruct forgotten beliefs or confidence decay.
+    // Removing those receipts leaves the recorded course and its drawing intact;
+    // only optional words saying what was heard that day can disappear.
+    let mut without_accounts=saved.clone();without_accounts.world.propagation.clear();
+    let other=context(&without_accounts);
+    assert_eq!(other.fame_course(subject),course);
+    assert_eq!(other.fame_now(subject),ctx.fame_now(subject));
+    assert_eq!(other.person_figures(subject),figures);
+    let unlabelled=other.lifeline(subject,ctx.biographies.lines(subject));
+    // Compare paths, figures and every dot's position while allowing heard context to vanish.
+    let drawing=|html:&str| {
+        let mut drawn=String::new();let mut rest=html;
+        while let Some((before,label))=rest.split_once("data-reveal=\"") {
+            drawn.push_str(before);rest=label.split_once('"').unwrap().1;
+        }
+        drawn.push_str(rest);drawn
+    };
+    assert_eq!(drawing(&unlabelled),drawing(&life));
+    assert!(!unlabelled.contains(" · heard: "));
+
+    // Two equally weighted positive accounts are contextual labels, regardless of log order.
+    // The lower deed ID wins; a denied account never supplies a heard label.
+    let deeds:Vec<_>=saved.content.deeds.iter().filter(|deed|deed.weight>0).take(2).collect();
+    assert_eq!(deeds.len(),2);
+    let day=rises[0].0;let kind=saved.content.runtime.fact(a2_content::runtime::FactName::Deed).unwrap();
+    let account=|deed:DeedKindId,value:i32|a2_sim::state::PropagationRecord {
+        time:timeline::day_start(day).plus_minutes(1),learner:PlayerId(1),
+        key:a2_sim::state::FactKey {kind,a:subject.0,b:u32::from(deed.0)},value,
+        confidence:a2_base::Permille::ONE,source:a2_sim::state::Source::Observed,hops:0,
+    };
+    let mut known_claim=without_accounts.clone();
+    known_claim.world.propagation=vec![account(deeds[1].id,i32::from(deeds[0].weight)),account(deeds[0].id,i32::from(deeds[1].weight)),account(deeds[1].id,-1)];
+    let known=context(&known_claim);let labelled=known.lifeline(subject,ctx.biographies.lines(subject));
+    assert!(labelled.contains(&format!(" · heard: {}",escape(renown::deed_words(deeds[0])))),"{labelled}");
+    assert_eq!(drawing(&labelled),drawing(&unlabelled));
+    assert_eq!(known.fame_course(subject),course);
+    assert_eq!(known.person_figures(subject),figures);
+    known_claim.world.propagation.reverse();
+    let reversed=context(&known_claim);
+    assert_eq!(reversed.lifeline(subject,ctx.biographies.lines(subject)),labelled);
+}
+
+#[test]
+fn recorded_fame_ends_at_the_world_tally_for_every_person() {
+    let (saved,_)=climb();let world=&saved.world;let ctx=context(saved);
+    for person in &world.players {
+        let course=ctx.fame_course(person.id);
+        assert_eq!(course.len(),usize::try_from(world.time.day()+1).unwrap(),"every day is retained for {}",person.id.0);
+        assert!(course.iter().enumerate().all(|(day,mark)|usize::try_from(mark.day).unwrap()==day));
+        assert_eq!(course.last().unwrap().fame,world.fame(person.id),"{} ends at the actual living holders' tally",person.id.0);
+        assert_eq!(ctx.fame_now(person.id),world.fame(person.id));
+        assert_eq!(ctx.renown_figures(person.id).unwrap().0,renown::fame_level(world.fame(person.id)));
+    }
 }
 
 #[test]

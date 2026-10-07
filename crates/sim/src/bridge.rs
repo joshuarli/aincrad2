@@ -3,6 +3,7 @@
 //! `Outcome` back as what the fight left on the people who were in it.
 
 mod nerve;
+mod guilds;
 
 use a2_content::runtime::*;
 use a2_base::ids::*;
@@ -417,6 +418,7 @@ impl World {
     /// The bridge knows why the meeting occurred; the engine receives only its opening.
     pub(crate) fn prepare_opening(&self, setup:&mut Setup, party:&[PlayerId], boss:bool, location:a2_base::ids::LocationId) {
         use a2_battle::tempo::{Approach,Opening,Ground};
+        self.prepare_guild_support(setup,party);
         self.prepare_bonds(setup,party);
         let actor=party.first().map(|id|&self.players[id.index()]);
         let approach=if boss {Approach::Arrayed} else {match actor.and_then(|p|p.activity.as_ref()).map(|a|&a.action) {

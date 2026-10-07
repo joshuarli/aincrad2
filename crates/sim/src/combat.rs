@@ -225,6 +225,7 @@ impl World {
         // Whoever is still on the field when it ends shares what was won and inherits what the dead carried.
         let held:Vec<PlayerId>=party.iter().zip(&outcome.carryover).filter(|(_,carry)|matches!(carry.status,LifeState::Active|LifeState::Downed)).map(|(id,_)|*id).collect();
         let fought_event=self.battle_nerve_outcome(&party,&setup,&outcome,location,decision);
+        self.complete_guild_support(&setup,&party,&outcome);
         let stress_gain:Vec<i64>=party.iter().map(|&id|self.rate(id,Stat::StressGain)).collect();
         let stress_limit=stress_gauge.map_or(0,|gauge|i64::from(self.battle.gauges[gauge.index()].max_base));
         let mut maimed=0u32;
@@ -520,7 +521,8 @@ impl World {
         let mut causes=reasons.to_vec();
         if let Some(harm)=self.players[id.index()].activity.as_ref().and_then(|activity|activity.attribution.harm) {causes.push(Reason {reference:ReasonRef::Event(harm),weight:1000});}
         let event=self.record_with_causes(Receipt::Death {who:id,cause,danger:(danger).map(|value|value),believed_danger:believed},location,None,causes,None);
-        self.players[id.index()].life=Life::Dead {at:self.time,event};self.death_romance(id);self.tuning_nerve_state(id);
+        let fame_before=self.held_fame(id);
+        self.players[id.index()].life=Life::Dead {at:self.time,event};self.update_held_fame(id,fame_before);self.death_romance(id);self.tuning_nerve_state(id);
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         self.tuning_current_episode_ended(id,EpisodeEnd::Death);
         self.cancel_picnic_on_death(id);
