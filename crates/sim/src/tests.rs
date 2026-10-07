@@ -614,3 +614,30 @@ fn a_person_leaves_one_mark_for_each_day_they_are_asked_what_to_do_on() {
     assert!(w.players[0].days[1].holds(DayMark::DRUNK)&&!w.players[0].days[1].holds(DayMark::WOUNDED));
     w.validate_invariants().unwrap();
 }
+
+#[test]
+fn commitment_causes_require_an_earlier_receipt_in_the_chronicle_prefix() {
+    let content=fixture();let mut world=World::new(&content,&a2_battle::BattlePack::default(),3);
+    let promise=CommitmentId(0);
+    world.standing.commitments.push(crate::Commitment {id:promise,created:world.time,created_by:PlayerId(0),recipient:PlayerId(1),proposal:Proposal::Membership,window:Window {start:world.time,end:SimTime(60)},location:Some(LocationId(0)),obligations:Vec::new(),phase:crate::CPhase::Closed,via:None});
+    let first=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise},LocationId(0));
+    let second=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise},LocationId(0));
+    let claim=world.record(Receipt::IntentionChange {planner:PlayerId(0),active:0,method:None},LocationId(0));
+    world.chronicle[claim.index()].reasons.push(Reason {reference:ReasonRef::Commitment(promise),weight:1000});
+    world.validate_invariants().unwrap();
+    world.chronicle[first.index()].time=SimTime(120);
+    world.validate_invariants().unwrap();
+    world.chronicle[second.index()].time=SimTime(120);
+    assert_eq!(world.validate_invariants().unwrap_err(),"chronicle commitment cause has no earlier receipt");
+    world.chronicle[first.index()].commitment=None;world.chronicle[second.index()].commitment=None;
+    world.chronicle[claim.index()].commitment=Some(promise);
+    assert_eq!(world.validate_invariants().unwrap_err(),"chronicle commitment cause has no earlier receipt");
+    let later=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise},LocationId(0));
+    assert!(later>claim);
+    assert_eq!(world.validate_invariants().unwrap_err(),"chronicle commitment cause has no earlier receipt");
+    world.chronicle[first.index()].time=SimTime::ZERO;world.chronicle[first.index()].commitment=Some(promise);
+    world.chronicle[claim.index()].reasons[0].reference=ReasonRef::Commitment(CommitmentId(1));
+    assert_eq!(world.validate_invariants().unwrap_err(),"chronicle commitment cause has no earlier receipt");
+    world.chronicle[claim.index()].reasons[0].reference=ReasonRef::Commitment(promise);
+    world.validate_invariants().unwrap();
+}

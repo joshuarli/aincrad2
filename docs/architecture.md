@@ -482,6 +482,12 @@ visibility still requires a shared active travel episode. The limit changes
 which strangers can prompt social choices, but adds no persistent per-agent
 state. World pack format 40 requires this curve; older packs are rejected.
 
+Full snapshot validation walks the chronicle in order and retains each
+commitment's earliest preceding receipt in a temporary dense vector. Causes
+must still name a strictly earlier time/ID pair in the preceding prefix;
+current or later events cannot justify them. This removes a history scan per
+commitment cause without adding persistent state or changing saved formats.
+
 A `Turn` is up to 32 instant `acts` plus one time-consuming `action` or `Wait`
 ([protocol.md](protocol.md)).
 

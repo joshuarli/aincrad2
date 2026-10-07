@@ -58,5 +58,9 @@ chronicle and snapshot sizes grow. These outcomes judge neither balance nor
 long-run scaling. Portable integer SIMD was tried in isolation; its default
 target improvement was modest and was not shipped.
 
-Stage 2 is active: profile 1,000 players, three floors and 30 days for increasing
-social, history and bookkeeping costs. Stages 3–6 have not started.
+Stage 2 is active. [The 30-day profile](commitment-validation-1000-30d-2026-10-07.json)
+found repeated commitment-cause validation consuming 63% of CPU samples. One
+ordered pass reduces complete command wall time from 229.09 to 87.69 seconds
+(both profiled single samples), with byte-identical saved history and HTML.
+Native time remains approximately 43 seconds. Continue with the runtime receipt
+writer and report scans; peak memory remains approximately 6.4 GiB. Stages 3–6 have not started.

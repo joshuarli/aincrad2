@@ -521,6 +521,10 @@ impl World {
         self.validate_groups()?;
         self.tallies.validate(self.content.bosses.len())?;
         if self.goal_events.len()!=self.players.len() {return Err("causal agent references do not match the roster".into());}
+        // Only receipts in the preceding prefix can justify a commitment cause.
+        // Keep its earliest time/ID pair so repeated causes do not rescan history,
+        // including when a malformed chronicle has receipts out of time order.
+        let mut commitment_receipts:Vec<Option<(SimTime,EventId)>>=vec![None;self.standing.commitments.len()];
         for (index,event) in self.chronicle.iter().enumerate() {
             if event.id.index()!=index||event.kind.index()>=self.content.chronicle_kinds.len()||event.actors.iter().any(|actor|actor.index()>=self.players.len()) {return Err("chronicle identity or actor reference violated".into());}
             let schema=&self.content.chronicle_kinds[event.kind.index()].schema;
@@ -532,11 +536,15 @@ impl World {
                 },
                 ReasonRef::Commitment(prior)=>{
                     causes+=1;
-                    if !schema.caused||prior.index()>=self.standing.commitments.len()||!self.chronicle[..index].iter().any(|source|source.commitment==Some(*prior)&&(source.time,source.id)<(event.time,event.id)) {return Err("chronicle commitment cause has no earlier receipt".into());}
+                    if !schema.caused||!commitment_receipts.get(prior.index()).is_some_and(|receipt|receipt.is_some_and(|receipt|receipt<(event.time,event.id))) {return Err("chronicle commitment cause has no earlier receipt".into());}
                 },
                 _=>{},
             }}
             if causes>8 {return Err("chronicle has more than eight direct causes".into());}
+            if let Some(commitment)=event.commitment && let Some(receipt)=commitment_receipts.get_mut(commitment.index()) {
+                let current=(event.time,event.id);
+                *receipt=Some(receipt.map_or(current,|prior|prior.min(current)));
+            }
         }
         let total:u64=self.players.iter().map(|p|u64::from(p.wallet)).chain(self.groups.iter().map(|group|u64::from(group.purse))).sum();
         let available=self.money_initial.checked_add(self.money_sources).ok_or("money ledger overflow")?;
