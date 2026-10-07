@@ -256,10 +256,12 @@ pub(super) struct Ctx<'a> {
     pub(super) ties:OnceCell<a2_analysis::ties::Ties>,pub(super) groups:OnceCell<super::ties::Groups>,
     /// The run's days and where each life was spent, read the first time either is drawn.
     pub(super) timeline:OnceCell<a2_analysis::timeline::WorldTimeline>,pub(super) stays:OnceCell<Vec<Vec<a2_analysis::timeline::Stay>>>,
+    /// The pictures the entries written so far ask for, which the page draws once each.
+    pub(super) icons:RefCell<BTreeSet<super::icons::Used>>,
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),places:OnceCell::new(),traffic:OnceCell::new()}
+        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),places:OnceCell::new(),traffic:OnceCell::new(),icons:RefCell::default()}
     }
     /// The same history as one tab of a page: standing at `moment`, having reached no floor
     /// above `reached`, and `shared` when the page has other tabs.
@@ -277,6 +279,13 @@ impl<'a> Ctx<'a> {
     pub(super) fn reached_monster(&self,id:MonsterId)->bool {self.within(self.saved.content.floors.iter().find(|floor|floor.monsters.contains(&id)))}
     pub(super) fn reached_boss(&self,id:BossId)->bool {self.within(a2_analysis::floors::of_boss(&self.saved.content,id))}
 
+    /// The attribute that gives an entry its picture, and has the page draw the shape and the recipe's colours.
+    pub(super) fn icon_attr(&self,recipe:Option<a2_content::codex::Recipe>)->String {
+        let Some(recipe)=recipe else {return String::new();};
+        let used=super::icons::used(recipe);
+        self.icons.borrow_mut().insert(used);
+        format!(" data-icon=\"{}\"",super::icons::key(&self.saved.codex.lore.icons,used))
+    }
     /// The inline link for something, under its own name; its entry joins the library the
     /// first time it is mentioned.
     pub(super) fn mention(&self,target:impl Into<Ref>)->String {self.link(target.into(),None,None)}
@@ -619,7 +628,7 @@ impl<'a> Ctx<'a> {
         }
         let eaters:Vec<String>=saved.codex.eaters(a2_content::codex::Eaten::Creature(id)).map(|eater|self.mention(Ref::Monster(eater))).collect();
         if !eaters.is_empty() {facts=facts.add("Eaten by",eaters.join(" · "));}
-        Entry {kind:"monster",eyebrow:"Creature".into(),title:self.label(Ref::Monster(id)),tip:format!("Level {}",monster.level),body:facts.html("wide"),attrs:String::new()}
+        Entry {kind:"monster",eyebrow:"Creature".into(),title:self.label(Ref::Monster(id)),tip:format!("Level {}",monster.level),body:facts.html("wide"),attrs:self.icon_attr(saved.codex.creature_icon(id))}
     }
     pub(super) fn fight(&self,id:FightId)->&'a FightRecord {
         self.saved.world.fights.iter().find(|fight|fight.id==id).expect("a mentioned fight is kept")
@@ -709,7 +718,7 @@ impl<'a> Ctx<'a> {
         // A tooltip opens on how the piece stands and closes on where it has been.
         if let Some((lede,told,summary))=story {body=format!("{lede}{body}{told}");preview.push(summary);}
         let tip=preview.join(" · ");
-        Entry {kind:"item",eyebrow:class,title:instance.map(|instance|gear_name(saved,instance)).unwrap_or_else(||proper_name(&item.name)),tip,body,attrs:format!(" data-rarity=\"{}\"",rarity_name(item.rarity))}
+        Entry {kind:"item",eyebrow:class,title:instance.map(|instance|gear_name(saved,instance)).unwrap_or_else(||proper_name(&item.name)),tip,body,attrs:format!(" data-rarity=\"{}\"{}",rarity_name(item.rarity),self.icon_attr(saved.codex.item_icon(id)))}
     }
 }
 

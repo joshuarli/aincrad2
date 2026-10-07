@@ -82,9 +82,13 @@ const addressOf = (tab, name) => (tab === lastTab ? name : name ? `${tab}/${name
 
 // Gives the mentions under `root` what only their tab knows: an address that
 // opens the entry in this tab, and for a player where they stand in it.
+// The small drawing a thing or creature carries before its name, named by the entry the mention opens.
+const iconHtml = icon => `<svg class="ic" data-i="${icon}" aria-hidden="true"><use href="#i-${icon.split(' ')[0]}"/></svg>`;
 function dressMention(mention, tab) {
     const key = keyOf(mention);
     mention.setAttribute('href', `#${addressOf(tab, key)}`);
+    const icon = libraries.get(tab).get(key)?.dataset.icon;
+    if (icon && !mention.querySelector(':scope > .ic')) mention.insertAdjacentHTML('afterbegin', iconHtml(icon));
     const standing = mention.dataset.kind === 'player' ? standings.get(tab).get(key) : null;
     if (standing) for (const name of ['tier', 'rank', 'medal', 'gone']) if (standing[name]) mention.dataset[name] = standing[name];
 }
@@ -240,6 +244,7 @@ function buildModal(key) {
     dialog.querySelector('.label').textContent = entry.dataset.eyebrow;
     dialog.querySelector('h2').textContent = entry.dataset.title;
     dialog.querySelector('.modal-body').append(entry.content.cloneNode(true));
+    if (entry.dataset.icon) dialog.querySelector('.modal-head').insertAdjacentHTML('afterbegin', iconHtml(entry.dataset.icon));
     dress(dialog, currentTab);
     updatePlayerDirectory(dialog);
     if (dialog.dataset.medal) {

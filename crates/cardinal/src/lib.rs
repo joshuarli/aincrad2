@@ -13,6 +13,7 @@ pub mod battle;
 pub mod story;
 pub mod codex;
 mod error;
+mod icons;
 mod fighting;
 mod fare;
 /// The supported KDL reader shared by authored content and native tool configuration.

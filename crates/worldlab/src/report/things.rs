@@ -404,7 +404,7 @@ impl<'a> Ctx<'a> {
         body.push_str("</ol>");
         let made=matches!(story.came,LotCame::Made(_));
         Entry {kind:"item",eyebrow:format!("{} {} · {}",proper_name(rarity_name(kind.rarity)),if made {"batch"} else {"catch"},content.grade_word(ScaleName::FareGrade,i32::from(lot.grade))),title:self.lot_label(id),
-            tip:capital(&self.lot_summary(&story,false)),body,attrs:format!(" data-rarity=\"{}\"",rarity_name(kind.rarity))}
+            tip:capital(&self.lot_summary(&story,false)),body,attrs:format!(" data-rarity=\"{}\"{}",rarity_name(kind.rarity),self.icon_attr(self.saved.codex.item_icon(lot.kind)))}
     }
 
     /// The followed counts of one kind of thing, for that kind's sheet: the weightiest first.
