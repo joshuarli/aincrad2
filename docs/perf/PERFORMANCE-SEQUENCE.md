@@ -188,3 +188,10 @@ and 20.43 seconds with CPU-specific compiler flags. Both preserve all saved
 causal artifacts and controller parity. The direct transfer remains as a
 simplification; CPU-specific default flags were rejected. Neither demonstrates
 a useful speed gain. The tenfold target remains unmet.
+
+[The bundled memory routine trial](builtin-mem-trial-1000-30d-2026-10-07.json)
+rebuilds the installed standard library with its memory routines enabled, but
+disassembly shows the linker still selects the existing libc copy routine.
+The run takes 20.26 seconds native and 29.00 seconds for complete history;
+saved causal artifacts remain identical. The flags were rejected: this trial
+did not substitute the intended implementation or show a useful gain.
