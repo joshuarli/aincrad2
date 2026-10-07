@@ -175,6 +175,7 @@ impl World {
                 let col=if stayed {each+if held.first()==Some(&member) {boss.col-each*u32::try_from(held.len()).expect("raid fits")} else {0}} else {0};
                 self.players[member.index()].wallet=self.players[member.index()].wallet.checked_add(col).expect("wallet fits");self.money_sources+=u64::from(col);self.ledger.money_source(crate::ledger::MoneySource::Boss,u64::from(col));self.note_group_earnings(member,col);
                 let gained=self.gain_xp(member,earned);
+                self.tuning_fight_gain(fight,member,gained,col);
                 if let Some(record)=self.fights.iter_mut().find(|record|record.id==fight) {crate::combat::record_gain(&mut record.rewards,member,gained,col);}
                 self.expedition_gain(member,fight,gained,col);
             }

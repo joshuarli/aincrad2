@@ -2,6 +2,7 @@
 //! found by searching, and what chance brings to a group coming in. Where a trap or a
 //! room is, is a fact: whoever sees one holds it, can tell it and can sell it, and a
 //! trap someone in a group holds to be there is looked for and found.
+use crate::tuning_trace::SkillLearningSource;
 
 use crate::receipt::Receipt;
 use std::sync::Arc;
@@ -90,7 +91,7 @@ impl World {
             if !known {
                 let state=&mut self.traps[trap.id.index()];state.spotted=state.spotted.saturating_add(1);
                 self.record(Receipt::TrapSpotted {spotters:living.iter().copied().collect(),trap:trap.id},location);
-                for &member in &living {self.grow_skill(member,SkillName::Searching,rules.practice);}
+                for &member in &living {self.grow_skill(member,SkillName::Searching,rules.practice,SkillLearningSource::TrapSpotted,None);}
             }
             for &member in &living {self.learn_dungeon(member,FactName::TrapSet,trap.id.0);}
             if !searching||kind.disarm==0 {continue;}
@@ -100,7 +101,7 @@ impl World {
             state.safe_until=SimTime(self.time.0.saturating_add(rules.rearm_minutes));state.disarmed=state.disarmed.saturating_add(1);
             self.traps[trap.id.index()].idol_active=false;
             self.record(Receipt::TrapDisarmed {disarmer:hand,trap:trap.id},location);
-            self.grow_skill(hand,SkillName::Searching,rules.practice);
+            self.grow_skill(hand,SkillName::Searching,rules.practice,SkillLearningSource::TrapDisarmed,None);
         }
     }
 
@@ -181,7 +182,7 @@ impl World {
                 if self.rooms[room.id.index()].found.is_none() {self.rooms[room.id.index()].found=Some(Opening {at:self.time,by:Some(finder)});}
                 let event=self.record(Receipt::RoomFound {discoverers:living.iter().copied().collect(),room:room.id},location);
                 for &member in &living {self.learn_dungeon(member,FactName::HiddenRoom,room.id.0);}
-                self.grow_skill(finder,SkillName::Searching,rules.practice);
+                self.grow_skill(finder,SkillName::Searching,rules.practice,SkillLearningSource::HiddenRoom,None);
                 Some(event)
             }else{self.chronicle.iter().rev().find(|event|self.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::RoomFound)&&event.location==location&&event.value==i32::from(room.id.0)).map(|event|event.id)};
             match room.holds {
@@ -244,7 +245,7 @@ impl World {
                 // them and is thanked; a group with nobody who can passes by with nothing to give.
                 ChanceKind::Stranger=>match living.iter().copied().filter(|member|self.has_skill(*member,SkillName::FirstAid)).max_by_key(|member|(self.skill(*member,SkillName::FirstAid),std::cmp::Reverse(*member))) {
                     Some(medic)=>{
-                        self.share_col(&living,def.amount);self.grow_skill(medic,SkillName::FirstAid,content.dungeon.practice);
+                        self.share_col(&living,def.amount);self.grow_skill(medic,SkillName::FirstAid,content.dungeon.practice,SkillLearningSource::DungeonAid,Some(0));
                         let mut told=vec![medic];told.extend(living.iter().copied().filter(|member|*member!=medic));
                         self.record(Receipt::ChanceStranger {travelers:(told).into_iter().collect(),reward:amount},location);
                     },

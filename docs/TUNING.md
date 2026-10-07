@@ -4,6 +4,8 @@ Use this loop to find a balance problem, change its cause and judge the tradeoff
 The [tooling design](TUNING-DESIGN.md) defines the detailed plan; the
 [reference](tuning/reference.md) holds knob locations, units and recorded evidence.
 Current implementation changes and outstanding checks are in [BALANCE.md](BALANCE.md).
+The [canonical diagnostic matrix](tuning/campaign-probe-2026-10-07.md) records the
+latest measured candidates; none is adopted.
 
 ## 1. Fix the campaign contract
 
@@ -40,9 +42,16 @@ artifacts; compare a mechanics fix using its archived baseline and corrected bin
 ## 3. Find the first failed transition
 
 ```sh
+target/iteration/worldlab health batches/tuning-probe
 target/iteration/worldlab stuck batches/tuning-probe/s1
 target/iteration/worldlab weekly batches/tuning-probe/s1
 ```
+
+Read `health`'s mechanical failures and behavioral review candidates, with actor,
+time and fight evidence. Sustained weak farming, repeated refusals and premature
+mastery are investigation candidates, not automatic bugs. New saved campaigns
+include attainment/source history, bounded route milestones, preparation losses
+and actual subsystem delivery; old runs label unavailable observations.
 
 Read campaign outcomes, then the floor's discovery and preparation, calls, signups,
 arrival, muster, room, attempt and win. Inspect both boss-specific and campaign-wide
@@ -72,11 +81,12 @@ A failed admission gate cannot be repaired by increasing a preference weight.
 Ablate a subsystem to locate an effect; sweep a precise selector to isolate a knob.
 Run independent commands concurrently against the same baseline settings, with
 separate output directories and logs. Wait for every command and surface failures.
-Each existing command repeats its baseline; shared-baseline matrix tooling is planned.
+`matrix` shares one baseline per seed and bounds workers with the manifest’s `jobs`.
+It saves per-seed status, paired effects and per-variant `health.json`; execution
+failures remain failures. See [the manifest contract](worldlab.md#campaign-health-and-experiment-matrices).
 
 ```sh
-target/iteration/worldlab ablate --only eating --players 200 --floors 3 --seeds 1,2,42 --day-cap 60 -o batches/tuning-eating
-target/iteration/worldlab sweep 'boss["Illfang the Kobold Lord"].raid-min-size.arg[0]=2..2' --players 200 --floors 3 --seeds 1,2,42 --day-cap 60 -o batches/tuning-size
+target/iteration/worldlab matrix experiments/tuning-campaign.json
 ```
 
 These are diagnostic examples, not recommended balance changes. Existing concurrency
@@ -85,7 +95,8 @@ Concurrent timings include contention and do not establish performance.
 
 ## 6. Compare outcomes and costs, then verify
 
-Read each `experiment.json`, per-seed metrics and saved histories. For two batches:
+Read `matrix.json` (or `experiment.json`), per-variant `health.json`, per-seed
+metrics and saved histories. For two batches:
 
 ```sh
 target/iteration/worldlab compare batches/tuning-base batches/tuning-candidate

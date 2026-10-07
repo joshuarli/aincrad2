@@ -3,6 +3,7 @@
 //! is kept: a thing in the hand, parts, servings in the pantry, or a batch that stands.
 //! Tempering a weapon, making a limb for someone and taking a made thing apart to learn
 //! it are the same verb with a piece or a person named.
+use crate::tuning_trace::SkillLearningSource;
 
 use crate::receipt::Receipt;
 use a2_base::ids::*;
@@ -251,20 +252,19 @@ impl World {
     /// Cheap work teaches beginners but cannot replace advanced practice. Only new
     /// learning is bounded: a skilled maker never loses proficiency by doing simple
     /// work. Shared fractional rounding still lets a beginner learn from a small gain.
-    pub(crate) fn grow_craft(&mut self,id:PlayerId,craft:SkillId,tier:ItemRarity,gain:u16) {
+    pub(crate) fn grow_craft(&mut self,id:PlayerId,craft:SkillId,tier:ItemRarity,gain:u16,source:SkillLearningSource,practice_minutes:Option<u32>) {
         let Some(proficiency)=self.craft_proficiency(id,craft) else {return;};
         let shaped=|name|self.content.curves[self.content.runtime.curve(name).expect("craft training curve exists").index()].curve.eval(tier as i32);
         let ceiling=shaped(CurveName::CraftTrainingCeilingByTier);assert!((0..=1000).contains(&ceiling),"craft ceiling is a proficiency");
         if i32::from(proficiency)>=ceiling {return;}
         let rate=shaped(CurveName::CraftPracticeByTier);assert!(rate>=0,"craft practice multiplier is nonnegative");
-        let gain=mul_div(i64::from(gain),i64::from(rate),1000).clamp(0,1000);self.grow_skill_id(id,craft,u16::try_from(gain).expect("bounded craft gain"));
-        let learned=self.players[id.index()].proficiency.get_mut(&craft).expect("slotted craft was practised");*learned=Permille::new(i32::from(learned.get()).min(ceiling));
+        let gain=mul_div(i64::from(gain),i64::from(rate),1000).clamp(0,1000);self.grow_skill_capped(id,craft,u16::try_from(gain).expect("bounded craft gain"),source,practice_minutes,u16::try_from(ceiling).expect("bounded ceiling"));
     }
     /// Completed work teaches by its hours and training tier; the piece is counted
     /// in the maker's tally at its grade even when it teaches nothing new.
     fn practise(&mut self,id:PlayerId,craft:SkillId,def:&RecipeDef,grade:u8) {
         let gain=mul_div(i64::from(self.content.crafting.practice_gain),i64::from(def.minutes),60).clamp(0,1000);
-        self.grow_craft(id,craft,self.training_tier(def),u16::try_from(gain).expect("bounded craft gain"));
+        self.grow_craft(id,craft,self.training_tier(def),u16::try_from(gain).expect("bounded craft gain"),SkillLearningSource::Crafting,self.tuning_craft_minutes(id));
         if let Some(at)=CRAFTS.iter().position(|name|self.content.runtime.skill(*name)==Some(craft)) {
             // Work better than a shop's plain, and better than anyone's of the craft so far, is
             // told: everyone's tally of the craft says what the best so far was.
@@ -349,7 +349,7 @@ impl World {
         if let Some(smith)=smith {
             let gain=u64::from(tuning.smithing_skill_gain)*u64::from(plus)*u64::from(if won {tuning.smithing_success_gain_multiplier}else{1});
             let recipe=self.content.tempering(plus).expect("tempering work has a recipe");let (craft,tier)=(recipe.craft,recipe.tier.min(self.content.items[self.items[item.index()].kind.index()].rarity));
-            self.grow_craft(smith,craft,tier,u16::try_from(gain.min(1000)).expect("bounded proficiency gain"));
+            self.grow_craft(smith,craft,tier,u16::try_from(gain.min(1000)).expect("bounded proficiency gain"),SkillLearningSource::Tempering,self.tuning_craft_minutes(smith));
         }
         let mut actors=vec![id];
         if let Some(cid)=commission {let customer=self.standing.commitments[cid.index()].created_by;if customer!=id {actors.push(customer);}}
@@ -418,7 +418,7 @@ impl World {
         if learned {self.learn_recipe(id,def.id);}
         self.record(Receipt::TakenApart {maker:id,piece:item,learned:i32::from(learned)},location);
         let gain=mul_div(i64::from(rules.practice_gain),i64::from(def.minutes),60).clamp(0,1000);
-        self.grow_craft(id,def.craft,self.training_tier(def),u16::try_from(gain).expect("bounded craft gain"));
+        self.grow_craft(id,def.craft,self.training_tier(def),u16::try_from(gain).expect("bounded craft gain"),SkillLearningSource::Crafting,self.tuning_craft_minutes(id));
         Ok(())
     }
 

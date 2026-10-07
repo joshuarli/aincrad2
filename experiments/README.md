@@ -16,6 +16,15 @@ Each batch stores complete run directories (layout in
 exclusively to protect earlier experiments; choose a new output directory for each
 result.
 
+[`tuning-campaign.json`](tuning-campaign.json) runs a shared-baseline matrix at
+200 players, three floors and 180 days on seeds 1, 2 and 42. It tests a two-person
+Floor 1 raid minimum, slower fishing and first-aid learning, and their combination.
+The [practice overlay](slow-early-practice.kdl) changes learning gains only. These
+are diagnostic candidates, not adopted defaults. Run from the repository root
+with `target/iteration/worldlab matrix experiments/tuning-campaign.json`, using a
+fresh `output` path when repeating. See [worldlab](../docs/worldlab.md#campaign-health-and-experiment-matrices)
+for statuses, coverage and limitations.
+
 [`social-smiths.kdl`](social-smiths.kdl) tests whether valuing customer contact
 keeps smiths available for commission demand. It changes one method's existing
 social consideration, preserving prices, recipes, skills and success rates;

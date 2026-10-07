@@ -6,6 +6,12 @@ mod reader;
 mod stuck;
 mod experiments;
 mod exercise;
+mod health;
+mod matrix;
+mod tuning;
+mod progression_health;
+mod subsystem_health;
+mod anomalies;
 
 #[cfg(feature="allocation-audit")]
 #[global_allocator]
@@ -48,6 +54,8 @@ Commands:
   world [RUN OPTIONS]
   history <RUN> [-o, --output <OUTPUT>]
   verify <RUN>
+  health <RUN|BATCH> [--json]
+  matrix <PLAN.json>
   summary <RUN>
   stuck <RUN> [--at <DAY>]
   guilds <RUN>
@@ -99,7 +107,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","world","history",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","stuck","guilds","weekly","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
+const COMMANDS:&[&str]=&["run","world","history",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","stuck","guilds","weekly","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
 
 #[derive(Clone)]
 struct RunOptions {
@@ -129,6 +137,8 @@ enum Cmd {
     AuditMemory { run:PathBuf },
     Verify { run:PathBuf },
     Summary { run:PathBuf },
+    Health { root:PathBuf, json:bool },
+    Matrix { plan:PathBuf },
     Guilds { run:PathBuf },
     Stuck { run:PathBuf, at:Option<u32> },
     Weekly { run:PathBuf },
@@ -231,7 +241,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("deep") if name=="why"=>deep=true,
             Long("player") if name=="trace"=>player=Some(text(&mut parser)?),
             Long("as") if name=="play"=>player=Some(text(&mut parser)?),
-            Long("json") if matches!(name.as_str(),"play"|"trait-value")=>json=true,
+            Long("json") if matches!(name.as_str(),"play"|"trait-value"|"health")=>json=true,
             arg=>return Err(arg.unexpected().into()),
         }
     }
@@ -245,6 +255,8 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         #[cfg(feature="memory-audit")]
         "audit-memory"=>{let [run]=positionals(values,["RUN"])?;Cmd::AuditMemory {run:run.into()}}
         "verify"=>{let [run]=positionals(values,["RUN"])?;Cmd::Verify {run:run.into()}}
+        "health"=>{let [root]=positionals(values,["RUN|BATCH"])?;Cmd::Health {root:root.into(),json}}
+        "matrix"=>{let [plan]=positionals(values,["PLAN.json"])?;Cmd::Matrix {plan:plan.into()}}
         "summary"=>{let [run]=positionals(values,["RUN"])?;Cmd::Summary {run:run.into()}}
         "stuck"=>{let [run]=positionals(values,["RUN"])?;Cmd::Stuck {run:run.into(),at:at.as_deref().map(|day|number(day,"--at")).transpose()?}}
         "guilds"=>{let [run]=positionals(values,["RUN"])?;Cmd::Guilds {run:run.into()}}
@@ -331,6 +343,8 @@ fn execute(cmd:Cmd)->Result<()> {
                 for event in history.events {println!("{}",history::render(&saved.world,&saved.content,&saved.world.chronicle[event.index()]));}
             }
         },
+        Cmd::Health {root,json}=>health::show(&root,json)?,
+        Cmd::Matrix {plan}=>matrix::run(&plan)?,
         Cmd::Summary { run } => { let saved=storage::load(&run)?; print_summary(&saved)?; }
         Cmd::Stuck { run,at } => stuck::show(&run,at)?,
         Cmd::Weekly { run } => {
@@ -491,6 +505,7 @@ fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&B
     let simulate=|| -> Result<(World,stories::Recognised,u64,u64,u64,Option<u64>)> {
     let mut world=World::new_shared(Arc::clone(content),Arc::clone(&battle.pack),options.seed);
     let mut weekly=options.output.as_ref().map(|root|unmeasured(|| {storage::create(root,content,&battle.pack,&battle.text,story,&world)?;weekly::Writer::resume(root,&world)})).transpose()?;
+    let mut tuning=options.output.as_ref().map(|root|unmeasured(|| tuning::Writer::begin(root,&mut world))).transpose()?;
     let mut elapsed=std::time::Duration::ZERO; let _=cap_time(options.day_cap)?;let mut peak=state_bytes(&world);let mut day100=None;
     for day in 1..=options.day_cap {
         #[allow(clippy::disallowed_types)]
@@ -502,10 +517,12 @@ fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&B
         peak=peak.max(state_bytes(&world));
         if storage::weekly_snapshot_due(day,&world) {if let Some(root)=&options.output {unmeasured(|| storage::write_checkpoint(&root.join(format!("snapshots/d{day:03}.bin")),&mut world))?;}}
         if let Some(weekly)=&mut weekly {unmeasured(|| weekly.sample_if_due(&world))?;}
+        if let Some(tuning)=&mut tuning {unmeasured(|| tuning.sample(&mut world))?;}
         if progress {unmeasured(|| eprintln!("Day {day}/{}{}",options.day_cap,if world.ended.is_some() {" — simulation ended"} else {" complete"}));}
         if world.ended.is_some() {break;}
     }
     world.finish_stalled();peak=peak.max(state_bytes(&world));
+    if let Some(tuning)=tuning {unmeasured(|| tuning.finish(&mut world))?;}
     let elapsed=u64::try_from(elapsed.as_micros())?;
     // Reading the finished chronicle for stories is no part of the simulation's time, and is timed apart from it.
     let (recognised,recognition)=unmeasured(|| recognise(story,&world))?;
@@ -1264,6 +1281,9 @@ mod tests {
         let root=std::env::temp_dir().join(format!("a2-history-pipeline-{}",std::process::id()));
         let options=RunOptions {seed:2,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone()),profile:None};
         let path=run_world_with_progress(&options,false).unwrap();let saved=storage::load(&root).unwrap();
+        let evidence=tuning::read(&saved).unwrap().expect("saved native runs retain passive tuning evidence");
+        assert!(!evidence.events.is_empty());
+        assert_eq!(tuning::learning(&saved.world,Some(&evidence)).unwrap()["available"],true);
         assert_eq!(path,root.join("history.html"));
         assert_eq!(fs::read_to_string(path).unwrap(),a2_worldlab::report::render(&saved));
         assert_eq!(saved.world.ended,Some(a2_sim::state::EndReason::Stalled));
@@ -1488,6 +1508,17 @@ mod tests {
         let Cmd::Play {json,..}=command(&["play","--as","17","--json"]) else {panic!("not play")};
         assert!(json);
         assert!(error(&["run","--json"]).contains("--json"),"only the client has a wire form to print");
+    }
+    #[test]
+    fn health_and_matrix_take_explicit_artifacts() {
+        let Cmd::Health {root,json}=command(&["health","batches/a","--json"]) else {panic!("not health")};
+        assert_eq!((root,json),(PathBuf::from("batches/a"),true));
+        assert!(matches!(command(&["health","runs/a"]),Cmd::Health {json:false,..}));
+        let Cmd::Matrix {plan}=command(&["matrix","experiments/a.json"]) else {panic!("not matrix")};
+        assert_eq!(plan,PathBuf::from("experiments/a.json"));
+        assert_eq!(error(&["health"]),"missing argument <RUN|BATCH>");
+        assert_eq!(error(&["matrix"]),"missing argument <PLAN.json>");
+        assert!(error(&["matrix","a.json","--json"]).contains("--json"));
     }
     #[test]
     fn trait_value_takes_a_batch_and_may_print_data() {

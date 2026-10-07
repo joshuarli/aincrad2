@@ -1,5 +1,6 @@
 //! Nerve and leisure: what puts stress on a person and what eases it, the pastimes and
 //! the days they are had on, and what a person comes to be known for by how they live.
+use crate::tuning_trace::SkillLearningSource;
 
 use crate::receipt::Receipt;
 use a2_base::ids::*;
@@ -448,7 +449,7 @@ impl World {
         let held_mood=self.withdrawn(&self.players[id.index()])||today<self.players[id.index()].nerve.leisure.mourning_until;
         if let Some(left)=pastime.leaves&&rules.good_spirits.as_ref().is_none_or(|good|good.condition!=left)&&!(held_mood&&content.conditions[left.index()].slot==Some(ConditionSlot::Mood)) {self.apply_condition(id,left,1);}
         match pastime.also_gives.filter(|_|at_leisure) {
-            Some(PastimeGift::Skill(skill))=>self.grow_skill_id(id,skill,u16::try_from(mul_div(i64::from(rules.practice_per_hour),i64::from(minutes),60)).expect("practice fits")),
+            Some(PastimeGift::Skill(skill))=>self.grow_skill_id(id,skill,u16::try_from(mul_div(i64::from(rules.practice_per_hour),i64::from(minutes),60)).expect("practice fits"),SkillLearningSource::Pastime,Some(minutes)),
             Some(PastimeGift::Habit(habit))=>self.use_habit(id,habit),
             None=>{},
         }

@@ -20,6 +20,66 @@ order is returned, completed run directories remain after a failure, and
 aggregate files are written only after every seed succeeds. Release timing
 should use one worker on a quiet host.
 
+## Campaign health and experiment matrices
+
+`worldlab health RUN|BATCH [--json]` reads verified saved runs and writes
+`health.json`. It reports clear counts and uncertainty, successful clear-day
+distributions, casualties and skill ranks at recorded floor clears, current raid
+shortfalls and fishing yields. New saved native campaigns also expose first rank
+attainment and learning sources, subjective route milestones, preparation losses,
+recovery/exposure time, actual fish/meal flows and consumed benefits. Missing
+clears have no clear-time rank observation.
+Dead players' retained proficiency is labeled as measured at death. Actor IDs in
+rank lists lead into `player`, `bio` and `trace`. Current readiness and cumulative
+refusal counts do not reconstruct the first historical failure.
+
+New `run`, `world`, batch and matrix artifacts contain `tuning.bin`, a passive
+event stream with a separate format version, checked frames and a final record
+bound to the run's code, pack identities, seed and outcome hash. It captures all
+resolved encounters, including ones omitted from retained fight histories, plus
+learning, skill-slot resets, authored skill losses with causal receipts, observed
+activity starts/ends and consumed effects.
+Daily drains bound the simulation's transient buffer. This adds no causal state
+or snapshot/protocol change. Existing directories remain readable and label
+missing trace measurements as unavailable. The external text client currently
+does not write this stream. Trace resume is not implemented.
+
+`health` separates mechanical failures from behavioral review candidates.
+Candidates include sustained rewarding weak-monster farming, prolonged idle
+waiting without sampled recovery context, repeated action refusals, unusually
+large instantaneous learning and early authored rank V. Evidence names actors,
+time windows, fights, actual rewards, effective group-adjusted danger and activity
+diversity. Detection thresholds are explicit report policy; they change no
+simulation rule. `requested_runs_complete` describes valid run coverage, while
+`trace_evidence_complete` requires captured evidence without detected mechanical
+failures; neither field means balance acceptance. A review candidate is not proof
+of an exploit. Recovery day
+marks and current career/injury context help interpret specialization. Route
+states sampled daily carry timestamp bounds; exact chronicle and XP milestones
+are labeled separately. Engine battle ticks are separate from world activity
+minutes, and known vendor margins are separate from full net income.
+
+`worldlab matrix PLAN.json` runs one baseline per seed plus named candidates.
+See [the campaign example](../experiments/tuning-campaign.json). A strict JSON
+manifest accepts `output`, `content`, `battle_content`, `battle_text`, `players`,
+`floors`, `day_cap`, `seeds`, `jobs` and `variants`. Defaults are `content` for all
+three source paths, 200 players, three floors, 180 days and one worker. Output,
+explicit nonempty unique seeds and at least one candidate are required. Paths
+resolve from the invocation directory. Each candidate names `name`, optional
+`overlays`, optional subsystem `disable` names and at most one scalar
+`changes: [{"parameter": "selector", "value": integer}]`. Combine authored
+overlays for multiple scalar changes.
+
+Candidates compile before worlds start. `jobs` bounds concurrent independent
+worlds; results retain manifest and seed order. Each variant saves ordinary run
+directories and batch metrics, requested seeds and `health.json`. `matrix.json`
+holds identities, statuses, paired effects and coverage; per-seed `job.json`
+preserves execution, panic and invariant failures. Failed jobs are excluded from
+paired effects and remain visible in requested completion coverage. An incomplete
+matrix exits with an error. Existing output directories are rejected. Resume and
+memory budgets are not implemented. Concurrent wall times are unsuitable for
+performance acceptance.
+
 ## 1. The chronicle (Tier 2)
 
 The chronicle is the always-on record of significant things that happened. It is

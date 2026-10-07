@@ -91,7 +91,7 @@ impl World {
             NerveEffect::LetDown=>{let due=self.players[id.index()].standing.commitments.iter().copied().find_map(|cid|self.standing.commitments[cid.index()].obligations.iter().position(|o|o.who==id&&o.status==crate::state::OStatus::Pending).map(|at|(cid,at)));if let Some((cid,at))=due {self.terminal_obligation(cid,at,crate::state::OStatus::Broken(crate::state::BreakReason::NoShow));}},
             NerveEffect::Fear=>{},
             NerveEffect::WalkOut=>{if self.players[id.index()].group.is_some() {self.leave_group_caused(id,a2_protocol::GroupLeaveReason::Fear,Some(event)).expect("walking out ends membership");}if let Some(raid)=self.players[id.index()].raid {self.leave_raid(id,raid);}self.leave_party(id);if let Some(dwelling)=self.players[id.index()].home.dwelling {self.leave(id,dwelling,false);}},
-            NerveEffect::LoseSkill=>{let second=self.players[id.index()].proficiency.keys().nth(1).copied();if let Some(skill)=second {self.players[id.index()].proficiency.remove(&skill);for slot in &mut self.players[id.index()].slots {if *slot==Some(skill) {*slot=None;}}}},
+            NerveEffect::LoseSkill=>{let second=self.players[id.index()].proficiency.keys().nth(1).copied();if let Some(skill)=second {let before=self.players[id.index()].proficiency.remove(&skill).expect("selected skill is present").get();for slot in &mut self.players[id.index()].slots {if *slot==Some(skill) {*slot=None;}}if self.tuning_trace.is_some() {self.tuning_event(crate::tuning_trace::TuningEvent::SkillLost {time:self.time,player:id,skill,before,cause:event});}}},
 
             NerveEffect::Solitary=>{if let Some(raid)=self.players[id.index()].raid {self.leave_raid(id,raid);}self.leave_party(id);},
             NerveEffect::Collapse=>{self.players[id.index()].nerve.course.collapse_until=until;self.players[id.index()].nerve.leisure.withdrawn_until=until;},
@@ -220,6 +220,25 @@ mod tests {
     fn cross(world:&mut World,amount:i64) {world.strain_by(P,cause(world),amount);}
     fn friendly(world:&mut World) {
         for (from,to) in [(P,Q),(Q,P)] {world.players[from.index()].relations.push(Relationship {to,familiarity:Permille::ONE,trust:Signed::new(700),affinity:Signed::new(700),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});}
+    }
+    #[test]
+    fn tuning_trace_records_authored_skill_loss_and_relearning_from_zero() {
+        use crate::tuning_trace::{TuningEvent,SkillLearningSource};
+        let mut world=world(false);let combat=world.players[P.index()].slots[0].unwrap();
+        let skill=world.content.skills.iter().find(|skill|skill.id>combat).expect("another authored skill").id;
+        world.players[P.index()].slots[1]=Some(skill);world.players[P.index()].proficiency.insert(skill,Permille::new(371));
+        let row=world.content.nerve_entries.iter().find(|row|row.effect==NerveEffect::LoseSkill).expect("authored loss outcome").clone();
+        for other in &mut std::sync::Arc::make_mut(&mut world.content).nerve_entries {if other.level==row.level&&!other.held&&other.id!=row.id {other.need=NerveNeed::HardHeart;}}
+        let mut plain=world.clone();world.enable_tuning_trace();let strain=cause(&world);
+        for state in [&mut plain,&mut world] {state.nerve_test(P,usize::from(row.level-1),strain,None);}
+        assert_eq!(world.snapshot(),plain.snapshot());assert_eq!(world.hash(),plain.hash());
+        let events=world.take_tuning_trace();let losses:Vec<_>=events.iter().filter(|event|matches!(event,TuningEvent::SkillLost {player,skill:lost,..} if *player==P&&*lost==skill)).collect();assert_eq!(losses.len(),1);
+        let TuningEvent::SkillLost {before,cause:outcome,..}=losses[0] else {unreachable!()};assert_eq!(*before,371);
+        let source=&world.chronicle[outcome.index()];assert_eq!(source.actors,[P]);assert_eq!(source.value,i32::from(row.id.0));assert_eq!(world.content.runtime.chronicle_name(source.kind),Some(ChronicleName::Broke));
+        assert!(!world.players[P.index()].proficiency.contains_key(&skill));assert!(!world.players[P.index()].slots.contains(&Some(skill)));
+        let report=world.apply(P,Turn {acts:vec![Act::SetSkillSlot {slot:1,skill}],action:Action::Wait {minutes:1}});assert!(report.act_failures.is_empty());
+        world.grow_skill_id(P,skill,10,SkillLearningSource::Pastime,Some(60));
+        assert!(world.take_tuning_trace().iter().any(|event|matches!(event,TuningEvent::SkillGain {player,skill:learned,before:0,after,..} if *player==P&&*learned==skill&&*after>0)));
     }
     #[test]
     fn every_armed_level_gets_a_test_and_a_permanent_mark_without_harming_the_body() {
