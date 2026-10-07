@@ -6,7 +6,7 @@ from engrave import tufts, pip, bbox
 from engrave2 import Field, streamlines, furstrokes
 
 import os
-WOOD = os.environ.get('ICON_STYLE') == 'woodcut'
+WOOD = os.environ.get('ICON_STYLE') != 'fine'
 K = 2.0 if WOOD else 1.0
 STRUCT_ONLY = len(sys.argv) > 1 and sys.argv[1] == 'struct'
 

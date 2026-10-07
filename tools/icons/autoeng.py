@@ -5,9 +5,10 @@ import math, random, re
 import numpy as np
 from sp import q
 import os
-# ICON_STYLE=woodcut: fewer, bolder strokes, hatch only where the shadow falls, no highlight strokes
-STYLE = {'space': 1.0, 'lights': True}
-if os.environ.get('ICON_STYLE') == 'woodcut': STYLE = {'space': 2.0, 'lights': False}
+# Bold woodcut by default: fewer, heavier strokes, hatch only where the shadow falls, no highlight strokes.
+# ICON_STYLE=fine gives the earlier fine-engraving density.
+STYLE = {'space': 2.0, 'lights': False}
+if os.environ.get('ICON_STYLE') == 'fine': STYLE = {'space': 1.0, 'lights': True}
 
 # ---- path flattening -------------------------------------------------------------------------------------------
 def flatten(d, n=10):

@@ -4,7 +4,7 @@ import sys, os, re, json, glob, html
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'content', 'icons')
 args = sys.argv[1:]
 out = args.pop(0)
-opts = {'hair': '0.085', 'detail': '0.14', 'shapes': '', 'vb': '240', 'theme': 'light', 'ink': '0.9', 'recipes': None, 'mode': 'shapes', 'sizes': '16,24,48,96', 'only': None, 'cols': '10'}
+opts = {'hair': '0.2', 'detail': '0.26', 'shapes': '', 'vb': '240', 'theme': 'light', 'ink': '1.5', 'recipes': None, 'mode': 'shapes', 'sizes': '16,24,48,96', 'only': None, 'cols': '10'}
 rest = []
 i = 0
 while i < len(args):
