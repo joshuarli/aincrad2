@@ -15,13 +15,13 @@ world {
         location "Queen Spider Cave"
         sentinel "Brood Spider"
         reward "Regina Fang Blade"
-        recommended-power 3040
+        recommended-power 760
         xp 3000
         col 18240
-        raid-min-level 15
-        raid-min-size 3
-        phase 1 below-hp=1000 pattern="Silk and Patience" hp=1760
-        phase 2 below-hp=450 pattern="The Brood Answers" hp=1440
+        raid-min-level 9
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Silk and Patience" hp=440
+        phase 2 below-hp=450 pattern="The Brood Answers" hp=360
     }
 }
 
@@ -107,7 +107,7 @@ battle {
     }
 
     equipment "nephila-regina-fangs" slot="jaws" natural=#true {
-        weapon family="mandible" power=6 channel="pierce" penetration=320 hands=0
+        weapon family="mandible" power=3 channel="pierce" penetration=320 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "nephila-regina-silk-casting"
         grants "nephila-regina-queen-bite"
@@ -136,10 +136,10 @@ battle {
         attribute "experience" 19
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise" "rage"
-        scale "vitality" 3508
-        scale "blood" 2631
-        scale "shock" 1754
-        scale "poise" 1754
+        scale "vitality" 877
+        scale "blood" 657
+        scale "shock" 438
+        scale "poise" 438
         natural "nephila-regina-fangs"
         natural "nephila-regina-hide"
         ability "advance"

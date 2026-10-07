@@ -117,3 +117,8 @@ These are shared authored difficulty and admission changes for every controller.
 Reliable clears now unblock feature waves by explicit owner decision. Detailed
 economy and role-distribution calibration continues alongside wave work, and its
 misses remain reported. Parallel Relationships implementation is authorized now.
+
+The same admission, weapon and resilience cuts also apply to the required
+Bullbous Bow and Nephila Regina field bosses. Their earlier three-person roster
+and levels 11/15 blocked the easier completion bosses behind them. They now
+admit one at levels 6/9 with quarter resilience and halved weapon power.
