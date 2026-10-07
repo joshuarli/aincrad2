@@ -106,3 +106,11 @@ further reduce native time to 21.899497 seconds (7.09× against the original),
 with complete history wall time 30.71 seconds. Saved causal state and HTML
 remain identical. The tenfold target is still unmet. The 90-day performance
 stage, balance, roadmap and frontier stages have not started.
+
+[The luck audience and outcome-copy trials](luck-outcome-trial-1000-30d-2026-10-07.json)
+were rejected. The quiet adjacent baseline measures 24.80 seconds native;
+the trial all-present control takes 25.05 seconds and local luck audience
+24.23 seconds. A 3.3% native reduction does not justify another witness
+fidelity change and pack contract change. The outcome-copy prototype also
+has no demonstrated gain and was removed. World pack format remains 41.
+The tenfold target remains unmet.

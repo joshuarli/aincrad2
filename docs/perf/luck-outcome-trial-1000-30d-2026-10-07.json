@@ -1,0 +1,91 @@
+{
+  "date": "2026-10-07",
+  "case": {
+    "players": 1000,
+    "floors": 3,
+    "days": 30,
+    "seed": 1,
+    "profile": "exercise",
+    "build_profile": "iteration"
+  },
+  "method": "Frozen sequential whole-history commands sampled at 199 Hz on a quiet host. One matched trial pair and a repeated frozen current baseline. Current baseline is slower than its earlier sample, so compare these adjacent samples rather than claiming a gain against the earlier timing.",
+  "status": "rejected; all trial source changes removed",
+  "trials": [
+    "Borrow the previous action outcome during quiet native reviews; freeze it when authored review receipts could replace it.",
+    "Author a luck witness audience using the existing all-present, actors and local-audience vocabulary. New trial pack layout was 42, with all-present control and local-audience variant."
+  ],
+  "current_baseline_repeat": {
+    "meta": {
+      "format": 11,
+      "seed": 1,
+      "content_fingerprint": "7d50e06b0bdc00d06238f41188e6155d5966c54fadb18c8cd799496c3db4b88f",
+      "battle_fingerprint": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+      "code": "dab2a228072efb51d11415ec6b278654d010886adfca2904d512645bcb715c56",
+      "players": 1000,
+      "day_cap": 30,
+      "end_reason": "Stalled",
+      "final_hash": "4f670f923deb7d6a295793e1e6b897cb9f397fd4bf031746195b9d2646d5c68b",
+      "elapsed_micros": 24799347,
+      "profile": "exercise",
+      "floors": []
+    },
+    "wall_seconds": 35.36,
+    "user_seconds": 32.27,
+    "system_seconds": 1.71,
+    "peak_rss_kib": 1473392
+  },
+  "trial_all_present_control": {
+    "meta": {
+      "format": 11,
+      "seed": 1,
+      "content_fingerprint": "6bbd6326d2c85762cb2ea0aaf82b4cc8b2dc74ee3a46b3592ec856440640619b",
+      "battle_fingerprint": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+      "code": "37f3927b8b0b26b8b0da1e326d539e2e0adcd7caeadcb56cabc175907a2b93b1",
+      "players": 1000,
+      "day_cap": 30,
+      "end_reason": "Stalled",
+      "final_hash": "43d2937fd04addc28dba8bdd5d75bbe3235c323593c336f17337360f12edbb4c",
+      "elapsed_micros": 25047661,
+      "profile": "exercise",
+      "floors": []
+    },
+    "wall_seconds": 34.68,
+    "user_seconds": 32.5,
+    "system_seconds": 1.86,
+    "peak_rss_kib": 1473620
+  },
+  "trial_local_audience": {
+    "meta": {
+      "format": 11,
+      "seed": 1,
+      "content_fingerprint": "613a8c42bf8c1d13b7e98fab47e6e0a74381f5da89307d74c8114c732afb0c1c",
+      "battle_fingerprint": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+      "code": "37f3927b8b0b26b8b0da1e326d539e2e0adcd7caeadcb56cabc175907a2b93b1",
+      "players": 1000,
+      "day_cap": 30,
+      "end_reason": "Stalled",
+      "final_hash": "966850eca60b98e0849dbca9d674d7a06353e089ee4261a3af85c79d49dd3c94",
+      "elapsed_micros": 24226333,
+      "profile": "exercise",
+      "floors": []
+    },
+    "wall_seconds": 32.85,
+    "user_seconds": 31.0,
+    "system_seconds": 1.68,
+    "peak_rss_kib": 1243496
+  },
+  "local_audience_native_reduction_percent": 3.279060667580902,
+  "local_audience_whole_history_reduction_percent": 5.276816608996537,
+  "local_audience_memory_reduction_percent": 15.616237564636748,
+  "decision": "A 3.3% native and 5.3% whole-history reduction does not justify another witness fidelity change and pack contract change. The combined control has no measured native advantage over the repeated existing baseline, so the outcome-copy prototype is also removed. No independent outcome-only gain was demonstrated.",
+  "verification": [
+    "Three trial outcome/view tests passed, including preservation of the frozen previous outcome when a receipt interrupts a pending recruit.",
+    "Seventeen trial renown tests passed, including deduplicated and clamped luck accumulation across the authored witness rules.",
+    "Both trial witness parser tests and rejection of the preceding pack layout passed.",
+    "Against the repeated current baseline, the trial control chronicle, fights, propagation, observations, story log and input log are byte identical. Initial and final snapshots are identical after replacing only the content fingerprint. HTML is identical after normalizing metadata provenance.",
+    "Intermediate snapshot/weekly checksums and memory accounting differ; no byte-equality claim is made for those files.",
+    "Repeated current baseline reproduces its prior final hash."
+  ],
+  "contracts": "No shipped changes. World pack format remains 41, ordinary deed witnesses remain local-audience, and luck witnesses remain all-present.",
+  "outstanding": "Tenfold native target still unmet; no full CI or wider behavior judgment was run for rejected trials."
+}
