@@ -403,6 +403,12 @@ fn chapters(tab:&Tab,scores:&[i64])->(Vec<Chapter>,&'static str) {
     (chapters,ending)
 }
 
+/// How many of the players the guide lists before it folds the rest under a count.
+const LISTED:usize=30;
+/// How far down the standings a row still carries the drawing of its life: the page of a
+/// very large world is kept from holding one for everybody.
+const DRAWN:usize=200;
+
 /// The rows of one of the guide's lists, each with the floor it belongs to. What belongs to
 /// the floor a tab tells, or to no floor, is listed; what belongs to a floor already told is
 /// folded under that floor's name, so that the guide of a tenth floor is not nine floors long.
@@ -437,13 +443,30 @@ fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
     out.push_str(&panels::nav(ctx,tab,panels::Place::AfterChapters));
     out.push_str("</ul></nav><details class=\"sidebar-section\" open><summary>Players <span class=\"sidebar-count\">");
     // Beside each name is the life in small: their level over the run, on scales the whole column shares.
-    write!(out,"{}</span></summary><p class=\"sidebar-note\">By standing. Each line is their level from day 0 to day {}; a red tick is a death.</p><ol class=\"sidebar-players\">",saved.world.players.len(),saved.world.time.day()).expect("string write");
-    for id in &ctx.standings.order {
+    let since=tab.since.map(|fall|fall.time);
+    write!(out,"{}</span></summary><p class=\"sidebar-note\">By standing. Each line is their level from day {} to day {}; a red tick is a death.</p>",saved.world.players.len(),since.map_or(0,|since|since.day()),saved.world.time.day()).expect("string write");
+    if saved.world.players.len()>LISTED {out.push_str("<input class=\"sidebar-search\" type=\"search\" placeholder=\"Find a player\" aria-label=\"Find a player by name\">");}
+    // The list names the first few by standing. Everyone after them is folded under a count,
+    // and so, in a later tab, is everyone who died before the stretch it tells began: a
+    // world of ten thousand has a guide as long as a world of forty.
+    let row=|id:&PlayerId|{
         let player=&saved.world.players[id.index()];let standing=ctx.standings.players[id.index()];
-        write!(out,"<li class=\"leaderboard-row\" data-rank=\"{}\"><span class=\"sidebar-rank\">{}</span><div class=\"sidebar-person\">{}<small>{} {} · {} {}</small></div>{}</li>",standing.rank,standing.rank,ctx.mention(Ref::Player(*id)),grouped(standing.xp),ctx.mention_as(Word::Xp,"XP"),ctx.mention_as(Word::Level,"Level"),player.body.level,ctx.life_spark(*id)).expect("string write");
-    }
+        format!("<li class=\"leaderboard-row\" data-rank=\"{}\"><span class=\"sidebar-rank\">{}</span><div class=\"sidebar-person\">{}<small>{} {} · {} {}</small></div>{}</li>",standing.rank,standing.rank,ctx.mention(Ref::Player(*id)),grouped(standing.xp),ctx.mention_as(Word::Xp,"XP"),ctx.mention_as(Word::Level,"Level"),player.body.level,if standing.rank<=DRAWN {ctx.life_spark(*id)} else {String::new()})
+    };
+    let gone_before=|id:&PlayerId|since.is_some_and(|since|matches!(saved.world.players[id.index()].life,a2_sim::state::Life::Dead {at,..} if at<=since));
+    let (earlier,present):(Vec<&PlayerId>,Vec<&PlayerId>)=ctx.standings.order.iter().partition(|id|gone_before(id));
+    out.push_str("<ol class=\"sidebar-players\">");
+    for id in present.iter().take(LISTED) {out.push_str(&row(id));}
+    out.push_str("</ol>");
+    let fold=|label:String,rows:&[&PlayerId]|if rows.is_empty() {String::new()} else {format!("<details class=\"sidebar-more\"><summary>{label}</summary><ol class=\"sidebar-players\">{}</ol></details>",rows.iter().map(|id|row(id)).collect::<String>())};
+    // Whoever is named only under a fold is not thereby one of the people the page features.
+    ctx.folded.set(true);
+    out.push_str(&fold(format!("{} more, by standing",grouped(present.len().saturating_sub(LISTED) as u64)),present.get(LISTED..).unwrap_or_default()));
+    out.push_str(&fold(format!("{} who died on earlier floors",grouped(earlier.len() as u64)),&earlier));
+    ctx.folded.set(false);
+
     let monsters:Vec<_>=content.monsters.iter().filter(|monster|ctx.reached_monster(monster.id)).collect();
-    out.push_str("</ol></details><details class=\"sidebar-section\" open><summary>Bestiary <span class=\"sidebar-count\">");
+    out.push_str("</details><details class=\"sidebar-section\" open><summary>Bestiary <span class=\"sidebar-count\">");
     write!(out,"{}</span></summary><ul class=\"sidebar-entities\">",monsters.len()).expect("string write");
     let rows:Vec<(Option<u8>,String)>=monsters.iter().map(|monster|(content.floors.iter().find(|floor|floor.monsters.contains(&monster.id)).map(|floor|floor.number),format!("<li class=\"bestiary-entry\">{}<small>Level {}</small></li>",ctx.mention(Ref::Monster(monster.id)),monster.level))).collect();
     out.push_str(&by_floor(tab,rows));
@@ -502,7 +525,13 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],ending:&str
     // One moment's snapshot gives every repeated mention the same link and the
     // same sheet; each is rendered once and the sheets live in the library.
     let ctx=Ctx::new(saved,Standings::new(saved),biographies(saved,scores))
-        .standing(tab.moment(),tab.floor,shared).telling_since(tab.since.map(|fall|fall.time));
+        .standing(tab.moment(),tab.floor,shared).telling_since(tab.since.map(|fall|fall.time))
+        .after(before.zip(tab.since).map(|(before,fall)|{
+            let then=&before.saved;
+            let mut famous:Vec<_>=then.world.players.iter().map(|person|(then.world.fame(person.id),person.id)).filter(|(fame,_)|*fame>0).collect();
+            famous.sort_by_key(|(fame,id)|(std::cmp::Reverse(*fame),*id));
+            sheets::Before {floor:fall.floor,fields:board::all_fields(then,&Standings::new(then)),economy:a2_analysis::economy::economy(&then.world,&then.content),famous:famous.into_iter().map(|(_,id)|id).collect()}
+        }));
     let guide=guide(&ctx,tab,chapters);
     let survivors=world.players.iter().filter(|player|player.is_alive()).count();
     // With one floor the day says it all; with more, the dek says which floor this is the history of.

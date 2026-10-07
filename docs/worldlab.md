@@ -1720,6 +1720,22 @@ easily as a first:
 - In the floors panel a floor an earlier tab told is folded under its name, and
   in the guide its creatures and places are folded the same way.
 
+- A later tab says what **changed**, not only what stands. On the board of
+  fields and among the most famous, each named place carries how it moved since
+  the floor before fell (`▲3`, `▼1`, `new`). The economy is told for the
+  stretch alone, every count and flow as the difference from the tab before
+  and the prices of the weeks between, with the whole run behind a disclosure.
+- The guide's list of players names the first thirty by standing and folds
+  everyone after them under a count; in a later tab those who died before its
+  stretch began are folded under their own. A box finds anyone by name and
+  opens the folds while it holds anything. The drawing of a life is over the
+  tab's stretch, as its timeline is, and is drawn for the first two hundred by
+  standing.
+- In a world of more than five hundred people (`FULL_SHEETS`) not everyone has
+  the full sheet: those the page itself names, in its story, its panels and
+  the head of its list, have it, and everyone else a brief one (who they are in
+  a line, their figures, their lifeline and their story) that says it is brief.
+
 The guide's links are three short lists: the run at a glance, its story, and its
 records. Chapter and panel titles are plain nouns.
 

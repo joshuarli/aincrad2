@@ -48,13 +48,15 @@ pub(super) fn section(ctx:&Ctx,anchor:&str)->String {
     let content=&ctx.saved.content;
     if content.deeds.is_empty() {return String::new();}
     let world=&ctx.saved.world;
+    // In a later tab a place among the famous says how it moved since the floor before fell.
+    let moved=|now:usize,person:PlayerId|ctx.before.as_ref().map_or(String::new(),|before|super::board::moved(before.famous.iter().position(|known|*known==person).map(|at|at+1),now));
     let rank=|rank:usize,person:PlayerId,note:String|format!("<li><span class=\"field-rank\">{}</span><div class=\"field-person\">{}<small>{note}</small></div></li>",rank+1,ctx.mention(Ref::Player(person)));
     let mut out=format!("<section id=\"{anchor}\"><p class=\"label\">What was said of them</p><h2>{TITLE}</h2><p class=\"note\">Fame is what living people believe someone did. Karma is the game's own judgment, which nobody in the world can read. A town's Registry posts the names heard on its floor once a week.</p><div class=\"field-grid\">");
     let mut famous:Vec<_>=world.players.iter().map(|person|(world.fame(person.id),person.id)).filter(|(fame,_)|*fame>0).collect();
     famous.sort_by_key(|(fame,id)|(std::cmp::Reverse(*fame),*id));
     if !famous.is_empty() {
         write!(out,"<article class=\"field\"><h3>Most famous</h3><p class=\"field-by\">By True Fame. {} have any.</p><ol>",plural(i64::try_from(famous.len()).expect("people fit"),"person","people")).expect("string write");
-        for (index,(fame,id)) in famous.iter().take(RANKED).enumerate() {out.push_str(&rank(index,*id,format!("{} fame",grouped(u64::try_from(*fame).unwrap_or(0)))));}
+        for (index,(fame,id)) in famous.iter().take(RANKED).enumerate() {out.push_str(&rank(index,*id,format!("{} fame{}",grouped(u64::try_from(*fame).unwrap_or(0)),moved(index+1,*id))));}
         out.push_str("</ol></article>");
     }
     let limit=content.renown.karma_limit;

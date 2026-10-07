@@ -326,6 +326,13 @@ h1 {
 .sidebar-count { color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .sidebar-players, .sidebar-entities { display: grid; gap: var(--space-1); margin-top: var(--space-2); }
 .leaderboard-row { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) 4.5rem; gap: var(--space-2); align-items: center; }
+.sidebar-search { width: 100%; margin-top: var(--space-2); padding: var(--space-1) var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-1); background: var(--surface); color: var(--text); font: var(--text-sm) / 1.4 var(--font-sans); }
+.sidebar-more { margin-top: var(--space-2); }
+.sidebar-more > summary { color: var(--text-muted); font: 600 var(--text-xs) / 1.6 var(--font-sans); cursor: pointer; }
+.sidebar-more > summary:hover { color: var(--text); }
+.leaderboard-row[hidden] { display: none; }
+/* How a place moved since the floor before fell: a small mark after the name. */
+.move { margin-left: var(--space-2); font: 600 var(--text-xs) / 1 var(--font-sans); white-space: nowrap; }
 .sidebar-note { margin: var(--space-1) 0 0; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); }
 /* A row of the dead steps back: the name quieter, the line greyed, the tick left red. */
 .leaderboard-row:has(.ref[data-gone]) .tl-line { stroke: var(--text-muted); }

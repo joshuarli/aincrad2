@@ -1834,3 +1834,16 @@ fn nerve_sheet_shows_the_greyscale_bar_and_permanent_grade_provenance() {
     let ctx=context(&saved);let sheet=ctx.person_nerve(id,"Nerve");
     assert!(sheet.contains("20/100")&&sheet.contains("five nerve levels"));assert!(sheet.contains("data-level=\"1\"")&&sheet.contains("Day 2: Dungeon"));assert!(sheet.contains("Stress over time")&&sheet.contains("Lasting marks (1)"));
 }
+
+#[test]
+fn a_world_too_large_for_full_sheets_gives_them_to_the_people_the_page_names() {
+    let saved=fixture();let mut ctx=context(&saved);ctx.all_full=false;
+    // Named by the page itself: the full sheet. Named only under a fold of the guide: the brief one.
+    let named=sheet(&ctx,Ref::Player(PlayerId(0)));
+    ctx.folded.set(true);let folded=sheet(&ctx,Ref::Player(PlayerId(3)));ctx.folded.set(false);
+    assert!(named.contains("<div class=\"sheet-aside\">")&&!named.contains("A brief sheet."),"{named}");
+    assert!(folded.contains("A brief sheet.")&&!folded.contains("<div class=\"sheet-aside\">")&&folded.contains("<h3>Lifeline</h3>")&&folded.contains("<p class=\"lede\">"),"{folded}");
+    // In a world of ordinary size everyone has the full sheet, named or not.
+    let ctx=context(&saved);ctx.folded.set(true);
+    assert!(sheet(&ctx,Ref::Player(PlayerId(3))).contains("<div class=\"sheet-aside\">"));
+}

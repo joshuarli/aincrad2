@@ -90,6 +90,21 @@ impl BattleIndex {
     }
 }
 
+/// The most people a world can have and still give every one of them a full sheet. Past
+/// it only those the page itself names have one, and everyone else a brief one: a page
+/// of ten thousand full sheets could not be opened.
+pub(super) const FULL_SHEETS:usize=500;
+
+/// How things stood when the floor before a tab's fell: what a later tab measures change against.
+pub(super) struct Before {
+    /// The floor that fell.
+    pub(super) floor:u8,
+    pub(super) fields:Vec<a2_analysis::fields::Field>,
+    pub(super) economy:a2_analysis::economy::Economy,
+    /// Everyone with any fame then, the most famous first.
+    pub(super) famous:Vec<PlayerId>,
+}
+
 /// Entries by key: those asked for and not yet written, and those written.
 #[derive(Default)]
 struct Library {known:BTreeSet<String>,queued:VecDeque<Ref>,sheets:BTreeMap<String,Template>}
@@ -177,6 +192,15 @@ pub(super) struct Ctx<'a> {
     pub(super) reached:Option<u8>,
     /// Whether the page holds other tabs, whose entries this history's are stored with.
     shared:bool,
+    /// The people the page itself names: in its story, its panels and the head of its list
+    /// of players. In a world too large for everyone to have a full sheet, these have one.
+    pub(super) featured:RefCell<BTreeSet<PlayerId>>,
+    /// Whether everyone has a full sheet: so in any world of at most `FULL_SHEETS` people.
+    pub(super) all_full:bool,
+    /// Set while the page writes the folded part of its list of players, whose names are not thereby featured.
+    pub(super) folded:Cell<bool>,
+    /// How things stood at the moment of the tab before this one, for what is said as a change.
+    pub(super) before:Option<Before>,
     /// When the stretch this tab tells began: the fall of the floor before it. Nothing for the first tab.
     pub(super) since:Option<a2_base::SimTime>,
     /// Who did most at each kind of work, ranked the first time it is asked for.
@@ -198,11 +222,13 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {since:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),nerve:OnceCell::new(),economy:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),places:OnceCell::new(),traffic:OnceCell::new()}
+        Self {featured:RefCell::new(BTreeSet::new()),all_full:saved.world.players.len()<=FULL_SHEETS,folded:Cell::new(false),since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),nerve:OnceCell::new(),economy:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),places:OnceCell::new(),traffic:OnceCell::new()}
     }
     /// The same history as one tab of a page: standing at `moment`, having reached no floor
     /// above `reached`, and `shared` when the page has other tabs.
     pub(super) fn standing(mut self,moment:Moment,reached:Option<u8>,shared:bool)->Self {self.moment=moment;self.reached=reached;self.shared=shared;self}
+    /// The same history set against how things stood at the tab before.
+    pub(super) fn after(mut self,before:Option<Before>)->Self {self.before=before;self}
     /// The same history telling the stretch that began at `since`.
     pub(super) fn telling_since(mut self,since:Option<a2_base::SimTime>)->Self {self.since=since;self}
     /// Whether something the pack places on a floor is on one this history has reached.
@@ -228,6 +254,7 @@ impl<'a> Ctx<'a> {
     /// The key of something a drawing's mark opens; its entry joins the library as a mention's does.
     pub(super) fn key(&self,target:Ref)->String {
         let key=target.key();
+        if let Ref::Player(id)=target&&self.writing.get().is_none()&&!self.folded.get() {self.featured.borrow_mut().insert(id);}
         let mut library=self.library.borrow_mut();
         if library.known.insert(key.clone()) {library.queued.push_back(target);}
         key

@@ -159,6 +159,21 @@ function showTab(tab) {
         pick.open = false;
     }
 }
+// Finding a player by name: rows that do not match are hidden, and the folds open while
+// there is anything typed, so a name far down the standings is one search away.
+document.addEventListener('input', event => {
+    const box = event.target.closest?.('.sidebar-search');
+    if (!box) return;
+    const wanted = box.value.trim().toLowerCase();
+    const list = box.closest('.sidebar-section');
+    for (const row of list.querySelectorAll('.leaderboard-row')) {
+        row.hidden = wanted !== '' && !row.querySelector('[data-ref]').textContent.toLowerCase().includes(wanted);
+    }
+    for (const fold of list.querySelectorAll('.sidebar-more')) {
+        fold.open = wanted !== '';
+        fold.hidden = wanted !== '' && !fold.querySelector('.leaderboard-row:not([hidden])');
+    }
+});
 // The menu also closes when anything outside it is clicked.
 document.addEventListener('click', event => {
     const pick = document.querySelector('.floor-pick[open]');

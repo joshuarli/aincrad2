@@ -19,15 +19,18 @@ impl Ctx<'_> {
     /// to the history's moment and the levels to the highest anyone holds, for everyone.
     pub(super) fn life_spark(&self,id:PlayerId)->String {
         let world=&self.saved.world;let player=&world.players[id.index()];
-        let end=i64::from(world.time.0.max(1));
+        // A later tab draws the stretch it tells and no more, as its timeline does.
+        let from=self.since.map_or(0,|since|since.0);
+        let end=i64::from(world.time.0.max(from+1));
         let highest=world.players.iter().map(|player|i64::from(player.body.level)).max().unwrap_or(1).max(2);
-        let x=|minute:u32|mul_div(i64::from(minute).min(end),WIDTH,end);
+        let x=|minute:u32|mul_div(i64::from(minute.max(from)).min(end)-i64::from(from),WIDTH,end-i64::from(from));
         let y=|level:i64|HEIGHT-3-mul_div(level-1,HEIGHT-6,highest-1);
         let until=match player.life {Life::Dead {at,..}=>at.0,Life::Alive=>world.time.0};
         let mut path=String::new();
-        for (index,mark) in player.days.iter().enumerate() {
+        // Marks before the stretch all fall on its first minute, so the line begins at the level held then.
+        for mark in &player.days {
             let at=x(day_start(u32::from(mark.day)).0.min(until));
-            if index==0 {write!(path,"M{at} {}",y(i64::from(mark.level))).expect("string write");} else {write!(path,"H{at}V{}",y(i64::from(mark.level))).expect("string write");}
+            if path.is_empty()||at==0 {path=format!("M0 {}",y(i64::from(mark.level)));} else {write!(path,"H{at}V{}",y(i64::from(mark.level))).expect("string write");}
         }
         if path.is_empty() {write!(path,"M0 {}",y(i64::from(player.body.level))).expect("string write");}
         write!(path,"H{}",x(until)).expect("string write");
