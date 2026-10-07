@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
-<!-- a: skin  b: cloth and hair  c: iron -->
+<!-- a: skin  b: cloth and hair -->
 <path class="a" d="M115 80L160 50L140 105L120 110Z"/>
 <path class="a-shade" d="M130 70L160 50L140 105L128 108Z"/>
 <path class="b" d="M48 105L55 70L80 35L125 30L165 60L175 120L160 145L120 135L85 130L65 125Z"/>

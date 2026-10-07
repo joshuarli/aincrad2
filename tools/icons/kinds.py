@@ -31,6 +31,10 @@ KINDS = {
     'rug': {'a': F_, 'b': L_}, 'book': {'a': L_, 'b': 'smooth', 'c': M}, 'scroll': {'a': 'smooth', 'b': W_}, 'sheet': {'a': 'smooth', 'b': 'smooth'}, 'pebble': {'a': 'stone', 'b': 'plant'},
     # materials
     'hide': {'a': L_}, 'pelt': {'a': F_},
+    # shared fare and furnishings
+    'loaf': {'a': 'food', 'b': 'food'}, 'egg': {'a': 'smooth'}, 'bun': {'a': 'food', 'b': 'food'}, 'riceball': {'a': 'food', 'b': 'food'},
+    'table': {'a': W_, 'b': W_}, 'stool': {'a': W_, 'b': W_}, 'chair-back': {'a': W_, 'b': 'plant'}, 'tub': {'a': W_, 'b': 'glass', 'c': M}, 'chest': {'a': W_, 'b': M},
+    'stove': {'a': M, 'b': 'smooth'}, 'brazier': {'a': M, 'b': 'smooth'}, 'lamp': {'a': M, 'b': 'smooth'}, 'wall-shelf': {'a': W_, 'b': 'smooth'}, 'mattress': {'a': C_, 'b': 'plant'},
     # materials and keys
     'fang': {'a': 'bone', 'b': 'bone'}, 'horn': {'a': 'bone', 'b': 'bone'}, 'spike': {'a': 'bone', 'b': 'smooth'}, 'pin': {'a': M, 'b': M}, 'armour-plate': {'a': M, 'b': 'smooth'}, 'wing': {'a': 'glass', 'b': 'smooth'},
     'ring': {'a': M}, 'lump': {'a': 'stone', 'b': 'smooth'}, 'bead': {'a': 'glass'}, 'charm': {'a': 'glass', 'b': C_}, 'bulb': {'a': 'plant', 'b': 'plant'}, 'stalk': {'a': W_, 'b': 'smooth'},

@@ -60,9 +60,12 @@ def raw(name, slots, items, lines=(), hair=(), check=True, fills=(), lights=None
         for k_, d_ in auto_lights.items(): lights[k_] = lights.get(k_, '') + d_
     for it in items:
         c, d = it[0], it[1]
-        cls = c + (' in' if len(it) > 2 and it[2] else '')
+        if not d.strip(): continue
+        cls = c + (' in' if len(it) > 2 and it[2] and c in ('a', 'b', 'c') else '')
         out.append(f'<path class="{cls}" d="{scale_d(d, SCALE)}"/>')
-    for k_, d in (lights or {}).items(): out.append(f'<path class="l{k_}" d="{scale_d(d, SCALE)}"/>')
+    hair = [d for d in hair if d.strip()]; lines = [d for d in lines if d.strip()]
+    for k_, d in (lights or {}).items():
+        if d.strip(): out.append(f'<path class="l{k_}" d="{scale_d(d, SCALE)}"/>')
     for d in hair: out.append(f'<path class="h" d="{scale_d(d, SCALE)}"/>')
     for d in lines: out.append(f'<path class="ink" d="{scale_d(d, SCALE)}"/>')
     from sp import poly as _poly
@@ -70,4 +73,7 @@ def raw(name, slots, items, lines=(), hair=(), check=True, fills=(), lights=None
         d = d if isinstance(d, str) else _poly(d)
         out.append(f'<path class="k" d="{scale_d(d, SCALE)}"/>')
     out.append('</svg>')
+    used = set(re.findall(r'class="l?([abc])[ "-]', '\n'.join(out)))
+    desc = '  '.join(part.strip() for part in re.split(r'\s{2,}', slots) if part.strip()[:1] in used)
+    out[1] = f'<!-- {desc} -->'
     open(os.path.join(SHAPES, name + '.svg'), 'w').write('\n'.join(out) + '\n')

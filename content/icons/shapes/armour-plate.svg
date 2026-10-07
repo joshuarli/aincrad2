@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
-<!-- a: plate  b: lacing -->
+<!-- a: plate -->
 <path class="a" d="M50 45L190 40L200 90L190 160L155 205L85 200L45 150L40 90Z"/>
 <path class="a-light" d="M55 50L120 46L75 90L55 135Z"/>
 <path class="a-shade" d="M155 70L192 60L190 160L155 202L135 140Z"/>

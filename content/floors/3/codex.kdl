@@ -57,7 +57,7 @@ icon "Glassweb Silk" shape="hank" a="silk" b="linen"
 item "Spider Venom Sac" "The sac from a glade spider or one of the brood, emptied and cured into a thin dark skin that takes stitching well. The contents go to the apothecary, who thins them for antivenom and does not waste a drop."
 icon "Spider Venom Sac" shape="pouch" a="boar-brown" b="linen"
 item "Ironbark Knot" "A burl from a treant, a warden or a sapling, so dense that it turns the edge of a plane. It is the floor's timber for anything that must not split: mallet heads, pulley blocks, the hafts of mauls. It has to be sawn wet and left a year."
-icon "Ironbark Knot" shape="lump" a="ironbark" b="stone"
+icon "Ironbark Knot" shape="lump" a="ironbark"
 item "Elf-Tempered Rivet" "A rivet from elf harness, forest or dark, drawn in a steel the towns cannot make. The smith uses them whole wherever a joint has to bear, or welds a dozen into a billet for an edge. They are the only good metal the floor gives, and come one or two at a time."
 icon "Elf-Tempered Rivet" shape="pin" a="steel" b="steel"
 
@@ -77,7 +77,7 @@ icon "Needle Rain Fin Ray" shape="spike" a="silver" b="horn"
 item "Moonroot Spool" "A sealed wooden spool from an abandoned thread store in the grove, still wound with one continuous strand of dry, close-laid silk. Somebody once kept a workshop in that grove and left in good order."
 icon "Moonroot Spool" shape="spool" a="silk" b="oak"
 item "Frontier Shear Plate" "A small steel plate found wrapped in waxed cloth with an elf camp's mending things. Its four pierced corners have never had a rivet through them."
-icon "Frontier Shear Plate" shape="armour-plate" a="steel" b="linen"
+icon "Frontier Shear Plate" shape="armour-plate" a="steel"
 item "Dessel Weaver's Comb" "A weaver's comb, worn, with the damaged teeth cut away and a short row of perfectly even ones left. She gives it up only when she has been brought the means to finish her last order without it."
 icon "Dessel Weaver's Comb" shape="weaver-comb" a="oak"
 item "Split Banner Token" "A strip torn from an elf banner at the frontier, forest green on one face and dark on the other, where two banners had been sewn back to back by someone neither kingdom would own to. It proves its bearer stood where the patrols cross."
@@ -103,7 +103,7 @@ icon "Rain Nettle" shape="leaf" a="leaf" b="fern"
 item "Beech Nut" "Tiny three-cornered nuts from the hollows between the roots of the hidden grove, mixed with their papery husks. They taste of browned butter when toasted."
 icon "Beech Nut" shape="nut" a="cowhide" b="horn"
 item "Chestnut Paste Bait" "A stiff, unsweetened paste of boiled chestnut, sold by the general dealer. It holds on a hook in slow current, and the same paste is the filling of the town's dumplings."
-icon "Chestnut Paste Bait" shape="lump" a="oak" b="oak"
+icon "Chestnut Paste Bait" shape="lump" a="oak"
 item "Silk Nest Grub" "Larvae from the wrapped nest a glassweb spider keeps among its stores, where a fly has laid in the larder. Each has a red head that cooks pinch off. The oldest fish in the wood take nothing else."
 icon "Silk Nest Grub" shape="grub" a="silk" b="red-scale"
 item "Dessel Acorn Meal" "Pale flour ground at the village mill from acorns washed in three changes of water to take the bitterness out. The miller does not sell it; he trades it for clean nuts."
@@ -340,7 +340,7 @@ creature "Ironbark Treant" {
     sign "Where one has moved there is a trench of torn earth as long as a house, with broken roots in it."
     eats "Leaf Mould"
 }
-icon "Ironbark Treant" shape="treant" a="ironbark" b="fern" c="amber"
+icon "Ironbark Treant" shape="treant" a="ironbark" b="fern"
 creature "Hollow Warden" {
     says "A dead trunk, hollow as a drum, that has not fallen. It keeps the Moonroot Grove and the darker corners of the tower. Unlike the treants it feeds on what it catches: it closes on a deer, a wolf or a person and holds them until the rot has had them. It opens along a seam like a door and folds shut round whoever stands nearest, or sends one old root across the ground to wind an ankle and haul the leg out from under. Nobody taken inside one has been cut out in time."
     sign "A hollow tree with nothing nesting in it, no fungus on it and no litter inside is a warden."
@@ -352,7 +352,7 @@ creature "Forest Elf Scout" {
     sign "Still mist at the height of a shoulder is not mist."
     eats "Mistwood Deer" "Beech Nut" "Forest Chestnut"
 }
-icon "Forest Elf Scout" shape="elf-cloaked" a="horn" b="fern" c="bog-iron"
+icon "Forest Elf Scout" shape="elf-cloaked" a="horn" b="fern"
 creature "Forest Elf Lancer" {
     says "One of the inner guard, long-limbed and grave, with a spear eight feet long. It calls its challenge in words that can almost be understood, and it keeps its oath to fight fairly whether it is answered or not. It plants like a post and drives the spear with its whole body, and it crosses the haft low to take a charge on braced wood. It will yield before it will die, and a lancer who has yielded walks away and is let. Under the left elbow its sleeve carries one long rivet. The thrust needs that arm and a planted foot, and fails without either."
     eats "Mistwood Deer" "Beech Nut" "Forest Chestnut"
@@ -363,7 +363,7 @@ creature "Dark Elf Skirmisher" {
     sign "The chalk marks in the tower's first hall are theirs, and are changed weekly."
     eats "Mistwood Deer"
 }
-icon "Dark Elf Skirmisher" shape="elf-cloaked" a="wolf-grey" b="lapis" c="bog-iron"
+icon "Dark Elf Skirmisher" shape="elf-cloaked" a="wolf-grey" b="lapis"
 creature "Dark Elf Sentinel" {
     says "One of the tower guard, set at a door with a curved blade and no orders to yield it. It lifts the blade level with its opponent's eyes, so that they see their own face in it, and cuts on the turn of the wrist; or it keeps the blade down behind the hem of its cloak and sweeps at the ankle when the parry goes high. The blade it shows is never the one that lands."
     sign "Sentinels' shields line the parapet of the last stair, and a post beside that stair which looks grown over with bark is manned."

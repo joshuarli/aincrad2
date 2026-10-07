@@ -157,23 +157,60 @@ add('sapling', [('Walking Sapling', 'oak', 'leaf')]); add('treant', [('Ironbark 
 add('elf-cloaked', [('Forest Elf Scout', 'horn', 'fern', 'bog-iron'), ('Dark Elf Skirmisher', 'wolf-grey', 'lapis', 'bog-iron')])
 add('elf-lancer', [('Forest Elf Lancer', 'horn', 'fern', 'steel')]); add('elf-sentinel', [('Dark Elf Sentinel', 'wolf-grey', 'lapis', 'steel')])
 
+# ---- shared codex files: apothecary, larder, furnishings, library ------------------------------------------------------------
+add('bottle', [('Herbal Draught', 'leaf', 'cowhide', 'glass'), ('Steeped Draught', 'amber', 'cowhide', 'glass'), ('Strong Draught', 'fern', 'cowhide', 'glass'),
+               ('Antidote', 'oak', 'cowhide', 'glass'), ('Quickening Tonic', 'boar-brown', 'cowhide', 'glass'), ('Nerve Draught', 'amber', 'cowhide', 'glass'),
+               ('Sleeping Draught', 'lapis', 'cowhide', 'glass'), ('Venom Phial', 'leaf', 'bone', 'glass'), ("Queen's Venom", 'amber', 'bone', 'glass'), ('Vinegar', 'amber', 'cowhide', 'glass')])
+add('flask', [('Amber Cordial', 'amber', 'cowhide', 'glass'), ('Ovule Cordial', 'bloom', 'cowhide', 'glass'), ('Fire Flask', 'red-scale', 'oak', 'glass'), ('Cooking Oil', 'amber', 'oak', 'glass')])
+add('jar', [('Healing Salve', 'clay', 'linen', 'cowhide')])
+add('bandage', [('Linen Bandage', 'linen', 'horn'), ('Bone-Knit Poultice', 'linen', 'fern')])
+add('pouch', [('The Field Kit', 'cowhide', 'oak'), ('Field Medkit', 'linen', 'cowhide'), ('Flour', 'linen', 'cowhide'), ('Salt', 'silk', 'cowhide'), ('Sugar', 'linen', 'cowhide'),
+              ('Rice', 'linen', 'oak'), ('Dried Red Beans', 'cowhide', 'oak'), ('Coffee Beans', 'boar-brown', 'oak'), ('Tea Leaf', 'fern', 'oak'), ('Leaven', 'linen', 'cowhide'), ('Black Pepper', 'ironbark', 'cowhide')])
+add('pot', [('Smoke Pot', 'clay', 'wolf-grey')]); add('net', [('Weighted Net', 'linen', 'stone')])
+add('loaf', [('Black Bread', 'ironbark', 'boar-brown')]); add('bowl', [('Barley Porridge', 'clay', 'horn', 'ash'), ('Plain Stew', 'clay', 'stew', 'cowhide'), ('Tea over Rice', 'clay', 'leaf', 'silk'),
+              ('Rice Cake Soup', 'clay', 'horn', 'silk'), ('Red Bean Rice', 'clay', 'red-scale', 'horn'), ('Egg Fried Rice', 'clay', 'amber', 'ash')])
+add('egg', [('Boiled Eggs', 'horn'), ('Eggs', 'ash')]); add('skewer', [('Fish on a Stick', 'oak', 'silver', 'cowhide'), ('Three-Colour Dumplings', 'ash', 'silk', 'bloom')])
+add('toast', [('Butter and Sugar Toast', 'ash', 'amber', 'silk')]); add('riceball', [('Rice Balls', 'silk', 'ironbark')]); add('bun', [('Sweet Bean Buns', 'ash', 'red-scale')])
+add('cake', [('Midwinter Cream Cake', 'ash', 'silk', 'silk')])
+add('mug', [('Warm Milk', 'horn', 'silk', 'bog-iron'), ('Green Tea', 'horn', 'leaf', 'bog-iron'), ('Strong Black Tea', 'horn', 'stew', 'bog-iron'), ('Coffee', 'horn', 'ironbark', 'bog-iron'),
+             ('Milk Coffee', 'horn', 'oak', 'bog-iron'), ('Chilled Barley Tea', 'horn', 'boar-brown', 'bog-iron'), ('Small Beer', 'oak', 'amber', 'bog-iron'), ('Barley Ale', 'oak', 'amber', 'bog-iron'),
+             ('Table Wine', 'oak', 'red-scale', 'bog-iron')])
+add('jug', [('Pressed Fruit Juice', 'clay', 'oak', 'cowhide'), ('Rough Cider', 'clay', 'oak', 'cowhide'), ('Milk', 'clay', 'oak', 'cowhide'), ('Cream', 'clay', 'oak', 'cowhide')])
+add('slab', [('Butter', 'amber', None, 'horn')]); add('grain', [('Barley', 'amber', 'ash')]); add('sprig', [('Hops', 'leaf', 'fern')])
+add('bed', [('Plank Bed', 'oak', 'linen', 'horn'), ('Box Bed', 'ash', 'fern', 'linen'), ('Quilt and Bolster', 'ash', 'lapis', 'linen')])
+add('mattress', [('Straw Tick', 'linen', 'ash')]); add('table', [('Trestle Table', 'ash', 'oak'), ('Joined Table', 'oak', 'ironbark')])
+add('stool', [('Three-Legged Stools', 'ash', 'oak')]); add('chair-back', [('Ladder-Back Chairs', 'oak', 'ash')])
+add('lamp', [('Tallow Lamp', 'bog-iron', 'amber')]); add('lantern', [('Horn Lantern', 'bog-iron', 'horn', 'amber')])
+add('rug', [('Rag Rug', 'linen', 'red-scale'), ('Hide Rug', 'cowhide', 'boar-brown')])
+add('wall-shelf', [('Wall Shelf', 'ash', 'oak'), ('Mantel Shelf', 'oak', 'bronze')]); add('shelf', [('Standing Bookcase', 'oak', 'cowhide')])
+add('brazier', [('Iron Brazier', 'bog-iron', 'red-scale')]); add('stove', [('Box Stove', 'bog-iron', 'amber')])
+add('tub', [('Washtub', 'ash', 'glass', 'bog-iron'), ('Soaking Tub', 'oak', 'glass', 'bronze')])
+add('curtain', [('Sacking Curtains', 'linen', 'oak')]); add('chest', [('Plank Chest', 'ash', 'bog-iron'), ('Iron-Bound Chest', 'oak', 'bog-iron')])
+add('book', [('Hoops and Hinges', 'bog-iron', 'linen', 'stone'), ('Straight Seams', 'lapis', 'linen', 'bronze'), ("The Joiner's Rule", 'oak', 'linen', 'bronze'),
+             ('The Common Pot', 'clay', 'linen', 'bronze'), ('Small Beer and Better', 'amber', 'linen', 'bronze'), ('On Keeping House', 'fern', 'linen', 'bronze')])
+
 ORPHANS = {2: ['Seal Head Staff'], 3: ['Rootfather Splitter']}
 ORPHAN_NOTE = '// Things the codex does not describe yet; these are drawn from the world pack recipe.'
 SLOTS = {}  # shape -> number of slots, read from the shape file's comment
 def slots_of(shape):
     t = (REPO / 'content' / 'icons' / 'shapes' / f'{shape}.svg').read_text()
-    m = re.search(r'<!--\s*(.*?)\s*-->', t, re.S)
-    return [x for x in 'abc' if re.search(rf'\b{x}:', m.group(1))]
+    return sorted(set(re.findall(r'class="l?([abc])[ "-]', t)))
 
 def line(name, rec):
     shape, *mats = rec; sl = slots_of(shape); mats = [m for m in mats if m]
-    assert len(mats) == len(sl), (name, shape, 'slots', sl, 'materials', mats)
-    return f'icon "{name}" shape="{shape}" ' + ' '.join(f'{k}="{m}"' for k, m in zip(sl, mats))
+    if len(mats) == len(sl): chosen = dict(zip(sl, mats))
+    else:
+        by_letter = dict(zip('abc', mats)); chosen = {k: by_letter[k] for k in sl if k in by_letter}
+        assert len(chosen) == len(sl), (name, shape, 'slots', sl, 'materials', mats)
+    return f'icon "{name}" shape="{shape}" ' + ' '.join(f'{k}="{chosen[k]}"' for k in sl)
+
+FILES = [(f'floors/{f}/codex.kdl', ORPHANS.get(f, [])) for f in (1, 2, 3)] + [
+    ('apothecary/codex.kdl', []), ('larder/codex.kdl', []), ('rules/codex/furnishings.kdl', []), ('rules/codex/library.kdl', [])]
 
 def main(write):
     missing = []; used = set(); out = {}
-    for f in (1, 2, 3):
-        p = REPO / 'content' / 'floors' / str(f) / 'codex.kdl'; text = p.read_text(); new = []
+    for rel, orphans in FILES:
+        p = REPO / 'content' / rel; text = p.read_text(); new = []
         lines = [l for l in text.split('\n') if not l.startswith('icon "') and l != ORPHAN_NOTE]
         while lines and lines[-1] == '': lines.pop()
         lines.append(''); i = 0
@@ -182,7 +219,7 @@ def main(write):
             m = re.match(r'^(item|creature) "([^"]+)"', ln)
             if m and not ln.startswith('icon'):
                 name = m.group(2)
-                if name not in r: missing.append((f, name))
+                if name not in r: missing.append((rel, name))
                 else:
                     used.add(name)
                     if m.group(1) == 'creature':   # block: copy through the closing brace
@@ -191,13 +228,30 @@ def main(write):
                         new.append(lines[i])
                     new.append(line(name, r[name]))
             i += 1
-        orphans = [n for n in ORPHANS.get(f, []) if n in r]
+        orphans = [n for n in orphans if n in r]
         if orphans:
             new += ['', ORPHAN_NOTE] + [line(n, r[n]) for n in orphans]; used.update(orphans)
-        out[f] = '\n'.join(new).rstrip('\n') + '\n'
+        out[rel] = '\n'.join(new).rstrip('\n') + '\n'
     unknown = sorted(set(r) - used)
     print('missing:', missing); print('unused:', unknown)
     if write and not missing:
-        for f, t in out.items():
-            (REPO / 'content' / 'floors' / str(f) / 'codex.kdl').write_text(t)
-if __name__ == '__main__': main('--write' in sys.argv)
+        for rel, t in out.items(): (REPO / 'content' / rel).write_text(t)
+def export(path):
+    """Recipes grouped by the codex file they are written in, for sheet.py --recipes."""
+    import json
+    groups = {}
+    for rel, orphans in FILES:
+        text = (REPO / 'content' / rel).read_text()
+        names = re.findall(r'^(?:item|creature) "([^"]+)"', text, re.M)
+        rows = []
+        for n in names + orphans:
+            if n not in r: continue
+            shape, *mats = r[n]; sl = slots_of(shape); mats = [m for m in mats if m]
+            ch = dict(zip(sl, mats)) if len(mats) == len(sl) else {k: v for k, v in zip('abc', mats) if k in sl}
+            rows.append([n, shape, ch])
+        groups[rel] = rows
+    json.dump(groups, open(path, 'w'))
+
+if __name__ == '__main__':
+    if '--json' in sys.argv: export(sys.argv[sys.argv.index('--json') + 1])
+    else: main('--write' in sys.argv)
