@@ -126,3 +126,9 @@ fn fencing_quotes_and_settlement_use_only_the_carriers_known_theft() {
     let purse=world.players[2].wallet;let report=world.apply(innocent,a2_protocol::Turn {acts:vec![a2_protocol::Act::Sell {vendor:quote.0,item:kind,qty:1}],action:a2_protocol::Action::Wait {minutes:1}});
     assert!(report.act_failures.is_empty());assert_eq!(world.players[2].wallet,purse+ordinary);world.ledger.validate(&world.ledger_holdings()).unwrap();
 }
+
+#[test]
+fn an_orange_cursor_removes_the_town_services_that_will_not_admit_its_holder() {
+    let mut world=world();let actor=PlayerId(0);assert!(!world.observe(actor).here.vendors.is_empty());world.mark_criminal(actor,Mark::Orange);let seen=world.observe(actor);
+    assert!(seen.here.inn.is_none());assert!(seen.here.vendors.is_empty());assert!(seen.here.life.care.healer.is_none());
+}

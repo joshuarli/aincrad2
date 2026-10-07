@@ -844,7 +844,7 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
             essential.push(Act::GiveKeepsake {item:keepsake.item,to:friend.player});
         }
     }
-    Turn { acts: essential, action }
+    Turn { acts: essential, action:super::renown::marked_action(view,content,action) }
 }
 
 // This is deliberately partial evidence: explicit selected risk inputs and the

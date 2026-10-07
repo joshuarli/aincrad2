@@ -106,9 +106,25 @@ mod tests {
         }
     }
     #[test]
+    fn a_marked_person_uses_a_shown_exit_instead_of_retrying_a_closed_inn() {
+        let mut content=fixtures::pack();let mut observation=fixtures::view();observation.me.mark=Mark::Orange;
+        let view=fixtures::subjective(&observation,&mut content);let deliberation=Deliberation::new(&view,&content);
+        assert_eq!(marked_action(&deliberation,&content,Action::Rest {hours:1}),Action::Travel {to:LocationId(1)});
+        assert_eq!(marked_action(&deliberation,&content,Action::Treat {patient:PlayerId(0),care:Care::Own}),Action::Treat {patient:PlayerId(0),care:Care::Own});
+    }
+    #[test]
     fn refusing_a_much_stronger_duel_requires_no_hidden_opponent_build() {
         let mut content=fixtures::pack();content.violence.equal_strength=1500;let mut observation=fixtures::view();observation.here.players.push(PerceivedPlayer {mark:Mark::Clear,group:None,nerve_band:0,asked_turnback:false,player:PlayerId(1),level:10,weapon:None,missing_parts:Vec::new(),party:None,raid:None,hurt:Default::default()});
         let view=fixtures::subjective(&observation,&mut content);
         assert!(duel_value(&view,&content,PlayerId(1),DuelTerms::FirstBlood)<0);
     }
+}
+
+// A visible cursor closes town services. Departure uses only shown routes; a
+// barred or unaffordable gate is never chosen as a way to escape those costs.
+pub(super) fn marked_action(view:&Deliberation<'_,'_>,content:&Content,action:Action)->Action {
+    if view.me.mark==Mark::Clear||group_follower(view)||matches!(action,Action::Travel {to} if content.locations[to.index()].kind!=a2_content::LocationKind::Town)||matches!(action,Action::BattleMove {..}|Action::Treat {care:Care::Own,..}|Action::Treat {care:Care::Medic {..},..}) {return action;}
+    let forbidden=content.locations[view.me.location.index()].kind==a2_content::LocationKind::Town||matches!(action,Action::Travel {to} if content.locations[to.index()].kind==a2_content::LocationKind::Town);
+    if !forbidden {return action;}
+    view.here.routes.iter().filter(|route|content.locations[route.to.index()].kind!=a2_content::LocationKind::Town&&route.fee<=view.me.col).min_by_key(|route|(route.minutes,route.to)).map_or(Action::Wait {minutes:content.tuning.max_episode_minutes},|route|Action::Travel {to:route.to})
 }
