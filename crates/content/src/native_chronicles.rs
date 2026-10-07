@@ -117,8 +117,15 @@ macro_rules! native_chronicles {
                 promise: Option<CommitmentId> => commitment_optional("promise", Commitment, true, 0),
                 company: GroupId => value("company", Group, false, 0),
             }
+            FightFought("fight-fought", true, None) {
+                members: FixedVec<PlayerId,48> => actors("members", Person, false, 48),
+            }
             FightComeback("fight-comeback", true, None) {
                 who: FixedVec<PlayerId,48> => actors("who", Person, false, 48),
+            }
+            FightCollapse("fight-collapse", true, None) {
+                leader: PlayerId => actor("leader", Person, false, 0),
+                companions: FixedVec<PlayerId,48> => actors("companions", Person, false, 48),
             }
             FightRout("fight-rout", true, None) {
                 who: FixedVec<PlayerId,48> => actors("who", Person, false, 48),
@@ -441,6 +448,7 @@ macro_rules! native_chronicles {
                 refuser: PlayerId => actor("refuser", Person, false, 0),
                 proposer: PlayerId => actor("proposer", Person, false, 0),
                 promise: CommitmentId => commitment("promise", Commitment, false, 0),
+                ground: Option<LocationId> => second_optional("refused-ground", Location, true, 0),
             }
             CommitmentVoid("commitment-void", true, None) {
                 promiser: PlayerId => actor("promiser", Person, false, 0),

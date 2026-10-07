@@ -706,7 +706,7 @@ mod tests {
         actor.here.players[0].raid = Some(RaidId(0));
         actor.here.players[1].raid = Some(RaidId(0));
         assert_eq!(danger(&actor, &mut content, LocationId(2)), solo - 5000);
-        actor.relationships.push(RelationshipStatus { player: PlayerId(1), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: true, occupation: None });
+        actor.relationships.push(RelationshipStatus {fights:0, player: PlayerId(1), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: true, occupation: None });
         assert_eq!(danger(&actor, &mut content, LocationId(2)), solo - 3000);
         actor.relationships[0].dead = false;
         actor.relationships[0].trust = -1;

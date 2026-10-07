@@ -1808,3 +1808,10 @@ tab's player directory, as it takes its rank.
 
 On a floor's map each of the dead is a square of its own under the place where
 they died, and opens that death; pointing at it says the day.
+
+Fight telling names its shape from the first principal side, uses tide-sensitive
+phrases, and gives local turns room for a named witness's reaction. The roster adds
+outlined greyscale stress bars before and after the fight; per-step stress chips
+retain the gauge event's cause. Private gauge values stay visible only to the owner
+and chronicler. Biographies and recognized world history have a Nerve chapter;
+crossings, marks and explicit leader choices use chronicle evidence.

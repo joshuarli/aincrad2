@@ -1,0 +1,154 @@
+pack "text"
+
+storylet "caught-napping" kind="observe" {
+    anchor on="opening"
+    role "caught" from="member-of-losing-side"
+    require "surprised" of="caught"
+    require "never-recovered" of="caught"
+    weight 650
+    present "caught-napping"
+}
+phrase "caught-napping" {
+    text "{caught} never recovered from being caught out."
+    text "The opening had taken the fight from {caught}, and nothing gave it back."
+    text "{caught} lost without ever finding even ground again."
+}
+storylet "turned-the-ambush" kind="observe" {
+    anchor on="opening"
+    role "survivor" from="member-of-winning-side"
+    require "surprised" of="survivor"
+    weight 700
+    present "turned-the-ambush"
+}
+phrase "turned-the-ambush" {
+    text "{survivor} had been caught out, and won anyway."
+    text "Surprise had belonged to the other side. The ending belonged to {survivor}."
+    text "{survivor} turned an ambush into a victory."
+}
+storylet "saw-them-first" kind="observe" {
+    anchor on="opening"
+    role "watcher" from="side-with-drop"
+    require "had-drop" of="watcher"
+    require "first-strike" of="watcher"
+    weight 600
+    present "saw-them-first"
+}
+phrase "saw-them-first" {
+    text "{watcher}'s side saw them first and struck before they could move."
+    text "Seeing first gave {watcher}'s side the first blow."
+    text "The other side had yet to move when {watcher}'s side struck."
+}
+storylet "the-turn" kind="observe" {
+    anchor on="tide-turned"
+    role "doer" from="event-actor"
+    role "lifted" from="ally-of" of="doer"
+    require "sustained-turn" of="doer"
+    require "largest-lift" a="doer" b="lifted"
+    weight 800
+    present "the-turn"
+}
+phrase "the-turn" {
+    text "That was the turn: {doer}'s deed, and {lifted} standing straighter for it."
+    text "{doer} had turned the fight. Nobody felt it more than {lifted}."
+    text "After what {doer} did, the fight never went back. {lifted} felt the difference first."
+}
+storylet "heart-put-back" kind="observe" {
+    anchor on="deed"
+    role "heartened" from="event-actor"
+    require "heartened-blow" of="heartened"
+    weight 650
+    present "heart-put-back"
+}
+phrase "heart-put-back" {
+    text "A companion had put heart back into {heartened}; now {heartened.they} gave it back in a blow."
+    text "{heartened} had been wavering. Someone steadied {heartened.them}, and this was what came of it."
+    text "The nerve {heartened} found in a companion's deed carried this blow."
+}
+storylet "overreached" kind="observe" {
+    anchor on="downed"
+    role "fallen" from="event-actor"
+    require "was-exultant" of="fallen"
+    weight 700
+    present "overreached"
+}
+phrase "overreached" {
+    text "{fallen} had been exulting a moment before. Now {fallen.they} lay still."
+    text "{fallen}'s confidence had run ahead of the fight. The next blow ended it."
+    text "The fight had seemed won to {fallen}, until it put {fallen.them} down."
+}
+storylet "backs-to-the-wall" kind="observe" {
+    anchor on="status-applied"
+    role "stander" from="event-actor"
+    require "cornered-returned" of="stander"
+    weight 700
+    present "backs-to-the-wall"
+}
+phrase "backs-to-the-wall" {
+    text "{stander} had nowhere to go, and held until the fight came back."
+    text "Cornered, {stander} stood through the worst of it and saw the tide return."
+    text "The way out was closed to {stander}. Holding was enough."
+}
+storylet "stood-over" kind="observe" {
+    anchor on="covered"
+    role "coverer" from="event-actor"
+    role "fallen" from="event-target"
+    require "out-of-fight" of="fallen"
+    require "covered-to-end" a="coverer" b="fallen"
+    weight 750
+    present "stood-over"
+}
+phrase "stood-over" {
+    text "{coverer} stayed over {fallen} until it was decided."
+    text "Whatever the ending brought for {fallen}, {coverer} was there for it."
+    text "{coverer} never left {fallen} to face the end alone."
+}
+storylet "the-switch" kind="observe" {
+    anchor on="switched"
+    role "caller" from="event-actor"
+    role "fresh" from="event-target"
+    require "switch-finish" timely=#true
+    weight 700
+    present "the-switch"
+}
+phrase "the-switch" {
+    text "{caller} made the opening; {fresh} took it and broke what stood before them."
+    text "The switch from {caller} to {fresh} landed while the opening held."
+    text "{fresh} came through {caller}'s opening with the blow that mattered."
+}
+storylet "late-to-the-switch" kind="observe" {
+    anchor on="switched"
+    role "caller" from="event-actor"
+    role "fresh" from="event-target"
+    require "switch-finish" timely=#false
+    weight 650
+    present "late-to-the-switch"
+}
+phrase "late-to-the-switch" {
+    text "{caller} called the switch, but {fresh} came late and paid for it."
+    text "The opening closed before {fresh} reached what {caller} had made. A blow came back instead."
+    text "{fresh} took a blow where {caller} had meant to give {fresh.them} an opening."
+}
+storylet "nerve-went-first" kind="observe" {
+    anchor on="routed"
+    role "runner" from="event-actor"
+    require "nerve-first" of="runner"
+    weight 700
+    present "nerve-went-first"
+}
+phrase "nerve-went-first" {
+    text "{runner}'s side had most of its strength left. Its nerve went first."
+    text "There was still strength to fight beside {runner}, and no heart to use it."
+    text "The blows had taken less than fear took from {runner}'s side."
+}
+storylet "see-saw" kind="observe" {
+    anchor on="battle-ended"
+    role "survivor" from="member-of-winning-side"
+    require "turns-at-least" count=3
+    weight 750
+    present "see-saw"
+}
+phrase "see-saw" {
+    text "The fight had swung at least three times before it belonged to {survivor}."
+    text "Neither side kept the tide for long, until {survivor}'s side kept the ending."
+    text "{survivor} had fought through turn after turn to reach this ending."
+}

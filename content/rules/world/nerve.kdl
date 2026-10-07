@@ -106,6 +106,7 @@ nerve "rules" {
 }
 
 nerve-entry "bad-night" {
+    fight "freeze"
     title "Bad night"
     level 1
     held #false
@@ -151,6 +152,7 @@ trait "short-tempered" {
 }
 
 nerve-entry "off-food" {
+    fight "run"
     title "Off food"
     level 1
     held #false
@@ -173,6 +175,7 @@ trait "picky" {
 }
 
 nerve-entry "shaking-hand" {
+    fight "drop"
     title "Shaking hand"
     level 1
     held #false
@@ -218,6 +221,7 @@ trait "holds-grudges" {
 }
 
 nerve-entry "night-of-it" {
+    fight "berserk"
     title "Night of it"
     level 2
     held #false
@@ -263,6 +267,7 @@ trait "unreliable-in-a-pinch" {
 }
 
 nerve-entry "bad-dreams" {
+    fight "freeze"
     title "Bad dreams"
     level 2
     held #false
@@ -299,6 +304,7 @@ nerve-entry "acquired-fear" {
 }
 
 nerve-entry "gambled" {
+    fight "run"
     title "Gambled"
     level 3
     held #false
@@ -321,6 +327,7 @@ trait "chases-losses" {
 }
 
 nerve-entry "walked-out" {
+    fight "run"
     title "Walked out"
     level 4
     held #false
@@ -366,6 +373,7 @@ trait "suspicious" {
 }
 
 nerve-entry "gave-up-craft" {
+    fight "drop"
     title "Gave up craft"
     level 4
     held #false
@@ -411,6 +419,7 @@ trait "clinging" {
 }
 
 nerve-entry "solitary" {
+    fight "run"
     title "Solitary"
     level 4
     held #false
@@ -456,6 +465,7 @@ trait "hard-hearted" {
 }
 
 nerve-entry "collapse" {
+    fight "freeze"
     title "Collapse"
     level 5
     held #false
@@ -478,6 +488,7 @@ trait "fragile" {
 }
 
 nerve-entry "done-dungeon" {
+    fight "run"
     title "Done dungeon"
     level 5
     held #false
@@ -520,6 +531,7 @@ trait "a-wanderer" {
 }
 
 nerve-entry "went-cold" {
+    fight "berserk"
     title "Went cold"
     level 5
     held #false
@@ -653,7 +665,9 @@ nerve-entry "fear-insects" { title "A fear takes hold"; level 3; held #false; we
 
 nerve-entry "fear-blood" { title "A fear takes hold"; level 3; held #false; weight 100; needs "any"; effect "fear"; mark "afraid-of-blood"; amount 0; days 0; }
 
-nerve-entry "overwhelming-dreams" { title "Overwhelming dreams"; level 3; held #false; weight 50; needs "any"; effect "dreams"; mark "dreams-of-it"; amount 0; days 7; }
+nerve-entry "overwhelming-dreams" {
+    fight "freeze"
+    title "Overwhelming dreams"; level 3; held #false; weight 50; needs "any"; effect "dreams"; mark "dreams-of-it"; amount 0; days 7; }
 
 stress-cause "fishing" { title "Fishing"; }
 

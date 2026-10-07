@@ -18,7 +18,7 @@ fn human(lab: &Lab, id: u16, side: u8) -> CombatantSetup {
     CombatantSetup {
         id: ActorId(id), side: SideId(side), species: a2_battle::SpeciesId(species as u16), body: lab.pack.species[species].body, attributes: vec![], build: Default::default(),
         equipment: vec![a2_battle::Equipped { slot: lab.pack.equipment[sword.index()].slot, equipment: sword, integrity: 100, quality: 1000, provenance: 0 }], consumables: vec![], qualities: vec![], injuries: vec![], start_shares: vec![], start_gauges: vec![], start_statuses: vec![],
-        knowledge: vec![], doctrine: lab.pack.species[species].doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
+        company: None, bonds: Vec::new(), nerve: None, knowledge: vec![], doctrine: lab.pack.species[species].doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
     }
 }
 
@@ -722,4 +722,100 @@ fn the_lords_turns_are_told_when_they_happen() {
         for sentence in narrate(&reading, Tier::Summary, Viewpoint::Omniscient).sentences { assert!(!sentence.text.contains("illfang") && !sentence.text.contains("omeone"), "seed {seed}: {}", sentence.text); }
     }
     assert!(broke >= 8 && opened >= 3 && raged >= 20, "across 40 fights the tail broke in {broke}, he was caught open in {opened} and reached his last quarter in {raged}");
+}
+
+fn tempo_opening(kind: a2_battle::tempo::Meeting) -> EventKind {
+    use a2_battle::tempo::{Approach, NoticeParts};
+    EventKind::Opening { kind, distance:1, notice:[0,0], parts:[NoticeParts {watch:0,stealth:0,approach:0,hidden:0,ground:0,perturbation:0,margin:0};2], approaches:[Approach::Travelling,Approach::LyingInWait] }
+}
+
+#[test]
+fn tempo_storylets_each_have_a_positive_and_a_near_miss() {
+    use a2_battle::tempo::{Deed, Meeting};
+    use a2_battle::record::MoraleState;
+    let lab=lab(); let setup=setup(&lab,&[(0,0),(1,0),(2,1)]);
+    let morale=lab.pack.core.morale.unwrap(); let cornered=lab.pack.core.cornered.unwrap(); let shaken=lab.pack.core.shaken.unwrap();
+    let pressing=lab.pack.rules.tempo_tide_pressing; let surging=lab.pack.rules.tempo_tide_surging;
+    let tide=|from,to,actor|EventKind::TideChanged {from,to,by:Some(ActorId(actor))};
+    let mut fixtures:Vec<(&str,Log,Log,&str)>=Vec::new();
+    let mut yes=Script::new();yes.at(0,None,tempo_opening(Meeting::Ambush(1)));yes.at(1,None,tide(0,-pressing,2));
+    let mut no=Script::new();no.at(0,None,tempo_opening(Meeting::Ambush(1)));no.at(1,None,tide(0,-pressing,2));no.at(2,None,tide(-pressing,0,0));
+    fixtures.push(("caught-napping",yes.end(20,&[1,0]),no.end(20,&[1,0]),"the surprised side regained even ground"));
+    let mut yes=Script::new();yes.at(0,None,tempo_opening(Meeting::Ambush(1)));
+    let mut no=Script::new();no.at(0,None,tempo_opening(Meeting::Meeting));
+    fixtures.push(("turned-the-ambush",yes.end(20,&[0,1]),no.end(20,&[0,1]),"the winner had never been surprised"));
+    let mut yes=Script::new();yes.at(0,None,tempo_opening(Meeting::Drop(0)));yes.blow(1,0,2,Degree::Hit);
+    let mut no=Script::new();no.at(0,None,tempo_opening(Meeting::Drop(0)));no.blow(1,2,0,Degree::Hit);no.blow(2,0,2,Degree::Hit);
+    fixtures.push(("saw-them-first",yes.end(20,&[0,1]),no.end(20,&[0,1]),"the other side struck before the watcher used the drop"));
+    let mut yes=Script::new();yes.at(1,None,tide(0,-pressing,2));let deed=yes.at(2,None,EventKind::Deed {actor:ActorId(0),target:ActorId(2),kind:Deed::FoeFelled});yes.at(2,Some(deed),EventKind::GaugeChanged {actor:ActorId(1),gauge:morale,from:10,to:30});yes.at(2,Some(deed),tide(-pressing,pressing,0));
+    let mut no=Script {events:yes.events.clone()};no.at(3,None,tide(pressing,-pressing,2));
+    fixtures.push(("the-turn",yes.end(20,&[0,1]),no.end(20,&[0,1]),"the lead did not stay"));
+    let mut yes=Script::new();yes.at(1,None,EventKind::StatusApplied {actor:ActorId(0),status:shaken,by:None,stacks:1});let deed=yes.at(2,None,EventKind::Deed {actor:ActorId(1),target:ActorId(2),kind:Deed::TellingBlow});yes.at(2,Some(deed),EventKind::GaugeChanged {actor:ActorId(0),gauge:morale,from:10,to:30});yes.at(3,None,EventKind::Deed {actor:ActorId(0),target:ActorId(2),kind:Deed::TellingBlow});
+    let mut no=Script {events:yes.events.clone()};no.events[3].cause=None;
+    fixtures.push(("heart-put-back",yes.end(20,&[0,1]),no.end(20,&[0,1]),"the lift was not caused by a companion's deed"));
+    let mut yes=Script::new();yes.at(1,None,EventKind::MoraleStateChanged {actor:ActorId(0),state:MoraleState::Exultant});yes.at(3,None,EventKind::Downed {actor:ActorId(0),by:Some(ActorId(2))});
+    let mut no=Script::new();no.at(1,None,EventKind::MoraleStateChanged {actor:ActorId(0),state:MoraleState::Exultant});no.at(2,None,EventKind::MoraleStateChanged {actor:ActorId(0),state:MoraleState::Steady});no.at(3,None,EventKind::Downed {actor:ActorId(0),by:Some(ActorId(2))});
+    fixtures.push(("overreached",yes.end(20,&[1,0]),no.end(20,&[1,0]),"exultation had ended before the fall"));
+    let mut yes=Script::new();yes.at(1,None,EventKind::StatusApplied {actor:ActorId(0),status:cornered,by:None,stacks:1});yes.at(3,None,tide(-pressing,pressing,0));
+    let mut no=Script {events:yes.events.clone()};no.at(4,None,EventKind::Fled {actor:ActorId(0)});
+    fixtures.push(("backs-to-the-wall",yes.end(20,&[0,1]),no.end(20,&[0,1]),"the cornered fighter fled"));
+    let mut yes=Script::new();yes.at(1,None,EventKind::Downed {actor:ActorId(1),by:Some(ActorId(2))});yes.at(2,None,EventKind::Covered {actor:ActorId(0),target:ActorId(1),until:20});
+    let mut no=Script {events:yes.events.clone()};no.events[2].kind=EventKind::Covered {actor:ActorId(0),target:ActorId(1),until:19};
+    fixtures.push(("stood-over",yes.end(20,&[0,1]),no.end(20,&[0,1]),"cover expired before the ending"));
+    let mut yes=Script::new();yes.at(1,None,EventKind::Switched {actor:ActorId(0),partner:ActorId(1),enemy:ActorId(2),until:10,timely:true});let blow=yes.blow(2,1,2,Degree::Hit);yes.at(2,Some(blow),EventKind::Downed {actor:ActorId(2),by:Some(ActorId(1))});
+    let mut no=Script {events:yes.events.clone()};no.events[2].tick=10;no.events[3].tick=10;
+    fixtures.push(("the-switch",yes.end(20,&[0,1]),no.end(20,&[0,1]),"the finishing blow came after the opening closed"));
+    let mut yes=Script::new();yes.at(1,None,EventKind::Switched {actor:ActorId(0),partner:ActorId(1),enemy:ActorId(2),until:1,timely:false});yes.wound(2,2,1,1);
+    let no=Script {events:yes.events[..2].to_vec()};
+    fixtures.push(("late-to-the-switch",yes.end(20,&[0,1]),no.end(20,&[0,1]),"the late arrival took no blow"));
+    let mut yes=Script::new();yes.at(1,None,EventKind::Routed {actor:ActorId(0)});yes.at(20,None,EventKind::SideResolved {side:SideId(0),result:SideResult::Fled});
+    let mut no=Script::new();let hp=vitality(&lab,&setup);no.wound(1,2,0,hp);no.wound(2,2,1,hp);no.at(3,None,EventKind::Routed {actor:ActorId(0)});no.at(20,None,EventKind::SideResolved {side:SideId(0),result:SideResult::Fled});
+    fixtures.push(("nerve-went-first",yes.end(20,&[1]),no.end(20,&[1]),"less than half the side's strength remained"));
+    let mut yes=Script::new();yes.at(1,None,tide(0,pressing,0));yes.at(2,None,tide(pressing,-pressing,2));yes.at(3,None,tide(-pressing,surging,0));yes.at(4,None,tide(surging,-pressing,2));
+    let no=Script {events:yes.events[..4].to_vec()};
+    fixtures.push(("see-saw",yes.end(20,&[0,1]),no.end(20,&[0,1]),"there were fewer than three turns"));
+    for (name,yes,no,reason) in fixtures {
+        assert!(!casts(&recognized(&lab,&setup,&yes),name).is_empty(),"{name}: positive fixture was not recognized");
+        assert!(casts(&recognized(&lab,&setup,&no),name).is_empty(),"{name}: near miss matched despite {reason}");
+    }
+}
+
+#[test]
+fn tempo_phrases_reactions_and_stress_are_visible_without_changing_the_fight() {
+    use a2_battle::tempo::Deed;
+    use a2_battle::setup::{NerveEntry,NerveEffect,NerveLevel,NerveSetup};
+    let lab=lab();let mut setup=setup(&lab,&[(0,0),(1,0),(2,1)]);
+    let stress=lab.pack.core.stress.unwrap();let morale=lab.pack.core.morale.unwrap();
+    setup.combatants[0].start_gauges.push((stress,30));
+    setup.combatants[0].nerve=Some(NerveSetup {armed:1,strain_share:1000,levels:vec![NerveLevel {level:1,threshold:60,rearm_below:0,hold_permille:0,entries:vec![NerveEntry {entry:7,mark:3,weight:1,held:false,effect:NerveEffect::Freeze {ticks:90}}]}],reprieve_ticks:0,reprieve_remaining:0});
+    let mut dossier=dossier(&setup);dossier.people[1].traits.push("warm-hearted".into());dossier.people[2].traits.push("rattled-easily".into());
+    let mut script=Script::new();script.at(0,None,tempo_opening(a2_battle::tempo::Meeting::Meeting));
+    script.blow(1,0,2,Degree::Hit);
+    let deed=script.at(2,None,EventKind::Deed {actor:ActorId(0),target:ActorId(2),kind:Deed::TellingBlow});
+    script.at(2,Some(deed),EventKind::GaugeChanged {actor:ActorId(1),gauge:morale,from:20,to:25});
+    script.at(2,Some(deed),EventKind::GaugeChanged {actor:ActorId(2),gauge:morale,from:40,to:20});
+    script.at(2,Some(deed),EventKind::TideChanged {from:0,to:lab.pack.rules.tempo_tide_surging,by:Some(ActorId(0))});
+    let blow=script.blow(3,0,2,Degree::Hit);
+    script.at(3,Some(blow),EventKind::GaugeChanged {actor:ActorId(0),gauge:stress,from:30,to:70});
+    script.at(3,Some(blow),EventKind::NerveTest {actor:ActorId(0),level:1,entry:7,mark:3,held:false});
+    let log=script.end(20,&[0,1]);let before=log.clone();
+    let source=Source {pack:&lab.pack,text:&lab.text,setup:&setup,dossier:&dossier,log:&log,trace:None};
+    let reading=Reading::new(source);
+    let full=narrate(&reading,Tier::Full,Viewpoint::Omniscient);
+    assert!(full.sentences.iter().any(|sentence|sentence.text=="P2 looked at the way out."),"{}",full.text());
+    let reactions:Vec<_>=full.sentences.iter().filter(|sentence|lab.text.keys[usize::from(sentence.key.0)]=="reaction").collect();
+    assert_eq!(reactions.len(),1,"one reaction carries the largest witnessed change");
+    assert!(full.sentences.iter().any(|sentence|lab.text.phrases[sentence.phrase as usize].when.contains(&a2_battle_text::pack::Cond::Turn(true))),"turn register was unused");
+    assert!(full.sentences.iter().any(|sentence|lab.text.phrases[sentence.phrase as usize].when.contains(&a2_battle_text::pack::Cond::Tide(a2_battle::tempo::TideBand::Surging))),"surge register was unused");
+    assert!(full.text().contains("P0 froze"),"{}",full.text());
+    let participant=narrate(&reading,Tier::Full,Viewpoint::Participant(ActorId(1)));
+    assert!(!participant.text().contains("P2 looked at the way out"),"private morale was exposed");
+    assert!(participant.text().contains("P1 whooped"),"{}",participant.text());
+    let sheet=a2_battle_text::sheet::sheet(&reading,Viewpoint::Omniscient,&a2_battle_text::Plain);
+    assert!(sheet.contains("Stress entering: 30") && sheet.contains("Stress after: 70"),"{sheet}");
+    assert!(sheet.contains("data-stress=\"true\"") && sheet.contains("data-tide-turn=\"true\""),"{sheet}");
+    assert!(sheet.contains("A wire to wire:"),"{sheet}");
+    let private=a2_battle_text::sheet::sheet(&reading,Viewpoint::Participant(ActorId(1)),&a2_battle_text::Plain);
+    assert!(!private.contains("Stress entering: 30")&&!private.contains("Stress after: 70"),"private stress was exposed");
+    assert_eq!(log,before,"telling cannot mutate its source");
 }

@@ -674,3 +674,8 @@ Native agents and external controllers use the same `Confide`, `KeepWake`, `Ligh
 and `AskTurnBack` verbs. Native relief, lights, return travel and mark-sensitive
 proposal scores read only that view and known routes. Proposal reasons retain
 trait references so a lasting mark's change in value can be inspected in `why`.
+
+Combat collaboration reads only the actor's own bonds and retained same-side fight
+counts. The bridge supplies armed nerve thresholds and weighted fight entries; a
+combat break constrains what the fighter can do through the ordinary decision and
+flight paths. Native and owned relationship views expose the same fight count.

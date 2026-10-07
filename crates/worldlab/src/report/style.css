@@ -1329,3 +1329,7 @@ svg.nerve-course, .tide-course svg { display: block; width: 100%; height: auto; 
 .wonder-text { margin-top: var(--space-2); font: var(--text-sm) / 1.55 var(--font-sans); }
 .worklist small { display: block; color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); }
 }
+
+.stress-bar { width: 100px; height: 12px; vertical-align: middle; }
+.gauge-chip[data-stress="true"] { background: color-mix(in srgb, currentColor 12%, transparent); }
+.fight-telling li[data-tide-turn="true"] { margin-block: 1.2em; }

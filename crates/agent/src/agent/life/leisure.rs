@@ -229,7 +229,7 @@ mod tests {
     }
     fn knows(actor: &mut Observation, other: PlayerId, affinity: i16) {
         actor.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: other, level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
-        actor.relationships.push(RelationshipStatus { player: other, affinity, trust: 0, respect: 0, familiarity: Permille::ONE, friend: false, memories: Vec::new(), seen: None, dead: false, occupation: None });
+        actor.relationships.push(RelationshipStatus {fights:0, player: other, affinity, trust: 0, respect: 0, familiarity: Permille::ONE, friend: false, memories: Vec::new(), seen: None, dead: false, occupation: None });
     }
 
     #[test]

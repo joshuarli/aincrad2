@@ -155,7 +155,7 @@ impl Battle<'_> {
                 if !matches!(fighter.life, LifeState::Active | LifeState::Downed) { continue; }
                 let vital_gone = fighter.vital_lost;
                 let bled_out = pack.core.blood.is_some_and(|blood| fighter.gauges[blood.index()].present && fighter.gauges[blood.index()].cur == 0);
-                let faded = fighter.life == LifeState::Downed && !fighter.stable && pack.rules.downed_upkeeps > 0 && fighter.downed_for >= pack.rules.downed_upkeeps;
+                let faded = fighter.life == LifeState::Downed && !fighter.stable && pack.rules.downed_upkeeps > 0 && fighter.downed_for >= pack.rules.downed_upkeeps.saturating_add(if self.standard(actor,crate::guild::Standard::NoOneLeftBehind) {pack.rules.guild_rescue_upkeeps} else {0});
                 if vital_gone || bled_out || faded {
                     self.die(actor, cause);
                     changed = true;
@@ -212,6 +212,7 @@ impl Battle<'_> {
         if self.st.pending.is_some_and(|(pending, _)| usize::from(pending) == actor) { self.st.pending = None; }
         self.disengage_all(actor);
         self.st.actors[actor].protecting = None;
+        self.refresh_company();
     }
 
     /// What a combatant's fall does to those on its side.
@@ -228,8 +229,8 @@ impl Battle<'_> {
                 let hit = pm(loss + if leader { pack.rules.morale_leader_fell } else { 0 }, (1000 - steadied).max(0));
                 self.change_gauge(ally, morale, -hit, cause, false);
             }
-            if let Some(rage) = pack.core.rage { self.change_gauge(ally, rage, pack.rules.rage_ally_fell, cause, false); }
-            if let Some(stress) = pack.core.stress { self.change_gauge(ally, stress, pack.rules.stress_ally_fell, cause, false); }
+            if let Some(rage) = pack.core.rage { self.change_gauge(ally, rage, pm(pack.rules.rage_ally_fell,self.bond_scale(ally,self.st.actors[actor].id)), cause, false); }
+            if let Some(stress) = pack.core.stress { self.change_gauge(ally, stress, pm(pack.rules.stress_ally_fell,self.bond_scale(ally,self.st.actors[actor].id)), cause, false); }
             self.fire(TriggerKind::AllyDown, ally, by, None, cause, 1);
         }
     }
@@ -269,6 +270,9 @@ impl Battle<'_> {
         self.st.actors[actor].life = match how { Leave::Flee => LifeState::Fled, Leave::Surrender => LifeState::Surrendered };
         let event = self.emit(match how { Leave::Flee => EventKind::Fled { actor: id }, Leave::Surrender => EventKind::Surrendered { actor: id } }, Some(cause));
         self.emit(EventKind::Left { actor: id, how }, Some(event));
+        if how==Leave::Flee&&self.standard(actor,crate::guild::Standard::NoOneLeftBehind)&&self.st.actors.iter().any(|other|other.company==self.st.actors[actor].company&&other.side==self.st.actors[actor].side&&other.life==LifeState::Downed)&&let Some(stress)=pack.core.stress {
+            for member in 0..self.st.actors.len() {if self.st.actors[member].company==self.st.actors[actor].company&&self.st.actors[member].side==self.st.actors[actor].side&&self.st.actors[member].life!=LifeState::Dead {self.change_gauge(member,stress,pack.rules.guild_abandon_strain,event,true);}}
+        }
         if how == Leave::Surrender { self.st.social.push(crate::setup::SocialEvent { kind: crate::setup::SocialKind::Surrendered, subject: id, object: None, cause: event }); }
         self.remove_from_fight(actor);
         let side = self.st.actors[actor].side;

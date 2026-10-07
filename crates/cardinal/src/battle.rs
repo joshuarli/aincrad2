@@ -116,6 +116,7 @@ pub(crate) fn parse_call(at: At<'_>, text: &str) -> Result<Call> {
 pub(crate) struct Names {
     pub ids: Ids,
     pub tags: Vec<String>,
+    requires_stress:bool,
 }
 
 impl Names {
@@ -192,6 +193,9 @@ impl Names {
             }
             "expects" => Predicate::Expects(self.tag(arg(0)?)),
             "leads" => Predicate::Leads,
+            "ally-shaken" => Predicate::AllyShaken,
+            "awaiting-switch" => Predicate::AwaitingSwitch,
+            "switch-opening" => Predicate::SwitchOpening,
             "exposed" => Predicate::Exposed(match arg(0)? { "any" => None, tag => Some(self.tag(tag)) }),
             "in-range" => Predicate::InRange(band(at, arg(0)?)?),
             "ability-ready" => Predicate::AbilityReady(self.ability(at, arg(0)?)?),
@@ -263,6 +267,16 @@ impl Names {
                 };
                 Effect::Gauge { gauge, amount, share, who: who(at)? }
             }
+            "strain" | "ease" => {
+                self.requires_stress=true;
+                at.allow(&["amount","who"],&[])?;
+                let _=self.gauge(at,"stress")?;
+                let amount=at.need_int("amount")?;
+                if amount<0 {return Err(at.error("strain and ease need a nonnegative amount"));}
+                if kind=="strain" {Effect::Strain {amount,who:who(at)?}} else {Effect::Ease {amount,who:who(at)?}}
+            }
+            "switch" => {at.allow(&[],&[])?;Effect::Switch}
+            "cover" => {at.allow(&["ticks"],&[])?;let ticks=at.need_int("ticks")?;if ticks==0 {return Err(at.error("cover needs positive ticks"));}Effect::Cover {ticks}}
             "treat" => { at.allow(&["class", "who"], &[])?; Effect::Treat { class: self.tag(&format!("treat:{}", at.need_str("class")?)), who: who(at)? } }
             "apply-status" => { at.allow(&["ticks", "stacks", "who"], &[])?; Effect::ApplyStatus { status: self.status(at, at.arg_str(1)?)?, ticks: at.int_or("ticks", 0)?, stacks: at.int_or("stacks", 1)?, who: who(at)? } }
             "remove-status" => { at.allow(&["tag", "who"], &[])?; Effect::RemoveStatus { tag: self.tag(at.need_str("tag")?), who: who(at)? } }
@@ -383,7 +397,7 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
     // Tags are numbered as they are first met while compiling. Seeding them from the pack
     // below keeps every tag of a lower layer at the number it has there.
     let below = if dirs.len() > 1 { compile_layers_unlocked(&dirs[..dirs.len() - 1])?.0.tags } else { Vec::new() };
-    let mut names = Names { ids, tags: below };
+    let mut names = Names { ids, tags: below, requires_stress:false };
     let mut pack = BattlePack { name: pack_name(dir)?, sources, ..BattlePack::default() };
     let of = |category: &'static str| nodes.iter().filter(move |source| source.category() == category);
     let one = |category: &str| -> Result<&SourceNode> {
@@ -808,6 +822,7 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
     if pack.bridge.is_none() && let Some(orphan) = nodes.iter().find(|source| source.category() == "boss") { return Err(orphan.error("a boss entry needs the bridge block it belongs to")); }
     pack.rules = rules(At::top(one("rules")?))?;
     pack.core = core(At::top(one("core")?), &mut names)?;
+    if names.requires_stress&&pack.core.stress.is_none() {return Err(one("core")?.error("strain and ease require a core stress binding"));}
     pack.tags = names.tags;
     for (index, tag) in pack.tags.iter().enumerate() { lock.push_str(&format!("tag {tag:?} {index}\n")); }
     lint::check(&pack, &nodes)?;
@@ -836,12 +851,34 @@ fn stat_order(stats: &[StatDef], nodes: &[SourceNode]) -> Result<Vec<StatId>> {
 }
 
 fn rules(at: At<'_>) -> Result<Rules> {
-    at.allow(&[], &["upkeep-ticks", "rate-band", "recovery-floor", "margin-spread", "graze-band", "crit-margin", "graze-damage", "crit-coverage", "open-crit-shift", "evasion-startup", "evasion-recovery",
+    at.allow(&[], &["guild-scouts-watch","guild-cover-share","guild-rescue-upkeeps","guild-discipline-strain-share","guild-abandon-strain","tempo-bond-share","tempo-switch-delay","tempo-switch-history-ticks","tempo-switch-history-cap","nerve-ticks-per-minute","nerve-freeze-ticks","nerve-berserk-ticks","nerve-deed-ease","nerve-held-ease","nerve-pressed-strain","nerve-routed-strain","nerve-terrible-strain","nerve-win-ease-share","nerve-comeback-ease-share","nerve-dreadful-strain","nerve-dreadful-unknown-share","upkeep-ticks", "rate-band", "recovery-floor", "margin-spread", "graze-band", "crit-margin", "graze-damage", "crit-coverage", "open-crit-shift", "evasion-startup", "evasion-recovery",
         "aim-focus", "aim-penalty", "capacity-wounded", "capacity-crippled", "debt-ticks", "health-bands", "poise-reset", "downed-upkeeps", "read-thresholds", "flee-edge", "known-confidence",
         "tempo-heartened-retreat-share", "tempo-first-ticks", "tempo-experience-delay", "tempo-open-distance", "tempo-wooded-distance", "tempo-close-distance", "tempo-tide-pressing", "tempo-tide-surging", "tempo-fallen-leader-share", "tempo-fatigue-watch", "tempo-stress-watch", "tempo-surprise-stress", "tempo-heartened-stress", "tempo-winded-share", "tempo-hunting-watch", "tempo-arrayed-watch", "tempo-occupied-watch", "tempo-roused-watch", "tempo-waiting-stealth", "tempo-party-noise", "tempo-ground-obscurity", "tempo-soft-toll", "tempo-broken-flee", "tempo-high-guard", "tempo-notice-drop", "tempo-notice-ambush", "tempo-notice-blunder", "tempo-notice-spread", "tempo-surprise-ticks", "tempo-surprise-morale", "tempo-first-blood-personal-share", "tempo-first-blood", "tempo-telling-deed", "tempo-fell-deed", "tempo-part-deed", "tempo-guard-deed", "tempo-rescue-deed", "tempo-telling-share", "tempo-tide-step", "tempo-tide-bound", "tempo-tide-settle", "tempo-tide-drift", "tempo-heartened-share", "tempo-exultant-share", "tempo-second-wind-share", "tempo-cornered-share", "tempo-leader-deed-share", "tempo-underdog-deed-share", "tempo-favourite-deed-share", "tempo-witness-watch", "tempo-company-deed-share", "tempo-company-deed-cap", "tempo-company-momentum", "tempo-first-quickness", "tempo-first-weight", "tempo-surprise-knowledge-share", "opening-ticks", "morale-ally-fell", "morale-leader-fell", "morale-ally-fled", "morale-hurt", "momentum-gain", "momentum-loss", "rage-hurt", "rage-ally-fell", "stress-hurt", "stress-ally-fell", "precise-depth",
         "signature-gain", "signature-read", "unread-eta", "collision-poise", "threat-step", "threshold-slack", "weapon-wear", "worn-power", "pattern-read", "pattern-cap", "pattern-habit", "read-evasion", "misread-evasion", "read-slack", "read-lead", "resist-share", "resist-gain", "tempo-credits"])?;
     let band = at.kid("rate-band")?.ok_or_else(|| at.error("missing field rate-band"))?;
     let rules = Rules {
+        guild_scouts_watch:at.field_int("guild-scouts-watch",0)?,
+        guild_cover_share:at.field_int("guild-cover-share",1000)?,
+        guild_rescue_upkeeps:at.field_int("guild-rescue-upkeeps",0)?,
+        guild_discipline_strain_share:at.field_int("guild-discipline-strain-share",1000)?,
+        guild_abandon_strain:at.field_int("guild-abandon-strain",0)?,
+        tempo_bond_share: at.field_int("tempo-bond-share",0)?,
+        tempo_switch_delay: at.field_int("tempo-switch-delay",0)?,
+        tempo_switch_history_ticks: at.field_int("tempo-switch-history-ticks",0)?,
+        tempo_switch_history_cap: at.field_int("tempo-switch-history-cap",0)?,
+        nerve_ticks_per_minute: at.field_int("nerve-ticks-per-minute",0)?,
+        nerve_freeze_ticks: at.field_int("nerve-freeze-ticks",0)?,
+        nerve_berserk_ticks: at.field_int("nerve-berserk-ticks",0)?,
+        nerve_deed_ease: at.field_int("nerve-deed-ease",0)?,
+        nerve_held_ease: at.field_int("nerve-held-ease",0)?,
+        nerve_pressed_strain: at.field_int("nerve-pressed-strain",0)?,
+        nerve_routed_strain: at.field_int("nerve-routed-strain",0)?,
+        nerve_terrible_strain: at.field_int("nerve-terrible-strain",0)?,
+        nerve_win_ease_share: at.field_int("nerve-win-ease-share",0)?,
+        nerve_comeback_ease_share: at.field_int("nerve-comeback-ease-share",0)?,
+        nerve_dreadful_strain: at.field_int("nerve-dreadful-strain",0)?,
+        nerve_dreadful_unknown_share: at.field_int("nerve-dreadful-unknown-share",0)?,
+
         upkeep_ticks: at.need_field_int("upkeep-ticks")?, rate_min: band.arg_int(0)?, rate_max: band.arg_int(1)?, recovery_floor: at.need_field_int("recovery-floor")?,
         weapon_wear: at.field_int("weapon-wear", 0)?, worn_power: at.field_int("worn-power", 1000)?,
         read_evasion: at.field_int("read-evasion", 0)?, misread_evasion: at.field_int("misread-evasion", 0)?, read_slack: at.field_int("read-slack", 0)?, read_lead: at.field_int("read-lead", 0)?,
@@ -913,6 +950,10 @@ fn rules(at: At<'_>) -> Result<Rules> {
         momentum_gain: at.field_int("momentum-gain", 0)?, momentum_loss: at.field_int("momentum-loss", 0)?, rage_hurt: at.field_int("rage-hurt", 0)?, rage_ally_fell: at.field_int("rage-ally-fell", 0)?, stress_hurt: at.field_int("stress-hurt", 0)?, stress_ally_fell: at.field_int("stress-ally-fell", 0)?,
         precise_depth: at.field_int("precise-depth", 1000)?, signature_gain: at.field_int("signature-gain", 0)?, signature_read: at.field_int("signature-read", 0)?, unread_eta: at.field_int("unread-eta", 0)?, collision_poise: at.field_int("collision-poise", 0)?, threat_step: at.field_int("threat-step", 10)?, threshold_slack: at.field_int("threshold-slack", 0)?,
     };
+    if !(0..=1000).contains(&rules.tempo_bond_share)||!(0..=1000).contains(&rules.nerve_win_ease_share)||!(0..=1000).contains(&rules.nerve_comeback_ease_share)||rules.nerve_win_ease_share+rules.nerve_comeback_ease_share>1000 {return Err(at.error("bond and winning ease shares stay within 0..=1000"));}
+    if [rules.nerve_deed_ease,rules.nerve_held_ease,rules.nerve_pressed_strain,rules.nerve_routed_strain,rules.nerve_terrible_strain,rules.nerve_dreadful_strain,rules.nerve_dreadful_unknown_share].iter().any(|value|*value<0) {return Err(at.error("nerve strain and ease values are nonnegative"));}
+    if rules.tempo_switch_history_cap.checked_mul(rules.tempo_switch_history_ticks).is_none() {return Err(at.error("switch history timing fits ticks"));}
+    if rules.guild_scouts_watch<0||rules.guild_cover_share<1000||rules.guild_discipline_strain_share<1000||rules.guild_abandon_strain<0||rules.tempo_switch_history_cap>u32::from(u16::MAX) {return Err(at.error("guild timings, strain and relief stay within their bounds"));}
     if rules.upkeep_ticks == 0 { return Err(at.error("upkeep-ticks must be positive")); }
     if rules.rate_min <= 0 || rules.rate_min > rules.rate_max { return Err(at.error("rate-band needs 0 < min <= max")); }
     if rules.recovery_floor == 0 { return Err(at.error("recovery-floor must be positive so time always advances")); }
@@ -935,10 +976,10 @@ fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
     const GAUGES: &[&str] = &["vitality", "blood", "stamina", "shock", "poise", "morale", "momentum", "barrier", "control", "rage", "stress"];
     const STATS: &[&str] = &["rate", "accuracy", "evasion", "guard", "power", "perception", "resolve", "leadership", "frame", "fleet"];
     const ABILITIES: &[&str] = &["wait", "flee", "surrender"];
-    const STATUSES: &[&str] = &["staggered", "downed", "shaken", "broken", "surprised", "heartened", "exultant", "cornered", "disarmed", "stabilized"];
-    const TAGS: &[&str] = &["tag-vital", "tag-limb", "tag-head", "tag-bleeding"];
+    const STATUSES: &[&str] = &["inspired-resolve", "staggered", "downed", "shaken", "broken", "surprised", "heartened", "exultant", "cornered", "disarmed", "stabilized"];
+    const TAGS: &[&str] = &["dreadful", "tag-vital", "tag-limb", "tag-head", "tag-bleeding"];
     const CAPACITIES: &[&str] = &["grip", "mobility"];
-    let all: Vec<&str> = [GAUGES, STATS, ABILITIES, STATUSES, TAGS, CAPACITIES, &["signature", "resists", "ground", "experience"]].concat();
+    let all: Vec<&str> = [GAUGES, STATS, ABILITIES, STATUSES, TAGS, CAPACITIES, &["signature", "resists", "ground", "experience", "guild-standards"]].concat();
     at.allow(&[], &all)?;
     let bound = |name: &'static str| -> Result<Option<(At<'_>, &str)>> { match at.kid(name)? { Some(kid) => Ok(Some((kid, kid.arg_str(0)?))), None => Ok(None) } };
     let gauge = |name: &'static str| -> Result<Option<GaugeId>> { bound(name)?.map(|(kid, value)| names.gauge(kid, value)).transpose() };
@@ -957,13 +998,18 @@ fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
         rate: stat("rate")?.ok_or_else(|| need("rate"))?, accuracy: stat("accuracy")?, evasion: stat("evasion")?, guard: stat("guard")?, power: stat("power")?, perception: stat("perception")?,
         resolve: stat("resolve")?, leadership: stat("leadership")?, frame: stat("frame")?, fleet: stat("fleet")?,
         wait: ability("wait")?.ok_or_else(|| need("wait"))?, flee: ability("flee")?, surrender: ability("surrender")?,
-        heartened:status("heartened")?, exultant:status("exultant")?, cornered:status("cornered")?, surprised: status("surprised")?, staggered: status("staggered")?, downed: status("downed")?, shaken: status("shaken")?, broken: status("broken")?, disarmed: status("disarmed")?, stabilized: status("stabilized")?,
+        inspired_resolve:status("inspired-resolve")?, heartened:status("heartened")?, exultant:status("exultant")?, cornered:status("cornered")?, surprised: status("surprised")?, staggered: status("staggered")?, downed: status("downed")?, shaken: status("shaken")?, broken: status("broken")?, disarmed: status("disarmed")?, stabilized: status("stabilized")?,
         grip: capacity("grip")?, mobility: capacity("mobility")?,
         signature: bound("signature")?.map(|(kid, value)| Ok::<_, Error>(FactKey(names.get(kid, "fact", value)?))).transpose()?,
         resists: bound("resists")?.map(|(kid, value)| Ok::<_, Error>(FactKey(names.get(kid, "fact", value)?))).transpose()?,
         ..Core::default()
     };
     let tag = |names: &mut Names, name: &'static str| -> Result<Option<TagId>> { Ok(bound(name)?.map(|(_, value)| names.tag(value))) };
+    core.dreadful=tag(names,"dreadful")?;
+    if let Some(standards)=at.kid("guild-standards")? {
+        let tags=standards.args_str()?;if tags.len()!=8 {return Err(standards.error("guild-standards binds eight standard tags in rule order"));}
+        for (index,name) in tags.into_iter().enumerate() {core.guild_standards[index]=Some(names.tag(name));}
+    }
     core.tag_vital = tag(names, "tag-vital")?;
     core.tag_limb = tag(names, "tag-limb")?;
     core.tag_head = tag(names, "tag-head")?;
@@ -1086,10 +1132,12 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
             side.allow(&["objective"], &["combatant", "order"])?;
             let mut combatants = Vec::new();
             for combatant in side.named("combatant") {
-                combatant.allow(&["species", "doctrine", "leader", "band", "slot", "count", "retreat-below", "potion-below", "level", "boss"], &["equip", "equip-ladder", "attribute", "carry", "knows", "injury", "gauge", "bind", "proficiency", "ability"])?;
+                combatant.allow(&["species", "doctrine", "leader", "band", "slot", "count", "retreat-below", "potion-below", "level", "boss", "company"], &["bond", "equip", "equip-ladder", "attribute", "carry", "knows", "injury", "gauge", "bind", "proficiency", "ability"])?;
                 let species = names.species(combatant, combatant.need_str("species")?)?;
                 let body = &pack.bodies[pack.species[species.index()].body.index()];
                 let mut def = ScenarioCombatant {
+                    company:combatant.prop_int::<u32>("company")?.map(CompanyId),
+                    bonds:Vec::new(),
                     name: combatant.arg_str(0)?.to_owned(), species,
                     doctrine: match combatant.prop_str("doctrine") { Some(doctrine) => names.doctrine(combatant, doctrine)?, None => pack.species[species.index()].doctrine },
                     attributes: Vec::new(), equipment: Vec::new(), consumables: Vec::new(), qualities: Vec::new(), knowledge: Vec::new(), injuries: Vec::new(), start_gauges: Vec::new(), build: Build::default(),
@@ -1114,6 +1162,12 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
                     let item = names.item(carry, carry.arg_str(0)?)?;
                     def.consumables.push((item, carry.int_or("count", 1)?));
                     if carry.node.prop("quality").is_some() { def.qualities.push((item, carry.int_or("quality", 1000)?)); }
+                }
+                for bond in combatant.named("bond") {
+                    bond.allow(&["strength","fights"],&[])?;
+                    let strength=bond.int_or("strength",0)?;
+                    if !(0..=1000).contains(&strength) {return Err(bond.error("bond strength stays within 0..=1000"));}
+                    def.bonds.push((bond.arg_str(0)?.to_owned(),strength,bond.int_or("fights",0)?));
                 }
                 for knows in combatant.named("knows") { def.knowledge.push(names.knowledge(knows)?); }
                 for gauge in combatant.named("gauge") { def.start_gauges.push((names.gauge(gauge, gauge.arg_str(0)?)?, gauge.arg_int(1)?)); }
@@ -1178,6 +1232,11 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
                 let option = entry.value().as_string().ok_or_else(|| matrix.error("matrix options are names"))?;
                 let value = match (field, option) {
                     (_, "none") => MatrixOption::Nothing,
+                    (field,name) if field.starts_with("fights-with:")=>{
+                        let other=field.strip_prefix("fights-with:").expect("prefix");
+                        if !built.iter().any(|side|side.combatants.iter().any(|combatant|combatant.name==other)) {return Err(matrix.error("fights-with names an existing companion"));}
+                        MatrixOption::BondFights {other:other.to_owned(),fights:name.parse().map_err(|_|matrix.error("fights-with options are counts within 0..=65535"))?}
+                    }
                     ("weapon" | "equip", name) => MatrixOption::Equip(vec![names.equipment(matrix, name)?]),
                     ("armor" | "kit", name) => MatrixOption::Equip(kits.get(name).cloned().ok_or_else(|| matrix.error(format!("unknown kit {name}")))?),
                     ("doctrine", name) => MatrixOption::Doctrine(names.doctrine(matrix, name)?),
@@ -1188,6 +1247,16 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
             }
             if options.is_empty() { return Err(matrix.error("a matrix needs options")); }
             matrices.push(Matrix { target: target.to_owned(), options });
+        }
+        for side in &built {
+            for combatant in &side.combatants {
+                let mut companions:Vec<&str>=combatant.bonds.iter().map(|(name,_,_)|name.as_str()).collect();
+                for matrix in &matrices {if matrix.target==combatant.name||matrix.target==side.name {for (_,option) in &matrix.options {if let MatrixOption::BondFights {other,..}=option {companions.push(other);}}}}
+                for name in companions {
+                    let Some(other)=side.combatants.iter().find(|other|other.name==name&&other.name!=combatant.name) else {return Err(at.error("a bond names another combatant on the same side"));};
+                    for person in [combatant,other] {if person.count!=1||person.bindings.iter().any(|binding|matches!(binding,Binding::Count|Binding::Present)) {return Err(at.error("bonds require single combatants present in every cell"));}}
+                }
+            }
         }
         let mut script = Vec::new();
         for step in at.named("script") {

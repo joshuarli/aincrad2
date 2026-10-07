@@ -207,7 +207,17 @@ battle {
 
     // The sentinel stands behind its plate: it covers up sooner than any of them, and
     // lets the fight come to it.
+    ability "sentinel-bark" tags="speech" {
+        intent "speech" "support"
+        phases startup=3 recovery=8
+        selector "allies" range="far"
+        effect "restore" gauge="morale" amount=12
+        effect "ease" amount=3
+        cooldown 180
+    }
+
     doctrine "ruin-sentinel" {
+        rule do="sentinel-bark" target="self" when="cmp(ticks-since(ally-fell), le, const(60))"
         rule do="recover-weapon" target="self" when="and(has-tag(disarmed), cmp(threat-eta, gt, const(14)))"
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="guard" target="self" when="and(cmp(threat-eta, le, const(14)), cmp(gauge-share(vitality), lt, const(550)), cmp(gauge-share(stamina), ge, const(350)))"
@@ -224,7 +234,7 @@ battle {
         attribute "perception" 10
         attribute "experience" 6
         attribute "will" 8
-        gauges "blood" "stamina" "shock" "poise"
+        gauges "blood" "stamina" "shock" "poise" "morale"
         natural "fists"
         carries "ruin-spear"
         carries "ruin-hide"
@@ -240,7 +250,7 @@ battle {
         attribute "perception" 9
         attribute "experience" 7
         attribute "will" 9
-        gauges "blood" "stamina" "shock" "poise"
+        gauges "blood" "stamina" "shock" "poise" "morale"
         natural "fists"
         carries "ruin-cleaver"
         carries "ruin-hide"
@@ -256,7 +266,7 @@ battle {
         attribute "perception" 9
         attribute "experience" 8
         attribute "will" 9
-        gauges "blood" "stamina" "shock" "poise"
+        gauges "blood" "stamina" "shock" "poise" "morale"
         natural "fists"
         carries "ruin-mace"
         carries "ruin-hide"
@@ -272,7 +282,7 @@ battle {
         attribute "perception" 10
         attribute "experience" 9
         attribute "will" 10
-        gauges "blood" "stamina" "shock" "poise"
+        gauges "blood" "stamina" "shock" "poise" "morale"
         natural "fists"
         carries "ruin-falchion"
         carries "ruin-scale"
@@ -288,10 +298,11 @@ battle {
         attribute "perception" 10
         attribute "experience" 10
         attribute "will" 12
-        gauges "blood" "stamina" "shock" "poise"
+        gauges "blood" "stamina" "shock" "poise" "morale"
         natural "fists"
         carries "sentinel-poleaxe"
         carries "sentinel-plate"
+        ability "sentinel-bark"
         ability "guard"
         ability "advance"
         ability "recover-weapon"
@@ -299,6 +310,7 @@ battle {
 }
 
 text {
+    term "ability" "sentinel-bark" "steadying bark"
     term "family" "kobold-spear" "spear"
     term "family" "kobold-blade" "blade"
     term "family" "kobold-maul" "maul"

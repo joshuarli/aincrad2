@@ -483,7 +483,7 @@ fn a_persons_sheet_shows_their_map_and_what_they_know_of_the_people_they_know() 
     let mut saved=fixture();
     let (start,smith)=(saved.content.population.start,saved.content.careers[0].id);
     // The second player knows the first: what they do, where they were last seen, and that they are dead.
-    saved.world.players[1].relations=vec![a2_sim::state::Relationship {to:PlayerId(0),familiarity:a2_base::Permille::new(400),trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),
+    saved.world.players[1].relations=vec![a2_sim::state::Relationship {fights:0,to:PlayerId(0),familiarity:a2_base::Permille::new(400),trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),
         seen:Some(a2_protocol::Sighting {at:start,time:SimTime(4*1440)}),dead:true,occupation:Some(smith)}];
     let ctx=context(&saved);
     let sheet=unlinked(&sheet(&ctx,Ref::Player(PlayerId(1))));

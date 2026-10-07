@@ -33,6 +33,8 @@ pub struct CombatView {
 /// The decider's own exact state.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct SelfState {
+    pub incoming_switch: Option<ActorId>,
+    pub switch_enemy: Option<ActorId>,
     pub id: ActorId,
     pub side: SideId,
     pub species: SpeciesId,
@@ -189,6 +191,8 @@ impl Battle<'_> {
         own.morale = me.morale;
         view.tide = match me.side {0=>self.st.tempo.tide,1=>-self.st.tempo.tide,_=>0};
         own.leader = me.leader;
+        own.switch_enemy=me.switching.filter(|(_,_,until,timely,_)|*timely&&*until>self.st.now).map(|(_,enemy,_,_,_)|enemy);
+        own.incoming_switch=me.incoming_switch.filter(|(_,until)|*until>=self.st.now).map(|(actor,_)|actor);
         for (slot, &moment) in own.since.iter_mut().zip(&me.moments) {
             *slot = if moment == 0 { FAR } else { i32::try_from(self.st.now + 1 - moment).expect("tick distance fits") };
         }
@@ -260,7 +264,7 @@ impl Battle<'_> {
         out.pressed_by = u8::try_from(pressed_by).unwrap_or(u8::MAX);
         out.guarding = flag(|def| def.defend.is_some());
         out.open = flag(|def| def.open);
-        out.helpless = flag(|def| def.helpless) || other.life == LifeState::Downed;
+        out.helpless = self.st.now<other.frozen_until || flag(|def| def.helpless) || other.life == LifeState::Downed;
         out.morale = other.morale;
         out.leader = other.leader;
         let hurt = me.threat.iter().find(|(enemy, _)| usize::from(*enemy) == index).map_or(0, |(_, lost)| *lost);
@@ -277,6 +281,9 @@ pub struct ViewLens<'a> {
 }
 
 impl Lens for ViewLens<'_> {
+    fn switch_opening(&self)->bool {self.view.me.switch_enemy.is_some()}
+    fn awaiting_switch(&self)->bool {self.view.me.incoming_switch.is_some()}
+    fn ally_shaken(&self)->bool {self.view.allies.iter().any(|ally|ally.life==Some(LifeState::Active)&&matches!(ally.morale,crate::record::MoraleState::Shaken|crate::record::MoraleState::Broken))}
     fn stat(&self, stat: StatId) -> i32 {
         if self.other.is_some() { 0 } else { self.view.me.stats.get(stat.index()).copied().unwrap_or(0) }
     }

@@ -1,6 +1,6 @@
 # Tempo: fights that swing
 
-Status: **T0–T2 implemented; T3–T4 planned.** Campaign T of [CAMPAIGNS.md](CAMPAIGNS.md). The
+Status: **T0–T4 implemented.** Campaign T of [CAMPAIGNS.md](CAMPAIGNS.md). The
 battle system is in [BATTLE.md](BATTLE.md) and where it stands in
 [battle/STATUS.md](battle/STATUS.md); this plan adds to both and is folded into them as
 it is built.
@@ -49,8 +49,7 @@ integration owner’s verification; no new sweep numbers are claimed here.
 
 Provider coupling: Renown grants the turned-fight deed; Nerve gives an authored
 eight-point comeback reprieve and eight-point rout strain, both tied to the fight
-receipt. Bonds and persistent group
-familiarity are T3. A subjective monster-strength estimate has no provider on this base:
+receipt. Bonds and persistent personal fight familiarity are passed by the bridge. A subjective monster-strength estimate has no provider on this base:
 notice uses perception (including the bridge’s searching bonus) and own recalled
 techniques; avoidance compares authored monster level to the leader’s level.
 Party members retain a receipt-backed memory when the leader’s encounter policy
@@ -61,6 +60,34 @@ heartened facts, observed ambushes/deaths, meetings/deaths, declined fights,
 first-blood and first-heartened winner shares, unchosen fights/deaths, and
 zero/one/several turns. Unchosen means travelling, occupied or roused; it is
 counted from the recorded approach, before any outcome.
+
+T3 adds subjective bonds and a bounded same-side fight count on each retained tie.
+The bridge passes only companions on the same side. Bonds scale witnessed deeds and
+companion falls; switches consume their opening and swap formation slots, with the
+incoming fighter's delay shortened by fights together. A timely answer begins
+its first full technique with the existing preparation credit. Cover persists through its
+authored interception window and corners the defender beside the fallen. Adventurers
+rally, steady, cover, switch and call out; leaders can issue orders. Call-outs teach
+at rumour confidence. Wolves howl and sentinels steady their own side.
+
+T4 adds tide, turn, shape and reaction conditions to narration. Even stretches can
+compress; surges keep each blow and a turn gets a separate paragraph with the largest
+named reaction. Shape is oriented to the first principal side (the world party):
+wire-to-wire, comeback, collapse, see-saw, grind, rout or ambush. A deed changing a
+band is a local turn; see-saw and the summary budget count reversals of the lead
+across even. Twelve battle recognizers each have a positive and near-miss fixture;
+four world observer patterns connect turns, heartening, routs and collapses to lives.
+The bridge records each completed instance as a zero-significance `fight-fought`
+receipt and a loss from ahead as `fight-collapse`, preserving its leader and
+companions. Nerve tests and social facts share the instance as their cause. A later
+departure is recognized only when it cites that loss; refusal after a rout also
+requires the typed intended ground of the refused trip.
+
+The `tempo-switch-history` scenario has a matrix over one pair's prior fights (zero
+versus six), with all other combat inputs held equal. Focused tests cover timing,
+cover, bonds, recorder independence, shape classification and storylet near misses.
+Integrated world exercise and balance measurements remain the integration owner's
+checks; this wave claims no calibrated win or death rates.
 
 ## 1. Starting point before this wave
 
@@ -504,8 +531,8 @@ every step. Most of the loop is `battlelab` on a scenario, which takes seconds.
 | **T0 built** | **Show what is there** | the sheet of §8 for today's mechanics: the ledger of chips, nerve pips, a strip drawn from cohesion and morale as they are; plain words for `morale-state-changed`. No rule changes | every kept fight in seed 1 shows a ledger; the battle suites are untouched |
 | **T1 built** | **The opening** | approaches from the world; notice; surprise; distance; first moves; ground; the avoid policy; the opening panel; three scenarios (`ambush-wolves`, `drop-on-kobolds`, `corridor-two-abreast`) | ambushes, drops, meetings and a declined fight each occur in the exercise run; no existing scenario's sweep moves |
 | **T2 built** | **The swing** | deeds and witnesses; first blood, with the duel tables run again; the two rungs; the tide; the counterweights; species nerve; the tide strip; the rule facts and their chronicle kinds | fights with a turn occur; someone is heartened by a companion's blow; a comeback and a collapse each occur |
-| **T3** | **Acting together** | bonds; familiarity; the switch; cover; voices in the shipped doctrines | a switch lands in a world fight; a pair with history times one better than strangers in a `battlelab` matrix |
-| **T4** | **The telling** | the tempo register; pace; reactions; shapes; the storylets of §7 with fixtures; the story patterns; biography lines | each shape names at least one kept fight; `the-turn` fires; a reaction line appears in a telling |
+| **T3 built** | **Acting together** | bonds; familiarity; the switch; cover; voices in the shipped doctrines | a switch lands in a world fight; a pair with history times one better than strangers in a `battlelab` matrix |
+| **T4 built** | **The telling** | the tempo register; pace; reactions; shapes; the storylets of §7 with fixtures; the story patterns; biography lines | each shape names at least one kept fight; `the-turn` fires; a reaction line appears in a telling |
 
 **Seen, not gated** (printed by `make exercise` and by `battlelab sweep`):
 

@@ -460,7 +460,7 @@ pub(crate) fn human(lab: &Lab, id: u16, side: u8) -> a2_battle::CombatantSetup {
     a2_battle::CombatantSetup {
         id: a2_battle::ActorId(id), side: a2_battle::SideId(side), species: a2_battle::SpeciesId(species as u16), body: lab.pack.species[species].body, attributes: vec![], build: Default::default(),
         equipment: vec![a2_battle::Equipped { slot: lab.pack.equipment[sword].slot, equipment: a2_battle::EquipmentId(sword as u16), integrity: 100, quality: 1000, provenance: 0 }], consumables: vec![], qualities: vec![], injuries: vec![], start_shares: Vec::new(), start_gauges: vec![], start_statuses: vec![],
-        knowledge: vec![], doctrine: lab.pack.species[species].doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
+        company: None, bonds: Vec::new(), nerve: None, knowledge: vec![], doctrine: lab.pack.species[species].doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
     }
 }
 
@@ -1633,4 +1633,165 @@ fn tempo_both_sides_can_turn_a_fight_and_the_turn_has_a_doer() {
         }
         assert!(found,"{name} must show a witnessed turn against the initial run of play");
     }
+}
+
+#[test]
+fn nerve_crossings_keep_tests_and_stress_without_a_recorder_and_break_reprieve_blocks_cascades() {
+    use a2_battle::{ActorId,NerveSetup,NerveLevel,NerveEntry,NerveEffect,ScriptStep,ScriptWhen,ScriptAction};
+    use a2_battle::pack::{Effect,Who};
+    let lab=lab();let mut who=human(&lab,0,0);
+    who.nerve=Some(NerveSetup {armed:3,strain_share:1000,reprieve_ticks:100,reprieve_remaining:0,levels:vec![
+        NerveLevel {level:1,threshold:10,rearm_below:0,hold_permille:0,entries:vec![NerveEntry {entry:7,mark:8,weight:1,held:false,effect:NerveEffect::Freeze {ticks:20}}]},
+        NerveLevel {level:2,threshold:20,rearm_below:5,hold_permille:0,entries:vec![NerveEntry {entry:9,mark:10,weight:1,held:false,effect:NerveEffect::Run}]},
+    ]});
+    let mut fight=setup(vec![who,human(&lab,1,0),human(&lab,2,1)],1);fight.limits.max_ticks=80;
+    fight.script=vec![ScriptStep {when:ScriptWhen::At(0),action:ScriptAction::Effect(ActorId(0),Effect::Strain {amount:30,who:Who::Target})},ScriptStep {when:ScriptWhen::At(1),action:ScriptAction::Effect(ActorId(0),Effect::Strain {amount:30,who:Who::Target})}];
+    let run=|recorder|a2_battle::resolve(&lab.pack,&fight,&mut a2_battle::Doctrine::new(&lab.pack),recorder);
+    let off=run(Recorder::Off);let full=run(Recorder::Full);
+    assert_eq!(off.state_digest,full.state_digest);assert_eq!(off.nerve_tests,full.nerve_tests);assert_eq!(off.stress,full.stress);
+    let tests:Vec<_>=off.nerve_tests.iter().filter(|test|test.actor==ActorId(0)).collect();
+    assert_eq!(tests.len(),2);assert_eq!(tests[0].entry,7);assert!(!tests[0].held);
+    assert!(off.stress.iter().any(|change|change.actor==ActorId(0)&&change.delta==30&&change.tick==0));
+    assert!(!off.stress.iter().any(|change|change.actor==ActorId(0)&&change.delta>0&&change.tick>0));
+}
+
+#[test]
+fn teamwork_shared_fights_advance_the_switch_and_its_first_blow_keeps_the_call_as_cause() {
+    use a2_battle::{ActorId,Bond,Battle,EventKind,ScriptStep,ScriptWhen,ScriptAction,Step};
+    use a2_battle::pack::{Effect,Who};
+    let mut lab=lab();let switch=ability(&lab,"switch");let basic=ability(&lab,"slash");
+    if let Effect::Damage(spec)=&mut lab.pack.abilities[basic.index()].effects[0] {spec.unavoidable=true;}
+    let run=|fights| {
+        let mut caller=human(&lab,0,0);caller.placement.slot=0;
+        let mut partner=human(&lab,1,0);partner.placement.slot=2;partner.bonds=vec![Bond {other:ActorId(0),strength:500,fights}];
+        let mut fight=setup(vec![caller,partner,human(&lab,2,1)],3);fight.limits.max_ticks=80;
+        fight.script=vec![ScriptStep {when:ScriptWhen::At(0),action:ScriptAction::Effect(ActorId(2),Effect::ApplyStatus {status:lab.pack.core.staggered.unwrap(),ticks:34,stacks:1,who:Who::Target})}];
+        let mut battle=Battle::new(&lab.pack,&fight,Recorder::Log);let mut submitted=false;
+        loop {match battle.advance() {
+            Step::Done(outcome)=>break *outcome,
+            Step::Need(request)=>{
+                let called=battle.log().events.iter().any(|event|matches!(event.kind,EventKind::Switched {..}));
+                let want=if request.actor==ActorId(0)&&!submitted {switch} else if request.actor==ActorId(1)&&called {basic} else {lab.pack.core.wait};
+                let choice=request.view.legal.iter().find(|legal|legal.ability==want).or_else(||request.view.legal.iter().find(|legal|legal.ability==lab.pack.core.wait)).unwrap();
+                if choice.ability==switch {submitted=true;}
+                let intent=a2_battle::ActionIntent {ability:choice.ability,targets:choice.target.map_or(a2_battle::TargetSpec::SelfOnly,|target|a2_battle::TargetSpec::Actors(vec![target])),aim:None,stance:None};
+                battle.submit(request.actor,intent).unwrap();
+            }
+        }}
+    };
+    let strangers=run(0);let familiar=run(6);
+    let called=|outcome:&a2_battle::Outcome|outcome.log.events.iter().find(|event|matches!(event.kind,EventKind::Switched {..})).unwrap().clone();
+    let first=|outcome:&a2_battle::Outcome|outcome.log.events.iter().find(|event|matches!(event.kind,EventKind::ActionStarted {actor:ActorId(1),ability,..} if ability==basic)&&event.cause.is_some()).unwrap().clone();
+    assert!(first(&familiar).tick<first(&strangers).tick);
+    assert_eq!(first(&familiar).cause,Some(called(&familiar).id));
+    assert!(matches!(called(&familiar).kind,EventKind::Switched {timely:true,..}));
+    assert!(matches!(called(&strangers).kind,EventKind::Switched {timely:false,..}));
+    assert!(familiar.log.events.iter().any(|event|matches!(event.kind,EventKind::Deed {kind:a2_battle::tempo::Deed::Switched,..})));
+    assert!(!strangers.log.events.iter().any(|event|matches!(event.kind,EventKind::Deed {kind:a2_battle::tempo::Deed::Switched,..})));
+}
+
+#[test]
+fn teamwork_cover_intercepts_while_the_defender_is_committed_and_keeps_a_cornered_floor() {
+    use a2_battle::{ActorId,Battle,EventKind,LifeState,Step};
+    let lab=lab();let mut fight=setup(vec![human(&lab,0,0),human(&lab,1,0),human(&lab,2,1)],5);fight.limits.max_ticks=100;
+    let battle=Battle::new(&lab.pack,&fight,Recorder::Log);let mut state=battle.state().clone();
+    state.actors[1].life=LifeState::Downed;state.actors[1].gauges[lab.pack.core.vitality.index()].cur=0;state.actors[1].stable=true;
+    state.actors[1].statuses.push(a2_battle::state::StatusState {status:lab.pack.core.downed.unwrap(),stacks:1,until:0,by:None,next_tick:0,uid:state.next_uid,held:true});state.next_uid+=1;
+    state.tempo.tide=-80;
+    let mut battle=Battle::restore(&lab.pack,&postcard::to_allocvec(&state).unwrap());let cover=ability(&lab,"cover");let cut=ability(&lab,"slash");let mut covered=false;
+    loop {match battle.advance() {
+        Step::Done(outcome)=>{assert!(outcome.log.events.iter().any(|event|matches!(event.kind,EventKind::Covered {actor:ActorId(0),target:ActorId(1),..})));assert!(outcome.log.events.iter().any(|event|matches!(event.kind,EventKind::Intercepted {protector:ActorId(0),protected:ActorId(1),..})));break;}
+        Step::Need(request)=>{
+            let want=if request.actor==ActorId(0)&&!covered {cover} else if request.actor==ActorId(2) {cut} else {lab.pack.core.wait};
+            let choice=request.view.legal.iter().find(|legal|legal.ability==want&&(request.actor!=ActorId(2)||legal.target==Some(ActorId(1)))).or_else(||request.view.legal.iter().find(|legal|legal.ability==lab.pack.core.wait)).unwrap();
+            if choice.ability==cover {covered=true;}
+            battle.submit(request.actor,a2_battle::ActionIntent {ability:choice.ability,targets:choice.target.map_or(a2_battle::TargetSpec::SelfOnly,|target|a2_battle::TargetSpec::Actors(vec![target])),aim:None,stance:None}).unwrap();
+        }
+    }}
+}
+
+#[test]
+fn nerve_disarmed_level_five_stays_broken_until_stress_is_eased_and_rearming_is_strict() {
+    use a2_battle::{ActorId,NerveSetup,NerveLevel,NerveEntry,NerveEffect,ScriptStep,ScriptWhen,ScriptAction,Battle,Step,MoraleState};
+    use a2_battle::pack::{Effect,Who};
+    let mut lab=lab();lab.pack.rules.nerve_held_ease=0;
+    let (flee,surrender)=(lab.pack.core.flee,lab.pack.core.surrender);
+    for species in &mut lab.pack.species {species.abilities.retain(|ability|Some(*ability)!=flee&&Some(*ability)!=surrender);}
+    lab.pack.core.flee=None;lab.pack.core.surrender=None;
+    let stress=lab.pack.core.stress.unwrap();let mut who=human(&lab,0,0);who.doctrine=doctrine(&lab,"idle");who.start_gauges=vec![(stress,100)];
+    who.nerve=Some(NerveSetup {armed:0,strain_share:1000,reprieve_ticks:0,reprieve_remaining:0,levels:vec![NerveLevel {level:5,threshold:100,rearm_below:80,hold_permille:0,entries:vec![NerveEntry {entry:7,mark:8,weight:1,held:false,effect:NerveEffect::Drop}]}]});
+    let mut opponent=human(&lab,1,1);opponent.doctrine=doctrine(&lab,"idle");
+    let mut fight=setup(vec![who,opponent],3);fight.limits.max_ticks=120;
+    fight.script=vec![ScriptStep {when:ScriptWhen::At(70),action:ScriptAction::Effect(ActorId(0),Effect::Ease {amount:20,who:Who::Target})},ScriptStep {when:ScriptWhen::At(71),action:ScriptAction::Effect(ActorId(0),Effect::Strain {amount:20,who:Who::Target})},ScriptStep {when:ScriptWhen::At(90),action:ScriptAction::Effect(ActorId(0),Effect::Ease {amount:21,who:Who::Target})},ScriptStep {when:ScriptWhen::At(91),action:ScriptAction::Effect(ActorId(0),Effect::Strain {amount:21,who:Who::Target})}];
+    let mut battle=Battle::new(&lab.pack,&fight,Recorder::Log);assert_eq!(battle.state().actors[0].morale,MoraleState::Broken);
+    let outcome=loop {match battle.advance() {Step::Done(outcome)=>break *outcome,Step::Need(request)=>{if request.view.now<70 {assert_eq!(battle.state().actors[0].morale,MoraleState::Broken);}let mut wait=Single {want:lab.pack.core.wait,wait:lab.pack.core.wait};use a2_battle::Decider;battle.submit(request.actor,wait.choose(&request.view)).unwrap();}}};
+    assert_eq!(outcome.nerve_tests.len(),1);assert_eq!(outcome.nerve_tests[0].tick,91);
+}
+
+#[test]
+fn nerve_holding_is_a_witnessed_deed_that_eases_a_companion_and_grants_reprieve() {
+    use a2_battle::{ActorId,NerveSetup,NerveLevel,NerveEntry,NerveEffect,ScriptStep,ScriptWhen,ScriptAction,EventKind};use a2_battle::pack::{Effect,Who};
+    let lab=lab();let stress=lab.pack.core.stress.unwrap();let mut who=human(&lab,0,0);let mut companion=human(&lab,1,0);let mut opponent=human(&lab,2,1);
+    for person in [&mut who,&mut companion,&mut opponent] {person.doctrine=doctrine(&lab,"idle");}
+    companion.start_gauges=vec![(stress,20)];who.nerve=Some(NerveSetup {armed:1,strain_share:1000,reprieve_ticks:100,reprieve_remaining:0,levels:vec![NerveLevel {level:1,threshold:10,rearm_below:10,hold_permille:1000,entries:vec![NerveEntry {entry:7,mark:8,weight:1,held:true,effect:NerveEffect::Hold}]}]});
+    let mut fight=setup(vec![who,companion,opponent],4);fight.limits.max_ticks=30;fight.script=vec![ScriptStep {when:ScriptWhen::At(0),action:ScriptAction::Effect(ActorId(0),Effect::Strain {amount:20,who:Who::Target})}];
+    let outcome=a2_battle::resolve(&lab.pack,&fight,&mut a2_battle::Doctrine::new(&lab.pack),Recorder::Full);
+    assert_eq!(outcome.nerve_tests.len(),1);assert!(outcome.nerve_tests[0].held);
+    assert!(outcome.log.events.iter().any(|event|matches!(event.kind,EventKind::Deed {kind:a2_battle::tempo::Deed::Held,..})));
+    assert!(outcome.stress.iter().any(|change|change.actor==ActorId(1)&&change.delta==-lab.pack.rules.nerve_held_ease));
+    assert!(outcome.carryover.iter().find(|carry|carry.actor==ActorId(0)).unwrap().nerve_reprieve_ticks>0);
+}
+
+#[test]
+fn nerve_equal_personal_thresholds_test_every_armed_level_on_one_gain() {
+    use a2_battle::{ActorId,NerveSetup,NerveLevel,NerveEntry,NerveEffect,ScriptStep,ScriptWhen,ScriptAction};use a2_battle::pack::{Effect,Who};
+    let lab=lab();let mut who=human(&lab,0,0);who.doctrine=doctrine(&lab,"idle");
+    who.nerve=Some(NerveSetup {armed:3,strain_share:1000,reprieve_ticks:100,reprieve_remaining:0,levels:(1..=2).map(|level|NerveLevel {level,threshold:10,rearm_below:10,hold_permille:0,entries:vec![NerveEntry {entry:u16::from(level),mark:u16::from(level),weight:1,held:false,effect:NerveEffect::Freeze {ticks:20}}]}).collect()});
+    let mut opponent=human(&lab,1,1);opponent.doctrine=doctrine(&lab,"idle");let mut fight=setup(vec![who,opponent],8);fight.limits.max_ticks=25;fight.script=vec![ScriptStep {when:ScriptWhen::At(0),action:ScriptAction::Effect(ActorId(0),Effect::Strain {amount:10,who:Who::Target})}];
+    let outcome=a2_battle::resolve(&lab.pack,&fight,&mut a2_battle::Doctrine::new(&lab.pack),Recorder::Off);
+    assert_eq!(outcome.nerve_tests.iter().map(|test|test.level).collect::<Vec<_>>(),[1,2]);
+}
+
+#[test]
+fn inspired_resolve_enters_heartened_at_a_rounded_threshold_without_an_attack_modifier() {
+    use a2_battle::{Battle,MoraleState};
+    let mut lab=lab();let morale=lab.pack.core.morale.unwrap();let resolve=lab.pack.core.resolve.unwrap();
+    lab.pack.stats[resolve.index()].base=47;lab.pack.stats[resolve.index()].terms.clear();
+    let mut fight=setup(vec![human(&lab,0,0),human(&lab,1,1)],9);let plain=Battle::new(&lab.pack,&fight,Recorder::Log);
+    fight.combatants[0].start_statuses.push((lab.pack.core.inspired_resolve.unwrap(),1));
+    let inspired=Battle::new(&lab.pack,&fight,Recorder::Log);let actor=&inspired.state().actors[0];let gauge=actor.gauges[morale.index()];
+    assert_eq!(gauge.cur,i32::try_from(a2_base::fixed::ceil_div(i64::from(gauge.max)*i64::from(lab.pack.rules.tempo_heartened_share),1000)).unwrap());
+    assert_eq!(actor.morale,MoraleState::Heartened);
+    for stat in [lab.pack.core.accuracy,lab.pack.core.power].into_iter().flatten() {assert_eq!(actor.stats[stat.index()],plain.state().actors[0].stats[stat.index()]);}
+    fight.combatants[0].start_shares=vec![(morale,1000)];let high=Battle::new(&lab.pack,&fight,Recorder::Off);
+    assert_eq!(high.state().actors[0].gauges[morale.index()].cur,47);
+}
+
+#[test]
+fn guild_standards_require_same_company_and_shield_neighbours_and_scouts_are_visible() {
+    use a2_battle::{Battle,CompanyId,EventKind};use a2_battle::tempo::{Opening,Approach};
+    let lab=lab();let mut fight=setup(vec![human(&lab,0,0),human(&lab,1,0),human(&lab,2,1)],1);
+    for actor in &mut fight.combatants[..2] {actor.company=Some(CompanyId(4));for name in ["guild-shield-wall","guild-scouts-eyes","guild-iron-discipline"] {actor.start_statuses.push((a2_battle::StatusId(lab.pack.statuses.iter().position(|status|status.name==name).unwrap() as u16),1));}}
+    fight.combatants[0].leader=true;fight.combatants[0].start_shares=vec![(lab.pack.core.morale.unwrap(),0)];
+    fight.opening=Some(Opening {escape:true,ground:vec![],approaches:[Approach::Travelling;2],watch:[20,20],stealth:[0,0],obscurity:0,distance:0,distance_shift:[0,0],warned:vec![]});
+    let together=Battle::new(&lab.pack,&fight,Recorder::Log);let guard=lab.pack.core.guard.unwrap();
+    let morale=together.state().actors[0].gauges[lab.pack.core.morale.unwrap().index()];
+    assert!(a2_battle::num::share(morale.cur,morale.max)>=lab.pack.rules.tempo_cornered_share+lab.pack.rules.threshold_slack);
+    assert!(together.log().events.iter().any(|event|matches!(event.kind,EventKind::Opening {parts,..} if parts[0].watch==20+lab.pack.rules.guild_scouts_watch)));
+    fight.combatants[1].company=Some(CompanyId(5));let separate=Battle::new(&lab.pack,&fight,Recorder::Log);
+    assert!(together.state().actors[1].stats[guard.index()]>separate.state().actors[1].stats[guard.index()]);
+    assert!(separate.log().events.iter().any(|event|matches!(event.kind,EventKind::Opening {parts,..} if parts[0].watch==20)));
+}
+
+#[test]
+fn guild_shield_wall_stops_helping_when_a_member_moves_out_of_the_line() {
+    use a2_battle::{Battle,CompanyId,ActorId,Step,ScriptStep,ScriptWhen,ScriptAction};use a2_battle::pack::{Effect,MoveDir};
+    let lab=lab();let mut fight=setup(vec![human(&lab,0,0),human(&lab,1,0),human(&lab,2,1)],2);fight.arena.bands=5;fight.combatants[0].placement.band=2;fight.combatants[1].placement.band=2;
+    let shield=a2_battle::StatusId(lab.pack.statuses.iter().position(|status|status.name=="guild-shield-wall").unwrap() as u16);
+    for actor in &mut fight.combatants {actor.doctrine=doctrine(&lab,"idle");}
+    for actor in &mut fight.combatants[..2] {actor.company=Some(CompanyId(4));actor.start_statuses.push((shield,1));}
+    fight.script=vec![ScriptStep {when:ScriptWhen::At(1),action:ScriptAction::Effect(ActorId(1),Effect::Move {dir:MoveDir::Away,bands:2,careful:false})}];
+    let mut battle=Battle::new(&lab.pack,&fight,Recorder::Log);let guard=lab.pack.core.guard.unwrap();let before=battle.state().actors[0].stats[guard.index()];
+    assert!(matches!(battle.advance(),Step::Need(_)));assert_eq!(battle.state().actors[1].band,4);
+    assert!(battle.state().actors[0].stats[guard.index()]<before,"leaving the line must remove its guard stage immediately");
 }

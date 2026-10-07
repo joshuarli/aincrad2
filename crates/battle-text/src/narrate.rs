@@ -289,6 +289,15 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let source = self.reading.source;
         let pack = source.pack;
         match *cond {
+            Cond::Tide(band) => features.tide == Some(band),
+            Cond::Turn(turn) => features.turn == turn,
+            Cond::Shape(shape) => crate::tempo::shape(source) == shape,
+            Cond::Lifted(lifted) => features.lifted == Some(lifted),
+            Cond::TraitReaction(reaction) => features.reaction == Some(reaction),
+            Cond::NerveBreak(effect) => features.nerve_break == Some(effect),
+            Cond::Opening(kind) => features.opening == Some(kind),
+            Cond::NerveHeld(held) => features.nerve_held == Some(held),
+            Cond::Timely(timely) => features.timely == Some(timely),
             Cond::Deed(deed) => features.deed==Some(deed),
             Cond::Channel(channel) => features.channel == Some(channel),
             Cond::Family(family) => features.family == Some(family),
@@ -449,6 +458,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 }
                 said
             }
+            Hole::Shape => Marked::from(crate::tempo::shape(source).words()),
             Hole::Degree => {
                 let degree = features.degree?;
                 let (word, concept) = match degree { Degree::Miss => ("miss", Concept::Miss), Degree::Graze => ("graze", Concept::Graze), Degree::Hit => ("hit", Concept::Hit), Degree::Precise => ("precise hit", Concept::Precise) };
@@ -663,6 +673,23 @@ impl<'r, 'a> Narrator<'r, 'a> {
         out.push(sentence);
         let stated = std::mem::take(&mut self.stated);
         self.followups(beat, beat.id, &told, &stated, floor, out);
+        if beat.features.deed.is_some() { self.reaction(beat, out); }
+    }
+
+    /// A single named witness carries the largest change, with ascending IDs settling ties.
+    fn reaction(&mut self, beat: &Beat, out: &mut Vec<Sentence>) {
+        let source = self.reading.source;
+        let Some(morale) = source.pack.core.morale else { return; };
+        let mut changes: Vec<_> = beat.evidence.iter().filter_map(|id| source.log.get(*id)).filter_map(|event| match event.kind {
+            EventKind::GaugeChanged { actor, gauge, from, to } if gauge == morale && from != to && Some(actor) != beat.features.actor && self.named(actor) && !matches!(self.viewpoint, Viewpoint::Participant(who) if who != actor) => Some((event, actor, to-from)), _ => None,
+        }).collect();
+        changes.sort_by_key(|(event, actor, change)| (std::cmp::Reverse(change.abs()), *actor, event.id));
+        let Some((event, actor, change)) = changes.first() else { return; };
+        let traits = &source.dossier.person(*actor).expect("named witness has a dossier").traits;
+        let has = |wanted: &[&str]| traits.iter().any(|trait_name| wanted.contains(&trait_name.as_str()));
+        let reaction = if has(&["bold", "brave", "witty", "warm-hearted"]) { Reaction::Bold } else if has(&["cautious", "timid", "weak-nerve", "rattled-easily"]) { Reaction::Cautious } else { Reaction::Quiet };
+        let features = Features { actor: Some(*actor), reaction: Some(reaction), lifted: Some(*change > 0), ..Features::default() };
+        if let Some((sentence, _)) = self.realize("reaction", &features, beat.lead, Saying { beat: beat.id, evidence: vec![event.id], storylet: None, essential: true }) { out.push(sentence); }
     }
 
     /// One sentence for each consequence of a blow or an action that the wording chosen for
@@ -772,7 +799,9 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let mut sentences = Vec::new();
         match tier {
             Tier::Headline => {
-                if let Some(beat) = reading.beats.iter().find(|beat| beat.key == "battle-ended") { self.beat_sentences(beat, i32::MAX, &mut sentences); sentences.truncate(1); }
+                if let Some(beat) = reading.beats.iter().find(|beat| beat.key == "battle-ended") {
+                    if let Some((sentence, _)) = self.realize("fight-shape", &beat.features, beat.lead, Saying { beat: beat.id, evidence: beat.evidence.clone(), storylet: None, essential: true }) { sentences.push(sentence); }
+                }
             }
             Tier::Full => {
                 let mut run: Vec<u32> = Vec::new();
@@ -782,7 +811,16 @@ impl<'r, 'a> Narrator<'r, 'a> {
                         if first == beat.id { self.flush_run(&mut run, &mut sentences); self.sweep_sentences(beat, text.line_threshold, &mut sentences); }
                         continue;
                     }
-                    if beat.significance >= text.line_threshold {
+                    let exchange = beat.storylet.is_none() && beat.key == "attack-resolved" && !beat.features.turn && !beat.features.finisher && beat.features.wound.is_none() && beat.features.left.is_empty();
+                    if exchange && beat.features.tide == Some(a2_battle::tempo::TideBand::Even) {
+                        if run.last().is_some_and(|last| {
+                            let previous=&reading.beats[*last as usize];
+                            previous.features.actor!=beat.features.actor || previous.features.target!=beat.features.target
+                        }) { self.flush_run(&mut run,&mut sentences); }
+                        run.push(beat.id);
+                        continue;
+                    }
+                    if beat.significance >= text.line_threshold || (exchange && matches!(beat.features.tide, Some(a2_battle::tempo::TideBand::Surging | a2_battle::tempo::TideBand::Routed))) {
                         self.flush_run(&mut run, &mut sentences);
                         if beat.key == "battle-ended" { self.recall(beat, false, &mut sentences); }
                         self.beat_sentences(beat, text.line_threshold, &mut sentences);
@@ -795,8 +833,9 @@ impl<'r, 'a> Narrator<'r, 'a> {
             }
             Tier::Summary => {
                 let full = Narrator::new(reading, self.viewpoint).narrate(Tier::Full).sentences.len();
-                // A summary is at most two fifths of the play-by-play, and never longer than its limit.
-                let budget = (full * 2 / 5).clamp(1, usize::from(text.summary_limit.max(1)));
+                // The opening and ending frame one sentence per reversal, within the authored limit.
+                let frames=usize::from(reading.beats.iter().any(|beat|matches!(beat.key,"opening" | "battle-started")))+usize::from(reading.beats.iter().any(|beat|beat.key=="battle-ended"));
+                let budget = (frames + crate::tempo::turns(reading.source)).min(full).clamp(1, usize::from(text.summary_limit.max(1)));
                 // What no summary may leave out: every death, severing, rout and rescue.
                 let grave = |beat: &Beat| beat.storylet.is_none() && beat.evidence.iter().filter_map(|id| reading.source.log.get(*id)).any(|event| matches!(event.kind, EventKind::Died { .. } | EventKind::PartSevered { .. } | EventKind::Routed { .. } | EventKind::Stabilized { .. }));
                 let ending = reading.beats.iter().find(|beat| beat.key == "battle-ended").map(|beat| beat.id);

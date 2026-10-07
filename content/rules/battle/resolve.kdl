@@ -1,0 +1,4 @@
+pack "battle"
+
+// Inspiration puts heart into the opening; its effect is spent with this fight.
+status "inspired-resolve" tags="inspired-resolve" mirrors-condition="inspired-resolve"

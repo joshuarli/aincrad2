@@ -161,7 +161,7 @@ impl BossBridge {
                 let equipment = species.loadout.iter().map(|&equipment| { let def = &pack.equipment[equipment.index()]; Equipped { slot: def.slot, equipment, integrity: def.integrity, quality: 1000, provenance: 0 } }).collect();
                 steps.push(ScriptStep { when: when(), action: ScriptAction::Spawn(Box::new(CombatantSetup {
                     id: ActorId(arriving), side, species: sentinel, body: species.body, attributes: Vec::new(), build: Default::default(), equipment, consumables: Vec::new(), qualities: Vec::new(), injuries: Vec::new(),
-                    start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), knowledge: Vec::new(), doctrine: species.doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
+                    start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), company: None, bonds: Vec::new(), nerve: None, knowledge: Vec::new(), doctrine: species.doctrine, placement: Default::default(), leader: false, retreat_below: 0, potion_below: 0,
                 })) });
                 arriving += 1;
             }
@@ -186,6 +186,27 @@ pub struct RetainWeights {
 /// margin ladder or the rate band without an engine change.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct Rules {
+    pub guild_scouts_watch:i32,
+    pub guild_cover_share:i32,
+    pub guild_rescue_upkeeps:u16,
+    pub guild_discipline_strain_share:i32,
+    pub guild_abandon_strain:i32,
+    pub tempo_bond_share: i32,
+    pub tempo_switch_delay: u32,
+    pub tempo_switch_history_ticks: u32,
+    pub tempo_switch_history_cap: u32,
+    pub nerve_ticks_per_minute: u32,
+    pub nerve_freeze_ticks: u32,
+    pub nerve_berserk_ticks: u32,
+    pub nerve_deed_ease: i32,
+    pub nerve_held_ease: i32,
+    pub nerve_pressed_strain: i32,
+    pub nerve_routed_strain: i32,
+    pub nerve_terrible_strain: i32,
+    pub nerve_win_ease_share: i32,
+    pub nerve_comeback_ease_share: i32,
+    pub nerve_dreadful_strain: i32,
+    pub nerve_dreadful_unknown_share: i32,
     pub tempo_heartened_retreat_share:i32,
     pub tempo_first_ticks: i32,
     pub tempo_experience_delay: i32,
@@ -350,6 +371,9 @@ pub struct Rules {
 /// subsystem off when absent, so a tiny pack needs only vitality and a rate.
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct Core {
+    pub guild_standards:[Option<TagId>;8],
+    pub dreadful:Option<TagId>,
+    pub inspired_resolve:Option<StatusId>,
     pub experience:Option<AttributeId>,
     /// Narrow, soft, broken, dim, and high ground as environment-state IDs.
     pub ground:[Option<u8>;5],
@@ -808,6 +832,10 @@ pub enum Leave {
 /// The closed effect vocabulary. Abilities, statuses, items and scripts are all lists of these.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum Effect {
+    Strain { amount: i32, who: Who },
+    Ease { amount: i32, who: Who },
+    Switch,
+    Cover { ticks: u32 },
     Damage(DamageSpec),
     /// Restores (positive) or drains (negative) a gauge; `share` reads the amount as permille of maximum.
     Gauge { gauge: GaugeId, amount: Quantity, share: bool, who: Who },

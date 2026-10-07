@@ -1184,7 +1184,7 @@ pub(crate) mod tests {
     #[test]
     fn an_unbound_severed_part_kills_in_the_stated_time_and_a_bound_one_does_not() {
         let whole=i32::from(battle_pack().gauges[battle_pack().core.blood.unwrap().index()].max_base);
-        let carry=|blood:i32|Carryover {actor:a2_battle::ActorId(0),vitality:10,vitality_max:100,vitality_start:100,blood,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:Vec::new(),proficiency:Vec::new(),alive:true,status:a2_battle::LifeState::Active,statuses:Vec::new(),kills:0};
+        let carry=|blood:i32|Carryover {nerve_armed:0,nerve_reprieve_ticks:0,actor:a2_battle::ActorId(0),vitality:10,vitality_max:100,vitality_start:100,blood,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:Vec::new(),proficiency:Vec::new(),alive:true,status:a2_battle::LifeState::Active,statuses:Vec::new(),kills:0};
         let bleeding=|world:&World,id:PlayerId|world.bleeding_out(&world.players[id.index()]);
         // An arm cut off and nobody to bind it: three hours with all their blood, and dead at the end of them.
         let mut world=clinic(2);
@@ -1269,7 +1269,7 @@ pub(crate) mod tests {
     #[test]
     fn a_company_whose_leader_bleeds_out_as_they_set_off_still_arrives() {
         let whole=i32::from(battle_pack().gauges[battle_pack().core.blood.unwrap().index()].max_base);
-        let carry=Carryover {actor:a2_battle::ActorId(0),vitality:10,vitality_max:100,vitality_start:100,blood:whole,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:Vec::new(),proficiency:Vec::new(),alive:true,status:a2_battle::LifeState::Active,statuses:Vec::new(),kills:0};
+        let carry=Carryover {nerve_armed:0,nerve_reprieve_ticks:0,actor:a2_battle::ActorId(0),vitality:10,vitality_max:100,vitality_start:100,blood:whole,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:Vec::new(),proficiency:Vec::new(),alive:true,status:a2_battle::LifeState::Active,statuses:Vec::new(),kills:0};
         let mut world=clinic(2);
         {let content=std::sync::Arc::make_mut(&mut world.content);
             for name in ["party-formed","travel","travel-arrived"] {if !content.chronicle_kinds.iter().any(|kind|kind.name==name) {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}}

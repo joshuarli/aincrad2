@@ -29,6 +29,9 @@ pub mod state;
 pub mod stats;
 pub mod statuses;
 pub mod tempo;
+mod nerve;
+mod teamwork;
+mod guild;
 
 pub use decide::{ActionIntent, ChoiceRequest, Decider, Deciders, Doctrine, LegalityReason, Reject, Step, TargetSpec};
 pub use engine::{Battle, resolve};

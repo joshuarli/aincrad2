@@ -18,6 +18,15 @@ impl Ctx<'_> {
             }
             body.push_str("</ol>");
         }
+        let nerve=self.biographies.nerve(id);
+        if !nerve.is_empty() {
+            body.push_str("<h3>Nerve</h3><ol class=\"story\">");
+            for line in nerve {
+                let days=if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())};
+                write!(body,"<li><span class=\"day\">{days}</span>{}{}{}</li>",self.told(&line.text,&line.mentions),self.why_link(id,line),self.fights(&line.evidence,&mut BTreeSet::new())).expect("string write");
+            }
+            body.push_str("</ol>");
+        }
         body
     }
 }

@@ -109,10 +109,13 @@ pub enum EventKind {
     Deed { actor: ActorId, target: ActorId, kind: crate::tempo::Deed },
     TideChanged { from: i32, to: i32, by: Option<ActorId> },
     SecondWind { actor: ActorId, amount: i32 },
+    NerveTest { actor: ActorId, level: u8, entry: u16, mark: u16, held: bool },
+    Switched { actor: ActorId, partner: ActorId, enemy: ActorId, until: u32, timely: bool },
+    Covered { actor: ActorId, target: ActorId, until: u32 },
 }
 
 /// Number of `EventKind` variants, for tables keyed by kind.
-pub const EVENT_KINDS: usize = 53;
+pub const EVENT_KINDS: usize = 56;
 
 impl EventKind {
     /// Dense index of the variant, in declaration order.
@@ -130,7 +133,7 @@ impl EventKind {
             Reacted { .. } => 34, IntentRejected { .. } => 35, Summoned { .. } => 36, FactLearned { .. } => 37, Left { .. } => 38,
             SideResolved { .. } => 39, ZoneChanged { .. } => 40, TempoGranted { .. } => 41, MercyShown { .. } => 42,
             SurrenderRefused { .. } => 43, Caught { .. } => 44, ItemRecovered { .. } => 45, WeaponWorn { .. } => 46, EnteredHurt { .. } => 47,
-            Opening { .. } => 48, FirstMove { .. } => 49, Deed { .. } => 50, TideChanged { .. } => 51, SecondWind {..}=>52,
+            Opening { .. } => 48, FirstMove { .. } => 49, Deed { .. } => 50, TideChanged { .. } => 51, SecondWind {..}=>52, NerveTest {..}=>53, Switched {..}=>54, Covered {..}=>55,
         }
     }
 
@@ -145,7 +148,7 @@ pub const EVENT_KEYS: [&str; EVENT_KINDS] = [
     "morale-state-changed", "moved", "intercepted", "speech-act", "downed", "stabilized", "died", "fled", "routed",
     "surrendered", "objective-met", "script-event", "trigger-capped", "battle-ended", "engaged", "disengaged",
     "item-used", "treated", "reacted", "intent-rejected", "summoned", "fact-learned", "left", "side-resolved",
-    "zone-changed", "tempo-granted", "mercy-shown", "surrender-refused", "caught", "item-recovered", "weapon-worn", "entered-hurt", "opening", "first-move", "deed", "tide-changed", "second-wind",
+    "zone-changed", "tempo-granted", "mercy-shown", "surrender-refused", "caught", "item-recovered", "weapon-worn", "entered-hurt", "opening", "first-move", "deed", "tide-changed", "second-wind", "nerve-test", "switched", "covered",
 ];
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -180,7 +183,7 @@ pub enum StatPart {
 /// Calculation breakdowns. Each is attached to the event it explains.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum Detail {
-    Nerve { actor: ActorId, deed:crate::tempo::Deed, weight:i32, run_scale:i32, leader_scale:i32, feeling_scale:i32, company_scale:i32, delta:i32 },
+    Nerve { actor: ActorId, deed:crate::tempo::Deed, weight:i32, run_scale:i32, leader_scale:i32, feeling_scale:i32, company_scale:i32, bond_scale:i32, delta:i32 },
     /// A stat value and what made it.
     Stat { actor: ActorId, stat: StatId, value: i32, parts: Vec<StatPart> },
     /// The margin ladder: scores, the named perturbation and the bands it fell between.

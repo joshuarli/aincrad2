@@ -31,8 +31,7 @@ impl World {
     pub(crate) fn nerve_changed(&mut self,id:PlayerId,before:u16,cause:Option<StressCauseId>) {self.nerve_changed_caused(id,before,cause,None);}
     pub(crate) fn nerve_changed_caused(&mut self,id:PlayerId,before:u16,cause:Option<StressCauseId>,event:Option<EventId>) {
         let after=self.players[id.index()].nerve.stress;
-        let mut source_event=None;
-        if after!=before {if !self.content.nerve.levels.is_empty() {source_event=Some(self.record_with_causes(if after>before {Receipt::NerveStrained {who:id,value:i32::from(after),source:cause.expect("increased stress has a source")}} else {Receipt::NerveEased {who:id,value:i32::from(after),source:cause}},self.players[id.index()].body.location,Some(Vec::new()),event.map(|event|vec![a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}]).unwrap_or_default(),None));}self.expedition_nerve(id,before,after);let course=&mut self.players[id.index()].nerve.course;if course.recent.len()==16 {course.recent.remove(0);}course.recent.push(LedgerLine {minute:self.time.0,cause,change:i16::try_from(i32::from(after)-i32::from(before)).expect("stress delta fits"),after});}
+        let source_event=self.nerve_record_change(id,before,cause,event);
         for level in 0..self.content.nerve.levels.len() {let threshold=self.nerve_threshold(id,level);let rearm=self.nerve_threshold(id,level.saturating_sub(1));
             if after<rearm {self.players[id.index()].nerve.course.armed|=1<<level;}
             if before>=threshold||after<threshold {continue;}
@@ -45,31 +44,51 @@ impl World {
         self.trim_beliefs(id);
         self.tuning_nerve_state(id);
     }
+    /// Record an engine-tested change without drawing another crossing test.
+    pub(crate) fn nerve_record_change(&mut self,id:PlayerId,before:u16,cause:Option<StressCauseId>,event:Option<EventId>)->Option<EventId> {
+        let after=self.players[id.index()].nerve.stress;
+        let mut source_event=None;
+        if after!=before {if !self.content.nerve.levels.is_empty() {source_event=Some(self.record_with_causes(if after>before {Receipt::NerveStrained {who:id,value:i32::from(after),source:cause.expect("increased stress has a source")}} else {Receipt::NerveEased {who:id,value:i32::from(after),source:cause}},self.players[id.index()].body.location,Some(Vec::new()),event.map(|event|vec![a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}]).unwrap_or_default(),None));}self.expedition_nerve(id,before,after);let course=&mut self.players[id.index()].nerve.course;if course.recent.len()==16 {course.recent.remove(0);}course.recent.push(LedgerLine {minute:self.time.0,cause,change:i16::try_from(i32::from(after)-i32::from(before)).expect("stress delta fits"),after});}
+        source_event
+    }
     /// Attacks require the same shared violence resolver as ordinary player attacks;
     /// that circumstance is unavailable while the world has no such resolver.
-    fn nerve_eligible(&self,id:PlayerId,row:&NerveEntryDef)->bool {
+    pub(crate) fn nerve_eligible(&self,id:PlayerId,row:&NerveEntryDef)->bool {
         let player=&self.players[id.index()];
         if row.effect==NerveEffect::Fear {let a2_content::TraitAbout::Feared(feared)=&self.content.traits[row.mark.index()].about else {panic!("acquired fear names a fear trait");};let place=self.content.locations[player.body.location.index()].kind;let ground=self.content.ground(player.body.location);let creature=self.content.locations[player.body.location.index()].encounter_table.is_some_and(|table|self.content.encounter_tables[table.index()].groups.iter().any(|group|self.links.monster_fears[group.monster.index()].contains(&row.mark)));let blood=feared.creatures.is_empty()&&feared.places.is_empty()&&feared.ground.is_empty()&&self.players.iter().any(|person|person.is_alive()&&person.body.location==player.body.location&&person.fighting.injuries.iter().any(|injury|injury.severity>=2));if !feared.places.contains(&place)&&!feared.ground.iter().any(|kind|ground.contains(kind))&&!creature&&!blood {return false;}}
         let nearby=self.players.iter().any(|other|other.id!=id&&other.is_alive()&&other.body.location==player.body.location);
         match row.need {NerveNeed::Any=>true,NerveNeed::Company=>nearby,NerveNeed::Warm=>player.relations.iter().any(|tie|tie.affinity.get()>=self.content.leisure.company_from&&self.players[tie.to.index()].is_alive()&&self.players[tie.to.index()].body.location==player.body.location),NerveNeed::Purse=>player.wallet>0,NerveNeed::Tavern=>player.wallet>0&&self.content.town(player.body.location).is_some(),NerveNeed::Exit=>!self.content.locations[player.body.location.index()].safe||self.content.edges.iter().any(|edge|!edge.hidden&&self.edge_open(edge)&&((edge.from==player.body.location&&!self.content.locations[edge.to.index()].safe)||(edge.to==player.body.location&&!self.content.locations[edge.from.index()].safe))),NerveNeed::Owed=>player.standing.commitments.iter().any(|cid|self.standing.commitments[cid.index()].obligations.iter().any(|owed|owed.who==id&&owed.status==crate::state::OStatus::Pending)),NerveNeed::Party=>player.group.is_some()||player.party.is_some()||player.home.dwelling.is_some(),NerveNeed::Skill=>player.proficiency.len()>1,NerveNeed::HardHeart=>false,NerveNeed::Wild=>!self.content.locations[player.body.location.index()].safe}
     }
+    pub(crate) fn nerve_hold_odds(&self,id:PlayerId)->i32 {
+        let rules=&self.content.nerve;
+        i32::from(rules.hold_odds)+self.stat(id,Stat::Fight(FightAttribute::Will),0)*i32::from(rules.resolve_step)-i32::try_from(self.players[id.index()].nerve.course.marks.len()).expect("marks bounded")*i32::from(rules.mark_penalty)
+    }
+    pub(crate) fn nerve_entry_weight(&self,id:PlayerId,row:&NerveEntryDef)->u32 {
+        let lean:i32=row.leans.iter().map(|&(kind,amount)|i32::try_from(mul_div(i64::from(self.players[id.index()].traits.get(&kind).map_or(0,|value|value.get())),i64::from(amount),1000)).expect("lean fits")).sum();
+        u32::try_from((i32::from(row.weight)+lean).max(1)).expect("weight fits")
+    }
     fn nerve_test(&mut self,id:PlayerId,level:usize,cause:StressCauseId,source:Option<EventId>) {
-        let content=self.content.clone();let rules=&content.nerve;
+        let content=self.content.clone();
         let course=&self.players[id.index()].nerve.course;
         let count=u32::from(course.breaks[level])+u32::from(course.holds[level]);
         let key=(u64::from(count)<<8)|level as u64;
-        let odds=i32::from(rules.hold_odds)+self.stat(id,Stat::Fight(FightAttribute::Will),0)*i32::from(rules.resolve_step)-i32::try_from(course.marks.len()).expect("marks bounded")*i32::from(rules.mark_penalty);
+        let odds=self.nerve_hold_odds(id);
         let held=self.chance(DrawKind::NerveHold,id,u64::from(id.0),key,Odds::roll(Permille::new(odds))).happened();
         let eligible:Vec<_>=content.nerve_entries.iter().filter(|row|row.level==level as u8+1&&row.held==held&&self.nerve_eligible(id,row)).collect();
         let fresh=eligible.iter().any(|row|!self.players[id.index()].nerve.leisure.lifestyle.iter().any(|&(kind,_)|kind==row.mark));
         let weighted:Vec<_>=eligible.into_iter().filter(|row|!fresh||!self.players[id.index()].nerve.leisure.lifestyle.iter().any(|&(kind,_)|kind==row.mark)).map(|row|{
-            let lean:i32=row.leans.iter().map(|&(kind,amount)|mul_div(i64::from(self.players[id.index()].traits.get(&kind).map_or(0,|value|value.get())),i64::from(amount),1000) as i32).sum();(row,u32::try_from((i32::from(row.weight)+lean).max(1)).expect("weight fits"))}).collect();
+            (row,self.nerve_entry_weight(id,row))}).collect();
         let total:u32=weighted.iter().map(|(_,weight)|*weight).sum();assert!(total>0,"each level has an eligible nerve outcome");
         let mut rng=self.chance_stream(RngTag::Break,u64::from(id.0),key|1<<63);let roll=rng.range(self,DrawKind::NerveEntry,id,0,total);let mut cumulative=0;
         let row=weighted.iter().find(|(_,weight)|{cumulative+=weight;roll<cumulative}).expect("weighted nerve entry").0;
+        self.nerve_mark_outcome(id,row,cause,source);
+    }
+    /// Apply the permanent result exactly once, whether tested here or during combat.
+    pub(crate) fn nerve_mark_outcome(&mut self,id:PlayerId,row:&NerveEntryDef,cause:StressCauseId,source:Option<EventId>) {
+        let content=self.content.clone();let level=usize::from(row.level-1);let held=row.held;
         let course=&mut self.players[id.index()].nerve.course;
         let counter=if held {&mut course.holds[level]} else {&mut course.breaks[level]};*counter=counter.checked_add(1).expect("nerve test counter exhausted");
-        course.reprieve_until=self.time.plus_minutes(u32::from(rules.reprieve_minutes));
+        course.reprieve_until=self.time.plus_minutes(u32::from(content.nerve.reprieve_minutes));
         let grade=if let Some((_,grade))=self.players[id.index()].nerve.leisure.lifestyle.iter_mut().find(|(kind,_)|*kind==row.mark) {*grade=grade.saturating_add(1).min(3);*grade} else {self.players[id.index()].nerve.leisure.lifestyle.push((row.mark,1));self.players[id.index()].nerve.leisure.lifestyle.sort_by_key(|held|held.0);1};
         if !self.players[id.index()].nerve.course.marks.iter().any(|mark|content.nerve_entries[mark.entry.index()].mark==row.mark&&mark.grade==grade) {self.players[id.index()].nerve.course.marks.push(MarkGrade {entry:row.id,grade,day:self.time.day(),cause});}
         self.trim_beliefs(id);
@@ -245,7 +264,7 @@ mod tests {
     fn cause(world:&World)->StressCauseId {world.cause_named("dungeon").unwrap()}
     fn cross(world:&mut World,amount:i64) {world.strain_by(P,cause(world),amount);}
     fn friendly(world:&mut World) {
-        for (from,to) in [(P,Q),(Q,P)] {world.players[from.index()].relations.push(Relationship {to,familiarity:Permille::ONE,trust:Signed::new(700),affinity:Signed::new(700),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});}
+        for (from,to) in [(P,Q),(Q,P)] {world.players[from.index()].relations.push(Relationship {fights:0,to,familiarity:Permille::ONE,trust:Signed::new(700),affinity:Signed::new(700),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});}
     }
     #[test]
     fn nerve_level_matches_scalar_thresholds_after_each_personal_source_changes() {
@@ -450,7 +469,7 @@ mod tests {
     fn a_wake_is_a_paid_shared_hour_and_eases_every_friend_who_stays() {
         let mut world=world(true);let dead=PlayerId(2);let death=world.record(Receipt::Death {who:dead,cause:DeathCause::Combatant(Combatant::Monster(MonsterId(0))),danger:None,believed_danger:None},world.players[dead.index()].body.location);
         world.players[dead.index()].life=crate::state::Life::Dead {at:world.time,event:death};
-        for id in [P,Q] {world.players[id.index()].relations.push(Relationship {to:dead,familiarity:Permille::ONE,trust:Signed::new(700),affinity:Signed::new(700),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:true,occupation:None});world.players[id.index()].nerve.stress=50;world.players[id.index()].nerve.leisure.mourning_until=7;}
+        for id in [P,Q] {world.players[id.index()].relations.push(Relationship {fights:0,to:dead,familiarity:Permille::ONE,trust:Signed::new(700),affinity:Signed::new(700),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:true,occupation:None});world.players[id.index()].nerve.stress=50;world.players[id.index()].nerve.leisure.mourning_until=7;}
         let before=world.players[P.index()].wallet;let report=world.apply(P,Turn {acts:Vec::new(),action:Action::KeepWake {dead}});assert_eq!(report.action_failure,None);
         world.time=world.time.plus_minutes(60);world.complete_episode(P);
         assert_eq!(world.players[P.index()].wallet,before-u32::from(world.content.nerve.wake_cost));

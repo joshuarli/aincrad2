@@ -66,12 +66,15 @@ impl Battle<'_> {
         let def = &pack.abilities[ability.index()];
         let (me, other) = (&self.st.actors[actor], &self.st.actors[target]);
         if !matches!(other.life, LifeState::Active | LifeState::Downed) { return false; }
+        if def.effects.iter().any(|effect|matches!(effect,Effect::Cover {..}))&&(target==actor||other.life!=LifeState::Downed||me.protecting.is_some_and(|(ward,until)|usize::from(ward)==target&&until>self.st.now)) {return false;}
+        if def.effects.iter().any(|effect|matches!(effect,Effect::Switch))&&(target==actor||other.life!=LifeState::Active||self.helpless(target)||!self.switch_ready(target)||!self.st.actors.iter().any(|enemy|enemy.side!=me.side&&enemy.life==LifeState::Active&&enemy.band==me.band&&enemy.statuses.iter().any(|status|self.pack.statuses[status.status.index()].open&&status.until>self.st.now))) {return false;}
+        if def.target==TargetKind::Ally&&def.effects.iter().all(|effect|matches!(effect,Effect::Ease {..}))&&target==actor {return false;}
         let reach = self.reach(actor, ability, via);
         if me.band.abs_diff(other.band) > reach { return false; }
         if !matches!(def.target_requires, crate::expr::Predicate::True) && !crate::expr::holds(&def.target_requires, &crate::stats::TruthLens { battle: self, who: target, actor }) { return false; }
         match def.target {
             TargetKind::Enemy => {
-                let confused = me.statuses.iter().any(|status| pack.statuses[status.status.index()].bias.contains(&Bias::Confuse));
+                let confused = self.st.now<me.nerve_berserk_until||me.statuses.iter().any(|status| pack.statuses[status.status.index()].bias.contains(&Bias::Confuse));
                 if (other.side == me.side && !confused) || target == actor { return false; }
                 // A body can only be pressed by so many at once: latecomers must wait for room.
                 let melee = reach == 0;
@@ -198,6 +201,7 @@ impl Battle<'_> {
         if band != from {
             self.disengage_all(actor);
             self.st.actors[actor].band = band;
+            self.refresh_company();
             let id = self.st.actors[actor].id;
             let event = self.emit(EventKind::Moved { actor: id, from, to: band, forced: how == Travel::Forced }, Some(cause));
             if let Some(holder) = held { self.engage(holder, actor, event); }

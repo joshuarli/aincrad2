@@ -360,6 +360,7 @@ chronicle "commitment-refused" {
     commitment "promise"
     caused
     decided-by "refuser"
+    second "refused-ground" type="location" optional=#true
 }
 
 chronicle "commitment-withdrawn" {
@@ -795,3 +796,7 @@ chronicle "pushed-on" {
 chronicle "nerve-strained" { significance 0; template "{who}'s stress rose to {value} of 100 at {loc}, from this: {source}."; actor "who"; value "value" type="number"; second "source" type="stress-cause"; caused; }
 
 chronicle "turn-back-asked" { significance 300; template "{who} asked {leader} to turn back at {loc}."; actor "who"; actor "leader"; value "level" type="number"; }
+
+chronicle "fight-collapse" { significance 500; template "{leader}'s company lost a fight after having the upper hand at {loc}."; actor "leader"; actors "companions" max=48; caused; }
+
+chronicle "fight-fought" { significance 0; template "{members} fought at {loc}."; actors "members" max=48; caused; }

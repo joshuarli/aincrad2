@@ -7,6 +7,9 @@ pack "battle"
 doctrine "adventurer" {
     // What hangs at the belt is used for what it treats, when there is a moment for it:
     // each thing has its own rule, and nothing is used on what it does not treat.
+    rule do="watch" target="self" when="awaiting-switch"
+    rule do="tag:skill" target="nearest" when="switch-opening"
+    rule do="tag:basic" target="nearest" when="switch-opening"
     rule do="tag:antidote" target="self" when="cmp(threat-eta, gt, const(12))"
     // Losing blood this fast, nobody waits for a quiet moment: a stump or a deep wound is bound now.
     rule do="tag:bandage" target="self" when="cmp(gauge-share(blood), lt, const(600))"
@@ -22,6 +25,12 @@ doctrine "adventurer" {
     // no finishing a cut before it lands. Only someone who can read it knows to wait.
     rule do="watch" target="self" when="and(cmp(threat-read, ge, const(2)), cmp(threat-eta, le, const(18)), cmp(gauge-share(stamina), ge, const(300)))"
     // With company: a shout when a blow one can time is coming at someone else, if there is a moment for it.
+    rule do="cover" target="nearest"
+    rule do="rally" target="self" when="ally-shaken"
+    rule do="switch" target="highest(gauge-share(stamina))" when="opening(engaged)"
+    rule do="steady" target="highest(gauge(stress))"
+    rule do="call-out" target="self" when="known(signature)"
+    rule do="order" target="lowest(gauge-share(vitality))" when="leads"
     rule do="warning" target="self" when="and(cmp(watched-read, ge, const(2)), cmp(threat-eta, gt, const(10)))"
     rule do="tag:fire-flask" target="nearest" when="and(cmp(count(enemies), ge, const(2)), cmp(count(allies), eq, const(0)))"
     rule do="tag:net" target="nearest"
@@ -60,6 +69,10 @@ species "human" body="humanoid" doctrine="swing" downed=#true tags="humanoid per
     ability "withdraw"
     ability "disengage"
     ability "protect"
+    ability "switch"
+    ability "cover"
+    ability "steady"
+    ability "jest"
     ability "rally"
     ability "taunt"
     ability "warning"

@@ -1025,7 +1025,7 @@ mod tests {
         let mut content=crate::tests::fixture();content.population.count=3;content.names.push("Three".into());content.tuning.relationship_limit=1;
         content.rel_rules[0].affinity=0;content.rel_rules[0].familiarity=0;
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
-        world.players[0].relations=vec![Relationship {to:PlayerId(1),familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::with_capacity(1024),seen:None,dead:false,occupation:None}];
+        world.players[0].relations=vec![Relationship {fights:0,to:PlayerId(1),familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::with_capacity(1024),seen:None,dead:false,occupation:None}];
         let before=state_allocation_bound(&world);
         let (_,report)=audit(||{world.relation_effect(PlayerId(0),PlayerId(2),a2_content::runtime::RelRuleName::Conversation,EventId(0),None);capture(&world);});
         assert_eq!(report.peak_bytes,before);assert!(state_allocation_bound(&world)<before);
@@ -1094,7 +1094,7 @@ mod tests {
     fn relationships_include_memory_backing() {
         let mut world = world();
         let before = state_allocation_bound(&world);
-        world.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(1),affinity:Signed::new(1),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        world.players[0].relations.push(Relationship {fights:0,to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(1),affinity:Signed::new(1),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         let relation = state_allocation_bound(&world);
         assert!(relation > before);
         world.players[0].relations[0].memories.reserve_exact(8);
@@ -1144,8 +1144,8 @@ mod tests {
     fn kept_fights_include_record_setup_and_nested_backing() {
         use a2_battle::{ActorId,Arena,Build,CombatantSetup,Limits,Placement,Setup,SideId};
         let mut world=world();let before=state_allocation_bound(&world);
-        let combatant=CombatantSetup {id:ActorId(0),side:SideId(0),species:a2_battle::SpeciesId(0),body:a2_battle::BodyPlanId(0),attributes:Vec::with_capacity(6),build:Build::default(),
-            equipment:Vec::with_capacity(2),consumables:Vec::new(),qualities:Vec::new(),injuries:Vec::with_capacity(3),start_shares:Vec::with_capacity(2),start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),
+        let combatant=CombatantSetup {company:None,id:ActorId(0),side:SideId(0),species:a2_battle::SpeciesId(0),body:a2_battle::BodyPlanId(0),attributes:Vec::with_capacity(6),build:Build::default(),
+            equipment:Vec::with_capacity(2),consumables:Vec::new(),qualities:Vec::new(),injuries:Vec::with_capacity(3),start_shares:Vec::with_capacity(2),start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),bonds:Vec::new(),nerve:None,
             doctrine:a2_battle::DoctrineId(0),placement:Placement::default(),leader:false,retreat_below:0,potion_below:0};
         let mut combatants=Vec::with_capacity(4);combatants.push(combatant);
         world.fights.push(crate::bridge::FightRecord {id:FightId(0),time:SimTime::ZERO,episode:EpisodeId(0),encounter_index:0,location:LocationId(0),raid:None,expedition:None,boss:None,monster:MonsterId(0),count:1,

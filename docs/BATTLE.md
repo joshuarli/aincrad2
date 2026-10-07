@@ -362,8 +362,11 @@ Effect = Damage(packet) | Heal(vitality) | Treat(bleed|fracture|poison|...)
   friendly witnesses count; downed, absent, surprised and unseen fighters do not.
   Enemy morale loss and the tide use their existing weights.
 - **Stress** persists after the fight and shifts later behavior through five authored
-  levels and keyed world break/hold tables. Tests currently occur when the fight
-  returns to the world; mid-fight tests are planned in [STRESS.md](STRESS.md).
+  levels and keyed break/hold tables. The bridge passes armed levels, odds and opaque
+  fight entries; the engine tests crossings on its own stream and reports them once.
+  Freezing, flight, berserk and dropped weapons happen during the fight. Deeds,
+  rallying, steady words and winning ease stress; explicit strain effects, pressure,
+  dreadful creatures and terrible sights raise it. Recorder choice changes none of it.
 - **Status**: tags, stacking rule (refresh, add, replace, independent, caps), duration,
   modifiers, a periodic effect, and **triggers** (apply, expire, tick, hit taken, hit
   dealt, part lost, kill, ally down, gauge threshold). Immunity and diminishing returns
@@ -828,16 +831,14 @@ and envy rules. Loot and XP remain world-side.
   own supply calibration). The piece keeps its last mender and a count, not a full repair
   history: that is what narration cites ("the spear that pierced the boss was mended by
   ...") and what fits the per-item memory budget.
-- **Stress** carries out of the fight and has one threshold (`stress-shaken`): at or above
-  it a person breaks off fights at one and a half times their chosen retreat threshold,
-  and agents take their rests in bed until it eases. Retreating sooner is deterministic,
-  visible in fights and reversible by rest; refusing to fight at all would idle the
-  frontier. The threshold, how fast stress fades and how much of what a fight adds is
-  kept are a person's own (the stats `steadiness`, `stress-fade` and `stress-gain`):
-  only the rise over what was carried in is scaled, and never past the top of the
-  gauge. Their `mending-rate` scales what bed rest gains and puts a day's difference
-  on or off every tended wound each morning; with nothing on a person that touches
-  these, each is the bridge block's number.
+- **Stress** carries across fights on a 0–100 scale with five authored thresholds,
+  shifted by steadiness. Armed crossings test immediately; relief below the previous
+  rung rearms them. The bridge retains graded marks and the causal strain without
+  retesting. Level III increases a person's chosen retreat share, IV restricts raids,
+  and V remains broken until relieved. Personal `stress-gain` scales positive combat
+  changes before testing, leaving entered stress and relief unscaled. `stress-fade`
+  and comfortable rest ease what remains afterward. Wounds keep their independent
+  `mending-rate` reader.
 - **Reputation and loot rights.** Witnessed rescue, abandonment, cowardice, friendly
   fire and mercy become relationship and reputation updates through rule-level social
   events. A thing of its own that falls in a fight records who did most to win it (a
@@ -1853,3 +1854,17 @@ bridge {
     }
 }
 ```
+
+### Shared actions and tempo narration
+
+A switch is speech, a formation swap and an incoming tempo credit. Its delay is
+shortened by the incoming fighter's own same-side fight count with the caller; the
+first landed blow consumes the opportunity and records success if it still holds.
+Cover keeps intercepting blows aimed at a downed companion during its authored
+window, with the defender cornered while they stand there. Subjective bonds amplify
+companions' deeds and falls and do not touch attack arithmetic.
+
+Narration can condition phrases on tide bands, local turns, fight shapes and reaction
+voices. It classifies the course from the first principal side, gives a lead reversal
+space, and compresses even stretches. Opening and tide-turned anchors and twelve
+new observer patterns have executable positive and near-miss fixtures.

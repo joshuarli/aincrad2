@@ -91,7 +91,7 @@ fn parse_pattern(source: &SourceNode) -> Result<PatternDef> {
                 let text = of.pop().expect("validated");
                 pattern.told.push(ToldDef { of, text });
             }
-            "history" => { validate_string_args(source,node,2,2,&[],false)?; pattern.history.push(HistoryDef { chapter: Chapter::parse(string(node,0).expect("validated")).ok_or_else(||source.error("history speaks in the company, work, consequences or reach chapter"))?, text: string(node,1).expect("validated").to_owned() }); }
+            "history" => { validate_string_args(source,node,2,2,&[],false)?; pattern.history.push(HistoryDef { chapter: Chapter::parse(string(node,0).expect("validated")).ok_or_else(||source.error("history speaks in the company, work, consequences, reach or nerve chapter"))?, text: string(node,1).expect("validated").to_owned() }); }
             other => return Err(source.error(format!("unknown story pattern field `{other}`"))),
         }
     }
@@ -187,7 +187,10 @@ fn tables(content: &Content) -> Vec<TableDef> {
         .map(|location| entity(ChronicleDomain::Location, u32::from(location.id.0))).collect();
     let books = content.items.iter().filter(|item| item.kind == ItemKind::Book && !content.is_retired(item.id))
         .map(|item| entity(ChronicleDomain::ItemKind, u32::from(item.id.0))).collect();
-    vec![TableDef { name: "hidden".into(), values: hidden }, TableDef { name: "book".into(), values: books }]
+    let mut result=vec![TableDef { name: "hidden".into(), values: hidden }, TableDef { name: "book".into(), values: books }];
+    for (name,kind) in [("boss-door",a2_content::LocationKind::Boss),("below",a2_content::LocationKind::Labyrinth)] {result.push(TableDef {name:name.into(),values:content.locations.iter().filter(|place|place.kind==kind).map(|place|entity(ChronicleDomain::Location,u32::from(place.id.0))).collect()});}
+    for (name,effect) in [("ran",a2_content::NerveEffect::Solitary),("drinking",a2_content::NerveEffect::Drink),("never-dungeon",a2_content::NerveEffect::NeverDungeon)] {result.push(TableDef {name:name.into(),values:content.nerve_entries.iter().filter(|entry|if name=="ran" {entry.fight==Some(a2_content::NerveFightEffect::Run)} else {entry.effect==effect}).map(|entry|entity(ChronicleDomain::NerveEntry,u32::from(entry.id.0))).collect()});}
+    result
 }
 
 fn constants(content: &Content) -> Vec<ConstantDef> {
@@ -219,6 +222,8 @@ fn constants(content: &Content) -> Vec<ConstantDef> {
     add!("habit", content.habits);
     add!("feast", content.feast_days);
     add!("storylet", content.storylets);
+    add!("stress-cause",content.stress_causes);
+    add!("nerve-entry",content.nerve_entries);
     result
 }
 
@@ -324,4 +329,15 @@ fn check_fixture(source: &SourceNode, world: &Content, program: &Program) -> Res
         }
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod nerve_tempo_tests {
+    #[test]
+    fn shipped_nerve_tempo_story_fixtures_compile_and_use_the_nerve_chapter() {
+        let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let world=crate::compile(&root).unwrap();let pack=super::compile(&root,&[],&world).unwrap();
+        for name in ["broke-at-the-door","held-where-the-others-ran","drank-to-sleep","never-went-down-again","the-leader-who-pushed-on","the-one-they-confide-in","the-one-who-turns-fights","never-the-same-after-the-rout","fights-better-beside-her","the-leader-they-stopped-following"] {assert!(pack.definition.patterns.iter().any(|pattern|pattern.name==name),"missing {name}");}
+        assert!(pack.definition.patterns.iter().any(|pattern|pattern.history.iter().any(|line|line.chapter==a2_story::Chapter::Nerve)));
+    }
 }

@@ -38,15 +38,22 @@ impl Battle<'_> {
     /// Changes a gauge within its bounds and applies whatever thresholds it crossed.
     /// Returns the change that actually happened.
     pub(crate) fn change_gauge(&mut self, actor: usize, gauge: GaugeId, delta: i32, cause: EventId, announce: bool) -> i32 {
+        if Some(gauge)==self.pack.core.stress&&delta>0&&self.st.now<self.st.actors[actor].nerve_reprieve_until {return 0;}
+        let delta=if Some(gauge)==self.pack.core.stress&&delta>0&&self.discipline(actor) {crate::num::pm(delta,self.pack.rules.guild_discipline_strain_share)} else {delta};
+        let delta=if Some(gauge)==self.pack.core.stress&&delta>0 {crate::num::pm(delta,self.st.actors[actor].nerve.as_ref().map_or(1000,|nerve|nerve.strain_share))} else {delta};
         let delta=if Some(gauge)==self.pack.core.stress&&delta>0&&matches!(self.st.actors[actor].morale,MoraleState::Heartened|MoraleState::Exultant) {crate::num::pm(delta,self.pack.rules.tempo_heartened_stress)} else {delta};
-        let floor=if Some(gauge)==self.pack.core.morale&&self.cornered(actor) {self.cornered_floor(actor)} else {0};
+        let floor=if Some(gauge)==self.pack.core.morale&&(self.cornered(actor)||self.discipline(actor)) {self.cornered_floor(actor)} else {0};
         let state = &mut self.st.actors[actor].gauges[gauge.index()];
         if !state.present || delta == 0 { return 0; }
         let from = state.cur;
         state.cur = (state.cur + delta).clamp(floor, state.max);
         let to = state.cur;
         if to == from { return 0; }
-        if announce || gauge != self.pack.core.vitality { let id = self.st.actors[actor].id; self.emit(EventKind::GaugeChanged { actor: id, gauge, from, to }, Some(cause)); }
+        let changed=if announce || gauge != self.pack.core.vitality { let id = self.st.actors[actor].id; self.emit(EventKind::GaugeChanged { actor: id, gauge, from, to }, Some(cause)) } else {cause};
+        if Some(gauge)==self.pack.core.stress {
+            self.st.stress.push(crate::setup::StressChange {actor:self.st.actors[actor].id,delta:to-from,cause:changed,tick:self.st.now});
+            self.nerve_crossing(actor,from,to,changed);
+        }
         self.gauge_thresholds(actor, gauge, cause);
         if Some(gauge)==self.pack.core.morale {self.nerve_rung(actor,cause);}
         to - from
@@ -58,6 +65,7 @@ impl Battle<'_> {
         let def = &pack.gauges[gauge.index()];
         if def.thresholds.is_empty() || !self.st.actors[actor].gauges[gauge.index()].present { return; }
         for threshold in &def.thresholds {
+            if Some(threshold.status)==pack.core.broken&&self.nerve_at_five(actor) {continue;}
             let state = self.st.actors[actor].gauges[gauge.index()];
             let portion = crate::num::share(state.cur, state.max);
             let slack = pack.rules.threshold_slack;
@@ -125,6 +133,7 @@ impl Battle<'_> {
             }
         }
         if def.no_act || def.open { self.interrupt(actor, by, true, event); }
+        if self.pack.core.guild_standards[0].is_some_and(|tag|def.tags.contains(&tag)) {self.refresh_company();}
         if self.st.actors[actor].mods_dirty { self.refresh(actor); }
         self.fire_status(actor, status, TriggerKind::Applied, by, event, 0);
         true
@@ -151,6 +160,7 @@ impl Battle<'_> {
             let morale = if has(pack.core.broken) { MoraleState::Broken } else if has(pack.core.shaken) { MoraleState::Shaken } else { MoraleState::Steady };
             if morale != fighter.morale { self.st.actors[actor].morale = morale; self.emit(EventKind::MoraleStateChanged { actor: id, state: morale }, Some(event)); }
         }
+        if self.pack.core.guild_standards[0].is_some_and(|tag|def.tags.contains(&tag)) {self.refresh_company();}
         if !def.modifiers.is_empty() { self.st.actors[actor].mods_dirty = true; self.refresh(actor); }
         self.fire_effects(actor, state.by.map(usize::from), def.triggers.iter().filter(|(kind, _)| *kind == TriggerKind::Expired).map(|(_, effects)| effects.as_slice()), event, 0);
     }

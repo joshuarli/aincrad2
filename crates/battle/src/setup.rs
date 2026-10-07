@@ -79,6 +79,7 @@ pub enum Order {
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct CombatantSetup {
+    pub company: Option<CompanyId>,
     pub id: ActorId,
     pub side: SideId,
     pub species: SpeciesId,
@@ -101,6 +102,8 @@ pub struct CombatantSetup {
     /// the bearer's.
     pub start_statuses: Vec<(StatusId, u8)>,
     pub knowledge: Vec<KnowledgeFact>,
+    pub bonds: Vec<Bond>,
+    pub nerve: Option<NerveSetup>,
     pub doctrine: DoctrineId,
     pub placement: Placement,
     /// The side's leader: their fall and their rallying weigh on everyone.
@@ -109,6 +112,38 @@ pub struct CombatantSetup {
     pub retreat_below: i32,
     pub potion_below: i32,
 }
+
+/// One fighter's own attachment and experience beside a companion.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Bond { pub other: ActorId, pub strength: i32, pub fights: u16 }
+
+/// Opaque world table identities accompany only the fight effects the engine reads.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct NerveSetup {
+    pub armed: u8,
+    pub strain_share: i32,
+    pub levels: Vec<NerveLevel>,
+    pub reprieve_ticks: u32,
+    pub reprieve_remaining: u32,
+}
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct NerveLevel {
+    pub level: u8, pub threshold: i32, pub rearm_below: i32,
+    pub hold_permille: u16, pub entries: Vec<NerveEntry>,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct NerveEntry {
+    pub entry: u16, pub mark: u16, pub weight: u32, pub held: bool, pub effect: NerveEffect,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum NerveEffect { Hold, Freeze { ticks: u32 }, Run, Berserk { status: StatusId, ticks: u32 }, Drop }
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct NerveTest {
+    pub actor: ActorId, pub level: u8, pub entry: u16, pub mark: u16,
+    pub held: bool, pub cause: EventId, pub tick: u32,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct StressChange { pub actor: ActorId, pub delta: i32, pub cause: EventId, pub tick: u32 }
 
 /// A spec node a combatant holds and how far they have taken it: 1 up to the node's
 /// authored `levels`. A combatant holds a node at most once.
@@ -240,6 +275,8 @@ pub enum SideResult {
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Carryover {
+    pub nerve_armed: u8,
+    pub nerve_reprieve_ticks: u32,
     pub actor: ActorId,
     pub vitality: i32,
     /// What vitality could have been and what it was on entering, so whoever keeps the
@@ -304,6 +341,8 @@ pub struct Contribution {
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Outcome {
+    pub nerve_tests: Vec<NerveTest>,
+    pub stress: Vec<StressChange>,
     pub tempo: crate::tempo::Tempo,
     pub results: Vec<(SideId, SideResult)>,
     pub duration: u32,

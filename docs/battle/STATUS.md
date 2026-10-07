@@ -266,16 +266,11 @@ against a target of 15 to 30; permanent injuries (2.0) are inside 2 to 4. Wound 
 and the heavy attacks aimed at limbs in `content/floors/1/` set it, and a change there
 moves the death rates by level band as well.
 
-**Only warnings are shouted.** The `adventurer` doctrine warns a companion of a blow it
-can time. No shipped doctrine calls out, orders or taunts; the test layer and
-`party-voices` exercise them. In three-adventurer fights a call-out left win, death and
-flight rates unchanged but moved vitality lost by +19% against hill wolves and -15%
-against wasps and kobolds, and a listener who then watches the technique once is nearly
-as sure as a veteran, which would spread `monster-technique` through the world far faster
-than fighting does. Orders weigh only in the utility fallback, and every shipped party
-doctrine picks its attacks by rule. To close it, add a `call-out` rule to `adventurer` and
-recalibrate with a world batch; give leaders an `order` rule once a party doctrine weighs
-orders in its attack rules.
+**Party voices are shipped.** Adventurers warn, rally, steady, call switches and
+cover the fallen. A read technique can be called out at rumour confidence; it does
+not teach a sighting's certainty. Leaders can issue orders. Wolves howl to strain a
+party and sentinels bark to steady kobolds. Earlier three-adventurer call-out
+measurements remain historical calibration data; no new balance rates are claimed.
 
 **Feints and conditioning have no use in a Floor 1 world.** The `feint` ability is in the
 rules and the swords, and `duel-feint` and `duel-conditioning` exercise both, but no
@@ -342,3 +337,14 @@ identical company with a living leader. Across seeds 1..2000, those rates are 10
 and 0.3%, passing the unchanged 60% minimum and 25 percentage point gap. The former
 tick 70 intervention could be skipped after an early win, or meet recruits whose
 witnessed victories had already buffered the morale loss.
+
+## Tempo and nerve waves two and three
+
+Bonds, retained same-side fight history, switches and persistent cover are built.
+Combat strain and relief are logged with armed crossing tests and their real
+freezing, flight, berserk or disarm effects. Outcome ledgers and tests agree with
+recording disabled. The bridge saves marks without retesting. Fight sheets draw
+entering/after stress and per-step chips, and telling reads tide, reversals,
+reactions and seven shapes. The switch-history matrix and focused positive/near-miss
+storylet fixtures provide the local checks; integrated world calibration remains
+pending.

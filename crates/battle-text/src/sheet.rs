@@ -241,7 +241,7 @@ fn chips(reading:&Reading<'_>,sentence:&Sentence,viewpoint:Viewpoint,links:&dyn 
     let mut out=String::new();
     for (event,actor,gauge,from,to) in changes.iter().take(3) {
         let name=naming::term(source,TermKind::Gauge,u16::from(gauge.0),&source.pack.gauges[gauge.index()].name);
-        write!(out,"<span class=\"gauge-chip\" data-cause=\"{}\">{}: {} {:+}</span>",event.cause.map_or(String::new(),|id|id.0.to_string()),name_of(source,*actor,links),links.link(Mention::Gauge(*gauge),&name),to-from).expect("string write");
+        write!(out,"<span class=\"gauge-chip\" data-stress=\"{}\" data-cause=\"{}\">{}: {} {:+}</span>",Some(*gauge)==source.pack.core.stress,event.cause.map_or(String::new(),|id|id.0.to_string()),name_of(source,*actor,links),links.link(Mention::Gauge(*gauge),&name),to-from).expect("string write");
     }
     if changes.len()>3 {write!(out,"<span class=\"more-changes\">+{} more changes</span>",changes.len()-3).expect("string write");}
     // The tide is worth a chip only when it leaves one band for another; movement within a band reads as no change.
@@ -278,6 +278,8 @@ fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, tick_ga
         _ => "turn",
     };
     let beside = chips(reading,sentence,viewpoint,links);
+    let turn = reading.beats[sentence.beat as usize].features.turn;
+    let spacing = if turn { format!("{spacing} data-tide-turn=\"true\"") } else { spacing };
     // The sentence ends its own block. What changed beside it follows the block and does not trail the sentence.
     let line = format!("<span class=\"line\">{}</span>", sentence.html(&Figures { links, amounts: &accounts.damage_values, counted: true }));
     let after = if beside.is_empty() { String::new() } else { format!("<div class=\"step-ledger\">{beside}</div>") };
@@ -319,19 +321,34 @@ fn ledger(reading: &Reading<'_>, viewpoint:Viewpoint, links: &dyn Links) -> Stri
         out.push_str("<ul class=\"nerve-course\">");
         for fighter in &opened.state().actors {
             if !fighter.gauges[morale.index()].present||matches!(viewpoint,Viewpoint::Participant(who) if who!=fighter.id) {continue;}
-            let start=fighter.gauges[morale.index()].cur;
-            let mut last=start;let mut lowest=start;let mut stress=0;
-            for event in &source.log.events {if let EventKind::GaugeChanged {actor,gauge,from,to}=event.kind&&actor==fighter.id {if gauge==morale {last=to;lowest=lowest.min(to);}if Some(gauge)==source.pack.core.stress {stress+=to-from;}}}
+            let entering=|gauge|source.log.events.iter().find_map(|event|match event.kind {EventKind::GaugeChanged {actor,gauge:changed,from,..} if actor==fighter.id && changed==gauge=>Some(from),_=>None}).unwrap_or(fighter.gauges[gauge.index()].cur);
+            let start=entering(morale);
+            let mut last=start;let mut lowest=start;let stress_start=source.pack.core.stress.map_or(0,entering);let mut stress_end=stress_start;
+            for event in &source.log.events {if let EventKind::GaugeChanged {actor,gauge,to,..}=event.kind&&actor==fighter.id {if gauge==morale {last=to;lowest=lowest.min(to);}if Some(gauge)==source.pack.core.stress {stress_end=to;}}}
             let share=a2_battle::num::share(last,fighter.gauges[morale.index()].max);
             let threshold=|status:Option<StatusId>|source.pack.gauges[morale.index()].thresholds.iter().find(|t|Some(t.status)==status).map_or(0,|t|t.share);
             let rung=if share<threshold(source.pack.core.broken) {0} else if share<threshold(source.pack.core.shaken) {1} else if share<source.pack.rules.tempo_heartened_share {2} else if share<source.pack.rules.tempo_exultant_share {3} else {4};
             write!(out,"<li>{}: <span class=\"nerve-pips\" aria-label=\"nerve: start {start}, lowest {lowest}, end {last}\">",name_of(source,fighter.id,links)).expect("string write");
             for (index,label) in ["broken","shaken","steady","heartened","exultant"].iter().enumerate() {write!(out,"<span class=\"nerve-pip\" data-active=\"{}\" title=\"{label}\">{}</span>",index==rung,if index==rung {"●"} else {"○"}).expect("string write");}
-            write!(out,"</span> nerve {start} → {last}, lowest {lowest}; stress {stress:+}.</li>").expect("string write");
+            write!(out,"</span> nerve {start} → {last}, lowest {lowest}; stress {} → {} ({:+}). {} {}</li>",stress_start,stress_end,stress_end-stress_start,stress_bar(source,fighter.id,stress_start,"entering"),stress_bar(source,fighter.id,stress_end,"after")).expect("string write");
         }
         out.push_str("</ul>");
     }
     out.push_str("</section>");out
+}
+
+/// The same five outlined segments show stress on entering and leaving a fight.
+fn stress_bar(source: Source<'_>, actor: ActorId, value: i32, moment: &str) -> String {
+    let levels = source.entrant(actor).and_then(|combatant| combatant.nerve.as_ref()).map(|nerve| nerve.levels.as_slice()).unwrap_or(&[]);
+    let level = levels.iter().filter(|level| value >= level.threshold).map(|level| level.level).max().unwrap_or(0);
+    let share = value.clamp(0, 100);
+    let mut out = format!("<svg class=\"stress-bar\" data-level=\"{level}\" viewBox=\"0 0 100 12\" role=\"img\" aria-label=\"Stress {moment}: {value}\">");
+    for index in 0..5 {
+        let fill = (share-index*20).clamp(0,20);
+        let grey = 200-index*50;
+        write!(out,"<rect x=\"{}\" y=\"1\" width=\"{fill}\" height=\"10\" fill=\"rgb({grey},{grey},{grey})\"/><rect x=\"{}\" y=\"1\" width=\"20\" height=\"10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.5\"/>",index*20,index*20).expect("string write");
+    }
+    out.push_str("</svg>"); out
 }
 
 fn render_sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, calc_links: &dyn Links) -> String {

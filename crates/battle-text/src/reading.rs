@@ -35,6 +35,14 @@ pub enum Viewpoint {
 #[derive(Clone, Debug, Default)]
 pub struct Features {
     pub deed: Option<a2_battle::tempo::Deed>,
+    pub tide: Option<a2_battle::tempo::TideBand>,
+    pub turn: bool,
+    pub reaction: Option<crate::pack::Reaction>,
+    pub lifted: Option<bool>,
+    pub nerve_held: Option<bool>,
+    pub nerve_break: Option<crate::pack::NerveBreak>,
+    pub opening: Option<crate::pack::OpeningKind>,
+    pub timely: Option<bool>,
     pub actor: Option<ActorId>,
     pub target: Option<ActorId>,
     pub other: Option<ActorId>,
@@ -178,7 +186,7 @@ fn weapon_family(pack: &BattlePack, equipment: EquipmentId) -> Option<FamilyId> 
 
 /// Event kinds that open a beat of their own rather than joining the beat that caused them.
 fn opens(kind: &EventKind) -> bool {
-    matches!(kind, EventKind::SecondWind {..} | EventKind::Deed {..} | EventKind::BattleStarted | EventKind::ActionStarted { .. } | EventKind::ActionResolved { .. } | EventKind::AttackResolved { .. } | EventKind::ScriptEvent { .. }
+    matches!(kind, EventKind::NerveTest {..} | EventKind::Switched {..} | EventKind::Covered {..} | EventKind::Opening {..} | EventKind::SecondWind {..} | EventKind::Deed {..} | EventKind::BattleStarted | EventKind::ActionStarted { .. } | EventKind::ActionResolved { .. } | EventKind::AttackResolved { .. } | EventKind::ScriptEvent { .. }
         | EventKind::BattleEnded { .. } | EventKind::SideResolved { .. } | EventKind::ObjectiveMet { .. })
 }
 
@@ -387,10 +395,33 @@ impl<'a> Reading<'a> {
                 }
                 EventKind::ObjectiveMet { side } => features.side = Some(side),
                 EventKind::ItemUsed { actor, item } => { features.actor = Some(actor); features.consumable = Some(item); }
+                EventKind::Switched {actor,partner,enemy,timely,..} => {features.actor=Some(actor);features.target=Some(partner);features.other=Some(enemy);features.timely=Some(timely);}
+                EventKind::Covered {actor,target,..} => {features.actor=Some(actor);features.target=Some(target);}
+                EventKind::NerveTest {actor,held,entry,level,..} => {
+                    features.actor=Some(actor);features.nerve_held=Some(held);
+                    features.nerve_break=if held {Some(crate::pack::NerveBreak::Hold)} else {source.entrant(actor).and_then(|entrant|entrant.nerve.as_ref()).and_then(|nerve|nerve.levels.iter().find(|row|row.level==level)).and_then(|level|level.entries.iter().find(|row|row.entry==entry)).map(|row|match row.effect {a2_battle::setup::NerveEffect::Hold=>crate::pack::NerveBreak::Hold,a2_battle::setup::NerveEffect::Freeze {..}=>crate::pack::NerveBreak::Freeze,a2_battle::setup::NerveEffect::Run=>crate::pack::NerveBreak::Run,a2_battle::setup::NerveEffect::Berserk {..}=>crate::pack::NerveBreak::Berserk,a2_battle::setup::NerveEffect::Drop=>crate::pack::NerveBreak::Drop})};
+                }
                 EventKind::Deed {actor,target,kind} => {features.actor=Some(actor);features.target=Some(target);features.deed=Some(kind);}
                 EventKind::SecondWind {actor,..} | EventKind::FirstMove {actor,..} => features.actor=Some(actor),
                 EventKind::TideChanged {by,..} => features.actor=by,
-                EventKind::Opening {..} | EventKind::BattleStarted | EventKind::BattleEnded { .. } | EventKind::ZoneChanged { .. } => {}
+                EventKind::Opening {kind,..} => features.opening=Some(match kind {a2_battle::tempo::Meeting::Meeting=>crate::pack::OpeningKind::Meeting,a2_battle::tempo::Meeting::Drop(_)=>crate::pack::OpeningKind::Drop,a2_battle::tempo::Meeting::Ambush(_)=>crate::pack::OpeningKind::Ambush,a2_battle::tempo::Meeting::Blunder=>crate::pack::OpeningKind::Blunder}),
+                EventKind::BattleStarted | EventKind::BattleEnded { .. } | EventKind::ZoneChanged { .. } => {}
+            }
+        }
+        for beat in &mut beats {
+            beat.features.tide = Some(crate::tempo::band(source, beat.features.actor, beat.root));
+            beat.features.turn = beat.evidence.iter().filter_map(|id| source.log.get(*id)).any(|event| crate::tempo::turned(source, event));
+        }
+        // A deed owns its witnesses, but the blow that caused its turn also gets room.
+        for event in events.iter().filter(|event|crate::tempo::turned(source,event)) {
+            let mut cause=event.cause;
+            for _ in 0..12 {
+                let Some(index)=cause.and_then(|id|source.index_of(id)) else {break;};
+                if matches!(events[index].kind,EventKind::AttackResolved {..}) {
+                    if let Some(beat)=owner[index] {beats[beat as usize].features.turn=true;}
+                    break;
+                }
+                cause=events[index].cause;
             }
         }
         // Blows struck by one action are one move, however many it reached.

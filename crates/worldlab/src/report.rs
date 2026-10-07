@@ -357,6 +357,10 @@ fn chapters(tab:&Tab,scores:&[i64])->(Vec<Chapter>,&'static str) {
     }
     if !consequences.paragraphs.is_empty(){chapters.push(consequences);}
 
+    let mut nerve=Chapter::new("Nerve");
+    recognised(tab,scores,a2_story::Chapter::Nerve,&mut nerve);
+    if !nerve.paragraphs.is_empty() {chapters.push(nerve);}
+
     let mut frontier=Chapter::new("Exploration");
     let discoveries=tab.events("discovery");
     if let Some(discovery)=discoveries.first() {

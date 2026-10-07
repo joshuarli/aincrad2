@@ -2,6 +2,8 @@
 //! It turns people, monsters and gear into a battle `Setup`, and reads a battle
 //! `Outcome` back as what the fight left on the people who were in it.
 
+mod nerve;
+
 use a2_content::runtime::*;
 use a2_base::ids::*;
 use a2_base::SimTime;
@@ -358,12 +360,12 @@ impl World {
         let mut start_shares=vec![(pack.core.vitality,i32::try_from(mul_div(i64::from(player.body.hp),1000,i64::from(player.body.hp_max))).expect("share fits").max(1))];
         if self.content.nerve.levels.len()==5&&self.nerve_level(id)>=3&&let Some(morale)=pack.core.morale {start_shares.push((morale,i32::from(self.content.nerve.shaken_morale)));}
         if let Some(stamina)=pack.core.stamina {start_shares.push((stamina,1000-pm(i32::from(player.body.fatigue).min(1000),bridge.fatigue_stamina)));}
-        CombatantSetup {id:actor,side:PARTY,species:bridge.player_species,body:species.body,attributes,
+        CombatantSetup {company:player.group.map(|membership|a2_battle::CompanyId(membership.group.0)),id:actor,side:PARTY,species:bridge.player_species,body:species.body,attributes,
             build:Build {nodes:self.held_nodes(id),abilities:player.fighting.build.abilities.clone(),proficiency},equipment,consumables,qualities,
             injuries:player.fighting.injuries.iter().map(|injury|injury.injury(injury.prosthetic.and_then(|item|self.links.prosthetics[self.items[item.index()].kind.index()]))).collect(),start_shares,
             start_gauges:pack.core.stress.map(|stress|(stress,i32::from(player.nerve.stress))).into_iter().collect(),
             start_statuses:player.conditions.iter().filter_map(|held|self.links.conditions[held.kind.index()].map(|status|(status,held.grade))).collect(),
-            knowledge,doctrine:self.fighting_doctrine(id),placement:Placement::default(),leader,
+            knowledge,bonds:Vec::new(),nerve:self.battle_nerve_setup(id),doctrine:self.fighting_doctrine(id),placement:Placement::default(),leader,
             retreat_below:self.retreat_share(id),potion_below:i32::from(player.policy.potion_below.get())}
     }
 
@@ -377,9 +379,9 @@ impl World {
 
     fn monster_combatant(&self,monster:MonsterId,actor:ActorId)->CombatantSetup {
         let pack=&self.battle;let id=self.links.monster(monster);let species=&pack.species[id.index()];
-        CombatantSetup {id:actor,side:MONSTERS,species:id,body:species.body,attributes:Vec::new(),build:Build::default(),
+        CombatantSetup {company:None,id:actor,side:MONSTERS,species:id,body:species.body,attributes:Vec::new(),build:Build::default(),
             equipment:species.loadout.iter().map(|&equipment|{let def=&pack.equipment[equipment.index()];Equipped {slot:def.slot,equipment,integrity:def.integrity,quality:1000,provenance:0}}).collect(),
-            consumables:Vec::new(),qualities:Vec::new(),injuries:Vec::new(),start_shares:Vec::new(),start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),doctrine:species.doctrine,placement:Placement::default(),leader:false,retreat_below:0,potion_below:0}
+            consumables:Vec::new(),qualities:Vec::new(),injuries:Vec::new(),start_shares:Vec::new(),start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),bonds:Vec::new(),nerve:None,doctrine:species.doctrine,placement:Placement::default(),leader:false,retreat_below:0,potion_below:0}
     }
 
     /// The fight for one encounter: the living party in id order, then the monsters, all
@@ -397,6 +399,7 @@ impl World {
     /// The bridge knows why the meeting occurred; the engine receives only its opening.
     pub(crate) fn prepare_opening(&self, setup:&mut Setup, party:&[PlayerId], boss:bool, location:a2_base::ids::LocationId) {
         use a2_battle::tempo::{Approach,Opening,Ground};
+        self.prepare_bonds(setup,party);
         let actor=party.first().map(|id|&self.players[id.index()]);
         let approach=if boss {Approach::Arrayed} else {match actor.and_then(|p|p.activity.as_ref()).map(|a|&a.action) {
             Some(a2_protocol::Action::Hunt {..})=>Approach::Hunting,
@@ -558,6 +561,7 @@ impl World {
         let setup=Setup { opening: None,seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,(1u64<<32)|u64::from(commitment.0),0),limits:LIMITS,arena:Arena {zones:Vec::new(),bands:1},
             sides:vec![SideSetup {id:PARTY,objective:Objective::Rout,orders:Vec::new()},SideSetup {id:MONSTERS,objective:Objective::Rout,orders:Vec::new()}],combatants,script:Vec::new()};
         let outcome=crate::allocation::phase(crate::allocation::Phase::Fight, || a2_battle::resolve(&self.battle,&setup,&mut a2_battle::Doctrine::new(&self.battle),a2_battle::Recorder::Off));
+        self.consume_fight_inspiration(&pair,&setup);
         for (slot,&id) in pair.iter().enumerate() {self.practise_families(id,&outcome.carryover[slot].proficiency);}
         let winner=outcome.results.iter().find(|(_,result)|*result==a2_battle::SideResult::Won).map(|(side,_)|pair[usize::from(side.0)]);
         let id=FightId(self.fight_count);self.fight_count=self.fight_count.checked_add(1).expect("fight count fits");

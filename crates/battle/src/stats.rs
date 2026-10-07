@@ -116,6 +116,7 @@ impl Battle<'_> {
         let fighter = &self.st.actors[actor];
         let mut out = Vec::new();
         for status in &fighter.statuses {
+            if self.pack.core.guild_standards[0].is_some_and(|tag|pack.statuses[status.status.index()].tags.contains(&tag))&&!self.shield_neighbour(actor) {continue;}
             for modifier in &pack.statuses[status.status.index()].modifiers {
                 let amount = if modifier.per_stack { modifier.amount * i32::from(status.stacks) } else { modifier.amount };
                 out.push(Sourced { modifier: *modifier, amount, from: From::Status(status.status) });
@@ -290,7 +291,7 @@ impl Battle<'_> {
 
     /// Cannot avoid, guard or react: under a helpless status, or down.
     pub(crate) fn helpless(&self, actor: usize) -> bool {
-        self.st.actors[actor].life == LifeState::Downed || self.has_flag(actor, |def| def.helpless)
+        self.st.now < self.st.actors[actor].frozen_until || self.st.actors[actor].life == LifeState::Downed || self.has_flag(actor, |def| def.helpless)
     }
 }
 
@@ -334,6 +335,9 @@ pub(crate) fn bleeding(pack: &BattlePack, fighter: &crate::state::Fighter) -> bo
 }
 
 impl Lens for TruthLens<'_, '_> {
+    fn switch_opening(&self)->bool {self.battle.st.actors[self.who].switching.is_some_and(|(_,_,until,timely,_)|timely&&until>self.battle.st.now)}
+    fn awaiting_switch(&self)->bool {self.battle.st.actors[self.who].incoming_switch.is_some_and(|(_,until)|until>=self.battle.st.now)}
+    fn ally_shaken(&self)->bool {self.battle.st.actors.iter().enumerate().any(|(index,other)|index!=self.who&&other.side==self.battle.st.actors[self.who].side&&other.life==LifeState::Active&&matches!(other.morale,crate::record::MoraleState::Shaken|crate::record::MoraleState::Broken))}
     fn stat(&self, stat: StatId) -> i32 { self.battle.st.actors[self.who].stats[stat.index()] }
     fn gauge(&self, gauge: GaugeId) -> (i32, i32) { let state = self.battle.st.actors[self.who].gauges[gauge.index()]; (state.cur, state.max) }
     fn status_stacks(&self, status: StatusId) -> i32 {

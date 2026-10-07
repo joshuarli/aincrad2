@@ -97,6 +97,10 @@ pub enum Predicate {
     Expects(TagId),
     /// The subject leads its side.
     Leads,
+    /// A standing companion visibly has shaken or broken morale.
+    AllyShaken,
+    AwaitingSwitch,
+    SwitchOpening,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -155,6 +159,9 @@ pub trait Lens {
     fn expects(&self, tag: TagId) -> bool;
     fn watched_read(&self) -> i32;
     fn leads(&self) -> bool;
+    fn ally_shaken(&self) -> bool;
+    fn awaiting_switch(&self) -> bool;
+    fn switch_opening(&self) -> bool;
     fn tide(&self) -> i32;
     /// Evaluates a quantity against the acting combatant.
     fn of_actor(&self, quantity: &Quantity) -> i32;
@@ -208,5 +215,8 @@ pub fn holds(p: &Predicate, lens: &dyn Lens) -> bool {
         Predicate::Believes(fact, value) => lens.believes(*fact, *value),
         Predicate::Expects(tag) => lens.expects(*tag),
         Predicate::Leads => lens.leads(),
+        Predicate::AllyShaken => lens.ally_shaken(),
+        Predicate::AwaitingSwitch => lens.awaiting_switch(),
+        Predicate::SwitchOpening => lens.switch_opening(),
     }
 }

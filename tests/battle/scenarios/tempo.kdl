@@ -35,3 +35,22 @@ scenario "tempo-blunder" determinism=#true {
         combatant "wolf" species="hill-wolf" count=2
     }
 }
+
+// Vary only how many fights the incoming companion remembers beside the caller.
+scenario "tempo-switch-history" determinism=#true {
+    seeds 1 20
+    matrix "partner.fights-with:caller" "0" "6"
+    side "party" objective="kill" {
+        combatant "caller" species="human" doctrine="adventurer" level=3 slot=0 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            bond "partner" strength=600 fights=6
+        }
+        combatant "partner" species="human" doctrine="adventurer" level=3 slot=1 {
+            equip weapon="practice-blade" armor="traveling-cloak"
+            bond "caller" strength=600 fights=0
+        }
+    }
+    side "wolves" objective="kill" {
+        combatant "wolf" species="hill-wolf" count=2
+    }
+}

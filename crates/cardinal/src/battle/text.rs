@@ -15,7 +15,7 @@ use crate::source::{SourceNode, write_lock};
 const CATEGORIES: &[&str] = &["verbs", "storylet"];
 const SINGLETONS: &[&str] = &["settings", "weight", "term", "phrase"];
 /// Phrase keys that are not event kinds: moments the composer itself recognizes.
-const COMPOSED_KEYS: &[&str] = &["exchange-run", "toll", "meanwhile", "held", "recall-saved-by", "recall-friend", "recall-maker", "recall-mender", "recall-scarred", "recall-wound", "recall-survivor"];
+const COMPOSED_KEYS: &[&str] = &["fight-shape", "reaction", "exchange-run", "toll", "meanwhile", "held", "recall-saved-by", "recall-friend", "recall-maker", "recall-mender", "recall-scarred", "recall-wound", "recall-survivor"];
 
 fn truth(at: At<'_>, value: &str) -> Result<bool> {
     match value { "true" | "yes" => Ok(true), "false" | "no" => Ok(false), other => Err(at.error(format!("expected true or false, found {other}"))) }
@@ -34,7 +34,16 @@ fn conditions(at: At<'_>, names: &PackNames<'_>, text: &str) -> Result<Vec<Cond>
     for pair in text.split_whitespace() {
         let (key, value) = pair.split_once('=').ok_or_else(|| at.error(format!("condition `{pair}` is not key=value")))?;
         conds.push(match key {
-            "deed" => Cond::Deed(match value {"first-blood"=>a2_battle::tempo::Deed::FirstBlood,"telling-blow"=>a2_battle::tempo::Deed::TellingBlow,"foe-felled"=>a2_battle::tempo::Deed::FoeFelled,"part-broken"=>a2_battle::tempo::Deed::PartBroken,"turned-aside"=>a2_battle::tempo::Deed::TurnedAside,"interrupted"=>a2_battle::tempo::Deed::Interrupted,"rescued"=>a2_battle::tempo::Deed::Rescued,"abandoned"=>a2_battle::tempo::Deed::Abandoned,"expected-phase"=>a2_battle::tempo::Deed::ExpectedPhase,"unknown-phase"=>a2_battle::tempo::Deed::UnknownPhase,"rallied"=>a2_battle::tempo::Deed::Rallied,"taunted"=>a2_battle::tempo::Deed::Taunted,other=>return Err(at.error(format!("unknown deed {other}")))}),
+            "tide" => Cond::Tide(match value { "routed" => a2_battle::tempo::TideBand::Routed, "back-foot" => a2_battle::tempo::TideBand::BackFoot, "even" => a2_battle::tempo::TideBand::Even, "pressing" => a2_battle::tempo::TideBand::Pressing, "surging" => a2_battle::tempo::TideBand::Surging, other => return Err(at.error(format!("unknown tide band {other}"))) }),
+            "turn" => Cond::Turn(truth(at,value)?),
+            "nerve-break" => Cond::NerveBreak(match value {"hold"=>NerveBreak::Hold,"freeze"=>NerveBreak::Freeze,"run"=>NerveBreak::Run,"berserk"=>NerveBreak::Berserk,"drop"=>NerveBreak::Drop,other=>return Err(at.error(format!("unknown fight break {other}")))}),
+            "opening" => Cond::Opening(match value {"meeting"=>OpeningKind::Meeting,"drop"=>OpeningKind::Drop,"ambush"=>OpeningKind::Ambush,"blunder"=>OpeningKind::Blunder,other=>return Err(at.error(format!("unknown opening {other}")))}),
+            "nerve-held" => Cond::NerveHeld(truth(at,value)?),
+            "timely" => Cond::Timely(truth(at,value)?),
+            "lifted" => Cond::Lifted(truth(at,value)?),
+            "reaction" => Cond::TraitReaction(match value { "bold" => Reaction::Bold, "cautious" => Reaction::Cautious, "quiet" => Reaction::Quiet, other => return Err(at.error(format!("unknown reaction {other}"))) }),
+            "shape" => Cond::Shape(match value { "wire-to-wire" => a2_battle_text::tempo::Shape::WireToWire, "comeback" => a2_battle_text::tempo::Shape::Comeback, "collapse" => a2_battle_text::tempo::Shape::Collapse, "see-saw" => a2_battle_text::tempo::Shape::SeeSaw, "grind" => a2_battle_text::tempo::Shape::Grind, "rout" => a2_battle_text::tempo::Shape::Rout, "ambush" => a2_battle_text::tempo::Shape::Ambush, other => return Err(at.error(format!("unknown fight shape {other}"))) }),
+            "deed" => Cond::Deed(match value {"first-blood"=>a2_battle::tempo::Deed::FirstBlood,"telling-blow"=>a2_battle::tempo::Deed::TellingBlow,"foe-felled"=>a2_battle::tempo::Deed::FoeFelled,"part-broken"=>a2_battle::tempo::Deed::PartBroken,"turned-aside"=>a2_battle::tempo::Deed::TurnedAside,"interrupted"=>a2_battle::tempo::Deed::Interrupted,"rescued"=>a2_battle::tempo::Deed::Rescued,"abandoned"=>a2_battle::tempo::Deed::Abandoned,"expected-phase"=>a2_battle::tempo::Deed::ExpectedPhase,"unknown-phase"=>a2_battle::tempo::Deed::UnknownPhase,"rallied"=>a2_battle::tempo::Deed::Rallied,"taunted"=>a2_battle::tempo::Deed::Taunted,"switched"=>a2_battle::tempo::Deed::Switched,"held"=>a2_battle::tempo::Deed::Held,other=>return Err(at.error(format!("unknown deed {other}")))}),
             "channel" => Cond::Channel(a2_battle::ChannelId(names.pack.channels.iter().position(|channel| channel.name == value).ok_or_else(|| at.error(format!("unknown channel {value}")))? as u8)),
             "family" => Cond::Family(names.family(at, value)?),
             "ability-tag" => Cond::AbilityTag(names.tag(at, value)?),
@@ -69,7 +78,7 @@ fn conditions(at: At<'_>, names: &PackNames<'_>, text: &str) -> Result<Vec<Cond>
 }
 
 /// Names a template can never use for a person, because they are holes of their own.
-const HOLES: &[&str] = &["part", "weapon", "item", "consumable", "prosthetic", "armor", "ability", "status", "wound", "verb", "cue", "count", "parties", "winners", "losers", "gauge", "fact", "maker", "mender", "damage", "amount", "channel", "degree", "ward", "states", "reached", "missed", "hurt-parts", "morale", "from", "to"];
+const HOLES: &[&str] = &["part", "weapon", "item", "consumable", "prosthetic", "armor", "ability", "status", "wound", "verb", "cue", "count", "parties", "winners", "losers", "gauge", "fact", "maker", "mender", "damage", "amount", "channel", "degree", "ward", "states", "reached", "missed", "hurt-parts", "morale", "from", "to", "shape"];
 
 /// Compiles one template. `people` are the person holes the key offers: an event kind's
 /// role table, or the roles of the storylets a `present` key realizes.
@@ -90,7 +99,7 @@ fn template(at: At<'_>, key: &str, people: &[(&str, Role)], text: &str) -> Resul
             None => {
                 if form.is_some() { return Err(at.error(format!("`{{{inner}}}`: only people take a form, and `{name}` is not a role of {key}"))); }
                 match name {
-                    "part" => Hole::Part, "weapon" => Hole::Weapon, "item" => Hole::Item, "consumable" => Hole::Consumable, "prosthetic" => Hole::Prosthetic, "armor" => Hole::Armor, "ability" => Hole::Ability, "status" => Hole::Status, "wound" => Hole::Wound,
+                    "shape" => Hole::Shape, "part" => Hole::Part, "weapon" => Hole::Weapon, "item" => Hole::Item, "consumable" => Hole::Consumable, "prosthetic" => Hole::Prosthetic, "armor" => Hole::Armor, "ability" => Hole::Ability, "status" => Hole::Status, "wound" => Hole::Wound,
                     "verb" => Hole::Verb, "cue" => Hole::Cue, "count" => Hole::Count, "parties" => Hole::Parties, "winners" => Hole::Winners, "losers" => Hole::Losers, "gauge" => Hole::Gauge, "fact" => Hole::Fact, "maker" => Hole::Maker, "mender" => Hole::Mender,
                     "damage" => Hole::Damage, "amount" => Hole::Amount, "channel" => Hole::Channel, "degree" => Hole::Degree, "ward" => Hole::Ward, "states" => Hole::States, "reached" => Hole::Reached, "missed" => Hole::Missed, "hurt-parts" => Hole::HurtParts, "morale" => Hole::Morale,
                     "from" => match key { "gauge-changed" => Hole::GaugeFrom, "moved" => Hole::BandFrom, _ => return Err(at.error(format!("`{{{inner}}}` has no meaning for {key}"))) },
@@ -118,12 +127,14 @@ fn event_kind(at: At<'_>, key: &str) -> Result<u8> {
 /// supports and an optional `tagged="<ability tag>"` the event's technique must carry.
 fn pattern(at: At<'_>, names: &PackNames<'_>, property: &str) -> Result<Pattern> {
     let key = at.need_str(property)?;
+    let turned = key == "tide-turned";
+    let key = if turned { "tide-changed" } else { key };
     let kind = event_kind(at, key)?;
     let qualifier = at.prop_str("where").map(|name| {
         let (_, qualifier) = Qualifier::NAMES.iter().find(|(known, _)| *known == name).ok_or_else(|| at.error(format!("unknown qualifier {name}; known: {}", Qualifier::NAMES.map(|(known, _)| known).join(", "))))?;
         if qualifier.kind() != key { return Err(at.error(format!("qualifier {name} applies to {} events, not {key}", qualifier.kind()))); }
         Ok(*qualifier)
-    }).transpose()?;
+    }).transpose()?.or(turned.then_some(Qualifier::Turned));
     let tagged = at.prop_str("tagged").map(|tag| names.tag(at, tag)).transpose()?;
     Ok(Pattern { kind, qualifier, tagged })
 }
@@ -173,12 +184,13 @@ fn storylet<'a>(source: &'a SourceNode, names: &PackNames<'_>) -> Result<Draft<'
             source @ ("event-actor" | "event-target" | "event-other") => return Err(unreachable(format!("{anchor_key} events have no {source}"))),
             "ally-of" => RoleSource::AllyOf(earlier()?),
             "enemy-of" => RoleSource::EnemyOf(earlier()?),
+            "side-with-drop" => RoleSource::OpeningAdvantage,
             side @ ("member-of-winning-side" | "member-of-losing-side") => {
                 // Two roles each drawn from a whole side would pair everyone with everyone.
                 if roles.iter().any(|known| matches!(known.from, RoleSource::WinningSide | RoleSource::LosingSide)) { return Err(unreachable("a second role cast from a whole side would be a cross product; cast it as ally-of or enemy-of an earlier role".to_owned())); }
                 if side == "member-of-winning-side" { RoleSource::WinningSide } else { RoleSource::LosingSide }
             }
-            other => return Err(role.error(format!("unknown role source {other}; known: event-actor, event-target, event-other, ally-of, enemy-of, member-of-winning-side, member-of-losing-side"))),
+            other => return Err(role.error(format!("unknown role source {other}; known: event-actor, event-target, event-other, ally-of, enemy-of, member-of-winning-side, member-of-losing-side, side-with-drop"))),
         };
         if role.prop_str("of").is_some() && !matches!(from, RoleSource::AllyOf(_) | RoleSource::EnemyOf(_)) { return Err(role.error("only ally-of and enemy-of take of=")); }
         roles.push(CastRole { name: name.to_owned(), from });
@@ -194,6 +206,11 @@ fn storylet<'a>(source: &'a SourceNode, names: &PackNames<'_>) -> Result<Draft<'
         let of = |build: fn(u8) -> Require| -> Result<Require> { require.allow(&["of"], &[])?; Ok(build(role_named(require, "of")?)) };
         let pair = |build: fn(u8, u8) -> Require| -> Result<Require> { require.allow(&["a", "b"], &[])?; Ok(build(role_named(require, "a")?, role_named(require, "b")?)) };
         requires.push(match predicate {
+            "shape" => {
+                require.allow(&["is"], &[])?;
+                let parsed=conditions(require,names,&format!("shape={}",require.need_str("is")?))?;
+                let Cond::Shape(shape)=parsed[0] else {unreachable!("shape parser")}; Require::Shape(shape)
+            }
             "first-of-kind" => { require.allow(&[], &[])?; Require::FirstOfKind }
             "same-side" => pair(Require::SameSide)?,
             "different-side" => pair(Require::DifferentSide)?,
@@ -204,6 +221,19 @@ fn storylet<'a>(source: &'a SourceNode, names: &PackNames<'_>) -> Result<Draft<'
                 if bands == 0 { return Err(require.error("trailed needs bands= of at least 1")); }
                 Require::Trailed(role_named(require, "a")?, role_named(require, "b")?, bands)
             }
+            "surprised" => of(Require::Surprised)?,
+            "had-drop" => of(Require::HadDrop)?,
+            "never-recovered" => of(Require::NeverRecovered)?,
+            "first-strike" => of(Require::FirstStrike)?,
+            "sustained-turn" => of(Require::SustainedTurn)?,
+            "largest-lift" => pair(Require::LargestLift)?,
+            "heartened-blow" => of(Require::HeartenedBlow)?,
+            "was-exultant" => of(Require::WasExultant)?,
+            "cornered-returned" => of(Require::CorneredReturned)?,
+            "covered-to-end" => pair(Require::CoveredToEnd)?,
+            "switch-finish" => { require.allow(&["timely"], &[])?; Require::SwitchFinish(require.prop_bool("timely")?) }
+            "nerve-first" => of(Require::NerveFirst)?,
+            "turns-at-least" => { require.allow(&["count"], &[])?; let count:u16=require.need_int("count")?; if count==0 {return Err(require.error("turn count must be positive"));} Require::TurnsAtLeast(count) }
             "desperate" => of(Require::Desperate)?,
             "last-standing" => of(Require::LastStanding)?,
             "outnumbered" => of(Require::Outnumbered)?,
@@ -227,7 +257,7 @@ fn storylet<'a>(source: &'a SourceNode, names: &PackNames<'_>) -> Result<Draft<'
                     _ => return Err(require.error("degree needs exactly one of is= and at-least=")),
                 }
             }
-            other => return Err(require.error(format!("unknown predicate {other}; known: first-of-kind, same-side, different-side, distinct, trailed, desperate, last-standing, outnumbered, out-of-fight, side-won, side-lost, was-endangered, survived, fell, knew, tagged, degree"))),
+            other => return Err(require.error(format!("unknown predicate {other}; known: first-of-kind, same-side, different-side, distinct, trailed, desperate, last-standing, outnumbered, out-of-fight, side-won, side-lost, was-endangered, survived, fell, knew, tagged, degree, surprised, had-drop, never-recovered, first-strike, sustained-turn, largest-lift, heartened-blow, was-exultant, cornered-returned, covered-to-end, switch-finish, nerve-first, turns-at-least, shape"))),
         });
     }
 

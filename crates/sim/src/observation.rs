@@ -24,6 +24,7 @@ impl World {
             out:seen.life!=Some(a2_battle::LifeState::Active),distance:seen.distance,engaged_with_me:seen.engaged_with_me,guarding:seen.guarding,open:seen.open||seen.helpless,
             hurt_parts:parts(seen.species,&mut seen.injuries.iter().map(|(part,condition)|(part.index(),*condition)))};
         let me=BattleSelf {
+            incoming_switch:view.me.incoming_switch.map(|actor|actor.0),switch_enemy:view.me.switch_enemy.map(|actor|actor.0),
             gauges:view.me.gauges.iter().enumerate().filter(|(_,(_,max))|*max>0).map(|(gauge,&(current,maximum))|BattleGauge {name:pack.gauges[gauge].name.clone(),current,maximum}).collect(),
             statuses:view.me.statuses.iter().map(|(status,_)|pack.statuses[status.index()].name.clone()).collect(),
             hurt_parts:parts(view.me.species,&mut view.me.parts.iter().copied().enumerate()),
@@ -417,7 +418,7 @@ mod tests {
         for player in [PlayerId(0),PlayerId(2)] {world.players[player.index()].raid=Some(RaidId(0));}
         world.propose_membership(PlayerId(0),PlayerId(3),None).unwrap();
         let message=world.players[3].standing.inbox[0];world.reply(PlayerId(3),message,true).unwrap();
-        world.players[0].relations.push(Relationship {to:PlayerId(4),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        world.players[0].relations.push(Relationship {fights:0,to:PlayerId(4),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         let meet=Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(60),end:SimTime(120)}};
         world.propose(PlayerId(0),PlayerId(5),meet.clone(),None).unwrap();
         let message=world.players[5].standing.inbox[0];world.reply(PlayerId(5),message,true).unwrap();
@@ -435,7 +436,7 @@ mod tests {
     #[test]
     fn friends_are_retained_beyond_the_stranger_quota() {
         let content=crowd_content(32);let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
-        world.players[0].relations=(1..=40).map(|raw|Relationship {to:PlayerId(raw),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None}).collect();
+        world.players[0].relations=(1..=40).map(|raw|Relationship {fights:0,to:PlayerId(raw),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None}).collect();
         let attended=visible(&world,PlayerId(0));
         assert_eq!(attended.len(),72);
         assert!((1..=40).all(|raw|attended.binary_search(&PlayerId(raw)).is_ok()));
@@ -448,7 +449,7 @@ mod tests {
         assert_eq!(visible(&world,PlayerId(0)),vec![PlayerId(1)]);
         world.parties[0].suspended=true;
         assert_eq!(visible(&world,PlayerId(0)),Vec::<PlayerId>::new(),"a suspended party does not compel attention to its local members");
-        world.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        world.players[0].relations.push(Relationship {fights:0,to:PlayerId(1),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         assert_eq!(visible(&world,PlayerId(0)),vec![PlayerId(1)],"friendship still compels attention while a party is suspended");
         world.players[0].relations[0].friend=false;
         let meet=Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(60),end:SimTime(120)}};

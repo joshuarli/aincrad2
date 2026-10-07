@@ -6,8 +6,9 @@ use crate::stats::{ModifierDef,StressCauseName};
 pub struct StressCauseDef {pub id:StressCauseId,pub name:String,pub title:String}
 spelled!(NerveEffect {BadNight=>"bad-night",Snap=>"snap",OffFood=>"off-food",ShakingHand=>"shaking-hand",Quarrel=>"quarrel",Drink=>"drink",LetDown=>"let-down",Dreams=>"dreams",Fear=>"fear",Gamble=>"gamble",WalkOut=>"walk-out",Accuse=>"accuse",LoseSkill=>"lose-skill",Cling=>"cling",Solitary=>"solitary",Strike=>"strike",Collapse=>"collapse",NeverDungeon=>"never-dungeon",Wander=>"wander",Cold=>"cold",Hold=>"hold"});
 spelled!(NerveNeed {Any=>"any",Company=>"company",Warm=>"warm",Purse=>"purse",Tavern=>"tavern",Exit=>"exit",Owed=>"owed",Party=>"party",Skill=>"skill",HardHeart=>"hard-heart",Wild=>"wild"});
+spelled!(NerveFightEffect {Freeze=>"freeze",Run=>"run",Berserk=>"berserk",Drop=>"drop"});
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
-pub struct NerveEntryDef {pub id:NerveEntryId,pub name:String,pub title:String,pub level:u8,pub held:bool,pub weight:u16,pub need:NerveNeed,pub effect:NerveEffect,pub mark:TraitId,pub amount:u16,pub days:u8,pub relation:Option<RelRuleId>,pub leans:Vec<(TraitId,i16)>}
+pub struct NerveEntryDef {pub id:NerveEntryId,pub fight:Option<NerveFightEffect>,pub name:String,pub title:String,pub level:u8,pub held:bool,pub weight:u16,pub need:NerveNeed,pub effect:NerveEffect,pub mark:TraitId,pub amount:u16,pub days:u8,pub relation:Option<RelRuleId>,pub leans:Vec<(TraitId,i16)>}
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
 pub struct NerveLevelDef {pub at:u16,pub title:String,pub modifiers:Vec<ModifierDef>}
 #[derive(Clone,PartialEq,Eq,Debug,Default,Serialize,Deserialize)]
