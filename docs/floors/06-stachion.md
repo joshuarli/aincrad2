@@ -750,5 +750,5 @@ left.
   door, and the old killing the source hangs the floor's story on.
 - **Against the castle document.** Rain does fall here, a little; the floor
   is dry because nothing arrives from above, not because nothing falls. The
-  wardens and the tower's mason are written as made things, which the tree's
+  wardens and the tower's mason are written as made things, which the content tree's
   body plans do not say.

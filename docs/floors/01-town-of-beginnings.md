@@ -1126,7 +1126,7 @@ them came back down. The town was here before them and they left from it.
   bread, the kobolds and their lord, his sentinels, and the sword everyone
   expected him to draw. Left: the black palace in the starting town and the
   road towns between.
-- **Against the castle document.** The tree has no field boss here. The tower is
+- **Against the castle document.** The content tree has no field boss here. The tower is
   four tiers, not six, and all of it is kobold, so what it gives away about floor
   2 is in loot and in the dug passages, not in strays. The floor yields more than
   six bulk materials, and its hide is boar where the castle's table says cowhide;

@@ -915,13 +915,10 @@ soon.
   for whoever replaces his cord and frame pins.
 - **Igneous Greatblade.** A greatsword with the wyrm's ember scale set into
   the root of the blade and the great tarpon's gill bone curved round the
-  socket to brace it. The scale keeps the steel near it faintly warm. The
-  tree enters the same sword a second time as the **Harbour Gill
-  Greatblade**.
+  socket to brace it. The scale keeps the steel near it faintly warm.
 - **Sunscale Cove Maul.** A short mace weighted with the cove crocodile's
   jaw plate, in whose old tooth sockets salt has dried white. It is ugly
-  and very heavy for its length. The tree enters it again as the
-  **Sunscale Jaw Mace**.
+  and very heavy for its length.
 - **Tail Ridge Halberd.** A halberd with a mudjaw's fused tail ridge
   riveted along the back of the blade, so that the return stroke saws. One
   lies in a courier's pay chest behind a false back in a wall niche of the
@@ -1021,8 +1018,7 @@ in it call for a scale that stays warm.
   the landing smells of that day.
 - **The Sail Mender's Room.** An upper room with a cloth frame fixed across
   its window wall, let by the sail mender once the day's work is folded.
-  Salt dust lives in the rafters and gets into the blankets. The tree lists
-  it a second time as **Rixio Sail Mender Loft**.
+  Salt dust lives in the rafters and gets into the blankets.
 - **Rixio Quay Window Room.** A room above the net weighers, looking across
   the river to the low green bank where the lizard-men's reeds stand. The
   scales clank below whenever a loaded boat ties up.
@@ -1033,20 +1029,17 @@ in it call for a scale that stays warm.
   lock at midnight and again before dawn.
 - **The Salt Quay Smithy.** A former sail store on the salt quay with a
   stone forge, a covered dock and a landing of its own. Tools rust indoors
-  here, and wiping them daily is part of the rent. The tree lists it again
-  as **Rixio Salt Quay House**.
+  here, and wiping them daily is part of the rent.
 - **The River Breeze House.** A broad house on the shaded quay with a
   sheltered landing, a walled garden above the high-water mark and a cellar
   that is never quite dry. The outer shutters have to be made fast before
-  every hard rain. The tree lists it again as **Rixio River Breeze
-  House**.
+  every hard rain.
 
 **In Volupta.**
 
 - **The Lime Yard Room.** A small room on a courtyard shaded by one lime
   tree, set back from the gaming street. Dice and singing come over the
-  wall until the halls shut, and a kitchen shares the courtyard door. The
-  tree lists it again as **Volupta Lime Yard Room**.
+  wall until the halls shut, and a kitchen shares the courtyard door.
 - **The Quiet Bath Room.** A room whose private tub faces a blank plaster
   wall instead of a lit window, which in this town is a luxury. The nearest
   public door closes early and the way round is by the back lanes.
@@ -1065,14 +1058,10 @@ in it call for a scale that stays warm.
 - **The Brown Sugar House.** A long house over the confectioner's sugar
   store, with a cool cellar, a large kitchen and a counter on the gaming
   road that customers expect to find open as late as the tables. The smell
-  draws insects in the wet months. The tree lists it again as **Volupta
-  Brown Sugar House**.
+  draws insects in the wet months.
 - **Volupta Lime Court House.** A house of six beds round a lime courtyard
   near the market. The market's awnings come down each night and their
   ropes scrape the upper windows.
-
-Seven things on this floor stand twice in the tree under two names and are
-written here once: the greatblade, the jaw mace, and five houses.
 
 ## Small things
 
@@ -1130,8 +1119,16 @@ to.
   floor 5 has a branch here that the table does not list. The stratum
   sketch put the grave above the cove; the book puts it on the dune, where
   it can be walked to.
-- **Written once.** The tree holds seven things on this floor twice under two
-  names: the Igneous Greatblade and the Harbour Gill Greatblade, the Sunscale
-  Cove Maul and the Sunscale Jaw Mace, and five houses that each appear once
-  plainly and once with their town's name in front. Each is described once
-  above, with both names.
+
+## Held twice in the content tree
+
+The content tree holds each of these under two names. The book describes it
+once, under the first.
+
+- Igneous Greatblade; also Harbour Gill Greatblade.
+- Sunscale Cove Maul; also Sunscale Jaw Mace.
+- The Sail Mender's Room; also Rixio Sail Mender Loft.
+- The Salt Quay Smithy; also Rixio Salt Quay House.
+- The River Breeze House; also Rixio River Breeze House.
+- The Lime Yard Room; also Volupta Lime Yard Room.
+- The Brown Sugar House; also Volupta Brown Sugar House.

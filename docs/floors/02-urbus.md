@@ -829,8 +829,7 @@ hornet for about as long as it takes to step on it.
   its head, smooth as a river stone, made for the shelf road in a
   crosswind. The Urbus smith gives one for horns brought to his door, an
   arrangement the town calls Horns for the Smith, and a Taran herdsman
-  copies out the making of it for whoever settles his torn tally. The
-  tree enters the same staff a second time as the **Seal Head Staff**.
+  copies out the making of it for whoever settles his torn tally.
 - **Kingbreaker Axe.** A greataxe hafted through the king's horn brace
   and wedged with the great carp's gill bar. It is as heavy as the name,
   and needs a full step to start.
@@ -984,9 +983,6 @@ as blades.
   nearest the hornets' evening flight, and its shutters are barred at
   dusk.
 
-One thing on this floor stands twice in the tree under two names and is
-written here once: the Gale Staff, which is also the Seal Head Staff.
-
 ## Small things
 
 The herd seen from the rise as a cloud on the earth with one dark calf for its
@@ -1052,3 +1048,10 @@ was cut later by someone who thought a town should have one.
   stray serpent whose kin live two floors up, not one; what they show of floor 3
   is its damp. The stratum sketch called the vein tender a wet-country stray and
   it is a bull-man at its trade.
+
+## Held twice in the content tree
+
+The content tree holds each of these under two names. The book describes it
+once, under the first.
+
+- Gale Staff; also Seal Head Staff.

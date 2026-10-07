@@ -867,8 +867,7 @@ taken, found, or made in secret from what was taken.
   a blade a hand longer, for someone who wanted reach and had the
   shoulders for it.
 - **White Coil Crest Spear.** A guard spear with the general's pale
-  crest fixed below the head as the sentinels fix theirs. The tree
-  enters it a second time as the **White Coil Guard Spear**.
+  crest fixed below the head as the sentinels fix theirs.
 - **Root Tusk Katana.** A katana whose whole hilt is one root tusk
   of the great boar, hollowed for the tang. One lies in a pay box
   inside the base of a banner stand before the final hall.
@@ -956,52 +955,40 @@ The measures in it are for longer arms.
   shut beneath it at fixed hours, loudly.
 - **The Cedar Bath Room.** Two beds and a deep square tub of cedar
   carried up from far below, the only one in town not shared. The
-  wood has to be kept wet or it opens at the seams. The tree lists it
-  again as **Sazanka Cedar Bath Room**.
+  wood has to be kept wet or it opens at the seams.
 - **The Terrace View Room.** A room whose window looks straight down
   the flooded terraces, which hold the morning sky one below another.
-  At night the clappers are under the window. The tree lists it again
-  as **Sazanka Terrace Window Room**.
+  At night the clappers are under the window.
 - **The Coverlet Loft.** A loft over a quilter's workroom with a loom
-  under the rafters, warm, and deep in lint. The tree lists it again
-  as **Sazanka Coverlet Loft Room**.
+  under the rafters, warm, and deep in lint.
 - **The Copper Gate Smithy.** A forge and shopfront beside the copper
   gate, with rooms behind. Charcoal has to be carried up from below,
-  and the gate's traffic passes the anvil all day. The tree lists it
-  again as **Sazanka Copper Gate House**.
+  and the gate's traffic passes the anvil all day.
 - **The Terrace Edge House.** A house on the last street before the
   terraces begin, with a garden that runs to the first retaining
   wall, a bath, and a view down the whole stair of water. Boars come
-  to the garden wall. The tree lists it again as **Sazanka Terrace
-  Edge House**.
+  to the garden wall.
 
 **In Kuroe.**
 
 - **The Bamboo Eaves Cot.** A cot under deep eaves thatched with
   bamboo leaf, let for very little. The leaf rustles all night and
-  drops on the bed. The tree lists it again as **Kuroe Bamboo Eaves
-  Room**.
+  drops on the bed.
 - **The Persimmon Landing.** A room off a landing where strings of
   persimmons hang to dry, with a larder shelf. The fruit takes the
-  window from the first frost to midwinter. The tree lists it again
-  as **Kuroe Persimmon Room**.
+  window from the first frost to midwinter.
 - **The Fitter's Spare Nook.** A fitter's spare room with a small
   bench and good light, where a tenant may work if the tenant is
-  quiet. The fitter listens to his files and cannot abide talk. The
-  tree lists it again as **Kuroe Fitter Spare Room**.
+  quiet. The fitter listens to his files and cannot abide talk.
 - **Kuroe Mugwort Kitchen Room.** A bed beside a kitchen where
   mugwort is dried in bundles from the ceiling and pounded into cakes
   before dawn.
 - **The Bean Cellar House.** A house over a cool cellar of bean jars
   and fermenting crocks, with a kitchen large enough for a company.
-  The cellar smells of the crocks and so does the house. The tree
-  lists it again as **Kuroe Bean Cellar House**.
+  The cellar smells of the crocks and so does the house.
 - **Kuroe Fitter Yard House.** A house round a fitters' yard, with a
   forge, a bench and a gate that locks. It is the last house before
   the upper gate, and everyone going up the road passes its door.
-
-Ten things on this floor stand twice in the tree under two names and
-are written here once: the crest spear and nine houses.
 
 ## Small things
 
@@ -1052,12 +1039,23 @@ master. The ninth had stopped three floors below.
   and the masked swordsman, and that the long curved sword is first
   met here. The towns and everything in the hills are ours.
 - **Against the castle document.** The castle's lineage table gives
-  this floor snake-folk only; the tree also has masked swordsmen and
+  this floor snake-folk only; the content tree also has masked swordsmen and
   footmen, and the book leaves open what they are. The stoneguard in
   the tower is written as kin to the carved keepers of floor 5, not
   to the golems of floor 6.
-- **Written once.** The tree holds ten things on this floor twice
-  under two names: the White Coil Crest Spear and the White Coil
-  Guard Spear, and nine houses that each appear once plainly and
-  once with their town's name in front. Each is described once
-  above, with both names.
+
+## Held twice in the content tree
+
+The content tree holds each of these under two names. The book describes it
+once, under the first.
+
+- White Coil Crest Spear; also White Coil Guard Spear.
+- The Cedar Bath Room; also Sazanka Cedar Bath Room.
+- The Terrace View Room; also Sazanka Terrace Window Room.
+- The Coverlet Loft; also Sazanka Coverlet Loft Room.
+- The Copper Gate Smithy; also Sazanka Copper Gate House.
+- The Terrace Edge House; also Sazanka Terrace Edge House.
+- The Bamboo Eaves Cot; also Kuroe Bamboo Eaves Room.
+- The Persimmon Landing; also Kuroe Persimmon Room.
+- The Fitter's Spare Nook; also Kuroe Fitter Spare Room.
+- The Bean Cellar House; also Kuroe Bean Cellar House.

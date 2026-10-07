@@ -891,12 +891,10 @@ between two trunks while a party leaves a branch.
   Sluve carpenter shares the pattern with whoever supplies his bindings.
 - **Canopy King's Axe.** A greataxe edged with the crown tooth, with the
   great nut-eater's cheek plate set on the haft as a guard for the
-  forward hand. The tree enters the same axe a second time as the
-  **Bowlback Crown Axe**.
+  forward hand.
 - **Matron Spinneret Halberd.** A halberd whose socket is braced with
   pieces of the matron's broken spinnerets and bound below the point with
-  her own dried silk. The tree enters it again as the **Matron Bound
-  Halberd**.
+  her own dried silk.
 - **Ironarm Crown Mace.** A mace capped with the bone crown of an
   ironarm's elbow. One is wedged inside a hollow side bough of the tower
   that looks solid from the climbing route.
@@ -979,12 +977,10 @@ an arm twice the length of a man's.
 - **The Nut Catcher's Loft.** A loft over a basket rack with a net slung
   under the outer eave to catch falling walnuts. The net has to be emptied
   after rain or it drags on the window frame, and the baskets are rolled
-  across the floor at dusk. The tree lists it again as **Frieven Nut
-  Catcher Room**.
+  across the floor at dusk.
 - **The Fork Window Room.** Two beds beside a fork in the town tree, with
   a window that looks through the fork onto bridges at three heights.
-  Anyone on the nearest bridge can look back in. The tree lists it again
-  as **Frieven Fork Window Room**.
+  Anyone on the nearest bridge can look back in.
 - **The Silk Drying Room.** The one room in its house with a clear
   cross-breeze above the flood, taken up in part by a cloth frame. The
   household keeps its right to dry on it whatever the tenant is weaving.
@@ -997,12 +993,11 @@ an arm twice the length of a man's.
 - **The Iron Landing House.** A timber house of six beds on the widest
   landing in town, with its forge outside on a platform filled with stone.
   The town's traffic turns there from first light, and fuel has to come
-  over two bridges. The tree lists it again as **Frieven Iron Landing
-  House**.
+  over two bridges.
 - **The Three Bough House.** Three platforms on three boughs, for
   sleeping, cooking and work, round a planted platform at the centre,
   each reached by its own short bridge. A wet morning there is a series
-  of crossings. The tree lists it again as **Frieven Three Bough House**.
+  of crossings.
 
 **In Sluve.**
 
@@ -1021,22 +1016,17 @@ an arm twice the length of a man's.
 - **The Mushroom Shelf Room.** A room whose kitchen window opens on a
   shelf of oyster mushrooms, tended from indoors and dried in trays on
   the stair. The trays are turned twice a day and scent the whole house.
-  The tree lists it again as **Sluve Mushroom Shelf Room**.
 - **The Resin Carver's Nook.** A carver's spare loft with a small bench
   facing into a dry hollow, where chips cannot fall through the floor,
   and a narrow view of the amber trees. Resin smoke comes up through the
-  boards. The tree lists it again as **Sluve Resin Carver Loft**.
+  boards.
 - **The Upper Cask House.** A broad tree house above the managed roots,
   with an enclosed cool store under the kitchen that serves for a cellar.
   It is too low to stand a tall cask in, and every cask comes up a long
-  ladder. The tree lists it again as **Sluve Upper Cask House**.
+  ladder.
 - **Sluve Resin Court House.** A house at the glade's edge with a
   kitchen, a curing rack and a private yard. After warm rain the resin
   runs and the yard holds on to boots.
-
-Eight things on this floor stand twice in the tree under two names and
-are written here once: the king's axe, the matron's halberd, and six
-houses.
 
 ## Small things
 
@@ -1087,8 +1077,18 @@ building when the notches were cut.
   dead posts and not on rock, which is as near as a living tower comes to
   showing basalt. The castle's lineage table starts the bridge mantis
   nowhere; it is written here as one of the floor's own.
-- **Written once.** The tree holds eight things on this floor twice under
-  two names: the Canopy King's Axe and the Bowlback Crown Axe, the Matron
-  Spinneret Halberd and the Matron Bound Halberd, and six houses that each
-  appear once plainly and once with their town's name in front. Each is
-  described once above, with both names.
+
+## Held twice in the content tree
+
+The content tree holds each of these under two names. The book describes it
+once, under the first.
+
+- Canopy King's Axe; also Bowlback Crown Axe.
+- Matron Spinneret Halberd; also Matron Bound Halberd.
+- The Nut Catcher's Loft; also Frieven Nut Catcher Room.
+- The Fork Window Room; also Frieven Fork Window Room.
+- The Iron Landing House; also Frieven Iron Landing House.
+- The Three Bough House; also Frieven Three Bough House.
+- The Mushroom Shelf Room; also Sluve Mushroom Shelf Room.
+- The Resin Carver's Nook; also Sluve Resin Carver Loft.
+- The Upper Cask House; also Sluve Upper Cask House.

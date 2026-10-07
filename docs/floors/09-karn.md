@@ -837,11 +837,9 @@ wyvern scale.
 
 - **Wyvern Blackblade.** A greatsword with the black wyvern's wing spur
   for its guard and a slip of the great burbot's jaw stone let into the
-  edge near the point. The tree enters the same sword a second time as
-  the **Black Bell Wing Greatblade**.
+  edge near the point.
 - **Blackfang Wing Pick.** A war pick whose beak is the old wyvern's
-  keelbone. It is hollow and whistles on the swing. The tree enters it
-  again as the **Blackfang Keel Pick**.
+  keelbone. It is hollow and whistles on the swing.
 - **Socket Fang Spear.** A spear tipped with an iron-jaw's fang, still
   seated in the rim of its own socket. One stands in a pay chest behind
   a hollow stone screen in the keep.
@@ -923,12 +921,11 @@ written for a household and assumes one.
 - **The Hearth End Room.** A room that shares a thick wall with the
   household's hearth and is warm long after the fire is banked, though
   not until morning. The chopping and the pots begin early on the other
-  side. The tree lists it again as **Karn Hearth End Room**.
+  side.
 - **The Deep Bath Room.** Two beds and a deep stone tub behind heavy
   shutters, warmed from a covered hearth, with a changing alcove beyond
   the wet floor. It is lit by lamp, and the bathing hour is short when
-  the town is laying in fuel. The tree lists it again as **Karn Deep
-  Bath Room**.
+  the town is laying in fuel.
 - **The Weaver's Warm Loft.** A loft with a loom built round the
   chimney that passes through its middle. Only narrow cloth will go
   between the chimney and the slope of the roof.
@@ -938,17 +935,15 @@ written for a household and assumes one.
 - **The Old Road Clerk's Room.** The clerk's spare room, with a stout
   desk deep enough for maps under a high slit window that faces the
   road gate. The watch calls arrivals by name at night, and castle
-  hounds pass with their bells. The tree lists it again as **Karn Old
-  Road Room**.
+  hounds pass with their bells.
 - **The Square Rivet Smithy.** The former smithy on Karn's covered
   square: a working forge behind shop shutters, a drying room warmed by
   the forge chimney where gloves and aprons hang, a stable and six beds
-  farther in. Fuel comes through the shop. The tree lists it again as
-  **Karn Rivet Square House**.
+  farther in. Fuel comes through the shop.
 - **The Sheltered Wall House.** A long house of six beds that faces
   inward over its garden with the old town wall at its back for a
   windbreak. The wall takes the afternoon light in winter and sweats in
-  a thaw. The tree lists it again as **Karn Sheltered Wall House**.
+  a thaw.
 
 **In Veld.**
 
@@ -967,21 +962,16 @@ written for a household and assumes one.
 - **The Veld Pantry Room.** A bed beside a cool pantry with a window on
   the lane and the pasture wall. The household walks through to the
   pantry all day, and every horn call from the gate comes in at the
-  window. The tree lists it again as **Veld Pantry Window Room**.
+  window.
 - **Veld Warm Loft Room.** A weaver's upper room lined with wool, with a
   small bench under the rafters. It is warm while the loom fire burns
   and cold soon after.
 - **The Oat Cellar House.** A long house with a low kitchen over a
   stone cellar that keeps grain dry under the windward roof. The beams
   are low and the sacks leave little room to turn at the stair foot.
-  The tree lists it again as **Veld Oat Cellar House**.
 - **Veld South Pasture House.** Six beds over a kitchen at the pasture
   gate, with a stable and a patch of garden in the yard. The gate opens
   before sunrise and the animals stamp through the wall.
-
-Nine things on this floor stand twice in the tree under two names and
-are written here once: the wyvern's greatsword, the wyvern's pick, and
-seven houses.
 
 ## Small things
 
@@ -1034,13 +1024,23 @@ had first seen the lights.
 - **Canon.** Taken: that the dark elves' queen keeps her castle on this
   floor. The source gives little more, and the rest is ours.
 - **Against the castle document.** The stratum sketch had Karn burn peat
-  and dung; the tree gives it coal stairs and coal stoves, and the book
-  follows the tree. The floor boss breathes fire, which the castle's
+  and dung; the content tree gives it coal stairs and coal stoves, and the book
+  follows it. The floor boss breathes fire, which the castle's
   lineage table keeps for the dragons far above; it is written as a
   thing of great age and not of kind. The ram is placed with the
   castle's cattle and goats.
-- **Written once.** The tree holds nine things on this floor twice under
-  two names: the Wyvern Blackblade and the Black Bell Wing Greatblade,
-  the Blackfang Wing Pick and the Blackfang Keel Pick, and seven houses
-  that each appear once plainly and once with their town's name in
-  front. Each is described once above, with both names.
+
+## Held twice in the content tree
+
+The content tree holds each of these under two names. The book describes it
+once, under the first.
+
+- Wyvern Blackblade; also Black Bell Wing Greatblade.
+- Blackfang Wing Pick; also Blackfang Keel Pick.
+- The Hearth End Room; also Karn Hearth End Room.
+- The Deep Bath Room; also Karn Deep Bath Room.
+- The Old Road Clerk's Room; also Karn Old Road Room.
+- The Square Rivet Smithy; also Karn Rivet Square House.
+- The Sheltered Wall House; also Karn Sheltered Wall House.
+- The Veld Pantry Room; also Veld Pantry Window Room.
+- The Oat Cellar House; also Veld Oat Cellar House.
