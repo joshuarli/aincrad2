@@ -1,0 +1,193 @@
+pack "story"
+
+storylet "broke-at-the-door" {
+    kind "observe"
+    stage "break" { kind "broke"; bind "who" "p"; bind "entry" "mark"; where "boss-door(place)" }
+    cast "p"
+    weight 850
+    told "p" "Broke at the boss's door, before there was anywhere further to go."
+    history "nerve" "{p} broke at the boss's door on day {break.day}."
+}
+fixture "broke-at-the-door" {
+    event "door" kind="broke" day=1 place="Illfang's Chamber" { who 1; entry "bad-dreams"; strain "fight" }
+    event "field" kind="broke" day=2 place="West Field" { who 2; entry "bad-dreams"; strain "fight" }
+    expect "door" 1
+    miss "field" at="break"
+}
+
+storylet "held-where-the-others-ran" {
+    kind "observe"
+    stage "fight" { kind "fight-fought"; bind "event" "f" }
+    stage "held" { kind "held"; bind "who" "p"; bind "place" "ground"; bind "entry" "gift"; where "eq(strain, stress-cause:fight)"; because "fight" }
+    stage "ran" { kind "broke"; bind "who" "q"; bind "place" "ground"; bind "entry" "mark"; where "ran(mark)"; where "eq(strain, stress-cause:fight)"; where "ne(p, q)"; because "fight" }
+    cast "p" "q"
+    weight 900
+    told "p" "Held where {q} broke and ran."
+    history "nerve" "{p} held in the fight where {q} broke and ran."
+}
+fixture "held-where-the-others-ran" {
+    event "fight" kind="fight-fought" day=1 { members 1 2 }
+    event "held" kind="held" day=1 { who 1; entry "steady-hands"; strain "fight"; because "fight" }
+    event "ran" kind="broke" day=1 minute=1 { who 2; entry "off-food"; strain "fight"; because "fight" }
+    event "later" kind="broke" day=2 { who 3; entry "off-food"; strain "fight" }
+    expect "ran" 1 2
+    miss "later" at="fight"
+}
+
+storylet "drank-to-sleep" {
+    kind "observe"
+    stage "sleep" { kind "broke"; bind "who" "p"; where "or(eq(entry, nerve-entry:bad-night), eq(entry, nerve-entry:bad-dreams))" }
+    stage "drink" { kind "broke"; bind "who" "p"; bind "entry" "habit"; where "drinking(habit)"; within "sleep" days=7 }
+    cast "p"
+    weight 750
+    told "p" "Took to drink after strain robbed them of sleep."
+    history "nerve" "After strain spoiled {p}'s sleep, they took to drinking."
+}
+fixture "drank-to-sleep" {
+    event "night" kind="broke" day=1 { who 1; entry "bad-night"; strain "dungeon" }
+    event "drink" kind="broke" day=3 { who 1; entry "night-of-it"; strain "dungeon" }
+    event "other" kind="broke" day=3 minute=1 { who 2; entry "night-of-it"; strain "dungeon" }
+    expect "drink" 1
+    miss "other" at="sleep"
+}
+
+storylet "never-went-down-again" {
+    kind "observe"
+    stage "break" { kind "broke"; bind "who" "p"; bind "entry" "mark"; where "never-dungeon(mark)" }
+    cast "p"
+    weight 900
+    told "p" "Broke, and would never enter a labyrinth again."
+    history "nerve" "{p}'s break left a lasting refusal to go below."
+}
+fixture "never-went-down-again" {
+    event "done" kind="broke" day=1 { who 1; entry "done-dungeon"; strain "dungeon" }
+    event "dreams" kind="broke" day=2 { who 2; entry "bad-dreams"; strain "dungeon" }
+    expect "done" 1
+    miss "dreams" at="break"
+}
+
+storylet "the-leader-who-pushed-on" {
+    kind "observe"
+    stage "pushed" { kind "pushed-on"; bind "who" "leader"; bind "other" "p" }
+    stage "broke" { kind "broke"; bind "who" "p"; because "pushed" }
+    cast "leader" "p"
+    weight 900
+    told "p" "Broke after {leader} pushed on past their asking to turn back."
+    told "leader" "Pushed on until {p} broke; their break named the choice."
+    history "nerve" "{leader} pushed on past {p}'s request to turn back, and was named in the cause when {p} broke."
+}
+fixture "the-leader-who-pushed-on" {
+    event "pushed" kind="pushed-on" day=1 { who 1; other 2; value 0 }
+    event "broke" kind="broke" day=2 { who 2; entry "overwhelming-dreams"; strain "dungeon"; because "pushed" }
+    event "unrelated" kind="broke" day=3 { who 2; entry "overwhelming-dreams"; strain "dungeon" }
+    expect "broke" 1 2
+    miss "unrelated" at="pushed"
+}
+
+storylet "the-one-they-confide-in" {
+    kind "observe"
+    stage "confided" { kind "confided"; bind "who" "p"; bind "other" "q"; where "ne(p, q)" }
+    per "q"
+    distinct "p"
+    at-least 3
+    cast "q"
+    weight 850
+    told "q" "Became someone three different people trusted enough to confide in."
+    history "nerve" "By day {last-day}, three people had confided in {q}."
+}
+fixture "the-one-they-confide-in" {
+    event "first" kind="confided" day=1 { who 1; other 9; value 0 }
+    event "second" kind="confided" day=4 { who 2; other 9; value 0 }
+    event "third" kind="confided" day=7 { who 3; other 9; value 0 }
+    expect "third" 9
+    miss "second" at="tally"
+}
+
+storylet "the-one-who-turns-fights" {
+    kind "observe"
+    stage "fight" { kind "fight-fought"; bind "event" "fight" }
+    stage "turned" { kind "turned-fight"; bind "who" "p"; because "fight" }
+    stage "lifted" { kind "heartened"; bind "who" "p"; bind "companion" "q"; where "ne(p, q)"; because "fight" }
+    per "p" "q"
+    distinct "fight"
+    at-least 3
+    cast "p" "q"
+    weight 850
+    told "p" "Turned three losing fights beside {q}."
+    history "company" "{p} became the one who turned fights for {q}'s company."
+}
+fixture "the-one-who-turns-fights" {
+    event "f1" kind="fight-fought" day=1 { members 1 2 }
+    event "t1" kind="turned-fight" day=1 { who 1; because "f1" }
+    event "h1" kind="heartened" day=1 minute=1 { who 1; companion 2; because "f1" }
+    event "f2" kind="fight-fought" day=4 { members 1 2 }
+    event "t2" kind="turned-fight" day=4 { who 1; because "f2" }
+    event "h2" kind="heartened" day=4 minute=1 { who 1; companion 2; because "f2" }
+    event "f3" kind="fight-fought" day=7 { members 1 2 }
+    event "t3" kind="turned-fight" day=7 { who 1; because "f3" }
+    event "h3" kind="heartened" day=7 minute=1 { who 1; companion 2; because "f3" }
+    expect "h3" 1 2
+    miss "h2" at="tally"
+}
+
+storylet "never-the-same-after-the-rout" {
+    kind "observe"
+    stage "rout" { kind "fight-rout"; bind "who" "p"; bind "place" "ground" }
+    stage "refused" { kind "commitment-refused"; bind "refuser" "p"; bind "refused-ground" "ground"; because "rout" }
+    cast "p"
+    weight 800
+    told "p" "Refused to return to the ground where their company had routed."
+    history "nerve" "{p}'s refusal to go back cited the rout on that same ground."
+}
+fixture "never-the-same-after-the-rout" {
+    event "routed" kind="fight-rout" day=1 place="West Field" { who 1 2 }
+    event "refused" kind="commitment-refused" day=3 { refuser 1; proposer 3; promise 0; refused-ground "West Field"; because "routed" }
+    event "unrelated" kind="commitment-refused" day=4 { refuser 1; proposer 3; promise 1; refused-ground "West Field" }
+    event "missing" kind="commitment-refused" day=5 { refuser 1; proposer 3; promise 2; because "routed" }
+    event "elsewhere" kind="commitment-refused" day=6 { refuser 1; proposer 3; promise 3; refused-ground "Kobold Warrens"; because "routed" }
+    expect "refused" 1
+    miss "unrelated" at="rout"
+    miss "missing" at="refused"
+    miss "elsewhere" at="rout"
+}
+
+storylet "fights-better-beside-her" {
+    kind "observe"
+    stage "fight" { kind "fight-fought"; bind "event" "fight" }
+    stage "lifted" { kind "heartened"; bind "who" "p"; bind "companion" "q"; where "ne(p, q)"; because "fight" }
+    per "p" "q"
+    distinct "fight"
+    at-least 3
+    cast "p" "q"
+    weight 800
+    told "q" "Found their nerve beside {p} in three different fights."
+    history "company" "Three fights showed how {q} took heart beside {p}."
+}
+fixture "fights-better-beside-her" {
+    event "f1" kind="fight-fought" day=1 { members 1 2 }
+    event "first" kind="heartened" day=1 { who 1; companion 2; because "f1" }
+    event "f2" kind="fight-fought" day=4 { members 1 2 }
+    event "second" kind="heartened" day=4 { who 1; companion 2; because "f2" }
+    event "f3" kind="fight-fought" day=7 { members 1 2 }
+    event "third" kind="heartened" day=7 { who 1; companion 2; because "f3" }
+    expect "third" 1 2
+    miss "second" at="tally"
+}
+
+storylet "the-leader-they-stopped-following" {
+    kind "observe"
+    stage "lost" { kind "fight-collapse"; bind "leader" "p"; bind "companions" "q" }
+    stage "left" { kind "party-left"; bind "leaver" "q"; because "lost" }
+    cast "p" "q"
+    weight 900
+    told "p" "Lost a fight from ahead, and {q} stopped following them because of it."
+    told "q" "Stopped following {p} after their company lost a fight from ahead."
+    history "company" "The loss from ahead was cited when {q} stopped following {p}."
+}
+fixture "the-leader-they-stopped-following" {
+    event "collapse" kind="fight-collapse" day=1 { leader 1; companions 2 3 }
+    event "left" kind="party-left" day=3 { leaver 2; because "collapse" }
+    event "unrelated" kind="party-left" day=4 { leaver 3 }
+    expect "left" 1 2
+    miss "unrelated" at="lost"
+}

@@ -7,7 +7,7 @@ pub enum Approach { Hunting, Travelling, Occupied, LyingInWait, Arrayed, Roused 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum Meeting { Meeting, Drop(u8), Ambush(u8), Blunder }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum Deed { FirstBlood, TellingBlow, FoeFelled, PartBroken, TurnedAside, Interrupted, Rescued, Abandoned, ExpectedPhase, UnknownPhase, Rallied, Taunted }
+pub enum Deed { FirstBlood, TellingBlow, FoeFelled, PartBroken, TurnedAside, Interrupted, Rescued, Abandoned, ExpectedPhase, UnknownPhase, Rallied, Taunted, Switched, Held }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Opening {
     pub escape: bool,
@@ -29,7 +29,7 @@ pub enum NerveProfile { #[default] Ordinary, Undaunted, EnragedByParts, Sentinel
 pub struct Tempo {
     pub escape: bool,
     pub ground: Vec<Ground>,
-    pub prepared: Vec<(ActorId,u8)>,
+    pub prepared: Vec<Prepared>,
     pub voices: Vec<EventId>,
     pub precise: Option<EventId>,
     pub blood: bool,
@@ -47,8 +47,12 @@ pub struct Tempo {
     pub first_broken: Option<(ActorId, EventId, i32)>,
 }
 #[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
+pub enum Preparation { Opening, Hunters, Switch { until: u32 } }
+#[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
+pub struct Prepared { pub actor:ActorId, pub clock:u8, pub kind:Preparation }
+#[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
 pub struct NoticeParts {pub watch:i32,pub stealth:i32,pub approach:i32,pub hidden:i32,pub ground:i32,pub perturbation:i32,pub margin:i32}
-#[derive(Clone,Copy,PartialEq,Eq,Debug)]
+#[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
 pub enum TideBand {Routed,BackFoot,Even,Pressing,Surging}
 impl TideBand {
     pub fn read(tide:i32,rules:&crate::pack::Rules)->Self {
@@ -100,10 +104,10 @@ impl Battle<'_> {
         let share=self.pack.rules.tempo_cornered_share+self.pack.rules.threshold_slack;
         i32::try_from(a2_base::fixed::ceil_div(i64::from(max)*i64::from(share),1000)).expect("morale floor fits")
     }
-    fn update_cornered(&mut self,actor:usize,cause:EventId) {
+    pub(crate) fn update_cornered(&mut self,actor:usize,cause:EventId) {
         let wanted=self.cornered(actor);
         if let Some(status)=self.pack.core.cornered {self.nerve_status(actor,status,wanted,cause);}
-        if wanted&&let Some(morale)=self.pack.core.morale {
+        if (wanted||self.discipline(actor))&&let Some(morale)=self.pack.core.morale {
             let cur=self.st.actors[actor].gauges[morale.index()].cur;
             let floor=self.cornered_floor(actor);
             if cur<floor {self.change_gauge(actor,morale,floor-cur,cause,true);}
@@ -116,6 +120,13 @@ impl Battle<'_> {
     }
     pub(crate) fn surprised(&self, actor: usize)->bool {self.st.tempo.surprised.iter().any(|(id,until)| *id==self.st.actors[actor].id&&self.st.now<*until)}
     pub(crate) fn open(&mut self, opening:&Opening) {
+        let mut adjusted=opening.clone();
+        for side in 0..2 {
+            let members=(0..self.st.actors.len()).filter(|&actor|usize::from(self.st.actors[actor].side)==side&&self.standard(actor,crate::guild::Standard::ScoutsEyes)).collect::<Vec<_>>();
+            let extra=members.iter().map(|&actor|members.iter().filter(|&&other|self.company_peers(actor,other)).count()).max().unwrap_or(0);
+            adjusted.watch[side]+=i32::try_from(extra).expect("company fits")*self.pack.rules.guild_scouts_watch;
+        }
+        let opening=&adjusted;
         self.st.tempo.ground=opening.ground.iter().copied().filter(|ground|matches!(ground,Ground::High(_))).collect();
         self.st.tempo.escape=opening.escape;
         assert_eq!(self.st.sides.len(),2,"an opening requires two principal sides");
@@ -154,7 +165,7 @@ impl Battle<'_> {
                 if let Some(gauge)=self.pack.core.stress {self.change_gauge(actor,gauge,r.tempo_surprise_stress,cause,true);}
             }
             self.emit(EventKind::FirstMove {actor:id,approach,quickness,in_hand,surprise,at},Some(cause));
-            for clock in 0..self.st.actors[actor].clocks.len() {if prepared||matches!(kind,Meeting::Drop(ahead)|Meeting::Ambush(ahead) if usize::from(ahead)==side) {self.st.tempo.prepared.push((id,clock as u8));}self.reset_clock(actor,clock as u8,at);}
+            for clock in 0..self.st.actors[actor].clocks.len() {if prepared||matches!(kind,Meeting::Drop(ahead)|Meeting::Ambush(ahead) if usize::from(ahead)==side) {self.st.tempo.prepared.push(Prepared {actor:id,clock:clock as u8,kind:if matches!(kind,Meeting::Drop(_)|Meeting::Ambush(_))&&self.standard(actor,crate::guild::Standard::Hunters) {Preparation::Hunters} else {Preparation::Opening}});}self.reset_clock(actor,clock as u8,at);}
         }
     }
     fn sees_deed(&self,watcher:usize,target:usize)->bool {
@@ -171,6 +182,11 @@ impl Battle<'_> {
     pub(crate) fn see_deed(&mut self, event:EventKind, cause:EventId, parent:Option<EventId>) {
         let r=&self.pack.rules;
         if r.tempo_tide_bound<=0 {return;}
+        if let EventKind::DamageApplied {target,by:Some(actor),vitality,..}=event&&vitality>0 {self.switched_blow(actor,target,cause);}
+        let terrible=match event {EventKind::PartSevered {actor,..}=>Some(actor),EventKind::WoundCreated {target,severity,..} if severity>=3=>Some(target),_=>None};
+        if let Some(target)=terrible&&let Some(victim)=self.index_of(target)&&let Some(stress)=self.pack.core.stress {
+            for who in 0..self.st.actors.len() {if who!=victim&&self.st.actors[who].side==self.st.actors[victim].side&&self.st.actors[who].life==LifeState::Active&&!self.surprised(who)&&self.sees_deed(who,victim)&&self.stat(who,self.pack.core.perception)>=r.tempo_witness_watch {self.change_gauge(who,stress,r.nerve_terrible_strain,cause,true);}}
+        }
         if matches!(event,EventKind::AttackResolved {degree:crate::record::Degree::Precise,..}) {self.st.tempo.precise=Some(cause);}
         let pair=match event {
             EventKind::DamageApplied {target,by:Some(actor),vitality,..} if vitality>0=>{
@@ -181,6 +197,7 @@ impl Battle<'_> {
             },
             EventKind::Downed {actor:target,by:Some(actor)}|EventKind::Died {actor:target,by:Some(actor)}=>Some((actor,target,Deed::FoeFelled,r.tempo_fell_deed,false)),
             EventKind::Deed {actor,target,kind:Deed::PartBroken}=>Some((actor,target,Deed::PartBroken,r.tempo_part_deed,false)),
+            EventKind::Deed {actor,target,kind:Deed::Switched|Deed::Held}=>Some((actor,target,if matches!(event,EventKind::Deed {kind:Deed::Held,..}) {Deed::Held} else {Deed::Switched},r.tempo_rescue_deed,matches!(event,EventKind::Deed {kind:Deed::Held,..}))),
             EventKind::Deed {actor,target,kind:Deed::TurnedAside}=>Some((actor,target,Deed::TurnedAside,r.tempo_guard_deed,false)),
             EventKind::ActionInterrupted {actor:target,by:Some(actor),..}=>Some((actor,target,Deed::Interrupted,r.tempo_guard_deed,false)),
             EventKind::Fled {actor}=>self.index_of(actor).and_then(|who|self.st.actors.iter().find(|other|other.side==self.st.actors[who].side&&other.life==LifeState::Downed)).map(|left|(actor,left.id,Deed::Abandoned,r.tempo_rescue_deed,false)),
@@ -221,21 +238,23 @@ impl Battle<'_> {
             // A species decides which sights daunt it; a broken part can instead kindle rage.
             if !friendly&&(nerves.nerve==NerveProfile::Undaunted||nerves.nerve==NerveProfile::EnragedByParts&&kind!=Deed::PartBroken) {continue;}
             if !friendly&&nerves.nerve==NerveProfile::EnragedByParts&&kind==Deed::PartBroken {if let Some(rage)=self.pack.core.rage {self.change_gauge(who,rage,weight,deed,true);}continue;}
-            if adverse&&!friendly {continue;}
+            if (adverse||kind==Deed::Held)&&!friendly {continue;}
             let leader_scale=if friendly&&self.st.actors[actor].leader {r.tempo_leader_deed_share} else if !friendly&&kind==Deed::FoeFelled&&(self.st.actors[victim].leader||self.pack.species[self.st.actors[victim].species.index()].nerve==NerveProfile::Sentinel) {r.tempo_fallen_leader_share} else {1000};
             let feeling_scale=if kind==Deed::FirstBlood&&(who==actor||who==victim) {r.tempo_first_blood_personal_share} else {1000};
             let company_scale=if friendly&&successful {
                 let extra=(i64::try_from(company-1).expect("company fits")*i64::from(r.tempo_company_deed_share)).min(i64::from(r.tempo_company_deed_cap));
                 1000+i32::try_from(extra).expect("company share is bounded")
             } else {1000};
-            let delta=pm(pm(pm(weight,leader_scale),feeling_scale),company_scale)*if friendly&&!adverse {1} else {-1};
+            let bond_scale=if friendly {self.bond_scale(who,doer)} else if kind==Deed::FoeFelled {self.bond_scale(who,target)} else {1000};
+            let delta=pm(pm(pm(pm(weight,leader_scale),feeling_scale),company_scale),bond_scale)*if friendly&&!adverse {1} else {-1};
             if let Some(gauge)=self.pack.core.morale {
                 let entry=EventId(self.st.next_event);
                 let lift=self.change_gauge(who,gauge,delta,deed,true);
-                if lift!=0 {self.detail(entry,crate::record::Detail::Nerve {actor:self.st.actors[who].id,deed:kind,weight:base_weight,run_scale:scale,leader_scale,feeling_scale,company_scale,delta:lift});}
+                if lift!=0 {self.detail(entry,crate::record::Detail::Nerve {actor:self.st.actors[who].id,deed:kind,weight:base_weight,run_scale:scale,leader_scale,feeling_scale,company_scale,bond_scale,delta:lift});}
                 if friendly {self.note_lift(lift,doer,self.st.actors[who].id,deed);}
                 self.nerve_rung(who,deed);
             }
+            if friendly&&!adverse&&(successful||matches!(kind,Deed::Switched|Deed::Held))&&let Some(stress)=self.pack.core.stress {self.change_gauge(who,stress,-if kind==Deed::Held {r.nerve_held_ease} else {r.nerve_deed_ease},deed,true);}
             if successful&&friendly&&who!=actor&&let Some(momentum)=self.pack.core.momentum {
                 self.change_gauge(who,momentum,r.tempo_company_momentum,deed,true);
             }
@@ -300,7 +319,7 @@ impl Battle<'_> {
         let Some(morale)=self.pack.core.morale else {return};let r=&self.pack.rules;
         let g=self.st.actors[actor].gauges[morale.index()];if !g.present {return;}
         let portion=share(g.cur,g.max);let old=self.st.actors[actor].morale;
-        let state=if portion>=r.tempo_exultant_share&&r.tempo_exultant_share>0 {MoraleState::Exultant} else if portion>=r.tempo_heartened_share&&r.tempo_heartened_share>0 {MoraleState::Heartened} else if matches!(old,MoraleState::Heartened|MoraleState::Exultant) {MoraleState::Steady} else {old};
+        let state=if self.nerve_at_five(actor) {MoraleState::Broken} else if portion>=r.tempo_exultant_share&&r.tempo_exultant_share>0 {MoraleState::Exultant} else if portion>=r.tempo_heartened_share&&r.tempo_heartened_share>0 {MoraleState::Heartened} else if matches!(old,MoraleState::Heartened|MoraleState::Exultant) {MoraleState::Steady} else {old};
         if matches!(state,MoraleState::Heartened|MoraleState::Exultant)&&self.st.tempo.first_heartened_side.is_none() {self.st.tempo.first_heartened_side=Some(self.st.sides[usize::from(self.st.actors[actor].side)].id);}
         for (status,wanted) in [(self.pack.core.heartened,matches!(state,MoraleState::Heartened|MoraleState::Exultant)),(self.pack.core.exultant,state==MoraleState::Exultant)] {
             if let Some(status)=status {self.nerve_status(actor,status,wanted,cause);}
@@ -320,9 +339,14 @@ impl Battle<'_> {
         if self.st.now>self.st.tempo.last_settle {self.st.tempo.last_settle=self.st.now;let from=self.st.tempo.tide;let to=from-from.signum()*from.abs().min(r.tempo_tide_settle);self.st.tempo.tide=to;if from!=to {self.emit(EventKind::TideChanged {from,to,by:None},Some(cause));}}
         let side=self.st.actors[actor].side;let tide=if side==0 {self.st.tempo.tide} else if side==1 {-self.st.tempo.tide} else {0};
         self.update_cornered(actor,cause);
+        if let Some(stress)=self.pack.core.stress {
+            let vitality=self.st.actors[actor].gauges[self.pack.core.vitality.index()];
+            if share(vitality.cur,vitality.max)<100||self.cornered(actor) {self.change_gauge(actor,stress,r.nerve_pressed_strain,cause,true);}
+            if matches!(TideBand::read(tide,r),TideBand::Routed) {self.change_gauge(actor,stress,r.nerve_routed_strain,cause,true);}
+        }
         if let Some(morale)=self.pack.core.morale {
             if tide>0 {self.change_gauge(actor,morale,r.tempo_tide_drift,cause,true);}
-            if self.cornered(actor) {let g=self.st.actors[actor].gauges[morale.index()];let floor=self.cornered_floor(actor);if g.cur<floor {self.change_gauge(actor,morale,floor-g.cur,cause,true);}if let Some(rage)=self.pack.core.rage {self.change_gauge(actor,rage,r.tempo_tide_drift,cause,true);}}
+            if self.cornered(actor)||self.discipline(actor) {let g=self.st.actors[actor].gauges[morale.index()];let floor=self.cornered_floor(actor);if g.cur<floor {self.change_gauge(actor,morale,floor-g.cur,cause,true);}if let Some(rage)=self.pack.core.rage {self.change_gauge(actor,rage,r.tempo_tide_drift,cause,true);}}
             self.nerve_rung(actor,cause);
         }
     }

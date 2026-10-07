@@ -11,7 +11,7 @@ use crate::ids::*;
 use crate::pack::{BattlePack, LoadError, frame, unframe};
 use crate::setup::*;
 
-pub const SCENARIO_FORMAT: u32 = 4;
+pub const SCENARIO_FORMAT: u32 = 5;
 pub const SCENARIO_MAGIC: [u8; 4] = *b"A2BS";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -69,6 +69,7 @@ pub enum MatrixOption {
     Equip(Vec<EquipmentId>),
     Doctrine(DoctrineId),
     Knowledge(Vec<KnowledgeFact>),
+    BondFights { other: String, fights: u16 },
     Nothing,
 }
 
@@ -90,6 +91,8 @@ pub enum ScenarioObjective {
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct ScenarioCombatant {
+    pub company: Option<CompanyId>,
+    pub bonds: Vec<(String,i32,u16)>,
     pub name: String,
     pub species: SpeciesId,
     pub doctrine: DoctrineId,
@@ -199,6 +202,7 @@ impl Scenario {
         let order: Vec<usize> = if swapped { (0..self.sides.len()).rev().collect() } else { (0..self.sides.len()).collect() };
         let mut combatants = Vec::new();
         let mut actors = Vec::new();
+        let mut bonds = Vec::new();
         let mut next = 0u16;
         let mut bosses: Vec<(String, u16, SideId)> = Vec::new();
         for side_index in order {
@@ -217,6 +221,9 @@ impl Scenario {
                         }
                         MatrixOption::Doctrine(doctrine) => combatant.doctrine = *doctrine,
                         MatrixOption::Knowledge(facts) => combatant.knowledge.extend_from_slice(facts),
+                        MatrixOption::BondFights {other,fights}=>{
+                            match combatant.bonds.iter_mut().find(|(known,_,_)|known==other) {Some((_,_,count))=>*count=*fights,None=>combatant.bonds.push((other.clone(),0,*fights))}
+                        }
                         MatrixOption::Nothing => {}
                     }
                 }
@@ -248,18 +255,30 @@ impl Scenario {
                     let id = ActorId(next);
                     next += 1;
                     actors.push((if count > 1 { format!("{}-{}", template.name, copy + 1) } else { template.name.clone() }, id));
+                    bonds.push((id,combatant.bonds.clone()));
                     combatants.push(CombatantSetup {
+                        order_scope:crate::setup::OrderScope::Side,orders:Vec::new(),company:combatant.company,
                         id, side: SideId(side_index as u8), species: combatant.species, body: pack.species[combatant.species.index()].body,
                         attributes: combatant.attributes.clone(), build: combatant.build.clone(),
                         equipment: combatant.equipment.iter().map(|&equipment| Equipped { slot: pack.equipment[equipment.index()].slot, equipment, integrity: pack.equipment[equipment.index()].integrity, quality: 1000, provenance: 0 }).collect(),
                         consumables: combatant.consumables.clone(), qualities: combatant.qualities.clone(), injuries: combatant.injuries.clone(), start_shares: Vec::new(), start_gauges: combatant.start_gauges.clone(), start_statuses: Vec::new(),
-                        knowledge: combatant.knowledge.clone(), doctrine: combatant.doctrine, placement: combatant.placement, leader: combatant.leader,
+                        bonds: Vec::new(), nerve: None, knowledge: combatant.knowledge.clone(), doctrine: combatant.doctrine, placement: combatant.placement, leader: combatant.leader,
                         retreat_below: combatant.retreat_below, potion_below: combatant.potion_below,
                     });
                 }
             }
         }
         let id_of = |name: &str| actors.iter().find(|(known, _)| known == name).map(|(_, id)| *id);
+        for (actor,bindings) in bonds {
+            let index=combatants.iter().position(|combatant|combatant.id==actor).expect("a bond bearer exists");
+            for (name,strength,fights) in bindings {
+                let other=id_of(&name).expect("a bond names a combatant in this cell");
+                assert!(other!=actor,"a bond names a companion");
+                assert_eq!(combatants[index].side,combatants.iter().find(|combatant|combatant.id==other).expect("bond companion").side,"bonds remain on one side");
+                combatants[index].bonds.push(Bond {other,strength,fights});
+            }
+            combatants[index].bonds.sort_by_key(|bond|bond.other);
+        }
         let sides = self.sides.iter().enumerate().map(|(index, side)| SideSetup {
             id: SideId(index as u8),
             objective: match &side.objective {

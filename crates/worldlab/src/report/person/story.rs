@@ -10,7 +10,8 @@ impl Ctx<'_> {
     pub(super) fn person_story(&self,id:PlayerId)->String {
         let life=self.biographies.lines(id);
         let outings=self.expeditions_of(id);
-        if life.is_empty()&&outings.is_empty() {return String::new();}
+        let nerve=self.biographies.nerve(id);
+        if life.is_empty()&&outings.is_empty()&&nerve.is_empty() {return String::new();}
         let opening=self.biographies.opening(id);
         let mut outings=outings.into_iter().peekable();
         let mut lines=Vec::with_capacity(life.len());
@@ -24,6 +25,11 @@ impl Ctx<'_> {
             });
         }
         lines.extend(outings.map(outing));
-        self.assets.render("life-story.html",context! {opening=>html(self.told(&opening.text,&opening.mentions)),lines})
+        let nerve:Vec<_>=nerve.iter().map(|line|context! {
+            days=>if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())},
+            told=>html(self.told(&line.text,&line.mentions)),why=>html(self.why_link(id,line)),
+            opens=>html(self.fights(&line.evidence,&mut BTreeSet::new())),
+        }).collect();
+        self.assets.render("life-story.html",context! {opening=>html(self.told(&opening.text,&opening.mentions)),lines,nerve})
     }
 }

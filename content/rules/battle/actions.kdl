@@ -125,6 +125,7 @@ ability "rally" tags="speech" {
     phases startup=3 recovery=6
     selector "allies" range="close"
     effect "restore" gauge="morale" amount=22
+    effect "ease" amount=5
     telegraph at=0 cue="drawing-breath" specificity=1
     cooldown 90
 }
@@ -331,7 +332,7 @@ ability "call-out" tags="speech" {
     intent "speech"
     phases startup=3 recovery=3
     selector "allies" range="close"
-    effect "tell" share=700
+    effect "tell" share=350
     charges 1
 }
 
@@ -342,5 +343,42 @@ ability "order" tags="speech" {
     selector "enemy" range="far"
     requires "leads"
     effect "order"
+    charges 1
     cooldown 100
+}
+
+
+ability "switch" tags="speech" {
+    intent "speech" "support"
+    phases startup=1 recovery=8
+    selector "ally" range="close"
+    requires "opening(engaged)"
+    effect "switch"
+    cooldown 90
+}
+
+ability "cover" tags="defensive" {
+    intent "support"
+    phases startup=2 active=60 recovery=4
+    selector "ally" range="close"
+    target-requires "has-tag(incapacitated)"
+    effect "cover" ticks=90
+}
+
+ability "steady" tags="speech" {
+    intent "speech" "support"
+    phases startup=2 recovery=5
+    selector "ally" range="close"
+    target-requires "cmp(gauge(stress), ge, const(15))"
+    effect "ease" amount=3
+    cooldown 120
+}
+
+ability "jest" tags="speech" {
+    intent "speech" "support"
+    phases startup=3 recovery=24
+    selector "allies" range="close"
+    requires "cmp(count(allies), ge, const(1))"
+    effect "ease" amount=2
+    cooldown 180
 }

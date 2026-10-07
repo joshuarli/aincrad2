@@ -198,7 +198,7 @@ mod tests {
         let mut actor = fixtures::view();
         actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None, player:PlayerId(1), gender:a2_base::Gender::Woman, age:20, spouse:None,
             level:3, group:None, nerve_band:0, asked_turnback:false, weapon:None, missing_parts:Vec::new(), party:None, raid:None, hurt:Default::default() });
-        actor.relationships.push(RelationshipStatus { player:PlayerId(1), affinity:300, trust:300, respect:0, familiarity:Permille::ONE,
+        actor.relationships.push(RelationshipStatus {fights:0, player:PlayerId(1), affinity:300, trust:300, respect:0, familiarity:Permille::ONE,
             friend:true, memories:Vec::new(), seen:None, dead:false, occupation:None });
         (content, actor)
     }

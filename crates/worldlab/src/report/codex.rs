@@ -418,6 +418,9 @@ impl<'a> Ctx<'a> {
             Predicate::Believes(fact,value)=>Prose::new("believes ").then(self.rule(Rule::Fact(*fact))).say(format!(" is {value}")),
             Predicate::Expects(tag)=>Prose::new(format!("expects a {} move",self.tag(*tag))),
             Predicate::Leads=>Prose::new("leads its side"),
+            Predicate::AllyShaken=>Prose::new("an active companion is shaken or broken"),
+            Predicate::AwaitingSwitch=>Prose::new("a heard switch invitation is still pending"),
+            Predicate::SwitchOpening=>Prose::new("a timely switch leaves an opening for a full technique"),
         }
     }
     fn effect(&self,effect:&Effect)->Prose {
@@ -442,6 +445,10 @@ impl<'a> Ctx<'a> {
                     other=>self.rule(Rule::Gauge(*gauge)).say(" changes by ").then(self.quantity(other)).say(if *share {" thousandths of maximum"} else {""}).say(on(who)),
                 }
             },
+            Effect::Strain {amount,who}=>Prose::new(format!("adds {amount} stress{}",on(who))),
+            Effect::Ease {amount,who}=>Prose::new(format!("eases {amount} stress{}",on(who))),
+            Effect::Switch=>Prose::new("calls a companion into the opening; timing improves with fights together"),
+            Effect::Cover {ticks:lasting}=>Prose::new(format!("stands over a fallen companion for {}",ticks(*lasting))),
             Effect::Treat {class,who}=>Prose::new(format!("treats {}{}",self.tag(*class),on(who))),
             Effect::ApplyStatus {status,ticks:lasting,stacks,who}=>Prose::new("applies ").then(self.rule(Rule::Status(*status)))
                 .say(if *stacks>1 {format!(" ×{stacks}")} else {String::new()}).say(if *lasting>0 {format!(" for {}",ticks(*lasting))} else {String::new()}).say(on(who)),
@@ -952,7 +959,14 @@ impl<'a> Ctx<'a> {
                 let def=&content.scales[id.index()];
                 // A scale the rules ask for by name says what its figures count; any other is its rungs alone.
                 let scale=ScaleName::ALL.iter().find(|name|content.runtime.scale(**name)==Some(id)).map_or(scales::Scale {def,measure:scales::Measure::Plain},|name|self.scale(*name));
-                Explained::new("Scale",title,Prose::new(&def.describe)).fact("Rungs",Prose::new(scale.ladder()))
+                let mut explanation=Explained::new("Scale",title,Prose::new(&def.describe)).fact("Rungs",Prose::new(scale.ladder()));
+                if content.runtime.scale(ScaleName::Stress)==Some(id) {
+                    explanation=explanation.fact("Levels",Prose::new(content.nerve.levels.iter().enumerate().map(|(at,level)|format!("{}: {} from {}",scales::numeral((at+1) as u8),level.title,level.at)).collect::<Vec<_>>().join(" · ")))
+                        .fact("Standing effects",Prose::join(content.nerve.levels.iter().enumerate().map(|(at,level)|Prose::new(format!("{}: ",scales::numeral((at+1) as u8))).then(Prose::join(level.modifiers.iter().map(|modifier|self.person_modifier(modifier,"level")),"; ")))," · "))
+                        .fact("Crossings",Prose::new(format!("Each armed crossing draws a break or a hold. A level rearms below the threshold beneath it; each test grants {} minutes of reprieve. Marks remain and deepen to III.",content.nerve.reprieve_minutes)))
+                        .fact("Relief",Prose::new(format!("A night's comfort eases {} per point; confiding eases {}; camp eases {} per hour; a quiet room eases {} per hour. Rallying, steady words, witnessed deeds and winning ease combat strain.",content.nerve.comfort_eases,content.nerve.confide_eases,content.nerve.camp_eases,content.nerve.quiet_eases)));
+                }
+                explanation
             },
             Term::PersonStat(stat)=>{
                 let (what,readers)=self.stat_rules(stat);
@@ -1172,7 +1186,7 @@ impl<'a> Ctx<'a> {
             Stat::MendingRate=>("How fast wounds mend.".into(),std::iter::once(format!("daily: each tended wound closes {} sooner per 10% above 100%, later per 10% below",scales::duration(a2_base::time::MINUTES_PER_DAY/10)))
                 .chain(bridge.filter(|bridge|bridge.convalesce>0).map(|bridge|format!("bed rest: each hour takes {} more off every mending wound × this stat",scales::duration(u32::try_from(bridge.convalesce).expect("checked positive"))))).collect()),
             Stat::StressFade=>("How fast carried stress eases.".into(),bridge.map_or_else(Vec::new,|bridge|vec![format!("daily: -{} stress × this stat",bridge.stress_fade.max(0)),format!("bed rest: -{} stress per hour × this stat",bridge.convalesce_stress.max(0))])),
-            Stat::StressGain=>("How much of a fight's stress a person carries out of it.".into(),pack.core.stress.map_or_else(Vec::new,|gauge|vec![format!("after a fight: stress gained × this stat, up to the gauge's {}",pack.gauges[gauge.index()].max_base)])),
+            Stat::StressGain=>("How strongly combat strain lands on a person.".into(),pack.core.stress.map_or_else(Vec::new,|gauge|vec![format!("each accepted combat strain × this stat before testing, up to the gauge's {}",pack.gauges[gauge.index()].max_base)])),
             Stat::StressGainFrom(cause)=>(format!("How much stress {} puts on a person.",stress_cause_name(&self.saved.content,cause)),vec![format!("strain from {} × this stat. A reprieve blocks new strain",stress_cause_name(content,cause))]),
             Stat::Steadiness=>("Points added to all five nerve thresholds.".into(),vec![format!("nerve thresholds ({}) shift by this stat, within 1 to 100",content.nerve.levels.iter().map(|level|level.at.to_string()).collect::<Vec<_>>().join(", "))]),
             Stat::ShakenAt=>("The carried stress at which a person is shaken.".into(),bridge.map_or_else(Vec::new,|bridge|vec![format!("at or above this ({} by default) a person leaves a fight at {} of their usual retreat share",bridge.stress_shaken,percent(i64::from(bridge.shaken_retreat)))])),
@@ -1373,6 +1387,9 @@ impl<'a> Ctx<'a> {
             TraitAbout::Skill(skill)=>parts.push(Prose::new("For ").then(self.the(Term::Skill(*skill))).say(".")),
             TraitAbout::Knack(node)=>parts.push(Prose::new(format!("For {} techniques.",self.knack_techniques(node)))),
             TraitAbout::Feared(feared)=>{parts.push(Prose::new(format!("Fear of {}.",feared.what)));parts.push(self.fear_in_play(feared));},
+        }
+        for entry in self.saved.content.nerve_entries.iter().filter(|entry|entry.mark==def.id) {
+            parts.push(Prose::new(format!("{} at level {} leaves this permanent mark, deepening only to III. {}",if entry.held {"Holding"} else {"Breaking"},scales::numeral(entry.level),entry.fight.map_or(String::new(),|effect|format!("During combat: {}.",effect.name())))));
         }
         let does=Prose::join(def.modifiers.iter().map(|modifier|self.person_modifier(modifier,"level")),"; ");
         if !does.is_empty() {parts.push(sentence(does));}
@@ -1610,7 +1627,7 @@ fn gauge_role(pack:&BattlePack,gauge:GaugeId)->Option<&'static str> {
     else if is(core.barrier) {"Absorbs damage before it reaches the body."}
     else if is(core.control) {"A shield against control effects. While any is left, a control effect is absorbed and drains it by the effect's duration."}
     else if is(core.rage) {"Fury. Rises when hurt and when allies fall."}
-    else if is(core.stress) {"Mental strain. No effect during the fight; carried out of it, where it makes a fighter retreat sooner."}
+    else if is(core.stress) {"Mental strain. Armed level crossings can break or hold during the fight. What remains is carried into the next fight."}
     else {return None})
 }
 /// What the engine itself does with a stat it knows by role.

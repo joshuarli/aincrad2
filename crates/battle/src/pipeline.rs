@@ -270,7 +270,7 @@ impl Battle<'_> {
             let other = &self.st.actors[index];
             index != target && index != attacker && other.side == side
                 && other.protecting.is_some_and(|(ward, until)| usize::from(ward) == target && until > self.st.now)
-                && other.band == self.st.actors[target].band && self.can_react(index)
+                && other.band == self.st.actors[target].band && (self.can_react(index)||other.covering&&other.life==crate::setup::LifeState::Active&&!self.helpless(index)&&!self.surprised(index))
         })
     }
 

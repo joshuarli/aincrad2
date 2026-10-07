@@ -239,7 +239,7 @@ impl Scene {
     pub fn know_occupation(&mut self,id:PlayerId,other:PlayerId,occupation:CareerId) {
         let actor=&mut self.observers[id.index()];
         if let Some(known)=actor.relationships.iter_mut().find(|known|known.player==other) {known.occupation=Some(occupation);return;}
-        actor.relationships.push(RelationshipStatus {player:other,affinity:0,trust:0,respect:0,familiarity:Permille::ZERO,friend:false,memories:Vec::new(),seen:None,dead:false,occupation:Some(occupation)});
+        actor.relationships.push(RelationshipStatus {fights:0,player:other,affinity:0,trust:0,respect:0,familiarity:Permille::ZERO,friend:false,memories:Vec::new(),seen:None,dead:false,occupation:Some(occupation)});
     }
     pub fn believe(&mut self,id:PlayerId,name:a2_content::runtime::FactName,a:u32,b:u32,value:i32) {
         let fact=FactRef {kind:self.content.runtime.fact(name).expect("fixture fact resolves"),a,b};

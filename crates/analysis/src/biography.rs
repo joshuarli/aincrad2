@@ -8,6 +8,7 @@ use crate::{character,history,stories::StoryLine,told::{Entity,Mentioned,Told}};
 
 mod fare;
 mod work;
+mod nerve;
 
 // This is a display ceiling, never a target number of beats for a life.
 pub const MAX_BIOGRAPHY_LINES:usize=12;
@@ -37,7 +38,7 @@ impl BiographyLine {
 
 /// Build once per saved run so all cards share event indexing and story recognition.
 /// Text never uses current memory-ring slots to explain an earlier decision.
-pub struct BiographyIndex {players:Vec<Vec<BiographyLine>>,openings:Vec<Told>}
+pub struct BiographyIndex {players:Vec<Vec<BiographyLine>>,openings:Vec<Told>,nerve:Vec<Vec<BiographyLine>>}
 impl BiographyIndex {
     /// The lives as the chronicle alone tells them, with no recognised shape and no kept fight.
     pub fn new(world:&World,content:&Content,scores:&[i64])->Self {Self::with(world,content,scores,&[],&[])}
@@ -66,8 +67,10 @@ impl BiographyIndex {
         }
         let players=lives.into_iter().map(|life|select(context.merged(life,&common),world.players.len())).collect();
         let openings=world.players.iter().map(|player|context.opening(player.id)).collect();
-        Self {players,openings}
+        let nerve=world.players.iter().map(|player|context.nerve_chapter(player.id)).collect();
+        Self {players,openings,nerve}
     }
+    pub fn nerve(&self,player:PlayerId)->&[BiographyLine] {&self.nerve[player.index()]}
     pub fn lines(&self,player:PlayerId)->&[BiographyLine] {&self.players[player.index()]}
     /// Who the person was when they arrived, which a life story opens on. It is of no day
     /// and no event, so it stands apart from the lines and is never one of the twelve.
@@ -496,6 +499,18 @@ impl Context<'_> {
         let pastime=||named(at.and_then(|at|self.content.pastimes.get(at)).map(|def|def.title.as_str()));
         let feast=||->Option<Told> {Some(at.and_then(|at|self.content.feast_days.get(at))?.title.as_str().into())};
         Some(match kind {
+            "broke"|"held" if personal=>{
+                let row=self.content.nerve_entries.get(at?)?;
+                let mark=&self.content.traits[row.mark.index()];
+                let cause=event.second.and_then(|id|usize::try_from(id).ok()).and_then(|id|self.content.stress_causes.get(id))?;
+                (self.point(event,if kind=="held" {"biography-nerve-held"} else {"biography-nerve-broke"},&[("{entry}",row.title.to_lowercase().into()),("{mark}",Told::naming(&mark.title.to_lowercase(),Entity::Trait(mark.id))),("{cause}",cause.title.to_lowercase().into())]),Emphasis::Consequence,Theme::Nerve)
+            }
+            "turned-back" if personal=>(self.point(event,"biography-nerve-turned-back",&[("{other}",self.player(second?))]),Emphasis::Consequence,Theme::Nerve),
+            "pushed-on" if personal=>(self.point(event,"biography-nerve-pushed-on",&[("{other}",self.player(second?))]),Emphasis::Consequence,Theme::Nerve),
+            "confided"=>(self.point(event,"biography-nerve-confided",&[("{other}",self.player(other()?))]),Emphasis::Recognition,Theme::Nerve),
+            "turned-fight" if personal=>(self.point(event,"biography-turned-fight",&[]),Emphasis::Consequence,Theme::Survival),
+            "heartened" if personal=>(self.point(event,"biography-heartened",&[("{other}",self.player(second?))]),Emphasis::Recognition,Theme::Company),
+            "heartened" if second==Some(player)=>(self.point(event,"biography-heartened-by",&[("{other}",self.player(primary))]),Emphasis::Recognition,Theme::Company),
             "nerve-broken" if personal=>(self.point(event,"biography-nerve-broken",&[]),Emphasis::Consequence,Theme::Nerve),
             "nerve-mended" if personal=>(self.point(event,"biography-nerve-mended",&[]),Emphasis::Recognition,Theme::Nerve),
             "grief" if personal=>(self.point(event,"biography-grief",&[("{other}",self.player(second?))]),Emphasis::Consequence,Theme::Nerve),

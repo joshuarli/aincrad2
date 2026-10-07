@@ -8,3 +8,11 @@
         <li><span class="day">{{ line.days }}</span>{{ line.told }}{% if line.why %} {{ line.why }}{% endif %}{{ line.opens }}</li>
     {% endfor %}
 </ol>
+{% if nerve %}
+    <h3>Nerve</h3>
+    <ol class="story">
+        {% for line in nerve %}
+            <li><span class="day">{{ line.days }}</span>{{ line.told }}{% if line.why %} {{ line.why }}{% endif %}{{ line.opens }}</li>
+        {% endfor %}
+    </ol>
+{% endif %}

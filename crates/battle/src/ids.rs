@@ -16,6 +16,7 @@ macro_rules! define_id {
 }
 
 define_id!(ActorId(u16));
+define_id!(CompanyId(u32));
 define_id!(SideId(u8));
 define_id!(AttributeId(u8));
 define_id!(CapacityId(u8));

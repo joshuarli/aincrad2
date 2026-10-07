@@ -38,6 +38,7 @@ pub enum RngTag {
     ScriptSpawn = 6,
     Coverage = 7,
     OpeningNotice = 8,
+    NerveTest = 9,
 }
 
 /// Battle streams live in their own key space so they can never collide with a

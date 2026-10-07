@@ -117,7 +117,9 @@ support; decisions need no hidden injury constants or clinician skill.
 Stress (0–100) has authored thresholds at 20, 40, 60, 80 and 100, shifted by
 steadiness. Every armed upward crossing tests nerve and leaves a permanent graded
 mark or a held gift. Relief must reach below the previous rung to rearm it. The
-meter never kills directly. At the shaken level a person breaks off a fight at one
+meter never kills directly. Armed crossings also test inside fights; a break can
+freeze, flee, berserk or drop a weapon, and the permanent mark is saved once. Rally,
+steady words, witnessed deeds and winning ease combat strain. At the shaken level a person breaks off a fight at one
 and a half times their chosen retreat threshold. Worn people decline raids;
 broken people withdraw and break obligations due during their withdrawal.
 

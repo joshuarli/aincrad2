@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::storylet::Storylet;
 
-pub const NARRATION_FORMAT: u32 = 11;
+pub const NARRATION_FORMAT: u32 = 12;
 pub const NARRATION_MAGIC: [u8; 4] = *b"A2BN";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -78,6 +78,15 @@ pub struct KeyId(pub u16);
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum Cond {
     Deed(a2_battle::tempo::Deed),
+    Tide(a2_battle::tempo::TideBand),
+    Turn(bool),
+    Shape(crate::tempo::Shape),
+    TraitReaction(Reaction),
+    Lifted(bool),
+    NerveHeld(bool),
+    NerveBreak(NerveBreak),
+    Opening(OpeningKind),
+    Timely(bool),
     Channel(ChannelId),
     Family(FamilyId),
     AbilityTag(TagId),
@@ -123,8 +132,18 @@ pub enum Cond {
     PartWas(Condition),
 }
 
-/// How a battle ended for those who did not win it.
+/// The visible consequence of an armed nerve test.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum NerveBreak { Hold, Freeze, Run, Berserk, Drop }
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum OpeningKind { Meeting, Drop, Ambush, Blunder }
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum Reaction { Bold, Cautious, Quiet }
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+/// How a battle ended for those who did not win it.
 pub enum Ending {
     Killed,
     Routed,
@@ -180,6 +199,7 @@ pub enum Form {
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum Hole {
     Person(Role, Form),
+    Shape,
     Part,
     /// The acting combatant's weapon.
     Weapon,
@@ -324,7 +344,7 @@ pub fn roles(key: &str) -> &'static [(&'static str, Role)] {
     match key {
         "attack-resolved" | "exchange-run" | "damage-applied" | "wound-created" | "part-severed" | "dealt" | "left" | "spent" | "sweep" | "sweep-struck" => &[("attacker", A), ("actor", A), ("victim", T), ("target", T)],
         "guard-resolved" => &[("defender", A), ("actor", A), ("attacker", T), ("target", T)],
-        "deed" | "action-started" | "action-resolved" | "reacted" | "speech-act" | "engaged" | "disengaged" | "mercy-shown" => &[("actor", A), ("target", T)],
+        "switched" | "covered" | "deed" | "action-started" | "action-resolved" | "reacted" | "speech-act" | "engaged" | "disengaged" | "mercy-shown" => &[("actor", A), ("target", T)],
         "action-intent-observed" => &[("observer", A), ("actor", A), ("source", T), ("target", T)],
         "action-interrupted" | "status-applied" | "downed" | "died" | "stabilized" | "treated" | "summoned" | "tempo-granted" | "surrender-refused" | "caught" | "part-condition-changed" => &[("actor", A), ("victim", A), ("by", T), ("target", T)],
         "meanwhile" => &[("victim", T), ("target", T)],
@@ -381,12 +401,13 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
         // Harm can come from nobody in particular (a bleed, a fall): only the one harmed is certain.
         ("damage-applied" | "wound-created" | "part-severed", role) => role == Role::Target,
         (_, Role::Actor) => true,
-        ("deed" | "attack-resolved" | "sweep-struck" | "dealt" | "left" | "spent" | "exchange-run" | "guard-resolved" | "intercepted" | "mercy-shown" | "caught" | "surrender-refused" | "stabilized" | "treated" | "tempo-granted" | "engaged" | "disengaged" | "reacted", Role::Target) => true,
+        ("switched" | "covered" | "deed" | "attack-resolved" | "sweep-struck" | "dealt" | "left" | "spent" | "exchange-run" | "guard-resolved" | "intercepted" | "mercy-shown" | "caught" | "surrender-refused" | "stabilized" | "treated" | "tempo-granted" | "engaged" | "disengaged" | "reacted", Role::Target) => true,
         ("intercepted", Role::Other) => true,
         ("recall-friend" | "recall-saved-by", Role::Target) => true,
         _ => false,
     };
     match hole {
+        Hole::Shape => matches!(key, "battle-ended" | "fight-shape"),
         Hole::Person(role, _) => person(role),
         Hole::Verb => matches!(key, "attack-resolved" | "sweep-struck"),
         Hole::Amount | Hole::Channel => key == "dealt",

@@ -60,6 +60,7 @@ impl World {
             },
         }};
         let event_start=self.chronicle.len();
+        self.battle_nerve_outcome(&pair,setup,&outcome,location,None);
         let winner=outcome.results.iter().find(|(_,result)|*result==a2_battle::SideResult::Won).map(|(side,_)|pair[usize::from(side.0)]);
         let dead=std::array::from_fn(|slot|!outcome.carryover[slot].alive);
         let harmed=std::array::from_fn(|slot|outcome.carryover[slot].vitality<outcome.carryover[slot].vitality_start);
@@ -82,7 +83,7 @@ impl World {
             self.players[id.index()].body.hp=after.hp;
             self.players[id.index()].episode_damage=self.players[id.index()].episode_damage.checked_add(after.harm).expect("episode damage fits");
             let before=self.players[id.index()].nerve.stress;
-            if let Some(stress)=self.battle.core.stress&&let Some((_,value))=carry.gauges.iter().find(|(gauge,_)|*gauge==stress) {
+            if entered.nerve.is_none()&&let Some(stress)=self.battle.core.stress&&let Some((_,value))=carry.gauges.iter().find(|(gauge,_)|*gauge==stress) {
                 let brought=entered.start_gauges.iter().find(|(gauge,_)|*gauge==stress).map_or(0,|(_,value)|i64::from(*value));
                 let out=i64::from(*value).max(0);
                 let scaled=if out>brought {brought+mul_div(out-brought,self.rate(id,Stat::StressGain),1000)} else {out};
@@ -91,7 +92,7 @@ impl World {
             }
             self.count_fared(entered,false,crate::fighting::Fared {died:!carry.alive,fled:carry.status==LifeState::Fled,won:winner==Some(id)});
             if !carry.alive {continue;}
-            let cause=self.cause_named("fight");self.nerve_changed(id,before,cause);
+            if entered.nerve.is_none() {let cause=self.cause_named("fight");self.nerve_changed(id,before,cause);}
             let fresh=after.fresh.clone();
             for mut wound in after.fresh {
                 self.open_wound(&mut wound,foul,bindings[slot].0);

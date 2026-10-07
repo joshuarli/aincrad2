@@ -76,10 +76,11 @@ pub enum Qualifier {
     Overturning,
     /// `part-condition-changed`: the part stopped working, having worked until then.
     Broken,
+    Turned,
 }
 
 impl Qualifier {
-    pub const NAMES: [(&'static str, Qualifier); 5] = [("landed", Qualifier::Landed), ("missed", Qualifier::Missed), ("timed", Qualifier::Timed), ("overturning", Qualifier::Overturning), ("broken", Qualifier::Broken)];
+    pub const NAMES: [(&'static str, Qualifier); 6] = [("landed", Qualifier::Landed), ("missed", Qualifier::Missed), ("timed", Qualifier::Timed), ("overturning", Qualifier::Overturning), ("broken", Qualifier::Broken), ("turned", Qualifier::Turned)];
 
     /// The event kind key this qualifier narrows.
     pub fn kind(self) -> &'static str {
@@ -88,6 +89,7 @@ impl Qualifier {
             Qualifier::Timed => "action-intent-observed",
             Qualifier::Overturning => "fact-learned",
             Qualifier::Broken => "part-condition-changed",
+            Qualifier::Turned => "tide-changed",
         }
     }
 
@@ -106,7 +108,7 @@ impl Qualifier {
 impl Pattern {
     fn fits(&self, source: Source<'_>, position: usize) -> bool {
         let kind = &source.log.events[position].kind;
-        kind.index() == usize::from(self.kind) && self.qualifier.is_none_or(|qualifier| qualifier.holds(kind))
+        kind.index() == usize::from(self.kind) && self.qualifier.is_none_or(|qualifier| if qualifier==Qualifier::Turned {crate::tempo::turned(source,&source.log.events[position])} else {qualifier.holds(kind)})
             && self.tagged.is_none_or(|tag| tagged(source, position, tag))
     }
 }
@@ -146,6 +148,7 @@ pub enum RoleSource {
     /// A member of the side the battle the anchor belongs to was won by, or lost by.
     WinningSide,
     LosingSide,
+    OpeningAdvantage,
 }
 
 /// A predicate over the bound cast and the Log. Roles are indices into `Storylet::roles`.
@@ -185,6 +188,26 @@ pub enum Require {
     Knew(u8),
     /// The role is of a kind that carries this tag.
     Tagged(u8, TagId),
+    /// The opening surprised this role's side.
+    Surprised(u8),
+    HadDrop(u8),
+    NeverRecovered(u8),
+    FirstStrike(u8),
+    /// This role's deed recovered the lead, which never returned to the opposing band.
+    SustainedTurn(u8),
+    /// The second role had the largest named friendly morale lift caused by the anchor's deed.
+    LargestLift(u8, u8),
+    HeartenedBlow(u8),
+    WasExultant(u8),
+    CorneredReturned(u8),
+    /// Continuous cover lasted until the second role was tended, died, or the fight ended.
+    CoveredToEnd(u8, u8),
+    /// An in-time switch's first landed blow finished or crippled; a late one took harm.
+    SwitchFinish(bool),
+    /// The role's side fled with more than half its maximum vitality still present.
+    NerveFirst(u8),
+    TurnsAtLeast(u16),
+    Shape(crate::tempo::Shape),
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -219,10 +242,10 @@ impl Require {
     /// The latest-declared role the predicate reads, if it reads any.
     fn needs(&self) -> Option<u8> {
         match *self {
-            Require::FirstOfKind | Require::Degree(..) => None,
-            Require::SameSide(a, b) | Require::DifferentSide(a, b) | Require::Distinct(a, b) | Require::Trailed(a, b, _) => Some(a.max(b)),
+            Require::FirstOfKind | Require::Degree(..) | Require::SwitchFinish(_) | Require::TurnsAtLeast(_) | Require::Shape(_) => None,
+            Require::SameSide(a, b) | Require::DifferentSide(a, b) | Require::Distinct(a, b) | Require::Trailed(a, b, _) | Require::LargestLift(a, b) | Require::CoveredToEnd(a,b) => Some(a.max(b)),
             Require::Desperate(role) | Require::LastStanding(role) | Require::Outnumbered(role) | Require::OutOfFight(role) | Require::SideWon(role) | Require::SideLost(role)
-            | Require::WasEndangered(role) | Require::Survived(role) | Require::Fell(role) | Require::Knew(role) | Require::Tagged(role, _) => Some(role),
+            | Require::Surprised(role) | Require::HadDrop(role) | Require::NeverRecovered(role) | Require::FirstStrike(role) | Require::SustainedTurn(role) | Require::HeartenedBlow(role) | Require::WasExultant(role) | Require::CorneredReturned(role) | Require::NerveFirst(role) | Require::WasEndangered(role) | Require::Survived(role) | Require::Fell(role) | Require::Knew(role) | Require::Tagged(role, _) => Some(role),
         }
     }
 }
@@ -234,8 +257,8 @@ impl Temporal {
 /// Which of `event-actor`, `event-target` and `event-other` events of this kind can supply.
 pub fn anchor_slots(key: &str) -> [bool; 3] {
     match key {
-        "battle-started" | "battle-ended" | "side-resolved" | "objective-met" | "zone-changed" => [false, false, false],
-        "intercepted" => [true, true, true],
+        "opening" | "battle-started" | "battle-ended" | "side-resolved" | "objective-met" | "zone-changed" => [false, false, false],
+        "intercepted" | "switched" => [true, true, true],
         // The one who dropped it, and whoever's blow made them.
         "item-dropped" => [true, true, false],
         key if roles(key).iter().any(|(_, role)| *role == Role::Target) => [true, true, false],
@@ -310,11 +333,24 @@ pub fn participants(source: Source<'_>, position: usize) -> Participants {
         | EventKind::Moved { actor, .. } | EventKind::Fled { actor } | EventKind::Routed { actor } | EventKind::Surrendered { actor } | EventKind::TriggerCapped { actor } | EventKind::ItemUsed { actor, .. }
         | EventKind::IntentRejected { actor, .. } | EventKind::FactLearned { actor, .. } | EventKind::Left { actor, .. } => Participants { actor: Some(actor), target: None, other: None, on: Some(actor), by: agent() },
         EventKind::ScriptEvent { actor, .. } => Participants { actor, target: None, other: None, on: actor, by: None },
+        EventKind::Switched {actor,partner,enemy,..} => Participants {actor:Some(actor),target:Some(partner),other:Some(enemy),on:Some(partner),by:Some(actor)},
+        EventKind::Covered {actor,target,..} => doing(actor,Some(target)),
+        EventKind::NerveTest {actor,..} => suffering(actor,None),
         EventKind::Deed {actor,target,..} => doing(actor,Some(target)),
         EventKind::SecondWind {actor,..} | EventKind::FirstMove {actor,..} => doing(actor,None),
         EventKind::TideChanged {by,..} => Participants {actor:by,..Participants::default()},
         EventKind::Opening {..} | EventKind::BattleStarted | EventKind::BattleEnded { .. } | EventKind::SideResolved { .. } | EventKind::ObjectiveMet { .. } | EventKind::ZoneChanged { .. } => Participants::default(),
     }
+}
+
+/// Causal parents are bounded even for synthetic logs with an invalid cycle.
+fn descends_from(source:Source<'_>,mut event:EventId,ancestor:EventId)->bool {
+    for _ in 0..=CAUSE_DEPTH {
+        if event==ancestor {return true;}
+        let Some(parent)=source.log.get(event).and_then(|event|event.cause) else {return false;};
+        event=parent;
+    }
+    false
 }
 
 /// One combatant's course through the fight, as far as predicates ask about it.
@@ -454,6 +490,10 @@ impl<'a> Matcher<'a> {
             RoleSource::EnemyOf(of) => side_of(of).map_or_else(Vec::new, |side| self.members(cast, |other, _| other != side)),
             RoleSource::WinningSide => self.members(cast, |side, _| won(side)),
             RoleSource::LosingSide => self.members(cast, |side, _| lost(side)),
+            RoleSource::OpeningAdvantage => {
+                let ahead=self.source.log.events.iter().find_map(|event|match event.kind {EventKind::Opening {kind:a2_battle::tempo::Meeting::Drop(side) | a2_battle::tempo::Meeting::Ambush(side),..}=>Some(SideId(side)),_=>None});
+                self.members(cast,|side,_|Some(side)==ahead)
+            }
         }
     }
 
@@ -461,6 +501,91 @@ impl<'a> Matcher<'a> {
         let who = |role: u8| cast[usize::from(role)];
         let side = |role: u8| self.course(who(role)).map(|course| course.side);
         match *require {
+            Require::Shape(shape) => crate::tempo::shape(self.source) == shape,
+            Require::TurnsAtLeast(count) => crate::tempo::turns(self.source) >= usize::from(count),
+            Require::Surprised(role) => self.source.log.events.iter().any(|event| matches!(event.kind, EventKind::Opening {kind:a2_battle::tempo::Meeting::Ambush(ahead),..} if side(role) != Some(SideId(ahead))) || matches!(event.kind,EventKind::Opening {kind:a2_battle::tempo::Meeting::Blunder,..})),
+            Require::HadDrop(role) => self.source.log.events.iter().any(|event| matches!(event.kind,EventKind::Opening {kind:a2_battle::tempo::Meeting::Drop(ahead) | a2_battle::tempo::Meeting::Ambush(ahead),..} if side(role)==Some(SideId(ahead)))),
+            Require::NeverRecovered(role) => {
+                let own = side(role);
+                let mut behind = false;
+                let mut recovered = false;
+                for event in &self.source.log.events {
+                    if let EventKind::TideChanged {to,..} = event.kind {
+                        let band = a2_battle::tempo::TideBand::read(if own==Some(SideId(1)) {-to} else {to},&self.source.pack.rules);
+                        if matches!(band,a2_battle::tempo::TideBand::Routed | a2_battle::tempo::TideBand::BackFoot) {behind=true;}
+                        else if behind {recovered=true;}
+                    }
+                }
+                behind && !recovered
+            }
+            Require::FirstStrike(role) => {
+                let Some(blow) = self.source.log.events.iter().find(|event| matches!(event.kind,EventKind::AttackResolved {attacker,..} if self.source.side(attacker)==side(role))) else {return false;};
+                !self.source.log.events.iter().any(|event| (event.tick<blow.tick || (event.tick==blow.tick && event.id<blow.id)) && matches!(event.kind,EventKind::ActionStarted {actor,..} | EventKind::AttackResolved {attacker:actor,..} if self.source.side(actor)!=side(role)))
+            }
+            Require::SustainedTurn(role) => {
+                let EventKind::TideChanged {to,by:Some(actor),..} = self.event(anchor).kind else {return false;};
+                let direction = if side(role)==Some(SideId(0)) {1} else {-1};
+                let ahead = |value| matches!(a2_battle::tempo::TideBand::read(value*direction,&self.source.pack.rules),a2_battle::tempo::TideBand::Pressing | a2_battle::tempo::TideBand::Surging);
+                let behind = |value| matches!(a2_battle::tempo::TideBand::read(value*direction,&self.source.pack.rules),a2_battle::tempo::TideBand::BackFoot | a2_battle::tempo::TideBand::Routed);
+                actor==who(role) && ahead(to) && !ahead(crate::tempo::tide_before(self.source,anchor))
+                    && self.source.log.events[..anchor].iter().any(|event|matches!(event.kind,EventKind::TideChanged {to,..} if behind(to)))
+                    && !self.source.log.events[anchor+1..].iter().any(|event|matches!(event.kind,EventKind::TideChanged {to,..} if behind(to)))
+            }
+            Require::LargestLift(doer,witness) => {
+                let Some(morale)=self.source.pack.core.morale else {return false;};
+                let cause=self.event(anchor).cause;
+                let mut lifts:Vec<_>=self.source.log.events.iter().filter_map(|event|match event.kind {
+                    EventKind::GaugeChanged {actor,gauge,from,to} if gauge==morale && to>from && actor!=who(doer) && self.source.side(actor)==side(doer) && event.cause==cause && self.source.dossier.person(actor).is_some_and(|card|!card.name.is_empty()) => Some((to-from,actor,event.id)),_=>None,
+                }).collect();
+                lifts.sort_by_key(|(change,actor,id)|(std::cmp::Reverse(*change),*actor,*id));
+                lifts.first().is_some_and(|(_,actor,_)|*actor==who(witness))
+            }
+            Require::HeartenedBlow(role) => {
+                let EventKind::Deed {actor,kind:a2_battle::tempo::Deed::TellingBlow,..}=self.event(anchor).kind else {return false;};
+                let shaken=self.source.log.events[..anchor].iter().position(|event|matches!(event.kind,EventKind::StatusApplied {actor,status,..} if actor==who(role) && Some(status)==self.source.pack.core.shaken));
+                actor==who(role) && shaken.is_some_and(|at|self.source.log.events[at+1..anchor].iter().any(|event|matches!(event.kind,EventKind::GaugeChanged {actor,gauge,from,to} if actor==who(role) && Some(gauge)==self.source.pack.core.morale && to>from) && event.cause.and_then(|cause|self.source.log.get(cause)).is_some_and(|cause|matches!(cause.kind,EventKind::Deed {actor,..} if actor!=who(role) && self.source.side(actor)==side(role)))))
+            }
+            Require::WasExultant(role) => {
+                let mut exultant=false;
+                for event in &self.source.log.events[..anchor] {if let EventKind::MoraleStateChanged {actor,state,..}=event.kind && actor==who(role) {exultant=state==a2_battle::record::MoraleState::Exultant;}}
+                exultant
+            }
+            Require::CorneredReturned(role) => matches!(self.event(anchor).kind,EventKind::StatusApplied {actor,status,..} if actor==who(role) && Some(status)==self.source.pack.core.cornered)
+                && !self.source.log.events[anchor+1..].iter().any(|event|matches!(event.kind,EventKind::Fled {actor} | EventKind::Died {actor,..} if actor==who(role)))
+                && self.source.log.events[anchor+1..].iter().enumerate().any(|(offset,_)|matches!(crate::tempo::band(self.source,Some(who(role)),anchor+offset+2),a2_battle::tempo::TideBand::Pressing | a2_battle::tempo::TideBand::Surging)),
+            Require::CoveredToEnd(coverer,fallen) => {
+                let EventKind::Covered {actor,target,until}=self.event(anchor).kind else {return false;};
+                let end=self.source.log.events[anchor+1..].iter().find(|event|matches!(event.kind,EventKind::Died {actor,..} | EventKind::Stabilized {actor,..} if actor==who(fallen)) || matches!(event.kind,EventKind::BattleEnded {..}));
+                actor==who(coverer) && target==who(fallen) && end.is_some_and(|end| {
+                    let mut covered_until=until;
+                    for event in self.source.log.events[anchor+1..].iter().take_while(|event|event.id<end.id) {
+                        if matches!(event.kind,EventKind::Died {actor,..} | EventKind::Downed {actor,..} | EventKind::Fled {actor} if actor==who(coverer)) {return false;}
+                        if let EventKind::Covered {actor,target,until}=event.kind && actor==who(coverer) && target==who(fallen) {
+                            if event.tick>covered_until {return false;}
+                            covered_until=covered_until.max(until);
+                        }
+                    }
+                    covered_until>=end.tick
+                })
+            }
+            Require::SwitchFinish(timely) => {
+                let EventKind::Switched {partner,enemy,until,timely:actual,..}=self.event(anchor).kind else {return false;};
+                if actual!=timely {return false;}
+                if timely {
+                    let Some(blow)=self.source.log.events[anchor+1..].iter().find(|event|matches!(event.kind,EventKind::AttackResolved {attacker,target,degree,..} if attacker==partner && target==enemy && degree>=Degree::Graze)) else {return false;};
+                    if blow.tick>=until {return false;}
+                    self.source.log.events[anchor+1..].iter().filter(|event|descends_from(self.source,event.id,blow.id)).any(|event|matches!(event.kind,EventKind::Downed {actor,by:Some(by)} | EventKind::Died {actor,by:Some(by)} if actor==enemy && by==partner) || matches!(event.kind,EventKind::PartConditionChanged {actor,to,..} if actor==enemy && to>=Condition::Crippled))
+                } else {
+                    self.source.log.events[anchor+1..].iter().take_while(|event|!matches!(event.kind,EventKind::Switched {partner:new,..} if new==partner)).any(|event|matches!(event.kind,EventKind::DamageApplied {target,by:Some(by),vitality,..} if target==partner && by==enemy && vitality>0))
+                }
+            }
+            Require::NerveFirst(role) => {
+                let Some(own)=side(role) else {return false;};
+                let members:Vec<_>=self.courses.iter().filter(|course|course.side==own).collect();
+                let current:i32=members.iter().map(|course|Self::at(&course.vitality,anchor).unwrap_or(0)).sum();
+                let maximum:i32=members.iter().map(|course|course.vitality_max).sum();
+                current*2>maximum && self.result(who(role))==Some(SideResult::Fled)
+            }
             Require::FirstOfKind => !self.by_kind[usize::from(storylet.anchor.kind)].iter().take_while(|position| **position < anchor).any(|position| storylet.anchor.fits(self.source, *position)),
             Require::SameSide(a, b) => side(a).is_some() && side(a) == side(b),
             Require::DifferentSide(a, b) => side(a).is_some() && side(b).is_some() && side(a) != side(b),

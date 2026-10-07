@@ -94,10 +94,10 @@ pub struct ToldDef { pub of: Vec<String>, pub text: String }
 
 /// The chapters of a world's history a storylet can speak in.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum Chapter { Company, Work, Consequences, Reach }
+pub enum Chapter { Company, Work, Consequences, Reach, Nerve }
 
 impl Chapter {
-    pub fn parse(name: &str) -> Option<Self> { match name { "company" => Some(Self::Company), "work" => Some(Self::Work), "consequences" => Some(Self::Consequences), "reach" => Some(Self::Reach), _ => None } }
+    pub fn parse(name: &str) -> Option<Self> { match name { "company" => Some(Self::Company), "work" => Some(Self::Work), "consequences" => Some(Self::Consequences), "reach" => Some(Self::Reach), "nerve"=>Some(Self::Nerve), _ => None } }
 }
 
 /// How a match reads in the history of its world, and the chapter it belongs to.

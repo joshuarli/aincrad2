@@ -403,6 +403,7 @@ contract! {
     /// whether they are known to be dead, and what they are held to do. Nothing of the
     /// kind is kept of anyone a person has no relationship with.
     pub struct RelationshipStatus {
+        pub fights:u16,
         pub player: PlayerId,
         pub affinity: i16,
         pub trust: i16,
@@ -655,6 +656,10 @@ contract! {
 
     /// The deciding combatant's own state, exactly.
     pub struct BattleSelf {
+        pub order_scope:BattleOrderScope,
+        pub orders:Vec<BattleOrder>,
+        pub incoming_switch:Option<u16>,
+        pub switch_enemy:Option<u16>,
         pub gauges: Vec<BattleGauge>,
         pub statuses: Vec<String>,
         pub hurt_parts: Vec<BattlePart>,
@@ -662,6 +667,23 @@ contract! {
         /// Distance band from the middle of the field.
         pub band: u8,
     }
+
+    pub struct BattleOrder {
+        pub by:Option<u16>,
+        pub kind:BattleOrderKind,
+        pub authority:u16,
+    }
+
+    #[serde(rename_all="kebab-case")]
+    pub enum BattleOrderKind {
+        FocusTarget(u16),
+        FocusPart(String),
+        RetreatAt(i32),
+        HoldRear,
+    }
+
+    #[serde(rename_all="kebab-case")]
+    pub enum BattleOrderScope {Side,Recipients}
 
     /// Another combatant, as the decider perceives them: never their exact state.
     pub struct BattleOther {

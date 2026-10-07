@@ -21,6 +21,19 @@ impl Battle<'_> {
         let pick = |who: &Who| match who { Who::Target => target, Who::Actor => ctx.actor };
         let present = |battle: &Self, index: usize| matches!(battle.st.actors[index].life, LifeState::Active | LifeState::Downed);
         match effect {
+            Effect::Strain {amount,who}|Effect::Ease {amount,who}=>{
+                let subject=pick(who);if !present(self,subject) {return;}
+                {
+                    let stress=pack.core.stress.expect("strain and ease require a core stress binding");
+                    let amount=if matches!(effect,Effect::Ease {..}) {
+                        let share=if self.company_peers(ctx.actor,subject)&&self.standard(ctx.actor,crate::guild::Standard::OneVoice)&&self.standard(subject,crate::guild::Standard::OneVoice) {1000+self.pack.rules.tempo_bond_share} else if ctx.ability.is_some_and(|ability|pack.abilities[ability.index()].intents.contains(&IntentKind::Speech)) {self.bond_scale(subject,self.st.actors[ctx.actor].id)} else {1000};
+                        -pm(pm(*amount,ctx.quality),share)
+                    } else {*amount};
+                    self.change_gauge(subject,stress,amount,ctx.cause,true);
+                }
+            }
+            Effect::Switch=>self.switch(ctx,target),
+            Effect::Cover {ticks}=>self.cover(ctx,target,*ticks),
             Effect::Damage(spec) => {
                 if !present(self, target) { return; }
                 let struck = self.strike(spec, ctx, target);
@@ -137,7 +150,7 @@ impl Battle<'_> {
                     let id = ActorId(self.st.actors.last().map_or(0, |last| last.id.0) + 1);
                     let setup = crate::setup::CombatantSetup {
                         id, side, species: *species, body: def.body, attributes: Vec::new(), build: Default::default(), equipment: Vec::new(), consumables: Vec::new(), qualities: Vec::new(),
-                        injuries: Vec::new(), start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), knowledge: Vec::new(), doctrine: def.doctrine, placement, leader: false, retreat_below: 0, potion_below: 0,
+                        injuries: Vec::new(), start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), order_scope:crate::setup::OrderScope::Side, orders: Vec::new(), company: None, bonds: Vec::new(), nerve: None, knowledge: Vec::new(), doctrine: def.doctrine, placement, leader: false, retreat_below: 0, potion_below: 0,
                     };
                     self.enter(&setup);
                     self.emit(EventKind::Summoned { actor: id, by: Some(by) }, Some(ctx.cause));
@@ -257,14 +270,22 @@ impl Battle<'_> {
                 });
                 let sure = pack.rules.known_confidence;
                 let said: Vec<KnowledgeFact> = self.st.actors[ctx.actor].facts.iter().filter(|fact| fact.confidence >= sure && about(fact.subject)).copied().collect();
+                let share=*share;
                 for fact in said {
-                    let confidence = u8::try_from(pm(i32::from(fact.confidence), *share).clamp(0, 255)).expect("clamped to a byte");
+                    let confidence = u8::try_from(pm(i32::from(fact.confidence), share).clamp(0, 255)).expect("clamped to a byte");
                     self.learn(target, KnowledgeFact { confidence, provenance: Provenance::Briefed, last_confirmed: 0, ..fact }, ctx.cause);
                 }
             }
             Effect::Order { part } => {
                 if !self.st.actors[ctx.actor].leader { return; }
                 let order = match part { Some(tag) => Order::FocusPart(*tag), None => Order::FocusTarget(self.st.actors[target].id) };
+                if self.st.actors[ctx.actor].order_scope==crate::setup::OrderScope::Recipients {
+                    // Delivered company commands retain their frozen recipients and
+                    // authority when the caller changes the instruction in battle.
+                    let by=self.st.actors[ctx.actor].id;
+                    for recipient in &mut self.st.actors {for command in &mut recipient.orders {if command.by==by {command.order=order;}}}
+                    return;
+                }
                 let orders = &mut self.st.sides[usize::from(self.st.actors[ctx.actor].side)].orders;
                 orders.retain(|held| std::mem::discriminant(held) != std::mem::discriminant(&order));
                 orders.push(order);

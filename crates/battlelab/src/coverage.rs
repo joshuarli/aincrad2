@@ -99,6 +99,15 @@ fn cond_text(lab: &Lab, cond: &Cond) -> String {
     let pack = &lab.pack;
     let truth = |value: bool| if value { "true" } else { "false" };
     match *cond {
+        Cond::Tide(band) => format!("tide={}",match band {a2_battle::tempo::TideBand::Routed=>"routed",a2_battle::tempo::TideBand::BackFoot=>"back-foot",a2_battle::tempo::TideBand::Even=>"even",a2_battle::tempo::TideBand::Pressing=>"pressing",a2_battle::tempo::TideBand::Surging=>"surging"}),
+        Cond::Turn(value) => format!("turn={}",truth(value)),
+        Cond::Shape(shape) => format!("shape={}",match shape {a2_battle_text::tempo::Shape::WireToWire=>"wire-to-wire",a2_battle_text::tempo::Shape::Comeback=>"comeback",a2_battle_text::tempo::Shape::Collapse=>"collapse",a2_battle_text::tempo::Shape::SeeSaw=>"see-saw",a2_battle_text::tempo::Shape::Grind=>"grind",a2_battle_text::tempo::Shape::Rout=>"rout",a2_battle_text::tempo::Shape::Ambush=>"ambush"}),
+        Cond::TraitReaction(reaction) => format!("reaction={}",match reaction {a2_battle_text::pack::Reaction::Bold=>"bold",a2_battle_text::pack::Reaction::Cautious=>"cautious",a2_battle_text::pack::Reaction::Quiet=>"quiet"}),
+        Cond::Lifted(value) => format!("lifted={}",truth(value)),
+        Cond::NerveHeld(value) => format!("nerve-held={}",truth(value)),
+        Cond::NerveBreak(effect) => format!("nerve-break={}",match effect {a2_battle_text::pack::NerveBreak::Hold=>"hold",a2_battle_text::pack::NerveBreak::Freeze=>"freeze",a2_battle_text::pack::NerveBreak::Run=>"run",a2_battle_text::pack::NerveBreak::Berserk=>"berserk",a2_battle_text::pack::NerveBreak::Drop=>"drop"}),
+        Cond::Opening(kind) => format!("opening={}",match kind {a2_battle_text::pack::OpeningKind::Meeting=>"meeting",a2_battle_text::pack::OpeningKind::Drop=>"drop",a2_battle_text::pack::OpeningKind::Ambush=>"ambush",a2_battle_text::pack::OpeningKind::Blunder=>"blunder"}),
+        Cond::Timely(value) => format!("timely={}",truth(value)),
         Cond::Deed(deed) => format!("deed={deed:?}"),
         Cond::Channel(channel) => format!("channel={}", pack.channels[channel.index()].name),
         Cond::Family(family) => format!("family={}", pack.families[family.index()].name),

@@ -60,6 +60,13 @@ impl<'p> Battle<'p> {
         // Results never depend on the order combatants were listed in.
         combatants.sort_by_key(|combatant| combatant.id);
         assert!(combatants.windows(2).all(|pair| pair[0].id != pair[1].id), "combatant ids must be unique");
+        for actor in &combatants {
+            assert!(actor.orders.len()<=combatants.len()&&actor.orders.windows(2).all(|pair|pair[0].by<pair[1].by),"scoped commands have at most one sorted command per issuer");
+            for command in &actor.orders {
+            assert!((0..=1000).contains(&command.authority),"command authority is a bounded share");
+            assert!(combatants.iter().any(|issuer|issuer.id==command.by&&issuer.side==actor.side&&issuer.order_scope==OrderScope::Recipients),"a scoped command names a declared issuer on the same side");
+            if let Order::RetreatAt(share)=command.order {assert!((0..=1000).contains(&share),"ordered retreat is a bounded share");}
+        }}
         let st = State {
             tempo: crate::tempo::Tempo {escape:true,..crate::tempo::Tempo::default()}, seed: setup.seed, now: 0, limits: setup.limits, bands: setup.arena.bands.max(1),
             zones: setup.arena.zones.iter().map(|zone| ZoneState { def: zone.clone(), states: zone.states.clone() }).collect(),
@@ -67,7 +74,7 @@ impl<'p> Battle<'p> {
             pending: None, over: false, stalled: false, recount: true,
             timed_objectives: setup.sides.iter().any(|side| matches!(side.objective, Objective::Survive(_) | Objective::BreakPart(..) | Objective::Escape | Objective::Protect(_) | Objective::FirstBlood | Objective::Half)),
             script: setup.script.iter().map(|step| (step.clone(), false)).collect(),
-            social: Vec::new(), recorder, log: Log::default(), trace: Trace::default(), root: EventId(0),
+            social: Vec::new(), nerve_tests: Vec::new(), stress: Vec::new(), recorder, log: Log::default(), trace: Trace::default(), root: EventId(0),
         };
         let mut battle = Battle { pack, st, scratch: CombatView::default(), spare: Vec::new(), targets: Vec::new(), reads: Vec::new(), read_of: None };
         battle.st.root = battle.emit(EventKind::BattleStarted, None);
@@ -79,6 +86,9 @@ impl<'p> Battle<'p> {
                 battle.schedule(tick, OccPhase::Script, 0, What::Script(index as u16));
             }
         }
+        battle.refresh_company();
+        for actor in 0..battle.st.actors.len() {battle.update_cornered(actor,battle.st.root);}
+        battle.dreadful_opening();
         battle.settle(battle.st.root);
         battle.check_end();
         battle
@@ -86,6 +96,17 @@ impl<'p> Battle<'p> {
 
     /// Adds a combatant to the fight and puts it on the timeline.
     pub(crate) fn enter(&mut self, setup: &CombatantSetup) -> usize {
+        if let Some(nerve)=&setup.nerve {
+            assert!(self.pack.core.stress.is_some(),"a nerve setup requires the carried stress gauge");
+            assert!(nerve.armed&!31==0&&nerve.strain_share>=0,"nerve arming and strain share are bounded");
+            assert!(nerve.levels.windows(2).all(|pair|pair[0].level<pair[1].level&&pair[0].threshold<=pair[1].threshold),"nerve levels and thresholds ascend");
+            for level in &nerve.levels {
+                assert!((1..=5).contains(&level.level)&&level.hold_permille<=1000&&level.rearm_below<=level.threshold,"nerve level bounds");
+                for entry in &level.entries {assert_eq!(entry.held,matches!(entry.effect,NerveEffect::Hold),"holding has no break effect");}
+            }
+        }
+        assert!(setup.bonds.iter().all(|bond|bond.other!=setup.id&&(0..=1000).contains(&bond.strength)),"bonds name companions and have bounded strength");
+        assert!(setup.bonds.windows(2).all(|pair|pair[0].other<pair[1].other),"bonds are sorted by unique companion IDs");
         let pack = self.pack;
         let species = &pack.species[setup.species.index()];
         let body = &pack.bodies[setup.body.index()];
@@ -182,6 +203,8 @@ impl<'p> Battle<'p> {
         let doctrine = &pack.doctrines[setup.doctrine.index()];
         let index = self.st.actors.len();
         self.st.actors.push(Fighter {
+            order_scope:setup.order_scope,orders:setup.orders.clone(),
+            company:setup.company, bonds: setup.bonds.clone(), nerve: setup.nerve.clone(), nerve_reprieve_until: self.st.now+setup.nerve.as_ref().map_or(0,|nerve|nerve.reprieve_remaining), nerve_counter:0, incoming_switch:None, frozen_until:0, nerve_running:false, nerve_berserk_until:0, switching:None, covering:false,
             id: setup.id, side, species: setup.species, body: setup.body, bulk: species.bulk.max(1), life: LifeState::Active, leader: setup.leader,
             attributes, stats: vec![0; pack.stats.len()], dirty: true, mods_dirty: true, hands: 0, covered: 0, vital_lost: false, capacities: vec![0; pack.capacities.len()],
             parts, wounds, drifting: (0..pack.gauges.len()).filter(|&gauge| gauges[gauge].present && (pack.gauges[gauge].regen != 0 || pack.gauges[gauge].regen_stat.is_some())).map(|gauge| GaugeId(gauge as u8)).collect(),
@@ -220,12 +243,19 @@ impl<'p> Battle<'p> {
             let state = &mut self.st.actors[index].gauges[gauge.index()];
             if state.present { state.cur = value.clamp(0, state.max); }
         }
+        if let Some(stress)=pack.core.stress {let value=self.st.actors[index].gauges[stress.index()].cur;self.nerve_crossing(index,value,value,self.st.root);}
         self.st.actors[index].vitality_start = self.st.actors[index].gauges[pack.core.vitality.index()].cur;
         for gauge in 0..pack.gauges.len() { self.gauge_thresholds(index, GaugeId(gauge as u8), self.st.root); }
         // What a combatant walks in with is on them before anything is timed, so it bears on
         // their first decision as on every later one.
         for &(status, stacks) in &setup.start_statuses {
             self.apply_status(index, crate::statuses::Applying { stacks: stacks.max(1), carried: true, ..crate::statuses::Applying::new(status, Some(index)) }, self.st.root);
+        }
+        if pack.core.inspired_resolve.is_some_and(|status|setup.start_statuses.iter().any(|(held,_)|*held==status))&&let Some(morale)=pack.core.morale {
+            let gauge=self.st.actors[index].gauges[morale.index()];
+            let floor=i32::try_from(a2_base::fixed::ceil_div(i64::from(gauge.max)*i64::from(pack.rules.tempo_heartened_share),1000)).expect("inspired morale fits");
+            self.change_gauge(index,morale,(floor-gauge.cur).max(0),self.st.root,true);
+            self.nerve_rung(index,self.st.root);
         }
         self.refresh(index);
         let source = self.source(index, 0);
@@ -431,6 +461,7 @@ impl<'p> Battle<'p> {
 
     /// The tick a combatant under a no-action status may act again, if it is under one.
     fn blocked_until(&self, actor: usize) -> Option<u32> {
+        if self.st.now<self.st.actors[actor].frozen_until {return Some(self.st.actors[actor].frozen_until);}
         self.st.actors[actor].statuses.iter().filter(|status| self.pack.statuses[status.status.index()].no_act)
             .map(|status| if status.until == 0 { self.st.now + self.pack.rules.upkeep_ticks } else { status.until }).max().filter(|until| *until > self.st.now)
     }
@@ -460,7 +491,7 @@ impl<'p> Battle<'p> {
         }
         let id = fighter.id;
         let target_id = target.map(|target| self.st.actors[target].id);
-        let event = self.emit(EventKind::ActionStarted { actor: id, ability: intent.ability, target: target_id, aim: intent.aim }, None);
+        let event = self.emit(EventKind::ActionStarted { actor: id, ability: intent.ability, target: target_id, aim: intent.aim }, self.st.actors[actor].switching.map(|(_,_,_,_,cause)|cause));
         for &(gauge,take) in paid.iter().take(def.costs.len()) {
             if take>0 {let to=self.st.actors[actor].gauges[gauge.index()].cur;self.emit(EventKind::GaugeChanged {actor:id,gauge,from:to+take,to},Some(event));}
         }
@@ -470,8 +501,10 @@ impl<'p> Battle<'p> {
         if self.st.actors[actor].mods_dirty { self.refresh(actor); }
         let rate = self.rate(actor);
         let base = self.tuned_ticks(actor, intent.ability, Tuned::Startup, def.startup);
-        let credit=self.st.tempo.prepared.iter().position(|source|*source==(id,clock));
-        let startup=if let Some(at)=credit {self.st.tempo.prepared.remove(at);0} else {scaled(base, rate)};
+        self.st.tempo.prepared.retain(|source|!matches!(source.kind,crate::tempo::Preparation::Switch {until} if until<=now));
+        let credit=self.st.tempo.prepared.iter().any(|source|source.actor==id&&source.clock==clock&&match source.kind {crate::tempo::Preparation::Opening=>true,crate::tempo::Preparation::Hunters=>def.intents.contains(&IntentKind::Damage),crate::tempo::Preparation::Switch {..}=>def.intents.contains(&IntentKind::Damage)});
+        let startup=if credit {self.st.tempo.prepared.retain(|source|source.actor!=id||source.clock!=clock);0} else {scaled(base, rate)};
+        if def.effects.iter().any(|effect|matches!(effect,Effect::Switch))&&let Some(partner)=target {self.st.actors[partner].incoming_switch=Some((id,now+startup));}
         self.note_tuned(actor, Some(intent.ability), Tuned::Startup, event);
         if self.tracing() { self.detail(event, Detail::Timing { base, rate: rate as i32, debt: 0, ticks: startup }); }
         let generation = self.st.actors[actor].clocks[usize::from(clock)].generation;
@@ -810,6 +843,7 @@ impl<'p> Battle<'p> {
             let (id, result) = (self.st.sides[side].id, self.st.sides[side].result.expect("every side has a result"));
             self.emit(EventKind::SideResolved { side: id, result }, None);
         }
+        self.nerve_aftermath();
         self.tempo_aftermath();
         self.st.stalled = stalled;
         self.st.over = true;
@@ -844,6 +878,7 @@ impl<'p> Battle<'p> {
             injuries.sort();
             let vitality = actor.gauges[pack.core.vitality.index()].cur;
             carryover.push(Carryover {
+                nerve_armed:actor.nerve.as_ref().map_or(0,|nerve|nerve.armed), nerve_reprieve_ticks:actor.nerve_reprieve_until.saturating_sub(self.st.now),
                 actor: actor.id, vitality, vitality_max: actor.gauges[pack.core.vitality.index()].max, vitality_start: actor.vitality_start, blood: pack.core.blood.map_or(0, |blood| actor.gauges[blood.index()].cur),
                 gauges: pack.gauges.iter().enumerate().filter(|(gauge, def)| def.persistent && actor.gauges[*gauge].present).map(|(gauge, _)| (GaugeId(gauge as u8), actor.gauges[gauge].cur)).collect(),
                 injuries,
@@ -866,12 +901,12 @@ impl<'p> Battle<'p> {
             });
             for fact in actor.facts.iter().filter(|fact| fact.provenance == Provenance::Observed && fact.last_confirmed > 0) { learned.push((actor.id, *fact)); }
         }
-        let digest = postcard::to_allocvec(&(&results, self.st.now, &carryover, &self.st.social, &contribution, &learned, &self.st.tempo, self.st.stalled, self.st.next_event)).expect("outcome serializes");
+        let digest = postcard::to_allocvec(&(&results, self.st.now, &carryover, &self.st.social, &self.st.nerve_tests, &self.st.stress, &contribution, &learned, &self.st.tempo, self.st.stalled, self.st.next_event)).expect("outcome serializes");
         let log = std::mem::take(&mut self.st.log);
         let trace = std::mem::take(&mut self.st.trace);
         let recorder = self.st.recorder;
         Outcome {
-            tempo:self.st.tempo.clone(), results, duration: self.st.now, carryover, social: self.st.social.clone(), contribution, learned,
+            nerve_tests:self.st.nerve_tests.clone(), stress:self.st.stress.clone(), tempo:self.st.tempo.clone(), results, duration: self.st.now, carryover, social: self.st.social.clone(), contribution, learned,
             log_digest: (recorder != Recorder::Off).then(|| *blake3::hash(&postcard::to_allocvec(&log).expect("log serializes")).as_bytes()),
             log, trace: (recorder == Recorder::Full).then_some(trace),
             state_digest: *blake3::hash(&digest).as_bytes(), stalled: self.st.stalled,
@@ -896,6 +931,11 @@ impl<'p> Battle<'p> {
                     }
                 }
             }
+        }
+        if fighter.nerve_running&&let Some(flee)=pack.core.flee&&out.iter().any(|intent|intent.ability==flee) {out.retain(|intent|intent.ability==flee);}
+        if self.st.now<fighter.nerve_berserk_until {
+            let closest=out.iter().filter(|intent|pack.abilities[intent.ability.index()].intents.contains(&IntentKind::Damage)).filter_map(|intent|intent.target.and_then(|target|self.index_of(target).map(|index|(self.distance(actor,index),target)))).min();
+            if let Some((_,target))=closest {out.retain(|intent|intent.target==Some(target)&&pack.abilities[intent.ability.index()].intents.contains(&IntentKind::Damage));}
         }
         // Fear, taunts and a broken nerve narrow what is possible; they never choose.
         // Each narrowing applies only while it leaves something to do.

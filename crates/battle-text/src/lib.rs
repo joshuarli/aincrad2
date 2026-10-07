@@ -17,6 +17,7 @@ pub mod pack;
 pub mod reading;
 pub mod sheet;
 pub mod storylet;
+pub mod tempo;
 
 pub use dossier::{Citation, Dossier, History, ItemCard, Outsider, PersonCard, Pronouns, Relation};
 pub use mention::{Concept, Links, Marked, Mention, Plain, Span};

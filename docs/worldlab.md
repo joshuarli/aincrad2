@@ -260,7 +260,7 @@ prefix is an error; another stored moment is never substituted.
 
 ### A run directory
 
-`meta.json` (run format 11, seed, content and battle fingerprints, code identity,
+`meta.json` (run format 13, seed, content and battle fingerprints, code identity,
 players, day cap, end reason, final hash, elapsed time, optional profile, and `floors`: each
 floor completed, in the order they fell, with its number, its boss, the minute
 and day the boss fell and the hash of the world stored for that minute),
@@ -1776,18 +1776,21 @@ The text client accepts `found-band <PLAYER>`, `leave-group <cost|leader|company
 JSON object. The corresponding acts and `membership` proposal have the same wire
 shape for external programs and the native controller.
 
-The kept fight sheet includes how the sides met (with the recorded notice
-calculations and first moments behind its line), a tide strip, and causal gauge
-chips. Three inline changes are shown beside each step, followed by an overflow
-count. A sentence that says only that a gauge moved is left out of the telling
-until the reader ticks the box above it, and has no chip of its own; the full
-ledger remains available below, behind a disclosure that says how many changes
-it holds. A fight nobody turned, with nothing recorded of anyone's heart, has no
-heart panel. Authored mechanic notes appear once per fight. Nerve rows show
-start, low and end values with five pips and accumulated stress. Participant
-views hide other fighters’ exact gauges and opening inputs; the chronicler sees
-all of them. The roster records approach and what was in hand. The heart panel
-attributes the sustained turn, largest lift and earliest loss of heart.
+Fight telling takes its shape from the first principal side, uses tide-sensitive
+phrases, and gives local turns room for a named witness's reaction. The kept fight
+sheet includes how the sides met (with the recorded notice calculations and first
+moments behind its line), a tide strip, and causal gauge chips. Three inline changes
+are shown beside each step, followed by an overflow count. A sentence that says
+only that a gauge moved is left out of the telling until the reader ticks the box
+above it, and has no chip of its own; the full ledger remains available below,
+behind a disclosure that says how many changes it holds. A fight nobody turned,
+with nothing recorded of anyone's heart, has no heart panel. Authored mechanic notes
+appear once per fight. Nerve rows show outlined greyscale start and end bars, low
+values with five pips and accumulated stress; per-step stress chips retain the
+specific gauge event's cause. Participant views hide other fighters’ exact gauges
+and opening inputs; the chronicler sees all of them. The roster records approach,
+what was in hand, and stress before and after the fight. The heart panel attributes
+the sustained turn, largest lift and earliest loss of heart.
 ### Nerve inspection
 
 Person sheets include a five-shade outlined bar, the run's grey course with
@@ -1802,6 +1805,8 @@ five levels. Metrics expose current levels,
 per-level tests, retests, deepened marks, source strain/relief totals and deaths
 within one day of a break. Source events have zero narrative significance and
 retain typed causes; reporting indexes the chronicle once for each saved report.
+Biographies and recognized world history have a Nerve chapter; crossings, marks
+and explicit leader choices use chronicle evidence.
 
 ## Saved-run validation and report presentation
 

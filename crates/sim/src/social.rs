@@ -256,11 +256,26 @@ impl World {
         let rule_id=self.content.runtime.rel_rule(rule).unwrap_or_else(||panic!("missing relationship rule {}",rule.name()));
         self.relation_effect_id(from,to,rule_id,event,commitment);
     }
+    /// Shared encounters and social rules retain ties under the same eviction bound.
+    pub(crate) fn ensure_relationship(&mut self,from:PlayerId,to:PlayerId)->Option<usize> {
+        if from==to {return None;}
+        let limit=usize::from(self.content.tuning.relationship_limit);
+        #[cfg(feature = "memory-audit")]
+        if self.players[from.index()].relations.len()>=limit&&!self.players[from.index()].relations.iter().any(|edge|edge.to==to) {crate::memory::capture(self);}
+        let edges=&mut self.players[from.index()].relations;
+        if !edges.iter().any(|r|r.to==to) {
+            if edges.len()>=limit {
+                let eviction=edges.iter().enumerate().filter(|(_,r)|!r.friend).min_by_key(|(_,r)|(i32::from(r.familiarity.get())+i32::from(r.trust.get()).abs()+i32::from(r.affinity.get()).abs(),r.to)).map(|(i,_)|i);
+                if let Some(index)=eviction {edges.remove(index);}else{return None;}
+            }
+            edges.push(Relationship {fights:0,to,familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:self.time.day(),memories:Vec::new(),seen:None,dead:false,occupation:None});edges.sort_by_key(|r|r.to);
+        }
+        self.players[from.index()].relations.iter().position(|edge|edge.to==to)
+    }
     pub(crate) fn relation_effect_id(&mut self,from:PlayerId,to:PlayerId,rule_id:RelRuleId,event:EventId,commitment:Option<CommitmentId>) {
         if from==to {return;}
         let definition=&self.content.rel_rules[rule_id.index()];
         let (trust_delta,affinity_delta,respect_delta,familiarity_delta,retain_memory)=(definition.trust,definition.affinity,definition.respect,definition.familiarity,definition.memory);
-        let limit=usize::from(self.content.tuning.relationship_limit);
         let loyalty=self.content.runtime.trait_kind(TraitName::Loyalty).map(|id|&self.content.traits[id.index()]).and_then(|t|self.players[from.index()].traits.get(&t.id)).copied().unwrap_or(Permille::ZERO);
         let mut trust=i32::from(trust_delta);
         if trust>0 {trust+=mul_div(i64::from(trust),i64::from(loyalty.get()),1000) as i32;}
@@ -269,17 +284,8 @@ impl World {
         let memory_kind=self.content.runtime.rel_memory(rule_id);
         // How readily this person warms to anyone: it scales what they gain, never what they lose.
         let warmed=if affinity_delta>0 {i32::try_from(mul_div(i64::from(affinity_delta),self.rate(from,Stat::WarmthGain),1000)).expect("affinity change fits")}else{i32::from(affinity_delta)};
-        #[cfg(feature = "memory-audit")]
-        if self.players[from.index()].relations.len()>=limit&&!self.players[from.index()].relations.iter().any(|edge|edge.to==to) {crate::memory::capture(self);}
-        let edges=&mut self.players[from.index()].relations;
-        if !edges.iter().any(|r|r.to==to) {
-            if edges.len()>=limit {
-                let eviction=edges.iter().enumerate().filter(|(_,r)|!r.friend).min_by_key(|(_,r)|(i32::from(r.familiarity.get())+i32::from(r.trust.get()).abs()+i32::from(r.affinity.get()).abs(),r.to)).map(|(i,_)|i);
-                if let Some(index)=eviction {edges.remove(index);}else{return;}
-            }
-            edges.push(Relationship {to,familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:self.time.day(),memories:Vec::new(),seen:None,dead:false,occupation:None});edges.sort_by_key(|r|r.to);
-        }
-        let edge=edges.iter_mut().find(|r|r.to==to).expect("edge inserted");
+        let Some(at)=self.ensure_relationship(from,to) else {return;};
+        let edge=&mut self.players[from.index()].relations[at];
         edge.familiarity=Permille::new(i32::from(edge.familiarity.get())+i32::from(familiarity_delta));
         edge.trust=Signed::new(i32::from(edge.trust.get())+trust);edge.affinity=Signed::new(i32::from(edge.affinity.get())+warmed);
         edge.respect=Permille::new(i32::from(edge.respect.get())+i32::from(respect_delta));edge.last_contact=self.time.day();
@@ -458,7 +464,8 @@ impl World {
             // A raid applicant owns the request even though the shared call belongs
             // to its organizer. Refusing that request leaves the call open.
             let mut reasons=proposal_reasons;reasons.extend(refusal_causes);
-            let event=self.record_with_evidence(Receipt::CommitmentRefused {refuser:player,proposer:msg.from,promise:c.id},self.players[player.index()].body.location,reasons,None);
+            let ground=match c.proposal {Proposal::RaidSignup {boss}=>Some(self.content.bosses[boss.index()].location),Proposal::Escort {to,..}=>Some(to),Proposal::Meet {at,..}=>Some(at),_=>None};
+            let event=self.record_with_evidence(Receipt::CommitmentRefused {refuser:player,proposer:msg.from,promise:c.id,ground},self.players[player.index()].body.location,reasons,None);
             self.relation_effect(msg.from,player,RelRuleName::RefusedMyProposal,event,Some(c.id));
             self.witness_refusal(event,player);
         }
@@ -1311,7 +1318,7 @@ mod tests {
     #[test]
     fn existing_belief_update_still_applies_floor_and_unpinned_overfull_kind_retention() {
         let mut w=fixture();w.players[0].beliefs.clear();std::sync::Arc::make_mut(&mut w.content).facts[0].floor=100;w.learn(PlayerId(0),belief(1,100,Source::Told(PlayerId(1))));w.learn(PlayerId(0),belief(2,100,Source::Told(PlayerId(2))));assert!(w.players[0].beliefs.is_empty());
-        std::sync::Arc::make_mut(&mut w.content).facts[1].cap=1;for player in [PlayerId(1),PlayerId(2)] {w.players[0].relations.push(Relationship {to:player,familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});let mut known=belief(1,if player.0==1{100}else{1000},Source::Observed);known.key=FactKey {kind:FactKindId(1),a:player.0,b:0};w.learn(PlayerId(0),known);}assert_eq!(w.players[0].beliefs.len(),2);
+        std::sync::Arc::make_mut(&mut w.content).facts[1].cap=1;for player in [PlayerId(1),PlayerId(2)] {w.players[0].relations.push(Relationship {fights:0,to:player,familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});let mut known=belief(1,if player.0==1{100}else{1000},Source::Observed);known.key=FactKey {kind:FactKindId(1),a:player.0,b:0};w.learn(PlayerId(0),known);}assert_eq!(w.players[0].beliefs.len(),2);
         for relation in &mut w.players[0].relations {relation.friend=false;}let mut known=belief(1,100,Source::Observed);known.key=FactKey {kind:FactKindId(1),a:1,b:0};w.learn(PlayerId(0),known);assert_eq!(w.players[0].beliefs.len(),1);assert_eq!(w.players[0].beliefs[0].key.a,2);
     }
     #[test]
@@ -1334,7 +1341,7 @@ mod tests {
             let known=|kind,a,b,confidence|Belief {key:FactKey {kind:FactKindId(kind),a,b},value:1,confidence:Permille::new(confidence),source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false};
             let before=known(0,0,0,1);let after=known(2,0,0,1);
             w.players[0].beliefs=vec![before.clone(),known(1,0,0,1),known(1,0,1,100),known(1,1,0,1),known(1,2,0,100),known(1,2,1,200),after.clone()];
-            w.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+            w.players[0].relations.push(Relationship {fights:0,to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
             w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:[a2_protocol::AssumptionStatus {fact:FactKey {kind:FactKindId(1),a:0,b:0}.into(),value:1,confidence_min:Permille::ZERO}].into(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()}).into();
             let incoming=known(1,2,2,confidence);
             w.learn(PlayerId(0),incoming.clone());
@@ -1367,7 +1374,7 @@ mod tests {
             for subject in 0..3 {let mut held=belief(1,100*(subject as i32+1),Source::Observed);held.key=FactKey {kind:FactKindId(1),a:subject,b:0};w.players[0].beliefs.push(held);}
             w.players[0].beliefs.push(belief(1,400,Source::Observed));w.players[0].beliefs.sort_by_key(|b|b.key);
             let mut incoming=belief(1,confidence,Source::Observed);incoming.key=FactKey {kind:FactKindId(1),a:2,b:1};
-            if let Some(friend)=friend {w.players[0].relations.push(Relationship {to:friend,familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});}
+            if let Some(friend)=friend {w.players[0].relations.push(Relationship {fights:0,to:friend,familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});}
             let mut assumptions=Vec::new();for (pinned,key) in [(pin_incoming,incoming.key),(pin_held,FactKey {kind:FactKindId(1),a:0,b:0})] {if pinned {assumptions.push(a2_protocol::AssumptionStatus {fact:key.into(),value:1,confidence_min:Permille::ZERO});}}
             if !assumptions.is_empty(){w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:assumptions.into_iter().collect(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()}).into();}
             let expected=reference(&w,&incoming);let learned=usize::from(expected.iter().any(|b|b.key==incoming.key));let propagation=w.propagation.len();let events=w.chronicle.len();
@@ -1563,7 +1570,7 @@ mod tests {
                 for player in &mut world.players {
                     player.beliefs.clear();player.policy.tavern_talk=((u64::from(player.id.0)+seed)%6) as u8;
                     player.policy.share=match player.id.0%3 {0=>ShareMode::Open,1=>ShareMode::Guarded,_=>ShareMode::Secretive};
-                    player.relations.push(Relationship {to:PlayerId((player.id.0+2)%12),familiarity:Permille::new(300+player.id.0 as i32*10),trust:Signed::new(player.id.0 as i32*20),affinity:Signed::new(player.id.0 as i32*5),respect:Permille::ZERO,friend:player.id.0%2==0,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+                    player.relations.push(Relationship {fights:0,to:PlayerId((player.id.0+2)%12),familiarity:Permille::new(300+player.id.0 as i32*10),trust:Signed::new(player.id.0 as i32*20),affinity:Signed::new(player.id.0 as i32*5),respect:Permille::ZERO,friend:player.id.0%2==0,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
                     if player.id.0%3!=1 {player.activity=Some(Activity {id:EpisodeId(player.id.0),action:Action::HangOut {slot:0},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None});}
                     player.beliefs.push(Belief {key:FactKey {kind:FactKindId(0),a:0,b:0},value:player.id.0 as i32+2,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
                     player.beliefs.push(Belief {key:FactKey {kind:FactKindId(1),a:player.id.0,b:0},value:player.id.0 as i32,confidence:Permille::new(700),source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
@@ -1589,7 +1596,7 @@ mod tests {
         let mut w=fixture();for p in &mut w.players {p.beliefs.clear();p.policy.tavern_talk=1;}
         for player in [PlayerId(0),PlayerId(1)] {w.players[player.index()].activity=Some(Activity {id:EpisodeId(player.0),action:Action::HangOut {slot:0},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None});}
         w.players[0].policy.share=share;w.players[2].body.location=LocationId(1);
-        if friend {w.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});}w
+        if friend {w.players[0].relations.push(Relationship {fights:0,to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});}w
     }
 
     fn charted_gossip_pair(share:ShareMode)->(World,FactKindId,FactKindId) {
@@ -1691,8 +1698,8 @@ mod tests {
             let alive=FactKindId(w.content.facts.len() as u16);std::sync::Arc::make_mut(&mut w.content).facts.push(FactKindDef {id:alive,name:"standing".into(),args:vec![FactType::Player],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::new(800),decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:1,cap:40});std::sync::Arc::make_mut(&mut w.content).resolve_runtime().unwrap();
             let mut information=belief(7,1000,Source::Observed);information.key.a=1;w.learn(PlayerId(0),information);
             let mut status=belief(1,1000,Source::Observed);status.key=FactKey {kind:alive,a:2,b:0};w.learn(PlayerId(0),status);
-            if personal {w.players[0].relations.push(Relationship {to:PlayerId(2),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:0,memories:vec![],seen:None,dead:false,occupation:None});}
-            let mut private_listener=w.clone();private_listener.players[1].relations.push(Relationship {to:PlayerId(2),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:vec![],seen:None,dead:false,occupation:None});
+            if personal {w.players[0].relations.push(Relationship {fights:0,to:PlayerId(2),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:0,memories:vec![],seen:None,dead:false,occupation:None});}
+            let mut private_listener=w.clone();private_listener.players[1].relations.push(Relationship {fights:0,to:PlayerId(2),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:vec![],seen:None,dead:false,occupation:None});
             w.time=SimTime(60);private_listener.time=w.time;w.gossip(LocationId(0),0);private_listener.gossip(LocationId(0),0);
             assert_eq!(w.players[1].beliefs.len(),1);assert_eq!(w.players[1].beliefs[0].key.kind,if personal{alive}else{FactKindId(0)});
             assert_eq!(w.players[1].beliefs,private_listener.players[1].beliefs);
@@ -1799,7 +1806,7 @@ mod tests {
     }
     #[test]
     fn absent_organizer_raid_uses_highest_peer_respect_then_lowest_id() {
-        let mut w=fixture();w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();for p in [PlayerId(1),PlayerId(2)] {w.propose(p,PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}w.players[0].body.location=LocationId(1);w.players[1].relations.push(Relationship {to:PlayerId(2),familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ONE,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});w.time=SimTime(40);w.open_commitment(CommitmentId(0));assert_eq!(w.raids[0].leader,PlayerId(2));assert_eq!(w.raids[0].members,vec![PlayerId(1),PlayerId(2)]);
+        let mut w=fixture();w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();for p in [PlayerId(1),PlayerId(2)] {w.propose(p,PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}w.players[0].body.location=LocationId(1);w.players[1].relations.push(Relationship {fights:0,to:PlayerId(2),familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ONE,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});w.time=SimTime(40);w.open_commitment(CommitmentId(0));assert_eq!(w.raids[0].leader,PlayerId(2));assert_eq!(w.raids[0].members,vec![PlayerId(1),PlayerId(2)]);
     }
     #[test]
     fn leaving_raid_below_minimum_dissolves_it_and_restores_parties() {
@@ -1968,7 +1975,7 @@ mod tests {
     }
     #[test]
     fn travel_does_not_leave_strangers_available_at_the_departure_town() {
-        let mut w=fixture();w.players[0].activity=Some(Activity {id:EpisodeId(0),action:Action::Travel {to:LocationId(1)},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None});assert!(!w.social_can_talk(PlayerId(0),PlayerId(1)));w.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});assert!(w.social_can_talk(PlayerId(0),PlayerId(1)));
+        let mut w=fixture();w.players[0].activity=Some(Activity {id:EpisodeId(0),action:Action::Travel {to:LocationId(1)},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None});assert!(!w.social_can_talk(PlayerId(0),PlayerId(1)));w.players[0].relations.push(Relationship {fights:0,to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});assert!(w.social_can_talk(PlayerId(0),PlayerId(1)));
     }
 
     #[test]

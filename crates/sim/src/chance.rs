@@ -32,6 +32,14 @@ impl ChanceStream {
     }
 }
 impl World {
+    pub(crate) fn chance_lean(&self,kind:DrawKind,person:PlayerId)->i32 {
+        let limit=self.content.renown.karma_limit;
+        if limit==0 {0} else {i32::try_from(a2_base::fixed::mul_div(i64::from(self.players[person.index()].renown.karma),i64::from(self.content.chance_rule(kind).lean),i64::from(limit))).expect("lean fits")}
+    }
+    pub(crate) fn chance_roll_odds(&self,kind:DrawKind,person:PlayerId,odds:Permille)->Permille {
+        let direction=match self.content.chance_rule(kind).good {GoodDraw::Failure|GoodDraw::Lower=>-1,GoodDraw::Success|GoodDraw::Higher=>1,GoodDraw::Choice=>0};
+        Permille::new(i32::from(odds.get())+self.chance_lean(kind,person)*direction)
+    }
     /// Resolves a draw with the authored stream and direction, retaining its actual odds.
     pub fn chance(&self,kind:DrawKind,person:PlayerId,a:u64,b:u64,odds:Odds<'_>)->Drawn {
         assert_eq!(self.players[person.index()].id,person,"chance names an existing person");
@@ -44,10 +52,9 @@ impl World {
             },
             None=>{fresh=crate::rng::stream(self.seed,rule.tag,a,b);&mut fresh},
         };
-        let limit=self.content.renown.karma_limit;
-        let lean=if limit==0 {0} else {a2_base::fixed::mul_div(i64::from(self.players[person.index()].renown.karma),i64::from(rule.lean),i64::from(limit))};
+        let lean=i64::from(self.chance_lean(kind,person));
         let direction=match rule.good {GoodDraw::Failure|GoodDraw::Lower=>-1,GoodDraw::Success|GoodDraw::Higher=>1,GoodDraw::Choice=>0};
-        let draw=match odds.draw {DrawOdds::Roll(odds)=>DrawOdds::Roll(Permille::new(i32::from(odds.get())+i32::try_from(lean*direction).expect("lean fits"))),range=>range};
+        let draw=match odds.draw {DrawOdds::Roll(odds)=>DrawOdds::Roll(self.chance_roll_odds(kind,person,odds)),range=>range};
         let value=match draw {DrawOdds::Roll(odds)=>u32::from(rng.roll(odds)),DrawOdds::Range {lo,hi}=>{
             let (value,fraction)=rng.range_with_fraction(lo,hi);
             let fractional=a2_base::fixed::mul_div(i64::from(fraction),1000,1i64<<32);

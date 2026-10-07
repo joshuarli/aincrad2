@@ -664,7 +664,7 @@ element size plus nested owned allocations.
 | Map | `Map`, 48 B inline: two word lists, two bits to a place (known to be there; stood in) and two to a way (on the map; barred when last seen), so 8 B of backing for every 32 places and every 32 ways of the pack, laid out when the world is made and no larger however far a person walks. The three built floors (42 places, 44 ways) take 32 B of backing a person. It replaced the list of places visited (24 B inline and 2 B a place) |
 | Beliefs | bounded by the pack's `belief-limit` (160 shipped) and per-kind caps; vector capacity × 32 B (a belief), so 5 KB at the limit and about 2.2 KB at the median of 70 held. `monster-technique` takes at most 16 of them (its cap), inside that limit. Raid meeting time and location are keyed by boss and organizer, each capped at eight: at most 16 existing belief slots (512 B), without new per-agent state or an increased bound. Nothing of a person's whereabouts, life or trade and nothing a person has walked is among them |
 | Identity | `Gender` is a one-byte enum stored inline in each `Player`, with no backing allocation. Own and present controller projections carry it; present profiles add the existing one-byte sheet age. Generated identity uses one keyed draw per person and no retained RNG state. The full player allocation includes alignment padding |
-| Relationships | bounded by `relationship-limit` (64 shipped); 64 B per edge, 16 B of it what is known of the person (where and when they were last seen, 12 B; that they are dead; what they do, 4 B), so 4 KB at the limit; plus the edge's separately allocated memory ring of at most 4 memories at 20 B |
+| Relationships | bounded by `relationship-limit` (64 shipped); 64 B per edge, including a 2 B saturating same-side fight count in existing padding; 16 B of it what is known of the person (where and when they were last seen, 12 B; that they are dead; what they do, 4 B), so 4 KB at the limit; plus the edge's separately allocated memory ring of at most 4 memories at 20 B |
 | Persistent membership | `Option<Membership>` is bounded to 80 B inline with no heap: group ID, open membership receipt, weekly earnings, join time, own standing and five terms, private backing, an accepted explicit attack order, one knowledge visit day, and grievance provenance. This is the reserved membership reference; active membership does not occupy one of the eight ordinary work refs. The shared founding receipt retains a separate terminal obligation for each founder |
 | Standing | `Standing { commitments, inbox }`, 48 B inline on the 64-bit target, contains the existing two vector handles: at most 8 commitment refs (active commitments and the terminal results the current intention still references), at most 32 inbox refs; the full history is world-owned. Grouping adds no allocation |
 | Quests, exploration and failures | active and completed quest refs, completed explorations (`explored_locations`), rewarded discoveries and failures, each a vector at capacity × element size (2 B for a location id); the last action outcome (128 B inline, its loot, learned facts and event strings on the heap) |
@@ -857,11 +857,15 @@ World-owned state is counted in the same bound but not per player:
   classified money totals, and shop col columns against their money categories.
 
 - **Kept fights.** At most `retained-fights` (64 shipped) records, each 288 B inline plus
-  backing for the setup, choices, players, events and rewards. The battle log is produced
-  by resolving the setup again; reward receipts preserve the XP, currency and loot
-  applied by the world afterward. A boss attempt is a kept fight like any other, and its setup also
-  carries the script that brings the boss through its phases. Kept fights are passive,
-  are hashed with the world, and never reach a controller.
+  backing for the setup, choices, players, events and rewards. Each entrant carries an
+  8 B optional opaque company identity plus bounded personal bonds and optional
+  frozen nerve levels and weighted fight entries. Engine stress and test ledgers are
+  transient, bounded by the fight event limit, and are not retained with the record.
+  The battle log is produced by resolving the setup again; reward receipts preserve the
+  XP, currency and loot applied by the world afterward. A boss attempt is a kept fight
+  like any other, and its setup also carries the script that brings the boss through
+  its phases. Kept fights are passive, are hashed with the world, and never reach a
+  controller.
 - **Expeditions.** Bounded by the pack's `expeditions` block, whatever the length of
   the run. Each outing that is out, and each of at most `kept` (2,000 shipped) ended
   ones, is a 160 B record with 4 B for each member, 16 B for their nerve tally and
@@ -978,6 +982,10 @@ record owns prepared sources, warned actors, used second winds, fallen actors an
 voice causes; it keeps tide, the latest precise attack cause and aftermath
 attribution inline. Kept fights serialize that record and their optional opening.
 The world-level tempo metrics are integer counters, with no per-player storage.
+Each entering combatant's scoped command list adds a 24 B vector handle to its
+retained setup and 16 B per command of backing, including spare capacity. Commands
+are bounded to one per issuer and sorted by actor ID. This adds no inline player
+state; retained setup backing is included in the existing fight memory audit.
 
 The encounter policy enlarges the policy saved in a crafting session by alignment;
 `Making` is 240 B and the combined player gains 8 B from that session layout.

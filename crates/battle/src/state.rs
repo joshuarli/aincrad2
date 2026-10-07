@@ -142,6 +142,19 @@ pub struct Pattern {
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Fighter {
+    pub order_scope:crate::setup::OrderScope,
+    pub orders: Vec<crate::setup::ScopedOrder>,
+    pub company: Option<CompanyId>,
+    pub bonds: Vec<Bond>,
+    pub nerve: Option<NerveSetup>,
+    pub nerve_reprieve_until: u32,
+    pub nerve_counter: u32,
+    pub frozen_until: u32,
+    pub nerve_running: bool,
+    pub nerve_berserk_until: u32,
+    pub incoming_switch: Option<(ActorId,u32)>,
+    pub switching: Option<(ActorId, ActorId, u32, bool, EventId)>,
+    pub covering: bool,
     pub id: ActorId,
     pub side: u8,
     pub species: SpeciesId,
@@ -304,6 +317,8 @@ pub struct State {
     pub timed_objectives: bool,
     pub script: Vec<(ScriptStep, bool)>,
     pub social: Vec<SocialEvent>,
+    pub nerve_tests: Vec<NerveTest>,
+    pub stress: Vec<StressChange>,
     pub recorder: Recorder,
     pub log: Log,
     pub trace: Trace,

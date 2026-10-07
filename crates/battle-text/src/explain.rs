@@ -123,6 +123,9 @@ pub fn describe(source: Source<'_>, event: &Event) -> Marked {
         EventKind::TideChanged { from, to, by } => marked!(format!("the run of play went from {} to {}", a2_battle::tempo::TideBand::read(from, &pack.rules).words(), a2_battle::tempo::TideBand::read(to, &pack.rules).words()),
             by.map_or(Marked::default(), |by| marked!(", by ", who(by)))),
         EventKind::SecondWind { actor, amount } => marked!(who(actor), format!(" found a second wind (+{amount})")),
+        EventKind::NerveTest {actor,level,held,..} => marked!(who(actor),format!(" {} at stress level {level}",if held {"held"} else {"broke"})),
+        EventKind::Switched {actor,partner,enemy,until,timely} => marked!(who(actor)," switched with ",who(partner)," against ",who(enemy),format!("; opening until {until}, {}",if timely {"in time"} else {"late"})),
+        EventKind::Covered {actor,target,until} => marked!(who(actor)," covered ",who(target),format!(" until {until}")),
         // Whatever has no words of its own here is named by its kind, never shown as the engine stores it.
         _ => event.kind.key().replace('-', " ").into(),
     }
@@ -134,7 +137,7 @@ fn deed_done(deed: a2_battle::tempo::Deed) -> &'static str {
     match deed {
         Deed::FirstBlood => "drew first blood on", Deed::TellingBlow => "landed a telling blow on", Deed::FoeFelled => "felled", Deed::PartBroken => "crippled a part of",
         Deed::TurnedAside => "turned aside a blow from", Deed::Interrupted => "interrupted", Deed::Rescued => "rescued", Deed::Abandoned => "abandoned",
-        Deed::ExpectedPhase => "was ready for the change in", Deed::UnknownPhase => "was caught out by the change in", Deed::Rallied => "rallied", Deed::Taunted => "taunted",
+        Deed::ExpectedPhase => "was ready for the change in", Deed::UnknownPhase => "was caught out by the change in", Deed::Rallied => "rallied", Deed::Taunted => "taunted", Deed::Switched => "struck through a switch into", Deed::Held => "held under strain beside",
     }
 }
 /// The same deed as the thing witnessed: "first blood", "a rally".
@@ -143,7 +146,7 @@ fn deed_seen(deed: a2_battle::tempo::Deed) -> &'static str {
     match deed {
         Deed::FirstBlood => "first blood", Deed::TellingBlow => "a telling blow", Deed::FoeFelled => "a foe felled", Deed::PartBroken => "a part crippled",
         Deed::TurnedAside => "a blow turned aside", Deed::Interrupted => "a move interrupted", Deed::Rescued => "a rescue", Deed::Abandoned => "an abandonment",
-        Deed::ExpectedPhase => "a change they were ready for", Deed::UnknownPhase => "a change that caught them out", Deed::Rallied => "a rally", Deed::Taunted => "a taunt",
+        Deed::ExpectedPhase => "a change they were ready for", Deed::UnknownPhase => "a change that caught them out", Deed::Rallied => "a rally", Deed::Taunted => "a taunt", Deed::Switched => "a switch landed", Deed::Held => "nerve held under strain",
     }
 }
 
@@ -173,7 +176,7 @@ fn detail(source: Source<'_>, event: &Event, detail: &Detail) -> (&'static str, 
     let pack = source.pack;
     let evasion = || stat_word("evasion", pack.core.evasion);
     match detail {
-        Detail::Nerve {actor,deed,weight,run_scale,leader_scale,feeling_scale,company_scale,delta} => ("nerve",marked!(name(source,*actor),format!(": {}, weight {weight};",deed_seen(*deed))+&format!(" run of play {run_scale}‰, leader {leader_scale}‰, personal stake {feeling_scale}‰, company {company_scale}‰ → {delta:+}"))),
+        Detail::Nerve {actor,deed,weight,run_scale,leader_scale,feeling_scale,company_scale,bond_scale,delta} => ("nerve",marked!(name(source,*actor),format!(": {}, weight {weight};",deed_seen(*deed))+&format!(" run of play {run_scale}‰, leader {leader_scale}‰, personal stake {feeling_scale}‰, company {company_scale}‰, bond {bond_scale}‰ → {delta:+}"))),
         Detail::Reading { watcher, shift } => ("reading", marked!(name(source, *watcher), if *shift > 0 { " had the blow timed: " } else { " had it timed for another moment: " }, evasion(), format!(" {shift:+}"))),
         Detail::Stat { actor, stat, value, parts } => ("stat", marked!(name(source, *actor), "'s ", Marked::mention(&pack.stats[stat.index()].name, Mention::Stat(*stat)), format!(" = {value} ("), stat_parts(source, *actor, parts), ")")),
         Detail::Margin { attack, defense, posture, aim, perturbation, stream, margin, graze_band, precise_at, helpless } => ("margin", marked!(

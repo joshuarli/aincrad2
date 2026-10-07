@@ -1,6 +1,6 @@
 # Nerve: stress as a first-class thing
 
-Status: **N0–N2 implemented; N3–N4 planned.** Campaign N of [CAMPAIGNS.md](CAMPAIGNS.md).
+Status: **N0–N4 implemented.** Campaign N of [CAMPAIGNS.md](CAMPAIGNS.md).
 
 The world pack now owns typed stress-cause rows, five standing levels, weighted
 break and hold tables, permanent graded marks, and a bounded recent ledger. Shared
@@ -15,21 +15,35 @@ outlined greyscale bars; lives retain each test and its causal strain event.
 | N1: tests and marks | Built for world outcomes | Armed crossings, hysteresis, reprieve, fresh marks before deepening, held gifts and snapshot provenance are covered by resolver tests |
 | N2: relief and dungeon | Built | Shared confiding and wake hours, delayed drink return, paid burning lights, snuffers, camps, quiet rooms, requests and leader choices are covered by resolver tests; existing leisure tests retain their relief semantics |
 
-Integration boundaries: `walked-out` leaves parties, raids and households; group
-membership needs the Guilds `leave_group(Fear)` provider. The authored hard-hearted
-strike entry is deliberately ineligible until the shared player-attack resolver
-exists. Karma's chance lean, inspiration's authored event and hall reliefs need
-their providers. An `ease` chronicle consequence is already available, including
-an optional typed cause, for inspiration and later providers. World combat strain
-is tested after the fight returns; engine tests, freezes, runs and the per-blow
-ledger belong to N3. Biography chapters, story recognizers and the full explanatory
-codex belong to N4. No exercise batch or outcome balance claim is made here.
+N3 passes armed levels, personal thresholds, karma-adjusted holding odds and opaque
+weighted fight entries into the engine. `strain` and `ease` effects change carried
+stress; the ledger and crossing tests survive `Recorder::Off`. Freezing interrupts
+clocks, running uses the ordinary flight resolver, berserk narrows admissible targets,
+and dropping loses held weapons. The bridge records each accepted change and mark
+without drawing another test. Reprieve suppresses later strain events while every
+armed crossing of one accepted change is still tested. The authored conversion is
+60 battle ticks per world minute for reprieve only; it adds no world-clock dependency.
+Standing level V remains broken even when disarmed, until relief lowers stress.
 
-Stress exists and is quiet. It is a number from 0 to 100 that fights, deaths, debt,
-hunger and bad nights add to and that rest and pastimes take off. At 60 a person
-leaves fights sooner; at 80 they are worn down; at 100 their nerve breaks and they
-keep to town for three days. Inside a fight the stress gauge "does nothing and leaves
-with the fighter". On the page it is one word on a sheet.
+Rally and steady ease nerve, bonds strengthen a respected caller, jests cost recovery,
+seen deeds and held nerve hearten witnesses, and winning eases a share of fight strain.
+Surprise, dreadful creatures, severe sights, pressure and routed tide strain it.
+The fight sheet retains exact stress for its owner and the chronicler, with outlined
+greyscale entering/after bars and causal per-step chips.
+
+N4 gives each biography a nerve chapter drawn from chronicle tests and explicit
+confiding or leader choices. Six authored observer patterns have positive and
+near-miss fixtures and speak in the new Nerve history chapter. Codex explanations
+read levels, marks, break effects and relief from the pack. Inspiration and karma
+already share the authored relief and chance gateways; hall support uses the same
+world relief providers. Resolve enters heartened for one completed fight and
+remains held while a human choice is pending; previewing or declining spends none.
+Guild departure and player-attack providers are integrated
+with their owning campaigns. No exercise batch or outcome balance claim is made here.
+
+At the campaign's outset stress was a quiet number: the fight carried it out and a
+sheet gave it one word. The five levels now test who a person is and leave marks
+that persist.
 
 This plan makes it the second health bar of a life: five levels, each crossed with a
 test of who the person is and a mark that stays; dealt and healed in fights where the
@@ -351,8 +365,8 @@ Gates are those of [CAMPAIGNS.md](CAMPAIGNS.md) §3.
 | **N0** | **Levels and the bar** | causes as rows; the five levels with today's effects re-expressed on them; the ledger ring; `level-reached`; the greyscale bar on sheets, rosters and the board. No new behaviour beyond levels I and II's small effects | every person's sheet draws a bar; each of levels I to IV is reached by someone |
 | **N1** | **Breaks and marks** | the test on every armed crossing; arming; the break and hold tables; marks as graded traits that deepen; the events through existing rules; `broke` and `held` in lives | a break at each of levels I to IV occurs; someone is tested twice at one level; a mark deepens; someone holds (*rare*); a mark changes a later decision that `why` can show |
 | **N2** | **Woven in** | overnight easing by comfort; the bath; drink's return; sickness; confiding; the wake; the dungeon (time, light, camp, traps, quiet rooms, turning back); the expedition's bars | a party turns back for nerve and not blood; someone's bar falls overnight by their furnishings; a strain trap is sprung; someone confides |
-| **N3** | **In the fight** | stress on the sheet; the `strain` and `ease` effects and their techniques; rally and steady; deeds easing; winning easing; the test mid-fight. Needs [TEMPO.md](TEMPO.md) T0, and T2 for deeds | a creature strains a party; a rally eases one; someone freezes or runs by a break mid-fight; a fight's sheet shows all three |
-| **N4** | **Telling** | a nerve chapter in biographies; story patterns (*broke at the door*, *held where the others ran*, *drank to sleep*, *never went down again*, *the leader who pushed on*, *the one they confide in*), each with its fixture; the codex; couplings as they land (inspiration, karma's lean, a hall's reliefs) | each pattern recognises something in the exercise run or has its reason recorded |
+| **N3 built** | **In the fight** | stress on the sheet; the `strain` and `ease` effects and their techniques; rally and steady; deeds easing; winning easing; the test mid-fight. Needs [TEMPO.md](TEMPO.md) T0, and T2 for deeds | a creature strains a party; a rally eases one; someone freezes or runs by a break mid-fight; a fight's sheet shows all three |
+| **N4 built** | **Telling** | a nerve chapter in biographies; story patterns (*broke at the door*, *held where the others ran*, *drank to sleep*, *never went down again*, *the leader who pushed on*, *the one they confide in*), each with its fixture; the codex; couplings as they land (inspiration, karma's lean, a hall's reliefs) | each pattern recognises something in the exercise run or has its reason recorded |
 
 **Eased in the exercise profile**, so that all five levels are seen in 180 days:
 strain amounts for the dungeon and for deaths raised; thresholds for IV and V lowered

@@ -1430,3 +1430,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
     main > section { break-inside: avoid; }
     #page { display: block; }
 }
+
+.stress-bar { width: 100px; height: 12px; vertical-align: middle; }
+.gauge-chip[data-stress="true"] { background: color-mix(in srgb, currentColor 12%, transparent); }
+.fight-telling li[data-tide-turn="true"] { margin-block: 1.2em; }

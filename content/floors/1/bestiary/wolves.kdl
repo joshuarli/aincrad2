@@ -29,6 +29,14 @@ battle {
     cue "haunches-set"
     cue "jaws-lunging"
 
+    ability "wolf-howl" tags="speech" {
+        intent "speech"
+        phases startup=8 recovery=12
+        selector "enemies" range="far"
+        effect "strain" amount=4
+        charges 1
+    }
+
     family "wolf-jaws" {
         ability "bite"
         ability "savage"
@@ -62,6 +70,7 @@ battle {
     // falling, and the big bite goes for a leg, so that what they have chosen cannot leave.
     // The lone wolf of the fields only turns on what hurts it.
     doctrine "hill-pack" {
+        rule do="wolf-howl" target="self" when="cmp(count(allies), ge, const(1))"
         rule do="advance" target="nearest" when="not(in-range(engaged))"
         rule do="tag:heavy" target="lowest(gauge-share(vitality))" aim="leg"
         rule do="tag:basic" target="lowest(gauge-share(vitality))"
@@ -91,11 +100,13 @@ battle {
         attribute "will" 8
         gauges "blood" "stamina" "shock" "poise"
         natural "hill-wolf-fangs"
+        ability "wolf-howl"
         ability "advance"
     }
 }
 
 text {
+    term "ability" "wolf-howl" "howl"
     term "family" "wolf-jaws" "jaw"
     term "species" "dire-wolf" "dire wolf" plural="dire wolves"
     term "species" "hill-wolf" "hill wolf" plural="hill wolves"

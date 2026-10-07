@@ -242,11 +242,11 @@ impl<'a> Relationships<'a> {
         Some(match self.source {
             RelationshipProjection::Owned(relationships) => {
                 let relationship = relationships.get(index)?;
-                RelationshipView { player: relationship.player, affinity: relationship.affinity, trust: relationship.trust, respect: relationship.respect, familiarity: relationship.familiarity, friend: relationship.friend, seen: relationship.seen, dead: relationship.dead, occupation: relationship.occupation, memories: Memories { source: MemoryProjection::Owned(&relationship.memories) } }
+                RelationshipView { fights:relationship.fights, player: relationship.player, affinity: relationship.affinity, trust: relationship.trust, respect: relationship.respect, familiarity: relationship.familiarity, friend: relationship.friend, seen: relationship.seen, dead: relationship.dead, occupation: relationship.occupation, memories: Memories { source: MemoryProjection::Owned(&relationship.memories) } }
             }
             RelationshipProjection::Borrowed { relationships, content, chronicle } => {
                 let relationship = relationships.get(index)?;
-                RelationshipView { player: (relationship.to), affinity: relationship.affinity.get(), trust: relationship.trust.get(), respect: i16::try_from(relationship.respect.get()).expect("respect fits"), familiarity: relationship.familiarity, friend: relationship.friend, seen: relationship.seen, dead: relationship.dead, occupation: relationship.occupation, memories: Memories { source: MemoryProjection::Borrowed { memories: &relationship.memories, content, chronicle } } }
+                RelationshipView { fights:relationship.fights, player: (relationship.to), affinity: relationship.affinity.get(), trust: relationship.trust.get(), respect: i16::try_from(relationship.respect.get()).expect("respect fits"), familiarity: relationship.familiarity, friend: relationship.friend, seen: relationship.seen, dead: relationship.dead, occupation: relationship.occupation, memories: Memories { source: MemoryProjection::Borrowed { memories: &relationship.memories, content, chronicle } } }
             }
         })
     }
@@ -278,6 +278,7 @@ impl<'a> Relationships<'a> {
 
 #[derive(Clone, Debug)]
 pub struct RelationshipView<'a> {
+    pub fights:u16,
     pub player: PlayerId,
     pub affinity: i16,
     pub trust: i16,
@@ -294,7 +295,7 @@ pub struct RelationshipView<'a> {
 }
 impl RelationshipView<'_> {
     pub fn into_status(self) -> RelationshipStatus {
-        RelationshipStatus { player: self.player, affinity: self.affinity, trust: self.trust, respect: self.respect, familiarity: self.familiarity, friend: self.friend, seen: self.seen, dead: self.dead, occupation: self.occupation, memories: self.memories.iter().map(|memory| MemoryStatus { kind: memory.kind.to_owned(), event: memory.event, time: memory.time, weight: memory.weight, text: memory.text.to_owned() }).collect() }
+        RelationshipStatus { fights:self.fights, player: self.player, affinity: self.affinity, trust: self.trust, respect: self.respect, familiarity: self.familiarity, friend: self.friend, seen: self.seen, dead: self.dead, occupation: self.occupation, memories: self.memories.iter().map(|memory| MemoryStatus { kind: memory.kind.to_owned(), event: memory.event, time: memory.time, weight: memory.weight, text: memory.text.to_owned() }).collect() }
     }
 }
 

@@ -76,11 +76,11 @@ fn untouched(lab: &Lab, a: &Fighter, b: &Fighter, but: &[a2_battle::GaugeId]) ->
 }
 
 #[test]
-fn a_rally_lifts_the_nerve_of_everyone_in_earshot_and_does_nothing_else() {
+fn a_rally_lifts_morale_and_eases_stress_for_everyone_in_earshot() {
     let lab = lab();
     let (rally, morale) = (ability(&lab, "rally"), gauge(&lab, "morale"));
     let def = &lab.pack.abilities[rally.index()];
-    let [Effect::Gauge { gauge: lifted, amount: a2_battle::expr::Quantity::Const(lift), .. }] = def.effects[..] else { panic!("a rally is one lift of one gauge") };
+    let [Effect::Gauge { gauge: lifted, amount: a2_battle::expr::Quantity::Const(lift), .. },Effect::Ease {amount:_,who:_}] = def.effects[..] else { panic!("a rally restores morale and eases stress") };
     assert_eq!(lifted, morale);
     let earshot = def.reach.expect("a rally has an authored range");
     let mut heard = 0;
@@ -216,7 +216,7 @@ fn no_word_wounds_or_mends_in_the_pack_or_in_any_fight() {
     fn bodily(lab: &Lab, effect: &Effect, morale: a2_battle::GaugeId) -> Option<&'static str> {
         match effect {
             Effect::Damage(_) => Some("damage"),
-            Effect::Gauge { gauge, .. } if *gauge != morale => Some("a gauge other than morale"),
+            Effect::Gauge { gauge, .. } if *gauge != morale && Some(*gauge)!=lab.pack.core.stress => Some("a bodily gauge"),
             Effect::Treat { .. } | Effect::Stabilize | Effect::Rouse { .. } => Some("treatment"),
             Effect::Wound { .. } | Effect::Sever { .. } => Some("a wound"),
             Effect::Push { .. } | Effect::Pull { .. } | Effect::Summon { .. } => Some("force"),
@@ -235,7 +235,8 @@ fn no_word_wounds_or_mends_in_the_pack_or_in_any_fight() {
     }
     assert!(words >= 6, "the pack has its speech acts: {words}");
 
-    // In fights: nothing that follows from a word being said is harm, healing or a change to any gauge but nerve.
+    // A word moves morale and stress. An independently started action or reaction
+    // may follow the word, but the word itself never harms or heals a body.
     let mut said = 0;
     for seed in 1..=200 {
         let outcome = a2_battle::resolve(&lab.pack, &chorus(&lab, seed), &mut Doctrine::new(&lab.pack), Recorder::Log);
@@ -243,9 +244,11 @@ fn no_word_wounds_or_mends_in_the_pack_or_in_any_fight() {
             let EventKind::ActionResolved { ability, .. } = event.kind else { continue; };
             if !spoken(&lab, ability) { continue; }
             said += 1;
+            let mut independent=Vec::new();
             for caused in caused_by(&outcome.log, event.id) {
+                if matches!(caused.kind,EventKind::ActionStarted {..}|EventKind::Reacted {..})||caused.cause.is_some_and(|cause|independent.contains(&cause)) {independent.push(caused.id);continue;}
                 match caused.kind {
-                    EventKind::GaugeChanged { gauge, from, to, .. } => assert!(gauge == morale && to > from, "seed {seed}: `{}` moved {} from {from} to {to}", lab.pack.abilities[ability.index()].name, lab.pack.gauges[gauge.index()].name),
+                    EventKind::GaugeChanged { gauge, from, to, .. } => assert!((gauge == morale && to > from)||(Some(gauge)==lab.pack.core.stress&&to!=from), "seed {seed}: `{}` moved {} from {from} to {to}", lab.pack.abilities[ability.index()].name, lab.pack.gauges[gauge.index()].name),
                     EventKind::DamageApplied { .. } | EventKind::WoundCreated { .. } | EventKind::PartConditionChanged { .. } | EventKind::PartSevered { .. } | EventKind::ArmorDamaged { .. } | EventKind::Downed { .. }
                     | EventKind::Died { .. } | EventKind::Treated { .. } | EventKind::Stabilized { .. } | EventKind::AttackResolved { .. } | EventKind::Moved { .. } | EventKind::Engaged { .. } => panic!("seed {seed}: `{}` caused {}", lab.pack.abilities[ability.index()].name, caused.kind.key()),
                     _ => {}
@@ -344,9 +347,10 @@ fn a_call_out_shares_what_the_speaker_is_sure_of_about_the_enemy_in_front_of_the
     let signature = lab.pack.core.signature.unwrap();
     let prisoners = a2_battle::FactKey(lab.pack.facts.iter().position(|def| def.name == "takes-prisoners").unwrap() as u16);
     let [Effect::Tell { share }] = lab.pack.abilities[call.index()].effects[..] else { panic!("a call-out is one telling") };
-    let (mut told, mut fights, mut moved) = (0, 0, 0);
+    let (mut told, mut fights) = (0, 0);
     for seed in 1..=100 {
         let mut fight = watched_duel(&lab, "herald", seed);
+        if seed%2==0 {for actor in &mut fight.combatants[..2] {actor.company=Some(a2_battle::CompanyId(3));actor.start_statuses.push((status(&lab,"guild-one-voice"),1));}}
         let kind = Subject::Species(fight.combatants[2].species);
         // Beside the look of the skill: something sure about the enemy's kind, something half-known about it, and something sure about a thing nobody here can do.
         fight.combatants[1].knowledge.push(KnowledgeFact { key: prisoners, subject: kind, value: 1, confidence: 200, provenance: Provenance::Observed, last_confirmed: 0 });
@@ -357,36 +361,31 @@ fn a_call_out_shares_what_the_speaker_is_sure_of_about_the_enemy_in_front_of_the
         let said = resolved(&log, 1, call);
         let caused = caused_by(&log, said[0].id);
         assert!(matches!(caused[0].kind, EventKind::SpeechAct { actor, ability, .. } if (actor.0, ability) == (1, call)));
-        let mut learned: Vec<(a2_battle::FactKey, Subject)> = caused[1..].iter().map(|event| match event.kind {
-            EventKind::FactLearned { actor, fact, subject, overturned: None, .. } if actor.0 == 0 => (fact, subject),
-            ref other => panic!("seed {seed}: a call-out caused {}", other.key()),
-        }).collect();
-        learned.sort();
-        let mut expected = vec![(signature, Subject::Ability(slant)), (prisoners, kind)];
-        expected.sort();
-        assert_eq!(learned, expected, "seed {seed}: what was sure and about the enemy was heard, and nothing else");
-        let listener = &state.actors[0];
-        assert_eq!(listener.facts.len(), 2, "seed {seed}: {:?}", listener.facts);
+        assert!(caused[1..].is_empty(),"a rumour must not produce a sure-learning event");
+        let listener=&state.actors[0];
+        let mut learned:Vec<_>=listener.facts.iter().map(|fact|(fact.key,fact.subject)).collect();learned.sort();
+        let mut expected=vec![(signature,Subject::Ability(slant)),(prisoners,kind)];expected.sort();
+        assert_eq!(learned,expected,"seed {seed}: only what was sure and about an opponent was heard");
         for fact in &listener.facts {
-            let source = fight.combatants[1].knowledge.iter().find(|known| (known.key, known.subject) == (fact.key, fact.subject)).unwrap();
-            assert_eq!((fact.value, fact.provenance, i32::from(fact.confidence)), (source.value, Provenance::Briefed, i32::from(source.confidence) * share / 1000), "seed {seed}: held as a briefing, less surely than the one who gave it");
+            let source=fight.combatants[1].knowledge.iter().find(|known|(known.key,known.subject)==(fact.key,fact.subject)).unwrap();
+            assert_eq!((fact.value,fact.provenance,i32::from(fact.confidence)),(source.value,Provenance::Briefed,a2_battle::num::pm(i32::from(source.confidence),share)),"guild speech keeps the authored rumour share");
+            assert!(fact.confidence<lab.pack.rules.known_confidence,"words alone cannot establish certainty");
         }
         // The speaker keeps what they knew, and nobody on the other side heard anything.
         assert_eq!(state.actors[1].facts.len(), 4);
         assert!(state.actors[2].facts.iter().all(|fact| fact.provenance == Provenance::Observed), "seed {seed}");
         told += 1;
 
-        // What was heard is acted on: the first skill thrown is read by someone who had never seen one.
+        // Even uncertain knowledge may improve a reading; it never makes it worse.
         let outcome = a2_battle::resolve(&lab.pack, &fight, &mut Doctrine::new(&lab.pack), Recorder::Log);
         let control = a2_battle::resolve(&lab.pack, &watched_duel(&lab, "idle", seed), &mut Doctrine::new(&lab.pack), Recorder::Log);
         let (Some(with), Some(without)) = (first_slant(&lab, &outcome.log), first_slant(&lab, &control.log)) else { continue; };
         fights += 1;
         assert!(without.0 < 2 && !without.1, "seed {seed}");
-        assert!(with.0 >= 2, "seed {seed}: told how it starts, the listener could time it");
-        moved += u32::from(with.1);
+        assert!(with.0>=without.0,"seed {seed}: hearing the rumour did not worsen the first reading");
     }
     assert_eq!(told, 100);
-    assert!(fights >= 90 && moved * 2 >= fights, "the listener moved for the first skill in {moved} of {fights} fights");
+    assert!(fights>=90,"the rumour was compared against {fights} first skills");
 }
 
 #[test]

@@ -3,6 +3,27 @@ pack "battle"
 // The rules every fight runs on: what is measured, how numbers combine, what can be known.
 
 rules {
+    guild-scouts-watch 2
+    guild-cover-share 2000
+    guild-rescue-upkeeps 3
+    guild-discipline-strain-share 1250
+    guild-abandon-strain 6
+    tempo-bond-share 500
+    tempo-switch-delay 24
+    tempo-switch-history-ticks 4
+    tempo-switch-history-cap 6
+    nerve-ticks-per-minute 60
+    nerve-freeze-ticks 90
+    nerve-berserk-ticks 180
+    nerve-deed-ease 2
+    nerve-held-ease 4
+    nerve-pressed-strain 1
+    nerve-routed-strain 1
+    nerve-terrible-strain 3
+    nerve-win-ease-share 250
+    nerve-comeback-ease-share 250
+    nerve-dreadful-strain 3
+    nerve-dreadful-unknown-share 2000
     upkeep-ticks 10
     // Ordinary action rates stay within 0.7x-1.4x; haste and slow may briefly leave it.
     rate-band 700 1400
@@ -138,6 +159,9 @@ rules {
 }
 
 core {
+    inspired-resolve "inspired-resolve"
+    dreadful "dreadful"
+    guild-standards "guild-shield-wall" "guild-switch-drill" "guild-no-one-left-behind" "guild-scouts-eyes" "guild-one-voice" "guild-iron-discipline" "guild-fellowship" "guild-hunters"
     experience "experience"
     ground "narrow" "soft" "broken" "dim" "high"
     vitality "vitality"

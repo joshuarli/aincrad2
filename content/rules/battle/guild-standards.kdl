@@ -1,0 +1,13 @@
+pack "battle"
+
+// These conditions have no effect without a fellow member in the fight.
+status "guild-shield-wall" tags="guild-shield-wall" mirrors-condition="guild-shield-wall" {
+    modifier stat="guard" kind="stage" amount=1 category="guild-shield-wall"
+}
+status "guild-switch-drill" tags="guild-switch-drill" mirrors-condition="guild-switch-drill"
+status "guild-no-one-left-behind" tags="guild-no-one-left-behind" mirrors-condition="guild-no-one-left-behind"
+status "guild-scouts-eyes" tags="guild-scouts-eyes" mirrors-condition="guild-scouts-eyes"
+status "guild-one-voice" tags="guild-one-voice" mirrors-condition="guild-one-voice"
+status "guild-iron-discipline" tags="guild-iron-discipline" mirrors-condition="guild-iron-discipline"
+status "guild-fellowship" tags="guild-fellowship" mirrors-condition="guild-fellowship"
+status "guild-hunters" tags="guild-hunters" mirrors-condition="guild-hunters"

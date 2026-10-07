@@ -159,12 +159,12 @@ Current versions:
 |---|---|---|
 | `PROTOCOL_VERSION` | 25 | `crates/protocol/src/lib.rs` |
 | `PACK_FORMAT` | 45 | `crates/content/src/lib.rs` |
-| `BATTLE_PACK_FORMAT` | 12 | `crates/battle/src/pack.rs` |
-| `NARRATION_FORMAT` | 10 | `crates/battle-text/src/pack.rs` |
-| `STORY_FORMAT` | 1 | `crates/story/src/lib.rs` |
-| `SCENARIO_FORMAT` | 4 | `crates/battle/src/scenario.rs` |
+| `BATTLE_PACK_FORMAT` | 13 | `crates/battle/src/pack.rs` |
+| `NARRATION_FORMAT` | 12 | `crates/battle-text/src/pack.rs` |
+| `STORY_FORMAT` | 4 | `crates/story/src/lib.rs` |
+| `SCENARIO_FORMAT` | 5 | `crates/battle/src/scenario.rs` |
 | `SAVE_FORMAT` | 44 | `crates/sim/src/world.rs` |
-| `RUN_FORMAT` | 12 | `crates/worldlab/src/storage.rs` |
+| `RUN_FORMAT` | 13 | `crates/worldlab/src/storage.rs` |
 
 Any other value is rejected with a clear error before decoding. Packs are rebuilt
 from KDL; runs and snapshots are not migrated. Protocol 24 and snapshot 43 add each

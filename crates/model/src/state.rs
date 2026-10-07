@@ -22,7 +22,10 @@ pub struct Belief { pub key:FactKey, pub value:i32, pub confidence:Permille, pub
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Memory { pub kind:MemoryKindId, pub event:EventId, pub day:u32, pub magnitude:i16, pub commitment:Option<CommitmentId> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Relationship { pub to:PlayerId, pub familiarity:Permille, pub trust:a2_base::Signed, pub affinity:a2_base::Signed, pub respect:Permille, pub friend:bool, pub last_contact:u32, pub memories:Vec<Memory>,
+pub struct Relationship {
+    /// Saturating same-side encounter count, retained with the personal tie; timing
+    /// drills cap their benefit well before the counter can fill.
+    pub fights:u16, pub to:PlayerId, pub familiarity:Permille, pub trust:a2_base::Signed, pub affinity:a2_base::Signed, pub respect:Permille, pub friend:bool, pub last_contact:u32, pub memories:Vec<Memory>,
     /// What is known of them as a person in the world, by seeing them and by hearing of
     /// them: where they were last seen and when, that they are dead, and what they do.
     /// It is kept only as long as the relationship is.
