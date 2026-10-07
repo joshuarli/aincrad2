@@ -238,6 +238,7 @@ method "join-raid" {
     min-minutes 60
     consider "boss-prepared"
     consider "bold"
+    step "travel" selector="raid-meeting"
     step "propose" selector="raid-meeting" argument="raid-sign-up"
     step "attend" selector="raid-meeting"
     step "travel" selector="boss-room"

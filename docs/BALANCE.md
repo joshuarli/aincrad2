@@ -89,7 +89,7 @@ The next candidate lowers hostile weapon powers across Floors 1–3 to
 `max(1, floor(old × 3 / 4))`: 46 natural/carried weapons in 35 bestiary/boss files,
 with integer transitions 3→2, 4→3, 5→3, 6→4 and 7→5. Player arsenal is unchanged.
 Lit/dark dungeon strain changes from 2/4 to 1/2 per depth-hour; trap and active-idol
-strain changes from 12 to 4. Raid notice changes from 2,880 to 120 minutes.
+strain changes from 12 to 4. The current raid notice is 720 minutes, following the initial 120-minute candidate.
 
 These are deliberate difficulty and scheduling changes. Prepared battle scenario
 setups remain reproducible, but their outcomes can change and need fresh evidence.

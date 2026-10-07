@@ -548,8 +548,8 @@ pub(super) fn joinable_raid(view: &Deliberation, content: &Content) -> Option<(B
         .find_map(|boss| joinable_raid_meeting(view, content, boss).map(|(organizer, at)| (boss, organizer, at)))
 }
 
-// A known meeting is joinable through an available conversation channel and a
-// subjective route that reaches the appointment before its advertised start.
+// A known meeting can be selected before contacting its caller: a subjective
+// route must reach it before the advertised start. Signup checks contact later.
 pub(super) fn joinable_raid_meeting(view: &Deliberation, content: &Content, boss: BossId) -> Option<(PlayerId, LocationId)> {
     use crate::instrumentation::{Stage,Reason as R};
     let no=|reason|view.note(Stage::BossSignupCandidate,Some(boss),Err(reason));
@@ -562,7 +562,6 @@ pub(super) fn joinable_raid_meeting(view: &Deliberation, content: &Content, boss
             let to=PlayerId(meeting.fact.b);
             if to==view.me.id {return {no(R::Duplicate);None};}
             if view.relationships.with(to).map_or(0,|edge|i32::from(edge.trust))+name_standing(view,content,to)<0 {return {no(R::Distrusted);None};}
-            if !view.here.players.iter().any(|player|player.player==to)&&!view.relationships.iter().any(|edge|edge.player==to&&edge.friend) {return {no(R::NotAtLocation);None};}
             if known_dead(view,to) {return {no(R::Dead);None};}
             if !can_propose(view,content,to,&Proposal::RaidSignup {boss}) {return {no(R::BusyPromise);None};}
             let Some(place)=belief(view,content,FactName::RaidMeetingLocation,u32::from(boss.0),to.0).filter(|held|held.confidence.get()>=content.tuning.assumption_confidence) else {return {no(R::UnknownMeeting);None};};
@@ -1114,5 +1113,27 @@ mod tests {
         assert_eq!(select(&actor,&mut content),Some((PlayerId(2),LocationId(0))),"a missing location cannot borrow another call's location");
         actor.beliefs.iter_mut().find(|held|held.fact.kind==FactKindId(4)).unwrap().confidence=Permille::ZERO;
         assert_eq!(select(&actor,&mut content),None);
+    }
+
+    #[test]
+    fn a_remote_nonfriend_raid_meeting_can_be_reached_before_signing_up() {
+        let (mut content,mut actor)=raid_planning_fixture();
+        content.methods[1].steps.insert(0,StepDef {operator:StepOperator::Verb(VerbId(0)),selector:Some("raid-meeting".into()),argument:None,until:None});
+        let caller=actor.here.players.remove(0);
+        actor.me.location=LocationId(1);actor.here.location=LocationId(1);
+        actor.here.routes=vec![RouteStatus {to:LocationId(0),minutes:20,fee:0}];
+        actor.mind=review(&actor,&content);
+        let travel=decide(&actor,&content);
+        assert_eq!(travel.action,Action::Travel {to:LocationId(0)},"a reachable announced meeting does not require contact before traveling");
+        assert!(!travel.acts.iter().any(|act|matches!(act,Act::Propose {proposal:Proposal::RaidSignup {..},..})));
+        let scene=subjective(&actor,&mut content);let viewed=Deliberation::new(&scene,&content);
+        let step=&content.methods[1].steps[1];
+        assert!(bind_step(&viewed,&content,&actor.mind.goals[0],step,&runtime_step(step),0).is_none(),"signing still requires a conversation channel");
+        actor.me.location=LocationId(0);actor.here.location=LocationId(0);
+        actor.here.players.push(caller);actor.here.routes=vec![RouteStatus {to:LocationId(1),minutes:20,fee:0},RouteStatus {to:LocationId(2),minutes:30,fee:0}];
+        actor.time.minute_of_day+=20;
+        actor.last_outcome=Some(ActionOutcome {action:travel.action,minutes:20,encounters_won:0,damage_taken:0,remedies_used:0,col:0,xp:0,loot:vec![],learned:vec![],events:vec![]});
+        actor.mind=review(&actor,&content);
+        assert!(decide(&actor,&content).acts.iter().any(|act|matches!(act,Act::Propose {to:PlayerId(1),proposal:Proposal::RaidSignup {boss:BossId(0)},..})),"arrival enables the normal signup step");
     }
 }

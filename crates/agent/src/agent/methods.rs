@@ -207,7 +207,11 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                                 .then(|| view.here.players.iter().map(|p| p.player).filter(|id| eligible(*id)).min_by_key(|id|(std::cmp::Reverse(name_standing(view,content,*id)),*id))).flatten())?
                         },
                         Selector::RaidMeeting => {
-                            joinable_raid(view, content).map(|(_, organizer, _)| organizer)?
+                            let organizer=joinable_raid(view, content).map(|(_, organizer, _)| organizer)?;
+                            if known_dead(view,organizer) {return view.binding_none(Diagnostic::Dead);}
+                            if !view.here.players.iter().any(|player|player.player==organizer)
+                                && !view.relationships.is_friend(organizer) {return view.binding_none(Diagnostic::NotAtLocation);}
+                            organizer
                         }
                         unknown => panic!("unregistered player selector {unknown:?}"),
                     };

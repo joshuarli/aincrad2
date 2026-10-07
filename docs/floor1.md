@@ -502,7 +502,9 @@ bands and pay no experience.
 ### Raids
 
 A raid forms from a meeting its organizer announced. The organizer must be at least
-level `raid-min-level` (8) and know a complete route to the boss room. At the meeting,
+level `raid-min-level` (8) and know a complete route to the boss room.
+Illfang admits a company of at least two (`raid-min-size`); announced meetings
+give twelve hours for word and arrivals. At the meeting,
 `raid-grace-minutes` (60) after its start, the raid forms if at least `raid-min-size`
 (3) of those who signed up are present; a raid that falls below that size dissolves.
 A raid is called `raid-notice-minutes` ahead (2880, two days): long enough for word to
