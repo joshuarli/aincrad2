@@ -53,7 +53,8 @@ Run output paths must be new directories.
 | [docs/VISION.md](docs/VISION.md) | Thesis, design principles, what "working" means |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | The story campaign, remaining frontier plan, and later directions |
 | [docs/PERF.md](docs/PERF.md) | Performance measurements and remaining targets |
-| [docs/TUNING.md](docs/TUNING.md) | Central balance/settings index, units and deterministic experiment workflow |
+| [docs/TUNING.md](docs/TUNING.md) | Short balance operating guide and canonical campaign targets |
+| [docs/TUNING-DESIGN.md](docs/TUNING-DESIGN.md) | Health metrics, connected diagnosis, parallel experiments and tooling delivery plan |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Decisions made so far and why |
 | [docs/STRUCTURE.md](docs/STRUCTURE.md) | Workspace layout, crate graph, boundaries, formats and versions, Makefile |
 | [docs/STORYLETS.md](docs/STORYLETS.md) | Storylets: authored situations cast from simulated history (quests, recognition, events) |

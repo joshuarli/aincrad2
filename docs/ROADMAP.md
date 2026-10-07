@@ -84,6 +84,18 @@ rates, no windows, no ten-seed batches, no biography review. The campaign set is
 when every milestone of the six has passed that and the exercise overlay lists what
 is owed.
 
+## Balance tooling and canonical calibration
+
+The current balance campaign is 200 players on three floors over 180 days.
+Its targets are approximately 90% Floor 3 completion, Floor 1 median clear at
+30 ±7 days, and about 2% of the initial population at skill rank II or above
+when Floor 1 clears; rank V should be effectively absent that early.
+[TUNING.md](TUNING.md) is the operating guide. [TUNING-DESIGN.md](TUNING-DESIGN.md)
+defines the metric semantics and proposed health reports, connected investigation,
+parallel experiment matrices and interaction measurements. Later-floor timing bands
+and remaining guardrails need definition. This work is planned; it does not mark
+those tools or balance targets achieved or replace feature-campaign exit checks.
+
 ## The frontier: ten floors, and the people who clear them together
 
 **Order within it, after the six.** F0 (floors 1 to 3) is built; its exit gates were

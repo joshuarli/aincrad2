@@ -93,7 +93,7 @@ the tool's pilot scaling assumptions. These are planning estimates, not proven
 power or guarantees. Constant or very small samples cannot establish seed noise.
 
 The generated scalar sweep changed only Bullbous Bow's `raid-min-size` from 3
-to 2. Use its exact selector from the [generated inventory](TUNING.md), with
+to 2. Use its exact selector from the [generated inventory](tuning/README.md), with
 `worldlab sweep 'SELECTOR=2..2' --seeds 1,2,42 --day-cap 200 -o OUTPUT`.
 The command includes an unchanged baseline and retains the accepted content
 variant. Invalid values are reported explicitly rather than clamped.
@@ -155,7 +155,7 @@ profile for relative instrumentation cost; it does not establish the separate
 release speed gate or a fourfold improvement.
 The three separate processes produced identical final hashes within each build.
 
-The [tuning inventory](TUNING.md) is generated from authored numbers, compiler
+The [tuning inventory](tuning/README.md) is generated from authored numbers, compiler
 perturbations and native read-site evidence. It distinguishes proved mappings,
 uncertain readers, invalid perturbations and unmeasured effects. Only the local
 raid minimum above has a measured scalar effect in this inspection pass; the

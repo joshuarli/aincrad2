@@ -377,8 +377,9 @@ exist), one run directory per seed (`s<seed>`) plus `metrics.json` and
 errors), `biographies.txt`, `biography-grades.csv` and `qualitative-review.json`
 (the review of §8) and `evaluation.json` (the gates of §8). `--seeds` is a range
 `A..B` (inclusive, ascending, at most 10,001) or a comma list, without repeats.
-The default is `1..3`, which is what judging a change takes; one seed is enough to
-smoke-test a merge.
+The default is `1..3`, suitable for diagnostic comparisons; one seed is enough to
+smoke-test a merge. The current balance campaign and confirmation requirements are
+in [TUNING.md](TUNING.md). Three seeds do not establish clearing reliability.
 
 `compare A B` needs two batches with the same seeds. For every metric measurable in
 both it prints the median in A and in B, the paired median difference, a 95%
@@ -415,7 +416,7 @@ check battle mirrors and stop on a run invariant failure.
 
 `sweep NAME=A..B[:STEP] --seeds 1,2,42 --day-cap 200 -o experiments/number`
 runs one baseline and each requested scalar point. `NAME` is a generated
-selector from the [tuning catalogue](TUNING.md), or an unambiguous scalar field
+selector from the [tuning catalogue](tuning/README.md), or an unambiguous scalar field
 name. Array cells require their full selector. Endpoints and steps are signed
 integers; the omitted step is `1` ascending or `-1` descending. A step must be
 nonzero and point toward the endpoint. The grid includes the endpoint only if
