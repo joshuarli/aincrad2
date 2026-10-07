@@ -444,8 +444,10 @@ main > section > p + p { margin-top: var(--space-4); }
 /* A work chip opens a notable work: a fight chip in another tint, for what was
    caught, made, found or kept and not fought. */
 .chip.work { --c-battle: var(--k-lore); }
+.chip.work[data-valence] { --c-battle: var(--tone); }
 .chip.work::before { content: "✦"; color: currentColor; }
 .modal[data-kind="work"] .modal-head { box-shadow: inset 0 -2px 0 var(--k-lore); }
+.modal[data-kind="work"][data-valence] .modal-head { box-shadow: inset 0 -2px 0 var(--tone, var(--k-lore)); }
 /* An expedition chip opens one outing beyond a safe place: a fight chip with a road
    for a sword, coloured by how the outing ended. */
 .chip.outing::before { content: "➤"; }
@@ -715,6 +717,8 @@ main > section > p + p { margin-top: var(--space-4); }
 /* Facts that take a line to say: ruled rows, a label beside its value, with no box round each. */
 .facts.wide { display: block; border-top: 1px solid var(--line); }
 .facts.wide > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--space-3); padding: var(--space-2) 0; border: 0; border-bottom: 1px solid var(--line); }
+.facts.wide > .description { display: block; }
+.facts.wide > .description dd { margin: var(--space-2) 0 0; }
 .facts.wide dt { line-height: 1.7; }
 .facts.wide dd { line-height: 1.6; }
 /* A short ledger: what it was at the left, what it came to at the right. */

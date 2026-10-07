@@ -218,6 +218,28 @@ impl<'a> Ctx<'a> {
         self.work_chips(&theirs)
     }
 
+    /// A notable work's tint follows its authored consequence, with dependence and
+    /// recovery called out directly because those chronicles carry no karma rule.
+    pub(super) fn work_valence_attr(&self,id:EventId)->String {
+        use ChronicleName as N;
+        let event=self.chronicled(id);
+        let amount=match self.work(id).kind {
+            N::BecameDependent=>-1,
+            N::GotOut=>1,
+            _=>{
+                let kind=&self.saved.content.chronicle_kinds[event.kind.index()];
+                kind.consequences.iter().filter_map(|consequence|match consequence {
+                    a2_content::ChronicleConsequence::Karma {role,amount}=>{
+                        let role=usize::from(*role);
+                        event.actors.get(role).map(|_|i64::from(*amount).signum())
+                    },
+                    _=>None,
+                }).sum::<i64>()
+            },
+        };
+        match amount.signum() {1=>" data-valence=\"good\"".into(),-1=>" data-valence=\"bad\"".into(),_=>String::new()}
+    }
+
     pub(super) fn work_sheet(&self,id:EventId)->Entry {
         let saved=self.saved;let work=self.work(id).clone();let event=self.chronicled(id);
         let title=self.work_label(id);let rarity=self.rarity(&work);
@@ -239,7 +261,7 @@ impl<'a> Ctx<'a> {
             if work.story.len()>STORY_LINES {write!(body,"<li>And {} more of the same story in the chronicle.</li>",work.story.len()-STORY_LINES).expect("string write");}
             body.push_str("</ol>");
         }
-        Entry {kind:"work",eyebrow:format!("Notable work · {}",work.field.title().to_lowercase()),title,tip:format!("Day {} · {told} · {}",event.time.day(),capital(&rarity)),body,attrs:format!(" data-field=\"{}\"",work.field.name())}
+        Entry {kind:"work",eyebrow:format!("Notable work · {}",work.field.title().to_lowercase()),title,tip:format!("Day {} · {told} · {}",event.time.day(),capital(&rarity)),body,attrs:format!(" data-field=\"{}\"{}",work.field.name(),self.work_valence_attr(id))}
     }
 
     /// The rule a work came by and the figures in it, from the packs and from what the
@@ -526,7 +548,7 @@ pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String
             write!(out,"<h3>{}</h3><ul class=\"worklist\">",work.field.title()).expect("string write");field=Some(work.field);
         }
         let event=ctx.chronicled(work.event);
-        write!(out,"<li data-field=\"{}\"><span class=\"day\">Day {}</span><span class=\"told\">{}{}</span>{}</li>",work.field.name(),event.time.day(),ctx.told_event(event),ctx.why_of(event),ctx.mention(Ref::Work(work.event))).expect("string write");
+        write!(out,"<li data-field=\"{}\"><span class=\"day\">Day {}</span><span class=\"told\"{}>{}{}</span>{}</li>",work.field.name(),event.time.day(),ctx.work_valence_attr(work.event),ctx.told_event(event),ctx.why_of(event),ctx.mention(Ref::Work(work.event))).expect("string write");
     }
     out.push_str("</ul></section>");out
 }

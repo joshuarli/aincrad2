@@ -888,8 +888,7 @@ timeline, the board of the best in each field, the economy and the floors as map
 notable works and the things with a history; it does not repeat the leaderboard. On windows narrower than 900 px, the guide becomes a scrollable
 panel above the story. Wallet-loss events remain in the chronicle and can still
 affect drift, but they are omitted from life-story beats and their causal prose.
-The seed is in the page title and nowhere else. When the saved run names a
-profile, the footer names it too. A sheet shows only what says
+The seed is in the page title and nowhere else. A sheet shows only what says
 something new: a kind line is not repeated as a fact, a fact the heading or table
 already gives is left out, and what is empty is not mentioned.
 
@@ -898,7 +897,7 @@ link, battle logs included, and so is every term of the game: a status, wound, b
 part, gauge, stat, damage channel, weapon family, technique and its tells, a piece
 of equipment as a fight knows it, a kind of combatant, a doctrine, a skill, a kind
 of fact, a career, a boss pattern, a condition, a habit, a scale, and the report's
-own words (level, col, last blow, damage dealt). An entity link is underlined in its kind's colour; a term has
+own words (level, col, karma, last blow, damage dealt). An entity link is underlined in its kind's colour; a term has
 a dotted rule and a quiet tint by its family.
 
 Hovering briefly or focusing any of them shows a small tooltip: what kind of thing
@@ -908,7 +907,8 @@ behind the word. A hover waits 120 ms before showing its tooltip, so a quick pas
 does not open one. Only one tooltip can be open at a time. Leaving a mention closes
 its tooltip immediately; a clear strip bridges the small gap to the tooltip so it
 remains reachable. Moving to another mention closes the old tooltip before the new
-hover delay. Terms inside a tooltip can be clicked. Tooltips work inside open sheets
+hover delay. Karma's tooltip also lists the maximum lean for each eligible draw.
+Terms inside a tooltip can be clicked. Tooltips work inside open sheets
 as in the story and are announced through `aria-describedby`; Escape closes a
 tooltip before a dialog.
 Weapon and armor tooltips include current durability, combat values, upgrade limits,

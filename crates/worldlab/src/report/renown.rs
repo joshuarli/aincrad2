@@ -75,7 +75,7 @@ pub(super) fn section(ctx:&Ctx,anchor:&str)->String {
     }
     let limit=content.renown.karma_limit;
     let karma:Vec<i16>=world.players.iter().map(|person|person.renown.karma).collect();
-    write!(out,"<article class=\"field\"><h3>Hidden karma</h3><p class=\"field-by\">Everyone by the judgment they carry, lowest at the left.</p>{}",karma_spread(&karma,limit)).expect("string write");
+    write!(out,"<article class=\"field\"><h3>Hidden {}</h3><p class=\"field-by\">Everyone by the judgment they carry, lowest at the left.</p>{}",ctx.mention_as(super::codex::Word::Karma,"karma"),karma_spread(&karma,limit)).expect("string write");
     let mut lowest:Vec<_>=world.players.iter().filter(|person|person.renown.karma<0).map(|person|(person.renown.karma,person.id)).collect();
     lowest.sort();
     if !lowest.is_empty() {
@@ -107,11 +107,6 @@ pub(super) fn section(ctx:&Ctx,anchor:&str)->String {
         }
     }
     out.push_str("</div>");
-    if !content.chance_rules.is_empty() {
-        out.push_str("<details class=\"more\"><summary>Karma and chance</summary><p class=\"note\">Good karma leans a draw toward the kinder outcome and bad karma against it, by at most this many in a thousand. Blows in a fight are never leaned.</p><ul class=\"chance-list\">");
-        for row in &content.chance_rules {write!(out,"<li title=\"Karma leans this draw by at most {} per thousand\"><span>{}</span><b>{}</b></li>",row.lean,escape(&readable(row.kind.name())),row.lean).expect("string write");}
-        out.push_str("</ul></details>");
-    }
     out.push_str("</section>");out
 }
 /// Frozen report tallies. Only living holders contribute to reputation; receipt
