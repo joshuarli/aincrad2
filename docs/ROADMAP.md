@@ -175,7 +175,7 @@ owner's order above), and the owner having read one history from a world
 that cleared and one from a world that did not. This does not replace feature-campaign
 exit checks.
 
-## Before the upper floors: six campaigns on three floors
+## Before the upper floors: seven campaigns on three floors
 
 **Why here.** The frontier calibrates each stage of floors against the front that
 will really reach it. A front without guilds, without nerve, without names and
@@ -183,7 +183,7 @@ without fights that turn is not that front, and floors 4 to 10 tuned before thes
 exist would be tuned twice. So they are built now, on the three floors that exist,
 where a run takes seconds.
 
-**What.** [CAMPAIGNS.md](CAMPAIGNS.md) holds what the six share. In order:
+**What.** [CAMPAIGNS.md](CAMPAIGNS.md) holds what the seven share. In order:
 
 1. **Seams** ([SEAMS.md](SEAMS.md), A0 to A4), **complete on 2026-10-06**. A refactor that
    changes no behaviour, proved by equal world hashes: decision code in a crate that
@@ -207,7 +207,12 @@ where a run takes seconds.
    the marks), Guilds G1 to G3 (registration, works and
    standards, command), Whimsy W1.
 4. **Wave three**: Guilds G4 and G5 (politics; between guilds), Renown R4 (prestige,
-   red guilds), Whimsy W2 and W3.
+   red guilds), Whimsy W2 and W3, and **Relationships**
+   ([RELATIONSHIPS.md](RELATIONSHIPS.md), L0 to L3): gender, adult courtship,
+   exclusive marriage between a man and a woman, consensual private intimacy,
+   infidelity learned through evidence, separation, widowhood and remarriage.
+   Marriage has at most one active spouse per person. This is planned here;
+   canonical balance and wave two come before its implementation.
 
 Native boundary hardening completed on 2026-10-07: active plans own their
 receipts, capacity reductions reconcile memory for living players and casualties,
@@ -231,13 +236,13 @@ checks and `make exercise` (three
 seeds, 180 days) shows each thing the milestone names happening in two of three
 worlds, inside the performance budget; and the owner reads one history. No clear
 rates, no windows, no ten-seed batches, no biography review. The campaign set is done
-when every milestone of the six has passed that and the exercise overlay lists what
+when every milestone of the seven has passed that and the exercise overlay lists what
 is owed.
 
 ## The frontier: ten floors, and the people who clear them together
 
-**Order within it, after the six.** F0 (floors 1 to 3) is built; its exit gates were
-suspended for the six campaigns above and are met first, with the day cap and the
+**Order within it, after the seven.** F0 (floors 1 to 3) is built; its exit gates were
+suspended for the seven campaigns above and are met first, with the day cap and the
 stall rule restored. Companies and guilds (F1, F4) are done: they are
 [GUILDS.md](GUILDS.md). What remains is builds (F2), the raid as a campaign (F3),
 then floors 4 to 6 (F5), calibrated against guilds that exist, with every number the
@@ -355,7 +360,7 @@ planned in [GUILDS.md](GUILDS.md).
 **Deliverables**
 
 - **Renown** moved forward: fame, karma, crime (theft, bribery, accusation), duels,
-  killing and the marks are one of the six campaigns before the upper floors
+  killing and the marks are one of the seven campaigns before the upper floors
   ([RENOWN.md](RENOWN.md)).
 - **What crime leaves here.** Fraud that needs its own mechanism (the upgrade-swap
   scam) and harassment protection.

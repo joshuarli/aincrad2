@@ -1509,3 +1509,28 @@ the ladder open for that reason.
 
 **Revisit when.** The first stratum above floor 10 is swept and its numbers have
 moved far enough to show what the rest should have been written as.
+
+### D81 — Marriage, intimacy and fidelity in wave three
+
+**Decision.** At the owner's request, [RELATIONSHIPS.md](RELATIONSHIPS.md) joins
+wave three. Add authored/generated gender, courtship, marriage, consensual private
+intimacy and infidelity, followed by reconciliation, separation, widowhood and
+remarriage. Marriage is between one man and one woman, with at most one active
+spouse per person. Romantic and intimate interactions require both people to be
+at least 18, using their existing character-sheet ages.
+
+**Why.** Existing friendship, household membership and work promises do not
+represent a spouse, an exclusive vow or its breach. Those choices should create
+consequences in care, home, Nerve, reputation and guild loyalties.
+
+**Constraints.** Use the same proposals, replies and resolvers for every controller.
+Acceptance protects monogamy atomically. Intimacy is non-graphic and needs consent
+to that encounter; withdrawal interrupts it. Private affairs are not taught to an
+absent spouse by omniscient receipts. Discovery and accusation follow sourced
+beliefs, including the possibility of a false claim. Gender grants no work or
+battle advantage, and marriage grants no automatic power bonus.
+
+**Order and cost.** This is a plan, implemented after canonical balance and wave
+two. Identity, protocol and persistent-state additions will need explicit version
+changes and measured memory costs when built. Full CI retains the owner's order:
+after balance and waves two and three are complete.

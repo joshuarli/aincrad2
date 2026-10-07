@@ -1,22 +1,24 @@
-# Before the upper floors: six campaigns
+# Before the upper floors: seven campaigns
 
 Status: **Seams complete; wave one implemented and integrated, final verification in progress.** Between the story campaign and the frontier's upper
-floors sit six campaigns. One is a short refactor. Five add systems the world should
+floors sit seven campaigns. One is a short refactor. Six add systems the world should
 have before it grows from three floors to ten: fights that swing, a mind that wears,
-a name that travels and a world that judges, guilds, and the small good things.
+a name that travels and a world that judges, guilds, the small good things, and
+courtship, marriage and fidelity. Relationships joins in wave three.
 
-This document holds what the six share: the run they are judged on, what a gate is,
+This document holds what the seven share: the run they are judged on, what a gate is,
 how they meet each other without waiting on each other, and what they supersede. Each
 campaign has its own plan.
 
 | | Campaign | Plan | What it adds |
 |---|---|---|---|
-| **A** | Seams | [SEAMS.md](SEAMS.md) | decision code in its own crate, so the compiler keeps agents from the world; one gateway for chance; the places five campaigns would otherwise collide; a performance budget, met before anyone adds a feature ([PERF.md](PERF.md)) |
+| **A** | Seams | [SEAMS.md](SEAMS.md) | decision code in its own crate, so the compiler keeps agents from the world; one gateway for chance; the places six campaigns would otherwise collide; a performance budget, met before anyone adds a feature ([PERF.md](PERF.md)) |
 | **T** | Tempo | [TEMPO.md](TEMPO.md) | how a fight begins (notice, surprise, distance, first moves); morale that swings for everyone watching; a tide; acting together; a blow-by-blow that shows all of it and prose that keeps pace |
 | **N** | Nerve | [STRESS.md](STRESS.md) | stress in five levels, each with a break and a lasting mark; stress dealt and healed in fights; the dungeon as a strain; home, bath, drink and company as relief; a greyscale bar |
 | **R** | Renown | [RENOWN.md](RENOWN.md) | fame as who has heard what, and a posted figure; karma as the world's hidden judgment, leaning luck; crime: theft, witnesses, bribery, accusation; duels, killing, the marks, bounties; the few born evil |
 | **G** | Guilds | [GUILDS.md](GUILDS.md) | the band as a guild of level nought; registration by fame and fee; levels, hall works and standards; ranks, orders, squads; plots and coups; pacts, feuds, red guilds |
 | **W** | Whimsy | [WHIMSY.md](WHIMSY.md) | moments and being inspired, the journal, the named larder, the bout outside a fight |
+| **L** | Relationships | [RELATIONSHIPS.md](RELATIONSHIPS.md) | gender, adult courtship, exclusive marriage, private consensual intimacy, fidelity and affairs, evidence and accusations, separation and widowhood |
 
 ## 1. Why these, and why now
 
@@ -26,7 +28,7 @@ turn is not that front. Floors 4 to 10 tuned before these exist would be tuned t
 So the order is: finish these on three floors, where a run is cheap, then build
 upward.
 
-The thesis the six serve together is the owner's: **cooperation and community make
+The thesis the seven serve together is the owner's: **cooperation and community make
 stronger members.** A person alone wears down faster (Nerve), is known by fewer
 (Renown), fights without anyone to turn the tide for them (Tempo), and has no hall to
 come home to (Guilds). Upper floors will be written to need strong guilds. Nothing here
@@ -75,9 +77,11 @@ number look good, only to make a thing occur.
 ## 3. What a gate is
 
 The owner's instruction is that feedback stays tight and gates stay light. For every
-milestone in every one of the six plans, the gate is exactly these three things:
+milestone in every one of the seven plans, the gate is exactly these three things:
 
-1. **`make ci` passes.** Unchanged: `check`, `test`, `determinism`, the battle suites.
+1. **Focused checks pass while implementing.** By the owner's current execution
+   order, `make ci` waits until canonical balance and waves two and three are
+   complete; then `check`, `test`, `determinism` and the battle suites must pass.
 2. **`make exercise` shows it happening.** Three seeds, 180 days, three floors, the
    exercise profile. The milestone names a handful of counters (a chronicle kind, a
    state that was reached, a panel that has rows). Each must be above zero in at
@@ -101,11 +105,11 @@ gated** list: numbers worth watching (does the side that swings first always win
 one guild eating the world; does anyone ever reach level V). They are printed by
 `make exercise` beside the counters and decide nothing.
 
-**Current implementation run (owner instruction, 2026-10-06).** Wave one used
+**Current implementation run (owner instructions, 2026-10-07).** Wave one used
 compiler checks and focused behavior tests in its separate worktree lanes. The
-owner has limited this run to wave one; waves two and three are left for later.
-Broader functional checks and the exercise now run on the integrated wave-one
-result. Seams retains its completed reference and budget checks.
+current order is canonical 1,000-player balance, wave two, then wave three,
+including Relationships. Full CI waits until all three are complete. The accepted
+performance work remains the reference; Seams retains its completed checks.
 
 Working loops, fastest first:
 
@@ -121,7 +125,7 @@ at 180 and a table of named counters in place of the acceptance script.
 
 ## 4. How the campaigns meet
 
-Five campaigns built side by side will each want to reach into the others: a great
+Six feature campaigns will each want to reach into the others: a great
 blow should ease stress, raise fame and count for a guild. If each reached in through
 Rust, every campaign would wait on every other. They meet through **content on
 things that already exist**, so that one campaign names what another reads and
@@ -167,6 +171,7 @@ milestones:
 | G5, R4 (prestige, red guilds, a bought vote) | G0, R3 | each other |
 | W0 (inspiration relief, karma) | N0, R1 | two content lines |
 | W2 (bouts) | T2 | a cook's nerve is a tide of one |
+| L2 and L3 (discovered betrayal, care and bereavement) | Nerve, Renown, households and knowledge | authored event consequences and subjective memories; private events do not inform absent spouses |
 
 So the work runs in three waves:
 
@@ -174,7 +179,7 @@ So the work runs in three waves:
 wave 0   A0 A1 A2 A3 A4                    T0 (changes no rule; needs only the battle crates)
 wave 1   T1 T2      N0 N1 N2      R0 R1      G0          W0
 wave 2   T3 T4      N3 N4         R2 R3      G1 G2 G3    W1
-wave 3                            R4         G4 G5       W2 W3
+wave 3                            R4         G4 G5       W2 W3     L0 L1 L2 L3
 ```
 
 Wave 1 does not begin until A4 passes: the budget is met on the tree as it is before
@@ -203,7 +208,7 @@ written so that F2's positions and F3's briefing add to them and replace nothing
 
 ## 6. Decisions
 
-Each plan ends with its own. The ones that shape all six, as taken:
+Each plan ends with its own. The ones that shape all seven, as taken:
 
 | Decision | Taken |
 |---|---|
@@ -224,9 +229,10 @@ Each plan ends with its own. The ones that shape all six, as taken:
 | Duels | To first blood, half strength or the death; public or private as the two choose; fame by the crowd, karma by the cause |
 | Guards | Turn the marked away and nothing else |
 | A coup under the founder's word | No lawful way: refuse, leave or wait |
+| Marriage and fidelity | Relationships in wave three: one man and one woman, at most one active spouse each, adult mutual consent, private intimacy and evidence-driven consequences for affairs |
 | Light below ground | A supply a party brings |
 | Order | Seams and its budget first, with T0 beside it; then Nerve and Guilds, then Renown, then Whimsy, where the campaigns are not all worked at once |
 
-Nothing that shapes the six is open. What each plan still lists under its own
+Nothing that shapes the seven is open. What each plan still lists under its own
 decisions is detail with a recommendation, taken as recommended unless the owner
 says otherwise.
