@@ -130,3 +130,9 @@ at 29.25 seconds. State, snapshots, tuning samples and complete HTML remain
 byte identical. Two shared compiled masks add 216 bytes to memory accounting;
 adding or removing a steadiness row requires rebuilding runtime references.
 The tenfold native target remains unmet.
+
+[A release build trial](release-build-trial-1000-30d-2026-10-07.json)
+takes 19.90 seconds native and 28.44 seconds for complete history, about
+3.3% and 2.8% less than the adjacent iteration build. Saved state and HTML
+remain identical. Its targeted rebuild takes 3 minutes 33 seconds; iteration
+remains the feedback default. The tenfold target is still unmet.
