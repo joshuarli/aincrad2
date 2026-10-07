@@ -318,7 +318,13 @@ impl World {
             for member in members {self.pay_sink(member,fee,crate::ledger::MoneySink::Service).expect("group fare validated");}
         }
         if safe&&matches!(action,Action::Rest{..}|Action::RestToHeal{..}) {let members=self.group_members(id);self.take_beds(&members)?;}
-        if matches!(action,Action::FightBoss){let boss=self.content.bosses.iter().find(|b|b.location==location&&!self.content.is_retired(b.id)).expect("validated").id;self.bosses[boss.index()].engaged_by=Some(id);self.bosses[boss.index()].attempts+=1;}
+        if matches!(action,Action::FightBoss){
+            let boss=self.content.bosses.iter().find(|b|b.location==location&&!self.content.is_retired(b.id)).expect("validated").id;
+            // Recovery requires uninterrupted time alone. A prior attempt's reset
+            // must not restore HP or release the room during this accepted episode.
+            self.queue.retain(|_,event|!matches!(event,EventKind::BossReset {boss:pending} if *pending==boss));
+            self.bosses[boss.index()].engaged_by=Some(id);self.bosses[boss.index()].attempts+=1;
+        }
         let ends=SimTime(self.time.0.checked_add(duration).expect("episode time fits"));let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episodes exhausted");
         let members=self.group_members(id);
         if let Action::Travel {to}=&action && self.content.locations[location.index()].safe && !self.content.locations[to.index()].safe {for &member in &members {self.departed(member);self.departed_with_kit(member);}self.begin_expedition(id,&members,location);}

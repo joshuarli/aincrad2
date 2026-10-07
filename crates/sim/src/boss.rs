@@ -400,6 +400,26 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn a_pending_boss_reset_cannot_unlock_an_attempt_in_progress() {
+        for external in [false,true] {
+            let mut world=chamber(2);
+            std::sync::Arc::make_mut(&mut world.content).tuning.max_episode_minutes=360;
+            world.queue.clear();world.decision_queue.clear();
+            if external {world.setup_external(PlayerId(0),0).unwrap();world.setup_external(PlayerId(1),1).unwrap();}
+            world.bosses[0].engaged_by=None;world.bosses[0].hp=1250;world.bosses[0].phase=1;
+            world.schedule(SimTime(60),EventKind::BossReset {boss:LORD});
+            let fight=Turn {acts:Vec::new(),action:Action::FightBoss};
+            assert_eq!(world.apply(PlayerId(0),fight.clone()).action_failure,None);
+            assert!(world.players[0].activity.as_ref().unwrap().ends>SimTime(60));
+            world.run_until(SimTime(60));
+            assert_eq!(world.bosses[0].engaged_by,Some(PlayerId(0)),"recovery from an earlier attempt must not release the occupied room");
+            assert_eq!((world.bosses[0].hp,world.bosses[0].phase),(1250,1),"a boss in a new attempt has not been left alone to recover");
+            assert_eq!(world.apply(PlayerId(1),fight).action_failure,Some(Failure::BossEngaged));
+            assert!(world.players[1].activity.is_none());assert_eq!(world.bosses[0].attempts,2);
+        }
+    }
+
+    #[test]
     fn a_second_group_cannot_engage_an_occupied_boss() {
         let mut world=chamber(2);std::sync::Arc::make_mut(&mut world.content).tuning.max_episode_minutes=360;world.bosses[0].engaged_by=None;
         let fight=Turn {acts:vec![],action:Action::FightBoss};
