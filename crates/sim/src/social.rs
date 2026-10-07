@@ -513,7 +513,13 @@ impl World {
             _=>unreachable!("terminal obligation statuses have a lifecycle receipt"),
         };
         let event=self.record_obligation(receipt,self.players[who.index()].body.location,&status);
-        if let OStatus::Broken(reason)=&status {self.word_broken(id,who,&others,reason);}
+        if let OStatus::Broken(reason)=&status {
+            self.word_broken(id,who,&others,reason);
+            if let Duty::ReturnItem(item)=self.standing.commitments[id.index()].obligations[index].duty {
+                let promise=&self.standing.commitments[id.index()];let lender=if who==promise.created_by {promise.recipient}else{promise.created_by};
+                self.kept_entrusted_item(who,lender,item,event);
+            }
+        }
         if let Some(rule)=rule {for other in others {self.relation_effect(other,who,rule,event,Some(id));if matches!(status,OStatus::Broken(_)){self.apply_drift(other,DriftName::Betrayed);}}}
         if self.standing.commitments[id.index()].obligations.iter().all(|o|o.status!=OStatus::Pending){self.standing.commitments[id.index()].phase=CPhase::Closed;}
     }

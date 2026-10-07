@@ -68,14 +68,25 @@ impl World {
         }).map(|person|person.id).collect()
     }
     fn record_theft(&mut self,id:PlayerId,target:TheftTarget,goods:Bundle,witnesses:Vec<PlayerId>,robbery:bool) {
+        self.record_theft_caused(id,target,goods,witnesses,robbery,None);
+    }
+    fn record_theft_caused(&mut self,id:PlayerId,target:TheftTarget,goods:Bundle,witnesses:Vec<PlayerId>,robbery:bool,original:Option<EventId>) {
         let at=self.players[id.index()].body.location;
         let victim=match target {TheftTarget::Person(person)=>Some(person),TheftTarget::Home(home)=>self.dwellings[home.index()].tenants.first().copied(),TheftTarget::Group(group)=>self.groups[group.index()].leader};
-        let event=if robbery {self.record(Receipt::Robbed {thief:id,victim:victim.expect("robbery victim"),thing:piece(&goods),amount:i32::try_from(col(&goods)).expect("validated col")},at)} else {self.record(Receipt::Stole {thief:id,victim,thing:piece(&goods),amount:i32::try_from(col(&goods)).expect("validated col")},at)};
+        let receipt=if robbery {Receipt::Robbed {thief:id,victim:victim.expect("robbery victim"),thing:piece(&goods),amount:i32::try_from(col(&goods)).expect("validated col")}} else {Receipt::Stole {thief:id,victim,thing:piece(&goods),amount:i32::try_from(col(&goods)).expect("validated col")}};
+        let event=self.record_with_causes(receipt,at,None,original.map(cause).into_iter().collect(),None);
         self.note_crime_attempt(id);
         self.crimes.ledger.push(CrimeRecord {event,thief:id,victim,target,goods:goods.clone(),witnesses:witnesses.clone(),recognised:Vec::new()});
         let mut known=witnesses.clone();known.push(id);known.sort();known.dedup();self.teach_crime(event,id,if robbery {"robber"}else{"thief"},&known);
         for witness in witnesses {self.record_with_causes(Receipt::CaughtStealing {thief:id,witness,thing:piece(&goods)},at,Some(Vec::new()),vec![cause(event)],None);}
     }
+    // Failed custody becomes actual theft only while the entrusted piece is
+    // still held. Its lender learns the failed word, not the hidden custody.
+    pub(crate) fn kept_entrusted_item(&mut self,keeper:PlayerId,lender:PlayerId,item:ItemId,broken:EventId) {
+        if self.items[item.index()].owner!=ItemOwner::Player(keeper) {return;}
+        self.record_theft_caused(keeper,TheftTarget::Person(lender),Bundle {goods:vec![Good::Item {item}]},Vec::new(),false,Some(broken));
+    }
+
     // A carrier knows only thefts they committed, witnessed or recognised. A
     // private prior theft never changes an innocent carrier's quote.
     fn knows_stolen_item(&self,person:PlayerId,item:ItemId)->bool {
