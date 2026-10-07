@@ -361,7 +361,11 @@ impl Reader<'_> {
         if !here.quest_givers.is_empty() {lines.push(format!("Quests offered: {}",each(&here.quest_givers,|quest|self.quest(quest))));}
         if !here.landmarks.is_empty() {lines.push(format!("Landmarks: {}",here.landmarks.join(" · ")));}
         if !here.life.waters.is_empty() {lines.push(format!("Waters: {}",each(&here.life.waters,|seen|format!("{} ({}), {} fish left today",self.content().waters[seen.water.index()].name,seen.water.0,seen.stock))));}
-        if !here.routes.is_empty() {lines.push(format!("Routes: {}",each(&here.routes,|route|format!("{}, {}",self.place(route.to),scales::duration(u32::from(route.minutes))))));}
+        if !here.routes.is_empty() {lines.push(format!("Routes: {}",each(&here.routes,|route|{
+            let duration=if route.minutes==0 {"instant".to_owned()}else{scales::duration(u32::from(route.minutes))};
+            let fare=if route.fee>0 {format!(", {} col",route.fee)}else{String::new()};
+            format!("{}, {duration}{fare}",self.place(route.to))
+        })));}
         lines
     }
     fn outcome(&self,outcome:&ActionOutcome)->Vec<String> {
@@ -434,6 +438,15 @@ mod tests {
         world.players[0].proficiency.insert(skill,Permille::new(312));
         world.players[0].body.hp=world.players[0].body.hp_max/3;
         world
+    }
+
+    #[test]
+    fn instant_route_quotes_show_the_fare_before_a_person_travels() {
+        let world=world();let mut view=world.observe(PlayerId(0));
+        view.here.routes=vec![RouteStatus {to:LocationId(0),minutes:0,fee:5},RouteStatus {to:LocationId(1),minutes:20,fee:0}];
+        let text=Reader {view:&view,world:&world}.here().into_iter().find(|line|line.starts_with("Routes:")).unwrap();
+        assert!(text.contains("instant, 5 col"),"{text}");
+        assert!(!text.contains("0 col"),"ordinary free routes keep their duration quote");
     }
 
     #[test]

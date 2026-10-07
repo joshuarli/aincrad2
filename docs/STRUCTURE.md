@@ -157,8 +157,8 @@ Current versions:
 
 | Constant | Value | Defined in |
 |---|---|---|
-| `PROTOCOL_VERSION` | 22 | `crates/protocol/src/lib.rs` |
-| `PACK_FORMAT` | 41 | `crates/content/src/lib.rs` |
+| `PROTOCOL_VERSION` | 23 | `crates/protocol/src/lib.rs` |
+| `PACK_FORMAT` | 42 | `crates/content/src/lib.rs` |
 | `BATTLE_PACK_FORMAT` | 12 | `crates/battle/src/pack.rs` |
 | `NARRATION_FORMAT` | 10 | `crates/battle-text/src/pack.rs` |
 | `STORY_FORMAT` | 1 | `crates/story/src/lib.rs` |
@@ -215,6 +215,15 @@ Snapshot 39 stores each active plan with its own decision receipt and removes th
 separate decision-event table. Clearing a plan clears its receipt together. Earlier
 snapshots are rejected. Controller observations still carry `MindStatus`; protocol
 21 and the pack representation are unchanged.
+
+Protocol 23 adds a required per-traveler `fee` to each local route quote. Ordinary
+routes quote zero; instant routes quote zero minutes and the authored gate fee.
+World pack 42 replaces `gate-minutes` with `gate-fee`; compiled gates connect each
+floor's first authored safe location and unlock when both floors are open.
+Routing uses subjective perception, maps and beliefs, minimizing minutes, then
+total fares, with explicit ID ties. Fees leave the world through the existing
+service money sink. Snapshots and run layouts are unchanged, and the changed
+world fingerprint rejects histories made with the previous content.
 
 ### Wire rules for the controller protocol
 

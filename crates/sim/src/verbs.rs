@@ -274,7 +274,8 @@ impl World {
             Action::Fish {water,hours}=>self.start_fish(id,*water,*hours)?,
             Action::Relax {pastime,hours}=>self.start_relax(id,*pastime,*hours)?,
         };
-        if duration==0 {return Err(Failure::InvalidParams);}
+        let fee=match &action {Action::Travel {to} if duration==0=>self.content.hub_travel_fee(location,*to),_=>None};
+        if duration==0&&fee.is_none() {return Err(Failure::InvalidParams);}
         let verb_name=match &action {Action::Travel {..}=>VerbName::Travel,Action::Rest {..}=>VerbName::Rest,Action::Hunt {..}=>VerbName::Hunt,Action::Explore=>VerbName::Explore,Action::HangOut {..}=>VerbName::HangOut,Action::Repair {..}=>VerbName::Repair,Action::WriteGuide {..}=>VerbName::WriteGuide,Action::CopyGuide {..}=>VerbName::CopyGuide,Action::FightBoss=>VerbName::FightBoss,Action::Wait {..}=>VerbName::Wait,Action::Treat {..}=>VerbName::Treat,Action::Forage {..}=>VerbName::Forage,Action::RestToHeal {..}=>VerbName::RestToHeal,Action::BattleMove {..}=>unreachable!("refused above"),Action::Make {..}=>VerbName::Make,Action::Fish {..}=>VerbName::Fish,Action::Confide {..}=>VerbName::Confide,Action::KeepWake {..}=>VerbName::KeepWake,Action::Relax {..}=>VerbName::Relax};
         if let Some(verb)=self.content.runtime.verb(verb_name).map(|kind|&self.content.verbs[kind.index()]) && !matches!(action,Action::Treat {..}) && (duration<u32::from(verb.min_minutes)||duration>u32::from(verb.max_minutes)){return Err(Failure::InvalidParams);}
         // The verb's bounds are on the work; how long the work takes is the worker's own pace.
@@ -296,8 +297,16 @@ impl World {
                 duration=duration.min(slack);
             }
         }
-        if duration==0{return Err(Failure::InvalidParams);}
+        if duration==0&&fee.is_none(){return Err(Failure::InvalidParams);}
         if duration<full_duration&&matches!(action,Action::Travel {..}|Action::Make {..}|Action::Repair {..}|Action::WriteGuide {..}|Action::CopyGuide {..}|Action::FightBoss|Action::Treat {..}){return Err(Failure::InvalidParams);}
+        // Every living member pays their own fare. Validate the whole group before
+        // charging anyone so one short purse cannot leave a partially paid journey.
+        if let Some(fee)=fee {
+            let members=self.group_members(id);
+            if members.iter().any(|member|self.players[member.index()].body.location!=location) {return Err(Failure::NotAtLocation);}
+            if members.iter().any(|member|self.players[member.index()].wallet<fee) {return Err(Failure::InsufficientCol);}
+            for member in members {self.pay_sink(member,fee,crate::ledger::MoneySink::Service).expect("group fare validated");}
+        }
         if safe&&matches!(action,Action::Rest{..}|Action::RestToHeal{..}) {let members=self.group_members(id);self.take_beds(&members)?;}
         if matches!(action,Action::FightBoss){let boss=self.content.bosses.iter().find(|b|b.location==location&&!self.content.is_retired(b.id)).expect("validated").id;self.bosses[boss.index()].engaged_by=Some(id);self.bosses[boss.index()].attempts+=1;}
         let ends=SimTime(self.time.0.checked_add(duration).expect("episode time fits"));let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episodes exhausted");
@@ -463,6 +472,9 @@ impl World {
     }
     fn finish_episode(&mut self,id:PlayerId,activity:Activity,minutes:u32,wins:u16,before:Vec<EpisodeBefore>) {
         let members:Vec<_>=before.iter().map(|p|p.id).collect();
+        // Instant fares were charged before the activity began. Include that
+        // payment in the outcome even though completion took no elapsed time.
+        let fare=match activity.action {Action::Travel {..} if activity.ends==activity.started=>u32::from(self.content.tuning.gate_fee),_=>0};
         for prior in before {
             let member=prior.id;let p=&self.players[member.index()];
             let hp=mul_div(i64::from(p.body.hp),1000,i64::from(p.body.hp_max));
@@ -470,7 +482,7 @@ impl World {
             let p=&mut self.players[member.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);let p=&self.players[member.index()];let unit=u32::from(self.content.tuning.xp_per_level);let total_before=u32::from(prior.level-1)*unit+prior.xp;let total_after=u32::from(p.body.level-1)*unit+p.body.xp;
             let loot=p.inventory.iter().filter_map(|(&kind,&quantity)|{let gain=quantity.saturating_sub(prior.inventory.binary_search_by_key(&kind,|(kind,_)|*kind).map_or(0,|index|prior.inventory[index].1));(gain>0).then_some(InventoryEntry {item:None,kind,qty:gain,plus:0,durability:0,grade:0})}).chain(p.making.taken.iter().map(|&(kind,qty)|InventoryEntry {item:None,kind,qty,plus:0,durability:0,grade:0})).collect();
             let learned=p.beliefs.iter().filter(|b|prior.beliefs.binary_search(&(b.key,b.value)).is_err()).map(|b|self.belief_status(b)).collect();
-            let outcome=ActionOutcome {action:activity.action.clone(),minutes,encounters_won:wins,damage_taken:p.episode_damage,remedies_used:p.episode_remedies,col:i32::try_from(i64::from(p.wallet)-i64::from(prior.col)).expect("wallet difference fits"),xp:total_after.saturating_sub(total_before),loot,learned,events:self.chronicle[prior.event_start..].iter().filter(|event|event.actors.contains(&member)&&!self.truth_diagnostic(event.kind)).map(|event|self.content.chronicle_kinds[event.kind.index()].name.clone()).collect()};
+            let outcome=ActionOutcome {action:activity.action.clone(),minutes,encounters_won:wins,damage_taken:p.episode_damage,remedies_used:p.episode_remedies,col:i32::try_from(i64::from(p.wallet)-i64::from(prior.col)-i64::from(fare)).expect("wallet difference fits"),xp:total_after.saturating_sub(total_before),loot,learned,events:self.chronicle[prior.event_start..].iter().filter(|event|event.actors.contains(&member)&&!self.truth_diagnostic(event.kind)).map(|event|self.content.chronicle_kinds[event.kind.index()].name.clone()).collect()};
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             self.tuning_current_episode_ended(member,EpisodeEnd::Completed);
             self.players[member.index()].activity=None;self.tuning_activity_state(member);self.tuning_nerve_state(member);

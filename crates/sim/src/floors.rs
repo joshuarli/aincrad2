@@ -20,6 +20,9 @@ impl World {
     fn floor_index(&self,number:u8)->Option<usize> {self.content.floors.iter().position(|floor|floor.number==number)}
     /// Whether a way can be walked now.
     pub(crate) fn edge_open(&self,edge:&EdgeDef)->bool {
+        if edge.minutes==0&&self.content.hub_travel_fee(edge.from,edge.to).is_some() {
+            return [edge.from,edge.to].iter().all(|location|self.floor_index(self.content.runtime.floor_of(*location)).is_some_and(|index|self.floors[index].opened.is_some()));
+        }
         match edge.opens {
             Opens::Always=>true,
             Opens::Fallen(boss)=>self.bosses[boss.index()].fallen.is_some(),
@@ -159,9 +162,94 @@ pub(crate) mod tests {
     fn walk(world:&mut World,who:PlayerId,to:LocationId)->Option<Failure> {world.apply(who,Turn {acts:Vec::new(),action:Action::Travel {to}}).action_failure}
     /// Brings `who` to the end of what they are doing, `minutes` on, without anyone deciding anything.
     fn finish(world:&mut World,who:PlayerId,minutes:u32) {world.time=SimTime(world.time.0+minutes);world.complete_episode(who);}
-    fn route(world:&World,a:LocationId,b:LocationId)->Option<i32> {world.truth(&FactKey {kind:ROUTE,a:u32::from(a.0),b:u32::from(b.0)})}
+    fn route(world:&World,a:LocationId,b:LocationId)->Option<i32> {world.truth(&FactKey {kind:world.content.runtime.fact(FactName::Route).unwrap(),a:u32::from(a.0),b:u32::from(b.0)})}
     fn holds_fallen(world:&World,who:PlayerId,boss:BossId)->bool {world.players[who.index()].beliefs.iter().any(|belief|belief.key==FactKey {kind:FALLEN,a:u32::from(boss.0),b:0}&&belief.value==1)}
     fn kinds(world:&World,name:&str)->usize {world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name==name).count()}
+
+    fn hub_world()->(World,Vec<LocationId>) {
+        let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let mut content=a2_cardinal::compile(&directory).unwrap();content.population.count=2;content.population.cast=false;content.resolve_runtime().unwrap();
+        let hubs=content.floors.iter().map(|floor|*floor.locations.iter().find(|location|content.locations[location.index()].safe).unwrap()).collect();
+        (World::new(&content,&a2_cardinal::battle::compile_battle(&directory).unwrap(),1),hubs)
+    }
+
+    #[test]
+    fn hub_travel_unlocks_with_the_floor_and_finishes_at_the_same_time() {
+        let (mut world,hubs)=hub_world();let first=PlayerId(0);let at=world.time;let wallet=world.players[0].wallet;
+        world.players[0].controller=Controller::External(0);
+        assert_eq!(walk(&mut world,first,hubs[1]),Some(Failure::RouteBarred));
+        world.boss_fell(world.content.floors[0].boss.unwrap(),first);
+        world.enable_tuning_trace();
+        assert!(world.floors[1].reached.is_none());
+        let quote=world.observe(first).here.routes.into_iter().find(|route|route.to==hubs[1]).unwrap();assert_eq!((quote.minutes,quote.fee),(0,5));
+        assert_eq!(route(&world,hubs[0],hubs[1]),Some(0));
+        assert_eq!(walk(&mut world,first,hubs[1]),None);
+        assert_eq!(world.players[0].body.location,hubs[0],"the scheduler applies the arrival");
+        assert_eq!(world.players[0].activity.as_ref().unwrap().ends,at);
+        let mut restored=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();
+        world.run_until(at);
+        restored.run_until(at);assert_eq!(restored.hash(),world.hash(),"a saved pending teleport charges no second fare");
+        assert_eq!(world.time,at);assert_eq!(world.players[0].body.location,hubs[1]);
+        assert_eq!(world.players[0].wallet,wallet-5);
+        assert_eq!(world.players[0].last_outcome.as_ref().unwrap().minutes,0);
+        assert_eq!(world.players[0].last_outcome.as_ref().unwrap().col,-5);
+        assert!(world.take_tuning_trace().iter().any(|event|matches!(event,crate::tuning_trace::TuningEvent::Episode {player,action:Action::Travel {..},start,end,col:Some(-5),..} if *player==first&&start==end)));
+        world.validate_invariants().unwrap();world.ledger.validate(&world.ledger_holdings()).unwrap();
+        let saved=world.snapshot();let restored=World::restore(&world.content,&world.battle,&saved).unwrap();assert_eq!(restored.hash(),world.hash());
+    }
+
+    #[test]
+    fn hub_travel_charges_each_member_and_refuses_an_unaffordable_group_atomically() {
+        let (mut world,hubs)=hub_world();let first=PlayerId(0);let second=PlayerId(1);
+        world.join_party(first,second).unwrap();world.boss_fell(world.content.floors[0].boss.unwrap(),first);
+        let cost=world.players[1].wallet-4;world.pay_sink(second,cost,crate::ledger::MoneySink::Service).unwrap();
+        let before=world.ledger.clone();let wallets=world.players.iter().map(|player|player.wallet).collect::<Vec<_>>();
+        assert_eq!(walk(&mut world,first,hubs[1]),Some(Failure::InsufficientCol));
+        assert_eq!(world.ledger,before);assert_eq!(world.players.iter().map(|player|player.wallet).collect::<Vec<_>>(),wallets);
+        assert!(world.players.iter().all(|player|player.activity.is_none()&&player.body.location==hubs[0]));
+        world.ledger.validate(&world.ledger_holdings()).unwrap();
+        let (mut world,hubs)=hub_world();world.join_party(first,second).unwrap();world.boss_fell(world.content.floors[0].boss.unwrap(),first);
+        let wallets=world.players.iter().map(|player|player.wallet).collect::<Vec<_>>();let sinks=world.money_sinks;
+        assert_eq!(walk(&mut world,first,hubs[1]),None);world.complete_episode(first);
+        for (player,wallet) in world.players.iter().zip(wallets) {assert_eq!(player.wallet,wallet-5);assert_eq!(player.body.location,hubs[1]);}
+        assert_eq!(world.money_sinks,sinks+10);world.validate_invariants().unwrap();world.ledger.validate(&world.ledger_holdings()).unwrap();
+    }
+
+    #[test]
+    fn hub_travel_skips_open_floors_and_does_not_connect_other_safe_places() {
+        let (mut world,hubs)=hub_world();let first=PlayerId(0);
+        for floor in 0..2 {world.boss_fell(world.content.floors[floor].boss.unwrap(),first);}
+        assert_eq!(walk(&mut world,first,hubs[2]),None);world.complete_episode(first);
+        assert_eq!(world.players[0].body.location,hubs[2]);assert_eq!(world.players[0].last_outcome.as_ref().unwrap().minutes,0);
+        assert_eq!(walk(&mut world,first,hubs[0]),None);world.complete_episode(first);
+        assert_eq!(world.players[0].body.location,hubs[0]);
+        assert_eq!(walk(&mut world,first,hubs[0]),Some(Failure::UnknownRoute));
+        let other=*world.content.floors[0].locations.iter().find(|location|**location!=hubs[0]&&world.content.locations[location.index()].safe).unwrap();
+        let at=world.time;let wallet=world.players[0].wallet;
+        world.players[0].body.location=other;
+        assert_eq!(walk(&mut world,first,hubs[1]),Some(Failure::UnknownRoute));
+        assert_eq!(world.time,at);assert_eq!(world.players[0].wallet,wallet);
+        let same_floor=world.content.edges.iter().find(|edge|(edge.from==other||edge.to==other)&&world.content.runtime.floor_of(edge.from)==world.content.runtime.floor_of(edge.to)).unwrap().clone();
+        let to=if same_floor.from==other {same_floor.to}else{same_floor.from};
+        assert_eq!(walk(&mut world,first,to),None);assert!(world.players[0].activity.as_ref().unwrap().ends>world.time);assert_eq!(world.players[0].wallet,wallet);
+    }
+
+    #[test]
+    fn hub_travel_arrivals_keep_scheduler_sequence_order_at_the_current_minute() {
+        let (mut world,hubs)=hub_world();let (first,second)=(PlayerId(0),PlayerId(1));let at=world.time;
+        world.setup_external(first,0).unwrap();world.setup_external(second,1).unwrap();world.queue.clear();world.decision_queue.clear();
+        world.boss_fell(world.content.floors[0].boss.unwrap(),first);let sequence=world.seq;
+        assert_eq!(walk(&mut world,first,hubs[1]),None);assert_eq!(walk(&mut world,second,hubs[1]),None);
+        assert!(matches!(world.queue.get(&(at,sequence+1)),Some(EventKind::Wake {player,..}) if *player==first));
+        assert!(matches!(world.queue.get(&(at,sequence+2)),Some(EventKind::Wake {player,..}) if *player==second));
+        world.run_until(at);
+        assert_eq!(world.players[0].body.location,hubs[1]);assert_eq!(world.players[1].body.location,hubs[0]);
+        assert_eq!(world.pending.as_ref().unwrap().player,first);assert_eq!(world.time,at);
+        assert_eq!(world.submit_external(first,Turn {acts:Vec::new(),action:Action::Wait {minutes:1}}).action_failure,None);
+        world.run_until(at);assert_eq!(world.players[1].body.location,hubs[1]);assert_eq!(world.time,at);
+        let travelers:Vec<_>=world.chronicle.iter().filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::TravelArrived)).map(|event|event.actors[0]).collect();
+        assert_eq!(travelers,vec![first,second]);
+    }
 
     #[test]
     fn a_closed_route_is_not_walked_not_offered_and_not_true_until_it_opens() {

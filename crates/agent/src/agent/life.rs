@@ -376,7 +376,7 @@ mod tests {
         assert!(!weighed(&actor, &mut content, 9000), "what the plan would do this instant is done first");
         // A promise that would come due before the time was up is kept clear of: here a meeting in ninety minutes, twenty minutes' walk away.
         let mut bound = at(600);
-        bound.here.routes = vec![RouteStatus { to: LocationId(1), minutes: 20 }];
+        bound.here.routes = vec![RouteStatus {fee:0, to: LocationId(1), minutes: 20 }];
         bound.map.places = vec![LocationId(0), LocationId(1)];
         let meeting = |start: u32| { let window = Window { start: a2_base::SimTime(start), end: a2_base::SimTime(start + 600) };
             CommitmentStatus { id: CommitmentId(0), proposer: PlayerId(1), recipient: PlayerId(0), proposal: Proposal::Meet { at: LocationId(1), window: window.clone() }, state: CommitmentState::Accepted,

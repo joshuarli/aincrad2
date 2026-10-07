@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 41;
+pub const PACK_FORMAT: u32 = 42;
 
 #[macro_use]
 pub mod stats;
@@ -194,6 +194,17 @@ impl core::fmt::Display for LoadError {
 }
 
 impl Content {
+    /// The first authored safe location is the floor's only teleport hub.
+    pub fn floor_hub(&self,number:u8)->Option<a2_base::ids::LocationId> {
+        self.floors.iter().find(|floor|floor.number==number)?.locations.iter().copied().find(|location|self.locations[location.index()].safe&&!self.is_retired(*location))
+    }
+    /// A teleport connects two distinct floor hubs, never two places on one floor.
+    pub fn hub_travel_fee(&self,from:a2_base::ids::LocationId,to:a2_base::ids::LocationId)->Option<u32> {
+        if from==to||self.tuning.gate_fee==0 {return None;}
+        let source=self.floors.iter().find(|floor|floor.locations.contains(&from))?.number;
+        let destination=self.floors.iter().find(|floor|floor.locations.contains(&to))?.number;
+        (source!=destination&&self.floor_hub(source)==Some(from)&&self.floor_hub(destination)==Some(to)).then_some(u32::from(self.tuning.gate_fee))
+    }
     /// An empty pack, for kernel tests that need no content.
     pub fn empty(name: &str) -> Content {
         Content {

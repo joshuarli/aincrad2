@@ -198,7 +198,7 @@ impl Scene {
         actor.here.players=self.observers.iter().filter(|other|other.me.id!=id&&other.me.location==at).map(|other|PerceivedPlayer {group:None, asked_turnback:false,nerve_band:0,player:other.me.id,level:other.me.level,weapon:other.me.weapon.clone(),party:None,raid:None,missing_parts:Vec::new(),hurt:Default::default()}).collect();
         actor.here.routes=self.content.edges.iter().filter(|edge|!edge.hidden).filter_map(|edge| {
             let to=if edge.from==at {edge.to} else if edge.to==at {edge.from} else {return None;};
-            Some(RouteStatus {to,minutes:edge.minutes})
+            Some(RouteStatus {fee:if edge.minutes==0 {self.content.hub_travel_fee(at,to).expect("instant routes connect paid floor hubs")}else{0},to,minutes:edge.minutes})
         }).collect();
         actor.here.vendors=self.content.vendors.iter().filter(|vendor|vendor.location==at).map(|vendor| {
             let mut stock:Vec<_>=vendor.stock.iter().map(|quote|VendorStock {kind:quote.item,buy_price:u32::from(quote.price),sell_price:0}).collect();

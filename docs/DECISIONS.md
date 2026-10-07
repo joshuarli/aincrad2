@@ -1448,3 +1448,23 @@ A seed-42, 200-adventurer smoke through day 30 changes combat deaths from 19 to 
 with only this content change on top of dungeon company caution. This is a
 single smoke, not a campaign balance judgment; [the evidence](floor1-smaller-groups-2026-10-07.json)
 records the matched battle fingerprint.
+
+
+### D79 — Instant paid travel between unlocked floor hubs
+
+A floor's first authored safe location is its only teleport hub. Unlocking a floor
+opens instant travel between its hub and every other unlocked hub. Travel within
+a floor and from other safe places keeps its ordinary routes and duration.
+Native players and external controllers submit the same `Travel` action.
+
+The gate fee is authored as 5 Col per living traveler. A group is refused before
+any payment if a member cannot afford their fare; paid arrivals use the scheduler's
+existing order at the current time. Money is accounted through the service sink,
+and the travel outcome and observer trace include the fee. Perception exposes
+the minutes and fee; native routing uses only perceived, mapped or believed ways,
+tracks total fares and prefers fewer fares among equally fast routes.
+
+Protocol 23 adds the required route fee. World pack 42 replaces `gate-minutes`
+with `gate-fee` and compiles zero-minute gates. The world content fingerprint
+changes; previous packs need rebuilding and histories need rerunning. No new
+player state, chronicle kind, save layout or run layout is introduced.

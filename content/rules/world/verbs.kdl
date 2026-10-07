@@ -3,8 +3,8 @@ pack "world"
 verb "travel" {
     kind "action"
     resolver "travel"
-    describe "Walk a route you believe exists. The floor is vast and HP is finite."
-    min-minutes 1
+    describe "Walk a known route, or pay the gate fee to travel instantly between unlocked floor hubs."
+    min-minutes 0
     max-minutes 360
     fatigue-per-hour 40
     learns 

@@ -353,7 +353,7 @@ mod tests {
     }
     fn at_the_field(mut actor: Observation) -> Observation {
         actor.me.location = FIELD; actor.here.location = FIELD; actor.here.inn = None;
-        actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(0), minutes: 20 }];
         actor.here.life.waters = vec![WaterHere { water: BANK, stock: 100 }];
         actor
     }

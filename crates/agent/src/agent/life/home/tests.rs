@@ -233,7 +233,7 @@ fn people_sleep_at_night_in_the_bed_their_purse_allows_and_the_tired_go_to_bed_a
     // Out in the fields at night, the way to bed is the way to town.
     let mut afield=shopper(&content,500);
     afield.time.minute_of_day=1400;afield.me.location=LocationId(1);afield.here.location=LocationId(1);afield.map.places=vec![LocationId(0),LocationId(1)];
-    afield.here.routes=vec![a2_protocol::RouteStatus {to:LocationId(0),minutes:20}];afield.here.life.housing=Default::default();afield.here.inn=None;
+    afield.here.routes=vec![a2_protocol::RouteStatus {fee:0,to:LocationId(0),minutes:20}];afield.here.life.housing=Default::default();afield.here.inn=None;
     assert_eq!(offered(&afield,&content),[Candidate {score:3000,acts:Vec::new(),action:Some(Action::Travel {to:LocationId(0)})}]);
 }
 
@@ -248,7 +248,7 @@ fn a_close_friend_believed_dead_is_gone_to_where_they_lived() {
     let held=|kind,a:u32,value|a2_protocol::BeliefStatus {fact:a2_protocol::FactRef {kind,a,b:0},value,confidence:Permille::ONE,source:a2_protocol::BeliefSource::Observed,learned:a2_base::SimTime::ZERO,last_confirmed:a2_base::SimTime::ZERO,hops:0};
     let mut actor=townsperson(&content,100);
     actor.time.minute_of_day=600;
-    actor.here.routes=vec![a2_protocol::RouteStatus {to:LocationId(1),minutes:20}];actor.map.places=vec![LocationId(0),LocationId(1)];
+    actor.here.routes=vec![a2_protocol::RouteStatus {fee:0,to:LocationId(1),minutes:20}];actor.map.places=vec![LocationId(0),LocationId(1)];
     befriend(&mut actor,FRIEND,500);
     actor.beliefs.push(held(holder,u32::from(GARRET.0),i32::try_from(FRIEND.0).unwrap()));
     let timed=|actor:&Observation|offered(actor,&content).into_iter().filter(|candidate|candidate.action.is_some()).collect::<Vec<_>>();

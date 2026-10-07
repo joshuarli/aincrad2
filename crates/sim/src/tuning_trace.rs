@@ -310,7 +310,11 @@ impl World {
         }
         let p=&self.players[player.index()];
         let xp=u32::from(p.body.level-1)*u32::from(self.content.tuning.xp_per_level)+p.body.xp;
-        let row=OpenEpisode {activity:activity.clone(),location:p.body.location,observed_from:self.time,xp,col:p.wallet};
+        // A gate fare is paid before its instant activity starts, and belongs in
+        // that activity's money change when the observer sees the whole episode.
+        let fare=if matches!(activity.action,Action::Travel {..})&&activity.started==activity.ends {u32::from(self.content.tuning.gate_fee)}else{0};
+        let col=p.wallet.checked_add(fare).expect("wallet before the gate fare fits");
+        let row=OpenEpisode {activity:activity.clone(),location:p.body.location,observed_from:self.time,xp,col};
         let location=row.location;let observed_from=row.observed_from;
         let equipment=[p.weapon,p.armor];for item in equipment.into_iter().flatten() {self.tuning_item_used(player,item);}
         let trace=self.tuning_trace.as_mut().expect("trace enabled");

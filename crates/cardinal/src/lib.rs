@@ -104,31 +104,28 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Cont
 
 /// What follows from the floors table for the ways between floors. A way between two
 /// floors that says nothing of what opens it is a stair: it is shut until the boss of the
-/// lower floor has fallen, and the place it comes up at is the upper floor's hub (the
-/// first floor's is where people start). Between every two hubs runs a gate that opens
-/// once anyone has stood on the upper of the two floors, where the pack gives gates a
-/// length. Gates are written nowhere: their ids follow every written way's.
+/// lower floor has fallen. Each floor's first safe authored location is its hub.
+/// Instant gates join every pair of hubs, opening when the upper floor unlocks.
+/// Gates are written nowhere: their ids follow every written way's.
 fn climb(pack:&mut Content) {
     use a2_content::{EdgeDef,Opens};
     let floor_of=|pack:&Content,location:a2_base::ids::LocationId|pack.floors.iter().position(|floor|floor.locations.contains(&location));
-    let mut hubs:Vec<Option<a2_base::ids::LocationId>>=pack.floors.iter().map(|floor|floor.locations.contains(&pack.population.start).then_some(pack.population.start)).collect();
+    let hubs:Vec<Option<a2_base::ids::LocationId>>=pack.floors.iter().map(|floor|pack.floor_hub(floor.number)).collect();
     for index in 0..pack.edges.len() {
         let edge=pack.edges[index].clone();
         if edge.opens!=Opens::Always {continue;}
         let (Some(from),Some(to))=(floor_of(pack,edge.from),floor_of(pack,edge.to)) else {continue;};
         if from==to {continue;}
-        let (lower,upper,top)=if from<to {(from,to,edge.to)} else {(to,from,edge.from)};
+        let lower=from.min(to);
         if let Some(boss)=pack.floors[lower].boss {pack.edges[index].opens=Opens::Fallen(boss);}
-        if hubs[upper].is_none() {hubs[upper]=Some(top);}
     }
-    if pack.tuning.gate_minutes==0 {return;}
+    if pack.tuning.gate_fee==0 {return;}
     for upper in 0..pack.floors.len() {
         for lower in 0..upper {
             let (Some(from),Some(to))=(hubs[lower],hubs[upper]) else {continue;};
-            // A gate stands in a town: a stair that comes up somewhere unsafe leaves its floor without one.
-            if !pack.locations[from.index()].safe||!pack.locations[to.index()].safe {continue;}
+            let Some(boss)=pack.floors[upper-1].boss else {continue;};
             let id=a2_base::ids::EdgeId(u16::try_from(pack.edges.len()).expect("ways fit"));
-            pack.edges.push(EdgeDef {id,from,to,minutes:pack.tuning.gate_minutes,hidden:false,encounter_rate:0,difficulty:0,opens:Opens::Reached(pack.floors[upper].number)});
+            pack.edges.push(EdgeDef {id,from,to,minutes:0,hidden:false,encounter_rate:0,difficulty:0,opens:Opens::Fallen(boss)});
         }
     }
 }
@@ -1038,6 +1035,26 @@ mod tests {
             assert_eq!(pack.floors.iter().filter(|floor|floor.items.contains(&item.id)).count(),1,"{} is one floor's",item.name);
         }
         assert_eq!(Content::from_bytes(&pack.to_bytes()).unwrap().floors,pack.floors,"the table is part of the pack");
+    }
+
+    #[test]
+    fn hub_gates_join_every_pair_of_first_safe_places_and_cost_the_authored_fee() {
+        let pack=compile(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        let hubs:Vec<_>=pack.floors.iter().map(|floor|pack.floor_hub(floor.number).unwrap()).collect();
+        let gates:Vec<_>=pack.edges.iter().filter(|edge|edge.minutes==0).collect();
+        assert_eq!(gates.len(),hubs.len()*(hubs.len()-1)/2);assert_eq!(pack.tuning.gate_fee,5);
+        for upper in 0..hubs.len() {for lower in 0..upper {
+            let edge=gates.iter().find(|edge|edge.from==hubs[lower]&&edge.to==hubs[upper]).unwrap();
+            assert_eq!(edge.opens,Opens::Fallen(pack.floors[upper-1].boss.unwrap()));
+            assert_eq!(pack.hub_travel_fee(edge.from,edge.to),Some(5));assert!(!edge.hidden);assert_eq!(edge.encounter_rate,0);
+        }}
+        for floor in &pack.floors {
+            let first=*floor.locations.iter().find(|location|pack.locations[location.index()].safe).unwrap();
+            assert_eq!(pack.floor_hub(floor.number),Some(first));
+            for other in floor.locations.iter().filter(|location|**location!=first&&pack.locations[location.index()].safe) {assert!(gates.iter().all(|edge|edge.from!=*other&&edge.to!=*other));}
+        }
+        let fixture=Fixture::new();fixture.replace("world.kdl","minutes 20","minutes 0");
+        assert!(compile(&fixture.dir).unwrap_err().to_string().contains("edge duration must be positive"));
     }
 
     #[test]

@@ -446,7 +446,9 @@ contract! {
     #[derive(Default)]
     pub struct MedicineStatus { pub kit: Option<Graded>, pub practice: Option<LocationId>, pub hand: u8 }
 
-    pub struct RouteStatus { pub to: LocationId, pub minutes: u16 }
+    /// The fee is charged to each traveler. Zero minutes denotes instant travel
+    /// between unlocked floor hubs; ordinary routes have no fee.
+    pub struct RouteStatus { pub to: LocationId, pub minutes: u16, pub fee: u32 }
 
     /// A way on a person's map: its ends, how long it takes, and whether it could be
     /// walked when they last saw it. One that was barred may have opened since.
@@ -738,6 +740,15 @@ mod bounded_sequence_tests {
 #[cfg(test)]
 mod reference_tests {
     use super::*;
+
+    #[test]
+    fn paid_instant_route_quotes_roundtrip_and_require_a_fee() {
+        let json:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/routes.json")).unwrap();
+        let routes:Vec<RouteStatus>=serde_json::from_value(json.clone()).unwrap();
+        assert_eq!(routes[0].minutes,0);assert_eq!(routes[0].fee,5);assert_eq!(routes[1].fee,0);
+        assert_eq!(serde_json::to_value(routes).unwrap(),json);
+        assert!(serde_json::from_str::<RouteStatus>(r#"{"to":12,"minutes":0}"#).is_err());
+    }
 
     #[test]
     fn nerve_timers_roundtrip_with_distinct_day_and_minute_expiries() {

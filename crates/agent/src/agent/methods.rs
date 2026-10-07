@@ -713,7 +713,7 @@ mod tests {
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(2) });
         actor.me.location = LocationId(2);
         actor.here.location = actor.me.location;
-        actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 30 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(0), minutes: 30 }];
         actor.here.inn = None;
         actor.time.minute_of_day += 30;
         actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(2) }, minutes: 30, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
@@ -802,7 +802,7 @@ mod tests {
         actor.time.minute_of_day += 20;
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
-        actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(0), minutes: 20 }];
         actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         assert_eq!(actor.mind.intention.as_ref().unwrap().started, started);
@@ -852,7 +852,7 @@ mod tests {
         let mut actor = view();
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
-        actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(0), minutes: 20 }];
         actor.mind = review(&actor, &content);
         actor.me.fatigue = 700;
         let intention = actor.mind.intention.clone();
@@ -895,7 +895,7 @@ mod tests {
         actor.time.minute_of_day += 20;
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
-        actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(0), minutes: 20 }];
         actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         actor.time.minute_of_day += 60;
@@ -912,7 +912,7 @@ mod tests {
         actor.me.location = LocationId(0);
         actor.here.location = actor.me.location;
         actor.here.inn.as_mut().unwrap().fee = 10;
-        actor.here.routes = vec![RouteStatus { to: LocationId(1), minutes: 20 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(1), minutes: 20 }];
         actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![], buyback: vec![BuybackQuote { kind: actor.me.inventory[0].kind, unit_price: 5 }], services: vec![] });
         actor.last_outcome.as_mut().unwrap().action = Action::Travel { to: LocationId(0) };
         actor.mind = review(&actor, &content);
@@ -939,7 +939,7 @@ mod tests {
         actor.time.minute_of_day += 20;
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
-        actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(0), minutes: 20 }];
         actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         actor.time.minute_of_day += 60;
@@ -972,7 +972,7 @@ mod tests {
         actor.time.minute_of_day += 20;
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
-        actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(0), minutes: 20 }];
         actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         actor.time.minute_of_day += 60;
@@ -1015,7 +1015,7 @@ mod tests {
         actor.time.minute_of_day += 20;
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
-        actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(0), minutes: 20 }];
         actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         actor.mind = review(&actor, &content);
         actor.time.minute_of_day += 60;

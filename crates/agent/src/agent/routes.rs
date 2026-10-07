@@ -1,6 +1,12 @@
 //! Subjective routes, known places and available suppliers.
 use super::*;
 
+// Zero minutes can describe a paid gate only between distinct floor hubs.
+// Elsewhere it supplies no route, even when someone confidently says it does.
+pub(super) fn route_belief_is_way(content:&Content,a:u32,b:u32,minutes:i32)->bool {
+    minutes>0||minutes==0&&u16::try_from(a).ok().zip(u16::try_from(b).ok()).is_some_and(|(a,b)|content.hub_travel_fee(LocationId(a),LocationId(b)).is_some())
+}
+
 pub(super) fn knows_location(view: &Deliberation, content: &Content, id: LocationId) -> bool {
     match view.known_locations(content).get(id.index()) { Some(known) => *known, None => knows_location_directly(view, content, id) }
 }
@@ -8,7 +14,7 @@ pub(super) fn knows_location(view: &Deliberation, content: &Content, id: Locatio
 pub(super) fn knows_location_directly(view: &AgentView<'_>, content: &Content, id: LocationId) -> bool {
     id == view.me.location || view.here.routes.iter().any(|r| r.to == id) || view.map.shows(id)
         || belief(view, content, FactName::LocationExists, u32::from(id.0), 0).is_some_and(|b| b.value != 0 && b.confidence.get() >= content.tuning.assumption_confidence)
-        || fact_kind(content, FactName::Route).is_some_and(|kind| view.beliefs.of_kind(kind).any(|belief| belief.value > 0
+        || fact_kind(content, FactName::Route).is_some_and(|kind| view.beliefs.of_kind(kind).any(|belief| route_belief_is_way(content,belief.fact.a,belief.fact.b,belief.value)
             && belief.confidence.get() >= content.tuning.assumption_confidence && (belief.fact.a == u32::from(id.0) || belief.fact.b == u32::from(id.0))))
 }
 
@@ -33,7 +39,7 @@ pub(super) fn known_locations_table(view: &AgentView<'_>, content: &Content) -> 
         }
     }
     if let Some(kind) = fact_kind(content, FactName::Route) {
-        for b in view.beliefs.of_kind(kind).filter(|b| b.value > 0 && b.confidence.get() >= threshold) { mark(b.fact.a); mark(b.fact.b); }
+        for b in view.beliefs.of_kind(kind).filter(|b| route_belief_is_way(content,b.fact.a,b.fact.b,b.value) && b.confidence.get() >= threshold) { mark(b.fact.a); mark(b.fact.b); }
     }
     known
 }
@@ -74,43 +80,47 @@ pub(super) fn route(view: &Deliberation, content: &Content, target: LocationId) 
 
 /// Every believed shortest way from where the observer stands, in one search: per
 /// location, the travel minutes and the first step. A location is answered with what the
-/// search held when it reached that location, least minutes first and then least
-/// location id, and of equally short ways the one whose first step has the least id.
+/// search held when it reached that location, least minutes first, then least fares,
+/// then least location id. Equal routes use the first step with the least id.
 pub(super) fn shortest_routes(view: &AgentView<'_>, content: &Content) -> Vec<Option<(u32, LocationId)>> {
     let start = view.me.location;
-    let mut known = Vec::<(LocationId, LocationId, u32)>::new();
-    for r in &view.here.routes { known.push((start, r.to, u32::from(r.minutes))); }
-    for way in view.map.ways().filter(|way| way.open) { known.push((way.from, way.to, u32::from(way.minutes))); }
+    let mut known = Vec::<(LocationId, LocationId, u32, u32)>::new();
+    for r in &view.here.routes { known.push((start, r.to, u32::from(r.minutes),r.fee)); }
+    let remembered_fee=|from,to,minutes:u32|if minutes==0 {content.hub_travel_fee(from,to).expect("instant remembered routes connect paid floor hubs")}else{0};
+    for way in view.map.ways().filter(|way| way.open) { known.push((way.from, way.to, u32::from(way.minutes),remembered_fee(way.from,way.to,u32::from(way.minutes)))); }
     if let Some(kind) = fact_kind(content, FactName::Route) {
-        for b in view.beliefs.of_kind(kind).filter(|b| b.value > 0 && b.confidence.get() >= content.tuning.assumption_confidence) {
+        for b in view.beliefs.of_kind(kind).filter(|b| route_belief_is_way(content,b.fact.a,b.fact.b,b.value) && b.confidence.get() >= content.tuning.assumption_confidence) {
             if let (Ok(a), Ok(z)) = (u16::try_from(b.fact.a), u16::try_from(b.fact.b)) {
-                known.push((LocationId(a), LocationId(z), u32::try_from(b.value).expect("positive route duration")));
+                let (from,to)=(LocationId(a),LocationId(z));let minutes=u32::try_from(b.value).expect("nonnegative route duration");
+                known.push((from,to,minutes,remembered_fee(from,to,minutes)));
             }
         }
     }
     known.sort_unstable();
     known.dedup();
-    let mut costs = vec![None::<(u32, LocationId)>; content.locations.len()];
     let mut reached = vec![None::<(u32, LocationId)>; content.locations.len()];
-    let mut visited = vec![false; content.locations.len()];
-    if start.index() >= costs.len() { return reached; }
-    costs[start.index()] = Some((0, start));
+    if start.index() >= reached.len() { return reached; }
+    // A faster route can consume more fares than a slower one. Keep the best
+    // answer for each amount spent so an affordable onward route is not lost.
+    let mut costs=std::collections::BTreeMap::from([((start,0u32),(0u32,start,false))]);
     loop {
-        let Some(current) = costs.iter().enumerate().filter(|(i, value)| !visited[*i] && value.is_some())
-            .min_by_key(|(i, value)| (value.expect("filtered").0, *i)).map(|(i, _)| LocationId(u16::try_from(i).expect("location ID fits"))) else { return reached; };
-        let (cost, first) = costs[current.index()].expect("reachable node");
+        let Some((&(current,spent),&(cost,first,_)))=costs.iter().filter(|(_,(_,_,visited))|!*visited).min_by_key(|((location,spent),(cost,_,_))|(*cost,*spent,*location)) else {return reached;};
         // The answer for a place is fixed when the search arrives there; a later equal
         // way through a place already left never replaces it.
-        reached[current.index()] = Some((cost, first));
-        visited[current.index()] = true;
-        for &(a, b, minutes) in &known {
+        if reached[current.index()].is_none() {reached[current.index()] = Some((cost, first));}
+        costs.get_mut(&(current,spent)).expect("reachable node").2=true;
+        for &(a, b, minutes, fee) in &known {
             let next = if a == current { b } else if b == current { a } else { continue };
-            if next.index() >= costs.len() { continue; }
+            if next.index() >= reached.len() { continue; }
+            let Some(next_spent)=spent.checked_add(fee) else {continue;};
+            if next_spent>view.me.col {continue;}
             if content.locations[next.index()].kind==a2_content::LocationKind::Labyrinth&&view.me.leisure.lifestyle.iter().any(|held|content.nerve_entries.iter().any(|row|row.mark==held.kind&&row.effect==a2_content::NerveEffect::NeverDungeon)) {continue;}
             let next_cost = cost.checked_add(minutes).expect("route cost overflow");
             let next_first = if current == start { next } else { first };
             let candidate = (next_cost, next_first);
-            if costs[next.index()].is_none_or(|old| candidate < old) { costs[next.index()] = Some(candidate); }
+            if costs.range((next,0)..=(next,next_spent)).any(|(_, (cost,first,_))|(*cost,*first)<=candidate) {continue;}
+            let key=(next,next_spent);
+            if costs.get(&key).is_none_or(|(cost,first,visited)|!*visited&&candidate<(*cost,*first)) {costs.insert(key,(candidate.0,candidate.1,false));}
         }
     }
 }
@@ -641,6 +651,28 @@ mod tests {
     use a2_content::*;
 
     #[test]
+    fn hub_routes_use_perception_maps_and_beliefs_without_exceeding_the_purse() {
+        let mut content=pack();content.tuning.gate_fee=5;
+        let town=content.locations[0].clone();
+        for id in 3..5 {content.locations.push(LocationDef {id:LocationId(id),name:format!("hub-{id}"),..town.clone()});}
+        let floor=|number,locations|FloorDef {number,locations,boss:None,monsters:Vec::new(),items:Vec::new(),vendors:Vec::new(),quests:Vec::new()};
+        content.floors=vec![floor(1,vec![LocationId(0),LocationId(1),LocationId(2)]),floor(2,vec![LocationId(3)]),floor(3,vec![LocationId(4)])];
+        let mut actor=view();actor.me.col=5;
+        actor.here.routes=vec![RouteStatus {to:LocationId(3),minutes:0,fee:5},RouteStatus {to:LocationId(4),minutes:20,fee:0}];
+        actor.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(2),a:3,b:4},value:0,confidence:Permille::ONE,..zone_belief(0,0)});
+        let seen=subjective(&actor,&mut content);let routes=shortest_routes(&seen,&content);
+        assert_eq!(routes[3],Some((0,LocationId(3))));assert_eq!(routes[4],Some((20,LocationId(4))),"two fares require ten col");
+        actor.me.col=10;let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content)[4],Some((0,LocationId(3))));
+        actor.here.routes.push(RouteStatus {to:LocationId(4),minutes:0,fee:5});
+        let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content)[4],Some((0,LocationId(4))),"direct teleport wins over a zero-time detour with two fares");
+        actor.here.routes.clear();actor.beliefs.clear();actor.map.ways=vec![MapWay {from:LocationId(0),to:LocationId(3),minutes:0,open:true}];actor.me.col=5;
+        let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content)[3],Some((0,LocationId(3))));
+        actor.me.col=4;let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content)[3],None);
+        actor.map.ways.clear();actor.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(2),a:0,b:1},value:0,confidence:Permille::ONE,..zone_belief(0,0)});
+        let seen=subjective(&actor,&mut content);assert_eq!(shortest_routes(&seen,&content)[1],None,"zero minutes cannot invent a same-floor teleport");
+    }
+
+    #[test]
     fn dungeon_caution_requires_present_active_credible_companions() {
         let mut content = pack();
         content.locations[2].kind = LocationKind::Labyrinth;
@@ -725,7 +757,7 @@ mod tests {
             let here = rng.range(0, places);
             view.me.location = LocationId(here as u16);
             // Few distinct durations, so equally short ways are common; a perceived way may take no time.
-            view.here.routes = (0..rng.range(0, 4)).map(|_| RouteStatus { to: (LocationId(rng.range(0, places + 1) as u16)), minutes: rng.range(0, 3) as u16 }).collect();
+            view.here.routes = (0..rng.range(0, 4)).map(|_| RouteStatus {fee:0, to: (LocationId(rng.range(0, places + 1) as u16)), minutes: rng.range(0, 3) as u16 }).collect();
             view.beliefs.clear();
             for _ in 0..rng.range(0, 14) {
                 // Some ways are disbelieved, some are not ways at all, some lead outside the pack.
@@ -929,7 +961,7 @@ mod tests {
         let mut actor = view();
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
-        actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(0), minutes: 20 }];
         actor.me.fatigue = 900;
         actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: PlayerId(1), members: vec![], next_action: Some(Action::Travel { to: LocationId(0) }) });
         assert!(!decide(&actor, &content).acts.contains(&Act::LeaveParty));
@@ -1029,7 +1061,7 @@ mod tests {
         content.methods[0].steps[0].selector = Some("nearest-safe-town".into());
         later.me.location = LocationId(1);
         later.here.location = later.me.location;
-        later.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
+        later.here.routes = vec![RouteStatus {fee:0, to: LocationId(0), minutes: 20 }];
         content.methods[0].steps.insert(1, StepDef { operator: StepOperator::Verb(VerbId(0)), selector: Some("own-raid-boss-room".into()), argument: None, until: None });
         later.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(0), a: 2, b: 0 }, ..zone_belief(2, 1) });
         assert!(trace(&later, &content).methods[0].allowed);

@@ -643,7 +643,7 @@ mod tests {
         actor.me.making.stocks[a2_base::Stock::Hide.index()] = 4;
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
-        actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(0), minutes: 20 }];
         let smith = actor.me.id;
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: PlayerId(1), recipient: smith, proposal: Proposal::Commission { recipe: RecipeId(0), item: Some(ItemId(3)), materials: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 4 }] }, payment: Bundle { goods: vec![] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) }, state: CommitmentState::Active,
             obligations: vec![ObligationStatus { player: smith, duty: ObligationDuty::Make { recipe: RecipeId(0), item: Some(ItemId(3)) }, state: ObligationState::Pending }, ObligationStatus { player: smith, duty: ObligationDuty::Return { item: ItemId(3) }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window(&subjective(&actor,&mut content), &content)), location: Some(actor.me.location) });
@@ -652,12 +652,12 @@ mod tests {
         before_handover.me.inventory.remove(0);
         before_handover.me.location = LocationId(0);
         before_handover.here.location = before_handover.me.location;
-        before_handover.here.routes = vec![RouteStatus { to: LocationId(1), minutes: 20 }];
+        before_handover.here.routes = vec![RouteStatus {fee:0, to: LocationId(1), minutes: 20 }];
         assert_eq!(decide(&before_handover, &content).action, Action::Travel { to: LocationId(1) });
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(0) });
         actor.me.location = LocationId(0);
         actor.here.location = actor.me.location;
-        actor.here.routes = vec![RouteStatus { to: LocationId(1), minutes: 20 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(1), minutes: 20 }];
         actor.here.life.stations = vec![forge()];
         assert_eq!(decide(&actor, &content).action, Action::Make { recipe: RecipeId(0), item: Some(ItemId(3)), patient: None, commission: Some(CommitmentId(0)) });
         actor.commitments[0].obligations[0].state = ObligationState::Kept;

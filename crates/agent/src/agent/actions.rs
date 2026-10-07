@@ -785,7 +785,7 @@ pub(super) fn finish_decision(view: &Deliberation, content: &Content, mut acts: 
         let start = u32::from(view.me.location.0);
         let target = u32::from(to.0);
         let public = view.here.routes.iter().filter(|route| route.to == to).map(|route| i32::from(route.minutes)).min();
-        if let Some(route) = view.beliefs.of_kind(kind).filter(|belief| belief.value > 0 && belief.confidence.get() >= content.tuning.assumption_confidence)
+        if let Some(route) = view.beliefs.of_kind(kind).filter(|belief| super::routes::route_belief_is_way(content,belief.fact.a,belief.fact.b,belief.value) && belief.confidence.get() >= content.tuning.assumption_confidence)
             .filter(|belief| (belief.fact.a == start && belief.fact.b == target) || (belief.fact.a == target && belief.fact.b == start))
             .min_by_key(|belief| (belief.value, belief.fact.a, belief.fact.b))
             && public.is_none_or(|minutes| route.value < minutes) { used.push(route); }
@@ -956,7 +956,7 @@ mod tests {
         assert!(matches!(travel.action, Action::Wait { .. }));
         actor.me.location = LocationId(2);
         actor.here.location = LocationId(2);
-        actor.here.routes = vec![RouteStatus { to: LocationId(1), minutes: 20 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(1), minutes: 20 }];
         actor.here.inn = None;
         actor.me.party.as_mut().unwrap().next_action = Some(Action::Explore);
         let explore = decide(&actor, &content);
@@ -977,7 +977,7 @@ mod tests {
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
         actor.here.inn = None;
-        actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(0), minutes: 20 }];
         actor.me.fatigue = content.tuning.emergency_fatigue;
         actor.me.stress = 100;
         actor.me.nerve.wandering_until = Some(actor.time.day + 3);
@@ -986,7 +986,7 @@ mod tests {
         actor.me.location = LocationId(0);
         actor.here.location = actor.me.location;
         actor.here.inn = view().here.inn;
-        actor.here.routes = vec![RouteStatus { to: LocationId(2), minutes: 30 }, RouteStatus { to: LocationId(1), minutes: 20 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(2), minutes: 30 }, RouteStatus {fee:0, to: LocationId(1), minutes: 20 }];
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(1) });
     }
 
@@ -1002,7 +1002,7 @@ mod tests {
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
         actor.here.inn = None;
-        actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(0), minutes: 20 }];
         assert_eq!(decide(&actor, &content).action, Action::Wait { minutes: content.tuning.max_episode_minutes });
         content.locations[1].kind = LocationKind::Labyrinth;
         assert_eq!(decide(&actor, &content).action, Action::Rest { hours: 6 });
@@ -1244,7 +1244,7 @@ mod tests {
         actor.time.minute_of_day += 20;
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
-        actor.here.routes = vec![RouteStatus { to: LocationId(2), minutes: 30 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(2), minutes: 30 }];
         actor.last_outcome = Some(ActionOutcome { action: Action::Travel { to: LocationId(1) }, minutes: 20, encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         // Something tried in passing on the way was refused.
         actor.failures.push(Failure::TargetUnavailable);
@@ -1254,7 +1254,7 @@ mod tests {
         // Thrown back to where they set out from, the hop did fail.
         actor.me.location = LocationId(0);
         actor.here.location = actor.me.location;
-        actor.here.routes = vec![RouteStatus { to: LocationId(1), minutes: 20 }, RouteStatus { to: LocationId(2), minutes: 30 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(1), minutes: 20 }, RouteStatus {fee:0, to: LocationId(2), minutes: 30 }];
         actor.last_outcome.as_mut().unwrap().action = Action::Travel { to: LocationId(1) };
         let (mind, cause) = review_with_cause(&actor, &content);
         assert_eq!((cause, mind.goals[0].failures), (ReviewCause::Failure, 1));
@@ -1311,7 +1311,7 @@ mod tests {
         clear_goal.kind = GoalKindId(1);
         clear_goal.priority = 1000;
         actor.mind.goals.push(clear_goal);
-        actor.here.routes.push(RouteStatus { to: LocationId(3), minutes: 20 });
+        actor.here.routes.push(RouteStatus {fee:0, to: LocationId(3), minutes: 20 });
         actor.beliefs.push(zone_belief(3, 4));
         actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: BossId(0), leader: PlayerId(1), members: vec![], next_action: Some(Action::Travel { to: LocationId(2) }) });
         let following = decide(&actor, &content);
@@ -1372,7 +1372,7 @@ mod tests {
         let mut at_boss = actor.clone();
         at_boss.me.location = LocationId(2);
         at_boss.here.location = at_boss.me.location;
-        at_boss.here.routes = vec![RouteStatus { to: actor.here.routes[0].to, minutes: 20 }];
+        at_boss.here.routes = vec![RouteStatus {fee:0, to: actor.here.routes[0].to, minutes: 20 }];
         at_boss.me.raid.as_mut().unwrap().next_action = Some(Action::FightBoss);
         assert!(!decide(&at_boss, &content).acts.contains(&Act::LeaveParty));
         at_boss.me.level = 7;
@@ -1691,7 +1691,7 @@ mod tests {
         actor.mind = review(&actor, &content);
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
-        actor.here.routes = vec![RouteStatus { to: LocationId(2), minutes: 30 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(2), minutes: 30 }];
         actor.beliefs = vec![zone_belief(1, 1), zone_belief(2, 5)];
         actor.me.level = 4;
         actor.mind.goals[0].target = 8;
@@ -1754,11 +1754,11 @@ mod tests {
         assert!(matches!(decide(&actor, &content).action, Action::Wait { minutes: 360 }));
         actor.me.location = LocationId(1);
         actor.here.location = actor.me.location;
-        actor.here.routes = vec![RouteStatus { to: LocationId(0), minutes: 20 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(0), minutes: 20 }];
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(0) });
         actor.me.location = LocationId(0);
         actor.here.location = actor.me.location;
-        actor.here.routes = vec![RouteStatus { to: LocationId(1), minutes: 20 }];
+        actor.here.routes = vec![RouteStatus {fee:0, to: LocationId(1), minutes: 20 }];
         assert_eq!(decide(&actor, &content).action, Action::Wait { minutes: 360 });
         actor.commitments[0].state = CommitmentState::Broken;
         assert_eq!(decide(&actor, &content).action, Action::Travel { to: LocationId(1) });

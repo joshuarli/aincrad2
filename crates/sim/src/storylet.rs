@@ -548,7 +548,7 @@ mod tests {
         for id in 0..8 {content.locations.push(a2_content::LocationDef {id:LocationId(id),name:format!("place-{id}"),kind:a2_content::LocationKind::Town,safe:true,level_min:1,level_max:8,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false});}
         content.bosses.push(a2_content::BossDef {id:BossId(0),name:"boss".into(),location:LocationId(7),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:100,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:0});
         for (id,name,value) in [(1,"raid-meeting",FactType::Time),(2,"raid-meeting-location",FactType::Location)] {let mut definition=content.facts[0].clone();definition.id=FactKindId(id);definition.name=name.into();definition.args=vec![FactType::Boss,FactType::Player];definition.value=value;content.facts.push(definition);}
-        content.storylets[0].offer=Some(OfferKind::RaidSignup);view.here.routes.push(RouteStatus {to:LocationId(2),minutes:20});
+        content.storylets[0].offer=Some(OfferKind::RaidSignup);view.here.routes.push(RouteStatus {fee:0,to:LocationId(2),minutes:20});
         for (kind,value) in [(1,120),(2,0)] {view.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(kind),a:0,b:2},value,..view.beliefs[0].clone()});}
         content.resolve_runtime().unwrap();let cast=[view.me.id,PlayerId(1)];let facts=OfferFacts::default();
         let offer=|view:&Observation|build(&crate::view::AgentView::from_observation(view),&content,&content.storylets[0],&cast,&facts);
@@ -575,7 +575,7 @@ mod tests {
         for id in 0..8 {
             content.locations.push(a2_content::LocationDef { id: LocationId(id), name: format!("place-{id}"), kind: a2_content::LocationKind::Town, safe: true, level_min: 1, level_max: 8, hidden: false, difficulty: 0, inn_price: 0, encounter_table: None, encounters_per_hour: 0, spawn_pool: 0, respawn_per_hour: 0, tavern_sessions: vec![], monument: false });
         }
-        view.here.routes.push(RouteStatus { to: LocationId(7), minutes: 60 });
+        view.here.routes.push(RouteStatus {fee:0, to: LocationId(7), minutes: 60 });
         assert_eq!(offers(&view, &content, 42).len(), 1);
         for (id, name, value) in [(1, "raid-meeting-location", 0), (2, "raid-meeting", 120)] {
             let mut definition = content.facts[0].clone();
@@ -605,7 +605,7 @@ mod tests {
         view.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(2),a:0,b:1},value:3,..view.beliefs[0].clone()});
         let answered = |view: &Observation| build(&AgentView::from_observation(view), &content, &content.storylets[0], &[PlayerId(0), PlayerId(1)], &OfferFacts::default());
         assert_eq!(answered(&view), None, "no way to the place is known");
-        view.here.routes.push(RouteStatus { to: LocationId(3), minutes: 121 });
+        view.here.routes.push(RouteStatus {fee:0, to: LocationId(3), minutes: 121 });
         assert_eq!(answered(&view), None, "the way known gets there after it has gathered");
         view.here.routes[0].minutes = 120;
         assert_eq!(answered(&view), Some(Act::Propose { to: PlayerId(1), proposal: Proposal::RaidSignup { boss: BossId(0) }, via: Some(StoryletId(0)) }));

@@ -51,8 +51,9 @@ definition!(#[derive(Default)] TuningDef {
     // A run ends as stalled when the first floor has stood uncleared this many days, or a
     // later one this many since the way up to it opened. Zero never ends a run.
     stall_days_first: u16, stall_days: u16,
-    // How long the gate between two floors' towns takes to step through. Zero is a pack without gates.
-    gate_minutes: u16,
+    // The col each traveler pays for instant travel between unlocked floor hubs.
+    // Zero is a kernel pack without gates.
+    gate_fee: u16,
     career_reviews:u8, assumption_confidence:u16, emergency_hp:u16, emergency_fatigue:u16,
     offer_threshold:u16, proposal_threshold:u16, obligation_base:u16, obligation_loyalty_weight:u16,
     obligation_relationship_weight:u16, offer_trait_threshold:u16, raid_grace_minutes:u16, raid_notice_minutes:u16, hop_decay:u16, relationship_familiarity_decay:u16, relationship_trust_decay:u16, relationship_affinity_decay:u16, last_attack_envy_divisor:u16,
@@ -94,8 +95,8 @@ definition!(LocationDef { id:LocationId, name:String, kind:LocationKind, safe:bo
     encounter_table:Option<EncounterTableId>, encounters_per_hour:u16, spawn_pool:u16, respawn_per_hour:u16,
     tavern_sessions:Vec<(u16,u16)>, monument:bool });
 /// When a route can first be walked: from the start, once a boss has fallen, or once
-/// anyone has stood on a floor. The last is a gate between towns: it opens for everyone
-/// when the floor it leads up to is first reached.
+/// anyone has stood on a floor. Instant hub gates additionally require both floors
+/// to be globally unlocked, independently of first arrival.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub enum Opens { #[default] Always, Fallen(BossId), Reached(u8) }
 definition!(

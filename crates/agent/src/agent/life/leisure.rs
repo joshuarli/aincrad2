@@ -352,7 +352,7 @@ mod tests {
     fn with_nothing_to_hand_and_stress_high_a_person_walks_to_town_for_it() {
         let mut out = person(79);
         out.me.location = FIELD;out.here.location = FIELD;out.map.places = vec![TOWN, FIELD];
-        out.here.routes = vec![RouteStatus { to: TOWN, minutes: 20 }];
+        out.here.routes = vec![RouteStatus {fee:0, to: TOWN, minutes: 20 }];
         out.here.life.leisure.pastimes.clear();
         assert_eq!(offered(&out), []);
         out.me.stress = 80;
@@ -368,7 +368,7 @@ mod tests {
         broken.here.life.leisure.pastimes.clear();
         assert_eq!(offered(&broken), only(0, Action::Wait { minutes: 120 }), "with nothing to be had they only stay, and anything else daily life asks comes first");
         broken.me.location = FIELD;broken.here.location = FIELD;broken.map.places = vec![TOWN, FIELD];
-        broken.here.routes = vec![RouteStatus { to: TOWN, minutes: 20 }];
+        broken.here.routes = vec![RouteStatus {fee:0, to: TOWN, minutes: 20 }];
         assert_eq!(offered(&broken), only(2500, Action::Travel { to: TOWN }));
     }
 

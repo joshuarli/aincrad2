@@ -380,10 +380,13 @@ boss "Bullbous Bow" {
   now (the prize, participation drift, ties among those who lived, who was absent)
   is applied as before, and the stair edge that is already in the content
   (`floor-2-stair` to `floor-10-stair`, each from a boss room to the next hub) opens.
-- **The gate.** When the first living person reaches the next floor's hub town, the
-  gate between hubs opens for everyone: an edge of a few minutes between every hub
-  reached so far, from the Town of Beginnings to Sazanka. Who opened it is a
-  chronicle event. Until then the only way up is through the dead lord's room.
+- **The gate.** Clearing a floor unlocks the next floor's hub gate for everyone.
+  Every pair of unlocked floor hubs is connected by instant paid travel through
+  the shared travel verb; the authored `gate-fee` is 5 Col per living traveler.
+  A floor's hub is its first safe location in authored source order. Other safe
+  places and routes within a floor use ordinary travel. A group travels only if
+  every member can pay their own fare. Arrival runs through the scheduler at the
+  current time, in its ordinary causal order, and uses the travel chronicle.
 - **The end.** The highest floor is a run parameter, and it is also how a batch is
   kept short: a run to the third floor is the first three floors of the same world
   a run to the tenth would be, seed for seed (§4.7). A run ends when that floor is
