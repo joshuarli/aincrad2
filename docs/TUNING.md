@@ -22,7 +22,7 @@ gates are waived. [The execution sequence](perf/PERFORMANCE-SEQUENCE.md) records
 | Floor 1 | Sound clear by day 7 in approximately 90% of runs |
 | Floor 2 | Clear by day 14 in approximately 75% of runs |
 | Floor 3 | Clear by day 30 in approximately 90% of runs |
-| Health markers | The population, front, route, economy, cohesion and cost markers in [BALANCE-MARKERS.md](BALANCE-MARKERS.md), all implemented before tuning begins |
+| Health markers | The population, front, route, economy, cohesion and cost markers in [BALANCE-MARKERS.md](BALANCE-MARKERS.md); its gate markers are implemented before tuning begins |
 | Skill progression at the Floor 1 clear | About 2% of the starting population reaches rank II or above: roughly 20 distinct living players |
 | Floor 1 mastery | Rank V should be effectively absent |
 

@@ -6,8 +6,8 @@ The owner's order on 2026-10-07 is [performance, balance, then campaigns and fro
 The owner accepts the performance work after the requested mimalloc integration
 and focused verification; the tenfold target and separate 90-day performance
 stage no longer block progress. Resume canonical balance at 1,000 players, in the
-[stages below](#balance-tooling-and-canonical-calibration): every
-[marker](BALANCE-MARKERS.md) implemented first, then Floor 1 within 7 days,
+[stages below](#balance-tooling-and-canonical-calibration): the gate
+[markers](BALANCE-MARKERS.md) implemented first, then Floor 1 within 7 days,
 Floor 2 within 14 and Floor 3 within 30, confirmed over 180. Town of Beginnings
 retention and failure to reach the boss are its first two diagnoses. Then complete
 waves two and three and finish the ten-floor frontier. Fan out independent balance
@@ -88,7 +88,7 @@ before it.
 
 | Stage | Day cap | Outcome gate | What it has to show |
 |---|---:|---|---|
-| **B0** Markers | 30 | none | Every marker in [BALANCE-MARKERS.md](BALANCE-MARKERS.md) printed by `worldlab health` from saved runs |
+| **B0** Markers | 30 | none | Every gate marker in [BALANCE-MARKERS.md](BALANCE-MARKERS.md) printed by `worldlab health` from saved runs |
 | **B1** First floor | 7 | Floor 1 clears in about 90% of seeds | People leave town, and those who are ready find the boss and each other |
 | **B2** Second floor | 14 | Floor 2 clears in about 75% of seeds | The front survives its own win, crosses, and learns a new floor without starting again |
 | **B3** Third floor | 30 | Floor 3 clears in about 90% of seeds | The economy and the supply of new frontliners keep pace over a month |
@@ -96,9 +96,9 @@ before it.
 
 Three seeds smoke-test a change and judge nothing; eight paired seeds screen it; a
 stage gate is read on twenty (eighteen for 90%, fifteen for 75%), reported with its
-interval; B4 uses twenty fresh ones. A stage also needs its markers met in the
-median seed, none missed in more than a quarter of seeds, and no ablation finding
-open. The outcome gate alone passes nothing.
+interval; B4 uses twenty fresh ones. A stage also needs its gate markers met in the
+median seed, none missed in more than a quarter of seeds, every watch-marker miss
+answered in its record, and no ablation finding open. The outcome gate alone passes nothing.
 
 **A sound clear** is one where the raid met the boss's authored asks, the front that
 remains the day after still meets the next boss's roster ask with people fit to fight,
@@ -107,23 +107,22 @@ set. One lucky raid that spends the front is a failed clear that happened to win
 
 **The markers.** [BALANCE-MARKERS.md](BALANCE-MARKERS.md) says what a working world
 of 1,000 looks like, as numbers: twenty tables read on days 7, 14 and 30 and at each
-clear, with a coverage index that gives every subsystem at least one. They cover who
-is doing what, the front, the way to the boss, the economy, cohesion, the cost in
-lives, nerve, body and medicine, home and leisure, knowledge, outings and fights,
-renown, bands, whimsy, levels and learning, trades, quests, minds and lives, the
-telling, breadth of authored content, and soundness. They are the owner's intent, set
-by judgement before measurement, and changed only by a decision written into the
-stage record.
+clear, with a coverage index that gives every subsystem at least one. They are the
+owner's intent, set by judgement before measurement, and changed only by a decision
+written into the stage record. Twenty-eight are **gate markers**, which a stage must
+meet; the rest are **watch markers**, printed with them, whose misses are looked into
+and answered but block nothing. How the players organise a raid is not marked at all.
 
-**B0: the markers are implemented first.** Before B1 opens and before any content
-number is changed for balance, `worldlab health` prints every marker in that file,
+**B0: the gate markers are implemented first.** Before B1 opens and before any
+content number is changed for balance, `worldlab health` prints every gate marker,
 per seed and for the batch, from saved runs. What exists today is outcome, deaths,
 group-size death rates, the gate tallies, the ledger, the weekly floor census, rank
 attainment, route milestones and the nerve metrics; the rest is this stage's work.
-Each reader is read-side analysis and adds no causal state. A marker a run cannot
-observe is printed as unobserved, never as met. B0 passes when a 30-day, three-seed
-batch on the shipped pack prints the whole set; what it prints is the baseline the
-stages start from, and it judges nothing.
+Most readers are analysis over saved runs; some need new passive trace records, which
+add no causal state and change no hash. A marker a run cannot observe is printed as
+unobserved, never as met. B0 passes when a 30-day, three-seed batch on the shipped
+pack prints every gate marker; what it prints is the baseline the stages start from,
+and it judges nothing. Each stage's watch markers are implemented before it closes.
 
 **Also owed.** Reference battle scenarios for floors 2 and 3 beside the `floor1-*`
 ones; the owner has put them off for now, and B2 does not begin its tuning without
@@ -169,7 +168,7 @@ markers furthest from their bands; then pacing. Record each stage in
 `docs/tuning/` with its candidates, the class of each adopted change, the markers
 before and after and what stayed uncertain.
 
-**Exit.** B4 passes on fresh seeds with every marker met, the difficulty budget
+**Exit.** B4 passes on fresh seeds with every gate marker met, the difficulty budget
 accounted for, no subsystem that ablation shows to be idle or harmful, focused checks and
 the performance budget passing (`make ci` waits for waves two and three, by the
 owner's order above), and the owner having read one history from a world

@@ -4,19 +4,68 @@ The numeric markers of [canonical balance](ROADMAP.md#balance-tooling-and-canoni
 The roadmap holds the stages, their outcome gates and the rules of the campaign; this
 file holds what each stage is read against.
 
-**Every marker here is implemented before any tuning begins.** `worldlab health`
-prints each one, per seed and for the batch, with its numerator, denominator, day
-and band, from saved runs. Until it does, no content number is changed for balance
-and no stage is open. A marker that a run cannot observe (no clear, no band, no
-quest on that floor) is printed as unobserved with the reason, never as met. Every
-reader is read-side analysis over saved runs and adds no causal state.
+What a working world of 1,000 players on three floors looks like, as numbers. They
+are the owner's intent, set by judgement before measurement, and they are meant to be
+argued with: a marker that measurement shows to be wrong in kind is changed by a
+decision written into the stage record, never left to drift.
 
-What a working world of 1,000 players on three floors looks like, as numbers. They are the
-owner's intent, set by judgement before measurement, and they are meant to be argued
-with: a marker that measurement shows to be wrong in kind is changed by a decision
-written into the stage record, never left to drift. Shares are of the living unless
-said otherwise. A column is read on that day; a stage answers for its own column and
-every one before it.
+## Gate and watch
+
+A row whose name is in **bold** is a **gate marker**. There are twenty-eight. A stage
+passes only with each of its gate markers met in the median seed and missed in no
+more than a quarter of seeds. Every other row is a **watch marker**: printed beside
+the gates in every batch, and a miss is listed, looked into and answered in the stage
+record, but blocks nothing. Watch markers are where the bands are least sure and
+where a band is most likely to be the thing that is wrong. A marker moves between the
+two only by a recorded decision.
+
+The gates are kept few on purpose. Two hundred bands set by judgement cannot all hold
+at once, and a stage that must satisfy them all would be tuned to the table and not to
+the world.
+
+**Every gate marker is implemented before any tuning begins.** `worldlab health`
+prints each one, per seed and for the batch, with its numerator, denominator, the day
+or clear it was read at and its band, from saved runs. Until it does, no content
+number is changed for balance and no stage is open. A stage's watch markers are
+implemented before that stage closes.
+
+## How a marker is read
+
+- **Day columns** are read at the end of that day. Shares are of the living then,
+  unless the row says otherwise. A stage answers for its own column and every one
+  before it.
+- **A world that ended before the day** (its third floor fell) is read on its last
+  day, and the print says so. It is not a miss for ending early.
+- **Floor columns** are read at that floor's clear, or over the span the row names. A
+  world that has not cleared the floor has no reading: unobserved, and for a gate
+  marker a miss.
+- **The front, in a day column,** is fixed by the stage and not by what has fallen:
+  level 8 and above on day 7, level 13 and above on day 14, level 17 and above on day
+  30, the three bosses' level asks. A clear on day 6 or on day 8 then gives the same
+  kind of reading. In a floor column the front is whoever meets that floor's ask.
+- **A weekly rate** is over the seven days ending on the day read.
+- **Unobserved is never met.** A marker a run cannot show (no band formed, no quest on
+  that floor, no clear) is printed as unobserved with the reason.
+
+## What the readers need
+
+Most markers are read-side analysis over what a saved run already holds. Some need
+events the passive trace does not yet record. These are observer records like the ones
+`tuning.bin` holds today: they add no causal state, no controller sees them, and the
+world hash does not change. Known to need them:
+
+- goods followed from making to use, sale or eating (meal ancestry is not kept today);
+- stress lifted, by source, and the time from reaching a level to leaving it;
+- a wound's course from taking it to fighting outside again;
+- a fact's holders over time, to say it died with its only holder;
+- an inspiration's flavour and whether what it lifts was done before it faded;
+- the daily tier of each person, and each raid call counted once with its people.
+
+Some rows name things whose record has not been checked: habits carried, lost parts
+and their replacements, feast-day attendance, books read, quests abandoned, who was
+surprised when a fight began. Each is confirmed against what the chronicle and trace
+hold when its reader is written. If the world does not do or record the thing, the
+row is rewritten or struck by a recorded decision, not quietly dropped.
 
 ## Coverage
 
@@ -50,7 +99,7 @@ here has no claim to be balanced.
 ## Who is doing what
 
 Each living person is placed once a day in the first tier that
-fits: **front** (meets the level ask of the boss not yet fallen), **field** (fought
+fits: **front** (at or above the stage's level, as above), **field** (fought
 or explored outside a safe place in the last three days), **support** (in the last
 three days made, sold, mended, cooked, healed or told something that someone else
 used), **sheltering** (none of these).
@@ -58,20 +107,20 @@ used), **sheltering** (none of these).
 
 | Marker | Day 7 | Day 14 | Day 30 |
 |---|---:|---:|---:|
-| Front | 5–10% | 6–12% | 8–15% |
-| Field | 40–55% | 38–52% | 35–50% |
-| Support | 15–25% | 18–28% | 20–30% |
-| Sheltering | 10–20% | 8–18% | 6–15% |
-| Sleep in the Town of Beginnings | at most 70% | at most 50% | at most 35% |
+| **Front** | 5–10% | 6–12% | 8–15% |
+| **Field** | 40–55% | 38–52% | 35–50% |
+| **Support** | 15–25% | 18–28% | 20–30% |
+| **Sheltering** | 10–20% | 8–18% | 6–15% |
+| **Sleep in the Town of Beginnings** | at most 70% | at most 50% | at most 35% |
 | Sleep on a floor above the first | n/a | 10–25% | 30–55% |
 | Sleep on the highest open floor | n/a | at least 6% | at least 8% |
 | Has fought outside a safe place at least once | 75% by day 3 | 85% | 90% |
 | Any one career | at most 40% | at most 40% | at most 35% |
 | Each of the seven careers | at least 2% | at least 2% | at least 2% |
 | Smiths | 1.5–4% | 2–4% | 2–5% |
-| Any one gathering or making trade (fishing, foraging, cooking, mixing, tailoring, carpentry) as a person's main work | at most 5% | at most 5% | at most 6% |
+| **Any one gathering or making trade (fishing, foraging, cooking, mixing, tailoring, carpentry) as a person's main work** | at most 5% | at most 5% | at most 6% |
 | All gathering and making trades together | 8–15% | 10–18% | 12–20% |
-| Waking hours spent waiting with no step that can bind | at most 8% | at most 5% | at most 5% |
+| **Waking hours spent waiting with no step that can bind** | at most 8% | at most 5% | at most 5% |
 | Waking hours of the field and front spent recovering | at most 25% | at most 20% | at most 20% |
 
 Sheltering has a floor as well as a ceiling: a death game in which nobody hides is
@@ -83,11 +132,11 @@ nobody used.
 
 | Marker | Floor 1 | Floor 2 | Floor 3 |
 |---|---:|---:|---:|
-| Living people meeting the boss's level ask on the day of the clear | at least 60 | at least 70 | at least 90 |
-| Of those, fit to fight (above 80% health, no serious wound, nerve not in its two worst levels, a working weapon) | at least 70% | at least 70% | at least 70% |
+| **Living people meeting the boss's level ask on the day of the clear** | at least 60 | at least 70 | at least 90 |
+| **Of those, fit to fight (above 80% health, no serious wound, nerve not in its two worst levels, a working weapon)** | at least 70% | at least 70% | at least 70% |
 | Their median level | 9–11 | 14–16 | 18–20 |
-| Raiders killed in the clear | at most a tenth | at most a tenth | at most a tenth |
-| Its survivors who meet the next boss's ask within five days | n/a | at least 60% | at least 60% |
+| **Raiders killed in the clear** | at most a tenth | at most a tenth | at most a tenth |
+| **Its survivors who meet the next boss's ask within five days** | n/a | at least 60% | at least 60% |
 | New qualifiers in the week before the clear, against front deaths in it | at least 3 to 1 | at least 2 to 1 | at least 2 to 1 |
 
 Across twenty seeds, at least five see a failed boss attempt on some floor and at most
@@ -105,12 +154,12 @@ Counted from the day the floor opens (day 0 for the first).
 
 | Marker | Floor 1 | Floor 2 | Floor 3 |
 |---|---:|---:|---:|
-| First person meets the level ask | by day 3 | by day 2 | by day 4 |
-| First usable route to the boss room known | by day 4 | by day 3 | by day 6 |
-| Half the front knows that route | within 2 days of it | within 2 days | within 2 days |
-| First raid call | by day 5 | by day 4 | by day 9 |
-| First muster | by day 6 | by day 5 | by day 11 |
-| The floor falls | by day 7 | by day 7 | by day 16 |
+| **First person meets the level ask** | by day 3 | by day 3 | by day 4 |
+| **First usable route to the boss room known** | by day 4 | by day 4 | by day 6 |
+| **Half the front knows that route** | within 2 days of it | within 2 days | within 2 days |
+| First raid call | by day 5 | by day 5 | by day 9 |
+| First muster | by day 6 | by day 6 | by day 11 |
+| **The floor falls** | by day 7 | by day 7 | by day 16 |
 | Calls that muster | at least 40% | at least 50% | at least 50% |
 | Signers who arrive | at least 80% | at least 80% | at least 85% |
 | Longest stretch with fit qualifiers enough for the boss's roster ask, a known route and no open call | at most 1 day | at most 1 day | at most 1 day |
@@ -124,16 +173,16 @@ Counted from the day the floor opens (day 0 for the first).
 | Coin held by the richest tenth | at most 45% | at most 50% | at most 50% |
 | Coin lying in dead estates | at most 3% | at most 5% | at most 8% |
 | Payments between players, per living person per week | at least 1 | at least 2 | at least 3 |
-| Front carrying a weapon better than the one they started with | at least 60% | at least 80% | at least 90% |
+| **Front carrying a weapon better than the one they started with** | at least 60% | at least 80% | at least 90% |
 | Front wearing armour bought or made since the start | at least 60% | at least 80% | at least 90% |
 | Raiders' median weapon plus at the clear of that stage's floor | at least 1 | at least 2 | at least 3 |
 | Days from being able to afford the next upgrade to having it, median on the front | at most 2 | at most 2 | at most 2 |
-| Upgrades done by player smiths | at least 15% | at least 30% | at least 50% |
+| **Upgrades done by player smiths** | at least 15% | at least 30% | at least 50% |
 | Made goods in use, sold or eaten within a week of making | at least 60% | at least 70% | at least 75% |
 | Meals eaten that a player cooked | at least 5% | at least 10% | at least 20% |
 | Fish caught that are eaten or cooked, not sold to a shop | at least 25% | at least 40% | at least 50% |
 | A full-time maker's median weekly net income against a hunter's | at least 50% | at least 60% | at least 70% |
-| The poorest tenth who slept in a bed and ate that day | at least 85% | at least 90% | at least 90% |
+| **The poorest tenth who slept in a bed and ate that day** | at least 85% | at least 90% | at least 90% |
 | Field and front who leave a safe place carrying a potion | at least 70% | at least 80% | at least 85% |
 | A field day's median net earnings, against a day's bed and meals | 1.5–3 times | 1.5–3 times | 2–4 times |
 | Days of field earnings to buy what the next boss's level wants (the next plus, armour, three potions) | 2–5 | 2–5 | 3–6 |
@@ -152,7 +201,7 @@ went into a recipe. Those two rows are where the economy is known to be idle tod
 | Marker | Day 7 | Day 14 | Day 30 |
 |---|---:|---:|---:|
 | Field hours spent in a group of two or more | at least 50% | at least 60% | at least 65% |
-| Death rate per fight alone, against in a group, at the same level difference | at least twice | at least twice | at least twice |
+| **Death rate per fight alone, against in a group, at the same level difference** | at least twice | at least twice | at least twice |
 | Have at least one friend | at least 50% | at least 65% | at least 75% |
 | Have no tie to anyone | at most 25% | at most 15% | at most 8% |
 | Friendships first made outside a tavern | at least 25% | at least 30% | at least 30% |
@@ -168,7 +217,7 @@ went into a recipe. Those two rows are where the economy is known to be idle tod
 
 | Marker | Day 7 | Day 14 | Day 30 |
 |---|---:|---:|---:|
-| Dead, of the initial 1,000 | 2–6% | 4–10% | 7–15% |
+| **Dead, of the initial 1,000** | 2–6% | 4–10% | 7–15% |
 | Deaths in the last seven days against the first seven | n/a | at most 80% | at most 50% |
 | Deaths in a place two or more levels above the one who died | at most 30% of deaths | at most 25% | at most 20% |
 | Living with a permanent injury | at most 2% | at most 3% | at most 5% |
@@ -187,14 +236,14 @@ volunteering at worn down and cannot muster at broken, which no fight tuning rep
 |---|---:|---:|---:|
 | Calm or uneasy | at least 60% | at least 60% | at least 60% |
 | Shaken or worse | 5–15% | 5–15% | 5–15% |
-| Worn down or broken | at most 5% | at most 5% | at most 5% |
+| **Worn down or broken** | at most 5% | at most 5% | at most 5% |
 | Have broken at least once | 1–4% | 3–8% | 6–15% |
-| Days for someone who reached shaken to be back below strained, median | at most 2 | at most 2 | at most 2 |
+| **Days for someone who reached shaken to be back below strained, median** | at most 2 | at most 2 | at most 2 |
 | The same, for the slowest tenth | at most 5 | at most 5 | at most 5 |
 | Took some relief within a day of reaching shaken | at least 70% | at least 75% | at least 80% |
 | Largest single source of relief (bed and home, bath, drink, company, pastimes, meals, being inspired), of all stress lifted | at most 45% | at most 40% | at most 40% |
 | Each of those sources, of all stress lifted | at least 3% | at least 5% | at least 5% |
-| Front person-days at worn down or broken | at most 8% | at most 8% | at most 8% |
+| **Front person-days at worn down or broken** | at most 8% | at most 8% | at most 8% |
 | Carrying a lasting mark | at most 2% | at most 5% | at most 10% |
 | Deaths within a day of a break | at most 5% of deaths | at most 5% | at most 5% |
 
@@ -314,14 +363,14 @@ The boss asks are levels 8, 13 and 17.
 
 | Marker | Day 7 | Day 14 | Day 30 |
 |---|---:|---:|---:|
-| Level of the living, median | 3–5 | 5–8 | 7–11 |
+| **Level of the living, median** | 3–5 | 5–8 | 7–11 |
 | Level of the lowest tenth | at least 2 | at least 2 | at least 3 |
 | Level of the highest tenth | 8–10 | 12–15 | 16–20 |
 | Front's median level above everyone's median | at most 7 | at most 9 | at most 11 |
 | Experience earned in fights at or above the fighter's own level | at least 55% | at least 60% | at least 60% |
-| Rank II or above in any skill | about 2% | 5–10% | 15–25% |
+| **Rank II or above in any skill** | about 2% | 5–10% | 15–25% |
 | Rank III or above | none | at most 1% | 2–6% |
-| Rank V | none | none | at most 3 people |
+| **Rank V** | none | none | at most 3 people |
 | Skill gained from work whose result somebody used | at least 60% | at least 70% | at least 75% |
 | People who emptied a skill slot that week and lost what was in it | at most 3% | at most 2% | at most 2% |
 
@@ -415,8 +464,8 @@ Not balance, but nothing above can be read without it.
 
 | Marker | Day 7 | Day 14 | Day 30 |
 |---|---:|---:|---:|
-| Mechanical failures and invariant breaks | none | none | none |
-| Living people who went a day without a decision | none | none | none |
+| **Mechanical failures and invariant breaks** | none | none | none |
+| **Living people who went a day without a decision** | none | none | none |
 | Turns the world refused | at most 1% | at most 1% | at most 1% |
 | Living people at their belief limit | at most 5% | at most 5% | at most 5% |
 | People in sustained waiting that health flags | at most 1% | at most 0.5% | at most 0.5% |

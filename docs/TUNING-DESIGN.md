@@ -24,7 +24,7 @@ and require every subsystem to earn its place.
 | Floor 1 | Sound clear by day 7 in approximately 90% of runs |
 | Floor 2 | Clear by day 14 in approximately 75% of runs |
 | Floor 3 | Clear by day 30 in approximately 90% of runs |
-| Health markers | The numeric population, front, route, economy, cohesion and cost markers in [BALANCE-MARKERS.md](BALANCE-MARKERS.md), all implemented before tuning begins |
+| Health markers | The numeric population, front, route, economy, cohesion and cost markers in [BALANCE-MARKERS.md](BALANCE-MARKERS.md); its gate markers are implemented before tuning begins |
 | Early skill progression | At the Floor 1 clear, about 2% of the initial population has reached rank II or above in at least one skill: roughly 20 distinct living players |
 | Early mastery | Rank V is expected to be effectively absent before the Floor 1 clear; every occurrence is a balance anomaly to inspect |
 | Pacing shape | Early floors clear more quickly; later floors take progressively longer, with a functioning front rather than indefinite stalls |
