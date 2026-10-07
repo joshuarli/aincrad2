@@ -34,7 +34,9 @@ impl World {
         let friend=self.players.get(with.index()).ok_or(Failure::TargetUnavailable)?;
         if with==id||!friend.is_alive()||friend.body.location!=person.body.location {return Err(Failure::NotAtLocation);}
         if !person.relations.iter().any(|tie|tie.to==with&&tie.friend) {return Err(Failure::NotAllowedHere);}
-        if friend.activity.is_some()||self.group_leader(with).is_some_and(|leader|leader!=id)
+        // Accepted future episodes reserve both people before their activities begin.
+        if person.romance.episode.is_some()||friend.romance.episode.is_some()
+            ||friend.activity.is_some()||self.group_leader(with).is_some_and(|leader|leader!=id)
             ||self.group_members(id).iter().any(|&member|member!=id&&member!=with) {return Err(Failure::NotAllowedHere);}
         if !self.content.items.get(food.index()).is_some_and(|item|matches!(item.kind,ItemKind::Food|ItemKind::Ingredient)) {return Err(Failure::InvalidParams);}
         if !person.larder.pantry.iter().any(|held|(held.kind,held.grade)==(food,grade)&&held.qty>0) {return Err(Failure::MissingItems);}
@@ -188,6 +190,37 @@ mod tests {
         assert_eq!(world.start_picnic(HOST,moment,food,3,FRIEND),Err(Failure::MissingItems));
         world.players[FRIEND.index()].body.location=LocationId(u16::MAX);
         assert_eq!(world.start_picnic(HOST,moment,food,4,FRIEND),Err(Failure::NotAtLocation));
+    }
+    #[test]
+    fn a_future_date_reservation_prevents_a_picnic_from_claiming_either_partner() {
+        for reserved in [FRIEND,HOST] {
+            let (mut world,moment,food)=world();let partner=PlayerId(2);
+            let at=world.players[HOST.index()].body.location;
+            for player in [HOST,FRIEND,partner] {world.players[player.index()].activity=None;world.players[player.index()].body.location=at;}
+            world.players[reserved.index()].gender=a2_base::Gender::Man;
+            world.players[partner.index()].gender=a2_base::Gender::Woman;
+            for player in [reserved,partner] {world.players[player.index()].sheet.age=22;}
+            let start=world.time.plus_minutes(120);
+            let window=a2_protocol::Window {start,end:start.plus_minutes(u32::from(world.content.relationships.date_minutes)+60)};
+            world.propose(reserved,partner,a2_protocol::Proposal::Date {at,window},None).unwrap();
+            let promise=world.standing.commitments.last().unwrap().id;
+            let message=*world.players[partner.index()].standing.inbox.last().unwrap();
+            world.reply(partner,message,true).unwrap();
+            let before=[reserved,partner].map(|id|{
+                let person=&world.players[id.index()];
+                assert_eq!(person.romance.episode,Some(promise));assert!(person.activity.is_none());
+                (person.romance.clone(),person.activity.clone(),person.wake_gen)
+            });
+            let scheduled=world.queue.clone();let pantry=world.players[HOST.index()].larder.pantry.clone();
+            let report=world.apply(HOST,Turn {acts:vec![],action:Action::Picnic {moment,food,grade:4,with:FRIEND}});
+            assert_eq!(report.action_failure,Some(Failure::NotAllowedHere));
+            assert_eq!(world.start_picnic(HOST,moment,food,4,FRIEND),Err(Failure::NotAllowedHere));
+            for (id,expected) in [reserved,partner].into_iter().zip(before) {
+                let person=&world.players[id.index()];
+                assert_eq!((person.romance.clone(),person.activity.clone(),person.wake_gen),expected);
+            }
+            assert_eq!(world.queue,scheduled);assert_eq!(world.players[HOST.index()].larder.pantry,pantry);
+        }
     }
     #[test]
     fn gifts_transfer_exact_owned_grade_and_temperament_decides_bilateral_response() {
