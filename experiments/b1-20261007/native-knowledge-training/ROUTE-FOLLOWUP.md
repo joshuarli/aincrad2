@@ -76,3 +76,42 @@ before the fix, then passed with qualification and utility refusal checks.
 Actions 41 and methods 28 passed; Cargo was released to the parent. Raw
 evidence and logs are in `.work/navigation-nextgap/`. No new campaign or
 public schema change was made for this repair.
+
+## Remote raid meetings
+
+The public-path smoke reached calls but still had no attempts. Meeting
+selection required current contact with the caller before selecting the
+destination, preventing a nonfriend from traveling to a trusted known future
+meeting. Contact is now checked when binding the actual signup, while travel
+selection retains confidence, trust, known death, commitment capacity,
+duplicates, subjective route, appointment time and deterministic ties. The
+shared resolver and its contact rules are unchanged. The parent added the
+missing travel-to-meeting step to the authored join plan.
+
+A minimal failing test reproduced remote waiting, then verified travel with
+no remote signup and normal signup after arrival. Routes 21 and methods 28
+passed. Cargo was released to the parent; no new campaign was launched. Logs
+are in `.work/navigation-remote-meeting/`.
+
+## Caller reply scoring
+
+In the meeting candidate's seed 1, call 8449 was announced by player 682 at
+minute 5398 for Tolbana at 8278–8338. Requests from players 815, 351 and 726
+resolved successfully, but the caller refused each at 7285, 7645 and 8005.
+Only the caller entered the accepted roster, producing `TooFewSigned`.
+Player 815 remained in Tolbana during its recovery episode 7268–7628, so the
+first refusal is not explained by departure during the inbox delay.
+
+The reply scorer charged the caller its own risk of joining a new raid even
+when an applicant requested admission to the caller's already-announced raid.
+That duplicated joining risk is now omitted only for an own future live call
+and a locally perceived eligible applicant. Level, existing raid, nerve and
+known death checks retain conservative admission; trust, memories, appeal and
+the authored threshold still affect acceptance. Ordinary scoring remains
+when there is no own live call. No shared resolver or protocol changed.
+
+The minimal acceptance regression failed first, then passed with underlevel,
+already-raided, distrust and missing-own-call negatives. Social 42 passed and
+Cargo was released. An older test expectation was corrected because the
+approved remote-meeting contract now gives a reachable known meeting priority
+before caller contact. Evidence and logs are in `.work/navigation-muster-gap/`.

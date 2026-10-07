@@ -271,6 +271,16 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
     let edge = view.relationships.with(message.from);
     let trust = edge.as_ref().map_or(0, |r| i32::from(r.trust));
     let affinity = edge.as_ref().map_or(0, |r| i32::from(r.affinity));
+    // A caller has already committed to the trip. An applicant to that live call
+    // adds a recruit, rather than asking the caller to take on another trip.
+    let recruit_fit=if let Proposal::RaidSignup {boss}=proposal {
+        view.commitments.iter().any(|call|call.proposer==view.me.id&&call.recipient==view.me.id&&call.proposal==*proposal
+            && matches!(call.state,CommitmentState::Accepted|CommitmentState::Active)
+            && call.window.as_ref().is_some_and(|window|now(view)<window.start)
+            && call.obligations.iter().any(|duty|duty.player==view.me.id&&duty.duty==ObligationDuty::Attend&&duty.state==ObligationState::Pending))
+            .then(||!known_dead(view,message.from)&&view.here.players.iter().find(|player|player.player==message.from)
+                .is_some_and(|player|u16::from(player.level)>=content.bosses[boss.index()].raid_min_level&&player.raid.is_none()&&player.nerve_band<4))
+    } else {None};
     let mut terms = Vec::new();
     for belief in view.beliefs.iter().filter(|belief|belief.fact.a==message.from.0) {
         if Some(belief.fact.kind)==content.runtime.fact(FactName::Deed) {
@@ -308,6 +318,7 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
         // Nor is work whose hours at the station neither they nor what the order pays could cover.
         Proposal::Commission { recipe, payment, .. } if content.recipes.get(recipe.index()).is_none_or(|recipe| !can_follow(view, content, recipe)
             || !affords_station(view, recipe, payment.goods.iter().filter_map(|good| if let Good::Col { amount } = good { Some(*amount) } else { None }).sum())) => 1000,
+        Proposal::RaidSignup { .. } if recruit_fit==Some(true)=>0,
         Proposal::RaidSignup { .. } => 1000 - trait_value(view, content, TraitName::Boldness),
         Proposal::Escort { to, .. } => zone_danger(view, content, *to).map_or(0, |d| (d - i32::from(view.me.level)).max(0) * 100),
         // An order for a key that is not in hand is only worth taking by someone who knows where to get one.
@@ -333,7 +344,7 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
     let base=base-terms.iter().filter(|reason|matches!(reason.reference,ReasonRef::Trait(kind) if view.me.nerve.marks.iter().any(|mark|mark.kind==kind))).map(|reason|i64::from(reason.weight)).sum::<i64>();
     let utility=score_input(base+terms.iter().map(|reason|i64::from(reason.weight)).sum::<i64>());
     let without_memory=score_input(base+terms.iter().filter(|reason|!matches!(reason.reference,ReasonRef::Memory {..})).map(|reason|i64::from(reason.weight)).sum::<i64>());
-    (ProposalScore {message:message.id,utility,accept:utility>=i32::from(content.tuning.proposal_threshold),terms},without_memory)
+    (ProposalScore {message:message.id,utility,accept:recruit_fit!=Some(false)&&utility>=i32::from(content.tuning.proposal_threshold),terms},without_memory)
 }
 
 pub(super) fn proposal_score(view: &Deliberation, content: &Content, message: &InboxMessage, proposal: &Proposal) -> ProposalScore {
@@ -493,6 +504,28 @@ mod tests {
         assert!(!scored.accept);
         assert!(matches!(&scored.terms[0].reference, ReasonRef::Memory { about, slot: 0 } if *about == other));
         assert!(decide(&actor, &content).acts.contains(&Act::Reply { message: MessageId(0), accept: false }));
+    }
+
+    #[test]
+    fn an_applicant_to_ones_own_live_call_is_scored_as_a_recruit() {
+        let (mut content,mut actor)=raid_planning_fixture();
+        content.tuning.proposal_threshold=400;
+        content.traits.push(TraitDef::axis(TraitId(4),"ambition"));
+        actor.mind.traits.iter_mut().find(|held|held.kind==TraitId(0)).unwrap().value=Permille::new(243);
+        actor.mind.traits.push(TraitStatus {kind:TraitId(4),value:Permille::new(822)});
+        actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:actor.me.id,recipient:actor.me.id,proposal:Proposal::RaidSignup {boss:BossId(0)},state:CommitmentState::Accepted,
+            obligations:vec![ObligationStatus {player:actor.me.id,duty:ObligationDuty::Attend,state:ObligationState::Pending}],offered_items:vec![],window:Some(Window {start:SimTime(120),end:SimTime(360)}),location:Some(actor.me.location)});
+        actor.inbox=vec![InboxMessage {id:MessageId(0),from:PlayerId(1),time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::RaidSignup {boss:BossId(0)}),via:None,appeal:0}];
+        assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:true}),"a qualified applicant supports the caller's existing raid rather than asking the caller to join another raid");
+        actor.here.players[0].level=7;
+        assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}));
+        actor.here.players[0].level=8;actor.here.players[0].raid=Some(RaidId(1));
+        assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}));
+        actor.here.players[0].raid=None;
+        actor.relationships.push(RelationshipStatus {player:PlayerId(1),trust:-900,affinity:0,respect:0,familiarity:Permille::ZERO,friend:false,memories:vec![],seen:None,dead:false,occupation:None});
+        assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}),"the live-call role does not bypass distrust");
+        actor.relationships.clear();actor.commitments.clear();
+        assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}),"without an own live call the ordinary invitation score remains");
     }
 
     #[test]
@@ -1099,7 +1132,7 @@ mod tests {
         assert!(bind_step(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &goal, &content.methods[0].steps[0], &runtime_step(&content.methods[0].steps[0]), 0).is_some());
         actor.relationships[0].trust = 0;
         actor.here.players.clear();
-        assert!(bind_step(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &goal, &content.methods[0].steps[0], &runtime_step(&content.methods[0].steps[0]), 0).is_some());
+        assert!(bind_step(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &goal, &content.methods[0].steps[0], &runtime_step(&content.methods[0].steps[0]), 0).is_none(),"a known reachable meeting still takes priority before its caller is contacted");
         actor.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: actor.relationships[0].player, level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.beliefs.iter_mut().find(|belief| belief.fact.kind == FactKindId(4)).unwrap().value = 1;
         actor.beliefs.iter_mut().find(|belief| belief.fact.kind == FactKindId(3)).unwrap().value = 10;
