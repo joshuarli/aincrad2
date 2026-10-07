@@ -45,7 +45,7 @@ battle {
     }
 
     equipment "mesa-goat-horns" slot="jaws" natural=#true {
-        weapon family="horn" power=3 channel="blunt" penetration=150 hands=0
+        weapon family="horn" power=1 channel="blunt" penetration=150 hands=0
         modifier stat="accuracy" kind="flat" amount=-45
         grants "mesa-goat-high-butt"
         grants "mesa-goat-scramble"

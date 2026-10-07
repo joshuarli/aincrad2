@@ -45,7 +45,7 @@ battle {
     }
 
     equipment "vein-tender-mallet" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="mace" power=4 channel="blunt" penetration=200 hands=1 block=6
+        weapon family="mace" power=2 channel="blunt" penetration=200 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-50
         grants "vein-tender-tending-blow"
         grants "vein-tender-hold-the-vein"

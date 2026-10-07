@@ -50,7 +50,7 @@ battle {
     }
 
     equipment "greyback-wolf-jaws" slot="jaws" natural=#true {
-        weapon family="wolf-jaws" power=4 channel="pierce" penetration=250 hands=0
+        weapon family="wolf-jaws" power=2 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "greyback-wolf-savage-pounce"
         grants "greyback-wolf-throat-hold"

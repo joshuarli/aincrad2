@@ -279,7 +279,7 @@ edge "floor-2-level-1-stair" {
     from "Blue Ramp Approach"
     to "Lapis Labyrinth"
     minutes 30
-    hidden #true
+    hidden #false
     encounter-rate 0
 }
 
@@ -287,7 +287,7 @@ edge "floor-2-level-2-stair" {
     from "Blue Ramp Approach"
     to "Horned Gallery"
     minutes 30
-    hidden #true
+    hidden #false
     encounter-rate 0
 }
 
@@ -295,7 +295,7 @@ edge "floor-2-level-3-stair" {
     from "Horned Gallery"
     to "Wind Shaft Stairs"
     minutes 30
-    hidden #true
+    hidden #false
     encounter-rate 0
 }
 
@@ -303,7 +303,7 @@ edge "floor-2-level-4-stair" {
     from "Ring Court"
     to "Wind Shaft Stairs"
     minutes 30
-    hidden #true
+    hidden #false
     encounter-rate 0
 }
 
@@ -311,7 +311,7 @@ edge "floor-2-level-5-stair" {
     from "Ring Court"
     to "Throne Approach"
     minutes 30
-    hidden #true
+    hidden #false
     encounter-rate 0
 }
 
@@ -319,7 +319,7 @@ edge "floor-2-level-6-stair" {
     from "Taurus Throne"
     to "Throne Approach"
     minutes 45
-    hidden #true
+    hidden #false
     encounter-rate 0
 }
 

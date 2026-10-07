@@ -18,14 +18,14 @@ world {
         location "Treant Sanctum"
         sentinel "Walking Sapling"
         reward "Nerius Cleaver"
-        recommended-power 7600
+        recommended-power 1900
         xp 3000
         col 45600
-        raid-min-level 17
-        raid-min-size 3
-        phase 1 below-hp=1000 pattern="The Roots Wake" hp=3080
-        phase 2 below-hp=650 pattern="The Saplings Rise" hp=3080
-        phase 3 below-hp=300 pattern="The Heartwood Shows" hp=2640
+        raid-min-level 9
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The Roots Wake" hp=770
+        phase 2 below-hp=650 pattern="The Saplings Rise" hp=770
+        phase 3 below-hp=300 pattern="The Heartwood Shows" hp=660
     }
 }
 
@@ -185,7 +185,7 @@ battle {
     }
 
     equipment "nerius-the-evil-treant-limb" slot="jaws" natural=#true {
-        weapon family="slam" power=4 channel="blunt" penetration=300 hands=0
+        weapon family="slam" power=2 channel="blunt" penetration=300 hands=0
         modifier stat="accuracy" kind="flat" amount=-52
         grants "nerius-the-evil-treant-root-grasp"
         grants "nerius-the-evil-treant-vine-lash"
@@ -199,7 +199,7 @@ battle {
     }
 
     equipment "nerius-the-evil-treant-black-vine" slot="vines" natural=#true {
-        weapon family="lash" power=3 channel="slash" penetration=250 hands=0
+        weapon family="lash" power=1 channel="slash" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-49
     }
 
@@ -222,10 +222,10 @@ battle {
         attribute "experience" 20
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise" "rage"
-        scale "vitality" 9166
-        scale "blood" 6874
-        scale "shock" 4583
-        scale "poise" 4583
+        scale "vitality" 2291
+        scale "blood" 1718
+        scale "shock" 1145
+        scale "poise" 1145
         natural "nerius-the-evil-treant-limb"
         natural "nerius-the-evil-treant-black-vine"
         natural "nerius-the-evil-treant-hide"

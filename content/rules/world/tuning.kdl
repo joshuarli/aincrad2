@@ -2,10 +2,10 @@ pack "world"
 
 tuning {
     // Player progression: HP scaling uses integer points.
-    hp-base 200
-    hp-per-level 40
+    hp-base 400
+    hp-per-level 80
     // Experience points: level cost and discovery reward; encounter XP tables follow below.
-    xp-per-level 1000
+    xp-per-level 200
     discovery-xp 200
     // Someone who ran from a fight their party went on to win keeps half of what their
     // part in it earned.
@@ -19,8 +19,8 @@ tuning {
     travel-fatigue 40
     fatigue-penalty-at 700
     // Recovery and activity durations: fatigue points per hour; durations in simulation minutes.
-    rest-fatigue-per-hour 150
-    rest-full-hp-minutes 360
+    rest-fatigue-per-hour 450
+    rest-full-hp-minutes 120
     explore-minutes 120
     repair-minutes 20
     write-guide-minutes 60
@@ -28,8 +28,8 @@ tuning {
     max-episode-minutes 360
     // Crafting: NPC success multiplier in permille, fees in Col.
     npc-success-multiplier 600
-    npc-upgrade-fee 300
-    npc-repair-fee 120
+    npc-upgrade-fee 50
+    npc-repair-fee 20
     // What a smith is paid for making and fitting a part.
     prosthetic-fee 200
     player-repair-fee 20

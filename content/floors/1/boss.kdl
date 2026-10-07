@@ -18,15 +18,15 @@ world {
         location "Illfang's Chamber"
         sentinel "Ruin Kobold Sentinel"
         reward "Coat of Midnight"
-        recommended-power 1200
+        recommended-power 300
         xp 3000
         col 7200
         // What it asks of a raid: the least level worth bringing and the fewest who go in.
-        raid-min-level 8
-        raid-min-size 2
-        phase 1 below-hp=1000 pattern="Axe and Buckler" hp=1500
-        phase 2 below-hp=500 pattern="Sentinels" hp=750
-        phase 3 below-hp=250 pattern="Nodachi" hp=250
+        raid-min-level 3
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="Axe and Buckler" hp=375
+        phase 2 below-hp=500 pattern="Sentinels" hp=187
+        phase 3 below-hp=250 pattern="Nodachi" hp=62
     }
 }
 
@@ -240,21 +240,21 @@ battle {
     }
 
     equipment "lord-axe" slot="main-hand" integrity=240 encumbrance=12 {
-        weapon family="lord-axe" power=3 channel="slash" penetration=250 hands=1 block=7
+        weapon family="lord-axe" power=1 channel="slash" penetration=250 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=-20
     }
 
     equipment "lord-nodachi" slot="natural" natural=#true {
-        weapon family="nodachi" power=4 channel="slash" penetration=300 hands=0
+        weapon family="nodachi" power=2 channel="slash" penetration=300 hands=0
         modifier stat="accuracy" kind="flat" amount=-20
     }
 
     equipment "lord-talwar" slot="main-hand" integrity=200 encumbrance=10 {
-        weapon family="talwar" power=5 channel="slash" penetration=200 hands=1 block=5
+        weapon family="talwar" power=2 channel="slash" penetration=200 hands=1 block=5
     }
 
     equipment "lord-tail" slot="tail" natural=#true {
-        weapon family="lord-tail" power=2 channel="blunt" hands=0
+        weapon family="lord-tail" power=1 channel="blunt" hands=0
     }
 
     equipment "lord-mail" slot="torso" integrity=260 encumbrance=16 {
@@ -307,10 +307,10 @@ battle {
         gauges "blood" "stamina" "shock" "poise" "control" "rage"
         // Half again a man's height and several times his weight: it takes that much more to
         // bleed him out, to make him reel, to knock him off his feet or to hold him.
-        scale "vitality" 4000
-        scale "blood" 6000
-        scale "shock" 5000
-        scale "poise" 4000
+        scale "vitality" 1000
+        scale "blood" 1500
+        scale "shock" 1250
+        scale "poise" 1000
         scale "control" 4000
         source "lord"
         source "tail"

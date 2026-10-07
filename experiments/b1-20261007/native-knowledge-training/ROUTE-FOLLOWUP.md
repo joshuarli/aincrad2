@@ -115,3 +115,23 @@ already-raided, distrust and missing-own-call negatives. Social 42 passed and
 Cargo was released. An older test expectation was corrected because the
 approved remote-meeting contract now gives a reachable known meeting priority
 before caller contact. Evidence and logs are in `.work/navigation-muster-gap/`.
+
+## First formed company
+
+The recruit candidate formed one company in seed 1: raid 0, call 8449,
+players 351 and 682, leader 682, at Tolbana at minute 8338 (receipt 550584).
+The leader selected `scout-boss-room`, while the follower selected
+`continue-formed-raid`. They arrived together at locations 7, 8 and 9 at
+8368, 8398 and 8428. Player 351 then left the raid (receipt 558099); this
+receipt carries its plan reasons, not a nerve-break cause. With only player
+682 remaining, the raid dissolved under the authored minimum size of two.
+The leader subsequently completed a Spider Den search at minute 8548.
+
+The earliest demonstrated failure is that departure and size-triggered
+dissolution. The stored receipts do not identify which individual follower
+risk, recovery or competing-plan check caused departure. No source fix or
+Cargo run was undertaken from that uncertainty. The parent's next authored
+minimum size of one removes this exact dissolution threshold; whether the
+remaining caller proceeds to a fight requires the next actual run. This is
+not evidence of a passed clear. The one-company receipt chain is saved in
+`.work/navigation-muster-gap/formed.json`.

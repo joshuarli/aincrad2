@@ -97,3 +97,23 @@ Determinism, subjective knowledge, shared verbs, permanent injuries and boss
 admission remain intact. The candidate also repairs proven native planning gaps
 for lazy earning steps, instant actions during recovery, avoidance receipts and
 configured living reserves. The prior failed screen remains frozen.
+
+## Larger difficulty cut and parallel waves
+
+The owner rejected incremental pacing and authorized further broad cuts. The new
+combined candidate uses one fifth of the previous level XP cost (200), twice
+player base and per-level HP (400/80), three times fatigue recovery (450/hour),
+and full HP recovery in two hours. Wound mending takes one fifth of its earlier
+course; permanent wounds close in two days without restoring lost parts. Healer
+visit and staunch fees are ten Col; NPC repair/upgrade fees are twenty/fifty.
+
+All three built bosses admit one person at levels 3/6/9. Their world phase HP,
+recommended power and battle vitality/blood/shock/poise scales are quartered.
+All 46 hostile weapon definitions are halved again, with a minimum of one.
+The six main dungeon stairs on each of Floors 2 and 3 become visible through
+ordinary adjacent perception, matching the already visible first-floor route.
+These are shared authored difficulty and admission changes for every controller.
+
+Reliable clears now unblock feature waves by explicit owner decision. Detailed
+economy and role-distribution calibration continues alongside wave work, and its
+misses remain reported. Parallel Relationships implementation is authorized now.

@@ -18,14 +18,14 @@ world {
         location "Taurus Throne"
         sentinel "Lesser Taurus Striker"
         reward "Kingbreaker Axe"
-        recommended-power 6000
+        recommended-power 1500
         xp 3000
         col 36000
-        raid-min-level 13
-        raid-min-size 3
-        phase 1 below-hp=1000 pattern="The King's Measure" hp=2380
-        phase 2 below-hp=650 pattern="Guard of the Throne" hp=2380
-        phase 3 below-hp=300 pattern="Wrath of Taurus" hp=2040
+        raid-min-level 6
+        raid-min-size 1
+        phase 1 below-hp=1000 pattern="The King's Measure" hp=595
+        phase 2 below-hp=650 pattern="Guard of the Throne" hp=595
+        phase 3 below-hp=300 pattern="Wrath of Taurus" hp=510
     }
 }
 
@@ -190,7 +190,7 @@ battle {
     }
 
     equipment "asterius-the-taurus-king-axe" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="greataxe" power=4 channel="slash" penetration=350 hands=2 block=5
+        weapon family="greataxe" power=2 channel="slash" penetration=350 hands=2 block=5
         modifier stat="accuracy" kind="flat" amount=-50
         grants "asterius-the-taurus-king-axe-measure"
         grants "asterius-the-taurus-king-horn-jut"
@@ -204,7 +204,7 @@ battle {
     }
 
     equipment "asterius-the-taurus-king-horns" slot="jaws" natural=#true {
-        weapon family="horn" power=3 channel="pierce" penetration=250 hands=0
+        weapon family="horn" power=1 channel="pierce" penetration=250 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
@@ -217,10 +217,10 @@ battle {
         attribute "experience" 16
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise" "rage"
-        scale "vitality" 8854
-        scale "blood" 6640
-        scale "shock" 4427
-        scale "poise" 4427
+        scale "vitality" 2213
+        scale "blood" 1660
+        scale "shock" 1106
+        scale "poise" 1106
         natural "asterius-the-taurus-king-horns"
         carries "asterius-the-taurus-king-axe"
         carries "taurus-mail-sleeves"

@@ -51,7 +51,7 @@ battle {
     }
 
     equipment "hollow-warden-limb" slot="jaws" natural=#true {
-        weapon family="slam" power=5 channel="blunt" penetration=220 hands=0
+        weapon family="slam" power=2 channel="blunt" penetration=220 hands=0
         modifier stat="accuracy" kind="flat" amount=-51
         grants "hollow-warden-hollow-crush"
         grants "hollow-warden-root-drag"

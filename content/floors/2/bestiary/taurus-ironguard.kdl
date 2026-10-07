@@ -44,7 +44,7 @@ battle {
     }
 
     equipment "taurus-ironguard-hammer" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="hammer" power=5 channel="blunt" penetration=250 hands=1 block=6
+        weapon family="hammer" power=2 channel="blunt" penetration=250 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-50
         grants "taurus-ironguard-iron-sweep"
         grants "taurus-ironguard-stand-fast"

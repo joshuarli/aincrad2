@@ -9,8 +9,11 @@ stage no longer block progress. Resume canonical balance at 1,000 players, in th
 [stages below](#balance-tooling-and-canonical-calibration): the gate
 [markers](BALANCE-MARKERS.md) implemented first, then Floor 1 within 7 days,
 Floor 2 within 14 and Floor 3 within 30, confirmed over 180. Town of Beginnings
-retention and failure to reach the boss are its first two diagnoses. Then complete
-waves two and three and finish the ten-floor frontier. Fan out independent balance
+retention and failure to reach the boss are its first two diagnoses. The owner now
+prioritizes reliable clears to unblock waves two and three and authorizes parallel
+implementation, including Relationships before the earlier sequence would allow.
+Economy and role-distribution calibration continues alongside that work. Finish
+the ten-floor frontier after integration. Fan out independent balance
 experiments and compare their saved outcomes. Use focused verification while
 iterating; run `make ci` and clean its failures only after the balance target and
 waves two and three are complete.
@@ -96,9 +99,11 @@ before it.
 
 Three seeds smoke-test a change and judge nothing; eight paired seeds screen it; a
 stage gate is read on twenty (eighteen for 90%, fifteen for 75%), reported with its
-interval; B4 uses twenty fresh ones. A stage also needs its gate markers met in the
-median seed, none missed in more than a quarter of seeds, every watch-marker miss
-answered in its record, and no ablation finding open. The outcome gate alone passes nothing.
+interval; B4 uses twenty fresh ones. On 2026-10-07 the owner explicitly allowed
+reliable clears to unblock feature waves while economy and role-distribution
+calibration continues alongside them. The earlier median and seed-frequency
+marker requirements remain calibration targets, rather than wave prerequisites.
+Unobserved and missed markers remain reported honestly.
 
 **A sound clear** is one where the raid met the boss's authored asks, the front that
 remains the day after still meets the next boss's roster ask with people fit to fight,
@@ -200,7 +205,7 @@ where a run takes seconds.
    - **Renown** ([RENOWN.md](RENOWN.md), R0 and R1): deeds and fame; karma and luck.
    - **Guilds** ([GUILDS.md](GUILDS.md), G0): bands (implemented; integrated exercise follows the feature waves).
    - **Whimsy** ([WHIMSY.md](WHIMSY.md), W0): moments, being inspired, the journal.
-3. **Wave two**, after canonical balance above, where the campaigns start to read
+3. **Wave two**, now authorized to proceed in parallel with easier progression, where the campaigns start to read
    each other: Tempo T3 and T4
    (acting together; the telling in tempo), Nerve N3 and N4 (stress in the fight),
    Renown R2 and R3 (crime: theft, witnesses and bribery; then duels, killing and
@@ -212,7 +217,7 @@ where a run takes seconds.
    exclusive marriage between a man and a woman, consensual private intimacy,
    infidelity learned through evidence, separation, widowhood and remarriage.
    Marriage has at most one active spouse per person. This is planned here;
-   canonical balance and wave two come before its implementation.
+   the owner now authorizes its implementation in tandem with progression and the other waves.
 
 Native boundary hardening completed on 2026-10-07: active plans own their
 receipts, capacity reductions reconcile memory for living players and casualties,

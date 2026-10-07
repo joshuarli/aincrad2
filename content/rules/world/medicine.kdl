@@ -20,13 +20,12 @@ medicine "rules" {
     place "road" 0
     place "town" 2
     place "practice" 3
-    // How long a wound takes, in permille of its days, by how it is dressed: left open,
-    // then crude to fine. An open gash takes eight days and a half where a soundly
-    // dressed one takes six and a finely dressed one under five.
-    mends 1400 1250 1100 1000 900 800
-    // A stump, or any wound that will never mend, has closed over after ten days by
+    // How long a wound takes, in permille of its days, by how it is dressed:
+    // left open, then crude to fine. Dressing improves the accelerated healing course.
+    mends 280 250 220 200 180 160
+    // A stump, or any wound that will never mend, has closed over after two days by
     // the same measure, and cannot go bad after that.
-    close-days 10
+    close-days 2
     // The chance each day, in permille, that an open wound goes bad, by how it is
     // dressed, and how much that grows for every day it has stayed so. Left open: 6%
     // the first day and 4% more each day after. Crudely dressed: 3% and 1% more a day.
@@ -65,9 +64,9 @@ medicine "rules" {
     // under half an hour. When that runs out they die, unless someone has stopped it.
     bleeding-out "bleeding-out" minutes=180 floor=30 heavy=3
     // Every town and village has a healer, who dresses soundly, ends any infection, and
-    // is dear: sixty col to be seen, forty more to stop a bleed, and the stage's fee to
+    // charges ten col to be seen, ten more to stop a bleed, and the stage's fee to
     // end an infection.
-    town-healer quality=3 visit=60 staunch=40
+    town-healer quality=3 visit=10 staunch=10
     // A medic who keeps a practice charges seven tenths of that. Opening one asks for
     // the skill in a slot.
     practice share=700 level=1

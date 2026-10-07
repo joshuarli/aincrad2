@@ -83,7 +83,7 @@ battle {
     }
 
     equipment "wasp-stinger" slot="stinger" natural=#true {
-        weapon family="sting" power=3 channel="pierce" penetration=300 hands=0
+        weapon family="sting" power=1 channel="pierce" penetration=300 hands=0
         modifier stat="accuracy" kind="flat" amount=-51
     }
 

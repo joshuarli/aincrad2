@@ -1,7 +1,7 @@
 # Relationships: marriage, intimacy and fidelity
 
-Status: **planned for wave three**, at the owner's request on 2026-10-07.
-Canonical balance and wave two retain their place before implementation.
+Status: **implementation authorized in parallel**, at the owner's request on 2026-10-07.
+The owner prioritizes speed and accepts integration work when branches merge.
 This campaign extends existing relationships, commitments, households, beliefs
 and memories. It gives private choices consequences in an ordinary life.
 

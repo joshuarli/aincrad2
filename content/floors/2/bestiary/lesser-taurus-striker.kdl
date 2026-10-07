@@ -52,7 +52,7 @@ battle {
     }
 
     equipment "lesser-taurus-striker-hammer" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="hammer" power=4 channel="blunt" penetration=200 hands=1 block=6
+        weapon family="hammer" power=2 channel="blunt" penetration=200 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-50
         grants "lesser-taurus-striker-hammer-fall"
         grants "lesser-taurus-striker-shoulder-charge"

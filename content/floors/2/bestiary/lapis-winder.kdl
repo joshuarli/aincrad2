@@ -50,7 +50,7 @@ battle {
     }
 
     equipment "lapis-winder-fangs" slot="jaws" natural=#true {
-        weapon family="bite" power=4 channel="pierce" penetration=300 hands=0
+        weapon family="bite" power=2 channel="pierce" penetration=300 hands=0
         modifier stat="accuracy" kind="flat" amount=-45
         grants "lapis-winder-vein-coil"
         grants "lapis-winder-shaft-drop"

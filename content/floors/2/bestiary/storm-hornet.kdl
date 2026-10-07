@@ -48,7 +48,7 @@ battle {
     }
 
     equipment "storm-hornet-sting" slot="stinger" natural=#true {
-        weapon family="sting" power=4 channel="pierce" penetration=300 hands=0
+        weapon family="sting" power=2 channel="pierce" penetration=300 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "storm-hornet-sky-drop"
         grants "storm-hornet-feint-pass"
