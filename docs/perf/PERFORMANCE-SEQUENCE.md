@@ -136,3 +136,12 @@ takes 19.90 seconds native and 28.44 seconds for complete history, about
 3.3% and 2.8% less than the adjacent iteration build. Saved state and HTML
 remain identical. Its targeted rebuild takes 3 minutes 33 seconds; iteration
 remains the feedback default. The tenfold target is still unmet.
+
+[The compact intention, local stat cache and flat curve trial](compact-stats-trial-1000-30d-2026-10-07.json)
+was rejected. The adjacent control takes 20.69 seconds native and 29.24 seconds
+whole history; the combined prototype takes 20.91 seconds and repeats at
+20.78 seconds, with whole history 29.91 and 29.75 seconds. Its memory bound
+saves only 51 KB for 1,000 players. State, snapshots and HTML remain identical,
+but no measured gain justifies the extra allocation and cache. All prototype
+source changes were removed. Existing mind and step size documentation was
+corrected. The tenfold target remains unmet.
