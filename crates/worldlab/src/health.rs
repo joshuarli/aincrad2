@@ -67,7 +67,7 @@ fn ranks(world:&World)->Value {
         "share_initial":ratio(Some(living_ii.len() as i64),Some(initial),"fraction of initial players"),
         "share_survivors":ratio(Some(living_ii.len() as i64),Some(living),"fraction of living players"),
         "share_practitioners":ratio(Some(living_ii.len() as i64),Some(practitioners),"fraction of living players with positive proficiency"),
-        "target_initial_share_milli":20,"canonical_target_people":4})
+        "target_initial_share_milli":20,"target_people":mul_div(initial,20,1000),"canonical_target_people":20})
 }
 
 fn fishing(measured:&Metrics,minute:u32)->Value {
@@ -103,7 +103,7 @@ fn observe(saved:&SavedRun)->Result<Value> {
     let subsystem_delivery=subsystem_health::report(world,events)?;
     let anomaly_report=anomalies::report(world,events)?;
     let numbers:Vec<_>=saved.content.floors.iter().map(|floor|floor.number).collect();
-    let canonical_configuration=saved.meta.players==200&&numbers==[1,2,3]&&saved.meta.day_cap==180&&saved.meta.profile.is_none();
+    let canonical_configuration=saved.meta.players==1000&&numbers==[1,2,3]&&matches!(saved.meta.day_cap,7|14|30|180)&&saved.meta.profile.is_none();
     let mut previous=Some(0u32);
     let floors:Vec<_>=(1..=3).map(|number|{
         let stored=saved.floors.iter().find(|floor|floor.floor==number);
@@ -194,6 +194,7 @@ fn summarize(root:&Path,seeds:&[Value],requested_known:bool)->Report {
             (true,"historical first failed decision gate; present readiness, route milestones and cumulative refusals are separate observations"),
             (true,"continuous injury burden and full net income including opportunity costs"),
             (true,"overlay and authored-start provenance unavailable in saved run metadata"),
+            (true,"population, front, route, economy, cohesion and cost markers without readers remain unread; clear coverage does not establish a sound clear or balance acceptance"),
             (true,"fixed-day progression series: inspect saved weekly evidence with worldlab weekly")].into_iter().filter(|(missing,_)|*missing).map(|(_,reason)|reason.to_owned()).collect()}
 }
 
@@ -218,7 +219,7 @@ fn render(report:&Report)->String {
             out.push_str(&format!("    actor {}: {} (evidence and window in health.json)\n",candidate["player_id"],candidate["kind"].as_str().unwrap_or("unnamed review candidate")));
         }}
     }
-    out.push_str("F1 targets: median day 23–37; living II+ about 2% of initial players (4/200), V absent. Missing clear-time ranks stay unavailable.\nConfiguration, uncertainty, gate refusals, yield denominators and unsupported measurements: health.json.\n");out
+    out.push_str("Campaign targets (1000 players, three floors): F1 by day 7 (~90%); F2 by day 14 (~75%); F3 by day 30 (~90%); fresh-seed confirmation over 180 days.\nF1 clear ranks: distinct living II+ about 2% of initial players (20/1000); rank V effectively absent. Missing clear-time ranks stay unavailable.\nHealth markers without readers remain unread; clear coverage does not establish a sound clear or balance acceptance.\nConfiguration, uncertainty, gate refusals, yield denominators and unsupported measurements: health.json.\n");out
 }
 
 pub(super) fn show(root:&Path,json_output:bool)->Result<()> {
@@ -258,15 +259,51 @@ mod tests {
     }
 
     #[test]
+    fn rank_target_scales_with_initial_population_without_changing_the_canonical_target() {
+        let mut content=crate::test_support::content().clone();
+        for (population,target) in [(200,4),(1000,20),(125,2),(0,0)] {
+            content.population.count=population;
+            let world=World::new(&content,&a2_battle::BattlePack::default(),1);
+            let report=ranks(&world);
+            assert_eq!(report["target_initial_share_milli"],20);
+            assert_eq!(report["target_people"],target);
+            assert_eq!(report["canonical_target_people"],20);
+            assert_eq!(report["share_initial"]["denominator"],population);
+        }
+    }
+
+    #[test]
+    fn rendered_targets_describe_the_current_campaign_and_unread_markers() {
+        let report=summarize(Path::new("fixture"),&[],true);
+        let text=render(&report);
+        assert!(text.contains("F1 by day 7 (~90%); F2 by day 14 (~75%); F3 by day 30 (~90%)"));
+        assert!(text.contains("20/1000"));
+        assert!(text.contains("rank V effectively absent"));
+        assert!(text.contains("unread"));
+    }
+
+    #[test]
     fn an_uncleared_floor_has_no_clear_time_rank_observation() {
-        let content=crate::test_support::content().clone();let world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        let mut content=crate::test_support::content().clone();content.population.count=1000;let world=World::new(&content,&a2_battle::BattlePack::default(),1);
         let story=a2_story::StoryPack {world_fingerprint:content.fingerprint(),definition:a2_story::ProgramDef::default()};
-        let saved=SavedRun {root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:1,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),players:world.players.len() as u32,day_cap:180,end_reason:"running".into(),final_hash:String::new(),elapsed_micros:0,profile:None,floors:Vec::new()},
+        let mut saved=SavedRun {root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:1,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),players:world.players.len() as u32,day_cap:180,end_reason:"running".into(),final_hash:String::new(),elapsed_micros:0,profile:None,floors:Vec::new()},
             battle:(*world.battle).clone(),text:a2_battle_text::NarrationPack::default(),story_program:story.program().unwrap(),story,recognised:Default::default(),content,world,inputs:Vec::new(),floors:Vec::new(),decisions:Vec::new()};
         let report=observe(&saved).unwrap();
         assert_eq!(report["floors"][0]["clear_ranks"]["available"],false);
         assert_eq!(report["floors"][0]["clear_ranks"]["reason"],"no recorded floor clear");
         assert!(report["floors"][0]["clear_day"].is_null());assert_eq!(report["horizon_ranks"]["available"],true);
+        for cap in [7,14,30,180] {
+            saved.meta.day_cap=cap;
+            assert_eq!(observe(&saved).unwrap()["configuration"]["classification"],"canonical configuration; overlay and starting-condition provenance unavailable");
+        }
+        saved.meta.day_cap=60;
+        assert_eq!(observe(&saved).unwrap()["configuration"]["classification"],"noncanonical");
+        saved.meta.day_cap=180;saved.meta.players=200;
+        assert_eq!(observe(&saved).unwrap()["configuration"]["classification"],"noncanonical");
+        saved.meta.players=1000;saved.meta.profile=Some("exercise".into());
+        assert_eq!(observe(&saved).unwrap()["configuration"]["classification"],"noncanonical");
+        saved.meta.profile=None;saved.content.floors.retain(|floor|floor.number!=3);
+        assert_eq!(observe(&saved).unwrap()["configuration"]["classification"],"noncanonical");
     }
 
     #[test]

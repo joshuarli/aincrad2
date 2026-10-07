@@ -57,11 +57,13 @@ are unsuccessful clears. Missing or invalid runs make an evaluation incomplete a
 block acceptance; they cannot be quietly dropped to improve the result. Keep
 execution failures separate from valid runs that did not clear.
 
-Use ten seeds as an initial candidate screen. A result of 9/10 is an observation,
-not proof of an underlying 90% success rate. Increase the sample and report a
-completion-proportion interval and its method. Freeze the candidate before a
-separate confirmation seed set to limit selection on favorable seeds. Agree the
-required precision and acceptance rule before treating the result as certified.
+Three seeds smoke-test and judge nothing; eight paired seeds screen a candidate.
+Read a stage gate on twenty seeds (eighteen clears for 90%, fifteen for 75%) and
+report a completion-proportion interval and its method alongside the health
+markers and sound-clear evidence. These observed proportions do not certify the
+underlying reliability. Freeze the candidate before confirmation on twenty fresh
+seeds over 180 days, retaining the day-30 Floor 3 gate, to limit selection on
+favorable seeds.
 
 Pair content candidates on the same seeds, population, horizon and starting
 conditions. Report per-floor completion probability by day, clear-time quantiles

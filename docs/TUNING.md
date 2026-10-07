@@ -36,12 +36,14 @@ campaign. Definitions and unresolved guardrails are in the
 
 ```sh
 cargo build --profile iteration -p a2-worldlab
-target/iteration/worldlab batch --players 1000 --floors 3 --seeds 1,2,42 --day-cap 30 -o batches/tuning-probe
+target/iteration/worldlab batch --players 1000 --floors 3 --seeds 1,2,42 --day-cap 7 -o batches/tuning-probe
 ```
 
-Three seeds at 60 days provide quick diagnosis. For a candidate, repeat a fixed,
-larger seed set at the canonical 180-day horizon; ten seeds are an initial screen,
-and 9/10 clears alone does not establish the underlying 90% reliability.
+Three seeds at the current stage's cap smoke-test a change and judge nothing.
+Screen candidates on eight paired seeds, then read each stage gate on twenty
+seeds with its uncertainty interval and health markers. Raise the cap from 7 to
+14 to 30 only after the earlier stage passes. Confirm the frozen candidate on
+twenty fresh seeds at 180 days, retaining the day-30 clear gate.
 Use fresh output directories. Freeze the binary, content, starting conditions,
 seeds and run options throughout each content comparison. Preserve identities and
 artifacts; compare a mechanics fix using its archived baseline and corrected binaries.
@@ -115,7 +117,8 @@ Clear-day comparisons omit seeds without a clear on either side; always show the
 failed clears beside them. An ablation changes a whole subsystem, so follow a useful
 result with a focused experiment and test combinations separately.
 
-Freeze a selected candidate and evaluate it at 1,000 players, three floors and 180 days.
+After the 7-, 14- and 30-day stages pass, freeze a selected candidate and evaluate
+it on twenty fresh seeds at 1,000 players, three floors and 180 days.
 Check repeatability, invariants and the balance guardrails with focused checks.
 Defer `make ci` until this balance target and roadmap waves two and three are
 complete; then run it and clean its failures. Retain emergence and biography checks

@@ -33,6 +33,21 @@ Dead players' retained proficiency is labeled as measured at death. Actor IDs in
 rank lists lead into `player`, `bio` and `trace`. Current readiness and cumulative
 refusal counts do not reconstruct the first historical failure.
 
+The current campaign configuration is 1,000 initial players, floors 1–3 and day
+caps 7, 14, 30 or 180 without an exercise profile. Reports label other populations,
+scopes, caps and profiles noncanonical; saved metadata cannot establish overlay
+or authored-start provenance. Targets are Floor 1 by day 7 in about 90% of seeds,
+Floor 2 by day 14 in about 75%, and Floor 3 by day 30 in about 90%, with 180-day
+confirmation on fresh seeds. At the Floor 1 clear, about 2% of initial players
+should be distinct living rank II-or-above qualifiers (roughly 20 of 1,000), with
+rank V effectively absent. Rank reports retain `target_initial_share_milli: 20`
+and `canonical_target_people: 20`; `target_people` scales the 2% reference to the
+saved initial population, rounded down for a fractional person. This reference
+does not set an acceptance tolerance or make a diagnostic population canonical.
+Clear coverage and target labels alone do not establish a sound clear or marker
+acceptance. Population, front, route, economy, cohesion and cost markers without
+a reader remain unread. See [the balance contract](TUNING-DESIGN.md#1-balance-contract).
+
 New `run`, `world`, batch and matrix artifacts contain `tuning.bin`, a passive
 event stream with a separate format version, checked frames and a final record
 bound to the run's code, pack identities, seed and outcome hash. It captures all
