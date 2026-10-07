@@ -31,7 +31,7 @@ impl World {
         let teaches=self.content.book(kind).expect("a book that can be followed is in the book table").teaches.clone();
         let mut learned=0i32;
         for &recipe in &teaches {if self.learn_recipe(id,recipe) {learned+=1;}}
-        let confidence=Permille::new(i32::from(self.content.tuning.confidence_tell));
+        let confidence=Permille::new(i32::from(self.content.tuning.confidence_tell)+i32::from(self.guild_work_effect(id,a2_protocol::GuildWork::Library).max(0)));
         let keys:Vec<ItemKindId>=teaches.iter().flat_map(|recipe|self.content.recipes[recipe.index()].keys.iter().map(|(key,_)|*key)).collect();
         for key in keys {self.learn_key_source(id,key,Source::Book(item),confidence);}
         if learned>0 {self.record(Receipt::BookRead {reader:id,book:item,lessons_learned:learned},self.players[id.index()].body.location);}
@@ -79,7 +79,7 @@ impl World {
     pub(crate) fn lesson_proposal(&mut self,teacher:PlayerId,pupil:PlayerId,recipe:RecipeId,fee:u32,at:LocationId,window:&Window)->Result<(),Failure> {
         // What the pupil knows and could follow is theirs to weigh: it is not the teacher's to know before asking.
         if recipe.index()>=self.content.recipes.len()||!self.knows_recipe(teacher,recipe) {return Err(Failure::InvalidParams);}
-        if fee>i32::MAX as u32||window.end.0.saturating_sub(window.start.0)<u32::from(self.content.materials_rules.lesson_minutes) {return Err(Failure::InvalidParams);}
+        if fee>i32::MAX as u32||window.end.0.saturating_sub(window.start.0)<self.guild_lesson_minutes(pupil) {return Err(Failure::InvalidParams);}
         let duty=|who,duty|Obligation {who,duty,status:OStatus::Pending};
         let obligations=vec![duty(teacher,Duty::BePresent),duty(pupil,Duty::BePresent),duty(pupil,Duty::Pay(fee))];
         self.commit_proposal(teacher,pupil,Proposal::Lesson {recipe,fee,at,window:window.clone()},(window.clone(),Some(at),obligations),None)
@@ -88,7 +88,7 @@ impl World {
         let commitment=self.standing.commitments[id.index()].clone();
         let Proposal::Lesson {recipe,fee,..}=commitment.proposal else {unreachable!("only a lesson is settled as one");};
         let (teacher,pupil)=(commitment.created_by,commitment.recipient);
-        if self.time<commitment.window.start.plus_minutes(u32::from(self.content.materials_rules.lesson_minutes)) {return;}
+        if self.time<commitment.window.start.plus_minutes(self.guild_lesson_minutes(pupil)) {return;}
         // Both came. What is left is the pupil's to pay, unless there is no longer anything to teach.
         self.terminal_obligation(id,0,OStatus::Met);self.terminal_obligation(id,1,OStatus::Met);
         if self.lesson_possible(teacher,pupil,recipe).is_err() {self.terminal_obligation(id,2,OStatus::Void);return;}

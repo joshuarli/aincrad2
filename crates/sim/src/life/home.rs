@@ -262,6 +262,7 @@ impl World {
     /// lets its kitchen for a fee; nothing else in the world is a public station yet.
     pub fn station(&self,player:PlayerId,station:Station)->Option<StationAccess> {
         let person=&self.players[player.index()];let location=person.body.location;
+        if let Some(access)=self.guild_station(player,station) {return Some(access);}
         if let Some(dwelling)=person.home.dwelling {
             let def=&self.content.dwellings[dwelling.index()];
             if def.location==location&&def.features.iter().any(|feature|feature.station()==Some(station)) {return Some(StationAccess {fee:0,shift:self.content.household.station_shift});}
@@ -309,7 +310,7 @@ impl World {
         other+food.saturating_sub(kept(DwellingFeature::Larder))+drink.saturating_sub(kept(DwellingFeature::Cellar))
     }
     /// How comfortable someone's home is, 0 for someone without one.
-    pub fn home_comfort(&self,player:PlayerId)->u8 {self.players[player.index()].home.dwelling.map_or(0,|dwelling|self.dwelling_comfort(dwelling))}
+    pub fn home_comfort(&self,player:PlayerId)->u8 {self.players[player.index()].home.dwelling.map_or(0,|dwelling|self.dwelling_comfort(dwelling)).max(u8::try_from(self.guild_work_effect(player,a2_protocol::GuildWork::Dormitory).max(0)).expect("dormitory comfort fits"))}
     /// The comfort a person needs of a bed to sleep well in it.
     pub fn comfort_need(&self,player:PlayerId)->i32 {self.stat(player,Stat::ComfortNeed,i32::from(self.content.household.comfort_need))}
     /// The rung of the pack's scale of home comfort a place stands on, where the pack has one.
@@ -328,6 +329,7 @@ impl World {
     /// one the inn always had.
     pub(crate) fn bed_for(&self,player:&Player)->(Bed,u32) {
         let location=player.body.location;
+        if self.guild_work_effect(player.id,a2_protocol::GuildWork::Dormitory)>0 {return (Bed::Home,0);}
         if player.home.dwelling.is_some_and(|dwelling|self.dwelling_place(dwelling)==location) {return (Bed::Home,0);}
         let price=u32::from(self.content.locations[location.index()].inn_price);
         let covered=player.last_inn.is_some_and(|paid|night_of(paid)==night_of(self.time));
