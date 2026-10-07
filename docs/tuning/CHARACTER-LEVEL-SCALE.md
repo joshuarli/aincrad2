@@ -43,3 +43,19 @@ Forty-six authored battle scenarios were swept over seeds 1–20 without command
 The batch reports invariant, replay and duplicate-world hash checks passing in all three worlds. Its chronicle budget fails at up to 3,139 bytes per player-day against 2,048. The sampled owned-state bound passes at 226,484 bytes per player; release speed, external-input replay and the complete project gate remain unverified. No wide build, formatter, release build or push was run.
 
 Raw worlds, sweeps, checkpoint rows, health and chronology stay under `.work/level-scale/`.
+
+## Native purpose repair prefix
+
+A second, narrow smoke uses the same content fingerprint and curve, with the native raid-purpose review repair added. Direct saved worlds run seeds 1, 2 and 42 to day 30; the full batch evaluation is not repeated.
+
+| Seed | Earlier unlocked floors | Repaired unlocked floors | Earlier living mean | Repaired living mean | Earlier / repaired P90 | Earlier / repaired maximum |
+|---|---|---|---|---|---|---|
+| 1 | 2 | 2 | 2.179 | 2.183 | 4 / 4 | 6 / 6 |
+| 2 | 2 | 2 | 2.183 | 2.207 | 4 / 4 | 6 / 6 |
+| 42 | 2 | 3 | 2.276 | 2.288 | 4 / 4 | 5 / 6 |
+
+All three repaired worlds complete 30 days and retain median level 2. Illfang falls on days 5, 8 and 6; Bullbous on days 17, 17 and 15. Asterius remains uncleared at day 30 in seeds 1 and 2, and falls on day 30 in seed 42, compared with day 58 in the earlier world. This verifies the combined repair without a new XP tuning change; it does not establish later clear windows.
+
+The earlier 60-day health projection identifies navigation and mustering separately from levels. Seeds 1 and 2 have 50 and 32 level-qualified third-floor residents, and 20 and 17 ready people pursuing the clear, but no Nerius raid calls. Their call-candidate evaluations refuse an unknown room 1,876 and 2,409 times, with no currently route-ready people. Seed 42 is still at Nephila: 26 level-qualified residents, 9 ready clear seekers, three raid calls and two currently route-ready people; attendance on the last call is the first unmet step. These are present-state readiness and cumulative refusal counts, not proof of a unique historical cause.
+
+The repaired prefix produces no simulation or invariant error. Further calibration stops here; integrated campaign behavior and later frontier pacing remain for the integration run. Prefix worlds and extracted checkpoint rows remain under `.work/level-scale/nav30/`.
