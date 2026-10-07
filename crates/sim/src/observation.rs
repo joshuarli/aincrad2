@@ -276,9 +276,8 @@ impl World {
         self.storylet_cooldowns.get(&(offer.storylet,cast)).is_none_or(|until|*until<=self.time)
     }
     pub(crate) fn offer_opportunities(&self,view:&Observation)->Vec<Opportunity> {
-        crate::storylet::offers(view,&self.content,self.seed).into_iter().filter(|offer|self.offer_available(offer)).collect()
+        self.offer_opportunities_view(&crate::view::AgentView::from_observation(view))
     }
-    #[cfg(test)]
     pub(crate) fn offer_opportunities_view(&self,view:&crate::view::AgentView<'_>)->Vec<Opportunity> {
         crate::storylet::offers_view(view,&self.content,self.seed).into_iter().filter(|offer|self.offer_available(offer)).collect()
     }

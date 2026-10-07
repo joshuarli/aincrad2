@@ -114,3 +114,11 @@ the trial all-present control takes 25.05 seconds and local luck audience
 fidelity change and pack contract change. The outcome-copy prototype also
 has no demonstrated gain and was removed. World pack format remains 41.
 The tenfold target remains unmet.
+
+[Borrowed resolver evidence and recipe scratch](borrowed-resolver-1000-30d-2026-10-07.json)
+reduce adjacent native time from 22.25 to 21.68 seconds, with a fresh candidate
+repeat at 21.49 seconds (approximately 7.2× against the frozen original).
+Whole-history time is 30.35 seconds and repeats at 30.12 seconds. These are
+small measured gains, about 2.6–3.4% native, with every causal file, snapshot
+and complete HTML byte identical. No contract or per-agent state changes.
+The tenfold target remains unmet.

@@ -102,9 +102,11 @@ pub const MAX_BATCHES:usize=4;
 /// for it. The main line is filled from the best there is and every other from the
 /// worst, so a fine thing is spent where it shows. An ingredient carried as it was
 /// bought has no grade of its own and counts as a plain one; a key is always carried.
+/// Borrow the pantry until a selection consumes it: candidate checks often fail
+/// or spend only carried stacks, without needing a private pantry copy.
 #[allow(clippy::type_complexity)]
 pub fn ingredients_from(content:&a2_content::Content,held:&[Graded],carried:&dyn Fn(ItemKindId)->u16,recipe:&RecipeDef)->Result<(Vec<Graded>,Vec<(ItemKindId,u16)>,Option<u8>),Failure> {
-    let mut pantry=held.to_vec();
+    let mut pantry=std::borrow::Cow::Borrowed(held);
     let (mut taken,mut stacks,mut main)=(Vec::<Graded>::new(),Vec::<(ItemKindId,u16)>::new(),None);
     let pledged=|stacks:&[(ItemKindId,u16)],kind:ItemKindId|stacks.iter().filter(|(held,_)|*held==kind).map(|(_,count)|*count).sum::<u16>();
     for (line,&(need,qty)) in recipe.ingredients.iter().enumerate() {
@@ -114,9 +116,10 @@ pub fn ingredients_from(content:&a2_content::Content,held:&[Graded],carried:&dyn
         }
         let fits=|kind:ItemKindId|match need {IngredientNeed::Item(asked)=>kind==asked,IngredientNeed::AnyOf(group)=>content.food_group(kind)==Some(group)};
         // What is carried of the kinds this line takes, lowest kind first.
-        let loose:Vec<ItemKindId>=match need {
-            IngredientNeed::Item(kind)=>vec![kind],
-            IngredientNeed::AnyOf(group)=>content.ingredients.iter().filter(|def|def.group==group).map(|def|def.item).collect(),
+        let grouped:Vec<ItemKindId>;
+        let loose:&[ItemKindId]=match &need {
+            IngredientNeed::Item(kind)=>std::slice::from_ref(kind),
+            IngredientNeed::AnyOf(group)=>{grouped=content.ingredients.iter().filter(|def|def.group==*group).map(|def|def.item).collect();&grouped},
         };
         let mut left=qty;
         while left>0 {
@@ -129,7 +132,7 @@ pub fn ingredients_from(content:&a2_content::Content,held:&[Graded],carried:&dyn
             if line==0 {main=Some(main.map_or(grade,|worst:u8|worst.min(grade)));}
             match at {
                 Some(at)=>{
-                    pantry[at].qty-=take;
+                    pantry.to_mut()[at].qty-=take;
                     match taken.iter_mut().find(|held|(held.kind,held.grade)==(kind,grade)) {Some(held)=>held.qty+=take,None=>taken.push(Graded {kind,grade,qty:take})}
                 }
                 None=>stacks.push((kind,take)),
@@ -137,6 +140,64 @@ pub fn ingredients_from(content:&a2_content::Content,held:&[Graded],carried:&dyn
         }
     }
     Ok((taken,stacks,main))
+}
+
+#[cfg(test)]
+mod ingredient_tests {
+    use super::*;
+    use a2_content::{FoodGroup,IngredientDef,ItemKindDef,ItemRarity,Made,Origin};
+
+    fn content()->Content {
+        let mut content=Content::empty("ingredients");
+        for raw in 0..4 {
+            let id=ItemKindId(raw);
+            content.items.push(ItemKindDef {id,name:format!("ingredient-{raw}"),kind:if raw==2 {ItemKind::Key}else{ItemKind::Ingredient},rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None});
+            if raw!=2 {content.ingredients.push(IngredientDef {item:id,group:FoodGroup::Greens,from:Origin::Shop(None),raw_risk:None,describe:String::new()});}
+        }
+        content
+    }
+    fn recipe(ingredients:Vec<(IngredientNeed,u16)>)->RecipeDef {
+        RecipeDef {id:RecipeId(0),name:"dish".into(),craft:SkillId(0),station:a2_base::Station::Kitchen,tier:ItemRarity::Common,makes:Made::Item(ItemKindId(3)),quantity:1,difficulty:0,minutes:60,fuel:Vec::new(),parts:Vec::new(),keys:Vec::new(),ingredients,servings:None,batch_days:0,ages:false,needs_cask:false}
+    }
+    fn graded(kind:u16,grade:u8,qty:u16)->Graded {Graded {kind:ItemKindId(kind),grade,qty}}
+
+    #[test]
+    fn main_uses_best_grades_then_other_lines_use_worst_with_pantry_and_kind_ties() {
+        let content=content();
+        let held=vec![graded(0,1,1),graded(0,5,1),graded(1,PLAIN,1),graded(1,5,1)];let original=held.clone();
+        let recipe=recipe(vec![(IngredientNeed::AnyOf(FoodGroup::Greens),2),(IngredientNeed::AnyOf(FoodGroup::Greens),2)]);
+        assert_eq!(ingredients_from(&content,&held,&|kind|u16::from(kind==ItemKindId(0)),&recipe),Ok((vec![graded(0,5,1),graded(1,5,1),graded(0,1,1),graded(1,PLAIN,1)],Vec::new(),Some(5))));
+        assert_eq!(held,original);
+    }
+
+    #[test]
+    fn carried_only_lines_share_pledged_stock_without_using_an_unrelated_pantry() {
+        let content=content();let held=vec![graded(1,4,7)];let original=held.clone();
+        let recipe=recipe(vec![(IngredientNeed::Item(ItemKindId(0)),2),(IngredientNeed::Item(ItemKindId(0)),3)]);
+        assert_eq!(ingredients_from(&content,&held,&|kind|if kind==ItemKindId(0) {5}else{0},&recipe),Ok((Vec::new(),vec![(ItemKindId(0),2),(ItemKindId(0),3)],Some(PLAIN))));
+        assert_eq!(ingredients_from(&content,&held,&|kind|if kind==ItemKindId(0) {4}else{0},&recipe),Err(Failure::MissingItems));
+        assert_eq!(held,original);
+    }
+
+    #[test]
+    fn missing_later_line_preserves_the_callers_pantry_after_a_graded_take() {
+        let content=content();let held=vec![graded(0,4,1),graded(3,2,3)];let original=held.clone();
+        let recipe=recipe(vec![(IngredientNeed::Item(ItemKindId(0)),1),(IngredientNeed::Item(ItemKindId(1)),2)]);
+        assert_eq!(ingredients_from(&content,&held,&|_|0,&recipe),Err(Failure::MissingItems));
+        assert_eq!(held,original);
+    }
+
+    #[test]
+    fn key_pledges_check_overflow_and_keys_are_always_carried() {
+        let content=content();let held=vec![graded(2,5,1)];let original=held.clone();
+        let mut recipe=recipe(vec![(IngredientNeed::Item(ItemKindId(2)),u16::MAX),(IngredientNeed::Item(ItemKindId(2)),1)]);
+        assert_eq!(ingredients_from(&content,&held,&|_|u16::MAX,&recipe),Err(Failure::InvalidParams));
+        recipe.ingredients[1].1=0;
+        assert_eq!(ingredients_from(&content,&held,&|_|u16::MAX,&recipe),Ok((Vec::new(),vec![(ItemKindId(2),u16::MAX),(ItemKindId(2),0)],None)));
+        recipe.ingredients=vec![(IngredientNeed::Item(ItemKindId(2)),1)];
+        assert_eq!(ingredients_from(&content,&held,&|_|0,&recipe),Err(Failure::MissingItems));
+        assert_eq!(held,original);
+    }
 }
 
 /// Structural bounds on what one dwelling keeps: the lots in its store, the takings its

@@ -401,7 +401,11 @@ impl World {
         let msg=self.standing.messages.get(message.index()).ok_or(Failure::TargetUnavailable)?.clone();
         if msg.to!=player||msg.read||accept&&!self.players[msg.from.index()].is_alive() {return Err(Failure::TargetUnavailable);}
         let c=self.standing.commitments[msg.commitment.index()].clone();
-        let (proposal_reasons,refusal_causes)=crate::agent::reply_evidence(&self.observe(player),&self.content,message);
+        let (proposal_reasons,refusal_causes)={
+            let mut view=self.observe_view_minding(player,self.players[player.index()].mind.status());
+            if view.me.alive&&view.run_end.is_none() {view.set_opportunities(self.offer_opportunities_view(&view));}
+            crate::agent::reply_evidence_view(&view,&self.content,message)
+        };
         if matches!(c.proposal,Proposal::RaidSignup {..})&&c.phase==CPhase::Open {
             if self.time>=c.window.start {return Err(Failure::TargetUnavailable);}
             if !accept {let Proposal::RaidSignup {boss}=c.proposal else {unreachable!()};self.tallies.note(crate::instrumentation::Stage::CommitmentAccepted,Some(boss),Err(crate::instrumentation::Reason::Refused));}
