@@ -19,7 +19,7 @@ existing sourced deed beliefs.
 
 Compiler cache disabled (`RUSTC_WRAPPER=''`), isolated target and two build jobs:
 
-- Simulation relationship tests: **13 passed**, covering adult eligibility,
+- Simulation relationship tests: **14 passed**, covering adult eligibility,
   explicit fresh consent, same-minute acceptance races, withdrawal and emotional
   interruption, private knowledge and journals, false versus true allegations,
   care/ownership/history/snapshot, death, run-end bonds, native/external parity,
@@ -41,13 +41,38 @@ counted by the memory audit.
 
 ## Autonomous acceptance
 
-Autonomous run evidence is separate from resolver tests. An initial 100-player,
-30-day seed-1 run produced 20 dates, two marriages and two intimate episodes;
-seed 2 also reached the cap. The initial seed-42 and a subsequent exercise run
-found overdue activity before the reviewed reservation/party/raid settlement
-fixes. Those findings are retained in the working logs. The three-seed 180-day
-exercise must be rerun on the corrected integrated source before campaign
-acceptance is claimed. Full CI follows the integrated balance and feature waves.
+Autonomous run evidence is separate from resolver tests. The corrected core
+completed three 100-player, 180-day exercise worlds without invariant failures:
+
+| Counter | Seed 1 | Seed 2 | Seed 42 |
+|---|---:|---:|---:|
+| Dates | 73 | 101 | 63 |
+| Marriages | 16 | 23 | 13 |
+| Intimate episodes | 400 | 391 | 358 |
+| Fidelity breaches | 178 | 352 | 170 |
+| Discoveries | 59 | 439 | 200 |
+| Accusations | 9 | 24 | 2 |
+| False accusations | 5 | 23 | 2 |
+| Reconciliations | 6 | 8 | 2 |
+| Care | 31 | 141 | 47 |
+| Separations | 1 | 0 | 0 |
+| Widowhood | 0 | 0 | 0 |
+| Remarriages | 1 | 0 | 0 |
+
+Simulation times were 38.5, 38.2 and 38.8 seconds. Only seed 1 had a death,
+and the deceased was unmarried, so widowhood had no opportunity. Separation
+occurred in one seed; its ordinary two-seed gate remains unmet in this small
+cohort. The integrated campaign exercise, with the other providers and the
+canonical population, remains required for acceptance. Earlier overdue-activity
+probes preceded the reviewed availability fixes and are retained in working logs.
+
+Two independent 100-player, 30-day seed-42 exercise processes agreed on hash
+`4b12c367f901aeba789db1d6fc791e31d07b94e39d3426c37145fab932087f00`.
+These autonomous measurements precede a subsequent focused observer correction:
+a traveler retains their origin in body state until arrival, but has already
+departed and cannot witness a public date there. That failing regression and the
+full 14-test simulation relationship suite pass after the correction. Full CI
+follows the integrated balance and feature waves.
 
 The exercise profile eases affinity, familiarity, courtship cost and willingness;
 it retains adult identity, fresh acceptance, exclusive marriage and sourced

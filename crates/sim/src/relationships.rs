@@ -187,7 +187,7 @@ impl World {
         for (accused,lover) in [(pair[0],pair[1]),(pair[1],pair[0])] {
             let Some(spouse)=self.spouse(accused).filter(|spouse|*spouse!=lover) else {continue;};
             let location=self.players[accused.index()].body.location;
-            let observers:Vec<_>=self.players.iter().filter(|person|person.is_alive()&&!pair.contains(&person.id)&&person.body.location==location&&(person.id==spouse||person.relations.iter().any(|tie|tie.to==spouse&&tie.friend))).map(|person|person.id).collect();
+            let observers:Vec<_>=self.players.iter().filter(|person|person.is_alive()&&!pair.contains(&person.id)&&person.body.location==location&&!person.activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Travel {..}))&&(person.id==spouse||person.relations.iter().any(|tie|tie.to==spouse&&tie.friend))).map(|person|person.id).collect();
             for observer in observers {self.keep_affair(observer,AffairBelief {accused,lover,claim:true,confidence:Permille::new(i32::from(self.content.relationships.accusation_confidence)),source:AffairSource::Observation {event},learned:self.time,confronted:false,answered:false,forgiven:false,disclosed:false});}
         }
     }
@@ -394,6 +394,12 @@ mod tests {
         }
         let mut world=fixture();world.join_party(PlayerId(3),C).unwrap();world.apply(PlayerId(3),Turn {acts:Vec::new(),action:Action::Wait {minutes:60}});world.join_party(PlayerId(3),B).unwrap();
         assert_eq!(world.propose(A,B,proposal(&world,0),None),Err(Failure::TargetUnavailable));
+    }
+    #[test]
+    fn a_spouse_who_has_departed_cannot_observe_a_public_date() {
+        let mut world=fixture();marry(&mut world,A,B);std::sync::Arc::make_mut(&mut world.content).edges[0].minutes=60;
+        assert_eq!(world.apply(B,Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}}).action_failure,None);
+        episode(&mut world,A,C,0);assert!(world.players[B.index()].romance.evidence.is_empty());
     }
     #[test]
     fn shared_verbs_have_identical_native_and_external_rules() {
