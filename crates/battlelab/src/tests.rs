@@ -1421,8 +1421,10 @@ fn company_scripts(pack: &a2_battle::BattlePack, mut state: a2_battle::state::St
         state.queue.push(std::cmp::Reverse(Occ {tick,phase:OccPhase::Script,source:0,seq:state.seq,what:What::Script(step)}));state.seq+=1;
     }
     let mut battle=a2_battle::Battle::restore(pack,&postcard::to_allocvec(&state).unwrap());
-    assert!(matches!(battle.advance(),a2_battle::Step::Done(_)),"scripts need no controller choices");
-    battle.state().clone()
+    let a2_battle::Step::Done(outcome)=battle.advance() else {panic!("scripts need no controller choices");};
+    let mut state=battle.state().clone();
+    state.log=outcome.log;state.trace=outcome.trace.expect("the fixture records full detail");
+    state
 }
 
 #[test]
@@ -1468,11 +1470,16 @@ fn tempo_company_voices_rescues_abandonment_and_phase_expectations_gain_no_suppo
     let pack=company_rules();let morale=pack.core.morale.unwrap();let momentum=pack.core.momentum.unwrap();let lab=lab();
     for (name,wanted) in [("rally",Deed::Rallied),("stabilize",Deed::Rescued)] {
         let mut state=company_first_blood(&pack,2,false, |_|{});
-        if wanted==Deed::Rescued {state.actors[2].life=LifeState::Downed;state.actors[2].gauges[pack.core.vitality.index()].cur=0;}
+        if wanted==Deed::Rescued {
+            state.actors[2].life=LifeState::Downed;state.actors[2].gauges[pack.core.vitality.index()].cur=0;
+            state.actors[2].statuses.push(a2_battle::state::StatusState {status:pack.core.downed.unwrap(),stacks:1,until:0,by:None,next_tick:0,uid:state.next_uid,held:true});state.next_uid+=1;
+        }
         let mut battle=Battle::restore(&pack,&postcard::to_allocvec(&state).unwrap());
         let Step::Need(request)=battle.advance() else {panic!("the doer can help a companion");};assert_eq!(request.actor,ActorId(0));
-        let ability=ability(&lab,name);assert!(request.view.legal.iter().any(|choice|choice.ability==ability&&choice.target==Some(ActorId(2))));
-        battle.submit(ActorId(0),a2_battle::ActionIntent {ability,targets:a2_battle::TargetSpec::Actors(vec![ActorId(2)]),aim:None,stance:None}).unwrap();
+        let ability=ability(&lab,name);let target=if wanted==Deed::Rallied {None} else {Some(ActorId(2))};
+        assert!(request.view.legal.iter().any(|choice|choice.ability==ability&&choice.target==target));
+        let targets=target.map_or(a2_battle::TargetSpec::SelfOnly,|actor|a2_battle::TargetSpec::Actors(vec![actor]));
+        battle.submit(ActorId(0),a2_battle::ActionIntent {ability,targets,aim:None,stance:None}).unwrap();
         let _=battle.advance();
         let deed=battle.log().events.iter().find(|event|matches!(event.kind,EventKind::Deed {kind,..} if kind==wanted)).expect("the action produces its existing deed").id;
         let state=battle.state();
@@ -1481,6 +1488,8 @@ fn tempo_company_voices_rescues_abandonment_and_phase_expectations_gain_no_suppo
         else {assert!(state.trace.records.iter().any(|record|matches!(record.detail,a2_battle::Detail::Nerve {deed:Deed::Rescued,company_scale:1000,..})));}
     }
     let mut state=company_first_blood(&pack,2,false, |_|{});state.actors[2].life=LifeState::Downed;
+    // Leave from outside melee so this fixture observes abandonment without a pursuit roll.
+    for actor in &mut state.actors {actor.engaged.clear();}
     let abandoned=company_scripts(&pack,state,vec![ScriptAction::Effect(ActorId(0),Effect::Leave(Leave::Flee))]);
     let deed=abandoned.log.events.iter().find(|event|matches!(event.kind,EventKind::Deed {kind:Deed::Abandoned,..})).unwrap().id;
     assert_eq!(company_gauge(&abandoned,ActorId(3),momentum,deed),None);
