@@ -34,6 +34,7 @@ impl World {
         if counts.is_empty() {counts.resize(self.content.deeds.len(),0);}
         counts[deed.index()]=counts[deed.index()].checked_add(1).expect("deeds fit");let value=i32::try_from(counts[deed.index()]).expect("deeds fit");
         for &witness in witnesses {self.learn_with_causes(witness,Belief {key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}
+        self.witness_guild_deed_to(event,person,deed,1,witnesses);
     }
     fn crime_evidence(&self,id:PlayerId,key:FactKey)->Vec<Reason> {
         self.chronicle.iter().rev().find(|event|event.fact==Some(key)&&event.actors.first()==Some(&id)&&self.content.chronicle_kinds[event.kind.index()].name=="fact-learned").map(|event|vec![cause(event.id)]).unwrap_or_default()
