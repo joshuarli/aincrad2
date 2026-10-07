@@ -952,3 +952,11 @@ easing. A retained `Detail` is 80 B (24 B added for nerve stages), with 12 B per
 stage, bounded by the authored expedition log limit. The recent nerve ring is
 for live inspection; retained chronicle source events reconstruct the report's
 complete course without retaining another per-person timeline in world state.
+
+Native hearsay reads select a subject's contiguous deed range from the holder's
+sorted belief keys before adapting them to the shared name reducer. Gossip
+retains its frozen belief and stake snapshots, sorts each speaker's topics once
+at their first actual conversation, and applies current sharing policy in each
+pair. One temporary ordering flag per attendee lives only for that session; no
+per-agent state or mutation order changes. Registry read receipts are checked
+before copying a board that the player already read.

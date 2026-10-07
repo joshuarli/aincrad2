@@ -981,9 +981,12 @@ impl World {
         self.slips(location,&attendees);
         self.sat_together(&attendees);
         let mut capacity:Vec<u8>=attendees.iter().map(|p|self.players[p.index()].policy.tavern_talk.min(4)).collect();
-        let originals:Vec<Vec<Belief>>=attendees.iter().filter(|_|exchange_facts).map(|p|self.players[p.index()].beliefs.clone()).collect();
+        let mut originals:Vec<Vec<Belief>>=attendees.iter().filter(|_|exchange_facts).map(|p|self.players[p.index()].beliefs.clone()).collect();
         // Earlier conversations cannot rewrite the stakes or beliefs used by later pairs.
         let contexts:Vec<_>=attendees.iter().filter(|_|exchange_facts).map(|&id|{let player=&self.players[id.index()];crate::topics::TopicContext {time:self.time,subjects:player.relations.iter().map(|edge|(edge.to,edge.familiarity.max(Permille::new(i32::from(edge.memories.iter().map(|memory|memory.magnitude.unsigned_abs()).max().unwrap_or(0)))))).collect(),assumptions:player.mind.intention.as_ref().map_or_else(Vec::new,|intention|intention.assumptions.iter().map(|assumption|assumption.fact.clone()).collect())}}).collect();
+        // The frozen topics and stakes give each speaker one ordering. Delay its
+        // scoring until they actually speak, after that pair's conversation receipt.
+        let mut ordered=vec![false;originals.len()];
         let mut pairs=BTreeSet::new();
         for (a_index,a) in attendees.iter().enumerate() {
             while capacity[a_index]>0 {
@@ -1000,11 +1003,15 @@ impl World {
             let event=self.record(Receipt::Conversation {speaker:a,partner:b},location);
             for (speaker,listener) in [(a,b),(b,a)].into_iter().filter(|_|exchange_facts) {
                 let index=attendees.binary_search(&speaker).expect("conversation speaker attended");
-                let scorer=crate::topics::TopicScorer::new(&self.content,&contexts[index]);let mut topics=originals[index].clone();topics.sort_by_cached_key(|fact|(std::cmp::Reverse(scorer.score(&fact.key.into(),fact.value,fact.learned)),fact.key));
+                if !ordered[index] {
+                    let scorer=crate::topics::TopicScorer::new(&self.content,&contexts[index]);
+                    originals[index].sort_by_cached_key(|fact|(std::cmp::Reverse(scorer.score(&fact.key.into(),fact.value,fact.learned)),fact.key));
+                    ordered[index]=true;
+                }
                 let share=self.players[speaker.index()].policy.share.clone();
-                for fact in topics.into_iter().filter(|f| {
+                for fact in originals[index].iter().filter(|f| {
                     !crate::life::larder::withheld(&self.content,&share,f)
-                }).take(usize::from(self.content.tuning.gossip_facts)).collect::<Vec<_>>() {self.tell_fact_with_cause(speaker,listener,fact,Some(event));}
+                }).take(usize::from(self.content.tuning.gossip_facts)).cloned().collect::<Vec<_>>() {self.tell_fact_with_cause(speaker,listener,fact,Some(event));}
             }
             self.relation_effect(a,b,RelRuleName::Conversation,event,None);self.relation_effect(b,a,RelRuleName::Conversation,event,None);
             self.exchange_news(a,b);
@@ -1431,6 +1438,17 @@ mod tests {
         assert_eq!(w.queue.values().filter(|event|matches!(event,EventKind::Wake {..})).count(),2);
         w.tell_fact(PlayerId(0),PlayerId(1),belief(9,1000,Source::Observed));
         assert!(w.players[1].beliefs.iter().any(|held|held.value==9&&held.source==Source::Told(PlayerId(0))));
+    }
+
+    #[test]
+    fn gossip_leaves_unused_speakers_unscored() {
+        let mut w=gossip_pair(ShareMode::Open,false);
+        for player in &mut w.players {player.policy.tavern_talk=0;}
+        std::sync::Arc::make_mut(&mut w.content).curves.retain(|curve|!curve.name.starts_with("gossip-"));
+        w.learn(PlayerId(0),belief(9,1000,Source::Observed));w.time=SimTime(60);
+        let mut legacy=w.clone();legacy_gossip(&mut legacy,LocationId(0),0);w.gossip(LocationId(0),0);
+        assert_eq!(w.snapshot(),legacy.snapshot());assert_eq!(w.chronicle,legacy.chronicle);
+        assert!(w.players[1].beliefs.is_empty());
     }
     #[test]
     fn gossip_uses_the_speakers_information_worth_and_personal_stakes() {

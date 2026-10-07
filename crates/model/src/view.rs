@@ -167,6 +167,7 @@ impl Beliefs<'_> {
         self.get(index)
     }
 
+    #[inline]
     pub fn get(&self, index: usize) -> Option<BeliefStatus> {
         match self.source {
             BeliefProjection::Owned(beliefs) => beliefs.get(index).cloned(),
@@ -227,6 +228,7 @@ impl<'a> Relationships<'a> {
 
     /// Borrowed world relationships are kept in player-ID order, so local decisions can
     /// find one edge without projecting every relationship.
+    #[inline]
     pub fn with(&self, player: PlayerId) -> Option<RelationshipView<'a>> {
         let index = match self.source {
             RelationshipProjection::Owned(relationships) => relationships.iter().position(|edge| edge.player == player),

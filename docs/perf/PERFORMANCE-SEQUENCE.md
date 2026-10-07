@@ -84,5 +84,8 @@ seconds, with byte-identical causal state, snapshots and HTML. The tenfold targe
 remains unmet. [Quote/stat reuse and shared fight dossiers](quote-dossier-1000-30d-2026-10-07.json)
 bring native time to 30.294622 seconds (5.13×) and complete history wall time to
 59.42 seconds, again with identical saved causal state, snapshots and HTML.
-Continue profiling simulation costs separately from persistence and reports.
-Peak memory remains approximately 6.4 GiB. The 90-day performance stage, balance, roadmap and frontier stages have not started.
+[Narrow native hearsay reads and reuse gossip orderings](native-scan-1000-30d-2026-10-07.json)
+reduce native time to 27.117102 seconds (5.73×) and whole history to 54.37
+seconds, with identical saved state and HTML. The tenfold target is still unmet.
+A temporary smaller stranger-attention quota is being measured; it is not
+part of these exact changes. Peak memory remains approximately 6.4 GiB. The 90-day performance stage, balance, roadmap and frontier stages have not started.

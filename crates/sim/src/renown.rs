@@ -29,11 +29,18 @@ impl World {
 
     /// A resolver reckoning of one holder's hearsay, using the same pure controller function.
     pub fn held_name(&self,holder:PlayerId,person:PlayerId)->a2_model::renown::Name {
-        a2_model::renown::name(&self.content,person,self.players[holder.index()].beliefs.iter().map(status))
+        let beliefs=&self.players[holder.index()].beliefs;
+        let Some(kind)=self.content.runtime.fact(FactName::Deed) else{return a2_model::renown::Name::default();};
+        // Native belief keys are sorted by kind, subject and argument. Project only
+        // the contiguous deeds of this person; the shared reducer keeps their order.
+        let subject=(kind,person.0);
+        let start=beliefs.partition_point(|belief|(belief.key.kind,belief.key.a)<subject);
+        let end=beliefs.partition_point(|belief|(belief.key.kind,belief.key.a)<=subject);
+        a2_model::renown::name(&self.content,person,beliefs[start..end].iter().map(status))
     }
     /// The game's tally of what living people hold, in person order. No controller reads it.
     pub fn fame(&self,person:PlayerId)->u32 {
-        self.players.iter().filter(|holder|holder.is_alive()).map(|holder|a2_model::renown::name(&self.content,person,holder.beliefs.iter().map(status)).weight).try_fold(0u32,|sum,value|sum.checked_add(value)).expect("fame fits")
+        self.players.iter().filter(|holder|holder.is_alive()).map(|holder|self.held_name(holder.id,person).weight).try_fold(0u32,|sum,value|sum.checked_add(value)).expect("fame fits")
     }
     pub fn posted_registry(&self,location:LocationId)->Option<&RegistryBoard> {self.registries.iter().rev().find(|board|board.location==location)}
     pub(crate) fn witness_luck(&mut self,event:EventId,person:PlayerId,amount:i16) {
@@ -97,10 +104,13 @@ impl World {
     }
     pub(crate) fn read_registry(&mut self,person:PlayerId) {
         let Some(kind)=self.content.runtime.fact(FactName::Deed) else{return;};
-        let Some(board)=self.posted_registry(self.players[person.index()].body.location).cloned() else{return;};
+        let Some(board)=self.posted_registry(self.players[person.index()].body.location) else{return;};
+        let receipt=self.players[person.index()].renown.read_boards.binary_search_by_key(&board.location,|receipt|receipt.0);
+        if receipt.is_ok_and(|at|self.players[person.index()].renown.read_boards[at].1==board.day) {return;}
+        let board=board.clone();
         let read=&mut self.players[person.index()].renown.read_boards;
-        match read.binary_search_by_key(&board.location,|receipt|receipt.0) {
-            Ok(at)=>{if read[at].1==board.day {return;}read[at].1=board.day;},
+        match receipt {
+            Ok(at)=>read[at].1=board.day,
             Err(at)=>read.insert(at,(board.location,board.day)),
         }
         if let Some(floor)=self.content.floors.iter().find(|floor|floor.locations.contains(&board.location)) {
@@ -150,6 +160,7 @@ impl World {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use a2_base::SimTime;
     use crate::chance::Odds;
     fn world()->World {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
@@ -204,7 +215,7 @@ mod tests {
         world.players[2].beliefs=vec![held(2,1,5,1000)];
         let first=world.players[0].beliefs.iter().find(|belief|belief.key==FactKey {kind,a:0,b:0}).unwrap();
         assert_eq!(first.value,2);
-        assert_eq!(world.held_name(PlayerId(0),PlayerId(0)),a2_model::renown::Name {weight:36,standing:-5});
+        assert_eq!(a2_model::renown::name(&world.content,PlayerId(0),world.players[0].beliefs.iter().map(status)),a2_model::renown::Name {weight:36,standing:-5});
         for dead_holder in [false,true] {
             if dead_holder {world.players[1].life=crate::state::Life::Dead {at:world.time,event:EventId(0)};}
             for reverse in [false,true] {
@@ -240,6 +251,54 @@ mod tests {
         world.post_registries();assert_eq!(world.registries,expected);
         let named=&world.posted_registry(world.players[0].body.location).unwrap().names[0];
         assert_eq!((named.weight,named.standing),(160_000_000,1_020_000_000));
+    }
+
+    #[test]
+    fn native_names_match_scalar_sorted_deed_ranges() {
+        let mut world=world();
+        let kind=world.content.runtime.fact(FactName::Deed).unwrap();
+        let other=world.content.facts.iter().find(|fact|fact.id!=kind).unwrap().id;
+        {let content=std::sync::Arc::make_mut(&mut world.content);content.deeds[0].weight=7;content.deeds[0].regard=333;content.deeds[1].weight=5;content.deeds[1].regard=-701;}
+        for confidence in [0,1,333,1000] {for duplicate in [false,true] {
+            for holder in &mut world.players {
+                let held=|person,deed,value|Belief {key:FactKey {kind,a:person,b:deed},value,confidence:Permille::new(confidence),source:Source::Observed,hops:0,learned:world.time,contested:false};
+                holder.beliefs=vec![held(0,0,9),held(0,1,2),held(1,0,-4),held(2,1,3),Belief {key:FactKey {kind:other,a:0,b:0},..held(0,0,i32::MAX)}];
+                if duplicate {holder.beliefs.push(held(0,0,4));}
+                holder.beliefs.sort_by_key(|belief|belief.key);
+            }
+            for person in [PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3),PlayerId(u32::MAX)] {
+                for holder in &world.players {
+                    assert_eq!(world.held_name(holder.id,person),a2_model::renown::name(&world.content,person,holder.beliefs.iter().map(status)));
+                }
+                let expected=world.players.iter().filter(|holder|holder.is_alive()).map(|holder|a2_model::renown::name(&world.content,person,holder.beliefs.iter().map(status)).weight).try_fold(0u32,|sum,value|sum.checked_add(value)).unwrap();
+                assert_eq!(world.fame(person),expected);
+            }
+        }}
+        world.players[2].life=crate::state::Life::Dead {at:world.time,event:EventId(0)};
+        let expected=world.players[..2].iter().map(|holder|a2_model::renown::name(&world.content,PlayerId(0),holder.beliefs.iter().map(status)).weight).sum::<u32>();
+        assert_eq!(world.fame(PlayerId(0)),expected);
+        let missing=World::new(&crate::tests::fixture(),&a2_battle::BattlePack::default(),1);
+        assert_eq!(missing.content.runtime.fact(FactName::Deed),None);
+        assert_eq!(missing.held_name(PlayerId(0),PlayerId(0)),a2_model::renown::Name::default());assert_eq!(missing.fame(PlayerId(0)),0);
+    }
+
+    #[test]
+    fn native_name_ranges_preserve_checked_weight_standing_and_fame_failures() {
+        let mut world=world();let kind=world.content.runtime.fact(FactName::Deed).unwrap();
+        let held=|deed,value|Belief {key:FactKey {kind,a:0,b:deed},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false};
+        let message=|panic:Box<dyn std::any::Any+Send>|panic.downcast_ref::<String>().cloned().or_else(||panic.downcast_ref::<&str>().map(|text|(*text).to_owned())).unwrap();
+        for (weight,regard,count,two_deeds) in [(u16::MAX,0,i32::MAX,false),(1,30000,100_000_000,false),(1,30000,50_000_000,true)] {
+            {let content=std::sync::Arc::make_mut(&mut world.content);for deed in &mut content.deeds[..2] {deed.weight=weight;deed.regard=regard;}}
+            world.players[0].beliefs=vec![held(0,count)];if two_deeds {world.players[0].beliefs.push(held(1,count));}
+            let expected=std::panic::catch_unwind(||a2_model::renown::name(&world.content,PlayerId(0),world.players[0].beliefs.iter().map(status))).map_err(message);
+            let actual=std::panic::catch_unwind(||world.held_name(PlayerId(0),PlayerId(0))).map_err(message);
+            assert!(expected.is_err());assert_eq!(actual,expected);
+        }
+        {let deed=&mut std::sync::Arc::make_mut(&mut world.content).deeds[0];deed.weight=1;deed.regard=0;}
+        for holder in &mut world.players {holder.beliefs=vec![held(0,1_500_000_000)];}
+        let expected=std::panic::catch_unwind(||world.players.iter().map(|holder|a2_model::renown::name(&world.content,PlayerId(0),holder.beliefs.iter().map(status)).weight).try_fold(0u32,|sum,value|sum.checked_add(value)).expect("fame fits")).map_err(message);
+        let actual=std::panic::catch_unwind(||world.fame(PlayerId(0))).map_err(message);
+        assert!(expected.is_err());assert_eq!(actual,expected);
     }
     #[test]
     fn witnessed_deeds_travel_with_confidence_and_fame_counts_living_holders() {
@@ -290,8 +349,8 @@ mod tests {
         let mut world=world();let location=world.players[0].body.location;
         world.record(Receipt::Discovery {explorer:PlayerId(0)},location);world.post_registries();
         let kind=world.content.runtime.fact(FactName::Deed).unwrap();world.players[2].beliefs.retain(|belief|belief.key.kind!=kind);
-        world.read_registry(PlayerId(2));let first=world.players[2].beliefs.clone();
-        world.read_registry(PlayerId(2));assert_eq!(first,world.players[2].beliefs);
+        world.read_registry(PlayerId(2));let first=world.snapshot();
+        world.read_registry(PlayerId(2));assert_eq!(first,world.snapshot());
     }
     #[test]
     fn karma_leans_opposite_directions_without_exposing_it_to_controllers() {
