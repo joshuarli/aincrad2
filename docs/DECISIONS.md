@@ -1448,3 +1448,36 @@ A seed-42, 200-adventurer smoke through day 30 changes combat deaths from 19 to 
 with only this content change on top of dungeon company caution. This is a
 single smoke, not a campaign balance judgment; [the evidence](floor1-smaller-groups-2026-10-07.json)
 records the matched battle fingerprint.
+
+### D79 — Write all hundred floors now, from one castle document down
+
+**Decision.** The content of floors 11 to 100, and descriptions for every item on
+floors 1 to 10, are written ahead of the roadmap's order. Where this plan and
+[ROADMAP.md](ROADMAP.md) disagree about when content is written, this plan holds.
+Content is written top-down: [CASTLE.md](CASTLE.md) first, then a brief for each
+floor, then its ecology, then its cards, each from the layer above.
+
+A written floor still sits in the tree unbuilt. Listing it in `pack.kdl` needs its
+battle sweeps and a world batch as before; that is what makes a floor playable and
+is unchanged.
+
+Two things follow that are not yet built:
+
+- **New prose stays out of the world fingerprint.** Item descriptions and what is
+  said of a creature's habits go in a pack the simulation never reads, as story
+  declarations do. The `describe` fields the world pack already carries stay where
+  they are until they are moved in a change of their own.
+- **Ecology is checked, not simulated.** What a creature eats, where it lives and
+  which part a material is cut from are written down and checked for closure. A
+  field enters the world pack only when a rule reads it.
+
+**Why.** Ten floors written a stage at a time came out as one script with the nouns
+changed and had to be rewritten. A hundred need their coherence decided before the
+first card, and that work does not depend on any system still to be built.
+
+**Cost.** Cards carry numbers, and numbers written before markets, roles and the
+level ladder past floor 10 are settled will be written twice. CASTLE.md §12 holds
+the ladder open for that reason.
+
+**Revisit when.** The first stratum above floor 10 is swept and its numbers have
+moved far enough to show what the rest should have been written as.
