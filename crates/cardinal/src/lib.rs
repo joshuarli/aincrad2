@@ -11,6 +11,7 @@ use a2_content::*;
 
 pub mod battle;
 pub mod story;
+pub mod codex;
 mod error;
 mod fighting;
 mod fare;

@@ -1,0 +1,111 @@
+//! The codex pack: what is said of the world's things, and what its living things eat.
+//!
+//! Nothing in the simulation reads it. It is compiled apart from the world pack so
+//! that rewriting a description never changes the fingerprint a run is replayed
+//! under, and it carries the fingerprint of the world pack its names were resolved
+//! against, since ids differ from one world pack to the next.
+
+use a2_base::ids::{ItemKindId, LocationId, MonsterId};
+use serde::{Deserialize, Serialize};
+
+pub const CODEX_FORMAT: u32 = 1;
+const CODEX_MAGIC: [u8; 4] = *b"A2CX";
+
+/// Something a creature eats that the world pack has no entry for: a grass, a reed bed,
+/// the mice of a hedge, a farm's sheep, what a kill leaves.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct FodderDef { pub name: String, pub says: String }
+
+/// What a creature feeds on.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub enum Eaten {
+    Creature(MonsterId),
+    /// A thing of the world pack that is also food in the wild: a fish, a fruit, a root.
+    Item(ItemKindId),
+    /// An index into [`Lore::fodder`].
+    Fodder(u16),
+}
+
+/// `says` is how the kind looks and lives; `sign` is what it leaves that a careful
+/// person could read before meeting it.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct CreatureLore { pub monster: MonsterId, pub says: String, pub sign: Option<String>, pub eats: Vec<Eaten> }
+
+/// Each list is in ascending id order and holds an id at most once; `fodder` is in
+/// source order.
+#[derive(Clone, Default, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Lore {
+    pub items: Vec<(ItemKindId, String)>,
+    pub places: Vec<(LocationId, String)>,
+    pub creatures: Vec<CreatureLore>,
+    pub fodder: Vec<FodderDef>,
+}
+
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct CodexPack { pub world_fingerprint: [u8; 32], pub lore: Lore }
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum CodexLoadError {
+    NotACodexPack,
+    Truncated,
+    Decode,
+    Format { found: u32, expected: u32 },
+    WorldFingerprint,
+}
+
+impl core::fmt::Display for CodexLoadError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            Self::NotACodexPack => write!(f, "not an aincrad2 codex pack (bad magic)"),
+            Self::Truncated => write!(f, "codex pack header is truncated"),
+            Self::Decode => write!(f, "codex pack decode error"),
+            Self::Format { found, expected } => write!(f, "codex pack format {found}, expected {expected}"),
+            Self::WorldFingerprint => write!(f, "codex pack was compiled against a different world pack fingerprint"),
+        }
+    }
+}
+
+impl std::error::Error for CodexLoadError {}
+
+impl CodexPack {
+    pub fn to_bytes(&self) -> Vec<u8> {
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(&CODEX_MAGIC);
+        bytes.extend_from_slice(&CODEX_FORMAT.to_le_bytes());
+        bytes.extend_from_slice(&self.world_fingerprint);
+        bytes.extend_from_slice(&postcard::to_allocvec(&self.lore).expect("codex pack serialization is infallible"));
+        bytes
+    }
+
+    pub fn from_bytes(bytes: &[u8]) -> Result<Self, CodexLoadError> {
+        if bytes.get(..4) != Some(&CODEX_MAGIC) { return Err(CodexLoadError::NotACodexPack); }
+        let version = bytes.get(4..8).and_then(|slice| slice.try_into().ok()).map(u32::from_le_bytes).ok_or(CodexLoadError::Truncated)?;
+        if version != CODEX_FORMAT { return Err(CodexLoadError::Format { found: version, expected: CODEX_FORMAT }); }
+        let world_fingerprint = bytes.get(8..40).ok_or(CodexLoadError::Truncated)?.try_into().map_err(|_| CodexLoadError::Truncated)?;
+        let lore = postcard::from_bytes(&bytes[40..]).map_err(|_| CodexLoadError::Decode)?;
+        Ok(Self { world_fingerprint, lore })
+    }
+
+    pub fn fingerprint(&self) -> [u8; 32] { *blake3::hash(&self.to_bytes()).as_bytes() }
+
+    pub fn check_world(&self, fingerprint: &[u8; 32]) -> Result<(), CodexLoadError> {
+        if &self.world_fingerprint == fingerprint { Ok(()) } else { Err(CodexLoadError::WorldFingerprint) }
+    }
+
+    pub fn item(&self, item: ItemKindId) -> Option<&str> {
+        self.lore.items.binary_search_by_key(&item, |(id, _)| *id).ok().map(|at| self.lore.items[at].1.as_str())
+    }
+
+    pub fn place(&self, place: LocationId) -> Option<&str> {
+        self.lore.places.binary_search_by_key(&place, |(id, _)| *id).ok().map(|at| self.lore.places[at].1.as_str())
+    }
+
+    pub fn creature(&self, monster: MonsterId) -> Option<&CreatureLore> {
+        self.lore.creatures.binary_search_by_key(&monster, |lore| lore.monster).ok().map(|at| &self.lore.creatures[at])
+    }
+
+    /// The creatures that feed on `prey`, in ascending id order.
+    pub fn eaters(&self, prey: Eaten) -> impl Iterator<Item = MonsterId> + '_ {
+        self.lore.creatures.iter().filter(move |lore| lore.eats.contains(&prey)).map(|lore| lore.monster)
+    }
+}
