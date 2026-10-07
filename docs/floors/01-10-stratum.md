@@ -70,9 +70,8 @@ that follow dung and carrion; the core is the lapis mesa and the bull-men, who a
 herders themselves in their own reckoning and count the same cattle. Plain country,
 and short of wood: everything is built of stone, horn and hide, and fuel is dung and
 juniper. Beech leaves come over the rim in the brown of the year and are raked for
-bedding. The tower's blue galleries hold two things that do not belong to a mesa, a
-winding thing and a pale tender of the veins, both wet-country creatures living
-badly in dust. Taran and Urbus both keep a waystone with nine notches and disagree
+bedding. The tower's blue galleries sweat in their upper levels, and one thing lives
+there that does not belong to a mesa, a banded serpent drinking off the stone. Taran and Urbus both keep a waystone with nine notches and disagree
 about which is the copy.
 
 ## Floor 3: Zumfut
