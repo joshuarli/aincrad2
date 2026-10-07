@@ -142,6 +142,8 @@ pub struct Pattern {
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Fighter {
+    pub order_scope:crate::setup::OrderScope,
+    pub orders: Vec<crate::setup::ScopedOrder>,
     pub company: Option<CompanyId>,
     pub bonds: Vec<Bond>,
     pub nerve: Option<NerveSetup>,

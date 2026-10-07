@@ -1864,6 +1864,16 @@ Cover keeps intercepting blows aimed at a downed companion during its authored
 window, with the defender cornered while they stand there. Subjective bonds amplify
 companions' deeds and falls and do not touch attack arithmetic.
 
+Published company orders enter as recipient-scoped commands, retaining the issuer
+and the recipient's frozen authority share. Focus, retreat and holding the rear
+scale their existing utility by that share. Zero regard has no effect and remains
+visible to the recipient in their observation and sheet. Side-wide scenario orders
+retain their existing full weight; assigning a captain never applies a command to
+another squad or guild on the same side.
+Declared commanders (`OrderScope::Recipients`) changing a command during a fight update only recipients already
+assigned to that issuer, retaining each recipient's authority share.
+An ordinary party leader keeps `OrderScope::Side` even when they belong to a company.
+
 Narration can condition phrases on tide bands, local turns, fight shapes and reaction
 voices. It classifies the course from the first principal side, gives a lead reversal
 space, and compresses even stretches. Opening and tide-turned anchors and twelve

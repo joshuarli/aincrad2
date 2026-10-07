@@ -644,6 +644,8 @@ contract! {
 
     /// The deciding combatant's own state, exactly.
     pub struct BattleSelf {
+        pub order_scope:BattleOrderScope,
+        pub orders:Vec<BattleOrder>,
         pub incoming_switch:Option<u16>,
         pub switch_enemy:Option<u16>,
         pub gauges: Vec<BattleGauge>,
@@ -653,6 +655,23 @@ contract! {
         /// Distance band from the middle of the field.
         pub band: u8,
     }
+
+    pub struct BattleOrder {
+        pub by:Option<u16>,
+        pub kind:BattleOrderKind,
+        pub authority:u16,
+    }
+
+    #[serde(rename_all="kebab-case")]
+    pub enum BattleOrderKind {
+        FocusTarget(u16),
+        FocusPart(String),
+        RetreatAt(i32),
+        HoldRear,
+    }
+
+    #[serde(rename_all="kebab-case")]
+    pub enum BattleOrderScope {Side,Recipients}
 
     /// Another combatant, as the decider perceives them: never their exact state.
     pub struct BattleOther {

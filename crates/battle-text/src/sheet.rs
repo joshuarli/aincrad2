@@ -376,6 +376,22 @@ fn render_sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, 
         }
     }
     let until=reading.source.log.events.last().map_or(1,|event|event.tick.max(1));
+    if reading.source.setup.combatants.iter().any(|actor|!actor.orders.is_empty()) {
+        out.push_str("<section class=\"battle-orders\"><h4>Commands</h4><ul>");
+        for actor in &reading.source.setup.combatants {
+            if matches!(viewpoint,Viewpoint::Participant(who) if who!=actor.id) {continue;}
+            for command in &actor.orders {
+                let words=match command.order {
+                    a2_battle::Order::FocusTarget(target)=>format!("focus on {}",name_of(reading.source,target,links)),
+                    a2_battle::Order::FocusPart(tag)=>format!("focus on the {}",escape(&reading.source.pack.tags[tag.index()])),
+                    a2_battle::Order::RetreatAt(share)=>format!("retreat when {}‰ of the side is out",share),
+                    a2_battle::Order::HoldRear=>"hold the rear".into(),
+                };
+                write!(out,"<li>{} to {}: {}; regard {}‰{}.</li>",name_of(reading.source,command.by,links),name_of(reading.source,actor.id,links),words,command.authority,if command.authority==0 {", no effect"}else{""}).expect("string write");
+            }
+        }
+        out.push_str("</ul></section>");
+    }
     let bound=reading.source.pack.rules.tempo_tide_bound.max(1);
     out.push_str("<figure class=\"tide-course\"><figcaption>Run of play <span>above the line: the first side ahead</span></figcaption><svg viewBox=\"0 0 360 94\" role=\"img\" aria-label=\"The tide of the fight, with turns marked\"><path class=\"tide-zero\" d=\"M20 42H340\"/><path class=\"tide-line\" d=\"M20 42");
     for event in &reading.source.log.events {if let EventKind::TideChanged {to,..}=event.kind {

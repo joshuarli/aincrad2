@@ -53,6 +53,16 @@ Resolve on completion but discards fictional injury, stress and marks.
 
 Guild standards require the same opaque `CompanyId`; the bridge injects only
 eligible frozen support. Fellowship persists as world fade support afterward.
+Each recipient can enter with `ScopedOrder { by, order, authority }`, keeping
+captain orders within their assigned squad on a mixed side. Authority is a frozen
+0–1000 share of the recipient's regard; it scales existing doctrine preferences.
+Zero regard contributes no utility and stays visible in the recipient's owned
+observation and fight sheet. The bridge chooses authority from the world contract.
+Declared scoped command speech updates only the issuer's existing recipient list and retains its
+authority shares. Three focused regressions check mixed guild/squad scope, changed
+commands, scaled judgment, zero-authority visibility, and private sheet projection.
+An ordinary party leader remains side-wide regardless of company membership; an
+explicit scoped commander with no recipients has no side-wide fallback.
 `incoming_switch` and `switch_enemy` in the owned protocol observation come only
 from the requesting fighter's frozen subjective view.
 

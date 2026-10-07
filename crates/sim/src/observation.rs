@@ -23,7 +23,10 @@ impl World {
         let other=|seen:&a2_battle::perception::Perceived|BattleOther {actor:seen.id.0,name:name(seen.id),kind:pack.species[seen.species.index()].name.clone(),health:seen.health,health_bands:pack.rules.health_bands,
             out:seen.life!=Some(a2_battle::LifeState::Active),distance:seen.distance,engaged_with_me:seen.engaged_with_me,guarding:seen.guarding,open:seen.open||seen.helpless,
             hurt_parts:parts(seen.species,&mut seen.injuries.iter().map(|(part,condition)|(part.index(),*condition)))};
+        let order_kind=|order|match order {a2_battle::Order::FocusTarget(actor)=>a2_protocol::BattleOrderKind::FocusTarget(actor.0),a2_battle::Order::FocusPart(tag)=>a2_protocol::BattleOrderKind::FocusPart(pack.tags[tag.index()].clone()),a2_battle::Order::RetreatAt(share)=>a2_protocol::BattleOrderKind::RetreatAt(share),a2_battle::Order::HoldRear=>a2_protocol::BattleOrderKind::HoldRear};
         let me=BattleSelf {
+            order_scope:match view.me.order_scope {a2_battle::OrderScope::Side=>a2_protocol::BattleOrderScope::Side,a2_battle::OrderScope::Recipients=>a2_protocol::BattleOrderScope::Recipients},
+            orders:view.me.orders.iter().map(|order|a2_protocol::BattleOrder {by:None,kind:order_kind(*order),authority:1000}).chain(view.me.scoped_orders.iter().map(|command|a2_protocol::BattleOrder {by:Some(command.by.0),kind:order_kind(command.order),authority:u16::try_from(command.authority).expect("command authority bounded")})).collect(),
             incoming_switch:view.me.incoming_switch.map(|actor|actor.0),switch_enemy:view.me.switch_enemy.map(|actor|actor.0),
             gauges:view.me.gauges.iter().enumerate().filter(|(_,(_,max))|*max>0).map(|(gauge,&(current,maximum))|BattleGauge {name:pack.gauges[gauge].name.clone(),current,maximum}).collect(),
             statuses:view.me.statuses.iter().map(|(status,_)|pack.statuses[status.index()].name.clone()).collect(),

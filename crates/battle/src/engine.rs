@@ -60,6 +60,13 @@ impl<'p> Battle<'p> {
         // Results never depend on the order combatants were listed in.
         combatants.sort_by_key(|combatant| combatant.id);
         assert!(combatants.windows(2).all(|pair| pair[0].id != pair[1].id), "combatant ids must be unique");
+        for actor in &combatants {
+            assert!(actor.orders.len()<=combatants.len()&&actor.orders.windows(2).all(|pair|pair[0].by<pair[1].by),"scoped commands have at most one sorted command per issuer");
+            for command in &actor.orders {
+            assert!((0..=1000).contains(&command.authority),"command authority is a bounded share");
+            assert!(combatants.iter().any(|issuer|issuer.id==command.by&&issuer.side==actor.side&&issuer.order_scope==OrderScope::Recipients),"a scoped command names a declared issuer on the same side");
+            if let Order::RetreatAt(share)=command.order {assert!((0..=1000).contains(&share),"ordered retreat is a bounded share");}
+        }}
         let st = State {
             tempo: crate::tempo::Tempo {escape:true,..crate::tempo::Tempo::default()}, seed: setup.seed, now: 0, limits: setup.limits, bands: setup.arena.bands.max(1),
             zones: setup.arena.zones.iter().map(|zone| ZoneState { def: zone.clone(), states: zone.states.clone() }).collect(),
@@ -196,6 +203,7 @@ impl<'p> Battle<'p> {
         let doctrine = &pack.doctrines[setup.doctrine.index()];
         let index = self.st.actors.len();
         self.st.actors.push(Fighter {
+            order_scope:setup.order_scope,orders:setup.orders.clone(),
             company:setup.company, bonds: setup.bonds.clone(), nerve: setup.nerve.clone(), nerve_reprieve_until: self.st.now+setup.nerve.as_ref().map_or(0,|nerve|nerve.reprieve_remaining), nerve_counter:0, incoming_switch:None, frozen_until:0, nerve_running:false, nerve_berserk_until:0, switching:None, covering:false,
             id: setup.id, side, species: setup.species, body: setup.body, bulk: species.bulk.max(1), life: LifeState::Active, leader: setup.leader,
             attributes, stats: vec![0; pack.stats.len()], dirty: true, mods_dirty: true, hands: 0, covered: 0, vital_lost: false, capacities: vec![0; pack.capacities.len()],

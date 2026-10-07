@@ -257,7 +257,7 @@ impl Scenario {
                     actors.push((if count > 1 { format!("{}-{}", template.name, copy + 1) } else { template.name.clone() }, id));
                     bonds.push((id,combatant.bonds.clone()));
                     combatants.push(CombatantSetup {
-                        company:combatant.company,
+                        order_scope:crate::setup::OrderScope::Side,orders:Vec::new(),company:combatant.company,
                         id, side: SideId(side_index as u8), species: combatant.species, body: pack.species[combatant.species.index()].body,
                         attributes: combatant.attributes.clone(), build: combatant.build.clone(),
                         equipment: combatant.equipment.iter().map(|&equipment| Equipped { slot: pack.equipment[equipment.index()].slot, equipment, integrity: pack.equipment[equipment.index()].integrity, quality: 1000, provenance: 0 }).collect(),

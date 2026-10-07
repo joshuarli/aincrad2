@@ -975,6 +975,10 @@ record owns prepared sources, warned actors, used second winds, fallen actors an
 voice causes; it keeps tide, the latest precise attack cause and aftermath
 attribution inline. Kept fights serialize that record and their optional opening.
 The world-level tempo metrics are integer counters, with no per-player storage.
+Each entering combatant's scoped command list adds a 24 B vector handle to its
+retained setup and 16 B per command of backing, including spare capacity. Commands
+are bounded to one per issuer and sorted by actor ID. This adds no inline player
+state; retained setup backing is included in the existing fight memory audit.
 
 The encounter policy enlarges the policy saved in a crafting session by alignment;
 `Making` is 240 B and the combined player gains 8 B from that session layout.

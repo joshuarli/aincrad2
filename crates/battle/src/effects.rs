@@ -146,7 +146,7 @@ impl Battle<'_> {
                     let id = ActorId(self.st.actors.last().map_or(0, |last| last.id.0) + 1);
                     let setup = crate::setup::CombatantSetup {
                         id, side, species: *species, body: def.body, attributes: Vec::new(), build: Default::default(), equipment: Vec::new(), consumables: Vec::new(), qualities: Vec::new(),
-                        injuries: Vec::new(), start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), company: None, bonds: Vec::new(), nerve: None, knowledge: Vec::new(), doctrine: def.doctrine, placement, leader: false, retreat_below: 0, potion_below: 0,
+                        injuries: Vec::new(), start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), order_scope:crate::setup::OrderScope::Side, orders: Vec::new(), company: None, bonds: Vec::new(), nerve: None, knowledge: Vec::new(), doctrine: def.doctrine, placement, leader: false, retreat_below: 0, potion_below: 0,
                     };
                     self.enter(&setup);
                     self.emit(EventKind::Summoned { actor: id, by: Some(by) }, Some(ctx.cause));
@@ -275,6 +275,13 @@ impl Battle<'_> {
             Effect::Order { part } => {
                 if !self.st.actors[ctx.actor].leader { return; }
                 let order = match part { Some(tag) => Order::FocusPart(*tag), None => Order::FocusTarget(self.st.actors[target].id) };
+                if self.st.actors[ctx.actor].order_scope==crate::setup::OrderScope::Recipients {
+                    // Delivered company commands retain their frozen recipients and
+                    // authority when the caller changes the instruction in battle.
+                    let by=self.st.actors[ctx.actor].id;
+                    for recipient in &mut self.st.actors {for command in &mut recipient.orders {if command.by==by {command.order=order;}}}
+                    return;
+                }
                 let orders = &mut self.st.sides[usize::from(self.st.actors[ctx.actor].side)].orders;
                 orders.retain(|held| std::mem::discriminant(held) != std::mem::discriminant(&order));
                 orders.push(order);

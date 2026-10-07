@@ -143,7 +143,7 @@ impl<'p> Doctrine<'p> {
                         if target.open || target.helpless { value += 400; }
                         if doctrine.focus { value += 150 * i64::from(target.pressed_by.min(3)); }
                         if target.engaged_with_me { value += 100; }
-                        if view.me.orders.contains(&Order::FocusTarget(target.id)) { value += 500; }
+                        value += i64::from(crate::num::pm(500,view.order_authority(|order|*order==Order::FocusTarget(target.id))));
                         // Whoever has hurt this fighter most is who it has most reason to stop.
                         value += 100 * i64::from(target.threat.min(5));
                         if target.guarding { value -= 200; }
@@ -160,13 +160,16 @@ impl<'p> Doctrine<'p> {
                 // Whether treatment fits the patient is the ability's own target requirement; here it is only urgency.
                 IntentKind::Treat => if target.is_some_and(|ally| ally.life == Some(LifeState::Downed)) { 2500 } else { 600 },
                 // Ordered to hold the rear, a rear-rank fighter does not go looking for the fight.
-                IntentKind::Mobility => if view.me.slot == 2 && view.me.orders.contains(&Order::HoldRear) { 0 }
-                    else if view.legal.iter().any(|other| pack.abilities[other.ability.index()].intents.contains(&IntentKind::Damage)) { 100 } else { 1200 },
+                IntentKind::Mobility => {
+                    let value=if view.legal.iter().any(|other| pack.abilities[other.ability.index()].intents.contains(&IntentKind::Damage)) {100}else{1200};
+                    let held=if view.me.slot==2 {view.order_authority(|order|*order==Order::HoldRear)}else{0};
+                    i64::from(crate::num::pm(value,1000-held))
+                },
                 IntentKind::Escape => {
                     // An order to fall back once the side has lost enough weighs in; it does not decide.
                     let out = view.allies.iter().filter(|ally| ally.life != Some(LifeState::Active)).count() as i64 * 1000 / (view.allies.len() as i64 + 1);
-                    let ordered = view.me.orders.iter().any(|order| matches!(order, Order::RetreatAt(share) if out >= i64::from(*share)));
-                    (if view.me.morale == MoraleState::Broken { 4000 } else { i64::from(1000 - vitality) / 4 }) + if ordered { 2500 } else { 0 }
+                    let authority=view.order_authority(|order|matches!(order,Order::RetreatAt(share) if out>=i64::from(*share)));
+                    (if view.me.morale == MoraleState::Broken { 4000 } else { i64::from(1000 - vitality) / 4 }) + i64::from(crate::num::pm(2500,authority))
                 }
                 IntentKind::Support => if view.allies.iter().any(|ally| ally.life == Some(LifeState::Active)) { 700 } else { 0 },
                 IntentKind::Speech => if view.allies.iter().any(|ally| ally.morale != MoraleState::Steady) { 1100 } else { 200 },
@@ -196,7 +199,7 @@ impl Decider for Doctrine<'_> {
         // stead. It outranks whatever the doctrine would have aimed at.
         let ordered = |legal: LegalIntent| -> (LegalIntent, Option<TagId>) {
             let has = |tag: &TagId| legal.target.and_then(|id| view.other(id)).is_some_and(|target| pack.bodies[pack.species[target.species.index()].body.index()].parts.iter().any(|part| part.tags.contains(tag)));
-            let Some(tag) = view.me.orders.iter().find_map(|order| match order { Order::FocusPart(tag) => Some(*tag), _ => None }).filter(has) else { return (legal, None); };
+            let Some(tag) = view.me.orders.iter().chain(view.me.scoped_orders.iter().filter(|command|command.authority>0).map(|command|&command.order)).find_map(|order| match order { Order::FocusPart(tag) => Some(*tag), _ => None }).filter(has) else { return (legal, None); };
             if pack.abilities[legal.ability.index()].aimable { return (legal, Some(tag)); }
             if !pack.abilities[legal.ability.index()].intents.contains(&IntentKind::Damage) { return (legal, None); }
             match view.legal.iter().find(|other| other.target == legal.target && pack.abilities[other.ability.index()].aimable && pack.abilities[other.ability.index()].intents.contains(&IntentKind::Damage)) {

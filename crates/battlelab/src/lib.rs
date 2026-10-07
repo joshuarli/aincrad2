@@ -28,3 +28,5 @@ mod tests;
 mod skill_tests;
 #[cfg(test)]
 mod speech_tests;
+#[cfg(test)]
+mod scoped_order_tests;

@@ -77,8 +77,27 @@ pub enum Order {
     HoldRear,
 }
 
+/// A command delivered to one recipient, with that recipient's frozen regard.
+/// A command with no authority remains observable and contributes no utility.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct ScopedOrder {
+    pub by: ActorId,
+    pub order: Order,
+    pub authority: i32,
+}
+
+/// Party leadership and assigned command recipients are separate authorities.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+pub enum OrderScope {
+    #[default]
+    Side,
+    Recipients,
+}
+
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct CombatantSetup {
+    pub order_scope:OrderScope,
+    pub orders: Vec<ScopedOrder>,
     pub company: Option<CompanyId>,
     pub id: ActorId,
     pub side: SideId,

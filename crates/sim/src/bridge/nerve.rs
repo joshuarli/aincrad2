@@ -175,8 +175,9 @@ mod resolve_tests {
             assert!(world.players[0].conditions.iter().any(|held|held.kind==resolve),"an unresolved fight retains its entered mood");
             if asked==0 {
                 let restored=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();assert_eq!(restored.hash(),world.hash());assert!(restored.players[0].conditions.iter().any(|held|held.kind==resolve));
-                let mut projected=waiting.clone();projected.view.me.incoming_switch=Some(ActorId(1));projected.view.me.switch_enemy=Some(ActorId(1));world.pending_battle=Some(projected);
+                let mut projected=waiting.clone();projected.view.me.incoming_switch=Some(ActorId(1));projected.view.me.switch_enemy=Some(ActorId(1));projected.view.me.scoped_orders=vec![a2_battle::ScopedOrder {by:ActorId(0),order:a2_battle::Order::FocusTarget(ActorId(1)),authority:0}];world.pending_battle=Some(projected);
                 let owned=world.observe(id).battle.unwrap();assert_eq!((owned.me.incoming_switch,owned.me.switch_enemy),(Some(1),Some(1)),"external combat state is exactly the engine's subjective state");
+                assert_eq!(owned.me.orders,vec![a2_protocol::BattleOrder {by:Some(0),kind:a2_protocol::BattleOrderKind::FocusTarget(1),authority:0}],"external orders retain their known issuer and even zero regard");
                 world.pending_battle=Some(waiting.clone());
             }
             let intent=a2_battle::Doctrine::new(&world.battle).choose(&waiting.view);
