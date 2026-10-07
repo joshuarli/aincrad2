@@ -261,7 +261,8 @@ fn crime_section(ctx:&Ctx)->String {
         };
         let deaths=fight.dead.iter().filter(|dead|**dead).count();
         if deaths>0 {*killings.entry(kind.clone()).or_default()+=u32::try_from(deaths).expect("two deaths fit");}
-        write!(out,"<tr><td>{}</td><td>{} and {}</td><td>{}</td><td>{}</td><td>{deaths}</td><td>{}</td></tr>",fight.time.day(),ctx.mention(Ref::Player(fight.pair[0])),ctx.mention(Ref::Player(fight.pair[1])),escape(&kind),fight.witnesses.len(),ctx.mention(Ref::Fight(fight.fight))).expect("string write");
+        let kept=if world.fights.iter().any(|kept|kept.id==fight.fight) {ctx.mention(Ref::Fight(fight.fight))}else{"No kept fight".into()};
+        write!(out,"<tr><td>{}</td><td>{} and {}</td><td>{}</td><td>{}</td><td>{deaths}</td><td>{}</td></tr>",fight.time.day(),ctx.mention(Ref::Player(fight.pair[0])),ctx.mention(Ref::Player(fight.pair[1])),escape(&kind),fight.witnesses.len(),kept).expect("string write");
     }
     out.push_str("</tbody></table><ul>");
     for (situation,count) in killings {write!(out,"<li>{}: {count} deaths</li>",escape(&situation)).expect("string write");}
