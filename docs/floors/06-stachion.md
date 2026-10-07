@@ -185,524 +185,761 @@ interrupted. The true thing a scout learns is that the floor above is hot and
 its creatures cold-blooded. The half-true thing is the mason: people take it
 to mean that someone above is still building.
 
+## Who eats whom
+
+Stone grows nothing, and this floor is nearly all stone. What does grow has
+found a crack with a little water behind it or a ledge that somebody once
+dug. **Canyon chickpeas** hold to the sheltered ledges of the Red Canyon
+in small hairy pods. **Wild cumin seed** stands dry in the edge plots that
+quarrymen abandoned. **Mountain spinach** grows thick-leaved in the cool
+cracks below the sun line, and **canyon thyme** in the warm ones above
+it. **Cliff apricot** roots in the old retaining walls of the road. One
+kind of melon, the **rock melon**, ripens on vines behind a fallen block.
+Grey lichen covers every face that has stood a few years uncut.
+
+Small things live on that and on each other: moths that come to the
+lichen, flies, beetles, and two that matter. The **scree centipede** hunts
+them all under the shifting rock. The **stone tick** needs blood, and gets
+it from lizards, bats, birds and quarrymen alike.
+
+The lizards are the floor's middle. The **quarry lizard** lies on the
+white benches and eats centipedes, ticks and beetles. The **stoneback
+gecko** hunts moths and centipedes on the red walls after dark. The
+**redscale lizard**, which is larger, eats the young of both, robs kites'
+ledges for eggs, and takes fallen apricots. All three are cold-blooded,
+and this is why the sunlit quarry at the rim is thick with them and the
+shaded ravines have few.
+
+The birds live on the lizards. The **razor kite** hunts at first light,
+when a lizard is too cold to run, and takes bats at dusk. The **cliff
+vulture** waits on the ledges above the road for whatever falls: a lizard
+dropped by a kite, a mule that missed the wheel track, a man. The
+**canyon bat** roosts in the ravine by day and hunts moths over the
+flooded cut and the seep at night.
+
+In the tower's warm top the **red scree salamander** eats ticks and the
+pale insects of the cracks, and is the only soft-skinned thing on the
+floor.
+
+The golems eat nothing. The **chisel golem**, the **quarry golem**, the
+**block warden** and the **quarry seam mason** are stone that was cut and
+not finished, and nothing hunts them, since there is nothing on them to
+eat.
+
+There is more life in the floor's three small waters than anyone
+expects. **Quarry pool minnow** and **seep loach** eat the gnat larvae;
+**ochre carp** and **splitfin bream** root in the dust washed into the
+flooded cut; **shadow dace** and **pebble chub** work the ravine seep.
+The **cold step trout**, the **ravine barbel** and the **cleft char**
+hunt them. The **slatejaw catfish** scrapes the dressed stone and the
+**long quarry eel** hunts between the blocks. Two fish are old: the
+**Quarry Sleeper**, a catfish, and **Pale Mouth**, an eel under the
+cleft.
+
+The **Great Stoneback** eats redscales and geckos that come into its
+cleft, and has grown too heavy for anything to trouble. **The Irrational
+Cube** eats nothing.
+
+People eat lizard, vulture, centipede, every fish and the little that
+grows, and buy grain. The birds here will eat a person, but only after a
+fall has done the killing.
+
 ## What lives here
 
 ### Golems
 
-Made of the floor's own rock, and here the rock is what was quarried and not
-finished. Stachion's account is that stone cut for a purpose and left without
-one gets up to look for it. Nobody has seen one made.
+Made of the floor's own rock, and here the rock is what was quarried and
+left unfinished. Stachion's account is that stone cut for a purpose and
+given none gets up to look for it. Nobody has seen one made, and nobody
+has seen one where the rock has never been worked. They are not the
+carved keepers of the dry ruins below, each of whom was made by a hand
+for a duty. These made themselves, out of work abandoned, and what they
+want is to finish it.
 
-**Chisel Golem.** A tall unfinished statue with a chisel groove down its cheek
-and a bright metal pin through the left shoulder. It walks the quarry benches
-and the cleft. It turns its chisel arm at a narrow gap to clip the first
-shield in line, and when it is hurt it sets one knee down and closes the path
-with its back. A veteran says: the shoulder pin turns before the arm does.
+**Chisel Golem.** A tall unfinished statue with a tool groove still open
+down its face and a bright metal pin through one shoulder, where the
+masons meant to hang an arm that was to be carved later. It walks the
+newer benches of the Sun Quarry and the cleft. Fresh chisel marks on a
+face that no crew is working are its doing; it cuts at the rock it came
+from. It turns its working arm into a narrow gap and clips the first
+shield in a file, and it trades blows steadily until it has been badly
+cracked. Then it sets one knee down and closes the path with its back,
+and is very hard to shift. The pin in the shoulder turns before the arm
+does.
 
-**Quarry Golem.** Block-built, dusted with fresh white chips, with a square
-socket in the centre of its chest where something was to be fitted. It guards
-the vault. It strides onto a bench and hammers the ground beside the nearest
-fighter, or drags one foot through scree to throw the ridge at the party in a
-low wave. It comes on until it stops. A veteran says: stand to the side of
-the socket, never in front of it.
+**Quarry Golem.** A figure built of squared blocks, dusted with fresh
+white chips, with a square socket in the centre of its chest where
+something was to be fitted and never was. It keeps the masons' vault and
+the tower's lower levels. Square prints in the grit and a trail of white
+chips mean one has passed. It has no craft at all. It strides onto a
+bench and hammers the ground beside the nearest person, or drags one
+foot through loose scree and throws the whole ridge forward in a low
+wave, and it comes on until it stops. Quarry crews keep to one side of
+the socket and never stand before it.
 
-**Block Warden.** A man-sized jointed figure with a pick, five pale studs
-along the haft. It keeps the vault and the middle tower. It shows the pick
-high and jabs for the inside of a shield, and it leaves an empty lane along a
-wall for a pursuer to take. A veteran says: the open lane is the trap. It was
-made to manage a yard.
+**Block Warden.** A jointed figure the size of a man, with a pick, made
+of trimmed offcuts pinned together with iron. It manages the vault as a
+foreman manages a yard, and offcuts found stacked and squared where they
+had been lying loose are its work. It is cleverer than the others. It
+shows the pick high and jabs low, for the inside of a shield, and it
+leaves an open lane beside a wall for someone to run down, and strikes
+them as they pass. It waits for a mistake and makes few of its own.
 
-**Quarry Seam Mason.** A masked stone cutter with a square mallet, a wedge
-and a chalk line across the left sleeve; under the mask the face was never
-carved. It works in the top of the tower. It plants the wedge in a floor
-groove and swings at the knee beside it, or holds the mallet low across a
-passage and waits for a step. A veteran says: when the chalk draws back from
-the wedge, move the leg.
+**Quarry Seam Mason.** A figure in the shape of a stonecutter, with a
+square mallet, a wedge and a mask. Under the mask no face was ever
+carved. It works in the top of the tower, striking chalk lines along the
+floor grooves and setting its wedge to them, and the fresh chalk is how
+climbers know. It plants the wedge in a groove and swings the mallet at
+whatever knee is beside it, or holds the mallet low across a passage and
+waits for a step forward. It does not leave its work to pursue, and it
+comes back to the same groove afterwards.
 
 ### Lizards
 
-Cold-blooded. At dawn any of them can be stepped over; by noon none can be
-outrun.
+Cold-blooded, the first of a line that goes on up through the lizard-men
+of the coast. At dawn any of them can be stepped over; by the heat of the
+day none can be outrun; and at dusk they stiffen again where they lie.
 
-**Quarry Lizard.** Grey, pale-eyed, blunt-scaled, with a line of white dust
-along the hinge of its jaw. It lies flat on a bench and bites the boot that
-crosses its shadow, then runs along the bench edge pressed to the wall. It
-eats centipedes and ticks. A veteran says: it will not stay to fight. Look
-where your shadow is going.
+**Quarry Lizard.** A grey lizard as long as a man's arm, pale-eyed and
+blunt-scaled, the colour of the benches it lives on. It eats centipedes,
+ticks and beetles, and kites take it at first light. A bench where
+lizards bask is polished in oval patches by their bellies, with curls of
+shed skin blown into the corners. It is not brave. It lies flat in a
+bench's shadow and bites the boot that steps across it, then runs along
+the edge pressed to the wall and does not come back. People crossing the
+quarry watch where their own shadow is about to fall.
 
-**Redscale Lizard.** Copper-backed, thick in the tail, black-clawed, with
-three red plates raised above the hips. It holds the ravine shelves and the
-cliff road. It swings its tail through the scree and drives its head into the
-opening, and it presses whatever it costs. An unbroken ring of thick scale
-surrounds the base of the tail. A veteran says: the three plates turn toward
-you first, and the tail follows them.
+**Redscale Lizard.** Twice the size, copper along the back, with a
+thick tail ringed at the base in heavy scale and a row of raised plates
+over the hips. It holds the ravine shelves and the cliff road and eats
+smaller lizards, eggs and windfall apricots; only the old one in the
+cleft eats it. Its tail leaves a groove through scree between two lines
+of clawed prints. It gives no ground. It swings the tail to clear the
+scree and drives its head into the opening, or plants its forefeet and
+lashes backward at whoever is on the shelf below, and it presses whatever
+it costs. The plates over the hips lift before the tail moves.
 
-**Stoneback Gecko.** Broad, low-bellied, pebble-scaled, with a pale ridge
-from skull to hip. It lives in the red canyon and the cleft. It snaps at a
-weapon hand that reaches down, and turns its back to a blow to push the
-attacker toward the wall. A veteran says: when the ridge sinks flat, lift
-your hands.
+**Stoneback Gecko.** A broad low gecko with scales like set pebbles and
+a pale ridge down the spine, which hunts moths and centipedes on the
+walls of the Red Canyon and the cleft after dark. White-tipped droppings
+down a wall and a scatter of moth wings beneath mark its beat. It keeps
+its belly to the stone. It snaps at a weapon hand that reaches down to
+it, and when it is hurt it turns its back to the blow and shoves its
+attacker toward the wall. A hand held low is what it bites.
 
-**Red Scree Salamander.** A pale salamander of the tower's warm shelves, with
-a row of dark spots that show only when its ribs widen. It slides along a
-crack and flicks its tongue at a hand braced on the wall, then turns on one
-foreleg and is gone through the slit it came by. A veteran says: do not lean
-on a warm wall.
+**Red Scree Salamander.** A pale soft-skinned salamander of the tower's
+warm top levels, where it lives in the cracks of the red shelves and
+eats ticks. It leaves a damp line on warm stone that dries as one
+watches. It does not stand and fight. It slides along a crack and flicks
+its tongue, which burns, at a hand braced on the wall, then turns on one
+foreleg and is gone through the slit it came by. The warmth it needs is
+not this floor's; it is living as near as it can get to the one above.
 
 ### Birds of prey and carrion
 
-The stoop begins here.
+The stoop begins here, over cliffs that give a bird height without the
+trouble of climbing.
 
-**Cliff Vulture.** Bare red crown, long pale wings, one dark quill bent
-outward from the left. It nests above the cliff road and the canyon and
-waits for what falls. It dives past a face to peck the hand that guards the
-eyes, or lands on a ledge and beats grit down into the ravine. Where one
-comes, the ledge comes. A veteran says: the bent quill folds tight when the
-dive begins.
+**Cliff Vulture.** A pale long-winged bird with a bare red crown, which
+nests in rows on the ledges over the cliff road and the Red Canyon. It
+eats what falls. The ledges are whitewashed with droppings in long
+streaks that can be seen from Stachion. It does not kill, but it does
+not wait for the dying to finish, and it comes in numbers. It dives past
+a face to peck at the hand that goes up to guard the eyes, or lands on a
+ledge and beats grit down into the ravine onto whoever is climbing.
+Where one comes down, the ledge follows.
 
-**Razor Kite.** A narrow kite with a black hooked beak, a pale forked tail
-and a feather missing near the right wingtip. It hunts the ravine in threes
-and takes lizards at dawn while they are slow. It drops behind the last
-traveller and rakes with the edge of a wing, then turns in the crosswind and
-cuts low across two steps. A veteran says: it is always the last in the file.
-Put your best shield there.
+**Razor Kite.** A narrow fork-tailed kite with a black hooked beak and
+wing feathers stiff enough to cut. They hunt the Split Ravine in threes,
+taking lizards at first light and bats at dusk, and they spike what they
+cannot eat at once on the rope rail's posts, where it dries. A kite
+never meets a party head on. One drops behind the last person in a file
+and rakes with the edge of a wing, turns in the crosswind, and cuts low
+across the next two steps. They leave when they are hurt. Quarry crews
+put their best shield at the back.
 
 ### Bats
 
-**Canyon Bat.** Broad-winged, blunt-muzzled, with torn ear edges and a white
-patch on the left ear. It roosts in the ravine and the tower shaft and lines
-its roost with shed lizard scale. It claps its wings once and bites toward
-the sound of a drawn blade, or dives down a strip of shade to knock a helmet
-sideways. A veteran says: draw before you go in, not when you hear it.
+**Canyon Bat.** A broad-winged, blunt-muzzled bat with ragged ears,
+which roosts in the Split Ravine and the tower's shaft and hunts moths
+over the floor's few waters by night. It lines its roost with shed
+lizard scale, gathered piece by piece, and a crack stuffed with grey
+scale is a roost. It finds its way by sound and fights by it. It claps
+its wings once and bites toward the scrape of a blade being drawn, or
+dives down a strip of shade to knock a helmet sideways. It does not
+give up. People who know the ravine draw before they go in, and go in
+quietly.
 
 ### Things under the stones
 
-**Scree Centipede.** Many-legged, red, nesting under shifting rock, with a
-band of dark plates near the fifth pair of legs. It threads between two
-stones and bites a heel before the rubble settles, or curls into a ring and
-rolls away downhill. A veteran says: it bites once and rolls. Do not follow
-it down a slope.
+**Scree Centipede.** A red centipede as long as a leg, many-jointed, that
+nests under shifting rock in the quarry and the tower. It eats beetles,
+moths and ticks, and lizards eat it. Scree that settles with a small
+rattle when nothing has stepped on it has one moving beneath. It threads
+between two stones and bites a heel before the rubble stops sliding,
+and if that draws an answer it curls into a ring and rolls away
+downhill. It is not worth following down a slope.
 
-**Stone Tick.** Flat, grey, hard-rimmed, with six short hooked legs and a
-blue-black spot near the mouth. It lives in the vault and on the tower
-ceilings and feeds on anything warm. It crawls under a greave and pierces the
-leather at the ankle, or drops onto a second fighter while the first turns. A
-veteran says: look up when the one beside you looks down.
+**Stone Tick.** A flat grey tick the size of a hand, hard-rimmed, with
+six short hooked legs. It lives in the vault and on the ceilings of the
+tower and drinks from anything warm. Old boots from this floor are
+pitted at the ankle with small round scars. It crawls under a greave and
+pierces the leather, and it does not hunt alone: while one person is
+looking down at an ankle, another tick lets go of the ceiling above the
+person beside them.
 
 ### The field boss
 
-**Great Stoneback.** An old canyon lizard with scales thickened by grit and
-sun. The hanging slab above its head carries a fresh pale scrape. In **Cleft
-Headwall** it keeps its head low under the slab and drives straight through
-the narrow cleft, or drags its head beside the scree while its tail cuts
-across and knocks a climber from the sheltered wall. In **Stoneback Lunge**
-it rears against the gust and turns its shoulders to sweep the whole passage.
-The wind dies in the cleft before it drives; keep a foot against the wall
-when the dust stops moving. Breaking the head lifts the crown scale from its
-ridge.
+**Great Stoneback.** A stoneback gecko of great age, grown to the length
+of a cart, its scales thickened by grit and sun into something nearer
+rock than hide. It lies under the hanging slab at the head of the wind
+cleft and eats what comes in. The slab above its head carries a fresh
+pale scrape, renewed each time it rises. In **Cleft Headwall** it keeps
+its head low under the slab and drives straight down the narrow cleft,
+or drags its head along the scree while its tail cuts across and knocks
+a climber from the sheltered wall. In **Stoneback Lunge** it rears
+against the gust and turns its shoulders to sweep the whole passage. The
+wind dies in the cleft just before it drives; when the dust stops
+moving, a foot should already be against the wall. Breaking the head
+lifts the crown scale from its ridge.
 
-*The false story.* **The Crowned Retreat**: that when it braces its crown
-against the slab it is backing away, lifting its head to withdraw up the
-cleft, and can be pressed. The brace is real. What follows is a low
-crosswise thrust of the head at whoever pressed.
+*The false story.* **The Crowned Retreat**: that when it braces its
+crown against the slab it is backing away, lifting its head to withdraw
+up the cleft, and can be pressed. The brace is real. What follows is a
+low crosswise thrust of the head at whoever pressed.
 
 ### The floor boss
 
-**The Irrational Cube.** A stone guardian assembled from faces of different
-grain. Each turn shows a new corner and leaves one side of the chamber open.
-In **Five Straight Lines** it turns one flat face to the party and strikes
-along the floor grooves, a short arm blow or a hammer of the whole face. In
-**The Missing Corner** it moves its weight to the empty corner and leaves the
-centre clear for a short count, then brings a corner through the space a
-fighter has just entered. In **Right Face Forward** it closes the open side
-and strikes from the face that had been turned away. Count the floor lines,
-not the faces; the open corner closes when grit begins to move. Breaking the
-left arm works a dense corner block loose.
+**The Irrational Cube.** A stone guardian assembled from faces of
+different grain, none of which was cut to meet its neighbours. It is the
+golems' kind carried as far as it will go: a thing built of every piece
+the quarry could not use. Each turn it makes shows a new corner and
+leaves one side of the chamber open. In **Five Straight Lines** it turns
+one flat face to the party and strikes along the floor grooves, a short
+arm blow or a hammer of the whole face. In **The Missing Corner** it
+moves its weight to the empty corner and leaves the centre clear for a
+short count, then brings a corner through the space someone has just
+entered. In **Right Face Forward** it closes the open side and strikes
+from the face that had been turned away. The thing to count is the lines
+on the floor, not the faces; the open corner closes when grit begins to
+move. Breaking the left arm works a dense corner block loose.
 
-*The false story.* **The Fifth Side Falls**: that after it rotates toward
-the wall a blow arrives along the upper edge of the chamber, as if a fifth
-face came down from above, and that people should crouch. It has no face
-above. The rotation is followed by a corner at standing height, through
-wherever someone has just crouched.
+*The false story.* **The Fifth Side Falls**: that after it rotates
+toward the wall a blow arrives along the upper edge of the chamber, as
+if a fifth face came down from above, and that people should crouch. It
+has no face above. The rotation is followed by a corner at standing
+height, through wherever someone has just crouched.
 
 ### Plants
 
-Very little, and all of it where water or shade collects: chickpea on the
-canyon ledges, cumin gone wild in old plots, thick-leaved spinach below the
-sun line, thyme in the cracks, apricot in the retaining walls, one kind of
-melon on vines behind a fallen block.
+Very little, and all of it where water or shade collects: chickpea on
+the canyon ledges, cumin gone wild in old plots, thick-leaved spinach
+below the sun line, thyme in the warm cracks, apricot in the retaining
+walls, melon on vines behind a fallen block, lichen on every face left
+alone.
 
-**The floor's one flower** grows only in drill holes. Where a row of holes
-was bored along a face to split a block and the block was never taken, a blue
-flower no bigger than a fingernail comes up in each hole, so an abandoned
-face shows a straight dotted line of blue. A crushed leaf rubbed along a
-chalk mark fixes it against rain, which a few gauge makers know. It has no
-name.
+**The floor's one flower** grows only in drill holes. Where a row of
+holes was bored along a face to split a block and the block was never
+taken, a blue flower no bigger than a fingernail comes up in each hole,
+so an abandoned face shows a straight dotted line of blue. A crushed
+leaf rubbed along a chalk mark fixes it against rain, which a few gauge
+makers know. It has no name.
 
 ### Fish
 
-**Quarry Pool Minnow.** It shelters in the shadow of a single sunk
-chiselstone in the flooded cut.
+**Quarry Pool Minnow.** A tiny grey fish of the flooded cut that
+shelters in the shadow of a single sunk block and moves round the block
+as the light does. It is the bait for everything else in that water.
 
-**Seep Loach.** Flat-bellied, it follows the damp gravel where the ravine
-seep broadens.
+**Seep Loach.** A flat-bellied loach that follows the damp gravel where
+the ravine seep broadens into a pool. On a dry day it can be found a
+yard from open water, under a wet stone.
 
-**Ochre Carp.** Yellow-brown, the colour of the quarry dust washed into its
-pool.
+**Ochre Carp.** A carp the yellow-brown of the quarry dust that washes
+into its pool. It tastes of chalk unless it is kept a day in the seep
+first.
 
-**Splitfin Bream.** Its rear fin has a natural notch.
+**Splitfin Bream.** A bream with a natural notch in its rear fin, which
+makes it easy to pick out in a mixed catch. Stachion's fishers say it
+was measured and found a little short.
 
-**Shadow Dace.** It keeps just inside the moving shade line along the ravine
-pool, and moves with it.
+**Shadow Dace.** A dace that keeps just inside the moving line of shade
+along the ravine pool, and crosses the pool in the course of a day
+without ever entering the light.
 
-**Pebble Chub.** Thick-lipped, it turns small pale stones over near the seep
-mouth.
+**Pebble Chub.** A thick-lipped chub that turns small pale stones over
+near the mouth of the seep, looking under each. It can be heard doing
+it.
 
-**Cold Step Trout.** They gather below the flooded steps where cold water
-wells up.
+**Cold Step Trout.** A trout that gathers below the flooded steps where
+cold water wells up through the deepest joint. It is the one fish on
+the floor that people from wetter floors recognise.
 
-**Ravine Barbel.** Long feelers probe between slabs that fell from opposite
-walls.
+**Ravine Barbel.** A barbel whose long feelers probe between slabs that
+fell from opposite walls of the ravine. It lives in the crack between
+two rockfalls and nowhere else.
 
-**Cleft Char.** A dark red belly, hidden until it rolls beneath the cleft's
-narrow opening.
+**Cleft Char.** A char with a dark red belly that shows only when it
+rolls under the narrow opening of the cleft. It is caught lying down.
 
-**Slatejaw Catfish.** Its lower jaw is nearly flat, for feeding against
-dressed stone.
+**Slatejaw Catfish.** A catfish with a lower jaw nearly flat, for
+scraping the dressed stone of the old quarry walls. It leaves pale
+stripes on the green.
 
-**Long Quarry Eel.** Striped with old abrasions from squeezing between
-close-set blocks.
+**Long Quarry Eel.** An eel striped with old scrapes from squeezing
+between close-set blocks. It comes out of the masonry at dusk like a
+rope being paid out.
 
-**Quarry Sleeper.** A broad catfish of the flooded steps that lies so still
-that dust settles along its head. The quarry hands swear they once laid a
-measuring line over it before seeing that their bottom mark was breathing.
+**Quarry Sleeper.** A broad catfish of the flooded steps that lies so
+still that dust settles along its head. The quarry hands swear they once
+laid a measuring line across it before they saw that their bottom mark
+was breathing.
 
-**Pale Mouth.** A long eel of the underpool of which only the open white
-mouth is ever seen, rising beneath the ledge. A bait that vanishes without
-moving the float is called a greeting from it, though most are stolen by
-char.
+**Pale Mouth.** A long eel of the pool under the cleft, of which only
+the open white mouth is ever seen, rising beneath the ledge. A bait that
+vanishes without moving the float is called a greeting from it, though
+most are stolen by char.
 
 ## What people make of it
 
 ### Materials
 
-**Quarry Scale.** Grey scale from a quarry lizard or a gecko, or picked out
-of a bat's roost where it was laid as lining. Sewn in rows it makes a hide
-that turns grit and chips.
+**Quarry Scale.** Grey scale from a quarry lizard or a gecko, or picked
+out of a bat's roost, where it was laid for lining. Sewn in overlapping
+rows on a backing it makes a hide that turns grit and flying chips. It is
+what a quarryman's apron is made of.
 
-**Redscale Plate.** A copper-red plate from the ravine lizard or the tower's
-salamander, thick as a thumbnail. It is the floor's best hide and is used
-plate by plate.
+**Redscale Plate.** A copper-red plate from the ravine lizard or the
+tower's salamander kin, as thick as a thumbnail. It is the floor's best
+hide and is used one plate at a time, each laced to the next. It stays
+cool against skin on a sunlit bench.
 
-**Cliff Vulture Quill.** A long hollow quill from a vulture or a kite. Split
-and twisted, quills are the floor's cord; whole, they are its pens.
+**Cliff Vulture Quill.** A long hollow quill from a vulture or a kite.
+Split and twisted, quills are the floor's cord, for want of any plant
+that gives one. Whole, they are the pens with which Stachion keeps its
+numbers.
 
-**Golem Chiselstone.** The hard bit from a golem's working arm or body: a
-lump of stone with tool steel grown through it. A smith breaks the stone away
-and keeps the steel.
+**Golem Chiselstone.** The hard working bit from a golem's arm or body:
+a lump of stone with tool steel grown through it like a vein. A smith
+breaks the stone away and keeps the steel, which holds an edge better
+than anything he could make from ore.
 
-**Warden Joint Pin.** An iron pin from the joint of a warden or a tower
-mason. They are all one gauge, which is why Stachion's own tools fit them.
+**Warden Joint Pin.** An iron pin from the joint of a block warden or
+one of the tower's masons. They are all of one gauge, to the hair, which
+is why Stachion's own tools were made to fit them and not the other way
+about.
 
-**Scree Chitin.** Red plate from a centipede or the rim of a stone tick,
-worked as bone.
+**Scree Chitin.** Red plate from a centipede or the hard rim of a stone
+tick. It is worked as bone, and its chief use is the small curved
+scrapers that masons clean a joint with.
 
 ### Keys
 
-**Stoneback Crown Scale.** The brow scale of the old lizard, lifted from the
-fractured ridge when its head breaks.
+**Stoneback Crown Scale.** The great scale from the brow of the old
+lizard in the cleft, lifted from its ridge when the head breaks. It is
+grey outside and red within, like freshly split rock, and nearly as
+heavy.
 
-**Irrational Cornerstone.** A dense corner block from the cube's broken left
-arm. Striking the block's broad face until it crumbles loses the clean inner
-angle.
+**Irrational Cornerstone.** A dense block from the broken left arm of
+the cube, with one inner angle cut perfectly true. Striking the block's
+broad face until it crumbles loses the angle, which is the only reason
+to carry it out.
 
-**Redscale Tail Collar.** An unbroken ring of scale from round a cut tail
-base. A tail merely battered flat gives nothing.
+**Redscale Tail Collar.** The unbroken ring of heavy scale from the root
+of a redscale's tail. It has to be cut away clean; a tail that was only
+battered flat gives a handful of loose plates.
 
-**Kite Wing Spar.** The long hollow outer spar, cut at the moving wing
-joint.
+**Kite Wing Spar.** The long hollow outer spar of a razor kite's wing,
+cut at the joint while the wing was moving. A crushing blow splinters it.
+It weighs almost nothing and will not bend.
 
-**Quarry Sleeper Head Plate.** Almost rectangular, with a raised rim where
-it has rubbed the quarry step.
+**Quarry Sleeper Head Plate.** The plate of bone that roofed the great
+catfish's skull, almost rectangular, with a raised rim where it rubbed
+the quarry step for years.
 
-**Pale Mouth Tooth.** One long tooth with a shallow channel down its inner
-face.
+**Pale Mouth Tooth.** One long tooth from the eel under the cleft, with
+a shallow channel down its inner face.
 
-**Gale Cleft Cedar Block.** A block of imported cedar that an old mason's
-chest kept dry beyond the draught crack, wrapped in sailcloth. Its grain is
-still fragrant when pared.
+**Gale Cleft Cedar Block.** A block of cedar from somewhere far below,
+kept dry in an old mason's chest beyond the draught crack, wrapped in
+sailcloth. Its grain is tight, and it still smells when a shaving is
+taken.
 
-**Vault Angle Pin.** A bent iron pin forged round an exact stone corner,
-which keeps a sharper inner angle than a cold-bent bar.
+**Vault Angle Pin.** A bent iron pin that was forged round an exact
+stone corner, and so keeps a sharper inner angle than any bar bent cold.
+It lay below a row of ordinary pins in a coffer with a thick bottom.
 
-**Stachion Gauge Plate.** A mason's worn measuring plate with one true edge
-left, given away once a replacement has been supplied to his crew.
+**Stachion Gauge Plate.** A mason's measuring plate, worn at three edges
+and still true along the fourth. A foreman gives it up only after a new
+one has been supplied to his crew.
 
-**Mason Mark.** A chip of dressed stone bearing a mason's cut mark, taken
-from the vault. Stachion collects them and matches them to its old ledgers.
+**Mason Mark.** A chip of dressed stone bearing one mason's cut mark,
+from the vault under the canyon. Stachion matches them against its
+oldest ledgers, to learn who cut what before the stone began to walk.
 
-### Food
+### What the floor gives the pot
 
-**Quarry Lizard Loin.** Two pale strips from along the back, which cook
-evenly once their thick ends are split.
+**Quarry Lizard Loin.** Two pale strips from along a quarry lizard's
+back. They cook evenly only if their thick ends are split first, and
+taste like fowl that has been kept lean.
 
-**Cliff Vulture Thigh.** Dark meat with long sinews to be drawn before it is
-fit for the workers' pot.
+**Cliff Vulture Thigh.** Dark thigh meat, full of long sinews that have
+to be drawn out before it goes in the workers' pot. It is strong, and
+needs long cooking and something to carry it.
 
-**Scree Centipede Meat.** Firm small pieces from the body casing, washed
-free of the grit between its segments.
+**Scree Centipede Meat.** Small firm pieces taken from the body casing
+and washed until no grit is left between them. One centipede fills a
+skillet.
 
-**Canyon Chickpeas.** Small hairy pods on grey-green bushes along the
-sheltered ledges.
+**Canyon Chickpeas.** Chickpeas from small hairy pods on grey-green
+bushes along the canyon's sheltered ledges. They are the floor's staple,
+and every tavern on it soaks a tub of them overnight.
 
-**Wild Cumin Seed.** Dry heads from the quarry's abandoned edge plots.
+**Wild Cumin Seed.** Dry seed heads from the quarry's abandoned edge
+plots, where nobody has walked to trample them. Crushed, it is the smell
+of Stachion at supper.
 
-**Mountain Spinach.** Thick leaves from cool cracks below the sun line, firm
-after a short boil.
+**Mountain Spinach.** A thick-leaved green from the cool cracks below
+the sun line, which stays firm after a short boil. It is picked in the
+shade and wilts in the light.
 
-**Cliff Apricot.** Small orange fruit from trees rooted in the road's old
-retaining wall.
+**Cliff Apricot.** A small orange apricot from trees rooted in the
+road's old retaining wall. They ripen all at once and fall onto the cart
+road, so they are picked in a hurry.
 
-**Canyon Thyme.** Leaves so small that cooks strip them straight into a
-folded cloth.
+**Canyon Thyme.** A low woody thyme with leaves so small that cooks
+strip the stems straight into a folded cloth to keep from losing them.
 
-**Rock Melon.** Small and hard-rinded, ripening behind a fallen block that
-keeps the carts off its vines.
+**Rock Melon.** A small melon with a hard rind, ripening on vines that
+a fallen block shields from the quarry carts. It is the one cool sweet
+thing the floor gives.
 
-**Chickpea Bait Paste.** Dense enough to stay on a hook through a long drop
-into cold water.
+**Chickpea Bait Paste.** Ground chickpea worked to a dense paste, which
+stays on a hook through a long drop into cold water. Left in a warm
+pocket it turns sour within the day.
 
-**Lizard Fat Bait.** Clean fat from the loin, cubed for the hook or rendered
-for the kitchen.
+**Lizard Fat Bait.** Clean fat trimmed from the loin and cut into
+cubes. Trout in the flooded cut take it; what the anglers do not use is
+rendered for the kitchen.
 
-**Gosukai Apricot Preserve.** Wall-grown apricots reduced with little sugar,
-bright and sour, kept by one household cook for private exchanges.
+**Gosukai Apricot Preserve.** Wall-grown apricots boiled down with very
+little sugar, bright and sour. One household cook in Gosukai makes it
+and keeps it for people who have brought her the fruit.
 
-**Cumin Lizard Loin.** Split loins rubbed with crushed cumin over spinach.
+### What is cooked from it
 
-**Vulture and Chickpea Pot.** Thigh cooked down among chickpeas until the
-dark fibres part with a spoon.
+**Cumin Lizard Loin.** Split loins rubbed with crushed cumin, roasted,
+and served on spinach, which takes up the clear juices. It is the
+foreman's dish on a day when a block has come away clean.
 
-**Scree Meat Skillet.** Small pieces browned in one layer.
+**Vulture and Chickpea Pot.** Vulture thigh cooked among chickpeas for
+as long as a shift lasts, until the dark fibres part under a spoon.
 
-**Quarry Fish with Spinach.** Carp and bream over thick leaves, there being
-no grain to put under them.
+**Scree Meat Skillet.** Centipede meat browned in a single layer in a
+dry skillet, with something sour squeezed over after it has left the
+fire.
 
-**Ravine Fish Cakes.** Dace and chub bound with mashed chickpea.
+**Quarry Fish with Spinach.** Carp and bream cut in portions and laid on
+thick spinach leaves, there being no grain grown on the floor to put
+under them.
 
-**Three Cold Waters Stew.** Trout skin-up over barbel and char in thyme
-broth.
+**Ravine Fish Cakes.** Dace and chub from the seep, chopped coarse and
+bound with mashed chickpea, so that the pieces of fish can still be
+seen.
 
-**Slatejaw and Long Eel Roast.** Catfish and eel coils with split apricots
-in a heavy covered dish.
+**Three Cold Waters Stew.** Trout, barbel and char, one from each of the
+floor's waters, in a thyme broth, with the trout laid skin up on top.
 
-**The Quarry Rest Feast.** The Sleeper lifted from its cooking slab in
-twelve portions, Pale Mouth carved into a separate shallow pot.
+**Slatejaw and Long Eel Roast.** Thick pieces of catfish and coils of
+eel roasted in a heavy covered dish with split apricots between them.
 
-**Shadow Greens Broth.** Clear stock of strained small fish with spinach and
-thyme from the cool side.
+**The Quarry Rest Feast.** The Sleeper lifted from a wide cooking slab
+in twelve portions, with Pale Mouth carved into a separate shallow pot.
+It is named for the day the quarries stop, and has not yet been served
+on it.
 
-**Apricot Stone Pan Cake.** Halved apricots baked cut side down, leaving
-orange hollows.
+**Shadow Greens Broth.** A clear stock of the smallest fish, strained,
+with spinach and thyme from the canyon's cool side. Gosukai drinks it
+at midday in the shade.
 
-**Quarry Cutlet Rice.** Lizard cutlets standing in for a meat the cook
-remembers, with a sour apricot spoonful for the sauce.
+**Apricot Stone Pan Cake.** A cake baked over halved apricots laid cut
+side down, and turned out, so that its top is marked with orange
+hollows.
 
-**Chickpea Fat Cakes.** Chickpea paste in rendered lizard fat, crisp at the
-edges and speckled with cumin.
+**Quarry Cutlet Rice.** Lizard loin crumbed and fried and laid over
+bought rice, with a spoonful of sour apricot where a brown sauce should
+be. Its cook is remembering a different meat.
 
-**Stachion Split Pea Supper.** Chickpeas split after soaking, thick enough
-for one hand.
+**Chickpea Fat Cakes.** Chickpea paste fried in rendered lizard fat
+into cakes with crisp edges, speckled with cumin. They are sold on the
+quarry stair.
 
-**Gosukai Melon Curd.** Cool melon round a warm curd mound streaked with
-preserve.
+**Stachion Split Pea Supper.** The Split Stone's dish: chickpeas split
+after soaking and cooked thick enough to eat with one hand, the other
+being presumed to be still at work.
 
-**Stachion Cumin Ale.** A scant measure of cumin gives it a dry smell.
+**Gosukai Melon Curd.** The Cool Wall's dish: a warm mound of curd
+streaked with apricot preserve, with cubes of cold melon round it.
 
-**Gosukai Melon Cup.** Melon pressed through cloth.
+### What is drunk
 
-**Canyon Apricot Wine.** The stones are taken out before the jar is sealed.
+**Stachion Cumin Ale.** A bought-grain ale with a scant measure of cumin
+in the cask, which gives it a dry smell. The measure is exact and is
+posted on the tavern wall.
 
-**Quarry Black Tea.** Strong, with a slice of dried apricot on the saucer.
+**Gosukai Melon Cup.** Melon pressed through a cloth and brought up from
+the shaded cellar only when a cup is asked for, since it warms in
+moments.
 
-**Cold Chickpea Water.** Lightly salted cooking water cooled in the seep,
-for workers who do not want ale.
+**Canyon Apricot Wine.** A wine of the wall apricots, made with the
+stones taken out before the jar is sealed, so that it smells of fruit
+and not of wood.
+
+**Quarry Black Tea.** Strong black tea with a slice of dried apricot on
+the saucer, for people coming in with stone dust in their throats.
+
+**Cold Chickpea Water.** The lightly salted water chickpeas were cooked
+in, cooled in the seep. It is given to workers who do not want ale and
+costs nothing.
 
 ### Remedies and the shelf
 
-**Quarry Draught.** The common draught made on thyme. It closes a shallow
-cut and tastes of a warm ledge.
+**Quarry Draught.** The common green draught as Stachion's apothecary
+makes it, on thyme. It closes a shallow cut and tastes of a warm ledge.
 
-**Canyon Thyme Draught.** Steeped through a tied cloth to keep the leaves
-out.
+**Canyon Thyme Draught.** The household's steeped version, made through
+a tied cloth, since the leaves are too small to strain out afterwards.
 
-**Strong Canyon Thyme Draught.** Thick enough to leave separate drops on the
-lip of the spoon.
+**Strong Canyon Thyme Draught.** The same reduced until it stands in
+separate drops on the lip of the spoon. It is dosed by the drop.
 
-**Dust Eye Wash.** A spinach steep that clears quarry grit from the eyes and
-steadies whoever uses it for a while.
+**Dust Eye Wash.** A steep of mountain spinach for bathing the eyes. It
+clears quarry grit and smoke, and whoever has used it stands a little
+steadier for a while. It mends no wound.
 
-**Surefoot Tonic.** A measured cup that quickens the feet for one crossing
-of a shelf.
+**Surefoot Tonic.** A measured cup, sharp with thyme, that quickens the
+feet for one crossing of a shelf. It is sold by the cup at the head of
+the cliff road.
 
-**Pentagon Slow Draught.** Apricot thickened in the bottle; it gives
-strength back over the length of a meal.
+**Pentagon Slow Draught.** Apricot thickened in the bottle. It gives
+strength back gradually, over the length of a meal, and is carried into
+the tower.
 
-**Stachion Linen Bandage.** A soft pad of carried-in linen with spinach
-against the cut.
+**Stachion Linen Bandage.** A soft pad of bought linen with spinach
+pressed against the cut. It ends bleeding. Linen is dear here, and the
+bandage is washed and used again.
 
-**Stachion Scree Net.** A short square net weighted for a tick or a
-centipede.
+**Stachion Scree Net.** A short square net weighted at the corners,
+made to hold a tick or a centipede by its hooked legs for as long as it
+takes to cross a shelf.
 
-**Stachion Cumin Fire Flask.** A sealed oil flask that lights dry brush and
-will not crack a golem.
+**Stachion Cumin Fire Flask.** A sealed flask of lamp oil, marked with a
+pinch of cumin in the wax so it can be told from the others in the dark.
+It will light dry brush in the vault and does nothing to a golem.
 
 ### Gear
 
 **From the Stachion smith.**
 
-- **Stachion War Pick.** A quarryman's pick with the eye strengthened, its
-  beak ground square to seat in a joint.
-- **Quarry Maul.** The sledge used for driving wedges, unchanged. Its faces
-  are mushroomed from honest work.
-- **Redscale Sabre.** A curved blade with a grip scaled in red plate that
-  stays cool in the hand on a sunlit bench.
-- **Cliff Pike.** A long spear with a quill-bound shaft, for a road where
-  the enemy comes from above.
-- **Mason Staff.** A measuring staff, notched at even spans along its whole
-  length and shod with iron.
-- **Block Halberd.** A square axe blade with a spike, heavy as a dressed
-  stone and nearly as plain.
-- **Stachion Plain Sword.** Blunt-ended guard that slides past a quarry
-  apron; a straight blade with a dull grey spine.
-- **Stachion Plain Rapier.** A thin point for the joint in a layered coat,
-  and a narrow guard that leaves the other hand clear on the steps.
-- **Stachion Plain Knife.** A flat grip that lies close to the belt when a
-  climber bends against a shelf.
-- **Stachion Plain Mace.** A plain iron head that turns a blow toward the
-  joints of a shell.
-- **Stachion Plain Hand Axe.** A compact head that clears a belt pouch on a
-  crowded bench.
-- **Stachion Plain Greataxe.** Pale dust in the grain of a long handle; it
-  needs more room than a cleft allows.
-- **Stachion Plain Greatsword.** A blade that spans a quarry stair, its
-  leather grips darkened by workers' gloves.
+- **Stachion War Pick.** A quarryman's pick with the eye strengthened
+  and the beak ground square, so that it seats in a joint between blocks
+  and can be levered.
+- **Quarry Maul.** The sledge used for driving wedges, sold unchanged.
+  Its faces are mushroomed from work before it ever reaches the rack.
+- **Redscale Sabre.** A curved blade with a grip scaled in red plate,
+  which stays cool in the hand on a bench in full sun.
+- **Cliff Pike.** A long spear with a shaft bound in split quill, made
+  for a road where the enemy comes from above and has to be met at
+  arm's length overhead.
+- **Mason Staff.** A measuring staff, notched at even spans for its
+  whole length and shod with iron. It is still used to measure.
+- **Block Halberd.** A halberd with a square axe blade and a spike, as
+  heavy as a dressed stone and nearly as plain.
+- **Stachion Plain Sword.** A straight sword with a guard blunted at
+  both ends, so that it slides past a quarry apron, and a blade with a
+  dull grey spine.
+- **Stachion Plain Rapier.** A thin thrusting blade for the joint in a
+  layered coat, with a guard narrow enough to leave the other hand free
+  on the steps.
+- **Stachion Plain Knife.** A knife with a flat grip that lies close to
+  the belt when its owner bends against a shelf of stone.
+- **Stachion Plain Mace.** A mace with a plain iron head, made to turn a
+  blow into the joints of a shell or a coat of plates.
+- **Stachion Plain Hand Axe.** An axe with a compact head that clears a
+  belt pouch when it is drawn on a crowded bench.
+- **Stachion Plain Greataxe.** A broad axe on a long handle with pale
+  quarry dust worked into the grain. It needs more room than a cleft
+  allows.
+- **Stachion Plain Greatsword.** A two-handed blade as long as a quarry
+  stair is wide, its leather grips darkened by stoneworkers' gloves.
 
 **From the Stachion armorer.**
 
-- **Quarry Helm.** A round iron cap with a wide brim against falling chips,
-  worn by quarry hands before anyone thought of fighting in it.
-- **Redscale Vest.** A sleeveless coat of red plates laced to grey scale,
-  left open under the arms where hot stone reflects.
-- **Mason Bracers.** Iron-strapped leather with a slot along the forearm for
-  a rule.
-- **Cliffwalker Greaves.** Scale greaves with a roughened inner face, made
-  to press against a wall on the road.
-- **Block-Ward Shield.** A flat rectangular shield, exactly square at the
-  corners, that stands up by itself on a level floor.
-- **Stachion Plain Armguards.** Wraps that fit under a stoneworker's sleeve
-  and leave the elbow clear.
-- **Stachion Plain Leggings.** Gosukai hide that takes the scrape of a
-  quarry stair.
+- **Quarry Helm.** A round iron cap with a wide brim against falling
+  chips. Quarry hands wore it long before anyone thought to fight in it.
+- **Redscale Vest.** A sleeveless coat of red plates laced over grey
+  scale, left open under the arms, where heat thrown back from the stone
+  would otherwise gather.
+- **Mason Bracers.** Leather bracers strapped in iron, with a slot along
+  the forearm that holds a rule.
+- **Cliffwalker Greaves.** Greaves of grey scale with the inner face
+  left rough, to grip when a leg is pressed against the road's wall.
+- **Block-Ward Shield.** A flat rectangular shield, exactly square at
+  each corner, that stands up by itself on a level floor. Stachion tests
+  each one by standing it.
+- **Stachion Plain Armguards.** Cloth wraps that fit under a
+  stoneworker's sleeve and leave the elbow clear.
+- **Stachion Plain Leggings.** Hide leggings made in Gosukai, which
+  take the scrape of a quarry stair without binding at the knee.
 
 **Earned, found or made from keys.**
 
-- **Golem Splitter.** A greataxe with its edge tested against a mason's
-  gauge, made for the seam of a block-built thing. Stachion gives one for
-  masons' marks brought out of the vault, an errand it calls Marks of the
-  Masons, and a foreman copies the pattern for whoever mends his crew's
-  straightedges.
+- **Golem Splitter.** A greataxe whose edge has been tested against a
+  mason's gauge, made for the seam of a thing built from blocks.
+  Stachion gives one for masons' marks brought out of the vault, an
+  errand it calls Marks of the Masons, and a foreman copies the pattern
+  for whoever mends his crew's straightedges.
 - **Right-Angle Blade.** A greatsword with the cube's cornerstone for a
-  pommel and the Sleeper's head plate for a guard. Every angle on it is true.
-- **Stoneback Crown Axe.** A great axe with crown fragments set behind the
-  edge, grey and red like freshly split rock.
-- **Tail Collar Maul.** A hammer with a lizard's tail collar shrunk round
-  the head for a band. One lies in a narrow box behind the last measuring
-  pillar in the tower.
-- **Kite Spar Pike.** A spear on a hollow wing spar, light enough to hold
-  out at arm's length.
-- **Cedar Brow Guard.** A helm with a brow of old cedar, which smells faintly
-  when the day is hot.
-- **Angle Pin Greaves.** Greaves hinged on the vault's bent pin.
-- **Gauge Edge Staff.** A staff with the gauge plate's one true edge let
-  into its head.
-- **Stoneback Socket Pick.** A pick socketed in the crown scale.
-- **Quarry Sleeper Greatsword.** The cornerstone and the head plate again,
-  to a longer pattern.
-- **Cleft Crown Greataxe.** The crown scale for a blade and Pale Mouth's
-  tooth for the wedge.
+  pommel and the Sleeper's head plate for a guard. Every angle on it is
+  true, and Stachion's gauge makers have checked.
+- **Stoneback Crown Axe.** A great axe with fragments of the crown scale
+  set behind its edge, grey and red like fresh rock.
+- **Cleft Crown Greataxe.** A greataxe bladed with the whole crown
+  scale and wedged on its haft with Pale Mouth's long tooth.
+- **Stoneback Socket Pick.** A war pick whose socket is cut from the
+  crown scale, which does not split as iron sockets do in the cold of
+  the ravines.
+- **Tail Collar Maul.** A hammer with a redscale's tail collar shrunk
+  round the head for a band. One lies in a narrow box in the dead space
+  behind the last measuring pillar in the tower.
+- **Kite Spar Pike.** A spear on a hollow wing spar, light enough to be
+  held out at arm's length for as long as it is needed.
+- **Cedar Brow Guard.** A helm with a brow of old cedar, which smells
+  faintly when the day is hot.
+- **Angle Pin Greaves.** Greaves hinged at the knee on the vault's bent
+  pin, which keeps its angle and does not work loose.
+- **Gauge Edge Staff.** A staff with the one true edge of a mason's
+  gauge plate let into its head.
 
 **Rods.**
 
-- **Quarry Shaft Rod.** Stiff and short, to lift a catch up a dressed wall
-  without striking the opposite face.
-- **Pale Tooth Rod.** The cedar block carved into a long springing lower
-  section, with the guide set clear of the abrasive wall.
+- **Quarry Shaft Rod.** A short stiff rod that lifts a catch straight up
+  a dressed wall without its tip striking the opposite face.
+- **Pale Tooth Rod.** A rod whose long lower section was carved from the
+  cedar block and springs like a bow. Its line guide stands clear of the
+  wall, which would otherwise saw the line through.
 
 **For a room.**
 
-- **Stachion Stonefoot Table.** Broad wooden feet that fit round the stone
-  pads a former workbench left.
-- **Gosukai Shade Bedding.** A dense lower pad against cold stone and a
-  loose cover to fold away at noon.
-- **Canyon Hood Stove.** A deep metal hood that turns a small fire of
-  featherwood into a warm room.
+- **Stachion Stonefoot Table.** A table with broad wooden feet cut to
+  sit round the stone pads that a workbench left in the floor.
+- **Gosukai Shade Bedding.** Bedding with a dense lower pad against cold
+  stone and a loose upper cover that folds away in the heat of the day.
+- **Canyon Hood Stove.** A small stove under a deep metal hood, which
+  turns a handful of featherwood into a warm room and wastes none of it
+  up the chimney.
 
 ### Books
 
-**The Quarry Bench.** A mason's measurements for weapon fittings, bedding
-and the wide feet furniture needs on rough stone.
+**The Quarry Bench.** A mason's measurements, applied to weapon
+fittings, bedding and the wide feet that furniture needs on rough stone.
 
-**Supper in the Shade.** Recipes sorted by how long a worker can leave the
-pot.
+**Supper in the Shade.** A cookbook that sorts its recipes by how long a
+worker can leave the pot while a load of stone is moved.
 
-**The Cool Side of the Wall.** A cellar hand's record of the hour sunlight
-leaves each wall, beside his batches.
+**The Cool Side of the Wall.** A cellar hand's book, in which the hour
+that sunlight leaves each wall of Gosukai is entered beside his batches
+of wine and ale.
 
-**Pools below the Sun Line.** An angler's map of shade boundaries and sunk
-steps.
+**Pools below the Sun Line.** An angler's book that marks shade
+boundaries and sunk steps, and ignores the quarry's work paths, which
+change.
 
-**A Splitter Kept Square.** The golem splitter, beginning with a warning to
-test the edge against a gauge.
+**A Splitter Kept Square.** The golem splitter's pattern, which begins
+with a warning to test the edge against a gauge before trusting it.
 
-**Spar and Socket.** Hollow wing bone compared with scale collars; from a
-chest behind a stack of measuring blocks.
+**Spar and Socket.** An armourer's comparison of hollow wing bone with
+thick scale collar, by the direction in which each resists a blow. It
+was in a chest behind a stack of measuring blocks that seemed to reach
+the wall.
 
-**Leather off the Stone.** Cap and greave patterns that leave an air gap;
-from a case in the gap where two wall linings fail to meet.
+**Leather off the Stone.** Patterns for a cap and greaves that leave a
+gap of air wherever hot stone reflects on the wearer. It was in a case
+in the three-cornered gap where two wall linings fail to meet.
 
-**The Plumb Line and the Rod.** A surveyor's rod; from a line box inside a
-measuring frame hung against the ceiling.
+**The Plumb Line and the Rod.** A surveyor's account of cutting a rod
+from stored cedar and setting its guide where a plumb line would hang
+clear. It was in a line box inside a long measuring frame hung against
+a ceiling.
 
-**Corners from the Cube Court.** A box of measured blade drawings under the
-court's displaced corner block, after the cube falls.
+**Corners from the Cube Court.** A box of measured blade drawings, found
+under the court's displaced corner block after the cube falls.
 
 ### Rooms and houses
 
-In Stachion: **The Noon Shade Room**, facing a cliff that hides the sun when
-the street is hottest. **The Quarry Bath Cell**, a deep tub in an old
-measuring recess. **The Gauge Maker's Loft**, a level bench and straight
-north light. **The Canyon Echo Room**, where evening voices come back soft.
-**Stachion Numbered Court Room**, over a quiet court, under the bell.
-**Stachion Shaded Gauge Loft**, where the hanging measures click when the
-door opens. **Stachion Cold Wall Room**, against a shaded retaining wall.
-**Stachion Cistern Bath Room**, with a tiled bath the keeper shuts at noon.
-**The True Edge Smithy**, whose stone front step is a dressing surface.
-**Stachion True Edge House**, with a forge and a clear court. **Stachion
-Square Gauge House**, a mason's, facing the numbered square. **The Split
-Ravine House**, spanning a shallow side ravine, sold outright, with a stair
-between every room and every cup of water.
+**In Stachion.**
 
-In Gosukai: **The Offcut Shelter**, three rejected slabs against a rear
-wall. **The Apricot Stair Room**, sharing its landing with a tree. **The
-Spinach Kitchen Room**, a bed beside the passage to a cool-side kitchen.
-**Gosukai Offcut Loft**, over a family's pile of clean offcuts. **Gosukai
-Apricot Stair Room**, over the preserve kitchen. **Gosukai Spinach Court
-Room**, on the court where the spring runs. **Gosukai Ravine Window Room**,
-looking into the worked amphitheatre. **The Seep Cellar House**, with a seep
-outside its cellar wall. **Gosukai Seep Cellar Lease**, six beds round the
-spring. **Gosukai Stone Amphitheater House**, cut into the rock, with a
-stable.
+- **The Noon Shade Room.** A room that faces a cliff which hides the sun
+  at exactly the hour the street is hottest. The same cliff shuts out
+  the sky for most of the morning.
+- **The Quarry Bath Cell.** A deep tub set in an old stone measuring
+  recess, with a broad ledge for towels. The stone takes longer to warm
+  than the water does.
+- **The Gauge Maker's Loft.** A loft above a gauge maker's shop, with a
+  level bench and straight north light, good for fine fitting. The floor
+  will not bear heavy stock, and the measures hanging overhead click
+  whenever the door opens.
+- **The Canyon Echo Room.** A room whose window opens across a narrow
+  canyon to a wall that gives evening voices back softly. It gives back
+  arguments just as well.
+- **Stachion Numbered Court Room.** A room over one of the quiet
+  numbered courts, with a stone bench and a view of the quarry road. The
+  bell repeats the street's number before each change of shift.
+- **Stachion Cold Wall Room.** A room built against a shaded retaining
+  wall, cool long after the quarry closes. In the cold half of the night
+  the wall draws the warmth out of the bedding.
+- **Stachion Cistern Bath Room.** Two beds and a tiled bath fed from
+  the city cistern, which the keeper closes at midday for repairs.
+- **The True Edge Smithy.** A long stone house with a forge, a kitchen
+  and a clear court, whose broad front step doubles as a dressing surface
+  for work too long for the bench. Stone deliveries block the front on
+  market mornings, and the smoke settles between the square walls.
+- **Stachion Square Gauge House.** A mason's house on the numbered
+  square, with a shopfront and a bath behind the workroom. Customers
+  knock at the shutter long after the shop is shut.
+- **The Split Ravine House.** A house spanning a shallow side ravine,
+  with a sheltered court on one bank and living rooms on the other, sold
+  outright. The stair between them has to be climbed for every cup of
+  water in the night.
+
+**In Gosukai.**
+
+- **The Offcut Shelter.** Three rejected slabs leaned together against
+  a house's rear wall, with a pallet inside. The roof does not quite
+  meet, and the bright seam of sky lets in wind.
+- **Gosukai Offcut Loft.** A loft over a quarry family's pile of clean
+  offcuts. The cart ramp below carries blocks from dawn until the light
+  goes.
+- **The Apricot Stair Room.** A stair room over the preserve kitchen,
+  sharing its landing with an apricot that grows out of the retaining
+  wall. The roots have lifted the treads, and the preserve pans take
+  every warm corner.
+- **The Spinach Kitchen Room.** A bed beside the passage to a household's
+  cool-side kitchen, with a share of the cooking shelf. The passage is
+  also the way to the yard.
+- **Gosukai Spinach Court Room.** A low room on the court where mountain
+  spinach grows in the spring's runoff. In hard rain the water crosses
+  the paving and wets the threshold.
+- **Gosukai Ravine Window Room.** A room with a deep window looking into
+  the worked amphitheatre, in shade by evening. The crews call across
+  the cut until the late shift ends.
+- **The Seep Cellar House.** A house of six beds round the spring, with
+  a broad shared kitchen and a cellar that a seep keeps cool from outside
+  the wall. The grit has to be cleared from the outer channel after
+  every rain.
+- **Gosukai Stone Amphitheater House.** A thick-walled house cut into
+  the quarry settlement, with a kitchen and a stable. The stable door
+  opens on the narrowest part of the village stair.
 
 ## Small things
 
@@ -752,3 +989,14 @@ left.
   is dry because nothing arrives from above, not because nothing falls. The
   wardens and the tower's mason are written as made things, which the content tree's
   body plans do not say.
+
+## Held twice in the content tree
+
+The content tree holds each of these under two names. The book describes it
+once, under the first.
+
+- Right-Angle Blade; also Quarry Sleeper Greatsword.
+- The Gauge Maker's Loft; also Stachion Shaded Gauge Loft.
+- The True Edge Smithy; also Stachion True Edge House.
+- The Apricot Stair Room; also Gosukai Apricot Stair Room.
+- The Seep Cellar House; also Gosukai Seep Cellar Lease.
