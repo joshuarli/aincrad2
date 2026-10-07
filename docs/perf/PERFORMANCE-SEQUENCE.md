@@ -208,22 +208,31 @@ tenfold native target.
 
 [The frozen projection and streaming hash trial](frozen-projection-hash-trial-1000-30d-2026-10-07.json)
 keeps derived perception locally across review recording and borrows self
-statuses. Native time is20.00 seconds, repeating at19.95, against20.68 seconds
-for an adjacent direct-mind control; whole history takes28.86 and28.74 seconds
-against29.30. All saved causal files, snapshots, memory accounting and HTML
+statuses. Native time is 20.00 seconds, repeating at 19.95, against 20.68 seconds
+for an adjacent direct-mind control; whole history takes 28.86 and 28.74 seconds
+against 29.30. All saved causal files, snapshots, memory accounting and HTML
 remain byte identical, and four focused view tests pass. The internal view
 ownership API changes to borrowed `Cow` statuses; serialized formats remain
 unchanged. A snapshot hash stream passes its byte-equivalence checks but
-regresses complete history to35.37 and35.63 seconds; helper inlining still
-takes34.76 seconds. The entire streaming prototype was removed. The tenfold
+regresses complete history to 35.37 and 35.63 seconds; helper inlining still
+takes 34.76 seconds. The entire streaming prototype was removed. The tenfold
 target remains unmet.
 
 [Receipt buffers and borrowed learning causes](receipt-buffers-1000-30d-2026-10-07.json)
 remove temporary cause collections and reuse empty-term reason backing. Native
-time is19.89 seconds, repeating at19.74; whole history takes28.23 and27.96
-seconds. Peak RSS falls by about220MiB. The native gain is small, about0.3–1.1%
+time is 19.89 seconds, repeating at 19.74; whole history takes 28.23 and 27.96
+seconds. Peak RSS falls by about 220 MiB. The native gain is small, about 0.3–1.1%
 against the repeated frozen-view candidate. Every causal artifact, snapshot,
-state-memory bound and HTML byte remains identical. Five receipt tests,70 social
+state-memory bound and HTML byte remains identical. Five receipt tests, 70 social
 tests, two commitment receipt checks and three audience checks pass. Learning
 now accepts borrowed cause-ID slices internally; serialized contracts and mutation
 order remain unchanged. The tenfold target remains unmet.
+
+[The geometric history allocation trial](geometric-history-trial-1000-30d-2026-10-07.json)
+replaces fixed reservation blocks with amortized growth. A focused allocation-growth
+test fails under fixed blocks and passes with amortized reservation, but the real
+30-day case shows no useful timing gain: 19.95 and 19.86 seconds native, and
+28.18 and 27.93 seconds whole history. The recorded state bound increases from
+89.5 to 117.2 MB; causal files, snapshots and HTML remain identical. The existing
+allocation policy is retained, and the complete prototype and its test are removed.
+The tenfold target remains unmet.

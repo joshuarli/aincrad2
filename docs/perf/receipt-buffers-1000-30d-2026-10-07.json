@@ -8,7 +8,7 @@
     "profile": "exercise",
     "build_profile": "iteration"
   },
-  "method": "Quiet sequential native processes under perf record199Hz; two candidate runs compared to previously repeated frozen-view control.",
+  "method": "Quiet sequential native processes under perf record at 199 Hz; two candidate runs compared to the previously repeated frozen-view control.",
   "decision": "Keep simpler cause ownership and allocation removal. Native reduction is small; reliable large reduction in peak RSS and modest whole-history gain.",
   "changes": [
     "Causal reason dedup uses the retained prefix, preserving first weight and noncausal duplicates.",
@@ -86,17 +86,17 @@
   "comparison_scope": "Every causal file, snapshot, bounded state-memory accounting file, pack and HTML byte matches. Exclude elapsed/provenance metadata and source identity in tuning header; all subsequent tuning frames identical.",
   "binary_sha256": "d2d5489715a22ec1cebcd99049551d3faa52b9abc67d91d9aca5d400a4267e5a",
   "focused_checks": [
-    "receipt::tests::5PASS",
-    "social::tests::70PASS, including3newlearningcausechecks",
-    "2existingcommitmentreceiptprefix/restoretestsPASS",
-    "renown::tests::local_audience3PASS"
+    "receipt::tests:: (5 passed)",
+    "social::tests:: (70 passed), including three new learning-cause checks",
+    "Two existing commitment receipt prefix/restore tests passed",
+    "renown::tests::local_audience (3 passed)"
   ],
-  "contracts": "Internal learningcauseparamsnarrowedVec<EventId>to&[EventId]; no publicprotocol/schema/pack/saveformat or transactionorderchange. No additionalperagentstate. Persisted reasoncapacitymay differ, but serial contents and bounded state accounting unchanged.",
+  "contracts": "Internal learning cause parameters narrowed from Vec<EventId> to &[EventId]. No public protocol, schema, pack, save format or transaction order change. No additional per-agent state. Persisted reason capacity may differ, but serialized contents and bounded state accounting remain unchanged.",
   "native_speedup_against_original": 7.865207502570789,
   "tenfold_target_native_seconds": 15.529783,
   "limitations": [
-    "Native gain~0.3-1.1%versus19.95-20.00s prior candidate; no assertion of a large native gain.",
-    "PeakRSSdropsfrom~1.41GiBto~1.20GiB (about220MiB).",
+    "Native gain about 0.3\u20131.1% versus the prior 19.95\u201320.00-second candidate; no assertion of a large native gain.",
+    "Peak RSS drops from about 1.41 GiB to 1.20 GiB (about 220 MiB).",
     "Tenfold target remains unmet. Allocator dependency approval remains pending."
   ]
 }
