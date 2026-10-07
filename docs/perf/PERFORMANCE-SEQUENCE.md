@@ -87,5 +87,8 @@ bring native time to 30.294622 seconds (5.13×) and complete history wall time t
 [Narrow native hearsay reads and reuse gossip orderings](native-scan-1000-30d-2026-10-07.json)
 reduce native time to 27.117102 seconds (5.73×) and whole history to 54.37
 seconds, with identical saved state and HTML. The tenfold target is still unmet.
-A temporary smaller stranger-attention quota is being measured; it is not
-part of these exact changes. Peak memory remains approximately 6.4 GiB. The 90-day performance stage, balance, roadmap and frontier stages have not started.
+[The eight-stranger trial](attention8-trial-1000-30d-2026-10-07.json) saved only
+4% native time and increased whole-history time, so it was rejected; the
+quota remains 32. The run records 8.23 million learned-fact events out of
+8.74 million total events. An authored bounded local audience for ordinary
+deed witnesses is the next trial. Peak memory remains approximately 6.4 GiB. The 90-day performance stage, balance, roadmap and frontier stages have not started.
