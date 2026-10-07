@@ -222,7 +222,7 @@ contract! {
     #[derive(Copy)]
     pub enum FameRung {Unknown,HeardOfHere,KnownOnFloor,KnownEverywhere}
     pub struct RegistryEntry {pub person:PlayerId,pub deed:DeedKindId,pub count:i32}
-    pub struct RegistryStatus {pub day:u32,pub names:Vec<RegistryEntry>}
+    pub struct RegistryStatus {pub day:u32,pub names:Vec<RegistryEntry>,pub guilds:Vec<crate::GuildRegistryEntry>}
     // One night's recovery block ends at a minute; longer poor sleep ends on a day.
     #[derive(Default)]
     pub struct NerveStatus {pub poor_sleep_until:Option<u32>,pub no_rest_until:Option<SimTime>,pub unfed_until:Option<u32>,pub asked_turnback:bool,pub level:u8,pub highest:u8,pub armed:u8,pub breaks:[u16;5],pub holds:[u16;5],pub marks:Vec<SheetTrait>,pub light_until:Option<SimTime>,pub confided_day:Option<u32>,pub collapse_until:Option<u32>,pub wandering_until:Option<u32>}
@@ -546,6 +546,8 @@ contract! {
 
     #[serde(rename_all = "kebab-case")]
     pub enum ObligationDuty {
+        GuildBacking {group:a2_base::ids::GroupId,challenger:PlayerId},
+        GuildPact {group:a2_base::ids::GroupId},
         Membership {group:a2_base::ids::GroupId},
         Dues {group:a2_base::ids::GroupId,amount:u32},
         Attend,

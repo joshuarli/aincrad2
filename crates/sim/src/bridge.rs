@@ -530,6 +530,7 @@ impl World {
         let use_gain=self.bridge().use_gain;
         for &(family,uses) in used {
             let pace=self.links.family_types[family.index()].map_or(1000,|kind|self.rate(id,Stat::FamilyGain(kind)));
+            let pace=a2_base::fixed::mul_div(pace,1000+i64::from(self.guild_work_effect(id,a2_protocol::GuildWork::Yard).max(0)),1000);
             let proficiency=&mut self.players[id.index()].fighting.build.proficiency;
             let at=match proficiency.iter().position(|(known,_)|*known==family) {Some(at)=>at,None=>{proficiency.push((family,0));proficiency.len()-1}};
             let known=&mut proficiency[at].1;

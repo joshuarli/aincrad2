@@ -125,7 +125,7 @@ pub struct Party { pub id:PartyId, pub leader:PlayerId, pub members:Vec<PlayerId
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Raid { pub id:RaidId, pub leader:PlayerId, pub members:Vec<PlayerId>, pub active:bool, pub loot_cursor:u32, pub boss:BossId, pub prepared:Vec<(u16,i32,Permille)> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum Duty { Membership(GroupId), Dues {group:GroupId,amount:u32}, BePresent, Give(a2_protocol::Bundle),
+pub enum Duty { GuildBacking {group:GroupId,challenger:PlayerId}, GuildPact {group:GroupId}, Membership(GroupId), Dues {group:GroupId,amount:u32}, BePresent, Give(a2_protocol::Bundle),
     /// Make what the recipe makes, on `item` where it works on one.
     Make { recipe:RecipeId, item:Option<ItemId> },
     /// Hand over what was made to order. Once it is made this becomes the handing over of that thing.
@@ -162,7 +162,7 @@ pub struct Opening { pub at:SimTime, pub by:Option<PlayerId> }
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct FloorState { pub opened:Option<Opening>, pub reached:Option<Opening> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum EventKind { Wake {player:PlayerId,generation:u32}, CommitmentWindowOpen {id:CommitmentId}, CommitmentDeadline {id:CommitmentId}, TavernSession {location:LocationId,slot:u8}, BossReset {boss:BossId}, DayStart,
+pub enum EventKind { GuildMeal {day:u32}, GuildMeetingDeadline {group:GroupId,until:SimTime}, Wake {player:PlayerId,generation:u32}, CommitmentWindowOpen {id:CommitmentId}, CommitmentDeadline {id:CommitmentId}, TavernSession {location:LocationId,slot:u8}, BossReset {boss:BossId}, DayStart,
     /// A condition taken on to last until `until` has run its time.
     ConditionEnd {player:PlayerId,condition:ConditionId,until:SimTime} }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]

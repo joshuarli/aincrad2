@@ -4,6 +4,11 @@ use a2_protocol::{Act,GroupLeaveReason,Proposal,MAX_ACTS_PER_TURN};
 use super::{Deliberation,social::can_propose};
 pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
     if content.bands.names.is_empty()||acts.len()>=MAX_ACTS_PER_TURN {return;}
+    super::guild_politics::acts(view,content,acts);
+    if acts.iter().any(|act|matches!(act,Act::LeaveGroup {..}|Act::GuildSchism {..})){return;}
+    super::guild_admin::acts(view,content,acts);
+    super::guild_works::acts(view,content,acts);
+    if acts.len()>=MAX_ACTS_PER_TURN {return;}
     if let Some(group)=&view.me.group {
         if view.me.location==group.address&&!group.loot_due.is_empty() {
             acts.push(Act::GroupStow {goods:a2_protocol::Bundle {goods:group.loot_due.iter().map(|item|a2_protocol::Good::Item {item:*item}).collect()}});return;
@@ -11,12 +16,12 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         let leader_affinity=group.leader.and_then(|leader|view.relationships.with(leader)).map(|edge|edge.affinity);
         let reason=if group.owed>0&&view.me.col.saturating_sub(content.bands.reserve_col)<group.owed {Some(GroupLeaveReason::Cost)}else if group.leader!=Some(view.me.id)&&leader_affinity.is_some_and(|affinity|affinity<content.bands.leave_affinity) {Some(GroupLeaveReason::Leader)}else{None};
         if let Some(reason)=reason {acts.push(Act::LeaveGroup {reason});return;}
-        if group.leader!=Some(view.me.id) {return;}
+        if group.leader!=Some(view.me.id)||group.guild.level>0&&!group.guild.open_admission {return;}
     }
     // One offer at a time leaves room for replies and avoids a batch founding several bands.
     if view.commitments.iter().any(|promise|matches!(promise.proposal,Proposal::Membership)&&promise.state==a2_protocol::CommitmentState::Proposed)
         ||acts.iter().any(|act|matches!(act,Act::Reply {accept:true,..})) {return;}
-    let candidate=view.here.players.iter().filter(|_|view.me.group.as_ref().is_none_or(|group|group.members.len()<6)).filter(|seen|seen.group.is_none()).filter(|seen|view.me.group.as_ref().is_none_or(|group|!group.members.contains(&seen.player)))
+    let candidate=view.here.players.iter().filter(|_|view.me.group.as_ref().is_none_or(|group|group.members.len()<usize::from(group.guild.capacity))).filter(|seen|seen.group.is_none()).filter(|seen|view.me.group.as_ref().is_none_or(|group|!group.members.contains(&seen.player)))
         .filter_map(|seen|view.relationships.with(seen.player).map(|edge|(seen.player,edge)))
         .filter(|(id,edge)|edge.affinity>=content.bands.invitation_affinity&&edge.trust>=0&&can_propose(view,content,*id,&Proposal::Membership))
         .max_by(|a,b|(i32::from(a.1.affinity)+super::social::name_standing(view,content,a.0),a.1.trust).cmp(&(i32::from(b.1.affinity)+super::social::name_standing(view,content,b.0),b.1.trust)).then_with(||b.0.cmp(&a.0))).map(|(id,_)|id);

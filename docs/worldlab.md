@@ -1808,3 +1808,6 @@ tab's player directory, as it takes its rank.
 
 On a floor's map each of the dead is a square of its own under the place where
 they died, and opens that death; pointing at it says the day.
+
+
+Guild reporting uses `a2_analysis::guilds::page`: typed roster ranks, own standing components and stress for the observer, works and upkeep state, published commands, public stances, and recorded plot edges. `guilds <RUN>` retains the typed history query. Rendering is adapted to the current report templates when concurrent feature branches are integrated.

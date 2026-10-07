@@ -93,6 +93,7 @@ impl World {
             },
         };
         for witness in witnesses {self.learn_with_causes(witness,Belief {key,value:count,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}
+        self.witness_guild_deed(event,person,deed);
     }
     /// Refresh only at the authored interval, using holders physically on this floor.
     pub(crate) fn post_registries(&mut self) {

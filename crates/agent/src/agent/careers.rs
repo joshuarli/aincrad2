@@ -420,6 +420,10 @@ fn reviewed_goals(view: &Deliberation<'_, '_>, content: &Content) -> Goals {
     if daily || renew_discovery {
         let career = &content.careers[mind.career.as_ref().expect("career chosen").index()];
         let mut proposals = career.goals.clone();
+        if let Some(aim)=view.me.group.as_ref().and_then(|group|group.guild.aim.as_ref()) {
+            let wanted=match aim {a2_protocol::GuildAim::Boss(_)=>GoalName::ClearBoss,a2_protocol::GuildAim::Chart(_)=>GoalName::Discover,a2_protocol::GuildAim::Purse(_)=>GoalName::EarnCol,a2_protocol::GuildAim::Recruits(_)=>GoalName::KeepCompany};
+            for (kind,priority) in &mut proposals {if content.runtime.goal_name(*kind)==Some(wanted){*priority=priority.saturating_add(content.guilds.aim_weight);}}
+        }
         proposals.sort_by_key(|(id, priority)| (std::cmp::Reverse(*priority), *id));
         for (id, priority) in proposals {
             if !daily && content.runtime.goal_name(id)!=Some(GoalName::Discover) {continue;}

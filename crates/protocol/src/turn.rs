@@ -122,6 +122,28 @@ contract! {
         /// Open a practice in the safe place the actor is in, in place of any they kept
         /// elsewhere, or with `open` false close the one they keep.
         Practise { open: bool },
+        GuildConstitution {rule:crate::GuildRule},
+        GuildAttackOrder {to:PlayerId,target:PlayerId},
+        SetGuildCombatOrder {order:crate::GuildCombatOrder},
+        RegisterGuild {rule:crate::GuildRule},
+        RaiseGuildLevel,
+        LetGo {member:PlayerId},
+        Appoint {member:PlayerId,power:crate::GuildPower},
+        GuildPolicy {probation_days:u16,open_admission:bool,shelter:bool},
+        NameGuildHeir {heir:PlayerId},
+        LeaseHall {dwelling:DwellingId},
+        Pool {facts:Vec<FactRef>},
+        ConsultPool,
+        BuildWork {work:crate::GuildWork,hall:DwellingId},
+        ChooseStandard {standard:crate::GuildStandard,replace:Option<crate::GuildStandard>},
+        FormSquad {captain:PlayerId,members:Vec<PlayerId>},
+        SetAim {aim:Option<crate::GuildAim>},
+        GuildOrder {to:PlayerId,at:LocationId,window:Window},
+        CallMeeting {challenger:PlayerId},
+        GuildVote {support:bool},
+        GuildSchism {members:Vec<PlayerId>},
+        SetStance {group:GroupId,stance:crate::GuildStance,until:a2_base::SimTime},
+        CastOut {member:PlayerId},
         FoundBand { to:PlayerId },
         LeaveGroup { reason:GroupLeaveReason },
         GroupPolicy { dues:u8, loot:GroupLoot },
@@ -138,6 +160,7 @@ contract! {
         pub group:GroupId, pub name:String, pub leader:Option<PlayerId>,
         pub members:Vec<PlayerId>, pub purse:u32, pub dues:u8, pub owed:u32, pub loot:GroupLoot,
         pub address:a2_base::ids::LocationId, pub loot_due:Vec<ItemId>, pub store:Vec<crate::Lot>,
+        pub guild:crate::GuildStatus,
     }
 
     /// Whose hands tend a patient.
@@ -246,6 +269,11 @@ contract! {
         Meet { at: LocationId, window: Window },
         /// Travel together (as a party) to `to` within the window; `payment` on arrival.
         Escort { to: LocationId, payment: Bundle, window: Window },
+        GuildAttackOrder {target:PlayerId},
+        GuildBacking {challenger:PlayerId,bribe:u32},
+        GuildPact {group:GroupId,until:SimTime},
+        GuildMerger {group:GroupId},
+        GuildOrder {at:LocationId,window:Window},
         Membership,
         PartyInvite,
         Friend,

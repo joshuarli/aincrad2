@@ -214,6 +214,8 @@ impl World {
         if self.ended.is_some(){return;}
         for raw in 0..self.standing.commitments.len(){let id=CommitmentId(u32::try_from(raw).expect("commitments fit"));let phase=self.standing.commitments[raw].phase.clone();let pending:Vec<_>=self.standing.commitments[raw].obligations.iter().enumerate().filter_map(|(index,o)|(o.status==OStatus::Pending).then_some(index)).collect();for index in pending{self.terminal_obligation(id,index,OStatus::Void);}
         if phase==CPhase::Proposed{self.standing.commitments[raw].phase=CPhase::Expired;}else if phase==CPhase::Open{self.standing.commitments[raw].phase=CPhase::Closed;}}
+        for group in &mut self.groups {group.guild.backing_promises.clear();}
+        for player in &mut self.players {if let Some(member)=player.group.as_mut(){member.backing=None;}}
         let value=match &reason{EndReason::FloorCleared {..}=>1,EndReason::AllDead=>2,EndReason::Stalled=>3};self.ended=Some(reason);if !self.content.chronicle_kinds.is_empty(){self.record(Receipt::RunEnded {outcome:value},self.content.population.start);}
     }
     pub fn run_until(&mut self,until:SimTime) {self.advance_to(until);}
@@ -264,6 +266,8 @@ impl World {
                 EventKind::CommitmentDeadline {id}=>self.deadline(id),
                 EventKind::TavernSession {location,slot}=>self.gossip(location,slot),
                 EventKind::BossReset {boss} if self.bosses[boss.index()].fallen.is_none()=>{let state=&mut self.bosses[boss.index()];state.hp=self.content.bosses[boss.index()].phases.iter().map(|p|p.hp).sum();state.phase=0;state.engaged_by=None;},
+                EventKind::GuildMeal {day}=>{if self.time.day()==day {self.daily_guild_halls();}},
+                EventKind::GuildMeetingDeadline {group,until}=>{if self.groups[group.index()].guild.meeting.as_ref().is_some_and(|meeting|meeting.until==until){self.guild_meeting_review(group);}},
                 EventKind::DayStart=>{self.day_start();},
                 EventKind::ConditionEnd {player,condition,until}=>self.end_condition(player,condition,until),
                 _=>{}

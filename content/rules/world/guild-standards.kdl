@@ -1,0 +1,11 @@
+pack "world"
+
+condition "guild-shield-wall" {title "Shield Wall"; describe "A drilled standard carried only beside fellow guild members."; lasts-minutes 1440; graded #false; in-a-fight "The same-side guild drill changes collaboration."; }
+condition "guild-switch-drill" {title "Switch Drill"; describe "A drilled standard carried only beside fellow guild members."; lasts-minutes 1440; graded #false; in-a-fight "The same-side guild drill changes collaboration."; }
+condition "guild-no-one-left-behind" {title "No One Left"; describe "A drilled standard carried only beside fellow guild members."; lasts-minutes 1440; graded #false; in-a-fight "The same-side guild drill changes collaboration."; }
+condition "guild-scouts-eyes" {title "Scouts"; describe "A drilled standard carried only beside fellow guild members."; lasts-minutes 1440; graded #false; in-a-fight "The same-side guild drill changes collaboration."; }
+condition "guild-one-voice" {title "One Voice"; describe "A drilled standard carried only beside fellow guild members."; lasts-minutes 1440; graded #false; in-a-fight "The same-side guild drill changes collaboration."; }
+condition "guild-iron-discipline" {title "Iron Discipline"; describe "A drilled standard carried only beside fellow guild members."; lasts-minutes 1440; graded #false; in-a-fight "The same-side guild drill changes collaboration."; }
+condition "guild-fellowship" { modifier stat="stress-fade" kind="scale" amount=100; title "Fellowship"; describe "A drilled standard carried only beside fellow guild members."; lasts-minutes 1440; graded #false; in-a-fight "The same-side guild drill changes collaboration."; }
+condition "guild-hunters" {title "Hunters"; describe "A drilled standard carried only beside fellow guild members."; lasts-minutes 1440; graded #false; in-a-fight "The same-side guild drill changes collaboration."; }
+

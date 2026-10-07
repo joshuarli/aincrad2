@@ -15,6 +15,8 @@
 
 pub mod observation;
 pub mod turn;
+pub mod guilds;
+pub use guilds::*;
 
 pub use observation::*;
 pub use a2_base::GroupLoot;

@@ -65,7 +65,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + table(registries, |board| vec_backing(&board.names))
         + table(moments, |state|state.name.as_ref().map_or(0,string_backing))
         + table(players, player_backing)
-        + table(groups,|group|vec_backing(&group.members)+vec_backing(&group.loot_due)+vec_backing(&group.store)+vec_backing(&group.ledger))
+        + table(groups,|group|vec_backing(&group.members)+vec_backing(&group.loot_due)+vec_backing(&group.store)+vec_backing(&group.ledger)+vec_backing(&group.guild.backing_promises)+vec_backing(&group.guild.combat_commands)+vec_backing(&group.guild.visitors)+vec_backing(&group.guild.deeds)+vec_backing(&group.guild.officers)+vec_backing(&group.guild.halls)+vec_backing(&group.guild.works)+vec_backing(&group.guild.standards)+table(&group.guild.squads,|squad|vec_backing(&squad.members))+vec_backing(&group.guild.pool)+vec_backing(&group.guild.stances)+group.guild.meeting.as_ref().map_or(0,|meeting|vec_backing(&meeting.votes)))
         + table(items, |item| vec_backing(&item.owners) + vec_backing(&item.upgrades) + vec_backing(&item.facts))
         + table(parties, |party| {
             let crate::state::Party {id: _, leader: _, members, pending_members, active: _, suspended: _, hunts: _, loot_cursor: _} = party;
@@ -78,7 +78,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + table(commitments, |commitment| proposal_backing(&commitment.proposal)
             + table(&commitment.obligations, |obligation| match &obligation.duty {
                 Duty::Give(bundle) => bundle_backing(bundle),
-                Duty::Membership(_) | Duty::Dues {..} | Duty::BePresent | Duty::Make {..} | Duty::Deliver | Duty::ReturnItem(_) | Duty::Pay(_) => 0,
+                Duty::GuildBacking {..} | Duty::GuildPact {..} | Duty::Membership(_) | Duty::Dues {..} | Duty::BePresent | Duty::Make {..} | Duty::Deliver | Duty::ReturnItem(_) | Duty::Pay(_) => 0,
             }))
         + tallies.backing()
         + ledger.backing()
@@ -288,6 +288,9 @@ fn action_backing(action: &Action) -> u64 {
 
 fn act_backing(act: &Act) -> u64 {
     match act {
+        Act::Pool {facts}=>vec_backing(facts),
+        Act::FormSquad {members,..}|Act::GuildSchism {members}=>vec_backing(members),
+        Act::SetGuildCombatOrder {..}|Act::GuildConstitution {..}|Act::GuildAttackOrder {..}|Act::RegisterGuild {..}|Act::RaiseGuildLevel|Act::LetGo {..}|Act::Appoint {..}|Act::GuildPolicy {..}|Act::NameGuildHeir {..}|Act::LeaseHall {..}|Act::ConsultPool|Act::BuildWork {..}|Act::ChooseStandard {..}|Act::SetAim {..}|Act::GuildOrder {..}|Act::CallMeeting {..}|Act::GuildVote {..}|Act::SetStance {..}|Act::CastOut {..}=>0,
         Act::NameMoment {name,..}=>string_backing(name),
         Act::GiveKeepsake {..}=>0,
         Act::Tell {facts,..} => vec_backing(facts),
@@ -310,7 +313,7 @@ fn proposal_backing(proposal: &Proposal) -> u64 {
         Proposal::Exchange {give,want,..} => bundle_backing(give) + bundle_backing(want),
         Proposal::Commission {materials,payment,..} => bundle_backing(materials) + bundle_backing(payment),
         Proposal::Escort {payment,..} => bundle_backing(payment),
-        Proposal::Membership | Proposal::Pay {..} | Proposal::Meet {..} | Proposal::PartyInvite | Proposal::Friend
+        Proposal::GuildAttackOrder {..}|Proposal::GuildBacking {..}|Proposal::GuildPact {..}|Proposal::GuildMerger {..}|Proposal::GuildOrder {..}|Proposal::Membership | Proposal::Pay {..} | Proposal::Meet {..} | Proposal::PartyInvite | Proposal::Friend
         | Proposal::RaidSignup {..}
         | Proposal::Lesson {..} | Proposal::Outing {..} | Proposal::Spar {..} | Proposal::Tenancy {..} | Proposal::Loan {..} => 0,
     }
@@ -341,9 +344,9 @@ fn content_backing(content: &Content) -> u64 {
         // What fishing is, in numbers: all of it inline.
         angling: _, fare,
         stock_markets, materials_rules: _, household, crafting,
-        moments, ways_of_life, whimsy: _, leisure, pastime_tastes, lifestyles, floors, bands, stress_causes, nerve, nerve_entries,
+        moments, ways_of_life, whimsy: _, leisure, pastime_tastes, lifestyles, floors, bands, guilds, stress_causes, nerve, nerve_entries,
     } = content;
-    table(&bands.names,string_backing)+table(stress_causes,|cause|string_backing(&cause.name)+string_backing(&cause.title))+table(nerve_entries,|entry|string_backing(&entry.name)+string_backing(&entry.title)+vec_backing(&entry.leans))+table(&nerve.levels,|level|string_backing(&level.title)+vec_backing(&level.modifiers))+vec_backing(retired)
+    vec_backing(&guilds.levels)+table(&guilds.works,|work|string_backing(&work.name))+table(&guilds.standards,|standard|string_backing(&standard.name))+table(&bands.names,string_backing)+table(stress_causes,|cause|string_backing(&cause.name)+string_backing(&cause.title))+table(nerve_entries,|entry|string_backing(&entry.name)+string_backing(&entry.title)+vec_backing(&entry.leans))+table(&nerve.levels,|level|string_backing(&level.title)+vec_backing(&level.modifiers))+vec_backing(retired)
         + vec_backing(remedies)
         + table(labyrinths, labyrinth_def_backing)
         + table(grounds, |def| { let a2_content::GroundDef {location: _, ground, note} = def; vec_backing(ground) + string_backing(note) })

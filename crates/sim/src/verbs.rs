@@ -153,7 +153,7 @@ impl World {
         if let Some(old)=before && old!=skill{p.proficiency.insert(old,Permille::ZERO);}p.slots[usize::from(slot)]=Some(skill);p.proficiency.entry(skill).or_insert(Permille::ZERO);
         if self.tuning_trace.is_some() {self.tuning_event(TuningEvent::SkillSlotChanged {time:self.time,player:id,slot,before,after:skill,reset_proficiency});}self.observe_own_skills(id);}
             Act::SetPolicy {policy}=>{if policy.tavern_talk>4{return Err(Failure::InvalidParams);}self.players[id.index()].policy=policy;}
-            Act::Tell {to,facts,via}=>{let offer=self.validate_via(id,via,&act)?;if !self.social_can_talk(id,to){return Err(Failure::TargetUnavailable);}let mut selected=Vec::new();for assertion in facts {if !crate::social::valid_fact(&self.content,&assertion.fact){return Err(Failure::InvalidParams);}let key=FactKey::from(&assertion.fact);let kind=self.content.facts.get(key.kind.index()).ok_or(Failure::InvalidParams)?;let held=self.knowledge_of(id,&key).ok_or(Failure::InvalidParams)?;let value=assertion.value.unwrap_or(held.value);if !self.valid_assertion_value(kind.value,value){return Err(Failure::InvalidParams);}
+            Act::Tell {to,facts,via}=>{let offer=self.validate_via(id,via,&act)?;if !self.social_can_talk(id,to){return Err(Failure::TargetUnavailable);}let mut selected=Vec::new();for assertion in facts {if !self.valid_world_fact(&assertion.fact){return Err(Failure::InvalidParams);}let key=FactKey::from(&assertion.fact);let kind=self.content.facts.get(key.kind.index()).ok_or(Failure::InvalidParams)?;let held=self.knowledge_of(id,&key).ok_or(Failure::InvalidParams)?;let value=assertion.value.unwrap_or(held.value);if !self.valid_assertion_value(kind.value,value){return Err(Failure::InvalidParams);}
                 if value!=held.value&&!kind.lie_allowed{return Err(Failure::LieNotAllowed);}let lie=value!=held.value;let mut belief=held;belief.value=value;selected.push((belief,lie));}
                 for (belief,lie) in selected {self.tell_fact(id,to,belief);if lie {self.record(Receipt::Lie {liar:id,listener:to},location);}}
                 // Whatever was asserted, the two have spoken: one that asserts nothing is an introduction. They know each other the better for it, and pass on what they know of people.
@@ -164,6 +164,28 @@ impl World {
             Act::AnnounceRaid {boss,at,window}=>self.announce_raid(id,boss,at,window)?,
             Act::Reply {message,accept}=>{self.reply(id,message,accept)?;if accept {self.promised(id,message);}}
             Act::Withdraw {commitment}=>self.withdraw(id,commitment)?,
+            Act::GuildConstitution {rule}=>self.guild_constitution(id,rule)?,
+            Act::GuildAttackOrder {to,target}=>self.propose_guild_attack_order(id,to,target,None)?,
+            Act::SetGuildCombatOrder {order}=>self.set_guild_combat_order(id,order)?,
+            Act::RegisterGuild {rule}=>self.register_guild(id,rule)?,
+            Act::RaiseGuildLevel=>self.raise_guild_level(id)?,
+            Act::LetGo {member}=>self.let_go(id,member)?,
+            Act::Appoint {member,power}=>self.appoint_guild(id,member,power)?,
+            Act::GuildPolicy {probation_days,open_admission,shelter}=>self.set_guild_policy(id,probation_days,open_admission,shelter)?,
+            Act::NameGuildHeir {heir}=>self.name_guild_heir(id,heir)?,
+            Act::LeaseHall {dwelling}=>self.lease_guild_hall(id,dwelling)?,
+            Act::Pool {facts}=>self.pool_guild_facts(id,&facts)?,
+            Act::ConsultPool=>self.consult_guild_pool(id)?,
+            Act::BuildWork {work,hall}=>self.build_work(id,work,hall)?,
+            Act::ChooseStandard {standard,replace}=>self.choose_standard(id,standard,replace)?,
+            Act::FormSquad {captain,members}=>self.form_squad(id,captain,members)?,
+            Act::SetAim {aim}=>self.set_guild_aim(id,aim)?,
+            Act::GuildOrder {to,at,window}=>self.guild_order(id,to,at,window)?,
+            Act::CallMeeting {challenger}=>self.call_guild_meeting(id,challenger)?,
+            Act::GuildVote {support}=>self.guild_vote(id,support)?,
+            Act::GuildSchism {members}=>self.guild_schism(id,&members)?,
+            Act::SetStance {group,stance,until}=>self.set_guild_stance(id,group,stance,until)?,
+            Act::CastOut {member}=>self.cast_out(id,member)?,
             Act::FoundBand {to}=>self.propose(id,to,a2_protocol::Proposal::Membership,None)?,
             Act::LeaveGroup {reason}=>{if matches!(reason,a2_protocol::GroupLeaveReason::Death|a2_protocol::GroupLeaveReason::Dismissed|a2_protocol::GroupLeaveReason::Dissolved){return Err(Failure::InvalidParams);}self.leave_group(id,reason)?;},
             Act::GroupPolicy {dues,loot}=>self.group_policy(id,dues,loot)?,
@@ -194,6 +216,7 @@ impl World {
         use a2_content::FactType;
         let index=usize::try_from(value).ok();
         match kind {
+            FactType::Group=>index.is_some_and(|index|index<self.groups.len()),
             FactType::Bool=>matches!(value,0|1),
             FactType::Opinion=>(-1000..=1000).contains(&value),
             FactType::Proficiency=>(0..=1000).contains(&value),
@@ -416,11 +439,11 @@ impl World {
         let mut wins=0u16;let location=self.players[id.index()].body.location;
         self.nerve_party_choice(id,&activity.action);
         match activity.action.clone(){
-            Action::Travel {to}=>{let edge=self.edge_between(location,to).expect("travel route validated").clone();if edge.encounter_rate>0{let encounter=self.encounters(id,to,minutes,edge.encounter_rate,activity.id);wins=encounter.wins;if encounter.retreated {if self.content.runtime.floor_of(to)>self.content.runtime.floor_of(location) {for member in &members {self.tallies.note(crate::instrumentation::Stage::AscentArrival,None,Err(if self.players[member.index()].is_alive() {crate::instrumentation::Reason::Fled}else{crate::instrumentation::Reason::Dead}));}}for &member in &members{self.fatigue(member,minutes,self.content.tuning.travel_fatigue);}self.record_with_decision(Receipt::Travel {travelers:members.iter().copied().collect(),minutes:i32::try_from(minutes).expect("duration fits")},location,id);
+            Action::Travel {to}=>{let edge=self.edge_between(location,to).expect("travel route validated").clone();if edge.encounter_rate>0{let encounter=self.encounters(id,to,minutes,edge.encounter_rate,activity.id);wins=encounter.wins;if encounter.retreated {if self.content.runtime.floor_of(to)>self.content.runtime.floor_of(location) {for member in &members {self.tallies.note(crate::instrumentation::Stage::AscentArrival,None,Err(if self.players[member.index()].is_alive() {crate::instrumentation::Reason::Fled}else{crate::instrumentation::Reason::Dead}));}}for &member in &members{self.guild_travel_fatigue(member,minutes,&members);}self.record_with_decision(Receipt::Travel {travelers:members.iter().copied().collect(),minutes:i32::try_from(minutes).expect("duration fits")},location,id);
                 // Driven back before they were out of a safe place: that is the whole of the outing.
                 if self.content.locations[location.index()].safe {for &member in &members {self.expedition_home(member);}}
                 return self.finish_episode(id,activity,minutes,wins,before);}}
-                let mut first_steps=false;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.players[member.index()].body.location=to;if !self.players[member.index()].map.been(to){first_steps=true;}self.fatigue(member,minutes,self.content.tuning.travel_fatigue);self.chart_way(member,&edge);self.discover(member,to);self.observe_facts(member);self.settle_commitments(member);if self.content.locations[to.index()].safe&&!self.content.locations[location.index()].safe {self.returned(member,location);}}let arrived=self.record_with_decision(Receipt::TravelArrived {travelers:members.iter().copied().collect(),minutes:i32::try_from(minutes).expect("duration fits")},to,id);if self.content.runtime.floor_of(to)>self.content.runtime.floor_of(location) {for member in &members {self.tallies.note(crate::instrumentation::Stage::AscentArrival,None,if self.players[member.index()].is_alive() {Ok(())}else{Err(crate::instrumentation::Reason::Dead)});}}
+                let mut first_steps=false;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.players[member.index()].body.location=to;if !self.players[member.index()].map.been(to){first_steps=true;}self.guild_travel_fatigue(member,minutes,&members);self.chart_way(member,&edge);self.discover(member,to);self.observe_facts(member);self.settle_commitments(member);if self.content.locations[to.index()].safe&&!self.content.locations[location.index()].safe {self.returned(member,location);}}let arrived=self.record_with_decision(Receipt::TravelArrived {travelers:members.iter().copied().collect(),minutes:i32::try_from(minutes).expect("duration fits")},to,id);if self.content.runtime.floor_of(to)>self.content.runtime.floor_of(location) {for member in &members {self.tallies.note(crate::instrumentation::Stage::AscentArrival,None,if self.players[member.index()].is_alive() {Ok(())}else{Err(crate::instrumentation::Reason::Dead)});}}
                 if let Some(raid)=self.players[id.index()].raid&&self.raids[raid.index()].active&&self.content.bosses[self.raids[raid.index()].boss.index()].location==to {self.tallies.note(crate::instrumentation::Stage::BossRoom,Some(self.raids[raid.index()].boss),Ok(()));}
                 self.arrive(&members,to);
                 self.expedition_arrived(&members,to);

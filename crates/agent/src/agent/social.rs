@@ -129,7 +129,7 @@ pub(super) fn same_proposal_purpose(first: &Proposal, second: &Proposal) -> bool
 // Completed attendance results remain needed until the whole intention ends,
 // including results from its completed prefix. They share slots with active work.
 pub(super) fn commitment_slots_used(view: &AgentView<'_>) -> usize {
-    view.commitments.iter().filter(|commitment| !(matches!(commitment.proposal,Proposal::Membership)&&commitment.state==CommitmentState::Active)&&matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active)
+    view.commitments.iter().filter(|commitment| !(matches!(commitment.proposal,Proposal::Membership|Proposal::GuildBacking {..}|Proposal::GuildPact {..}|Proposal::GuildMerger {..})&&commitment.state==CommitmentState::Active)&&matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active)
         || view.mind.intention.as_ref().is_some_and(|intention| intention.steps.iter().any(|step| matches!(step, BoundStep::Attend { commitment: id } if *id == commitment.id)))).count()
 }
 
@@ -256,6 +256,9 @@ pub(super) fn proposal_value(view: &AgentView<'_>, content: &Content, proposal: 
         },
         Proposal::Commission { payment, .. } | Proposal::Escort { payment, .. } => score_input(bundle_value(view, content, payment)),
         Proposal::Pay { amount, .. } => score_input(i64::from(*amount)),
+        Proposal::GuildAttackOrder {..}=>view.me.group.as_ref().filter(|group|group.guild.standards.contains(&a2_protocol::GuildStandard::BloodOath)).map_or(-1000,|group|i32::from(group.guild.standing.total)),
+        Proposal::GuildBacking {..}|Proposal::GuildPact {..}|Proposal::GuildMerger {..}=>super::guild_politics::proposal_value(view,content,proposal).unwrap_or(0),
+        Proposal::GuildOrder {..}=>view.me.group.as_ref().map_or(0,|group|i32::from(group.guild.standing.total))+trait_value(view,content,TraitName::Loyalty),
         Proposal::Membership | Proposal::Friend | Proposal::PartyInvite | Proposal::Meet { .. } => trait_value(view, content, TraitName::Sociability),
         Proposal::RaidSignup { .. } => trait_value(view, content, TraitName::Ambition),
         Proposal::Tenancy { dwelling } => super::life::tenancy_value(view, content, *dwelling),
@@ -292,7 +295,8 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
             terms.push(Reason {reference:ReasonRef::Belief(belief.fact),weight:score_input(weight)});
         }
     }
-    let proposal_worth=proposal_value(view,content,proposal) + if matches!(proposal, Proposal::PartyInvite) { dungeon_invitation_value(view, content, message.from) } else { 0 };
+    let fellow=view.me.group.as_ref().is_some_and(|group|group.members.contains(&message.from))&&edge.as_ref().is_some_and(|edge|edge.affinity>0&&edge.trust>=0);
+    let proposal_worth=super::guild_politics::social_stance_value(view,content,message.from)+i32::from(if fellow {content.guilds.member_weight}else{0})+proposal_value(view,content,proposal) + if matches!(proposal, Proposal::PartyInvite) { dungeon_invitation_value(view, content, message.from) } else { 0 };
     for mark in &view.me.nerve.marks {let weight=a2_content::stats::modified(a2_content::stats::Stat::ProposalValue,proposal_worth,[(content.traits[mark.kind.index()].modifiers.as_slice(),mark.level)])-proposal_worth;if weight!=0 {terms.push(Reason {reference:ReasonRef::Trait(mark.kind),weight});}}
     if let Some(ref edge) = edge {
         for (slot, memory) in edge.memories.iter().enumerate().filter(|(_, m)| m.class.broken || m.class.betrayal) {
@@ -379,7 +383,7 @@ pub(super) fn obligation_score(view: &Deliberation, content: &Content, c: &Commi
         BoundStep::Action(Action::Wait { minutes }) => u32::from(*minutes),
         _ => 0,
     });
-    let due = !matches!(c.proposal,Proposal::Membership)&&c.window.as_ref().is_none_or(|w| travel.is_some_and(|t| w.start <= now(view).plus_minutes(t.checked_add(horizon).expect("obligation horizon overflow"))) && now(view) <= w.end);
+    let due = !matches!(c.proposal,Proposal::Membership|Proposal::GuildBacking {..}|Proposal::GuildPact {..}|Proposal::GuildMerger {..})&&c.window.as_ref().is_none_or(|w| travel.is_some_and(|t| w.start <= now(view).plus_minutes(t.checked_add(horizon).expect("obligation horizon overflow"))) && now(view) <= w.end);
     // A promise the plan in hand was made to keep is not that plan's rival: whoever called a
     // muster and is still gathering people for it does not weigh the muster against the gathering.
     let alternative = if of_plan_in_hand(view, c) { 0 } else { alternative };
