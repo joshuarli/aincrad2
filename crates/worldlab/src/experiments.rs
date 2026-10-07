@@ -12,7 +12,7 @@ impl Subsystem {
     const ALL:[Self;6]=[Self::Eating,Self::Leisure,Self::Medicine,Self::Shelf,Self::Styles,Self::Cast];
     fn name(self)->&'static str {match self {Self::Eating=>"eating",Self::Leisure=>"leisure",Self::Medicine=>"medicine",Self::Shelf=>"shelf",Self::Styles=>"styles",Self::Cast=>"cast"}}
 }
-fn selection(text:Option<&str>)->Result<Vec<Subsystem>> {
+pub(super) fn selection(text:Option<&str>)->Result<Vec<Subsystem>> {
     let Some(text)=text else {return Ok(Subsystem::ALL.to_vec());};
     if text=="none" {return Ok(Vec::new());}
     let mut selected=Vec::new();
@@ -22,7 +22,7 @@ fn selection(text:Option<&str>)->Result<Vec<Subsystem>> {
     }
     Ok(selected)
 }
-fn without(content:&Arc<Content>,disabled:&[Subsystem])->Result<Arc<Content>> {
+pub(super) fn without(content:&Arc<Content>,disabled:&[Subsystem])->Result<Arc<Content>> {
     content.validate_runtime_cache()?;content.validate_runtime()?;
     if disabled.is_empty() {return Ok(Arc::clone(content));}
     let mut pack=content.as_ref().clone();

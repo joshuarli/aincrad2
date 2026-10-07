@@ -6,6 +6,7 @@
 //! spare thing of its own, each counted in places as a home's store counts them. A pack
 //! that is full takes nothing more up; it is never emptied for anyone, so what comes
 //! back to its owner or is made by their own hands may leave it over-full.
+use crate::tuning_trace::SkillLearningSource;
 
 use crate::receipt::Receipt;
 use a2_base::ids::*;
@@ -215,7 +216,7 @@ impl World {
         shelf.aided=shelf.aided.saturating_add(share.tended);
         shelf.restored=shelf.restored.saturating_add(u32::try_from(share.mended.max(0)).expect("not negative"));
         let gain=self.content.apothecary.aid_gain.saturating_mul(share.tended);
-        self.grow_skill(id,SkillName::FirstAid,gain);
+        self.grow_skill(id,SkillName::FirstAid,gain,SkillLearningSource::CombatAid,None);
     }
     /// Someone who has made tending people their business kept a fallen companion alive.
     pub(crate) fn medic_saved(&mut self,medic:PlayerId,saved:PlayerId,location:LocationId) {
@@ -243,6 +244,7 @@ impl World {
         if remedy.heals==0&&remedy.eases==0&&remedy.condition.is_none()&&!poultice {return Err(Failure::NotAllowedHere);}
         if poultice&&!sets&&!draws {return Err(Failure::InvalidParams);}
         let cut=self.lots_cut(by,kind,grade,1);
+        let tuning_before=self.tuning_benefit_before(id);
         self.take_graded(by,kind,grade,1, Some(crate::ledger::Loss::Used))?;
         self.tallies.note(crate::instrumentation::Stage::ItemsUsed,None,Ok(()));
         self.note_lots_used(id,&cut);
@@ -271,7 +273,8 @@ impl World {
         shelf.used_out[remedy.kind.index()]=shelf.used_out[remedy.kind.index()].saturating_add(1);
         if id!=by {shelf.aided_out=shelf.aided_out.saturating_add(1);}
         // Tending anyone, oneself included, is practice for whoever has given it a slot.
-        if !matches!(remedy.kind,RemedyKind::QuickDraught|RemedyKind::SlowDraught|RemedyKind::SleepingDraught|RemedyKind::NerveDraught) {self.grow_skill(by,SkillName::FirstAid,content.apothecary.aid_gain);}
+        if !matches!(remedy.kind,RemedyKind::QuickDraught|RemedyKind::SlowDraught|RemedyKind::SleepingDraught|RemedyKind::NerveDraught) {self.grow_skill(by,SkillName::FirstAid,content.apothecary.aid_gain,SkillLearningSource::Remedy,Some(0));}
+        self.tuning_consumed(id,kind,grade,&cut,tuning_before);
         Ok(())
     }
     /// Buys a remedy or a field tool from a shop into what the buyer carries, plain as a
@@ -510,6 +513,15 @@ pub(crate) mod tests {
         world.queue.clear();world.validate_invariants().unwrap();
     }
 
+    #[test]
+    fn tuning_trace_distinguishes_instant_care_and_delivered_healing() {
+        let Shelved {mut world,me,salve,draught,..}=shelf_world();world.players[me.index()].body.hp=10;
+        let content=std::sync::Arc::make_mut(&mut world.content);let aid=SkillId(u16::try_from(content.skills.len()).unwrap());content.skills.push(a2_content::SkillDef {id:aid,name:"first-aid".into()});content.resolve_runtime().unwrap();world.players[me.index()].slots[1]=Some(aid);
+        world.add_graded(me,salve,2,1,Some(crate::ledger::Source::Birth)).unwrap();world.enable_tuning_trace();
+        act(&mut world,me,Act::Use {kind:salve,grade:2,on:None}).unwrap();act(&mut world,me,Act::Use {kind:draught,grade:2,on:None}).unwrap();let events=world.take_tuning_trace();
+        assert!(events.iter().any(|event|matches!(event,crate::tuning_trace::TuningEvent::SkillGain {player,skill,source:SkillLearningSource::Remedy,practice_minutes:Some(0),..} if *player==me&&*skill==aid)));
+        assert!(events.iter().any(|event|matches!(event,crate::tuning_trace::TuningEvent::Consumed {player,item,hp_change,..} if *player==me&&*item==draught&&*hp_change>0)));
+    }
     #[test]
     fn a_remedy_does_more_the_better_it_was_made_and_a_second_draught_does_little() {
         let Shelved {mut world,me,draught,slow,cordial,salve,sick,salved,bandage,..}=shelf_world();

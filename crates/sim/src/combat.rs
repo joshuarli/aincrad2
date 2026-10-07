@@ -1,6 +1,7 @@
 //! Encounters: who meets what in the wild, what the fight leaves on them, and what
 //! winning pays. The fight itself belongs to the battle engine; the bridge carries
 //! people into it and back.
+use crate::tuning_trace::{SkillLearningSource,TuningEvent,EpisodeEnd,EncounterOutcome as TracedOutcome,WoundTrace};
 use crate::receipt::Receipt;
 use a2_content::runtime::*;
 use a2_base::ids::*;
@@ -84,8 +85,9 @@ impl World {
         })
     }
 
+    fn effective_monster_danger(&self,monster:MonsterId,count:u16)->i32 {i32::from(self.content.monsters[monster.index()].level)+i32::from(count.saturating_sub(self.content.tuning.encounter_group_danger_after).min(self.content.tuning.encounter_group_danger_cap))}
     fn danger_share(&self,members:&[PlayerId],monster:MonsterId,count:u16)->u16 {
-        let level=i32::from(self.content.monsters[monster.index()].level)+i32::from(count.saturating_sub(self.content.tuning.encounter_group_danger_after).min(self.content.tuning.encounter_group_danger_cap));
+        let level=self.effective_monster_danger(monster,count);
         let highest=members.iter().map(|id|i32::from(self.players[id.index()].body.level)).max().expect("combat group exists");
         self.content.tuning.xp_danger.iter().filter(|(danger,_)|i32::from(*danger)<=level-highest).map(|(_,share)|*share).next_back().unwrap_or(0)
     }
@@ -222,6 +224,7 @@ impl World {
         let stress_gain:Vec<i64>=party.iter().map(|&id|self.rate(id,Stat::StressGain)).collect();
         let stress_limit=stress_gauge.map_or(0,|gauge|i64::from(self.battle.gauges[gauge.index()].max_base));
         let mut maimed=0u32;
+        let mut traced_wounds=crate::tuning_trace::observer(||if self.tuning_trace.is_some() {vec![Vec::new();party.len()]} else {Vec::new()});
         // How well whoever was bound in the fight was bound, read before the belts are settled.
         let bindings=self.fight_dressings(&party,&outcome);
         let foul=self.foul_at(location,match met {Met::Monsters {monster,..}=>self.links.monster_foul[monster.index()],Met::Boss(boss)=>self.links.boss_foul[boss.index()]});
@@ -229,6 +232,7 @@ impl World {
             let (carry,entered)=(&outcome.carryover[slot],&setup.combatants[slot]);
             assert_eq!(carry.actor,entered.id,"carryover follows the order combatants entered in");
             let aftermath=self.aftermath(id,carry,entered);
+            if self.tuning_trace.is_some() {crate::tuning_trace::observer(|| {traced_wounds[slot]=aftermath.fresh.iter().map(|wound|WoundTrace {part:wound.part,wound:wound.wound,severity:wound.severity,permanent:wound.permanent}).collect();});}
             self.record_combat_belief_harm(id,aftermath.harm,!carry.alive,misled);
             let ending=crate::life::apothecary::Ending {fled:carry.status==LifeState::Fled,won:carry.alive&&matches!(carry.status,LifeState::Active|LifeState::Downed)&&outcome.results.iter().any(|(side,result)|*side==PARTY&&*result==SideResult::Won),foes:u16::try_from(setup.combatants.len().saturating_sub(party.len())).expect("an encounter fits")};
             self.settle_belt(id,location,carry,ending);
@@ -345,7 +349,7 @@ impl World {
                 self.players[member.index()].wallet=self.players[member.index()].wallet.checked_add(reward).expect("wallet fits");self.money_sources+=u64::from(reward);self.ledger.money_source(crate::ledger::MoneySource::Monster,u64::from(reward));self.note_group_earnings(member,reward);
                 let gained=self.gain_xp(member,xp);
                 rewards.push(FightReward {player:member,xp:gained,col:reward,loot:Vec::new()});
-                let gain=u16::try_from(a2_base::fixed::ceil_div(i64::from(self.content.tuning.combat_skill_gain)*i64::from(share),1000)).expect("skill gain fits");self.grow_skill(member,a2_content::runtime::SkillName::Combat,gain);
+                let gain=u16::try_from(a2_base::fixed::ceil_div(i64::from(self.content.tuning.combat_skill_gain)*i64::from(share),1000)).expect("skill gain fits");self.grow_skill(member,a2_content::runtime::SkillName::Combat,gain,SkillLearningSource::Combat,None);
                 for &other in &winners {if other!=member {self.relation_effect(member,other,RelRuleName::PartyHunt,event,None);}}
             }
             // Whoever ran before it was won has part of the experience and none of the takings.
@@ -421,6 +425,15 @@ impl World {
         };
         let remedies=u16::try_from(party.iter().map(|id|u32::from(self.players[id.index()].episode_remedies)).sum::<u32>().saturating_sub(remedies_before)).unwrap_or(u16::MAX);
         let (xp,col)=rewards.iter().fold((0u32,0u32),|(xp,col),reward|(xp.saturating_add(reward.xp),col.saturating_add(reward.col)));
+        if self.tuning_trace.is_some() {crate::tuning_trace::observer(|| {
+            let effective_danger=Some(self.effective_monster_danger(monster,count));
+            for (slot,&(player,starting_level)) in levels.iter().enumerate() {
+                let reward=rewards.iter().find(|reward|reward.player==player);
+                let actor_outcome=match outcome.carryover[slot].status {LifeState::Active=>TracedOutcome::Active,LifeState::Downed=>TracedOutcome::Downed,LifeState::Fled=>TracedOutcome::Fled,LifeState::Dead=>TracedOutcome::Dead,LifeState::Surrendered=>TracedOutcome::Surrendered};
+                self.tuning_event(TuningEvent::Encounter {fight,episode:Some(episode),index,time:self.time,player,starting_level,effective_danger,monster:Some(monster),count,location,boss,party_size,nonlethal:false,result,actor_outcome,xp:reward.map_or(0,|reward|reward.xp),col:reward.map_or(0,|reward|reward.col),new_wounds:std::mem::take(&mut traced_wounds[slot]),combat_ticks:outcome.duration});
+            }
+        });}
+        crate::tuning_trace::observer(||drop(traced_wounds));
         self.retain_fight(FightRecord {id:fight,time:self.time,episode,encounter_index:index,location,raid,expedition:outings.first().map(|(id,_)|*id),monster,count,boss,players:party.clone(),setup,result,events,significance,digest:outcome.state_digest,choices,rewards});
         let kept=self.fights.iter().any(|kept|kept.id==fight);
         self.expedition_fought(&outings,crate::expedition::Fought {fight,place:location,monster,count,boss,result,harm:harm_done,remedies,xp,col,kept});
@@ -499,6 +512,7 @@ impl World {
         let event=self.record_with_causes(Receipt::Death {who:id,cause,danger:(danger).map(|value|value),believed_danger:believed},location,None,causes,None);
         self.players[id.index()].life=Life::Dead {at:self.time,event};
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+        self.tuning_current_episode_ended(id,EpisodeEnd::Death);
         self.players[id.index()].activity=None;
         self.players[id.index()].wake_gen=self.players[id.index()].wake_gen.checked_add(1).expect("wake generation fits");
         let (survivors,heirs)=(self.living_members(members),self.living_members(heirs));
@@ -1094,6 +1108,14 @@ pub(crate) mod tests {
         assert_eq!(world.chronicle,events);
     }
 
+    #[test]
+    fn tuning_trace_captures_weak_unretained_encounters_with_effective_danger() {
+        let mut world=fixture(1);world.players[0].body.level=30;world.players[0].body.hp=5000;world.players[0].body.hp_max=5000;world.players[0].policy.encounters=a2_protocol::EncounterPolicy::AlwaysFight;
+        world.enable_tuning_trace();world.combat(&[PlayerId(0)],LocationId(0),BOAR,4,EpisodeId(0),0,None);
+        let events=world.take_tuning_trace();let rows:Vec<_>=events.iter().filter(|event|matches!(event,TuningEvent::Encounter {fight:FightId(0),..})).collect();
+        assert_eq!(rows.len(),1);assert!(matches!(rows[0],TuningEvent::Encounter {starting_level:30,effective_danger:Some(3),xp:0,..}));
+        assert!(world.fights.is_empty(),"weak uneventful fights do not enter retained history");
+    }
     #[test]
     fn authored_group_danger_changes_encounter_xp_rewards() {
         let mut w=fixture(1);std::sync::Arc::make_mut(&mut w.content).tuning.encounter_group_danger_after=2;std::sync::Arc::make_mut(&mut w.content).tuning.encounter_group_danger_cap=0;

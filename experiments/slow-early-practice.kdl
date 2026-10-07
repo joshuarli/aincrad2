@@ -1,0 +1,6 @@
+// Does slower fishing and first-aid learning reduce early ranks without removing useful work?
+pack "world"
+patch angling "fishing" { skill-gain 1 }
+patch apothecary "rules" {
+    first-aid node="first-aid" step=250 care=100 mends=100 speed=100 gain=1 devotion=3
+}

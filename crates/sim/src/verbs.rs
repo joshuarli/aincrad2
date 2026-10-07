@@ -12,6 +12,7 @@ use crate::rng::RngTag;
 use a2_content::DrawKind;
 use crate::chance::Odds;
 use crate::World;
+use crate::tuning_trace::{TuningEvent,SkillLearningSource,EpisodeEnd};
 
 // Beliefs retain the player's sorted unique key order, so exact key/value
 // membership can use binary search without changing learned-fact ordering.
@@ -136,7 +137,9 @@ impl World {
         // The third slot opens with experience, in a pack that has one.
         if slot==2&&(third==0||p.body.level<third){return Err(Failure::InvalidParams);}
         if p.slots.iter().enumerate().any(|(other,s)|other!=usize::from(slot)&&*s==Some(skill)){return Err(Failure::InvalidParams);}
-        if let Some(old)=p.slots[usize::from(slot)] && old!=skill{p.proficiency.insert(old,Permille::ZERO);}p.slots[usize::from(slot)]=Some(skill);p.proficiency.entry(skill).or_insert(Permille::ZERO);self.observe_own_skills(id);}
+        let before=p.slots[usize::from(slot)];let reset_proficiency=before.filter(|old|*old!=skill).map(|old|p.proficiency.get(&old).map_or(0,|known|known.get()));
+        if let Some(old)=before && old!=skill{p.proficiency.insert(old,Permille::ZERO);}p.slots[usize::from(slot)]=Some(skill);p.proficiency.entry(skill).or_insert(Permille::ZERO);
+        if self.tuning_trace.is_some() {self.tuning_event(TuningEvent::SkillSlotChanged {time:self.time,player:id,slot,before,after:skill,reset_proficiency});}self.observe_own_skills(id);}
             Act::SetPolicy {policy}=>{if policy.tavern_talk>4{return Err(Failure::InvalidParams);}self.players[id.index()].policy=policy;}
             Act::Tell {to,facts,via}=>{let offer=self.validate_via(id,via,&act)?;if !self.social_can_talk(id,to){return Err(Failure::TargetUnavailable);}let mut selected=Vec::new();for assertion in facts {if !crate::social::valid_fact(&self.content,&assertion.fact){return Err(Failure::InvalidParams);}let key=FactKey::from(&assertion.fact);let kind=self.content.facts.get(key.kind.index()).ok_or(Failure::InvalidParams)?;let held=self.knowledge_of(id,&key).ok_or(Failure::InvalidParams)?;let value=assertion.value.unwrap_or(held.value);if !self.valid_assertion_value(kind.value,value){return Err(Failure::InvalidParams);}
                 if value!=held.value&&!kind.lie_allowed{return Err(Failure::LieNotAllowed);}let lie=value!=held.value;let mut belief=held;belief.value=value;selected.push((belief,lie));}
@@ -301,6 +304,7 @@ impl World {
         for member in &members {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             let p=&mut self.players[member.index()];p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");p.episode_damage=0;p.episode_remedies=0;p.making.taken.clear();p.activity=Some(Activity {id:episode,action:action.clone(),started:self.time,ends,attribution:Default::default(),expedition:p.expedition});}
+        for &member in &members {self.tuning_episode_started(member);}
         let generation=self.players[id.index()].wake_gen;if let Action::HangOut {slot}=action {let exists=self.queue.iter().any(|(&(time,_),event)|time==ends&&matches!(event,EventKind::TavernSession {location:l,slot:s} if *l==location&&*s==slot));if !exists{self.schedule(ends,EventKind::TavernSession {location,slot});}}else{self.schedule(ends,EventKind::Wake {player:id,generation});}
         Ok(())
     }
@@ -360,11 +364,19 @@ impl World {
     }
     pub(crate) fn has_skill(&self,id:PlayerId,name:SkillName)->bool {self.content.runtime.skill(name).map(|kind|&self.content.skills[kind.index()]).is_some_and(|s|self.players[id.index()].slots.contains(&Some(s.id)))}
     pub(crate) fn skill(&self,id:PlayerId,name:SkillName)->u16 {self.content.runtime.skill(name).map(|kind|&self.content.skills[kind.index()]).and_then(|s|self.players[id.index()].proficiency.get(&s.id)).map_or(0,|p|p.get())}
-    pub(crate) fn grow_skill(&mut self,id:PlayerId,name:SkillName,gain:u16){if let Some(skill)=self.content.runtime.skill(name) {self.grow_skill_id(id,skill,gain);}}
+    pub(crate) fn grow_skill(&mut self,id:PlayerId,name:SkillName,gain:u16,source:SkillLearningSource,practice_minutes:Option<u32>){if let Some(skill)=self.content.runtime.skill(name) {self.grow_skill_id(id,skill,gain,source,practice_minutes);}}
     /// Practice at a slotted skill: the gain, by how fast this person learns it, of what is left to learn.
     /// A part of a point counts as a point: rounded down, the small gains of someone practising
     /// on what is beneath them came to nothing however long they kept at it.
-    pub(crate) fn grow_skill_id(&mut self,id:PlayerId,skill:SkillId,gain:u16){if self.players[id.index()].slots.contains(&Some(skill)){let learns=self.rate(id,Stat::ProficiencyGain(skill));let prof=self.players[id.index()].proficiency.entry(skill).or_insert(Permille::ZERO);let room=1000-i64::from(prof.get());let addition=a2_base::fixed::ceil_div(i64::from(gain)*learns.max(0)*room,1_000_000).min(room);*prof=Permille::new(i32::from(prof.get())+i32::try_from(addition).expect("gain fits"));}}
+    pub(crate) fn grow_skill_id(&mut self,id:PlayerId,skill:SkillId,gain:u16,source:SkillLearningSource,practice_minutes:Option<u32>){self.grow_skill_capped(id,skill,gain,source,practice_minutes,1000);}
+    pub(crate) fn grow_skill_capped(&mut self,id:PlayerId,skill:SkillId,gain:u16,source:SkillLearningSource,practice_minutes:Option<u32>,ceiling:u16){
+        if !self.players[id.index()].slots.contains(&Some(skill)) {return;}
+        let learns=self.rate(id,Stat::ProficiencyGain(skill));
+        let prof=self.players[id.index()].proficiency.entry(skill).or_insert(Permille::ZERO);let before=prof.get();
+        let room=1000-i64::from(before);let addition=a2_base::fixed::ceil_div(i64::from(gain)*learns.max(0)*room,1_000_000).min(room);
+        *prof=Permille::new((i32::from(before)+i32::try_from(addition).expect("gain fits")).min(i32::from(ceiling)));let after=prof.get();
+        if self.tuning_trace.is_some() {self.tuning_event(TuningEvent::SkillGain {time:self.time,player:id,skill,before,after,source,practice_minutes});}
+    }
     pub(crate) fn complete_episode(&mut self,id:PlayerId) {
         let Some(activity)=self.players[id.index()].activity.clone()else{return;};
         let members=self.group_members(id);let minutes=self.time.0-activity.started.0;
@@ -388,14 +400,14 @@ impl World {
             Action::Confide {to}=>{let result=self.complete_confide(id,to);self.note_completion(&result);if let Err(failure)=result {self.players[id.index()].failures.push(failure);}},
             Action::KeepWake {dead}=>{let result=self.complete_wake(id,dead);self.note_completion(&result);if let Err(failure)=result {self.players[id.index()].failures.push(failure);}},
             Action::Rest {..}=>{if self.depth_of(location)>0 {self.camp_nerve(&members,location,minutes);} else {self.rest(&members,minutes);}self.slept(&members,minutes);self.record_with_decision(Receipt::Rest {resters:members.iter().copied().collect(),minutes:i32::try_from(minutes).expect("duration fits")},location,id);},
-            Action::Hunt {..}=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;if let Some(party)=self.players[id.index()].party{self.parties[party.index()].hunts+=1;self.record_with_decision(Receipt::PartyHunt {members:members.iter().copied().collect(),wins:i32::from(wins)},location,id);}for &member in &members {if self.players[member.index()].is_alive(){self.fatigue(member,minutes,self.content.tuning.hunt_fatigue);self.grow_searching_for_episode(member,minutes,encounter.danger_share);self.observe_facts(member);}}if self.players[id.index()].party.is_none(){self.record_with_decision(Receipt::HuntEpisode {hunters:members.iter().copied().collect(),wins:i32::from(wins)},location,id);}},
+            Action::Hunt {..}=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;if let Some(party)=self.players[id.index()].party{self.parties[party.index()].hunts+=1;self.record_with_decision(Receipt::PartyHunt {members:members.iter().copied().collect(),wins:i32::from(wins)},location,id);}for &member in &members {if self.players[member.index()].is_alive(){self.fatigue(member,minutes,self.content.tuning.hunt_fatigue);self.grow_searching_for_episode(member,minutes,encounter.danger_share,SkillLearningSource::HuntingSearch);self.observe_facts(member);}}if self.players[id.index()].party.is_none(){self.record_with_decision(Receipt::HuntEpisode {hunters:members.iter().copied().collect(),wins:i32::from(wins)},location,id);}},
             Action::Explore=>{let encounter=self.encounters(id,location,minutes,self.content.locations[location.index()].encounters_per_hour,activity.id);wins=encounter.wins;for &member in &members {if !self.players[member.index()].is_alive(){continue;}self.fatigue(member,minutes,self.content.tuning.explore_fatigue);if !encounter.retreated {if !self.players[member.index()].explored_locations.contains(&location){self.players[member.index()].explored_locations.push(location);self.players[member.index()].explored_locations.sort();}self.explore(member,activity.id);self.life_explore(member,location,activity.id);}
                 // Searching a place is what teaches searching, whatever was met there: all of the time counts. Driven off, only what the fight taught does.
-                self.grow_searching_for_episode(member,minutes,if encounter.retreated {encounter.danger_share}else{1000});self.observe_facts(member);}
+                self.grow_searching_for_episode(member,minutes,if encounter.retreated {encounter.danger_share}else{1000},SkillLearningSource::Exploration);self.observe_facts(member);}
                 // A place searched without being driven off gives up its traps and its hidden rooms to those with the eye for them.
                 if !encounter.retreated {self.search_dungeon(&members,location,activity.id);}
                 self.record_with_decision(Receipt::Explore {explorers:members.iter().copied().collect()},location,id);},
-            Action::Repair {item}=>{if self.items[item.index()].owner!=ItemOwner::Player(id){self.note_completion(&Err(Failure::MissingItems));self.players[id.index()].failures.push(Failure::MissingItems);}else{self.note_completion(&Ok(()));self.mend_item(item,Some(id));let craft=self.content.runtime.skill(SkillName::Smithing).expect("repair needs smithing");let tier=self.content.items[self.items[item.index()].kind.index()].rarity;self.grow_craft(id,craft,tier,self.content.tuning.smithing_skill_gain);self.record(Receipt::Repair {owner:id,piece:item,service:crate::world::MENDED_BY_HAND},location);}},
+            Action::Repair {item}=>{if self.items[item.index()].owner!=ItemOwner::Player(id){self.note_completion(&Err(Failure::MissingItems));self.players[id.index()].failures.push(Failure::MissingItems);}else{self.note_completion(&Ok(()));self.mend_item(item,Some(id));let craft=self.content.runtime.skill(SkillName::Smithing).expect("repair needs smithing");let tier=self.content.items[self.items[item.index()].kind.index()].rarity;self.grow_craft(id,craft,tier,self.content.tuning.smithing_skill_gain,SkillLearningSource::Repair,Some(minutes));self.record(Receipt::Repair {owner:id,piece:item,service:crate::world::MENDED_BY_HAND},location);}},
             Action::Treat {patient,care}=>{let result=self.complete_treat(id,patient,care);self.tallies.note(crate::instrumentation::Stage::TreatmentCompleted,None,result.as_ref().map(|_|()).map_err(crate::instrumentation::Reason::from));self.note_completion(&result);if let Err(failure)=result{self.players[id.index()].failures.push(failure);}},
             Action::Forage {..}=>{wins=self.complete_forage(id,minutes,activity.id);},
             Action::RestToHeal {..}=>{
@@ -447,6 +459,7 @@ impl World {
             let learned=p.beliefs.iter().filter(|b|prior.beliefs.binary_search(&(b.key,b.value)).is_err()).map(|b|self.belief_status(b)).collect();
             let outcome=ActionOutcome {action:activity.action.clone(),minutes,encounters_won:wins,damage_taken:p.episode_damage,remedies_used:p.episode_remedies,col:i32::try_from(i64::from(p.wallet)-i64::from(prior.col)).expect("wallet difference fits"),xp:total_after.saturating_sub(total_before),loot,learned,events:self.chronicle[prior.event_start..].iter().filter(|event|event.actors.contains(&member)&&!self.truth_diagnostic(event.kind)).map(|event|self.content.chronicle_kinds[event.kind.index()].name.clone()).collect()};
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+            self.tuning_current_episode_ended(member,EpisodeEnd::Completed);
             self.players[member.index()].activity=None;
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             self.players[member.index()].last_outcome=Some(outcome);
@@ -458,7 +471,7 @@ impl World {
         if let Some(raid)=self.players[id.index()].raid && let Some(leader)=survivors.first().copied() && !self.players[self.raids[raid.index()].leader.index()].is_alive(){self.raids[raid.index()].leader=leader;}
         let mut decisions=survivors;decisions.sort_by_key(|&player|(self.group_leader(player).is_some_and(|leader|leader!=player),player));for &member in &decisions{self.settle_commitments(member);}self.decision_queue.retain(|player|!decisions.contains(player));self.decision_queue.splice(0..0,decisions);
     }
-    fn grow_searching_for_episode(&mut self,id:PlayerId,minutes:u32,share:u16){let gain=mul_div(i64::from(self.content.tuning.searching_skill_gain)*i64::from(minutes),i64::from(share),60_000).min(1000);self.grow_skill(id,SkillName::Searching,u16::try_from(gain).expect("searching gain fits"));}
+    fn grow_searching_for_episode(&mut self,id:PlayerId,minutes:u32,share:u16,source:SkillLearningSource){let gain=mul_div(i64::from(self.content.tuning.searching_skill_gain)*i64::from(minutes),i64::from(share),60_000).min(1000);self.grow_skill(id,SkillName::Searching,u16::try_from(gain).expect("searching gain fits"),source,Some(minutes));}
     pub(crate) fn fatigue(&mut self,id:PlayerId,minutes:u32,per_hour:u16){let extra=mul_div(i64::from(minutes)*i64::from(per_hour),self.rate(id,Stat::FatigueRate),60_000);let p=&mut self.players[id.index()];p.body.fatigue=u16::try_from((i64::from(p.body.fatigue)+extra).min(1000)).expect("fatigue fits");}
     /// What finding a place is worth to whoever reaches it or the way to it, once each. Their map is drawn by whoever calls.
     fn discover(&mut self,id:PlayerId,location:LocationId){let first=!self.locations[location.index()].discovered;self.locations[location.index()].discovered=true;
@@ -469,7 +482,7 @@ impl World {
     /// finds it and `share` permille of what an explorer's chance would be. Returns the
     /// places it led to whose way this person did not know.
     pub(crate) fn search_ways(&mut self,id:PlayerId,episode:EpisodeId,tag:RngTag,reach:u16,share:i64)->Vec<LocationId>{let mut found=Vec::new();let location=self.players[id.index()].body.location;let edges:Vec<_>=self.content.edges.iter().filter(|e|e.hidden&&(e.from==location||e.to==location)&&self.edge_open(e)).cloned().collect();for edge in edges {let target=if edge.from==location{edge.to}else{edge.from};let difficulty=edge.difficulty.max(self.content.locations[target.index()].difficulty);let chance=i32::from(reach)+1000-i32::from(difficulty);let chance=Permille::new(if share==1000 {chance} else {i32::try_from(mul_div(i64::from(chance.max(0)),share,1000).min(1000)).expect("clamped")});if self.chance(match tag {RngTag::Encounter=>DrawKind::Route,RngTag::Forage=>DrawKind::ForageRoute,_=>panic!("unsupported route search stream")},id,u64::from(id.0),u64::from(episode.0)+u64::from(edge.id.0),Odds::roll(chance)).happened(){if !self.knows_route(id,location,target) {found.push(target);}self.discover(id,target);self.chart_way(id,&edge);}}found}
-    pub(crate) fn gain_xp(&mut self,id:PlayerId,xp:u32)->u32{let xp=u32::try_from(mul_div(i64::from(xp),self.rate(id,Stat::XpGain),1000)).expect("xp fits");let p=&mut self.players[id.index()];p.body.xp=p.body.xp.checked_add(xp).expect("xp overflow");let unit=u32::from(self.content.tuning.xp_per_level);assert!(unit>0,"playable content must define XP per level");while p.body.xp>=unit {p.body.xp-=unit;p.body.level=p.body.level.checked_add(1).expect("level overflow");let before=p.body.hp_max;p.body.hp_max=u32::from(self.content.tuning.hp_base)+u32::from(self.content.tuning.hp_per_level)*u32::from(p.body.level);p.body.hp+=p.body.hp_max-before;}xp}
+    pub(crate) fn gain_xp(&mut self,id:PlayerId,xp:u32)->u32{let xp=u32::try_from(mul_div(i64::from(xp),self.rate(id,Stat::XpGain),1000)).expect("xp fits");let p=&mut self.players[id.index()];let level_before=p.body.level;p.body.xp=p.body.xp.checked_add(xp).expect("xp overflow");let unit=u32::from(self.content.tuning.xp_per_level);assert!(unit>0,"playable content must define XP per level");while p.body.xp>=unit {p.body.xp-=unit;p.body.level=p.body.level.checked_add(1).expect("level overflow");let before=p.body.hp_max;p.body.hp_max=u32::from(self.content.tuning.hp_base)+u32::from(self.content.tuning.hp_per_level)*u32::from(p.body.level);p.body.hp+=p.body.hp_max-before;}let level_after=p.body.level;if self.tuning_trace.is_some() {self.tuning_event(TuningEvent::XpGain {time:self.time,player:id,location:self.players[id.index()].body.location,xp,level_before,level_after});}xp}
     pub(crate) fn apply_drift(&mut self,id:PlayerId,name:DriftName){if let Some(rule)=self.content.runtime.drift(name).map(|kind|&self.content.drift[kind.index()]){for &(trait_id,delta) in &rule.changes {let drift=self.players[id.index()].pending_drift.entry(trait_id).or_default();*drift=drift.saturating_add(delta);}}}
     pub(crate) fn own_shock(&mut self,id:PlayerId,name:ChronicleName,value:i32) {
         let causes=if name==ChronicleName::NearDeath {self.players[id.index()].activity.as_ref().and_then(|activity|activity.attribution.harm).into_iter().map(|event|Reason {reference:ReasonRef::Event(event),weight:1000}).collect()}else{Vec::new()};

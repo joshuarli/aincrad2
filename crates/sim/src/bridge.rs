@@ -565,10 +565,20 @@ impl World {
             let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episodes fit");
             // The result is the first of the two's: they landed the blow, or broke off, or neither did.
             let result=match winner {Some(winner) if winner==pair[0]=>FightResult::Won,Some(_)=>FightResult::Fled,None=>FightResult::Stalemate};
+            if self.tuning_trace.is_some() {self.tuning_duel(id,Some(episode),&pair,location,&outcome,winner);}
             self.retain_fight(FightRecord {id,time:self.time,episode,encounter_index:0,location,raid:None,expedition:None,monster:MonsterId(0),count:0,boss:None,players:pair.to_vec(),setup,result,rewards:Vec::new(),events:Vec::new(),significance:self.bridge().retain.social.max(1),digest:outcome.state_digest,choices:Vec::new()});
         }
+        if !kept&&self.tuning_trace.is_some() {self.tuning_duel(id,None,&pair,location,&outcome,winner);}
         Some(crate::life::leisure::Bout {winner,fight:(kept&&self.fights.iter().any(|fight|fight.id==id)).then_some(id)})
     }
+
+    fn tuning_duel(&mut self,fight:FightId,episode:Option<EpisodeId>,pair:&[PlayerId;2],location:LocationId,outcome:&a2_battle::Outcome,winner:Option<PlayerId>) {crate::tuning_trace::observer(|| {
+        for (slot,&player) in pair.iter().enumerate() {
+            let actor_outcome=match outcome.carryover[slot].status {a2_battle::LifeState::Active=>crate::tuning_trace::EncounterOutcome::Active,a2_battle::LifeState::Downed=>crate::tuning_trace::EncounterOutcome::Downed,a2_battle::LifeState::Fled=>crate::tuning_trace::EncounterOutcome::Fled,a2_battle::LifeState::Dead=>crate::tuning_trace::EncounterOutcome::Dead,a2_battle::LifeState::Surrendered=>crate::tuning_trace::EncounterOutcome::Surrendered};
+            let result=match winner {Some(winner) if winner==player=>FightResult::Won,Some(_)=>FightResult::Fled,None=>FightResult::Stalemate};
+            self.tuning_event(crate::tuning_trace::TuningEvent::Encounter {fight,episode,index:0,time:self.time,player,starting_level:self.players[player.index()].body.level,effective_danger:None,monster:None,count:0,location,boss:None,party_size:2,nonlethal:true,result,actor_outcome,xp:0,col:0,new_wounds:Vec::new(),combat_ticks:outcome.duration});
+        }
+    });}
 
     pub fn fight_for_event(&self,event:EventId)->Option<&FightRecord> {self.fights.iter().find(|fight|fight.events.binary_search(&event).is_ok())}
 

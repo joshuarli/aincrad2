@@ -284,13 +284,13 @@ mod tests {
         for player in &mut world.players {player.slots[1]=Some(SkillId(1));}
         world.gain_xp(P,250);world.gain_xp(PlayerId(1),250);
         assert_eq!((world.players[0].body.xp,world.players[1].body.xp),(265,250));
-        world.grow_skill(P,SkillName::Smithing,100);world.grow_skill(PlayerId(1),SkillName::Smithing,100);
+        world.grow_skill(P,SkillName::Smithing,100,crate::tuning_trace::SkillLearningSource::Crafting,None);world.grow_skill(PlayerId(1),SkillName::Smithing,100,crate::tuning_trace::SkillLearningSource::Crafting,None);
         assert_eq!((world.skill(P,SkillName::Smithing),world.skill(PlayerId(1),SkillName::Smithing)),(160,100));
-        world.grow_skill(P,SkillName::Smithing,100);world.grow_skill(PlayerId(1),SkillName::Smithing,100);
+        world.grow_skill(P,SkillName::Smithing,100,crate::tuning_trace::SkillLearningSource::Crafting,None);world.grow_skill(PlayerId(1),SkillName::Smithing,100,crate::tuning_trace::SkillLearningSource::Crafting,None);
         assert_eq!((world.skill(P,SkillName::Smithing),world.skill(PlayerId(1),SkillName::Smithing)),(295,190),"what is still to learn is learned at that pace");
-        world.grow_skill(P,SkillName::Smithing,1000);assert_eq!(world.skill(P,SkillName::Smithing),1000,"and never past all of it");
+        world.grow_skill(P,SkillName::Smithing,1000,crate::tuning_trace::SkillLearningSource::Crafting,None);assert_eq!(world.skill(P,SkillName::Smithing),1000,"and never past all of it");
         // The pace is of one skill.
-        world.players[0].slots[1]=Some(SkillId(2));world.grow_skill(P,SkillName::Searching,100);assert_eq!(world.skill(P,SkillName::Searching),100);
+        world.players[0].slots[1]=Some(SkillId(2));world.grow_skill(P,SkillName::Searching,100,crate::tuning_trace::SkillLearningSource::Crafting,None);assert_eq!(world.skill(P,SkillName::Searching),100);
     }
 
     #[test]

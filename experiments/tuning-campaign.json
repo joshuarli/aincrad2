@@ -1,0 +1,23 @@
+{
+  "output": "batches/tuning-campaign-20261007",
+  "players": 200,
+  "floors": 3,
+  "day_cap": 180,
+  "seeds": [1, 2, 42],
+  "jobs": 4,
+  "variants": [
+    {
+      "name": "floor1-roster-two",
+      "changes": [{"parameter": "boss[\"Illfang the Kobold Lord\"].raid-min-size.arg[0]", "value": 2}]
+    },
+    {
+      "name": "slow-early-practice",
+      "overlays": ["experiments/slow-early-practice.kdl"]
+    },
+    {
+      "name": "roster-and-practice",
+      "overlays": ["experiments/slow-early-practice.kdl"],
+      "changes": [{"parameter": "boss[\"Illfang the Kobold Lord\"].raid-min-size.arg[0]", "value": 2}]
+    }
+  ]
+}

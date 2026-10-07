@@ -1,5 +1,6 @@
 //! The water: the waters of the world and what is fished from them, how a line is
 //! worked hour by hour, and what an angler keeps of the time spent.
+use crate::tuning_trace::SkillLearningSource;
 
 use crate::receipt::Receipt;
 use std::sync::Arc;
@@ -118,7 +119,7 @@ impl World {
             if !self.players[member.index()].is_alive()||!self.knows_water(&self.players[member.index()],water) {continue;}
             for hour in 0..hours {self.fish_hour(member,water,episode,SimTime(started.0+hour*60),hour);}
             // What a bout taught is known when it is over, and counted once: an hour's gain alone is too small to count against what is already known.
-            self.grow_skill(member,SkillName::Fishing,u16::try_from(u32::from(content.angling.skill_gain)*hours).expect("a bout's gain fits"));
+            self.grow_skill(member,SkillName::Fishing,u16::try_from(u32::from(content.angling.skill_gain)*hours).expect("a bout's gain fits"),SkillLearningSource::Fishing,Some(minutes));
             self.fatigue(member,minutes,tiring);
             if let Some(pastime)=pastime {
                 let with=self.company_at(member,pastime.id,started);
@@ -349,6 +350,13 @@ mod tests {
         world.time=world.players[id.index()].activity.as_ref().expect("a bout was begun").ends;
         world.complete_episode(id);world.queue.clear();world.decision_queue.clear();
         Ok(())
+    }
+    #[test]
+    fn tuning_trace_records_actual_fishing_practice_and_actor_episode() {
+        let mut world=world();skilled(&mut world,ME,0);world.enable_tuning_trace();fish(&mut world,ME,BANK,2).unwrap();
+        let events=world.take_tuning_trace();
+        assert!(events.iter().any(|event|matches!(event,crate::tuning_trace::TuningEvent::SkillGain {player,skill,before:0,after,source:SkillLearningSource::Fishing,practice_minutes:Some(120),..} if *player==ME&&*skill==FISHING&&*after>0)));
+        assert_eq!(events.iter().filter(|event|matches!(event,crate::tuning_trace::TuningEvent::Episode {player,action:Action::Fish {..},..} if *player==ME)).count(),1);
     }
     fn held(world:&World,id:PlayerId,name:&str)->u32 {world.players[id.index()].larder.pantry.iter().filter(|entry|entry.kind==kind(name)).map(|entry|u32::from(entry.qty)).sum()}
     fn events(world:&World,name:&str)->usize {world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name==name).count()}

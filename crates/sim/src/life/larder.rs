@@ -156,6 +156,7 @@ impl World {
         let Some(fare)=content.fare.as_ref() else {return Err(Failure::NotAllowedHere);};
         let item=content.items.get(kind.index()).ok_or(Failure::InvalidParams)?;
         let had=self.lots_cut(id,kind,grade,1);
+        let tuning_before=self.tuning_benefit_before(id);
         match item.kind {
             ItemKind::Food=>{
                 if self.time.day()<self.players[id.index()].nerve.course.unfed_until {return Err(Failure::NotAllowedHere);}
@@ -183,6 +184,7 @@ impl World {
         }
         self.tallies.note(crate::instrumentation::Stage::ItemsUsed,None,Ok(()));
         self.note_lots_used(id,&had);
+        self.tuning_consumed(id,kind,grade,&had,tuning_before);
         Ok(())
     }
     fn eat_dish(&mut self,id:PlayerId,fare:&FareDef,dish:&DishDef,rarity:ItemRarity,grade:u8) {

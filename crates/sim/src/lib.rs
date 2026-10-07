@@ -9,6 +9,7 @@ pub mod receipt;
 pub mod memory;
 pub mod cognition_metrics;
 pub mod instrumentation;
+pub mod tuning_trace;
 pub mod guilds;
 pub mod ledger;
 pub mod world;

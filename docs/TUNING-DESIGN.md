@@ -1,8 +1,9 @@
 # Balance targets and tuning tooling design
 
-Status: the campaign targets below are agreed as of 2026-10-07. The health
-reports, connected inspection and experiment matrix described here are proposed
-work. Existing commands remain documented in [worldlab.md](worldlab.md); use
+Status: the campaign targets below are agreed as of 2026-10-07. `worldlab health`
+and `worldlab matrix` implement an initial reporting and experiment loop. Passive attainment/activity/encounter/delivery traces and anomaly review are
+implemented. Connected inspection, complete subsystem reporting, verified resume
+and memory budgets remain proposed work. Existing commands remain documented in [worldlab.md](worldlab.md); use
 [TUNING.md](TUNING.md) as the short operating guide and the
 [tuning reference](tuning/reference.md) for detailed knob locations and evidence.
 
@@ -78,8 +79,8 @@ references; their remaining numeric guardrails need review for the canonical
 | Area | Available now | Design gap |
 |---|---|---|
 | Settings | Authored KDL, compiler validation, generated selectors and source-reader evidence | Current, curated symptom-to-knob maps and measured effect coverage |
-| Experiments | Paired scalar sweeps and six subsystem ablations, fingerprints, per-seed artifacts and uncertainty | One matrix runner, shared baselines, resource limits and a compact cross-variant report |
-| Outcomes | Floor clears, terminal reasons, deaths, economy, production, knowledge and cognition metrics | A stable campaign health view tied to the agreed contract |
+| Experiments | Shared-baseline matrix, bounded workers, overlays, scalar edits, six ablations, ordered artifacts and paired uncertainty | Verified resume, memory budgets, richer interaction reports |
+| Outcomes | Campaign health view: clear coverage and uncertainty, clear-time ranks, casualties, present-state raid gates and fishing yields | Fixed-day comparisons, broader benefit attribution and complete economic costs |
 | Time | Weekly state and ledger series, initial/final/weekly/floor snapshots | Convenient windows, cohort selection and automatic bookmarks for anomalies |
 | Causes | Typed chronicles, causal receipts, propagation records, biographies and deterministic decision replay | Navigation from a changed aggregate to the relevant people, decisions and causes |
 | Subsystems | Fishing time/yield/trade, crafting output, provisioning and ledger counters | Delivered benefit per invested time, opportunity cost and dependencies |
@@ -213,7 +214,8 @@ the agreed targets require measured baselines and explicit decisions.
 Today independent `ablate` and `sweep` commands can run concurrently, each preserving
 its own baseline, variants and report. This shell example uses canonical population
 and floor scope with a shorter diagnostic horizon. It repeats baselines and provides
-separate reports; it does not implement the proposed matrix runner.
+separate reports. Prefer the implemented matrix runner when candidates share a
+baseline; the shell example remains useful for independent commands.
 
 ```sh
 cargo build --profile iteration -p a2-worldlab
@@ -238,7 +240,18 @@ Only sweep a scalar that the relevant gate actually reads; unsupported edits and
 masked overlays remain explicit. Keep challenge settings and controller behavior
 shared between human and native players.
 
-### Proposed matrix runner
+### Matrix runner and remaining design
+
+The current manifest and limitations are documented in
+[worldlab](worldlab.md#campaign-health-and-experiment-matrices). The runner validates
+content before scheduling, shares a baseline per seed, collects results in manifest
+order and persists every completed job. It supports overlays, ablations and one
+scalar edit per candidate. Multiple scalar edits use authored overlays. Paths resolve
+from the invocation directory. Existing output directories are rejected; resume and
+a memory budget are not implemented. Health currently assembles clear-time ranks,
+exact attainment/source history, casualties, bounded subjective route milestones,
+preparation losses, actual delivery and actor-level anomaly evidence. The broader
+report and navigation design below remains outstanding.
 
 One experiment definition should name its hypothesis, frozen baseline, population,
 floors, horizon, seeds, content variants, inspected metrics and guardrails. It should
@@ -318,6 +331,10 @@ Document structure:
 
 ### First: define and assemble health reporting
 
+Initial assembly, passive attainment/activity/encounter history, route milestones,
+preparation losses and delivered-effect observations are implemented. Broader
+subsystem attribution and convenient cross-window navigation remain outstanding.
+
 Implement the agreed contract in analysis/tooling, with a compact campaign report
 assembled from existing outcomes, gates, weekly series and ledgers. Add missing rank
 attainment and subsystem coverage measurements after inspecting what can already be
@@ -338,6 +355,9 @@ windows, people and observable reasons without searching unrelated reports or
 replaying a whole campaign. Verify that inspection preserves world hashes.
 
 ### Then: support one parallel matrix and comparison
+
+Shared baselines, worker bounds, explicit failures, durable results and paired
+comparisons are implemented. Verified resume and broader drill-down remain outstanding.
 
 Implement shared baselines, resource-bounded scheduling, explicit failures and
 resumption, followed by the compact cross-variant summary and drill-down evidence.

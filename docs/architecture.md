@@ -708,6 +708,31 @@ World-owned state is counted in the same bound but not per player:
   decision gates; the resolver does not enforce a minimum-level muster gate. An absent
   caller can still have a successful muster through the normal successor rule.
 
+- **Opt-in tuning trace.** No saved state or persistent player fields. `World` holds
+  one optional boxed buffer (8 B inline on the native 64-bit target), disabled by
+  default and skipped by serialization. Enabling it allocates an event vector and
+  an ordered map with at most one open activity per actor. The map keeps each
+  observed activity's original location, observation start, cumulative XP and
+  wallet so completion, interruption and death report the actual interval and
+  net gains once. Capture begun during an activity marks the earlier minutes as
+  unobserved. Ending capture emits censored intervals without completing work.
+  The native writer drains event rows daily; buffer capacity, nested action,
+  injury, condition and lot vectors, and a conservative map-node allocation bound
+  participate in `World::instrumentation_state_bytes` and the memory bound.
+  Bytes grow with events since the last drain plus currently open activities;
+  the trace is an optional measurement cost outside the simulation's normal
+  resident-state allowance. Every resolved encounter emits an actor row before
+  significance retention, including weak fights; nonlethal duels are identified
+  because their engine injuries are discarded. Skill rows identify the real
+  learning source, the final capped proficiency and measured practice minutes.
+  Skill loss retains the existing nerve outcome receipt as its cause and the
+  proficiency that was removed. Instantaneous care has zero timed practice;
+  unmeasured combat time is absent.
+  Trace allocation, emission, cloning and destruction are excluded from native
+  causal allocation counts and phase clocks through the existing audit scope;
+  the run's total wall time still includes observer CPU work. These measurements
+  never enter controller views, snapshots or world hashes.
+
 - **Physical ledger.** No per-player or per-object state. On the native 64-bit
   target, `Ledger` is 1,872 B inline, including fixed money/service counters and
   five stock and five part rows. Each authored item row is a 160 B `Flow`:

@@ -6,6 +6,7 @@
 //! the scheduler, and what follows the last of either is decided here. One verb tends
 //! people, whoever's hands do it; the quality of what it leaves is the hand's, the
 //! kit's and the place's.
+use crate::tuning_trace::SkillLearningSource;
 
 use crate::receipt::Receipt;
 use a2_base::ids::*;
@@ -460,7 +461,7 @@ impl World {
                 self.learn(patient,Belief {key:FactKey {kind,a:hand.0,b:u32::from(skill.0)},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
             }
         }
-        self.grow_skill(hand,SkillName::FirstAid,content.apothecary.aid_gain.saturating_mul(done.max(1)));
+        self.grow_skill(hand,SkillName::FirstAid,content.apothecary.aid_gain.saturating_mul(done.max(1)),SkillLearningSource::Treatment,if hand==actor {self.players[actor.index()].activity.as_ref().filter(|activity|matches!(activity.action,a2_protocol::Action::Treat {..})).map(|activity|self.time.0-activity.started.0)} else {Some(0)});
         Ok(())
     }
     /// A poultice put on someone who is inflamed draws it out: the stages a poultice
@@ -583,7 +584,7 @@ impl World {
                     }
                 }
             }
-            self.grow_skill(member,SkillName::Foraging,u16::try_from(mul_div(i64::from(rules.forage_gain),i64::from(minutes),60).min(1000)).expect("a gain fits"));
+            self.grow_skill(member,SkillName::Foraging,u16::try_from(mul_div(i64::from(rules.forage_gain),i64::from(minutes),60).min(1000)).expect("a gain fits"),SkillLearningSource::Foraging,Some(minutes));
             self.observe_facts(member);
         }
         self.record(Receipt::Forage {foragers:(members).into_iter().collect(),gathered:i32::from(found)},location);
@@ -768,6 +769,16 @@ pub(crate) mod tests {
     fn treat(world:&mut World,by:PlayerId,patient:PlayerId,care:Care)->Result<(),Failure> {act(world,by,Action::Treat {patient,care})}
     fn told(world:&World,name:&str)->Vec<(Vec<PlayerId>,i32)> {world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name==name).map(|event|(event.actors.clone(),event.value)).collect()}
     fn train(world:&mut World,id:PlayerId,proficiency:i32) {world.players[id.index()].slots[2]=Some(FIRST_AID);world.players[id.index()].proficiency.insert(FIRST_AID,Permille::new(proficiency));}
+    #[test]
+    fn tuning_trace_records_actual_treatment_time_and_instant_medic_practice_separately() {
+        let mut world=clinic(2);world.players[ME.index()].body.location=TOWN;world.players[FRIEND.index()].body.location=TOWN;
+        train(&mut world,ME,0);hurt(&mut world,ME,"left-arm",Some("cut"),0);world.enable_tuning_trace();
+        treat(&mut world,ME,ME,Care::Own).unwrap();let events=world.take_tuning_trace();
+        assert!(events.iter().any(|event|matches!(event,crate::tuning_trace::TuningEvent::SkillGain {player,skill,source:SkillLearningSource::Treatment,practice_minutes:Some(minutes),..} if *player==ME&&*skill==FIRST_AID&&*minutes>0)));
+        train(&mut world,ME,500);world.players[ME.index()].medicine.practice=Some(TOWN);hurt(&mut world,FRIEND,"left-arm",Some("cut"),0);
+        treat(&mut world,FRIEND,FRIEND,Care::Medic {medic:ME}).unwrap();let events=world.take_tuning_trace();
+        assert!(events.iter().any(|event|matches!(event,crate::tuning_trace::TuningEvent::SkillGain {player,source:SkillLearningSource::Treatment,practice_minutes:Some(0),..} if *player==ME)));
+    }
     fn stage(world:&World,id:PlayerId)->Option<usize> {world.infection_stage(&world.players[id.index()])}
     const ME:PlayerId=PlayerId(0);
     const FRIEND:PlayerId=PlayerId(1);
