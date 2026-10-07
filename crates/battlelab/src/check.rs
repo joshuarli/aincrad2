@@ -337,18 +337,24 @@ fn limits(lab: &Lab, full: bool) -> SuiteResult {
 /// Fast and full runs of every authored scenario end in the identical state.
 fn scenario_equivalence(lab: &Lab, full: bool) -> SuiteResult {
     let seeds: u64 = if full { 100 } else { 20 };
-    let mut fights = 0;
+    let mut cells = Vec::new();
     for scenario in &lab.scenarios.scenarios {
         for cell in scenario.cells() {
-            for seed in scenario.seeds.0..scenario.seeds.0 + seeds {
-                let (_, fast) = lab.fight(scenario, seed, &cell, Recorder::Off);
-                let (_, traced) = lab.fight(scenario, seed, &cell, Recorder::Full);
-                if fast.state_digest != traced.state_digest { return Err(format!("{} [{}] seed {seed}: the fast and full runs end differently", scenario.name, scenario.cell_label(&cell))); }
-                fights += 1;
-            }
+            cells.push((scenario, cell));
         }
     }
-    Ok(format!("{fights} scenario fights end identically fast and full"))
+    let mut fights = Vec::new();
+    for (scenario, cell) in &cells {
+        for seed in scenario.seeds.0..scenario.seeds.0 + seeds {
+            fights.push((*scenario, cell, seed));
+        }
+    }
+    let failure = native_parallel::map(&fights, |&(scenario, cell, seed)| {
+        let (_, fast) = lab.fight(scenario, seed, cell, Recorder::Off);
+        let (_, traced) = lab.fight(scenario, seed, cell, Recorder::Full);
+        (fast.state_digest != traced.state_digest).then(|| format!("{} [{}] seed {seed}: the fast and full runs end differently", scenario.name, scenario.cell_label(cell)))
+    }).into_iter().flatten().next();
+    failure.map_or_else(|| Ok(format!("{} scenario fights end identically fast and full", fights.len())), Err)
 }
 
 /// A duel whose second copy hides different truth from the first: the opponent's exact

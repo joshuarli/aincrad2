@@ -35,7 +35,11 @@ pub fn map<T: Sync, R: Send>(inputs: &[T], operation: impl Fn(&T) -> R + Sync) -
     map_with_workers(inputs, &operation, workers)
 }
 
-fn map_with_workers<T: Sync, R: Send>(inputs: &[T], operation: &(impl Fn(&T) -> R + Sync), workers: usize) -> Vec<R> {
+/// Evaluate jobs with an explicit positive worker budget. Nested work stays on the
+/// current worker, and results retain input order just as they do under `map`.
+pub fn map_with_workers<T: Sync, R: Send>(inputs: &[T], operation: &(impl Fn(&T) -> R + Sync), workers: usize) -> Vec<R> {
+    assert!(workers > 0, "native worker budget must be positive");
+    let workers = if WORKING.get() { 1 } else { workers };
     let completed = fold_with_workers(inputs, &Vec::new, &|completed: &mut Vec<_>, index, input| {
         completed.push((index, operation(input)));
     }, workers);
@@ -101,6 +105,10 @@ mod tests {
         map_with_workers(&[1, 2, 3, 4], &|&value| {
             let thread = std::thread::current().id();
             assert_eq!(map(&[value, value + 1], |_| std::thread::current().id()), vec![thread; 2]);
+            assert_eq!(map_with_workers(&[value; 128], &|_| {
+                std::thread::yield_now();
+                std::thread::current().id()
+            }, 4), vec![thread; 128]);
         }, 4);
     }
 

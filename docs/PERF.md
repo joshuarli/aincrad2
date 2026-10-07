@@ -339,3 +339,29 @@ To compare a matching original and current snapshot pair, set
 The ordinary grouped snapshot test also passes and preserves the controller's
 observation. These recorded hashes are the refactor's evidence; the determinism
 gate continues comparing current runs in separate processes.
+
+## CI scheduling measurements (2026-10-06)
+
+Measured on the 10-core, 32 GiB development machine, from the merged `af23f00`
+revision. Builds and timed execution ran separately. Preserved release binaries
+ran five seeds (`1, 2, 3, 42, 1337`), two independent processes per seed, with a
+30-day cap and one native worker per process. Every output agreed between copies
+and between worker budgets. The second sweep reversed the budget order.
+
+| Process workers | First sweep | Second sweep |
+|---|---:|---:|
+| 4 | 81.83 s | 79.88 s |
+| 5 | 59.17 s | 57.91 s |
+| 10 | 37.38 s | 36.18 s |
+
+Ten workers reduced this execution workload by about 55% compared with four.
+Standalone determinism now schedules both copies independently and can fill all
+available CPUs up to its ten jobs. CI initially reserves a worker per seed while
+its other gates execute; its end-to-end comparison also accounts for contention.
+
+The original gate exits early on existing test failures. To measure the complete
+workload, the baseline attempted every test target with `--no-fail-fast` and timed
+all gates independently: tests 226.48 s, determinism 354.15 s excluding its rebuild,
+battle checks 7.43 s, and static/layout checks 0.42 s. Their combined execution was
+588.48 s. This is the full gate workload, not the elapsed time of an invocation
+that stops at the first failure.

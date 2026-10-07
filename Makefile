@@ -96,7 +96,8 @@ run: ## Write offline campaign history (SEED=n, PLAYERS=n, FLOORS=n; 180 days by
 		printf 'Open %s/history.html in your browser.\n' "$$run_dir"
 
 # ── CI ────────────────────────────────────────────────────────────────────────
-ci: check test determinism battle-check ## Everything a change must pass: the determinism bans, tests, determinism, the battle suites
+ci: ## Everything a change must pass: the determinism bans, tests, determinism, the battle suites
+	cargo xtask ci $(if $(FULL),--full,)
 
 clean: clean-runs ## Remove build outputs
 	cargo clean

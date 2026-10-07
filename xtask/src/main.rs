@@ -8,7 +8,10 @@
 //!   it, runs twice in separate processes and must print identical hashes.
 //!   Hashes are printed for information only; nothing is stored, so a failure
 //!   always means real nondeterminism.
+//! - `ci`: builds the gate's artifacts once, then runs independent checks together.
 #![allow(clippy::print_stdout)]
+
+mod ci;
 
 use a2_base::native_parallel;
 use std::fs;
@@ -20,10 +23,12 @@ const DETERMINISM_SEEDS: &[u64] = &[1, 2, 3, 42, 1337];
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let result = match args.first().map(String::as_str) {
+        Some("ci") if args.len() == 1 => ci::run(false),
+        Some("ci") if args.as_slice() == ["ci", "--full"] => ci::run(true),
         Some("determinism") if args.len() == 1 => determinism(),
         Some("lint-floats") => lint_floats(),
         Some("lint-banned") => lint_banned(),
-        _ => Err("usage: cargo xtask <lint-floats | lint-banned | determinism>".into()),
+        _ => Err("usage: cargo xtask <lint-floats | lint-banned | determinism | ci [--full]>".into()),
     };
     match result {
         Ok(()) => ExitCode::SUCCESS,
@@ -146,38 +151,35 @@ fn has_float_token(code: &str) -> bool {
 /// Two separate processes per case, so nothing that varies per process (address layout,
 /// hasher keys, thread scheduling) can agree with itself by accident.
 fn determinism() -> Result<(), String> {
+    build_tools()?;
+    determinism_runs(DETERMINISM_SEEDS.len() * 2)
+}
+
+fn build_tools() -> Result<(), String> {
     let root = root();
     run(Command::new("cargo")
         .args(["build", "--release", "-p", "a2-worldlab", "-p", "a2-battlelab"])
-        .current_dir(&root))?;
+        .current_dir(&root))
+}
+
+fn determinism_runs(worker_limit: usize) -> Result<(), String> {
+    let root = root();
     let worldlab = root.join("target/release/worldlab");
     let battlelab = root.join("target/release/battlelab");
-    let twice = |label: String, command: &dyn Fn() -> Command| -> Result<String, String> {
-        let a = output(command().env("A2_WORKERS", "1").current_dir(&root))?;
-        let b = output(command().env("A2_WORKERS", "1").current_dir(&root))?;
-        if a != b {
-            return Err(format!("{label}: two runs differ:\n{a}\nvs\n{b}"));
-        }
-        Ok(a)
-    };
 
     // Each run compiles the content tree itself and refuses a battle pack that does not
     // cover the world pack, so the compiler is inside what must repeat.
-    let results: Vec<Result<(u64, String), String>> = native_parallel::map(DETERMINISM_SEEDS, |&seed| {
-        twice(format!("seed {seed}"), &|| { let mut c = Command::new(&worldlab); c.args(["run", "--seed", &seed.to_string(), "--content", "content"]); c }).map(|hash| (seed, hash))
-    });
-    for result in results {
-        let (seed, hash) = result?;
+    let results = repeat_runs("seed", worker_limit, |seed| { let mut command = Command::new(&worldlab); command.args(["run", "--seed", &seed.to_string(), "--content", "content"]); command });
+    for (&seed, result) in DETERMINISM_SEEDS.iter().zip(results) {
+        let hash = result?;
         println!("seed {seed:>5}  {hash}");
     }
 
     // Every battle scenario marked for it, on the rules with the test layer on top.
-    let results: Vec<Result<(u64, String), String>> = native_parallel::map(DETERMINISM_SEEDS, |&seed| {
-        twice(format!("battle scenarios seed {seed}"), &|| { let mut c = Command::new(&battlelab); c.args(["digests", "--seed", &seed.to_string()]); c }).map(|digests| (seed, digests))
-    });
+    let results = repeat_runs("battle scenarios seed", worker_limit, |seed| { let mut command = Command::new(&battlelab); command.args(["digests", "--seed", &seed.to_string()]); command });
     let mut lines = Vec::new();
-    for result in results {
-        let (seed, digests) = result?;
+    for (&seed, result) in DETERMINISM_SEEDS.iter().zip(results) {
+        let digests = result?;
         if digests.is_empty() {
             return Err("no battle scenario is marked for the determinism run".into());
         }
@@ -188,6 +190,28 @@ fn determinism() -> Result<(), String> {
         println!("battle {name} seed {seed} {digest}");
     }
     Ok(())
+}
+
+/// Each copy is a separate worker job so a slow seed cannot leave the other workers
+/// idle. Pairing in input order keeps comparisons and failures independent of timing.
+fn repeat_runs(label: &str, worker_limit: usize, command: impl Fn(u64) -> Command + Sync) -> Vec<Result<String, String>> {
+    let root = root();
+    let seeds: Vec<_> = DETERMINISM_SEEDS.iter().flat_map(|&seed| [seed, seed]).collect();
+    let run = |&seed: &u64| output(command(seed).env("A2_WORKERS", "1").current_dir(&root));
+    let outputs = if std::env::var_os("A2_WORKERS").is_some() {
+        native_parallel::map(&seeds, run)
+    } else {
+        let workers = std::thread::available_parallelism().expect("native worker availability").get().min(worker_limit);
+        native_parallel::map_with_workers(&seeds, &run, workers)
+    };
+    let mut outputs = outputs.into_iter();
+    DETERMINISM_SEEDS.iter().map(|seed| {
+        let a = outputs.next().expect("first process per seed");
+        let b = outputs.next().expect("second process per seed");
+        let (a, b) = (a?, b?);
+        if a != b { return Err(format!("{label} {seed}: two runs differ:\n{a}\nvs\n{b}")); }
+        Ok(a)
+    }).collect()
 }
 
 fn run(cmd: &mut Command) -> Result<(), String> {
@@ -205,4 +229,37 @@ fn output(cmd: &mut Command) -> Result<String, String> {
         return Err(format!("{cmd:?}: {}", String::from_utf8_lossy(&o.stderr)));
     }
     Ok(String::from_utf8_lossy(&o.stdout).trim().to_owned())
+}
+
+#[cfg(all(test, unix))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_failed_pair_does_not_shift_the_following_seed_comparisons() {
+        let results = repeat_runs("seed", 4, |seed| {
+            let mut command = Command::new("sh");
+            command.args(["-c", "if [ \"$1\" = 1 ]; then exit 7; fi; printf '%s' \"$1\"", "repeat", &seed.to_string()]);
+            command
+        });
+        let mut results = results.into_iter();
+        assert!(results.next().unwrap().is_err());
+        assert_eq!(results.collect::<Result<Vec<_>, _>>().unwrap(), vec!["2", "3", "42", "1337"]);
+    }
+
+    #[test]
+    fn different_process_outputs_are_rejected_for_their_seed() {
+        let directory = std::env::temp_dir().join(format!("a2-xtask-repeat-{}", std::process::id()));
+        std::fs::create_dir(&directory).unwrap();
+        let results = repeat_runs("seed", 4, |seed| {
+            let mut command = Command::new("sh");
+            command.args(["-c", "if mkdir \"$1\"; then printf first; else printf second; fi", "repeat"])
+                .arg(directory.join(seed.to_string()));
+            command
+        });
+        std::fs::remove_dir_all(directory).unwrap();
+        for (&seed, result) in DETERMINISM_SEEDS.iter().zip(results) {
+            assert!(result.unwrap_err().starts_with(&format!("seed {seed}: two runs differ:")));
+        }
+    }
 }

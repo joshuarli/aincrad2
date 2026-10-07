@@ -245,6 +245,20 @@ snapshots are rejected. Controller observations still carry `MindStatus`; protoc
 writes one world's offline HTML history under `runs/`; `make probe` is a fast
 three-seed day-60 diagnostic that does not replace the full batch.
 
+`make ci` delegates to `cargo xtask ci`. It checks the determinism bans, builds
+the assertion-enabled test artifacts and release tools once, then overlaps the
+test, determinism and battle gates. Tests use their harness threads with one
+native worker; determinism defaults to one worker per seed, bounded by available
+CPUs. Standalone determinism can use one worker per process copy instead. An
+explicit `A2_WORKERS` still overrides determinism's default. Both copies remain
+separate processes with one native worker each, and comparisons retain seed order.
+The native worker helper exposes `map_with_workers` for explicit positive budgets;
+nested calls remain serial and results retain input order.
+
+The CI test gate uses `--no-fail-fast`, and CI collects every gate's failure before
+returning a nonzero exit. `FULL=1 make ci` runs the full battle tier after the other
+gates finish so its timing check has no competing gate load.
+
 ## 7. Toolchain
 
 `rust-toolchain.toml` pins a dated nightly; `rustup` installs it on first use.
