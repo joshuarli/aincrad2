@@ -221,10 +221,31 @@ In the tower's warm top the **red scree salamander** eats ticks and the
 pale insects of the cracks, and is the only soft-skinned thing on the
 floor.
 
-The golems eat nothing. The **chisel golem**, the **quarry golem**, the
-**block warden** and the **quarry seam mason** are stone that was cut and
-not finished, and nothing hunts them, since there is nothing on them to
-eat.
+The golems eat nothing, and yet a good half of what lives on this floor
+lives off them. The **chisel golem**, the **quarry golem**, the **block
+warden** and the **quarry seam mason** are stone that was cut and never
+finished, and what they do all day is go on with the work. That work makes
+the ground the rest stand on.
+
+A chisel golem bores rows of holes along a face and cuts at it, and the
+dust it makes washes down with the next rain into the flooded cut, where
+the carp root in it. A quarry golem walking a bench breaks the edge off
+it, and the scree at the foot of every worked face, where the centipedes
+nest, is mostly their doing. The wardens stack loose offcuts into squared
+piles in the vault, and each pile is a warren of ticks within the season.
+Stone that has stood in the sun all day holds its heat into the evening,
+and a golem is stone that has stood in the sun: at dusk, when the benches
+cool, quarry lizards climb onto any golem that has stopped moving and lie
+on its shoulders and its back until the warmth is gone. Geckos lay their
+eggs in the chest sockets of quarry golems, where nothing can reach them.
+And the kites have learned to keep a golem company. One crossing a bench
+puts every lizard on it to flight, and a pair of razor kites will follow
+it for a whole morning, taking what it flushes.
+
+Nothing hunts a golem but people. Stachion breaks them for the tool steel
+that runs through their working arms and for the iron pins at their
+joints, and it has no other source of either. The city that calls them a
+plague could not make a chisel without them.
 
 There is more life in the floor's three small waters than anyone
 expects. **Quarry pool minnow** and **seep loach** eat the gnat larvae;
@@ -253,46 +274,66 @@ left unfinished. Stachion's account is that stone cut for a purpose and
 given none gets up to look for it. Nobody has seen one made, and nobody
 has seen one where the rock has never been worked. They are not the
 carved keepers of the dry ruins below, each of whom was made by a hand
-for a duty. These made themselves, out of work abandoned, and what they
-want is to finish it.
+for a duty and stands where it was put. These made themselves, out of
+work abandoned, and they will not stand anywhere: they want to finish
+it.
+
+They are easiest to find at dusk. When the light leaves the benches a
+golem stops where it is, and within a little while it is covered in
+lizards, grey ones along the shoulders and the back, all facing the same
+way, taking the last warmth out of the stone. A quarry hand who sees a
+statue wearing a coat of lizards walks round it, quietly, and tells the
+next shift where it is.
 
 **Chisel Golem.** A tall unfinished statue with a tool groove still open
 down its face and a bright metal pin through one shoulder, where the
-masons meant to hang an arm that was to be carved later. It walks the
-newer benches of the Sun Quarry and the cleft. Fresh chisel marks on a
-face that no crew is working are its doing; it cuts at the rock it came
-from. It turns its working arm into a narrow gap and clips the first
-shield in a file, and it trades blows steadily until it has been badly
-cracked. Then it sets one knee down and closes the path with its back,
-and is very hard to shift. The pin in the shoulder turns before the arm
-does.
+masons meant to hang an arm that was to be carved later. One arm ends in
+a chisel of stone with steel grown through it. It walks the newer
+benches of the Sun Quarry and the cleft, and it cuts at the rock it came
+from: a row of holes bored along a face that no crew is working, each
+the same depth and the same distance from the last, is a chisel golem's
+shift. It never takes the block. The rows stand for years, and in time
+they flower. It turns its working arm into a narrow gap and clips the
+first shield in a file, and it trades blows steadily until it has been
+badly cracked. Then it sets one knee down and closes the path with its
+back, and is very hard to shift. The pin in the shoulder turns before
+the arm does, and the crews who break these for steel watch the pin.
 
 **Quarry Golem.** A figure built of squared blocks, dusted with fresh
 white chips, with a square socket in the centre of its chest where
-something was to be fitted and never was. It keeps the masons' vault and
-the tower's lower levels. Square prints in the grit and a trail of white
-chips mean one has passed. It has no craft at all. It strides onto a
-bench and hammers the ground beside the nearest person, or drags one
-foot through loose scree and throws the whole ridge forward in a low
-wave, and it comes on until it stops. Quarry crews keep to one side of
-the socket and never stand before it.
+something was to be fitted and never was. Geckos lay in the socket. It
+keeps the masons' vault and the tower's lower levels and comes up onto
+the benches when a face has been freshly split, as though called. Square
+prints in the grit, a bench with its edge newly broken away, and a pair
+of kites circling low over nothing mean one is walking. It has no craft
+at all. It strides onto a bench and hammers the ground beside the
+nearest person, or drags one foot through loose scree and throws the
+whole ridge forward in a low wave, and it comes on until it stops. Crews
+keep to one side of the socket and never stand before it. What it is
+trying to do, as far as anyone can tell, is dress a block, and people
+are in the way of the hammer.
 
 **Block Warden.** A jointed figure the size of a man, with a pick, made
 of trimmed offcuts pinned together with iron. It manages the vault as a
-foreman manages a yard, and offcuts found stacked and squared where they
-had been lying loose are its work. It is cleverer than the others. It
-shows the pick high and jabs low, for the inside of a shield, and it
-leaves an open lane beside a wall for someone to run down, and strikes
-them as they pass. It waits for a mistake and makes few of its own.
+foreman manages a yard. Offcuts found stacked and squared where they had
+been lying loose are its work, and the stacks are counted: take a stone
+from one and the warden comes to that stack before any other. It is
+cleverer than the rest of its kind. It shows the pick high and jabs low,
+for the inside of a shield, and it leaves an open lane beside a wall for
+someone to run down, and strikes them as they pass. It waits for a
+mistake and makes few of its own. The pins at its joints are all of one
+gauge, and Stachion's own tools were made to fit them.
 
 **Quarry Seam Mason.** A figure in the shape of a stonecutter, with a
 square mallet, a wedge and a mask. Under the mask no face was ever
 carved. It works in the top of the tower, striking chalk lines along the
-floor grooves and setting its wedge to them, and the fresh chalk is how
-climbers know. It plants the wedge in a groove and swings the mallet at
-whatever knee is beside it, or holds the mallet low across a passage and
-waits for a step forward. It does not leave its work to pursue, and it
-comes back to the same groove afterwards.
+floor grooves and setting its wedge to them, as if the tower were a
+block it meant to split, and the fresh chalk is how climbers know one is
+near. The lines are true; gauge makers who have seen them say so with
+some discomfort. It plants the wedge in a groove and swings the mallet
+at whatever knee is beside it, or holds the mallet low across a passage
+and waits for a step forward. It does not leave its work to pursue, and
+when the fight is over it comes back to the same groove.
 
 ### Lizards
 
