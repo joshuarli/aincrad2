@@ -166,20 +166,47 @@ fn prepared_recovery_acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>
     let _=next_action(view,content,&mut prepared);
     for act in prepared {
         if acts.len()>=MAX_ACTS_PER_TURN {break;}
-        if let Act::AnnounceRaid {boss,at,window}=&act {
-            let Some(place)=content.locations.get(at.index()) else {break;};
-            let Some(target)=content.bosses.get(boss.index()) else {break;};
-            if !place.safe || content.runtime.floor_of(*at)!=content.runtime.floor_of(target.location)
-                || window.start<=now(view) || window.end<window.start {break;}
-        }
-        if !routine_purchase_available(view,content,&act,acts) || !offer_respects_resources(view,content,&act,acts) {break;}
-        let charges=acts.iter().chain(std::iter::once(&act)).map(|act|life::cost(view,act)).sum::<u64>();
-        let collateral=acts.iter().chain(std::iter::once(&act)).flat_map(outgoing_goods)
-            .filter_map(|good|if let Good::Col {amount}=good {Some(u64::from(*amount))} else {None}).sum::<u64>();
-        let mut funded=acts.clone();funded.push(act.clone());
-        let fee=life::action_cost(view,content,recovery,&funded);
-        if charges+collateral+fee>u64::from(uncommitted_col(view)) {break;}
+        if !instant_act_fits_recovery(view,content,&act,acts,recovery) {break;}
         acts.push(act);
+    }
+}
+
+// Instant spending and pledged cash must leave the selected recovery funded.
+fn instant_act_fits_recovery(view:&Deliberation,content:&Content,act:&Act,acts:&[Act],recovery:&Action)->bool {
+        if let Act::AnnounceRaid {boss,at,window} =act {
+            let Some(place)=content.locations.get(at.index()) else {return false;};
+            let Some(target)=content.bosses.get(boss.index()) else {return false;};
+            if !place.safe || content.runtime.floor_of(*at)!=content.runtime.floor_of(target.location)
+                || window.start<=now(view) || window.end<window.start {return false;}
+        }
+        if !routine_purchase_available(view,content,act,acts) || !offer_respects_resources(view,content,act,acts) {return false;}
+        let charges=acts.iter().chain(std::iter::once(act)).map(|act|life::cost(view,act)).sum::<u64>();
+        let collateral=acts.iter().chain(std::iter::once(act)).flat_map(outgoing_goods)
+            .filter_map(|good|if let Good::Col {amount}=good {Some(u64::from(*amount))} else {None}).sum::<u64>();
+        let mut funded=acts.to_vec();funded.push(act.clone());
+        let fee=life::action_cost(view,content,recovery,&funded);
+        if charges+collateral+fee>u64::from(uncommitted_col(view)) {return false;}
+    true
+}
+
+// Recovery can accept a qualified raid opportunity without replacing its timed
+// care or held plan. Ordinary offers retain their existing ordering and gates.
+fn collect_offers(view:&Deliberation,content:&Content,acts:&mut Vec<Act>,recovery:Option<&Action>) {
+    let mut offers: Vec<_> = view.opportunities.iter().filter(|offer|recovery.is_none() || matches!(offer.act,Act::AnnounceRaid {..})).map(|offer| {
+        let storylet = &content.storylets[offer.storylet.index()];
+        let (score, allowed) = utility(view, content, &storylet.considerations, i32::from(storylet.weight));
+        (offer, score, allowed)
+    }).filter(|(offer,score,allowed)|view.gate(crate::instrumentation::Stage::OfferCandidate,match offer.act {Act::AnnounceRaid {boss,..}|Act::Propose {proposal:Proposal::RaidSignup {boss},..}=>Some(boss),_=>None},*allowed&&*score>=i32::from(content.tuning.offer_threshold),crate::instrumentation::Reason::Utility)).collect();
+    offers.sort_by_key(|(offer, score, _)| (std::cmp::Reverse(*score), offer.storylet, offer.cast.iter().collect::<Vec<_>>()));
+    for (offer, _, _) in offers {
+        if matches!(offer.act, Act::Propose { to, proposal: Proposal::PartyInvite, .. } if !party_invite_available(view, to))
+            || !offer_respects_resources(view, content, &offer.act, acts) {view.note(crate::instrumentation::Stage::OfferResources,None,Err(crate::instrumentation::Reason::BusyPromise));continue;}
+        if acts.len()>=MAX_ACTS_PER_TURN {break;}
+        if let Some(recovery)=recovery && !instant_act_fits_recovery(view,content,&offer.act,acts,recovery) {continue;}
+        view.note(crate::instrumentation::Stage::OfferResources,None,Ok(()));
+        let optional = acts.iter().filter(|act| matches!(act, Act::Propose { via: Some(_), .. } | Act::Tell { via: Some(_), .. })).count();
+        if optional == 2 { break; }
+        acts.push(offer.act.clone());
     }
 }
 
@@ -825,6 +852,7 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
 pub(super) fn finish_decision(view: &Deliberation, content: &Content, mut acts: Vec<Act>, action: Action, capture: bool, planned: bool) -> (Turn, Vec<DecisionBeliefUse>) {
     if !planned && matches!(action,Action::Rest {..}|Action::RestToHeal {..}|Action::Treat {..}) {
         prepared_recovery_acts(view,content,&mut acts,&action);
+        collect_offers(view,content,&mut acts,Some(&action));
     }
     // Whoever is about to leave a safe place packs for where they are going.
     super::life::pack(view, content, &action, &mut acts);
@@ -975,20 +1003,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
     let planned = next_action(view, content, &mut acts);
     let action = planned.clone().unwrap_or_else(|| tavern_attendance(view, content)
         .map_or(Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }, |(_, action)| action));
-    let mut offers: Vec<_> = view.opportunities.iter().map(|offer| {
-        let storylet = &content.storylets[offer.storylet.index()];
-        let (score, allowed) = utility(view, content, &storylet.considerations, i32::from(storylet.weight));
-        (offer, score, allowed)
-    }).filter(|(offer,score,allowed)|view.gate(crate::instrumentation::Stage::OfferCandidate,match offer.act {Act::AnnounceRaid {boss,..}|Act::Propose {proposal:Proposal::RaidSignup {boss},..}=>Some(boss),_=>None},*allowed&&*score>=i32::from(content.tuning.offer_threshold),crate::instrumentation::Reason::Utility)).collect();
-    offers.sort_by_key(|(offer, score, _)| (std::cmp::Reverse(*score), offer.storylet, offer.cast.iter().collect::<Vec<_>>()));
-    for (offer, _, _) in offers {
-        if matches!(offer.act, Act::Propose { to, proposal: Proposal::PartyInvite, .. } if !party_invite_available(view, to))
-            || !offer_respects_resources(view, content, &offer.act, &acts) {view.note(crate::instrumentation::Stage::OfferResources,None,Err(crate::instrumentation::Reason::BusyPromise));continue;}
-        view.note(crate::instrumentation::Stage::OfferResources,None,Ok(()));
-        let optional = acts.iter().filter(|act| matches!(act, Act::Propose { via: Some(_), .. } | Act::Tell { via: Some(_), .. })).count();
-        if optional == 2 { break; }
-        acts.push(offer.act.clone());
-    }
+    collect_offers(view,content,&mut acts,None);
     finish_decision(view, content, acts, action, capture, planned.is_some())
 }
 
@@ -1017,6 +1032,23 @@ mod tests {
         assert_eq!(turn.action,Action::RestToHeal {hours:6});
         assert!(turn.acts.iter().any(|act|matches!(act,Act::AnnounceRaid {boss:BossId(0),at:LocationId(0),..})));
         assert_eq!(actor.mind.intention,before,"collecting instant acts does not advance or replace the plan");
+    }
+
+    #[test]
+    fn recovery_can_accept_a_legal_raid_opportunity_while_retaining_another_plan() {
+        let (mut content,mut actor)=recovering_raid_caller();
+        let call=match &actor.mind.intention.as_ref().unwrap().steps[0] {BoundStep::Act(act)=>act.clone(),_=>panic!("fixture has a raid call")};
+        actor.mind.intention.as_mut().unwrap().steps=[BoundStep::Action(Action::Travel {to:LocationId(1)})].into();
+        content.storylets.push(StoryletDef {id:StoryletId(0),name:"announce-meeting".into(),roles:vec![],requires:vec![],considerations:vec![],verb:None,offer:Some(OfferKind::AnnounceRaid),window_minutes:120,quantity:0,price_multiplier:1000,base_price:0,weight:1000,cooldown_minutes:0,present:String::new()});
+        actor.opportunities=vec![Opportunity {storylet:StoryletId(0),description:String::new(),cast:vec![actor.me.id],act:call.clone()}];
+        let turn=decide(&actor,&content);
+        assert_eq!(turn.action,Action::RestToHeal {hours:6});
+        assert!(turn.acts.contains(&call),"recovery must not discard a qualified instant opportunity just because the held plan is different");
+        assert!(matches!(actor.mind.intention.as_ref().unwrap().steps[0],BoundStep::Action(Action::Travel {..})));
+        actor.me.level=7;
+        assert!(!decide(&actor,&content).acts.contains(&call),"an opportunity must retain its qualification gate");
+        actor.me.level=8;content.storylets[0].weight=0;
+        assert!(!decide(&actor,&content).acts.contains(&call),"an opportunity must retain its utility gate");
     }
 
     #[test]
