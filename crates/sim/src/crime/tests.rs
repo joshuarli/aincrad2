@@ -37,6 +37,22 @@ fn duplicated_theft_bundle_fails_without_moving_money() {
     assert_eq!(world.snapshot(),before);
 }
 #[test]
+fn a_store_theft_moves_a_stowed_piece_without_revealing_its_hidden_taker() {
+    let mut world=world();std::sync::Arc::make_mut(&mut world.content).crime.take_notice=0;
+    let (thief,owner)=(PlayerId(0),PlayerId(1));let home=world.content.dwellings[0].id;let at=world.content.dwellings[0].location;
+    world.dwellings[home.index()].tenants=vec![thief,owner];world.players[0].body.location=at;world.players[1].body.location=at;
+    let kind=world.content.books.first().unwrap().item;let item=world.create_item(kind,owner,crate::ledger::Source::Birth);let goods=Bundle {goods:vec![Good::Item {item}]};
+    world.stow(owner,&goods).unwrap();world.steal(thief,StoreTarget::Home(home),goods).unwrap();
+    assert!(world.dwellings[home.index()].store.is_empty());assert_eq!(world.items[item.index()].owner,ItemOwner::Player(thief));
+    assert!(world.crimes.ledger[0].witnesses.is_empty());assert!(world.knowledge_of(owner,&crime_key(&world,thief)).is_none());world.ledger.validate(&world.ledger_holdings()).unwrap();
+}
+#[test]
+fn an_open_robbery_teaches_its_victim_and_conserves_the_taken_col() {
+    let mut world=world();std::sync::Arc::make_mut(&mut world.content).crime.robbery_fear=0;let (robber,victim)=(PlayerId(0),PlayerId(1));let before=(world.players[0].wallet,world.players[1].wallet);
+    world.rob(robber,victim,coins(1)).unwrap();assert_eq!((world.players[0].wallet,world.players[1].wallet),(before.0+1,before.1-1));
+    assert!(world.knowledge_of(victim,&world.deed_key(robber,"robber")).is_some());assert!(world.crimes.ledger[0].witnesses.contains(&victim));world.ledger.validate(&world.ledger_holdings()).unwrap();
+}
+#[test]
 fn stolen_weapon_retains_owners_and_is_recognised_only_when_visible() {
     let mut world=world();std::sync::Arc::make_mut(&mut world.content).crime.lift_notice=0;
     let (thief,victim)=(PlayerId(0),PlayerId(1));let item=world.players[1].weapon.unwrap();
@@ -96,6 +112,15 @@ fn refusing_a_bribe_keeps_the_money_and_learns_the_offer() {
     world.propose(briber,witness,Proposal::Bribe {amount:10,purpose:BribePurpose::Silence {fact:key.into()},at,window},None).unwrap();let message=*world.players[1].standing.inbox.last().unwrap();
     world.reply(witness,message,false).unwrap();assert_eq!(world.players.iter().map(|person|person.wallet).collect::<Vec<_>>(),before);
     assert!(world.knowledge_of(witness,&world.deed_key(briber,"briber")).is_some());assert!(world.crimes.bribes.is_empty());
+}
+#[test]
+fn a_false_testimony_offer_reveals_no_reply_until_its_recipient_accepts() {
+    let mut world=world();let (briber,witness)=(PlayerId(0),PlayerId(1));let key=crime_key(&world,briber);let at=world.players[0].body.location;
+    for (who,value) in [(briber,1),(witness,0)] {world.learn(who,Belief {key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});}
+    let window=Window {start:world.time.plus_minutes(1),end:world.time.plus_minutes(60)};
+    world.propose(briber,witness,Proposal::Bribe {amount:10,purpose:BribePurpose::FalseWitness {fact:key.into(),value:0},at,window},None).unwrap();
+    let message=*world.players[1].standing.inbox.last().unwrap();let before=world.snapshot();assert_eq!(world.reply(witness,message,true),Err(Failure::InvalidParams));assert_eq!(world.snapshot(),before);
+    assert_eq!(world.knowledge_of(briber,&key).unwrap().value,1);assert!(world.crimes.bribes.is_empty());
 }
 #[test]
 fn orange_restitution_returns_a_recognised_unique_item_before_clearing() {
