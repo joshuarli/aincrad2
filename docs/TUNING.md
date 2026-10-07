@@ -10,7 +10,7 @@ candidates and subsequent mechanical fixes; no learning or combat candidate is a
 
 The owner accepts performance after mimalloc integration and focused verification.
 Resume this balance loop with parallel independent experiments; keep 1,000 players
-and 30 days as the main iteration case. The tenfold and separate 90-day performance
+and raise the day cap from 7 to 14 to 30 as each stage passes. The tenfold and separate 90-day performance
 gates are waived. [The execution sequence](perf/PERFORMANCE-SEQUENCE.md) records the order.
 
 ## 1. Fix the campaign contract
@@ -18,12 +18,13 @@ gates are waived. [The execution sequence](perf/PERFORMANCE-SEQUENCE.md) records
 | Setting or outcome | Current target |
 |---|---|
 | Population and scope | 1,000 players, three floors, shipped starting conditions |
-| Horizon | 180 simulated days |
-| Floor 3 completion | Approximately 90% of runs clear by day 180 |
-| Floor 1 par | Sound clear within the first week (by day 7) |
+| Horizon | Day cap 7, then 14, then 30 as each stage passes; 180 days to confirm |
+| Floor 1 | Sound clear by day 7 in approximately 90% of runs |
+| Floor 2 | Clear by day 14 in approximately 75% of runs |
+| Floor 3 | Clear by day 30 in approximately 90% of runs |
+| Health markers | The population, front, route, economy, cohesion and cost markers in [the roadmap](ROADMAP.md#balance-tooling-and-canonical-calibration) |
 | Skill progression at the Floor 1 clear | About 2% of the starting population reaches rank II or above: roughly 20 distinct living players |
 | Floor 1 mastery | Rank V should be effectively absent |
-| Later pacing | Progressively longer floor intervals; Floor 2 and 3 bands remain to be agreed |
 
 Use the shipped pack without an easing overlay for canonical evidence. An exercise
 profile or another overlay is a labeled diagnostic variant. Keep failed clears,

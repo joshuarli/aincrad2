@@ -20,16 +20,18 @@ and require every subsystem to earn its place.
 | Dimension | Definition and target |
 |---|---|
 | Canonical campaign | 1,000 initial players; floors 1–3; shipped content, authored cast and starting conditions; no easing overlay |
-| Evaluation horizon | 180 simulated days, with normal authored stall rules retained |
-| Completion | Approximately 90% of runs clear Floor 3 by day 180 |
-| Floor 1 par | Sound clear within the first week (by day 7) |
+| Evaluation horizon | Day cap 7, then 14, then 30 as each stage passes, and 180 days on fresh seeds to confirm; normal authored stall rules retained |
+| Floor 1 | Sound clear by day 7 in approximately 90% of runs |
+| Floor 2 | Clear by day 14 in approximately 75% of runs |
+| Floor 3 | Clear by day 30 in approximately 90% of runs |
+| Health markers | The numeric population, front, route, economy, cohesion and cost markers in [the roadmap](ROADMAP.md#balance-tooling-and-canonical-calibration) |
 | Early skill progression | At the Floor 1 clear, about 2% of the initial population has reached rank II or above in at least one skill: roughly 20 distinct living players |
 | Early mastery | Rank V is expected to be effectively absent before the Floor 1 clear; every occurrence is a balance anomaly to inspect |
 | Pacing shape | Early floors clear more quickly; later floors take progressively longer, with a functioning front rather than indefinite stalls |
 
-Judge the first-week Floor 1 expectation across the default three seeds and
-report the full clear-time distribution, living raid strength and failures. Floor 2 and 3
-interval bands, allowable tail lengths and the tolerance around the 2% rank target
+Read each stage gate on twenty seeds and report the full clear-time distribution,
+living raid strength and failures; three seeds smoke-test and judge nothing.
+Allowable tail lengths and the tolerance around the 2% rank target
 remain to be agreed. Define these before making them automatic acceptance gates.
 Use floor reached against elapsed time to describe pacing; select a mathematical
 curve only after its intended intervals and tails are explicit.
@@ -370,13 +372,14 @@ both intended effects and guardrail regressions in one view.
 ### Finally: measure interactions and calibrate
 
 Measure purposeful candidate combinations, quantify knob response in exercised
-contexts, and evaluate frozen candidates against the canonical campaign. Establish
-Floor 2/3 duration bands, subsystem-specific thresholds and reliability precision
-from the resulting evidence. Preserve a confirmation seed set and qualitative history
+contexts, and evaluate frozen candidates against the canonical campaign. Revise
+the roadmap's markers and establish reliability precision
+from the resulting evidence, by recorded decision. Preserve a confirmation seed set and qualitative history
 review. Every subsystem must have a demonstrated contribution and plausible cost;
 any that fails that review is investigated, redesigned or removed.
 
 Acceptance requires correct deterministic execution, roughly 90% Floor 3 completion
-by day 180 with reported uncertainty, Floor 1 par and early-skill targets, agreed
+by day 30 with reported uncertainty, the Floor 1 and 2 gates, the roadmap's health
+markers and early-skill targets, agreed
 survival/economy/subsystem guardrails, and coherent histories. Proposed tooling is
 not complete merely because an experiment can be launched or a metric exists.

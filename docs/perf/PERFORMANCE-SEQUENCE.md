@@ -9,14 +9,14 @@ history generation, not just running independent seeds in parallel.
 |---|---:|---:|---:|---|
 | 1 | 1,000 | 3 | 30 | Accepted by the owner after mimalloc integration and focused verification; no further numerical performance gate. |
 | 2 | 1,000 | 3 | 90 | Separate performance stage waived by the owner; proceed to canonical balance. |
-| 3 | 1,000 | 3 | 30, then 180 | Resume canonical balance: sound Floor 1 clear within the first week, approximately 90% Floor 3 completion by day 180, about 2% living rank-II+ at Floor 1 clear, and effectively absent early rank V. |
+| 3 | 1,000 | 3 | 7, 14, 30, then 180 | Resume canonical balance in the roadmap's stages: Floor 1 by day 7 in about 90% of runs, Floor 2 by day 14 in about 75%, Floor 3 by day 30 in about 90%, confirmed over 180 days; about 2% living rank-II+ at Floor 1 clear, and effectively absent early rank V. |
 | 4 | As specified | As specified | As specified | Finish waves two and three in the roadmap, in their documented dependency order. |
 | 5 | 1,000 | 10 | 180 | Finish the frontier with respectable measured speed; target the Floor 9 clear time's 90th percentile at or below day 180. |
 
-The canonical campaign has 1,000 players. Once performance is satisfactory,
-1,000 players, three floors and 30 days remain the primary balance iteration;
-the full canonical horizon is 180 days. Judge the first-week Floor 1 expectation
-with the existing default three seeds, living raid strength and casualties;
+The canonical campaign has 1,000 players. Balance iterates at
+1,000 players and three floors with a day cap that rises from 7 to 14 to 30 as
+each stage in the roadmap passes; 180 days confirms. Read each stage gate on
+twenty seeds with living raid strength and casualties;
 one unusually lucky clear is insufficient. Investigate Town of Beginnings
 retention and failure to reach the boss before tuning combat in isolation.
 The earlier 200-player campaign contract and 200-player, 90-day performance

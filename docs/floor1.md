@@ -521,14 +521,16 @@ three-floor campaign. Exact values are defined in content and the battle pack.
 
 ### Current canonical campaign
 
-The canonical campaign now has 1,000 players, three floors and a 180-day horizon.
+The canonical campaign now has 1,000 players, three floors and a day cap that rises from 7 to 14 to 30,
+confirmed over 180 days.
 Use the shipped [population](../content/rules/world/population.kdl), authored cast
 and starting conditions without an easing overlay. The current agreed targets are:
 
 | Metric | Target |
 |---|---|
-| Floor 1 clear timing | Sound clear within the first week (by day 7) |
-| Floor 3 completion by day 180 | Approximately 90% of runs |
+| Floor 1 clear by day 7 | Approximately 90% of runs, soundly |
+| Floor 2 clear by day 14 | Approximately 75% of runs |
+| Floor 3 clear by day 30 | Approximately 90% of runs |
 | Living players with any skill at rank II or above at the Floor 1 clear | About 2% of the initial 1,000: roughly 20 distinct living players |
 | Rank V before the Floor 1 clear | Effectively absent; investigate every occurrence |
 
