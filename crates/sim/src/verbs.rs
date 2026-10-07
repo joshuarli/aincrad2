@@ -167,11 +167,12 @@ impl World {
             Act::SetPolicy {policy}=>{if policy.tavern_talk>4{return Err(Failure::InvalidParams);}self.players[id.index()].policy=policy;}
             Act::Tell {to,facts,via}=>{let offer=self.validate_via(id,via,&act)?;if !self.social_can_talk(id,to){return Err(Failure::TargetUnavailable);}let mut selected=Vec::new();for assertion in facts {if !crate::social::valid_fact(&self.content,&assertion.fact){return Err(Failure::InvalidParams);}let key=FactKey::from(&assertion.fact);let kind=self.content.facts.get(key.kind.index()).ok_or(Failure::InvalidParams)?;let held=self.knowledge_of(id,&key).ok_or(Failure::InvalidParams)?;let value=assertion.value.unwrap_or(held.value);if !self.valid_assertion_value(kind.value,value){return Err(Failure::InvalidParams);}
                 if value!=held.value&&!kind.lie_allowed{return Err(Failure::LieNotAllowed);}let lie=value!=held.value;let mut belief=held;belief.value=value;selected.push((belief,lie));}
-                for (belief,lie) in selected {self.break_silence(id,belief.key);self.tell_fact(id,to,belief);if lie {let event=self.record(Receipt::Lie {liar:id,listener:to},location);self.harm_strain(id,self.content.crime.lie_strain,event);}}
+                let mut lied=None;
+                for (belief,lie) in selected {self.break_silence(id,belief.key);self.tell_fact(id,to,belief);if lie {lied=Some(self.record(Receipt::Lie {liar:id,listener:to},location));}}
                 // Whatever was asserted, the two have spoken: one that asserts nothing is an introduction. They know each other the better for it, and pass on what they know of people.
                 let event=self.record(Receipt::Conversation {speaker:id,partner:to},location);self.relation_effect(id,to,RelRuleName::Conversation,event,None);self.relation_effect(to,id,RelRuleName::Conversation,event,None);
                 self.exchange_news(id,to);
-                self.consume_storylet(offer);}
+                self.consume_storylet(offer);if let Some(event)=lied {self.harm_strain(id,self.content.crime.lie_strain,event);}}
             Act::Propose {to,proposal,via}=>{let offer=self.validate_via(id,via,&act)?;self.propose(id,to,proposal,via)?;self.consume_storylet(offer);}
             Act::AnnounceRaid {boss,at,window}=>self.announce_raid(id,boss,at,window)?,
             Act::Reply {message,accept}=>{self.reply(id,message,accept)?;if accept {self.promised(id,message);}}

@@ -78,8 +78,8 @@ impl World {
         self.note_crime_attempt(id);
         self.crimes.ledger.push(CrimeRecord {event,thief:id,victim,target,goods:goods.clone(),witnesses:witnesses.clone(),recognised:Vec::new()});
         let mut known=witnesses.clone();known.push(id);known.sort();known.dedup();self.teach_crime(event,id,if robbery {"robber"}else{"thief"},&known);
-        self.harm_strain(id,self.content.crime.theft_strain,event);
         for witness in witnesses {self.record_with_causes(Receipt::CaughtStealing {thief:id,witness,thing:piece(&goods)},at,Some(Vec::new()),vec![cause(event)],None);}
+        self.harm_strain(id,self.content.crime.theft_strain,event);
     }
     // Failed custody becomes actual theft only while the entrusted piece is
     // still held. Its lender learns the failed word, not the hidden custody.
