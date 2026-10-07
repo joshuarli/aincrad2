@@ -64,7 +64,7 @@ impl World {
     // Relationships and obligations keep their local counterparts in attention;
     // other company is sampled before projecting costly nerve and injury details.
     // Reopening either controller's view on the same day consumes no world state.
-    fn attended_players(&self,observer:&Player)->Vec<PlayerId> {
+    pub(crate) fn attended_players(&self,observer:&Player)->Vec<PlayerId> {
         if !observer.is_alive() {return Vec::new();}
         let mut required=vec![false;self.players.len()];
         if let Some(party)=observer.party.map(|id|&self.parties[id.index()]).filter(|party|party.active&&!party.suspended) {

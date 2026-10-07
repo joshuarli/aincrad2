@@ -68,6 +68,14 @@ impl World {
         let witnesses:Vec<_>=match self.content.deeds[deed.index()].witness {
             a2_content::DeedWitness::AllPresent=>self.players.iter().filter(|holder|holder.is_alive()&&holder.body.location==location).map(|holder|holder.id).collect(),
             a2_content::DeedWitness::Actors=>self.chronicle[event.index()].actors.iter().copied().filter(|person|self.players[person.index()].is_alive()).collect(),
+            a2_content::DeedWitness::LocalAudience=> {
+                // One performer-relative audience is frozen before anyone learns.
+                // Participants and the living performer witness their own local act.
+                let mut audience=self.attended_players(&self.players[person.index()]);
+                audience.extend(self.chronicle[event.index()].actors.iter().copied());audience.push(person);
+                audience.retain(|id|self.players[id.index()].is_alive()&&self.players[id.index()].body.location==location);
+                audience.sort_unstable();audience.dedup();audience
+            },
         };
         for witness in witnesses {self.learn_with_causes(witness,Belief {key,value:count,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},vec![event]);}
     }
@@ -166,6 +174,95 @@ mod tests {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=3;content.population.cast=false;content.population.friend_count=0;
         World::new(&content,crate::combat::tests::battle_pack(),751)
+    }
+
+    fn audience_world(quota:i32,witness:a2_content::DeedWitness)->World {
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=48;content.population.cast=false;content.population.friend_count=0;
+        let curve=content.curves.iter_mut().find(|curve|curve.name==a2_content::runtime::CurveName::LocalAttentionStrangers.name()).unwrap();
+        curve.curve=a2_base::Curve::new(&[(0,quota),(48,quota)]).unwrap();
+        content.deeds.iter_mut().find(|deed|deed.name=="discovered").unwrap().witness=witness;
+        World::new(&content,crate::combat::tests::battle_pack(),751)
+    }
+
+    fn discovered(world:&World)->DeedKindId {world.content.deeds.iter().find(|deed|deed.name=="discovered").unwrap().id}
+
+    fn deed_holders(world:&World,person:PlayerId,deed:DeedKindId)->Vec<PlayerId> {
+        let key=FactKey {kind:world.content.runtime.fact(FactName::Deed).unwrap(),a:person.0,b:u32::from(deed.0)};
+        world.players.iter().filter(|holder|holder.beliefs.iter().any(|belief|belief.key==key)).map(|holder|holder.id).collect()
+    }
+
+    #[test]
+    fn local_audience_keeps_participants_and_required_visible_peers_without_strangers() {
+        for controller in [crate::Controller::Heuristic,crate::Controller::External(0)] {
+            let mut world=audience_world(0,a2_content::DeedWitness::LocalAudience);let person=PlayerId(0);let location=world.players[0].body.location;
+            world.players[0].controller=controller;
+            world.join_party(person,PlayerId(1)).unwrap();
+            world.raids.push(crate::state::Raid {id:RaidId(0),leader:person,members:vec![person,PlayerId(2)],active:true,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
+            for member in [person,PlayerId(2)] {world.players[member.index()].raid=Some(RaidId(0));}
+            world.propose_membership(person,PlayerId(3),None).unwrap();let message=world.players[3].standing.inbox[0];world.reply(PlayerId(3),message,true).unwrap();
+            for friend in [PlayerId(4),PlayerId(9),PlayerId(10),PlayerId(11)] {world.acquaint(person,friend).friend=true;}
+            let meet=a2_protocol::Proposal::Meet {at:location,window:a2_protocol::Window {start:world.time.plus_minutes(60),end:world.time.plus_minutes(120)}};
+            world.propose(person,PlayerId(5),meet.clone(),None).unwrap();let message=world.players[5].standing.inbox[0];world.reply(PlayerId(5),message,true).unwrap();
+            world.propose(PlayerId(6),person,meet.clone(),None).unwrap();world.propose(person,PlayerId(7),meet,None).unwrap();
+            world.players[9].life=crate::state::Life::Dead {at:world.time,event:EventId(0)};world.players[9].body.hp=0;
+            world.players[10].body.location=LocationId(1);
+            world.players[11].activity=Some(crate::state::Activity {id:EpisodeId(0),action:a2_protocol::Action::Travel {to:LocationId(1)},started:world.time,ends:world.time.plus_minutes(60),attribution:Default::default(),expedition:None});
+            for holder in &mut world.players {holder.beliefs.clear();}
+            let deed=discovered(&world);let event=world.record(Receipt::Conversation {speaker:person,partner:PlayerId(8)},location);let before=world.chronicle.len();
+            world.witness_deed(event,person,deed);
+            let expected=(0..=8).map(PlayerId).collect::<Vec<_>>();assert_eq!(deed_holders(&world,person,deed),expected);
+            let key=FactKey {kind:world.content.runtime.fact(FactName::Deed).unwrap(),a:person.0,b:u32::from(deed.0)};
+            let learned:Vec<_>=world.chronicle[before..].iter().filter(|event|event.fact==Some(key)&&world.content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::FactLearned)).map(|event|event.actors[0]).collect();
+            assert_eq!(learned,expected,"each witness learns once in ascending player order");
+            assert_eq!(world.observe_view_minding(person,world.players[0].mind.status()).into_observation(),world.observe_state(person));
+        }
+    }
+
+    #[test]
+    fn local_audience_caps_strangers_and_reproduces_after_snapshot_restore() {
+        for quota in [0,3,32] {
+            let mut world=audience_world(quota,a2_content::DeedWitness::LocalAudience);let person=PlayerId(0);let location=world.players[0].body.location;let deed=discovered(&world);
+            let snapshot=world.snapshot();let attended=world.attended_players(&world.players[0]);
+            assert_eq!(attended,world.attended_players(&world.players[0]));assert_eq!(world.snapshot(),snapshot);
+            let mut restored=World::restore(&world.content,&world.battle,&snapshot).unwrap();let mut repeated=world.clone();
+            let mut expected=attended;expected.extend([person,PlayerId(47)]);expected.sort_unstable();expected.dedup();
+            assert!(expected.iter().filter(|id|**id!=person&&**id!=PlayerId(47)).count()<=usize::try_from(quota).unwrap());
+            for candidate in [&mut world,&mut restored,&mut repeated] {
+                let event=candidate.record(Receipt::Conversation {speaker:person,partner:PlayerId(47)},location);candidate.witness_deed(event,person,deed);
+                assert_eq!(deed_holders(candidate,person,deed),expected);
+            }
+            assert_eq!(world.snapshot(),restored.snapshot());assert_eq!(world.snapshot(),repeated.snapshot());assert_eq!(world.hash(),restored.hash());
+        }
+    }
+
+    #[test]
+    fn local_audience_filters_remote_actors_and_remote_or_dead_performers() {
+        for performer_state in 0..3 {for remote_actor in [false,true] {
+            let mut world=audience_world(0,a2_content::DeedWitness::LocalAudience);let person=PlayerId(0);let location=world.players[0].body.location;let deed=discovered(&world);
+            if performer_state==1 {world.players[0].body.location=LocationId(1);}
+            world.players[3].body.location=LocationId(1);world.acquaint(person,PlayerId(3)).friend=true;
+            if remote_actor {world.players[2].body.location=LocationId(1);}else{world.players[2].life=crate::state::Life::Dead {at:world.time,event:EventId(0)};world.players[2].body.hp=0;}
+            if performer_state==2 {world.players[0].life=crate::state::Life::Dead {at:world.time,event:EventId(0)};world.players[0].body.hp=0;}
+            let event=world.record(Receipt::Conversation {speaker:PlayerId(1),partner:PlayerId(2)},location);world.witness_deed(event,person,deed);
+            assert_eq!(deed_holders(&world,person,deed),if performer_state==0 {vec![person,PlayerId(1)]}else{vec![PlayerId(1)]});
+        }}
+    }
+
+    #[test]
+    fn existing_deed_witness_policies_keep_their_presence_rules() {
+        for witness in [a2_content::DeedWitness::AllPresent,a2_content::DeedWitness::Actors] {
+            let mut world=audience_world(0,witness);let location=world.players[0].body.location;let deed=discovered(&world);
+            world.players[2].body.location=LocationId(1);world.players[3].life=crate::state::Life::Dead {at:world.time,event:EventId(0)};world.players[3].body.hp=0;
+            world.players[4].activity=Some(crate::state::Activity {id:EpisodeId(0),action:a2_protocol::Action::Travel {to:LocationId(1)},started:world.time,ends:world.time.plus_minutes(60),attribution:Default::default(),expedition:None});
+            let expected=match witness {
+                a2_content::DeedWitness::AllPresent=>world.players.iter().filter(|holder|holder.is_alive()&&holder.body.location==location).map(|holder|holder.id).collect::<Vec<_>>(),
+                a2_content::DeedWitness::Actors=>vec![PlayerId(1),PlayerId(2)],
+                a2_content::DeedWitness::LocalAudience=>unreachable!(),
+            };
+            let event=world.record(Receipt::Conversation {speaker:PlayerId(1),partner:PlayerId(2)},location);world.witness_deed(event,PlayerId(0),deed);
+            assert_eq!(deed_holders(&world,PlayerId(0),deed),expected);
+        }
     }
 
     fn scalar_registry_boards(world:&World)->Vec<RegistryBoard> {

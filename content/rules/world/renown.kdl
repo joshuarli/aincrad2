@@ -27,7 +27,7 @@ deed "boss-last-attack" {
 }
 
 deed "discovered" {
-    witness "all-present"
+    witness "local-audience"
     unit "event"
     every 1
     describe "Discovered."
@@ -38,7 +38,7 @@ deed "discovered" {
 }
 
 deed "saved-life" {
-    witness "all-present"
+    witness "local-audience"
     unit "event"
     every 1
     describe "Saved life."
@@ -49,7 +49,7 @@ deed "saved-life" {
 }
 
 deed "kept-word" {
-    witness "all-present"
+    witness "local-audience"
     unit "event"
     every 1
     describe "Kept word."
@@ -60,7 +60,7 @@ deed "kept-word" {
 }
 
 deed "broken-word" {
-    witness "all-present"
+    witness "local-audience"
     unit "event"
     every 1
     describe "Broken word."
@@ -71,7 +71,7 @@ deed "broken-word" {
 }
 
 deed "abandoned-companions" {
-    witness "all-present"
+    witness "local-audience"
     unit "event"
     every 1
     describe "Abandoned companions."
@@ -93,7 +93,7 @@ deed "first-floor" {
 }
 
 deed "named-catch" {
-    witness "all-present"
+    witness "local-audience"
     unit "event"
     every 1
     describe "Named catch."
@@ -104,7 +104,7 @@ deed "named-catch" {
 }
 
 deed "crafted-finest" {
-    witness "all-present"
+    witness "local-audience"
     unit "event"
     every 1
     describe "Crafted finest."
@@ -115,7 +115,7 @@ deed "crafted-finest" {
 }
 
 deed "taught-craft" {
-    witness "all-present"
+    witness "local-audience"
     unit "event"
     every 1
     describe "Taught craft."
@@ -162,7 +162,7 @@ fortune-kind "strap-parted" {
 }
 
 deed "refused-help" {
-    witness "all-present"
+    witness "local-audience"
     unit "event"
     every 1
     describe "A known name turned someone asking away."
@@ -173,7 +173,7 @@ deed "refused-help" {
 }
 
 deed "mended-wounds" {
-    witness "all-present"
+    witness "local-audience"
     unit "value"
     every 100
     describe "Mended a hundred wounds."
@@ -195,7 +195,7 @@ deed "led-boss-clear" {
 }
 
 deed "turned-fight" {
-    witness "all-present"
+    witness "local-audience"
     unit "event"
     every 1
     describe "Turned a losing fight."
@@ -206,7 +206,7 @@ deed "turned-fight" {
 }
 
 deed "held-nerve" {
-    witness "all-present"
+    witness "local-audience"
     unit "event"
     every 1
     describe "Held their nerve at the breaking point."

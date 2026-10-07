@@ -92,6 +92,20 @@ holds the deed at once as seen. From there it travels as any belief does: told i
 taverns, written in a guide, held on someone's word at one more hop, forgotten if
 nobody repeats it. Nothing about gossip is rebuilt.
 
+The authored witness policy chooses direct evidence:
+
+| Policy | Direct witnesses |
+|---|---|
+| `all-present` | Every living person at the event location. |
+| `actors` | Living people named by the event. |
+| `local-audience` | The performer's attended local company, plus the performer and event participants who are living at the event location. |
+
+The local audience uses the existing observer/day stranger sample and its
+authored quota, retaining friends, active groups and current obligation peers.
+It is deduplicated and learns in ascending player order. People beyond this
+audience can learn through gossip and published accounts. World pack format 41
+adds this policy; saved content packs must be rebuilt.
+
 Starting kinds, each a line on a chronicle kind that exists or that another campaign
 adds:
 

@@ -58,7 +58,7 @@ The actual candidate `make run PLAYERS=1000 FLOORS=3 DAYS=3` also took 8.98 seco
 Each version reproduced its own final hash in all three separate processes.
 
 This combines scalar nerve arithmetic reuse, bounded stranger attention and
-explicitly requested alternative decision scoring. The world pack format is 40;
+explicitly requested alternative decision scoring. That change used world pack format 40;
 old packs must be rebuilt. Default histories retain causes and reasons;
 `worldlab keep-decisions RUN` recovers detailed choice scores and refreshes HTML.
 
@@ -90,5 +90,15 @@ seconds, with identical saved state and HTML. The tenfold target is still unmet.
 [The eight-stranger trial](attention8-trial-1000-30d-2026-10-07.json) saved only
 4% native time and increased whole-history time, so it was rejected; the
 quota remains 32. The run records 8.23 million learned-fact events out of
-8.74 million total events. An authored bounded local audience for ordinary
-deed witnesses is the next trial. Peak memory remains approximately 6.4 GiB. The 90-day performance stage, balance, roadmap and frontier stages have not started.
+8.74 million total events. [A bounded local deed audience](local-audience-1000-30d-2026-10-07.json)
+reduces matched native time from 28.217003 to 23.296034 seconds, complete
+history wall time from 56.78 to 32.22 seconds and peak memory from 6.36 to
+1.41 GiB. Ordinary deeds initially reach the performer's local attention,
+participants and the performer; public milestones keep all-present witnessing.
+World pack format 41 adds this authored policy; packs must be rebuilt. The
+quota remains 32. The original native baseline is now 6.67× slower, so the
+tenfold target remains unmet. All three candidate seeds reproduce and have
+valid invariants; fights and deaths change modestly and neither policy reaches
+a boss attempt. All three controls also reproduce in separate processes. The parallel batch
+evaluation exceeded allocation capacity; six saved runs were verified
+sequentially instead. The 90-day performance stage, balance, roadmap and frontier stages have not started.

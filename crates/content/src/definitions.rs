@@ -837,7 +837,7 @@ definition!(#[derive(Default)] RenownDef { karma_limit:i16, karma_settle:u16, bo
 definition!(FortuneDef { id:FortuneKindId, name:String, describe:String, good:bool, weight:u16, col:u16, strain:i16, luck:i16 });
 
 #[derive(Clone,Copy,Debug,PartialEq,Eq,Serialize,Deserialize)]
-pub enum DeedWitness {AllPresent,Actors}
+pub enum DeedWitness {AllPresent,Actors,LocalAudience}
 
 #[derive(Clone,Copy,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub enum DeedUnit {Event,Value}

@@ -480,7 +480,7 @@ people (currently 32). A keyed observer/day draw samples strangers without
 changing world state; the result is ordered by ascending player ID. Travel
 visibility still requires a shared active travel episode. The limit changes
 which strangers can prompt social choices, but adds no persistent per-agent
-state. World pack format 40 requires this curve; older packs are rejected.
+state. World pack format 40 introduced this required curve; older packs are rejected.
 
 Full snapshot validation walks the chronicle in order and retains each
 commitment's earliest preceding receipt in a temporary dense vector. Causes
@@ -960,3 +960,10 @@ at their first actual conversation, and applies current sharing policy in each
 pair. One temporary ordering flag per attendee lives only for that session; no
 per-agent state or mutation order changes. Registry read receipts are checked
 before copying a board that the player already read.
+
+The authored `local-audience` deed witness policy reuses the performer's local
+attention projection once, includes living event participants and the performer
+at the event location, then deduplicates and orders witnesses by player ID.
+This bounds ordinary direct deed broadcasts while retaining gossip and registry
+propagation. It allocates a temporary witness vector and adds no persistent
+per-agent state. World pack format 41 includes the new witness vocabulary.

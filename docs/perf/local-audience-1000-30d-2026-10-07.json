@@ -1,0 +1,200 @@
+{
+  "date": "2026-10-07",
+  "case": {
+    "players": 1000,
+    "floors": 3,
+    "days": 30,
+    "seed": 1,
+    "profile": "exercise",
+    "build_profile": "iteration"
+  },
+  "method": "Matched frozen world commands under perf record at 199 Hz, same executable and settings; only twelve ordinary deed witness policies change. Native timing excludes persistence and report rendering.",
+  "changed_contract": {
+    "deed_witness": "local-audience freezes the performer's existing attention sample, adds the living performer and event participants at the event location, deduplicates and learns in ascending player order. Gossip and publication can reach other people.",
+    "world_pack_format": 41,
+    "stranger_quota": 32,
+    "public_deeds_retaining_all_present": [
+      "boss-last-attack",
+      "first-floor",
+      "led-boss-clear"
+    ]
+  },
+  "before": {
+    "meta": {
+      "format": 11,
+      "seed": 1,
+      "content_fingerprint": "3c0c43b0c01dac82ed2e72528cbe10dd2312520ebbafb2cc21bbc68b110b9081",
+      "battle_fingerprint": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+      "code": "a1a08c57492c45dd41318d21538c886772bdda88fc429ad0aabe6e6a15da3aef",
+      "players": 1000,
+      "day_cap": 30,
+      "end_reason": "Stalled",
+      "final_hash": "76c5e1f7a0207752ba1ae1418c91140c92fd8ebff5ea6dfe86322b6135ce03ff",
+      "elapsed_micros": 28217003,
+      "profile": "exercise",
+      "floors": []
+    },
+    "wall_seconds": 56.78,
+    "user_seconds": 52.31,
+    "system_seconds": 4.22,
+    "peak_rss_kib": 6668628
+  },
+  "after": {
+    "meta": {
+      "format": 11,
+      "seed": 1,
+      "content_fingerprint": "7d50e06b0bdc00d06238f41188e6155d5966c54fadb18c8cd799496c3db4b88f",
+      "battle_fingerprint": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+      "code": "a1a08c57492c45dd41318d21538c886772bdda88fc429ad0aabe6e6a15da3aef",
+      "players": 1000,
+      "day_cap": 30,
+      "end_reason": "Stalled",
+      "final_hash": "4f670f923deb7d6a295793e1e6b897cb9f397fd4bf031746195b9d2646d5c68b",
+      "elapsed_micros": 23296034,
+      "profile": "exercise",
+      "floors": []
+    },
+    "wall_seconds": 32.22,
+    "user_seconds": 30.52,
+    "system_seconds": 1.56,
+    "peak_rss_kib": 1474360
+  },
+  "native_speedup_against_original": 6.666277616181365,
+  "tenfold_target_native_seconds": 15.529783,
+  "seed_1_outcomes": {
+    "before": {
+      "deaths": 10,
+      "fights": 1170,
+      "total_events": 8736189,
+      "learned_fact_events": 8230613,
+      "chronicle_bytes": 276658875,
+      "clear_days": {}
+    },
+    "after": {
+      "deaths": 6,
+      "fights": 1138,
+      "total_events": 1989889,
+      "learned_fact_events": 1469452,
+      "chronicle_bytes": 69159379,
+      "clear_days": {}
+    }
+  },
+  "rejected_eight_stranger_trial": {
+    "result": {
+      "meta": {
+        "format": 11,
+        "seed": 1,
+        "content_fingerprint": "8e321e84a0436ee17c0dc97de016dd85ae1e2fe937c8fb1b2e28c2d6f6ea042f",
+        "battle_fingerprint": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+        "code": "a1a08c57492c45dd41318d21538c886772bdda88fc429ad0aabe6e6a15da3aef",
+        "players": 1000,
+        "day_cap": 30,
+        "end_reason": "Stalled",
+        "final_hash": "864621d04a5d6368c71aa2dd0b8b11dcdd696e88b6881cd0a9ea7f4ab8af9282",
+        "elapsed_micros": 21963034,
+        "profile": "exercise",
+        "floors": []
+      },
+      "wall_seconds": 28.83,
+      "user_seconds": 27.33,
+      "system_seconds": 1.35,
+      "peak_rss_kib": 972692
+    },
+    "reason": "Only 5.7% additional native improvement; retain quota 32 to avoid the additional fidelity loss."
+  },
+  "verification": [
+    "Sixteen renown tests pass, including local participants, required attention, stranger bounds, restored-run reproduction, remote/dead filtering and both controller kinds.",
+    "Parser round-trip, unknown-policy rejection, previous-pack rejection and existing enum discriminant checks pass.",
+    "The all-present control preserves the preceding candidate's chronicle, fights, propagation, observations, HTML and initial/final snapshots after replacing only the world pack fingerprint.",
+    "All three candidate hashes reproduce in separate worldlab verify processes. Those native histories have empty external input logs, so fresh native reproduction and saved replay coincide.",
+    "All three all-present controls reproduce via separate sequential worldlab verify processes; worldlab compare completed. Sixteen renown tests and the parser regression pass after switching authored defaults. Content IDs remain unchanged."
+  ],
+  "three_seed_judgment": {
+    "status": "accepted",
+    "outcomes": {
+      "before": [
+        {
+          "seed": 1,
+          "final_hash": "76c5e1f7a0207752ba1ae1418c91140c92fd8ebff5ea6dfe86322b6135ce03ff",
+          "invariant_error": null,
+          "deaths": 10,
+          "fights": 1170,
+          "decisions": 261324,
+          "boss_attempts": 0,
+          "total_events": 8736189,
+          "learned_fact_events": 8230613,
+          "broken_commitments": 245
+        },
+        {
+          "seed": 2,
+          "final_hash": "a4854a32e76516caae4c2f607f664ba20d19b5713c4bbc6efde55ab3f9d3d8c9",
+          "invariant_error": null,
+          "deaths": 5,
+          "fights": 1117,
+          "decisions": 267875,
+          "boss_attempts": 0,
+          "total_events": 9437606,
+          "learned_fact_events": 8924767,
+          "broken_commitments": 266
+        },
+        {
+          "seed": 3,
+          "final_hash": "f5396eec31804155b5d425f584dea4ae312ea8a327ee85045e5b0605fa73f928",
+          "invariant_error": null,
+          "deaths": 8,
+          "fights": 1162,
+          "decisions": 268823,
+          "boss_attempts": 0,
+          "total_events": 9304686,
+          "learned_fact_events": 8789336,
+          "broken_commitments": 310
+        }
+      ],
+      "after": [
+        {
+          "seed": 1,
+          "final_hash": "4f670f923deb7d6a295793e1e6b897cb9f397fd4bf031746195b9d2646d5c68b",
+          "invariant_error": null,
+          "deaths": 6,
+          "fights": 1138,
+          "decisions": 268129,
+          "boss_attempts": 0,
+          "total_events": 1989889,
+          "learned_fact_events": 1469452,
+          "broken_commitments": 323
+        },
+        {
+          "seed": 2,
+          "final_hash": "9b125e9d6f67c1fff825341b4e3972f5fa1918b083bae7a6992e432d4e655f33",
+          "invariant_error": null,
+          "deaths": 8,
+          "fights": 1132,
+          "decisions": 272721,
+          "boss_attempts": 0,
+          "total_events": 1965533,
+          "learned_fact_events": 1447594,
+          "broken_commitments": 327
+        },
+        {
+          "seed": 3,
+          "final_hash": "65eeaa6d499713d2b7cd874c840b059bd2f6889917998b44104646063a6381e4",
+          "invariant_error": null,
+          "deaths": 4,
+          "fights": 1172,
+          "decisions": 273091,
+          "boss_attempts": 0,
+          "total_events": 1993172,
+          "learned_fact_events": 1468642,
+          "broken_commitments": 311
+        }
+      ]
+    },
+    "reason": "Large reductions in complete runtime, history volume and memory; ordinary witness reach is bounded while participants, required relationships and public milestones remain. Deaths and fights shift modestly; no floor progression in either policy. This is a performance judgment, not balance acceptance.",
+    "evaluation_failure": "Both simulations and metrics completed. Candidate batch allocation failed during parallel saved-history evaluation; control evaluation was stopped to check saved runs sequentially. All six saved runs reproduce via sequential worldlab verify checks in separate processes."
+  },
+  "outstanding": [
+    "Tenfold native target remains unmet.",
+    "No full CI run.",
+    "Balance, 90-day performance, roadmap and frontier stages have not started."
+  ]
+}

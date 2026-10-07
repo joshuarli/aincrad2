@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 40;
+pub const PACK_FORMAT: u32 = 41;
 
 #[macro_use]
 pub mod stats;
@@ -354,6 +354,12 @@ mod tests {
         let back = Content::from_bytes(&c.to_bytes()).unwrap();
         assert_eq!(back, c);
         assert_eq!(back.fingerprint(), c.fingerprint());
+    }
+
+    #[test]
+    fn existing_deed_witness_discriminants_are_stable() {
+        assert_eq!(postcard::to_allocvec(&DeedWitness::AllPresent).unwrap(),[0]);
+        assert_eq!(postcard::to_allocvec(&DeedWitness::Actors).unwrap(),[1]);
     }
 
     #[test]

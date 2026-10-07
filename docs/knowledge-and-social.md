@@ -695,7 +695,11 @@ the deadline can assign no-show penalties, including equal-time events.
 
 `deed(person, kind)` carries an occurrence count. Each dense `DeedKindId` has its
 own weight, signed regard, eagerness and confidence decay. Witnesses learn it on the
-chronicle's authored consequence; absent people learn it through ordinary gossip.
+chronicle's authored consequence. The `all-present`, `actors` and `local-audience`
+policies select direct witnesses. A local audience consists of the performer's
+attended company and living event participants at the event location, including
+the performer; IDs are deduplicated and processed in ascending order. Other
+people learn through ordinary gossip.
 A person's own telling is capped at brag confidence. A Registry publication teaches
 its best-known deed at board confidence with `Source::Registry(location)` provenance.
 Direct evidence remains stronger than a delayed posted account.

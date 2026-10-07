@@ -1090,6 +1090,18 @@ mod tests {
     }
 
     #[test]
+    fn deed_witness_rules_compile_roundtrip_and_reject_unknown_spelling() {
+        for (spelling,witness) in [("all-present",DeedWitness::AllPresent),("actors",DeedWitness::Actors),("local-audience",DeedWitness::LocalAudience)] {
+            let fixture=Fixture::new();fixture.replace("renown.kdl","witness \"local-audience\"","witness \"all-present\"");fixture.replace("renown.kdl","witness \"all-present\"",&format!("witness {spelling:?}"));
+            let pack=compile(&fixture.dir).unwrap();
+            let deed=pack.deeds.iter().find(|deed|deed.name=="discovered").unwrap();assert_eq!(deed.witness,witness);
+            assert_eq!(Content::from_bytes(&pack.to_bytes()).unwrap().deeds,pack.deeds);
+        }
+        let fixture=Fixture::new();fixture.replace("renown.kdl","witness \"all-present\"","witness \"local-audince\"");
+        assert!(compile(&fixture.dir).unwrap_err().to_string().contains("unknown deed witness rule"));
+    }
+
+    #[test]
     fn renown_rejects_unknown_deeds_unbounded_lean_and_impossible_fortunes() {
         for (file,from,to,message) in [
             ("chronicle.kdl","deed \"explorer\" \"discovered\"","deed \"explorer\" \"missing\"","unknown deed kind"),
