@@ -371,7 +371,7 @@ impl World {
         };
         let bribe=if let Proposal::Bribe {amount,..}=&proposal {Some(*amount)} else {None};
         self.commit_proposal(player,to,proposal,(window,location,obligations),via)?;
-        if let Some(amount)=bribe {self.note_crime_attempt(player);let promise=self.standing.commitments.last().expect("proposal exists").id;self.record(Receipt::BribeOffered {briber:player,witness:to,promise,amount:i32::try_from(amount).expect("validated bribe fits")},self.players[player.index()].body.location);}
+        if let Some(amount)=bribe {self.note_crime_attempt(player);let promise=self.standing.commitments.last().expect("proposal exists").id;let event=self.record(Receipt::BribeOffered {briber:player,witness:to,promise,amount:i32::try_from(amount).expect("validated bribe fits")},self.players[player.index()].body.location);self.harm_strain(player,self.content.crime.bribe_strain,event);}
         Ok(())
     }
 

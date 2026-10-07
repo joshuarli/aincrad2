@@ -1,6 +1,9 @@
 pack "world"
 
 crime "crime" {
+    theft-strain 10
+    bribe-strain 5
+    lie-strain 5
     stolen-sale-share 250
     lift-notice 120
     take-notice 350

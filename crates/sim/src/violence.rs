@@ -198,7 +198,7 @@ impl World {
         for &witness in witnesses {if self.players[witness.index()].is_alive() {self.learn_with_causes(witness,Belief {key:FactKey {kind,a:victim.0,b:attacker.0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}}
     }
 
-    fn harm_strain(&mut self,person:PlayerId,amount:u16,event:EventId) {
+    pub(crate) fn harm_strain(&mut self,person:PlayerId,amount:u16,event:EventId) {
         if self.violence_innate(person,TraitName::Evil) {return;}
         let amount=if self.nerve_mark(person,a2_content::NerveEffect::Cold) {u16::try_from(mul_div(i64::from(amount),i64::from(self.content.violence.callous_strain),1000)).expect("strain share fits")} else {amount};
         let cause=self.cause_named("having-done-harm").expect("player harm has a stress cause");self.strain_by_caused(person,cause,i64::from(amount),Some(event));

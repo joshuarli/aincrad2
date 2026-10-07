@@ -78,6 +78,7 @@ impl World {
         self.note_crime_attempt(id);
         self.crimes.ledger.push(CrimeRecord {event,thief:id,victim,target,goods:goods.clone(),witnesses:witnesses.clone(),recognised:Vec::new()});
         let mut known=witnesses.clone();known.push(id);known.sort();known.dedup();self.teach_crime(event,id,if robbery {"robber"}else{"thief"},&known);
+        self.harm_strain(id,self.content.crime.theft_strain,event);
         for witness in witnesses {self.record_with_causes(Receipt::CaughtStealing {thief:id,witness,thing:piece(&goods)},at,Some(Vec::new()),vec![cause(event)],None);}
     }
     // Failed custody becomes actual theft only while the entrusted piece is
@@ -271,6 +272,8 @@ impl World {
             BribePurpose::BlindEye {group}=>{self.buy_blind_eye(taker,group,briber,event).expect("validated blind eye");self.teach_crime(event,taker,"broken-word",&[briber,taker]);},
             BribePurpose::Silence {..}=>{},
         }
+        self.harm_strain(briber,self.content.crime.bribe_strain,event);
+        if self.players[taker.index()].is_alive() {self.harm_strain(taker,self.content.crime.bribe_strain,event);}
     }
     fn paid_testimony(&mut self,id:PlayerId,key:FactKey,value:i32,event:EventId) {
         let at=self.players[id.index()].body.location;
