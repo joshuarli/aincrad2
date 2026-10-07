@@ -976,6 +976,26 @@ impl World {
         self.decision_queue.splice(0..0,present);
     }
 
+    // Charted places and open ways are knowledge a speaker can pass on, even though
+    // they no longer occupy belief slots. Freeze them before any conversation so a
+    // listener cannot relay something learned earlier in this same session.
+    fn gossip_knowledge(&self,id:PlayerId)->Vec<Belief> {
+        let player=&self.players[id.index()];
+        let mut facts=player.beliefs.clone();
+        if let Some(kind)=self.content.runtime.fact(FactName::LocationExists) {
+            for place in player.map.shown() {
+                facts.push(self.map_states(id,&FactKey {kind,a:u32::from(place.0),b:0}).expect("charted place is known"));
+            }
+        }
+        if let Some(kind)=self.content.runtime.fact(FactName::Route) {
+            for way in player.map.ways().filter(|way|player.map.open(*way)) {
+                let edge=&self.content.edges[way.index()];
+                facts.push(self.map_states(id,&FactKey {kind,a:u32::from(edge.from.0),b:u32::from(edge.to.0)}).expect("charted open way is known"));
+            }
+        }
+        facts
+    }
+
     pub(crate) fn gossip(&mut self,location:LocationId,slot:u8) {
         let mut attendees:Vec<PlayerId>=self.players.iter().filter(|p|p.is_alive()&&p.body.location==location&&p.activity.as_ref().is_some_and(|a|a.ends==self.time&&matches!(a.action,Action::HangOut {slot:s} if s==slot))).map(|p|p.id).collect();
         attendees.sort_unstable();
@@ -983,7 +1003,7 @@ impl World {
         self.slips(location,&attendees);
         self.sat_together(&attendees);
         let mut capacity:Vec<u8>=attendees.iter().map(|p|self.players[p.index()].policy.tavern_talk.min(4)).collect();
-        let mut originals:Vec<Vec<Belief>>=attendees.iter().filter(|_|exchange_facts).map(|p|self.players[p.index()].beliefs.clone()).collect();
+        let mut originals:Vec<Vec<Belief>>=attendees.iter().filter(|_|exchange_facts).map(|&p|self.gossip_knowledge(p)).collect();
         // Earlier conversations cannot rewrite the stakes or beliefs used by later pairs.
         let contexts:Vec<_>=attendees.iter().filter(|_|exchange_facts).map(|&id|{let player=&self.players[id.index()];crate::topics::TopicContext {time:self.time,subjects:player.relations.iter().map(|edge|(edge.to,edge.familiarity.max(Permille::new(i32::from(edge.memories.iter().map(|memory|memory.magnitude.unsigned_abs()).max().unwrap_or(0)))))).collect(),assumptions:player.mind.intention.as_ref().map_or_else(Vec::new,|intention|intention.assumptions.iter().map(|assumption|assumption.fact.clone()).collect())}}).collect();
         // The frozen topics and stakes give each speaker one ordering. Delay its
@@ -1396,14 +1416,15 @@ mod tests {
     fn indirect_misinformation_correction_does_not_blame_last_teller() {
         let mut w=fixture();w.players[0].beliefs.clear();let mut bad=belief(9,800,Source::Told(PlayerId(1)));bad.hops=2;w.learn(PlayerId(0),bad);w.learn(PlayerId(0),belief(1,1000,Source::Observed));assert!(w.players[0].relations.is_empty());
     }
-    // Preserve the prior ordered-map resolver as an independent outcome oracle.
-    fn legacy_gossip(w:&mut World,location:LocationId,slot:u8) {
+    // Compare pairing and mutation against the ordered-map resolver, with both
+    // speaking from the same frozen subjective knowledge.
+    fn reference_gossip(w:&mut World,location:LocationId,slot:u8) {
         let attendees:Vec<PlayerId>=w.players.iter().filter(|p|p.is_alive()&&p.body.location==location&&p.activity.as_ref().is_some_and(|a|a.ends==w.time&&matches!(a.action,Action::HangOut {slot:s} if s==slot))).map(|p|p.id).collect();
         let exchange_facts=w.content.tuning.gossip_facts>0;
         w.slips(location,&attendees);
         w.sat_together(&attendees);
         let mut capacity:BTreeMap<PlayerId,u8>=attendees.iter().map(|p|(*p,w.players[p.index()].policy.tavern_talk.min(4))).collect();
-        let originals:BTreeMap<PlayerId,Vec<Belief>>=attendees.iter().filter(|_|exchange_facts).map(|p|(*p,w.players[p.index()].beliefs.clone())).collect();
+        let originals:BTreeMap<PlayerId,Vec<Belief>>=attendees.iter().filter(|_|exchange_facts).map(|&p|(p,w.gossip_knowledge(p))).collect();
         // Earlier conversations cannot rewrite the stakes or beliefs used by later pairs.
         let contexts:BTreeMap<_,_>=attendees.iter().filter(|_|exchange_facts).map(|&id|{let player=&w.players[id.index()];(id,crate::topics::TopicContext {time:w.time,subjects:player.relations.iter().map(|edge|(edge.to,edge.familiarity.max(Permille::new(i32::from(edge.memories.iter().map(|memory|memory.magnitude.unsigned_abs()).max().unwrap_or(0)))))).collect(),assumptions:player.mind.intention.as_ref().map_or_else(Vec::new,|intention|intention.assumptions.iter().map(|assumption|assumption.fact.clone()).collect())})}).collect();
         let mut pairs=BTreeSet::new();
@@ -1441,7 +1462,7 @@ mod tests {
     }
 
     #[test]
-    fn gossip_preserves_legacy_receipts_beliefs_and_snapshot_with_sparse_attendees() {
+    fn gossip_preserves_reference_receipts_beliefs_and_snapshot_with_sparse_attendees() {
         for seed in 1..=12 {
             for facts in [0,1,3] {
                 let mut content=fixture().content.as_ref().clone();content.population.count=12;
@@ -1456,7 +1477,7 @@ mod tests {
                     player.beliefs.push(Belief {key:FactKey {kind:FactKindId(1),a:player.id.0,b:0},value:player.id.0 as i32,confidence:Permille::new(700),source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
                 }
                 world.time=SimTime(60);let mut legacy=world.clone();
-                legacy_gossip(&mut legacy,LocationId(0),0);world.gossip(LocationId(0),0);
+                reference_gossip(&mut legacy,LocationId(0),0);world.gossip(LocationId(0),0);
                 assert_eq!(world.chronicle,legacy.chronicle,"seed {seed}, facts {facts}");
                 assert_eq!(world.players,legacy.players,"seed {seed}, facts {facts}");
                 assert_eq!(world.snapshot(),legacy.snapshot(),"seed {seed}, facts {facts}");
@@ -1478,6 +1499,76 @@ mod tests {
         w.players[0].policy.share=share;w.players[2].body.location=LocationId(1);
         if friend {w.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});}w
     }
+
+    fn charted_gossip_pair(share:ShareMode)->(World,FactKindId,FactKindId) {
+        let mut world=gossip_pair(share,false);
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        content.tuning.assumption_confidence=500;
+        let exists=FactKindId(u16::try_from(content.facts.len()).unwrap());
+        let route=FactKindId(exists.0+1);
+        for (id,name,args,value,truth) in [(exists,"location-exists",vec![FactType::Location],FactType::Bool,"location-exists"),(route,"route",vec![FactType::Location,FactType::Location],FactType::Minutes,"route")] {
+            content.facts.push(FactKindDef {id,name:name.into(),args,value,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:Some(truth.into()),track:false,floor:100,cap:16});
+        }
+        let edge=EdgeDef {id:EdgeId(0),from:LocationId(0),to:LocationId(1),minutes:20,hidden:true,encounter_rate:0,difficulty:0,opens:Opens::Always};
+        content.edges.push(edge.clone());content.resolve_runtime().unwrap();
+        world.chart_way(PlayerId(0),&edge);
+        (world,exists,route)
+    }
+
+    #[test]
+    fn gossip_hands_on_a_charted_route_without_charting_the_listeners_map() {
+        let (mut world,exists,route)=charted_gossip_pair(ShareMode::Open);
+        let key=FactKey {kind:route,a:0,b:1};
+        assert!(world.players[0].beliefs.is_empty(),"seen routes and places are map knowledge");
+        assert_eq!(crate::agent::travel_minutes(&world.observe(PlayerId(1)),&world.content,LocationId(1)),None);
+        let listener_map=world.players[1].map.clone();
+        world.time=SimTime(60);world.gossip(LocationId(0),0);
+        let heard=world.players[1].beliefs.iter().find(|held|held.key==key).expect("the listener heard the charted route");
+        assert_eq!((heard.value,heard.confidence.get(),heard.source.clone(),heard.hops),(20,540,Source::Told(PlayerId(0)),1));
+        assert!(world.players[1].beliefs.iter().any(|held|held.key==FactKey {kind:exists,a:1,b:0}&&held.value==1));
+        assert_eq!(world.players[1].map,listener_map,"hearsay stays a belief until seen");
+        assert_eq!(crate::agent::travel_minutes(&world.observe(PlayerId(1)),&world.content,LocationId(1)),Some(20));
+    }
+
+    #[test]
+    fn gossip_keeps_map_knowledge_subject_to_sharing_and_disabled_exchange() {
+        for (share,facts) in [(ShareMode::Open,0),(ShareMode::Guarded,3),(ShareMode::Secretive,3)] {
+            let (mut world,exists,route)=charted_gossip_pair(share);
+            let content=std::sync::Arc::make_mut(&mut world.content);
+            content.tuning.gossip_facts=facts;
+            for kind in [exists,route] {content.facts[kind.index()].secrecy=Permille::new(300);}
+            world.time=SimTime(60);world.gossip(LocationId(0),0);
+            assert!(world.players[1].beliefs.is_empty(),"map knowledge obeys the same sharing limits as beliefs");
+        }
+    }
+
+    #[test]
+    fn gossip_does_not_tell_a_charted_barred_way_as_open() {
+        let (mut world,_,route)=charted_gossip_pair(ShareMode::Open);
+        let edge=&mut std::sync::Arc::make_mut(&mut world.content).edges[0];
+        edge.opens=Opens::Fallen(BossId(0));let edge=edge.clone();
+        world.chart_way(PlayerId(0),&edge);
+        assert!(world.players[0].map.shut(edge.id));
+        world.time=SimTime(60);world.gossip(LocationId(0),0);
+        assert!(!world.players[1].beliefs.iter().any(|held|held.key==FactKey {kind:route,a:0,b:1}));
+        assert_eq!(crate::agent::travel_minutes(&world.observe(PlayerId(1)),&world.content,LocationId(1)),None);
+    }
+
+    #[test]
+    fn gossip_does_not_relay_a_route_learned_during_the_same_session() {
+        let (mut world,_,route)=charted_gossip_pair(ShareMode::Open);
+        world.players[2].body.location=LocationId(0);
+        world.players[2].activity=Some(Activity {id:EpisodeId(2),action:Action::HangOut {slot:0},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None});
+        world.players[1].policy.tavern_talk=2;
+        world.acquaint(PlayerId(0),PlayerId(1)).familiarity=Permille::ONE;
+        world.time=SimTime(60);world.gossip(LocationId(0),0);
+        let key=FactKey {kind:route,a:0,b:1};
+        assert!(world.players[1].beliefs.iter().any(|held|held.key==key));
+        assert!(!world.players[2].beliefs.iter().any(|held|held.key==key));
+        let pairs:Vec<_>=world.chronicle.iter().filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Conversation)).map(|event|event.actors.clone()).collect();
+        assert_eq!(pairs,vec![vec![PlayerId(0),PlayerId(1)],vec![PlayerId(1),PlayerId(2)]]);
+    }
+
     #[test]
     fn disabled_gossip_keeps_tavern_contacts_without_transmitting_beliefs() {
         let mut w=gossip_pair(ShareMode::Open,false);std::sync::Arc::make_mut(&mut w.content).tuning.gossip_facts=0;
@@ -1497,7 +1588,7 @@ mod tests {
         for player in &mut w.players {player.policy.tavern_talk=0;}
         std::sync::Arc::make_mut(&mut w.content).curves.retain(|curve|!curve.name.starts_with("gossip-"));
         w.learn(PlayerId(0),belief(9,1000,Source::Observed));w.time=SimTime(60);
-        let mut legacy=w.clone();legacy_gossip(&mut legacy,LocationId(0),0);w.gossip(LocationId(0),0);
+        let mut legacy=w.clone();reference_gossip(&mut legacy,LocationId(0),0);w.gossip(LocationId(0),0);
         assert_eq!(w.snapshot(),legacy.snapshot());assert_eq!(w.chronicle,legacy.chronicle);
         assert!(w.players[1].beliefs.is_empty());
     }
