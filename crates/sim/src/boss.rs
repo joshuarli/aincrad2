@@ -134,7 +134,7 @@ impl World {
             }
             if let Some(kind)=fact {
                 for member in self.living_members(&members) {
-                    self.learn_with_causes(member,Belief {key:FactKey {kind,a:u32::from(boss.id.0),b:u32::from(number)},value:i32::from(authored.pattern.0),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},vec![attempt]);
+                    self.learn_with_causes(member,Belief {key:FactKey {kind,a:u32::from(boss.id.0),b:u32::from(number)},value:i32::from(authored.pattern.0),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[attempt]);
                 }
             }
         }

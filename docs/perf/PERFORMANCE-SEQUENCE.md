@@ -217,3 +217,13 @@ unchanged. A snapshot hash stream passes its byte-equivalence checks but
 regresses complete history to35.37 and35.63 seconds; helper inlining still
 takes34.76 seconds. The entire streaming prototype was removed. The tenfold
 target remains unmet.
+
+[Receipt buffers and borrowed learning causes](receipt-buffers-1000-30d-2026-10-07.json)
+remove temporary cause collections and reuse empty-term reason backing. Native
+time is19.89 seconds, repeating at19.74; whole history takes28.23 and27.96
+seconds. Peak RSS falls by about220MiB. The native gain is small, about0.3–1.1%
+against the repeated frozen-view candidate. Every causal artifact, snapshot,
+state-memory bound and HTML byte remains identical. Five receipt tests,70 social
+tests, two commitment receipt checks and three audience checks pass. Learning
+now accepts borrowed cause-ID slices internally; serialized contracts and mutation
+order remain unchanged. The tenfold target remains unmet.

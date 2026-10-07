@@ -50,7 +50,7 @@ impl World {
         let witnesses:Vec<_>=self.players.iter().filter(|holder|holder.is_alive()&&holder.body.location==location).map(|holder|holder.id).collect();
         for witness in witnesses {
             let key=FactKey {kind,a:person.0,b:0};let old=self.players[witness.index()].beliefs.iter().find(|belief|belief.key==key).map_or(0,|belief|belief.value);
-            self.learn_with_causes(witness,Belief {key,value:(old+i32::from(amount)).clamp(-1000,1000),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},vec![event]);
+            self.learn_with_causes(witness,Belief {key,value:(old+i32::from(amount)).clamp(-1000,1000),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);
         }
     }
     /// A refusal's deed is judged before any belief changes. Its fame is the
@@ -92,7 +92,7 @@ impl World {
                 audience.sort_unstable();audience.dedup();audience
             },
         };
-        for witness in witnesses {self.learn_with_causes(witness,Belief {key,value:count,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},vec![event]);}
+        for witness in witnesses {self.learn_with_causes(witness,Belief {key,value:count,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}
     }
     /// Refresh only at the authored interval, using holders physically on this floor.
     pub(crate) fn post_registries(&mut self) {

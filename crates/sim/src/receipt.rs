@@ -115,12 +115,17 @@ macro_rules! define_receipts {
 }
 a2_content::native_chronicles!(define_receipts);
 
+// The retained prefix preserves the first causal weight and leaves repeated
+// noncausal terms intact, without a separate set for these short reason lists.
 fn deduplicate_causal_reasons(reasons:&mut Vec<Reason>) {
-    let mut seen=Vec::<ReasonRef>::new();
-    reasons.retain(|reason|match &reason.reference {
-        reference @ (ReasonRef::Event(_)|ReasonRef::Commitment(_))=>if seen.contains(reference){false}else{seen.push(reference.clone());true},
-        _=>true,
-    });
+    let mut retained=0;
+    for read in 0..reasons.len() {
+        let reference=&reasons[read].reference;
+        if matches!(reference,ReasonRef::Event(_)|ReasonRef::Commitment(_))&&reasons[..retained].iter().any(|reason|&reason.reference==reference) {continue;}
+        if retained!=read {reasons.swap(retained,read);}
+        retained+=1;
+    }
+    reasons.truncate(retained);
 }
 
 impl World {
@@ -148,12 +153,21 @@ impl World {
         let decision_actor=self.decision_actor(&definition.schema,&actors,decision_actor);
         let terms=reasons.unwrap_or_else(||decision_actor.or_else(||actors.first().copied()).and_then(|id|self.players[id.index()].mind.intention.as_ref()).map(|intention|intention.reasons.iter().cloned().collect()).unwrap_or_default());
         assert!(definition.schema.caused||causes.is_empty(),"chronicle `{}` receives causes without declaring `caused`",definition.name);
-        let mut reasons=Vec::new();let mut direct_causes=causes;
-        for reason in terms {
-            if matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_)) {if definition.schema.caused {direct_causes.push(reason);}}
-            else {reasons.push(reason);}
-        }
-        reasons.extend(direct_causes.into_iter().filter(|reason|matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_))));
+        let mut reasons=if terms.is_empty() {
+            // Learned facts supply causes without decision terms. Their owned
+            // buffer can become the stored reasons after filtering in place.
+            let mut reasons=causes;
+            reasons.retain(|reason|matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_)));
+            reasons
+        } else {
+            let mut reasons=Vec::new();let mut direct_causes=causes;
+            for reason in terms {
+                if matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_)) {if definition.schema.caused {direct_causes.push(reason);}}
+                else {reasons.push(reason);}
+            }
+            reasons.extend(direct_causes.into_iter().filter(|reason|matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_))));
+            reasons
+        };
         if let Some(actor)=decision_actor && let Some(event)=self.players.get(actor.index()).and_then(|player|player.mind.intention.receipt()) {
             reasons.push(Reason {reference:ReasonRef::Event(event),weight:1000});
         }
@@ -238,9 +252,10 @@ impl World {
             });
             assert!(usize::try_from(id).expect("chronicle ids fit usize")<len,"chronicle `{}` field `{}` names an unknown {} id {id}",definition.name,field.name,domain.name());
         }
-        let causal=reasons.iter().filter(|reason|matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_))).collect::<Vec<_>>();
-        assert!(schema.caused||causal.is_empty(),"chronicle `{}` records causes without declaring `caused`",definition.name);
-        assert!(causal.len()<=8,"chronicle `{}` records more than eight direct causes",definition.name);
+        let causal=reasons.iter().filter(|reason|matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_)));
+        let count=causal.clone().count();
+        assert!(schema.caused||count==0,"chronicle `{}` records causes without declaring `caused`",definition.name);
+        assert!(count<=8,"chronicle `{}` records more than eight direct causes",definition.name);
         let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));
         for reason in causal {
             match reason.reference {
@@ -249,5 +264,86 @@ impl World {
                 _=>unreachable!("only event and commitment references are causal"),
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_base::SimTime;
+    use a2_protocol::{IntentionStatus, Proposal, Window};
+
+    fn world()->World {World::new(&crate::tests::fixture(),&a2_battle::BattlePack::default(),3)}
+    fn reason(reference:ReasonRef,weight:i32)->Reason {Reason {reference,weight}}
+    fn change()->Receipt {Receipt::IntentionChange {planner:PlayerId(0),active:0,method:None}}
+    fn promise(world:&mut World)->CommitmentId {
+        let id=CommitmentId(u32::try_from(world.standing.commitments.len()).unwrap());
+        world.standing.commitments.push(crate::Commitment {receipt:None,id,created:world.time,created_by:PlayerId(0),recipient:PlayerId(1),proposal:Proposal::Membership,window:Window {start:world.time,end:SimTime(60)},location:Some(LocationId(0)),obligations:Vec::new(),phase:crate::CPhase::Closed,via:None});
+        world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise:id},LocationId(0));
+        id
+    }
+    fn rejection(world:&mut World,receipt:Receipt,terms:Vec<Reason>,causes:Vec<Reason>)->String {
+        let before=world.snapshot();
+        let panic=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||world.record_with_causes(receipt,LocationId(0),Some(terms),causes,None))).expect_err("invalid causes must fail before recording an event");
+        assert_eq!(world.snapshot(),before);
+        panic.downcast_ref::<String>().cloned().or_else(||panic.downcast_ref::<&str>().map(|message|(*message).to_owned())).expect("receipt rejection has a message")
+    }
+
+    #[test]
+    fn recording_keeps_reason_order_first_causal_weights_and_repeated_noncausal_terms() {
+        let mut world=world();let promise=promise(&mut world);
+        let first=world.record(change(),LocationId(0));let second=world.record(change(),LocationId(0));
+        let adoption=world.record(Receipt::IntentionChange {planner:PlayerId(0),active:1,method:None},LocationId(0));
+        world.players[0].mind.intention=Some(IntentionStatus {goal:0,method:MethodId(0),step:0,steps:FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:FixedVec::new(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:FixedVec::new()}).into();
+        world.players[0].mind.intention.record_adoption(adoption);
+        let memory=ReasonRef::Memory {about:PlayerId(1),slot:0};
+        let terms=vec![reason(ReasonRef::Event(first),99),reason(memory.clone(),7),reason(ReasonRef::Commitment(promise),98),reason(memory.clone(),11),reason(ReasonRef::Event(second),37),reason(ReasonRef::Event(second),97)];
+        let causes=vec![reason(ReasonRef::Event(first),13),reason(ReasonRef::Commitment(promise),29)];
+        let event=world.record_with_causes(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise},LocationId(0),Some(terms),causes,None);
+        assert_eq!(world.chronicle[event.index()].reasons,vec![reason(memory.clone(),7),reason(memory,11),reason(ReasonRef::Event(first),13),reason(ReasonRef::Commitment(promise),29),reason(ReasonRef::Event(second),37),reason(ReasonRef::Event(adoption),1000)]);
+        assert!(world.standing.commitments[promise.index()].receipt.unwrap()<event);
+    }
+
+    #[test]
+    fn empty_terms_filter_supplied_noncausal_reasons_and_keep_first_causal_weights() {
+        let mut world=world();let promise=promise(&mut world);let prior=world.record(change(),LocationId(0));
+        let causes=vec![reason(ReasonRef::Memory {about:PlayerId(1),slot:0},5),reason(ReasonRef::Event(prior),17),reason(ReasonRef::Trait(TraitId(0)),6),reason(ReasonRef::Event(prior),71),reason(ReasonRef::Commitment(promise),23)];
+        let event=world.record_with_causes(change(),LocationId(0),Some(Vec::new()),causes,None);
+        assert_eq!(world.chronicle[event.index()].reasons,vec![reason(ReasonRef::Event(prior),17),reason(ReasonRef::Commitment(promise),23)]);
+    }
+
+    #[test]
+    fn supplied_causes_require_permission_before_noncausal_entries_are_filtered() {
+        let mut world=world();
+        let message=rejection(&mut world,Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},Vec::new(),vec![reason(ReasonRef::Trait(TraitId(0)),1)]);
+        assert_eq!(message,"chronicle `conversation` receives causes without declaring `caused`");
+    }
+
+    #[test]
+    fn recording_accepts_eight_distinct_causes_after_duplicates_and_rejects_nine() {
+        let mut world=world();
+        let prior:Vec<_>=(0..9).map(|_|world.record(change(),LocationId(0))).collect();
+        let causes:Vec<_>=prior[..8].iter().chain(&prior[..8]).map(|&event|reason(ReasonRef::Event(event),1)).collect();
+        let event=world.record_with_causes(change(),LocationId(0),Some(Vec::new()),causes,None);
+        assert_eq!(world.chronicle[event.index()].reasons,prior[..8].iter().map(|&event|reason(ReasonRef::Event(event),1)).collect::<Vec<_>>());
+        let causes=prior.iter().map(|&event|reason(ReasonRef::Event(event),1)).collect();
+        assert_eq!(rejection(&mut world,change(),Vec::new(),causes),"chronicle `intention-change` records more than eight direct causes");
+        let unknown=EventId(u32::try_from(world.chronicle.len()).unwrap());
+        let causes=std::iter::once(reason(ReasonRef::Event(unknown),1)).chain(prior[..8].iter().map(|&event|reason(ReasonRef::Event(event),1))).collect();
+        assert_eq!(rejection(&mut world,change(),Vec::new(),causes),"chronicle `intention-change` records more than eight direct causes");
+    }
+
+    #[test]
+    fn recording_rejects_unknown_and_future_events_and_commitment_receipts() {
+        let mut world=world();let promise=promise(&mut world);let prior=world.record(change(),LocationId(0));
+        let unknown=EventId(u32::try_from(world.chronicle.len()).unwrap());
+        for reference in [ReasonRef::Event(unknown),ReasonRef::Commitment(CommitmentId(promise.0+1))] {
+            let expected=if matches!(reference,ReasonRef::Event(_)) {"chronicle `intention-change` cites an event that is not strictly earlier"}else{"chronicle `intention-change` cites a commitment with no earlier event"};
+            assert_eq!(rejection(&mut world,change(),Vec::new(),vec![reason(reference,1)]),expected);
+        }
+        world.chronicle[prior.index()].time=SimTime(60);
+        assert_eq!(rejection(&mut world,change(),Vec::new(),vec![reason(ReasonRef::Event(prior),1)]),"chronicle `intention-change` cites an event that is not strictly earlier");
+        let receipt=world.standing.commitments[promise.index()].receipt.unwrap();world.chronicle[receipt.index()].time=SimTime(60);
+        assert_eq!(rejection(&mut world,change(),Vec::new(),vec![reason(ReasonRef::Commitment(promise),1)]),"chronicle `intention-change` cites a commitment with no earlier event");
     }
 }

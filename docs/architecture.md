@@ -984,3 +984,11 @@ at the event location, then deduplicates and orders witnesses by player ID.
 This bounds ordinary direct deed broadcasts while retaining gossip and registry
 propagation. It allocates a temporary witness vector and adds no persistent
 per-agent state. World pack format 41 includes the new witness vocabulary.
+
+Learning borrows direct event-cause IDs until a changed tracked belief survives
+retention. The chronicle then owns the final reasons. Empty decision terms allow
+the supplied cause vector to become that persisted backing; stable deduplication
+keeps the first causal weight and repeated noncausal terms. Cause validation
+counts and walks the existing reason slice without a temporary collection.
+Causal order, schema checks and receipt-before-consequence recording stay unchanged;
+these ownership changes add no persistent per-agent state.

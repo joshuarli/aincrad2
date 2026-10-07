@@ -37,17 +37,18 @@ impl World {
     /// Takes in something seen, told or read. What the person's own map already answers
     /// is not a belief: they have walked it, and nothing said of it is kept.
     pub(crate) fn learn(&mut self, player:PlayerId, incoming:Belief) {
-        self.learn_with_causes(player,incoming,Vec::new());
+        self.learn_with_causes(player,incoming,&[]);
     }
-    pub(crate) fn learn_with_causes(&mut self,player:PlayerId,incoming:Belief,causes:Vec<EventId>) {
+    // Causes need owned storage only when a changed, retained fact is recorded.
+    pub(crate) fn learn_with_causes(&mut self,player:PlayerId,incoming:Belief,causes:&[EventId]) {
         if self.map_answers(player,&incoming.key) {return;}
         self.learn_belief_with_causes(player,incoming,causes);
     }
     /// `learn`, of a belief the map does not answer or is about to.
     pub(crate) fn learn_belief(&mut self, player:PlayerId, incoming:Belief) {
-        self.learn_belief_with_causes(player,incoming,Vec::new());
+        self.learn_belief_with_causes(player,incoming,&[]);
     }
-    fn learn_belief_with_causes(&mut self, player:PlayerId, mut incoming:Belief,causes:Vec<EventId>) {
+    fn learn_belief_with_causes(&mut self, player:PlayerId, mut incoming:Belief,causes:&[EventId]) {
         let kind=self.content.facts.get(incoming.key.kind.index()).expect("belief kind exists");
         let (kind_id,floor,cap,player_argument)=(kind.id,kind.floor,kind.cap,kind.args.first()==Some(&FactType::Player));
         let tracked=kind.track&&(self.content.runtime.fact_name(kind.id)!=Some(FactName::LocationExists)||self.content.locations.get(incoming.key.a as usize).is_some_and(|l|l.hidden));
@@ -135,7 +136,7 @@ impl World {
         if changed && tracked && self.players[player.index()].beliefs.binary_search_by_key(&incoming.key,|b|b.key).is_ok() {
             crate::world::room_for_one(&mut self.propagation);
             self.propagation.push(PropagationRecord {time:self.time,learner:player,key:incoming.key,value:incoming.value,confidence:incoming.confidence,source:incoming.source.clone(),hops:incoming.hops});
-            let causes=causes.into_iter().map(|event|Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}).collect();
+            let causes=causes.iter().copied().map(|event|Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}).collect();
             self.record_with_causes(Receipt::FactLearned {learner:player,what:incoming.key,value:incoming.value,hops:i32::from(incoming.hops)},self.players[player.index()].body.location,Some(Vec::new()),causes,None);
         }
         // Relationship feedback learns an observed reputation and can correct another claim.
@@ -240,7 +241,7 @@ impl World {
         belief.confidence=Permille::new(mul_div(trusted,i64::from(self.content.tuning.hop_decay),1000) as i32);
         if Some(belief.key.kind)==self.content.runtime.fact(FactName::Deed)&&belief.key.a==from.0 {belief.confidence=belief.confidence.min(Permille::new(i32::from(self.content.renown.brag_confidence)));}
         belief.source=Source::Told(from);belief.hops=belief.hops.saturating_add(1);belief.learned=self.time;
-        self.learn_with_causes(to,belief,cause.into_iter().collect());
+        self.learn_with_causes(to,belief,cause.as_slice());
     }
 
     pub(crate) fn relation_effect(&mut self,from:PlayerId,to:PlayerId,rule:RelRuleName,event:EventId,commitment:Option<CommitmentId>) {
@@ -1137,6 +1138,55 @@ mod tests {
     fn belief(value:i32,confidence:i32,source:Source)->Belief {Belief {key:FactKey {kind:FactKindId(0),a:0,b:0},value,confidence:Permille::new(confidence),source,hops:1,learned:SimTime::ZERO,contested:false}}
     fn window()->Window {Window {start:SimTime(10),end:SimTime(100)}}
     fn reply_latest(w:&mut World,to:PlayerId) {let msg=*w.players[to.index()].standing.inbox.last().unwrap();w.reply(to,msg,true).unwrap();}
+
+    #[test]
+    fn retained_learning_keeps_receipt_cause_order_with_repeated_inputs() {
+        let mut w=fixture();w.players[0].beliefs.clear();
+        let first=w.record(Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},LocationId(0));
+        let second=w.record(Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(2)},LocationId(0));
+        let events=w.chronicle.len();let propagated=w.propagation.len();
+        let incoming=belief(9,500,Source::Told(PlayerId(1)));
+        w.learn_with_causes(PlayerId(0),incoming.clone(),&[second,first,second]);
+        assert_eq!(w.players[0].beliefs,vec![incoming]);assert_eq!(w.propagation.len(),propagated+1);assert_eq!(w.chronicle.len(),events+1);
+        let learned=w.chronicle.last().unwrap();
+        assert_eq!(w.content.chronicle_kinds[learned.kind.index()].name,"fact-learned");
+        assert_eq!(learned.fact,Some(FactKey {kind:FactKindId(0),a:0,b:0}));assert_eq!(learned.value,9);
+        assert_eq!(learned.reasons,vec![second,first].into_iter().map(|event|Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}).collect::<Vec<_>>());
+    }
+    #[test]
+    fn reinforced_learning_records_causes_only_when_confidence_changes() {
+        let mut w=fixture();w.players[0].beliefs.clear();w.learn(PlayerId(0),belief(1,500,Source::Observed));
+        let cause=w.record(Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},LocationId(0));
+        let events=w.chronicle.len();let propagated=w.propagation.len();
+        w.learn_with_causes(PlayerId(0),belief(1,500,Source::Told(PlayerId(1))),&[cause]);
+        assert_eq!(w.players[0].beliefs[0].confidence.get(),750);assert_eq!(w.players[0].beliefs[0].source,Source::Observed);
+        assert_eq!(w.chronicle.len(),events+1);assert_eq!(w.propagation.len(),propagated+1);
+        assert_eq!(w.chronicle.last().unwrap().reasons,vec![Reason {reference:a2_protocol::ReasonRef::Event(cause),weight:1000}]);
+        w.learn_with_causes(PlayerId(0),belief(1,1000,Source::Observed),&[cause]);
+        let events=w.chronicle.len();let propagated=w.propagation.len();
+        w.time=SimTime(61);let mut observed=belief(1,1000,Source::Observed);observed.learned=w.time;
+        w.learn_with_causes(PlayerId(0),observed,&[cause]);
+        assert_eq!(w.players[0].beliefs[0].learned,w.time);assert_eq!(w.chronicle.len(),events);assert_eq!(w.propagation.len(),propagated);
+    }
+    #[test]
+    fn discarded_or_map_answered_learning_emits_no_receipt_or_propagation() {
+        let mut w=fixture();w.players[0].beliefs.clear();
+        let cause=w.record(Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},LocationId(0));
+        std::sync::Arc::make_mut(&mut w.content).facts[0].floor=100;
+        let events=w.chronicle.len();let propagated=w.propagation.len();
+        w.learn_with_causes(PlayerId(0),belief(9,99,Source::Told(PlayerId(1))),&[cause]);
+        assert!(w.players[0].beliefs.is_empty());assert_eq!(w.chronicle.len(),events);assert_eq!(w.propagation.len(),propagated);
+        w.learn(PlayerId(0),belief(1,1000,Source::Observed));std::sync::Arc::make_mut(&mut w.content).facts[0].cap=1;
+        let retained=w.players[0].beliefs.clone();let events=w.chronicle.len();let propagated=w.propagation.len();
+        let mut incoming=belief(9,100,Source::Told(PlayerId(1)));incoming.key.a=1;
+        w.learn_with_causes(PlayerId(0),incoming,&[cause]);
+        assert_eq!(w.players[0].beliefs,retained);assert_eq!(w.chronicle.len(),events);assert_eq!(w.propagation.len(),propagated);
+        let kind=FactKindId(w.content.facts.len() as u16);let mut exists=w.content.facts[0].clone();exists.id=kind;exists.name="location-exists".into();exists.value=FactType::Bool;exists.truth=Some("location-exists".into());
+        std::sync::Arc::make_mut(&mut w.content).facts.push(exists);std::sync::Arc::make_mut(&mut w.content).resolve_runtime().unwrap();w.players[0].map.show(LocationId(0));
+        let mut incoming=belief(0,1000,Source::Told(PlayerId(1)));incoming.key.kind=kind;
+        assert!(w.map_answers(PlayerId(0),&incoming.key));w.learn_with_causes(PlayerId(0),incoming,&[cause]);
+        assert_eq!(w.players[0].beliefs,retained);assert_eq!(w.chronicle.len(),events);assert_eq!(w.propagation.len(),propagated);
+    }
 
     #[test]
     fn authored_evidence_penalties_change_confidence_and_source_trust() {
