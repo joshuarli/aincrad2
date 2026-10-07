@@ -2,7 +2,7 @@
 use a2_base::{ids::*,Permille,SimTime};
 use a2_base::fixed::mul_div;
 use a2_content::runtime::{FactName,TraitName,RelRuleName};
-use a2_protocol::{AttackSituation,DuelTerms,Failure,Mark,Proposal,Window};
+use a2_protocol::{AttackSituation,DuelTerms,Failure,Mark,Proposal,Reason,ReasonRef,Window};
 use serde::{Serialize,Deserialize};
 use crate::{World,receipt::Receipt,state::{Belief,FactKey,Source,CPhase,Duty,Obligation,OStatus}};
 
@@ -105,6 +105,27 @@ impl World {
         }
     }
 
+    // Freeze the holder's reasons before this fight teaches any new harm claim.
+    fn violence_evidence(&self,person:PlayerId,target:PlayerId,situation:AttackSituation)->Vec<Reason> {
+        let kind=match situation {AttackSituation::Defense=>Some(FactName::PlayerAttacked),AttackSituation::Vengeance=>Some(FactName::PlayerKilled),AttackSituation::Bounty=>Some(FactName::Bounty),_=>None}.and_then(|kind|self.content.runtime.fact(kind));
+        if let Some(kind)=kind {
+            if let Some(held)=self.players[person.index()].beliefs.iter().find(|belief|belief.key.kind==kind&&belief.value>0&&match situation {AttackSituation::Bounty=>belief.key.a==target.0,_=>belief.key.b==target.0}) {
+                let mut reasons=vec![Reason {reference:ReasonRef::Belief(held.key.into()),weight:1000}];
+                if let Some(event)=self.chronicle.iter().rev().find(|event|event.fact==Some(held.key)&&event.actors.first()==Some(&person)&&self.content.chronicle_kinds[event.kind.index()].name=="fact-learned") {reasons.push(Reason {reference:ReasonRef::Event(event.id),weight:1000});}
+                return reasons;
+            }
+        }
+        if situation==AttackSituation::Defense {
+            if let Some(crime)=self.crimes.ledger.iter().rev().find(|crime|crime.thief==target&&crime.witnesses.contains(&person)&&self.chronicle[crime.event.index()].time==self.time) {return vec![Reason {reference:ReasonRef::Event(crime.event),weight:1000}];}
+        }
+        match situation {
+            AttackSituation::Evil=>self.content.runtime.trait_kind(TraitName::Evil).into_iter().map(|kind|Reason {reference:ReasonRef::Trait(kind),weight:1000}).collect(),
+            AttackSituation::Break=>self.violence.strikes.iter().find(|&&(actor,victim,_)|actor==person&&victim==target).map(|&(_,_,event)|vec![Reason {reference:ReasonRef::Event(event),weight:1000}]).unwrap_or_default(),
+            AttackSituation::Witness=>self.standing.commitments.iter().rev().find(|promise|promise.created_by==person&&promise.recipient==target&&promise.phase==CPhase::Refused&&matches!(promise.proposal,Proposal::Bribe {purpose:a2_protocol::BribePurpose::Silence {..},..})).map(|promise|vec![Reason {reference:ReasonRef::Commitment(promise.id),weight:1000}]).unwrap_or_default(),
+            _=>Vec::new(),
+        }
+    }
+
     /// A strike drawn by a nerve test authorizes just its recorded victim.
     pub(crate) fn nerve_strike(&mut self,person:PlayerId,cause:EventId) {
         let target=self.nerve_strike_target(person).expect("a strike has an eligible provoker");
@@ -145,7 +166,8 @@ impl World {
             },
             ViolenceKind::Attack {attacker,situation,exempt}=> {
                 let target=fight.pair.iter().copied().find(|player|*player!=attacker).expect("attack victim");
-                let event=self.record(Receipt::AttackedPlayer {attacker,victim:target,situation:situation.value()},location);
+                let evidence=self.violence_evidence(attacker,target,situation);
+                let event=self.record_with_evidence(Receipt::AttackedPlayer {attacker,victim:target,situation:situation.value()},location,evidence,None);
                 self.teach_player_harm(event,FactName::PlayerAttacked,target,attacker,&pending.witnesses);
                 let target_slot=usize::from(target!=fight.pair[0]);
                 if fight.harmed[target_slot] {
@@ -155,7 +177,7 @@ impl World {
                 for (slot,&victim) in fight.pair.iter().enumerate() {if fight.dead[slot] {
                     let killer=fight.pair[1-slot];
                     let kill_situation=if killer==attacker {situation} else {AttackSituation::Defense};
-                    let kill=self.record(Receipt::KilledPlayer {killer,victim,situation:kill_situation.value()},location);
+                    let kill=self.record_with_causes(Receipt::KilledPlayer {killer,victim,situation:kill_situation.value()},location,Some(Vec::new()),vec![Reason {reference:ReasonRef::Event(event),weight:1000}],None);
                     let protected=killer!=attacker||exempt;
                     if !protected {self.mark_criminal(killer,Mark::Red);}
                     self.killing_cost(killer,victim,kill,false,protected,&pending.witnesses);
