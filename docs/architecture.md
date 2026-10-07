@@ -675,6 +675,16 @@ The shipped base belief capacity is 480, with a structural ceiling of 768. The
 resident-state gate is 384 KB per player; both memory allowances were tripled on
 2026-10-07.
 
+Frozen reports collect dealings, reputation and hearing references once per saved
+world. `a2_analysis::knowledge::dealings_all` returns every player's dealings in
+retained player-slot order, replacing the single-player query. These temporary
+report collections add no simulation or snapshot state: hearing references use
+two native indices per entry, death references use one event ID, and sparse
+reputation and judgment maps hold only represented subjects. Biography outcome
+queries borrow the existing per-player event lists. Registry publication groups
+borrowed deed beliefs per holder for that publication only; each holder's checked
+name subtotal and the original player order remain unchanged.
+
 Belief capacity is reconciled in the mutations that change it: strain crossings,
 permanent marks, lifestyle and collection grades, and the application, replacement,
 expiry or removal of conditions that affect memory or steadiness. Eviction preserves

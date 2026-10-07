@@ -55,7 +55,7 @@ impl BiographyIndex {
         assert!(by_id.windows(2).all(|pair|pair[0].0!=pair[1].0),"chronicle event IDs are unique");
         let templates:HashMap<_,_>=content.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let ledgers=work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(content,PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect());
-        let context=Context {world,content,templates,by_id,stories,promoted,causes:history::Causes::new(world),clears:crate::floors::clears(world,content),ledgers};
+        let context=Context {world,content,templates,by_id,events:&events,stories,promoted,causes:history::Causes::new(world),clears:crate::floors::clears(world,content),ledgers};
         let lives:Vec<Vec<Candidate>>=events.iter().enumerate().map(|(index,events)|context.candidates(PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect();
         let mut common=Commonness::default();
         for life in &lives {
@@ -135,6 +135,9 @@ const RECOGNISED:&str="recognised";
 struct Context<'a> {
     world:&'a World,content:&'a Content,templates:HashMap<&'a str,&'a a2_content::TemplateDef>,
     by_id:Vec<(EventId,&'a ChronicleEvent)>,
+    /// Each person's events retain chronicle order, including those where they are
+    /// a secondary actor; personal outcome queries still check the primary actor.
+    events:&'a [Vec<(&'a ChronicleEvent,i64)>],
     stories:&'a [StoryLine],
     promoted:&'a [crate::fights::Promoted],
     causes:history::Causes<'a>,

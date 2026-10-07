@@ -52,7 +52,7 @@ pub(super) fn section(ctx:&Ctx,anchor:&str)->String {
     let moved=|now:usize,person:PlayerId|ctx.before.as_ref().map_or(String::new(),|before|super::board::moved(before.famous.iter().position(|known|*known==person).map(|at|at+1),now));
     let rank=|rank:usize,person:PlayerId,note:String|format!("<li><span class=\"field-rank\">{}</span><div class=\"field-person\">{}<small>{note}</small></div></li>",rank+1,ctx.mention(Ref::Player(person)));
     let mut out=format!("<section id=\"{anchor}\"><p class=\"label\">What was said of them</p><h2>{TITLE}</h2><p class=\"note\">Fame is what living people believe someone did. Karma is the game's own judgment, which nobody in the world can read. A town's Registry posts the names heard on its floor once a week.</p><div class=\"field-grid\">");
-    let mut famous:Vec<_>=world.players.iter().map(|person|(world.fame(person.id),person.id)).filter(|(fame,_)|*fame>0).collect();
+    let mut famous:Vec<_>=world.players.iter().map(|person|(ctx.renown_index().people[person.id.index()].fame,person.id)).filter(|(fame,_)|*fame>0).collect();
     famous.sort_by_key(|(fame,id)|(std::cmp::Reverse(*fame),*id));
     if !famous.is_empty() {
         write!(out,"<article class=\"field\"><h3>Most famous</h3><p class=\"field-by\">By True Fame. {} have any.</p><ol>",plural(i64::try_from(famous.len()).expect("people fit"),"person","people")).expect("string write");
@@ -100,7 +100,67 @@ pub(super) fn section(ctx:&Ctx,anchor:&str)->String {
     }
     out.push_str("</section>");out
 }
+/// Frozen report tallies. Only living holders contribute to reputation; receipt
+/// positions retain record order even when their timestamps are not ascending.
+#[derive(Default)]
+struct DeedHolders {held:usize,wrong:usize,floors:BTreeSet<u8>}
+#[derive(Clone,Copy,Default)]
+struct LuckHolders {held:usize,lucky:usize,unlucky:usize}
+#[derive(Default)]
+struct PersonRenown {fame:u32,deeds:BTreeMap<DeedKindId,DeedHolders>,judged:BTreeMap<(ChronicleKindId,i16),i64>,luck:LuckHolders}
+pub(super) struct RenownIndex {people:Vec<PersonRenown>,first:BTreeMap<a2_sim::state::FactKey,usize>}
+impl RenownIndex {
+    fn new(ctx:&Ctx)->Self {
+        let world=&ctx.saved.world;let content=&ctx.saved.content;
+        let mut people:Vec<PersonRenown>=(0..world.players.len()).map(|_|PersonRenown::default()).collect();
+        let deed_kind=content.runtime.fact(FactName::Deed);let luck_kind=content.runtime.fact(FactName::Luck);
+        for holder in world.players.iter().filter(|holder|holder.is_alive()) {
+            let floor=content.floors.iter().find(|floor|floor.locations.contains(&holder.body.location)).map(|floor|floor.number);
+            let mut deeds=BTreeSet::new();let mut lucky=BTreeSet::new();let mut named=BTreeSet::new();
+            for belief in &holder.beliefs {
+                if Some(belief.key.kind)==deed_kind {
+                    let subject=PlayerId(belief.key.a);named.insert(subject);
+                    if !deeds.insert(belief.key) {continue;}
+                    let deed=&content.deeds[belief.key.b as usize];
+                    let person=&world.players[subject.index()];
+                    let actual=u32::try_from(mul_div(i64::from(person.renown.deeds.get(deed.id.index()).copied().unwrap_or(0)),1,i64::from(deed.every))).expect("deed count fits");
+                    let held=people[subject.index()].deeds.entry(deed.id).or_default();
+                    held.held+=1;held.wrong+=usize::from(u32::try_from(belief.value).ok()!=Some(actual));
+                    if let Some(floor)=floor {held.floors.insert(floor);}
+                } else if Some(belief.key.kind)==luck_kind&&lucky.insert(belief.key.a) {
+                    let luck=&mut people[belief.key.a as usize].luck;
+                    luck.held+=1;luck.lucky+=usize::from(belief.value>0);luck.unlucky+=usize::from(belief.value<0);
+                }
+            }
+            // The existing pure reckoning counts every deed belief, including repeated
+            // keys; the holder tallies above count the first account of each deed.
+            for subject in named {
+                let weight=world.held_name(holder.id,subject).weight;
+                people[subject.index()].fame=people[subject.index()].fame.checked_add(weight).expect("fame fits");
+            }
+        }
+        let mut first=BTreeMap::new();
+        for (index,record) in world.propagation.iter().enumerate().filter(|(_,record)|Some(record.key.kind)==deed_kind) {first.entry(record.key).or_insert(index);}
+        for event in &world.chronicle {
+            let def=&content.chronicle_kinds[event.kind.index()];
+            for line in &def.consequences {
+                let a2_content::ChronicleConsequence::Karma {role,amount}=line else {continue;};
+                let start=usize::from(*role);
+                if matches!(def.schema.roles[start].value_type,a2_content::ChronicleValueType::Group {..}) {
+                    if let Some(actors)=event.actors.get(start..) {
+                        let unique:BTreeSet<_>=actors.iter().copied().collect();
+                        for actor in unique {*people[actor.index()].judged.entry((event.kind,*amount)).or_default()+=1;}
+                    }
+                } else if let Some(actor)=event.actors.get(start) {*people[actor.index()].judged.entry((event.kind,*amount)).or_default()+=1;}
+            }
+        }
+        Self {people,first}
+    }
+}
+
 impl Ctx<'_> {
+    fn renown_index(&self)->&RenownIndex {self.renown.get_or_init(||RenownIndex::new(self))}
+
     pub(super) fn chance_tip(&self,kind:a2_content::DrawKind,text:String)->String {
         format!("<span title=\"Karma leans these odds by at most {} per thousand\">{text}</span>",self.saved.content.chance_rule(kind).lean)
     }
@@ -111,18 +171,19 @@ impl Ctx<'_> {
         let content=&self.saved.content;
         if content.deeds.is_empty() {return String::new();}
         let world=&self.saved.world;let person=&world.players[id.index()];let Some(kind)=content.runtime.fact(FactName::Deed) else{return String::new();};
-        let mut out=format!("<h3>{title}</h3><dl class=\"facts\"><div><dt>True Fame</dt><dd>{}</dd></div><div><dt>Hidden karma</dt><dd>{}</dd></div></dl><p class=\"note\">Nobody in the world can read this judgment.</p>",grouped(u64::try_from(world.fame(id)).unwrap_or(0)),karma_bar(person.renown.karma,content.renown.karma_limit));
+        let mut out=format!("<h3>{title}</h3><dl class=\"facts\"><div><dt>True Fame</dt><dd>{}</dd></div><div><dt>Hidden karma</dt><dd>{}</dd></div></dl><p class=\"note\">Nobody in the world can read this judgment.</p>",grouped(u64::from(self.renown_index().people[id.index()].fame)),karma_bar(person.renown.karma,content.renown.karma_limit));
         // What they did, how many living people hold an account of it, and how many of those have the count wrong.
         let mut deeds=Vec::new();
         for deed in &content.deeds {
-            let held:Vec<_>=world.players.iter().filter(|holder|holder.is_alive()).filter_map(|holder|holder.beliefs.iter().find(|belief|belief.key.kind==kind&&belief.key.a==id.0&&belief.key.b==u32::from(deed.id.0)).map(|belief|(holder,belief))).collect();
+            let held=self.renown_index().people[id.index()].deeds.get(&deed.id);
             let actual=u32::try_from(mul_div(i64::from(person.renown.deeds.get(deed.id.index()).copied().unwrap_or(0)),1,i64::from(deed.every))).expect("deed count fits");
-            if actual==0&&held.is_empty() {continue;}
-            let wrong=held.iter().filter(|(_,belief)|u32::try_from(belief.value).ok()!=Some(actual)).count();
-            let mut floors:Vec<_>=held.iter().filter_map(|(holder,_)|content.floors.iter().find(|floor|floor.locations.contains(&holder.body.location)).map(|floor|floor.number)).collect();floors.sort();floors.dedup();
+            let count=held.map_or(0,|held|held.held);
+            if actual==0&&count==0 {continue;}
+            let wrong=held.map_or(0,|held|held.wrong);
+            let floors:Vec<_>=held.into_iter().flat_map(|held|held.floors.iter().copied()).collect();
             let key=a2_sim::state::FactKey {kind,a:id.0,b:u32::from(deed.id.0)};
-            let first=world.propagation.iter().find(|record|record.key==key).map(|first|format!("{} <small>day {}</small>",self.mention(Ref::Player(first.learner)),first.time.day()));
-            deeds.push((deed,actual,held.len(),wrong,floors,first));
+            let first=self.renown_index().first.get(&key).map(|index|&world.propagation[*index]).map(|first|format!("{} <small>day {}</small>",self.mention(Ref::Player(first.learner)),first.time.day()));
+            deeds.push((deed,actual,count,wrong,floors,first));
         }
         deeds.sort_by_key(|(deed,actual,held,..)|(std::cmp::Reverse(*held),std::cmp::Reverse(*actual),deed.id));
         if !deeds.is_empty() {
@@ -136,17 +197,7 @@ impl Ctx<'_> {
             out.push_str("</tbody></table>");
         }
         // Judgments of one kind and size are one line: what it was, how often, and what it came to.
-        let mut judged:BTreeMap<(ChronicleKindId,i16),i64>=BTreeMap::new();
-        for event in &world.chronicle {
-            let def=&content.chronicle_kinds[event.kind.index()];
-            for line in &def.consequences {
-                let a2_content::ChronicleConsequence::Karma {role,amount}=line else {continue;};
-                let start=usize::from(*role);
-                let group=matches!(def.schema.roles[start].value_type,a2_content::ChronicleValueType::Group {..});
-                if if group {event.actors.get(start..).is_some_and(|people|people.contains(&id))} else {event.actors.get(start)==Some(&id)} {*judged.entry((event.kind,*amount)).or_default()+=1;}
-            }
-        }
-        let mut judgments:Vec<_>=judged.into_iter().map(|((kind,amount),times)|(i64::from(amount)*times,kind,times)).collect();
+        let mut judgments:Vec<_>=self.renown_index().people[id.index()].judged.iter().map(|(&(kind,amount),&times)|(i64::from(amount)*times,kind,times)).collect();
         judgments.sort_by_key(|(total,kind,_)|(std::cmp::Reverse(total.unsigned_abs()),*kind));
         if !judgments.is_empty() {
             out.push_str("<h4>Karma changes</h4><ul class=\"ledger\">");
@@ -161,12 +212,9 @@ impl Ctx<'_> {
             out.push_str("</ul>");
         }
         // What the living make of their luck, as a count each way: an opinion above nothing is lucky.
-        if let Some(luck)=content.runtime.fact(FactName::Luck) {
-            let views:Vec<i32>=world.players.iter().filter(|holder|holder.is_alive()).filter_map(|holder|holder.beliefs.iter().find(|belief|belief.key.kind==luck&&belief.key.a==id.0).map(|belief|belief.value)).collect();
-            if !views.is_empty() {
-                let lucky=views.iter().filter(|value|**value>0).count();let unlucky=views.iter().filter(|value|**value<0).count();
-                write!(out,"<h4>Reputed luck</h4><p class=\"luck-views\"><span data-valence=\"good\">{lucky} think them lucky</span> · <span data-valence=\"bad\">{unlucky} unlucky</span>{}</p>",if views.len()>lucky+unlucky {format!(" · {} neither",views.len()-lucky-unlucky)} else {String::new()}).expect("string write");
-            }
+        let LuckHolders {held:views,lucky,unlucky}=self.renown_index().people[id.index()].luck;
+        if views>0 {
+            write!(out,"<h4>Reputed luck</h4><p class=\"luck-views\"><span data-valence=\"good\">{lucky} think them lucky</span> · <span data-valence=\"bad\">{unlucky} unlucky</span>{}</p>",if views>lucky+unlucky {format!(" · {} neither",views-lucky-unlucky)} else {String::new()}).expect("string write");
         }
         out
     }

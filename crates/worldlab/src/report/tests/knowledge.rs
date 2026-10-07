@@ -54,6 +54,7 @@ fn a_sheet_says_what_its_person_knew_what_they_hold_that_is_not_so_and_what_they
     let entries=templates(html);
     for (tab,world) in [("floor-1",&saved.floors[0].world),("floor-2",&saved.world)] {
         let travels=knowledge::travels(world,&saved.content);
+        let dealings=knowledge::dealings_all(world,&saved.content,&travels);
         let serves=|key:&str|entries.iter().filter(|(known,tabs,_)|*known==key&&tabs.as_ref().is_none_or(|tabs|tabs.contains(&tab))).count();
         let (mut told,mut mistaken)=(0,0);
         for player in &world.players {
@@ -61,7 +62,7 @@ fn a_sheet_says_what_its_person_knew_what_they_hold_that_is_not_so_and_what_they
             let held=knowledge::held(world,player.id);
             let wrong=held.iter().filter(|belief|belief.wrong()==Some(true)).count();
             let noted=travels.iter().filter(|travel|held.iter().any(|belief|belief.key==travel.key)&&travel.hearings.iter().any(|hearing|hearing.learner==player.id)).count();
-            let dealings=knowledge::dealings(world,&saved.content,&travels,player.id);
+            let dealings=&dealings[player.id.index()];
             let Some(block)=knew(sheet) else {assert!(wrong==0&&noted==0&&dealings.sold.is_empty()&&dealings.told==0);continue;};
             assert_eq!(block.contains(&format!("<dt>Notable facts ({noted})</dt>")),noted>0,"{tab}");
             assert_eq!(block.contains(&format!(" ({wrong} of {})</dt>",held.len())),wrong>0,"{tab}: what is false is counted against all they hold");

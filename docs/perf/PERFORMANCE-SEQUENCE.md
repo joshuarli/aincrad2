@@ -77,5 +77,9 @@ ordered pass reduces complete command wall time from 229.09 to 87.69 seconds
 native time to 34.437700 seconds and full history wall time to 77.77 seconds,
 with identical chronicle and HTML. The frozen original native baseline measures
 155.297830 seconds: this is 4.51× faster, short of the tenfold target of at most
-15.529783 seconds. Continue with native copies, report scans and other measured
-costs; peak memory remains approximately 6.4 GiB. The 90-day performance stage, balance, roadmap and frontier stages have not started.
+15.529783 seconds. [Native copy removal, registry grouping and frozen report
+tallies](report-reuse-1000-30d-2026-10-07.json) bring native time to 31.740404
+seconds (4.89× against the original) and complete history wall time to 63.76
+seconds, with byte-identical causal state, snapshots and HTML. The tenfold target
+remains unmet; continue with repeated quote/stat arithmetic and other measured
+costs. Peak memory remains approximately 6.4 GiB. The 90-day performance stage, balance, roadmap and frontier stages have not started.

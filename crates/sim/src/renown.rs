@@ -70,13 +70,22 @@ impl World {
         let towns:Vec<_>=self.content.locations.iter().filter(|location|location.kind==LocationKind::Town).map(|location|location.id).collect();
         for town in towns {
             let floor=self.content.floors.iter().find(|floor|floor.locations.contains(&town));
-            let holders:Vec<_>=self.players.iter().filter(|holder|holder.is_alive()&&floor.map_or(holder.body.location==town,|floor|floor.locations.contains(&holder.body.location))).collect();
+            // Group references once per holder while retaining their belief order.
+            // Each name still forms a checked subtotal before joining the board.
+            let holders:Vec<_>=self.players.iter().filter(|holder|holder.is_alive()&&floor.map_or(holder.body.location==town,|floor|floor.locations.contains(&holder.body.location))).map(|holder| {
+                let mut deeds=std::collections::BTreeMap::<PlayerId,Vec<&Belief>>::new();
+                for belief in &holder.beliefs {
+                    if belief.key.kind==kind {deeds.entry(PlayerId(belief.key.a)).or_default().push(belief);}
+                }
+                deeds
+            }).collect();
             let mut names=Vec::new();
             for person in &self.players {
                 let mut weight=0u32;let mut standing=0i32;let mut deeds=std::collections::BTreeMap::<DeedKindId,(u32,i32)>::new();
                 for holder in &holders {
-                    let name=a2_model::renown::name(&self.content,person.id,holder.beliefs.iter().map(status));weight=weight.checked_add(name.weight).expect("local fame fits");standing=standing.checked_add(name.standing).expect("local standing fits");
-                    for belief in &holder.beliefs {if belief.key.kind==kind&&belief.key.a==person.id.0 {let deed=DeedKindId(u16::try_from(belief.key.b).expect("deed id fits"));let row=deeds.entry(deed).or_default();row.0+=u32::from(belief.confidence.get());row.1=row.1.max(belief.value);}}
+                    let beliefs=holder.get(&person.id).map_or(&[][..],Vec::as_slice);
+                    let name=a2_model::renown::name(&self.content,person.id,beliefs.iter().copied().map(status));weight=weight.checked_add(name.weight).expect("local fame fits");standing=standing.checked_add(name.standing).expect("local standing fits");
+                    for belief in beliefs {let deed=DeedKindId(u16::try_from(belief.key.b).expect("deed id fits"));let row=deeds.entry(deed).or_default();row.0+=u32::from(belief.confidence.get());row.1=row.1.max(belief.value);}
                 }
                 if weight==0 {continue;}
                 let (&deed,&(_,count))=deeds.iter().max_by_key(|(id,(heard,_))|(*heard,std::cmp::Reverse(**id))).expect("a name has deeds");
@@ -146,6 +155,91 @@ mod tests {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=3;content.population.cast=false;content.population.friend_count=0;
         World::new(&content,crate::combat::tests::battle_pack(),751)
+    }
+
+    fn scalar_registry_boards(world:&World)->Vec<RegistryBoard> {
+        let Some(kind)=world.content.runtime.fact(FactName::Deed) else{return Vec::new();};
+        world.content.locations.iter().filter(|location|location.kind==LocationKind::Town).map(|town| {
+            let floor=world.content.floors.iter().find(|floor|floor.locations.contains(&town.id));
+            let holders:Vec<_>=world.players.iter().filter(|holder|holder.is_alive()&&floor.map_or(holder.body.location==town.id,|floor|floor.locations.contains(&holder.body.location))).collect();
+            let mut names=Vec::new();
+            for person in &world.players {
+                let mut weight=0u32;let mut standing=0i32;let mut deeds=std::collections::BTreeMap::<DeedKindId,(u32,i32)>::new();
+                for holder in &holders {
+                    let name=a2_model::renown::name(&world.content,person.id,holder.beliefs.iter().map(status));
+                    weight=weight.checked_add(name.weight).expect("local fame fits");standing=standing.checked_add(name.standing).expect("local standing fits");
+                    for belief in &holder.beliefs {
+                        if belief.key.kind==kind&&belief.key.a==person.id.0 {
+                            let row=deeds.entry(DeedKindId(u16::try_from(belief.key.b).expect("deed id fits"))).or_default();
+                            row.0+=u32::from(belief.confidence.get());row.1=row.1.max(belief.value);
+                        }
+                    }
+                }
+                if weight==0 {continue;}
+                let (&deed,&(_,count))=deeds.iter().max_by_key(|(id,(heard,_))|(*heard,std::cmp::Reverse(**id))).expect("a name has deeds");
+                names.push(RegistryName {person:person.id,weight,standing,deed,count});
+            }
+            names.sort_by_key(|name|(std::cmp::Reverse(name.weight),name.person));names.truncate(usize::from(world.content.renown.board_size));
+            RegistryBoard {location:town.id,day:world.time.day(),names}
+        }).collect()
+    }
+
+    #[test]
+    fn registry_aggregation_matches_scalar_deeds_and_holder_boundaries() {
+        let mut world=world();
+        let kind=world.content.runtime.fact(FactName::Deed).unwrap();
+        let luck=world.content.runtime.fact(FactName::Luck).unwrap();
+        let first_floor=world.content.floors[0].clone();
+        let town=first_floor.locations.iter().copied().find(|id|world.content.locations[id.index()].kind==LocationKind::Town).unwrap();
+        let field=first_floor.locations.iter().copied().find(|id|world.content.locations[id.index()].kind!=LocationKind::Town).unwrap();
+        let remote=world.content.floors[1].locations.iter().copied().find(|id|world.content.locations[id.index()].kind==LocationKind::Town).unwrap();
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        content.deeds[0].weight=7;content.deeds[0].regard=333;
+        content.deeds[1].weight=5;content.deeds[1].regard=-701;
+        content.renown.board_size=2;
+        let held=|person:u32,deed:u32,value,confidence|Belief {key:FactKey {kind,a:person,b:deed},value,confidence:Permille::new(confidence),source:Source::Observed,hops:0,learned:world.time,contested:false};
+        world.players[0].body.location=town;world.players[1].body.location=field;world.players[2].body.location=remote;
+        world.players[0].beliefs=vec![held(1,1,3,1000),held(0,0,2,500),held(0,1,3,1000),held(0,0,4,500),held(1,0,3,1000),held(0,0,99,0),held(2,0,-3,1000),Belief {key:FactKey {kind:luck,a:0,b:0},..held(0,0,100,1000)}];
+        world.players[1].beliefs=vec![held(0,1,1,333),held(0,0,1,333)];
+        world.players[2].beliefs=vec![held(2,1,5,1000)];
+        let first=world.players[0].beliefs.iter().find(|belief|belief.key==FactKey {kind,a:0,b:0}).unwrap();
+        assert_eq!(first.value,2);
+        assert_eq!(world.held_name(PlayerId(0),PlayerId(0)),a2_model::renown::Name {weight:36,standing:-5});
+        for dead_holder in [false,true] {
+            if dead_holder {world.players[1].life=crate::state::Life::Dead {at:world.time,event:EventId(0)};}
+            for reverse in [false,true] {
+                if reverse {for holder in &mut world.players {holder.beliefs.reverse();}}
+                let expected=scalar_registry_boards(&world);
+                world.registries.clear();world.post_registries();
+                assert_eq!(postcard::to_allocvec(&world.registries).unwrap(),postcard::to_allocvec(&expected).unwrap());
+                let local=world.posted_registry(town).unwrap();
+                assert_eq!(local.names[0],RegistryName {person:PlayerId(0),weight:if dead_holder {36}else{39},standing:if dead_holder {-5}else{-6},deed:DeedKindId(0),count:99});
+                assert_eq!(local.names[1].person,PlayerId(1));
+                assert_eq!(world.posted_registry(remote).unwrap().names[0].person,PlayerId(2));
+            }
+        }
+        for holder in &mut world.players {holder.beliefs.clear();}
+        std::sync::Arc::make_mut(&mut world.content).deeds.clear();
+        let expected=scalar_registry_boards(&world);
+        world.registries.clear();world.post_registries();assert_eq!(world.registries,expected);
+        assert!(world.registries.iter().all(|board|board.names.is_empty()));
+    }
+
+    #[test]
+    fn registry_keeps_signed_standing_subtotals_per_holder() {
+        let mut world=world();
+        let kind=world.content.runtime.fact(FactName::Deed).unwrap();
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        content.deeds[0].weight=1;content.deeds[0].regard=30000;
+        content.deeds[1].weight=1;content.deeds[1].regard=-30000;
+        let held=|deed:u32,value|Belief {key:FactKey {kind,a:0,b:deed},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false};
+        world.players[0].beliefs=vec![held(0,47_000_000),held(1,13_000_000)];
+        world.players[1].beliefs=vec![held(0,50_000_000),held(1,50_000_000)];
+        world.players[2].beliefs.clear();
+        let expected=scalar_registry_boards(&world);
+        world.post_registries();assert_eq!(world.registries,expected);
+        let named=&world.posted_registry(world.players[0].body.location).unwrap().names[0];
+        assert_eq!((named.weight,named.standing),(160_000_000,1_020_000_000));
     }
     #[test]
     fn witnessed_deeds_travel_with_confidence_and_fame_counts_living_holders() {

@@ -281,6 +281,20 @@ fn a_linked_hunting_retreat_preserves_the_fight_victory() {
     fight.result=FightResult::Defeated;saved.world.fights[0]=fight;assert!(!fight_sheet(&saved).contains(note));
 }
 #[test]
+fn fight_labels_use_death_event_ids_and_preserve_boss_and_raid_priority() {
+    let mut saved=fixture();event(&mut saved,"death",vec![PlayerId(0)],100);
+    saved.world.chronicle.last_mut().unwrap().id=EventId(903);
+    let mut fight=kept_fight(&saved,vec![EventId(903)]);
+    assert_eq!(super::fight::label(&context(&saved),&fight),"Fatal battle");
+    fight.events=vec![EventId(0)];
+    assert_eq!(super::fight::label(&context(&saved),&fight),"Hard battle");
+    fight.events=vec![EventId(903)];fight.boss=Some(BossId(0));
+    assert_eq!(super::fight::label(&context(&saved),&fight),"Boss battle");
+    fight.raid=Some(a2_base::ids::RaidId(0));
+    assert_eq!(super::fight::label(&context(&saved),&fight),"Raid battle");
+}
+
+#[test]
 fn fight_chips_use_explicit_event_ids_and_deduplicate_each_fight() {
     let mut saved=fixture();
     saved.world.fights.push(boss_fight(&saved,vec![EventId(901),EventId(902)]));
@@ -1813,6 +1827,33 @@ fn renown_report_separates_hidden_judgment_from_delayed_public_names() {
     assert!(html.contains("Nobody in the world can read this judgment."));
     assert!(html.contains("Karma leans this draw by at most"));
     assert!(html.contains("<h3>Hidden karma</h3>")&&html.contains("class=\"tl-plot karma-spread\""),"everyone's karma is one drawing");
+}
+
+#[test]
+fn renown_sheet_counts_living_first_beliefs_and_uses_propagation_order() {
+    use a2_base::Permille;
+    use a2_content::runtime::FactName;
+    use a2_sim::state::{Belief,FactKey,PropagationRecord,Source,Life};
+    let mut saved=fixture();let subject=PlayerId(0);let deed=&saved.content.deeds[0];
+    let key=FactKey {kind:saved.content.runtime.fact(FactName::Deed).unwrap(),a:subject.0,b:u32::from(deed.id.0)};
+    saved.world.players[0].renown.deeds=vec![0;saved.content.deeds.len()];
+    saved.world.players[0].renown.deeds[deed.id.index()]=u32::from(deed.every)*2;
+    for person in &mut saved.world.players {person.beliefs.clear();}
+    for (holder,value) in [(1,2),(2,-1),(3,99)] {saved.world.players[holder].beliefs.push(Belief {key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime(0),contested:false});}
+    // Later accounts of the same key do not replace a holder's first account.
+    saved.world.players[2].beliefs.push(Belief {key,value:2,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime(1),contested:false});
+    let luck=FactKey {kind:saved.content.runtime.fact(FactName::Luck).unwrap(),a:subject.0,b:0};
+    for (holder,value) in [(1,1),(2,0),(3,-1)] {saved.world.players[holder].beliefs.push(Belief {key:luck,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime(0),contested:false});}
+    saved.world.players[3].life=Life::Dead {at:SimTime(0),event:EventId(0)};
+    saved.world.propagation=vec![
+        PropagationRecord {time:SimTime(3*1440),learner:PlayerId(2),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0},
+        PropagationRecord {time:SimTime(1440),learner:PlayerId(1),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0},
+    ];
+    let ctx=context(&saved);let sheet=ctx.person_renown(subject,"Fame and karma");
+    assert!(sheet.contains("<td class=\"number\">2</td><td class=\"number\">2 <small data-valence=\"bad\">1 wrongly</small>"),"{sheet}");
+    assert!(sheet.contains(&format!("{} <small>day 3</small>",ctx.mention(Ref::Player(PlayerId(2))))),"the first receipt follows record order: {sheet}");
+    assert!(sheet.contains(&format!("<dt>True Fame</dt><dd>{}</dd>",grouped(u64::from(saved.world.fame(subject))))));
+    assert!(sheet.contains("1 think them lucky</span> · <span data-valence=\"bad\">0 unlucky</span> · 1 neither"));
 }
 
 #[test]

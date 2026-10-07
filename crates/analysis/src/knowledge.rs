@@ -146,13 +146,27 @@ pub struct Dealings {
     /// The tracked facts they were the first of anyone to hold.
     pub first:Vec<FactKey>,
 }
-pub fn dealings(world:&World,content:&Content,travels:&[Travel],player:PlayerId)->Dealings {
-    let sold=content.runtime.chronicle(ChronicleName::FactSold).map_or_else(Vec::new,|kind|world.chronicle.iter().filter(|event|event.kind==kind&&event.actors.first()==Some(&player)&&event.actors.len()>=2)
-        .map(|event|(event.id,event.actors[1],sold_fact(event),u32::try_from(event.value.max(0)).expect("a price fits"))).collect());
-    let told:Vec<PlayerId>=world.propagation.iter().filter(|record|record.source==Source::Told(player)).map(|record|record.learner).collect();
-    let told_to=told.iter().collect::<BTreeSet<_>>().len();
-    let first=travels.iter().filter(|travel|travel.tracked&&travel.found().is_some_and(|found|found.learner==player)).map(|travel|travel.key).collect();
-    Dealings {sold,told:u32::try_from(told.len()).expect("tellings fit"),told_to,first}
+/// Read every person's dealings once, indexed by their retained player slot. Sales
+/// keep chronicle order and first discoveries keep the supplied travel order.
+pub fn dealings_all(world:&World,content:&Content,travels:&[Travel])->Vec<Dealings> {
+    let mut dealings=vec![Dealings {sold:Vec::new(),told:0,told_to:0,first:Vec::new()};world.players.len()];
+    if let Some(kind)=content.runtime.chronicle(ChronicleName::FactSold) {
+        for event in world.chronicle.iter().filter(|event|event.kind==kind&&event.actors.len()>=2) {
+            dealings[event.actors[0].index()].sold.push((event.id,event.actors[1],sold_fact(event),u32::try_from(event.value.max(0)).expect("a price fits")));
+        }
+    }
+    let mut hearers=vec![BTreeSet::new();world.players.len()];
+    for record in &world.propagation {
+        if let Source::Told(teller)=record.source {
+            dealings[teller.index()].told=dealings[teller.index()].told.checked_add(1).expect("tellings fit");
+            hearers[teller.index()].insert(record.learner);
+        }
+    }
+    for (dealing,hearers) in dealings.iter_mut().zip(hearers) {dealing.told_to=hearers.len();}
+    for travel in travels.iter().filter(|travel|travel.tracked) {
+        if let Some(found)=travel.found() {dealings[found.learner.index()].first.push(travel.key);}
+    }
+    dealings
 }
 
 /// The world's knowledge at a glance.
@@ -237,8 +251,29 @@ mod tests {
         let all=board(world,content,&travels);
         assert!(all.first.is_some()&&all.secret.is_some_and(|key|content.facts[key.kind.index()].secrecy.get()>0));
         let sales=world.chronicle.iter().filter(|event|content.runtime.chronicle_name(event.kind)==Some(ChronicleName::FactSold)).count();
-        let told:usize=world.players.iter().map(|player|dealings(world,content,&travels,player.id).sold.len()).sum();
+        let told:usize=dealings_all(world,content,&travels).iter().map(|dealing|dealing.sold.len()).sum();
         assert_eq!(told,sales,"every sale is its seller's");
+    }
+
+    #[test]
+    fn dealings_preserve_sales_payloads_repeated_tellings_and_travel_order() {
+        use a2_base::{Permille,ids::LocationId};
+        use a2_sim::state::{ChronicleEvent,PropagationRecord};
+        let (content,run)=twelve_days();let mut world=run.clone();
+        world.chronicle.clear();world.propagation.clear();
+        let (seller,buyer,other)=(PlayerId(0),PlayerId(1),PlayerId(2));
+        let kind=content.runtime.fact(FactName::Deed).unwrap();
+        let keys=[FactKey {kind,a:0,b:0},FactKey {kind,a:1,b:0}];
+        for (index,fact) in [Some(keys[1]),None,Some(keys[0])].into_iter().enumerate() {
+            world.chronicle.push(ChronicleEvent {id:EventId(index as u32),time:SimTime(10),kind:content.runtime.chronicle(ChronicleName::FactSold).unwrap(),actors:vec![seller,buyer],location:LocationId(0),reasons:vec![],item:None,commitment:None,value:17,expedition:None,fact,second:None});
+        }
+        for learner in [buyer,buyer,other] {world.propagation.push(PropagationRecord {time:SimTime(10),learner,key:keys[0],value:1,confidence:Permille::ONE,source:Source::Told(seller),hops:1});}
+        let travels:Vec<_>=keys.into_iter().rev().map(|key|Travel {key,tracked:true,hearings:vec![Hearing {registry:None,time:SimTime(0),learner:seller,value:1,from:None,read:false,hops:0,sold:None}],tellings:0,sales:vec![],misheard:vec![],costs:vec![],holders:1}).collect();
+        let expected=Dealings {sold:vec![(EventId(0),buyer,Some(keys[1]),17),(EventId(1),buyer,None,17),(EventId(2),buyer,Some(keys[0]),17)],told:3,told_to:2,first:vec![keys[1],keys[0]]};
+        let dealings=dealings_all(&world,content,&travels);
+        assert_eq!(dealings.len(),world.players.len());
+        assert_eq!(dealings[seller.index()],expected);
+        for person in world.players.iter().filter(|person|person.id!=seller) {assert_eq!(dealings[person.id.index()],Dealings {sold:vec![],told:0,told_to:0,first:vec![]});}
     }
 
     #[test]

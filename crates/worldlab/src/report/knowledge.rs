@@ -3,6 +3,7 @@
 //! board of the world's knowledge. `a2_analysis::knowledge` reads the records; this words
 //! and draws them.
 use std::fmt::Write;
+use std::collections::BTreeSet;
 use a2_analysis::knowledge::{self,Hearing,Travel};
 use a2_base::ids::PlayerId;
 use a2_sim::state::FactKey;
@@ -22,7 +23,21 @@ const FACTS_LISTED:usize=12;
 
 impl<'a> Ctx<'a> {
     pub(super) fn travels(&self)->&[Travel] {self.travels.get_or_init(||knowledge::travels(&self.saved.world,&self.saved.content))}
-    fn travel(&self,key:FactKey)->&Travel {self.travels().iter().find(|travel|travel.key==key).expect("a mentioned fact is one that travelled")}
+    fn travel(&self,key:FactKey)->&Travel {&self.travels()[self.travels().binary_search_by_key(&key,|travel|travel.key).expect("a mentioned fact is one that travelled")]}
+    /// Each person's first hearing of each travel, retained as positions in the frozen
+    /// travel list so sheets read only their own accounts.
+    fn hearings(&self,id:PlayerId)->&[(usize,usize)] {
+        &self.hearings.get_or_init(||{
+            let mut people=vec![Vec::new();self.saved.world.players.len()];
+            for (travel_index,travel) in self.travels().iter().enumerate() {
+                let mut seen=BTreeSet::new();
+                for (hearing_index,hearing) in travel.hearings.iter().enumerate() {
+                    if seen.insert(hearing.learner) {people[hearing.learner.index()].push((travel_index,hearing_index));}
+                }
+            }
+            people
+        })[id.index()]
+    }
     /// How someone came by a fact, in a clause: "from Ren", "from Ren for 60 col", "by their own eyes".
     fn hearing_said(&self,hearing:&Hearing,linked:bool)->String {
         let name=|id:PlayerId|if linked {self.mention(Ref::Player(id))} else {escape(&self.label(Ref::Player(id)))};
@@ -111,10 +126,14 @@ impl<'a> Ctx<'a> {
     pub(super) fn knowledge_of(&self,id:PlayerId)->String {
         let saved=self.saved;let world=&saved.world;
         let held=knowledge::held(world,id);
-        let dealings=knowledge::dealings(world,&saved.content,self.travels(),id);
+        let dealings=&self.dealings.get_or_init(||knowledge::dealings_all(world,&saved.content,self.travels()))[id.index()];
         let mut facts=Facts::default();
         // The facts of note they hold, in the order they came to them.
-        let mut known:Vec<(&Travel,&Hearing)>=self.travels().iter().filter(|travel|held.iter().any(|belief|belief.key==travel.key)).filter_map(|travel|travel.hearings.iter().find(|hearing|hearing.learner==id).map(|hearing|(travel,hearing))).collect();
+        let held_keys:BTreeSet<_>=held.iter().map(|belief|belief.key).collect();
+        let mut known:Vec<(&Travel,&Hearing)>=self.hearings(id).iter().filter_map(|&(travel,hearing)|{
+            let travel=&self.travels()[travel];
+            held_keys.contains(&travel.key).then_some((travel,&travel.hearings[hearing]))
+        }).collect();
         known.sort_by_key(|(travel,hearing)|(hearing.time,travel.key));
         if !known.is_empty() {
             let told=known.iter().take(LISTED).map(|(travel,hearing)|format!("{} <span class=\"meta\">day {}, {}</span>",self.mention(Ref::Fact(travel.key)),hearing.time.day(),self.hearing_said(hearing,true))).collect::<Vec<_>>().join("<br>");
@@ -129,7 +148,7 @@ impl<'a> Ctx<'a> {
         }
         if !dealings.sold.is_empty() {
             let col:u64=dealings.sold.iter().map(|sale|u64::from(sale.3)).sum();
-            let told=dealings.sold.iter().take(LISTED).map(|(event,buyer,key,col)|format!("Day {}: {} to {} for {col} col",world.chronicle[event.index()].time.day(),match key.filter(|key|self.travels().iter().any(|travel|travel.key==*key)) {Some(key)=>self.mention(Ref::Fact(key)),None=>key.map_or_else(||"a fact".to_owned(),|key|self.fact_said(key))},self.mention(Ref::Player(*buyer)))).collect::<Vec<_>>().join("<br>");
+            let told=dealings.sold.iter().take(LISTED).map(|(event,buyer,key,col)|format!("Day {}: {} to {} for {col} col",world.chronicle[event.index()].time.day(),match key.filter(|key|self.travels().binary_search_by_key(key,|travel|travel.key).is_ok()) {Some(key)=>self.mention(Ref::Fact(key)),None=>key.map_or_else(||"a fact".to_owned(),|key|self.fact_said(key))},self.mention(Ref::Player(*buyer)))).collect::<Vec<_>>().join("<br>");
             facts=facts.add(format!("Sold ({} for {} col)",dealings.sold.len(),grouped(col)),format!("{told}{}",if dealings.sold.len()>LISTED {format!("<br>and {} more",dealings.sold.len()-LISTED)} else {String::new()}));
         }
         if dealings.told>0 {facts=facts.add("Told",format!("{} of facts the world tracks, taken in by {}",plural(i64::from(dealings.told),"telling","tellings"),plural(i64::try_from(dealings.told_to).expect("people fit"),"person","people")));}

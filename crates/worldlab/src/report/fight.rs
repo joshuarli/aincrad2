@@ -9,7 +9,6 @@ use a2_sim::bridge::{FightRecord,FightResult};
 use super::codex::Term;
 use super::sheets::{Ctx,Entry,Ref};
 use super::{escape,kind,proper_name};
-use crate::storage::SavedRun;
 
 mod summary;
 mod roster;
@@ -145,10 +144,10 @@ pub(super) fn doings(rows:&[Tally],outcome:&Outcome)->Vec<Doings> {
 }
 
 /// What made the run keep an encounter: a raid's, one somebody died in, or one that left its mark some other way.
-pub(super) fn label(saved:&SavedRun,fight:&FightRecord)->&'static str {
+pub(super) fn label(ctx:&Ctx,fight:&FightRecord)->&'static str {
     if fight.raid.is_some() {"Raid battle"}
     else if fight.boss.is_some() {"Boss battle"}
-    else if saved.world.chronicle.iter().any(|event|fight.events.binary_search(&event.id).is_ok()&&kind(saved,event)=="death") {"Fatal battle"}
+    else if ctx.death_events.get_or_init(||ctx.saved.world.chronicle.iter().filter(|event|kind(ctx.saved,event)=="death").map(|event|event.id).collect()).iter().any(|event|fight.events.binary_search(event).is_ok()) {"Fatal battle"}
     else {"Hard battle"}
 }
 pub(super) fn result_name(result:FightResult)->(&'static str,&'static str) {
@@ -217,7 +216,7 @@ impl<'a> Ctx<'a> {
         let outcome=fights::replay(pack,fight);
         let body=SECTIONS.iter().map(|section|(section.render)(self,fight,&outcome,deferred,section.title)).collect();
         let tip=format!("{} · {}",proper_name(&saved.content.locations[fight.location.index()].name),fighters(fight.players.len()));
-        Entry {kind:"battle",eyebrow:format!("{} · day {}",label(saved,fight),fight.time.day()),title:self.fight_enemy(fight),tip,body,
+        Entry {kind:"battle",eyebrow:format!("{} · day {}",label(self,fight),fight.time.day()),title:self.fight_enemy(fight),tip,body,
             attrs:format!(" data-size=\"wide\" data-result=\"{}\"",result_name(fight.result).1)}
     }
 }

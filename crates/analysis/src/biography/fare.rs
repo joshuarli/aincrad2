@@ -17,7 +17,7 @@ impl Context<'_> {
     /// last of their obligations under it to be broken, or else kept, or else taken back.
     fn drunk_promise_outcome(&self,promise:&ChronicleEvent,player:PlayerId)->Option<(&ChronicleEvent,&'static str)> {
         let commitment=promise.commitment?;
-        let later=self.world.chronicle.iter().filter(|event|event.commitment==Some(commitment)&&(event.time,event.id)>(promise.time,promise.id)&&event.actors.first()==Some(&player));
+        let later=self.events[player.index()].iter().map(|(event,_)|*event).filter(|event|event.commitment==Some(commitment)&&(event.time,event.id)>(promise.time,promise.id)&&event.actors.first()==Some(&player));
         [("commitment-broken","biography-drunk-promise-broken"),("commitment-kept","biography-drunk-promise-kept"),("commitment-withdrawn","biography-drunk-promise-withdrawn")].into_iter()
             .find_map(|(kind,template)|later.clone().rfind(|event|self.kind(event)==kind).map(|event|(event,template)))
     }
@@ -110,6 +110,20 @@ mod tests {
         for (index,ending) in endings.iter().enumerate() {assert!(endings[..index].iter().all(|other|other!=ending),"{endings:?}");}
         // Whoever it was made to is not said to have made it.
         assert!(!told.lines(1).iter().any(|(stands,_)|stands.contains(&kept)));
+    }
+
+    #[test]
+    fn drunk_promise_prefers_breakage_and_last_record_over_latest_time() {
+        let mut told=Told::new();
+        let promise=told.record(3,"drunk-promise",&[0,1],Some(0),0);
+        told.record(8,"commitment-broken",&[0,1],Some(0),0);
+        let last=told.record(6,"commitment-broken",&[0,1],Some(0),0);
+        told.record(10,"commitment-kept",&[0,1],Some(0),0);
+        told.record(11,"commitment-withdrawn",&[0,1],Some(0),0);
+        told.record(12,"commitment-broken",&[1,0],Some(0),0);
+        told.record(2,"commitment-broken",&[0,1],Some(0),0);
+        told.record(13,"commitment-broken",&[0,1],Some(1),0);
+        assert!(told.lines(0).iter().any(|(evidence,_)|evidence==&[promise,last]));
     }
 
     #[test]
