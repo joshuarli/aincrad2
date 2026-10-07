@@ -69,7 +69,7 @@ contract! {
     #[serde(rename_all = "kebab-case")]
     pub enum Act {
         Lift {from:PlayerId,goods:Bundle},
-        Steal {target:crate::TheftTarget,goods:Bundle},
+        Steal {target:crate::StoreTarget,goods:Bundle},
         Rob {from:PlayerId,goods:Bundle},
         Accuse {person:PlayerId,fact:FactRef},
         AnswerPosting {posting:PostingId,facts:Vec<FactRef>},

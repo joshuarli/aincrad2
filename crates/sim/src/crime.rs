@@ -1,7 +1,7 @@
 //! Theft is judged through testimony. Its objective ledger is for the reader alone.
 use a2_base::{ids::*,fixed::mul_div,Permille};
 use a2_content::{runtime::FactName,LocationKind};
-use a2_protocol::{BribePurpose,Bundle,CrimeBoard,CrimePosting,Failure,Good,Mark,Proposal,Reason,ReasonRef,TheftChoice,TheftTarget,WantedEntry,Window};
+use a2_protocol::{BribePurpose,Bundle,CrimeBoard,CrimePosting,Failure,Good,Mark,Proposal,Reason,ReasonRef,StoreTarget,TheftChoice,TheftTarget,WantedEntry,Window};
 use serde::{Deserialize,Serialize};
 use crate::{World,receipt::Receipt,state::{Belief,CPhase,Duty,FactKey,ItemOwner,OStatus,Source}};
 
@@ -115,8 +115,8 @@ impl World {
         let witnesses=self.theft_witnesses(id,self.content.crime.lift_notice);
         self.steal_person_goods(id,from,&goods)?;self.record_theft(id,TheftTarget::Person(from),goods,witnesses,false);Ok(())
     }
-    pub fn steal(&mut self,id:PlayerId,target:TheftTarget,goods:Bundle)->Result<(),Failure> {
-        if let TheftTarget::Person(from)=target {return self.lift(id,from,goods);}
+    pub fn steal(&mut self,id:PlayerId,target:StoreTarget,goods:Bundle)->Result<(),Failure> {
+        let target=match target {StoreTarget::Home(home)=>TheftTarget::Home(home),StoreTarget::Group(group)=>TheftTarget::Group(group)};
         let at=self.crime_person(id)?;self.validate_stolen(&goods)?;
         let mut store=match target {
             TheftTarget::Home(home)=>{let definition=self.content.dwellings.get(home.index()).ok_or(Failure::TargetUnavailable)?;if definition.location!=at {return Err(Failure::NotAtLocation);}if !self.dwellings[home.index()].tenants.contains(&id)&&self.content.household.tenure(definition.rung).is_none_or(|tenure|tenure.entry!=a2_content::Entry::Open) {return Err(Failure::NotAllowedHere);}self.dwellings[home.index()].store.clone()},

@@ -1,6 +1,6 @@
 //! Criminal choices use held testimony, visible marks and one's own nature.
 use super::*;
-use a2_protocol::{AttackSituation,BribePurpose,DuelTerms,Mark,TheftTarget};
+use a2_protocol::{AttackSituation,BribePurpose,DuelTerms,Mark,StoreTarget,TheftTarget};
 
 pub(super) fn nature(view:&AgentView<'_>,content:&Content,name:TraitName)->bool {
     content.runtime.trait_kind(name).is_some_and(|kind|view.me.sheet.traits().any(|(held,level)|held==kind&&level>0))
@@ -65,7 +65,7 @@ pub(super) fn acts(view:&Deliberation<'_,'_>,content:&Content,acts:&mut Vec<Act>
     }
     if nature(view,content,TraitName::LightFingered)||evil&&view.me.col<u32::from(content.crime.theft_col) {
         if let Some(choice)=view.here.crime.thefts.iter().find(|choice|!matches!(choice.target,TheftTarget::Person(person) if view.relationships.with(person).is_some_and(|tie|tie.friend))) {
-            acts.push(match choice.target {TheftTarget::Person(from)=>Act::Lift {from,goods:choice.goods.clone()},_=>Act::Steal {target:choice.target.clone(),goods:choice.goods.clone()}});return;
+            acts.push(match choice.target {TheftTarget::Person(from)=>Act::Lift {from,goods:choice.goods.clone()},TheftTarget::Home(home)=>Act::Steal {target:StoreTarget::Home(home),goods:choice.goods.clone()},TheftTarget::Group(group)=>Act::Steal {target:StoreTarget::Group(group),goods:choice.goods.clone()}});return;
         }
     }
     let proud=nature(view,content,TraitName::Vain);

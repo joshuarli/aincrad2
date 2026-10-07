@@ -11,6 +11,9 @@ pub enum Mark {#[default] Clear,Orange,Red}
 pub enum TheftTarget {Person(PlayerId),Home(DwellingId),Group(GroupId)}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(rename_all="kebab-case",deny_unknown_fields)]
+pub enum StoreTarget {Home(DwellingId),Group(GroupId)}
+#[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
+#[serde(rename_all="kebab-case",deny_unknown_fields)]
 pub enum BribePurpose {
     Silence {fact:FactRef},
     FalseWitness {fact:FactRef,value:i32},
