@@ -143,7 +143,7 @@ budget before validation.
 
 Encounters are **few and substantial**: a zone's rate is two encounter groups per
 hour (`encounters-per-hour`, the same in every zone), each a coordinated group of
-1–4 monsters, so a 3-hour hunt is a handful of real fights, not a stream of trash.
+1–2 monsters, so a 3-hour hunt is a handful of real fights, not a stream of trash.
 
 An episode of `D` minutes in a zone produces `floor(rate_per_hour × D / 60)`
 encounters, plus one more with probability equal to the remainder (`Encounter`
@@ -152,11 +152,15 @@ group from the zone's weighted table:
 
 | Zone | Groups (count, weight) |
 |---|---|
-| West Field | Frenzy Boar ×1 (60), Frenzy Boar ×2 (20), Dire Wolf ×1 (20) |
-| Horunka Forest | Little Nepent ×1 (65), ×2 (20); Flowering Nepent ×1 (5); Dire Wolf ×2 (10) |
-| Hidden Hollow | Warren Burrower ×1 (60), ×2 (40) |
-| East Hills | Thornback Wasp ×2 (60), Hill Wolf ×2 (40) |
-| Town Watch Beat, Kobold Warrens, Sunken Spider Den, Burrow Depths | the tier's kobold ×1 (50), ×2 (35), ×3 (15) |
+| West Field | Frenzy Boar ×1 (80), Dire Wolf ×1 (20) |
+| Horunka Forest | Little Nepent ×1 (85); Flowering Nepent ×1 (5); Dire Wolf ×1 (10) |
+| Hidden Hollow | Warren Burrower ×1 (100) |
+| East Hills | Thornback Wasp ×1 (60), Hill Wolf ×1 (40) |
+| Town Watch Beat, Kobold Warrens, Sunken Spider Den, Burrow Depths | the tier's kobold ×1 (85), ×2 (15) |
+
+Floor 1 groups have one fewer creature, with a minimum of one, so new arrivals
+have time to find company. Merged identical entries retain their combined weight.
+The old guardroom's fixed lair likewise holds one Vanguard.
 
 **Spawn pools.** Each zone holds a finite number of encounter groups that
 Cardinal respawns at a fixed rate (§2). Every group fought is taken from the pool;

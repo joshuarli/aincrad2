@@ -1435,3 +1435,16 @@ deaths from 2 to 0. Total combat deaths remain 19. A separate native process
 reproduces the candidate hash exactly. This single seed does not judge campaign
 balance or overall survival; [the evidence](dungeon-company-2026-10-07.json)
 records the matched battle fingerprint and counting method.
+
+### D78 — Give new arrivals smaller enemy groups
+
+Floor 1 roaming encounters and the old guardroom's fixed lair lose one creature,
+with a minimum of one. Identical weighted table entries are merged, retaining
+the same creature-selection probabilities. Fields now hold solitary enemies;
+the four dungeon tiers hold one kobold with weight 85 and two with weight 15.
+This gives new arrivals time to find company before facing larger groups.
+
+A seed-42, 200-adventurer smoke through day 30 changes combat deaths from 19 to 3
+with only this content change on top of dungeon company caution. This is a
+single smoke, not a campaign balance judgment; [the evidence](floor1-smaller-groups-2026-10-07.json)
+records the matched battle fingerprint.

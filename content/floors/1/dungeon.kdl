@@ -91,7 +91,7 @@ hidden-room "old-guardroom" {
     location "Burrow Depths"
     difficulty 1250
     describe "A guardroom walled off behind a hanging. It is still kept."
-    lair "Ruin Kobold Vanguard" count=2
+    lair "Ruin Kobold Vanguard" count=1
 }
 
 chance-at "Town Watch Beat" {

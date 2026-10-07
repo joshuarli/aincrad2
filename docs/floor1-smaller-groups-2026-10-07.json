@@ -1,0 +1,22 @@
+{
+  "date": "2026-10-07",
+  "scope": "One content-only native smoke after dungeon company caution; not a campaign balance judgment.",
+  "seed": 42,
+  "players": 200,
+  "floors": 3,
+  "day_cap": 30,
+  "change": "Floor 1 encounter groups and fixed guardroom lair: count becomes max(1, old count - 1); merge identical rows by summing weights.",
+  "before": {
+    "content_fingerprint": "9976328c9a1ff5c2c5885bfe8157b86dc9ea38ea58ab8850dff54d833c06352c",
+    "battle_fingerprint": "a7763790ea2c052c2f0319a93bda663eb0d78b712d0a14edfaee6abbcd0dc0c0",
+    "final_hash": "2e5123b809f18d2fc045bca052f4a1b2f8155ef57ae0501824c5e157320d8ab1",
+    "combat_deaths": 19
+  },
+  "after": {
+    "content_fingerprint": "3ceeafd7b63d986b335eb670506f20d023322131b4f55809ed08f168f68d3bdd",
+    "battle_fingerprint": "a7763790ea2c052c2f0319a93bda663eb0d78b712d0a14edfaee6abbcd0dc0c0",
+    "final_hash": "df2f31acd50c40ffcb0f2d67882ceaa8c260ba1fa6b1642608cd3dcbfc7f399d",
+    "combat_deaths": 3
+  },
+  "verification": "Cardinal compiled the content; IDs unchanged; native run completed and validated world invariants each day. Death counts come from checksum-verified passive encounter frames and exclude noncombat causes."
+}

@@ -331,48 +331,41 @@ vendor "tolbana-smith" {
 
 // What is met where.
 encounter-table "West Field" {
-    group "Frenzy Boar" count=1 weight=60
-    group "Frenzy Boar" count=2 weight=20
+    group "Frenzy Boar" count=1 weight=80
     group "Dire Wolf" count=1 weight=20
 }
 
 encounter-table "Horunka Forest" {
-    group "Little Nepent" count=1 weight=65
-    group "Little Nepent" count=2 weight=20
+    group "Little Nepent" count=1 weight=85
     group "Flowering Nepent" count=1 weight=5
-    group "Dire Wolf" count=2 weight=10
+    group "Dire Wolf" count=1 weight=10
 }
 
 encounter-table "Hidden Hollow" {
-    group "Warren Burrower" count=1 weight=60
-    group "Warren Burrower" count=2 weight=40
+    group "Warren Burrower" count=1 weight=100
 }
 
 encounter-table "East Hills" {
-    group "Thornback Wasp" count=2 weight=60
-    group "Hill Wolf" count=2 weight=40
+    group "Thornback Wasp" count=1 weight=60
+    group "Hill Wolf" count=1 weight=40
 }
 
 encounter-table "Town Watch Beat" {
-    group "Ruin Kobold Sentry" count=1 weight=50
-    group "Ruin Kobold Sentry" count=2 weight=35
-    group "Ruin Kobold Sentry" count=3 weight=15
+    group "Ruin Kobold Sentry" count=1 weight=85
+    group "Ruin Kobold Sentry" count=2 weight=15
 }
 
 encounter-table "Kobold Warrens" {
-    group "Ruin Kobold Guard" count=1 weight=50
-    group "Ruin Kobold Guard" count=2 weight=35
-    group "Ruin Kobold Guard" count=3 weight=15
+    group "Ruin Kobold Guard" count=1 weight=85
+    group "Ruin Kobold Guard" count=2 weight=15
 }
 
 encounter-table "Sunken Spider Den" {
-    group "Ruin Kobold Trooper" count=1 weight=50
-    group "Ruin Kobold Trooper" count=2 weight=35
-    group "Ruin Kobold Trooper" count=3 weight=15
+    group "Ruin Kobold Trooper" count=1 weight=85
+    group "Ruin Kobold Trooper" count=2 weight=15
 }
 
 encounter-table "Burrow Depths" {
-    group "Ruin Kobold Vanguard" count=1 weight=50
-    group "Ruin Kobold Vanguard" count=2 weight=35
-    group "Ruin Kobold Vanguard" count=3 weight=15
+    group "Ruin Kobold Vanguard" count=1 weight=85
+    group "Ruin Kobold Vanguard" count=2 weight=15
 }
