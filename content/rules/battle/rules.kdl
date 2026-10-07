@@ -119,6 +119,9 @@ rules {
     tempo-underdog-deed-share 1500
     tempo-favourite-deed-share 750
     tempo-witness-watch 15
+    tempo-company-deed-share 100
+    tempo-company-deed-cap 300
+    tempo-company-momentum 3
     tempo-first-quickness 100
     tempo-first-weight 1000
     tempo-surprise-knowledge-share 500

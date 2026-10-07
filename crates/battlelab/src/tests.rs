@@ -1298,6 +1298,212 @@ fn tempo_first_blood_happens_once_and_witnesses_gain_morale_with_a_cause() {
     assert!(outcome.log.events.iter().any(|e|matches!(e.kind,EventKind::TideChanged {by:Some(_),..})));
 }
 
+/// Hold companions' action clocks while a real attack creates the first witnessed deed.
+/// This keeps party support observable before it can alter subsequent choices.
+fn company_first_blood(pack: &a2_battle::BattlePack, companions: usize, reverse: bool, alter: impl FnOnce(&mut a2_battle::state::State)) -> a2_battle::state::State {
+    use a2_battle::{ActorId, Battle, Decider, SideId, Step};
+    let lab=lab();let scenario=lab.scenario("tempo-prepared").unwrap();
+    let mut setup=scenario.instantiate(pack,1,&scenario.cells()[0]).setup;
+    setup.opening=None;setup.script.clear();setup.limits.max_ticks=5000;
+    let mut doer=setup.combatants[0].clone();doer.leader=false;doer.placement.band=0;
+    let mut foe=setup.combatants[2].clone();foe.id=ActorId(1);foe.placement.band=0;
+    setup.combatants=vec![doer.clone(),foe];
+    for next in 0..companions {
+        let mut companion=doer.clone();companion.id=ActorId(u16::try_from(next+2).unwrap());
+        setup.combatants.push(companion);
+    }
+    if reverse {for actor in &mut setup.combatants {actor.side=SideId(1-actor.side.0);}}
+    let battle=Battle::new(pack,&setup,Recorder::Full);let mut state=battle.state().clone();
+    state.tempo.surprised.clear();state.tempo.tide=0;
+    let morale=pack.core.morale.unwrap();let momentum=pack.core.momentum.unwrap();
+    for (index,actor) in state.actors.iter_mut().enumerate() {
+        actor.gauges[morale.index()].max=1000;actor.gauges[morale.index()].cur=500;
+        actor.gauges[momentum.index()].cur=0;
+        actor.stats[pack.core.perception.unwrap().index()]=pack.rules.tempo_witness_watch+100;
+        if index!=0 {for clock in &mut actor.clocks {clock.generation+=1;}}
+    }
+    alter(&mut state);
+    let mut battle=Battle::restore(pack,&postcard::to_allocvec(&state).unwrap());
+    let mut doctrine=a2_battle::Doctrine::new(pack);
+    for _ in 0..1000 {
+        let step=battle.advance();
+        if battle.log().events.iter().any(|event|matches!(event.kind,a2_battle::EventKind::Deed {kind:a2_battle::tempo::Deed::FirstBlood,..})) {return battle.state().clone();}
+        match step {Step::Need(request)=>battle.submit(request.actor,doctrine.choose(&request.view)).unwrap(),Step::Done(_)=>panic!("the controlled attack must draw blood")}
+    }
+    panic!("the controlled attack must resolve");
+}
+
+fn company_rules() -> a2_battle::BattlePack {
+    let mut pack=lab().pack;
+    pack.rules.tempo_first_blood=20;pack.rules.tempo_first_blood_personal_share=1000;
+    pack.rules.tempo_company_deed_share=100;pack.rules.tempo_company_deed_cap=300;pack.rules.tempo_company_momentum=3;
+    pack
+}
+
+fn company_deed(state: &a2_battle::state::State) -> a2_battle::EventId {
+    let event=state.log.events.iter().find(|event|matches!(event.kind,a2_battle::EventKind::Deed {kind:a2_battle::tempo::Deed::FirstBlood,..})).unwrap();
+    assert!(matches!(event.kind,a2_battle::EventKind::Deed {actor:a2_battle::ActorId(0),target:a2_battle::ActorId(1),..}));
+    event.id
+}
+
+fn company_gauge(state: &a2_battle::state::State, actor: a2_battle::ActorId, gauge: a2_battle::GaugeId, deed: a2_battle::EventId) -> Option<i32> {
+    state.log.events.iter().find_map(|event|match event.kind {a2_battle::EventKind::GaugeChanged {actor:who,gauge:changed,from,to} if who==actor&&changed==gauge&&event.cause==Some(deed)=>Some(to-from),_=>None})
+}
+
+#[test]
+fn tempo_company_success_scales_friendly_morale_caps_and_shares_momentum_with_a_cause() {
+    use a2_battle::{ActorId,Detail};
+    let pack=company_rules();let morale=pack.core.morale.unwrap();let momentum=pack.core.momentum.unwrap();
+    for reverse in [false,true] {
+        for companions in [0,1,2,4,6] {
+            let state=company_first_blood(&pack,companions,reverse, |_|{});let deed=company_deed(&state);
+            let doer_scale=1000+100*i32::try_from(companions.min(3)).unwrap();
+            assert_eq!(company_gauge(&state,ActorId(0),morale,deed),Some(a2_battle::num::pm(20,doer_scale)));
+            assert_eq!(company_gauge(&state,ActorId(0),momentum,deed),None,"personal momentum keeps its existing attack cause");
+            assert_eq!(company_gauge(&state,ActorId(1),momentum,deed),None,"enemies receive no shared momentum");
+            for next in 0..companions {
+                let actor=ActorId(u16::try_from(next+2).unwrap());let company_scale=1000+100*i32::try_from(companions.min(3)).unwrap();
+                assert_eq!(company_gauge(&state,actor,morale,deed),Some(a2_battle::num::pm(20,company_scale)));
+                assert_eq!(company_gauge(&state,actor,momentum,deed),Some(3));
+                assert!(state.trace.records.iter().any(|record|matches!(record.detail,Detail::Nerve {actor:who,company_scale:scale,delta,..} if who==actor&&scale==company_scale&&delta==a2_battle::num::pm(20,company_scale))));
+            }
+        }
+    }
+}
+
+#[test]
+fn tempo_company_ineligible_companions_do_not_count_or_receive_shared_momentum() {
+    use a2_battle::{ActorId,LifeState};
+    let pack=company_rules();let morale=pack.core.morale.unwrap();let momentum=pack.core.momentum.unwrap();
+    for exclusion in ["downed","dead","fled","surprised","low perception","facing away"] {
+        let state=company_first_blood(&pack,2,false,|state| {
+            let actor=&mut state.actors[3];
+            match exclusion {
+                "downed"=>actor.life=LifeState::Downed,
+                "dead"=>actor.life=LifeState::Dead,
+                "fled"=>actor.life=LifeState::Fled,
+                "surprised"=>state.tempo.surprised.push((ActorId(3),5000)),
+                "low perception"=>actor.stats[pack.core.perception.unwrap().index()]=pack.rules.tempo_witness_watch-1,
+                "facing away"=>{actor.band=1;actor.engaged=vec![2];state.actors[2].band=2;},
+                _=>unreachable!(),
+            }
+        });let deed=company_deed(&state);
+        assert_eq!(company_gauge(&state,ActorId(0),morale,deed),Some(22),"{exclusion}");
+        assert_eq!(company_gauge(&state,ActorId(2),momentum,deed),Some(3),"{exclusion}");
+        assert_eq!(company_gauge(&state,ActorId(3),momentum,deed),None,"{exclusion}");
+    }
+}
+
+#[test]
+fn tempo_company_zero_rules_preserve_gains_and_support_does_not_change_first_attack() {
+    use a2_battle::{ActorId,Detail,EventKind};
+    let pack=company_rules();let supported=company_first_blood(&pack,4,false, |_|{});
+    let mut zero=pack.clone();zero.rules.tempo_company_deed_share=0;zero.rules.tempo_company_deed_cap=0;zero.rules.tempo_company_momentum=0;
+    let baseline=company_first_blood(&zero,4,false, |_|{});let deed=company_deed(&baseline);
+    for actor in [ActorId(0),ActorId(2),ActorId(3),ActorId(4),ActorId(5)] {
+        assert_eq!(company_gauge(&baseline,actor,zero.core.morale.unwrap(),deed),Some(20));
+        assert_eq!(company_gauge(&baseline,actor,zero.core.momentum.unwrap(),deed),None);
+    }
+    assert!(baseline.trace.records.iter().filter_map(|record|match record.detail {Detail::Nerve {company_scale,..}=>Some(company_scale),_=>None}).all(|scale|scale==1000));
+    let attacks=|state:&a2_battle::state::State|state.log.events.iter().filter_map(|event|match event.kind {EventKind::AttackResolved {attacker,target,margin,degree,..}=>Some((attacker,target,margin,degree)),_=>None}).collect::<Vec<_>>();
+    assert_eq!(attacks(&supported),attacks(&baseline));
+    let tide=|state:&a2_battle::state::State|state.log.events.iter().filter_map(|event|match event.kind {EventKind::TideChanged {from,to,..}=>Some((from,to)),_=>None}).collect::<Vec<_>>();
+    assert_eq!(tide(&supported),tide(&baseline));
+}
+
+/// Queue ordinary authored scripts against a snapshot whose first attack supplied attribution.
+fn company_scripts(pack: &a2_battle::BattlePack, mut state: a2_battle::state::State, actions: Vec<a2_battle::ScriptAction>) -> a2_battle::state::State {
+    use a2_battle::state::{Occ,OccPhase,What};
+    state.pending=None;state.queue.clear();
+    for (next,action) in actions.into_iter().enumerate() {
+        let tick=state.now+u32::try_from(next+1).unwrap();let step=u16::try_from(state.script.len()).unwrap();
+        state.script.push((a2_battle::ScriptStep {when:a2_battle::ScriptWhen::At(tick),action},false));
+        state.queue.push(std::cmp::Reverse(Occ {tick,phase:OccPhase::Script,source:0,seq:state.seq,what:What::Script(step)}));state.seq+=1;
+    }
+    let mut battle=a2_battle::Battle::restore(pack,&postcard::to_allocvec(&state).unwrap());
+    assert!(matches!(battle.advance(),a2_battle::Step::Done(_)),"scripts need no controller choices");
+    battle.state().clone()
+}
+
+#[test]
+fn tempo_company_one_fall_pays_once_and_an_inactive_doer_adds_no_support() {
+    use a2_battle::{ActorId,Detail,EventKind,LifeState,ScriptAction};use a2_battle::pack::{Effect,Who};use a2_battle::expr::Quantity;
+    let mut pack=company_rules();let scenario=lab().scenario("tempo-prepared").unwrap().clone();
+    let foe=scenario.instantiate(&pack,1,&scenario.cells()[0]).setup.combatants[2].species;
+    pack.species[foe.index()].downed=true;
+    for inactive in [false,true] {
+        let mut state=company_first_blood(&pack,2,false, |_|{});
+        // Another foe keeps both sides in the fight while the first is downed and then dies.
+        let mut survivor=state.actors[1].clone();survivor.id=ActorId(4);state.actors.push(survivor);
+        if inactive {state.actors[0].life=LifeState::Downed;state.actors[0].stable=true;}
+        let outcome=company_scripts(&pack,state,vec![
+            ScriptAction::Effect(ActorId(1),Effect::Gauge {gauge:pack.core.vitality,amount:Quantity::Const(-10000),share:false,who:Who::Target}),
+            ScriptAction::Effect(ActorId(1),Effect::Gauge {gauge:pack.core.blood.unwrap(),amount:Quantity::Const(-10000),share:false,who:Who::Target}),
+        ]);
+        assert!(outcome.log.events.iter().any(|event|matches!(event.kind,EventKind::Downed {actor:ActorId(1),by:Some(ActorId(0))})));
+        assert!(outcome.log.events.iter().any(|event|matches!(event.kind,EventKind::Died {actor:ActorId(1),by:Some(ActorId(0))})));
+        let falls:Vec<_>=outcome.log.events.iter().filter(|event|matches!(event.kind,EventKind::Deed {target:ActorId(1),kind:a2_battle::tempo::Deed::FoeFelled,..})).collect();
+        assert_eq!(falls.len(),1,"downing and death share one fall");let deed=falls[0].id;
+        for actor in [ActorId(2),ActorId(3)] {
+            assert_eq!(company_gauge(&outcome,actor,pack.core.momentum.unwrap(),deed),if inactive {None} else {Some(3)});
+            assert!(outcome.trace.records.iter().any(|record|matches!(record.detail,Detail::Nerve {actor:who,company_scale,..} if who==actor&&company_scale==if inactive {1000} else {1200})));
+        }
+    }
+}
+
+#[test]
+fn tempo_company_a_surprised_doer_adds_no_support() {
+    use a2_battle::{ActorId,Detail};
+    let pack=company_rules();let state=company_first_blood(&pack,2,false,|state|state.tempo.surprised.push((ActorId(0),5000)));let deed=company_deed(&state);
+    for actor in [ActorId(0),ActorId(2),ActorId(3)] {
+        assert_eq!(company_gauge(&state,actor,pack.core.morale.unwrap(),deed),Some(20));
+        assert_eq!(company_gauge(&state,actor,pack.core.momentum.unwrap(),deed),None);
+    }
+    assert!(state.trace.records.iter().filter_map(|record|match record.detail {Detail::Nerve {company_scale,..}=>Some(company_scale),_=>None}).all(|scale|scale==1000));
+}
+
+#[test]
+fn tempo_company_voices_rescues_abandonment_and_phase_expectations_gain_no_support() {
+    use a2_battle::{ActorId,Battle,EventKind,LifeState,ScriptAction,Step};use a2_battle::pack::{Effect,Leave};use a2_battle::tempo::Deed;
+    let pack=company_rules();let morale=pack.core.morale.unwrap();let momentum=pack.core.momentum.unwrap();let lab=lab();
+    for (name,wanted) in [("rally",Deed::Rallied),("stabilize",Deed::Rescued)] {
+        let mut state=company_first_blood(&pack,2,false, |_|{});
+        if wanted==Deed::Rescued {state.actors[2].life=LifeState::Downed;state.actors[2].gauges[pack.core.vitality.index()].cur=0;}
+        let mut battle=Battle::restore(&pack,&postcard::to_allocvec(&state).unwrap());
+        let Step::Need(request)=battle.advance() else {panic!("the doer can help a companion");};assert_eq!(request.actor,ActorId(0));
+        let ability=ability(&lab,name);assert!(request.view.legal.iter().any(|choice|choice.ability==ability&&choice.target==Some(ActorId(2))));
+        battle.submit(ActorId(0),a2_battle::ActionIntent {ability,targets:a2_battle::TargetSpec::Actors(vec![ActorId(2)]),aim:None,stance:None}).unwrap();
+        let _=battle.advance();
+        let deed=battle.log().events.iter().find(|event|matches!(event.kind,EventKind::Deed {kind,..} if kind==wanted)).expect("the action produces its existing deed").id;
+        let state=battle.state();
+        assert!(!state.log.events.iter().any(|event|matches!(event.kind,EventKind::GaugeChanged {gauge,..} if gauge==momentum)&&event.cause==Some(deed)));
+        if wanted==Deed::Rallied {assert!(state.log.events.iter().any(|event|matches!(event.kind,EventKind::GaugeChanged {actor:ActorId(2),gauge,from,to} if gauge==morale&&to-from==22)),"the authored rally amount stays exact");}
+        else {assert!(state.trace.records.iter().any(|record|matches!(record.detail,a2_battle::Detail::Nerve {deed:Deed::Rescued,company_scale:1000,..})));}
+    }
+    let mut state=company_first_blood(&pack,2,false, |_|{});state.actors[2].life=LifeState::Downed;
+    let abandoned=company_scripts(&pack,state,vec![ScriptAction::Effect(ActorId(0),Effect::Leave(Leave::Flee))]);
+    let deed=abandoned.log.events.iter().find(|event|matches!(event.kind,EventKind::Deed {kind:Deed::Abandoned,..})).unwrap().id;
+    assert_eq!(company_gauge(&abandoned,ActorId(3),momentum,deed),None);
+    assert!(abandoned.trace.records.iter().any(|record|matches!(record.detail,a2_battle::Detail::Nerve {deed:Deed::Abandoned,company_scale:1000,..})));
+    let mut state=company_first_blood(&pack,2,false, |_|{});let doctrine=a2_battle::DoctrineId(pack.doctrines.iter().position(|def|def.name=="lord-nodachi").unwrap() as u16);
+    let signature=pack.doctrines[doctrine.index()].rules.iter().find_map(|rule|match rule.ability {a2_battle::pack::AbilityRef::Id(id)=>Some(id),a2_battle::pack::AbilityRef::Tag(tag)=>pack.abilities.iter().position(|ability|ability.tags.contains(&tag)).map(|id|a2_battle::AbilityId(id as u16))}).unwrap();
+    state.actors[0].facts.push(a2_battle::KnowledgeFact {key:pack.core.signature.unwrap(),subject:a2_battle::Subject::Ability(signature),value:1,confidence:255,provenance:a2_battle::Provenance::Briefed,last_confirmed:0});
+    let phases=company_scripts(&pack,state,vec![ScriptAction::Doctrine(ActorId(1),doctrine)]);
+    let deeds:Vec<_>=phases.log.events.iter().filter(|event|matches!(event.kind,EventKind::Deed {kind:Deed::ExpectedPhase|Deed::UnknownPhase,..})).collect();assert!(deeds.iter().any(|event|matches!(event.kind,EventKind::Deed {kind:Deed::ExpectedPhase,..})));assert!(deeds.iter().any(|event|matches!(event.kind,EventKind::Deed {kind:Deed::UnknownPhase,..})));
+    for deed in deeds {assert!(!phases.log.events.iter().any(|event|matches!(event.kind,EventKind::GaugeChanged {gauge,..} if gauge==momentum)&&event.cause==Some(deed.id)));}
+}
+
+#[test]
+fn tempo_company_snapshot_resume_and_recorder_preserve_state() {
+    use a2_battle::Battle;
+    let pack=company_rules();let state=company_first_blood(&pack,3,false, |_|{});let bytes=postcard::to_allocvec(&state).unwrap();
+    let mut continued=Battle::restore(&pack,&bytes);let resumed=Battle::restore(&pack,&continued.snapshot());
+    let expected=continued.run(&mut a2_battle::Doctrine::new(&pack));let mut resumed=resumed;let actual=resumed.run(&mut a2_battle::Doctrine::new(&pack));
+    assert_eq!(expected.state_digest,actual.state_digest);assert_eq!(expected.log,actual.log);assert_eq!(expected.trace,actual.trace);
+    let mut silent=state;silent.recorder=Recorder::Off;let mut battle=Battle::restore(&pack,&postcard::to_allocvec(&silent).unwrap());let silent=battle.run(&mut a2_battle::Doctrine::new(&pack));
+    assert_eq!(expected.state_digest,silent.state_digest);assert_eq!(expected.social,silent.social);assert_eq!(expected.carryover,silent.carryover);
+}
+
 #[test]
 fn tempo_rules_and_facts_do_not_depend_on_the_recorder() {
     let lab=lab();let scenario=lab.scenario("tempo-prepared").unwrap();let cell=&scenario.cells()[0];

@@ -214,7 +214,7 @@ A player keeps domain state in its owner modules: `life::leisure::Nerve`,
 `fighting::FightingCarry` and `social::Standing`. The world keeps the full
 commitment and message histories in `social::CommitmentHistory`; people hold
 bounded references into them. All values and collection orders are preserved.
-The grouping used snapshot format 37; Whimsy extended it to format 38 with personal journals and world first discoveries. Format 39 owns a decision receipt inside its active plan and removes the separate decision-event vector. `SAVE_FORMAT` 40 adds a person's exact bad-night recovery expiry, distinct from their longer poor-sleep course. Earlier snapshots are rejected rather than migrated.
+The grouping used snapshot format 37; Whimsy extended it to format 38 with personal journals and world first discoveries. Format 39 owns a decision receipt inside its active plan and removes the separate decision-event vector. `SAVE_FORMAT` 40 adds a person's exact bad-night recovery expiry, distinct from their longer poor-sleep course. Format 41 guards pending battles whose full morale trace also records the company multiplier. Company support adds no persistent per-agent state; each retained full morale breakdown gains one integer. Earlier snapshots are rejected rather than migrated.
 
 ```rust
 pub struct Player {

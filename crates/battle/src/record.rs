@@ -180,7 +180,7 @@ pub enum StatPart {
 /// Calculation breakdowns. Each is attached to the event it explains.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum Detail {
-    Nerve { actor: ActorId, deed:crate::tempo::Deed, weight:i32, run_scale:i32, leader_scale:i32, feeling_scale:i32, delta:i32 },
+    Nerve { actor: ActorId, deed:crate::tempo::Deed, weight:i32, run_scale:i32, leader_scale:i32, feeling_scale:i32, company_scale:i32, delta:i32 },
     /// A stat value and what made it.
     Stat { actor: ActorId, stat: StatId, value: i32, parts: Vec<StatPart> },
     /// The margin ladder: scores, the named perturbation and the bands it fell between.

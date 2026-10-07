@@ -208,6 +208,11 @@ impl Battle<'_> {
         let scale=if against<0 {r.tempo_underdog_deed_share} else if against>0 {r.tempo_favourite_deed_share} else {1000};
         let base_weight=weight;
         let weight=pm(weight,scale);
+        let successful=matches!(kind,Deed::FirstBlood|Deed::TellingBlow|Deed::FoeFelled|Deed::PartBroken|Deed::TurnedAside|Deed::Interrupted)
+            &&self.st.actors[actor].life==LifeState::Active&&!self.surprised(actor);
+        // The doer sees their own deed without a perception test. Only companions
+        // who actually witnessed it can add support, and aftermath adds none.
+        let company=if successful {1+witnesses.iter().filter(|&&who|self.st.actors[who].side==side).count()} else {0};
         for who in 0..self.st.actors.len() {
             if who!=actor&&!witnesses.contains(&who) {continue;}
             if who==actor&&!self_lift {continue;}
@@ -219,13 +224,20 @@ impl Battle<'_> {
             if adverse&&!friendly {continue;}
             let leader_scale=if friendly&&self.st.actors[actor].leader {r.tempo_leader_deed_share} else if !friendly&&kind==Deed::FoeFelled&&(self.st.actors[victim].leader||self.pack.species[self.st.actors[victim].species.index()].nerve==NerveProfile::Sentinel) {r.tempo_fallen_leader_share} else {1000};
             let feeling_scale=if kind==Deed::FirstBlood&&(who==actor||who==victim) {r.tempo_first_blood_personal_share} else {1000};
-            let delta=pm(pm(weight,leader_scale),feeling_scale)*if friendly&&!adverse {1} else {-1};
+            let company_scale=if friendly&&successful {
+                let extra=(i64::try_from(company-1).expect("company fits")*i64::from(r.tempo_company_deed_share)).min(i64::from(r.tempo_company_deed_cap));
+                1000+i32::try_from(extra).expect("company share is bounded")
+            } else {1000};
+            let delta=pm(pm(pm(weight,leader_scale),feeling_scale),company_scale)*if friendly&&!adverse {1} else {-1};
             if let Some(gauge)=self.pack.core.morale {
                 let entry=EventId(self.st.next_event);
                 let lift=self.change_gauge(who,gauge,delta,deed,true);
-                if lift!=0 {self.detail(entry,crate::record::Detail::Nerve {actor:self.st.actors[who].id,deed:kind,weight:base_weight,run_scale:scale,leader_scale,feeling_scale,delta:lift});}
+                if lift!=0 {self.detail(entry,crate::record::Detail::Nerve {actor:self.st.actors[who].id,deed:kind,weight:base_weight,run_scale:scale,leader_scale,feeling_scale,company_scale,delta:lift});}
                 if friendly {self.note_lift(lift,doer,self.st.actors[who].id,deed);}
                 self.nerve_rung(who,deed);
+            }
+            if successful&&friendly&&who!=actor&&let Some(momentum)=self.pack.core.momentum {
+                self.change_gauge(who,momentum,r.tempo_company_momentum,deed,true);
             }
         }
         if shared&&sign!=0 {self.move_tide(pm(r.tempo_tide_step,scale)*sign,doer,deed);}

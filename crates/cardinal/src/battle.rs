@@ -838,7 +838,7 @@ fn stat_order(stats: &[StatDef], nodes: &[SourceNode]) -> Result<Vec<StatId>> {
 fn rules(at: At<'_>) -> Result<Rules> {
     at.allow(&[], &["upkeep-ticks", "rate-band", "recovery-floor", "margin-spread", "graze-band", "crit-margin", "graze-damage", "crit-coverage", "open-crit-shift", "evasion-startup", "evasion-recovery",
         "aim-focus", "aim-penalty", "capacity-wounded", "capacity-crippled", "debt-ticks", "health-bands", "poise-reset", "downed-upkeeps", "read-thresholds", "flee-edge", "known-confidence",
-        "tempo-heartened-retreat-share", "tempo-first-ticks", "tempo-experience-delay", "tempo-open-distance", "tempo-wooded-distance", "tempo-close-distance", "tempo-tide-pressing", "tempo-tide-surging", "tempo-fallen-leader-share", "tempo-fatigue-watch", "tempo-stress-watch", "tempo-surprise-stress", "tempo-heartened-stress", "tempo-winded-share", "tempo-hunting-watch", "tempo-arrayed-watch", "tempo-occupied-watch", "tempo-roused-watch", "tempo-waiting-stealth", "tempo-party-noise", "tempo-ground-obscurity", "tempo-soft-toll", "tempo-broken-flee", "tempo-high-guard", "tempo-notice-drop", "tempo-notice-ambush", "tempo-notice-blunder", "tempo-notice-spread", "tempo-surprise-ticks", "tempo-surprise-morale", "tempo-first-blood-personal-share", "tempo-first-blood", "tempo-telling-deed", "tempo-fell-deed", "tempo-part-deed", "tempo-guard-deed", "tempo-rescue-deed", "tempo-telling-share", "tempo-tide-step", "tempo-tide-bound", "tempo-tide-settle", "tempo-tide-drift", "tempo-heartened-share", "tempo-exultant-share", "tempo-second-wind-share", "tempo-cornered-share", "tempo-leader-deed-share", "tempo-underdog-deed-share", "tempo-favourite-deed-share", "tempo-witness-watch", "tempo-first-quickness", "tempo-first-weight", "tempo-surprise-knowledge-share", "opening-ticks", "morale-ally-fell", "morale-leader-fell", "morale-ally-fled", "morale-hurt", "momentum-gain", "momentum-loss", "rage-hurt", "rage-ally-fell", "stress-hurt", "stress-ally-fell", "precise-depth",
+        "tempo-heartened-retreat-share", "tempo-first-ticks", "tempo-experience-delay", "tempo-open-distance", "tempo-wooded-distance", "tempo-close-distance", "tempo-tide-pressing", "tempo-tide-surging", "tempo-fallen-leader-share", "tempo-fatigue-watch", "tempo-stress-watch", "tempo-surprise-stress", "tempo-heartened-stress", "tempo-winded-share", "tempo-hunting-watch", "tempo-arrayed-watch", "tempo-occupied-watch", "tempo-roused-watch", "tempo-waiting-stealth", "tempo-party-noise", "tempo-ground-obscurity", "tempo-soft-toll", "tempo-broken-flee", "tempo-high-guard", "tempo-notice-drop", "tempo-notice-ambush", "tempo-notice-blunder", "tempo-notice-spread", "tempo-surprise-ticks", "tempo-surprise-morale", "tempo-first-blood-personal-share", "tempo-first-blood", "tempo-telling-deed", "tempo-fell-deed", "tempo-part-deed", "tempo-guard-deed", "tempo-rescue-deed", "tempo-telling-share", "tempo-tide-step", "tempo-tide-bound", "tempo-tide-settle", "tempo-tide-drift", "tempo-heartened-share", "tempo-exultant-share", "tempo-second-wind-share", "tempo-cornered-share", "tempo-leader-deed-share", "tempo-underdog-deed-share", "tempo-favourite-deed-share", "tempo-witness-watch", "tempo-company-deed-share", "tempo-company-deed-cap", "tempo-company-momentum", "tempo-first-quickness", "tempo-first-weight", "tempo-surprise-knowledge-share", "opening-ticks", "morale-ally-fell", "morale-leader-fell", "morale-ally-fled", "morale-hurt", "momentum-gain", "momentum-loss", "rage-hurt", "rage-ally-fell", "stress-hurt", "stress-ally-fell", "precise-depth",
         "signature-gain", "signature-read", "unread-eta", "collision-poise", "threat-step", "threshold-slack", "weapon-wear", "worn-power", "pattern-read", "pattern-cap", "pattern-habit", "read-evasion", "misread-evasion", "read-slack", "read-lead", "resist-share", "resist-gain", "tempo-credits"])?;
     let band = at.kid("rate-band")?.ok_or_else(|| at.error("missing field rate-band"))?;
     let rules = Rules {
@@ -903,6 +903,9 @@ fn rules(at: At<'_>) -> Result<Rules> {
         tempo_underdog_deed_share: at.field_int("tempo-underdog-deed-share", 0)?,
         tempo_favourite_deed_share: at.field_int("tempo-favourite-deed-share", 0)?,
         tempo_witness_watch: at.field_int("tempo-witness-watch", 0)?,
+        tempo_company_deed_share: at.field_int("tempo-company-deed-share", 0)?,
+        tempo_company_deed_cap: at.field_int("tempo-company-deed-cap", 0)?,
+        tempo_company_momentum: at.field_int("tempo-company-momentum", 0)?,
         tempo_first_quickness: at.field_int("tempo-first-quickness", 0)?,
         tempo_first_weight: at.field_int("tempo-first-weight", 0)?,
         tempo_surprise_knowledge_share: at.field_int("tempo-surprise-knowledge-share", 0)?,
@@ -914,6 +917,8 @@ fn rules(at: At<'_>) -> Result<Rules> {
     if rules.rate_min <= 0 || rules.rate_min > rules.rate_max { return Err(at.error("rate-band needs 0 < min <= max")); }
     if rules.recovery_floor == 0 { return Err(at.error("recovery-floor must be positive so time always advances")); }
     if rules.health_bands == 0 { return Err(at.error("health-bands must be positive")); }
+    if !(0..=1000).contains(&rules.tempo_company_deed_share)||!(0..=1000).contains(&rules.tempo_company_deed_cap) {return Err(at.error("company deed share and cap stay within 0..=1000"));}
+    if !(0..=rules.momentum_gain).contains(&rules.tempo_company_momentum) {return Err(at.error("company momentum stays within 0..=momentum-gain"));}
     if rules.tempo_tide_bound>0 {
         if !(0<rules.tempo_notice_drop&&rules.tempo_notice_drop<rules.tempo_notice_ambush&&rules.tempo_notice_spread>=0) {return Err(at.error("notice has positive ordered drop/ambush thresholds and a nonnegative spread"));}
         if !(0<rules.tempo_tide_pressing&&rules.tempo_tide_pressing<rules.tempo_tide_surging&&rules.tempo_tide_surging<=rules.tempo_tide_bound&&rules.tempo_tide_settle>=0) {return Err(at.error("tide bands are ordered within its bound, and settling is nonnegative"));}
@@ -1356,6 +1361,24 @@ mod tests {
         let scenarios = compile_scenarios(&root().join("tests/battle/scenarios"), &layered).unwrap();
         assert_eq!(ScenarioPack::from_bytes(&scenarios.to_bytes()).unwrap(), scenarios);
         assert_eq!(scenarios.battle, layered.fingerprint());
+    }
+
+    #[test]
+    fn company_rules_reject_negative_or_unbounded_support() {
+        for (index,from,to,message) in [
+            (0,"tempo-company-deed-share 100","tempo-company-deed-share -1","company deed share and cap"),
+            (1,"tempo-company-deed-share 100","tempo-company-deed-share 1001","company deed share and cap"),
+            (2,"tempo-company-deed-cap 300","tempo-company-deed-cap -1","company deed share and cap"),
+            (3,"tempo-company-deed-cap 300","tempo-company-deed-cap 1001","company deed share and cap"),
+            (4,"tempo-company-momentum 3","tempo-company-momentum -1","company momentum"),
+            (5,"tempo-company-momentum 3","tempo-company-momentum 13","company momentum"),
+        ] {
+            let fixture=Fixture::new(&format!("company-rules-{index}"));
+            let path=fixture.dir.join("rules/battle/rules.kdl");
+            let source=std::fs::read_to_string(&path).unwrap();assert!(source.contains(from));
+            std::fs::write(&path,source.replacen(from,to,1)).unwrap();
+            let error=fixture.error();assert!(error.contains(message),"{error}");assert!(error.contains("rules.kdl:"),"{error}");
+        }
     }
 
     /// A floor that is built is one somebody has finished: no two monsters are the same

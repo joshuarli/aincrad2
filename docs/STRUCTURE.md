@@ -159,11 +159,11 @@ Current versions:
 |---|---|---|
 | `PROTOCOL_VERSION` | 22 | `crates/protocol/src/lib.rs` |
 | `PACK_FORMAT` | 39 | `crates/content/src/lib.rs` |
-| `BATTLE_PACK_FORMAT` | 11 | `crates/battle/src/pack.rs` |
+| `BATTLE_PACK_FORMAT` | 12 | `crates/battle/src/pack.rs` |
 | `NARRATION_FORMAT` | 10 | `crates/battle-text/src/pack.rs` |
 | `STORY_FORMAT` | 1 | `crates/story/src/lib.rs` |
 | `SCENARIO_FORMAT` | 4 | `crates/battle/src/scenario.rs` |
-| `SAVE_FORMAT` | 40 | `crates/sim/src/world.rs` |
+| `SAVE_FORMAT` | 41 | `crates/sim/src/world.rs` |
 | `RUN_FORMAT` | 11 | `crates/worldlab/src/storage.rs` |
 
 Any other value is rejected with a clear error before decoding. Packs are rebuilt
@@ -184,6 +184,11 @@ weekly state and ledger samples, and a final checkpoint matching the saved world
 Protocol 22 exposes the owner's exact one-night `no_rest_until` expiry separately
 from the day-based poor-sleep course. Snapshot 40 saves that timer; previous
 snapshots are rejected.
+
+Battle pack 12 adds authored company morale and shared momentum rules. The full
+fight trace records each morale calculation's company multiplier. Snapshot 41
+guards pending battles carrying this changed trace representation. Earlier battle
+packs and snapshots must be rebuilt or rerun; protocol and run layouts are unchanged.
 
 Content IDs are dense indexes from deterministic source order for one pack, recorded
 in the lock files and regenerated on build ([content-cardinal.md](content-cardinal.md)).

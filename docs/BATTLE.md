@@ -343,6 +343,10 @@ Effect = Damage(packet) | Heal(vitality) | Treat(bleed|fracture|poison|...)
   need it. Persistent gauges (stress, fatigue) carry out of the fight.
 - **Momentum**: successful hits, parries and objective gains raise it; a miss, a hit
   taken or inactivity decay it; it feeds accuracy through a curve of modest size.
+  Active companions who witness a successful combat deed gain three momentum
+  (`tempo-company-momentum`), caused by that deed. The fighter who performed it
+  retains the ordinary personal gain. Rallying and phase expectations supply no
+  shared momentum.
 - **Rage**: builds when hurt or when an ally falls; a high threshold applies a
   berserk status (damage up, defense down, retreat suppressed per doctrine).
 - **Morale**: an individual gauge with broken, shaken, steady, heartened and
@@ -352,6 +356,11 @@ Effect = Damage(packet) | Heal(vitality) | Treat(bleed|fracture|poison|...)
   even in duels. Heartened fighters hold longer and recover one second wind;
   exultant fighters guard a stage worse. Cornered fighters retain shaken nerve.
   Species declare ordinary, undaunted, part-enraged or sentinel nerve.
+  Successful combat deeds gain 100 permille of friendly morale lift per other
+  active companion sharing the deed, capped at 300 extra permille
+  (`tempo-company-deed-share`, `tempo-company-deed-cap`). The doer and eligible
+  friendly witnesses count; downed, absent, surprised and unseen fighters do not.
+  Enemy morale loss and the tide use their existing weights.
 - **Stress** persists after the fight and shifts later behavior through five authored
   levels and keyed world break/hold tables. Tests currently occur when the fight
   returns to the world; mid-fight tests are planned in [STRESS.md](STRESS.md).
@@ -1844,4 +1853,3 @@ bridge {
     }
 }
 ```
-

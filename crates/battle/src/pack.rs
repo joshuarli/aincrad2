@@ -9,7 +9,7 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 11;
+pub const BATTLE_PACK_FORMAT: u32 = 12;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -236,6 +236,11 @@ pub struct Rules {
     pub tempo_underdog_deed_share: i32,
     pub tempo_favourite_deed_share: i32,
     pub tempo_witness_watch: i32,
+    /// Extra friendly nerve per eligible companion, capped in permille.
+    pub tempo_company_deed_share: i32,
+    pub tempo_company_deed_cap: i32,
+    /// Momentum shared with friendly witnesses of successful combat deeds.
+    pub tempo_company_momentum: i32,
     pub tempo_first_quickness: i32,
     pub tempo_first_weight: i32,
     pub tempo_surprise_knowledge_share: i32,

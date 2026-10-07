@@ -29,6 +29,16 @@ witnessed deeds, both upper morale rungs, tide, counterweights and species nerve
 The bridge records `turned-fight`, `heartened`, `lost-heart-first`, `fight-comeback`
 and `fight-rout`, and keeps the causal event for the fight panels.
 
+Company support was added on 2026-10-07: each other active companion sharing a
+successful combat deed adds 100 permille to the friendly morale multiplier,
+capped at 300 extra permille. The active, unsurprised doer and eligible friendly
+witnesses count. Witnesses also gain three momentum from the deed; the doer's
+personal momentum keeps its ordinary cause. Successful combat deeds are first
+blood, telling blows, foes felled, parts broken, blows turned aside and actions
+interrupted. Other sights and speech use their existing rules. This works for
+either side, with the existing perception and facing gates, and gives larger
+companies a basis for later guild coordination.
+
 Focused checks cover opening delays and recalled warning, blunders, first blood,
 witnesses, recorder independence, underdog scaling without attack bonuses, second
 wind, rounded cornered floors, known phases, overreach, private sheet values and
@@ -234,6 +244,9 @@ to the engine:
   witness is bound to (§5.3).
 - **Whether they saw it.** Perception as it stands; a fighter facing the other way,
   or downed, feels nothing.
+- **Who shares the success.** A friendly combat deed gains the capped company
+  multiplier above. Each eligible witness also gains the authored small share
+  of momentum. The same fall cannot pay again when downing is followed by death.
 
 So a huge hit landed lifts the party, and a huge hit taken shakes it, by one rule.
 

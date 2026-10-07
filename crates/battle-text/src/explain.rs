@@ -173,7 +173,7 @@ fn detail(source: Source<'_>, event: &Event, detail: &Detail) -> (&'static str, 
     let pack = source.pack;
     let evasion = || stat_word("evasion", pack.core.evasion);
     match detail {
-        Detail::Nerve {actor,deed,weight,run_scale,leader_scale,feeling_scale,delta} => ("nerve",marked!(name(source,*actor),format!(": {}, weight {weight};",deed_seen(*deed))+&format!(" run of play {run_scale}‰, leader {leader_scale}‰, personal stake {feeling_scale}‰ → {delta:+}"))),
+        Detail::Nerve {actor,deed,weight,run_scale,leader_scale,feeling_scale,company_scale,delta} => ("nerve",marked!(name(source,*actor),format!(": {}, weight {weight};",deed_seen(*deed))+&format!(" run of play {run_scale}‰, leader {leader_scale}‰, personal stake {feeling_scale}‰, company {company_scale}‰ → {delta:+}"))),
         Detail::Reading { watcher, shift } => ("reading", marked!(name(source, *watcher), if *shift > 0 { " had the blow timed: " } else { " had it timed for another moment: " }, evasion(), format!(" {shift:+}"))),
         Detail::Stat { actor, stat, value, parts } => ("stat", marked!(name(source, *actor), "'s ", Marked::mention(&pack.stats[stat.index()].name, Mention::Stat(*stat)), format!(" = {value} ("), stat_parts(source, *actor, parts), ")")),
         Detail::Margin { attack, defense, posture, aim, perturbation, stream, margin, graze_band, precise_at, helpless } => ("margin", marked!(
