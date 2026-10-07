@@ -4,7 +4,7 @@ use a2_base::fixed::mul_div;
 use a2_sim::World;
 use a2_sim::tuning_trace::TuningEvent;
 use serde_json::{json,Value};
-use std::collections::{BTreeMap,BTreeSet};
+use std::collections::{BTreeMap,BTreeSet,VecDeque};
 
 fn reading(section:&str,marker:&str,day:u32,numerator:Option<u64>,denominator:Option<u64>,reason:Option<&str>)->Value {
     let valid=reason.is_none()&&numerator.is_some()&&denominator.is_some_and(|count|count>0);
@@ -63,6 +63,35 @@ mod tests {
     fn marker_life_initial_nerve_state_is_required_for_duration_readings() {
         let world=World::new(crate::test_support::content(),&a2_battle::BattlePack::default(),1);let mut rows=Vec::new();
         nerve_history_rows(&world,&[],Some(0),7,&mut rows).unwrap();assert!(rows.is_empty());
+    }
+    fn fatal_carry_relief_fixture()->(World,World,Vec<TuningEvent>) {
+        let initial=World::new(crate::test_support::content(),&a2_battle::BattlePack::default(),1);let mut world=initial.clone();
+        let player=a2_base::ids::PlayerId(73);world.time=a2_base::SimTime(4680);world.players[player.index()].nerve.stress=84;
+        world.players[player.index()].life=a2_sim::state::Life::Dead {at:a2_base::SimTime(3400),event:a2_base::ids::EventId(156651)};
+        let source=world.content.stress_causes.iter().find(|cause|cause.name=="fade").unwrap().id;
+        world.chronicle.clear();
+        for (id,minute,name,value,second) in [(156646,3400,"nerve-strained",73,None),(212145,4680,"nerve-eased",84,Some(i32::from(source.0)))] {
+            let kind=world.content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id;
+            world.chronicle.push(a2_sim::ChronicleEvent {id:a2_base::ids::EventId(id),time:a2_base::SimTime(minute),kind,actors:vec![player],location:world.players[player.index()].body.location,reasons:Vec::new(),item:None,commitment:None,fact:None,value,second,expedition:None});
+        }
+        let events=vec![TuningEvent::NerveState {time:a2_base::SimTime(0),player,stress:0,band:0,actor_level:1,alive:true},
+            TuningEvent::NerveState {time:a2_base::SimTime(3400),player,stress:73,band:3,actor_level:1,alive:true},
+            TuningEvent::NerveState {time:a2_base::SimTime(3400),player,stress:94,band:4,actor_level:1,alive:false},
+            TuningEvent::NerveState {time:a2_base::SimTime(4680),player,stress:84,band:4,actor_level:1,alive:false}];
+        (initial,world,events)
+    }
+    #[test]
+    fn marker_life_relief_reconstructs_fatal_carry_and_excludes_corpse_fade() {
+        let (initial,world,events)=fatal_carry_relief_fixture();let observations=relief_observations(&world,&initial,&events).unwrap();
+        assert_eq!(observations.len(),1);assert_eq!(observations[0].amount,10);assert!(!observations[0].alive_before);
+        let mut rows=Vec::new();relief_rows(&world,Some(&initial),Some(&events),true,7,&mut rows).unwrap();
+        let relief=rows.iter().find(|row|row["marker"]==NERVE_ROWS[7]).unwrap();assert_eq!(relief["denominator"],0);assert!(relief["details"]["stress_lifted_by_source"]["fade"].is_null());
+    }
+    #[test]
+    fn marker_life_relief_rejects_a_missing_carry_observation() {
+        let (initial,world,mut events)=fatal_carry_relief_fixture();events.remove(2);
+        let error=relief_observations(&world,&initial,&events).err().expect("an unmatched receipt is invalid");
+        assert!(error.to_string().contains("event 212145"));
     }
     #[test]
     fn marker_life_empty_cohort_has_no_rate() {
@@ -132,7 +161,7 @@ pub(super) fn observe(context:&super::balance_markers::Context<'_>)->Result<Vec<
         for (section,names) in [(NERVE,NERVE_ROWS),(BODY,BODY_ROWS),(HOME,HOME_ROWS)] {
             for (index,name) in names.iter().enumerate() {rows.push(missing(section,name,day,gap_reason(section,index)));}
         }
-        if let Some(world)=context.day(day) {at_day(world,day,&mut rows);relief_rows(world,context.day(0),day,&mut rows)?;if let Some(events)=context.events {trace_rows(world,events,context.trace_from_minute,day,&mut rows)?;if context.passive_gate_records {nerve_history_rows(world,events,context.trace_from_minute,day,&mut rows)?;}}}
+        if let Some(world)=context.day(day) {at_day(world,day,&mut rows);relief_rows(world,context.day(0),context.events,context.passive_gate_records&&context.trace_from_minute==Some(0),day,&mut rows)?;if let Some(events)=context.events {trace_rows(world,events,context.trace_from_minute,day,&mut rows)?;if context.passive_gate_records {nerve_history_rows(world,events,context.trace_from_minute,day,&mut rows)?;}}}
         else {for row in rows.iter_mut().filter(|row|row["day"]==day) {row["reason"]=json!("no verified snapshot at the requested day");}}
         if let Some(world)=context.day(day) {for row in rows.iter_mut().filter(|row|row["day"]==day) {row["observed_minute"]=json!(world.time.0);row["substituted_final_state"]=json!(world.time.0<day*1440);}}
     }
@@ -174,25 +203,21 @@ fn trace_rows(world:&World,events:&[TuningEvent],from:Option<u32>,day:u32,rows:&
     Ok(())
 }
 
-fn relief_rows(world:&World,initial:Option<&World>,day:u32,rows:&mut Vec<Value>)->Result<()> {
+fn relief_rows(world:&World,initial:Option<&World>,events:Option<&[TuningEvent]>,complete:bool,day:u32,rows:&mut Vec<Value>)->Result<()> {
     let Some(initial)=initial else {return Ok(());};
     if world.content.nerve.levels.len()!=5 {return Ok(());}
-    let mut stress:Vec<_>=initial.players.iter().map(|person|i32::from(person.nerve.stress)).collect();
     let mut relief=BTreeMap::<String,u64>::new();let mut relieved=vec![Vec::new();world.players.len()];let mut reached=vec![None;world.players.len()];
     for event in world.chronicle.iter().filter(|event|event.time<=world.time) {
         let name=world.content.chronicle_kinds[event.kind.index()].name.as_str();
         if name=="level-reached"&&event.value==3 {if let Some(actor)=event.actors.first() {reached[actor.index()].get_or_insert(event.time.0);}}
-        if !matches!(name,"nerve-strained"|"nerve-eased") {continue;}
-        let actor=event.actors.first().ok_or("nerve stress receipt lacks actor")?;let before=stress[actor.index()];let after=event.value;
-        if !(0..=100).contains(&after) {return Err("nerve stress receipt is outside its scale".into());}
-        if name=="nerve-eased" {
-            let lifted=u64::try_from(before.checked_sub(after).ok_or("relief arithmetic overflow")?).map_err(|_|"nerve relief receipt increases stress")?;
-            if lifted>0 {
-                let source=event.second.and_then(|raw|usize::try_from(raw).ok()).and_then(|id|world.content.stress_causes.get(id)).map(|source|source.name.as_str()).unwrap_or("unattributed");
-                *relief.entry(source.to_owned()).or_default()+=lifted;relieved[actor.index()].push(event.time.0);
-            }
+        if name=="nerve-eased" {if let Some(actor)=event.actors.first() {relieved[actor.index()].push(event.time.0);}}
+    }
+    let observations=if complete {events.map(|events|relief_observations(world,initial,events)).transpose()?}else{None};
+    if let Some(observations)=&observations {
+        for observation in observations.iter().filter(|observation|observation.alive_before) {
+            let source=observation.source.map(|id|world.content.stress_causes[id].name.as_str()).unwrap_or("unattributed");
+            *relief.entry(source.to_owned()).or_default()+=u64::from(observation.amount);
         }
-        stress[actor.index()]=after;
     }
     let mut matured=0usize;let mut timely=0usize;let mut pending=0usize;
     for person in world.players.iter().filter(|person|person.is_alive()) {
@@ -202,6 +227,10 @@ fn relief_rows(world:&World,initial:Option<&World>,day:u32,rows:&mut Vec<Value>)
         }
     }
     let mut timely_row=share(NERVE,NERVE_ROWS[6],day,timely,matured);timely_row["details"]=json!({"cohort":"living people's first recorded shaken crossing with a complete one-day follow-up","pending_follow_up":pending});put(rows,NERVE,NERVE_ROWS[6],day,timely_row);
+    if observations.is_none() {
+        for index in [7,8] {put(rows,NERVE,NERVE_ROWS[index],day,missing(NERVE,NERVE_ROWS[index],day,"relief amounts require complete ordered nerve-state capture; stress receipts omit fatal combat carry changes"));}
+        return Ok(());
+    }
     let mut categories=BTreeMap::<&str,u64>::from([("bed and home",0),("bath",0),("drink",0),("company",0),("pastimes",0),("meals",0),("being inspired",0),("unclassified",0)]);
     for (source,amount) in &relief {
         let category=match source.as_str() {"home"|"rest"=>"bed and home","bath"=>"bath","drink"|"evening-drinking"=>"drink","confiding"|"wake"=>"company","meal"|"meal-out"|"cooking-at-home"|"eating-together"=>"meals","inspiration"=>"being inspired","fishing"|"nap-in-grass"|"sparring"|"dice"|"walk-to-view"|"reading"|"evening-in"|"tending-plot"|"market-browsing"=>"pastimes",_=>"unclassified"};
@@ -211,7 +240,7 @@ fn relief_rows(world:&World,initial:Option<&World>,day:u32,rows:&mut Vec<Value>)
     let amounts:Vec<_>=categories.iter().filter(|(name,_)|**name!="unclassified").map(|(_,amount)|*amount).collect();
     for (index,value) in [(7,amounts.iter().max().copied().unwrap_or(0)),(8,amounts.iter().min().copied().unwrap_or(0))] {
         let mut row=reading(NERVE,NERVE_ROWS[index],day,Some(value),Some(total),if unclassified>0 {Some("relief from fade, clear days, camp, remedies or unattributed sources has no authored category among the seven named groups")}else{None});
-        row["details"]=json!({"stress_lifted_by_source":relief,"stress_lifted_by_group":categories,"selection":if index==7 {"largest named group"}else{"smallest named group"}});put(rows,NERVE,NERVE_ROWS[index],day,row);
+        row["details"]=json!({"stress_lifted_by_source":relief,"stress_lifted_by_group":categories,"cohort":"relief applied while the actor was alive; corpse changes are validated and excluded","selection":if index==7 {"largest named group"}else{"smallest named group"}});put(rows,NERVE,NERVE_ROWS[index],day,row);
     }
     Ok(())
 }
@@ -265,4 +294,41 @@ fn nerve_history_rows(world:&World,events:&[TuningEvent],from:Option<u32>,day:u3
         row["details"]=json!({"recovery_episodes":cases.len(),"completed":cases.iter().filter(|(_,end,_)|end.is_some()).count(),"right_censored":cases.iter().filter(|(_,end,_)|end.is_none()).count(),"quantile_percent":percent,"unit":"days","cohort":"all recorded transitions into shaken or worse, until below strained; death censors recovery"});put(rows,NERVE,NERVE_ROWS[index],day,row);
     }
     Ok(())
+}
+
+struct ReliefObservation { amount:u16, source:Option<usize>, alive_before:bool }
+
+// Stress receipts contain the resulting value, not the previous one. Fatal combat
+// carry can change stress without such a receipt, so only ordered passive states
+// establish a relief delta. Match receipts to those decreases for exact attribution.
+fn relief_observations(world:&World,initial:&World,events:&[TuningEvent])->Result<Vec<ReliefObservation>> {
+    let mut receipts=BTreeMap::<(usize,u32,u16),VecDeque<&a2_sim::ChronicleEvent>>::new();
+    for event in named(world,"nerve-eased",world.time.0) {
+        let actor=event.actors.first().ok_or("nerve relief receipt lacks actor")?;
+        let after=u16::try_from(event.value)?;if after>100 {return Err("nerve relief receipt is outside its scale".into());}
+        receipts.entry((actor.index(),event.time.0,after)).or_default().push_back(event);
+    }
+    let mut previous=vec![None;world.players.len()];let mut observations=Vec::new();
+    for event in events {
+        let TuningEvent::NerveState {time,player,stress,alive,..}=event else {continue;};
+        if *time>world.time {continue;}
+        let slot=player.index();if slot>=previous.len()||slot>=initial.players.len() {return Err("nerve relief state refers to an absent player".into());}
+        if *stress>100 {return Err("nerve relief state is outside its scale".into());}
+        if let Some((at,before,was_alive))=previous[slot] {
+            if time.0<at {return Err("nerve relief states are not chronological".into());}
+            if *stress<before {
+                let receipt=receipts.get_mut(&(slot,time.0,*stress)).and_then(VecDeque::pop_front).ok_or_else(||format!("nerve stress decrease has no matching relief receipt: actor {}, minute {}, {} to {}",player.0,time.0,before,stress))?;
+                let source=receipt.second.map(usize::try_from).transpose()?;
+                if source.is_some_and(|source|source>=world.content.stress_causes.len()) {return Err("nerve relief names an absent source".into());}
+                observations.push(ReliefObservation {amount:before-*stress,source,alive_before:was_alive});
+            }
+        } else if time.0!=0||*stress!=initial.players[slot].nerve.stress||*alive!=initial.players[slot].is_alive() {
+            return Err(format!("initial nerve relief state does not match the verified initial snapshot: actor {}",player.0).into());
+        }
+        previous[slot]=Some((time.0,*stress,*alive));
+    }
+    if let Some(receipt)=receipts.values().find_map(|queue|queue.front()) {
+        return Err(format!("nerve relief receipt has no matching stress decrease: event {}, minute {}",receipt.id.0,receipt.time.0).into());
+    }
+    Ok(observations)
 }
