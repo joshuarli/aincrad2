@@ -28,13 +28,14 @@ pub(super) fn fighting(saved:&crate::storage::SavedRun,standings:&super::Standin
 pub(super) fn all_fields(saved:&crate::storage::SavedRun,standings:&super::Standings)->Vec<Field> {
     fighting(saved,standings).into_iter().chain(fields::board(&saved.world,&saved.content)).chain(nerve_fields(saved)).collect()
 }
-/// How a place compares with the previous tab: up, down, or newly in it.
-pub(super) fn moved(before:Option<usize>,now:usize)->String {
+/// How a place compares with the previous tab: up, down, or newly in it. Nothing for a place that held.
+pub(super) fn moved(before:Option<usize>,now:usize)->Option<minijinja::Value> {
+    let mark=|lean:&str,said:String,mark:String|Some(minijinja::context! {lean,said,mark});
     match before {
-        None=>"<span class=\"move\" data-valence=\"good\" title=\"Not in this field when the floor before fell\">new</span>".into(),
-        Some(before) if before>now=>format!("<span class=\"move\" data-valence=\"good\" title=\"Up from {before} when the floor before fell\">▲{}</span>",before-now),
-        Some(before) if before<now=>format!("<span class=\"move\" data-valence=\"bad\" title=\"Down from {before} when the floor before fell\">▼{}</span>",now-before),
-        Some(_)=>String::new(),
+        None=>mark("good","Not in this field when the floor before fell".into(),"new".into()),
+        Some(before) if before>now=>mark("good",format!("Up from {before} when the floor before fell"),format!("▲{}",before-now)),
+        Some(before) if before<now=>mark("bad",format!("Down from {before} when the floor before fell"),format!("▼{}",now-before)),
+        Some(_)=>None,
     }
 }
 fn nerve_fields(saved:&crate::storage::SavedRun)->Vec<Field> {

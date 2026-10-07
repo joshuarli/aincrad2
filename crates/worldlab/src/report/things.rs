@@ -6,6 +6,7 @@
 //! so theirs is the story of one making or one catch: who made it and from what, who it
 //! passed to, who had some and what it did for them, and what is left. What happened is
 //! `a2_analysis::things`'s to say; this only words it.
+use super::assets::html;
 use std::collections::BTreeSet;
 use std::fmt::Write;
 use a2_analysis::scales::numeral;
@@ -398,7 +399,7 @@ impl<'a> Ctx<'a> {
             facts=facts.add("A serving",format!("leaves whoever eats it {} at grade {} for {} minutes",self.mention(Term::Condition(fare.fed)),numeral(lot.grade),fed.lasts_minutes));
         }
         if !story.had.is_empty() {facts=facts.add("Had by",story.had.iter().map(|(who,qty)|format!("{} ×{qty}",self.who(*who))).collect::<Vec<_>>().join(" · "));}
-        let mut body=format!("<p class=\"lede\">{}.</p>{}<h3>Its story</h3><ol class=\"story\">",capital(&self.lot_summary(&story,true)),facts.html("wide"));
+        let mut body=format!("<p class=\"lede\">{}.</p>{}<h3>Its story</h3><ol class=\"story\">",capital(&self.lot_summary(&story,true)),facts.html(self.assets,"wide"));
         for step in &story.steps {body.push_str(&line(&format!("Day {}",step.time.day()),&self.lot_told(&story,step)));}
         body.push_str(&line(&format!("Day {}",world.time.day()),&self.lot_rests(&story)));
         body.push_str("</ol>");
@@ -435,7 +436,7 @@ impl<'a> Ctx<'a> {
         if !catches.is_empty() {facts=facts.add("Landed",counts(&catches));rows+=1;}
         if !carried.is_empty() {facts=facts.add("Carried",things(&carried));rows+=1;}
         if !holds.is_empty() {facts=facts.add("Holds",row(holds.iter().take(PER_ROW).map(|held|format!("{} ×{}",self.mention(Ref::Lot(held.lot)),held.qty)).collect(),holds.len()));rows+=1;}
-        if rows==0 {String::new()} else {format!("<h3>Things of note</h3>{}",facts.html("wide"))}
+        if rows==0 {String::new()} else {format!("<h3>Things of note</h3>{}",facts.html(self.assets,"wide"))}
     }
 }
 
@@ -458,10 +459,11 @@ pub(super) fn any(ctx:&Ctx,tells:impl Fn(SimTime)->bool)->bool {!with_a_history(
 pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String {
     let found=with_a_history(ctx,&tells);
     if found.is_empty() {return String::new();}
-    let mut out=format!("<section id=\"{anchor}\" class=\"works things\"><p class=\"label\">Beside the works</p><h2>{TITLE}</h2><p class=\"works-note\">The made, won and found things of this stretch that went on to have something happen to them: a change of hands, a tempering, a kept fight, someone's supper. Each opens its own story, in order.</p><ul class=\"worklist\">");
-    for (_,target,since,summary) in found.iter().take(IN_STRIP) {
-        write!(out,"<li><span class=\"day\">Day {}</span><span class=\"told\">{}: {summary}.</span></li>",since.day(),ctx.mention(*target)).expect("string write");
-    }
-    if found.len()>IN_STRIP {write!(out,"<li><span class=\"day\"></span><span class=\"told\">And {} more, each on the sheet of whoever made or carried it.</span></li>",found.len()-IN_STRIP).expect("string write");}
-    out.push_str("</ul></section>");out
+    let mut rows:Vec<_>=found.iter().take(IN_STRIP).map(|(_,target,since,summary)|minijinja::context! {when=>format!("Day {}",since.day()),told=>html(format!("{}: {summary}.",ctx.mention(*target))),lean=>"",opens=>""}).collect();
+    if found.len()>IN_STRIP {rows.push(minijinja::context! {when=>"",told=>format!("And {} more, each on the sheet of whoever made or carried it.",found.len()-IN_STRIP),lean=>"",opens=>""});}
+    ctx.assets.render("records.html",minijinja::context! {
+        anchor,class=>"works things",title=>TITLE,key=>"",
+        note=>html("The made, won and found things of this stretch that went on to have something happen to them: a change of hands, a tempering, a kept fight, someone's supper. Each opens its own story, in order."),
+        lists=>[minijinja::context! {title=>"",rows}],
+    })
 }

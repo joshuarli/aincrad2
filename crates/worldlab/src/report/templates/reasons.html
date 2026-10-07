@@ -1,0 +1,7 @@
+{# The reasons an event records: what its first actor was acting on when it happened. #}
+<h3>Reasons</h3>
+<ul class="believed">
+    {% for reason in reasons %}
+        <li>{% if reason.counted %}<span title="It counted {{ reason.counted }}">{{ reason.said }}</span>{% else %}{{ reason.said }}{% endif %}</li>
+    {% endfor %}
+</ul>

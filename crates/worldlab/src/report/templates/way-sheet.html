@@ -1,0 +1,13 @@
+{% from "ui.html" import facts, story %}
+{#
+  One person's history with a way of life they came by: what it is, how far it has gone
+  with them, and each thing that gave it, deepened it or took it away, in order.
+#}
+<p class="lede">{{ lede }}</p>
+{{ facts(facts_rows, "wide") }}
+{% if history %}
+    <h3>How it came about</h3>
+    {{ story(history) }}
+{% else %}
+    <p class="note">The chronicle holds no line of how this came about: it was held before the stretch this history keeps.</p>
+{% endif %}

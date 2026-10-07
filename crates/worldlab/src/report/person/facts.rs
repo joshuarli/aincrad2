@@ -5,23 +5,20 @@ use a2_sim::state::Life;
 use super::super::{grouped,codex::{Term,Word},sheets::{Ctx,Facts,Ref}};
 
 impl Ctx<'_> {
-    /// The top of a sheet: who this is in a line, then the few figures a reader looks for first.
-    pub(super) fn person_summary(&self,id:PlayerId)->String {
+    /// Who this is in a line, then the few figures a reader looks for first: where they
+    /// stand, what they hold, what the world makes of them and whom they are with.
+    pub(in super::super) fn person_figures(&self,id:PlayerId)->String {
         let saved=self.saved;let player=&saved.world.players[id.index()];
         let standing=self.standings.players[id.index()];
-        let known=a2_analysis::ties::acquaintances(&saved.world,id);
         let col=|amount:u32|format!("{} {}",grouped(u64::from(amount)),self.mention(Word::Col));
-        let name=history::player_name(&saved.world,&saved.content,id);
-        let read=|scale:ScaleName,value:i32|self.reading(self.scale(scale).read(value),&name);
         let mut facts=Facts::default().add(self.mention_as(Word::Rank,"Server rank"),format!("#{}",standing.rank)).add(self.mention_as(Word::Xp,"Total XP"),grouped(standing.xp));
         facts=match player.life {
-            // How the body and nerves stand is said of the living only, and in words: the figures are behind them.
-            Life::Alive=>facts.add("Wallet",col(player.wallet)).add("Location",self.mention(Ref::Location(player.body.location))).add("Knows",format!("{known} players"))
-                .add(self.mention_as(Word::Health,"Health"),read(ScaleName::HealthBetweenFights,i32::try_from(mul_div(i64::from(player.body.hp),1000,i64::from(player.body.hp_max.max(1)))).expect("a share fits")))
-                .add("Fatigue",read(ScaleName::Fatigue,i32::from(player.body.fatigue))).add("Stress",read(ScaleName::Stress,i32::from(player.nerve.stress))),
-            Life::Dead {..}=>facts.add("Held",col(player.wallet)).add("Knew",format!("{known} players")),
+            Life::Alive=>facts.add("Wallet",col(player.wallet)).add("Location",self.mention(Ref::Location(player.body.location))),
+            Life::Dead {..}=>facts.add("Held",col(player.wallet)),
         };
-        format!("<p class=\"lede\">{}</p>{}",self.prose(&self.life_line(player)),facts.html("summary"))
+        if let Some((fame,karma))=self.renown_figures(id) {facts=facts.add("Fame",fame).add(format!("Hidden {}",self.mention_as(Word::Karma,"karma")),karma);}
+        if let Some(member)=player.group {facts=facts.add("Band",self.mention(Ref::Group(member.group)));}
+        self.assets.render("figures.html",minijinja::context! {lede=>super::super::assets::html(self.prose(&self.life_line(player))),figures=>facts.rows()})
     }
 
     /// What takes a line to say of how they stand: a row each.
@@ -30,6 +27,14 @@ impl Ctx<'_> {
         let name=history::player_name(&saved.world,&saved.content,id);
         let read=|scale:ScaleName,value:i32,of:&str|self.reading(self.scale(scale).read(value),&format!("{name}{of}"));
         let mut held_facts=Facts::default();
+        // How the body and nerves stand is said of the living only, and in words: the figures are behind them.
+        let known=a2_analysis::ties::acquaintances(&saved.world,id);
+        if player.is_alive() {
+            let said=|scale:ScaleName,value:i32|self.reading(self.scale(scale).read(value),&name);
+            held_facts=held_facts.add(self.mention_as(Word::Health,"Health"),said(ScaleName::HealthBetweenFights,i32::try_from(mul_div(i64::from(player.body.hp),1000,i64::from(player.body.hp_max.max(1)))).expect("a share fits")))
+                .add("Fatigue",said(ScaleName::Fatigue,i32::from(player.body.fatigue))).add("Stress",said(ScaleName::Stress,i32::from(player.nerve.stress)));
+        }
+        held_facts=held_facts.add(if player.is_alive() {"Knows"} else {"Knew"},format!("{known} players"));
         let skills:Vec<String>=player.slots.iter().flatten().map(|skill|format!("{} {}",self.mention(Term::Skill(*skill)),read(ScaleName::SkillProficiency,player.proficiency.get(skill).map_or(0,|held|i32::from(held.get())),""))).collect();
         if !skills.is_empty() {held_facts=held_facts.add(self.mention_as(Word::SkillSlot,"Skills"),skills.join(" · "));}
         // What is being carried for now, with its grade where it has one and how long it still runs.
@@ -88,7 +93,8 @@ impl Ctx<'_> {
             if tally.forage_minutes>0 {tended.push(format!("{} of {}, {} things found{}",scales::duration(tally.forage_minutes),self.mention_as(Word::Foraging,"foraging"),tally.foraged,if tally.forage_finds>0 {format!(" and {} hidden ways",tally.forage_finds)} else {String::new()}));}
             if !tended.is_empty() {held_facts=held_facts.add(self.mention_as(Word::Dressing,"Medicine"),tended.join(" · "));}
         }
-        let rows=held_facts.html("wide");
-        if rows.contains("<dt>") {format!("<h3>{title}</h3>{rows}")} else {String::new()}
+        let rows=held_facts.html(self.assets,"wide");
+        // How their nerve has run is the last of how they stand.
+        format!("<h3>{title}</h3>{rows}{}",self.person_nerve(id))
     }
 }

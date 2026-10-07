@@ -1,0 +1,4 @@
+{% from "ui.html" import facts %}
+{# The head of how a person stands: who they are in a line, then the few figures a reader looks for first. #}
+<p class="lede">{{ lede }}</p>
+{{ facts(figures, "summary") }}

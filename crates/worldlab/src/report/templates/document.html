@@ -1,0 +1,74 @@
+{#
+  The page. The guide and the story share one root so that a dialog makes both inert.
+
+  In every template, lines are trimmed and joined with nothing between them: indent freely,
+  and keep words that need a space between them on one line. What a renderer passes as
+  markup is written as it is; anything else is text and is escaped.
+#}
+{# The floors as tabs: each the whole history as it stood when a floor fell. #}
+{% macro floor_tabs(pages) %}
+<nav class="floor-tabs" aria-label="Floors">
+    {% for page in pages %}
+        <a href="#{{ page.key }}" data-floor="{{ page.key }}"{% if page.last %} aria-current="true"{% endif %}><span>{{ page.name }}</span><small>{{ page.note }}</small></a>
+    {% endfor %}
+</nav>
+{% endmacro %}
+
+{# One tab's part of the guide or of the story; the script shows the panels of the tab in view. #}
+{% macro floor_panel(page, body) %}
+<div class="floor-panel" data-floor-panel="{{ page.key }}"{% if not page.last %} hidden{% endif %}>{{ body }}</div>
+{% endmacro %}
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    {# The seed is the one fact about the run's making a reader may want, and it rides in the title. #}
+    <title>A world history · seed {{ seed }}</title>
+    <style>{{ style }}</style>
+</head>
+<body>
+    <noscript><style>#page { display: none; }</style><p>This report needs JavaScript to expand its shared content.</p></noscript>
+    <div id="page">
+        <aside class="world-sidebar">
+            <button class="search-launch" type="button" aria-haspopup="dialog" aria-controls="report-search" title="Search history (/)">Search <kbd>/</kbd></button>
+            {# With more than one tab the floors are a menu that shows the one in view: a row of ten would not fit the guide. #}
+            {% if pages|length > 1 %}
+                {% set shown = pages|selectattr("last")|first %}
+                <details class="floor-pick">
+                    <summary><span class="floor-now"><span>{{ shown.name }}</span><small>{{ shown.note }}</small></span></summary>
+                    {{ floor_tabs(pages) }}
+                </details>
+            {% else %}
+                {{ floor_tabs(pages) }}
+            {% endif %}
+            {% for page in pages %}{{ floor_panel(page, page.guide) }}{% endfor %}
+        </aside>
+        <div class="reading">{% for page in pages %}{{ floor_panel(page, page.story) }}{% endfor %}</div>
+    </div>
+    {# Sheets open as stacked dialogs and tooltips preview whatever is hovered or focused; the script fills both from the library. #}
+    <div id="modals"></div>
+    <div id="tips"></div>
+    <div id="search-layer" class="modal-layer" hidden>
+        <section id="report-search" class="modal search-dialog" role="dialog" aria-modal="true" aria-labelledby="search-title" tabindex="-1">
+            <header class="modal-head">
+                <div class="modal-title">
+                    <p class="label" id="search-floor"></p>
+                    <h2 id="search-title">Search this history</h2>
+                </div>
+                <button class="icon-button modal-close" type="button" aria-label="Close search" title="Close (Esc)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 3.5 9 9m0-9-9 9"/></svg></button>
+            </header>
+            <div class="search-body">
+                <input id="search-query" type="search" placeholder="Players, places, items and their stories" aria-label="Search this history" autocomplete="off" autofocus>
+                <p id="search-status" class="note" role="status"></p>
+                <ol id="search-results" class="search-results"></ol>
+            </div>
+        </section>
+    </div>
+    {{ icons }}
+    {{ library }}
+    <script type="module">{{ script }}</script>
+</body>
+</html>

@@ -1,5 +1,4 @@
 //! The history panels share one order between the guide and the reading column.
-use std::fmt::Write;
 use super::{whimsy,bands,economy,expedition,knowledge,renown,places,things,ties,works,Tab};
 use super::sheets::Ctx;
 
@@ -28,13 +27,9 @@ const PANELS:&[Panel]=&[
     Panel {title:whimsy::TITLE,place:Place::AfterChapters,anchor:"moments",visible:|ctx,_|ctx.saved.world.moments.iter().any(|state|state.first_finder.is_some()),render:|ctx,_,anchor|ctx.moments_section(anchor)},
 ];
 
-pub(super) fn nav(ctx:&Ctx,tab:&Tab,place:Place)->String {
-    let mut out=String::new();
-    for panel in PANELS.iter().filter(|panel|panel.place==place&&(panel.visible)(ctx,tab)) {
-        let anchor=tab.anchor_of(panel.anchor);
-        write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",panel.title).expect("string write");
-    }
-    out
+/// The panels a tab shows at one place, as the guide links to them: an anchor and a title each.
+pub(super) fn nav(ctx:&Ctx,tab:&Tab,place:Place)->Vec<minijinja::Value> {
+    PANELS.iter().filter(|panel|panel.place==place&&(panel.visible)(ctx,tab)).map(|panel|minijinja::context! {anchor=>tab.anchor_of(panel.anchor),title=>panel.title}).collect()
 }
 
 pub(super) fn render(ctx:&Ctx,tab:&Tab,place:Place)->String {

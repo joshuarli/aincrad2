@@ -70,7 +70,7 @@ impl Ctx<'_> {
             write!(body,"{}<details class=\"more\"><summary>{} of the lowest grade</summary>{}</details>",if good.is_empty() {"<h3>What they made</h3><p class=\"note\">Nothing above the lowest grade.</p>"} else {""},plural(count,"thing","things"),table(poor.iter().map(|(key,held)|row(key,held)).collect())).expect("string write");
         }
         if made.is_empty() {body.push_str("<p class=\"note\">The run holds none of it piece by piece: what was made was used up, or was never followed. The figures above are the run's own count.</p>");}
-        body.push_str(&Facts::default().add("Their own sheet",self.mention(Ref::Player(who))).html("wide"));
+        body.push_str(&Facts::default().add("Their own sheet",self.mention(Ref::Player(who))).html(self.assets,"wide"));
         Entry {kind:"record",eyebrow:"Work record".into(),title:escape(&self.craft_label(who,skill)),tip:placed.map_or(String::new(),|(field,place,_)|format!("{} of {} at {}",super::livelihood::ordinal(place),field.placings.len(),field.title.to_lowercase())),body,attrs:String::new()}
     }
 }

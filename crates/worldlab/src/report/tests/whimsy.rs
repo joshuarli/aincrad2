@@ -11,6 +11,10 @@ fn whimsy_history_names_first_finders_tells_keepsake_origins_and_changes_nothing
     saved.world.moments[def.id.index()]=a2_sim::life::whimsy::MomentState {first_finder:Some(me),found:Some(SimTime(day*1440)),name:Some("<Rain bells>".into())};
     saved.world.players[0].whimsy.note(First::Moment(def.id),day);
     saved.world.players[0].whimsy.note(First::Keepsake(def.id),day);
+    // A place first stood in and a dish first tasted are firsts too, told elsewhere on the sheet.
+    let dish=saved.content.items.iter().find(|item|item.kind==a2_content::ItemKind::Food).expect("the pack has a dish").id;
+    saved.world.players[0].whimsy.note(First::Place(saved.content.population.start),day);
+    saved.world.players[0].whimsy.note(First::Dish(dish),day);
     let source=saved.world.players[0].weapon.unwrap();let mut keepsake=saved.world.items[source.index()].clone();
     keepsake.id=ItemId(u32::try_from(saved.world.items.len()).unwrap());keepsake.kind=def.keepsake.unwrap();keepsake.created=SimTime(day*1440);keepsake.author=Some(me);keepsake.owner=ItemOwner::Player(other);keepsake.owners=vec![me,other];keepsake.plus=0;
     let item=keepsake.id;saved.world.items.push(keepsake);saved.world.players[1].unique_items.push(item);
@@ -20,8 +24,14 @@ fn whimsy_history_names_first_finders_tells_keepsake_origins_and_changes_nothing
     let before=saved.world.snapshot();
     let ctx=context(&saved);
     let journal=sheet(&ctx,Ref::Player(me));assert!(journal.contains("Journal of firsts"));assert!(journal.contains("&lt;Rain bells&gt;"));assert!(journal.contains(&escape(&def.describe)));
+    // The journal keeps discoveries, songs and keepsakes. What was first tasted is a row of how they lived, and a place first stood in is not listed.
+    let at=|heading:&str|journal.find(&format!("<h3>{heading}</h3>")).unwrap_or_else(||panic!("a {heading} block"));
+    let tasted=journal.find("<dt>Tasted (1)</dt>").expect("a first dish is a row of the sheet");
+    assert!(at("Living")<tasted&&journal[tasted..].split("</dd>").next().unwrap().contains(&format!("data-ref=\"{}\"",Ref::Kind(dish).key())),"the dish is told under Living");
+    let kept=journal[at("Journal of firsts")..].split("<h3>").nth(1).expect("the journal's own block");
+    assert!(!journal.contains("Stood in")&&!kept.contains("Tasted")&&kept.contains("Kept from"),"{kept}");
     let board=ctx.moments_section("moments");assert!(board.contains("&lt;Rain bells&gt;"));assert!(board.contains("first found by"));assert!(!board.contains("<Rain bells>"));
     let story=sheet(&ctx,Ref::Gear(item));assert!(story.contains(&escape(&def.describe)),"the thing remembers its discovery");assert!(story.contains("gave it to"),"its passing is identified as a gift");
-    let metrics=a2_analysis::metrics::measure(&saved.world,&saved.content);assert_eq!(metrics.values["whimsy.moments_found"],1);assert_eq!(metrics.values["whimsy.keepsakes_given"],1);assert_eq!(metrics.values["whimsy.journal_firsts"],2);
+    let metrics=a2_analysis::metrics::measure(&saved.world,&saved.content);assert_eq!(metrics.values["whimsy.moments_found"],1);assert_eq!(metrics.values["whimsy.keepsakes_given"],1);assert_eq!(metrics.values["whimsy.journal_firsts"],4);
     assert_eq!(saved.world.snapshot(),before);
 }

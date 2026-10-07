@@ -7,6 +7,7 @@
 use a2_base::ids::{ItemKindId,PlayerId};
 use a2_base::{Part,Stock};
 use a2_content::runtime::{ScaleName,SkillName};
+use a2_sim::life::whimsy::First;
 use super::codex::{Term,Word};
 use super::sheets::{Ctx,Facts,Ref};
 use super::readable;
@@ -79,7 +80,12 @@ impl Ctx<'_> {
         if !beds.is_empty() {living=add(1,living,"Nights".into(),beds.join(" · "));}
         let spent:Vec<String>=[("food",tally.spent_food),("drink",tally.spent_drink),("beds",player.home.inn_paid),("rent",player.home.rent_paid)].into_iter().filter(|(_,col)|*col>0).map(|(on,col)|format!("{col} on {on}")).collect();
         if !spent.is_empty() {living=add(1,living,format!("{} spent",self.mention_as(Word::Col,"Col")),spent.join(" · "));}
-        let block=|heading:&str,facts:Facts,rows:usize|if rows==0 {String::new()} else {format!("<h3>{heading}</h3>{}",facts.html("wide"))};
+        // What they were first to taste, land and gather, each kind a row of the things themselves.
+        let firsts=|of:fn(&First)->Option<ItemKindId>|{let mut rows:Vec<_>=player.whimsy.journal.iter().filter_map(|row|of(&row.first).map(|kind|(row.day,row.first,kind))).collect();rows.sort_by_key(|(day,first,_)|(*day,*first));rows.into_iter().map(|(_,_,kind)|self.mention(Ref::Kind(kind))).collect::<Vec<_>>()};
+        for (label,names) in [("Tasted",firsts(|first|match first {First::Dish(kind)=>Some(*kind),_=>None})),("Landed",firsts(|first|match first {First::Fish(kind)=>Some(*kind),_=>None})),("Gathered",firsts(|first|match first {First::Plant(kind)=>Some(*kind),_=>None}))] {
+            if !names.is_empty() {living=add(1,living,format!("{label} ({})",names.len()),names.join(" · "));}
+        }
+        let block=|heading:&str,facts:Facts,rows:usize|if rows==0 {String::new()} else {format!("<h3>{heading}</h3>{}",facts.html(self.assets,"wide"))};
         format!("{}{}",block("Work",facts,rows[0]),block("Living",living,rows[1]))
     }
 }

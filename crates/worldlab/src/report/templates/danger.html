@@ -1,0 +1,7 @@
+{# How dangerous the living take a place to be: a bar a level, the level it is marked. #}
+<svg class="tl-plot danger" viewBox="0 0 {{ width }} 46" width="{{ width }}" height="46" role="img" aria-label="How dangerous the living take it to be, by level">
+    {% for bar in bars %}
+        <rect class="danger-bar"{% if bar.actual %} data-actual{% endif %} x="{{ bar.x }}" y="{{ 32 - bar.tall }}" width="14" height="{{ [bar.tall, 1]|max }}"><title>{{ bar.count }} take it for level {{ bar.level }}</title></rect>
+        <text x="{{ bar.x + 7 }}" y="44" text-anchor="middle">{{ bar.level }}</text>
+    {% endfor %}
+</svg>

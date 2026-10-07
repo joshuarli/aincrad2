@@ -99,7 +99,7 @@ Edges, from each crate's `Cargo.toml`. Dev-dependencies are marked.
 | `a2-analysis` | `a2-base`, `a2-content`, `a2-protocol`, `a2-sim`, `a2-battle`, `a2-battle-text`, `a2-story`, `serde`, `postcard`; dev: `a2-cardinal` |
 | `a2-cardinal` | `a2-base`, `a2-story`, `a2-content`, `a2-battle`, `a2-battle-text`, `blake3`, `lexopt`; dev: `a2-sim` |
 | `a2-battlelab` | `a2-base`, `a2-battle`, `a2-battle-text`, `a2-cardinal`, `lexopt`, `serde`, `serde_json`, `postcard`, `blake3` |
-| `a2-worldlab` | `a2-base`, `a2-protocol`, `a2-content`, `a2-sim`, `a2-battle`, `a2-battle-text`, `a2-analysis`, `a2-story`, `a2-cardinal`, `lexopt`, `serde`, `serde_json`, `postcard`, `blake3`; optional: `a2-allocation-audit` |
+| `a2-worldlab` | `a2-base`, `a2-protocol`, `a2-content`, `a2-sim`, `a2-battle`, `a2-battle-text`, `a2-analysis`, `a2-story`, `a2-cardinal`, `lexopt`, `minijinja` (the history page's templates), `serde`, `serde_json`, `postcard`, `blake3`; optional: `a2-allocation-audit` |
 | `a2-cards` | `a2-cardinal`, `a2-content`, `a2-battle`, `lexopt`, `serde`, `serde_json`, `schemars` |
 | `xtask` | `a2-base` |
 

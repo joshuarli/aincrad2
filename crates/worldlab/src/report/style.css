@@ -6,8 +6,8 @@
  *   2. Roles       semantic colors (surface, text, line, accent, outcome, entity,
  *                  family of term), defined once for light and once for dark.
  *   3. Components  built from roles and scales, never from raw values.
- * Data palettes (XP tiers, podium medals, item rarity) are roles too, so a
- * single edit restyles every place they appear.
+ * Data palettes (XP tiers, podium medals, item rarity, chart series) are roles too,
+ * so a single edit restyles every place they appear.
  */
 
 /* ── 1. Scales ───────────────────────────────────────────────────────────── */
@@ -41,10 +41,17 @@
     --duration-1: 120ms;
     --duration-2: 260ms;
 
+    /* Capitals are set apart: widely as a label, a little as a day or a small-capital name. */
+    --track-label: .12em;
+    --track-stamp: .06em;
+
     --column: 72rem;
+    /* How wide a line of prose runs before it is hard to follow back. */
+    --measure: 44rem;
     --sidebar-width: 18rem;
-    --modal-width: 38rem;
     --modal-narrow: 27rem;
+    --modal-width: 38rem;
+    --modal-medium: 48rem;
     --modal-sheet: 88rem;
     /* How far each stacked dialog sits down and right of the one beneath it. */
     --modal-step: 14px;
@@ -111,6 +118,14 @@
     --k-lore: #3a7437;
     --k-rule: #6a7068;
     --status-flowing: #087f9b;
+
+    /* Charts: one series colour for a lone measure, and a colour for each place col goes to. */
+    --series-1: #2a78d6;
+    --money-goods: var(--series-1); --money-food: #eb6834; --money-drink: #1baf7a;
+    --money-gear: #eda100; --money-remedies: #e87ba4; --money-bulk-stock: #9266cc;
+    --money-beds: #4f9fba; --money-rent: #cf5860; --money-stations: #718096;
+    --money-repairs: #b27b3c; --money-tempering: #7d9c32; --money-care: #ce6cae;
+    --money-pastimes: #477b5d; --money-services: #c05b2c; --money-lost: #69717d;
 }
 @media (prefers-color-scheme: dark) {
     :root {
@@ -170,6 +185,13 @@
         --k-lore: #8fcf8a;
         --k-rule: #98a097;
         --status-flowing: #72e5f0;
+
+        --series-1: #3987e5;
+        --money-food: #d95926; --money-drink: #199e70;
+        --money-gear: #c98500; --money-remedies: #d55181; --money-bulk-stock: #8453ba;
+        --money-beds: #3b829d; --money-rent: #b8424a; --money-stations: #68768a;
+        --money-repairs: #93612a; --money-tempering: #6b8527; --money-care: #b34e91;
+        --money-pastimes: #376648; --money-services: #a94920; --money-lost: #59616e;
     }
 }
 
@@ -190,10 +212,9 @@ h1, h2, h3, h4, p, ol, ul, dl, dd { margin: 0; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
 .column { width: min(var(--column), 100% - 2 * var(--space-4)); margin-inline: auto; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .label {
     font: 600 var(--text-xs) / 1.2 var(--font-sans);
-    letter-spacing: .12em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--text-muted);
 }
@@ -229,6 +250,9 @@ h1 {
     position: sticky;
     top: 0;
     align-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
     height: 100vh;
     padding: var(--space-5) var(--space-4);
     overflow-y: auto;
@@ -236,9 +260,24 @@ h1 {
     background: var(--bg);
     scrollbar-width: thin;
 }
-.sidebar-head { margin-bottom: var(--space-4); }
-.sidebar-head .label { margin: 0; }
-.sidebar-head h2 { margin: var(--space-1) 0 0; font-size: var(--text-lg); }
+/* Search is asked for at the head of the guide: it looks like the field it opens. */
+.search-launch {
+    flex: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-2);
+    background: var(--surface);
+    color: var(--text-muted);
+    font: var(--text-sm) / 1.4 var(--font-sans);
+    cursor: pointer;
+    transition: border-color var(--duration-1), color var(--duration-1);
+}
+.search-launch:hover { border-color: var(--text-muted); color: var(--text); }
+kbd { padding: 0 .45em; border: 1px solid var(--line-strong); border-radius: var(--radius-1); background: var(--bg); color: var(--text-muted); font: 600 var(--text-xs) / 1.6 var(--font-sans); }
 /* A tab is the whole history as it stood when a floor fell: the guide and the story
    change together. The bar stays in reach while the guide scrolls under it. */
 .floor-tabs {
@@ -248,14 +287,13 @@ h1 {
     display: flex;
     flex-wrap: wrap;
     gap: 2px;
-    margin-bottom: var(--space-4);
     padding: 2px;
     border: 1px solid var(--line);
     border-radius: var(--radius-2);
     background: var(--sunken);
 }
 /* With several floors the bar is a menu: the floor in view on its face, the rest under it. */
-.floor-pick { position: sticky; top: 0; z-index: 2; margin-bottom: var(--space-4); }
+.floor-pick { position: sticky; top: 0; z-index: 2; }
 .floor-pick > summary { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-2); background: var(--surface); box-shadow: var(--shadow-1); font: 600 var(--text-sm) / 1.3 var(--font-sans); list-style: none; cursor: pointer; }
 .floor-pick > summary::-webkit-details-marker { display: none; }
 .floor-pick > summary::after { content: "▾"; color: var(--text-muted); }
@@ -280,22 +318,20 @@ h1 {
 .floor-tabs a[aria-current="true"] { color: var(--text); background: var(--surface); box-shadow: var(--shadow-1); }
 .floor-tabs span, .floor-tabs small { display: block; }
 .floor-tabs small { font: var(--text-xs) / 1.3 var(--font-sans); color: var(--text-muted); }
+/* One floor is not a choice: its tab is the guide's heading and not a control. */
+.floor-tabs:has(> a:only-child) { position: static; padding: 0; border: 0; background: none; }
+.floor-tabs:has(> a:only-child) a { padding: 0; background: none; box-shadow: none; font-size: var(--text-md); text-align: left; cursor: default; }
 /* A tab's panels lay out as if they were not wrapped; the ones not shown are gone. */
 .floor-panel { display: contents; }
 .floor-panel[hidden] { display: none; }
 .chapter-nav h3 {
     margin: 0 0 var(--space-2);
     font: 600 var(--text-xs) / 1.2 var(--font-sans);
-    letter-spacing: .12em;
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--text-muted);
 }
-.chapter-nav ul, .sidebar-entities {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-.chapter-nav ul { display: grid; gap: 2px; }
+.chapter-nav ul { display: grid; gap: 2px; list-style: none; margin: 0; padding: 0; }
 .chapter-nav ul + h3 { margin-top: var(--space-4); }
 .chapter-nav a {
     display: block;
@@ -308,40 +344,28 @@ h1 {
 }
 .chapter-nav a:hover, .chapter-nav a[aria-current="true"] { color: var(--text); background: var(--sunken); }
 .chapter-nav a[aria-current="true"] { box-shadow: inset 2px 0 0 var(--accent); }
-.sidebar-section {
-    margin-top: var(--space-4);
-    padding-top: var(--space-3);
-    border-top: 1px solid var(--line);
-}
-.sidebar-section summary {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-2);
-    font: 600 var(--text-sm) / 1.4 var(--font-sans);
-    cursor: pointer;
-}
-.sidebar-count { color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.sidebar-section > .ref { display: flex; justify-content: space-between; gap: var(--space-2); font: 600 var(--text-sm) / 1.4 var(--font-sans); text-decoration: none; }
-.sidebar-section > .ref:hover { color: var(--text); }
-.sidebar-section > .sidebar-note { display: block; }
-.sidebar-entities { display: grid; gap: var(--space-1); margin-top: var(--space-2); }
-.leaderboard-row { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) 4.5rem; gap: var(--space-2); align-items: center; }
-.leaderboard-row[hidden] { display: none; }
+/* The way into the floor guide is a card: all of it opens the guide, and it says what the guide holds. */
+.guide-link { position: relative; flex: none; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--surface); transition: border-color var(--duration-1); }
+.guide-link:hover { border-color: var(--line-strong); }
+.guide-link .ref { display: flex; justify-content: space-between; font: 600 var(--text-sm) / 1.4 var(--font-sans); text-decoration: none; }
+.guide-link .ref:hover { background: none; }
+.guide-link .ref::before { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.guide-link .ref::after { content: "→"; color: var(--text-muted); transition: translate var(--duration-1) var(--ease); }
+.guide-link:hover .ref::after { translate: 2px 0; }
+/* The counts wrap as whole phrases, with space between them and no mark to be left at a line's head. */
+.guide-link small { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin-top: var(--space-1); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); }
 /* How a place moved since the floor before fell: a small mark after the name. */
 .move { margin-left: var(--space-2); font: 600 var(--text-xs) / 1 var(--font-sans); white-space: nowrap; }
-.sidebar-note { margin: var(--space-1) 0 0; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); }
-/* A row of the dead steps back: the name quieter, the line greyed, the tick left red. */
-.leaderboard-row:has(.ref[data-gone]) .tl-line { stroke: var(--text-muted); }
-.sidebar-entities .ref { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sidebar-entities small { display: block; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); }
-.sidebar-entities > li { display: flex; justify-content: space-between; gap: var(--space-2); min-width: 0; }
-.sidebar-entities > li > a { min-width: 0; }
 /* ── Story ───────────────────────────────────────────────────────────────── */
-main > section { margin-block: var(--space-7); scroll-margin-top: var(--space-8); }
-main > section > .label { color: var(--accent); }
-h2 { margin: var(--space-2) 0 var(--space-4); font-size: var(--text-xl); font-weight: 500; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
+main > section { margin-block: var(--space-7); scroll-margin-top: var(--space-6); }
+h2 { margin: 0 0 var(--space-4); font-size: var(--text-xl); font-weight: 500; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
+main > section > p { max-width: var(--measure); }
 main > section > p + p { margin-top: var(--space-4); }
-.note { margin-bottom: var(--space-4); font: var(--text-sm) / 1.6 var(--font-sans); color: var(--text-muted); }
+/* A section's parts are headed in the face of its figures, and stand clear of what came before. */
+main > section :is(h3, h4) { margin: var(--space-5) 0 var(--space-2); font: 600 var(--text-md) / 1.3 var(--font-sans); }
+/* A line about how to read what follows: quieter than the story, and no wider than its prose. */
+.note { max-width: calc(var(--measure) * 1.2); margin-bottom: var(--space-4); font: var(--text-sm) / 1.6 var(--font-sans); color: var(--text-muted); }
+:is(ul, ol) + .note { margin-top: var(--space-2); }
 
 /* ── Rank medals ─────────────────────────────────────────────────────────── */
 [data-medal="gold"] { --medal: var(--medal-gold); }
@@ -367,18 +391,20 @@ main > section > p + p { margin-top: var(--space-4); }
 /* A thing or a creature has a small drawing before its name: a shape with a material for each of its
    slots, on a plate of one warm ground in either theme. The page's own rules set the slot colours of
    each recipe it uses; the drawing's strokes are scaled to a grid of 240. The shapes live in the
-   hidden `.ic-defs`, and these rules match them there. */
+   hidden `.ic-defs` and are drawn by reference. A browser may match a rule against the copy
+   a reference draws, which has no ancestors, so these rules name the shapes' own classes
+   and nothing around them; every shape is a path. */
 .ic-defs { position: absolute; }
-.ic-defs .a { fill: var(--a); } .ic-defs .a-shade { fill: var(--a-shade); } .ic-defs .a-light { fill: var(--a-light); }
-.ic-defs .b { fill: var(--b); } .ic-defs .b-shade { fill: var(--b-shade); } .ic-defs .b-light { fill: var(--b-light); }
-.ic-defs .c { fill: var(--c); } .ic-defs .c-shade { fill: var(--c-shade); } .ic-defs .c-light { fill: var(--c-light); }
-.ic-defs .a, .ic-defs .b, .ic-defs .c { stroke: var(--ic-ink); stroke-width: 10; stroke-linejoin: miter; stroke-miterlimit: 3; paint-order: stroke; }
-.ic-defs .in { stroke: none; }
-.ic-defs .k { fill: var(--ic-ink); }
-.ic-defs .la, .ic-defs .lb, .ic-defs .lc { fill: none; stroke-width: 2; stroke-linecap: round; }
-.ic-defs .la { stroke: var(--a-light); } .ic-defs .lb { stroke: var(--b-light); } .ic-defs .lc { stroke: var(--c-light); }
-.ic-defs .h { fill: none; stroke: var(--ic-ink); stroke-width: 2; stroke-opacity: .8; }
-.ic-defs .ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin: miter; stroke-linecap: butt; }
+path.a { fill: var(--a); } path.a-shade { fill: var(--a-shade); } path.a-light { fill: var(--a-light); }
+path.b { fill: var(--b); } path.b-shade { fill: var(--b-shade); } path.b-light { fill: var(--b-light); }
+path.c { fill: var(--c); } path.c-shade { fill: var(--c-shade); } path.c-light { fill: var(--c-light); }
+path.a, path.b, path.c { stroke: var(--ic-ink); stroke-width: 10; stroke-linejoin: miter; stroke-miterlimit: 3; paint-order: stroke; }
+path.in { stroke: none; }
+path.k { fill: var(--ic-ink); }
+path.la, path.lb, path.lc { fill: none; stroke-width: 2; stroke-linecap: round; }
+path.la { stroke: var(--a-light); } path.lb { stroke: var(--b-light); } path.lc { stroke: var(--c-light); }
+path.h { fill: none; stroke: var(--ic-ink); stroke-width: 2; stroke-opacity: .8; }
+path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin: miter; stroke-linecap: butt; }
 .ic {
     width: 1.35em; height: 1.35em; flex: none;
     margin-right: .35em; vertical-align: -.32em;
@@ -426,7 +452,7 @@ main > section > p + p { margin-top: var(--space-4); }
 .ref[data-gone]::after { content: "†"; margin-left: .18em; color: color-mix(in srgb, var(--bad) 70%, var(--text-muted)); font-size: .8em; vertical-align: .25em; }
 .modal[data-gone] .modal-title h2 { color: var(--text-muted); }
 .modal[data-gone] .modal-title h2::after { content: " †"; color: color-mix(in srgb, var(--bad) 70%, var(--text-muted)); }
-.modal[data-gone]:not([data-medal]) .modal-head { box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--bad) 45%, var(--line-strong)); }
+.modal[data-gone]:not([data-medal]) { --modal-rule: color-mix(in srgb, var(--bad) 45%, var(--line-strong)); }
 .ref[data-kind="location"] { --ref: var(--c-place); }
 .ref[data-kind="boss"] { --ref: var(--c-boss); }
 .ref[data-kind="monster"] { --ref: color-mix(in srgb, var(--c-boss) 72%, var(--text)); }
@@ -465,18 +491,17 @@ main > section > p + p { margin-top: var(--space-4); }
 .chip.work { --c-battle: var(--k-lore); }
 .chip.work[data-valence] { --c-battle: var(--tone); }
 .chip.work::before { content: "✦"; color: currentColor; }
-.modal[data-kind="work"] .modal-head { box-shadow: inset 0 -2px 0 var(--k-lore); }
-.modal[data-kind="work"][data-valence] .modal-head { box-shadow: inset 0 -2px 0 var(--tone, var(--k-lore)); }
+.modal[data-kind="work"] { --modal-rule: var(--k-lore); }
+.modal[data-kind="work"][data-valence] { --modal-rule: var(--tone, var(--k-lore)); }
 /* An expedition chip opens one outing beyond a safe place: a fight chip with a road
    for a sword, coloured by how the outing ended. */
 .chip.outing::before { content: "➤"; }
-.modal[data-kind="expedition"] .modal-head { box-shadow: inset 0 -2px 0 var(--result, var(--line-strong)); }
+.modal[data-kind="expedition"] { --modal-rule: var(--result, var(--line-strong)); }
 .modal[data-kind="expedition"] .story .fights { display: inline-flex; margin: 0 0 0 var(--space-2); }
 /* The page's list of them: a day, what the chronicle says, and the chip. */
-.works-note { color: var(--text-muted); font-size: var(--text-sm); }
 .worklist { list-style: none; padding: 0; border-top: 1px solid var(--line); }
 .worklist li { display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
-.worklist .day { font: 600 var(--text-xs) / 1.4 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.worklist .day { font: 600 var(--text-xs) / 1.4 var(--font-sans); letter-spacing: var(--track-stamp); text-transform: uppercase; color: var(--accent); }
 
 /* ── Terms ───────────────────────────────────────────────────────────────── */
 /* A term of the game, wherever it is named: quieter than a link to a person or
@@ -524,7 +549,7 @@ main > section > p + p { margin-top: var(--space-4); }
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k-technique) 70%, transparent);
     font-weight: 800;
     font-variant-caps: small-caps;
-    letter-spacing: .06em;
+    letter-spacing: var(--track-stamp);
     text-decoration: none;
     white-space: nowrap;
 }
@@ -533,7 +558,7 @@ main > section > p + p { margin-top: var(--space-4); }
 /* The same ranks on a technique's own sheet and tooltip: the title wears what its mentions wear. */
 :is(.modal, .tip)[data-standing="skill"] :is(.modal-title h2, .tip-title) { color: var(--k-technique); }
 :is(.modal, .tip)[data-standing="signature"] :is(.modal-title h2, .tip-title) { color: var(--k-technique); text-decoration: underline solid; text-decoration-thickness: .08em; text-underline-offset: .2em; }
-:is(.modal, .tip)[data-standing="ultimate"] :is(.modal-title h2, .tip-title) { color: var(--k-technique); font-variant-caps: small-caps; letter-spacing: .06em; }
+:is(.modal, .tip)[data-standing="ultimate"] :is(.modal-title h2, .tip-title) { color: var(--k-technique); font-variant-caps: small-caps; letter-spacing: var(--track-stamp); }
 :is(.modal, .tip)[data-standing="ultimate"] :is(.modal-title h2, .tip-title)::before { content: "✦"; margin-right: .3em; font-variant-caps: normal; }
 
 /* Good and ill. A trait that is to its holder's good or ill is tinted so wherever it is
@@ -587,7 +612,7 @@ main > section > p + p { margin-top: var(--space-4); }
 .tip[data-side="below"]::before { bottom: 100%; }
 .tip a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }
 .tip a:hover { background: color-mix(in srgb, currentColor 16%, transparent); text-decoration-color: currentColor; }
-.tip-kind { font-weight: 600; letter-spacing: .1em; text-transform: uppercase; opacity: .68; }
+.tip-kind { font-weight: 600; letter-spacing: var(--track-label); text-transform: uppercase; opacity: .68; }
 .tip-kind:empty { display: none; }
 .tip-title { font: 600 var(--text-sm) / 1.3 var(--font-sans); }
 .tip-text:empty { display: none; }
@@ -596,20 +621,46 @@ main > section > p + p { margin-top: var(--space-4); }
 /* ── Dialogs ─────────────────────────────────────────────────────────────── */
 /* A sheet opens as a dialog over the page. Opening something from inside one
    stacks another on top, a step down and to the right. */
-.search-launch { position: fixed; right: var(--space-4); bottom: var(--space-4); z-index: 45; padding: var(--space-3) var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); box-shadow: var(--shadow-2); font: 600 var(--text-sm) / 1.4 var(--font-sans); cursor: pointer; }
-.search-launch kbd { margin-left: var(--space-2); color: var(--text-muted); font: inherit; font-weight: 400; }
 .search-dialog { height: min(38rem, 80dvh); max-height: 80dvh; }
-.search-dialog .modal-head { flex: none; }
-.search-body { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: var(--space-4); }
+.search-body { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; min-height: 0; padding: var(--space-4) var(--space-5) 0; }
 .search-body > :not(.search-results) { flex: none; }
-.search-body label { display: block; font-size: var(--text-sm); color: var(--text-muted); }
-#search-query { width: 100%; margin: var(--space-2) 0; padding: var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-2); background: var(--surface); color: var(--text); font: inherit; }
-.search-results { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; list-style: none; margin: 0; padding: 0; }
-.search-results a { display: block; padding: var(--space-3); border-radius: var(--radius-2); color: var(--text); text-decoration: none; }
+.search-body .note { margin: 0; }
+.search-results { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; list-style: none; margin: 0 calc(-1 * var(--space-3)); padding: 0 0 var(--space-4); }
+.search-results a { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius-2); color: var(--text); font-size: var(--text-sm); line-height: 1.45; text-decoration: none; }
 .search-results a:hover, .search-results a:focus-visible { background: var(--sunken); }
-.search-results small { display: block; color: var(--text-muted); }
-.search-results .search-result-tip { margin-top: var(--space-1); color: var(--text); }
-@media print { .search-launch, .search-dialog { display: none !important; } }
+.search-results strong { font-size: var(--text-md); font-weight: 600; }
+.search-results small { display: block; color: var(--text-muted); font-size: var(--text-xs); }
+.search-results .search-result-tip { margin-top: 2px; color: var(--text); font-size: var(--text-sm); }
+.search-results .search-result-tip:empty { display: none; }
+
+/* ── Controls ────────────────────────────────────────────────────────────── */
+/* Whatever is typed into or chosen from wears one look, wherever it stands. */
+.directory-sort, .directory-search, #search-query {
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-2);
+    background-color: var(--surface);
+    color: var(--text);
+    font: var(--text-sm) / 1.4 var(--font-sans);
+    transition: border-color var(--duration-1);
+}
+:is(.directory-sort, .directory-search, #search-query):hover { border-color: var(--text-muted); }
+:is(.directory-sort, .directory-search, #search-query):focus-visible { outline-offset: 0; border-radius: var(--radius-2); }
+:is(.directory-search, #search-query)::placeholder { color: var(--text-muted); opacity: 1; }
+/* A menu's arrow is drawn, so it is the same arrow in every browser. */
+.directory-sort {
+    appearance: none;
+    padding-right: calc(var(--space-3) + 1.2rem);
+    background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+    background-position: calc(100% - var(--space-3) - .35rem) 55%, calc(100% - var(--space-3)) 55%;
+    background-size: .35rem .35rem;
+    background-repeat: no-repeat;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+#search-query { padding: var(--space-3); font-size: var(--text-md); }
 
 .modal-layer {
     --depth: 0;
@@ -656,19 +707,21 @@ main > section > p + p { margin-top: var(--space-4); }
     gap: var(--space-3);
     padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5);
     border-bottom: 1px solid var(--line);
+    /* A second, heavier rule in the colour of what the dialog is of: how a fight came out, a medal, a death. */
+    box-shadow: inset 0 -2px 0 var(--modal-rule, transparent);
 }
 .modal-title { flex: 1; min-width: 0; }
 .modal-title h2 { margin: var(--space-1) 0 0; font: 600 var(--text-lg) / 1.25 var(--font-sans); letter-spacing: -.01em; overflow-wrap: anywhere; }
 /* A term's sheet wears its family's colour; a fight's, how it came out. */
 .modal[data-kind] .modal-title .label { color: color-mix(in srgb, var(--term, var(--text-muted)) 70%, var(--text-muted)); }
-.modal[data-kind="battle"] .modal-head { box-shadow: inset 0 -2px 0 var(--result, var(--line-strong)); }
+.modal[data-kind="battle"] { --modal-rule: var(--result, var(--line-strong)); }
 .modal[data-kind="item"] .modal-title h2 { color: var(--rarity, inherit); }
 /* Top-ten players read as such at a glance; the podium gets its metal. */
-.modal[data-rank] .modal-head { box-shadow: inset 0 -2px 0 var(--accent); }
+.modal[data-rank] { --modal-rule: var(--accent); }
 .modal[data-medal] .modal-head {
     background: linear-gradient(120deg, color-mix(in srgb, var(--medal) 24%, var(--surface)), var(--surface) 80%);
-    box-shadow: inset 0 -2px 0 var(--medal);
 }
+.modal[data-medal] { --modal-rule: var(--medal); }
 .medal-disc {
     flex: none;
     display: grid;
@@ -701,7 +754,7 @@ main > section > p + p { margin-top: var(--space-4); }
 .icon-button svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .modal-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-5); }
 .modal-body > * + * { margin-top: var(--space-4); }
-.modal-body h3 { margin-top: var(--space-6); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+.modal-body h3 { margin-top: var(--space-6); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-muted); }
 .modal-body h3 + * { margin-top: var(--space-3); }
 .modal-body h4 { margin-top: var(--space-4); font: 600 var(--text-sm) / 1.4 var(--font-sans); }
 .modal-body h4 + * { margin-top: var(--space-2); }
@@ -709,12 +762,34 @@ main > section > p + p { margin-top: var(--space-4); }
    The columns are flexible boxes that wrap, so a narrow window gets one column with no
    breakpoint of its own. */
 .sheet { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-5) var(--space-7); }
-.sheet-top { flex: 1 1 100%; }
 .sheet-main { flex: 3 1 34rem; min-width: 0; }
 .sheet-aside { flex: 2 1 22rem; min-width: 0; }
-.sheet-top > * + *, .sheet-main > * + *, .sheet-aside > * + * { margin-top: var(--space-4); }
+.sheet-main > * + *, .sheet-aside > * + * { margin-top: var(--space-4); }
 .sheet-main > h3:first-child, .sheet-aside > h3:first-child { margin-top: 0; }
 .sheet .lede { font: var(--text-prose) / 1.5 var(--font-serif); }
+/* What a person has on them, drawn as it is carried: weapon in hand and armor on the body
+   either side of a figure, the belt across under it, the pack beside. A thing is a tile:
+   its picture over its name, and a line of what there is of it. */
+.kit { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4) var(--space-6); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-2); background: color-mix(in srgb, var(--sunken) 45%, var(--surface)); }
+.kit-body { flex: none; display: grid; grid-template-columns: repeat(3, 5rem); grid-template-areas: "hand figure worn" "belt belt belt"; gap: var(--space-3) var(--space-2); align-items: start; }
+.kit-hand { grid-area: hand; }
+.kit-worn { grid-area: worn; display: grid; gap: var(--space-3); }
+.kit-figure { grid-area: figure; width: 100%; height: auto; fill: var(--sunken); stroke: var(--line-strong); stroke-width: 1.5; stroke-linejoin: round; }
+.kit-belt { grid-area: belt; padding-top: var(--space-3); border-top: 1px dashed var(--line-strong); }
+.kit-pack { flex: 1 1 12rem; min-width: 0; }
+.kit-slot, .kit-belt, .kit-pack { display: grid; gap: var(--space-2); justify-items: start; }
+.kit-slot { justify-items: center; }
+.kit-label { color: var(--text-muted); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: var(--track-label); text-transform: uppercase; }
+.kit-none { color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); }
+.kit-row { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-2); list-style: none; margin: 0; padding: 0; }
+.kit-item { display: grid; justify-items: center; gap: 2px; width: 5rem; text-align: center; }
+.kit-item .ref { display: grid; justify-items: center; gap: var(--space-1); width: 100%; font: 500 var(--text-xs) / 1.25 var(--font-sans); text-decoration: none; overflow-wrap: anywhere; }
+.kit-item .ref:hover { background: none; text-decoration: underline; }
+.kit-item .ic { width: 2.75rem; height: 2.75rem; margin: 0; }
+/* A thing with no picture keeps its place: an empty plate, so the tiles stay in step. */
+.kit-item .ref:not(:has(.ic))::before { content: ""; width: 2.75rem; height: 2.75rem; border: 1px dashed var(--line-strong); border-radius: var(--radius-1); background: var(--surface); }
+.kit-item small { color: var(--text-muted); font: var(--text-xs) / 1.2 var(--font-sans); font-variant-numeric: tabular-nums; }
+.kit-empty .kit-none { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px dashed var(--line-strong); border-radius: var(--radius-1); font-size: 0; }
 /* What a section keeps out of the way until it is asked for. */
 .more { margin-top: var(--space-3); font: var(--text-sm) / 1.5 var(--font-sans); }
 .more > summary { width: fit-content; color: var(--text-muted); font-weight: 600; cursor: pointer; }
@@ -724,48 +799,59 @@ main > section > p + p { margin-top: var(--space-4); }
 .modal-body .empty { color: var(--text-muted); }
 .modal-body .note { margin-bottom: 0; }
 .modal[data-size="wide"] .modal-body { padding: var(--space-5) var(--space-6); }
-.floor-guide > .lede { margin-bottom: var(--space-4); }
-.floor-guide-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
-.floor-guide-column { min-width: 0; max-height: 68vh; overflow-y: auto; overscroll-behavior: contain; padding-right: var(--space-3); border-right: 1px solid var(--line); }
-.floor-guide-column:last-child { padding-right: 0; border-right: 0; }
-.floor-guide-column > h3 { position: sticky; z-index: 1; top: 0; margin: 0; padding: var(--space-2) 0; border-bottom: 1px solid var(--line-strong); background: var(--surface); font: 600 var(--text-md) / 1.3 var(--font-serif); }
-.directory-controls { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
-.directory-controls label { display: grid; gap: var(--space-1); color: var(--text-muted); font: 600 var(--text-xs) / 1.3 var(--font-sans); }
-.directory-sort, .directory-search { min-width: 12rem; max-width: min(24rem, 35vw); padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-1); background: var(--surface); color: var(--text); font: var(--text-sm) / 1.4 var(--font-sans); }
-.floor-guide-player-column .directory-controls { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: var(--space-2); padding: var(--space-2) 0; }
-.floor-guide-player-column .directory-sort, .floor-guide-player-column .directory-search { width: 100%; min-width: 0; max-width: 100%; padding: var(--space-1) var(--space-2); }
-.floor-guide-player-column .directory-results { margin: 0; }
-.directory-results { margin-left: auto; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); font-variant-numeric: tabular-nums; }
-.directory-player-list, .directory-entities { list-style: none; margin: 0; padding: 0; }
-.directory-player-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-3) var(--space-5); }
-.floor-guide-player-column .directory-player-list { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
-.directory-player { align-items: start; grid-template-columns: 1.1rem minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3) 0 0; border-top: 1px solid var(--line); }
-.floor-guide-player-column .directory-player { gap: var(--space-1); padding-top: var(--space-2); }
-.directory-player[data-position="1"] { border-top-color: var(--medal-gold); }
-.directory-player[data-position="2"] { border-top-color: var(--medal-silver); }
-.directory-player[data-position="3"] { border-top-color: var(--medal-bronze); }
-.directory-rank { color: var(--text-muted); font: 600 var(--text-xs) / 1.5 var(--font-sans); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* ── Floor guide ─────────────────────────────────────────────────────────── */
+/* Everyone and everything a tab has reached, a column each. The dialog itself holds still:
+   each column scrolls under its own heading, so one can be read down while another stays put. */
+.modal[data-kind="directory"] .modal-body { display: flex; padding: 0; overflow: hidden; }
+.floor-guide { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(19rem, 1.25fr) repeat(3, minmax(12rem, 1fr)); overflow-x: auto; }
+.guide-column { min-width: 0; padding: 0 var(--space-5) var(--space-5); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.guide-column + .guide-column { border-left: 1px solid var(--line); }
+.guide-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-3);
+    margin-inline: calc(-1 * var(--space-5));
+    padding: var(--space-4) var(--space-5) var(--space-3);
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+}
+.guide-head h3 { margin: 0; font: 600 var(--text-md) / 1.3 var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--text); }
+.guide-head h3 + .guide-count { margin: 0; color: var(--text-muted); font: var(--text-xs) / 1.3 var(--font-sans); font-variant-numeric: tabular-nums; }
+.directory-controls { flex: 1 1 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
+.directory-field-by { flex: 1 1 100%; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); }
+/* What a column lists of one floor, under the floor's name. */
+.directory-floor h4 { margin: var(--space-4) 0 var(--space-1); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-muted); }
+.directory-entities, .directory-player-list { list-style: none; margin: 0; padding: 0; }
+.directory-entities > li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); min-width: 0; padding: var(--space-1) 0; font-size: var(--text-sm); }
+.directory-entities > li > .ref { min-width: 0; }
+.directory-entities small { flex: none; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); font-variant-numeric: tabular-nums; }
+.directory-entities small:empty { display: none; }
+/* A player's row: the place, the name over the figure the place is by, and the course of it. */
+.directory-player-list { padding-top: var(--space-2); }
+.directory-player { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) 4.5rem; gap: var(--space-2); align-items: center; padding: var(--space-2) 0; }
+.leaderboard-row[hidden] { display: none; }
+.directory-rank { color: var(--text-muted); font: 600 var(--text-xs) / 1 var(--font-sans); font-variant-numeric: tabular-nums; }
 .directory-player[data-position="1"] .directory-rank { color: var(--medal-gold); }
 .directory-player[data-position="2"] .directory-rank { color: var(--medal-silver); }
 .directory-player[data-position="3"] .directory-rank { color: var(--medal-bronze); }
-.directory-person { min-width: 0; }
-.directory-person > .ref { display: block; overflow: hidden; font: 500 var(--text-sm) / 1.4 var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
-.directory-person small { display: block; color: var(--text-muted); font: var(--text-xs) / 1.35 var(--font-sans); }
-.directory-score { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.directory-player .life-spark { display: block; width: 100%; height: auto; margin-top: var(--space-1); }
-.rank-spark { display: block; width: 100%; height: auto; margin-top: var(--space-1); overflow: visible; }
+.directory-person { min-width: 0; font: var(--text-sm) / 1.4 var(--font-sans); }
+.directory-person > .ref { display: block; width: fit-content; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.directory-score { display: block; overflow: hidden; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+/* A row of the dead steps back: the name quieter, the line greyed, the tick left red. */
+.leaderboard-row:has(.ref[data-gone]) .tl-line { stroke: var(--text-muted); }
+.rank-spark, .life-spark { display: block; width: 100%; height: auto; overflow: visible; }
 .rank-spark polyline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .rank-spark circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
-.life-spark { --tl-surface: var(--bg); display: block; width: 100%; height: auto; overflow: visible; }
+.life-spark { --tl-surface: var(--surface); }
 .life-spark .tl-rule { fill: none; stroke: var(--line); }
 .life-spark .tl-line { stroke-width: 1.25; }
 .life-spark .tl-died { stroke-width: 2.5; }
-.directory-floor { min-width: 0; break-inside: avoid; }
-.directory-floor h3 { margin: 0 0 var(--space-2); font: 600 var(--text-xs) / 1.3 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
-.directory-entities { display: grid; gap: var(--space-2); }
-.directory-entities > li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); min-width: 0; padding-bottom: var(--space-2); border-bottom: 1px solid var(--line); }
-.directory-entities > li > .ref { min-width: 0; }
-.directory-entities small { flex: none; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); }
 .phases { padding-left: 1.4em; font-size: var(--text-sm); }
 .phases li + li { margin-top: var(--space-2); }
 
@@ -811,7 +897,7 @@ main > section > p + p { margin-top: var(--space-4); }
 .story li { position: relative; padding: 0 0 var(--space-4) var(--space-5); }
 .story li:last-child { padding-bottom: 0; }
 .story li::before { content: ""; position: absolute; left: calc(-1 * var(--space-1) - 3px); top: .45em; width: 8px; height: 8px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); }
-.story .day { display: block; font: 600 var(--text-xs) / 1.4 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.story .day { display: block; font: 600 var(--text-xs) / 1.4 var(--font-sans); letter-spacing: var(--track-stamp); text-transform: uppercase; color: var(--accent); }
 .story .fights { margin-top: var(--space-2); }
 
 /* Equipment and pack. */
@@ -831,7 +917,7 @@ main > section > p + p { margin-top: var(--space-4); }
 .tally-table tbody th { font-weight: 600; }
 .tally-table .num { text-align: right; }
 .reward-summary { padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--sunken); }
-.reward-summary h3 { margin: 0 0 var(--space-2); font: 600 var(--text-xs) / 1.4 var(--font-sans); letter-spacing: .08em; text-transform: uppercase; }
+.reward-summary h3 { margin: 0 0 var(--space-2); font: 600 var(--text-xs) / 1.4 var(--font-sans); letter-spacing: var(--track-label); text-transform: uppercase; }
 .reward-list { list-style: none; display: grid; gap: var(--space-2); margin: 0; padding: 0; }
 .reward-list li { display: grid; grid-template-columns: minmax(8rem, .6fr) auto auto minmax(10rem, 1.4fr); align-items: baseline; gap: var(--space-3); font-size: var(--text-sm); }
 .reward-recipient { font-weight: 600; }
@@ -936,7 +1022,7 @@ main > section > p + p { margin-top: var(--space-4); }
 .calc li { margin-bottom: var(--space-2); }
 /* A move that struck several at once: one calculation for each blow, under whoever it was at. */
 .calc .blow + .blow { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line); }
-.calc .blow h5 { margin: 0 0 var(--space-2); font: 600 var(--text-xs) / 1.4 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.calc .blow h5 { margin: 0 0 var(--space-2); font: 600 var(--text-xs) / 1.4 var(--font-sans); letter-spacing: var(--track-stamp); text-transform: uppercase; color: var(--text-muted); }
 .calc .stage { display: inline-block; min-width: 5.5em; font: 600 var(--text-xs) / 1.5 var(--font-sans); color: var(--text-muted); }
 
 /* Narrated battle sheet: a headline, tiers behind a switch, rounds of steps. */
@@ -955,8 +1041,8 @@ main > section > p + p { margin-top: var(--space-4); }
 /* Field cards share a column layout across the fame and knowledge sections. */
 .field-grid { columns: 17rem 3; column-gap: var(--space-6); }
 /* A card is its heading under a rule: no box, so the eye meets names and figures and not frames. */
-.field { margin-bottom: var(--space-5); padding: var(--space-3) 0 0; border-top: 2px solid var(--line-strong); break-inside: avoid; }
-.field h3 { font: 600 var(--text-md) / 1.3 var(--font-sans); }
+.field { padding: var(--space-3) 0 var(--space-5); border-top: 2px solid var(--line-strong); break-inside: avoid; }
+.field h3, .econ h3 { margin: 0; font: 600 var(--text-md) / 1.3 var(--font-sans); }
 .field-by { margin-top: 2px; font: var(--text-xs) / 1.4 var(--font-sans); color: var(--text-muted); }
 .field ol { list-style: none; display: grid; gap: var(--space-2); margin-top: var(--space-3); padding: 0; }
 .field li { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr); gap: var(--space-2); align-items: baseline; }
@@ -964,28 +1050,12 @@ main > section > p + p { margin-top: var(--space-4); }
 .field-person { min-width: 0; font: var(--text-sm) / 1.5 var(--font-sans); }
 .field-person small { display: block; color: var(--text-muted); font: var(--text-xs) / 1.45 var(--font-sans); font-variant-numeric: tabular-nums; }
 .field-skill { font-size: var(--text-xs); }
-/* A place on a card is the field's own: the medal of the standings stays in the guide. */
-.field .ref[data-kind="player"]::before { content: ""; display: inline-block; width: .46em; height: .46em; margin-right: .32em; background: var(--dot); font: inherit; box-shadow: none; vertical-align: .08em; }
+/* A place on a card or in a ranked column is that field's own, and its row already gives the number:
+   the medal of the standings is worn in the story and on a sheet. */
+:is(.field, .directory-person) .ref[data-kind="player"]::before { content: ""; display: inline-block; width: .46em; height: .46em; margin-right: .32em; background: var(--dot); font: inherit; box-shadow: none; vertical-align: .08em; }
 
 /* ── The economy at a glance ─────────────────────────────────────────────── */
-/* Money sinks keep one colour across runs even when earlier categories have no spending. */
-:root {
-    --money-goods: #2a78d6; --money-food: #eb6834; --money-drink: #1baf7a;
-    --money-gear: #eda100; --money-remedies: #e87ba4; --money-bulk-stock: #9266cc;
-    --money-beds: #4f9fba; --money-rent: #cf5860; --money-stations: #718096;
-    --money-repairs: #b27b3c; --money-tempering: #7d9c32; --money-care: #ce6cae;
-    --money-pastimes: #477b5d; --money-services: #c05b2c; --money-lost: #69717d;
-    --series-1: var(--money-goods);
-}
-@media (prefers-color-scheme: dark) {
-    :root {
-        --money-goods: #3987e5; --money-food: #d95926; --money-drink: #199e70;
-        --money-gear: #c98500; --money-remedies: #d55181; --money-bulk-stock: #8453ba;
-        --money-beds: #3b829d; --money-rent: #b8424a; --money-stations: #68768a;
-        --money-repairs: #93612a; --money-tempering: #6b8527; --money-care: #b34e91;
-        --money-pastimes: #376648; --money-services: #a94920; --money-lost: #59616e;
-    }
-}
+/* A money sink keeps its colour across runs, even when the sinks before it took nothing. */
 [data-category="goods"] { --series: var(--money-goods); }
 [data-category="food"] { --series: var(--money-food); }
 [data-category="drink"] { --series: var(--money-drink); }
@@ -1002,23 +1072,38 @@ main > section > p + p { margin-top: var(--space-4); }
 [data-category="services"] { --series: var(--money-services); }
 [data-category="lost"] { --series: var(--money-lost); }
 .econ-grid { columns: 17rem 2; column-gap: var(--space-6); }
-.econ { margin-bottom: var(--space-5); padding: var(--space-3) 0 0; border-top: 2px solid var(--line-strong); break-inside: avoid; font: var(--text-sm) / 1.5 var(--font-sans); }
-.econ h3 { font: 600 var(--text-md) / 1.3 var(--font-sans); }
+.econ { padding: var(--space-3) 0 var(--space-5); border-top: 2px solid var(--line-strong); break-inside: avoid; font: var(--text-sm) / 1.5 var(--font-sans); }
 .econ ul { list-style: none; display: grid; gap: var(--space-1); margin-top: var(--space-3); padding: 0; }
-/* A bar is thin, starts square on its baseline and ends rounded, with its count at the tip. */
-.bars li { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--space-2); align-items: center; }
-.bar-label { color: var(--text-muted); font-size: var(--text-xs); }
-.bar-track { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
-.bar { flex: none; width: calc(var(--share) * .72%); height: 8px; border-radius: 0 4px 4px 0; background: var(--series-1); }
+/* Col by day: what the purses held in the text's ink, what had come in and gone out in
+   the page's good and its accent, on hairlines that say the scale. */
+.econ-chart { --tl-surface: var(--bg); margin: 0 0 var(--space-5); }
+/* The chart keeps the size it was drawn for however wide the column is. */
+.econ-chart .tl-plot { max-width: 46rem; }
+.econ-chart .tl-rule { stroke: var(--line); }
+.econ-line polyline { fill: none; stroke: var(--line-ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.econ-line circle { fill: var(--line-ink); stroke: var(--tl-surface); stroke-width: 2; }
+[data-line="held"] { --line-ink: var(--text); }
+[data-line="in"] { --line-ink: var(--good); }
+[data-line="out"] { --line-ink: var(--accent); }
+.econ-legend { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: var(--space-2) 0 0; padding: 0; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); }
+.econ-legend li { display: flex; align-items: center; gap: var(--space-2); }
+.econ-legend i { width: 1.2rem; border-top: 2px solid var(--line-ink); }
+.econ-legend b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.econ-chart .note { margin: var(--space-1) 0 0; }
+/* A count or a flow over the days: its name, a small line of what each day added, and what it came to. */
+.courses li { display: grid; grid-template-columns: minmax(0, 1fr) auto 5.5rem 3rem; gap: var(--space-2); align-items: center; }
+.courses:not(.legend) li { grid-template-columns: minmax(0, 1fr) auto 5.5rem; }
+.courses b { font: 600 var(--text-xs) / 1.4 var(--font-sans); font-variant-numeric: tabular-nums; text-align: right; }
+.courses .spark { margin: 0; }
+.courses [data-category] .spark polyline { stroke: var(--series); }
+.courses [data-category] .spark circle { fill: var(--series); }
+.bar-label { display: flex; align-items: center; gap: var(--space-2); min-width: 0; color: var(--text-muted); font-size: var(--text-xs); }
 .bar-value { font: 600 var(--text-xs) / 1.4 var(--font-sans); font-variant-numeric: tabular-nums; }
 /* One bar divided as the whole was; the surface shows between its parts. */
 .stack { display: flex; gap: 2px; height: 12px; margin-top: var(--space-3); border-radius: 4px; overflow: hidden; }
 .stack span { flex: 0 0 0; min-width: 2px; background: var(--series); }
-.legend li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 3rem; gap: var(--space-2); align-items: baseline; font-size: var(--text-xs); }
-.legend i { width: 8px; height: 8px; border-radius: 2px; background: var(--series); }
-.legend b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.legend i { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--series); }
 .legend small { color: var(--text-muted); font-size: inherit; font-variant-numeric: tabular-nums; text-align: right; }
-.legend li > span:first-child { grid-column: 1 / 3; }
 .prices { width: 100%; margin-top: var(--space-3); border-collapse: collapse; font-size: var(--text-xs); }
 .prices th { font-weight: 500; color: var(--text-muted); text-align: left; }
 .prices thead th { padding-bottom: var(--space-1); font-weight: 600; }
@@ -1078,8 +1163,7 @@ main > section > p + p { margin-top: var(--space-4); }
 .tl-mark:hover > :not(.tl-band), .tl-mark:focus-visible > :not(.tl-band) { stroke: var(--text); }
 .tl-mark:focus-visible, .tl-told:focus-visible { outline: none; }
 /* Ground, from safe to deepest: the colour of a place stepped light to dark, and a boss's
-   room in the colour of its boss. A band, a place on a map and a strip of where people
-   were all read on these four steps. */
+   room in the colour of its boss. A band and a place on a map both read on these four steps. */
 [data-ground="haven"] { --ground: color-mix(in srgb, var(--c-place) 22%, var(--tl-surface, var(--surface))); }
 [data-ground="field"] { --ground: color-mix(in srgb, var(--c-place) 58%, var(--tl-surface, var(--surface))); }
 [data-ground="labyrinth"] { --ground: color-mix(in srgb, var(--c-place) 80%, var(--text)); }
@@ -1098,6 +1182,26 @@ main > section > p + p { margin-top: var(--space-4); }
 .story li[data-lit] > .day { text-decoration: underline; text-underline-offset: .2em; }
 .timeline .note { margin: var(--space-2) 0 0; }
 
+/* ── Where an outing went ────────────────────────────────────────────────── */
+/* An outing's route is a cross-section: safe ground at the top and each level of the
+   labyrinth under it, tinted as the floor's map tints them, with the path stepping between
+   them and what happened strung along it. Its marks are the timeline's own. */
+.route { --tl-surface: var(--surface); margin: var(--space-3) 0 0; }
+.route-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-2); }
+.route .tl-plot { min-width: calc(var(--route-width) * 1px); }
+.route-level rect { fill: color-mix(in srgb, var(--ground) 22%, var(--tl-surface)); }
+.route-level text { fill: var(--text-muted); font-weight: 600; }
+.route-path { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linejoin: round; opacity: .55; }
+.route-stop circle { fill: var(--ground); stroke: var(--tl-surface); stroke-width: 2; }
+.route-name { fill: var(--text); }
+.route-trap { fill: var(--warn); stroke: var(--tl-surface); stroke-width: 1.5; }
+.route-trap[data-safe] { fill: var(--tl-surface); stroke: var(--warn); }
+.route-note { fill: var(--text-muted); stroke: var(--tl-surface); stroke-width: 1; }
+.route-legend { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; padding: 0; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); }
+.route-legend li { display: flex; align-items: center; gap: var(--space-2); }
+.route-legend svg { width: .7rem; height: .7rem; overflow: visible; }
+.route .note { margin: var(--space-2) 0 0; }
+
 /* ── Who knew whom ───────────────────────────────────────────────────────── */
 /* A tie has a sort, and a sort a colour and a stroke: the same in the drawing, its
    legend and nowhere else. Harm is the page's red; the rest are quiet. */
@@ -1109,8 +1213,10 @@ main > section > p + p { margin-top: var(--space-4); }
 [data-sort="loss"] { --sort: var(--text-muted); --dash: 1 3; }
 .ref[data-kind="group"] { --ref: var(--c-player); }
 .ref[data-kind="record"] { --ref: var(--k-lore); }
-.modal[data-kind="record"] .modal-head { box-shadow: inset 0 -2px 0 var(--k-lore); }
-.modal[data-kind="record"] { width: min(52rem, 100%); }
+/* A way of life someone came by keeps the tint of its good or ill; it opens their own history with it. */
+.ref[data-kind="record"][data-valence] { --ref: var(--tone); color: color-mix(in srgb, var(--tone) 58%, var(--text)); }
+.modal[data-kind="record"] { --modal-rule: var(--k-lore); }
+.modal[data-kind="record"] { width: min(var(--modal-medium), 100%); }
 .ego { --tl-surface: var(--surface); margin: var(--space-3) 0 0; }
 .ego-tie { fill: none; stroke: var(--sort); stroke-dasharray: var(--dash, none); stroke-linecap: round; }
 .ego-tie[data-weight="light"] { stroke-width: 1.25; opacity: .7; }
@@ -1156,9 +1262,9 @@ main > section > p + p { margin-top: var(--space-4); }
 }
 .why:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); border-color: var(--accent); }
 .ref[data-kind="death"] { --ref: var(--bad); }
-.modal[data-kind="why"] .modal-head { box-shadow: inset 0 -2px 0 var(--accent); }
-.modal[data-kind="death"] .modal-head { box-shadow: inset 0 -2px 0 var(--bad); }
-.modal[data-kind="why"], .modal[data-kind="death"] { width: min(46rem, 100%); }
+.modal[data-kind="why"] { --modal-rule: var(--accent); }
+.modal[data-kind="death"] { --modal-rule: var(--bad); }
+.modal[data-kind="why"], .modal[data-kind="death"] { width: min(var(--modal-medium), 100%); }
 /* What a death came of, said plainly: a rule down the side, red where it was something false. */
 .verdict { padding: var(--space-2) var(--space-4); border-left: 3px solid var(--line-strong); background: var(--sunken); border-radius: 0 var(--radius-2) var(--radius-2) 0; font-size: var(--text-sm); }
 .verdict[data-verdict="false"] { border-left-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--surface)); }
@@ -1192,7 +1298,7 @@ main > section > p + p { margin-top: var(--space-4); }
 /* A fact's travel is a tree across the days: a dot where each first held it, a line
    from whoever told them. Its own eyes are a filled dot; a telling is a ring. */
 .ref[data-kind="fact"] { --ref: var(--k-lore); }
-.modal[data-kind="fact"] .modal-head { box-shadow: inset 0 -2px 0 var(--k-lore); }
+.modal[data-kind="fact"] { --modal-rule: var(--k-lore); }
 .kn-edge { fill: none; stroke: var(--line-strong); stroke-width: 1.25; stroke-linejoin: round; }
 .kn-edge[data-sold] { stroke: var(--k-lore); stroke-dasharray: 4 2; }
 .kn-node circle { fill: var(--tl-surface); stroke: var(--k-lore); stroke-width: 1.75; }
@@ -1208,7 +1314,6 @@ main > section > p + p { margin-top: var(--space-4); }
 /* A floor's schematic: places tinted by their ground, as large as the people in them,
    joined by the ways between them. A closed way is dashed and a hidden one dotted. */
 .places { --tl-surface: var(--bg); }
-.places h3 { margin: var(--space-5) 0 var(--space-2); font: 600 var(--text-md) / 1.3 var(--font-sans); }
 .map-way { fill: none; stroke: var(--line-strong); stroke-width: 2; stroke-linecap: round; }
 .map-way[data-hidden] { stroke-dasharray: 1 5; }
 .map-way[data-closed] { stroke: color-mix(in srgb, var(--c-boss) 55%, var(--line-strong)); stroke-dasharray: 6 5; }
@@ -1224,30 +1329,12 @@ main > section > p + p { margin-top: var(--space-4); }
 .map-legend { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0; padding: 0; font: var(--text-xs) / 1.4 var(--font-sans); color: var(--text-muted); }
 .map-legend li { display: flex; align-items: center; gap: var(--space-2); }
 .map-legend i { width: .7rem; height: .7rem; border-radius: 50%; background: var(--ground); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 18%, transparent); }
-.traffic { margin-top: var(--space-2); }
-.traffic rect { fill: var(--ground); }
 /* How dangerous a place is taken to be: a bar a level, the level it is in the accent. */
 .danger { display: block; width: auto; margin-top: var(--space-2); --tl-surface: var(--surface); }
 .danger-bar { fill: var(--line-strong); }
 .danger-bar[data-actual] { fill: var(--accent); }
 
-/* ── Preferences and print ───────────────────────────────────────────────── */
-@media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
-}
-@media print {
-    :root { color-scheme: light; --bg: #fff; --text: #111; }
-    #modals, #tips, .world-sidebar, .fights { display: none !important; }
-    .timeline { break-inside: avoid; }
-    html[data-modal] { overflow: visible; }
-    body { font-size: 11pt; }
-    .ref, [data-term] { text-decoration: none; color: inherit; }
-    .masthead { padding-block: 0 var(--space-5); }
-    main > section { break-inside: avoid; }
-    #page { display: block; }
-}
-
+/* ── Fight ledgers, nerve and karma ──────────────────────────────────────── */
 /* What changed beside a step sits to its right; a note on a mechanic runs under both. */
 .steps > li:has(> .step-ledger) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); align-items: start; }
 .step-ledger { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem; max-width: 26rem; padding-top: var(--space-2); font-size: .8em; }
@@ -1257,12 +1344,12 @@ main > section > p + p { margin-top: var(--space-4); }
 .opening dl, .opening ol { margin-top: var(--space-2); color: var(--text-muted); font: var(--text-xs) / 1.6 var(--font-sans); }
 .opening dt { font-weight: 600; }
 .opening ol { padding-left: 1.4em; }
-.fight-ledger h4, .opening h4 { margin: 0 0 var(--space-2); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+.fight-ledger h4, .opening h4 { margin: 0 0 var(--space-2); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-muted); }
 /* A fight's charts keep the size they were drawn for however wide the sheet is. */
 .tide-course svg { max-width: 46rem; }
 /* The small changes beside a blow use the same quiet, expandable treatment as its calculation. */
 .gauge-chip { display: inline-block; margin: var(--space-1) var(--space-1) 0 0; padding: var(--space-1) var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-1); background: var(--sunken); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); font-variant-numeric: tabular-nums; vertical-align: top; }
-.nerve-pips { white-space: nowrap; letter-spacing: .12em; color: var(--line-strong); }
+.nerve-pips { white-space: nowrap; letter-spacing: var(--track-label); color: var(--line-strong); }
 .nerve-pip[data-active="true"] { color: var(--text); }
 .battle-sheet ul.nerve-course { list-style: none; padding: 0; color: var(--text-muted); font: var(--text-xs) / 1.6 var(--font-sans); }
 .battle-sheet ul.nerve-course li + li { margin-top: var(--space-2); }
@@ -1324,8 +1411,24 @@ svg.nerve-course, .tide-course svg { display: block; width: 100%; height: auto; 
 .band-rest { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
 .band-rest small { color: var(--text-muted); font-size: var(--text-xs); }
 /* A discovery's card: the day, its name in the story's face, and the pack's words for it. */
-.wonder .day { color: var(--accent); font: 600 var(--text-xs) / 1.5 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; }
+.wonder .day { color: var(--accent); font: 600 var(--text-xs) / 1.5 var(--font-sans); letter-spacing: var(--track-stamp); text-transform: uppercase; }
 .wonder h3 { font: 500 var(--text-prose) / 1.35 var(--font-serif); }
 .wonder-text { margin-top: var(--space-2); font: var(--text-sm) / 1.55 var(--font-sans); }
 .worklist small { display: block; color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); }
+
+/* ── Preferences and print ───────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
+}
+@media print {
+    :root { color-scheme: light; --bg: #fff; --text: #111; }
+    #modals, #tips, .world-sidebar, .fights { display: none !important; }
+    .timeline { break-inside: avoid; }
+    html[data-modal] { overflow: visible; }
+    body { font-size: 11pt; }
+    .ref, [data-term] { text-decoration: none; color: inherit; }
+    .masthead { padding-block: 0 var(--space-5); }
+    main > section { break-inside: avoid; }
+    #page { display: block; }
 }

@@ -1,61 +1,46 @@
-//! Economy: a small section of plain bars and lines before the chapters.
-//! What was made, caught, eaten and sold is a bar for each sort with its count at the
-//! tip; where the col went is one bar split by where, with every part named and counted
-//! beside it; where it came from is the same count without a bar; and a town's price
-//! for each stock is a line through its weeks ending on this week's price. Nothing here
-//! needs the page's script: every figure is in the text, and a mark only repeats it.
-use std::fmt::Write;
-use a2_analysis::economy::{self,Economy,Flow,Tally};
+//! Economy: how the world's col and its work changed from day to day.
+//! One chart draws the col the purses held against all that had come in and gone out
+//! by each day. Under it, what was made, caught, eaten and sold, where the col went and
+//! where it came from are each a row with a small line of its own days and its total;
+//! where the col went is also one bar split by where. A town's price for each stock is
+//! a line through its weeks. A day is drawn where the run kept its state at that day's
+//! start, so every point is the world's own figure and none is reckoned between.
+//! Nothing here needs the page's script: every figure is in the text or a mark's title.
+use minijinja::{context,Value};
+use a2_analysis::economy::{self,Economy};
 use a2_analysis::scales::percent;
 use a2_base::fixed::mul_div;
+use a2_base::time::MINUTES_PER_DAY;
 use super::codex::Word;
 use super::sheets::{Ctx,Ref};
-use super::{escape,grouped};
+use super::{assets::html,grouped};
 
 
 pub(super) const TITLE:&str="Economy";
 
-
-/// One bar for each sort, as long as its share of the largest, with the count at its tip.
-fn bars(tally:&Tally)->String {
-    let most=tally.lines.iter().map(|line|line.amount).max().unwrap_or(0).max(1);
-    let mut out=format!("<article class=\"econ\"><h3>{}</h3><p class=\"field-by\">{}</p><ul class=\"bars\">",tally.title,escape(tally.counts));
-    for line in &tally.lines {
-        let share=mul_div(i64::try_from(line.amount).expect("a count fits"),100,i64::try_from(most).expect("a count fits"));
-        write!(out,"<li><span class=\"bar-label\">{}</span><span class=\"bar-track\"><span class=\"bar\" style=\"--share:{share}\" aria-hidden=\"true\"></span><span class=\"bar-value\">{}</span></span></li>",escape(&line.label),grouped(line.amount)).expect("string write");
-    }
-    out.push_str("</ul></article>");
-    out
-}
+/// The economy as it stood at one minute of the run.
+pub(super) struct Moment {minute:u32,economy:Economy}
 
 /// A part's share of a whole, as a percentage.
 fn share(amount:u64,total:u64)->String {percent(mul_div(i64::try_from(amount).expect("col fits"),1000,i64::try_from(total.max(1)).expect("col fits")))}
 
-/// Each part of a flow of col named and counted, with its share of the whole. With
-/// `split`, one bar above them is divided as the col was, a part to a colour.
-fn parts(flow:&Flow,split:bool)->String {
-    let mut out=String::new();
-    let whole=flow.total;
-    if split {
-        let said=flow.parts.iter().map(|part|format!("{} {}",part.label,share(part.amount,whole))).collect::<Vec<_>>().join(", ");
-        write!(out,"<div class=\"stack\" role=\"img\" aria-label=\"{}\">",escape(&said)).expect("string write");
-        for (index,part) in flow.parts.iter().enumerate() {
-            write!(out,"<span data-series=\"{}\" data-category=\"{}\" style=\"flex-grow:{}\" title=\"{}: {} col ({})\"></span>",index+1,escape(&part.label),part.amount,escape(&part.label),grouped(part.amount),share(part.amount,whole)).expect("string write");
-        }
-        out.push_str("</div>");
-    }
-    out.push_str("<ul class=\"legend\">");
-    for (index,part) in flow.parts.iter().enumerate() {
-        let key=if split {format!("<i data-series=\"{}\" data-category=\"{}\" aria-hidden=\"true\"></i>",index+1,escape(&part.label))} else {String::new()};
-        write!(out,"<li>{key}<span>{}</span><b>{} col</b><small>{}</small></li>",escape(&part.label),grouped(part.amount),share(part.amount,whole)).expect("string write");
-    }
-    out.push_str("</ul>");
-    out
+/// What each stretch between two kept moments added to a running count: a small line from
+/// nothing to the most any stretch added, ending on a dot, with every stretch's figure in words.
+fn course(moments:&[Moment],what:&str,count:impl Fn(&Economy)->u64)->Value {
+    let (width,height,pad)=(72i64,24i64,4i64);
+    let added:Vec<(u32,u64)>=moments.windows(2).map(|pair|(pair[1].minute,count(&pair[1].economy).saturating_sub(count(&pair[0].economy)))).collect();
+    let most=i64::try_from(added.iter().map(|(_,amount)|*amount).max().unwrap_or(0).max(1)).expect("a count fits");
+    let last=i64::try_from(added.len().max(2)-1).expect("days fit");
+    let at=|index:usize,amount:u64|(pad+mul_div(i64::try_from(index).expect("days fit"),width-2*pad,last),height-pad-mul_div(i64::try_from(amount).expect("a count fits"),height-2*pad,most));
+    let points=added.iter().enumerate().map(|(index,(_,amount))|{let (x,y)=at(index,*amount);format!("{x},{y}")}).collect::<Vec<_>>().join(" ");
+    let (x,y)=added.last().map_or((pad,height-pad),|(_,amount)|at(added.len()-1,*amount));
+    let said=format!("{what}, by the day it ended on: {}",added.iter().map(|(minute,amount)|format!("day {} {}",minute.div_ceil(MINUTES_PER_DAY),grouped(*amount))).collect::<Vec<_>>().join(", "));
+    context! {width,height,points,x,y,said}
 }
 
 /// A line through a stock's weekly prices in one town, drawn on the scale of the lowest
 /// and highest price any town charged for that stock, ending on a dot at this week's.
-fn spark(prices:&[u32],low:u32,high:u32,said:&str)->String {
+fn price_spark(prices:&[u32],low:u32,high:u32,said:&str)->Value {
     let (width,height,pad,radius)=(72i64,24i64,5i64,4i64);
     let span=i64::from(high-low);
     let last=i64::try_from(prices.len()).expect("weeks fit")-1;
@@ -65,71 +50,90 @@ fn spark(prices:&[u32],low:u32,high:u32,said:&str)->String {
         (x,y)
     };
     let points=prices.iter().enumerate().map(|(index,price)|{let (x,y)=at(index,*price);format!("{x},{y}")}).collect::<Vec<_>>().join(" ");
-    let (x,y)=at(prices.len()-1,*prices.last().expect("a market has a price for the first week"));
-    format!("<svg class=\"spark\" viewBox=\"0 0 {width} {height}\" width=\"{width}\" height=\"{height}\" role=\"img\" aria-label=\"{said}\"><title>{said}</title><polyline points=\"{points}\"/><circle cx=\"{x}\" cy=\"{y}\" r=\"{radius}\"/></svg>",said=escape(said))
-}
-
-/// What a later moment's economy added to an earlier one's: every count and flow as the
-/// difference, the purses as they stood at each end, and the prices of the weeks between.
-fn since(now:&Economy,then:&Economy)->Economy {
-    let less=|line:&economy::Count,known:&[economy::Count]|economy::Count {label:line.label.clone(),amount:line.amount.saturating_sub(known.iter().find(|known|known.label==line.label).map_or(0,|known|known.amount))};
-    let flow=|now:&economy::Flow,then:&economy::Flow|economy::Flow {total:now.total.saturating_sub(then.total),parts:now.parts.iter().map(|part|less(part,&then.parts)).filter(|part|part.amount>0).collect()};
-    Economy {
-        tallies:now.tallies.iter().map(|tally|economy::Tally {title:tally.title,counts:tally.counts,lines:tally.lines.iter().map(|line|less(line,then.tallies.iter().find(|known|known.title==tally.title).map_or(&[][..],|known|&known.lines))).collect()}).collect(),
-        spent:flow(&now.spent,&then.spent),earned:flow(&now.earned,&then.earned),
-        began_with:then.held,held:now.held,estates_held:now.estates_held,
-        markets:now.markets.iter().map(|market|{
-            let weeks=then.markets.iter().find(|known|known.location==market.location).and_then(|known|known.stocks.first()).map_or(0,|(_,prices)|prices.len().saturating_sub(1));
-            economy::Market {location:market.location,stocks:market.stocks.iter().map(|(stock,prices)|(*stock,prices[weeks.min(prices.len().saturating_sub(1))..].to_vec())).collect()}
-        }).collect(),
-    }
+    let now=*prices.last().expect("a market has a price for the first week");
+    let (x,y)=at(prices.len()-1,now);
+    context! {width,height,radius,points,x,y,said,now}
 }
 
 impl Ctx<'_> {
     pub(super) fn economy(&self)->&Economy {self.economy.get_or_init(||economy::economy(&self.saved.world,&self.saved.content))}
-    /// Each town's price for a unit of each stock: a row to a stock, a column to a town.
-    fn prices(&self,economy:&Economy)->String {
-        let Some(first)=economy.markets.first() else {return String::new();};
-        let weeks=first.stocks.first().map_or(0,|(_,prices)|prices.len());
-        let mut out=format!("<article class=\"econ\"><h3>Town prices for stock</h3><p class=\"field-by\">{} for a unit in a shop, before haggling, over {weeks} week{}; the figure is this week's.</p><table class=\"prices\"><thead><tr><td></td>",self.mention_as(Word::Col,"Col"),if weeks==1 {""} else {"s"});
-        for market in &economy.markets {write!(out,"<th scope=\"col\">{}</th>",self.mention(Ref::Location(market.location))).expect("string write");}
-        out.push_str("</tr></thead><tbody>");
-        for (row,(stock,_)) in first.stocks.iter().enumerate() {
-            let all=||economy.markets.iter().flat_map(|market|market.stocks[row].1.iter().copied());
-            let (low,high)=(all().min().expect("a market has prices"),all().max().expect("a market has prices"));
-            write!(out,"<tr><th scope=\"row\">{}</th>",stock.name()).expect("string write");
-            for market in &economy.markets {
-                let prices=&market.stocks[row].1;
-                let said=format!("{} in {}, week by week: {}",stock.name(),self.label(Ref::Location(market.location)),prices.iter().map(u32::to_string).collect::<Vec<_>>().join(", "));
-                write!(out,"<td>{}<span class=\"bar-value\">{}</span></td>",spark(prices,low,high,&said),prices.last().expect("a market has a price for the first week")).expect("string write");
+    /// The economy at the first minute, at the start of each day the run kept its state
+    /// for, and at this history's moment. A day whose state was not kept has no point.
+    fn economy_moments(&self)->&[Moment] {
+        self.economy_days.get_or_init(|| {
+            let saved=self.saved;let now=self.economy();
+            // The first minute's purses are the ledger's own opening figure; nothing had moved yet.
+            let mut first=now.clone();
+            first.tallies.iter_mut().for_each(|tally|tally.lines.iter_mut().for_each(|line|line.amount=0));
+            for flow in [&mut first.spent,&mut first.earned] {flow.total=0;flow.parts.iter_mut().for_each(|part|part.amount=0);}
+            first.held=now.began_with;first.estates_held=0;
+            let mut moments=vec![Moment {minute:0,economy:first}];
+            for day in 1..=saved.world.time.day() {
+                if day*MINUTES_PER_DAY>=saved.world.time.0||!saved.root.join(format!("snapshots/d{day:03}.bin")).exists() {continue;}
+                let world=crate::storage::saved_day(saved,day).unwrap_or_else(|error|panic!("the run's state at day {day} could not be read for its economy: {error}"));
+                moments.push(Moment {minute:world.time.0,economy:economy::economy(&world,&saved.content)});
             }
-            out.push_str("</tr>");
+            moments.push(Moment {minute:saved.world.time.0,economy:now.clone()});
+            moments
+        })
+    }
+    /// The col the purses held, and all that had come in and gone out, at each kept moment:
+    /// three lines on one scale of col and one of days.
+    fn col_chart(&self,moments:&[Moment])->Value {
+        let (width,height,left,right,top,bottom)=(640i64,188i64,54i64,10i64,10i64,22i64);
+        let until=i64::from(moments.last().expect("a history has a moment").minute.max(1));
+        let lines:[(&str,&str,fn(&Economy)->u64);3]=[("held","held in purses and estates",|economy|economy.held),("in","come in since the first day",|economy|economy.earned.total),("out","gone out for good",|economy|economy.spent.total)];
+        let most=i64::try_from(moments.iter().flat_map(|moment|lines.iter().map(|(_,_,of)|of(&moment.economy))).max().unwrap_or(0).max(1)).expect("col fits");
+        let x=|minute:u32|left+mul_div(i64::from(minute),width-left-right,until);
+        let y=|col:u64|height-bottom-mul_div(i64::try_from(col).expect("col fits"),height-top-bottom,most);
+        let days=until/i64::from(MINUTES_PER_DAY);
+        // A tick a day while they fit, then every so many.
+        let step=(days/8+1).max(1);
+        context! {
+            width,height,left,right=>width-right,floor=>height-bottom,
+            said=>format!("Col held, come in and gone out over {} days",days),
+            lines=>lines.iter().map(|(name,said,of)| {
+                let last=moments.last().expect("a history has a moment");
+                context! {name,said,now=>grouped(of(&last.economy)),x=>x(last.minute),y=>y(of(&last.economy)),points=>moments.iter().map(|moment|format!("{},{}",x(moment.minute),y(of(&moment.economy)))).collect::<Vec<_>>().join(" "),
+                    told=>moments.iter().map(|moment|format!("day {} {}",moment.minute/MINUTES_PER_DAY,grouped(of(&moment.economy)))).collect::<Vec<_>>().join(", ")}
+            }).collect::<Vec<_>>(),
+            rules=>(0..=4).map(|step|{let col=u64::try_from(most).expect("col is not negative")*step/4;context! {y=>y(col),col=>grouped(col)}}).collect::<Vec<_>>(),
+            days=>(0..=days).filter(|day|day%step==0).map(|day|context! {day,x=>x(u32::try_from(day).expect("days fit")*MINUTES_PER_DAY)}).collect::<Vec<_>>(),
         }
-        out.push_str("</tbody></table></article>");
-        out
     }
     /// The economy as a section of the story, or nothing in a world where nothing changed hands.
     pub(super) fn economy_section(&self,anchor:&str)->String {
         let economy=self.economy();
         if economy.is_quiet() {return String::new();}
-        let col=self.mention(Word::Col);
-        // One economy as its sentence and its cards: `began` says what the purses' first figure is of.
-        let told=|economy:&Economy,began:&str,entered:&str|{
-            let mut out=format!("<p class=\"note\">{began} {} {col} in its purses. {} more came in and {} went out for good; purses hold {}, including {} in estates.</p><div class=\"econ-grid\">",
-                grouped(economy.began_with),grouped(economy.earned.total),grouped(economy.spent.total),grouped(economy.held),grouped(economy.estates_held));
-            for tally in &economy.tallies {out.push_str(&bars(tally));}
-            if economy.spent.total>0 {write!(out,"<article class=\"econ\"><h3>Where the col went</h3><p class=\"field-by\">{} {col} paid to shops, inns, landlords and stations: none of it came back.</p>{}</article>",grouped(economy.spent.total),parts(&economy.spent,true)).expect("string write");}
-            if economy.earned.total>0 {write!(out,"<article class=\"econ\"><h3>Where the col came from</h3><p class=\"field-by\">{} {col} that entered the world {entered}.</p>{}</article>",grouped(economy.earned.total),parts(&economy.earned,false)).expect("string write");}
-            out.push_str(&self.prices(economy));
-            out.push_str("</div>");out
+        let moments=self.economy_moments();
+        let tallies:Vec<_>=economy.tallies.iter().enumerate().map(|(at,tally)|context! {
+            title=>tally.title,counts=>tally.counts,
+            lines=>tally.lines.iter().enumerate().map(|(line,held)|context! {label=>held.label,amount=>grouped(held.amount),
+                course=>course(moments,&held.label,|economy|economy.tallies[at].lines.get(line).filter(|known|known.label==held.label).map_or(0,|known|known.amount))}).collect::<Vec<_>>(),
+        }).collect();
+        let flow=|flow:&economy::Flow,of:fn(&Economy)->&economy::Flow|context! {
+            total=>grouped(flow.total),
+            parts=>flow.parts.iter().map(|part|context! {label=>part.label,col=>part.amount,amount=>grouped(part.amount),share=>share(part.amount,flow.total),
+                course=>course(moments,&part.label,|economy|of(economy).parts.iter().find(|known|known.label==part.label).map_or(0,|known|known.amount))}).collect::<Vec<_>>(),
         };
-        let mut out=format!("<section id=\"{anchor}\" class=\"economy\"><p class=\"label\">The world at work</p><h2>Economy</h2>");
-        // A later tab tells the stretch since the floor before fell, and keeps the whole run behind a disclosure.
-        match &self.before {
-            Some(before)=>write!(out,"{}<details class=\"more\"><summary>The whole run</summary>{}</details>",told(&since(economy,&before.economy),&format!("When floor {} fell the world had",before.floor),"since then"),told(economy,"The world began with","after its first day")).expect("string write"),
-            None=>out.push_str(&told(economy,"The world began with","after its first day")),
-        }
-        out.push_str("</section>");
-        out
+        let stocks:Vec<Value>=economy.markets.first().map_or(Vec::new(),|first|first.stocks.iter().enumerate().map(|(row,(stock,_))| {
+            // A stock's lines share the scale of the lowest and highest price any town charged for it.
+            let all=||economy.markets.iter().flat_map(|market|market.stocks[row].1.iter().copied());
+            let (low,high)=(all().min().expect("a market has prices"),all().max().expect("a market has prices"));
+            let prices:Vec<_>=economy.markets.iter().map(|market| {
+                let prices=&market.stocks[row].1;
+                price_spark(prices,low,high,&format!("{} in {}, week by week: {}",stock.name(),self.label(Ref::Location(market.location)),prices.iter().map(u32::to_string).collect::<Vec<_>>().join(", ")))
+            }).collect();
+            context! {name=>stock.name(),prices}
+        }).collect());
+        self.assets.render("economy.html",context! {
+            anchor,title=>TITLE,col=>html(self.mention(Word::Col)),col_word=>html(self.mention_as(Word::Col,"Col")),
+            began_with=>grouped(economy.began_with),held=>grouped(economy.held),estates=>grouped(economy.estates_held),
+            // How many of the run's days have a point of their own: every one, where the run kept each day's state.
+            kept=>moments.len().saturating_sub(2),days=>self.saved.world.time.day(),
+            chart=>self.col_chart(moments),tallies,spent=>flow(&economy.spent,|economy|&economy.spent),earned=>flow(&economy.earned,|economy|&economy.earned),
+            towns=>economy.markets.iter().map(|market|html(self.mention(Ref::Location(market.location)))).collect::<Vec<_>>(),
+            weeks=>economy.markets.first().and_then(|first|first.stocks.first()).map_or(0,|(_,prices)|prices.len()),stocks,
+        })
     }
 }

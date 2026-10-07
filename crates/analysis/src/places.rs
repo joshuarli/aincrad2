@@ -8,7 +8,6 @@ use a2_base::{SimTime,ids::{EventId,LocationId,PlayerId}};
 use a2_content::{Content,EdgeDef,FloorDef,LocationKind,Opens,runtime::{ChronicleName,FactName}};
 use a2_sim::World;
 use a2_sim::state::{FactKey,Life};
-use crate::timeline::Stay;
 
 /// Whether a way can be walked at the world's moment: from the start, once its boss has
 /// fallen, or once anyone has stood on the floor it leads to.
@@ -123,24 +122,6 @@ pub fn figures(world:&World,content:&Content)->Vec<PlaceFigures> {
     all
 }
 
-/// The minutes of a week of the run, counted from its first minute.
-pub const WEEK_MINUTES:u32=7*a2_base::time::MINUTES_PER_DAY;
-/// Where everyone was, week by week: for each week of the run so far, the minutes spent
-/// in each place by everyone together.
-pub fn traffic(world:&World,content:&Content,stays:&[Vec<Stay>])->Vec<Vec<u64>> {
-    let weeks=(world.time.0.div_ceil(WEEK_MINUTES)).max(1) as usize;
-    let mut spent=vec![vec![0u64;content.locations.len()];weeks];
-    for stay in stays.iter().flatten() {
-        let mut from=stay.from.0;
-        while from<stay.to.0 {
-            let week=(from/WEEK_MINUTES) as usize;
-            let until=stay.to.0.min((from/WEEK_MINUTES+1)*WEEK_MINUTES);
-            spent[week.min(weeks-1)][stay.place.index()]+=u64::from(until-from);
-            from=until;
-        }
-    }
-    spent
-}
 
 #[cfg(test)]
 mod tests {
@@ -184,19 +165,6 @@ mod tests {
             if content.locations[index].safe {assert_eq!((place.actual,place.hunts),(Some(0),0),"a safe place is of no danger and nobody hunts in it");}
         }
         assert!(all.iter().any(|place|!place.believed.is_empty()&&place.actual.is_some_and(|actual|actual>0)));
-    }
-
-    #[test]
-    fn traffic_is_every_minute_of_every_life_in_the_week_and_the_place_it_was_spent_in() {
-        let (content,world)=twelve_days();
-        let stays=crate::timeline::stays(world,content);
-        let weeks=traffic(world,content,&stays);
-        assert_eq!(weeks.len(),2,"twelve days are two weeks, the second not yet whole");
-        let lived:u64=stays.iter().flatten().map(|stay|u64::from(stay.minutes())).sum();
-        assert_eq!(weeks.iter().flatten().sum::<u64>(),lived);
-        let first:u64=weeks[0].iter().sum();
-        assert!(first<=u64::from(WEEK_MINUTES)*world.players.len() as u64&&first>weeks[1].iter().sum::<u64>());
-        assert!(weeks[0][content.population.start.index()]>0);
     }
 
     #[test]

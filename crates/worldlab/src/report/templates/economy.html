@@ -1,0 +1,104 @@
+{#
+  The economy as it changed from day to day. One chart draws the col the purses held
+  against all that had come in and gone out; under it every count and every flow of col
+  is a row with a small line of its own days. Every figure is in the text or a mark's
+  title; a mark only repeats it.
+#}
+
+{# What each day added to a count, as a small line ending on a dot. `series` tints it where its row has a colour. #}
+{% macro course(drawn) %}
+<svg class="spark" viewBox="0 0 {{ drawn.width }} {{ drawn.height }}" width="{{ drawn.width }}" height="{{ drawn.height }}" role="img" aria-label="{{ drawn.said }}"><title>{{ drawn.said }}</title><polyline points="{{ drawn.points }}"/><circle cx="{{ drawn.x }}" cy="{{ drawn.y }}" r="3"/></svg>
+{% endmacro %}
+
+<section id="{{ anchor }}" class="economy">
+    <h2>{{ title }}</h2>
+    <p class="note">The world began with {{ began_with }} {{ col }} in its purses. {{ earned.total }} more came in and {{ spent.total }} went out for good; purses hold {{ held }}, including {{ estates }} in estates.</p>
+    <figure class="econ-chart">
+        <svg class="tl-plot" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="{{ chart.said }}">
+            {% for rule in chart.rules %}
+                <path class="tl-rule" d="M{{ chart.left }} {{ rule.y }}.5H{{ chart.right }}"></path>
+                <text x="{{ chart.left - 6 }}" y="{{ rule.y + 3 }}" text-anchor="end">{{ rule.col }}</text>
+            {% endfor %}
+            {% for day in chart.days %}
+                <text x="{{ day.x }}" y="{{ chart.floor + 14 }}" text-anchor="middle">{{ day.day }}</text>
+            {% endfor %}
+            {% for line in chart.lines %}
+                <g class="econ-line" data-line="{{ line.name }}">
+                    <title>Col {{ line.said }}: {{ line.told }}</title>
+                    <polyline points="{{ line.points }}"></polyline>
+                    <circle cx="{{ line.x }}" cy="{{ line.y }}" r="3.5"></circle>
+                </g>
+            {% endfor %}
+        </svg>
+        <figcaption>
+            <ul class="econ-legend">
+                {% for line in chart.lines %}<li data-line="{{ line.name }}"><i aria-hidden="true"></i>{{ line.said }} <b>{{ line.now }}</b></li>{% endfor %}
+            </ul>
+            <p class="note">Col by day, counted from the first.{% if kept + 1 < days %} The run kept its state for {{ kept }} of its {{ days }} days: the lines join those.{% endif %}</p>
+        </figcaption>
+    </figure>
+    <div class="econ-grid">
+        {# What was made, caught, eaten and sold: a row for each sort, with what each day added and the count it came to. #}
+        {% for tally in tallies %}
+            <article class="econ">
+                <h3>{{ tally.title }}</h3>
+                <p class="field-by">{{ tally.counts }}</p>
+                <ul class="courses">
+                    {% for line in tally.lines %}
+                        <li><span class="bar-label">{{ line.label }}</span>{{ course(line.course) }}<b>{{ line.amount }}</b></li>
+                    {% endfor %}
+                </ul>
+            </article>
+        {% endfor %}
+        {% if spent.parts %}
+            <article class="econ">
+                <h3>Where the col went</h3>
+                <p class="field-by">{{ spent.total }} {{ col }} paid to shops, inns, landlords and stations: none of it came back.</p>
+                {# One bar divided as the col was, a part to a colour. #}
+                <div class="stack" role="img" aria-label="{% for part in spent.parts %}{% if not loop.first %}, {% endif %}{{ part.label }} {{ part.share }}{% endfor %}">
+                    {% for part in spent.parts %}
+                        <span data-series="{{ loop.index }}" data-category="{{ part.label }}" style="flex-grow:{{ part.col }}" title="{{ part.label }}: {{ part.amount }} col ({{ part.share }})"></span>
+                    {% endfor %}
+                </div>
+                <ul class="courses legend">
+                    {% for part in spent.parts %}
+                        <li data-category="{{ part.label }}"><span class="bar-label"><i data-series="{{ loop.index }}" data-category="{{ part.label }}" aria-hidden="true"></i>{{ part.label }}</span>{{ course(part.course) }}<b>{{ part.amount }} col</b><small>{{ part.share }}</small></li>
+                    {% endfor %}
+                </ul>
+            </article>
+        {% endif %}
+        {% if earned.parts %}
+            <article class="econ">
+                <h3>Where the col came from</h3>
+                <p class="field-by">{{ earned.total }} {{ col }} that entered the world after its first day.</p>
+                <ul class="courses legend">
+                    {% for part in earned.parts %}<li><span class="bar-label">{{ part.label }}</span>{{ course(part.course) }}<b>{{ part.amount }} col</b><small>{{ part.share }}</small></li>{% endfor %}
+                </ul>
+            </article>
+        {% endif %}
+        {# Each town's price for a unit of each stock: a row to a stock, a column to a town. #}
+        {% if towns %}
+            <article class="econ">
+                <h3>Town prices for stock</h3>
+                <p class="field-by">{{ col_word }} for a unit in a shop, before haggling, over {{ weeks }} week{% if weeks != 1 %}s{% endif %}; the figure is this week's.</p>
+                <table class="prices">
+                    <thead><tr><td></td>{% for town in towns %}<th scope="col">{{ town }}</th>{% endfor %}</tr></thead>
+                    <tbody>
+                        {% for stock in stocks %}
+                            <tr>
+                                <th scope="row">{{ stock.name }}</th>
+                                {% for price in stock.prices %}
+                                    <td>
+                                        {# A line through the stock's weeks in this town, ending on a dot at this week's. #}
+                                        <svg class="spark" viewBox="0 0 {{ price.width }} {{ price.height }}" width="{{ price.width }}" height="{{ price.height }}" role="img" aria-label="{{ price.said }}"><title>{{ price.said }}</title><polyline points="{{ price.points }}"/><circle cx="{{ price.x }}" cy="{{ price.y }}" r="{{ price.radius }}"/></svg>
+                                        <span class="bar-value">{{ price.now }}</span>
+                                    </td>
+                                {% endfor %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </article>
+        {% endif %}
+    </div>
+</section>

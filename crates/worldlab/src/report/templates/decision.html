@@ -1,0 +1,23 @@
+{#
+  What a kept decision weighed. In words first: what was chosen over what, how clearly, and
+  what decided it. The figures wait behind the disclosure. Then the beliefs it rested on.
+#}
+{% if choice %}
+    <h3>The choice</h3>
+    <p>{{ choice.said }}</p>
+    {{ choice.plot }}
+    <details class="more">
+        <summary>The scores</summary>
+        <p class="note">{{ choice.figures }} Below, the best of the courses with the considerations that counted most in each.</p>
+        <div class="tally-scroll">
+            <table class="tally-table scored">
+                <thead><tr><th scope="col">Course</th><th scope="col" class="num">Score</th><th scope="col">What counted</th></tr></thead>
+                <tbody>{{ choice.rows }}</tbody>
+            </table>
+        </div>
+    </details>
+{% endif %}
+{% if beliefs %}
+    <h3>Beliefs acted on</h3>
+    <ul class="believed">{% for belief in beliefs %}<li>{{ belief }}</li>{% endfor %}</ul>
+{% endif %}

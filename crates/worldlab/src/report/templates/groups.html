@@ -1,0 +1,11 @@
+{% from "ui.html" import worklist %}
+{# The notable groups of a history: the companies with the most hunts, the households that held the most, every raid that mustered. #}
+<section id="{{ anchor }}" class="groups">
+    <h2>{{ title }}</h2>
+    <p class="note">A company is one roster that hunted in one party at least {{ hunts }} times; a household is a home that has held two people at once; a raid's company is whoever was at its muster. Each opens who, from when to when, what they did together and how it ended.</p>
+    {% for list in lists %}
+        <h3>{{ list.title }}</h3>
+        {{ worklist(list.rows) }}
+        {% if list.more %}<p class="note">{{ list.more }} more companies are linked from the sheets of the people in them.</p>{% endif %}
+    {% endfor %}
+</section>

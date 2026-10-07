@@ -1,0 +1,22 @@
+{% from "ui.html" import facts %}
+{# A raid company's sheet: the muster, who walked away, the fight, every battle its outings still identify, and each march. #}
+<p class="lede">{{ lede }}</p>
+{% if left %}{{ facts(left, "wide") }}{% endif %}
+{# What they did together is the boss fight: its sheet tells it blow by blow. #}
+{% if fights %}<h3>The fight</h3><p class="fights">{{ fights }}</p>{% endif %}
+{% if battles %}
+    <h3>Every battle</h3>
+    <ol class="story" data-raid-battles>
+        {% for battle in battles %}
+            <li data-battle="{{ battle.id }}" data-result="{{ battle.result_key }}">
+                <span class="day">Day {{ battle.day }} · {{ battle.clock }}</span>
+                Met {{ battle.enemy }} at {{ battle.place }} and {{ battle.result }}{% if battle.receipt %}: {{ battle.receipt|join(", ") }}{% endif %}.
+                {#- A retained fight opens the full battle sheet; the outing log keeps only its outcome. #}
+                {%- if battle.sheet %}<span class="fights">{{ battle.sheet }}</span>{% else %}<span class="meta">Outing log only</span>{% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+    {% if missing %}<p class="note">{{ missing }} more {{ "battle" if missing == 1 else "battles" }} are counted in the outing totals, but their individual log entries were not kept.</p>{% endif %}
+{% endif %}
+{# Each time they set out is told whole on its own sheet. #}
+{% if marches %}<h3>The march</h3><p class="fights" data-marches>{{ marches }}</p>{% endif %}

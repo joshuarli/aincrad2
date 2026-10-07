@@ -64,7 +64,8 @@ Usage: worldlab <COMMAND>
 Commands:
   run [RUN OPTIONS]
   world [RUN OPTIONS]
-  history <RUN> [-o, --output <OUTPUT>]
+  history <RUN> [-o, --output <OUTPUT>] [--assets <DIR>]
+                                 Render a saved run; --assets reads style, scripts and markup from DIR
   keep-decisions <RUN>           Replay detailed choice scores and refresh history
   verify <RUN>
   health <RUN|BATCH> [--json]
@@ -145,7 +146,8 @@ impl Default for RunOptions {
 enum Cmd {
     Run { options:RunOptions },
     Told { options:RunOptions, progress:bool },
-    History { run:PathBuf, output:Option<PathBuf> },
+    /// `assets` is a directory to read the page's stylesheet, scripts and markup from in place of the compiled-in set.
+    History { run:PathBuf, output:Option<PathBuf>, assets:Option<PathBuf> },
     KeepDecisions { run:PathBuf },
     #[cfg(feature="memory-audit")]
     AuditMemory { run:PathBuf },
@@ -218,7 +220,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut kind,mut actor,mut from,mut to,mut at,mut storylet,mut player)=(None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>);
     let mut bindings=Vec::new();let mut story=None::<PathBuf>;
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
-    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let mut only=None;
+    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let mut only=None;let mut assets=None::<PathBuf>;
     while let Some(arg)=parser.next()? {
         let runs=matches!(name.as_str(),"run"|"world"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play");
         match arg {
@@ -239,6 +241,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("profile") if runs=>options.profile=Some(text(&mut parser)?),
             Long("progress") if name=="world"=>progress=true,
             Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench")=>options.output=Some(path(&mut parser)?),
+            Long("assets") if name=="history"=>assets=Some(path(&mut parser)?),
             Long("seeds") if matches!(name.as_str(),"batch"|"ablate"|"sweep")=>seeds=Some(text(&mut parser)?),
             Long("only") if name=="ablate"=>only=Some(text(&mut parser)?),
             Long("why") if matches!(name.as_str(),"bio"|"sample")=>why=true,
@@ -265,7 +268,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let cmd=match name.as_str() {
         "run"=>{positionals(values,[])?;Cmd::Run {options}}
         "world"=>{positionals(values,[])?;Cmd::Told {options,progress}}
-        "history"=>{let [run]=positionals(values,["RUN"])?;Cmd::History {run:run.into(),output:options.output}}
+        "history"=>{let [run]=positionals(values,["RUN"])?;Cmd::History {run:run.into(),output:options.output,assets}}
         "keep-decisions"=>{let [run]=positionals(values,["RUN"])?;Cmd::KeepDecisions {run:run.into()}}
         #[cfg(feature="memory-audit")]
         "audit-memory"=>{let [run]=positionals(values,["RUN"])?;Cmd::AuditMemory {run:run.into()}}
@@ -344,7 +347,14 @@ fn execute(cmd:Cmd)->Result<()> {
     match cmd {
         Cmd::Run { options } => { let measured = run(&options)?; println!("{}", a2_sim::world::hex(&measured.world.hash())); }
         Cmd::Told { options,progress } => { let path=run_world_with_progress(&options,progress)?;println!("{}",path.display()); }
-        Cmd::History { run,output } => { let saved=storage::load(&run)?;let path=output.unwrap_or_else(||run.join("history.html"));write_history(&saved,&path)?;println!("{}",path.display()); }
+        Cmd::History { run,output,assets } => {
+            let saved=storage::load(&run)?;let path=output.unwrap_or_else(||run.join("history.html"));
+            match assets {
+                Some(dir)=>fs::write(&path,a2_worldlab::report::render_with(&saved,&a2_worldlab::report::Assets::from_dir(&dir)?))?,
+                None=>write_history(&saved,&path)?,
+            }
+            println!("{}",path.display());
+        }
         Cmd::KeepDecisions { run } => {
             let mut saved=storage::load(&run)?;
             saved.decisions=a2_worldlab::decisions::keep(&saved)?;
@@ -1173,7 +1183,7 @@ mod tests {
         assert!(recorded.iter().any(|event|!event.reasons.is_empty()),"native decisions retain their reasons");
         let original=fs::read(&page).unwrap();
         let offline=root.join("offline.html");
-        execute(Cmd::History {run:root.clone(),output:Some(offline.clone())}).unwrap();
+        execute(Cmd::History {run:root.clone(),output:Some(offline.clone()),assets:None}).unwrap();
         assert_eq!(fs::read(offline).unwrap(),original,"offline history uses stored causes and reasons");
         assert!(String::from_utf8(original).unwrap().contains("only the reasons on the event remain"));
         assert!(!a2_worldlab::decisions::path(root).exists());

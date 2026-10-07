@@ -1,0 +1,43 @@
+{% from "ui.html" import facts %}
+{#
+  A death, from what killed them back through the half day before: whether it followed from
+  something false, where they were, who was with them, what they carried, and what they chose.
+#}
+<p class="lede">{{ lede }}</p>
+{# Said plainly: whether the death followed from something false, and whose word it was. #}
+{% for verdict in verdicts %}<p class="verdict"{% if verdict.false %} data-verdict="false"{% endif %}>{{ verdict.said }}</p>{% endfor %}
+<h3>The last 12 hours</h3>
+{{ strip }}
+<h3>How it came to this</h3>
+<ol class="story">
+    {% for step in steps %}<li><span class="day">{{ step.head }}</span>{{ step.said }}</li>{% endfor %}
+</ol>
+{# The decisions of the half day before, earliest first, and the first that was close. #}
+{% if not chain %}
+    <p class="note">{{ unchosen }}</p>
+{% else %}
+    <h3>Close calls</h3>
+    <p>{{ close_said }}</p>
+    <details class="more">
+        <summary>The last {{ chain_count }}, as they were scored</summary>
+        <div class="tally-scroll">
+            <table class="tally-table scored">
+                <thead><tr><th scope="col">When</th><th scope="col">Went on to</th><th scope="col">Their course</th><th scope="col">Next best</th><th scope="col" class="num">Ahead by</th></tr></thead>
+                <tbody>
+                    {% for decision in chain %}
+                        <tr{% if decision.close %} data-close{% endif %}>
+                            <th scope="row">{{ decision.when }}</th>
+                            <td>{{ decision.did }}</td>
+                            <td>{{ decision.course }}</td>
+                            <td>{{ decision.next }}{% if decision.next_score is not none %} <span class="meta">{{ decision.next_score }}</span>{% endif %}</td>
+                            <td class="num">{{ decision.ahead }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </details>
+    {{ last_decision }}
+{% endif %}
+{{ reasons }}
+{{ facts(own, "wide") }}

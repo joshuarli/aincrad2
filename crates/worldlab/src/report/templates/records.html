@@ -1,0 +1,17 @@
+{#
+  A panel of records: a line on how to read it, then dated lines under a heading for each
+  kind. A line says what happened and ends on what opens it. `key` names the attribute a
+  line carries to say which kind it is of.
+#}
+<section id="{{ anchor }}" class="{{ class }}">
+    <h2>{{ title }}</h2>
+    <p class="note">{{ note }}</p>
+    {% for list in lists %}
+        {% if list.title %}<h3>{{ list.title }}</h3>{% endif %}
+        <ul class="worklist">
+            {% for row in list.rows %}
+                <li{% if key %} data-{{ key }}="{{ row.kind }}"{% endif %}><span class="day">{{ row.when }}</span><span class="told"{{ row.lean }}>{{ row.told }}</span>{{ row.opens }}</li>
+            {% endfor %}
+        </ul>
+    {% endfor %}
+</section>

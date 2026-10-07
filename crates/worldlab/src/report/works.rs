@@ -3,6 +3,7 @@
 //! opens a sheet saying who, where, when, how rare it was, the rule and the figures it
 //! came by, and the rest of its story. Which works are notable is `a2_analysis::works`'s
 //! to say; this only words them.
+use super::assets::html;
 use std::collections::BTreeMap;
 use std::fmt::Write;
 use a2_analysis::scales::{numeral,percent};
@@ -249,7 +250,7 @@ impl<'a> Ctx<'a> {
         facts=facts.add("Where",self.mention(Ref::Location(event.location))).add("When",day_and_hour(event.time)).add("How rare",capital(&rarity));
         let mut figures=self.figures(&work,event);
         if let Some(commitment)=event.commitment.and_then(|id|saved.world.standing.commitments.get(id.index())) {figures=self.terms(figures,commitment);}
-        let mut body=format!("<p class=\"lede\">{}</p>{}{}",self.told_event(event),facts.html(""),figures.html("wide"));
+        let mut body=format!("<p class=\"lede\">{}</p>{}{}",self.told_event(event),facts.html(self.assets,""),figures.html(self.assets,"wide"));
         if !work.story.is_empty() {
             body.push_str("<h3>The rest of it</h3><ol class=\"story\">");
             for part in work.story.iter().take(STORY_LINES) {
@@ -540,17 +541,18 @@ pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String
     let shown=works::shown(&ctx.works.works,|work|tells(ctx.chronicled(work.event).time),PER_FIELD,PER_KIND);
     if shown.is_empty() {return String::new();}
     let people=ctx.saved.world.players.len();
-    let mut out=format!("<section id=\"{anchor}\" class=\"works\"><p class=\"label\">Beside the fights</p><h2>Notable works</h2><p class=\"works-note\">What was caught, made, found, kept and lost that few in this world did. Whatever happened more than {} among {people} people is left to the tallies, unless it was the first or the largest of its kind; what came of a thing counts for it. Each entry opens who, where, when and the figures behind it.</p>",plural(works::rare_limit(people),"time","times"));
-    let mut field=None::<Field>;
+    // A heading for each field, in the order the fields come.
+    let mut lists:Vec<(Field,Vec<minijinja::Value>)>=Vec::new();
     for work in shown {
-        if field!=Some(work.field) {
-            if field.is_some() {out.push_str("</ul>");}
-            write!(out,"<h3>{}</h3><ul class=\"worklist\">",work.field.title()).expect("string write");field=Some(work.field);
-        }
+        if lists.last().is_none_or(|(last,_)|*last!=work.field) {lists.push((work.field,Vec::new()));}
         let event=ctx.chronicled(work.event);
-        write!(out,"<li data-field=\"{}\"><span class=\"day\">Day {}</span><span class=\"told\"{}>{}{}</span>{}</li>",work.field.name(),event.time.day(),ctx.work_valence_attr(work.event),ctx.told_event(event),ctx.why_of(event),ctx.mention(Ref::Work(work.event))).expect("string write");
+        lists.last_mut().expect("a list was begun").1.push(minijinja::context! {kind=>work.field.name(),when=>format!("Day {}",event.time.day()),lean=>html(ctx.work_valence_attr(work.event)),told=>html(ctx.told_event(event)+&ctx.why_of(event)),opens=>html(ctx.mention(Ref::Work(work.event)))});
     }
-    out.push_str("</ul></section>");out
+    ctx.assets.render("records.html",minijinja::context! {
+        anchor,class=>"works",title=>TITLE,key=>"field",
+        note=>html(format!("What was caught, made, found, kept and lost that few in this world did. Whatever happened more than {} among {people} people is left to the tallies, unless it was the first or the largest of its kind; what came of a thing counts for it. Each entry opens who, where, when and the figures behind it.",plural(works::rare_limit(people),"time","times"))),
+        lists=>lists.into_iter().map(|(field,rows)|minijinja::context! {title=>field.title(),rows}).collect::<Vec<_>>(),
+    })
 }
 
 /// What the guide's chapter list calls the section.

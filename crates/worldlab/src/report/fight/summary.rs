@@ -42,7 +42,7 @@ impl<'a> Ctx<'a> {
             .add(self.mention_as(Word::LastBlow,"Last blow"),last);
         // The outing it was fought on, where the run still holds it.
         let facts=match fight.expedition.filter(|id|saved.world.expedition(*id).is_some()) {Some(id)=>facts.add("Fought on",self.mention(Ref::Expedition(id))),None=>facts};
-        out.push_str(&facts.html("totals"));
+        out.push_str(&facts.html(self.assets,"totals"));
         out.push_str(&self.fight_rewards(fight));
         let mut damage_values:Vec<i64>=rows.iter().flat_map(|row|[row.dealt,row.taken]).filter(|value|*value>0).collect();damage_values.sort_unstable();
         let mut healing_values:Vec<i64>=rows.iter().map(|row|row.healed).filter(|value|*value>0).collect();healing_values.sort_unstable();

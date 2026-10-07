@@ -1,0 +1,50 @@
+{% from "ui.html" import valence %}
+{#
+  What a person is known for and how truly, then what moved their karma and what it
+  brought them. Their fame and karma themselves stand at the head of the sheet.
+#}
+<h3>{{ title }}</h3>
+{# What they did, how many living people hold an account of it, and how many of those have the count wrong. #}
+{% if deeds %}
+    <table class="history-table deeds">
+        <thead><tr><th>Known for</th><th class="number">Times</th><th class="number">Believed by</th><th>First held by</th></tr></thead>
+        <tbody>
+            {% for deed in deeds %}
+                <tr>
+                    <td{{ valence(deed.lean) }}>{{ deed.words }}</td>
+                    <td class="number">{{ deed.times }}</td>
+                    <td class="number">
+                        {{ deed.held }}
+                        {%- if deed.wrong %} <small data-valence="bad">{{ deed.wrong }} wrongly</small>{% endif %}
+                        {#- Where those who hold it stand is worth saying once a name has carried past one floor. #}
+                        {%- if deed.floors|length > 1 %} <small>floors {{ deed.floors|join(", ") }}</small>{% endif %}
+                    </td>
+                    <td>{% if deed.first %}{{ deed.first.name }} <small>day {{ deed.first.day }}</small>{% endif %}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+{# Judgments of one kind and size are one line: what it was, how often, and what it came to. #}
+{% if judgments %}
+    <h4>Karma changes</h4>
+    <ul class="ledger">
+        {% for judgment in judgments %}
+            <li><span>{{ judgment.kind }}{% if judgment.times > 1 %} <small>×{{ judgment.times }}</small>{% endif %}</span><b{{ valence(judgment.lean) }}>{{ judgment.total }}</b></li>
+        {% endfor %}
+    </ul>
+    {% if smaller %}<p class="note">and {{ smaller }} smaller.</p>{% endif %}
+{% endif %}
+{% if fortunes %}
+    <h4>Fortunes</h4>
+    <ul class="ledger">
+        {% for fortune in fortunes %}
+            <li title="Karma leaned this by {{ fortune.lean }} per thousand"><span><small>Day {{ fortune.day }}</small> {{ fortune.words }}</span><b{{ valence(fortune.valence) }}>{{ fortune.signed }}</b></li>
+        {% endfor %}
+    </ul>
+{% endif %}
+{# What the living make of their luck, as a count each way. #}
+{% if luck %}
+    <h4>Reputed luck</h4>
+    <p class="luck-views"><span data-valence="good">{{ luck.lucky }} think them lucky</span> · <span data-valence="bad">{{ luck.unlucky }} unlucky</span>{% if luck.neither %} · {{ luck.neither }} neither{% endif %}</p>
+{% endif %}

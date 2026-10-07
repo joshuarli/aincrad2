@@ -7,6 +7,7 @@ use a2_base::{SimTime,ids::{BossId,EventId,LocationId,PlayerId}};
 use a2_content::FloorDef;
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
 use crate::storage::SavedRun;
+mod assets;
 mod bands;
 mod craft;
 mod lives;
@@ -31,6 +32,9 @@ mod why;
 mod knowledge;
 mod renown;
 mod places;
+pub use assets::Assets;
+use assets::html;
+use minijinja::context;
 use codex::{Term,Word};
 use sheets::{Ctx,Moment,Ref,Template};
 
@@ -257,15 +261,18 @@ pub fn explained(saved:&SavedRun)->Vec<EventId> {
 }
 
 /// Rendering consumes the completed run only; it neither advances nor replays it.
-pub fn render(saved:&SavedRun)->String {
+pub fn render(saved:&SavedRun)->String {render_with(saved,Assets::built_in())}
+
+/// The same page made of another set of assets.
+pub fn render_with(saved:&SavedRun,assets:&Assets)->String {
     let tabs=tabs(saved);
     let progression=Arc::new(board::progression(&tabs));
     let pages:Vec<Page>=tabs.iter().enumerate().map(|(index,tab)|{
         let scores=history::significance_scores(&tab.saved.world,&tab.saved.content);
         let (chapters,ending)=chapters(tab,&scores);
-        page(tab,index.checked_sub(1).map(|before|&tabs[before]),tabs.len()>1,&chapters,ending,&scores,progression.clone(),index)
+        page(tab,index.checked_sub(1).map(|before|&tabs[before]),tabs.len()>1,&chapters,ending,&scores,progression.clone(),index,assets)
     }).collect();
-    document(saved,&pages)
+    document(saved,&pages,assets)
 }
 
 /// The chapters of one tab and how its floor ended. Standing facts (who lives, who holds
@@ -411,21 +418,15 @@ fn chapters(tab:&Tab,scores:&[i64])->(Vec<Chapter>,&'static str) {
 fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
     let saved=ctx.saved;
     let (creatures,places,bosses)=(saved.content.monsters.iter().filter(|monster|ctx.reached_monster(monster.id)).count(),saved.content.locations.iter().filter(|place|ctx.reached_location(place.id)).count(),saved.content.bosses.iter().filter(|boss|ctx.reached_boss(boss.id)).count());
+    let count=|count:usize,one:&str,many:&str|works::plural(i64::try_from(count).expect("a count fits"),one,many);
+    let story=chapters.iter().enumerate().map(|(index,chapter)|context! {anchor=>tab.anchor(index),title=>chapter.title}).collect::<Vec<_>>();
     // Three short lists and not one long one: the run at a glance, its story, and its records.
-    let mut out=String::new();
-    write!(out,"<div class=\"sidebar-section\">{}<small class=\"sidebar-note\">{} players · {} creatures · {} places · {} bosses</small></div>",ctx.mention_as(Ref::Directory(sheets::Directory::Floor),"Floor guide"),saved.world.players.len(),creatures,places,bosses).expect("string write");
-    out.push_str("<nav class=\"chapter-nav\" aria-label=\"History chapters\"><h3>At a glance</h3><ul>");
-    out.push_str(&panels::nav(ctx,tab,panels::Place::Header));
-    out.push_str(&panels::nav(ctx,tab,panels::Place::BeforeChapters));
-    out.push_str("</ul><h3>Story</h3><ul>");
-    for (index,chapter) in chapters.iter().enumerate() {
-        let anchor=tab.anchor(index);
-        write!(out,"<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a></li>",escape(chapter.title)).expect("string write");
-    }
-    out.push_str("</ul><h3>Records</h3><ul>");
-    out.push_str(&panels::nav(ctx,tab,panels::Place::AfterChapters));
-    out.push_str("</ul></nav>");
-    out
+    let glance:Vec<_>=panels::nav(ctx,tab,panels::Place::Header).into_iter().chain(panels::nav(ctx,tab,panels::Place::BeforeChapters)).collect();
+    ctx.assets.render("sidebar.html",context! {
+        directory=>html(ctx.mention_as(Ref::Directory(sheets::Directory::Floor),"Floor guide")),
+        counts=>[count(saved.world.players.len(),"player","players"),count(creatures,"creature","creatures"),count(places,"place","places"),count(bosses,"boss","bosses")],
+        lists=>[context! {title=>"At a glance",links=>glance},context! {title=>"Story",links=>story},context! {title=>"Records",links=>panels::nav(ctx,tab,panels::Place::AfterChapters)}],
+    })
 }
 
 /// One tab, rendered: its name on the tab bar, its part of the guide, its story, and the
@@ -435,9 +436,9 @@ struct Page {key:String,label:(String,String),last:bool,guide:String,story:Strin
 /// `shared` says the page has other tabs.
 /// What changed between the moment of the tab before and this one's, as a row of figures:
 /// the tab's own answer to "what happened on this floor" before any panel is read.
-fn changes(tab:&Tab,before:&Tab)->String {
+fn changes(tab:&Tab,before:&Tab)->Option<minijinja::Value> {
     let (world,then)=(&tab.saved.world,&before.saved.world);
-    let Some(since)=tab.since else {return String::new();};
+    let since=tab.since?;
     let died=world.players.iter().filter(|player|matches!(player.life,a2_sim::state::Life::Dead {at,..} if at>since.time)).count();
     let levels:u32=world.players.iter().zip(&then.players).map(|(now,then)|u32::from(now.body.level.saturating_sub(then.body.level))).sum();
     let top=|world:&World|world.players.iter().map(|player|player.body.level).max().unwrap_or(0);
@@ -445,29 +446,29 @@ fn changes(tab:&Tab,before:&Tab)->String {
     let places=tab.events("discovery").len();
     let bands=world.groups.iter().filter(|group|group.founded>since.time).count();
     let purse=purses(world)-purses(then);
-    let mut out=format!("<section class=\"since\"><p class=\"label\">Since floor {} fell · days {}–{}</p><dl class=\"vitals\">",since.floor,since.time.day(),world.time.day());
-    let mut say=|label:&str,value:String,lean:&str|write!(out,"<div class=\"vital\"><dt class=\"label\">{label}</dt><dd{lean}>{value}</dd></div>").expect("string write");
-    say("Died",died.to_string(),if died>0 {" data-valence=\"bad\""} else {""});
-    say("Levels gained",format!("+{levels}"),"");
-    say("Highest level",format!("{} → {}",top(then),top(world)),"");
-    say("Places found",places.to_string(),"");
-    say("Bands founded",bands.to_string(),"");
-    say("Col held by the living",format!("{}{}",if purse<0 {"−"} else {"+"},grouped(purse.unsigned_abs())),if purse<0 {" data-valence=\"bad\""} else {""});
-    out.push_str("</dl></section>");out
+    let figure=|label:&str,value:String,ill:bool|context! {label,value,lean=>if ill {"bad"} else {""}};
+    Some(context! {floor=>since.floor,from=>since.time.day(),to=>world.time.day(),figures=>[
+        figure("Died",died.to_string(),died>0),
+        figure("Levels gained",format!("+{levels}"),false),
+        figure("Highest level",format!("{} → {}",top(then),top(world)),false),
+        figure("Places found",places.to_string(),false),
+        figure("Bands founded",bands.to_string(),false),
+        figure("Col held by the living",format!("{}{}",if purse<0 {"−"} else {"+"},grouped(purse.unsigned_abs())),purse<0),
+    ]})
 }
 
 /// `before` is the tab told before this one, where there is one.
-fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],ending:&str,scores:&[i64],progression:Arc<Vec<board::FieldMoment>>,progression_index:usize)->Page {
+fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],ending:&str,scores:&[i64],progression:Arc<Vec<board::FieldMoment>>,progression_index:usize,assets:&Assets)->Page {
     let saved=&tab.saved;let world=&saved.world;
     // One moment's snapshot gives every repeated mention the same link and the
     // same sheet; each is rendered once and the sheets live in the library.
-    let ctx=Ctx::new(saved,Standings::new(saved),biographies(saved,scores)).with_field_progression(progression,progression_index)
+    let ctx=Ctx::new(saved,Standings::new(saved),biographies(saved,scores)).made_of(assets).with_field_progression(progression,progression_index)
         .standing(tab.moment(),tab.floor,shared).telling_since(tab.since.map(|fall|fall.time))
-        .after(before.zip(tab.since).map(|(before,fall)|{
+        .after(before.zip(tab.since).map(|(before,_)|{
             let then=&before.saved;
             let mut famous:Vec<_>=then.world.players.iter().map(|person|(then.world.fame(person.id),person.id)).filter(|(fame,_)|*fame>0).collect();
             famous.sort_by_key(|(fame,id)|(std::cmp::Reverse(*fame),*id));
-            sheets::Before {floor:fall.floor,economy:a2_analysis::economy::economy(&then.world,&then.content),famous:famous.into_iter().map(|(_,id)|id).collect()}
+            sheets::Before {famous:famous.into_iter().map(|(_,id)|id).collect()}
         }));
     let guide=guide(&ctx,tab,chapters);
     let survivors=world.players.iter().filter(|player|player.is_alive()).count();
@@ -477,72 +478,45 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],ending:&str
         (true,Some(floor),FloorState::Unfinished)=>format!("A history of {} players through day {}, with floor {floor} still standing.",world.players.len(),world.time.day()),
         _=>format!("A history of {} players, through day {}.",world.players.len(),world.time.day()),
     };
-    let mut story=format!("<header class=\"masthead column\"><h1>The lives between the first and last day</h1><p class=\"dek\">{dek}</p><dl class=\"vitals\">");
     let cleared=floors::clears(world,&saved.content).len();
     let top=world.players.iter().map(|player|player.body.level).max().unwrap_or(0);
-    let mut vitals=vec![("Outcome",escape(ending)),("Survivors",format!("{survivors} of {}",world.players.len())),("Day",world.time.day().to_string()),("Highest level",top.to_string())];
-    if saved.content.floors.len()>1 {vitals.push(("Floors cleared",format!("{cleared} of {}",saved.content.floors.len())));}
-    for (label,value) in vitals {
-        write!(story,"<div class=\"vital\"><dt class=\"label\">{label}</dt><dd>{value}</dd></div>").expect("string write");
-    }
-    story.push_str("</dl>");
-    if let Some(before)=before {story.push_str(&changes(tab,before));}
-    story.push_str(&panels::render(&ctx,tab,panels::Place::Header));
-    story.push_str("</header><main class=\"column\">");
-    story.push_str(&panels::render(&ctx,tab,panels::Place::BeforeChapters));
-    for (index,chapter) in chapters.iter().enumerate() {
-        write!(story,"<section id=\"{}\"><p class=\"label\">Chapter {}</p><h2>{}</h2>",tab.anchor(index),index+1,escape(chapter.title)).expect("string write");
+    let mut figures=vec![("Outcome",ending.to_owned()),("Survivors",format!("{survivors} of {}",world.players.len())),("Day",world.time.day().to_string()),("Highest level",top.to_string())];
+    if saved.content.floors.len()>1 {figures.push(("Floors cleared",format!("{cleared} of {}",saved.content.floors.len())));}
+    let told:Vec<_>=chapters.iter().enumerate().map(|(index,chapter)| {
+        // A fight a chapter has already opened is not offered again by a later paragraph of it.
         let mut shown=BTreeSet::new();
-        for paragraph in &chapter.paragraphs {
-            write!(story,"<p>{}{}{}</p>",rich(&ctx,&paragraph.text),ctx.fights(&paragraph.evidence,&mut shown),ctx.work_chips(&paragraph.evidence)+&ctx.expedition_chips(&paragraph.evidence)).expect("string write");
-        }
-        story.push_str("</section>");
-    }
-    story.push_str(&panels::render(&ctx,tab,panels::Place::AfterChapters));
-    story.push_str("</main>");
+        let paragraphs:Vec<_>=chapter.paragraphs.iter().map(|paragraph|html(rich(&ctx,&paragraph.text)+&ctx.fights(&paragraph.evidence,&mut shown)+&ctx.work_chips(&paragraph.evidence)+&ctx.expedition_chips(&paragraph.evidence))).collect();
+        context! {anchor=>tab.anchor(index),title=>chapter.title,paragraphs}
+    }).collect();
+    let story=assets.render("story.html",context! {
+        dek,figures=>figures.into_iter().map(|(label,value)|context! {label,value,lean=>""}).collect::<Vec<_>>(),
+        since=>before.and_then(|before|changes(tab,before)),
+        header=>html(panels::render(&ctx,tab,panels::Place::Header)),before=>html(panels::render(&ctx,tab,panels::Place::BeforeChapters)),
+        chapters=>told,after=>html(panels::render(&ctx,tab,panels::Place::AfterChapters)),
+    });
     Page {key:tab.key.clone(),label:tab.label(),last:tab.last,guide,story,entries:ctx.entries(),icons:ctx.icons.take()}
 }
 
 /// A one-tab page of the run as it ended, telling the chapters given.
 #[cfg(test)]
-fn html(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64])->String {
+fn one_tab(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64])->String {
     let tab=tabs(saved).pop().expect("a run has at least one tab");
     let progression=Arc::new(board::progression(std::slice::from_ref(&tab)));
-    document(saved,&[page(&tab,None,false,chapters,ending,scores,progression,0)])
+    document(saved,&[page(&tab,None,false,chapters,ending,scores,progression,0,Assets::built_in())],Assets::built_in())
 }
 
 /// The page: one guide and one reading column, each holding a panel for every tab, then
 /// the library every tab's mentions open into. The script expands shared fragments before
 /// the reader can open a tab or an entry.
-fn document(saved:&SavedRun,pages:&[Page])->String {
-    // The seed is the one fact about the run's making a reader may want, and it rides in the title.
-    let mut out=format!("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"color-scheme\" content=\"light dark\"><title>A world history · seed {}</title><style>",saved.meta.seed);
-    out.push_str(STYLE);
-    out.push_str("</style>");
-    // The guide and story share one inert root so a dialog makes both unreachable.
-    out.push_str("</head><body><noscript><style>#page { display: none; }</style><p>This report needs JavaScript to expand its shared content.</p></noscript><div id=\"page\"><aside class=\"world-sidebar\"><header class=\"sidebar-head\"><p class=\"label\">World guide</p><h2>Everything in this history</h2></header>");
-    // With more than one tab the floors are a menu that shows the one in view: a row of ten would not fit the guide.
-    if let Some(last)=pages.iter().find(|page|page.last).filter(|_|pages.len()>1) {
-        write!(out,"<details class=\"floor-pick\"><summary><span class=\"floor-now\"><span>{}</span><small>{}</small></span></summary>",escape(&last.label.0),escape(&last.label.1)).expect("string write");
-    }
-    out.push_str("<nav class=\"floor-tabs\" aria-label=\"Floors\">");
-    for page in pages {
-        write!(out,"<a href=\"#{}\" data-floor=\"{}\"{}><span>{}</span><small>{}</small></a>",page.key,page.key,if page.last {" aria-current=\"true\""} else {""},escape(&page.label.0),escape(&page.label.1)).expect("string write");
-    }
-    out.push_str("</nav>");
-    if pages.len()>1 {out.push_str("</details>");}
-    let panel=|page:&Page,body:&str|format!("<div class=\"floor-panel\" data-floor-panel=\"{}\"{}>{body}</div>",page.key,if page.last {""} else {" hidden"});
-    for page in pages {out.push_str(&panel(page,&page.guide));}
-    out.push_str("</aside><div class=\"reading\">");
-    for page in pages {out.push_str(&panel(page,&page.story));}
-    out.push_str("</div></div>");
-    // Sheets open as stacked dialogs in `modals`; tooltips preview whatever is hovered or
-    // focused, in `tips`. Both are filled by the script from the library that follows.
-    out.push_str("<div id=\"modals\"></div><div id=\"tips\"></div>");
-    out.push_str("<button class=\"search-launch\" type=\"button\" aria-haspopup=\"dialog\" aria-controls=\"report-search\" title=\"Search history (/)\">Search history <kbd>/</kbd></button><div id=\"search-layer\" class=\"modal-layer\" hidden><section id=\"report-search\" class=\"modal search-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"search-title\" tabindex=\"-1\"><header class=\"modal-head\"><div class=\"modal-title\"><p class=\"label\" id=\"search-floor\"></p><h2 id=\"search-title\">Search this history</h2></div><button class=\"icon-button modal-close\" type=\"button\" aria-label=\"Close search\">×</button></header><div class=\"search-body\"><label for=\"search-query\">Players, places, items and their stories</label><input id=\"search-query\" type=\"search\" placeholder=\"Search names or words…\" autocomplete=\"off\" autofocus><p id=\"search-status\" class=\"note\" role=\"status\"></p><ol id=\"search-results\" class=\"search-results\"></ol></div></section></div>");
-    out.push_str(&icons::defs(&saved.codex.lore.icons,&pages.iter().flat_map(|page|page.icons.iter().copied()).collect()));
-    out.push_str(&library(pages));
-    out.push_str("<script type=\"module\">");out.push_str(MINISEARCH);out.push_str(SEARCH);out.push_str(DEFERRED_REF);out.push_str(APP);out.push_str("</script></body></html>");
+fn document(saved:&SavedRun,pages:&[Page],assets:&Assets)->String {
+    let out=assets.render("document.html",context! {
+        seed=>saved.meta.seed,
+        style=>html(assets.style.as_str()),
+        pages=>pages.iter().map(|page|context! {key=>page.key,name=>page.label.0,note=>page.label.1,last=>page.last,guide=>html(page.guide.as_str()),story=>html(page.story.as_str())}).collect::<Vec<_>>(),
+        icons=>html(icons::defs(&saved.codex.lore.icons,&pages.iter().flat_map(|page|page.icons.iter().copied()).collect())),
+        library=>html(library(pages)),
+        script=>html(assets.script.as_str()),
+    });
     fragments::compact(&out)
 }
 
@@ -564,11 +538,6 @@ fn library(pages:&[Page])->String {
     }
     out
 }
-const STYLE:&str=include_str!("report/style.css");
-const MINISEARCH:&str=include_str!("report/minisearch.js");
-const SEARCH:&str=include_str!("report/search.js");
-const DEFERRED_REF:&str=include_str!("report/deferred-ref.js");
-const APP:&str=include_str!("report/app.js");
 mod fragments;
 
 

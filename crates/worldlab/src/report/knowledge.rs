@@ -2,6 +2,8 @@
 //! hand, a block on a person's sheet of what they knew, got wrong and passed on, and a
 //! board of the world's knowledge. `a2_analysis::knowledge` reads the records; this words
 //! and draws them.
+use minijinja::context;
+use super::assets::html;
 use std::fmt::Write;
 use std::collections::BTreeSet;
 use a2_analysis::knowledge::{self,Hearing,Travel};
@@ -86,10 +88,10 @@ impl<'a> Ctx<'a> {
         let saved=self.saved;let world=&saved.world;let travel=self.travel(key);
         let people=world.players.len();let heard=travel.hearings.len();
         let found=travel.found().expect("a fact that travelled was held by someone");
-        let mut body=if travel.tracked {
-            format!("<p class=\"lede\">{}: first held by {} on day {}, {}. {heard} of {people} people came to hold it and {} never heard; {} hold it {}.</p>",capital(&self.fact_said(key)),self.mention(Ref::Player(found.learner)),found.time.day(),self.hearing_said(found,true),people-heard.min(people),travel.holders,self.moment.when())
+        let lede=if travel.tracked {
+            format!("{}: first held by {} on day {}, {}. {heard} of {people} people came to hold it and {} never heard; {} hold it {}.",capital(&self.fact_said(key)),self.mention(Ref::Player(found.learner)),found.time.day(),self.hearing_said(found,true),people-heard.min(people),travel.holders,self.moment.when())
         } else {
-            format!("<p class=\"lede\">{}: {heard} of {people} people hold it {}, the first of them {} since day {}. The pack does not record each hearing of this kind of fact, so this is who holds it now, when each came to and from whom; whoever has since lost it is not told.</p>",capital(&self.fact_said(key)),self.moment.when(),self.mention(Ref::Player(found.learner)),found.time.day())
+            format!("{}: {heard} of {people} people hold it {}, the first of them {} since day {}. The pack does not record each hearing of this kind of fact, so this is who holds it now, when each came to and from whom; whoever has since lost it is not told.",capital(&self.fact_said(key)),self.moment.when(),self.mention(Ref::Player(found.learner)),found.time.day())
         };
         let mut facts=Facts::default();
         if travel.tracked {facts=facts.add("Told",format!("{} taken in, first hearings and later ones",plural(i64::from(travel.tellings),"telling","tellings")));}
@@ -97,22 +99,13 @@ impl<'a> Ctx<'a> {
             let sales=travel.sales.iter().take(LISTED).map(|(event,seller,buyer,col)|format!("Day {}: {} to {} for {col} col",world.chronicle[event.index()].time.day(),self.mention(Ref::Player(*seller)),self.mention(Ref::Player(*buyer)))).collect::<Vec<_>>().join("<br>");
             facts=facts.add("Sold",format!("{} for {} col in all<br>{sales}{}",plural(i64::try_from(travel.sales.len()).expect("sales fit"),"time","times"),grouped(travel.col()),if travel.sales.len()>LISTED {format!("<br>and {} more",travel.sales.len()-LISTED)} else {String::new()}));
         }
-        body.push_str(&facts.html("wide"));
-        write!(body,"<h3>How it travelled</h3>{}<p class=\"note\">A row is one person's first hearing, placed on the day it happened; a line runs down and across from whoever told them, dashed where it was sold. A filled dot came by it with their own eyes. {}</p>",self.travel_tree(travel),if heard>DRAWN {format!("The first {DRAWN} of {heard} are drawn.")} else {String::new()}).expect("string write");
-        // Who was told it wrong and saw otherwise, and what acting on it cost.
-        if !travel.misheard.is_empty() {
-            write!(body,"<h3>Who heard it wrong</h3><ul class=\"believed\">").expect("string write");
-            for misheard in travel.misheard.iter().take(LISTED) {
-                write!(body,"<li>{} had it from {} on day {} as {}, and on day {} saw for themselves that it was {}.</li>",self.mention(Ref::Player(misheard.learner)),self.mention(Ref::Player(misheard.from)),misheard.heard.day(),self.fact_value(key,misheard.value),misheard.found.day(),self.fact_value(key,misheard.actual)).expect("string write");
-            }
-            body.push_str("</ul>");
-            if travel.misheard.len()>LISTED {write!(body,"<p class=\"note\">And {} more found the same way that what they had been told was not so.</p>",travel.misheard.len()-LISTED).expect("string write");}
-        }
-        if !travel.costs.is_empty() {
-            body.push_str("<h3>What acting on it cost</h3><ul class=\"believed\">");
-            for cost in &travel.costs {write!(body,"<li>{}</li>",self.cost_said(cost)).expect("string write");}
-            body.push_str("</ul>");
-        }
+        let who=|id:PlayerId|html(self.mention(Ref::Player(id)));
+        let body=self.assets.render("fact-sheet.html",context! {
+            lede=>html(lede),facts_rows=>facts.rows(),tree=>html(self.travel_tree(travel)),drawn=>DRAWN,heard,
+            misheard=>travel.misheard.iter().take(LISTED).map(|misheard|context! {who=>who(misheard.learner),from=>who(misheard.from),heard=>misheard.heard.day(),found=>misheard.found.day(),value=>html(self.fact_value(key,misheard.value)),actual=>html(self.fact_value(key,misheard.actual))}).collect::<Vec<_>>(),
+            more_misheard=>travel.misheard.len().saturating_sub(LISTED),
+            costs=>travel.costs.iter().map(|cost|html(self.cost_said(cost))).collect::<Vec<_>>(),
+        });
         let tip=if travel.tracked {format!("First held day {} · {heard} of {people} heard · {} sold",found.time.day(),travel.sales.len())} else {format!("Held by {heard} of {people}")};
         Entry {kind:"fact",eyebrow:if travel.tracked {"A fact that travelled".into()} else {"A fact people hold".into()},title:capital(&self.fact_name(key)),tip,body,attrs:String::new()}
     }
@@ -153,7 +146,7 @@ impl<'a> Ctx<'a> {
         }
         if dealings.told>0 {facts=facts.add("Told",format!("{} of facts the world tracks, taken in by {}",plural(i64::from(dealings.told),"telling","tellings"),plural(i64::try_from(dealings.told_to).expect("people fit"),"person","people")));}
         if !dealings.first.is_empty() {facts=facts.add("Learned first",dealings.first.iter().map(|key|self.mention(Ref::Fact(*key))).collect::<Vec<_>>().join(" · "));}
-        let rows=facts.html("wide");
+        let rows=facts.html(self.assets,"wide");
         if rows.contains("<dt>") {format!("<h3>Knowledge</h3>{rows}")} else {String::new()}
     }
 
@@ -162,41 +155,37 @@ impl<'a> Ctx<'a> {
         let saved=self.saved;let world=&saved.world;let travels=self.travels();
         if travels.is_empty() {return String::new();}
         let board=knowledge::board(world,&saved.content,travels);let people=world.players.len();
-        let mut out=format!("<section id=\"{anchor}\" class=\"knowledge\"><p class=\"label\">What people knew</p><h2>{TITLE}</h2><p class=\"note\">What the world's record of who learned what, when and from whom comes to {}. Each fact opens how it travelled.</p><div class=\"field-grid\">",self.moment.when());
-        let card=|out:&mut String,title:&str,by:&str,body:String|write!(out,"<article class=\"field\"><h3>{title}</h3><p class=\"field-by\">{by}</p><p class=\"field-person\">{body}</p></article>").expect("string write");
+        let mut cards=Vec::new();
+        let mut card=|title:&str,by:&str,said:String,note:String|cards.push(context! {title,by,said=>html(said),note=>html(note)});
         if let Some(travel)=board.secret.map(|key|self.travel(key)) {
             let found=travel.found().expect("a fact that travelled was held by someone");
-            card(&mut out,"The best-kept secret","Of the facts the pack calls secret, the most days of people not knowing it.",format!("{}<small>found day {} by {} · {} of {people} had heard it by day {}</small>",self.mention(Ref::Fact(travel.key)),found.time.day(),self.mention(Ref::Player(found.learner)),travel.hearings.len(),world.time.day()));
+            card("The best-kept secret","Of the facts the pack calls secret, the most days of people not knowing it.",self.mention(Ref::Fact(travel.key)),format!("found day {} by {} · {} of {people} had heard it by day {}",found.time.day(),self.mention(Ref::Player(found.learner)),travel.hearings.len(),world.time.day()));
         }
         if let Some(travel)=board.most_sold.map(|key|self.travel(key)) {
-            card(&mut out,"The most-sold fact","By sales, then by the col they fetched.",format!("{}<small>sold {} for {} col in all</small>",self.mention(Ref::Fact(travel.key)),plural(i64::try_from(travel.sales.len()).expect("sales fit"),"time","times"),grouped(travel.col())));
+            card("The most-sold fact","By sales, then by the col they fetched.",self.mention(Ref::Fact(travel.key)),format!("sold {} for {} col in all",plural(i64::try_from(travel.sales.len()).expect("sales fit"),"time","times"),grouped(travel.col())));
         }
-        card(&mut out,"The costliest falsehood","The harm the world attributes to acting on something untrue; a death before any figure.",match &board.costliest {
+        card("The costliest falsehood","The harm the world attributes to acting on something untrue; a death before any figure.",match &board.costliest {
             Some(cost)=>self.cost_said(cost),
             None=>"Nobody is recorded hurt by acting on something that was not so.".to_owned(),
-        });
+        },String::new());
         if let Some((who,times))=board.found_out {
-            card(&mut out,"Most often found false","Whose word someone they told later saw for themselves was not so.",format!("{}<small>{}</small>",self.mention(Ref::Player(who)),plural(i64::from(times),"time","times")));
+            card("Most often found false","Whose word someone they told later saw for themselves was not so.",self.mention(Ref::Player(who)),plural(i64::from(times),"time","times"));
         }
         if let Some((who,times))=board.first {
-            card(&mut out,"Most often first to know","The first of anyone to hold a fact the world tracks.",format!("{}<small>{}</small>",self.mention(Ref::Player(who)),plural(i64::from(times),"fact","facts")));
+            card("Most often first to know","The first of anyone to hold a fact the world tracks.",self.mention(Ref::Player(who)),plural(i64::from(times),"fact","facts"));
         }
-        out.push_str("</div>");
-        let row=|out:&mut String,travel:&Travel|{
-            let found=travel.found().expect("a fact that travelled was held by someone");
-            write!(out,"<li><span class=\"day\">Day {}</span><span class=\"told\">{}: {} of {people} {}{}.</span></li>",found.time.day(),self.mention(Ref::Fact(travel.key)),travel.hearings.len(),if travel.tracked {"came to hold it"} else {"hold it"},if travel.sales.is_empty() {String::new()} else {format!(", sold {}",plural(i64::try_from(travel.sales.len()).expect("sales fit"),"time","times"))}).expect("string write");
-        };
+        let mut lists=Vec::new();
         for (title,tracked) in [("Facts that travelled",true),("Held, and not tracked hearing by hearing",false)] {
             let mut listed:Vec<&Travel>=travels.iter().filter(|travel|travel.tracked==tracked).collect();
             if listed.is_empty() {continue;}
             listed.sort_by_key(|travel|(std::cmp::Reverse(travel.hearings.len()),travel.key));
-            write!(out,"<h3>{title}</h3><ul class=\"worklist\">").expect("string write");
-            for travel in listed.iter().take(FACTS_LISTED) {row(&mut out,travel);}
-            out.push_str("</ul>");
-            if listed.len()>FACTS_LISTED {write!(out,"<p class=\"works-note\">{} more are linked from the sheets of the people who hold them.</p>",listed.len()-FACTS_LISTED).expect("string write");}
+            let facts:Vec<_>=listed.iter().take(FACTS_LISTED).map(|travel|context! {
+                day=>travel.found().expect("a fact that travelled was held by someone").time.day(),name=>html(self.mention(Ref::Fact(travel.key))),heard=>travel.hearings.len(),
+                sold=>(!travel.sales.is_empty()).then(||plural(i64::try_from(travel.sales.len()).expect("sales fit"),"time","times")),
+            }).collect();
+            lists.push(context! {title,facts,verb=>if tracked {"came to hold it"} else {"hold it"},more=>listed.len().saturating_sub(FACTS_LISTED)});
         }
-        out.push_str("</section>");
-        out
+        self.assets.render("knowledge.html",context! {anchor,title=>TITLE,when=>self.moment.when(),people,cards,lists})
     }
 }
 

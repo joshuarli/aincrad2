@@ -1,0 +1,5 @@
+{% from "ui.html" import facts %}
+{# A hunting party's sheet: who hunted together, where, how it ended, and the fights of exactly these people the page kept. #}
+<p class="lede">{{ lede }}</p>
+{{ facts(facts_rows, "wide") }}
+{% if fights %}<h3>Kept fights of exactly these people</h3><p class="fights">{{ fights }}</p>{% endif %}

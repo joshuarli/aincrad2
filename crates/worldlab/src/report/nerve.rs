@@ -32,29 +32,11 @@ pub(super) fn bar(stress:u16,label:&str)->String {
 }
 
 impl Ctx<'_> {
-    pub(super) fn person_nerve(&self,id:PlayerId,title:&str)->String {
-        let player=&self.saved.world.players[id.index()];let course=&player.nerve.course;let content=&self.saved.content;
+    /// How someone's nerve stands and has run: the level it is at, its course over the run, and the changes that moved it most.
+    pub(super) fn person_nerve(&self,id:PlayerId)->String {
+        let player=&self.saved.world.players[id.index()];let content=&self.saved.content;
         let level=self.saved.world.nerve_level(id);let label=if level==0 {"calm"} else {&content.nerve.levels[usize::from(level)-1].title};
-        let mut out=format!("<h3>{}</h3><div class=\"nerve-status\">{}<span class=\"nerve-level\">{} · level {level}</span></div>",escape(title),bar(player.nerve.stress,label),escape(label));
-        // A way of life a test left is one row however often it deepened: the grade it reached,
-        // when and from what it first came, and every deepening behind the row for whoever hovers.
-        let mut left:Vec<(a2_base::ids::TraitId,&a2_sim::life::nerve::MarkGrade,u8,String)>=Vec::new();
-        for mark in &course.marks {
-            let entry=&content.nerve_entries[mark.entry.index()];
-            let said=format!("Day {}: {} — {}",mark.day,content.stress_causes[mark.cause.index()].title,entry.title);
-            match left.iter_mut().find(|(kind,..)|*kind==entry.mark) {
-                Some((_,_,grade,all))=>{*grade=(*grade).max(mark.grade);all.push_str("; ");all.push_str(&said);},
-                None=>left.push((entry.mark,mark,mark.grade,said)),
-            }
-        }
-        if !left.is_empty() {
-            write!(out,"<details class=\"more\"><summary>Lasting marks ({})</summary><ul class=\"ledger nerve-marks\">",left.len()).expect("string write");
-            for (kind,first,grade,all) in &left {
-                let entry=&content.nerve_entries[first.entry.index()];
-                write!(out,"<li data-level=\"{}\" data-held=\"{}\" title=\"{}\"><span>{} {}</span><small>day {} · {}</small></li>",entry.level,entry.held,escape(all),self.mention(super::codex::Term::Trait(*kind)),a2_analysis::scales::numeral(*grade),first.day,escape(&content.stress_causes[first.cause.index()].title.to_lowercase())).expect("string write");
-            }
-            out.push_str("</ul></details>");
-        }
+        let mut out=format!("<div class=\"nerve-status\">{}<span class=\"nerve-level\">{} · level {level}</span></div>",bar(player.nerve.stress,label),escape(label));
         let history=&self.nerve_histories()[id.index()];
         let lived=match player.life {a2_sim::Life::Alive=>self.saved.world.time.0,a2_sim::Life::Dead {at,..}=>at.0};
         let until=lived.max(history.changes.last().map_or(0,|line|line.minute)).max(1);

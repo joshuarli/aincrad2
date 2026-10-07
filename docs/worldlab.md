@@ -854,16 +854,73 @@ renders) or `worldlab history runs/my-world` on a saved run. `history` only read
 it does not simulate or replay, and works with any build whose pack and snapshot
 formats are compatible.
 
+The page's stylesheet (`style.css`), scripts and templates (`templates/*.html`)
+live in `crates/worldlab/src/report/` and are compiled into the executable.
+`worldlab history RUN --assets crates/worldlab/src/report` reads the same files from
+that directory instead, so a change to any of them is seen by rendering again, with
+no rebuild. The directory must hold the whole set; a missing file is an error and is
+never made up from the compiled-in copy.
+
+The templates are Jinja, rendered by `minijinja` (a dependency of `a2-worldlab` only).
+A renderer gathers what a panel or sheet says as values and names the template that
+lays it out: `self.assets.render("economy.html", context! {…})`. Three rules hold for
+every template:
+
+- Lines are trimmed and joined with nothing between them, so markup is indented as
+  reads well and the page carries no stray space. Words that need a space between them
+  stay on one line.
+- What a renderer passes with `assets::html` is markup and is written as it is (a
+  mention, a sentence with links in it, a drawing). Anything else is text and is
+  escaped where it is written, by the report's own `escape`.
+- A name a template uses and was not given stops the render, as does a template that
+  does not exist. `Assets::built_in` and a directory must list the same files; a test
+  compares them.
+
+`templates/ui.html` holds the parts shared between templates as macros (`facts`,
+`story`, `gearlist`, `worklist`, `rank`, `karma_bar`, `valence`); a template takes the
+ones it uses with `{% from "ui.html" import … %}`.
+
+Written as templates: the page shell, sidebar and search dialog; the story's masthead
+and chapters; the floor guide; the economy, floors, records (works, expeditions,
+things), groups, bands, renown, knowledge and small-wonders panels; the sheets of a
+band, company, household, raid, place, fact, why and death; a person's kit, ties and
+renown; and an outing's route. Still built in Rust: the drawings whose geometry is
+computed (timeline lanes, lifelines, the floor map, nerve charts, sparklines), the
+sheets of a person's remaining sections, creatures, bosses, items and fights, the
+codex, and every sentence of prose. A sentence stays in Rust because it is composed,
+not laid out; it reaches a template as markup.
+
 The report panels are registered in `report/panels.rs`: each entry names its
 title, anchor, place around the chapters, visibility rule and renderer. The same
 order drives the guide and story. Person and fight sections have their own
 ordered registries in `report/person.rs` and `report/fight.rs`, with section
 renderers in separate files. A new panel or section needs its renderer and one
-registry entry. A person's section also names its column: the summary runs across
-the top of the sheet, the life (lifeline, story, expeditions, works, ties, knowledge,
-journal) is told down the wide column, and how the person stands (who they are,
-standing, nerve, renown, livelihood, company, things, gear) down the narrow one
-beside it. The sheet is the page's widest dialog and falls to one column on a
+registry entry. A person's section also names its column: who they are in a line runs across
+the top of the sheet; the wide column opens on what they carry and then tells the life
+(lifeline, story, expeditions, works, ties, knowledge, journal); and how the person
+stands (the figures a reader looks for first, who they are, standing, nerve, renown,
+livelihood, company, things) runs down the narrow one beside it.
+
+**The head of how a person stands** is who they are in a line, then the figures a
+reader looks for first: server rank, total XP, wallet, where they are, the level of
+their fame, their hidden karma as a bar, and the band they are in. **Standing**
+opens on health, fatigue, stress and how many people they know, and closes on their
+nerve: the level it is at, its course over the run, and the changes that moved it
+most. There is no separate nerve section.
+
+**A way of life someone came by** (a name earned by how they spent their leisure,
+what a nerve test left, what a widening journal made of them) is a link, under
+Character, to their own history with it (`person/way.rs`, key `aPxT` for player P
+and trait T): what it is, the grade they hold it at, what each nerve test that left
+it came of and how deep it went, and every chronicle line that gave it, deepened it
+or took it away, in order, each with its why. What they came with from the first
+day opens the codex's account of the trait as before.
+
+**What a person carries** is one drawing (`person/kit.rs`, `templates/kit.html`): a
+figure with the weapon in hand at its left and armor and any made part at its right,
+the belt across under it, and the pack beside. A thing is a tile: its picture, where
+the pack gives it one, over its name and a line of what there is of it. A belt or a
+pack with nothing in it is not drawn, and someone carrying nothing has no drawing. The sheet is the page's widest dialog and falls to one column on a
 narrow window.
 
 The panel refactor alone preserves the seed 1, 60-day history byte for byte.
@@ -876,18 +933,20 @@ The original two-seed test now passes its unchanged 900‰ coverage gate and
 sentence limits. The wider diagnostic did not replace the bounded test corpus.
 
 Repeated mentions share one entry in the page's library, so each player
-biography is generated once per tab. A sticky sidebar links every history
-chapter. The Floor guide opens one large four-column directory: Players,
-Bestiary, Places and Floor bosses. The player column lists everyone and sorts
-by fighting, every recorded field and the three nerve measures, with a rank
-course across the floor snapshots. Equal ranks go to the
+biography is generated once per tab. A sticky sidebar opens search, names the
+floor in view (a menu when there are several), and links every history
+chapter. Its Floor guide card opens the page's largest dialog, a four-column directory: Players,
+Bestiary, Places and Floor bosses. Each column scrolls under its own heading while
+the dialog holds still. The player column lists everyone and sorts
+by fighting, every recorded field and the three nerve measures; a row is the place,
+the name over the figure the place is by, and a rank
+course across the floor snapshots (the life's levels when there is one snapshot). Equal ranks go to the
 lower player id. The other columns group creatures, places and bosses by
-reached floor; creatures show their level, bosses say whether they have fallen,
-and a place's sheet names its floor. The story starts with the run's
+reached floor, with what belongs to no floor last; creatures show their level, bosses say whether they have fallen,
+and a place's sheet names its floor. A story section is headed by its title alone. The story starts with the run's
 timeline, the economy and the floors as maps (all below), then its chapters,
 the notable groups, the world's knowledge, the notable works and the things
-with a history; it does not repeat the leaderboard. On windows narrower than 900 px, the guide becomes a scrollable
-panel above the story. Wallet-loss events remain in the chronicle and can still
+with a history; it does not repeat the leaderboard. The page keeps its desktop layout at every width. Wallet-loss events remain in the chronicle and can still
 affect drift, but they are omitted from life-story beats and their causal prose.
 The seed is in the page title and nowhere else. A sheet shows only what says
 something new: a kind line is not repeated as a fact, a fact the heading or table
@@ -925,7 +984,7 @@ fight 12) opens that sheet directly; the other keys are `l` (place), `b` (boss),
 `m` (creature), `k` (kind of item), `g` (a piece of gear), `s` (a followed count of
 food, drink, remedies or fish), `w` (a notable work, by the chronicle event it is
 told at), `c` (a hunting company), `h` (a household), `r` (a raid's company), `y` (the why of a
-chronicle event), `d` (a death, by the player) and `f` (a fact of note). An address may
+chronicle event), `d` (a death, by the player), `f` (a fact of note) and `a` (one person's history with a way of life). An address may
 name a tab before the key (see below); without one it means the last tab.
 
 Each entry is rendered once into an inert `<template>` library with its tooltip text,
@@ -1007,8 +1066,18 @@ how far, how many fights and how it ended, and ends in a chip that opens its she
   enemy, place, outcome and recorded costs and rewards; a retained fight opens its
   full battle sheet. If saved tallies count fights whose individual log lines were
   not kept, the sheet says how many cannot be detailed.
+- **The route.** The outing as the ground it crossed (`templates/route.html`): safe
+  ground at the top, the field under it, then each level of the labyrinth it stood on,
+  tinted as the floor's map tints them. A stop is drawn for each place in the order it
+  was walked, so the path steps down into the labyrinth and back up, and what happened
+  is strung along it at the place it happened: a fight as a dot tinted by how it came
+  out, a find or an opened chest as a diamond, a trap as a triangle (hollow when
+  spotted or made safe), a death as a square, a boss's fall as a ring, anything else as
+  a small dot. A place, a kept fight and a death open their sheets; every mark names
+  itself under the pointer. A place is named under its first stop. A long outing keeps
+  its scale and scrolls sideways.
 - **Who went**, each with what became of them.
-- **The log.** Every line dated to the minute, in the order things happened: each place
+- **The log**, behind a disclosure. Every line dated to the minute, in the order things happened: each place
   come to (and by whom, once a group has parted), each fight with what was met, how it
   ended and what it cost and gave, and whatever else the log holds, told in the
   chronicle's words with its people, places and things as links. A fight the run kept
@@ -1125,10 +1194,19 @@ written as it always was.
 Before the chapters, each tab has a small section of the world's economy as it
 stood at the tab's moment (`a2_analysis::economy`, `report/economy.rs`). It
 opens on one sentence: the col the world began with, what came in, what went
-out, and what the living hold. Then:
+out, and what the living hold. Then it shows change over the run's days:
 
-- **Made, Caught, Eaten and drunk, Sold**: a thin bar for each sort with its
-  count at the tip. Made has a bar for every craft of the pack, so a craft
+- **Col by day**: one chart of three lines on one scale: the col held in purses and
+  estates, all that had come in since the first day, and all that had gone out for
+  good. A point stands at the first minute, at the start of each day the run kept a
+  snapshot of (`snapshots/dNNN.bin`, read with `storage::saved_day`), and at the
+  tab's moment, so every point is the world's own ledger and none is reckoned
+  between. Each line's title gives its figure at every point. A run that kept only
+  some days says how many and joins those. Reading a day restores and validates
+  that day's world, which is most of what the page now costs to render.
+- **Made, Caught, Eaten and drunk, Sold**: a row for each sort: its name, a small
+  line of what each kept day added to it, and the count it came to. The line's
+  title says every day's figure. Made has a row for every craft of the pack, so a craft
   nobody practised shows as 0; the other three list only what happened. Fish
   are counted by rarity from the waters' tallies; what was sold is the catch
   sold to shops and, between people, the goods of kept sales by kind.
@@ -1136,12 +1214,13 @@ out, and what the living hold. Then:
   rent, goods from shops and estate sales (the `buy` and `estate-bought`
   events), and fees (everything else that left a purse for good: repairs,
   tempering, stations, pastimes). The parts are named under it with their col
-  and share and add up to the world's `money_sinks`. Should the parts the
+  and share, each with a line of its own days in its part's colour, and add up
+  to the world's `money_sinks`. Should the parts the
   records tell apart ever come to more than that total, the card shows them as
   they are and says by how much the records disagree.
 - **Where the col came from**: loot and stock sold to shops (`sell` events),
   the catch sold to shops, and the rest (fights, quests, chests and sales no
-  record tells apart), adding up to `money_sources`. No bar: three figures.
+  record tells apart), adding up to `money_sources`. No bar: a row each, with its line.
 - **Town prices for stock**: a row for each stock and a column for each town
   with a market, each cell a line through the weekly prices
   (`World::stock_prices_by_week`) ending on this week's figure. A row shares
@@ -1151,7 +1230,9 @@ It is plain HTML, CSS and inline SVG with no script: every figure is in the
 text, a divided bar's parts carry a `title`, and a price line an `aria-label`
 with every week's price. The bar colours are roles of the stylesheet
 (`--series-1` to `--series-5`), stepped separately for light and dark. A world
-in which nothing was made, sold, earned or spent has no section. Its address
+in which nothing was made, sold, earned or spent has no section. A later tab tells
+the run from its first day to that tab's moment; there is no second telling of
+"the whole run", since the days are drawn. Its address
 is `#economy` (`#floor-1/economy` in an earlier tab).
 
 ### Time made visible
@@ -1381,12 +1462,6 @@ number inside, and a small square under it for each who died there, eight to a
 row, the same square as a death on the timeline. A place is a link: its tooltip
 adds how many are there, how many died there and how many hunts it has seen, and
 a click opens its sheet.
-
-Under each map a **strip of the floor's weeks** says where everyone was: a column
-for each week of the run so far, as tall as the time everyone together spent on
-the floor that week against its fullest week, divided by place in the order of
-the map and tinted by ground; each part's title gives its person-days. Where
-someone was is read from the chronicle's arrivals, as on a lifeline.
 
 A **place's sheet** gives its ground, level band, how many have ever stood there
 and how many are there at the tab's moment; what lives there (each group of its
@@ -1726,8 +1801,10 @@ the sheets it opens:
   kind and size are one line with their sum; fortunes say their lean; what
   people make of their luck is a count each way. A part with nothing in it is
   not headed.
-- **A journal of firsts** tells each discovery in full and names every other
-  first among its kind (places stood in, dishes tasted, fish landed).
+- **A journal of firsts** tells each discovery in full and names the songs heard and
+  keepsakes kept. The ways of life a broad journal earned are among the person's
+  other aspects under Character. What they were first to taste, land and gather are
+  rows of Living, each thing with its picture. A place first stood in is not listed.
 
 Good and ill are tinted, lightly. A trait says which it is by the sign of its
 `weight`; a way of life a nerve test left, which weighs nothing, is good when the

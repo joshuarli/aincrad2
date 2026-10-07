@@ -1,0 +1,15 @@
+{# The discoveries people stopped to notice: a card each, in the order they were first seen. #}
+<section id="{{ anchor }}">
+    <h2>{{ title }}</h2>
+    <p class="note">The discoveries people stopped to notice, in the order they were first seen.</p>
+    <div class="field-grid">
+        {% for wonder in wonders %}
+            <article class="field wonder">
+                <span class="day">Day {{ wonder.day }}</span>
+                <h3>{{ wonder.name }}</h3>
+                <p class="field-by">{{ wonder.place }} · first found by {{ wonder.finder }}</p>
+                <p class="wonder-text">{{ wonder.described }}</p>
+            </article>
+        {% endfor %}
+    </div>
+</section>

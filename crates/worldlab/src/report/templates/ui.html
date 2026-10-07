@@ -1,0 +1,70 @@
+{#
+  The parts every panel and sheet is built from. A template takes the ones it uses:
+  {% from "ui.html" import facts, story %}
+#}
+
+{# Key facts: a labelled grid of short values. `class` says how it is laid out (wide, summary, compact). #}
+{% macro facts(rows, class) %}
+<dl class="facts {{ class }}">
+    {% for row in rows %}
+        <div{% if row.described %} class="description"{% endif %}><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
+    {% endfor %}
+</dl>
+{% endmacro %}
+
+{# A dated timeline: a day, then what happened on it. #}
+{% macro story(lines) %}
+<ol class="story">
+    {% for line in lines %}<li><span class="day">{{ line.day }}</span>{{ line.told }}</li>{% endfor %}
+</ol>
+{% endmacro %}
+
+{# A ruled list of pairs: a thing at the left, what it is to the reader at the right. #}
+{% macro gearlist(rows) %}
+<ul class="gearlist">
+    {% for row in rows %}<li><span>{{ row.name }}</span><span class="slot">{{ row.slot }}</span></li>{% endfor %}
+</ul>
+{% endmacro %}
+
+{# What a section keeps out of the way until it is asked for. #}
+{% macro more(summary) %}
+<details class="more"><summary>{{ summary }}</summary>{{ caller() }}</details>
+{% endmacro %}
+
+{# The tint of something that is to someone's good or ill; nothing for what is neither. #}
+{% macro valence(lean) %}{% if lean %} data-valence="{{ lean }}"{% endif %}{% endmacro %}
+
+{# A ranked card's rows: the place, the name, and under it what the place is by. #}
+{% macro ranked() %}<ol>{{ caller() }}</ol>{% endmacro %}
+{% macro rank(place, name) %}
+<li><span class="field-rank">{{ place }}</span><div class="field-person">{{ name }}<small>{{ caller() }}</small></div></li>
+{% endmacro %}
+
+{# How a place moved since the floor before fell: up, down, or newly held. #}
+{% macro moved(move) %}
+{% if move %}<span class="move" data-valence="{{ move.lean }}" title="{{ move.said }}">{{ move.mark }}</span>{% endif %}
+{% endmacro %}
+
+{# Hidden karma as a short bar either side of zero, with its figure. #}
+{% macro karma_bar(karma) %}
+<span class="karma-reading">
+    <svg viewBox="0 0 120 16" role="img" aria-label="Hidden karma: {{ karma.signed }}, zero at the centre">
+        <path class="karma-rail" d="M2 8H118"/>
+        <rect class="karma-fill" data-positive="{{ karma.positive }}" x="{{ karma.start }}" y="4" width="{{ karma.width }}" height="8" rx="2"/>
+        <path class="karma-zero" d="M60 2V14"/>
+    </svg>
+    <span>{{ karma.signed }}</span>
+</span>
+{% endmacro %}
+
+{# A ruled list of dated lines: when, then what is said of it. #}
+{% macro worklist(rows) %}
+<ul class="worklist">
+    {% for row in rows %}<li><span class="day">{{ row.when }}</span><span class="told">{{ row.told }}</span></li>{% endfor %}
+</ul>
+{% endmacro %}
+
+{# The chips that open what a line tells of: kept fights, notable works, outings. #}
+{% macro chips(links, mark="") %}
+{% if links %}<p class="fights"{% if mark %} {{ mark }}{% endif %}>{{ links }}</p>{% endif %}
+{% endmacro %}

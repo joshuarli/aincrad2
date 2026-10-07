@@ -38,6 +38,8 @@ hashbrown = { version = "0.17.1", default-features = false, features = ["default
 # tools (native only)
 serde_json = "1"
 lexopt = "0.3"
+# The history page's templates; only a2-worldlab uses it.
+minijinja = { version = "2.24", default-features = false, features = ["builtins", "macros", "multi_template", "serde", "loader", "debug"] }
 mimalloc = "0.1.52"
 
 [workspace.lints.rust]

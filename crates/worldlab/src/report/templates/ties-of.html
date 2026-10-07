@@ -1,0 +1,38 @@
+{% from "ui.html" import facts %}
+{#
+  The people who mattered to someone: the drawing of them, a row for each of the weightiest
+  ties, and the groups they were of.
+#}
+{% if ties %}
+    <h3>Relationships</h3>
+    {# The person in the middle, those who mattered round them, each joined by a line whose weight is the tie's and whose colour is its sort. #}
+    <figure class="ego">
+        <svg class="tl-plot" viewBox="0 0 {{ ego.width }} {{ ego.height }}" role="img" aria-label="{{ ego.said }}">
+            {% for node in ego.nodes %}<path class="ego-tie" data-sort="{{ node.sort }}" data-weight="{{ node.weight }}" d="M{{ ego.cx }} {{ ego.cy }}L{{ node.x }} {{ node.y }}"/>{% endfor %}
+            <circle class="ego-self" cx="{{ ego.cx }}" cy="{{ ego.cy }}" r="7"/>
+            {% for node in ego.nodes %}
+                <a class="ego-node" data-ref="{{ node.key }}" data-kind="player"{% if node.gone %} data-gone{% endif %}><circle cx="{{ node.x }}" cy="{{ node.y }}" r="5"/><text x="{{ node.tx }}" y="{{ node.ty }}" text-anchor="{{ node.anchor }}">{{ node.name }}</text></a>
+            {% endfor %}
+        </svg>
+        <figcaption>
+            <ul class="ego-legend">{% for sort in ego.sorts %}<li data-sort="{{ sort.name }}"><i aria-hidden="true"></i>{{ sort.said }}</li>{% endfor %}</ul>
+            <p class="note">A line's weight is the tie's and its colour the sort of its weightiest part. A hollow dot has died.</p>
+        </figcaption>
+    </figure>
+    <ol class="ties">
+        {% for tie in ties %}
+            <li>
+                <div class="tie-who">{{ tie.who }}<small>{{ tie.tags|join(" · ") }}</small></div>
+                <p class="tie-now">{{ tie.now }}</p>
+                <p class="tie-passed">{{ tie.passed }}{% if tie.more %}; and {{ tie.more }} more{% endif %}.</p>
+                {# What made the tie opens where the page has a sheet for it. #}
+                {% if tie.chips %}<span class="fights">{{ tie.chips }}</span>{% endif %}
+            </li>
+        {% endfor %}
+    </ol>
+    {% if untold %}<p class="note">And {{ untold }} more; the drawing shows the first {{ ego.nodes|length }}.</p>{% endif %}
+{% endif %}
+{% if groups %}
+    {% if not ties %}<h3>Groups</h3>{% endif %}
+    {{ facts(groups, "wide") }}
+{% endif %}

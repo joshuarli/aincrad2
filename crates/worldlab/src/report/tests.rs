@@ -98,16 +98,19 @@ fn event(saved:&mut SavedRun,name:&str,actors:Vec<PlayerId>,time:u32)->EventId {
     saved.world.chronicle.push(ChronicleEvent {id,time:SimTime(time),kind:saved.content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors,location:saved.content.population.start,reasons:vec![],item:None,commitment:None,value:0,expedition:None,fact:None,second:None});id
 }
 /// An encounter the run kept: the first two players, the first hurt, against two hill wolves.
-fn kept_fight(saved:&SavedRun,events:Vec<EventId>)->FightRecord {
+fn kept_fight(saved:&SavedRun,events:Vec<EventId>)->FightRecord {kept_fight_of(saved,events,9)}
+/// The same fight as another episode rolls it. Which blows land, and so which words the
+/// telling reaches for, differ by episode.
+fn kept_fight_of(saved:&SavedRun,events:Vec<EventId>,episode:u32)->FightRecord {
     use a2_base::ids::{EpisodeId,MonsterId};
     let mut world=saved.world.clone();world.players[0].body.hp=world.players[0].body.hp_max/3;
     // The fight told here is the one two plain bodies fight, whatever sheets this seed dealt them.
     for player in &mut world.players[..2] {player.sheet.traits.clear();}
     let monster=MonsterId(u16::try_from(saved.content.monsters.iter().position(|monster|monster.name=="Hill Wolf").unwrap()).unwrap());
     let players=vec![PlayerId(0),PlayerId(1)];
-    let setup=world.encounter_setup(&players,monster,2,EpisodeId(9),0);
+    let setup=world.encounter_setup(&players,monster,2,EpisodeId(episode),0);
     let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Off);
-    FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster,count:2,players,setup,boss:None,result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new(),expedition:None}
+    FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(episode),encounter_index:0,location:saved.content.population.start,raid:None,monster,count:2,players,setup,boss:None,result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new(),expedition:None}
 }
 /// An attempt on the floor boss the run kept: the first player alone, beaten.
 fn boss_fight(saved:&SavedRun,events:Vec<EventId>)->FightRecord {
@@ -346,7 +349,7 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     assert!(!sheet_in(&library,"p1").contains("<h3>Notable works</h3>"));
     // The page lists it after its chapters and names the section in its guide.
     let scores=history::significance_scores(&saved.world,&saved.content);
-    let page=html(&saved,&[],"Stalled",&scores);
+    let page=one_tab(&saved,&[],"Stalled",&scores);
     assert!(page.contains("<section id=\"works\" class=\"works\">")&&page.contains("<a href=\"#works\" data-chapter=\"works\">Notable works</a>"));
 }
 #[test]
@@ -466,7 +469,7 @@ fn chapter_fight_chips_deduplicate_across_paragraphs_without_receipt_ids() {
     chapter.add("The party entered the arena.".into(),[attempt]);
     chapter.add("The party withdrew.".into(),[attempt]);
     let scores=history::significance_scores(&saved.world,&saved.content);
-    let html=super::fragments::expand_for_test(&html(&saved,&[chapter],"Stalled",&scores));
+    let html=super::fragments::expand_for_test(&one_tab(&saved,&[chapter],"Stalled",&scores));
     let chapter=html.split("<section id=\"chapter-0\">").nth(1).unwrap().split("</section>").next().unwrap();
     assert_eq!(chapter.matches("class=\"chip\"").count(),1);
     assert!(!chapter.contains("event-0")&&!chapter.contains("recorded event #0"));
@@ -549,7 +552,7 @@ fn entities_render_as_links_whose_sheets_and_tooltips_live_once_in_the_library()
     assert_eq!(html.matches("data-sheet=\"p0\"").count(),1,"one entry however often the player is named");
     assert!(tip_of(&html,"p0").starts_with("#"),"a player's tooltip gives their rank and life in a line: {}",tip_of(&html,"p0"));
     let player=sheet_in(&html,"p0");
-    assert!(player.contains("Life story")&&player.contains("Equipment")&&player.contains("Pack"),"the sheet carries the biography the MVP thesis is judged by");
+    assert!(player.contains("Life story")&&player.contains("<h3>Carried</h3>")&&player.contains("<span class=\"kit-label\">Weapon</span>"),"the sheet carries the biography the MVP thesis is judged by");
     let name=&saved.content.names[saved.world.players[0].name.index()];
     assert!(html.contains(&format!("data-title=\"{}\"",escape(name))),"sheet titles carry the escaped name");
     assert!(!html.contains("class=\"pill"),"hover cards are gone");
@@ -574,7 +577,7 @@ fn no_inspector_pane_remains_and_sheets_open_as_stacked_dialogs_that_escape_dism
     // Dialogs stack: opening pushes one over the last, which goes inert with the page behind.
     for stacking in ["const stack = [];","stack.push({ key, layer, opener: from ?? null });","if (below) below.layer.inert = true;","page.inert = true;","layer.style.setProperty('--depth'"] {assert!(script.contains(stacking),"missing {stacking}");}
     // Escape, the close button and the dimmed surround each dismiss the topmost dialog only.
-    assert!(script.contains("if (event.key === 'Escape') {"));
+    assert!(script.contains("if (event.key === 'Escape' || (unmodified && !typing && event.key.toLowerCase() === 'x')) {"));
     assert!(script.contains("if (event.target.closest('.modal-close') || event.target.classList.contains('modal-layer')) closeTop();"));
     let close=script.split("function closeTop() {").nth(1).unwrap().split("\n}\n").next().unwrap();
     assert!(close.contains("const top = stack.pop();")&&close.matches("stack.pop()").count()==1&&close.contains("top.opener.focus("),"one dialog closes and focus goes back to what opened it: {close}");
@@ -612,7 +615,7 @@ fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
     let sheet=unlinked(sheet);
     assert!(sheet.contains("<dt>Server rank</dt><dd>#1</dd>")&&sheet.contains("<dt>Total XP</dt><dd>101</dd>"));
     // A fallen player keeps their place; the row says so by its mark and the tick that ends its line, not in a word.
-    assert!(unlinked(&html).contains("Level 2</small>")&&html.contains("data-gone=\"true\""));
+    assert!(unlinked(&html).contains("<small class=\"directory-score\">Level 2 · ")&&html.contains("data-gone=\"true\""));
 }
 #[test]
 fn sidebar_leaderboard_lists_every_player_and_every_mention_shares_the_rank() {
@@ -807,7 +810,9 @@ fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() 
     saved.content.names[saved.world.players[1].name.index()]="<second & mate>".into();
     let weapon=saved.world.players[1].weapon.unwrap();let kind=saved.world.items[weapon.index()].kind;
     saved.content.items[kind.index()].name="<old & blade>".into();
-    saved.world.fights.push(kept_fight(&saved,vec![death]));
+    // An episode whose telling names the blade, so that its links are there to be checked.
+    // Most do not; if the narration pack changes which do, the last assertion here says so.
+    saved.world.fights.push(kept_fight_of(&saved,vec![death],20));
     let monster=saved.world.fights[0].monster;
     saved.content.monsters[monster.index()].name="<enemy & teeth>".into();
     let sheet=hydrated_fight_sheet(&saved);
@@ -1136,8 +1141,6 @@ fn terms_are_explained_in_chapters_sidebar_lives_and_entity_sheets_alike() {
     let html=render(&saved);
     let story=html.split("<template").next().unwrap();
     let term=|word:Word|{let key=Ref::Term(Term::Word(word)).key();format!("<a data-term=\"{key}\">")};
-    let tab=tabs(&saved).last().unwrap().key.clone();let leaderboard=entry_in(&html,&tab,"directory-floor");
-    assert!(leaderboard.contains(&format!("{}Level</a>",term(Word::Level)))&&leaderboard.contains(&format!("{}XP</a>",term(Word::Xp))),"player rankings name their terms: {leaderboard}");
     let chapters=story.split("<section id=\"chapter-0\">").nth(1).unwrap();
     assert!(chapters.contains(&format!("{}floor boss</a>",term(Word::FloorBoss)))&&chapters.contains(&format!("{}level</a>",term(Word::Level))),"chapters name their terms");
     // A life: what the player is, what they hold and what they carry are all terms or links.
@@ -1243,14 +1246,16 @@ fn a_player_sheet_lists_only_what_is_worn_and_a_fighter_does_not_list_what_was_c
     saved.world.items.push(piece);saved.world.players[0].unique_items.push(item);saved.world.ledger.items[spare.index()].sources[a2_sim::ledger::Source::Birth as usize]+=1;
     let html=render(&saved);
     let sheet=sheet_in(&html,"p0");
-    assert!(sheet.contains("<span class=\"slot\">Weapon</span>")&&!sheet.contains("Carried")&&!sheet.contains(&format!("data-ref=\"g{}\"",item.0)),"{sheet}");
+    assert!(sheet.contains("<span class=\"kit-label\">Weapon</span>")&&!sheet.contains(&format!("data-ref=\"g{}\"",item.0)),"{sheet}");
     // Nor is a pack's emptiness a thing to say.
     saved.world.players[0].inventory.clear();
-    assert!(!sheet_in(&render(&saved),"p0").contains("<h3>Pack</h3>")&&!sheet_in(&render(&saved),"p0").contains("Empty."));
+    // A pack is drawn for what is in it: with only the remedies of the shelf left it shows those, and never says it is empty.
+    let emptied=render(&saved);let emptied=sheet_in(&emptied,"p0");
+    assert!(emptied.split("<span class=\"kit-label\">Pack").nth(1).is_none_or(|pack|pack.contains("class=\"kit-item\""))&&!emptied.contains("Empty.")&&!emptied.contains(">empty<"),"{emptied}");
     // A made part that is worn is.
     saved.world.players[0].fighting.injuries.push(a2_sim::bridge::Wounding {prosthetic:Some(item),..a2_sim::bridge::Wounding::fresh(1,None,3,true,true,SimTime(0),None)});
     let worn=sheet_in(&render(&saved),"p0").to_owned();
-    assert!(worn.contains("<span class=\"slot\">Made part</span>")&&worn.contains(&format!("data-ref=\"g{}\"",item.0)),"{worn}");
+    assert!(worn.contains("<span class=\"kit-label\">Made part</span>")&&worn.contains(&format!("data-ref=\"g{}\"",item.0)),"{worn}");
 }
 #[test]
 fn the_world_sidebar_links_to_one_four_column_floor_guide() {
@@ -1258,9 +1263,10 @@ fn the_world_sidebar_links_to_one_four_column_floor_guide() {
     for (index,player) in saved.world.players.iter_mut().enumerate() {player.body.xp=u32::try_from(index*11).unwrap();}
     let html=render(&saved);
     let sidebar=html.split("<aside class=\"world-sidebar\">").nth(1).unwrap().split("</aside>").next().unwrap();
-    assert!(sidebar.contains("World guide")&&sidebar.contains("href=\"#chapter-0\""),"the chapters are reachable from the guide: {sidebar}");
+    assert!(sidebar.contains("class=\"search-launch\"")&&sidebar.contains("href=\"#chapter-0\""),"search and the chapters are reachable from the guide: {sidebar}");
     assert!(!html.contains("class=\"toc\"")&&!html.contains("id=\"standings\"")&&!html.contains("The ten strongest"));
     assert!(sidebar.contains("data-ref=\"directory-floor\"")&&!sidebar.contains("data-ref=\"directory-places\"")&&!sidebar.contains("data-ref=\"directory-bosses\""));
+    assert!(sidebar.contains("<span>6 players</span>")&&sidebar.contains("<span>1 boss</span>"),"the guide's card counts what it holds, one of a thing in the singular: {sidebar}");
     let tab=tabs(&saved).last().unwrap().key.clone();
     let directory=entry_in(&html,&tab,"directory-floor");
     let players:Vec<_>=directory.split("data-player-id=\"").skip(1).map(|rest|rest.split('"').next().unwrap().parse::<u32>().unwrap()).collect();
@@ -1272,7 +1278,7 @@ fn the_world_sidebar_links_to_one_four_column_floor_guide() {
     assert_eq!(directory.matches("data-kind=\"boss\"").count(),saved.content.bosses.len(),"every boss appears in the floor bosses column");
     for monster in &saved.content.monsters {assert!(html.contains(&format!("data-sheet=\"m{}\"",monster.id.0)),"{} has an entry",monster.name);}
     assert!(html.contains("<title>A world history · seed 1</title>"),"the seed rides in the title");
-    for gone in ["A single world","A recorded history","words ·","it needs no network","colophon","In this history"] {assert!(!html.contains(gone),"{gone} tells the reader nothing");}
+    for gone in ["A single world","A recorded history","words ·","it needs no network","colophon","In this history","Everything in this history","<p class=\"label\">Chapter","The world at work","All four columns","class=\"tl-plot traffic\""] {assert!(!html.contains(gone),"{gone} tells the reader nothing");}
     let style=include_str!("style.css");
     assert!(style.contains("#page { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }")&&style.contains(".world-sidebar {\n    position: sticky;"),"the world guide stays beside the story as it scrolls");
     assert!(!style.contains("@media (max-width:"),"the report keeps its desktop layout at every width");
@@ -1296,7 +1302,7 @@ fn tooltips_wait_for_hover_intent_and_never_stack() {
     assert!(style.contains(".tip[data-side=\"above\"]::before { top: 100%; }")&&style.contains(".tip[data-side=\"below\"]::before { bottom: 100%; }"),"the transparent bridge lets the pointer enter the tooltip with immediate exit");
     // Focus still shows a tooltip, which describes its term; Escape closes the topmost thing, a tooltip before a dialog.
     assert!(script.contains("document.addEventListener('focusin'")&&script.contains("target.setAttribute('aria-describedby', el.id);"));
-    let escape=script.split("if (event.key === 'Escape') {").nth(1).unwrap();
+    let escape=script.split("if (event.key === 'Escape' ||").nth(1).unwrap();
     assert!(escape.find("closeTip()").unwrap()<escape.find("closeTop()").unwrap());
 }
 #[test]
@@ -1728,11 +1734,11 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
         }
     }
     // The floors reached by then: the first tab knows nothing of the floor above.
-    let (lower_guide,upper_guide)=(entry_in(&html,"floor-1","directory-floor"),entry_in(&html,"floor-2","directory-floor"));
-    assert!(!lower_guide.contains("Taurus Throne")&&!lower_guide.contains("Asterius")&&upper_guide.contains("Taurus Throne")&&upper_guide.contains("Asterius the Taurus King"));
-    assert_eq!((lower_guide.matches("data-kind=\"location\"").count(),upper_guide.matches("data-kind=\"location\"").count()),(saved.content.locations.len()-1,saved.content.locations.len()));
-    assert!(lower_guide.contains("Floor 1 · fell day 5")&&!lower_guide.contains("Floor 2 ·"));
-    assert!(upper_guide.contains("Floor 1 · fell day 5")&&upper_guide.contains("Floor 2 · fell day 9"));
+    let (lower_directory,upper_directory)=(entry_in(&html,"floor-1","directory-floor"),entry_in(&html,"floor-2","directory-floor"));
+    assert!(!lower_directory.contains("Taurus Throne")&&!lower_directory.contains("Asterius")&&upper_directory.contains("Taurus Throne")&&upper_directory.contains("Asterius the Taurus King"));
+    assert_eq!((lower_directory.matches("data-kind=\"location\"").count(),upper_directory.matches("data-kind=\"location\"").count()),(saved.content.locations.len()-1,saved.content.locations.len()));
+    assert!(lower_directory.contains("<h4>Floor 1</h4>")&&lower_directory.contains("<small>fell day 5</small>")&&!lower_directory.contains("<h4>Floor 2</h4>"));
+    assert!(upper_directory.contains("<small>fell day 5</small>")&&upper_directory.contains("<h4>Floor 2</h4>")&&upper_directory.contains("<small>fell day 9</small>"));
     assert_eq!(stored("b1"),[Some(vec!["floor-2"])],"the upper lord has an entry only where his floor has been reached");
     assert!(html.contains("data-eyebrow=\"Floor 2 boss\"")&&html.contains("data-eyebrow=\"Floor 1 boss\""));
     // Each tab's chapters tell its own floor, between the fall below and its own.
@@ -1797,12 +1803,12 @@ fn a_run_that_stopped_on_a_floor_it_had_not_completed_ends_on_that_floors_tab() 
     let html=render(&saved);
     let bar=html.split("<nav class=\"floor-tabs\" aria-label=\"Floors\">").nth(1).unwrap().split("</nav>").next().unwrap();
     assert_eq!(bar,"<a href=\"#floor-1\" data-floor=\"floor-1\"><span>Floor 1</span><small>cleared day 5</small></a><a href=\"#floor-2\" data-floor=\"floor-2\" aria-current=\"true\"><span>Floor 2</span><small>unfinished · day 9</small></a>");
-    let (guide,story)=tab_panels(&html,"floor-2");let told=unlinked(story);
+    let (_,story)=tab_panels(&html,"floor-2");let told=unlinked(story);
     assert!(story.contains("<dd>Stalled</dd>")&&tab_panels(&html,"floor-1").1.contains("<dd>Cleared</dd>"));
     assert!(told.contains("A history of 6 players through day 9, with floor 2 still standing.")&&told.contains("Floor 2 remained uncleared when this run stopped at its 10-day limit."),"{told}");
     assert!(told.contains("No attempt on the boss of floor 2 appears in the chronicle."),"{told}");
     let bosses=entry_in(&html,"floor-2","directory-floor");
-    assert!(bosses.contains("Floor 1 · fell day 5")&&bosses.contains("Floor 2 · standing"));
+    assert!(bosses.contains("<small>fell day 5</small>")&&bosses.contains("<h4>Floor 2</h4>")&&bosses.contains("<small>standing</small>"));
     assert_eq!(leaderboard(&html,"floor-2"),[0,5,4,3,2,1]);
     // A run that never completed a floor has the one tab, of the floor it began on.
     let mut never=fixture();never.world.time=SimTime(3*1440);
@@ -1832,8 +1838,8 @@ fn renown_report_separates_hidden_judgment_from_delayed_public_names() {
     saved.world.players[0].renown.karma=600;
     saved.world.registries.push(a2_sim::renown::RegistryBoard {location,day:7,names:vec![a2_sim::renown::RegistryName {person,weight:900,standing:600,deed,count:1}]});
     let html=render(&saved);
-    assert!(html.contains("Fame level"));assert!(html.contains("<h3>On the Registry</h3>")&&html.contains("As posted on day 7 in"));
-    assert!(html.contains("Nobody in the world can read this judgment."));
+    assert!(html.contains("<dt>Fame</dt>"));assert!(html.contains("<h3>On the Registry</h3>")&&html.contains("As posted on day 7 in"));
+    assert!(html.contains("Karma is the game&#39;s own judgment, which nobody in the world can read.")||html.contains("Karma is the game's own judgment, which nobody in the world can read."));
     assert!(!html.contains("Karma and chance"));
     assert!(html.contains("data-term=\"word-karma\"")&&html.contains("data-tip=\"Good karma leans a draw")&&html.contains("drop item: at most"));
     assert!(html.contains("<h3>Hidden <a data-term=\"word-karma\"")&&html.contains("class=\"tl-plot karma-spread\""),"everyone's karma is one drawing");
@@ -1862,7 +1868,9 @@ fn renown_sheet_counts_living_first_beliefs_and_uses_propagation_order() {
     let ctx=context(&saved);let sheet=ctx.person_renown(subject,"Fame and karma");
     assert!(sheet.contains("<td class=\"number\">2</td><td class=\"number\">2 <small data-valence=\"bad\">1 wrongly</small>"),"{sheet}");
     assert!(sheet.contains(&format!("{} <small>day 3</small>",ctx.mention(Ref::Player(PlayerId(2))))),"the first receipt follows record order: {sheet}");
-    assert!(sheet.contains("<dt>Fame level</dt><dd>Established</dd>"));
+    // Their fame and karma stand at the head of their sheet, with the figures a reader looks for first.
+    let figures=ctx.person_figures(subject);
+    assert!(figures.contains("<dt>Fame</dt><dd>Established</dd>")&&figures.contains("class=\"karma-reading\"")&&!sheet.contains("Fame level"),"{figures}");
     assert!(sheet.contains("1 think them lucky</span> · <span data-valence=\"bad\">0 unlucky</span> · 1 neither"));
 }
 
@@ -1883,11 +1891,22 @@ fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
 }
 
 #[test]
-fn nerve_sheet_shows_the_greyscale_bar_and_permanent_grade_provenance() {
+fn nerve_is_told_with_how_someone_stands_and_a_way_a_test_left_opens_their_own_history_with_it() {
     let mut saved=fixture();let id=PlayerId(0);let entry=saved.content.nerve_entries.iter().find(|row|row.level==1&&!row.held).unwrap();let cause=saved.content.stress_causes.iter().find(|row|row.name=="dungeon").unwrap().id;
     saved.world.players[id.index()].nerve.stress=20;saved.world.players[id.index()].nerve.course.marks.push(a2_sim::life::nerve::MarkGrade {entry:entry.id,grade:1,day:2,cause});
-    let ctx=context(&saved);let sheet=ctx.person_nerve(id,"Nerve");
-    assert!(sheet.contains("20/100")&&sheet.contains("five nerve levels"));assert!(sheet.contains("data-level=\"1\"")&&sheet.contains("Day 2: Dungeon"));assert!(sheet.contains("Stress over time")&&sheet.contains("Lasting marks (1)"));
+    let way=entry.mark;let level=entry.level;
+    saved.world.players[id.index()].nerve.leisure.lifestyle.push((way,1));saved.world.players[id.index()].nerve.leisure.lifestyle.sort_by_key(|(kind,_)|*kind);
+    let ctx=context(&saved);let nerve=ctx.person_nerve(id);
+    assert!(nerve.contains("20/100")&&nerve.contains("five nerve levels")&&nerve.contains(&format!("data-level=\"{level}\""))&&nerve.contains("Stress over time")&&!nerve.contains("Lasting marks"),"{nerve}");
+    // The sheet has no section of its own for nerve: it is the last of how they stand, under their health, fatigue and stress.
+    let sheet=sheet(&ctx,Ref::Player(id));
+    let standing=sheet.split("<h3>Standing</h3>").nth(1).expect("the sheet says how they stand");
+    assert!(!sheet.contains("<h3>Nerve</h3>")&&standing.find("<dt>Stress</dt>").unwrap()<standing.find("class=\"nerve-status\"").unwrap(),"{standing}");
+    // A way of life they came by is a link to their own history with it, which says what left it and how deep.
+    let key=Ref::Way(id,way).key();
+    assert!(sheet.split("<h3>Character</h3>").nth(1).unwrap().contains(&format!("data-ref=\"{key}\" data-kind=\"record\"")),"a way come by since opens their history with it: {sheet}");
+    let told=super::sheets::Ctx::library(&ctx);let told=told.split(&format!("data-sheet=\"{key}\"")).nth(1).expect("the way has a sheet").split("</template>").next().unwrap();
+    assert!(told.contains("data-eyebrow=\"Way of life\"")&&told.contains("<dt>Left by</dt><dd>day 2: dungeon — ")&&told.contains(", to I</dd>")&&told.contains(&format!("data-term=\"{}\"",Ref::Term(Term::Trait(way)).key())),"{told}");
 }
 
 #[test]
@@ -1897,11 +1916,12 @@ fn a_world_too_large_for_full_sheets_gives_them_to_the_people_the_page_names() {
     let named=sheet(&ctx,Ref::Player(PlayerId(0)));
     let other=PlayerId(3);ctx.mention(Ref::Player(other));ctx.featured.borrow_mut()[other.index()]=false;
     let library=ctx.library();let folded=library.split(&format!("data-sheet=\"p{}\"",other.0)).nth(1).unwrap().split("</template>").next().unwrap();
-    assert!(named.contains("<div class=\"sheet-aside\">")&&!named.contains("A brief sheet."),"{named}");
-    assert!(folded.contains("A brief sheet.")&&!folded.contains("<div class=\"sheet-aside\">")&&folded.contains("<h3>Lifeline</h3>")&&folded.contains("<p class=\"lede\">"),"{folded}");
+    assert!(named.contains("<h3>Character</h3>")&&!named.contains("A brief sheet."),"{named}");
+    // A brief sheet keeps who they are in a line, their figures, their lifeline and their story.
+    assert!(folded.contains("A brief sheet.")&&!folded.contains("<h3>Character</h3>")&&folded.contains("<dl class=\"facts summary\">")&&folded.contains("<h3>Lifeline</h3>")&&folded.contains("<p class=\"lede\">"),"{folded}");
     // In a world of ordinary size everyone has the full sheet, named or not.
     let ctx=context(&saved);
-    assert!(sheet(&ctx,Ref::Player(PlayerId(3))).contains("<div class=\"sheet-aside\">"));
+    assert!(sheet(&ctx,Ref::Player(PlayerId(3))).contains("<h3>Character</h3>"));
 }
 #[test]
 fn a_thing_and_a_creature_with_a_recipe_carry_their_picture_and_the_page_draws_it_once() {

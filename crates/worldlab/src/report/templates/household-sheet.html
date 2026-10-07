@@ -1,0 +1,12 @@
+{% from "ui.html" import facts, story %}
+{# A household's sheet: the home, who lives there, who has, and what the chronicle tells of it. #}
+<p class="lede">{{ lede }}</p>
+{{ facts(figures, "") }}
+{% if living %}{{ facts(living, "wide") }}{% endif %}
+<h3>{{ stays_title }}</h3>
+{{ story(stays) }}
+{% if events %}
+    <h3>What happened here</h3>
+    {{ story(events) }}
+    {% if more_events %}<p class="note">And {{ more_events }} more of the same kinds.</p>{% endif %}
+{% endif %}

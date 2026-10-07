@@ -53,8 +53,8 @@ for (const tab of tabs) {
         template.dataset.title = link.textContent;
         template.dataset.eyebrow = anchor.startsWith('chapter-') ? 'Chapter' : 'Overview';
         template.dataset.kind = 'record';
-        const introduction = section.querySelector(':scope > p:not(.label)');
-        template.dataset.tip = introduction ? reportSearchText(introduction) : section.querySelector(':scope > .label')?.textContent ?? section.getAttribute('aria-label') ?? '';
+        const introduction = section.querySelector(':scope > p');
+        template.dataset.tip = introduction ? reportSearchText(introduction) : section.getAttribute('aria-label') ?? '';
         if (anchor === 'timeline' || anchor === 'places') template.dataset.size = 'wide';
         const body = section.cloneNode(true);
         body.removeAttribute('id');
@@ -187,7 +187,8 @@ function openSearch(from = document.activeElement) {
     }
     searchLayer.hidden = false;
     pushModal(null, searchLayer, from);
-    document.getElementById('search-floor').textContent = tabLinks.find(link => link.dataset.floor === currentTab).textContent;
+    // A tab's name and its note are separate elements, read apart so they are not run together.
+    document.getElementById('search-floor').textContent = Array.from(tabLinks.find(link => link.dataset.floor === currentTab).children, part => part.textContent).join(' · ');
     searchQuery.focus();
     searchQuery.select();
     updateSearch();
@@ -267,7 +268,6 @@ function updatePlayerDirectory(root) {
     const option = select.selectedOptions[0];
     const title = option.textContent;
     const moments = JSON.parse(directory.dataset.moments);
-    directory.querySelector('.directory-field-title').textContent = title;
     directory.querySelector('.directory-field-by').textContent = `Ranked by ${option.dataset.rankedBy}`;
     const rows = Array.from(directory.querySelectorAll('.directory-player'));
     for (const row of rows) {
@@ -302,7 +302,7 @@ function updatePlayerDirectory(root) {
     rows.sort((a, b) => Number(a.getAttribute(`data-rank-${metric}`)) - Number(b.getAttribute(`data-rank-${metric}`)) || Number(a.dataset.playerId) - Number(b.dataset.playerId));
     directory.querySelector('.directory-player-list').append(...rows);
     const visible = rows.filter(row => !row.hidden).length;
-    directory.querySelector('.directory-results').textContent = visible === population ? `${population} players` : `${visible} of ${population} players`;
+    directory.querySelector('.directory-results').textContent = visible === population ? String(population) : `${visible} of ${population}`;
 }
 
 // Set while the page is being made to match an address, which must not be rewritten meanwhile.

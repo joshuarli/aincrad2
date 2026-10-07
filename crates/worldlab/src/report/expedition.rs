@@ -2,11 +2,13 @@
 //! on it in order, each line dated and opening what it names. A raid's sheet tells the
 //! whole of the raid: the call, who signed and who came, the plan and whether it held,
 //! the march, the fights, who got what, and what came after.
+use minijinja::context;
+use super::assets::html;
 use std::fmt::Write;
 use a2_analysis::expeditions::{self,Line,Note};
 use a2_analysis::scales;
 use a2_base::SimTime;
-use a2_base::ids::{EventId,ExpeditionId,PatternId,PlayerId};
+use a2_base::ids::{EventId,ExpeditionId,LocationId,PatternId,PlayerId};
 use a2_sim::bridge::FightResult;
 use a2_sim::expedition::{Band,Ending,Expedition,Mark};
 use a2_sim::state::{BreakReason,OStatus};
@@ -99,7 +101,7 @@ impl<'a> Ctx<'a> {
             .add("Lost",if expedition.lost.is_empty() {"nobody".to_owned()} else {self.people(&expedition.lost)});
         // A raid's company has a sheet of its own: who was at the muster, the calls before it and who walked away.
         if let Band::Raid {raid,boss}=expedition.company {facts=facts.add("Against",self.mention(Ref::Boss(boss))).add("Company",self.mention(Ref::Raid(raid)));}
-        out.push_str(&facts.html("totals"));
+        out.push_str(&facts.html(self.assets,"totals"));
         // Fights by outcome, as the tally has them; the log's own count is the same unless it ran out of room.
         let outcomes=[(tally.won,"won"),(tally.fled,"run from"),(tally.lost,"lost"),(tally.stalled,"unresolved")];
         let fought=outcomes.iter().filter(|(count,_)|*count>0).map(|(count,word)|format!("{count} {word}")).collect::<Vec<_>>().join(" · ");
@@ -113,7 +115,7 @@ impl<'a> Ctx<'a> {
             .add("Cost",format!("{} HP{}{}",grouped(u64::from(tally.harm)),if tally.remedies>0 {format!(" · {}",plural(i64::from(tally.remedies),"remedy","remedies"))} else {String::new()},if tally.wounds>0 {format!(" · {}",plural(i64::from(tally.wounds),"lasting wound","lasting wounds"))} else {String::new()}))
             .add("Takings",format!("{} XP · {} <span class=\"meta\">({} XP and {} a head)</span>",grouped(u64::from(tally.xp)),col(i64::from(tally.col)),grouped(u64::from(tally.xp/heads)),col(i64::from(tally.col/heads))))
             .add("Found",if found.is_empty() {"nothing of note".to_owned()} else {found.join(" · ")});
-        out.push_str(&figures.html("wide"));
+        out.push_str(&figures.html(self.assets,"wide"));
         let logged=expeditions::fights_by_outcome(lines);
         let unlogged=expedition.detail.as_ref().map_or(0,|detail|detail.unlogged);
         if expedition.detail.is_none() {
@@ -172,6 +174,75 @@ impl<'a> Ctx<'a> {
         out
     }
 
+    /// The outing as the ground it crossed: a stop for each place it came to in the order it
+    /// was walked, set at the depth of the place, with what happened there strung after it.
+    fn expedition_route(&self,expedition:&Expedition,lines:&[Line<'_>])->String {
+        use a2_content::LocationKind as Kind;
+        let saved=self.saved;let (world,content)=(&saved.world,&saved.content);
+        // How far apart the levels sit, where the first stop stands, and the room a stop and a mark take.
+        const BAND:i64=34;const TOP:i64=22;const LEFT:i64=132;const STOP:i64=24;const BEAD:i64=11;const NARROW:i64=640;
+        struct Stop {place:LocationId,time:SimTime,marks:Vec<(&'static str,Option<String>,&'static str,&'static str,String)>}
+        let mut stops=vec![Stop {place:expedition.origin,time:expedition.started,marks:Vec::new()}];
+        // A thing is told at the place it happened: where the log has no arrival for that place, it is a stop all the same.
+        let at=|stops:&mut Vec<Stop>,place:LocationId,time:SimTime|if stops.last().is_none_or(|stop|stop.place!=place) {stops.push(Stop {place,time,marks:Vec::new()});};
+        for line in lines {
+            match *line {
+                Line::Fight {time,fight,place,monster,count,boss,result,harm,..}=>{
+                    at(&mut stops,place,time);
+                    let met=match boss {Some(boss)=>self.label(Ref::Boss(boss)),None=>format!("{} ×{count}",self.label(Ref::Monster(monster)))};
+                    let how=match result {FightResult::Won=>"won",FightResult::Fled=>"ran",FightResult::Defeated=>"lost",FightResult::Stalemate=>"broke off with nothing settled"};
+                    let kept=world.fights.binary_search_by_key(&fight,|kept|kept.id).is_ok();
+                    stops.last_mut().expect("a stop was made").marks.push(("fight",kept.then(||self.key(Ref::Fight(fight))),"battle",super::fight::result_name(result).1,format!("{}: met {met} and {how}, {} HP lost",clock(time),grouped(u64::from(harm)))));
+                },
+                Line::Event {time,mark:Mark::Came|Mark::Reached,event}=>at(&mut stops,event.location,time),
+                Line::Event {time,mark,event}=>{
+                    at(&mut stops,event.location,time);
+                    let (shape,key,kind)=match mark {
+                        Mark::Chest|Mark::ChestEmpty|Mark::Found|Mark::RoomFound|Mark::Loot|Mark::Foraged|Mark::Floor=>("find",None,""),
+                        Mark::TrapSprung=>("trap",None,""),
+                        Mark::TrapSpotted|Mark::TrapDisarmed=>("trap-safe",None,""),
+                        Mark::Death=>("death",event.actors.first().map(|dead|self.key(Ref::Death(*dead))),"death"),
+                        Mark::BossFell=>("boss",None,""),
+                        _=>("note",None,""),
+                    };
+                    stops.last_mut().expect("a stop was made").marks.push((shape,key,kind,"",format!("{}: {}",clock(time),a2_analysis::history::sentence(world,event,&[]))));
+                },
+            }
+        }
+        if stops.len()<2&&stops[0].marks.is_empty() {return String::new();}
+        // Safe ground, then the field, then each level of the labyrinth: only the levels it stood on are drawn.
+        let depth=|place:LocationId|match content.locations[place.index()].kind {Kind::Town|Kind::Village=>0,Kind::Field=>1,Kind::Labyrinth|Kind::Boss=>1+i64::from(world.depth_of(place))};
+        let mut depths:Vec<i64>=stops.iter().map(|stop|depth(stop.place)).collect();depths.sort_unstable();depths.dedup();
+        let y=|place:LocationId|TOP+BAND*i64::try_from(depths.binary_search(&depth(place)).expect("a stop's level is drawn")).expect("levels fit");
+        let levels:Vec<_>=depths.iter().enumerate().map(|(row,level)| {
+            let boss=stops.iter().any(|stop|depth(stop.place)==*level&&content.locations[stop.place.index()].kind==Kind::Boss);
+            context! {
+                y=>TOP+BAND*i64::try_from(row).expect("levels fit"),
+                ground=>match level {0=>"haven",1=>"field",_ if boss=>"boss",_=>"labyrinth"},
+                name=>match level {0=>"Safe ground".to_owned(),1=>"Field".to_owned(),_ if boss=>"Boss room".to_owned(),level=>format!("Labyrinth, level {}",level-1)},
+            }
+        }).collect();
+        // A place is named under its first stop, which is given the room its name takes.
+        let mut named:Vec<LocationId>=Vec::new();
+        let mut x=LEFT;let mut path=String::new();
+        let drawn:Vec<_>=stops.iter().map(|stop| {
+            let name=(!named.contains(&stop.place)).then(||{named.push(stop.place);self.label(Ref::Location(stop.place))});
+            let (here,height)=(x,y(stop.place));
+            if path.is_empty() {write!(path,"M{here} {height}").expect("string write");} else {write!(path,"H{here}V{height}").expect("string write");}
+            let marks:Vec<_>=stop.marks.iter().enumerate().map(|(index,(shape,key,kind,result,said))|context! {shape,key,kind,result,said,x=>here+STOP/2+4+BEAD*i64::try_from(index).expect("marks fit")}).collect();
+            let wide=STOP+BEAD*i64::try_from(stop.marks.len()).expect("marks fit");
+            x+=wide.max(name.as_ref().map_or(0,|name|i64::try_from(name.chars().count()).expect("a name fits")*6+12));
+            context! {x=>here,y=>height,key=>self.key(Ref::Location(stop.place)),ground=>super::timeline::ground(content.locations[stop.place.index()].kind),note=>format!("Came here {}",clock(stop.time)),name,marks}
+        }).collect();
+        let width=(x+8).max(NARROW);
+        self.assets.render("route.html",context! {
+            width,height=>TOP+BAND*i64::try_from(depths.len()).expect("levels fit")+6,band=>BAND,levels,path,stops=>drawn,
+            // A long outing keeps its scale and scrolls; a short one fills the width it is given.
+            scroll=>if width>NARROW {width} else {0},
+            said=>format!("The route of {}: {} from {}",self.expedition_band(expedition),plural(i64::try_from(stops.len()).expect("stops fit"),"stop","stops"),self.label(Ref::Location(expedition.origin))),
+        })
+    }
+
     /// The outing's log: every line dated, in order.
     fn expedition_log(&self,expedition:&Expedition,lines:&[Line<'_>])->String {
         let saved=self.saved;let content=&saved.content;
@@ -206,6 +277,9 @@ impl<'a> Ctx<'a> {
         let expedition=self.expedition(id);
         let lines=expeditions::lines(world,content,expedition);
         let mut body=self.expedition_summary(expedition,&lines);
+        // Where it went comes before who and what: the route is the outing at a glance.
+        let route=self.expedition_route(expedition,&lines);
+        if !route.is_empty() {write!(body,"<h3>The route</h3>{route}").expect("string write");}
         body.push_str(&self.raid_part(expedition));
         body.push_str("<h3>Who went</h3><ul class=\"gearlist\" data-members>");
         for member in &expedition.members {
@@ -232,8 +306,8 @@ impl<'a> Ctx<'a> {
             for member in &expedition.nerve {write!(body,"<tr><th>{}</th><td>{}</td><td>{}</td><td>{}</td><td class=\"num\"><span data-valence=\"bad\">+{}</span></td><td class=\"num\"><span data-valence=\"good\">−{}</span></td></tr>",self.mention(Ref::Player(member.player)),super::nerve::bar(member.entered,"Entering"),course(member.player),super::nerve::bar(member.after,"After"),member.strain,member.eased).expect("string write");}
             body.push_str("</tbody></table></div>");
         }
-        body.push_str("<h3>The log</h3>");
-        if lines.is_empty() {body.push_str("<p class=\"empty\">Nothing the chronicle tells happened on it.</p>");} else {body.push_str(&self.expedition_log(expedition,&lines));}
+        // The route shows where everything happened; the log says each thing in words, for whoever wants them.
+        if lines.is_empty() {body.push_str("<h3>The log</h3><p class=\"empty\">Nothing the chronicle tells happened on it.</p>");} else {write!(body,"<details class=\"more\"><summary>The log, line by line ({})</summary>{}</details>",lines.len(),self.expedition_log(expedition,&lines)).expect("string write");}
         let after=expeditions::aftermath(world,content,expedition,AFTERMATH_MINUTES);
         if !after.is_empty() {
             body.push_str("<h3>Afterwards</h3><ol class=\"story\" data-aftermath>");
@@ -259,15 +333,16 @@ pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String
     let listed=expeditions::notable(world,&ctx.saved.content,&tells,PER_NOTE);
     if listed.is_empty() {return String::new();}
     let told=world.expeditions.iter().filter(|expedition|tells(expedition.started)).count();
-    let mut out=format!("<section id=\"{anchor}\" class=\"works expeditions\"><p class=\"label\">Beyond the gates</p><h2>{TITLE}</h2><p class=\"works-note\">Every time a person or a group left a safe place is one expedition, from the gate until the last of them was home or dead. The history keeps {} of them in this stretch. Listed here are the raids, and the few that went deepest, cost most, paid most and found most. Each opens what it came to and its log, where every fight the run kept opens that fight.</p>",grouped(u64::try_from(told).expect("a count fits")));
-    let mut heading=None::<Note>;
+    // A heading for each note, in the order the notes come.
+    let mut lists:Vec<(Note,Vec<minijinja::Value>)>=Vec::new();
     for (note,id) in listed {
-        if heading!=Some(note) {
-            if heading.is_some() {out.push_str("</ul>");}
-            write!(out,"<h3>{}</h3><ul class=\"worklist\">",note.title()).expect("string write");heading=Some(note);
-        }
+        if lists.last().is_none_or(|(last,_)|*last!=note) {lists.push((note,Vec::new()));}
         let expedition=ctx.expedition(id);
-        write!(out,"<li data-note=\"{}\"><span class=\"day\">Day {}</span><span class=\"told\">{}</span>{}</li>",note.name(),expedition.started.day(),ctx.expedition_line(expedition),ctx.mention(Ref::Expedition(id))).expect("string write");
+        lists.last_mut().expect("a list was begun").1.push(minijinja::context! {kind=>note.name(),when=>format!("Day {}",expedition.started.day()),told=>html(ctx.expedition_line(expedition)),lean=>"",opens=>html(ctx.mention(Ref::Expedition(id)))});
     }
-    out.push_str("</ul></section>");out
+    ctx.assets.render("records.html",minijinja::context! {
+        anchor,class=>"works expeditions",title=>TITLE,key=>"note",
+        note=>html(format!("Every time a person or a group left a safe place is one expedition, from the gate until the last of them was home or dead. The history keeps {} of them in this stretch. Listed here are the raids, and the few that went deepest, cost most, paid most and found most. Each opens what it came to and its log, where every fight the run kept opens that fight.",grouped(u64::try_from(told).expect("a count fits")))),
+        lists=>lists.into_iter().map(|(note,rows)|minijinja::context! {title=>note.title(),rows}).collect::<Vec<_>>(),
+    })
 }

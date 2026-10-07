@@ -1,7 +1,7 @@
 # HTML history search prototype
 
 The offline HTML export embeds the vendored MiniSearch implementation from
-Discover, including its stable bounded result selector. A floating Search history
+Discover, including its stable bounded result selector. The Search
 button or `/` opens a floating modal dialog. `x` and Escape close the topmost
 dialog; `/` and `x` type normally in editable fields. Search covers the active
 floor's sheets, story chapters and overview panels, including titles, kinds,

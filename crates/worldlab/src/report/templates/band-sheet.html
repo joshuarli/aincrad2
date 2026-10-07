@@ -1,0 +1,13 @@
+{% from "ui.html" import facts, story, gearlist %}
+{# A company's sheet: how it stands, what its store holds, and what happened to it. #}
+{{ facts(facts_rows, "wide") }}
+{% if store %}
+    <h3>In the store</h3>
+    {{ gearlist(store) }}
+{% endif %}
+<h3>History</h3>
+{{ story(history) }}
+{# The promises its members swore to it, and their keeping, are many and alike. #}
+{% if promises %}
+    <details class="more"><summary>Promises ({{ promises|length }})</summary>{{ story(promises) }}</details>
+{% endif %}

@@ -75,6 +75,11 @@ fn a_raids_sheet_tells_it_from_the_call_to_what_came_after_and_its_fight_opens_a
     // The head: what it was, who, how it ended, what it came to.
     assert!(sheet.starts_with(&format!(" data-eyebrow=\"Raid · day 3\" data-title=\"Raid on {}\" data-kind=\"expedition\"",escape(&boss))),"{}",&sheet[..200]);
     assert!(sheet.contains("data-size=\"wide\" data-result=\"won\""));
+    // The route is drawn before the log: the stops in the order they were walked, the boss's room as its own ground with the fall marked in it.
+    let route=sheet.split("<h3>The route</h3><figure class=\"route\">").nth(1).expect("the sheet draws the route").split("</figure>").next().unwrap();
+    assert_eq!(route.matches("class=\"tl-mark route-stop\"").count(),3,"out from the town, the boss's room, and home: {route}");
+    assert!(route.contains("data-ground=\"boss\"")&&route.contains("<circle class=\"tl-boss\"")&&route.contains("data-ref=\"e0\" data-kind=\"battle\" data-result=\"won\""),"{route}");
+    assert!(sheet.find("<h3>The route</h3>").unwrap()<sheet.find("<summary>The log, line by line (").expect("the log waits behind a disclosure"));
     assert!(said.contains(&format!("Raid on {boss} set out from")));assert!(said.contains(&format!("and brought down {}, having got as far as",saved.content.bosses[0].name)));
     for fact in ["Set outDay 3 · 19:20","Out for5 hours","Went3 people","Came back3 of 3","Lostnobody","Fights1 won (1 kept)","1,800 XP · 699 col (600 XP and 233 col a head)"] {assert!(said.contains(fact),"{fact}: {said}");}
     assert_eq!(summary_fights(&sheet),[1,0,0,0]);
@@ -182,7 +187,8 @@ fn every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log
     }
     assert!(fights>0&&opened>0,"{fights} fights logged, {opened} of them kept");
     let library=ctx.library();
-    for fight in saved.world.fights.iter().filter(|fight|fight.expedition.is_some_and(|id|saved.world.expedition(id).is_some())) {
+    // Only a told outing was given a sheet above, so only its fights have entries to read.
+    for fight in saved.world.fights.iter().filter(|fight|fight.expedition.is_some_and(|id|told.iter().any(|expedition|expedition.id==id))) {
         assert!(sheet_in(&library,&format!("e{}",fight.id.0)).contains(&format!("data-ref=\"x{}\"",fight.expedition.unwrap().0)),"fight {} names its outing",fight.id.0);
     }
 }

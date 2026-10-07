@@ -41,7 +41,7 @@ impl Ctx<'_> {
             }).collect::<Vec<_>>();
             let carried=if carried.is_empty() {String::new()} else {format!("<span class=\"meta carried\">{}</span>",carried.join(" · "))};
             write!(body,"<li><details class=\"fighter\"><summary><span class=\"who\">{}</span>{}<span class=\"hpn\">{}: {health}</span>{carried}</summary>{}</details></li>",
-                self.mention(Ref::Player(*player)),hp_bar(entered,entered,1000,"Strength on entering"),self.mention_as(Rule::Gauge(pack.core.vitality),strength),facts.html("compact")).expect("string write");
+                self.mention(Ref::Player(*player)),hp_bar(entered,entered,1000,"Strength on entering"),self.mention_as(Rule::Gauge(pack.core.vitality),strength),facts.html(self.assets,"compact")).expect("string write");
         }
         body.push_str("</ul>");
         body

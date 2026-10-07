@@ -1,10 +1,10 @@
 //! The reader's judgments alongside the delayed names people actually saw.
 use std::collections::{BTreeMap,BTreeSet};
-use std::fmt::Write;
+use minijinja::{context,Value};
 use a2_base::fixed::mul_div;
 use a2_base::ids::*;
 use a2_content::runtime::FactName;
-use super::{escape,readable,sheets::{Ctx,Ref},works::plural};
+use super::{assets::html,readable,sheets::{Ctx,Ref},works::plural};
 pub(super) const TITLE:&str="Fame and karma";
 /// How many people a card of the panel ranks, and how many deeds, judgments or fortunes a sheet lists.
 const RANKED:usize=6;
@@ -25,35 +25,28 @@ fn fame_level(fame:u32)->&'static str {
     }
 }
 
-fn karma_bar(value:i16,limit:i16)->String {
+/// Hidden karma as a bar either side of zero: where it starts, how far it runs, and its figure.
+fn karma_bar(value:i16,limit:i16)->Value {
     let width=if limit>0 {mul_div(i64::from(value).abs(),58,i64::from(limit)).min(58)}else{0};
-    let start=if value>=0 {60}else{60-width};
-    format!("<span class=\"karma-reading\"><svg viewBox=\"0 0 120 16\" role=\"img\" aria-label=\"Hidden karma: {value:+}, zero at the centre\"><path class=\"karma-rail\" d=\"M2 8H118\"/><rect class=\"karma-fill\" data-positive=\"{}\" x=\"{start}\" y=\"4\" width=\"{width}\" height=\"8\" rx=\"2\"/><path class=\"karma-zero\" d=\"M60 2V14\"/></svg><span>{value:+}</span></span>",value>=0)
+    context! {signed=>format!("{value:+}"),positive=>value>=0,start=>if value>=0 {60}else{60-width},width}
 }
 /// A deed in a few words: the pack's sentence for it without its full stop.
-fn deed_words(deed:&a2_content::DeedDef)->String {escape(deed.describe.trim_end_matches('.'))}
+fn deed_words(deed:&a2_content::DeedDef)->&str {deed.describe.trim_end_matches('.')}
 /// The tint of something that is to someone's good or ill; nothing for what is neither.
-fn valence(amount:i64)->&'static str {match amount.signum() {1=>" data-valence=\"good\"",0=>"",_=>" data-valence=\"bad\""}}
+fn valence(amount:i64)->&'static str {match amount.signum() {1=>"good",0=>"",_=>"bad"}}
 
-/// Everyone's hidden karma as one drawing: columns from the lowest it can be to the
-/// highest, each as tall as the people in it, with zero ruled down the middle.
-fn karma_spread(karma:&[i16],limit:i16)->String {
+/// Everyone's hidden karma as columns from the lowest it can be to the highest, each as
+/// tall as the people in it.
+fn karma_spread(karma:&[i16],limit:i16)->Vec<Value> {
     let limit=i64::from(limit.max(1));
     let mut held=[0usize;BINS as usize];
     for value in karma {held[usize::try_from(mul_div((i64::from(*value)+limit).clamp(0,2*limit-1),BINS,2*limit)).expect("a column is not negative")]+=1;}
     let most=i64::try_from(held.iter().copied().max().unwrap_or(0).max(1)).expect("people fit");
-    let mut out=format!("<svg class=\"tl-plot karma-spread\" viewBox=\"0 0 240 84\" role=\"img\" aria-label=\"Hidden karma of {} people, from -{limit} to +{limit}\">",karma.len());
-    for (index,count) in held.iter().enumerate() {
+    held.iter().enumerate().map(|(index,count)| {
         let index=i64::try_from(index).expect("columns fit");let people=i64::try_from(*count).expect("people fit");
         let (from,to)=(-limit+index*2*limit/BINS,-limit+(index+1)*2*limit/BINS);
-        let tall=if people==0 {0} else {mul_div(people,52,most).max(2)};
-        let x=10+index*22;
-        write!(out,"<g><title>{} with karma from {from:+} to {to:+}</title><rect class=\"karma-fill\" data-positive=\"{}\" x=\"{x}\" y=\"{}\" width=\"20\" height=\"{tall}\" rx=\"2\"/>",plural(people,"person","people"),index>=BINS/2,66-tall).expect("string write");
-        if people>0 {write!(out,"<text x=\"{}\" y=\"{}\" text-anchor=\"middle\">{people}</text>",x+10,62-tall).expect("string write");}
-        out.push_str("</g>");
-    }
-    write!(out,"<path class=\"tl-rule\" d=\"M10 66.5H230\"/><path class=\"karma-zero\" d=\"M120 4V70\"/><text x=\"10\" y=\"80\">-{limit}</text><text x=\"120\" y=\"80\" text-anchor=\"middle\">0</text><text x=\"230\" y=\"80\" text-anchor=\"end\">+{limit}</text></svg>").expect("string write");
-    out
+        context! {people,x=>10+index*22,tall=>if people==0 {0} else {mul_div(people,52,most).max(2)},positive=>index>=BINS/2,said=>format!("{} with karma from {from:+} to {to:+}",plural(people,"person","people"))}
+    }).collect()
 }
 
 /// The panel: who is most famous, how everyone's hidden karma lies, what the Registries
@@ -62,30 +55,16 @@ pub(super) fn section(ctx:&Ctx,anchor:&str)->String {
     let content=&ctx.saved.content;
     if content.deeds.is_empty() {return String::new();}
     let world=&ctx.saved.world;
-    // In a later tab a place among the famous says how it moved since the floor before fell.
-    let moved=|now:usize,person:PlayerId|ctx.before.as_ref().map_or(String::new(),|before|super::board::moved(before.famous.iter().position(|known|*known==person).map(|at|at+1),now));
-    let rank=|rank:usize,person:PlayerId,note:String|format!("<li><span class=\"field-rank\">{}</span><div class=\"field-person\">{}<small>{note}</small></div></li>",rank+1,ctx.mention(Ref::Player(person)));
-    let mut out=format!("<section id=\"{anchor}\"><p class=\"label\">What was said of them</p><h2>{TITLE}</h2><p class=\"note\">Fame is what living people believe someone did. Karma is the game's own judgment, which nobody in the world can read. A town's Registry posts the names heard on its floor once a week.</p><div class=\"field-grid\">");
+    let name=|person:PlayerId|html(ctx.mention(Ref::Player(person)));
     let mut famous:Vec<_>=world.players.iter().map(|person|(ctx.renown_index().people[person.id.index()].fame,person.id)).filter(|(fame,_)|*fame>0).collect();
     famous.sort_by_key(|(fame,id)|(std::cmp::Reverse(*fame),*id));
-    if !famous.is_empty() {
-        write!(out,"<article class=\"field\"><h3>Most famous</h3><p class=\"field-by\">By Fame level. {} have a known name.</p><ol>",plural(i64::try_from(famous.len()).expect("people fit"),"person","people")).expect("string write");
-        for (index,(fame,id)) in famous.iter().take(RANKED).enumerate() {out.push_str(&rank(index,*id,format!("{}{}",fame_level(*fame),moved(index+1,*id))));}
-        out.push_str("</ol></article>");
-    }
     let limit=content.renown.karma_limit;
     let karma:Vec<i16>=world.players.iter().map(|person|person.renown.karma).collect();
-    write!(out,"<article class=\"field\"><h3>Hidden {}</h3><p class=\"field-by\">Everyone by the judgment they carry, lowest at the left.</p>{}",ctx.mention_as(super::codex::Word::Karma,"karma"),karma_spread(&karma,limit)).expect("string write");
     let mut lowest:Vec<_>=world.players.iter().filter(|person|person.renown.karma<0).map(|person|(person.renown.karma,person.id)).collect();
     lowest.sort();
-    if !lowest.is_empty() {
-        out.push_str("<ol>");
-        for (index,(value,id)) in lowest.iter().take(RANKED).enumerate() {out.push_str(&rank(index,*id,karma_bar(*value,limit)));}
-        out.push_str("</ol>");
-    }
-    out.push_str("</article>");
     // The last posting only, and one list for the towns that posted the same names. Beside
     // each name is how many of the weekly postings, on any board, have carried it.
+    let mut registries=Vec::new();
     if let Some(day)=world.registries.iter().filter(|board|!board.names.is_empty()).map(|board|board.day).max() {
         let weeks:BTreeSet<u32>=world.registries.iter().map(|board|board.day).collect();
         let mut posted:BTreeMap<PlayerId,BTreeSet<u32>>=BTreeMap::new();
@@ -96,18 +75,26 @@ pub(super) fn section(ctx:&Ctx,anchor:&str)->String {
             match lists.iter_mut().find(|(known,_)|*known==names) {Some((_,towns))=>towns.push(board.location),None=>lists.push((names,vec![board.location]))}
         }
         for (names,towns) in lists {
-            write!(out,"<article class=\"field\"><h3>On the Registry</h3><p class=\"field-by\">As posted on day {day} in {}, with the weeks each name has been posted, of {}.</p><ol>",towns.iter().map(|town|ctx.mention(Ref::Location(*town))).collect::<Vec<_>>().join(", "),weeks.len()).expect("string write");
-            for (index,(person,deed)) in names.iter().take(RANKED).enumerate() {
+            let names:Vec<_>=names.iter().take(RANKED).map(|(person,deed)| {
                 // How loudly their name was posted, week by week: nothing in a week it was not.
                 let course:Vec<i64>=weeks.iter().map(|week|world.registries.iter().filter(|board|board.day==*week).flat_map(|board|&board.names).filter(|name|name.person==*person).map(|name|i64::from(name.weight)).max().unwrap_or(0)).collect();
-                let held=plural(i64::try_from(posted[person].len()).expect("postings fit"),"week","weeks");
-                out.push_str(&rank(index,*person,format!("{}{} · {held}",super::timeline::spark(&course,&format!("How loudly the Registries posted their name over {} weekly postings",weeks.len())),deed_words(&content.deeds[deed.index()]))));
-            }
-            out.push_str("</ol></article>");
+                context! {
+                    name=>name(*person),deed=>deed_words(&content.deeds[deed.index()]),held=>plural(i64::try_from(posted[person].len()).expect("postings fit"),"week","weeks"),
+                    course=>html(super::timeline::spark(&course,&format!("How loudly the Registries posted their name over {} weekly postings",weeks.len()))),
+                }
+            }).collect();
+            registries.push(context! {day,weeks=>weeks.len(),names,towns=>towns.iter().map(|town|html(ctx.mention(Ref::Location(*town)))).collect::<Vec<_>>()});
         }
     }
-    out.push_str("</div>");
-    out.push_str("</section>");out
+    ctx.assets.render("renown.html",context! {
+        anchor,title=>TITLE,karma_word=>html(ctx.mention_as(super::codex::Word::Karma,"karma")),
+        known=>plural(i64::try_from(famous.len()).expect("people fit"),"person","people"),
+        // In a later tab a place among the famous says how it moved since the floor before fell.
+        famous=>famous.iter().take(RANKED).enumerate().map(|(index,(fame,id))|context! {name=>name(*id),level=>fame_level(*fame),moved=>ctx.before.as_ref().and_then(|before|super::board::moved(before.famous.iter().position(|known|known==id).map(|at|at+1),index+1))}).collect::<Vec<_>>(),
+        people=>karma.len(),limit=>limit.max(1),spread=>karma_spread(&karma,limit),
+        lowest=>lowest.iter().take(RANKED).map(|(value,id)|context! {name=>name(*id),karma=>karma_bar(*value,limit)}).collect::<Vec<_>>(),
+        registries,
+    })
 }
 /// Frozen report tallies. Only living holders contribute to reputation; receipt
 /// positions retain record order even when their timestamps are not ascending.
@@ -174,13 +161,20 @@ impl Ctx<'_> {
         format!("<span title=\"Karma leans these odds by at most {} per thousand\">{text}</span>",self.saved.content.chance_rule(kind).lean)
     }
 
-    /// A person's name in the world beside the game's judgment of them: what they are
-    /// known for and how truly, then what moved their karma and what it brought them.
+    /// What the world makes of someone and what the game does, for the head of their sheet:
+    /// the level of their fame, and their hidden karma as a bar. Nothing in a pack with no deeds.
+    pub(super) fn renown_figures(&self,id:PlayerId)->Option<(&'static str,String)> {
+        let content=&self.saved.content;
+        if content.deeds.is_empty() {return None;}
+        let karma=karma_bar(self.saved.world.players[id.index()].renown.karma,content.renown.karma_limit);
+        Some((fame_level(self.renown_index().people[id.index()].fame),self.assets.render("karma-bar.html",context! {karma})))
+    }
+    /// What a person is known for and how truly, then what moved their karma and what it
+    /// brought them. Their fame and karma themselves are at the head of their sheet.
     pub(super) fn person_renown(&self,id:PlayerId,title:&str)->String {
         let content=&self.saved.content;
         if content.deeds.is_empty() {return String::new();}
         let world=&self.saved.world;let person=&world.players[id.index()];let Some(kind)=content.runtime.fact(FactName::Deed) else{return String::new();};
-        let mut out=format!("<h3>{title}</h3><dl class=\"facts\"><div><dt>Fame level</dt><dd>{}</dd></div><div><dt>Hidden karma</dt><dd>{}</dd></div></dl><p class=\"note\">Nobody in the world can read this judgment.</p>",fame_level(self.renown_index().people[id.index()].fame),karma_bar(person.renown.karma,content.renown.karma_limit));
         // What they did, how many living people hold an account of it, and how many of those have the count wrong.
         let mut deeds=Vec::new();
         for deed in &content.deeds {
@@ -191,40 +185,24 @@ impl Ctx<'_> {
             let wrong=held.map_or(0,|held|held.wrong);
             let floors:Vec<_>=held.into_iter().flat_map(|held|held.floors.iter().copied()).collect();
             let key=a2_sim::state::FactKey {kind,a:id.0,b:u32::from(deed.id.0)};
-            let first=self.renown_index().first.get(&key).map(|index|&world.propagation[*index]).map(|first|format!("{} <small>day {}</small>",self.mention(Ref::Player(first.learner)),first.time.day()));
+            let first=self.renown_index().first.get(&key).map(|index|&world.propagation[*index]).map(|first|context! {name=>html(self.mention(Ref::Player(first.learner))),day=>first.time.day()});
             deeds.push((deed,actual,count,wrong,floors,first));
         }
         deeds.sort_by_key(|(deed,actual,held,..)|(std::cmp::Reverse(*held),std::cmp::Reverse(*actual),deed.id));
-        if !deeds.is_empty() {
-            out.push_str("<table class=\"history-table deeds\"><thead><tr><th>Known for</th><th class=\"number\">Times</th><th class=\"number\">Believed by</th><th>First held by</th></tr></thead><tbody>");
-            for (deed,actual,held,wrong,floors,first) in deeds {
-                // Where those who hold it stand is worth saying once a name has carried past one floor.
-                let reach=if floors.len()>1 {format!(" <small>floors {}</small>",floors.iter().map(u8::to_string).collect::<Vec<_>>().join(", "))} else {String::new()};
-                let mistaken=if wrong>0 {format!(" <small data-valence=\"bad\">{wrong} wrongly</small>")} else {String::new()};
-                write!(out,"<tr><td{}>{}</td><td class=\"number\">{actual}</td><td class=\"number\">{held}{mistaken}{reach}</td><td>{}</td></tr>",valence(i64::from(deed.regard)),deed_words(deed),first.unwrap_or_default()).expect("string write");
-            }
-            out.push_str("</tbody></table>");
-        }
         // Judgments of one kind and size are one line: what it was, how often, and what it came to.
         let mut judgments:Vec<_>=self.renown_index().people[id.index()].judged.iter().map(|(&(kind,amount),&times)|(i64::from(amount)*times,kind,times)).collect();
         judgments.sort_by_key(|(total,kind,_)|(std::cmp::Reverse(total.unsigned_abs()),*kind));
-        if !judgments.is_empty() {
-            out.push_str("<h4>Karma changes</h4><ul class=\"ledger\">");
-            for (total,kind,times) in judgments.iter().take(RANKED) {write!(out,"<li><span>{}{}</span><b{}>{total:+}</b></li>",escape(&readable(&content.chronicle_kinds[kind.index()].name)),if *times>1 {format!(" <small>×{times}</small>")} else {String::new()},valence(*total)).expect("string write");}
-            out.push_str("</ul>");
-            if judgments.len()>RANKED {write!(out,"<p class=\"note\">and {} smaller.</p>",plural(i64::try_from(judgments.len()-RANKED).expect("kinds fit"),"kind","kinds")).expect("string write");}
-        }
         let mut fortunes:Vec<_>=person.renown.fortunes.iter().flatten().collect();fortunes.sort_by_key(|fortune|fortune.day);
-        if !fortunes.is_empty() {
-            out.push_str("<h4>Fortunes</h4><ul class=\"ledger\">");
-            for fortune in fortunes {write!(out,"<li title=\"Karma leaned this by {} per thousand\"><span><small>Day {}</small> {}</span><b{}>{:+}</b></li>",fortune.lean,fortune.day,escape(content.fortunes[fortune.kind.index()].describe.trim_end_matches('.')),valence(if fortune.good {1} else {-1}),fortune.lean).expect("string write");}
-            out.push_str("</ul>");
-        }
         // What the living make of their luck, as a count each way: an opinion above nothing is lucky.
         let LuckHolders {held:views,lucky,unlucky}=self.renown_index().people[id.index()].luck;
-        if views>0 {
-            write!(out,"<h4>Reputed luck</h4><p class=\"luck-views\"><span data-valence=\"good\">{lucky} think them lucky</span> · <span data-valence=\"bad\">{unlucky} unlucky</span>{}</p>",if views>lucky+unlucky {format!(" · {} neither",views-lucky-unlucky)} else {String::new()}).expect("string write");
-        }
-        out
+        if deeds.is_empty()&&judgments.is_empty()&&fortunes.is_empty()&&views==0 {return String::new();}
+        self.assets.render("renown-of.html",context! {
+            title,
+            deeds=>deeds.into_iter().map(|(deed,times,held,wrong,floors,first)|context! {lean=>valence(i64::from(deed.regard)),words=>deed_words(deed),times,held,wrong,floors,first}).collect::<Vec<_>>(),
+            judgments=>judgments.iter().take(RANKED).map(|(total,kind,times)|context! {kind=>readable(&content.chronicle_kinds[kind.index()].name),times,total=>format!("{total:+}"),lean=>valence(*total)}).collect::<Vec<_>>(),
+            smaller=>(judgments.len()>RANKED).then(||plural(i64::try_from(judgments.len()-RANKED).expect("kinds fit"),"kind","kinds")),
+            fortunes=>fortunes.iter().map(|fortune|context! {lean=>fortune.lean,day=>fortune.day,words=>content.fortunes[fortune.kind.index()].describe.trim_end_matches('.'),valence=>if fortune.good {"good"} else {"bad"},signed=>format!("{:+}",fortune.lean)}).collect::<Vec<_>>(),
+            luck=>(views>0).then(||context! {lucky,unlucky,neither=>views-lucky-unlucky}),
+        })
     }
 }

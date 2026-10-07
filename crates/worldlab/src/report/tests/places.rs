@@ -1,9 +1,9 @@
-//! Where it happened: the floors as maps, the weeks as a strip, and a sheet for every place.
+//! Where it happened: the floors as maps and a sheet for every place.
 use super::*;
 use a2_analysis::places;
 
 fn opened(fragment:&str)->Vec<&str> {fragment.split("data-ref=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect()}
-/// The maps of a story panel, by floor: each floor's drawing and the strip under it.
+/// The maps of a story panel, by floor.
 fn maps<'a>(story:&'a str,anchor:&str)->Vec<(u8,&'a str)> {
     let section=story.split(&format!("<section id=\"{anchor}\" class=\"places\">")).nth(1).expect("the places section").split("</section>").next().unwrap();
     section.split("<h3>Floor ").skip(1).map(|rest|{let (number,drawn)=rest.split_once("</h3>").unwrap();(number.parse().unwrap(),drawn)}).collect()
@@ -45,13 +45,6 @@ fn each_floor_reached_is_a_map_of_its_places_with_who_is_there_and_where_the_dea
             let inner:Vec<&a2_content::EdgeDef>=content.edges.iter().filter(|edge|floor.locations.contains(&edge.from)&&floor.locations.contains(&edge.to)).collect();
             assert_eq!(map.matches("class=\"map-way\"").count(),inner.len());
             assert_eq!(map.matches("class=\"map-way\" data-closed").count(),inner.iter().filter(|edge|!places::way_open(world,content,edge)).count());
-            // The strip under it is as many weeks as the run has had; a floor nobody has spent a minute on has none.
-            let weeks=places::traffic(world,content,&a2_analysis::timeline::stays(world,content));
-            let spent:u64=weeks.iter().map(|week|layout.spots.iter().map(|spot|week[spot.place.index()]).sum::<u64>()).sum();
-            match map.split("class=\"tl-plot traffic\"").nth(1) {
-                Some(strip)=>assert_eq!(strip.matches("<text ").count(),weeks.len()),
-                None=>assert_eq!(spent,0,"{tab}: floor {number} has a strip of its weeks"),
-            }
         }
     }
     // The way up from floor 1 is closed until its boss falls, and open in the tab that stands after the fall.

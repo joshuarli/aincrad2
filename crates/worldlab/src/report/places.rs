@@ -1,11 +1,12 @@
 //! Where it happened: a schematic of each floor reached, with who is where and where the
-//! dead fell, a strip of where everyone was week by week, and a sheet for every place.
+//! dead fell, and a sheet for every place.
 //! `a2_analysis::places` lays a floor out and counts; this draws and words it.
 use std::fmt::Write;
+use minijinja::context;
+use super::assets::html;
 use a2_analysis::places::{self,Layout,PlaceFigures,Spot};
 use a2_base::fixed::mul_div;
 use a2_base::ids::LocationId;
-use a2_base::time::MINUTES_PER_DAY;
 use a2_content::{EdgeDef,FloorDef,LocationDef,Opens,runtime::ChronicleName};
 use super::codex::{place_name,Term,Word};
 use super::sheets::{level_band,Ctx,Entry,Facts,Ref};
@@ -18,8 +19,6 @@ const WIDTH:i64=580;
 const PITCH:i64=56;
 const EDGE:i64=58;
 const TOP:i64=30;
-/// How tall a week's column of the traffic strip can stand.
-const STRIP:i64=56;
 /// How many of anything a place's sheet lists before it counts the rest.
 const LISTED:usize=8;
 /// The least a chronicle kind must weigh for its events to be told as a place's own.
@@ -100,47 +99,17 @@ impl<'a> Ctx<'a> {
         let fell:usize=layout.spots.iter().map(|spot|figures[spot.place.index()].fell.len()).sum();
         format!("<svg class=\"tl-plot map\" viewBox=\"0 0 {WIDTH} {height}\" role=\"img\" aria-label=\"Floor {}: {here} people in {} places, {fell} deaths here\">{ways}{gates}{nodes}</svg>",floor.number,layout.spots.len())
     }
-    /// Where everyone was on one floor, week by week: a column a week, as tall as the
-    /// time spent on the floor that week, divided by place in the order of the map.
-    fn traffic_strip(&self,layout:&Layout)->String {
-        let saved=self.saved;let content=&saved.content;
-        let weeks=self.traffic.get_or_init(||{let stays=a2_analysis::timeline::stays(&saved.world,content);places::traffic(&saved.world,content,&stays)});
-        let on_floor=|week:&Vec<u64>|layout.spots.iter().map(|spot|week[spot.place.index()]).sum::<u64>();
-        let most=weeks.iter().map(on_floor).max().unwrap_or(0);
-        if most==0 {return String::new();}
-        let pitch=(WIDTH/i64::try_from(weeks.len()).expect("weeks fit")).min(48);
-        let scale=|minutes:u64|mul_div(i64::try_from(minutes).expect("minutes fit"),STRIP,i64::try_from(most).expect("minutes fit"));
-        let mut body=String::new();
-        for (index,week) in weeks.iter().enumerate() {
-            let x=i64::try_from(index).expect("weeks fit")*pitch;let mut y=STRIP;
-            for spot in &layout.spots {
-                let minutes=week[spot.place.index()];let tall=scale(minutes);
-                if tall<1 {continue;}
-                y-=tall;
-                let place=&content.locations[spot.place.index()];
-                write!(body,"<rect data-ground=\"{}\" x=\"{x}\" y=\"{y}\" width=\"{}\" height=\"{}\"><title>Week {}: {} person-days in {}</title></rect>",ground(place.kind),pitch-2,(tall-1).max(1),index+1,grouped(minutes/u64::from(MINUTES_PER_DAY)),escape(&self.label(Ref::Location(spot.place)))).expect("string write");
-            }
-            write!(body,"<text x=\"{}\" y=\"{}\" text-anchor=\"middle\">{}</text>",x+(pitch-2)/2,STRIP+12,index+1).expect("string write");
-        }
-        format!("<svg class=\"tl-plot traffic\" viewBox=\"0 0 {WIDTH} {}\" role=\"img\" aria-label=\"Where people were on the floor, week by week\">{body}</svg>",STRIP+14)
-    }
-    /// The floors reached as a section of the story: for each a map and a strip of its weeks.
+    /// The floors reached as a section of the story: a map for each.
     pub(super) fn places_section(&self,anchor:&str)->String {
         let content=&self.saved.content;
         let floors=self.floors_reached();
         if floors.is_empty() {return String::new();}
-        let mut out=format!("<section id=\"{anchor}\" class=\"places\"><p class=\"label\">Where it happened</p><h2>{TITLE}</h2><p class=\"note\">Each floor as its places and the ways between them, {}: a place is drawn larger the more people are in it and says how many, and has a square for each death there. A dashed way is closed, a dotted one hidden until found. Under each map, where everyone was week by week: a column is the time spent on the floor that week, divided by place. Hover names a place and a click opens it.</p><ul class=\"map-legend\">{}</ul>",self.moment.when(),
-            [("haven","safe ground"),("field","field"),("labyrinth","labyrinth"),("boss","boss room")].iter().map(|(ground,said)|format!("<li data-ground=\"{ground}\"><i aria-hidden=\"true\"></i>{said}</li>")).collect::<String>());
-        for floor in floors {
+        let floors:Vec<_>=floors.into_iter().filter_map(|floor| {
             let layout=places::layout(content,floor);
-            if layout.spots.is_empty() {continue;}
-            let drawn=format!("<h3>Floor {}</h3>{}{}",floor.number,self.floor_map(floor,&layout),self.traffic_strip(&layout));
             // A floor already told in an earlier tab is folded away under the one this tab tells.
-            if self.since.is_some()&&self.reached.is_some_and(|reached|floor.number<reached) {write!(out,"<details class=\"more\"><summary>Floor {}, already cleared</summary>{drawn}</details>",floor.number).expect("string write");}
-            else {out.push_str(&drawn);}
-        }
-        out.push_str("</section>");
-        out
+            (!layout.spots.is_empty()).then(||context! {number=>floor.number,map=>html(self.floor_map(floor,&layout)),told=>self.since.is_some()&&self.reached.is_some_and(|reached|floor.number<reached)})
+        }).collect();
+        self.assets.render("places.html",context! {anchor,title=>TITLE,when=>self.moment.when(),floors})
     }
 
     /// How dangerous the living take a place to be, as a few bars by level with what it is marked.
@@ -149,13 +118,11 @@ impl<'a> Ctx<'a> {
         let (low,high)=(held.believed.first().copied().unwrap_or(actual).min(actual),held.believed.last().copied().unwrap_or(actual).max(actual));
         let count=|level:i32|held.believed.iter().filter(|believed|**believed==level).count();
         let most=(low..=high).map(count).max().unwrap_or(0).max(1);
-        let mut body=String::new();
-        for (index,level) in (low..=high).enumerate() {
-            let x=i64::try_from(index).expect("levels fit")*18;let tall=mul_div(i64::try_from(count(level)).expect("a count fits"),30,i64::try_from(most).expect("a count fits"));
-            write!(body,"<rect class=\"danger-bar\"{} x=\"{x}\" y=\"{}\" width=\"14\" height=\"{}\"><title>{} take it for level {level}</title></rect><text x=\"{}\" y=\"44\" text-anchor=\"middle\">{level}</text>",if level==actual {" data-actual"} else {""},32-tall,tall.max(1),count(level),x+7).expect("string write");
-        }
-        let width=i64::from(high-low+1)*18;
-        format!("<svg class=\"tl-plot danger\" viewBox=\"0 0 {width} 46\" width=\"{width}\" height=\"46\" role=\"img\" aria-label=\"How dangerous the living take it to be, by level\">{body}</svg>")
+        let bars:Vec<_>=(low..=high).enumerate().map(|(index,level)|context! {
+            level,count=>count(level),actual=>level==actual,x=>i64::try_from(index).expect("levels fit")*18,
+            tall=>mul_div(i64::try_from(count(level)).expect("a count fits"),30,i64::try_from(most).expect("a count fits")),
+        }).collect();
+        self.assets.render("danger.html",context! {width=>i64::from(high-low+1)*18,bars})
     }
     pub(super) fn place_sheet(&self,id:LocationId)->Entry {
         let saved=self.saved;let (world,content)=(&saved.world,&saved.content);
@@ -165,7 +132,7 @@ impl<'a> Ctx<'a> {
         let mut facts=Facts::default().add("Ground",self.mention(ground_word)).add(self.mention_as(Word::LevelBand,"Level band"),level_band(place))
             .add("Visited by",format!("{} of {people} players",held.visitors)).add(format!("Here {}",self.moment.when()),held.here.len());
         if content.floors.len()>1&&let Some(floor)=a2_analysis::floors::of_location(content,id) {facts=facts.add("Floor",floor.number);}
-        let mut body=facts.html("");
+        let figures=facts.rows();
         let mut wide=Facts::default();
         if let Some(text)=saved.codex.place(id) {wide=wide.described_as(super::escape(text));}
         // What lives there, with the numbers its encounters run on.
@@ -225,7 +192,6 @@ impl<'a> Ctx<'a> {
             };
             wide=wide.add(self.mention_as(Term::Fact(content.runtime.fact(a2_content::runtime::FactName::ZoneDanger).expect("a place with a danger has the fact of it")),"Danger believed and danger there is"),format!("{said}{}",self.danger_drawn(held)));
         }
-        body.push_str(&wide.html("wide"));
         // Its own chronicle: the weightiest things recorded there, in the order they happened.
         // The deaths are told above, each with its own sheet.
         let mut told:Vec<&a2_sim::state::ChronicleEvent>=world.chronicle.iter().filter(|event|event.location==id&&content.chronicle_kinds[event.kind.index()].significance>=TOLD_FROM&&!event.actors.is_empty()&&content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::Death)).collect();
@@ -235,12 +201,10 @@ impl<'a> Ctx<'a> {
         let mut of_kind=vec![0usize;content.chronicle_kinds.len()];
         told.retain(|event|{let count=&mut of_kind[event.kind.index()];*count+=1;*count<=2});
         told.truncate(LISTED);told.sort_by_key(|event|event.id);
-        if !told.is_empty() {
-            body.push_str("<h3>Its own chronicle</h3><ol class=\"story\">");
-            for event in &told {write!(body,"<li><span class=\"day\">Day {}</span>{}{}</li>",event.time.day(),self.told_event(event),self.fights(&[event.id],&mut std::collections::BTreeSet::new())).expect("string write");}
-            body.push_str("</ol>");
-            if all>told.len() {write!(body,"<p class=\"note\">The {} weightiest of {} things of weight recorded here, two of a kind at the most.</p>",told.len(),grouped(u64::try_from(all).expect("events fit"))).expect("string write");}
-        }
+        let body=self.assets.render("place-sheet.html",context! {
+            figures,told_rows=>wide.rows(),of=>all,of_said=>grouped(u64::try_from(all).expect("events fit")),
+            chronicle=>told.iter().map(|event|context! {day=>event.time.day(),told=>html(self.told_event(event)),fights=>html(self.fights(&[event.id],&mut std::collections::BTreeSet::new()))}).collect::<Vec<_>>(),
+        });
         let mut tip=vec![self.term_label(Term::Word(ground_word)),level_band(place),format!("{} here",held.here.len())];
         if !held.fell.is_empty() {tip.push(format!("{} died here",held.fell.len()));}
         Entry {kind:"location",eyebrow:proper_name(&place_name(place.kind)),title:self.label(Ref::Location(id)),tip:capital(&tip.join(" · ")),body,attrs:String::new()}
