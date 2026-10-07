@@ -132,3 +132,26 @@ fn an_orange_cursor_removes_the_town_services_that_will_not_admit_its_holder() {
     let mut world=world();let actor=PlayerId(0);assert!(!world.observe(actor).here.vendors.is_empty());world.mark_criminal(actor,Mark::Orange);let seen=world.observe(actor);
     assert!(seen.here.inn.is_none());assert!(seen.here.vendors.is_empty());assert!(seen.here.life.care.healer.is_none());
 }
+
+#[test]
+fn ordinary_theft_feels_remorse_but_an_innate_evil_nature_does_not() {
+    let mut ordinary=world();std::sync::Arc::make_mut(&mut ordinary.content).crime.lift_notice=0;
+    let evil=ordinary.content.runtime.trait_kind(a2_content::runtime::TraitName::Evil).unwrap();ordinary.players[0].sheet.traits.retain(|(kind,_)|*kind!=evil);ordinary.players[0].nerve.stress=0;
+    let mut untroubled=ordinary.clone();untroubled.players[0].sheet.hold(evil,1);
+    ordinary.lift(PlayerId(0),PlayerId(1),coins(1)).unwrap();untroubled.lift(PlayerId(0),PlayerId(1),coins(1)).unwrap();
+    assert!(ordinary.players[0].nerve.stress>0);assert_eq!(untroubled.players[0].nerve.stress,0);
+    assert!(ordinary.players[0].renown.karma<0&&untroubled.players[0].renown.karma<0);
+}
+
+#[test]
+fn a_kept_loan_enters_the_secret_ledger_without_telling_the_lender_its_custody() {
+    let mut world=world();let (lender,borrower)=(PlayerId(0),PlayerId(1));let at=world.players[0].body.location;
+    let kind=world.content.books.first().unwrap().item;let book=world.create_item(kind,lender,crate::ledger::Source::Birth);
+    let window=Window {start:world.time.plus_minutes(1),end:world.time.plus_minutes(60)};
+    world.propose(lender,borrower,Proposal::Loan {item:book,at,window},None).unwrap();let message=*world.players[borrower.index()].standing.inbox.last().unwrap();world.reply(borrower,message,true).unwrap();
+    world.time=world.time.plus_minutes(1);world.settle_commitments(lender);assert_eq!(world.items[book.index()].owner,ItemOwner::Player(borrower));
+    world.players[borrower.index()].body.location=world.content.locations.iter().find(|location|!location.safe).unwrap().id;world.time=world.time.plus_minutes(60);world.queue.clear();world.deadline(CommitmentId(0));
+    assert!(world.crimes.ledger.iter().any(|crime|crime.thief==borrower&&crime.goods.goods==vec![Good::Item {item:book}]));
+    assert!(world.knowledge_of(lender,&crime_key(&world,borrower)).is_none());assert_eq!(world.players[borrower.index()].renown.mark,Mark::Clear);
+    world.ledger.validate(&world.ledger_holdings()).unwrap();
+}
