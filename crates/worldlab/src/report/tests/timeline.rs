@@ -137,34 +137,38 @@ fn a_tab_draws_time_up_to_its_own_moment_and_every_mark_opens_an_entry_of_that_t
 }
 
 #[test]
-fn a_lifeline_shows_where_a_life_was_spent_what_it_held_and_a_marker_for_each_line_of_its_story() {
+fn a_lifeline_shows_what_a_life_held_and_the_courses_of_stress_karma_and_fame_with_a_dot_for_each_big_change() {
     let (saved,html)=climb();let world=&saved.world;
-    let stays=timeline::stays(world,&saved.content);
-    let mut held=0;
+    let (mut held,mut dots)=(0,0);
     for player in &world.players {
         let sheet=entry_in(html,"floor-2",&Ref::Player(player.id).key());
         let life=lifeline(sheet);
-        // Where: every place stood in is counted, and each band opens its place.
-        let mut places:Vec<_>=stays[player.id.index()].iter().map(|stay|stay.place).collect();places.sort();places.dedup();
-        let (count,bands)=lane(life,"Where").unwrap();
-        assert_eq!(count,if places.len()==1 {"1 place".to_owned()} else {format!("{} places",places.len())});
-        let banded=marked(bands);
-        assert!(!banded.is_empty()&&banded.iter().all(|key|places.iter().any(|place|Ref::Location(*place).key()==*key)),"a band is of a place they stood in");
+        // Neither where a life was spent nor a marker for each line of its story is drawn: the story is told beside it.
+        assert!(lane(life,"Where").is_none()&&lane(life,"Story").is_none()&&!life.contains("tl-told"));
         // What they held: a row for each state some day of theirs carries, saying how many days.
         for (state,name) in [(a2_sim::state::DayMark::HOUSED,"Housed"),(a2_sim::state::DayMark::WOUNDED,"Wounded"),(a2_sim::state::DayMark::DRUNK,"Drunk")] {
             let days:u32=timeline::spells(&player.days,state).iter().map(|(from,to)|to-from+1).sum();
             assert_eq!(lane(life,name).map(|(figure,_)|figure.to_owned()),(days>0).then(||format!("{days} d")),"{name}");
             held+=days;
         }
-        // The story: a marker for each line, carrying the number its line carries.
-        let lines=sheet.matches("<li data-told=\"").count();
-        assert_eq!(life.matches("<a class=\"tl-told\"").count(),lines);
-        for index in 0..lines {assert!(life.contains(&format!("href=\"#told-{index}\" data-told=\"{index}\""))&&sheet.contains(&format!("<li data-told=\"{index}\"><span class=\"day\">")));}
+        // Nerve broken is the last of the states, and the courses follow it in a fixed order.
+        let order:Vec<_>=["Nerve broken","Stress","Karma","Fame"].into_iter().filter_map(|name|life.find(&format!("<span class=\"tl-name\">{name}<small>"))).collect();
+        assert!(order.windows(2).all(|pair|pair[0]<pair[1]),"{order:?}");
+        // A course has at most five dots, each saying what it was when pointed at.
+        for name in ["Stress","Karma","Fame"] {
+            if let Some((_,drawing))=lane(life,name) {
+                let count=drawing.matches("<g class=\"tl-dot\" tabindex=\"0\" data-reveal=\"Day ").count();
+                assert!(count<=5,"{name}: {count}");dots+=count;
+            }
+        }
+        // The life story is one chronology: no marker on the lifeline points at its lines.
+        assert!(!sheet.contains("data-told"));
     }
     assert!(held>0,"some of two hundred people took a home, a wound or a drink in eight days");
-    // The page's script lights a marker with its line and brings the line into view.
+    assert!(dots>0,"some of two hundred people were strained, judged or heard of in eight days");
+    // The page's script says what a dot or a bar reveals, in the same tooltip a mention uses.
     let script=include_str!("../app.js");
-    assert!(script.contains("event.target.closest('.modal-body svg [data-told]')")&&script.contains("scrollIntoView"));
+    assert!(script.contains("const REVEAL = '[data-reveal]'")&&!script.contains("data-told"));
 }
 
 #[test]
@@ -180,7 +184,6 @@ fn a_month_in_one_town_and_a_level_that_stopped_are_said_in_figures() {
     let town=escape(&proper_name(&saved.content.locations[saved.content.population.start.index()].name));
     assert!(unlinked(life).contains(&format!("Longest in one place: 40 days in {town}, days 0–40. Level 3 since day 5: 35 days without another. Nothing is told of days 0–40: 40 days.")),"{}",unlinked(life));
     assert_eq!(lane(life,"Level").unwrap().0,"1 → 3");
-    assert_eq!(lane(life,"Where").unwrap().0,"1 place");
 }
 
 #[test]
