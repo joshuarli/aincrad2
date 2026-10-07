@@ -76,9 +76,11 @@ impl World {
         let receipt=if robbery {Receipt::Robbed {thief:id,victim:victim.expect("robbery victim"),thing:piece(&goods),amount:i32::try_from(col(&goods)).expect("validated col")}} else {Receipt::Stole {thief:id,victim,thing:piece(&goods),amount:i32::try_from(col(&goods)).expect("validated col")}};
         let event=self.record_with_causes(receipt,at,original.map(|_|Vec::new()),original.map(cause).into_iter().collect(),None);
         self.note_crime_attempt(id);
+        let group=if let TheftTarget::Group(group)=target {Some(group)}else{None};
         self.crimes.ledger.push(CrimeRecord {event,thief:id,victim,target,goods:goods.clone(),witnesses:witnesses.clone(),recognised:Vec::new()});
         let mut known=witnesses.clone();known.push(id);known.sort();known.dedup();self.teach_crime(event,id,if robbery {"robber"}else{"thief"},&known);
         for witness in witnesses {self.record_with_causes(Receipt::CaughtStealing {thief:id,witness,thing:piece(&goods)},at,Some(Vec::new()),vec![cause(event)],None);}
+        if let Some(group)=group {self.record_group_theft(group,id,&goods,event);}
         self.harm_strain(id,self.content.crime.theft_strain,event);
     }
     // Failed custody becomes actual theft only while the entrusted piece is
@@ -133,9 +135,7 @@ impl World {
         }
         match target {TheftTarget::Home(home)=>self.dwellings[home.index()].store=store,TheftTarget::Group(group)=>self.groups[group.index()].store=store,TheftTarget::Person(_)=>unreachable!()}
         for good in &goods.goods {if let Good::Item {item}=good {self.transfer_item(*item,ItemOwner::Player(id));}}
-        let group=if let TheftTarget::Group(group)=target {Some(group)}else{None};
-        self.record_theft(id,target,goods.clone(),witnesses,false);
-        if let Some(group)=group {let event=self.crimes.ledger.last().expect("theft was recorded").event;self.record_group_theft(group,id,&goods,event);}
+        self.record_theft(id,target,goods,witnesses,false);
         Ok(())
     }
     pub fn rob(&mut self,id:PlayerId,from:PlayerId,goods:Bundle)->Result<(),Failure> {
