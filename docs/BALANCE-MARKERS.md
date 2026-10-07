@@ -1,0 +1,423 @@
+# Balance markers
+
+The numeric markers of [canonical balance](ROADMAP.md#balance-tooling-and-canonical-calibration).
+The roadmap holds the stages, their outcome gates and the rules of the campaign; this
+file holds what each stage is read against.
+
+**Every marker here is implemented before any tuning begins.** `worldlab health`
+prints each one, per seed and for the batch, with its numerator, denominator, day
+and band, from saved runs. Until it does, no content number is changed for balance
+and no stage is open. A marker that a run cannot observe (no clear, no band, no
+quest on that floor) is printed as unobserved with the reason, never as met. Every
+reader is read-side analysis over saved runs and adds no causal state.
+
+What a working world of 1,000 players on three floors looks like, as numbers. They are the
+owner's intent, set by judgement before measurement, and they are meant to be argued
+with: a marker that measurement shows to be wrong in kind is changed by a decision
+written into the stage record, never left to drift. Shares are of the living unless
+said otherwise. A column is read on that day; a stage answers for its own column and
+every one before it.
+
+## Coverage
+
+Every subsystem answers to at least one table. One that has no marker
+here has no claim to be balanced.
+
+| Subsystem | Marked under |
+|---|---|
+| Careers, goals, plans, trait drift | Who is doing what; Minds and lives |
+| Levels, skills and learning | Levels and learning; the front |
+| Combat, fighting styles, tempo, bosses | The front; Outings and fights |
+| Raid calls, sign-ups and musters | The way to the boss |
+| Scouting, facts, brokers, books | Knowledge; The way to the boss |
+| Expeditions, labyrinths, traps, hidden rooms, chance | Outings and fights; Breadth |
+| Quests | Quests |
+| Coin, shops, markets, upgrades, gear | The economy |
+| Smithing, tailoring, carpentry, cooking, mixing, made parts, furnishings | Trades; The economy |
+| Fishing and foraging | Trades; The economy |
+| Fare, wounds, sickness, first aid, remedies, habits | Body, food and medicine |
+| Nerve, marks and relief | Nerve |
+| Beds, homes, households, leisure, pastimes, feast days | Home and leisure |
+| Friendship, trust, parties, promises | Cohesion |
+| Bands | Bands and promises |
+| Deeds, fame, the Registry | Renown |
+| Moments, being inspired | Whimsy |
+| Backgrounds, ways of life, the authored cast | Minds and lives |
+| Chronicle, biographies, story shapes | The telling |
+| Every authored list (recipes, pastimes, remedies, deeds, chance draws and the rest) | Breadth |
+| Scheduler, invariants, memory limits | Soundness |
+
+## Who is doing what
+
+Each living person is placed once a day in the first tier that
+fits: **front** (meets the level ask of the boss not yet fallen), **field** (fought
+or explored outside a safe place in the last three days), **support** (in the last
+three days made, sold, mended, cooked, healed or told something that someone else
+used), **sheltering** (none of these).
+
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Front | 5–10% | 6–12% | 8–15% |
+| Field | 40–55% | 38–52% | 35–50% |
+| Support | 15–25% | 18–28% | 20–30% |
+| Sheltering | 10–20% | 8–18% | 6–15% |
+| Sleep in the Town of Beginnings | at most 70% | at most 50% | at most 35% |
+| Sleep on a floor above the first | n/a | 10–25% | 30–55% |
+| Sleep on the highest open floor | n/a | at least 6% | at least 8% |
+| Has fought outside a safe place at least once | 75% by day 3 | 85% | 90% |
+| Any one career | at most 40% | at most 40% | at most 35% |
+| Each of the seven careers | at least 2% | at least 2% | at least 2% |
+| Smiths | 1.5–4% | 2–4% | 2–5% |
+| Any one gathering or making trade (fishing, foraging, cooking, mixing, tailoring, carpentry) as a person's main work | at most 5% | at most 5% | at most 6% |
+| All gathering and making trades together | 8–15% | 10–18% | 12–20% |
+| Waking hours spent waiting with no step that can bind | at most 8% | at most 5% | at most 5% |
+| Waking hours of the field and front spent recovering | at most 25% | at most 20% | at most 20% |
+
+Sheltering has a floor as well as a ceiling: a death game in which nobody hides is
+false. What is not allowed is sheltering that grows, or a support tier whose output
+nobody used.
+
+## The front
+
+
+| Marker | Floor 1 | Floor 2 | Floor 3 |
+|---|---:|---:|---:|
+| Living people meeting the boss's level ask on the day of the clear | at least 60 | at least 70 | at least 90 |
+| Of those, fit to fight (above 80% health, no serious wound, nerve not in its two worst levels, a working weapon) | at least 70% | at least 70% | at least 70% |
+| Their median level | 9–11 | 14–16 | 18–20 |
+| Raiders killed in the clear | at most a tenth | at most a tenth | at most a tenth |
+| Its survivors who meet the next boss's ask within five days | n/a | at least 60% | at least 60% |
+| New qualifiers in the week before the clear, against front deaths in it | at least 3 to 1 | at least 2 to 1 | at least 2 to 1 |
+
+Across twenty seeds, at least five see a failed boss attempt on some floor and at most
+one sees a raid wiped out. A boss that never beats anyone is a formality. How many
+go, who leads, how they are arranged and whether they are the same people as last
+time are the players' to work out and are not marked; only what their choice cost
+and what it left standing is. By day 30
+at least 40% of the living meet the first floor's ask: the middle has followed the
+front, at a distance, and the floors it left are lived on.
+
+## The way to the boss
+
+Counted from the day the floor opens (day 0 for the first).
+
+
+| Marker | Floor 1 | Floor 2 | Floor 3 |
+|---|---:|---:|---:|
+| First person meets the level ask | by day 3 | by day 2 | by day 4 |
+| First usable route to the boss room known | by day 4 | by day 3 | by day 6 |
+| Half the front knows that route | within 2 days of it | within 2 days | within 2 days |
+| First raid call | by day 5 | by day 4 | by day 9 |
+| First muster | by day 6 | by day 5 | by day 11 |
+| The floor falls | by day 7 | by day 7 | by day 16 |
+| Calls that muster | at least 40% | at least 50% | at least 50% |
+| Signers who arrive | at least 80% | at least 80% | at least 85% |
+| Longest stretch with fit qualifiers enough for the boss's roster ask, a known route and no open call | at most 1 day | at most 1 day | at most 1 day |
+
+## The economy
+
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Coin leaving the world in the week, against coin entering it | 60–100% | 70–100% | 80–105% |
+| Coin held by the richest tenth | at most 45% | at most 50% | at most 50% |
+| Coin lying in dead estates | at most 3% | at most 5% | at most 8% |
+| Payments between players, per living person per week | at least 1 | at least 2 | at least 3 |
+| Front carrying a weapon better than the one they started with | at least 60% | at least 80% | at least 90% |
+| Front wearing armour bought or made since the start | at least 60% | at least 80% | at least 90% |
+| Raiders' median weapon plus at the clear of that stage's floor | at least 1 | at least 2 | at least 3 |
+| Days from being able to afford the next upgrade to having it, median on the front | at most 2 | at most 2 | at most 2 |
+| Upgrades done by player smiths | at least 15% | at least 30% | at least 50% |
+| Made goods in use, sold or eaten within a week of making | at least 60% | at least 70% | at least 75% |
+| Meals eaten that a player cooked | at least 5% | at least 10% | at least 20% |
+| Fish caught that are eaten or cooked, not sold to a shop | at least 25% | at least 40% | at least 50% |
+| A full-time maker's median weekly net income against a hunter's | at least 50% | at least 60% | at least 70% |
+| The poorest tenth who slept in a bed and ate that day | at least 85% | at least 90% | at least 90% |
+| Field and front who leave a safe place carrying a potion | at least 70% | at least 80% | at least 85% |
+| A field day's median net earnings, against a day's bed and meals | 1.5–3 times | 1.5–3 times | 2–4 times |
+| Days of field earnings to buy what the next boss's level wants (the next plus, armour, three potions) | 2–5 | 2–5 | 3–6 |
+| Median purse growth in the week | at most 60% | at most 40% | at most 30% |
+| Goods bought from players, of goods bought, by value | at least 5% | at least 15% | at least 25% |
+| Days a town's shops had no potion, plain meal or plain weapon to sell | none | none | none |
+| Bulk prices against their authored start | within 50% | within 50% | within 75% |
+| Spread of a material's price between towns | 5–40% | 5–40% | 5–40% |
+
+At 200 players about 1% of meals eaten were player-cooked and about 1% of fish caught
+went into a recipe. Those two rows are where the economy is known to be idle today.
+
+## Cohesion
+
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Field hours spent in a group of two or more | at least 50% | at least 60% | at least 65% |
+| Death rate per fight alone, against in a group, at the same level difference | at least twice | at least twice | at least twice |
+| Have at least one friend | at least 50% | at least 65% | at least 75% |
+| Have no tie to anyone | at most 25% | at most 15% | at most 8% |
+| Friendships first made outside a tavern | at least 25% | at least 30% | at least 30% |
+| Hold a soured tie | 1–8% | 2–10% | 3–12% |
+| Of those with a home, sharing it | 15–40% | 20–50% | 25–55% |
+| Deaths that someone living counted a friend | at least 40% | at least 55% | at least 70% |
+| In a party that has gone out together three times, or in a band | at least 20% | at least 30% | at least 40% |
+| Promises kept, of those that came due | at least 85% | at least 85% | at least 85% |
+| Deaths laid to wrong information | at most 5% of deaths | at most 5% | at most 5% |
+
+## What it costs
+
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Dead, of the initial 1,000 | 2–6% | 4–10% | 7–15% |
+| Deaths in the last seven days against the first seven | n/a | at most 80% | at most 50% |
+| Deaths in a place two or more levels above the one who died | at most 30% of deaths | at most 25% | at most 20% |
+| Living with a permanent injury | at most 2% | at most 3% | at most 5% |
+
+Deaths have a floor too. The existing pacing targets stand beside these: about 2% of
+the initial population at rank II or above at the Floor 1 clear, rank V effectively
+absent.
+
+## Nerve
+
+Stress has to bite and has to lift. A front that cannot shed it stops
+volunteering at worn down and cannot muster at broken, which no fight tuning repairs.
+
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Calm or uneasy | at least 60% | at least 60% | at least 60% |
+| Shaken or worse | 5–15% | 5–15% | 5–15% |
+| Worn down or broken | at most 5% | at most 5% | at most 5% |
+| Have broken at least once | 1–4% | 3–8% | 6–15% |
+| Days for someone who reached shaken to be back below strained, median | at most 2 | at most 2 | at most 2 |
+| The same, for the slowest tenth | at most 5 | at most 5 | at most 5 |
+| Took some relief within a day of reaching shaken | at least 70% | at least 75% | at least 80% |
+| Largest single source of relief (bed and home, bath, drink, company, pastimes, meals, being inspired), of all stress lifted | at most 45% | at most 40% | at most 40% |
+| Each of those sources, of all stress lifted | at least 3% | at least 5% | at least 5% |
+| Front person-days at worn down or broken | at most 8% | at most 8% | at most 8% |
+| Carrying a lasting mark | at most 2% | at most 5% | at most 10% |
+| Deaths within a day of a break | at most 5% of deaths | at most 5% | at most 5% |
+
+## Body, food and medicine
+
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Field and front starting the day below half health | at most 10% | at most 8% | at most 8% |
+| Serious wounds treated within a day, by anyone | at least 60% | at least 70% | at least 80% |
+| Wounds dressed by another player, not a shop or oneself | at least 10% | at least 20% | at least 30% |
+| Wounds that become infected | at most 15% | at most 12% | at most 10% |
+| Days from a serious wound to fighting outside again, median | at most 5 | at most 4 | at most 4 |
+| Front person-days unfit for any reason (wound, sickness, nerve, no weapon) | at most 30% | at most 30% | at most 30% |
+| Well-fed | at least 50% | at least 60% | at least 65% |
+| Person-days with no meal | at most 5% | at most 3% | at most 3% |
+| Remedies bought or made that were used within a week | at least 50% | at least 60% | at least 60% |
+| Those who lost a part and have a made one within a week | at least 30% | at least 50% | at least 60% |
+| Carry a habit | at most 3% | 0.5–6% | 1–10% |
+
+## Home and leisure
+
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Keep a home, not a bed by the night | 10–25% | 25–45% | 45–70% |
+| Housed who are turned out in the week | at most 3% | at most 3% | at most 3% |
+| Waking hours at leisure (pastimes, the tavern, the bath) | 8–15% | 8–15% | 8–15% |
+| The same, on the front | 5–12% | 5–12% | 5–12% |
+| Any one pastime, of leisure hours | at most 35% | at most 30% | at most 30% |
+| Have tried at least three pastimes | at least 25% | at least 45% | at least 65% |
+| Coin spent on comfort and leisure, of all coin spent | 8–20% | 10–25% | 10–25% |
+| Homes with something in them a player made | at least 10% | at least 25% | at least 45% |
+
+Leisure has a ceiling because a town at play clears nothing, and a floor because a
+front that never rests breaks. Both ends are failures.
+
+## Knowledge
+
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Fights outside begun in a place the person held a danger belief about | at least 80% | at least 85% | at least 90% |
+| Paid sales of knowledge in the week, per 100 living | at least 3 | at least 5 | at least 8 |
+| Scouts and brokers who sold or told something used that week | at least 40% | at least 50% | at least 60% |
+| Hops a useful fact took to reach the front, median | 2–4 | 2–4 | 2–4 |
+| Hidden places of the open floors found by someone | at least 40% | at least 55% | at least 70% |
+| People who know a given hidden place, a week after its finding | 10–50% | 15–60% | 20–70% |
+| Tellings that were lies | 0.5–5% | 0.5–5% | 0.5–5% |
+| Have read a book | at least 8% | at least 18% | at least 30% |
+| Recipes and facts learned from a book and then used | at least 40% | at least 50% | at least 50% |
+| Useful facts that died with the only person who held them | at most 15% | at most 10% | at most 10% |
+
+## Outings and fights
+
+The fight itself is the battle engine's and is held by the
+difficulty budget; these mark how the world uses it.
+
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Outings that end at home | at least 80% | at least 85% | at least 85% |
+| Outings turned back by choice | 5–15% | 5–15% | 5–15% |
+| Outings wiped out | at most 2% | at most 1.5% | at most 1% |
+| Deaths per person per ordinary fight at an even level | at most 1% | at most 1% | at most 1% |
+| Ordinary fights taken two or more levels above the fighter | at most 10% | at most 8% | at most 8% |
+| People who left a fight still going | 5–15% of fighters | 5–15% | 5–15% |
+| The downed in a group who were brought back | at least 50% | at least 55% | at least 60% |
+| Group fights in which heart turned at least once | 10–30% | 10–30% | 10–30% |
+| Fights that began with one side surprised | 10–30% | 10–30% | 10–30% |
+| Creatures seen first and left alone | 5–20% of meetings | 5–20% | 5–20% |
+| Traps met that were spotted or disarmed | at least 30% | at least 40% | at least 50% |
+| Deaths laid to traps | at most 10% of deaths | at most 10% | at most 10% |
+| Sustained farming of creatures that cannot hurt the farmer | none that health flags | none | none |
+
+## Renown
+
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Know a deed of at least one other person | at least 40% | at least 60% | at least 75% |
+| Have any fame at all | at least 8% | at least 15% | at least 25% |
+| Fame held by the ten most famous | at most 60% | at most 50% | at most 45% |
+| Accepted proposals whose reasons cite a deed | at least 5% | at least 10% | at least 15% |
+| Those who cleared a floor who are known for it in a town they have not stood in, a week after | n/a | at least 50% | at least 60% |
+
+## Bands and promises
+
+Whether to form one, and of whom, is the players' own.
+What is marked is that those who do are better for it.
+
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Bands that are still together a week after founding | n/a | at least 65% | at least 70% |
+| Death rate of the banded in the field, against the unbanded at the same level | at most 80% | at most 75% | at most 70% |
+| Dues paid, of dues owed | at least 75% | at least 80% | at least 80% |
+| Bands whose store has been both put into and taken from | at least 30% | at least 50% | at least 60% |
+| Largest single reason for leaving a band, of all leavings | at most 60% | at most 50% | at most 50% |
+| Commissions delivered inside their window | at least 75% | at least 80% | at least 85% |
+| Refusals whose top reason is a remembered broken promise | 1–10% | 1–10% | 1–10% |
+
+## Whimsy
+
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Have had a moment | at least 20% | at least 40% | at least 60% |
+| Person-days spent inspired | 3–10% | 3–10% | 3–10% |
+| Each of the six flavours, of all moments | at least 5% | at least 5% | at least 5% |
+| The inspired whose flavour was spent on what it lifts before it faded | at least 40% | at least 50% | at least 50% |
+
+## Levels and learning
+
+The boss asks are levels 8, 13 and 17.
+
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Level of the living, median | 3–5 | 5–8 | 7–11 |
+| Level of the lowest tenth | at least 2 | at least 2 | at least 3 |
+| Level of the highest tenth | 8–10 | 12–15 | 16–20 |
+| Front's median level above everyone's median | at most 7 | at most 9 | at most 11 |
+| Experience earned in fights at or above the fighter's own level | at least 55% | at least 60% | at least 60% |
+| Rank II or above in any skill | about 2% | 5–10% | 15–25% |
+| Rank III or above | none | at most 1% | 2–6% |
+| Rank V | none | none | at most 3 people |
+| Skill gained from work whose result somebody used | at least 60% | at least 70% | at least 75% |
+| People who emptied a skill slot that week and lost what was in it | at most 3% | at most 2% | at most 2% |
+
+The lowest tenth has a floor because a person left at level 1 for a month has been
+abandoned by the world, not by their own caution.
+
+## Trades
+
+Smithing, tailoring, carpentry, cooking, mixing, fishing, foraging and
+first aid.
+
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Living practitioners of each of the eight | at least 0.5% | at least 1% | at least 1% |
+| A practitioner's working hours spent working, not waiting for stuff or custom | at least 50% | at least 60% | at least 65% |
+| Fishing hours that caught nothing | at most 45% | at most 40% | at most 35% |
+| Made goods graded above plain | at least 5% | at least 10% | at least 20% |
+| Superb works in a world | none | at most 1 | 1–5 |
+| Made parts that went into another maker's work | at least 40% | at least 50% | at least 60% |
+| Repairs done by a player | at least 10% | at least 25% | at least 40% |
+| Makers who sold to or made for at least three different people that week | at least 30% | at least 45% | at least 60% |
+| Those who took up a trade and dropped it within a week | at most 30% | at most 25% | at most 20% |
+
+## Quests
+
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Have finished at least one quest | at least 15% | at least 30% | at least 50% |
+| Quests of an open floor finished by somebody within a week of its opening | at least 50% | at least 60% | at least 60% |
+| Quests taken up and abandoned | at most 40% | at most 35% | at most 30% |
+| Quest rewards worn, wielded, used or sold within a week | at least 60% | at least 70% | at least 70% |
+
+## Minds and lives
+
+From [agents.md](agents.md#13-anti-flatness-metrics) where it sets
+a number, on every day read.
+
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Voluntary changes of intention, per person per day | under 3 | under 3 | under 3 |
+| Waking time on an intention that serves the career | over 60% | over 60% | over 60% |
+| Length of a finished intention, median | over 4 hours | over 4 hours | over 4 hours |
+| Career changes per person, at a 30-day rate | 0.3–1.5 | 0.3–1.5 | 0.3–1.5 |
+| Career changes that follow a shock | 10–40% | 10–40% | 10–40% |
+| Goals that ended finished, of goals that ended | at least 45% | at least 50% | at least 55% |
+| Goals dropped after three failures | at most 25% | at most 20% | at most 20% |
+| Plan steps that failed | at most 15% | at most 12% | at most 10% |
+| Proposals accepted | 30–70% | 30–70% | 30–70% |
+| People whose temper has visibly drifted | 2–8% | 5–15% | 10–25% |
+| Have earned a way of life | at least 5% | at least 15% | at least 35% |
+| Any one way of life, of those earned | at most 35% | at most 30% | at most 25% |
+| Any one background's share of the front, against its share of everyone | 0.3–3 times | 0.3–3 times | 0.4–2.5 times |
+| Any one fighting style's deaths per fight, against the average | at most 2 times | at most 2 times | at most 1.75 times |
+| Most common run of five methods, of all people | under 80% | under 70% | under 60% |
+
+## The telling
+
+A balanced world that reads flat has failed the project.
+
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Authored story shapes recognised at least once | at least 25% | at least 45% | at least 65% |
+| People cast in at least one recognised story | at least 4% | at least 10% | at least 20% |
+| People with at least three weighty events to their name | at least 15% | at least 35% | at least 55% |
+| Weighty events with a recorded cause | at least 90% | at least 90% | at least 90% |
+| Any one kind of event, of all weighty events | at most 30% | at most 25% | at most 25% |
+
+## Breadth
+
+Of each authored list in the built pack, the share of entries that
+happened at least once in the median world: recipes made, pastimes taken, remedies
+used, furnishings placed, books read, deeds done, ways of life earned, chance draws
+drawn, storylet offers made, methods chosen, creatures fought, trap kinds sprung,
+feast days kept.
+
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Every such list | at least 35% | at least 55% | at least 75% |
+| Entries reachable on the open floors that no world of twenty ever saw | listed | listed | none |
+| Feast days that fell, kept by at least a third of those in a town | all | all | all |
+
+## Soundness
+
+Not balance, but nothing above can be read without it.
+
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Mechanical failures and invariant breaks | none | none | none |
+| Living people who went a day without a decision | none | none | none |
+| Turns the world refused | at most 1% | at most 1% | at most 1% |
+| Living people at their belief limit | at most 5% | at most 5% | at most 5% |
+| People in sustained waiting that health flags | at most 1% | at most 0.5% | at most 0.5% |
+

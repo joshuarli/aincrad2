@@ -24,7 +24,7 @@ and require every subsystem to earn its place.
 | Floor 1 | Sound clear by day 7 in approximately 90% of runs |
 | Floor 2 | Clear by day 14 in approximately 75% of runs |
 | Floor 3 | Clear by day 30 in approximately 90% of runs |
-| Health markers | The numeric population, front, route, economy, cohesion and cost markers in [the roadmap](ROADMAP.md#balance-tooling-and-canonical-calibration) |
+| Health markers | The numeric population, front, route, economy, cohesion and cost markers in [BALANCE-MARKERS.md](BALANCE-MARKERS.md), all implemented before tuning begins |
 | Early skill progression | At the Floor 1 clear, about 2% of the initial population has reached rank II or above in at least one skill: roughly 20 distinct living players |
 | Early mastery | Rank V is expected to be effectively absent before the Floor 1 clear; every occurrence is a balance anomaly to inspect |
 | Pacing shape | Early floors clear more quickly; later floors take progressively longer, with a functioning front rather than indefinite stalls |
@@ -375,13 +375,13 @@ both intended effects and guardrail regressions in one view.
 
 Measure purposeful candidate combinations, quantify knob response in exercised
 contexts, and evaluate frozen candidates against the canonical campaign. Revise
-the roadmap's markers and establish reliability precision
+the markers and establish reliability precision
 from the resulting evidence, by recorded decision. Preserve a confirmation seed set and qualitative history
 review. Every subsystem must have a demonstrated contribution and plausible cost;
 any that fails that review is investigated, redesigned or removed.
 
 Acceptance requires correct deterministic execution, roughly 90% Floor 3 completion
-by day 30 with reported uncertainty, the Floor 1 and 2 gates, the roadmap's health
+by day 30 with reported uncertainty, the Floor 1 and 2 gates, the health
 markers and early-skill targets, agreed
 survival/economy/subsystem guardrails, and coherent histories. Proposed tooling is
 not complete merely because an experiment can be launched or a metric exists.

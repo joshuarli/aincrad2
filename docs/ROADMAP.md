@@ -6,7 +6,8 @@ The owner's order on 2026-10-07 is [performance, balance, then campaigns and fro
 The owner accepts the performance work after the requested mimalloc integration
 and focused verification; the tenfold target and separate 90-day performance
 stage no longer block progress. Resume canonical balance at 1,000 players, in the
-[stages below](#balance-tooling-and-canonical-calibration): Floor 1 within 7 days,
+[stages below](#balance-tooling-and-canonical-calibration): every
+[marker](BALANCE-MARKERS.md) implemented first, then Floor 1 within 7 days,
 Floor 2 within 14 and Floor 3 within 30, confirmed over 180. Town of Beginnings
 retention and failure to reach the boss are its first two diagnoses. Then complete
 waves two and three and finish the ten-floor frontier. Fan out independent balance
@@ -87,6 +88,7 @@ before it.
 
 | Stage | Day cap | Outcome gate | What it has to show |
 |---|---:|---|---|
+| **B0** Markers | 30 | none | Every marker in [BALANCE-MARKERS.md](BALANCE-MARKERS.md) printed by `worldlab health` from saved runs |
 | **B1** First floor | 7 | Floor 1 clears in about 90% of seeds | People leave town, and those who are ready find the boss and each other |
 | **B2** Second floor | 14 | Floor 2 clears in about 75% of seeds | The front survives its own win, crosses, and learns a new floor without starting again |
 | **B3** Third floor | 30 | Floor 3 clears in about 90% of seeds | The economy and the supply of new frontliners keep pace over a month |
@@ -94,7 +96,7 @@ before it.
 
 Three seeds smoke-test a change and judge nothing; eight paired seeds screen it; a
 stage gate is read on twenty (eighteen for 90%, fifteen for 75%), reported with its
-interval; B4 uses twenty fresh ones. A stage also needs its markers below met in the
+interval; B4 uses twenty fresh ones. A stage also needs its markers met in the
 median seed, none missed in more than a quarter of seeds, and no ablation finding
 open. The outcome gate alone passes nothing.
 
@@ -103,129 +105,29 @@ remains the day after still meets the next boss's roster ask with people fit to 
 no mechanical failure is open in that run, and the same thing happens across the seed
 set. One lucky raid that spends the front is a failed clear that happened to win.
 
-**The markers.** What a working world of 1,000 looks like, as numbers. They are the
-owner's intent, set by judgement before measurement, and they are meant to be argued
-with: a marker that measurement shows to be wrong in kind is changed by a decision
-written into the stage record, never left to drift. Shares are of the living unless
-said otherwise. A column is read on that day; a stage answers for its own column and
-every one before it.
+**The markers.** [BALANCE-MARKERS.md](BALANCE-MARKERS.md) says what a working world
+of 1,000 looks like, as numbers: twenty tables read on days 7, 14 and 30 and at each
+clear, with a coverage index that gives every subsystem at least one. They cover who
+is doing what, the front, the way to the boss, the economy, cohesion, the cost in
+lives, nerve, body and medicine, home and leisure, knowledge, outings and fights,
+renown, bands, whimsy, levels and learning, trades, quests, minds and lives, the
+telling, breadth of authored content, and soundness. They are the owner's intent, set
+by judgement before measurement, and changed only by a decision written into the
+stage record.
 
-*Who is doing what.* Each living person is placed once a day in the first tier that
-fits: **front** (meets the level ask of the boss not yet fallen), **field** (fought
-or explored outside a safe place in the last three days), **support** (in the last
-three days made, sold, mended, cooked, healed or told something that someone else
-used), **sheltering** (none of these).
+**B0: the markers are implemented first.** Before B1 opens and before any content
+number is changed for balance, `worldlab health` prints every marker in that file,
+per seed and for the batch, from saved runs. What exists today is outcome, deaths,
+group-size death rates, the gate tallies, the ledger, the weekly floor census, rank
+attainment, route milestones and the nerve metrics; the rest is this stage's work.
+Each reader is read-side analysis and adds no causal state. A marker a run cannot
+observe is printed as unobserved, never as met. B0 passes when a 30-day, three-seed
+batch on the shipped pack prints the whole set; what it prints is the baseline the
+stages start from, and it judges nothing.
 
-| Marker | Day 7 | Day 14 | Day 30 |
-|---|---:|---:|---:|
-| Front | 5–10% | 6–12% | 8–15% |
-| Field | 40–55% | 35–50% | 30–45% |
-| Support | 15–25% | 18–28% | 20–30% |
-| Sheltering | 10–20% | 8–18% | 5–15% |
-| Has fought outside a safe place at least once | 75% by day 3 | 85% | 90% |
-| Any one career | at most 40% | at most 40% | at most 35% |
-| Each of the seven careers | at least 2% | at least 2% | at least 2% |
-| Smiths | 1.5–4% | 2–4% | 2–5% |
-| Any one gathering or making trade (fishing, foraging, cooking, mixing, tailoring, carpentry) as a person's main work | at most 5% | at most 5% | at most 6% |
-| All gathering and making trades together | 8–15% | 10–18% | 12–20% |
-| Waking hours spent waiting with no step that can bind | at most 8% | at most 5% | at most 5% |
-| Waking hours of the field and front spent recovering | at most 25% | at most 20% | at most 20% |
-
-Sheltering has a floor as well as a ceiling: a death game in which nobody hides is
-false. What is not allowed is sheltering that grows, or a support tier whose output
-nobody used.
-
-*The front.*
-
-| Marker | Floor 1 | Floor 2 | Floor 3 |
-|---|---:|---:|---:|
-| Living people meeting the boss's level ask on the day of the clear | at least 60 | at least 70 | at least 90 |
-| Of those, fit to fight (above 80% health, no serious wound, nerve not in its two worst levels, a working weapon) | at least 70% | at least 70% | at least 70% |
-| Their median level | 9–11 | 14–16 | 18–20 |
-| Raiders killed in the clear | at most a tenth | at most a tenth | at most a tenth |
-| Its survivors who meet the next boss's ask within five days | n/a | at least 60% | at least 60% |
-| New qualifiers in the week before the clear, against front deaths in it | at least 3 to 1 | at least 2 to 1 | at least 2 to 1 |
-
-Across twenty seeds, at least five see a failed boss attempt on some floor and at most
-one sees a raid wiped out. A boss that never beats anyone is a formality. How many
-go, who leads, how they are arranged and whether they are the same people as last
-time are the players' to work out and are not marked; only what their choice cost
-and what it left standing is. By day 30
-at least 40% of the living meet the first floor's ask: the middle has followed the
-front, at a distance.
-
-*The way to the boss.* Counted from the day the floor opens (day 0 for the first).
-
-| Marker | Floor 1 | Floor 2 | Floor 3 |
-|---|---:|---:|---:|
-| First person meets the level ask | by day 3 | by day 2 | by day 4 |
-| First usable route to the boss room known | by day 4 | by day 3 | by day 6 |
-| Half the front knows that route | within 2 days of it | within 2 days | within 2 days |
-| First raid call | by day 5 | by day 4 | by day 9 |
-| First muster | by day 6 | by day 5 | by day 11 |
-| The floor falls | by day 7 | by day 7 | by day 16 |
-| Calls that muster | at least 40% | at least 50% | at least 50% |
-| Signers who arrive | at least 80% | at least 80% | at least 85% |
-| Longest stretch with fit qualifiers enough for the boss's roster ask, a known route and no open call | at most 1 day | at most 1 day | at most 1 day |
-
-*The economy.*
-
-| Marker | Day 7 | Day 14 | Day 30 |
-|---|---:|---:|---:|
-| Coin leaving the world in the week, against coin entering it | 60–100% | 70–100% | 80–105% |
-| Coin held by the richest tenth | at most 45% | at most 50% | at most 50% |
-| Coin lying in dead estates | at most 3% | at most 5% | at most 8% |
-| Payments between players, per living person per week | at least 1 | at least 2 | at least 3 |
-| Front carrying a weapon better than the one they started with | at least 60% | at least 80% | at least 90% |
-| Front wearing armour bought or made since the start | at least 60% | at least 80% | at least 90% |
-| Raiders' median weapon plus at the clear of that stage's floor | at least 1 | at least 2 | at least 3 |
-| Days from being able to afford the next upgrade to having it, median on the front | at most 2 | at most 2 | at most 2 |
-| Upgrades done by player smiths | at least 15% | at least 30% | at least 50% |
-| Made goods in use, sold or eaten within a week of making | at least 60% | at least 70% | at least 75% |
-| Meals eaten that a player cooked | at least 5% | at least 10% | at least 20% |
-| Fish caught that are eaten or cooked, not sold to a shop | at least 25% | at least 40% | at least 50% |
-| A full-time maker's median weekly net income against a hunter's | at least 50% | at least 60% | at least 70% |
-| The poorest tenth who slept in a bed and ate that day | at least 85% | at least 90% | at least 90% |
-| Field and front who leave a safe place carrying a potion | at least 70% | at least 80% | at least 85% |
-
-At 200 players about 1% of meals eaten were player-cooked and about 1% of fish caught
-went into a recipe. Those two rows are where the economy is known to be idle today.
-
-*Cohesion.*
-
-| Marker | Day 7 | Day 14 | Day 30 |
-|---|---:|---:|---:|
-| Field hours spent in a group of two or more | at least 50% | at least 60% | at least 65% |
-| Death rate per fight alone, against in a group, at the same level difference | at least twice | at least twice | at least twice |
-| Have at least one friend | at least 50% | at least 65% | at least 75% |
-| In a party that has gone out together three times, or in a band | at least 20% | at least 30% | at least 40% |
-| Promises kept, of those that came due | at least 85% | at least 85% | at least 85% |
-| Deaths laid to wrong information | at most 5% of deaths | at most 5% | at most 5% |
-
-*What it costs.*
-
-| Marker | Day 7 | Day 14 | Day 30 |
-|---|---:|---:|---:|
-| Dead, of the initial 1,000 | 2–6% | 4–10% | 7–15% |
-| Deaths in the last seven days against the first seven | n/a | at most 80% | at most 50% |
-| Deaths in a place two or more levels above the one who died | at most 30% of deaths | at most 25% | at most 20% |
-| Living with a permanent injury | at most 2% | at most 3% | at most 5% |
-| In nerve's two worst levels | at most 8% | at most 8% | at most 8% |
-
-Deaths have a floor too. The existing pacing targets stand beside these: about 2% of
-the initial population at rank II or above at the Floor 1 clear, rank V effectively
-absent. So do the anti-flatness measures in
-[agents.md](agents.md#13-anti-flatness-metrics), which must not get worse: a world
-that clears because everyone became a frontliner has failed.
-
-**What is owed.** Reference battle scenarios for floors 2 and 3 beside the
-`floor1-*` ones; the owner has put them off for now, and B2 does not begin its
-tuning without the second floor's. And the readers
-for the markers nothing prints yet: the daily tier census, the front's depth and
-fitness, the funnel counted in calls and people, coin velocity and idle coin, gear on
-the front, goods followed to their use. Each is read-side analysis over saved runs,
-adds no causal state, and is built when the stage that answers for it starts; a
-marker that cannot be read is reported as unread, never as met.
+**Also owed.** Reference battle scenarios for floors 2 and 3 beside the `floor1-*`
+ones; the owner has put them off for now, and B2 does not begin its tuning without
+the second floor's.
 
 **How it is attacked.** Several ways at once, because one view of a stalled world
 misleads:
@@ -260,7 +162,7 @@ misleads:
 8. **Focused sweeps and matrices** on the few numbers a diagnosis names, paired on
    the same seeds, never a search over the catalogue.
 
-**Order of work.** One stage at a time, raising the cap only when its gate and
+**Order of work.** B0, then one stage at a time, raising the cap only when its gate and
 markers pass. Within a stage: mechanical failures
 first, since they invalidate the evidence; then the earliest failed link; then the
 markers furthest from their bands; then pacing. Record each stage in
