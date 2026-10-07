@@ -18,6 +18,8 @@ build, workspace test run or full gate was used.
 - `python3 content/cards/whimsy/check.py` passed for 36 finds, 30 fares,
   25 creature tastes and 12 doubles, covering all fifteen rules and seven harms.
 - `cargo check --offline -p a2-worldlab` passed.
+- `a2-cardinal check-bridge content content` passed: every world monster,
+  weapon, armor, remedy and field tool has its battle counterpart.
 
 The targeted simulation command was `cargo test --offline --profile
 iteration-test -p a2-sim --lib -- bridge::work life::countryside life::rituals
