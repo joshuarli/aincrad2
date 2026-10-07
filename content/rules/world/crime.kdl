@@ -1,9 +1,10 @@
 pack "world"
 
 crime "crime" {
+    stolen-sale-share 250
     lift-notice 120
     take-notice 350
-    accusation-deeds "thief" "robber" "briber" "false-witness" "false-accuser" "attacked-player" "killed-player" "attacked-player" "killed-player"
+    accusation-deeds "thief" "robber" "briber" "false-witness" "false-accuser" "attacked-player" "killed-player"
     accusation-threshold 1200
     accusation-base 300
     accusation-name-weight 1000

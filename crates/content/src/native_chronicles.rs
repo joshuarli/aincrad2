@@ -1069,7 +1069,7 @@ macro_rules! native_chronicles {
                 opponent: PlayerId => actor("opponent", Person, false, 0),
                 promise: CommitmentId => commitment("promise", Commitment, false, 0),
             }
-            AttackedPlayer("attacked-player", true, None) {
+            AttackedPlayer("attacked-player", true, Some("attacker")) {
                 attacker: PlayerId => actor("attacker", Person, false, 0),
                 victim: PlayerId => actor("victim", Person, false, 0),
                 situation: i32 => value("situation", Number, false, 0),
