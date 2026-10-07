@@ -53,10 +53,24 @@ impl World {
             self.learn_with_causes(witness,Belief {key,value:(old+i32::from(amount)).clamp(-1000,1000),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},vec![event]);
         }
     }
+    /// A refusal's deed is judged before any belief changes. Its fame is the
+    /// same successful tally that admitted the refusal.
+    pub(crate) fn witness_refusal(&mut self,event:EventId,person:PlayerId) {
+        let fame=self.fame(person);
+        if fame>=self.content.renown.cost_threshold&&self.content.renown.cost_threshold>0 {
+            let deed=self.content.renown.refusal_deed.expect("known refusals have an authored deed");
+            self.witness_deed_with_fame(event,person,deed,|_|fame);
+        }
+    }
     pub(crate) fn witness_deed(&mut self,event:EventId,person:PlayerId,deed:DeedKindId) {
+        self.witness_deed_with_fame(event,person,deed,|world|world.fame(person));
+    }
+    // Ordinary deeds reckon fame only when damaging, after checking the fact,
+    // receipt and deed. Refusals already hold a successful tally of these inputs.
+    fn witness_deed_with_fame(&mut self,event:EventId,person:PlayerId,deed:DeedKindId,fame:impl FnOnce(&World)->u32) {
         let Some(kind)=self.content.runtime.fact(FactName::Deed) else {return;};
         let location=self.chronicle[event.index()].location;
-        if self.content.deeds[deed.index()].regard<0&&self.content.renown.cost_threshold>0&&self.fame(person)>=self.content.renown.cost_threshold {let cause=self.content.stress_cause(a2_content::stats::StressCauseName::Betrayed).expect("a damaging deed has a failure stress cause");self.strain_by(person,cause,i64::from(self.content.renown.failure_strain));}
+        if self.content.deeds[deed.index()].regard<0&&self.content.renown.cost_threshold>0&&fame(self)>=self.content.renown.cost_threshold {let cause=self.content.stress_cause(a2_content::stats::StressCauseName::Betrayed).expect("a damaging deed has a failure stress cause");self.strain_by(person,cause,i64::from(self.content.renown.failure_strain));}
         let key=FactKey {kind,a:person.0,b:u32::from(deed.0)};
         let counts=&mut self.players[person.index()].renown.deeds;
         if counts.is_empty() {counts.resize(self.content.deeds.len(),0);}
@@ -175,6 +189,81 @@ mod tests {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=3;content.population.cast=false;content.population.friend_count=0;
         World::new(&content,crate::combat::tests::battle_pack(),751)
+    }
+
+    // Keep the eager refusal gate as an independent oracle for state and failure order.
+    fn original_refusal(world:&mut World,event:EventId,person:PlayerId) {
+        if world.fame(person)>=world.content.renown.cost_threshold&&world.content.renown.cost_threshold>0 {
+            let deed=world.content.renown.refusal_deed.expect("known refusals have an authored deed");
+            world.witness_deed(event,person,deed);
+        }
+    }
+
+    fn compare_refusal(mut world:World,event:EventId)->Result<(),String> {
+        let mut original=world.clone();
+        let message=|panic:Box<dyn std::any::Any+Send>|panic.downcast_ref::<String>().cloned().or_else(||panic.downcast_ref::<&str>().map(|text|(*text).to_owned())).unwrap();
+        let expected=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||original_refusal(&mut original,event,PlayerId(0)))).map_err(message);
+        let actual=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||world.witness_refusal(event,PlayerId(0)))).map_err(message);
+        assert_eq!(actual,expected);assert_eq!(world.snapshot(),original.snapshot());
+        actual
+    }
+
+    fn refusal_world()->(World,EventId) {
+        let mut world=world();let kind=world.content.runtime.fact(FactName::Deed).unwrap();
+        {let content=std::sync::Arc::make_mut(&mut world.content);content.deeds[0].weight=10;content.deeds[0].regard=500;}
+        for holder in &mut world.players {holder.beliefs.clear();}
+        world.players[0].beliefs.push(Belief {key:FactKey {kind,a:0,b:0},value:2,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});
+        let event=world.record(Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},world.players[0].body.location);
+        (world,event)
+    }
+
+    #[test]
+    fn refusal_fame_reuse_preserves_strain_deeds_and_complete_snapshot() {
+        let (base,event)=refusal_world();let refusal=base.content.renown.refusal_deed.unwrap();assert_eq!(base.fame(PlayerId(0)),20);
+        for regard in [-200,200] {for threshold in [0,19,20,21] {
+            let mut world=base.clone();
+            {let content=std::sync::Arc::make_mut(&mut world.content);content.deeds[refusal.index()].regard=regard;content.renown.cost_threshold=threshold;}
+            let before=world.players[0].nerve.stress;let mut actual=world.clone();actual.witness_refusal(event,PlayerId(0));
+            compare_refusal(world,event).unwrap();
+            let witnessed=threshold>0&&threshold<=20;
+            assert_eq!(actual.players[0].renown.deeds.get(refusal.index()).copied().unwrap_or(0),u32::from(witnessed));
+            if witnessed&&regard<0 {assert!(actual.players[0].nerve.stress>before);}else{assert_eq!(actual.players[0].nerve.stress,before);}
+        }}
+    }
+
+    #[test]
+    fn refusal_fame_reuse_preserves_checked_failures_even_with_zero_threshold() {
+        let (base,event)=refusal_world();
+        for (weight,regard,count,holders,error) in [(u16::MAX,0,i32::MAX,1,"name weight fits: TryFromIntError(PosOverflow)"),(1,30000,100_000_000,1,"standing fits: TryFromIntError(PosOverflow)"),(1,0,1_500_000_000,3,"fame fits")] {
+            for threshold in [0,1] {
+                let mut world=base.clone();
+                {let content=std::sync::Arc::make_mut(&mut world.content);content.deeds[0].weight=weight;content.deeds[0].regard=regard;content.renown.cost_threshold=threshold;}
+                let mut held=world.players[0].beliefs[0].clone();held.value=count;
+                for holder in &mut world.players[..holders] {holder.beliefs=vec![held.clone()];}
+                assert_eq!(compare_refusal(world,event).unwrap_err(),error);
+            }
+        }
+    }
+
+    #[test]
+    fn refusal_fame_reuse_preserves_missing_definitions_and_witness_error_order() {
+        let mut missing=World::new(&crate::tests::fixture(),&a2_battle::BattlePack::default(),1);
+        assert_eq!(missing.content.runtime.fact(FactName::Deed),None);
+        for threshold in [0,1] {std::sync::Arc::make_mut(&mut missing.content).renown.cost_threshold=threshold;compare_refusal(missing.clone(),EventId(u32::MAX)).unwrap();}
+        let before=missing.snapshot();missing.witness_deed(EventId(u32::MAX),PlayerId(u32::MAX),DeedKindId(u16::MAX));assert_eq!(missing.snapshot(),before);
+        let (base,event)=refusal_world();
+        for case in 0..4 {
+            let mut world=base.clone();let mut receipt=event;
+            std::sync::Arc::make_mut(&mut world.content).renown.cost_threshold=1;
+            match case {
+                0=>std::sync::Arc::make_mut(&mut world.content).renown.refusal_deed=None,
+                1=>std::sync::Arc::make_mut(&mut world.content).renown.refusal_deed=Some(DeedKindId(u16::MAX)),
+                2=>{receipt=EventId(u32::MAX);std::sync::Arc::make_mut(&mut world.content).renown.refusal_deed=Some(DeedKindId(u16::MAX));},
+                3=>{let refusal=world.content.renown.refusal_deed.unwrap();world.players[0].renown.deeds=vec![0;world.content.deeds.len()];world.players[0].renown.deeds[refusal.index()]=u32::MAX;},
+                _=>unreachable!(),
+            }
+            assert!(compare_refusal(world,receipt).is_err());
+        }
     }
 
     fn audience_world(quota:i32,witness:a2_content::DeedWitness)->World {

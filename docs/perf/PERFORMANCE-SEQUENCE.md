@@ -145,3 +145,12 @@ saves only 51 KB for 1,000 players. State, snapshots and HTML remain identical,
 but no measured gain justifies the extra allocation and cache. All prototype
 source changes were removed. Existing mind and step size documentation was
 corrected. The tenfold target remains unmet.
+
+[Adjacent refusal fame reuse](refusal-fame-1000-30d-2026-10-07.json)
+measures 20.40 seconds native and repeats at 20.50 seconds against the
+20.69-second adjacent control, a small 0.9–1.4% gain. Whole-history time is
+29.00 and 29.13 seconds. Every saved causal artifact, snapshot, memory bound
+and HTML remains identical. The full checked tally is computed once before
+any mutation; no player cache is added. A diagnostic frame-pointer build
+now gives usable Rust caller stacks and identifies scoring inputs as another
+remaining cost. The tenfold target remains unmet.

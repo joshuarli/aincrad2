@@ -435,10 +435,7 @@ impl World {
             let mut reasons=proposal_reasons;reasons.extend(refusal_causes);
             let event=self.record_with_evidence(Receipt::CommitmentRefused {refuser:player,proposer:msg.from,promise:c.id},self.players[player.index()].body.location,reasons,None);
             self.relation_effect(msg.from,player,RelRuleName::RefusedMyProposal,event,Some(c.id));
-            if self.fame(player)>=self.content.renown.cost_threshold&&self.content.renown.cost_threshold>0 {
-                let deed=self.content.renown.refusal_deed.expect("known refusals have an authored deed");
-                self.witness_deed(event,player,deed);
-            }
+            self.witness_refusal(event,player);
         }
         self.standing.messages[message.index()].read=true;self.players[player.index()].standing.inbox.retain(|id|*id!=message);
         Ok(())
