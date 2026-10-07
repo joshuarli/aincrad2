@@ -7,7 +7,6 @@ use a2_base::SimTime;
 use a2_content::{Content, ItemKind, OfferKind, StoryletDef};
 use a2_content::runtime::{CareerName, FactName, Predicate, Selector, TraitName};
 use a2_protocol::*;
-use std::collections::BTreeMap;
 use std::cell::OnceCell;
 use crate::view::AgentView;
 use crate::life::making::materials::{good_for, stock_spare, stock_worth};
@@ -420,7 +419,7 @@ pub(crate) fn offers_counted_view(view:&AgentView<'_>,content:&Content,seed:u64,
 fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, storylets: impl Iterator<Item = &'a StoryletDef>, claimed: Option<&Act>, available: &dyn Fn(&Opportunity) -> bool,diagnostics:Option<&crate::instrumentation::DecisionTallies>) -> Vec<Opportunity> {
     crate::allocation::phase(crate::allocation::Phase::Offers, || {
     let mut result = Vec::new();
-    let mut selectors = BTreeMap::new();
+    let selectors: [OnceCell<Vec<&PlayerId>>; 5] = std::array::from_fn(|_| OnceCell::new());
     let index = CandidateIndex::new(view, content);
     // Every storylet's considerations are read from the same observation.
     let considered = crate::agent::Deliberation::counted(view, content,diagnostics);
@@ -437,7 +436,15 @@ fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, story
         if let Some(counts)=diagnostics {counts.note(crate::instrumentation::Stage::OfferConsideration,None,if allowed {Ok(())}else{Err(crate::instrumentation::Reason::Utility)});}
         if !allowed {continue;}
         let roles: Vec<Vec<&PlayerId>> = runtime.roles.iter().map(|role| {
-            selectors.entry(role.selector).or_insert_with(|| index.candidates(role.selector, seed))
+            let slot = match role.selector {
+                Selector::NearbyPlayer => 0,
+                Selector::Friend => 1,
+                Selector::KnownSmith => 2,
+                Selector::KnownBuyer => 3,
+                Selector::KnownRaidOrganizer => 4,
+                unknown => panic!("unsupported offer role selector {}", unknown.name()),
+            };
+            selectors[slot].get_or_init(|| index.candidates(role.selector, seed))
                 .iter().copied().filter(|player| role.requires.iter().all(|&name| predicate(view, content, name, **player, &index,diagnostics))).collect()
         }).collect();
         let partners=roles.iter().all(|role|!role.is_empty());

@@ -8,6 +8,7 @@
 //! are an authoring input: nothing at runtime ever sees one.
 
 use std::collections::{BTreeMap, BTreeSet};
+use hashbrown::HashMap;
 
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -42,7 +43,7 @@ pub enum Card {
     Vendor(VendorCard),
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize, JsonSchema)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "kebab-case")]
 pub enum Kind { Floor, Zone, WeaponType, Weapon, Armor, Move, Status, BodyPlan, Monster, Boss, Item, Quest, Vendor, Cue, Doctrine }
 
@@ -903,8 +904,8 @@ pub fn schema() -> String {
 /// pack is internally whole, refers only to things that exist, and repeats nothing.
 pub fn check(parts: &[PackPart], have: &Inventory) -> Vec<String> {
     let mut problems = Vec::new();
-    let mut defined: BTreeMap<(Kind, String), &str> = BTreeMap::new();
-    let mut names: BTreeMap<(Kind, String), String> = BTreeMap::new();
+    let mut defined: HashMap<(Kind, String), &str> = HashMap::new();
+    let mut names: HashMap<(Kind, String), String> = HashMap::new();
     let mut floors: BTreeMap<u8, &FloorCard> = BTreeMap::new();
     let kebab = |id: &str| !id.is_empty() && slug(id) == id;
 

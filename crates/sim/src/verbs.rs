@@ -14,9 +14,9 @@ use crate::chance::Odds;
 use crate::World;
 use crate::tuning_trace::{TuningEvent,SkillLearningSource,EpisodeEnd};
 
-// Beliefs retain the player's sorted unique key order, so exact key/value
-// membership can use binary search without changing learned-fact ordering.
-struct EpisodeBefore {id:PlayerId,event_start:usize,col:u32,xp:u32,level:u8,inventory:std::collections::BTreeMap<ItemKindId,u16>,beliefs:Vec<(FactKey,i32)>}
+// Inventory and beliefs retain the player's sorted unique key order, so frozen
+// lookups use contiguous storage without changing loot or learned-fact ordering.
+struct EpisodeBefore {id:PlayerId,event_start:usize,col:u32,xp:u32,level:u8,inventory:Vec<(ItemKindId,u16)>,beliefs:Vec<(FactKey,i32)>}
 
 
 impl World {
@@ -391,7 +391,7 @@ impl World {
     pub(crate) fn complete_episode(&mut self,id:PlayerId) {
         let Some(activity)=self.players[id.index()].activity.clone()else{return;};
         let members=self.group_members(id);let minutes=self.time.0-activity.started.0;
-        let before:Vec<_>=members.iter().map(|&id|{let p=&self.players[id.index()];EpisodeBefore {id,event_start:self.chronicle.len(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.clone(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()}}).collect();
+        let before:Vec<_>=members.iter().map(|&id|{let p=&self.players[id.index()];EpisodeBefore {id,event_start:self.chronicle.len(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()}}).collect();
         let mut wins=0u16;let location=self.players[id.index()].body.location;
         self.nerve_party_choice(id,&activity.action);
         match activity.action.clone(){
@@ -466,7 +466,7 @@ impl World {
             let hp=mul_div(i64::from(p.body.hp),1000,i64::from(p.body.hp_max));
             if p.is_alive()&&p.episode_damage>0&&hp<i64::from(self.content.tuning.narrow_survival_hp_threshold) {self.own_shock(member,ChronicleName::NearDeath,i32::try_from(hp).expect("HP fraction fits"));self.apply_drift(member,DriftName::NarrowSurvival);self.strain(member,a2_content::stats::StressCauseName::NearDeath);}
             let p=&mut self.players[member.index()];crate::cognition_metrics::record_episode(&mut p.cognition,&activity,self.time,&p.mind,&self.content);let p=&self.players[member.index()];let unit=u32::from(self.content.tuning.xp_per_level);let total_before=u32::from(prior.level-1)*unit+prior.xp;let total_after=u32::from(p.body.level-1)*unit+p.body.xp;
-            let loot=p.inventory.iter().filter_map(|(&kind,&quantity)|{let gain=quantity.saturating_sub(prior.inventory.get(&kind).copied().unwrap_or(0));(gain>0).then_some(InventoryEntry {item:None,kind,qty:gain,plus:0,durability:0,grade:0})}).chain(p.making.taken.iter().map(|&(kind,qty)|InventoryEntry {item:None,kind,qty,plus:0,durability:0,grade:0})).collect();
+            let loot=p.inventory.iter().filter_map(|(&kind,&quantity)|{let gain=quantity.saturating_sub(prior.inventory.binary_search_by_key(&kind,|(kind,_)|*kind).map_or(0,|index|prior.inventory[index].1));(gain>0).then_some(InventoryEntry {item:None,kind,qty:gain,plus:0,durability:0,grade:0})}).chain(p.making.taken.iter().map(|&(kind,qty)|InventoryEntry {item:None,kind,qty,plus:0,durability:0,grade:0})).collect();
             let learned=p.beliefs.iter().filter(|b|prior.beliefs.binary_search(&(b.key,b.value)).is_err()).map(|b|self.belief_status(b)).collect();
             let outcome=ActionOutcome {action:activity.action.clone(),minutes,encounters_won:wins,damage_taken:p.episode_damage,remedies_used:p.episode_remedies,col:i32::try_from(i64::from(p.wallet)-i64::from(prior.col)).expect("wallet difference fits"),xp:total_after.saturating_sub(total_before),loot,learned,events:self.chronicle[prior.event_start..].iter().filter(|event|event.actors.contains(&member)&&!self.truth_diagnostic(event.kind)).map(|event|self.content.chronicle_kinds[event.kind.index()].name.clone()).collect()};
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
@@ -583,6 +583,22 @@ mod tests {
     }
 
     #[test]
+    fn episode_reports_inventory_gains_in_kind_order_without_losses_or_unchanged_stacks() {
+        let mut content=crate::tests::fixture();
+        for raw in 2..5 {let mut item=content.items[1].clone();item.id=ItemKindId(raw);item.name=format!("Supply {raw}");content.items.push(item);}
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);let player=PlayerId(0);
+        world.players[0].inventory=std::collections::BTreeMap::from([(ItemKindId(1),4),(ItemKindId(2),8),(ItemKindId(3),6)]);
+        let p=&world.players[0];
+        let before=EpisodeBefore {id:player,event_start:world.chronicle.len(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()};
+        world.players[0].inventory=std::collections::BTreeMap::from([(ItemKindId(1),7),(ItemKindId(3),6),(ItemKindId(4),2)]);
+        world.players[0].making.taken=vec![(ItemKindId(2),1)];world.time=SimTime(30);
+        let activity=Activity {id:EpisodeId(0),action:Action::Wait {minutes:30},started:SimTime::ZERO,ends:world.time,attribution:Default::default(),expedition:None};
+        world.players[0].activity=Some(activity.clone());world.finish_episode(player,activity,30,0,vec![before]);
+        let loot=&world.players[0].last_outcome.as_ref().unwrap().loot;
+        assert_eq!(loot.iter().map(|held|(held.kind,held.qty)).collect::<Vec<_>>(),vec![(ItemKindId(1),3),(ItemKindId(4),2),(ItemKindId(2),1)]);
+    }
+
+    #[test]
     fn episode_reports_only_new_or_changed_belief_values_in_key_order() {
         let mut content=crate::tests::fixture();
         for raw in 0..5 {
@@ -593,7 +609,7 @@ mod tests {
         let belief=|raw,value,source|Belief {key:FactKey {kind:FactKindId(raw),a:0,b:0},value,confidence:Permille::new(600),source,hops:0,learned:SimTime(0),contested:false};
         for (raw,value) in [(0,7),(1,9),(3,11)] {world.learn(player,belief(raw,value,Source::Observed));}
         let p=&world.players[player.index()];
-        let before=EpisodeBefore {id:player,event_start:world.chronicle.len(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.clone(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()};
+        let before=EpisodeBefore {id:player,event_start:world.chronicle.len(),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()};
         for (raw,value) in [(4,13),(1,17),(2,19),(0,7)] {world.learn(player,belief(raw,value,Source::Observed));}
         world.time=SimTime(30);
         let activity=Activity {id:EpisodeId(0),action:Action::Wait {minutes:30},started:SimTime(0),ends:world.time,attribution:Default::default(),expedition:None};

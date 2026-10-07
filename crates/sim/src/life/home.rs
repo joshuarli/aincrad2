@@ -7,7 +7,6 @@
 //! rent, its comfort, its stations) is read from the dwelling and the pack's terms for it.
 
 use crate::receipt::Receipt;
-use std::collections::BTreeMap;
 use a2_base::fixed::mul_div;
 use a2_base::ids::*;
 use a2_base::{Lodging, SimTime};
@@ -956,12 +955,12 @@ impl World {
             counts.stores_enlarged+=u32::from(state.storage_added>0);counts.stows_refused+=state.stows_refused;
         }
         let census=u32::from(self.content.household.census_day);
-        let mut counted_in=BTreeMap::<DwellingId,u32>::new();
-        for player in &self.players {if let Some(dwelling)=player.home.counted_at {*counted_in.entry(dwelling).or_default()+=1;}}
+        let mut counted_in=vec![0u32;self.dwellings.len()];
+        for player in &self.players {if let Some(dwelling)=player.home.counted_at {counted_in[dwelling.index()]+=1;}}
         for player in &self.players {
             counts.rent_paid+=u64::from(player.home.rent_paid);counts.inn_paid+=u64::from(player.home.inn_paid);
             for (total,nights) in counts.nights.iter_mut().zip(player.home.nights) {*total+=u64::from(nights);}
-            if let Some(dwelling)=player.home.counted_at {counts.counted+=1;if counted_in[&dwelling]>1 {counts.counted_sharing+=1;}}
+            if let Some(dwelling)=player.home.counted_at {counts.counted+=1;if counted_in[dwelling.index()]>1 {counts.counted_sharing+=1;}}
             if census>0&&self.time.day()>=census&&match player.life {crate::state::Life::Alive=>true,crate::state::Life::Dead {at,..}=>at.day()>=census} {counts.living_when_counted+=1;}
             if !player.is_alive() {continue;}
             counts.living+=1;

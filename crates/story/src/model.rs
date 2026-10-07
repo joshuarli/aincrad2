@@ -1,18 +1,18 @@
 use a2_base::{SimTime, ids::EventId};
 use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
 pub struct KindId(pub u16);
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
 pub struct DomainId(pub u16);
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
 pub struct EntityId { pub domain: DomainId, pub id: u32 }
 
 /// A value of an event's field or of a pattern's variable. A fact is its kind followed
 /// by its arguments; a group is its members in ascending order.
-#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
 pub enum Value { Number(i32), Bool(bool), Entity(EntityId), Event(EventId), Fact(Vec<Value>), Group(Vec<EntityId>) }
 
 /// One chronicle event as recognition reads it. `values` holds the kind's schema fields

@@ -5,6 +5,30 @@ use a2_battle::Recorder;
 use crate::lab::{Lab, Sources, root};
 use crate::{check, diff};
 
+#[test]
+fn coverage_counts_each_key_in_full_and_summary_tiers() {
+    use a2_battle_text::narrate::{Tier,narrate};
+    use a2_battle_text::pack::KeyId;
+    use a2_battle_text::reading::{Reading,Viewpoint};
+    let lab=lab();
+    let told=crate::tell::Told::new(&lab,lab.scenario("duel-mirror").unwrap(),1,0).unwrap();
+    let reading=Reading::new(told.source(&lab));
+    let full=narrate(&reading,Tier::Full,Viewpoint::Omniscient);
+    let summary=narrate(&reading,Tier::Summary,Viewpoint::Omniscient);
+    let headline=narrate(&reading,Tier::Headline,Viewpoint::Omniscient);
+    let mut coverage=crate::coverage::Coverage::new(&lab);
+    assert_eq!(coverage.distinct_keys(),0);
+    coverage.add(&reading,&full,&summary,&headline);
+    let mut distinct=0;
+    for index in 0..lab.text.keys.len() {
+        let key=KeyId(u16::try_from(index).unwrap());
+        let count=full.sentences.iter().chain(&summary.sentences).filter(|sentence|sentence.key==key).count() as u64;
+        assert_eq!(coverage.key_count(key),count);
+        distinct+=usize::from(count>0);
+    }
+    assert_eq!(coverage.distinct_keys(),distinct);
+}
+
 pub(crate) fn sources() -> Sources {
     Sources { content: root().join("content"), layer: root().join("tests/battle/content"), scenarios: root().join("tests/battle/scenarios"), text: root().join("content") }
 }

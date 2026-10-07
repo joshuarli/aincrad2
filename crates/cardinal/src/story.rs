@@ -2,6 +2,7 @@
 //! fixtures every pattern is checked against whenever the pack is compiled.
 
 use std::collections::{BTreeMap, BTreeSet};
+use hashbrown::HashMap;
 use std::path::{Path, PathBuf};
 use a2_base::{SimTime, ids::EventId};
 use a2_content::{ChronicleDomain, ChronicleValueType, Content, FactType, ItemKind};
@@ -246,11 +247,11 @@ fn check_fixture(source: &SourceNode, world: &Content, program: &Program) -> Res
         crate::kdl::Value::String(name) => constant(domain, name),
         crate::kdl::Value::Bool(_) => Err(source.error("a fixture id is a number or a name")),
     };
-    let mut names = BTreeMap::new();
+    let mut names = HashMap::new();
     let mut events = Vec::new();
     let (mut expected, mut missed) = (Vec::new(), Vec::new());
     for node in children(&source.node) {
-        let named = |names: &BTreeMap<String, u32>, name: &str| names.get(name).copied().map(EventId).ok_or_else(|| source.error(format!("fixture refers to event `{name}` before it happens")));
+        let named = |names: &HashMap<String, u32>, name: &str| names.get(name).copied().map(EventId).ok_or_else(|| source.error(format!("fixture refers to event `{name}` before it happens")));
         match node.name() {
             "event" => {
                 let name = string(node, 0).ok_or_else(|| source.error("a fixture event has a name"))?;

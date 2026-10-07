@@ -29,6 +29,7 @@ dependencies = [
  "a2-protocol",
  "a2-sim",
  "a2-story",
+ "hashbrown",
  "postcard",
  "serde",
 ]
@@ -57,6 +58,7 @@ dependencies = [
  "a2-base",
  "a2-battle",
  "blake3",
+ "hashbrown",
  "postcard",
  "serde",
 ]
@@ -70,6 +72,7 @@ dependencies = [
  "a2-battle-text",
  "a2-cardinal",
  "blake3",
+ "hashbrown",
  "lexopt",
  "postcard",
  "serde",
@@ -87,6 +90,7 @@ dependencies = [
  "a2-sim",
  "a2-story",
  "blake3",
+ "hashbrown",
  "lexopt",
 ]
 
@@ -97,6 +101,7 @@ dependencies = [
  "a2-battle",
  "a2-cardinal",
  "a2-content",
+ "hashbrown",
  "lexopt",
  "schemars",
  "serde",
@@ -156,6 +161,7 @@ version = "0.0.0"
 dependencies = [
  "a2-base",
  "blake3",
+ "hashbrown",
  "postcard",
  "serde",
 ]
@@ -175,6 +181,7 @@ dependencies = [
  "a2-sim",
  "a2-story",
  "blake3",
+ "hashbrown",
  "lexopt",
  "postcard",
  "serde",
@@ -263,6 +270,21 @@ name = "find-msvc-tools"
 version = "0.1.14"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aedcfb3409746eddb02b9e19ebda1c3394f759a152e48ee875a0844d1b955484"
+
+[[package]]
+name = "foldhash"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
+
+[[package]]
+name = "hashbrown"
+version = "0.17.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
+dependencies = [
+ "foldhash",
+]
 
 [[package]]
 name = "itoa"

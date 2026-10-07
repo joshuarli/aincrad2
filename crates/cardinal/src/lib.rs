@@ -3,6 +3,9 @@
 use std::collections::BTreeSet;
 #[cfg(test)]
 use std::collections::BTreeMap;
+#[cfg(test)]
+use hashbrown::HashMap;
+use hashbrown::HashSet;
 use std::path::{Path, PathBuf};
 use a2_content::*;
 
@@ -205,7 +208,7 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
 // Keep the legacy contract executable while normal compilation permits deletion.
 #[cfg(test)]
 fn assign_legacy_ids(nodes:&[SourceNode],path:&Path)->Result<(Ids,String)> {
-    let mut ids=Ids{values:BTreeMap::new(),retired:BTreeSet::new()};let mut next=BTreeMap::<String,u16>::new();let mut numeric_ids=BTreeSet::new();let mut lock=String::new();
+    let mut ids=Ids{values:HashMap::new(),retired:BTreeSet::new()};let mut next=BTreeMap::<String,u16>::new();let mut numeric_ids=BTreeSet::new();let mut lock=String::new();
     if path.exists() {
         lock=std::fs::read_to_string(path)?;
         let doc=kdl::parse(&lock).map_err(|error|Error::new(error).context("parsing ids.lock"))?;
@@ -241,7 +244,8 @@ fn assign_legacy_ids(nodes:&[SourceNode],path:&Path)->Result<(Ids,String)> {
         }
     }
     let active:BTreeSet<_>=nodes.iter().filter(|source|CATEGORIES.contains(&source.category())).map(|source|Ok((source.category().to_owned(),source.name()?.to_owned()))).collect::<Result<_>>()?;
-    for key in ids.values.keys() { if !active.contains(key) {return Err(Error::new(format!("{}: removed {} {}; retain its definition as a tombstone to preserve direct table indexing",path.display(),key.0,key.1)));} }
+    let mut assigned:Vec<_>=ids.values.keys().collect();assigned.sort();
+    for key in assigned { if !active.contains(key) {return Err(Error::new(format!("{}: removed {} {}; retain its definition as a tombstone to preserve direct table indexing",path.display(),key.0,key.1)));} }
     Ok((ids,lock))
 }
 // Names are generated once at compilation; the simulation selects without replacement
@@ -250,7 +254,7 @@ fn expand_names(nodes:&mut Vec<SourceNode>)->Result<()> {
     let source=nodes.iter().find(|source|source.category()=="population").ok_or_else(||Error::new("exactly one population block is required"))?;
     let given=name_pool(source,"given-names")?;let family=name_pool(source,"family-names")?;
     let count=given.len().checked_mul(family.len()).filter(|count|*count<=usize::from(u16::MAX)).ok_or_else(||source.error("name ID capacity exhausted"))?;
-    let mut names=BTreeSet::new();let mut generated=Vec::with_capacity(count);
+    let mut names=HashSet::new();let mut generated=Vec::with_capacity(count);
     for surname in &family {
         for first in &given {
             let name=format!("{first} {surname}");
@@ -278,7 +282,7 @@ fn name_pool(source:&SourceNode,field_name:&str)->Result<Vec<String>> {
         _=>return Err(source.error(format!("duplicate field {field_name}"))),
     };
     if node.children().is_some() || node.entries().is_empty() {return Err(source.error(format!("{field_name} requires a nonempty string list")));}
-    let mut seen=BTreeSet::new();let mut names=Vec::new();
+    let mut seen=HashSet::new();let mut names=Vec::new();
     for entry in node.entries() {
         let value=entry.value().as_string().filter(|value|!value.is_empty() && value.trim()==*value);
         if entry.name().is_some() || value.is_none() {return Err(source.error(format!("{field_name} requires nonempty trimmed strings")));}
@@ -641,6 +645,14 @@ mod tests {
         let fixture=Fixture::new();let base=compile_legacy(&fixture.dir).unwrap();let path=fixture.file("skills.kdl");let source=std::fs::read_to_string(&path).unwrap();
         std::fs::write(&path,format!("{source}\nskill \"fourth-skill\" {{}}\n")).unwrap();let extended=compile_legacy(&fixture.dir).unwrap();assert_eq!(extended.skills.len(),base.skills.len()+1);for skill in &base.skills{assert_eq!(&extended.skills[skill.id.index()],skill);}
         std::fs::write(&path,source).unwrap();assert!(compile_legacy(&fixture.dir).unwrap_err().to_string().contains("removed skill fourth-skill"));
+    }
+    #[test]
+    fn legacy_removal_reports_the_first_name_in_category_order() {
+        let fixture=Fixture::new();let path=fixture.file("skills.kdl");let source=std::fs::read_to_string(&path).unwrap();
+        std::fs::write(&path,format!("{source}\nskill \"z-last-skill\" {{}}\nskill \"a-first-skill\" {{}}\n")).unwrap();
+        compile_legacy(&fixture.dir).unwrap();std::fs::write(&path,source).unwrap();
+        let error=compile_legacy(&fixture.dir).unwrap_err().to_string();
+        assert!(error.contains("removed skill a-first-skill"),"{error}");
     }
     #[test]
     fn offers_cannot_read_history_and_disconnected_maps_fail() {

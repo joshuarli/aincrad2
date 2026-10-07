@@ -92,18 +92,29 @@ pub fn biography_with_scores(world: &World, content: &Content, player: PlayerId,
 /// not what it held then.
 pub struct Causes<'a> {
     world: &'a World,
-    positions: std::collections::BTreeMap<EventId, usize>,
-    carrying: std::collections::BTreeMap<a2_base::ids::CommitmentId, Vec<usize>>,
+    positions: Vec<(EventId, usize)>,
+    carrying: hashbrown::HashMap<a2_base::ids::CommitmentId, Vec<usize>>,
 }
 
 impl<'a> Causes<'a> {
     pub fn new(world: &'a World) -> Self {
-        let mut causes = Self { world, positions: Default::default(), carrying: Default::default() };
+        let mut causes = Self { world, positions: Vec::with_capacity(world.chronicle.len()), carrying: Default::default() };
         for (position, event) in world.chronicle.iter().enumerate() {
-            causes.positions.insert(event.id, position);
+            causes.positions.push((event.id, position));
             if let Some(commitment) = event.commitment { causes.carrying.entry(commitment).or_default().push(position); }
         }
+        causes.positions.sort_unstable_by_key(|(id, position)| (*id, *position));
+        // A repeated ID names its last record, just as replacing an index entry does.
+        causes.positions.dedup_by(|later, earlier| {
+            if later.0 != earlier.0 { return false; }
+            earlier.1 = later.1;
+            true
+        });
         causes
+    }
+
+    fn position(&self, id: EventId) -> Option<usize> {
+        self.positions.binary_search_by_key(&id, |(known, _)| *known).ok().map(|at| self.positions[at].1)
     }
 
     /// An event's direct causes, in chronicle order.
@@ -113,7 +124,7 @@ impl<'a> Causes<'a> {
         let mut causes = Vec::new();
         for reason in &event.reasons {
             match &reason.reference {
-                ReasonRef::Event(id) => causes.extend(self.positions.get(id).copied().filter(earlier)),
+                ReasonRef::Event(id) => causes.extend(self.position(*id).filter(earlier)),
                 ReasonRef::Commitment(id) => causes.extend(self.carrying.get(id).into_iter().flatten().copied().filter(earlier)),
                 _ => {}
             }
@@ -126,11 +137,11 @@ impl<'a> Causes<'a> {
     /// An event and everything its causes lead back to, in chronicle order.
     pub fn chain(&self, event: EventId) -> Vec<&'a ChronicleEvent> {
         let mut pending = vec![event];
-        let mut visited = std::collections::BTreeSet::new();
+        let mut visited = hashbrown::HashSet::new();
         let mut events = Vec::new();
         while let Some(id) = pending.pop() {
             if !visited.insert(id) { continue; }
-            let Some(event) = self.positions.get(&id).map(|position| &self.world.chronicle[*position]) else { continue; };
+            let Some(event) = self.position(id).map(|position| &self.world.chronicle[position]) else { continue; };
             events.push(event);
             pending.extend(self.direct(event));
         }
@@ -248,6 +259,22 @@ mod tests {
         let content=Content::empty("causes");let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
         world.chronicle=vec![event(0,10,1,Some(EventId(1))),event(1,20,1,Some(EventId(0)))];
         assert_eq!(causal_chain(&world,EventId(1)).iter().map(|event|event.id).collect::<Vec<_>>(),vec![EventId(0),EventId(1)],"in the order they happened, each once");
+    }
+    #[test]
+    fn causal_indexes_preserve_sparse_ids_and_chronological_commitment_causes() {
+        use a2_base::ids::CommitmentId;
+        let content=Content::empty("sparse-causes");let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        let commitment=CommitmentId(99);
+        let mut first=event(u32::MAX,10,0,None);first.commitment=Some(commitment);
+        let mut middle=event(7,20,0,Some(first.id));middle.commitment=Some(commitment);
+        let mut last=event(u32::MAX-1,30,0,Some(middle.id));
+        last.reasons.push(Reason {reference:ReasonRef::Commitment(commitment),weight:100});
+        let mut future=event(9,40,0,None);future.commitment=Some(commitment);
+        world.chronicle=vec![first,middle,last,future];
+        let causes=Causes::new(&world);
+        assert_eq!(causes.direct(&world.chronicle[2]),[EventId(u32::MAX),EventId(7)]);
+        assert_eq!(causes.chain(EventId(u32::MAX-1)).iter().map(|event|event.id).collect::<Vec<_>>(),[EventId(u32::MAX),EventId(7),EventId(u32::MAX-1)]);
+        assert!(causes.chain(EventId(8)).is_empty());
     }
     #[test]
     fn propagation_causes_keep_the_received_value_before_later_corrections() {

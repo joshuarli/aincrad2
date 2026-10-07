@@ -370,8 +370,14 @@ other does.
 ### Collections rules
 
 - Entity tables: `Vec<T>` indexed by ID. IDs are never reused.
-- Small per-entity sets: bounded sorted `Vec`; sparse maps: `BTreeMap`.
-- `HashMap`/`HashSet` are banned in the deterministic crates (`make lint-banned`).
+- Small per-entity sets: bounded sorted `Vec`; sparse causal maps: `BTreeMap`.
+- Build-once ordered indexes with sparse IDs use sorted `Vec` and binary search.
+- `HashMap`/`HashSet` are banned in causal crates (`base`, `content`, `protocol`,
+  `model`, `agent`, `sim`, `battle`). Read-side analysis, narration, story recognition
+  and tools may use `hashbrown`'s default hasher for lookup-only indexes. Hash order
+  never selects an outcome, assigns an ID, orders evidence, or enters serialization;
+  observable iteration is sorted explicitly. Fast hashing is confined to trusted
+  local packs, recorded IDs and local tool inputs, outside hostile request boundaries.
 - Any iteration over a set of players that can affect results iterates in
   ascending `PlayerId`.
 
@@ -516,7 +522,7 @@ changes in one subsystem leave unrelated runs intact.
 | Risk | Mitigation |
 |---|---|
 | Floats, libm differences | no floats; curves are integer tables |
-| Hash iteration | `HashMap`/`HashSet` banned |
+| Hash iteration | hash tables banned in causal crates; read-side lookup indexes preserve explicit output order |
 | Parallelism | independent work uses scoped standard-library workers (`a2_base::native_parallel`: at most four workers by default, or `A2_WORKERS`), and results are collected in input order. Frozen subjective calculations may run in parallel when measured useful; current method scoring remains serial. Nested work runs on its current worker. The scheduler and causal mutation are serial |
 | Event ordering ties | `(time, seq)` total order |
 | Planning ties | candidates sorted by `(score desc, id asc)` |

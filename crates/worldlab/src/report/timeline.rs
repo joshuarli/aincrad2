@@ -4,6 +4,7 @@
 //! where they happened. A mark that stands for something with a sheet is a link to it and
 //! is named by the page's own tooltip; every other mark carries its figures as a title.
 use std::collections::BTreeMap;
+use hashbrown::HashMap;
 use std::fmt::Write;
 use a2_analysis::biography::BiographyLine;
 use a2_analysis::timeline::{self,RaidStep,Stay,WorldTimeline};
@@ -237,10 +238,10 @@ impl Ctx<'_> {
 
         // Kept fights and the notable works, each a mark where it happened.
         let rows=3;let pitch=9;let height=i64::try_from(rows).expect("rows fit")*pitch+1;
-        let row_y=|seen:&mut BTreeMap<u32,usize>,day:u32|{let count=seen.entry(day).or_default();let y=height/2+stacked(*count,rows)*pitch;*count+=1;y};
+        let row_y=|seen:&mut HashMap<u32,usize>,day:u32|{let count=seen.entry(day).or_default();let y=height/2+stacked(*count,rows)*pitch;*count+=1;y};
         let fights:Vec<_>=world.fights.iter().filter(|fight|within(fight.time)).collect();
         if !fights.is_empty() {
-            let mut body=self.guides(&scale,height);let mut seen=BTreeMap::new();
+            let mut body=self.guides(&scale,height);let mut seen=HashMap::new();
             for fight in fights.iter().copied() {
                 let (x,y)=(scale.x(fight.time),row_y(&mut seen,fight.time.day()));
                 body.push_str(&self.fight_mark(Ref::Fight(fight.id),&format!("<circle class=\"tl-fight\" cx=\"{x}\" cy=\"{y}\" r=\"4\"/>")));
@@ -250,7 +251,7 @@ impl Ctx<'_> {
         }
         let works:Vec<_>=self.listed_works().into_iter().filter(|(_,time)|within(*time)).collect();
         if !works.is_empty() {
-            let mut body=self.guides(&scale,height);let mut seen=BTreeMap::new();
+            let mut body=self.guides(&scale,height);let mut seen=HashMap::new();
             for (work,time) in &works {
                 let (x,y)=(scale.x(*time),row_y(&mut seen,time.day()));
                 body.push_str(&self.mark(Ref::Work(*work),"work","",&format!("<path class=\"tl-work\" d=\"M{x} {}l4 4l-4 4l-4-4z\"/>",y-4)));

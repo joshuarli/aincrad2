@@ -11,7 +11,6 @@
 //! code itself does with a person's stats, a temperament axis or a family of traits is
 //! no pack's to say either: those rules are worded by hand in `stat_rules`, `axis_rules`
 //! and `family`, each with the numbers the packs give it, and what nothing reads says so.
-use std::collections::BTreeMap;
 use a2_analysis::character;
 use a2_analysis::scales::{self,percent,signed_percent,times};
 use a2_analysis::told::Rule;
@@ -171,7 +170,7 @@ const PLAIN_WORDS:[&str;2]=["power","control"];
 /// names neither, and a name in PLAIN_WORDS names nothing.
 pub(super) struct NamedTerms {
     /// By the first word of the name, then the whole name, longest first.
-    by_first:BTreeMap<String,Vec<(String,Rule)>>,
+    by_first:Vec<(String,Vec<(String,Rule)>)>,
 }
 
 /// What a term is: the kind of thing it is, its name, an explanation short enough for a
@@ -267,9 +266,12 @@ impl<'a> Ctx<'a> {
             named.sort();
             let shared:Vec<String>=named.windows(2).filter(|pair|pair[0].0==pair[1].0).map(|pair|pair[0].0.clone()).collect();
             named.retain(|(name,_)|!shared.contains(name)&&!PLAIN_WORDS.contains(&name.as_str()));
-            let mut by_first=BTreeMap::<String,Vec<(String,Rule)>>::new();
-            for (name,rule) in named {by_first.entry(name.split(' ').next().unwrap_or_default().to_owned()).or_default().push((name,rule));}
-            for names in by_first.values_mut() {names.sort_by_key(|(name,_)|std::cmp::Reverse(name.len()));}
+            let mut by_first:Vec<(String,Vec<(String,Rule)>)>=Vec::new();
+            for (name,rule) in named {
+                let first=name.split(' ').next().unwrap_or_default();
+                if let Some((_,names))=by_first.last_mut().filter(|(word,_)|word==first) {names.push((name,rule));} else {by_first.push((first.to_owned(),vec![(name,rule)]));}
+            }
+            for (_,names) in &mut by_first {names.sort_by_key(|(name,_)|std::cmp::Reverse(name.len()));}
             NamedTerms {by_first}
         })
     }
@@ -284,7 +286,7 @@ impl<'a> Ctx<'a> {
             if text[from..].starts_with('“') {from=text[from..].find('”').map_or(text.len(),|end|from+end+'”'.len_utf8());continue;}
             let word_end=lower[from..].find(|letter:char|!letter.is_ascii_alphabetic()).map_or(text.len(),|end|from+end);
             let word=&lower[from..word_end];
-            let found=if word.is_empty() {None} else {names.by_first.get(word).and_then(|candidates|candidates.iter().find(|(name,_)|{
+            let found=if word.is_empty() {None} else {names.by_first.binary_search_by(|(first,_)|first.as_str().cmp(word)).ok().and_then(|at|names.by_first[at].1.iter().find(|(name,_)|{
                 lower[from..].starts_with(name.as_str())&&!lower[from+name.len()..].starts_with(|letter:char|letter.is_ascii_alphabetic())
             }))};
             match found {

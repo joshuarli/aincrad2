@@ -12,6 +12,9 @@ request with its allocation targets unmet) is recorded in
 
 ## Where it stands
 
+The subsequent [collection audit](perf/collections-2026-10-07.md) records a
+2% native-command and 7% report-command reduction with exact output equality.
+
 ### Headless runtime follow-up, 2026-10-07
 
 Against `af23f00`, including the HTML reporting overhaul, three alternating

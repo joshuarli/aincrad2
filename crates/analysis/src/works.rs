@@ -5,8 +5,9 @@
 //! often. Everything here is read from the chronicle; nothing is resolved again.
 
 use std::collections::{BTreeMap, BTreeSet};
+use hashbrown::HashMap;
 use a2_base::fixed::mul_div;
-use a2_base::ids::{ChronicleKindId, CommitmentId, EventId, ItemId, PlayerId};
+use a2_base::ids::{CommitmentId, EventId, ItemId, PlayerId};
 use a2_content::runtime::ChronicleName;
 use a2_content::{Content, ItemRarity, Made};
 use a2_sim::state::{ChronicleEvent, Life};
@@ -172,11 +173,11 @@ struct Index<'a> {
     world: &'a World,
     content: &'a Content,
     names: Vec<Option<ChronicleName>>,
-    by_commitment: BTreeMap<CommitmentId, Vec<EventId>>,
-    by_item: BTreeMap<ItemId, Vec<EventId>>,
+    by_commitment: HashMap<CommitmentId, Vec<EventId>>,
+    by_item: HashMap<ItemId, Vec<EventId>>,
     /// Events of the kinds a story can hold, by who they are first about.
-    by_person: BTreeMap<PlayerId, Vec<EventId>>,
-    by_kind: BTreeMap<ChronicleKindId, Vec<EventId>>,
+    by_person: Vec<Vec<EventId>>,
+    by_kind: Vec<Vec<EventId>>,
 }
 impl<'a> Index<'a> {
     fn new(world: &'a World, content: &'a Content) -> Self {
@@ -184,13 +185,13 @@ impl<'a> Index<'a> {
         for name in RULES.iter().map(|rule| rule.kind).chain(FOLLOWS.iter().copied()) {
             if let Some(id) = content.runtime.chronicle(name) { names[id.index()] = Some(name); }
         }
-        let mut index = Self { world, content, names, by_commitment: BTreeMap::new(), by_item: BTreeMap::new(), by_person: BTreeMap::new(), by_kind: BTreeMap::new() };
+        let mut index = Self { world, content, names, by_commitment: HashMap::new(), by_item: HashMap::new(), by_person: vec![Vec::new(); world.players.len()], by_kind: vec![Vec::new(); content.chronicle_kinds.len()] };
         for event in &world.chronicle {
             if index.names.get(event.kind.index()).copied().flatten().is_none() { continue; }
             if let Some(commitment) = event.commitment { index.by_commitment.entry(commitment).or_default().push(event.id); }
             if let Some(item) = event.item { index.by_item.entry(item).or_default().push(event.id); }
-            if let Some(first) = event.actors.first() { index.by_person.entry(*first).or_default().push(event.id); }
-            index.by_kind.entry(event.kind).or_default().push(event.id);
+            if let Some(first) = event.actors.first() { index.by_person[first.index()].push(event.id); }
+            index.by_kind[event.kind.index()].push(event.id);
         }
         index
     }
@@ -198,10 +199,10 @@ impl<'a> Index<'a> {
     fn name(&self, event: &ChronicleEvent) -> Option<ChronicleName> { self.names.get(event.kind.index()).copied().flatten() }
     fn weight(&self, event: &ChronicleEvent) -> i32 { i32::from(self.content.chronicle_kinds[event.kind.index()].significance) }
     fn of(&self, name: ChronicleName) -> &[EventId] {
-        self.content.runtime.chronicle(name).and_then(|kind| self.by_kind.get(&kind)).map_or(&[], Vec::as_slice)
+        self.content.runtime.chronicle(name).and_then(|kind| self.by_kind.get(kind.index())).map_or(&[], Vec::as_slice)
     }
     fn of_person(&self, player: PlayerId) -> impl Iterator<Item = &'a ChronicleEvent> + '_ {
-        self.by_person.get(&player).into_iter().flatten().map(|id| self.event(*id))
+        self.by_person.get(player.index()).into_iter().flatten().map(|id| self.event(*id))
     }
     /// What an event is the same thing as, among events of its kind.
     fn subject(&self, same: Same, event: &ChronicleEvent) -> i64 {

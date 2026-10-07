@@ -394,11 +394,12 @@ impl<'a> Reading<'a> {
             }
         }
         // Blows struck by one action are one move, however many it reached.
-        let mut moves: std::collections::BTreeMap<EventId, Vec<u32>> = std::collections::BTreeMap::new();
+        let mut moves: hashbrown::HashMap<EventId, Vec<u32>> = hashbrown::HashMap::new();
         for beat in &beats {
             let Some(action) = events[beat.root].cause.and_then(|cause| source.log.get(cause)) else { continue; };
             if matches!(events[beat.root].kind, EventKind::AttackResolved { .. }) && matches!(action.kind, EventKind::ActionResolved { .. }) { moves.entry(action.id).or_default().push(beat.id); }
         }
+        // Each action owns disjoint beats; only its chronicle-ordered blows fix their sweep.
         for blows in moves.values().filter(|blows| blows.len() > 1) { for id in blows { beats[*id as usize].sweep = Some(blows[0]); } }
         let mut reading = Reading { source, beats, order: Vec::new(), owner, duel: source.setup.combatants.len() == 2, hits };
         // Moments are weighed by what happened in them; what storylets add carries its authored weight.

@@ -6,7 +6,7 @@
 //! right, and so on; twice the characters matched, over the length of both, is the
 //! likeness. Everything is counted in whole characters and compared in permille.
 
-use std::collections::BTreeMap;
+use hashbrown::HashMap;
 
 /// A text made ready to be compared with many others: its characters in lower case,
 /// each as its index in the alphabet of everything being compared.
@@ -19,7 +19,7 @@ pub struct Text {
 
 /// Every text of a set, made ready against one alphabet.
 pub fn prepare(texts: &[&str]) -> Vec<Text> {
-    let mut alphabet: BTreeMap<char, u16> = BTreeMap::new();
+    let mut alphabet: HashMap<char, u16> = HashMap::new();
     let lowered: Vec<Vec<char>> = texts.iter().map(|text| text.chars().flat_map(char::to_lowercase).collect()).collect();
     for letter in lowered.iter().flatten() {
         let next = u16::try_from(alphabet.len()).expect("fewer distinct characters than a u16 counts");

@@ -256,12 +256,12 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     let mut duration_counts=BTreeMap::new();
     for player in &world.players {for (&duration,&count) in &player.cognition.intention_durations {*duration_counts.entry(duration).or_insert(0u64)+=u64::from(count);}}
     if let Some(duration)=crate::statistics::histogram_median(&duration_counts){values.insert("completed_intention_duration_p50_minutes".into(),i64::from(duration));}
-    let mut sequences:BTreeMap<a2_base::ids::PlayerId,Vec<u16>>=BTreeMap::new();
+    let mut sequences:Vec<Vec<u16>>=vec![Vec::new();world.players.len()];
     for event in &world.chronicle {if content.chronicle_kinds[event.kind.index()].name=="intention-change"
-        && let Some(player)=event.actors.first() && let Ok(method)=u16::try_from(event.value) {sequences.entry(*player).or_default().push(method);}
+        && let Some(player)=event.actors.first() && let Ok(method)=u16::try_from(event.value) {sequences[player.index()].push(method);}
     }
-    let grams:BTreeSet<[u16;5]>=sequences.values().flat_map(|sequence|sequence.windows(5)).map(|window|window.try_into().expect("five methods")).collect();
-    let windows:i64=sequences.values().map(|sequence|sequence.len().saturating_sub(4) as i64).sum();
+    let grams:BTreeSet<[u16;5]>=sequences.iter().flat_map(|sequence|sequence.windows(5)).map(|window|window.try_into().expect("five methods")).collect();
+    let windows:i64=sequences.iter().map(|sequence|sequence.len().saturating_sub(4) as i64).sum();
     values.insert("method_5gram_unique_count".into(),grams.len() as i64);
     if windows>0{values.insert("method_5gram_diversity_permille".into(),mul_div(grams.len() as i64,1000,windows));}
     let beliefs: Vec<u32> = world.players.iter().map(|player| player.beliefs.len() as u32).collect();

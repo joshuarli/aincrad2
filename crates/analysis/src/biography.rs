@@ -1,5 +1,6 @@
 //! Curated turning points assembled from recorded events and authored presentation templates.
 use std::collections::{BTreeMap,BTreeSet};
+use hashbrown::HashMap;
 use a2_base::{SimTime,ids::{EventId,PlayerId,TraitId}};
 use a2_content::{Content,LocationKind,TraitFamily,runtime::ScaleName};
 use a2_sim::{World,state::{ChronicleEvent,Life}};
@@ -44,13 +45,15 @@ impl BiographyIndex {
     pub fn with(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted])->Self {
         assert_eq!(scores.len(),world.chronicle.len(),"one significance score per chronicle event");
         let mut events=vec![Vec::new();world.players.len()];
-        let mut by_id=BTreeMap::new();
+        let mut by_id=Vec::with_capacity(world.chronicle.len());
         for (index,event) in world.chronicle.iter().enumerate() {
-            assert!(by_id.insert(event.id,event).is_none(),"chronicle event IDs are unique");
-            let actors:BTreeSet<_>=event.actors.iter().copied().collect();
+            by_id.push((event.id,event));
+            let mut actors=event.actors.clone();actors.sort_unstable();actors.dedup();
             for actor in actors {events[actor.index()].push((event,scores[index]));}
         }
-        let templates:BTreeMap<_,_>=content.templates.iter().map(|template|(template.name.as_str(),template)).collect();
+        by_id.sort_unstable_by_key(|(id,_)|*id);
+        assert!(by_id.windows(2).all(|pair|pair[0].0!=pair[1].0),"chronicle event IDs are unique");
+        let templates:HashMap<_,_>=content.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let ledgers=work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(content,PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect());
         let context=Context {world,content,templates,by_id,stories,promoted,causes:history::Causes::new(world),clears:crate::floors::clears(world,content),ledgers};
         let lives:Vec<Vec<Candidate>>=events.iter().enumerate().map(|(index,events)|context.candidates(PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect();
@@ -130,8 +133,8 @@ const KEPT_FIGHT:&str="kept-fight";
 /// What a line the story program recognised is counted as: its words are its storylet's.
 const RECOGNISED:&str="recognised";
 struct Context<'a> {
-    world:&'a World,content:&'a Content,templates:BTreeMap<&'a str,&'a a2_content::TemplateDef>,
-    by_id:BTreeMap<EventId,&'a ChronicleEvent>,
+    world:&'a World,content:&'a Content,templates:HashMap<&'a str,&'a a2_content::TemplateDef>,
+    by_id:Vec<(EventId,&'a ChronicleEvent)>,
     stories:&'a [StoryLine],
     promoted:&'a [crate::fights::Promoted],
     causes:history::Causes<'a>,
@@ -537,7 +540,7 @@ impl Context<'_> {
         // run went on past rests on the clear.
         let ending=self.world.chronicle.iter().rev().find(|event|self.kind(event)=="run-ended");
         for clear in &self.clears {
-            let Some(cleared)=self.by_id.get(&clear.event).copied() else{continue;};
+            let Some(cleared)=self.by_id.binary_search_by_key(&clear.event,|(id,_)|*id).ok().map(|at|self.by_id[at].1) else{continue;};
             if !self.alive_at(player,cleared)||cleared.actors.contains(&player){continue;}
             let evidence=ending.filter(|ended|ended.time==clear.time).map_or(clear.event,|ended|ended.id);
             candidates.push(Candidate {line:self.told(clear.time,clear.time,"biography-ending-clear",vec![("{floor}",clear.floor.to_string().into())],vec![evidence]),emphasis:Emphasis::Recognition,theme:Theme::Ending,score:0,mandatory:true,living:false});

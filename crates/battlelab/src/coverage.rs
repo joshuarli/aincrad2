@@ -2,7 +2,7 @@
 //! It answers which event kinds reach prose and through which phrase or storylet, which
 //! kinds never do, which phrases are never chosen and which storylets never fire.
 
-use std::collections::BTreeMap;
+use hashbrown::HashMap;
 
 use a2_battle::record::{Condition, Degree, EVENT_KEYS, EVENT_KINDS};
 use a2_battle::scenario::Scenario;
@@ -15,7 +15,7 @@ use a2_battle_text::reading::{Reading, Source, Viewpoint};
 use crate::lab::Lab;
 
 /// What told an event: a phrase chosen for a moment, or a storylet's beat.
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Teller {
     Phrase(KeyId),
     Storylet(u16),
@@ -29,22 +29,22 @@ pub struct Coverage {
     /// Those among them in the evidence of a full-tier sentence.
     pub narrated: Vec<u64>,
     /// How often each teller's sentences (full or summary tier) accounted for an event of each kind.
-    pub tellers: BTreeMap<(usize, Teller), u64>,
+    pub tellers: HashMap<(usize, Teller), u64>,
     /// Times each variant of each phrase was said, in any tier.
     pub selected: Vec<Vec<u64>>,
     /// Beats each storylet recognized, and how many of them became a sentence in the full tier.
     pub fired: Vec<u64>,
     pub told: Vec<u64>,
     /// Sentences per phrase key in the full and summary tiers.
-    pub keys: BTreeMap<KeyId, u64>,
+    keys: Vec<u64>,
 }
 
 impl Coverage {
     pub fn new(lab: &Lab) -> Coverage {
         Coverage {
-            fights: 0, occurred: vec![0; EVENT_KINDS], narrated: vec![0; EVENT_KINDS], tellers: BTreeMap::new(),
+            fights: 0, occurred: vec![0; EVENT_KINDS], narrated: vec![0; EVENT_KINDS], tellers: HashMap::new(),
             selected: lab.text.phrases.iter().map(|phrase| vec![0; phrase.texts.len()]).collect(),
-            fired: vec![0; lab.text.storylets.len()], told: vec![0; lab.text.storylets.len()], keys: BTreeMap::new(),
+            fired: vec![0; lab.text.storylets.len()], told: vec![0; lab.text.storylets.len()], keys: vec![0; lab.text.keys.len()],
         }
     }
 
@@ -62,7 +62,7 @@ impl Coverage {
             for sentence in &narration.sentences {
                 self.selected[sentence.phrase as usize][usize::from(sentence.variant)] += 1;
                 if narration.tier == Tier::Headline { continue; }
-                *self.keys.entry(sentence.key).or_default() += 1;
+                self.keys[usize::from(sentence.key.0)] += 1;
                 let teller = sentence.storylet.map_or(Teller::Phrase(sentence.key), Teller::Storylet);
                 for kind in sentence.evidence.iter().filter_map(|id| source.log.get(*id)).map(|event| event.kind.index()) { *self.tellers.entry((kind, teller)).or_default() += 1; }
             }
@@ -71,6 +71,12 @@ impl Coverage {
 
     /// Kinds that occurred in the corpus and were never in a full-tier sentence's evidence.
     pub fn silent(&self) -> Vec<usize> { (0..EVENT_KINDS).filter(|&kind| self.occurred[kind] > 0 && self.narrated[kind] == 0).collect() }
+
+    /// Sentences with this phrase key in the full and summary tiers.
+    pub fn key_count(&self, key: KeyId) -> u64 { self.keys[usize::from(key.0)] }
+
+    /// Phrase keys used by at least one full or summary sentence.
+    pub fn distinct_keys(&self) -> usize { self.keys.iter().filter(|count| **count > 0).count() }
 }
 
 /// Fights the first cell of `scenario` over an inclusive seed range and narrates each

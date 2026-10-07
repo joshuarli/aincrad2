@@ -1387,3 +1387,28 @@ acceptance checks use the same strict gate.
 grades and final combat stress still reconcile belief capacity when it changes,
 including casualties. Active plans own their causal receipts. Native receipt
 payloads and authored schemas must agree before execution.
+
+### D76 — Hash tables for read-side lookup indexes
+
+Use hashbrown 0.17.1 with its default hasher for private lookup indexes in analysis,
+story recognition, narration and tools. Hash iteration cannot assign IDs, choose
+causal outcomes, enter snapshots, or order observable text/evidence; explicitly
+sort output boundaries. Causal crates retain the hash-collection token ban.
+Dense ID maps use indexed vectors, small scratch sets use vectors, and sparse
+read-many ordered indexes use sorted vectors. Keep scheduler/range trees and
+public ordered serialization contracts.
+
+The dependency uses only `default-hasher` and `inline-more`; foldhash is its sole
+transitive dependency. No obsolete fxhash dependency existed. rustc-hash 2.1.3
+was benchmarked outside the workspace on real report compaction and was not
+selected: its small advantage over the default did not justify a second policy.
+Fast hashing here processes local packs, typed recorded IDs and local tool input;
+an untrusted request service must separately retain a collision-resistant strategy.
+
+Coverage's tool API replaces its public phrase-key count map with `key_count` and
+`distinct_keys`; teller counts use hashbrown with the existing total output sort.
+Added Hash implementations do not change wire formats. No persistent state,
+protocol/save/pack schema or transaction boundary changes.
+
+*Revisit:* a measured hash lookup bottleneck, a new untrusted request boundary,
+or a collection lifecycle that makes a simpler indexed representation possible.

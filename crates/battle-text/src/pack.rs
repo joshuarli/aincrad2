@@ -70,7 +70,7 @@ impl Standing {
 }
 
 /// Index into `NarrationPack::keys`: an event kind key or a `present` key.
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug, Serialize, Deserialize)]
 pub struct KeyId(pub u16);
 
 /// What a template can require of the moment it describes. All must hold; the template

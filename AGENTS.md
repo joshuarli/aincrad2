@@ -13,9 +13,11 @@ of them in the same change and say which.
    - No `f32`/`f64` anywhere in `crates/{base,content,protocol,model,agent,sim,analysis,battle,battle-text}`
      (`make lint-floats` bans the tokens outright). Use `Permille`, `Score`, and the integer helpers in
      `a2_base::fixed`.
-   - No `HashMap`/`HashSet` in simulation state or in any iteration that affects
-     results (`make lint-banned` refuses the names in those crates). Use `Vec` indexed by ID,
-     `BTreeMap`, or sorted `SmallVec`.
+   - No `HashMap`/`HashSet` in simulation state or causal iteration. `make lint-banned`
+     refuses them in `base`, `content`, `protocol`, `model`, `agent`, `sim` and `battle`.
+     Use `Vec` indexed by ID, `BTreeMap`, or sorted `Vec`. Read-side analysis,
+     narration, story recognition and tools may use `hashbrown` for lookup-only
+     indexes; explicitly sort any iteration that contributes observable output.
    - No wall clock, no `std::time`, no `thread_rng`, no `rand::SmallRng`.
      All randomness comes from `a2_sim::rng::stream(seed, RngTag, a, b)`;
      `RngTag` discriminants are append-only.
@@ -121,6 +123,12 @@ done, and nobody is asked to run clippy or clear its warnings. There is no forma
 `cargo fmt` or format targets.
 
 ## Testing
+
+During implementation, verify changed behavior with focused tests and reuse existing
+artifacts. Run workspace-wide tests or `make ci` only for an explicit request for
+that wider run or a specific integration risk left uncovered by focused checks;
+state the reason first. Generic verification checklists use targeted repository
+equivalents. The complete gate remains required before claiming full gate success.
 
 - `cargo test` runs unit + property tests (money conservation, item ownership
   uniqueness, commitment lifecycle validity, no player in two places).

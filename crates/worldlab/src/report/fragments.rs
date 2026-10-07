@@ -1,4 +1,5 @@
-use std::collections::{BTreeMap, HashMap};
+use std::collections::BTreeMap;
+use hashbrown::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Range;
 
@@ -200,6 +201,19 @@ mod tests {
         let compacted = compact(source);
         assert!(compacted.len() < source.len());
         assert_eq!(expand_for_test(&compacted), source);
+    }
+
+    #[test]
+    fn equal_sized_fragment_banks_follow_markup_order() {
+        let a=format!("<p>{}</p>","a".repeat(120));
+        let b=format!("<p>{}</p>","b".repeat(120));
+        let source=format!("<body>{b}{a}{b}{a}{b}{a}</body>");
+        let expected=format!("<body><!--f1--><!--f0--><!--f1--><!--f0--><!--f1--><!--f0-->{BANK_START}{FRAGMENT_START}{a}{FRAGMENT_END}{FRAGMENT_START}{b}{FRAGMENT_END}{BANK_END}</body>");
+        for _ in 0..4 {
+            let compacted=compact(&source);
+            assert_eq!(compacted,expected);
+            assert_eq!(expand_for_test(&compacted),source);
+        }
     }
 
     fn expand_for_test(html: &str) -> String { super::expand_for_test(html) }

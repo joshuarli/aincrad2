@@ -91,8 +91,8 @@ impl<'a> Read<'a> {
     fn crafts(&self)->Vec<Field> {
         let (world,content)=(self.world,self.content);
         // The craft each made kind of thing is the work of.
-        let mut craft_of=BTreeMap::<ItemKindId,SkillId>::new();
-        for recipe in &content.recipes {if let Made::Item(kind)=recipe.makes {craft_of.entry(kind).or_insert(recipe.craft);}}
+        let mut craft_of=vec![None;content.items.len()];
+        for recipe in &content.recipes {if let Made::Item(kind)=recipe.makes {craft_of[kind.index()].get_or_insert(recipe.craft);}}
         let recipe_craft=|value:i32|usize::try_from(value).ok().and_then(|id|content.recipes.get(id)).map(|recipe|recipe.craft);
         let (ordered,laid,tempered)=(self.by("made-to-order",0),self.by("batch-laid",0),self.by("upgrade",0));
         content.skills.iter().filter_map(|skill|{
@@ -102,10 +102,10 @@ impl<'a> Read<'a> {
             let kept=CRAFTS.iter().position(|name|content.runtime.skill(*name)==Some(skill.id));
             // A craft is worded by what most of its recipes make: a smith who can also make a net is still judged as gear is.
             let scale=if recipes.iter().filter(|recipe|matches!(content.output(recipe),Some(Output::Graded(_)))).count()*2>recipes.len() {ScaleName::FareGrade} else {ScaleName::GearGrade};
-            let draughts=content.drinks.iter().any(|drink|drink.kind==DrinkKind::Draught&&craft_of.get(&drink.item)==Some(&skill.id));
+            let draughts=content.drinks.iter().any(|drink|drink.kind==DrinkKind::Draught&&craft_of[drink.item.index()]==Some(skill.id));
             // Pieces that carry their maker's name: by grade, and those of a kind no shop sells.
             let (mut pieces,mut rare)=(vec![[0u64;5];world.players.len()],vec![0u64;world.players.len()]);
-            for item in world.items.iter().filter(|item|item.grade>0&&craft_of.get(&item.kind)==Some(&skill.id)) {
+            for item in world.items.iter().filter(|item|item.grade>0&&craft_of[item.kind.index()]==Some(skill.id)) {
                 let Some(maker)=item.maker else {continue;};
                 pieces[maker.index()][usize::from(item.grade.clamp(1,5))-1]+=1;
                 if content.items[item.kind.index()].rarity>=ItemRarity::Rare {rare[maker.index()]+=1;}

@@ -63,7 +63,7 @@ pub enum Card {
     CastMember(CastMember),
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Kind { Scale, Condition, Habit, Trait, Background, Pastime, Ingredient, Fish, Water, Dish, Drink, FeastDay, Material, Key, Gear, Tool, Furnishing, Recipe, Book, Chest, FloorLife, Town, Dwelling, Vista, Errand, CastMember }
 
 impl Kind {

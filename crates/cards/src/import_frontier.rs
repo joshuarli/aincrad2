@@ -8,6 +8,7 @@
 //! each in a file of its own beside the files kept by hand.
 
 use std::collections::{BTreeMap, BTreeSet};
+use hashbrown::HashMap;
 use std::fmt::Write as _;
 
 use a2_content::{Content, ItemKind, ItemRarity, LocationKind, Made, Origin};
@@ -51,7 +52,7 @@ impl<'a> Rewrites<'a> {
     }
 
     /// What kind of thing each creature is, by its id.
-    pub(crate) fn kinds(&self) -> BTreeMap<&'a str, &'a [String]> {
+    pub(crate) fn kinds(&self) -> HashMap<&'a str, &'a [String]> {
         self.floors.values().flat_map(|floor| floor.kinds.iter()).map(|of| (of.creature.as_str(), &of.kinds[..])).collect()
     }
 }

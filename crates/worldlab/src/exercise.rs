@@ -32,7 +32,7 @@ fn profile()->Result<Profile> {
     let [root]=parsed.as_slice() else {return Err("exercise profile needs exactly one profile node".into());};
     shape(root,1,&[],true)?;
     if root.name()!="profile"||word(root)?!="exercise" {return Err("expected profile exercise".into());}
-    let mut day_cap=None;let mut probe_day_cap=None;let mut floors=None;let mut seeds=None;let mut overlay=None;let mut counters=None;let mut budgets=Vec::new();let mut seen=BTreeSet::new();
+    let mut day_cap=None;let mut probe_day_cap=None;let mut floors=None;let mut seeds=None;let mut overlay=None;let mut counters=None;let mut budgets=Vec::new();let mut seen=hashbrown::HashSet::new();
     for node in root.children().expect("checked children") {
         if node.name()!="budget"&&!seen.insert(node.name().to_owned()) {return Err(format!("duplicate profile field {}",node.name()).into());}
         shape(node,1,if node.name()=="budget" {&["reference","target","stop"]} else {&[]},false)?;
@@ -71,7 +71,7 @@ pub(super) fn probe(options:&RunOptions)->Result<()> {
     Ok(())
 }
 fn counters(path:&Path)->Result<Vec<Counter>> {
-    let mut counters=Vec::new();let mut names=BTreeSet::new();
+    let mut counters=Vec::new();let mut names=hashbrown::HashSet::new();
     for node in nodes(path)? {
         let gate=match node.name() {"counter"=>true,"seen"=>false,other=>return Err(format!("unknown exercise counter row {other}").into())};
         shape(&node,1,if gate {&["rare"]} else {&[]},false)?;

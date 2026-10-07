@@ -49,7 +49,7 @@ impl<'a> Ctx<'a> {
         };
         let name=|place:LocationId|self.label(Ref::Location(place));
         let mut ways=String::new();let mut gates=String::new();
-        let mut spurs=std::collections::BTreeMap::<LocationId,i64>::new();
+        let mut spurs=vec![0i64;content.locations.len()];
         for edge in content.edges.iter().filter(|edge|!content.is_retired(edge.id)) {
             let open=places::way_open(world,content,edge);
             let state=if open {""} else {" data-closed"};
@@ -66,7 +66,7 @@ impl<'a> Ctx<'a> {
                     if self.reached.is_some_and(|reached|beyond.number>reached)&&open {continue;}
                     let (x,y)=at(here);
                     // A boss room's spur runs up and out of the column; any other place's run down and left, one under another.
-                    let nth=spurs.entry(here.place).or_default();
+                    let nth=&mut spurs[here.place.index()];
                     let (dx,dy)=if here.deep {(26,-20)} else {(-18,18+*nth*12)};
                     *nth+=1;
                     write!(gates,"<g class=\"map-gate\"{state}><title>{}</title><path d=\"M{x} {y}l{dx} {dy}\"/><text x=\"{}\" y=\"{}\" text-anchor=\"{}\">floor {}</text></g>",escape(&said),x+dx+if here.deep {3} else {-3},y+dy+3,if here.deep {"start"} else {"end"},beyond.number).expect("string write");
@@ -231,8 +231,8 @@ impl<'a> Ctx<'a> {
         let all=told.len();
         told.sort_by_key(|event|(std::cmp::Reverse(content.chronicle_kinds[event.kind.index()].significance),event.id));
         // Two of one kind at most, so that what happens there every week does not crowd out what happened once.
-        let mut of_kind=std::collections::BTreeMap::<a2_base::ids::ChronicleKindId,usize>::new();
-        told.retain(|event|{let count=of_kind.entry(event.kind).or_default();*count+=1;*count<=2});
+        let mut of_kind=vec![0usize;content.chronicle_kinds.len()];
+        told.retain(|event|{let count=&mut of_kind[event.kind.index()];*count+=1;*count<=2});
         told.truncate(LISTED);told.sort_by_key(|event|event.id);
         if !told.is_empty() {
             body.push_str("<h3>Its own chronicle</h3><ol class=\"story\">");

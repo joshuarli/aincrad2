@@ -2,6 +2,7 @@
 //! that could complete it and binding its earlier stages backwards.
 
 use std::collections::{BTreeMap, BTreeSet};
+use hashbrown::{HashMap, HashSet};
 use a2_base::ids::EventId;
 use serde::Serialize;
 use crate::{StoryError, build::{Access, Bind, CAUSE_DEPTH, Expr, Op, Path, Pattern, Program, Stage, Tally, Type}, model::*};
@@ -15,7 +16,7 @@ struct Index<'a> {
     events: &'a [Event],
     ids: Vec<(EventId, u32)>,
     by_kind: Vec<Vec<u32>>,
-    keyed: BTreeMap<(KindId, Access), BTreeMap<Value, Vec<u32>>>,
+    keyed: HashMap<(KindId, Access), HashMap<Value, Vec<u32>>>,
 }
 
 fn read(event: &Event, access: Access) -> Option<Value> {
@@ -42,8 +43,8 @@ impl<'a> Index<'a> {
     fn build(program: &Program, events: &'a [Event]) -> Result<Self, StoryError> {
         let mut lookups = vec![Vec::new(); program.schemas.len()];
         for (kind, access) in &program.lookups { lookups[usize::from(kind.0)].push(*access); }
-        let mut index = Self { events, ids: Vec::with_capacity(events.len()), by_kind: vec![Vec::new(); program.schemas.len()], keyed: BTreeMap::new() };
-        let mut seen = BTreeMap::new();
+        let mut index = Self { events, ids: Vec::with_capacity(events.len()), by_kind: vec![Vec::new(); program.schemas.len()], keyed: HashMap::new() };
+        let mut seen = HashMap::with_capacity(events.len());
         for (position, event) in events.iter().enumerate() {
             let at = u32::try_from(position).map_err(|_| StoryError("the chronicle has too many events".into()))?;
             let wrong = |what: String| StoryError(format!("event {} {what}", event.id.0));
@@ -68,6 +69,7 @@ impl<'a> Index<'a> {
             }
         }
         index.ids = seen.into_iter().collect();
+        index.ids.sort_unstable_by_key(|(id, _)| *id);
         Ok(index)
     }
 
@@ -311,10 +313,10 @@ enum Progress { Counted(usize), Latched(u32) }
 
 /// Folds instances into a tally. A key matches once, at the instance that first brings
 /// it to the threshold, and rests on the trigger events counted there.
-fn tally(pattern: &Pattern, tally: &Tally, number: u16, index: &Index<'_>, instances: Vec<Instance>, progress: &mut BTreeMap<u32, Progress>) -> Vec<StoryMatch> {
+fn tally(pattern: &Pattern, tally: &Tally, number: u16, index: &Index<'_>, instances: Vec<Instance>, progress: &mut HashMap<u32, Progress>) -> Vec<StoryMatch> {
     struct Counted { value: Option<Value>, trigger: u32 }
-    let mut buckets = BTreeMap::<Vec<Value>, Vec<Counted>>::new();
-    let mut latched = BTreeMap::<Vec<Value>, u32>::new();
+    let mut buckets = HashMap::<Vec<Value>, Vec<Counted>>::new();
+    let mut latched = HashMap::<Vec<Value>, u32>::new();
     let mut matches = Vec::new();
     for instance in instances {
         let trigger = *instance.events.last().expect("an instance has its trigger");
@@ -343,7 +345,7 @@ fn tally(pattern: &Pattern, tally: &Tally, number: u16, index: &Index<'_>, insta
     matches
 }
 
-fn matches_of(program: &Program, number: u16, index: &Index<'_>, instances: Vec<Instance>, progress: &mut BTreeMap<u32, Progress>) -> Vec<StoryMatch> {
+fn matches_of(program: &Program, number: u16, index: &Index<'_>, instances: Vec<Instance>, progress: &mut HashMap<u32, Progress>) -> Vec<StoryMatch> {
     let pattern = &program.patterns[usize::from(number)];
     if let Some(counted) = &pattern.tally { return tally(pattern, counted, number, index, instances, progress); }
     instances.into_iter().map(|instance| StoryMatch {
@@ -361,12 +363,12 @@ pub fn recognise(program: &Program, events: &[Event]) -> Result<Vec<StoryMatch>,
     for (number, pattern) in program.patterns.iter().enumerate() {
         let mut search = Search { program, pattern, index: &index, diagnose: false, trace: None };
         let instances = search.instances(&vec![None; pattern.variables.len()], |_, _| {});
-        matches.extend(matches_of(program, number as u16, &index, instances, &mut BTreeMap::new()));
+        matches.extend(matches_of(program, number as u16, &index, instances, &mut HashMap::new()));
     }
     matches.sort_by_cached_key(|matched| (index.position(matched.completed), matched.pattern, matched.cast.clone()));
     // A match is a repeat when one of the same identity that was not itself a repeat
     // completed less than the storylet's cooldown before it.
-    let mut told = BTreeMap::<(u16, Vec<Value>), u32>::new();
+    let mut told = HashMap::<(u16, Vec<Value>), u32>::new();
     for matched in &mut matches {
         let time = index.event(index.position(matched.completed)).time.0;
         let key = (matched.pattern, matched.cast.clone());
@@ -392,8 +394,8 @@ impl Program {
         let mut search = Search { program: self, pattern, index: &index, diagnose: true, trace: None };
         let mut traces = Vec::new();
         let instances = search.instances(&given, |event, trace| traces.push((event, trace)));
-        let mut progress = BTreeMap::new();
-        let matched: BTreeSet<EventId> = matches_of(self, number, &index, instances, &mut progress).into_iter().map(|matched| matched.completed).collect();
+        let mut progress = HashMap::new();
+        let matched: HashSet<EventId> = matches_of(self, number, &index, instances, &mut progress).into_iter().map(|matched| matched.completed).collect();
         let source = &self.definition.patterns[usize::from(number)];
         Ok(traces.into_iter().map(|(at, trace)| {
             let event = index.event(at).id;

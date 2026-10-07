@@ -6,6 +6,7 @@
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
+use hashbrown::HashMap;
 use a2_base::ids::{BossId, ChestId, CommitmentId, DwellingId, EventId, FightId, ItemId, LocationId, LotId, MonsterId, PlayerId, QuestId, RecipeId};
 use a2_base::SimTime;
 use a2_content::runtime::ChronicleName;
@@ -172,19 +173,19 @@ enum Holder { Player(PlayerId), Lying(SimTime), Home, Group(a2_base::ids::GroupI
 
 /// What a world keeps about its things, gathered once so that any one story is quick to tell.
 pub struct Things {
-    by_item: BTreeMap<ItemId, Vec<EventId>>,
-    by_lot: BTreeMap<LotId, Vec<EventId>>,
+    by_item: HashMap<ItemId, Vec<EventId>>,
+    by_lot: HashMap<LotId, Vec<EventId>>,
     /// The kept fights a thing was carried into, by their place among the world's, and who carried it.
-    carried: BTreeMap<ItemId, Vec<(usize, PlayerId)>>,
+    carried: HashMap<ItemId, Vec<(usize, PlayerId)>>,
     /// The kept fight a thing fell in.
-    won_in: BTreeMap<ItemId, FightId>,
+    won_in: HashMap<ItemId, FightId>,
     /// The agreements whose terms name a thing.
-    named: BTreeMap<ItemId, Vec<CommitmentId>>,
+    named: HashMap<ItemId, Vec<CommitmentId>>,
     /// The lots whose main ingredient was taken from a lot.
-    into: BTreeMap<LotId, Vec<LotId>>,
-    by_origin: BTreeMap<EventId, LotId>,
+    into: HashMap<LotId, Vec<LotId>>,
+    by_origin: HashMap<EventId, LotId>,
     /// How many fell to each of a kept fight's people, by the fight's place among the world's.
-    kills: RefCell<BTreeMap<usize, Vec<u16>>>,
+    kills: RefCell<HashMap<usize, Vec<u16>>>,
 }
 
 const MAKING_ALSO: [ChronicleName; 6] = [ChronicleName::RecipeFirst, ChronicleName::FinestYet, ChronicleName::MadeRare, ChronicleName::Masterwork, ChronicleName::MadeToOrder, ChronicleName::ProstheticMade];
@@ -212,7 +213,7 @@ fn col_in(bundle: &Bundle) -> Option<u32> {
 
 impl Things {
     pub fn new(world: &World, content: &Content) -> Self {
-        let mut things = Self { by_item: BTreeMap::new(), by_lot: BTreeMap::new(), carried: BTreeMap::new(), won_in: BTreeMap::new(), named: BTreeMap::new(), into: BTreeMap::new(), by_origin: BTreeMap::new(), kills: RefCell::default() };
+        let mut things = Self { by_item: HashMap::new(), by_lot: HashMap::new(), carried: HashMap::new(), won_in: HashMap::new(), named: HashMap::new(), into: HashMap::new(), by_origin: HashMap::new(), kills: RefCell::default() };
         for event in &world.chronicle {
             if let Some(item) = event.item { things.by_item.entry(item).or_default().push(event.id); }
             if matches!(content.runtime.chronicle_name(event.kind), Some(ChronicleName::LotPassed | ChronicleName::LotUsed | ChronicleName::LotSold)) {

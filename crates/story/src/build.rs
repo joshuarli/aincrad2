@@ -7,7 +7,7 @@ use crate::{StoryError, expr::{self, Source}, model::*};
 
 /// A way into one event: a schema field by position, a part of a fact field (its kind,
 /// then its arguments), or what every event has.
-#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub(crate) enum Access { Event, Time, Place, Slot(u16), Part(u16, u8) }
 
 /// `Any` is a fact's argument, whose type its fact kind decides and a schema cannot know.

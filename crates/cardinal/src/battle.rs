@@ -2,7 +2,9 @@
 //! [`ScenarioPack`]. Both reuse the shared source reading, dense ids and lock handling;
 //! their locks live inside their own directories so they never collide with a world lock.
 
+#[cfg(test)]
 use std::collections::BTreeMap;
+use hashbrown::HashMap;
 use std::path::Path;
 
 use a2_battle::expr::{Moment, Op, Predicate, Quantity, Selector};
@@ -1061,13 +1063,13 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
             let features = zone.prop_str("features").unwrap_or("").split_whitespace().map(|feature| names.tag(zone, feature)).collect::<Result<_>>()?;
             zones.push(ZoneDef { id: ZoneId(zones.len() as u8), from: zone.int_or("from", 0)?, to: zone.int_or("to", 0)?, features, states });
         }
-        let mut kits: BTreeMap<&str, Vec<EquipmentId>> = BTreeMap::new();
+        let mut kits: HashMap<&str, Vec<EquipmentId>> = HashMap::new();
         for kit in at.named("kit") {
             let pieces = kit.node.entries().iter().skip(1).map(|entry| names.equipment(kit, entry.value().as_string().ok_or_else(|| kit.error("kit pieces are equipment names"))?)).collect::<Result<_>>()?;
             if kits.insert(kit.arg_str(0)?, pieces).is_some() { return Err(kit.error("duplicate kit")); }
         }
         // A briefing is a named set of things someone was told before the fight, true or not.
-        let mut briefings: BTreeMap<&str, Vec<KnowledgeFact>> = BTreeMap::new();
+        let mut briefings: HashMap<&str, Vec<KnowledgeFact>> = HashMap::new();
         for briefing in at.named("briefing") {
             briefing.allow(&[], &["knows"])?;
             let facts = briefing.named("knows").map(|knows| names.knowledge(knows)).collect::<Result<_>>()?;

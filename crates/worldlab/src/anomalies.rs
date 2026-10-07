@@ -1,6 +1,7 @@
 //! Passive review candidates and hard consistency failures from captured actor histories.
 
 use std::collections::{BTreeMap,BTreeSet};
+use hashbrown::HashSet;
 use a2_base::{SimTime,ids::*,time::{MINUTES_PER_DAY,T0_MINUTE_OF_DAY},fixed::mul_div};
 use a2_protocol::Action;
 use a2_sim::{World,bridge::FightResult,state::{DayMark,Life},tuning_trace::{TuningEvent,SkillLearningSource,EncounterOutcome}};
@@ -131,10 +132,10 @@ pub(super) fn report(world:&World,events:Option<&[TuningEvent]>)->Result<Value> 
     let f1_clear=world.content.floors.iter().find(|floor|floor.number==1).and_then(|floor|floor.boss)
         .and_then(|id|world.bosses[id.index()].fallen).map(|(time,_)|time.0);
     let mut observed_from=world.time.0;
-    let mut seen_fights=BTreeSet::new();
+    let mut seen_fights=HashSet::new();
     // A party shares an episode ID across members. Each actor completes it once,
     // and the episode allocator never reuses that identity for another activity.
-    let mut seen_episodes=BTreeSet::new();
+    let mut seen_episodes=HashSet::new();
     if let Some(events)=events {
         for (index,event) in events.iter().enumerate() {
             let (time,player)=time_and_player(event);

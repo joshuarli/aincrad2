@@ -670,15 +670,15 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     }
     if pack.edges.iter().any(|edge|!pack.is_retired(edge.id)&&edge.minutes==0) {return Err(fail("edge duration must be positive"));}
     // Everywhere that can be come to in some order of falls and arrivals, never passing through `without`.
-    let reach=|without:Option<LocationId>|{let mut reachable=BTreeSet::from([pack.population.start]);loop {let previous=reachable.len();for edge in pack.edges.iter().filter(|def|!pack.is_retired(def.id)) {
+    let reach=|without:Option<LocationId>|{let mut reachable=vec![false;pack.locations.len()];reachable[pack.population.start.index()]=true;loop {let mut changed=false;for edge in pack.edges.iter().filter(|def|!pack.is_retired(def.id)) {
         if Some(edge.from)==without||Some(edge.to)==without {continue;}
-        let open=match edge.opens {Opens::Always=>true,Opens::Fallen(boss)=>reachable.contains(&pack.bosses[boss.index()].location),Opens::Reached(floor)=>reachable.iter().any(|location|floor_of(*location)==Some(floor))};
+        let open=match edge.opens {Opens::Always=>true,Opens::Fallen(boss)=>reachable[pack.bosses[boss.index()].location.index()],Opens::Reached(floor)=>pack.locations.iter().any(|location|reachable[location.id.index()]&&floor_of(location.id)==Some(floor))};
         if !open {continue;}
-        if reachable.contains(&edge.from){reachable.insert(edge.to);}
-        if reachable.contains(&edge.to){reachable.insert(edge.from);}}
-        if previous==reachable.len(){break reachable;}}};
+        if reachable[edge.from.index()]&&!reachable[edge.to.index()]{reachable[edge.to.index()]=true;changed=true;}
+        if reachable[edge.to.index()]&&!reachable[edge.from.index()]{reachable[edge.from.index()]=true;changed=true;}}
+        if !changed{break reachable;}}};
     let reachable=reach(None);
-    if reachable.len()!=pack.locations.iter().filter(|def|!pack.is_retired(def.id)).count() {return Err(fail("location graph is disconnected from the start"));}
+    if reachable.iter().filter(|reached|**reached).count()!=pack.locations.iter().filter(|def|!pack.is_retired(def.id)).count() {return Err(fail("location graph is disconnected from the start"));}
     for location in pack.locations.iter().filter(|def|!pack.is_retired(def.id)) {
         if location.level_min>location.level_max{return Err(fail("invalid location level band"));}
         if matches!(location.kind,LocationKind::Field|LocationKind::Labyrinth) && (location.encounter_table.is_none() || location.spawn_pool==0 || location.encounters_per_hour==0) {return Err(fail("dangerous locations need encounters and a finite spawn pool"));}
@@ -711,7 +711,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     for pair in labyrinth.windows(2) {
         // Each floor's labyrinth is its own climb.
         if floor_of(pair[0].id)!=floor_of(pair[1].id) {continue;}
-        if reach(Some(pair[0].id)).contains(&pair[1].id) {return Err(fail("labyrinth tiers must be reachable only through their preceding tier"));}
+        if reach(Some(pair[0].id))[pair[1].id.index()] {return Err(fail("labyrinth tiers must be reachable only through their preceding tier"));}
     }
     for table in pack.encounter_tables.iter().filter(|def|!pack.is_retired(def.id)) {if table.groups.is_empty() || table.groups.iter().any(|group|group.weight==0 || group.count==0 || group.count>4){return Err(fail("encounter groups require positive weights and 1..4 monsters"));}}
     for item in pack.items.iter().filter(|def|!pack.is_retired(def.id)) {match item.kind {
@@ -724,7 +724,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
         // The boss whose fall completes a floor has a room of its own. One that bars a way is met in the country or on a level, among whatever wanders there.
         let room=&pack.locations[boss.location.index()];
         let stands=if pack.bars(boss.id).is_some() {!room.safe} else {room.kind==LocationKind::Boss};
-        if boss.phases.is_empty() || !reachable.contains(&boss.location) || !stands {return Err(fail("boss needs phases and a reachable boss room, or if it bars a way a reachable place that is not safe"));}
+        if boss.phases.is_empty() || !reachable[boss.location.index()] || !stands {return Err(fail("boss needs phases and a reachable boss room, or if it bars a way a reachable place that is not safe"));}
         if boss.phases.windows(2).any(|w|w[0].below_hp<=w[1].below_hp) || boss.phases.iter().any(|phase|phase.hp==0){return Err(fail("boss phases require descending thresholds and positive bodies"));}}
     for goal in pack.goals.iter().filter(|def|!pack.is_retired(def.id)) {if goal.methods.is_empty(){return Err(fail("every goal needs at least one method"));}
         if goal.abandon_if.len()>256 || goal.abandon_if.iter().map(|condition|&condition.condition).collect::<BTreeSet<_>>().len()!=goal.abandon_if.len(){return Err(fail("goal abandonment conditions must be distinct and fit their index"));}for method in &goal.methods{if pack.methods[method.index()].goal!=goal.id{return Err(fail("goal method references a different goal"));}}}

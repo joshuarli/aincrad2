@@ -374,7 +374,7 @@ fn marked(path: &std::path::Path) -> bool {
 /// nobody's import and brings nothing.
 pub fn brought(tree: &std::path::Path, owns: fn(&str) -> bool) -> crate::Result<Vec<(String, String, String)>> {
     if !tree.join("pack.kdl").is_file() { return Ok(Vec::new()); }
-    let mut files: std::collections::BTreeMap<String, bool> = std::collections::BTreeMap::new();
+    let mut files: hashbrown::HashMap<String, bool> = hashbrown::HashMap::new();
     let mut out = Vec::new();
     for declared in a2_cardinal::declarations(tree)? {
         let imported = *files.entry(declared.path.clone()).or_insert_with(|| owns(&declared.path) && marked(&tree.join(&declared.path)));

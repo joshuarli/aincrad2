@@ -207,7 +207,7 @@ fn cost(view: &AgentView<'_>, act: &Act) -> u64 {
 /// or from something that might be consumed later in the turn.
 pub(super) fn purchases_fit<'a>(view: &AgentView<'_>, content: &Content, acts: impl IntoIterator<Item = &'a Act>) -> bool {
     if content.apothecary.pack_places == 0 { return true; }
-    let mut stacks = std::collections::BTreeMap::<(ItemKindId, Option<u8>), u32>::new();
+    let mut stacks = Vec::<((ItemKindId, Option<u8>), u32)>::new();
     let mut stocks = [0u32; 5];
     let mut added = 0u32;
     for act in acts {
@@ -222,7 +222,11 @@ pub(super) fn purchases_fit<'a>(view: &AgentView<'_>, content: &Content, acts: i
                     let grade = if kind == ItemKind::Consumable { Some(a2_content::making::PLAIN) }
                         else { content.fare.as_ref().filter(|_| matches!(kind, ItemKind::Food | ItemKind::Drink | ItemKind::Ingredient))
                             .map(|fare| a2_model::reckon::sold_grade(content, fare, view.me.location, *item)) };
-                    *stacks.entry((*item, grade)).or_default() += u32::from(*qty);
+                    let key = (*item, grade);
+                    match stacks.binary_search_by_key(&key, |(kind, _)| *kind) {
+                        Ok(index) => stacks[index].1 += u32::from(*qty),
+                        Err(index) => stacks.insert(index, (key, u32::from(*qty))),
+                    }
                 }
             },
             Act::BuyStock { stock, amount, .. } => stocks[stock.index()] += u32::from(*amount),

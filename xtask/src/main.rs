@@ -62,7 +62,7 @@ const DETERMINISTIC_CRATES: &[&str] = &[
 ];
 
 fn lint_floats() -> Result<(), String> {
-    let hits = lines_where(has_float_token)?;
+    let hits = lines_where(DETERMINISTIC_CRATES, has_float_token)?;
     if hits.is_empty() {
         println!("no floats in deterministic crates");
         Ok(())
@@ -74,15 +74,20 @@ fn lint_floats() -> Result<(), String> {
     }
 }
 
-/// Names whose use makes a result depend on the process that computed it. Nothing else
-/// checks for them, so this list is the whole of the ban.
-const BANNED_NAMES: &[&str] = &["HashMap", "HashSet", "Instant", "SystemTime", "thread_rng", "SmallRng"];
+/// Causal state cannot acquire hash iteration order through a new collection.
+const CAUSAL_CRATES: &[&str] = &[
+    "crates/base", "crates/content", "crates/protocol", "crates/model",
+    "crates/agent", "crates/sim", "crates/battle",
+];
+const BANNED_NAMES: &[&str] = &["Instant", "SystemTime", "thread_rng", "SmallRng"];
 const BANNED_PATHS: &[&str] = &["std::time", "thread::spawn"];
 
 fn lint_banned() -> Result<(), String> {
-    let hits = lines_where(has_banned_name)?;
+    let mut hits = lines_where(DETERMINISTIC_CRATES, has_banned_name)?;
+    hits.extend(lines_where(CAUSAL_CRATES, has_hash_collection)?);
+    hits.sort();
     if hits.is_empty() {
-        println!("no hash-ordered collections, wall clock, unkeyed randomness or free threads in deterministic crates");
+        println!("no hash collections in causal crates; no wall clock, unkeyed randomness or free threads in deterministic crates");
         Ok(())
     } else {
         Err(format!(
@@ -93,10 +98,17 @@ fn lint_banned() -> Result<(), String> {
 }
 
 fn has_banned_name(code: &str) -> bool {
+    BANNED_PATHS.iter().any(|path| code.contains(path)) || has_name(code, BANNED_NAMES)
+}
+
+fn has_hash_collection(code: &str) -> bool {
+    has_name(code, &["HashMap", "HashSet"])
+}
+
+fn has_name(code: &str, names: &[&str]) -> bool {
     let b = code.as_bytes();
     let ident = |c: u8| c.is_ascii_alphanumeric() || c == b'_';
-    BANNED_PATHS.iter().any(|path| code.contains(path))
-        || BANNED_NAMES.iter().any(|name| {
+    names.iter().any(|name| {
             code.match_indices(name).any(|(i, _)| {
                 let before = i == 0 || !ident(b[i - 1]);
                 let after = i + name.len() >= b.len() || !ident(b[i + name.len()]);
@@ -107,10 +119,10 @@ fn has_banned_name(code: &str) -> bool {
 
 /// Every line of the deterministic crates' sources whose code, comments aside, `banned`
 /// holds of, as `path:line: text`.
-fn lines_where(banned: fn(&str) -> bool) -> Result<Vec<String>, String> {
+fn lines_where(crates: &[&str], banned: fn(&str) -> bool) -> Result<Vec<String>, String> {
     let root = root();
     let mut hits = Vec::new();
-    for krate in DETERMINISTIC_CRATES {
+    for krate in crates {
         let mut stack = vec![root.join(krate).join("src")];
         while let Some(dir) = stack.pop() {
             for e in fs::read_dir(&dir).map_err(|e| e.to_string())? {
@@ -234,6 +246,21 @@ fn output(cmd: &mut Command) -> Result<String, String> {
 #[cfg(all(test, unix))]
 mod tests {
     use super::*;
+
+    #[test]
+    fn hash_collection_guard_is_separate_from_process_dependent_sources() {
+        for code in ["use hashbrown::HashMap;", "HashSet<PlayerId>"] {
+            assert!(has_hash_collection(code));
+            assert!(!has_banned_name(code));
+        }
+        for code in ["MyHashMap", "HashSetView"] {assert!(!has_hash_collection(code));}
+        for code in ["Instant::now()", "std::time::Duration", "thread_rng()"] {assert!(has_banned_name(code));}
+        for krate in ["crates/sim", "crates/model", "crates/agent", "crates/battle"] {assert!(CAUSAL_CRATES.contains(&krate));}
+        for krate in ["crates/analysis", "crates/battle-text"] {
+            assert!(DETERMINISTIC_CRATES.contains(&krate));
+            assert!(!CAUSAL_CRATES.contains(&krate));
+        }
+    }
 
     #[test]
     fn a_failed_pair_does_not_shift_the_following_seed_comparisons() {

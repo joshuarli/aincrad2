@@ -14,6 +14,7 @@
 //! not the tree's manifest lists them.
 
 use std::collections::{BTreeMap, BTreeSet};
+use hashbrown::{HashMap, HashSet};
 use std::fmt::Display;
 
 use crate::cards::{GoodKind, Ground, Inventory};
@@ -903,9 +904,9 @@ fn cast_member(at: At<'_>, card: &CastMember, pack: &Pack<'_>, report: &mut Repo
 
 /// The ids a part's cards carry: well formed, written once, and not those of things that exist.
 fn ids(parts: &[Part], have: &Inventory, report: &mut Report) {
-    let mut defined: BTreeMap<(Kind, String), &str> = BTreeMap::new();
-    let mut names: BTreeMap<(Kind, String), String> = BTreeMap::new();
-    let mut strange: BTreeSet<&str> = BTreeSet::new();
+    let mut defined: HashMap<(Kind, String), &str> = HashMap::new();
+    let mut names: HashMap<(Kind, String), String> = HashMap::new();
+    let mut strange: HashSet<&str> = HashSet::new();
     for part in parts {
         let floor = floor_of(&part.part);
         let asked: &[Kind] = match (part.part.as_str(), floor) {

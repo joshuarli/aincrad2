@@ -8,7 +8,7 @@
 //! after it: the narrator's sentence already names the technique, how the blow came out,
 //! what it took and what it left its target in.
 
-use std::collections::{BTreeMap, BTreeSet};
+use hashbrown::{HashMap, HashSet};
 use std::fmt::Write;
 
 use a2_battle::ids::*;
@@ -125,10 +125,10 @@ impl Links for Figures<'_> {
 /// The vitality each damage event took, as the summary of a fight counts it: a blow that
 /// asked for more than its target had left counts for what was left, and an announced
 /// change of vitality moves what is left.
-fn vitality_delivered(source: Source<'_>) -> BTreeMap<EventId, i32> {
+fn vitality_delivered(source: Source<'_>) -> HashMap<EventId, i32> {
     let vitality = source.pack.core.vitality;
-    let mut left: BTreeMap<ActorId, i32> = source.opening().state().actors.iter().map(|fighter| (fighter.id, fighter.gauges[vitality.index()].cur)).collect();
-    let mut delivered = BTreeMap::new();
+    let mut left: HashMap<ActorId, i32> = source.opening().state().actors.iter().map(|fighter| (fighter.id, fighter.gauges[vitality.index()].cur)).collect();
+    let mut delivered = HashMap::new();
     for event in &source.log.events {
         match event.kind {
             EventKind::DamageApplied { target, vitality: asked, .. } => {
@@ -148,7 +148,7 @@ fn vitality_delivered(source: Source<'_>) -> BTreeMap<EventId, i32> {
 /// sentences that no sentence tells, and how the fight's figures are spread.
 struct Accounts {
     between: Vec<Vec<Between>>,
-    delivered: BTreeMap<EventId, i32>,
+    delivered: HashMap<EventId, i32>,
     damage_values: Vec<i32>,
     healing_values: Vec<i32>,
 }
@@ -170,7 +170,7 @@ struct Between {
 fn accounts(reading: &Reading<'_>, narration: &Narration) -> Accounts {
     let source = reading.source;
     let delivered = vitality_delivered(source);
-    let mut told = BTreeSet::new();
+    let mut told = HashSet::new();
     let mut amounts: Vec<i32> = Vec::new();
     for sentence in &narration.sentences {
         let about: Vec<ActorId> = sentence.spans.iter().filter_map(|span| match span.mention { Mention::Damage { target, amount } => { amounts.push(amount); Some(target) }, _ => None }).collect();
@@ -231,7 +231,7 @@ mod damage_tier_tests {
     }
 }
 
-fn mechanic_notes(reading:&Reading<'_>,sentence:&Sentence,viewpoint:Viewpoint,seen:&mut BTreeSet<String>)->String {
+fn mechanic_notes(reading:&Reading<'_>,sentence:&Sentence,viewpoint:Viewpoint,seen:&mut HashSet<String>)->String {
     let source=reading.source;let mut out=String::new();
     for event in sentence.evidence.iter().filter_map(|id|source.log.get(*id)) {
         let note=match event.kind {
@@ -401,7 +401,7 @@ fn render_sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, 
     out.push_str("<label class=\"show-gauges\"><input type=\"checkbox\"> Also tell every change of breath, blood and nerve</label>");
     out.push_str("<ol class=\"steps\">");
     let mut last_tick: Option<u32> = None;
-    let mut noted=BTreeSet::new();
+    let mut noted=HashSet::new();
     for (index, sentence) in full.sentences.iter().enumerate() {
         let span = reading.beats[sentence.beat as usize].span;
         let tick = span.0;

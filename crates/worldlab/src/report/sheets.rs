@@ -8,6 +8,7 @@
 //! script needs to know nothing of either.
 use std::cell::{Cell,OnceCell,RefCell};
 use std::collections::{BTreeMap,BTreeSet,VecDeque};
+use hashbrown::HashSet;
 use std::fmt::{Display,Write};
 use std::ops::Range;
 use a2_analysis::{biography::BiographyIndex,history,scales};
@@ -73,20 +74,26 @@ impl Ref {
 /// Recorded fights reachable from chronicle events: boss attempts first, then kept
 /// encounters, each by its place in the run. Event IDs are durable references; their
 /// values need not be chronicle slots.
-pub(super) struct BattleIndex {by_event:BTreeMap<EventId,Vec<usize>>,targets:Vec<Ref>}
+pub(super) struct BattleIndex {by_event:Vec<(EventId,Vec<usize>)>,targets:Vec<Ref>}
 impl BattleIndex {
     pub(super) fn new(saved:&SavedRun)->Self {
-        let mut by_event=BTreeMap::<EventId,Vec<usize>>::new();
+        let mut indexed=Vec::new();
         let recorded=saved.world.fights.iter().map(|fight|(Ref::Fight(fight.id),&fight.events));
         let mut targets=Vec::new();
         for (index,(target,events)) in recorded.enumerate() {
             targets.push(target);
-            for event in events {by_event.entry(*event).or_default().push(index);}
+            for event in events {indexed.push((*event,index));}
+        }
+        indexed.sort_unstable();
+        let mut by_event:Vec<(EventId,Vec<usize>)>=Vec::new();
+        for (event,index) in indexed {
+            if let Some((_,indices))=by_event.last_mut().filter(|(last,_)|*last==event) {indices.push(index);} else {by_event.push((event,vec![index]));}
         }
         Self {by_event,targets}
     }
-    fn fights(&self,evidence:&[EventId])->BTreeSet<usize> {
-        evidence.iter().filter_map(|event|self.by_event.get(event)).flatten().copied().collect()
+    fn fights(&self,evidence:&[EventId])->Vec<usize> {
+        let mut fights:Vec<_>=evidence.iter().filter_map(|event|self.by_event.binary_search_by_key(event,|(id,_)|*id).ok().map(|at|&self.by_event[at].1)).flatten().copied().collect();
+        fights.sort_unstable();fights.dedup();fights
     }
 }
 
@@ -107,7 +114,7 @@ pub(super) struct Before {
 
 /// Entries by key: those asked for and not yet written, and those written.
 #[derive(Default)]
-struct Library {known:BTreeSet<String>,queued:VecDeque<Ref>,sheets:BTreeMap<String,Template>}
+struct Library {known:HashSet<String>,queued:VecDeque<Ref>,sheets:BTreeMap<String,Template>}
 
 /// One written entry as the page stores it: an inert template. `head` is its attributes
 /// and `body` its sheet. Two tabs whose entry for a key is the same in both store it once.
@@ -194,7 +201,7 @@ pub(super) struct Ctx<'a> {
     shared:bool,
     /// The people the page itself names: in its story, its panels and the head of its list
     /// of players. In a world too large for everyone to have a full sheet, these have one.
-    pub(super) featured:RefCell<BTreeSet<PlayerId>>,
+    pub(super) featured:RefCell<Vec<bool>>,
     /// Whether everyone has a full sheet: so in any world of at most `FULL_SHEETS` people.
     pub(super) all_full:bool,
     /// Set while the page writes the folded part of its list of players, whose names are not thereby featured.
@@ -222,7 +229,7 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {featured:RefCell::new(BTreeSet::new()),all_full:saved.world.players.len()<=FULL_SHEETS,folded:Cell::new(false),since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),nerve:OnceCell::new(),economy:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),places:OnceCell::new(),traffic:OnceCell::new()}
+        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,folded:Cell::new(false),since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),nerve:OnceCell::new(),economy:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),places:OnceCell::new(),traffic:OnceCell::new()}
     }
     /// The same history as one tab of a page: standing at `moment`, having reached no floor
     /// above `reached`, and `shared` when the page has other tabs.
@@ -254,7 +261,7 @@ impl<'a> Ctx<'a> {
     /// The key of something a drawing's mark opens; its entry joins the library as a mention's does.
     pub(super) fn key(&self,target:Ref)->String {
         let key=target.key();
-        if let Ref::Player(id)=target&&self.writing.get().is_none()&&!self.folded.get() {self.featured.borrow_mut().insert(id);}
+        if let Ref::Player(id)=target&&self.writing.get().is_none()&&!self.folded.get() {self.featured.borrow_mut()[id.index()]=true;}
         let mut library=self.library.borrow_mut();
         if library.known.insert(key.clone()) {library.queued.push_back(target);}
         key

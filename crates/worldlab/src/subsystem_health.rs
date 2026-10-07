@@ -29,9 +29,9 @@ fn flows(world:&World,kinds:&BTreeSet<ItemKindId>)->Result<Value> {
 }
 
 fn fish_ancestor(world:&World,lot:LotId,fish:&BTreeSet<ItemKindId>)->Result<Option<LotId>> {
-    let mut current=Some(lot);let mut seen=BTreeSet::new();
+    let mut current=Some(lot);let mut seen=Vec::new();
     while let Some(id)=current {
-        if !seen.insert(id) {return Err("cyclic lot ancestry in subsystem report".into());}
+        if seen.contains(&id) {return Err("cyclic lot ancestry in subsystem report".into());}seen.push(id);
         let lot=world.lots.get(id.index()).ok_or("missing lot in subsystem report")?;
         if fish.contains(&lot.kind) {return Ok(Some(id));}
         current=lot.of;
@@ -73,7 +73,7 @@ fn provenance(world:&World,fish:&BTreeSet<ItemKindId>,dishes:&BTreeSet<ItemKindI
 fn labor(world:&World,events:Option<&[TuningEvent]>)->Result<Value> {
     let Some(events)=events else {return Ok(json!({"available":false,"reason":"run has no passive tuning capture",
         "recoverable":"completed fishing hours and foraging minutes remain in the saved world"}));};
-    let mut closed=BTreeSet::new();let mut rows=Vec::new();
+    let mut closed=hashbrown::HashSet::new();let mut rows=Vec::new();
     for event in events {
         if let TuningEvent::Episode {player,episode,action,observed_from,end,end_reason,..}=event {
             if !closed.insert((*player,*episode)) {return Err("duplicate captured actor episode".into());}
@@ -247,6 +247,14 @@ mod tests {
         let mut content=a2_cardinal::compile(&directory).unwrap();
         content.population.count=2;content.population.cast=false;content.resolve_runtime().unwrap();
         World::new(&content,&a2_cardinal::battle::compile_battle(&directory).unwrap(),7)
+    }
+
+    #[test]
+    fn cyclic_lot_ancestry_is_rejected() {
+        let mut world=world();
+        let kind=world.content.dishes[0].item;
+        world.lots=vec![a2_sim::life::Lot {kind,grade:1,count:1,origin:EventId(0),of:Some(LotId(0))}];
+        assert_eq!(fish_ancestor(&world,LotId(0),&BTreeSet::new()).unwrap_err().to_string(),"cyclic lot ancestry in subsystem report");
     }
 
     #[test]

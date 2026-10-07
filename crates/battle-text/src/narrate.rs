@@ -4,7 +4,7 @@
 //! moment wins) and rotates among equals from a keyed stream of its own, so narrating
 //! a fight can never shift the fight, and narrating it twice gives the same words.
 
-use std::collections::BTreeMap;
+use hashbrown::HashMap;
 
 use a2_battle::ids::*;
 use a2_battle::pack::{EquipKind, GuardKind};
@@ -84,7 +84,7 @@ pub struct Narrator<'r, 'a> {
     recent_verbs: Vec<String>,
     /// The clause wordings used last, so that a list of clauses does not say each the same way.
     recent_clauses: Vec<(u32, u16)>,
-    said: BTreeMap<String, u8>,
+    said: HashMap<String, u8>,
     /// The beat being worded and the choices made for it so far.
     beat: u32,
     counter: u32,
@@ -206,7 +206,7 @@ const NUMBERS: [&str; 13] = ["no", "one", "two", "three", "four", "five", "six",
 
 impl<'r, 'a> Narrator<'r, 'a> {
     pub fn new(reading: &'r Reading<'a>, viewpoint: Viewpoint) -> Narrator<'r, 'a> {
-        Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), recent_clauses: Vec::new(), said: BTreeMap::new(), beat: 0, counter: 0, reached: None, missed: None, stated: Vec::new() }
+        Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), recent_clauses: Vec::new(), said: HashMap::new(), beat: 0, counter: 0, reached: None, missed: None, stated: Vec::new() }
     }
 
     /// Whether a technique has a name a telling owes it: anything that stands above a basic blow.

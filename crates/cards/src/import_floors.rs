@@ -7,6 +7,7 @@
 //! are a place to start: a floor is tuned with `battlelab sweep` before it is built.
 
 use std::collections::{BTreeMap, BTreeSet};
+use hashbrown::HashMap;
 use std::fmt::Write as _;
 
 use crate::cards::{ArmorCard, ArmorClass, ArmorSlot, BodyPlanCard, BossCard, Card, FloorCard, ItemCard, ItemKind, ItemUse, Kind, MonsterCard, MoveCard, MoveKind, PackPart, Protection, QuestCard, Rarity, Reach, VendorCard, VendorKind, WeaponCard, WeaponTypeCard, ZoneCard, ZoneKind};
@@ -82,7 +83,7 @@ pub(crate) struct Writer<'a, 'b> {
     /// Techniques and statuses already written by an earlier floor or creature.
     written: BTreeSet<String>,
     /// What kind of thing a creature is, where a card says: tags a fear may be of.
-    kinds: BTreeMap<&'a str, &'a [String]>,
+    kinds: HashMap<&'a str, &'a [String]>,
 }
 
 impl<'a> Writer<'a, '_> {

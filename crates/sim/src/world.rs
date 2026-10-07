@@ -446,8 +446,8 @@ impl World {
         self.players[id.index()].last_review_day=day;self.mark_day(id);self.review_wealth(id);self.apply_pending_drift(id);self.observe_facts(id);self.observe_own_skills(id);
         let p=&mut self.players[id.index()];p.wealth_history.rotate_left(1);p.wealth_history[6]=p.wallet;
         for belief in &mut p.beliefs {let decay=if Some(belief.key.kind)==self.content.runtime.fact(FactName::Deed) {self.content.deeds[belief.key.b as usize].decay_per_day} else {self.content.facts[belief.key.kind.index()].decay_per_day};belief.confidence=Permille::new(i32::from(belief.confidence.get())-i32::from(decay));}
-        let pinned:std::collections::BTreeSet<_>=p.mind.intention.iter().flat_map(|i|&i.assumptions).map(|a|FactKey::from(&a.fact)).collect();
-        p.beliefs.retain(|b|b.confidence.get()>=self.content.facts[b.key.kind.index()].floor||pinned.contains(&b.key)||self.content.facts[b.key.kind.index()].args.first()==Some(&a2_content::FactType::Player)&&p.relations.iter().any(|r|r.friend&&r.to.0==b.key.a));
+        let assumptions=p.mind.intention.as_ref().map(|i|&i.assumptions);
+        p.beliefs.retain(|b|b.confidence.get()>=self.content.facts[b.key.kind.index()].floor||assumptions.is_some_and(|assumptions|assumptions.iter().any(|a|FactKey::from(&a.fact)==b.key))||self.content.facts[b.key.kind.index()].args.first()==Some(&a2_content::FactType::Player)&&p.relations.iter().any(|r|r.friend&&r.to.0==b.key.a));
         let loyalty=self.content.runtime.trait_kind(TraitName::Loyalty).and_then(|id|p.traits.get(&id)).copied().unwrap_or(Permille::ZERO);
         for relation in &mut p.relations {if relation.last_contact>=day {continue;}relation.familiarity=Permille::new(i32::from(relation.familiarity.get())-i32::from(self.content.tuning.relationship_familiarity_decay));let trust_decay=i32::try_from(a2_base::fixed::mul_div(i64::from(self.content.tuning.relationship_trust_decay),1000-i64::from(loyalty.get()),1000)).expect("decay fits");let trust=i32::from(relation.trust.get());relation.trust=a2_base::Signed::new(trust-trust.signum()*trust.abs().min(trust_decay));let affinity=i32::from(relation.affinity.get());let decay=i32::from(self.content.tuning.relationship_affinity_decay);relation.affinity=a2_base::Signed::new(affinity-affinity.signum()*affinity.abs().min(decay));}
 
@@ -563,7 +563,8 @@ impl World {
         }
         let metrics=&self.misinformation_metrics;
         if u64::from(metrics.attributed_harms)+u64::from(metrics.unknown_episodes)>u64::from(metrics.injured_episodes) {return Err("misinformation counters disagree".into());}
-        let condition_ends:std::collections::BTreeSet<(PlayerId,ConditionId,SimTime)>=self.queue.values().filter_map(|event|match event {EventKind::ConditionEnd {player,condition,until}=>Some((*player,*condition,*until)),_=>None}).collect();
+        let mut condition_ends:Vec<(PlayerId,ConditionId,SimTime)>=self.queue.values().filter_map(|event|match event {EventKind::ConditionEnd {player,condition,until}=>Some((*player,*condition,*until)),_=>None}).collect();
+        condition_ends.sort_unstable();condition_ends.dedup();
         for (index,p) in self.players.iter().enumerate() {
             if p.id.index()!=index||p.name.index()>=self.content.names.len()||p.body.level==0||p.body.hp>p.body.hp_max||p.body.location.index()>=self.locations.len() {return Err("player body invariant violated".into());}
             if let Some(id)=p.mind.intention.receipt() {
@@ -574,7 +575,7 @@ impl World {
             if goals.iter().flatten().any(|(goal,id)|{
                 self.chronicle.get(id.index()).is_none_or(|event|event.id!=*id||event.actors!=vec![p.id]||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::GoalAdopted)||event.value!=i32::from(goal.0))
                     ||!p.mind.goals.iter().any(|active|active.kind==*goal)
-            })||goals.iter().flatten().map(|(goal,_)|*goal).collect::<Vec<_>>().len()!=goals.iter().flatten().map(|(goal,_)|*goal).collect::<std::collections::BTreeSet<_>>().len()
+            })||goals.iter().enumerate().any(|(slot,entry)|entry.is_some_and(|(goal,_)|goals[..slot].iter().flatten().any(|(previous,_)|*previous==goal)))
                 ||p.mind.goals.iter().any(|goal|!goals.iter().flatten().any(|(kind,_)|*kind==goal.kind)) {return Err("active goal event references violated".into());}
             if let Some(activity)=&p.activity {
                 if p.is_alive()&&activity.ends<self.time {return Err("living player activity is overdue".into());}

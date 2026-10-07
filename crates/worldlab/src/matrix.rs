@@ -55,10 +55,10 @@ fn validate(plan:&Plan)->Result<()> {
     if plan.floors==0 {return Err("matrix floors must be positive".into());}
     cap_time(plan.day_cap)?;
     if plan.seeds.is_empty() {return Err("matrix requires explicit nonempty seeds".into());}
-    let mut seeds=BTreeSet::new();
+    let mut seeds=hashbrown::HashSet::new();
     for seed in &plan.seeds {if !seeds.insert(seed) {return Err(format!("duplicate matrix seed {seed}").into());}}
     if plan.variants.is_empty() {return Err("matrix requires at least one variant".into());}
-    let mut names:BTreeSet<_>=["baseline","variants","matrix.json","matrix.json.tmp"].into_iter().collect();
+    let mut names:hashbrown::HashSet<_>=["baseline","variants","matrix.json","matrix.json.tmp"].into_iter().collect();
     for variant in &plan.variants {
         if variant.name.is_empty()||variant.name=="."||variant.name==".."||!variant.name.bytes().all(|byte|byte.is_ascii_alphanumeric()||byte==b'-'||byte==b'_'||byte==b'.') {return Err(format!("invalid matrix variant name {:?}; use ASCII letters, digits, '.', '-' and '_'",variant.name).into());}
         if !names.insert(variant.name.as_str()) {return Err(format!("duplicate or reserved matrix variant name {}",variant.name).into());}
@@ -68,7 +68,7 @@ fn validate(plan:&Plan)->Result<()> {
         }
         if variant.changes.len()>1 {return Err(format!("variant {} has multiple scalar changes; combine authored overlays for multiple knobs",variant.name).into());}
         if variant.changes.iter().any(|change|change.parameter.is_empty()) {return Err("matrix scalar parameter is empty".into());}
-        let mut overlays=BTreeSet::new();for overlay in &variant.overlays {if !overlays.insert(overlay) {return Err(format!("duplicate overlay in variant {}: {}",variant.name,overlay.display()).into());}}
+        let mut overlays=hashbrown::HashSet::new();for overlay in &variant.overlays {if !overlays.insert(overlay) {return Err(format!("duplicate overlay in variant {}: {}",variant.name,overlay.display()).into());}}
     }
     Ok(())
 }
@@ -172,8 +172,8 @@ fn finish(root:&Path,report:&mut Report)->Result<()> {
         fs::write(root.join(&name).join("health.json"),serde_json::to_vec_pretty(&health)?)?;
         report.candidates[index].status=if rows.len()==report.plan.seeds.len() {"complete"} else {"failed"}.into();
         if rows.len()!=report.plan.seeds.len() {report.candidates[index].reason=Some(format!("{} valid seeds of {} requested; failed jobs are excluded from measured outcomes",rows.len(),report.plan.seeds.len()));}
-        let variant_seeds:BTreeSet<_>=rows.iter().map(|row|row.seed).collect();let paired_baseline:Vec<_>=baseline.iter().filter(|row|variant_seeds.contains(&row.seed)).cloned().collect();
-        let baseline_seeds:BTreeSet<_>=paired_baseline.iter().map(|row|row.seed).collect();let paired_variant:Vec<_>=rows.iter().filter(|row|baseline_seeds.contains(&row.seed)).cloned().collect();
+        let variant_seeds:hashbrown::HashSet<_>=rows.iter().map(|row|row.seed).collect();let paired_baseline:Vec<_>=baseline.iter().filter(|row|variant_seeds.contains(&row.seed)).cloned().collect();
+        let baseline_seeds:hashbrown::HashSet<_>=paired_baseline.iter().map(|row|row.seed).collect();let paired_variant:Vec<_>=rows.iter().filter(|row|baseline_seeds.contains(&row.seed)).cloned().collect();
         report.candidates[index].paired_seeds=paired_variant.iter().map(|row|row.seed).collect();
         if !paired_baseline.is_empty()&&name!="baseline" {report.candidates[index].effects=experiments::paired(&paired_baseline,&paired_variant,false)?;}
         let clears:Vec<_>=(1..=3).map(|floor|if floor>report.plan.floors {"not-built".into()} else {rows.iter().filter(|row|row.metrics.values.contains_key(&format!("clear_day.floor{floor}"))).count().to_string()}).collect();

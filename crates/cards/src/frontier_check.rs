@@ -3,7 +3,8 @@
 //! pack itself, each part holding what was asked, and nothing of what is already
 //! imported left pointing at something a rewrite took away.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
+use hashbrown::HashMap;
 
 use a2_content::{Content, HarvestState, ItemKind, ItemRarity, LocationKind, Origin};
 
@@ -290,7 +291,7 @@ fn asked(check: &Check, parts: &[Part]) {
 /// written under an id that exists is a rewrite the request asked for; any other is new,
 /// and is nobody else's.
 fn ids(check: &Check, parts: &[Part]) {
-    let mut seen: BTreeMap<(&'static str, String), &str> = BTreeMap::new();
+    let mut seen: HashMap<(&'static str, String), &str> = HashMap::new();
     for part in parts {
         let Some((floor, _)) = part_of(&part.part) else { continue; };
         let before = check.before(floor);
@@ -637,7 +638,7 @@ fn climb(check: &Check, number: u8, floor: &Floor, before: &Before, bounds: &Bou
     let field_boss = floor.bosses.iter().find(|boss| boss.id != before.lord).map(|boss| boss.id.as_str());
     if !floor.levels.is_empty() && floor.levels.len() != bounds.levels { check.problems.borrow_mut().push(format!("{part}: the labyrinth has {} levels; the request asks for {}", floor.levels.len(), bounds.levels)); }
     let fresh: Vec<&str> = floor.monsters.iter().filter(|card| !before.monsters.iter().any(|known| known.id == card.id)).map(|card| card.id.as_str()).collect();
-    let mut stood: BTreeMap<&str, &str> = BTreeMap::new();
+    let mut stood: HashMap<&str, &str> = HashMap::new();
     for (at, level) in floor.levels.iter().enumerate() {
         let order = usize::from(level.order);
         let wrong = |what: String| check.problems.borrow_mut().push(format!("{part} / level {}: {what}", level.id));

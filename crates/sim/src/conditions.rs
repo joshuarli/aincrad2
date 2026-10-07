@@ -157,7 +157,8 @@ impl World {
         }
     }
 
-    pub(crate) fn validate_conditions(&self,p:&Player,ends:&std::collections::BTreeSet<(PlayerId,ConditionId,SimTime)>)->Result<(),String> {
+    // Scheduled ends arrive sorted by the full player, condition and expiry key.
+    pub(crate) fn validate_conditions(&self,p:&Player,ends:&[(PlayerId,ConditionId,SimTime)])->Result<(),String> {
         let slot_of=|held:&ActiveCondition|self.content.conditions[held.kind.index()].slot;
         if p.conditions.len()>MAX_CONDITIONS||p.conditions.iter().any(|held|held.kind.index()>=self.content.conditions.len()) {return Err("condition bound or identity violated".into());}
         if p.conditions.iter().any(|held|!(1..=5).contains(&held.grade)||(held.grade!=1&&!self.content.conditions[held.kind.index()].graded)) {return Err("condition grade violated".into());}
@@ -165,7 +166,7 @@ impl World {
             let clash=|other:&ActiveCondition|other.kind==held.kind||slot_of(held).is_some()&&slot_of(other)==slot_of(held);
             if p.conditions[..index].iter().any(clash) {return Err("two conditions share a slot or a kind".into());}
             // Each is held until an end that is still to come, and that end is scheduled.
-            if held.until<self.time||!ends.contains(&(p.id,held.kind,held.until)) {return Err("a held condition has no end scheduled".into());}
+            if held.until<self.time||ends.binary_search(&(p.id,held.kind,held.until)).is_err() {return Err("a held condition has no end scheduled".into());}
         }
         if p.conditions.iter().filter(|held|slot_of(held).is_none()).count()>MAX_UNSLOTTED_CONDITIONS {return Err("unslotted condition bound violated".into());}
         if p.habits.len()>MAX_HABITS||p.habits.windows(2).any(|pair|pair[0].kind>=pair[1].kind)||p.habits.iter().any(|known|known.kind.index()>=self.content.habits.len()||known.level>1000||known.last_use_day>self.time.day()) {return Err("habit bound, order or identity violated".into());}

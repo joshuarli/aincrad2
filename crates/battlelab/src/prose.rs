@@ -52,7 +52,7 @@ pub fn audit(source: Source<'_>, full: &Narration, summary: &Narration, hits: u3
     if summary.sentences.len() * 1000 > full.sentences.len() * SUMMARY_SHARE && summary.sentences.len() > 1 { return Err(format!("the summary has {} sentences against {} in full", summary.sentences.len(), full.sentences.len())); }
     if hits >= HITS_FOR_VARIETY {
         // A blow is worded by a verb in a common frame or by a sentence of its own; either is one way of telling it.
-        let wordings: std::collections::BTreeSet<(Option<&str>, u32, u16)> = full.sentences.iter().filter(|sentence| sentence.evidence.first().and_then(|id| source.log.get(*id)).is_some_and(|event| matches!(event.kind, EventKind::AttackResolved { degree, .. } if degree != Degree::Miss)))
+        let wordings: hashbrown::HashSet<(Option<&str>, u32, u16)> = full.sentences.iter().filter(|sentence| sentence.evidence.first().and_then(|id| source.log.get(*id)).is_some_and(|event| matches!(event.kind, EventKind::AttackResolved { degree, .. } if degree != Degree::Miss)))
             .map(|sentence| match sentence.verb.as_deref() { Some(verb) => (Some(verb), 0, 0), None => (None, sentence.phrase, sentence.variant) }).collect();
         if wordings.len() < DISTINCT_VERBS { return Err(format!("{hits} blows landed but only {} distinct wordings told them", wordings.len())); }
     }
@@ -204,8 +204,9 @@ pub fn quality(lab: &Lab, _: bool) -> SuiteResult {
     let (mut weighty, mut kept) = (0u64, 0u64);
     let mut worst_repeats = 0;
     // Every verb the pack can use for a blow, to see how many of them fights actually reach.
-    let vocabulary: std::collections::BTreeSet<&str> = text.verbs.iter().flat_map(|table| table.tiers.iter().flatten().chain(&table.finishers)).map(String::as_str).collect();
-    let mut used: std::collections::BTreeSet<&str> = std::collections::BTreeSet::new();
+    let mut vocabulary: Vec<&str> = text.verbs.iter().flat_map(|table| table.tiers.iter().flatten().chain(&table.finishers)).map(String::as_str).collect();
+    vocabulary.sort_unstable();vocabulary.dedup();
+    let mut used: hashbrown::HashSet<&str> = hashbrown::HashSet::new();
     let (mut runs, mut repeated_runs, mut summary_sentences) = (0u64, 0u64, 0u64);
     for name in crate::bounds::QUALITY_SCENARIOS {
         let scenario = lab.scenario(name).map_err(|error| error.to_string())?;
@@ -220,13 +221,13 @@ pub fn quality(lab: &Lab, _: bool) -> SuiteResult {
             for narration in [&full, &summary] {
                 if let Some(pair) = narration.sentences.windows(2).find(|pair| pair[0].text == pair[1].text) { return Err(format!("{name} seed {seed}: `{}` is said twice in a row in the {:?} tier", pair[0].text, narration.tier)); }
             }
-            let distinct: std::collections::BTreeSet<&str> = full.sentences.iter().map(|sentence| sentence.text.as_str()).collect();
+            let distinct: hashbrown::HashSet<&str> = full.sentences.iter().map(|sentence| sentence.text.as_str()).collect();
             let repeats = (full.sentences.len() - distinct.len()) * 1000 / full.sentences.len().max(1);
             if repeats >= crate::bounds::REPEATED_SHARE { return Err(format!("{name} seed {seed}: {repeats}‰ of the full tier's {} sentences repeat an earlier one", full.sentences.len())); }
             worst_repeats = worst_repeats.max(repeats);
             // Five words in a row that an earlier sentence of the same telling already used: the
             // reader hears the template. Names are part of the count; a fight has few of them.
-            let mut seen: std::collections::BTreeSet<[&str; 5]> = std::collections::BTreeSet::new();
+            let mut seen: hashbrown::HashSet<[&str; 5]> = hashbrown::HashSet::new();
             for sentence in &full.sentences {
                 let words: Vec<&str> = sentence.text.split_whitespace().collect();
                 let mut fresh = Vec::new();
@@ -239,7 +240,7 @@ pub fn quality(lab: &Lab, _: bool) -> SuiteResult {
                 for verb in &vocabulary { if !used.contains(verb) && sentence.text.contains(verb) { used.insert(verb); } }
             }
             summary_sentences += summary.sentences.len() as u64;
-            let heavy: std::collections::BTreeSet<a2_battle::EventId> = reading.beats.iter().filter(|beat| beat.significance >= text.beat_threshold).flat_map(|beat| beat.evidence.iter().copied()).collect();
+            let heavy: hashbrown::HashSet<a2_battle::EventId> = reading.beats.iter().filter(|beat| beat.significance >= text.beat_threshold).flat_map(|beat| beat.evidence.iter().copied()).collect();
             weighty += heavy.len() as u64;
             kept += heavy.iter().filter(|event| summary.covers(**event)).count() as u64;
         }
@@ -248,7 +249,7 @@ pub fn quality(lab: &Lab, _: bool) -> SuiteResult {
     if let Some(kind) = silent.iter().find(|kind| text.weight(**kind) >= text.line_threshold) { return Err(format!("`{}` occurred {} times and no full-tier sentence ever told it", EVENT_KEYS[*kind], coverage.occurred[*kind])); }
     let share = kept * 1000 / weighty.max(1);
     if share < crate::bounds::SUMMARY_COVERAGE { return Err(format!("summaries cover {share}‰ of the {weighty} events in beats at or above the beat threshold; {}‰ are required", crate::bounds::SUMMARY_COVERAGE)); }
-    if coverage.keys.len() < crate::bounds::BEAT_KINDS { return Err(format!("only {} distinct beat kinds appear across the corpus", coverage.keys.len())); }
+    if coverage.distinct_keys() < crate::bounds::BEAT_KINDS { return Err(format!("only {} distinct beat kinds appear across the corpus", coverage.distinct_keys())); }
     let echo = repeated_runs * 1000 / runs.max(1);
     if echo > crate::bounds::ECHOED_RUNS { return Err(format!("{echo}‰ of five-word runs in the full tier repeat an earlier sentence of the same fight; at most {}‰ allowed", crate::bounds::ECHOED_RUNS)); }
     if used.len() < crate::bounds::VERBS_USED { return Err(format!("only {} of the pack's {} verbs for a blow appear across the corpus; {} wanted", used.len(), vocabulary.len(), crate::bounds::VERBS_USED)); }
@@ -257,5 +258,5 @@ pub fn quality(lab: &Lab, _: bool) -> SuiteResult {
     let bookkeeping: Vec<&str> = silent.iter().map(|kind| EVENT_KEYS[*kind]).collect();
     let fired = coverage.fired.iter().filter(|count| **count > 0).count();
     Ok(format!("{} fights: every event kind that occurred is told except bookkeeping below the line threshold ({}); summaries cover {share}‰ of weighty events; {} beat kinds; {fired} of {} storylets fired; at most {worst_repeats}‰ repeated sentences in a fight; {echo}‰ of five-word runs echo an earlier sentence; {} of {} verbs used; summaries average {}.{} sentences",
-        coverage.fights, bookkeeping.join(", "), coverage.keys.len(), coverage.fired.len(), used.len(), vocabulary.len(), per_fight / 10, per_fight % 10))
+        coverage.fights, bookkeeping.join(", "), coverage.distinct_keys(), coverage.fired.len(), used.len(), vocabulary.len(), per_fight / 10, per_fight % 10))
 }

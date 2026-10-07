@@ -1,5 +1,6 @@
 //! Authored numbers, their compiled destinations, and evidence of native readers.
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
+use hashbrown::{HashMap,HashSet};
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
@@ -381,7 +382,7 @@ fn tokenize(text: &str, offset: usize) -> Vec<Token> {
 }
 
 #[derive(Default)]
-struct Types { fields: BTreeMap<String, BTreeMap<String, String>> }
+struct Types { fields: HashMap<String, HashMap<String, String>> }
 
 fn rust_files(root: &Path) -> Result<Vec<PathBuf>> {
     fn walk(root: &Path, out: &mut Vec<PathBuf>) -> Result<()> {
@@ -392,7 +393,7 @@ fn rust_files(root: &Path) -> Result<Vec<PathBuf>> {
 }
 
 fn production_rust_files(root: &Path) -> Result<Vec<PathBuf>> {
-    let files=rust_files(root)?;let mut excluded=BTreeSet::new();
+    let files=rust_files(root)?;let mut excluded=HashSet::new();
     for file in &files {
         let tokens=tokenize(&std::fs::read_to_string(file)?,0);
         for index in 0..tokens.len().saturating_sub(7) {
@@ -448,7 +449,7 @@ impl Types {
             let declared=index>0 && tokens[index-1].text=="struct" || macro_ranges.iter().any(|range|range.contains(&index));
             if !declared || !name.starts_with(|character:char|character.is_ascii_uppercase()) || tokens[index+1].text!="{" {continue;}
             let Some(end)=matching(tokens,index+1,"{","}") else {continue;};
-            let mut fields=BTreeMap::new();let mut at=index+2;
+            let mut fields=HashMap::new();let mut at=index+2;
             while at+1<end {
                 while at<end && tokens[at].text=="#" && tokens.get(at+1).is_some_and(|token|token.text=="[") {if let Some(close)=matching(tokens,at+1,"[","]") {at=close+1;} else {break;}}
                 if at+1>=end {break;}
@@ -460,7 +461,7 @@ impl Types {
                     match tokens[at].text.as_str() {"<"|"["|"("=>depth+=1,">"|"]"|")"=>depth-=1,"," if depth==0=>break,_=>{}}
                     at+=1;
                 }
-                let ty=tokens[start..at].iter().find(|token|token.text.starts_with(|character:char|character.is_ascii_uppercase()) && !matches!(token.text.as_str(),"Vec"|"Option"|"Box"|"BTreeMap"|"BTreeSet"|"SmallVec"|"Arc")).map(|token|token.text.clone()).unwrap_or_default();
+                let ty=tokens[start..at].iter().find(|token|token.text.starts_with(|character:char|character.is_ascii_uppercase()) && !matches!(token.text.as_str(),"Vec"|"Option"|"Box"|"BTreeMap"|"BTreeSet"|"HashMap"|"HashSet"|"SmallVec"|"Arc")).map(|token|token.text.clone()).unwrap_or_default();
                 fields.insert(field,ty);at+=1;
             }
             if !fields.is_empty() {self.fields.insert(name.clone(),fields);}
@@ -479,7 +480,7 @@ impl Types {
         destination
     }
 
-    fn expression_type(&self, tokens: &[Token], at: usize, aliases: &BTreeMap<String,String>, functions: &BTreeMap<String,String>) -> Option<String> {
+    fn expression_type(&self, tokens: &[Token], at: usize, aliases: &HashMap<String,String>, functions: &HashMap<String,String>) -> Option<String> {
         let mut owner=aliases.get(&tokens.get(at)?.text).cloned().or_else(||functions.get(&tokens[at].text).cloned())?;
         let mut position=at+1;
         if tokens.get(position).is_some_and(|token|token.text=="(") {position=matching(tokens,position,"(",")")?+1;}
@@ -522,7 +523,7 @@ impl Types {
     }
 
     fn read_sites(&self, repository: &Path) -> Result<Vec<ReadSite>> {
-        let mut sources=Vec::new();let mut functions=BTreeMap::new();
+        let mut sources=Vec::new();let mut functions=HashMap::new();
         for relative in ["crates/sim/src","crates/content/src","crates/base/src"] {
             for path in production_rust_files(&repository.join(relative))? {
                 let text=std::fs::read_to_string(&path)?;
@@ -538,7 +539,7 @@ impl Types {
                 sources.push((path.strip_prefix(repository).unwrap_or(&path).to_string_lossy().replace('\\',"/"),text,tokens));
             }
         }
-        let mut unique=BTreeMap::<String,Vec<String>>::new();
+        let mut unique=HashMap::<String,Vec<String>>::new();
         for (owner,fields) in &self.fields {for field in fields.keys() {unique.entry(field.clone()).or_default().push(owner.clone());}}
         let mut out=BTreeSet::new();
         for (path,text,tokens) in sources {
@@ -548,7 +549,7 @@ impl Types {
                 let mut body=index+2;while body<tokens.len() && tokens[body].text!="{" && tokens[body].text!=";" {body+=1;}
                 if body>=tokens.len() || tokens[body].text!="{" {continue;}
                 let Some(end)=matching(&tokens,body,"{","}") else {continue;};
-                let mut aliases=BTreeMap::new();
+                let mut aliases=HashMap::new();
                 // Only a direct method of a known, enclosing implementation supplies self.
                 if let Some(owner)=self.impl_owner(&tokens,index) {aliases.insert("self".into(),owner);}
                 for at in index+2..body.saturating_sub(1) {
@@ -558,8 +559,8 @@ impl Types {
                     }
                 }
                 // A name used for different content types is not evidence of one owner.
-                let mut conflicted=BTreeSet::new();
-                let mut dependencies=BTreeMap::new();
+                let mut conflicted=HashSet::new();
+                let mut dependencies=HashMap::new();
                 // Resolve chains of local aliases and borrowed collection elements.
                 for _ in 0..4 {
                     let previous=aliases.len();
@@ -620,6 +621,14 @@ mod tests {
     use super::*;
     fn repository() -> PathBuf {Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap()}
     fn scratch(name: &str) -> PathBuf {std::env::temp_dir().join(format!("a2-catalogue-{name}-{}",std::process::id()))}
+
+    #[test]
+    fn hash_collections_do_not_hide_the_domain_type_of_a_field() {
+        let mut types=Types::default();
+        types.add_definitions(&tokenize("struct Content { fields: HashMap<usize, Field>, kinds: HashSet<Kind>, }",0));
+        assert_eq!(types.fields["Content"]["fields"],"Field");
+        assert_eq!(types.fields["Content"]["kinds"],"Kind");
+    }
 
     #[test]
     #[ignore = "compiles every authored scalar perturbation; retained evidence job"]

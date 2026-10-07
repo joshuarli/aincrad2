@@ -200,7 +200,7 @@ fn actor_minutes(spans:&[(PlayerId,u32,u32)])->u64 {
 
 fn episode_costs(content:&Content,events:Option<&[TuningEvent]>,from:u32,to:u32)->(Value,Value) {
     let Some(events)=events else {return (json!({"available":false,"reason":"run has no typed episode observation"}),json!({"available":false,"reason":"run has no typed episode observation"}));};
-    let mut recovery=BTreeMap::<&str,Vec<(PlayerId,u32,u32)>>::new();let mut combat=Vec::new();let mut seen=BTreeSet::new();
+    let mut recovery=BTreeMap::<&str,Vec<(PlayerId,u32,u32)>>::new();let mut combat=Vec::new();let mut seen=hashbrown::HashSet::new();
     let mut combat_ticks=0u64;let mut encounters=0usize;
     for event in events {
         match event {

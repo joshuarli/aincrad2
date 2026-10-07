@@ -25,14 +25,16 @@ pub(super) const PER_KIND:usize=2;
 const STORY_LINES:usize=12;
 
 /// The notable works of one history, by the event each is told at.
-pub(super) struct WorkIndex {works:Vec<Work>,by_event:BTreeMap<EventId,usize>}
+pub(super) struct WorkIndex {works:Vec<Work>,by_event:Vec<(EventId,usize)>}
 impl WorkIndex {
     pub(super) fn new(saved:&SavedRun)->Self {
         let works=works::notable(&saved.world,&saved.content);
-        let by_event=works.iter().enumerate().map(|(index,work)|(work.event,index)).collect();
+        let mut by_event:Vec<_>=works.iter().enumerate().map(|(index,work)|(work.event,index)).collect();
+        // More than one notable work can refer to an event; the last one owns its sheet.
+        by_event.sort_unstable();by_event.reverse();by_event.dedup_by_key(|(event,_)|*event);by_event.reverse();
         Self {works,by_event}
     }
-    fn of(&self,event:EventId)->Option<&Work> {self.by_event.get(&event).map(|index|&self.works[*index])}
+    fn of(&self,event:EventId)->Option<&Work> {self.by_event.binary_search_by_key(&event,|(id,_)|*id).ok().map(|at|&self.works[self.by_event[at].1])}
 }
 
 fn day_and_hour(time:SimTime)->String {format!("Day {}, {:02}:{:02}",time.day(),time.minute_of_day()/60,time.minute_of_day()%60)}

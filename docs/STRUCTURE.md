@@ -119,7 +119,7 @@ sources ever name a kind of controller.
 
 | Rule | Why |
 |---|---|
-| `base`, `content`, `protocol`, `model`, `agent`, `sim`, `analysis`, `battle`, `battle-text` contain no floats (`make lint-floats` token ban) and none of `HashMap`, `HashSet`, `Instant`, `SystemTime`, `std::time`, `thread_rng`, `SmallRng` or `thread::spawn` (`make lint-banned` token ban); overflow checks are on in every profile | determinism (AGENTS.md invariant 1) |
+| `base`, `content`, `protocol`, `model`, `agent`, `sim`, `analysis`, `battle`, `battle-text` contain no floats (`make lint-floats`) or wall clock, unkeyed randomness or free threads (`make lint-banned`); causal crates (`base`, `content`, `protocol`, `model`, `agent`, `sim`, `battle`) also ban `HashMap`/`HashSet`. Read-side lookup indexes may use `hashbrown`, with explicitly ordered output. Overflow checks remain on in every profile | determinism (AGENTS.md invariant 1) |
 | `model` and `agent` join both determinism lints; production dependency edges from `agent` cannot reach `sim`, and `model` cannot reach either `agent` or `sim` | decision code reads only model views; `battlelab check` enforces the crate boundary |
 | Normal `sim` may depend only on `base`, `content`, `model`, `agent`, `protocol`, `battle`, `serde`, `postcard`, `blake3`; the default-off `allocation-audit` feature adds the isolated counter crate; additions need a `DECISIONS.md` entry | every dependency is a determinism risk |
 | `base`, `content`, `protocol`, `model`, and `agent` have no production dependency path to `sim` | the contract and foundation crates stay light and stable |

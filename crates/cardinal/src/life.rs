@@ -382,7 +382,7 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     // A week under one roof is no one event, so there is none for a memory of it to point at.
     if pack.household.warm.iter().chain(pack.household.grates.iter().map(|grate|&grate.rule)).any(|rule|pack.rel_rules[rule.index()].memory) {return Err(Error::new("content: the relationship rules a household block names say memory #false"));}
     if !pack.recipes.is_empty() && pack.crafting.grade_step==0 {return Err(Error::new("content: a pack with recipes needs a crafting block"));}
-    macro_rules! held {($($field:ident),*)=>{($(pack.$field.iter().map(|def|def.item).collect::<BTreeSet<ItemKindId>>(),)*)};}
+    macro_rules! held {($($field:ident),*)=>{($({let mut items:Vec<ItemKindId>=pack.$field.iter().map(|def|def.item).collect();items.sort_unstable();items.dedup();items},)*)};}
     let (materials,keys,ingredients,fish,dishes,drinks,books)=held!(materials,keys,ingredients,fish,dishes,drinks,books);
     let item=|id:ItemKindId|&pack.items[id.index()];
     let called=|id:ItemKindId|item(id).name.as_str();
@@ -405,16 +405,16 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
                 let water=pack.waters.iter().find(|def|def.name==name).expect("compiled water");
                 if let Some(named)=water.named_fish && !pack.fish.iter().any(|def|def.item==named && def.named) {return refuse(format!("its named-fish {} is not a fish that is named",called(named)));}
                 for line in &water.catches {
-                    if !fish.contains(&line.fish) {return refuse(format!("it catches {}, which is not a fish",called(line.fish)));}
+                    if fish.binary_search(&line.fish).is_err() {return refuse(format!("it catches {}, which is not a fish",called(line.fish)));}
                     if let Some(bait)=line.bait && !pack.ingredients.iter().any(|def|def.item==bait && def.group==FoodGroup::Bait) {return refuse(format!("{} is not an ingredient of the bait group",called(bait)));}
                 }
                 if water.catches.iter().map(|line|u32::from(line.weight)).sum::<u32>()!=1000 {return refuse("its catch weights add to 1000".into());}
             }
             "recipe"=>{
                 let recipe=pack.recipes.iter().find(|def|def.name==name).expect("compiled recipe");
-                if let Some((key,_))=recipe.keys.iter().find(|(key,_)|!keys.contains(key)) {return refuse(format!("it asks for the key {}, which is not a key",called(*key)));}
+                if let Some((key,_))=recipe.keys.iter().find(|(key,_)|keys.binary_search(key).is_err()) {return refuse(format!("it asks for the key {}, which is not a key",called(*key)));}
                 if let Made::Tempering {plus,..}=recipe.makes && pack.recipes.iter().any(|other|other.id!=recipe.id && matches!(other.makes,Made::Tempering {plus:same,..} if same==plus)) {return refuse(format!("another recipe tempers to +{plus} as well"));}
-                if let Some(asked)=recipe.ingredients.iter().find_map(|(need,_)|match need {IngredientNeed::Item(asked) if !ingredients.contains(asked) && !fish.contains(asked) && !keys.contains(asked)=>Some(*asked),_=>None}) {return refuse(format!("its ingredient {} is not an ingredient, a fish or a key",called(asked)));}
+                if let Some(asked)=recipe.ingredients.iter().find_map(|(need,_)|match need {IngredientNeed::Item(asked) if ingredients.binary_search(asked).is_err() && fish.binary_search(asked).is_err() && keys.binary_search(asked).is_err()=>Some(*asked),_=>None}) {return refuse(format!("its ingredient {} is not an ingredient, a fish or a key",called(asked)));}
                 // A book is what says a recipe is in it; a recipe that names its book has to agree.
                 if let Some(book)=text(&source.node,"in-book") && !pack.books.iter().any(|def|called(def.item)==book && def.teaches.contains(&recipe.id)) {return refuse(format!("it is in-book {book}, which is not a book that teaches it"));}
             }
@@ -422,35 +422,35 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
                 let tool=pack.tools.iter().find(|def|called(def.item)==name).expect("compiled tool");
                 if (tool.kind==ToolKind::Light)!=(tool.burn_minutes>0)||tool.kind!=ToolKind::Light&&tool.fuel.is_some() {return refuse("only lights have positive burn minutes or fuel".into());}
                 if tool.fuel.is_some_and(|fuel|fuel==tool.item) {return refuse("a reusable lamp cannot burn itself as fuel".into());}
-                if let Some(opened)=tool.opens.iter().find(|opened|!fish.contains(opened)) {return refuse(format!("it opens {}, which is not a fish",called(*opened)));}
+                if let Some(opened)=tool.opens.iter().find(|opened|fish.binary_search(opened).is_err()) {return refuse(format!("it opens {}, which is not a fish",called(*opened)));}
             }
             "chest"=>{
                 let chest=pack.chests.iter().find(|def|def.name==name).expect("compiled chest");
-                if let Some(book)=chest.book && !books.contains(&book) {return refuse(format!("its book {} is not a book",called(book)));}
-                if let Some(key)=chest.key && !keys.contains(&key) {return refuse(format!("its key {} is not a key",called(key)));}
+                if let Some(book)=chest.book && books.binary_search(&book).is_err() {return refuse(format!("its book {} is not a book",called(book)));}
+                if let Some(key)=chest.key && keys.binary_search(&key).is_err() {return refuse(format!("its key {} is not a key",called(key)));}
                 if let Some(gear)=chest.gear && !matches!(item(gear).kind,ItemKind::Weapon|ItemKind::Armor) {return refuse(format!("its gear {} is not a weapon or armor",called(gear)));}
             }
             "town"=>{
                 let town=pack.towns.iter().find(|def|pack.locations[def.location.index()].name==name).expect("compiled town");
-                if !dishes.contains(&town.house_dish) {return refuse(format!("its house-dish {} is not a dish",called(town.house_dish)));}
-                if !drinks.contains(&town.house_drink) {return refuse(format!("its house-drink {} is not a drink",called(town.house_drink)));}
-                if let Some(staple)=town.grocer_lacks.iter().find(|staple|!ingredients.contains(staple)) {return refuse(format!("its grocer lacks {}, which is not an ingredient",called(*staple)));}
+                if dishes.binary_search(&town.house_dish).is_err() {return refuse(format!("its house-dish {} is not a dish",called(town.house_dish)));}
+                if drinks.binary_search(&town.house_drink).is_err() {return refuse(format!("its house-drink {} is not a drink",called(town.house_drink)));}
+                if let Some(staple)=town.grocer_lacks.iter().find(|staple|ingredients.binary_search(staple).is_err()) {return refuse(format!("its grocer lacks {}, which is not an ingredient",called(*staple)));}
             }
             "floor-life"=>{
                 let life=pack.floor_lives.iter().find(|def|def.floor.to_string()==name).expect("compiled floor-life");
                 if life.weather.iter().map(|(_,weight)|u32::from(*weight)).sum::<u32>()!=1000 {return refuse("its weather weights add to 1000".into());}
-                if let Some(key)=life.tempering_keys.iter().find(|key|!keys.contains(key)) {return refuse(format!("its tempering-key {} is not a key",called(*key)));}
+                if let Some(key)=life.tempering_keys.iter().find(|key|keys.binary_search(key).is_err()) {return refuse(format!("its tempering-key {} is not a key",called(*key)));}
             }
             "feast-day"=>{
                 let served=pack.feast_days.iter().find(|def|def.name==name).expect("compiled feast-day").served;
-                if !dishes.contains(&served) && !drinks.contains(&served) {return refuse(format!("it serves {}, which is not a dish or a drink",called(served)));}
+                if dishes.binary_search(&served).is_err() && drinks.binary_search(&served).is_err() {return refuse(format!("it serves {}, which is not a dish or a drink",called(served)));}
             }
             "errand"=>{
                 let errand=pack.errands.iter().find(|def|def.name==name).expect("compiled errand");
-                if let Some((asked,_))=errand.needs.iter().find(|(asked,_)|!materials.contains(asked) && !ingredients.contains(asked) && !fish.contains(asked) && !keys.contains(asked)) {return refuse(format!("it needs {}, which is not a material, an ingredient, a fish or a key",called(*asked)));}
-                if let Some(book)=errand.reward_book && !books.contains(&book) {return refuse(format!("its reward-book {} is not a book",called(book)));}
-                if let Some(given)=errand.reward_ingredient && !ingredients.contains(&given) && !fish.contains(&given) {return refuse(format!("its reward-ingredient {} is not an ingredient",called(given)));}
-                if let Some(key)=errand.reward_key && !keys.contains(&key) {return refuse(format!("its reward-key {} is not a key",called(key)));}
+                if let Some((asked,_))=errand.needs.iter().find(|(asked,_)|materials.binary_search(asked).is_err() && ingredients.binary_search(asked).is_err() && fish.binary_search(asked).is_err() && keys.binary_search(asked).is_err()) {return refuse(format!("it needs {}, which is not a material, an ingredient, a fish or a key",called(*asked)));}
+                if let Some(book)=errand.reward_book && books.binary_search(&book).is_err() {return refuse(format!("its reward-book {} is not a book",called(book)));}
+                if let Some(given)=errand.reward_ingredient && ingredients.binary_search(&given).is_err() && fish.binary_search(&given).is_err() {return refuse(format!("its reward-ingredient {} is not an ingredient",called(given)));}
+                if let Some(key)=errand.reward_key && keys.binary_search(&key).is_err() {return refuse(format!("its reward-key {} is not a key",called(key)));}
             }
             _=>{}
         }

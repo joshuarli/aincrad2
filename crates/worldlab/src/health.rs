@@ -151,7 +151,7 @@ pub(super) fn assemble(root:&Path)->Result<Report> {
             paths.sort_by_key(|path|path.0);if paths.is_empty() {return Err("health requires a saved run or batch with seed directories".into());}paths
         };
     let requested_known=root.join("meta.json").exists()||root.join("metrics.json").exists()||root.join("requested-seeds.json").exists();
-    let mut seeds=Vec::new();let mut seen=BTreeSet::new();
+    let mut seeds=Vec::new();let mut seen=hashbrown::HashSet::new();
     for (seed,path,invariant) in paths {
         if let Some(seed)=seed {if !seen.insert(seed) {return Err(format!("duplicate batch seed {seed}").into());}}
         let job:Option<Value>=if path.join("job.json").exists() {Some(serde_json::from_slice(&fs::read(path.join("job.json"))?)?)} else {None};

@@ -290,6 +290,9 @@ fn fight_chips_use_explicit_event_ids_and_deduplicate_each_fight() {
     assert_eq!(ctx.fights(&[EventId(901),EventId(903)],&mut BTreeSet::new()).matches("class=\"chip\"").count(),2,"a boss attempt and a kept encounter are separate fights");
     assert!(ctx.fights(&[EventId(903)],&mut BTreeSet::new()).contains("data-ref=\"e1\""));
     assert!(ctx.fights(&[EventId(0)],&mut BTreeSet::new()).is_empty());
+    assert!(ctx.fights(&[EventId(u32::MAX)],&mut BTreeSet::new()).is_empty());
+    let chips=ctx.fights(&[EventId(903),EventId(902),EventId(901),EventId(903)],&mut BTreeSet::new());
+    assert!(chips.find("data-ref=\"e0\"").unwrap()<chips.find("data-ref=\"e1\"").unwrap(),"fight chips follow recorded fight order regardless of evidence order");
     let mut shown=BTreeSet::new();
     assert!(!ctx.fights(&[EventId(902)],&mut shown).is_empty());
     assert!(ctx.fights(&[EventId(901)],&mut shown).is_empty(),"a fight already shown is not repeated");

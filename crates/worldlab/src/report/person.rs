@@ -53,7 +53,7 @@ impl Ctx<'_> {
         let life_line=self.life_line(&self.saved.world.players[id.index()]);
         // In a very large world someone the page does not itself name has the brief sheet: who
         // they are in a line, their figures, their lifeline and their story.
-        let brief=!self.all_full&&!self.featured.borrow().contains(&id);
+        let brief=!self.all_full&&!self.featured.borrow()[id.index()];
         let column=|column:Column,open:&str,close:&str|{
             let mut parts:String=SECTIONS.iter().filter(|section|section.column==column&&(!brief||BRIEF.contains(&section.title))).map(|section|(section.render)(self,id,section.title)).collect();
             if brief&&column==Column::Main {parts.push_str("<p class=\"note\">A brief sheet. In a world this large the page keeps the full sheet for the people its own story, panels and standings name.</p>");}

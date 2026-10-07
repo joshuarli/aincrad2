@@ -6,7 +6,7 @@
 //! are written by `import_goods`. The cast is not imported: its files are kept by hand.
 //! What the import changes on the way, and what it leaves out, it says in its notes.
 
-use std::collections::BTreeMap;
+use hashbrown::HashMap;
 use std::fmt::Write as _;
 use std::path::Path;
 
@@ -205,7 +205,7 @@ fn unwritten(card: &Trait, life: &Life<'_>) -> Option<String> {
 }
 
 /// The traits of the pack that are not written, each with why.
-fn unwritten_traits<'a>(life: &Life<'a>) -> BTreeMap<&'a str, String> {
+fn unwritten_traits<'a>(life: &Life<'a>) -> HashMap<&'a str, String> {
     life.cards().filter_map(|card| match card { Card::Trait(card) => unwritten(card, life).map(|why| (card.id.as_str(), why)), _ => None }).collect()
 }
 
@@ -222,7 +222,7 @@ fn traits(life: &Life<'_>, notes: &mut Vec<String>) -> String {
     out
 }
 
-fn trait_card(card: &Trait, life: &Life<'_>, left: &BTreeMap<&str, String>, notes: &mut Vec<String>, out: &mut String) {
+fn trait_card(card: &Trait, life: &Life<'_>, left: &HashMap<&str, String>, notes: &mut Vec<String>, out: &mut String) {
     let name = trait_name(&card.id);
     let owner = format!("trait {}", card.id);
     if name != card.id { notes.push(format!("{owner}: written as {name}, the name the game knows this axis by")); }
@@ -269,7 +269,7 @@ fn backgrounds(life: &Life<'_>, notes: &mut Vec<String>) -> String {
     out
 }
 
-fn background(card: &Background, left: &BTreeMap<&str, String>, notes: &mut Vec<String>, out: &mut String) {
+fn background(card: &Background, left: &HashMap<&str, String>, notes: &mut Vec<String>, out: &mut String) {
     if !out.is_empty() { out.push('\n'); }
     let _ = writeln!(out, "background {:?} {{\n    title {:?}\n    ages {} {}\n    cost {}", card.id, card.name, card.age_min, card.age_max, card.cost);
     for grant in &card.grants {
@@ -289,7 +289,7 @@ fn pastimes(life: &Life<'_>, notes: &mut Vec<String>) -> String {
     out
 }
 
-fn pastime(card: &Pastime, life: &Life<'_>, left: &BTreeMap<&str, String>, notes: &mut Vec<String>, out: &mut String) {
+fn pastime(card: &Pastime, life: &Life<'_>, left: &HashMap<&str, String>, notes: &mut Vec<String>, out: &mut String) {
     if !out.is_empty() { out.push('\n'); }
     let owner = format!("pastime {}", card.id);
     let mut leave = |out: &mut String, what: String| { let _ = writeln!(out, "    // {what}"); notes.push(format!("{owner}: {what}")); };
