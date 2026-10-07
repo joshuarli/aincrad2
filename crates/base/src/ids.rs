@@ -89,6 +89,7 @@ define_id!(NerveEntryId(u16));
 
 // ── runtime IDs (u32, monotonic, never reused) ────────────────────────────────
 define_id!(PlayerId(u32));
+define_id!(PostingId(u32));
 define_id!(ItemId(u32));
 define_id!(GroupId(u32));
 define_id!(PartyId(u32));

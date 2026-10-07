@@ -190,7 +190,7 @@ pub struct PropagationRecord { pub time:SimTime, pub learner:PlayerId, pub key:F
 pub enum Combatant { Monster(MonsterId), Boss(BossId) }
 /// The cause stored on a death receipt, including the four noncombat ways a person can die.
 #[derive(Clone,Copy,PartialEq,Eq,Debug)]
-pub enum DeathCause { Combatant(Combatant), Trap, Bleeding, Infection, #[allow(dead_code)] Unknown }
+pub enum DeathCause { Combatant(Combatant), Trap, Bleeding, Infection, #[allow(dead_code)] Unknown, Player(PlayerId) }
 
 
 /// A belief a traced decision rested on, as it was held when the decision was made:

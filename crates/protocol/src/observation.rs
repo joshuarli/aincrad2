@@ -228,6 +228,7 @@ contract! {
     pub struct NerveStatus {pub poor_sleep_until:Option<u32>,pub no_rest_until:Option<SimTime>,pub unfed_until:Option<u32>,pub asked_turnback:bool,pub level:u8,pub highest:u8,pub armed:u8,pub breaks:[u16;5],pub holds:[u16;5],pub marks:Vec<SheetTrait>,pub light_until:Option<SimTime>,pub confided_day:Option<u32>,pub collapse_until:Option<u32>,pub wandering_until:Option<u32>}
 
     pub struct SelfStatus {
+        pub mark:crate::Mark,
         pub fame_rung:FameRung,
         pub registry:Option<RegistryStatus>,
         pub group:Option<crate::GroupStatus>,
@@ -413,6 +414,7 @@ contract! {
     }
 
     pub struct PerceivedPlayer {
+        pub mark:crate::Mark,
         pub group:Option<a2_base::ids::GroupId>,
         #[serde(default)]
         pub nerve_band:u8,
@@ -512,6 +514,7 @@ contract! {
     }
 
     pub struct LocalPerception {
+        pub crime:crate::CrimeBoard,
         pub location: LocationId,
         pub inn: Option<InnQuote>,
         pub players: Vec<PerceivedPlayer>,

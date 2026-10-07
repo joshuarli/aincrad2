@@ -228,7 +228,7 @@ impl World {
     /// Whether the day's fade passes this person by: they mourn, or want something they depend on.
     pub(crate) fn stress_held(&self,id:PlayerId)->bool {
         let (player,today)=(&self.players[id.index()],self.time.day());
-        today<player.nerve.leisure.mourning_until||player.habits.iter().any(|known|{
+        self.violence_holds_stress(id)||today<player.nerve.leisure.mourning_until||player.habits.iter().any(|known|{
             let habit=&self.content.habits[known.kind.index()];
             let dry=today.saturating_sub(known.last_use_day);
             known.level.saturating_sub(habit.fade_per_day)>=habit.dependence_at&&dry>=2&&dry<u32::from(habit.dry_days_to_clear)

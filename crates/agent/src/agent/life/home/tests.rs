@@ -99,7 +99,7 @@ fn the_door_taken_is_the_cheapest_the_purse_covers_that_suits_who_the_person_is(
     assert_eq!(acts(&smith,&content),[vec![Act::Rent {dwelling:DORMITORY}]]);
     // With a friend standing by who has nowhere, a house is reckoned as shared from its second week.
     befriend(&mut smith,FRIEND,300);
-    smith.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player:FRIEND,level:1,weapon:None,missing_parts:Vec::new(),party:None,raid:None});
+    smith.here.players.push(PerceivedPlayer {mark:Default::default(), asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player:FRIEND,level:1,weapon:None,missing_parts:Vec::new(),party:None,raid:None});
     smith.me.col=1_200;
     assert_eq!(acts(&smith,&content),[vec![Act::Rent {dwelling:FORGE}]]);
     smith.me.col=1_199;
@@ -295,7 +295,7 @@ fn a_friend_is_asked_into_a_place_held_by_invitation_when_a_week_begins() {
     let mut actor=at_home(&content,FORGE,5_000);
     actor.me.skills.push(SkillStatus {slot:1,skill:SkillId(1),proficiency:Permille::new(300)});
     befriend(&mut actor,FRIEND,300);
-    actor.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player:FRIEND,level:1,weapon:None,missing_parts:Vec::new(),party:None,raid:None});
+    actor.here.players.push(PerceivedPlayer {mark:Default::default(), asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player:FRIEND,level:1,weapon:None,missing_parts:Vec::new(),party:None,raid:None});
     let ask=vec![Act::Propose {to:FRIEND,proposal:Proposal::Tenancy {dwelling:FORGE},via:None}];
     actor.time.day=0;
     assert_eq!(acts(&actor,&content),std::slice::from_ref(&ask));
@@ -308,7 +308,7 @@ fn a_friend_is_asked_into_a_place_held_by_invitation_when_a_week_begins() {
     assert!(acts(&actor,&content).is_empty());
     let mut open=at_home(&content,LOFT,5_000);
     befriend(&mut open,FRIEND,300);open.time.day=0;
-    open.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player:FRIEND,level:1,weapon:None,missing_parts:Vec::new(),party:None,raid:None});
+    open.here.players.push(PerceivedPlayer {mark:Default::default(), asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player:FRIEND,level:1,weapon:None,missing_parts:Vec::new(),party:None,raid:None});
     assert!(acts(&open,&content).is_empty());
 }
 

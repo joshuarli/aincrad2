@@ -65,6 +65,10 @@ pub enum Objective {
     BreakPart(ActorId, PartId),
     Survive(u32),
     Stall,
+    /// The first completed blow that costs an enemy any starting vitality ends the contest.
+    FirstBlood,
+    /// The contest ends when an enemy is left at or below half their maximum vitality.
+    Half,
 }
 
 /// A leader's intent. Orders shift what allies prefer; they never choose for them.

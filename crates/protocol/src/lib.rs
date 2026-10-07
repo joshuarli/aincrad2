@@ -15,6 +15,10 @@
 
 pub mod observation;
 pub mod turn;
+pub mod crime;
+pub mod violence;
+pub use crime::*;
+pub use violence::*;
 
 pub use observation::*;
 pub use a2_base::GroupLoot;

@@ -1,6 +1,6 @@
 # Renown: fame, karma, and the people who kill
 
-Status: **R0 and R1 implemented for wave one; R2–R4 remain planned.** Campaign R of [CAMPAIGNS.md](CAMPAIGNS.md). It was
+Status: **R0 and R1 are implemented. The parallel wave adds R2 and R3, with R4 connected through the Guilds lane.** Campaign R of [CAMPAIGNS.md](CAMPAIGNS.md). It was
 a sketch under *Society*; this is the plan.
 
 Two judgments are passed on every person in the castle, and they are kept apart on
@@ -47,7 +47,13 @@ gaps and each chance ceiling.
 Chronicle lines for Tempo's turned fights, Nerve's held breaks, Whimsy's moments and
 Guilds' founding and joining are applied when those lanes are integrated. Those
 lines use the same `deed`, `karma` and `luck` consequences; no new resolver is needed.
-Crime, duels, marks and their associated deeds stay in R2 and R3.
+Crime and player combat now use shared protocol acts and proposals. `lift` takes from a person, `steal` takes from a named household or group store, and existing `take` remains withdrawal from one's own home. A typed posting ID names a Registry appeal. Theft keeps physical ownership history and conserved col, while noticing and item recognition teach provenanced subjective claims. Innocent subsequent carriers can be suspected; recognition does not reveal a secret prior thief.
+
+Accepted bribes use the ordinary commitment lifecycle, and named silence suppresses ordinary gossip until a holder explicitly breaks it or the authored rare disclosure occurs. Accusations and appeals use held evidence and the local Registry's posted names. The private crime ledger remains reader data. Visible marks deny town admission and services, orange requires elapsed harmless weeks, returned stolen unique goods and paid restitution, and red remains permanent. Bounties hold contributed col until collection.
+
+Public and private duels are agreed proposals on first blood, half vitality or death. The battle engine enforces nonlethal stopping terms after a whole effect; a lethal blow can still kill. Player fights use the ordinary bodies, equipment, doctrine and external battle choices, retaining frozen inputs across a pending choice. Unagreed blood marks the striker as it occurs; agreed duels, truthful defence and marked bounty targets have their stated exceptions. Killings set a private recovery ceiling and persistent strain, except that an innate evil nature feels no guilt. Native choices receive the same visible marks, local boards, goods and their own beliefs as external controllers.
+
+Guild vote and blind eye bribes call the Guilds lane's validated effects. Blood orders require an explicit accepted order from a living Marshal in a Blood oath guild; belonging to one alone authorizes no attack. Guild shelter, casting out, prestige and purse-funded bounties are integrated with those same marks and conserved escrow.
 
 Focused checks cover unseen gossip, local delayed publication, objective tally,
 hidden judgment observation equality, opposite chance leans, fortunes of both signs,

@@ -1,0 +1,115 @@
+//! Player fights carry the same bodies, habits and choices as every other battle.
+use super::*;
+use a2_protocol::{DuelTerms,FightMode};
+
+#[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
+pub struct PlayerBattle {pub pair:[PlayerId;2],pub episode:EpisodeId,pub location:LocationId,pub setup:Setup}
+impl PlayerBattle {pub(crate) fn backing(&self)->u64 {self.setup.heap_bytes()}}
+
+pub(crate) struct PlayerFight {pub id:FightId,pub pair:[PlayerId;2],pub winner:Option<PlayerId>,pub dead:[bool;2],pub harmed:[bool;2]}
+
+impl World {
+    pub(crate) fn player_battle(&mut self,first:PlayerId,second:PlayerId,terms:Option<DuelTerms>)->PlayerBattle {
+        let mut pair=[first,second];pair.sort();
+        let location=self.players[first.index()].body.location;
+        let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episodes fit");
+        let combatants=pair.iter().enumerate().map(|(slot,&id)| {
+            let mut actor=self.combatant(id,ActorId(u16::try_from(slot).expect("two people fit")),false,&[]);
+            actor.side=SideId(u8::try_from(slot).expect("two sides fit"));
+            actor.retreat_below=match terms {
+                Some(DuelTerms::FirstBlood)=>i32::try_from(mul_div(i64::from(self.players[id.index()].body.hp),1000,i64::from(self.players[id.index()].body.hp_max))).expect("vitality share fits"),
+                Some(DuelTerms::Half)=>500,
+                Some(DuelTerms::Death)=>0,
+                None=>actor.retreat_below,
+            };
+            actor
+        }).collect();
+        let objective=match terms {Some(DuelTerms::FirstBlood)=>Objective::FirstBlood,Some(DuelTerms::Half)=>Objective::Half,_=>Objective::Kill};
+        let mut setup=Setup {seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),0),limits:LIMITS,arena:Arena {zones:Vec::new(),bands:1},
+            sides:vec![SideSetup {id:PARTY,objective,orders:Vec::new()},SideSetup {id:MONSTERS,objective,orders:Vec::new()}],combatants,script:Vec::new(),opening:None};
+        if terms.is_none() {
+            self.prepare_opening(&mut setup,&pair,false,location);
+            let attacking_side=usize::from(first!=pair[0]);
+            let opening=setup.opening.as_mut().expect("an attack has an opening");
+            opening.approaches[attacking_side]=a2_battle::tempo::Approach::Hunting;
+            opening.approaches[1-attacking_side]=a2_battle::tempo::Approach::Occupied;
+        }
+        PlayerBattle {pair,episode,location,setup}
+    }
+
+    pub(crate) fn resolve_player_battle(&mut self,battle:&PlayerBattle,mark:Option<(PlayerId,bool)>)->Option<PlayerFight> {
+        let pair=battle.pair;let setup=&battle.setup;let location=battle.location;
+        let choosers:Vec<_>=pair.iter().enumerate().filter(|(_,id)|self.players[id.index()].policy.fights==FightMode::ByHand).map(|(slot,_)|ActorId(u16::try_from(slot).expect("two fit"))).collect();
+        let choices:Vec<_>=self.battle_inputs.iter().filter(|input|input.episode==battle.episode&&input.index==0).map(|input|(ActorId(input.actor),input.intent.clone())).collect();
+        let pack=self.battle.clone();
+        let mut deciders=Chosen::new(&pack,&choosers,choices.iter().cloned());
+        let mut engine=a2_battle::Battle::new(&pack,setup,a2_battle::Recorder::Off);
+        let outcome=loop {match engine.advance() {
+            a2_battle::Step::Done(outcome)=>break *outcome,
+            a2_battle::Step::Need(request)=> {
+                if let Some((attacker,false))=mark {
+                    let victim=engine.state().actors.iter().find(|actor|pair[usize::from(actor.id.0)]!=attacker).expect("an attack has a victim");
+                    if victim.life==LifeState::Dead {self.mark_criminal(attacker,a2_protocol::Mark::Red);}
+                    else if victim.gauges[pack.core.vitality.index()].cur<victim.vitality_start {self.mark_criminal(attacker,a2_protocol::Mark::Orange);}
+                }
+                let intent=a2_battle::Deciders::decider(&mut deciders,request.actor).choose(&request.view);
+                if let Some((actor,view))=deciders.waiting {
+                    self.pending_battle=Some(crate::state::PendingBattle {player:pair[usize::from(actor.0)],episode:battle.episode,index:0,actor:actor.0,view:Box::new(view),party:pair.to_vec()});return None;
+                }
+                engine.submit(request.actor,intent).expect("habit and recorded choices are legal in the offered view");
+            },
+        }};
+        let event_start=self.chronicle.len();
+        let winner=outcome.results.iter().find(|(_,result)|*result==a2_battle::SideResult::Won).map(|(side,_)|pair[usize::from(side.0)]);
+        let dead=std::array::from_fn(|slot|!outcome.carryover[slot].alive);
+        let harmed=std::array::from_fn(|slot|outcome.carryover[slot].vitality<outcome.carryover[slot].vitality_start);
+        let bindings=self.fight_dressings(&pair,&outcome);let foul=self.foul_at(location,0);
+        for (slot,&id) in pair.iter().enumerate() {
+            let carry=&outcome.carryover[slot];let entered=&setup.combatants[slot];
+            let after=self.aftermath(id,carry,entered);
+            self.settle_belt(id,location,carry,crate::life::apothecary::Ending {fled:carry.status==LifeState::Fled,won:winner==Some(id),foes:1});
+            if let Some(contribution)=outcome.contribution.iter().find(|contribution|contribution.actor==entered.id) {self.count_aid(id,contribution);}
+            for item in [self.players[id.index()].weapon,self.players[id.index()].armor].into_iter().flatten() {
+                let wear=self.gear_wear(item,carry,entered);self.items[item.index()].durability-=wear;
+            }
+            if let Some(item)=self.players[id.index()].weapon {self.items[item.index()].kills=self.items[item.index()].kills.checked_add(u32::from(carry.kills)).expect("weapon kills fit");}
+            for part in after.unmade {
+                let Some(at)=self.players[id.index()].fighting.injuries.iter().position(|injury|injury.part==part&&injury.prosthetic.is_some()) else {continue;};
+                let item=self.players[id.index()].fighting.injuries[at].prosthetic.take().expect("prosthetic present");self.destroy_item(item,crate::ledger::Loss::Lost);
+                if carry.alive {self.record(crate::receipt::Receipt::ProstheticLost {wearer:id,prosthetic:item,part:i32::from(part)},location);}
+            }
+            self.practise_families(id,&carry.proficiency);
+            self.players[id.index()].body.hp=after.hp;
+            self.players[id.index()].episode_damage=self.players[id.index()].episode_damage.checked_add(after.harm).expect("episode damage fits");
+            let before=self.players[id.index()].nerve.stress;
+            if let Some(stress)=self.battle.core.stress&&let Some((_,value))=carry.gauges.iter().find(|(gauge,_)|*gauge==stress) {
+                let brought=entered.start_gauges.iter().find(|(gauge,_)|*gauge==stress).map_or(0,|(_,value)|i64::from(*value));
+                let out=i64::from(*value).max(0);
+                let scaled=if out>brought {brought+mul_div(out-brought,self.rate(id,Stat::StressGain),1000)} else {out};
+                let limit=if self.content.nerve.levels.len()==5 {100} else {i64::from(self.battle.gauges[stress.index()].max_base)};
+                self.players[id.index()].nerve.stress=u16::try_from(scaled.min(limit.max(out))).expect("stress fits");
+            }
+            self.count_fared(entered,false,crate::fighting::Fared {died:!carry.alive,fled:carry.status==LifeState::Fled,won:winner==Some(id)});
+            if !carry.alive {continue;}
+            let cause=self.cause_named("fight");self.nerve_changed(id,before,cause);
+            let fresh=after.fresh.clone();
+            for mut wound in after.fresh {
+                self.open_wound(&mut wound,foul,bindings[slot].0);
+                if wound.dressing>0 {self.count_dressed(bindings[slot].1,id,wound.dressing,1,true);}
+                if wound.wound.is_none() {let below=self.parts_below(wound.part);self.players[id.index()].fighting.injuries.retain(|known|!below.contains(&known.part));}
+                self.players[id.index()].fighting.injuries.push(wound);
+                if wound.lasting(&self.battle) {self.record(crate::receipt::Receipt::LastingInjury {injured:id,injury:wound.chronicle_value()},location);}
+            }
+            self.after_fight_bleeding(id,&fresh,carry);
+            let limit=usize::from(self.bridge().injury_limit);let injuries=&mut self.players[id.index()].fighting.injuries;
+            while injuries.len()>limit {let at=injuries.iter().enumerate().min_by_key(|(_,injury)|(injury.infected,injury.permanent,injury.mends,injury.since)).map(|(at,_)|at).expect("injuries present");injuries.remove(at);}
+        }
+        for (slot,&id) in pair.iter().enumerate() {if dead[slot] {self.die(id,location,&[],&[],&[],crate::state::DeathCause::Player(pair[1-slot]));}}
+        let id=FightId(self.fight_count);self.fight_count=self.fight_count.checked_add(1).expect("fight count fits");
+        let result=match winner {Some(winner) if winner==pair[0]=>FightResult::Won,Some(_)=>FightResult::Fled,None=>FightResult::Stalemate};
+        let events=(event_start..self.chronicle.len()).map(|raw|EventId(u32::try_from(raw).expect("events fit"))).collect();
+        self.retain_fight(FightRecord {id,time:self.time,episode:battle.episode,encounter_index:0,location,raid:None,expedition:None,monster:MonsterId(0),count:0,boss:None,players:pair.to_vec(),setup:setup.clone(),result,events,significance:self.bridge().retain.social.max(1),digest:outcome.state_digest,choices,rewards:Vec::new()});
+        self.battle_inputs.retain(|input|input.episode!=battle.episode);
+        Some(PlayerFight {id,pair,winner,dead,harmed})
+    }
+}

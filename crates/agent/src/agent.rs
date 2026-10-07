@@ -20,6 +20,7 @@ mod social;
 mod methods;
 mod actions;
 mod bands;
+mod renown;
 mod life;
 pub(crate) mod craft;
 use routes::*;

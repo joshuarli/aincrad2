@@ -674,3 +674,9 @@ Native agents and external controllers use the same `Confide`, `KeepWake`, `Ligh
 and `AskTurnBack` verbs. Native relief, lights, return travel and mark-sensitive
 proposal scores read only that view and known routes. Proposal reasons retain
 trait references so a lasting mark's change in value can be inspected in `why`.
+
+## Crime and player violence
+
+The native controller uses subjective deed testimony, physically visible marks and the local Registry board. It cannot read the crime ledger, hidden karma, another person's purse or their private beliefs. Theft requests are amounts or goods visibly available, and innate light-fingered or evil natures admit those choices. Own successful attempts and local accusations prevent repeated submissions. A publicly named accuser can be offered a bribe; unposted witnesses are not discovered through world state. Selfless and vain recipients reject bought testimony even when friendship would otherwise make a proposal attractive. Selfless people include injured strangers in urgent treatment and feel strain when walking past visible grave trouble.
+
+Duels require explicit consent. Refusing a much stronger perceived opponent costs no name. An attack enters native consideration only from held immediate defence, a remembered friend's killing at extremity, a known bounty or an innate evil opportunity. The resolver checks the requested situation separately. A claimed attack cannot grant the system's defence exemption without the corresponding actual harm. Guild orders are specific accepted obligations shown to their recipient.

@@ -309,6 +309,11 @@ impl World {
         }
         self.validate_commitment_capacity(player)?;self.validate_commitment_capacity(to)?;
         let (window,location,obligations)=match &proposal {
+            Proposal::Duel {terms,public,at,window}=>return self.propose_duel(player,to,*terms,*public,*at,window,via),
+            Proposal::Bribe {amount,purpose,at,window}=>{
+                self.validate_bribe(player,to,*amount,purpose,*at,window)?;
+                (window.clone(),Some(*at),vec![obligation(player,Duty::BePresent),obligation(to,Duty::BePresent),obligation(player,Duty::Pay(*amount))])
+            },
             Proposal::Exchange {give,want,at,window}=> {
                 // An order is an exchange agreed before the thing exists: a key the other
                 // does not hold yet may be asked for by a day that has not come.
@@ -364,7 +369,10 @@ impl World {
             Proposal::Tenancy {dwelling}=>return self.propose_tenancy(player,to,*dwelling),
             Proposal::Loan {item,at,window}=>return self.propose_loan(player,to,*item,*at,window),
         };
-        self.commit_proposal(player,to,proposal,(window,location,obligations),via)
+        let bribe=if let Proposal::Bribe {amount,..}=&proposal {Some(*amount)} else {None};
+        self.commit_proposal(player,to,proposal,(window,location,obligations),via)?;
+        if let Some(amount)=bribe {self.note_crime_attempt(player);let promise=self.standing.commitments.last().expect("proposal exists").id;self.record(Receipt::BribeOffered {briber:player,witness:to,promise,amount:i32::try_from(amount).expect("validated bribe fits")},self.players[player.index()].body.location);}
+        Ok(())
     }
 
     /// Puts a proposal whose terms have been checked before the one it is made to, as a
@@ -438,6 +446,8 @@ impl World {
             }
         }
         if !accept {
+            if matches!(c.proposal,Proposal::Duel {..}) {self.refused_duel(c.id);}
+            if matches!(c.proposal,Proposal::Bribe {..}) {self.bribe_refused(c.id);}
             // A raid applicant owns the request even though the shared call belongs
             // to its organizer. Refusing that request leaves the call open.
             let mut reasons=proposal_reasons;reasons.extend(refusal_causes);
@@ -590,6 +600,8 @@ impl World {
             Proposal::Membership=>{},
             Proposal::Loan {..}=>self.settle_loan(id),
             Proposal::Outing {..}|Proposal::Spar {..}=>self.settle_leisure(id),
+            Proposal::Duel {..}=>self.settle_duel(id),
+            Proposal::Bribe {..}=>self.settle_bribe(id),
         }
     }
 
@@ -683,7 +695,7 @@ impl World {
         if self.players[player.index()].standing.commitments.len()>=8 {let required=self.required_commitment_refs(player);self.players[player.index()].standing.commitments.retain(|id|required.contains(id));}
     }
 
-    fn validate_bundle(&self,player:PlayerId,bundle:&Bundle)->Result<(),Failure> {
+    pub(crate) fn validate_bundle(&self,player:PlayerId,bundle:&Bundle)->Result<(),Failure> {
         let p=&self.players[player.index()];
         let mut col=0u64;let mut stacks=BTreeMap::<ItemKindId,u32>::new();let mut items=BTreeSet::new();let mut facts=BTreeSet::new();
         let (mut stocks,mut parts,mut graded)=([0u32;5],[0u32;5],BTreeMap::<(ItemKindId,u8),u32>::new());
@@ -705,7 +717,7 @@ impl World {
         Ok(())
     }
 
-    fn bundle_fits(&self,receiver:PlayerId,incoming:&Bundle,outgoing:Option<&Bundle>)->bool {
+    pub(crate) fn bundle_fits(&self,receiver:PlayerId,incoming:&Bundle,outgoing:Option<&Bundle>)->bool {
         let p=&self.players[receiver.index()];let mut wallet=i64::from(p.wallet);let mut stacks:BTreeMap<ItemKindId,i64>=p.inventory.iter().map(|(k,q)|(*k,i64::from(*q))).collect();let mut unique=p.unique_items.len() as i64;
         let (mut stocks,mut parts)=(p.making.stocks.map(i64::from),p.making.parts.map(i64::from));
         let mut pantry:BTreeMap<(ItemKindId,u8),i64>=p.larder.pantry.iter().map(|held|((held.kind,held.grade),i64::from(held.qty))).collect();
@@ -1001,7 +1013,7 @@ impl World {
     // listener cannot relay something learned earlier in this same session.
     fn gossip_knowledge(&self,id:PlayerId)->Vec<Belief> {
         let player=&self.players[id.index()];
-        let mut facts=player.beliefs.clone();
+        let mut facts:Vec<_>=player.beliefs.iter().filter(|belief|self.can_tell_crime_fact(id,belief.key)).cloned().collect();
         if let Some(kind)=self.content.runtime.fact(FactName::LocationExists) {
             for place in player.map.shown() {
                 facts.push(self.map_states(id,&FactKey {kind,a:u32::from(place.0),b:0}).expect("charted place is known"));

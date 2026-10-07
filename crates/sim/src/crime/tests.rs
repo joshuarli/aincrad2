@@ -1,0 +1,110 @@
+use super::*;
+fn world()->World {
+    let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+    let mut content=a2_cardinal::compile(&directory).unwrap();content.population.count=8;content.population.cast=false;content.resolve_runtime().unwrap();
+    let mut world=World::new(&content,&a2_cardinal::battle::compile_battle(&directory).unwrap(),71);
+    let town=world.content.locations.iter().find(|location|location.kind==LocationKind::Town).unwrap().id;
+    for person in &mut world.players {person.body.location=town;person.beliefs.clear();person.activity=None;}
+    world
+}
+fn coins(amount:u32)->Bundle {Bundle {goods:vec![Good::Col {amount}]}}
+fn crime_key(world:&World,person:PlayerId)->FactKey {world.deed_key(person,"thief")}
+#[test]
+fn unseen_theft_moves_col_without_teaching_the_victim_or_marking_the_thief() {
+    let mut world=world();std::sync::Arc::make_mut(&mut world.content).crime.lift_notice=0;
+    let (thief,victim)=(PlayerId(0),PlayerId(1));let purse=world.players[0].wallet;let victims=world.players[1].wallet;
+    world.lift(thief,victim,coins(10)).unwrap();let key=crime_key(&world,thief);
+    assert_eq!((world.players[0].wallet,world.players[1].wallet),(purse+10,victims-10));
+    assert_eq!(world.players[0].renown.mark,Mark::Clear);assert!(world.crimes.ledger[0].witnesses.is_empty());
+    assert!(world.knowledge_of(victim,&key).is_none());assert!(world.knowledge_of(thief,&key).is_some());
+    assert!(world.subjective_crime(thief).attempted_today);world.ledger.validate(&world.ledger_holdings()).unwrap();
+}
+#[test]
+fn seen_theft_has_direct_evidence_and_testimony_can_post_it() {
+    let mut world=world();let rules=&mut std::sync::Arc::make_mut(&mut world.content).crime;rules.lift_notice=1000;rules.accusation_base=1000;rules.accusation_threshold=1;
+    let remote=world.content.locations.iter().find(|location|location.id!=world.players[0].body.location).unwrap().id;
+    for (raw,person) in world.players.iter_mut().enumerate() {person.sheet.traits.clear();person.conditions.clear();if raw>1 {person.body.location=remote;}}
+    let (thief,witness)=(PlayerId(0),PlayerId(1));world.lift(thief,witness,coins(10)).unwrap();
+    let key=crime_key(&world,thief);assert!(world.knowledge_of(witness,&key).is_some());
+    world.accuse(witness,thief,key.into()).unwrap();assert_eq!(world.players[0].renown.mark,Mark::Orange);
+    let accusation=&world.crimes.accusations[0];assert!(!world.chronicle[accusation.event.index()].reasons.iter().filter(|reason|matches!(reason.reference,ReasonRef::Event(_))).collect::<Vec<_>>().is_empty());
+    assert_eq!(world.subjective_crime(witness).postings[0].person,thief);
+}
+#[test]
+fn duplicated_theft_bundle_fails_without_moving_money() {
+    let mut world=world();let purse=world.players[1].wallet;let before=world.snapshot();
+    assert_eq!(world.lift(PlayerId(0),PlayerId(1),Bundle {goods:vec![Good::Col {amount:purse},Good::Col {amount:purse}]}),Err(Failure::InsufficientCol));
+    assert_eq!(world.snapshot(),before);
+}
+#[test]
+fn stolen_weapon_retains_owners_and_is_recognised_only_when_visible() {
+    let mut world=world();std::sync::Arc::make_mut(&mut world.content).crime.lift_notice=0;
+    let (thief,victim)=(PlayerId(0),PlayerId(1));let item=world.players[1].weapon.unwrap();
+    world.lift(thief,victim,Bundle {goods:vec![Good::Item {item}]}).unwrap();
+    assert_eq!(world.items[item.index()].owner,ItemOwner::Player(thief));assert!(world.items[item.index()].owners.contains(&victim));
+    world.recognise_stolen_items();assert!(world.crimes.ledger[0].recognised.is_empty());
+    world.players[0].weapon=Some(item);world.recognise_stolen_items();
+    assert!(world.crimes.ledger[0].recognised.contains(&(victim,item)));assert!(world.knowledge_of(victim,&crime_key(&world,thief)).is_some());
+    world.validate_invariants().unwrap();
+}
+#[test]
+fn bribed_silence_is_conserved_and_explicit_testimony_breaks_it() {
+    let mut world=world();let (briber,witness)=(PlayerId(0),PlayerId(1));let key=crime_key(&world,briber);
+    world.learn_with_causes(briber,Belief {key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false},&[]);
+    world.learn_with_causes(witness,Belief {key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false},&[]);
+    let at=world.players[0].body.location;let window=Window {start:world.time.plus_minutes(1),end:world.time.plus_minutes(60)};
+    world.propose(briber,witness,Proposal::Bribe {amount:10,purpose:BribePurpose::Silence {fact:key.into()},at,window},None).unwrap();
+    let message=*world.players[1].standing.inbox.last().unwrap();world.reply(witness,message,true).unwrap();world.time=world.time.plus_minutes(1);world.settle_commitments(briber);
+    assert!(world.players[briber.index()].renown.karma<0&&world.players[witness.index()].renown.karma<0);
+    assert!(!world.can_tell_crime_fact(witness,key));world.ledger.validate(&world.ledger_holdings()).unwrap();
+    world.break_silence(witness,key);assert!(world.can_tell_crime_fact(witness,key));assert!(world.crimes.bribes[0].broken.is_some());
+    world.ledger.validate(&world.ledger_holdings()).unwrap();
+}
+#[test]
+fn posting_uses_held_denial_and_falls_without_reading_the_secret_ledger() {
+    let mut world=world();let (person,accuser,answerer)=(PlayerId(0),PlayerId(1),PlayerId(2));let key=crime_key(&world,person);
+    let rules=&mut std::sync::Arc::make_mut(&mut world.content).crime;rules.accusation_base=1000;rules.accusation_threshold=1;
+    for (holder,value) in [(accuser,1),(answerer,0)] {world.learn(holder,Belief {key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});}
+    world.accuse(accuser,person,key.into()).unwrap();assert!(world.crimes.ledger.is_empty());
+    world.answer_posting(answerer,PostingId(0),vec![key.into()]).unwrap();assert_eq!(world.players[0].renown.mark,Mark::Clear);assert!(world.crimes.postings[0].fell.is_some());
+    assert!(world.knowledge_of(answerer,&world.deed_key(accuser,"false-accuser")).is_some());
+}
+#[test]
+fn bounty_escrow_and_orange_penance_conserve_col() {
+    let mut world=world();let (wanted,payer)=(PlayerId(0),PlayerId(1));world.mark_criminal(wanted,Mark::Orange);
+    let before=world.ledger_holdings().col;world.post_bounty(payer,wanted,30).unwrap();assert_eq!(world.crime_col(),30);assert_eq!(world.ledger_holdings().col,before);
+    world.ledger.validate(&world.ledger_holdings()).unwrap();
+    std::sync::Arc::make_mut(&mut world.content).crime.penance_days=2;
+    world.crime_day();assert_eq!(world.players[0].renown.mark,Mark::Orange);
+    world.players[0].renown.restitution=0;world.time=world.time.plus_minutes(2*1440);world.crime_day();assert_eq!(world.players[0].renown.mark,Mark::Clear);
+    world.mark_criminal(wanted,Mark::Red);world.time=world.time.plus_minutes(90*1440);world.crime_day();assert_eq!(world.players[0].renown.mark,Mark::Red);
+}
+#[test]
+fn recognising_an_innocent_buyer_does_not_reveal_the_secret_previous_thief() {
+    let mut world=world();std::sync::Arc::make_mut(&mut world.content).crime.lift_notice=0;
+    let (thief,victim,buyer)=(PlayerId(0),PlayerId(1),PlayerId(2));let item=world.players[1].weapon.unwrap();
+    world.lift(thief,victim,Bundle {goods:vec![Good::Item {item}]}).unwrap();world.transfer_item(item,ItemOwner::Player(buyer));world.players[2].weapon=Some(item);
+    world.recognise_stolen_items();assert!(world.knowledge_of(victim,&crime_key(&world,thief)).is_none());
+    assert!(world.knowledge_of(victim,&crime_key(&world,buyer)).is_some());
+}
+#[test]
+fn refusing_a_bribe_keeps_the_money_and_learns_the_offer() {
+    let mut world=world();let (briber,witness)=(PlayerId(0),PlayerId(1));let key=crime_key(&world,briber);
+    world.learn(briber,Belief {key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});
+    let before=world.players.iter().map(|person|person.wallet).collect::<Vec<_>>();let at=world.players[0].body.location;
+    let window=Window {start:world.time.plus_minutes(1),end:world.time.plus_minutes(60)};
+    world.propose(briber,witness,Proposal::Bribe {amount:10,purpose:BribePurpose::Silence {fact:key.into()},at,window},None).unwrap();let message=*world.players[1].standing.inbox.last().unwrap();
+    world.reply(witness,message,false).unwrap();assert_eq!(world.players.iter().map(|person|person.wallet).collect::<Vec<_>>(),before);
+    assert!(world.knowledge_of(witness,&world.deed_key(briber,"briber")).is_some());assert!(world.crimes.bribes.is_empty());
+}
+#[test]
+fn orange_restitution_returns_a_recognised_unique_item_before_clearing() {
+    let mut world=world();let rules=&mut std::sync::Arc::make_mut(&mut world.content).crime;rules.lift_notice=1000;rules.accusation_base=1000;rules.accusation_threshold=1;rules.penance_days=2;
+    let remote=world.content.locations.iter().find(|location|location.id!=world.players[0].body.location).unwrap().id;
+    for (raw,person) in world.players.iter_mut().enumerate() {person.sheet.traits.clear();person.conditions.clear();if raw>1 {person.body.location=remote;}}
+    let (thief,victim)=(PlayerId(0),PlayerId(1));let item=world.players[1].weapon.unwrap();
+    world.lift(thief,victim,Bundle {goods:vec![Good::Item {item}]}).unwrap();world.accuse(victim,thief,crime_key(&world,thief).into()).unwrap();
+    world.time=world.time.plus_minutes(2*1440);world.crime_day();
+    assert_eq!(world.items[item.index()].owner,ItemOwner::Player(victim));assert_eq!(world.players[0].renown.mark,Mark::Clear);
+    assert!(world.crimes.postings[0].fell.is_none());assert!(world.crimes.postings[0].penance.is_some());world.ledger.validate(&world.ledger_holdings()).unwrap();
+}

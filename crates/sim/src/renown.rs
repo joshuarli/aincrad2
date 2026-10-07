@@ -10,8 +10,8 @@ use crate::{World,state::{Belief,FactKey,Source},chance::DrawOdds};
 pub struct Fortune {pub day:u32,pub kind:FortuneKindId,pub good:bool,pub lean:i16}
 /// Private judgment and a bounded receipt ring; neither is projected to controllers.
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
-pub struct Renown {pub karma:i16,pub ceiling:i16,pub fortunes:[Option<Fortune>;8],pub next:u8,pub deeds:Vec<u32>,pub named_floors:Vec<u8>,pub read_boards:Vec<(LocationId,u32)>}
-impl Renown {pub fn new(ceiling:i16)->Self {Self {karma:0,ceiling,fortunes:[None;8],next:0,deeds:Vec::new(),named_floors:Vec::new(),read_boards:Vec::new()}}}
+pub struct Renown {pub mark:a2_protocol::Mark,pub harmed_at:a2_base::SimTime,pub restitution:u32,pub karma:i16,pub ceiling:i16,pub fortunes:[Option<Fortune>;8],pub next:u8,pub deeds:Vec<u32>,pub named_floors:Vec<u8>,pub read_boards:Vec<(LocationId,u32)>}
+impl Renown {pub fn new(ceiling:i16)->Self {Self {mark:Default::default(),harmed_at:a2_base::SimTime::ZERO,restitution:0,karma:0,ceiling,fortunes:[None;8],next:0,deeds:Vec::new(),named_floors:Vec::new(),read_boards:Vec::new()}}}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub struct RegistryName {pub person:PlayerId,pub weight:u32,pub standing:i32,pub deed:DeedKindId,pub count:i32}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
@@ -70,7 +70,7 @@ impl World {
     fn witness_deed_with_fame(&mut self,event:EventId,person:PlayerId,deed:DeedKindId,fame:impl FnOnce(&World)->u32) {
         let Some(kind)=self.content.runtime.fact(FactName::Deed) else {return;};
         let location=self.chronicle[event.index()].location;
-        if self.content.deeds[deed.index()].regard<0&&self.content.renown.cost_threshold>0&&fame(self)>=self.content.renown.cost_threshold {let cause=self.content.stress_cause(a2_content::stats::StressCauseName::Betrayed).expect("a damaging deed has a failure stress cause");self.strain_by(person,cause,i64::from(self.content.renown.failure_strain));}
+        if self.content.deeds[deed.index()].regard<0&&!(self.violence_innate(person,a2_content::runtime::TraitName::Evil)&&self.content.crime.accusation_deeds.contains(&deed))&&self.content.renown.cost_threshold>0&&fame(self)>=self.content.renown.cost_threshold {let cause=self.content.stress_cause(a2_content::stats::StressCauseName::Betrayed).expect("a damaging deed has a failure stress cause");self.strain_by(person,cause,i64::from(self.content.renown.failure_strain));}
         let key=FactKey {kind,a:person.0,b:u32::from(deed.0)};
         let counts=&mut self.players[person.index()].renown.deeds;
         if counts.is_empty() {counts.resize(self.content.deeds.len(),0);}
@@ -126,6 +126,7 @@ impl World {
         }
     }
     pub(crate) fn read_registry(&mut self,person:PlayerId) {
+        self.read_crime_board(person);
         let Some(kind)=self.content.runtime.fact(FactName::Deed) else{return;};
         let Some(board)=self.posted_registry(self.players[person.index()].body.location) else{return;};
         let receipt=self.players[person.index()].renown.read_boards.binary_search_by_key(&board.location,|receipt|receipt.0);

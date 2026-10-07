@@ -2,7 +2,7 @@
 
 use a2_base::ids::{
     BossId, GroupId, CommitmentId, DwellingId, FactKindId, ItemId, ItemKindId, LocationId, MessageId, PastimeId, PlayerId, QuestId,
-    MomentId, RecipeId, SkillId, StoryletId, VendorId, WaterId,
+    MomentId, PostingId, RecipeId, SkillId, StoryletId, VendorId, WaterId,
 };
 use a2_base::{GroupLoot, Lodging, Part, Permille, SimTime, Stock};
 use serde::{Deserialize, Serialize};
@@ -68,6 +68,13 @@ contract! {
     /// stop the acts after it.
     #[serde(rename_all = "kebab-case")]
     pub enum Act {
+        Lift {from:PlayerId,goods:Bundle},
+        Steal {target:crate::TheftTarget,goods:Bundle},
+        Rob {from:PlayerId,goods:Bundle},
+        Accuse {person:PlayerId,fact:FactRef},
+        AnswerPosting {posting:PostingId,facts:Vec<FactRef>},
+        AttackPlayer {target:PlayerId,situation:crate::AttackSituation},
+        PostBounty {target:PlayerId,amount:u32},
         /// Name a discovery you were the first person in this world to see.
         NameMoment { moment: MomentId, name: String },
         /// Give a keepsake to someone standing beside you.
@@ -237,6 +244,8 @@ contract! {
     /// Accepted proposals create commitments with explicit obligations.
     #[serde(rename_all = "kebab-case")]
     pub enum Proposal {
+        Duel {terms:crate::DuelTerms,public:bool,at:LocationId,window:Window},
+        Bribe {amount:u32,purpose:crate::BribePurpose,at:LocationId,window:Window},
         Exchange { give: Bundle, want: Bundle, at: LocationId, window: Window },
         /// The recipient makes what the recipe makes for the proposer, from the
         /// `materials` handed over, and is paid when it is delivered. With `item` the

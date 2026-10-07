@@ -731,3 +731,9 @@ Money remains conserved across wallets and purses; store items have typed group
 ownership. The household lot routines also serve band stores. Controllers get their
 own membership and current terms; the band of someone visibly here is public. All
 founding, policy, purse and store operations use shared controller acts.
+
+## Crime testimony and visible cursors
+
+A theft creates private ledger truth. Its witness learns a deed with an observed evidence event, and telling it creates the ordinary told provenance. An item known to its owner or maker can be recognised when publicly worn; the visible carrier may be suspected even when they innocently bought it. Recognition cannot reveal an unknown earlier thief. The player-attacked and player-killed facts also retain witness provenance and have no public truth function. The system validates a defence exemption separately from the actor's held account.
+
+A Registry posting names its accusers and can be answered with held denials. Weight comes from confidence and the local board's names. Paid silence withholds the named claim from ordinary gossip, while explicit testimony breaks that promise and records why. Paid false testimony never replaces the taker's own knowledge with an observed lie. Bounty amounts are learned from a Registry and can travel as claims; visible cursor colour remains perception, never an inferred belief. No controller receives hidden karma, the crime ledger or another person's beliefs.

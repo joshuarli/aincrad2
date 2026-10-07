@@ -65,7 +65,7 @@ impl<'p> Battle<'p> {
             zones: setup.arena.zones.iter().map(|zone| ZoneState { def: zone.clone(), states: zone.states.clone() }).collect(),
             sides, actors: Vec::with_capacity(combatants.len()), queue: BinaryHeap::new(), seq: 0, next_event: 0, next_uid: 0,
             pending: None, over: false, stalled: false, recount: true,
-            timed_objectives: setup.sides.iter().any(|side| matches!(side.objective, Objective::Survive(_) | Objective::BreakPart(..) | Objective::Escape | Objective::Protect(_))),
+            timed_objectives: setup.sides.iter().any(|side| matches!(side.objective, Objective::Survive(_) | Objective::BreakPart(..) | Objective::Escape | Objective::Protect(_) | Objective::FirstBlood | Objective::Half)),
             script: setup.script.iter().map(|step| (step.clone(), false)).collect(),
             social: Vec::new(), recorder, log: Log::default(), trace: Trace::default(), root: EventId(0),
         };
@@ -721,6 +721,8 @@ impl<'p> Battle<'p> {
                 Objective::Kill | Objective::Incapacitate | Objective::Rout | Objective::Capture | Objective::Stall | Objective::Seize(_) | Objective::Protect(_) => continue,
                 Objective::Survive(ticks) => self.st.now >= ticks && self.side_active(side),
                 Objective::BreakPart(actor, part) => self.index_of(actor).is_some_and(|actor| self.st.actors[actor].parts[part.index()].condition == Condition::Gone),
+                Objective::FirstBlood => self.st.actors.iter().any(|actor|usize::from(actor.side)!=side&&actor.gauges[self.pack.core.vitality.index()].cur<actor.vitality_start),
+                Objective::Half => self.st.actors.iter().any(|actor|usize::from(actor.side)!=side&&i64::from(actor.gauges[self.pack.core.vitality.index()].cur)*2<=i64::from(actor.gauges[self.pack.core.vitality.index()].max)),
                 Objective::Escape => self.st.actors.iter().filter(|actor| usize::from(actor.side) == side).all(|actor| actor.life != LifeState::Active)
                     && self.st.actors.iter().any(|actor| usize::from(actor.side) == side && actor.life == LifeState::Fled),
             };
@@ -746,7 +748,7 @@ impl<'p> Battle<'p> {
         let pack = self.pack;
         // Whoever holds the field decides what happens to those who can no longer fight.
         if let Some(side) = winner {
-            let merciful = matches!(self.st.sides[side].objective, Objective::Capture | Objective::Incapacitate | Objective::Rout | Objective::Escape)
+            let merciful = matches!(self.st.sides[side].objective, Objective::Capture | Objective::Incapacitate | Objective::Rout | Objective::Escape | Objective::FirstBlood | Objective::Half)
                 || self.st.actors.iter().filter(|actor| usize::from(actor.side) == side && actor.life == LifeState::Active).all(|actor| pack.doctrines[actor.doctrine.index()].mercy);
             let victor = self.st.actors.iter().position(|actor| usize::from(actor.side) == side && actor.life == LifeState::Active);
             for actor in 0..self.st.actors.len() {

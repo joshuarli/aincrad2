@@ -858,3 +858,7 @@ pub enum DeedWitness {AllPresent,Actors,LocalAudience}
 
 #[derive(Clone,Copy,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub enum DeedUnit {Event,Value}
+
+// These authored tables govern harm and its social consequences independently of controllers.
+definition!(#[derive(Default)] RenownCrimeRules {accusation_deeds:Vec<DeedKindId>,theft_col:u16,lift_notice:u16, take_notice:u16, accusation_threshold:u16, accusation_base:u16, accusation_name_weight:u16, penance_days:u16, bribe_break_odds:u16, bribe_price:u16, robbery_fear:u16, restitution:u32,evil_chance:u16,selfless_chance:u16,vain_chance:u16,light_fingered_chance:u16});
+definition!(#[derive(Default)] ViolenceRules {passing_strain:u16,harm_strain:u16,kill_strain:u16,duel_kill_strain:u16,righteous_kill_strain:u16,evil_kill_ease:u16,kill_ceiling:i16,unseen_kill_karma:i16,righteousness_karma:i16,vengeance_days:u16,equal_strength:u16,callous_strain:u16,duel_kill_karma:i16,duel_fame_divisor:u16});

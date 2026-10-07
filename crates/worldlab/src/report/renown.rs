@@ -107,6 +107,7 @@ pub(super) fn section(ctx:&Ctx,anchor:&str)->String {
         }
     }
     out.push_str("</div>");
+    out.push_str(&crime_section(ctx));
     out.push_str("</section>");out
 }
 /// Frozen report tallies. Only living holders contribute to reputation; receipt
@@ -227,4 +228,42 @@ impl Ctx<'_> {
         }
         out
     }
+}
+
+// These ledgers are a reader projection. A controller never receives them.
+fn crime_section(ctx:&Ctx)->String {
+    let world=&ctx.saved.world;
+    let mut out=String::from("<h3>Crimes and wanted names</h3><p class=\"note\">The reader can see acts that nobody in the world discovered.</p><table><thead><tr><th>Person</th><th>Mark</th><th>Open bounty</th><th>Hidden karma</th></tr></thead><tbody>");
+    for person in world.players.iter().filter(|person|person.renown.mark!=a2_protocol::Mark::Clear) {
+        let bounty:u64=world.crimes.bounties.iter().filter(|bounty|bounty.target==person.id&&bounty.collected.is_none()).map(|bounty|u64::from(bounty.amount)).sum();
+        write!(out,"<tr><td>{}</td><td>{:?}</td><td>{bounty} col</td><td>{}</td></tr>",ctx.mention(Ref::Player(person.id)),person.renown.mark,karma_bar(person.renown.karma,ctx.saved.content.renown.karma_limit)).expect("string write");
+    }
+    out.push_str("</tbody></table><details><summary>Every theft</summary><table><thead><tr><th>Day</th><th>Thief</th><th>Victim</th><th>Witnesses</th><th>Disclosure</th></tr></thead><tbody>");
+    for crime in &world.crimes.ledger {
+        let event=&world.chronicle[crime.event.index()];
+        let witnesses=if crime.witnesses.is_empty() {"Unseen".into()} else {crime.witnesses.iter().map(|id|ctx.mention(Ref::Player(*id))).collect::<Vec<_>>().join(", ")};
+        let told=world.propagation.iter().filter(|record|Some(record.key.kind)==ctx.saved.content.runtime.fact(FactName::Deed)&&record.key.a==crime.thief.0&&record.time>=event.time&&!matches!(record.source,a2_sim::state::Source::Observed)).count();
+        write!(out,"<tr><td>{}</td><td>{}</td><td>{}</td><td>{witnesses}</td><td>{told} later accounts; {} recognitions</td></tr>",event.time.day(),ctx.mention(Ref::Player(crime.thief)),crime.victim.map_or_else(||"Store".into(),|id|ctx.mention(Ref::Player(id))),crime.recognised.len()).expect("string write");
+    }
+    out.push_str("</tbody></table></details><details><summary>Bribes and accusations</summary><ul>");
+    for bribe in &world.crimes.bribes {
+        write!(out,"<li>{} paid {} for {}: {}</li>",ctx.mention(Ref::Player(bribe.briber)),ctx.mention(Ref::Player(bribe.taker)),match bribe.purpose {a2_protocol::BribePurpose::Silence {..}=>"silence",a2_protocol::BribePurpose::FalseWitness {..}=>"false testimony",a2_protocol::BribePurpose::Vote {..}=>"a vote",a2_protocol::BribePurpose::BlindEye {..}=>"a blind eye"},if bribe.broken.is_some() {"broken"} else {"kept so far"}).expect("string write");
+    }
+    for posting in &world.crimes.postings {
+        write!(out,"<li>{} posted at {}, weight {}: {}</li>",ctx.mention(Ref::Player(posting.person)),ctx.mention(Ref::Location(posting.location)),posting.weight,if posting.fell.is_some() {"removed"} else {"standing"}).expect("string write");
+    }
+    out.push_str("</ul></details><details><summary>Duels and killings</summary><table><thead><tr><th>Day</th><th>People</th><th>Terms or situation</th><th>Witnesses</th><th>Deaths</th><th>Fight</th></tr></thead><tbody>");
+    let mut killings:BTreeMap<String,u32>=BTreeMap::new();
+    for fight in &world.violence.fights {
+        let kind=match &fight.kind {
+            a2_sim::violence::ViolenceKind::Duel {terms,public,..}=>format!("{:?}, {}",terms,if *public {"public"} else {"private"}),
+            a2_sim::violence::ViolenceKind::Attack {situation,..}=>format!("{:?}",situation),
+        };
+        let deaths=fight.dead.iter().filter(|dead|**dead).count();
+        if deaths>0 {*killings.entry(kind.clone()).or_default()+=u32::try_from(deaths).expect("two deaths fit");}
+        write!(out,"<tr><td>{}</td><td>{} and {}</td><td>{}</td><td>{}</td><td>{deaths}</td><td>{}</td></tr>",fight.time.day(),ctx.mention(Ref::Player(fight.pair[0])),ctx.mention(Ref::Player(fight.pair[1])),escape(&kind),fight.witnesses.len(),ctx.mention(Ref::Fight(fight.fight))).expect("string write");
+    }
+    out.push_str("</tbody></table><ul>");
+    for (situation,count) in killings {write!(out,"<li>{}: {count} deaths</li>",escape(&situation)).expect("string write");}
+    out.push_str("</ul></details>");out
 }

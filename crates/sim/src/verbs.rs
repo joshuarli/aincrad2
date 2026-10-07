@@ -48,7 +48,10 @@ impl World {
             return TurnReport {act_failures:Vec::new(),action_failure:Some(Failure::InvalidParams)};}
         self.players[id.index()].failures.clear();
         let mut report=TurnReport {act_failures:Vec::new(),action_failure:None};
-        for (index,act) in turn.acts.into_iter().enumerate() {if let Err(failure)=self.apply_act(id,act) {self.players[id.index()].failures.push(failure.clone());report.act_failures.push((u8::try_from(index).expect("bounded acts"),failure));}}
+        for (index,act) in turn.acts.into_iter().enumerate() {
+            if let Err(failure)=self.apply_act(id,act) {self.players[id.index()].failures.push(failure.clone());report.act_failures.push((u8::try_from(index).expect("bounded acts"),failure));}
+            if self.violence.pending.is_some()||!self.players[id.index()].is_alive() {return report;}
+        }
         if self.parties.iter().any(|party|party.pending_members.contains(&id))||self.group_leader(id).is_some_and(|leader|leader!=id) {
             let failure=match turn.action {Action::Wait {minutes} if minutes>0=>{
                 // A follower's wait acknowledges the company rather than starting
@@ -87,8 +90,16 @@ impl World {
     }
     fn resolve_act(&mut self,id:PlayerId,act:Act)->Result<(),Failure> {
         let location=self.players[id.index()].body.location;
+        if self.criminal_mark(id)!=Mark::Clear&&self.content.locations[location.index()].kind==a2_content::LocationKind::Town&&matches!(act,Act::Buy {..}|Act::Sell {..}|Act::BuyStock {..}|Act::SellStock {..}|Act::NpcService {..}|Act::AnnounceRaid {..}|Act::PostBounty {..}) {return Err(Failure::NotAllowedHere);}
         let retired=match &act {Act::Buy {vendor,item,..}|Act::Sell {vendor,item,..}=>self.content.is_retired(*vendor)||self.content.is_retired(*item),Act::BuyStock {vendor,..}|Act::SellStock {vendor,..}=>self.content.is_retired(*vendor),Act::TakeQuest {quest}|Act::TurnIn {quest}=>self.content.is_retired(*quest),Act::Use {kind,..}=>self.content.is_retired(*kind),Act::SetSkillSlot {skill,..}=>self.content.is_retired(*skill),Act::NpcService {vendor,..}=>self.content.is_retired(*vendor),Act::AnnounceRaid {boss,at,..}=>self.content.is_retired(*boss)||self.content.is_retired(*at),Act::Tell {facts,..}=>facts.iter().any(|f|self.content.is_retired(f.fact.kind)),_=>false};if retired{return Err(Failure::TargetUnavailable);}
         match act.clone() {
+            Act::Lift {from,goods}=>self.lift(id,from,goods)?,
+            Act::Steal {target,goods}=>self.steal(id,target,goods)?,
+            Act::Rob {from,goods}=>self.rob(id,from,goods)?,
+            Act::Accuse {person,fact}=>self.accuse(id,person,fact)?,
+            Act::AnswerPosting {posting,facts}=>self.answer_posting(id,posting,facts)?,
+            Act::AttackPlayer {target,situation}=>self.attack_player(id,target,situation)?,
+            Act::PostBounty {target,amount}=>self.post_bounty(id,target,amount)?,
             Act::NameMoment {moment,name}=>self.name_moment(id,moment,&name)?,
             Act::GiveKeepsake {item,to}=>self.give_keepsake(id,item,to)?,
             Act::AskTurnBack=>self.ask_turn_back(id)?,
@@ -155,7 +166,7 @@ impl World {
             Act::SetPolicy {policy}=>{if policy.tavern_talk>4{return Err(Failure::InvalidParams);}self.players[id.index()].policy=policy;}
             Act::Tell {to,facts,via}=>{let offer=self.validate_via(id,via,&act)?;if !self.social_can_talk(id,to){return Err(Failure::TargetUnavailable);}let mut selected=Vec::new();for assertion in facts {if !crate::social::valid_fact(&self.content,&assertion.fact){return Err(Failure::InvalidParams);}let key=FactKey::from(&assertion.fact);let kind=self.content.facts.get(key.kind.index()).ok_or(Failure::InvalidParams)?;let held=self.knowledge_of(id,&key).ok_or(Failure::InvalidParams)?;let value=assertion.value.unwrap_or(held.value);if !self.valid_assertion_value(kind.value,value){return Err(Failure::InvalidParams);}
                 if value!=held.value&&!kind.lie_allowed{return Err(Failure::LieNotAllowed);}let lie=value!=held.value;let mut belief=held;belief.value=value;selected.push((belief,lie));}
-                for (belief,lie) in selected {self.tell_fact(id,to,belief);if lie {self.record(Receipt::Lie {liar:id,listener:to},location);}}
+                for (belief,lie) in selected {self.break_silence(id,belief.key);self.tell_fact(id,to,belief);if lie {self.record(Receipt::Lie {liar:id,listener:to},location);}}
                 // Whatever was asserted, the two have spoken: one that asserts nothing is an introduction. They know each other the better for it, and pass on what they know of people.
                 let event=self.record(Receipt::Conversation {speaker:id,partner:to},location);self.relation_effect(id,to,RelRuleName::Conversation,event,None);self.relation_effect(to,id,RelRuleName::Conversation,event,None);
                 self.exchange_news(id,to);
@@ -240,6 +251,11 @@ impl World {
     fn start_action(&mut self,id:PlayerId,action:Action)->Result<(),Failure>{
         let p=&self.players[id.index()];let location=p.body.location;let safe=self.content.locations[location.index()].safe;
         if let Action::Travel {to}=&action && (to.index()>=self.content.locations.len()||self.content.is_retired(*to)) {return Err(Failure::UnknownRoute);}
+        if matches!(action,Action::Travel {to} if self.content.locations[to.index()].kind==a2_content::LocationKind::Town)&&self.group_members(id).iter().any(|member|self.criminal_mark(*member)!=Mark::Clear) {return Err(Failure::NotAllowedHere);}
+        if self.criminal_mark(id)!=Mark::Clear {
+            if self.content.locations[location.index()].kind==a2_content::LocationKind::Town&&matches!(action,Action::Rest {..}|Action::RestToHeal {..}|Action::HangOut {..}|Action::Relax {..}|Action::Treat {care:Care::Town,..}) {return Err(Failure::NotAllowedHere);}
+            if let Action::Treat {care:Care::Medic {medic},..}=action&& !self.group_members(id).contains(&medic)&&!p.group.is_some_and(|group|self.players.get(medic.index()).is_some_and(|other|other.group==Some(group))) {return Err(Failure::NotAllowedHere);}
+        }
         let collapsed=p.nerve.course.collapse_until>self.time.day();
         if collapsed&&!matches!(action,Action::Rest {..}|Action::RestToHeal {..}|Action::Wait {..}) {return Err(Failure::NotAllowedHere);}
         if self.nerve_level(id)>=4&&matches!(action,Action::FightBoss) {return Err(Failure::NotAllowedHere);}
@@ -315,8 +331,17 @@ impl World {
             let members=self.group_members(id);
             if members.iter().any(|member|self.players[member.index()].body.location!=location) {return Err(Failure::NotAtLocation);}
             if members.iter().any(|member|self.players[member.index()].wallet<fee) {return Err(Failure::InsufficientCol);}
-            for member in members {self.pay_sink(member,fee,crate::ledger::MoneySink::Service).expect("group fare validated");}
         }
+        if matches!(action,Action::Travel {..})&&self.violence_innate(id,a2_content::runtime::TraitName::Selfless) {
+            let view=self.observe_view_minding(id,self.players[id.index()].mind.status());
+            if view.here.players.iter().any(|seen|seen.hurt.bleeding||seen.hurt.infection>0) {
+                let cause=self.cause_named("passed-by-trouble").expect("a selfless departure has an authored stress cause");
+                self.strain_by(id,cause,i64::from(self.content.violence.passing_strain));
+                if self.violence.pending.is_some() {return Ok(());}
+            }
+        }
+        if let Some(fee)=fee {for member in self.group_members(id) {self.pay_sink(member,fee,crate::ledger::MoneySink::Service).expect("group fare validated");}}
+
         if safe&&matches!(action,Action::Rest{..}|Action::RestToHeal{..}) {let members=self.group_members(id);self.take_beds(&members)?;}
         if matches!(action,Action::FightBoss){let boss=self.content.bosses.iter().find(|b|b.location==location&&!self.content.is_retired(b.id)).expect("validated").id;self.bosses[boss.index()].engaged_by=Some(id);self.bosses[boss.index()].attempts+=1;}
         let ends=SimTime(self.time.0.checked_add(duration).expect("episode time fits"));let episode=EpisodeId(self.next_episode);self.next_episode=self.next_episode.checked_add(1).expect("episodes exhausted");
@@ -347,6 +372,7 @@ impl World {
         let targets=legal.target.map_or(a2_battle::TargetSpec::SelfOnly,|target|a2_battle::TargetSpec::Actors(vec![target]));
         let input=BattleInput {episode:waiting.episode,index:waiting.index,actor:waiting.actor,intent:a2_battle::ActionIntent {ability:legal.ability,targets,aim,stance:None}};
         self.battle_inputs.push(input);self.pending_battle=None;
+        if self.violence.pending.is_some() {self.resume_player_violence();}
         Ok(())
     }
     /// The kinds of part an offered blow may be aimed at: those its target's body has, when the technique can be aimed at all.

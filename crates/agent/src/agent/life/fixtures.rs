@@ -195,7 +195,7 @@ impl Scene {
         let mut actor=self.observers[id.index()].clone();
         actor.time=Clock {day:self.time.day(),minute_of_day:self.time.minute_of_day()};
         let at=actor.me.location;actor.here.location=at;
-        actor.here.players=self.observers.iter().filter(|other|other.me.id!=id&&other.me.location==at).map(|other|PerceivedPlayer {group:None, asked_turnback:false,nerve_band:0,player:other.me.id,level:other.me.level,weapon:other.me.weapon.clone(),party:None,raid:None,missing_parts:Vec::new(),hurt:Default::default()}).collect();
+        actor.here.players=self.observers.iter().filter(|other|other.me.id!=id&&other.me.location==at).map(|other|PerceivedPlayer {mark:Default::default(),group:None, asked_turnback:false,nerve_band:0,player:other.me.id,level:other.me.level,weapon:other.me.weapon.clone(),party:None,raid:None,missing_parts:Vec::new(),hurt:Default::default()}).collect();
         actor.here.routes=self.content.edges.iter().filter(|edge|!edge.hidden).filter_map(|edge| {
             let to=if edge.from==at {edge.to} else if edge.to==at {edge.from} else {return None;};
             Some(RouteStatus {fee:if edge.minutes==0 {self.content.hub_travel_fee(at,to).expect("instant routes connect paid floor hubs")}else{0},to,minutes:edge.minutes})

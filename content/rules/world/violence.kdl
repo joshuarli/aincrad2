@@ -1,0 +1,119 @@
+pack "world"
+
+violence "rules" {
+    passing-strain 20
+    harm-strain 35
+    kill-strain 90
+    duel-kill-strain 60
+    righteous-kill-strain 35
+    evil-kill-ease 25
+    kill-ceiling -300
+    unseen-kill-karma -200
+    righteousness-karma 60
+    duel-kill-karma -200
+    duel-fame-divisor 500
+    vengeance-days 30
+    equal-strength 1500
+    callous-strain 250
+}
+
+stress-cause "having-done-harm" { title "Having harmed a person"; }
+
+fact "player-attacked" {
+    truth "none"
+    args "player" "player"
+    value "bool"
+    secrecy 300
+    news 950
+    decay-per-day 20
+    price 10
+    lie-allowed #true
+    track #true
+    floor 100
+    cap 12
+}
+fact "player-killed" {
+    truth "none"
+    args "player" "player"
+    value "bool"
+    secrecy 400
+    news 1000
+    decay-per-day 2
+    price 20
+    lie-allowed #true
+    track #true
+    floor 100
+    cap 16
+}
+
+verb "attack-player" {
+    kind "act"
+    resolver "attack-player"
+    describe "Attack a person outside a safe place, from an exceptional recorded cause."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns "player-attacked" "player-killed"
+    chronicle "attacked-player" "killed-player" "marked" "death"
+}
+
+deed "attacked-player" { witness "all-present"; unit "event"; every 1; describe "Struck a person."; weight 600; regard -700; news 980; decay-per-day 3; }
+deed "killed-player" { witness "all-present"; unit "event"; every 1; describe "Killed a person."; weight 1500; regard -1000; news 1000; decay-per-day 1; }
+deed "duel-won" { witness "actors"; unit "value"; every 1; describe "Won an agreed duel."; weight 100; regard 500; news 800; decay-per-day 5; }
+deed "duel-lost" { witness "all-present"; unit "event"; every 1; describe "Lost a duel they called."; weight 200; regard -150; news 700; decay-per-day 8; }
+deed "duel-refused" { witness "all-present"; unit "event"; every 1; describe "Refused an equal's public challenge."; weight 100; regard -100; news 500; decay-per-day 12; }
+
+chronicle "duel" {
+    significance 650
+    template "{challenger} and {opponent} fought an agreed duel in {loc}; the winner was {winner}."
+    actor "challenger"
+    actor "opponent"
+    actor "winner" optional=#true
+    value "terms" type="number"
+    second "public" type="number"
+    commitment "promise"
+    caused
+}
+chronicle "duel-lost" {
+    significance 250
+    template "{challenger} lost the duel they called against {opponent}."
+    actor "challenger"
+    actor "opponent"
+    commitment "promise"
+    deed "challenger" "duel-lost"
+    caused
+}
+chronicle "duel-refused" {
+    significance 200
+    template "{refuser} refused {challenger}'s public duel challenge."
+    actor "refuser"
+    actor "challenger"
+    commitment "promise"
+    deed "refuser" "duel-refused"
+    caused
+}
+chronicle "attacked-player" {
+    significance 700
+    template "{attacker} attacked {victim} in {loc}, with situation {situation}."
+    actor "attacker"
+    actor "victim"
+    value "situation" type="number"
+    deed "attacker" "attacked-player"
+    karma "attacker" -100
+    decided-by "attacker"
+    caused
+}
+chronicle "killed-player" {
+    significance 1000
+    template "{killer} killed {victim} in {loc}, with situation {situation}."
+    actor "killer"
+    actor "victim"
+    value "situation" type="number"
+    deed "killer" "killed-player"
+    karma "killer" -600
+    caused
+}
+rel-rule "killed-friend" { trust -1000; affinity -1000; respect 0; familiarity 100; memory #true; }
+memory "killed-friend" {}
+
+stress-cause "passed-by-trouble" {title "Passed a stranger in trouble";}

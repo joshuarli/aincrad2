@@ -3,6 +3,8 @@
 pub mod rng;
 pub mod chance;
 pub mod renown;
+pub mod crime;
+pub mod violence;
 pub mod state;
 pub mod mind;
 pub mod receipt;
