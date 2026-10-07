@@ -135,3 +135,37 @@ minimum size of one removes this exact dissolution threshold; whether the
 remaining caller proceeds to a fight requires the next actual run. This is
 not evidence of a passed clear. The one-company receipt chain is saved in
 `.work/navigation-muster-gap/formed.json`.
+
+## Floor 2 lost purpose
+
+Seed 1's thirty-day fast-progression run cleared Floor 1 but never attempted
+the next required field boss, Bullbous Bow. The saved pack still asked level
+11 and three raiders for that boss, despite Asterius asking level 6 and one.
+Bullbous bars entry to the Lapis Labyrinth; the parent subsequently corrected
+the field-boss difficulty as part of its broader content changes.
+
+The first Bullbous company, raid 3/call 49505, formed at minute 37380 with
+players 405, 452 and 576. A verified stored checkpoint at minute 37440 shows
+leader 452 at full 2160 HP, fatigue 243, no injuries, a known open route to
+the den, and an empty goal list and intention. Its actual compiled career is
+frontliner (5), which authors `clear-boss` (7) at priority 1800. Both followers
+held `continue-formed-raid` plans while sharing the leader's wait. Player 405
+left at 37500, dropping the company below its old minimum and dissolving it.
+
+Successful formation now invalidates each attendee's existing review date
+once. The next normal career review can renew authored purposes after that
+actual commitment event. It does not directly add a goal, change scores,
+override safety, or repeatedly bypass later abandonment. Failed musters keep
+the ordinary daily retry cadence. No schema or per-agent storage changed.
+
+The regression exercises shared announcement, request, acceptance and
+muster, then checks normal authored goal renewal and native travel. Its
+healthy fixture reproduces the missing renewal before the fix. The first
+fixture attempt had inherited a zero emergency-fatigue threshold, which was
+corrected without changing any production recovery guard. Final verification
+uses the wrapper-disabled isolated root target: the regression and three
+existing guards passed (accepted present roster, frozen pattern sharing with
+equal hashes, and below-minimum dissolution restoring parties). Four focused
+tests passed; Cargo and source were released to the parent. No wider checks
+or new campaign were run. Evidence and RED/GREEN logs are under
+`.work/navigation-floor2-gap/`.
