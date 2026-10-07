@@ -223,6 +223,8 @@ pub(super) struct Ctx<'a> {
     pub(super) dealings:OnceCell<Vec<a2_analysis::knowledge::Dealings>>,
     pub(super) hearings:OnceCell<Vec<Vec<(usize,usize)>>>,
     pub(super) renown:OnceCell<super::renown::RenownIndex>,
+    /// Prior histories shared by all narrated fights in this frozen report.
+    pub(super) dossiers:OnceCell<a2_analysis::fights::DossierIndex<'a>>,
     /// Death event identities, retained independently of chronicle slots.
     pub(super) death_events:OnceCell<Vec<EventId>>,
     /// The decisions kept beside the run, by whose they were.
@@ -234,7 +236,7 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,folded:Cell::new(false),since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),nerve:OnceCell::new(),economy:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),renown:OnceCell::new(),death_events:OnceCell::new(),places:OnceCell::new(),traffic:OnceCell::new()}
+        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,folded:Cell::new(false),since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),nerve:OnceCell::new(),economy:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),places:OnceCell::new(),traffic:OnceCell::new()}
     }
     /// The same history as one tab of a page: standing at `moment`, having reached no floor
     /// above `reached`, and `shared` when the page has other tabs.

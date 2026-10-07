@@ -175,7 +175,11 @@ impl World {
         let location=player.body.location;
         self.content.stock_market(location)?;
         let price=|stock:usize|self.stock_price(location,Stock::ALL[stock]).expect("the town has a market");
-        Some(StockQuotes {buy:std::array::from_fn(|stock|self.vendor_charge(player.id,price(stock))),sell:std::array::from_fn(|stock|self.vendor_payment(player.id,self.stock_buyback(price(stock))))})
+        // All ten prices use the same frozen haggling value. Its first evaluation
+        // follows the first base price, preserving missing-market and price failures.
+        let haggle=std::cell::OnceCell::new();
+        let quote=|price,sign|crate::conditions::haggled(price,*haggle.get_or_init(||self.stat(player.id,a2_content::stats::Stat::Haggle,0)),self.content.tuning.haggle_step,sign);
+        Some(StockQuotes {buy:std::array::from_fn(|stock|quote(price(stock),-1)),sell:std::array::from_fn(|stock|quote(self.stock_buyback(price(stock)),1))})
     }
     fn market_at(&self,id:PlayerId,vendor:VendorId)->Result<LocationId,Failure> {
         let location=self.players[id.index()].body.location;
@@ -580,6 +584,38 @@ pub(crate) mod tests {
         report.act_failures.first().map_or(Ok(()),|(_,failure)|Err(failure.clone()))
     }
     pub(crate) fn told(world:&World,name:ChronicleName)->Vec<&ChronicleEvent> {let kind=world.content.runtime.chronicle(name).unwrap();world.chronicle.iter().filter(|event|event.kind==kind).collect()}
+
+    #[test]
+    fn haggle_market_quotes_match_individual_prices_and_preserve_missing_market() {
+        use a2_content::stats::{ModifierDef,ModifierKind,Stat};
+        let mut world=world();
+        let kind=ConditionId(u16::try_from(world.content.conditions.len()).unwrap());
+        {let content=std::sync::Arc::make_mut(&mut world.content);content.tuning.haggle_step=15;
+            content.conditions.push(a2_content::ConditionDef {id:kind,name:"haggling-test".into(),title:String::new(),slot:None,describe:String::new(),lasts_minutes:600,graded:true,modifiers:Vec::new(),in_a_fight:None,then:None});
+            content.nerve.levels=[20,40,60,80,100].into_iter().map(|at|a2_content::NerveLevelDef {at,title:String::new(),modifiers:vec![ModifierDef {stat:Stat::Haggle,kind:ModifierKind::Flat,amount:-1,per_level:false}]}).collect();
+        }
+        world.players[0].conditions=vec![ActiveCondition {kind,grade:1,until:a2_base::SimTime(600)}];
+        for (flat,scale) in [(-3,0),(3,125),(0,-1500)] {
+            std::sync::Arc::make_mut(&mut world.content).conditions[kind.index()].modifiers=vec![ModifierDef {stat:Stat::Haggle,kind:ModifierKind::Flat,amount:flat,per_level:true},ModifierDef {stat:Stat::Haggle,kind:ModifierKind::Scale,amount:scale,per_level:true}];
+            for grade in [1,5] {for stress in [0,55,100] {
+                world.players[0].conditions[0].grade=grade;world.players[0].nerve.stress=stress;
+                let player=&world.players[0];let quotes=world.observe_market(player).unwrap();
+                for stock in Stock::ALL {
+                    let price=world.stock_price(player.body.location,*stock).unwrap();
+                    assert_eq!(quotes.buy[stock.index()],world.vendor_charge(player.id,price));
+                    assert_eq!(quotes.sell[stock.index()],world.vendor_payment(player.id,world.stock_buyback(price)));
+                }
+            }}
+        }
+        std::sync::Arc::make_mut(&mut world.content).conditions[kind.index()].modifiers=vec![ModifierDef {stat:Stat::Haggle,kind:ModifierKind::Flat,amount:i16::MAX,per_level:true},ModifierDef {stat:Stat::Haggle,kind:ModifierKind::Scale,amount:i16::MAX,per_level:true}];
+        world.players[0].conditions[0].grade=u8::MAX;world.players[0].body.location=HOLLOW;
+        assert_eq!(world.observe_market(&world.players[0]),None);
+        world.players[0].body.location=TOWN;
+        let panic_text=|panic:Box<dyn std::any::Any+Send>|panic.downcast_ref::<String>().cloned().or_else(||panic.downcast_ref::<&str>().map(|text|(*text).to_owned())).unwrap();
+        let expected=panic_text(std::panic::catch_unwind(||world.vendor_charge(PlayerId(0),world.stock_price(TOWN,Stock::Hide).unwrap())).unwrap_err());
+        let actual=panic_text(std::panic::catch_unwind(||world.observe_market(&world.players[0])).unwrap_err());
+        assert_eq!(actual,expected);
+    }
 
     #[test]
     fn a_material_drop_converts_the_raw_piece_into_only_the_stock_that_fits() {

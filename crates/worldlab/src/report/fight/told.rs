@@ -13,7 +13,7 @@ impl<'a> Ctx<'a> {
         let links=FightLinks {ctx:self,fight};
         let mut body=String::new();
         write!(body,"<h3>{title}</h3>").expect("string write");
-        let dossier=fights::dossier(&saved.world,&saved.content,fight);
+        let dossier=self.dossiers.get_or_init(||fights::DossierIndex::new(&saved.world,&saved.content)).dossier(fight);
         let reading=Reading::new(Source {pack,text:&saved.text,setup:&fight.setup,dossier:&dossier,log:&outcome.log,trace:outcome.trace.as_ref()});
         if deferred {body.push_str(&a2_battle_text::sheet::sheet_deferred(&reading,Viewpoint::Omniscient,&links));}
         else {body.push_str(&a2_battle_text::sheet::sheet(&reading,Viewpoint::Omniscient,&links));}

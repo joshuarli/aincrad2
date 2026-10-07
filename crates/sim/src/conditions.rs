@@ -20,7 +20,7 @@ fn changes_memory(modifiers:&[a2_content::stats::ModifierDef])->bool {
     modifiers.iter().any(|modifier|matches!(modifier.stat,Stat::BeliefCapacity|Stat::Steadiness))
 }
 /// A price with `points` of haggling taken off it (`sign` -1) or put on it (`sign` 1), each worth `step` permille.
-fn haggled(price:u32,points:i32,step:u16,sign:i64)->u32 {
+pub(crate) fn haggled(price:u32,points:i32,step:u16,sign:i64)->u32 {
     u32::try_from(mul_div(i64::from(price),(1000+sign*i64::from(points)*i64::from(step)).max(0),1000)).expect("a haggled price fits")
 }
 

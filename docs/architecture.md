@@ -685,6 +685,16 @@ queries borrow the existing per-player event lists. Registry publication groups
 borrowed deed beliefs per holder for that publication only; each holder's checked
 name subtotal and the original player order remain unchanged.
 
+Fight narration uses `a2_analysis::fights::DossierIndex` borrowed from a frozen
+world and content pack, replacing the free `dossier` query. It stores the minimum
+retained fight ID per player and only two-person friendship and rescue records.
+Each relation retains the maximum chronicle timestamp through its position, so
+even an unrelated future event stops a historical reading at the same point.
+Vendor and bulk-market projections reuse one lazy haggling value within their
+quote batch. A steadiness query reuses its personal modifier totals for its
+strain thresholds, retaining the separate rounding and checked applications.
+None of these derived calculations survives a simulation mutation.
+
 Belief capacity is reconciled in the mutations that change it: strain crossings,
 permanent marks, lifestyle and collection grades, and the application, replacement,
 expiry or removal of conditions that affect memory or steadiness. Eviction preserves

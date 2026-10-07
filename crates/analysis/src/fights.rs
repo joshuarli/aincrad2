@@ -2,7 +2,7 @@
 
 use a2_battle::{BattlePack, Outcome, Recorder};
 use a2_battle_text::{Dossier, History, ItemCard, Outsider, PersonCard, Pronouns, Relation};
-use a2_base::ids::{BossId, ItemId, ItemKindId, MonsterId, PlayerId};
+use a2_base::{SimTime,ids::{BossId, FightId, ItemId, ItemKindId, MonsterId, PlayerId}};
 use a2_battle_text::Mention;
 use crate::told::{Entity, Mentioned, Rule, Told};
 use a2_content::Content;
@@ -18,55 +18,79 @@ pub fn replay(pack: &BattlePack, fight: &FightRecord) -> Outcome {
     fight.resolve(pack, Recorder::Full)
 }
 
-/// Who the narrator is told the combatants are: people by name, what they met by its
-/// kind, each carried piece by the name and maker the world knows it by, and what was
-/// already true of them when the fight began. Nothing that happened after it is included:
-/// a fight is told as it was fought, not as hindsight would have it. A maker or mender
-/// outside the fight is keyed by their player id, so a page can link them.
-pub fn dossier(world: &World, content: &Content, fight: &FightRecord) -> Dossier {
-    let mut dossier = Dossier::default();
-    for (index, combatant) in fight.setup.combatants.iter().enumerate() {
-        let player = fight.players.get(index).copied();
-        let mut history = Vec::new();
-        if player.is_some() && combatant.injuries.iter().any(|injury| injury.permanent) { history.push(History::Scarred); }
-        if player.is_some_and(|id| world.fights.iter().any(|earlier| earlier.id < fight.id && earlier.players.contains(&id))) { history.push(History::Survivor); }
-        dossier.people.push(PersonCard {
-            actor: combatant.id,
-            name: player.map_or_else(String::new, |id| player_name(world, content, id).to_owned()),
-            pronouns: if player.is_some() { Pronouns::They } else { Pronouns::It },
-            traits: Vec::new(),
-            history,
-        });
-        for equipped in &combatant.equipment {
-            // The bridge keys a carried piece by its world item, offset so zero means none.
-            let Some(item) = equipped.provenance.checked_sub(1).and_then(|id| world.items.get(id as usize)) else { continue };
-            // Whoever last worked it successfully before the fight made it what it was then.
-            let maker = item.upgrades.iter().rev().find(|(time, _, _, succeeded)| *succeeded && *time <= fight.time).map(|(_, smith, _, _)| *smith);
-            // Only the last mending is remembered; one made after the fight says nothing about the piece that was fought with.
-            let mender = item.mended.filter(|mend| mend.time <= fight.time).and_then(|mend| mend.by);
-            dossier.items.push(ItemCard {
-                provenance: equipped.provenance,
-                name: Some(content.items[item.kind.index()].name.clone()),
-                maker: maker.map(|maker| outsider(world, content, maker)),
-                material: None,
-                repairs: mender.map(|mender| outsider(world, content, mender)).into_iter().collect(),
+struct PriorRelation {through:SimTime,first:PlayerId,second:PlayerId,relation:Relation}
+/// Shared prior history for every fight narrated from one frozen world. Borrowing the
+/// world prevents the index from surviving a mutation of its source history.
+pub struct DossierIndex<'a> {world:&'a World,content:&'a Content,first_fights:Vec<Option<FightId>>,relations:Vec<PriorRelation>}
+impl<'a> DossierIndex<'a> {
+    pub fn new(world:&'a World,content:&'a Content)->Self {
+        let mut first_fights:Vec<Option<FightId>>=vec![None;world.players.len()];
+        for fight in &world.fights {
+            for player in &fight.players {first_fights[player.index()]=Some(first_fights[player.index()].map_or(fight.id,|first|first.min(fight.id)));}
+        }
+        let kind=|name:&str|content.chronicle_kinds.iter().find(|kind|kind.name==name).map(|kind|kind.id);
+        let (friended,saved)=(kind("friend-added"),kind("saved"));
+        let mut relations=Vec::new();let mut through=SimTime(0);
+        for event in &world.chronicle {
+            // The scalar reading stops at the first future event, including events
+            // unrelated to these players. The prefix maximum retains that cutoff.
+            through=through.max(event.time);
+            let [first,second]=event.actors[..] else {continue;};
+            let relation=if Some(event.kind)==friended {Relation::Friend} else if Some(event.kind)==saved {Relation::SavedBy} else {continue;};
+            relations.push(PriorRelation {through,first,second,relation});
+        }
+        Self {world,content,first_fights,relations}
+    }
+
+    /// Who the narrator is told the combatants are: people by name, what they met by its
+    /// kind, each carried piece by the name and maker the world knows it by, and what was
+    /// already true of them when the fight began. Nothing that happened after it is included:
+    /// a fight is told as it was fought, not as hindsight would have it. A maker or mender
+    /// outside the fight is keyed by their player id, so a page can link them.
+    pub fn dossier(&self, fight: &FightRecord) -> Dossier {
+        let (world,content)=(self.world,self.content);
+        let mut dossier = Dossier::default();
+        for (index, combatant) in fight.setup.combatants.iter().enumerate() {
+            let player = fight.players.get(index).copied();
+            let mut history = Vec::new();
+            if player.is_some() && combatant.injuries.iter().any(|injury| injury.permanent) { history.push(History::Scarred); }
+            if player.is_some_and(|id| self.first_fights[id.index()].is_some_and(|first|first<fight.id)) { history.push(History::Survivor); }
+            dossier.people.push(PersonCard {
+                actor: combatant.id,
+                name: player.map_or_else(String::new, |id| player_name(world, content, id).to_owned()),
+                pronouns: if player.is_some() { Pronouns::They } else { Pronouns::It },
+                traits: Vec::new(),
+                history,
             });
+            for equipped in &combatant.equipment {
+                // The bridge keys a carried piece by its world item, offset so zero means none.
+                let Some(item) = equipped.provenance.checked_sub(1).and_then(|id| world.items.get(id as usize)) else { continue };
+                // Whoever last worked it successfully before the fight made it what it was then.
+                let maker = item.upgrades.iter().rev().find(|(time, _, _, succeeded)| *succeeded && *time <= fight.time).map(|(_, smith, _, _)| *smith);
+                // Only the last mending is remembered; one made after the fight says nothing about the piece that was fought with.
+                let mender = item.mended.filter(|mend| mend.time <= fight.time).and_then(|mend| mend.by);
+                dossier.items.push(ItemCard {
+                    provenance: equipped.provenance,
+                    name: Some(content.items[item.kind.index()].name.clone()),
+                    maker: maker.map(|maker| outsider(world, content, maker)),
+                    material: None,
+                    repairs: mender.map(|mender| outsider(world, content, mender)).into_iter().collect(),
+                });
+            }
         }
-    }
-    if fight.players.len() > 1 {
-        let kind = |name: &str| content.chronicle_kinds.iter().find(|kind| kind.name == name).map(|kind| kind.id);
-        let (friended, saved) = (kind("friend-added"), kind("saved"));
-        let actor = |player| fight.actor(player);
-        for event in world.chronicle.iter().take_while(|event| event.time <= fight.time) {
-            let [first, second] = event.actors[..] else { continue; };
-            let (Some(a), Some(b)) = (actor(first), actor(second)) else { continue; };
-            // A friendship is told from both sides; a rescue from the side of whoever was pulled out.
-            let known: &[(a2_battle::ActorId, a2_battle::ActorId, Relation)] = if Some(event.kind) == friended { &[(a, b, Relation::Friend), (b, a, Relation::Friend)] } else if Some(event.kind) == saved { &[(a, b, Relation::SavedBy)] } else { continue; };
-            for relation in known { if !dossier.relations.contains(relation) { dossier.relations.push(*relation); } }
+        if fight.players.len() > 1 {
+            let actor = |player| fight.actor(player);
+            for record in self.relations.iter().take_while(|record|record.through<=fight.time) {
+                let (Some(a), Some(b)) = (actor(record.first), actor(record.second)) else { continue; };
+                // A friendship is told from both sides; a rescue from the side of whoever was pulled out.
+                let known: &[(a2_battle::ActorId, a2_battle::ActorId, Relation)] = if record.relation==Relation::Friend { &[(a, b, Relation::Friend), (b, a, Relation::Friend)] } else { &[(a, b, Relation::SavedBy)] };
+                for relation in known { if !dossier.relations.contains(relation) { dossier.relations.push(*relation); } }
+            }
+            dossier.relations.sort();
         }
-        dossier.relations.sort();
+        dossier
     }
-    dossier
+
 }
 
 fn outsider(world: &World, content: &Content, player: PlayerId) -> Outsider {
@@ -123,9 +147,10 @@ pub fn recollection(world: &World, content: &Content, text: &a2_battle_text::Nar
     use a2_battle_text::{Reading, Source, Tier, Viewpoint, narrate};
     let pack = &world.battle;
     let mut found = Recollection::default();
+    let dossiers=DossierIndex::new(world,content);
     for fight in &world.fights {
         let outcome = fight.resolve(pack, Recorder::Log);
-        let dossier = dossier(world, content, fight);
+        let dossier = dossiers.dossier(fight);
         let reading = Reading::new(Source { pack, text, setup: &fight.setup, dossier: &dossier, log: &outcome.log, trace: None });
         let summary = narrate(&reading, Tier::Summary, Viewpoint::Omniscient);
         let mut cited = false;
@@ -220,9 +245,10 @@ pub fn promoted(world: &World, content: &Content, text: &a2_battle_text::Narrati
     use a2_battle_text::{Reading, Source, Tier, Viewpoint, narrate};
     let pack = &world.battle;
     let mut lines = Vec::new();
+    let dossiers=DossierIndex::new(world,content);
     for fight in &world.fights {
         let outcome = fight.resolve(pack, Recorder::Log);
-        let dossier = dossier(world, content, fight);
+        let dossier = dossiers.dossier(fight);
         let reading = Reading::new(Source { pack, text, setup: &fight.setup, dossier: &dossier, log: &outcome.log, trace: None });
         let full = narrate(&reading, Tier::Full, Viewpoint::Omniscient);
         for beat in reading.beats.iter().filter(|beat| beat.storylet.is_some() && beat.significance >= text.promote_threshold) {
@@ -242,6 +268,96 @@ pub fn promoted(world: &World, content: &Content, text: &a2_battle_text::Narrati
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn scalar_dossier(world: &World, content: &Content, fight: &FightRecord) -> Dossier {
+        let mut dossier = Dossier::default();
+        for (index, combatant) in fight.setup.combatants.iter().enumerate() {
+            let player = fight.players.get(index).copied();
+            let mut history = Vec::new();
+            if player.is_some() && combatant.injuries.iter().any(|injury| injury.permanent) { history.push(History::Scarred); }
+            if player.is_some_and(|id| world.fights.iter().any(|earlier| earlier.id < fight.id && earlier.players.contains(&id))) { history.push(History::Survivor); }
+            dossier.people.push(PersonCard {
+                actor: combatant.id,
+                name: player.map_or_else(String::new, |id| player_name(world, content, id).to_owned()),
+                pronouns: if player.is_some() { Pronouns::They } else { Pronouns::It },
+                traits: Vec::new(),
+                history,
+            });
+            for equipped in &combatant.equipment {
+                // The bridge keys a carried piece by its world item, offset so zero means none.
+                let Some(item) = equipped.provenance.checked_sub(1).and_then(|id| world.items.get(id as usize)) else { continue };
+                // Whoever last worked it successfully before the fight made it what it was then.
+                let maker = item.upgrades.iter().rev().find(|(time, _, _, succeeded)| *succeeded && *time <= fight.time).map(|(_, smith, _, _)| *smith);
+                // Only the last mending is remembered; one made after the fight says nothing about the piece that was fought with.
+                let mender = item.mended.filter(|mend| mend.time <= fight.time).and_then(|mend| mend.by);
+                dossier.items.push(ItemCard {
+                    provenance: equipped.provenance,
+                    name: Some(content.items[item.kind.index()].name.clone()),
+                    maker: maker.map(|maker| outsider(world, content, maker)),
+                    material: None,
+                    repairs: mender.map(|mender| outsider(world, content, mender)).into_iter().collect(),
+                });
+            }
+        }
+        if fight.players.len() > 1 {
+            let kind = |name: &str| content.chronicle_kinds.iter().find(|kind| kind.name == name).map(|kind| kind.id);
+            let (friended, saved) = (kind("friend-added"), kind("saved"));
+            let actor = |player| fight.actor(player);
+            for event in world.chronicle.iter().take_while(|event| event.time <= fight.time) {
+                let [first, second] = event.actors[..] else { continue; };
+                let (Some(a), Some(b)) = (actor(first), actor(second)) else { continue; };
+                // A friendship is told from both sides; a rescue from the side of whoever was pulled out.
+                let known: &[(a2_battle::ActorId, a2_battle::ActorId, Relation)] = if Some(event.kind) == friended { &[(a, b, Relation::Friend), (b, a, Relation::Friend)] } else if Some(event.kind) == saved { &[(a, b, Relation::SavedBy)] } else { continue; };
+                for relation in known { if !dossier.relations.contains(relation) { dossier.relations.push(*relation); } }
+            }
+            dossier.relations.sort();
+        }
+        dossier
+    }
+
+
+    #[test]
+    fn indexed_dossiers_preserve_chronicle_cutoffs_and_minimum_fight_ids() {
+        use a2_base::{SimTime,ids::{EpisodeId,EventId,FightId,LocationId}};
+        use a2_sim::{bridge::FightResult,state::{ChronicleEvent,Life}};
+        let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let mut content=a2_cardinal::compile(&directory).unwrap();content.population.count=4;
+        let pack=a2_cardinal::battle::compile_battle_unlocked(&directory).unwrap().0;
+        let mut world=World::new(&content,&pack,1);
+        let players=vec![PlayerId(0),PlayerId(1)];let monster=content.monsters[0].id;
+        let setup=world.encounter_setup(&players,monster,1,EpisodeId(0),0);
+        let mut fight=FightRecord {id:FightId(10),time:SimTime(10),episode:EpisodeId(0),encounter_index:0,location:content.population.start,raid:None,expedition:None,monster,count:1,boss:None,players,setup,result:FightResult::Defeated,events:vec![],significance:1,digest:[0;32],choices:vec![],rewards:vec![]};
+        fight.setup.combatants[0].injuries.push(a2_battle::Injury {part:a2_battle::PartId(0),wound:None,severity:1,permanent:true,treated:false,prosthetic:None});
+        world.fights=[(100,vec![PlayerId(0)]),(2,vec![PlayerId(0),PlayerId(0)]),(60,vec![PlayerId(1)])].into_iter().map(|(id,players)|{let mut previous=fight.clone();previous.id=FightId(id);previous.players=players;previous}).collect();
+        world.players[1].life=Life::Dead {at:SimTime(40),event:EventId(0)};
+        world.chronicle.clear();
+        for (time,name,actors) in [(0,"friend-added",vec![0,1]),(30,"near-death",vec![2]),(2,"saved",vec![0,1]),(3,"friend-added",vec![0,1]),(4,"friend-added",vec![0,0]),(5,"friend-added",vec![0,1,2]),(6,"friend-added",vec![2,3])] {
+            let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
+            world.chronicle.push(ChronicleEvent {id,time:SimTime(time),kind:content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id,actors:actors.into_iter().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value:0,expedition:None,fact:None,second:None});
+        }
+        for item in &mut world.items {
+            item.upgrades=vec![(SimTime(1),PlayerId(2),1,true),(SimTime(8),PlayerId(3),2,false),(SimTime(20),PlayerId(3),2,true)];
+            item.mended=Some(a2_sim::state::Mend {time:SimTime(20),by:Some(PlayerId(3)),quality:1,count:1});
+        }
+        let index=DossierIndex::new(&world,&content);
+        let before=index.dossier(&fight);assert_eq!(before,scalar_dossier(&world,&content,&fight));
+        assert_eq!(before.people[0].history,vec![History::Scarred,History::Survivor]);
+        assert!(before.people[1].history.is_empty());
+        assert_eq!(before.relations.len(),2,"the unrelated future event cuts off every later relation");
+        assert!(!before.items.is_empty(),"the fixture carries world items");
+        assert!(before.items.iter().all(|item|item.maker.as_ref().is_some_and(|maker|maker.key==2)&&item.repairs.is_empty()));
+        fight.time=SimTime(40);
+        let after=index.dossier(&fight);assert_eq!(after,scalar_dossier(&world,&content,&fight));
+        assert_eq!(after.relations.len(),4,"friendship is symmetric, duplicate actors add one self relation, rescue is directed");
+        assert!(after.items.iter().all(|item|item.maker.as_ref().is_some_and(|maker|maker.key==3)&&item.repairs.iter().map(|repair|repair.key).collect::<Vec<_>>()==[3]));
+        assert!(after.relations.contains(&(fight.actor(PlayerId(0)).unwrap(),fight.actor(PlayerId(1)).unwrap(),Relation::SavedBy)));
+        fight.players=vec![PlayerId(2),PlayerId(3)];
+        assert_eq!(index.dossier(&fight),scalar_dossier(&world,&content,&fight));
+        assert!(index.dossier(&fight).people.iter().all(|person|!person.history.contains(&History::Survivor)));
+        fight.players.clear();
+        assert_eq!(index.dossier(&fight),scalar_dossier(&world,&content,&fight));
+        assert!(index.dossier(&fight).people.iter().all(|person|person.name.is_empty()&&person.history.is_empty()));
+    }
 
     #[test]
     fn an_injury_reads_in_a_history_as_it_does_in_a_journal() {

@@ -748,7 +748,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
             let outcome=a2_analysis::fights::replay(pack,fight);
             assert_eq!(outcome.state_digest,fight.digest,"seed {seed} fight {}: the record resolves to the fight that was fought",fight.id.0);
             assert_eq!(outcome.log_digest,a2_battle::resolve(pack,&fight.setup,&mut a2_battle::Doctrine::new(pack),Recorder::Log).log_digest,"the trace changes nothing in the log");
-            let dossier=a2_analysis::fights::dossier(&saved.world,&saved.content,fight);
+            let dossier=a2_analysis::fights::DossierIndex::new(&saved.world,&saved.content).dossier(fight);
             let reading=Reading::new(Source {pack,text,setup:&fight.setup,dossier:&dossier,log:&outcome.log,trace:outcome.trace.as_ref()});
             let (headline,summary,full)=(narrate(&reading,Tier::Headline,Viewpoint::Omniscient),narrate(&reading,Tier::Summary,Viewpoint::Omniscient),narrate(&reading,Tier::Full,Viewpoint::Omniscient));
             let label=format!("seed {seed} fight {}",fight.id.0);

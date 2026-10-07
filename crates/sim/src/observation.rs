@@ -161,7 +161,11 @@ impl World {
         let mut kinds:Vec<_>=player.inventory.keys().copied().chain(player.unique_items.iter().map(|id|self.items[id.index()].kind)).collect();
         kinds.sort_unstable();kinds.dedup();
         // Every price quoted is this person's own: what the vendor would charge or pay them.
-        let buyback=kinds.into_iter().map(|kind|BuybackQuote {kind,unit_price:self.vendor_payment(player.id,u32::from(self.content.items[kind.index()].sell_price))}).collect();
+        // The player is frozen for all quotes. Evaluate haggling at the first price
+        // so an empty quote list does not read stats or introduce a failure.
+        let haggle=std::cell::OnceCell::new();
+        let quote=|price,sign|crate::conditions::haggled(price,*haggle.get_or_init(||self.stat(player.id,a2_content::stats::Stat::Haggle,0)),self.content.tuning.haggle_step,sign);
+        let buyback=kinds.into_iter().map(|kind|BuybackQuote {kind,unit_price:quote(u32::from(self.content.items[kind.index()].sell_price),1)}).collect();
         let mut services=Vec::new();
         for &item in &player.unique_items {
             let instance=&self.items[item.index()];let definition=&self.content.items[instance.kind.index()];
@@ -176,7 +180,7 @@ impl World {
         }
         // A shop's books are for sale beside what it stocks.
         let shelves=vendor.stock.iter().map(|stock|(stock.item,stock.price)).chain(self.content.books_sold(vendor.id).filter(|(book,_)|!vendor.stock.iter().any(|stock|stock.item==book.item)).map(|(book,price)|(book.item,price)));
-        VendorStatus {vendor:vendor.id,stock:shelves.map(|(item,price)|VendorStock {kind:item,buy_price:self.vendor_charge(player.id,u32::from(price)),sell_price:self.vendor_payment(player.id,u32::from(self.content.items[item.index()].sell_price))}).collect(),buyback,services}
+        VendorStatus {vendor:vendor.id,stock:shelves.map(|(item,price)|VendorStock {kind:item,buy_price:quote(u32::from(price),-1),sell_price:quote(u32::from(self.content.items[item.index()].sell_price),1)}).collect(),buyback,services}
     }
     /// Whether a person has any notion of a way between two places: it is on their map, or they believe in one.
     pub(crate) fn knows_route(&self,player:PlayerId,from:LocationId,to:LocationId)->bool {if self.edge_between(from,to).is_some_and(|edge|self.players[player.index()].map.has_way(edge.id)){return true;}let Some(kind)=self.content.runtime.fact(FactName::Route) else{return false;};self.players[player.index()].beliefs.iter().any(|b|b.key.kind==kind&&((b.key.a==u32::from(from.0)&&b.key.b==u32::from(to.0))||(b.key.b==u32::from(from.0)&&b.key.a==u32::from(to.0)))&&b.confidence>a2_base::Permille::ZERO)}
@@ -300,6 +304,59 @@ impl World {
 mod tests {
     use super::*;
     use a2_base::SimTime;
+
+    fn haggling_world(flat:i16,scale:i16)->World {
+        use a2_content::stats::{ModifierDef,ModifierKind,Stat};
+        let mut world=crate::life::making::materials::tests::world();
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        content.tuning.haggle_step=15;
+        let kind=ConditionId(u16::try_from(content.conditions.len()).unwrap());
+        content.conditions.push(a2_content::ConditionDef {id:kind,name:"haggling-test".into(),title:String::new(),slot:None,describe:String::new(),lasts_minutes:600,graded:true,modifiers:vec![ModifierDef {stat:Stat::Haggle,kind:ModifierKind::Flat,amount:flat,per_level:true},ModifierDef {stat:Stat::Haggle,kind:ModifierKind::Scale,amount:scale,per_level:true}],in_a_fight:None,then:None});
+        content.nerve.levels=[20,40,60,80,100].into_iter().map(|at|a2_content::NerveLevelDef {at,title:String::new(),modifiers:vec![ModifierDef {stat:Stat::Haggle,kind:ModifierKind::Flat,amount:-1,per_level:false},ModifierDef {stat:Stat::Haggle,kind:ModifierKind::Scale,amount:-100,per_level:false}]}).collect();
+        world.players[0].conditions=vec![ActiveCondition {kind,grade:1,until:SimTime(600)}];
+        world
+    }
+
+    fn panic_text(panic:Box<dyn std::any::Any+Send>)->String {
+        panic.downcast_ref::<String>().cloned().or_else(||panic.downcast_ref::<&str>().map(|text|(*text).to_owned())).expect("price failures carry a message")
+    }
+
+    #[test]
+    fn haggle_vendor_quotes_match_individual_prices_with_conditions_and_strain() {
+        for (flat,scale) in [(-3,0),(3,125),(0,-1500)] {
+            let mut world=haggling_world(flat,scale);
+            for grade in [1,5] {for stress in [0,55,100] {
+                world.players[0].conditions[0].grade=grade;world.players[0].nerve.stress=stress;
+                let player=&world.players[0];
+                for vendor in &world.content.vendors {
+                    let quotes=world.vendor_status(vendor,player);
+                    assert!(!quotes.stock.is_empty());assert!(!quotes.buyback.is_empty());
+                    for quote in quotes.buyback {
+                        assert_eq!(quote.unit_price,world.vendor_payment(player.id,u32::from(world.content.items[quote.kind.index()].sell_price)));
+                    }
+                    for quote in quotes.stock {
+                        let price=vendor.stock.iter().find(|stock|stock.item==quote.kind).map(|stock|stock.price)
+                            .or_else(||world.content.books_sold(vendor.id).find(|(book,_)|book.item==quote.kind).map(|(_,price)|price)).unwrap();
+                        assert_eq!(quote.buy_price,world.vendor_charge(player.id,u32::from(price)));
+                        assert_eq!(quote.sell_price,world.vendor_payment(player.id,u32::from(world.content.items[quote.kind.index()].sell_price)));
+                    }
+                }
+            }}
+        }
+    }
+
+    #[test]
+    fn haggle_empty_vendor_quotes_preserve_lazy_stat_failures() {
+        let mut world=haggling_world(i16::MAX,i16::MAX);world.players[0].conditions[0].grade=u8::MAX;
+        let expected=panic_text(std::panic::catch_unwind(||world.vendor_charge(PlayerId(0),100)).unwrap_err());
+        {let content=std::sync::Arc::make_mut(&mut world.content);content.vendors[0].stock.clear();content.books.clear();}
+        world.players[0].inventory.clear();world.players[0].unique_items.clear();
+        let quotes=world.vendor_status(&world.content.vendors[0],&world.players[0]);
+        assert!(quotes.stock.is_empty()&&quotes.buyback.is_empty());
+        std::sync::Arc::make_mut(&mut world.content).vendors[0].stock.push(a2_content::VendorStockDef {item:ItemKindId(0),price:100});
+        let actual=panic_text(std::panic::catch_unwind(||world.vendor_status(&world.content.vendors[0],&world.players[0])).unwrap_err());
+        assert_eq!(actual,expected);
+    }
 
     fn traveling_party()->World {
         let mut content=crate::tests::fixture();content.population.count=5;

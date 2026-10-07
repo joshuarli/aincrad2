@@ -81,5 +81,8 @@ with identical chronicle and HTML. The frozen original native baseline measures
 tallies](report-reuse-1000-30d-2026-10-07.json) bring native time to 31.740404
 seconds (4.89× against the original) and complete history wall time to 63.76
 seconds, with byte-identical causal state, snapshots and HTML. The tenfold target
-remains unmet; continue with repeated quote/stat arithmetic and other measured
-costs. Peak memory remains approximately 6.4 GiB. The 90-day performance stage, balance, roadmap and frontier stages have not started.
+remains unmet. [Quote/stat reuse and shared fight dossiers](quote-dossier-1000-30d-2026-10-07.json)
+bring native time to 30.294622 seconds (5.13×) and complete history wall time to
+59.42 seconds, again with identical saved causal state, snapshots and HTML.
+Continue profiling simulation costs separately from persistence and reports.
+Peak memory remains approximately 6.4 GiB. The 90-day performance stage, balance, roadmap and frontier stages have not started.

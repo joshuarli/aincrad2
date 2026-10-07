@@ -160,7 +160,11 @@ pub fn nerve_stat_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>+Cl
     let steadiness=std::cell::OnceCell::new();
     let threshold=|at:u16|steadiness.get_or_init(||a2_content::stats::ModifierTotals::collect(Stat::Steadiness,modifier_sources(content,traits.clone(),conditions.clone()))).apply(i32::from(at)).clamp(1,100);
     if stat==Stat::DutyWeight&&content.nerve.levels.get(1).is_some_and(|level|i32::from(stress)<threshold(level.at)) {return base;}
-    let value=stat_of(content,traits.clone(),conditions.clone(),stat,base);
+    let totals=a2_content::stats::ModifierTotals::collect(stat,modifier_sources(content,traits.clone(),conditions.clone()));
+    let value=totals.apply(base);
+    // A steadiness query and its strain thresholds have identical personal
+    // sources. Reuse the totals after the queried base has passed its own check.
+    if stat==Stat::Steadiness {steadiness.set(totals).expect("steadiness is first collected for its own stat");}
     if stat==Stat::WarmthGain&&traits.clone().any(|(kind,_)|content.nerve_entries.iter().any(|entry|entry.mark==kind&&entry.effect==a2_content::NerveEffect::Cold)) {return 0;}
     let modifiers=content.nerve.levels.iter().filter(|row|i32::from(stress)>=threshold(row.at)).map(|row|(row.modifiers.as_slice(),1));
     a2_content::stats::modified(stat,value,modifiers)

@@ -133,6 +133,7 @@ impl ModifierTotals {
         Self {flat,scale}
     }
 
+    #[inline]
     pub fn apply(self,base:i32)->i32 {
         i32::try_from(mul_div(i64::from(base) + self.flat, (1000 + self.scale).max(0), 1000)).expect("a modified stat fits")
     }
