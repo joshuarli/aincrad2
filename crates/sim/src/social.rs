@@ -435,7 +435,7 @@ impl World {
         } else {
             if c.phase!=CPhase::Proposed||self.time>=c.window.end {return Err(Failure::TargetUnavailable);}
             if accept {
-                match c.proposal {Proposal::Membership=>self.validate_membership(c.created_by,c.recipient)?,Proposal::Friend=>self.validate_friendship(c.created_by,c.recipient)?,Proposal::PartyInvite=>self.validate_party_join(c.created_by,c.recipient)?,_=>{}}
+                match c.proposal {Proposal::Bribe {..}=>self.validate_bribe_acceptance(c.id)?,Proposal::Membership=>self.validate_membership(c.created_by,c.recipient)?,Proposal::Friend=>self.validate_friendship(c.created_by,c.recipient)?,Proposal::PartyInvite=>self.validate_party_join(c.created_by,c.recipient)?,_=>{}}
                 self.tallies.note(crate::instrumentation::Stage::CommitmentAccepted,None,Ok(()));
                 self.standing.commitments[c.id.index()].phase=CPhase::Open;
                 if c.window.start>self.time {self.schedule(c.window.start,EventKind::CommitmentWindowOpen {id:c.id});}

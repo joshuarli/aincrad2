@@ -8,6 +8,9 @@ pub(super) fn nature(view:&AgentView<'_>,content:&Content,name:TraitName)->bool 
 
 pub(super) fn bribe_value(view:&AgentView<'_>,content:&Content,amount:u32,purpose:&BribePurpose)->i32 {
     if nature(view,content,TraitName::Selfless)||nature(view,content,TraitName::Vain) {return -i32::from(content.tuning.proposal_threshold);}
+    if let BribePurpose::FalseWitness {fact,value}=purpose {
+        if *value<0||view.beliefs.of(fact).is_some_and(|held|held.value==*value) {return -i32::from(content.tuning.proposal_threshold);}
+    }
     let victim=match purpose {BribePurpose::Silence {fact}|BribePurpose::FalseWitness {fact,..}=>Some(PlayerId(fact.a)),_=>None};
     let regard=victim.map_or(0,|person|a2_model::renown::name(content,person,view.beliefs.iter()).standing.max(0));
     let price=i32::from(content.crime.bribe_price)+regard;
