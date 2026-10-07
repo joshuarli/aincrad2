@@ -3,6 +3,7 @@ pack "world"
 // Griselda and Grimlock, who logged in as husband and wife. Written out of the content cards; this file is owned by hand.
 
 cast "griselda" {
+    gender "woman"
     handle "Griselda"
     real-name "Yuuko"
     tier "extended"
@@ -30,6 +31,7 @@ cast "griselda" {
 }
 
 cast "grimlock" {
+    gender "man"
     handle "Grimlock"
     tier "extended"
     age 30

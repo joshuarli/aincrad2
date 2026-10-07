@@ -85,6 +85,7 @@ impl World {
     }
     pub(crate) fn nerve_outcome(&mut self,id:PlayerId,row:&NerveEntryDef,event:EventId) {
         let day=self.time.day();let until=day+u32::from(row.days)+1;
+        if matches!(row.effect,NerveEffect::WalkOut|NerveEffect::Solitary|NerveEffect::Collapse|NerveEffect::Wander)&&let Some(episode)=self.players[id.index()].romance.episode {self.interrupt_romantic(id,episode);}
         match row.effect {
             NerveEffect::Hold=>{},
             NerveEffect::Strike=>unreachable!("player attacks require a violence resolver"),

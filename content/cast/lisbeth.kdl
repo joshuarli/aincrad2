@@ -3,6 +3,7 @@ pack "world"
 // Lisbeth, who wants an anvil of her own. Written out of the content cards; this file is owned by hand.
 
 cast "lisbeth" {
+    gender "woman"
     handle "Lisbeth"
     real-name "Rika Shinozaki"
     tier "core"

@@ -30,7 +30,8 @@ fn player(view:&Observation,world:&a2_sim::World,value:&str)->Result<PlayerId> {
     if let Ok(raw)=value.parse::<u32>(){return Ok(PlayerId(raw));}
     let mut ids=std::collections::BTreeSet::new();
     if view.me.name==value{ids.insert(view.me.id);}
-    for id in view.here.players.iter().map(|entry|entry.player).chain(view.relationships.iter().map(|entry|entry.player)){if world.player_name(id)==value{ids.insert(id);}}
+    for id in view.here.players.iter().map(|entry|entry.player).chain(view.relationships.iter().map(|entry|entry.player))
+        .chain(view.me.romance.marriage.iter().chain(&view.me.romance.previous).filter_map(|bond|bond.other(view.me.id))) {if world.player_name(id)==value{ids.insert(id);}}
     match ids.into_iter().collect::<Vec<_>>().as_slice(){[id]=>Ok(*id),_=>Err("player name is unknown or ambiguous; use an ID".into())}
 }
 
@@ -119,6 +120,14 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
             Command::Act(Act::Reply{message:MessageId(number(arg(1,"message ID")?,"message ID")?),accept})
         }
         "withdraw"=>Command::Act(Act::Withdraw{commitment:CommitmentId(number(arg(1,"commitment ID")?,"commitment ID")?)}),
+        "relationship"=>Command::Action(Action::Relationship {commitment:CommitmentId(number(arg(1,"commitment ID")?,"commitment ID")?)}),
+        "care-for-spouse"=>Command::Action(Action::CareForSpouse),
+        "separate"=>Command::Act(Act::Separate),
+        "tell-affair"=>Command::Act(Act::TellAffair {to:player(view,world,arg(1,"listener")?)?,accused:player(view,world,arg(2,"accused")?)?,lover:player(view,world,arg(3,"lover")?)?,claim:match arg(4,"affirm or deny")? {
+            "affirm"=>true,"deny"=>false,_=>return Err("tell-affair must affirm or deny the claim".into())}}),
+        "accuse-affair"=>Command::Act(Act::AccuseAffair {accused:player(view,world,arg(1,"accused")?)?,lover:player(view,world,arg(2,"lover")?)?}),
+        "answer-accusation"=>Command::Act(Act::AnswerAccusation {to:player(view,world,arg(1,"listener")?)?,lover:player(view,world,arg(2,"lover")?)?,confess:match arg(3,"confess or deny")? {
+            "confess"=>true,"deny"=>false,_=>return Err("answer-accusation must confess or deny".into())}}),
         "found-band"=>Command::Act(Act::FoundBand {to:player(view,world,arg(1,"recipient")?)?}),
         "leave-group"=>Command::Act(Act::LeaveGroup {reason:match arg(1,"cost, leader, company or fear")? {"cost"=>a2_protocol::GroupLeaveReason::Cost,"leader"=>a2_protocol::GroupLeaveReason::Leader,"company"=>a2_protocol::GroupLeaveReason::Company,"fear"=>a2_protocol::GroupLeaveReason::Fear,_=>return Err("unknown departure reason".into())}}),
         "give-purse"=>Command::Act(Act::GivePurse {amount:number(arg(1,"amount")?,"amount")?}),
@@ -195,6 +204,14 @@ mod tests {
         let world=a2_sim::World::new(&content,&a2_battle::BattlePack::default(),1);let before=world.hash();let view=world.observe(PlayerId(0));
         assert!(matches!(parse("hunt 3h",&view,&world).unwrap(),Command::Action(Action::Hunt{hours:3})));
         assert!(matches!(parse("reply 912 accept",&view,&world).unwrap(),Command::Act(Act::Reply{message:MessageId(912),accept:true})));
+        assert!(matches!(parse("relationship 7",&view,&world).unwrap(),Command::Action(Action::Relationship {commitment:CommitmentId(7)})));
+        assert!(matches!(parse("care-for-spouse",&view,&world).unwrap(),Command::Action(Action::CareForSpouse)));
+        assert!(matches!(parse("separate",&view,&world).unwrap(),Command::Act(Act::Separate)));
+        assert!(matches!(parse("tell-affair 1 2 3 affirm",&view,&world).unwrap(),Command::Act(Act::TellAffair {to:PlayerId(1),accused:PlayerId(2),lover:PlayerId(3),claim:true})));
+        assert!(matches!(parse("accuse-affair 2 3",&view,&world).unwrap(),Command::Act(Act::AccuseAffair {accused:PlayerId(2),lover:PlayerId(3)})));
+        assert!(matches!(parse("answer-accusation 1 3 deny",&view,&world).unwrap(),Command::Act(Act::AnswerAccusation {to:PlayerId(1),lover:PlayerId(3),confess:false})));
+        assert!(parse("tell-affair 1 2 3 perhaps",&view,&world).is_err());
+        assert!(parse("answer-accusation 1 3 perhaps",&view,&world).is_err());
         assert!(matches!(parse("look",&view,&world).unwrap(),Command::Inspect(Inspect::Look)));
         assert!(matches!(parse("map",&view,&world).unwrap(),Command::Inspect(Inspect::Map)));
         assert!(matches!(parse("tell 1",&view,&world).unwrap(),Command::Act(Act::Tell{to:PlayerId(1),facts,via:None}) if facts.is_empty()),"a tell that asserts nothing is an introduction");

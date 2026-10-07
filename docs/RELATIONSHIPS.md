@@ -1,13 +1,16 @@
 # Relationships: marriage, intimacy and fidelity
 
-Status: **implementation authorized in parallel**, at the owner's request on 2026-10-07.
+Status: **mechanisms implemented**, with focused proof on 2026-10-07.
+The integrated three-seed 180-day acceptance exercise remains pending;
+[implementation evidence](relationships/IMPLEMENTATION-2026-10-07.md) distinguishes
+resolver checks from autonomous run evidence.
 The owner prioritizes speed and accepts integration work when branches merge.
 This campaign extends existing relationships, commitments, households, beliefs
 and memories. It gives private choices consequences in an ordinary life.
 
 ## 1. Rules
 
-- Marriage is between one man and one woman. Each person has at most one living,
+- Courtship, marriage, intimacy and reconciliation are between one man and one woman. Each person has at most one living,
   active spouse. Forming a second marriage is invalid; an affair does not create
   another marriage.
 - Courtship, marriage and sexual intimacy require both people to be at least 18.
@@ -33,7 +36,15 @@ their consequences; marriage grants no blanket stat bonus.
 Add a typed `Gender` with `Man` and `Woman`. Named cast members have authored
 gender; generated people use authored population weights and a separate keyed
 random stream. Cardinal rejects missing cast identity and invalid weights rather
-than guessing. Existing ages remain authoritative.
+than guessing. Each cast declaration requires `gender "man"` or `gender "woman"`.
+Population declarations use `gender "man" share=1` and `gender "woman" share=1`;
+shares are positive unsigned 16-bit integers, each gender may appear at most once,
+and at least one weighted gender is required. The canonical population gives both
+an equal share. Generated identity draws use the person ID and the independent
+`Gender` stream; changing these weights preserves their sheet, temperament and name.
+Existing ages remain authoritative. Own observations carry gender alongside the
+existing sheet age; present people carry their gender and sheet age in both native
+and external projections.
 
 Keep an append-only `Vec` of records indexed by a typed `MarriageId`. A record
 names both spouses, its beginning, its end when present, and the reason it ended.
@@ -58,7 +69,8 @@ death, withdrawal and interruption release both without orphaned decisions.
 Native code reads its own bond and subjective knowledge of other people through
 `AgentView`. External controllers receive the same information in `Observation`.
 Gender, new proposals/actions, marriage projections and persistence need the
-appropriate protocol, pack and snapshot version changes when implemented.
+appropriate version changes: controller protocol 25, world pack 45 and snapshot 44.
+Older clients, packs and snapshots are rejected by their version and fingerprint checks.
 Document measured state sizes in the architecture memory budget at that time.
 
 ## 3. Courtship and native decisions

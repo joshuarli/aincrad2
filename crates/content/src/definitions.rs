@@ -118,14 +118,14 @@ definition!(
     /// each thing and how many. `cast` puts the authored
     /// people among the population, and `cast_extended_from` is the population from which
     /// the extended ones are among them too.
-    PopulationDef { count:u16, start:LocationId, start_minute:u32,
+    PopulationDef { gender_weights:Vec<(a2_base::Gender,u16)>, count:u16, start:LocationId, start_minute:u32,
     wallet:u32, weapon:ItemKindId, kit:Vec<(ItemKindId,u16)>, combat_skill:SkillId,
     friend_count:u16, friend_min:u16, friend_max:u16, trait_ranges:Vec<(TraitId,u16,u16,u16)>,
     sheet_budget:u8, refund_cap:u16, flaw_chance:u16, flaw_level_two:u16,
     backgrounds:Vec<(BackgroundId,u16)>, weapon_types:Vec<(WeaponTypeId,u16)>, starting_weapons:Vec<(WeaponTypeId,ItemKindId)>, buys:Vec<(Purchase,u16)>,
     cast:bool, cast_extended_from:u16 });
 impl Default for PopulationDef {
-    fn default() -> Self { Self { count:0,start:LocationId(0),start_minute:0,wallet:0,
+    fn default() -> Self { Self { gender_weights:Vec::new(),count:0,start:LocationId(0),start_minute:0,wallet:0,
         weapon:ItemKindId(0),kit:Vec::new(),combat_skill:SkillId(0),friend_count:0,
         friend_min:0,friend_max:0,trait_ranges:Vec::new(),sheet_budget:0,refund_cap:0,flaw_chance:0,flaw_level_two:0,
         backgrounds:Vec::new(),weapon_types:Vec::new(),starting_weapons:Vec::new(),buys:Vec::new(),cast:false,cast_extended_from:0 } }
@@ -230,7 +230,7 @@ definition!(
     /// drawn as anyone's is), the kind of weapon they carry, who their friends were on the
     /// first day, their first evening in words, and the conditions they begin it with.
     /// All of it is read once, when the person is made; after that they are anyone.
-    CastDef { id:CastId, name:String, handle:NameId, real_name:String, tier:CastTier, sheet:crate::sheet::Sheet, temperament:Vec<(TraitId,Permille)>, weapon_type:WeaponTypeId, friends:Vec<CastId>, starts:String, starts_with:Vec<ConditionId> });
+    CastDef { id:CastId, gender:a2_base::Gender, name:String, handle:NameId, real_name:String, tier:CastTier, sheet:crate::sheet::Sheet, temperament:Vec<(TraitId,Permille)>, weapon_type:WeaponTypeId, friends:Vec<CastId>, starts:String, starts_with:Vec<ConditionId> });
 /// One thing a fighting style asks of a person before it is theirs.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum StyleNeed {
@@ -285,7 +285,7 @@ definition!(CommitmentKindDef { name:String, grace_minutes:u16 });
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
 pub enum ChronicleDomain {
     Location, Person, Item, ItemKind, Commitment, Fact, Monster, Boss, Combatant, DeathCause, Career, Goal, Condition, Pastime, Trait,
-    Role, Quest, Skill, Water, Chest, Dwelling, Trap, HiddenRoom, Pattern, Method, Recipe, Habit, Feast, Expedition, Storylet, StressCause, NerveEntry, Deed, Fortune, Moment, Group,
+    Role, Quest, Skill, Water, Chest, Dwelling, Trap, HiddenRoom, Pattern, Method, Recipe, Habit, Feast, Expedition, Storylet, StressCause, NerveEntry, Deed, Fortune, Moment, Group, Marriage,
 }
 impl ChronicleDomain {
     pub const ALL: &'static [(Self, &'static str)] = &[
@@ -293,7 +293,7 @@ impl ChronicleDomain {
         (Self::Monster, "monster"), (Self::Boss, "boss"), (Self::Combatant, "combatant"), (Self::DeathCause, "death-cause"), (Self::Career, "career"), (Self::Goal, "goal"),
         (Self::Condition, "condition"), (Self::Pastime, "pastime"), (Self::Trait, "trait"), (Self::Role, "role"), (Self::Quest, "quest"), (Self::Skill, "skill"), (Self::Water, "water"),
         (Self::Chest, "chest"), (Self::Dwelling, "dwelling"), (Self::Trap, "trap"), (Self::HiddenRoom, "hidden-room"), (Self::Pattern, "pattern"), (Self::Method, "method"),
-        (Self::Recipe, "recipe"), (Self::Habit, "habit"), (Self::Feast, "feast"), (Self::Expedition, "expedition"), (Self::Storylet, "storylet"), (Self::StressCause,"stress-cause"), (Self::NerveEntry,"nerve-entry"), (Self::Deed,"deed"), (Self::Fortune,"fortune"), (Self::Moment, "moment"), (Self::Group, "group"),
+        (Self::Recipe, "recipe"), (Self::Habit, "habit"), (Self::Feast, "feast"), (Self::Expedition, "expedition"), (Self::Storylet, "storylet"), (Self::StressCause,"stress-cause"), (Self::NerveEntry,"nerve-entry"), (Self::Deed,"deed"), (Self::Fortune,"fortune"), (Self::Moment, "moment"), (Self::Group, "group"), (Self::Marriage, "marriage"),
     ];
     pub fn name(self) -> &'static str { Self::ALL[self as usize].1 }
     pub fn parse(name: &str) -> Option<Self> { Self::ALL.iter().find(|(_, known)| *known == name).map(|(domain, _)| *domain) }

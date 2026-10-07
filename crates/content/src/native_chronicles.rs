@@ -973,6 +973,74 @@ macro_rules! native_chronicles {
                 seller: PlayerId => actor("seller", Person, false, 0),
                 lot_and_quantity: i32 => value("lot-and-quantity", Number, false, 0),
             }
+            DateKept("date-kept", false, None) {
+                suitor: PlayerId => actor("suitor", Person, false, 0),
+                companion: PlayerId => actor("companion", Person, false, 0),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+            }
+            Wedding("wedding", false, None) {
+                husband: PlayerId => actor("husband", Person, false, 0),
+                wife: PlayerId => actor("wife", Person, false, 0),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+                bond: MarriageId => value("bond", Marriage, false, 0),
+            }
+            IntimacyShared("intimacy-shared", false, None) {
+                lover: PlayerId => actor("lover", Person, false, 0),
+                partner: PlayerId => actor("partner", Person, false, 0),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+            }
+            FidelityBreached("fidelity-breached", false, None) {
+                unfaithful: PlayerId => actor("unfaithful", Person, false, 0),
+                lover: PlayerId => actor("lover", Person, false, 0),
+                bond: MarriageId => value("bond", Marriage, false, 0),
+            }
+            AffairDiscovered("affair-discovered", false, None) {
+                learner: PlayerId => actor("learner", Person, false, 0),
+                accused: PlayerId => actor("accused", Person, false, 0),
+                lover: PlayerId => actor("lover", Person, false, 0),
+                evidence: i32 => value("evidence", Number, false, 0),
+            }
+            AffairAccused("affair-accused", false, None) {
+                accuser: PlayerId => actor("accuser", Person, false, 0),
+                accused: PlayerId => actor("accused", Person, false, 0),
+                lover: PlayerId => actor("lover", Person, false, 0),
+                claim: i32 => value("claim", Number, false, 0),
+            }
+            AffairDenied("affair-denied", false, None) {
+                denier: PlayerId => actor("denier", Person, false, 0),
+                listener: PlayerId => actor("listener", Person, false, 0),
+                lover: PlayerId => actor("lover", Person, false, 0),
+            }
+            AffairConfessed("affair-confessed", false, None) {
+                confessor: PlayerId => actor("confessor", Person, false, 0),
+                listener: PlayerId => actor("listener", Person, false, 0),
+                lover: PlayerId => actor("lover", Person, false, 0),
+            }
+            Reconciled("reconciled", false, None) {
+                forgiver: PlayerId => actor("forgiver", Person, false, 0),
+                spouse: PlayerId => actor("spouse", Person, false, 0),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+            }
+            SpouseCared("spouse-cared", false, None) {
+                carer: PlayerId => actor("carer", Person, false, 0),
+                spouse: PlayerId => actor("spouse", Person, false, 0),
+                bond: MarriageId => value("bond", Marriage, false, 0),
+            }
+            Separated("separated", false, None) {
+                leaver: PlayerId => actor("leaver", Person, false, 0),
+                spouse: PlayerId => actor("spouse", Person, false, 0),
+                bond: MarriageId => value("bond", Marriage, false, 0),
+            }
+            Widowed("widowed", false, None) {
+                survivor: PlayerId => actor("survivor", Person, false, 0),
+                deceased: PlayerId => actor("deceased", Person, false, 0),
+                bond: MarriageId => value("bond", Marriage, false, 0),
+            }
+            RelationshipInterrupted("relationship-interrupted", false, None) {
+                withdrawer: PlayerId => actor("withdrawer", Person, false, 0),
+                companion: PlayerId => actor("companion", Person, false, 0),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+            }
         }
     };
 }

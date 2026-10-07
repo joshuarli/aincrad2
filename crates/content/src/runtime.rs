@@ -225,16 +225,17 @@ names!(CareerName {
 });
 
 names!(VerbName {
-    FoundBand => "found-band", LeaveGroup => "leave-group", GroupPolicy => "group-policy",
-    GivePurse => "give-purse", PayFromPurse => "pay-from-purse", GroupStow => "group-stow", GroupTake => "group-take",
-    Confide=>"confide", KeepWake=>"keep-wake", Light=>"light",
+    AccuseAffair => "accuse-affair",
     AnnounceRaid => "announce-raid",
+    AnswerAccusation => "answer-accusation",
     AskTurnBack => "ask-turn-back",
     BattleMove => "battle-move",
     Belt => "belt",
     Buy => "buy",
     BuyStock => "buy-stock",
+    CareForSpouse => "care-for-spouse",
     Collect => "collect",
+    Confide=>"confide", KeepWake=>"keep-wake", Light=>"light",
     Consume => "consume",
     CopyGuide => "copy-guide",
     Equip => "equip",
@@ -242,8 +243,10 @@ names!(VerbName {
     FightBoss => "fight-boss",
     Fish => "fish",
     Forage => "forage",
+    FoundBand => "found-band", LeaveGroup => "leave-group", GroupPolicy => "group-policy",
     Furnish => "furnish",
     GiveKeepsake => "give-keepsake",
+    GivePurse => "give-purse", PayFromPurse => "pay-from-purse", GroupStow => "group-stow", GroupTake => "group-take",
     HangOut => "hang-out",
     Hunt => "hunt",
     LeaveParty => "leave-party",
@@ -255,6 +258,7 @@ names!(VerbName {
     Practise => "practise",
     Propose => "propose",
     Read => "read",
+    Relationship => "relationship",
     Relax => "relax",
     Rent => "rent",
     Repair => "repair",
@@ -263,12 +267,14 @@ names!(VerbName {
     RestToHeal => "rest-to-heal",
     Sell => "sell",
     SellStock => "sell-stock",
+    Separate => "separate",
     SetPolicy => "set-policy",
     SetSkillSlot => "set-skill-slot",
     Stow => "stow",
     Take => "take",
     TakeQuest => "take-quest",
     Tell => "tell",
+    TellAffair => "tell-affair",
     Travel => "travel",
     Treat => "treat",
     TurnIn => "turn-in",
@@ -439,12 +445,15 @@ names!(Truth {
 });
 
 names!(Resolver {
+    AccuseAffair => "accuse-affair",
     AnnounceRaid => "announce-raid",
+    AnswerAccusation => "answer-accusation",
     AskTurnBack => "ask-turn-back",
     BattleMove => "battle-move",
     Belt => "belt",
     Buy => "buy",
     BuyStock => "buy-stock",
+    CareForSpouse => "care-for-spouse",
     Collect => "collect",
     Confide => "confide",
     Consume => "consume",
@@ -476,6 +485,7 @@ names!(Resolver {
     Practise => "practise",
     Propose => "propose",
     Read => "read",
+    Relationship => "relationship",
     Relax => "relax",
     Rent => "rent",
     Repair => "repair",
@@ -484,12 +494,14 @@ names!(Resolver {
     RestToHeal => "rest-to-heal",
     Sell => "sell",
     SellStock => "sell-stock",
+    Separate => "separate",
     SetPolicy => "set-policy",
     SetSkillSlot => "set-skill-slot",
     Stow => "stow",
     Take => "take",
     TakeQuest => "take-quest",
     Tell => "tell",
+    TellAffair => "tell-affair",
     Travel => "travel",
     Treat => "treat",
     TurnIn => "turn-in",
@@ -776,7 +788,7 @@ impl Content {
     /// goes: its people, its items, its promises and its outings.
     pub fn domain_len(&self, domain: ChronicleDomain) -> Option<usize> {
         Some(match domain {
-            ChronicleDomain::Person | ChronicleDomain::Item | ChronicleDomain::Commitment | ChronicleDomain::Expedition | ChronicleDomain::Group => return None,
+            ChronicleDomain::Person | ChronicleDomain::Item | ChronicleDomain::Commitment | ChronicleDomain::Expedition | ChronicleDomain::Group | ChronicleDomain::Marriage => return None,
             ChronicleDomain::Location => self.locations.len(), ChronicleDomain::ItemKind => self.items.len(), ChronicleDomain::Fact => self.facts.len(),
             ChronicleDomain::Monster => self.monsters.len(), ChronicleDomain::Boss => self.bosses.len(),
             // One fight target, bosses after monsters; a death's cause adds the four ways to die outside a fight.
@@ -798,7 +810,7 @@ impl Content {
         if index >= self.domain_len(domain)? { return None; }
         let combatant = |index: usize| self.monsters.get(index).map_or_else(|| self.bosses[index - self.monsters.len()].name.clone(), |monster| monster.name.clone());
         Some(match domain {
-            ChronicleDomain::Person | ChronicleDomain::Item | ChronicleDomain::Commitment | ChronicleDomain::Expedition | ChronicleDomain::Group => return None,
+            ChronicleDomain::Person | ChronicleDomain::Item | ChronicleDomain::Commitment | ChronicleDomain::Expedition | ChronicleDomain::Group | ChronicleDomain::Marriage => return None,
             ChronicleDomain::Location => self.locations[index].name.clone(), ChronicleDomain::ItemKind => self.items[index].name.clone(), ChronicleDomain::Fact => self.facts[index].name.clone(),
             ChronicleDomain::Monster => self.monsters[index].name.clone(), ChronicleDomain::Boss => self.bosses[index].name.clone(),
             ChronicleDomain::Combatant => combatant(index),

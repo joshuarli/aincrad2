@@ -62,6 +62,8 @@ contract! {
         Relax { pastime: PastimeId, hours: u8 },
         Confide {to:PlayerId},
         KeepWake {dead:PlayerId},
+        Relationship {commitment:CommitmentId},
+        CareForSpouse,
     }
 
     /// Instant verbs, applied in order. A failing act has no effect and does not
@@ -129,6 +131,10 @@ contract! {
         PayFromPurse { to:PlayerId, amount:u32 },
         GroupStow { goods:Bundle },
         GroupTake { goods:Bundle },
+        Separate,
+        TellAffair {to:PlayerId,accused:PlayerId,lover:PlayerId,claim:bool},
+        AccuseAffair {accused:PlayerId,lover:PlayerId},
+        AnswerAccusation {to:PlayerId,lover:PlayerId,confess:bool},
     }
 
     #[derive(Copy)]
@@ -260,6 +266,10 @@ contract! {
         /// The proposer hands over a book or a guide of theirs, to be given back at the
         /// same place before the window closes.
         Loan { item: ItemId, at: LocationId, window: Window },
+        Date {at:LocationId,window:Window},
+        Marriage {at:LocationId,window:Window},
+        Intimacy {at:LocationId,window:Window},
+        Reconcile {at:LocationId,window:Window},
     }
 
     /// Why an act or action did not happen. Fed back into the next observation.

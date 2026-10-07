@@ -363,6 +363,7 @@ impl World {
             Proposal::Spar {at,window}=>return self.propose_spar(player,to,*at,window),
             Proposal::Tenancy {dwelling}=>return self.propose_tenancy(player,to,*dwelling),
             Proposal::Loan {item,at,window}=>return self.propose_loan(player,to,*item,*at,window),
+            Proposal::Date {..}|Proposal::Marriage {..}|Proposal::Intimacy {..}|Proposal::Reconcile {..}=>return self.propose_romantic(player,to,proposal.clone(),via),
         };
         self.commit_proposal(player,to,proposal,(window,location,obligations),via)
     }
@@ -427,6 +428,7 @@ impl World {
         } else {
             if c.phase!=CPhase::Proposed||self.time>=c.window.end {return Err(Failure::TargetUnavailable);}
             if accept {
+                if crate::relationships::romantic(&c.proposal) {self.accept_romantic(c.id)?;}
                 match c.proposal {Proposal::Membership=>self.validate_membership(c.created_by,c.recipient)?,Proposal::Friend=>self.validate_friendship(c.created_by,c.recipient)?,Proposal::PartyInvite=>self.validate_party_join(c.created_by,c.recipient)?,_=>{}}
                 self.tallies.note(crate::instrumentation::Stage::CommitmentAccepted,None,Ok(()));
                 self.standing.commitments[c.id.index()].phase=CPhase::Open;
@@ -477,6 +479,7 @@ impl World {
 
     pub(crate) fn withdraw(&mut self,player:PlayerId,id:CommitmentId)->Result<(),Failure> {
         let c=self.standing.commitments.get(id.index()).ok_or(Failure::TargetUnavailable)?;
+        if crate::relationships::romantic(&c.proposal)&&matches!(c.phase,CPhase::Open|CPhase::Proposed)&&[c.created_by,c.recipient].contains(&player) {self.interrupt_romantic(player,id);return Ok(());}
         if c.phase!=CPhase::Open||self.time>=c.window.start||!c.obligations.iter().any(|o|o.who==player&&o.status==OStatus::Pending) {return Err(Failure::InvalidParams);}
         let indices:Vec<usize>=c.obligations.iter().enumerate().filter(|(_,o)|o.who==player&&o.status==OStatus::Pending).map(|(i,_)|i).collect();
         for index in indices {self.terminal_obligation(id,index,OStatus::Withdrawn);}
@@ -539,6 +542,7 @@ impl World {
     fn settle_one(&mut self,id:CommitmentId) {
         let c=self.standing.commitments[id.index()].clone();
         if c.phase!=CPhase::Open||self.time<c.window.start||self.time>c.window.end||matches!(c.proposal,Proposal::Membership|Proposal::RaidSignup {..}|Proposal::Friend) {return;}
+        if !crate::relationships::romantic(&c.proposal)&&[c.created_by,c.recipient].into_iter().any(|player|self.players[player.index()].romance.episode.is_some()) {return;}
         if !self.players[c.created_by.index()].is_alive()||!self.players[c.recipient.index()].is_alive() {
             for (i,o) in c.obligations.iter().enumerate(){if o.status==OStatus::Pending {self.terminal_obligation(id,i,OStatus::Void);}}return;
         }
@@ -590,10 +594,12 @@ impl World {
             Proposal::Membership=>{},
             Proposal::Loan {..}=>self.settle_loan(id),
             Proposal::Outing {..}|Proposal::Spar {..}=>self.settle_leisure(id),
+            Proposal::Date {..}|Proposal::Marriage {..}|Proposal::Intimacy {..}|Proposal::Reconcile {..}=>{},
         }
     }
 
     pub(crate) fn deadline(&mut self,id:CommitmentId) {
+        if crate::relationships::romantic(&self.standing.commitments[id.index()].proposal) {let player=self.standing.commitments[id.index()].created_by;if self.players[player.index()].activity.as_ref().is_some_and(|activity|matches!(activity.action,Action::Relationship {commitment} if commitment==id)&&activity.ends<=self.time) {self.complete_romantic(id);}else {self.interrupt_romantic(player,id);}return;}
         if self.standing.commitments[id.index()].phase==CPhase::Open&&matches!(self.standing.commitments[id.index()].proposal,Proposal::Membership) {return;}
         let pending:Vec<(MessageId,PlayerId)>=self.standing.messages.iter().filter(|m|m.commitment==id&&!m.read).map(|m|(m.id,m.to)).collect();
         for (message,to) in pending {self.standing.messages[message.index()].read=true;self.players[to.index()].standing.inbox.retain(|m|*m!=message);}
@@ -797,6 +803,7 @@ impl World {
     // Invitation delivery queues a decision; it does not interrupt an episode.
     fn validate_party_invitation(&self,leader:PlayerId,member:PlayerId)->Result<(),Failure> {
         let a=&self.players[leader.index()];let b=&self.players[member.index()];
+        if a.romance.episode.is_some()||b.romance.episode.is_some(){return Err(Failure::TargetUnavailable);}
         if !a.is_alive()||!b.is_alive()||a.body.location!=b.body.location||a.raid.is_some()||b.raid.is_some(){return Err(Failure::NotAtLocation);}
         if a.party.is_some_and(|id|self.parties[id.index()].suspended){return Err(Failure::TargetUnavailable);}
         if a.party.is_some()&&a.party==b.party{return Ok(());}
@@ -869,6 +876,7 @@ impl World {
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         let pending=std::mem::take(&mut self.parties[party.index()].pending_members);let mut joined=Vec::new();
         for player in pending {
+            if self.players[player.index()].romance.episode.is_some() {continue;}
             self.finish_wait(player);self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
             if self.players[player.index()].is_alive()&&Some(self.players[player.index()].body.location)==at&&self.players[player.index()].party.is_none()&&self.players[player.index()].raid.is_none(){self.attach_party_member(party,player);joined.push(player);}
             else if self.players[player.index()].is_alive(){let generation=self.players[player.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player,generation});}
@@ -956,7 +964,7 @@ impl World {
             if o.status!=OStatus::Pending {continue;}
             let player=&self.players[o.who.index()];
             let refusal=if !player.is_alive() {Some(Diagnostic::Dead)}else if player.body.location!=at {Some(if self.content.runtime.floor_of(player.body.location)!=self.content.runtime.floor_of(at) {Diagnostic::AnotherFloor}else{Diagnostic::Late})}
-                else if player.activity.as_ref().is_some_and(|a|!matches!(a.action,Action::Wait {..}|Action::HangOut {..})) {Some(Diagnostic::Busy)}else if player.raid.is_some() {Some(Diagnostic::AlreadyGrouped)}else{None};
+                else if player.romance.episode.is_some()||player.activity.as_ref().is_some_and(|a|!matches!(a.action,Action::Wait {..}|Action::HangOut {..})) {Some(Diagnostic::Busy)}else if player.raid.is_some() {Some(Diagnostic::AlreadyGrouped)}else{None};
             self.tallies.note(Stage::BossArrival,Some(boss),refusal.map_or(Ok(()),Err));
             if refusal==Some(Diagnostic::Dead) {self.terminal_obligation(id,i,OStatus::Void);}
             else if refusal.is_some() {self.terminal_obligation(id,i,OStatus::Broken(BreakReason::NoShow));}
@@ -1094,7 +1102,7 @@ mod tests {
     fn fixture()->World {
         let mut c=crate::tests::empty_content("social-tests");
         c.skills.push(SkillDef {id:SkillId(0),name:"combat".into()});
-        c.population.count=3;c.population.wallet=300;c.names=vec!["One".into(),"Two".into(),"Three".into()];c.give_blank_background();
+        c.population.gender_weights=vec![(a2_base::Gender::Man,1),(a2_base::Gender::Woman,1)];c.population.count=3;c.population.wallet=300;c.names=vec!["One".into(),"Two".into(),"Three".into()];c.give_blank_background();
         c.tuning.conflicting_evidence_divisor=2;c.tuning.misinformation_trust_divisor=5;c.tuning.hp_base=100;c.tuning.xp_first_level=100;c.tuning.xp_growth=1150;c.tuning.encounter_xp=100;c.tuning.belief_limit=256;c.tuning.relationship_limit=64;c.tuning.max_episode_minutes=240;c.tuning.confidence_tell=600;c.tuning.hop_decay=900;c.tuning.gossip_facts=3;
         for raw in 0..2 {c.locations.push(LocationDef {id:LocationId(raw),name:format!("Town {raw}"),kind:LocationKind::Town,safe:true,level_min:1,level_max:1,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:vec![(0,60)],monument:false});}
         for (raw,kind) in [(0,ItemKind::Weapon),(1,ItemKind::Material)] {c.items.push(ItemKindDef {id:ItemKindId(raw),name:format!("Item {raw}"),kind,rarity:a2_content::ItemRarity::Common,attack:1,defense:0,per_plus:1,max_plus:8,durability:100,heal:0,buy_price:1,sell_price:1, weapon_type: None});}

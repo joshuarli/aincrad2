@@ -94,7 +94,8 @@ fn labor(world:&World,events:Option<&[TuningEvent]>)->Result<Value> {
     for (player,action,minutes,_) in &rows {
         let name=match action {
             a2_protocol::Action::Fish {..}=>"fishing",a2_protocol::Action::Forage {..}=>"foraging",
-            a2_protocol::Action::Treat {..}=>"care",a2_protocol::Action::Travel {..}=>"travel",
+            a2_protocol::Action::Treat {..}=>"care",a2_protocol::Action::CareForSpouse=>"spouse-care",
+            a2_protocol::Action::Relationship {..}=>"relationship",a2_protocol::Action::Travel {..}=>"travel",
             a2_protocol::Action::Make {recipe,..}=>{
                 let recipe=world.content.recipes.get(recipe.index()).ok_or("captured recipe absent from pack")?;
                 if matches!(recipe.makes,a2_content::Made::Item(kind) if world.content.items[kind.index()].kind==ItemKind::Food) {"cooking"} else {"other-crafting"}

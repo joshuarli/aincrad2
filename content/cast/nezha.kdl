@@ -3,6 +3,7 @@ pack "world"
 // Nezha, who is falling behind the friends he logged in with. Written out of the content cards; this file is owned by hand.
 
 cast "nezha" {
+    gender "man"
     handle "Nezha"
     tier "extended"
     age 17

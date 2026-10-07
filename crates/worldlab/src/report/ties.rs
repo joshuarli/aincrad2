@@ -141,6 +141,14 @@ impl<'a> Ctx<'a> {
     pub(super) fn ties_of(&self,id:PlayerId)->String {
         let saved=self.saved;let world=&saved.world;
         let mattered=self.ties().of(world,id);
+        let mut marriage=Facts::default();
+        for bond in world.marriages.iter().filter(|bond|bond.other(id).is_some()) {
+            let spouse=self.mention(Ref::Player(bond.other(id).expect("own marriage names person")));
+            let began=format!("from day {}",bond.began.day());
+            let ended=bond.ended.map_or(String::new(),|(at,reason)|format!(", ended day {} by {}",at.day(),match reason {a2_protocol::MarriageEnd::Death=>"death",a2_protocol::MarriageEnd::Separation=>"separation"}));
+            marriage=marriage.add(if bond.ended.is_some() {"Previous marriage"} else {"Married to"},format!("{spouse}, {began}{ended}"));
+        }
+        let married=marriage.rows();
         let standings=ties::standings(world,id);
         let told:Vec<_>=mattered.iter().take(TOLD).map(|tie| {
             let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);
@@ -167,8 +175,8 @@ impl<'a> Ctx<'a> {
         if !homes.is_empty() {of=of.add("Lived at",homes.join(" · "));}
         let raids:Vec<String>=groups.raids.iter().filter(|company|company.mustered.contains(&id)).map(|company|self.mention(Ref::Raid(company.raid))).collect();
         if !raids.is_empty() {of=of.add("Mustered for",raids.join(" · "));}
-        if mattered.is_empty()&&companies.is_empty()&&homes.is_empty()&&raids.is_empty() {return String::new();}
-        self.assets.render("ties-of.html",context! {ties=>told,ego=>self.ego(id,&mattered),untold=>mattered.len().saturating_sub(TOLD),groups=>of.rows()})
+        if married.is_empty()&&mattered.is_empty()&&companies.is_empty()&&homes.is_empty()&&raids.is_empty() {return String::new();}
+        self.assets.render("ties-of.html",context! {marriage=>married,ties=>told,ego=>self.ego(id,&mattered),untold=>mattered.len().saturating_sub(TOLD),groups=>of.rows()})
     }
 
     fn ended_said(&self,company:&Company)->String {

@@ -512,7 +512,7 @@ impl World {
         let mut causes=reasons.to_vec();
         if let Some(harm)=self.players[id.index()].activity.as_ref().and_then(|activity|activity.attribution.harm) {causes.push(Reason {reference:ReasonRef::Event(harm),weight:1000});}
         let event=self.record_with_causes(Receipt::Death {who:id,cause,danger:(danger).map(|value|value),believed_danger:believed},location,None,causes,None);
-        self.players[id.index()].life=Life::Dead {at:self.time,event};self.tuning_nerve_state(id);
+        self.players[id.index()].life=Life::Dead {at:self.time,event};self.death_romance(id);self.tuning_nerve_state(id);
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         self.tuning_current_episode_ended(id,EpisodeEnd::Death);
         self.players[id.index()].activity=None;self.tuning_activity_state(id);
@@ -573,7 +573,7 @@ pub(crate) mod tests {
     pub(crate) fn fixture_content(count:u16)->Content {
         let mut content=crate::tests::empty_content("combat-test");
         content.names=(0..count).map(|n|format!("player-{n}")).collect();
-        content.population=PopulationDef {count,kit:vec![(ItemKindId(1),2)],..PopulationDef::default()};
+        content.population=PopulationDef {gender_weights:vec![(a2_base::Gender::Man,1),(a2_base::Gender::Woman,1)],count,kit:vec![(ItemKindId(1),2)],..PopulationDef::default()};
         // The draught everyone carries is a quick draught, and there is a belt to hang it on.
         content.remedies.push(RemedyDef {item:ItemKindId(1),kind:RemedyKind::QuickDraught,potency:1000,heals:150,eases:0,condition:None});content.apothecary.belt_places=4;content.give_blank_background();
         content.tuning=TuningDef {encounter_group_danger_after:2,encounter_group_danger_cap:2,hp_base:200,xp_first_level:1000,xp_growth:1150,encounter_xp:1000,xp_danger:vec![(-3,0),(-2,50),(-1,120),(0,200),(1,300),(2,450),(3,650)],party_xp:vec![1000,750,600,500,450,400],combat_skill_gain:30,fatigue_penalty_at:700,belief_limit:64,relationship_limit:64,boss_reset_minutes:60,last_attack_envy_divisor:10,trait_drift_limit:200,..TuningDef::default()};

@@ -1,3 +1,19 @@
 // Normal stall limits are 120 days on the first floor and 75 thereafter.
 // Keep society alive through the 180-day exercise cap while its front is stalled.
 patch tuning { stall-days-first 180; stall-days 180; }
+
+// More opportunities to get acquainted and spend time together in a short run.
+// Adult identity, separate acceptance for each episode and exclusivity stay fixed.
+patch relationships "ordinary" {
+    date-affinity 25
+    marriage-affinity 100
+    marriage-trust 50
+    intimacy-affinity 75
+    familiarity 10
+    dates-before-marriage 1
+    date-cost 5
+    wedding-cost 30
+    faithfulness 650
+    affair-interest 550
+    cooldown-days 1
+}

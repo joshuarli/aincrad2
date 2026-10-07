@@ -15,6 +15,8 @@
 
 pub mod observation;
 pub mod turn;
+pub mod romance;
+pub use romance::*;
 
 pub use observation::*;
 pub use a2_base::GroupLoot;
@@ -24,7 +26,10 @@ pub use turn::{GroupLeaveReason, GroupStatus, BeltPlace, Care,
 };
 
 /// Version of the wire contract. Checked by every client at connect time.
-pub const PROTOCOL_VERSION: u32 = 24;
+pub const PROTOCOL_VERSION: u32 = 25;
 
 /// Maximum instant acts per turn (so `TurnReport` can index them with a `u8`).
 pub const MAX_ACTS_PER_TURN: usize = 32;
+
+#[cfg(test)]
+mod relationship_wire_tests;

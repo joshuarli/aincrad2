@@ -94,6 +94,7 @@ define_id!(GroupId(u32));
 define_id!(PartyId(u32));
 define_id!(RaidId(u32));
 define_id!(CommitmentId(u32));
+define_id!(MarriageId(u32));
 define_id!(MessageId(u32));
 define_id!(EpisodeId(u32));
 define_id!(EventId(u32));

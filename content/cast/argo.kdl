@@ -3,6 +3,7 @@ pack "world"
 // Argo, who sells what she learns. Written out of the content cards; this file is owned by hand.
 
 cast "argo" {
+    gender "woman"
     handle "Argo"
     real-name "Tomo Hosaka"
     tier "core"

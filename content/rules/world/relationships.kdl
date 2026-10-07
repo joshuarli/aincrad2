@@ -1,0 +1,58 @@
+pack "world"
+
+relationships "ordinary" {
+    date-minutes 90
+    wedding-minutes 60
+    intimacy-minutes 60
+    reconcile-minutes 60
+    care-minutes 60
+    date-affinity 75
+    marriage-affinity 180
+    marriage-trust 100
+    intimacy-affinity 120
+    familiarity 25
+    dates-before-marriage 2
+    date-cost 10
+    wedding-cost 50
+    care-eases 20
+    care-recovers 10
+    company-affinity 30
+    company-trust 20
+    betrayal-trust -180
+    separation-trust -60
+    forgive-trust 30
+    recovery-trust 10
+    evidence-cap 8
+    courtship-cap 8
+    invitation-days 2
+    faithfulness 750
+    affair-interest 700
+    accusation-confidence 650
+    grief-strain 100
+    guilt-strain 30
+    cooldown-days 2
+}
+
+// Care and an admission are known to their actual participants. Hidden intimate
+// company has no public deed, so fame cannot tell an unaware spouse about it.
+deed "faithful-care" {
+    witness "actors"
+    unit "event"
+    every 1
+    describe "Cared for a spouse."
+    weight 100
+    regard 350
+    news 300
+    decay-per-day 12
+}
+
+deed "admitted-betrayal" {
+    witness "actors"
+    unit "event"
+    every 1
+    describe "Admitted breaking a marriage promise."
+    weight 250
+    regard -300
+    news 600
+    decay-per-day 6
+}

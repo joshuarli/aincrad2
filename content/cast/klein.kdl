@@ -3,6 +3,7 @@ pack "world"
 // Klein and the five friends of his old guild who logged in with him. Written out of the content cards; this file is owned by hand.
 
 cast "klein" {
+    gender "man"
     handle "Klein"
     real-name "Ryotaro Tsuboi"
     tier "core"
@@ -35,6 +36,7 @@ cast "klein" {
 }
 
 cast "dale" {
+    gender "man"
     handle "Dale"
     tier "tied"
     age 25
@@ -63,6 +65,7 @@ cast "dale" {
 }
 
 cast "harry-one" {
+    gender "man"
     handle "Harry One"
     tier "tied"
     age 23
@@ -94,6 +97,7 @@ cast "harry-one" {
 }
 
 cast "dynamm" {
+    gender "man"
     handle "Dynamm"
     tier "tied"
     age 24
@@ -124,6 +128,7 @@ cast "dynamm" {
 }
 
 cast "kunimittz" {
+    gender "man"
     handle "Kunimittz"
     tier "tied"
     age 22
@@ -153,6 +158,7 @@ cast "kunimittz" {
 }
 
 cast "issin" {
+    gender "man"
     handle "Issin"
     tier "tied"
     age 26

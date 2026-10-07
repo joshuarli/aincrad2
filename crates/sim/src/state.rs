@@ -87,7 +87,7 @@ impl DayMark {
 pub(crate) const DAY_MARK_STEP:usize=32;
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Player {
-    pub id:PlayerId, pub name:NameId, pub controller:Controller, pub life:Life,
+    pub id:PlayerId, pub name:NameId, pub gender:a2_base::Gender, pub controller:Controller, pub life:Life,
     pub body:Body, pub activity:Option<Activity>, pub wake_gen:u32,
     pub group:Option<crate::guilds::Membership>,
     pub party:Option<PartyId>, pub raid:Option<RaidId>,
@@ -100,6 +100,7 @@ pub struct Player {
     pub drift_week:BTreeMap<TraitId,DriftWeek>, pub drift_week_day:u32, pub wealth_loss_active:bool,
     pub knowledge_sales:KnowledgeSales,
     pub renown:crate::renown::Renown,
+    pub romance:crate::relationships::Romance,
     pub beliefs:Vec<Belief>, pub relations:Vec<Relationship>, pub standing:Standing, pub quests:Vec<QuestId>, pub completed_quests:Vec<QuestId>,
     /// Where they have stood and the ways they have seen: kept for good, and no belief.
     pub map:crate::map::Map,

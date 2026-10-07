@@ -3,6 +3,7 @@ pack "world"
 // Nishida, who came to fish. Written out of the content cards; this file is owned by hand.
 
 cast "nishida" {
+    gender "man"
     handle "Nishida"
     real-name "Nishida"
     tier "core"

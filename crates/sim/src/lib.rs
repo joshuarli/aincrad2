@@ -30,6 +30,7 @@ mod people;
 pub mod expedition;
 pub mod dungeon;
 mod social;
+pub mod relationships;
 mod conditions;
 mod consequences;
 mod fighting;

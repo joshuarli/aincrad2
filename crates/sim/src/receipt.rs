@@ -37,7 +37,7 @@ macro_rules! id_values {
         impl ReceiptValue for $id {fn raw(self,_:&Content)->i32 {i32::try_from(self.0).expect("chronicle id fits")}}
     )*};
 }
-id_values!(FactKindId=>Fact,LocationId=>Location,PlayerId=>Person,ItemId=>Item,ItemKindId=>ItemKind,CommitmentId=>Commitment,MonsterId=>Monster,BossId=>Boss,CareerId=>Career,GoalKindId=>Goal,ConditionId=>Condition,PastimeId=>Pastime,TraitId=>Trait,QuestId=>Quest,SkillId=>Skill,WaterId=>Water,ChestId=>Chest,DwellingId=>Dwelling,TrapId=>Trap,RoomId=>HiddenRoom,PatternId=>Pattern,MethodId=>Method,RecipeId=>Recipe,HabitId=>Habit,FeastDayId=>Feast,ExpeditionId=>Expedition,StoryletId=>Storylet,StressCauseId=>StressCause,NerveEntryId=>NerveEntry,DeedKindId=>Deed,FortuneKindId=>Fortune,MomentId=>Moment,GroupId=>Group);
+id_values!(FactKindId=>Fact,LocationId=>Location,PlayerId=>Person,ItemId=>Item,ItemKindId=>ItemKind,CommitmentId=>Commitment,MonsterId=>Monster,BossId=>Boss,CareerId=>Career,GoalKindId=>Goal,ConditionId=>Condition,PastimeId=>Pastime,TraitId=>Trait,QuestId=>Quest,SkillId=>Skill,WaterId=>Water,ChestId=>Chest,DwellingId=>Dwelling,TrapId=>Trap,RoomId=>HiddenRoom,PatternId=>Pattern,MethodId=>Method,RecipeId=>Recipe,HabitId=>Habit,FeastDayId=>Feast,ExpeditionId=>Expedition,StoryletId=>Storylet,StressCauseId=>StressCause,NerveEntryId=>NerveEntry,DeedKindId=>Deed,FortuneKindId=>Fortune,MomentId=>Moment,GroupId=>Group,MarriageId=>Marriage);
 impl ReceiptField for Combatant {const TYPE:ChronicleValueType=ChronicleValueType::Id(ChronicleDomain::Combatant);}
 impl ReceiptValue for Combatant {
     fn raw(self,content:&Content)->i32 {
@@ -248,6 +248,7 @@ impl World {
             let len=self.content.domain_len(domain).unwrap_or_else(||match domain {
                 a2_content::ChronicleDomain::Person=>self.players.len(),a2_content::ChronicleDomain::Item=>self.items.len(),a2_content::ChronicleDomain::Commitment=>self.standing.commitments.len(),
                 a2_content::ChronicleDomain::Group=>self.groups.len(),
+                a2_content::ChronicleDomain::Marriage=>self.marriages.len(),
                 a2_content::ChronicleDomain::Expedition=>usize::try_from(self.expedition_count).expect("expedition count fits usize"),
                 _=>unreachable!("every other domain is the pack's"),
             });

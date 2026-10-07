@@ -35,7 +35,7 @@ pub(crate) fn fixture()->Content {
     c.tuning.belief_limit=256;c.tuning.relationship_limit=64;c.tuning.confidence_tell=600;
     c.tuning.default_potion_below=350;c.tuning.default_retreat_below=250;
     c.tuning.trait_drift_limit=200;
-    c.population.count=2;c.population.wallet=300;c.population.start=LocationId(0);
+    c.population.gender_weights=vec![(a2_base::Gender::Man,1),(a2_base::Gender::Woman,1)];c.population.count=2;c.population.wallet=300;c.population.start=LocationId(0);
     c.population.weapon=ItemKindId(0);
     c.population.combat_skill=SkillId(0);c.names=vec!["One".into(),"Two".into()];c.give_blank_background();
     c.locations=vec![LocationDef {id:LocationId(0),name:"Town".into(),kind:LocationKind::Town,safe:true,level_min:0,level_max:0,hidden:false,difficulty:0,inn_price:10,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false},LocationDef {id:LocationId(1),name:"Field".into(),kind:LocationKind::Field,safe:false,level_min:1,level_max:3,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false}];

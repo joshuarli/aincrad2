@@ -105,7 +105,7 @@ pub(super) fn forge() -> StationQuote { StationQuote { station: Station::Forge, 
 pub(super) fn view() -> Observation {
     let location = LocationId(0);
     Observation { protocol: PROTOCOL_VERSION, run_end: None, time: Clock { day: 0, minute_of_day: T0_MINUTE_OF_DAY },
-        me: SelfStatus { nerve:Default::default(), fame_rung:a2_protocol::FameRung::Unknown,registry:None, whimsy: Default::default(), group:None, medicine: Default::default(), id: PlayerId(0), name: "player".into(), alive: true, level: 3, xp: 0, xp_next: 100, hp: 100, hp_max: 100, fatigue: 0, col: 100, location, knowledge_sales_this_week: 0, quests: Vec::new(), explored_locations: Vec::new(), weapon: None, armor: None, injuries: Vec::new(), stress: 0, stress_shaken: u16::MAX, conditions: Vec::new(), habits: Vec::new(), sheet: SheetStatus { background: BackgroundId(0), age: 20, comfort_food: ComfortFoodId(0), budget: 0, traits: Vec::new() }, raid: None, making: Default::default(), larder: Default::default(), pack: Default::default(), home: None, heir: None, leisure: Default::default(),
+        me: SelfStatus { gender:a2_base::Gender::Man,romance:Default::default(),nerve:Default::default(), fame_rung:a2_protocol::FameRung::Unknown,registry:None, whimsy: Default::default(), group:None, medicine: Default::default(), id: PlayerId(0), name: "player".into(), alive: true, level: 3, xp: 0, xp_next: 100, hp: 100, hp_max: 100, fatigue: 0, col: 100, location, knowledge_sales_this_week: 0, quests: Vec::new(), explored_locations: Vec::new(), weapon: None, armor: None, injuries: Vec::new(), stress: 0, stress_shaken: u16::MAX, conditions: Vec::new(), habits: Vec::new(), sheet: SheetStatus { background: BackgroundId(0), age: 20, comfort_food: ComfortFoodId(0), budget: 0, traits: Vec::new() }, raid: None, making: Default::default(), larder: Default::default(), pack: Default::default(), home: None, heir: None, leisure: Default::default(),
             skills: vec![SkillStatus { slot: 0, skill: SkillId(0), proficiency: Permille::new(800) }], inventory: vec![], party: None,
             policy: Policy { potion_below: Permille::new(300), retreat_below: Permille::new(200), tavern_talk: 1, share: ShareMode::Open, fights: FightMode::Habit, encounters: a2_protocol::EncounterPolicy::AvoidStronger, lodging: a2_base::Lodging::Bunk } },
         mind: MindStatus { traits: vec![TraitStatus { kind: TraitId(0), value: Permille::new(600) }, TraitStatus { kind: TraitId(1), value: Permille::new(500) }], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0, last_review_day: None, recent_shock: None, unproductive_training: Vec::new(), goals: [].into(), intention: None },
@@ -176,7 +176,7 @@ pub(super) fn raid_planning_fixture() -> (Content, Observation) {
     content.goals[0].methods.push(MethodId(1));
     let mut actor = view();
     actor.me.level = 8;
-    actor.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+    actor.here.players.push(PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 8, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
     for (kind, value) in [(3, 120), (4, 0)] {
         actor.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(kind), a: 0, b: 1 }, value, ..zone_belief(0, 0) });
     }
@@ -216,7 +216,7 @@ pub(super) fn dungeon_scout_fixture() -> (Content, Observation) {
     actor.me.level = 8;
     actor.beliefs[1].value = 6;
     actor.me.explored_locations.push(LocationId(1));
-    actor.here.players.push(PerceivedPlayer { player: PlayerId(1), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+    actor.here.players.push(PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20, player: PlayerId(1), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: None, raid: None, missing_parts: Vec::new() });
     actor.mind = review(&actor, &content);
     (content, actor)
 }

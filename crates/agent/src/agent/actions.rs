@@ -112,6 +112,9 @@ pub(super) fn attend(view: &Deliberation, content: &Content, commitment: Commitm
         view.note(crate::instrumentation::Stage::CommitmentAttendance,match c.proposal {Proposal::RaidSignup {boss}=>Some(boss),_=>None},if way.is_some() {Ok(())}else{Err(crate::instrumentation::Reason::UnknownRoute)});
         return way.map(|(to,_)|Action::Travel {to});
     }
+    if romance::shared(&c.proposal) && c.window.as_ref().is_some_and(|window|window.start <= now(view) && now(view) <= window.end) {
+        return Some(Action::Relationship {commitment:c.id});
+    }
     // Once attendance has started, another participant's arrival or the deadline
     // resolves it. Polling the already-passed start cannot hasten either event.
     let minutes = c.window.as_ref().map_or(u32::from(content.tuning.max_episode_minutes), |window| {
@@ -217,6 +220,9 @@ pub(super) fn verb_minutes(content: &Content, name: VerbName) -> u32 {
 
 pub(super) fn action_minutes(view: &Deliberation, content: &Content, action: &Action) -> u32 {
     match action {
+        Action::Relationship {commitment}=>u32::from(romance::minutes(content,&view.commitments.iter().find(|promise|promise.id==*commitment)
+            .expect("selected relationship episode requires its observed commitment").proposal).expect("relationship episode requires a shared proposal")),
+        Action::CareForSpouse=>u32::from(content.relationships.care_minutes),
         Action::Confide {..}|Action::KeepWake {..}=>60,
         Action::Travel { to } => route(view, content, *to).map_or(u32::from(content.tuning.max_episode_minutes), |(_, minutes)| minutes),
         Action::Hunt { hours } | Action::Rest { hours } | Action::RestToHeal { hours } | Action::Fish { hours, .. } | Action::Relax { hours, .. } | Action::Forage { hours } => u32::from(*hours) * MINUTES_PER_HOUR,
@@ -805,7 +811,10 @@ pub(super) fn recruit_raid(view: &Deliberation, content: &Content, acts: &mut Ve
 pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>, mut action: Action) -> Turn {
     let (mut essential, offers): (Vec<_>, Vec<_>) = acts.into_iter().partition(|act| !matches!(act, Act::Propose { via: Some(_), .. } | Act::Tell { via: Some(_), .. }));
     assert!(essential.len() <= MAX_ACTS_PER_TURN, "planned act prefix exceeds shared turn budget");
-    let (mut joining, mut taking_work) = (false, false);
+    // An accepted shared episode already owns availability before this reply pass.
+    // Only accepting a new episode replaces this turn's selected action with a wake.
+    let relationship_reserved = view.me.romance.episode.is_some();
+    let (mut joining, mut taking_work, mut relationship_busy) = (false, false, relationship_reserved);
     // Someone about to do work they took an order for goes nowhere with anyone until it is done.
     let at_work = matches!(action, Action::Make { commission: Some(_), .. });
     // These invitations replace the selected episode with waiting or group work,
@@ -816,11 +825,13 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
         if let MessageContent::Proposal(proposal) = &message.content {
             let group_invitation = matches!(proposal, Proposal::PartyInvite | Proposal::Meet { .. } | Proposal::Escort { .. });
             let scored=proposal_score(view,content,message,proposal).accept;
-            let accept=scored&&(!group_invitation||!joining&&!at_work&&!nerve_break)
-                &&(!matches!(proposal,Proposal::Commission {..})||!nerve_break);
+            let accept=scored&&(!group_invitation||!joining&&!relationship_busy&&!at_work&&!nerve_break)
+                &&(!matches!(proposal,Proposal::Commission {..})||!relationship_busy&&!nerve_break)
+                &&(!romance::shared(proposal)||!relationship_busy&&!joining&&!taking_work&&!at_work&&!nerve_break);
             view.note(crate::instrumentation::Stage::CommitmentCandidate,match proposal {Proposal::RaidSignup {boss}=>Some(*boss),_=>None},if accept {Ok(())}else{Err(if !scored {crate::instrumentation::Reason::Utility}else{crate::instrumentation::Reason::Busy})});
             if accept && group_invitation { joining = true; }
             if accept && matches!(proposal, Proposal::Commission { .. }) { taking_work = true; }
+            if accept && romance::shared(proposal) { relationship_busy = true; }
             essential.push(Act::Reply { message: message.id, accept });
         }
     }
@@ -828,9 +839,10 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
     let available = MAX_ACTS_PER_TURN - essential.len();
     // An invitation to a party is an offer to be found here. Whoever accepts one waits where it
     // was made, so it is not made by someone joining another party or on their way out of the place.
-    let staying = !joining && !matches!(action, Action::Travel { .. });
+    let staying = !joining && !relationship_busy && !matches!(action, Action::Travel { .. });
     essential.extend(offers.into_iter().filter(|act| staying || !matches!(act, Act::Propose { proposal: Proposal::PartyInvite, .. })).take(available));
-    if joining { action = Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }; }
+    if relationship_busy && !relationship_reserved { action = Action::Wait { minutes:1 }; }
+    else if joining { action = Action::Wait { minutes: content.tuning.max_episode_minutes.max(1) }; }
     // Work just taken on is handed over as the reply is given, which this decision could
     // not yet see: the maker looks again at once instead of going on with something
     // that may outlast the order.
@@ -985,7 +997,7 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
         view.note(crate::instrumentation::Stage::CommitmentDue,match commitment.proposal {Proposal::RaidSignup {boss}=>Some(boss),_=>None},if score.keep>=score.alternative||in_hand.contains(&commitment.id) {Ok(())}else{Err(crate::instrumentation::Reason::Utility)});
         if score.keep >= score.alternative || in_hand.contains(&commitment.id) {
             if let Some(action) = attend(view, content, commitment.id) { return finish_decision(view, content, acts, action, capture, false); }
-        } else if commitment.window.as_ref().is_some_and(|w| now(view) < w.start) {
+        } else if romance::shared(&commitment.proposal) || commitment.window.as_ref().is_some_and(|w| now(view) < w.start) {
             acts.push(Act::Withdraw { commitment: commitment.id });
         }
     }
@@ -1257,7 +1269,7 @@ mod tests {
         let mut actor = view();
         actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::new(500) });
         actor.here.life.stations = vec![forge()];
-        let other = |id: u32, missing: &[u16]| PerceivedPlayer {group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 3, weapon: None, party: None, raid: None, missing_parts: missing.iter().map(|kind| ItemKindId(*kind)).collect() };
+        let other = |id: u32, missing: &[u16]| PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 3, weapon: None, party: None, raid: None, missing_parts: missing.iter().map(|kind| ItemKindId(*kind)).collect() };
         actor.here.players = vec![other(4, &[0]), other(2, &[1, 0]), other(3, &[])];
         assert_eq!(decide(&actor, &content).action, limb(leg, PlayerId(2)), "the lowest id among those missing something, and the first part they miss");
         actor.me.injuries = vec![InjuryStatus { limb: Some(ItemKindId(0)), ..hurt(6, None, false, false) }];
@@ -1623,7 +1635,7 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("fact-buyers".into()), argument: Some("exchange".into()), until: None }];
         let mut actor = view();
         actor.me.col = 0;
-        actor.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(1), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         assert!(actor.mind.intention.is_none());
         actor.me.col = 100;
@@ -1697,7 +1709,7 @@ mod tests {
         content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("party-candidates".into()), argument: Some("party-invite".into()), until: None }, StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None }];
         let mut actor = view();
         let partner = PlayerId(1);
-        actor.here.players.push(PerceivedPlayer { asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: partner, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: partner, level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
         actor.mind = review(&actor, &content);
         let deadline = window(&subjective(&actor,&mut content), &content);
         actor.commitments.push(CommitmentStatus { id: CommitmentId(3), proposer: (actor.me.id), recipient: partner, proposal: Proposal::PartyInvite, state: CommitmentState::Refused, obligations: vec![], offered_items: vec![], window: Some(deadline.clone()), location: Some(actor.me.location) });

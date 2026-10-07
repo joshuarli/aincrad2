@@ -1,0 +1,68 @@
+pack "world"
+
+verb "relationship" {
+    kind "action"
+    resolver "relationship"
+    describe "Spend agreed time on a date, wedding, intimate encounter or reconciliation. Each shared episode needs its own accepted invitation."
+    min-minutes 1
+    max-minutes 360
+    fatigue-per-hour 0
+    learns
+    chronicle "date-kept" "wedding" "intimacy-shared" "fidelity-breached" "reconciled" "relationship-interrupted"
+}
+
+verb "care-for-spouse" {
+    kind "action"
+    resolver "care-for-spouse"
+    describe "Stay with your spouse to ease strain and help their recovery."
+    min-minutes 1
+    max-minutes 360
+    fatigue-per-hour 0
+    learns
+    chronicle "spouse-cared"
+}
+
+verb "separate" {
+    kind "act"
+    resolver "separate"
+    describe "End your active marriage."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "separated"
+}
+
+verb "tell-affair" {
+    kind "act"
+    resolver "tell-affair"
+    describe "Disclose a sourced account of an affair that you know about."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "affair-discovered"
+}
+
+verb "accuse-affair" {
+    kind "act"
+    resolver "accuse-affair"
+    describe "Ask someone to answer your belief that they had an affair."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "affair-accused"
+}
+
+verb "answer-accusation" {
+    kind "act"
+    resolver "answer-accusation"
+    describe "Deny or confess an accusation made to you."
+    min-minutes 0
+    max-minutes 0
+    fatigue-per-hour 0
+    learns
+    chronicle "affair-denied" "affair-confessed"
+}
+

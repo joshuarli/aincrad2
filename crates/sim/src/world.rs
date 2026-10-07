@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=43;
+pub const SAVE_FORMAT:u32=44;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -40,6 +40,7 @@ pub struct World {
     pub groups:Vec<crate::guilds::Group>,
     pub players:Vec<Player>, pub items:Vec<ItemInstance>, pub parties:Vec<Party>, pub raids:Vec<Raid>,
     pub standing:CommitmentHistory,
+    pub marriages:Vec<a2_protocol::MarriageStatus>,
     pub locations:Vec<LocationState>, pub bosses:Vec<BossState>,
     /// One for each built floor of the pack, in its order.
     pub floors:Vec<FloorState>,
@@ -122,7 +123,7 @@ impl World {
     fn with_shared(content:Arc<Content>,battle:Arc<BattlePack>,seed:u64,given:&[(PlayerId,crate::sheet::Sheet)])->Self {
         validate_content_functions(&content).expect("compiled content references an unavailable function");
         let mut world=Self { seed,content_fp:content.fingerprint(),battle_fp:battle.fingerprint(),battle:battle.clone(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
-            players:Vec::new(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),
+            players:Vec::new(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),marriages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
             market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),registries:Vec::new(),goal_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),
@@ -147,6 +148,15 @@ impl World {
         for raw in 0..u32::from(population.count) {
             let id=PlayerId(raw);
             let authored=cast.get(raw as usize).copied();
+            let gender=authored.map_or_else(||{
+                let total: u32=population.gender_weights.iter().map(|(_,weight)|u32::from(*weight)).sum();
+                let mut draw=stream(self.seed,RngTag::Gender,u64::from(raw),0).range(0,total);
+                for &(gender,weight) in &population.gender_weights {
+                    if draw<u32::from(weight) {return gender;}
+                    draw-=u32::from(weight);
+                }
+                unreachable!("gender weights cover their total")
+            },|member|member.gender);
             let mut traits=BTreeMap::new();
             let mut rng=stream(self.seed,RngTag::Traits,u64::from(raw),0);
             for &(kind,lo,mode,hi) in &population.trait_ranges {
@@ -159,8 +169,8 @@ impl World {
             let hp=self.content.tuning.hp_at_level(1);
             let name=authored.map_or(names[raw as usize],|member|member.handle);
             let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:*id,value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:a2_base::FixedVec::new(),intention:None,recent_shock:None,unproductive_training:Vec::new()};
-            self.players.push(Player {id,name,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,group:None,party:None,raid:None,expedition:None,wallet:population.wallet,
-                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit, encounters: a2_protocol::EncounterPolicy::AvoidStronger, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},renown:crate::renown::Renown::new(self.content.renown.karma_limit),traits,beliefs:Vec::new(),relations:Vec::new(),standing:Standing::default(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,whimsy:Default::default(),fighting:FightingCarry::default(),nerve:crate::life::leisure::Nerve::default(),cognition:Default::default(),mind:mind.into(),last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),apothecary:Default::default(),medicine:Default::default(),days:Vec::new()});
+            self.players.push(Player {id,name,gender,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,group:None,party:None,raid:None,expedition:None,wallet:population.wallet,
+                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit, encounters: a2_protocol::EncounterPolicy::AvoidStronger, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:None,slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},romance:Default::default(),renown:crate::renown::Renown::new(self.content.renown.karma_limit),traits,beliefs:Vec::new(),relations:Vec::new(),standing:Standing::default(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,whimsy:Default::default(),fighting:FightingCarry::default(),nerve:crate::life::leisure::Nerve::default(),cognition:Default::default(),mind:mind.into(),last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),apothecary:Default::default(),medicine:Default::default(),days:Vec::new()});
             self.goal_events.push([None;3]);
             // An authored person arrives with the weapon type written for them; anyone else with that of their best aptitude.
             let kind=authored.map(|member|member.weapon_type).or_else(||crate::sheet::starting_weapon_type(&self.content,self.players[id.index()].sheet.traits.iter().copied()));
@@ -212,6 +222,8 @@ impl World {
     }
     pub(crate) fn finish(&mut self,reason:EndReason) {
         if self.ended.is_some(){return;}
+        let invitations:Vec<_>=self.standing.commitments.iter().filter(|invitation|crate::relationships::romantic(&invitation.proposal)&&matches!(invitation.phase,CPhase::Proposed|CPhase::Open)).map(|invitation|(invitation.created_by,invitation.id)).collect();
+        for (player,id) in invitations {self.interrupt_romantic(player,id);}
         for raw in 0..self.standing.commitments.len(){let id=CommitmentId(u32::try_from(raw).expect("commitments fit"));let phase=self.standing.commitments[raw].phase.clone();let pending:Vec<_>=self.standing.commitments[raw].obligations.iter().enumerate().filter_map(|(index,o)|(o.status==OStatus::Pending).then_some(index)).collect();for index in pending{self.terminal_obligation(id,index,OStatus::Void);}
         if phase==CPhase::Proposed{self.standing.commitments[raw].phase=CPhase::Expired;}else if phase==CPhase::Open{self.standing.commitments[raw].phase=CPhase::Closed;}}
         let value=match &reason{EndReason::FloorCleared {..}=>1,EndReason::AllDead=>2,EndReason::Stalled=>3};self.ended=Some(reason);if !self.content.chronicle_kinds.is_empty(){self.record(Receipt::RunEnded {outcome:value},self.content.population.start);}
@@ -517,6 +529,7 @@ impl World {
         }).collect()
     }
     pub fn validate_invariants(&self)->Result<(),String> {
+        self.validate_romances()?;
         for person in &self.players {
             let grounds=&person.mind.unproductive_training;
             if grounds.len()>self.content.locations.len() || grounds.windows(2).any(|pair|pair[0].location>=pair[1].location)
@@ -596,7 +609,7 @@ impl World {
             })||goals.iter().enumerate().any(|(slot,entry)|entry.is_some_and(|(goal,_)|goals[..slot].iter().flatten().any(|(previous,_)|*previous==goal)))
                 ||p.mind.goals.iter().any(|goal|!goals.iter().flatten().any(|(kind,_)|*kind==goal.kind)) {return Err("active goal event references violated".into());}
             if let Some(activity)=&p.activity {
-                if p.is_alive()&&activity.ends<self.time {return Err("living player activity is overdue".into());}
+                if p.is_alive()&&activity.ends<self.time {return Err(format!("living player {} activity {:?} ended at {} before minute {}",p.id.0,activity.action,activity.ends.0,self.time.0));}
                 let attribution=&activity.attribution;
                 if attribution.wrong_belief_causes.len()>crate::agent::MAX_DECISION_BELIEF_USES||(!attribution.known&&!attribution.wrong_belief_causes.is_empty())||attribution.harm.is_some()&&(!attribution.injured||attribution.wrong_belief_causes.is_empty())||attribution.wrong_belief_causes.iter().any(|id|!self.chronicle.get(id.index()).is_some_and(|event|self.content.chronicle_kinds[event.kind.index()].name=="wrong-belief-use"))||attribution.harm.is_some_and(|id|!self.chronicle.get(id.index()).is_some_and(|event|event.actors==vec![p.id]&&self.content.chronicle_kinds[event.kind.index()].name=="misinformation-harm")) {return Err("episode attribution violated".into());}
             }

@@ -3,6 +3,7 @@ pack "world"
 // Schmitt, who trusts steel. Written out of the content cards; this file is owned by hand.
 
 cast "schmitt" {
+    gender "man"
     handle "Schmitt"
     tier "extended"
     age 21

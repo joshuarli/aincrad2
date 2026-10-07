@@ -3,6 +3,7 @@ pack "world"
 // Asuna, who had never played a game, and Mito, the classmate who talked her into this one. Written out of the content cards; this file is owned by hand.
 
 cast "asuna" {
+    gender "woman"
     handle "Asuna"
     real-name "Asuna Yuuki"
     tier "core"
@@ -31,6 +32,7 @@ cast "asuna" {
 }
 
 cast "mito" {
+    gender "woman"
     handle "Mito"
     real-name "Misumi Tozawa"
     tier "extended"

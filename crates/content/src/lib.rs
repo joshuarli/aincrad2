@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 44;
+pub const PACK_FORMAT: u32 = 45;
 
 #[macro_use]
 pub mod stats;
@@ -22,6 +22,8 @@ mod whimsy;
 pub use whimsy::*;
 mod bands;
 pub use bands::BandRules;
+mod relationships;
+pub use relationships::RelationshipRules;
 mod nerve;
 pub use nerve::*;
 mod chance;
@@ -161,6 +163,7 @@ pub struct Content {
     /// ascending by pastime; and how each lifestyle trait is earned, ascending by trait.
     pub leisure: LeisureDef,
     pub stress_causes:Vec<StressCauseDef>,
+    pub relationships:RelationshipRules,
     pub nerve:NerveRules,
     pub nerve_entries:Vec<NerveEntryDef>,
     pub pastime_tastes: Vec<PastimeTasteDef>,
@@ -296,7 +299,7 @@ impl Content {
             crafting: CraftingDef::default(),
             moments: Vec::new(), ways_of_life: Vec::new(), whimsy: WhimsyDef::default(),
             leisure: LeisureDef::default(),
-            stress_causes:Vec::new(), nerve:NerveRules::default(), nerve_entries:Vec::new(),
+            stress_causes:Vec::new(), relationships:RelationshipRules::default(), nerve:NerveRules::default(), nerve_entries:Vec::new(),
             pastime_tastes: Vec::new(),
             lifestyles: Vec::new(),
             templates: Vec::new(),

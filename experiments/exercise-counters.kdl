@@ -62,3 +62,19 @@ seen "nerve.relief.confiding"
 seen "nerve.level.5"
 
 seen "whimsy.inspiration_relief_share_permille"
+
+counter "relationships.dates"
+counter "relationships.marriages"
+counter "relationships.intimacy"
+counter "relationships.fidelity_breaches" rare=#true
+counter "relationships.discoveries"
+counter "relationships.accusations"
+counter "relationships.false_accusations" rare=#true
+counter "relationships.reconciliations"
+counter "relationships.care"
+counter "relationships.separations"
+counter "relationships.widowhood"
+counter "relationships.remarriages" rare=#true
+seen "relationships.denials"
+seen "relationships.confessions"
+seen "relationships.interruptions"

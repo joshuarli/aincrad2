@@ -228,12 +228,14 @@ contract! {
     pub struct NerveStatus {pub poor_sleep_until:Option<u32>,pub no_rest_until:Option<SimTime>,pub unfed_until:Option<u32>,pub asked_turnback:bool,pub level:u8,pub highest:u8,pub armed:u8,pub breaks:[u16;5],pub holds:[u16;5],pub marks:Vec<SheetTrait>,pub light_until:Option<SimTime>,pub confided_day:Option<u32>,pub collapse_until:Option<u32>,pub wandering_until:Option<u32>}
 
     pub struct SelfStatus {
+        pub romance:crate::RomanceStatus,
         pub fame_rung:FameRung,
         pub registry:Option<RegistryStatus>,
         pub group:Option<crate::GroupStatus>,
         #[serde(default)]
         pub nerve:NerveStatus,
         pub id: PlayerId,
+        pub gender: a2_base::Gender,
         pub name: String,
         pub alive: bool,
         pub level: u8,
@@ -413,12 +415,15 @@ contract! {
     }
 
     pub struct PerceivedPlayer {
+        pub spouse:Option<PlayerId>,
         pub group:Option<a2_base::ids::GroupId>,
         #[serde(default)]
         pub nerve_band:u8,
         #[serde(default)]
         pub asked_turnback:bool,
         pub player: PlayerId,
+        pub gender: a2_base::Gender,
+        pub age: u8,
         pub level: u8,
         pub weapon: Option<EquipmentStatus>,
         /// The kinds of made part that would stand in for what is plainly gone with nothing worn in its place.

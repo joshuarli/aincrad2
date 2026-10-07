@@ -3,6 +3,7 @@ pack "world"
 // Agil, who is looking for a shopfront. Written out of the content cards; this file is owned by hand.
 
 cast "agil" {
+    gender "man"
     handle "Agil"
     real-name "Andrew Gilbert Mills"
     tier "core"

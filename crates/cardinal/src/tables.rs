@@ -284,13 +284,18 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
                 for child in children(node) {match child.name(){"xp-danger"=>pack.tuning.xp_danger.push((positional(&r,child,0)?,positional(&r,child,1)?)),"party-xp"=>pack.tuning.party_xp=child.entries().iter().map(|entry|u16::try_from(entry.value().as_integer().ok_or_else(||source.error("party-xp requires integers"))?).map_err(|_|source.error("party-xp outside range"))).collect::<Result<_>>()?,_=>{}}}
             }
             "population"=>{
-                pack.population=PopulationDef {count:r.n("count")?,start:LocationId(r.reference("start","location")?),start_minute:r.n("start-minute")?,wallet:r.n("wallet")?,weapon:ItemKindId(r.reference("weapon","item")?),kit:Vec::new(),combat_skill:SkillId(r.reference("combat-skill","skill")?),friend_count:r.n("friend-count")?,friend_min:r.n("friend-min")?,friend_max:r.n("friend-max")?,trait_ranges:Vec::new(),
+                pack.population=PopulationDef {gender_weights:Vec::new(),count:r.n("count")?,start:LocationId(r.reference("start","location")?),start_minute:r.n("start-minute")?,wallet:r.n("wallet")?,weapon:ItemKindId(r.reference("weapon","item")?),kit:Vec::new(),combat_skill:SkillId(r.reference("combat-skill","skill")?),friend_count:r.n("friend-count")?,friend_min:r.n("friend-min")?,friend_max:r.n("friend-max")?,trait_ranges:Vec::new(),
                     sheet_budget:r.n("sheet-budget")?,refund_cap:r.n("refund-cap")?,flaw_chance:r.n("flaw-chance")?,flaw_level_two:r.n("flaw-level-two")?,backgrounds:Vec::new(),weapon_types:Vec::new(),starting_weapons:Vec::new(),buys:Vec::new(),cast:r.b("cast")?,cast_extended_from:r.n("cast-extended-from")?};
                 for child in children(node) {
                     let named=||string(child,0).ok_or_else(||source.error(format!("{} requires a name",child.name())));
                     match child.name() {
                         "trait"=>pack.population.trait_ranges.push((TraitId(r.id("trait",named()?)?),positional(&r,child,1)?,positional(&r,child,2)?,positional(&r,child,3)?)),
                         "kit"=>pack.population.kit.push((ItemKindId(r.id("item",named()?)?),positional(&r,child,1)?)),
+                        "gender"=>{
+                            let name=named()?;
+                            let gender=a2_base::Gender::parse(name).ok_or_else(||source.error(format!("unknown gender {name}")))?;
+                            pack.population.gender_weights.push((gender,property(&r,child,"share")?));
+                        }
                         "background"=>pack.population.backgrounds.push((BackgroundId(r.id("background",named()?)?),property(&r,child,"share")?)),
                         "weapon-type"=>{
                             let kind=WeaponTypeId(r.id("weapon-type",named()?)?);
@@ -439,6 +444,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
     }
     for source in nodes.iter().filter(|source|source.category()=="cast") {
         let r=Reader{source,ids};let node=r.node();
+        let gender=r.s("gender")?;let gender=a2_base::Gender::parse(&gender).ok_or_else(||source.error(format!("unknown gender {gender}")))?;
         let tier=r.s("tier")?;let tier=CastTier::parse(&tier).ok_or_else(||source.error(format!("unknown cast tier {tier}")))?;
         let mut temperament=Vec::new();
         for child in children(node).iter().filter(|child|child.name()=="temperament") {
@@ -455,7 +461,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
         let sheet=a2_content::sheet::Sheet {background:BackgroundId(r.reference("background","background")?),age:r.n("age")?,comfort_food:comfort_food(source,dish,pack)?,budget:r.n("budget")?,traits};
         let friends=children(node).iter().filter(|child|child.name()=="friend").map(|child|Ok(CastId(r.id("cast",named(source,child)?)?))).collect::<Result<_>>()?;
         let starts_with=children(node).iter().filter(|child|child.name()=="starts-with").map(|child|r.person_condition(named(source,child)?)).collect::<Result<_>>()?;
-        pack.cast.push(CastDef {id:CastId(r.own()?),name:source.name()?.to_owned(),handle:NameId(r.id("name",&r.s("handle")?)?),real_name:text(node,"real-name").unwrap_or_default(),tier,sheet,temperament,weapon_type:WeaponTypeId(r.reference("weapon-type","weapon-type")?),friends,starts:r.s("starts")?,starts_with});
+        pack.cast.push(CastDef {id:CastId(r.own()?),gender,name:source.name()?.to_owned(),handle:NameId(r.id("name",&r.s("handle")?)?),real_name:text(node,"real-name").unwrap_or_default(),tier,sheet,temperament,weapon_type:WeaponTypeId(r.reference("weapon-type","weapon-type")?),friends,starts:r.s("starts")?,starts_with});
     }
     // A shelf adds to what a vendor declared elsewhere sells, after the vendor's own
     // stock and in source order, so a file that brings new goods can put them on a
@@ -576,6 +582,8 @@ fn validate_sheets(nodes:&[SourceNode],pack:&Content)->Result<()> {
         let mut seen=BTreeSet::new();
         match keys.iter().find(|key|!seen.insert(key.as_str())) {Some(key)=>Err(people.error(format!("{what} {key} is given a share twice"))),None=>Ok(())}
     };
+    once("gender",population.gender_weights.iter().map(|(gender,_)|gender.name().to_owned()).collect(),population.gender_weights.iter().map(|share|share.1).collect())?;
+    if population.gender_weights.is_empty() {return Err(people.error("a population needs a gender with a positive share"));}
     once("background",population.backgrounds.iter().map(|(id,_)|pack.backgrounds[id.index()].name.clone()).collect(),population.backgrounds.iter().map(|share|share.1).collect())?;
     once("weapon-type",population.weapon_types.iter().map(|(id,_)|pack.weapon_types[id.index()].name.clone()).collect(),population.weapon_types.iter().map(|share|share.1).collect())?;
     once("buy",population.buys.iter().map(|(purchase,_)|match purchase {Purchase::Raise=>"raise".to_owned(),Purchase::New(family)=>family.name().to_owned()}).collect(),population.buys.iter().map(|share|share.1).collect())?;
@@ -808,7 +816,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
     if life::owns(source.category()) || fighting::owns(source.category()) || labyrinth::owns(source.category()) || bands::owns(source.category()) || expeditions::owns(source.category()) || source.category()=="fare" {return Ok(());}
     let allowed:&[&str]=match source.category() {
         "tuning"=>&["hp-base","hp-per-level","xp-first-level","xp-growth","encounter-xp","discovery-xp","fled-xp-share","xp-danger","party-xp","hunt-fatigue","explore-fatigue","travel-fatigue","fatigue-penalty-at","rest-fatigue-per-hour","rest-full-hp-minutes","explore-minutes","repair-minutes","write-guide-minutes","copy-guide-minutes","max-episode-minutes","npc-success-multiplier","npc-upgrade-fee","npc-repair-fee","prosthetic-fee","player-repair-fee","combat-skill-gain","searching-skill-gain","smithing-skill-gain","boss-reset-minutes","career-margin","method-margin","trait-drift-limit","confidence-tell","belief-limit","relationship-limit","gossip-facts","default-retreat-below","default-potion-below","stall-days-first","stall-days","gate-fee","career-reviews","assumption-confidence","emergency-hp","emergency-fatigue","offer-threshold","proposal-threshold","obligation-base","obligation-loyalty-weight","obligation-relationship-weight","offer-trait-threshold","raid-grace-minutes","raid-notice-minutes","hop-decay","relationship-familiarity-decay","relationship-trust-decay","relationship-affinity-decay","last-attack-envy-divisor","significance-rarity-bonus","significance-participant-weight","significance-reversal-bonus","narrow-survival-hp-threshold","wealth-loss-threshold","trait-drift-significance","knowledge-sales-week-target","player-upgrade-success-base","player-upgrade-skill-divisor","smithing-success-gain-multiplier","conflicting-evidence-divisor","misinformation-trust-divisor","encounter-group-danger-after","encounter-group-danger-cap","belief-capacity-step","haggle-step","persuasion-weight","weapon-type-margin"],
-        "population"=>&["given-names","family-names","count","start","start-minute","wallet","weapon","kit","combat-skill","friend-count","friend-min","friend-max","trait","sheet-budget","refund-cap","flaw-chance","flaw-level-two","background","weapon-type","buy","cast","cast-extended-from"],
+        "population"=>&["given-names","family-names","count","start","start-minute","wallet","weapon","kit","combat-skill","friend-count","friend-min","friend-max","trait","gender","sheet-budget","refund-cap","flaw-chance","flaw-level-two","background","weapon-type","buy","cast","cast-extended-from"],
         "location"=>&["kind","safe","level-min","level-max","hidden","difficulty","inn-price","encounter-table","encounters-per-hour","spawn-pool","respawn-per-hour","tavern-session","monument"],
         "edge"=>&["from","to","minutes","hidden","encounter-rate","difficulty","barred-by"],
         "monster"=>&["level","col-min","col-max","drop"],
@@ -816,7 +824,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "trait"=>&["family","title","describe","low","levels","weight","modifier","opposite","about-weapon","about-skill","node","feared","fears-creature","fears-place","earned-by"],
         "weapon-type"=>&["title"],
         "background"=>&["title","ages","cost","grant","comfort-food","first-line"],
-        "cast"=>&["handle","real-name","tier","age","background","budget","comfort-food","weapon-type","temperament","trait","friend","starts","starts-with"],
+        "cast"=>&["handle","real-name","tier","gender","age","background","budget","comfort-food","weapon-type","temperament","trait","friend","starts","starts-with"],
         "boss"=>&["location","sentinel","reward","recommended-power","xp","col","phase","field","raid-min-level","raid-min-size"],
         "item"=>&["kind","rarity","attack","defense","per-plus","max-plus","durability","heal","buy-price","sell-price","weapon-type"],
         "vendor"=>&["location","smith","stock"],"shelf"=>&["stock"],"pages"=>&["teaches"],"briefing"=>&["teach"],
@@ -849,7 +857,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
     for child in children(&source.node) {
         let name=child.name();
         if !allowed.contains(&name){return Err(source.error(format!("unknown field {name}")));}
-        if !repeated.contains(&name) && !(shares && name=="weapon-type") && !seen.insert(name){return Err(source.error(format!("duplicate field {name}")));}
+        if !repeated.contains(&name) && !(shares && matches!(name,"weapon-type"|"gender")) && !seen.insert(name){return Err(source.error(format!("duplicate field {name}")));}
         let positional_count=child.entries().iter().filter(|entry|entry.name().is_none()).count();
         let required=match name {
             "args"|"learns"|"chronicle"|"methods"|"party-xp"|"given-names"|"family-names"|"tier"|"finisher"|"low"|"levels"|"fears-creature"|"fears-place"=>None,
@@ -863,13 +871,13 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         };
         if let Some(required)=required && positional_count!=required {return Err(source.error(format!("{name} requires {required} positional argument(s)")));}
         let bool_fields=&["safe","hidden","monument","smith","lie-allowed","track","memory","graded","cast"];
-        let string_fields=&["kind","rarity","encounter-table","from","to","location","sentinel","reward","truth","value","input","argument","curve","slot","for","complete","resolver","describe","template","magnitude-curve","text","many","anchor","offer","present","verb","start","weapon","combat-skill","title","in-a-fight","then","without","below","family","opposite","about-weapon","about-skill","node","feared","first-line","weapon-type","background","buy","grant","comfort-food","handle","real-name","tier","temperament","friend","starts","starts-with","earned-by","actor","actors","item","commitment","fact","second","decided-by","stream","good","refusal-deed","witness","unit"];
+        let string_fields=&["kind","rarity","encounter-table","from","to","location","sentinel","reward","truth","value","input","argument","curve","slot","for","complete","resolver","describe","template","magnitude-curve","text","many","anchor","offer","present","verb","start","weapon","combat-skill","title","in-a-fight","then","without","below","family","opposite","about-weapon","about-skill","node","feared","first-line","weapon-type","background","buy","grant","comfort-food","handle","real-name","tier","gender","temperament","friend","starts","starts-with","earned-by","actor","actors","item","commitment","fact","second","decided-by","stream","good","refusal-deed","witness","unit"];
         if source.category()=="fortune-kind"&&name=="good" {if child.arg(0).and_then(|value|value.as_bool()).is_none(){return Err(source.error("fortune good requires a boolean"));}continue;}
         if bool_fields.contains(&name) && (child.entries().len()!=1 || child.arg(0).and_then(|value|value.as_bool()).is_none()) {return Err(source.error(format!("{name} requires one boolean")));}
         // A scale's quantity is what it measures, in words; elsewhere a quantity is a count.
         if (string_fields.contains(&name) || (name=="quantity" && source.category()=="scale")) && (child.entries().iter().filter(|entry|entry.name().is_none()).count()!=1 || string(child,0).is_none()) {return Err(source.error(format!("{name} requires one string")));}
         if name=="step" && child.prop("kind").is_some_and(|value|value.as_string()!=Some("subgoal")) {return Err(source.error("step kind must be subgoal when present"));}
-        let properties:&[&str]=match name {"group"=>&["count","weight"],"drop"=>&["chance","quantity"],"phase"=>&["below-hp","pattern","hp"],"stock"=>&["price"],"goal"=>&["weight"],"consider"=>&["gate"],"step"=>&["selector","argument","kind","until"],"role"=>&["from"],"abandon-if"=>&["days"],"modifier"=>&["stat","kind","amount","per-level"],"rung"=>&["rank"],"background"|"buy"=>&["share"],"weapon-type" if shares=>&["share","weapon"],"grant"=>&["level"],"temperament"=>&["end","level"],"actor"|"item"|"commitment"|"fact"=>&["optional"],"actors"=>&["optional","max"],"strain"=>&["amount","when"],"ease"=>&["cause"],"value"=>&["type"],"second"=>&["type","optional"],_=>&[]};
+        let properties:&[&str]=match name {"group"=>&["count","weight"],"drop"=>&["chance","quantity"],"phase"=>&["below-hp","pattern","hp"],"stock"=>&["price"],"goal"=>&["weight"],"consider"=>&["gate"],"step"=>&["selector","argument","kind","until"],"role"=>&["from"],"abandon-if"=>&["days"],"modifier"=>&["stat","kind","amount","per-level"],"rung"=>&["rank"],"background"|"buy"=>&["share"],"weapon-type" if shares=>&["share","weapon"],"gender" if shares=>&["share"],"grant"=>&["level"],"temperament"=>&["end","level"],"actor"|"item"|"commitment"|"fact"=>&["optional"],"actors"=>&["optional","max"],"strain"=>&["amount","when"],"ease"=>&["cause"],"value"=>&["type"],"second"=>&["type","optional"],_=>&[]};
         for entry in child.entries() {if let Some(property)=entry.name(){
             let property_name=property;
             let correct=if matches!(property_name,"gate"|"per-level"|"optional") {entry.value().as_bool().is_some()}else if matches!(property_name,"selector"|"argument"|"kind"|"from"|"pattern"|"until"|"intro"|"stat"|"rank"|"weapon"|"end"|"type"|"when"|"cause") || (name=="strain"&&property_name=="amount") {entry.value().as_string().is_some()}else{entry.value().as_integer().is_some()};

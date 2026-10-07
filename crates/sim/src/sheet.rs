@@ -155,6 +155,38 @@ mod tests {
     }
 
     #[test]
+    fn gender_is_authored_or_drawn_independently_and_projected_to_both_controllers() {
+        use a2_base::Gender;
+        let (mut content,battle)=shipped();
+        let authored=World::new(&content,&battle,3);
+        for (member,player) in content.cast_present().zip(&authored.players) {
+            assert_eq!((player.gender,player.sheet.age),(member.gender,member.sheet.age));
+        }
+        content.population.cast=false;
+        let world=World::new(&content,&battle,3);
+        assert!(world.players.iter().any(|player|player.gender==Gender::Man));
+        assert!(world.players.iter().any(|player|player.gender==Gender::Woman));
+        let repeated=World::new(&content,&battle,3);
+        let restored=World::restore(&content,&battle,&world.snapshot()).unwrap();
+        assert_eq!(restored.players.iter().map(|player|player.gender).collect::<Vec<_>>(),world.players.iter().map(|player|player.gender).collect::<Vec<_>>());
+        assert_eq!(world.players.iter().map(|player|player.gender).collect::<Vec<_>>(),repeated.players.iter().map(|player|player.gender).collect::<Vec<_>>());
+        let mut fewer=content.clone();fewer.population.count=5;
+        assert_eq!(World::new(&fewer,&battle,3).players.iter().map(|player|player.gender).collect::<Vec<_>>(),world.players[..5].iter().map(|player|player.gender).collect::<Vec<_>>());
+        let mut women=content.clone();women.population.gender_weights=vec![(Gender::Woman,1)];
+        let women=World::new(&women,&battle,3);
+        for (now,then) in women.players.iter().zip(&world.players) {
+            assert_eq!(now.gender,Gender::Woman);
+            assert_eq!((&now.sheet,&now.traits,now.name),(&then.sheet,&then.traits,then.name));
+        }
+        let external=world.observe(P);let native=world.observe_view_minding(P,world.players[P.index()].mind.status());
+        assert_eq!((external.me.gender,external.me.sheet.age),(native.me.gender,native.me.sheet.age()));
+        for perceived in &external.here.players {
+            let player=&world.players[perceived.player.index()];
+            assert_eq!((perceived.gender,perceived.age),(player.gender,player.sheet.age));
+        }
+    }
+
+    #[test]
     fn every_dealt_sheet_spends_its_budget_exactly_and_every_background_and_weapon_is_dealt() {
         let (content,_)=shipped();
         let (mut backgrounds,mut weapons)=(std::collections::BTreeSet::new(),std::collections::BTreeSet::new());

@@ -11,7 +11,7 @@ fn resolver_pack()->Content {
     c.tuning.belief_limit=256;c.tuning.relationship_limit=64;c.tuning.confidence_tell=600;
     c.tuning.default_potion_below=350;c.tuning.default_retreat_below=250;
     c.tuning.trait_drift_limit=200;
-    c.population.count=2;c.population.wallet=300;c.population.start=LocationId(0);
+    c.population.gender_weights=vec![(a2_base::Gender::Man,1),(a2_base::Gender::Woman,1)];c.population.count=2;c.population.wallet=300;c.population.start=LocationId(0);
     c.population.weapon=ItemKindId(0);
     c.population.combat_skill=SkillId(0);c.names=vec!["One".into(),"Two".into()];c.give_blank_background();
     c.locations=vec![LocationDef {id:LocationId(0),name:"Town".into(),kind:LocationKind::Town,safe:true,level_min:0,level_max:0,hidden:false,difficulty:0,inn_price:10,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false},LocationDef {id:LocationId(1),name:"Field".into(),kind:LocationKind::Field,safe:false,level_min:1,level_max:3,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false}];
@@ -195,7 +195,7 @@ impl Scene {
         let mut actor=self.observers[id.index()].clone();
         actor.time=Clock {day:self.time.day(),minute_of_day:self.time.minute_of_day()};
         let at=actor.me.location;actor.here.location=at;
-        actor.here.players=self.observers.iter().filter(|other|other.me.id!=id&&other.me.location==at).map(|other|PerceivedPlayer {group:None, asked_turnback:false,nerve_band:0,player:other.me.id,level:other.me.level,weapon:other.me.weapon.clone(),party:None,raid:None,missing_parts:Vec::new(),hurt:Default::default()}).collect();
+        actor.here.players=self.observers.iter().filter(|other|other.me.id!=id&&other.me.location==at).map(|other|PerceivedPlayer {spouse:None,gender:other.me.gender,age:other.me.sheet.age,group:None, asked_turnback:false,nerve_band:0,player:other.me.id,level:other.me.level,weapon:other.me.weapon.clone(),party:None,raid:None,missing_parts:Vec::new(),hurt:Default::default()}).collect();
         actor.here.routes=self.content.edges.iter().filter(|edge|!edge.hidden).filter_map(|edge| {
             let to=if edge.from==at {edge.to} else if edge.to==at {edge.from} else {return None;};
             Some(RouteStatus {fee:if edge.minutes==0 {self.content.hub_travel_fee(at,to).expect("instant routes connect paid floor hubs")}else{0},to,minutes:edge.minutes})

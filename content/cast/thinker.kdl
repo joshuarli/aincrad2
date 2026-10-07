@@ -3,6 +3,7 @@ pack "world"
 // Thinker, who wants everything shared out evenly, and Yulier, who keeps the list. Written out of the content cards; this file is owned by hand.
 
 cast "thinker" {
+    gender "man"
     handle "Thinker"
     tier "extended"
     age 28
@@ -29,6 +30,7 @@ cast "thinker" {
 }
 
 cast "yulier" {
+    gender "woman"
     handle "Yulier"
     tier "extended"
     age 25

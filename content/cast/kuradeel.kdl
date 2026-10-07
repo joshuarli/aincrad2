@@ -3,6 +3,7 @@ pack "world"
 // Kuradeel, who keeps count of slights. Written out of the content cards; this file is owned by hand.
 
 cast "kuradeel" {
+    gender "man"
     handle "Kuradeel"
     tier "extended"
     age 32

@@ -1,0 +1,158 @@
+{
+  "genders": [
+    "man",
+    "woman"
+  ],
+  "own_identity": {
+    "gender": "man",
+    "romance": {
+      "marriage": {
+        "id": 7,
+        "husband": 1,
+        "wife": 2,
+        "began": 1440,
+        "ended": null
+      },
+      "previous": [
+        {
+          "id": 3,
+          "husband": 1,
+          "wife": 4,
+          "began": 10,
+          "ended": [
+            100,
+            "death"
+          ]
+        }
+      ],
+      "courtships": [
+        {
+          "partner": 2,
+          "dates": 3,
+          "last_date": 1380,
+          "last_intimacy": 1400
+        }
+      ],
+      "evidence": [
+        {
+          "accused": 2,
+          "lover": 5,
+          "claim": false,
+          "confidence": 600,
+          "source": {
+            "rumor": {
+              "speaker": 6,
+              "event": 9
+            }
+          },
+          "learned": 1430,
+          "confronted": true,
+          "answered": true,
+          "forgiven": false,
+          "disclosed": false
+        }
+      ],
+      "episode": null,
+      "asked_day": 1,
+      "last_care": 1420
+    }
+  },
+  "present": {
+    "spouse": 1,
+    "gender": "woman",
+    "age": 22,
+    "group": null,
+    "nerve_band": 0,
+    "asked_turnback": false,
+    "player": 2,
+    "level": 4,
+    "weapon": null,
+    "missing_parts": [],
+    "party": null,
+    "raid": null,
+    "hurt": {
+      "bleeding": false,
+      "open": 0,
+      "dressing": 0,
+      "unset": false,
+      "infection": 0
+    }
+  },
+  "proposals": [
+    {
+      "date": {
+        "at": 2,
+        "window": {
+          "start": 1440,
+          "end": 1500
+        }
+      }
+    },
+    {
+      "marriage": {
+        "at": 2,
+        "window": {
+          "start": 1440,
+          "end": 1500
+        }
+      }
+    },
+    {
+      "intimacy": {
+        "at": 2,
+        "window": {
+          "start": 1440,
+          "end": 1500
+        }
+      }
+    },
+    {
+      "reconcile": {
+        "at": 2,
+        "window": {
+          "start": 1440,
+          "end": 1500
+        }
+      }
+    }
+  ],
+  "actions": [
+    {
+      "relationship": {
+        "commitment": 8
+      }
+    },
+    "care-for-spouse"
+  ],
+  "acts": [
+    "separate",
+    {
+      "tell-affair": {
+        "to": 1,
+        "accused": 2,
+        "lover": 5,
+        "claim": false
+      }
+    },
+    {
+      "accuse-affair": {
+        "accused": 2,
+        "lover": 5
+      }
+    },
+    {
+      "answer-accusation": {
+        "to": 1,
+        "lover": 5,
+        "confess": false
+      }
+    },
+    {
+      "answer-accusation": {
+        "to": 1,
+        "lover": 5,
+        "confess": true
+      }
+    }
+  ]
+}

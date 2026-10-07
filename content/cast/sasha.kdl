@@ -3,6 +3,7 @@ pack "world"
 // Sasha, who takes in the children who have nobody. Written out of the content cards; this file is owned by hand.
 
 cast "sasha" {
+    gender "woman"
     handle "Sasha"
     tier "core"
     age 24

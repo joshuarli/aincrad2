@@ -80,7 +80,7 @@ impl World {
         counts[deed.index()]=counts[deed.index()].checked_add(increment).expect("deed count fits");
         let count=i32::try_from(a2_base::fixed::mul_div(i64::from(counts[deed.index()]),1,i64::from(definition.every))).expect("deed count fits");
         if i64::from(count)==previous {return;}
-        let witnesses:Vec<_>=match self.content.deeds[deed.index()].witness {
+        let mut witnesses:Vec<_>=match self.content.deeds[deed.index()].witness {
             a2_content::DeedWitness::AllPresent=>self.players.iter().filter(|holder|holder.is_alive()&&holder.body.location==location).map(|holder|holder.id).collect(),
             a2_content::DeedWitness::Actors=>self.chronicle[event.index()].actors.iter().copied().filter(|person|self.players[person.index()].is_alive()).collect(),
             a2_content::DeedWitness::LocalAudience=> {
@@ -92,6 +92,7 @@ impl World {
                 audience.sort_unstable();audience.dedup();audience
             },
         };
+        witnesses.retain(|who|self.relationship_witness_allowed(&self.chronicle[event.index()],*who));
         for witness in witnesses {self.learn_with_causes(witness,Belief {key,value:count,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}
     }
     /// Refresh only at the authored interval, using holders physically on this floor.

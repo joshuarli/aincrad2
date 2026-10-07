@@ -3,6 +3,7 @@ pack "world"
 // Silica, the youngest person in the world. Written out of the content cards; this file is owned by hand.
 
 cast "silica" {
+    gender "woman"
     handle "Silica"
     real-name "Keiko Ayano"
     tier "core"

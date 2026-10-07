@@ -82,7 +82,12 @@ pub(in crate::agent) fn wants_storage(view:&AgentView<'_>,content:&Content)->boo
 }
 
 fn slotted(view:&AgentView<'_>,content:&Content,name:SkillName)->bool {content.runtime.skill(name).is_some_and(|skill|view.me.skills.iter().any(|held|held.skill==skill))}
-fn friends(view:&AgentView<'_>)->Vec<PlayerId> {view.relationships.iter().filter(|relation|relation.friend).map(|relation|relation.player).collect()}
+fn friends(view:&AgentView<'_>)->Vec<PlayerId> {
+    let mut company:Vec<_> = view.relationships.iter().filter(|relation|relation.friend).map(|relation|relation.player).collect();
+    // The standing spouse remains a household companion after ordinary memory eviction.
+    if let Some(spouse)=view.me.romance.marriage.as_ref().and_then(|bond|bond.other(view.me.id)) {company.push(spouse);}
+    company.sort();company.dedup();company
+}
 
 /// How well a place suits who the person is: a station for a craft they practise, a
 /// room to themself if they are timid, a friend already under its roof.
@@ -284,7 +289,9 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
         let week_begins=home.paid_through_day.wrapping_sub(view.time.day)%7==6;
         if week_begins&&content.household.tenure(def.rung).is_some_and(|tenure|tenure.entry==Entry::Invited)&&housing.dwellings.iter().any(|quote|quote.dwelling==home.dwelling&&quote.vacant>0)&&!view.here.players.is_empty() {
             let friends=friends(view);
-            if let Some(to)=view.here.players.iter().map(|seen|seen.player).find(|seen|friends.contains(seen)&&!housed(*seen)&&!asked(*seen)) {
+            let spouse=view.me.romance.marriage.as_ref().and_then(|bond|bond.other(view.me.id));
+            if let Some(to)=view.here.players.iter().map(|seen|seen.player).filter(|seen|friends.contains(seen)&&!housed(*seen)&&!asked(*seen))
+                .min_by_key(|seen|(Some(*seen)!=spouse,*seen)) {
                 offered.push(passing(ASK_IN,vec![Act::Propose {to,proposal:Proposal::Tenancy {dwelling:home.dwelling},via:None}]));
             }
         }

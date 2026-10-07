@@ -3,6 +3,7 @@ pack "world"
 // Kibaou, who is sure somebody owes everybody. Written out of the content cards; this file is owned by hand.
 
 cast "kibaou" {
+    gender "man"
     handle "Kibaou"
     tier "core"
     age 24

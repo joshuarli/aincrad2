@@ -893,6 +893,32 @@ mod tests {
     }
 
     #[test]
+    fn identity_is_authored_and_population_gender_weights_are_validated() {
+        use a2_base::Gender;
+        let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
+        let named=|name:&str|pack.cast.iter().find(|member|member.name==name).unwrap();
+        assert_eq!((named("kirito").gender,named("asuna").gender),(Gender::Man,Gender::Woman));
+        assert_eq!((named("kirito").sheet.age,named("asuna").sheet.age),(14,15));
+        assert_eq!(pack.population.gender_weights,vec![(Gender::Man,1),(Gender::Woman,1)]);
+        for (file,from,to,message) in [
+            ("kirito.kdl","    gender \"man\"\n","","missing string gender"),
+            ("kirito.kdl","gender \"man\"","gender \"unknown\"","unknown gender unknown"),
+            ("kirito.kdl","gender \"man\"","gender \"man\"\n    gender \"woman\"","duplicate field gender"),
+            ("population.kdl","    gender \"man\" share=1\n    gender \"woman\" share=1\n","","a population needs a gender with a positive share"),
+            ("population.kdl","gender \"man\" share=1","gender \"unknown\" share=1","unknown gender unknown"),
+            ("population.kdl","gender \"man\" share=1","gender \"man\" share=0","a gender line needs a positive share"),
+            ("population.kdl","gender \"man\" share=1","gender \"man\" share=-1","property share out of range"),
+            ("population.kdl","gender \"man\" share=1","gender \"man\" share=65536","property share out of range"),
+            ("population.kdl","gender \"man\" share=1","gender \"man\"","missing integer property share"),
+            ("population.kdl","gender \"man\" share=1","gender \"man\" share=1\n    gender \"man\" share=2","gender man is given a share twice"),
+        ] {
+            let fixture=Fixture::new();fixture.replace(file,from,to);
+            let error=compile(&fixture.dir).unwrap_err().to_string();
+            assert!(error.contains(message),"{error}");
+        }
+    }
+
+    #[test]
     fn the_shipped_tree_holds_what_a_sheet_is_dealt_from() {
         use a2_content::runtime::{ScaleName,TraitName};
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();

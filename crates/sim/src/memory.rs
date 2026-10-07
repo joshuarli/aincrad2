@@ -55,7 +55,7 @@ pub fn capture(world: &World) {
 pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
         seed: _, content_fp: _, battle_fp: _, time: _, seq: _, players, items, parties, raids, groups,
-        standing:crate::state::CommitmentHistory {commitments,messages}, locations, bosses, floors, market, queue, chronicle: _, registries, goal_events,
+        standing:crate::state::CommitmentHistory {commitments,messages}, marriages, locations, bosses, floors, market, queue, chronicle: _, registries, goal_events,
         propagation, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
         money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, ledger, decision_scratch, tuning_trace, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, links,
@@ -84,7 +84,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + ledger.backing()
         + decision_scratch.backing()
         + tuning_trace.as_ref().map_or(0,|trace|trace.state_bytes()-bytes(1,size_of::<crate::tuning_trace::TuningTrace>()))
-        + vec_backing(messages) + vec_backing(locations) + vec_backing(bosses) + vec_backing(floors)
+        + vec_backing(marriages) + vec_backing(messages) + vec_backing(locations) + vec_backing(bosses) + vec_backing(floors)
         + crate::life::larder::waters_backing(waters) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + vec_backing(first_made) + vec_backing(lots) + crate::life::home::dwellings_backing(dwellings)
         + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns) + vec_backing(goal_events)
         + vec_backing(propagation)
@@ -171,11 +171,11 @@ fn tree_node_bound(entries: usize) -> usize {
 
 fn player_backing(player: &Player) -> u64 {
     let Player {
-        id: _, name: _, controller: _, life: _, body: _, activity,
+        id: _, name: _, gender: _, controller: _, life: _, body: _, activity,
         episode_damage: _, episode_remedies: _, fighting:crate::state::FightingCarry {injuries,build}, nerve:crate::life::leisure::Nerve {stress:_,leisure,course},
         wake_gen: _, group: _, party: _, raid: _, expedition: _, wallet: _, policy: _, inventory, unique_items,
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
-        pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, renown, beliefs, relations, standing:crate::state::Standing {commitments,inbox}, quests, completed_quests,
+        pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, romance, renown, beliefs, relations, standing:crate::state::Standing {commitments,inbox}, quests, completed_quests,
         map, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _, conditions, habits, sheet,
         whimsy, making, larder, home, apothecary, medicine: _, days,
     } = player;
@@ -183,6 +183,7 @@ fn player_backing(player: &Player) -> u64 {
         + tree_backing(inventory) + vec_backing(unique_items) + tree_backing(proficiency)
         + tree_backing(traits) + tree_backing(base_traits) + tree_backing(trait_drift)
         + tree_backing(pending_drift) + tree_backing(drift_week) + knowledge_sales_backing(knowledge_sales)
+        + vec_backing(&romance.history)+vec_backing(&romance.courtships)+vec_backing(&romance.evidence)
         + vec_backing(&renown.deeds)+vec_backing(&renown.named_floors)+vec_backing(&renown.read_boards)
         + drift_week.values().map(drift_week_backing).sum::<u64>() + vec_backing(beliefs)
         + table(relations, |relation| vec_backing(&relation.memories))
@@ -281,7 +282,7 @@ fn action_backing(action: &Action) -> u64 {
         | Action::CopyGuide {..} | Action::FightBoss | Action::Wait {..}
         | Action::Treat {..} | Action::Forage {..} | Action::RestToHeal {..}
         | Action::Make {..} | Action::Fish {..} | Action::Relax {..} => 0,
-        Action::Confide {..}|Action::KeepWake {..}=>0,
+        Action::Relationship {..}|Action::CareForSpouse|Action::Confide {..}|Action::KeepWake {..}=>0,
         Action::BattleMove {aim, ..} => aim.as_ref().map_or(0, |aim| bytes(aim.capacity(), 1)),
     }
 }
@@ -289,7 +290,7 @@ fn action_backing(action: &Action) -> u64 {
 fn act_backing(act: &Act) -> u64 {
     match act {
         Act::NameMoment {name,..}=>string_backing(name),
-        Act::GiveKeepsake {..}=>0,
+        Act::Separate|Act::TellAffair {..}|Act::AccuseAffair {..}|Act::AnswerAccusation {..}|Act::GiveKeepsake {..}=>0,
         Act::Tell {facts,..} => vec_backing(facts),
         Act::Propose {proposal,..} => proposal_backing(proposal),
         Act::GroupStow {goods} | Act::GroupTake {goods} | Act::Stow {goods} | Act::Take {goods} => bundle_backing(goods),
@@ -312,7 +313,7 @@ fn proposal_backing(proposal: &Proposal) -> u64 {
         Proposal::Escort {payment,..} => bundle_backing(payment),
         Proposal::Membership | Proposal::Pay {..} | Proposal::Meet {..} | Proposal::PartyInvite | Proposal::Friend
         | Proposal::RaidSignup {..}
-        | Proposal::Lesson {..} | Proposal::Outing {..} | Proposal::Spar {..} | Proposal::Tenancy {..} | Proposal::Loan {..} => 0,
+        | Proposal::Date {..}|Proposal::Marriage {..}|Proposal::Intimacy {..}|Proposal::Reconcile {..}| Proposal::Lesson {..} | Proposal::Outing {..} | Proposal::Spar {..} | Proposal::Tenancy {..} | Proposal::Loan {..} => 0,
     }
 }
 
@@ -341,7 +342,7 @@ fn content_backing(content: &Content) -> u64 {
         // What fishing is, in numbers: all of it inline.
         angling: _, fare,
         stock_markets, materials_rules: _, household, crafting,
-        moments, ways_of_life, whimsy: _, leisure, pastime_tastes, lifestyles, floors, bands, stress_causes, nerve, nerve_entries,
+        moments, ways_of_life, whimsy: _, leisure, pastime_tastes, lifestyles, floors, bands, relationships: _, stress_causes, nerve, nerve_entries,
     } = content;
     table(&bands.names,string_backing)+table(stress_causes,|cause|string_backing(&cause.name)+string_backing(&cause.title))+table(nerve_entries,|entry|string_backing(&entry.name)+string_backing(&entry.title)+vec_backing(&entry.leans))+table(&nerve.levels,|level|string_backing(&level.title)+vec_backing(&level.modifiers))+vec_backing(retired)
         + vec_backing(remedies)
@@ -453,12 +454,12 @@ fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
 
 fn population_def_backing(value: &a2_content::PopulationDef) -> u64 {
     let a2_content::PopulationDef {
-        count: _, start: _, start_minute: _, wallet: _, weapon: _,
+        gender_weights, count: _, start: _, start_minute: _, wallet: _, weapon: _,
         kit, combat_skill: _, friend_count: _, friend_min: _, friend_max: _,
         trait_ranges, sheet_budget: _, refund_cap: _, flaw_chance: _, flaw_level_two: _, backgrounds, weapon_types, starting_weapons, buys,
         cast: _, cast_extended_from: _,
     } = value;
-    vec_backing(trait_ranges) + vec_backing(backgrounds) + vec_backing(weapon_types) + vec_backing(starting_weapons) + vec_backing(buys) + vec_backing(kit)
+    vec_backing(gender_weights) + vec_backing(trait_ranges) + vec_backing(backgrounds) + vec_backing(weapon_types) + vec_backing(starting_weapons) + vec_backing(buys) + vec_backing(kit)
 }
 
 fn location_def_backing(value: &a2_content::LocationDef) -> u64 {
@@ -551,7 +552,7 @@ fn background_def_backing(value: &a2_content::BackgroundDef) -> u64 {
 }
 
 fn cast_def_backing(value: &a2_content::CastDef) -> u64 {
-    let a2_content::CastDef {id: _, name, handle: _, real_name, tier: _, sheet, temperament, weapon_type: _, friends, starts, starts_with} = value;
+    let a2_content::CastDef {id: _, gender: _, name, handle: _, real_name, tier: _, sheet, temperament, weapon_type: _, friends, starts, starts_with} = value;
     string_backing(name) + string_backing(real_name) + sheet_backing(sheet) + vec_backing(temperament) + vec_backing(friends) + string_backing(starts) + vec_backing(starts_with)
 }
 

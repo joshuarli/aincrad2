@@ -3,6 +3,7 @@ pack "world"
 // Coper, who wants the best blade on the floor first. Written out of the content cards; this file is owned by hand.
 
 cast "coper" {
+    gender "man"
     handle "Coper"
     tier "core"
     age 16

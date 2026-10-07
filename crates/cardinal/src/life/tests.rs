@@ -308,3 +308,61 @@ fn pages_add_recipes_to_a_book_declared_elsewhere_and_are_refused_where_they_cou
         assert!(error.contains(message),"{message}: {error}");
     }
 }
+
+#[test]
+fn relationship_rules_compile_and_roundtrip_with_native_receipts() {
+    let fixture=Fixture::new();
+    let pack=crate::compile(&fixture.dir).unwrap();
+    assert_eq!(pack.relationships.date_minutes,90);
+    assert_eq!(pack.relationships.familiarity,25);
+    assert_eq!(pack.relationships.betrayal_trust,-180);
+    assert_eq!(Content::from_bytes(&pack.to_bytes()).unwrap().relationships,pack.relationships);
+    for kind in ["date-kept","wedding","intimacy-shared","fidelity-breached","affair-discovered","affair-accused","affair-denied","affair-confessed","reconciled","spouse-cared","separated","widowed","relationship-interrupted"] {
+        let definition=pack.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap();
+        assert_eq!(definition.schema,a2_content::runtime::ChronicleName::parse(kind).unwrap().native_schema());
+    }
+    let breach=pack.chronicle_kinds.iter().find(|definition|definition.name=="fidelity-breached").unwrap();
+    assert_eq!(breach.schema.roles.iter().map(|role|role.name.as_str()).collect::<Vec<_>>(),["unfaithful","lover"]);
+    assert!(breach.schema.decided_by.is_none());
+    assert!(!breach.schema.caused);
+    let bond=breach.schema.fields.iter().find(|field|field.name=="bond").unwrap();
+    assert_eq!(bond.value_type,ChronicleValueType::Id(ChronicleDomain::Marriage));
+    assert_eq!(ChronicleDomain::ALL.last(),Some(&(ChronicleDomain::Marriage,"marriage")));
+    assert!(pack.domain_len(ChronicleDomain::Marriage).is_none());
+}
+
+#[test]
+fn relationship_rules_reject_missing_invalid_and_duplicate_declarations() {
+    for (from,to,message) in [
+        ("date-minutes 90","date-minutes 0","durations must be positive"),
+        ("faithfulness 750","faithfulness 1001","within 0..1000"),
+        ("marriage-trust 100","marriage-trust 1001","within -1000..1000"),
+        ("evidence-cap 8","evidence-cap 0","bounds and invitation lifetimes"),
+        ("date-cost 10","date-cost 2147483648","expenses must fit a signed controller outcome"),
+        ("wedding-cost 50","wedding-cost 2147483648","expenses must fit a signed controller outcome"),
+        ("    date-cost 10\n","","missing integer date-cost"),
+    ] {
+        let fixture=Fixture::new();let path=fixture.dir.join("rules/world/relationships.kdl");
+        let source=std::fs::read_to_string(&path).unwrap();assert!(source.contains(from));std::fs::write(path,source.replace(from,to)).unwrap();
+        let error=crate::compile(&fixture.dir).unwrap_err().to_string();
+        assert!(error.contains(message),"{error}");
+    }
+    let fixture=Fixture::new();std::fs::remove_file(fixture.dir.join("rules/world/relationships.kdl")).unwrap();
+    assert!(crate::compile(&fixture.dir).unwrap_err().to_string().contains("require a relationships block"));
+    let fixture=Fixture::new();let path=fixture.dir.join("rules/world/relationships.kdl");let source=std::fs::read_to_string(&path).unwrap();
+    std::fs::write(path,format!("{source}\n{}",source.replace("relationships \"ordinary\"","relationships \"second\"").replace("pack \"world\"", ""))).unwrap();
+    assert!(crate::compile(&fixture.dir).unwrap_err().to_string().contains("one relationships block"));
+}
+
+#[test]
+fn relationship_story_patterns_prove_their_positive_and_near_miss_fixtures() {
+    let fixture=Fixture::new();let pack=crate::compile(&fixture.dir).unwrap();
+    let tree=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+    let stories=crate::story::compile(&tree,&[],&pack).unwrap();
+    let wedding=stories.definition.schemas.iter().find(|schema|schema.kind=="wedding").unwrap();
+    let bond=wedding.fields.iter().find(|field|field.name=="bond").unwrap();
+    assert_eq!(bond.value_type,a2_story::ValueType::Id("marriage".into()));
+    for name in ["courtship-kept","marriage-declared","faithful-care","affair-learned","false-affair-accusation","reconciliation-after-confession","spouse-bereaved"] {
+        assert!(stories.definition.patterns.iter().any(|pattern|pattern.name==name),"missing {name}");
+    }
+}

@@ -3,6 +3,7 @@ pack "world"
 // Diavel, who says the game can be beaten, and Lind, who follows him. Written out of the content cards; this file is owned by hand.
 
 cast "diavel" {
+    gender "man"
     handle "Diavel"
     tier "core"
     age 22
@@ -23,6 +24,7 @@ cast "diavel" {
 }
 
 cast "lind" {
+    gender "man"
     handle "Lind"
     tier "core"
     age 20

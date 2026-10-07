@@ -229,6 +229,9 @@ fn investment_keep<'a>(view:&AgentView<'_>,content:&Content,acts:impl Iterator<I
 /// Entering a home before resting makes that rest free; a prepaid bed quote also costs zero.
 pub(super) fn action_cost(view:&Deliberation,content:&Content,action:&Action,acts:&[Act])->u64 {
     match action {
+        Action::Relationship {commitment}=>u64::from(super::romance::cost(content,&view.commitments.iter().find(|promise|promise.id==*commitment)
+            .expect("selected relationship episode requires its observed commitment").proposal)),
+        Action::Wait {..}=>acts.iter().filter_map(|act|match act {Act::Propose {proposal,..} if super::romance::shared(proposal)=>Some(u64::from(super::romance::cost(content,proposal))),_=>None}).sum(),
         Action::Relax {pastime,..}=>u64::from(view.here.life.leisure.pastimes.iter().find(|offer|offer.pastime==*pastime).expect("selected pastime requires its observed offer").fee),
         Action::Rest {..}|Action::RestToHeal {..}=>{
             if view.me.home.as_deref().is_some_and(|home|content.dwellings[home.dwelling.index()].location==view.me.location)||acts.iter().any(|act|matches!(act,Act::Rent {dwelling} if content.dwellings[dwelling.index()].location==view.me.location)) {return 0;}
@@ -344,7 +347,8 @@ fn upkeep_with_reservation(view:&Deliberation,content:&Content,acts:&mut Vec<Act
         .chain(home::candidates(view,content).into_iter().map(|candidate|(Stage::HousingChoice,candidate)))
         .chain(leisure::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate)))
         .chain(apothecary::candidates(view,content).into_iter().map(|candidate|(Stage::TreatmentChoice,candidate)))
-        .chain(medicine::candidates(view,content).into_iter().map(|candidate|(Stage::TreatmentChoice,candidate))).collect();
+        .chain(medicine::candidates(view,content).into_iter().map(|candidate|(Stage::TreatmentChoice,candidate)))
+        .chain(super::romance::candidates(view,content).into_iter().map(|candidate|(Stage::LifeChoice,candidate))).collect();
     let purse = u64::from(uncommitted_col(view)).saturating_sub(acts.iter().map(|act| cost(view, act)).sum()).saturating_sub(reserved);
     let (added, action) = choose_counted(offered, MAX_ACTS_PER_TURN.saturating_sub(acts.len()), purse, timed, |act| cost(view, act),
         |action,chosen|action_cost(view,content,action,&acts.iter().chain(chosen).cloned().collect::<Vec<_>>()),

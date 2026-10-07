@@ -68,6 +68,27 @@ fn living_levels(world:&World,content:&Content,values:&mut BTreeMap<String,i64>)
 pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)->Metrics {
     let mut metrics = Metrics::default();
     let values = &mut metrics.values;
+    for (key,name) in [
+        ("dates","date-kept"),("marriages","wedding"),("intimacy","intimacy-shared"),
+        ("fidelity_breaches","fidelity-breached"),("discoveries","affair-discovered"),
+        ("accusations","affair-accused"),("denials","affair-denied"),("confessions","affair-confessed"),
+        ("reconciliations","reconciled"),("care","spouse-cared"),("separations","separated"),
+        ("widowhood","widowed"),("interruptions","relationship-interrupted"),
+    ] {
+        let count=world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name==name).count();
+        values.insert(format!("relationships.{key}"),i64::try_from(count).expect("relationship receipts fit"));
+    }
+    let false_accusations=world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name=="affair-accused"&&event.value==0).count();
+    values.insert("relationships.false_accusations".into(),i64::try_from(false_accusations).expect("accusations fit"));
+    let mut married=vec![false;world.players.len()];
+    let mut remarriages=0i64;
+    for event in &world.chronicle {
+        if content.chronicle_kinds[event.kind.index()].name!="wedding" {continue;}
+        if event.actors.iter().any(|actor|married[actor.index()]) {remarriages+=1;}
+        for actor in &event.actors {married[actor.index()]=true;}
+    }
+    values.insert("relationships.remarriages".into(),remarriages);
+
     for (key,name) in [("moments_found","moment-found"),("moment_echoes","moment-echo"),("moments_shared","moment-shared"),("names_given","moment-named"),("keepsakes_given","keepsake-given"),("ways_earned","way-earned")] {
         values.insert(format!("whimsy.{key}"),i64::try_from(world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name==name).count()).expect("event count fits"));
     }
@@ -310,13 +331,13 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
         values.insert("chronicle_bytes_per_player_day".into(), mul_div(chronicle_bytes, 1440, world.players.len() as i64 * i64::from(world.time.0)));
     }
     values.insert("snapshot_bytes".into(), world.snapshot().len() as i64);
-    for kind in ["exchange","commission","pay","meet","escort","party-invite","friend","raid-signup"] {
+    for kind in ["exchange","commission","pay","meet","escort","party-invite","friend","raid-signup","date","marriage","intimacy","reconcile"] {
         for status in ["created","kept","broken","withdrawn","void","proposed","refused","expired","open"] {values.insert(format!("commitments.{kind}.{status}"),0);}
     }
     for commitment in &world.standing.commitments {
         use a2_protocol::Proposal;
         use a2_sim::state::{CPhase,OStatus};
-        let kind=match commitment.proposal {Proposal::Exchange{..}=>"exchange",Proposal::Commission{..}=>"commission",Proposal::Pay{..}=>"pay",Proposal::Meet{..}=>"meet",Proposal::Escort{..}=>"escort",Proposal::Membership=>"membership",Proposal::PartyInvite=>"party-invite",Proposal::Friend=>"friend",Proposal::RaidSignup{..}=>"raid-signup",Proposal::Lesson{..}=>"lesson",Proposal::Outing{..}=>"outing",Proposal::Spar{..}=>"spar",Proposal::Tenancy{..}=>"tenancy",Proposal::Loan{..}=>"loan"};
+        let kind=match commitment.proposal {Proposal::Exchange{..}=>"exchange",Proposal::Commission{..}=>"commission",Proposal::Pay{..}=>"pay",Proposal::Meet{..}=>"meet",Proposal::Escort{..}=>"escort",Proposal::Membership=>"membership",Proposal::PartyInvite=>"party-invite",Proposal::Friend=>"friend",Proposal::RaidSignup{..}=>"raid-signup",Proposal::Lesson{..}=>"lesson",Proposal::Outing{..}=>"outing",Proposal::Spar{..}=>"spar",Proposal::Tenancy{..}=>"tenancy",Proposal::Loan{..}=>"loan",Proposal::Date{..}=>"date",Proposal::Marriage{..}=>"marriage",Proposal::Intimacy{..}=>"intimacy",Proposal::Reconcile{..}=>"reconcile"};
         *values.entry(format!("commitments.{kind}.created")).or_default()+=1;
         let status=match commitment.phase {CPhase::Proposed=>"proposed",CPhase::Refused=>"refused",CPhase::Expired=>"expired",CPhase::Open=>"open",CPhase::Closed=>{
             if commitment.obligations.iter().any(|o|matches!(o.status,OStatus::Broken(_))){"broken"}
@@ -1031,6 +1052,30 @@ mod tests {
         let lower=measure(&world,&content);
         assert_eq!((lower.values["clear_day"],lower.values["floors_cleared"]),(5,1));
         assert!(lower.unavailable.iter().any(|missing|missing=="clear_day.floor2")&&!lower.unavailable.iter().any(|missing|missing=="clear_day"));
+    }
+
+    #[test]
+    fn relationship_metrics_count_receipts_false_claims_and_remarried_couples() {
+        use a2_base::ids::{CommitmentId,EventId,MarriageId};
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=4;
+        let mut world=World::new(&content,battle_pack(),0);world.chronicle.clear();
+        for (name,actors,bond,value) in [
+            ("wedding",vec![0,1],Some(MarriageId(0)),0),("separated",vec![0,1],Some(MarriageId(0)),0),
+            ("wedding",vec![0,2],Some(MarriageId(1)),0),("widowed",vec![0,2],Some(MarriageId(1)),0),
+            ("wedding",vec![0,3],Some(MarriageId(2)),0),("intimacy-shared",vec![0,3],None,0),
+            ("affair-accused",vec![1,0,2],None,0),("affair-accused",vec![1,0,3],None,1),
+        ] {
+            let value=bond.map_or(value,|bond|i32::try_from(bond.0).unwrap());
+            let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
+            world.chronicle.push(a2_sim::ChronicleEvent {id,time:a2_base::SimTime(id.0*1440),kind:content.chronicle_kinds.iter().find(|definition|definition.name==name).unwrap().id,
+                actors:actors.into_iter().map(PlayerId).collect(),location:content.population.start,reasons:Vec::new(),item:None,commitment:Some(CommitmentId(id.0)),fact:None,value,second:None,expedition:None});
+        }
+        let values=measure(&world,&content).values;
+        assert_eq!((values["relationships.marriages"],values["relationships.remarriages"]),(3,2));
+        assert_eq!((values["relationships.accusations"],values["relationships.false_accusations"]),(2,1));
+        assert_eq!((values["relationships.intimacy"],values["relationships.separations"],values["relationships.widowhood"]),(1,1,1));
+        assert_eq!(values["relationships.fidelity_breaches"],0);
     }
 
     #[test]

@@ -3,6 +3,7 @@ pack "world"
 // Rosalia, who joins whoever is best supplied. Written out of the content cards; this file is owned by hand.
 
 cast "rosalia" {
+    gender "woman"
     handle "Rosalia"
     tier "extended"
     age 26

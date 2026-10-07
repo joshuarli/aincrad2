@@ -72,7 +72,8 @@ impl Reader<'_> {
     fn who(&self,id:PlayerId)->String {
         let view=self.view;
         if id==view.me.id {return format!("{} ({})",view.me.name,id.0);}
-        if view.here.players.iter().any(|seen|seen.player==id)||view.relationships.iter().any(|known|known.player==id) {format!("{} ({})",self.world.player_name(id),id.0)} else {format!("player {}",id.0)}
+        let spouse=view.me.romance.marriage.iter().chain(&view.me.romance.previous).any(|bond|bond.other(view.me.id)==Some(id));
+        if spouse||view.here.players.iter().any(|seen|seen.player==id)||view.relationships.iter().any(|known|known.player==id) {format!("{} ({})",self.world.player_name(id),id.0)} else {format!("player {}",id.0)}
     }
     fn place(&self,id:LocationId)->String {self.content().locations.get(id.index()).map_or_else(||format!("place {}",id.0),|place|format!("{} ({})",place.name,id.0))}
     fn kind(&self,id:ItemKindId)->&str {&self.content().items[id.index()].name}
@@ -157,6 +158,15 @@ impl Reader<'_> {
         let (me,content)=(&self.view.me,self.content());
         let mut lines=vec![format!("{} ({}){} · level {} · {} of {} XP toward the next · {} col",me.name,me.id.0,if me.alive {""} else {" · dead"},me.level,me.xp,me.xp_next,me.col)];
         lines.extend(self.sheet());
+        lines.push(format!("Gender: {}",me.gender.name()));
+        if let Some(bond)=&me.romance.marriage {
+            lines.push(format!("Married to {} since {}",self.who(bond.other(me.id).expect("own bond names the observer")),Self::clock(bond.began)));
+        }
+        for bond in &me.romance.previous {
+            let (ended,reason)=bond.ended.expect("previous marriage is ended");
+            lines.push(format!("Previous marriage with {}: {} to {}, ended by {}",self.who(bond.other(me.id).expect("own bond names the observer")),Self::clock(bond.began),Self::clock(ended),match reason {MarriageEnd::Death=>"death",MarriageEnd::Separation=>"separation"}));
+        }
+        if let Some(commitment)=me.romance.episode {lines.push(format!("Shared relationship episode: commitment {} (withdraw to end your consent)",commitment.0));}
         let health=i32::try_from(mul_div(i64::from(me.hp),1000,i64::from(me.hp_max.max(1)))).expect("a share fits");
         lines.push(format!("Health {} · fatigue {} · stress {}{}",self.read(ScaleName::HealthBetweenFights,health),self.read(ScaleName::Fatigue,i32::from(me.fatigue)),self.read(ScaleName::Stress,i32::from(me.stress)),
             if me.stress>=me.stress_shaken {" (nerve shaken: fights are left sooner)"} else {""}));
@@ -290,13 +300,19 @@ impl Reader<'_> {
         said
     }
     fn relationships(&self)->Vec<String> {
-        if self.view.relationships.is_empty() {return vec!["No one known.".into()];}
-        self.view.relationships.iter().flat_map(|known|{
+        let mut lines:Vec<_>=self.view.relationships.iter().flat_map(|known|{
             // Familiarity has no scale of its own; it is said as how much of a stranger's distance is gone.
             let line=format!("{}: warmth {} · trust {} · respect {} · familiarity {}{}{}",self.who(known.player),self.read(ScaleName::Warmth,i32::from(known.affinity)),self.read(ScaleName::Trust,i32::from(known.trust)),
                 self.read(ScaleName::Respect,i32::from(known.respect)),percent(i64::from(known.familiarity.get())),if known.friend {" · friend"} else {""},self.known_of(known));
             std::iter::once(line).chain(known.memories.iter().map(|memory|format!("  day {}: {} (#{})",memory.time.day(),memory.text,memory.event.0)))
-        }).collect()
+        }).collect();
+        for evidence in &self.view.me.romance.evidence {
+            let source=match &evidence.source {AffairSource::Participant=>"your own participation".to_owned(),AffairSource::Observation {..}=>"what you observed publicly".to_owned(),AffairSource::Disclosure {speaker,..}=>format!("disclosed by {}",self.who(*speaker)),AffairSource::Rumor {speaker,..}=>format!("a rumor from {}",self.who(*speaker))};
+            lines.push(format!("Claim about {} and {}: {}, confidence {}; {source}{}{}{}",self.who(evidence.accused),self.who(evidence.lover),if evidence.claim {"an affair"} else {"no affair"},percent(i64::from(evidence.confidence.get())),
+                if evidence.confronted {" · confronted"} else {""},if evidence.answered {" · answered"} else {""},if evidence.forgiven {" · forgiven"} else {""}));
+        }
+        if lines.is_empty() {lines.push("No one known.".into());}
+        lines
     }
     fn messages(&self)->Vec<String> {
         if self.view.inbox.is_empty() {return vec!["No messages.".into()];}
@@ -337,7 +353,7 @@ impl Reader<'_> {
             if !place.left.is_empty() {lines.push(format!("  left to you there: {}",each(&place.left,|good|self.good(good))));}
         }
         if !housing.estate.is_empty() {lines.push(format!("From cleared homes: {}",each(&housing.estate,|lot|format!("{}{} ×{} at {} col each from vendor {}",self.kind(lot.kind),lot.item.map_or(String::new(),|item|format!(" (item {})",item.0)),lot.qty,lot.price,lot.vendor.0))));}
-        if !here.players.is_empty() {lines.push(format!("People: {}",each(&here.players,|seen|format!("{} level {}{}{}",self.who(seen.player),seen.level,seen.weapon.as_ref().map_or(String::new(),|weapon|format!(" with {}{}",self.kind(weapon.kind),if weapon.plus>0 {format!(" +{}",weapon.plus)} else {String::new()})),
+        if !here.players.is_empty() {lines.push(format!("People: {}",each(&here.players,|seen|format!("{} level {}, {} age {}{}{}{}",self.who(seen.player),seen.level,seen.gender.name(),seen.age,seen.spouse.map_or(String::new(),|spouse|format!(", publicly married to {}",self.who(spouse))),seen.weapon.as_ref().map_or(String::new(),|weapon|format!(" with {}{}",self.kind(weapon.kind),if weapon.plus>0 {format!(" +{}",weapon.plus)} else {String::new()})),
             if seen.missing_parts.is_empty() {String::new()} else {format!(", in want of {}",seen.missing_parts.iter().map(|kind|self.kind(*kind)).collect::<Vec<_>>().join(" and "))}+&hurt_words(seen.hurt)))));}
         let care=&here.life.care;
         if care.healer.is_some()||!care.practices.is_empty() {
@@ -447,6 +463,21 @@ mod tests {
         let text=Reader {view:&view,world:&world}.here().into_iter().find(|line|line.starts_with("Routes:")).unwrap();
         assert!(text.contains("instant, 5 col"),"{text}");
         assert!(!text.contains("0 col"),"ordinary free routes keep their duration quote");
+    }
+
+    #[test]
+    fn relationship_reading_uses_the_observers_bonds_and_sourced_claims() {
+        let world=world();let mut view=world.observe(PlayerId(0));
+        view.me.romance.marriage=Some(MarriageStatus {id:MarriageId(0),husband:PlayerId(0),wife:PlayerId(1),began:SimTime::ZERO,ended:None});
+        view.me.romance.previous.push(MarriageStatus {id:MarriageId(1),husband:PlayerId(0),wife:PlayerId(2),began:SimTime::ZERO,ended:Some((SimTime(60),MarriageEnd::Death))});
+        let status=Inspect::Status.read(&view,&world);
+        assert!(status.contains(&format!("Married to {} (1)",world.player_name(PlayerId(1)))));
+        assert!(status.contains("Previous marriage")&&status.contains("ended by death"));
+        assert!(!Inspect::Relationships.read(&view,&world).contains("Claim about"));
+        view.me.romance.evidence.push(AffairBelief {accused:PlayerId(1),lover:PlayerId(3),claim:true,confidence:a2_base::Permille::new(650),source:AffairSource::Rumor {speaker:PlayerId(2),event:EventId(7)},
+            learned:SimTime::ZERO,confronted:false,answered:false,forgiven:false,disclosed:false});
+        let claims=Inspect::Relationships.read(&view,&world);
+        assert!(claims.contains("Claim about")&&claims.contains("confidence 65%")&&claims.contains("a rumor from"));
     }
 
     #[test]

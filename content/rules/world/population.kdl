@@ -1,6 +1,8 @@
 pack "world"
 
 population {
+    gender "man" share=1
+    gender "woman" share=1
     count 200
     start "Town of Beginnings"
     start-minute 1080

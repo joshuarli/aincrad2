@@ -17,6 +17,7 @@ mod routes;
 mod scoring;
 mod careers;
 mod social;
+mod romance;
 mod methods;
 mod actions;
 mod bands;

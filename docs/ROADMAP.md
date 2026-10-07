@@ -216,8 +216,9 @@ where a run takes seconds.
    ([RELATIONSHIPS.md](RELATIONSHIPS.md), L0 to L3): gender, adult courtship,
    exclusive marriage between a man and a woman, consensual private intimacy,
    infidelity learned through evidence, separation, widowhood and remarriage.
-   Marriage has at most one active spouse per person. This is planned here;
-   the owner now authorizes its implementation in tandem with progression and the other waves.
+   Marriage has at most one active spouse per person. The shared mechanisms and
+   focused relationship checks are implemented; integration and the three-seed
+   180-day relationship exercise continue alongside progression and the other waves.
 
 Native boundary hardening completed on 2026-10-07: active plans own their
 receipts, capacity reductions reconcile memory for living players and casualties,

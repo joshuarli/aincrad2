@@ -3,6 +3,7 @@ pack "world"
 // Yolko and Caynz, who stay near each other. Written out of the content cards; this file is owned by hand.
 
 cast "yolko" {
+    gender "woman"
     handle "Yolko"
     tier "extended"
     age 19
@@ -29,6 +30,7 @@ cast "yolko" {
 }
 
 cast "caynz" {
+    gender "man"
     handle "Caynz"
     tier "extended"
     age 21

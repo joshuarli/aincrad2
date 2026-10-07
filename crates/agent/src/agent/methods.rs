@@ -698,7 +698,7 @@ mod tests {
             actor.last_outcome = Some(ActionOutcome { action: Action::Wait { minutes }, minutes: u32::from(minutes), encounters_won: 0, damage_taken: 0, remedies_used: 0, col: 0, xp: 0, loot: vec![], learned: vec![], events: vec![] });
         };
         actor.beliefs[1].value = 8;
-        for id in 2..4 { actor.here.players.push(PerceivedPlayer { player: PlayerId(id), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: None, raid: None, missing_parts: Vec::new() }); }
+        for id in 2..4 { actor.here.players.push(PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20, player: PlayerId(id), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: None, raid: None, missing_parts: Vec::new() }); }
         actor.mind = review(&actor, &content);
         let first = decide(&actor, &content);
         assert!(first.acts.iter().any(|act| matches!(act, Act::Propose { to: PlayerId(1), proposal: Proposal::PartyInvite, .. })));
@@ -732,8 +732,8 @@ mod tests {
         let (mut content, mut actor) = crate::agent::fixtures::dungeon_scout_fixture();
         actor.beliefs[1].value = 8;
         actor.me.party = Some(PartyStatus { id: PartyId(0), suspended: false, leader: actor.me.id, members: vec![actor.me.id, PlayerId(3)], next_action: None });
-        actor.here.players.push(PerceivedPlayer { player: PlayerId(2), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: None, raid: None, missing_parts: Vec::new() });
-        actor.here.players.push(PerceivedPlayer { player: PlayerId(3), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: Some(PartyId(0)), raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20, player: PlayerId(2), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+        actor.here.players.push(PerceivedPlayer {spouse:None,gender:a2_base::Gender::Man,age:20, player: PlayerId(3), level: 8, asked_turnback: false, nerve_band: 0, group: None, hurt: Default::default(), weapon: None, party: Some(PartyId(0)), raid: None, missing_parts: Vec::new() });
         let until = SimTime::ZERO.plus_minutes(u32::from(content.tuning.max_episode_minutes));
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: actor.me.id, recipient: PlayerId(1), proposal: Proposal::PartyInvite, state: CommitmentState::Kept, obligations: vec![], offered_items: vec![], window: Some(Window { start: SimTime::ZERO, end: until }), location: Some(actor.me.location) });
         actor.mind.intention = None;

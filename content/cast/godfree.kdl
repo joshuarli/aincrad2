@@ -3,6 +3,7 @@ pack "world"
 // Godfree, who sorts strangers into pairs. Written out of the content cards; this file is owned by hand.
 
 cast "godfree" {
+    gender "man"
     handle "Godfree"
     tier "extended"
     age 35

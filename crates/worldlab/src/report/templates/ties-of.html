@@ -3,6 +3,10 @@
   The people who mattered to someone: the drawing of them, a row for each of the weightiest
   ties, and the groups they were of.
 #}
+{% if marriage %}
+    <h3>Marriage</h3>
+    {{ facts(marriage, "wide") }}
+{% endif %}
 {% if ties %}
     <h3>Relationships</h3>
     {# The person in the middle, those who mattered round them, each joined by a line whose weight is the tie's and whose colour is its sort. #}

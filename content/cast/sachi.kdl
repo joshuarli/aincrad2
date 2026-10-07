@@ -3,6 +3,7 @@ pack "world"
 // Sachi and the four boys of her school computer club. Written out of the content cards; this file is owned by hand.
 
 cast "sachi" {
+    gender "woman"
     handle "Sachi"
     tier "core"
     age 16
@@ -32,6 +33,7 @@ cast "sachi" {
 }
 
 cast "keita" {
+    gender "man"
     handle "Keita"
     tier "tied"
     age 17
@@ -61,6 +63,7 @@ cast "keita" {
 }
 
 cast "tetsuo" {
+    gender "man"
     handle "Tetsuo"
     tier "tied"
     age 16
@@ -89,6 +92,7 @@ cast "tetsuo" {
 }
 
 cast "sasamaru" {
+    gender "man"
     handle "Sasamaru"
     tier "tied"
     age 16
@@ -118,6 +122,7 @@ cast "sasamaru" {
 }
 
 cast "ducker" {
+    gender "man"
     handle "Ducker"
     tier "tied"
     age 16

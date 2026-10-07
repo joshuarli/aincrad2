@@ -3,6 +3,7 @@ pack "world"
 // Kirito, who knows the game better than anyone and nobody in it. Written out of the content cards; this file is owned by hand.
 
 cast "kirito" {
+    gender "man"
     handle "Kirito"
     real-name "Kazuto Kirigaya"
     tier "core"
