@@ -2,10 +2,13 @@
 {#
   One of the figures of how a person stands, as a bar beside the word for it: health as
   strength left, fatigue as how much of them is used up, stress on the track nerve is read on.
+  The figures behind the word are revealed by pointing at the bar.
 #}
 <span class="reading-bar">
-    {% if kind == "health" %}{{ hp_bar(share, share, said) }}
-    {% elif kind == "stress" %}{{ nerve_bar(share, said) }}
-    {% else %}<span class="meter" style="--share:{{ share }}" role="img" aria-label="{{ said }}"></span>{% endif %}
-    <span>{{ reading }}{% if note %} <span class="meta">{{ note }}</span>{% endif %}</span>
+    <span class="reading-gauge" data-reveal="{{ reveal }}" tabindex="0">
+        {% if kind == "health" %}{{ hp_bar(share, share, said) }}
+        {% elif kind == "stress" %}{{ nerve_bar(share, said, true) }}
+        {% else %}<span class="meter" style="--share:{{ share }}" role="img" aria-label="{{ said }}"></span>{% endif %}
+    </span>
+    <span>{{ reading }}</span>
 </span>

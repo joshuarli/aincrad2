@@ -6,7 +6,6 @@ mod identity;
 mod lifeline;
 mod story;
 mod works;
-mod expeditions;
 mod kit;
 mod way;
 
@@ -20,22 +19,21 @@ struct Section {
     /// Whether the sheet heads the section with its title. One that is several blocks heads each itself.
     headed:bool,
     column:Column,
-    render:fn(&Ctx<'_>,PlayerId,&str)->String,
+    render:fn(&Ctx<'_>,PlayerId)->String,
 }
 
 const SECTIONS:&[Section]=&[
-    Section {title:"Lifeline",headed:true,column:Column::Main,render:|ctx,id,_|ctx.person_lifeline(id)},
-    Section {title:"Life story",headed:true,column:Column::Main,render:|ctx,id,_|ctx.person_story(id)},
-    Section {title:"Expeditions",headed:true,column:Column::Main,render:|ctx,id,_|ctx.person_expeditions(id)},
-    Section {title:"Notable works",headed:true,column:Column::Main,render:|ctx,id,_|ctx.person_works(id)},
-    Section {title:"Relationships",headed:false,column:Column::Main,render:|ctx,id,_|ctx.ties_of(id)},
-    Section {title:"Knowledge",headed:false,column:Column::Main,render:|ctx,id,_|ctx.knowledge_of(id)},
-    Section {title:"Figures",headed:false,column:Column::Aside,render:|ctx,id,_|ctx.person_figures(id)},
-    Section {title:"Character",headed:true,column:Column::Aside,render:|ctx,id,_|ctx.person_identity(id)},
-    Section {title:"Standing",headed:true,column:Column::Aside,render:|ctx,id,_|ctx.person_facts(id)},
-    Section {title:"Renown",headed:false,column:Column::Aside,render:|ctx,id,title|ctx.person_renown(id,title)},
-    Section {title:"Livelihood",headed:false,column:Column::Aside,render:|ctx,id,_|ctx.livelihood(id)},
-    Section {title:"Things of note",headed:false,column:Column::Aside,render:|ctx,id,_|ctx.things_of(id)},
+    Section {title:"Lifeline",headed:true,column:Column::Main,render:|ctx,id|ctx.person_lifeline(id)},
+    Section {title:"Life story",headed:true,column:Column::Main,render:|ctx,id|ctx.person_story(id)},
+    Section {title:"Notable works",headed:true,column:Column::Main,render:|ctx,id|ctx.person_works(id)},
+    Section {title:"Relationships",headed:false,column:Column::Main,render:|ctx,id|ctx.ties_of(id)},
+    Section {title:"Knowledge",headed:false,column:Column::Main,render:|ctx,id|ctx.knowledge_of(id)},
+    Section {title:"Figures",headed:false,column:Column::Aside,render:|ctx,id|ctx.person_figures(id)},
+    Section {title:"Kit",headed:true,column:Column::Aside,render:|ctx,id|ctx.person_kit(id)},
+    Section {title:"Character",headed:true,column:Column::Aside,render:|ctx,id|ctx.person_identity(id)},
+    Section {title:"Standing",headed:true,column:Column::Aside,render:|ctx,id|ctx.person_facts(id)},
+    Section {title:"Livelihood",headed:false,column:Column::Aside,render:|ctx,id|ctx.livelihood(id)},
+    Section {title:"Things of note",headed:false,column:Column::Aside,render:|ctx,id|ctx.things_of(id)},
 ];
 
 /// The sections a brief sheet keeps.
@@ -52,7 +50,7 @@ impl Ctx<'_> {
         let column=|name:&str,column:Column|minijinja::context! {
             name,brief=>brief&&column==Column::Main,
             sections=>SECTIONS.iter().filter(|section|section.column==column&&(!brief||BRIEF.contains(&section.title))).filter_map(|section|{
-                let body=(section.render)(self,id,section.title);
+                let body=(section.render)(self,id);
                 (!body.is_empty()).then(||minijinja::context! {title=>if section.headed {section.title} else {""},body=>super::assets::html(body)})
             }).collect::<Vec<_>>(),
         };

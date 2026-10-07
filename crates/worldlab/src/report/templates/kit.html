@@ -1,42 +1,24 @@
 {#
-  What a person has on them, drawn as it is carried: the weapon in hand, armor and any made
-  part on the body, the belt at the waist where a fight can reach it, and the pack beside.
-  A thing is its picture over its name; the script draws the picture a mention's entry names.
+  What a person has on them, as a few short lines: the weapon in hand, armor and any made
+  part on the body, the belt at the waist where a fight can reach it, and the pack. A thing
+  is its picture beside its name; the script draws the picture a mention's entry names.
 #}
-{% macro slot(label, item) %}
-<div class="kit-slot{% if not item %} kit-empty{% endif %}">
-    <span class="kit-label">{{ label }}</span>
-    {% if item %}{{ tile(item) }}{% else %}<span class="kit-none">none</span>{% endif %}
-</div>
-{% endmacro %}
-
 {% macro tile(item) %}
 <span class="kit-item">{{ item.name }}{% if item.note %}<small>{{ item.note }}</small>{% endif %}</span>
 {% endmacro %}
 
+{% macro line(label, items, note="") %}
+<div class="kit-line">
+    <span class="kit-label">{{ label }}{% if note %}<small>{{ note }}</small>{% endif %}</span>
+    {% if items %}<ul class="kit-items">{% for item in items %}<li>{{ tile(item) }}</li>{% endfor %}</ul>{% else %}<span class="kit-none">none</span>{% endif %}
+</div>
+{% endmacro %}
+
 <div class="kit">
-    <div class="kit-body">
-        <div class="kit-hand">{{ slot("Weapon", weapon) }}</div>
-        <svg class="kit-figure" viewBox="0 0 80 168" aria-hidden="true">
-            <circle cx="40" cy="18" r="13"/>
-            <path d="M24 38h32a10 10 0 0 1 10 10v44a5 5 0 0 1-10 0V56h-2v100a7 7 0 0 1-14 0v-52a0 0 0 0 0 0 0v52a7 7 0 0 1-14 0V56h-2v36a5 5 0 0 1-10 0V48a10 10 0 0 1 10-10z"/>
-        </svg>
-        <div class="kit-worn">
-            {{ slot("Armor", armor) }}
-            {% for part in made %}{{ slot("Made part", part) }}{% endfor %}
-        </div>
-        {# A belt or a pack with nothing in it is not drawn: what is empty is not mentioned. #}
-        {% if belt %}
-            <div class="kit-belt">
-                <span class="kit-label">Belt</span>
-                <ul class="kit-row">{% for item in belt %}<li>{{ tile(item) }}</li>{% endfor %}</ul>
-            </div>
-        {% endif %}
-    </div>
-    {% if pack %}
-        <div class="kit-pack">
-            <span class="kit-label">Pack{% if places %} · {{ used }} of {{ places }} places{% endif %}</span>
-            <ul class="kit-row">{% for item in pack %}<li>{{ tile(item) }}</li>{% endfor %}</ul>
-        </div>
-    {% endif %}
+    {{ line("Weapon", [weapon] if weapon else []) }}
+    {{ line("Armor", [armor] if armor else []) }}
+    {% for part in made %}{{ line("Made part", [part]) }}{% endfor %}
+    {# A belt or a pack with nothing in it is not drawn: what is empty is not mentioned. #}
+    {% if belt %}{{ line("Belt", belt) }}{% endif %}
+    {% if pack %}{{ line("Pack", pack, (used ~ " of " ~ places ~ " places") if places else "") }}{% endif %}
 </div>

@@ -61,12 +61,16 @@ impl<'a> Ctx<'a> {
         if shown.is_empty() {return String::new();}
         format!("<span class=\"fights\">{}</span>",shown.into_iter().map(|id|self.mention(Ref::Expedition(id))).collect::<String>())
     }
-    /// The told expeditions someone went on as a dated line each, in order: the day it set
-    /// out, what opens it, and how far it got and what it fought.
-    pub(super) fn expeditions_of(&self,player:PlayerId)->String {
-        let theirs:Vec<(String,String)>=self.saved.world.expeditions.iter().filter(|expedition|expedition.members.contains(&player)&&(expedition.detail.is_some()&&!expedition.open()||expedition.raid().is_some()))
-            .map(|expedition|(format!("Day {}",expedition.started.day()),format!("{} as far as {}, {}.",self.mention(Ref::Expedition(expedition.id)),self.place_with_depth(expedition),plural(i64::from(expedition.tally.fights()),"fight","fights")))).collect();
-        if theirs.is_empty() {String::new()} else {super::sheets::Blocks::default().story(theirs).html(self.assets)}
+    /// The told expeditions someone went on, in the order they set out: the ones whose logs
+    /// were kept, and every raid, for a life story to tell among its other lines.
+    pub(super) fn expeditions_of(&self,player:PlayerId)->Vec<&Expedition> {
+        self.saved.world.expeditions.iter().filter(|expedition|expedition.members.contains(&player)&&(expedition.detail.is_some()&&!expedition.open()||expedition.raid().is_some())).collect()
+    }
+    /// One outing as a line of a life story: the days it lasted, what opens it, and how far it got and what it fought.
+    pub(super) fn expedition_told(&self,expedition:&Expedition)->(String,String) {
+        let (from,to)=(expedition.started.day(),expedition.ended.map_or(expedition.started.day(),|at|at.day()));
+        (if from==to {format!("Day {from}")} else {format!("Days {from}–{to}")},
+            format!("{} as far as {}, {}.",self.mention(Ref::Expedition(expedition.id)),self.place_with_depth(expedition),plural(i64::from(expedition.tally.fights()),"fight","fights")))
     }
     /// A place, with how far down the labyrinth it is when it is in one.
     fn place_with_depth(&self,expedition:&Expedition)->String {

@@ -1303,6 +1303,1308 @@ work-bout "work-needle-rain" kind="line" title="Needle Rain" worker="work-worker
     phase "the needle beneath the rain" ability="work-needle-rain-phase-3" response="work-strike" cue="needle-rain-turns-its-flank" mishap="work-needle-rain-hook-slipped"
 
 }
+cue "caldera-grandfather-breaks-the-surface"
+
+status "work-caldera-grandfather-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-caldera-grandfather-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="caldera-grandfather-breaks-the-surface" specificity=1
+    telegraph at=12 cue="caldera-grandfather-breaks-the-surface" specificity=2
+    telegraph at=24 cue="caldera-grandfather-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-caldera-grandfather-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "caldera-grandfather-rolls-deep"
+
+status "work-caldera-grandfather-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-caldera-grandfather-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="caldera-grandfather-rolls-deep" specificity=1
+    telegraph at=12 cue="caldera-grandfather-rolls-deep" specificity=2
+    telegraph at=24 cue="caldera-grandfather-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-caldera-grandfather-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "caldera-grandfather-turns-its-flank"
+
+status "work-caldera-grandfather-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-caldera-grandfather-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="caldera-grandfather-turns-its-flank" specificity=1
+    telegraph at=12 cue="caldera-grandfather-turns-its-flank" specificity=2
+    telegraph at=24 cue="caldera-grandfather-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-caldera-grandfather-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-caldera-grandfather" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-caldera-grandfather-phase-1"
+    ability "work-caldera-grandfather-phase-2"
+    ability "work-caldera-grandfather-phase-3"
+}
+
+work-bout "work-caldera-grandfather" kind="line" title="Caldera Grandfather" worker="work-worker" challenge="work-caldera-grandfather" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Caldera Grandfather" {
+    grades 30 50 70 90
+
+    phase "the grandfather's slow rise" ability="work-caldera-grandfather-phase-1" response="work-give-line" cue="caldera-grandfather-breaks-the-surface" mishap="work-caldera-grandfather-line-fouled"
+
+    phase "the grandfather sounding" ability="work-caldera-grandfather-phase-2" response="work-turn-the-fish" cue="caldera-grandfather-rolls-deep" mishap="work-caldera-grandfather-line-snagged"
+
+    phase "the grandfather at the mooring" ability="work-caldera-grandfather-phase-3" response="work-strike" cue="caldera-grandfather-turns-its-flank" mishap="work-caldera-grandfather-hook-slipped"
+
+}
+cue "chapel-bride-breaks-the-surface"
+
+status "work-chapel-bride-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-chapel-bride-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="chapel-bride-breaks-the-surface" specificity=1
+    telegraph at=12 cue="chapel-bride-breaks-the-surface" specificity=2
+    telegraph at=24 cue="chapel-bride-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-chapel-bride-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "chapel-bride-rolls-deep"
+
+status "work-chapel-bride-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-chapel-bride-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="chapel-bride-rolls-deep" specificity=1
+    telegraph at=12 cue="chapel-bride-rolls-deep" specificity=2
+    telegraph at=24 cue="chapel-bride-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-chapel-bride-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "chapel-bride-turns-its-flank"
+
+status "work-chapel-bride-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-chapel-bride-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="chapel-bride-turns-its-flank" specificity=1
+    telegraph at=12 cue="chapel-bride-turns-its-flank" specificity=2
+    telegraph at=24 cue="chapel-bride-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-chapel-bride-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-chapel-bride" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-chapel-bride-phase-1"
+    ability "work-chapel-bride-phase-2"
+    ability "work-chapel-bride-phase-3"
+}
+
+work-bout "work-chapel-bride" kind="line" title="Chapel Bride" worker="work-worker" challenge="work-chapel-bride" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Chapel Bride" {
+    grades 30 50 70 90
+
+    phase "the bride at the chapel steps" ability="work-chapel-bride-phase-1" response="work-give-line" cue="chapel-bride-breaks-the-surface" mishap="work-chapel-bride-line-fouled"
+
+    phase "the bride's long turn" ability="work-chapel-bride-phase-2" response="work-turn-the-fish" cue="chapel-bride-rolls-deep" mishap="work-chapel-bride-line-snagged"
+
+    phase "the bride beneath the bell" ability="work-chapel-bride-phase-3" response="work-strike" cue="chapel-bride-turns-its-flank" mishap="work-chapel-bride-hook-slipped"
+
+}
+cue "the-stonemason-breaks-the-surface"
+
+status "work-stonemason-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-stonemason-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-stonemason-breaks-the-surface" specificity=1
+    telegraph at=12 cue="the-stonemason-breaks-the-surface" specificity=2
+    telegraph at=24 cue="the-stonemason-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-stonemason-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "the-stonemason-rolls-deep"
+
+status "work-stonemason-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-stonemason-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-stonemason-rolls-deep" specificity=1
+    telegraph at=12 cue="the-stonemason-rolls-deep" specificity=2
+    telegraph at=24 cue="the-stonemason-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-stonemason-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "the-stonemason-turns-its-flank"
+
+status "work-stonemason-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-stonemason-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-stonemason-turns-its-flank" specificity=1
+    telegraph at=12 cue="the-stonemason-turns-its-flank" specificity=2
+    telegraph at=24 cue="the-stonemason-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-stonemason-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-stonemason" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-stonemason-phase-1"
+    ability "work-stonemason-phase-2"
+    ability "work-stonemason-phase-3"
+}
+
+work-bout "work-stonemason" kind="line" title="The Stonemason" worker="work-worker" challenge="work-stonemason" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Stonemason" {
+    grades 30 50 70 90
+
+    phase "the mason's first pull" ability="work-stonemason-phase-1" response="work-give-line" cue="the-stonemason-breaks-the-surface" mishap="work-stonemason-line-fouled"
+
+    phase "the mason against the stone" ability="work-stonemason-phase-2" response="work-turn-the-fish" cue="the-stonemason-rolls-deep" mishap="work-stonemason-line-snagged"
+
+    phase "the mason's last course" ability="work-stonemason-phase-3" response="work-strike" cue="the-stonemason-turns-its-flank" mishap="work-stonemason-hook-slipped"
+
+}
+cue "the-widow-breaks-the-surface"
+
+status "work-widow-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-widow-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-widow-breaks-the-surface" specificity=1
+    telegraph at=12 cue="the-widow-breaks-the-surface" specificity=2
+    telegraph at=24 cue="the-widow-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-widow-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "the-widow-rolls-deep"
+
+status "work-widow-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-widow-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-widow-rolls-deep" specificity=1
+    telegraph at=12 cue="the-widow-rolls-deep" specificity=2
+    telegraph at=24 cue="the-widow-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-widow-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "the-widow-turns-its-flank"
+
+status "work-widow-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-widow-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-widow-turns-its-flank" specificity=1
+    telegraph at=12 cue="the-widow-turns-its-flank" specificity=2
+    telegraph at=24 cue="the-widow-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-widow-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-widow" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-widow-phase-1"
+    ability "work-widow-phase-2"
+    ability "work-widow-phase-3"
+}
+
+work-bout "work-widow" kind="line" title="The Widow" worker="work-worker" challenge="work-widow" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Widow" {
+    grades 30 50 70 90
+
+    phase "the widow's first black run" ability="work-widow-phase-1" response="work-give-line" cue="the-widow-breaks-the-surface" mishap="work-widow-line-fouled"
+
+    phase "the widow's turn" ability="work-widow-phase-2" response="work-turn-the-fish" cue="the-widow-rolls-deep" mishap="work-widow-line-snagged"
+
+    phase "the widow's hold" ability="work-widow-phase-3" response="work-strike" cue="the-widow-turns-its-flank" mishap="work-widow-hook-slipped"
+
+}
+cue "quarry-sleeper-breaks-the-surface"
+
+status "work-quarry-sleeper-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-quarry-sleeper-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="quarry-sleeper-breaks-the-surface" specificity=1
+    telegraph at=12 cue="quarry-sleeper-breaks-the-surface" specificity=2
+    telegraph at=24 cue="quarry-sleeper-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-quarry-sleeper-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "quarry-sleeper-rolls-deep"
+
+status "work-quarry-sleeper-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-quarry-sleeper-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="quarry-sleeper-rolls-deep" specificity=1
+    telegraph at=12 cue="quarry-sleeper-rolls-deep" specificity=2
+    telegraph at=24 cue="quarry-sleeper-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-quarry-sleeper-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "quarry-sleeper-turns-its-flank"
+
+status "work-quarry-sleeper-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-quarry-sleeper-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="quarry-sleeper-turns-its-flank" specificity=1
+    telegraph at=12 cue="quarry-sleeper-turns-its-flank" specificity=2
+    telegraph at=24 cue="quarry-sleeper-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-quarry-sleeper-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-quarry-sleeper" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-quarry-sleeper-phase-1"
+    ability "work-quarry-sleeper-phase-2"
+    ability "work-quarry-sleeper-phase-3"
+}
+
+work-bout "work-quarry-sleeper" kind="line" title="Quarry Sleeper" worker="work-worker" challenge="work-quarry-sleeper" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Quarry Sleeper" {
+    grades 30 50 70 90
+
+    phase "the sleeper stirs" ability="work-quarry-sleeper-phase-1" response="work-give-line" cue="quarry-sleeper-breaks-the-surface" mishap="work-quarry-sleeper-line-fouled"
+
+    phase "the sleeper in the cut" ability="work-quarry-sleeper-phase-2" response="work-turn-the-fish" cue="quarry-sleeper-rolls-deep" mishap="work-quarry-sleeper-line-snagged"
+
+    phase "the sleeper settles" ability="work-quarry-sleeper-phase-3" response="work-strike" cue="quarry-sleeper-turns-its-flank" mishap="work-quarry-sleeper-hook-slipped"
+
+}
+cue "pale-mouth-breaks-the-surface"
+
+status "work-pale-mouth-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-pale-mouth-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="pale-mouth-breaks-the-surface" specificity=1
+    telegraph at=12 cue="pale-mouth-breaks-the-surface" specificity=2
+    telegraph at=24 cue="pale-mouth-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-pale-mouth-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "pale-mouth-rolls-deep"
+
+status "work-pale-mouth-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-pale-mouth-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="pale-mouth-rolls-deep" specificity=1
+    telegraph at=12 cue="pale-mouth-rolls-deep" specificity=2
+    telegraph at=24 cue="pale-mouth-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-pale-mouth-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "pale-mouth-turns-its-flank"
+
+status "work-pale-mouth-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-pale-mouth-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="pale-mouth-turns-its-flank" specificity=1
+    telegraph at=12 cue="pale-mouth-turns-its-flank" specificity=2
+    telegraph at=24 cue="pale-mouth-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-pale-mouth-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-pale-mouth" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-pale-mouth-phase-1"
+    ability "work-pale-mouth-phase-2"
+    ability "work-pale-mouth-phase-3"
+}
+
+work-bout "work-pale-mouth" kind="line" title="Pale Mouth" worker="work-worker" challenge="work-pale-mouth" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Pale Mouth" {
+    grades 30 50 70 90
+
+    phase "the pale mouth rising" ability="work-pale-mouth-phase-1" response="work-give-line" cue="pale-mouth-breaks-the-surface" mishap="work-pale-mouth-line-fouled"
+
+    phase "the pale mouth's dive" ability="work-pale-mouth-phase-2" response="work-turn-the-fish" cue="pale-mouth-rolls-deep" mishap="work-pale-mouth-line-snagged"
+
+    phase "the pale mouth in the shallows" ability="work-pale-mouth-phase-3" response="work-strike" cue="pale-mouth-turns-its-flank" mishap="work-pale-mouth-hook-slipped"
+
+}
+cue "old-harbour-breaks-the-surface"
+
+status "work-old-harbour-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-old-harbour-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="old-harbour-breaks-the-surface" specificity=1
+    telegraph at=12 cue="old-harbour-breaks-the-surface" specificity=2
+    telegraph at=24 cue="old-harbour-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-old-harbour-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "old-harbour-rolls-deep"
+
+status "work-old-harbour-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-old-harbour-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="old-harbour-rolls-deep" specificity=1
+    telegraph at=12 cue="old-harbour-rolls-deep" specificity=2
+    telegraph at=24 cue="old-harbour-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-old-harbour-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "old-harbour-turns-its-flank"
+
+status "work-old-harbour-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-old-harbour-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="old-harbour-turns-its-flank" specificity=1
+    telegraph at=12 cue="old-harbour-turns-its-flank" specificity=2
+    telegraph at=24 cue="old-harbour-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-old-harbour-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-old-harbour" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-old-harbour-phase-1"
+    ability "work-old-harbour-phase-2"
+    ability "work-old-harbour-phase-3"
+}
+
+work-bout "work-old-harbour" kind="line" title="Old Harbour" worker="work-worker" challenge="work-old-harbour" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Old Harbour" {
+    grades 30 50 70 90
+
+    phase "the old one along the wall" ability="work-old-harbour-phase-1" response="work-give-line" cue="old-harbour-breaks-the-surface" mishap="work-old-harbour-line-fouled"
+
+    phase "the harbour dive" ability="work-old-harbour-phase-2" response="work-turn-the-fish" cue="old-harbour-rolls-deep" mishap="work-old-harbour-line-snagged"
+
+    phase "the harbour's last swing" ability="work-old-harbour-phase-3" response="work-strike" cue="old-harbour-turns-its-flank" mishap="work-old-harbour-hook-slipped"
+
+}
+cue "red-wake-breaks-the-surface"
+
+status "work-red-wake-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-red-wake-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="red-wake-breaks-the-surface" specificity=1
+    telegraph at=12 cue="red-wake-breaks-the-surface" specificity=2
+    telegraph at=24 cue="red-wake-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-red-wake-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "red-wake-rolls-deep"
+
+status "work-red-wake-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-red-wake-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="red-wake-rolls-deep" specificity=1
+    telegraph at=12 cue="red-wake-rolls-deep" specificity=2
+    telegraph at=24 cue="red-wake-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-red-wake-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "red-wake-turns-its-flank"
+
+status "work-red-wake-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-red-wake-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="red-wake-turns-its-flank" specificity=1
+    telegraph at=12 cue="red-wake-turns-its-flank" specificity=2
+    telegraph at=24 cue="red-wake-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-red-wake-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-red-wake" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-red-wake-phase-1"
+    ability "work-red-wake-phase-2"
+    ability "work-red-wake-phase-3"
+}
+
+work-bout "work-red-wake" kind="line" title="Red Wake" worker="work-worker" challenge="work-red-wake" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Red Wake" {
+    grades 30 50 70 90
+
+    phase "the red wake spreading" ability="work-red-wake-phase-1" response="work-give-line" cue="red-wake-breaks-the-surface" mishap="work-red-wake-line-fouled"
+
+    phase "the red wake under the hull" ability="work-red-wake-phase-2" response="work-turn-the-fish" cue="red-wake-rolls-deep" mishap="work-red-wake-line-snagged"
+
+    phase "the red wake turning" ability="work-red-wake-phase-3" response="work-strike" cue="red-wake-turns-its-flank" mishap="work-red-wake-hook-slipped"
+
+}
+cue "bowlback-breaks-the-surface"
+
+status "work-bowlback-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-bowlback-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="bowlback-breaks-the-surface" specificity=1
+    telegraph at=12 cue="bowlback-breaks-the-surface" specificity=2
+    telegraph at=24 cue="bowlback-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-bowlback-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "bowlback-rolls-deep"
+
+status "work-bowlback-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-bowlback-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="bowlback-rolls-deep" specificity=1
+    telegraph at=12 cue="bowlback-rolls-deep" specificity=2
+    telegraph at=24 cue="bowlback-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-bowlback-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "bowlback-turns-its-flank"
+
+status "work-bowlback-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-bowlback-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="bowlback-turns-its-flank" specificity=1
+    telegraph at=12 cue="bowlback-turns-its-flank" specificity=2
+    telegraph at=24 cue="bowlback-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-bowlback-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-bowlback" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-bowlback-phase-1"
+    ability "work-bowlback-phase-2"
+    ability "work-bowlback-phase-3"
+}
+
+work-bout "work-bowlback" kind="line" title="Bowlback" worker="work-worker" challenge="work-bowlback" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Bowlback" {
+    grades 30 50 70 90
+
+    phase "the bowlback's roll" ability="work-bowlback-phase-1" response="work-give-line" cue="bowlback-breaks-the-surface" mishap="work-bowlback-line-fouled"
+
+    phase "the bowlback's dive" ability="work-bowlback-phase-2" response="work-turn-the-fish" cue="bowlback-rolls-deep" mishap="work-bowlback-line-snagged"
+
+    phase "the bowlback in the reeds" ability="work-bowlback-phase-3" response="work-strike" cue="bowlback-turns-its-flank" mishap="work-bowlback-hook-slipped"
+
+}
+cue "the-fallen-bough-breaks-the-surface"
+
+status "work-fallen-bough-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-fallen-bough-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-fallen-bough-breaks-the-surface" specificity=1
+    telegraph at=12 cue="the-fallen-bough-breaks-the-surface" specificity=2
+    telegraph at=24 cue="the-fallen-bough-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-fallen-bough-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "the-fallen-bough-rolls-deep"
+
+status "work-fallen-bough-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-fallen-bough-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-fallen-bough-rolls-deep" specificity=1
+    telegraph at=12 cue="the-fallen-bough-rolls-deep" specificity=2
+    telegraph at=24 cue="the-fallen-bough-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-fallen-bough-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "the-fallen-bough-turns-its-flank"
+
+status "work-fallen-bough-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-fallen-bough-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-fallen-bough-turns-its-flank" specificity=1
+    telegraph at=12 cue="the-fallen-bough-turns-its-flank" specificity=2
+    telegraph at=24 cue="the-fallen-bough-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-fallen-bough-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-fallen-bough" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-fallen-bough-phase-1"
+    ability "work-fallen-bough-phase-2"
+    ability "work-fallen-bough-phase-3"
+}
+
+work-bout "work-fallen-bough" kind="line" title="The Fallen Bough" worker="work-worker" challenge="work-fallen-bough" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Fallen Bough" {
+    grades 30 50 70 90
+
+    phase "the bough breaks the water" ability="work-fallen-bough-phase-1" response="work-give-line" cue="the-fallen-bough-breaks-the-surface" mishap="work-fallen-bough-line-fouled"
+
+    phase "the bough under the log" ability="work-fallen-bough-phase-2" response="work-turn-the-fish" cue="the-fallen-bough-rolls-deep" mishap="work-fallen-bough-line-snagged"
+
+    phase "the bough's last drag" ability="work-fallen-bough-phase-3" response="work-strike" cue="the-fallen-bough-turns-its-flank" mishap="work-fallen-bough-hook-slipped"
+
+}
+cue "black-bell-breaks-the-surface"
+
+status "work-black-bell-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-black-bell-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="black-bell-breaks-the-surface" specificity=1
+    telegraph at=12 cue="black-bell-breaks-the-surface" specificity=2
+    telegraph at=24 cue="black-bell-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-black-bell-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "black-bell-rolls-deep"
+
+status "work-black-bell-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-black-bell-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="black-bell-rolls-deep" specificity=1
+    telegraph at=12 cue="black-bell-rolls-deep" specificity=2
+    telegraph at=24 cue="black-bell-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-black-bell-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "black-bell-turns-its-flank"
+
+status "work-black-bell-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-black-bell-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="black-bell-turns-its-flank" specificity=1
+    telegraph at=12 cue="black-bell-turns-its-flank" specificity=2
+    telegraph at=24 cue="black-bell-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-black-bell-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-black-bell" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-black-bell-phase-1"
+    ability "work-black-bell-phase-2"
+    ability "work-black-bell-phase-3"
+}
+
+work-bout "work-black-bell" kind="line" title="Black Bell" worker="work-worker" challenge="work-black-bell" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Black Bell" {
+    grades 30 50 70 90
+
+    phase "the bell's first toll" ability="work-black-bell-phase-1" response="work-give-line" cue="black-bell-breaks-the-surface" mishap="work-black-bell-line-fouled"
+
+    phase "the bell sounding deep" ability="work-black-bell-phase-2" response="work-turn-the-fish" cue="black-bell-rolls-deep" mishap="work-black-bell-line-snagged"
+
+    phase "the bell's last ring" ability="work-black-bell-phase-3" response="work-strike" cue="black-bell-turns-its-flank" mishap="work-black-bell-hook-slipped"
+
+}
+cue "ash-fin-breaks-the-surface"
+
+status "work-ash-fin-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-ash-fin-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="ash-fin-breaks-the-surface" specificity=1
+    telegraph at=12 cue="ash-fin-breaks-the-surface" specificity=2
+    telegraph at=24 cue="ash-fin-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-ash-fin-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "ash-fin-rolls-deep"
+
+status "work-ash-fin-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-ash-fin-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="ash-fin-rolls-deep" specificity=1
+    telegraph at=12 cue="ash-fin-rolls-deep" specificity=2
+    telegraph at=24 cue="ash-fin-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-ash-fin-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "ash-fin-turns-its-flank"
+
+status "work-ash-fin-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-ash-fin-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="ash-fin-turns-its-flank" specificity=1
+    telegraph at=12 cue="ash-fin-turns-its-flank" specificity=2
+    telegraph at=24 cue="ash-fin-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-ash-fin-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-ash-fin" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-ash-fin-phase-1"
+    ability "work-ash-fin-phase-2"
+    ability "work-ash-fin-phase-3"
+}
+
+work-bout "work-ash-fin" kind="line" title="Ash Fin" worker="work-worker" challenge="work-ash-fin" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Ash Fin" {
+    grades 30 50 70 90
+
+    phase "the ash fin cutting" ability="work-ash-fin-phase-1" response="work-give-line" cue="ash-fin-breaks-the-surface" mishap="work-ash-fin-line-fouled"
+
+    phase "the ash fin's dive" ability="work-ash-fin-phase-2" response="work-turn-the-fish" cue="ash-fin-rolls-deep" mishap="work-ash-fin-line-snagged"
+
+    phase "the ash fin in the cinders" ability="work-ash-fin-phase-3" response="work-strike" cue="ash-fin-turns-its-flank" mishap="work-ash-fin-hook-slipped"
+
+}
+cue "old-white-whisker-breaks-the-surface"
+
+status "work-old-white-whisker-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-old-white-whisker-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="old-white-whisker-breaks-the-surface" specificity=1
+    telegraph at=12 cue="old-white-whisker-breaks-the-surface" specificity=2
+    telegraph at=24 cue="old-white-whisker-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-old-white-whisker-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "old-white-whisker-rolls-deep"
+
+status "work-old-white-whisker-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-old-white-whisker-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="old-white-whisker-rolls-deep" specificity=1
+    telegraph at=12 cue="old-white-whisker-rolls-deep" specificity=2
+    telegraph at=24 cue="old-white-whisker-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-old-white-whisker-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "old-white-whisker-turns-its-flank"
+
+status "work-old-white-whisker-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-old-white-whisker-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="old-white-whisker-turns-its-flank" specificity=1
+    telegraph at=12 cue="old-white-whisker-turns-its-flank" specificity=2
+    telegraph at=24 cue="old-white-whisker-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-old-white-whisker-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-old-white-whisker" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-old-white-whisker-phase-1"
+    ability "work-old-white-whisker-phase-2"
+    ability "work-old-white-whisker-phase-3"
+}
+
+work-bout "work-old-white-whisker" kind="line" title="Old White Whisker" worker="work-worker" challenge="work-old-white-whisker" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Old White Whisker" {
+    grades 30 50 70 90
+
+    phase "the whisker's first rise" ability="work-old-white-whisker-phase-1" response="work-give-line" cue="old-white-whisker-breaks-the-surface" mishap="work-old-white-whisker-line-fouled"
+
+    phase "the whisker's deep dive" ability="work-old-white-whisker-phase-2" response="work-turn-the-fish" cue="old-white-whisker-rolls-deep" mishap="work-old-white-whisker-line-snagged"
+
+    phase "the whisker in the shallows" ability="work-old-white-whisker-phase-3" response="work-strike" cue="old-white-whisker-turns-its-flank" mishap="work-old-white-whisker-hook-slipped"
+
+}
+cue "red-sleeve-breaks-the-surface"
+
+status "work-red-sleeve-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-red-sleeve-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="red-sleeve-breaks-the-surface" specificity=1
+    telegraph at=12 cue="red-sleeve-breaks-the-surface" specificity=2
+    telegraph at=24 cue="red-sleeve-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-red-sleeve-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "red-sleeve-rolls-deep"
+
+status "work-red-sleeve-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-red-sleeve-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="red-sleeve-rolls-deep" specificity=1
+    telegraph at=12 cue="red-sleeve-rolls-deep" specificity=2
+    telegraph at=24 cue="red-sleeve-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-red-sleeve-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "red-sleeve-turns-its-flank"
+
+status "work-red-sleeve-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-red-sleeve-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="red-sleeve-turns-its-flank" specificity=1
+    telegraph at=12 cue="red-sleeve-turns-its-flank" specificity=2
+    telegraph at=24 cue="red-sleeve-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-red-sleeve-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-red-sleeve" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-red-sleeve-phase-1"
+    ability "work-red-sleeve-phase-2"
+    ability "work-red-sleeve-phase-3"
+}
+
+work-bout "work-red-sleeve" kind="line" title="Red Sleeve" worker="work-worker" challenge="work-red-sleeve" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Red Sleeve" {
+    grades 30 50 70 90
+
+    phase "the sleeve flashing" ability="work-red-sleeve-phase-1" response="work-give-line" cue="red-sleeve-breaks-the-surface" mishap="work-red-sleeve-line-fouled"
+
+    phase "the sleeve's turn" ability="work-red-sleeve-phase-2" response="work-turn-the-fish" cue="red-sleeve-rolls-deep" mishap="work-red-sleeve-line-snagged"
+
+    phase "the sleeve's last tug" ability="work-red-sleeve-phase-3" response="work-strike" cue="red-sleeve-turns-its-flank" mishap="work-red-sleeve-hook-slipped"
+
+}
 
 species "work-worker" body="humanoid" doctrine="idle" tags="work-worker" {
     attribute "agility" 10

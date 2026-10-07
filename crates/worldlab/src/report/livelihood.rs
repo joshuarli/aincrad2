@@ -87,9 +87,7 @@ impl Ctx<'_> {
         }
         let mut blocks=super::sheets::Blocks::default();
         if rows[0]>0 {blocks=blocks.heading("Work").facts(facts,"wide");}
-        // How they live closes on what they have on them.
-        let kit=self.person_kit(id);
-        if rows[1]>0||!kit.is_empty() {blocks=blocks.heading("Living").facts(living,"wide").markup(kit);}
+        if rows[1]>0 {blocks=blocks.heading("Living").facts(living,"wide");}
         blocks.html(self.assets)
     }
 }

@@ -1442,7 +1442,7 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
     for term in [Term::Background(background.id),Term::Trait(bold.id),Term::Trait(hardy.id),Term::Trait(insects.id),Term::Trait(sword.id),Term::Trait(parry.id)] {assert!(who.contains(&format!("data-term=\"{}\"",key(term))),"{} opens from the sheet",key(term));}
     // The life story opens on who they were, before its first day.
     let story=unlinked(sheet.split("<h3>Life story</h3>").nth(1).unwrap());
-    assert!(story.starts_with(&format!("<ol class=\"story\"><li>{outside}, {} and hardy, afraid of insects</li><li data-told=\"0\"><span class=\"day\">",bold.low[3].to_lowercase())),"{story}");
+    assert!(story.starts_with(&format!("<ol class=\"story\"><li>{outside}, {} and hardy, afraid of insects</li><li><span class=\"day\">",bold.low[3].to_lowercase())),"{story}");
     // Each entry says what its kind of trait is, in the pack's words and the stats' own.
     let row=|text:&str,label:&str|text.split(&format!("<dt>{label}</dt><dd>")).nth(1).map(|rest|rest.split("</dd>").next().unwrap().to_owned());
     let entry=|term:Term|{let key=key(term);(sheet_in(&library,&key).split("data-eyebrow=\"").nth(1).unwrap().split('"').next().unwrap().to_owned(),entry_text(&library,&key))};
@@ -1846,32 +1846,72 @@ fn renown_report_separates_hidden_judgment_from_delayed_public_names() {
 }
 
 #[test]
-fn renown_sheet_counts_living_first_beliefs_and_uses_propagation_order() {
+fn a_names_course_follows_what_the_living_heard_and_who_died_and_marks_its_biggest_rises() {
     use a2_base::Permille;
     use a2_content::runtime::FactName;
     use a2_sim::state::{Belief,FactKey,PropagationRecord,Source,Life};
-    let mut saved=fixture();let subject=PlayerId(0);let deed=&saved.content.deeds[0];
+    let mut saved=fixture();let subject=PlayerId(0);let deed=saved.content.deeds[0].clone();
     let key=FactKey {kind:saved.content.runtime.fact(FactName::Deed).unwrap(),a:subject.0,b:u32::from(deed.id.0)};
-    saved.world.players[0].renown.deeds=vec![0;saved.content.deeds.len()];
-    saved.world.players[0].renown.deeds[deed.id.index()]=u32::from(deed.every)*2;
     for person in &mut saved.world.players {person.beliefs.clear();}
-    for (holder,value) in [(1,2),(2,-1),(3,99)] {saved.world.players[holder].beliefs.push(Belief {key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime(0),contested:false});}
-    // Later accounts of the same key do not replace a holder's first account.
-    saved.world.players[2].beliefs.push(Belief {key,value:2,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime(1),contested:false});
-    let luck=FactKey {kind:saved.content.runtime.fact(FactName::Luck).unwrap(),a:subject.0,b:0};
-    for (holder,value) in [(1,1),(2,0),(3,-1)] {saved.world.players[holder].beliefs.push(Belief {key:luck,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime(0),contested:false});}
-    saved.world.players[3].life=Life::Dead {at:SimTime(0),event:EventId(0)};
+    saved.world.time=SimTime(10*1440);
+    // Two people hear of one deed on different days, and the first of them dies after.
+    let died=event(&mut saved,"death",vec![PlayerId(1)],5*1440);
+    saved.world.players[1].life=Life::Dead {at:SimTime(5*1440),event:died};
+    saved.world.players[2].beliefs.push(Belief {key,value:2,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime(3*1440),contested:false});
     saved.world.propagation=vec![
-        PropagationRecord {time:SimTime(3*1440),learner:PlayerId(2),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0},
         PropagationRecord {time:SimTime(1440),learner:PlayerId(1),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0},
+        PropagationRecord {time:SimTime(3*1440),learner:PlayerId(2),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0},
+        PropagationRecord {time:SimTime(3*1440+1),learner:PlayerId(2),key,value:2,confidence:Permille::ONE,source:Source::Observed,hops:0},
     ];
-    let ctx=context(&saved);let sheet=ctx.person_renown(subject,"Fame and karma");
-    assert!(sheet.contains("<td class=\"number\">2</td><td class=\"number\">2 <small data-valence=\"bad\">1 wrongly</small>"),"{sheet}");
-    assert!(sheet.contains(&format!("{} <small>day 3</small>",ctx.mention(Ref::Player(PlayerId(2))))),"the first receipt follows record order: {sheet}");
-    // Their fame and karma stand at the head of their sheet, with the figures a reader looks for first.
+    let ctx=context(&saved);
+    let weight=i64::from(deed.weight);
+    let course:Vec<_>=ctx.fame_course(subject).iter().map(|step|(step.time.0,i64::from(step.fame),step.change,step.deed.is_some())).collect();
+    // One hears of it, another hears once and then twice as much, and the first one's death takes their account away.
+    assert_eq!(course,vec![(1440,weight,weight,true),(3*1440,2*weight,weight,true),(3*1440+1,3*weight,weight,true),(5*1440,2*weight,-weight,false)],"{course:?}");
+    // Their sheet marks the days a name carried furthest, and says what was heard when the mark is pointed at.
+    let life=ctx.lifeline(subject,ctx.biographies.lines(subject));
+    let reveals:Vec<_>=life.split("data-reveal=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect();
+    let words=deed.describe.trim_end_matches('.');
+    assert!(reveals.iter().any(|said|said.starts_with("Day 3 ·")&&said.contains("2 people heard")&&said.ends_with(words)),"{reveals:?}");
+    assert!(reveals.iter().any(|said|said.starts_with("Day 1 ·")&&said.contains("1 person heard")),"{reveals:?}");
+    // A name still being made ends on the fame the world reckons now.
+    assert!(life.contains("<span class=\"tl-name\">Fame<small>"),"{life}");
+    // Their fame and karma stand at the head of their sheet, with the figures a reader looks for first, and nothing of them is tabled beside it.
     let figures=ctx.person_figures(subject);
-    assert!(figures.contains("<dt>Fame</dt><dd>Established</dd>")&&figures.contains("class=\"karma-reading\"")&&!sheet.contains("Fame level"),"{figures}");
-    assert!(sheet.contains("1 think them lucky</span> · <span data-valence=\"bad\">0 unlucky</span> · 1 neither"));
+    assert!(figures.contains("<dt>Fame</dt>")&&figures.contains("class=\"karma-reading\"")&&figures.contains("data-reveal=\"Hidden karma +0 of ±"),"{figures}");
+    let sheet=sheet(&ctx,Ref::Player(subject));
+    assert!(!sheet.contains("Known for")&&!sheet.contains("Karma changes")&&!sheet.contains("Fortunes")&&!sheet.contains("Reputed luck"),"{sheet}");
+}
+
+#[test]
+fn karma_replayed_from_the_chronicle_ends_where_the_world_left_it() {
+    let (saved,_)=climb();let world=&saved.world;let mut judged=0;
+    for player in &world.players {
+        let ctx=context(saved);
+        let course=ctx.karma_course(player.id,world.time);
+        assert_eq!(course.last().unwrap().1,player.renown.karma,"{} ends where the world has them",player.id.0);
+        judged+=ctx.karma_judgments(player.id,world.time).len();
+    }
+    assert!(judged>0,"some of two hundred people were judged in eight days");
+}
+
+#[test]
+fn a_judgment_marks_the_karma_course_and_is_said_when_pointed_at() {
+    use a2_content::ChronicleConsequence;
+    let mut saved=fixture();let id=PlayerId(0);
+    let (kind,amount)=saved.content.chronicle_kinds.iter().find_map(|kind|kind.consequences.iter().find_map(|line|match line {ChronicleConsequence::Karma {role:0,amount} if *amount!=0=>Some((kind.name.clone(),*amount)),_=>None})).expect("a kind judges its first actor");
+    saved.world.chronicle.clear();saved.world.time=SimTime(6*1440);
+    event(&mut saved,&kind,vec![id],2*1440);
+    let ctx=context(&saved);
+    let limit=i32::from(saved.content.renown.karma_limit);let settle=i32::from(saved.content.renown.karma_settle);
+    let course=ctx.karma_course(id,saved.world.time);
+    let judged=(i32::from(amount)).clamp(-limit,limit);
+    // The judgment lands, and each new day after it settles the karma toward zero.
+    assert_eq!(course[1],(SimTime(2*1440),i16::try_from(judged).unwrap()));
+    let settled=judged-judged.signum()*judged.abs().min(settle);
+    assert_eq!(course[2],(super::timeline::day_start(3),i16::try_from(settled).unwrap()),"{course:?}");
+    let life=ctx.lifeline(id,ctx.biographies.lines(id));
+    assert!(life.contains(&format!("data-reveal=\"Day 2 · {} · {amount:+} · karma {judged:+} of ±{limit}\"",readable(&kind))),"{life}");
 }
 
 #[test]
@@ -1899,15 +1939,27 @@ fn nerve_is_told_with_how_someone_stands_and_a_way_a_test_left_opens_their_own_h
     saved.world.players[id.index()].nerve.stress=20;saved.world.players[id.index()].nerve.course.marks.push(a2_sim::life::nerve::MarkGrade {entry:entry.id,grade:1,day:2,cause});
     let way=entry.mark;let level=entry.level;
     saved.world.players[id.index()].nerve.leisure.lifestyle.push((way,1));saved.world.players[id.index()].nerve.leisure.lifestyle.sort_by_key(|(kind,_)|*kind);
-    let ctx=context(&saved);let nerve=ctx.person_nerve(id);
-    assert!(nerve.contains("Stress over time")&&!nerve.contains("Lasting marks")&&!nerve.contains("nerve-bar"),"{nerve}");
-    // The sheet has no section of its own for nerve: it is the last of how they stand, under their health, fatigue and stress.
+    // Its course is on the lifeline, not the sheet's standing: stress rises 12 on day 1 and another 8 on day 2.
+    for (day,value) in [(1,12),(2,20)] {
+        let strained=event(&mut saved,"nerve-strained",vec![id],day*1440);
+        let row=&mut saved.world.chronicle[strained.index()];row.value=value;row.second=Some(i32::from(cause.0));
+    }
+    saved.world.time=SimTime(4*1440);
+    let ctx=context(&saved);
     let sheet=sheet(&ctx,Ref::Player(id));
     let standing=sheet.split("<h3>Standing</h3>").nth(1).expect("the sheet says how they stand");
-    // Health, fatigue and stress are each a bar beside its word; stress is read on the nerve track, and its course follows.
+    // Health, fatigue and stress are each a bar beside its word, and the figures behind each are said when the bar is pointed at.
     let stress=standing.split("<dt>Stress</dt>").nth(1).expect("how they stand says their stress").split("</dd>").next().unwrap();
-    assert!(stress.contains("class=\"nerve-bar\"")&&stress.contains("20/100")&&stress.contains("five nerve levels")&&stress.contains(&format!("data-level=\"{level}\"")),"{stress}");
-    assert!(!sheet.contains("<h3>Nerve</h3>")&&standing.contains("<dt>Fatigue</dt><dd><span class=\"reading-bar\"><span class=\"meter\"")&&standing.find("<dt>Stress</dt>").unwrap()<standing.find("Stress over time").unwrap(),"{standing}");
+    assert!(stress.contains("class=\"nerve-bar\"")&&stress.contains("data-reveal=\"Stress 20 of 100 · nerve level ")&&stress.contains("five nerve levels")&&stress.contains(&format!("data-level=\"{level}\"")),"{stress}");
+    assert!(!stress.contains("20/100</span>")&&!stress.contains("nerve-number")&&!stress.contains("<title>"),"the figure is behind the bar, not beside it: {stress}");
+    let health=standing.split("<dt>").find(|row|row.contains("Health")).expect("health is a row");
+    assert!(health.contains("data-reveal=\"Health ")&&health.contains(" HP\""),"{health}");
+    assert!(standing.contains("<dt>Fatigue</dt><dd><span class=\"reading-bar\"><span class=\"reading-gauge\" data-reveal=\"Fatigue ")&&!standing.contains("Stress over time")&&!standing.contains("Biggest changes")&&!sheet.contains("<h3>Nerve</h3>"),"{standing}");
+    // Stress is a course of its own under the states held, with a dot at each of the changes that moved it most.
+    let life=ctx.lifeline(id,ctx.biographies.lines(id));
+    assert!(life.contains("<span class=\"tl-name\">Stress<small>20 of 100</small>"),"{life}");
+    let cause=&saved.content.stress_causes[cause.index()].title;
+    assert!(life.contains(&format!("data-reveal=\"Day 1 · {cause} · +12 · leaving 12 of 100\""))&&life.contains(&format!("data-reveal=\"Day 2 · {cause} · +8 · leaving 20 of 100\"")),"{life}");
     // A way of life they came by is a link to their own history with it, which says what left it and how deep.
     let key=Ref::Way(id,way).key();
     assert!(sheet.split("<h3>Character</h3>").nth(1).unwrap().contains(&format!("data-ref=\"{key}\" data-kind=\"record\"")),"a way come by since opens their history with it: {sheet}");

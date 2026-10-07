@@ -902,19 +902,34 @@ order drives the guide and story. Person and fight sections have their own
 ordered registries in `report/person.rs` and `report/fight.rs`, with section
 renderers in separate files. A new panel or section needs its renderer and one
 registry entry. A person's section also names its column: who they are in a line runs across
-the top of the sheet; the wide column opens on what they carry and then tells the life
-(lifeline, story, expeditions, works, ties, knowledge, journal); and how the person
-stands (the figures a reader looks for first, who they are, standing, nerve, renown,
-livelihood, company, things) runs down the narrow one beside it.
+the top of the sheet; the wide column tells the life (lifeline, story, works, ties,
+knowledge, journal); and how the person stands (the figures a reader looks for first,
+what they carry, who they are, standing, livelihood, company, things) runs down the
+narrow one beside it.
 
 **The head of how a person stands** is who they are in a line, then the figures a
 reader looks for first: server rank, total XP, wallet, where they are, the level of
 their fame, their hidden karma as a bar, and the band they are in with a link beside it
 to every band they have been of (`Ref::Bands`, key `nP`: each band and their part in
 it). **Standing** opens on health, fatigue and stress, each a bar beside the word for
-it (stress on the track nerve is read on, with its level), then how many people they
-know, and closes on their nerve's course over the run and the changes that moved it
-most. There is no separate nerve or bands section.
+it (stress on the track nerve is read on), then how many people they know. A bar
+carries no figure beside it: pointing at it, or focusing it, says the figures behind it
+(health as points of strength, fatigue as a share of a thousand, stress of a hundred
+with its nerve level, karma against its limit) in a tooltip, by `data-reveal`. There is
+no separate nerve, renown or bands section.
+
+**The lifeline** is one life on the scale of the run: level and purse as two lines, a
+bar for each state held (nerve broken last), and under them the courses of stress, karma
+and fame. Each course is a line with a dot at the five changes that moved it most; a
+dot says what it was (the day, the cause, the change and where it left them) when it is
+pointed at or focused. Stress is read from the nerve changes in the chronicle. Karma is
+replayed from the chronicle's karma judgments with the world's daily settling toward
+zero, and ends where the world has it. Fame is replayed from what each person learned of
+each deed and when (the propagation log) less the accounts of holders who died, so a
+rise is a day on which people took in a deed, and a living person's course ends on the
+fame the world reckons now; an account a holder was made to forget leaves no record,
+which is the one way a course can differ from the world's own tally. A course with
+nothing to show is not drawn.
 
 **A way of life someone came by** (a name earned by how they spent their leisure,
 what a nerve test left, what a widening journal made of them) is a link, under
@@ -924,15 +939,14 @@ it came of and how deep it went, and every chronicle line that gave it, deepened
 or took it away, in order, each with its why. What they came with from the first
 day opens the codex's account of the trait as before.
 
-**What a person carries** is one drawing under Living (`person/kit.rs`,
-`templates/kit.html`): a figure with the weapon in hand at its left and armor and any
-made part at its right, the belt across under it, and the pack beside. A thing is a
-tile: its picture, where the pack gives it one, over its name and a line of what there
-is of it. A belt or a pack with nothing in it is not drawn, and someone carrying
-nothing has no drawing.
+**What a person carries** is its own section above Character (`person/kit.rs`,
+`templates/kit.html`): a few short lines, each a label and then the things themselves as
+a picture beside a name and a note of what there is of it: the weapon in hand, armor, any
+made part, the belt and the pack. A belt or a pack with nothing in it is not drawn, and
+someone carrying nothing has no section.
 
-**Expeditions** on a person's sheet are a dated line each, in order: the day it set
-out, the chip that opens it, how far it got and how many fights it had.
+**Expeditions** are told in the life story, among its other lines and in the order they
+began: the days it lasted, the chip that opens it, how far it got and how many fights it had.
 
 Switching floors changes the page where it stands: the reader is left at the same
 scroll position in the other floor's history.

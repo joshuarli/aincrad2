@@ -770,34 +770,26 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 /* A figure of how someone stands as a bar beside its word. Health shades as strength
    does anywhere; fatigue is how much of them is used up, in the text's quiet ink. */
 .reading-bar { display: flex; align-items: center; gap: var(--space-3); }
-.reading-bar > .hp, .reading-bar > .meter { flex: none; width: 7.5rem; }
+.reading-gauge { flex: none; display: block; width: 7.5rem; }
+.reading-gauge > .hp, .reading-gauge > .meter, .reading-gauge .nerve-bar { width: 100%; }
+.reading-gauge > .nerve-reading { display: block; }
 .meter { position: relative; display: block; height: 8px; border-radius: var(--radius-pill); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
 .meter::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--share) * 1%); border-radius: inherit; background: var(--text-muted); }
 /* A line of a timeline that opens something leads with what opens it. */
 .story .chip { margin-right: var(--space-2); }
-/* What a person has on them, drawn as it is carried: weapon in hand and armor on the body
-   either side of a figure, the belt across under it, the pack beside. A thing is a tile:
-   its picture over its name, and a line of what there is of it. */
-.kit { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4) var(--space-5); margin-top: var(--space-3); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-2); background: color-mix(in srgb, var(--sunken) 45%, var(--surface)); }
-.kit-body { flex: none; display: grid; grid-template-columns: repeat(3, 5rem); grid-template-areas: "hand figure worn" "belt belt belt"; gap: var(--space-3) var(--space-2); align-items: start; }
-.kit-hand { grid-area: hand; }
-.kit-worn { grid-area: worn; display: grid; gap: var(--space-3); }
-.kit-figure { grid-area: figure; width: 100%; height: auto; fill: var(--sunken); stroke: var(--line-strong); stroke-width: 1.5; stroke-linejoin: round; }
-.kit-belt { grid-area: belt; padding-top: var(--space-3); border-top: 1px dashed var(--line-strong); }
-.kit-pack { flex: 1 1 12rem; min-width: 0; }
-.kit-slot, .kit-belt, .kit-pack { display: grid; gap: var(--space-2); justify-items: start; }
-.kit-slot { justify-items: center; }
+/* What a person has on them, as a few short lines: a label, then each thing as its picture
+   beside its name and a note of what there is of it. */
+.kit { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2) var(--space-4); align-items: center; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-2); background: color-mix(in srgb, var(--sunken) 45%, var(--surface)); }
+.kit-line { display: contents; }
 .kit-label { color: var(--text-muted); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: var(--track-label); text-transform: uppercase; }
+.kit-label small { display: block; font-weight: 400; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
 .kit-none { color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); }
-.kit-row { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-2); list-style: none; margin: 0; padding: 0; }
-.kit-item { display: grid; justify-items: center; gap: 2px; width: 5rem; text-align: center; }
-.kit-item .ref { display: grid; justify-items: center; gap: var(--space-1); width: 100%; font: 500 var(--text-xs) / 1.25 var(--font-sans); text-decoration: none; overflow-wrap: anywhere; }
+.kit-items { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); list-style: none; margin: 0; padding: 0; }
+.kit-item { display: inline-flex; align-items: center; gap: var(--space-2); }
+.kit-item .ref { display: inline-flex; align-items: center; gap: var(--space-2); font: 500 var(--text-sm) / 1.25 var(--font-sans); text-decoration: none; }
 .kit-item .ref:hover { background: none; text-decoration: underline; }
-.kit-item .ic { width: 2.75rem; height: 2.75rem; margin: 0; }
-/* A thing with no picture keeps its place: an empty plate, so the tiles stay in step. */
-.kit-item .ref:not(:has(.ic))::before { content: ""; width: 2.75rem; height: 2.75rem; border: 1px dashed var(--line-strong); border-radius: var(--radius-1); background: var(--surface); }
+.kit-item .ic { width: 1.5rem; height: 1.5rem; margin: 0; }
 .kit-item small { color: var(--text-muted); font: var(--text-xs) / 1.2 var(--font-sans); font-variant-numeric: tabular-nums; }
-.kit-empty .kit-none { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px dashed var(--line-strong); border-radius: var(--radius-1); font-size: 0; }
 /* What a section keeps out of the way until it is asked for. */
 .more { margin-top: var(--space-3); font: var(--text-sm) / 1.5 var(--font-sans); }
 .more > summary { width: fit-content; color: var(--text-muted); font-weight: 600; cursor: pointer; }
@@ -1171,13 +1163,21 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .tl-muster { fill: var(--tl-surface); stroke: var(--c-boss); stroke-width: 1.5; }
 .tl-fought, .tl-fight { fill: var(--result, var(--text-muted)); stroke: var(--tl-surface); stroke-width: 1.5; }
 .tl-work { fill: var(--k-lore); stroke: var(--tl-surface); stroke-width: 1.5; }
+/* A dot on a course says what moved it when it is pointed at or focused; its hit area is wider than the dot. */
+.tl-zero { fill: none; stroke: var(--line-strong); stroke-dasharray: 1 3; }
+.tl-dot { cursor: pointer; }
+.tl-hit { fill: transparent; }
+.tl-pip { fill: var(--tl-surface); stroke: var(--text); stroke-width: 1.5; }
+.tl-dot:hover .tl-pip, .tl-dot:focus-visible .tl-pip, .tl-dot[aria-describedby] .tl-pip { fill: var(--text); }
+.tl-dot:focus-visible { outline: none; }
+.reading-gauge:focus-visible, .karma-reading:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-1); }
 .tl-spell { fill: none; stroke: var(--text-muted); stroke-width: 4; stroke-linecap: round; }
 .tl-died { fill: none; stroke: var(--bad); stroke-width: 2; }
 /* A mark that opens something answers the pointer a little beyond its own edge. */
 .tl-mark { cursor: pointer; }
 .tl-mark > * { pointer-events: all; }
 .tl-mark:hover > :not(.tl-band), .tl-mark:focus-visible > :not(.tl-band) { stroke: var(--text); }
-.tl-mark:focus-visible, .tl-told:focus-visible { outline: none; }
+.tl-mark:focus-visible { outline: none; }
 /* Ground, from safe to deepest: the colour of a place stepped light to dark, and a boss's
    room in the colour of its boss. A band and a place on a map both read on these four steps. */
 [data-ground="haven"] { --ground: color-mix(in srgb, var(--c-place) 22%, var(--tl-surface, var(--surface))); }
@@ -1188,14 +1188,6 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .tl-mark:hover > .tl-band, .tl-mark:focus-visible > .tl-band { stroke-width: 14; }
 /* A story line's marker is the bullet its line wears in the list below; pointing at
    either fills both. */
-.tl-told { cursor: pointer; }
-.tl-told circle { fill: var(--tl-surface); stroke: var(--accent); stroke-width: 2; }
-.tl-told path { fill: none; stroke: color-mix(in srgb, var(--accent) 45%, transparent); stroke-width: 2; stroke-linecap: round; }
-.tl-told .tl-row { stroke: transparent; stroke-width: 8; stroke-linecap: butt; pointer-events: stroke; }
-.tl-told[data-lit] .tl-row, .tl-told:hover .tl-row, .tl-told:focus-visible .tl-row { stroke: var(--sunken); }
-.tl-told[data-lit] circle, .tl-told:hover circle, .tl-told:focus-visible circle { fill: var(--accent); }
-.story li[data-lit]::before { background: var(--accent); }
-.story li[data-lit] > .day { text-decoration: underline; text-underline-offset: .2em; }
 .timeline .note { margin: var(--space-2) 0 0; }
 
 /* ── Where an outing went ────────────────────────────────────────────────── */
@@ -1381,22 +1373,12 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .nerve-segment[data-level="4"] { fill: color-mix(in srgb, var(--text) 70%, var(--sunken)); }
 .nerve-segment[data-level="5"] { fill: var(--text); }
 .nerve-divisions { fill: none; stroke: var(--surface); stroke-width: 1; }
-.nerve-number, .nerve-level { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
+.nerve-number { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
 .nerve-marks small { white-space: nowrap; }
-.nerve-history, .tide-course { margin: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--surface); }
-svg.nerve-course, .tide-course svg { display: block; width: 100%; height: auto; }
-.nerve-history figcaption, .tide-course figcaption { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); }
-.nerve-grid, .tide-zero { fill: none; stroke: var(--line); stroke-width: .6; }
-.nerve-area { fill: color-mix(in srgb, var(--text-muted) 12%, transparent); }
-.nerve-line { fill: none; stroke: var(--text-muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.nerve-test { fill: var(--text-muted); stroke: var(--surface); stroke-width: .8; }
-.nerve-test[data-held="true"] { fill: var(--surface); stroke: var(--text-muted); }
-.chart-label { fill: var(--text-muted); font: 9px var(--font-sans); }
-.nerve-changes { list-style: none; padding: 0; }
-.nerve-changes li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); font: var(--text-sm) / 1.5 var(--font-sans); }
-.nerve-changes .day, .nerve-changes small { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); }
-.nerve-changes small { display: block; }
-.nerve-changes strong { font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.tide-course { margin: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--surface); }
+.tide-course svg { display: block; width: 100%; height: auto; }
+.tide-course figcaption { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); }
+.tide-zero { fill: none; stroke: var(--line); stroke-width: .6; }
 .nerve-spark { display: block; width: 9rem; height: auto; }
 .tide-course figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); }
 .tide-course figcaption > span { font-weight: 400; }

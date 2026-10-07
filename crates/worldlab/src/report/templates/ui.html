@@ -51,7 +51,7 @@
 
 {# Hidden karma as a short bar either side of zero, with its figure. #}
 {% macro karma_bar(karma) %}
-<span class="karma-reading">
+<span class="karma-reading" data-reveal="{{ karma.reveal }}" tabindex="0">
     <svg viewBox="0 0 120 16" role="img" aria-label="Hidden karma: {{ karma.signed }}, zero at the centre">
         <path class="karma-rail" d="M2 8H118"/>
         <rect class="karma-fill" data-positive="{{ karma.positive }}" x="{{ karma.start }}" y="4" width="{{ karma.width }}" height="8" rx="2"/>
@@ -78,11 +78,11 @@
 <span class="hp" style="--before:{{ before }};--after:{{ after }}" role="img" aria-label="{{ said }}"></span>
 {% endmacro %}
 
-{# Nerve as ink growing denser across five levels, with its figure of a hundred. #}
-{% macro nerve_bar(stress, said) %}
+{# Nerve as ink growing denser across five levels, with its figure of a hundred beside it unless `plain`, where the bar's wrapper reveals it. #}
+{% macro nerve_bar(stress, said, plain=false) %}
 <span class="nerve-reading">
     <svg class="nerve-bar" viewBox="0 0 122 16" role="img" aria-label="{{ said }}: {{ stress }}/100, five nerve levels">
-        <title>{{ said }}: {{ stress }}/100</title>
+        {% if not plain %}<title>{{ said }}: {{ stress }}/100</title>{% endif %}
         <rect class="nerve-rail" x="1" y="2" width="120" height="12" rx="3"/>
         {% set width = stress * 120 // 100 %}
         {% for level in range(5) %}
@@ -90,7 +90,7 @@
         {% endfor %}
         <path class="nerve-divisions" d="M25 3v10M49 3v10M73 3v10M97 3v10"/>
     </svg>
-    <span class="nerve-number">{{ stress }}/100</span>
+    {% if not plain %}<span class="nerve-number">{{ stress }}/100</span>{% endif %}
 </span>
 {% endmacro %}
 

@@ -2,18 +2,18 @@
 use std::collections::{BTreeMap,BTreeSet};
 use minijinja::{context,Value};
 use a2_base::fixed::mul_div;
-use a2_base::ids::*;
+use a2_base::{SimTime,ids::*};
 use a2_content::runtime::FactName;
-use super::{assets::html,readable,sheets::{Ctx,Ref},works::plural};
+use super::{assets::html,sheets::{Ctx,Ref},works::plural};
 pub(super) const TITLE:&str="Fame and karma";
-/// How many people a card of the panel ranks, and how many deeds, judgments or fortunes a sheet lists.
+/// How many people a card of the panel ranks.
 const RANKED:usize=6;
 /// The columns the panel's drawing sorts everyone's karma into, half of them either side of zero.
 const BINS:i64=10;
 
 /// A display name for the confidence-weighted fame tally; 1,500 is where a known
 /// person's harmful deeds and refusals begin to carry their authored cost.
-fn fame_level(fame:u32)->&'static str {
+pub(super) fn fame_level(fame:u32)->&'static str {
     match fame {
         0..=1_499=>"Citizen",
         1_500..=4_999=>"Established",
@@ -25,15 +25,14 @@ fn fame_level(fame:u32)->&'static str {
     }
 }
 
-/// Hidden karma as a bar either side of zero: where it starts, how far it runs, and its figure.
+/// Hidden karma as a bar either side of zero: where it starts, how far it runs, its figure, and
+/// the figure against its limit for a reader who points at it.
 fn karma_bar(value:i16,limit:i16)->Value {
     let width=if limit>0 {mul_div(i64::from(value).abs(),58,i64::from(limit)).min(58)}else{0};
-    context! {signed=>format!("{value:+}"),positive=>value>=0,start=>if value>=0 {60}else{60-width},width}
+    context! {signed=>format!("{value:+}"),reveal=>format!("Hidden karma {value:+} of ±{limit}"),positive=>value>=0,start=>if value>=0 {60}else{60-width},width}
 }
 /// A deed in a few words: the pack's sentence for it without its full stop.
-fn deed_words(deed:&a2_content::DeedDef)->&str {deed.describe.trim_end_matches('.')}
-/// The tint of something that is to someone's good or ill; nothing for what is neither.
-fn valence(amount:i64)->&'static str {match amount.signum() {1=>"good",0=>"",_=>"bad"}}
+pub(super) fn deed_words(deed:&a2_content::DeedDef)->&str {deed.describe.trim_end_matches('.')}
 
 /// Everyone's hidden karma as columns from the lowest it can be to the highest, each as
 /// tall as the people in it.
@@ -96,61 +95,78 @@ pub(super) fn section(ctx:&Ctx,anchor:&str)->String {
         registries,
     })
 }
-/// Frozen report tallies. Only living holders contribute to reputation; receipt
-/// positions retain record order even when their timestamps are not ascending.
+/// How loud someone's name has carried, step by step: what the living hold of them after
+/// the step, and the deed whose telling raised it. A holder's death lowers it with no deed.
+pub(super) struct FameStep {pub time:SimTime,pub fame:u32,pub deed:Option<DeedKindId>,pub change:i64}
+/// One judgment of someone's karma by the chronicle, before the day's settling.
+pub(super) struct KarmaMove {pub time:SimTime,pub kind:ChronicleKindId,pub amount:i16}
 #[derive(Default)]
-struct DeedHolders {held:usize,wrong:usize,floors:BTreeSet<u8>}
-#[derive(Clone,Copy,Default)]
-struct LuckHolders {held:usize,lucky:usize,unlucky:usize}
-#[derive(Default)]
-struct PersonRenown {fame:u32,deeds:BTreeMap<DeedKindId,DeedHolders>,judged:BTreeMap<(ChronicleKindId,i16),i64>,luck:LuckHolders}
-pub(super) struct RenownIndex {people:Vec<PersonRenown>,first:BTreeMap<a2_sim::state::FactKey,usize>}
+struct PersonRenown {fame:u32,fame_steps:Vec<FameStep>,karma_moves:Vec<KarmaMove>}
+pub(super) struct RenownIndex {people:Vec<PersonRenown>}
+
+/// What each living holder has heard of each person's deeds, replayed from what was learned
+/// when: the weight of every account, and its sum for each person as accounts arrive and
+/// their holders die. A belief a holder was made to forget leaves no record, so the end of
+/// a course can differ from the fame the world reckons now.
+struct Replay {fame:Vec<i64>,held:Vec<BTreeMap<a2_sim::state::FactKey,i64>>,steps:Vec<Vec<FameStep>>}
+impl Replay {
+    fn step(&mut self,time:SimTime,key:a2_sim::state::FactKey,change:i64,deed:Option<DeedKindId>) {
+        let subject=key.a as usize;
+        self.fame[subject]+=change;
+        self.steps[subject].push(FameStep {time,fame:u32::try_from(self.fame[subject]).expect("replayed fame is not negative"),deed,change});
+    }
+    fn hear(&mut self,time:SimTime,holder:PlayerId,key:a2_sim::state::FactKey,weight:i64) {
+        let before=self.held[holder.index()].insert(key,weight).unwrap_or(0);
+        if weight!=before {self.step(time,key,weight-before,Some(DeedKindId(u16::try_from(key.b).expect("deed id fits"))));}
+    }
+    fn bury(&mut self,time:SimTime,holder:PlayerId) {
+        for (key,weight) in std::mem::take(&mut self.held[holder.index()]) {if weight>0 {self.step(time,key,-weight,None);}}
+    }
+}
+
 impl RenownIndex {
     fn new(ctx:&Ctx)->Self {
         let world=&ctx.saved.world;let content=&ctx.saved.content;
         let mut people:Vec<PersonRenown>=(0..world.players.len()).map(|_|PersonRenown::default()).collect();
-        let deed_kind=content.runtime.fact(FactName::Deed);let luck_kind=content.runtime.fact(FactName::Luck);
+        let deed_kind=content.runtime.fact(FactName::Deed);
         for holder in world.players.iter().filter(|holder|holder.is_alive()) {
-            let floor=content.floors.iter().find(|floor|floor.locations.contains(&holder.body.location)).map(|floor|floor.number);
-            let mut deeds=BTreeSet::new();let mut lucky=BTreeSet::new();let mut named=BTreeSet::new();
-            for belief in &holder.beliefs {
-                if Some(belief.key.kind)==deed_kind {
-                    let subject=PlayerId(belief.key.a);named.insert(subject);
-                    if !deeds.insert(belief.key) {continue;}
-                    let deed=&content.deeds[belief.key.b as usize];
-                    let person=&world.players[subject.index()];
-                    let actual=u32::try_from(mul_div(i64::from(person.renown.deeds.get(deed.id.index()).copied().unwrap_or(0)),1,i64::from(deed.every))).expect("deed count fits");
-                    let held=people[subject.index()].deeds.entry(deed.id).or_default();
-                    held.held+=1;held.wrong+=usize::from(u32::try_from(belief.value).ok()!=Some(actual));
-                    if let Some(floor)=floor {held.floors.insert(floor);}
-                } else if Some(belief.key.kind)==luck_kind&&lucky.insert(belief.key.a) {
-                    let luck=&mut people[belief.key.a as usize].luck;
-                    luck.held+=1;luck.lucky+=usize::from(belief.value>0);luck.unlucky+=usize::from(belief.value<0);
-                }
-            }
-            // The existing pure reckoning counts every deed belief, including repeated
-            // keys; the holder tallies above count the first account of each deed.
+            let mut named=BTreeSet::new();
+            for belief in &holder.beliefs {if Some(belief.key.kind)==deed_kind {named.insert(PlayerId(belief.key.a));}}
+            // The existing pure reckoning counts every deed belief, including repeated keys.
             for subject in named {
                 let weight=world.held_name(holder.id,subject).weight;
                 people[subject.index()].fame=people[subject.index()].fame.checked_add(weight).expect("fame fits");
             }
         }
-        let mut first=BTreeMap::new();
-        for (index,record) in world.propagation.iter().enumerate().filter(|(_,record)|Some(record.key.kind)==deed_kind) {first.entry(record.key).or_insert(index);}
+        if let Some(deed_kind)=deed_kind {
+            let mut replay=Replay {fame:vec![0;people.len()],held:vec![BTreeMap::new();people.len()],steps:(0..people.len()).map(|_|Vec::new()).collect()};
+            let mut deaths:Vec<(SimTime,PlayerId)>=world.players.iter().filter_map(|person|match person.life {a2_sim::state::Life::Dead {at,..}=>Some((at,person.id)),a2_sim::state::Life::Alive=>None}).collect();
+            deaths.sort();
+            let mut gone=0;
+            for record in world.propagation.iter().filter(|record|record.key.kind==deed_kind) {
+                // A holder who died before a record was made of the same minute's learning cannot be the learner.
+                while gone<deaths.len()&&deaths[gone].0<record.time {replay.bury(deaths[gone].0,deaths[gone].1);gone+=1;}
+                let deed=&content.deeds[record.key.b as usize];
+                replay.hear(record.time,record.learner,record.key,mul_div(i64::from(deed.weight)*i64::from(record.value.max(0)),i64::from(record.confidence.get()),1000));
+            }
+            for &(time,holder) in &deaths[gone..] {replay.bury(time,holder);}
+            for (person,steps) in people.iter_mut().zip(replay.steps) {person.fame_steps=steps;}
+        }
         for event in &world.chronicle {
             let def=&content.chronicle_kinds[event.kind.index()];
             for line in &def.consequences {
                 let a2_content::ChronicleConsequence::Karma {role,amount}=line else {continue;};
                 let start=usize::from(*role);
+                let judged=KarmaMove {time:event.time,kind:event.kind,amount:*amount};
                 if matches!(def.schema.roles[start].value_type,a2_content::ChronicleValueType::Group {..}) {
                     if let Some(actors)=event.actors.get(start..) {
                         let unique:BTreeSet<_>=actors.iter().copied().collect();
-                        for actor in unique {*people[actor.index()].judged.entry((event.kind,*amount)).or_default()+=1;}
+                        for actor in unique {people[actor.index()].karma_moves.push(KarmaMove {..judged});}
                     }
-                } else if let Some(actor)=event.actors.get(start) {*people[actor.index()].judged.entry((event.kind,*amount)).or_default()+=1;}
+                } else if let Some(actor)=event.actors.get(start) {people[actor.index()].karma_moves.push(judged);}
             }
         }
-        Self {people,first}
+        Self {people}
     }
 }
 
@@ -169,40 +185,37 @@ impl Ctx<'_> {
         let karma=karma_bar(self.saved.world.players[id.index()].renown.karma,content.renown.karma_limit);
         Some((fame_level(self.renown_index().people[id.index()].fame),self.assets.render("karma-bar.html",context! {karma})))
     }
-    /// What a person is known for and how truly, then what moved their karma and what it
-    /// brought them. Their fame and karma themselves are at the head of their sheet.
-    pub(super) fn person_renown(&self,id:PlayerId,title:&str)->String {
-        let content=&self.saved.content;
-        if content.deeds.is_empty() {return String::new();}
-        let world=&self.saved.world;let person=&world.players[id.index()];let Some(kind)=content.runtime.fact(FactName::Deed) else{return String::new();};
-        // What they did, how many living people hold an account of it, and how many of those have the count wrong.
-        let mut deeds=Vec::new();
-        for deed in &content.deeds {
-            let held=self.renown_index().people[id.index()].deeds.get(&deed.id);
-            let actual=u32::try_from(mul_div(i64::from(person.renown.deeds.get(deed.id.index()).copied().unwrap_or(0)),1,i64::from(deed.every))).expect("deed count fits");
-            let count=held.map_or(0,|held|held.held);
-            if actual==0&&count==0 {continue;}
-            let wrong=held.map_or(0,|held|held.wrong);
-            let floors:Vec<_>=held.into_iter().flat_map(|held|held.floors.iter().copied()).collect();
-            let key=a2_sim::state::FactKey {kind,a:id.0,b:u32::from(deed.id.0)};
-            let first=self.renown_index().first.get(&key).map(|index|&world.propagation[*index]).map(|first|context! {name=>html(self.mention(Ref::Player(first.learner))),day=>first.time.day()});
-            deeds.push((deed,actual,count,wrong,floors,first));
+
+    /// How loudly someone's name has carried, as the fame of each step and the deed heard at it,
+    /// ending on the fame the world reckons now. Nothing in a pack with no deeds.
+    pub(super) fn fame_course(&self,id:PlayerId)->&[FameStep] {&self.renown_index().people[id.index()].fame_steps}
+    /// The fame the world reckons for someone now.
+    pub(super) fn fame_now(&self,id:PlayerId)->u32 {self.renown_index().people[id.index()].fame}
+    /// Their hidden karma through the days up to `until`, as the world reckoned it: each judgment
+    /// adds to it within the limits, and each new day settles it toward zero.
+    pub(super) fn karma_course(&self,id:PlayerId,until:SimTime)->Vec<(SimTime,i16)> {
+        let rules=&self.saved.content.renown;let ceiling=i32::from(self.saved.world.players[id.index()].renown.ceiling);
+        let (limit,settle)=(i32::from(rules.karma_limit),i32::from(rules.karma_settle));
+        let mut karma=0_i32;let mut day=0;let mut points=vec![(SimTime(0),0_i16)];
+        let settle_to=|karma:&mut i32,day:&mut u32,points:&mut Vec<(SimTime,i16)>,to:u32| {
+            while *day<to {
+                // Nothing settles from zero, and nothing at all where the pack settles nothing.
+                if *karma==0||settle==0 {*day=to;break;}
+                *day+=1;
+                *karma=(*karma-karma.signum()*karma.abs().min(settle)).min(ceiling);
+                points.push((super::timeline::day_start(*day),i16::try_from(*karma).expect("karma fits")));
+            }
+        };
+        for judged in self.renown_index().people[id.index()].karma_moves.iter().take_while(|judged|judged.time<=until) {
+            settle_to(&mut karma,&mut day,&mut points,judged.time.day());
+            karma=(karma+i32::from(judged.amount)).clamp(-limit,ceiling);
+            points.push((judged.time,i16::try_from(karma).expect("karma fits")));
         }
-        deeds.sort_by_key(|(deed,actual,held,..)|(std::cmp::Reverse(*held),std::cmp::Reverse(*actual),deed.id));
-        // Judgments of one kind and size are one line: what it was, how often, and what it came to.
-        let mut judgments:Vec<_>=self.renown_index().people[id.index()].judged.iter().map(|(&(kind,amount),&times)|(i64::from(amount)*times,kind,times)).collect();
-        judgments.sort_by_key(|(total,kind,_)|(std::cmp::Reverse(total.unsigned_abs()),*kind));
-        let mut fortunes:Vec<_>=person.renown.fortunes.iter().flatten().collect();fortunes.sort_by_key(|fortune|fortune.day);
-        // What the living make of their luck, as a count each way: an opinion above nothing is lucky.
-        let LuckHolders {held:views,lucky,unlucky}=self.renown_index().people[id.index()].luck;
-        if deeds.is_empty()&&judgments.is_empty()&&fortunes.is_empty()&&views==0 {return String::new();}
-        self.assets.render("renown-of.html",context! {
-            title,
-            deeds=>deeds.into_iter().map(|(deed,times,held,wrong,floors,first)|context! {lean=>valence(i64::from(deed.regard)),words=>deed_words(deed),times,held,wrong,floors,first}).collect::<Vec<_>>(),
-            judgments=>judgments.iter().take(RANKED).map(|(total,kind,times)|context! {kind=>readable(&content.chronicle_kinds[kind.index()].name),times,total=>format!("{total:+}"),lean=>valence(*total)}).collect::<Vec<_>>(),
-            smaller=>(judgments.len()>RANKED).then(||plural(i64::try_from(judgments.len()-RANKED).expect("kinds fit"),"kind","kinds")),
-            fortunes=>fortunes.iter().map(|fortune|context! {lean=>fortune.lean,day=>fortune.day,words=>content.fortunes[fortune.kind.index()].describe.trim_end_matches('.'),valence=>if fortune.good {"good"} else {"bad"},signed=>format!("{:+}",fortune.lean)}).collect::<Vec<_>>(),
-            luck=>(views>0).then(||context! {lucky,unlucky,neither=>views-lucky-unlucky}),
-        })
+        settle_to(&mut karma,&mut day,&mut points,until.day());
+        points
+    }
+    /// The judgments of someone's karma that moved it most within `until`: what it was, when, and by how much.
+    pub(super) fn karma_judgments(&self,id:PlayerId,until:SimTime)->Vec<&KarmaMove> {
+        self.renown_index().people[id.index()].karma_moves.iter().take_while(|judged|judged.time<=until).collect()
     }
 }

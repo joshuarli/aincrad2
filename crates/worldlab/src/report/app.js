@@ -75,6 +75,10 @@ const modals = document.getElementById('modals');
 const tips = document.getElementById('tips');
 
 const MENTION = '[data-ref], [data-term]';
+// What says something of itself in a tooltip when pointed at or focused: a dot on a course, a
+// bar with figures behind it. The words are the element's own.
+const REVEAL = '[data-reveal]';
+const TIPPED = `${MENTION}, ${REVEAL}`;
 const keyOf = mention => mention.dataset.ref ?? mention.dataset.term;
 // What the address says to show `name` (an entry or a chapter) in `tab`. The
 // last tab's names stand bare; an earlier tab's are under the tab's own.
@@ -436,14 +440,6 @@ function openFromAddress() {
 
 document.addEventListener('click', event => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const marker = event.target.closest('.modal-body svg [data-told]');
-    if (marker) {
-        event.preventDefault();
-        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        marker.closest('.modal-body').querySelector(`li[data-told="${marker.dataset.told}"]`)?.scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' });
-        light(marker);
-        return;
-    }
     // A tab is a place in the page's history: Back returns to the one before. The page
     // changes where it stands: the reader is left looking at the same part of the other floor.
     const tabLink = event.target.closest('.floor-tabs [data-floor]');
@@ -528,30 +524,36 @@ function closeTip() {
 }
 
 function openTip(target, pointer) {
-    const entry = library.get(keyOf(target));
-    if (!entry) return;
+    const revealed = target.matches(REVEAL);
+    const entry = revealed ? null : library.get(keyOf(target));
+    if (!revealed && !entry) return;
     if (shown?.target === target) return;
     closeTip();
     const el = document.createElement('div');
     el.className = 'tip';
     el.id = 'tip';
     el.setAttribute('role', 'tooltip');
-    el.dataset.kind = entry.dataset.kind;
-    if (entry.dataset.standing) el.dataset.standing = entry.dataset.standing;
-    if (entry.dataset.valence) el.dataset.valence = entry.dataset.valence;
-    // An entry with no tooltip text of its own (a term) says in the tooltip what its sheet opens
-    // with, links and all.
-    const first = entry.content.firstElementChild;
-    const lede = first?.classList.contains('lede') ? first : null;
-    const text = tipLine('tip-text', entry.dataset.tip);
-    if (lede && !entry.dataset.tip) {
-        text.replaceChildren(...Array.from(lede.childNodes, node => node.cloneNode(true)));
-        dress(text, currentTab);
+    if (revealed) {
+        el.dataset.kind = 'reveal';
+        el.append(tipLine('tip-text', target.dataset.reveal));
+    } else {
+        el.dataset.kind = entry.dataset.kind;
+        if (entry.dataset.standing) el.dataset.standing = entry.dataset.standing;
+        if (entry.dataset.valence) el.dataset.valence = entry.dataset.valence;
+        // An entry with no tooltip text of its own (a term) says in the tooltip what its sheet opens
+        // with, links and all.
+        const first = entry.content.firstElementChild;
+        const lede = first?.classList.contains('lede') ? first : null;
+        const text = tipLine('tip-text', entry.dataset.tip);
+        if (lede && !entry.dataset.tip) {
+            text.replaceChildren(...Array.from(lede.childNodes, node => node.cloneNode(true)));
+            dress(text, currentTab);
+        }
+        el.append(tipLine('tip-kind', entry.dataset.eyebrow), tipLine('tip-title', entry.dataset.title));
+        // A mention may carry a line of its own, said before the entry's words: the figure behind a word.
+        if (target.dataset.note) el.append(tipLine('tip-note', target.dataset.note));
+        el.append(text);
     }
-    el.append(tipLine('tip-kind', entry.dataset.eyebrow), tipLine('tip-title', entry.dataset.title));
-    // A mention may carry a line of its own, said before the entry's words: the figure behind a word.
-    if (target.dataset.note) el.append(tipLine('tip-note', target.dataset.note));
-    el.append(text);
     tips.append(el);
     target.setAttribute('aria-describedby', el.id);
     shown = { el, target };
@@ -588,7 +590,7 @@ document.addEventListener('pointerover', event => {
         cancelPendingTip();
         return;
     }
-    const mention = event.target.closest?.(MENTION);
+    const mention = event.target.closest?.(TIPPED);
     if (mention) {
         if (shown?.target === mention) {
             cancelPendingTip();
@@ -604,32 +606,19 @@ document.addEventListener('pointerover', event => {
 document.addEventListener('pointerout', event => {
     const holder = event.target.closest?.('.tip');
     if (!holder || shown?.el !== holder || (event.relatedTarget instanceof Node && holder.contains(event.relatedTarget))) return;
-    if (event.relatedTarget?.closest?.(MENTION) === shown.target) return;
+    if (event.relatedTarget?.closest?.(TIPPED) === shown.target) return;
     closeTip();
 });
 document.documentElement.addEventListener('pointerleave', () => {
     closeTip();
 });
 document.addEventListener('focusin', event => {
-    const target = event.target.closest?.(MENTION);
+    const target = event.target.closest?.(TIPPED);
     closeTip();
     if (target && !handingBack) openTip(target, null);
 });
 document.addEventListener('focusout', () => closeTip());
 document.addEventListener('scroll', () => closeTip(), { capture: true, passive: true });
-
-// A lifeline's marker and the line of the life story it stands for carry one number.
-// Pointing at either lights both, and a click on the marker brings its line into view.
-let lit = [];
-function light(told) {
-    for (const el of lit) delete el.dataset.lit;
-    lit = told ? Array.from(told.closest('.modal-body').querySelectorAll(`[data-told="${told.dataset.told}"]`)) : [];
-    for (const el of lit) el.dataset.lit = '';
-}
-document.addEventListener('pointerover', event => {
-    const told = event.target.closest?.('.modal-body [data-told]') ?? null;
-    if (told ? !lit.includes(told) : lit.length > 0) light(told);
-});
 
 // Highlight the chapter currently crossing the upper third of the viewport, among its own tab's chapters.
 const chapterLinks = Array.from(document.querySelectorAll('.chapter-nav a[data-chapter]'));

@@ -1,35 +1,33 @@
 {% from "ui.html" import lane, plain_lane, axis, guides %}
 {#
-  One life on the scale of the run: where it was spent as bands tinted by the kind of
-  ground, level and purse as two lines, a bar for each state held, and a marker for each
-  line of the life story, which carries the same number as its line.
+  One life on the scale of the run: level and purse as two lines, a bar for each state held,
+  and the courses of stress, karma and fame, each with a dot at the changes that moved it
+  most. A dot says what it was when it is pointed at or focused.
 #}
 <div class="timeline life">
-    {% call lane("Where", where.figure, width, 14, where.said) %}
-        {{ guides(falls14) }}
-        {% for band in where.bands %}
-            <a class="tl-mark" data-ref="{{ band.key }}" data-kind="location" data-ground="{{ band.ground }}" data-note="{{ band.note }}"><path class="tl-band" d="{{ band.path }}"/></a>
-        {% endfor %}
-        {% if where.died %}<path class="tl-died" d="M{{ where.died.x }} 0v14"><title>Died day {{ where.died.day }}</title></path>{% endif %}
-    {% endcall %}
     {# Level and purse: one small line each, on its own scale, with where it began and stands. #}
     {% for course in courses %}
-        {% call plain_lane(course.name, course.figure, width, 18, course.said) %}{{ guides(falls18) }}<path class="tl-line" d="{{ course.path }}"/>{% endcall %}
+        {% call plain_lane(course.name, course.figure, width, 18, course.said) %}
+            {{ guides(falls) }}
+            <path class="tl-line" d="{{ course.path }}"/>
+            {% if course.died %}<path class="tl-died" d="M{{ course.died.x }} 0v18"><title>Died day {{ course.died.day }}</title></path>{% endif %}
+        {% endcall %}
     {% endfor %}
     {# What they held: a bar through each stretch of days a state lasted. #}
     {% for state in held %}
         {% call plain_lane(state.name, state.figure, width, 6, state.said, "tl-held") %}<path class="tl-spell" d="{{ state.path }}"/>{% endcall %}
     {% endfor %}
-    {# The life story: a row for each line in the order the story tells them, with a marker where the line begins and a rule through the days it spans. #}
-    {% if story %}
-        {% call lane("Story", story.figure, width, story.height, "The lines of the life story, each where it happened") %}
-            {{ guides(story.falls) }}
-            {% for line in story.lines %}
-                {# The whole row answers the pointer, so a line can be found from anywhere along it. Its title is its days alone. #}
-                <a class="tl-told" href="#told-{{ loop.index0 }}" data-told="{{ loop.index0 }}"><title>{{ line.days }}</title><path class="tl-row" d="M0 {{ line.y }}H{{ width }}"/>{% if line.to - line.from >= 3 %}<path d="M{{ line.from }} {{ line.y }}H{{ line.to }}"/>{% endif %}<circle cx="{{ line.from }}" cy="{{ line.y }}" r="3"/></a>
+    {# Stress, karma and fame: a line each, and a dot where it moved most. #}
+    {% for trace in traces %}
+        {% call lane(trace.name, trace.figure, width, 26, trace.said) %}
+            {{ guides(falls_trace) }}
+            {% if trace.zero is not none %}<path class="tl-zero" d="M0 {{ trace.zero }}H{{ width }}"/>{% endif %}
+            <path class="tl-line" d="{{ trace.path }}"><title>{{ trace.said }}</title></path>
+            {% for dot in trace.dots %}
+                <g class="tl-dot" tabindex="0" data-reveal="{{ dot.said }}"><circle class="tl-hit" cx="{{ dot.x }}" cy="{{ dot.y }}" r="7"/><circle class="tl-pip" cx="{{ dot.x }}" cy="{{ dot.y }}" r="3"/></g>
             {% endfor %}
         {% endcall %}
-    {% endif %}
+    {% endfor %}
     {{ axis(days) }}
     {# What the drawing shows, in figures. #}
     {% if notes %}<p class="note">{{ notes|join(" ") }}</p>{% endif %}

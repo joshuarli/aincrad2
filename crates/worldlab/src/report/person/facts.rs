@@ -37,13 +37,14 @@ impl Ctx<'_> {
         let known=a2_analysis::ties::acquaintances(&saved.world,id);
         if player.is_alive() {
             let said=|scale:ScaleName,value:i32|self.reading(self.scale(scale).read(value),&name);
-            let bar=|kind:&str,share:i64,what:&str,reading:String,note:String|self.assets.render("reading-bar.html",minijinja::context! {kind,share,said=>what,reading=>super::super::assets::html(reading),note});
+            // `reveal` is what the bar says of itself to a reader who points at it: the figures behind the word.
+            let bar=|kind:&str,share:i64,what:&str,reading:String,reveal:String|self.assets.render("reading-bar.html",minijinja::context! {kind,share,said=>what,reading=>super::super::assets::html(reading),reveal});
             let health=i32::try_from(mul_div(i64::from(player.body.hp),1000,i64::from(player.body.hp_max.max(1)))).expect("a share fits");
             let level=saved.world.nerve_level(id);
-            held_facts=held_facts.add(self.mention_as(Word::Health,"Health"),bar("health",i64::from(health)/10,"Health",said(ScaleName::HealthBetweenFights,health),String::new()))
-                .add("Fatigue",bar("fatigue",i64::from(player.body.fatigue.min(1000))/10,"Fatigue",said(ScaleName::Fatigue,i32::from(player.body.fatigue)),String::new()))
-                // Stress is read on the track nerve is read on, with the nerve level it has reached beside its word.
-                .add("Stress",bar("stress",i64::from(player.nerve.stress.min(100)),"Stress",said(ScaleName::Stress,i32::from(player.nerve.stress)),format!("level {level}")));
+            held_facts=held_facts.add(self.mention_as(Word::Health,"Health"),bar("health",i64::from(health)/10,"Health",said(ScaleName::HealthBetweenFights,health),format!("Health {} of {} HP",player.body.hp,player.body.hp_max)))
+                .add("Fatigue",bar("fatigue",i64::from(player.body.fatigue.min(1000))/10,"Fatigue",said(ScaleName::Fatigue,i32::from(player.body.fatigue)),format!("Fatigue {} of 1000",player.body.fatigue)))
+                // Stress is read on the track nerve is read on; the nerve level it has reached is behind the word.
+                .add("Stress",bar("stress",i64::from(player.nerve.stress.min(100)),"Stress",said(ScaleName::Stress,i32::from(player.nerve.stress)),format!("Stress {} of 100 · nerve level {level}",player.nerve.stress)));
         }
         held_facts=held_facts.add(if player.is_alive() {"Knows"} else {"Knew"},format!("{known} players"));
         let skills:Vec<String>=player.slots.iter().flatten().map(|skill|format!("{} {}",self.mention(Term::Skill(*skill)),read(ScaleName::SkillProficiency,player.proficiency.get(skill).map_or(0,|held|i32::from(held.get())),""))).collect();
@@ -104,8 +105,6 @@ impl Ctx<'_> {
             if tally.forage_minutes>0 {tended.push(format!("{} of {}, {} things found{}",scales::duration(tally.forage_minutes),self.mention_as(Word::Foraging,"foraging"),tally.foraged,if tally.forage_finds>0 {format!(" and {} hidden ways",tally.forage_finds)} else {String::new()}));}
             if !tended.is_empty() {held_facts=held_facts.add(self.mention_as(Word::Dressing,"Medicine"),tended.join(" · "));}
         }
-        let rows=held_facts.html(self.assets,"wide");
-        // How their nerve has run is the last of how they stand.
-        format!("{rows}{}",self.person_nerve(id))
+        held_facts.html(self.assets,"wide")
     }
 }
