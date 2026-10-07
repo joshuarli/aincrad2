@@ -373,9 +373,21 @@ fn render_sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, 
             out.push_str("</ol></section>");
         }
     }
-    out.push_str("<div class=\"tide-course\" aria-label=\"The tide\">");
-    for event in &reading.source.log.events {if let EventKind::TideChanged {from,to,..}=event.kind {write!(out,"<span data-tick=\"{}\" data-tide=\"{to}\" title=\"Moment {}: {from} → {to}\">{}</span>",event.tick,event.tick,if from*to<0 {"◆"} else if to>0 {"▸"} else if to<0 {"◂"} else {"·"}).expect("string write");}}
-    out.push_str("</div>");
+    let until=reading.source.log.events.last().map_or(1,|event|event.tick.max(1));
+    let bound=reading.source.pack.rules.tempo_tide_bound.max(1);
+    out.push_str("<figure class=\"tide-course\"><figcaption>Run of play <span>above the line: the first side ahead</span></figcaption><svg viewBox=\"0 0 360 94\" role=\"img\" aria-label=\"The tide of the fight, with turns marked\"><path class=\"tide-zero\" d=\"M20 42H340\"/><path class=\"tide-line\" d=\"M20 42");
+    for event in &reading.source.log.events {if let EventKind::TideChanged {to,..}=event.kind {
+        let x=20+a2_base::fixed::mul_div(i64::from(event.tick),320,i64::from(until));
+        let y=42-a2_base::fixed::mul_div(i64::from(to),32,i64::from(bound));
+        write!(out," H{x} V{y}").expect("string write");
+    }}
+    out.push_str("\"/>");
+    for event in &reading.source.log.events {if let EventKind::TideChanged {from,to,..}=event.kind&&from*to<0 {
+        let x=20+a2_base::fixed::mul_div(i64::from(event.tick),320,i64::from(until));
+        let y=42-a2_base::fixed::mul_div(i64::from(to),32,i64::from(bound));
+        write!(out,"<circle class=\"tide-turn\" cx=\"{x}\" cy=\"{y}\" r=\"3\" data-tick=\"{}\"><title>Moment {}: {} → {}</title></circle>",event.tick,event.tick,a2_battle::tempo::TideBand::read(from,&reading.source.pack.rules).words(),a2_battle::tempo::TideBand::read(to,&reading.source.pack.rules).words()).expect("string write");
+    }}
+    write!(out,"<text class=\"chart-label\" x=\"20\" y=\"90\">Moment 0</text><text class=\"chart-label\" x=\"340\" y=\"90\" text-anchor=\"end\">Moment {until}</text></svg></figure>").expect("string write");
     out.push_str("<div class=\"tiers\" role=\"tablist\"><button type=\"button\" data-tier=\"summary\" aria-selected=\"false\">Summary</button><button type=\"button\" data-tier=\"full\" aria-selected=\"true\">Blow by blow</button></div>");
     write!(out, "<section class=\"tier\" data-tier-panel=\"summary\" hidden><p>{}</p></section>", summary.html(&quoted)).expect("string write");
     out.push_str("<section class=\"tier\" data-tier-panel=\"full\">");

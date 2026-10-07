@@ -1824,5 +1824,5 @@ fn nerve_sheet_shows_the_greyscale_bar_and_permanent_grade_provenance() {
     let mut saved=fixture();let id=PlayerId(0);let entry=saved.content.nerve_entries.iter().find(|row|row.level==1&&!row.held).unwrap();let cause=saved.content.stress_causes.iter().find(|row|row.name=="dungeon").unwrap().id;
     saved.world.players[id.index()].nerve.stress=20;saved.world.players[id.index()].nerve.course.marks.push(a2_sim::life::nerve::MarkGrade {entry:entry.id,grade:1,day:2,cause});
     let ctx=context(&saved);let sheet=ctx.person_nerve(id,"Nerve");
-    assert!(sheet.contains("20/100")&&sheet.contains("five nerve levels"));assert!(sheet.contains("grid-column:1")&&sheet.contains("Day 2: Dungeon"));assert!(sheet.contains("Course over the run")&&sheet.contains("Ten largest strains and reliefs"));
+    assert!(sheet.contains("20/100")&&sheet.contains("five nerve levels"));assert!(sheet.contains("data-level=\"1\"")&&sheet.contains("Day 2: Dungeon"));assert!(sheet.contains("Course over the run")&&sheet.contains("Ten largest strains and reliefs"));
 }

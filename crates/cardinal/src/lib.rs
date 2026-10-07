@@ -351,6 +351,15 @@ mod tests {
     }
 
     #[test]
+    fn shipped_encounter_rosters_fit_their_advertised_level_bands() {
+        let pack=compile(&Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        for location in &pack.locations {if let Some(table)=location.encounter_table {
+            for group in &pack.encounter_tables[table.index()].groups {let monster=&pack.monsters[group.monster.index()];
+                assert!((location.level_min..=location.level_max).contains(&monster.level),"{} level {} outside {} {}..{}",monster.name,monster.level,location.name,location.level_min,location.level_max);
+            }
+        }}
+    }
+    #[test]
     fn generated_names_are_unique_and_seeded_at_spawn() {
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();assert_eq!(pack.names.len(),1000+pack.cast.len(),"every generated name, then every handle");
         assert_eq!(pack.names.iter().collect::<BTreeSet<_>>().len(),pack.names.len());

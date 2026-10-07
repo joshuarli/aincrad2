@@ -19,7 +19,7 @@ impl Ctx<'_> {
         if self.saved.world.groups.is_empty(){return String::new();}
         let mut out=format!("<section id=\"{anchor}\" class=\"works\"><h2>{TITLE}</h2><ul class=\"worklist\">");
         for group in &self.saved.world.groups {
-            write!(out,"<li>Day {} · {} · {} members · {} col{}</li>",group.founded.day(),self.mention(Ref::Group(group.id)),group.members.len(),group.purse,group.dissolved.map_or(String::new(),|at|format!(" · ended day {}",at.day()))).expect("string write");
+            write!(out,"<li><span class=\"day\">Day {}</span><span>{}<small>{} members{}</small></span><span class=\"number\">{} col</span></li>",group.founded.day(),self.mention(Ref::Group(group.id)),group.members.len(),group.dissolved.map_or(String::new(),|at|format!(" · ended day {}",at.day())),group.purse).expect("string write");
         }
         out.push_str("</ul></section>");out
     }
@@ -40,9 +40,9 @@ impl Ctx<'_> {
             .add("Store",self.mention(Ref::Location(group.address))).add("Ended",group.dissolved.map_or_else(||"still together".into(),|at|format!("day {}",at.day())));
         let mut body=facts.html("");body.push_str("<h3>In the store</h3><ul>");
         for lot in &group.store {write!(body,"<li>{} · put there by {}</li>",self.band_goods(&lot.good),self.mention(Ref::Player(lot.by))).expect("string write");}
-        body.push_str("</ul><h3>History</h3><ol>");
+        body.push_str("</ul><h3>History</h3><ol class=\"story\">");
         let history=&self.band_histories()[id.index()];
-        for event in &history.events {let event=&self.saved.world.chronicle[event.index()];write!(body,"<li>Day {} · {}</li>",event.time.day(),self.told_event(event)).expect("string write");}
+        for event in &history.events {let event=&self.saved.world.chronicle[event.index()];write!(body,"<li><span class=\"day\">Day {}</span>{}</li>",event.time.day(),self.told_event(event)).expect("string write");}
         body.push_str("</ol>");
         Entry {kind:"group",eyebrow:"Band".into(),title:self.label(Ref::Group(id)),tip:escape(&format!("{} members, {} col in the purse",group.members.len(),group.purse)),body,attrs:String::new()}
     }

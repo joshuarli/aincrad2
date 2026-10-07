@@ -70,6 +70,9 @@ impl World {
         self.record_with_slots(name,vec![who],self.players[who.index()].body.location,None,promise,None,i32::try_from(group.0).expect("group receipt fits"),second);
     }
     pub fn leave_group(&mut self,who:PlayerId,reason:GroupLeaveReason)->Result<(),Failure> {
+        self.leave_group_caused(who,reason,None)
+    }
+    pub(crate) fn leave_group_caused(&mut self,who:PlayerId,reason:GroupLeaveReason,cause:Option<EventId>)->Result<(),Failure> {
         let member=self.players[who.index()].group.ok_or(Failure::InvalidParams)?;
         let group=member.group;
         if self.groups[group.index()].members.len()==1&&self.players[who.index()].wallet.checked_add(self.groups[group.index()].purse).is_none(){return Err(Failure::InvalidParams);}
@@ -81,7 +84,8 @@ impl World {
         if state.leader==Some(who) {state.leader=state.members.first().copied();}
         if state.members.is_empty() {state.dissolved=Some(self.time);}
         self.terminal_obligation(member.commitment,index,if reason==GroupLeaveReason::Death {OStatus::Void}else{OStatus::Withdrawn});
-        self.group_record(ChronicleName::GroupLeft,who,group,Some(member.commitment),Some(reason as i32));
+        let causes=cause.into_iter().map(|event|a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}).collect();
+        self.record_with_slots_and_evidence(ChronicleName::GroupLeft,vec![who],self.players[who.index()].body.location,None,Some(member.commitment),None,i32::try_from(group.0).expect("group receipt fits"),Some(reason as i32),Some(Vec::new()),causes,None);
         if self.groups[group.index()].dissolved.is_some() {
             let purse=std::mem::take(&mut self.groups[group.index()].purse);
             self.players[who.index()].wallet=self.players[who.index()].wallet.checked_add(purse).expect("return of purse was validated");

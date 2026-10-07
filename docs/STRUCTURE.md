@@ -228,6 +228,10 @@ on; `iteration` (optimized, no LTO, incremental) serves `make run` and `make pro
 `iteration-test` adds debug assertions for `make test`. Release builds are for final
 verification and timing.
 
+Linux builds use `cc` with `-fuse-ld=mold` through `.cargo/config.toml`.
+Install Mold on the build machine and make `ld.mold` available to the compiler.
+Other targets keep their platform linker.
+
 ## 8. Checklists
 
 **New protocol type or field.** Edit `crates/protocol` → update the consumers

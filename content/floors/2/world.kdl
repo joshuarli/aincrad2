@@ -90,7 +90,7 @@ location "North Table" {
 location "Hornet Cave" {
     kind "field"
     safe #false
-    level-min 13
+    level-min 12
     level-max 15
     inn-price 0
     encounters-per-hour 2
@@ -103,7 +103,7 @@ location "Hornet Cave" {
 location "Bullbous Den" {
     kind "field"
     safe #false
-    level-min 14
+    level-min 10
     level-max 15
     hidden #true
     inn-price 0
@@ -117,7 +117,7 @@ location "Bullbous Den" {
 location "Lapis Labyrinth" {
     kind "labyrinth"
     safe #false
-    level-min 13
+    level-min 12
     level-max 14
     inn-price 0
     encounters-per-hour 2
@@ -130,7 +130,7 @@ location "Lapis Labyrinth" {
 location "Blue Ramp Approach" {
     kind "labyrinth"
     safe #false
-    level-min 13
+    level-min 12
     level-max 15
     inn-price 0
     encounters-per-hour 2
@@ -143,7 +143,7 @@ location "Blue Ramp Approach" {
 location "Horned Gallery" {
     kind "labyrinth"
     safe #false
-    level-min 14
+    level-min 13
     level-max 15
     inn-price 0
     encounters-per-hour 3
@@ -169,7 +169,7 @@ location "Wind Shaft Stairs" {
 location "Ring Court" {
     kind "labyrinth"
     safe #false
-    level-min 15
+    level-min 13
     level-max 16
     inn-price 0
     encounters-per-hour 3
@@ -182,7 +182,7 @@ location "Ring Court" {
 location "Throne Approach" {
     kind "labyrinth"
     safe #false
-    level-min 15
+    level-min 14
     level-max 16
     inn-price 0
     encounters-per-hour 2

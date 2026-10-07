@@ -1036,11 +1036,74 @@ main > section > p + p { margin-top: var(--space-4); }
 }
 
 .step-ledger { display: flex; flex-wrap: wrap; gap: .35rem; font-size: .8em; }
-.gauge-chip { border: 1px solid currentColor; border-radius: .3rem; padding: .1rem .35rem; }
-.nerve-pips { white-space: nowrap; letter-spacing: .12rem; }
-.nerve-pip[data-active="true"] { font-weight: bold; }
-.tide-course { display: flex; flex-wrap: wrap; gap: .12rem; padding: .5rem 0; }
-.tide-course [data-tide] { color: var(--muted); }
+/* The small changes beside a blow use the same quiet, expandable treatment as its calculation. */
+.gauge-chip { display: inline-block; margin: var(--space-1) var(--space-1) 0 0; padding: var(--space-1) var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-1); background: var(--sunken); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); font-variant-numeric: tabular-nums; vertical-align: top; }
+.gauge-chip > summary { cursor: pointer; }
+.gauge-chip[open] { display: block; }
+.gauge-chip > p { padding-top: var(--space-2); color: var(--text); }
+.mechanic-note { display: block; margin-top: var(--space-2); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); }
+.nerve-pips { white-space: nowrap; letter-spacing: .12em; color: var(--line-strong); }
+.nerve-pip[data-active="true"] { color: var(--text); }
+.battle-sheet ul.nerve-course { list-style: none; padding: 0; color: var(--text-muted); font: var(--text-xs) / 1.6 var(--font-sans); }
+.battle-sheet ul.nerve-course li + li { margin-top: var(--space-2); }
 
-.mechanic-note { display: block; margin: .3rem 0; color: var(--muted); }
-.nerve-reading{display:inline-flex;align-items:center;gap:.4em}.nerve-bar{vertical-align:middle}.nerve-marks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.25em;list-style:none;padding-left:0}svg.nerve-course{max-width:100%;width:320px;height:100px}
+/* Nerve is ink growing denser on the report’s paper, in either colour scheme. */
+.nerve-status { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+.nerve-reading { display: inline-flex; align-items: center; gap: var(--space-2); vertical-align: middle; }
+.nerve-bar { flex: none; width: calc(var(--space-5) * 5); height: var(--space-4); overflow: visible; }
+.nerve-rail { fill: var(--sunken); stroke: var(--line-strong); stroke-width: .6; }
+.nerve-segment[data-level="1"] { fill: color-mix(in srgb, var(--text) 18%, var(--sunken)); }
+.nerve-segment[data-level="2"] { fill: color-mix(in srgb, var(--text) 35%, var(--sunken)); }
+.nerve-segment[data-level="3"] { fill: color-mix(in srgb, var(--text) 50%, var(--sunken)); }
+.nerve-segment[data-level="4"] { fill: color-mix(in srgb, var(--text) 70%, var(--sunken)); }
+.nerve-segment[data-level="5"] { fill: var(--text); }
+.nerve-divisions { fill: none; stroke: var(--surface); stroke-width: 1; }
+.nerve-number, .nerve-level { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
+.nerve-marks { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--space-2); list-style: none; padding: 0; }
+.nerve-marks li { padding: var(--space-2) var(--space-3); border: 1px solid var(--line); border-left: 2px solid var(--line-strong); border-radius: var(--radius-1); background: var(--surface); }
+.nerve-marks [data-held="true"] { border-left-color: var(--k-lore); }
+.mark-name { display: block; font: 600 var(--text-sm) / 1.4 var(--font-sans); }
+.mark-name small, .mark-origin { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); }
+.mark-origin { display: block; margin-top: var(--space-1); }
+.nerve-history, .tide-course { margin: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--surface); }
+svg.nerve-course, .tide-course svg { display: block; width: 100%; height: auto; }
+.nerve-history figcaption, .tide-course figcaption { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); }
+.nerve-grid, .tide-zero { fill: none; stroke: var(--line); stroke-width: .6; }
+.nerve-area { fill: color-mix(in srgb, var(--text-muted) 12%, transparent); }
+.nerve-line { fill: none; stroke: var(--text-muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.nerve-test { fill: var(--text-muted); stroke: var(--surface); stroke-width: .8; }
+.nerve-test[data-held="true"] { fill: var(--surface); stroke: var(--text-muted); }
+.chart-label { fill: var(--text-muted); font: var(--text-xs) var(--font-sans); }
+.nerve-changes { list-style: none; padding: 0; }
+.nerve-changes li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); font: var(--text-sm) / 1.5 var(--font-sans); }
+.nerve-changes .day, .nerve-changes small { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); }
+.nerve-changes small { display: block; }
+.nerve-changes strong { font-size: var(--text-sm); font-variant-numeric: tabular-nums; color: var(--text-muted); }
+.nerve-changes [data-relief="true"] { color: var(--k-lore); }
+.nerve-board { margin-top: var(--space-4); }
+.tide-course figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); }
+.tide-course figcaption > span { font-weight: 400; }
+.tide-line { fill: none; stroke: var(--c-battle); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.tide-turn { fill: var(--surface); stroke: var(--c-battle); stroke-width: 1.5; }
+
+.history-table { width: 100%; border-collapse: collapse; font: var(--text-sm) / 1.5 var(--font-sans); }
+.history-table th { padding: var(--space-2); border-bottom: 1px solid var(--line-strong); color: var(--text-muted); font: 600 var(--text-xs) / 1.5 var(--font-sans); text-align: left; }
+.history-table td { padding: var(--space-2); border-bottom: 1px solid var(--line); vertical-align: top; }
+.history-table .number { text-align: right; font-variant-numeric: tabular-nums; }
+.karma-reading { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
+.karma-reading svg { width: calc(var(--space-5) * 4); height: var(--space-4); }
+.karma-rail { stroke: var(--line-strong); stroke-width: 1; }
+.karma-zero { stroke: var(--text-muted); stroke-width: 1; }
+.karma-fill { fill: color-mix(in srgb, var(--bad) 65%, var(--text-muted)); }
+.karma-fill[data-positive="true"] { fill: color-mix(in srgb, var(--k-lore) 65%, var(--text-muted)); }
+.wonder-list { list-style: none; padding: 0; display: grid; gap: var(--space-4); }
+.wonder-list > li { padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--surface); }
+.wonder-list h3 { margin-top: var(--space-1); font: 500 var(--text-lg) / 1.4 var(--font-serif); }
+.wonder-list .day { color: var(--accent); font: 600 var(--text-xs) / 1.5 var(--font-sans); letter-spacing: .06em; text-transform: uppercase; }
+.wonder-by, .worklist small { display: block; color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); }
+.wonder-list p + p { margin-top: var(--space-2); }
+@media (max-width: 36rem) {
+    .history-table th, .history-table td { padding-inline: var(--space-1); font-size: var(--text-xs); }
+    .karma-reading { flex-wrap: wrap; gap: var(--space-1); }
+    .karma-reading svg { width: calc(var(--space-5) * 3); }
+}

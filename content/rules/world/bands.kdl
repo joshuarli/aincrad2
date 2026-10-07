@@ -28,6 +28,7 @@ chronicle "group-joined" {
 chronicle "group-left" {
     significance 450
     template "{member} left {company}, with reason {reason}."
+    caused
     actor "member"
     commitment "promise" optional=#true
     value "company" type="group"

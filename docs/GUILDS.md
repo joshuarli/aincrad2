@@ -453,3 +453,7 @@ Integrated native attendance excludes open membership from meeting deadlines,
 travel conflicts and timed-obligation goal inputs. Weekly dues retain their own
 receipts. A regression reproduces the former permanent wait. The appended
 GroupNames RNG stream is tag 27, after Fortune and Moment.
+
+Departures caused by a nerve break carry the earlier break receipt through the
+validated recorder. The departure schema declares that causal link; it is checked
+when the receipt is created and survives snapshot restoration.

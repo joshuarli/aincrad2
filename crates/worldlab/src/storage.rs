@@ -80,7 +80,11 @@ pub fn write_binary<T: Serialize>(path: &Path, value: &T) -> Result<()> {
 }
 
 pub fn write_snapshot(path: &Path, world: &World) -> Result<()> {
-    fs::write(path, world.snapshot()).map_err(Into::into)
+    world.validate_invariants().map_err(|error|format!("snapshot {} violates an invariant: {error}",path.display()))?;
+    let bytes=world.snapshot();
+    let restored=World::restore(&world.content,&world.battle,&bytes).map_err(|error|format!("snapshot {} cannot be restored: {error}",path.display()))?;
+    if restored.hash()!=world.hash() {return Err(format!("snapshot {} changes state on restore",path.display()).into());}
+    fs::write(path,bytes).map_err(Into::into)
 }
 
 /// Intermediate checkpoints share the run's append-only chronicle. Their hash covers
@@ -91,6 +95,7 @@ struct CheckpointRef<'a> { save_format:u32, chronicle_len:u32, hash:[u8;32], wor
 struct Checkpoint { save_format:u32, chronicle_len:u32, hash:[u8;32], world:World }
 const CHECKPOINT_MAGIC:&[u8;4]=b"A2CP";
 pub fn write_checkpoint(path:&Path,world:&mut World)->Result<()> {
+    world.validate_invariants().map_err(|error|format!("checkpoint {} violates an invariant: {error}",path.display()))?;
     let hash=world.hash();let chronicle=std::mem::take(&mut world.chronicle);
     let result=(|| {let checkpoint=CheckpointRef {save_format:a2_sim::world::SAVE_FORMAT,chronicle_len:u32::try_from(chronicle.len())?,hash,world};let mut bytes=CHECKPOINT_MAGIC.to_vec();bytes.extend_from_slice(&encode(&checkpoint)?);fs::write(path,bytes)?;Ok(())})();
     world.chronicle=chronicle;result
@@ -375,6 +380,16 @@ mod snapshot_tests {
         weekly.checkpoint(&world).unwrap();
         write_binary(&root.join("story-log.bin"),&Vec::<a2_story::StoryMatch>::new()).unwrap();
         finish(&root,&meta,&world,&[]).unwrap();load(&root).unwrap()
+    }
+    #[test]
+    fn invalid_world_is_rejected_before_a_snapshot_or_checkpoint_is_written() {
+        let saved=day_fixture("invalid-writer");let mut world=saved.world.clone();
+        world.money_sources=world.money_sources.checked_add(1).unwrap();
+        let snapshot=saved.root.join("invalid.bin");let checkpoint=saved.root.join("invalid-checkpoint.bin");
+        assert!(write_snapshot(&snapshot,&world).is_err());assert!(!snapshot.exists());
+        let before=world.snapshot();assert!(write_checkpoint(&checkpoint,&mut world).is_err());assert!(!checkpoint.exists());
+        assert_eq!(world.snapshot(),before);
+        fs::remove_dir_all(saved.root).unwrap();
     }
     #[test]
     fn saved_day_reads_the_exact_stored_state_without_replay_or_other_snapshots() {

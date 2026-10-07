@@ -1577,3 +1577,18 @@ have reached all five levels and those who held. Metrics expose current levels,
 per-level tests, retests, deepened marks, source strain/relief totals and deaths
 within one day of a break. Source events have zero narrative significance and
 retain typed causes; reporting indexes the chronicle once for each saved report.
+
+## Saved-run validation and report presentation
+
+Saved runs validate invariants at each day boundary before printing completion or
+writing a checkpoint. Snapshot writers validate state before writing, restore full
+snapshots against the same packs, and require an identical hash. A bad causal
+reference reports its chronicle kind, event and source; causal links are supplied
+through the recorder rather than added to a receipt afterwards. These checks catch
+invalid state before the history reader reaches the final run.
+
+Nerve and tide charts use the report's paper, ink, typography and panel roles in
+both colour schemes. Nerve charts label time and strain and distinguish hollow hold
+markers from filled break markers. Karma has a centred, signed scale. Discovery
+records use the existing journal voice and cards, and band histories use the same
+chronological treatment as a person's story.

@@ -497,6 +497,8 @@ fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&B
         let before:u64=world.players.iter().map(|player|u64::from(player.cognition.decisions)).sum();
         let start=Instant::now();world.run_until(SimTime(day.checked_mul(1440).expect("validated cap")));let duration=start.elapsed();elapsed+=duration;
         if day==100 {let decisions=world.players.iter().map(|player|u64::from(player.cognition.decisions)).sum::<u64>()-before;if decisions>0 {day100=Some(u64::try_from(duration.as_nanos()/u128::from(decisions))?);}}
+        // Saved runs validate before reporting a completed day or publishing a checkpoint.
+        if options.output.is_some() {unmeasured(||world.validate_invariants().map_err(|error|format!("day {day}: {error}")))?;}
         peak=peak.max(state_bytes(&world));
         if storage::weekly_snapshot_due(day,&world) {if let Some(root)=&options.output {unmeasured(|| storage::write_checkpoint(&root.join(format!("snapshots/d{day:03}.bin")),&mut world))?;}}
         if let Some(weekly)=&mut weekly {unmeasured(|| weekly.sample_if_due(&world))?;}
@@ -577,9 +579,6 @@ fn allocation_metrics(metrics:&mut Metrics,counts:&a2_allocation_audit::RunCount
 }
 fn write_history(saved:&SavedRun,path:&Path)->Result<()> {
     fs::write(path,a2_worldlab::report::render(saved)).map_err(Into::into)
-}
-fn run_world(options:&RunOptions)->Result<PathBuf> {
-    run_world_with_progress(options,false)
 }
 fn run_world_with_progress(options:&RunOptions,progress:bool)->Result<PathBuf> {
     let root=options.output.as_ref().ok_or("world requires -o RUN_DIR to preserve the run behind its history")?;
@@ -1230,7 +1229,7 @@ mod tests {
     fn world_writes_history_from_one_completed_saved_simulation() {
         let root=std::env::temp_dir().join(format!("a2-history-pipeline-{}",std::process::id()));
         let options=RunOptions {seed:2,content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),players:Some(6),floors:None,battle_content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),battle_text:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),overlay:vec![],day_cap:2,output:Some(root.clone()),profile:None};
-        let path=run_world(&options).unwrap();let saved=storage::load(&root).unwrap();
+        let path=run_world_with_progress(&options,false).unwrap();let saved=storage::load(&root).unwrap();
         assert_eq!(path,root.join("history.html"));
         assert_eq!(fs::read_to_string(path).unwrap(),a2_worldlab::report::render(&saved));
         assert_eq!(saved.world.ended,Some(a2_sim::state::EndReason::Stalled));

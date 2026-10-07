@@ -503,6 +503,13 @@ impl World {
     pub(crate) fn record_with_decision(&mut self,name:ChronicleName,actors:Vec<PlayerId>,location:LocationId,item:Option<ItemId>,commitment:Option<CommitmentId>,value:i32,decision_actor:PlayerId)->EventId {
         self.record_with_slots_and_evidence(name,actors,location,item,commitment,None,value,None,None,Vec::new(),Some(decision_actor))
     }
+    /// A forced interruption closes the plan and its causal handle in the same mutation.
+    pub(crate) fn cancel_intention_caused(&mut self,player:PlayerId,cause:EventId) {
+        if self.players[player.index()].mind.intention.take().is_none() {return;}
+        let previous=self.decision_events[player.index()].take();
+        let causes=std::iter::once(cause).chain(previous).map(|event|Reason {reference:ReasonRef::Event(event),weight:1000}).collect();
+        self.record_with_slots_and_evidence(ChronicleName::IntentionChange,vec![player],self.players[player.index()].body.location,None,None,None,0,None,Some(Vec::new()),causes,None);
+    }
     fn goal_event(&self,player:PlayerId,goal:GoalKindId)->Option<EventId> {
         self.goal_events.get(player.index())?.iter().flatten().find_map(|(kind,event)|(*kind==goal).then_some(*event))
     }
@@ -650,7 +657,7 @@ impl World {
             for reason in &event.reasons {match &reason.reference {
                 ReasonRef::Event(prior)=>{
                     causes+=1;
-                    if !schema.caused||prior.index()>=index||!self.chronicle.get(prior.index()).is_some_and(|source|source.id==*prior&&(source.time,source.id)<(event.time,event.id)) {return Err("chronicle event cause is not a permitted earlier event".into());}
+                    if !schema.caused||prior.index()>=index||!self.chronicle.get(prior.index()).is_some_and(|source|source.id==*prior&&(source.time,source.id)<(event.time,event.id)) {return Err(format!("chronicle `{}` event {} cites cause {} without permission or a strictly earlier receipt",self.content.chronicle_kinds[event.kind.index()].name,event.id.0,prior.0));}
                 },
                 ReasonRef::Commitment(prior)=>{
                     causes+=1;
@@ -690,7 +697,7 @@ impl World {
             if p.id.index()!=index||p.name.index()>=self.content.names.len()||p.body.level==0||p.body.hp>p.body.hp_max||p.body.location.index()>=self.locations.len() {return Err("player body invariant violated".into());}
             if let Some(id)=self.decision_events[index] {
                 let valid=self.chronicle.get(id.index()).is_some_and(|event|event.id==id&&event.actors==vec![p.id]&&event.value==1&&self.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::IntentionChange));
-                if !valid||p.mind.intention.as_ref().is_none_or(|intention|self.chronicle[id.index()].second!=Some(i32::from(intention.method.0))) {return Err("current decision event reference violated".into());}
+                if !valid||p.mind.intention.as_ref().is_none_or(|intention|self.chronicle[id.index()].second!=Some(i32::from(intention.method.0))) {return Err(format!("player {} current decision event {} does not match their active intention",p.id.0,id.0));}
             }
             let goals=&self.goal_events[index];
             if goals.iter().flatten().any(|(goal,id)|{

@@ -395,3 +395,7 @@ echoes ease and rearm levels; Stillness and keepsakes add daily relief; a sustai
 fight comeback eases and a rout strains. Holding grants a witnessed deed, and its
 chance can lean by at most fifteen permille from karma. Walking out ends a band
 membership with a fear reason and the break as its recorded cause.
+
+Wandering interrupts the current plan through its lifecycle: the plan and its
+decision handle are cleared together, and a cancellation receipt cites the break
+and the prior plan. Daily validation and snapshot restoration cover that closure.
