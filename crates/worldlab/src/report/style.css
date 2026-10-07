@@ -577,6 +577,21 @@ main > section > p + p { margin-top: var(--space-4); }
 /* ── Dialogs ─────────────────────────────────────────────────────────────── */
 /* A sheet opens as a dialog over the page. Opening something from inside one
    stacks another on top, a step down and to the right. */
+.search-launch { position: fixed; right: var(--space-4); bottom: var(--space-4); z-index: 45; padding: var(--space-3) var(--space-4); border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); box-shadow: var(--shadow-2); font: 600 var(--text-sm) / 1.4 var(--font-sans); cursor: pointer; }
+.search-launch kbd { margin-left: var(--space-2); color: var(--text-muted); font: inherit; font-weight: 400; }
+.search-dialog { height: min(38rem, 80dvh); max-height: 80dvh; }
+.search-dialog .modal-head { flex: none; }
+.search-body { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: var(--space-4); }
+.search-body > :not(.search-results) { flex: none; }
+.search-body label { display: block; font-size: var(--text-sm); color: var(--text-muted); }
+#search-query { width: 100%; margin: var(--space-2) 0; padding: var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-2); background: var(--surface); color: var(--text); font: inherit; }
+.search-results { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; list-style: none; margin: 0; padding: 0; }
+.search-results a { display: block; padding: var(--space-3); border-radius: var(--radius-2); color: var(--text); text-decoration: none; }
+.search-results a:hover, .search-results a:focus-visible { background: var(--sunken); }
+.search-results small { display: block; color: var(--text-muted); }
+.search-results .search-result-tip { margin-top: var(--space-1); color: var(--text); }
+@media print { .search-launch, .search-dialog { display: none !important; } }
+
 .modal-layer {
     --depth: 0;
     position: fixed;
@@ -589,6 +604,7 @@ main > section > p + p { margin-top: var(--space-4); }
     animation: layer-in var(--duration-1) ease-out;
 }
 /* The page is dimmed once; each further layer only shades the dialog under it. */
+.modal-layer[hidden] { display: none; }
 .modal-layer + .modal-layer { background: color-mix(in srgb, var(--scrim) 40%, transparent); }
 .modal {
     --offset: calc(var(--depth) * var(--modal-step));

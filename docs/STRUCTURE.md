@@ -261,6 +261,12 @@ world fingerprint rejects histories made with the previous content.
 writes one world's offline HTML history under `runs/`; `make probe` is a fast
 three-seed day-60 diagnostic that does not replace the full batch.
 
+The HTML history currently prototypes a floating full-text search dialog using
+vendored MiniSearch. Its index is built from the active floor's embedded sheets,
+story chapters and overview panels in the browser and cached per floor; the
+report remains a single offline file.
+See [MINISEARCH-PROTOTYPE.md](MINISEARCH-PROTOTYPE.md) for scope and regeneration.
+
 `make ci` delegates to `cargo xtask ci`. It checks the determinism bans, builds
 the assertion-enabled test artifacts and release tools once, then overlaps the
 test, determinism and battle gates. Tests use their harness threads with one

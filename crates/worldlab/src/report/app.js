@@ -39,6 +39,29 @@ const libraries = new Map(tabs.map(tab => [tab, new Map()]));
 for (const template of document.querySelectorAll('template[data-sheet]')) {
     for (const tab of template.dataset.floors?.split(' ') ?? tabs) libraries.get(tab).set(template.dataset.sheet, template);
 }
+// Chapters and overview panels have prose of their own. Give search a sheet for
+// each, while their original page anchors continue to scroll to the reading column.
+for (const tab of tabs) {
+    for (const link of document.querySelectorAll(`.world-sidebar [data-floor-panel="${CSS.escape(tab)}"] .chapter-nav a[data-chapter]`)) {
+        const section = document.getElementById(link.dataset.chapter);
+        if (!section) throw new Error(`report section ${link.dataset.chapter} has no content`);
+        const anchor = tab === lastTab ? section.id : section.id.slice(tab.length + 1);
+        const key = `section-${anchor}`;
+        if (libraries.get(tab).has(key)) throw new Error(`duplicate report section ${key}`);
+        const template = document.createElement('template');
+        template.dataset.sheet = key;
+        template.dataset.title = link.textContent;
+        template.dataset.eyebrow = anchor.startsWith('chapter-') ? 'Chapter' : 'Overview';
+        template.dataset.kind = 'record';
+        const introduction = section.querySelector(':scope > p:not(.label)');
+        template.dataset.tip = introduction ? reportSearchText(introduction) : section.querySelector(':scope > .label')?.textContent ?? section.getAttribute('aria-label') ?? '';
+        if (anchor === 'timeline' || anchor === 'places') template.dataset.size = 'wide';
+        const body = section.cloneNode(true);
+        body.removeAttribute('id');
+        template.content.append(body);
+        libraries.get(tab).set(key, template);
+    }
+}
 // Where each player stands in a tab, read from that tab's own leaderboard.
 // A mention inside an entry does not say it, because the entry may serve
 // tabs in which the player stands differently.
@@ -92,6 +115,103 @@ function hydrateDeferredReferences(hit) {
 }
 const closeIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 3.5 9 9m0-9-9 9"/></svg>';
 
+const searchDialog = document.getElementById('report-search');
+const searchLayer = document.getElementById('search-layer');
+const searchQuery = document.getElementById('search-query');
+const searchResults = document.getElementById('search-results');
+const searchStatus = document.getElementById('search-status');
+const searchLaunch = document.querySelector('.search-launch');
+const searchIndexes = new Map();
+let searchRequest = 0;
+
+// Prepare the selected floor before a query arrives, sharing the same promise
+// with queries typed during the build.
+function prepareSearch(tab) {
+    if (!searchIndexes.has(tab)) searchIndexes.set(tab, createReportSearch(libraries.get(tab)));
+    return searchIndexes.get(tab);
+}
+
+// Await one complete index; only the latest query can replace the results.
+// A tab's library is frozen; its cached index cannot acquire words from later floors.
+async function updateSearch() {
+    const request = ++searchRequest;
+    const tab = currentTab;
+    const query = searchQuery.value.trim();
+    searchResults.replaceChildren();
+    if (!query) {
+        searchStatus.textContent = 'Type to search this floor’s history. Use ↑ and ↓ to move through results.';
+        return;
+    }
+    searchStatus.textContent = 'Searching…';
+    let backend;
+    try {
+        backend = await prepareSearch(tab);
+    } catch (error) {
+        if (request === searchRequest) searchStatus.textContent = 'Search could not be built. Reload this report to retry.';
+        throw error;
+    }
+    if (request !== searchRequest || searchLayer.hidden || tab !== currentTab) return;
+    const results = backend.search(query);
+    searchStatus.textContent = results.length ? `${results.length === 20 ? 'Top 20' : results.length} results` : 'No matching entries.';
+    for (const result of results) {
+        const row = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = `#${addressOf(tab, result.id)}`;
+        link.dataset.searchKey = result.id;
+        const title = document.createElement('strong');
+        title.textContent = result.title;
+        const kind = document.createElement('small');
+        kind.textContent = result.kind;
+        const tip = document.createElement('small');
+        const entry = libraries.get(tab).get(result.id);
+        tip.textContent = entry.dataset.tip || entry.content.querySelector('.lede')?.textContent || '';
+        tip.className = 'search-result-tip';
+        link.append(title, kind, tip);
+        row.append(link);
+        searchResults.append(row);
+    }
+}
+
+function openSearch(from = document.activeElement) {
+    closeTip();
+    const at = stack.findIndex(open => open.layer === searchLayer);
+    if (at >= 0) {
+        while (stack.length > at + 1) closeTop();
+        searchQuery.focus({ preventScroll: true });
+        return;
+    }
+    searchLayer.hidden = false;
+    pushModal(null, searchLayer, from);
+    document.getElementById('search-floor').textContent = tabLinks.find(link => link.dataset.floor === currentTab).textContent;
+    searchQuery.focus();
+    searchQuery.select();
+    updateSearch();
+}
+
+searchLaunch.addEventListener('click', () => openSearch(searchLaunch));
+searchQuery.addEventListener('input', updateSearch);
+searchDialog.addEventListener('click', event => {
+    const link = event.target.closest('[data-search-key]');
+    if (link) {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        openModal(link.dataset.searchKey, link);
+    }
+});
+searchDialog.addEventListener('keydown', event => {
+    const links = Array.from(searchResults.querySelectorAll('a'));
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const at = links.indexOf(document.activeElement);
+        const next = event.key === 'ArrowDown' ? at + 1 : at < 0 ? links.length - 1 : at - 1;
+        if (next < 0) searchQuery.focus();
+        else links[Math.min(next, links.length - 1)]?.focus();
+    } else if (event.key === 'Enter' && event.target === searchQuery) {
+        event.preventDefault();
+        links[0]?.click();
+    }
+});
+
 // Open dialogs, bottom first. Only the topmost can be reached: everything under
 // it, and the page under them all, is inert until it closes.
 const stack = [];
@@ -137,7 +257,7 @@ let following = false;
 // The address names the tab and the topmost dialog, so a copied link opens the same sheet in the same tab.
 function syncAddress() {
     if (following) return;
-    const address = addressOf(currentTab, stack.at(-1)?.key ?? '');
+    const address = addressOf(currentTab, stack.findLast(open => open.key !== null)?.key ?? '');
     history.replaceState(null, '', address ? `#${address}` : location.pathname + location.search);
 }
 
@@ -146,6 +266,7 @@ function syncAddress() {
 function showTab(tab) {
     currentTab = tab;
     library = libraries.get(tab);
+    prepareSearch(tab);
     for (const panel of document.querySelectorAll('[data-floor-panel]')) panel.hidden = panel.dataset.floorPanel !== tab;
     for (const link of tabLinks) {
         if (link.dataset.floor === tab) link.setAttribute('aria-current', 'true');
@@ -197,6 +318,13 @@ function openModal(key, from) {
         return true;
     }
     const layer = buildModal(key);
+    pushModal(key, layer, from);
+    return true;
+}
+
+// Search and entry sheets share one stack, so closing an entry returns to the
+// query and scroll position that opened it.
+function pushModal(key, layer, from) {
     const below = stack.at(-1);
     if (below) below.layer.inert = true;
     // Each dialog sits a little down and right of the one it was opened from.
@@ -207,7 +335,6 @@ function openModal(key, from) {
     document.documentElement.dataset.modal = '';
     focusTop();
     syncAddress();
-    return true;
 }
 
 // Dismisses the topmost dialog only, and hands focus back to what opened it.
@@ -215,6 +342,10 @@ function closeTop() {
     closeTip();
     const top = stack.pop();
     if (!top) return;
+    if (top.layer === searchLayer) {
+        searchLayer.hidden = true;
+        ++searchRequest;
+    }
     top.layer.remove();
     const below = stack.at(-1);
     if (below) below.layer.inert = false;
@@ -293,8 +424,16 @@ document.addEventListener('toggle', event => {
     if (hit instanceof HTMLDetailsElement && hit.open && hit.matches('[data-battle-sheet] details.hit')) hydrateDeferredReferences(hit);
 }, true);
 document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.isComposing) return;
+    const typing = event.target.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+    const unmodified = !event.metaKey && !event.ctrlKey && !event.altKey;
+    if (unmodified && !typing && event.key === '/') {
+        event.preventDefault();
+        openSearch();
+        return;
+    }
     // Escape closes the topmost thing: a tooltip if one is up, else the topmost dialog.
-    if (event.key === 'Escape') {
+    if (event.key === 'Escape' || (unmodified && !typing && event.key.toLowerCase() === 'x')) {
         if (shown || hoverTimer) {
             event.preventDefault();
             closeTip();
@@ -458,3 +597,4 @@ for (const tab of tabs) for (const panel of document.querySelectorAll(`[data-flo
 // An address that names a tab shows it, and one that names an entry opens it:
 // a link to a fight or a life as it stood when a floor fell can be shared.
 openFromAddress();
+requestAnimationFrame(() => prepareSearch(currentTab));

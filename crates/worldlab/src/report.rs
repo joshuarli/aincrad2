@@ -601,8 +601,9 @@ fn document(saved:&SavedRun,pages:&[Page])->String {
     // Sheets open as stacked dialogs in `modals`; tooltips preview whatever is hovered or
     // focused, in `tips`. Both are filled by the script from the library that follows.
     out.push_str("<div id=\"modals\"></div><div id=\"tips\"></div>");
+    out.push_str("<button class=\"search-launch\" type=\"button\" aria-haspopup=\"dialog\" aria-controls=\"report-search\" title=\"Search history (/)\">Search history <kbd>/</kbd></button><div id=\"search-layer\" class=\"modal-layer\" hidden><section id=\"report-search\" class=\"modal search-dialog\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"search-title\" tabindex=\"-1\"><header class=\"modal-head\"><div class=\"modal-title\"><p class=\"label\" id=\"search-floor\"></p><h2 id=\"search-title\">Search this history</h2></div><button class=\"icon-button modal-close\" type=\"button\" aria-label=\"Close search\">×</button></header><div class=\"search-body\"><label for=\"search-query\">Players, places, items and their stories</label><input id=\"search-query\" type=\"search\" placeholder=\"Search names or words…\" autocomplete=\"off\" autofocus><p id=\"search-status\" class=\"note\" role=\"status\"></p><ol id=\"search-results\" class=\"search-results\"></ol></div></section></div>");
     out.push_str(&library(pages));
-    out.push_str("<script type=\"module\">");out.push_str(DEFERRED_REF);out.push_str(APP);out.push_str("</script></body></html>");
+    out.push_str("<script type=\"module\">");out.push_str(MINISEARCH);out.push_str(SEARCH);out.push_str(DEFERRED_REF);out.push_str(APP);out.push_str("</script></body></html>");
     fragments::compact(&out)
 }
 
@@ -625,6 +626,8 @@ fn library(pages:&[Page])->String {
     out
 }
 const STYLE:&str=include_str!("report/style.css");
+const MINISEARCH:&str=include_str!("report/minisearch.js");
+const SEARCH:&str=include_str!("report/search.js");
 const DEFERRED_REF:&str=include_str!("report/deferred-ref.js");
 const APP:&str=include_str!("report/app.js");
 mod fragments;

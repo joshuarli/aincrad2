@@ -1,0 +1,151 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { pathToFileURL } = require('node:url');
+const { chromium } = require('playwright');
+const { readFileSync } = require('node:fs');
+const { join } = require('node:path');
+
+const report = process.env.A2_SEARCH_REPORT;
+if (!report) throw new Error('A2_SEARCH_REPORT must name an exported HTML history');
+
+async function inReport(run, viewport) {
+    const browser = await chromium.launch({ headless: true });
+    try {
+        const page = await browser.newPage({ viewport });
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.message));
+        await page.goto(pathToFileURL(report).href);
+        await run(page);
+        assert.deepEqual(errors, []);
+    } finally {
+        await browser.close();
+    }
+}
+
+for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 700 }]) {
+    test(`search stays still from no results to many at ${viewport.width}px`, () => inReport(async page => {
+        await page.locator('.search-launch').click();
+        await page.locator('#search-query').fill('xyzzyunmentioned');
+        await page.waitForFunction(() => document.getElementById('search-status').textContent === 'No matching entries.');
+        const before = await page.locator('#report-search').boundingBox();
+        const inputBefore = await page.locator('#search-query').boundingBox();
+        await page.locator('#search-query').fill('sword');
+        await page.locator('#search-results a').first().waitFor();
+        assert.deepEqual(await page.locator('#report-search').boundingBox(), before);
+        assert.deepEqual(await page.locator('#search-query').boundingBox(), inputBefore);
+        assert.ok(await page.locator('#search-results').evaluate(list => list.scrollHeight > list.clientHeight));
+    }, viewport));
+}
+
+test('/ opens search, typing stays literal, and x closes only the top dialog', () => inReport(async page => {
+    await page.keyboard.press('/');
+    assert.equal(await page.locator('#search-layer').isVisible(), true);
+    await page.locator('#search-query').fill('');
+    await page.keyboard.type('/x');
+    assert.equal(await page.locator('#search-query').inputValue(), '/x');
+    assert.equal(await page.locator('#search-layer').isVisible(), true);
+    const name = await page.locator('.leaderboard-row [data-ref]').first().textContent();
+    await page.locator('#search-query').fill(name);
+    await page.locator('#search-results a').first().waitFor();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('x');
+    await page.locator('#search-layer').waitFor({ state: 'hidden' });
+    await page.keyboard.press('/');
+    await page.locator('#search-results a').first().waitFor();
+    const tip = await page.locator('#search-results a').first().locator('.search-result-tip').textContent();
+    const key = await page.locator('#search-results a').first().getAttribute('data-search-key');
+    const expectedTip = await page.locator(`template[data-sheet="${key}"]`).first().getAttribute('data-tip');
+    assert.equal(tip, expectedTip);
+    assert.match(tip, /#1.*Alive.*level/i);
+    await page.locator('#search-results a').first().click();
+    await page.locator('.modal:not(.search-dialog)').waitFor();
+    assert.equal(await page.locator('#search-layer').isVisible(), true);
+    assert.equal(await page.locator('#search-layer').evaluate(layer => layer.inert), true);
+    assert.equal(await page.locator('#search-query').inputValue(), name);
+    await page.keyboard.press('x');
+    assert.equal(await page.locator('.modal:not(.search-dialog)').count(), 0);
+    assert.equal(await page.locator('#search-layer').evaluate(layer => layer.inert), false);
+    assert.equal(await page.locator('#search-query').inputValue(), name);
+    await page.keyboard.press('Escape');
+    await page.locator('#search-layer').waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('.modal').count(), 0);
+}));
+
+test('indexing preserves table and paragraph boundaries, inline words and nested template prose', () => inReport(async page => {
+    await page.addScriptTag({ content: readFileSync(join(__dirname, 'minisearch.js'), 'utf8') });
+    await page.addScriptTag({ content: readFileSync(join(__dirname, 'search.js'), 'utf8') });
+    const found = await page.evaluate(async () => {
+        const entry = document.createElement('template');
+        entry.dataset.title = 'Fixture';
+        entry.dataset.eyebrow = 'Item';
+        entry.dataset.tip = '';
+        entry.innerHTML = '<p>black<strong>smith</strong></p><dl><dt>Damage</dt><dd>6 pierce</dd><dt>Covers</dt><dd>vital parts</dd></dl><p>forged</p><p>bronze</p><template><p>hidden telling</p></template><span aria-hidden="true">decoration</span>';
+        const search = await createReportSearch(new Map([['fixture', entry]]));
+        return Object.fromEntries(['damage 6', 'covers vital', 'forged bronze', 'blacksmith', 'hidden telling', 'decoration'].map(query => [query, search.search(query).map(result => result.id)]));
+    });
+    for (const query of ['damage 6', 'covers vital', 'forged bronze', 'blacksmith', 'hidden telling']) assert.deepEqual(found[query], ['fixture'], query);
+    assert.deepEqual(found.decoration, []);
+}));
+
+test('a chapter title opens its prose above the preserved search', () => inReport(async page => {
+    await page.keyboard.press('/');
+    await page.locator('#search-query').fill('Beginnings');
+    const result = page.locator('#search-results a').filter({ has: page.locator('strong', { hasText: /^Beginnings$/ }) });
+    await result.waitFor({ timeout: 5000 });
+    await result.click();
+    const sheet = page.locator('.modal:not(.search-dialog)');
+    assert.equal(await sheet.locator('.modal-title h2').textContent(), 'Beginnings');
+    assert.ok((await sheet.locator('.modal-body').textContent()).length > 50);
+    assert.equal(await page.locator('#search-layer').evaluate(layer => layer.inert), true);
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#search-query').inputValue(), 'Beginnings');
+}));
+
+test('all named overview panels, including the timeline, are searchable', () => inReport(async page => {
+    await page.keyboard.press('/');
+    await page.locator('#search-query').fill('Timeline');
+    const result = page.locator('#search-results a').filter({ has: page.locator('strong', { hasText: /^Timeline$/ }) });
+    await result.waitFor({ timeout: 5000 });
+    await result.click();
+    const sheet = page.locator('.modal:not(.search-dialog)');
+    assert.equal(await sheet.locator('.modal-title h2').textContent(), 'Timeline');
+    assert.ok(await sheet.locator('.modal-body svg').count() > 0);
+}));
+
+test('typing while search prepares shows the latest query', () => inReport(async page => {
+    await page.keyboard.press('/');
+    await page.evaluate(() => {
+        const input = document.getElementById('search-query');
+        for (const query of ['broker', 'damage 6', 'Beginnings']) {
+            input.value = query;
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+    });
+    await page.waitForFunction(() => document.querySelector('#search-results strong')?.textContent === 'Beginnings');
+    assert.equal(await page.locator('#search-query').inputValue(), 'Beginnings');
+}));
+
+test('the browser can paint while a large index is being constructed', () => inReport(async page => {
+    await page.addScriptTag({ content: readFileSync(join(__dirname, 'minisearch.js'), 'utf8') });
+    await page.addScriptTag({ content: readFileSync(join(__dirname, 'search.js'), 'utf8') });
+    const observed = await page.evaluate(async () => {
+        const entries = new Map();
+        for (let id = 0; id < 1000; id++) {
+            const entry = document.createElement('template');
+            entry.dataset.title = `Person ${id}`;
+            entry.dataset.eyebrow = 'Player';
+            entry.dataset.tip = 'Alive';
+            entry.innerHTML = `<p>${'Forged a bronze sword and hunted in the forest. '.repeat(100)}</p>`;
+            entries.set(`p${id}`, entry);
+        }
+        let paints = 0;
+        let frame;
+        function painted() { paints++; frame = requestAnimationFrame(painted); }
+        frame = requestAnimationFrame(painted);
+        const search = await createReportSearch(entries);
+        cancelAnimationFrame(frame);
+        return { paints, last: search.search('Person 999')[0].id };
+    });
+    assert.ok(observed.paints > 0, 'index construction must let animation frames run');
+    assert.equal(observed.last, 'p999');
+}));
