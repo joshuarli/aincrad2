@@ -1,0 +1,2020 @@
+{
+  "parts": [
+    {
+      "part": "whimsy-floor-01",
+      "cards": [
+        {
+          "card": "find",
+          "id": "big-apple",
+          "name": "Big Apple",
+          "floor": 1,
+          "group": "fruit",
+          "zones": [
+            "west-field"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "common",
+          "rule": {
+            "kind": "fills-more",
+            "amount": 2
+          },
+          "describe": "An apple the size of two fists grows against the West Field hedge. One is two meals and takes two places in a pack.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "grumble-radish",
+          "name": "Grumble Radish",
+          "floor": 1,
+          "group": "greens",
+          "zones": [
+            "east-hills"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "common",
+          "rule": {
+            "kind": "ends-hangover",
+            "amount": null
+          },
+          "describe": "The squat radish grows in the dry banks of East Hills. Its bitter bite ends a hangover before the eater can complain.",
+          "lookalike": {
+            "id": "bitter-radish",
+            "name": "Bitter Radish",
+            "harm": "sickens",
+            "difficulty": 450,
+            "untrained": "The same shape and colour as Grumble Radish, in the same ground.",
+            "trained": "A Grumble Radish has a pale ring where the leaves meet the root; its double has none.",
+            "describe": "Bitter Radish grows beside Grumble Radish in East Hills. It is the same to an untrained eye, but leaves its eater worse for trusting it."
+          }
+        },
+        {
+          "card": "find",
+          "id": "sleepy-pear",
+          "name": "Sleepy Pear",
+          "floor": 1,
+          "group": "fruit",
+          "zones": [
+            "horunka-forest"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "common",
+          "rule": {
+            "kind": "sound-sleep",
+            "amount": null
+          },
+          "describe": "A low pear tree leans over the Horunka brook. Its soft yellow fruit makes even a night on bare boards sound.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "thunder-plum",
+          "name": "Thunder Plum",
+          "floor": 1,
+          "group": "fruit",
+          "zones": [
+            "east-hills"
+          ],
+          "when": {
+            "weather": null,
+            "after": "storm",
+            "hours": [
+              5,
+              10
+            ],
+            "run": null
+          },
+          "rarity": "common",
+          "rule": {
+            "kind": "steadies-nerve",
+            "amount": null
+          },
+          "describe": "Plums fall from the East Hills thorn trees only in the morning after a storm. Their sharp juice settles unsteady nerves.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "home-honey",
+          "name": "Home Honey",
+          "floor": 1,
+          "group": "sweet",
+          "zones": [
+            "hidden-hollow"
+          ],
+          "when": {
+            "weather": "clear",
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "common",
+          "rule": {
+            "kind": "eases-homesick",
+            "amount": null
+          },
+          "describe": "Honey gathers in the broken apple trunk of Hidden Hollow on clear days. A spoonful brings homesickness to a quiet end.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "dry-cap",
+          "name": "Dry Cap",
+          "floor": 1,
+          "group": "mushroom",
+          "zones": [
+            "horunka-forest"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "uncommon",
+          "rule": {
+            "kind": "settles-stomach",
+            "amount": null
+          },
+          "describe": "A broad grey cap sheds water beneath the Horunka oaks. Its dry flesh settles the stomach.",
+          "lookalike": {
+            "id": "wet-cap",
+            "name": "Wet Cap",
+            "harm": "nothing",
+            "difficulty": 380,
+            "untrained": "The same shape and colour as Dry Cap, in the same ground.",
+            "trained": "A Dry Cap sheds drops from its ridges; the double keeps a slick surface.",
+            "describe": "Wet Cap grows beside Dry Cap in Horunka Forest. It is the same to an untrained eye, but leaves its eater worse for trusting it."
+          }
+        },
+        {
+          "card": "find",
+          "id": "clear-cress",
+          "name": "Clear Cress",
+          "floor": 1,
+          "group": "greens",
+          "zones": [
+            "west-field"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "uncommon",
+          "rule": {
+            "kind": "sharpens-notice",
+            "amount": 180
+          },
+          "describe": "Cress with silver veins grows at the edge of the mere. Its peppery bite makes the eye catch details in leaves and tracks.",
+          "lookalike": {
+            "id": "cloud-cress",
+            "name": "Cloud Cress",
+            "harm": "dulls-notice",
+            "difficulty": 460,
+            "untrained": "The same shape and colour as Clear Cress, in the same ground.",
+            "trained": "Clear Cress has silver veins on both sides; its double has them only above.",
+            "describe": "Cloud Cress grows beside Clear Cress in West Field. It is the same to an untrained eye, but leaves its eater worse for trusting it."
+          }
+        },
+        {
+          "card": "find",
+          "id": "warm-nut",
+          "name": "Warm Nut",
+          "floor": 1,
+          "group": "grain",
+          "zones": [
+            "horunka-forest"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "uncommon",
+          "rule": {
+            "kind": "warms",
+            "amount": 240
+          },
+          "describe": "Hazel nuts with red kernels ripen beside the Horunka bee trees. Their heat reaches fingers that have gone cold.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "quick-leaf",
+          "name": "Quick Leaf",
+          "floor": 1,
+          "group": "greens",
+          "zones": [
+            "east-hills"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "uncommon",
+          "rule": {
+            "kind": "wakes",
+            "amount": 180
+          },
+          "describe": "Narrow leaves open between the East Hills stones before sunrise. Chewing a tip clears the eyes without the tremble of coffee.",
+          "lookalike": {
+            "id": "restless-leaf",
+            "name": "Restless Leaf",
+            "harm": "sleepless",
+            "difficulty": 560,
+            "untrained": "The same shape and colour as Quick Leaf, in the same ground.",
+            "trained": "Quick Leaf folds lengthwise at dusk; its double remains spread.",
+            "describe": "Restless Leaf grows beside Quick Leaf in East Hills. It is the same to an untrained eye, but leaves its eater worse for trusting it."
+          }
+        },
+        {
+          "card": "find",
+          "id": "quiet-seed",
+          "name": "Quiet Seed",
+          "floor": 1,
+          "group": "grain",
+          "zones": [
+            "hidden-hollow"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "uncommon",
+          "rule": {
+            "kind": "steadies-nerve",
+            "amount": null
+          },
+          "describe": "Seeds rattle inside pale pods along the Hidden Hollow spring. Their blunt taste steadies a person after bad news.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "open-berry",
+          "name": "Open Berry",
+          "floor": 1,
+          "group": "fruit",
+          "zones": [
+            "west-field"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "rare",
+          "rule": {
+            "kind": "loosens-tongue",
+            "amount": null
+          },
+          "describe": "Blue berries grow on the inward side of the West Field hedge. A mouthful loosens one guarded word in company.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "sweet-clover",
+          "name": "Sweet Clover",
+          "floor": 1,
+          "group": "greens",
+          "zones": [
+            "west-field"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "rare",
+          "rule": {
+            "kind": "lifts-table",
+            "amount": null
+          },
+          "describe": "Clover with honey-scented leaves grows where the West Field path bends. A shared pot puts its table in good spirits.",
+          "lookalike": null
+        },
+        {
+          "card": "fare",
+          "id": "big-apple-bake",
+          "name": "Big Apple Bake",
+          "floor": 1,
+          "form": "dish",
+          "family": "bake",
+          "station": "kitchen",
+          "savour": "grain",
+          "features": "big-apple",
+          "rule": {
+            "kind": "fills-more",
+            "amount": 2
+          },
+          "describe": "Slices of Big Apple lie under a thin flour crust. A square fills for two meals and takes two places in a pack.",
+          "with": [
+            {
+              "id": "flour",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "sleepy-pear-preserve",
+          "name": "Sleepy Pear Preserve",
+          "floor": 1,
+          "form": "dish",
+          "family": "preserve",
+          "station": "kitchen",
+          "savour": "sweet",
+          "features": "sleepy-pear",
+          "rule": {
+            "kind": "sound-sleep",
+            "amount": null
+          },
+          "describe": "Sleepy Pear is simmered with sugar until its slices turn clear. A spoon before bed makes a hard floor as quiet a night as a mattress.",
+          "with": [
+            {
+              "id": "sugar",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "sweet-clover-stew",
+          "name": "Sweet Clover Stew",
+          "floor": 1,
+          "form": "dish",
+          "family": "stew",
+          "station": "kitchen",
+          "savour": "greens",
+          "features": "sweet-clover",
+          "rule": {
+            "kind": "lifts-table",
+            "amount": null
+          },
+          "describe": "Sweet Clover leaves soften in a salted broth that smells of the West Field hedge. Its bowls put the people sharing them in good spirits.",
+          "with": [
+            {
+              "id": "salt",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "warm-nut-roast",
+          "name": "Warm Nut Roast",
+          "floor": 1,
+          "form": "dish",
+          "family": "roast",
+          "station": "kitchen",
+          "savour": "grain",
+          "features": "warm-nut",
+          "rule": {
+            "kind": "warms",
+            "amount": 240
+          },
+          "describe": "Red Warm Nut kernels are turned in butter until their skins crack. The heat stays in cold fingers for four hours.",
+          "with": [
+            {
+              "id": "butter",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "clear-cress-fritters",
+          "name": "Clear Cress Fritters",
+          "floor": 1,
+          "form": "dish",
+          "family": "fry",
+          "station": "kitchen",
+          "savour": "grain",
+          "features": "clear-cress",
+          "rule": {
+            "kind": "sharpens-notice",
+            "amount": 180
+          },
+          "describe": "Silver-veined Clear Cress is folded into thin flour cakes and browned at the edges. The peppery middle sharpens the eye for small differences along the road.",
+          "with": [
+            {
+              "id": "flour",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "thunder-plum-juice",
+          "name": "Thunder Plum Juice",
+          "floor": 1,
+          "form": "drink",
+          "family": "brew",
+          "station": "kitchen",
+          "savour": null,
+          "features": "thunder-plum",
+          "rule": {
+            "kind": "steadies-nerve",
+            "amount": null
+          },
+          "describe": "Storm-fallen Thunder Plums are pressed with a little sugar. Their sharp purple juice settles the nerves after a rough morning.",
+          "with": [
+            {
+              "id": "sugar",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "home-honey-cup",
+          "name": "Home Honey Cup",
+          "floor": 1,
+          "form": "drink",
+          "family": "brew",
+          "station": "kitchen",
+          "savour": null,
+          "features": "home-honey",
+          "rule": {
+            "kind": "eases-homesick",
+            "amount": null
+          },
+          "describe": "Honey from the broken apple trunk in Hidden Hollow dissolves in warm milk. The scent puts homesickness to rest without sending anyone to sleep.",
+          "with": [
+            {
+              "id": "milk",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "quick-leaf-tea",
+          "name": "Quick Leaf Tea",
+          "floor": 1,
+          "form": "drink",
+          "family": "brew",
+          "station": "kitchen",
+          "savour": null,
+          "features": "quick-leaf",
+          "rule": {
+            "kind": "wakes",
+            "amount": 180
+          },
+          "describe": "Quick Leaf tips are steeped until the water turns a pale green. The cup clears the eyes for three hours without the unsteady hands of another coffee.",
+          "with": [
+            {
+              "id": "sugar",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "grumble-radish-tonic",
+          "name": "Grumble Radish Tonic",
+          "floor": 1,
+          "form": "remedy",
+          "family": "brew",
+          "station": "kitchen",
+          "savour": null,
+          "features": "grumble-radish",
+          "rule": {
+            "kind": "ends-hangover",
+            "amount": null
+          },
+          "describe": "Grumble Radish is crushed with salt and strained into one bitter measure. It ends a hangover before the taste has left the tongue.",
+          "with": [
+            {
+              "id": "salt",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "dry-cap-preserve",
+          "name": "Dry Cap Preserve",
+          "floor": 1,
+          "form": "remedy",
+          "family": "preserve",
+          "station": "kitchen",
+          "savour": null,
+          "features": "dry-cap",
+          "rule": {
+            "kind": "settles-stomach",
+            "amount": null
+          },
+          "describe": "Dry Caps are cooked slowly with sugar until they hold their shape in a jar. A small spoon settles a poisoned stomach.",
+          "with": [
+            {
+              "id": "sugar",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "taste",
+          "creature": "frenzy-boar",
+          "loves": {
+            "thing": "big-apple",
+            "does": "leaves-fight",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "grumble-radish",
+            "does": "driven-off",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Frenzy Boar follows big apple, but grumble radish makes it keep its distance."
+        },
+        {
+          "card": "taste",
+          "creature": "dire-wolf",
+          "loves": {
+            "thing": "sleepy-pear",
+            "does": "stops-to-eat",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "grumble-radish",
+            "does": "driven-off",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Dire Wolf follows sleepy pear, but grumble radish makes it keep its distance."
+        },
+        {
+          "card": "taste",
+          "creature": "hill-wolf",
+          "loves": {
+            "thing": "quiet-seed",
+            "does": "leaves-fight",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "quick-leaf",
+            "does": "enraged",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Hill Wolf follows quiet seed, but quick leaf makes it charge the holder."
+        },
+        {
+          "card": "taste",
+          "creature": "little-nepent",
+          "loves": {
+            "thing": "home-honey",
+            "does": "stops-to-eat",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "clear-cress",
+            "does": "driven-off",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Little Nepent follows home honey, but clear cress makes it keep its distance."
+        },
+        {
+          "card": "taste",
+          "creature": "flowering-nepent",
+          "loves": {
+            "thing": "sweet-clover",
+            "does": "stops-to-eat",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "warm-nut",
+            "does": "enraged",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Flowering Nepent follows sweet clover, but warm nut makes it charge the holder."
+        },
+        {
+          "card": "taste",
+          "creature": "thornback-wasp",
+          "loves": {
+            "thing": "home-honey",
+            "does": "leaves-fight",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "grumble-radish",
+            "does": "enraged",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Thornback Wasp follows home honey, but grumble radish makes it charge the holder."
+        },
+        {
+          "card": "taste",
+          "creature": "warren-burrower",
+          "loves": {
+            "thing": "dry-cap",
+            "does": "leaves-fight",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "open-berry",
+            "does": "driven-off",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Warren Burrower follows dry cap, but open berry makes it keep its distance."
+        }
+      ]
+    },
+    {
+      "part": "whimsy-floor-02",
+      "cards": [
+        {
+          "card": "find",
+          "id": "moon-milk",
+          "name": "Moon Milk",
+          "floor": 2,
+          "group": "dairy",
+          "zones": [
+            "south-pasture"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": [
+              20,
+              4
+            ],
+            "run": null
+          },
+          "rarity": "common",
+          "rule": {
+            "kind": "grade-gentler",
+            "amount": null
+          },
+          "describe": "South Pasture cattle give this cool milk only at night. A splash in a pot lifts the finished fare one grade.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "warm-ginger",
+          "name": "Warm Ginger",
+          "floor": 2,
+          "group": "spice",
+          "zones": [
+            "redstone-gully"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "common",
+          "rule": {
+            "kind": "warms",
+            "amount": 240
+          },
+          "describe": "Ginger roots swell in the warm red cracks of Redstone Gully. Their heat stays in the hands long after eating.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "wake-leaf",
+          "name": "Wake Leaf",
+          "floor": 2,
+          "group": "greens",
+          "zones": [
+            "windcut-shelf"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": [
+              5,
+              10
+            ],
+            "run": null
+          },
+          "rarity": "common",
+          "rule": {
+            "kind": "wakes",
+            "amount": 180
+          },
+          "describe": "The first open leaves along Windcut Shelf taste of mint and dust. They keep the eyes open without a second cup making the hands shake.",
+          "lookalike": {
+            "id": "twitch-leaf",
+            "name": "Twitch Leaf",
+            "harm": "jitters",
+            "difficulty": 500,
+            "untrained": "The same shape and colour as Wake Leaf, in the same ground.",
+            "trained": "A Wake Leaf has smooth edges; the double has tiny teeth.",
+            "describe": "Twitch Leaf grows beside Wake Leaf in Windcut Shelf. It is the same to an untrained eye, but leaves its eater worse for trusting it."
+          }
+        },
+        {
+          "card": "find",
+          "id": "clear-seed",
+          "name": "Clear Seed",
+          "floor": 2,
+          "group": "grain",
+          "zones": [
+            "north-table"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "common",
+          "rule": {
+            "kind": "settles-stomach",
+            "amount": null
+          },
+          "describe": "Pale seeds lie inside the stiff grass heads of North Table. Chewed slowly, they settle a poisoned stomach.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "full-rye",
+          "name": "Full Rye",
+          "floor": 2,
+          "group": "grain",
+          "zones": [
+            "north-table"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "common",
+          "rule": {
+            "kind": "fills-more",
+            "amount": 2
+          },
+          "describe": "Rye heads bend double over the North Table grass. One heavy handful fills twice as much and takes two places to carry.",
+          "lookalike": {
+            "id": "hollow-rye",
+            "name": "Hollow Rye",
+            "harm": "hangover",
+            "difficulty": 430,
+            "untrained": "The same shape and colour as Full Rye, in the same ground.",
+            "trained": "Full Rye grains sink in water; its hollow double floats.",
+            "describe": "Hollow Rye grows beside Full Rye in North Table. It is the same to an untrained eye, but leaves its eater worse for trusting it."
+          }
+        },
+        {
+          "card": "find",
+          "id": "open-almond",
+          "name": "Open Almond",
+          "floor": 2,
+          "group": "grain",
+          "zones": [
+            "redstone-gully"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "uncommon",
+          "rule": {
+            "kind": "no-kitchen",
+            "amount": null
+          },
+          "describe": "Almonds split their own shells against the red walls of the gully. Their kernels feed as well uncooked as from a kitchen.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "drowsy-fig",
+          "name": "Drowsy Fig",
+          "floor": 2,
+          "group": "fruit",
+          "zones": [
+            "south-pasture"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "uncommon",
+          "rule": {
+            "kind": "sound-sleep",
+            "amount": null
+          },
+          "describe": "Figs soften on the stone wall above South Pasture. Their thick flesh buys a sound night even on a hard floor.",
+          "lookalike": {
+            "id": "wakeful-fig",
+            "name": "Wakeful Fig",
+            "harm": "sleepless",
+            "difficulty": 470,
+            "untrained": "The same shape and colour as Drowsy Fig, in the same ground.",
+            "trained": "Drowsy Figs have a closed eye at the base; the double has a pinhole.",
+            "describe": "Wakeful Fig grows beside Drowsy Fig in South Pasture. It is the same to an untrained eye, but leaves its eater worse for trusting it."
+          }
+        },
+        {
+          "card": "find",
+          "id": "clear-root",
+          "name": "Clear Root",
+          "floor": 2,
+          "group": "greens",
+          "zones": [
+            "windcut-shelf"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "uncommon",
+          "rule": {
+            "kind": "ends-hangover",
+            "amount": null
+          },
+          "describe": "Thin white roots cling below the Windcut Shelf wall. Their bitter end clears a hangover.",
+          "lookalike": {
+            "id": "false-root",
+            "name": "False Root",
+            "harm": "sickens",
+            "difficulty": 510,
+            "untrained": "The same shape and colour as Clear Root, in the same ground.",
+            "trained": "Clear Root snaps with a dry crack; its double bends with milky sap.",
+            "describe": "False Root grows beside Clear Root in Windcut Shelf. It is the same to an untrained eye, but leaves its eater worse for trusting it."
+          }
+        },
+        {
+          "card": "find",
+          "id": "bright-honey",
+          "name": "Bright Honey",
+          "floor": 2,
+          "group": "sweet",
+          "zones": [
+            "south-pasture"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "uncommon",
+          "rule": {
+            "kind": "gives-light",
+            "amount": 60
+          },
+          "describe": "Honey shines inside the hollow fence posts of South Pasture after dusk. A small jar lights a dark stair for an hour.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "kind-leek",
+          "name": "Kind Leek",
+          "floor": 2,
+          "group": "greens",
+          "zones": [
+            "south-pasture"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "uncommon",
+          "rule": {
+            "kind": "lifts-table",
+            "amount": null
+          },
+          "describe": "Short blue leeks grow along the cattle track of South Pasture. A shared bowl softens the company around it.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "home-spice",
+          "name": "Home Spice",
+          "floor": 2,
+          "group": "spice",
+          "zones": [
+            "redstone-gully"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "rare",
+          "rule": {
+            "kind": "eases-homesick",
+            "amount": null
+          },
+          "describe": "Small brown spice pods lodge in the redstone cracks. Their toasted smell gives homesickness a rest.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "long-grass",
+          "name": "Long Grass",
+          "floor": 2,
+          "group": "greens",
+          "zones": [
+            "north-table"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "rare",
+          "rule": {
+            "kind": "keeps-walking",
+            "amount": 240
+          },
+          "describe": "A thick blade of grass follows the North Table switchback. Chewed along the road, it holds off tiredness for four hours.",
+          "lookalike": null
+        },
+        {
+          "card": "fare",
+          "id": "moon-milk-pudding",
+          "name": "Moon Milk Pudding",
+          "floor": 2,
+          "form": "dish",
+          "family": "bake",
+          "station": "kitchen",
+          "savour": "dairy",
+          "features": "moon-milk",
+          "rule": {
+            "kind": "grade-gentler",
+            "amount": null
+          },
+          "describe": "Night-drawn Moon Milk is stirred with flour until the spoon leaves a pale furrow. The milk lifts the making one grade above the cook's hand.",
+          "with": [
+            {
+              "id": "flour",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "kind-leek-stew",
+          "name": "Kind Leek Stew",
+          "floor": 2,
+          "form": "dish",
+          "family": "stew",
+          "station": "kitchen",
+          "savour": "greens",
+          "features": "kind-leek",
+          "rule": {
+            "kind": "lifts-table",
+            "amount": null
+          },
+          "describe": "Blue Kind Leeks are cut across the stalk and simmered with salt. The shared bowls leave the table in good spirits.",
+          "with": [
+            {
+              "id": "salt",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "open-almond-roast",
+          "name": "Open Almond Roast",
+          "floor": 2,
+          "form": "dish",
+          "family": "roast",
+          "station": "kitchen",
+          "savour": "grain",
+          "features": "open-almond",
+          "rule": {
+            "kind": "no-kitchen",
+            "amount": null
+          },
+          "describe": "Open Almond kernels are rolled in butter and turned beside the fire. They feed properly even when eaten cold along the path.",
+          "with": [
+            {
+              "id": "butter",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "wake-leaf-fritters",
+          "name": "Wake Leaf Fritters",
+          "floor": 2,
+          "form": "dish",
+          "family": "fry",
+          "station": "kitchen",
+          "savour": "grain",
+          "features": "wake-leaf",
+          "rule": {
+            "kind": "wakes",
+            "amount": 180
+          },
+          "describe": "Wake Leaf is enclosed in thin flour batter with the smooth edges showing through. Its crisp cakes keep the eyes open for three hours.",
+          "with": [
+            {
+              "id": "flour",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "drowsy-fig-preserve",
+          "name": "Drowsy Fig Preserve",
+          "floor": 2,
+          "form": "dish",
+          "family": "preserve",
+          "station": "kitchen",
+          "savour": "sweet",
+          "features": "drowsy-fig",
+          "rule": {
+            "kind": "sound-sleep",
+            "amount": null
+          },
+          "describe": "Drowsy Figs are split at their closed bases and cooked down with sugar. A little of the thick preserve makes rough sleep sound.",
+          "with": [
+            {
+              "id": "sugar",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "warm-ginger-cup",
+          "name": "Warm Ginger Cup",
+          "floor": 2,
+          "form": "drink",
+          "family": "brew",
+          "station": "kitchen",
+          "savour": null,
+          "features": "warm-ginger",
+          "rule": {
+            "kind": "warms",
+            "amount": 240
+          },
+          "describe": "Redstone Warm Ginger is shaved into sweetened hot water. Its heat lasts four hours in hands and shoulders that have gone cold.",
+          "with": [
+            {
+              "id": "sugar",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "bright-honey-milk",
+          "name": "Bright Honey Milk",
+          "floor": 2,
+          "form": "drink",
+          "family": "brew",
+          "station": "kitchen",
+          "savour": null,
+          "features": "bright-honey",
+          "rule": {
+            "kind": "gives-light",
+            "amount": 60
+          },
+          "describe": "Bright Honey is stirred into a small cup of milk after dusk. The cup casts enough light for an hour on a dark stair.",
+          "with": [
+            {
+              "id": "milk",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "home-spice-tea",
+          "name": "Home Spice Tea",
+          "floor": 2,
+          "form": "drink",
+          "family": "brew",
+          "station": "kitchen",
+          "savour": null,
+          "features": "home-spice",
+          "rule": {
+            "kind": "eases-homesick",
+            "amount": null
+          },
+          "describe": "Brown Home Spice pods are cracked in sweetened water until their toasted smell rises. The cup ends the ache of homesickness.",
+          "with": [
+            {
+              "id": "sugar",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "clear-seed-tea",
+          "name": "Clear Seed Tea",
+          "floor": 2,
+          "form": "remedy",
+          "family": "brew",
+          "station": "kitchen",
+          "savour": null,
+          "features": "clear-seed",
+          "rule": {
+            "kind": "settles-stomach",
+            "amount": null
+          },
+          "describe": "North Table Clear Seeds are bruised with salt before steeping. Their pale broth settles a poisoned stomach.",
+          "with": [
+            {
+              "id": "salt",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "clear-root-tonic",
+          "name": "Clear Root Tonic",
+          "floor": 2,
+          "form": "remedy",
+          "family": "brew",
+          "station": "kitchen",
+          "savour": null,
+          "features": "clear-root",
+          "rule": {
+            "kind": "ends-hangover",
+            "amount": null
+          },
+          "describe": "Clear Root is grated into a sweetened draught with the bitter end left in. It clears a hangover even when no other breakfast stays down.",
+          "with": [
+            {
+              "id": "sugar",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "taste",
+          "creature": "rocky-cow",
+          "loves": {
+            "thing": "clear-seed",
+            "does": "stops-to-eat",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "warm-ginger",
+            "does": "driven-off",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Rocky Cow follows clear seed, but warm ginger makes it keep its distance."
+        },
+        {
+          "card": "taste",
+          "creature": "trembling-ox",
+          "loves": {
+            "thing": "kind-leek",
+            "does": "stops-to-eat",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "clear-root",
+            "does": "driven-off",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Trembling Ox follows kind leek, but clear root makes it keep its distance."
+        },
+        {
+          "card": "taste",
+          "creature": "mesa-goat",
+          "loves": {
+            "thing": "wake-leaf",
+            "does": "leaves-fight",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "warm-ginger",
+            "does": "enraged",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Mesa Goat follows wake leaf, but warm ginger makes it charge the holder."
+        },
+        {
+          "card": "taste",
+          "creature": "windwasp",
+          "loves": {
+            "thing": "bright-honey",
+            "does": "leaves-fight",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "clear-root",
+            "does": "driven-off",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Windwasp follows bright honey, but clear root makes it keep its distance."
+        },
+        {
+          "card": "taste",
+          "creature": "jagged-worm",
+          "loves": {
+            "thing": "open-almond",
+            "does": "stops-to-eat",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "home-spice",
+            "does": "enraged",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Jagged Worm follows open almond, but home spice makes it charge the holder."
+        },
+        {
+          "card": "taste",
+          "creature": "redstone-burrower",
+          "loves": {
+            "thing": "drowsy-fig",
+            "does": "leaves-fight",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "long-grass",
+            "does": "driven-off",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Redstone Burrower follows drowsy fig, but long grass makes it keep its distance."
+        },
+        {
+          "card": "taste",
+          "creature": "storm-hornet",
+          "loves": {
+            "thing": "moon-milk",
+            "does": "leaves-fight",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "home-spice",
+            "does": "enraged",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Storm Hornet follows moon milk, but home spice makes it charge the holder."
+        },
+        {
+          "card": "taste",
+          "creature": "crag-bull",
+          "loves": {
+            "thing": "full-rye",
+            "does": "stops-to-eat",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "wake-leaf",
+            "does": "enraged",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Crag Bull follows full rye, but wake leaf makes it charge the holder."
+        },
+        {
+          "card": "taste",
+          "creature": "lapis-winder",
+          "loves": {
+            "thing": "clear-seed",
+            "does": "leaves-fight",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "bright-honey",
+            "does": "driven-off",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Lapis Winder follows clear seed, but bright honey makes it keep its distance."
+        }
+      ]
+    },
+    {
+      "part": "whimsy-floor-03",
+      "cards": [
+        {
+          "card": "find",
+          "id": "giggle-cap",
+          "name": "Giggle Cap",
+          "floor": 3,
+          "group": "mushroom",
+          "zones": [
+            "rootway"
+          ],
+          "when": {
+            "weather": null,
+            "after": "rain",
+            "hours": null,
+            "run": null
+          },
+          "rarity": "common",
+          "rule": {
+            "kind": "lifts-table",
+            "amount": null
+          },
+          "describe": "A small tan mushroom with a dimple in the middle of its cap, up on the undersides of the Rootway's roots the morning after rain. One in a pot, and the whole table is in good spirits before the bowls are empty.",
+          "lookalike": {
+            "id": "gloom-cap",
+            "name": "Gloom Cap",
+            "harm": "sours-table",
+            "difficulty": 520,
+            "untrained": "The same shape and colour as Giggle Cap, in the same ground.",
+            "trained": "The Gloom Cap's stem is grey where it meets the root and its dimple still holds water at noon; a Giggle Cap's is dry by mid-morning.",
+            "describe": "Gloom Cap grows beside Giggle Cap in Rootway. It is the same to an untrained eye, but leaves its eater worse for trusting it."
+          }
+        },
+        {
+          "card": "find",
+          "id": "peeled-chestnut",
+          "name": "Peeled Chestnut",
+          "floor": 3,
+          "group": "grain",
+          "zones": [
+            "south-mistwood"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "common",
+          "rule": {
+            "kind": "no-kitchen",
+            "amount": null
+          },
+          "describe": "Chestnuts split cleanly out of their shells below South Mistwood beeches. They need no kitchen and are as filling as cooked food.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "lantern-berry",
+          "name": "Lantern Berry",
+          "floor": 3,
+          "group": "fruit",
+          "zones": [
+            "moonroot-grove"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": [
+              20,
+              4
+            ],
+            "run": null
+          },
+          "rarity": "common",
+          "rule": {
+            "kind": "gives-light",
+            "amount": 60
+          },
+          "describe": "A handful of berries hangs beneath Moonroot Grove's low branches after dusk. Their pale light lasts an hour in a dark passage.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "sharp-mint",
+          "name": "Sharp Mint",
+          "floor": 3,
+          "group": "greens",
+          "zones": [
+            "spider-glade"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "common",
+          "rule": {
+            "kind": "sharpens-notice",
+            "amount": 180
+          },
+          "describe": "Silver mint follows the dry edges of Spider Glade. Its clean bite makes small differences in leaves and tracks easier to see.",
+          "lookalike": {
+            "id": "dull-mint",
+            "name": "Dull Mint",
+            "harm": "dulls-notice",
+            "difficulty": 600,
+            "untrained": "The same shape and colour as Sharp Mint, in the same ground.",
+            "trained": "Sharp Mint smells of citrus when a stem is crushed; its double smells of wet soil.",
+            "describe": "Dull Mint grows beside Sharp Mint in Spider Glade. It is the same to an untrained eye, but leaves its eater worse for trusting it."
+          }
+        },
+        {
+          "card": "find",
+          "id": "loose-berry",
+          "name": "Loose Berry",
+          "floor": 3,
+          "group": "fruit",
+          "zones": [
+            "rootway"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "common",
+          "rule": {
+            "kind": "loosens-tongue",
+            "amount": null
+          },
+          "describe": "Red berries grow in pairs on Rootway's exposed roots. Whoever eats one in company lets slip a thing they meant to keep.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "long-root",
+          "name": "Long Root",
+          "floor": 3,
+          "group": "greens",
+          "zones": [
+            "south-mistwood"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "uncommon",
+          "rule": {
+            "kind": "keeps-walking",
+            "amount": 240
+          },
+          "describe": "Thin roots run below the South Mistwood path. Chewing one keeps tiredness off the road for four hours.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "warm-acorn",
+          "name": "Warm Acorn",
+          "floor": 3,
+          "group": "grain",
+          "zones": [
+            "elf-frontier"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "uncommon",
+          "rule": {
+            "kind": "warms",
+            "amount": 240
+          },
+          "describe": "Copper acorns fall into the cold camp rings of Elf Frontier. Their kernels bring warmth back to rain-chilled hands.",
+          "lookalike": {
+            "id": "cold-acorn",
+            "name": "Cold Acorn",
+            "harm": "hangover",
+            "difficulty": 540,
+            "untrained": "The same shape and colour as Warm Acorn, in the same ground.",
+            "trained": "Warm Acorns have a smooth cup rim; the double has a toothed rim.",
+            "describe": "Cold Acorn grows beside Warm Acorn in Elf Frontier. It is the same to an untrained eye, but leaves its eater worse for trusting it."
+          }
+        },
+        {
+          "card": "find",
+          "id": "wake-nut",
+          "name": "Wake Nut",
+          "floor": 3,
+          "group": "grain",
+          "zones": [
+            "moonroot-grove"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "uncommon",
+          "rule": {
+            "kind": "wakes",
+            "amount": 180
+          },
+          "describe": "White nuts lie beneath the silver trunks of Moonroot Grove. Their crisp flesh clears the eyes without coffee.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "quiet-fern",
+          "name": "Quiet Fern",
+          "floor": 3,
+          "group": "greens",
+          "zones": [
+            "rootway"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "uncommon",
+          "rule": {
+            "kind": "steadies-nerve",
+            "amount": null
+          },
+          "describe": "A flat fern grows in the deepest Rootway hollows. Its tender centre settles the nerves after a rough descent.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "clear-moss",
+          "name": "Clear Moss",
+          "floor": 3,
+          "group": "greens",
+          "zones": [
+            "spider-glade"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "uncommon",
+          "rule": {
+            "kind": "settles-stomach",
+            "amount": null
+          },
+          "describe": "Moss forms dry green cushions under the Spider Glade web. A pinch taken with water settles a poisoned stomach.",
+          "lookalike": {
+            "id": "sour-moss",
+            "name": "Sour Moss",
+            "harm": "jitters",
+            "difficulty": 580,
+            "untrained": "The same shape and colour as Clear Moss, in the same ground.",
+            "trained": "Clear Moss crumbles into separate leaves; the double pulls into threads.",
+            "describe": "Sour Moss grows beside Clear Moss in Spider Glade. It is the same to an untrained eye, but leaves its eater worse for trusting it."
+          }
+        },
+        {
+          "card": "find",
+          "id": "heavy-beech-nut",
+          "name": "Heavy Beech Nut",
+          "floor": 3,
+          "group": "grain",
+          "zones": [
+            "south-mistwood"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "rare",
+          "rule": {
+            "kind": "fills-more",
+            "amount": 2
+          },
+          "describe": "Beech nuts with two joined kernels fall beside the South Mistwood stream. A handful fills twice as much and takes twice the room.",
+          "lookalike": null
+        },
+        {
+          "card": "find",
+          "id": "home-rowan",
+          "name": "Home Rowan",
+          "floor": 3,
+          "group": "fruit",
+          "zones": [
+            "elf-frontier"
+          ],
+          "when": {
+            "weather": null,
+            "after": null,
+            "hours": null,
+            "run": null
+          },
+          "rarity": "rare",
+          "rule": {
+            "kind": "eases-homesick",
+            "amount": null
+          },
+          "describe": "Deep red rowan clusters hang over the old Elf Frontier camp. Their sharp sweetness lets thoughts of home settle.",
+          "lookalike": null
+        },
+        {
+          "card": "fare",
+          "id": "giggle-cap-fritters",
+          "name": "Giggle Cap Fritters",
+          "floor": 3,
+          "form": "dish",
+          "family": "fry",
+          "station": "kitchen",
+          "savour": "grain",
+          "features": "giggle-cap",
+          "rule": {
+            "kind": "lifts-table",
+            "amount": null
+          },
+          "describe": "Giggle Caps dipped whole in batter and fried until the dimple fills with crisp. They are made by the plateful because nobody stops at one, and by the second plate nobody remembers what the quarrel was.",
+          "with": [
+            {
+              "id": "flour",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "peeled-chestnut-roast",
+          "name": "Peeled Chestnut Roast",
+          "floor": 3,
+          "form": "dish",
+          "family": "roast",
+          "station": "kitchen",
+          "savour": "grain",
+          "features": "peeled-chestnut",
+          "rule": {
+            "kind": "no-kitchen",
+            "amount": null
+          },
+          "describe": "Peeled Chestnuts are warmed in butter until their clean shells curl away. They remain a proper meal whether eaten from the pan or cold on a walk.",
+          "with": [
+            {
+              "id": "butter",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "heavy-beech-nut-bake",
+          "name": "Heavy Beech Nut Bake",
+          "floor": 3,
+          "form": "dish",
+          "family": "bake",
+          "station": "kitchen",
+          "savour": "grain",
+          "features": "heavy-beech-nut",
+          "rule": {
+            "kind": "fills-more",
+            "amount": 2
+          },
+          "describe": "The joined kernels of Heavy Beech Nuts are folded into a flour loaf. A slice fills for two meals and takes twice the usual room to carry.",
+          "with": [
+            {
+              "id": "flour",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "home-rowan-preserve",
+          "name": "Home Rowan Preserve",
+          "floor": 3,
+          "form": "dish",
+          "family": "preserve",
+          "station": "kitchen",
+          "savour": "sweet",
+          "features": "home-rowan",
+          "rule": {
+            "kind": "eases-homesick",
+            "amount": null
+          },
+          "describe": "Elf Frontier Home Rowan clusters are cooked with sugar until the sharp red fruit softens. A spoon ends homesickness without borrowing a drink's comfort.",
+          "with": [
+            {
+              "id": "sugar",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "quiet-fern-stew",
+          "name": "Quiet Fern Stew",
+          "floor": 3,
+          "form": "dish",
+          "family": "stew",
+          "station": "kitchen",
+          "savour": "greens",
+          "features": "quiet-fern",
+          "rule": {
+            "kind": "steadies-nerve",
+            "amount": null
+          },
+          "describe": "Flat Quiet Fern centres are trimmed into a salted pot. The tender broth settles nerves after a difficult descent.",
+          "with": [
+            {
+              "id": "salt",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "lantern-berry-juice",
+          "name": "Lantern Berry Juice",
+          "floor": 3,
+          "form": "drink",
+          "family": "brew",
+          "station": "kitchen",
+          "savour": null,
+          "features": "lantern-berry",
+          "rule": {
+            "kind": "gives-light",
+            "amount": 60
+          },
+          "describe": "Lantern Berries are pressed after dusk with sugar until the cup shines through its sides. Its pale light lasts an hour in a dark passage.",
+          "with": [
+            {
+              "id": "sugar",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "wake-nut-milk",
+          "name": "Wake Nut Milk",
+          "floor": 3,
+          "form": "drink",
+          "family": "brew",
+          "station": "kitchen",
+          "savour": null,
+          "features": "wake-nut",
+          "rule": {
+            "kind": "wakes",
+            "amount": 180
+          },
+          "describe": "Moonroot Wake Nuts are crushed into milk until white flecks float on top. The cup keeps its drinker alert for three hours without a second-cup tremble.",
+          "with": [
+            {
+              "id": "milk",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "loose-berry-cup",
+          "name": "Loose Berry Cup",
+          "floor": 3,
+          "form": "drink",
+          "family": "brew",
+          "station": "kitchen",
+          "savour": null,
+          "features": "loose-berry",
+          "rule": {
+            "kind": "loosens-tongue",
+            "amount": null
+          },
+          "describe": "Paired Loose Berries are crushed with sugar and poured through a folded cloth. Whoever drinks in company lets one guarded thing slip.",
+          "with": [
+            {
+              "id": "sugar",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "clear-moss-tea",
+          "name": "Clear Moss Tea",
+          "floor": 3,
+          "form": "remedy",
+          "family": "brew",
+          "station": "kitchen",
+          "savour": null,
+          "features": "clear-moss",
+          "rule": {
+            "kind": "settles-stomach",
+            "amount": null
+          },
+          "describe": "Dry Clear Moss cushions are steeped with a pinch of salt. Their green cup settles a poisoned stomach.",
+          "with": [
+            {
+              "id": "salt",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "fare",
+          "id": "sharp-mint-tonic",
+          "name": "Sharp Mint Tonic",
+          "floor": 3,
+          "form": "remedy",
+          "family": "brew",
+          "station": "kitchen",
+          "savour": null,
+          "features": "sharp-mint",
+          "rule": {
+            "kind": "sharpens-notice",
+            "amount": 180
+          },
+          "describe": "Spider Glade Sharp Mint is bruised in sweetened water until its citrus smell rises. The draught sharpens notice for three hours.",
+          "with": [
+            {
+              "id": "sugar",
+              "group": null,
+              "qty": 1
+            }
+          ]
+        },
+        {
+          "card": "taste",
+          "creature": "fog-bat",
+          "loves": {
+            "thing": "lantern-berry",
+            "does": "leaves-fight",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "sharp-mint",
+            "does": "driven-off",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Fog Bat follows lantern berry, but sharp mint makes it keep its distance."
+        },
+        {
+          "card": "taste",
+          "creature": "mist-wolf",
+          "loves": {
+            "thing": "peeled-chestnut",
+            "does": "leaves-fight",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "sharp-mint",
+            "does": "driven-off",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Mist Wolf follows peeled chestnut, but sharp mint makes it keep its distance."
+        },
+        {
+          "card": "taste",
+          "creature": "greyback-wolf",
+          "loves": {
+            "thing": "heavy-beech-nut",
+            "does": "stops-to-eat",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "loose-berry",
+            "does": "enraged",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Greyback Wolf follows heavy beech nut, but loose berry makes it charge the holder."
+        },
+        {
+          "card": "taste",
+          "creature": "walking-sapling",
+          "loves": {
+            "thing": "lantern-berry",
+            "does": "stops-to-eat",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "loose-berry",
+            "does": "enraged",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Walking Sapling follows lantern berry, but loose berry makes it charge the holder."
+        },
+        {
+          "card": "taste",
+          "creature": "glassweb-spider",
+          "loves": {
+            "thing": "giggle-cap",
+            "does": "leaves-fight",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "warm-acorn",
+            "does": "driven-off",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Glassweb Spider follows giggle cap, but warm acorn makes it keep its distance."
+        },
+        {
+          "card": "taste",
+          "creature": "brood-spider",
+          "loves": {
+            "thing": "clear-moss",
+            "does": "stops-to-eat",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "warm-acorn",
+            "does": "enraged",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Brood Spider follows clear moss, but warm acorn makes it charge the holder."
+        },
+        {
+          "card": "taste",
+          "creature": "ironbark-treant",
+          "loves": {
+            "thing": "wake-nut",
+            "does": "leaves-fight",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "home-rowan",
+            "does": "enraged",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Ironbark Treant follows wake nut, but home rowan makes it charge the holder."
+        },
+        {
+          "card": "taste",
+          "creature": "hollow-warden",
+          "loves": {
+            "thing": "quiet-fern",
+            "does": "stops-to-eat",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "peeled-chestnut",
+            "does": "driven-off",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Hollow Warden follows quiet fern, but peeled chestnut makes it keep its distance."
+        },
+        {
+          "card": "taste",
+          "creature": "mist-moth",
+          "loves": {
+            "thing": "home-rowan",
+            "does": "leaves-fight",
+            "line": "{creature} took {thing} and left {p0} standing in the path."
+          },
+          "hates": {
+            "thing": "clear-moss",
+            "does": "driven-off",
+            "line": "{creature} caught the scent of {thing} held by {p0}."
+          },
+          "note": "Mist Moth follows home rowan, but clear moss makes it keep its distance."
+        }
+      ]
+    }
+  ]
+}

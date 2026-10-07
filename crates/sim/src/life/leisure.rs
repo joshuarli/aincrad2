@@ -142,6 +142,9 @@ impl World {
     // ── The day ──────────────────────────────────────────────────────────────
 
     pub(crate) fn day_leisure(&mut self) {
+        let day=self.time.day();
+        if self.weather_day.is_some_and(|previous|previous<day) {self.weather_history[1]=self.weather_history[0];self.weather_history[0]=Some(self.weather);}
+        self.weather_day=Some(day);
         self.weather=self.drawn_weather();
         let content=self.content.clone();
         let rules=&content.leisure;

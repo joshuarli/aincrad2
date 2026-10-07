@@ -383,15 +383,16 @@ impl World {
                 Bed::Rough|Bed::Bunk|Bed::Room=>{let def=bed.lodging().and_then(|bed|self.content.household.bed(bed));(match bed {Bed::Rough=>0,Bed::Bunk=>1,_=>2},def.map_or(0,|def|i32::from(def.comfort)),def.and_then(|def|def.leaves))},
             };
             let need=self.comfort_need(member);
-            let poor_sleep=self.time.day()<person.nerve.course.poor_sleep_until||self.blocked_rest_minutes(member,minutes)>0;
+            let sound=self.sound_sleep(member);
+            let poor_sleep=!sound&&(self.time.day()<person.nerve.course.poor_sleep_until||self.blocked_rest_minutes(member,minutes)>0);
             let home=&mut self.players[member.index()].home;
             home.slept=Some(night);
             home.nights[place]=home.nights[place].saturating_add(1);
             home.away=if bed==Bed::Home||home.dwelling.is_none() {0} else {home.away.saturating_add(1)};
             self.tuning_slept(member,matches!(bed,Bed::Bunk|Bed::Room|Bed::Home));
-            let left=if poor_sleep {badly} else {leaves.or(if comfort>=need {well} else if comfort+short<=need {badly} else {None})};
+            let left=if sound {well} else if poor_sleep {badly} else {leaves.or(if comfort>=need {well} else if comfort+short<=need {badly} else {None})};
             if let Some(condition)=left {self.apply_condition(member,condition,1);}
-            if bed==Bed::Rough {self.strain(member,StressCauseName::SleptRough);} else if !poor_sleep {self.ease_nerve_from(member,u16::try_from(i64::from(comfort.max(0))*i64::from(self.content.nerve.comfort_eases)).expect("comfort ease fits"),self.cause_named("home"));}
+            if bed==Bed::Rough&&!sound {self.strain(member,StressCauseName::SleptRough);} else if !poor_sleep {self.ease_nerve_from(member,u16::try_from(i64::from(comfort.max(0))*i64::from(self.content.nerve.comfort_eases)).expect("comfort ease fits"),self.cause_named("home"));}
         }
     }
 

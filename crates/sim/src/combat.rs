@@ -111,6 +111,7 @@ impl World {
             let roll=rng.range(self,DrawKind::EncounterKind,id,0,weight);let mut cumulative=0;
             let group=groups.iter().find(|group|{cumulative+=u32::from(group.weight);roll<cumulative}).expect("weighted group");
             self.locations[location.index()].pool-=1;
+            if self.countryside_encounter(&members,location,group.monster) {continue;}
             let share=self.danger_share(&members,group.monster,group.count);
                     let fight=FightId(self.fight_count);
             let decision=self.players[id.index()].mind.intention.receipt();
@@ -515,6 +516,7 @@ impl World {
         self.players[id.index()].life=Life::Dead {at:self.time,event};self.death_romance(id);self.tuning_nerve_state(id);
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         self.tuning_current_episode_ended(id,EpisodeEnd::Death);
+        self.cancel_picnic_on_death(id);
         self.players[id.index()].activity=None;self.tuning_activity_state(id);
         self.players[id.index()].wake_gen=self.players[id.index()].wake_gen.checked_add(1).expect("wake generation fits");
         let (survivors,heirs)=(self.living_members(members),self.living_members(heirs));

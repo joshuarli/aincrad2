@@ -94,7 +94,10 @@ impl Content {
         if self.items.get(item.index()).is_some_and(|def| def.kind == ItemKind::Consumable) && places.remedy > 0 { u16::from(places.remedy) } else { places.stack }
     }
     /// The places `qty` of an item take; none where the pack says nothing of places.
-    pub fn item_places(&self, item: ItemKindId, qty: u32) -> u32 { match u32::from(self.per_place(item)) { 0 => 0, per => qty.div_ceil(per) } }
+    pub fn item_places(&self, item: ItemKindId, qty: u32) -> u32 {
+        if let Some(rule)=self.small_rule(item).filter(|rule|rule.kind==crate::SmallRuleKind::FillsMore) {return qty.checked_mul(u32::from(rule.amount)).expect("food places fit");}
+        match u32::from(self.per_place(item)) {0=>0,per=>qty.div_ceil(per)}
+    }
 }
 
 #[cfg(test)]

@@ -1,0 +1,31 @@
+pack "world"
+
+condition "sound-sleep" {
+    title "Sleep comes easily"
+    describe "A sleepy pear has made the next rest deep even on boards or bare ground."
+    lasts-minutes 1440
+    modifier stat="rest-rate" kind="scale" amount=100
+}
+condition "lantern-light" {
+    title "Lantern berry light"
+    describe "A handful of lantern berries gives enough pale light to read a dark passage."
+    lasts-minutes 60
+}
+condition "keen-notice" {
+    title "Keen eye"
+    describe "Sharp mint makes the small differences between leaves, tracks and quiet sights easier to see."
+    lasts-minutes 180
+    modifier stat="notice" kind="flat" amount=100
+}
+condition "dulled-notice" {
+    title "Dulled eye"
+    describe "Dull mint makes a day's quiet sights easy to walk past."
+    lasts-minutes 1440
+    modifier stat="notice" kind="flat" amount=-100
+}
+condition "long-stride" {
+    title "Easy stride"
+    describe "Long root keeps tiredness away during the next stretch of the road."
+    lasts-minutes 240
+    modifier stat="fatigue-rate" kind="scale" amount=-200
+}

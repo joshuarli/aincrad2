@@ -40,10 +40,11 @@ pub struct Larder {
     pub hooked_on_drink:bool, pub hooked_on_cups:bool,
     pub tally:Tally,
     pub lots:Vec<super::lots::LotHeld>,
+    pub countryside:super::countryside::Countryside,
 }
 impl Larder {
     pub(crate) fn backing(&self)->u64 {
-        let Larder {pantry,angling,last_meals:_,drunk_today:_,ate_today:_,had_fine_meal:_,tasted_home:_,been_drunk:_,hooked_on_drink:_,hooked_on_cups:_,tally:_,lots}=self;
+        let Larder {pantry,angling,last_meals:_,drunk_today:_,ate_today:_,had_fine_meal:_,tasted_home:_,been_drunk:_,hooked_on_drink:_,hooked_on_cups:_,tally:_,lots,countryside:_}=self;
         crate::memory::vec_backing(pantry)+angling.backing()+crate::memory::vec_backing(lots)
     }
 }
@@ -184,6 +185,7 @@ impl World {
             }
             _=>return Err(Failure::InvalidParams),
         }
+        self.consume_named_food(id,kind,grade);
         self.tallies.note(crate::instrumentation::Stage::ItemsUsed,None,Ok(()));
         self.note_lots_used(id,&had);
         self.tuning_consumed(id,kind,grade,&had,tuning_before);
@@ -306,6 +308,18 @@ impl World {
             }
             self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::SecretSlipped {speaker:receipt_actors.next().expect("receipt requires speaker"),listeners:receipt_actors.by_ref().collect(),secret_kind:kind};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location);
         }
+    }
+    /// A loose berry releases one kept belief to actual company. It does not make
+    /// the speaker drunk or create an unseen listener.
+    pub(crate) fn slip_named_food_secret(&mut self,speaker:PlayerId) {
+        let location=self.players[speaker.index()].body.location;
+        let listeners:Vec<_>=self.group_members(speaker).into_iter().filter(|listener|*listener!=speaker&&self.players[listener.index()].is_alive()&&self.players[listener.index()].body.location==location).collect();
+        if listeners.is_empty() {return;}
+        let player=&self.players[speaker.index()];
+        let Some(slipped)=player.beliefs.iter().find(|fact|withheld(&self.content,&player.policy.share,fact)).cloned() else {return;};
+        let kind=slipped.key.kind;
+        for &listener in &listeners {self.tell_fact(speaker,listener,slipped.clone());}
+        self.record(Receipt::SecretSlipped {speaker,listeners:listeners.into_iter().take(MAX_SLIP_WITNESSES).collect(),secret_kind:kind},location);
     }
     /// `id` has just agreed to what `message` proposed. Agreed drunk, it is a promise
     /// made drunk, and it binds like any other. A friendship is no promise; and where a

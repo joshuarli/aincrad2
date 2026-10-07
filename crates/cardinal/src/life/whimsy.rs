@@ -1,12 +1,38 @@
 //! Strict readers for discoveries and ways of life.
 use super::*;
 const MOMENT:&[Field]=&[req("title",T),req("describe",T),req("location",T),req("occasion",T),req("flavour",T),req("condition",T),opt("weather",T),req("hours",&[Is::Whole,Is::Whole]),req("days",&[Is::Whole,Is::Whole]),req("notice",W),opt("song",F),opt("temperament",T).with(&[("at",Is::Whole,true)]),opt("keepsake",T)];
-const WHIMSY:&[Field]=&[req("notice",W),req("chance",W),req("echo-chance",W),req("cooldown-minutes",W),req("first-grade",W),req("echo-grade",W),req("keepsake-comfort",W)];
+const WHIMSY:&[Field]=&[req("notice",W),req("chance",W),req("echo-chance",W),req("cooldown-minutes",W),req("first-grade",W),req("picnic-grade",W),req("echo-grade",W),req("keepsake-comfort",W)];
+const RULE:Field=req("rule",T).with(&[("amount",Is::Whole,false),("condition",Is::Text,false)]);
+const FIND:&[Field]=&[req("location",T),opt("weather",T),opt("after",T),req("hours",&[Is::Whole,Is::Whole]),RULE,opt("look-alike",T).with(&[("difficulty",Is::Whole,true),("chance",Is::Whole,true),("harm",Is::Text,true),("trained",Is::Text,true),("cooked-as",Is::Text,true)])];
+const FARE_RULE:&[Field]=&[RULE];
+const CREATURE_TASTE:&[Field]=&[req("loves",T).with(&[("does",Is::Text,true)]),req("hates",T).with(&[("does",Is::Text,true)]),req("note",T)];
+const GIFT_RULE:&[Field]=&[many("welcome",TW),many("slight",TW)];
 const WAY:&[Field]=&[req("trait",T),req("first",W),req("step",W),req("fade-days",W)];
-pub(super) fn owns(category:&str)->bool {matches!(category,"moment"|"whimsy"|"way-of-life")}
-pub(super) fn shape(category:&str)->Option<&'static [Field]> {match category {"moment"=>Some(MOMENT),"whimsy"=>Some(WHIMSY),"way-of-life"=>Some(WAY),_=>None}}
+pub(super) fn owns(category:&str)->bool {matches!(category,"moment"|"whimsy"|"way-of-life"|"find"|"fare-rule"|"creature-taste"|"gift-rule")}
+pub(super) fn shape(category:&str)->Option<&'static [Field]> {match category {"find"=>Some(FIND),"fare-rule"=>Some(FARE_RULE),"creature-taste"=>Some(CREATURE_TASTE),"gift-rule"=>Some(GIFT_RULE),"moment"=>Some(MOMENT),"whimsy"=>Some(WHIMSY),"way-of-life"=>Some(WAY),_=>None}}
 pub(super) fn compile(d:&Decl<'_>,name:&str,pack:&mut Content)->Result<()> {
     match d.source.category() {
+        "find"|"fare-rule"=>{
+            let item=ItemKindId(d.id("item",name)?);
+            let node=d.one("rule").expect(CHECKED);
+            let kind=d.listed("small rule",value(node,0),SmallRuleKind::parse)?;
+            let amount=d.prop::<u16>(node,"amount")?.unwrap_or(0);
+            let condition=node.prop("condition").map(|found|found.as_string().expect(CHECKED).to_owned()).map(|name|d.condition(&name)).transpose()?;
+            pack.countryside.rules.push(ItemRuleDef {item,kind,amount,condition});
+            if d.source.category()=="find" {
+                let node=d.one("hours").expect(CHECKED);let hours=(d.at(node,0)?,d.at(node,1)?);
+                let lookalike=d.one("look-alike").map(|node|Ok::<_,Error>(LookAlikeDef {item:ItemKindId(d.id("item",value(node,0))?),difficulty:d.need(node,"difficulty")?,chance:d.need(node,"chance")?,harm:{let name=node.prop("harm").expect(CHECKED).as_string().expect(CHECKED);if name=="nothing" {None}else{Some(d.condition(name)?)}},cooked_as:d.item(node.prop("cooked-as").expect(CHECKED).as_string().expect(CHECKED))?,trained:node.prop("trained").expect(CHECKED).as_string().expect(CHECKED).into()})).transpose()?;
+                pack.countryside.finds.push(FindDef {item,location:d.location("location")?,weather:d.opt_text("weather").map(|name|d.listed("weather",&name,Weather::parse)).transpose()?,after:d.opt_text("after").map(|name|d.listed("after weather",&name,AfterWeather::parse)).transpose()?,hours,lookalike});
+            }
+        },
+        "creature-taste"=>{
+            let love=d.one("loves").expect(CHECKED);let hate=d.one("hates").expect(CHECKED);
+            pack.countryside.tastes.push(CreatureTasteDef {monster:MonsterId(d.id("monster",name)?),loves:ItemKindId(d.id("item",value(love,0))?),loved_response:d.listed("creature response",love.prop("does").expect(CHECKED).as_string().expect(CHECKED),CreatureResponse::parse)?,hates:ItemKindId(d.id("item",value(hate,0))?),hated_response:d.listed("creature response",hate.prop("does").expect(CHECKED).as_string().expect(CHECKED),CreatureResponse::parse)?,note:d.text("note")});
+        },
+        "gift-rule"=>{
+            let read=|field:&str|d.all(field).map(|node|Ok::<_,Error>((TraitId(d.id("trait",value(node,0))?),d.at(node,1)?))).collect::<Result<Vec<_>>>();
+            pack.countryside.gifts.push(GiftRule {item:ItemKindId(d.id("item",name)?),welcomes:read("welcome")?,slights:read("slight")?});
+        },
         "moment"=>{
             let hours=d.one("hours").expect(CHECKED);let days=d.one("days").expect(CHECKED);
             let hours=(d.at(hours,0)?,d.at(hours,1)?);let days=(d.at(days,0)?,d.at(days,1)?);
@@ -18,9 +44,9 @@ pub(super) fn compile(d:&Decl<'_>,name:&str,pack:&mut Content)->Result<()> {
         },
         "whimsy"=>{
             if name!="rules"||pack.whimsy!=WhimsyDef::default() {return Err(d.source.error("one whimsy block named rules"));}
-            pack.whimsy=WhimsyDef {notice:d.whole("notice")?,chance:d.whole("chance")?,echo_chance:d.whole("echo-chance")?,cooldown_minutes:d.whole("cooldown-minutes")?,first_grade:d.whole("first-grade")?,echo_grade:d.whole("echo-grade")?,keepsake_comfort:d.whole("keepsake-comfort")?};
+            pack.whimsy=WhimsyDef {notice:d.whole("notice")?,chance:d.whole("chance")?,echo_chance:d.whole("echo-chance")?,cooldown_minutes:d.whole("cooldown-minutes")?,first_grade:d.whole("first-grade")?,picnic_grade:d.whole("picnic-grade")?,echo_grade:d.whole("echo-grade")?,keepsake_comfort:d.whole("keepsake-comfort")?};
             let w=&pack.whimsy;
-            if w.notice>1000||w.chance>1000||w.echo_chance>1000||w.cooldown_minutes==0||!(1..=5).contains(&w.first_grade)||!(1..=5).contains(&w.echo_grade)||w.echo_grade>=w.first_grade||w.echo_chance>w.chance {return Err(d.source.error("invalid whimsy odds, duration or grade"));}
+            if w.notice>1000||w.chance>1000||w.echo_chance>1000||w.cooldown_minutes==0||!(1..=5).contains(&w.picnic_grade)||w.picnic_grade<=w.first_grade||!(1..=5).contains(&w.first_grade)||!(1..=5).contains(&w.echo_grade)||w.echo_grade>=w.first_grade||w.echo_chance>w.chance {return Err(d.source.error("invalid whimsy odds, duration or grade"));}
         },
         "way-of-life"=>{
             let way=d.listed("way of life",name,Way::parse)?;
@@ -32,6 +58,7 @@ pub(super) fn compile(d:&Decl<'_>,name:&str,pack:&mut Content)->Result<()> {
     }Ok(())
 }
 pub(super) fn validate(pack:&Content)->Result<()> {
+    pack.validate_countryside().map_err(Error::new)?;
     for moment in &pack.moments {
         let condition=&pack.conditions[moment.condition.index()];
         if condition.slot!=Some(a2_content::stats::ConditionSlot::Mood)||!condition.graded||condition.name!=format!("inspired-{}",moment.flavour.name()) {return Err(Error::new(format!("moment {} needs a graded mood condition",moment.name)));}

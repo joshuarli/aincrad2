@@ -8,8 +8,8 @@ const LIFE:&str=include_str!("sample.kdl");
 
 /// The files of the shipped tree that hold a floor's life and the larder every floor
 /// shares. The pastimes are not among them: the shipped traits name them.
-const SHIPPED_LIFE:[&str;15]=["apothecary/recipes.kdl","larder/staples.kdl","larder/dishes.kdl","larder/drinks.kdl","rules/world/furnishings.kdl","rules/world/parts.kdl","rules/world/library.kdl","rules/world/calendar.kdl",
-    "floors/1/waters.kdl","floors/1/larder.kdl","floors/1/workshop.kdl","floors/1/library.kdl","floors/1/dwellings.kdl","floors/1/lodgings.kdl","floors/1/town.kdl"];
+const SHIPPED_LIFE:[&str;16]=["apothecary/recipes.kdl","larder/staples.kdl","larder/dishes.kdl","larder/drinks.kdl","rules/world/furnishings.kdl","rules/world/parts.kdl","rules/world/library.kdl","rules/world/calendar.kdl",
+    "floors/1/waters.kdl","floors/1/larder.kdl","floors/1/whimsy-larder.kdl","floors/1/workshop.kdl","floors/1/library.kdl","floors/1/dwellings.kdl","floors/1/lodgings.kdl","floors/1/town.kdl"];
 
 /// The shipped tree with the sample in place of its own life: a town, a floor and a
 /// draught have one entry each, so the sample's cannot stand beside the shipped ones.

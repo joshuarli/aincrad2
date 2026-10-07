@@ -1,0 +1,689 @@
+pack "world"
+
+item "Big Apple" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Big Apple" {
+    group "fruit"
+    from how="forage" id="West Field"
+}
+
+find "Big Apple" {
+    location "West Field"
+    hours 0 23
+    rule "fills-more" amount=2
+}
+
+item "Grumble Radish" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Grumble Radish" {
+    group "greens"
+    from how="forage" id="East Hills"
+}
+
+item "Bitter Radish" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bitter Radish" {
+    group "greens"
+    from how="forage" id="East Hills"
+}
+
+find "Grumble Radish" {
+    location "East Hills"
+    hours 0 23
+    rule "ends-hangover"
+    look-alike "Bitter Radish" cooked-as="Bitter Radish Fritters" difficulty=450 chance=350 harm="food-poisoned" trained="A Grumble Radish has a pale ring where the leaves meet the root; its double has none."
+}
+
+item "Sleepy Pear" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sleepy Pear" {
+    group "fruit"
+    from how="forage" id="Horunka Forest"
+}
+
+find "Sleepy Pear" {
+    location "Horunka Forest"
+    hours 0 23
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+item "Thunder Plum" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Thunder Plum" {
+    group "fruit"
+    from how="forage" id="East Hills"
+}
+
+find "Thunder Plum" {
+    location "East Hills"
+    hours 5 10
+    rule "steadies-nerve" condition="steadied"
+    after "storm"
+}
+
+item "Home Honey" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Home Honey" {
+    group "sweet"
+    from how="forage" id="Hidden Hollow"
+}
+
+find "Home Honey" {
+    location "Hidden Hollow"
+    hours 0 23
+    rule "eases-homesick"
+    weather "clear"
+}
+
+item "Dry Cap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Dry Cap" {
+    group "mushroom"
+    from how="forage" id="Horunka Forest"
+}
+
+item "Wet Cap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Wet Cap" {
+    group "mushroom"
+    from how="forage" id="Horunka Forest"
+}
+
+find "Dry Cap" {
+    location "Horunka Forest"
+    hours 0 23
+    rule "settles-stomach"
+    look-alike "Wet Cap" cooked-as="Wet Cap Fritters" difficulty=380 chance=350 harm="nothing" trained="A Dry Cap sheds drops from its ridges; the double keeps a slick surface."
+}
+
+item "Clear Cress" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Clear Cress" {
+    group "greens"
+    from how="forage" id="West Field"
+}
+
+item "Cloud Cress" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cloud Cress" {
+    group "greens"
+    from how="forage" id="West Field"
+}
+
+find "Clear Cress" {
+    location "West Field"
+    hours 0 23
+    rule "sharpens-notice" amount=180 condition="keen-notice"
+    look-alike "Cloud Cress" cooked-as="Cloud Cress Fritters" difficulty=460 chance=350 harm="dulled-notice" trained="Clear Cress has silver veins on both sides; its double has them only above."
+}
+
+item "Warm Nut" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Warm Nut" {
+    group "grain"
+    from how="forage" id="Horunka Forest"
+}
+
+find "Warm Nut" {
+    location "Horunka Forest"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+item "Quick Leaf" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Quick Leaf" {
+    group "greens"
+    from how="forage" id="East Hills"
+}
+
+item "Restless Leaf" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Restless Leaf" {
+    group "greens"
+    from how="forage" id="East Hills"
+}
+
+find "Quick Leaf" {
+    location "East Hills"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+    look-alike "Restless Leaf" cooked-as="Restless Leaf Fritters" difficulty=560 chance=350 harm="sleepless" trained="Quick Leaf folds lengthwise at dusk; its double remains spread."
+}
+
+item "Quiet Seed" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Quiet Seed" {
+    group "grain"
+    from how="forage" id="Hidden Hollow"
+}
+
+find "Quiet Seed" {
+    location "Hidden Hollow"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+}
+
+item "Open Berry" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Open Berry" {
+    group "fruit"
+    from how="forage" id="West Field"
+}
+
+find "Open Berry" {
+    location "West Field"
+    hours 0 23
+    rule "loosens-tongue"
+}
+
+item "Sweet Clover" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sweet Clover" {
+    group "greens"
+    from how="forage" id="West Field"
+}
+
+find "Sweet Clover" {
+    location "West Field"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+item "Big Apple Bake" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Big Apple Bake" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Big Apple Bake" {
+    rule "fills-more" amount=2
+}
+
+recipe "big-apple-bake" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Big Apple Bake" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Big Apple" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Sleepy Pear Preserve" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sleepy Pear Preserve" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Sleepy Pear Preserve" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "sleepy-pear-preserve" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sleepy Pear Preserve" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sleepy Pear" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Sweet Clover Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sweet Clover Stew" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Sweet Clover Stew" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "sweet-clover-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sweet Clover Stew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sweet Clover" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Warm Nut Roast" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Warm Nut Roast" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Warm Nut Roast" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "warm-nut-roast" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Warm Nut Roast" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Warm Nut" 1
+    ingredient "Butter" 1
+    servings 2
+}
+
+item "Clear Cress Fritters" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Clear Cress Fritters" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Clear Cress Fritters" {
+    rule "sharpens-notice" amount=180 condition="keen-notice"
+}
+
+recipe "clear-cress-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Clear Cress Fritters" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Clear Cress" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Thunder Plum Juice" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Thunder Plum Juice" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Thunder Plum Juice" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "thunder-plum-juice" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Thunder Plum Juice" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Thunder Plum" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Home Honey Cup" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Home Honey Cup" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Home Honey Cup" {
+    rule "eases-homesick"
+}
+
+recipe "home-honey-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Home Honey Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Home Honey" 1
+    ingredient "Milk" 1
+    servings 2
+}
+
+item "Quick Leaf Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Quick Leaf Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Quick Leaf Tea" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "quick-leaf-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Quick Leaf Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Quick Leaf" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Grumble Radish Tonic" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Grumble Radish Tonic" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Grumble Radish Tonic" {
+    rule "ends-hangover"
+}
+
+recipe "grumble-radish-tonic" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Grumble Radish Tonic" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Grumble Radish" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Dry Cap Preserve" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Dry Cap Preserve" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Dry Cap Preserve" {
+    rule "settles-stomach"
+}
+
+recipe "dry-cap-preserve" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dry Cap Preserve" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dry Cap" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+creature-taste "Frenzy Boar" {
+    loves "Big Apple" does="leaves-fight"
+    hates "Grumble Radish" does="driven-off"
+    note "Frenzy Boar follows big apple, but grumble radish makes it keep its distance."
+}
+
+creature-taste "Dire Wolf" {
+    loves "Sleepy Pear" does="stops-to-eat"
+    hates "Grumble Radish" does="driven-off"
+    note "Dire Wolf follows sleepy pear, but grumble radish makes it keep its distance."
+}
+
+creature-taste "Hill Wolf" {
+    loves "Quiet Seed" does="leaves-fight"
+    hates "Quick Leaf" does="enraged"
+    note "Hill Wolf follows quiet seed, but quick leaf makes it charge the holder."
+}
+
+creature-taste "Little Nepent" {
+    loves "Home Honey" does="stops-to-eat"
+    hates "Clear Cress" does="driven-off"
+    note "Little Nepent follows home honey, but clear cress makes it keep its distance."
+}
+
+creature-taste "Flowering Nepent" {
+    loves "Sweet Clover" does="stops-to-eat"
+    hates "Warm Nut" does="enraged"
+    note "Flowering Nepent follows sweet clover, but warm nut makes it charge the holder."
+}
+
+creature-taste "Thornback Wasp" {
+    loves "Home Honey" does="leaves-fight"
+    hates "Grumble Radish" does="enraged"
+    note "Thornback Wasp follows home honey, but grumble radish makes it charge the holder."
+}
+
+creature-taste "Warren Burrower" {
+    loves "Dry Cap" does="leaves-fight"
+    hates "Open Berry" does="driven-off"
+    note "Warren Burrower follows dry cap, but open berry makes it keep its distance."
+}
+
+gift-rule "Grumble Radish" {
+    slight "curiosity" 0
+}
+
+item "Bitter Radish Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Bitter Radish Fritters" {
+    savour "grain"
+}
+
+recipe "bitter-radish-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bitter Radish Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Bitter Radish" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Wet Cap Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Wet Cap Fritters" {
+    savour "grain"
+}
+
+recipe "wet-cap-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wet Cap Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Wet Cap" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Cloud Cress Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Cloud Cress Fritters" {
+    savour "grain"
+}
+
+recipe "cloud-cress-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cloud Cress Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Cloud Cress" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Restless Leaf Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Restless Leaf Fritters" {
+    savour "grain"
+}
+
+recipe "restless-leaf-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Restless Leaf Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Restless Leaf" 1
+    ingredient "Flour" 1
+    servings 2
+}

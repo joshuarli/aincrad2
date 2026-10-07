@@ -581,7 +581,7 @@ impl World {
         let rate=u16::try_from(mul_div(i64::from(place.encounters_per_hour),i64::from(rules.forage_encounters),1000)).expect("a share of a rate fits");
         let encounter=self.encounters(id,location,minutes,rate,episode);
         let members=self.group_members(id);
-        let grows=Self::forageable(&content,location);
+        let grows=self.countryside_forageable(location);
         let tiring=content.runtime.verb(VerbName::Forage).map_or(0,|verb|content.verbs[verb.index()].fatigue_per_hour);
         let step=i64::from(content.angling.grade_step.max(1));
         let mut found=0u16;
@@ -597,10 +597,11 @@ impl World {
                     let whole=mul_div(finds,1,1000)+i64::from(rng.range(self,DrawKind::ForageYield,member,0,1000)<u32::try_from(finds.rem_euclid(1000)).expect("a remainder fits"));
                     for _ in 0..whole {
                         let kind=grows[rng.range(self,DrawKind::ForageKind,member,0,u32::try_from(grows.len()).expect("kinds fit")) as usize];
+                        let kind=self.identify_find(member,kind,u16::try_from(reach).expect("foraging reach fits"),&mut rng);
                         // As good as the eye that picked it: plain from anyone, better with practice.
                         let grade=u8::try_from((i64::from(a2_content::making::PLAIN)+mul_div(reach,1,step*2)-i64::from(rng.range(self,DrawKind::ForageGrade,member,0,2))).clamp(1,5)).expect("a grade fits");
                         match self.gain_graded(member,kind,grade,1, Some(crate::ledger::Source::Found)) {
-                            Ok(())=>{self.note_first(member,a2_model::whimsy::First::Plant(kind));found+=1;let tally=&mut self.players[member.index()].medicine.tally;tally.foraged=tally.foraged.saturating_add(1);}
+                            Ok(())=>{self.gathered_named_find(member,kind);self.note_first(member,a2_model::whimsy::First::Plant(kind));found+=1;let tally=&mut self.players[member.index()].medicine.tally;tally.foraged=tally.foraged.saturating_add(1);}
                             Err(_)=>{self.ledger.item_source(kind,crate::ledger::Source::Found,1);self.ledger.item_loss(kind,crate::ledger::Loss::Discarded,1);self.left_behind(member,location,kind);break;}
                         }
                     }

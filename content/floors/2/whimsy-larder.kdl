@@ -1,0 +1,695 @@
+pack "world"
+
+item "Moon Milk" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Moon Milk" {
+    group "dairy"
+    from how="forage" id="South Pasture"
+}
+
+find "Moon Milk" {
+    location "South Pasture"
+    hours 20 4
+    rule "grade-gentler"
+}
+
+item "Warm Ginger" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Warm Ginger" {
+    group "spice"
+    from how="forage" id="Redstone Gully"
+}
+
+find "Warm Ginger" {
+    location "Redstone Gully"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+item "Wake Leaf" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Wake Leaf" {
+    group "greens"
+    from how="forage" id="Windcut Shelf"
+}
+
+item "Twitch Leaf" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Twitch Leaf" {
+    group "greens"
+    from how="forage" id="Windcut Shelf"
+}
+
+find "Wake Leaf" {
+    location "Windcut Shelf"
+    hours 5 10
+    rule "wakes" amount=180 condition="alert"
+    look-alike "Twitch Leaf" cooked-as="Twitch Leaf Fritters" difficulty=500 chance=350 harm="jittery" trained="A Wake Leaf has smooth edges; the double has tiny teeth."
+}
+
+item "Clear Seed" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Clear Seed" {
+    group "grain"
+    from how="forage" id="North Table"
+}
+
+find "Clear Seed" {
+    location "North Table"
+    hours 0 23
+    rule "settles-stomach"
+}
+
+item "Full Rye" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Full Rye" {
+    group "grain"
+    from how="forage" id="North Table"
+}
+
+item "Hollow Rye" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Hollow Rye" {
+    group "grain"
+    from how="forage" id="North Table"
+}
+
+find "Full Rye" {
+    location "North Table"
+    hours 0 23
+    rule "fills-more" amount=2
+    look-alike "Hollow Rye" cooked-as="Hollow Rye Fritters" difficulty=430 chance=350 harm="hungover" trained="Full Rye grains sink in water; its hollow double floats."
+}
+
+item "Open Almond" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Open Almond" {
+    group "grain"
+    from how="forage" id="Redstone Gully"
+}
+
+find "Open Almond" {
+    location "Redstone Gully"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+item "Drowsy Fig" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Drowsy Fig" {
+    group "fruit"
+    from how="forage" id="South Pasture"
+}
+
+item "Wakeful Fig" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Wakeful Fig" {
+    group "fruit"
+    from how="forage" id="South Pasture"
+}
+
+find "Drowsy Fig" {
+    location "South Pasture"
+    hours 0 23
+    rule "sound-sleep" condition="sound-sleep"
+    look-alike "Wakeful Fig" cooked-as="Wakeful Fig Fritters" difficulty=470 chance=350 harm="sleepless" trained="Drowsy Figs have a closed eye at the base; the double has a pinhole."
+}
+
+item "Clear Root" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Clear Root" {
+    group "greens"
+    from how="forage" id="Windcut Shelf"
+}
+
+item "False Root" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "False Root" {
+    group "greens"
+    from how="forage" id="Windcut Shelf"
+}
+
+find "Clear Root" {
+    location "Windcut Shelf"
+    hours 0 23
+    rule "ends-hangover"
+    look-alike "False Root" cooked-as="False Root Fritters" difficulty=510 chance=350 harm="food-poisoned" trained="Clear Root snaps with a dry crack; its double bends with milky sap."
+}
+
+item "Bright Honey" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bright Honey" {
+    group "sweet"
+    from how="forage" id="South Pasture"
+}
+
+find "Bright Honey" {
+    location "South Pasture"
+    hours 0 23
+    rule "gives-light" amount=60 condition="lantern-light"
+}
+
+item "Kind Leek" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Kind Leek" {
+    group "greens"
+    from how="forage" id="South Pasture"
+}
+
+find "Kind Leek" {
+    location "South Pasture"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+item "Home Spice" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Home Spice" {
+    group "spice"
+    from how="forage" id="Redstone Gully"
+}
+
+find "Home Spice" {
+    location "Redstone Gully"
+    hours 0 23
+    rule "eases-homesick"
+}
+
+item "Long Grass" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Long Grass" {
+    group "greens"
+    from how="forage" id="North Table"
+}
+
+find "Long Grass" {
+    location "North Table"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+item "Moon Milk Pudding" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Moon Milk Pudding" {
+    savour "dairy"
+    price 18
+}
+
+fare-rule "Moon Milk Pudding" {
+    rule "grade-gentler"
+}
+
+recipe "moon-milk-pudding" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Moon Milk Pudding" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Moon Milk" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Kind Leek Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Kind Leek Stew" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Kind Leek Stew" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "kind-leek-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Kind Leek Stew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Kind Leek" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Open Almond Roast" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Open Almond Roast" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Open Almond Roast" {
+    rule "no-kitchen"
+}
+
+recipe "open-almond-roast" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Open Almond Roast" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Open Almond" 1
+    ingredient "Butter" 1
+    servings 2
+}
+
+item "Wake Leaf Fritters" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Wake Leaf Fritters" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Wake Leaf Fritters" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "wake-leaf-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wake Leaf Fritters" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wake Leaf" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Drowsy Fig Preserve" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Drowsy Fig Preserve" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Drowsy Fig Preserve" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "drowsy-fig-preserve" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Drowsy Fig Preserve" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Drowsy Fig" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Warm Ginger Cup" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Warm Ginger Cup" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Warm Ginger Cup" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "warm-ginger-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Warm Ginger Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Warm Ginger" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Bright Honey Milk" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Bright Honey Milk" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Bright Honey Milk" {
+    rule "gives-light" amount=60 condition="lantern-light"
+}
+
+recipe "bright-honey-milk" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bright Honey Milk" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bright Honey" 1
+    ingredient "Milk" 1
+    servings 2
+}
+
+item "Home Spice Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Home Spice Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Home Spice Tea" {
+    rule "eases-homesick"
+}
+
+recipe "home-spice-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Home Spice Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Home Spice" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Clear Seed Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Clear Seed Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Clear Seed Tea" {
+    rule "settles-stomach"
+}
+
+recipe "clear-seed-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Clear Seed Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Clear Seed" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Clear Root Tonic" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Clear Root Tonic" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Clear Root Tonic" {
+    rule "ends-hangover"
+}
+
+recipe "clear-root-tonic" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Clear Root Tonic" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Clear Root" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+creature-taste "Rocky Cow" {
+    loves "Clear Seed" does="stops-to-eat"
+    hates "Warm Ginger" does="driven-off"
+    note "Rocky Cow follows clear seed, but warm ginger makes it keep its distance."
+}
+
+creature-taste "Trembling Ox" {
+    loves "Kind Leek" does="stops-to-eat"
+    hates "Clear Root" does="driven-off"
+    note "Trembling Ox follows kind leek, but clear root makes it keep its distance."
+}
+
+creature-taste "Mesa Goat" {
+    loves "Wake Leaf" does="leaves-fight"
+    hates "Warm Ginger" does="enraged"
+    note "Mesa Goat follows wake leaf, but warm ginger makes it charge the holder."
+}
+
+creature-taste "Windwasp" {
+    loves "Bright Honey" does="leaves-fight"
+    hates "Clear Root" does="driven-off"
+    note "Windwasp follows bright honey, but clear root makes it keep its distance."
+}
+
+creature-taste "Jagged Worm" {
+    loves "Open Almond" does="stops-to-eat"
+    hates "Home Spice" does="enraged"
+    note "Jagged Worm follows open almond, but home spice makes it charge the holder."
+}
+
+creature-taste "Redstone Burrower" {
+    loves "Drowsy Fig" does="leaves-fight"
+    hates "Long Grass" does="driven-off"
+    note "Redstone Burrower follows drowsy fig, but long grass makes it keep its distance."
+}
+
+creature-taste "Storm Hornet" {
+    loves "Moon Milk" does="leaves-fight"
+    hates "Home Spice" does="enraged"
+    note "Storm Hornet follows moon milk, but home spice makes it charge the holder."
+}
+
+creature-taste "Crag Bull" {
+    loves "Full Rye" does="stops-to-eat"
+    hates "Wake Leaf" does="enraged"
+    note "Crag Bull follows full rye, but wake leaf makes it charge the holder."
+}
+
+creature-taste "Lapis Winder" {
+    loves "Clear Seed" does="leaves-fight"
+    hates "Bright Honey" does="driven-off"
+    note "Lapis Winder follows clear seed, but bright honey makes it keep its distance."
+}
+
+item "Twitch Leaf Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Twitch Leaf Fritters" {
+    savour "grain"
+}
+
+recipe "twitch-leaf-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Twitch Leaf Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Twitch Leaf" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Hollow Rye Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Hollow Rye Fritters" {
+    savour "grain"
+}
+
+recipe "hollow-rye-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hollow Rye Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Hollow Rye" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Wakeful Fig Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Wakeful Fig Fritters" {
+    savour "grain"
+}
+
+recipe "wakeful-fig-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wakeful Fig Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Wakeful Fig" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "False Root Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "False Root Fritters" {
+    savour "grain"
+}
+
+recipe "false-root-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "False Root Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "False Root" 1
+    ingredient "Flour" 1
+    servings 2
+}

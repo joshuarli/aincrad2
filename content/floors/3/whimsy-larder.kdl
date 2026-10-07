@@ -1,0 +1,700 @@
+pack "world"
+
+item "Giggle Cap" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Giggle Cap" {
+    group "mushroom"
+    from how="forage" id="Rootway"
+}
+
+item "Gloom Cap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Gloom Cap" {
+    group "mushroom"
+    from how="forage" id="Rootway"
+}
+
+find "Giggle Cap" {
+    location "Rootway"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+    after "rain"
+    look-alike "Gloom Cap" cooked-as="Gloom Cap Fritters" difficulty=520 chance=350 harm="worn-down" trained="The Gloom Cap's stem is grey where it meets the root and its dimple still holds water at noon; a Giggle Cap's is dry by mid-morning."
+}
+
+item "Peeled Chestnut" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Peeled Chestnut" {
+    group "grain"
+    from how="forage" id="South Mistwood"
+}
+
+find "Peeled Chestnut" {
+    location "South Mistwood"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+item "Lantern Berry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Lantern Berry" {
+    group "fruit"
+    from how="forage" id="Moonroot Grove"
+}
+
+find "Lantern Berry" {
+    location "Moonroot Grove"
+    hours 20 4
+    rule "gives-light" amount=60 condition="lantern-light"
+}
+
+item "Sharp Mint" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sharp Mint" {
+    group "greens"
+    from how="forage" id="Spider Glade"
+}
+
+item "Dull Mint" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Dull Mint" {
+    group "greens"
+    from how="forage" id="Spider Glade"
+}
+
+find "Sharp Mint" {
+    location "Spider Glade"
+    hours 0 23
+    rule "sharpens-notice" amount=180 condition="keen-notice"
+    look-alike "Dull Mint" cooked-as="Dull Mint Fritters" difficulty=600 chance=350 harm="dulled-notice" trained="Sharp Mint smells of citrus when a stem is crushed; its double smells of wet soil."
+}
+
+item "Loose Berry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Loose Berry" {
+    group "fruit"
+    from how="forage" id="Rootway"
+}
+
+find "Loose Berry" {
+    location "Rootway"
+    hours 0 23
+    rule "loosens-tongue"
+}
+
+item "Long Root" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Long Root" {
+    group "greens"
+    from how="forage" id="South Mistwood"
+}
+
+find "Long Root" {
+    location "South Mistwood"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+item "Warm Acorn" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Warm Acorn" {
+    group "grain"
+    from how="forage" id="Elf Frontier"
+}
+
+item "Cold Acorn" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cold Acorn" {
+    group "grain"
+    from how="forage" id="Elf Frontier"
+}
+
+find "Warm Acorn" {
+    location "Elf Frontier"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+    look-alike "Cold Acorn" cooked-as="Cold Acorn Fritters" difficulty=540 chance=350 harm="hungover" trained="Warm Acorns have a smooth cup rim; the double has a toothed rim."
+}
+
+item "Wake Nut" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Wake Nut" {
+    group "grain"
+    from how="forage" id="Moonroot Grove"
+}
+
+find "Wake Nut" {
+    location "Moonroot Grove"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+item "Quiet Fern" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Quiet Fern" {
+    group "greens"
+    from how="forage" id="Rootway"
+}
+
+find "Quiet Fern" {
+    location "Rootway"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+}
+
+item "Clear Moss" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Clear Moss" {
+    group "greens"
+    from how="forage" id="Spider Glade"
+}
+
+item "Sour Moss" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sour Moss" {
+    group "greens"
+    from how="forage" id="Spider Glade"
+}
+
+find "Clear Moss" {
+    location "Spider Glade"
+    hours 0 23
+    rule "settles-stomach"
+    look-alike "Sour Moss" cooked-as="Sour Moss Fritters" difficulty=580 chance=350 harm="jittery" trained="Clear Moss crumbles into separate leaves; the double pulls into threads."
+}
+
+item "Heavy Beech Nut" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Heavy Beech Nut" {
+    group "grain"
+    from how="forage" id="South Mistwood"
+}
+
+find "Heavy Beech Nut" {
+    location "South Mistwood"
+    hours 0 23
+    rule "fills-more" amount=2
+}
+
+item "Home Rowan" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Home Rowan" {
+    group "fruit"
+    from how="forage" id="Elf Frontier"
+}
+
+find "Home Rowan" {
+    location "Elf Frontier"
+    hours 0 23
+    rule "eases-homesick"
+}
+
+item "Giggle Cap Fritters" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Giggle Cap Fritters" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Giggle Cap Fritters" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "giggle-cap-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Giggle Cap Fritters" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Giggle Cap" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Peeled Chestnut Roast" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Peeled Chestnut Roast" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Peeled Chestnut Roast" {
+    rule "no-kitchen"
+}
+
+recipe "peeled-chestnut-roast" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Peeled Chestnut Roast" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Peeled Chestnut" 1
+    ingredient "Butter" 1
+    servings 2
+}
+
+item "Heavy Beech Nut Bake" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Heavy Beech Nut Bake" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Heavy Beech Nut Bake" {
+    rule "fills-more" amount=2
+}
+
+recipe "heavy-beech-nut-bake" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Heavy Beech Nut Bake" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Heavy Beech Nut" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Home Rowan Preserve" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Home Rowan Preserve" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Home Rowan Preserve" {
+    rule "eases-homesick"
+}
+
+recipe "home-rowan-preserve" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Home Rowan Preserve" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Home Rowan" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Quiet Fern Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Quiet Fern Stew" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Quiet Fern Stew" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "quiet-fern-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Quiet Fern Stew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Quiet Fern" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Lantern Berry Juice" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Lantern Berry Juice" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Lantern Berry Juice" {
+    rule "gives-light" amount=60 condition="lantern-light"
+}
+
+recipe "lantern-berry-juice" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Lantern Berry Juice" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Lantern Berry" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Wake Nut Milk" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Wake Nut Milk" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Wake Nut Milk" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "wake-nut-milk" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wake Nut Milk" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wake Nut" 1
+    ingredient "Milk" 1
+    servings 2
+}
+
+item "Loose Berry Cup" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Loose Berry Cup" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Loose Berry Cup" {
+    rule "loosens-tongue"
+}
+
+recipe "loose-berry-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Loose Berry Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Loose Berry" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Clear Moss Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Clear Moss Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Clear Moss Tea" {
+    rule "settles-stomach"
+}
+
+recipe "clear-moss-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Clear Moss Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Clear Moss" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Sharp Mint Tonic" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Sharp Mint Tonic" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Sharp Mint Tonic" {
+    rule "sharpens-notice" amount=180 condition="keen-notice"
+}
+
+recipe "sharp-mint-tonic" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sharp Mint Tonic" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sharp Mint" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+creature-taste "Fog Bat" {
+    loves "Lantern Berry" does="leaves-fight"
+    hates "Sharp Mint" does="driven-off"
+    note "Fog Bat follows lantern berry, but sharp mint makes it keep its distance."
+}
+
+creature-taste "Mist Wolf" {
+    loves "Peeled Chestnut" does="leaves-fight"
+    hates "Sharp Mint" does="driven-off"
+    note "Mist Wolf follows peeled chestnut, but sharp mint makes it keep its distance."
+}
+
+creature-taste "Greyback Wolf" {
+    loves "Heavy Beech Nut" does="stops-to-eat"
+    hates "Loose Berry" does="enraged"
+    note "Greyback Wolf follows heavy beech nut, but loose berry makes it charge the holder."
+}
+
+creature-taste "Walking Sapling" {
+    loves "Lantern Berry" does="stops-to-eat"
+    hates "Loose Berry" does="enraged"
+    note "Walking Sapling follows lantern berry, but loose berry makes it charge the holder."
+}
+
+creature-taste "Glassweb Spider" {
+    loves "Giggle Cap" does="leaves-fight"
+    hates "Warm Acorn" does="driven-off"
+    note "Glassweb Spider follows giggle cap, but warm acorn makes it keep its distance."
+}
+
+creature-taste "Brood Spider" {
+    loves "Clear Moss" does="stops-to-eat"
+    hates "Warm Acorn" does="enraged"
+    note "Brood Spider follows clear moss, but warm acorn makes it charge the holder."
+}
+
+creature-taste "Ironbark Treant" {
+    loves "Wake Nut" does="leaves-fight"
+    hates "Home Rowan" does="enraged"
+    note "Ironbark Treant follows wake nut, but home rowan makes it charge the holder."
+}
+
+creature-taste "Hollow Warden" {
+    loves "Quiet Fern" does="stops-to-eat"
+    hates "Peeled Chestnut" does="driven-off"
+    note "Hollow Warden follows quiet fern, but peeled chestnut makes it keep its distance."
+}
+
+creature-taste "Mist Moth" {
+    loves "Home Rowan" does="leaves-fight"
+    hates "Clear Moss" does="driven-off"
+    note "Mist Moth follows home rowan, but clear moss makes it keep its distance."
+}
+
+gift-rule "Peeled Chestnut" {
+    welcome "curiosity" 0
+}
+
+item "Gloom Cap Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Gloom Cap Fritters" {
+    savour "grain"
+}
+
+recipe "gloom-cap-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Gloom Cap Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Gloom Cap" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Dull Mint Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Dull Mint Fritters" {
+    savour "grain"
+}
+
+recipe "dull-mint-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dull Mint Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Dull Mint" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Cold Acorn Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Cold Acorn Fritters" {
+    savour "grain"
+}
+
+recipe "cold-acorn-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cold Acorn Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Cold Acorn" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Sour Moss Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Sour Moss Fritters" {
+    savour "grain"
+}
+
+recipe "sour-moss-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sour Moss Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Sour Moss" 1
+    ingredient "Flour" 1
+    servings 2
+}
