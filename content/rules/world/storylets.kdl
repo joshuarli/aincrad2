@@ -191,7 +191,7 @@ storylet "frontliner-organizes-raid" {
     require "safe-town"
     verb "announce-raid"
     offer "announce-raid"
-    window-minutes 2880
+    window-minutes 720
     quantity 0
     price-multiplier 1000
     weight 500
