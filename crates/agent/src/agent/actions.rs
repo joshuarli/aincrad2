@@ -155,6 +155,34 @@ pub(super) fn next_action(view: &Deliberation, content: &Content, acts: &mut Vec
     None
 }
 
+// A recovery episode still leaves room for the prepared instant prefix. Its
+// timing, qualifications and resources are rechecked; the future timed step
+// remains in the intention for the ordinary review to advance after its receipt.
+fn prepared_recovery_acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>,recovery:&Action) {
+    if !view.me.alive || acts.len()>=MAX_ACTS_PER_TURN || !view.failures.is_empty() {return;}
+    let Some(intention)=view.mind.intention.as_ref() else {return;};
+    if !assumptions_valid(view,intention) || social_step_failed(view,intention) {return;}
+    let mut prepared=Vec::new();
+    let _=next_action(view,content,&mut prepared);
+    for act in prepared {
+        if acts.len()>=MAX_ACTS_PER_TURN {break;}
+        if let Act::AnnounceRaid {boss,at,window}=&act {
+            let Some(place)=content.locations.get(at.index()) else {break;};
+            let Some(target)=content.bosses.get(boss.index()) else {break;};
+            if !place.safe || content.runtime.floor_of(*at)!=content.runtime.floor_of(target.location)
+                || window.start<=now(view) || window.end<window.start {break;}
+        }
+        if !routine_purchase_available(view,content,&act,acts) || !offer_respects_resources(view,content,&act,acts) {break;}
+        let charges=acts.iter().chain(std::iter::once(&act)).map(|act|life::cost(view,act)).sum::<u64>();
+        let collateral=acts.iter().chain(std::iter::once(&act)).flat_map(outgoing_goods)
+            .filter_map(|good|if let Good::Col {amount}=good {Some(u64::from(*amount))} else {None}).sum::<u64>();
+        let mut funded=acts.clone();funded.push(act.clone());
+        let fee=life::action_cost(view,content,recovery,&funded);
+        if charges+collateral+fee>u64::from(uncommitted_col(view)) {break;}
+        acts.push(act);
+    }
+}
+
 /// What an authored verb of fixed length takes.
 pub(super) fn verb_minutes(content: &Content, name: VerbName) -> u32 {
     u32::from(content.runtime.verb(name).map(|id| &content.verbs[id.index()]).unwrap_or_else(|| panic!("{} verb exists",name.name())).min_minutes)
@@ -795,6 +823,9 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
 // used first-hop route are covered. Uninstrumented inputs, losing targets and
 // future boss phases cannot become causes just because their facts are held.
 pub(super) fn finish_decision(view: &Deliberation, content: &Content, mut acts: Vec<Act>, action: Action, capture: bool, planned: bool) -> (Turn, Vec<DecisionBeliefUse>) {
+    if !planned && matches!(action,Action::Rest {..}|Action::RestToHeal {..}|Action::Treat {..}) {
+        prepared_recovery_acts(view,content,&mut acts,&action);
+    }
     // Whoever is about to leave a safe place packs for where they are going.
     super::life::pack(view, content, &action, &mut acts);
     let mut turn = finish_turn(view, content, acts, action);
@@ -967,6 +998,67 @@ mod tests {
     use crate::agent::fixtures::{review,review_with_cause,decide,subjective,pack,view,zone_belief,infirmary,hurt,tempering,forge,recipe};
     use a2_base::fixed::Curve;
     use a2_content::*;
+
+    fn recovering_raid_caller() -> (Content, Observation) {
+        let (mut content,mut actor)=crate::agent::fixtures::raid_planning_fixture();
+        content.tuning.raid_notice_minutes=120;
+        actor.beliefs.retain(|belief|belief.fact.kind.0<3);
+        content.verbs.push(VerbDef {id:VerbId(4),name:"rest-to-heal".into(),kind:VerbKind::Action,resolver:"rest-to-heal".into(),describe:String::new(),min_minutes:240,max_minutes:360,fatigue_per_hour:0,learns:vec![],chronicles:vec![]});
+        actor.mind=review(&actor,&content);
+        actor.me.injuries=vec![hurt(1,Some("sprain"),false,true)];
+        (content,actor)
+    }
+
+    #[test]
+    fn recovery_executes_the_legal_prepared_raid_call_without_taking_its_timed_step() {
+        let (content,actor)=recovering_raid_caller();
+        let before=actor.mind.intention.clone();
+        let turn=decide(&actor,&content);
+        assert_eq!(turn.action,Action::RestToHeal {hours:6});
+        assert!(turn.acts.iter().any(|act|matches!(act,Act::AnnounceRaid {boss:BossId(0),at:LocationId(0),..})));
+        assert_eq!(actor.mind.intention,before,"collecting instant acts does not advance or replace the plan");
+    }
+
+    #[test]
+    fn recovery_does_not_execute_a_prepared_call_after_qualification_or_place_is_lost() {
+        for refusal in 0..6 {
+            let (content,mut actor)=recovering_raid_caller();
+            match refusal {
+                0=>actor.me.level=7,
+                1=>actor.here.routes.retain(|route|route.to!=LocationId(2)),
+                2=>if let BoundStep::Act(Act::AnnounceRaid {at,..})=&mut actor.mind.intention.as_mut().unwrap().steps[0] {*at=LocationId(1);},
+                3=>actor.me.nerve.level=4,
+                4=>if let BoundStep::Act(Act::AnnounceRaid {window,..})=&mut actor.mind.intention.as_mut().unwrap().steps[0] {window.start=SimTime::ZERO;},
+                5=>actor.mind.intention.as_mut().unwrap().assumptions=[AssumptionStatus {fact:FactRef {kind:FactKindId(1),a:1,b:0},value:99,confidence_min:Permille::ONE}].into(),
+                _=>unreachable!(),
+            }
+            let turn=decide(&actor,&content);
+            assert_eq!(turn.action,Action::RestToHeal {hours:6});
+            assert!(!turn.acts.iter().any(|act|matches!(act,Act::AnnounceRaid {..})),"stale prepared call {refusal} must still pass its current gates");
+        }
+    }
+
+    #[test]
+    fn recovery_instant_purchases_share_the_reserved_inn_fee_and_act_limit() {
+        let (mut content,mut actor)=recovering_raid_caller();
+        content.items.push(ItemKindDef {id:ItemKindId(0),name:"page".into(),kind:ItemKind::Page,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:50,sell_price:0,weapon_type:None});
+        actor.here.vendors=vec![VendorStatus {vendor:VendorId(0),stock:vec![VendorStock {kind:ItemKindId(0),buy_price:50,sell_price:0}],buyback:vec![],services:vec![]}];
+        actor.here.inn.as_mut().unwrap().fee=40;
+        actor.me.col=100;
+        let buy=Act::Buy {vendor:VendorId(0),item:ItemKindId(0),qty:1};
+        let future=Action::Travel {to:LocationId(1)};
+        actor.mind.intention.as_mut().unwrap().steps=[BoundStep::Act(buy.clone()),BoundStep::Act(buy.clone()),BoundStep::Action(future)].into();
+        let turn=decide(&actor,&content);
+        assert_eq!(turn.action,Action::RestToHeal {hours:6});
+        assert_eq!(turn.acts.iter().filter(|act|**act==buy).count(),1,"the second purchase cannot spend the selected bed fee");
+        let mut prepared=content.clone();
+        let seen=subjective(&actor,&mut prepared);
+        let viewed=Deliberation::new(&seen,&prepared);
+        let full=vec![Act::SetPolicy {policy:actor.me.policy.clone()};MAX_ACTS_PER_TURN];
+        let (turn,_)=finish_decision(&viewed,&prepared,full,Action::RestToHeal {hours:6},false,false);
+        assert_eq!(turn.acts.len(),MAX_ACTS_PER_TURN);
+        assert!(!turn.acts.contains(&buy));
+    }
 
     #[test]
     fn dungeon_scout_followers_value_shared_travel_and_exploration() {

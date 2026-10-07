@@ -78,9 +78,8 @@ tuning {
     // Social opportunity trait threshold in permille; raid meeting grace in minutes.
     offer-trait-threshold 600
     raid-grace-minutes 60
-    // How far ahead a raid is called, in minutes: long enough for word to go round the
-    // taverns and for those who hear it to finish what they are doing and get there.
-    raid-notice-minutes 2880
+    // A nearby raid gives two hours for local word and arrivals before its meeting.
+    raid-notice-minutes 120
     // Confidence multiplier per information hop in permille; daily relationship decay weights in points.
     hop-decay 900
     // Contradictory evidence reduces confidence by losing evidence divided by this positive divisor.

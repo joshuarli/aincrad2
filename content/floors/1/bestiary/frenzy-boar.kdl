@@ -49,7 +49,7 @@ battle {
     }
 
     equipment "boar-tusks" slot="tusks" natural=#true {
-        weapon family="tusk" power=6 channel="blunt" hands=0
+        weapon family="tusk" power=4 channel="blunt" hands=0
         modifier stat="accuracy" kind="flat" amount=-42
     }
 

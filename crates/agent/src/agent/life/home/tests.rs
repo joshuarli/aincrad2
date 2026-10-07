@@ -439,7 +439,7 @@ fn economy_entering_a_home_replaces_the_reserved_inn_fee() {
     let offers=vec![(crate::instrumentation::Stage::LifeChoice,Candidate {score:1000,acts:Vec::new(),action:Some(Action::Rest {hours:6})}),
         (crate::instrumentation::Stage::HousingChoice,Candidate {score:60,acts:vec![Act::Rent {dwelling:DORMITORY}],action:None})];
     let (acts,action)=crate::agent::life::choose_counted(offers,8,35,true,|act|crate::agent::life::cost(&view,act),
-        |action,acts|crate::agent::life::action_cost(&view,&content,action,acts),|_,_|true,None);
+        |action,acts|crate::agent::life::action_cost(&view,&content,action,acts),|_,_|0,|_,_|true,None);
     assert!(matches!(action,Some(Action::Rest {..})));
     assert!(acts.contains(&Act::Rent {dwelling:DORMITORY}),"thirty col enters the home and leaves five; the ten-col inn fee no longer applies");
 }

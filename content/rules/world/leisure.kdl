@@ -22,9 +22,9 @@ leisure "rules" {
     strain "alone" 6
 
     strain "sickness" 5
-    strain "dungeon" 2
-    strain "dark" 4
-    strain "trap" 12
+    strain "dungeon" 1
+    strain "dark" 2
+    strain "trap" 4
     strain "drink-return" 10
     strain "fight" 0
     strain "rout" 8

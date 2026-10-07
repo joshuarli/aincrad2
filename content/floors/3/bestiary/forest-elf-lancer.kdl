@@ -47,7 +47,7 @@ battle {
     }
 
     equipment "forest-elf-lancer-spear" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="spear" power=6 channel="pierce" penetration=280 hands=1 block=6
+        weapon family="spear" power=4 channel="pierce" penetration=280 hands=1 block=6
         modifier stat="accuracy" kind="flat" amount=-48
         grants "forest-elf-lancer-oath-thrust"
         grants "forest-elf-lancer-brace-turn"

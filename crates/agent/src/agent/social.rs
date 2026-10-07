@@ -205,7 +205,7 @@ pub(super) fn completed_empty_hunt(view: &AgentView<'_>) -> bool {
         hours>0 && outcome.minutes>=u32::from(hours)*MINUTES_PER_HOUR
             && outcome.encounters_won==0 && outcome.xp==0 && outcome.col<=0 && outcome.loot.is_empty()
             && outcome.damage_taken==0 && outcome.remedies_used==0 && outcome.learned.is_empty()
-            && !outcome.events.iter().any(|event|matches!(event.as_str(),"encounter"|"encounter-avoided"|"flight"|"retreated"|"boss-attempt"|"boss-retreat"))
+            && !outcome.events.iter().any(|event|matches!(event.as_str(),"slipped-past"|"flight"|"retreated"|"boss-attempt"|"boss-retreat"))
     })
 }
 
@@ -406,6 +406,23 @@ mod tests {
     use super::*;
     use crate::agent::fixtures::{runtime_step,review,review_with_cause,decide,trace,goal_reasons,reply_reasons,subjective,pack,view,zone_belief,raid_planning_fixture,tempering,forge};
     use a2_content::*;
+
+    #[test]
+    fn avoiding_an_encounter_is_not_an_empty_training_attempt() {
+        let mut content=pack();content.tuning.xp_danger=vec![(-3,0),(-2,50),(0,200)];
+        content.methods[0].steps[0].selector=Some("best-training-zone".into());
+        content.methods[0].steps[1].until=Some("level-at-least".into());
+        let mut actor=view();actor.me.location=LocationId(1);actor.here.location=actor.me.location;
+        actor.mind=review(&actor,&content);
+        let started=actor.mind.intention.as_ref().unwrap().started;
+        actor.time.minute_of_day+=60;
+        actor.last_outcome=Some(ActionOutcome {action:Action::Hunt {hours:1},minutes:60,encounters_won:0,damage_taken:0,remedies_used:0,col:0,xp:0,loot:vec![],learned:vec![],events:vec!["slipped-past".into()]});
+        assert!(!completed_empty_hunt(&subjective(&actor,&mut content)));
+        actor.mind=review(&actor,&content);
+        assert!(actor.mind.unproductive_training.is_empty());
+        assert_eq!(actor.mind.intention.as_ref().unwrap().started,started);
+        assert!(matches!(decide(&actor,&content).action,Action::Hunt {..}));
+    }
 
     #[test]
     fn dungeon_invitation_values_the_recipients_own_blocked_goal() {

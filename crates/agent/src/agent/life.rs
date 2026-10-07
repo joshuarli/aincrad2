@@ -189,7 +189,7 @@ pub(in crate::agent) fn ease_urge(view: &AgentView<'_>, content: &Content, free:
 }
 
 /// What an act would take from the purse at the prices seen where the person stands.
-fn cost(view: &AgentView<'_>, act: &Act) -> u64 {
+pub(super) fn cost(view: &AgentView<'_>, act: &Act) -> u64 {
     match act {
         Act::Buy { vendor, item, qty } => {
             let shelf = view.here.vendors.iter().find(|quote| quote.vendor == *vendor).and_then(|quote| quote.stock.iter().find(|stock| stock.kind == *item)).map(|stock| stock.buy_price);
@@ -212,9 +212,22 @@ pub(in crate::agent) fn discretionary_col(view:&AgentView<'_>,content:&Content,a
     u32::try_from(u64::from(means(view,content).spare()).saturating_sub(acts.iter().map(|act|cost(view,act)).sum())).expect("remaining discretionary col fits")
 }
 
+/// Book and material investments keep the configured bed and board reserve, including
+/// cash pledged by this turn. Later ordinary fees cannot consume that reserve.
+fn investment_keep<'a>(view:&AgentView<'_>,content:&Content,acts:impl Iterator<Item=&'a Act>)->u64 {
+    let (mut invests,mut collateral)=(false,0u64);
+    for act in acts {
+        let pledged=super::actions::outgoing_goods(act).into_iter().filter_map(|good|match good {a2_protocol::Good::Col {amount}=>Some(u64::from(*amount)),_=>None}).sum::<u64>();
+        invests|=matches!(act,Act::BuyStock {..})||matches!(act,Act::Buy {item,..} if content.items[item.index()].kind==ItemKind::Book)
+            ||matches!(act,Act::Propose {proposal:Proposal::Exchange {..},..} if pledged>0);
+        collateral=collateral.checked_add(pledged).expect("turn collateral fits");
+    }
+    if invests {u64::from(means(view,content).keep).checked_add(collateral).expect("living reserve and collateral fit")} else {0}
+}
+
 /// Fees for timed life choices are reserved together with their instant purchases.
 /// Entering a home before resting makes that rest free; a prepaid bed quote also costs zero.
-fn action_cost(view:&Deliberation,content:&Content,action:&Action,acts:&[Act])->u64 {
+pub(super) fn action_cost(view:&Deliberation,content:&Content,action:&Action,acts:&[Act])->u64 {
     match action {
         Action::Relax {pastime,..}=>u64::from(view.here.life.leisure.pastimes.iter().find(|offer|offer.pastime==*pastime).expect("selected pastime requires its observed offer").fee),
         Action::Rest {..}|Action::RestToHeal {..}=>{
@@ -288,8 +301,8 @@ pub(super) fn purchases_fit<'a>(view: &AgentView<'_>, content: &Content, acts: i
 /// and with `timed`, the most pressing thing that takes time, whose action is returned.
 /// Between equals the one offered first comes first.
 #[cfg(test)]
-fn choose(offered:Vec<Candidate>,room:usize,purse:u64,timed:bool,price:impl Fn(&Act)->u64)->(Vec<Act>,Option<Action>) {choose_counted(offered.into_iter().map(|candidate|(crate::instrumentation::Stage::LifeChoice,candidate)).collect(),room,purse,timed,price,|_,_|0,|_,_|true,None)}
-fn choose_counted(mut offered:Vec<(crate::instrumentation::Stage,Candidate)>,room:usize,mut purse:u64,timed:bool,price:impl Fn(&Act)->u64,action_price:impl Fn(&Action,&[Act])->u64,available:impl Fn(&[Act],&[Act])->bool,diagnostics:Option<&crate::instrumentation::DecisionTallies>)->(Vec<Act>,Option<Action>) {
+fn choose(offered:Vec<Candidate>,room:usize,purse:u64,timed:bool,price:impl Fn(&Act)->u64)->(Vec<Act>,Option<Action>) {choose_counted(offered.into_iter().map(|candidate|(crate::instrumentation::Stage::LifeChoice,candidate)).collect(),room,purse,timed,price,|_,_|0,|_,_|0,|_,_|true,None)}
+fn choose_counted(mut offered:Vec<(crate::instrumentation::Stage,Candidate)>,room:usize,mut purse:u64,timed:bool,price:impl Fn(&Act)->u64,action_price:impl Fn(&Action,&[Act])->u64,required_keep:impl Fn(&[Act],&Candidate)->u64,available:impl Fn(&[Act],&[Act])->bool,diagnostics:Option<&crate::instrumentation::DecisionTallies>)->(Vec<Act>,Option<Action>) {
     use crate::instrumentation::Reason as R;
     offered.sort_by_key(|(_,candidate)|std::cmp::Reverse(candidate.score));
     let (mut acts,mut action,mut reserved_fee)=(Vec::new(),None,0u64);
@@ -302,7 +315,7 @@ fn choose_counted(mut offered:Vec<(crate::instrumentation::Stage,Candidate)>,roo
         let asked=candidate.acts.iter().map(&price).sum::<u64>()+next_fee;
         // Later entry into a home can replace an already reserved inn fee with zero.
         let available_col=purse.checked_add(reserved_fee).expect("reserved fees remain in the purse");
-        if asked>available_col {note(stage,Err(R::InsufficientCol));continue;}
+        if asked.checked_add(required_keep(&acts,&candidate)).expect("purchase and required reserve fit")>available_col {note(stage,Err(R::InsufficientCol));continue;}
         if !available(&acts,&candidate.acts) {note(stage,Err(R::NoRoom));continue;}
         note(stage,Ok(()));purse=available_col-asked;reserved_fee=next_fee;acts.extend(candidate.acts);action=action.or(candidate.action);
     }
@@ -335,6 +348,7 @@ fn upkeep_with_reservation(view:&Deliberation,content:&Content,acts:&mut Vec<Act
     let purse = u64::from(uncommitted_col(view)).saturating_sub(acts.iter().map(|act| cost(view, act)).sum()).saturating_sub(reserved);
     let (added, action) = choose_counted(offered, MAX_ACTS_PER_TURN.saturating_sub(acts.len()), purse, timed, |act| cost(view, act),
         |action,chosen|action_cost(view,content,action,&acts.iter().chain(chosen).cloned().collect::<Vec<_>>()),
+        |chosen,candidate|investment_keep(view,content,acts.iter().chain(chosen).chain(&candidate.acts)),
         |chosen,candidate| purchases_fit(view,content,acts.iter().chain(chosen).chain(candidate)),view.diagnostics);
     acts.extend(added);
     action
@@ -505,7 +519,7 @@ mod tests {
         let travel = Action::Travel { to: LocationId(1) };
         let offered = vec![(crate::instrumentation::Stage::TreatmentChoice, Candidate { score: 26, acts: vec![Act::Buy { vendor: VendorId(0), item: ItemKindId(2), qty: 1 }], action: None }),
             (crate::instrumentation::Stage::LifeChoice, Candidate { score: 20, acts: Vec::new(), action: Some(travel.clone()) })];
-        let (acts, action) = choose_counted(offered, 8, 10_000, true, |act| cost(&view, act), |_,_|0,
+        let (acts, action) = choose_counted(offered, 8, 10_000, true, |act| cost(&view, act), |_,_|0, |_,_|0,
             |chosen, candidate| purchases_fit(&view, &scene.content, chosen.iter().chain(candidate)), None);
         assert!(acts.is_empty());
         assert_eq!(action, Some(travel));

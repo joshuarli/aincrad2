@@ -48,7 +48,7 @@ battle {
     }
 
     equipment "ironbark-treant-limb" slot="jaws" natural=#true {
-        weapon family="slam" power=7 channel="blunt" penetration=200 hands=0
+        weapon family="slam" power=5 channel="blunt" penetration=200 hands=0
         modifier stat="accuracy" kind="flat" amount=-52
         grants "ironbark-treant-root-stride"
         grants "ironbark-treant-bough-crush"

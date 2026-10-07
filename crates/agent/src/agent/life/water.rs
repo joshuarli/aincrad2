@@ -249,9 +249,16 @@ fn bait_for_an_angler(view: &Deliberation, content: &Content) -> Option<Act> {
 
 /// Whether what the person means to do is work that brings something in: a hunt, a line,
 /// a search, something made or mended.
-fn plan_earns(view: &Deliberation) -> bool {
-    view.mind.intention.as_ref().is_some_and(|intention| intention.steps.iter().skip(usize::from(intention.step)).any(|step| matches!(step,
-        BoundStep::Action(action) | BoundStep::Repeat { action, .. } if matches!(action, Action::Hunt { .. } | Action::Fish { .. } | Action::Explore | Action::FightBoss | Action::Make { .. } | Action::Repair { .. } | Action::WriteGuide { .. } | Action::CopyGuide { .. }))))
+fn plan_earns(view: &Deliberation, content: &Content) -> bool {
+    view.mind.intention.as_ref().is_some_and(|intention| intention.steps.iter().skip(usize::from(intention.step)).any(|step| match step {
+        BoundStep::Action(action) | BoundStep::Repeat { action, .. } => matches!(action, Action::Hunt { .. } | Action::Fish { .. } | Action::Explore | Action::FightBoss | Action::Make { .. } | Action::Repair { .. } | Action::WriteGuide { .. } | Action::CopyGuide { .. }),
+        // Deferred work still describes what the route is for; binding it later does not make the plan idle.
+        BoundStep::Pending {method,step,..}=>match content.methods[method.index()].steps[usize::from(*step)].operator {
+            a2_content::StepOperator::Verb(verb)=>matches!(content.runtime.verb_name(verb),Some(VerbName::Hunt|VerbName::Fish|VerbName::Explore|VerbName::FightBoss|VerbName::Make|VerbName::Repair|VerbName::WriteGuide|VerbName::CopyGuide)),
+            _=>false,
+        },
+        _=>false,
+    }))
 }
 
 /// Someone hard up whose plan earns nothing works a line for their keep while the
@@ -261,7 +268,7 @@ fn plan_earns(view: &Deliberation) -> bool {
 /// against what they meant to do like anything that takes time.
 fn for_their_keep(view: &Deliberation, content: &Content) -> Option<Candidate> {
     let score = i32::from(content.leisure.day.work_urge);
-    if score == 0 || !means(view, content).hard_up() || hours(view, content) != Hours::Work || leads_company(view) || group_follower(view) || plan_earns(view)
+    if score == 0 || !means(view, content).hard_up() || hours(view, content) != Hours::Work || leads_company(view) || group_follower(view) || plan_earns(view,content)
         || view.me.fatigue >= content.tuning.fatigue_penalty_at || creel_full_away(view, content) { return None; }
     let action = match fish_here(view, content, false) {
         Some(bout) => bout,
@@ -575,6 +582,21 @@ mod tests {
         assert_eq!(offered(&townsman), [Candidate { score: 3000, acts: Vec::new(), action: Some(Action::Travel { to: FIELD }) }]);
         townsman.beliefs.iter_mut().find(|held| held.fact == zone_belief(1, 0).fact).unwrap().value = 9;
         assert_eq!(offered(&townsman), [], "a field they would not dare is no place to earn a living");
+    }
+
+    #[test]
+    fn earning_work_after_a_pending_route_is_not_displaced_by_subsistence_fishing() {
+        let content=shaped();
+        let mut actor=at_the_field(view());actor.time.minute_of_day=600;actor.me.col=5;
+        let mut intention=plan(BoundStep::Action(Action::Travel {to:LocationId(2)}),100);
+        intention.steps.push(BoundStep::Pending {method:MethodId(0),step:1,goal:GoalKindId(0),target:8});
+        actor.mind.intention=Some(intention);
+        assert!(asked(&actor,&content,candidates).is_empty(),"the authored hunt after this route already earns the person's keep");
+        actor.mind.intention.as_mut().unwrap().steps[1]=BoundStep::Pending {method:MethodId(0),step:0,goal:GoalKindId(0),target:8};
+        assert_eq!(asked(&actor,&content,candidates).len(),1,"travel alone is not earning work");
+        actor.mind.intention.as_mut().unwrap().steps[0]=BoundStep::Action(Action::Hunt {hours:1});
+        actor.mind.intention.as_mut().unwrap().step=1;
+        assert_eq!(asked(&actor,&content,candidates).len(),1,"a completed earning step does not promise future income");
     }
     #[test]
     fn bait_nobody_sells_is_offered_to_an_angler_by_whoever_carries_it_and_is_worth_more_to_them_than_its_price() {

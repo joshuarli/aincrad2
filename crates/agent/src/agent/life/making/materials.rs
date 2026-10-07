@@ -139,7 +139,7 @@ fn books(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     }
     // A shop's book for a craft they practise, which would teach them something, is worth a share of what they have to spare.
     // The book of the craft they live by is worth all of it: without it they have no trade.
-    let spare=uncommitted_col(view);
+    let spare=crate::agent::life::means(view,content).spare();
     let budget=u32::try_from(a2_base::fixed::mul_div(i64::from(spare),i64::from(content.materials_rules.purchase_share),1000)).expect("no more than is held");
     let trade=crate::agent::craft::own_craft(view,content);
     for vendor in &view.here.vendors {
@@ -200,7 +200,7 @@ fn bulk_room(view:&Deliberation,content:&Content,stock:a2_base::Stock)->u32 {
 /// the unit where a town sells it, out of a share of what they have to spare.
 fn buy_stock(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     let (Some(market),Some(vendor))=(&view.here.life.market,view.here.vendors.first()) else {return;};
-    let budget=a2_base::fixed::mul_div(i64::from(uncommitted_col(view)),i64::from(content.materials_rules.purchase_share),1000);
+    let budget=a2_base::fixed::mul_div(i64::from(crate::agent::life::means(view,content).spare()),i64::from(content.materials_rules.purchase_share),1000);
     let tempering=crate::agent::craft::next_tempering(view,content).filter(|_|means_to_temper(view,content)).map(|recipe|crate::agent::craft::shortfall(view,content,recipe)).filter(|short|short.other==0&&short.total()>0);
     // Whoever deals in bulk and is here is asked first: they ask less than the shop does.
     // One ask is out at a time, and after an ask that came to nothing the shop will do.
@@ -327,7 +327,7 @@ fn keys(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     let short=qty-u16::try_from(holds(view,key)).expect("fewer than are wanted");
     let each=a2_base::fixed::mul_div(i64::from(item.buy_price.max(item.sell_price)),i64::from(content.materials_rules.order_markup),1000).max(i64::from(content.materials_rules.order_offer));
     let price=u32::try_from(each*i64::from(short)).expect("a price fits");
-    if price==0||price>uncommitted_col(view) {return;}
+    if price==0||price>crate::agent::life::means(view,content).spare() {return;}
     let start=SimTime(now(view).0+u32::from(content.materials_rules.order_days)*a2_base::time::MINUTES_PER_DAY);
     let proposal=Proposal::Exchange {give:Bundle {goods:vec![Good::Col {amount:price}]},want:Bundle {goods:vec![Good::Items {kind:key,qty:short}]},at:view.me.location,window:Window {start,end:start.plus_minutes(u32::from(content.tuning.max_episode_minutes))}};
     if !can_propose(view,content,to,&proposal) {return;}
@@ -541,6 +541,76 @@ mod tests {
     fn proposed(candidate:&Candidate)->(PlayerId,Vec<Good>,Vec<Good>) {
         let [Act::Propose {to,proposal:Proposal::Exchange {give,want,..},..}]=&candidate.acts[..] else {panic!("an exchange is proposed: {candidate:?}");};
         (*to,give.goods.clone(),want.goods.clone())
+    }
+
+    fn with_living_reserve(mut scene:Scene)->Scene {
+        let item=ItemKindId(u16::try_from(scene.content.items.len()).unwrap());
+        scene.content.items.push(a2_content::ItemKindDef {id:item,name:"plain meal".into(),kind:ItemKind::Food,rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:3,sell_price:1,weapon_type:None});
+        scene.content.vendors[0].stock.push(a2_content::VendorStockDef {item,price:3});
+        scene.content.leisure.day.keep_days=3;scene.content.leisure.day.meals_a_day=2;
+        scene.content.resolve_runtime().unwrap();scene
+    }
+
+    #[test]
+    fn a_later_optional_fee_cannot_spend_the_reserve_kept_by_a_book_purchase() {
+        let mut scene=with_living_reserve(trading_scene());let me=PlayerId(0);
+        scene.content.books.iter_mut().find(|book|book.item==PRIMER).unwrap().price=Some(220);
+        let mut seen=scene.observation(me);seen.me.col=300;
+        seen.here.life.leisure.pastimes.push(PastimeOffer {pastime:PastimeId(0),fee:40,comfort:0});
+        let view=AgentView::from_observation(&seen);let view=Deliberation::new(&view,&scene.content);
+        let buy=Act::Buy {vendor:VendorId(0),item:PRIMER,qty:1};
+        let offers=vec![(crate::instrumentation::Stage::MakingChoice,Candidate {score:600,acts:vec![buy.clone()],action:None}),
+            (crate::instrumentation::Stage::LifeChoice,Candidate {score:500,acts:Vec::new(),action:Some(Action::Relax {pastime:PastimeId(0),hours:1})})];
+        let (acts,action)=crate::agent::life::choose_counted(offers,8,300,true,
+            |act|crate::agent::life::cost(&view,act),|action,acts|crate::agent::life::action_cost(&view,&scene.content,action,acts),
+            |chosen,candidate|crate::agent::life::investment_keep(&view,&scene.content,chosen.iter().chain(&candidate.acts)),
+            |chosen,candidate|crate::agent::life::purchases_fit(&view,&scene.content,chosen.iter().chain(candidate)),None);
+        assert_eq!(acts,[buy]);
+        assert_eq!(action,None,"forty col of later leisure would leave only forty, below the forty-eight living reserve");
+    }
+
+    #[test]
+    fn occupational_books_use_the_full_spare_after_configured_bed_and_board() {
+        let mut scene=with_living_reserve(trading_scene());let me=PlayerId(0);
+        smith(&mut scene,me,0);calling(&mut scene,me,1);
+        scene.mark_task(me,scene.content.errand_quest(ErrandId(0)),true);
+        let seen=scene.observation(me);let view=AgentView::from_observation(&seen);
+        let keep=crate::agent::life::means(&view,&scene.content).keep;assert_eq!(keep,48);
+        scene.observers[me.index()].me.col=240+keep-1;
+        assert!(offered(&scene,me).iter().all(|offer|!offer.acts.iter().any(|act|matches!(act,Act::Buy {item:PRIMER,..}))),"learning the trade does not spend the configured living reserve");
+        scene.observers[me.index()].me.col=240+keep;
+        assert!(offered(&scene,me).iter().any(|offer|offer.acts==[Act::Buy {vendor:VendorId(0),item:PRIMER,qty:1}]),"the occupational book may use the whole discretionary purse");
+        scene.observers[me.index()].mind.career=None;
+        assert!(offered(&scene,me).iter().all(|offer|!offer.acts.iter().any(|act|matches!(act,Act::Buy {item:PRIMER,..}))),"a hobby still uses only its authored share of spare");
+    }
+
+    #[test]
+    fn craft_fuel_purchase_share_is_taken_after_living_costs() {
+        let mut scene=with_living_reserve(trading_scene());let me=PlayerId(0);
+        smith(&mut scene,me,0);calling(&mut scene,me,1);scene.learn_recipe(me,BLADE);
+        let seen=scene.observation(me);let view=AgentView::from_observation(&seen);
+        let keep=crate::agent::life::means(&view,&scene.content).keep;
+        let price=seen.here.life.market.as_ref().unwrap().buy[Stock::Metal.index()];
+        scene.observers[me.index()].me.col=keep+price*2-1;
+        assert!(offered(&scene,me).iter().all(|offer|!offer.acts.iter().any(|act|matches!(act,Act::BuyStock {..}))),"the half-share cannot buy one bar until spare covers two");
+        scene.observers[me.index()].me.col=keep+price*2;
+        assert!(offered(&scene,me).iter().any(|offer|offer.acts==[Act::BuyStock {vendor:VendorId(0),stock:Stock::Metal,amount:1}]));
+    }
+
+    #[test]
+    fn occupational_book_selection_keeps_queued_food_and_the_rest_fee() {
+        let mut scene=with_living_reserve(trading_scene());let me=PlayerId(0);
+        smith(&mut scene,me,0);calling(&mut scene,me,1);
+        scene.mark_task(me,scene.content.errand_quest(ErrandId(0)),true);
+        let meal=scene.content.items.iter().find(|item|item.kind==ItemKind::Food).unwrap().id;
+        let check=|scene:&Scene,wallet|{
+            let mut seen=scene.observation(me);seen.me.col=wallet;seen.here.inn=Some(InnQuote {fee:10,minutes:360});
+            let view=AgentView::from_observation(&seen);let view=Deliberation::new(&view,&scene.content);
+            let mut acts=vec![Act::Buy {vendor:VendorId(0),item:meal,qty:1}];
+            crate::agent::life::upkeep_reserving(&view,&scene.content,&mut acts,&Action::Rest {hours:6});acts
+        };
+        assert!(!check(&scene,288).iter().any(|act|matches!(act,Act::Buy {item:PRIMER,..})),"the queued three-col meal and ten-col rest leave too little spare for the book");
+        assert!(check(&scene,301).iter().any(|act|matches!(act,Act::Buy {item:PRIMER,..})),"after the book, queued meal and actual rest fee, all forty-eight living col remain");
     }
 
     #[test]

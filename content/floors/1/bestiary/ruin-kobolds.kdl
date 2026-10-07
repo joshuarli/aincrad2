@@ -103,27 +103,27 @@ battle {
     // Like everything a monster of this floor strikes with, it is swung without much art:
     // someone of the monster's own level slips about half of what comes at them.
     equipment "ruin-spear" slot="main-hand" integrity=70 encumbrance=5 {
-        weapon family="kobold-spear" power=4 channel="pierce" penetration=300 reach=0 hands=2 block=3
+        weapon family="kobold-spear" power=3 channel="pierce" penetration=300 reach=0 hands=2 block=3
         modifier stat="accuracy" kind="flat" amount=-59
     }
 
     equipment "ruin-cleaver" slot="main-hand" integrity=70 {
-        weapon family="kobold-blade" power=4 channel="slash" hands=1 block=4
+        weapon family="kobold-blade" power=3 channel="slash" hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=-50
     }
 
     equipment "ruin-mace" slot="main-hand" integrity=90 encumbrance=5 {
-        weapon family="kobold-maul" power=4 channel="blunt" penetration=100 hands=1 block=4
+        weapon family="kobold-maul" power=3 channel="blunt" penetration=100 hands=1 block=4
         modifier stat="accuracy" kind="flat" amount=-51
     }
 
     equipment "ruin-falchion" slot="main-hand" integrity=90 {
-        weapon family="kobold-blade" power=4 channel="slash" hands=1 block=5
+        weapon family="kobold-blade" power=3 channel="slash" hands=1 block=5
         modifier stat="accuracy" kind="flat" amount=-58
     }
 
     equipment "sentinel-poleaxe" slot="main-hand" integrity=120 encumbrance=10 {
-        weapon family="kobold-maul" power=5 channel="slash" penetration=200 hands=2 block=6
+        weapon family="kobold-maul" power=3 channel="slash" penetration=200 hands=2 block=6
         modifier stat="accuracy" kind="flat" amount=-46
     }
 

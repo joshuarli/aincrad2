@@ -240,21 +240,21 @@ battle {
     }
 
     equipment "lord-axe" slot="main-hand" integrity=240 encumbrance=12 {
-        weapon family="lord-axe" power=4 channel="slash" penetration=250 hands=1 block=7
+        weapon family="lord-axe" power=3 channel="slash" penetration=250 hands=1 block=7
         modifier stat="accuracy" kind="flat" amount=-20
     }
 
     equipment "lord-nodachi" slot="natural" natural=#true {
-        weapon family="nodachi" power=6 channel="slash" penetration=300 hands=0
+        weapon family="nodachi" power=4 channel="slash" penetration=300 hands=0
         modifier stat="accuracy" kind="flat" amount=-20
     }
 
     equipment "lord-talwar" slot="main-hand" integrity=200 encumbrance=10 {
-        weapon family="talwar" power=7 channel="slash" penetration=200 hands=1 block=5
+        weapon family="talwar" power=5 channel="slash" penetration=200 hands=1 block=5
     }
 
     equipment "lord-tail" slot="tail" natural=#true {
-        weapon family="lord-tail" power=3 channel="blunt" hands=0
+        weapon family="lord-tail" power=2 channel="blunt" hands=0
     }
 
     equipment "lord-mail" slot="torso" integrity=260 encumbrance=16 {

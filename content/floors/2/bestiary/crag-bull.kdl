@@ -55,7 +55,7 @@ battle {
     }
 
     equipment "crag-bull-horns" slot="horns" natural=#true {
-        weapon family="horn" power=7 channel="pierce" penetration=350 hands=0
+        weapon family="horn" power=5 channel="pierce" penetration=350 hands=0
         modifier stat="accuracy" kind="flat" amount=-50
         grants "crag-bull-crag-charge"
         grants "crag-bull-trample"
