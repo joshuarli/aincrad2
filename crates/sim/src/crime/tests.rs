@@ -108,3 +108,21 @@ fn orange_restitution_returns_a_recognised_unique_item_before_clearing() {
     assert_eq!(world.items[item.index()].owner,ItemOwner::Player(victim));assert_eq!(world.players[0].renown.mark,Mark::Clear);
     assert!(world.crimes.postings[0].fell.is_none());assert!(world.crimes.postings[0].penance.is_some());world.ledger.validate(&world.ledger_holdings()).unwrap();
 }
+
+#[test]
+fn fencing_quotes_and_settlement_use_only_the_carriers_known_theft() {
+    let mut world=world();std::sync::Arc::make_mut(&mut world.content).crime.lift_notice=0;
+    let (thief,victim,innocent)=(PlayerId(0),PlayerId(1),PlayerId(2));let piece=world.players[victim.index()].weapon.unwrap();let kind=world.items[piece.index()].kind;
+    world.lift(thief,victim,Bundle {goods:vec![Good::Item {item:piece}]}).unwrap();
+    let expected=u32::try_from(mul_div(i64::from(world.vendor_payment(thief,u32::from(world.content.items[kind.index()].sell_price))),i64::from(world.content.crime.stolen_sale_share),1000)).unwrap();
+    let quoted=world.observe(thief).here.vendors.into_iter().find_map(|vendor|vendor.buyback.iter().find(|quote|quote.kind==kind).map(|quote|(vendor.vendor,quote.unit_price))).unwrap();
+    assert_eq!(quoted.1,expected);
+    let mut sold=world.clone();let purse=sold.players[0].wallet;let report=sold.apply(thief,a2_protocol::Turn {acts:vec![a2_protocol::Act::Sell {vendor:quoted.0,item:kind,qty:1}],action:a2_protocol::Action::Wait {minutes:1}});
+    assert!(report.act_failures.is_empty());assert_eq!(sold.players[0].wallet,purse+expected);sold.ledger.validate(&sold.ledger_holdings()).unwrap();
+    world.transfer_item(piece,ItemOwner::Player(innocent));
+    let ordinary=world.vendor_payment(innocent,u32::from(world.content.items[kind.index()].sell_price));
+    let quote=world.observe(innocent).here.vendors.into_iter().find_map(|vendor|vendor.buyback.iter().find(|quote|quote.kind==kind).map(|quote|(vendor.vendor,quote.unit_price))).unwrap();
+    assert_eq!(quote.1,ordinary);
+    let purse=world.players[2].wallet;let report=world.apply(innocent,a2_protocol::Turn {acts:vec![a2_protocol::Act::Sell {vendor:quote.0,item:kind,qty:1}],action:a2_protocol::Action::Wait {minutes:1}});
+    assert!(report.act_failures.is_empty());assert_eq!(world.players[2].wallet,purse+ordinary);world.ledger.validate(&world.ledger_holdings()).unwrap();
+}

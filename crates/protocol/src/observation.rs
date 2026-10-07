@@ -484,6 +484,7 @@ contract! {
         pub sell_price: u32,
     }
 
+    /// The next sellable unit of a kind. Unique units are selected in ascending item order.
     pub struct BuybackQuote { pub kind: ItemKindId, pub unit_price: u32 }
     pub struct ItemRequirement { pub kind: ItemKindId, pub qty: u16 }
 

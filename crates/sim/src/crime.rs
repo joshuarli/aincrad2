@@ -75,6 +75,28 @@ impl World {
         let mut known=witnesses.clone();known.push(id);known.sort();known.dedup();self.teach_crime(event,id,if robbery {"robber"}else{"thief"},&known);
         for witness in witnesses {self.record_with_causes(Receipt::CaughtStealing {thief:id,witness,thing:piece(&goods)},at,Some(Vec::new()),vec![cause(event)],None);}
     }
+    // A carrier knows only thefts they committed, witnessed or recognised. A
+    // private prior theft never changes an innocent carrier's quote.
+    fn knows_stolen_item(&self,person:PlayerId,item:ItemId)->bool {
+        self.crimes.ledger.iter().rev().filter(|crime|crime.goods.goods.iter().any(|good|matches!(good,Good::Item {item:piece} if *piece==item))).any(|crime| {
+            if crime.thief!=person&&!crime.witnesses.contains(&person)&&!crime.recognised.contains(&(person,item)) {return false;}
+            // A lawful handover involving the rightful owner and this holder
+            // clears what this holder knows of that earlier taking.
+            let returned=crime.victim.is_some_and(|victim|self.chronicle.iter().skip(crime.event.index()+1).any(|event|event.item==Some(item)&&event.actors.contains(&person)&&event.actors.contains(&victim)&&self.content.chronicle_kinds[event.kind.index()].name=="item-transferred"));
+            !returned
+        })
+    }
+    pub(crate) fn npc_sale_item_price(&self,person:PlayerId,item:ItemId)->u32 {
+        let base=self.vendor_payment(person,u32::from(self.content.items[self.items[item.index()].kind.index()].sell_price));
+        if self.knows_stolen_item(person,item) {u32::try_from(mul_div(i64::from(base),i64::from(self.content.crime.stolen_sale_share),1000)).expect("a sale share fits")}else{base}
+    }
+    // A kind quote names the next unequipped unit in stable item order. A
+    // batch of unique goods sums these per-item prices in the same order.
+    pub(crate) fn npc_sale_unit_price(&self,person:PlayerId,kind:ItemKindId)->u32 {
+        let actor=&self.players[person.index()];
+        if let Some(item)=actor.unique_items.iter().copied().find(|item|self.items[item.index()].kind==kind&&actor.weapon!=Some(*item)&&actor.armor!=Some(*item)) {self.npc_sale_item_price(person,item)}else{self.vendor_payment(person,u32::from(self.content.items[kind.index()].sell_price))}
+    }
+
     pub fn lift(&mut self,id:PlayerId,from:PlayerId,goods:Bundle)->Result<(),Failure> {
         self.crime_pair(id,from)?;
         let witnesses=self.theft_witnesses(id,self.content.crime.lift_notice);

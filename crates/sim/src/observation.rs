@@ -169,7 +169,7 @@ impl World {
         // so an empty quote list does not read stats or introduce a failure.
         let haggle=std::cell::OnceCell::new();
         let quote=|price,sign|crate::conditions::haggled(price,*haggle.get_or_init(||self.stat(player.id,a2_content::stats::Stat::Haggle,0)),self.content.tuning.haggle_step,sign);
-        let buyback=kinds.into_iter().map(|kind|BuybackQuote {kind,unit_price:quote(u32::from(self.content.items[kind.index()].sell_price),1)}).collect();
+        let buyback=kinds.into_iter().map(|kind|BuybackQuote {kind,unit_price:self.npc_sale_unit_price(player.id,kind)}).collect();
         let mut services=Vec::new();
         for &item in &player.unique_items {
             let instance=&self.items[item.index()];let definition=&self.content.items[instance.kind.index()];
@@ -184,7 +184,7 @@ impl World {
         }
         // A shop's books are for sale beside what it stocks.
         let shelves=vendor.stock.iter().map(|stock|(stock.item,stock.price)).chain(self.content.books_sold(vendor.id).filter(|(book,_)|!vendor.stock.iter().any(|stock|stock.item==book.item)).map(|(book,price)|(book.item,price)));
-        VendorStatus {vendor:vendor.id,stock:shelves.map(|(item,price)|VendorStock {kind:item,buy_price:quote(u32::from(price),-1),sell_price:quote(u32::from(self.content.items[item.index()].sell_price),1)}).collect(),buyback,services}
+        VendorStatus {vendor:vendor.id,stock:shelves.map(|(item,price)|VendorStock {kind:item,buy_price:quote(u32::from(price),-1),sell_price:self.npc_sale_unit_price(player.id,item)}).collect(),buyback,services}
     }
     /// Whether a person has any notion of a way between two places: it is on their map, or they believe in one.
     pub(crate) fn knows_route(&self,player:PlayerId,from:LocationId,to:LocationId)->bool {if self.edge_between(from,to).is_some_and(|edge|self.players[player.index()].map.has_way(edge.id)){return true;}let Some(kind)=self.content.runtime.fact(FactName::Route) else{return false;};self.players[player.index()].beliefs.iter().any(|b|b.key.kind==kind&&((b.key.a==u32::from(from.0)&&b.key.b==u32::from(to.0))||(b.key.b==u32::from(from.0)&&b.key.a==u32::from(to.0)))&&b.confidence>a2_base::Permille::ZERO)}

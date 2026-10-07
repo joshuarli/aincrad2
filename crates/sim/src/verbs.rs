@@ -121,13 +121,14 @@ impl World {
                 let v=self.content.vendors.get(vendor.index()).ok_or(Failure::TargetUnavailable)?;
                 if v.location!=location{return Err(Failure::NotAtLocation);}
                 let definition=self.content.items.get(item.index()).ok_or(Failure::MissingItems)?;
-                let price=self.vendor_payment(id,u32::from(definition.sell_price)).checked_mul(u32::from(qty)).filter(|price|*price<=i32::MAX as u32).ok_or(Failure::InvalidParams)?;
+                let unique=matches!(definition.kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide|ItemKind::Book);
+                let instances:Vec<_>=if unique {self.players[id.index()].unique_items.iter().copied().filter(|piece|self.items[piece.index()].kind==item&&self.players[id.index()].weapon!=Some(*piece)&&self.players[id.index()].armor!=Some(*piece)).take(usize::from(qty)).collect()}else{Vec::new()};
+                if unique&&instances.len()!=usize::from(qty) {return Err(Failure::MissingItems);}
+                let price=if unique {instances.iter().try_fold(0u32,|total,piece|total.checked_add(self.npc_sale_item_price(id,*piece)))}else{self.npc_sale_unit_price(id,item).checked_mul(u32::from(qty))}.filter(|price|*price<=i32::MAX as u32).ok_or(Failure::InvalidParams)?;
                 let balance=self.players[id.index()].wallet.checked_add(price).ok_or(Failure::InvalidParams)?;
                 // A sale of something that is one of a kind names it (the first, of several): its history ends at the counter.
                 let mut piece=None;
-                if matches!(definition.kind,ItemKind::Weapon|ItemKind::Armor|ItemKind::Guide|ItemKind::Book){
-                    let instances:Vec<_>=self.players[id.index()].unique_items.iter().copied().filter(|item_id|self.items[item_id.index()].kind==item&&self.players[id.index()].weapon!=Some(*item_id)&&self.players[id.index()].armor!=Some(*item_id)).take(usize::from(qty)).collect();
-                    if instances.len()!=usize::from(qty){return Err(Failure::MissingItems);}
+                if unique {
                     piece=instances.first().copied();
                     for instance in instances {if self.items[instance.index()].maker.is_some() {self.tallies.note(crate::instrumentation::Stage::MadeSold,None,Ok(()));}self.destroy_item(instance,crate::ledger::Loss::Sold);}
                 }else{self.consume(id,item,qty, Some(crate::ledger::Loss::Sold))?;}
