@@ -1,0 +1,7 @@
+{% from "ui.html" import gearlist, story %}
+{# The bands one person has been of, and what the chronicle tells of them in each. #}
+{{ gearlist(bands) }}
+{% if history %}
+    <h3>Their part in them</h3>
+    {{ story(history) }}
+{% endif %}

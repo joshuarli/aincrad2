@@ -2,7 +2,6 @@
 //! the fight as the narrator tells it from the record resolved again.
 use a2_analysis::fights;
 use a2_analysis::told::Rule;
-use a2_base::fixed::mul_div;
 use a2_battle::{AbilityId,ActorId,Degree,Event,EventKind,GaugeId,LifeState,Log,Outcome,PartId,SideId,SpeciesId,StatusId,WoundId};
 use a2_battle_text::{DeferredLinks,Links,Mention};
 use a2_sim::bridge::{FightRecord,FightResult};
@@ -154,12 +153,6 @@ pub(super) fn result_name(result:FightResult)->(&'static str,&'static str) {
     match result {FightResult::Won=>("Victory","won"),FightResult::Stalemate=>("Unresolved","unresolved"),FightResult::Fled=>("Retreated","retreated"),FightResult::Defeated=>("Defeated","defeated")}
 }
 fn fighters(count:usize)->String {format!("{count} fighter{}",if count==1 {""} else {"s"})}
-/// Remaining strength over a lighter trace of what the fight removed.
-fn hp_bar(before:i32,after:i32,max:i32,label:&str)->String {
-    let pct=|value:i32|mul_div(i64::from(value.max(0)),100,i64::from(max.max(1))).min(100);
-    format!("<span class=\"hp\" style=\"--before:{};--after:{}\" role=\"img\" aria-label=\"{}\"></span>",pct(before),pct(after),escape(label))
-}
-
 /// Turns what a fight's narration names into the report's links, through what the kept
 /// fight knows of who and what it was about: a thing of the world opens its sheet, and a
 /// term of the rules opens its explanation.

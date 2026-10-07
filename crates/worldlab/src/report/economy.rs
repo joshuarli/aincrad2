@@ -1,6 +1,5 @@
 //! Economy: how the world's col and its work changed from day to day.
-//! One chart draws the col the purses held against all that had come in and gone out
-//! by each day. Under it, what was made, caught, eaten and sold, where the col went and
+//! One chart draws the col in circulation by each day. Under it, what was made, caught, eaten and sold, where the col went and
 //! where it came from are each a row with a small line of its own days and its total;
 //! where the col went is also one bar split by where. A town's price for each stock is
 //! a line through its weeks. A day is drawn where the run kept its state at that day's
@@ -77,12 +76,12 @@ impl Ctx<'_> {
             moments
         })
     }
-    /// The col the purses held, and all that had come in and gone out, at each kept moment:
-    /// three lines on one scale of col and one of days.
+    /// The col in circulation at each kept moment, as one line over the days: what the
+    /// purses and estates held, which is all that came in less all that went out for good.
     fn col_chart(&self,moments:&[Moment])->Value {
         let (width,height,left,right,top,bottom)=(640i64,188i64,54i64,10i64,10i64,22i64);
         let until=i64::from(moments.last().expect("a history has a moment").minute.max(1));
-        let lines:[(&str,&str,fn(&Economy)->u64);3]=[("held","held in purses and estates",|economy|economy.held),("in","come in since the first day",|economy|economy.earned.total),("out","gone out for good",|economy|economy.spent.total)];
+        let lines:[(&str,&str,fn(&Economy)->u64);1]=[("held","in circulation",|economy|economy.held)];
         let most=i64::try_from(moments.iter().flat_map(|moment|lines.iter().map(|(_,_,of)|of(&moment.economy))).max().unwrap_or(0).max(1)).expect("col fits");
         let x=|minute:u32|left+mul_div(i64::from(minute),width-left-right,until);
         let y=|col:u64|height-bottom-mul_div(i64::try_from(col).expect("col fits"),height-top-bottom,most);
@@ -91,7 +90,7 @@ impl Ctx<'_> {
         let step=(days/8+1).max(1);
         context! {
             width,height,left,right=>width-right,floor=>height-bottom,
-            said=>format!("Col held, come in and gone out over {} days",days),
+            said=>format!("Col in circulation over {} days",days),
             lines=>lines.iter().map(|(name,said,of)| {
                 let last=moments.last().expect("a history has a moment");
                 context! {name,said,now=>grouped(of(&last.economy)),x=>x(last.minute),y=>y(of(&last.economy)),points=>moments.iter().map(|moment|format!("{},{}",x(moment.minute),y(of(&moment.economy)))).collect::<Vec<_>>().join(" "),
@@ -101,6 +100,44 @@ impl Ctx<'_> {
             days=>(0..=days).filter(|day|day%step==0).map(|day|context! {day,x=>x(u32::try_from(day).expect("days fit")*MINUTES_PER_DAY)}).collect::<Vec<_>>(),
         }
     }
+    /// All the col there has been as it flowed: at the left what the purses began with and
+    /// each way more came in, at the right each way it went out for good and what is still
+    /// held, every band as thick as its col. Both sides come to the same sum, which is the
+    /// trunk between them.
+    fn col_flow(&self,economy:&Economy)->Value {
+        let (width,top,tall,gap,node,trunk)=(640i64,6i64,236i64,4i64,8i64,14i64);
+        let (left,right,middle)=(176i64,width-208,width/2-18);
+        let ins:Vec<(&str,&str,u64)>=std::iter::once(("held at the start","start",economy.began_with)).chain(economy.earned.parts.iter().map(|part|(part.label.as_str(),"source",part.amount))).filter(|(_,_,col)|*col>0).collect();
+        let outs:Vec<(&str,&str,u64)>=economy.spent.parts.iter().map(|part|(part.label.as_str(),"sink",part.amount)).chain(std::iter::once(("still held","held",economy.held))).filter(|(_,_,col)|*col>0).collect();
+        let whole=i64::try_from(ins.iter().map(|(_,_,col)|*col).sum::<u64>().max(outs.iter().map(|(_,_,col)|*col).sum::<u64>()).max(1)).expect("col fits");
+        // One side of the drawing: its nodes spread down the height with a gap between, each joined to its own slice of the trunk.
+        let side=|parts:&[(&str,&str,u64)],at:i64,trunk_at:i64,label_at:i64,anchor:&'static str| {
+            let room=tall-gap*i64::try_from(parts.len().max(1)-1).expect("parts fit");
+            let (mut y,mut slice,mut label)=(top,top,i64::MIN);
+            parts.iter().map(|(name,flow,col)| {
+                let col_i=i64::try_from(*col).expect("col fits");
+                let (thick,cut)=(mul_div(col_i,room,whole).max(1),mul_div(col_i,tall,whole).max(1));
+                // A band leaves its node level and arrives at its slice of the trunk level, curving between.
+                let (from,to)=if at<trunk_at {(at+node,trunk_at)} else {(trunk_at,at)};
+                let bend=(from+to)/2;
+                let ((a0,a1),(b0,b1))=if at<trunk_at {((y,y+thick),(slice,slice+cut))} else {((slice,slice+cut),(y,y+thick))};
+                // Labels keep a line's height between them, so thin bands' names do not overprint.
+                label=(y+thick/2+3).max(label+11);
+                let drawn=context! {
+                    name,flow,amount=>grouped(*col),share=>share(*col,u64::try_from(whole).expect("col is not negative")),
+                    x=>at,y,thick,band=>format!("M{from} {a0}C{bend} {a0} {bend} {b0} {to} {b0}V{b1}C{bend} {b1} {bend} {a1} {from} {a1}Z"),
+                    label_x=>label_at,label_y=>label,anchor,
+                };
+                y+=thick+gap;slice+=cut;
+                drawn
+            }).collect::<Vec<_>>()
+        };
+        context! {
+            width,height=>top+tall+10,node,trunk_x=>middle,trunk_y=>top,trunk_w=>trunk,trunk_h=>tall,
+            ins=>side(&ins,left,middle,left-6,"end"),outs=>side(&outs,right,middle+trunk,right+node+6,"start"),
+            said=>format!("Where {} col came from and where it went",grouped(u64::try_from(whole).expect("col is not negative"))),
+        }
+    }
     /// The economy as a section of the story, or nothing in a world where nothing changed hands.
     pub(super) fn economy_section(&self,anchor:&str)->String {
         let economy=self.economy();
@@ -108,6 +145,8 @@ impl Ctx<'_> {
         let moments=self.economy_moments();
         let tallies:Vec<_>=economy.tallies.iter().enumerate().map(|(at,tally)|context! {
             title=>tally.title,counts=>tally.counts,
+            // The catch is counted by rarity, and its rows wear each rarity's own colour.
+            by_rarity=>tally.title=="Caught",
             lines=>tally.lines.iter().enumerate().map(|(line,held)|context! {label=>held.label,amount=>grouped(held.amount),
                 course=>course(moments,&held.label,|economy|economy.tallies[at].lines.get(line).filter(|known|known.label==held.label).map_or(0,|known|known.amount))}).collect::<Vec<_>>(),
         }).collect();
@@ -131,7 +170,7 @@ impl Ctx<'_> {
             began_with=>grouped(economy.began_with),held=>grouped(economy.held),estates=>grouped(economy.estates_held),
             // How many of the run's days have a point of their own: every one, where the run kept each day's state.
             kept=>moments.len().saturating_sub(2),days=>self.saved.world.time.day(),
-            chart=>self.col_chart(moments),tallies,spent=>flow(&economy.spent,|economy|&economy.spent),earned=>flow(&economy.earned,|economy|&economy.earned),
+            chart=>self.col_chart(moments),flow=>self.col_flow(economy),tallies,spent=>flow(&economy.spent,|economy|&economy.spent),earned=>flow(&economy.earned,|economy|&economy.earned),
             towns=>economy.markets.iter().map(|market|html(self.mention(Ref::Location(market.location)))).collect::<Vec<_>>(),
             weeks=>economy.markets.first().and_then(|first|first.stocks.first()).map_or(0,|(_,prices)|prices.len()),stocks,
         })

@@ -9,7 +9,7 @@
 use std::cell::{Cell,OnceCell,RefCell};
 use std::collections::{BTreeMap,BTreeSet,VecDeque};
 use hashbrown::HashSet;
-use std::fmt::{Display,Write};
+use std::fmt::Display;
 use minijinja::{context,Value};
 use super::assets::html;
 use std::ops::Range;
@@ -51,7 +51,9 @@ pub(super) enum Ref {Directory(Directory),Group(a2_base::ids::GroupId),Player(Pl
     /// One person's record in one craft: what they made of it.
     Craft(PlayerId,a2_base::ids::SkillId),
     /// One person's history with a way of life they came by: what gave it, deepened it and took it away.
-    Way(PlayerId,a2_base::ids::TraitId)}
+    Way(PlayerId,a2_base::ids::TraitId),
+    /// The bands one person has been of, and their part in each.
+    Bands(PlayerId)}
 impl From<Entity> for Ref {
     fn from(entity:Entity)->Self {
         match entity {
@@ -78,6 +80,7 @@ impl Ref {
             Self::Fact(key)=>format!("f{}x{}x{}",key.kind.0,key.a,key.b),
             Self::Craft(who,skill)=>format!("q{}x{}",who.0,skill.0),
             Self::Way(who,kind)=>format!("a{}x{}",who.0,kind.0),
+            Self::Bands(who)=>format!("n{}",who.0),
         }
     }
 }
@@ -137,7 +140,7 @@ impl Template {
 
 /// Draw the selected default ranking immediately; the browser redraws it when another
 /// aspect is selected. A single history snapshot is a marked rank point, not an empty line.
-fn rank_graph(ranks:&[usize],population:usize)->String {
+fn rank_graph(assets:&super::Assets,ranks:&[usize],population:usize)->String {
     let population=population.max(1);
     let x=|index:usize|if ranks.len()==1 {50} else {2+a2_base::fixed::mul_div(i64::try_from(index).expect("a rank point fits"),96,i64::try_from(ranks.len()-1).expect("rank points fit"))};
     let y=|rank:usize| {
@@ -146,7 +149,7 @@ fn rank_graph(ranks:&[usize],population:usize)->String {
     };
     let points=ranks.iter().enumerate().map(|(index,rank)|format!("{},{}",x(index),y(*rank))).collect::<Vec<_>>().join(" ");
     let last=ranks.last().expect("a history has a rank snapshot");
-    format!("<svg class=\"rank-spark\" viewBox=\"0 0 100 24\" role=\"img\"><title>Rank across history tabs</title><polyline points=\"{points}\"/><circle cx=\"{}\" cy=\"{}\" r=\"3\"/></svg>",x(ranks.len()-1),y(*last))
+    assets.render("sparks.html",context! {kind=>"rank",points,x=>x(ranks.len()-1),y=>y(*last)})
 }
 
 /// When a history stands. The last tab stands at the end of the run; a tab before it
@@ -183,6 +186,26 @@ impl Facts {
     /// The rows, for a template that lays them out itself.
     pub(super) fn rows(self)->Vec<Value> {self.rows}
     pub(super) fn html(self,assets:&super::Assets,class:&str)->String {assets.render("facts.html",context! {rows=>self.rows,class})}
+}
+
+/// A sheet as a run of plain parts in order: an opening line, grids of facts, headed
+/// timelines and lists. What is said is trusted markup, as a sentence with its
+/// links is; the template lays the parts out.
+#[derive(Default)]
+pub(super) struct Blocks {parts:Vec<Value>}
+impl Blocks {
+    pub(super) fn lede(mut self,said:impl Display)->Self {self.parts.push(context! {is=>"lede",said=>html(said.to_string())});self}
+    /// A grid of facts, laid out as `class` says; nothing where there are none.
+    pub(super) fn facts(mut self,facts:Facts,class:&str)->Self {let rows=facts.rows();if !rows.is_empty() {self.parts.push(context! {is=>"facts",rows,class});}self}
+    pub(super) fn heading(mut self,said:impl Display)->Self {self.parts.push(context! {is=>"heading",said=>html(said.to_string())});self}
+    /// A dated timeline: a day and what happened on it, a line each.
+    pub(super) fn story(mut self,lines:Vec<(String,String)>)->Self {self.parts.push(context! {is=>"story",lines=>lines.into_iter().map(|(day,told)|context! {day,told=>html(told)}).collect::<Vec<_>>()});self}
+    /// An ordered list of plain lines, of the kind `class` names.
+    pub(super) fn steps(mut self,class:&str,lines:Vec<String>)->Self {self.parts.push(context! {is=>"steps",class,lines=>lines.into_iter().map(html).collect::<Vec<_>>()});self}
+    /// A part another renderer has already laid out.
+    pub(super) fn markup(mut self,markup:String)->Self {if !markup.is_empty() {self.parts.push(context! {is=>"markup",markup=>html(markup)});}self}
+    pub(super) fn is_empty(&self)->bool {self.parts.is_empty()}
+    pub(super) fn html(self,assets:&super::Assets)->String {if self.parts.is_empty() {String::new()} else {assets.render("blocks.html",context! {blocks=>self.parts})}}
 }
 
 /// Explanation text that knows which of its words name something the page can open. It
@@ -339,7 +362,7 @@ impl<'a> Ctx<'a> {
             Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"item\" data-rarity=\"{}\">{label}</a>",rarity_name(self.item_of(target).rarity)),
             // A way of life keeps the tint of its good or ill, as the word for it does anywhere else.
             Ref::Way(_,kind)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"record\"{}>{label}</a>",self.valence_attr(Term::Trait(kind))),
-            Ref::Directory(_)|Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)|Ref::Fact(_)|Ref::Craft(..)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"{}\">{label}</a>",entity_kind(target)),
+            Ref::Directory(_)|Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)|Ref::Fact(_)|Ref::Craft(..)|Ref::Bands(_)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"{}\">{label}</a>",entity_kind(target)),
             Ref::Fight(id)=>format!("<a class=\"chip\" data-ref=\"{key}\" data-kind=\"battle\" data-result=\"{}\">{label}</a>",super::fight::result_name(self.fight(id).result).1),
             // A why is a small word after what it explains; a death reads as a link in its sentence.
             Ref::Why(_)=>format!("<a class=\"why\" data-ref=\"{key}\" data-kind=\"why\">{label}</a>"),
@@ -412,6 +435,7 @@ impl<'a> Ctx<'a> {
             Ref::Expedition(id)=>self.expedition_label(id),
             Ref::Craft(who,skill)=>self.craft_label(who,skill),
             Ref::Way(who,kind)=>self.way_label(who,kind),
+            Ref::Bands(who)=>format!("{}: bands",self.label(Ref::Player(who))),
         }
     }
     fn item_of(&self,target:Ref)->&'a a2_content::ItemKindDef {
@@ -496,6 +520,7 @@ impl<'a> Ctx<'a> {
             Ref::Expedition(id)=>self.expedition_sheet(id),
             Ref::Craft(who,skill)=>self.craft_sheet(who,skill),
             Ref::Way(who,kind)=>self.way_sheet(who,kind),
+            Ref::Bands(who)=>self.bands_sheet(who),
         }
     }
 
@@ -573,7 +598,7 @@ impl<'a> Ctx<'a> {
             let rank=metrics[0].ranks[id.index()];
             let graph=if moments.len()==1 {self.life_spark(*id)} else {
                 let graph_ranks:Vec<_>=if moments.is_empty() {vec![rank]} else {moments.iter().map(|moment|moment.xp_ranks[id.index()]).collect()};
-                rank_graph(&graph_ranks,players)
+                rank_graph(self.assets,&graph_ranks,players)
             };
             rows.push(context! {
                 id=>id.0,progress=>format!("{{{progress}}}"),name=>html(self.mention(Ref::Player(*id))),course=>html(graph),
@@ -600,18 +625,16 @@ impl<'a> Ctx<'a> {
         let mut facts=Facts::default().add("Lair",self.mention(Ref::Location(boss.location))).add(self.mention_as(Word::AdvisedPower,"Advised power"),boss.recommended_power)
             .add("Guard",self.mention(Ref::Monster(boss.sentinel))).add(self.mention_as(Word::LastBlow,"Reward"),self.mention(Ref::Kind(boss.reward)));
         if let Some(mirrored)=mirrored {facts=facts.add("In a fight",self.mention(Rule::Species(mirrored.species)));}
-        let mut body=facts.html(self.assets,"");
-        write!(body,"<h3>{}</h3><ol class=\"phases\">",self.mention_as(Word::Phase,"Phases")).expect("string write");
-        for (index,phase) in boss.phases.iter().enumerate() {
+        let phases:Vec<String>=boss.phases.iter().enumerate().map(|(index,phase)| {
             let mut said=Prose::new(if index==0 {"From the start".to_owned()} else {format!("Below {} of its strength",scales::percent(i64::from(phase.below_hp.get())))}).say(": the ").then(self.the(Term::Pattern(phase.pattern))).say(" pattern");
             if let Some(fought)=mirrored.and_then(|mirrored|mirrored.phases.get(index)) {
                 said=said.say(", fought by the ").then(self.the(Term::Doctrine(fought.doctrine))).say(" doctrine");
                 if fought.adds>0 {said=said.say(if fought.adds_per==0 {format!("; {} of its guard arrive",fought.adds)} else {format!("; {} of its guard arrive for every {} who came against it",fought.adds,fought.adds_per)});}
                 if let Some(status)=fought.status {said=said.say("; it becomes ").then(self.the(Rule::Status(status)));}
             }
-            write!(body,"<li>{}.</li>",self.prose(&said)).expect("string write");
-        }
-        body.push_str("</ol>");
+            format!("{}.",self.prose(&said))
+        }).collect();
+        let body=Blocks::default().facts(facts,"").heading(self.mention_as(Word::Phase,"Phases")).steps("phases",phases).html(self.assets);
         // With one floor "the floor boss" says which; with more, the floor is named.
         let eyebrow=match a2_analysis::floors::of_boss(&saved.content,id) {Some(floor) if saved.content.floors.len()>1=>format!("Floor {} boss",floor.number),_=>"Floor boss".into()};
         Entry {kind:"boss",eyebrow,title:self.label(Ref::Boss(id)),tip:format!("{} phases · advised power {}",boss.phases.len(),boss.recommended_power),body,attrs:String::new()}
@@ -728,9 +751,11 @@ impl<'a> Ctx<'a> {
             if held.grade>0 {facts=facts.add("Grade",format!("{} · {}",scales::numeral(held.grade),self.grade(id,held.grade)));}
             if let Some(mended)=held.mended {facts=facts.add("Mended",format!("{}, last on day {} by {}",if mended.count==1 {"once".to_owned()} else {format!("{} times",mended.count)},mended.time.day(),mended.by.map_or_else(||"a shop".to_owned(),|by|self.mention(Ref::Player(by)))));}
         }
-        let mut body=facts.html(self.assets,"wide");
-        // A tooltip opens on how the piece stands and closes on where it has been.
-        if let Some((lede,told,summary))=story {body=format!("{lede}{body}{told}");preview.push(summary);}
+        // A thing of note opens on how it stands and closes on where it has been, and its tooltip says the first.
+        let body=match story {
+            Some((lede,told,summary))=>{preview.push(summary);Blocks::default().lede(lede).facts(facts,"wide").heading("Its story").story(told)},
+            None=>Blocks::default().facts(facts,"wide"),
+        }.html(self.assets);
         let tip=preview.join(" · ");
         Entry {kind:"item",eyebrow:class,title:instance.map(|instance|gear_name(saved,instance)).unwrap_or_else(||proper_name(&item.name)),tip,body,attrs:format!(" data-rarity=\"{}\"{}",rarity_name(item.rarity),self.icon_attr(saved.codex.item_icon(id)))}
     }
@@ -738,7 +763,7 @@ impl<'a> Ctx<'a> {
 
 
 fn entity_kind(target:Ref)->&'static str {
-    match target {Ref::Directory(_)=>"directory",Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition",Ref::Craft(..)|Ref::Way(..)=>"record"}
+    match target {Ref::Directory(_)=>"directory",Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition",Ref::Craft(..)|Ref::Way(..)|Ref::Bands(_)=>"record"}
 }
 
 /// Podium styling hooks: the top ten carry their rank and the top three a medal.

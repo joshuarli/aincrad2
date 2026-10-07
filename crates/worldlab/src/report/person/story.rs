@@ -1,23 +1,19 @@
-use std::{collections::BTreeSet,fmt::Write};
+use std::collections::BTreeSet;
 use a2_base::ids::PlayerId;
+use minijinja::context;
+use super::super::assets::html;
 use super::super::sheets::Ctx;
 
 impl Ctx<'_> {
-    pub(super) fn person_story(&self,id:PlayerId,title:&str)->String {
+    pub(super) fn person_story(&self,id:PlayerId)->String {
         let life=self.biographies.lines(id);
-        let mut body=String::new();
-        if !life.is_empty() {
-            write!(body,"<h3>{title}</h3><ol class=\"story\">").expect("string write");
-            let opening=self.biographies.opening(id);
-            write!(body,"<li>{}</li>",self.told(&opening.text,&opening.mentions)).expect("string write");
-            // A line carries the number its marker on the lifeline carries, so each can point at the other.
-            for (index,line) in life.iter().enumerate() {
-                let days=if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())};
-                let why=self.why_link(id,line);
-                write!(body,"<li data-told=\"{index}\"><span class=\"day\">{days}</span>{}{}{}</li>",self.told(&line.text,&line.mentions),if why.is_empty() {String::new()} else {format!(" {why}")},self.fights(&line.evidence,&mut BTreeSet::new())+&self.work_chips(&line.evidence)+&self.expedition_chips(&line.evidence)).expect("string write");
-            }
-            body.push_str("</ol>");
-        }
-        body
+        if life.is_empty() {return String::new();}
+        let opening=self.biographies.opening(id);
+        let lines:Vec<_>=life.iter().map(|line|context! {
+            days=>if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())},
+            told=>html(self.told(&line.text,&line.mentions)),why=>html(self.why_link(id,line)),
+            opens=>html(self.fights(&line.evidence,&mut BTreeSet::new())+&self.work_chips(&line.evidence)+&self.expedition_chips(&line.evidence)),
+        }).collect();
+        self.assets.render("life-story.html",context! {opening=>html(self.told(&opening.text,&opening.mentions)),lines})
     }
 }

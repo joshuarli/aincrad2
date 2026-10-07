@@ -1,0 +1,27 @@
+{% from "ui.html" import lane %}
+{#
+  The half day before a death on one line of time: where they were, how their stress ran,
+  and when they decided, the close call marked. It ends at the death.
+#}
+<div class="timeline life last-hours">
+    {# Where: a band for each stay that reaches into the half day, tinted by its ground. #}
+    {% call lane("Where", places, width, 14, "Where they were in the half day before") %}
+        {% for stay in stays %}
+            <a class="tl-mark" data-ref="{{ stay.key }}" data-kind="location" data-ground="{{ stay.ground }}" data-note="From {{ stay.from }} to {{ stay.to }}"><path class="tl-band" d="M{{ stay.x }} 7h{{ stay.wide }}"/></a>
+        {% endfor %}
+        <path class="tl-died" d="M{{ width - 1 }} 0v14"><title>Died {{ died }}</title></path>
+    {% endcall %}
+    {# Stress: the level it stood at going in, then every change to the end. #}
+    {% call lane("Stress", stress.trend, width, 24, "Stress from " ~ stress.before ~ " to " ~ stress.last ~ " of 100") %}
+        <path class="tl-rule" d="M0 22.5H{{ width }}"/><path class="tl-line" d="{{ stress.path }}"/>
+    {% endcall %}
+    {# Decisions: a tick for each, the close call in the page's warning colour. #}
+    {% if ticks %}
+        {% call lane("Decisions", ticks|length, width, 14, "When they decided what to do") %}
+            {% for tick in ticks %}<g class="tl-tick"{% if tick.close %} data-close{% endif %}><title>{{ tick.said }}</title><path d="M{{ tick.x }} 1v12"/></g>{% endfor %}
+        {% endcall %}
+    {% endif %}
+    {% call lane("", "", width, 14, "Hours before the death") %}
+        {% for label in hours %}<text x="{{ label.x }}" y="12" text-anchor="{{ label.anchor }}">{{ label.said }}</text>{% endfor %}
+    {% endcall %}
+</div>

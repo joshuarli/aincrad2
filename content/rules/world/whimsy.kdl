@@ -2,8 +2,9 @@ pack "world"
 
 whimsy "rules" {
     notice 500
-    chance 160
-    echo-chance 25
+    // A discovery is rare enough to be an event of a life, and is rewarded as one.
+    chance 16
+    echo-chance 3
     cooldown-minutes 1440
     first-grade 4
     echo-grade 1
@@ -20,7 +21,7 @@ condition "inspired-wonder" {
     title "Inspired by wonder"
     slot "mood"
     describe "Something unexpected has made learning feel like discovery again."
-    lasts-minutes 1440
+    lasts-minutes 10080
     graded #true
     modifier stat="xp-gain" kind="scale" amount=30 per-level=#true
     modifier stat="proficiency-gain:searching" kind="scale" amount=35 per-level=#true
@@ -38,7 +39,7 @@ condition "inspired-stillness" {
     title "Inspired by stillness"
     slot "mood"
     describe "A little quiet has stayed with the person, easing the day and deepening rest."
-    lasts-minutes 1440
+    lasts-minutes 10080
     graded #true
     modifier stat="stress-fade" kind="scale" amount=50 per-level=#true
     modifier stat="rest-rate" kind="scale" amount=35 per-level=#true
@@ -47,7 +48,7 @@ condition "inspired-delight" {
     title "Inspired by delight"
     slot "mood"
     describe "Ordinary company feels warmer and the right words come more readily."
-    lasts-minutes 1440
+    lasts-minutes 10080
     graded #true
     modifier stat="warmth-gain" kind="scale" amount=40 per-level=#true
     modifier stat="persuasion" kind="flat" amount=1 per-level=#true
@@ -89,19 +90,19 @@ verb "give-keepsake" {
 }
 
 chronicle "moment-found" {
-    significance 420
+    significance 800
     template "{finder} stopped in {loc} and discovered {moment}, easing {eased} points of strain."
     second "eased" type="number"
-    ease "finder" 40 cause="inspiration"
+    ease "finder" 100 cause="inspiration"
     actor "finder"
     value "moment" type="moment"
     item "keepsake" optional=#true
     caused
-    karma "finder" 5
+    karma "finder" 50
 }
 chronicle "moment-echo" {
     second "eased" type="number"
-    ease "finder" 8 cause="inspiration"
+    ease "finder" 80 cause="inspiration"
     significance 60
     template "{finder} found a faint echo of {moment} in {loc}."
     actor "finder"
@@ -120,7 +121,7 @@ chronicle "moment-shared" {
 }
 chronicle "moment-named" {
     significance 400
-    template "{finder} gave a personal name to {moment}, the discovery they found first."
+    template "{finder} gave {moment} a name of their own."
     actor "finder"
     value "moment" type="moment"
     caused
@@ -178,8 +179,8 @@ template "biography-moment-shared" {
     many "Shared {moment} with {other} in {location}."
 }
 template "biography-moment-named" {
-    text "Found {moment} before anyone else and named it {name}."
-    many "Found {moment} before anyone else and named it {name}."
+    text "Named {moment} {name}."
+    many "Named {moment} {name}."
 }
 template "biography-keepsake-given" {
     text "Gave {thing} to {other}, with the story of {moment}."

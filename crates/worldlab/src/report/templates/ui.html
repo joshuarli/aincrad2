@@ -5,17 +5,21 @@
 
 {# Key facts: a labelled grid of short values. `class` says how it is laid out (wide, summary, compact). #}
 {% macro facts(rows, class) %}
-<dl class="facts {{ class }}">
-    {% for row in rows %}
-        <div{% if row.described %} class="description"{% endif %}><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
-    {% endfor %}
-</dl>
+{# A grid with nothing in it is not written: what is empty is not mentioned. #}
+{% if rows %}
+    <dl class="facts {{ class }}">
+        {% for row in rows %}
+            <div{% if row.described %} class="description"{% endif %}><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
+        {% endfor %}
+    </dl>
+{% endif %}
 {% endmacro %}
 
 {# A dated timeline: a day, then what happened on it. #}
 {% macro story(lines) %}
 <ol class="story">
-    {% for line in lines %}<li><span class="day">{{ line.day }}</span>{{ line.told }}</li>{% endfor %}
+    {# A line with no day of its own, as one that says how many more there are, has no stamp. #}
+    {% for line in lines %}<li>{% if line.day %}<span class="day">{{ line.day }}</span>{% endif %}{{ line.told }}</li>{% endfor %}
 </ol>
 {% endmacro %}
 
@@ -67,4 +71,60 @@
 {# The chips that open what a line tells of: kept fights, notable works, outings. #}
 {% macro chips(links, mark="") %}
 {% if links %}<p class="fights"{% if mark %} {{ mark }}{% endif %}>{{ links }}</p>{% endif %}
+{% endmacro %}
+
+{# Remaining strength over a lighter trace of what was just lost: `before` and `after` are hundredths of the whole. #}
+{% macro hp_bar(before, after, said) %}
+<span class="hp" style="--before:{{ before }};--after:{{ after }}" role="img" aria-label="{{ said }}"></span>
+{% endmacro %}
+
+{# Nerve as ink growing denser across five levels, with its figure of a hundred. #}
+{% macro nerve_bar(stress, said) %}
+<span class="nerve-reading">
+    <svg class="nerve-bar" viewBox="0 0 122 16" role="img" aria-label="{{ said }}: {{ stress }}/100, five nerve levels">
+        <title>{{ said }}: {{ stress }}/100</title>
+        <rect class="nerve-rail" x="1" y="2" width="120" height="12" rx="3"/>
+        {% set width = stress * 120 // 100 %}
+        {% for level in range(5) %}
+            <rect class="nerve-segment" data-level="{{ level + 1 }}" x="{{ level * 24 + 1 }}" y="3" width="{{ [[width - level * 24, 0]|max, 24]|min }}" height="10"/>
+        {% endfor %}
+        <path class="nerve-divisions" d="M25 3v10M49 3v10M73 3v10M97 3v10"/>
+    </svg>
+    <span class="nerve-number">{{ stress }}/100</span>
+</span>
+{% endmacro %}
+
+{# One belief something rested on: what it was of, what was believed, whether that was so, and whose word it was. #}
+{% macro belief(held) %}
+{{ held.fact }}: believed {{ held.value }} ·{{ " " }}
+{%- if held.so == "false" %}<span class="state" data-state="dead">false</span> it was {{ held.truth }}
+{%- elif held.so == "true" %}<span class="state" data-state="alive">true</span>
+{%- else %}<span class="state">not known</span> the pack has no way to say what was so{% endif %}
+{{ " " }}· {{ held.source }}
+{% endmacro %}
+
+{# One lane of a timeline: a name and a figure at the left, the lane's plot beside it on the shared scale of days. #}
+{% macro lane(name, figure, width, height, said, class="") %}
+<div class="tl-lane{% if class %} {{ class }}{% endif %}"><span class="tl-name">{{ name }}<small>{{ figure }}</small></span><svg class="tl-plot" viewBox="0 0 {{ width }} {{ height }}" role="img" aria-label="{{ said }}">{{ caller() }}</svg></div>
+{% endmacro %}
+
+{# A lane that is one drawing with nothing in it to open: its words are its title, which names it and shows under a resting pointer. #}
+{% macro plain_lane(name, figure, width, height, said, class="") %}
+<div class="tl-lane{% if class %} {{ class }}{% endif %}"><span class="tl-name">{{ name }}<small>{{ figure }}</small></span><svg class="tl-plot" viewBox="0 0 {{ width }} {{ height }}" role="img"><title>{{ said }}</title>{{ caller() }}</svg></div>
+{% endmacro %}
+
+{# The days along the foot of a timeline: a rule, a tick at every few days and the day's number under it. #}
+{% macro axis(days) %}
+{% call lane("Day", "", days.width, 16, "Days " ~ days.first ~ " to " ~ days.last, "tl-axis") %}
+    <path class="tl-rule" d="M0 .5H{{ days.width }}{{ days.ticks }}"/>
+    {% for label in days.labels %}<text x="{{ label.x }}" y="14" text-anchor="{{ label.anchor }}">{{ label.day }}</text>{% endfor %}
+{% endcall %}
+{% endmacro %}
+
+{# A faint line down a lane at each floor's fall, so every lane shows where the climb turned. #}
+{% macro guides(falls) %}{% if falls %}<path class="tl-guide" d="{{ falls }}"/>{% endif %}{% endmacro %}
+
+{# A link drawn as a mark: it opens an entry and is named by it. #}
+{% macro mark(link) %}
+<a class="tl-mark" data-ref="{{ link.key }}" data-kind="{{ link.kind }}"{% if link.result %} data-result="{{ link.result }}"{% endif %}>{{ caller() }}</a>
 {% endmacro %}

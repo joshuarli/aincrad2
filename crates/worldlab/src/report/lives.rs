@@ -5,7 +5,6 @@ use std::fmt::Write;
 use a2_base::fixed::mul_div;
 use a2_base::ids::PlayerId;
 use a2_sim::state::Life;
-use super::escape;
 use super::sheets::Ctx;
 use super::timeline::day_start;
 
@@ -34,11 +33,10 @@ impl Ctx<'_> {
         }
         if path.is_empty() {write!(path,"M0 {}",y(i64::from(player.body.level))).expect("string write");}
         write!(path,"H{}",x(until)).expect("string write");
-        let now=y(i64::from(player.body.level));
-        let (close,said)=match player.life {
-            Life::Dead {at,..}=>(format!("<path class=\"tl-died\" d=\"M{} {}v8\"/>",x(at.0).clamp(1,WIDTH-1),now-4),format!("Level {} when they died on day {}",player.body.level,at.day())),
-            Life::Alive=>(format!("<circle class=\"life-now\" cx=\"{}\" cy=\"{now}\" r=\"2\"/>",WIDTH-2),format!("Level {} on day {}",player.body.level,world.time.day())),
+        let (died,said)=match player.life {
+            Life::Dead {at,..}=>(Some(x(at.0).clamp(1,WIDTH-1)),format!("Level {} when they died on day {}",player.body.level,at.day())),
+            Life::Alive=>(None,format!("Level {} on day {}",player.body.level,world.time.day())),
         };
-        format!("<svg class=\"life-spark\" viewBox=\"0 0 {WIDTH} {HEIGHT}\" role=\"img\"><title>{}</title><path class=\"tl-rule\" d=\"M0 {}.5H{WIDTH}\"/><path class=\"tl-line\" d=\"{path}\"/>{close}</svg>",escape(&said),HEIGHT-1)
+        self.assets.render("sparks.html",minijinja::context! {kind=>"life",width=>WIDTH,height=>HEIGHT,said,path,died,level=>y(i64::from(player.body.level))})
     }
 }

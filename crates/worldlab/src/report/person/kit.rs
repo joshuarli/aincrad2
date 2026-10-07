@@ -6,7 +6,7 @@ use super::super::sheets::{Ctx,Ref};
 impl Ctx<'_> {
     /// Everything a person has on them as one drawing: what is wielded and worn about a
     /// figure, the belt at its waist, and the pack beside it.
-    pub(super) fn person_kit(&self,id:PlayerId,title:&str)->String {
+    pub(in super::super) fn person_kit(&self,id:PlayerId)->String {
         let player=&self.saved.world.players[id.index()];let content=&self.saved.content;
         let thing=|target:Ref,note:String|context! {name=>html(self.mention(target)),note};
         let piece=|item|thing(Ref::Gear(item),String::new());
@@ -19,7 +19,6 @@ impl Ctx<'_> {
         // Someone with nothing on them at all has no drawing.
         if player.weapon.is_none()&&player.armor.is_none()&&belt.is_empty()&&pack.is_empty() {return String::new();}
         self.assets.render("kit.html",context! {
-            title,
             weapon=>player.weapon.map(piece),armor=>player.armor.map(piece),
             made=>player.fighting.injuries.iter().filter_map(|injury|injury.prosthetic).map(piece).collect::<Vec<_>>(),
             belt,pack,

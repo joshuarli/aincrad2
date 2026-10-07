@@ -427,7 +427,6 @@ function openFromAddress() {
     if (tab !== currentTab) {
         while (stack.length > 0) closeTop();
         showTab(tab);
-        window.scrollTo({ top: 0, behavior: 'instant' });
     }
     if (rest && stack.at(-1)?.key !== rest && !openModal(rest, null)) {
         document.getElementById(addressOf(tab, rest))?.scrollIntoView();
@@ -445,14 +444,14 @@ document.addEventListener('click', event => {
         light(marker);
         return;
     }
-    // A tab is a place in the page's history: Back returns to the one before.
+    // A tab is a place in the page's history: Back returns to the one before. The page
+    // changes where it stands: the reader is left looking at the same part of the other floor.
     const tabLink = event.target.closest('.floor-tabs [data-floor]');
     if (tabLink) {
         event.preventDefault();
         const tab = tabLink.dataset.floor;
         if (tab === currentTab) return;
         showTab(tab);
-        window.scrollTo({ top: 0, behavior: 'instant' });
         const address = addressOf(tab, '');
         history.pushState(null, '', address ? `#${address}` : location.pathname + location.search);
         return;

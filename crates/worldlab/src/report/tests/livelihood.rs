@@ -14,7 +14,8 @@ fn block(sheet:&str,heading:&str)->Option<String> {
 fn a_sheet_says_what_someone_did_for_a_living_and_what_living_cost_them() {
     let mut saved=fixture();
     let untouched=render(&saved);
-    assert!(block(sheet_in(&untouched,"p0"),"Work").is_none()&&block(sheet_in(&untouched,"p0"),"Living").is_none(),"nothing is said of someone who has done nothing");
+    // Living still shows what they have on them; it has no row to say of how they lived.
+    assert!(block(sheet_in(&untouched,"p0"),"Work").is_none()&&!sheet_in(&untouched,"p0").split("<h3>Living</h3>").nth(1).is_some_and(|living|living.split("<h3>").next().unwrap().contains("<dt>")),"nothing is said of someone who has done nothing");
     let content=saved.content.clone();
     let angler=content.careers.iter().find(|career|career.name=="angler").unwrap();
     let fish=content.fish.iter().find(|fish|!fish.named).unwrap().item;
@@ -58,14 +59,14 @@ fn a_sheet_says_what_someone_did_for_a_living_and_what_living_cost_them() {
     assert_eq!(row(&living,"Col spent"),"140 on food · 6 on drink · 40 on beds · 300 on rent");
     // The blocks stand between who the person is and their life story, and what they name opens.
     let at=|heading:&str|sheet.find(&format!("<h3>{heading}</h3>")).unwrap_or_else(||panic!("a {heading} block"));
-    assert!(at("Carried")<at("Lifeline")&&at("Character")<at("Work")&&at("Work")<at("Living"));
+    assert!(at("Character")<at("Work")&&at("Work")<at("Living")&&sheet[at("Living")..].contains("class=\"kit\""),"what they carry is drawn under how they live");
     for opened in [Ref::Term(Term::Career(angler.id)).key(),Ref::Term(Term::Skill(content.runtime.skill(SkillName::Fishing).unwrap())).key(),Ref::Gear(weapon).key(),Ref::Kind(fish).key(),Ref::Term(Term::Scale(scales::scale(&content,ScaleName::FareGrade).def.id)).key()] {
         assert!(sheet.contains(&format!("=\"{opened}\""))&&html.contains(&format!("data-sheet=\"{opened}\"")),"{opened} is a link with an entry behind it");
     }
     // The other angler has the place above, and nothing else to say.
     let other=block(sheet_in(&html,"p3"),"Work").unwrap();
     assert_eq!(row(&other,"Fishing"),"1st of 2 · 40 landed in 0 hours");
-    assert!(block(sheet_in(&html,"p3"),"Living").is_none());
+    assert!(!block(sheet_in(&html,"p3"),"Living").is_some_and(|living|living.contains("<dt>")),"Living holds what they carry and no row of its own");
     // A skill of their trade that they have practised is ranked in the directory, not repeated here.
     saved.world.players[0].proficiency.insert(content.runtime.skill(SkillName::Fishing).unwrap(),Permille::new(450));
     assert_eq!(block(sheet_in(&render(&saved),"p0"),"Work"),Some(work));

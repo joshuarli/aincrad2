@@ -1,0 +1,19 @@
+{% from "ui.html" import facts, hp_bar %}
+{# The people who entered a kept fight: each opens to how they were set to fight and what they carried in. #}
+<h3>{{ title }}</h3>
+<ul class="roster">
+    {% for fighter in fighters %}
+        <li>
+            <details class="fighter">
+                <summary>
+                    <span class="who">{{ fighter.name }}</span>
+                    {{ hp_bar(fighter.entered, fighter.entered, "Strength on entering") }}
+                    <span class="hpn">{{ strength }}: {{ fighter.health }}</span>
+                    {# A status someone enters in is there because of a condition they carried to the fight. #}
+                    {% if fighter.carried %}<span class="meta carried">{{ fighter.carried|join(" · ") }}</span>{% endif %}
+                </summary>
+                {{ facts(fighter.facts, "compact") }}
+            </details>
+        </li>
+    {% endfor %}
+</ul>

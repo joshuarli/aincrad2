@@ -1,8 +1,9 @@
 //! One person's record in one craft: what they made of it that the run still holds, by
 //! kind and grade, with every named piece a link. The player directory's field rankings and a person's
 //! own sheet both open it, so the figures beside a name can be looked into.
+use minijinja::context;
+use super::assets::html;
 use std::collections::BTreeMap;
-use std::fmt::Write;
 use a2_base::ids::{ItemId,ItemKindId,PlayerId,SkillId};
 use a2_content::Made;
 use super::codex::Term;
@@ -50,27 +51,21 @@ impl Ctx<'_> {
         let field=self.fields().iter().find(|field|field.skill==Some(skill));
         let placed=field.and_then(|field|field.place(who).map(|(place,placing)|(field,place,placing)));
         let craft=self.mention(Term::Skill(skill));
-        let mut body=match placed {
-            Some((field,place,placing))=>format!("<p class=\"lede\">{} stood {} of {} at {craft}: {}.</p>",self.mention(Ref::Player(who)),super::livelihood::ordinal(place),field.placings.len(),placing.figures.iter().map(|figure|self.told(&figure.text,&figure.mentions)).collect::<Vec<_>>().join(" · ")),
-            None=>format!("<p class=\"lede\">{} has no place at {craft}.</p>",self.mention(Ref::Player(who))),
+        let lede=match placed {
+            Some((field,place,placing))=>format!("{} stood {} of {} at {craft}: {}.",self.mention(Ref::Player(who)),super::livelihood::ordinal(place),field.placings.len(),placing.figures.iter().map(|figure|self.told(&figure.text,&figure.mentions)).collect::<Vec<_>>().join(" · ")),
+            None=>format!("{} has no place at {craft}.",self.mention(Ref::Player(who))),
         };
         let made=self.made_in(who,skill);
-        let row=|(grade,kind):&(std::cmp::Reverse<u8>,ItemKindId),held:&Batch|{
-            // Pieces of one kind share a name, so each is a number that opens it.
-            let pieces=held.pieces.iter().take(PIECES).enumerate().map(|(index,item)|self.mention_as(Ref::Gear(*item),&(index+1).to_string())).collect::<Vec<_>>().join(" · ");
-            let rest=held.pieces.len().saturating_sub(PIECES);
-            format!("<tr><th scope=\"row\">{}</th><td>{}</td><td class=\"num\">{}</td><td>{pieces}{}</td></tr>",self.mention(Ref::Kind(*kind)),self.grade(*kind,grade.0),held.count,if rest>0 {format!(" · and {rest} more")} else {String::new()})
+        let row=|((grade,kind),held):(&(std::cmp::Reverse<u8>,ItemKindId),&Batch)|context! {
+            kind=>html(self.mention(Ref::Kind(*kind))),grade=>html(self.grade(*kind,grade.0)),count=>held.count,rest=>held.pieces.len().saturating_sub(PIECES),
+            pieces=>held.pieces.iter().take(PIECES).enumerate().map(|(index,item)|html(self.mention_as(Ref::Gear(*item),&(index+1).to_string()))).collect::<Vec<_>>(),
         };
-        let table=|rows:String|format!("<div class=\"tally-scroll\"><table class=\"tally-table doings\"><thead><tr><th scope=\"col\">Made</th><th scope=\"col\">Grade</th><th scope=\"col\" class=\"num\">How many</th><th scope=\"col\">Each piece</th></tr></thead><tbody>{rows}</tbody></table></div>");
-        // What is above the lowest grade is shown; the rest is one line that opens.
         let (good,poor):(Vec<_>,Vec<_>)=made.iter().partition(|((grade,_),_)|grade.0>LOWEST_GRADE);
-        if !good.is_empty() {write!(body,"<h3>What they made</h3>{}",table(good.iter().map(|(key,held)|row(key,held)).collect())).expect("string write");}
-        if !poor.is_empty() {
-            let count:u32=poor.iter().map(|(_,held)|held.count).sum();
-            write!(body,"{}<details class=\"more\"><summary>{} of the lowest grade</summary>{}</details>",if good.is_empty() {"<h3>What they made</h3><p class=\"note\">Nothing above the lowest grade.</p>"} else {""},plural(count,"thing","things"),table(poor.iter().map(|(key,held)|row(key,held)).collect())).expect("string write");
-        }
-        if made.is_empty() {body.push_str("<p class=\"note\">The run holds none of it piece by piece: what was made was used up, or was never followed. The figures above are the run's own count.</p>");}
-        body.push_str(&Facts::default().add("Their own sheet",self.mention(Ref::Player(who))).html(self.assets,"wide"));
+        let body=self.assets.render("craft-sheet.html",context! {
+            lede=>html(lede),poor_count=>plural(poor.iter().map(|(_,held)|held.count).sum::<u32>(),"thing","things"),
+            good=>good.into_iter().map(row).collect::<Vec<_>>(),poor=>poor.into_iter().map(row).collect::<Vec<_>>(),
+            own=>Facts::default().add("Their own sheet",self.mention(Ref::Player(who))).rows(),
+        });
         Entry {kind:"record",eyebrow:"Work record".into(),title:escape(&self.craft_label(who,skill)),tip:placed.map_or(String::new(),|(field,place,_)|format!("{} of {} at {}",super::livelihood::ordinal(place),field.placings.len(),field.title.to_lowercase())),body,attrs:String::new()}
     }
 }

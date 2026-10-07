@@ -14,6 +14,13 @@ async function inReport(run, viewport) {
         const page = await browser.newPage({ viewport });
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
+        // An entry that differs between floors is stored once for each: the one a test means is the shown floor's.
+        await page.addInitScript(() => {
+            window.servingShownTab = key => {
+                const shown = Array.from(document.querySelectorAll('.floor-tabs [data-floor]')).at(-1).dataset.floor;
+                return Array.from(document.querySelectorAll(`template[data-sheet="${key}"]`)).find(entry => !entry.dataset.floors || entry.dataset.floors.split(' ').includes(shown));
+            };
+        });
         await page.goto(pathToFileURL(report).href);
         await run(page);
         assert.deepEqual(errors, []);
@@ -45,7 +52,7 @@ test('/ opens search, typing stays literal, and x closes only the top dialog', (
     assert.equal(await page.locator('#search-query').inputValue(), '/x');
     assert.equal(await page.locator('#search-layer').isVisible(), true);
     // The standings live in the floor guide, which is in the page's library until it is opened.
-    const name = await page.evaluate(() => document.querySelector('template[data-sheet="directory-floor"]').content.querySelector('.leaderboard-row [data-ref]').textContent);
+    const name = await page.evaluate(() => servingShownTab('directory-floor').content.querySelector('.leaderboard-row [data-ref]').textContent);
     await page.locator('#search-query').fill(name);
     await page.locator('#search-results a').first().waitFor();
     await page.keyboard.press('ArrowDown');
@@ -55,7 +62,7 @@ test('/ opens search, typing stays literal, and x closes only the top dialog', (
     await page.locator('#search-results a').first().waitFor();
     const tip = await page.locator('#search-results a').first().locator('.search-result-tip').textContent();
     const key = await page.locator('#search-results a').first().getAttribute('data-search-key');
-    const expectedTip = await page.locator(`template[data-sheet="${key}"]`).first().getAttribute('data-tip');
+    const expectedTip = await page.evaluate(entry => servingShownTab(entry).dataset.tip, key);
     assert.equal(tip, expectedTip);
     assert.match(tip, /#1.*Alive.*level/i);
     await page.locator('#search-results a').first().click();

@@ -3,6 +3,8 @@
 //! to the history's moment, so that a floor's fall, a death and a month in one town sit
 //! where they happened. A mark that stands for something with a sheet is a link to it and
 //! is named by the page's own tooltip; every other mark carries its figures as a title.
+use minijinja::{context,Value};
+use super::assets::html;
 use std::collections::BTreeMap;
 use hashbrown::HashMap;
 use std::fmt::Write;
@@ -56,22 +58,11 @@ impl Scale {
     fn midday(&self,day:u32)->i64 {(self.x(day_start(day))+self.x(day_start(day+1)))/2}
 }
 
-/// One row of a timeline: what it is, a figure under the name, and its drawing. `said`
-/// is the drawing in words: its name for a reader who cannot see it.
-pub(super) fn lane(class:&str,name:&str,figure:&str,scale:&Scale,height:i64,said:&str,body:&str)->String {
-    format!("<div class=\"tl-lane{class}\"><span class=\"tl-name\">{name}<small>{figure}</small></span><svg class=\"tl-plot\" viewBox=\"0 0 {} {height}\" role=\"img\" aria-label=\"{}\">{body}</svg></div>",scale.width,escape(said))
-}
-/// A lane that is one drawing with nothing in it to open: its words are its title, which
-/// names it for every reader and shows under a resting pointer.
-fn plain_lane(class:&str,name:&str,figure:&str,scale:&Scale,height:i64,said:&str,body:&str)->String {
-    format!("<div class=\"tl-lane{class}\"><span class=\"tl-name\">{name}<small>{figure}</small></span><svg class=\"tl-plot\" viewBox=\"0 0 {} {height}\" role=\"img\"><title>{}</title>{body}</svg></div>",scale.width,escape(said))
-}
-
-/// The days along the foot of a timeline: a rule, a tick at every few days and the day's number under it.
-pub(super) fn axis(scale:&Scale,days:u32)->String {
+/// The days along the foot of a timeline, for a template to draw: where the ticks fall and which days are numbered.
+pub(super) fn axis(scale:&Scale,days:u32)->Value {
     let first=scale.first_day();
     let step:u32=match days-first {0..=20=>2,21..=60=>5,61..=150=>10,_=>30};
-    let mut ticks=String::new();let mut labels=String::new();
+    let mut ticks=String::new();let mut labels=Vec::new();
     // The last day is always said; a tick whose number would sit under it gives way.
     let last=days%step!=0;
     // Ticks fall on the same days whatever stretch is drawn: the multiples of the step.
@@ -79,11 +70,10 @@ pub(super) fn axis(scale:&Scale,days:u32)->String {
         let x=scale.x(day_start(day));
         write!(ticks,"M{x} 0v4").expect("string write");
         if last&&scale.width-x<34 {continue;}
-        let anchor=if x<8 {"start"} else if x>scale.width-8 {"end"} else {"middle"};
-        write!(labels,"<text x=\"{x}\" y=\"14\" text-anchor=\"{anchor}\">{day}</text>").expect("string write");
+        labels.push(context! {x,day,anchor=>if x<8 {"start"} else if x>scale.width-8 {"end"} else {"middle"}});
     }
-    if last {write!(labels,"<text x=\"{}\" y=\"14\" text-anchor=\"end\">{days}</text>",scale.width).expect("string write");}
-    lane(" tl-axis","Day","",scale,16,&format!("Days {first} to {days}"),&format!("<path class=\"tl-rule\" d=\"M0 .5H{}{ticks}\"/>{labels}",scale.width))
+    if last {labels.push(context! {x=>scale.width,day=>days,anchor=>"end"});}
+    context! {first,last=>days,width=>scale.width,ticks,labels}
 }
 
 /// A course in the space of a word: the values in order as one line on their own scale,
@@ -113,28 +103,16 @@ impl Ctx<'_> {
     pub(super) fn world_timeline(&self)->&WorldTimeline {self.timeline.get_or_init(||timeline::world_timeline(&self.saved.world,&self.saved.content))}
     pub(super) fn stays(&self,player:PlayerId)->&[Stay] {&self.stays.get_or_init(||timeline::stays(&self.saved.world,&self.saved.content))[player.index()]}
 
-    /// A link drawn as a mark: it opens `target` and is named by its entry. `kind` and `attrs` style it.
-    fn mark(&self,target:Ref,kind:&str,attrs:&str,shape:&str)->String {
-        let key=self.key(target);
-        format!("<a class=\"tl-mark\" data-ref=\"{key}\" data-kind=\"{kind}\"{attrs}>{shape}</a>")
-    }
-    /// A kept fight as a mark tinted by how it came out.
-    fn fight_mark(&self,fight:Ref,shape:&str)->String {
+    /// What a mark opens, for a template to draw as a link: an entry by its key, styled by its kind.
+    fn opens(&self,target:Ref,kind:&str)->(String,String,&'static str) {(self.key(target),kind.to_owned(),"")}
+    /// A kept fight as what its mark opens, tinted by how it came out.
+    fn opens_fight(&self,fight:Ref)->(String,String,&'static str) {
         let Ref::Fight(id)=fight else {unreachable!("only a fight is marked as one")};
-        self.mark(fight,"battle",&format!(" data-result=\"{}\"",super::fight::result_name(self.fight(id).result).1),shape)
+        (self.key(fight),"battle".to_owned(),super::fight::result_name(self.fight(id).result).1)
     }
     /// A faint line down a lane at each floor's fall, so every lane shows where the climb turned.
     fn guides(&self,scale:&Scale,height:i64)->String {
-        let falls:String=self.world_timeline().floors.iter().filter_map(|floor|floor.cleared).map(|at|format!("M{} 0V{height}",scale.x(at))).collect();
-        if falls.is_empty() {String::new()} else {format!("<path class=\"tl-guide\" d=\"{falls}\"/>")}
-    }
-
-    /// The same for a lane of the world's own timeline, where the stretch this tab tells is
-    /// also set on a faint ground, so what came before it reads as before. A person's
-    /// lifeline has no such ground: their sheet is the same in every tab that can share it.
-    fn world_guides(&self,scale:&Scale,height:i64)->String {
-        let stretch=self.since.map_or(String::new(),|since|{let from=scale.x(since);format!("<rect class=\"tl-stretch\" x=\"{from}\" y=\"0\" width=\"{}\" height=\"{height}\"/>",(scale.width-from).max(1))});
-        format!("{stretch}{}",self.guides(scale,height))
+        self.world_timeline().floors.iter().filter_map(|floor|floor.cleared).map(|at|format!("M{} 0V{height}",scale.x(at))).collect()
     }
 
     /// The run's days under the masthead: the floors, the living, the dead, the raids, and
@@ -144,33 +122,30 @@ impl Ctx<'_> {
         let scale=Scale::new(told.end,WORLD_WIDTH);let days=told.end.day();
         let name=|id:PlayerId|a2_analysis::history::player_name(world,&saved.content,id).to_owned();
         let place=|id:LocationId|self.label(Ref::Location(id));
-        let mut out=format!("<figure id=\"{anchor}\" class=\"timeline\" aria-label=\"Timeline\">");
+        let link=|(key,kind,result):(String,String,&'static str)|context! {key,kind,result};
 
         // Floors: a bar for as long as each stood open, and a mark for each turn of its climb.
-        let mut body=self.world_guides(&scale,i64::try_from(told.floors.len()).expect("floors fit")*28);let mut said=Vec::new();
-        for (row,floor) in told.floors.iter().enumerate() {
-            let top=i64::try_from(row).expect("floors fit")*28;
+        let floors_height=i64::try_from(told.floors.len()).expect("floors fit")*28;let mut said=Vec::new();
+        let rows:Vec<_>=told.floors.iter().enumerate().map(|(row,floor)| {
             let (from,to)=(scale.x(floor.opened),scale.x(floor.cleared.unwrap_or(told.end)));
             let state=match floor.cleared {Some(at)=>format!("fell day {}",at.day()),None=>"standing".into()};
             let label=format!("Floor {} · opened day {} · {state}",floor.floor,floor.opened.day());
-            let (x,anchor)=if from>scale.width-170 {(scale.width,"end")} else {(from,"start")};
-            write!(body,"<text x=\"{x}\" y=\"{}\" text-anchor=\"{anchor}\">{label}</text><rect class=\"tl-floor\"{} x=\"{from}\" y=\"{}\" width=\"{}\" height=\"8\" rx=\"4\"/>",top+10,if floor.cleared.is_none() {" data-open"} else {""},top+15,(to-from).max(2)).expect("string write");
-            if let Some((at,Some(by)))=floor.reached {
-                write!(body,"<circle class=\"tl-reached\" cx=\"{}\" cy=\"{}\" r=\"3.5\"><title>Day {} · {} was the first to stand on floor {}</title></circle>",scale.x(at),top+19,at.day(),escape(&name(by)),floor.floor).expect("string write");
-            }
-            for (boss,at) in &floor.field_bosses {
-                let x=scale.x(*at);
-                body.push_str(&self.mark(Ref::Boss(*boss),"boss","",&format!("<path class=\"tl-boss\" d=\"M{} {}l4-8l4 8z\"/>",x-4,top+23)));
-            }
-            if let (Some(boss),Some(_))=(floor.boss,floor.cleared) {
-                // The fall opens the fight that won it where the run kept it, and the boss's own sheet otherwise.
+            let (label_x,anchor)=if from>scale.width-170 {(scale.width,"end")} else {(from,"start")};
+            said.push(label.clone());
+            // The fall opens the fight that won it where the run kept it, and the boss's own sheet otherwise.
+            let fall=floor.boss.zip(floor.cleared).map(|(boss,_)| {
                 let clear=a2_analysis::floors::clears(world,&saved.content).into_iter().find(|clear|clear.boss==boss);
-                let shape=format!("<circle class=\"tl-boss\" cx=\"{to}\" cy=\"{}\" r=\"5\"/>",top+19);
-                body.push_str(&match clear.and_then(|clear|self.fight_of(clear.event)) {Some(fight)=>self.fight_mark(fight,&shape),None=>self.mark(Ref::Boss(boss),"boss","",&shape)});
+                link(match clear.and_then(|clear|self.fight_of(clear.event)) {Some(fight)=>self.opens_fight(fight),None=>self.opens(Ref::Boss(boss),"boss")})
+            });
+            context! {
+                top=>i64::try_from(row).expect("floors fit")*28,label,label_x,anchor,open=>floor.cleared.is_none(),from,to,wide=>(to-from).max(2),fall,
+                reached=>match floor.reached {Some((at,Some(by)))=>Some(context! {x=>scale.x(at),said=>format!("Day {} · {} was the first to stand on floor {}",at.day(),name(by),floor.floor)}),_=>None},
+                field_bosses=>floor.field_bosses.iter().map(|(boss,at)|{let (key,kind,result)=self.opens(Ref::Boss(*boss),"boss");context! {key,kind,result,x=>scale.x(*at)}}).collect::<Vec<_>>(),
             }
-            said.push(label);
-        }
-        out.push_str(&lane("","Floors","",&scale,i64::try_from(told.floors.len()).expect("floors fit")*28,&said.join("; "),&body));
+        }).collect();
+        // The stretch this tab tells is set on a faint ground, so what came before it reads as before.
+        let floors=context! {height=>floors_height,said=>said.join("; "),rows,falls=>self.guides(&scale,floors_height),
+            stretch=>self.since.map(|since|{let from=scale.x(since);context! {x=>from,width=>(scale.width-from).max(1)}})};
 
         // Every lane under the floors is drawn over the stretch this tab tells and no more, so
         // that a late floor of a long run is not a sliver at the right of each.
@@ -185,82 +160,71 @@ impl Ctx<'_> {
         let mut line=format!("M0 {}",y(before));
         for (index,death) in told.deaths.iter().enumerate().skip(before) {write!(line,"H{}V{}",scale.x(death.time),y(index+1)).expect("string write");}
         write!(line,"H{}",scale.width).expect("string write");
-        let said=format!("{} alive on day {}, {} on day {days}",told.living_after(before),from.day(),told.living_after(dead));
-        let mut body=format!("{}<path class=\"tl-living\" d=\"{line}\"/><text x=\"0\" y=\"{}\">{}</text>",self.guides(&scale,height),y(before)+13,told.living_after(before));
-        if dead>0 {write!(body,"<text x=\"{}\" y=\"{}\" text-anchor=\"end\">{}</text>",scale.width,y(dead)-5,told.living_after(dead)).expect("string write");}
-        out.push_str(&plain_lane("","Alive",&format!("{} of {people}",told.living_after(dead)),&scale,height,&said,&body));
+        let alive=context! {
+            figure=>format!("{} of {people}",told.living_after(dead)),height,line,
+            said=>format!("{} alive on day {}, {} on day {days}",told.living_after(before),from.day(),told.living_after(dead)),
+            first=>told.living_after(before),first_y=>y(before)+13,last=>(dead>0).then(||told.living_after(dead)),last_y=>y(dead)-5,
+        };
 
         // Deaths: one square for each, stacked by the day it fell on.
-        if dead>before {
+        let deaths=(dead>before).then(|| {
             let mut by_day=BTreeMap::<u32,Vec<PlayerId>>::new();
             for death in told.deaths.iter().skip(before) {by_day.entry(death.time.day()).or_default().push(death.player);}
             let most=by_day.values().map(Vec::len).max().expect("someone died");
             let height=i64::try_from(most).expect("deaths fit")*5+1;
-            let mut body=self.guides(&scale,height);
-            for (day,fallen) in &by_day {
+            let marks:Vec<_>=by_day.iter().flat_map(|(day,fallen)| {
                 let x=(scale.midday(*day)-2).clamp(0,scale.width-4);
-                for (index,player) in fallen.iter().enumerate() {
-                    body.push_str(&self.mark(Ref::Death(*player),"death","",&format!("<rect class=\"tl-death\" x=\"{x}\" y=\"{}\" width=\"4\" height=\"4\"/>",height-5*(i64::try_from(index).expect("deaths fit")+1))));
-                }
-            }
+                fallen.iter().enumerate().map(move |(index,player)|(x,height-5*(i64::try_from(index).expect("deaths fit")+1),*player))
+            }).map(|(x,y,player)|{let (key,kind,result)=self.opens(Ref::Death(player),"death");context! {key,kind,result,x,y}}).collect();
             let (worst_day,worst)=by_day.iter().min_by_key(|(day,fallen)|(std::cmp::Reverse(fallen.len()),**day)).expect("someone died");
             let dead=dead-before;
-            out.push_str(&lane("","Deaths",&dead.to_string(),&scale,height,&format!("{dead} deaths on {} days; the most on one day was {} on day {worst_day}",by_day.len(),worst.len()),&body));
-        }
+            context! {figure=>dead,height,marks,falls=>self.guides(&scale,height),said=>format!("{dead} deaths on {} days; the most on one day was {} on day {worst_day}",by_day.len(),worst.len())}
+        });
 
         // Raids: every call as a tick, every muster as a ring, every time a company went in as a mark that opens the outing it went in on, or the fight.
         // What happened in the minute the stretch began belongs to the floor before: its fall.
         let within=|time:SimTime|from.0==0||time>from;
-        let raids:Vec<_>=told.raids.iter().filter(|mark|within(mark.time)).collect();
-        if !raids.is_empty() {
-            let count=|step|raids.iter().filter(|mark|mark.step==step).count();
+        let raided:Vec<_>=told.raids.iter().filter(|mark|within(mark.time)).collect();
+        let raids=(!raided.is_empty()).then(|| {
+            let count=|step|raided.iter().filter(|mark|mark.step==step).count();
             let (called,mustered,fought)=(count(RaidStep::Called),count(RaidStep::Mustered),count(RaidStep::Fought));
-            let height=20;let mut body=self.guides(&scale,height);let mut calls=String::new();
-            for mark in raids.iter().copied() {
+            let mut calls=String::new();let mut marks=Vec::new();
+            for mark in raided.iter().copied() {
                 let x=scale.x(mark.time);
                 match mark.step {
                     RaidStep::Called=>write!(calls,"M{x} 6v8").expect("string write"),
-                    RaidStep::Mustered=>write!(body,"<circle class=\"tl-muster\" cx=\"{x}\" cy=\"10\" r=\"4\"><title>Day {} · a company of {} mustered at {} under {}</title></circle>",mark.time.day(),mark.company,escape(&place(mark.location)),escape(&name(mark.leader))).expect("string write"),
-                    RaidStep::Fought=>{
-                        let shape=format!("<path class=\"tl-fought\" d=\"M{x} 4l6 6l-6 6l-6-6z\"/>");
-                        // The outing tells the raid whole and opens its fight; where the run no longer holds it the mark opens the fight itself.
-                        match (world.expedition_of_event(mark.event),self.fight_of(mark.event)) {
-                            (Some(outing),_)=>body.push_str(&self.mark(Ref::Expedition(outing.id),"expedition",&format!(" data-result=\"{}\"",self.expedition_result(outing.id)),&shape)),
-                            (None,Some(fight))=>body.push_str(&self.fight_mark(fight,&shape)),
-                            (None,None)=>write!(body,"{shape}").expect("string write"),
-                        }
-                    },
+                    RaidStep::Mustered=>marks.push(context! {step=>"mustered",x,said=>format!("Day {} · a company of {} mustered at {} under {}",mark.time.day(),mark.company,place(mark.location),name(mark.leader))}),
+                    // The outing tells the raid whole and opens its fight; where the run no longer holds it the mark opens the fight itself.
+                    RaidStep::Fought=>marks.push(match (world.expedition_of_event(mark.event),self.fight_of(mark.event)) {
+                        (Some(outing),_)=>context! {step=>"fought",x,key=>self.key(Ref::Expedition(outing.id)),kind=>"expedition",result=>self.expedition_result(outing.id)},
+                        (None,Some(fight))=>{let (key,kind,result)=self.opens_fight(fight);context! {step=>"fought",x,key,kind,result}},
+                        (None,None)=>context! {step=>"fought",x,key=>"",kind=>"",result=>""},
+                    }),
                 }
             }
-            if !calls.is_empty() {body=format!("<path class=\"tl-call\" d=\"{calls}\"><title>{called} calls to a raid</title></path>{body}");}
-            out.push_str(&lane("","Raids",&format!("{mustered} mustered · {fought} fought"),&scale,height,&format!("{called} called, {mustered} mustered, {fought} fought"),&body));
-        }
+            context! {figure=>format!("{mustered} mustered · {fought} fought"),said=>format!("{called} called, {mustered} mustered, {fought} fought"),calls,called,marks,falls=>self.guides(&scale,20)}
+        });
 
         // Kept fights and the notable works, each a mark where it happened.
         let rows=3;let pitch=9;let height=i64::try_from(rows).expect("rows fit")*pitch+1;
         let row_y=|seen:&mut HashMap<u32,usize>,day:u32|{let count=seen.entry(day).or_default();let y=height/2+stacked(*count,rows)*pitch;*count+=1;y};
-        let fights:Vec<_>=world.fights.iter().filter(|fight|within(fight.time)).collect();
-        if !fights.is_empty() {
-            let mut body=self.guides(&scale,height);let mut seen=HashMap::new();
-            for fight in fights.iter().copied() {
-                let (x,y)=(scale.x(fight.time),row_y(&mut seen,fight.time.day()));
-                body.push_str(&self.fight_mark(Ref::Fight(fight.id),&format!("<circle class=\"tl-fight\" cx=\"{x}\" cy=\"{y}\" r=\"4\"/>")));
+        let kept:Vec<_>=world.fights.iter().filter(|fight|within(fight.time)).collect();
+        let fights=(!kept.is_empty()).then(|| {
+            let mut seen=HashMap::new();
+            let marks:Vec<_>=kept.iter().map(|fight|{let (key,kind,result)=self.opens_fight(Ref::Fight(fight.id));context! {key,kind,result,x=>scale.x(fight.time),y=>row_y(&mut seen,fight.time.day())}}).collect();
+            context! {
+                height,marks,falls=>self.guides(&scale,height),
+                figure=>if from.0>0 {kept.len().to_string()} else {format!("{} of {}",kept.len(),grouped(u64::from(world.fight_count)))},
+                said=>if before>0||from.0>0 {format!("{} kept fights in this stretch",kept.len())} else {format!("{} fights kept of {} fought",kept.len(),world.fight_count)},
             }
-            let said=if before>0||from.0>0 {format!("{} kept fights in this stretch",fights.len())} else {format!("{} fights kept of {} fought",fights.len(),world.fight_count)};
-            out.push_str(&lane("","Kept fights",&if from.0>0 {fights.len().to_string()} else {format!("{} of {}",fights.len(),grouped(u64::from(world.fight_count)))},&scale,height,&said,&body));
-        }
-        let works:Vec<_>=self.listed_works().into_iter().filter(|(_,time)|within(*time)).collect();
-        if !works.is_empty() {
-            let mut body=self.guides(&scale,height);let mut seen=HashMap::new();
-            for (work,time) in &works {
-                let (x,y)=(scale.x(*time),row_y(&mut seen,time.day()));
-                body.push_str(&self.mark(Ref::Work(*work),"work","",&format!("<path class=\"tl-work\" d=\"M{x} {}l4 4l-4 4l-4-4z\"/>",y-4)));
-            }
-            out.push_str(&lane("","Notable works",&works.len().to_string(),&scale,height,&format!("{} notable works",works.len()),&body));
-        }
-        out.push_str(&axis(&scale,days));
-        write!(out,"<figcaption class=\"note\">{} A square is one death, a dot a kept fight tinted by how it came out, a diamond a notable work; a ring is a raid mustered and each tick before it a call that mustered nobody. Hover names a mark and a click opens it.</figcaption></figure>",if from.0>0 {format!("The floors run across the whole history, with the stretch this tab tells shaded; every lane under them is that stretch alone, from day {}.",from.day())} else {"Every lane runs from the first day to this history's moment.".to_owned()}).expect("string write");
-        out
+        });
+        let listed:Vec<_>=self.listed_works().into_iter().filter(|(_,time)|within(*time)).collect();
+        let works=(!listed.is_empty()).then(|| {
+            let mut seen=HashMap::new();
+            let marks:Vec<_>=listed.iter().map(|(work,time)|{let (key,kind,result)=self.opens(Ref::Work(*work),"work");context! {key,kind,result,x=>scale.x(*time),y=>row_y(&mut seen,time.day())}}).collect();
+            context! {height,marks,falls=>self.guides(&scale,height),figure=>listed.len(),said=>format!("{} notable works",listed.len())}
+        });
+        self.assets.render("timeline.html",context! {anchor,width=>WORLD_WIDTH,floors,falls=>self.guides(&scale,34),alive,deaths,raids,fights,works,days=>axis(&scale,days),since=>(from.0>0).then(||from.day())})
     }
 
     /// One life on the scale of the run: where it was spent as bands tinted by the kind of
@@ -270,8 +234,6 @@ impl Ctx<'_> {
         let saved=self.saved;let world=&saved.world;let player=&world.players[id.index()];
         let scale=Scale::new(world.time,LIFE_WIDTH);let stays=self.stays(id);
         let end=match player.life {Life::Dead {at,..}=>at,Life::Alive=>world.time};
-        let mut out=String::from("<div class=\"timeline life\">");
-
         // Where: each half day belongs to the place most of it was spent in.
         let mut places=BTreeMap::<LocationId,(String,u32,u32)>::new();
         for stay in stays {let entry=places.entry(stay.place).or_default();entry.1+=stay.minutes();entry.2+=1;}
@@ -296,15 +258,15 @@ impl Ctx<'_> {
             if run.map(|(place,_)|place)!=Some(best.0) {close(run,column,&mut places);run=Some((best.0,column));}
         }
         close(run,columns,&mut places);
-        let mut body=self.guides(&scale,14);
-        for (place,(path,minutes,times)) in &places {
-            // A place passed through in less than half a day leaves no band, and is still counted in the figures.
-            if path.is_empty() {continue;}
-            let note=format!("{} here over {}",span_said(*minutes),if *times==1 {"one stay".to_owned()} else {format!("{times} stays")});
-            body.push_str(&self.mark(Ref::Location(*place),"location",&format!(" data-ground=\"{}\" data-note=\"{}\"",ground(saved.content.locations[place.index()].kind),escape(&note)),&format!("<path class=\"tl-band\" d=\"{path}\"/>")));
-        }
-        if let Life::Dead {at,..}=player.life {write!(body,"<path class=\"tl-died\" d=\"M{} 0v14\"><title>Died day {}</title></path>",scale.x(at).min(scale.width-1),at.day()).expect("string write");}
-        out.push_str(&lane("","Where",&super::works::plural(i64::try_from(places.len()).expect("places fit"),"place","places"),&scale,14,&format!("Where {} was, day by day",self.label(Ref::Player(id))),&body));
+        // A place passed through in less than half a day leaves no band, and is still counted in the figures.
+        let bands:Vec<_>=places.iter().filter(|(_,(path,..))|!path.is_empty()).map(|(place,(path,minutes,times))|context! {
+            key=>self.key(Ref::Location(*place)),ground=>ground(saved.content.locations[place.index()].kind),path,
+            note=>format!("{} here over {}",span_said(*minutes),if *times==1 {"one stay".to_owned()} else {format!("{times} stays")}),
+        }).collect();
+        let where_=context! {
+            figure=>super::works::plural(i64::try_from(places.len()).expect("places fit"),"place","places"),said=>format!("Where {} was, day by day",self.label(Ref::Player(id))),bands,
+            died=>match player.life {Life::Dead {at,..}=>Some(context! {x=>scale.x(at).min(scale.width-1),day=>at.day()}),Life::Alive=>None},
+        };
 
         // Level and purse: one small line each, on its own scale, with where it began and stands.
         let marks=&player.days;
@@ -318,41 +280,34 @@ impl Ctx<'_> {
             }
             write!(path,"H{}",scale.x(end)).expect("string write");path
         };
+        let mut courses=Vec::new();
         if let (Some(first),Some(last))=(marks.first(),marks.last()) {
             let level=|mark:&DayMark|i64::from(mark.level);let purse=|mark:&DayMark|i64::from(mark.wallet);
-            let said=format!("Level {} on day {}, {} on day {}",first.level,first.day,last.level,last.day);
-            out.push_str(&plain_lane("","Level",&format!("{} → {}",first.level,last.level),&scale,18,&said,&format!("{}<path class=\"tl-line\" d=\"{}\"/>",self.guides(&scale,18),line(&level,18))));
+            courses.push(context! {name=>"Level",figure=>format!("{} → {}",first.level,last.level),path=>line(&level,18),said=>format!("Level {} on day {}, {} on day {}",first.level,first.day,last.level,last.day)});
             let most=marks.iter().map(|mark|mark.wallet).max().expect("a mark");
-            let said=format!("{} col on day {}, {} on day {}; the most was {}",grouped(u64::from(first.wallet)),first.day,grouped(u64::from(last.wallet)),last.day,grouped(u64::from(most)));
-            out.push_str(&plain_lane("","Purse",&format!("{} col",grouped(u64::from(last.wallet))),&scale,18,&said,&format!("{}<path class=\"tl-line\" d=\"{}\"/>",self.guides(&scale,18),line(&purse,18))));
+            courses.push(context! {name=>"Purse",figure=>format!("{} col",grouped(u64::from(last.wallet))),path=>line(&purse,18),said=>format!("{} col on day {}, {} on day {}; the most was {}",grouped(u64::from(first.wallet)),first.day,grouped(u64::from(last.wallet)),last.day,grouped(u64::from(most)))});
         }
 
         // What they held: a bar through each stretch of days a state lasted.
-        for (state,name) in [(DayMark::HOUSED,"Housed"),(DayMark::WOUNDED,"Wounded"),(DayMark::INFECTED,"Infected"),(DayMark::STRAINED,"Nerve broken"),(DayMark::DRUNK,"Drunk")] {
+        let held:Vec<_>=[(DayMark::HOUSED,"Housed"),(DayMark::WOUNDED,"Wounded"),(DayMark::INFECTED,"Infected"),(DayMark::STRAINED,"Nerve broken"),(DayMark::DRUNK,"Drunk")].into_iter().filter_map(|(state,name)| {
             let spells=timeline::spells(marks,state);
-            if spells.is_empty() {continue;}
+            if spells.is_empty() {return None;}
             let days:u32=spells.iter().map(|(from,to)|to-from+1).sum();
             let path:String=spells.iter().map(|(from,to)|{let (x0,x1)=(scale.x(day_start(*from)),scale.x(day_start(to+1).min(end)));format!("M{x0} 3h{}",(x1-x0).max(2))}).collect();
-            let said=format!("{name} on {days} day{}: {}",if days==1 {""} else {"s"},spells.iter().map(|(from,to)|if from==to {format!("day {from}")} else {format!("days {from}–{to}")}).collect::<Vec<_>>().join(", "));
-            out.push_str(&plain_lane(" tl-held",name,&format!("{days} d"),&scale,6,&said,&format!("<path class=\"tl-spell\" d=\"{path}\"/>")));
-        }
+            Some(context! {name,figure=>format!("{days} d"),path,said=>format!("{name} on {days} day{}: {}",if days==1 {""} else {"s"},spells.iter().map(|(from,to)|if from==to {format!("day {from}")} else {format!("days {from}–{to}")}).collect::<Vec<_>>().join(", "))})
+        }).collect();
 
-        // The life story: a row for each line in the order the story tells them, with a
-        // marker where the line begins and a rule through the days it spans.
-        if !lines.is_empty() {
+        // The life story: a row for each line in the order the story tells them.
+        let story=(!lines.is_empty()).then(|| {
             let height=i64::try_from(lines.len()).expect("lines fit")*STORY_PITCH+2;
-            let mut body=self.guides(&scale,height);
-            for (index,line) in lines.iter().enumerate() {
-                let (x0,x1)=(scale.x(line.from),scale.x(line.to));
-                let y=i64::try_from(index).expect("lines fit")*STORY_PITCH+STORY_PITCH/2+1;
-                let days=if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())};
-                // The whole row answers the pointer, so a line can be found from anywhere along it.
-                // Its title is its days alone: the line itself is told once, in the story below.
-                write!(body,"<a class=\"tl-told\" href=\"#told-{index}\" data-told=\"{index}\"><title>{days}</title><path class=\"tl-row\" d=\"M0 {y}H{}\"/>{}<circle cx=\"{x0}\" cy=\"{y}\" r=\"3\"/></a>",scale.width,if x1-x0>=3 {format!("<path d=\"M{x0} {y}H{x1}\"/>")} else {String::new()}).expect("string write");
+            context! {
+                figure=>super::works::plural(i64::try_from(lines.len()).expect("lines fit"),"line","lines"),height,falls=>self.guides(&scale,height),
+                lines=>lines.iter().enumerate().map(|(index,line)|context! {
+                    from=>scale.x(line.from),to=>scale.x(line.to),y=>i64::try_from(index).expect("lines fit")*STORY_PITCH+STORY_PITCH/2+1,
+                    days=>if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())},
+                }).collect::<Vec<_>>(),
             }
-            out.push_str(&lane("","Story",&super::works::plural(i64::try_from(lines.len()).expect("lines fit"),"line","lines"),&scale,height,"The lines of the life story, each where it happened",&body));
-        }
-        out.push_str(&axis(&scale,world.time.day()));
+        });
 
         // What the drawing shows, in figures: the longest stay, a level that stopped rising,
         // and the longest stretch of days no line of the story covers.
@@ -371,8 +326,9 @@ impl Ctx<'_> {
             covered=covered.max(to);
         }
         if silent.1-silent.0>=QUIET_DAYS {notes.push(format!("Nothing is told of days {}–{}: {} days.",silent.0,silent.1,silent.1-silent.0));}
-        if !notes.is_empty() {write!(out,"<p class=\"note\">{}</p>",notes.join(" ")).expect("string write");}
-        out.push_str("</div>");
-        out
+        self.assets.render("lifeline.html",context! {
+            width=>LIFE_WIDTH,falls14=>self.guides(&scale,14),falls18=>self.guides(&scale,18),where=>where_,courses,held,story,days=>axis(&scale,world.time.day()),
+            notes=>notes.into_iter().map(html).collect::<Vec<_>>(),
+        })
     }
 }

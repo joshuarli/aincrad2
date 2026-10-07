@@ -1,0 +1,18 @@
+{#
+  A person's sheet: the life told down the wide column beside how the person stands down
+  the narrow one. A section the renderer heads itself (one that is several blocks) comes
+  with no title of its own here.
+#}
+<div class="sheet">
+    {% for column in columns %}
+        {% if column.sections or column.brief %}
+            <div class="sheet-{{ column.name }}">
+                {% for section in column.sections %}
+                    {% if section.title %}<h3>{{ section.title }}</h3>{% endif %}
+                    {{ section.body }}
+                {% endfor %}
+                {% if column.brief %}<p class="note">A brief sheet. In a world this large the page keeps the full sheet for the people its own story, panels and standings name.</p>{% endif %}
+            </div>
+        {% endif %}
+    {% endfor %}
+</div>

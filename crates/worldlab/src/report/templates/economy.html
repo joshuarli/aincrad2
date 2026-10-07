@@ -1,6 +1,6 @@
 {#
-  The economy as it changed from day to day. One chart draws the col the purses held
-  against all that had come in and gone out; under it every count and every flow of col
+  The economy as it changed from day to day. One chart draws the col in circulation;
+  under it every count and every flow of col
   is a row with a small line of its own days. Every figure is in the text or a mark's
   title; a mark only repeats it.
 #}
@@ -31,11 +31,23 @@
             {% endfor %}
         </svg>
         <figcaption>
-            <ul class="econ-legend">
-                {% for line in chart.lines %}<li data-line="{{ line.name }}"><i aria-hidden="true"></i>{{ line.said }} <b>{{ line.now }}</b></li>{% endfor %}
-            </ul>
-            <p class="note">Col by day, counted from the first.{% if kept + 1 < days %} The run kept its state for {{ kept }} of its {{ days }} days: the lines join those.{% endif %}</p>
+            <p class="note">Col in circulation by day, {{ chart.lines[0].now }} now.{% if kept + 1 < days %} The run kept its state for {{ kept }} of its {{ days }} days: the lines join those.{% endif %}</p>
         </figcaption>
+    </figure>
+    {# All the col there has been: where it came from at the left, where it went or still is at the right, every band as thick as its col. #}
+    <figure class="econ-flow">
+        <svg class="tl-plot" viewBox="0 0 {{ flow.width }} {{ flow.height }}" role="img" aria-label="{{ flow.said }}">
+            {% for part in flow.ins + flow.outs %}
+                <g class="flow-part" data-flow="{{ part.flow }}"{% if part.flow == "sink" %} data-category="{{ part.name }}"{% endif %}>
+                    <title>{{ part.name }}: {{ part.amount }} col ({{ part.share }})</title>
+                    <path class="flow-band" d="{{ part.band }}"></path>
+                    <rect class="flow-node" x="{{ part.x }}" y="{{ part.y }}" width="{{ flow.node }}" height="{{ part.thick }}"></rect>
+                    <text x="{{ part.label_x }}" y="{{ part.label_y }}" text-anchor="{{ part.anchor }}">{{ part.name }} <tspan class="flow-figure">{{ part.amount }}</tspan></text>
+                </g>
+            {% endfor %}
+            <rect class="flow-trunk" x="{{ flow.trunk_x }}" y="{{ flow.trunk_y }}" width="{{ flow.trunk_w }}" height="{{ flow.trunk_h }}"></rect>
+        </svg>
+        <figcaption class="note">Col as it flowed: what the purses began with and each way more came in, then each way it went out for good and what is still held. A band is as thick as its col.</figcaption>
     </figure>
     <div class="econ-grid">
         {# What was made, caught, eaten and sold: a row for each sort, with what each day added and the count it came to. #}
@@ -45,7 +57,7 @@
                 <p class="field-by">{{ tally.counts }}</p>
                 <ul class="courses">
                     {% for line in tally.lines %}
-                        <li><span class="bar-label">{{ line.label }}</span>{{ course(line.course) }}<b>{{ line.amount }}</b></li>
+                        <li{% if tally.by_rarity %} data-rarity="{{ line.label }}"{% endif %}><span class="bar-label">{% if tally.by_rarity %}<i aria-hidden="true"></i>{% endif %}{{ line.label }}</span>{{ course(line.course) }}<b>{{ line.amount }}</b></li>
                     {% endfor %}
                 </ul>
             </article>
@@ -54,12 +66,6 @@
             <article class="econ">
                 <h3>Where the col went</h3>
                 <p class="field-by">{{ spent.total }} {{ col }} paid to shops, inns, landlords and stations: none of it came back.</p>
-                {# One bar divided as the col was, a part to a colour. #}
-                <div class="stack" role="img" aria-label="{% for part in spent.parts %}{% if not loop.first %}, {% endif %}{{ part.label }} {{ part.share }}{% endfor %}">
-                    {% for part in spent.parts %}
-                        <span data-series="{{ loop.index }}" data-category="{{ part.label }}" style="flex-grow:{{ part.col }}" title="{{ part.label }}: {{ part.amount }} col ({{ part.share }})"></span>
-                    {% endfor %}
-                </div>
                 <ul class="courses legend">
                     {% for part in spent.parts %}
                         <li data-category="{{ part.label }}"><span class="bar-label"><i data-series="{{ loop.index }}" data-category="{{ part.label }}" aria-hidden="true"></i>{{ part.label }}</span>{{ course(part.course) }}<b>{{ part.amount }} col</b><small>{{ part.share }}</small></li>

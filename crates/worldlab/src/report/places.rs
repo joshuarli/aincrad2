@@ -1,7 +1,6 @@
 //! Where it happened: a schematic of each floor reached, with who is where and where the
 //! dead fell, and a sheet for every place.
 //! `a2_analysis::places` lays a floor out and counts; this draws and words it.
-use std::fmt::Write;
 use minijinja::context;
 use super::assets::html;
 use a2_analysis::places::{self,Layout,PlaceFigures,Spot};
@@ -47,16 +46,15 @@ impl<'a> Ctx<'a> {
             (x,y)
         };
         let name=|place:LocationId|self.label(Ref::Location(place));
-        let mut ways=String::new();let mut gates=String::new();
+        let mut ways=Vec::new();let mut gates=Vec::new();
         let mut spurs=vec![0i64;content.locations.len()];
         for edge in content.edges.iter().filter(|edge|!content.is_retired(edge.id)) {
             let open=places::way_open(world,content,edge);
-            let state=if open {""} else {" data-closed"};
             let said=format!("{} to {}: {} minutes{}{}",name(edge.from),name(edge.to),edge.minutes,if edge.hidden {", hidden until found"} else {""},if open {String::new()} else {format!(", {}",self.waits_on(edge))});
             match (layout.spot(edge.from),layout.spot(edge.to)) {
                 (Some(from),Some(to))=>{
                     let ((x0,y0),(x1,y1))=(at(from),at(to));
-                    write!(ways,"<path class=\"map-way\"{state}{} d=\"M{x0} {y0}L{x1} {y1}\"><title>{}</title></path>",if edge.hidden {" data-hidden"} else {""},escape(&said)).expect("string write");
+                    ways.push(context! {closed=>!open,hidden=>edge.hidden,x0,y0,x1,y1,said});
                 },
                 // A way off the floor is a short spur with the floor it leads to.
                 (Some(here),None)|(None,Some(here))=>{
@@ -68,36 +66,29 @@ impl<'a> Ctx<'a> {
                     let nth=&mut spurs[here.place.index()];
                     let (dx,dy)=if here.deep {(26,-20)} else {(-18,18+*nth*12)};
                     *nth+=1;
-                    write!(gates,"<g class=\"map-gate\"{state}><title>{}</title><path d=\"M{x} {y}l{dx} {dy}\"/><text x=\"{}\" y=\"{}\" text-anchor=\"{}\">floor {}</text></g>",escape(&said),x+dx+if here.deep {3} else {-3},y+dy+3,if here.deep {"start"} else {"end"},beyond.number).expect("string write");
+                    gates.push(context! {closed=>!open,said,x,y,dx,dy,label_x=>x+dx+if here.deep {3} else {-3},label_y=>y+dy+3,anchor=>if here.deep {"start"} else {"end"},floor=>beyond.number});
                 },
                 (None,None)=>{},
             }
         }
-        let mut nodes=String::new();
-        for spot in &layout.spots {
+        let drawn:Vec<_>=layout.spots.iter().map(|spot| {
             let (x,y)=at(spot);let place=&content.locations[spot.place.index()];let held=&figures[spot.place.index()];
             let radius=7+root(held.here.len());
-            let key=self.key(Ref::Location(spot.place));
             let mut note=vec![format!("{} here",held.here.len())];
             if !held.fell.is_empty() {note.push(format!("{} died here",held.fell.len()));}
             if held.hunts>0 {note.push(format!("{} hunts",grouped(u64::from(held.hunts))));}
-            // The name stands beside a labyrinth's level; over any other place, and under it
-            // in every other column so that neighbours' names do not meet.
             let under=!spot.deep&&spot.column%2==1;
-            let label=if spot.deep {format!("<text class=\"map-name\" x=\"{}\" y=\"{}\">{}</text>",x+radius+6,y+3,escape(&name(spot.place)))} else {format!("<text class=\"map-name\" x=\"{x}\" y=\"{}\" text-anchor=\"middle\">{}</text>",if under {y+radius+12} else {y-radius-5},escape(&name(spot.place)))};
-            let count=if held.here.is_empty() {String::new()} else {format!("<text class=\"map-count\" x=\"{x}\" y=\"{}\" text-anchor=\"middle\">{}</text>",y+3,held.here.len())};
-            write!(nodes,"<a class=\"tl-mark map-place\" data-ref=\"{key}\" data-kind=\"location\" data-ground=\"{}\" data-note=\"{}\"><circle cx=\"{x}\" cy=\"{y}\" r=\"{radius}\"/>{count}{label}</a>",ground(place.kind),escape(&note.join(" · "))).expect("string write");
-            // The dead: a square each under the place, a row of eight at most. Each is a mark
-            // of its own beside the place's, so that it opens the death it stands for.
+            // The dead: a square each under the place, a row of eight at most.
             let below=y+radius+if under {17} else {3};
-            for (index,(player,at,_)) in held.fell.iter().enumerate() {
-                let index=i64::try_from(index).expect("deaths fit");
-                write!(nodes,"<a class=\"tl-mark\" data-ref=\"{}\" data-kind=\"death\" data-note=\"Died here on day {}\"><rect class=\"tl-death\" x=\"{}\" y=\"{}\" width=\"5\" height=\"5\"/></a>",self.key(Ref::Death(*player)),at.day(),x-radius+(index%8)*7,below+(index/8)*7).expect("string write");
+            context! {
+                key=>self.key(Ref::Location(spot.place)),ground=>ground(place.kind),note=>note.join(" · "),x,y,radius,here=>held.here.len(),deep=>spot.deep,name=>name(spot.place),
+                name_y=>if under {y+radius+12} else {y-radius-5},
+                fell=>held.fell.iter().enumerate().map(|(index,(player,at,_))|{let index=i64::try_from(index).expect("deaths fit");context! {key=>self.key(Ref::Death(*player)),day=>at.day(),x=>x-radius+(index%8)*7,y=>below+(index/8)*7}}).collect::<Vec<_>>(),
             }
-        }
+        }).collect();
         let here:usize=layout.spots.iter().map(|spot|figures[spot.place.index()].here.len()).sum();
         let fell:usize=layout.spots.iter().map(|spot|figures[spot.place.index()].fell.len()).sum();
-        format!("<svg class=\"tl-plot map\" viewBox=\"0 0 {WIDTH} {height}\" role=\"img\" aria-label=\"Floor {}: {here} people in {} places, {fell} deaths here\">{ways}{gates}{nodes}</svg>",floor.number,layout.spots.len())
+        self.assets.render("floor-map.html",context! {width=>WIDTH,height,floor=>floor.number,here,fell,ways,gates,places=>drawn})
     }
     /// The floors reached as a section of the story: a map for each.
     pub(super) fn places_section(&self,anchor:&str)->String {

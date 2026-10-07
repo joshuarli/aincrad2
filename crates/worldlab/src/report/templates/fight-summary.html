@@ -1,0 +1,45 @@
+{% from "ui.html" import facts, hp_bar %}
+{#
+  How everyone came out, at the head of a fight's sheet: what it was and how it ended, a
+  row for each combatant on each side, then who did what to whom.
+#}
+<section class="tally" data-battle-summary>
+    <p class="lede"><span class="badge" data-result="{{ result }}">{{ result_name }}</span>{{ place }}. {{ fighters }} faced {{ enemy }}.</p>
+    {% if retreated %}<p class="empty">Hunting ended with a retreat after this victory.</p>{% endif %}
+    {{ facts(totals, "totals") }}
+    {{ rewards }}
+    <div class="tally-scroll">
+        <table class="tally-table">
+            <thead><tr><th scope="col">Combatant</th><th scope="col">{{ words.side }}</th><th scope="col" colspan="2">{{ words.vitality }} start → end / max</th><th scope="col">{{ words.outcome }}</th><th scope="col" class="num">{{ words.dealt }}</th><th scope="col" class="num">{{ words.taken }}</th><th scope="col" class="num">Healed</th><th scope="col" class="num">{{ words.kills }}</th></tr></thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr data-actor="{{ row.actor }}" data-outcome="{{ row.state }}">
+                        <th scope="row">{{ row.name }}{% if row.arrived is not none %}<span class="meta">arrived at tick {{ row.arrived }}</span>{% endif %}</th>
+                        <td>{{ row.side }}</td>
+                        <td class="hp-column">{{ hp_bar(row.before, row.after, row.end ~ " of " ~ row.max ~ " vitality left") }}</td>
+                        <td class="num" data-vitality="{{ row.start }} {{ row.end }} {{ row.max }}">{{ row.start }} → {{ row.end }} / {{ row.max }}</td>
+                        <td><span class="state" data-state="{{ row.state }}">{{ row.state_name }}</span></td>
+                        <td class="num"><span class="damage-value" data-damage="{{ row.dealt }}" data-emphasis="{{ row.dealt_emphasis }}">{{ row.dealt }}</span>{% if row.last_blow %}<span class="tag">{{ words.last_blow }}</span>{% endif %}</td>
+                        <td class="num"><span class="damage-value" data-damage="{{ row.taken }}" data-emphasis="{{ row.taken_emphasis }}">{{ row.taken }}</span></td>
+                        <td class="num"><span class="healing-value" data-healing="{{ row.healed }}" data-emphasis="{{ row.healed_emphasis }}">+{{ row.healed }}</span></td>
+                        <td class="num">{{ row.kills }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {# Who did what to whom: the techniques each used with how many landed, the wounds they took, the statuses put on them. #}
+    {% if doings %}
+        <div class="tally-scroll">
+            <table class="tally-table doings">
+                <thead><tr><th scope="col">Combatant</th><th scope="col">Struck with</th><th scope="col">Wounds taken</th><th scope="col">Statuses put on them</th></tr></thead>
+                <tbody>
+                    {% for row in doings %}
+                        <tr data-actor="{{ row.actor }}"><th scope="row">{{ row.name }}</th><td>{% for line in row.used %}{% if not loop.first %}<br>{% endif %}{{ line }}{% endfor %}</td><td>{% for line in row.wounds %}{% if not loop.first %}<br>{% endif %}{{ line }}{% endfor %}</td><td>{% for line in row.statuses %}{% if not loop.first %}<br>{% endif %}{{ line }}{% endfor %}</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+    {% if unsettled %}<p class="note">Some {{ words.vitality_lower }} here changed between blows without the log saying so, so damage taken does not add up to the change for everyone.</p>{% endif %}
+</section>

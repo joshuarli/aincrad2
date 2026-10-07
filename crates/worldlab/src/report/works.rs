@@ -250,18 +250,14 @@ impl<'a> Ctx<'a> {
         facts=facts.add("Where",self.mention(Ref::Location(event.location))).add("When",day_and_hour(event.time)).add("How rare",capital(&rarity));
         let mut figures=self.figures(&work,event);
         if let Some(commitment)=event.commitment.and_then(|id|saved.world.standing.commitments.get(id.index())) {figures=self.terms(figures,commitment);}
-        let mut body=format!("<p class=\"lede\">{}</p>{}{}",self.told_event(event),facts.html(self.assets,""),figures.html(self.assets,"wide"));
+        let mut body=super::sheets::Blocks::default().lede(self.told_event(event)).facts(facts,"").facts(figures,"wide");
         if !work.story.is_empty() {
-            body.push_str("<h3>The rest of it</h3><ol class=\"story\">");
-            for part in work.story.iter().take(STORY_LINES) {
-                let part=self.chronicled(*part);
-                // What happened to a thing is told as the thing's own story tells it.
-                let told=part.item.and_then(|item|self.thing_step(item,part.id)).unwrap_or_else(||self.told_event(part));
-                write!(body,"<li><span class=\"day\">Day {}</span>{told}</li>",part.time.day()).expect("string write");
-            }
-            if work.story.len()>STORY_LINES {write!(body,"<li>And {} more of the same story in the chronicle.</li>",work.story.len()-STORY_LINES).expect("string write");}
-            body.push_str("</ol>");
+            // What happened to a thing is told as the thing's own story tells it.
+            let mut rest:Vec<(String,String)>=work.story.iter().take(STORY_LINES).map(|part|{let part=self.chronicled(*part);(format!("Day {}",part.time.day()),part.item.and_then(|item|self.thing_step(item,part.id)).unwrap_or_else(||self.told_event(part)))}).collect();
+            if work.story.len()>STORY_LINES {rest.push((String::new(),format!("And {} more of the same story in the chronicle.",work.story.len()-STORY_LINES)));}
+            body=body.heading("The rest of it").story(rest);
         }
+        let body=body.html(self.assets);
         Entry {kind:"work",eyebrow:format!("Notable work · {}",work.field.title().to_lowercase()),title,tip:format!("Day {} · {told} · {}",event.time.day(),capital(&rarity)),body,attrs:format!(" data-field=\"{}\"{}",work.field.name(),self.work_valence_attr(id))}
     }
 

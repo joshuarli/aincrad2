@@ -17,12 +17,18 @@ impl Ctx<'_> {
             Life::Dead {..}=>facts.add("Held",col(player.wallet)),
         };
         if let Some((fame,karma))=self.renown_figures(id) {facts=facts.add("Fame",fame).add(format!("Hidden {}",self.mention_as(Word::Karma,"karma")),karma);}
-        if let Some(member)=player.group {facts=facts.add("Band",self.mention(Ref::Group(member.group)));}
+        // The band they are in, and beside it the way into every band they have been of.
+        let bands=if self.band_memberships(id).is_empty() {String::new()} else {format!(" ({})",self.mention_as(Ref::Bands(id),"history"))};
+        match player.group {
+            Some(member)=>facts=facts.add("Band",format!("{}{bands}",self.mention(Ref::Group(member.group)))),
+            None if !bands.is_empty()=>facts=facts.add("Band",format!("none now{bands}")),
+            None=>{},
+        }
         self.assets.render("figures.html",minijinja::context! {lede=>super::super::assets::html(self.prose(&self.life_line(player))),figures=>facts.rows()})
     }
 
     /// What takes a line to say of how they stand: a row each.
-    pub(super) fn person_facts(&self,id:PlayerId,title:&str)->String {
+    pub(super) fn person_facts(&self,id:PlayerId)->String {
         let saved=self.saved;let player=&saved.world.players[id.index()];
         let name=history::player_name(&saved.world,&saved.content,id);
         let read=|scale:ScaleName,value:i32,of:&str|self.reading(self.scale(scale).read(value),&format!("{name}{of}"));
@@ -31,8 +37,13 @@ impl Ctx<'_> {
         let known=a2_analysis::ties::acquaintances(&saved.world,id);
         if player.is_alive() {
             let said=|scale:ScaleName,value:i32|self.reading(self.scale(scale).read(value),&name);
-            held_facts=held_facts.add(self.mention_as(Word::Health,"Health"),said(ScaleName::HealthBetweenFights,i32::try_from(mul_div(i64::from(player.body.hp),1000,i64::from(player.body.hp_max.max(1)))).expect("a share fits")))
-                .add("Fatigue",said(ScaleName::Fatigue,i32::from(player.body.fatigue))).add("Stress",said(ScaleName::Stress,i32::from(player.nerve.stress)));
+            let bar=|kind:&str,share:i64,what:&str,reading:String,note:String|self.assets.render("reading-bar.html",minijinja::context! {kind,share,said=>what,reading=>super::super::assets::html(reading),note});
+            let health=i32::try_from(mul_div(i64::from(player.body.hp),1000,i64::from(player.body.hp_max.max(1)))).expect("a share fits");
+            let level=saved.world.nerve_level(id);
+            held_facts=held_facts.add(self.mention_as(Word::Health,"Health"),bar("health",i64::from(health)/10,"Health",said(ScaleName::HealthBetweenFights,health),String::new()))
+                .add("Fatigue",bar("fatigue",i64::from(player.body.fatigue.min(1000))/10,"Fatigue",said(ScaleName::Fatigue,i32::from(player.body.fatigue)),String::new()))
+                // Stress is read on the track nerve is read on, with the nerve level it has reached beside its word.
+                .add("Stress",bar("stress",i64::from(player.nerve.stress.min(100)),"Stress",said(ScaleName::Stress,i32::from(player.nerve.stress)),format!("level {level}")));
         }
         held_facts=held_facts.add(if player.is_alive() {"Knows"} else {"Knew"},format!("{known} players"));
         let skills:Vec<String>=player.slots.iter().flatten().map(|skill|format!("{} {}",self.mention(Term::Skill(*skill)),read(ScaleName::SkillProficiency,player.proficiency.get(skill).map_or(0,|held|i32::from(held.get())),""))).collect();
@@ -95,6 +106,6 @@ impl Ctx<'_> {
         }
         let rows=held_facts.html(self.assets,"wide");
         // How their nerve has run is the last of how they stand.
-        format!("<h3>{title}</h3>{rows}{}",self.person_nerve(id))
+        format!("{rows}{}",self.person_nerve(id))
     }
 }

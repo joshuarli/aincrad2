@@ -1,0 +1,25 @@
+{% from "ui.html" import facts %}
+{# One person's record in one craft: where they stand in it, and what the run holds of their work by kind and grade. #}
+{% macro made_table(rows) %}
+<div class="tally-scroll">
+    <table class="tally-table doings">
+        <thead><tr><th scope="col">Made</th><th scope="col">Grade</th><th scope="col" class="num">How many</th><th scope="col">Each piece</th></tr></thead>
+        <tbody>
+            {% for row in rows %}
+                {# Pieces of one kind share a name, so each is a number that opens it. #}
+                <tr><th scope="row">{{ row.kind }}</th><td>{{ row.grade }}</td><td class="num">{{ row.count }}</td><td>{{ row.pieces|join(" · ") }}{% if row.rest %} · and {{ row.rest }} more{% endif %}</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endmacro %}
+
+<p class="lede">{{ lede }}</p>
+{# What is above the lowest grade is shown; the rest is one line that opens. #}
+{% if good %}<h3>What they made</h3>{{ made_table(good) }}{% endif %}
+{% if poor %}
+    {% if not good %}<h3>What they made</h3><p class="note">Nothing above the lowest grade.</p>{% endif %}
+    <details class="more"><summary>{{ poor_count }} of the lowest grade</summary>{{ made_table(poor) }}</details>
+{% endif %}
+{% if not good and not poor %}<p class="note">The run holds none of it piece by piece: what was made was used up, or was never followed. The figures above are the run's own count.</p>{% endif %}
+{{ facts(own, "wide") }}

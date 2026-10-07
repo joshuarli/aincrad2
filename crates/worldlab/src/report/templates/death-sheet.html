@@ -1,4 +1,4 @@
-{% from "ui.html" import facts %}
+{% from "ui.html" import facts, belief %}
 {#
   A death, from what killed them back through the half day before: whether it followed from
   something false, where they were, who was with them, what they carried, and what they chose.
@@ -6,6 +6,7 @@
 <p class="lede">{{ lede }}</p>
 {# Said plainly: whether the death followed from something false, and whose word it was. #}
 {% for verdict in verdicts %}<p class="verdict"{% if verdict.false %} data-verdict="false"{% endif %}>{{ verdict.said }}</p>{% endfor %}
+{% for held in also_wrong %}<p class="verdict" data-verdict="false">In the half day before, they also acted on this: {{ belief(held) }}.</p>{% endfor %}
 <h3>The last 12 hours</h3>
 {{ strip }}
 <h3>How it came to this</h3>

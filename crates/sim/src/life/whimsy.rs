@@ -250,14 +250,15 @@ mod tests {
         world.players[id.index()].nerve.stress=70;world.players[id.index()].nerve.course.armed=0;
         discover(&mut world,id,0);
         let first=world.chronicle.iter().find(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::MomentFound)).unwrap();
-        assert_eq!(first.second,Some(40));assert_eq!(world.players[id.index()].nerve.stress,30);assert_ne!(world.players[id.index()].nerve.course.armed,0);
-        assert_eq!(world.players[id.index()].renown.karma,karma+5);
+        // A discovery lifts all the strain they carried.
+        assert_eq!(first.second,Some(70));assert_eq!(world.players[id.index()].nerve.stress,0);assert_ne!(world.players[id.index()].nerve.course.armed,0);
+        assert_eq!(world.players[id.index()].renown.karma,karma+50);
         let cause=world.cause_named("inspiration").unwrap();
         assert!(world.chronicle.iter().any(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::NerveEased)&&event.second==Some(i32::from(cause.0))&&event.reasons.iter().any(|reason|reason.reference==a2_protocol::ReasonRef::Event(first.id))));
         world.players[id.index()].nerve.stress=6;discover(&mut world,id,0);
         let echo=world.chronicle.iter().find(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::MomentEcho)).unwrap();
         assert_eq!(echo.second,Some(6));assert_eq!(world.players[id.index()].nerve.stress,0);
-        assert_eq!(world.players[id.index()].renown.karma,karma+5);
+        assert_eq!(world.players[id.index()].renown.karma,karma+50);
     }
     #[test]
     fn daily_inspiration_adds_only_stillness_extra_and_one_keepsake_comfort() {

@@ -41,12 +41,22 @@ impl Ctx<'_> {
             rest=>gone.iter().map(|group|context! {name=>name(group.id),note=>group.dissolved.map_or_else(||members(group.members.len()),|at|format!("days {}–{}",group.founded.day(),at.day()))}).collect::<Vec<_>>(),
         })
     }
-    pub(super) fn bands_of(&self,who:PlayerId)->String {
-        let histories=self.band_histories();
-        let groups:Vec<_>=histories.iter().filter(|history|history.events.iter().any(|event|self.saved.world.chronicle[event.index()].actors.contains(&who))).collect();
-        if groups.is_empty(){return String::new();}
-        let bands:Vec<_>=groups.iter().map(|history|context! {name=>html(self.mention(Ref::Group(history.group))),slot=>if self.saved.world.players[who.index()].group.is_some_and(|member|member.group==history.group) {"member"} else {"formerly"}}).collect();
-        self.assets.render("bands-of.html",context! {bands})
+    /// The bands someone has been of: every one whose history names them.
+    pub(super) fn band_memberships(&self,who:PlayerId)->Vec<&a2_analysis::guilds::GroupHistory> {
+        self.band_histories().iter().filter(|history|history.events.iter().any(|event|self.saved.world.chronicle[event.index()].actors.contains(&who))).collect()
+    }
+    /// One person's bands as a sheet: each with whether they are still of it, then what the chronicle tells of them there.
+    pub(super) fn bands_sheet(&self,who:PlayerId)->Entry {
+        let world=&self.saved.world;let groups=self.band_memberships(who);
+        let member=|group:GroupId|world.players[who.index()].group.is_some_and(|member|member.group==group);
+        let mut told:Vec<&a2_sim::state::ChronicleEvent>=groups.iter().flat_map(|history|history.events.iter()).map(|event|&world.chronicle[event.index()]).filter(|event|event.actors.contains(&who)).collect();
+        told.sort_by_key(|event|event.id);told.dedup_by_key(|event|event.id);
+        let body=self.assets.render("bands-sheet.html",context! {
+            bands=>groups.iter().map(|history|context! {name=>html(self.mention(Ref::Group(history.group))),slot=>if member(history.group) {"member"} else {"formerly"}}).collect::<Vec<_>>(),
+            history=>told.iter().map(|event|context! {day=>format!("Day {}",event.time.day()),told=>html(self.told_event(event))}).collect::<Vec<_>>(),
+        });
+        let tip=format!("{}{}",plural(i64::try_from(groups.len()).expect("bands fit"),"band","bands"),if groups.iter().any(|history|member(history.group)) {" · in one now"} else {""});
+        Entry {kind:"record",eyebrow:"Bands".into(),title:format!("{}: bands",self.label(Ref::Player(who))),tip,body,attrs:String::new()}
     }
     pub(super) fn band_sheet(&self,id:GroupId)->Entry {
         let group=&self.saved.world.groups[id.index()];

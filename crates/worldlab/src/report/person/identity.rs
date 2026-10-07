@@ -3,7 +3,7 @@ use a2_base::ids::PlayerId;
 use super::super::{escape,codex::{Term,Word},sheets::{Ctx,Facts}};
 
 impl Ctx<'_> {
-    pub(super) fn person_identity(&self,id:PlayerId,title:&str)->String {
+    pub(super) fn person_identity(&self,id:PlayerId)->String {
         let saved=self.saved;let player=&saved.world.players[id.index()];
         // Who they are: the life they had outside, where their temperament leans and what
         // their sheet holds, each in the pack's word for it and each opening what it means.
@@ -23,6 +23,6 @@ impl Ctx<'_> {
                 format!("{} {}",if innate(*kind) {self.mention_as(Term::Trait(*kind),word)} else {self.mention_as(super::super::sheets::Ref::Way(id,*kind),word)},scales::numeral(*level))
             }).collect::<Vec<_>>().join(" · "));
         }
-        format!("<h3>{title}</h3>{}",who.html(self.assets,"wide"))
+        who.html(self.assets,"wide")
     }
 }

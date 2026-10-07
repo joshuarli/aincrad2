@@ -83,9 +83,13 @@ impl Ctx<'_> {
         // What they were first to taste, land and gather, each kind a row of the things themselves.
         let firsts=|of:fn(&First)->Option<ItemKindId>|{let mut rows:Vec<_>=player.whimsy.journal.iter().filter_map(|row|of(&row.first).map(|kind|(row.day,row.first,kind))).collect();rows.sort_by_key(|(day,first,_)|(*day,*first));rows.into_iter().map(|(_,_,kind)|self.mention(Ref::Kind(kind))).collect::<Vec<_>>()};
         for (label,names) in [("Tasted",firsts(|first|match first {First::Dish(kind)=>Some(*kind),_=>None})),("Landed",firsts(|first|match first {First::Fish(kind)=>Some(*kind),_=>None})),("Gathered",firsts(|first|match first {First::Plant(kind)=>Some(*kind),_=>None}))] {
-            if !names.is_empty() {living=add(1,living,format!("{label} ({})",names.len()),names.join(" · "));}
+            if !names.is_empty() {living=add(1,living,label.to_owned(),names.join(" · "));}
         }
-        let block=|heading:&str,facts:Facts,rows:usize|if rows==0 {String::new()} else {format!("<h3>{heading}</h3>{}",facts.html(self.assets,"wide"))};
-        format!("{}{}",block("Work",facts,rows[0]),block("Living",living,rows[1]))
+        let mut blocks=super::sheets::Blocks::default();
+        if rows[0]>0 {blocks=blocks.heading("Work").facts(facts,"wide");}
+        // How they live closes on what they have on them.
+        let kit=self.person_kit(id);
+        if rows[1]>0||!kit.is_empty() {blocks=blocks.heading("Living").facts(living,"wide").markup(kit);}
+        blocks.html(self.assets)
     }
 }

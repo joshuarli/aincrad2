@@ -1,0 +1,13 @@
+{# What a fight paid: each fighter's experience, col and loot. #}
+<div class="reward-summary" data-rewards>
+    <h3>XP and loot</h3>
+    {% if rewards %}
+        <ul class="reward-list">
+            {% for reward in rewards %}
+                <li data-reward-player="{{ reward.player }}"><span class="reward-recipient">{{ reward.name }}</span><span class="xp-gain" data-xp="{{ reward.xp }}">{{ reward.xp }} XP</span><span class="col-gain" data-col="{{ reward.col }}">+{{ reward.col }} col</span><span class="loot-obtained" data-loot>Loot: {% if reward.loot %}{{ reward.loot|join(" · ") }}{% else %}No loot{% endif %}</span></li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="empty">No XP or loot was awarded.</p>
+    {% endif %}
+</div>

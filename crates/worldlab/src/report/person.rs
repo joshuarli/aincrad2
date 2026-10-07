@@ -9,7 +9,6 @@ mod works;
 mod expeditions;
 mod kit;
 mod way;
-mod whimsy;
 
 /// Where a section sits on the sheet: in the wide column that tells the life in order, or
 /// in the narrow one beside it that says how the person stands.
@@ -18,26 +17,25 @@ enum Column {Main,Aside}
 
 struct Section {
     title:&'static str,
+    /// Whether the sheet heads the section with its title. One that is several blocks heads each itself.
+    headed:bool,
     column:Column,
     render:fn(&Ctx<'_>,PlayerId,&str)->String,
 }
 
 const SECTIONS:&[Section]=&[
-    Section {title:"Carried",column:Column::Main,render:|ctx,id,title|ctx.person_kit(id,title)},
-    Section {title:"Lifeline",column:Column::Main,render:|ctx,id,title|ctx.person_lifeline(id,title)},
-    Section {title:"Life story",column:Column::Main,render:|ctx,id,title|ctx.person_story(id,title)},
-    Section {title:"Expeditions",column:Column::Main,render:|ctx,id,title|ctx.person_expeditions(id,title)},
-    Section {title:"Notable works",column:Column::Main,render:|ctx,id,title|ctx.person_works(id,title)},
-    Section {title:"Relationships",column:Column::Main,render:|ctx,id,_|ctx.ties_of(id)},
-    Section {title:"Knowledge",column:Column::Main,render:|ctx,id,_|ctx.knowledge_of(id)},
-    Section {title:"Journal of firsts",column:Column::Main,render:|ctx,id,title|ctx.person_whimsy(id,title)},
-    Section {title:"Figures",column:Column::Aside,render:|ctx,id,_|ctx.person_figures(id)},
-    Section {title:"Character",column:Column::Aside,render:|ctx,id,title|ctx.person_identity(id,title)},
-    Section {title:"Standing",column:Column::Aside,render:|ctx,id,title|ctx.person_facts(id,title)},
-    Section {title:"Renown",column:Column::Aside,render:|ctx,id,title|ctx.person_renown(id,title)},
-    Section {title:"Livelihood",column:Column::Aside,render:|ctx,id,_|ctx.livelihood(id)},
-    Section {title:"Bands",column:Column::Aside,render:|ctx,id,_|ctx.bands_of(id)},
-    Section {title:"Things of note",column:Column::Aside,render:|ctx,id,_|ctx.things_of(id)},
+    Section {title:"Lifeline",headed:true,column:Column::Main,render:|ctx,id,_|ctx.person_lifeline(id)},
+    Section {title:"Life story",headed:true,column:Column::Main,render:|ctx,id,_|ctx.person_story(id)},
+    Section {title:"Expeditions",headed:true,column:Column::Main,render:|ctx,id,_|ctx.person_expeditions(id)},
+    Section {title:"Notable works",headed:true,column:Column::Main,render:|ctx,id,_|ctx.person_works(id)},
+    Section {title:"Relationships",headed:false,column:Column::Main,render:|ctx,id,_|ctx.ties_of(id)},
+    Section {title:"Knowledge",headed:false,column:Column::Main,render:|ctx,id,_|ctx.knowledge_of(id)},
+    Section {title:"Figures",headed:false,column:Column::Aside,render:|ctx,id,_|ctx.person_figures(id)},
+    Section {title:"Character",headed:true,column:Column::Aside,render:|ctx,id,_|ctx.person_identity(id)},
+    Section {title:"Standing",headed:true,column:Column::Aside,render:|ctx,id,_|ctx.person_facts(id)},
+    Section {title:"Renown",headed:false,column:Column::Aside,render:|ctx,id,title|ctx.person_renown(id,title)},
+    Section {title:"Livelihood",headed:false,column:Column::Aside,render:|ctx,id,_|ctx.livelihood(id)},
+    Section {title:"Things of note",headed:false,column:Column::Aside,render:|ctx,id,_|ctx.things_of(id)},
 ];
 
 /// The sections a brief sheet keeps.
@@ -50,13 +48,16 @@ impl Ctx<'_> {
         // In a very large world someone the page does not itself name has the brief sheet: who
         // they are in a line, their figures, their lifeline and their story.
         let brief=!self.all_full&&!self.featured.borrow()[id.index()];
-        let column=|column:Column,open:&str,close:&str|{
-            let mut parts:String=SECTIONS.iter().filter(|section|section.column==column&&(!brief||BRIEF.contains(&section.title))).map(|section|(section.render)(self,id,section.title)).collect();
-            if brief&&column==Column::Main {parts.push_str("<p class=\"note\">A brief sheet. In a world this large the page keeps the full sheet for the people its own story, panels and standings name.</p>");}
-            if parts.is_empty() {parts} else {format!("{open}{parts}{close}")}
+        // A section with nothing to say is left out; one that heads itself comes with no title here.
+        let column=|name:&str,column:Column|minijinja::context! {
+            name,brief=>brief&&column==Column::Main,
+            sections=>SECTIONS.iter().filter(|section|section.column==column&&(!brief||BRIEF.contains(&section.title))).filter_map(|section|{
+                let body=(section.render)(self,id,section.title);
+                (!body.is_empty()).then(||minijinja::context! {title=>if section.headed {section.title} else {""},body=>super::assets::html(body)})
+            }).collect::<Vec<_>>(),
         };
         // The life is told beside how the person stands, which opens on who they are and their figures.
-        let body=format!("<div class=\"sheet\">{}{}</div>",column(Column::Main,"<div class=\"sheet-main\">","</div>"),column(Column::Aside,"<div class=\"sheet-aside\">","</div>"));
+        let body=self.assets.render("person-sheet.html",minijinja::context! {columns=>[column("main",Column::Main),column("aside",Column::Aside)]});
         Entry {kind:"player",eyebrow:"Player".into(),title:self.label(Ref::Player(id)),tip:format!("#{} · {}",standing.rank,life_line.text),body,attrs:format!(" data-size=\"sheet\"{}{}",rank_attrs(standing.rank),if self.saved.world.players[id.index()].is_alive() {""} else {" data-gone=\"true\""})}
     }
 }

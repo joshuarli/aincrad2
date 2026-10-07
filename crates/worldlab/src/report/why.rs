@@ -3,7 +3,7 @@
 //! `a2_analysis::why` finds the decision and the chain; this words them. What a person
 //! was choosing between is told from the decisions kept beside the run; where one was not
 //! kept the sheet tells the reasons the event itself records and says so.
-use minijinja::context;
+use minijinja::{context,Value};
 use super::assets::html;
 use std::fmt::Write;
 use a2_analysis::biography::BiographyLine;
@@ -76,50 +76,37 @@ impl<'a> Ctx<'a> {
         }
     }
     /// One belief a decision rested on: what it was of, what was believed, whether that was so, and whose word it was.
-    fn believed_said(&self,believed:&Believed)->String {
-        let held=self.fact_value(believed.key,believed.value);
-        let truth=match (believed.wrong(),believed.truth) {
-            (Some(true),Some(truth))=>format!("<span class=\"state\" data-state=\"dead\">false</span> it was {}",self.fact_value(believed.key,truth)),
-            (Some(false),_)=>"<span class=\"state\" data-state=\"alive\">true</span>".into(),
-            _=>"<span class=\"state\">not known</span> the pack has no way to say what was so".into(),
-        };
-        format!("{}: believed {held} · {truth} · {}",self.fact_said(believed.key),self.source_said(believed))
+    fn believed_said(&self,believed:&Believed)->Value {
+        context! {
+            fact=>html(self.fact_said(believed.key)),value=>html(self.fact_value(believed.key,believed.value)),source=>html(self.source_said(believed)),
+            so=>match (believed.wrong(),believed.truth) {(Some(true),Some(_))=>"false",(Some(false),_)=>"true",_=>"unknown"},
+            truth=>html(believed.truth.map_or(String::new(),|truth|self.fact_value(believed.key,truth))),
+        }
     }
     /// One scored way of going on as a row: its name, what it came to, and the terms that weighed most.
-    fn option_row(&self,option:&Scored,chosen:bool,name:&dyn Fn(u16)->String)->String {
-        let terms=option.terms.iter().map(|(id,weight)|format!("{} {}",self.consideration(*id),signed(*weight))).collect::<Vec<_>>().join(" · ");
-        format!("<tr{}><th scope=\"row\">{}{}</th><td class=\"num\">{}</td><td>{}</td></tr>",if chosen {" data-chosen"} else {""},name(option.id),if chosen {" <span class=\"state\" data-state=\"alive\">chosen</span>"} else if !option.allowed {" <span class=\"state\">shut out</span>"} else {""},option.utility,if terms.is_empty() {"nothing counted either way".into()} else {terms})
+    fn option_row(&self,option:&Scored,chosen:bool,name:&dyn Fn(u16)->String)->Value {
+        context! {chosen,shut=>!option.allowed,name=>html(name(option.id)),score=>option.utility,terms=>option.terms.iter().map(|(id,weight)|html(format!("{} {}",self.consideration(*id),signed(*weight)))).collect::<Vec<_>>()}
     }
-    /// The courses a decision scored as dots on one line, better to the right: the chosen
-    /// one filled, one a gate shut out hollow and faint. The figures are each dot's title.
-    fn score_plot(&self,options:&[Scored],chosen:Option<u16>)->String {
-        if options.len()<2 {return String::new();}
+    /// The courses a decision scored as dots on one line each, set by score: better to the right.
+    fn score_plot(&self,options:&[Scored],chosen:Option<u16>)->Option<Value> {
+        // One course has nothing to be set beside.
+        if options.len()<2 {return None;}
         let (low,high)=options.iter().fold((i32::MAX,i32::MIN),|(low,high),option|(low.min(option.utility),high.max(option.utility)));
         let x=|utility:i32|if high==low {(LABEL+PLOT_WIDTH)/2} else {LABEL+14+a2_base::fixed::mul_div(i64::from(utility)-i64::from(low),PLOT_WIDTH-LABEL-24,i64::from(high)-i64::from(low))};
-        let mut rows=String::new();
-        for (index,option) in options.iter().enumerate() {
-            let y=10+i64::try_from(index).expect("options fit")*16;
-            let state=if chosen==Some(option.id) {" data-chosen"} else if !option.allowed {" data-shut"} else {""};
-            write!(rows,"<g class=\"score-row\"{state}><title>{}: scored {}{}</title><text x=\"{LABEL}\" y=\"{}\" text-anchor=\"end\">{}</text><path class=\"tl-rule\" d=\"M{} {y}.5H{}\"/><circle cx=\"{}\" cy=\"{y}\" r=\"4\"/></g>",self.method(option.id),option.utility,if option.allowed {""} else {", shut out"},y+3,self.method(option.id),LABEL+10,PLOT_WIDTH-6,x(option.utility)).expect("string write");
-        }
-        format!("<figure class=\"score-plot\"><svg class=\"tl-plot\" viewBox=\"0 0 {PLOT_WIDTH} {}\" role=\"img\" aria-label=\"The courses scored, the better further right\">{rows}</svg><figcaption>How good each course looked to them, better to the right. The filled dot is the one they chose.</figcaption></figure>",i64::try_from(options.len()).expect("options fit")*16+6)
+        Some(context! {
+            width=>PLOT_WIDTH,height=>i64::try_from(options.len()).expect("options fit")*16+6,label=>LABEL,
+            rows=>options.iter().enumerate().map(|(index,option)|context! {name=>html(self.method(option.id)),score=>option.utility,chosen=>chosen==Some(option.id),shut=>!option.allowed,x=>x(option.utility),y=>10+i64::try_from(index).expect("options fit")*16}).collect::<Vec<_>>(),
+        })
     }
     /// The half day before a death on one line of time: where they were, how their stress
     /// ran, and when they decided, the close call marked. It ends at the death.
     fn death_strip(&self,story:&why::DeathStory)->String {
         let saved=self.saved;let (end,start)=(story.at.0,story.at.0.saturating_sub(LAST_MINUTES));
         let x=|minute:u32|a2_base::fixed::mul_div(i64::from(minute.clamp(start,end)-start),PLOT_WIDTH,i64::from((end-start).max(1)));
-        let lane=|name:&str,figure:&str,height:i64,said:&str,body:&str|format!("<div class=\"tl-lane\"><span class=\"tl-name\">{name}<small>{figure}</small></span><svg class=\"tl-plot\" viewBox=\"0 0 {PLOT_WIDTH} {height}\" role=\"img\" aria-label=\"{}\">{body}</svg></div>",escape(said));
-        let mut out=String::from("<div class=\"timeline life last-hours\">");
-        // Where: a band for each stay that reaches into the half day, tinted by its ground.
-        let mut body=String::new();let mut places=0;
-        for stay in self.stays(story.player).iter().filter(|stay|stay.to.0>start&&stay.from.0<end) {
-            places+=1;
-            let (x0,x1)=(x(stay.from.0),x(stay.to.0));
-            write!(body,"<a class=\"tl-mark\" data-ref=\"{}\" data-kind=\"location\" data-ground=\"{}\" data-note=\"From {} to {}\"><path class=\"tl-band\" d=\"M{x0} 7h{}\"/></a>",self.key(Ref::Location(stay.place)),super::timeline::ground(saved.content.locations[stay.place.index()].kind),clock(SimTime(stay.from.0.max(start))),clock(SimTime(stay.to.0.min(end))),(x1-x0).max(1)).expect("string write");
-        }
-        write!(body,"<path class=\"tl-died\" d=\"M{} 0v14\"><title>Died {}</title></path>",PLOT_WIDTH-1,clock(story.at)).expect("string write");
-        out.push_str(&lane("Where",&plural(places,"place","places"),14,"Where they were in the half day before",&body));
+        let stays:Vec<_>=self.stays(story.player).iter().filter(|stay|stay.to.0>start&&stay.from.0<end).map(|stay|context! {
+            key=>self.key(Ref::Location(stay.place)),ground=>super::timeline::ground(saved.content.locations[stay.place.index()].kind),
+            from=>clock(SimTime(stay.from.0.max(start))),to=>clock(SimTime(stay.to.0.min(end))),x=>x(stay.from.0),wide=>(x(stay.to.0)-x(stay.from.0)).max(1),
+        }).collect();
         // Stress: the level it stood at going in, then every change to the end.
         let changes=&self.nerve_histories()[story.player.index()].changes;
         let before=changes.iter().rev().find(|line|line.minute<=start).map_or(0,|line|line.after.min(100));
@@ -127,20 +114,14 @@ impl<'a> Ctx<'a> {
         let mut path=format!("M0 {}",y(before));let mut last=before;
         for line in changes.iter().filter(|line|line.minute>start&&line.minute<=end) {write!(path,"H{}V{}",x(line.minute),y(line.after)).expect("string write");last=line.after.min(100);}
         write!(path,"H{PLOT_WIDTH}").expect("string write");
-        out.push_str(&lane("Stress",&if last>before {"rising".to_owned()} else if last<before {"easing".to_owned()} else {"steady".to_owned()},24,&format!("Stress from {before} to {last} of 100"),&format!("<path class=\"tl-rule\" d=\"M0 22.5H{PLOT_WIDTH}\"/><path class=\"tl-line\" d=\"{path}\"/>")));
-        // Decisions: a tick for each, the close call in the page's warning colour.
-        if !story.chain.is_empty() {
-            let ticks:String=story.chain.iter().enumerate().map(|(index,decision)|format!("<g class=\"tl-tick\"{}><title>{}: chose to {}, then {}</title><path d=\"M{} 1v12\"/></g>",if story.close==Some(index) {" data-close"} else {""},clock(decision.time),decision.method.map_or_else(||"nothing".to_owned(),|method|self.method(method.0)),unlinked_action(self,&decision.action),x(decision.time.0).clamp(1,PLOT_WIDTH-1))).collect();
-            out.push_str(&lane("Decisions",&story.chain.len().to_string(),14,"When they decided what to do",&ticks));
-        }
         let hours=i64::from((end-start)/60);
-        let mut labels=String::new();
-        for back in [hours,hours/2,0] {
-            let at=PLOT_WIDTH-a2_base::fixed::mul_div(back,PLOT_WIDTH,hours.max(1));
-            write!(labels,"<text x=\"{at}\" y=\"12\" text-anchor=\"{}\">{}</text>",if back==0 {"end"} else if back==hours {"start"} else {"middle"},if back==0 {"death".to_owned()} else {format!("{back} h before")}).expect("string write");
-        }
-        out.push_str(&lane("","",14,"Hours before the death",&labels));
-        out.push_str("</div>");out
+        self.assets.render("death-strip.html",context! {
+            width=>PLOT_WIDTH,places=>plural(i64::try_from(stays.len()).expect("stays fit"),"place","places"),stays,died=>clock(story.at),
+            stress=>context! {before,last,path,trend=>if last>before {"rising"} else if last<before {"easing"} else {"steady"}},
+            ticks=>story.chain.iter().enumerate().map(|(index,decision)|context! {close=>story.close==Some(index),x=>x(decision.time.0).clamp(1,PLOT_WIDTH-1),
+                said=>html(format!("{}: chose to {}, then {}",clock(decision.time),decision.method.map_or_else(||"nothing".to_owned(),|method|self.method(method.0)),unlinked_action(self,&decision.action)))}).collect::<Vec<_>>(),
+            hours=>[hours,hours/2,0].iter().map(|back|context! {x=>PLOT_WIDTH-a2_base::fixed::mul_div(*back,PLOT_WIDTH,hours.max(1)),anchor=>if *back==0 {"end"} else if *back==hours {"start"} else {"middle"},said=>if *back==0 {"death".to_owned()} else {format!("{back} h before")}}).collect::<Vec<_>>(),
+        })
     }
     /// What a kept decision weighed: the options, what set the chosen one apart, and the beliefs it rested on.
     fn decision_said(&self,decision:&Decision)->String {
@@ -166,11 +147,11 @@ impl<'a> Ctx<'a> {
                     figures.push(format!("On this alone the chosen course led by {more} points: {}.",self.consideration(term)));
                 }
             }
-            let rows:String=decision.options.iter().map(|option|self.option_row(option,decision.method.is_some_and(|method|method.0==option.id),&|id|self.method(id))).collect();
-            choice=Some(context! {said=>html(said.join(" ")),plot=>html(self.score_plot(&decision.options,decision.method.map(|method|method.0))),figures=>html(figures.join(" ")),rows=>html(rows)});
+            let options:Vec<_>=decision.options.iter().map(|option|self.option_row(option,decision.method.is_some_and(|method|method.0==option.id),&|id|self.method(id))).collect();
+            choice=Some(context! {said=>html(said.join(" ")),plot=>self.score_plot(&decision.options,decision.method.map(|method|method.0)),figures=>html(figures.join(" ")),options});
         }
         if choice.is_none()&&decision.beliefs.is_empty() {return String::new();}
-        self.assets.render("decision.html",context! {choice,beliefs=>decision.beliefs.iter().map(|believed|html(self.believed_said(believed))).collect::<Vec<_>>()})
+        self.assets.render("decision.html",context! {choice,beliefs=>decision.beliefs.iter().map(|believed|self.believed_said(believed)).collect::<Vec<_>>()})
     }
     /// The reasons an event records: what its first actor was acting on when it happened.
     fn reasons_said(&self,event:&ChronicleEvent)->String {
@@ -243,13 +224,13 @@ impl<'a> Ctx<'a> {
         let whose=match (danger.told_by,danger.read) {(Some(by),_)=>format!("{}'s word",self.mention(Ref::Player(by))),(None,true)=>"a book's word".into(),(None,false)=>"their own reading".into()};
         let learned=danger.learned.map_or(String::new(),|learned|format!(", held since day {}",learned.day()));
         let verdict=|untrue:bool,said:String|context! {false=>untrue,said=>html(said)};
-        let mut verdicts=vec![match (danger.believed,danger.actual) {
+        let verdicts=vec![match (danger.believed,danger.actual) {
             (Some(believed),Some(actual)) if believed<actual=>verdict(true,format!("This death followed from a false belief. {name} took {place} for {} and it was {}. It was {whose}{learned}.",level(believed),level(actual))),
             (Some(believed),Some(actual))=>verdict(false,format!("Nothing they believed of the place was false: they took it for {} and it was {}. It was {whose}{learned}.",level(believed),level(actual))),
             (None,Some(actual))=>verdict(false,format!("They held no belief of how dangerous the place was. It was {}.",level(actual))),
             _=>verdict(false,"The pack has no way to say how dangerous the place was.".to_owned()),
         }];
-        for wrong in story.wrong.iter().filter(|wrong|Some(wrong.key)!=key) {verdicts.push(verdict(true,format!("In the half day before, they also acted on this: {}.",self.believed_said(wrong))));}
+        let also_wrong:Vec<_>=story.wrong.iter().filter(|wrong|Some(wrong.key)!=key).map(|wrong|self.believed_said(wrong)).collect();
         let mut steps=Vec::new();
         let mut step=|head:&str,said:String|steps.push(context! {head,said=>html(said)});
         // The fight.
@@ -301,7 +282,7 @@ impl<'a> Ctx<'a> {
             ahead=>decision.margin().map_or_else(||"·".to_owned(),|(margin,_)|signed(margin)),
         }).collect();
         let body=self.assets.render("death-sheet.html",context! {
-            lede=>html(lede),verdicts,strip=>html(self.death_strip(&story)),steps,chain,close_said=>html(close_said),
+            lede=>html(lede),verdicts,also_wrong,strip=>html(self.death_strip(&story)),steps,chain,close_said=>html(close_said),
             chain_count=>plural(i64::try_from(story.chain.len()).expect("decisions fit"),"decision","decisions"),
             unchosen=>if saved.decisions.is_empty() {"This run was saved without the scoring of its decisions, so what they chose between in their last half day is not told."} else {"No decision of theirs falls in the half day before: they were following another's lead, or had been set on this since before it."},
             last_decision=>html(story.chain.last().map_or(String::new(),|last|self.decision_said(last))),

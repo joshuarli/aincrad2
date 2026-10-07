@@ -47,10 +47,10 @@ fn the_economy_is_a_chart_of_col_by_day_and_a_line_for_every_count_with_every_fi
     assert!(sidebar.contains("<a href=\"#economy\" data-chapter=\"economy\">Economy</a>")&&html.contains("<section id=\"economy\" class=\"economy\">"));
     let section=section(&html).expect("the economy section");
     assert!(unlinked(section).contains(&format!("The world began with {} col in its purses. 400 more came in and 1,000 went out for good;",grouped(saved.world.money_initial))),"{section}");
-    // The chart: what the purses held, what had come in and what had gone out, from the first day to this one, each line's figures in its title.
+    // The chart: the col in circulation from the first day to this one, as one line with its figures in its title.
     let chart=section.split("<figure class=\"econ-chart\">").nth(1).expect("the economy opens on its chart").split("</figure>").next().unwrap();
-    assert_eq!(chart.matches("<g class=\"econ-line\"").count(),3);
-    assert!(chart.contains(&format!("<title>Col held in purses and estates: day 0 {}, day 10 {}</title>",grouped(saved.world.money_initial),grouped(saved.world.money_initial-600)))&&chart.contains("<title>Col gone out for good: day 0 0, day 10 1,000</title>"),"{chart}");
+    assert_eq!(chart.matches("<g class=\"econ-line\"").count(),1);
+    assert!(chart.contains(&format!("<title>Col in circulation: day 0 {}, day 10 {}</title>",grouped(saved.world.money_initial),grouped(saved.world.money_initial-600))),"{chart}");
     assert!(!section.contains("The whole run"),"change over the days is drawn, so no second telling of the whole run is kept");
     // A row for each sort: its name, a line of what each kept day added, and the count it came to.
     let row=|card:&str,label:&str,count:&str|card.split(&format!("<li><span class=\"bar-label\">{label}</span><svg class=\"spark\"")).nth(1).is_some_and(|rest|rest.split("</li>").next().unwrap().ends_with(&format!("</svg><b>{count}</b>")));
@@ -58,7 +58,8 @@ fn the_economy_is_a_chart_of_col_by_day_and_a_line_for_every_count_with_every_fi
     let crafts=saved.content.skills.iter().filter(|skill|saved.content.recipes.iter().any(|recipe|recipe.craft==skill.id)).count();
     assert_eq!(made.matches("<li>").count(),crafts,"every craft of the pack has a row, made in or not");
     assert!(row(made,"cooking","4")&&row(made,"smithing","0")&&made.contains("aria-label=\"cooking, by the day it ended on: day 10 4\""),"{made}");
-    assert!(row(card(section,"Caught"),"common","5")&&row(card(section,"Caught"),"rare","1"));
+    let fish=|rarity:&str,count:&str|card(section,"Caught").split(&format!("<li data-rarity=\"{rarity}\">")).nth(1).is_some_and(|rest|rest.split("</li>").next().unwrap().ends_with(&format!("</svg><b>{count}</b>")));
+    assert!(fish("common","5")&&fish("rare","1"));
     assert!(row(card(section,"Eaten and drunk"),"meals","1,200")&&row(card(section,"Eaten and drunk"),"cups","30"));
     assert!(!section.contains("<h3>Sold</h3>"),"a tally with nothing in it is left out");
     // Where the col went: one bar divided part by part, and the same parts named and counted under it.
@@ -66,11 +67,16 @@ fn the_economy_is_a_chart_of_col_by_day_and_a_line_for_every_count_with_every_fi
     let parts=[("goods","100","10%"),("food","250","25%"),("beds","125","12.5%"),("rent","500","50%"),("stations","25","2.5%")];
     for (index,(label,col,share)) in parts.iter().enumerate() {
         let slot=index+1;
-        assert!(went.contains(&format!("<span data-series=\"{slot}\" data-category=\"{label}\" style=\"flex-grow:{col}\" title=\"{label}: {col} col ({share})\"></span>")),"{label} is a part of the bar with a stable category colour: {went}");
         let named=went.split(&format!("<li data-category=\"{label}\"><span class=\"bar-label\"><i data-series=\"{slot}\" data-category=\"{label}\" aria-hidden=\"true\"></i>{label}</span><svg class=\"spark\"")).nth(1).unwrap_or_else(||panic!("{label} is named and coloured: {went}"));
         assert!(named.split("</li>").next().unwrap().ends_with(&format!("</svg><b>{col} col</b><small>{share}</small>")),"{label} is counted: {went}");
     }
-    assert_eq!(went.matches("data-series=").count(),2*parts.len(),"a part takes the next colour and none is used twice");
+    // The flow: everything the col came from at the left and everything it went to at the right, a band each, coming to one sum.
+    let flow=section.split("<figure class=\"econ-flow\">").nth(1).expect("the economy draws where its col flowed").split("</figure>").next().unwrap();
+    for (label,col,_) in parts {assert!(flow.contains(&format!("data-flow=\"sink\" data-category=\"{label}\"><title>{label}: {col} col (")),"{label} is a band of the flow: {flow}");}
+    assert!(flow.contains("data-flow=\"start\"><title>held at the start: ")&&flow.contains("data-flow=\"held\"><title>still held: ")&&flow.contains("data-flow=\"source\"><title>item-sales: 40 col ("),"{flow}");
+    assert_eq!(flow.matches("class=\"flow-band\"").count(),parts.len()+2+2,"a band for each way in and out, the purses' start and what is still held");
+    // The catch is counted by rarity, and each row wears its rarity's colour.
+    assert!(card(section,"Caught").contains("<li data-rarity=\"common\"><span class=\"bar-label\"><i aria-hidden=\"true\"></i>common</span>"));
     // Where it came from is counted the same way, without a bar.
     let came=card(section,"Where the col came from");
     assert!(!came.contains("class=\"stack\"")&&came.contains("<li><span class=\"bar-label\">item-sales</span><svg class=\"spark\"")&&came.contains("</svg><b>40 col</b><small>10%</small></li>")&&came.contains("<b>360 col</b><small>90%</small>"),"{came}");
@@ -108,7 +114,7 @@ fn each_tab_has_the_economy_as_it_stood_at_its_moment() {
     assert!(card(section(lower_story).unwrap(),"Where the col went").contains("<b>100 col</b><small>100%</small>"));
     // The later tab tells the run to its own moment: its chart runs from the first day, so nothing is told a second time.
     let upper=section(upper_story).unwrap();
-    assert!(card(upper,"Where the col went").contains("<b>300 col</b><small>100%</small>")&&upper.contains("<title>Col gone out for good: day 0 0, day 9 300</title>")&&!upper.contains("The whole run"),"{upper}");
+    assert!(card(upper,"Where the col went").contains("<b>300 col</b><small>100%</small>")&&upper.contains("<title>Col in circulation: day 0 1,800, day 9 1,500</title>")&&!upper.contains("The whole run"),"{upper}");
     // The first floor fell on day five, in the first week, and the second on day nine, in the second.
     let weeks=|story:&str|card(section(story).unwrap(),"Town prices for stock").split("<polyline points=\"").nth(1).unwrap().split('"').next().unwrap().split(' ').count();
     assert_eq!((weeks(lower_story),weeks(upper_story)),(1,2));

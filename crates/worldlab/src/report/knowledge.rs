@@ -4,13 +4,12 @@
 //! and draws them.
 use minijinja::context;
 use super::assets::html;
-use std::fmt::Write;
 use std::collections::BTreeSet;
 use a2_analysis::knowledge::{self,Hearing,Travel};
 use a2_base::ids::PlayerId;
 use a2_sim::state::FactKey;
 use super::sheets::{Ctx,Entry,Facts,Ref};
-use super::timeline::{axis,lane,Scale,LIFE_WIDTH};
+use super::timeline::{axis,Scale,LIFE_WIDTH};
 use super::works::{capital,plural};
 use super::{escape,grouped};
 
@@ -68,20 +67,19 @@ impl<'a> Ctx<'a> {
         for (at,index) in order.iter().enumerate() {row[*index]=i64::try_from(at).expect("rows fit");}
         let y=|index:usize|row[index]*PITCH+PITCH/2;
         let height=i64::try_from(drawn.len()).expect("rows fit")*PITCH;
-        let (mut edges,mut nodes)=(String::new(),String::new());
+        let (mut edges,mut nodes)=(Vec::new(),Vec::new());
         for (index,hearing) in drawn.iter().enumerate() {
             let x=scale.x(hearing.time);
-            if let Some(from)=parent[index] {
-                write!(edges,"<path class=\"kn-edge\"{} d=\"M{} {}V{}H{x}\"/>",if hearing.sold.is_some() {" data-sold"} else {""},scale.x(drawn[from].time),y(from),y(index)).expect("string write");
-            }
-            let key=self.key(Ref::Player(hearing.learner));
-            let note=format!("Day {}: {}",hearing.time.day(),self.hearing_said(hearing,false));
-            let wrong=travel.misheard.iter().any(|misheard|misheard.learner==hearing.learner&&misheard.heard==hearing.time);
+            if let Some(from)=parent[index] {edges.push(context! {sold=>hearing.sold.is_some(),from_x=>scale.x(drawn[from].time),from_y=>y(from),y=>y(index),x});}
             let (anchor,tx)=if x>scale.width-120 {("end",x-7)} else {("start",x+7)};
-            write!(nodes,"<a class=\"tl-mark kn-node\" data-ref=\"{key}\" data-kind=\"player\" data-note=\"{note}\"{}{}><circle cx=\"{x}\" cy=\"{}\" r=\"3.5\"/><text x=\"{tx}\" y=\"{}\" text-anchor=\"{anchor}\">{}</text></a>",if parent[index].is_none() {" data-root"} else {""},if wrong {" data-wrong"} else {""},y(index),y(index)+3,escape(&self.label(Ref::Player(hearing.learner)))).expect("string write");
+            nodes.push(context! {
+                key=>self.key(Ref::Player(hearing.learner)),note=>html(format!("Day {}: {}",hearing.time.day(),self.hearing_said(hearing,false))),name=>self.label(Ref::Player(hearing.learner)),
+                root=>parent[index].is_none(),wrong=>travel.misheard.iter().any(|misheard|misheard.learner==hearing.learner&&misheard.heard==hearing.time),x,y=>y(index),tx,anchor,
+            });
         }
-        let said=format!("The first {} to hold it, each where they first did",drawn.len());
-        format!("<div class=\"timeline life\">{}{}</div>",lane("","Heard",&format!("{} of {}",drawn.len(),travel.hearings.len()),&scale,height,&said,&format!("{edges}{nodes}")),axis(&scale,world.time.day()))
+        self.assets.render("travel-tree.html",context! {
+            width=>scale.width,height,edges,nodes,figure=>format!("{} of {}",drawn.len(),travel.hearings.len()),said=>format!("The first {} to hold it, each where they first did",drawn.len()),days=>axis(&scale,world.time.day()),
+        })
     }
 
     pub(super) fn fact_sheet(&self,key:FactKey)->Entry {
@@ -146,8 +144,8 @@ impl<'a> Ctx<'a> {
         }
         if dealings.told>0 {facts=facts.add("Told",format!("{} of facts the world tracks, taken in by {}",plural(i64::from(dealings.told),"telling","tellings"),plural(i64::try_from(dealings.told_to).expect("people fit"),"person","people")));}
         if !dealings.first.is_empty() {facts=facts.add("Learned first",dealings.first.iter().map(|key|self.mention(Ref::Fact(*key))).collect::<Vec<_>>().join(" · "));}
-        let rows=facts.html(self.assets,"wide");
-        if rows.contains("<dt>") {format!("<h3>Knowledge</h3>{rows}")} else {String::new()}
+        let known=super::sheets::Blocks::default().facts(facts,"wide");
+        if known.is_empty() {String::new()} else {super::sheets::Blocks::default().heading("Knowledge").markup(known.html(self.assets)).html(self.assets)}
     }
 
     /// The world's knowledge as a section of the story: a few cards, then the facts that travelled.

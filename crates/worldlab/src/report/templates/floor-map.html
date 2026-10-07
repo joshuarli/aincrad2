@@ -1,0 +1,26 @@
+{#
+  A floor's schematic: places tinted by their ground, as large as the people in them,
+  joined by the ways between them. A closed way is dashed and a hidden one dotted. A way
+  off the floor is a short spur with the floor it leads to. Each of the dead is a square
+  under the place they fell in, a mark of its own that opens that death.
+#}
+<svg class="tl-plot map" viewBox="0 0 {{ width }} {{ height }}" role="img" aria-label="Floor {{ floor }}: {{ here }} people in {{ places|length }} places, {{ fell }} deaths here">
+    {% for way in ways %}
+        <path class="map-way"{% if way.closed %} data-closed{% endif %}{% if way.hidden %} data-hidden{% endif %} d="M{{ way.x0 }} {{ way.y0 }}L{{ way.x1 }} {{ way.y1 }}"><title>{{ way.said }}</title></path>
+    {% endfor %}
+    {% for gate in gates %}
+        <g class="map-gate"{% if gate.closed %} data-closed{% endif %}><title>{{ gate.said }}</title><path d="M{{ gate.x }} {{ gate.y }}l{{ gate.dx }} {{ gate.dy }}"/><text x="{{ gate.label_x }}" y="{{ gate.label_y }}" text-anchor="{{ gate.anchor }}">floor {{ gate.floor }}</text></g>
+    {% endfor %}
+    {% for place in places %}
+        <a class="tl-mark map-place" data-ref="{{ place.key }}" data-kind="location" data-ground="{{ place.ground }}" data-note="{{ place.note }}">
+            <circle cx="{{ place.x }}" cy="{{ place.y }}" r="{{ place.radius }}"/>
+            {% if place.here %}<text class="map-count" x="{{ place.x }}" y="{{ place.y + 3 }}" text-anchor="middle">{{ place.here }}</text>{% endif %}
+            {# The name stands beside a labyrinth's level; over any other place, and under it in every other column so that neighbours' names do not meet. #}
+            {% if place.deep %}<text class="map-name" x="{{ place.x + place.radius + 6 }}" y="{{ place.y + 3 }}">{{ place.name }}</text>
+            {% else %}<text class="map-name" x="{{ place.x }}" y="{{ place.name_y }}" text-anchor="middle">{{ place.name }}</text>{% endif %}
+        </a>
+        {% for death in place.fell %}
+            <a class="tl-mark" data-ref="{{ death.key }}" data-kind="death" data-note="Died here on day {{ death.day }}"><rect class="tl-death" x="{{ death.x }}" y="{{ death.y }}" width="5" height="5"/></a>
+        {% endfor %}
+    {% endfor %}
+</svg>

@@ -1,7 +1,7 @@
 //! The same greyscale nerve track on every page that shows a person's state.
 use std::fmt::Write;
 use a2_base::ids::PlayerId;
-use super::{escape,sheets::Ctx};
+use super::sheets::Ctx;
 #[derive(Default)]
 pub(super) struct History {pub changes:Vec<a2_sim::life::nerve::LedgerLine>,pub tests:Vec<(u32,u8,bool,u16)>}
 /// How many of a person's changes of stress their sheet lists: the chart above them shows the rest.
@@ -24,34 +24,23 @@ fn course_path(changes:&[a2_sim::life::nerve::LedgerLine],until:u32)->String {
     path
 }
 fn write_x(out:&mut String,x:u64) {write!(out,"{}.{:03}",x/1000,x%1000).expect("string write");}
-pub(super) fn bar(stress:u16,label:&str)->String {
-    let stress=stress.min(100);let width=u32::from(stress)*120/100;
-    let mut out=format!("<span class=\"nerve-reading\"><svg class=\"nerve-bar\" viewBox=\"0 0 122 16\" role=\"img\" aria-label=\"{}: {stress}/100, five nerve levels\"><title>{}: {stress}/100</title><rect class=\"nerve-rail\" x=\"1\" y=\"2\" width=\"120\" height=\"12\" rx=\"3\"/>",escape(label),escape(label));
-    for at in 0..5 {let x=at*24;let filled=width.saturating_sub(x).min(24);write!(out,"<rect class=\"nerve-segment\" data-level=\"{}\" x=\"{}\" y=\"3\" width=\"{filled}\" height=\"10\"/>",at+1,x+1).expect("string write");}
-    out.push_str("<path class=\"nerve-divisions\" d=\"M25 3v10M49 3v10M73 3v10M97 3v10\"/></svg>");write!(out,"<span class=\"nerve-number\">{stress}/100</span></span>").expect("string write");out
-}
-
 impl Ctx<'_> {
+    /// Someone's stress as the greyscale track every page shows it on, with its figure.
+    pub(super) fn nerve_bar(&self,stress:u16,said:&str)->String {self.assets.render("nerve-bar.html",minijinja::context! {stress=>stress.min(100),said})}
     /// How someone's nerve stands and has run: the level it is at, its course over the run, and the changes that moved it most.
     pub(super) fn person_nerve(&self,id:PlayerId)->String {
         let player=&self.saved.world.players[id.index()];let content=&self.saved.content;
-        let level=self.saved.world.nerve_level(id);let label=if level==0 {"calm"} else {&content.nerve.levels[usize::from(level)-1].title};
-        let mut out=format!("<div class=\"nerve-status\">{}<span class=\"nerve-level\">{} · level {level}</span></div>",bar(player.nerve.stress,label),escape(label));
         let history=&self.nerve_histories()[id.index()];
         let lived=match player.life {a2_sim::Life::Alive=>self.saved.world.time.0,a2_sim::Life::Dead {at,..}=>at.0};
         let until=lived.max(history.changes.last().map_or(0,|line|line.minute)).max(1);
-        out.push_str("<h4>Stress over time</h4><figure class=\"nerve-history\"><svg class=\"nerve-course\" viewBox=\"0 0 360 136\" role=\"img\" aria-label=\"Stress course over the run, with crossing tests\">");
-        for threshold in &content.nerve.levels {write!(out,"<path class=\"nerve-grid\" d=\"M28 {}H348\"/>",112-threshold.at.min(100)).expect("string write");}
-        out.push_str("<text class=\"chart-label\" x=\"20\" y=\"16\" text-anchor=\"end\">100</text><text class=\"chart-label\" x=\"20\" y=\"115\" text-anchor=\"end\">0</text><text class=\"chart-label\" x=\"28\" y=\"130\">Day 0</text>");
-        write!(out,"<text class=\"chart-label\" x=\"348\" y=\"130\" text-anchor=\"end\">Day {}</text>",until/1440).expect("string write");
-        let path=course_path(&history.changes,until);
-        write!(out,"<path class=\"nerve-area\" d=\"{path} L348 112Z\"/><path class=\"nerve-line\" d=\"{path}\"/>").expect("string write");
-        for &(minute,level,held,stress) in &history.tests {let x=28_000+u64::from(minute)*320_000/u64::from(until);write!(out,"<circle class=\"nerve-test\" data-held=\"{held}\" cx=\"").expect("string write");write_x(&mut out,x);write!(out,"\" cy=\"{}\" r=\"2.5\"><title>Day {}: {} at level {level}</title></circle>",112-stress.min(100),minute/1440,if held {"Held"} else {"Broke"}).expect("string write");}
-        out.push_str("</svg><figcaption>Stress by day, ruled where each level begins. A hollow mark is a test held, a filled one a break.</figcaption></figure>");
-        if history.changes.is_empty() {return out;}
-        out.push_str("<h4>Biggest changes</h4><ol class=\"nerve-changes\">");
-        let mut lines:Vec<_>=history.changes.iter().collect();lines.sort_by_key(|line|(std::cmp::Reverse(line.change.unsigned_abs()),line.minute));
-        for line in lines.iter().take(LARGEST) {let cause=line.cause.map_or("Relief",|cause|content.stress_causes[cause.index()].title.as_str());write!(out,"<li><span class=\"day\">Day {}</span><span>{}<small>leaving {} of 100</small></span><strong data-valence=\"{}\">{:+}</strong></li>",line.minute/1440,escape(cause),line.after,if line.change<0 {"good"} else {"bad"},line.change).expect("string write");}out.push_str("</ol>");out
+        // Thousandths of a unit across, so that tests a few minutes apart stay distinct.
+        let across=|minute:u32|{let mut x=String::new();write_x(&mut x,28_000+u64::from(minute)*320_000/u64::from(until));x};
+        let mut largest:Vec<_>=history.changes.iter().collect();largest.sort_by_key(|line|(std::cmp::Reverse(line.change.unsigned_abs()),line.minute));
+        self.assets.render("nerve.html",minijinja::context! {
+            levels=>content.nerve.levels.iter().map(|level|level.at.min(100)).collect::<Vec<_>>(),days=>until/1440,course=>course_path(&history.changes,until),
+            tests=>history.tests.iter().map(|&(minute,level,held,stress)|minijinja::context! {x=>across(minute),stress=>stress.min(100),day=>minute/1440,held,level}).collect::<Vec<_>>(),
+            changes=>largest.iter().take(LARGEST).map(|line|minijinja::context! {day=>line.minute/1440,cause=>line.cause.map_or("Relief",|cause|content.stress_causes[cause.index()].title.as_str()),after=>line.after,eased=>line.change<0,signed=>format!("{:+}",line.change)}).collect::<Vec<_>>(),
+        })
     }
     pub(super) fn nerve_histories(&self)->&Vec<History> {
         self.nerve.get_or_init(||{let content=&self.saved.content;let mut histories:Vec<_>=(0..self.saved.world.players.len()).map(|_|History::default()).collect();let mut previous=vec![0u16;histories.len()];

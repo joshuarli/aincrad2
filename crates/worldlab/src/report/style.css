@@ -767,10 +767,18 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .sheet-main > * + *, .sheet-aside > * + * { margin-top: var(--space-4); }
 .sheet-main > h3:first-child, .sheet-aside > h3:first-child { margin-top: 0; }
 .sheet .lede { font: var(--text-prose) / 1.5 var(--font-serif); }
+/* A figure of how someone stands as a bar beside its word. Health shades as strength
+   does anywhere; fatigue is how much of them is used up, in the text's quiet ink. */
+.reading-bar { display: flex; align-items: center; gap: var(--space-3); }
+.reading-bar > .hp, .reading-bar > .meter { flex: none; width: 7.5rem; }
+.meter { position: relative; display: block; height: 8px; border-radius: var(--radius-pill); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.meter::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--share) * 1%); border-radius: inherit; background: var(--text-muted); }
+/* A line of a timeline that opens something leads with what opens it. */
+.story .chip { margin-right: var(--space-2); }
 /* What a person has on them, drawn as it is carried: weapon in hand and armor on the body
    either side of a figure, the belt across under it, the pack beside. A thing is a tile:
    its picture over its name, and a line of what there is of it. */
-.kit { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4) var(--space-6); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-2); background: color-mix(in srgb, var(--sunken) 45%, var(--surface)); }
+.kit { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-4) var(--space-5); margin-top: var(--space-3); padding: var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-2); background: color-mix(in srgb, var(--sunken) 45%, var(--surface)); }
 .kit-body { flex: none; display: grid; grid-template-columns: repeat(3, 5rem); grid-template-areas: "hand figure worn" "belt belt belt"; gap: var(--space-3) var(--space-2); align-items: start; }
 .kit-hand { grid-area: hand; }
 .kit-worn { grid-area: worn; display: grid; gap: var(--space-3); }
@@ -1074,8 +1082,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .econ-grid { columns: 17rem 2; column-gap: var(--space-6); }
 .econ { padding: var(--space-3) 0 var(--space-5); border-top: 2px solid var(--line-strong); break-inside: avoid; font: var(--text-sm) / 1.5 var(--font-sans); }
 .econ ul { list-style: none; display: grid; gap: var(--space-1); margin-top: var(--space-3); padding: 0; }
-/* Col by day: what the purses held in the text's ink, what had come in and gone out in
-   the page's good and its accent, on hairlines that say the scale. */
+/* Col in circulation by day: one line in the text's ink, on hairlines that say the scale. */
 .econ-chart { --tl-surface: var(--bg); margin: 0 0 var(--space-5); }
 /* The chart keeps the size it was drawn for however wide the column is. */
 .econ-chart .tl-plot { max-width: 46rem; }
@@ -1083,13 +1090,25 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .econ-line polyline { fill: none; stroke: var(--line-ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .econ-line circle { fill: var(--line-ink); stroke: var(--tl-surface); stroke-width: 2; }
 [data-line="held"] { --line-ink: var(--text); }
-[data-line="in"] { --line-ink: var(--good); }
-[data-line="out"] { --line-ink: var(--accent); }
-.econ-legend { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-5); margin: var(--space-2) 0 0; padding: 0; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); }
-.econ-legend li { display: flex; align-items: center; gap: var(--space-2); }
-.econ-legend i { width: 1.2rem; border-top: 2px solid var(--line-ink); }
-.econ-legend b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
 .econ-chart .note { margin: var(--space-1) 0 0; }
+/* All the col there has been, as it flowed. What came in is the page's good, what the
+   purses began with and still hold the text's ink, and each way out its own colour. */
+.econ-flow { --tl-surface: var(--bg); margin: 0 0 var(--space-5); }
+.econ-flow .tl-plot { max-width: 46rem; }
+.econ-flow .note { margin: var(--space-1) 0 0; }
+.flow-part { --flow: var(--series, var(--text-muted)); }
+.flow-part[data-flow="start"], .flow-part[data-flow="held"] { --flow: var(--text); }
+.flow-part[data-flow="source"] { --flow: var(--good); }
+.flow-band { fill: var(--flow); opacity: .28; }
+.flow-part:hover .flow-band { opacity: .5; }
+.flow-node { fill: var(--flow); }
+.flow-trunk { fill: var(--text); }
+.flow-part text { fill: var(--text); }
+.flow-figure { fill: var(--text-muted); }
+/* A catch wears its rarity: the swatch, the line and its dot. */
+.courses [data-rarity] i { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--rarity); }
+.courses [data-rarity] .spark polyline { stroke: var(--rarity); }
+.courses [data-rarity] .spark circle { fill: var(--rarity); }
 /* A count or a flow over the days: its name, a small line of what each day added, and what it came to. */
 .courses li { display: grid; grid-template-columns: minmax(0, 1fr) auto 5.5rem 3rem; gap: var(--space-2); align-items: center; }
 .courses:not(.legend) li { grid-template-columns: minmax(0, 1fr) auto 5.5rem; }
@@ -1099,9 +1118,6 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .courses [data-category] .spark circle { fill: var(--series); }
 .bar-label { display: flex; align-items: center; gap: var(--space-2); min-width: 0; color: var(--text-muted); font-size: var(--text-xs); }
 .bar-value { font: 600 var(--text-xs) / 1.4 var(--font-sans); font-variant-numeric: tabular-nums; }
-/* One bar divided as the whole was; the surface shows between its parts. */
-.stack { display: flex; gap: 2px; height: 12px; margin-top: var(--space-3); border-radius: 4px; overflow: hidden; }
-.stack span { flex: 0 0 0; min-width: 2px; background: var(--series); }
 .legend i { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--series); }
 .legend small { color: var(--text-muted); font-size: inherit; font-variant-numeric: tabular-nums; text-align: right; }
 .prices { width: 100%; margin-top: var(--space-3); border-collapse: collapse; font-size: var(--text-xs); }

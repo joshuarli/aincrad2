@@ -1,0 +1,98 @@
+{% from "ui.html" import facts, gearlist, story %}
+{#
+  An outing's sheet: what it came to, where it went, the raid around it where it was one,
+  who went and what it did to them, then every line of its log for whoever wants the words.
+#}
+<section class="tally" data-expedition-summary>
+    <p class="lede"><span class="badge" data-result="{{ result }}" data-ending="{{ ending }}">{{ ending_name }}</span>{{ band }} set out from {{ origin }} and {{ ended }}, having got as far as {{ reached }}.</p>
+    {{ facts(totals, "totals") }}
+    <dl class="facts wide">
+        {# Fights by outcome, as the tally has them, with how many of them the run kept. #}
+        <div><dt>Fights</dt><dd>
+            {%- if fights.said %}<span data-fights="{{ fights.counts|join(" ") }}">{{ fights.said }}</span>{% if fights.kept %} <span class="meta">({{ fights.kept }} kept)</span>{% endif %}{% else %}none{% endif -%}
+        </dd></div>
+        <div><dt>Cost</dt><dd>{{ cost }}</dd></div>
+        <div><dt>Takings</dt><dd>{{ takings.xp }} XP · {{ takings.col }} <span class="meta">({{ takings.xp_a_head }} XP and {{ takings.col_a_head }} a head)</span></dd></div>
+        <div><dt>Found</dt><dd>{{ found }}</dd></div>
+    </dl>
+    {% if log_state == "unkept" %}
+        <p class="note">This outing's log was not kept: its fights are counted above, and what follows is what the chronicle holds of it.</p>
+    {% elif log_state == "overrun" %}
+        <p class="note">The log ran out of room: {{ unlogged }} more happened than it has lines for.</p>
+    {% endif %}
+</section>
+{% if route %}<h3>The route</h3>{{ route }}{% endif %}
+{# The raid around a march: the call, who signed and who came, the plan and whether it held. #}
+{% if raid %}
+    <h3>The call</h3>
+    {% if raid.call %}
+        <p>{{ raid.call.who }} sounded the call against {{ raid.call.boss }} at {{ raid.call.place }} on day {{ raid.call.day }}, to gather on day {{ raid.call.gather_day }} at {{ raid.call.gather_clock }}.</p>
+    {% else %}
+        <p class="empty">The chronicle does not hold the call this raid gathered from.</p>
+    {% endif %}
+    {% if raid.signed %}
+        <ul class="gearlist" data-signed>
+            {% for one in raid.signed %}<li><span>{{ one.who }}</span><span class="slot">{{ one.kept }}</span></li>{% endfor %}
+        </ul>
+    {% endif %}
+    {% if raid.muster %}<p>It mustered on day {{ raid.muster.day }} at {{ raid.muster.place }} with {{ raid.muster.count }}: {{ raid.muster.people }}.</p>{% endif %}
+    {% for left in raid.left %}<p>{{ left }}</p>{% endfor %}
+    <h3>The plan</h3>
+    {% if raid.plan %}
+        <ol class="phases" data-plan>
+            {% for phase in raid.plan %}
+                <li>Phase {{ phase.number }}: expected {{ phase.expected }}, {{ phase.sure }} sure.{{ " " }}
+                    {%- if phase.held == "right" %}<span class="state" data-state="alive">right</span>
+                    {%- elif phase.held == "wrong" %}<span class="state" data-state="dead">wrong</span> it was {{ phase.truth }}
+                    {%- else %}a phase the boss does not have{% endif %}</li>
+            {% endfor %}
+        </ol>
+    {% else %}
+        <p class="empty">It went with no word of what the boss does.</p>
+    {% endif %}
+    {% if raid.others %}<p>It set out {{ raid.marches }} times; the others: <span class="fights">{{ raid.others }}</span></p>{% endif %}
+{% endif %}
+<h3>Who went</h3>
+<ul class="gearlist" data-members>
+    {% for member in members %}<li><span>{{ member.name }}</span><span class="slot">{{ member.fate }}</span></li>{% endfor %}
+</ul>
+{# What a boss's fall paid, where its fight was kept: who got what. #}
+{{ rewards }}
+{# What the outing did to each member's nerve: how they went in, how it ran, how they came out. #}
+{% if nerve %}
+    <h3>Nerve</h3>
+    <div class="tally-scroll">
+        <table class="tally-table">
+            <thead><tr><th>Member</th><th>Entering</th><th>On the way</th><th>After</th><th class="num">Strain</th><th class="num">Relief</th></tr></thead>
+            <tbody>
+                {% for member in nerve %}
+                    <tr>
+                        <th>{{ member.name }}</th>
+                        <td>{{ member.entering }}</td>
+                        <td>{% if member.course %}<svg class="nerve-spark" viewBox="0 0 120 24" role="img" aria-label="Stress at {{ member.course.stages }} stages of the outing, from {{ member.course.first }} to {{ member.course.last }}, highest {{ member.course.highest }}"><path class="nerve-grid" d="M2 22.5H118"/><polyline class="nerve-line" points="{{ member.course.points }}"/></svg>{% endif %}</td>
+                        <td>{{ member.after }}</td>
+                        <td class="num"><span data-valence="bad">+{{ member.strain }}</span></td>
+                        <td class="num"><span data-valence="good">−{{ member.eased }}</span></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endif %}
+{# The route shows where everything happened; the log says each thing in words. #}
+{% if log %}
+    <details class="more">
+        <summary>The log, line by line ({{ log|length }})</summary>
+        <ol class="story" data-expedition-log>
+            {% for line in log %}<li data-line="{{ line.kind }}"><span class="day">{{ line.when }}</span>{{ line.told }}{% if line.fight %}<span class="fights">{{ line.fight }}</span>{% endif %}</li>{% endfor %}
+        </ol>
+    </details>
+{% else %}
+    <h3>The log</h3><p class="empty">Nothing the chronicle tells happened on it.</p>
+{% endif %}
+{% if after %}
+    <h3>Afterwards</h3>
+    <ol class="story" data-aftermath>
+        {% for line in after %}<li><span class="day">{{ line.when }}</span>{{ line.told }}</li>{% endfor %}
+    </ol>
+{% endif %}

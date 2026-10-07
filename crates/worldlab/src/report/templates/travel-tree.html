@@ -1,0 +1,14 @@
+{% from "ui.html" import lane, axis %}
+{#
+  A fact's travel as a tree across the days: a dot where each first held it, a line down
+  and across from whoever told them, dashed where it was sold. Its own eyes are a filled dot.
+#}
+<div class="timeline life">
+    {% call lane("Heard", figure, width, height, said) %}
+        {% for edge in edges %}<path class="kn-edge"{% if edge.sold %} data-sold{% endif %} d="M{{ edge.from_x }} {{ edge.from_y }}V{{ edge.y }}H{{ edge.x }}"/>{% endfor %}
+        {% for node in nodes %}
+            <a class="tl-mark kn-node" data-ref="{{ node.key }}" data-kind="player" data-note="{{ node.note }}"{% if node.root %} data-root{% endif %}{% if node.wrong %} data-wrong{% endif %}><circle cx="{{ node.x }}" cy="{{ node.y }}" r="3.5"/><text x="{{ node.tx }}" y="{{ node.y + 3 }}" text-anchor="{{ node.anchor }}">{{ node.name }}</text></a>
+        {% endfor %}
+    {% endcall %}
+    {{ axis(days) }}
+</div>

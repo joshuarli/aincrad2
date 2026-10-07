@@ -880,15 +880,21 @@ every template:
 `story`, `gearlist`, `worklist`, `rank`, `karma_bar`, `valence`); a template takes the
 ones it uses with `{% from "ui.html" import … %}`.
 
-Written as templates: the page shell, sidebar and search dialog; the story's masthead
-and chapters; the floor guide; the economy, floors, records (works, expeditions,
-things), groups, bands, renown, knowledge and small-wonders panels; the sheets of a
-band, company, household, raid, place, fact, why and death; a person's kit, ties and
-renown; and an outing's route. Still built in Rust: the drawings whose geometry is
-computed (timeline lanes, lifelines, the floor map, nerve charts, sparklines), the
-sheets of a person's remaining sections, creatures, bosses, items and fights, the
-codex, and every sentence of prose. A sentence stays in Rust because it is composed,
-not laid out; it reaches a template as markup.
+Every panel, sheet and drawing is laid out by a template: a renderer computes what it
+says (figures, sentences, the coordinates of a drawing's marks) and a template writes
+the elements. `templates/blocks.html` lays out a sheet that is a plain run of parts
+(an opening line, grids of facts, headed timelines); a sheet with a layout of its own
+has a template of its own. What Rust still writes as markup is deliberate and small:
+
+- the mention link itself (`Ctx::link_marked`) and the library's `<template>` wrapper,
+  which are written hundreds of thousands of times a page and are kept off the
+  template engine for that reason;
+- the shared-fragment bank and the icon symbols (`fragments.rs`, `icons.rs`), which are
+  page machinery and not design;
+- a few inline tags inside composed sentences (a `<span class="meta">` aside, a line
+  break in a list of lines), which travel with the sentence;
+- a fight's blow-by-blow telling, which `a2-battle-text` writes beside the narration
+  it lays out.
 
 The report panels are registered in `report/panels.rs`: each entry names its
 title, anchor, place around the chapters, visibility rule and renderer. The same
@@ -903,10 +909,12 @@ livelihood, company, things) runs down the narrow one beside it.
 
 **The head of how a person stands** is who they are in a line, then the figures a
 reader looks for first: server rank, total XP, wallet, where they are, the level of
-their fame, their hidden karma as a bar, and the band they are in. **Standing**
-opens on health, fatigue, stress and how many people they know, and closes on their
-nerve: the level it is at, its course over the run, and the changes that moved it
-most. There is no separate nerve section.
+their fame, their hidden karma as a bar, and the band they are in with a link beside it
+to every band they have been of (`Ref::Bands`, key `nP`: each band and their part in
+it). **Standing** opens on health, fatigue and stress, each a bar beside the word for
+it (stress on the track nerve is read on, with its level), then how many people they
+know, and closes on their nerve's course over the run and the changes that moved it
+most. There is no separate nerve or bands section.
 
 **A way of life someone came by** (a name earned by how they spent their leisure,
 what a nerve test left, what a widening journal made of them) is a link, under
@@ -916,12 +924,18 @@ it came of and how deep it went, and every chronicle line that gave it, deepened
 or took it away, in order, each with its why. What they came with from the first
 day opens the codex's account of the trait as before.
 
-**What a person carries** is one drawing (`person/kit.rs`, `templates/kit.html`): a
-figure with the weapon in hand at its left and armor and any made part at its right,
-the belt across under it, and the pack beside. A thing is a tile: its picture, where
-the pack gives it one, over its name and a line of what there is of it. A belt or a
-pack with nothing in it is not drawn, and someone carrying nothing has no drawing. The sheet is the page's widest dialog and falls to one column on a
-narrow window.
+**What a person carries** is one drawing under Living (`person/kit.rs`,
+`templates/kit.html`): a figure with the weapon in hand at its left and armor and any
+made part at its right, the belt across under it, and the pack beside. A thing is a
+tile: its picture, where the pack gives it one, over its name and a line of what there
+is of it. A belt or a pack with nothing in it is not drawn, and someone carrying
+nothing has no drawing.
+
+**Expeditions** on a person's sheet are a dated line each, in order: the day it set
+out, the chip that opens it, how far it got and how many fights it had.
+
+Switching floors changes the page where it stands: the reader is left at the same
+scroll position in the other floor's history.
 
 The panel refactor alone preserves the seed 1, 60-day history byte for byte.
 A separate narration correction changes summary wording: followups of one causal
@@ -1196,16 +1210,21 @@ stood at the tab's moment (`a2_analysis::economy`, `report/economy.rs`). It
 opens on one sentence: the col the world began with, what came in, what went
 out, and what the living hold. Then it shows change over the run's days:
 
-- **Col by day**: one chart of three lines on one scale: the col held in purses and
-  estates, all that had come in since the first day, and all that had gone out for
-  good. A point stands at the first minute, at the start of each day the run kept a
-  snapshot of (`snapshots/dNNN.bin`, read with `storage::saved_day`), and at the
-  tab's moment, so every point is the world's own ledger and none is reckoned
-  between. Each line's title gives its figure at every point. A run that kept only
-  some days says how many and joins those. Reading a day restores and validates
-  that day's world, which is most of what the page now costs to render.
+- **Col in circulation by day**: one line: what purses and estates held, which is all
+  that came in less all that went out for good. A point stands at the first minute, at
+  the start of each day the run kept a snapshot of (`snapshots/dNNN.bin`, read with
+  `storage::saved_day`), and at the tab's moment, so every point is the world's own
+  ledger and none is reckoned between. The line's title gives its figure at every
+  point. A run that kept only some days says how many and joins those. Reading a day
+  restores and validates that day's world, which is most of what the page costs to
+  render.
+- **Where the col came from and went**: one flow drawing. At the left, what the purses
+  began with and each way more came in; at the right, each way it went out for good
+  and what is still held; a trunk between them the height of the whole. A band is as
+  thick as its col and titled with its figure and share. Ways out wear their category
+  colours, ways in the page's good, and what was and is held the text's ink.
 - **Made, Caught, Eaten and drunk, Sold**: a row for each sort: its name, a small
-  line of what each kept day added to it, and the count it came to. The line's
+  line of what each kept day added to it, and the count it came to. The catch is counted by rarity and each row wears its rarity's colour. The line's
   title says every day's figure. Made has a row for every craft of the pack, so a craft
   nobody practised shows as 0; the other three list only what happened. Fish
   are counted by rarity from the waters' tallies; what was sold is the catch
@@ -1801,10 +1820,11 @@ the sheets it opens:
   kind and size are one line with their sum; fortunes say their lean; what
   people make of their luck is a count each way. A part with nothing in it is
   not headed.
-- **A journal of firsts** tells each discovery in full and names the songs heard and
-  keepsakes kept. The ways of life a broad journal earned are among the person's
-  other aspects under Character. What they were first to taste, land and gather are
-  rows of Living, each thing with its picture. A place first stood in is not listed.
+- A person's sheet has no journal of firsts. A discovery is rare (the pack's `whimsy`
+  rules) and is told as a line of the life story; the ways of life a broad journal
+  earned are among the person's other aspects under Character; what they were first to
+  taste, land and gather are rows of Living, each thing with its picture. Nothing says
+  who else found a thing first.
 
 Good and ill are tinted, lightly. A trait says which it is by the sign of its
 `weight`; a way of life a nerve test left, which weighs nothing, is good when the

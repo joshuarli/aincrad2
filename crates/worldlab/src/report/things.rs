@@ -27,7 +27,6 @@ const PER_ROW:usize=6;
 const IN_STRIP:usize=8;
 
 fn days(from:SimTime,until:SimTime)->String {if from.day()==until.day() {format!("Day {}",from.day())} else {format!("Days {}–{}",from.day(),until.day())}}
-fn line(day:&str,told:&str)->String {format!("<li><span class=\"day\">{day}</span>{told}</li>")}
 
 /// Every thing of note and every followed count of a history, each with its story as far
 /// as ranking needs it, gathered the first time a page asks.
@@ -290,16 +289,14 @@ impl<'a> Ctx<'a> {
     /// What the sheet of a thing of note adds to what every thing's sheet says: a line of
     /// summary for the top and for the tooltip, and its story as dated lines. Nothing for
     /// a plain thing nobody did anything with.
-    pub(super) fn thing_story(&self,item:ItemId)->Option<(String,String,String)> {
+    pub(super) fn thing_story(&self,item:ItemId)->Option<(String,Vec<(String,String)>,String)> {
         let (world,content)=(&self.saved.world,&self.saved.content);
         let story=self.things.item(world,content,item);
         if !story.of_note {return None;}
         let piece=&world.items[item.index()];
-        let mut body=String::from("<h3>Its story</h3><ol class=\"story\">");
-        for step in &story.steps {body.push_str(&line(&days(step.time,step.until),&self.item_told(piece,step)));}
-        body.push_str(&line(&format!("Day {}",world.time.day()),&self.rests_told(piece,&story)));
-        body.push_str("</ol>");
-        Some((format!("<p class=\"lede\">{}.</p>",capital(&self.item_summary(piece,&story,true))),body,capital(&self.item_summary(piece,&story,false))))
+        let mut told:Vec<(String,String)>=story.steps.iter().map(|step|(days(step.time,step.until),self.item_told(piece,step))).collect();
+        told.push((format!("Day {}",world.time.day()),self.rests_told(piece,&story)));
+        Some((format!("{}.",capital(&self.item_summary(piece,&story,true))),told,capital(&self.item_summary(piece,&story,false))))
     }
 
     /// One line of a followed count's story.
@@ -399,10 +396,9 @@ impl<'a> Ctx<'a> {
             facts=facts.add("A serving",format!("leaves whoever eats it {} at grade {} for {} minutes",self.mention(Term::Condition(fare.fed)),numeral(lot.grade),fed.lasts_minutes));
         }
         if !story.had.is_empty() {facts=facts.add("Had by",story.had.iter().map(|(who,qty)|format!("{} ×{qty}",self.who(*who))).collect::<Vec<_>>().join(" · "));}
-        let mut body=format!("<p class=\"lede\">{}.</p>{}<h3>Its story</h3><ol class=\"story\">",capital(&self.lot_summary(&story,true)),facts.html(self.assets,"wide"));
-        for step in &story.steps {body.push_str(&line(&format!("Day {}",step.time.day()),&self.lot_told(&story,step)));}
-        body.push_str(&line(&format!("Day {}",world.time.day()),&self.lot_rests(&story)));
-        body.push_str("</ol>");
+        let mut told:Vec<(String,String)>=story.steps.iter().map(|step|(format!("Day {}",step.time.day()),self.lot_told(&story,step))).collect();
+        told.push((format!("Day {}",world.time.day()),self.lot_rests(&story)));
+        let body=super::sheets::Blocks::default().lede(format!("{}.",capital(&self.lot_summary(&story,true)))).facts(facts,"wide").heading("Its story").story(told).html(self.assets);
         let made=matches!(story.came,LotCame::Made(_));
         Entry {kind:"item",eyebrow:format!("{} {} · {}",proper_name(rarity_name(kind.rarity)),if made {"batch"} else {"catch"},content.grade_word(ScaleName::FareGrade,i32::from(lot.grade))),title:self.lot_label(id),
             tip:capital(&self.lot_summary(&story,false)),body,attrs:format!(" data-rarity=\"{}\"{}",rarity_name(kind.rarity),self.icon_attr(self.saved.codex.item_icon(lot.kind)))}
@@ -436,7 +432,7 @@ impl<'a> Ctx<'a> {
         if !catches.is_empty() {facts=facts.add("Landed",counts(&catches));rows+=1;}
         if !carried.is_empty() {facts=facts.add("Carried",things(&carried));rows+=1;}
         if !holds.is_empty() {facts=facts.add("Holds",row(holds.iter().take(PER_ROW).map(|held|format!("{} ×{}",self.mention(Ref::Lot(held.lot)),held.qty)).collect(),holds.len()));rows+=1;}
-        if rows==0 {String::new()} else {format!("<h3>Things of note</h3>{}",facts.html(self.assets,"wide"))}
+        if rows==0 {String::new()} else {super::sheets::Blocks::default().heading("Things of note").facts(facts,"wide").html(self.assets)}
     }
 }
 

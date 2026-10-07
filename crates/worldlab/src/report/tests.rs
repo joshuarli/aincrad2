@@ -552,7 +552,7 @@ fn entities_render_as_links_whose_sheets_and_tooltips_live_once_in_the_library()
     assert_eq!(html.matches("data-sheet=\"p0\"").count(),1,"one entry however often the player is named");
     assert!(tip_of(&html,"p0").starts_with("#"),"a player's tooltip gives their rank and life in a line: {}",tip_of(&html,"p0"));
     let player=sheet_in(&html,"p0");
-    assert!(player.contains("Life story")&&player.contains("<h3>Carried</h3>")&&player.contains("<span class=\"kit-label\">Weapon</span>"),"the sheet carries the biography the MVP thesis is judged by");
+    assert!(player.contains("Life story")&&player.contains("<h3>Living</h3>")&&player.contains("<span class=\"kit-label\">Weapon</span>"),"the sheet carries the biography the MVP thesis is judged by");
     let name=&saved.content.names[saved.world.players[0].name.index()];
     assert!(html.contains(&format!("data-title=\"{}\"",escape(name))),"sheet titles carry the escaped name");
     assert!(!html.contains("class=\"pill"),"hover cards are gone");
@@ -1886,7 +1886,10 @@ fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
     let group=a2_base::ids::GroupId(0);let html=sheet(&ctx,Ref::Group(group));
     assert!(html.contains("History")&&html.contains("leader")&&html.contains("founded a band"));
     assert!(ctx.bands_section("bands").contains("data-ref=\"u0\""));
-    assert!(ctx.bands_of(founder).contains("Bands"));
+    // A person's bands are a sheet of their own, opened from beside the band at the head of theirs.
+    let bands=ctx.bands_sheet(founder);
+    assert!(bands.eyebrow=="Bands"&&bands.body.contains("data-ref=\"u0\"")&&bands.body.contains("<span class=\"slot\">member</span>"),"{}",bands.body);
+    assert!(ctx.person_figures(founder).contains(&format!("data-ref=\"{}\" data-kind=\"record\">history</a>",Ref::Bands(founder).key())));
     assert_eq!(saved.world.hash(),before);
 }
 
@@ -1897,11 +1900,14 @@ fn nerve_is_told_with_how_someone_stands_and_a_way_a_test_left_opens_their_own_h
     let way=entry.mark;let level=entry.level;
     saved.world.players[id.index()].nerve.leisure.lifestyle.push((way,1));saved.world.players[id.index()].nerve.leisure.lifestyle.sort_by_key(|(kind,_)|*kind);
     let ctx=context(&saved);let nerve=ctx.person_nerve(id);
-    assert!(nerve.contains("20/100")&&nerve.contains("five nerve levels")&&nerve.contains(&format!("data-level=\"{level}\""))&&nerve.contains("Stress over time")&&!nerve.contains("Lasting marks"),"{nerve}");
+    assert!(nerve.contains("Stress over time")&&!nerve.contains("Lasting marks")&&!nerve.contains("nerve-bar"),"{nerve}");
     // The sheet has no section of its own for nerve: it is the last of how they stand, under their health, fatigue and stress.
     let sheet=sheet(&ctx,Ref::Player(id));
     let standing=sheet.split("<h3>Standing</h3>").nth(1).expect("the sheet says how they stand");
-    assert!(!sheet.contains("<h3>Nerve</h3>")&&standing.find("<dt>Stress</dt>").unwrap()<standing.find("class=\"nerve-status\"").unwrap(),"{standing}");
+    // Health, fatigue and stress are each a bar beside its word; stress is read on the nerve track, and its course follows.
+    let stress=standing.split("<dt>Stress</dt>").nth(1).expect("how they stand says their stress").split("</dd>").next().unwrap();
+    assert!(stress.contains("class=\"nerve-bar\"")&&stress.contains("20/100")&&stress.contains("five nerve levels")&&stress.contains(&format!("data-level=\"{level}\"")),"{stress}");
+    assert!(!sheet.contains("<h3>Nerve</h3>")&&standing.contains("<dt>Fatigue</dt><dd><span class=\"reading-bar\"><span class=\"meter\"")&&standing.find("<dt>Stress</dt>").unwrap()<standing.find("Stress over time").unwrap(),"{standing}");
     // A way of life they came by is a link to their own history with it, which says what left it and how deep.
     let key=Ref::Way(id,way).key();
     assert!(sheet.split("<h3>Character</h3>").nth(1).unwrap().contains(&format!("data-ref=\"{key}\" data-kind=\"record\"")),"a way come by since opens their history with it: {sheet}");
