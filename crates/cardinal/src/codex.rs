@@ -257,4 +257,40 @@ mod tests {
         assert!(refused("empty", "fodder \"A\" \"  \"").contains("nonempty description"));
         assert!(refused("field", "creature \"Frenzy Boar\" {\n    says \"A pig.\"\n    lives \"West Field\"\n}").contains("unknown field lives"));
     }
+
+    /// A tree holding one drawing and `codex`, against the shipped world pack.
+    fn with_icons(name: &str, codex: &str) -> String {
+        let (dir, world) = with_codex(name, codex);
+        std::fs::create_dir_all(dir.join("icons/shapes")).unwrap();
+        std::fs::write(dir.join("icons/shapes/box.svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 240\">\n<!-- a: body  b: band -->\n<path class=\"a\" d=\"M30 30L60 30L60 60Z\"/>\n<path class=\"b\" d=\"M40 40L50 40L50 50Z\"/>\n</svg>\n").unwrap();
+        match compile(&dir, &world) { Ok(_) => String::new(), Err(refusal) => refusal.to_string() }
+    }
+    const PALETTE: &str = "ink \"#3a2e26\"\nplate \"#efe6d2\"\nmaterial \"oak\" base=\"#86623e\" shade=\"#745638\" light=\"#a38767\"\nmaterial \"horn\" base=\"#d8ccaa\" shade=\"#b2a68a\" light=\"#ded3b0\"\n";
+
+    #[test]
+    fn an_icon_is_a_shape_in_materials_and_reads_back() {
+        let (dir, world) = with_codex("icon-ok", &format!("{PALETTE}icon \"Boar Hide\" shape=\"box\" a=\"oak\" b=\"horn\"\n"));
+        std::fs::create_dir_all(dir.join("icons/shapes")).unwrap();
+        std::fs::write(dir.join("icons/shapes/box.svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 240\">\n<!-- a: body  b: band -->\n<path class=\"a\" d=\"M30 30L60 30L60 60Z\"/>\n<path class=\"b\" d=\"M40 40L50 40L50 50Z\"/>\n</svg>\n").unwrap();
+        let pack = compile(&dir, &world).unwrap();
+        let hide = world.items.iter().find(|item| item.name == "Boar Hide").unwrap().id;
+        let recipe = pack.item_icon(hide).unwrap();
+        assert_eq!(pack.lore.icons.shapes[usize::from(recipe.shape)].name, "box");
+        assert_eq!(recipe.slots, [Some(0), Some(1), None]);
+        assert_eq!(CodexPack::from_bytes(&pack.to_bytes()).unwrap(), pack);
+        assert!(!gaps(&world, &pack).contains(&"item Boar Hide has no icon".to_owned()));
+        assert!(gaps(&world, &pack).contains(&"item Wolf Pelt has no icon".to_owned()));
+    }
+
+    #[test]
+    fn an_icon_that_cannot_be_drawn_is_refused() {
+        let icon = |line: &str| with_icons("icon-bad", &format!("{PALETTE}{line}\n"));
+        assert!(icon("icon \"Boar Hide\" shape=\"nope\" a=\"oak\" b=\"horn\"").contains("no drawing named nope"));
+        assert!(icon("icon \"Boar Hide\" shape=\"box\" a=\"oak\" b=\"tin\"").contains("no material named tin"));
+        assert!(icon("icon \"Boar Hide\" shape=\"box\" a=\"oak\"").contains("slot b"));
+        assert!(icon("icon \"Boar Hide\" shape=\"box\" a=\"oak\" b=\"horn\" c=\"oak\"").contains("slot c"));
+        assert!(icon("icon \"No Such Thing\" shape=\"box\" a=\"oak\" b=\"horn\"").contains("no item or creature of that name"));
+        assert!(icon("icon \"Boar Hide\" shape=\"box\" a=\"oak\" b=\"horn\"\nicon \"Boar Hide\" shape=\"box\" a=\"horn\" b=\"oak\"").contains("twice"));
+        assert!(with_icons("icon-noink", &format!("{}icon \"Boar Hide\" shape=\"box\" a=\"oak\" b=\"horn\"\n", PALETTE.replace("ink \"#3a2e26\"\n", ""))).contains("need an ink"));
+    }
 }

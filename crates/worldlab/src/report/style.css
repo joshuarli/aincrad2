@@ -369,6 +369,32 @@ main > section > p + p { margin-top: var(--space-4); }
     transition: background var(--duration-1), text-decoration-color var(--duration-1);
 }
 .ref:hover { background: color-mix(in srgb, var(--ref) 13%, transparent); text-decoration-color: var(--ref); }
+
+/* ── Pictures ─────────────────────────────────────────────────────────────── */
+/* A thing or a creature has a small drawing before its name: a shape with a material for each of its
+   slots, on a plate of one warm ground in either theme. The page's own rules set the slot colours of
+   each recipe it uses; the drawing's strokes are scaled to a grid of 240. The shapes live in the
+   hidden `.ic-defs`, and these rules match them there. */
+.ic-defs { position: absolute; }
+.ic-defs .a { fill: var(--a); } .ic-defs .a-shade { fill: var(--a-shade); } .ic-defs .a-light { fill: var(--a-light); }
+.ic-defs .b { fill: var(--b); } .ic-defs .b-shade { fill: var(--b-shade); } .ic-defs .b-light { fill: var(--b-light); }
+.ic-defs .c { fill: var(--c); } .ic-defs .c-shade { fill: var(--c-shade); } .ic-defs .c-light { fill: var(--c-light); }
+.ic-defs .a, .ic-defs .b, .ic-defs .c { stroke: var(--ic-ink); stroke-width: 10; stroke-linejoin: miter; stroke-miterlimit: 3; paint-order: stroke; }
+.ic-defs .in { stroke: none; }
+.ic-defs .k { fill: var(--ic-ink); }
+.ic-defs .la, .ic-defs .lb, .ic-defs .lc { fill: none; stroke-width: 2; stroke-linecap: round; }
+.ic-defs .la { stroke: var(--a-light); } .ic-defs .lb { stroke: var(--b-light); } .ic-defs .lc { stroke: var(--c-light); }
+.ic-defs .h { fill: none; stroke: var(--ic-ink); stroke-width: 2; stroke-opacity: .8; }
+.ic-defs .ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin: miter; stroke-linecap: butt; }
+.ic {
+    width: 1.35em; height: 1.35em; flex: none;
+    margin-right: .35em; vertical-align: -.32em;
+    background: var(--ic-plate); border-radius: .26em;
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ref, var(--text-muted)) 40%, transparent);
+    text-decoration: none;
+}
+.modal-head .ic { width: 2.6em; height: 2.6em; margin: 0 .8em 0 0; align-self: center; }
+@media (prefers-color-scheme: dark) { .ic { filter: brightness(.88); } }
 .ref[data-kind="player"] { --ref: var(--c-player); --dot: var(--tier-0); }
 .ref[data-kind="player"]::before {
     content: "";

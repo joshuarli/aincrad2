@@ -1892,3 +1892,27 @@ fn a_world_too_large_for_full_sheets_gives_them_to_the_people_the_page_names() {
     let ctx=context(&saved);ctx.folded.set(true);
     assert!(sheet(&ctx,Ref::Player(PlayerId(3))).contains("<div class=\"sheet-aside\">"));
 }
+#[test]
+fn a_thing_and_a_creature_with_a_recipe_carry_their_picture_and_the_page_draws_it_once() {
+    use a2_content::codex::{MaterialDef,Recipe,ShapeDef};
+    let mut saved=fixture();
+    let item=saved.content.items.iter().find(|item|item.kind==a2_content::ItemKind::Armor).unwrap().id;
+    let monster=saved.content.monsters[0].id;
+    let icons=&mut saved.codex.lore.icons;
+    icons.ink=[58,46,38];icons.plate=[239,230,210];
+    icons.materials=vec![MaterialDef {name:"oak".into(),base:[134,98,62],shade:[116,86,56],light:[163,135,103]}];
+    icons.shapes=vec![ShapeDef {name:"box".into(),view:240,slots:1,markup:"<path class=\"a\" d=\"M30 30L60 30L60 60Z\"/>".into()}];
+    let recipe=Recipe {shape:0,slots:[Some(0),None,None]};
+    icons.items.push((item,recipe));icons.creatures.push((monster,recipe));
+    let ctx=context(&saved);
+    ctx.mention(Ref::Kind(item));ctx.mention(Ref::Kind(item));ctx.mention(Ref::Monster(monster));
+    let library=ctx.library();
+    assert_eq!(library.matches("data-icon=\"box 1 0 0\"").count(),2,"an item's entry and a creature's each name their picture: {library}");
+    let used=ctx.icons.take();
+    assert_eq!(used.len(),1,"two entries of one recipe are one rule");
+    let defs=super::icons::defs(&saved.codex.lore.icons,&used);
+    assert_eq!(defs.matches("<symbol id=\"i-box\" viewBox=\"0 0 240 240\">").count(),1);
+    assert!(defs.contains("[data-i=\"box 1 0 0\"]{--a:#86623e;--a-shade:#745638;--a-light:#a38767;}"),"{defs}");
+    assert!(defs.contains("--ic-plate:#efe6d2"));
+    assert_eq!(super::icons::defs(&saved.codex.lore.icons,&Default::default()),"","a pack with no pictures adds nothing to the page");
+}

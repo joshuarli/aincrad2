@@ -15,6 +15,7 @@ mod nerve;
 mod panels;
 mod person;
 mod codex;
+mod icons;
 mod economy;
 mod expedition;
 mod fight;
@@ -493,7 +494,7 @@ fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
 
 /// One tab, rendered: its name on the tab bar, its part of the guide, its story, and the
 /// entries its mentions open.
-struct Page {key:String,label:(String,String),last:bool,guide:String,story:String,entries:BTreeMap<String,Template>}
+struct Page {key:String,label:(String,String),last:bool,guide:String,story:String,entries:BTreeMap<String,Template>,icons:BTreeSet<icons::Used>}
 
 /// `shared` says the page has other tabs.
 /// What changed between the moment of the tab before and this one's, as a row of figures:
@@ -563,7 +564,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],ending:&str
     }
     story.push_str(&panels::render(&ctx,tab,panels::Place::AfterChapters));
     story.push_str("</main>");
-    Page {key:tab.key.clone(),label:tab.label(),last:tab.last,guide,story,entries:ctx.entries()}
+    Page {key:tab.key.clone(),label:tab.label(),last:tab.last,guide,story,entries:ctx.entries(),icons:ctx.icons.take()}
 }
 
 /// A one-tab page of the run as it ended, telling the chapters given.
@@ -604,6 +605,7 @@ fn document(saved:&SavedRun,pages:&[Page])->String {
     // Sheets open as stacked dialogs in `modals`; tooltips preview whatever is hovered or
     // focused, in `tips`. Both are filled by the script from the library that follows.
     out.push_str("<div id=\"modals\"></div><div id=\"tips\"></div>");
+    out.push_str(&icons::defs(&saved.codex.lore.icons,&pages.iter().flat_map(|page|page.icons.iter().copied()).collect()));
     out.push_str(&library(pages));
     out.push_str("<script type=\"module\">");out.push_str(DEFERRED_REF);out.push_str(APP);out.push_str("</script></body></html>");
     fragments::compact(&out)
