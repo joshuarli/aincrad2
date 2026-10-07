@@ -110,7 +110,7 @@ pub const SUMMARY_LENGTH: (u64, u64) = (40, 120);
 pub const BOSS_CLEAR: (i64, i64) = (350, 750);
 /// Told the old story instead, the same company clears him at least this much less often.
 pub const BOSS_STALE_COST: i64 = 200;
-/// Half that company clears him in under this share of fights.
+/// A lone adventurer clears him in under this share of fights.
 pub const BOSS_SHORT_HANDED: i64 = 50;
 /// A company ordered to take the tail breaks it in at least this share of fights, permille.
 pub const TAIL_BROKEN: u64 = 250;

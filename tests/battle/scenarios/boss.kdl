@@ -1,12 +1,12 @@
 // The lord of the first floor against the companies that come for him.
 //
-// The reference company is the least the floor lets through the door as a raid: two
+// The reference company is the least the floor lets through the door as a raid: three
 // adventurers of the eighth level with the sword the floor's smiths sell, still in the
 // cloaks they started in, one draught each, leaving and drinking when anyone would.
 // They have been told what he does in each phase: rightly ("known"), with the old story
 // that has a talwar where the long blade is ("stale"), or nothing at all ("unbriefed").
-// The same two, and one alone, are the two sizes: a lord who falls to one adventurer is
-// no lord.
+// The first company size is the reference. Two adventurers diagnose going short;
+// one alone checks that the lord cannot be cleared by a lone adventurer.
 
 scenario "boss-floor1" determinism=#true {
     seeds 1 400
@@ -28,7 +28,7 @@ scenario "boss-floor1" determinism=#true {
     briefing "unbriefed" {
     }
     matrix "raid.briefing" "known" "stale" "unbriefed"
-    vary "company" 2 1
+    vary "company" 3 2 1
     side "raid" objective="kill" {
         combatant "raider" species="human" doctrine="adventurer" level=8 leader=#true retreat-below=300 potion-below=400 {
             equip weapon="tolbana-iron-sword" armor="traveling-cloak"

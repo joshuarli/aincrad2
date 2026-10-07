@@ -1,0 +1,72 @@
+{
+  "scenario": "boss-floor1",
+  "seeds": [
+    1,
+    400
+  ],
+  "reference_size": 3,
+  "bounds": {
+    "known_clear_permille": [
+      350,
+      750
+    ],
+    "stale_cost_permille": 200,
+    "lone_clear_below_permille": 50
+  },
+  "runs": [
+    {
+      "cell": "company=3 raid=known",
+      "fights": 400,
+      "wins": 272,
+      "timeouts": 0
+    },
+    {
+      "cell": "company=3 raid=stale",
+      "fights": 400,
+      "wins": 138,
+      "timeouts": 0
+    },
+    {
+      "cell": "company=3 raid=unbriefed",
+      "fights": 400,
+      "wins": 83,
+      "timeouts": 0
+    },
+    {
+      "cell": "company=2 raid=known",
+      "fights": 400,
+      "wins": 57,
+      "timeouts": 0
+    },
+    {
+      "cell": "company=2 raid=stale",
+      "fights": 400,
+      "wins": 7,
+      "timeouts": 0
+    },
+    {
+      "cell": "company=2 raid=unbriefed",
+      "fights": 400,
+      "wins": 9,
+      "timeouts": 0
+    },
+    {
+      "cell": "company=1 raid=known",
+      "fights": 400,
+      "wins": 0,
+      "timeouts": 0
+    },
+    {
+      "cell": "company=1 raid=stale",
+      "fights": 400,
+      "wins": 0,
+      "timeouts": 0
+    },
+    {
+      "cell": "company=1 raid=unbriefed",
+      "fights": 400,
+      "wins": 0,
+      "timeouts": 0
+    }
+  ]
+}

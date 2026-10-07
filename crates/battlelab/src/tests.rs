@@ -86,6 +86,14 @@ pub(crate) fn variant(name: &str, from: &str, to: &str) -> (PathBuf, Lab) {
 }
 
 #[test]
+fn boss_reference_company_matches_the_authored_minimum_raid() {
+    let lab = lab();
+    let content = a2_cardinal::compile(&sources().content).unwrap();
+    let boss = content.bosses.iter().find(|boss| boss.name == "Illfang the Kobold Lord").unwrap();
+    assert_eq!(crate::boss::reference_company(lab.scenario("boss-floor1").unwrap()).unwrap(), i32::from(boss.raid_min_size));
+}
+
+#[test]
 fn every_fast_check_suite_passes_on_the_shipped_packs() {
     let lab = lab();
     for suite in check::suites().into_iter().filter(|suite| !suite.full_only) {

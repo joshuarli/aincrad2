@@ -95,8 +95,9 @@ slipped 0.0%, 47.0%, 43.9%, 42.7%, 39.7% by use; 65.7% of 190 feints catch a wat
 taught to answer the first sign and none of 334 catch one who waits.
 
 *The lord* (`check --only boss-clears`, `boss-tail`; `battlelab sweep boss-floor1-veterans`):
-the reference pair (two of the eighth level, one draught each) clears him 60.5% told the
-truth, 18.7% told the old story, 9.2% told nothing, and one alone 0.0%. What worlds
+the reference raid (three of the eighth level, one draught each) clears him 68.0% told the
+truth, 34.5% told the old story, 20.7% told nothing, and one alone 0.0%. A pair told
+the truth clears 14.2%; it remains a diagnostic, below the authored raid minimum. What worlds
 usually send (the eleventh level, starting blades, told nothing) clears 47.0% as two and
 78.3% as three. A company told to take the tail breaks it in 181 of 200 fights, after 401
 tail sweeps and before none.

@@ -440,8 +440,8 @@ make him reel, knock him off his feet or hold him.
 
 The **Talwar** is a pattern nobody will ever see him use. Its techniques are slower
 than his long blade and begin with the same sights, so whoever was told to expect
-them takes the long blade for them and is still waiting when it arrives: a stale
-briefing is worse than none.
+them takes the long blade for them and is still waiting when it arrives. This harms
+the timing of that phase; the same briefing can still teach the earlier phases.
 
 ### An attempt
 
@@ -490,7 +490,7 @@ bands and pay no experience.
 A raid forms from a meeting its organizer announced. The organizer must be at least
 level `raid-min-level` (8) and know a complete route to the boss room. At the meeting,
 `raid-grace-minutes` (60) after its start, the raid forms if at least `raid-min-size`
-(2) of those who signed up are present; a raid that falls below that size dissolves.
+(3) of those who signed up are present; a raid that falls below that size dissolves.
 A raid is called `raid-notice-minutes` ahead (2880, two days): long enough for word to
 go round and for those who hear it to finish what they are doing and get there.
 Having mustered is an obligation like any other that was accepted: while the raid's
@@ -502,14 +502,16 @@ leaves the group rather than follow it into the boss room.
 ### Calibration
 
 The boss is measured against the least the floor lets through the door as a raid:
-two adventurers of the eighth level with the sword the floor's smiths sell, in the
+three adventurers of the eighth level with the sword the floor's smiths sell, in the
 cloaks they started in, one draught each
 ([boss.kdl scenarios](../tests/battle/scenarios/boss.kdl), `battlelab check
---only boss-clears`). Told the truth they clear him in 61% of fights; told the
-Talwar story, 19%; told nothing, 9%; one of them alone, never. In a world batch
-over seeds 1 to 10 (365-day cap), 9 worlds clear, the median clear is on day 21
-(16 to 46), and a world makes one to three attempts, two at the median. Exact
-values are defined once, in `content/floors/1/` and the battle pack.
+--only boss-clears`). Across 400 seeds, told the truth they clear him in 68.0% of
+fights; told the Talwar story, 34.5%; told nothing, 20.7%; one alone, never. The pair
+remains a diagnostic and clears in 14.2% told the truth. The clear-rate bound stays
+35–75%, the stale-briefing cost at least 20 percentage points, and the lone clear
+rate under 5%. An earlier Floor 1-only revision cleared 9 of 10 worlds by day 365,
+with median day 21 (16–46); that historical batch does not validate the current
+three-floor campaign. Exact values are defined in content and the battle pack.
 
 ## 12. Population and calibration targets
 

@@ -1079,13 +1079,13 @@ broken, which ends its sweeps and yields a spine nothing else drops; and the old
 a talwar, whose techniques start exactly like the long blade's and land at a different
 moment. Knowing a technique is being able to time it: a party briefed with the old story
 times the blow for the wrong moment, and that is how a wrong briefing bites without any
-rule of its own (§4.10). Told the truth the reference company clears him in about 60% of
-fights, told the old story in about 19%, told nothing in about 9% (`boss-clears`, §10).
-The reference company is the least the floor lets through the door as a raid: two
-adventurers of the eighth level (`raid-min-level`, `raid-min-size 2`) with the sword the
-floor's smiths sell, the cloak everyone starts in and one draught each. Worlds send pairs
-(most attempts in a batch are made by two people), so a boss measured against a company
-the world never musters would say nothing about the world. `boss-floor1-veterans` measures what worlds usually send.
+rule of its own (§4.10). Over 400 seeds, the reference company clears him in 68.0% of
+fights told the truth, 34.5% told the old story, and 20.7% told nothing (`boss-clears`, §10).
+The reference company matches the authored minimum raid: three adventurers of the
+eighth level (`raid-min-level 8`, `raid-min-size 3`) with the sword the floor's smiths
+sell, the cloak everyone starts in and one draught each. The first authored company
+size is the calibration reference. Pairs remain a diagnostic cell and one alone
+checks the lone-adventurer bound. `boss-floor1-veterans` measures older adventurers.
 
 `sim::boss` (`World::attempt_boss`) is the world's part of an attempt and nothing of the
 fight itself:
@@ -1253,9 +1253,9 @@ scenario).
 
 *The lord of a floor* (§9).
 
-- `boss-clears`: the reference company (two adventurers of the eighth level, one draught
+- `boss-clears`: the reference company (three adventurers of the eighth level, one draught
   each) told the truth clears `boss-floor1` in 35 to 75% of fights; told the old story it
-  clears at least 20 points less often; half the company (one alone) clears under 5%.
+  clears at least 20 points less often; one adventurer alone clears under 5%.
 - `boss-tail`: a company ordered to take the tail breaks it in at least 25% of fights;
   once broken the lord never begins another tail sweep; the broken part is in the
   carryover.
@@ -1670,7 +1670,7 @@ are referred to by the suites in §10 and by the tools.
 | `party-guarded-rear`, `party-3v3-wolves`, `party-vs-kobolds`, `party-leader-death`, `flee-from-many` | Party behavior: interception, level-appropriate packs, morale, flight against numbers |
 | `duel-caster-vs-veteran`, `party-wrong-briefing`, `duel-conditioning`, `duel-feint` | Recognition, misinformation, pattern memory, feints |
 | `party-voices` | Speech acts chosen by doctrine |
-| `boss-floor1` | The Floor 1 boss against the reference company (two of the eighth level), told the truth, the old story or nothing; and one alone |
+| `boss-floor1` | The Floor 1 boss against the minimum reference raid (three of the eighth level), told the truth, the old story or nothing; pairs and one alone remain diagnostics |
 | `boss-floor1-veterans` | The same boss against what a world usually sends: two or three of the eleventh level, told nothing |
 | `boss-floor1-tail` | A company ordered to take the tail: what breaking it removes |
 | `floor1-<creature>`, `floor1-<creature>-pair`, `floor1-hill-wolf-party` | Each Floor 1 creature, alone and in a pair, against people over a ladder of levels (`vary "level"`); the sweeps creatures are tuned with |

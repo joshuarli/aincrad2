@@ -652,7 +652,7 @@ known, to local raid-ready players and friends. Planned acts and inbox replies
 retain priority within the shared turn budget. This recruitment works while
 automatic tavern gossip is disabled. When its window opens at the meeting place
 (Tolbana, by convention rather than rule) and the grace period passes, the members present
-and not busy with other work become a **raid** if at least `raid-min-size` (2) are there,
+and not busy with other work become a **raid** if at least the boss's `raid-min-size` (3 for Illfang) are there,
 led by the organizer (or, if absent, the present member with the highest summed respect from the
 rest, ties to lowest ID). Members' parties are suspended (not dissolved) while they are in the raid.
 The plan is fixed as it forms: members tell each other their `boss-pattern` beliefs, then for each
