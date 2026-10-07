@@ -8,15 +8,20 @@ The [initial diagnostic matrix](tuning/campaign-probe-2026-10-07.md) and
 [active calibration](tuning/campaign-calibration-2026-10-07.md) record the measured
 candidates and subsequent mechanical fixes; no learning or combat candidate is adopted.
 
+Performance comes first: optimize the individual 1,000-player, three-floor
+30-day run, then the 90-day run, with a tenfold native speed target. Resume this
+balance loop afterward; keep 1,000 players and 30 days as the main iteration
+case. [The execution sequence](perf/PERFORMANCE-SEQUENCE.md) records the order.
+
 ## 1. Fix the campaign contract
 
 | Setting or outcome | Current target |
 |---|---|
-| Population and scope | 200 players, three floors, shipped starting conditions |
+| Population and scope | 1,000 players, three floors, shipped starting conditions |
 | Horizon | 180 simulated days |
 | Floor 3 completion | Approximately 90% of runs clear by day 180 |
-| Floor 1 par | Median clear around day 30; target band 23–37 |
-| Skill progression at the Floor 1 clear | About 2% of the starting population reaches rank II or above: roughly four distinct players |
+| Floor 1 par | Sound clear within the first week (by day 7) |
+| Skill progression at the Floor 1 clear | About 2% of the starting population reaches rank II or above: roughly 20 distinct living players |
 | Floor 1 mastery | Rank V should be effectively absent |
 | Later pacing | Progressively longer floor intervals; Floor 2 and 3 bands remain to be agreed |
 
@@ -30,7 +35,7 @@ campaign. Definitions and unresolved guardrails are in the
 
 ```sh
 cargo build --profile iteration -p a2-worldlab
-target/iteration/worldlab batch --players 200 --floors 3 --seeds 1,2,42 --day-cap 60 -o batches/tuning-probe
+target/iteration/worldlab batch --players 1000 --floors 3 --seeds 1,2,42 --day-cap 30 -o batches/tuning-probe
 ```
 
 Three seeds at 60 days provide quick diagnosis. For a candidate, repeat a fixed,
@@ -109,7 +114,7 @@ Clear-day comparisons omit seeds without a clear on either side; always show the
 failed clears beside them. An ablation changes a whole subsystem, so follow a useful
 result with a focused experiment and test combinations separately.
 
-Freeze a selected candidate and evaluate it at 200 players, three floors and 180 days.
+Freeze a selected candidate and evaluate it at 1,000 players, three floors and 180 days.
 Check repeatability, invariants and the balance guardrails; then run `make ci` and the
 required [performance](PERF.md), emergence and biography checks
 ([experiments](../experiments/README.md)). Passing correctness checks does not establish

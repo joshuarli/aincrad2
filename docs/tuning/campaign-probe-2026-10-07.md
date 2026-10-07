@@ -1,5 +1,9 @@
 # Canonical campaign diagnostic matrix, 2026-10-07
 
+Historical evidence: these runs used 200 players. The canonical campaign now
+uses 1,000 players, with a first-week Floor 1 target; see [the current contract](../TUNING.md).
+
+
 This is a three-seed diagnostic, not reliability acceptance or adopted tuning.
 The manifest is [tuning-campaign.json](../../experiments/tuning-campaign.json).
 All 12 jobs completed with valid invariants: 200 players, three floors, a 180-day

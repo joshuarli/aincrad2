@@ -1,17 +1,27 @@
 # Execution sequence
 
-Owner instruction, 2026-10-07. Complete and record each stage before starting
+Owner instructions, 2026-10-07, including the later population and early-clear revision. Complete and record each stage before starting
 the next. The first three stages concern individual simulations and complete
 history generation, not just running independent seeds in parallel.
 
 | Stage | Population | Floors | Days | Objective |
 |---|---:|---:|---:|---|
-| 1 | 1,000 | 3 | 3 | Tight feedback loop; target at least threefold faster simulation and much faster `make run`. |
-| 2 | 1,000 | 3 | 30 | Remove costs that grow quadratically with history, relationships, commitments and bookkeeping. |
-| 3 | 200 | 3 | 90 | Make the ordinary campaign and its history fast. |
-| 4 | 200 | 3 | 180 | Resume canonical balance: about 90% reach Floor 3; Floor 1 median clear days 23–37; about four distinct living rank-II+ players at Floor 1 clear; effectively absent early rank V. |
-| 5 | As specified | As specified | As specified | Finish waves two and three in the roadmap, in their documented dependency order. |
-| 6 | 1,000 | 10 | 180 | Finish the frontier with respectable measured speed; target the Floor 9 clear time's 90th percentile at or below day 180. |
+| 1 | 1,000 | 3 | 30 | Optimize individual simulation and complete history; target at least tenfold faster native simulation against the frozen pre-optimization baseline. |
+| 2 | 1,000 | 3 | 90 | Verify long-run scaling and remove increasing social, history and bookkeeping costs; keep the tenfold individual-simulation target. |
+| 3 | 1,000 | 3 | 30, then 180 | Resume canonical balance: sound Floor 1 clear within the first week, approximately 90% Floor 3 completion by day 180, about 2% living rank-II+ at Floor 1 clear, and effectively absent early rank V. |
+| 4 | As specified | As specified | As specified | Finish waves two and three in the roadmap, in their documented dependency order. |
+| 5 | 1,000 | 10 | 180 | Finish the frontier with respectable measured speed; target the Floor 9 clear time's 90th percentile at or below day 180. |
+
+The canonical campaign has 1,000 players. Once performance is satisfactory,
+1,000 players, three floors and 30 days remain the primary balance iteration;
+the full canonical horizon is 180 days. Judge the first-week Floor 1 expectation
+with the existing default three seeds, living raid strength and casualties;
+one unusually lucky clear is insufficient. Investigate Town of Beginnings
+retention and failure to reach the boss before tuning combat in isolation.
+The earlier 200-player campaign contract and 200-player, 90-day performance
+stage are superseded. Historical measurements retain their original populations.
+The existing 2% early-rank target now means about 20 distinct living players
+from the initial 1,000.
 
 The final target is interpreted as 90% of runs clearing at least Floor 9 by day
 180. Confirm any different interpretation before judging frontier acceptance.
@@ -41,7 +51,7 @@ action in checkpoints. A shorter day cap is not a throughput speedup.
 
 ## Current status
 
-Stage 1 is complete. [Three quiet unprofiled pairs](single-run-1000-3d-2026-10-07.json)
+The superseded three-day stage is complete. [Three quiet unprofiled pairs](single-run-1000-3d-2026-10-07.json)
 measure median native time 14.455583 → 3.396864 seconds (4.26×),
 and complete default history wall time 35.99 → 8.99 seconds (4.00×).
 The actual candidate `make run PLAYERS=1000 FLOORS=3 DAYS=3` also took 8.98 seconds.
@@ -58,9 +68,10 @@ chronicle and snapshot sizes grow. These outcomes judge neither balance nor
 long-run scaling. Portable integer SIMD was tried in isolation; its default
 target improvement was modest and was not shipped.
 
-Stage 2 is active. [The 30-day profile](commitment-validation-1000-30d-2026-10-07.json)
+The current 30-day performance stage is active; the tenfold native target has
+not yet been demonstrated. [The 30-day profile](commitment-validation-1000-30d-2026-10-07.json)
 found repeated commitment-cause validation consuming 63% of CPU samples. One
 ordered pass reduces complete command wall time from 229.09 to 87.69 seconds
 (both profiled single samples), with byte-identical saved history and HTML.
 Native time remains approximately 43 seconds. Continue with the runtime receipt
-writer and report scans; peak memory remains approximately 6.4 GiB. Stages 3–6 have not started.
+writer and report scans; peak memory remains approximately 6.4 GiB. The 90-day performance stage, balance, roadmap and frontier stages have not started.

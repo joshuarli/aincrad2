@@ -3,12 +3,16 @@
 ## Current execution order
 
 The owner's order on 2026-10-07 is [performance, balance, then campaigns and frontier](perf/PERFORMANCE-SEQUENCE.md).
-First optimize single runs at 1,000 players on three floors for three days, then
-30 days; next optimize 200 players on three floors for 90 days. Only after those
-performance stages resume canonical balance tuning, complete waves two and
-three, and finish the ten-floor frontier. Small fidelity losses are acceptable
-for substantial performance gains; determinism and shared transaction rules
-remain hard invariants. `make run` defaults to 90 days and accepts `DAYS=n`.
+First optimize individual runs at 1,000 players on three floors for 30 days,
+then 90 days, targeting at least tenfold faster native simulation. Only afterward
+resume canonical balance at 1,000 players: use the 30-day case for iteration,
+expect a sound Floor 1 clear within the first week, and judge the full campaign
+over 180 days. Diagnose Town of Beginnings retention and failure to reach the
+boss. Then complete waves two and three and finish the ten-floor frontier.
+Small fidelity losses are acceptable for substantial performance gains;
+determinism and shared transaction rules remain hard invariants. `make run`
+defaults to 90 days and accepts `PLAYERS=1000 FLOORS=3 DAYS=n`.
+
 
 ## Story: recognising what happened
 
@@ -96,9 +100,10 @@ is owed.
 
 ## Balance tooling and canonical calibration
 
-The current balance campaign is 200 players on three floors over 180 days.
+The current balance campaign is 1,000 players on three floors over 180 days.
 Its targets are approximately 90% Floor 3 completion, Floor 1 median clear at
-30 ±7 days, and about 2% of the initial population at skill rank II or above
+within the first week, and about 2% of the initial population (roughly 20 distinct
+living players) at skill rank II or above
 when Floor 1 clears; rank V should be effectively absent that early.
 [TUNING.md](TUNING.md) is the operating guide. [TUNING-DESIGN.md](TUNING-DESIGN.md)
 defines the metric semantics and proposed health reports, connected investigation,

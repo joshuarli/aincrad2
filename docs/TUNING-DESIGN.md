@@ -19,16 +19,16 @@ and require every subsystem to earn its place.
 
 | Dimension | Definition and target |
 |---|---|
-| Canonical campaign | 200 initial players; floors 1–3; shipped content, authored cast and starting conditions; no easing overlay |
+| Canonical campaign | 1,000 initial players; floors 1–3; shipped content, authored cast and starting conditions; no easing overlay |
 | Evaluation horizon | 180 simulated days, with normal authored stall rules retained |
 | Completion | Approximately 90% of runs clear Floor 3 by day 180 |
-| Floor 1 par | Typical clear around day 30, with a median target band of 23–37 days |
-| Early skill progression | At the Floor 1 clear, about 2% of the initial population has reached rank II or above in at least one skill: roughly four distinct living players |
+| Floor 1 par | Sound clear within the first week (by day 7) |
+| Early skill progression | At the Floor 1 clear, about 2% of the initial population has reached rank II or above in at least one skill: roughly 20 distinct living players |
 | Early mastery | Rank V is expected to be effectively absent before the Floor 1 clear; every occurrence is a balance anomaly to inspect |
 | Pacing shape | Early floors clear more quickly; later floors take progressively longer, with a functioning front rather than indefinite stalls |
 
-The Floor 1 band is a median target, not a requirement that every seed clear in
-that window. Report the full distribution and failures beside it. Floor 2 and 3
+Judge the first-week Floor 1 expectation across the default three seeds and
+report the full clear-time distribution, living raid strength and failures. Floor 2 and 3
 interval bands, allowable tail lengths and the tolerance around the 2% rank target
 remain to be agreed. Define these before making them automatic acceptance gates.
 Use floor reached against elapsed time to describe pacing; select a mathematical
@@ -36,7 +36,7 @@ curve only after its intended intervals and tails are explicit.
 
 The rank target counts each player once, even if several skills qualify. Higher
 ranks count toward the II-or-above total and are shown separately. The denominator
-is the initial 200 players, so four living qualifiers correspond to 2%; also show
+is the initial 1,000 players, so 20 living qualifiers correspond to 2%; also show
 shares among survivors, among active practitioners, and everyone who ever qualified,
 including casualties. This prevents deaths from hiding excessive advancement.
 Measure ranks at the recorded Floor 1 clear, not at day 180 or wherever a person
@@ -72,7 +72,7 @@ Deaths, injury burden, sustainable provisioning, skill progression and coherent
 histories constrain a candidate alongside completion. The older Floor 1 benchmarks
 in [floor1.md](floor1.md#12-population-and-calibration-targets) are historical
 references; their remaining numeric guardrails need review for the canonical
-200-player campaign. No single composite score should conceal a guardrail failure.
+1,000-player campaign. No single composite score should conceal a guardrail failure.
 
 ## 2. Current capabilities and gaps
 
@@ -221,11 +221,11 @@ baseline; the shell example remains useful for independent commands.
 cargo build --profile iteration -p a2-worldlab
 mkdir -p batches
 # Choose unused output directories and log names for each new matrix.
-target/iteration/worldlab ablate --only eating --players 200 --floors 3 --seeds 1,2,42 --day-cap 60 -o batches/matrix-eating > batches/matrix-eating.log 2>&1 &
+target/iteration/worldlab ablate --only eating --players 1000 --floors 3 --seeds 1,2,42 --day-cap 60 -o batches/matrix-eating > batches/matrix-eating.log 2>&1 &
 experiment_eating_pid=$!
-target/iteration/worldlab ablate --only leisure --players 200 --floors 3 --seeds 1,2,42 --day-cap 60 -o batches/matrix-leisure > batches/matrix-leisure.log 2>&1 &
+target/iteration/worldlab ablate --only leisure --players 1000 --floors 3 --seeds 1,2,42 --day-cap 60 -o batches/matrix-leisure > batches/matrix-leisure.log 2>&1 &
 experiment_leisure_pid=$!
-target/iteration/worldlab sweep 'boss["Illfang the Kobold Lord"].raid-min-size.arg[0]=2..2' --players 200 --floors 3 --seeds 1,2,42 --day-cap 60 -o batches/matrix-size > batches/matrix-size.log 2>&1 &
+target/iteration/worldlab sweep 'boss["Illfang the Kobold Lord"].raid-min-size.arg[0]=2..2' --players 1000 --floors 3 --seeds 1,2,42 --day-cap 60 -o batches/matrix-size > batches/matrix-size.log 2>&1 &
 experiment_size_pid=$!
 experiment_status=0
 for experiment_pid in "$experiment_eating_pid" "$experiment_leisure_pid" "$experiment_size_pid"; do

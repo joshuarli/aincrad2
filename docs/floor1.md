@@ -11,7 +11,7 @@ are tuned with `worldlab batch` against the targets in §12 ([TUNING.md](TUNING.
   givers, monsters, drops, the boss. These are the only true NPCs: fixed,
   rule-bound, mechanical. They anchor prices, create money sources and sinks,
   and pose the problems.
-- **The players**: 200 of them in the current canonical campaign. Every role (smith, broker, merchant, raid
+- **The players**: 1,000 of them in the current canonical campaign. Every role (smith, broker, merchant, raid
   leader, coward, hero) is theirs to take, and all of them start knowing the same.
 
 ## 2. Map
@@ -521,15 +521,15 @@ three-floor campaign. Exact values are defined in content and the battle pack.
 
 ### Current canonical campaign
 
-The canonical campaign now has 200 players, three floors and a 180-day horizon.
+The canonical campaign now has 1,000 players, three floors and a 180-day horizon.
 Use the shipped [population](../content/rules/world/population.kdl), authored cast
 and starting conditions without an easing overlay. The current agreed targets are:
 
 | Metric | Target |
 |---|---|
-| Floor 1 median clear day | 30 ±7 days (23–37) |
+| Floor 1 clear timing | Sound clear within the first week (by day 7) |
 | Floor 3 completion by day 180 | Approximately 90% of runs |
-| Living players with any skill at rank II or above at the Floor 1 clear | About 2% of the initial 200: roughly four distinct players |
+| Living players with any skill at rank II or above at the Floor 1 clear | About 2% of the initial 1,000: roughly 20 distinct living players |
 | Rank V before the Floor 1 clear | Effectively absent; investigate every occurrence |
 
 [TUNING-DESIGN.md](TUNING-DESIGN.md#1-balance-contract) defines denominators,

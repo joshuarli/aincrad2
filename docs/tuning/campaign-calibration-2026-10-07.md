@@ -1,9 +1,13 @@
 # Canonical campaign calibration, 2026-10-07
 
-Calibration is active. The 200-player, three-floor targets have not been met.
-The target remains approximately 90% Floor 3 completion by day 180, Floor 1
-median clear in days 23–37, about four distinct living players at rank II or
-above at that clear, and effectively no early rank V.
+The measurements below describe the earlier 200-player calibration and retain
+that population. They do not judge the revised canonical 1,000-player campaign.
+The current targets are approximately 90% Floor 3 completion by day 180, a sound
+Floor 1 clear within the first week, about 2% of the initial 1,000 (roughly 20
+distinct living players) at rank II or above at that clear, and effectively
+absent early rank V. Performance work at 1,000 players over 30 then 90 days comes
+before further balance tuning; [the sequence](../perf/PERFORMANCE-SEQUENCE.md)
+records the current order.
 
 ## First mechanics probe
 

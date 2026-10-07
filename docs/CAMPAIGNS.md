@@ -41,7 +41,7 @@ Four settings, all **temporary**, all lifted when the frontier's second stage (f
 |---|---|---|---|
 | Day cap | **180** | 365 | long enough to see bands become guilds and guilds quarrel; short enough that three seeds run while someone fetches coffee |
 | Highest floor | **3** | 3 built, 10 planned | no new floor is listed in `pack.kdl` during these campaigns |
-| Population | as shipped (200) | 200 | unchanged; nothing here is tuned to a head count |
+| Population | **1,000** | 200 | current canonical calibration population; historical campaign evidence retains its measured head count |
 | Stall rule | **off** (set to the day cap) | 120 days on the first floor, 75 on a later one | measured on 2026-10-06: three of three worlds clear the first floor by day 40, lose more people to the second than it keeps, and are ended as stalled on day 102 to 115. With the rule on, no world reaches day 180 |
 
 A run ends when the third floor falls or on day 180, whichever is first. **Clearing
