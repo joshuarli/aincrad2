@@ -218,13 +218,42 @@ moth itself eats nothing. The **ossuary hound** gnaws old bone, which is
 why it is found at the ossuary and among the markers, and eats beetles
 and whatever else it can run down.
 
-Several things on this floor eat nothing at all, and that is the plainest
-fact about it. The **dust skeleton** and the **grave soldier** are the
-builders' own dead, walking. The **stone page**, the **ruin gargoyle** and
-the **catacomb guardian** are carved stone. The **ossuary lintel keeper**
-is stone too, though the roots that bind it drink what damp there is in
-the masonry. None of them is hunted by anything, and none of them hunts:
-they keep posts.
+Several things on this floor eat nothing at all, and they decide what
+everything else eats. The **dust skeleton** and the **grave soldier**
+are the builders' own dead, walking. The **stone page**, the **ruin
+gargoyle** and the **catacomb guardian** are carved stone. The **ossuary
+lintel keeper** is stone too, though the roots that bind it drink what
+damp there is in the masonry. None of them hunts and none is hunted.
+They keep posts, and the posts are where the floor's lines are drawn.
+
+The guardians hold the doors of the deeper catacombs, and the beetles
+and moths cannot get past them. Everything those two feed on lies in
+rooms that were breached long ago; behind every door a guardian still
+keeps, the dead are whole in their linen and their wax. That is why the
+store has lasted. When a guardian is broken, beetles are through its
+door within the season, the hounds follow the beetles, and in a few
+years that room is dust like the others. The diggers of Karluin know
+that each keeper they bring down opens a larder, and they break them
+anyway, for the bronze inside.
+
+The grave soldiers do the same for the living. A reaver will open any
+grave on the ridge, but none goes below the first stair where a spear
+is set across the corridor, so the hill people's bronze all comes from
+the outer graves, and is thin.
+
+Above ground the dust skeletons walk rounds that do not change, and
+every other creature has learned them. Jackals den in the gaps between
+two rounds. Lentil gatherers time the hills by them, as people elsewhere
+time a tide. The reavers' cold fires are always in the same few places,
+which are the places no round passes.
+
+The stone pages still do their morning's work, whatever it was. Part of
+it is to clear fallen rubble from the mouth of the forum cistern, which
+they do before the light, stone by stone, and that is the only reason
+the shaft is open, the square of light still reaches the water, and
+there are fish under Karluin at all. And the gargoyles, which do nothing
+whatever, have swallows nesting in the lee of their folded wings,
+because no jackal will climb past one.
 
 In the dark water the web starts with what falls in: dust, moths,
 insects blown down the shafts. The **dust minnow** lives in the thin clear
@@ -254,26 +283,39 @@ what moves them nobody on the floor claims to know. They are whose dead
 they are: soldiers of a people who built in stone and measured
 everything, and they still keep the lines those people drew.
 
+What is hardest to watch in them is the routine. At intervals a walker
+leaves its round, goes to a particular stone or a particular doorway,
+and stands there for the length of time it would take to hand over a
+watch. Nobody comes. Then it goes back.
+
 **Dust Skeleton.** A guard reduced to dry bone and a cracked leather
 belt, with the fine pale ash of the hills packed into its eye sockets
 and every joint. It walks the Ash Hills, the forum and the grave field
-on rounds that were once somebody's orders. Its trail is a double line
-scuffed through the dust, with no heel or toe to it, and a little heap of
-ash wherever it has stood. It raises a chipped short sword and chops
-without checking the return, and it walks straight through a shield blow
-to hook a heel with a loose shin bone. It does not guard itself and it
-does not stop. Ash spills from the sockets when the sword starts down,
-and that is the moment to move.
+on a round that was once somebody's orders, and the round has not
+varied in living memory: Shiyaya's children can say where each one will
+be at the hour the bread comes out. Its trail is a double line scuffed
+through the dust, with no heel or toe to it, worn a hand deep in places,
+and a little heap of ash at each point where it stands to be relieved.
+Nothing grows in the line and grass grows thick along both sides of it,
+where the dust is turned. It attacks whatever crosses the line and
+nothing that does not. It raises a chipped short sword and chops without
+checking the return, and it walks straight through a shield blow to hook
+a heel with a loose shin bone. It does not guard itself and it does not
+stop. Ash spills from the sockets when the sword starts down, and that
+is the moment to move.
 
 **Grave Soldier.** A tomb guard in a coat of bronze scales sewn on linen,
 fastened at the shoulder with a square clasp, with a short spear and a
-round shield. It keeps the lower corridors. Bronze scales lying on a
-corridor floor, green side up, show where one stands its watch. It sets
-the spear across the passage and stabs for a shoulder, taking and giving
-blows evenly; when it has been badly hurt it locks the shield against
-the wall and pushes outward from the hips, to hold the corridor a little
-longer. It was put there to hold a corridor, and people who mean to pass
-try to meet it somewhere wider.
+round shield. It keeps the lower corridors, one to a stair, and it is
+the reason the deep tombs have never been robbed. Bronze scales lying on
+a corridor floor, green side up, show where one stands its watch, and
+the dust on the stair below it has no footprints in it but its own. It
+sets the spear across the passage and stabs for a shoulder, taking and
+giving blows evenly; when it has been badly hurt it locks the shield
+against the wall and pushes outward from the hips, to hold the corridor
+a little longer. It was put there to hold a corridor. People who mean
+to pass try to draw it up to somewhere wider, and find that it will
+come exactly as far as the head of its own stair.
 
 ### Hounds and jackals
 
@@ -338,45 +380,63 @@ guards its door and goes for whoever harmed it.
 
 Stone given a task by the builders. They are older than the golems of the
 floor above and are a different kind of thing: each was carved for one
-duty, by a hand, and does that duty.
+duty, by a hand, and does that duty. A golem wants to finish something.
+These finished long ago, and go on.
 
 **Stone Page.** A carved attendant no taller than a child, in a slate
 apron, carrying a stone tablet. They still cross the broken forum on
 errands nobody has given them for a very long time, and wait at doors
 that are no longer there. Small square footprints in the dust, in a
-straight line between two points that used to matter, are theirs. A page
-defends itself fairly and stops when it is beaten: it throws the edge of
-its tablet past the front rank at an exposed wrist, steps back, and
-strikes the floor with both palms to set the grit rattling underfoot.
-People who leave them alone are not troubled by them.
+straight line between two points that used to matter, are theirs. Before
+light each morning the pages of the forum go to the cistern's mouth and
+carry away whatever has fallen into it in the night, a stone at a time,
+and stack it against the same wall; the heap there is taller than the
+wall now. Karluin does not interfere with this and would be without
+water if anyone did. A page defends itself fairly and stops when it is
+beaten: it throws the edge of its tablet past the front rank at an
+exposed wrist, steps back, and strikes the floor with both palms to set
+the grit rattling underfoot. Left alone, it troubles nobody. People new
+to the town are told which ones not to stand in front of.
 
 **Ruin Gargoyle.** A winged watcher of grey stone with a hooked beak and
 chipped toes, which sits on the broken cornices of the forum and the
-tower's second level. The yearly rain has polished its shoulders pale.
-Stone chips on the paving directly under a cornice mean one has shifted
-its feet above. It drops on the back of a helm and pecks, and folds its
-wings across its chest to let a sword glance off. It shows blows it does
-not mean to land, and the one that lands comes from the side it was not
-looking toward.
+tower's second level and looks down. The yearly rain has polished its
+shoulders pale. It was set to watch a door, and the door it watches is
+usually gone. Stone chips on the paving directly under a cornice mean
+one has shifted its feet above; swallows going in and out under a stone
+wing mean it has not shifted in a long time. It drops on the back of
+whoever passes beneath with a weapon drawn, pecks at the helm, and
+folds its wings across its chest to let a sword glance off. It shows
+blows it does not mean to land, and the one that lands comes from the
+side it was not looking toward. People cross the forum with their blades
+sheathed, and mostly cross it unmolested.
 
 **Catacomb Guardian.** A broad keeper of stone, taller than a door, in a
 carved burial mantle, with a length of bronze chain sunk into one
-forearm. It holds the doorways of the lower catacombs with a
-square-headed maul, and the floor of each doorway it has held is dished
-by the blows. It brings the maul down beside the front rank to keep them
-from the threshold, and when anything fighting beside it falls, it
-raises its free arm and draws the next blows to itself, so that the rest
-can recover. Others stand steadier for it. It is best killed first or
-last and never in the middle.
+forearm; the other end was once fixed to the doorpost. It holds the
+doorways of the lower catacombs with a square-headed maul, and the floor
+of each doorway it has held is dished by the blows. Behind it the air is
+different: no beetle chips on the floor, no moth dust on the lintel,
+and a smell of wax that is still fresh. It brings the maul down beside
+the front rank to keep them from the threshold, and when anything
+fighting beside it falls, it raises its free arm and draws the next
+blows to itself, so that the rest can recover. Others stand steadier
+for it. It is best killed first or last and never in the middle, and
+the older diggers say it is best not killed, for what follows it through
+the door.
 
 **Ossuary Lintel Keeper.** An idol that was carved as part of a doorway
 and has since been bound by dry roots, which hang in loops below its
 stone brow like fingers. It is found in the tower's upper levels, in
-doorways. A lintel that sits a finger's width proud of its jambs has one
-grown round it. It draws a root out of the masonry and lashes the ankles
-of whoever crosses, and sinks its lower roots into a seam to lift the
-lintel's own edge as a shield. If its lash has failed it gives up the
-doorway and is still again.
+doorways. The roots have drunk every trace of damp out of the stone
+round it, so the dust beneath one is the driest in the tower, and the
+grave moths nest there for that reason. A lintel that sits a finger's
+width proud of its jambs has a keeper grown round it. It draws a root
+out of the masonry and lashes the ankles of whoever crosses, and sinks
+its lower roots into a seam to lift the lintel's own edge as a shield.
+If its lash has failed it gives up the doorway and is still again. It
+is the only one of the made things that was not left as its makers made
+it, and nobody knows what the roots belong to.
 
 ### Reavers
 
