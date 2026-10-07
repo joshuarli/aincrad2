@@ -7,6 +7,7 @@
 //! people, whoever's hands do it; the quality of what it leaves is the hand's, the
 //! kit's and the place's.
 
+use crate::receipt::Receipt;
 use a2_base::ids::*;
 use a2_base::fixed::mul_div;
 use a2_base::{Permille, SimTime};
@@ -172,12 +173,12 @@ impl World {
             if self.chance(DrawKind::Infection,id,u64::from(id.0),(u64::from(self.time.0)<<8)|0x80|u64::try_from(stage).expect("stages fit"),Odds::roll(Permille::new(i32::try_from(chance).expect("clamped")))).happened() {
                 self.end_infection(id,0);
                 let location=self.players[id.index()].body.location;
-                self.record(ChronicleName::InfectionCured,vec![id],location,None,None,i32::try_from(stage+1).expect("stages fit"));
+                self.record(Receipt::InfectionCured {patient:id,stage:i32::try_from(stage+1).expect("stages fit")},location);
                 return true;
             }
             if !last {
                 let location=self.players[id.index()].body.location;
-                self.record(ChronicleName::InfectionWorsened,vec![id],location,None,None,i32::try_from(stage+2).expect("stages fit"));
+                self.record(Receipt::InfectionWorsened {patient:id,stage:i32::try_from(stage+2).expect("stages fit")},location);
                 return false;
             }
         }
@@ -192,7 +193,7 @@ impl World {
         if let Some(part)=part&&self.chance(DrawKind::RotLimb,id,u64::from(id.0),(u64::from(self.time.0)<<8)|0x40,Odds::roll(Permille::new(i32::from(rules.rot_limb.min(1000))))).happened() {
             let lost=self.lose_limb(id,part,0);
             let location=self.players[id.index()].body.location;
-            self.record(ChronicleName::LimbLostToRot,vec![id],location,None,None,lost);
+            self.record(Receipt::LimbLostToRot {patient:id,injury_encoding:lost},location);
             return true;
         }
         self.medical_death(id,ChronicleName::DiedOfInfection,DeathCause::Infection);
@@ -241,7 +242,9 @@ impl World {
         let location=self.players[id.index()].body.location;
         let by:Vec<PlayerId>=self.group_members(id).into_iter().filter(|member|self.players[member.index()].body.location==location).collect();
         let heirs:Vec<PlayerId>=by.iter().copied().filter(|member|*member!=id).collect();
-        let event=self.record(told,vec![id],location,None,None,i32::try_from(heirs.len()).expect("a company fits"));
+        let witnesses=i32::try_from(heirs.len()).expect("a company fits");
+        let receipt=match told {ChronicleName::BledOut=>Receipt::BledOut {deceased:id,heirs_present:witnesses},ChronicleName::DiedOfInfection=>Receipt::DiedOfInfection {deceased:id,heirs_present:witnesses},_=>unreachable!("medical deaths are bleeding or infection")};
+        let event=self.record(receipt,location);
         // What the dead was leading their company in: its end is theirs to bring, and dies with them.
         let led=self.players[id.index()].activity.as_ref().filter(|_|self.group_leader(id)==Some(id)).map(|activity|(activity.id,activity.ends));
         self.players[id.index()].body.hp=0;
@@ -377,7 +380,7 @@ impl World {
                     earner.medicine.tally.patients=earner.medicine.tally.patients.saturating_add(1);
                     let tally=&mut self.players[actor.index()].medicine.tally;tally.paid=tally.paid.saturating_add(plan.fee);
                     self.note_group_earnings(medic,plan.fee);
-                    self.record(ChronicleName::PatientSeen,vec![medic,patient],location,None,None,i32::try_from(plan.fee).expect("a fee fits"));
+                    self.record(Receipt::PatientSeen {healer:medic,patient,fee:i32::try_from(plan.fee).expect("a fee fits")},location);
                 }
                 None=>{
                     self.money_sinks+=u64::from(plan.fee);self.ledger.money_sink(crate::ledger::MoneySink::Care,u64::from(plan.fee));
@@ -385,18 +388,18 @@ impl World {
                 }
             }
         }
-        if plan.hand.is_none() {self.record(ChronicleName::HealerVisited,vec![patient],location,None,None,i32::try_from(plan.fee).expect("a fee fits"));}
+        if plan.hand.is_none() {self.record(Receipt::HealerVisited {patient,fee:i32::try_from(plan.fee).expect("a fee fits")},location);}
         let mut done=0u16;
         if plan.staunch&&let Some(condition)=rules.bleeding_out&&self.lift_condition(patient,condition) {
             done+=1;
             match helper {
                 Some(hand)=>{
                     let tally=&mut self.players[hand.index()].medicine.tally;tally.staunched=tally.staunched.saturating_add(1);
-                    self.record(ChronicleName::BleedingStoppedBy,vec![hand,patient],location,None,None,i32::from(plan.quality));
+                    self.record(Receipt::BleedingStoppedBy {healer:hand,patient,quality:i32::from(plan.quality)},location);
                 }
                 None=>{
                     if plan.hand.is_some() {let tally=&mut self.players[patient.index()].medicine.tally;tally.staunched=tally.staunched.saturating_add(1);}
-                    self.record(ChronicleName::BleedingStopped,vec![patient],location,None,None,i32::from(plan.quality));
+                    self.record(Receipt::BleedingStopped {patient,quality:i32::from(plan.quality)},location);
                 }
             }
         }
@@ -431,23 +434,23 @@ impl World {
                 self.end_infection(patient,plan.quality);done+=1;
                 if let Some(hand)=plan.hand {let tally=&mut self.players[hand.index()].medicine.tally;tally.cured=tally.cured.saturating_add(1);}
                 match helper {
-                    Some(hand)=>{self.record(ChronicleName::InfectionCuredBy,vec![hand,patient],location,None,None,told);}
-                    None=>{self.record(ChronicleName::InfectionCured,vec![patient],location,None,None,told);}
+                    Some(hand)=>{self.record(Receipt::InfectionCuredBy {healer:hand,patient,stage:told},location);}
+                    None=>{self.record(Receipt::InfectionCured {patient,stage:told},location);}
                 }
             } else if let Some(part)=plan.takes {
                 let lost=self.lose_limb(patient,part,plan.quality);done+=1;
                 if let Some(hand)=plan.hand {let tally=&mut self.players[hand.index()].medicine.tally;tally.limbs_taken=tally.limbs_taken.saturating_add(1);}
                 match helper {
-                    Some(hand)=>{self.record(ChronicleName::LimbTakenBy,vec![hand,patient],location,None,None,lost);}
-                    None=>{self.record(ChronicleName::LimbTaken,vec![patient],location,None,None,lost);}
+                    Some(hand)=>{self.record(Receipt::LimbTakenBy {healer:hand,patient,injury_encoding:lost},location);}
+                    None=>{self.record(Receipt::LimbTaken {patient,injury_encoding:lost},location);}
                 }
             }
         }
         let Some(hand)=plan.hand else {return Ok(());};
         // Seeing to oneself is told as that, where the pack tells of it.
         let own=hand==patient&&content.runtime.chronicle(ChronicleName::TendedSelf).is_some();
-        let actors=if hand==patient {vec![hand]} else {vec![hand,patient]};
-        let event=self.record(if own {ChronicleName::TendedSelf} else {ChronicleName::Treated},actors,location,None,None,i32::from(done));
+        let receipt=if own {Receipt::TendedSelf {patient:hand,wounds_treated:i32::from(done)}} else {Receipt::Treated {medic:hand,patient:(hand!=patient).then_some(patient),wounds_treated:i32::from(done)}};
+        let event=self.record(receipt,location);
         if let Some(hand)=helper {
             self.relation_effect(patient,hand,RelRuleName::TreatedMe,event,None);
             let shelf=&mut self.players[hand.index()].apothecary.shelf;shelf.aided_out=shelf.aided_out.saturating_add(1);
@@ -468,7 +471,7 @@ impl World {
         let location=self.players[patient.index()].body.location;
         let tally=&mut self.players[by.index()].medicine.tally;tally.cured=tally.cured.saturating_add(1);
         let told=i32::try_from(stage+1).expect("stages fit");
-        if by==patient {self.record(ChronicleName::InfectionCured,vec![patient],location,None,None,told);} else {self.record(ChronicleName::InfectionCuredBy,vec![by,patient],location,None,None,told);}
+        if by==patient {self.record(Receipt::InfectionCured {patient,stage:told},location);} else {self.record(Receipt::InfectionCuredBy {healer:by,patient,stage:told},location);}
         true
     }
 
@@ -504,7 +507,7 @@ impl World {
         if !open {
             let Some(at)=kept else {return Err(Failure::InvalidParams);};
             self.players[id.index()].medicine.practice=None;
-            self.record(ChronicleName::PracticeClosed,vec![id],at,None,None,0);
+            self.record(Receipt::PracticeClosed {healer:id},at);
             return Ok(());
         }
         let place=&self.content.locations[location.index()];
@@ -512,7 +515,7 @@ impl World {
         if self.aid_level(id)<rules.practice_level.max(1) {return Err(Failure::MissingSkill);}
         if kept==Some(location) {return Err(Failure::InvalidParams);}
         self.players[id.index()].medicine.practice=Some(location);
-        self.record(ChronicleName::PracticeOpened,vec![id],location,None,None,i32::from(self.aid_level(id)));
+        self.record(Receipt::PracticeOpened {healer:id,aid_level:i32::from(self.aid_level(id))},location);
         Ok(())
     }
 
@@ -576,14 +579,14 @@ impl World {
                     let ways=self.search_ways(member,episode,RngTag::Forage,self.reach(member,SkillName::Searching).max(self.reach(member,SkillName::Foraging)),mul_div(i64::from(rules.forage_discovery),i64::from(minutes),i64::from(content.tuning.explore_minutes.max(1))));
                     for way in ways {
                         let tally=&mut self.players[member.index()].medicine.tally;tally.forage_finds=tally.forage_finds.saturating_add(1);
-                        self.record(ChronicleName::ForageFound,vec![member],way,None,None,i32::from(location.0));
+                        self.record(Receipt::ForageFound {finder:member,origin:location},way);
                     }
                 }
             }
             self.grow_skill(member,SkillName::Foraging,u16::try_from(mul_div(i64::from(rules.forage_gain),i64::from(minutes),60).min(1000)).expect("a gain fits"));
             self.observe_facts(member);
         }
-        self.record(ChronicleName::Forage,members,location,None,None,i32::from(found));
+        self.record(Receipt::Forage {foragers:(members).into_iter().collect(),gathered:i32::from(found)},location);
         encounter.wins
     }
 
@@ -612,7 +615,7 @@ impl World {
             let tally=&mut self.players[raw].medicine.tally;tally.infections=tally.infections.saturating_add(1);
             self.apply_condition(id,first,1);
             let location=self.players[raw].body.location;
-            self.record(ChronicleName::WoundInfected,vec![id],location,None,None,value);
+            self.record(Receipt::WoundInfected {patient:id,injury_encoding:value},location);
         }
     }
     /// Someone has set out from a safe place: whether they carry a medkit is counted.
@@ -898,7 +901,7 @@ pub(crate) mod tests {
         world.run_until(SimTime(5760+2160-1));assert!(world.players[0].is_alive());
         world.run_until(SimTime(5760+2160));
         assert!(matches!(world.players[0].life,Life::Dead {..})&&world.players[0].body.hp==0);
-        assert_eq!((told(&world,"infection-worsened"),told(&world,"died-of-infection").len(),told(&world,"death")),(vec![(vec![ME],2),(vec![ME],3)],1,vec![(vec![ME],world.death_cause_value(DeathCause::Infection))]));
+        assert_eq!((told(&world,"infection-worsened"),told(&world,"died-of-infection").len(),told(&world,"death")),(vec![(vec![ME],2),(vec![ME],3)],1,vec![(vec![ME],i32::try_from(world.content.monsters.len()+world.content.bosses.len()+2).unwrap())]));
         world.validate_invariants().unwrap();
         // In a limb, where the pack says rot always takes the limb: the limb goes and the life stays.
         let mut content=clinic_content(2);content.medicine.rot_limb=1000;
@@ -1034,7 +1037,7 @@ pub(crate) mod tests {
         world.run_until(SimTime(179));assert!(world.players[0].is_alive());
         world.run_until(SimTime(180));
         assert!(matches!(world.players[0].life,Life::Dead {at:SimTime(180),..}));
-        assert_eq!((told(&world,"bled-out").len(),told(&world,"death")),(1,vec![(vec![ME],world.death_cause_value(DeathCause::Bleeding))]));
+        assert_eq!((told(&world,"bled-out").len(),told(&world,"death")),(1,vec![(vec![ME],i32::try_from(world.content.monsters.len()+world.content.bosses.len()+1).unwrap())]));
         world.validate_invariants().unwrap();
         // With half their blood already gone, half the time; with almost none, the half hour everyone has.
         for (blood,minutes) in [(whole/2,90),(1,30),(0,30)] {

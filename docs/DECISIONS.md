@@ -1373,3 +1373,17 @@ seven decoded reference worlds and preserve the battle scenario digests. The
 corrected misinformation check compares learned knowledge with a true briefing
 from identical bodies and resources, keeping its original bound and the observed
 cost of learning during consecutive fights.
+
+
+### D75 — Triple memory allowances while hardening native state
+
+**Decision.** On 2026-10-07 the owner requested three times the belief capacity and
+resident-state allowance as the simulation acquires more state. The shipped belief
+base moves from 160 to 480, its structural ceiling from 256 to 768, and the state
+gate from 128 to 384 KB per player, excluding chronicle backing. Exercise and
+acceptance checks use the same strict gate.
+
+**Invariants.** More room does not exempt state from its bounds: conditions, trait
+grades and final combat stress still reconcile belief capacity when it changes,
+including casualties. Active plans own their causal receipts. Native receipt
+payloads and authored schemas must agree before execution.

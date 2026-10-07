@@ -1,8 +1,9 @@
 //! The map a person has made by walking: where they have stood and the ways they have seen.
+use crate::receipt::Receipt;
 use a2_base::ids::*;
 use a2_base::Permille;
 use a2_content::EdgeDef;
-use a2_content::runtime::{ChronicleName,FactName};
+use a2_content::runtime::{FactName};
 use crate::state::*;
 use crate::World;
 pub use a2_model::map::Map;
@@ -52,7 +53,7 @@ impl World {
         if known_before||held||!self.content.facts[kind.index()].track||!self.content.locations[place.index()].hidden {return;}
         crate::world::room_for_one(&mut self.propagation);
         self.propagation.push(PropagationRecord {time:self.time,learner:player,key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0});
-        self.record_with_slots(ChronicleName::FactLearned,vec![player],self.players[player.index()].body.location,None,None,Some(key),1,Some(0));
+        self.record(Receipt::FactLearned {learner:player,what:key,value:1,hops:0},self.players[player.index()].body.location);
     }
     /// Puts a way on `player`'s map as they see it now, open or barred, with the places
     /// at its ends. What they believed of it gives way to what they see.

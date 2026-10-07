@@ -1,10 +1,11 @@
 //! Nerve and leisure: what puts stress on a person and what eases it, the pastimes and
 //! the days they are had on, and what a person comes to be known for by how they live.
 
+use crate::receipt::Receipt;
 use a2_base::ids::*;
 use a2_base::fixed::{mul_div, Permille};
 use a2_base::{SimTime, Weather};
-use a2_content::runtime::{ChronicleName, DriftName, FactName, RelRuleName, TraitName};
+use a2_content::runtime::{DriftName, FactName, RelRuleName, TraitName};
 use a2_content::stats::{ConditionSlot, Stat, StressCauseName};
 use a2_content::{Content, DwellingFeature, ItemKind, LifestyleDef, LifestyleSource, LifestyleUnit, LocationKind, PastimeDef, PastimeGift, PastimeNeed, PastimeWant};
 use a2_protocol::{Action, AtLeisure, Failure, LeisureStatus, LocalLeisure, OutingStatus, PastimeDone, PastimeOffer, Proposal, SheetTrait, Window};
@@ -242,12 +243,12 @@ impl World {
         let absent=*reason==BreakReason::NoShow;
         if absent&&self.came(commitment,by) {return;}
         let (pastime,location)=match &self.standing.commitments[commitment.index()] {
-            Commitment {proposal:Proposal::Outing {pastime,at,..},..}=>(i32::from(pastime.0),*at),
-            Commitment {proposal:Proposal::Spar {at,..},..}=>match self.content.pastimes.iter().find(|pastime|pastime.needs==Some(PastimeNeed::Partner)) {Some(bout)=>(i32::from(bout.id.0),*at),None=>return},
+            Commitment {proposal:Proposal::Outing {pastime,at,..},..}=>(*pastime,*at),
+            Commitment {proposal:Proposal::Spar {at,..},..}=>match self.content.pastimes.iter().find(|pastime|pastime.needs==Some(PastimeNeed::Partner)) {Some(bout)=>(bout.id,*at),None=>return},
             _=>return,
         };
         let mut actors=vec![by];actors.extend(others.iter().copied().take(1));
-        self.record(ChronicleName::OutingBroken,actors,location,None,Some(commitment),pastime);
+        self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::OutingBroken {absentee:receipt_actors.next().expect("receipt requires absentee"),waiter:receipt_actors.next(),outing:commitment,pastime};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location);
     }
     pub(crate) fn death_leisure(&mut self,dead:PlayerId) {
         let content=self.content.clone();
@@ -264,7 +265,7 @@ impl World {
             // From the cause's own amount, for a tie just warm enough, to the most for the warmest there can be.
             let amount=base+mul_div((i64::from(grief.warmest)-base).max(0),warmth-i64::from(grief.from),(1000-i64::from(grief.from)).max(1));
             self.players[raw].nerve.leisure.mourning_until=today+u32::from(grief.days)+1;
-            self.record(ChronicleName::Grief,vec![id,dead],location,None,None,i32::try_from(amount).expect("a grief fits"));
+            self.record(Receipt::Grief {mourner:id,deceased:dead,stress:i32::try_from(amount).expect("a grief fits")},location);
             if !self.withdrawn(&self.players[raw]) {self.apply_condition(id,grief.condition,1);}
             self.apply_drift(id,DriftName::Bereaved);
         }
@@ -289,7 +290,7 @@ impl World {
             self.players[id.index()].nerve.leisure.withdrawn_until=today+u32::from(broken.days)+1;
             self.apply_condition(id,broken.condition,1);
             if !content.nerve.levels.is_empty() {self.break_nerve_duties(id);}
-            if rules.broken.is_some()&&content.nerve.levels.is_empty() {self.record(ChronicleName::NerveBroken,vec![id],self.players[id.index()].body.location,None,None,i32::from(stress));}
+            if rules.broken.is_some()&&content.nerve.levels.is_empty() {self.record(Receipt::NerveBroken {sufferer:id,stress:i32::from(stress)},self.players[id.index()].body.location);}
         } else if let Some(worn)=&rules.worn_down&&stress>=worn_at.expect("worn threshold")&&!withdrawn&&today>=self.players[id.index()].nerve.leisure.mourning_until&&!self.holds(id,worn.condition) {
             self.apply_condition(id,worn.condition,1);
         }
@@ -310,7 +311,7 @@ impl World {
                 self.players[id.index()].nerve.leisure.withdrawn_until=today+u32::from(broken.days)+1;self.apply_condition(id,broken.condition,1);return;
             }
             self.players[id.index()].nerve.leisure.withdrawn_until=0;
-            self.record(ChronicleName::NerveMended,vec![id],self.players[id.index()].body.location,None,None,i32::from(self.players[id.index()].nerve.stress));
+            self.record(Receipt::NerveMended {sufferer:id,stress:i32::from(self.players[id.index()].nerve.stress)},self.players[id.index()].body.location);
         }
         self.settle_nerve(id);
         if self.withdrawn(&self.players[id.index()]) {return;}
@@ -498,7 +499,9 @@ impl World {
             (Ok(at),_)=>leisure.lifestyle[at].1=level,
             (Err(at),_)=>leisure.lifestyle.insert(at,(earns,level)),
         }
-        self.record(if level>held {ChronicleName::LifestyleEarned} else {ChronicleName::LifestyleLost},vec![id],self.players[id.index()].body.location,None,None,i32::from(earns.0));
+        self.trim_beliefs(id);
+        let receipt=if level>held {Receipt::LifestyleEarned {holder:id,lifestyle:earns}} else {Receipt::LifestyleLost {holder:id,lifestyle:earns}};
+        self.record(receipt,self.players[id.index()].body.location);
     }
     /// A lifestyle trait someone has left alone too long slips a level, and the wait begins again.
     fn fade_lifestyles(&mut self,id:PlayerId) {
@@ -565,8 +568,8 @@ impl World {
         let location=player.body.location;
         match player.nerve.leisure.company.filter(|(kept,_)|*kept==day) {
             // Two who kept it together are told of once.
-            Some((_,with))=>if id<with||self.players[with.index()].nerve.leisure.company!=Some((day,id)) {self.record(ChronicleName::FeastKept,vec![id,with],location,None,None,i32::from(feast.0));},
-            None=>{self.record(ChronicleName::FeastAlone,vec![id],location,None,None,i32::from(feast.0));},
+            Some((_,with))=>if id<with||self.players[with.index()].nerve.leisure.company!=Some((day,id)) {self.record(Receipt::FeastKept {celebrant:id,companion:with,feast},location);},
+            None=>{self.record(Receipt::FeastAlone {celebrant:id,feast},location);},
         }
     }
     /// The vistas a search of the place finds: whoever finds one knows of it, and can tell of it.
@@ -574,7 +577,7 @@ impl World {
         let Some(kind)=self.content.runtime.fact(FactName::Vista) else {return;};
         if !self.content.vistas.iter().any(|vista|vista.location==location)||self.knows_vista(&self.players[player.index()],location) {return;}
         self.learn(player,Belief {key:FactKey {kind,a:u32::from(location.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
-        self.record(ChronicleName::VistaFound,vec![player],location,None,None,0);
+        self.record(Receipt::VistaFound {finder:player},location);
     }
 
     // ── Outings and bouts ────────────────────────────────────────────────────
@@ -602,7 +605,7 @@ impl World {
         self.players[from.index()].nerve.leisure.asked_day=Some(self.time.day());
         self.send_proposal_message(from,to,id);
         self.schedule(window.end,EventKind::CommitmentDeadline {id});
-        self.record(ChronicleName::CommitmentProposed,vec![from,to],self.players[from.index()].body.location,None,Some(id),0);
+        self.record(Receipt::CommitmentProposed {proposer:from,recipient:to,promise:id},self.players[from.index()].body.location);
         Ok(())
     }
     /// Both have come to where they said they would, in time. An outing is kept, and
@@ -613,7 +616,7 @@ impl World {
         for index in 0..commitment.obligations.len() {self.terminal_obligation(id,index,OStatus::Met);}
         match commitment.proposal {
             Proposal::Outing {pastime,..}=>{
-                let event=self.record(ChronicleName::OutingKept,pair.to_vec(),location,None,Some(id),i32::from(pastime.0));
+                let event=self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(pair.to_vec()).into_iter();let receipt=Receipt::OutingKept {organizer:receipt_actors.next().expect("receipt requires organizer"),guest:receipt_actors.next().expect("receipt requires guest"),outing:id,pastime};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location);
                 let until=self.time.plus_minutes(u32::from(self.content.leisure.outing_window_minutes));
                 for (who,with) in [(pair[0],pair[1]),(pair[1],pair[0])] {
                     if self.content.runtime.rel_rule(RelRuleName::Outing).is_some() {self.relation_effect(who,with,RelRuleName::Outing,event,Some(id));}
@@ -632,7 +635,7 @@ impl World {
         let Some(bout)=self.bout(pair,location,commitment) else {return;};
         // Told with whoever landed the blow first; nobody did in a bout that came to nothing.
         let told=match bout.winner {Some(winner) if winner==pair[1]=>vec![pair[1],pair[0]],_=>pair.to_vec()};
-        let event=self.record(ChronicleName::Spar,told,location,None,Some(commitment),i32::from(bout.winner.is_some()));
+        let event=self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(told).into_iter();let receipt=Receipt::Spar {fighter:receipt_actors.next().expect("receipt requires fighter"),opponent:receipt_actors.next().expect("receipt requires opponent"),bout:commitment,decisive:i32::from(bout.winner.is_some())};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location);
         if let Some(fight)=bout.fight&&let Some(kept)=self.fights.iter_mut().find(|kept|kept.id==fight) {kept.events.push(event);}
         for (who,with) in [(pair[0],pair[1]),(pair[1],pair[0])] {
             if content.runtime.rel_rule(RelRuleName::Spar).is_some() {self.relation_effect(who,with,RelRuleName::Spar,event,Some(commitment));}
@@ -677,6 +680,7 @@ pub(crate) struct Bout {pub winner:Option<PlayerId>,pub fight:Option<FightId>}
 
 #[cfg(test)]
 mod tests {
+    use a2_content::runtime::ChronicleName;
     use a2_content::{Company, LeisureDef};
     use super::*;
     use a2_base::time::{MINUTES_PER_DAY, T0_MINUTE_OF_DAY};
@@ -839,8 +843,8 @@ mod tests {
                 let kind=previous.content.runtime.chronicle(ChronicleName::CommitmentBroken).unwrap();
                 std::sync::Arc::make_mut(&mut previous.content).chronicle_kinds[kind.index()].consequences.clear();
                 let status=OStatus::Broken(reason.clone());
-                current.record_obligation(ChronicleName::CommitmentBroken,vec![P[0],P[1]],current.players[0].body.location,promise,&status);
-                previous.record(ChronicleName::CommitmentBroken,vec![P[0],P[1]],previous.players[0].body.location,None,Some(promise),0);
+                current.record_obligation(Receipt::CommitmentBroken {breaker:P[0],wronged:vec![P[1]].into_iter().collect(),promise},current.players[0].body.location,&status);
+                previous.record(Receipt::CommitmentBroken {breaker:P[0],wronged:vec![P[1]].into_iter().collect(),promise},previous.players[0].body.location);
                 if reason!=BreakReason::NoShow||!breaker_came {
                     previous.strain(P[0],if reason==BreakReason::InsufficientCol {StressCauseName::Debt} else {StressCauseName::Betrayed});
                     if reason!=BreakReason::NoShow||wronged_came {previous.strain(P[1],StressCauseName::Betrayed);}
@@ -855,7 +859,7 @@ mod tests {
     fn recording_a_promise_event_without_terminating_a_duty_does_not_apply_conditional_strain() {
         let mut world=world(2);
         let promise=standing(&mut world,P[0],P[1]);
-        world.record(ChronicleName::CommitmentBroken,vec![P[0],P[1]],TOWN,None,Some(promise),0);
+        world.record(Receipt::CommitmentBroken {breaker:P[0],wronged:vec![P[1]].into_iter().collect(),promise},TOWN);
         assert_eq!(stresses(&world),[0,0]);
     }
 
@@ -1144,17 +1148,17 @@ mod tests {
     #[test]
     fn what_happened_to_someone_is_read_from_the_chronicle_once_and_can_be_undone() {
         let mut world=world(2);let promise=standing(&mut world,P[1],P[0]);
-        world.record(ChronicleName::LastingInjury,vec![P[0]],TOWN,None,None,0);
-        world.record(ChronicleName::CommitmentKept,vec![P[1],P[0]],TOWN,None,Some(promise),0);
+        world.record(Receipt::LastingInjury {injured:P[0],injury:0},TOWN);
+        world.record(Receipt::CommitmentKept {keeper:P[1],beneficiaries:vec![P[0]].into_iter().collect(),promise},TOWN);
         next_day(&mut world);
         assert_eq!(world.players.iter().map(|player|player.nerve.leisure.lifestyle.clone()).collect::<Vec<_>>(),[vec![(SCARRED,1)],vec![(OATHKEEPER,1)]]);
         assert_eq!(told(&world,ChronicleName::LifestyleEarned),[(vec![P[0]],i32::from(SCARRED.0)),(vec![P[1]],i32::from(OATHKEEPER.0))]);
         assert_eq!(world.stat(P[0],Stat::StressGainFrom(a2_base::ids::StressCauseId(StressCauseName::NearDeath as u16)),1000),500,"a way of life modifies stats as any trait does");
         // Something that happens as the day turns is read the day after, and never twice.
-        world.record(ChronicleName::LastingInjury,vec![P[0]],TOWN,None,None,0);
+        world.record(Receipt::LastingInjury {injured:P[0],injury:0},TOWN);
         next_day(&mut world);next_day(&mut world);
         assert_eq!(world.players[0].nerve.leisure.earning.iter().map(|entry|entry.count).collect::<Vec<_>>(),[2]);
-        world.record(ChronicleName::CommitmentBroken,vec![P[1],P[0]],TOWN,None,Some(promise),0);
+        world.record(Receipt::CommitmentBroken {breaker:P[1],wronged:vec![P[0]].into_iter().collect(),promise},TOWN);
         next_day(&mut world);
         assert!(world.players[1].nerve.leisure.lifestyle.is_empty());
         assert_eq!(told(&world,ChronicleName::LifestyleLost),[(vec![P[1]],i32::from(OATHKEEPER.0))]);
@@ -1165,7 +1169,7 @@ mod tests {
     fn a_way_of_life_left_alone_slips_and_one_that_was_not_chosen_stays() {
         let mut world=world(1);
         act(&mut world,P[0],relax(BATH,1));act(&mut world,P[0],relax(BATH,1));
-        world.record(ChronicleName::LastingInjury,vec![P[0]],TOWN,None,None,0);
+        world.record(Receipt::LastingInjury {injured:P[0],injury:0},TOWN);
         for _ in 0..9 {next_day(&mut world);}
         assert_eq!(world.players[0].nerve.leisure.lifestyle,[(BATH_REGULAR,1),(SCARRED,1)]);
         for _ in 0..3 {next_day(&mut world);}
@@ -1251,7 +1255,7 @@ mod tests {
     fn a_promise_the_rules_failed_for_someone_who_came_is_not_theirs_to_answer_for() {
         let mut world=world(2);
         let promise=standing(&mut world,P[0],P[1]);
-        for id in [P[0],P[1]] {world.record(ChronicleName::CommitmentKept,vec![id],TOWN,None,Some(promise),0);}
+        for id in [P[0],P[1]] {world.record(Receipt::CommitmentKept {keeper:id,beneficiaries:vec![].into_iter().collect(),promise},TOWN);}
         let plan=agreed(&mut world,P[0],P[1],Proposal::Meet {at:TOWN,window:Window {start:SimTime(60),end:SimTime(120)}});
         world.players[1].body.location=FIELD;
         world.run_until(SimTime(120));

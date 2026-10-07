@@ -1,9 +1,10 @@
 //! What is known about making and how it passes between people: books read, bought,
 //! lent and copied, lessons, and the errands that pay in a book, a key or an ingredient.
 
+use crate::receipt::Receipt;
 use a2_base::ids::*;
 use a2_base::Permille;
-use a2_content::runtime::{ChronicleName, RelRuleName};
+use a2_content::runtime::{RelRuleName};
 use a2_content::{Content, ItemKind};
 use a2_protocol::{Bundle, Failure, Good, Proposal, Window};
 use crate::state::*;
@@ -33,7 +34,7 @@ impl World {
         let confidence=Permille::new(i32::from(self.content.tuning.confidence_tell));
         let keys:Vec<ItemKindId>=teaches.iter().flat_map(|recipe|self.content.recipes[recipe.index()].keys.iter().map(|(key,_)|*key)).collect();
         for key in keys {self.learn_key_source(id,key,Source::Book(item),confidence);}
-        if learned>0 {self.record(ChronicleName::BookRead,vec![id],self.players[id.index()].body.location,Some(item),None,learned);}
+        if learned>0 {self.record(Receipt::BookRead {reader:id,book:item,lessons_learned:learned},self.players[id.index()].body.location);}
         Ok(())
     }
     /// Whether more of a book may be written out by hand: only one of which any number
@@ -46,7 +47,7 @@ impl World {
         let book=content.books.iter().find(|book|book.from==a2_content::Origin::Find(location)&&self.items.iter().filter(|item|item.kind==book.item).count()<usize::from(book.copies.unwrap_or(1)))?;
         if self.players[id.index()].unique_items.len()>=16 {return None;}
         let item=self.create_item(book.item,id, crate::ledger::Source::Found);
-        self.record(ChronicleName::BookFound,vec![id],location,Some(item),None,0);
+        self.record(Receipt::BookFound {finder:id,book:item,recovered:0},location);
         Some(item)
     }
     /// What a shop charges for a book it sells that is not on its shelves with its other stock.
@@ -54,13 +55,13 @@ impl World {
         self.content.books_sold(vendor).find(|(book,_)|book.item==item).map(|(_,price)|price)
     }
     pub(crate) fn note_book_bought(&mut self,id:PlayerId,item:ItemId) {
-        if self.content.items[self.items[item.index()].kind.index()].kind==ItemKind::Book {self.record(ChronicleName::BookBought,vec![id],self.players[id.index()].body.location,Some(item),None,0);}
+        if self.content.items[self.items[item.index()].kind.index()].kind==ItemKind::Book {self.record(Receipt::BookBought {buyer:id,book:item},self.players[id.index()].body.location);}
     }
     /// A book that passed from one person to another for col.
     pub(crate) fn note_books_sold(&mut self,seller:PlayerId,buyer:PlayerId,give:&Bundle,commitment:CommitmentId,payment:i32) {
         let location=self.players[seller.index()].body.location;
         for good in &give.goods {
-            if let Good::Item {item}=good&&self.content.items[self.items[item.index()].kind.index()].kind==ItemKind::Book {self.record(ChronicleName::BookSold,vec![seller,buyer],location,Some(*item),Some(commitment),payment);}
+            if let Good::Item {item}=good&&self.content.items[self.items[item.index()].kind.index()].kind==ItemKind::Book {self.record(Receipt::BookSold {seller,buyer,book:*item,sale:commitment,price:payment},location);}
         }
     }
 
@@ -99,7 +100,7 @@ impl World {
         let confidence=Permille::new(i32::from(self.content.tuning.confidence_tell));
         for key in keys {self.learn_key_source(pupil,key,Source::Told(teacher),confidence);}
         self.terminal_obligation(id,2,OStatus::Met);
-        let event=self.record(ChronicleName::LessonGiven,vec![teacher,pupil],self.players[teacher.index()].body.location,None,Some(id),i32::from(recipe.0));
+        let event=self.record(Receipt::LessonGiven {teacher,pupil,lesson:id,recipe},self.players[teacher.index()].body.location);
         self.relation_effect(pupil,teacher,RelRuleName::TaughtMe,event,Some(id));
     }
 
@@ -131,7 +132,7 @@ impl World {
             if self.items[item.index()].owner!=ItemOwner::Player(lender)||self.players[borrower.index()].unique_items.len()>=16 {return;}
             self.transfer_item(item,ItemOwner::Player(borrower));
             self.terminal_obligation(id,0,OStatus::Met);
-            self.record(ChronicleName::BookLent,vec![lender,borrower],location,Some(item),Some(id),0);
+            self.record(Receipt::BookLent {lender,borrower,book:item,loan:id},location);
             return;
         }
         if commitment.obligations[0].status!=OStatus::Met||commitment.obligations[1].status!=OStatus::Pending {return;}
@@ -139,7 +140,7 @@ impl World {
         if !self.loan_read(borrower,item)&&self.time<commitment.window.end {return;}
         self.transfer_item(item,ItemOwner::Player(lender));
         self.terminal_obligation(id,1,OStatus::Met);
-        self.record(ChronicleName::BookReturned,vec![borrower,lender],location,Some(item),Some(id),0);
+        self.record(Receipt::BookReturned {borrower,lender,book:item,loan:id},location);
     }
 
     // ── Errands ─────────────────────────────────────────────────────────────
@@ -153,7 +154,7 @@ impl World {
         // Whoever asks for a key says where one is to be had.
         let asked:Vec<ItemKindId>=errand.needs.iter().map(|(kind,_)|*kind).collect();
         player.quests.push(quest);player.quests.sort();
-        self.record(ChronicleName::QuestTaken,vec![id],location,None,None,i32::from(quest.0));
+        self.record(Receipt::QuestTaken {quester:id,quest},location);
         for kind in asked {self.learn_key_source(id,kind,Source::Observed,Permille::ONE);}
         Ok(())
     }
@@ -172,7 +173,7 @@ impl World {
         player.quests.retain(|held|*held!=quest);player.completed_quests.push(quest);player.completed_quests.sort();
         player.wallet+=errand.reward_col;self.money_sources+=u64::from(errand.reward_col);self.ledger.money_source(crate::ledger::MoneySource::Quest,u64::from(errand.reward_col));self.note_group_earnings(id,errand.reward_col);
         let book=errand.reward_book.map(|book|self.hand_unique(id,book, crate::ledger::Source::Quest));
-        self.record(ChronicleName::QuestCompleted,vec![id],location,book,None,i32::from(quest.0));
+        self.record(Receipt::QuestCompleted {quester:id,reward:(book),quest},location);
         if let Some(key)=errand.reward_key {self.hand_key(id,key,location, crate::ledger::Source::Quest);}
         // Whoever has no room in the pantry for it goes without.
         if let Some(given)=errand.reward_ingredient {if self.add_graded(id,given,self.content.materials_rules.errand_grade,1, Some(crate::ledger::Source::Quest)).is_err() {self.ledger.item_source(given,crate::ledger::Source::Quest,1);self.ledger.item_loss(given,crate::ledger::Loss::Discarded,1);}}
@@ -206,12 +207,12 @@ impl World {
         let location=self.players[dead.index()].body.location;
         let content=self.content.clone();
         let fallen:Vec<ItemId>=self.items.iter().filter(|item|item.owner==ItemOwner::Location(location)&&item.owners.last()==Some(&dead)&&content.items[item.kind.index()].kind==ItemKind::Book).map(|item|item.id).collect();
-        for item in fallen {self.record(ChronicleName::BookLost,vec![dead],location,Some(item),None,0);}
+        for item in fallen {self.record(Receipt::BookLost {owner:dead,book:item},location);}
         let known=self.players[dead.index()].making.recipes.clone();
         if known.is_empty() {return;}
         let living=|recipe:&RecipeId|self.players.iter().any(|player|player.is_alive()&&player.making.recipes.binary_search(recipe).is_ok());
         let orphaned:Vec<ItemKindId>=content.books.iter().filter(|book|book.teaches.iter().any(|recipe|known.binary_search(recipe).is_ok())&&!book.teaches.iter().any(living)).map(|book|book.item).collect();
-        for book in orphaned {self.record(ChronicleName::LastReaderDied,vec![dead],location,None,None,i32::from(book.0));}
+        for book in orphaned {self.record(Receipt::LastReaderDied {reader:dead,book_kind:book},location);}
     }
     /// The recipes of the pack that nobody living knows. A craft's own trade, which no
     /// book teaches, is known to whoever has the craft and is never among them.
@@ -226,6 +227,7 @@ fn offered(errand:&a2_content::ErrandDef)->bool {!errand.needs.is_empty()&&Conte
 
 #[cfg(test)]
 mod tests {
+    use a2_content::runtime::ChronicleName;
     use super::*;
     use a2_base::Stock;
     use a2_content::runtime::FactName;

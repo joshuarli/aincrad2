@@ -78,10 +78,10 @@ impl World {
 
 #[cfg(test)]
 mod tests {
+    use crate::receipt::Receipt;
     use super::*;
     use a2_base::SimTime;
-    use a2_content::runtime::ChronicleName;
-    use a2_content::{CareerDef,FactKindDef,FactType};
+        use a2_content::{CareerDef,FactKindDef,FactType};
     use a2_base::Permille;
 
     const TOWN:LocationId=LocationId(0);const FIELD:LocationId=LocationId(1);
@@ -123,7 +123,7 @@ mod tests {
     fn a_death_is_known_by_seeing_it_or_reading_it_at_the_monument_and_only_of_someone_known() {
         let mut world=four();
         world.acquaint(ME,FRIEND);
-        let event=world.record(ChronicleName::Death,vec![FRIEND],FIELD,None,None,0);
+        let event=world.record(Receipt::Death {who:FRIEND,cause:DeathCause::Combatant(Combatant::Monster(MonsterId(0))),danger:None,believed_danger:None},FIELD);
         for gone in [FRIEND,STRANGER] {world.players[gone.index()].life=Life::Dead {at:SimTime::ZERO,event};world.players[gone.index()].body.hp=0;world.players[gone.index()].body.location=FIELD;}
         world.observe_facts(ME);
         assert!(!known(&world,ME,FRIEND).unwrap().dead,"a death out of sight is not known");

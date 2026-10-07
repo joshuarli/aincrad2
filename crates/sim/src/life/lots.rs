@@ -4,6 +4,7 @@
 //! kind and grade that came of one event, and each person keeps how many of it they hold.
 //! Nothing here is read by any rule or shown to anyone deciding: it is kept for the telling.
 
+use crate::receipt::Receipt;
 use a2_base::ids::*;
 use a2_content::runtime::ChronicleName;
 use a2_content::{IngredientNeed, ItemRarity, RecipeDef};
@@ -91,7 +92,7 @@ impl World {
     pub(crate) fn note_made(&mut self,maker:PlayerId,customer:Option<PlayerId>,location:LocationId,item:Option<ItemId>,commission:Option<CommitmentId>,recipe:RecipeId,figures:Figures)->Option<EventId> {
         self.content.runtime.chronicle(ChronicleName::Made)?;
         let mut actors=vec![maker];actors.extend(customer.filter(|customer|*customer!=maker));
-        Some(self.record(ChronicleName::Made,actors,location,item,commission,made_value(recipe,figures.reach,figures.main)))
+        Some(self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::Made {maker:receipt_actors.next().expect("receipt requires maker"),customer:receipt_actors.next(),piece:(item),order:(commission),recipe_reach_and_ingredient_grade:made_value(recipe,figures.reach,figures.main)};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location))
     }
     /// A count of something has just been made into its maker's pantry. Where it is worth
     /// following, its making is told and the count is followed from here on.
@@ -168,7 +169,7 @@ impl World {
         let location=self.players[to.index()].body.location;
         for &held in cut {
             self.hold_lot(to,held);
-            if self.content.runtime.chronicle(ChronicleName::LotPassed).is_some() {self.record(ChronicleName::LotPassed,vec![from,to],location,None,under,lot_value(held.lot,held.qty));}
+            if self.content.runtime.chronicle(ChronicleName::LotPassed).is_some() {self.record(Receipt::LotPassed {giver:from,recipient:to,transfer:(under),lot_and_quantity:lot_value(held.lot,held.qty)},location);}
         }
     }
     /// Someone ate, drank or used what `cut` took from the lots of whoever held it.
@@ -178,7 +179,11 @@ impl World {
     fn note_lots(&mut self,name:ChronicleName,id:PlayerId,cut:&[LotHeld]) {
         if self.content.runtime.chronicle(name).is_none() {return;}
         let location=self.players[id.index()].body.location;
-        for held in cut {self.record(name,vec![id],location,None,None,lot_value(held.lot,held.qty));}
+        for held in cut {
+            let lot_and_quantity=lot_value(held.lot,held.qty);
+            let receipt=match name {ChronicleName::LotUsed=>Receipt::LotUsed {user:id,lot_and_quantity},ChronicleName::LotSold=>Receipt::LotSold {seller:id,lot_and_quantity},_=>unreachable!("lot disposition is use or sale")};
+            self.record(receipt,location);
+        }
     }
     pub(crate) fn validate_lots(&self)->Result<(),String> {
         if self.lots.iter().any(|lot|lot.kind.index()>=self.content.items.len()||!(1..=5).contains(&lot.grade)||lot.count==0||lot.origin.index()>=self.chronicle.len()||lot.of.is_some_and(|of|of.index()>=self.lots.len())) {return Err("lots violated".into());}

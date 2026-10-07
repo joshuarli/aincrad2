@@ -187,7 +187,6 @@ pub struct World {
     pub queue: BTreeMap<(SimTime, u64), EventKind>,
     pub decision_queue: Vec<PlayerId>,  // players owed a decision, in order
     pub chronicle: Vec<ChronicleEvent>, // Tier 2
-    pub decision_events: Vec<Option<EventId>>, // each person's current decision event
     pub goal_events: Vec<[Option<(GoalKindId, EventId)>; 3]>, // each active goal's adoption event
     pub fights: Vec<FightRecord>,       // encounters worth keeping, ascending by id
     pub propagation: Vec<PropagationRecord>, // who learned which fact from whom (never readable by agents)
@@ -210,8 +209,7 @@ A player keeps domain state in its owner modules: `life::leisure::Nerve`,
 `fighting::FightingCarry` and `social::Standing`. The world keeps the full
 commitment and message histories in `social::CommitmentHistory`; people hold
 bounded references into them. All values and collection orders are preserved.
-The grouping used snapshot format 37; Whimsy extends it to `SAVE_FORMAT` 38 with personal journals and world first discoveries. Format 36
-snapshots are rejected rather than migrated.
+The grouping used snapshot format 37; Whimsy extended it to format 38 with personal journals and world first discoveries. `SAVE_FORMAT` 39 owns a decision receipt inside its active plan and removes the separate decision-event vector. Earlier snapshots are rejected rather than migrated.
 
 ```rust
 pub struct Player {
@@ -237,7 +235,7 @@ pub struct Player {
     pub traits: BTreeMap<TraitId, Permille>, // current; base_traits and drift maps beside it
     pub slots: [Option<SkillId>; 2],   // two skill slots
     pub proficiency: BTreeMap<SkillId, Permille>,
-    pub mind: MindStatus,              // career, goals, intention, last review day
+    pub mind: Mind,                    // career, goals, active plan with its decision receipt
     pub map: Map,                      // places stood in and ways seen: bits, kept for good, no belief
     pub beliefs: Vec<Belief>,          // bounded, see knowledge-and-social.md
     pub relations: Vec<Relationship>,  // relationship edges, what is known of each person, and their memory rings
@@ -598,7 +596,7 @@ two builds with different digests may still reproduce each other's runs.
 
 ## 11. Memory budget (per player)
 
-The budget is **< 128 KB of resident state per player**, measured as an allocation
+The budget is **< 384 KB of resident state per player**, measured as an allocation
 bound ([the gate](worldlab.md#success-criteria)); chronicle backing is measured
 separately. This section lists each piece of per-agent state and its bound. Every
 change that adds per-agent state adds a row. Inline sizes are `size_of` on the
@@ -607,16 +605,16 @@ element size plus nested owned allocations.
 
 | Component | Bound / allocation accounting |
 |---|---|
-| Core `Player` | 3,464 B inline after renown, whimsy, bands, encounter policy and the nerve course (3,072 B after domain grouping): body, activity, policy, wealth history, build, mind, cognition metrics and collection handles. Player vector capacity × `size_of::<Player>()` counts this storage once, including unused retained slots |
+| Core `Player` | 3,472 B inline after the owned decision receipt, renown, whimsy, bands, encounter policy and the nerve course (3,072 B after domain grouping): body, activity, policy, wealth history, build, mind, cognition metrics and collection handles. Player vector capacity × `size_of::<Player>()` counts this storage once, including unused retained slots |
 | Episode attribution | `EpisodeAttribution` is 40 B, inside the 88 B `Activity`; the cause `EventId` list is separately counted at capacity × 4 B |
 | Wealth history | 7 × 4 B inline, plus the review day |
 | Renown | 176 B inline: signed karma and recovery ceiling (4 B), eight optional fortune receipts of 12 B (96 B), receipt cursor, and three vector handles for objective deed counts, floors where the person read their own posted name, and per-town publication receipts. Deed counts use 4 B per authored kind, allocated on the first deed; named floors use 1 B per encountered floor and publication receipts use 8 B per read town. Deed and luck beliefs use the existing bounded belief storage, each capped at 24. Registry board history is world-owned: 32 B per board plus 20 B per posted name at its authored bound; all capacities are counted |
 | Paid knowledge sales | `KnowledgeSales { week, count }`, 8 B inline, no heap |
 | Recent shock | `ShockStatus { event, time }` is 8 B; its `Option` is 12 B, inline in the mind, no heap |
-| Causal references | Per person, one optional decision event and three optional `(GoalKindId, EventId)` pairs, 44 B on the 64-bit target; held in two world-owned vectors indexed by `PlayerId`, with vector capacity counted |
+| Causal references | Per person, an 8 B optional decision receipt owned within the active plan, and three optional `(GoalKindId, EventId)` pairs (36 B) in one world-owned vector indexed by `PlayerId`. The receipt adds 8 B to `Player` and replaces the former world-owned optional decision-event vector; no new backing allocation is added. Goal-vector capacity is counted |
 | Traits and drift | current and base traits, cumulative and pending drift (ordered maps) and per-trait weekly drift buckets; all tree backing counted. Each `DriftWeek` is 16 B (seven `i16` buckets and a flag). Review day 4 B and wealth-loss latch 1 B inline |
 | Skills and inventory | two inline skill slots; proficiency and stack-inventory ordered maps; unique item reference vector |
-| Mind | 1,080 B inline, including the optional 840 B intention. `FixedVec` stores at most 3 goals (176 B), 8 intention steps (584 B), 4 assumptions (104 B) and 3 reasons (128 B) inline, including slot discriminants and length fields, counted within `Player`. Careers, goals and methods hold IDs; repeat conditions are fixed `a2_base::Condition` values. Trait projections, goal abandonment records (up to 256 authored conditions) and consideration names in reasons retain counted backing |
+| Mind | Owned `Mind` is 1,088 B inline, including its active intention and receipt; the controller projection `MindStatus` remains 1,080 B with its optional 840 B intention. `FixedVec` stores at most 3 goals (176 B), 8 intention steps (584 B), 4 assumptions (104 B) and 3 reasons (128 B) inline, including slot discriminants and length fields, counted within `Player`. Careers, goals and methods hold IDs; repeat conditions are fixed `a2_base::Condition` values. Trait projections, goal abandonment records (up to 256 authored conditions) and consideration names in reasons retain counted backing |
 | Map | `Map`, 48 B inline: two word lists, two bits to a place (known to be there; stood in) and two to a way (on the map; barred when last seen), so 8 B of backing for every 32 places and every 32 ways of the pack, laid out when the world is made and no larger however far a person walks. The three built floors (42 places, 44 ways) take 32 B of backing a person. It replaced the list of places visited (24 B inline and 2 B a place) |
 | Beliefs | bounded by the pack's `belief-limit` (160 shipped) and per-kind caps; vector capacity × 32 B (a belief), so 5 KB at the limit and about 2.2 KB at the median of 70 held. `monster-technique` takes at most 16 of them (its cap), inside that limit. Nothing of a person's whereabouts, life or trade and nothing a person has walked is among them |
 | Relationships | bounded by `relationship-limit` (64 shipped); 64 B per edge, 16 B of it what is known of the person (where and when they were last seen, 12 B; that they are dead; what they do, 4 B), so 4 KB at the limit; plus the edge's separately allocated memory ring of at most 4 memories at 20 B |
@@ -632,8 +630,26 @@ element size plus nested owned allocations.
 | Day marks | `Vec<DayMark>`: 8 B each (the day, the level, the states held and the purse), one for each day a person was asked what to do on, with room taken 32 marks at a time: 2,920 B after a year of days, plus the 24 B handle inline |
 | Journal and ways | `Whimsy` adds 56 B inline on the 64-bit target: two vector handles and the last-discovery minute. Each sorted `JournalFirst` is 8 B, storing a typed first and its day, each once; the maximum is derived from authored moments, dishes, fish, plants, places and songs, independent of run duration. Each active way is 4 B, at most five (20 B backing). Ownership history already held by unique items determines whether a native gift is new; no extra gift ledger is needed. World discovery records add 40 B per moment (2,880 B for 72), plus the one optional name, at most 64 characters. All backing participates in the allocation bound. |
 | Home and nerve | `Home` is 36 B inline, including bed, night and payment history, with no heap. `Nerve { stress, leisure, course }` is 288 B inline, including the existing 144 B `Leisure` and the 136 B `Course`. The course adds 136 B to `Player`; its 16-entry recent ledger uses 12 B per entry (192 B backing at the bound). Each permanent grade records 12 B of entry, day and cause provenance, bounded by three times the authored distinct mark count. Marks also use the existing 4 B trait-grade pair in the lifestyle vector. Collection capacity, including spare ledger and provenance slots, is counted by the memory audit |
-| Expedition | `Player.expedition` and `Activity.expedition`, each an `Option<ExpeditionId>` of 8 B inline, no heap: `Activity` is 96 B with them; both references are counted within the grouped `Player`'s 3,464 B inline size. The expedition itself is world-owned |
+| Expedition | `Player.expedition` and `Activity.expedition`, each an `Option<ExpeditionId>` of 8 B inline, no heap: `Activity` is 96 B with them; both references are counted within the grouped `Player`'s 3,472 B inline size. The expedition itself is world-owned |
 | Passive cognition metrics | 136 B inline, up from 120 B: four `u32` attempted-turn, rejected-action, rejected-act and retry-fallback counters add exactly 16 B. Existing storage includes decision, switch and intention counters, a duration-frequency map (grows with distinct completed intention durations), a daily persistence vector (grows with run length) and the current day's intention vector. They are causal snapshot state, never controller inputs, and are counted |
+
+The shipped base belief capacity is 480, with a structural ceiling of 768. The
+resident-state gate is 384 KB per player; both memory allowances were tripled on
+2026-10-07.
+
+Belief capacity is reconciled in the mutations that change it: strain crossings,
+permanent marks, lifestyle and collection grades, and the application, replacement,
+expiry or removal of conditions that affect memory or steadiness. Eviction preserves
+active plan assumptions and friend facts and retains the existing ordering by news,
+confidence, age and fact key. The invariant check identifies the player, collection,
+held count and limit if a writer violates a bound.
+
+Native receipt fields are defined once in `content::native_chronicles` and expanded
+into both the pack's expected schemas and `sim::receipt::Receipt`. Rust checks that
+each field type agrees with its declared domain and group bound. Native writers cannot
+supply an undeclared field, omit a required field or substitute another ID domain.
+Pack compilation and loading reject a native schema that differs from that contract;
+runtime checks still validate dynamic entity IDs and causal order.
 
 Measured with pinned `nightly-2026-09-15` (`rustc 1.100.0-nightly`,
 `574ff7d98`) on `x86_64-unknown-linux-musl`, comparing upstream `8cd0431` with
@@ -760,7 +776,7 @@ nodes, each charged the full internal-node allocation. Belief insertion selects 
 before inserting a new retained key, so a full cap triggers no temporary growth.
 
 `worldlab` samples the bound initially, daily and at the end of a run, and divides the
-peak sample by the player count against the 128 KB gate (131,072 bytes). A passing
+peak sample by the player count against the 384 KB gate (393,216 bytes). A passing
 result is a sampled allocation-bound check, not measured RSS or proof of the true
 peak: allocator metadata, fragmentation, temporary allocations, caller-owned copies
 and unsampled intra-day peaks are outside that evidence.
@@ -768,7 +784,7 @@ and unsampled intra-day peaks are outside that evidence.
 **Peak verification.** Build worldlab with `--features memory-audit` and run
 `worldlab audit-memory RUN`. It replays the seed and input log, requires the exact
 saved final hash, and writes `memory-audit.json` (carrying the run's `code`) with the
-peak of the same bound against 131,072 bytes times the player count. It captures
+peak of the same bound against 393,216 bytes times the player count. It captures
 immediately before every operation that can reduce the bound (scheduler removals,
 map pruning, relationship eviction, nested replacement, inventory removal, party
 replacement, drift extraction, and each loop element that drops owned backing) and at

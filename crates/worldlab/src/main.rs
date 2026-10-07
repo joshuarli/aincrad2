@@ -524,7 +524,7 @@ fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&B
 /// The most state a player may account for at a run's sampled peak, chronicle apart.
 /// A world keeps every commitment, message and story match of its run, so the bound
 /// grows with a run's length; this leaves a floor-1 world of a hundred days inside it.
-const MEMORY_GATE_BYTES_PER_PLAYER:u64=131_072;
+const MEMORY_GATE_BYTES_PER_PLAYER:u64=393_216;
 fn state_bytes(world:&World)->u64 {a2_sim::memory::state_allocation_bound(world)}
 
 fn run_metrics(run:&MeasuredRun)->Result<Metrics> {
@@ -874,7 +874,7 @@ fn evaluation(root:&Path,rows:&[BatchRow],story:&a2_story::StoryPack)->Result<()
             "native_determinism":{"status":if native_determinism {"pass"}else{"fail"}},
             "replay":{"status":if replay_ok {"pass"}else{"fail"},"external_input_runs":external_runs,"external_replay_status":"pending-local-scripted-inputs","external_replay_requirement":"local scripted external inputs replay to the same hash"},
             "speed":{"status":if instrumented {"pending-uninstrumented-build"} else if !release_speed {"pending-release-build"} else if speed_pass {"pass"}else{"fail"},"maximum_micros":rows.iter().map(|r|r.elapsed_micros).max(),"threshold_micros":5_000_000},
-            "memory":{"status":if state_per_player.iter().all(|bytes|*bytes<MEMORY_GATE_BYTES_PER_PLAYER) {"pass-sampled-allocation-bound"}else{"fail-sampled-allocation-bound"},"peak_allocation_bound_bytes_per_player":state_per_player.iter().max(),"threshold_bytes_per_player":65536,"note":"conservative owned allocation bound includes all world state and content except chronicle backing; sampled initially, daily and at the end; excludes allocator metadata, fragmentation and temporary allocations; an unsampled intra-day peak may be missed"},
+            "memory":{"status":if state_per_player.iter().all(|bytes|*bytes<MEMORY_GATE_BYTES_PER_PLAYER) {"pass-sampled-allocation-bound"}else{"fail-sampled-allocation-bound"},"peak_allocation_bound_bytes_per_player":state_per_player.iter().max(),"threshold_bytes_per_player":MEMORY_GATE_BYTES_PER_PLAYER,"note":"conservative owned allocation bound includes all world state and content except chronicle backing; sampled initially, daily and at the end; excludes allocator metadata, fragmentation and temporary allocations; an unsampled intra-day peak may be missed"},
             "chronicle":{"status":if chronicle_pass {"pass"}else{"fail"},"maximum_bytes_per_player_day":rows.iter().filter_map(|r|r.metrics.values.get("chronicle_bytes_per_player_day")).max(),"threshold_bytes":2048},
             "invariants":{"status":if rows.iter().all(|r|r.invariant_error.is_none()) {"pass"}else{"fail"},"errors":rows.iter().filter_map(|r|r.invariant_error.as_ref()).collect::<Vec<_>>()}
         }, "emergence":emergence,

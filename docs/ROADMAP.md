@@ -62,6 +62,12 @@ where a run takes seconds.
 4. **Wave three**: Guilds G4 and G5 (politics; between guilds), Renown R4 (prestige,
    red guilds), Whimsy W2 and W3.
 
+Native boundary hardening completed on 2026-10-07: active plans own their
+receipts, capacity reductions reconcile memory for living players and casualties,
+and typed native receipts are checked against authored schemas before execution.
+Belief and resident-state allowances were tripled. The 200-player, two-floor run
+completed all 180 days; wave two remains set aside.
+
 A coupling whose provider is late is left out and added when it lands; no milestone
 blocks on another campaign.
 

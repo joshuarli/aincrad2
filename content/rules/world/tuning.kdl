@@ -51,7 +51,7 @@ tuning {
     // Knowledge and personality: trait points, confidence in permille and bounded record counts.
     trait-drift-limit 200
     confidence-tell 700
-    belief-limit 160
+    belief-limit 480
     relationship-limit 64
     // Zero disables automatic knowledge exchange and unsolicited fact-sharing offers.
     gossip-facts 0

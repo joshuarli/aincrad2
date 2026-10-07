@@ -54,7 +54,7 @@ pub fn record_review(metrics: &mut CognitionMetrics, before: &Observation, after
 }
 
 /// Rest is sleep; waiting, recovery travel and social episodes remain waking time.
-pub fn record_episode(metrics: &mut CognitionMetrics, activity: &Activity, end: SimTime, mind: &MindStatus, content: &Content) {
+pub fn record_episode(metrics: &mut CognitionMetrics, activity: &Activity, end: SimTime, mind: &crate::mind::Mind, content: &Content) {
     if matches!(activity.action, Action::Rest { .. }) { return; }
     let aligned = mind.intention.as_ref().and_then(|intention| mind.goals.get(usize::from(intention.goal)))
         .zip(mind.career.as_ref()).is_some_and(|(goal, career)| content.careers[career.index()].goals.iter().any(|(kind, _)| *kind == goal.kind));

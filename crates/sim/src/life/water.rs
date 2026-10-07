@@ -1,12 +1,13 @@
 //! The water: the waters of the world and what is fished from them, how a line is
 //! worked hour by hour, and what an angler keeps of the time spent.
 
+use crate::receipt::Receipt;
 use std::sync::Arc;
 use a2_base::ids::*;
 use a2_base::{Permille, SimTime};
 use a2_base::fixed::mul_div;
 use a2_content::{CatchDef, Content, ItemRarity, Origin, PastimeNeed, ToolDef, ToolKind};
-use a2_content::runtime::{ChronicleName, FactName, SkillName, VerbName};
+use a2_content::runtime::{FactName, SkillName, VerbName};
 use a2_content::stats::Stat;
 use a2_protocol::{Failure, WaterHere};
 use serde::{Deserialize, Serialize};
@@ -87,7 +88,7 @@ impl World {
             let chance=i32::from(content.angling.find_base)+i32::from(self.reach(id,SkillName::Searching).max(self.reach(id,SkillName::Fishing)));
             if !self.chance(DrawKind::HiddenWater,id,u64::from(id.0)<<32|u64::from(episode.0),SEARCH_DRAW|u64::from(water.id.0),Odds::roll(Permille::new(chance))).happened() {continue;}
             self.learn(id,Belief {key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
-            self.record(ChronicleName::HiddenWaterFound,vec![id],location,None,None,i32::from(water.id.0));
+            self.record(Receipt::HiddenWaterFound {finder:id,water:water.id},location);
         }
     }
     /// Checks that `id` can begin fishing now and says how many minutes it takes.
@@ -172,7 +173,7 @@ impl World {
             for _ in 0..rules.contest_rounds {held&=rng.roll(self,DrawKind::FishContest,id,hold);}
             if !held {
                 let tally=&mut self.waters[water.index()].tally;tally.lost=tally.lost.checked_add(1).expect("losses fit");
-                self.record(ChronicleName::NamedFishLost,vec![id],location,None,None,i32::from(line.fish.0));
+                self.record(Receipt::NamedFishLost {angler:id,fish:line.fish},location);
                 return;
             }
         }
@@ -194,7 +195,7 @@ impl World {
         }
         if named {
             let tally=&mut self.waters[water.index()].tally;tally.landed=tally.landed.checked_add(1).expect("landings fit");
-            let landed=self.record(ChronicleName::NamedFishLanded,vec![id],location,None,None,i32::from(line.fish.0));
+            let landed=self.record(Receipt::NamedFishLanded {angler:id,fish:line.fish},location);
             if kept {self.follow_catch(id,line.fish,grade,landed);}
             // What the great fish of a water leaves with whoever lands it.
             for key in content.keys.iter().filter(|key|key.from==Origin::Fish(water)) {
@@ -224,8 +225,8 @@ impl World {
         };
         // The great fish of a water is told by its landing, which says all of this.
         if named {return;}
-        let told=if grade==5&&best_before<5&&(rare||!had_trophy) {Some(self.record(ChronicleName::TrophyCatch,vec![id],location,None,None,i32::from(fish.0)))}
-        else if first&&rare {Some(self.record(ChronicleName::RareCatch,vec![id],location,None,None,i32::from(fish.0)))} else {None};
+        let told=if grade==5&&best_before<5&&(rare||!had_trophy) {Some(self.record(Receipt::TrophyCatch {angler:id,fish},location))}
+        else if first&&rare {Some(self.record(Receipt::RareCatch {angler:id,fish},location))} else {None};
         // A catch that is told is followed to whoever eats it, cooks it or sells it.
         if let Some(catch)=told {self.follow_catch(id,fish,grade,catch);}
     }
@@ -269,7 +270,7 @@ impl World {
     pub(crate) fn note_fact_sold(&mut self,seller:PlayerId,buyer:PlayerId,fact:&a2_protocol::FactRef,commitment:CommitmentId,payment:i32) {
         if self.content.runtime.fact(FactName::HiddenWater)!=Some(fact.kind) {return;}
         let location=self.players[seller.index()].body.location;
-        self.record_with_slots(ChronicleName::WaterSecretSold,vec![seller,buyer],location,None,Some(commitment),Some(fact.into()),payment,None);
+        self.record(Receipt::WaterSecretSold {seller,buyer,sale:commitment,what:fact.into(),price:payment},location);
     }
     pub(crate) fn validate_water(&self)->Result<(),String> {
         if self.waters.len()!=self.content.waters.len() {return Err("water state violated".into());}

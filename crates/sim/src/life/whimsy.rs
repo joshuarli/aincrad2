@@ -1,4 +1,5 @@
 //! Discovery happens when an ordinary episode finishes. Projections only read its record.
+use crate::receipt::Receipt;
 use a2_base::{SimTime, Permille, ids::*};
 use a2_content::{Content, MomentDef, MomentOccasion, DrawKind, ItemKind, Way};
 use a2_content::runtime::{ChronicleName, FactName};
@@ -47,7 +48,7 @@ impl World {
                     &&self.players[with.index()].whimsy.last_moment.is_none_or(|at|self.time.0-at.0>=u32::from(self.content.whimsy.cooldown_minutes))
                     &&!self.players[with.index()].whimsy.has(First::Moment(def.id)) {
                     self.find_moment(with,&def);
-                    let event=self.record(ChronicleName::MomentShared,vec![id,with],def.location,None,None,i32::from(def.id.0));
+                    let event=self.record(Receipt::MomentShared {finder:id,companion:with,moment:def.id},def.location);
                     self.warm_pair(id,with,a2_content::runtime::RelRuleName::MomentShared,event);
                 }}
             }
@@ -75,7 +76,8 @@ impl World {
         let kind=self.content.runtime.chronicle(name).expect("a moment has a chronicle kind");
         let relief=self.content.chronicle_kinds[kind.index()].consequences.iter().filter_map(|effect|match effect {a2_content::ChronicleConsequence::Ease {role:0,amount,..}=>Some(*amount),_=>None}).try_fold(0u16,|total,amount|total.checked_add(amount)).expect("moment relief fits");
         let eased=self.players[id.index()].nerve.stress.min(relief);
-        self.record_with_slots(name,vec![id],def.location,item,None,None,i32::from(def.id.0),Some(i32::from(eased)));
+        let receipt=if first {Receipt::MomentFound {finder:id,eased:i32::from(eased),moment:def.id,keepsake:item}} else {Receipt::MomentEcho {finder:id,eased:i32::from(eased),moment:def.id}};
+        self.record(receipt,def.location);
         self.note_first(id,First::Moment(def.id));
         if item.is_some() {self.note_first(id,First::Keepsake(def.id));}
         if first&&def.song {self.note_first(id,First::Song(def.id));}
@@ -116,7 +118,9 @@ impl World {
             let ways=&mut self.players[id.index()].whimsy.ways;
             ways.retain(|(kind,_)|*kind!=def.trait_kind);
             if level>0 {ways.push((def.trait_kind,level));ways.sort_by_key(|(kind,_)|*kind);}
-            self.record_with_slots(if level>previous {ChronicleName::WayEarned}else{ChronicleName::WayLost},vec![id],self.players[id.index()].body.location,None,None,None,i32::from(def.trait_kind.0),Some(i32::from(level)));
+            self.trim_beliefs(id);
+            let receipt=if level>previous {Receipt::WayEarned {who:id,way:def.trait_kind,level:i32::from(level)}} else {Receipt::WayLost {who:id,way:def.trait_kind,level:i32::from(level)}};
+            self.record(receipt,self.players[id.index()].body.location);
         }
     }
     fn warm_pair(&mut self,id:PlayerId,to:PlayerId,rule:a2_content::runtime::RelRuleName,event:EventId) {
@@ -129,7 +133,7 @@ impl World {
         if state.first_finder!=Some(id)||state.name.is_some() {return Err(Failure::NotAllowedHere);}
         if name.trim()!=name||name.is_empty()||name.chars().count()>64||name.chars().any(char::is_control) {return Err(Failure::InvalidParams);}
         state.name=Some(name.into());
-        self.record(ChronicleName::MomentNamed,vec![id],self.players[id.index()].body.location,None,None,i32::from(moment.0));Ok(())
+        self.record(Receipt::MomentNamed {finder:id,moment},self.players[id.index()].body.location);Ok(())
     }
     pub(crate) fn keepsake_moment(&self,item:ItemId)->Option<MomentId> {
         let item=self.items.get(item.index())?;
@@ -149,7 +153,7 @@ impl World {
         self.transfer_item(item,ItemOwner::Player(to));
         for belief in lore {self.tell_fact(id,to,belief);}
         let fresh=self.note_first(to,First::Keepsake(moment));
-        let event=self.record(ChronicleName::KeepsakeGiven,vec![id,to],location,Some(item),None,i32::from(moment.0));
+        let event=self.record(Receipt::KeepsakeGiven {giver:id,recipient:to,keepsake:item,moment},location);
         if fresh {self.warm_pair(id,to,a2_content::runtime::RelRuleName::KeepsakeGiven,event);}Ok(())
     }
     pub(crate) fn observe_whimsy(&self,player:&Player)->WhimsyStatus {
@@ -318,7 +322,7 @@ mod tests {
             let condition=world.content.moments[index].condition;
             assert_eq!(world.players[0].conditions.iter().filter(|held|world.content.moments.iter().any(|def|held.kind==def.condition)).count(),1);
             assert_eq!(world.players[0].conditions.iter().find(|held|held.kind==condition).unwrap().grade,4);
-            let view=world.observe_view_minding(me,world.players[me.index()].mind.clone());let owned=world.observe(me);let external=a2_model::view::AgentView::from_observation(&owned);
+            let view=world.observe_view_minding(me,world.players[me.index()].mind.status());let owned=world.observe(me);let external=a2_model::view::AgentView::from_observation(&owned);
             for stat in [Stat::XpGain,Stat::RestRate,Stat::StressFade,Stat::WarmthGain,Stat::Persuasion,Stat::Notice] {assert_eq!(view.stat(&world.content,stat,1000),world.stat(me,stat,1000));assert_eq!(external.stat(&world.content,stat,1000),world.stat(me,stat,1000));}
         }
         assert!(world.stat(me,Stat::Persuasion,0)>0);
@@ -348,6 +352,19 @@ mod tests {
         world.complete_whimsy(&members,&Action::Travel {to:place},EpisodeId(0));
         assert_eq!(count(&world,ChronicleName::MomentShared),1);assert_eq!(count(&world,ChronicleName::MomentFound),2);
         for (id,to) in [(members[0],members[1]),(members[1],members[0])] {assert!(world.players[id.index()].whimsy.has(First::Moment(MomentId(0))));assert!(world.players[id.index()].relations.iter().any(|tie|tie.to==to&&tie.affinity.get()>0));}
+    }
+    #[test]
+    fn a_fading_collection_keeps_beliefs_within_the_reduced_memory_limit() {
+        let mut world=world();let me=PlayerId(0);
+        Arc::make_mut(&mut world.content).tuning.belief_limit=64;
+        for index in 0..3 {discover(&mut world,me,index);}
+        let collector=world.content.ways_of_life.iter().find(|def|def.way==Way::Collector).unwrap().clone();
+        assert!(world.players[0].whimsy.ways.iter().any(|(kind,_)|*kind==collector.trait_kind));
+        let limit=world.belief_limit(me);let kind=world.content.runtime.fact(FactName::MomentPlace).unwrap();
+        world.players[0].beliefs=(0..limit).map(|raw|Belief {key:FactKey {kind,a:u32::try_from(raw).unwrap(),b:0},value:0,confidence:Permille::new(500),source:Source::Observed,hops:0,learned:world.time,contested:false}).collect();
+        world.time=SimTime(u32::from(collector.fade_days)*1440);world.reckon_ways(me);
+        assert!(world.belief_limit(me)<limit);
+        assert_eq!(world.players[0].beliefs.len(),world.belief_limit(me));
     }
     #[test]
     fn journal_breadth_earns_ways_repetition_does_not_and_inactivity_fades() {

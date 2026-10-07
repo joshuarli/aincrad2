@@ -1,6 +1,7 @@
 //! Objective judgment stays here; fame is truth about subjective, local hearsay.
+use crate::receipt::Receipt;
 use a2_base::{ids::*,Permille};
-use a2_content::{runtime::{FactName,ChronicleName},DrawKind,LocationKind};
+use a2_content::{runtime::{FactName},DrawKind,LocationKind};
 use a2_protocol::{BeliefStatus,BeliefSource};
 use serde::{Serialize,Deserialize};
 use crate::{World,state::{Belief,FactKey,Source},chance::DrawOdds};
@@ -131,7 +132,7 @@ impl World {
             if fortune.col>0 {let col=u32::from(fortune.col);self.players[person.index()].wallet=self.players[person.index()].wallet.checked_add(col).expect("wallet fits");self.money_sources+=u64::from(col);self.ledger.money_source(crate::ledger::MoneySource::Fortune,u64::from(col));}
             if fortune.strain>0 {let cause=self.content.stress_cause(a2_content::stats::StressCauseName::Alone).expect("a harmful fortune has a stress cause");self.strain_by(person,cause,i64::from(fortune.strain));}
             let location=self.players[person.index()].body.location;
-            let event=self.record_with_slots(ChronicleName::Fortune,vec![person],location,None,None,None,i32::from(fortune.id.0),Some(lean));
+            let event=self.record(Receipt::Fortune {who:person,turn:fortune.id,lean},location);
             self.witness_luck(event,person,fortune.luck);
         }
     }
@@ -149,7 +150,7 @@ mod tests {
     #[test]
     fn witnessed_deeds_travel_with_confidence_and_fame_counts_living_holders() {
         let mut world=world();let place=world.players[0].body.location;world.players[2].body.location=world.content.locations.iter().find(|location|location.id!=place).unwrap().id;
-        let event=world.record(ChronicleName::Discovery,vec![PlayerId(0)],place,None,None,0);
+        let event=world.record(Receipt::Discovery {explorer:PlayerId(0)},place);
         let kind=world.content.runtime.fact(FactName::Deed).unwrap();
         assert_eq!(world.players[0].renown.karma,5);
         assert!(world.players[2].beliefs.iter().all(|belief|belief.key.kind!=kind));
@@ -162,9 +163,9 @@ mod tests {
     #[test]
     fn registry_is_local_and_stays_posted_until_its_next_publication() {
         let mut world=world();let place=world.players[0].body.location;
-        world.record(ChronicleName::Discovery,vec![PlayerId(0)],place,None,None,0);world.post_registries();
+        world.record(Receipt::Discovery {explorer:PlayerId(0)},place);world.post_registries();
         let posted=world.posted_registry(place).unwrap().clone();let before=world.fame(PlayerId(0));
-        world.record(ChronicleName::Discovery,vec![PlayerId(0)],place,None,None,0);
+        world.record(Receipt::Discovery {explorer:PlayerId(0)},place);
         assert!(world.fame(PlayerId(0))>before);assert_eq!(world.posted_registry(place),Some(&posted));
         world.read_registry(PlayerId(1));assert!(world.observe(PlayerId(1)).me.registry.is_some());
         let remote=world.content.floors.iter().find(|floor|!floor.locations.contains(&place)).and_then(|floor|floor.locations.iter().copied().find(|id|world.content.locations[id.index()].kind==LocationKind::Town)).unwrap();
@@ -173,7 +174,7 @@ mod tests {
     #[test]
     fn clearing_a_boss_credits_the_named_leader_and_keeps_the_other_participants() {
         let mut world=world();let location=world.players[0].body.location;
-        let event=world.record(ChronicleName::BossCleared,vec![PlayerId(1),PlayerId(0)],location,None,None,0);
+        let event=world.record(Receipt::BossCleared {leader:PlayerId(1),raiders:vec![PlayerId(0)].into_iter().collect(),boss:BossId(0)},location);
         let kind=world.content.runtime.fact(FactName::Deed).unwrap();
         let deed=world.content.deeds.iter().find(|deed|deed.name=="led-boss-clear").unwrap().id;
         assert_eq!(world.chronicle[event.index()].actors,[PlayerId(1),PlayerId(0)]);
@@ -185,15 +186,15 @@ mod tests {
         let mut world=world();let location=world.players[0].body.location;
         let deed=world.content.deeds.iter().find(|deed|deed.unit==a2_content::DeedUnit::Value).unwrap().id;
         let kind=world.content.runtime.fact(FactName::Deed).unwrap();
-        world.record(ChronicleName::Treated,vec![PlayerId(0),PlayerId(1)],location,None,None,99);
+        world.record(Receipt::Treated {medic:PlayerId(0),patient:Some(PlayerId(1)),wounds_treated:99},location);
         assert!(world.players[1].beliefs.iter().all(|belief|belief.key.kind!=kind||belief.key.b!=u32::from(deed.0)));
-        world.record(ChronicleName::Treated,vec![PlayerId(0),PlayerId(1)],location,None,None,1);
+        world.record(Receipt::Treated {medic:PlayerId(0),patient:Some(PlayerId(1)),wounds_treated:1},location);
         assert!(world.players[1].beliefs.iter().any(|belief|belief.key.kind==kind&&belief.key.b==u32::from(deed.0)&&belief.value==1));
     }
     #[test]
     fn reading_one_registry_publication_twice_does_not_reinforce_its_claims() {
         let mut world=world();let location=world.players[0].body.location;
-        world.record(ChronicleName::Discovery,vec![PlayerId(0)],location,None,None,0);world.post_registries();
+        world.record(Receipt::Discovery {explorer:PlayerId(0)},location);world.post_registries();
         let kind=world.content.runtime.fact(FactName::Deed).unwrap();world.players[2].beliefs.retain(|belief|belief.key.kind!=kind);
         world.read_registry(PlayerId(2));let first=world.players[2].beliefs.clone();
         world.read_registry(PlayerId(2));assert_eq!(first,world.players[2].beliefs);

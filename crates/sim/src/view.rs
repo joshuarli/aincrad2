@@ -4,6 +4,7 @@ pub use a2_model::view::*;
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::receipt::Receipt;
     use crate::{World,Life};
     use a2_content::{FactKindDef,FactType,MemoryKindDef};
     use a2_base::ids::*;
@@ -20,8 +21,8 @@ mod tests {
         content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"wealth-loss".into(),significance:1,template:crate::tests::shipped_template("wealth-loss"),magnitude_curve:None,schema:crate::tests::shipped_schema("wealth-loss"),consequences:crate::tests::shipped_consequences("wealth-loss")});
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),42);
         let private=world.create_item(ItemKindId(0),PlayerId(1), crate::ledger::Source::Birth);world.items[private.index()].kills=772244;
-        let event=world.record(a2_content::runtime::ChronicleName::Conversation,vec![PlayerId(0),PlayerId(1)],LocationId(0),None,None,0);
-        world.record(a2_content::runtime::ChronicleName::WealthLoss,vec![PlayerId(1)],LocationId(0),None,None,991122333);
+        let event=world.record(Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},LocationId(0));
+        world.record(Receipt::WealthLoss {who:PlayerId(1),loss:991122333},LocationId(0));
         let player=&mut world.players[0];
         player.beliefs.push(Belief {key:crate::FactKey {kind:FactKindId(0),a:1,b:0},value:3,confidence:Permille::ONE,source:Source::Told(PlayerId(1)),hops:1,learned:SimTime(12),contested:true});
         player.relations.push(Relationship {to:PlayerId(1),familiarity:Permille::new(300),trust:Signed::new(-80),affinity:Signed::new(40),respect:Permille::new(200),friend:true,last_contact:400,memories:vec![crate::Memory {kind:MemoryKindId(0),event,day:0,magnitude:80,commitment:None}],seen:Some(Sighting {at:LocationId(1),time:SimTime(12)}),dead:true,occupation:Some(CareerId(0))});
@@ -31,7 +32,7 @@ mod tests {
         for life in [Life::Alive,Life::Dead {at:SimTime(15),event}] {
             world.players[0].life=life;
             let owned=world.observe_state(PlayerId(0));
-            let borrowed=world.observe_view_minding(PlayerId(0),world.players[0].mind.clone());
+            let borrowed=world.observe_view_minding(PlayerId(0),world.players[0].mind.status());
             assert_eq!(borrowed.me.inventory.iter().collect::<Vec<_>>(),owned.me.inventory);
             assert_eq!(borrowed.me.skills.iter().collect::<Vec<_>>(),owned.me.skills);
             assert_eq!(owned.me.conditions,[ConditionStatus {kind:ConditionId(3),grade:4,until:SimTime(600)},ConditionStatus {kind:ConditionId(1),grade:1,until:SimTime(90)}],"as held, in the order held");
@@ -69,7 +70,7 @@ mod tests {
             }
             for player in &world.players {
                 let mut owned=world.observe(player.id);
-                let mut borrowed=world.observe_view_minding(player.id,player.mind.clone());
+                let mut borrowed=world.observe_view_minding(player.id,player.mind.status());
                 if borrowed.me.alive&&borrowed.run_end.is_none() { borrowed.set_opportunities(world.offer_opportunities_view(&borrowed)); }
                 assert_eq!(borrowed.clone().into_observation(),owned);
                 // A finished world still exposes every player's subjective history,

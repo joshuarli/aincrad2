@@ -1,0 +1,1042 @@
+//! Native receipt contracts shared by pack validation and the simulation recorder.
+
+#[macro_export]
+macro_rules! native_chronicles {
+    ($callback:ident) => {
+        $callback! {
+            EncounterDisagreed("encounter-disagreed", true, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                leader: PlayerId => actor("leader", Person, false, 0),
+                monster: MonsterId => value("monster", Monster, false, 0),
+                declined: i32 => second("declined", Number, false, 0),
+            }
+            MomentFound("moment-found", true, None) {
+                finder: PlayerId => actor("finder", Person, false, 0),
+                eased: i32 => second("eased", Number, false, 0),
+                moment: MomentId => value("moment", Moment, false, 0),
+                keepsake: Option<ItemId> => item_optional("keepsake", Item, true, 0),
+            }
+            MomentEcho("moment-echo", true, None) {
+                finder: PlayerId => actor("finder", Person, false, 0),
+                eased: i32 => second("eased", Number, false, 0),
+                moment: MomentId => value("moment", Moment, false, 0),
+            }
+            MomentShared("moment-shared", true, None) {
+                finder: PlayerId => actor("finder", Person, false, 0),
+                companion: PlayerId => actor("companion", Person, false, 0),
+                moment: MomentId => value("moment", Moment, false, 0),
+            }
+            MomentNamed("moment-named", true, None) {
+                finder: PlayerId => actor("finder", Person, false, 0),
+                moment: MomentId => value("moment", Moment, false, 0),
+            }
+            KeepsakeGiven("keepsake-given", true, None) {
+                giver: PlayerId => actor("giver", Person, false, 0),
+                recipient: PlayerId => actor("recipient", Person, false, 0),
+                keepsake: ItemId => item("keepsake", Item, false, 0),
+                moment: MomentId => value("moment", Moment, false, 0),
+            }
+            WayEarned("way-earned", true, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                way: TraitId => value("way", Trait, false, 0),
+                level: i32 => second("level", Number, false, 0),
+            }
+            WayLost("way-lost", true, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                way: TraitId => value("way", Trait, false, 0),
+                level: i32 => second("level", Number, false, 0),
+            }
+            GroupDissolved("group-dissolved", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                company: GroupId => value("company", Group, false, 0),
+            }
+            GroupLootChanged("group-loot-changed", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                company: GroupId => value("company", Group, false, 0),
+                policy: i32 => second("policy", Number, false, 0),
+            }
+            GroupLootCarried("group-loot-carried", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                piece: ItemId => item("piece", Item, false, 0),
+                company: GroupId => value("company", Group, false, 0),
+            }
+            BandFounded("band-founded", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                promise: Option<CommitmentId> => commitment_optional("promise", Commitment, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+            }
+            GroupJoined("group-joined", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                promise: Option<CommitmentId> => commitment_optional("promise", Commitment, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+            }
+            GroupLeft("group-left", true, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                promise: Option<CommitmentId> => commitment_optional("promise", Commitment, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                reason: i32 => second("reason", Number, false, 0),
+            }
+            GroupDues("group-dues", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                promise: Option<CommitmentId> => commitment_optional("promise", Commitment, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                amount: i32 => second("amount", Number, false, 0),
+            }
+            GroupDuesBroken("group-dues-broken", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                promise: Option<CommitmentId> => commitment_optional("promise", Commitment, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                amount: i32 => second("amount", Number, false, 0),
+            }
+            GroupPolicyChanged("group-policy-changed", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                promise: Option<CommitmentId> => commitment_optional("promise", Commitment, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                amount: i32 => second("amount", Number, false, 0),
+            }
+            PurseGiven("purse-given", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                promise: Option<CommitmentId> => commitment_optional("promise", Commitment, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                amount: i32 => second("amount", Number, false, 0),
+            }
+            PursePaid("purse-paid", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                recipient: PlayerId => actor("recipient", Person, false, 0),
+                promise: Option<CommitmentId> => commitment_optional("promise", Commitment, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                amount: i32 => second("amount", Number, false, 0),
+            }
+            GroupStored("group-stored", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                promise: Option<CommitmentId> => commitment_optional("promise", Commitment, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+            }
+            GroupTaken("group-taken", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                promise: Option<CommitmentId> => commitment_optional("promise", Commitment, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+            }
+            FightComeback("fight-comeback", true, None) {
+                who: FixedVec<PlayerId,48> => actors("who", Person, false, 48),
+            }
+            FightRout("fight-rout", true, None) {
+                who: FixedVec<PlayerId,48> => actors("who", Person, false, 48),
+            }
+            SlippedPast("slipped-past", false, None) {
+                who: FixedVec<PlayerId,48> => actors("who", Person, false, 48),
+                monster: MonsterId => value("monster", Monster, false, 0),
+            }
+            TurnedFight("turned-fight", true, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+            }
+            Heartened("heartened", true, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                companion: PlayerId => actor("companion", Person, false, 0),
+            }
+            LostHeartFirst("lost-heart-first", true, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+            }
+            TurnBackAsked("turn-back-asked", false, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                leader: PlayerId => actor("leader", Person, false, 0),
+                level: i32 => value("level", Number, false, 0),
+            }
+            LevelReached("level-reached", true, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                value: i32 => value("value", Number, false, 0),
+            }
+            Broke("broke", true, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                entry: NerveEntryId => value("entry", NerveEntry, false, 0),
+                strain: StressCauseId => second("strain", StressCause, false, 0),
+            }
+            Held("held", true, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                entry: NerveEntryId => value("entry", NerveEntry, false, 0),
+                strain: StressCauseId => second("strain", StressCause, false, 0),
+            }
+            Confided("confided", false, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                other: PlayerId => actor("other", Person, false, 0),
+                value: i32 => value("value", Number, false, 0),
+            }
+            TurnedBack("turned-back", false, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                other: PlayerId => actor("other", Person, false, 0),
+                value: i32 => value("value", Number, false, 0),
+            }
+            PushedOn("pushed-on", false, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                other: PlayerId => actor("other", Person, false, 0),
+                value: i32 => value("value", Number, false, 0),
+            }
+            WakeKept("wake-kept", false, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                other: PlayerId => actor("other", Person, false, 0),
+                value: i32 => value("value", Number, false, 0),
+            }
+            NerveEased("nerve-eased", true, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                value: i32 => value("value", Number, false, 0),
+                source: Option<StressCauseId> => second_optional("source", StressCause, true, 0),
+            }
+            NerveStrained("nerve-strained", true, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                value: i32 => value("value", Number, false, 0),
+                source: StressCauseId => second("source", StressCause, false, 0),
+            }
+            FloorReached("floor-reached", false, None) {
+                pioneer: PlayerId => actor("pioneer", Person, false, 0),
+                companions: FixedVec<PlayerId,47> => actors("companions", Person, false, 47),
+                floor: i32 => value("floor", Number, false, 0),
+            }
+            ExpeditionEnded("expedition-ended", false, None) {
+                leader: PlayerId => actor("leader", Person, false, 0),
+                members: FixedVec<PlayerId,63> => actors("members", Person, false, 63),
+                expedition: ExpeditionId => value("expedition", Expedition, false, 0),
+            }
+            TrapSpotted("trap-spotted", false, None) {
+                spotters: FixedVec<PlayerId,64> => actors("spotters", Person, false, 64),
+                trap: TrapId => value("trap", Trap, false, 0),
+            }
+            TrapDisarmed("trap-disarmed", false, None) {
+                disarmer: PlayerId => actor("disarmer", Person, false, 0),
+                trap: TrapId => value("trap", Trap, false, 0),
+            }
+            TrapSprung("trap-sprung", false, None) {
+                victim: PlayerId => actor("victim", Person, false, 0),
+                trap: TrapId => value("trap", Trap, false, 0),
+            }
+            RoomFound("room-found", false, None) {
+                discoverers: FixedVec<PlayerId,64> => actors("discoverers", Person, false, 64),
+                room: RoomId => value("room", HiddenRoom, false, 0),
+            }
+            RoomRested("room-rested", false, None) {
+                resters: FixedVec<PlayerId,64> => actors("resters", Person, false, 64),
+                room: RoomId => value("room", HiddenRoom, false, 0),
+            }
+            ChanceStranger("chance-stranger", false, None) {
+                travelers: FixedVec<PlayerId,64> => actors("travelers", Person, false, 64),
+                reward: i32 => value("reward", Number, false, 0),
+            }
+            ChanceCollapse("chance-collapse", false, None) {
+                diggers: FixedVec<PlayerId,64> => actors("diggers", Person, false, 64),
+                fatigue: i32 => value("fatigue", Number, false, 0),
+            }
+            ChanceSpring("chance-spring", false, None) {
+                drinkers: FixedVec<PlayerId,64> => actors("drinkers", Person, false, 64),
+                healing: i32 => value("healing", Number, false, 0),
+            }
+            ChanceCache("chance-cache", false, None) {
+                finders: FixedVec<PlayerId,64> => actors("finders", Person, false, 64),
+                col: i32 => value("col", Number, false, 0),
+            }
+            ChanceMeeting("chance-meeting", false, None) {
+                traveler: PlayerId => actor("traveler", Person, false, 0),
+                stranger: PlayerId => actor("stranger", Person, false, 0),
+                facts_told: i32 => value("facts-told", Number, false, 0),
+            }
+            MedicSaved("medic-saved", false, None) {
+                medic: PlayerId => actor("medic", Person, false, 0),
+                patient: PlayerId => actor("patient", Person, false, 0),
+            }
+            BledOut("bled-out", false, None) {
+                deceased: PlayerId => actor("deceased", Person, false, 0),
+                heirs_present: i32 => value("heirs-present", Number, false, 0),
+            }
+            BleedingStopped("bleeding-stopped", false, None) {
+                patient: PlayerId => actor("patient", Person, false, 0),
+                quality: i32 => value("quality", Number, false, 0),
+            }
+            BleedingStoppedBy("bleeding-stopped-by", false, None) {
+                healer: PlayerId => actor("healer", Person, false, 0),
+                patient: PlayerId => actor("patient", Person, false, 0),
+                quality: i32 => value("quality", Number, false, 0),
+            }
+            HealerVisited("healer-visited", false, None) {
+                patient: PlayerId => actor("patient", Person, false, 0),
+                fee: i32 => value("fee", Number, false, 0),
+            }
+            DiedOfInfection("died-of-infection", false, None) {
+                deceased: PlayerId => actor("deceased", Person, false, 0),
+                heirs_present: i32 => value("heirs-present", Number, false, 0),
+            }
+            Forage("forage", false, None) {
+                foragers: FixedVec<PlayerId,64> => actors("foragers", Person, false, 64),
+                gathered: i32 => value("gathered", Number, false, 0),
+            }
+            ForageFound("forage-found", false, None) {
+                finder: PlayerId => actor("finder", Person, false, 0),
+                origin: LocationId => value("origin", Location, false, 0),
+            }
+            InfectionCured("infection-cured", false, None) {
+                patient: PlayerId => actor("patient", Person, false, 0),
+                stage: i32 => value("stage", Number, false, 0),
+            }
+            InfectionCuredBy("infection-cured-by", false, None) {
+                healer: PlayerId => actor("healer", Person, false, 0),
+                patient: PlayerId => actor("patient", Person, false, 0),
+                stage: i32 => value("stage", Number, false, 0),
+            }
+            InfectionWorsened("infection-worsened", false, None) {
+                patient: PlayerId => actor("patient", Person, false, 0),
+                stage: i32 => value("stage", Number, false, 0),
+            }
+            LimbLostToRot("limb-lost-to-rot", false, None) {
+                patient: PlayerId => actor("patient", Person, false, 0),
+                injury_encoding: i32 => value("injury-encoding", Number, false, 0),
+            }
+            LimbTaken("limb-taken", false, None) {
+                patient: PlayerId => actor("patient", Person, false, 0),
+                injury_encoding: i32 => value("injury-encoding", Number, false, 0),
+            }
+            LimbTakenBy("limb-taken-by", false, None) {
+                healer: PlayerId => actor("healer", Person, false, 0),
+                patient: PlayerId => actor("patient", Person, false, 0),
+                injury_encoding: i32 => value("injury-encoding", Number, false, 0),
+            }
+            PracticeClosed("practice-closed", false, None) {
+                healer: PlayerId => actor("healer", Person, false, 0),
+            }
+            PracticeOpened("practice-opened", false, None) {
+                healer: PlayerId => actor("healer", Person, false, 0),
+                aid_level: i32 => value("aid-level", Number, false, 0),
+            }
+            PatientSeen("patient-seen", false, None) {
+                healer: PlayerId => actor("healer", Person, false, 0),
+                patient: PlayerId => actor("patient", Person, false, 0),
+                fee: i32 => value("fee", Number, false, 0),
+            }
+            TendedSelf("tended-self", false, None) {
+                patient: PlayerId => actor("patient", Person, false, 0),
+                wounds_treated: i32 => value("wounds-treated", Number, false, 0),
+            }
+            WoundInfected("wound-infected", false, None) {
+                patient: PlayerId => actor("patient", Person, false, 0),
+                injury_encoding: i32 => value("injury-encoding", Number, false, 0),
+            }
+            RemedySaved("remedy-saved", false, None) {
+                user: PlayerId => actor("user", Person, false, 0),
+                remedy_kind: ItemKindId => value("remedy-kind", ItemKind, false, 0),
+            }
+            RemedyRanOut("remedy-ran-out", false, None) {
+                user: PlayerId => actor("user", Person, false, 0),
+                remedy_kind: ItemKindId => value("remedy-kind", ItemKind, false, 0),
+            }
+            ToolTurnedFight("tool-turned-fight", false, None) {
+                user: PlayerId => actor("user", Person, false, 0),
+                tool_kind: ItemKindId => value("tool-kind", ItemKind, false, 0),
+            }
+            LeftBehind("left-behind", false, None) {
+                finder: PlayerId => actor("finder", Person, false, 0),
+                left_kind: ItemKindId => value("left-kind", ItemKind, false, 0),
+            }
+            PackFull("pack-full", false, None) {
+                carrier: PlayerId => actor("carrier", Person, false, 0),
+            }
+            Abandoned("abandoned", true, None) {
+                abandoned: PlayerId => actor("abandoned", Person, false, 0),
+                deserter: PlayerId => actor("deserter", Person, false, 0),
+                opponent: Combatant => value("opponent", Combatant, false, 0),
+            }
+            BookBought("book-bought", false, None) {
+                buyer: PlayerId => actor("buyer", Person, false, 0),
+                book: ItemId => item("book", Item, false, 0),
+            }
+            BookCopied("book-copied", false, None) {
+                copyist: PlayerId => actor("copyist", Person, false, 0),
+                copy: ItemId => item("copy", Item, false, 0),
+            }
+            BookFound("book-found", false, None) {
+                finder: PlayerId => actor("finder", Person, false, 0),
+                book: ItemId => item("book", Item, false, 0),
+                recovered: i32 => value("recovered", Number, false, 0),
+            }
+            BookLent("book-lent", false, None) {
+                lender: PlayerId => actor("lender", Person, false, 0),
+                borrower: PlayerId => actor("borrower", Person, false, 0),
+                book: ItemId => item("book", Item, false, 0),
+                loan: CommitmentId => commitment("loan", Commitment, false, 0),
+            }
+            BookLost("book-lost", false, None) {
+                owner: PlayerId => actor("owner", Person, false, 0),
+                book: ItemId => item("book", Item, false, 0),
+            }
+            BookRead("book-read", false, None) {
+                reader: PlayerId => actor("reader", Person, false, 0),
+                book: ItemId => item("book", Item, false, 0),
+                lessons_learned: i32 => value("lessons-learned", Number, false, 0),
+            }
+            BookReturned("book-returned", false, None) {
+                borrower: PlayerId => actor("borrower", Person, false, 0),
+                lender: PlayerId => actor("lender", Person, false, 0),
+                book: ItemId => item("book", Item, false, 0),
+                loan: CommitmentId => commitment("loan", Commitment, false, 0),
+            }
+            BookSold("book-sold", false, None) {
+                seller: PlayerId => actor("seller", Person, false, 0),
+                buyer: PlayerId => actor("buyer", Person, false, 0),
+                book: ItemId => item("book", Item, false, 0),
+                sale: CommitmentId => commitment("sale", Commitment, false, 0),
+                price: i32 => value("price", Number, false, 0),
+            }
+            BossAttempt("boss-attempt", true, Some("raiders")) {
+                raiders: FixedVec<PlayerId,48> => actors("raiders", Person, false, 48),
+                boss: BossId => value("boss", Boss, false, 0),
+            }
+            BossCleared("boss-cleared", true, Some("leader")) {
+                leader: PlayerId => actor("leader", Person, false, 0),
+                raiders: FixedVec<PlayerId,47> => actors("raiders", Person, true, 47),
+                boss: BossId => value("boss", Boss, false, 0),
+            }
+            BossRetreat("boss-retreat", true, Some("raiders")) {
+                raiders: FixedVec<PlayerId,48> => actors("raiders", Person, false, 48),
+                boss: BossId => value("boss", Boss, false, 0),
+            }
+            BossSurprise("boss-surprise", true, None) {
+                raiders: FixedVec<PlayerId,48> => actors("raiders", Person, false, 48),
+                phase: i32 => value("phase", Number, false, 0),
+                plan: Option<FactKey> => fact_optional("plan", Fact, true, 0),
+                confidence: Option<i32> => second_optional("confidence", Number, true, 0),
+            }
+            Buy("buy", true, Some("buyer")) {
+                buyer: PlayerId => actor("buyer", Person, false, 0),
+                purchase: Option<ItemId> => item_optional("purchase", Item, true, 0),
+                price: i32 => value("price", Number, false, 0),
+            }
+            CareerChange("career-change", true, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                career: CareerId => value("career", Career, false, 0),
+            }
+            ChestEmpty("chest-empty", false, None) {
+                finder: PlayerId => actor("finder", Person, false, 0),
+                chest: ChestId => value("chest", Chest, false, 0),
+            }
+            ChestOpened("chest-opened", false, None) {
+                opener: PlayerId => actor("opener", Person, false, 0),
+                find: Option<ItemId> => item_optional("find", Item, true, 0),
+                chest: ChestId => value("chest", Chest, false, 0),
+            }
+            ClearMissed("clear-missed", false, None) {
+                absentee: PlayerId => actor("absentee", Person, false, 0),
+                boss: BossId => value("boss", Boss, false, 0),
+            }
+            CommitmentBroken("commitment-broken", false, None) {
+                breaker: PlayerId => actor("breaker", Person, false, 0),
+                wronged: FixedVec<PlayerId,49> => actors("wronged", Person, false, 49),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+            }
+            CommitmentKept("commitment-kept", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                beneficiaries: FixedVec<PlayerId,49> => actors("beneficiaries", Person, false, 49),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+            }
+            CommitmentProposed("commitment-proposed", true, Some("proposer")) {
+                proposer: PlayerId => actor("proposer", Person, false, 0),
+                recipient: PlayerId => actor("recipient", Person, false, 0),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+            }
+            CommitmentRefused("commitment-refused", true, Some("refuser")) {
+                refuser: PlayerId => actor("refuser", Person, false, 0),
+                proposer: PlayerId => actor("proposer", Person, false, 0),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+            }
+            CommitmentVoid("commitment-void", true, None) {
+                promiser: PlayerId => actor("promiser", Person, false, 0),
+                participants: FixedVec<PlayerId,49> => actors("participants", Person, false, 49),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+            }
+            CommitmentWithdrawn("commitment-withdrawn", true, None) {
+                withdrawer: PlayerId => actor("withdrawer", Person, false, 0),
+                participants: FixedVec<PlayerId,49> => actors("participants", Person, false, 49),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+            }
+            Convalesced("convalesced", false, None) {
+                patient: PlayerId => actor("patient", Person, false, 0),
+                stress_eased: i32 => value("stress-eased", Number, false, 0),
+            }
+            Conversation("conversation", false, None) {
+                speaker: PlayerId => actor("speaker", Person, false, 0),
+                partner: PlayerId => actor("partner", Person, false, 0),
+            }
+            Death("death", true, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                cause: DeathCause => value("cause", DeathCause, false, 0),
+                danger: Option<FactKey> => fact_optional("danger", Fact, true, 0),
+                believed_danger: Option<i32> => second_optional("believed-danger", Number, true, 0),
+            }
+            Fortune("fortune", false, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                turn: FortuneKindId => value("turn", Fortune, false, 0),
+                lean: i32 => second("lean", Number, false, 0),
+            }
+            Discovery("discovery", true, Some("explorer")) {
+                explorer: PlayerId => actor("explorer", Person, false, 0),
+            }
+            Explore("explore", true, Some("explorers")) {
+                explorers: FixedVec<PlayerId,48> => actors("explorers", Person, false, 48),
+            }
+            FactLearned("fact-learned", true, None) {
+                learner: PlayerId => actor("learner", Person, false, 0),
+                what: FactKey => fact("what", Fact, false, 0),
+                value: i32 => value("value", Number, false, 0),
+                hops: i32 => second("hops", Number, false, 0),
+            }
+            FactSold("fact-sold", true, None) {
+                seller: PlayerId => actor("seller", Person, false, 0),
+                buyer: PlayerId => actor("buyer", Person, false, 0),
+                sale: CommitmentId => commitment("sale", Commitment, false, 0),
+                what: FactKey => fact("what", Fact, false, 0),
+                price: i32 => value("price", Number, false, 0),
+            }
+            FairTrade("fair-trade", true, None) {
+                proposer: PlayerId => actor("proposer", Person, false, 0),
+                recipient: PlayerId => actor("recipient", Person, false, 0),
+                trade: CommitmentId => commitment("trade", Commitment, false, 0),
+                payment: i32 => value("payment", Number, false, 0),
+            }
+            Flight("flight", true, Some("fugitive")) {
+                fugitive: PlayerId => actor("fugitive", Person, false, 0),
+                opponent: Combatant => value("opponent", Combatant, false, 0),
+            }
+            FriendAdded("friend-added", false, None) {
+                befriender: PlayerId => actor("befriender", Person, false, 0),
+                friend: PlayerId => actor("friend", Person, false, 0),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+            }
+            FriendlyFire("friendly-fire", true, None) {
+                victim: PlayerId => actor("victim", Person, false, 0),
+                striker: PlayerId => actor("striker", Person, false, 0),
+            }
+            GoalAbandoned("goal-abandoned", true, None) {
+                seeker: PlayerId => actor("seeker", Person, false, 0),
+                goal: GoalKindId => value("goal", Goal, false, 0),
+            }
+            GoalAchieved("goal-achieved", true, None) {
+                seeker: PlayerId => actor("seeker", Person, false, 0),
+                goal: GoalKindId => value("goal", Goal, false, 0),
+            }
+            GoalAdopted("goal-adopted", true, None) {
+                seeker: PlayerId => actor("seeker", Person, false, 0),
+                goal: GoalKindId => value("goal", Goal, false, 0),
+            }
+            GuideCopied("guide-copied", true, Some("copyist")) {
+                copyist: PlayerId => actor("copyist", Person, false, 0),
+                copy: ItemId => item("copy", Item, false, 0),
+            }
+            GuideRead("guide-read", true, Some("reader")) {
+                reader: PlayerId => actor("reader", Person, false, 0),
+                guide: ItemId => item("guide", Item, false, 0),
+            }
+            GuideSold("guide-sold", true, None) {
+                seller: PlayerId => actor("seller", Person, false, 0),
+                buyer: PlayerId => actor("buyer", Person, false, 0),
+                guide: ItemId => item("guide", Item, false, 0),
+                sale: CommitmentId => commitment("sale", Commitment, false, 0),
+                price: i32 => value("price", Number, false, 0),
+            }
+            GuideWritten("guide-written", true, Some("author")) {
+                author: PlayerId => actor("author", Person, false, 0),
+                guide: ItemId => item("guide", Item, false, 0),
+            }
+            HiddenWaterFound("hidden-water-found", false, None) {
+                finder: PlayerId => actor("finder", Person, false, 0),
+                water: WaterId => value("water", Water, false, 0),
+            }
+            HarvestSpoiled("harvest-spoiled", false, None) {
+                harvester: PlayerId => actor("harvester", Person, false, 0),
+                material_kind: ItemKindId => value("material-kind", ItemKind, false, 0),
+            }
+            Hunt("hunt", true, None) {
+                hunters: FixedVec<PlayerId,48> => actors("hunters", Person, false, 48),
+                opponent: Combatant => value("opponent", Combatant, false, 0),
+            }
+            HuntEpisode("hunt-episode", true, Some("hunters")) {
+                hunters: FixedVec<PlayerId,48> => actors("hunters", Person, false, 48),
+                wins: i32 => value("wins", Number, false, 0),
+            }
+            IntentionChange("intention-change", true, None) {
+                planner: PlayerId => actor("planner", Person, false, 0),
+                active: i32 => value("active", Number, false, 0),
+                method: Option<MethodId> => second_optional("method", Method, true, 0),
+            }
+            ItemTransferred("item-transferred", false, None) {
+                keeper: PlayerId => actor("keeper", Person, false, 0),
+                previous_owner: Option<PlayerId> => actor_optional("previous-owner", Person, true, 0),
+                piece: ItemId => item("piece", Item, false, 0),
+                destination: i32 => value("destination", Number, false, 0),
+                company: Option<GroupId> => second_optional("company", Group, true, 0),
+            }
+            KeyTaken("key-taken", false, None) {
+                finder: PlayerId => actor("finder", Person, false, 0),
+                order: Option<CommitmentId> => commitment_optional("order", Commitment, true, 0),
+                key_kind: ItemKindId => value("key-kind", ItemKind, false, 0),
+            }
+            LastAttack("last-attack", false, None) {
+                winner: PlayerId => actor("winner", Person, false, 0),
+                reward: ItemId => item("reward", Item, false, 0),
+                boss: BossId => value("boss", Boss, false, 0),
+            }
+            LastReaderDied("last-reader-died", false, None) {
+                reader: PlayerId => actor("reader", Person, false, 0),
+                book_kind: ItemKindId => value("book-kind", ItemKind, false, 0),
+            }
+            LastingInjury("lasting-injury", false, None) {
+                injured: PlayerId => actor("injured", Person, false, 0),
+                injury: i32 => value("injury", Number, false, 0),
+            }
+            LessonGiven("lesson-given", false, None) {
+                teacher: PlayerId => actor("teacher", Person, false, 0),
+                pupil: PlayerId => actor("pupil", Person, false, 0),
+                lesson: CommitmentId => commitment("lesson", Commitment, false, 0),
+                recipe: RecipeId => value("recipe", Recipe, false, 0),
+            }
+            Lie("lie", true, Some("liar")) {
+                liar: PlayerId => actor("liar", Person, false, 0),
+                listener: PlayerId => actor("listener", Person, false, 0),
+            }
+            LootAfterDeath("loot-after-death", true, None) {
+                heir: PlayerId => actor("heir", Person, false, 0),
+                deceased: PlayerId => actor("deceased", Person, false, 0),
+                piece: ItemId => item("piece", Item, false, 0),
+            }
+            LootClaim("loot-claim", false, None) {
+                claimant: PlayerId => actor("claimant", Person, false, 0),
+                recipient: PlayerId => actor("recipient", Person, false, 0),
+                piece: ItemId => item("piece", Item, false, 0),
+            }
+            Mercy("mercy", true, None) {
+                spared: PlayerId => actor("spared", Person, false, 0),
+                merciful: PlayerId => actor("merciful", Person, false, 0),
+            }
+            MisinformationAttributionUnknown("misinformation-attribution-unknown", false, None) {
+                victim: PlayerId => actor("victim", Person, false, 0),
+                damage: i32 => value("damage", Number, false, 0),
+            }
+            MisinformationHarm("misinformation-harm", true, None) {
+                victim: PlayerId => actor("victim", Person, false, 0),
+                damage: i32 => value("damage", Number, false, 0),
+            }
+            Misinformed("misinformed", false, None) {
+                learner: PlayerId => actor("learner", Person, false, 0),
+                teller: PlayerId => actor("teller", Person, false, 0),
+                what: FactKey => fact("what", Fact, false, 0),
+                confidence: i32 => value("confidence", Number, false, 0),
+                actual: i32 => second("actual", Number, false, 0),
+            }
+            NamedFishLanded("named-fish-landed", false, None) {
+                angler: PlayerId => actor("angler", Person, false, 0),
+                fish: ItemKindId => value("fish", ItemKind, false, 0),
+            }
+            NamedFishLost("named-fish-lost", false, None) {
+                angler: PlayerId => actor("angler", Person, false, 0),
+                fish: ItemKindId => value("fish", ItemKind, false, 0),
+            }
+            NearDeath("near-death", true, None) {
+                survivor: PlayerId => actor("survivor", Person, false, 0),
+                hp_share: i32 => value("hp-share", Number, false, 0),
+            }
+            NpcUpgrade("npc-upgrade", true, Some("customer")) {
+                customer: PlayerId => actor("customer", Person, false, 0),
+                piece: ItemId => item("piece", Item, false, 0),
+                plus: i32 => value("plus", Number, false, 0),
+            }
+            OvercomeByFear("overcome-by-fear", false, None) {
+                fighter: PlayerId => actor("fighter", Person, false, 0),
+                fear: TraitId => value("fear", Trait, false, 0),
+            }
+            PartyFormed("party-formed", true, Some("members")) {
+                members: FixedVec<PlayerId,6> => actors("members", Person, false, 6),
+            }
+            PartyHunt("party-hunt", true, Some("members")) {
+                members: FixedVec<PlayerId,6> => actors("members", Person, false, 6),
+                wins: i32 => value("wins", Number, false, 0),
+            }
+            PartyLeft("party-left", true, Some("leaver")) {
+                leaver: PlayerId => actor("leaver", Person, false, 0),
+            }
+            ProstheticLost("prosthetic-lost", false, None) {
+                wearer: PlayerId => actor("wearer", Person, false, 0),
+                prosthetic: ItemId => item("prosthetic", Item, false, 0),
+                part: i32 => value("part", Number, false, 0),
+            }
+            ProstheticMade("prosthetic-made", true, Some("maker")) {
+                maker: PlayerId => actor("maker", Person, false, 0),
+                patient: Option<PlayerId> => actor_optional("patient", Person, true, 0),
+                prosthetic: ItemId => item("prosthetic", Item, false, 0),
+                part: i32 => value("part", Number, false, 0),
+            }
+            QuestCompleted("quest-completed", true, Some("quester")) {
+                quester: PlayerId => actor("quester", Person, false, 0),
+                reward: Option<ItemId> => item_optional("reward", Item, true, 0),
+                quest: QuestId => value("quest", Quest, false, 0),
+            }
+            QuestTaken("quest-taken", true, Some("quester")) {
+                quester: PlayerId => actor("quester", Person, false, 0),
+                quest: QuestId => value("quest", Quest, false, 0),
+            }
+            RaidAnnounced("raid-announced", true, Some("organizer")) {
+                organizer: PlayerId => actor("organizer", Person, false, 0),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+            }
+            RaidFormed("raid-formed", true, None) {
+                raiders: FixedVec<PlayerId,48> => actors("raiders", Person, false, 48),
+                signup: CommitmentId => commitment("signup", Commitment, false, 0),
+                size: i32 => value("size", Number, false, 0),
+            }
+            RaidLeft("raid-left", true, Some("leaver")) {
+                leaver: PlayerId => actor("leaver", Person, false, 0),
+            }
+            RareCatch("rare-catch", false, None) {
+                angler: PlayerId => actor("angler", Person, false, 0),
+                fish: ItemKindId => value("fish", ItemKind, false, 0),
+            }
+            Repair("repair", true, Some("owner")) {
+                owner: PlayerId => actor("owner", Person, false, 0),
+                piece: ItemId => item("piece", Item, false, 0),
+                service: i32 => value("service", Number, false, 0),
+            }
+            Rest("rest", true, Some("resters")) {
+                resters: FixedVec<PlayerId,48> => actors("resters", Person, false, 48),
+                minutes: i32 => value("minutes", Number, false, 0),
+            }
+            Retreated("retreated", true, None) {
+                retreaters: FixedVec<PlayerId,48> => actors("retreaters", Person, false, 48),
+                monster: MonsterId => value("monster", Monster, false, 0),
+            }
+            RunEnded("run-ended", false, None) {
+                outcome: i32 => value("outcome", Number, false, 0),
+            }
+            Saved("saved", true, None) {
+                saved: PlayerId => actor("saved", Person, false, 0),
+                rescuer: PlayerId => actor("rescuer", Person, false, 0),
+                weapon: Option<ItemId> => item_optional("weapon", Item, true, 0),
+            }
+            Sell("sell", true, Some("seller")) {
+                seller: PlayerId => actor("seller", Person, false, 0),
+                sale: Option<ItemId> => item_optional("sale", Item, true, 0),
+                price: i32 => value("price", Number, false, 0),
+            }
+            StoryletOffer("storylet-offer", true, Some("offerer")) {
+                offerer: PlayerId => actor("offerer", Person, false, 0),
+                cast: FixedVec<PlayerId,3> => actors("cast", Person, false, 3),
+                storylet: StoryletId => value("storylet", Storylet, false, 0),
+            }
+            Surrender("surrender", true, Some("surrenderer")) {
+                surrenderer: PlayerId => actor("surrenderer", Person, false, 0),
+                opponent: Combatant => value("opponent", Combatant, false, 0),
+            }
+            TraitDrift("trait-drift", true, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                change: i32 => value("change", Number, false, 0),
+                r#trait: TraitId => second("trait", Trait, false, 0),
+            }
+            Travel("travel", true, Some("travelers")) {
+                travelers: FixedVec<PlayerId,48> => actors("travelers", Person, false, 48),
+                minutes: i32 => value("minutes", Number, false, 0),
+            }
+            TravelArrived("travel-arrived", true, Some("travelers")) {
+                travelers: FixedVec<PlayerId,48> => actors("travelers", Person, false, 48),
+                minutes: i32 => value("minutes", Number, false, 0),
+            }
+            Treated("treated", true, Some("medic")) {
+                medic: PlayerId => actor("medic", Person, false, 0),
+                patient: Option<PlayerId> => actor_optional("patient", Person, true, 0),
+                wounds_treated: i32 => value("wounds-treated", Number, false, 0),
+            }
+            TrophyCatch("trophy-catch", false, None) {
+                angler: PlayerId => actor("angler", Person, false, 0),
+                fish: ItemKindId => value("fish", ItemKind, false, 0),
+            }
+            Upgrade("upgrade", true, Some("smith")) {
+                smith: PlayerId => actor("smith", Person, false, 0),
+                customer: Option<PlayerId> => actor_optional("customer", Person, true, 0),
+                piece: ItemId => item("piece", Item, false, 0),
+                commission: Option<CommitmentId> => commitment_optional("commission", Commitment, true, 0),
+                plus: i32 => value("plus", Number, false, 0),
+            }
+            WaterSecretSold("water-secret-sold", false, None) {
+                seller: PlayerId => actor("seller", Person, false, 0),
+                buyer: PlayerId => actor("buyer", Person, false, 0),
+                sale: CommitmentId => commitment("sale", Commitment, false, 0),
+                what: FactKey => fact("what", Fact, false, 0),
+                price: i32 => value("price", Number, false, 0),
+            }
+            WealthLoss("wealth-loss", false, None) {
+                who: PlayerId => actor("who", Person, false, 0),
+                loss: i32 => value("loss", Number, false, 0),
+            }
+            WrongBeliefUse("wrong-belief-use", false, None) {
+                user: PlayerId => actor("user", Person, false, 0),
+                what: FactKey => fact("what", Fact, false, 0),
+                actual: i32 => value("actual", Number, false, 0),
+                believed: i32 => second("believed", Number, false, 0),
+            }
+            BecameDependent("became-dependent", false, None) {
+                user: PlayerId => actor("user", Person, false, 0),
+                habit: HabitId => value("habit", Habit, false, 0),
+            }
+            DrunkPromise("drunk-promise", false, None) {
+                promiser: PlayerId => actor("promiser", Person, false, 0),
+                recipient: PlayerId => actor("recipient", Person, false, 0),
+                promise: CommitmentId => commitment("promise", Commitment, false, 0),
+            }
+            FineMeal("fine-meal", false, None) {
+                diner: PlayerId => actor("diner", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
+            FirstDrunk("first-drunk", false, None) {
+                drinker: PlayerId => actor("drinker", Person, false, 0),
+            }
+            GotOut("got-out", false, None) {
+                user: PlayerId => actor("user", Person, false, 0),
+                habit: HabitId => value("habit", Habit, false, 0),
+            }
+            SecretSlipped("secret-slipped", false, None) {
+                speaker: PlayerId => actor("speaker", Person, false, 0),
+                listeners: FixedVec<PlayerId,4> => actors("listeners", Person, false, 4),
+                secret_kind: FactKindId => value("secret-kind", Fact, false, 0),
+            }
+            TasteOfHome("taste-of-home", false, None) {
+                diner: PlayerId => actor("diner", Person, false, 0),
+                dish_kind: ItemKindId => value("dish-kind", ItemKind, false, 0),
+            }
+            HomeTaken("home-taken", false, None) {
+                tenant: PlayerId => actor("tenant", Person, false, 0),
+                dwelling: DwellingId => value("dwelling", Dwelling, false, 0),
+            }
+            HouseholdFormed("household-formed", false, None) {
+                joiner: PlayerId => actor("joiner", Person, false, 0),
+                housemates: FixedVec<PlayerId,63> => actors("housemates", Person, false, 63),
+                dwelling: DwellingId => value("dwelling", Dwelling, false, 0),
+            }
+            HouseholdSplit("household-split", false, None) {
+                leaver: PlayerId => actor("leaver", Person, false, 0),
+                housemates: FixedVec<PlayerId,63> => actors("housemates", Person, false, 63),
+                dwelling: DwellingId => value("dwelling", Dwelling, false, 0),
+            }
+            RentMissed("rent-missed", false, None) {
+                tenant: PlayerId => actor("tenant", Person, false, 0),
+                housemates: FixedVec<PlayerId,63> => actors("housemates", Person, false, 63),
+                dwelling: DwellingId => value("dwelling", Dwelling, false, 0),
+            }
+            Evicted("evicted", false, None) {
+                tenant: PlayerId => actor("tenant", Person, false, 0),
+                housemates: FixedVec<PlayerId,63> => actors("housemates", Person, false, 63),
+                dwelling: DwellingId => value("dwelling", Dwelling, false, 0),
+            }
+            HomeFurnished("home-furnished", false, None) {
+                furnisher: PlayerId => actor("furnisher", Person, false, 0),
+                housemates: FixedVec<PlayerId,63> => actors("housemates", Person, false, 63),
+                furnishing: ItemId => item("furnishing", Item, false, 0),
+                dwelling: DwellingId => value("dwelling", Dwelling, false, 0),
+            }
+            HeirNamed("heir-named", false, None) {
+                owner: PlayerId => actor("owner", Person, false, 0),
+                heir: PlayerId => actor("heir", Person, false, 0),
+            }
+            HomeInherited("home-inherited", false, None) {
+                heir: PlayerId => actor("heir", Person, false, 0),
+                deceased: PlayerId => actor("deceased", Person, false, 0),
+                dwelling: DwellingId => value("dwelling", Dwelling, false, 0),
+            }
+            EstateSale("estate-sale", false, None) {
+                deceased: PlayerId => actor("deceased", Person, false, 0),
+                dwelling: DwellingId => value("dwelling", Dwelling, false, 0),
+            }
+            EstateBought("estate-bought", false, None) {
+                buyer: PlayerId => actor("buyer", Person, false, 0),
+                deceased: PlayerId => actor("deceased", Person, false, 0),
+                purchase: Option<ItemId> => item_optional("purchase", Item, true, 0),
+                price: i32 => value("price", Number, false, 0),
+            }
+            StoreEmptied("store-emptied", false, None) {
+                taker: PlayerId => actor("taker", Person, false, 0),
+                owners: FixedVec<PlayerId,63> => actors("owners", Person, false, 63),
+                dwelling: DwellingId => value("dwelling", Dwelling, false, 0),
+            }
+            BatchLaid("batch-laid", false, None) {
+                maker: PlayerId => actor("maker", Person, false, 0),
+                recipe: RecipeId => value("recipe", Recipe, false, 0),
+            }
+            BatchOpened("batch-opened", false, None) {
+                maker: PlayerId => actor("maker", Person, false, 0),
+                grade: i32 => value("grade", Number, false, 0),
+            }
+            MadeRare("made-rare", false, None) {
+                maker: PlayerId => actor("maker", Person, false, 0),
+                customer: Option<PlayerId> => actor_optional("customer", Person, true, 0),
+                piece: ItemId => item("piece", Item, false, 0),
+                order: Option<CommitmentId> => commitment_optional("order", Commitment, true, 0),
+                grade: i32 => value("grade", Number, false, 0),
+            }
+            MadeToOrder("made-to-order", false, None) {
+                maker: PlayerId => actor("maker", Person, false, 0),
+                customer: Option<PlayerId> => actor_optional("customer", Person, true, 0),
+                piece: Option<ItemId> => item_optional("piece", Item, true, 0),
+                order: CommitmentId => commitment("order", Commitment, false, 0),
+                recipe: RecipeId => value("recipe", Recipe, false, 0),
+            }
+            Masterwork("masterwork", false, None) {
+                maker: PlayerId => actor("maker", Person, false, 0),
+                piece: ItemId => item("piece", Item, false, 0),
+                recipe: RecipeId => value("recipe", Recipe, false, 0),
+            }
+            RecipeFirst("recipe-first", false, None) {
+                maker: PlayerId => actor("maker", Person, false, 0),
+                piece: Option<ItemId> => item_optional("piece", Item, true, 0),
+                recipe: RecipeId => value("recipe", Recipe, false, 0),
+            }
+            RecipeWorkedOut("recipe-worked-out", false, None) {
+                maker: PlayerId => actor("maker", Person, false, 0),
+                recipe: RecipeId => value("recipe", Recipe, false, 0),
+            }
+            TakenApart("taken-apart", false, None) {
+                maker: PlayerId => actor("maker", Person, false, 0),
+                piece: ItemId => item("piece", Item, false, 0),
+                learned: i32 => value("learned", Number, false, 0),
+            }
+            FeastAlone("feast-alone", false, None) {
+                celebrant: PlayerId => actor("celebrant", Person, false, 0),
+                feast: FeastDayId => value("feast", Feast, false, 0),
+            }
+            FeastKept("feast-kept", false, None) {
+                celebrant: PlayerId => actor("celebrant", Person, false, 0),
+                companion: PlayerId => actor("companion", Person, false, 0),
+                feast: FeastDayId => value("feast", Feast, false, 0),
+            }
+            Grief("grief", false, None) {
+                mourner: PlayerId => actor("mourner", Person, false, 0),
+                deceased: PlayerId => actor("deceased", Person, false, 0),
+                stress: i32 => value("stress", Number, false, 0),
+            }
+            LifestyleEarned("lifestyle-earned", false, None) {
+                holder: PlayerId => actor("holder", Person, false, 0),
+                lifestyle: TraitId => value("lifestyle", Trait, false, 0),
+            }
+            LifestyleLost("lifestyle-lost", false, None) {
+                holder: PlayerId => actor("holder", Person, false, 0),
+                lifestyle: TraitId => value("lifestyle", Trait, false, 0),
+            }
+            NerveBroken("nerve-broken", false, None) {
+                sufferer: PlayerId => actor("sufferer", Person, false, 0),
+                stress: i32 => value("stress", Number, false, 0),
+            }
+            NerveMended("nerve-mended", false, None) {
+                sufferer: PlayerId => actor("sufferer", Person, false, 0),
+                stress: i32 => value("stress", Number, false, 0),
+            }
+            OutingBroken("outing-broken", false, None) {
+                absentee: PlayerId => actor("absentee", Person, false, 0),
+                waiter: Option<PlayerId> => actor_optional("waiter", Person, true, 0),
+                outing: CommitmentId => commitment("outing", Commitment, false, 0),
+                pastime: PastimeId => value("pastime", Pastime, false, 0),
+            }
+            OutingKept("outing-kept", false, None) {
+                organizer: PlayerId => actor("organizer", Person, false, 0),
+                guest: PlayerId => actor("guest", Person, false, 0),
+                outing: CommitmentId => commitment("outing", Commitment, false, 0),
+                pastime: PastimeId => value("pastime", Pastime, false, 0),
+            }
+            Spar("spar", false, None) {
+                fighter: PlayerId => actor("fighter", Person, false, 0),
+                opponent: PlayerId => actor("opponent", Person, false, 0),
+                bout: CommitmentId => commitment("bout", Commitment, false, 0),
+                decisive: i32 => value("decisive", Number, false, 0),
+            }
+            VistaFound("vista-found", false, None) {
+                finder: PlayerId => actor("finder", Person, false, 0),
+            }
+            FinestYet("finest-yet", false, None) {
+                maker: PlayerId => actor("maker", Person, false, 0),
+                recipe_and_grade: i32 => value("recipe-and-grade", Number, false, 0),
+            }
+            Made("made", false, None) {
+                maker: PlayerId => actor("maker", Person, false, 0),
+                customer: Option<PlayerId> => actor_optional("customer", Person, true, 0),
+                piece: Option<ItemId> => item_optional("piece", Item, true, 0),
+                order: Option<CommitmentId> => commitment_optional("order", Commitment, true, 0),
+                recipe_reach_and_ingredient_grade: i32 => value("recipe-reach-and-ingredient-grade", Number, false, 0),
+            }
+            LotPassed("lot-passed", false, None) {
+                giver: PlayerId => actor("giver", Person, false, 0),
+                recipient: PlayerId => actor("recipient", Person, false, 0),
+                transfer: Option<CommitmentId> => commitment_optional("transfer", Commitment, true, 0),
+                lot_and_quantity: i32 => value("lot-and-quantity", Number, false, 0),
+            }
+            LotUsed("lot-used", false, None) {
+                user: PlayerId => actor("user", Person, false, 0),
+                lot_and_quantity: i32 => value("lot-and-quantity", Number, false, 0),
+            }
+            LotSold("lot-sold", false, None) {
+                seller: PlayerId => actor("seller", Person, false, 0),
+                lot_and_quantity: i32 => value("lot-and-quantity", Number, false, 0),
+            }
+        }
+    };
+}
+
+macro_rules! native_type {
+    (Number) => {crate::ChronicleValueType::Number};
+    (FactKey) => {crate::ChronicleValueType::Fact};
+    ($domain:ident) => {crate::ChronicleValueType::Id(crate::ChronicleDomain::$domain)};
+}
+macro_rules! native_slot {
+    ($roles:ident,$fields:ident,actor,$name:literal,$domain:ident,$optional:literal,$max:literal) => {
+        $roles.push(crate::ChronicleRoleDef {name:$name.into(),value_type:native_type!($domain),optional:$optional});
+    };
+    ($roles:ident,$fields:ident,actor_optional,$name:literal,$domain:ident,$optional:literal,$max:literal) => {native_slot!($roles,$fields,actor,$name,$domain,$optional,$max)};
+    ($roles:ident,$fields:ident,actors,$name:literal,$domain:ident,$optional:literal,$max:literal) => {
+        $roles.push(crate::ChronicleRoleDef {name:$name.into(),value_type:crate::ChronicleValueType::Group {max:$max},optional:$optional});
+    };
+    ($roles:ident,$fields:ident,item,$name:literal,$domain:ident,$optional:literal,$max:literal) => {
+        $fields.push(crate::ChronicleFieldDef {name:$name.into(),value_type:native_type!(Item),optional:$optional,slot:crate::ChronicleFieldSlot::Item});
+        $fields.push(crate::ChronicleFieldDef {name:concat!($name,"-kind").into(),value_type:native_type!(ItemKind),optional:$optional,slot:crate::ChronicleFieldSlot::ItemKind});
+    };
+    ($roles:ident,$fields:ident,item_optional,$name:literal,$domain:ident,$optional:literal,$max:literal) => {native_slot!($roles,$fields,item,$name,$domain,$optional,$max)};
+    ($roles:ident,$fields:ident,commitment,$name:literal,$domain:ident,$optional:literal,$max:literal) => {
+        $fields.push(crate::ChronicleFieldDef {name:$name.into(),value_type:native_type!($domain),optional:$optional,slot:crate::ChronicleFieldSlot::Commitment});
+    };
+    ($roles:ident,$fields:ident,commitment_optional,$name:literal,$domain:ident,$optional:literal,$max:literal) => {native_slot!($roles,$fields,commitment,$name,$domain,$optional,$max)};
+    ($roles:ident,$fields:ident,fact,$name:literal,$domain:ident,$optional:literal,$max:literal) => {
+        $fields.push(crate::ChronicleFieldDef {name:$name.into(),value_type:native_type!(FactKey),optional:$optional,slot:crate::ChronicleFieldSlot::Fact});
+    };
+    ($roles:ident,$fields:ident,fact_optional,$name:literal,$domain:ident,$optional:literal,$max:literal) => {native_slot!($roles,$fields,fact,$name,$domain,$optional,$max)};
+    ($roles:ident,$fields:ident,value,$name:literal,$domain:ident,$optional:literal,$max:literal) => {
+        $fields.push(crate::ChronicleFieldDef {name:$name.into(),value_type:native_type!($domain),optional:$optional,slot:crate::ChronicleFieldSlot::Value});
+    };
+    ($roles:ident,$fields:ident,second,$name:literal,$domain:ident,$optional:literal,$max:literal) => {
+        $fields.push(crate::ChronicleFieldDef {name:$name.into(),value_type:native_type!($domain),optional:$optional,slot:crate::ChronicleFieldSlot::Second});
+    };
+    ($roles:ident,$fields:ident,second_optional,$name:literal,$domain:ident,$optional:literal,$max:literal) => {native_slot!($roles,$fields,second,$name,$domain,$optional,$max)};
+}
+macro_rules! define_native_schemas {
+    ($($variant:ident($name:literal,$caused:literal,$decision:expr) {$($field:ident:$ty:ty => $slot:ident($label:literal,$domain:ident,$optional:literal,$max:literal),)*})*) => {
+        #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+        pub enum ChronicleName {$($variant),*}
+        impl core::fmt::Display for ChronicleName {
+            fn fmt(&self,f:&mut core::fmt::Formatter<'_>)->core::fmt::Result {f.write_str(self.name())}
+        }
+        impl ChronicleName {
+            pub const ALL:&'static [Self]=&[$(Self::$variant),*];
+            pub const NAMES:&'static [&'static str]=&[$($name),*];
+            pub const fn name(self)->&'static str {match self {$(Self::$variant=>$name),*}}
+            pub fn parse(name:&str)->Option<Self> {match name {$($name=>Some(Self::$variant)),*,_=>None}}
+
+            pub fn native_schema(self)->crate::ChronicleSchemaDef {
+                match self {$(
+                    Self::$variant=>{
+                        #[allow(unused_mut)]
+                        let mut roles=Vec::new();
+                        #[allow(unused_mut)]
+                        let mut fields=Vec::new();
+                        $(native_slot!(roles,fields,$slot,$label,$domain,$optional,$max);)*
+                        crate::ChronicleSchemaDef {roles,fields,caused:$caused,decided_by:$decision.map(str::to_owned)}
+                    }
+                ),*}
+            }
+        }
+    };
+}
+native_chronicles!(define_native_schemas);

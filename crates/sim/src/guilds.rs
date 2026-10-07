@@ -1,6 +1,6 @@
 //! Persistent travelling companies: people make every decision; a band only holds state.
+use crate::receipt::Receipt;
 use a2_base::{ids::*,SimTime};
-use a2_content::runtime::ChronicleName;
 use a2_protocol::{Bundle,Failure,Good,GroupLeaveReason,GroupLoot,GroupStatus,Proposal,Window};
 use serde::{Deserialize,Serialize};
 use crate::{state::*,World};
@@ -57,17 +57,14 @@ impl World {
             self.players[from.index()].group=Some(Membership {group:id,commitment:promise,earnings:0});
             self.standing.commitments[promise.index()].obligations.push(Obligation {who:from,duty:Duty::Membership(id),status:OStatus::Pending});
             self.groups[id.index()].note(self.time,from,LedgerKind::Founded,0,None);
-            self.group_record(ChronicleName::BandFounded,from,id,Some(promise),None);
+            self.record(Receipt::BandFounded {member:from,company:id,promise:Some(promise)},self.players[from.index()].body.location);
             id
         };
         let state=&mut self.groups[group.index()];state.members.push(to);state.members.sort();state.note(self.time,to,LedgerKind::Joined,0,None);
         self.players[to.index()].group=Some(Membership {group,commitment:promise,earnings:0});
         let commitment=&mut self.standing.commitments[promise.index()];commitment.window.end=SimTime(u32::MAX);commitment.obligations.push(Obligation {who:to,duty:Duty::Membership(group),status:OStatus::Pending});
         for who in [from,to] {self.players[who.index()].standing.commitments.retain(|&id|id!=promise);}
-        self.group_record(ChronicleName::GroupJoined,to,group,Some(promise),None);
-    }
-    fn group_record(&mut self,name:ChronicleName,who:PlayerId,group:GroupId,promise:Option<CommitmentId>,second:Option<i32>) {
-        self.record_with_slots(name,vec![who],self.players[who.index()].body.location,None,promise,None,i32::try_from(group.0).expect("group receipt fits"),second);
+        self.record(Receipt::GroupJoined {member:to,company:group,promise:Some(promise)},self.players[to.index()].body.location);
     }
     pub fn leave_group(&mut self,who:PlayerId,reason:GroupLeaveReason)->Result<(),Failure> {
         self.leave_group_caused(who,reason,None)
@@ -85,7 +82,7 @@ impl World {
         if state.members.is_empty() {state.dissolved=Some(self.time);}
         self.terminal_obligation(member.commitment,index,if reason==GroupLeaveReason::Death {OStatus::Void}else{OStatus::Withdrawn});
         let causes=cause.into_iter().map(|event|a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}).collect();
-        self.record_with_slots_and_evidence(ChronicleName::GroupLeft,vec![who],self.players[who.index()].body.location,None,Some(member.commitment),None,i32::try_from(group.0).expect("group receipt fits"),Some(reason as i32),Some(Vec::new()),causes,None);
+        self.record_with_causes(Receipt::GroupLeft {member:who,promise:Some(member.commitment),company:group,reason:reason as i32},self.players[who.index()].body.location,Some(Vec::new()),causes,None);
         if self.groups[group.index()].dissolved.is_some() {
             let purse=std::mem::take(&mut self.groups[group.index()].purse);
             self.players[who.index()].wallet=self.players[who.index()].wallet.checked_add(purse).expect("return of purse was validated");
@@ -95,7 +92,7 @@ impl World {
                 else {self.discard_good(&lot.good,crate::ledger::Loss::Lost);}
             }
             self.groups[group.index()].ledger=Vec::new();self.groups[group.index()].members=Vec::new();self.groups[group.index()].loot_due=Vec::new();
-            self.group_record(ChronicleName::GroupDissolved,who,group,None,None);
+            self.record(Receipt::GroupDissolved {member:who,company:group},self.players[who.index()].body.location);
         }
         Ok(())
     }
@@ -121,12 +118,12 @@ impl World {
                 let leader=self.groups[raw].leader.expect("living band has a leader");
                 let window=Window {start:self.time,end:self.time.plus_minutes(1)};
                 self.standing.commitments.push(Commitment {id,created:self.time,created_by:who,recipient:leader,proposal:Proposal::Pay {amount:due,at:self.groups[raw].address,window:window.clone()},window,location:None,obligations:vec![Obligation {who,duty:Duty::Dues {group,amount:due},status:OStatus::Pending}],phase:CPhase::Open,via:None});
-                self.record(ChronicleName::CommitmentProposed,vec![who,leader],self.players[who.index()].body.location,None,Some(id),0);
+                self.record(Receipt::CommitmentProposed {proposer:who,recipient:leader,promise:id},self.players[who.index()].body.location);
                 let paid=self.players[who.index()].wallet>=due;
                 if paid {self.players[who.index()].wallet-=due;self.groups[raw].purse=self.groups[raw].purse.checked_add(due).expect("purse overflow");}
                 self.terminal_obligation(id,0,if paid {OStatus::Met}else{OStatus::Broken(BreakReason::InsufficientCol)});
                 self.groups[raw].note(self.time,who,if paid {LedgerKind::DuesPaid}else{LedgerKind::DuesBroken},due,None);
-                self.group_record(if paid {ChronicleName::GroupDues}else{ChronicleName::GroupDuesBroken},who,group,Some(id),Some(i32::try_from(due).expect("dues fit receipt")));
+                self.record(if paid {Receipt::GroupDues {member:who,company:group,promise:Some(id),amount:i32::try_from(due).expect("dues fit receipt")}} else {Receipt::GroupDuesBroken {member:who,company:group,promise:Some(id),amount:i32::try_from(due).expect("dues fit receipt")}},self.players[who.index()].body.location);
             }
         }
     }
@@ -136,14 +133,14 @@ impl World {
         if dues>10 {return Err(Failure::InvalidParams);}let group=self.leader_group(who)?;
         let prior=(self.groups[group.index()].dues,self.groups[group.index()].loot);
         self.groups[group.index()].dues=dues;self.groups[group.index()].loot=loot;self.groups[group.index()].note(self.time,who,LedgerKind::Policy,u32::from(dues),None);
-        if prior.0!=dues {self.group_record(ChronicleName::GroupPolicyChanged,who,group,None,Some(i32::from(dues)));}
-        if prior.1!=loot {self.group_record(ChronicleName::GroupLootChanged,who,group,None,Some(i32::try_from(loot.index()).expect("loot policy fits")));}Ok(())
+        if prior.0!=dues {self.record(Receipt::GroupPolicyChanged {member:who,company:group,promise:None,amount:i32::from(dues)},self.players[who.index()].body.location);}
+        if prior.1!=loot {self.record(Receipt::GroupLootChanged {member:who,company:group,policy:i32::try_from(loot.index()).expect("loot policy fits")},self.players[who.index()].body.location);}Ok(())
     }
     pub(crate) fn give_purse(&mut self,who:PlayerId,amount:u32)->Result<(),Failure> {
         let group=self.member_group(who)?;if amount==0||amount>i32::MAX as u32{return Err(Failure::InvalidParams);}if self.players[who.index()].wallet<amount{return Err(Failure::InsufficientCol);}
         let total=self.groups[group.index()].purse.checked_add(amount).ok_or(Failure::InvalidParams)?;
         self.players[who.index()].wallet-=amount;self.groups[group.index()].purse=total;self.groups[group.index()].note(self.time,who,LedgerKind::Given,amount,None);
-        self.group_record(ChronicleName::PurseGiven,who,group,None,Some(amount as i32));Ok(())
+        self.record(Receipt::PurseGiven {member:who,company:group,promise:None,amount:amount as i32},self.players[who.index()].body.location);Ok(())
     }
     pub(crate) fn pay_from_purse(&mut self,who:PlayerId,to:PlayerId,amount:u32)->Result<(),Failure> {
         let group=self.leader_group(who)?;if amount==0||amount>i32::MAX as u32||!self.players.get(to.index()).is_some_and(Player::is_alive){return Err(Failure::InvalidParams);}
@@ -151,7 +148,7 @@ impl World {
         let total=self.players[to.index()].wallet.checked_add(amount).ok_or(Failure::InvalidParams)?;
         self.groups[group.index()].purse-=amount;self.players[to.index()].wallet=total;self.groups[group.index()].note(self.time,who,LedgerKind::Paid,amount,None);
         self.groups[group.index()].ledger.last_mut().expect("payment has a ledger entry").counterparty=Some(to);
-        self.record_with_slots(ChronicleName::PursePaid,vec![who,to],self.players[who.index()].body.location,None,None,None,i32::try_from(group.0).expect("group fits"),Some(amount as i32));Ok(())
+        self.record(Receipt::PursePaid {member:who,recipient:to,promise:None,company:group,amount:amount as i32},self.players[who.index()].body.location);Ok(())
     }
     fn group_store_here(&self,who:PlayerId)->Result<GroupId,Failure> {let group=self.member_group(who)?;if self.players[who.index()].body.location!=self.groups[group.index()].address {return Err(Failure::NotAtLocation);}Ok(group)}
     pub(crate) fn group_stow(&mut self,who:PlayerId,bundle:&Bundle)->Result<(),Failure> {
@@ -163,7 +160,7 @@ impl World {
         for good in &bundle.goods {if let Err(error)=self.give_up(who,good){self.players[who.index()]=before;return Err(error);}}
         self.groups[group.index()].store=store;
         for item in unique {self.transfer_item(item,ItemOwner::Group(group));}
-        for good in &bundle.goods {self.groups[group.index()].goods(self.time,who,LedgerKind::Stored,who,good);}self.group_record(ChronicleName::GroupStored,who,group,None,None);Ok(())
+        for good in &bundle.goods {self.groups[group.index()].goods(self.time,who,LedgerKind::Stored,who,good);}self.record(Receipt::GroupStored {member:who,company:group,promise:None},self.players[who.index()].body.location);Ok(())
     }
     pub(crate) fn group_take(&mut self,who:PlayerId,bundle:&Bundle)->Result<(),Failure> {
         let group=self.group_store_here(who)?;if bundle.goods.is_empty(){return Err(Failure::InvalidParams);}
@@ -173,7 +170,7 @@ impl World {
         let before=person.clone();
         for good in bundle.goods.iter().filter(|good|!matches!(good,Good::Item {..})) {if let Err(error)=self.receive(who,good){self.players[who.index()]=before;return Err(error);}}
         self.groups[group.index()].store=store;for item in unique {self.transfer_item(item,ItemOwner::Player(who));}
-        for (of,good) in taken {self.groups[group.index()].goods(self.time,who,LedgerKind::Taken,of,&good);}self.group_record(ChronicleName::GroupTaken,who,group,None,None);Ok(())
+        for (of,good) in taken {self.groups[group.index()].goods(self.time,who,LedgerKind::Taken,of,&good);}self.record(Receipt::GroupTaken {member:who,company:group,promise:None},self.players[who.index()].body.location);Ok(())
     }
     /// A company controls loot only when the whole winning company belongs to it.
     /// Outsiders retain the ordinary party rules, and membership alone grants nothing.
@@ -184,7 +181,7 @@ impl World {
     }
     pub(crate) fn carry_group_loot(&mut self,group:GroupId,who:PlayerId,item:ItemId) {
         self.groups[group.index()].loot_due.push(item);self.groups[group.index()].loot_due.sort();
-        self.record_with_slots(ChronicleName::GroupLootCarried,vec![who],self.players[who.index()].body.location,Some(item),None,None,i32::try_from(group.0).expect("group id fits"),None);
+        self.record(Receipt::GroupLootCarried {member:who,piece:item,company:group},self.players[who.index()].body.location);
     }
     pub(crate) fn observe_group(&self,who:PlayerId)->Option<GroupStatus> {
         let member=self.players[who.index()].group?;let group=&self.groups[member.group.index()];

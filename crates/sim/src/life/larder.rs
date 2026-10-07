@@ -1,8 +1,8 @@
 //! The larder: what a person has to eat and drink, and the waters it is fished from.
 
+use crate::receipt::Receipt;
 use a2_base::fixed::mul_div;
 use a2_base::ids::*;
-use a2_content::runtime::ChronicleName;
 use a2_content::stats::{ConditionSlot, Stat, StressCauseName};
 use a2_content::{Content, DishDef, DrinkDef, DrinkKind, FareDef, ItemKind, ItemRarity, MAX_LAST_MEALS};
 use a2_protocol::{Failure, LarderStatus, Proposal, ShareMode};
@@ -113,7 +113,7 @@ impl World {
                 let hooked=hooked(&mut self.players[raw].larder,fare,habit);
                 if *hooked&&lifted {
                     *hooked=false;
-                    self.record(ChronicleName::GotOut,vec![id],self.players[raw].body.location,None,None,i32::from(habit.0));
+                    self.record(Receipt::GotOut {user:id,habit},self.players[raw].body.location);
                 }
             }
         }
@@ -203,10 +203,10 @@ impl World {
             // Its scheduled end finds nothing to end.
             if let Some(at)=longing {held.remove(at);}
             let first=!std::mem::replace(&mut self.players[id.index()].larder.tasted_home,true);
-            if first||longing.is_some() {self.record(ChronicleName::TasteOfHome,vec![id],location,None,None,i32::from(dish.item.0));}
+            if first||longing.is_some() {self.record(Receipt::TasteOfHome {diner:id,dish_kind:dish.item},location);}
         }
         if (grade>=fare.fine_grade||rarity>=ItemRarity::Rare)&&!std::mem::replace(&mut self.players[id.index()].larder.had_fine_meal,true) {
-            self.record(ChronicleName::FineMeal,vec![id],location,None,None,i32::from(dish.item.0));
+            self.record(Receipt::FineMeal {diner:id,dish_kind:dish.item},location);
         }
     }
     fn drink(&mut self,id:PlayerId,fare:&FareDef,drink:&DrinkDef) {
@@ -233,7 +233,7 @@ impl World {
                 if !already {
                     let larder=&mut self.players[id.index()].larder;
                     larder.tally.drunk_days=larder.tally.drunk_days.saturating_add(1);
-                    if !std::mem::replace(&mut larder.been_drunk,true) {self.record(ChronicleName::FirstDrunk,vec![id],location,None,None,0);}
+                    if !std::mem::replace(&mut larder.been_drunk,true) {self.record(Receipt::FirstDrunk {drinker:id},location);}
                     self.mark_drunk(id);
                 }
             } else if !already&&had>=fare.tipsy_at(measure) {self.apply_condition(id,fare.tipsy,1);}
@@ -245,7 +245,7 @@ impl World {
         let before=self.habit_level(id,habit);
         self.use_habit(id,habit);
         if before<dependence&&self.habit_level(id,habit)>=dependence&&!std::mem::replace(hooked(&mut self.players[id.index()].larder,fare,habit),true) {
-            self.record(ChronicleName::BecameDependent,vec![id],self.players[id.index()].body.location,None,None,i32::from(habit.0));
+            self.record(Receipt::BecameDependent {user:id,habit},self.players[id.index()].body.location);
         }
     }
     pub(in crate::life) fn holds(&self,id:PlayerId,condition:ConditionId)->bool {self.players[id.index()].conditions.iter().any(|held|held.kind==condition)}
@@ -300,7 +300,7 @@ impl World {
                 self.tell_fact(speaker,listener,slipped.clone());
                 if actors.len()<=MAX_SLIP_WITNESSES {actors.push(listener);}
             }
-            self.record(ChronicleName::SecretSlipped,actors,location,None,None,i32::from(kind.0));
+            self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::SecretSlipped {speaker:receipt_actors.next().expect("receipt requires speaker"),listeners:receipt_actors.by_ref().collect(),secret_kind:kind};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location);
         }
     }
     /// `id` has just agreed to what `message` proposed. Agreed drunk, it is a promise
@@ -311,7 +311,7 @@ impl World {
         let (from,commitment)=(self.standing.messages[message.index()].from,self.standing.messages[message.index()].commitment);
         let (promiser,to)=match self.standing.commitments[commitment.index()].proposal {Proposal::Friend=>return,Proposal::RaidSignup {..}=>(from,id),_=>(id,from)};
         if !self.holds(promiser,drunk) {return;}
-        self.record(ChronicleName::DrunkPromise,vec![promiser,to],self.players[promiser.index()].body.location,None,Some(commitment),0);
+        self.record(Receipt::DrunkPromise {promiser,recipient:to,promise:commitment},self.players[promiser.index()].body.location);
     }
 }
 /// Whether this habit of the cup has had the person dependent and has not yet lifted.

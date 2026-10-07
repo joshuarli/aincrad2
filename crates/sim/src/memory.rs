@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::mem::{align_of, size_of};
 use a2_content::Content;
-use a2_protocol::{Action, ActionOutcome, Act, BoundStep, Bundle, MindStatus, Proposal, Reason, ReasonRef, Turn};
+use a2_protocol::{Action, ActionOutcome, Act, BoundStep, Bundle, Proposal, Reason, ReasonRef, Turn};
 use crate::state::{Duty, Player};
 use crate::World;
 
@@ -55,7 +55,7 @@ pub fn capture(world: &World) {
 pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
         seed: _, content_fp: _, battle_fp: _, time: _, seq: _, players, items, parties, raids, groups,
-        standing:crate::state::CommitmentHistory {commitments,messages}, locations, bosses, floors, market, queue, chronicle: _, registries, decision_events, goal_events,
+        standing:crate::state::CommitmentHistory {commitments,messages}, locations, bosses, floors, market, queue, chronicle: _, registries, goal_events,
         propagation, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
         money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, ledger, decision_scratch, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, links,
@@ -85,7 +85,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + decision_scratch.backing()
         + vec_backing(messages) + vec_backing(locations) + vec_backing(bosses) + vec_backing(floors)
         + crate::life::larder::waters_backing(waters) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + vec_backing(first_made) + vec_backing(lots) + crate::life::home::dwellings_backing(dwellings)
-        + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns) + vec_backing(decision_events) + vec_backing(goal_events)
+        + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns) + vec_backing(goal_events)
         + vec_backing(propagation)
         + table(input_log, |input| turn_backing(&input.turn)) + vec_backing(decision_queue) + vec_backing(battle_inputs)
         + vec_backing(traced)
@@ -236,8 +236,8 @@ fn cognition_backing(cognition: &crate::cognition_metrics::CognitionMetrics) -> 
     tree_backing(intention_durations) + vec_backing(days) + vec_backing(current_intentions)
 }
 
-fn mind_backing(mind: &MindStatus) -> u64 {
-    let MindStatus {
+fn mind_backing(mind: &crate::mind::Mind) -> u64 {
+    let crate::mind::Mind {
         traits, career: _, career_since: _, candidate_career: _, candidate_reviews: _, last_review_day: _,
         recent_shock: _, goals, intention,
     } = mind;
@@ -1225,7 +1225,7 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3464,240,136,36,144,112,2,6,4,8,20),"a person is 3,464 B, including 16 B of membership, 56 B of journal handles and 176 B of hidden judgment, fortune receipts and renown collection handles, 8 B of alignment added by its domain structs, 24 B of it the handle of their day marks, 8 B of it the expedition they are out on and 876 B of it daily life, 136 B of that its nerve course, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3472,240,136,36,144,112,2,6,4,8,20),"a person is 3,472 B, including an 8 B decision receipt owned with the plan, 16 B of membership, 56 B of journal handles and 176 B of hidden judgment, fortune receipts and renown collection handles, 8 B of alignment added by its domain structs, 24 B of it the handle of their day marks, 8 B of it the expedition they are out on and 876 B of it daily life, 136 B of that its nerve course, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
     }
 
     #[test]
@@ -1375,23 +1375,28 @@ mod tests {
     fn intention_steps_count_nested_acts_proposals_and_strings() {
         let mut world = world();
         let before = state_allocation_bound(&world);
-        world.players[0].mind.intention = Some(IntentionStatus {goal:0,method:MethodId(0),step:0,steps:vec![BoundStep::Act(Act::Propose {to:PlayerId(1),proposal:Proposal::Exchange {give:Bundle {goods:Vec::with_capacity(8)},want:Bundle {goods:Vec::with_capacity(9)},at:LocationId(0),window:Window {start:SimTime::ZERO,end:SimTime(60)}},via:None}),BoundStep::Action(Action::WriteGuide {facts:Vec::with_capacity(10)})].into_iter().collect(),last_step_at:SimTime::ZERO,assumptions:Default::default(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:vec![Reason {reference:ReasonRef::Consideration {id:ConsiderationId(0),name:"reason".into()},weight:1}].into_iter().collect()});
-        world.players[0].mind.intention.as_mut().unwrap().steps.push(BoundStep::Repeat {action:Action::WriteGuide {facts:Vec::with_capacity(12)},until:a2_base::Condition::Ongoing,goal:GoalKindId(0),target:0});
-        world.players[0].mind.intention.as_mut().unwrap().steps.push(BoundStep::Pending {method:MethodId(0),step:0,goal:GoalKindId(0),target:0});
+        world.players[0].mind.intention = Some(IntentionStatus {goal:0,method:MethodId(0),step:0,steps:vec![BoundStep::Act(Act::Propose {to:PlayerId(1),proposal:Proposal::Exchange {give:Bundle {goods:Vec::with_capacity(8)},want:Bundle {goods:Vec::with_capacity(9)},at:LocationId(0),window:Window {start:SimTime::ZERO,end:SimTime(60)}},via:None}),BoundStep::Action(Action::WriteGuide {facts:Vec::with_capacity(10)})].into_iter().collect(),last_step_at:SimTime::ZERO,assumptions:Default::default(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:vec![Reason {reference:ReasonRef::Consideration {id:ConsiderationId(0),name:"reason".into()},weight:1}].into_iter().collect()}).into();
+        let mut intention=std::mem::take(&mut world.players[0].mind.intention).into_status().unwrap();
+        intention.steps.push(BoundStep::Repeat {action:Action::WriteGuide {facts:Vec::with_capacity(12)},until:a2_base::Condition::Ongoing,goal:GoalKindId(0),target:0});
+        intention.steps.push(BoundStep::Pending {method:MethodId(0),step:0,goal:GoalKindId(0),target:0});
+        world.players[0].mind.intention=Some(intention).into();
         let nested = state_allocation_bound(&world);
         assert!(nested > before);
-        let intention = world.players[0].mind.intention.as_mut().unwrap();
+        let mut intention=std::mem::take(&mut world.players[0].mind.intention).into_status().unwrap();
         let BoundStep::Act(Act::Propose {proposal:Proposal::Exchange {give,..},..}) = &mut intention.steps[0] else {panic!("proposal step")};
         let capacity = give.goods.capacity();
         give.goods.reserve_exact(capacity + 10);
         let increase = (give.goods.capacity() - capacity) * std::mem::size_of::<Good>();
+        world.players[0].mind.intention=Some(intention).into();
         assert_eq!(state_allocation_bound(&world) - nested, u64::try_from(increase).unwrap());
         let nested = state_allocation_bound(&world);
-        let BoundStep::Repeat {action:Action::WriteGuide {facts},until,goal:_,target:_} = &mut world.players[0].mind.intention.as_mut().unwrap().steps[2] else {panic!("repeat step")};
+        let mut intention=std::mem::take(&mut world.players[0].mind.intention).into_status().unwrap();
+        let BoundStep::Repeat {action:Action::WriteGuide {facts},until,goal:_,target:_} = &mut intention.steps[2] else {panic!("repeat step")};
         let capacity = facts.capacity();
         facts.reserve_exact(capacity + 10);
         let fact_bytes = (facts.capacity() - capacity) * std::mem::size_of::<FactRef>();
         *until = a2_base::Condition::FatigueHigh;
+        world.players[0].mind.intention=Some(intention).into();
         assert_eq!(state_allocation_bound(&world) - nested, u64::try_from(fact_bytes).unwrap());
     }
 }

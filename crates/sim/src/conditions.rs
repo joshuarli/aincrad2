@@ -14,6 +14,11 @@ use crate::state::*;
 pub(crate) fn player_stat(content:&Content,player:&Player,stat:Stat,base:i32)->i32 {
     a2_model::reckon::nerve_stat_of(content,player.sheet.traits.iter().chain(&player.nerve.leisure.lifestyle).chain(&player.whimsy.ways).copied(),player.conditions.iter().map(|held|(held.kind,held.grade)),player.nerve.stress,stat,base)
 }
+// Steadiness can move a person across a strain threshold, whose effects can
+// reduce memory even when the condition has no direct memory modifier.
+fn changes_memory(modifiers:&[a2_content::stats::ModifierDef])->bool {
+    modifiers.iter().any(|modifier|matches!(modifier.stat,Stat::BeliefCapacity|Stat::Steadiness))
+}
 /// A price with `points` of haggling taken off it (`sign` -1) or put on it (`sign` 1), each worth `step` permille.
 fn haggled(price:u32,points:i32,step:u16,sign:i64)->u32 {
     u32::try_from(mul_div(i64::from(price),(1000+sign*i64::from(points)*i64::from(step)).max(0),1000)).expect("a haggled price fits")
@@ -75,7 +80,9 @@ impl World {
                 if loose().count()<MAX_UNSLOTTED_CONDITIONS {None}else{loose().min_by_key(|(_,known)|(known.until,known.kind)).map(|(index,_)|index)}
             }),
         };
+        let memory_changed=changes_memory(&def.modifiers)||place.is_some_and(|index|changes_memory(&content.conditions[held[index].kind.index()].modifiers));
         match place {Some(index)=>held[index]=fresh,None=>held.push(fresh)}
+        if memory_changed {self.trim_beliefs(player);}
         self.schedule(fresh.until,EventKind::ConditionEnd {player,condition,until:fresh.until});
     }
 
@@ -86,15 +93,19 @@ impl World {
         let Some(index)=held.iter().position(|known|known.kind==condition&&known.until==until) else {return;};
         held.remove(index);
         // A bleed or an infection that has run its time has its own say in what follows.
-        if self.ran_its_course(player,condition) {return;}
+        let memory_changed=changes_memory(&self.content.conditions[condition.index()].modifiers);
+        if self.ran_its_course(player,condition) {if memory_changed {self.trim_beliefs(player);}return;}
         if let Some(next)=self.content.conditions[condition.index()].then {self.apply_condition(player,next,1);}
+        if memory_changed {self.trim_beliefs(player);}
     }
     /// Takes a condition off someone before its time. The end scheduled for it finds
     /// nothing to end, and nothing follows it. Says whether it was held.
     pub(crate) fn lift_condition(&mut self,player:PlayerId,condition:ConditionId)->bool {
         let held=&mut self.players[player.index()].conditions;
         let Some(index)=held.iter().position(|known|known.kind==condition) else {return false;};
-        held.remove(index);true
+        held.remove(index);
+        if changes_memory(&self.content.conditions[condition.index()].modifiers) {self.trim_beliefs(player);}
+        true
     }
 
     /// How far `habit` has hold of this person, 0..=1000.
@@ -203,6 +214,29 @@ mod tests {
     fn world()->World {let mut world=World::new(&content(),&a2_battle::BattlePack::default(),7);world.queue.clear();world}
     fn held(world:&World)->Vec<(ConditionId,u8,u32)> {world.players[0].conditions.iter().map(|held|(held.kind,held.grade,held.until.0)).collect()}
     fn ends(world:&World)->Vec<(u32,ConditionId)> {world.queue.iter().filter_map(|(&(time,_),event)|match event {EventKind::ConditionEnd {condition,..}=>Some((time.0,*condition)),_=>None}).collect()}
+
+    #[test]
+    fn memory_is_trimmed_when_a_condition_expires_is_lifted_or_replaced() {
+        for loss in 0..4 {
+            let mut content=content();content.tuning.belief_limit=4;content.tuning.belief_capacity_step=4;
+            content.facts.push(a2_content::FactKindDef {id:FactKindId(0),name:"remembered-place".into(),args:vec![a2_content::FactType::Location],value:a2_content::FactType::Bool,secrecy:a2_base::Permille::ZERO,news:a2_base::Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:1,cap:128});
+            let focus=condition(&mut content,"focus",Some(ConditionSlot::Mood),60,false,vec![modifier(Stat::BeliefCapacity,ModifierKind::Flat,1,false)],None);
+            let replacement=condition(&mut content,"ordinary-mood",Some(ConditionSlot::Mood),60,false,Vec::new(),None);
+            let distraction=condition(&mut content,"distraction",Some(ConditionSlot::Drink),60,false,vec![modifier(Stat::BeliefCapacity,ModifierKind::Flat,-1,false)],None);
+            let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();
+            world.apply_condition(P,focus,1);assert_eq!(world.belief_limit(P),8);
+            world.players[0].beliefs=(0..8).map(|a|Belief {key:FactKey {kind:FactKindId(0),a,b:0},value:1,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}).collect();
+            match loss {
+                0=>world.run_until(SimTime(60)),
+                1=>{assert!(world.lift_condition(P,focus));},
+                2=>world.apply_condition(P,replacement,1),
+                3=>world.apply_condition(P,distraction,1),
+                _=>unreachable!(),
+            }
+            assert_eq!(world.belief_limit(P),4);
+            assert_eq!(world.players[0].beliefs.iter().map(|belief|belief.key.a).collect::<Vec<_>>(),vec![4,5,6,7],"condition loss {loss}");
+        }
+    }
 
     #[test]
     fn a_condition_scales_the_fatigue_gained_by_its_authored_share() {
@@ -542,6 +576,8 @@ mod tests {
         // And a remedy leaves one on whoever used it, so here none does.
         for remedy in &mut content.remedies {remedy.condition=None;}
         content.apothecary.draught_sick=None;content.medicine=Default::default();
+        // Noticing a moment brings inspiration, so this world has no moments to notice.
+        content.moments.clear();
         let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();
         let shortest=u32::from(content.conditions.iter().map(|condition|condition.lasts_minutes).min().unwrap());
         let mut world=World::new(&content,&battle,42);
@@ -551,7 +587,7 @@ mod tests {
         for step in 1..=(3*1440/shortest) {
             world.run_until(SimTime(step*shortest));
             let held:Vec<_>=world.players.iter().flat_map(|player|player.conditions.iter().map(|held|(player.id,*held))).collect();
-            assert!(held.iter().all(|(_,held)|content.conditions[held.kind.index()].slot==Some(ConditionSlot::Sleep)),"minute {}",world.time.0);
+            assert!(held.iter().all(|(_,held)|content.conditions[held.kind.index()].slot==Some(ConditionSlot::Sleep)),"minute {}: {:?}",world.time.0,held.iter().map(|(player,held)|(*player,&content.conditions[held.kind.index()].name)).collect::<Vec<_>>());
             let scheduled:Vec<_>=world.queue.iter().filter_map(|(&(time,_),event)|match event {EventKind::ConditionEnd {player,condition,until}=>Some((time,*player,*condition,*until)),_=>None}).collect();
             assert!(held.iter().all(|(player,held)|scheduled.contains(&(held.until,*player,held.kind,held.until))),"minute {}",world.time.0);
             assert!(world.players.iter().all(|player|player.habits.is_empty()),"minute {}",world.time.0);

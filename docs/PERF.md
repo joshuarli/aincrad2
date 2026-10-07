@@ -83,7 +83,7 @@ days, three floors, the `iteration` profile):
 | Per decision during day 100 | 82.519 µs, instrumented | 88.157 µs, maximum seed | 90 µs | 120 µs |
 | A kept fight resolved | 101.728 µs | 103.594 µs | 127.160 µs | 203.456 µs |
 | A saved seed directory | 2,650,159,926 bytes, largest original seed | 99,560,528 bytes, largest seed | 150,000,000 bytes | 300,000,000 bytes |
-| Per-player state | 73,431 bytes, largest original seed | 73,477 bytes | 131,071 bytes | 131,071 bytes |
+| Per-player state | 73,431 bytes, largest original seed | 73,477 bytes | 393,215 bytes | 393,215 bytes |
 
 The budget column is where the tree sits before the campaigns begin. The last is
 the line a milestone stops at: it does not merge until it is back under, or the owner

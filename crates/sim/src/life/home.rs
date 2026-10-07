@@ -6,12 +6,13 @@
 //! holds things together can be kept the same way; what is particular to a home (its
 //! rent, its comfort, its stations) is read from the dwelling and the pack's terms for it.
 
+use crate::receipt::Receipt;
 use std::collections::BTreeMap;
 use a2_base::fixed::mul_div;
 use a2_base::ids::*;
 use a2_base::{Lodging, SimTime};
 use a2_base::time::{MINUTES_PER_DAY, T0_MINUTE_OF_DAY};
-use a2_content::runtime::{ChronicleName, FactName, RelRuleName, ScaleName};
+use a2_content::runtime::{FactName, RelRuleName, ScaleName};
 use a2_content::stats::{Stat, StressCauseName};
 use a2_base::Part;
 use a2_content::{Bearing, Content, Dues, DwellingDef, DwellingFeature, Entry, ItemKind, Station, TenureDef};
@@ -476,7 +477,7 @@ impl World {
             // Grace is the tenant's own business; a share of one rent left unpaid is everyone's who shares it.
             let others:Vec<_>=if dues==Dues::Shared {self.dwellings[dwelling.index()].tenants.iter().copied().filter(|other|*other!=tenant).collect()} else {Vec::new()};
             let mut actors=vec![tenant];actors.extend(others.iter().copied());
-            let event=if missed>=limit {self.record(ChronicleName::Evicted,actors,location,None,None,i32::from(dwelling.0))} else {self.record(ChronicleName::RentMissed,actors,location,None,None,i32::from(dwelling.0))};
+            let event=if missed>=limit {self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::Evicted {tenant:receipt_actors.next().expect("receipt requires tenant"),housemates:receipt_actors.by_ref().collect(),dwelling};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location)} else {self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::RentMissed {tenant:receipt_actors.next().expect("receipt requires tenant"),housemates:receipt_actors.by_ref().collect(),dwelling};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location)};
             for other in others {self.relation_effect(other,tenant,RelRuleName::CommitmentBroken,event,None);}
             // A week's rent that could not be paid is a debt come due, and so is being put out for it.
             self.strain(tenant,StressCauseName::Debt);
@@ -581,7 +582,7 @@ impl World {
         if sold>0 {
             let state=&mut self.dwellings[dwelling.index()];
             state.sale_until_day=state.sale_until_day.max(self.time.day()+days);
-            if told {self.record(ChronicleName::EstateSale,vec![of],location,None,None,i32::from(dwelling.0));}
+            if told {self.record(Receipt::EstateSale {deceased:of,dwelling},location);}
         }
     }
     fn end_sale(&mut self,dwelling:DwellingId) {
@@ -609,7 +610,7 @@ impl World {
             if !state.tenants.contains(&heir) {state.bequests.push(Bequest {heir,of:dead});}
             let stood:Vec<ItemId>=state.furnishings.iter().copied().filter(|item|self.items[item.index()].owners.last()==Some(&dead)).collect();
             for item in stood {let owners=&mut self.items[item.index()].owners;if owners.len()>=16 {owners.remove(0);}owners.push(heir);}
-            self.record(ChronicleName::HomeInherited,vec![heir,dead],location,None,None,i32::from(dwelling.0));
+            self.record(Receipt::HomeInherited {heir,deceased:dead,dwelling},location);
         }
         let state=&mut self.dwellings[dwelling.index()];
         if alone {
@@ -761,8 +762,8 @@ impl World {
         state.tenants.insert(at,id);
         let home=&mut self.players[id.index()].home;
         home.dwelling=Some(dwelling);home.away=0;
-        if others.is_empty() {self.record(ChronicleName::HomeTaken,vec![id],location,None,None,i32::from(dwelling.0));}
-        else {let mut actors=vec![id];actors.extend(others);self.record(ChronicleName::HouseholdFormed,actors,location,None,None,i32::from(dwelling.0));}
+        if others.is_empty() {self.record(Receipt::HomeTaken {tenant:id,dwelling},location);}
+        else {let mut actors=vec![id];actors.extend(others);self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::HouseholdFormed {joiner:receipt_actors.next().expect("receipt requires joiner"),housemates:receipt_actors.by_ref().collect(),dwelling};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location);}
     }
     /// Gives up the home. Whoever took from the store what the others had put there, and
     /// leaves none of theirs behind, is told of as having emptied it.
@@ -776,8 +777,8 @@ impl World {
         robbed.sort();robbed.dedup();
         self.leave(id,dwelling,owing);
         self.dwellings[dwelling.index()].takings.retain(|taking|taking.who!=id);
-        if !robbed.is_empty() {let mut actors=vec![id];actors.extend(robbed);self.record(ChronicleName::StoreEmptied,actors,location,None,None,i32::from(dwelling.0));}
-        if !others.is_empty() {let mut actors=vec![id];actors.extend(others);self.record(ChronicleName::HouseholdSplit,actors,location,None,None,i32::from(dwelling.0));}
+        if !robbed.is_empty() {let mut actors=vec![id];actors.extend(robbed);self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::StoreEmptied {taker:receipt_actors.next().expect("receipt requires taker"),owners:receipt_actors.by_ref().collect(),dwelling};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location);}
+        if !others.is_empty() {let mut actors=vec![id];actors.extend(others);self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::HouseholdSplit {leaver:receipt_actors.next().expect("receipt requires leaver"),housemates:receipt_actors.by_ref().collect(),dwelling};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location);}
         Ok(())
     }
     /// Stands a furnishing the actor holds in a free slot of their home.
@@ -794,7 +795,7 @@ impl World {
         if self.storing(item)>0 {let added=&mut self.dwellings[dwelling.index()].storage_added;*added=added.saturating_add(1);}
         if before.is_some()&&self.comfort_band(dwelling)!=before {
             let mut actors=vec![id];actors.extend(self.dwellings[dwelling.index()].tenants.iter().copied().filter(|tenant|*tenant!=id));
-            self.record(ChronicleName::HomeFurnished,actors,location,Some(item),None,i32::from(dwelling.0));
+            self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::HomeFurnished {furnisher:receipt_actors.next().expect("receipt requires furnisher"),housemates:receipt_actors.by_ref().collect(),furnishing:item,dwelling};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location);
         }
         Ok(())
     }
@@ -808,7 +809,7 @@ impl World {
         }
         if self.players[id.index()].home.heir==heir {return Ok(());}
         self.players[id.index()].home.heir=heir;
-        if let Some(heir)=heir {self.record(ChronicleName::HeirNamed,vec![id,heir],self.players[id.index()].body.location,None,None,0);}
+        if let Some(heir)=heir {self.record(Receipt::HeirNamed {owner:id,heir},self.players[id.index()].body.location);}
         Ok(())
     }
     /// Asks someone to share the proposer's home. Accepted, it is theirs to move in for
@@ -831,7 +832,7 @@ impl World {
         self.players[from.index()].standing.commitments.push(id);self.players[to.index()].standing.commitments.push(id);
         self.send_proposal_message(from,to,id);
         self.schedule(window.end,EventKind::CommitmentDeadline {id});
-        self.record(ChronicleName::CommitmentProposed,vec![from,to],self.players[from.index()].body.location,None,Some(id),0);
+        self.record(Receipt::CommitmentProposed {proposer:from,recipient:to,promise:id},self.players[from.index()].body.location);
         Ok(())
     }
     /// Carries out an accepted invitation once the two are together: the one asked pays
@@ -894,7 +895,7 @@ impl World {
             match counted(&lot.good,left).filter(|_|left>0) {Some(rest)=>lot.good=rest,None=>emptied.push((dwelling,at))}
             let item=if let Good::Item {item}=good {Some(item)} else {None};
             if let Some(item)=item {self.transfer_item(item,ItemOwner::Player(id));}
-            self.record(ChronicleName::EstateBought,vec![id,of],location,item,None,i32::try_from(cost).expect("checked to fit"));
+            self.record(Receipt::EstateBought {buyer:id,deceased:of,purchase:(item),price:i32::try_from(cost).expect("checked to fit")},location);
         }
         emptied.sort_by_key(|&(dwelling,at)|(dwelling,std::cmp::Reverse(at)));
         for (dwelling,at) in emptied {self.dwellings[dwelling.index()].sale.remove(at);}

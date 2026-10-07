@@ -7,6 +7,7 @@
 //! that is full takes nothing more up; it is never emptied for anyone, so what comes
 //! back to its owner or is made by their own hands may leave it over-full.
 
+use crate::receipt::Receipt;
 use a2_base::ids::*;
 use a2_base::fixed::mul_div;
 use a2_base::Stock;
@@ -146,7 +147,7 @@ impl World {
     pub(crate) fn left_behind(&mut self,id:PlayerId,location:LocationId,kind:ItemKindId) {
         let shelf=&mut self.players[id.index()].apothecary.shelf;
         shelf.left=shelf.left.saturating_add(1);
-        if self.content.items[kind.index()].kind==ItemKind::Key&&self.content.runtime.chronicle(ChronicleName::LeftBehind).is_some() {self.record(ChronicleName::LeftBehind,vec![id],location,None,None,i32::from(kind.0));}
+        if self.content.items[kind.index()].kind==ItemKind::Key&&self.content.runtime.chronicle(ChronicleName::LeftBehind).is_some() {self.record(Receipt::LeftBehind {finder:id,left_kind:kind},location);}
     }
     /// How many of a belt place's thing a fight can reach: what is held of it, as far as one place goes.
     fn belt_reach(&self,player:&Player,kind:ItemKindId,grade:u8)->u16 {
@@ -221,7 +222,7 @@ impl World {
         if self.aid_level(medic)==0 {return;}
         let shelf=&mut self.players[medic.index()].apothecary.shelf;
         shelf.lives=shelf.lives.saturating_add(1);
-        if self.content.runtime.chronicle(ChronicleName::MedicSaved).is_some() {self.record(ChronicleName::MedicSaved,vec![medic,saved],location,None,None,0);}
+        if self.content.runtime.chronicle(ChronicleName::MedicSaved).is_some() {self.record(Receipt::MedicSaved {medic,patient:saved},location);}
     }
     /// Uses one remedy outside a fight, on the actor or on someone standing where they
     /// are. What is only for a fight is refused, and so is a poultice with nothing to set:
@@ -295,7 +296,7 @@ impl World {
         player.wallet-=cost;
         player.apothecary.shelf.bought=player.apothecary.shelf.bought.saturating_add(qty);
         self.money_sinks+=u64::from(cost);self.ledger.money_sink(crate::ledger::MoneySink::Remedies,u64::from(cost));self.ledger.item_bought(item,u64::from(cost));
-        self.record(ChronicleName::Buy,vec![id],location,None,None,i32::try_from(cost).expect("price fits"));
+        self.record(Receipt::Buy {buyer:id,purchase:None,price:i32::try_from(cost).expect("price fits")},location);
         Ok(())
     }
     /// Counts remedies and field tools that came off someone's own still, loom or forge.
@@ -343,10 +344,10 @@ impl World {
         if carry.alive&&!ending.fled&&share<i64::from(content.apothecary.saved_below)
             && let Some(&(kind,..))=used.iter().filter(|(_,remedy,_)|mends(*remedy)).min_by_key(|(kind,remedy,_)|(remedy.index()!=RemedyKind::Antidote.index(),remedy.index()!=RemedyKind::Bandage.index(),*kind)) {
             let shelf=&mut self.players[id.index()].apothecary.shelf;shelf.saved=shelf.saved.saturating_add(1);
-            if told(ChronicleName::RemedySaved) {self.record(ChronicleName::RemedySaved,vec![id],location,None,None,i32::from(kind.0));}
+            if told(ChronicleName::RemedySaved) {self.record(Receipt::RemedySaved {user:id,remedy_kind:kind},location);}
         } else if lost && let Some(&(kind,..))=used.iter().find(|(_,remedy,last)|*last&&mends(*remedy)) {
             let shelf=&mut self.players[id.index()].apothecary.shelf;shelf.ran_out=shelf.ran_out.saturating_add(1);
-            if told(ChronicleName::RemedyRanOut) {self.record(ChronicleName::RemedyRanOut,vec![id],location,None,None,i32::from(kind.0));}
+            if told(ChronicleName::RemedyRanOut) {self.record(Receipt::RemedyRanOut {user:id,remedy_kind:kind},location);}
         }
         // Smoke turned it if they got away under it; anything else thrown or coated, if a
         // fight against several, or one that left them under half their strength, was won.
@@ -355,7 +356,7 @@ impl World {
             RemedyKind::Net|RemedyKind::FireFlask|RemedyKind::VenomPhial=>ending.won&&carry.alive&&(share<500||ending.foes>=3),
             _=>false,
         });
-        if let Some(&(kind,..))=turned&&told(ChronicleName::ToolTurnedFight) {self.record(ChronicleName::ToolTurnedFight,vec![id],location,None,None,i32::from(kind.0));}
+        if let Some(&(kind,..))=turned&&told(ChronicleName::ToolTurnedFight) {self.record(Receipt::ToolTurnedFight {user:id,tool_kind:kind},location);}
     }
     /// Whoever of `party` lived through a fight with something that poisons knows now
     /// that the place holds such a thing.
@@ -380,7 +381,7 @@ impl World {
     }
     /// Pack capacity warnings carry only the carrier and place, with no attempted-item payload.
     pub(crate) fn record_pack_full(&mut self,id:PlayerId,location:LocationId)->EventId {
-        self.record(ChronicleName::PackFull,vec![id],location,None,None,0)
+        self.record(Receipt::PackFull {carrier:id},location)
     }
     /// Someone has come back to a safe place. A pack that would hold nothing more is the
     /// end of a trip, counted each time and told the first.

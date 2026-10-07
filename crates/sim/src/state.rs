@@ -61,7 +61,7 @@ pub const MAX_HABITS:usize=4;
 /// The most kinds of stack anyone holds, whatever their pack: a bound on what is kept, not a rule.
 pub const MAX_STACK_KINDS:i64=48;
 /// The most beliefs anyone holds, whatever the pack's limit and the person's memory.
-pub const MAX_BELIEFS:i64=256;
+pub const MAX_BELIEFS:i64=768;
 /// How a person stood the first time they were asked what to do on one of their days:
 /// the level they were, what was in their purse and what they were carrying through it.
 /// A day spent wholly inside one long activity leaves no mark.
@@ -107,7 +107,7 @@ pub struct Player {
     pub episode_damage:u32, pub episode_remedies:u16,
     pub whimsy:a2_model::whimsy::Whimsy,
     pub fighting:FightingCarry, pub nerve:crate::life::leisure::Nerve,
-    pub mind:a2_protocol::MindStatus, pub last_outcome:Option<a2_protocol::ActionOutcome>,
+    pub mind:crate::mind::Mind, pub last_outcome:Option<a2_protocol::ActionOutcome>,
     pub cognition:crate::cognition_metrics::CognitionMetrics,
     pub wealth_history:[u32;7], pub last_review_day:u32,
     /// In the order they were taken on; a replacement takes the place of what it replaced.
@@ -184,10 +184,10 @@ pub struct PendingBattle { pub player:PlayerId, pub episode:EpisodeId, pub index
 pub struct PropagationRecord { pub time:SimTime, pub learner:PlayerId, pub key:FactKey, pub value:i32, pub confidence:Permille, pub source:Source, pub hops:u8 }
 /// A fight target needs one event domain even though monster and boss IDs each start at zero.
 #[derive(Clone,Copy,PartialEq,Eq,Debug)]
-pub(crate) enum Combatant { Monster(MonsterId), Boss(BossId) }
+pub enum Combatant { Monster(MonsterId), Boss(BossId) }
 /// The cause stored on a death receipt, including the four noncombat ways a person can die.
 #[derive(Clone,Copy,PartialEq,Eq,Debug)]
-pub(crate) enum DeathCause { Combatant(Combatant), Trap, Bleeding, Infection, #[allow(dead_code)] Unknown }
+pub enum DeathCause { Combatant(Combatant), Trap, Bleeding, Infection, #[allow(dead_code)] Unknown }
 
 
 /// A belief a traced decision rested on, as it was held when the decision was made:

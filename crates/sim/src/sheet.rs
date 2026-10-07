@@ -256,7 +256,7 @@ mod tests {
         let mut moved=0;
         for player in &world.players {
             let owned=world.observe(player.id);
-            let (borrowed,told)=(world.observe_view_minding(player.id,player.mind.clone()),crate::view::AgentView::from_observation(&owned));
+            let (borrowed,told)=(world.observe_view_minding(player.id,player.mind.status()),crate::view::AgentView::from_observation(&owned));
             assert_eq!(owned.me.sheet.traits.iter().map(|held|(held.kind,held.level)).collect::<Vec<_>>(),player.sheet.traits);
             for &stat in &stats {for base in [0,1000] {
                 let truth=world.stat(player.id,stat,base);
