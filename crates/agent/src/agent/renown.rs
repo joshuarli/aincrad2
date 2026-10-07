@@ -79,7 +79,7 @@ mod tests {
     use super::super::fixtures;
     fn with_nature(content:&mut Content,name:&str)->TraitId {
         let kind=TraitId(u16::try_from(content.traits.len()).unwrap());
-        content.traits.push(a2_content::TraitDef {family:a2_content::TraitFamily::Gift,..a2_content::TraitDef::axis(kind,name)});kind
+        content.traits.push(a2_content::TraitDef {family:a2_content::TraitFamily::Innate,..a2_content::TraitDef::axis(kind,name)});kind
     }
     #[test]
     fn ordinary_people_do_not_consider_theft_without_a_nature_or_extremity() {

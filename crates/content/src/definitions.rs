@@ -138,8 +138,8 @@ definition!(FactKindDef { id:FactKindId, name:String, args:Vec<FactType>, value:
     truth:Option<String>, track:bool, floor:u16, cap:u16 });
 spelled!(
     /// What kind of thing a trait is. A temperament axis is a permille value every person
-    /// has; everything else is held at a level from 1 to 5 or not at all.
-    TraitFamily { Temperament => "temperament", Gift => "gift", Flaw => "flaw", Fear => "fear", Aptitude => "aptitude", Knack => "knack", Appetite => "appetite", Keeping => "keeping", Lifestyle => "lifestyle" }
+    /// has; an innate nature is present or absent, and other traits have levels 1 to 5.
+    TraitFamily { Temperament => "temperament", Gift => "gift", Flaw => "flaw", Fear => "fear", Aptitude => "aptitude", Knack => "knack", Appetite => "appetite", Keeping => "keeping", Lifestyle => "lifestyle", Innate => "innate" }
 );
 definition!(
     /// What a fear is of: `what` says it in words, and the rest is what in a world sets it

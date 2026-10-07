@@ -523,9 +523,10 @@ fn validate_sheets(nodes:&[SourceNode],pack:&Content)->Result<()> {
     let live=|id:TraitId|!pack.is_retired(id);
     for def in pack.traits.iter().filter(|def|live(def.id)) {
         let refuse=|message:String|Err(at("trait",&def.name).error(format!("trait {}: {message}",def.name)));
-        let sign=match def.family {TraitFamily::Temperament|TraitFamily::Lifestyle=>0,TraitFamily::Flaw|TraitFamily::Fear=>-1,TraitFamily::Gift|TraitFamily::Aptitude|TraitFamily::Knack|TraitFamily::Appetite|TraitFamily::Keeping=>1};
+        let sign=match def.family {TraitFamily::Temperament|TraitFamily::Lifestyle|TraitFamily::Innate=>0,TraitFamily::Flaw|TraitFamily::Fear=>-1,TraitFamily::Gift|TraitFamily::Aptitude|TraitFamily::Knack|TraitFamily::Appetite|TraitFamily::Keeping=>1};
         if i32::from(def.weight).signum()!=sign {return refuse(format!("a {} has a {} weight",def.family.name(),match sign {0=>"zero",1=>"positive",_=>"negative"}));}
         if def.title.is_empty() || def.describe.is_empty() {return refuse("title and describe say what it is and cannot be empty".into());}
+        if def.family==TraitFamily::Innate&&(def.levels.len()!=1||!def.modifiers.is_empty()||def.about!=TraitAbout::Nothing||def.opposite.is_some()) {return refuse("an innate nature has one name, no stat benefit and no purchased opposite".into());}
         if def.family==TraitFamily::Temperament {
             if def.low.len()!=5 || def.levels.len()!=5 {return refuse("a temperament axis names five levels toward each end, in low and in levels".into());}
             if !def.modifiers.is_empty() || def.opposite.is_some() || def.about!=TraitAbout::Nothing || def.earned_by.is_some() {return refuse("a temperament axis is read as a number: it carries no modifier, opposite or subject".into());}
