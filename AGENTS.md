@@ -93,7 +93,8 @@ which pack its declarations are for in one of two ways:
   must not affect the world pack fingerprint.
 - `pack "codex"` files (`floors/<n>/codex.kdl`) hold what is said of items, places and
   creatures and what each creature eats. They are files of their own for the same
-  reason; nothing in the simulation reads them. `a2-cardinal codex-gaps content` lists
+  reason; nothing in the simulation reads them. An item is described nowhere else:
+  the world pack refuses a `describe` on anything a person can hold. `a2-cardinal codex-gaps content` lists
   what is still unsaid.
 
 Source order is ID order: files are read by path, declarations in file order. The

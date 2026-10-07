@@ -11,7 +11,6 @@ item "Glass Estuary Goby" {
 }
 
 fish "Glass Estuary Goby" {
-    describe "The almost clear goby disappears against wet sand until its two dark eyes turn."
 }
 
 item "Sand Anchovy" {
@@ -22,7 +21,6 @@ item "Sand Anchovy" {
 }
 
 fish "Sand Anchovy" {
-    describe "Small anchovies enter the shore shallows in a bright ribbon behind the first returning wave."
 }
 
 item "Coast Mullet" {
@@ -33,7 +31,6 @@ item "Coast Mullet" {
 }
 
 fish "Coast Mullet" {
-    describe "Thick-lipped mullet feed where river silt spreads over the estuary's sand."
 }
 
 item "River Mouth Bream" {
@@ -44,7 +41,6 @@ item "River Mouth Bream" {
 }
 
 fish "River Mouth Bream" {
-    describe "A high back and dark tail mark bream moving between the fresh outflow and the salt edge."
 }
 
 item "Striped Shore Grunt" {
@@ -55,7 +51,6 @@ item "Striped Shore Grunt" {
 }
 
 fish "Striped Shore Grunt" {
-    describe "Thin yellow stripes stay visible beneath the shade of the palm-shore landing."
 }
 
 item "Pale Whiting" {
@@ -66,7 +61,6 @@ item "Pale Whiting" {
 }
 
 fish "Pale Whiting" {
-    describe "A pointed nose probes the wash line just beyond the exposed sand."
 }
 
 item "Silver Snook" {
@@ -77,7 +71,6 @@ item "Silver Snook" {
 }
 
 fish "Silver Snook" {
-    describe "One dark lateral stripe divides the snook's silver flank from gill to tail."
 }
 
 item "Mangrove Jack" {
@@ -88,7 +81,6 @@ item "Mangrove Jack" {
 }
 
 fish "Mangrove Jack" {
-    describe "Its copper-red body hides well beneath the roots overhanging the shore pool."
 }
 
 item "Black Cove Drum" {
@@ -99,7 +91,6 @@ item "Black Cove Drum" {
 }
 
 fish "Black Cove Drum" {
-    describe "A blunt black fish carries a row of short feelers beneath its chin."
 }
 
 item "Estuary Tarpon" {
@@ -110,7 +101,6 @@ item "Estuary Tarpon" {
 }
 
 fish "Estuary Tarpon" {
-    describe "Large hard scales throw back the light whenever this long fish rolls at the river mouth."
 }
 
 item "Deep Cove Grouper" {
@@ -121,7 +111,6 @@ item "Deep Cove Grouper" {
 }
 
 fish "Deep Cove Grouper" {
-    describe "A broad mottled head remains just inside the cove's deepest rock cleft."
 }
 
 item "Old Harbour" {
@@ -135,7 +124,6 @@ fish "Old Harbour" {
     named #true
     strength 834
     lore "Rixio boatmen call any sudden line of empty moorings proof that Old Harbour has passed beneath them."
-    describe "A huge tarpon has one missing scale that leaves a dark thumbprint behind the leading fin."
 }
 
 item "Red Wake" {
@@ -149,7 +137,6 @@ fish "Red Wake" {
     named #true
     strength 849
     lore "People who fish the cove say its wake looks red only because nobody notices it before sunset."
-    describe "The hidden grouper is red-brown from head to tail, with pale scars around a crushing mouth."
 }
 
 water "Red Dune River Mouth" {

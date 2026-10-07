@@ -33,14 +33,12 @@ world {
     }
 
     key "Aghiera Ember Scale" {
-        describe "A dark red scale at the root of Aghiera's left wing can be lifted once the wing is broken; struck on its own face it shatters instead."
         from how="boss-part" id="Aghiera The Igneous Wyrm"
         harvest part="left-wing" state="broken"
         chance 1000
     }
 
     key "Sunscale Jawplate" {
-        describe "The jaw plate separates along its seam when the Sunscale's head breaks, ending the snapping reach that guards the cove."
         from how="boss-part" id="Sunscale Crocodile"
         harvest part="head" state="broken"
         chance 1000
@@ -54,7 +52,6 @@ world {
     }
 
     key "Mudjaw Tail Ridge" {
-        describe "A row of joined hard scales follows the tail's upper edge; taking it means cutting behind the crocodile while it can still turn."
         from how="drop" id="Mudjaw Crocodile"
         harvest part="tail" state="severed"
         chance 100
@@ -68,7 +65,6 @@ world {
     }
 
     key "Shieldbearer Arm Loop" {
-        describe "The shield loop sits beneath the left forearm and survives removal only when the arm is severed instead of battered against its shield."
         from how="drop" id="Lizardman Shieldbearer"
         harvest part="left-arm" state="severed"
         chance 80
@@ -82,7 +78,6 @@ world {
     }
 
     key "Old Harbour Gill Bone" {
-        describe "The great estuary fish has a curved gill bone thick enough to brace a long blade socket."
         from how="fish" id="Red Dune River Mouth"
         chance 1000
     }
@@ -95,7 +90,6 @@ world {
     }
 
     key "Red Wake Tooth" {
-        describe "A heavy tooth from Red Wake has a dark red root and a clean white point worn blunt by shellfish."
         from how="fish" id="Smugglers' Red Pool"
         chance 1000
     }
@@ -108,7 +102,6 @@ world {
     }
 
     key "Cove Sailcloth Fold" {
-        describe "A tarred chest in the hidden cove protects a square of densely woven sailcloth, with its original folded edges still sound."
         from how="chest" id="smugglers-tarred-chest"
         chance 1000
     }
@@ -121,7 +114,6 @@ world {
     }
 
     key "Tide Bronze Swivel" {
-        describe "A bronze swivel was packed with a tide-cave store; its two eyes still turn without scraping the pin between them."
         from how="chest" id="tide-store-swivel-box"
         chance 1000
     }
@@ -134,7 +126,6 @@ world {
     }
 
     key "Rixio Netmaker's Needle" {
-        describe "The netmaker's old bone needle has lost its point but retains the smooth long eye that makes it useful to other trades."
         from how="quest" id="supper-before-the-tide"
         chance 1000
     }
@@ -358,7 +349,6 @@ world {
     tool "Estuary Palm Rod" {
         kind "rod"
         grade-shift 0
-        describe "A salt-wiped palmwood rod tolerates daily shore use but must give line to either of the two great fish."
     }
 
     recipe "make-estuary-palm-rod" {
@@ -386,7 +376,6 @@ world {
         grade-shift 2
         opens "Old Harbour"
         opens "Red Wake"
-        describe "Dense cove sailcloth braces the underside of a palmwood joint; the folded selvage lies away from the hand that must resist an offshore run."
     }
 
     recipe "make-red-root-rod" {
@@ -413,7 +402,6 @@ world {
     furnishing "Rixio Slatted Bed" {
         kind "bed"
         comfort 1
-        describe "Narrow spaces between the slats let damp bedding air from beneath during the bright coastal morning."
     }
 
     recipe "make-rixio-slatted-bed" {
@@ -439,7 +427,6 @@ world {
     furnishing "Volupta Plain Screen Curtains" {
         kind "curtains"
         comfort 1
-        describe "Dense unpatterned curtains stop gaming-room lamplight without advertising whose room is occupied above it."
     }
 
     recipe "make-volupta-plain-screen-curtains" {
@@ -465,7 +452,6 @@ world {
     furnishing "Shore Washing Tub" {
         kind "tub"
         comfort 2
-        describe "A broad low rim gives room to rinse salt from a cloak before stepping into the deeper end."
     }
 
     recipe "make-shore-washing-tub" {

@@ -11,7 +11,6 @@ item "Moor Minnow" {
 }
 
 fish "Moor Minnow" {
-    describe "A dark little minnow collects under the grassy lip wherever the loch bank overhangs the water."
 }
 
 item "Basalt Loach" {
@@ -22,7 +21,6 @@ item "Basalt Loach" {
 }
 
 fish "Basalt Loach" {
-    describe "Its flat spotted body fits the thin space beneath a broken basalt step."
 }
 
 item "Black Moor Roach" {
@@ -33,7 +31,6 @@ item "Black Moor Roach" {
 }
 
 fish "Black Moor Roach" {
-    describe "Grey-backed roach browse the submerged grass around the loch's shallow eastern edge."
 }
 
 item "Highland Whitefish" {
@@ -44,7 +41,6 @@ item "Highland Whitefish" {
 }
 
 fish "Highland Whitefish" {
-    describe "A small mouth and silver scales mark the whitefish feeding above the cold gravel."
 }
 
 item "Ridge Dace" {
@@ -55,7 +51,6 @@ item "Ridge Dace" {
 }
 
 fish "Ridge Dace" {
-    describe "The dace follows the narrow run between the step pool's two deepest hollows."
 }
 
 item "Coldwater Perch" {
@@ -66,7 +61,6 @@ item "Coldwater Perch" {
 }
 
 fish "Coldwater Perch" {
-    describe "Dark fins and a pale belly flash beneath the step pool's clear wind-rippled surface."
 }
 
 item "Moor Brown Trout" {
@@ -77,7 +71,6 @@ item "Moor Brown Trout" {
 }
 
 fish "Moor Brown Trout" {
-    describe "Large brown spots crowd the trout's flank, almost joining above the lateral line."
 }
 
 item "Black Step Char" {
@@ -88,7 +81,6 @@ item "Black Step Char" {
 }
 
 fish "Black Step Char" {
-    describe "The char's back is as dark as wet basalt but its paired fins have thin white edges."
 }
 
 item "Road Pool Grayling" {
@@ -99,7 +91,6 @@ item "Road Pool Grayling" {
 }
 
 fish "Road Pool Grayling" {
-    describe "A high patterned dorsal fin opens when the fish turns over the hidden road pool's gravel."
 }
 
 item "Long Moor Burbot" {
@@ -110,7 +101,6 @@ item "Long Moor Burbot" {
 }
 
 fish "Long Moor Burbot" {
-    describe "A single chin barbel sweeps the loch bed ahead of a long mottled body."
 }
 
 item "Silver Crown Trout" {
@@ -121,7 +111,6 @@ item "Silver Crown Trout" {
 }
 
 fish "Silver Crown Trout" {
-    describe "Pale scales form a broken crown behind the head of trout from the sheltered road water."
 }
 
 item "Black Bell" {
@@ -135,7 +124,6 @@ fish "Black Bell" {
     named #true
     strength 912
     lore "Moor anglers say a low knock under the bank precedes its arrival, though no one has found what it strikes."
-    describe "A massive burbot has a broad dark jaw and one pale patch below the throat."
 }
 
 item "Ash Fin" {
@@ -149,7 +137,6 @@ fish "Ash Fin" {
     named #true
     strength 927
     lore "A traveller once followed that pale fin along the hidden road for a whole dawn without finding where the pool ended."
-    describe "An old trout carries one almost white dorsal fin above an otherwise smoke-coloured back."
 }
 
 water "Black Moor Loch" {

@@ -11,7 +11,6 @@ item "Dust Minnow" {
 }
 
 fish "Dust Minnow" {
-    describe "The minnow keeps to a thin clear band above the cistern's settled dust."
 }
 
 item "Blind Well Loach" {
@@ -22,7 +21,6 @@ item "Blind Well Loach" {
 }
 
 fish "Blind Well Loach" {
-    describe "Its eyes are pale pinpoints beneath the stone lip of the shallow well pool."
 }
 
 item "Sunscale Carp" {
@@ -33,7 +31,6 @@ item "Sunscale Carp" {
 }
 
 fish "Sunscale Carp" {
-    describe "Copper scales brighten where the cistern shaft admits a square of midday light."
 }
 
 item "Clay Bream" {
@@ -44,7 +41,6 @@ item "Clay Bream" {
 }
 
 fish "Clay Bream" {
-    describe "Fine red silt collects along the bream's lower fin and brushes off in the creel."
 }
 
 item "Well Barbel" {
@@ -55,7 +51,6 @@ item "Well Barbel" {
 }
 
 fish "Well Barbel" {
-    describe "Short white feelers search the rubble dropped into the old wash well."
 }
 
 item "Stone Perch" {
@@ -66,7 +61,6 @@ item "Stone Perch" {
 }
 
 fish "Stone Perch" {
-    describe "Broken dark bands match the alternating stone and shadow beneath the well edge."
 }
 
 item "Cistern Catfish" {
@@ -77,7 +71,6 @@ item "Cistern Catfish" {
 }
 
 fish "Cistern Catfish" {
-    describe "A flat head lets this catfish slide beneath the lowest surviving stone watercourse."
 }
 
 item "Longfin Well Loach" {
@@ -88,7 +81,6 @@ item "Longfin Well Loach" {
 }
 
 fish "Longfin Well Loach" {
-    describe "Its long paired fins feel their way around a stone before the fish commits its body."
 }
 
 item "Bone White Eel" {
@@ -99,7 +91,6 @@ item "Bone White Eel" {
 }
 
 fish "Bone White Eel" {
-    describe "No dark stripe breaks the eel's colour in the lightless ossuary sump."
 }
 
 item "Oldhead Pike" {
@@ -110,7 +101,6 @@ item "Oldhead Pike" {
 }
 
 fish "Oldhead Pike" {
-    describe "A pike from the cistern's cold bottom carries a squared old jaw and a scar across one gill cover."
 }
 
 item "Marbled Catfish" {
@@ -121,7 +111,6 @@ item "Marbled Catfish" {
 }
 
 fish "Marbled Catfish" {
-    describe "Brown islands mark the fish's pale skin, each outlined as sharply as a mosaic piece."
 }
 
 item "The Stonemason" {
@@ -135,7 +124,6 @@ fish "The Stonemason" {
     named #true
     strength 756
     lore "Searchers claim a fresh scrape on a dressed block means the Stonemason has moved another stone in the night."
-    describe "A massive catfish can rest its whole broad chin on the worn edge of a cistern step."
 }
 
 item "The Widow" {
@@ -149,7 +137,6 @@ fish "The Widow" {
     named #true
     strength 771
     lore "The ossuary water is said to rise by a finger's width when she uncoils beneath the lowest stair."
-    describe "A long white eel has a dark ring around its head and no other mark from jaw to tail."
 }
 
 water "Forum Cistern Mouth" {

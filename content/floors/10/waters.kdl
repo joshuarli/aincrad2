@@ -11,7 +11,6 @@ item "Terrace Minnow" {
 }
 
 fish "Terrace Minnow" {
-    describe "A little bronze fish travels between rice channels whenever the weir water rises over their lips."
 }
 
 item "Stone Spined Goby" {
@@ -22,7 +21,6 @@ item "Stone Spined Goby" {
 }
 
 fish "Stone Spined Goby" {
-    describe "The goby wedges itself beneath bamboo-run pebbles, showing only its broad head."
 }
 
 item "Silver Hill Dace" {
@@ -33,7 +31,6 @@ item "Silver Hill Dace" {
 }
 
 fish "Silver Hill Dace" {
-    describe "Silver sides flash over the pale gravel above the terrace weir."
 }
 
 item "Ricefield Carp" {
@@ -44,7 +41,6 @@ item "Ricefield Carp" {
 }
 
 fish "Ricefield Carp" {
-    describe "A round-bellied carp feeds along the flooded terrace edge without entering the narrow planting rows."
 }
 
 item "Bamboo Loach" {
@@ -55,7 +51,6 @@ item "Bamboo Loach" {
 }
 
 fish "Bamboo Loach" {
-    describe "Long thin barbels feel along the roots binding the bamboo run's banks."
 }
 
 item "Redfin Crucian" {
@@ -66,7 +61,6 @@ item "Redfin Crucian" {
 }
 
 fish "Redfin Crucian" {
-    describe "A bright red lower fin shows when the crucian tips to feed beneath drifting bamboo leaves."
 }
 
 item "Hill Ayu" {
@@ -77,7 +71,6 @@ item "Hill Ayu" {
 }
 
 fish "Hill Ayu" {
-    describe "A small golden mark behind the gill stands out as the fish grazes stones in the weir current."
 }
 
 item "Spotted Bamboo Char" {
@@ -88,7 +81,6 @@ item "Spotted Bamboo Char" {
 }
 
 fish "Spotted Bamboo Char" {
-    describe "White spots are crowded near the tail of char holding beneath the run's deepest root shelf."
 }
 
 item "Sazanka Spring Trout" {
@@ -99,7 +91,6 @@ item "Sazanka Spring Trout" {
 }
 
 fish "Sazanka Spring Trout" {
-    describe "A clean pink flank marks trout from the cold spring feeding the hidden forge pool."
 }
 
 item "Long River Eel" {
@@ -110,7 +101,6 @@ item "Long River Eel" {
 }
 
 fish "Long River Eel" {
-    describe "Its thick tail curls against the terrace channel stones when it tries to hold position in a landing net."
 }
 
 item "Red Gate Salmon" {
@@ -121,7 +111,6 @@ item "Red Gate Salmon" {
 }
 
 fish "Red Gate Salmon" {
-    describe "A hooked lower jaw and reddish sides distinguish the large fish resting in the sheltered spring water."
 }
 
 item "Old White Whisker" {
@@ -135,7 +124,6 @@ fish "Old White Whisker" {
     named #true
     strength 950
     lore "The terrace keeper says the old fish has outlasted three replacement weir boards and will probably outlast the fourth."
-    describe "A huge catfish has two long pale barbels and a flat jaw scarred by the terrace weir."
 }
 
 item "Red Sleeve" {
@@ -149,7 +137,6 @@ fish "Red Sleeve" {
     named #true
     strength 950
     lore "Forgers leave their first cup of spring water untouched when that red patch passes the intake stone."
-    describe "A long trout bears a broad red patch just behind one leading fin, as though colour had run down its shoulder."
 }
 
 water "Terrace Weir Reach" {

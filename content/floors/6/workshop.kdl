@@ -33,14 +33,12 @@ world {
     }
 
     key "Irrational Cornerstone" {
-        describe "A dense corner block works loose from the Cube's left arm once that arm is broken; striking the block's own broad face until it crumbles loses the clean inner angle."
         from how="boss-part" id="The Irrational Cube"
         harvest part="left-arm" state="broken"
         chance 1000
     }
 
     key "Stoneback Crown Scale" {
-        describe "The Stoneback's crown scale lifts from the fractured ridge when its head breaks, leaving the bite without its armored brow."
         from how="boss-part" id="Great Stoneback"
         harvest part="head" state="broken"
         chance 1000
@@ -54,7 +52,6 @@ world {
     }
 
     key "Redscale Tail Collar" {
-        describe "An unbroken ring of thick scales surrounds the cut tail base and becomes useless if the tail is merely battered flat."
         from how="drop" id="Redscale Lizard"
         harvest part="tail" state="severed"
         chance 140
@@ -68,7 +65,6 @@ world {
     }
 
     key "Kite Wing Spar" {
-        describe "The outer spar is long and hollow, requiring a cut at the moving wing joint rather than a crushing blow to the bird."
         from how="drop" id="Razor Kite"
         harvest part="right-wing" state="severed"
         chance 90
@@ -82,7 +78,6 @@ world {
     }
 
     key "Quarry Sleeper Head Plate" {
-        describe "The sleeper's broad head plate is almost rectangular, with a raised rim where it has rubbed the quarry step."
         from how="fish" id="Flooded Quarry Steps"
         chance 1000
     }
@@ -95,7 +90,6 @@ world {
     }
 
     key "Pale Mouth Tooth" {
-        describe "The hidden fish yields one long tooth with a shallow channel down its inner face."
         from how="fish" id="Gale Cleft Underpool"
         chance 1000
     }
@@ -108,7 +102,6 @@ world {
     }
 
     key "Gale Cleft Cedar Block" {
-        describe "An old mason's chest kept this imported cedar block dry; its tight grain remains fragrant when the surface is pared."
         from how="chest" id="gale-cleft-cedar-chest"
         chance 1000
     }
@@ -121,7 +114,6 @@ world {
     }
 
     key "Vault Angle Pin" {
-        describe "A bent iron pin was forged around an exact stone corner, keeping a sharper inner angle than a cold-bent bar."
         from how="chest" id="mason-angle-coffer"
         chance 1000
     }
@@ -134,7 +126,6 @@ world {
     }
 
     key "Stachion Gauge Plate" {
-        describe "A mason's worn measuring plate still has one true edge, given away after a replacement is supplied to the work crew."
         from how="quest" id="the-spare-gauge"
         chance 1000
     }
@@ -358,7 +349,6 @@ world {
     tool "Quarry Shaft Rod" {
         kind "rod"
         grade-shift 0
-        describe "A stiff, short rod can lift an ordinary catch up a dressed stone wall without striking its tip against the opposite face."
     }
 
     recipe "make-quarry-shaft-rod" {
@@ -386,7 +376,6 @@ world {
         grade-shift 2
         opens "Quarry Sleeper"
         opens "Pale Mouth"
-        describe "The dry cedar block is carved into a long, springing lower section, with the line guide set clear of the abrasive quarry wall."
     }
 
     recipe "make-pale-tooth-rod" {
@@ -413,7 +402,6 @@ world {
     furnishing "Stachion Stonefoot Table" {
         kind "table"
         comfort 1
-        describe "Broad wooden feet fit around the uneven stone pads left by a former workbench."
     }
 
     recipe "make-stachion-stonefoot-table" {
@@ -439,7 +427,6 @@ world {
     furnishing "Gosukai Shade Bedding" {
         kind "bedding"
         comfort 2
-        describe "A dense lower pad insulates a sleeper from cold stone while the loose upper cover can be folded away at noon."
     }
 
     recipe "make-gosukai-shade-bedding" {
@@ -465,7 +452,6 @@ world {
     furnishing "Canyon Hood Stove" {
         kind "stove"
         comfort 2
-        describe "A deep metal hood turns the little stove's heat into a room instead of letting it escape straight up the chimney."
     }
 
     recipe "make-canyon-hood-stove" {

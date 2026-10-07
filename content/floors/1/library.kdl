@@ -12,7 +12,6 @@ item "The Apprentice's Hammer" {
 
 book "The Apprentice's Hammer" {
     craft "smithing"
-    describe "The book Tolbana's smith sells to anyone who asks why a sword costs what it does: how to draw out a practice blade, then the town's iron sword and each of the ten other pieces on his rack, then fittings and a wall cresset from kobold scrap. The margins are full of weights and heats in a careful hand."
     teaches "make-recruit-s-practice-blade"
     teaches "make-tolbana-iron-sword"
     teaches "make-tolbana-iron-sabre"
@@ -41,7 +40,6 @@ item "Needle and Awl" {
 
 book "Needle and Awl" {
     craft "tailoring"
-    describe "A pattern book that begins with the two things every new player wears, a cloak against rain and a hide vest against a spearpoint, and ends with what a room wants on a floor that has boars and no flax. The patterns fold out and the awl holes are marked to be pricked through the page."
     teaches "make-novice-s-traveling-cloak"
     teaches "make-kobold-hide-vest"
     teaches "make-boar-hide-door-curtain"
@@ -60,7 +58,6 @@ item "A Forester's Table" {
 
 book "A Forester's Table" {
     craft "cooking"
-    describe "A woodman's cookbook, written for someone with one pot, one fire and whatever the day put in the bag: boar, brown caps, honey, a mixed catch. It gives no measures, only what the food should look like when it is done."
     teaches "boar-skewers"
     teaches "mushroom-soup"
     teaches "honey-cakes"
@@ -80,7 +77,6 @@ item "On the Curing of Hides" {
 
 book "On the Curing of Hides" {
     craft "tailoring"
-    describe "The Horunka tanner's own working book, handed over once someone has shown they can bring in a hide worth the vat. Past the liming and the scraping it reaches the work he never sells: a coat with a sentinel's plate inside it, and gauntlets faced with claw."
     teaches "make-sentinel-coat"
     teaches "make-burrower-gauntlets"
     min-proficiency 300
@@ -96,7 +92,6 @@ item "Kobold Ironwork" {
 
 book "Kobold Ironwork" {
     craft "smithing"
-    describe "A player's cloth-bound notes on how the ruin kobolds forge: low heat, long soaking, an edge set with whatever is harder than the iron. Five of their own patterns are drawn out in full, and it ends with two no kobold ever made, a falchion edged with fang and a pick beaked with a sting."
     teaches "make-kobold-iron-sword"
     teaches "make-kobold-iron-scimitar"
     teaches "make-kobold-iron-rapier"
@@ -118,7 +113,6 @@ item "The Hollow Notebook" {
 
 book "The Hollow Notebook" {
     craft "smithing"
-    describe "Loose pages in a waxed wrapper, left by someone who camped in the Hidden Hollow long enough to learn what its amber is good for. Half of it is a map only its writer could follow; the other half is a rapier and a wrist charm, each built round one bead."
     teaches "make-amber-set-rapier"
     teaches "make-hollow-charm"
     min-proficiency 400
@@ -135,7 +129,6 @@ item "Lake and Pan" {
 
 book "Lake and Pan" {
     craft "carpentry"
-    describe "A fisher's daybook from a hut beside a pool that is on no map. The front is a pike rod and a wading staff, with every splice drawn step by step; the back is what to do with the fish such rods bring in, by someone who ate alone and ate well."
     teaches "make-wading-staff"
     teaches "make-pike-rod"
     teaches "grilled-trout-with-herb-butter"
@@ -158,7 +151,6 @@ item "The Cellarman's Hand" {
 
 book "The Cellarman's Hand" {
     craft "mixing"
-    describe "The ledger of the last cellarman at Tolbana's old mill, with his brewing entered at the back in the same neat columns as the grain accounts. Two entries are underlined: a mead from forest honey, and the clear spirit he ran off down there when the miller was away."
     teaches "forest-mead"
     teaches "old-mill-clear"
     min-proficiency 280
@@ -175,7 +167,6 @@ item "The Lord's Armory" {
 
 book "The Lord's Armory" {
     craft "smithing"
-    describe "A roll of kobold hide found in Illfang's chamber once he is dead, inked with the patterns his own smiths worked to: mail of scale over plate, and a great blade built on a spine of bone. The measures are a kobold lord's, and a reader has to cut everything by half."
     teaches "make-kingscale-mail"
     teaches "make-the-lords-edge"
     min-proficiency 580
@@ -191,7 +182,6 @@ item "The Angler's Almanac" {
 }
 
 book "The Angler's Almanac" {
-    describe "A pocket book of the first floor's waters, set out fish by fish: where each is found, when it feeds and what it wants on the hook. It teaches no craft and saves a new angler a month of empty baskets."
     fact "Silver sardines are taken only in the Mere, where they are the commonest catch."
     fact "Rainbow trout rise in the Millrace from five in the evening until eight."
     fact "Speckled char bite in the Millrace only when it rains, and nothing less than a trout rod holds one."

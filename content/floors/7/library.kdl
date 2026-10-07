@@ -12,7 +12,6 @@ item "The Salt Road Workshop" {
 
 book "The Salt Road Workshop" {
     craft "smithing"
-    describe "The work notes keep exposed metal fittings small and replaceable, from rod joints to ordinary armour ties."
     teaches "make-rixio-sabre"
     teaches "make-river-pike"
     teaches "make-volupta-rapier"
@@ -36,7 +35,6 @@ item "Fish at the River Mouth" {
 
 book "Fish at the River Mouth" {
     craft "cooking"
-    describe "The tavern cook leaves a margin beside the imported soy sauce recipe for the next batch's differences."
     teaches "ginger-crocodile-strips"
     teaches "tide-crab-coconut-pot"
     teaches "turtle-and-green-papaya"
@@ -65,7 +63,6 @@ item "Cool Cups, Warm Casks" {
 
 book "Cool Cups, Warm Casks" {
     craft "mixing"
-    describe "The book puts adult fermented drinks in a separate section from the coconut milk and lime cups served to everyone."
     teaches "rixio-toasted-coconut-milk"
     teaches "volupta-lime-crush"
     teaches "shore-ginger-ale"
@@ -87,7 +84,6 @@ item "The Netmaker's Long Tool" {
 
 book "The Netmaker's Long Tool" {
     craft "smithing"
-    describe "A halberd pattern shares its binding diagram with the needles used on a river net."
     teaches "make-estuary-halberd"
     min-proficiency 640
     from how="quest" id="a-needle-for-the-long-net"
@@ -102,7 +98,6 @@ item "The Guard against the Salt" {
 
 book "The Guard against the Salt" {
     craft "smithing"
-    describe "Each metal pattern includes the small corner where salt water would otherwise sit after a day on the quay."
     teaches "make-tail-ridge-halberd"
     teaches "make-arm-loop-rapier"
     teaches "make-sunscale-jaw-mace"
@@ -120,7 +115,6 @@ item "Sailcloth on the Brow" {
 
 book "Sailcloth on the Brow" {
     craft "tailoring"
-    describe "The cap is drawn in cross-section to show why the cloth must project rather than merely cover the forehead."
     teaches "make-sailcloth-brow-cap"
     teaches "make-swivel-tie-bracers"
     teaches "make-tide-bracers"
@@ -140,7 +134,6 @@ item "Palmwood under Strain" {
 
 book "Palmwood under Strain" {
     craft "carpentry"
-    describe "Palmwood grain, the direction of a cloth weave, and the hand below the joint each receive a separate working drawing."
     teaches "make-netmaker-s-palm-staff"
     teaches "make-red-root-rod"
     teaches "make-palmwood-staff"
@@ -162,7 +155,6 @@ item "At the Wyrm's Rest" {
 
 book "At the Wyrm's Rest" {
     craft "smithing"
-    describe "One sealed ironwork folio is left on a dry ledge in the Wyrm Crucible after Aghiera is defeated."
     teaches "make-harbour-gill-greatblade"
     teaches "make-cove-jaw-greataxe"
     teaches "make-igneous-greatblade"
@@ -179,7 +171,6 @@ item "The Fresh and Salt Seam" {
 }
 
 book "The Fresh and Salt Seam" {
-    describe "An estuary angler records the fish of the river mouth separately from those beneath the shore landing."
     fact "Red Dune River Mouth occupies the Red-Dune Estuary."
     fact "Rain on the river mouth at hours 6 to 8 is when Old Harbour will come to a ball of coconut paste."
     fact "Estuary tarpon takes crab roe between hours 5 and 9."

@@ -11,7 +11,6 @@ item "Canal Sprat" {
 }
 
 fish "Canal Sprat" {
-    describe "Small translucent fish collect against the lake's outflow where the surface hardly seems to move."
 }
 
 item "Reed Goby" {
@@ -22,7 +21,6 @@ item "Reed Goby" {
 }
 
 fish "Reed Goby" {
-    describe "A speckled goby perches on the cut ends of drowned reeds along the canal shelf."
 }
 
 item "Lake Mullet" {
@@ -33,7 +31,6 @@ item "Lake Mullet" {
 }
 
 fish "Lake Mullet" {
-    describe "Broad silver mullet graze the silt film on stones just below the bright water."
 }
 
 item "Caldera Roach" {
@@ -44,7 +41,6 @@ item "Caldera Roach" {
 }
 
 fish "Caldera Roach" {
-    describe "A brass tint spreads across the sides of roach from the warm northern lake margin."
 }
 
 item "Canal Eel" {
@@ -55,7 +51,6 @@ item "Canal Eel" {
 }
 
 fish "Canal Eel" {
-    describe "The eel noses along the mortar joints beneath Rovia's busiest boat steps."
 }
 
 item "Reed Bream" {
@@ -66,7 +61,6 @@ item "Reed Bream" {
 }
 
 fish "Reed Bream" {
-    describe "This bream turns sideways to pass through gaps between the reed roots."
 }
 
 item "Blue Gill Bass" {
@@ -77,7 +71,6 @@ item "Blue Gill Bass" {
 }
 
 fish "Blue Gill Bass" {
-    describe "A blue crescent behind each gill cover shows briefly before the fish slips under a floating leaf mat."
 }
 
 item "Gold Barbel" {
@@ -88,7 +81,6 @@ item "Gold Barbel" {
 }
 
 fish "Gold Barbel" {
-    describe "The canal barbel's four feelers are bright yellow even in water stained by boat traffic."
 }
 
 item "Chapel Tench" {
@@ -99,7 +91,6 @@ item "Chapel Tench" {
 }
 
 fish "Chapel Tench" {
-    describe "A pale belly and dark green back divide sharply along the fish's broad flank."
 }
 
 item "Deep Lake Pike" {
@@ -110,7 +101,6 @@ item "Deep Lake Pike" {
 }
 
 fish "Deep Lake Pike" {
-    describe "A long pike waits below the layer where the lake's bright colour changes to blue-black."
 }
 
 item "Pear Orchard Eel" {
@@ -121,7 +111,6 @@ item "Pear Orchard Eel" {
 }
 
 fish "Pear Orchard Eel" {
-    describe "The eel's thick tail is scarred by the forked roots beneath the flooded orchard."
 }
 
 item "Caldera Grandfather" {
@@ -135,7 +124,6 @@ fish "Caldera Grandfather" {
     named #true
     strength 717
     lore "Boatmen say the oldest stone mooring was built where this fish first broke a line."
-    describe "A huge bream rises almost vertically, showing a blunt head before the rest of its broad body."
 }
 
 item "Chapel Bride" {
@@ -149,7 +137,6 @@ fish "Chapel Bride" {
     named #true
     strength 732
     lore "Those who see a pale shape beside the submerged doorway disagree whether it entered the chapel or came out."
-    describe "A white tench with a pink-edged scale line circles the drowned chapel step without touching it."
 }
 
 water "Caldera Mooring Water" {

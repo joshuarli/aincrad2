@@ -13,7 +13,6 @@ world {
         group "fish"
         from how="drop" id="Reed Crab"
         raw-risk "food-poisoned"
-        describe "The body meat lifts in small sweet clumps around a central ridge of thin shell."
     }
 
     item "Marsh Serpent Cut" {
@@ -27,7 +26,6 @@ world {
         group "red-meat"
         from how="drop" id="Marsh Serpent"
         raw-risk "food-poisoned"
-        describe "A long boneless strip shrinks sharply across its width when it first touches the pan."
     }
 
     item "Heron Breast" {
@@ -41,7 +39,6 @@ world {
         group "fowl"
         from how="drop" id="Reed Heron"
         raw-risk "food-poisoned"
-        describe "The narrow breast is dark at its thick end and thin enough at the other to fold over itself."
     }
 
     item "River Rice" {
@@ -54,7 +51,6 @@ world {
     ingredient "River Rice" {
         group "grain"
         from how="forage" id="Canal Reach"
-        describe "Short rice heads grow along the shallow canal shelves where a boat's wake can wash the mud from their roots."
     }
 
     item "Canal Watercress" {
@@ -67,7 +63,6 @@ world {
     ingredient "Canal Watercress" {
         group "greens"
         from how="forage" id="Reed Marsh"
-        describe "Round glossy leaves gather at the mouths of clear side channels rather than in the stagnant reed beds."
     }
 
     item "Drowned Orchard Pear" {
@@ -80,7 +75,6 @@ world {
     ingredient "Drowned Orchard Pear" {
         group "fruit"
         from how="forage" id="Drowned Orchard"
-        describe "The upper branches still bear hard green pears above trunks that now stand permanently in water."
     }
 
     item "Reed Hearts" {
@@ -93,7 +87,6 @@ world {
     ingredient "Reed Hearts" {
         group "greens"
         from how="forage" id="Reed Marsh"
-        describe "The white inner stem snaps cleanly after the tough green layers have been stripped away."
     }
 
     item "Canal Watermint" {
@@ -106,7 +99,6 @@ world {
     ingredient "Canal Watermint" {
         group "greens"
         from how="forage" id="Canal Reach"
-        describe "Square stems release a cool smell when bent against the warm stone edging."
     }
 
     item "Lake Water Chestnut" {
@@ -119,7 +111,6 @@ world {
     ingredient "Lake Water Chestnut" {
         group "grain"
         from how="forage" id="Caldera Lake"
-        describe "A dark horned husk encloses a crisp white kernel gathered from floating mats at the lake edge."
     }
 
     item "Rice Paste Bait" {
@@ -132,7 +123,6 @@ world {
     ingredient "Rice Paste Bait" {
         group "bait"
         from how="shop" id="rovia-general"
-        describe "Pounded rice makes a smooth hook pellet or a small pan cake, depending on which bowl it goes into."
     }
 
     item "Crab Offcut Bait" {
@@ -146,7 +136,6 @@ world {
         group "bait"
         from how="drop" id="Reed Crab"
         raw-risk "food-poisoned"
-        describe "Clean claw trimmings are set aside from the shell and sold quickly before their sweetness fades."
     }
 
     item "Canal Soy Sauce" {
@@ -159,7 +148,6 @@ world {
     ingredient "Canal Soy Sauce" {
         group "spice"
         from how="quest" id="a-taste-nearly-remembered"
-        describe "A player's first successful dark sauce tastes recognisably of home, though its bean-and-grain ferment is rougher than the remembered bottle."
     }
 
     item "Crab and Reed Heart Pot" {
@@ -172,7 +160,6 @@ world {
     dish "Crab and Reed Heart Pot" {
         savour "fish"
         price 139
-        describe "White reed hearts and small crab clumps sit above a little rice that thickens the bottom of the pot."
     }
 
     recipe "crab-and-reed-heart-pot" {
@@ -199,7 +186,6 @@ world {
     dish "Serpent with Watercress" {
         savour "red-meat"
         price 127
-        describe "Serpent strips are cut short after frying so each mouthful can carry its own sharp watercress leaf."
     }
 
     recipe "serpent-with-watercress" {
@@ -226,7 +212,6 @@ world {
     dish "Pear-Braised Heron" {
         savour "red-meat"
         price 377
-        describe "Hard orchard pear softens against the thin folded end of each heron breast while the thick end stays above the liquid."
     }
 
     recipe "pear-braised-heron" {
@@ -253,7 +238,6 @@ world {
     dish "Mooring Fish Cutlets" {
         savour "fish"
         price 123
-        describe "Mullet and roach are cut across the grain and fried in a coating thin enough to show which is which."
     }
 
     recipe "mooring-fish-cutlets" {
@@ -281,7 +265,6 @@ world {
     dish "Canal Eel and Bream Rice" {
         savour "fish"
         price 147
-        describe "The eel supplies fat to the river rice; bream is folded through at the end with a torn watermint leaf."
     }
 
     recipe "canal-eel-and-bream-rice" {
@@ -309,7 +292,6 @@ world {
     dish "Lake, Bend and Chapel Soup" {
         savour "fish"
         price 492
-        describe "Bass, barbel and tench leave three sizes of flake in a pale soup ladled over strips of tender reed."
     }
 
     recipe "lake-bend-and-chapel-soup" {
@@ -338,7 +320,6 @@ world {
     dish "Deep Fish in Pear Glaze" {
         savour "fish"
         price 758
-        describe "Reduced pear coats the pike and orchard eel without hiding the sharp contrast between lean and oily flesh."
     }
 
     recipe "deep-fish-in-pear-glaze" {
@@ -366,7 +347,6 @@ world {
     dish "The Chapel Wedding Table" {
         savour "fish"
         price 820
-        describe "Twelve bowls of lake rice surround two whole fish, one dark-backed and one pale, each carved from the head towards the tail."
     }
 
     recipe "the-chapel-wedding-table" {
@@ -395,7 +375,6 @@ world {
     dish "Reed Bank Clear Broth" {
         savour "greens"
         price 29
-        describe "Sprat and goby are strained away before watercress and mint enter the clear broth."
     }
 
     recipe "reed-bank-clear-broth" {
@@ -423,7 +402,6 @@ world {
     dish "Pear and Chestnut Custard" {
         savour "sweet"
         price 143
-        describe "Crisp water-chestnut pieces keep their bite under soft pear and a thin baked custard."
     }
 
     recipe "pear-and-chestnut-custard" {
@@ -453,7 +431,6 @@ world {
         savour "grain"
         price 410
         home-food "unadon"
-        describe "A little of the player-made sauce darkens eel over rice, bringing the bowl closer to home than its cook expected."
     }
 
     recipe "canal-glazed-fish-bowl" {
@@ -481,7 +458,6 @@ world {
     dish "Crab Bait Rice Cakes" {
         savour "fish"
         price 33
-        describe "Clean crab trimmings fill rice-paste cakes, which are browned before any hook or line comes near the kitchen bowl."
     }
 
     recipe "crab-bait-rice-cakes" {
@@ -509,7 +485,6 @@ world {
     dish "Rovia Boatman's Rice" {
         savour "grain"
         price 156
-        describe "A shallow rice pot holds crab and reed hearts with just enough dark sauce to mark the bottom crust."
     }
 
     recipe "rovia-boatman-s-rice" {
@@ -537,7 +512,6 @@ world {
     dish "Usco Pear Curd" {
         savour "dairy"
         price 131
-        describe "Fresh curd is drained in a cloth over the pear pan so its whey thins the warm fruit sauce."
     }
 
     recipe "usco-pear-curd" {
@@ -565,7 +539,6 @@ world {
     drink "Rovia Mint Rice Cup" {
         kind "soft"
         strength 0
-        describe "The gondoliers' cup is cooled rice water with mint caught beneath a small wooden lid."
     }
 
     recipe "rovia-mint-rice-cup" {
@@ -591,7 +564,6 @@ world {
     drink "Usco Pear Cider" {
         kind "cider"
         strength 300
-        describe "The hard orchard pears make a dry cider whose last bubbles cling stubbornly to the cup."
     }
 
     recipe "usco-pear-cider" {
@@ -619,7 +591,6 @@ world {
     drink "Reed Bank Green Tea" {
         kind "stimulant"
         strength 0
-        describe "A fresh watermint tip is held over the steaming tea rather than crushed into it."
     }
 
     recipe "reed-bank-green-tea" {
@@ -644,7 +615,6 @@ world {
     drink "Lake Rice Ale" {
         kind "ale"
         strength 250
-        describe "River rice lightens the ale, though the cellar keeps a little barley in every batch to preserve its grain smell."
     }
 
     recipe "lake-rice-ale" {
@@ -673,7 +643,6 @@ world {
     remedy "Watercress Draught" {
         kind "quick-draught"
         heals 506
-        describe "The cress infusion is poured through a reed sieve and served before its peppery scent escapes."
     }
 
     recipe "watercress-draught" {
@@ -698,7 +667,6 @@ world {
     remedy "Strong Watercress Draught" {
         kind "quick-draught"
         heals 1012
-        describe "Extra cress and a little mint sharpen a reduced draught whose steam catches in the nose."
     }
 
     recipe "strong-watercress-draught" {
@@ -724,7 +692,6 @@ world {
     drink "Chilled Pear Water" {
         kind "soft"
         strength 0
-        describe "Thin pear slices steep in a covered jug lowered into the cool canal before the lunch boats arrive."
     }
 
     recipe "chilled-pear-water" {

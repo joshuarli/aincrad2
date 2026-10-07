@@ -33,14 +33,12 @@ world {
     }
 
     key "Kagachi Serpent Crest" {
-        describe "The serpent crest is fixed to Kagachi's right arm guard and is taken by breaking the arm that keeps his weapon in motion."
         from how="boss-part" id="Kagachi The Samurai Lord"
         harvest part="right-arm" state="broken"
         chance 1000
     }
 
     key "White-Coil Crest" {
-        describe "The pale crest falls from the general's broken headguard, its fixing tongue bent outward by the blow that ends his measured advance."
         from how="boss-part" id="White-Coil General"
         harvest part="head" state="broken"
         chance 1000
@@ -54,7 +52,6 @@ world {
     }
 
     key "Razorback Root Tusk" {
-        describe "A full-rooted tusk comes only from a head left functional, so the boar can keep driving its strongest charge until it falls."
         from how="drop" id="Razorback Boar"
         harvest part="head" state="intact"
         chance 100
@@ -68,7 +65,6 @@ world {
     }
 
     key "Duelist's Palm Washer" {
-        describe "The washer beneath the duelist's hilt can be recovered with the cut weapon hand before crushing blows distort its thin lip."
         from how="drop" id="Serpent Castle Duelist"
         harvest part="right-hand" state="severed"
         chance 80
@@ -82,7 +78,6 @@ world {
     }
 
     key "White Whisker Jaw Bar" {
-        describe "The old terrace catfish has a long white jaw bar with a natural groove along its underside."
         from how="fish" id="Terrace Weir Reach"
         chance 1000
     }
@@ -95,7 +90,6 @@ world {
     }
 
     key "Red Sleeve Shoulder Scale" {
-        describe "A broad red-edged scale sits just behind the hidden trout's leading fin, thicker there than along the flank."
         from how="fish" id="Hidden Forge Spring Pool"
         chance 1000
     }
@@ -108,7 +102,6 @@ world {
     }
 
     key "Forge Linen Wrapping" {
-        describe "An untouched length of fine linen lies in a sealed drawer of the hidden forge's tool chest, separate from the scorched work cloths."
         from how="chest" id="hidden-forge-clean-drawer"
         chance 1000
     }
@@ -121,7 +114,6 @@ world {
     }
 
     key "Shrine Copper Washer" {
-        describe "The shrine store contains one wide copper washer with a slightly raised inner edge for seating a guard."
         from how="chest" id="shrine-copper-store"
         chance 1000
     }
@@ -134,7 +126,6 @@ world {
     }
 
     key "Kuroe Fitter's Slip" {
-        describe "A thin hard slip used to test a narrow joint is given away when a local fitter finally receives enough stock for a replacement set."
         from how="quest" id="a-slip-still-true"
         chance 1000
     }
@@ -358,7 +349,6 @@ world {
     tool "Terrace Bamboo Rod" {
         kind "rod"
         grade-shift 0
-        describe "A light bamboo rod reaches across narrow planting channels but lacks the reinforced joint needed for the oldest fish."
     }
 
     recipe "make-terrace-bamboo-rod" {
@@ -386,7 +376,6 @@ world {
         grade-shift 2
         opens "Old White Whisker"
         opens "Red Sleeve"
-        describe "Fine forge linen binds two overlapping bamboo lengths beneath a smooth outer wrap, keeping the split ends from opening under a great trout's pull."
     }
 
     recipe "make-red-sleeve-rod" {
@@ -413,7 +402,6 @@ world {
     furnishing "Sazanka Low Supper Table" {
         kind "table"
         comfort 1
-        describe "Short legs leave space for sitting on folded bedding while keeping bowls clear of the floor."
     }
 
     recipe "make-sazanka-low-supper-table" {
@@ -439,7 +427,6 @@ world {
     furnishing "Kuroe Layered Coverlet" {
         kind "bedding"
         comfort 2
-        describe "Separate stitched layers can be aired one at a time without leaving the bed completely bare."
     }
 
     recipe "make-kuroe-layered-coverlet" {
@@ -465,7 +452,6 @@ world {
     furnishing "Hidden Forge Copper Lamp" {
         kind "lamp"
         comfort 1
-        describe "A shallow copper shade directs the flame's light onto a low table instead of into the eyes across it."
     }
 
     recipe "make-hidden-forge-copper-lamp" {

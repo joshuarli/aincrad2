@@ -273,7 +273,7 @@ fn terminal_run_voids_every_pending_obligation_once() {
 #[test]
 fn explicit_use_consumes_a_stack_and_has_identical_validation_for_every_controller() {
     let mut c=fixture();c.items[1].heal=0;
-    c.remedies.push(a2_content::RemedyDef {item:ItemKindId(1),kind:a2_content::RemedyKind::QuickDraught,potency:1000,heals:150,eases:0,condition:None,describe:String::new()});
+    c.remedies.push(a2_content::RemedyDef {item:ItemKindId(1),kind:a2_content::RemedyKind::QuickDraught,potency:1000,heals:150,eases:0,condition:None});
     let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.setup_external(PlayerId(1),7).unwrap();
     for raw in 0..2 {let id=PlayerId(raw);w.add_graded(id,ItemKindId(1),2,2, Some(crate::ledger::Source::Birth)).unwrap();w.players[id.index()].body.hp=30;let report=w.apply(id,Turn {acts:vec![Act::Use {kind:ItemKindId(1),grade:2,on:None}],action:Action::Wait {minutes:10}});assert_eq!(report.act_failures,Vec::new());assert_eq!(w.players[id.index()].body.hp,180);assert_eq!(w.players[id.index()].larder.pantry[0].qty,1);}
 }

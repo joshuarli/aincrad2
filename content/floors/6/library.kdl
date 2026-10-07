@@ -12,7 +12,6 @@ item "The Quarry Bench" {
 
 book "The Quarry Bench" {
     craft "smithing"
-    describe "A mason's measurements guide ordinary weapon fittings, insulated bedding and the wide feet needed on rough stone floors."
     teaches "make-stachion-war-pick"
     teaches "make-quarry-maul"
     teaches "make-redscale-sabre"
@@ -38,7 +37,6 @@ item "Supper in the Shade" {
 
 book "Supper in the Shade" {
     craft "cooking"
-    describe "Recipes are divided by how long a worker can leave the pot before returning from a load of stone."
     teaches "cumin-lizard-loin"
     teaches "vulture-and-chickpea-pot"
     teaches "scree-meat-skillet"
@@ -67,7 +65,6 @@ item "The Cool Side of the Wall" {
 
 book "The Cool Side of the Wall" {
     craft "mixing"
-    describe "The cellar hand records the hour when sunlight leaves each wall, alongside his wine and ale batches."
     teaches "stachion-cumin-ale"
     teaches "gosukai-melon-cup"
     teaches "canyon-apricot-wine"
@@ -89,7 +86,6 @@ item "A Splitter Kept Square" {
 
 book "A Splitter Kept Square" {
     craft "smithing"
-    describe "The Golem Splitter pattern begins with a warning to test the striking edge against a mason's gauge."
     teaches "make-golem-splitter"
     min-proficiency 600
     from how="quest" id="an-edge-for-the-measuring-crew"
@@ -104,7 +100,6 @@ item "Spar and Socket" {
 
 book "Spar and Socket" {
     craft "smithing"
-    describe "An armourer compares hollow wing bone with thick scale collars by the direction in which each resists a blow."
     teaches "make-tail-collar-maul"
     teaches "make-kite-spar-pike"
     teaches "make-stoneback-socket-pick"
@@ -122,7 +117,6 @@ item "Leather off the Stone" {
 
 book "Leather off the Stone" {
     craft "tailoring"
-    describe "The cap and greave patterns deliberately leave an air gap where hot stone reflects against the wearer."
     teaches "make-cedar-brow-guard"
     teaches "make-angle-pin-greaves"
     teaches "make-cliffwalker-greaves"
@@ -141,7 +135,6 @@ item "The Plumb Line and the Rod" {
 
 book "The Plumb Line and the Rod" {
     craft "carpentry"
-    describe "A quarry surveyor cuts a rod from stored cedar, then sets its guide where a plumb line could hang clear of the shaft wall."
     teaches "make-gauge-edge-staff"
     teaches "make-pale-tooth-rod"
     teaches "make-mason-staff"
@@ -162,7 +155,6 @@ item "Corners from the Cube Court" {
 
 book "Corners from the Cube Court" {
     craft "smithing"
-    describe "After the Cube falls, a single box of measured blade drawings is uncovered beneath the court's displaced corner block."
     teaches "make-quarry-sleeper-greatsword"
     teaches "make-cleft-crown-greataxe"
     teaches "make-right-angle-blade"
@@ -179,7 +171,6 @@ item "Pools below the Sun Line" {
 }
 
 book "Pools below the Sun Line" {
-    describe "The angler marks shade boundaries and submerged steps rather than the quarry's changing work paths."
     fact "Flooded Quarry Steps is a water in Sun Quarry."
     fact "Cold step trout there bites between hours 4 and 8."
     fact "Quarry Sleeper takes chickpea paste between hours 12 and 14 in heat."

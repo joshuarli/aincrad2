@@ -152,7 +152,7 @@ mod ingredient_tests {
         for raw in 0..4 {
             let id=ItemKindId(raw);
             content.items.push(ItemKindDef {id,name:format!("ingredient-{raw}"),kind:if raw==2 {ItemKind::Key}else{ItemKind::Ingredient},rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None});
-            if raw!=2 {content.ingredients.push(IngredientDef {item:id,group:FoodGroup::Greens,from:Origin::Shop(None),raw_risk:None,describe:String::new()});}
+            if raw!=2 {content.ingredients.push(IngredientDef {item:id,group:FoodGroup::Greens,from:Origin::Shop(None),raw_risk:None});}
         }
         content
     }

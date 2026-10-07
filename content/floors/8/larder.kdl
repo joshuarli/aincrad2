@@ -13,7 +13,6 @@ world {
         group "red-meat"
         from how="drop" id="Branch Ape"
         raw-risk "food-poisoned"
-        describe "The heavy shoulder separates along thick white seams, yielding pieces for a long nut-thickened stew."
     }
 
     item "Hornbill Breast" {
@@ -27,7 +26,6 @@ world {
         group "fowl"
         from how="drop" id="Canopy Hornbill"
         raw-risk "food-poisoned"
-        describe "A broad pale breast has a thin darker strip along its outer edge where the wing muscles begin."
     }
 
     item "Root Turtle Cut" {
@@ -41,7 +39,6 @@ world {
         group "red-meat"
         from how="drop" id="Root Turtle"
         raw-risk "food-poisoned"
-        describe "Firm meat from beneath the shell comes in uneven pieces that cooks sort by how quickly they soften."
     }
 
     item "Canopy Walnut" {
@@ -54,7 +51,6 @@ world {
     ingredient "Canopy Walnut" {
         group "grain"
         from how="forage" id="Canopy Road"
-        describe "Large ridged shells lodge in the bridge lashings after rain, with oily kernels inside."
     }
 
     item "Green Breadfruit" {
@@ -67,7 +63,6 @@ world {
     ingredient "Green Breadfruit" {
         group "grain"
         from how="forage" id="Bridge Grove"
-        describe "The heavy green fruit hangs close to the trunk, and its pale interior becomes floury rather than sweet when cooked."
     }
 
     item "Rose Apple" {
@@ -80,7 +75,6 @@ world {
     ingredient "Rose Apple" {
         group "fruit"
         from how="forage" id="Resin Glade"
-        describe "A hollow-centred pink fruit has crisp flesh and a faint flower smell that survives only brief cooking."
     }
 
     item "Trunk Oyster Mushroom" {
@@ -94,7 +88,6 @@ world {
         group "mushroom"
         from how="forage" id="Canopy Road"
         raw-risk "food-poisoned"
-        describe "Overlapping grey shelves grow on a dead branch stub, their tender edges easiest to gather from the bridge."
     }
 
     item "Flood Fern Tips" {
@@ -107,7 +100,6 @@ world {
     ingredient "Flood Fern Tips" {
         group "greens"
         from how="forage" id="Flooded Roots"
-        describe "The new tips rise above the floodwater on tall stalks and must be boiled before eating."
     }
 
     item "Tree Lemongrass" {
@@ -120,7 +112,6 @@ world {
     ingredient "Tree Lemongrass" {
         group "greens"
         from how="forage" id="Resin Glade"
-        describe "A coarse grass fills pockets of soil between big roots, its lower stalk smelling of lemon when crushed."
     }
 
     item "Resin Beetle Larva" {
@@ -134,7 +125,6 @@ world {
         group "bait"
         from how="drop" id="Resin Beetle"
         raw-risk "food-poisoned"
-        describe "A fat yellow larva comes from the beetle's dry nesting pocket, not from the bitter resin coating outside it."
     }
 
     item "Rose Fruit Bait" {
@@ -147,7 +137,6 @@ world {
     ingredient "Rose Fruit Bait" {
         group "bait"
         from how="shop" id="frieven-general"
-        describe "Rose-apple pulp is pressed into a firm grain paste that can be cooked into a snack before it is taken to the water."
     }
 
     item "Sluve Smoked Nut Meal" {
@@ -160,7 +149,6 @@ world {
     ingredient "Sluve Smoked Nut Meal" {
         group "grain"
         from how="quest" id="meal-above-the-smoke"
-        describe "The bridge household smokes walnut kernels before grinding them, keeping its dark meal for exchanges with helpers."
     }
 
     item "Ape Shoulder and Walnuts" {
@@ -173,7 +161,6 @@ world {
     dish "Ape Shoulder and Walnuts" {
         savour "red-meat"
         price 966
-        describe "Crushed walnuts thicken the shoulder pot until a spoon leaves a brief clear path through the sauce."
     }
 
     recipe "ape-shoulder-and-walnuts" {
@@ -200,7 +187,6 @@ world {
     dish "Hornbill on Breadfruit" {
         savour "red-meat"
         price 913
-        describe "Slices of breadfruit catch the roasting breast's juices while crushed lemongrass scents the covered pan."
     }
 
     recipe "hornbill-on-breadfruit" {
@@ -227,7 +213,6 @@ world {
     dish "Root Turtle Fern Pot" {
         savour "red-meat"
         price 2684
-        describe "The firmest turtle pieces simmer first, joined near the end by softer cuts and separately boiled fern tips."
     }
 
     recipe "root-turtle-fern-pot" {
@@ -254,7 +239,6 @@ world {
     dish "Flood Fish Nut Crust" {
         savour "fish"
         price 940
-        describe "Crushed walnuts form an uneven crust over carp and bream, leaving the skins bare beneath."
     }
 
     recipe "flood-fish-nut-crust" {
@@ -282,7 +266,6 @@ world {
     dish "Log Pool Fish Broth" {
         savour "fish"
         price 886
-        describe "Branch perch and root gourami cook in mushroom broth strained clear of the tough lemongrass stalk."
     }
 
     recipe "log-pool-fish-broth" {
@@ -310,7 +293,6 @@ world {
     dish "Three Roots Supper Pot" {
         savour "fish"
         price 3624
-        describe "Pacu, snakehead and catfish share a breadfruit-thickened pot without being chopped into indistinguishable pieces."
     }
 
     recipe "three-roots-supper-pot" {
@@ -339,7 +321,6 @@ world {
     dish "Eel and Bronze Back Bake" {
         savour "fish"
         price 5369
-        describe "Rose-apple slices lie between eel coils and broad bream portions, giving up their juice before losing their shape."
     }
 
     recipe "eel-and-bronze-back-bake" {
@@ -367,7 +348,6 @@ world {
     dish "The Bridge Hanging Feast" {
         savour "fish"
         price 5369
-        describe "Bowlback fills the broad serving dish and the Fallen Bough is carved along a narrow board, both carried carefully across the bridge to twelve places."
     }
 
     recipe "the-bridge-hanging-feast" {
@@ -396,7 +376,6 @@ world {
     dish "Fern and Oyster Broth" {
         savour "greens"
         price 188
-        describe "The small fish are strained away before the boiled fern tips and tender mushroom edges enter the broth."
     }
 
     recipe "fern-and-oyster-broth" {
@@ -424,7 +403,6 @@ world {
     dish "Rose Apple Nut Crumble" {
         savour "sweet"
         price 1020
-        describe "The nut topping browns before the rose apples soften completely, keeping a little crispness under the crust."
     }
 
     recipe "rose-apple-nut-crumble" {
@@ -453,7 +431,6 @@ world {
         savour "grain"
         price 2899
         home-food "kuri gohan"
-        describe "Smoked walnut meal scents a pot of rice that its cook still calls chestnut rice, despite the missing chestnuts."
     }
 
     recipe "smoked-walnut-rice" {
@@ -481,7 +458,6 @@ world {
     dish "Larva and Fruit Pan Cakes" {
         savour "grain"
         price 215
-        describe "Toasted larvae are folded into clean fruit paste, then pressed into thin cakes with a crisp outer ring."
     }
 
     recipe "larva-and-fruit-pan-cakes" {
@@ -509,7 +485,6 @@ world {
     dish "Frieven Breadfruit Pot" {
         savour "grain"
         price 1074
-        describe "A little ape shoulder and one sliced oyster cluster season enough breadfruit to fill the tavern's large serving pot."
     }
 
     recipe "frieven-breadfruit-pot" {
@@ -536,7 +511,6 @@ world {
     dish "Sluve Walnut Milk Bowl" {
         savour "dairy"
         price 966
-        describe "Warm milk is whisked into smoked nut meal and served with cool rose-apple pieces at the edge of the bowl."
     }
 
     recipe "sluve-walnut-milk-bowl" {
@@ -564,7 +538,6 @@ world {
     drink "Frieven Breadfruit Ale" {
         kind "ale"
         strength 250
-        describe "Cooked breadfruit joins the grain mash, giving the tavern ale a soft body beneath its dry surface foam."
     }
 
     recipe "frieven-breadfruit-ale" {
@@ -593,7 +566,6 @@ world {
     drink "Sluve Smoked Nut Milk" {
         kind "soft"
         strength 0
-        describe "The smoked meal is strained out only after it has given the milk a dark, warm scent."
     }
 
     recipe "sluve-smoked-nut-milk" {
@@ -619,7 +591,6 @@ world {
     drink "Rose Apple Wine" {
         kind "wine"
         strength 400
-        describe "The light fruit wine is kept away from resin stores so its faint rose smell is not overwhelmed."
     }
 
     recipe "rose-apple-wine" {
@@ -648,7 +619,6 @@ world {
     drink "Bridge Lemongrass Tea" {
         kind "stimulant"
         strength 0
-        describe "A split lemongrass stalk rests across the cup while tea drains from a small cloth bag."
     }
 
     recipe "bridge-lemongrass-tea" {
@@ -673,7 +643,6 @@ world {
     remedy "Canopy Leaf Draught" {
         kind "quick-draught"
         heals 2563
-        describe "Boiled fern liquid is discarded before the cleaned tips join the draught herbs and lemongrass."
     }
 
     recipe "canopy-leaf-draught" {
@@ -699,7 +668,6 @@ world {
     remedy "Strong Canopy Leaf Draught" {
         kind "quick-draught"
         heals 5126
-        describe "The stronger infusion is reduced in a covered pot to keep the canopy's constant drip out of it."
     }
 
     recipe "strong-canopy-leaf-draught" {
@@ -725,7 +693,6 @@ world {
     drink "Rose Apple Rain Cup" {
         kind "soft"
         strength 0
-        describe "Pressed rose apple is diluted with freshly boiled, cooled water rather than water dipped from the flooded roots."
     }
 
     recipe "rose-apple-rain-cup" {

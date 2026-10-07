@@ -198,7 +198,7 @@ fn shelf<'a>(writer: &mut Writer<'a, '_>, rewrites: &Rewrites<'a>, number: u8, m
     let (mut world, mut battle) = (String::new(), String::new());
     // What a kind does outside a fight is the kind's, as the plain remedy of it already on the shelf has it.
     let outside = |kind: &str| rewrites.world.and_then(|content| content.remedies.iter().find(|def| def.kind.name() == kind && def.potency == 1000 && (def.condition.is_some() || def.eases > 0)).map(|def| (def.eases, def.condition.map(|held| content.conditions[held.index()].name.clone()))));
-    let mut thing = |id: &str, name: &str, rarity: &str, kind: &str, price: u32, heals: Option<u32>, describe: &str| {
+    let mut thing = |id: &str, name: &str, rarity: &str, kind: &str, price: u32, heals: Option<u32>| {
         let _ = writeln!(world, "    item {name:?} {{\n        rarity {rarity:?}\n        kind \"consumable\"\n        buy-price {price}\n        sell-price {}\n    }}\n", price / 4);
         let _ = writeln!(world, "    remedy {name:?} {{\n        kind {kind:?}");
         if let Some(heals) = heals { let _ = writeln!(world, "        heals {heals}"); }
@@ -206,11 +206,11 @@ fn shelf<'a>(writer: &mut Writer<'a, '_>, rewrites: &Rewrites<'a>, number: u8, m
             if eases > 0 { let _ = writeln!(world, "        eases {eases}"); }
             if let Some(condition) = condition { let _ = writeln!(world, "        condition {condition:?}"); }
         }
-        let _ = writeln!(world, "        describe {describe:?}\n    }}\n");
+        let _ = writeln!(world, "    }}\n");
         let _ = writeln!(battle, "    item {id:?} ability={:?} mirrors-item={name:?}", ability(kind));
     };
-    for card in &more.remedies { thing(&card.id, &card.name, &card.rarity, &card.kind, card.price, card.heals, &card.describe); }
-    for card in &more.tools { thing(&card.id, &card.name, &card.rarity, &card.kind, card.price, None, &card.describe); }
+    for card in &more.remedies { thing(&card.id, &card.name, &card.rarity, &card.kind, card.price, card.heals); }
+    for card in &more.tools { thing(&card.id, &card.name, &card.rarity, &card.kind, card.price, None); }
     let timed = more.remedies.iter().filter(|card| card.over_ticks.is_some() || card.lasts_ticks.is_some() || card.gives.is_some()).count() + more.tools.len();
     if timed > 0 { writer.importer.notes.push(format!("floor {number}: {timed} remedies and field tools say how long they last or which status they give; in a fight a thing does what its kind does, so those numbers are not carried over")); }
     Written { path: format!("floors/{number}/shelf.kdl"), text: format!("{MARK}\n// The shelf of floor {number}: its remedies and its field tools, each one thing in the\n// world and one thing in a fight.\n\nworld {{\n{world}}}\n\nbattle {{\n{battle}}}\n") }

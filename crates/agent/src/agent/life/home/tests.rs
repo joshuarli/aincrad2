@@ -24,7 +24,7 @@ fn content()->Content {
     for (raw,name,kind) in [(0,"Sword",ItemKind::Weapon),(1,"Chest",ItemKind::Furnishing),(2,"Lamp",ItemKind::Furnishing)] {
         content.items.push(ItemKindDef {id:ItemKindId(raw),name:name.into(),kind,rarity:ItemRarity::Common,attack:10,defense:0,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:100,sell_price:25,weapon_type:None});
     }
-    content.furnishings=vec![FurnishingDef {item:CHEST,kind:FurnishingKind::Chest,comfort:0,describe:String::new()},FurnishingDef {item:LAMP,kind:FurnishingKind::Lamp,comfort:1,describe:String::new()}];
+    content.furnishings=vec![FurnishingDef {item:CHEST,kind:FurnishingKind::Chest,comfort:0},FurnishingDef {item:LAMP,kind:FurnishingKind::Lamp,comfort:1}];
     let tenure=|rung,dues,entry,places|TenureDef {rung,comfort_cap:5,dues,entry,places};
     content.household=HouseholdDef {
         beds:[(Lodging::Rough,0,0),(Lodging::Bunk,2,1000),(Lodging::Room,4,3000)].into_iter().map(|(bed,comfort,price)|BedDef {bed,comfort,price,rest:1000,leaves:None}).collect(),

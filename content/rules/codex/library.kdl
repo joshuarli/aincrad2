@@ -1,0 +1,9 @@
+pack "codex"
+
+// Carried over from rules/world/library.kdl, where the world pack used to hold it.
+item "Hoops and Hinges" "A blacksmith's first-year book: fittings singly and by the set, a cooking pot, two lamps, two stoves. Every page ends with what the finished piece ought to weigh."
+item "Straight Seams" "A sewing primer with the stitches drawn life size. Its author holds that anyone who can sew a straight seam can make a bed worth sleeping in, and spends ninety pages proving it."
+item "The Joiner's Rule" "A carpenter's primer that opens with how to tell whether a board is square and does not reach a joint until the reader can. Hafts, casks, a plain two-piece fishing rod and the plain furniture of a room, each with its cutting list."
+item "The Common Pot" "A stained kitchen book of plain fare, with a second half in a different hand: attempts at the food of home from a grocer's shelf, each marked with how near it came."
+item "Small Beer and Better" "A brewer's primer that starts with the weakest thing a cask can hold and works up to wine, then turns without warning to herbs and the still. The author sees no difference between the two trades."
+item "On Keeping House" "A thin practical book for anyone renting a room for the first time: what is owed and when, what furniture is worth, and how a household shares a store without a quarrel."

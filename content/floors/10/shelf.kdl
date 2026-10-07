@@ -12,7 +12,6 @@ world {
 
     remedy "Viper Antidote" {
         kind "antidote"
-        describe "Viper Antidote is a bitter mash of young bamboo shoots and vinegar that ends poisoning and wards off another dose for 900 ticks. It will not close a wound."
     }
 
     item "Steady-Hand Tonic" {
@@ -24,7 +23,6 @@ world {
 
     remedy "Steady-Hand Tonic" {
         kind "tonic"
-        describe "Young bamboo shoots give Steady Hand Tonic its pale brew. A cup grants hasted for 600 ticks on the hill crossings but cannot heal the drinker."
     }
 
     item "Banner Hall Slow Draught" {
@@ -37,7 +35,6 @@ world {
     remedy "Banner Hall Slow Draught" {
         kind "slow-draught"
         heals 880
-        describe "Red-gate persimmon thickens the measured dose of Banner Hall Slow Draught. Its 880 vitality returns over 1800 ticks; the drink neither clears venom nor staunches bleeding."
     }
 
     item "Sazanka Bamboo Bandage" {
@@ -50,7 +47,6 @@ world {
     remedy "Sazanka Bamboo Bandage" {
         kind "bandage"
         condition "dressed"
-        describe "Sazanka tailors sew Sazanka Bamboo Bandage from firm fibre, with young bamboo shoots worked into the pad. It stops bleeding but treats neither poison nor a fracture."
     }
 
     item "Sazanka Bamboo Net" {
@@ -62,7 +58,6 @@ world {
 
     remedy "Sazanka Bamboo Net" {
         kind "net"
-        describe "A bamboo-ribbed hand net catches a viper or boar snout long enough to pass a narrow stair landing."
     }
 
     item "Sazanka Mugwort Venom Phial" {
@@ -74,7 +69,6 @@ world {
 
     remedy "Sazanka Mugwort Venom Phial" {
         kind "venom-phial"
-        describe "A small lacquered phial carries a bitter edge coating for a serpent-folk blade; it cannot poison a blunt strike."
     }
 
 }

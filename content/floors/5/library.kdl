@@ -12,7 +12,6 @@ item "Tools for Old Stone" {
 
 book "Tools for Old Stone" {
     craft "smithing"
-    describe "The compiler uses broken paving as a work surface and lists the imported wood and cloth that the ruins cannot supply."
     teaches "make-karluin-pick"
     teaches "make-grave-mace"
     teaches "make-reaver-sabre"
@@ -39,7 +38,6 @@ item "The Dry Kitchen" {
 
 book "The Dry Kitchen" {
     craft "cooking"
-    describe "A bread baker records how much soaking water can be saved for the next pot without carrying grit with it."
     teaches "jackal-and-caper-pot"
     teaches "scorpion-with-fig-vinegar"
     teaches "toasted-tomb-grubs"
@@ -68,7 +66,6 @@ item "Wine beneath the Paving" {
 
 book "Wine beneath the Paving" {
     craft "mixing"
-    describe "The cellar notes compare hot street jars with casks lowered into shaded stone rooms."
     teaches "karluin-date-wine"
     teaches "shiyaya-fig-water"
     teaches "dust-road-coffee"
@@ -90,7 +87,6 @@ item "The Mason's Heavy Hand" {
 
 book "The Mason's Heavy Hand" {
     craft "smithing"
-    describe "The Ossuary Hammer is drawn beside the ordinary square used to keep its striking face true."
     teaches "make-ossuary-hammer"
     min-proficiency 560
     from how="quest" id="square-faces"
@@ -105,7 +101,6 @@ item "Bronze at the Grip" {
 
 book "Bronze at the Grip" {
     craft "smithing"
-    describe "Old guards, crest channels and one preserved barb are treated as fittings to be measured, not trophies to display."
     teaches "make-amber-barb-pick"
     teaches "make-reaver-guard-sabre"
     teaches "make-crest-channel-mace"
@@ -123,7 +118,6 @@ item "Keeping Dust outside" {
 
 book "Keeping Dust outside" {
     craft "tailoring"
-    describe "A veil pattern shares a page with sleeve ties whose knots are deliberately kept clear of bending arms."
     teaches "make-ossuary-linen-veil"
     teaches "make-bronze-eye-sleeves"
     teaches "make-dust-veil"
@@ -142,7 +136,6 @@ item "Down the Cistern Mouth" {
 
 book "Down the Cistern Mouth" {
     craft "carpentry"
-    describe "Viewed from the cistern mouth, the drawing shows exactly how much linen binding a lowered rod joint can carry without jamming."
     teaches "make-mason-s-square-staff"
     teaches "make-widow-bore-rod"
     teaches "make-cistern-drop-rod"
@@ -162,7 +155,6 @@ item "The Empty Court Forge" {
 
 book "The Empty Court Forge" {
     craft "smithing"
-    describe "One thin bronze-covered volume lies beneath the fallen faceplate rack in the Vacant Court after Fuscus is defeated."
     teaches "make-stonemason-greatblade"
     teaches "make-linen-crest-hammer"
     teaches "make-vacant-edge"
@@ -179,7 +171,6 @@ item "Water under Karluin" {
 }
 
 book "Water under Karluin" {
-    describe "A searcher's soundings trace three separate waters instead of assuming every old well reaches the same cistern."
     fact "Forum Cistern Mouth is entered from the Broken Forum."
     fact "Under a clear noon sky, hours 11 to 13, date paste lowered into the forum cistern is what the Stonemason comes to."
     fact "Oldhead pike takes lentil dough between hours 20 and 23."

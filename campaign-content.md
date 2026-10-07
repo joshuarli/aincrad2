@@ -39,6 +39,10 @@ it. Roughly, and in whatever order reads best:
   this country did to that lineage; the field boss and the floor boss, each with the
   false story people tell about it. Then the plants and fish, including the floor's
   one flower.
+  Close each creature's entry with two plain lines, `Sign:` and `Eats:`. The sign is
+  one sentence. What it eats is a list of names, each a creature, a fish, a plant or
+  a food that this book or a lower one names elsewhere. These lines are read by a
+  program, so the prose above them need not repeat them, though it may.
 - What people make of it: every material and the part or ground it comes from, the
   food and drink, the remedies, the gear the floor is known for, the books in its
   library, the rooms and houses a person might come to live in.

@@ -13,7 +13,6 @@ world {
     remedy "Wyvern Burn Salve" {
         kind "slow-draught"
         heals 810
-        describe "Highland bilberry gives Wyvern Burn Salve its dark stain. A measured dose restores 810 vitality across 1800 ticks, with no protection from poison or help for broken bones."
     }
 
     item "Ridge Tonic" {
@@ -25,7 +24,6 @@ world {
 
     remedy "Ridge Tonic" {
         kind "tonic"
-        describe "Bog myrtle tips leave a sharp smell in Ridge Tonic. It grants hasted for 600 ticks during the cold ridge passage, without restoring vitality or repairing armor."
     }
 
     item "Karn Nerve Draught" {
@@ -39,7 +37,6 @@ world {
         kind "nerve-draught"
         eases 15
         condition "steadied"
-        describe "Bog myrtle tips are brewed bitter for Karn Nerve Draught, which ends the shaken state. The cup adds no strength, closes no wound and restores no vitality."
     }
 
     item "Karn Ash Antidote" {
@@ -51,7 +48,6 @@ world {
 
     remedy "Karn Ash Antidote" {
         kind "antidote"
-        describe "Pounded bog myrtle tips make Karn Ash Antidote bitter on the tongue. Poison ends and further doses are resisted for 720 ticks, while bleeding continues untreated."
     }
 
     item "Karn Wool Smoke Pot" {
@@ -63,7 +59,6 @@ world {
 
     remedy "Karn Wool Smoke Pot" {
         kind "smoke-pot"
-        describe "A lidded pot of bog myrtle and wool scraps makes dense smoke in a black-iron doorway and gives a party room to withdraw."
     }
 
     item "Karn Bilberry Fire Flask" {
@@ -75,7 +70,6 @@ world {
 
     remedy "Karn Bilberry Fire Flask" {
         kind "fire-flask"
-        describe "A small oil flask bursts against dry fort timber and burns briefly; it is poor against wet basalt and wyvern scale."
     }
 
 }

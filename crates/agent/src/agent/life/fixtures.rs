@@ -57,9 +57,9 @@ pub(crate) mod fixture {
         let item=|index:u16|ItemKindId(first+index);
         let (bread,chowder,feast,coffee,ale,cider,loin,cress,beer)=(item(0),item(1),item(2),item(3),item(4),item(5),item(6),item(7),item(8));
         if content.comfort_foods.is_empty() {content.comfort_foods.push("rice".into());}
-        content.dishes.extend([(bread,FoodGroup::Grain,None),(chowder,FoodGroup::Fish,Some(ComfortFoodId(0))),(feast,FoodGroup::RedMeat,None)].map(|(item,savour,home_food)|DishDef {item,savour,price:None,home_food,describe:String::new()}));
-        content.drinks.extend([(coffee,DrinkKind::Stimulant,0),(ale,DrinkKind::Ale,250),(cider,DrinkKind::Cider,300),(beer,DrinkKind::Ale,100)].map(|(item,kind,strength)|DrinkDef {item,kind,strength,heals:None,describe:String::new()}));
-        content.ingredients.extend([(loin,FoodGroup::RedMeat,risk),(cress,FoodGroup::Greens,None)].map(|(item,group,raw_risk)|IngredientDef {item,group,from:Origin::Shop(None),raw_risk,describe:String::new()}));
+        content.dishes.extend([(bread,FoodGroup::Grain,None),(chowder,FoodGroup::Fish,Some(ComfortFoodId(0))),(feast,FoodGroup::RedMeat,None)].map(|(item,savour,home_food)|DishDef {item,savour,price:None,home_food}));
+        content.drinks.extend([(coffee,DrinkKind::Stimulant,0),(ale,DrinkKind::Ale,250),(cider,DrinkKind::Cider,300),(beer,DrinkKind::Ale,100)].map(|(item,kind,strength)|DrinkDef {item,kind,strength,heals:None}));
+        content.ingredients.extend([(loin,FoodGroup::RedMeat,risk),(cress,FoodGroup::Greens,None)].map(|(item,group,raw_risk)|IngredientDef {item,group,from:Origin::Shop(None),raw_risk}));
         let tavern=VendorId(u16::try_from(content.vendors.len()).unwrap());
         content.vendors.push(VendorDef {id:tavern,name:"Tavern".into(),location:at,smith:false,stock:PRICES.iter().map(|&(index,price)|VendorStockDef {item:item(index),price}).collect()});
         content.towns.push(TownDef {location:at,tavern:"The Table".into(),describe:String::new(),house_dish:chowder,house_drink:cider,bathhouse_fee:None,brewhouse:false,kitchen_fee:0,market_day:None,grocer_lacks:Vec::new()});
@@ -131,12 +131,12 @@ pub(crate) mod fixture {
         content.items.extend([thing(HIDE,"Boar Hide",ItemKind::Material,5),thing(IRON,"Kobold Iron",ItemKind::Material,20),thing(AMBER,"Hollow Amber",ItemKind::Key,60),thing(IRONWORK,"Kobold Ironwork",ItemKind::Book,40),
             thing(PAGE,"Blank Page",ItemKind::Page,2),thing(MEAT,"Boar Meat",ItemKind::Ingredient,3),thing(PRIMER,"The Apprentice's Hammer",ItemKind::Book,30)]);
         content.materials=vec![MaterialDef {item:HIDE,stock:Stock::Hide,worth:1},MaterialDef {item:IRON,stock:Stock::Metal,worth:4}];
-        content.keys.push(KeyDef {item:AMBER,describe:String::new(),from:Origin::Find(HOLLOW),harvest:None,chance:Permille::ONE});
-        content.ingredients.push(IngredientDef {item:MEAT,group:FoodGroup::RedMeat,from:Origin::Drop(MonsterId(0)),raw_risk:None,describe:String::new()});
+        content.keys.push(KeyDef {item:AMBER,from:Origin::Find(HOLLOW),harvest:None,chance:Permille::ONE});
+        content.ingredients.push(IngredientDef {item:MEAT,group:FoodGroup::RedMeat,from:Origin::Drop(MonsterId(0)),raw_risk:None});
         let recipe=|id:RecipeId,name:&str,keys:Vec<(ItemKindId,u16)>|RecipeDef {id,name:name.into(),craft:SMITHING,station:Station::Forge,tier:ItemRarity::Common,makes:Made::Part(Part::Fittings),quantity:1,difficulty:0,minutes:30,fuel:Vec::new(),parts:Vec::new(),keys,ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false};
         content.recipes=vec![recipe(FALCHION,"a fang-edged falchion",vec![(AMBER,1)]),recipe(BLADE,"a plain blade",Vec::new())];
-        content.books=vec![BookDef {item:IRONWORK,craft:Some(SMITHING),describe:String::new(),teaches:vec![FALCHION],facts:Vec::new(),min_proficiency:300,from:Origin::Chest(ChestId(0)),copies:Some(2),price:None},
-            BookDef {item:PRIMER,craft:Some(SMITHING),describe:String::new(),teaches:vec![BLADE],facts:Vec::new(),min_proficiency:0,from:Origin::Shop(Some(VendorId(0))),copies:None,price:Some(240)}];
+        content.books=vec![BookDef {item:IRONWORK,craft:Some(SMITHING),teaches:vec![FALCHION],facts:Vec::new(),min_proficiency:300,from:Origin::Chest(ChestId(0)),copies:Some(2),price:None},
+            BookDef {item:PRIMER,craft:Some(SMITHING),teaches:vec![BLADE],facts:Vec::new(),min_proficiency:0,from:Origin::Shop(Some(VendorId(0))),copies:None,price:Some(240)}];
         content.chests.push(ChestDef {id:ChestId(0),name:"root-cache".into(),location:HOLLOW,describe:String::new(),searching_min:300,book:Some(IRONWORK),key:Some(AMBER),gear:None,col:250});
         content.errands.push(ErrandDef {id:ErrandId(0),name:"hides".into(),title:"Hides for the Tanner".into(),giver:TOWN,summary:String::new(),needs:vec![(HIDE,10)],reward_book:Some(PRIMER),reward_ingredient:None,reward_key:None,reward_col:40});
         content.stock_markets.push(StockMarketDef {location:TOWN,prices:[20,34,10,26,32]});
@@ -163,7 +163,7 @@ pub(crate) mod fixture {
         for (at,(kind,potency,heals,condition)) in shelf.into_iter().enumerate() {
             let item=ItemKindId(u16::try_from(at+1).unwrap());
             if at>0 {c.items.push(ItemKindDef {id:item,name:format!("remedy-{at}"),kind:ItemKind::Consumable,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:50,sell_price:12,weapon_type:None});c.vendors[0].stock.push(VendorStockDef {item,price:50});}
-            c.remedies.push(RemedyDef {item,kind,potency,heals,eases:0,condition,describe:String::new()});
+            c.remedies.push(RemedyDef {item,kind,potency,heals,eases:0,condition});
         }
         c.household.places=PlacesDef {stack:10,stock:20,parts:5,remedy:3};
         c.apothecary=ApothecaryDef {pack_places:6,pack_per_carry:1,belt_places:4,draught_sick:Some(ConditionId(0)),sick_share:300,sleep_habit:None,per_grade:150,kit_places:2,kit_units:1,units_per_danger:1,far_minutes:90,loot_room:2,spend_share:1000,

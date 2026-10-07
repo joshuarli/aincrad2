@@ -48,18 +48,18 @@ const FROM:Field=req("from",&[]).with(&[("how",Is::Text,true),("id",Is::Text,fal
 const QTY:&[(&str,Is,bool)]=&[("qty",Is::Whole,true)];
 
 const MATERIAL:&[Field]=&[req("stock",T),req("worth",W)];
-const KEY:&[Field]=&[req("describe",T),FROM,opt("harvest",&[]).with(&[("part",Is::Text,true),("state",Is::Text,true)]),req("chance",W)];
-const INGREDIENT:&[Field]=&[req("group",T),FROM,opt("raw-risk",T),req("describe",T)];
-const FISH:&[Field]=&[opt("named",F),opt("strength",W),opt("lore",T),req("describe",T)];
+const KEY:&[Field]=&[FROM,opt("harvest",&[]).with(&[("part",Is::Text,true),("state",Is::Text,true)]),req("chance",W)];
+const INGREDIENT:&[Field]=&[req("group",T),FROM,opt("raw-risk",T)];
+const FISH:&[Field]=&[opt("named",F),opt("strength",W),opt("lore",T)];
 const WATER:&[Field]=&[req("location",T),opt("hidden",F),req("describe",T),req("stock-per-day",W),opt("named-fish",T),
     many("catch",T).with(&[("weight",Is::Whole,true),("min-proficiency",Is::Whole,true),("from-hour",Is::Whole,false),("to-hour",Is::Whole,false),("weather",Is::Text,false),("bait",Is::Text,false)])];
 const RECIPE:&[Field]=&[req("craft",T),req("station",T),req("tier",T),opt("makes",T).with(QTY),opt("makes-part",T).with(QTY),opt("tempers",W).with(&[("success",Is::Whole,true)]),req("difficulty",W),req("minutes",W),
     many("fuel",TW),many("part",TW),many("key",TW),many("ingredient",TW),many("ingredient-of",TW),opt("servings",W),opt("batch-days",W),opt("ages",F),opt("needs-cask",F),opt("in-book",T)];
-const DISH:&[Field]=&[req("savour",T),opt("price",W),opt("home-food",T),req("describe",T)];
-const DRINK:&[Field]=&[req("kind",T),req("strength",W),opt("heals",W),req("describe",T)];
-const TOOL:&[Field]=&[opt("fuel",T),opt("burn-minutes",W),req("kind",T),req("grade-shift",W),many("opens",T),req("describe",T)];
-const FURNISHING:&[Field]=&[req("kind",T),req("comfort",W),req("describe",T)];
-const BOOK:&[Field]=&[opt("craft",T),req("describe",T),many("teaches",T),many("fact",T),req("min-proficiency",W),FROM,opt("copies",W),opt("price",W)];
+const DISH:&[Field]=&[req("savour",T),opt("price",W),opt("home-food",T)];
+const DRINK:&[Field]=&[req("kind",T),req("strength",W),opt("heals",W)];
+const TOOL:&[Field]=&[opt("fuel",T),opt("burn-minutes",W),req("kind",T),req("grade-shift",W),many("opens",T)];
+const FURNISHING:&[Field]=&[req("kind",T),req("comfort",W)];
+const BOOK:&[Field]=&[opt("craft",T),many("teaches",T),many("fact",T),req("min-proficiency",W),FROM,opt("copies",W),opt("price",W)];
 const CHEST:&[Field]=&[req("location",T),req("describe",T),req("searching-min",W),opt("book",T),opt("key",T),opt("gear",T),req("col",W)];
 const DWELLING:&[Field]=&[req("location",T),req("rung",T),opt("rent-weekly",W),opt("price",W),req("beds",W),req("comfort",W),many("feature",T),req("furnish-slots",W),req("describe",T),req("drawback",T)];
 const VISTA:&[Field]=&[req("location",T),req("describe",T),req("best-at",T)];
@@ -186,10 +186,10 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
                 let read=|property:&str|node.prop(property).and_then(|value|value.as_string()).expect(CHECKED);
                 Ok::<_,Error>(HarvestDef {part:read("part").to_owned(),state:d.listed("harvest state",read("state"),HarvestState::parse)?})
             }).transpose()?;
-            pack.keys.push(KeyDef {item:d.item(&name)?,describe:d.text("describe"),from:d.from()?,harvest,chance:d.permille("chance")?});
+            pack.keys.push(KeyDef {item:d.item(&name)?,from:d.from()?,harvest,chance:d.permille("chance")?});
         }
-        "ingredient"=>pack.ingredients.push(IngredientDef {item:d.item(&name)?,group:d.listed("food group",&d.text("group"),FoodGroup::parse)?,from:d.from()?,raw_risk:d.opt_text("raw-risk").map(|risk|d.condition(&risk)).transpose()?,describe:d.text("describe")}),
-        "fish"=>pack.fish.push(FishDef {item:d.item(&name)?,named:d.flag("named"),strength:d.opt_whole("strength")?,lore:d.opt_text("lore"),describe:d.text("describe")}),
+        "ingredient"=>pack.ingredients.push(IngredientDef {item:d.item(&name)?,group:d.listed("food group",&d.text("group"),FoodGroup::parse)?,from:d.from()?,raw_risk:d.opt_text("raw-risk").map(|risk|d.condition(&risk)).transpose()?}),
+        "fish"=>pack.fish.push(FishDef {item:d.item(&name)?,named:d.flag("named"),strength:d.opt_whole("strength")?,lore:d.opt_text("lore")}),
         "water"=>{
             let catches=d.all("catch").map(|node|{
                 let hours=match (d.prop::<u8>(node,"from-hour")?,d.prop::<u8>(node,"to-hour")?) {
@@ -231,12 +231,12 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
                 let at=match pack.comfort_foods.iter().position(|known|*known==dish) {Some(at)=>at,None=>{pack.comfort_foods.push(dish);pack.comfort_foods.len()-1}};
                 u16::try_from(at).map(ComfortFoodId).map_err(|_|source.error("comfort food capacity exhausted"))
             }).transpose()?;
-            pack.dishes.push(DishDef {item:d.item(&name)?,savour:d.listed("savour",&d.text("savour"),|savour|FoodGroup::parse(savour).filter(|group|group.is_savour()))?,price:d.opt_whole("price")?,home_food,describe:d.text("describe")});
+            pack.dishes.push(DishDef {item:d.item(&name)?,savour:d.listed("savour",&d.text("savour"),|savour|FoodGroup::parse(savour).filter(|group|group.is_savour()))?,price:d.opt_whole("price")?,home_food});
         }
-        "drink"=>pack.drinks.push(DrinkDef {item:d.item(&name)?,kind:d.listed("drink kind",&d.text("kind"),DrinkKind::parse)?,strength:d.whole("strength")?,heals:d.opt_whole("heals")?,describe:d.text("describe")}),
-        "tool"=>pack.tools.push(ToolDef {item:d.item(&name)?,fuel:d.opt_item("fuel")?,burn_minutes:d.opt_whole("burn-minutes")?.unwrap_or(0),kind:d.listed("tool kind",&d.text("kind"),ToolKind::parse)?,grade_shift:d.whole("grade-shift")?,opens:d.items("opens")?,describe:d.text("describe")}),
-        "furnishing"=>pack.furnishings.push(FurnishingDef {item:d.item(&name)?,kind:d.listed("furnishing kind",&d.text("kind"),FurnishingKind::parse)?,comfort:d.whole("comfort")?,describe:d.text("describe")}),
-        "book"=>pack.books.push(BookDef {item:d.item(&name)?,craft:d.opt_text("craft").map(|craft|d.id("skill",&craft).map(SkillId)).transpose()?,describe:d.text("describe"),
+        "drink"=>pack.drinks.push(DrinkDef {item:d.item(&name)?,kind:d.listed("drink kind",&d.text("kind"),DrinkKind::parse)?,strength:d.whole("strength")?,heals:d.opt_whole("heals")?}),
+        "tool"=>pack.tools.push(ToolDef {item:d.item(&name)?,fuel:d.opt_item("fuel")?,burn_minutes:d.opt_whole("burn-minutes")?.unwrap_or(0),kind:d.listed("tool kind",&d.text("kind"),ToolKind::parse)?,grade_shift:d.whole("grade-shift")?,opens:d.items("opens")?}),
+        "furnishing"=>pack.furnishings.push(FurnishingDef {item:d.item(&name)?,kind:d.listed("furnishing kind",&d.text("kind"),FurnishingKind::parse)?,comfort:d.whole("comfort")?}),
+        "book"=>pack.books.push(BookDef {item:d.item(&name)?,craft:d.opt_text("craft").map(|craft|d.id("skill",&craft).map(SkillId)).transpose()?,
             teaches:d.all("teaches").map(|node|d.id("recipe",value(node,0)).map(RecipeId)).collect::<Result<_>>()?,facts:d.all("fact").map(|node|value(node,0).to_owned()).collect(),
             min_proficiency:d.whole("min-proficiency")?,from:d.from()?,copies:d.opt_whole("copies")?,price:d.opt_whole("price")?}),
         "chest"=>pack.chests.push(ChestDef {id:ChestId(d.own()?),name,location:d.location("location")?,describe:d.text("describe"),searching_min:d.whole("searching-min")?,book:d.opt_item("book")?,key:d.opt_item("key")?,gear:d.opt_item("gear")?,col:d.whole("col")?}),

@@ -343,7 +343,7 @@ impl<'a> Writer<'a, '_> {
             let _ = writeln!(world, "    // {}\n    item {:?} {{\n        rarity {:?}\n        kind {kind:?}", item.used_for, item.name, rarity(item.rarity));
             let _ = writeln!(world, "        buy-price {}\n        sell-price {}\n    }}\n", item.buy_price.unwrap_or(0), item.sell_price);
             // A floor's healing draught is a quick draught of the apothecary's shelf.
-            if let Some(heal) = heal { let _ = writeln!(world, "    remedy {:?} {{\n        kind \"quick-draught\"\n        heals {heal}\n        describe {:?}\n    }}\n", item.name, item.used_for); }
+            if let Some(heal) = heal { let _ = writeln!(world, "    remedy {:?} {{\n        kind \"quick-draught\"\n        heals {heal}\n    }}\n", item.name); }
             if heal.is_some() { let _ = writeln!(battle, "    item {:?} ability=\"drink-draught\" mirrors-item={:?}", item.id, item.name); }
             if item.kind == ItemKind::Consumable && heal.is_none() { self.importer.notes.push(format!("item {}: what it does when used is not carried over; only a draught that heals is a consumable to the world yet, so it is carried as a material", item.id)); }
         }

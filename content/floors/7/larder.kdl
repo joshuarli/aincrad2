@@ -13,7 +13,6 @@ world {
         group "red-meat"
         from how="drop" id="River Crocodile"
         raw-risk "food-poisoned"
-        describe "The firm tail-side cut is pale inside and needs a short rest after cooking before it will slice cleanly."
     }
 
     item "Tide Crab Flesh" {
@@ -27,7 +26,6 @@ world {
         group "fish"
         from how="drop" id="Tide Crab"
         raw-risk "food-poisoned"
-        describe "Salt-sweet body meat comes packed between thin shell walls and keeps its shape in a hot broth."
     }
 
     item "Surf Turtle Meat" {
@@ -41,7 +39,6 @@ world {
         group "red-meat"
         from how="drop" id="Surf Turtle"
         raw-risk "food-poisoned"
-        describe "Several textures come from one carcass, so shore cooks sort the firmer pieces into the pot first."
     }
 
     item "River Cucumber" {
@@ -54,7 +51,6 @@ world {
     ingredient "River Cucumber" {
         group "greens"
         from how="forage" id="River Levee"
-        describe "Short ridged cucumbers grow on vines that climb the dry side of the levee fence."
     }
 
     item "Shore Coconut" {
@@ -67,7 +63,6 @@ world {
     ingredient "Shore Coconut" {
         group "fruit"
         from how="forage" id="Palm Shore"
-        describe "The shell has a broad flat end where it lands in sand, enclosing firm white flesh and a small drink of clear water."
     }
 
     item "Coast Lime" {
@@ -80,7 +75,6 @@ world {
     ingredient "Coast Lime" {
         group "fruit"
         from how="forage" id="Salt Marsh"
-        describe "Little limes hang above the marsh's salt line, their thin rind carrying more scent than their size suggests."
     }
 
     item "River Papaya" {
@@ -93,7 +87,6 @@ world {
     ingredient "River Papaya" {
         group "fruit"
         from how="forage" id="River Levee"
-        describe "Orange flesh surrounds a dark seed cavity; the partly green fruit is saved for savoury cooking."
     }
 
     item "Salt Glasswort" {
@@ -106,7 +99,6 @@ world {
     ingredient "Salt Glasswort" {
         group "greens"
         from how="forage" id="Salt Marsh"
-        describe "Jointed green stems hold enough salt that the cook tastes the pot before adding any more."
     }
 
     item "Shore Ginger" {
@@ -119,7 +111,6 @@ world {
     ingredient "Shore Ginger" {
         group "spice"
         from how="forage" id="Red-Dune Estuary"
-        describe "A knotty pale root grows behind the estuary's first dry dune and stains the cutting board with juice."
     }
 
     item "Coconut Bait Paste" {
@@ -132,7 +123,6 @@ world {
     ingredient "Coconut Bait Paste" {
         group "bait"
         from how="shop" id="rixio-general"
-        describe "Ground coconut is pressed into a firm pellet with grain meal; unhooked portions toast well in a shallow pan."
     }
 
     item "Crab Roe Bait" {
@@ -146,7 +136,6 @@ world {
         group "bait"
         from how="drop" id="Razor-Claw Crab"
         raw-risk "food-poisoned"
-        describe "Clean orange roe is kept apart from the bait shell scraps and can enrich a cooked sauce as readily as a hook."
     }
 
     item "Volupta Brown Sugar" {
@@ -159,7 +148,6 @@ world {
     ingredient "Volupta Brown Sugar" {
         group "sweet"
         from how="quest" id="sugar-behind-the-counter"
-        describe "A coarse dark sugar is reserved by Volupta's confectioner, who trades small sacks rather than putting it on the gaming-room counter."
     }
 
     item "Ginger Crocodile Strips" {
@@ -172,7 +160,6 @@ world {
     dish "Ginger Crocodile Strips" {
         savour "red-meat"
         price 587
-        describe "Rested crocodile is sliced over cucumber, with hot ginger oil poured across the cool green pieces."
     }
 
     recipe "ginger-crocodile-strips" {
@@ -200,7 +187,6 @@ world {
     dish "Tide Crab Coconut Pot" {
         savour "fish"
         price 604
-        describe "Grated coconut is pressed into the crab broth, while glasswort supplies most of the salt."
     }
 
     recipe "tide-crab-coconut-pot" {
@@ -227,7 +213,6 @@ world {
     dish "Turtle and Green Papaya" {
         savour "red-meat"
         price 1611
-        describe "The firm turtle pieces begin cooking first; pale green papaya enters later and holds its shape beside them."
     }
 
     recipe "turtle-and-green-papaya" {
@@ -254,7 +239,6 @@ world {
     dish "River Mouth Fish with Lime" {
         savour "fish"
         price 537
-        describe "Mullet and bream are split flat above the coals, with lime squeezed onto their opened sides rather than the skin."
     }
 
     recipe "river-mouth-fish-with-lime" {
@@ -282,7 +266,6 @@ world {
     dish "Shore Fish Rice Pan" {
         savour "fish"
         price 570
-        describe "Grunt and whiting cook above a thin rice layer whose edges crisp against the wide pan."
     }
 
     recipe "shore-fish-rice-pan" {
@@ -310,7 +293,6 @@ world {
     dish "Three-Water Coconut Soup" {
         savour "fish"
         price 2181
-        describe "Snook, mangrove jack and black drum are portioned separately into coconut broth fragrant with fresh ginger."
     }
 
     recipe "three-water-coconut-soup" {
@@ -339,7 +321,6 @@ world {
     dish "Tarpon and Grouper under Salt" {
         savour "fish"
         price 3355
-        describe "The cook loosens the salt crust with a wooden spoon before lifting out the firm tarpon and soft grouper."
     }
 
     recipe "tarpon-and-grouper-under-salt" {
@@ -367,7 +348,6 @@ world {
     dish "The Harbour Return Feast" {
         savour "fish"
         price 3356
-        describe "Old Harbour is carved into rice bowls while Red Wake is served in a coconut-and-papaya pot for the same twelve diners."
     }
 
     recipe "the-harbour-return-feast" {
@@ -396,7 +376,6 @@ world {
     dish "Glasswort Shore Broth" {
         savour "greens"
         price 117
-        describe "Tiny shore fish are strained from a broth that tastes of the marsh before it receives a pinch of salt."
     }
 
     recipe "glasswort-shore-broth" {
@@ -424,7 +403,6 @@ world {
     dish "Brown Sugar Papaya" {
         savour "sweet"
         price 621
-        describe "Papaya halves catch a thin brown-sugar crust under the hot lid, with lime served on the uncaramelised edge."
     }
 
     recipe "brown-sugar-papaya" {
@@ -452,7 +430,6 @@ world {
         savour "grain"
         price 1762
         home-food "teriyaki chicken rice"
-        describe "Fourth-floor player-made soy sauce arrives by trade and glazes ginger crocodile in an attempt at a familiar rice bowl."
     }
 
     recipe "coast-crocodile-rice-bowl" {
@@ -481,7 +458,6 @@ world {
     dish "Roe and Coconut Cakes" {
         savour "fish"
         price 134
-        describe "Unhooked coconut paste and fresh roe make orange-flecked cakes, all cooked through before they leave the pan."
     }
 
     recipe "roe-and-coconut-cakes" {
@@ -509,7 +485,6 @@ world {
     dish "Rixio Crab Supper Rice" {
         savour "grain"
         price 654
-        describe "Crab is folded into rice at the tavern's back hearth and topped with cool cucumber cut to the width of a spoon."
     }
 
     recipe "rixio-crab-supper-rice" {
@@ -537,7 +512,6 @@ world {
     dish "Volupta Lime Cream Cake" {
         savour "dairy"
         price 638
-        describe "The cake has no bright icing, only pale lime cream pressed into the cracks of its brown-sugar top."
     }
 
     recipe "volupta-lime-cream-cake" {
@@ -566,7 +540,6 @@ world {
     drink "Rixio Toasted Coconut Milk" {
         kind "soft"
         strength 0
-        describe "The tavern browns a little coconut before pressing it, leaving a toasted edge to an otherwise mild cup."
     }
 
     recipe "rixio-toasted-coconut-milk" {
@@ -591,7 +564,6 @@ world {
     drink "Volupta Lime Crush" {
         kind "soft"
         strength 0
-        describe "Lime rind is rubbed into brown sugar at the counter, then washed into the cup with cold water."
     }
 
     recipe "volupta-lime-crush" {
@@ -616,7 +588,6 @@ world {
     drink "Shore Ginger Ale" {
         kind "ale"
         strength 250
-        describe "This is fermented grain ale scented with ginger, served only to adults rather than mistaken for a soft drink."
     }
 
     recipe "shore-ginger-ale" {
@@ -645,7 +616,6 @@ world {
     drink "Papaya Cellar Wine" {
         kind "wine"
         strength 400
-        describe "The pale orange wine is drawn off early enough that the fruit pulp does not cloud every cup."
     }
 
     recipe "papaya-cellar-wine" {
@@ -674,7 +644,6 @@ world {
     remedy "Glasswort Herb Draught" {
         kind "quick-draught"
         heals 1709
-        describe "A small lime wedge cuts the salty herb taste left by the marsh greens."
     }
 
     recipe "glasswort-herb-draught" {
@@ -700,7 +669,6 @@ world {
     remedy "Strong Glasswort Herb Draught" {
         kind "quick-draught"
         heals 3418
-        describe "Concentrated herbs are balanced with a sliver of ginger, but the strong draught remains deliberately unsweetened."
     }
 
     recipe "strong-glasswort-herb-draught" {
@@ -726,7 +694,6 @@ world {
     drink "Coast Lime Tea" {
         kind "stimulant"
         strength 0
-        describe "Tea is steeped first and lime added later so the sour juice does not sit with the leaves all morning."
     }
 
     recipe "coast-lime-tea" {

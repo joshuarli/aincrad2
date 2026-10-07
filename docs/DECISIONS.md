@@ -1489,8 +1489,12 @@ Two things follow, built for items, places and creatures as the codex pack
 
 - **New prose stays out of the world fingerprint.** Item descriptions and what is
   said of a creature's habits go in a pack the simulation never reads, as story
-  declarations do. The `describe` fields the world pack already carries stay where
-  they are until they are moved in a change of their own.
+  declarations do. The descriptions the world pack carried for items (keys,
+  ingredients, fish, dishes, drinks, remedies, tools, furnishings and books) have been
+  moved there, and the world pack no longer accepts one: pack format 43. Card
+  importers no longer write them; an item's words come from its floor's book. The
+  `describe` of what is not an item (a dwelling, a water, a town, a trait) stays in
+  the world pack.
 - **Ecology is checked, not simulated.** What a creature eats, where it lives and
   which part a material is cut from are written down and checked for closure. A
   field enters the world pack only when a rule reads it.

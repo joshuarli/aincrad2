@@ -12,7 +12,6 @@ world {
     drink "Warm Milk" {
         kind "soft"
         strength 0
-        describe "A mug of milk heated until a skin forms. Inns hand it to children without being asked and to adults who ask quietly."
     }
 
     recipe "warm-milk" {
@@ -35,7 +34,6 @@ world {
     drink "Pressed Fruit Juice" {
         kind "soft"
         strength 0
-        describe "Whatever fruit the floor has, crushed in a cloth and wrung into a jug. Cloudy, sharp, and finished before anyone thinks to save some."
     }
 
     recipe "pressed-fruit" {
@@ -58,7 +56,6 @@ world {
     drink "Green Tea" {
         kind "soft"
         strength 0
-        describe "Leaf steeped briefly in water just off the boil and poured before it darkens. Thin, grassy, and close enough to the tea of home that people go quiet over it."
     }
 
     recipe "green-tea" {
@@ -81,7 +78,6 @@ world {
     drink "Strong Black Tea" {
         kind "stimulant"
         strength 0
-        describe "Leaf stewed in the pot until the spoon nearly stands in it. It wakes a night watch as well as coffee does for two thirds of the price."
     }
 
     recipe "black-tea" {
@@ -104,7 +100,6 @@ world {
     drink "Coffee" {
         kind "stimulant"
         strength 0
-        describe "Ground beans boiled in a long-handled pot and poured off the grounds. Black and bitter, and the first thing half the front line pays for each morning."
     }
 
     recipe "coffee" {
@@ -127,7 +122,6 @@ world {
     drink "Milk Coffee" {
         kind "stimulant"
         strength 0
-        describe "Coffee cut by half with hot milk and sweetened. It is how people who never liked coffee end up unable to start a day without it."
     }
 
     recipe "milk-coffee" {
@@ -152,7 +146,6 @@ world {
     drink "Chilled Barley Tea" {
         kind "soft"
         strength 0
-        describe "Barley roasted dark in a dry pan, boiled, strained and stood in a well bucket till cold. It tastes of toast and of every summer anyone here remembers."
     }
 
     recipe "chilled-barley-tea" {
@@ -175,7 +168,6 @@ world {
     drink "Small Beer" {
         kind "ale"
         strength 100
-        describe "A thin second brewing drawn off the same grain as the ale. Weak enough to drink at noon and go back to work."
     }
 
     recipe "small-beer" {
@@ -203,7 +195,6 @@ world {
     drink "Barley Ale" {
         kind "ale"
         strength 250
-        describe "Brown ale from malted barley, a little sweet, flat by the bottom of the mug. This is what a tavern means when it says ale and nothing more."
     }
 
     recipe "barley-ale" {
@@ -231,7 +222,6 @@ world {
     drink "Rough Cider" {
         kind "cider"
         strength 300
-        describe "Fruit pressed and left to work in the cask with nothing added but a little leaven. Sour at the back of the throat and stronger than it tastes."
     }
 
     recipe "rough-cider" {
@@ -259,7 +249,6 @@ world {
     drink "Table Wine" {
         kind "wine"
         strength 400
-        describe "A thin red made from any dark fruit that could be had, sugared to help it along. A season in the cask improves it; most is drunk within the month."
     }
 
     recipe "table-wine" {
@@ -281,7 +270,6 @@ world {
     remedy "Herbal Draught" {
         kind "quick-draught"
         heals 150
-        describe "Green herbs bruised, simmered down and run through the still into a stoppered vial. It closes a shallow wound in a breath and tastes like a hedge."
     }
 
     recipe "herbal-draught" {
@@ -305,7 +293,6 @@ world {
     remedy "Strong Draught" {
         kind "quick-draught"
         heals 300
-        describe "The herbal draught run through the still a second time and left two days to settle, so that one vial does the work of two. Carried where a single swallow has to be enough."
     }
 
     recipe "strong-draught" {

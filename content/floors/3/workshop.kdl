@@ -33,14 +33,12 @@ world {
     }
 
     key "Nerius Black Heartwood" {
-        describe "A black cord of dense wood runs through Nerius's left vine and can be drawn out once the vine is broken; chopping it into short lengths destroys the useful bend."
         from how="boss-part" id="Nerius The Evil Treant"
         harvest part="left-vine" state="broken"
         chance 1000
     }
 
     key "Regina Silk Heart" {
-        describe "The queen's silk reservoir stays joined to a clean spinning lip only while her web-making parts remain uncrippled."
         from how="boss-part" id="Nephila Regina"
         harvest part="spinnerets" state="intact"
         chance 1000
@@ -54,7 +52,6 @@ world {
     }
 
     key "Ironbark Root Crook" {
-        describe "A root already grown around a right angle saves a carpenter a weak joint, but it must be taken without first anchoring the treant by crippling its roots."
         from how="drop" id="Ironbark Treant"
         harvest part="roots" state="intact"
         chance 80
@@ -68,7 +65,6 @@ world {
     }
 
     key "Elf Sleeve Rivet" {
-        describe "The lancer's sleeve bears one long rivet beneath the elbow, removable with the severed arm rather than from crushed armour scraps."
         from how="drop" id="Forest Elf Lancer"
         harvest part="left-arm" state="severed"
         chance 120
@@ -82,7 +78,6 @@ world {
     }
 
     key "Rootfather Jaw Fork" {
-        describe "Rootfather's lower jaw divides into two stout branches, each worn on the outside by rooting beneath submerged timber."
         from how="fish" id="Fallen Beech Reach"
         chance 1000
     }
@@ -95,7 +90,6 @@ world {
     }
 
     key "Needle Rain Fin Ray" {
-        describe "One unbroken ray from Needle Rain's long dorsal fin bends almost into a circle before resisting."
         from how="fish" id="Moonroot Black Pool"
         chance 1000
     }
@@ -108,7 +102,6 @@ world {
     }
 
     key "Moonroot Spool" {
-        describe "A sealed wooden spool from the grove's abandoned store still carries one continuous strand of dry, close-laid silk."
         from how="chest" id="moonroot-thread-coffer"
         chance 1000
     }
@@ -121,7 +114,6 @@ world {
     }
 
     key "Frontier Shear Plate" {
-        describe "This small steel plate was wrapped in waxed cloth with an elf camp's mending supplies; its pierced corners have never been used."
         from how="chest" id="frontier-mending-cache"
         chance 1000
     }
@@ -134,7 +126,6 @@ world {
     }
 
     key "Dessel Weaver's Comb" {
-        describe "The weaver gives away a worn comb only after cutting off its damaged teeth, leaving a short row of perfectly even ones."
         from how="quest" id="the-last-good-teeth"
         chance 1000
     }
@@ -358,7 +349,6 @@ world {
     tool "Beech Run Rod" {
         kind "rod"
         grade-shift 0
-        describe "A short beech rod passes beneath low branches easily, but its simple spliced tip must yield to the two legends."
     }
 
     recipe "make-beech-run-rod" {
@@ -386,7 +376,6 @@ world {
         grade-shift 1
         opens "Rootfather"
         opens "Needle Rain"
-        describe "One continuous strand from the moonroot spool binds a split-wood tip, leaving no knot for a submerged root to catch under strain."
     }
 
     recipe "make-needle-rain-rod" {
@@ -413,7 +402,6 @@ world {
     furnishing "Rootway Drip Shelf" {
         kind "shelf"
         comfort 1
-        describe "A shallow groove along the shelf's back drains wet jars towards one removable wooden cup."
     }
 
     recipe "make-rootway-drip-shelf" {
@@ -439,7 +427,6 @@ world {
     furnishing "Zumfut Silk Curtain" {
         kind "curtains"
         comfort 1
-        describe "Close silk keeps the lamp from shining through the window while leaving enough slack to fit an uneven root wall."
     }
 
     recipe "make-zumfut-silk-curtain" {
@@ -465,7 +452,6 @@ world {
     furnishing "Dessel Chestnut Bed" {
         kind "bed"
         comfort 2
-        describe "A chestnut frame stands on broad feet that do not sink between the village's uneven floorboards."
     }
 
     recipe "make-dessel-chestnut-bed" {

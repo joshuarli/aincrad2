@@ -12,7 +12,6 @@ item "Bark, Rivet and Seam" {
 
 book "Bark, Rivet and Seam" {
     craft "smithing"
-    describe "The worktable drawings leave room for living roots, as though the workshop walls were expected to move."
     teaches "make-fog-needle"
     teaches "make-root-crescent"
     teaches "make-silk-cutter"
@@ -34,7 +33,6 @@ item "A Mistwood Forester's Table" {
 
 book "A Mistwood Forester's Table" {
     craft "cooking"
-    describe "A pressed nettle marks the broth page; the noodle chapter begins with three careful changes of acorn-washing water."
     teaches "wolf-ribs-with-chestnuts"
     teaches "bat-breast-with-rowan"
     teaches "spider-leg-cream-pan"
@@ -63,7 +61,6 @@ item "Under a Low Cellar Roof" {
 
 book "Under a Low Cellar Roof" {
     craft "mixing"
-    describe "The writer records which jars survived a damp season and which acquired the taste of their wooden lids."
     teaches "zumfut-nut-ale"
     teaches "dessel-rowan-cup"
     teaches "beech-milk-tea"
@@ -85,7 +82,6 @@ item "The Frontier Blade" {
 
 book "The Frontier Blade" {
     craft "smithing"
-    describe "A village weaver copied a sentinel's blade measurements into the margins of an old cloth order."
     teaches "make-sentinel-greatsword"
     min-proficiency 480
     from how="quest" id="cloth-for-a-straight-blade"
@@ -100,7 +96,6 @@ item "Iron around Living Wood" {
 
 book "Iron around Living Wood" {
     craft "smithing"
-    describe "The hammer illustration follows a bent root all the way to its iron socket rather than straightening it on the page."
     teaches "make-root-crook-hammer"
     teaches "make-sleeve-rivet-sword"
     teaches "make-regina-thread-rapier"
@@ -118,7 +113,6 @@ item "The Dry Thread" {
 
 book "The Dry Thread" {
     craft "tailoring"
-    describe "Each hood seam is shown from inside, where a bad knot would touch the wearer's face."
     teaches "make-moonroot-silk-hood"
     teaches "make-shear-plate-bracers"
     teaches "make-mist-hood"
@@ -140,7 +134,6 @@ item "Grain beneath the Hand" {
 
 book "Grain beneath the Hand" {
     craft "carpentry"
-    describe "The weaver's comb dresses a staff grip; a facing page shows a knotless spool winding around a split rod tip."
     teaches "make-weaver-s-beech-staff"
     teaches "make-needle-rain-rod"
     teaches "make-mistwood-staff"
@@ -162,7 +155,6 @@ item "Nerius Cut Open" {
 
 book "Nerius Cut Open" {
     craft "smithing"
-    describe "After Nerius falls, one waxed folio is exposed in the Treant Sanctum beside the split remnant of his vine."
     teaches "make-rootfather-splitter"
     teaches "make-grove-silk-greatsword"
     teaches "make-nerius-cleaver"
@@ -179,7 +171,6 @@ item "Where the Beech Falls" {
 }
 
 book "Where the Beech Falls" {
-    describe "The fishing notes use the fallen trunk, not a compass bearing, as the point from which every distance is measured."
     fact "Fallen Beech Reach belongs to South Mistwood."
     fact "Rain trout in that reach bite during rain."
     fact "Rootfather takes chestnut paste between hours 4 and 7 in fog."

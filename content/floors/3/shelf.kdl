@@ -12,7 +12,6 @@ world {
 
     remedy "Antivenom Paste" {
         kind "antidote"
-        describe "A grey paste of rain-nettle boiled with velvet mushroom and vinegar, spread on a spider bite. It draws the venom out and keeps a fresh bite from taking hold for a while, and it closes no wound."
     }
 
     item "Clear-Sight Tonic" {
@@ -24,7 +23,6 @@ world {
 
     remedy "Clear-Sight Tonic" {
         kind "tonic"
-        describe "Fern crozier steeped with rowan-fruit and tea-leaf until it clears the head against web-glue and smoke. It steadies the hands and cuts through streaming eyes for a short watch, and it mends nothing."
     }
 
     item "Mistwood Draught" {
@@ -37,7 +35,6 @@ world {
     remedy "Mistwood Draught" {
         kind "slow-draught"
         heals 390
-        describe "A thick chestnut and beech-nut broth sweetened with sugar, drunk warm after a fight. It knits a cut slowly over half an hour, and it is no use against venom or a shaking mind."
     }
 
     item "Spiderweb Dressing" {
@@ -50,7 +47,6 @@ world {
     remedy "Spiderweb Dressing" {
         kind "bandage"
         condition "dressed"
-        describe "Clean glassweb silk layered over a fibre pad, bound tight round a cut to stop the bleeding. It holds a wound shut through a walk back to town, and it draws out no poison."
     }
 
     item "Mist Snare Net" {
@@ -62,7 +58,6 @@ world {
 
     remedy "Mist Snare Net" {
         kind "net"
-        describe "A short cord net weighted with small iron rings for throwing between trees at a running wolf or spider."
     }
 
     item "Fog Veil Pot" {
@@ -74,7 +69,6 @@ world {
 
     remedy "Fog Veil Pot" {
         kind "smoke-pot"
-        describe "A clay pot of damp fern and oil that breaks into a thick white cloud, for getting away down a root path unseen."
     }
 
 }

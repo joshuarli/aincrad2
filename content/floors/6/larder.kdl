@@ -13,7 +13,6 @@ world {
         group "red-meat"
         from how="drop" id="Quarry Lizard"
         raw-risk "food-poisoned"
-        describe "Two pale loin strips lie along the back and cook more evenly after their thick ends are split."
     }
 
     item "Cliff Vulture Thigh" {
@@ -27,7 +26,6 @@ world {
         group "fowl"
         from how="drop" id="Cliff Vulture"
         raw-risk "food-poisoned"
-        describe "Long sinews must be pulled from this dark thigh before it is suitable for the workers' pot."
     }
 
     item "Scree Centipede Meat" {
@@ -41,7 +39,6 @@ world {
         group "fish"
         from how="drop" id="Scree Centipede"
         raw-risk "food-poisoned"
-        describe "The firm little pieces are extracted from the clean body casing and washed free of the grit between its segments."
     }
 
     item "Canyon Chickpeas" {
@@ -54,7 +51,6 @@ world {
     ingredient "Canyon Chickpeas" {
         group "grain"
         from how="forage" id="Red Canyon"
-        describe "Grey-green bushes hold their chickpeas in small hairy pods along the canyon's sheltered ledges."
     }
 
     item "Wild Cumin Seed" {
@@ -67,7 +63,6 @@ world {
     ingredient "Wild Cumin Seed" {
         group "spice"
         from how="forage" id="Sun Quarry"
-        describe "Dry seed heads stand in the quarry's abandoned edge plots, where nobody has trampled them into dust."
     }
 
     item "Mountain Spinach" {
@@ -80,7 +75,6 @@ world {
     ingredient "Mountain Spinach" {
         group "greens"
         from how="forage" id="Split Ravine"
-        describe "Thick leaves grow in cool cracks below the sun line and stay firm after a short boil."
     }
 
     item "Cliff Apricot" {
@@ -93,7 +87,6 @@ world {
     ingredient "Cliff Apricot" {
         group "fruit"
         from how="forage" id="Cliff Road"
-        describe "Small orange apricots cling to trees rooted in the road's old retaining wall."
     }
 
     item "Canyon Thyme" {
@@ -106,7 +99,6 @@ world {
     ingredient "Canyon Thyme" {
         group "greens"
         from how="forage" id="Red Canyon"
-        describe "Low woody stems hold leaves so small that cooks strip them straight into a folded cloth."
     }
 
     item "Rock Melon" {
@@ -119,7 +111,6 @@ world {
     ingredient "Rock Melon" {
         group "fruit"
         from how="forage" id="Sun Quarry"
-        describe "A small hard-rinded melon ripens on vines protected from quarry carts by a fallen stone block."
     }
 
     item "Chickpea Bait Paste" {
@@ -132,7 +123,6 @@ world {
     ingredient "Chickpea Bait Paste" {
         group "bait"
         from how="shop" id="stachion-general"
-        describe "Ground chickpea makes a dense paste that stays on the hook through a long drop into cold water."
     }
 
     item "Lizard Fat Bait" {
@@ -146,7 +136,6 @@ world {
         group "bait"
         from how="drop" id="Quarry Lizard"
         raw-risk "food-poisoned"
-        describe "Clean fat trimmed from the loin is cut into hook-sized cubes or rendered for the kitchen."
     }
 
     item "Gosukai Apricot Preserve" {
@@ -159,7 +148,6 @@ world {
     ingredient "Gosukai Apricot Preserve" {
         group "fruit"
         from how="quest" id="fruit-above-the-road"
-        describe "The cook reduces wall-grown apricots without much sugar, keeping a bright sour preserve for private exchanges."
     }
 
     item "Cumin Lizard Loin" {
@@ -172,7 +160,6 @@ world {
     dish "Cumin Lizard Loin" {
         savour "red-meat"
         price 357
-        describe "The split loins are rubbed with crushed cumin and served over spinach that catches the clear roasting juices."
     }
 
     recipe "cumin-lizard-loin" {
@@ -200,7 +187,6 @@ world {
     dish "Vulture and Chickpea Pot" {
         savour "red-meat"
         price 336
-        describe "Trimmed thigh meat cooks down among chickpeas until the long dark fibres separate with a spoon."
     }
 
     recipe "vulture-and-chickpea-pot" {
@@ -227,7 +213,6 @@ world {
     dish "Scree Meat Skillet" {
         savour "fish"
         price 965
-        describe "The small cleaned pieces brown in one layer, with lemon added only after the pan is removed from the heat."
     }
 
     recipe "scree-meat-skillet" {
@@ -255,7 +240,6 @@ world {
     dish "Quarry Fish with Spinach" {
         savour "fish"
         price 346
-        describe "Ochre carp and splitfin bream are portioned over thick spinach leaves instead of a bed of imported grain."
     }
 
     recipe "quarry-fish-with-spinach" {
@@ -283,7 +267,6 @@ world {
     dish "Ravine Fish Cakes" {
         savour "fish"
         price 325
-        describe "Mashed chickpea binds the dace and chub cakes without hiding their coarser pieces."
     }
 
     recipe "ravine-fish-cakes" {
@@ -311,7 +294,6 @@ world {
     dish "Three Cold Waters Stew" {
         savour "fish"
         price 1311
-        describe "The trout keeps its skin above the thyme broth while barbel and cleft char cook beneath it."
     }
 
     recipe "three-cold-waters-stew" {
@@ -340,7 +322,6 @@ world {
     dish "Slatejaw and Long Eel Roast" {
         savour "fish"
         price 2045
-        describe "Split apricots soften between thick catfish pieces and narrow eel coils in a heavy covered roasting dish."
     }
 
     recipe "slatejaw-and-long-eel-roast" {
@@ -368,7 +349,6 @@ world {
     dish "The Quarry Rest Feast" {
         savour "fish"
         price 2098
-        describe "Quarry Sleeper is lifted from its wide cooking slab in twelve portions while Pale Mouth is carved into a separate shallow pot."
     }
 
     recipe "the-quarry-rest-feast" {
@@ -397,7 +377,6 @@ world {
     dish "Shadow Greens Broth" {
         savour "greens"
         price 73
-        describe "A clear stock of strained little fish takes spinach and thyme from the canyon's cool side."
     }
 
     recipe "shadow-greens-broth" {
@@ -425,7 +404,6 @@ world {
     dish "Apricot Stone Pan Cake" {
         savour "sweet"
         price 377
-        describe "Halved apricots bake cut-side down, marking the turned-out cake with orange hollows."
     }
 
     recipe "apricot-stone-pan-cake" {
@@ -454,7 +432,6 @@ world {
         savour "grain"
         price 1049
         home-food "katsu rice"
-        describe "Lizard cutlets stand in for pork, with a sour apricot spoonful replacing the brown sauce the cook remembers."
     }
 
     recipe "quarry-cutlet-rice" {
@@ -483,7 +460,6 @@ world {
     dish "Chickpea Fat Cakes" {
         savour "grain"
         price 84
-        describe "Clean lizard fat is rendered before the chickpea paste enters, giving the cakes crisp cumin-speckled edges."
     }
 
     recipe "chickpea-fat-cakes" {
@@ -511,7 +487,6 @@ world {
     dish "Stachion Split Pea Supper" {
         savour "grain"
         price 398
-        describe "The quarry tavern splits its chickpeas after soaking, making a thick supper that can be eaten with one working hand."
     }
 
     recipe "stachion-split-pea-supper" {
@@ -538,7 +513,6 @@ world {
     dish "Gosukai Melon Curd" {
         savour "dairy"
         price 357
-        describe "Cool melon cubes sit around a warm curd mound streaked with the household's sour apricot preserve."
     }
 
     recipe "gosukai-melon-curd" {
@@ -566,7 +540,6 @@ world {
     drink "Stachion Cumin Ale" {
         kind "ale"
         strength 250
-        describe "A scant measure of cumin gives the quarry tavern's ale a dry smell without turning it into liquid supper."
     }
 
     recipe "stachion-cumin-ale" {
@@ -595,7 +568,6 @@ world {
     drink "Gosukai Melon Cup" {
         kind "soft"
         strength 0
-        describe "Melon flesh is pressed through cloth and carried from the shaded cellar only when a cup is ordered."
     }
 
     recipe "gosukai-melon-cup" {
@@ -620,7 +592,6 @@ world {
     drink "Canyon Apricot Wine" {
         kind "wine"
         strength 400
-        describe "The apricot stones are removed before the wine jar is sealed, leaving a clean fruit scent rather than woody bitterness."
     }
 
     recipe "canyon-apricot-wine" {
@@ -649,7 +620,6 @@ world {
     drink "Quarry Black Tea" {
         kind "stimulant"
         strength 0
-        describe "A slice of dried apricot rests on the saucer beside strong black tea for hands coming in from the stone dust."
     }
 
     recipe "quarry-black-tea" {
@@ -674,7 +644,6 @@ world {
     remedy "Canyon Thyme Draught" {
         kind "quick-draught"
         heals 1139
-        describe "A tied cloth keeps the tiny thyme leaves out of a draught that would otherwise be difficult to strain."
     }
 
     recipe "canyon-thyme-draught" {
@@ -699,7 +668,6 @@ world {
     remedy "Strong Canyon Thyme Draught" {
         kind "quick-draught"
         heals 2278
-        describe "The reduced mixture is thick enough to leave separate drops on the lip of its pouring spoon."
     }
 
     recipe "strong-canyon-thyme-draught" {
@@ -725,7 +693,6 @@ world {
     drink "Cold Chickpea Water" {
         kind "soft"
         strength 0
-        describe "A lightly salted cooking water is cooled in the seep and offered to workers who do not want ale."
     }
 
     recipe "cold-chickpea-water" {

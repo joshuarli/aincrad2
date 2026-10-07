@@ -12,7 +12,6 @@ item "Work beside the Hearth" {
 
 book "Work beside the Hearth" {
     craft "smithing"
-    describe "The ordinary patterns are annotated for hands working in gloves and rooms with little daylight."
     teaches "make-karn-greatsword"
     teaches "make-blackland-pick"
     teaches "make-dark-elf-rapier"
@@ -38,7 +37,6 @@ item "The Highland Winter Table" {
 
 book "The Highland Winter Table" {
     craft "cooking"
-    describe "Oats, kale and milk recur as ingredients, but the writer keeps the fish of each cold water distinct."
     teaches "hound-shoulder-oat-pot"
     teaches "ram-neck-and-kale"
     teaches "bilberry-vulture-breast"
@@ -67,7 +65,6 @@ item "Casks behind Thick Walls" {
 
 book "Casks behind Thick Walls" {
     craft "mixing"
-    describe "Fermenting jars are drawn away from the fire even though the sleeping places in the same room are not."
     teaches "karn-dark-oat-ale"
     teaches "veld-bilberry-milk"
     teaches "cloudberry-mead"
@@ -89,7 +86,6 @@ item "The Old Road Spear" {
 
 book "The Old Road Spear" {
     craft "smithing"
-    describe "A traveller's Ridge Spear pattern was copied by a hearthmaker onto the back of a stove order."
     teaches "make-ridge-spear"
     min-proficiency 720
     from how="quest" id="the-road-hearth-repair"
@@ -104,7 +100,6 @@ item "Fang, Keel and Long Rivet" {
 
 book "Fang, Keel and Long Rivet" {
     craft "smithing"
-    describe "The smith measures each salvaged piece by the load it can carry before deciding where the iron should begin."
     teaches "make-socket-fang-spear"
     teaches "make-guard-rivet-greatsword"
     teaches "make-blackfang-keel-pick"
@@ -122,7 +117,6 @@ item "Hands Too Cold for Pins" {
 
 book "Hands Too Cold for Pins" {
     craft "tailoring"
-    describe "The tailor's closures use folds and opposed hooks, with no assumption that the wearer can feel a tiny buckle."
     teaches "make-queen-s-wool-hood"
     teaches "make-watch-clasp-leggings"
     teaches "make-houndskin-greaves"
@@ -142,7 +136,6 @@ item "A Grip through Wool" {
 
 book "A Grip through Wool" {
     craft "carpentry"
-    describe "The author measures a rod grip over a winter glove and explains why wool bedding must stay inside its waxed cover."
     teaches "make-hearth-rivet-staff"
     teaches "make-ash-fin-rod"
     teaches "make-moor-bank-rod"
@@ -162,7 +155,6 @@ item "The Iron Audience Armourer" {
 
 book "The Iron Audience Armourer" {
     craft "smithing"
-    describe "A single iron-clasped book is left on the dry inner step of Iron Audience after Varang falls."
     teaches "make-black-bell-wing-greatblade"
     teaches "make-queen-s-keel-axe"
     teaches "make-wyvern-blackblade"
@@ -179,7 +171,6 @@ item "The Loch and the Sheltered Road" {
 }
 
 book "The Loch and the Sheltered Road" {
-    describe "A highland angler records where shelter changes the fishing more than the depth of the water does."
     fact "Black Moor Loch is the large public water of Black Moor."
     fact "On an overcast night the loch's Black Bell feeds late, hours 21 to 23, and ram fat is what it is taken on."
     fact "Long moor burbot takes ram fat between hours 20 and 23."

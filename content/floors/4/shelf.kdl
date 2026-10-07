@@ -12,7 +12,6 @@ world {
 
     remedy "Marsh Antivenom" {
         kind "antidote"
-        describe "Marsh Antivenom clears the poison already in the body, then keeps another dose off for 900 ticks. Its canal watercress base does nothing for a cut or a burn."
     }
 
     item "Boatman's Tonic" {
@@ -24,7 +23,6 @@ world {
 
     remedy "Boatman's Tonic" {
         kind "tonic"
-        describe "Canal watercress is steeped into a small belt flask for Boatmans Tonic. The dose gives hasted for 600 ticks; damaged armor and lost vitality remain as they were."
     }
 
     item "Floodgate Slow Draught" {
@@ -37,7 +35,6 @@ world {
     remedy "Floodgate Slow Draught" {
         kind "slow-draught"
         heals 460
-        describe "A long simmer turns drowned orchard pear into Floodgate Slow Draught, which returns 460 vitality over 1800 ticks. It will not stop bleeding or mend armor."
     }
 
     item "Rovia Reed Bandage" {
@@ -50,7 +47,6 @@ world {
     remedy "Rovia Reed Bandage" {
         kind "bandage"
         condition "dressed"
-        describe "Keep Rovia Reed Bandage dry until needed, then bind it over a bleeding cut; canal watercress keeps the cloth from sticking. It does not restore vitality or set bone."
     }
 
     item "Rovia Flood Net" {
@@ -62,7 +58,6 @@ world {
 
     remedy "Rovia Flood Net" {
         kind "net"
-        describe "a weighted cord net sized for a reed crab; its broad mesh also holds a fish-man by the legs."
     }
 
     item "Rovia Reed Smoke Pot" {
@@ -74,7 +69,6 @@ world {
 
     remedy "Rovia Reed Smoke Pot" {
         kind "smoke-pot"
-        describe "A clay pot packed with dry canal mint makes a low smoke screen on a towpath, long enough to reach a boat or bridge."
     }
 
 }

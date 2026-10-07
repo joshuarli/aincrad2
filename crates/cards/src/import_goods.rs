@@ -151,7 +151,6 @@ impl<'a> Goods<'a, '_> {
         word(out, "group", &card.group);
         self.from(out, &card.from, &format!("ingredient {}", card.id));
         if let Some(risk) = &card.raw_risk { word(out, "raw-risk", risk); }
-        word(out, "describe", &card.describe);
         close(out);
     }
 
@@ -162,7 +161,6 @@ impl<'a> Goods<'a, '_> {
         if card.named { out.push_str("    named #true\n"); }
         if let Some(strength) = card.strength { number(out, "strength", strength); }
         if let Some(lore) = &card.lore { word(out, "lore", lore); }
-        word(out, "describe", &card.describe);
         close(out);
     }
 
@@ -210,7 +208,6 @@ impl<'a> Goods<'a, '_> {
         word(out, "savour", &card.savour);
         if let Some(price) = card.price { number(out, "price", price); }
         if let Some(home) = &card.home_food { word(out, "home-food", home); }
-        word(out, "describe", &card.describe);
         close(out);
         open(out, "recipe", &card.id);
         word(out, "craft", "cooking");
@@ -238,7 +235,6 @@ impl<'a> Goods<'a, '_> {
                 open(out, "remedy", &name);
                 word(out, "kind", "quick-draught");
                 number(out, "heals", heals);
-                word(out, "describe", &card.describe);
                 close(out);
             }
             None => self.item(&mut draft.world, Thing { id: &card.id, name: &name, rarity: &card.rarity, kind: "drink", fields: &[], price: card.price, sells: resale(card.price) }),
@@ -248,7 +244,6 @@ impl<'a> Goods<'a, '_> {
         open(out, "drink", &name);
         word(out, "kind", match card.kind { DrinkKind::Soft => "soft", DrinkKind::Stimulant => "stimulant", DrinkKind::Ale => "ale", DrinkKind::Cider => "cider", DrinkKind::Wine => "wine", DrinkKind::Mead => "mead", DrinkKind::Spirit => "spirit", DrinkKind::Draught => "draught" });
         number(out, "strength", card.strength);
-        word(out, "describe", &card.describe);
         close(out);
         }
         open(out, "recipe", &card.id);
@@ -279,7 +274,6 @@ impl<'a> Goods<'a, '_> {
         let name = self.named(&[Kind::Key], &card.id, &by);
         self.item(out, Thing { id: &card.id, name: &name, rarity: card.rarity.name(), kind: "key", fields: &[], price: 0, sells: 0 });
         open(out, "key", &name);
-        word(out, "describe", &card.describe);
         self.from(out, &card.from, &by);
         if let Some(harvest) = &card.harvest { let _ = writeln!(out, "    harvest part={:?} state={:?}", harvest.part, harvest.state); }
         number(out, "chance", card.chance);
@@ -355,7 +349,6 @@ impl<'a> Goods<'a, '_> {
         word(out, "kind", "rod");
         number(out, "grade-shift", card.grade_shift);
         for fish in &card.opens { let name = self.named(&[Kind::Fish], fish, &format!("tool {}", card.id)); word(out, "opens", &name); }
-        word(out, "describe", &card.describe);
         close(out);
         self.recipe_for(&card.id, out);
     }
@@ -367,7 +360,6 @@ impl<'a> Goods<'a, '_> {
         open(out, "furnishing", &card.name);
         word(out, "kind", &card.kind);
         number(out, "comfort", card.comfort);
-        word(out, "describe", &card.describe);
         close(out);
         self.recipe_for(&card.id, out);
     }
@@ -401,7 +393,6 @@ impl<'a> Goods<'a, '_> {
         self.item(out, Thing { id: &card.id, name: &card.title, rarity, kind: "book", fields: &[], price, sells: resale(price) });
         open(out, "book", &card.title);
         if let Some(craft) = &card.craft { word(out, "craft", craft); }
-        word(out, "describe", &card.describe);
         for taught in &card.teaches { word(out, "teaches", taught); }
         for fact in &card.facts { word(out, "fact", fact); }
         number(out, "min-proficiency", card.min_proficiency);
@@ -629,6 +620,9 @@ pub(crate) fn import(life: &Life<'_>, files: &mut Vec<Written>, notes: &mut Vec<
         files.extend(written.into_iter().flatten());
     }
     let has = |kind: Kind| life.cards().any(|card| card.kind() == kind);
+    if [Kind::Ingredient, Kind::Fish, Kind::Dish, Kind::Drink, Kind::Key, Kind::Tool, Kind::Furnishing, Kind::Book].into_iter().any(has) {
+        notes.push("descriptions: what a card says of an ingredient, a fish, a dish, a drink, a key, a tool, a furnishing or a book is not imported; the world pack holds no description of an item, and the codex pack's are written from the floor's book".to_owned());
+    }
     if [Kind::Ingredient, Kind::Fish, Kind::Dish, Kind::Drink, Kind::Key, Kind::Gear, Kind::Tool, Kind::Furnishing, Kind::Book].into_iter().any(has) {
         notes.push("items: one whose card gives a price costs that and sells back for a quarter of it, and a fish sells for the whole of its price; one whose card gives none (a key, made gear, a rod, a furnishing, a book no shop sells, a dish no tavern serves) is written with no price".to_owned());
     }

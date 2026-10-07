@@ -12,7 +12,6 @@ item "The Hill Workshop" {
 
 book "The Hill Workshop" {
     craft "smithing"
-    describe "The fitter records ordinary weapons, low household furniture and the small tolerances that make bamboo joints comfortable to hold."
     teaches "make-sazanka-rapier"
     teaches "make-kuroe-spear"
     teaches "make-serpent-guard-mace"
@@ -38,7 +37,6 @@ item "A Table Almost Remembered" {
 
 book "A Table Almost Remembered" {
     craft "cooking"
-    describe "Players have added cutlet bowls and buckwheat noodles between the hill cook's older boar and bamboo recipes."
     teaches "boar-and-bamboo-pot"
     teaches "serpent-with-mugwort"
     teaches "castle-fowl-mushroom-rice"
@@ -67,7 +65,6 @@ item "Grain in the Cup" {
 
 book "Grain in the Cup" {
     craft "mixing"
-    describe "The writer separates grain tea from leaf tea and adult rice wine, even when all three use similar covered cups."
     teaches "sazanka-roasted-grain-tea"
     teaches "kuroe-warm-bean-milk"
     teaches "terrace-rice-wine"
@@ -89,7 +86,6 @@ item "The Fitter's Long Blade" {
 
 book "The Fitter's Long Blade" {
     craft "smithing"
-    describe "The White-Coil Nodachi drawing folds out beside a strip showing the fit of its guard and tang."
     teaches "make-white-coil-nodachi"
     min-proficiency 760
     from how="quest" id="the-long-blade-s-fit"
@@ -104,7 +100,6 @@ item "Beneath the Sword Guard" {
 
 book "Beneath the Sword Guard" {
     craft "smithing"
-    describe "Full roots, narrow washers and crest tongues are shown hidden inside finished weapons rather than displayed beside them."
     teaches "make-root-tusk-katana"
     teaches "make-palm-washer-fleuret"
     teaches "make-white-coil-guard-spear"
@@ -122,7 +117,6 @@ item "The Unscorched Fold" {
 
 book "The Unscorched Fold" {
     craft "tailoring"
-    describe "The armour wraps are laid out on untouched forge linen with every skin-facing edge marked before cutting."
     teaches "make-forge-linen-head-wrap"
     teaches "make-copper-seat-arm-wraps"
     teaches "make-hill-traveler-greaves"
@@ -142,7 +136,6 @@ item "Bamboo without a Raised Joint" {
 
 book "Bamboo without a Raised Joint" {
     craft "carpentry"
-    describe "Bamboo overlaps and fine linen turns are checked with a fingertip drawn along the seam before the outer binding is closed."
     teaches "make-fitter-s-bamboo-staff"
     teaches "make-red-sleeve-rod"
     teaches "make-terrace-bamboo-rod"
@@ -162,7 +155,6 @@ item "The Serpent Banner Armourer" {
 
 book "The Serpent Banner Armourer" {
     craft "smithing"
-    describe "One bound set of sword patterns remains behind the banner stand in Serpent Banner Hall after Kagachi falls."
     teaches "make-white-whisker-nodachi"
     teaches "make-linen-coil-katana"
     teaches "make-kagachi-katana"
@@ -179,7 +171,6 @@ item "Water before the Forge" {
 }
 
 book "Water before the Forge" {
-    describe "The angler distinguishes the clean spring pool from the separate channel that supplies the work yard."
     fact "Terrace Weir Reach is in Stone Terraces and begins a fresh day with one hundred and sixty-five catches."
     fact "Old White Whisker takes millet rice bait in fog between hours 5 and 7."
     fact "Hill ayu bites between hours 5 and 10."

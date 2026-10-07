@@ -11,7 +11,6 @@ item "Root Glassfish" {
 }
 
 fish "Root Glassfish" {
-    describe "A transparent body makes the dark spine visible when the fish turns beneath a flooded root."
 }
 
 item "Log Pool Rasbora" {
@@ -22,7 +21,6 @@ item "Log Pool Rasbora" {
 }
 
 fish "Log Pool Rasbora" {
-    describe "A small copper stripe passes through the brown water collected behind a fallen log."
 }
 
 item "Flood Carp" {
@@ -33,7 +31,6 @@ item "Flood Carp" {
 }
 
 fish "Flood Carp" {
-    describe "This deep-bodied carp pushes its blunt head among fallen breadfruit scraps."
 }
 
 item "Red Tail Bream" {
@@ -44,7 +41,6 @@ item "Red Tail Bream" {
 }
 
 fish "Red Tail Bream" {
-    describe "A bright red tail flicks between submerged root fingers while the rest of the bream stays hidden."
 }
 
 item "Branch Perch" {
@@ -55,7 +51,6 @@ item "Branch Perch" {
 }
 
 fish "Branch Perch" {
-    describe "The perch waits beneath a floating branch and moves with its shade when the current turns it."
 }
 
 item "Root Gourami" {
@@ -66,7 +61,6 @@ item "Root Gourami" {
 }
 
 fish "Root Gourami" {
-    describe "Long thin feelers reach ahead of a flat-sided fish feeding beneath the log pool's floating leaves."
 }
 
 item "Nutwater Pacu" {
@@ -77,7 +71,6 @@ item "Nutwater Pacu" {
 }
 
 fish "Nutwater Pacu" {
-    describe "Square teeth crush kernels that fall into the root water after a canopy storm."
 }
 
 item "Flooded Grove Snakehead" {
@@ -88,7 +81,6 @@ item "Flooded Grove Snakehead" {
 }
 
 fish "Flooded Grove Snakehead" {
-    describe "A long spotted fish holds close to the log pool's warm upper water."
 }
 
 item "Trunk Catfish" {
@@ -99,7 +91,6 @@ item "Trunk Catfish" {
 }
 
 fish "Trunk Catfish" {
-    describe "The catfish's barbels reach beyond its wide head into the dark underside of the hollow trunk."
 }
 
 item "Long Root Eel" {
@@ -110,7 +101,6 @@ item "Long Root Eel" {
 }
 
 fish "Long Root Eel" {
-    describe "Its green-brown back is scratched where it forces through dense root fans."
 }
 
 item "Bronze Back Bream" {
@@ -121,7 +111,6 @@ item "Bronze Back Bream" {
 }
 
 fish "Bronze Back Bream" {
-    describe "The back is broad and metallic, while the sides fade to a dull brown beneath the trunk roof."
 }
 
 item "Bowlback" {
@@ -135,7 +124,6 @@ fish "Bowlback" {
     named #true
     strength 873
     lore "The bridge keeper says it returns to the same root after every hard rain, waiting for nuts that have not yet fallen."
-    describe "A vast nut-eating fish has a deep rounded body and a ragged notch in one cheek."
 }
 
 item "The Fallen Bough" {
@@ -149,7 +137,6 @@ fish "The Fallen Bough" {
     named #true
     strength 888
     lore "One angler tied a line to what he thought was a drifting branch and was pulled off his sitting root before it turned."
-    describe "A long dark fish carries a pale scar along its back that resembles stripped bark."
 }
 
 water "Floodroot Nut Reach" {

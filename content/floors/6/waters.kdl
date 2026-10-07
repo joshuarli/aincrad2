@@ -11,7 +11,6 @@ item "Quarry Pool Minnow" {
 }
 
 fish "Quarry Pool Minnow" {
-    describe "The tiny fish shelters in the shadow cast by a single submerged chiselstone."
 }
 
 item "Seep Loach" {
@@ -22,7 +21,6 @@ item "Seep Loach" {
 }
 
 fish "Seep Loach" {
-    describe "A flat-bellied loach follows the damp gravel where the ravine seep broadens into a pool."
 }
 
 item "Ochre Carp" {
@@ -33,7 +31,6 @@ item "Ochre Carp" {
 }
 
 fish "Ochre Carp" {
-    describe "Yellow-brown scales take the colour of the quarry dust washed into its pool."
 }
 
 item "Splitfin Bream" {
@@ -44,7 +41,6 @@ item "Splitfin Bream" {
 }
 
 fish "Splitfin Bream" {
-    describe "The rear fin has a natural notch that makes this bream easy to distinguish in a mixed catch."
 }
 
 item "Shadow Dace" {
@@ -55,7 +51,6 @@ item "Shadow Dace" {
 }
 
 fish "Shadow Dace" {
-    describe "The dace keeps just inside the moving shade line along the ravine pool."
 }
 
 item "Pebble Chub" {
@@ -66,7 +61,6 @@ item "Pebble Chub" {
 }
 
 fish "Pebble Chub" {
-    describe "A thick-lipped chub turns small pale stones while feeding near the seep mouth."
 }
 
 item "Cold Step Trout" {
@@ -77,7 +71,6 @@ item "Cold Step Trout" {
 }
 
 fish "Cold Step Trout" {
-    describe "Trout gather below the flooded quarry steps where cold water wells up through the deepest joint."
 }
 
 item "Ravine Barbel" {
@@ -88,7 +81,6 @@ item "Ravine Barbel" {
 }
 
 fish "Ravine Barbel" {
-    describe "Long barbels probe between slabs that fell from opposite canyon walls."
 }
 
 item "Cleft Char" {
@@ -99,7 +91,6 @@ item "Cleft Char" {
 }
 
 fish "Cleft Char" {
-    describe "A dark red belly is hidden until the char rolls beneath the cleft's narrow opening."
 }
 
 item "Slatejaw Catfish" {
@@ -110,7 +101,6 @@ item "Slatejaw Catfish" {
 }
 
 fish "Slatejaw Catfish" {
-    describe "Its lower jaw is nearly flat, well suited to feeding against the quarry's dressed stone."
 }
 
 item "Long Quarry Eel" {
@@ -121,7 +111,6 @@ item "Long Quarry Eel" {
 }
 
 fish "Long Quarry Eel" {
-    describe "Old abrasions stripe the eel where it has squeezed between close-set stone blocks."
 }
 
 item "Quarry Sleeper" {
@@ -135,7 +124,6 @@ fish "Quarry Sleeper" {
     named #true
     strength 795
     lore "The quarry hands swear they have laid a measuring line over it before realising their bottom mark was breathing."
-    describe "A broad catfish lies so still that dust settles along the top of its head."
 }
 
 item "Pale Mouth" {
@@ -149,7 +137,6 @@ fish "Pale Mouth" {
     named #true
     strength 810
     lore "A bait that vanishes without moving the float is called a greeting from Pale Mouth, though most are merely stolen by char."
-    describe "Only the open white mouth can be seen when this long eel rises beneath the cleft ledge."
 }
 
 water "Flooded Quarry Steps" {

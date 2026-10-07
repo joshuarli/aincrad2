@@ -13,7 +13,6 @@ world {
         group "red-meat"
         from how="drop" id="Hill Boar"
         raw-risk "food-poisoned"
-        describe "A thick loin carries a narrow clean fat cap, suited to slicing into cutlets rather than disappearing into stew."
     }
 
     item "Bamboo Serpent Cut" {
@@ -27,7 +26,6 @@ world {
         group "red-meat"
         from how="drop" id="Bamboo Viper"
         raw-risk "food-poisoned"
-        describe "A pale strip is separated from the head and bitter organs before it reaches the kitchen basket."
     }
 
     item "Castle Salted Fowl" {
@@ -41,7 +39,6 @@ world {
         group "fowl"
         from how="drop" id="Castle Ashigaru"
         raw-risk "food-poisoned"
-        describe "A wrapped ration carried by the castle soldier contains salted eighth-floor hornbill, not meat from its bearer."
     }
 
     item "Terrace Buckwheat" {
@@ -54,7 +51,6 @@ world {
     ingredient "Terrace Buckwheat" {
         group "grain"
         from how="forage" id="Stone Terraces"
-        describe "Small triangular seeds fall from low plants along the dry terrace margins above the rice channels."
     }
 
     item "Young Bamboo Shoots" {
@@ -67,7 +63,6 @@ world {
     ingredient "Young Bamboo Shoots" {
         group "greens"
         from how="forage" id="Bamboo Hills"
-        describe "The shoots are cut before their outer sheaths darken and are boiled after the tough layers are stripped away."
     }
 
     item "Hill Maitake" {
@@ -81,7 +76,6 @@ world {
         group "mushroom"
         from how="forage" id="Bamboo Hills"
         raw-risk "food-poisoned"
-        describe "Frilled grey clusters grow at the feet of the older hardwoods left between the bamboo stands."
     }
 
     item "Red Gate Persimmon" {
@@ -94,7 +88,6 @@ world {
     ingredient "Red Gate Persimmon" {
         group "fruit"
         from how="forage" id="Red Gate Pass"
-        describe "The fruit is picked firm and set aside until the last astringency leaves its deep orange flesh."
     }
 
     item "Road Mugwort" {
@@ -107,7 +100,6 @@ world {
     ingredient "Road Mugwort" {
         group "greens"
         from how="forage" id="Serpent Road"
-        describe "Silver-backed leaves grow above the road dust on the sheltered side of the retaining bank."
     }
 
     item "Mountain Adzuki" {
@@ -120,7 +112,6 @@ world {
     ingredient "Mountain Adzuki" {
         group "grain"
         from how="forage" id="Stone Terraces"
-        describe "Small red beans dry in narrow pods on plots above the wettest terrace steps."
     }
 
     item "Millet Rice Bait" {
@@ -133,7 +124,6 @@ world {
     ingredient "Millet Rice Bait" {
         group "bait"
         from how="shop" id="sazanka-general"
-        describe "A pressed mixture of millet meal and rice holds a hook well and can be cooked into plain travel cakes."
     }
 
     item "Boar Fat Bait" {
@@ -147,7 +137,6 @@ world {
         group "bait"
         from how="drop" id="Hill Boar"
         raw-risk "food-poisoned"
-        describe "Clean white fat from the loin is kept in small cubes for hooks or rendered for a frying pan."
     }
 
     item "Sazanka White Miso" {
@@ -160,7 +149,6 @@ world {
     ingredient "Sazanka White Miso" {
         group "spice"
         from how="quest" id="the-mild-bean-jar"
-        describe "A player's mild bean-and-grain paste has the sweetness remembered from home, though each small game-made batch differs."
     }
 
     item "Boar and Bamboo Pot" {
@@ -173,7 +161,6 @@ world {
     dish "Boar and Bamboo Pot" {
         savour "red-meat"
         price 2543
-        describe "Thick boar slices cook between layers of boiled bamboo shoot that keep the meat from settling against the pot bottom."
     }
 
     recipe "boar-and-bamboo-pot" {
@@ -200,7 +187,6 @@ world {
     dish "Serpent with Mugwort" {
         savour "red-meat"
         price 2336
-        describe "Short serpent strips are fried first, then turned through chopped mugwort and a little sharp vinegar."
     }
 
     recipe "serpent-with-mugwort" {
@@ -228,7 +214,6 @@ world {
     dish "Castle Fowl Mushroom Rice" {
         savour "grain"
         price 7559
-        describe "The soldier's imported fowl ration is soaked before it flavours local maitake and rice in a covered pot."
     }
 
     recipe "castle-fowl-mushroom-rice" {
@@ -255,7 +240,6 @@ world {
     dish "Weir Fish Salt Grill" {
         savour "fish"
         price 2474
-        describe "Dace and carp are opened flat over the coals, with a mugwort sprig kept beside rather than inside the fish."
     }
 
     recipe "weir-fish-salt-grill" {
@@ -283,7 +267,6 @@ world {
     dish "Bamboo Run Fish Pot" {
         savour "fish"
         price 2405
-        describe "Loach and crucian simmer beneath sliced bamboo shoots in a broth clouded with the player-made white paste."
     }
 
     recipe "bamboo-run-fish-pot" {
@@ -311,7 +294,6 @@ world {
     dish "Three Hill Fish Broth" {
         savour "fish"
         price 9964
-        describe "Ayu, spotted char and spring trout are served in separate pieces above a clear mushroom-and-bamboo broth."
     }
 
     recipe "three-hill-fish-broth" {
@@ -340,7 +322,6 @@ world {
     dish "Eel and Salmon Glaze" {
         savour "fish"
         price 13744
-        describe "Imported fourth-floor soy sauce glazes river eel and red salmon, giving their different fats the same thin dark shine."
     }
 
     recipe "eel-and-salmon-glaze" {
@@ -368,7 +349,6 @@ world {
     dish "The Terrace Homecoming Table" {
         savour "fish"
         price 13744
-        describe "Old White Whisker fills the central broth pot while Red Sleeve is carved over rice, enough for twelve people to linger after the plates are empty."
     }
 
     recipe "the-terrace-homecoming-table" {
@@ -397,7 +377,6 @@ world {
     dish "Mugwort and Shoot Broth" {
         savour "greens"
         price 481
-        describe "Tiny fish are strained out before boiled shoots and a modest handful of mugwort enter the broth."
     }
 
     recipe "mugwort-and-shoot-broth" {
@@ -425,7 +404,6 @@ world {
     dish "Persimmon Bean Cakes" {
         savour "sweet"
         price 2749
-        describe "Soft persimmon sweetens a red-bean filling wrapped in thin cakes browned on both sides."
     }
 
     recipe "persimmon-bean-cakes" {
@@ -454,7 +432,6 @@ world {
         savour "grain"
         price 8109
         home-food "katsudon"
-        describe "A boar cutlet is briefly covered with egg and traded soy broth before being slid intact over rice."
     }
 
     recipe "sazanka-boar-cutlet-bowl" {
@@ -483,7 +460,6 @@ world {
     dish "Millet Cakes in Boar Fat" {
         savour "grain"
         price 550
-        describe "Clean bait paste becomes firm travel cakes once fried through in rendered loin fat and cooled away from the tackle."
     }
 
     recipe "millet-cakes-in-boar-fat" {
@@ -511,7 +487,6 @@ world {
         savour "grain"
         price 2886
         home-food "soba"
-        describe "Hand-cut buckwheat noodles are served with maitake and a mild miso dip, familiar in texture even when the flavour varies."
     }
 
     recipe "sazanka-buckwheat-supper" {
@@ -539,7 +514,6 @@ world {
     dish "Kuroe Bean Milk Bowl" {
         savour "dairy"
         price 2611
-        describe "Soft red beans settle beneath warm milk, with ripe persimmon cut into the bowl only at the table."
     }
 
     recipe "kuroe-bean-milk-bowl" {
@@ -567,7 +541,6 @@ world {
     drink "Sazanka Roasted Grain Tea" {
         kind "soft"
         strength 0
-        describe "Roasted buckwheat and barley make a dark cup with no tea leaf, offered freely to diners avoiding another stimulant."
     }
 
     recipe "sazanka-roasted-grain-tea" {
@@ -592,7 +565,6 @@ world {
     drink "Kuroe Warm Bean Milk" {
         kind "soft"
         strength 0
-        describe "The cooked red beans are strained before the milk is added, leaving a pale brown cup rather than a pudding."
     }
 
     recipe "kuroe-warm-bean-milk" {
@@ -618,7 +590,6 @@ world {
     drink "Terrace Rice Wine" {
         kind "wine"
         strength 400
-        describe "A game-made grain ferment gives adults a pale rice wine whose dry finish comes closer to home than its rough first batches did."
     }
 
     recipe "terrace-rice-wine" {
@@ -647,7 +618,6 @@ world {
     drink "Bamboo Hill Green Tea" {
         kind "stimulant"
         strength 0
-        describe "A very small mugwort tip is removed before the green tea is poured, leaving the tea itself easy to taste."
     }
 
     recipe "bamboo-hill-green-tea" {
@@ -672,7 +642,6 @@ world {
     remedy "Road Mugwort Draught" {
         kind "quick-draught"
         heals 5767
-        describe "The silver leaf backs are washed carefully before the mugwort is steeped with the draught herbs."
     }
 
     recipe "road-mugwort-draught" {
@@ -697,7 +666,6 @@ world {
     remedy "Strong Road Mugwort Draught" {
         kind "quick-draught"
         heals 11534
-        describe "A reduced mugwort cup is strained through fresh cloth so its strong taste does not come with stray leaf hairs."
     }
 
     recipe "strong-road-mugwort-draught" {
@@ -723,7 +691,6 @@ world {
     drink "Ripe Persimmon Water" {
         kind "soft"
         strength 0
-        describe "Only fully softened persimmon is pressed into this cool drink; firm astringent fruit is left on the kitchen shelf."
     }
 
     recipe "ripe-persimmon-water" {

@@ -11,7 +11,6 @@ item "Tarn Minnow" {
 }
 
 fish "Tarn Minnow" {
-    describe "Tarn shallows glitter when a flock of these tiny fish turns away from a passing shadow."
 }
 
 item "Gully Loach" {
@@ -22,7 +21,6 @@ item "Gully Loach" {
 }
 
 fish "Gully Loach" {
-    describe "Its spotted body stays pressed beneath pebbles in the gully seep."
 }
 
 item "Redfin Rudd" {
@@ -33,7 +31,6 @@ item "Redfin Rudd" {
 }
 
 fish "Redfin Rudd" {
-    describe "Rudd browse the thin belt of weed along the tarn's sheltered southern edge."
 }
 
 item "Pasture Carp" {
@@ -44,7 +41,6 @@ item "Pasture Carp" {
 }
 
 fish "Pasture Carp" {
-    describe "A low dorsal ridge breaks the surface as this carp grazes the flooded pasture margin."
 }
 
 item "Stone Dace" {
@@ -55,7 +51,6 @@ item "Stone Dace" {
 }
 
 fish "Stone Dace" {
-    describe "The scales look dull until the gully current turns the fish broadside to the sun."
 }
 
 item "Spring Chub" {
@@ -66,7 +61,6 @@ item "Spring Chub" {
 }
 
 fish "Spring Chub" {
-    describe "A blunt-headed chub waits where drinking trough overflow joins the gully pool."
 }
 
 item "Saddle Char" {
@@ -77,7 +71,6 @@ item "Saddle Char" {
 }
 
 fish "Saddle Char" {
-    describe "Grey-backed char feed across the tarn's cold middle water when wind drives insects off the grass."
 }
 
 item "Redstone Perch" {
@@ -88,7 +81,6 @@ item "Redstone Perch" {
 }
 
 fish "Redstone Perch" {
-    describe "Dark vertical bands nearly disappear against the gully's red submerged ledges."
 }
 
 item "Blue Tarn Trout" {
@@ -99,7 +91,6 @@ item "Blue Tarn Trout" {
 }
 
 fish "Blue Tarn Trout" {
-    describe "The blue sheen on this trout is strongest under the unbroken shade of the hidden basin wall."
 }
 
 item "Hookjaw Lake Trout" {
@@ -110,7 +101,6 @@ item "Hookjaw Lake Trout" {
 }
 
 fish "Hookjaw Lake Trout" {
-    describe "Its lower jaw turns upwards around old scars left by broken hook points."
 }
 
 item "Slate Burbot" {
@@ -121,7 +111,6 @@ item "Slate Burbot" {
 }
 
 fish "Slate Burbot" {
-    describe "A single chin barbel tests the silt beneath the hidden tarn's stone overhang."
 }
 
 item "Broadback" {
@@ -135,7 +124,6 @@ fish "Broadback" {
     named #true
     strength 639
     lore "Herders say it follows the first cattle shadow across the tarn, though nobody has seen it follow the second."
-    describe "An enormous pasture carp wears a pale saddle where old net cord once rubbed its back."
 }
 
 item "Copper Bell" {
@@ -149,7 +137,6 @@ fish "Copper Bell" {
     named #true
     strength 654
     lore "A stone knocked into its basin sometimes brings one hollow splash, as if the water had answered."
-    describe "A deep bronze burbot moves under the overhang with an almost white lower jaw."
 }
 
 water "The Wind Tarn" {

@@ -148,7 +148,6 @@ world {
 
     book "The Stillroom Book" {
         craft "mixing"
-        describe "An apothecary's working book, kept by several hands over what must have been years: what to steep and what to boil, what ends a poison and what only tastes as if it should, and three receipts at the back that each begin with something no shop sells."
         teaches "steeped-draught"
         teaches "healing-salve"
         teaches "antidote"
@@ -236,7 +235,6 @@ world {
     }
 
     book "The Field Kit" {
-        describe "A hunter's pamphlet, stitched not bound, on the things that are neither weapon nor medicine: how to roll linen that will stay rolled, weight a net so it opens when thrown, and seat a wick in a flask so the flask is not what goes off."
         teaches "linen-bandage"
         teaches "weighted-net"
         teaches "fire-flask"

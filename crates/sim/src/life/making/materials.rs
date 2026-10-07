@@ -536,12 +536,12 @@ pub(crate) mod tests {
         content.items.extend([thing(HIDE,"Boar Hide",ItemKind::Material,5),thing(IRON,"Kobold Iron",ItemKind::Material,20),thing(AMBER,"Hollow Amber",ItemKind::Key,60),thing(IRONWORK,"Kobold Ironwork",ItemKind::Book,40),
             thing(PAGE,"Blank Page",ItemKind::Page,2),thing(MEAT,"Boar Meat",ItemKind::Ingredient,3),thing(PRIMER,"The Apprentice's Hammer",ItemKind::Book,30)]);
         content.materials=vec![MaterialDef {item:HIDE,stock:Stock::Hide,worth:1},MaterialDef {item:IRON,stock:Stock::Metal,worth:4}];
-        content.keys.push(KeyDef {item:AMBER,describe:String::new(),from:Origin::Find(HOLLOW),harvest:None,chance:Permille::ONE});
-        content.ingredients.push(IngredientDef {item:MEAT,group:FoodGroup::RedMeat,from:Origin::Drop(MonsterId(0)),raw_risk:None,describe:String::new()});
+        content.keys.push(KeyDef {item:AMBER,from:Origin::Find(HOLLOW),harvest:None,chance:Permille::ONE});
+        content.ingredients.push(IngredientDef {item:MEAT,group:FoodGroup::RedMeat,from:Origin::Drop(MonsterId(0)),raw_risk:None});
         let recipe=|id:RecipeId,name:&str,keys:Vec<(ItemKindId,u16)>|RecipeDef {id,name:name.into(),craft:SMITHING,station:Station::Forge,tier:ItemRarity::Common,makes:Made::Part(Part::Fittings),quantity:1,difficulty:0,minutes:30,fuel:Vec::new(),parts:Vec::new(),keys,ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false};
         content.recipes=vec![recipe(FALCHION,"a fang-edged falchion",vec![(AMBER,1)]),recipe(BLADE,"a plain blade",Vec::new())];
-        content.books=vec![BookDef {item:IRONWORK,craft:Some(SMITHING),describe:String::new(),teaches:vec![FALCHION],facts:Vec::new(),min_proficiency:300,from:Origin::Chest(ChestId(0)),copies:Some(2),price:None},
-            BookDef {item:PRIMER,craft:Some(SMITHING),describe:String::new(),teaches:vec![BLADE],facts:Vec::new(),min_proficiency:0,from:Origin::Shop(Some(VendorId(0))),copies:None,price:Some(240)}];
+        content.books=vec![BookDef {item:IRONWORK,craft:Some(SMITHING),teaches:vec![FALCHION],facts:Vec::new(),min_proficiency:300,from:Origin::Chest(ChestId(0)),copies:Some(2),price:None},
+            BookDef {item:PRIMER,craft:Some(SMITHING),teaches:vec![BLADE],facts:Vec::new(),min_proficiency:0,from:Origin::Shop(Some(VendorId(0))),copies:None,price:Some(240)}];
         content.chests.push(ChestDef {id:ChestId(0),name:"root-cache".into(),location:HOLLOW,describe:String::new(),searching_min:300,book:Some(IRONWORK),key:Some(AMBER),gear:None,col:250});
         content.errands.push(ErrandDef {id:ErrandId(0),name:"hides".into(),title:"Hides for the Tanner".into(),giver:TOWN,summary:String::new(),needs:vec![(HIDE,10)],reward_book:Some(PRIMER),reward_ingredient:None,reward_key:None,reward_col:40});
         content.stock_markets.push(StockMarketDef {location:TOWN,prices:[20,34,10,26,32]});
@@ -849,7 +849,7 @@ pub(crate) mod tests {
         let above=body.parts[leaf].parent.unwrap().index();
         let other=(0..body.parts.len()).find(|index|*index!=leaf&&*index!=above&&body.parts[*index].parent.map(|parent|parent.index())!=Some(leaf)).expect("a body has a third part");
         let key=|raw:u16,state:HarvestState|{let id=ItemKindId(raw);(ItemKindDef {id,name:format!("key-{raw}"),kind:ItemKind::Key,rarity:ItemRarity::Rare,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:50,weapon_type:None},
-            KeyDef {item:id,describe:String::new(),from:Origin::Drop(BOAR),harvest:Some(HarvestDef {part:body.parts[leaf].name.clone(),state}),chance:Permille::ONE})};
+            KeyDef {item:id,from:Origin::Drop(BOAR),harvest:Some(HarvestDef {part:body.parts[leaf].name.clone(),state}),chance:Permille::ONE})};
         let (intact,broken,severed)=(ItemKindId(4),ItemKindId(5),ItemKindId(6));
         for (item,def) in [key(4,HarvestState::Intact),key(5,HarvestState::Broken),key(6,HarvestState::Severed)] {content.items.push(item);content.keys.push(def);}
         content.facts.push(FactKindDef {id:FactKindId(0),name:"key-source".into(),args:vec![FactType::Item],value:FactType::Location,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:10,lie_allowed:true,truth:Some("key-source".into()),track:false,floor:1,cap:16});

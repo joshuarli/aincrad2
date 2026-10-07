@@ -323,8 +323,8 @@ mod tests {
         for (name, kind, rarity, sell) in [("minnow", ItemKind::Ingredient, ItemRarity::Poor, 2), ("trout", ItemKind::Ingredient, ItemRarity::Uncommon, 20), ("king", ItemKind::Ingredient, ItemRarity::Epic, 2000), ("worm", ItemKind::Ingredient, ItemRarity::Common, 1), ("rod", ItemKind::Tool, ItemRarity::Uncommon, 40)] {
             content.items.push(ItemKindDef { id: ItemKindId(u16::try_from(content.items.len()).unwrap()), name: name.into(), kind, rarity, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: sell * 2, sell_price: sell, weapon_type: None });
         }
-        for (item, named) in [(MINNOW, false), (TROUT, false), (KING, true)] { content.fish.push(FishDef { item, named, strength: named.then_some(600), lore: None, describe: String::new() }); }
-        content.tools.push(ToolDef {fuel:None,burn_minutes:0, item: ROD, kind: ToolKind::Rod, grade_shift: 1, opens: Vec::new(), describe: String::new() });
+        for (item, named) in [(MINNOW, false), (TROUT, false), (KING, true)] { content.fish.push(FishDef { item, named, strength: named.then_some(600), lore: None}); }
+        content.tools.push(ToolDef {fuel:None,burn_minutes:0, item: ROD, kind: ToolKind::Rod, grade_shift: 1, opens: Vec::new()});
         let line = |fish, weight, min_proficiency| CatchDef { fish, weight, min_proficiency, hours: None, weather: None, bait: None };
         content.waters.push(WaterDef { id: BANK, name: "bank".into(), location: FIELD, hidden: false, describe: String::new(), stock_per_day: 100, named_fish: Some(KING),
             catches: vec![line(MINNOW, 700, 0), CatchDef { hours: Some((17, 20)), ..line(TROUT, 200, 100) }, CatchDef { bait: Some(WORM), weather: Some(Weather::Fog), ..line(KING, 100, 500) }] });
@@ -511,7 +511,7 @@ mod tests {
     #[test]
     fn bait_nobody_sells_is_offered_to_an_angler_by_whoever_carries_it_and_is_worth_more_to_them_than_its_price() {
         let mut content = waters();
-        content.ingredients.push(a2_content::IngredientDef { item: WORM, group: a2_content::FoodGroup::Bait, from: a2_content::Origin::Shop(None), raw_risk: None, describe: String::new() });
+        content.ingredients.push(a2_content::IngredientDef { item: WORM, group: a2_content::FoodGroup::Bait, from: a2_content::Origin::Shop(None), raw_risk: None});
         let offered = |actor: &Observation| asked(actor, &content, candidates);
         // A hunter with worms in their pantry, and someone here they hold to be an angler.
         let mut hunter = view();

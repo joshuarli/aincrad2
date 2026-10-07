@@ -48,7 +48,7 @@ fn fixture()->Fixture {
     };
     let (bed,lamp,chest,shelf)=(kind("Fixture Bed",ItemKind::Furnishing,400),kind("Fixture Lamp",ItemKind::Furnishing,120),kind("Fixture Chest",ItemKind::Furnishing,200),kind("Fixture Shelf",ItemKind::Furnishing,80));
     let loaf=kind("Fixture Loaf",ItemKind::Food,10);
-    content.furnishings=[(bed,FurnishingKind::Bed,2),(lamp,FurnishingKind::Lamp,1),(chest,FurnishingKind::Chest,0),(shelf,FurnishingKind::Shelf,0)].into_iter().map(|(item,kind,comfort)|FurnishingDef {item,kind,comfort,describe:String::new()}).collect();
+    content.furnishings=[(bed,FurnishingKind::Bed,2),(lamp,FurnishingKind::Lamp,1),(chest,FurnishingKind::Chest,0),(shelf,FurnishingKind::Shelf,0)].into_iter().map(|(item,kind,comfort)|FurnishingDef {item,kind,comfort}).collect();
     let weapon=content.items.iter().find(|item|item.kind==ItemKind::Weapon&&item.buy_price>0).unwrap().id;
     Fixture {content,bed,lamp,chest,shelf,loaf,weapon}
 }

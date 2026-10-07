@@ -10,7 +10,7 @@ pub(super) const KEYED:&[&str]=&["remedy","apothecary"];
 const RULES:&str="rules";
 
 const WHOLE:Is=Is::Whole;
-const REMEDY:&[Field]=&[req("kind",T),opt("potency",W),opt("heals",W),opt("eases",W),opt("condition",T),req("describe",T)];
+const REMEDY:&[Field]=&[req("kind",T),opt("potency",W),opt("heals",W),opt("eases",W),opt("condition",T)];
 const APOTHECARY:&[Field]=&[req("pack",&[]).with(&[("places",WHOLE,true),("per-carry",WHOLE,true)]),req("belt",&[]).with(&[("places",WHOLE,true)]),
     req("draught-sick",T).with(&[("share",WHOLE,true)]),opt("sleep-habit",T),req("per-grade",W),req("kit",&[]).with(&[("places",WHOLE,true),("units",WHOLE,true),("units-per-danger",WHOLE,true),("far-minutes",WHOLE,true)]),req("loot-room",W),
     req("spend-share",W),many("carries",T),many("against-venom",T),req("drink-below",W),req("shelf-stock",W),req("saved-below",W),
@@ -26,7 +26,7 @@ pub(super) fn compile(d:&Decl,name:&str,pack:&mut Content)->Result<()> {
             let potency:u16=d.opt_whole("potency")?.unwrap_or(1000);
             if potency==0 {return Err(source.error("a remedy's potency is the permille of a plain one's effect, and is not nothing"));}
             pack.remedies.push(RemedyDef {item:d.item(name)?,kind:d.listed("remedy kind",&d.text("kind"),RemedyKind::parse)?,potency,heals:d.opt_whole("heals")?.unwrap_or(0),eases:d.opt_whole("eases")?.unwrap_or(0),
-                condition:d.opt_text("condition").map(|held|d.condition(&held)).transpose()?,describe:d.text("describe")});
+                condition:d.opt_text("condition").map(|held|d.condition(&held)).transpose()?});
         }
         "apothecary"=>{
             if name!=RULES || pack.apothecary!=ApothecaryDef::default() {return Err(source.error("a pack has one apothecary block, named rules"));}

@@ -502,6 +502,7 @@ impl<'a> Ctx<'a> {
                 Eaten::Fodder(at)=>escape(&saved.codex.lore.fodder[usize::from(at)].name),
             }).collect();
             if !eats.is_empty() {facts=facts.add("Eats",eats.join(" · "));}
+            if lore.eats_nothing {facts=facts.add("Eats","nothing");}
         }
         let eaters:Vec<String>=saved.codex.eaters(a2_content::codex::Eaten::Creature(id)).map(|eater|self.mention(Ref::Monster(eater))).collect();
         if !eaters.is_empty() {facts=facts.add("Eaten by",eaters.join(" · "));}

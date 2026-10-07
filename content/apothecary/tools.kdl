@@ -12,7 +12,6 @@ world {
 
     remedy "Smoke Pot" {
         kind "smoke-pot"
-        describe "A stoppered clay pot packed with damp herbs over a slow coal. Broken on the ground it blinds everyone standing there, the one who threw it included, and only that one knows which way they mean to run."
     }
 
     // To hold something. A net is a tailor's.
@@ -25,7 +24,6 @@ world {
 
     remedy "Weighted Net" {
         kind "net"
-        describe "Knotted cord with iron sewn into the hem. It holds what would otherwise not be there to hit: something on the wing, something that has turned to run. Thrown at anything that means to stand and fight, it is a wasted net."
     }
 
     // A flask needs a smith's fittings.
@@ -38,7 +36,6 @@ world {
 
     remedy "Fire Flask" {
         kind "fire-flask"
-        describe "Lamp oil in thin glass with an iron collar and a rag for a wick. It burns everyone on the ground it lands on, whoever they are with, so it is thrown by people who went out alone."
     }
 
     // For an edge.
@@ -51,7 +48,6 @@ world {
 
     remedy "Venom Phial" {
         kind "venom-phial"
-        describe "What can be pressed out of wasp grubs, kept under vinegar. Wiped along an edge it goes into whatever the edge next cuts, and one coating lasts most of a fight."
     }
 
     // A queen's sting has a use beyond a war pick.
@@ -65,7 +61,6 @@ world {
     remedy "Queen's Venom" {
         kind "venom-phial"
         potency 1500
-        describe "The sac behind a thornback queen's sting, drawn whole and thinned with vinegar. It coats an edge as any venom does and stays on it half as long again."
     }
 }
 

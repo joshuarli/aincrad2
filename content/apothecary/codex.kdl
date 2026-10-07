@@ -1,0 +1,24 @@
+pack "codex"
+
+// Carried over from apothecary/recipes.kdl, where the world pack used to hold it.
+item "The Field Kit" "A hunter's pamphlet, stitched not bound, on the things that are neither weapon nor medicine: how to roll linen that will stay rolled, weight a net so it opens when thrown, and seat a wick in a flask so the flask is not what goes off."
+
+// Carried over from apothecary/remedies.kdl, where the world pack used to hold it.
+item "Steeped Draught" "The same herbs left a night in honey water and never boiled. It gives back more than a quick draught and takes its time about it: drunk in a fight that is nearly over, most of it is wasted."
+item "Linen Bandage" "A roll of boiled linen. In a fight it stops a wound bleeding and nothing else is done while it goes on; afterwards a dressed wound mends a little sooner."
+item "Field Medkit" "A waxed roll with linen, a curved needle and gut, a stoppered vial of vinegar and a pad of dried herbs. In a fight it binds as a bandage does and gives more back. Outside one it is what a wound is properly dressed with, in anyone's hands, and holds four dressings."
+item "Antidote" "Brown cap mushroom steeped in vinegar until the liquor turns the colour of tea. It ends a poison and does nothing whatever for anything else."
+item "Quickening Tonic" "Coffee boiled down black with sugar and something green. Wind comes back at once and the hands are quicker for a while; when it wears off they are slower than before it was drunk."
+item "Nerve Draught" "Strong tea and honey with a bitter root in it. It heals nothing. What a fight has put on the nerves eases, and for some hours it takes more to shake whoever drank it."
+item "Healing Salve" "Herbs worked into butter until it is green all through. Rubbed into a wound each morning, it has the wound mending well ahead of one left alone."
+item "Bone-Knit Poultice" "A hot mash of herbs and meal bound on in a cloth and left to draw. It sets what nobody has set as a healer's hands would have, and draws an infection that has gone no further than inflaming the wound, wherever its bearer happens to be."
+item "Sleeping Draught" "Hops and honey, thick and warm. The night after it is deeper and gives more back, and a night without it is noticed sooner each time."
+item "Amber Cordial" "A herbal draught drawn off over a piece of hollow amber, which comes out of the still the colour of the stone. One swallow does what a draught and a half would, and is as hard on the stomach as one."
+item "Ovule Cordial" "A steeped draught with a nepent's ovule left in the jar until it has given up everything it had. It works as slowly as any steeped draught and gives back half as much again."
+
+// Carried over from apothecary/tools.kdl, where the world pack used to hold it.
+item "Smoke Pot" "A stoppered clay pot packed with damp herbs over a slow coal. Broken on the ground it blinds everyone standing there, the one who threw it included, and only that one knows which way they mean to run."
+item "Weighted Net" "Knotted cord with iron sewn into the hem. It holds what would otherwise not be there to hit: something on the wing, something that has turned to run. Thrown at anything that means to stand and fight, it is a wasted net."
+item "Fire Flask" "Lamp oil in thin glass with an iron collar and a rag for a wick. It burns everyone on the ground it lands on, whoever they are with, so it is thrown by people who went out alone."
+item "Venom Phial" "What can be pressed out of wasp grubs, kept under vinegar. Wiped along an edge it goes into whatever the edge next cuts, and one coating lasts most of a fight."
+item "Queen's Venom" "The sac behind a thornback queen's sting, drawn whole and thinned with vinegar. It coats an edge as any venom does and stays on it half as long again."

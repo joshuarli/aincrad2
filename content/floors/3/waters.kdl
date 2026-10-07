@@ -11,7 +11,6 @@ item "Leaf Minnow" {
 }
 
 fish "Leaf Minnow" {
-    describe "Its narrow brown stripe makes the minnow resemble a vein in a sunken leaf."
 }
 
 item "Root Gudgeon" {
@@ -22,7 +21,6 @@ item "Root Gudgeon" {
 }
 
 fish "Root Gudgeon" {
-    describe "A heavy little head keeps this fish facing into the weak run below the village roots."
 }
 
 item "Mist Roach" {
@@ -33,7 +31,6 @@ item "Mist Roach" {
 }
 
 fish "Mist Roach" {
-    describe "Muted silver roach browse the rim of fallen leaves without breaking the surface."
 }
 
 item "Woodland Chub" {
@@ -44,7 +41,6 @@ item "Woodland Chub" {
 }
 
 fish "Woodland Chub" {
-    describe "The chub takes insects from the pocket of still water behind each fallen branch."
 }
 
 item "Dessel Dace" {
@@ -55,7 +51,6 @@ item "Dessel Dace" {
 }
 
 fish "Dessel Dace" {
-    describe "These quick fish thread the gaps between the village's submerged stepping stones."
 }
 
 item "Russet Perch" {
@@ -66,7 +61,6 @@ item "Russet Perch" {
 }
 
 fish "Russet Perch" {
-    describe "A red-brown back and pale belly show the exact depth where the root run changes from mud to gravel."
 }
 
 item "Rain Trout" {
@@ -77,7 +71,6 @@ item "Rain Trout" {
 }
 
 fish "Rain Trout" {
-    describe "Black freckles crowd around the gills of trout that leave cover when rain stipples the stream."
 }
 
 item "Moss Eel" {
@@ -88,7 +81,6 @@ item "Moss Eel" {
 }
 
 fish "Moss Eel" {
-    describe "Greenish slime gives this eel the colour of the roots through which it knots itself."
 }
 
 item "Beech Bream" {
@@ -99,7 +91,6 @@ item "Beech Bream" {
 }
 
 fish "Beech Bream" {
-    describe "A broad, almost round bream feeds on nuts beneath the hidden grove's lowest bough."
 }
 
 item "Long Barbel" {
@@ -110,7 +101,6 @@ item "Long Barbel" {
 }
 
 fish "Long Barbel" {
-    describe "Two long feelers trail below a fish strong enough to hold still in the flooded stream mouth."
 }
 
 item "Black Pool Char" {
@@ -121,7 +111,6 @@ item "Black Pool Char" {
 }
 
 fish "Black Pool Char" {
-    describe "White-edged fins are the only clear outline of this fish under the grove's black water."
 }
 
 item "Rootfather" {
@@ -135,7 +124,6 @@ fish "Rootfather" {
     named #true
     strength 678
     lore "The oldest camp cook claims the branch grows another leaf whenever Rootfather throws a hook."
-    describe "A vast barbel has wedged a branch fork permanently between the ridges behind its head."
 }
 
 item "Needle Rain" {
@@ -149,7 +137,6 @@ fish "Needle Rain" {
     named #true
     strength 693
     lore "In the hidden pool, a row of little rings with no falling drops means Needle Rain has passed beneath them."
-    describe "A narrow silver fish carries a dorsal fin so long that separate rays touch the surface before its back appears."
 }
 
 water "Fallen Beech Reach" {

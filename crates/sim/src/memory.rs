@@ -343,7 +343,7 @@ fn content_backing(content: &Content) -> u64 {
         moments, ways_of_life, whimsy: _, leisure, pastime_tastes, lifestyles, floors, bands, stress_causes, nerve, nerve_entries,
     } = content;
     table(&bands.names,string_backing)+table(stress_causes,|cause|string_backing(&cause.name)+string_backing(&cause.title))+table(nerve_entries,|entry|string_backing(&entry.name)+string_backing(&entry.title)+vec_backing(&entry.leans))+table(&nerve.levels,|level|string_backing(&level.title)+vec_backing(&level.modifiers))+vec_backing(retired)
-        + table(remedies, |remedy| string_backing(&remedy.describe))
+        + vec_backing(remedies)
         + table(labyrinths, labyrinth_def_backing)
         + table(grounds, |def| { let a2_content::GroundDef {location: _, ground, note} = def; vec_backing(ground) + string_backing(note) })
         + vec_backing(&apothecary.carries) + vec_backing(&apothecary.against_venom) + apothecary.aid_node.as_ref().map_or(0, string_backing)
@@ -559,18 +559,19 @@ fn material_def_backing(value: &a2_content::MaterialDef) -> u64 {
 }
 
 fn key_def_backing(value: &a2_content::KeyDef) -> u64 {
-    let a2_content::KeyDef {item: _, describe, from: _, harvest, chance: _} = value;
-    string_backing(describe) + harvest.as_ref().map_or(0, |a2_content::HarvestDef {part, state: _}| string_backing(part))
+    let a2_content::KeyDef {item: _, from: _, harvest, chance: _} = value;
+    harvest.as_ref().map_or(0, |a2_content::HarvestDef {part, state: _}| string_backing(part))
 }
 
 fn ingredient_def_backing(value: &a2_content::IngredientDef) -> u64 {
-    let a2_content::IngredientDef {item: _, group: _, from: _, raw_risk: _, describe} = value;
-    string_backing(describe)
+    // An ingredient holds nothing of its own on the heap.
+    let a2_content::IngredientDef {item: _, group: _, from: _, raw_risk: _} = value;
+    0
 }
 
 fn fish_def_backing(value: &a2_content::FishDef) -> u64 {
-    let a2_content::FishDef {item: _, named: _, strength: _, lore, describe} = value;
-    optional_string_backing(lore) + string_backing(describe)
+    let a2_content::FishDef {item: _, named: _, strength: _, lore} = value;
+    optional_string_backing(lore)
 }
 
 fn water_def_backing(value: &a2_content::WaterDef) -> u64 {
@@ -588,28 +589,31 @@ fn recipe_def_backing(value: &a2_content::RecipeDef) -> u64 {
 }
 
 fn dish_def_backing(value: &a2_content::DishDef) -> u64 {
-    let a2_content::DishDef {item: _, savour: _, price: _, home_food: _, describe} = value;
-    string_backing(describe)
+    // A dish holds nothing of its own on the heap.
+    let a2_content::DishDef {item: _, savour: _, price: _, home_food: _} = value;
+    0
 }
 
 fn drink_def_backing(value: &a2_content::DrinkDef) -> u64 {
-    let a2_content::DrinkDef {item: _, kind: _, strength: _, heals: _, describe} = value;
-    string_backing(describe)
+    // A drink holds nothing of its own on the heap.
+    let a2_content::DrinkDef {item: _, kind: _, strength: _, heals: _} = value;
+    0
 }
 
 fn tool_def_backing(value: &a2_content::ToolDef) -> u64 {
-    let a2_content::ToolDef {fuel:_,burn_minutes:_,item: _, kind: _, grade_shift: _, opens, describe} = value;
-    vec_backing(opens) + string_backing(describe)
+    let a2_content::ToolDef {fuel:_,burn_minutes:_,item: _, kind: _, grade_shift: _, opens} = value;
+    vec_backing(opens)
 }
 
 fn furnishing_def_backing(value: &a2_content::FurnishingDef) -> u64 {
-    let a2_content::FurnishingDef {item: _, kind: _, comfort: _, describe} = value;
-    string_backing(describe)
+    // A furnishing holds nothing of its own on the heap.
+    let a2_content::FurnishingDef {item: _, kind: _, comfort: _} = value;
+    0
 }
 
 fn book_def_backing(value: &a2_content::BookDef) -> u64 {
-    let a2_content::BookDef {item: _, craft: _, describe, teaches, facts, min_proficiency: _, from: _, copies: _, price: _} = value;
-    string_backing(describe) + vec_backing(teaches) + table(facts, string_backing)
+    let a2_content::BookDef {item: _, craft: _, teaches, facts, min_proficiency: _, from: _, copies: _, price: _} = value;
+    vec_backing(teaches) + table(facts, string_backing)
 }
 
 fn chest_def_backing(value: &a2_content::ChestDef) -> u64 {
@@ -1205,10 +1209,10 @@ mod tests {
         content.waters.push(WaterDef {id:WaterId(0),name:String::with_capacity(3),location:LocationId(0),hidden:false,describe:String::with_capacity(5),stock_per_day:1,named_fish:None,catches:Vec::with_capacity(4)});
         content.recipes.push(RecipeDef {id:RecipeId(0),name:String::with_capacity(7),craft:SkillId(0),station:a2_content::Station::Forge,tier:a2_content::ItemRarity::Common,makes:Made::Item(ItemKindId(0)),quantity:1,difficulty:0,minutes:1,
             fuel:Vec::with_capacity(2),parts:Vec::with_capacity(3),keys:Vec::with_capacity(5),ingredients:Vec::with_capacity(6),servings:None,batch_days:0,ages:false,needs_cask:false});
-        content.books.push(BookDef {item:ItemKindId(0),craft:None,describe:String::with_capacity(11),teaches:Vec::with_capacity(7),facts:vec![String::with_capacity(13)],min_proficiency:0,from:Origin::Shop(None),copies:None,price:None});
+        content.books.push(BookDef {item:ItemKindId(0),craft:None,teaches:Vec::with_capacity(7),facts:vec![String::with_capacity(13)],min_proficiency:0,from:Origin::Shop(None),copies:None,price:None});
         let (water,recipe,book)=(&content.waters[0],&content.recipes[0],&content.books[0]);
-        let strings=water.name.capacity()+water.describe.capacity()+recipe.name.capacity()+book.describe.capacity()+book.facts[0].capacity();
-        assert!(strings>=3+5+7+11+13);
+        let strings=water.name.capacity()+water.describe.capacity()+recipe.name.capacity()+book.facts[0].capacity();
+        assert!(strings>=3+5+7+13);
         let expected=content.waters.capacity()*size_of::<WaterDef>()+water.catches.capacity()*size_of::<CatchDef>()
             +content.recipes.capacity()*size_of::<RecipeDef>()+recipe.fuel.capacity()*size_of::<(Stock,u16)>()+recipe.parts.capacity()*size_of::<(a2_content::Part,u16)>()+recipe.keys.capacity()*size_of::<(ItemKindId,u16)>()+recipe.ingredients.capacity()*size_of::<(IngredientNeed,u16)>()
             +content.books.capacity()*size_of::<BookDef>()+book.teaches.capacity()*size_of::<RecipeId>()+book.facts.capacity()*size_of::<String>()+strings;

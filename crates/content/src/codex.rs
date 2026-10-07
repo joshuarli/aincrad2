@@ -8,7 +8,7 @@
 use a2_base::ids::{ItemKindId, LocationId, MonsterId};
 use serde::{Deserialize, Serialize};
 
-pub const CODEX_FORMAT: u32 = 1;
+pub const CODEX_FORMAT: u32 = 2;
 const CODEX_MAGIC: [u8; 4] = *b"A2CX";
 
 /// Something a creature eats that the world pack has no entry for: a grass, a reed bed,
@@ -27,9 +27,11 @@ pub enum Eaten {
 }
 
 /// `says` is how the kind looks and lives; `sign` is what it leaves that a careful
-/// person could read before meeting it.
+/// person could read before meeting it. `eats_nothing` is said of a made or dead thing
+/// that feeds on nothing, to tell it from a creature whose food nobody has written
+/// down; it is never set beside a nonempty `eats`.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct CreatureLore { pub monster: MonsterId, pub says: String, pub sign: Option<String>, pub eats: Vec<Eaten> }
+pub struct CreatureLore { pub monster: MonsterId, pub says: String, pub sign: Option<String>, pub eats: Vec<Eaten>, pub eats_nothing: bool }
 
 /// Each list is in ascending id order and holds an id at most once; `fodder` is in
 /// source order.

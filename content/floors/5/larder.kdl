@@ -13,7 +13,6 @@ world {
         group "red-meat"
         from how="drop" id="Ruin Jackal"
         raw-risk "food-poisoned"
-        describe "Hard-running haunch comes with a tough outer membrane that is peeled away before the meat is diced."
     }
 
     item "Ash Scorpion Meat" {
@@ -27,7 +26,6 @@ world {
         group "fish"
         from how="drop" id="Ash Scorpion"
         raw-risk "food-poisoned"
-        describe "Small white portions lie inside the body casing, entirely separate from the bitter venom-bearing scraps."
     }
 
     item "Tomb Beetle Grub" {
@@ -41,7 +39,6 @@ world {
         group "fish"
         from how="drop" id="Tomb Beetle"
         raw-risk "food-poisoned"
-        describe "A plump pale grub is found under the beetle's carried nesting shell and becomes nutty when toasted."
     }
 
     item "Hill Lentils" {
@@ -54,7 +51,6 @@ world {
     ingredient "Hill Lentils" {
         group "grain"
         from how="forage" id="Ash Hills"
-        describe "Low dusty plants carry flat pods close to the ground, where a careful gatherer can miss them by looking too high."
     }
 
     item "Wash Dates" {
@@ -67,7 +63,6 @@ world {
     ingredient "Wash Dates" {
         group "fruit"
         from how="forage" id="Dry Wash"
-        describe "The dates hang in small dry bunches above the wash's last permanent seep."
     }
 
     item "Ruin Fig" {
@@ -80,7 +75,6 @@ world {
     ingredient "Ruin Fig" {
         group "fruit"
         from how="forage" id="Broken Forum"
-        describe "Fig roots have split the forum's old paving, leaving sweet fruit within reach from a fallen column."
     }
 
     item "Grave Marjoram" {
@@ -93,7 +87,6 @@ world {
     ingredient "Grave Marjoram" {
         group "greens"
         from how="forage" id="Grave Field"
-        describe "Grey leaves grow in the lime-rich cracks between grave slabs and release their scent under a thumb."
     }
 
     item "Wall Capers" {
@@ -106,7 +99,6 @@ world {
     ingredient "Wall Capers" {
         group "spice"
         from how="forage" id="Broken Forum"
-        describe "Unopened buds cling to a caper bush rooted high in a wall whose lower stones have vanished."
     }
 
     item "Dry Shallot" {
@@ -119,7 +111,6 @@ world {
     ingredient "Dry Shallot" {
         group "greens"
         from how="forage" id="Dry Wash"
-        describe "The little bulbs sit deep beneath a papery neck, keeping their bite after the surface leaves wither."
     }
 
     item "Date Paste Bait" {
@@ -132,7 +123,6 @@ world {
     ingredient "Date Paste Bait" {
         group "bait"
         from how="shop" id="karluin-general"
-        describe "Crushed dates are stiffened into pellets for the cistern fish, with a clean portion kept for sweet pan bread."
     }
 
     item "Lentil Dough Bait" {
@@ -145,7 +135,6 @@ world {
     ingredient "Lentil Dough Bait" {
         group "bait"
         from how="shop" id="karluin-general"
-        describe "A coarse lentil dough withstands the small fish that would strip a softer hook paste."
     }
 
     item "Sieved Lentil Meal" {
@@ -158,7 +147,6 @@ world {
     ingredient "Sieved Lentil Meal" {
         group "grain"
         from how="quest" id="the-fine-sieve"
-        describe "The Karluin miller removes the dark skins before grinding, making a fine yellow meal reserved for favoured exchanges."
     }
 
     item "Salted Mesa Goat" {
@@ -172,7 +160,6 @@ world {
         group "red-meat"
         from how="shop" id="karluin-general"
         raw-risk "food-poisoned"
-        describe "Goat flank brought down the trade road from the second floor arrives tightly salted, a welcome change from jackal."
     }
 
     item "Jackal and Caper Pot" {
@@ -185,7 +172,6 @@ world {
     dish "Jackal and Caper Pot" {
         savour "red-meat"
         price 210
-        describe "Small jackal cubes simmer with capers until the sharp broth will soak into a heel of flatbread."
     }
 
     recipe "jackal-and-caper-pot" {
@@ -213,7 +199,6 @@ world {
     dish "Scorpion with Fig Vinegar" {
         savour "fish"
         price 577
-        describe "The clean white meat is warmed briefly in oil, then dressed with a reduced fig-and-vinegar spoonful."
     }
 
     recipe "scorpion-with-fig-vinegar" {
@@ -241,7 +226,6 @@ world {
     dish "Toasted Tomb Grubs" {
         savour "fish"
         price 46
-        describe "The grubs are stirred until their pale sides turn gold and the marjoram crumbles into the pan fat."
     }
 
     recipe "toasted-tomb-grubs" {
@@ -268,7 +252,6 @@ world {
     dish "Cistern Fish Flatbread" {
         savour "fish"
         price 203
-        describe "Flaked carp and bream are spread across soft flatbread before a second brief baking fixes them in place."
     }
 
     recipe "cistern-fish-flatbread" {
@@ -296,7 +279,6 @@ world {
     dish "Well Fish with Lentils" {
         savour "fish"
         price 223
-        describe "Barbel and perch rest on a lentil bed that catches the juices without turning to paste."
     }
 
     recipe "well-fish-with-lentils" {
@@ -324,7 +306,6 @@ world {
     dish "The Three Depths Pot" {
         savour "fish"
         price 786
-        describe "Catfish, longfin loach and white eel represent three different dark waters in a pot lightened with a little traded cream."
     }
 
     recipe "the-three-depths-pot" {
@@ -353,7 +334,6 @@ world {
     dish "Pike and Marble under Salt" {
         savour "fish"
         price 1245
-        describe "The salt crust is cracked at the table, releasing two fish and the marjoram laid between their skins."
     }
 
     recipe "pike-and-marble-under-salt" {
@@ -381,7 +361,6 @@ world {
     dish "The Cistern Feast" {
         savour "fish"
         price 1311
-        describe "The Stonemason is cut into broad white portions; the Widow curls around a central dish of date-sweetened lentils."
     }
 
     recipe "the-cistern-feast" {
@@ -410,7 +389,6 @@ world {
     dish "Shallot and Well Broth" {
         savour "greens"
         price 39
-        describe "The little fish are strained out before the shallots soften, leaving an almost clear broth with a dry herb finish."
     }
 
     recipe "shallot-and-well-broth" {
@@ -438,7 +416,6 @@ world {
     dish "Fig and Date Slab" {
         savour "sweet"
         price 223
-        describe "Pressed fruit makes a thin sticky layer between two firm sheets of pastry that travel without a plate."
     }
 
     recipe "fig-and-date-slab" {
@@ -467,7 +444,6 @@ world {
         savour "grain"
         price 623
         home-food "curry rice"
-        describe "A player toasts lentil meal until brown and calls the resulting thick shallot sauce curry, despite its unfamiliar caper bite."
     }
 
     recipe "lentil-supper-curry" {
@@ -496,7 +472,6 @@ world {
     dish "Two-Paste Griddle Bread" {
         savour "grain"
         price 46
-        describe "Sweet date paste is folded once through coarse lentil dough, leaving a dark seam in each hot wedge."
     }
 
     recipe "two-paste-griddle-bread" {
@@ -524,7 +499,6 @@ world {
     dish "Karluin Goat and Lentils" {
         savour "red-meat"
         price 249
-        describe "Salted goat traded from the high pastures is soaked before it seasons a whole pot of local lentils."
     }
 
     recipe "karluin-goat-and-lentils" {
@@ -551,7 +525,6 @@ world {
     dish "Shiyaya Thin Bread" {
         savour "grain"
         price 184
-        describe "The village baker stretches lentil bread so thin that marjoram leaves show through before it meets the oven wall."
     }
 
     recipe "shiyaya-thin-bread" {
@@ -579,7 +552,6 @@ world {
     drink "Karluin Date Wine" {
         kind "wine"
         strength 400
-        describe "The tavern pours its date wine from a narrow-necked jar to leave the thick fruit sediment behind."
     }
 
     recipe "karluin-date-wine" {
@@ -607,7 +579,6 @@ world {
     drink "Shiyaya Fig Water" {
         kind "soft"
         strength 0
-        describe "Split figs steep overnight in cool water kept beneath the village's shaded bread counter."
     }
 
     recipe "shiyaya-fig-water" {
@@ -632,7 +603,6 @@ world {
     drink "Dust Road Coffee" {
         kind "stimulant"
         strength 0
-        describe "One date is served beside bitter coffee, not dissolved in it, for travellers who want sweetness between sips."
     }
 
     recipe "dust-road-coffee" {
@@ -657,7 +627,6 @@ world {
     drink "Dry Fig Spirit" {
         kind "spirit"
         strength 800
-        describe "A small still draws a clear spirit from the fig ferment, kept in a short cask until its harsh first smell softens."
     }
 
     recipe "dry-fig-spirit" {
@@ -685,7 +654,6 @@ world {
     remedy "Marjoram Draught" {
         kind "quick-draught"
         heals 759
-        describe "Dust is washed from the marjoram before its leaves join the draught herbs in a covered pot."
     }
 
     recipe "marjoram-draught" {
@@ -710,7 +678,6 @@ world {
     remedy "Strong Marjoram Draught" {
         kind "quick-draught"
         heals 1518
-        describe "The concentrated cup leaves a warm herb smell on the cloth used to wipe its rim."
     }
 
     recipe "strong-marjoram-draught" {
@@ -736,7 +703,6 @@ world {
     drink "Cooled Lentil Water" {
         kind "soft"
         strength 0
-        describe "Clear water from the lentil pot is cooled and sharpened with lemon rather than thrown into the dry street."
     }
 
     recipe "cooled-lentil-water" {

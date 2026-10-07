@@ -354,7 +354,7 @@ impl<'a> Ctx<'a> {
                 let Some(key)=named.and_then(|at|content.items.get(at)).and_then(|item|content.keys.iter().find(|key|key.item==item.id)) else {return facts;};
                 let mut how=format!("{} · got {} of the time",self.origin(key.from),percent(i64::from(key.chance.get())));
                 if let Some(harvest)=&key.harvest {write!(how,", and only when the fight leaves the {} {}",escape(&readable(&harvest.part)),harvest.state.name()).expect("string write");}
-                facts=facts.add("The key",format!("{} · {}",thing(key.item),escape(&key.describe))).add("Where it comes from",self.chance_tip(a2_content::DrawKind::FindKey,how));
+                facts=facts.add("The key",self.saved.codex.item(key.item).map_or_else(||thing(key.item),|said|format!("{} · {}",thing(key.item),escape(said)))).add("Where it comes from",self.chance_tip(a2_content::DrawKind::FindKey,how));
                 let asking:Vec<String>=content.recipes.iter().filter(|recipe|recipe.keys.iter().any(|(kind,_)|*kind==key.item)).map(|recipe|escape(&content.made_name(recipe))).collect();
                 if !asking.is_empty() {facts=facts.add("What asks for it",asking.join(" · "));}
             },

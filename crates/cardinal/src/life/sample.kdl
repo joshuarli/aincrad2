@@ -69,7 +69,6 @@ material "Test Pelt" {
     worth 2
 }
 key "Test Fang" {
-    describe "A fang."
     from how="drop" id="Hill Wolf"
     harvest part="head" state="intact"
     chance 80
@@ -77,22 +76,18 @@ key "Test Fang" {
 ingredient "Test Barley" {
     group "grain"
     from how="shop"
-    describe "Barley."
 }
 ingredient "Test Grubs" {
     group "bait"
     from how="forage" id="West Field"
     raw-risk "food-poisoned"
-    describe "Grubs."
 }
 fish "Test Perch" {
-    describe "A perch."
 }
 fish "Test King" {
     named #true
     strength 600
     lore "They say."
-    describe "The king."
 }
 water "Test Mere" {
     location "West Field"
@@ -153,32 +148,26 @@ dish "Test Stew" {
     savour "fish"
     price 32
     home-food "test chowder"
-    describe "A stew."
 }
 drink "Test Ale" {
     kind "ale"
     strength 250
-    describe "An ale."
 }
 remedy "Herbal Draught" {
     kind "quick-draught"
     heals 150
-    describe "A draught."
 }
 tool "Test Rod" {
     kind "rod"
     grade-shift 1
     opens "Test King"
-    describe "A rod."
 }
 furnishing "Test Bed" {
     kind "bed"
     comfort 1
-    describe "A bed."
 }
 book "Test Primer" {
     craft "cooking"
-    describe "A primer."
     teaches "test-cook-stew"
     teaches "test-make-rod"
     fact "Perch rise at dusk."

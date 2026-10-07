@@ -1,0 +1,222 @@
+pack "codex"
+
+// What is said of floor 4, carried over from docs/floors/04-rovia.md.
+
+// Places.
+place "Canal Reach" "The old canal runs ruler-straight between its quays with no landing between the towpaths. A towrope stretched across the water leaves little room to turn. Short-headed rice grows on the shallow shelves where a boat's wake washes its roots, and watermint against the warm stone. Small fish-men range it with boat hooks."
+place "Caldera Lake" "A wide round basin, clear at the margin, black before the far shore. There is no cover from either bank. The first boats of the morning come back with wet oarlocks and nothing from the deeper lines. Water chestnut floats in mats at the edge."
+place "Reed Marsh" "Reed walls that block sight at shoulder height. Cress gathers at the mouths of the clear side channels and not in the stagnant beds. Herons stand in it, serpents lie under the reed mat with only their eyes showing, and soft-shelled turtles wear duckweed."
+place "Drowned Orchard" "Old pear trees in straight planted rows, standing in green water, their lowest limbs black with flood marks. The upper branches still bear. Root knots hide under the surface and fallen fruit turns slowly against the trunks. Black-shelled crabs keep it. The view down the rows, the **Drowned Pear Row**, shows two orchards until a boat disturbs the lower one."
+place "Crab-Pot Grotto" "A limestone inlet off the lake that narrows into chambers, where the falling water leaves pools between dry shelves. The roof is low and every shelf is slick. Shells click in cracks above the waterline."
+place "Sunken Chapel" "A roofless chapel below the reeds, reached by a submerged arch and a stair of green stone, and not found by anyone who is not looking. Water drips from the altar into a shallow basin and echoes down the empty nave. The floor is slick flags with knee-deep holes between. A great turtle has outgrown its pool here, and the way to the tower lies behind it."
+place "Floodgate Labyrinth" "A gate room on a dry landing above the canal, with stone teeth set into the floor and water moving behind a closed sluice. A shallow notch behind the west gate shows whether the next chamber is flooded."
+place "Floodgate Labyrinth Level 2" "Two channels divided by a waist-high wall, with iron rings dark from wet hands. A drip keeps time against the lowest ring. The upper ring carries a clean rope mark that points to a stair behind the dry side of the wall."
+place "Floodgate Labyrinth Level 3" "A low chamber crossed by a stone footbridge. Reeds have pushed through a crack above the waterline and brush the ceiling. A loose flagstone by the bridge covers a dry pocket large enough for a party to wait out the current."
+place "Floodgate Labyrinth Level 4" "A landing that circles a round filter well, its lip polished on the north side. Water draws through the holes with a steady hiss. Wet footprints stop just short of an unlit niche under the lip."
+place "Floodgate Labyrinth Level 5" "A pair of flood doors with only a narrow gap above the floor. The timber smells of tar. A dry ledge above the east door is the one place on the level where a net can be mended out of the current. The aisles here are dry and gritty where they ought to be wet."
+place "Floodgate Labyrinth Level 6" "A stair winding round four raised platforms with water between. A chain groans under the landing whenever the sluice shifts. The stair on is behind the platform with the fresh shell scrape."
+place "Hippocampus Basin" "A stone basin ringed by waist-deep water, with four raised platforms."
+place "Rovia" "A canal town of low bridges, mooring posts and wet stone, at the place where the three long canals meet above the old lock. It is there because every boat on the floor must pass it. There are no streets to speak of: houses open onto quays, and a room's best window is at water level. A smith and an armorer work on the east quay, there is a rope walk, a cutler, and kitchens built round broad rice pots."
+place "Usco" "A reed-cutters' village on timber piles above the shallows, between the marsh and the drowned orchard. It is there for both: reed is cut, dried on racks and bundled for every roof on the floor, and the orchard boats unload pears at the tavern's back door. A boatwright works here. He builds from salvaged root and pearwood because there is nothing else, and he lets no apprentice have a peg until it has been earned."
+
+// Fish.
+item "Canal Sprat" "A small translucent fish that gathers by the thousand against the lake's outflow, where the surface hardly seems to move. It is dipped out with a basket on a pole and fried whole, and is the cheapest thing on the Third Boat Step's board."
+item "Reed Goby" "A speckled goby that perches on the cut ends of drowned reeds along the canal shelf, one fish to a stem, like birds on posts. Reed cutters leave the stems long on purpose."
+item "Lake Mullet" "A broad silver fish that scrapes the green film from stones just under the bright water of the lake margin. It will not take a bait and is netted, which brings Rovia's boats onto the fish-men's shelf."
+item "Caldera Roach" "A roach of the lake's warm northern margin with a brass tint along its sides. It is the fish a child learns on, taken from the mooring with a pellet of rice."
+item "Canal Eel" "An eel that noses along the mortar joints under Rovia's busiest boat steps after scraps. Cooks catch their own from the kitchen door on a line let down at night."
+item "Reed Bream" "A deep, thin bream that turns on its side to pass between reed roots. It is bony, sweet, and best in rice."
+item "Blue Gill Bass" "A bass with a blue crescent behind each gill, seen for a moment before it goes under a floating leaf mat. It strikes at anything that lands on the mat's edge."
+item "Gold Barbel" "A canal barbel whose four feelers are bright yellow even in water clouded by boat traffic. It lives on what the town drops and is the fattest fish in the canals."
+item "Chapel Tench" "A tench with a pale belly and a dark green back, divided sharply along a broad flank, from the mud of the sunk nave. It is slimy, slow and excellent, and few people have tasted one."
+item "Deep Lake Pike" "A long pike that hangs just below the line where the lake's colour changes to blue-black, and comes up from the dark to take mullet. The first boats of the morning lose lines to it."
+item "Pear Orchard Eel" "A thick-tailed eel scarred by the forked roots it lives among. It eats fallen pears when they are soft, and its flesh is faintly sweet."
+item "Caldera Grandfather" "A huge bream of the mooring water that rises almost upright, showing a blunt head before the rest of its body. It grinds water chestnuts, husk and all. The oldest stone mooring on the lake is said to stand where he first broke a line."
+item "Chapel Bride" "A white tench with a pink-edged scale line that circles the drowned chapel step without ever touching it. Those who have seen a pale shape at the sunk doorway disagree whether it was going in or coming out."
+
+// Materials.
+item "Reed Crab Shell" "The red back plate of a reed crab or the soft brown one of a mud turtle, boiled clean and dried flat. It is worked as bone. Most of the buttons, combs and net gauges on the floor were once on the lake shelf."
+item "Iron-Shell Plate" "A plate from an orchard crab or one of the tower's pale crabs, heavy with the iron the animal took up from rusty water. A smith roasts it and beats out what metal it holds. It is the floor's only iron, and it arrives shaped like a shell."
+item "Marsh Serpent Scale" "The barred skin of a marsh serpent, taken from the snake or found whole in a heron's crop. Tanned, it is thin, supple and sheds water, and Rovia's boatmen wear it on their legs."
+item "Lake Serpent Fang" "A long straight tooth from a lake serpent or a tower eel, hollow at the root. It is worked as bone into net needles and awls, and takes a finer point than any shell."
+item "Fishman Cord" "Net cord twisted by fish-men from something that grows in the lake deep. It is dark green, slightly slick, and does not rot. Nobody in Rovia can make it, so every yard on the floor was taken from them."
+item "Marsh Oil" "A dark oil rendered from canal leeches, and carried in small flasks by fish-men, who rub it on their scales against the same leeches. It dresses leather against water better than anything the towns press."
+
+// Keys.
+item "Shellback Keel" "The central ridge of the great turtle's shell, as long as an oar blade and stone-hard. It comes loose only when the shell is broken, and the underside is scored by the altar step it dragged across for years."
+item "Wythege Fin Spine" "The long spine that carried the hippocampus's tail fin, laid bare when the tail is broken. It is as tall as a man, slightly curved, and can only be reached past the sweep it makes."
+item "Lake Serpent Throat Plate" "The smooth plate from under a lake serpent's jaw, pale and faintly domed. It comes away whole only from a serpent that kept its striking neck sound until it fell."
+item "Captain's Net Ring" "A small closed ring of bronze from under a fish-man captain's left-hand grip, with a groove worn round it by lashings. Taking the hand off whole is the only way to keep the groove."
+item "Caldera Grandfather Tooth" "A blunt grinding tooth from the old bream, with a root broader than its crown. It looks like something from a millstone, and has done the same work."
+item "Chapel Bride Scale" "The largest scale from the white tench, with a pink edge that bleaching never quite takes out."
+item "Chapel Bronze Staple" "One sound bronze staple that held the lining of the chapel's strongbox clear of its wet bottom. The box is on a sunk shelf that cannot be seen from the chapel door, and whoever lined it meant what was inside to stay dry under water."
+item "Floodgate Hinge Leaf" "A narrow leaf of a hinge from the gatekeepers' maintenance coffer, with its screw seats offset so that it folds close. It lay in a compartment at the bottom, under the spare hinges that anyone would take first."
+item "Usco Boatwright's Peg" "A peg shaped from the straightest part of a salvaged root and stored dry. The boatwright cuts a few each year and gives one to an apprentice only when it has been earned; to a stranger, only when his household has been fed."
+item "Floodgate Key Tooth" "One of the stone teeth from the floor of the gate room, worked loose. Rovia's lock keeper pays for them, on the reasoning that every tooth gone is a gate that will shut a little worse."
+
+// What the floor gives the pot.
+item "Reed Crab Meat" "White body meat from the lake crab, lifting in small sweet clumps from round a ridge of thin shell. It is the floor's everyday meat, and a boat that comes in without any has had a bad morning."
+item "Marsh Serpent Cut" "A long boneless strip from the marsh snake's back, which shrinks to half its width the moment it touches a hot pan. It is mild and a little chewy."
+item "Heron Breast" "A narrow breast, dark at the thick end and thin enough at the other to fold over on itself. It tastes of the frogs the bird lived on, which is to say of very little, and takes its flavour from the pot."
+item "River Rice" "A short-headed rice from the shallow canal shelves, where a passing boat's wake washes the mud from its roots. It is the same grain the grocers sell on every floor below, here cut by boat."
+item "Canal Watercress" "Round glossy leaves from the mouths of the clear side channels. Cress from the stagnant beds is left alone."
+item "Drowned Orchard Pear" "A hard green pear from the upper branches of trees that stand in water. It never softens on the tree and has to be cooked or pressed."
+item "Reed Hearts" "The white inner stem of young reed, which snaps cleanly once the green layers are stripped. It is crisp, faintly sweet, and the marsh's one vegetable."
+item "Canal Watermint" "A mint with square stems that gives off a cool smell when it is bent against the warm stone edging. Gondoliers chew it."
+item "Lake Water Chestnut" "A dark horned husk with a crisp white kernel, gathered from floating mats at the lake's edge. It stays crisp when it is cooked, which nothing else on the floor does."
+item "Rice Paste Bait" "Pounded rice rolled smooth. It goes on a hook as a pellet or into a pan as a small cake, depending on which bowl it was put in."
+item "Crab Offcut Bait" "Clean trimmings from the claws, set aside from the shell and sold the same morning, before the sweetness goes. Eels come to it from the length of a quay."
+item "Canal Soy Sauce" "A dark sauce of fermented beans and grain made by one person in Rovia who kept trying until a jar came out right. It tastes recognisably of home, and rougher. It is traded for the means to start the next jar, and a little of it goes up by boat and stair to floors above."
+
+// What is cooked from it.
+item "Crab and Reed Heart Pot" "Reed hearts and crab simmered over a handful of rice that thickens the bottom of the pot. It is white all through and eaten with a wooden spoon."
+item "Serpent with Watercress" "Strips of marsh serpent fried, then cut short so that each mouthful can be taken up with a leaf of cress and a drop of vinegar."
+item "Pear-Braised Heron" "Heron breast braised with hard pear, the thin end of each breast folded under the fruit and the thick end left above the liquid, so that both are done together."
+item "Mooring Fish Cutlets" "Mullet and roach sliced across the grain and fried in a coating thin enough that the cook can still say which is which."
+item "Canal Eel and Bream Rice" "River rice cooked in the fat of a canal eel, with flaked bream folded through at the end and one torn leaf of mint. It is the supper of every kitchen with a door on the water."
+item "Lake, Bend and Chapel Soup" "Bass from the lake, barbel from the bend and tench from the chapel, flaked into a pale soup over strips of tender reed. The three flakes are three sizes, and the tench is the proof that someone has been below the reeds."
+item "Deep Fish in Pear Glaze" "Pike and orchard eel under pear boiled down to a glaze, the lean fish beside the oily one."
+item "The Chapel Wedding Table" "Twelve bowls of lake rice round two whole fish, the dark-backed Grandfather and the pale Bride, each carved from the head toward the tail. It is named for what it looks like, and it has not been served."
+item "Reed Bank Clear Broth" "A broth of sprat and goby, strained, with cress and mint put in at the last. Reed cutters carry it in a stoppered gourd."
+item "Pear and Chestnut Custard" "A thin baked custard over soft pear, with pieces of water chestnut in it that keep their bite."
+item "Canal Glazed Fish Bowl" "Eel over rice, darkened with a spoonful of the dark sauce and a little sugar. It is closer to a remembered bowl than its cook expected, and she has made it every week since."
+item "Crab Bait Rice Cakes" "Rice paste filled with clean crab trimmings and browned in oil with mint. They are made from the bait bowls before any hook has been near them."
+item "Rovia Boatman's Rice" "The Third Boat Step's dish: a shallow pot of rice with crab and reed hearts and just enough dark sauce to mark the crust at the bottom, which is fought over."
+item "Usco Pear Curd" "Fresh curd hung in a cloth over the pear pan, so that its whey drips into the warm fruit and thins it to a sauce. The Pear Landing serves the two together."
+
+// What is drunk.
+item "Rovia Mint Rice Cup" "The water rice was boiled in, cooled, with a sprig of mint held under a small wooden lid. Gondoliers drink it through the day."
+item "Usco Pear Cider" "A dry cider of the hard orchard pears, whose last bubbles cling to the side of the cup. It is pressed in Usco and goes to every tavern on the floor by boat."
+item "Reed Bank Green Tea" "Green tea with a tip of watermint held in the steam above the cup and not crushed into it."
+item "Lake Rice Ale" "A pale ale brewed mostly of river rice, with a little barley kept in each batch for the smell of grain."
+item "Chilled Pear Water" "Thin slices of pear steeped in a covered jug that has been lowered into the canal on a cord to cool. It is ready when the lunch boats come in."
+
+// Remedies and the shelf.
+item "Canal Draught" "The common green draught as Rovia's apothecary makes it, on cress and mint. It is cool in the mouth and closes a shallow cut."
+item "Watercress Draught" "The household's steeped version, poured through a sieve of split reed and drunk before the pepper goes out of it."
+item "Strong Watercress Draught" "The same reduced, with more cress and mint. The steam off it catches in the nose, and a spoonful is a dose."
+item "Marsh Antivenom" "Cress steeped in vinegar. It clears a serpent's poison and keeps another dose from taking for a while; it does nothing for a cut."
+item "Boatman's Tonic" "Strong tea with a spoonful of the dark bean sauce, carried in a small belt flask. A gondolier's hands are quicker for it through one hard crossing, and it tastes better than it sounds."
+item "Floodgate Slow Draught" "Orchard pear simmered long with sugar until it is thick. It gives strength back gradually, over the length of a meal, and is carried into the tower."
+item "Rovia Reed Bandage" "A cloth of beaten reed fibre with cress worked into the weave so that it will not stick to a wound. It has to be kept dry until it is wanted, which on this floor takes a waxed pouch."
+item "Rovia Flood Net" "A weighted cord net sized for a reed crab, whose broad mesh will also take a fish-man by the legs."
+item "Rovia Reed Smoke Pot" "A clay pot of dry canal mint that lays a low screen of smoke along a towpath, long enough to reach a boat or a bridge."
+
+// Gear.
+item "Rovia Rapier" "A narrow blade with a shell-shaped guard beaten from a single crab plate. In a boat it is worn point down, so that it does not catch the pole."
+item "Reed Sabre" "A light curved blade ground thin for cutting reed and kept that way for other work. The back of every one is notched from use as a sickle."
+item "Boat-Hook Axe" "A hand axe with a hook behind the bit. The same tool fends a boat off a quay and pulls something in."
+item "Floodgate Mace" "A mace headed with a stone gate tooth bound in iron, heavier than its size."
+item "Long-Channel Spear" "A spear as long as a punt pole, which reaches from one towpath to the other. It is carried upright and has to be lowered at every bridge."
+item "Shell Pick" "A short pick with a chisel beak, for the seam where a crab's plates meet."
+item "Rovia Plain Sword" "A straight sword with a round iron guard that clears a towline and a blade with no fuller, so that it wipes dry and holds no reed."
+item "Rovia Plain Knife" "A knife with a grip short enough to draw one-handed while the other hand, wet, is on a ladder."
+item "Rovia Plain Hammer" "A hammer with a plain square face and no hook or spike anywhere on it to snag an oar rope."
+item "Rovia Plain Staff" "A boatman's staff, darkened in two places where hands rest when it is braced on uneven towpath stone."
+item "Rovia Plain Greataxe" "A broad-edged axe on a haft too long to turn inside a moored skiff. It is swung from the quay."
+item "Rovia Plain Greatsword" "A two-handed sword with grips wrapped in coarse cord, whose long edge takes up most of a narrow landing."
+item "Rovia Plain Halberd" "A spear point over a modest axe blade, made for whoever leads a file along a crowded quay."
+item "Reed Cap" "A cap of plaited reed lined with oiled skin. It floats, and has saved more than one owner the trouble of looking for it."
+item "Shell Lamellar" "Rows of small crab plates laced on cord, each drilled at the corners. It rattles until it is wet and is silent after."
+item "Canal Mail Sleeves" "Sleeves of rings drawn from iron-shell metal, oiled dark, cut short at the wrist to leave the hand free on a rope."
+item "Boatman's Leggings" "Serpent-skin leggings that shed water, loose above the boot so that someone who has gone in can kick them off."
+item "Floodgate Buckler" "A small round shield whose boss is the dome of a turtle shell."
+item "Rovia Plain Armguards" "Leather bracers that close with soft ties under a coat cuff and leave the hand free."
+item "Rovia Plain Leggings" "Hide leggings cut to shed canal grit at the knee and hang loose above a wet boot."
+item "Quay Halberd" "A long halberd whose head is seated on a boatwright's peg in place of a rivet, so that it can be struck off and stowed along a boat's side. Rovia gives one for crab shell, an arrangement called Shells for the Quay, and the Usco boatwright copies the pattern for whoever fits out his long-tool rack."
+item "Hippocampus Glaive" "A glaive bladed with the fin spine and pinned through the old bream's grinding tooth. It is longer than most rooms on the floor and has to be carried through doors point first."
+item "Shellback Altar Maul" "A mace whose head is a broken plate of the great turtle's shell with the keel through it, the underside still scarred by altar stone."
+item "Throat Plate Sabre" "A curved blade whose guard is a lake serpent's throat plate, smooth against the hand. One lies in a cutler's chest in the tower, turned to face the cave wall beneath a rotted boat stern."
+item "Net Ring Quay Knife" "A knife with a captain's bronze ring at the pommel, for a lanyard."
+item "Bronze Staple Cap" "A cap whose four seams are drawn together and closed at the crown by the chapel's one sound staple."
+item "Floodgate Fold Sleeves" "Sleeves jointed at the elbow on the gatekeepers' hinge leaf, so that they fold flat and water runs out of them."
+item "Boatwright's Channel Staff" "A staff whose iron ferrule is seated on the Usco peg, which swells when wet and holds tighter."
+item "Chapel Keel Greatsword" "A greatsword with the turtle's keel for its spine and the white tench's scale set at the cross."
+item "Reed Bend Rod" "A rod with a short butt, so that it does not strike the seat opposite in a gondola. The short butt costs it leverage."
+item "Chapel Scale Rod" "A rod whose scarf joint is closed at the heel by the bronze staple, whose two legs spread the pull along the wood."
+item "Rovia Boat Chest" "A chest with a low rounded lid that sheds splashes and slides under a dockside bed without catching its ropes."
+item "Usco Reed Mat" "A mat of reed strips woven loosely enough that the canal grit can be shaken out of it each morning."
+item "Pearwood Bath Tub" "A tub narrow at one end, built for the small bath rooms that hang over the canal, where there is room to sit beside it and not much more."
+
+// Books.
+item "The Quay Workshop" "The smith's book, which will not pass any grip until it has been tried with a wet hand and keeps a bucket by the bench for the purpose."
+item "Caldera Lake and Pan" "A cookbook whose pear chapter has a recipe pencilled in afterwards, for a fish bowl with dark sauce, credited only to a player who kept trying."
+item "Cups at the Boat Steps" "A drinks book with water lines across its cover from being carried between tavern and cellar by boat."
+item "The Mooring and the Hidden Step" "An angler's account of three waters: the lake's drop, the bend under the footbridge, and one behind a fallen wall that it describes without saying where."
+item "The Boatwright's Long Edge" "The quay halberd's pattern, drawn on a page that unfolds to the length of a boat seat."
+item "Iron above Water" "A cutler's book in which each blade is drawn with the fitting that keeps it in a wet hand. It was in a tool locker trapped under an overturned crab rack at the tower's foot."
+item "Folds That Drain" "Patterns for a cap and for sleeves, with arrows showing where rain runs and where it must not pool. It was in an oilcloth case in the hollow base of a gatekeeper's stool."
+item "Peg, Scale and Grain" "A boatwright's notes on the difference between a peg that seats a ferrule and a staple that closes a rod. It was in a slim box pushed into a dry crack above the highest old water mark."
+item "The Basin Armourer" "One book bound in oilcloth, on the upper ledge of the basin, found after Wythege falls."
+
+// What is eaten on this floor that the world pack has no entry for.
+fodder "Marsh Frogs" "Frogs that breed in the reed marsh in great numbers; three hunters live on them and the marsh is still loud at dusk."
+fodder "Water Snails and Shrimp" "Snails and freshwater shrimp grazing the weed film on quay stone and cut reed, which every small fish on the fourth floor is after."
+fodder "Wet Grit Film" "The pale growth on tower grit that stays wet, the only green thing above the sluice."
+fodder "Blind Seep Shrimp" "Colourless shrimp that come down with the seep through the tower's roof, from water nobody has seen."
+
+// Creatures.
+creature "Reed Fishman" {
+    says "The smallest and commonest, dull green, armed with a short boat hook. They are put where a towpath narrows. One plants the hook across the path and jabs at whoever tries to pass, standing its ground; when that has drawn everyone's eyes forward, another steps down into the canal with its blade low and comes up beside the last person in the file. Their gill slits open wide in warm rain, and they are boldest then. Gondoliers watch the water behind them at a narrows, not the path ahead."
+    eats "Lake Mullet" "Reed Bream" "Reed Crab" "Lake Water Chestnut"
+}
+creature "Fishman Netter" {
+    says "The one that stays back. It carries a cord net with weights carved from pale river shell, and its work is to take whoever turns to leave: the net goes past the front rank and round a retreating ankle, and then it hauls its catch along the stone toward the quay's edge and the water. A netter alone is nearly harmless."
+    sign "Net weights of shell, lost and lying on a towpath, mean that it was not alone."
+    eats "Lake Mullet" "Reed Bream" "Reed Crab" "Lake Water Chestnut"
+}
+creature "Fishman Spearman" {
+    says "Broad in the shoulder, with a forked spear of ash that must have been traded for, since no ash grows on the floor, and a ring of copper through one gill cover. They come on until they are dead. From behind the first fighter the fork darts a short way into a shoulder, or the shaft turns crosswise and sweeps both knees toward the channel."
+    sign "Fish spitted on a forked stick and left to dry on a mooring post are their mark, and Rovia does not touch them."
+    eats "Lake Mullet" "Reed Bream" "Reed Crab" "Lake Water Chestnut"
+}
+creature "Fishman Captain" {
+    says "A fish-man with a buckler made from a great shell and a knot of red cord at the wrist; the same red cord is found tied to mooring rings at the limit of what they claim. Captains keep the sunk chapel and the upper tower. One rams the buckler's rim into the nearest shield, or catches a blade on it and drags the sword arm down with its free hand, and it goes for whoever hurt it last. Under the grip of the left hand it carries a small closed ring for lashing nets, which comes away whole only with the hand."
+    sign "Red cord tied to mooring rings at the limit of what the fish-men claim."
+    eats "Lake Mullet" "Reed Bream" "Reed Crab" "Lake Water Chestnut"
+}
+creature "Reed Crab" {
+    says "A mud-red crab as wide as a dinner plate, with reed root caught across its back and yellow silt packed in the joints of its claws. It lives along the lake shelf and in the grotto, eats snails, carrion and whatever a wake stirs up, and is eaten by herons when small and by Rovia at every size. It clamps a gunwale with one claw and snaps at the nearest wrist with the other, and shoves sideways through ankle-deep water at whatever is wading. It does not back off from anything, which is how most of them end in a pot."
+    sign "The gunwales of boats that work the shelf are nicked all along with pincer marks."
+    eats "Water Snails and Shrimp" "Carrion"
+}
+creature "Iron-Shell Crab" {
+    says "A black crab of the drowned orchard, heavier than it looks, with claws that ring on stone. It eats fallen pears and the rusty mud beneath the trees, and its shell takes up the iron until it is half metal and gritty to the touch. Nothing eats a grown one. It hooks at a shield's edge with both claws spread, and when it is hurt it folds its legs under the plates and bumps forward showing no joint anywhere. There is nothing to do then but stop hitting it and wait for a leg."
+    sign "The trunks in the orchard are ringed with rust-coloured scrapes at the water line where they climb for fruit."
+    eats "Drowned Orchard Pear"
+}
+creature "Mud Turtle" {
+    says "A squat soft-shelled turtle, brown, with a hooked beak, which wears a patch of duckweed on its back all its life. It lies in the marsh channels and under the orchard's fallen branches eating pears, frogs and carelessness. It bites the boot that steps over it, and then tucks in its head and rolls into the narrowest channel it can find, where it cannot be got at."
+    sign "Pears with one beak-shaped bite out of them float wherever it has been, and a patch of duckweed moving against the drift is the animal itself."
+    eats "Drowned Orchard Pear" "Marsh Frogs"
+}
+creature "Marsh Serpent" {
+    says "A snake as long as a boat pole, reed-dark along the back with pale bars, and pale in the throat. It lives under the floating reed mat and eats frogs and small fish; herons eat it. It lifts its forebody clear of a channel and darts once at the leading leg, then slides under the mat until only its eyes are above water. It bites and leaves, and the marsh's reed cutters let it leave."
+    sign "A wavering line drawn through the duckweed, closing behind, is all it shows."
+    eats "Marsh Frogs" "Reed Goby"
+}
+creature "Lake Serpent" {
+    says "A much larger snake, blue-black in the neck, of the lake margin and the chapel. It eats mullet, pike and wading birds, and smaller things in the water keep near it for the protection of its shadow. It carries its neck high and drives a straight bite at a shoulder, and it can whip the length of its body across a platform to knock two people off their feet at once. Under the jaw is a smooth plate, which comes away whole only from a serpent that kept its neck to the end."
+    sign "A wake crossing open water with no boat ahead of it is a lake serpent."
+    eats "Lake Mullet" "Deep Lake Pike" "Reed Heron"
+}
+creature "Canal Leech" {
+    says "A leech as thick as a wrist, with a ringed mouth and a blunt tail, banded dark red behind the head. They hunt the lake shelf and the orchard in packs and go for whatever in the water is weakest. A leech fastens on a calf and twists until the leg turns inward, and lashes the water with its tail to upset whoever comes to pull it off. The fish-men oil their scales against it. People who must wade there do not go last."
+    sign "Fish landed from those waters carry round scars the size of a coin."
+    eats "Lake Mullet" "Mud Turtle" "Reed Heron" "Reed Fishman"
+}
+creature "Reed Heron" {
+    says "A grey heron as tall as a child, with reed-stained legs and a straight black bill. It stands in the marsh shallows eating frogs, gobies and young serpents, and nothing hunts it but the lake serpent. It is not hostile, but it is always hungry and it strikes at movement: a hand reaching into the shallows gets the bill through it. Disturbed, it beats straight up through the reeds with the bill held out before it like a spear. It is the only large bird on the floor."
+    sign "A post streaked white, with pellets of scale and bone beneath, is a heron's stand."
+    eats "Marsh Frogs" "Reed Goby" "Reed Crab" "Marsh Serpent"
+}
+creature "Sluice Gear Crab" {
+    says "A pale cave crab of the upper tower, long in the leg, its shell scored with square dents where the gate teeth have caught it. It eats the film on wet grit and what the eels leave. It steps into the aisle and catches a weapon shaft between its front legs, and it backs away from anyone who has fallen and will not touch them. It behaves like something set to keep a floor, and it waits for a long swing."
+    sign "Grit swept into neat lines along a dry aisle is its work."
+    eats "Wet Grit Film"
+}
+creature "Stone Drip Eel" {
+    says "A narrow fish of the tower's top levels, black along the back, with a blunt head the colour of masonry and a pair of silver spots behind each gill. It lives in grooves in the floor that hold a finger's depth of water, eating the blind shrimp that come down with the seep. It surges out at a hand lowered near the floor, and it can turn in a tight circle and send a cold ribbon of water across a chamber to take people's footing."
+    sign "A groove that is wet when the stone round it is dry has an eel in it."
+    eats "Blind Seep Shrimp"
+}

@@ -12,6 +12,10 @@
 //!     sign "Turf turned over in a line, as if by a narrow plough."
 //!     eats "Field Clover"
 //! }
+//! creature "Quarry Golem" {
+//!     says "A figure built of squared blocks."
+//!     eats-nothing
+//! }
 //! ```
 
 use std::collections::BTreeMap;
@@ -62,7 +66,7 @@ pub fn compile(tree: &Path, world: &Content) -> Result<CodexPack> {
                 lore.places.push((place, said(source, string(&source.node, 1))?));
             }
             "creature" => {
-                check_fields(source, &source.node, &["says", "sign", "eats"], &[])?;
+                check_fields(source, &source.node, &["says", "sign", "eats", "eats-nothing"], &[])?;
                 let name = source.name()?;
                 let monster = world.monsters.iter().find(|def| def.name == name).ok_or_else(|| source.error(format!("unknown creature {name}")))?.id;
                 if lore.creatures.iter().any(|known| known.monster == monster) { return Err(source.error(format!("creature {name} is described twice"))); }
@@ -86,7 +90,11 @@ pub fn compile(tree: &Path, world: &Content) -> Result<CodexPack> {
                     }
                 }
                 eats.sort();
-                lore.creatures.push(CreatureLore { monster, says, sign, eats });
+                let nothing: Vec<_> = children(&source.node).iter().filter(|child| child.name() == "eats-nothing").collect();
+                if nothing.len() > 1 || nothing.iter().any(|child| !child.entries().is_empty()) { return Err(source.error("eats-nothing is written once and takes nothing")); }
+                let eats_nothing = !nothing.is_empty();
+                if eats_nothing && !eats.is_empty() { return Err(source.error(format!("{name} eats nothing and eats something"))); }
+                lore.creatures.push(CreatureLore { monster, says, sign, eats, eats_nothing });
             }
             other => return Err(source.error(format!("unknown codex declaration `{other}`"))),
         }
@@ -105,8 +113,9 @@ fn eaten(world: &Content, fodder: &[FodderDef], name: &str) -> Option<Eaten> {
 }
 
 /// What a codex leaves unsaid about a world pack: each item, place and creature with no
-/// description, and each described creature that eats nothing and that nothing eats,
-/// one line apiece in id order.
+/// description, each described creature with no sign, and each one that eats nothing
+/// and is eaten by nothing without the codex saying it eats nothing. One line apiece
+/// in id order.
 pub fn gaps(world: &Content, codex: &CodexPack) -> Vec<String> {
     let mut out = Vec::new();
     for def in &world.items { if codex.item(def.id).is_none() { out.push(format!("item {}", def.name)); } }
@@ -116,7 +125,7 @@ pub fn gaps(world: &Content, codex: &CodexPack) -> Vec<String> {
             None => out.push(format!("creature {}", def.name)),
             Some(known) => {
                 if known.sign.is_none() { out.push(format!("creature {} leaves no sign", def.name)); }
-                if known.eats.is_empty() && codex.eaters(Eaten::Creature(def.id)).next().is_none() { out.push(format!("creature {} is outside the food web", def.name)); }
+                if known.eats.is_empty() && !known.eats_nothing && codex.eaters(Eaten::Creature(def.id)).next().is_none() { out.push(format!("creature {} is outside the food web", def.name)); }
             }
         }
     }
@@ -175,6 +184,16 @@ mod tests {
         let gaps = gaps(&world, &pack);
         assert!(gaps.contains(&"creature Dire Wolf leaves no sign".to_owned()));
         assert!(!gaps.iter().any(|gap| gap.contains("Frenzy Boar")));
+    }
+
+    #[test]
+    fn a_thing_that_eats_nothing_is_no_gap() {
+        let (dir, world) = with_codex("unfed", "creature \"Frenzy Boar\" {\n    says \"A pig of stone.\"\n    sign \"Dust.\"\n    eats-nothing\n}\n");
+        let pack = compile(&dir, &world).unwrap();
+        let gaps = gaps(&world, &pack);
+        assert!(!gaps.iter().any(|gap| gap.contains("Frenzy Boar")), "{gaps:?}");
+        assert!(gaps.contains(&"item Boar Hide".to_owned()), "what this codex does not describe is unsaid");
+        assert!(refused("both", "fodder \"Grit\" \"Grit.\"\ncreature \"Frenzy Boar\" {\n    says \"A pig.\"\n    eats \"Grit\"\n    eats-nothing\n}").contains("eats nothing and eats something"));
     }
 
     #[test]

@@ -12,7 +12,6 @@ world {
 
     remedy "Salt-Bite Salve" {
         kind "antidote"
-        describe "River cucumber is pounded smooth for Salt Bite Salve at the Rixio apothecary. It draws out poison and protects against another dose for 900 ticks; a bleeding cut still needs binding."
     }
 
     item "Riverwind Tonic" {
@@ -24,7 +23,6 @@ world {
 
     remedy "Riverwind Tonic" {
         kind "tonic"
-        describe "Rixio brewers steep river cucumber into Riverwind Tonic; the drink gives hasted for 600 ticks. It does not cure poison or close cuts."
     }
 
     item "Tide Cave Slow Draught" {
@@ -37,7 +35,6 @@ world {
     remedy "Tide Cave Slow Draught" {
         kind "slow-draught"
         heals 670
-        describe "Shore coconut makes Tide Cave Slow Draught pale and thick. It returns 670 vitality over 1800 ticks but provides no shield against poison and cannot set a bone."
     }
 
     item "Rixio Nerve Draught" {
@@ -51,7 +48,6 @@ world {
         kind "nerve-draught"
         eases 15
         condition "steadied"
-        describe "River cucumber is reduced for Rixio Nerve Draught and taken when a shore fighter has shaken hands. The draught replaces no vitality and leaves poisoning untreated."
     }
 
     item "Rixio Estuary Net" {
@@ -63,7 +59,6 @@ world {
 
     remedy "Rixio Estuary Net" {
         kind "net"
-        describe "A fine rope net weighted with shell slugs catches a tide crab before it disappears beneath a wave."
     }
 
     item "Rixio Ginger Venom Phial" {
@@ -75,7 +70,6 @@ world {
 
     remedy "Rixio Ginger Venom Phial" {
         kind "venom-phial"
-        describe "A narrow vinegar phial coats a blade with shore ginger and bitter leaf; it is meant for crocodile hide and does not heal a cut."
     }
 
 }

@@ -13,7 +13,6 @@ world {
         group "red-meat"
         from how="drop" id="Mist Wolf"
         raw-risk "food-poisoned"
-        describe "A curved rack with very little surface fat, usually broken into two-rib pieces for a covered pot."
     }
 
     item "Fog Bat Breast" {
@@ -27,7 +26,6 @@ world {
         group "fowl"
         from how="drop" id="Fog Bat"
         raw-risk "food-poisoned"
-        describe "Small dark breast portions come in pairs and need a sharp fruit sauce more than a long cooking time."
     }
 
     item "Brood Spider Leg Meat" {
@@ -41,7 +39,6 @@ world {
         group "fish"
         from how="drop" id="Brood Spider"
         raw-risk "food-poisoned"
-        describe "The pale strands pull out of the leg casing in one piece if warmed before peeling."
     }
 
     item "Forest Chestnut" {
@@ -54,7 +51,6 @@ world {
     ingredient "Forest Chestnut" {
         group "grain"
         from how="forage" id="South Mistwood"
-        describe "Thick burrs lie where branches funnel the mist into the leaf litter; the nuts inside have smooth brown cheeks."
     }
 
     item "Velvet Mushroom" {
@@ -68,7 +64,6 @@ world {
         group "mushroom"
         from how="forage" id="Rootway"
         raw-risk "food-poisoned"
-        describe "A soft brown pile covers the cap, while the underside is pale enough to show every bruise."
     }
 
     item "Rowan Fruit" {
@@ -81,7 +76,6 @@ world {
     ingredient "Rowan Fruit" {
         group "fruit"
         from how="forage" id="Elf Frontier"
-        describe "Small orange-red fruit hangs beyond the lower browsing branches and stays sharply sour after boiling."
     }
 
     item "Fern Crozier" {
@@ -94,7 +88,6 @@ world {
     ingredient "Fern Crozier" {
         group "greens"
         from how="forage" id="Rootway"
-        describe "Tightly curled shoots push through the wet litter and must be boiled before their bitter water is poured away."
     }
 
     item "Rain Nettle" {
@@ -107,7 +100,6 @@ world {
     ingredient "Rain Nettle" {
         group "greens"
         from how="forage" id="Spider Glade"
-        describe "The broad leaves sting through thin gloves, but collapse into a soft green handful in hot broth."
     }
 
     item "Beech Nut" {
@@ -120,7 +112,6 @@ world {
     ingredient "Beech Nut" {
         group "grain"
         from how="forage" id="Moonroot Grove"
-        describe "Tiny three-cornered nuts collect in hollows between exposed roots, mixed with their papery husks."
     }
 
     item "Chestnut Paste Bait" {
@@ -133,7 +124,6 @@ world {
     ingredient "Chestnut Paste Bait" {
         group "bait"
         from how="shop" id="zumfut-general"
-        describe "A stiff, unsweetened paste holds on a hook in slow current and doubles as a dumpling filling."
     }
 
     item "Silk Nest Grub" {
@@ -147,7 +137,6 @@ world {
         group "bait"
         from how="drop" id="Glassweb Spider"
         raw-risk "food-poisoned"
-        describe "The spider carries a wrapped nest of edible larvae among its stored prey; each larva has a red head that cooks remove."
     }
 
     item "Dessel Acorn Meal" {
@@ -160,7 +149,6 @@ world {
     ingredient "Dessel Acorn Meal" {
         group "grain"
         from how="quest" id="three-changes-of-water"
-        describe "Repeated washing at the village mill has taken the bitterness out of this pale flour without making it tasteless."
     }
 
     item "Wolf Ribs with Chestnuts" {
@@ -173,7 +161,6 @@ world {
     dish "Wolf Ribs with Chestnuts" {
         savour "red-meat"
         price 87
-        describe "The chestnuts break down between paired ribs, leaving the lid sweet-smelling when it is first lifted."
     }
 
     recipe "wolf-ribs-with-chestnuts" {
@@ -200,7 +187,6 @@ world {
     dish "Bat Breast with Rowan" {
         savour "red-meat"
         price 74
-        describe "Quickly browned breast is sliced into the rowan sauce rather than left to toughen in it."
     }
 
     recipe "bat-breast-with-rowan" {
@@ -227,7 +213,6 @@ world {
     dish "Spider Leg Cream Pan" {
         savour "fish"
         price 230
-        describe "Peeled leg strands are turned once in cream and nettle, with the empty casings set aside before serving."
     }
 
     recipe "spider-leg-cream-pan" {
@@ -254,7 +239,6 @@ world {
     dish "Beech Reach Fish Loaf" {
         savour "fish"
         price 82
-        describe "Roach and chub are layered with beaten egg in a narrow loaf pan, then cut into warm square slices."
     }
 
     recipe "beech-reach-fish-loaf" {
@@ -282,7 +266,6 @@ world {
     dish "Root Run Fry" {
         savour "fish"
         price 72
-        describe "The little dace crisp beside larger perch pieces, while separately boiled fern curls catch the last pan juices."
     }
 
     recipe "root-run-fry" {
@@ -310,7 +293,6 @@ world {
     dish "Forest Three-Fish Pot" {
         savour "fish"
         price 294
-        describe "Rain trout lies over eel coils and beech bream, keeping its skin above the mushroom-dark broth."
     }
 
     recipe "forest-three-fish-pot" {
@@ -339,7 +321,6 @@ world {
     dish "Char and Barbel under Leaves" {
         savour "fish"
         price 461
-        describe "Boiled fern shoots cover the two fish while they steam, then become the sharp green bed beneath them."
     }
 
     recipe "char-and-barbel-under-leaves" {
@@ -367,7 +348,6 @@ world {
     dish "The Beech Feast" {
         savour "fish"
         price 512
-        describe "Rootfather fills the centre of the chestnut platter; Needle Rain is divided into twelve thin fillets laid along its rim."
     }
 
     recipe "the-beech-feast" {
@@ -396,7 +376,6 @@ world {
     dish "Nettle Root Broth" {
         savour "greens"
         price 18
-        describe "Strained little-fish broth darkens around chopped nettles, with one velvet mushroom sliced thin enough for every bowl."
     }
 
     recipe "nettle-root-broth" {
@@ -424,7 +403,6 @@ world {
     dish "Rowan Nut Tart" {
         savour "sweet"
         price 84
-        describe "Beech nuts keep the tart's bitter rowan filling from sinking into the thin pastry."
     }
 
     recipe "rowan-nut-tart" {
@@ -453,7 +431,6 @@ world {
         savour "grain"
         price 243
         home-food "mushroom udon"
-        describe "Acorn meal darkens thick hand-cut noodles served beneath mushrooms and pale boiled fern curls."
     }
 
     recipe "dessel-mushroom-noodles" {
@@ -481,7 +458,6 @@ world {
     dish "Forest Dumpling Skewers" {
         savour "grain"
         price 20
-        describe "Headless nest grubs are chopped into chestnut filling; the cooked dumplings are skewered only to brown their edges."
     }
 
     recipe "forest-dumpling-skewers" {
@@ -509,7 +485,6 @@ world {
     dish "Zumfut Chestnut Supper" {
         savour "grain"
         price 92
-        describe "A little rib meat seasons a whole pot of chestnuts and barley, served with the rib bones standing in the empty centre bowl."
     }
 
     recipe "zumfut-chestnut-supper" {
@@ -537,7 +512,6 @@ world {
     dish "Dessel Rowan Milk Cakes" {
         savour "dairy"
         price 77
-        describe "The cakes are stacked with a teaspoon of sharp fruit between each pair, so their milk-soft edges remain plain."
     }
 
     recipe "dessel-rowan-milk-cakes" {
@@ -566,7 +540,6 @@ world {
     drink "Zumfut Nut Ale" {
         kind "ale"
         strength 250
-        describe "Chestnuts are roasted nearly black for this cask, which the Zumfut tavern serves below a narrow collar of foam."
     }
 
     recipe "zumfut-nut-ale" {
@@ -595,7 +568,6 @@ world {
     drink "Dessel Rowan Cup" {
         kind "soft"
         strength 0
-        describe "The village strains its rowan drink through folded cloth until no seed speck is left in the red cup."
     }
 
     recipe "dessel-rowan-cup" {
@@ -620,7 +592,6 @@ world {
     drink "Beech Milk Tea" {
         kind "stimulant"
         strength 0
-        describe "Crushed beech nuts steep beside the leaves, giving the milk a faint browned-butter smell."
     }
 
     recipe "beech-milk-tea" {
@@ -646,7 +617,6 @@ world {
     drink "Rowan Cellar Wine" {
         kind "wine"
         strength 400
-        describe "The sour fruit needs sugar to ferment well; the finished wine retains a dry orange colour."
     }
 
     recipe "rowan-cellar-wine" {
@@ -675,7 +645,6 @@ world {
     remedy "Rain Nettle Draught" {
         kind "quick-draught"
         heals 338
-        describe "Nettle leaves are lifted out before the medicinal herbs finish steeping, avoiding a gritty green sediment."
     }
 
     recipe "rain-nettle-draught" {
@@ -700,7 +669,6 @@ world {
     remedy "Strong Rain Nettle Draught" {
         kind "quick-draught"
         heals 676
-        describe "The stronger cup has the colour of dark moss and is measured by spoonfuls rather than poured freely."
     }
 
     recipe "strong-rain-nettle-draught" {
@@ -726,7 +694,6 @@ world {
     drink "Warm Chestnut Milk" {
         kind "soft"
         strength 0
-        describe "Chestnuts are rubbed through a cloth into the milk, leaving a drink thick enough to coat a cold spoon."
     }
 
     recipe "warm-chestnut-milk" {

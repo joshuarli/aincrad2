@@ -12,7 +12,6 @@ world {
 
     remedy "Venom-Leaf Paste" {
         kind "antidote"
-        describe "Flood fern tips are crushed into Venom Leaf Paste until their sharp taste fills the pad. It ends poisoning and wards off a fresh dose for 900 ticks, but a broken bone remains broken."
     }
 
     item "Bridgewalker Tonic" {
@@ -24,7 +23,6 @@ world {
 
     remedy "Bridgewalker Tonic" {
         kind "tonic"
-        describe "The warmth from Bridgewalker Tonic lasts 600 ticks and gives hasted. It is a tonic, not a draught for lost vitality."
     }
 
     item "Crown Tree Slow Draught" {
@@ -37,7 +35,6 @@ world {
     remedy "Crown Tree Slow Draught" {
         kind "slow-draught"
         heals 740
-        describe "Crown Tree Slow Draught is a rose apple and sugar draught taken in measured swallows; it restores 740 vitality over 1800 ticks. It does not close a wound or clear poison."
     }
 
     item "Frieven Resin Bandage" {
@@ -50,7 +47,6 @@ world {
     remedy "Frieven Resin Bandage" {
         kind "bandage"
         condition "dressed"
-        describe "A strip of woven cloth and flood fern tips makes Frieven Resin Bandage, a field bandage for bleeding. It cannot close a deep gash or mend a broken part."
     }
 
     item "Frieven Bridge Net" {
@@ -62,7 +58,6 @@ world {
 
     remedy "Frieven Bridge Net" {
         kind "net"
-        describe "A compact net with resin-sealed knots catches a cicada or mantis on a bridge before it can climb above the rail."
     }
 
     item "Frieven Fern Smoke Pot" {
@@ -74,7 +69,6 @@ world {
 
     remedy "Frieven Fern Smoke Pot" {
         kind "smoke-pot"
-        describe "A bark cup of dried flood fern makes a short curtain between two tree trunks, useful for leaving a large branch."
     }
 
 }

@@ -53,13 +53,11 @@ world {
     }
 
     key "Hollow Amber" {
-        describe "A thumb-sized bead of clear yellow resin from the old roots under the Hidden Hollow, turned up now and then where the burrowers have dug. It takes a polish like glass and gives a little under a blow."
         from how="find" id="Hidden Hollow"
         chance 60
     }
 
     key "Nepent Ovule" {
-        describe "The pale seed-bulb that swells under a flowering nepent's bloom. Cut the bloom and it bursts, so the hunter has to kill the plant through the stalk and leave the easiest target on it alone."
         from how="drop" id="Flowering Nepent"
         harvest part="bloom" state="intact"
         chance 200
@@ -73,7 +71,6 @@ world {
     }
 
     key "Alpha Fang" {
-        describe "The upper canine of the largest wolf in a hill pack, twice the length of any other. A blow to the skull splits it at the root, so the animal must be brought down by the body while its jaws are still free."
         from how="drop" id="Hill Wolf"
         harvest part="head" state="intact"
         chance 80
@@ -87,7 +84,6 @@ world {
     }
 
     key "Queen's Sting" {
-        describe "A black barb as long as a hand, carried by perhaps one thornback wasp in twenty-five. It sits in the abdomen, which is the broadest thing on the wasp to hit, and any real wound there crushes it."
         from how="drop" id="Thornback Wasp"
         harvest part="abdomen" state="intact"
         chance 40
@@ -101,7 +97,6 @@ world {
     }
 
     key "Sentinel's Plate" {
-        describe "The breast of a kobold sentinel's armour, taken off whole. It comes away sound only if the fight never got through to the body beneath, which means killing a creature that stands behind its plate by the head or the limbs."
         from how="drop" id="Ruin Kobold Sentinel"
         harvest part="torso" state="intact"
         chance 150
@@ -115,14 +110,12 @@ world {
     }
 
     key "Burrower's Claw" {
-        describe "The great digging claw of a warren burrower with the knuckle still on it. It has to be cut off clean at the forelimb; one that was only beaten until it stopped working is splintered to the root."
         from how="drop" id="Warren Burrower"
         harvest part="right-digger" state="severed"
         chance 160
     }
 
     key "Lord's Tail Spine" {
-        describe "The bone spike from the end of Illfang's tail. It is left on the chamber floor only when a raid broke the tail before he fell, and every blow spent on the tail is one his body did not take."
         from how="boss-part" id="Illfang the Kobold Lord"
         harvest part="tail" state="broken"
         chance 1000
@@ -136,7 +129,6 @@ world {
     }
 
     key "The Old King's Scale" {
-        describe "One scale from the Old King of the Mere, broad as a saucer and the colour of old brass. Whoever lands him gets a single scale fit to work; the others shed on the bank and crumble."
         from how="fish" id="The Mere"
         chance 1000
     }
@@ -489,7 +481,6 @@ world {
         kind "rod"
         grade-shift 1
         opens "Speckled Char"
-        describe "A two-piece rod of split ash, whipped with waxed cord and ringed with iron. It bends to the butt before it breaks, which is what holds a char when it runs for the stones."
     }
 
     recipe "make-trout-rod" {
@@ -517,7 +508,6 @@ world {
         grade-shift 2
         opens "Speckled Char"
         opens "The Millrace Widow"
-        describe "A short stiff rod with a slip of the Old King's scale spliced into the tip, so that the top third springs back where wood alone would snap. It was drawn up by someone who had landed one great fish and wanted the other."
     }
 
     recipe "make-pike-rod" {
@@ -545,7 +535,6 @@ world {
     furnishing "Boar-Hide Door Curtain" {
         kind "curtains"
         comfort 1
-        describe "A single boar hide, scraped thin and hung on rings across a doorway or a bed alcove. Horunka uses hide where other places use cloth, because the floor has boars and no flax."
     }
 
     recipe "make-boar-hide-door-curtain" {
@@ -569,7 +558,6 @@ world {
     furnishing "Hide Sling Chairs" {
         kind "chairs"
         comfort 2
-        describe "Two folding ash frames, each slung with one boar hide for seat and back. West Field's hunters sit in them outside their doors, and they fold flat against the wall afterwards."
     }
 
     recipe "make-hide-sling-chairs" {
@@ -594,7 +582,6 @@ world {
     furnishing "Kobold Cresset" {
         kind "lamp"
         comfort 1
-        describe "An iron fire-basket on a wall bracket, copied from the ones that light the labyrinth's corridors. It burns anything, throws more light than a lamp and blackens the wall above it."
     }
 
     recipe "make-kobold-cresset" {

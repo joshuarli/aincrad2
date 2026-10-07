@@ -37,7 +37,7 @@ impl RemedyKind {
 /// is on the nerves, each scaled by how good this one is, and puts `condition` on at its
 /// grade. A poultice also does for one wound nobody has set what a healer would.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct RemedyDef { pub item: ItemKindId, pub kind: RemedyKind, pub potency: u16, pub heals: u16, pub eases: u16, pub condition: Option<ConditionId>, pub describe: String }
+pub struct RemedyDef { pub item: ItemKindId, pub kind: RemedyKind, pub potency: u16, pub heals: u16, pub eases: u16, pub condition: Option<ConditionId> }
 
 /// The numbers the shelf, the pack and the belt run on. All zero in a pack that has none
 /// of them, where nobody's load is bounded.

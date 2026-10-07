@@ -33,14 +33,12 @@ world {
     }
 
     key "Fuscus Empty Mask" {
-        describe "The empty faceplate carried against the colossus's left arm is released whole once that arm is broken and can no longer hold it."
         from how="boss-part" id="Fuscus The Vacant Colossus"
         harvest part="left-arm" state="broken"
         chance 1000
     }
 
     key "Centurion Crested Helm" {
-        describe "Breaking the centurion's head frees the crest channel from its dented helm; the fragments still carry the long bronze socket."
         from how="boss-part" id="The Buried Centurion"
         harvest part="head" state="broken"
         chance 1000
@@ -54,7 +52,6 @@ world {
     }
 
     key "Scorpion Amber Barb" {
-        describe "The amber-coloured barb keeps its mounting root when the scorpion's working abdomen is left untouched by crippling blows."
         from how="drop" id="Ash Scorpion"
         harvest part="abdomen" state="intact"
         chance 140
@@ -68,7 +65,6 @@ world {
     }
 
     key "Reaver Thumb Guard" {
-        describe "A small bronze guard encloses the reaver's weapon thumb, and comes free with the hand before repeated strikes flatten its rim."
         from how="drop" id="Dry-Hill Reaver"
         harvest part="right-hand" state="severed"
         chance 100
@@ -82,7 +78,6 @@ world {
     }
 
     key "Stonemason Cheek Bone" {
-        describe "The great cistern catfish has a flat cheek bone worn smooth by the old watercourse's dressed stone."
         from how="fish" id="Forum Cistern Mouth"
         chance 1000
     }
@@ -95,7 +90,6 @@ world {
     }
 
     key "Widow Spine Segment" {
-        describe "One pale vertebra from the hidden eel has a deep central bore that needs almost no further drilling."
         from how="fish" id="Ossuary Sump"
         chance 1000
     }
@@ -108,7 +102,6 @@ world {
     }
 
     key "Ossuary Linen Roll" {
-        describe "A tightly sealed roll holds linen that never touched the ossuary dust, its uncut width rare in the dry ruins."
         from how="chest" id="ossuary-dry-coffer"
         chance 1000
     }
@@ -121,7 +114,6 @@ world {
     }
 
     key "Catacomb Bronze Eye" {
-        describe "The pierced bronze eye from an old burial chest is thick on one side to take a sideways pull."
         from how="chest" id="catacomb-eye-chest"
         chance 1000
     }
@@ -134,7 +126,6 @@ world {
     }
 
     key "Karluin Mason's Square" {
-        describe "A little bronze square with its point worn smooth is payment for supplying the mason's repair crew, not a thing his shop stocks."
         from how="quest" id="food-for-the-stone-crew"
         chance 1000
     }
@@ -358,7 +349,6 @@ world {
     tool "Cistern Drop Rod" {
         kind "rod"
         grade-shift 0
-        describe "Its short straight tip lowers a baited line through a narrow shaft without scraping the stone mouth."
     }
 
     recipe "make-cistern-drop-rod" {
@@ -386,7 +376,6 @@ world {
         grade-shift 1
         opens "The Stonemason"
         opens "The Widow"
-        describe "Clean ossuary linen is wound wet around a narrow wooden joint and dried under tension, making a rod that still passes the cistern mouth."
     }
 
     recipe "make-widow-bore-rod" {
@@ -413,7 +402,6 @@ world {
     furnishing "Karluin Shade Curtain" {
         kind "curtains"
         comfort 1
-        describe "A pale outer layer faces the street while a darker inner one cuts the glare reflected from dusty paving."
     }
 
     recipe "make-karluin-shade-curtain" {
@@ -439,7 +427,6 @@ world {
     furnishing "Shiyaya Bread Table" {
         kind "table"
         comfort 1
-        describe "A removable smooth board covers the joints whenever thin dough is rolled across the table."
     }
 
     recipe "make-shiyaya-bread-table" {
@@ -465,7 +452,6 @@ world {
     furnishing "Catacomb Bronze Lamp" {
         kind "lamp"
         comfort 1
-        describe "A wide bronze foot keeps the small oil lamp steady on shelves cut unevenly into old stone."
     }
 
     recipe "make-catacomb-bronze-lamp" {

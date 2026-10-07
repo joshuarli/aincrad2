@@ -13,7 +13,6 @@ world {
         group "red-meat"
         from how="drop" id="Trembling Ox"
         raw-risk "food-poisoned"
-        describe "A long shin joint yields little quick meat but thickens a milk pot after an hour over gentle heat."
     }
 
     item "Mesa Goat Flank" {
@@ -27,7 +26,6 @@ world {
         group "red-meat"
         from how="drop" id="Mesa Goat"
         raw-risk "food-poisoned"
-        describe "Thin goat flank takes a crosswise score without falling apart, leaving room for herbs in the cuts."
     }
 
     item "Redstone Belly Strip" {
@@ -41,7 +39,6 @@ world {
         group "red-meat"
         from how="drop" id="Redstone Burrower"
         raw-risk "food-poisoned"
-        describe "The burrower's belly is streaked with yellow fat and arrives dusted red along one edge."
     }
 
     item "Highland Leek" {
@@ -54,7 +51,6 @@ world {
     ingredient "Highland Leek" {
         group "greens"
         from how="forage" id="South Pasture"
-        describe "Purple sheaths protect the small leeks where cattle have cropped the surrounding grass."
     }
 
     item "Rock Cress" {
@@ -67,7 +63,6 @@ world {
     ingredient "Rock Cress" {
         group "greens"
         from how="forage" id="Redstone Gully"
-        describe "Peppery leaves cling to the shaded sides of redstone cracks, beyond the reach of grazing mouths."
     }
 
     item "Mesa Juniper Berry" {
@@ -80,7 +75,6 @@ world {
     ingredient "Mesa Juniper Berry" {
         group "spice"
         from how="forage" id="Windcut Shelf"
-        describe "Blue berries gather on the windward side of low juniper, with a resin scent that survives drying."
     }
 
     item "Puffball Buttons" {
@@ -94,7 +88,6 @@ world {
         group "mushroom"
         from how="forage" id="North Table"
         raw-risk "food-poisoned"
-        describe "Only the little closed buttons are gathered; the cook splits each one before it reaches the pan."
     }
 
     item "Wild Rye Heads" {
@@ -107,7 +100,6 @@ world {
     ingredient "Wild Rye Heads" {
         group "grain"
         from how="forage" id="South Pasture"
-        describe "The rye stands just above the pasture grass and sheds its grain if carried too roughly."
     }
 
     item "White Clover Tips" {
@@ -120,7 +112,6 @@ world {
     ingredient "White Clover Tips" {
         group "greens"
         from how="forage" id="North Table"
-        describe "Cattle leave the shortest clover untouched around flat stones, giving gatherers a clean handful at a time."
     }
 
     item "Curd Bait" {
@@ -133,7 +124,6 @@ world {
     ingredient "Curd Bait" {
         group "bait"
         from how="shop" id="urbus-general"
-        describe "Dry curd is pressed around a hook without crumbling, or salted and browned for a herder's snack."
     }
 
     item "Wind Grub" {
@@ -147,7 +137,6 @@ world {
         group "bait"
         from how="drop" id="Windwasp"
         raw-risk "food-poisoned"
-        describe "The wasp carries these small larvae in a papery nest pocket; a hot pan makes their skins crisp."
     }
 
     item "Tremble Cream" {
@@ -160,7 +149,6 @@ world {
     ingredient "Tremble Cream" {
         group "dairy"
         from how="quest" id="a-bowl-that-holds"
-        describe "This thick dairy cream holds a low mound without turning stiff, which is why the Urbus baker keeps it off the ordinary counter."
     }
 
     item "Herder's Milk Stew" {
@@ -173,7 +161,6 @@ world {
     dish "Herder's Milk Stew" {
         savour "dairy"
         price 54
-        describe "Ox shin bubbles so slowly in milk that the surface wrinkles instead of foaming; the leeks go in whole."
     }
 
     recipe "herder-s-milk-stew" {
@@ -200,7 +187,6 @@ world {
     dish "Cress-Rubbed Goat" {
         savour "red-meat"
         price 48
-        describe "Rock cress is rubbed into the scored flank before a flat stone gives the meat its browned underside."
     }
 
     recipe "cress-rubbed-goat" {
@@ -227,7 +213,6 @@ world {
     dish "Red Belly and Rye" {
         savour "red-meat"
         price 141
-        describe "Redstone belly cooks above the rye so that each drop of yellow fat falls into the grain."
     }
 
     recipe "red-belly-and-rye" {
@@ -254,7 +239,6 @@ world {
     dish "Tarn Fish Griddle" {
         savour "fish"
         price 45
-        describe "Rudd and pasture carp are dusted lightly enough that their skins show through the griddle crust."
     }
 
     recipe "tarn-fish-griddle" {
@@ -282,7 +266,6 @@ world {
     dish "Gully Fish Dumplings" {
         savour "fish"
         price 51
-        describe "Dace and chub fill broad dumplings whose folded edges are left standing above the broth."
     }
 
     recipe "gully-fish-dumplings" {
@@ -310,7 +293,6 @@ world {
     dish "Tarn and Spring Chowder" {
         savour "fish"
         price 168
-        describe "Three fish share the pot, but the blue trout is added last and remains visible in pale flakes."
     }
 
     recipe "tarn-and-spring-chowder" {
@@ -339,7 +321,6 @@ world {
     dish "Hookjaw and Slate Roast" {
         savour "fish"
         price 280
-        describe "Juniper smoke catches beneath a loose lid while the lake trout and burbot roast in separate halves of the pan."
     }
 
     recipe "hookjaw-and-slate-roast" {
@@ -367,7 +348,6 @@ world {
     dish "The Herdsmen's Long Table" {
         savour "fish"
         price 320
-        describe "Broadback arrives in thick steaks, Copper Bell in a shallow cream dish, and a ridge of rye divides the twelve portions."
     }
 
     recipe "the-herdsmen-s-long-table" {
@@ -395,7 +375,6 @@ world {
     dish "Clover and Puffball Broth" {
         savour "greens"
         price 11
-        describe "Strained minnow stock carries whole puffball halves and the little clover leaves picked out of their stalks."
     }
 
     recipe "clover-and-puffball-broth" {
@@ -423,7 +402,6 @@ world {
     dish "Tremble Shortcake" {
         savour "sweet"
         price 192
-        describe "A soft Urbus cake carries such a deep cap of cream that the top quivers when the plate is put down."
     }
 
     recipe "tremble-shortcake" {
@@ -452,7 +430,6 @@ world {
         savour "grain"
         price 58
         home-food "gyudon"
-        describe "Shaved ox shin and onions are reduced until sweet, then spread thinly over rice to make the small meat ration last."
     }
 
     recipe "mesa-beef-bowl" {
@@ -480,7 +457,6 @@ world {
     dish "Salted Curd and Grubs" {
         savour "dairy"
         price 13
-        describe "Curd cubes brown first; the grubs enter only for the final crisping with a crushed juniper berry."
     }
 
     recipe "salted-curd-and-grubs" {
@@ -508,7 +484,6 @@ world {
     dish "Taran Leek Pie" {
         savour "greens"
         price 50
-        describe "Leeks are laid lengthwise beneath an egg filling, so every cut slice shows their purple ends."
     }
 
     recipe "taran-leek-pie" {
@@ -536,7 +511,6 @@ world {
     dish "Windcut Rye Cakes" {
         savour "grain"
         price 10
-        describe "Coarse rye batter is patted into small cakes that can be held in one hand on the exposed shelf."
     }
 
     recipe "windcut-rye-cakes" {
@@ -564,7 +538,6 @@ world {
     drink "Urbus Cream Tea" {
         kind "stimulant"
         strength 0
-        describe "The cream sits on the tea until a drinker breaks it with the edge of a spoon."
     }
 
     recipe "urbus-cream-tea" {
@@ -589,7 +562,6 @@ world {
     drink "Taran Clover Milk" {
         kind "soft"
         strength 0
-        describe "Clover tips steep in hot milk and are strained through the dairy's finest cloth."
     }
 
     recipe "taran-clover-milk" {
@@ -615,7 +587,6 @@ world {
     drink "Juniper Small Beer" {
         kind "ale"
         strength 100
-        describe "A short fermentation leaves enough grain sweetness to soften the juniper on a dry afternoon."
     }
 
     recipe "juniper-small-beer" {
@@ -643,7 +614,6 @@ world {
     drink "Pasture Mead" {
         kind "mead"
         strength 450
-        describe "Clover is tied above the fermenting honey rather than left in the liquid, keeping leaf bitterness out."
     }
 
     recipe "pasture-mead" {
@@ -672,7 +642,6 @@ world {
     remedy "Cress Draught" {
         kind "quick-draught"
         heals 225
-        describe "The peppery first sip gives way to the older herbs steeped beneath the cress."
     }
 
     recipe "cress-draught" {
@@ -697,7 +666,6 @@ world {
     remedy "Strong Cress Draught" {
         kind "quick-draught"
         heals 450
-        describe "This thicker reduction leaves a green line on the cup that water alone will not rinse away."
     }
 
     recipe "strong-cress-draught" {
@@ -723,7 +691,6 @@ world {
     drink "Rye Water" {
         kind "soft"
         strength 0
-        describe "The cooled rye infusion is carried to the pastures in covered jugs with lemon rind tied beneath the lid."
     }
 
     recipe "rye-water" {

@@ -33,14 +33,12 @@ world {
     }
 
     key "Wythege Fin Spine" {
-        describe "The long supporting spine is laid bare when Wythege's tail is broken, which demands a reach past the dangerous sweep."
         from how="boss-part" id="Wythege The Hippocampus"
         harvest part="tail" state="broken"
         chance 1000
     }
 
     key "Shellback Keel" {
-        describe "The central keel comes loose when the Shellback's shell breaks, exposing the beast beneath its stone covering."
         from how="boss-part" id="Great Shellback"
         harvest part="shell" state="broken"
         chance 1000
@@ -54,7 +52,6 @@ world {
     }
 
     key "Lake Serpent Throat Plate" {
-        describe "A smooth plate under the jaw comes whole only if the serpent keeps its bending, striking neck until it falls."
         from how="drop" id="Lake Serpent"
         harvest part="neck" state="intact"
         chance 80
@@ -68,7 +65,6 @@ world {
     }
 
     key "Captain's Net Ring" {
-        describe "A small closed ring is trapped under the captain's left-hand grip; removing that hand preserves the ring's thin lashing groove."
         from how="drop" id="Fishman Captain"
         harvest part="left-hand" state="severed"
         chance 120
@@ -82,7 +78,6 @@ world {
     }
 
     key "Caldera Grandfather Tooth" {
-        describe "A blunt tooth from Caldera Grandfather has a deep socket root broader than the exposed chewing face."
         from how="fish" id="Caldera Mooring Water"
         chance 1000
     }
@@ -95,7 +90,6 @@ world {
     }
 
     key "Chapel Bride Scale" {
-        describe "The pale fish's largest scale retains a pink edge that ordinary bleaching never quite removes."
         from how="fish" id="Chapel Step Pool"
         chance 1000
     }
@@ -108,7 +102,6 @@ world {
     }
 
     key "Chapel Bronze Staple" {
-        describe "One uncorroded bronze staple held the lining of the chapel's submerged strongbox above its wet bottom."
         from how="chest" id="chapel-lining-chest"
         chance 1000
     }
@@ -121,7 +114,6 @@ world {
     }
 
     key "Floodgate Hinge Leaf" {
-        describe "A narrow hinge leaf from the gatekeepers' cache has offset screw seats suited to work that must fold close."
         from how="chest" id="floodgate-hinge-coffer"
         chance 1000
     }
@@ -134,7 +126,6 @@ world {
     }
 
     key "Usco Boatwright's Peg" {
-        describe "A boatwright shapes this peg from the straightest part of a salvaged root, then stores it dry until an apprentice earns it."
         from how="quest" id="the-peg-kept-dry"
         chance 1000
     }
@@ -358,7 +349,6 @@ world {
     tool "Reed Bend Rod" {
         kind "rod"
         grade-shift 0
-        describe "A short butt keeps the rod from striking the opposite gondola seat, at the cost of leverage against the lake legends."
     }
 
     recipe "make-reed-bend-rod" {
@@ -386,7 +376,6 @@ world {
         grade-shift 1
         opens "Caldera Grandfather"
         opens "Chapel Bride"
-        describe "The salvaged bronze staple closes the heel of a scarf joint; its two legs spread the pull along the rod rather than across a brittle drilled hole."
     }
 
     recipe "make-chapel-scale-rod" {
@@ -413,7 +402,6 @@ world {
     furnishing "Rovia Boat Chest" {
         kind "chest"
         comfort 1
-        describe "The low rounded lid sheds splashes and fits beneath a dockside bed without catching its ropes."
     }
 
     recipe "make-rovia-boat-chest" {
@@ -439,7 +427,6 @@ world {
     furnishing "Usco Reed Mat" {
         kind "rug"
         comfort 1
-        describe "Reed strips are woven loosely enough to shake canal grit from between them each morning."
     }
 
     recipe "make-usco-reed-mat" {
@@ -465,7 +452,6 @@ world {
     furnishing "Pearwood Bath Tub" {
         kind "tub"
         comfort 2
-        describe "A narrow end leaves room to sit beside the tub in the little bath rooms built over the canal."
     }
 
     recipe "make-pearwood-bath-tub" {

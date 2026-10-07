@@ -14,7 +14,6 @@ world {
         kind "nerve-draught"
         eases 15
         condition "steadied"
-        describe "Grave marjoram lends its smell to Shock Salts, a brief dose for hands left shaken in the ruins. Neither lost vitality nor poison is treated."
     }
 
     item "Stoneguard Tonic" {
@@ -26,7 +25,6 @@ world {
 
     remedy "Stoneguard Tonic" {
         kind "tonic"
-        describe "The grave-marjoram cup called Stoneguard Tonic gives hasted for 600 ticks along Karluin's broken approaches. A sword wound receives no healing from it."
     }
 
     item "Catacomb Slow Draught" {
@@ -39,7 +37,6 @@ world {
     remedy "Catacomb Slow Draught" {
         kind "slow-draught"
         heals 530
-        describe "Wash dates are simmered for Catacomb Slow Draught, returning 530 vitality across 1800 ticks on the climb. Venom and bleeding need a different remedy."
     }
 
     item "Karluin Caper Antidote" {
@@ -51,7 +48,6 @@ world {
 
     remedy "Karluin Caper Antidote" {
         kind "antidote"
-        describe "The grave-marjoram dose in Karluin Caper Antidote clears poisoning and holds off another dose for 720 ticks. It offers no help with setting bone."
     }
 
     item "Karluin Ash Smoke Pot" {
@@ -63,7 +59,6 @@ world {
 
     remedy "Karluin Ash Smoke Pot" {
         kind "smoke-pot"
-        describe "A lidded clay pot of grave marjoram throws smoke across a narrow door, giving a party room to change places."
     }
 
     item "Karluin Fig Fire Flask" {
@@ -75,7 +70,6 @@ world {
 
     remedy "Karluin Fig Fire Flask" {
         kind "fire-flask"
-        describe "A small oil flask with a clay stopper breaks against a stone page or dry bone pile and burns for a brief interval."
     }
 
 }

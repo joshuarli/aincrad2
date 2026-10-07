@@ -13,7 +13,6 @@ world {
         group "red-meat"
         from how="drop" id="Black Hound"
         raw-risk "food-poisoned"
-        describe "A lean dark shoulder is cut into small pieces and cooked until its coarse fibres loosen."
     }
 
     item "Basalt Ram Neck" {
@@ -27,7 +26,6 @@ world {
         group "red-meat"
         from how="drop" id="Basalt Ram"
         raw-risk "food-poisoned"
-        describe "A heavy neck joint carries enough connective tissue to set a cold bowl of broth overnight."
     }
 
     item "Ridge Vulture Breast" {
@@ -41,7 +39,6 @@ world {
         group "fowl"
         from how="drop" id="Ridge Vulture"
         raw-risk "food-poisoned"
-        describe "The breast is dark and firm, better under a close lid with berries than exposed to the dry wind."
     }
 
     item "Moor Oats" {
@@ -54,7 +51,6 @@ world {
     ingredient "Moor Oats" {
         group "grain"
         from how="forage" id="Black Moor"
-        describe "Short oat heads bend close to the wet ground, keeping their grain below the worst of the wind."
     }
 
     item "Highland Bilberry" {
@@ -67,7 +63,6 @@ world {
     ingredient "Highland Bilberry" {
         group "fruit"
         from how="forage" id="Hound Fields"
-        describe "Blue-black berries stain fingertips even through the thin frost that often coats the leaves."
     }
 
     item "Bog Myrtle Tips" {
@@ -80,7 +75,6 @@ world {
     ingredient "Bog Myrtle Tips" {
         group "greens"
         from how="forage" id="Black Moor"
-        describe "The aromatic young tips grow at the dry edge of the bog and are used sparingly because their bitterness lasts."
     }
 
     item "Ridge Kale" {
@@ -93,7 +87,6 @@ world {
     ingredient "Ridge Kale" {
         group "greens"
         from how="forage" id="Basalt Steps"
-        describe "Thick crumpled leaves survive in the lee of basalt blocks, sweetened by the cold."
     }
 
     item "Yellow Cloudberry" {
@@ -106,7 +99,6 @@ world {
     ingredient "Yellow Cloudberry" {
         group "fruit"
         from how="forage" id="Queen's Way"
-        describe "Amber berries gather low beside the hidden road's old drainage stones, easily overlooked among yellowing leaves."
     }
 
     item "Black Heather Tips" {
@@ -119,7 +111,6 @@ world {
     ingredient "Black Heather Tips" {
         group "greens"
         from how="forage" id="Wyvern Crags"
-        describe "The tender ends of dark heather are gathered from sheltered cracks rather than the woody windward stems."
     }
 
     item "Oat Bait Paste" {
@@ -132,7 +123,6 @@ world {
     ingredient "Oat Bait Paste" {
         group "bait"
         from how="shop" id="karn-general"
-        describe "A dense oat paste can be kept in a covered pocket without crumbling before the cold bank is reached."
     }
 
     item "Ram Fat Bait" {
@@ -146,7 +136,6 @@ world {
         group "bait"
         from how="drop" id="Basalt Ram"
         raw-risk "food-poisoned"
-        describe "Clean neck fat is cut into white cubes that soften slowly in cold water and render quickly over the hearth."
     }
 
     item "Veld Stoneground Oatmeal" {
@@ -159,7 +148,6 @@ world {
     ingredient "Veld Stoneground Oatmeal" {
         group "grain"
         from how="quest" id="the-second-grinding"
-        describe "The mill household grinds selected moor oats twice, producing a meal smooth enough for its best winter cakes."
     }
 
     item "Hound Shoulder Oat Pot" {
@@ -172,7 +160,6 @@ world {
     dish "Hound Shoulder Oat Pot" {
         savour "red-meat"
         price 1503
-        describe "Oats catch the shoulder's dark juices and thicken the pot enough to remain warm through a slow supper."
     }
 
     recipe "hound-shoulder-oat-pot" {
@@ -199,7 +186,6 @@ world {
     dish "Ram Neck and Kale" {
         savour "red-meat"
         price 1589
-        describe "The kale cooks beneath the neck joint, softening in broth that grows thicker as the meat loosens."
     }
 
     recipe "ram-neck-and-kale" {
@@ -226,7 +212,6 @@ world {
     dish "Bilberry Vulture Breast" {
         savour "red-meat"
         price 4510
-        describe "Bilberries burst under the closed lid and stain the firm breast slices nearly black at their edges."
     }
 
     recipe "bilberry-vulture-breast" {
@@ -253,7 +238,6 @@ world {
     dish "Moor Fish Oat Crust" {
         savour "fish"
         price 1546
-        describe "Roach and whitefish are pressed into a coarse oat crust that leaves their undersides free to brown."
     }
 
     recipe "moor-fish-oat-crust" {
@@ -281,7 +265,6 @@ world {
     dish "Step Fish with Melted Butter" {
         savour "fish"
         price 1417
-        describe "Dace and perch cook in a shallow butter pan beside kale already softened in the camp pot."
     }
 
     recipe "step-fish-with-melted-butter" {
@@ -309,7 +292,6 @@ world {
     dish "Three Highland Waters Chowder" {
         savour "fish"
         price 6013
-        describe "Brown trout, black char and road grayling enter a milk chowder carrying only a trace of bog myrtle."
     }
 
     recipe "three-highland-waters-chowder" {
@@ -338,7 +320,6 @@ world {
     dish "Burbot and Crown Trout Pie" {
         savour "fish"
         price 8590
-        describe "A thick pastry lid covers burbot and silver trout separated by folded kale leaves rather than mixed into one filling."
     }
 
     recipe "burbot-and-crown-trout-pie" {
@@ -367,7 +348,6 @@ world {
     dish "The Long Night Fish Table" {
         savour "fish"
         price 8590
-        describe "Black Bell fills a cream pot while Ash Fin is carved on an oat-covered board, with cloudberries passed separately among twelve diners."
     }
 
     recipe "the-long-night-fish-table" {
@@ -396,7 +376,6 @@ world {
     dish "Kale and Heather Broth" {
         savour "greens"
         price 301
-        describe "Strained fish stock takes thick kale and only the tenderest heather tips, leaving no woody stems in the bowl."
     }
 
     recipe "kale-and-heather-broth" {
@@ -424,7 +403,6 @@ world {
     dish "Cloudberry Oat Shortbread" {
         savour "sweet"
         price 1675
-        describe "Amber berries are pressed into a broad oat shortbread whose edges stay crumbly around the soft fruit."
     }
 
     recipe "cloudberry-oat-shortbread" {
@@ -453,7 +431,6 @@ world {
         savour "grain"
         price 4810
         home-food "zosui"
-        describe "Ram broth replaces the remembered stock in a soft rice porridge finished with egg and finely cut winter kale."
     }
 
     recipe "veld-winter-rice-porridge" {
@@ -481,7 +458,6 @@ world {
     dish "Oat and Ram Fat Cakes" {
         savour "grain"
         price 344
-        describe "Rendered clean fat crisps the oat cakes, while a little chopped myrtle keeps their richness from becoming cloying."
     }
 
     recipe "oat-and-ram-fat-cakes" {
@@ -509,7 +485,6 @@ world {
     dish "Karn Hearth Oat Supper" {
         savour "grain"
         price 1761
-        describe "Twice-ground oatmeal makes a smooth hearth pot with a modest handful of hound shoulder and chopped kale."
     }
 
     recipe "karn-hearth-oat-supper" {
@@ -536,7 +511,6 @@ world {
     dish "Veld Bilberry Milk Pudding" {
         savour "dairy"
         price 1589
-        describe "Bilberry juice runs into a milk pudding thickened with fine oatmeal, leaving purple streaks rather than a uniform colour."
     }
 
     recipe "veld-bilberry-milk-pudding" {
@@ -564,7 +538,6 @@ world {
     drink "Karn Dark Oat Ale" {
         kind "ale"
         strength 250
-        describe "The hearth tavern roasts part of the oats until dark, giving its ale a dry smell of browned grain."
     }
 
     recipe "karn-dark-oat-ale" {
@@ -593,7 +566,6 @@ world {
     drink "Veld Bilberry Milk" {
         kind "soft"
         strength 0
-        describe "Warm milk is poured around a spoonful of cooked bilberry rather than boiled with the acidic fruit."
     }
 
     recipe "veld-bilberry-milk" {
@@ -619,7 +591,6 @@ world {
     drink "Cloudberry Mead" {
         kind "mead"
         strength 450
-        describe "The honey ferment takes its amber colour from cloudberries crushed and strained before the cask is closed."
     }
 
     recipe "cloudberry-mead" {
@@ -648,7 +619,6 @@ world {
     drink "Black Moor Strong Tea" {
         kind "stimulant"
         strength 0
-        describe "A trace of bog myrtle scents a strong tea that is poured before the leaves can turn harsh."
     }
 
     recipe "black-moor-strong-tea" {
@@ -673,7 +643,6 @@ world {
     remedy "Heather Leaf Draught" {
         kind "quick-draught"
         heals 3844
-        describe "Only the soft heather ends enter the draught; woody stems are sorted out on a white cloth first."
     }
 
     recipe "heather-leaf-draught" {
@@ -698,7 +667,6 @@ world {
     remedy "Strong Heather Leaf Draught" {
         kind "quick-draught"
         heals 7688
-        describe "The concentrated herb cup is served warm because its bitterness is sharper after a cold walk."
     }
 
     recipe "strong-heather-leaf-draught" {
@@ -724,7 +692,6 @@ world {
     drink "Cloudberry Warm Water" {
         kind "soft"
         strength 0
-        describe "A little cloudberry pulp is stirred into hot honey water for those who want neither alcohol nor another cup of tea."
     }
 
     recipe "cloudberry-warm-water" {

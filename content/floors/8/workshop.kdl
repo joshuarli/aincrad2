@@ -33,14 +33,12 @@ world {
     }
 
     key "Orun Crown Tooth" {
-        describe "The long tooth mounted on Orun's left arm brace comes free once that arm is broken, root and all."
         from how="boss-part" id="Orun The Canopy King"
         harvest part="left-arm" state="broken"
         chance 1000
     }
 
     key "Matron Silk Bundle" {
-        describe "Breaking the matron's spinnerets releases a wound bundle of silk and stops her from laying fresh thread across the platforms."
         from how="boss-part" id="Silk Matron"
         harvest part="spinnerets" state="broken"
         chance 1000
@@ -54,7 +52,6 @@ world {
     }
 
     key "Ironarm Joint Crown" {
-        describe "A broad hard joint crown stays with the severed striking arm; taking it requires closing with the ape's stronger side."
         from how="drop" id="Ironarm Ape"
         harvest part="right-arm" state="severed"
         chance 80
@@ -68,7 +65,6 @@ world {
     }
 
     key "Tree Serpent Tail Sheath" {
-        describe "A long sleeve of joined scales can be stripped from the cut tail, but not from a tail crushed against a branch."
         from how="drop" id="Green Tree Serpent"
         harvest part="tail" state="severed"
         chance 130
@@ -82,7 +78,6 @@ world {
     }
 
     key "Bowlback Cheek Shield" {
-        describe "The great nut-eating fish has a rounded cheek shield whose inner curve fits a palm without cutting."
         from how="fish" id="Floodroot Nut Reach"
         chance 1000
     }
@@ -95,7 +90,6 @@ world {
     }
 
     key "Fallen Bough Fin Strut" {
-        describe "A long, flat strut supports the hidden fish's heavy rear fin and flexes most strongly near its broad root."
         from how="fish" id="Hollow Trunk Backwater"
         chance 1000
     }
@@ -108,7 +102,6 @@ world {
     }
 
     key "High Nest Dry Silk" {
-        describe "A folded silk sheet survives in a covered nest chest well above the damp that spoils ordinary stored cloth."
         from how="chest" id="high-nest-silk-chest"
         chance 1000
     }
@@ -121,7 +114,6 @@ world {
     }
 
     key "Trunk Keeper's Bronze Loop" {
-        describe "An old bronze loop from the hollow-trunk store has a wide bearing surface polished by a rope that is no longer there."
         from how="chest" id="trunk-keeper-s-store"
         chance 1000
     }
@@ -134,7 +126,6 @@ world {
     }
 
     key "Sluve Bridge Wedge" {
-        describe "A bridge carpenter gives this resin-hardened wedge after a repair, its matched faces still bearing the marks of his fitting knife."
         from how="quest" id="the-wedge-after-supper"
         chance 1000
     }
@@ -358,7 +349,6 @@ world {
     tool "Floodroot Short Rod" {
         kind "rod"
         grade-shift 0
-        describe "A short rod clears the roots behind a crouching angler, though its plain backbone cannot stop either great fish."
     }
 
     recipe "make-floodroot-short-rod" {
@@ -386,7 +376,6 @@ world {
         grade-shift 2
         opens "Bowlback"
         opens "The Fallen Bough"
-        describe "A dry silk sheet from High Nest wraps the joint in alternating directions, taking the sideways pull when a large fish turns between flooded roots."
     }
 
     recipe "make-fallen-bough-rod" {
@@ -413,7 +402,6 @@ world {
     furnishing "Frieven Hanging Shelf" {
         kind "shelf"
         comfort 1
-        describe "Four short hangers keep the shelf level when the living wall behind it is not."
     }
 
     recipe "make-frieven-hanging-shelf" {
@@ -439,7 +427,6 @@ world {
     furnishing "Sluve Dry Silk Bedding" {
         kind "bedding"
         comfort 2
-        describe "A silk inner cover dries quickly enough to be folded before the next warm shower reaches the bridges."
     }
 
     recipe "make-sluve-dry-silk-bedding" {
@@ -465,7 +452,6 @@ world {
     furnishing "Canopy Lash Table" {
         kind "table"
         comfort 1
-        describe "Replaceable lashings hold the table firmly while allowing its feet to sit on slightly moving bridge-house boards."
     }
 
     recipe "make-canopy-lash-table" {

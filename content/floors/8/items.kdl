@@ -62,7 +62,6 @@ world {
     remedy "Canopy Draught" {
         kind "quick-draught"
         heals 370
-        describe "Routine healing for this floor's hunting routes."
     }
 
     // Quest proof tied to the floor's guarded routes.

@@ -701,8 +701,8 @@ pub(crate) mod tests {
             c.items.push(ItemKindDef {id,name:name.into(),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:90,sell_price:20,weapon_type:None});
         }
         c.items[1].heal=0;
-        for (item,kind) in [(MEDKIT,RemedyKind::Medkit),(BANDAGE,RemedyKind::Bandage),(POULTICE,RemedyKind::Poultice)] {c.remedies.push(RemedyDef {item,kind,potency:1000,heals:0,eases:0,condition:None,describe:String::new()});}
-        c.ingredients.push(IngredientDef {item:THYME,group:FoodGroup::Greens,from:Origin::Forage(FIELD),raw_risk:None,describe:String::new()});
+        for (item,kind) in [(MEDKIT,RemedyKind::Medkit),(BANDAGE,RemedyKind::Bandage),(POULTICE,RemedyKind::Poultice)] {c.remedies.push(RemedyDef {item,kind,potency:1000,heals:0,eases:0,condition:None});}
+        c.ingredients.push(IngredientDef {item:THYME,group:FoodGroup::Greens,from:Origin::Forage(FIELD),raw_risk:None});
         let mut condition=|name:&str,slot:ConditionSlot,lasts_minutes:u16,then:Option<ConditionId>|{let id=ConditionId(u16::try_from(c.conditions.len()).unwrap());c.conditions.push(ConditionDef {id,name:name.into(),title:name.into(),slot:Some(slot),describe:String::new(),lasts_minutes,graded:false,modifiers:Vec::new(),in_a_fight:None,then});id};
         let bleeding=condition("bleeding-out",ConditionSlot::Bleeding,180,None);
         let septic=condition("septic",ConditionSlot::Infection,2160,None);

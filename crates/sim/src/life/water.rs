@@ -313,10 +313,10 @@ mod tests {
         let mut item=|name:&str,of:ItemKind,rarity:ItemRarity,sell:u16|{let id=ItemKindId(u16::try_from(content.items.len()).unwrap());content.items.push(ItemKindDef {id,name:name.into(),kind:of,rarity,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:sell*2,sell_price:sell,weapon_type:None});id};
         let (minnow,trout,char,koi,king)=(item("minnow",ItemKind::Ingredient,ItemRarity::Poor,2),item("trout",ItemKind::Ingredient,ItemRarity::Uncommon,20),item("char",ItemKind::Ingredient,ItemRarity::Uncommon,30),item("koi",ItemKind::Ingredient,ItemRarity::Rare,100),item("king",ItemKind::Ingredient,ItemRarity::Epic,2000));
         let (worm,rod,scale)=(item("worm",ItemKind::Ingredient,ItemRarity::Common,1),item("rod",ItemKind::Tool,ItemRarity::Uncommon,40),item("scale",ItemKind::Key,ItemRarity::Epic,0));
-        for (fish,named) in [(minnow,false),(trout,false),(char,false),(koi,false),(king,true)] {content.fish.push(FishDef {item:fish,named,strength:named.then_some(600),lore:None,describe:String::new()});}
-        content.ingredients.push(IngredientDef {item:worm,group:FoodGroup::Bait,from:Origin::Shop(None),raw_risk:None,describe:String::new()});
-        content.tools.push(ToolDef {fuel:None,burn_minutes:0,item:rod,kind:ToolKind::Rod,grade_shift:1,opens:vec![char],describe:String::new()});
-        content.keys.push(KeyDef {item:scale,describe:String::new(),from:Origin::Fish(BANK),harvest:None,chance:Permille::ONE});
+        for (fish,named) in [(minnow,false),(trout,false),(char,false),(koi,false),(king,true)] {content.fish.push(FishDef {item:fish,named,strength:named.then_some(600),lore:None});}
+        content.ingredients.push(IngredientDef {item:worm,group:FoodGroup::Bait,from:Origin::Shop(None),raw_risk:None});
+        content.tools.push(ToolDef {fuel:None,burn_minutes:0,item:rod,kind:ToolKind::Rod,grade_shift:1,opens:vec![char]});
+        content.keys.push(KeyDef {item:scale,from:Origin::Fish(BANK),harvest:None,chance:Permille::ONE});
         let line=|fish,weight,min_proficiency|CatchDef {fish,weight,min_proficiency,hours:None,weather:None,bait:None};
         content.waters.push(WaterDef {id:BANK,name:"Bank".into(),location:FIELD,hidden:false,describe:String::new(),stock_per_day:10_000,named_fish:Some(king),
             catches:vec![line(minnow,600,0),CatchDef {hours:Some((17,20)),..line(trout,200,100)},line(char,100,100),CatchDef {bait:Some(worm),..line(king,100,500)}]});

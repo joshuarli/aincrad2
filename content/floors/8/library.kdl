@@ -12,7 +12,6 @@ item "The Bridge House Bench" {
 
 book "The Bridge House Bench" {
     craft "smithing"
-    describe "Joinery notes allow for uneven living walls without treating every crooked surface as a fault to cut away."
     teaches "make-frieven-fleuret"
     teaches "make-branch-sabre"
     teaches "make-resin-mace"
@@ -34,7 +33,6 @@ item "Nuts over Water" {
 
 book "Nuts over Water" {
     craft "cooking"
-    describe "The cook records which falling fruit becomes fish feed and which is worth catching before it reaches the flood."
     teaches "ape-shoulder-and-walnuts"
     teaches "hornbill-on-breadfruit"
     teaches "root-turtle-fern-pot"
@@ -63,7 +61,6 @@ item "Casks above the Roots" {
 
 book "Casks above the Roots" {
     craft "mixing"
-    describe "Every storage sketch puts the cask above the highest remembered flood mark and away from resin bundles."
     teaches "frieven-breadfruit-ale"
     teaches "sluve-smoked-nut-milk"
     teaches "rose-apple-wine"
@@ -85,7 +82,6 @@ item "The Bridge Carpenter's Blade" {
 
 book "The Bridge Carpenter's Blade" {
     craft "smithing"
-    describe "The Crown Halberd pattern is measured against a bridge support, where a full-length line can be drawn."
     teaches "make-crown-halberd"
     min-proficiency 680
     from how="quest" id="a-straight-support"
@@ -100,7 +96,6 @@ item "Iron in a Narrow Crown" {
 
 book "Iron in a Narrow Crown" {
     craft "smithing"
-    describe "The weapon drawings keep their metal compact, using the forest's bone and binding materials where they carry strain well."
     teaches "make-ironarm-crown-mace"
     teaches "make-tail-sheath-spear"
     teaches "make-matron-bound-halberd"
@@ -118,7 +113,6 @@ item "Cloth Kept High" {
 
 book "Cloth Kept High" {
     craft "tailoring"
-    describe "A dry-storage chapter explains why an intact sheet from the high nest is worth more than many damp scraps."
     teaches "make-high-nest-silk-cap"
     teaches "make-trunk-loop-vest"
     teaches "make-canopy-cap"
@@ -140,7 +134,6 @@ item "Wedges and Long Fins" {
 
 book "Wedges and Long Fins" {
     craft "carpentry"
-    describe "Resin wedges belong at the staff heel; dry sheet silk belongs around the rod joint, with its weave crossed between layers."
     teaches "make-bridge-wedge-staff"
     teaches "make-fallen-bough-rod"
     teaches "make-ironarm-staff"
@@ -162,7 +155,6 @@ item "The Canopy King's Arm Brace" {
 
 book "The Canopy King's Arm Brace" {
     craft "smithing"
-    describe "After Orun falls, a single ironwork book is uncovered beneath the broken brace stand in Crown Heart."
     teaches "make-bowlback-crown-axe"
     teaches "make-high-nest-silk-greatsword"
     teaches "make-canopy-kings-axe"
@@ -179,7 +171,6 @@ item "Below the Bridge Shadows" {
 }
 
 book "Below the Bridge Shadows" {
-    describe "Fish are located by the roots beneath bridges, not by the easier paths a reader can see overhead."
     fact "Floodroot Nut Reach is a large water in Flooded Roots with two hundred catches at the start of a fresh day."
     fact "Bowlback takes rose fruit bait in rain between hours 6 and 9."
     fact "Long root eel takes resin beetle larva between hours 19 and 23."

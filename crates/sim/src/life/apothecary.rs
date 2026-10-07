@@ -454,7 +454,7 @@ pub(crate) mod tests {
         for (at,(kind,potency,heals,condition)) in shelf.into_iter().enumerate() {
             let item=ItemKindId(u16::try_from(at+1).unwrap());
             if at>0 {c.items.push(ItemKindDef {id:item,name:format!("remedy-{at}"),kind:ItemKind::Consumable,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:50,sell_price:12,weapon_type:None});c.vendors[0].stock.push(VendorStockDef {item,price:50});}
-            c.remedies.push(RemedyDef {item,kind,potency,heals,eases:0,condition,describe:String::new()});
+            c.remedies.push(RemedyDef {item,kind,potency,heals,eases:0,condition});
         }
         c.household.places=PlacesDef {stack:10,stock:20,parts:5,remedy:3};
         c.apothecary=ApothecaryDef {pack_places:6,pack_per_carry:1,belt_places:4,draught_sick:Some(ConditionId(0)),sick_share:300,sleep_habit:None,per_grade:150,kit_places:2,kit_units:1,units_per_danger:1,far_minutes:90,loot_room:2,spend_share:1000,

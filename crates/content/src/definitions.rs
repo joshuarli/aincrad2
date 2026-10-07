@@ -428,14 +428,14 @@ definition!(
 definition!(
     /// A thing asked for by name, with no substitute. `chance` is of getting one once its
     /// harvest condition is met.
-    KeyDef { item:ItemKindId, describe:String, from:Origin, harvest:Option<HarvestDef>, chance:Permille });
+    KeyDef { item:ItemKindId, from:Origin, harvest:Option<HarvestDef>, chance:Permille });
 definition!(
     /// `raw_risk` is the condition eating it uncooked may bring on.
-    IngredientDef { item:ItemKindId, group:FoodGroup, from:Origin, raw_risk:Option<ConditionId>, describe:String });
+    IngredientDef { item:ItemKindId, group:FoodGroup, from:Origin, raw_risk:Option<ConditionId> });
 definition!(
     /// A fish is an ingredient of the fish group that comes from the waters whose catch
     /// tables list it. A named one is the single legend of its water.
-    FishDef { item:ItemKindId, named:bool, strength:Option<u16>, lore:Option<String>, describe:String });
+    FishDef { item:ItemKindId, named:bool, strength:Option<u16>, lore:Option<String> });
 definition!(
     /// One line of a water's catch table. `weight` is its share of the table in permille,
     /// `hours` the hours of the day it bites between (the first may be the later, across
@@ -473,16 +473,16 @@ definition!(
 definition!(
     /// `price` is what a tavern that serves it charges; `home_food` the dish of home it is
     /// an attempt at. The recipe whose `makes` is this item is how it is cooked.
-    DishDef { item:ItemKindId, savour:FoodGroup, price:Option<u16>, home_food:Option<ComfortFoodId>, describe:String });
-definition!(DrinkDef { item:ItemKindId, kind:DrinkKind, strength:u16, heals:Option<u16>, describe:String });
+    DishDef { item:ItemKindId, savour:FoodGroup, price:Option<u16>, home_food:Option<ComfortFoodId> });
+definition!(DrinkDef { item:ItemKindId, kind:DrinkKind, strength:u16, heals:Option<u16> });
 definition!(
     /// `opens` are the fish nothing weaker than this can hold.
-    ToolDef { item:ItemKindId, fuel:Option<ItemKindId>, burn_minutes:u16, kind:ToolKind, grade_shift:u8, opens:Vec<ItemKindId>, describe:String });
-definition!(FurnishingDef { item:ItemKindId, kind:FurnishingKind, comfort:u8, describe:String });
+    ToolDef { item:ItemKindId, fuel:Option<ItemKindId>, burn_minutes:u16, kind:ToolKind, grade_shift:u8, opens:Vec<ItemKindId> });
+definition!(FurnishingDef { item:ItemKindId, kind:FurnishingKind, comfort:u8 });
 definition!(
     /// The only record of which recipes a book teaches: a recipe does not say its book.
     /// `craft` is absent on a book of facts, `copies` on one of which any number exist.
-    BookDef { item:ItemKindId, craft:Option<SkillId>, describe:String, teaches:Vec<RecipeId>, facts:Vec<String>, min_proficiency:u16, from:Origin, copies:Option<u8>, price:Option<u16> });
+    BookDef { item:ItemKindId, craft:Option<SkillId>, teaches:Vec<RecipeId>, facts:Vec<String>, min_proficiency:u16, from:Origin, copies:Option<u8>, price:Option<u16> });
 definition!(ChestDef { id:ChestId, name:String, location:LocationId, describe:String, searching_min:u16, book:Option<ItemKindId>, key:Option<ItemKindId>, gear:Option<ItemKindId>, col:u32 });
 definition!(DwellingDef { id:DwellingId, name:String, location:LocationId, rung:DwellingRung, rent_weekly:Option<u32>, price:Option<u32>, beds:u8, comfort:u8, features:Vec<DwellingFeature>, furnish_slots:u8, describe:String, drawback:String });
 definition!(VistaDef { id:VistaId, name:String, location:LocationId, describe:String, best_at:String });

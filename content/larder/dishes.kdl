@@ -13,7 +13,6 @@ item "Black Bread" {
 dish "Black Bread" {
     savour "grain"
     price 4
-    describe "A dense dark loaf with a crust that has to be sawn. Every inn sells it by the quarter, and most people in the castle ate little else in their first week."
 }
 
 recipe "black-bread" {
@@ -40,7 +39,6 @@ item "Barley Porridge" {
 dish "Barley Porridge" {
     savour "grain"
     price 3
-    describe "Barley boiled soft in milk and water with a pinch of salt. It is grey, hot, and costs less than anything else on the board."
 }
 
 recipe "porridge" {
@@ -66,7 +64,6 @@ item "Boiled Eggs" {
 dish "Boiled Eggs" {
     savour "dairy"
     price 5
-    describe "Four eggs boiled hard in the shell and carried in a pocket. They are eaten standing up on the road, dipped in a twist of salt."
 }
 
 recipe "boiled-eggs" {
@@ -91,7 +88,6 @@ item "Plain Stew" {
 dish "Plain Stew" {
     savour "red-meat"
     price 8
-    describe "Whatever meat there is, cut small and boiled with whatever green thing there is until both give up. Nobody asks what went in."
 }
 
 recipe "plain-stew" {
@@ -120,7 +116,6 @@ dish "Fish on a Stick" {
     savour "fish"
     price 6
     home-food "grilled fish"
-    describe "A small fish gutted, salted heavily and propped over the embers on a green stick. The skin blisters, the tail burns, and both get eaten."
 }
 
 recipe "fish-on-a-stick" {
@@ -146,7 +141,6 @@ item "Butter and Sugar Toast" {
 dish "Butter and Sugar Toast" {
     savour "sweet"
     price 7
-    describe "Yesterday's bread toasted on a fork, buttered to the edge and sugared while it is hot. Children ask for it by name."
 }
 
 recipe "sugar-toast" {
@@ -173,7 +167,6 @@ dish "Rice Balls" {
     savour "grain"
     price 6
     home-food "rice balls"
-    describe "Hot rice pressed into three-cornered handfuls with wet, salted palms. There is no seaweed to wrap them, so they travel in a cloth."
 }
 
 recipe "rice-balls" {
@@ -199,7 +192,6 @@ item "Tea over Rice" {
 dish "Tea over Rice" {
     savour "grain"
     home-food "ochazuke"
-    describe "A bowl of rice with hot green tea poured on until it floats, and salt where the pickle should be. People make it at midnight when they cannot sleep."
 }
 
 recipe "tea-over-rice" {
@@ -226,7 +218,6 @@ item "Sweet Bean Buns" {
 dish "Sweet Bean Buns" {
     savour "sweet"
     home-food "sweet bean buns"
-    describe "Soft round buns with a spoonful of red bean paste sealed inside. The paste takes an hour of stirring, and the bun splits if the baker hurries it."
 }
 
 recipe "sweet-bean-buns" {
@@ -254,7 +245,6 @@ item "Egg Fried Rice" {
 dish "Egg Fried Rice" {
     savour "grain"
     home-food "fried rice"
-    describe "Cold rice thrown into hot oil with beaten egg and kept moving until every grain is coated. Fresh rice goes to paste in the pan, so it has to be yesterday's."
 }
 
 recipe "egg-fried-rice" {
@@ -283,7 +273,6 @@ dish "Midwinter Cream Cake" {
     savour "sweet"
     price 30
     home-food "Christmas cake"
-    describe "A plain sponge split and filled with whipped cream, with more cream over the top. There are no strawberries. Everyone who cuts one says so."
 }
 
 recipe "cream-cake" {
@@ -313,7 +302,6 @@ dish "Rice Cake Soup" {
     savour "grain"
     price 26
     home-food "ozoni"
-    describe "Steamed rice pounded with a mallet until it stretches, cut into blocks, toasted and dropped into clear salt broth. The pounding takes two people and is half the reason anyone makes it."
 }
 
 recipe "rice-cake-soup" {
@@ -341,7 +329,6 @@ dish "Three-Colour Dumplings" {
     savour "sweet"
     price 12
     home-food "hanami dango"
-    describe "Rice dumplings on a skewer: one white, one green with powdered tea, one pink from the water red beans were boiled in. They are meant to be eaten outdoors under a tree."
 }
 
 recipe "three-colour-dumplings" {
@@ -370,7 +357,6 @@ dish "Red Bean Rice" {
     savour "grain"
     price 25
     home-food "sekihan"
-    describe "Rice steamed with red beans until the whole pot is stained the colour of brick. At home it meant somebody in the house had something to celebrate."
 }
 
 recipe "red-bean-rice" {

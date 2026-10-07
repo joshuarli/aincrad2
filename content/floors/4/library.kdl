@@ -12,7 +12,6 @@ item "The Quay Workshop" {
 
 book "The Quay Workshop" {
     craft "smithing"
-    describe "Boat fittings and ordinary armour share a book that insists every wet-hand grip be tried with a bucket beside the bench."
     teaches "make-rovia-rapier"
     teaches "make-reed-sabre"
     teaches "make-boat-hook-axe"
@@ -37,7 +36,6 @@ item "Caldera Lake and Pan" {
 
 book "Caldera Lake and Pan" {
     craft "cooking"
-    describe "The pear chapter includes a pencilled fish-bowl sauce recipe credited only to a player who kept trying."
     teaches "crab-and-reed-heart-pot"
     teaches "serpent-with-watercress"
     teaches "pear-braised-heron"
@@ -66,7 +64,6 @@ item "Cups at the Boat Steps" {
 
 book "Cups at the Boat Steps" {
     craft "mixing"
-    describe "Water lines across the cover show how often the drinks book has travelled between tavern and cellar by boat."
     teaches "rovia-mint-rice-cup"
     teaches "usco-pear-cider"
     teaches "reed-bank-green-tea"
@@ -88,7 +85,6 @@ item "The Boatwright's Long Edge" {
 
 book "The Boatwright's Long Edge" {
     craft "smithing"
-    describe "The Quay Halberd pattern is drawn along a page that unfolds to the length of a boat seat."
     teaches "make-quay-halberd"
     min-proficiency 520
     from how="quest" id="room-for-the-long-blade"
@@ -103,7 +99,6 @@ item "Iron above Water" {
 
 book "Iron above Water" {
     craft "smithing"
-    describe "The cutler ties each blade drawing to the fitting that keeps it secure in a wet hand."
     teaches "make-throat-plate-sabre"
     teaches "make-net-ring-quay-knife"
     teaches "make-shellback-quay-mace"
@@ -121,7 +116,6 @@ item "Folds That Drain" {
 
 book "Folds That Drain" {
     craft "tailoring"
-    describe "Rain arrows follow the cap seams and sleeve hinges, showing where water must not collect."
     teaches "make-bronze-staple-cap"
     teaches "make-floodgate-fold-sleeves"
     teaches "make-reed-cap"
@@ -141,7 +135,6 @@ item "Peg, Scale and Grain" {
 
 book "Peg, Scale and Grain" {
     craft "carpentry"
-    describe "A boatwright distinguishes the peg that seats a staff ferrule from the bronze staple that closes a rod joint."
     teaches "make-boatwright-s-channel-staff"
     teaches "make-chapel-scale-rod"
     teaches "make-reed-bend-rod"
@@ -162,7 +155,6 @@ item "The Basin Armourer" {
 
 book "The Basin Armourer" {
     craft "smithing"
-    describe "One oilcloth-bound book remains on the upper ledge of Hippocampus Basin after Wythege falls."
     teaches "make-grandfather-glaive"
     teaches "make-chapel-keel-greatsword"
     teaches "make-hippocampus-glaive"
@@ -179,7 +171,6 @@ item "The Mooring and the Hidden Step" {
 }
 
 book "The Mooring and the Hidden Step" {
-    describe "The angler distinguishes the open caldera drop from the reed bend and the little water behind the chapel wall."
     fact "Caldera Mooring Water lies in Caldera Lake and begins a fresh day with one hundred and eighty catches."
     fact "Caldera Grandfather takes rice paste in clear weather between hours 5 and 7."
     fact "Deep lake pike takes crab offcuts between hours 18 and 22."

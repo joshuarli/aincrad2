@@ -13,7 +13,6 @@ item "Plank Bed" {
 furnishing "Plank Bed" {
     kind "bed"
     comfort 1
-    describe "Four posts, a frame and six boards. It keeps a sleeper off the floor and tells them about every knot in the wood."
 }
 
 recipe "make-plank-bed" {
@@ -37,7 +36,6 @@ item "Box Bed" {
 furnishing "Box Bed" {
     kind "bed"
     comfort 2
-    describe "A bed built into a wooden cupboard with a sliding door. Shut inside, a sleeper has their own warm dark whatever the rest of the room is doing."
 }
 
 recipe "make-box-bed" {
@@ -62,7 +60,6 @@ item "Straw Tick" {
 furnishing "Straw Tick" {
     kind "bedding"
     comfort 1
-    describe "A sack of ticking stuffed with clean straw. It rustles at every turn and flattens by the month."
 }
 
 recipe "make-straw-tick" {
@@ -86,7 +83,6 @@ item "Quilt and Bolster" {
 furnishing "Quilt and Bolster" {
     kind "bedding"
     comfort 2
-    describe "A stitched quilt, a long bolster and a wool under-blanket. On the first night under it most people sleep through the morning bell."
 }
 
 recipe "make-quilt-and-bolster" {
@@ -110,7 +106,6 @@ item "Trestle Table" {
 furnishing "Trestle Table" {
     kind "table"
     comfort 1
-    describe "A board on two folding trestles. It seats four, wobbles for all of them, and stands against the wall when the floor is wanted."
 }
 
 recipe "make-trestle-table" {
@@ -134,7 +129,6 @@ item "Joined Table" {
 furnishing "Joined Table" {
     kind "table"
     comfort 2
-    describe "A heavy table pegged at every joint, with a drawer under one end. It does not shift when leaned on, which is most of what a table is for."
 }
 
 recipe "make-joined-table" {
@@ -158,7 +152,6 @@ item "Three-Legged Stools" {
 furnishing "Three-Legged Stools" {
     kind "chairs"
     comfort 1
-    describe "A pair of round stools on three splayed legs, which sit level on any floor. Nobody stays on one longer than a meal."
 }
 
 recipe "make-stools" {
@@ -182,7 +175,6 @@ item "Ladder-Back Chairs" {
 furnishing "Ladder-Back Chairs" {
     kind "chairs"
     comfort 2
-    describe "Two chairs with slatted backs and rush seats. A guest who can lean back stays for a second cup."
 }
 
 recipe "make-ladder-back-chairs" {
@@ -207,7 +199,6 @@ item "Tallow Lamp" {
 furnishing "Tallow Lamp" {
     kind "lamp"
     comfort 1
-    describe "A shallow iron dish with a rag wick in rendered fat. It lights one end of a table, smokes the ceiling and smells of supper."
 }
 
 recipe "make-tallow-lamp" {
@@ -231,7 +222,6 @@ item "Horn Lantern" {
 furnishing "Horn Lantern" {
     kind "lamp"
     comfort 2
-    describe "A hooped iron lantern with panes of scraped horn. The flame stands still inside it, so a page can be read from the far side of the room."
 }
 
 recipe "make-horn-lantern" {
@@ -256,7 +246,6 @@ item "Rag Rug" {
 furnishing "Rag Rug" {
     kind "rug"
     comfort 1
-    describe "Worn cloth torn into strips and braided into an oval. It covers the cold boards between the bed and the door."
 }
 
 recipe "make-rag-rug" {
@@ -280,7 +269,6 @@ item "Hide Rug" {
 furnishing "Hide Rug" {
     kind "rug"
     comfort 2
-    describe "A whole cured hide with the hair left on, laid before the hearth. It is the first thing bare feet look for on a winter morning."
 }
 
 recipe "make-hide-rug" {
@@ -304,7 +292,6 @@ item "Wall Shelf" {
 furnishing "Wall Shelf" {
     kind "shelf"
     comfort 1
-    describe "A plank on two brackets. A room with one has somewhere for a cup, a book and a whetstone that is not the floor."
 }
 
 recipe "make-wall-shelf" {
@@ -328,7 +315,6 @@ item "Standing Bookcase" {
 furnishing "Standing Bookcase" {
     kind "shelf"
     comfort 1
-    describe "Five shelves in an upright frame as tall as a door. It takes a crafter's whole library, with the bottom shelf left over for jars."
 }
 
 recipe "make-standing-bookcase" {
@@ -352,7 +338,6 @@ item "Iron Brazier" {
 furnishing "Iron Brazier" {
     kind "stove"
     comfort 1
-    describe "A footed iron basket for charcoal. It warms whoever sits nearest and nobody else."
 }
 
 recipe "make-iron-brazier" {
@@ -376,7 +361,6 @@ item "Box Stove" {
 furnishing "Box Stove" {
     kind "stove"
     comfort 2
-    describe "A closed iron stove on four legs, with a flat top and a pipe through the wall. It holds a fire overnight and keeps a kettle hot on the lid."
 }
 
 recipe "make-box-stove" {
@@ -401,7 +385,6 @@ item "Washtub" {
 furnishing "Washtub" {
     kind "tub"
     comfort 1
-    describe "A coopered half-barrel with rope handles. It takes one standing person and four kettles of water, and is a wash, not a bath."
 }
 
 recipe "make-washtub" {
@@ -426,7 +409,6 @@ item "Soaking Tub" {
 furnishing "Soaking Tub" {
     kind "tub"
     comfort 2
-    describe "A deep iron-hooped tub, long enough to sit in up to the shoulders. Filling it is an hour's work with a kettle, and nobody has ever minded."
 }
 
 recipe "make-soaking-tub" {
@@ -451,7 +433,6 @@ item "Sacking Curtains" {
 furnishing "Sacking Curtains" {
     kind "curtains"
     comfort 1
-    describe "Two lengths of sacking on a pole. They keep out the draught, the neighbours, and a little of the dawn."
 }
 
 recipe "make-sacking-curtains" {
@@ -475,7 +456,6 @@ item "Plank Chest" {
 furnishing "Plank Chest" {
     kind "chest"
     comfort 1
-    describe "Six boards nailed into a box, with a rope loop for a handle. It holds a pack's worth and has no lock."
 }
 
 recipe "make-plank-chest" {
@@ -499,7 +479,6 @@ item "Iron-Bound Chest" {
 furnishing "Iron-Bound Chest" {
     kind "chest"
     comfort 1
-    describe "An oak chest strapped with iron, with a hasp for a padlock. Tenants buy it the week they first own something worth taking."
 }
 
 recipe "make-iron-bound-chest" {
@@ -524,7 +503,6 @@ item "Mantel Shelf" {
 furnishing "Mantel Shelf" {
     kind "mantel-piece"
     comfort 1
-    describe "A thick shelf fixed over the hearth at eye height. One thing goes on it, and every guest looks there first."
 }
 
 recipe "make-mantel-shelf" {

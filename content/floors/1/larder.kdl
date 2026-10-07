@@ -14,7 +14,6 @@ ingredient "Boar Loin" {
     group "red-meat"
     from how="drop" id="Frenzy Boar"
     raw-risk "food-poisoned"
-    describe "The long back muscle of a frenzy boar, lean and dark. West Field's hunters cut it out first and often leave the rest, because it is the one part that cooks tender over an open fire."
 }
 
 item "Wolf Haunch" {
@@ -28,7 +27,6 @@ ingredient "Wolf Haunch" {
     group "red-meat"
     from how="drop" id="Dire Wolf"
     raw-risk "food-poisoned"
-    describe "A hind leg off a dire wolf, all sinew. Roasted it is rank; after some hours in a pot it is merely strong, which is why it sells for less than boar."
 }
 
 item "Nepent Shoots" {
@@ -42,7 +40,6 @@ ingredient "Nepent Shoots" {
     group "greens"
     from how="drop" id="Little Nepent"
     raw-risk "food-poisoned"
-    describe "The pale new growth at the base of a little nepent's vines. Raw it burns the mouth. Boiled twice it is crisp and faintly sweet, and reminds people of bamboo shoots."
 }
 
 item "Field Hare" {
@@ -56,7 +53,6 @@ ingredient "Field Hare" {
     group "red-meat"
     from how="forage" id="West Field"
     raw-risk "food-poisoned"
-    describe "A brown hare taken in a wire along the West Field hedges. It needs no fight, only a morning walking the snares, so it is the first meat many players ever sell."
 }
 
 item "Mutton" {
@@ -70,7 +66,6 @@ ingredient "Mutton" {
     group "red-meat"
     from how="shop" id="tolbana-general"
     raw-risk "food-poisoned"
-    describe "Shoulder of an old ewe from the farms round Tolbana, sold over the general dealer's counter. Fat and strong-tasting, and the one meat on the floor no hunter brings in."
 }
 
 item "Hill Thyme" {
@@ -83,7 +78,6 @@ item "Hill Thyme" {
 ingredient "Hill Thyme" {
     group "greens"
     from how="forage" id="East Hills"
-    describe "A low grey herb that grows between the stones of the East Hills and is smelled before it is seen. One sprig carries through butter, broth or a baking fish."
 }
 
 item "Watercress" {
@@ -96,7 +90,6 @@ item "Watercress" {
 ingredient "Watercress" {
     group "greens"
     from how="forage" id="West Field"
-    describe "Peppery green leaves cut from the shallow margin of the mere. Anglers bring it home in a wet cloth on top of the catch."
 }
 
 item "Brown Cap Mushroom" {
@@ -110,7 +103,6 @@ ingredient "Brown Cap Mushroom" {
     group "mushroom"
     from how="forage" id="Horunka Forest"
     raw-risk "food-poisoned"
-    describe "A firm brown mushroom from the leaf litter under Horunka's oaks. A paler one beside it turns the stomach if eaten raw, and pickers who cannot tell the two apart cook everything."
 }
 
 item "Wild Honey" {
@@ -123,7 +115,6 @@ item "Wild Honey" {
 ingredient "Wild Honey" {
     group "sweet"
     from how="forage" id="Horunka Forest"
-    describe "Dark comb honey cut out of a hollow trunk in Horunka Forest. Finding a bee tree takes a keen eye and robbing it takes smoke, and the grocers sell none."
 }
 
 item "Crab Apples" {
@@ -136,7 +127,6 @@ item "Crab Apples" {
 ingredient "Crab Apples" {
     group "fruit"
     from how="forage" id="Horunka Forest"
-    describe "Small hard apples from the wild trees where the forest meets Horunka's fields, too sour to eat in the hand. Pressed, they make the village's cider."
 }
 
 item "Wasp Grubs" {
@@ -149,7 +139,6 @@ item "Wasp Grubs" {
 ingredient "Wasp Grubs" {
     group "bait"
     from how="drop" id="Thornback Wasp"
-    describe "Fat white larvae shaken from the comb a thornback wasp was carrying. Nothing in the floor's waters refuses one, and the oldest fish take little else."
 }
 
 item "Red Worms" {
@@ -162,7 +151,6 @@ item "Red Worms" {
 ingredient "Red Worms" {
     group "bait"
     from how="shop" id="tob-general"
-    describe "A twist of damp moss full of small red worms, sold by the general dealer in the Town of Beginnings. They bring up whatever feeds along the bottom after dark."
 }
 
 item "Hunter's Stew" {
@@ -175,7 +163,6 @@ item "Hunter's Stew" {
 dish "Hunter's Stew" {
     savour "red-meat"
     price 32
-    describe "Horunka's pot: wolf haunch and hare stewed all day with brown caps and twice-boiled nepent shoots. The tavern has never let it go empty, and tops it up each morning with what the forest sent in."
 }
 
 recipe "hunters-stew" {
@@ -203,7 +190,6 @@ item "Mutton Pie" {
 dish "Mutton Pie" {
     savour "red-meat"
     price 38
-    describe "Chopped mutton and thyme under a thick butter crust, baked in a deep dish and sold by the wedge at the Bell. The gravy goes in through a hole in the lid after it leaves the oven."
 }
 
 recipe "mutton-pie" {
@@ -231,7 +217,6 @@ item "Sardines on Toast" {
 dish "Sardines on Toast" {
     savour "fish"
     price 25
-    describe "Six sardines from the mere, split, salted and fried hard, laid across a slab of toasted black bread. The Silver Shoal sells more of this than of everything else on its board together."
 }
 
 recipe "sardines-on-toast" {
@@ -257,7 +242,6 @@ item "Black Bread with Cream" {
 
 dish "Black Bread with Cream" {
     savour "dairy"
-    describe "A quarter of black bread with thick cream spread over the cut face until it soaks in. The loaf is the cheapest thing in any inn and hard as a board; the cream is what makes it worth sitting down to."
 }
 
 recipe "black-bread-with-cream" {
@@ -284,7 +268,6 @@ item "Boar Skewers" {
 
 dish "Boar Skewers" {
     savour "red-meat"
-    describe "Cubes of boar loin threaded on peeled sticks and turned over a field fire until the fat spits. It is the first thing most hunters learn to cook, usually within sight of the boar."
 }
 
 recipe "boar-skewers" {
@@ -309,7 +292,6 @@ item "Grilled Rainbow Trout with Herb Butter" {
 
 dish "Grilled Rainbow Trout with Herb Butter" {
     savour "fish"
-    describe "A whole trout slashed to the bone, grilled skin side down and finished with a spoon of butter worked with chopped hill thyme. The butter should still be melting when the plate is set down."
 }
 
 recipe "grilled-trout-with-herb-butter" {
@@ -337,7 +319,6 @@ item "Eel over Rice" {
 dish "Eel over Rice" {
     savour "fish"
     home-food "unadon"
-    describe "River eel split, skewered flat and grilled under a glaze boiled down from sugar and vinegar, then laid on hot rice. The glaze is wrong without soy; everyone who makes it knows, and makes it again."
 }
 
 recipe "eel-over-rice" {
@@ -364,7 +345,6 @@ item "Fisherman's Chowder" {
 
 dish "Fisherman's Chowder" {
     savour "fish"
-    describe "Catfish and perch in chunks and crayfish in the shell, simmered in milk until it thickens round them. One pot uses up a mixed day's catch that would not have sold."
 }
 
 recipe "fishermans-chowder" {
@@ -392,7 +372,6 @@ item "Mushroom Soup" {
 
 dish "Mushroom Soup" {
     savour "greens"
-    describe "Brown caps sweated in butter and simmered in milk until the soup goes the colour of bark. Horunka's foragers drink it from the pot lid before the walk home."
 }
 
 recipe "mushroom-soup" {
@@ -419,7 +398,6 @@ item "Honey Cakes" {
 
 dish "Honey Cakes" {
     savour "sweet"
-    describe "Small flat cakes sweetened with forest honey and baked until the edges catch. They hold their shape in a pack, so they go into the labyrinth in people's pockets."
 }
 
 recipe "honey-cakes" {
@@ -446,7 +424,6 @@ item "Salt-Baked Koi" {
 
 dish "Salt-Baked Koi" {
     savour "fish"
-    describe "A golden koi packed whole in a crust of salt and egg white and baked until the crust rings when tapped. Broken open at the table, the skin lifts away with the salt and the flesh beneath is barely set."
 }
 
 recipe "salt-baked-koi" {
@@ -474,7 +451,6 @@ item "Salt Salmon and Rice" {
 dish "Salt Salmon and Rice" {
     savour "fish"
     home-food "grilled salted salmon with rice"
-    describe "A cut of moonscale salmon salted overnight, grilled until the skin crackles and set beside a bowl of plain rice. It is the breakfast half the castle grew up on, made from a fish most of them will never see."
 }
 
 recipe "salt-salmon-and-rice" {
@@ -500,7 +476,6 @@ item "Poached Glass Pike with Cress" {
 
 dish "Poached Glass Pike with Cress" {
     savour "fish"
-    describe "Glass pike lowered into barely moving water sharpened with vinegar, lifted the moment it turns white and served under a green sauce of pounded cress. The bones are forked and many, and a careful cook draws them first."
 }
 
 recipe "poached-glass-pike" {
@@ -527,7 +502,6 @@ item "The Old King, Served Whole" {
 
 dish "The Old King, Served Whole" {
     savour "fish"
-    describe "The Old King of the Mere laid on a door taken off its hinges, roasted in one piece over a trench of coals and basted for the whole hour. Twelve people eat from it, and each can say afterwards where they sat."
 }
 
 recipe "the-old-king-served-whole" {
@@ -556,7 +530,6 @@ item "Horunka Cider" {
 drink "Horunka Cider" {
     kind "cider"
     strength 300
-    describe "Sharp gold cider pressed from the crab apples at the forest's edge and drawn from a cask behind Horunka's bar. Hunters back from the nepents drink it by the jug and are asleep at the table by nine."
 }
 
 recipe "horunka-cider" {
@@ -583,7 +556,6 @@ item "Tolbana Black Ale" {
 drink "Tolbana Black Ale" {
     kind "ale"
     strength 280
-    describe "A near-black ale brewed in the Bell's yard from barley roasted until it smokes, bitter and thick enough to leave a line on the mug. Raids on the labyrinth are planned over it."
 }
 
 recipe "tolbana-black-ale" {
@@ -610,7 +582,6 @@ item "Honey Milk" {
 drink "Honey Milk" {
     kind "soft"
     strength 0
-    describe "Hot milk with a spoon of forest honey stirred in, served at the Silver Shoal in a lidded mug. Half the Town of Beginnings is too young for ale, and this is what the tavern learned to sell them."
 }
 
 recipe "honey-milk" {
@@ -634,7 +605,6 @@ item "Hill Tea" {
 drink "Hill Tea" {
     kind "soft"
     strength 0
-    describe "A sprig of hill thyme steeped in a tin cup of hot water. Hunters on the East Hills brew it at the midday halt and say it settles the stomach after wolf."
 }
 
 recipe "hill-tea" {
@@ -657,7 +627,6 @@ item "Forest Mead" {
 drink "Forest Mead" {
     kind "mead"
     strength 450
-    describe "Wild honey thinned with water and left to work for ten days, then longer if the maker can bear to wait. Pale, dry and stronger than wine; one bee tree fills one small cask."
 }
 
 recipe "forest-mead" {
@@ -685,7 +654,6 @@ item "Old Mill Clear" {
 drink "Old Mill Clear" {
     kind "spirit"
     strength 800
-    describe "A water-clear spirit run off barley mash and a little crab apple, the way a cellarman under Tolbana's mill once wrote it down. It burns all the way to the stomach and is sold by the thimble."
 }
 
 recipe "old-mill-clear" {

@@ -13,7 +13,6 @@ item "Flour" {
 ingredient "Flour" {
     group "grain"
     from how="shop"
-    describe "Coarse brown wheat flour, ground with the bran left in. It makes a dark loaf and a grey noodle, and no grocer on the lower floors sells a whiter kind."
 }
 
 item "Salt" {
@@ -26,7 +25,6 @@ item "Salt" {
 ingredient "Salt" {
     group "spice"
     from how="shop"
-    describe "Grey rock salt sold by the scoop out of a barrel. Damp weather cakes it, so cooks keep the crock near the fire."
 }
 
 item "Butter" {
@@ -39,7 +37,6 @@ item "Butter" {
 ingredient "Butter" {
     group "dairy"
     from how="shop"
-    describe "A salted half-pound pat pressed with the dairy's mark and wrapped in a leaf. Most kitchens buy one a week and scrape it thin."
 }
 
 item "Eggs" {
@@ -52,7 +49,6 @@ item "Eggs" {
 ingredient "Eggs" {
     group "fowl"
     from how="shop"
-    describe "Brown hens' eggs, sold six to a twist of straw. The grocer never says whose hens."
 }
 
 item "Milk" {
@@ -65,7 +61,6 @@ item "Milk" {
 ingredient "Milk" {
     group "dairy"
     from how="shop"
-    describe "A stoppered quart jug filled from the churn each morning. The buyer brings the empty one back for the next."
 }
 
 item "Cream" {
@@ -78,7 +73,6 @@ item "Cream" {
 ingredient "Cream" {
     group "dairy"
     from how="shop"
-    describe "Thick cream skimmed off the top of a day's milk, sold a small crock at a time. A dairy has little to spare, so many grocers never stock it at all."
 }
 
 item "Rice" {
@@ -91,7 +85,6 @@ item "Rice" {
 ingredient "Rice" {
     group "grain"
     from how="shop"
-    describe "Short-grained white rice in a cloth sack. To half the people who buy it, this is the only thing in the shop that looks like home."
 }
 
 item "Sugar" {
@@ -104,7 +97,6 @@ item "Sugar" {
 ingredient "Sugar" {
     group "sweet"
     from how="shop"
-    describe "Pale brown sugar broken off a cone with a hammer. It is dear enough that a spoonful in tea is a small decision."
 }
 
 item "Cooking Oil" {
@@ -117,7 +109,6 @@ item "Cooking Oil" {
 ingredient "Cooking Oil" {
     group "spice"
     from how="shop"
-    describe "Yellow seed oil in a stone bottle, good for a pan and for little else. It smokes when the fire is too high."
 }
 
 item "Vinegar" {
@@ -130,7 +121,6 @@ item "Vinegar" {
 ingredient "Vinegar" {
     group "spice"
     from how="shop"
-    describe "Sharp brown vinegar drawn from the grocer's cask into whatever bottle the customer has brought along."
 }
 
 item "Dried Red Beans" {
@@ -143,7 +133,6 @@ item "Dried Red Beans" {
 ingredient "Dried Red Beans" {
     group "grain"
     from how="shop"
-    describe "Small red beans, dried hard. They want a night's soaking, and boiled long with sugar they turn into the sweet paste people remember from home."
 }
 
 item "Coffee Beans" {
@@ -156,7 +145,6 @@ item "Coffee Beans" {
 ingredient "Coffee Beans" {
     group "spice"
     from how="shop"
-    describe "Dark roasted beans by the scoop, never cheap and never explained. Where there is no mill they are crushed between two stones."
 }
 
 item "Tea Leaf" {
@@ -169,7 +157,6 @@ item "Tea Leaf" {
 ingredient "Tea Leaf" {
     group "spice"
     from how="shop"
-    describe "Twisted dry leaf in a paper packet. Poured early it is pale and green; left to stand it goes as brown as the tea the taverns serve."
 }
 
 item "Hops" {
@@ -182,7 +169,6 @@ item "Hops" {
 ingredient "Hops" {
     group "spice"
     from how="shop"
-    describe "Dried hop flowers, papery and bitter on the tongue, sold by the handful to anyone who brews."
 }
 
 item "Barley" {
@@ -195,7 +181,6 @@ item "Barley" {
 ingredient "Barley" {
     group "grain"
     from how="shop"
-    describe "Pearl barley by the scoop. It goes into porridge as it is, and into ale once it has been wetted, sprouted and dried."
 }
 
 item "Leaven" {
@@ -208,7 +193,6 @@ item "Leaven" {
 ingredient "Leaven" {
     group "spice"
     from how="shop"
-    describe "A lump of grey leaven in a damp cloth, cut from the baker's own. The same lump raises a loaf and starts a cask working."
 }
 
 item "Black Pepper" {
@@ -221,5 +205,4 @@ item "Black Pepper" {
 ingredient "Black Pepper" {
     group "spice"
     from how="shop"
-    describe "Wrinkled black peppercorns counted out by the dozen. A cook who has them grinds three over a stew and puts the rest away."
 }

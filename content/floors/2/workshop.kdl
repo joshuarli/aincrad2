@@ -33,14 +33,12 @@ world {
     }
 
     key "Asterius King Horn" {
-        describe "The horn-shaped brace on Asterius's left arm comes away once that arm is broken; a king brought down with the arm still sound leaves only common scrap."
         from how="boss-part" id="Asterius The Taurus King"
         harvest part="left-arm" state="broken"
         chance 1000
     }
 
     key "Bullbous Horn" {
-        describe "The matched sweep from Bullbous retains a broad collar at its base, but cutting it demands standing inside the charge."
         from how="boss-part" id="Bullbous Bow"
         harvest part="horns" state="broken"
         chance 1000
@@ -54,7 +52,6 @@ world {
     }
 
     key "Uncracked Ox Horn" {
-        describe "A complete ox horn with no white stress line near the base; leaving both horns serviceable makes the last approach dangerous."
         from how="drop" id="Trembling Ox"
         harvest part="horns" state="intact"
         chance 120
@@ -68,7 +65,6 @@ world {
     }
 
     key "Storm Hornet Wing Rib" {
-        describe "A single long rib must be cut free while the hornet is moving, before a crushed wing folds and snaps it."
         from how="drop" id="Storm Hornet"
         harvest part="right-wing" state="severed"
         chance 90
@@ -82,7 +78,6 @@ world {
     }
 
     key "Broadback Gill Bar" {
-        describe "The heavy gill bar of Broadback has two flat surfaces like a carefully planed wooden brace."
         from how="fish" id="The Wind Tarn"
         chance 1000
     }
@@ -95,7 +90,6 @@ world {
     }
 
     key "Copper Bell Otolith" {
-        describe "A small ear stone from Copper Bell carries a rust-coloured ring that is visible without polishing."
         from how="fish" id="Bullbous Stone Basin"
         chance 1000
     }
@@ -108,7 +102,6 @@ world {
     }
 
     key "Redstone Cooper Pin" {
-        describe "A tapered pin sealed in the hidden herders' store is hard enough to set a hoop without flattening at the tip."
         from how="chest" id="bullbous-grain-chest"
         chance 1000
     }
@@ -121,7 +114,6 @@ world {
     }
 
     key "Lapis Rivet Die" {
-        describe "The old die has a shallow square recess that gives each rivet head four clean shoulders."
         from how="chest" id="lapis-die-coffer"
         chance 1000
     }
@@ -134,7 +126,6 @@ world {
     }
 
     key "Herd Ledger Seal" {
-        describe "The Taran herdsman releases an unused horn seal when his winter tally is complete; its uncut face is valuable stock."
         from how="quest" id="seal-for-the-winter-herd"
         chance 1000
     }
@@ -358,7 +349,6 @@ world {
     tool "Pasture Switch Rod" {
         kind "rod"
         grade-shift 0
-        describe "A low, stiff tip casts beneath the mesa wind, though its plain joint cannot survive either legendary fish."
     }
 
     recipe "make-pasture-switch-rod" {
@@ -386,7 +376,6 @@ world {
         grade-shift 1
         opens "Broadback"
         opens "Copper Bell"
-        describe "A redstone cooper pin fixes the long lower joint against twisting in mesa gusts; a heavy butt cup steadies the bottom hand during a deep run."
     }
 
     recipe "make-copper-ring-rod" {
@@ -413,7 +402,6 @@ world {
     furnishing "Urbus Cream Cupboard" {
         kind "shelf"
         comfort 1
-        describe "Deep lipped shelves take covered dairy bowls without letting them creep forward on a windy upper floor."
     }
 
     recipe "make-urbus-cream-cupboard" {
@@ -439,7 +427,6 @@ world {
     furnishing "Taran Hide Rug" {
         kind "rug"
         comfort 2
-        describe "Two highland hides meet down the middle, leaving a warm sleeping strip wider than a single narrow bed."
     }
 
     recipe "make-taran-hide-rug" {
@@ -465,7 +452,6 @@ world {
     furnishing "Mesa Window Bench" {
         kind "chairs"
         comfort 1
-        describe "The seat narrows at one end to fit a window cut into the thick lip of a mesa house."
     }
 
     recipe "make-mesa-window-bench" {

@@ -12,7 +12,6 @@ item "The Herdsman's Workshop" {
 
 book "The Herdsman's Workshop" {
     craft "smithing"
-    describe "Tools, leather patterns and jointed window seats share a ledger first used to count winter cattle."
     teaches "make-mesa-fleuret"
     teaches "make-wind-hook"
     teaches "make-herdsman-mace"
@@ -37,7 +36,6 @@ item "Milk, Grain and the High Table" {
 
 book "Milk, Grain and the High Table" {
     craft "cooking"
-    describe "The shortcake page measures cream by the depth of the bowl, not by a cook's hopeful spoonful."
     teaches "herder-s-milk-stew"
     teaches "cress-rubbed-goat"
     teaches "red-belly-and-rye"
@@ -66,7 +64,6 @@ item "Casks Above the Grass" {
 
 book "Casks Above the Grass" {
     craft "mixing"
-    describe "Fermentation notes are marked with wind arrows to show which side of a mesa cellar stayed cool."
     teaches "urbus-cream-tea"
     teaches "taran-clover-milk"
     teaches "juniper-small-beer"
@@ -88,7 +85,6 @@ item "A Staff for the Shelf Road" {
 
 book "A Staff for the Shelf Road" {
     craft "carpentry"
-    describe "The herdsman's copy opens with a walking staff and ends with the making of the Gale Staff."
     teaches "make-gale-staff"
     teaches "make-pasture-switch-rod"
     teaches "make-urbus-cream-cupboard"
@@ -107,7 +103,6 @@ item "Horn at the Socket" {
 
 book "Horn at the Socket" {
     craft "smithing"
-    describe "Paired diagrams show why a whole horn collar resists a sideways blow better than glued scraps."
     teaches "make-horn-ferrule-spear"
     teaches "make-wing-rib-fleuret"
     teaches "make-bullbous-hook-axe"
@@ -125,7 +120,6 @@ item "Four Corners in Leather" {
 
 book "Four Corners in Leather" {
     craft "tailoring"
-    describe "The writer pricked the square rivet pattern directly through the page into the leather beneath."
     teaches "make-cooper-s-cap"
     teaches "make-square-rivet-jerkin"
     teaches "make-windward-cap"
@@ -145,7 +139,6 @@ item "The Balanced Butt" {
 
 book "The Balanced Butt" {
     craft "carpentry"
-    describe "The cooper's tapered pin appears twice: once under a wind-loaded rod joint and once beside the butt cup that balances it."
     teaches "make-seal-head-staff"
     teaches "make-copper-ring-rod"
     min-proficiency 440
@@ -162,7 +155,6 @@ item "At the Taurus Throne" {
 
 book "At the Taurus Throne" {
     craft "smithing"
-    describe "One clasped volume rests behind the fallen king's throne, with horn braces drawn as carefully as blades."
     teaches "make-broadback-war-pick"
     teaches "make-herd-king-greataxe"
     teaches "make-kingbreaker-axe"
@@ -179,7 +171,6 @@ item "Still Water on the Tables" {
 }
 
 book "Still Water on the Tables" {
-    describe "A foldout marks the spring pool, the open tarn and the crawl beneath the field bull's stone den."
     fact "The Wind Tarn is an exposed water in South Pasture."
     fact "Saddle char take only when the tarn is under wind weather."
     fact "Broadback appears between hours 6 and 8 in clear weather and takes curd bait."

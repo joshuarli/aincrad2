@@ -88,8 +88,17 @@ creature "Frenzy Boar" {
 
 `item`, `place` and `creature` name things of the world pack compiled from the same
 tree. `fodder` declares something eaten that the world pack has no entry for. `eats`
-names creatures, items or fodder; what eats a creature is derived. A thing is
-described once and no two things share a description.
+names creatures, items or fodder; what eats a creature is derived. A made or dead
+thing that feeds on nothing says `eats-nothing`, so that it is not taken for a
+creature nobody has written a diet for. A thing is described once and no two things
+share a description.
+
+The codex is the only place an item is described. A key, an ingredient, a fish, a
+dish, a drink, a remedy, a tool, a furnishing and a book once each carried a
+`describe` in the world pack; the world pack now refuses one there. What belongs to
+no floor is described beside its source: `larder/codex.kdl`, `apothecary/codex.kdl`
+and `rules/codex/`. A place to live, a water, a chest, a town and the other things
+that are not items keep the `describe` their world declarations have.
 
 A file about one thing holds each pack's part in a block, so that what the world
 knows of a creature, how it fights and what it is called are read together:

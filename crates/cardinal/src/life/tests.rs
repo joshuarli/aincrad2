@@ -32,11 +32,11 @@ fn every_kind_of_a_floors_life_compiles_from_its_declaration_and_roundtrips() {
     assert_eq!([fang,barley,stew,ale,rod,primer,bed].map(|id|pack.items[id.index()].kind),[ItemKind::Key,ItemKind::Ingredient,ItemKind::Food,ItemKind::Drink,ItemKind::Tool,ItemKind::Book,ItemKind::Furnishing]);
     assert_eq!(pack.materials,[MaterialDef {item:pelt,stock:Stock::Hide,worth:2}]);
     let wolf=pack.monsters.iter().find(|def|def.name=="Hill Wolf").unwrap().id;
-    assert_eq!(pack.keys,[KeyDef {item:fang,describe:"A fang.".into(),from:Origin::Drop(wolf),harvest:Some(HarvestDef {part:"head".into(),state:HarvestState::Intact}),chance:Permille::new(80)}]);
+    assert_eq!(pack.keys,[KeyDef {item:fang,from:Origin::Drop(wolf),harvest:Some(HarvestDef {part:"head".into(),state:HarvestState::Intact}),chance:Permille::new(80)}]);
     // The shipped bestiary keeps one ingredient of its own, beside the creature that carries it; the rest are the sample's.
-    assert_eq!(pack.ingredients.iter().filter(|raw|!matches!(raw.from,Origin::Drop(_))).cloned().collect::<Vec<_>>(),[IngredientDef {item:barley,group:FoodGroup::Grain,from:Origin::Shop(None),raw_risk:None,describe:"Barley.".into()},
-        IngredientDef {item:grubs,group:FoodGroup::Bait,from:Origin::Forage(place("West Field")),raw_risk:Some(condition("food-poisoned")),describe:"Grubs.".into()}]);
-    assert_eq!(pack.fish,[FishDef {item:perch,named:false,strength:None,lore:None,describe:"A perch.".into()},FishDef {item:king,named:true,strength:Some(600),lore:Some("They say.".into()),describe:"The king.".into()}]);
+    assert_eq!(pack.ingredients.iter().filter(|raw|!matches!(raw.from,Origin::Drop(_))).cloned().collect::<Vec<_>>(),[IngredientDef {item:barley,group:FoodGroup::Grain,from:Origin::Shop(None),raw_risk:None},
+        IngredientDef {item:grubs,group:FoodGroup::Bait,from:Origin::Forage(place("West Field")),raw_risk:Some(condition("food-poisoned"))}]);
+    assert_eq!(pack.fish,[FishDef {item:perch,named:false,strength:None,lore:None},FishDef {item:king,named:true,strength:Some(600),lore:Some("They say.".into())}]);
     assert_eq!(pack.waters,[WaterDef {id:WaterId(0),name:"Test Mere".into(),location:place("West Field"),hidden:true,describe:"A mere.".into(),stock_per_day:160,named_fish:Some(king),catches:vec![
         CatchDef {fish:perch,weight:980,min_proficiency:0,hours:None,weather:None,bait:None},CatchDef {fish:king,weight:20,min_proficiency:800,hours:Some((20,4)),weather:Some(Weather::Fog),bait:Some(grubs)}]}]);
     assert_eq!(pack.recipes.iter().filter(|def|def.name.starts_with("test-")).map(|def|(def.id,def.name.as_str())).collect::<Vec<_>>(),[(RecipeId(0),"test-make-haft"),(RecipeId(1),"test-cook-stew"),(RecipeId(2),"test-brew-ale"),(RecipeId(3),"test-make-rod")]);
@@ -50,12 +50,12 @@ fn every_kind_of_a_floors_life_compiles_from_its_declaration_and_roundtrips() {
     let made=recipe("test-make-rod");
     assert_eq!((&made.fuel,&made.parts,&made.keys),(&vec![(Stock::Wood,30),(Stock::Fibre,8)],&vec![(Part::Fittings,1)],&vec![(fang,1)]));
     let chowder=ComfortFoodId(u16::try_from(pack.comfort_foods.iter().position(|dish|dish=="test chowder").unwrap()).unwrap());
-    assert_eq!(pack.dishes,[DishDef {item:stew,savour:FoodGroup::Fish,price:Some(32),home_food:Some(chowder),describe:"A stew.".into()}]);
-    assert_eq!(pack.drinks,[DrinkDef {item:ale,kind:DrinkKind::Ale,strength:250,heals:None,describe:"An ale.".into()}]);
-    assert_eq!(pack.remedy(item("Herbal Draught")),Some(&a2_content::RemedyDef {item:item("Herbal Draught"),kind:a2_content::RemedyKind::QuickDraught,potency:1000,heals:150,eases:0,condition:None,describe:"A draught.".into()}));
-    assert_eq!(pack.tools.iter().filter(|tool|tool.kind==ToolKind::Rod).cloned().collect::<Vec<_>>(),[ToolDef {fuel:None,burn_minutes:0,item:rod,kind:ToolKind::Rod,grade_shift:1,opens:vec![king],describe:"A rod.".into()}]);
-    assert_eq!(pack.furnishings,[FurnishingDef {item:bed,kind:FurnishingKind::Bed,comfort:1,describe:"A bed.".into()}]);
-    assert_eq!(pack.books,[BookDef {item:primer,craft:Some(skill("cooking")),describe:"A primer.".into(),teaches:vec![RecipeId(1),RecipeId(3)],facts:vec!["Perch rise at dusk.".into()],min_proficiency:250,from:Origin::Chest(ChestId(0)),copies:Some(2),price:None}]);
+    assert_eq!(pack.dishes,[DishDef {item:stew,savour:FoodGroup::Fish,price:Some(32),home_food:Some(chowder)}]);
+    assert_eq!(pack.drinks,[DrinkDef {item:ale,kind:DrinkKind::Ale,strength:250,heals:None}]);
+    assert_eq!(pack.remedy(item("Herbal Draught")),Some(&a2_content::RemedyDef {item:item("Herbal Draught"),kind:a2_content::RemedyKind::QuickDraught,potency:1000,heals:150,eases:0,condition:None}));
+    assert_eq!(pack.tools.iter().filter(|tool|tool.kind==ToolKind::Rod).cloned().collect::<Vec<_>>(),[ToolDef {fuel:None,burn_minutes:0,item:rod,kind:ToolKind::Rod,grade_shift:1,opens:vec![king]}]);
+    assert_eq!(pack.furnishings,[FurnishingDef {item:bed,kind:FurnishingKind::Bed,comfort:1}]);
+    assert_eq!(pack.books,[BookDef {item:primer,craft:Some(skill("cooking")),teaches:vec![RecipeId(1),RecipeId(3)],facts:vec!["Perch rise at dusk.".into()],min_proficiency:250,from:Origin::Chest(ChestId(0)),copies:Some(2),price:None}]);
     assert_eq!(pack.chests,[ChestDef {id:ChestId(0),name:"test-cache".into(),location:place("Hidden Hollow"),describe:"Under a stone.".into(),searching_min:380,book:Some(primer),key:Some(fang),gear:Some(item("Anneal Blade")),col:250}]);
     assert_eq!(pack.dwellings,[DwellingDef {id:DwellingId(0),name:"Test Loft".into(),location:place("Tolbana"),rung:DwellingRung::LetRoom,rent_weekly:Some(420),price:None,beds:2,comfort:3,features:vec![DwellingFeature::Bath,DwellingFeature::Larder],furnish_slots:4,describe:"A loft.".into(),drawback:"Cows.".into()}]);
     assert_eq!(pack.vistas,[VistaDef {id:VistaId(0),name:"Test Stone".into(),location:place("East Hills"),describe:"A stone.".into(),best_at:"fog".into()}]);
@@ -191,7 +191,9 @@ fn a_floors_life_is_refused_for_each_name_kind_and_sum_it_gets_wrong() {
         ("also-gives-skill \"fishing\"","also-gives-skill \"fishing\"\n    also-gives-habit \"alcohol\"","also-gives-skill or also-gives-habit, not both"),
         // A declaration that is not of its category's shape, or is made twice.
         ("    worth 2\n","","missing integer worth"),
-        ("    describe \"A perch.\"\n","","missing string describe"),
+        ("    describe \"A stone.\"\n","","missing string describe"),
+        // What is said of a thing a person can hold is the codex pack's; the world pack refuses it.
+        ("fish \"Test Perch\" {","fish \"Test Perch\" {\n    describe \"A perch.\"","unknown field describe"),
         ("    from how=\"chest\" id=\"test-cache\"\n","","missing field from"),
         ("worth 2","worth 2\n    weight 3","unknown field weight"),
         ("worth 2","worth 2\n    worth 3","duplicate field worth"),
@@ -202,7 +204,7 @@ fn a_floors_life_is_refused_for_each_name_kind_and_sum_it_gets_wrong() {
         ("makes \"Test Rod\" qty=1","makes \"Test Rod\"","makes requires qty="),
         ("material \"Test Pelt\" {","material \"Test Pelt\" worth=2 {","material takes one name and no properties"),
         ("vista \"Test Stone\" {","vista \"Test Stone\" {\n    location \"East Hills\"\n    describe \"A stone.\"\n    best-at \"fog\"\n}\nvista \"Test Stone\" {","duplicate entity"),
-        ("fish \"Test Perch\" {","fish \"Test Perch\" {\n    describe \"A perch.\"\n}\nfish \"Test Perch\" {","duplicate entity"),
+        ("fish \"Test Perch\" {","fish \"Test Perch\" {\n}\nfish \"Test Perch\" {","duplicate entity"),
     ] {
         assert_eq!(LIFE.matches(from).count(),1,"`{from}` is written once");
         let fixture=declared(&LIFE.replacen(from,to,1));

@@ -11,7 +11,6 @@ item "Mud Minnow" {
 }
 
 fish "Mud Minnow" {
-    describe "A brown finger-length fish of still margins, more bone than meat. It is what a first cast brings up, and it mostly goes back in."
 }
 
 item "Pond Loach" {
@@ -22,7 +21,6 @@ item "Pond Loach" {
 }
 
 fish "Pond Loach" {
-    describe "A slippery bottom fish with whiskers, the length of a hand. It buries itself in silt when the weather turns and comes out for a worm."
 }
 
 item "Silver Sardine" {
@@ -33,7 +31,6 @@ item "Silver Sardine" {
 }
 
 fish "Silver Sardine" {
-    describe "A small bright fish that crosses the mere in shoals wide enough to darken the water. A cast into a shoal fills a basket; a cast between shoals brings nothing."
 }
 
 item "River Dace" {
@@ -44,7 +41,6 @@ item "River Dace" {
 }
 
 fish "River Dace" {
-    describe "A slim silver fish that holds in fast water with its nose upstream. It takes anything that drifts past and fights for about a breath."
 }
 
 item "Brown Perch" {
@@ -55,7 +51,6 @@ item "Brown Perch" {
 }
 
 fish "Brown Perch" {
-    describe "A striped, spiny-backed fish that waits among reed stems for something smaller. Its flesh is white and firm and comes off the bone in flakes."
 }
 
 item "Pond Carp" {
@@ -66,7 +61,6 @@ item "Pond Carp" {
 }
 
 fish "Pond Carp" {
-    describe "A deep-bodied bronze fish that roots in the mud of slow water. It tastes of the pond it came from unless it is cooked with something sharp or sweet."
 }
 
 item "Crayfish" {
@@ -77,7 +71,6 @@ item "Crayfish" {
 }
 
 fish "Crayfish" {
-    describe "A dull green crayfish that walks the stones backwards at night. It is taken with a worm on a string by anyone patient enough not to pull."
 }
 
 item "Rainbow Trout" {
@@ -88,7 +81,6 @@ item "Rainbow Trout" {
 }
 
 fish "Rainbow Trout" {
-    describe "A spotted trout with a red band down its side, found only in clean moving water. It rises at dusk to whatever lands on the surface and is gone at the first shadow on the bank."
 }
 
 item "Speckled Char" {
@@ -99,7 +91,6 @@ item "Speckled Char" {
 }
 
 fish "Speckled Char" {
-    describe "A dark, pale-spotted fish of the coldest water on the floor. It bites hard, runs straight for the stones, and parts any line that is not on a proper rod."
 }
 
 item "Whiskered Catfish" {
@@ -110,7 +101,6 @@ item "Whiskered Catfish" {
 }
 
 fish "Whiskered Catfish" {
-    describe "A broad-headed, scaleless fish as long as an arm that lies in the mere's deepest mud by day. It feeds after dark, by smell."
 }
 
 item "River Eel" {
@@ -121,7 +111,6 @@ item "River Eel" {
 }
 
 fish "River Eel" {
-    describe "A yard of brown-backed eel that leaves the millrace stonework at night to hunt. It is still moving an hour after it is landed."
 }
 
 item "Golden Koi" {
@@ -132,7 +121,6 @@ item "Golden Koi" {
 }
 
 fish "Golden Koi" {
-    describe "A carp the colour of new brass, found in one small pool and nowhere else on the floor. Slow and wary, and worth more than a week's hunting to whoever brings one in unmarked."
 }
 
 item "Moonscale Salmon" {
@@ -143,7 +131,6 @@ item "Moonscale Salmon" {
 }
 
 fish "Moonscale Salmon" {
-    describe "A silver salmon whose flanks go pale blue in moonlight. It runs the millrace only on clear nights and is back in deep water before the sky greys."
 }
 
 item "Glass Pike" {
@@ -154,7 +141,6 @@ item "Glass Pike" {
 }
 
 fish "Glass Pike" {
-    describe "A long pale pike, nearly clear along the belly, that hangs motionless under the mere's lily beds. The first an angler knows of it is the strike."
 }
 
 item "The Old King of the Mere" {
@@ -168,7 +154,6 @@ fish "The Old King of the Mere" {
     named #true
     strength 620
     lore "Anglers at the Silver Shoal say he has taken the line off every pole on that bank at one time or another, and that he comes up afterwards to look at whoever lost him."
-    describe "A carp the size of a hall door, grey-gold, with a notch out of its tail fin. It keeps to the deep middle of the mere and comes into the shallows on fog mornings."
 }
 
 item "The Millrace Widow" {
@@ -182,7 +167,6 @@ fish "The Millrace Widow" {
     named #true
     strength 600
     lore "Tolbana's anglers say there were once cock pike in the race and that she ate the last of them years ago. Every line that has hooked her came back cut on the stones under the wheel."
-    describe "A hen pike as long as a tall man's leg and black along the back, who holds in the pool below the wheel of Tolbana's old mill. She moves in the last dark before dawn."
 }
 
 water "The Mere" {

@@ -1,0 +1,222 @@
+pack "codex"
+
+// What is said of floor 10, carried over from docs/floors/10-sazanka.md.
+
+// Places.
+place "Bamboo Hills" "Bamboo close enough to turn every track into a corridor. New shoots push up through the litter in the warm season, as thick as an arm. Vipers hang in it, boars root through it, and scouts of the castle stand behind screens of woven stems that look like more bamboo. In one narrow clearing the stems knock on one side while the other stays still enough to hear a leaf land: the **Bamboo Wind Gap**."
+place "Stone Terraces" "Long stairways and retaining walls of dark stone. Small plots of buckwheat stand between the upper steps, white when they flower. The castle's spearmen and its grey footmen come down this far, and boars come up."
+place "Serpent Road" "A paved road coiling round the mountain in narrow exposed turns, with a stone post at each. Screens of bamboo stand wherever a traveller might otherwise see the next bend. Mugwort grows silver along its verges."
+place "Red Gate Pass" "A high red gate above a switchback path, watched from ledges cut in the rock. Its lower beam is polished where hands have steadied themselves. Persimmon trees stand behind it, bare in the cold with the fruit still on them."
+place "Ronin Shrine" "Low timber halls and a yard open to the weather, with nobody to keep them. There are posts in the yard, crossed at shoulder height by old cuts. Swordsmen of the castle come here to practise, alone, and treat it as theirs."
+place "Hidden Forge" "A small smithy behind a waterfall and a split rock door. The hearth is cold. A row of clean tongs hangs under a shelf of bamboo, and spray from the fall beads on the ash without disturbing it. It is not found by following a road. A captain of the castle holds the doorway, and the way into the tower is through it."
+place "Thousand Snake Castle" "A low entry hall with timber screens painted in green coils. The painted eyes are worn away at shoulder height where people have brushed past. The one screen with no eyes left at all slides aside from the bottom."
+place "Thousand Snake Castle Level 2" "A court built round a narrow stone drain that carries mist down toward the terraces. Bamboo knocks beyond the east wall. A copper pin in the grate marks the safe stair; the grate itself covers a drop."
+place "Thousand Snake Castle Level 3" "A long tiled gallery with shallow alcoves, each just deep enough for one person to stand in. A draught moves from alcove to alcove and dies at the one with two nail holes."
+place "Thousand Snake Castle Level 4" "A stair between blocks of red gate stone set close enough to brush a shoulder. Dust leaves thin red stripes on the steps. Bamboo has been brought in and stood in the corners, and it knocks, though there is no wind."
+place "Thousand Snake Castle Level 5" "A practice court with cut posts and a dry well. Footprints stop in a clean ring round the well. Under its wooden cover is a narrow stair."
+place "Thousand Snake Castle Level 6" "A gallery beneath hanging serpent banners and polished pillars. The cloth ends stir though the windows are shut. One banner has a mended hem."
+place "Serpent Banner Hall" "A long polished hall under hanging banners, with no cover between the pillars."
+place "Sazanka" "A tiled hill town of straight streets, timber gates and stone drains, at the foot of the terraces. It stands where the weir water is divided, because whoever keeps the boards decides which plots are flooded and when, and a town grew round that office. The drains under its streets carry the dawn mist away and are swept. A hedge with a dark glossy leaf and a red winter flower lines every lane, and its seed is pressed for a thin clear oil that the town sells to everyone who owns a blade. There is a smith at the copper gate, an armorer, an apothecary, and a terrace keeper."
+place "Kuroe" "A small walled village at the place where the castle road begins to climb. It is there because the road is: for as long as anyone knows, Kuroe has been the last place a person can turn back, and it has made its living from those about to go up and those who have come down. Its trade is fitting. Kuroe's fitters make the guards, collars and wrappings of swords to tolerances they test with slips of hard steel, and they do not say for whom they first learned it. Red beans are grown in its walled plots."
+
+// Fish.
+item "Terrace Minnow" "A bronze fish no longer than a rice grain's husk is wide, three to a thimble, that passes from plot to plot whenever the weir water rises over the lips of the channels. It eats mosquito larvae, and terrace keepers count it as part of the crop."
+item "Stone Spined Goby" "A broad-headed little fish that wedges itself under the pebbles of the bamboo run with only its face showing. It has a spine on each gill cover and is picked up carefully."
+item "Silver Hill Dace" "A slim bright fish of the gravel above the weir. It rises to anything on the surface and is what the town's children learn to catch."
+item "Ricefield Carp" "A round-bellied carp that feeds along the edge of a flooded terrace without ever entering the planted rows, as if it had been told. Each plot has its own, and some have been in the same family of terrace keepers for three generations."
+item "Bamboo Loach" "A long thin loach that feels along the roots binding the run's banks with its barbels. It is taken by hand, at night, with a lamp."
+item "Redfin Crucian" "A small deep carp with a bright red lower fin, seen when it tips up to feed under drifting bamboo leaves. It is simmered whole until the bones are soft."
+item "Hill Ayu" "A slender fish with a gold mark behind the gill, which grazes the green film from stones in the weir current and tastes faintly of cucumber because of it. It lives a single year. Sazanka salts and grills it on a stick."
+item "Spotted Bamboo Char" "A char with white spots crowded toward its tail, holding under the deepest root shelf of the run. It takes one bait in a day and remembers the place."
+item "Sazanka Spring Trout" "A trout with a clean pink flank, from the cold spring that feeds the hidden forge pool. The water there is so clear that the fish seems to hang in air."
+item "Long River Eel" "An eel that curls its thick tail round the stones of a terrace channel to hold against a net. On wet nights it crosses the paths between plots after frogs, and is met by people going home."
+item "Red Gate Salmon" "A large hook-jawed fish with reddish sides that lies in the sheltered spring water below the pass. No stream on the floor runs to any sea, and nobody can say where it has come from or how."
+item "Old White Whisker" "A catfish of the weir hole with two long pale barbels and a flat jaw scarred by the weir. The terrace keeper says it has outlasted three sets of weir boards and will likely outlast the fourth."
+item "Red Sleeve" "A long trout of the forge pool with a broad red patch behind one fin, as though colour had run down from its shoulder. Smiths who use the forge's water leave their first cup untouched when that red passes the intake stone."
+
+// Materials.
+item "Green-Scale Plate" "A plate of green scale from the coat of a snake-folk scout: their own shed scale, gathered, graded and sewn to leather by their own people. Sazanka's armorer unpicks the coats and uses the plates again. It is light, it does not rust, and it is the hide of this floor."
+item "White-Coil Fang" "A long fang, from a snake-folk spearman or sentinel, or from the castle's constrictor, whose teeth are solid and not hollow. It is worked as bone. Kuroe's fitters cut it into the pegs that hold a hilt to its tang, for which nothing else is quite hard enough."
+item "Castle Rivet" "A small domed rivet from an ashigaru's lamellar or the seams of the red stoneguard, where iron pins hold block to block. They are of a good soft iron, all one size, and the smith buys them by weight."
+item "Samurai Mask Shard" "A piece of a broken iron mask, lacquered black on the face and bare within. The masks are forged of a steel better than anything sold on the floor, folded many times; a handful of shards welded together makes a blade. The spider in the tower hangs them in its web, for whatever reason it hangs things."
+item "Bamboo Viper Venom" "The venom of a bamboo viper or a red-ring serpent, pressed from the gland into a short joint of bamboo stopped with wax. The apothecary buys it for antidote and for edge coating, and the emptied gland skin, cured, is the finest thin leather the floor has."
+item "Razorback Tusk" "A tusk from a hill boar or the great boar of the pass: ivory-pale, curved, hard through. It is the floor's material for anything white and fine, sword fittings above all, and the snake-folk prize it as much as the towns do."
+
+// Keys.
+item "White-Coil Crest" "The pale crest from the general's helm, with its fixing tongue bent outward by the blow that knocked it loose. It is horn, lacquered white, and lighter than it looks."
+item "Kagachi Serpent Crest" "A serpent worked in dark metal, coiled, from the guard of the lord's right arm. It is taken only by breaking that arm. The coil has a thousand scales, each cut separately, and Kuroe's fitters who have seen one say it was not made on this floor."
+item "Razorback Root Tusk" "A tusk of the great boar with the whole root, as long again as the part that showed. It comes only from a head left working, which means letting the animal keep charging until it falls."
+item "Duelist's Palm Washer" "A thin washer of soft metal from beneath the hilt of a castle duelist's sword, shaped by years of one palm. It is recovered with the hand, before heavier blows crush its lip."
+item "White Whisker Jaw Bar" "The long white bar of bone from the old catfish's lower jaw, grooved along its underside as if for a cord."
+item "Red Sleeve Shoulder Scale" "One scale from just behind the leading fin of the forge pool's trout, thicker than any on its flank, with a red edge that does not fade when it dries."
+item "Forge Linen Wrapping" "A length of fine linen from the deepest drawer of the hidden forge's tool chest, sealed from soot with a strip of wax. It was kept for wrapping a finished blade and has never been used."
+item "Shrine Copper Washer" "A wide copper washer with a slightly raised inner edge, for seating a guard, found under a tray of bent ones in the shrine's store. Whoever sorted that tray knew which one was good."
+item "Kuroe Fitter's Slip" "A thin slip of hard steel that a Kuroe fitter uses to test a narrow joint. He gives away the last true one of an old set when he has at last been brought the stock for a new."
+item "Hidden Forge Seal" "A stamp of dark stone from the forge behind the fall, cut with a maker's mark that nobody now uses. Sazanka's smith asks for it, and gives a long blade for it, because he wants to know whether the forge can be had back."
+
+// What the floor gives the pot.
+item "Hill Boar Loin" "The loin of a hill boar, dark, close-grained, with a rim of hard white fat. It tastes of bamboo shoot and persimmon, which is what the animal ate. It is the meat of the floor."
+item "Bamboo Serpent Cut" "A length of viper or ringed serpent, skinned and boned, white and mild. Kuroe eats it without comment. Sazanka eats it and says it is eel."
+item "Castle Salted Fowl" "A small fowl from the castle's own flocks, split and salted hard by the footmen who keep them. It is taken from an ashigaru's basket, never bought, and has to be soaked a night before it can be cooked."
+item "Terrace Buckwheat" "The three-cornered grain of the dry upper plots, grey when milled. It grows where the terraces are too high for water and too thin for anything else, and it is the town's noodle."
+item "Young Bamboo Shoots" "New shoots cut from the litter before they have stood a day, pale and conical in a brown sheath. They are boiled to take the sharpness off. Left two days more they are wood."
+item "Hill Maitake" "A mushroom that grows in a ruffled grey-brown mass at the foot of an old tree, a single clump as heavy as a child. Finders keep the tree to themselves, since it fruits in the same place each year."
+item "Red Gate Persimmon" "An orange fruit from the trees behind the pass, astringent enough to dry the mouth until frost has been on it. It is picked late and hung in strings to dry under eaves."
+item "Road Mugwort" "A grey-green herb with silver undersides to its leaves, growing along the Serpent Road's verges. The young leaves are pounded into cakes and the old ones are dried for medicine."
+item "Mountain Adzuki" "Small dark red beans from the walled plots of Kuroe. They are the bean the grocers sell dried on every floor below, here eaten fresh."
+item "Millet Rice Bait" "Cooked millet and rice pressed together into pellets, pale and sticky. Carp and crucian take it. It is also, with salt, what a terrace keeper has in his sleeve at midday."
+item "Boar Fat Bait" "Cubes of the hard white loin fat, which hold a hook in cold spring water. The trout of the upper pools will take little else."
+item "Sazanka White Miso" "A pale, mild paste of fermented beans and rice made by one person in Sazanka who was trying to remember a taste, and after many jars did. It is traded for the means to make the next jar."
+
+// What is cooked from it.
+item "Boar and Bamboo Pot" "Boar loin sliced thin and simmered with bamboo shoots in a wide shallow pot set on the table. People take from it as it cooks, and the broth at the end is the best of it."
+item "Serpent with Mugwort" "Serpent cut in short lengths, fried, and tossed with young mugwort leaves, whose bitterness the mild meat needs."
+item "Castle Fowl Mushroom Rice" "Soaked salted fowl and torn maitake steamed on top of rice, so that the fat and the mushroom's juice run down through the pot."
+item "Weir Fish Salt Grill" "Ayu and dace from the weir reach, salted, threaded on bamboo skewers bent so the fish seems to swim, and stood round a fire. Sazanka sells them by the stick at its gates."
+item "Bamboo Run Fish Pot" "Loach and crucian simmered whole in a small iron pot with a little mild paste until the bones can be eaten."
+item "Three Hill Fish Broth" "Char from the run, trout from the forge spring and eel from the terrace channels in one clear broth. The trout is the hard part; it means someone has been to the pool."
+item "Eel and Salmon Glaze" "Eel and a cut of the pass salmon grilled under a dark sweet glaze. With the dark sauce from the canal floor and this floor's own paste, the glaze is at last nearly what its cooks remember."
+item "The Terrace Homecoming Table" "Old White Whisker in a pot at the centre and Red Sleeve laid whole along a board, with bowls of buckwheat noodles for twelve. It is named for a meal people ate with their families once a year, and it has not been laid."
+item "Mugwort and Shoot Broth" "A thin green broth of bamboo shoot and young mugwort, strained of everything else. It is the first course of most meals in Kuroe."
+item "Persimmon Bean Cakes" "Dried persimmon chopped into sweet red bean paste and wrapped in a soft pounded cake. They are made for the day of the sunning and eaten indoors."
+item "Sazanka Boar Cutlet Bowl" "A slice of boar loin crumbed and fried, cut in strips, and laid over rice. Somebody who came up from below asked the Buckwheat Room for it, described it, and was given this."
+item "Millet Cakes in Boar Fat" "Leftover bait millet pressed flat and fried in rendered boar fat until the outside is hard and gold. A terrace keeper's supper."
+item "Sazanka Buckwheat Supper" "The Buckwheat Room's dish: noodles cut by hand within sight of the tables, served cold on a bamboo mat with a cup of dark dipping broth, and the hot noodle water brought afterwards to drink."
+item "Kuroe Bean Milk Bowl" "The Bean Bowl's dish: red beans cooked soft in warm bean milk, barely sweetened, eaten with a spoon. The same pot, thinned, is the tavern's cup."
+
+// What is drunk.
+item "Sazanka Roasted Grain Tea" "Buckwheat and barley roasted dark and steeped. It is brown, smells of toast, and is poured without being asked for at every table in the town."
+item "Kuroe Warm Bean Milk" "Beans soaked, ground, boiled and strained, served warm in a cup. It is what Kuroe sets on the step for the sunning."
+item "Terrace Rice Wine" "A clear wine of the lower terraces' rice, brewed in the cold of the year in cedar tubs. It is served warm in small cups, to adults, and not much of it is made."
+item "Bamboo Hill Green Tea" "Leaf from bushes grown in the bamboo's shade, steeped briefly in water well off the boil. It is the nearest thing in the Lowlands to the tea people remember, and they go quiet over it here as they do below."
+item "Ripe Persimmon Water" "A soft persimmon, one that the frost has sweetened, crushed into cold spring water. It is given to children."
+
+// Remedies and the shelf.
+item "Eastern Draught" "The common green draught as Sazanka's apothecary makes it, on mugwort. It closes a shallow cut and smells like the roadside after rain."
+item "Road Mugwort Draught" "The household's steeped version. The silver backs of the leaves are washed first, since the down on them catches in the throat."
+item "Strong Road Mugwort Draught" "The same reduced and strained through fresh cloth. It is dark, very bitter, and taken in a small cup with something sweet to follow."
+item "Viper Antidote" "A bitter mash of bamboo shoot and vinegar, with a drop of the viper's own venom worked in. It ends a serpent's poison and keeps a second bite from taking for a while. Anyone who cuts bamboo carries it."
+item "Steady-Hand Tonic" "A pale brew of shoot and green tea that quickens the hands and stills a tremor for the length of one bout. Kuroe's fitters drink it before close work, and so do those who are going up to answer a bow."
+item "Banner Hall Slow Draught" "Dried persimmon simmered thick. It gives strength back gradually over the time of a meal, and is the last thing a raid drinks on the gallery under the banners."
+item "Sazanka Bamboo Bandage" "A firm bandage woven of beaten bamboo fibre, with a pad that has shoot juice pressed into it. It stops bleeding and holds a limb straight as well."
+item "Sazanka Bamboo Net" "A hand net stretched on split bamboo ribs, which springs open when it is thrown. It will hold a viper, or the snout of a boar, for as long as it takes to get past on a stair."
+item "Sazanka Mugwort Venom Phial" "A small lacquered phial of venom thinned with bitter mugwort water, for coating an edge. It is the snake-folk's own practice, copied."
+
+// Gear.
+item "Sazanka Rapier" "A straight thrusting blade with a small round guard of boar tusk, light, and oiled with the town's own hedge oil. It is made for the spear-folk's game of point and distance."
+item "Kuroe Spear" "A spear on a lacquered shaft, with a collar fitted by a Kuroe fitter so closely that no rivet shows. The lacquer keeps the hand from slipping in mist."
+item "Serpent-Guard Mace" "An iron mace with a long handguard shaped to catch a blade, forged after too many of the town's people had tried to parry a duelist with a plain one."
+item "Red-Gate Halberd" "A tall halberd lacquered red on the shaft, of the pattern that stands in the racks at the pass. The blade is long enough to reach over a terrace wall."
+item "Sazanka Plain Sword" "A straight single-handed sword in a wooden scabbard, with a square guard. It is honest work, and looks short beside what the castle carries."
+item "Sazanka Plain Curved Sword" "A short curved blade with a cord grip, the hill farmer's sidearm, as often used to split bamboo as for anything else."
+item "Sazanka Plain Knife" "A thick-backed knife with a chisel point, carried in the sash. Bamboo cutters use the same knife to split stems, and it is ground on one side only."
+item "Sazanka Plain Hammer" "A hammer with a small heavy head on a long springy haft of bamboo root, which takes up the shock of a blow on stone."
+item "Sazanka Plain Staff" "A staff of seasoned bamboo with the joints filed smooth and both ends capped in iron. It weighs almost nothing and does not break."
+item "Sazanka Plain Hand Axe" "A hatchet with a straight edge and a hooked heel, for cutting bamboo close to the ground."
+item "Sazanka Plain Greataxe" "A broad axe on a long haft, kept by the terrace keepers against boars and too heavy for any other use."
+item "Sazanka Plain Greatsword" "A long straight two-handed sword. The smith makes it straight because he was taught straight, and says so to anyone who asks why it is not curved."
+item "Sazanka Plain War Pick" "A pick with a short square beak, made for the seams of lamellar and the joints between blocks."
+item "Sazanka Headguard" "An open iron cap with a neck curtain of laced plates, lighter than a helm and cooler in the sun."
+item "Serpent Scale Do" "A cuirass of green scale plates relaced on new leather in the castle's own manner, which wraps the body and ties at the right side."
+item "Castle Kote" "Sleeves of cloth sewn with small iron plates and mail at the elbow, taken from the ashigaru's pattern. They leave the palm bare."
+item "Hill Traveler Greaves" "Shin guards of split bamboo laced over cloth, worn by everyone who walks the hills, with or without a weapon."
+item "White-Coil Cloak" "A pale cloak of the sentinels' cut, short on the sword side. Wearing one on the road is understood by the castle as a statement."
+item "Sazanka Plain Armguards" "Padded cloth guards that tie at wrist and elbow with flat cords."
+item "Sazanka Plain Leggings" "Close cloth leggings bound with a spiral of cord from ankle to knee, against vipers in the litter and leeches in the wet plots."
+item "Iron-Mask Katana" "The two-handed sword of an iron-mask samurai, as it was carried: long, single-edged, gently curved, with a guard of blackened iron. It has to be won from someone who bowed first."
+item "Hidden Forge Katana" "A blade of the same form found unfinished in the forge behind the fall, with file marks still on the tang. Whoever made it had the pattern right, and no mask."
+item "White-Coil Nodachi" "A sword longer than its bearer is tall, on the sentinels' pattern, its guard seated with a fitter's true slip. Sazanka's smith gives one for the forge's seal, an errand he calls Seal of the Hidden Forge, and a Kuroe fitter shares the fold-out drawing with whoever supplies his gauges."
+item "Kagachi Katana" "The lord's own form of blade, black, made on his serpent crest for a guard and pinned through the old catfish's jaw bar."
+item "White Whisker Nodachi" "The same crest and the same jaw bar on a blade a hand longer, for someone who wanted reach and had the shoulders for it."
+item "White Coil Crest Spear" "A guard spear with the general's pale crest fixed below the head as the sentinels fix theirs."
+item "Root Tusk Katana" "A katana whose whole hilt is one root tusk of the great boar, hollowed for the tang. One lies in a pay box inside the base of a banner stand before the final hall."
+item "Linen Coil Katana" "A katana with the white crest for its guard and Red Sleeve's scale set under the wrapping where the thumb rests."
+item "Palm Washer Fleuret" "A thrusting sword seated on a duelist's worn washer, so that it sits in the hand as though it had been carried for years."
+item "Forge Linen Head Wrap" "A head wrap cut from the forge's unused linen, every skin-facing edge marked before the shears touched it."
+item "Copper Seat Arm Wraps" "Arm wraps closed at the wrist on the shrine's copper washer."
+item "Fitter's Bamboo Staff" "A bamboo staff with the fitter's steel slip let into its head, edge up."
+item "Terrace Bamboo Rod" "A single light cane, long enough to reach across a planting channel from the path. It has no joint to reinforce and no strength for the oldest fish."
+item "Red Sleeve Rod" "Two lengths of bamboo overlapped and bound in fine forge linen under a smooth outer wrap, so that the split ends cannot open. A fingertip drawn along the joint finds no ridge."
+item "Sazanka Low Supper Table" "A table on legs a hand high, for people who sit on folded bedding. It keeps the bowls off the floor and little more."
+item "Kuroe Layered Coverlet" "A coverlet stitched in separate layers that can be aired one at a time, so the bed is never left bare."
+item "Hidden Forge Copper Lamp" "A lamp with a shallow copper shade that throws its light down onto a low table and keeps it out of the eyes across it. The pattern was taken from the one still hanging in the forge."
+
+// Books.
+item "The Hill Workshop" "A Kuroe fitter's book, sold in Sazanka: plain weapons, low furniture, and the small allowances that make a bamboo joint comfortable in the hand."
+item "A Table Almost Remembered" "A hill cook's old recipes for boar and bamboo, with newer pages bound in between by other hands: a cutlet bowl, cold noodles, a glaze."
+item "Grain in the Cup" "A book of drinks that keeps grain tea, leaf tea and rice wine in three separate chapters, though all are served in the same covered cups."
+item "Water before the Forge" "An angler's book that tells the clean spring pool from the channel that feeds the work yard, and warns against fishing the second."
+item "The Fitter's Long Blade" "The long sword's drawing on a folded sheet, with a strip beside it showing how guard and tang must meet."
+item "Beneath the Sword Guard" "Roots, washers and crest tongues, each drawn where it lies hidden inside the finished weapon. It was behind a low offering shelf at the shrine, in a box whose back lifts and does not swing."
+item "The Unscorched Fold" "Patterns laid out on clean forge linen. It was in the broad lower rail of a folding screen in the castle."
+item "Bamboo without a Raised Joint" "How to overlap bamboo and turn linen so that a finger finds nothing. It lay above a ceiling beam in the shrine, under spare lengths."
+item "The Serpent Banner Armourer" "One bound set of sword patterns behind the banner stand in the last hall, found after Kagachi falls. The measures in it are for longer arms."
+
+// What is eaten on this floor that the world pack has no entry for.
+fodder "Terrace Frogs and Mice" "Frogs of the wet plots and mice of the bamboo litter, in numbers that keep every snake on the tenth floor fed."
+fodder "Castle Fowl" "The hens the footmen keep within the Thousand Snake Castle, salted for its kitchens and put live into the gallery."
+fodder "Lamp Moths" "Big moths and beetles drawn up the mountain at night by the castle's lamps."
+
+// Creatures.
+creature "Green-Scale Snakefolk" {
+    says "Their scouts: slight, in coats of green scale, carrying a short hooked knife. They work the bamboo and the castle's lowest hall from behind screens of woven stems. They live on boar meat and river fish like the rest, and hill boars kill the careless ones. A scout does not come out. It cuts at the ankle of whoever passes its screen, draws the hook along a wall to turn the answering stroke, and leaves the rest to whoever it was screening for."
+    sign "A screen of woven stems standing where no farmer would have put one."
+    eats "Hill Boar" "Castle Fowl"
+}
+creature "Snakefolk Spearman" {
+    says "Lean, belted in white cord, with a lacquered spear that has a knot of the same cord tied below the head. They keep the terraces and the road in ones and twos, and each fights alone. The spear is shown at the height of the eyes and then driven in at the belt; a blade that rushes them is let run along the shaft while the spearman steps behind a post. They are fencers and enjoy it. Farmers on the upper plots have watched two of them fight each other for a morning over which should stand at a gate."
+    eats "Hill Boar" "Castle Fowl"
+}
+creature "White-Coil Sentinel" {
+    says "The tall guard of the pass and the castle's doors, in pale plate with a crested helm, a coil worked in silver above the brow. They do not range. One stands at the head of a stair with a long guard spear lowered across the steps, plants a heel between two seams of the floor, and takes whatever comes on the shaft."
+    sign "Only that a stair which should be empty has someone at the top of it, and has had since before the person climbing was born."
+    eats "Hill Boar" "Castle Fowl"
+}
+creature "Castle Ashigaru" {
+    says "A footman in ash-grey lamellar with a short blade, one sleeve stitched in red, and an iron cap with a face cloth. They come down to the terraces in files to take the castle's share of the harvest, and they are the only one of the castle's people who fight as a crowd. A footman breaks into a single file with its shoulder and cuts at the nearest hand, and with its back to a wall drives the hilt into whatever is pressed against it. They keep the castle's fowl, and a file of them carrying baskets is as likely as a file carrying blades."
+    eats "Hill Boar" "Castle Fowl"
+}
+creature "Iron-Mask Samurai" {
+    says "A warrior in dark iron scale and a full iron mask, with a red cord through the cheek of it, carrying the long two-handed sword of this floor. It stands at the pass and in the castle's upper courts. It bows before it fights. Then it cuts once, from shoulder to hip, and if that has settled the matter it lowers the blade beside the fallen and waits for the next to come forward; it will not strike a second person while the first is still standing against it, and it will yield when it is beaten. People who answer the bow are fought fairly. People who do not are still bowed to."
+    eats "Hill Boar" "Castle Fowl"
+}
+creature "Serpent Castle Duelist" {
+    says "A swordsman with a long narrow blade, wrists bound in black cord, masked in lacquer. They are found at the empty shrine, practising, and in the tower. A duelist puts its point on its opponent's sword hand and keeps it there, and cuts only when the fingers open. If the first stroke fails it is behind a pillar before the second can be answered."
+    sign "Posts in the shrine yard cut to pieces at the height of a wrist."
+    eats "Hill Boar" "Castle Fowl"
+}
+creature "Bamboo Viper" {
+    says "A green snake as long as an arm, pale beneath, narrow-headed, that lives in the bamboo above the reach of boars. It eats tree frogs and mice. Boars eat it whenever it comes to ground, and red-ring serpents hunt it in the stems. It hangs by the tail above a path and bites the first neck that goes under; then it slides down the culm and through the next wall of stems, and does not stay to see what the bite has done."
+    sign "None that a person could read, which is the reason to walk the bamboo with a hat on."
+    eats "Terrace Frogs and Mice"
+}
+creature "Red-Ring Serpent" {
+    says "A heavier snake banded in red and black, found on the Serpent Road and in the castle. It eats frogs, vipers and eggs. The road's paving is the one place warm enough and clear enough of boars for it, and on a sunny afternoon there are cast skins on every post. They hunt two or three together: one loops a stone post and sweeps its tail through a file of walkers while another, behind, strikes at the smallest. They draw off as soon as they are hurt. Porters on the road walk with the children in the middle."
+    sign "Cast skins on every post of the Serpent Road on a sunny afternoon."
+    eats "Terrace Frogs and Mice" "Bamboo Viper" "Castle Fowl"
+}
+creature "Castle Constrictor" {
+    says "A dull green snake as thick as a man's thigh, kept in the tiled gallery of the castle's third level and fed there. It has never hunted for itself and has no fear of people. It does not bite. It comes down the gallery with its head low, takes the foremost shield bearer in its coils, and pushes the rest of the line backward with the weight of its body."
+    sign "A draught of warm air and a smell like a hen house are the only warning the gallery gives."
+    eats "Hill Boar" "Castle Fowl"
+}
+creature "Hill Boar" {
+    says "A dark boar with a short stiff mane and pale tusks, heavier than the frenzy boar of the lowest floor and a good deal bolder. It lives in the bamboo and raids the terraces by night for shoots, roots and grain. It kills and eats snakes, and a viper's bite does little through its hide. Snake-folk hunt it; the castle's constrictor is fed its young. It roots along a terrace edge and charges the first boot it uncovers, and swings its head between two stones to throw grit up a stair. Bamboo leaves caught in its mane are often the first thing seen of it above a wall."
+    sign "A terrace wall with the earth rooted out from under its foot, and a clapper knocked off its pivot, mean boar."
+    eats "Young Bamboo Shoots" "Hill Maitake" "Red Gate Persimmon" "Bamboo Viper"
+}
+creature "Razorback Boar" {
+    says "The great boar of the Red Gate Pass, the size of a small ox, with a ridge of bristle along the spine and tusks rooted deep in a skull like a doorstep. It eats persimmons under the gate and anything it likes elsewhere, and nothing troubles it; the sentinels step aside. It blows dust across the steps and charges whoever coughs, head down, forehead first, through a line of shields, and it keeps coming at whoever hurt it last until one of them is dead. A tusk comes out with its whole root only from a head that was never struck."
+    sign "The bark of the persimmon trees is stripped to the height of its shoulder."
+    eats "Red Gate Persimmon" "Young Bamboo Shoots" "Bamboo Viper"
+}
+creature "Bamboo Bell Spider" {
+    says "A pale spider the size of a hand basin, which strings its web between hollow bamboo stems on the castle's upper stair. On this floor the knock of bamboo means a clapper, a tended plot and people near. The spider has learned that it brings them. It tugs a strand until the stems strike together, and what comes to look is drawn in; then it throws a short line across the stair behind the first rank, so that those in front cannot easily go back. It does not understand the sound. It eats the moths that come to the castle's lamps, and among the husks in its web are the bronze seed cases of a tree that does not grow on this floor."
+    sign "The knock of bamboo on a stair where there is no plot and no clapper."
+    eats "Lamp Moths"
+}
+creature "Red Stair Stoneguard" {
+    says "A narrow figure built of red gate blocks, square-shouldered, mortarless, with a seam across the face where two blocks meet. It stands on the castle's top stairs and is older than they are. It eats nothing and leaves red dust where it has shifted. It turns a shoulder into the stair and feints with a block the size of a hand; then it moves one foot aside to leave a gap, and closes the gap on whoever steps into it. It is a thing of the same family as the keepers of the dry ruins five floors down, made for one post and still at it."
+    sign "Red dust on a stair, where it has shifted."
+    eats-nothing
+}

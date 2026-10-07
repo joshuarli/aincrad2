@@ -33,14 +33,12 @@ world {
     }
 
     key "Varang Wing Spur" {
-        describe "A thick spur projects from Varang's left wing joint and is released when that wing is broken."
         from how="boss-part" id="Varang The Black Wyvern"
         harvest part="left-wing" state="broken"
         chance 1000
     }
 
     key "Blackfang Keelbone" {
-        describe "A keelbone comes free at the broken root of Blackfang's right wing; the wyvern can no longer wheel above that side."
         from how="boss-part" id="Blackfang Wyvern"
         harvest part="right-wing" state="broken"
         chance 1000
@@ -54,7 +52,6 @@ world {
     }
 
     key "Iron Jaw Socket Fang" {
-        describe "The deep-rooted fang comes with its socket rim if the hound's biting head is never crippled."
         from how="drop" id="Iron-Jaw Hound"
         harvest part="head" state="intact"
         chance 110
@@ -68,7 +65,6 @@ world {
     }
 
     key "Knight's Guard Rivet" {
-        describe "One long guard rivet sits beneath the knight's weapon arm plate, preserved by removing the limb instead of crushing its armour."
         from how="drop" id="Dark Elf Knight"
         harvest part="right-arm" state="severed"
         chance 80
@@ -82,7 +78,6 @@ world {
     }
 
     key "Black Bell Jaw Stone" {
-        describe "A hard jaw plate from the great moor burbot has a black outer surface and a pale freshly cut edge."
         from how="fish" id="Black Moor Loch"
         chance 1000
     }
@@ -95,7 +90,6 @@ world {
     }
 
     key "Ash Fin Leading Ray" {
-        describe "The pale leading ray of Ash Fin's dorsal fin is broad at the root and flexible only towards its tip."
         from how="fish" id="Queen's Road Water"
         chance 1000
     }
@@ -108,7 +102,6 @@ world {
     }
 
     key "Queen's Way Wool Fold" {
-        describe "An old road chest kept this tightly folded wool dry beneath a waxed cover, far from the moor's wet stores."
         from how="chest" id="queen-s-road-dry-chest"
         chance 1000
     }
@@ -121,7 +114,6 @@ world {
     }
 
     key "Watch Fort Iron Clasp" {
-        describe "The clasp from the fort's inner store closes with two opposed hooks rather than a pin that could freeze in its hole."
         from how="chest" id="watch-fort-inner-store"
         chance 1000
     }
@@ -134,7 +126,6 @@ world {
     }
 
     key "Karn Hearthmaker's Rivet" {
-        describe "A hearthmaker parts with one of his long square-shanked rivets after the communal stove has been repaired."
         from how="quest" id="warmth-for-the-watch"
         chance 1000
     }
@@ -358,7 +349,6 @@ world {
     tool "Moor Bank Rod" {
         kind "rod"
         grade-shift 0
-        describe "Its thick corkless wooden grip can be held through wool gloves, but the plain joint cannot stop the loch legends."
     }
 
     recipe "make-moor-bank-rod" {
@@ -386,7 +376,6 @@ world {
         grade-shift 2
         opens "Black Bell"
         opens "Ash Fin"
-        describe "Waxed wool from the old road chest beds the reinforced joint and fills its grip, so a wet glove need not squeeze hard enough to numb the fingers."
     }
 
     recipe "make-ash-fin-rod" {
@@ -413,7 +402,6 @@ world {
     furnishing "Karn Draught Curtain" {
         kind "curtains"
         comfort 1
-        describe "A weighted lower hem rests against the sill instead of lifting whenever wind presses through the window joints."
     }
 
     recipe "make-karn-draught-curtain" {
@@ -439,7 +427,6 @@ world {
     furnishing "Veld Hearth Bed" {
         kind "bed"
         comfort 2
-        describe "A solid footboard shields the sleeper from the cold air moving across the floor towards the hearth."
     }
 
     recipe "make-veld-hearth-bed" {
@@ -465,7 +452,6 @@ world {
     furnishing "Black Keep Coal Stove" {
         kind "stove"
         comfort 2
-        describe "A deep ash pan lets the small stove keep a banked fire without scattering cinders across narrow floorboards."
     }
 
     recipe "make-black-keep-coal-stove" {
