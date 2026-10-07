@@ -28,6 +28,7 @@ make setup     # once (installs the pinned Rust toolchain)
 make help      # everything else
 make ci        # the gate a change must pass: check, test, determinism, battle suites
 make run       # simulate 90 days and write runs/run.*/history.html (SEED=n, DAYS=n)
+# Optional detailed choice scores: target/iteration/worldlab keep-decisions runs/run.…
 ```
 
 ## Headless tools

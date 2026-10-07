@@ -5,8 +5,8 @@
 //! that for every decision of a run would be many times the chronicle, so a history keeps
 //! it for the decisions its page links to: everything each of the dead decided in the
 //! half day before they died, and the decision behind each line of a life story that
-//! opens a why. They are regenerated when a run is saved, by replaying from the day
-//! boundaries the run stored, and written beside the run as `decisions.bin`. Rendering a
+//! opens a why. The keep-decisions command regenerates them on request, by replaying
+//! from the day boundaries the run stored, and writes them as `decisions.bin`. Rendering a
 //! history reads them and replays nothing; a run saved without them tells its reasons and
 //! says the options were not kept.
 use std::path::{Path,PathBuf};

@@ -159,6 +159,11 @@ impl Curve {
         })
     }
 
+    /// Authored points, in ascending input order, excluding unused storage.
+    pub fn points(&self) -> &[(i32, i32)] {
+        &self.points[..usize::from(self.len)]
+    }
+
     pub fn eval(&self, x: i32) -> i32 {
         let pts = &self.points[..usize::from(self.len)];
         let (first, last) = (pts[0], pts[pts.len() - 1]);

@@ -2045,6 +2045,7 @@ curve "uncertainty-danger-by-travel-minutes" 25
 curve "armor-preparation-value" 26
 curve "gossip-worth-by-price" 27
 curve "gossip-stake-by-relevance" 28
+curve "local-attention-strangers" 29
 verb "buy-stock" 10
 verb "sell-stock" 11
 verb "travel" 12

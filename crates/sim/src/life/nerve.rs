@@ -16,7 +16,11 @@ pub struct Course {pub armed:u8,pub highest:u8,pub breaks:[u16;5],pub holds:[u16
 impl Default for Course {fn default()->Self {Self {armed:31,highest:0,breaks:[0;5],holds:[0;5],recent:Vec::new(),marks:Vec::new(),reprieve_until:SimTime(0),poor_sleep_until:0,no_rest_until:SimTime::ZERO,unfed_until:0,next_grade_loss:false,drink_return:0,bathed_day:None,confided_day:None,light_until:SimTime(0),dungeon_minutes:0,collapse_until:0,wandering_until:0,ignored_by:None,asked_turnback:false,light_from:SimTime(0),fire_until:SimTime(0)}}}
 impl World {
     pub fn nerve_threshold(&self,id:PlayerId,level:usize)->u16 {let base=i32::from(self.content.nerve.levels[level].at);u16::try_from(self.stat(id,Stat::Steadiness,base).clamp(1,100)).expect("threshold fits")}
-    pub fn nerve_level(&self,id:PlayerId)->u8 {(0..self.content.nerve.levels.len()).rev().find(|&level|self.players[id.index()].nerve.stress>=self.nerve_threshold(id,level)).map_or(0,|level|level as u8+1)}
+    pub fn nerve_level(&self,id:PlayerId)->u8 {
+        if self.content.nerve.levels.is_empty() {return 0;}
+        let player=&self.players[id.index()];
+        a2_model::reckon::nerve_level_of(&self.content,player.sheet.traits.iter().chain(&player.nerve.leisure.lifestyle).chain(&player.whimsy.ways).copied(),player.conditions.iter().map(|held|(held.kind,held.grade)),player.nerve.stress)
+    }
     pub fn ease_nerve(&mut self,id:PlayerId,amount:u16) {self.ease_nerve_from(id,amount,None);}
     pub fn ease_nerve_from(&mut self,id:PlayerId,amount:u16,source:Option<StressCauseId>) {self.ease_nerve_caused(id,amount,source,None);}
     pub(crate) fn ease_nerve_caused(&mut self,id:PlayerId,amount:u16,source:Option<StressCauseId>,event:Option<EventId>) {let before=self.players[id.index()].nerve.stress;self.players[id.index()].nerve.stress=before.saturating_sub(amount);self.nerve_changed_caused(id,before,source,event);if self.content.nerve.levels.len()==5 {self.settle_nerve(id);}}
@@ -236,6 +240,33 @@ mod tests {
     fn cross(world:&mut World,amount:i64) {world.strain_by(P,cause(world),amount);}
     fn friendly(world:&mut World) {
         for (from,to) in [(P,Q),(Q,P)] {world.players[from.index()].relations.push(Relationship {to,familiarity:Permille::ONE,trust:Signed::new(700),affinity:Signed::new(700),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});}
+    }
+    #[test]
+    fn nerve_level_matches_scalar_thresholds_after_each_personal_source_changes() {
+        use a2_content::stats::{ModifierDef,ModifierKind};
+        let modifier=|kind,amount,per_level|ModifierDef {stat:Stat::Steadiness,kind,amount,per_level};
+        let mut world=world(true);
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        content.traits[0].modifiers=vec![modifier(ModifierKind::Flat,-3,true),modifier(ModifierKind::Scale,125,false)];
+        content.traits[1].modifiers=vec![modifier(ModifierKind::Flat,4,false),modifier(ModifierKind::Scale,137,true)];
+        content.traits[2].modifiers=vec![modifier(ModifierKind::Flat,1,true),modifier(ModifierKind::Scale,-39,false)];
+        content.conditions[0].modifiers=vec![modifier(ModifierKind::Flat,2,true),modifier(ModifierKind::Scale,-63,true)];
+        for (raw,row) in content.nerve.levels.iter_mut().enumerate() {row.modifiers=vec![modifier(ModifierKind::Flat,raw as i16-2,false),modifier(ModifierKind::Scale,75-raw as i16*40,false)];}
+        world.players[Q.index()].nerve.stress=100;
+        for source in 0..4 {for grade in [0,1,5,255] {
+            let player=&mut world.players[P.index()];
+            player.sheet.traits=vec![(TraitId(0),if source==0 {grade}else{1})];
+            player.nerve.leisure.lifestyle=vec![(TraitId(1),if source==1 {grade}else{1})];
+            player.whimsy.ways=vec![(TraitId(2),if source==2 {grade}else{1})];
+            player.conditions=vec![crate::state::ActiveCondition {kind:ConditionId(0),grade:if source==3 {grade}else{1},until:SimTime(100)}];
+            for stress in 0..=101 {
+                world.players[P.index()].nerve.stress=stress;
+                let expected=(0..world.content.nerve.levels.len()).rev().find(|&level|stress>=world.nerve_threshold(P,level)).map_or(0,|level|level as u8+1);
+                assert_eq!(world.nerve_level(P),expected,"source={source} grade={grade} stress={stress}");
+            }
+        }}
+        std::sync::Arc::make_mut(&mut world.content).nerve.levels.clear();
+        assert_eq!(world.nerve_level(PlayerId(u32::MAX)),0,"empty levels do not read a player");
     }
     #[test]
     fn bad_night_ends_at_the_next_authored_morning_without_changing_dreams() {

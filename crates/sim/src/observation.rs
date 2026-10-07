@@ -1,6 +1,6 @@
 //! Builds the same subjective view for every controller.
 use a2_base::ids::*;
-use a2_content::runtime::FactName;
+use a2_content::runtime::{CurveName,FactName};
 use a2_protocol::*;
 use crate::state::*;
 use crate::World;
@@ -61,6 +61,50 @@ impl World {
             held.id==activity.id&&held.action==activity.action&&held.started==activity.started&&held.ends==activity.ends);
         same_group&&members.contains(&observer.id)&&members.contains(&candidate.id)&&shares_episode(candidate)&&shares_episode(&self.players[leader.index()])
     }
+    // Relationships and obligations keep their local counterparts in attention;
+    // other company is sampled before projecting costly nerve and injury details.
+    // Reopening either controller's view on the same day consumes no world state.
+    fn attended_players(&self,observer:&Player)->Vec<PlayerId> {
+        if !observer.is_alive() {return Vec::new();}
+        let mut required=vec![false;self.players.len()];
+        if let Some(party)=observer.party.map(|id|&self.parties[id.index()]).filter(|party|party.active&&!party.suspended) {
+            for member in &party.members {required[member.index()]=true;}
+        }
+        if let Some(raid)=observer.raid.map(|id|&self.raids[id.index()]).filter(|raid|raid.active) {
+            for member in &raid.members {required[member.index()]=true;}
+        }
+        for friend in observer.relations.iter().filter(|relation|relation.friend) {required[friend.to.index()]=true;}
+        for id in observer.standing.commitments.iter().copied().chain(observer.group.map(|member|member.commitment)) {
+            let commitment=&self.standing.commitments[id.index()];
+            if !matches!(commitment.phase,CPhase::Proposed|CPhase::Open) {continue;}
+            required[commitment.created_by.index()]=true;required[commitment.recipient.index()]=true;
+            for obligation in &commitment.obligations {required[obligation.who.index()]=true;}
+        }
+        for id in &observer.standing.inbox {
+            let message=&self.standing.messages[id.index()];
+            if !message.read {required[message.from.index()]=true;}
+        }
+        let mut attended=Vec::new();let mut strangers=Vec::new();
+        for candidate in &self.players {
+            if candidate.id==observer.id||!candidate.is_alive()||candidate.body.location!=observer.body.location
+                ||matches!(candidate.activity.as_ref().map(|activity|&activity.action),Some(Action::Travel {..}))&&!self.traveling_together(observer,candidate) {continue;}
+            let same_group=observer.group.is_some_and(|member|candidate.group.is_some_and(|other|other.group==member.group));
+            if required[candidate.id.index()]||same_group {attended.push(candidate.id);}else{strangers.push(candidate.id);}
+        }
+        let curve=self.content.runtime.curve(CurveName::LocalAttentionStrangers).expect("local attention curve exists");
+        let company=i32::try_from(attended.len()+strangers.len()).expect("local company fits");
+        let quota=usize::try_from(self.content.curves[curve.index()].curve.eval(company)).expect("local stranger attention must be nonnegative");
+        if strangers.len()>quota {
+            let mut rng=crate::rng::stream(self.seed,crate::rng::RngTag::LocalAttention,u64::from(observer.id.0),u64::from(self.time.day()));
+            let count=u32::try_from(strangers.len()).expect("local company fits");
+            for slot in 0..quota {
+                let selected=usize::try_from(rng.range(u32::try_from(slot).expect("attention slot fits"),count)).expect("attention draw fits");
+                strangers.swap(slot,selected);
+            }
+            strangers.truncate(quota);
+        }
+        attended.extend(strangers);attended.sort_unstable();attended
+    }
     /// The view of `id` around a mind handed in. A decision takes the player's mind out for
     /// its own view and puts it back before the turn is applied, so that deciding copies
     /// the mind once (in the review) and not once per place it is looked at.
@@ -72,7 +116,7 @@ impl World {
         let mut quests:Vec<_>=player.quests.iter().chain(&player.completed_quests).copied().collect();
         quests.sort_unstable();quests.dedup();
         let me=SelfStatus {fame_rung:self.fame_rung(id),registry:self.posted_registry(location).map(|board|RegistryStatus {day:board.day,names:board.names.iter().map(|name|RegistryEntry {person:name.person,deed:name.deed,count:name.count}).collect()}),whimsy:self.observe_whimsy(player),group:self.observe_group(id),nerve:self.observe_nerve(id),medicine:self.observe_medicine(player),making:self.observe_making(player),larder:self.observe_larder(player),pack:self.observe_pack(player),home:self.observe_home(player),heir:player.home.heir,leisure:self.observe_leisure(player),knowledge_sales_this_week:if player.knowledge_sales.week==calendar_week(self.time) {player.knowledge_sales.count}else{0},id,name:String::new(),alive:player.is_alive(),level:player.body.level,xp:player.body.xp,xp_next:u32::from(self.content.tuning.xp_per_level),hp:player.body.hp,hp_max:player.body.hp_max,fatigue:player.body.fatigue,col:player.wallet,location,explored_locations:Vec::new(),weapon:player.weapon.map(|id|self.equipment(id)),armor:player.armor.map(|id|self.equipment(id)),injuries:self.injury_statuses(player),stress:player.nerve.stress,stress_shaken:if self.content.nerve.levels.len()==5 {self.nerve_threshold(id,2)} else {self.battle.bridge.as_ref().map_or(u16::MAX,|bridge|u16::try_from(self.stat(id,a2_content::stats::Stat::ShakenAt,bridge.stress_shaken).max(0)).expect("threshold fits"))},conditions:player.conditions.iter().map(|held|ConditionStatus {kind:held.kind,grade:held.grade,until:held.until}).collect(),habits:player.habits.iter().map(|known|HabitStatus {kind:known.kind,level:known.level}).collect(),sheet:crate::view::SheetView::of(&player.sheet).status(false),skills:Vec::new(),inventory:Vec::new(),party,raid,quests:quests.into_iter().map(|id|self.task_status(id,player)).collect(),policy:player.policy.clone()};
-        let mut here=LocalPerception {location,inn:self.lodging_quote(player),players:self.players.iter().filter(|p|p.id!=id&&p.is_alive()&&p.body.location==location&&(!matches!(p.activity.as_ref().map(|a|&a.action),Some(Action::Travel{..}))||self.traveling_together(player,p))).map(|p|PerceivedPlayer {group:p.group.map(|member|member.group),asked_turnback:p.nerve.course.asked_turnback,nerve_band:match self.nerve_level(p.id) {0..=2=>0,3=>1,_=>2},party:p.party,raid:p.raid,player:p.id,level:p.body.level,weapon:p.weapon.map(|id|self.equipment(id)),missing_parts:p.fighting.injuries.iter().filter(|injury|injury.bare_loss()).filter_map(|injury|self.links.prosthetic_for(&self.battle,injury.part)).collect(),hurt:self.observe_hurt(p)}).collect(),
+        let mut here=LocalPerception {location,inn:self.lodging_quote(player),players:self.attended_players(player).into_iter().map(|id|&self.players[id.index()]).map(|p|PerceivedPlayer {group:p.group.map(|member|member.group),asked_turnback:p.nerve.course.asked_turnback,nerve_band:match self.nerve_level(p.id) {0..=2=>0,3=>1,_=>2},party:p.party,raid:p.raid,player:p.id,level:p.body.level,weapon:p.weapon.map(|id|self.equipment(id)),missing_parts:p.fighting.injuries.iter().filter(|injury|injury.bare_loss()).filter_map(|injury|self.links.prosthetic_for(&self.battle,injury.part)).collect(),hurt:self.observe_hurt(p)}).collect(),
             vendors:self.content.vendors.iter().filter(|v|v.location==location&&!self.content.is_retired(v.id)).map(|v|self.vendor_status(v,player)).collect(),
             quest_givers:self.content.quests.iter().filter(|q|q.location==location&&!self.content.is_retired(q.id)).map(|q|q.id).chain(self.errands_at(location)).map(|quest|self.task_status(quest,player)).collect(),
             landmarks:if self.content.locations[location.index()].monument {vec!["monument-of-life".into()]}else{Vec::new()},life:self.observe_life_here(player),
@@ -273,6 +317,84 @@ mod tests {
         let borrowed=world.observe_view_minding(observer,world.players[observer.index()].mind.status());
         assert_eq!(borrowed.into_observation(),owned,"both controller views perceive the same company");
         owned.here.players.iter().map(|player|player.player).collect()
+    }
+
+    fn crowd_content(quota:i32)->a2_content::Content {
+        let mut content=crate::tests::fixture();content.population.count=80;
+        content.names=(0..80).map(|raw|format!("Neighbor {raw}")).collect();
+        let curve=content.curves.iter_mut().find(|curve|curve.name==CurveName::LocalAttentionStrangers.name()).unwrap();
+        curve.curve=a2_base::Curve::new(&[(0,quota),(80,quota)]).unwrap();content
+    }
+
+    #[test]
+    fn crowd_attention_is_bounded_sorted_and_reproducible_without_mutation() {
+        for quota in [0,3,32,100] {
+            let content=crowd_content(quota);let battle=a2_battle::BattlePack::default();
+            let mut world=World::new(&content,&battle,7);let snapshot=world.snapshot();
+            let attended=visible(&world,PlayerId(0));
+            assert_eq!(attended.len(),usize::try_from(quota).unwrap().min(79));
+            assert!(attended.windows(2).all(|pair|pair[0]<pair[1]),"attention contains each peer once in ascending ID order");
+            assert_eq!(attended,visible(&world,PlayerId(0)));
+            assert_eq!(world.snapshot(),snapshot,"projecting attention consumes no simulation state");
+            let restored=World::restore(&content,&battle,&snapshot).unwrap();
+            assert_eq!(attended,visible(&restored,PlayerId(0)),"snapshots regenerate the same attention");
+            assert_eq!(attended,visible(&World::new(&content,&battle,7),PlayerId(0)),"fresh runs regenerate the same attention");
+            world.time=SimTime(60);
+            assert_eq!(attended,visible(&world,PlayerId(0)),"unchanged company stays attended to within the day");
+        }
+    }
+
+    #[test]
+    fn mandatory_local_peers_survive_a_zero_stranger_quota() {
+        let mut content=crowd_content(0);content.bands.names=vec!["Company".into()];
+        for name in ["band-founded","group-joined"] {
+            content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});
+        }
+        content.bosses.push(a2_content::BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:10,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:2});
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
+        world.join_party(PlayerId(0),PlayerId(1)).unwrap();
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(2)],active:true,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
+        for player in [PlayerId(0),PlayerId(2)] {world.players[player.index()].raid=Some(RaidId(0));}
+        world.propose_membership(PlayerId(0),PlayerId(3),None).unwrap();
+        let message=world.players[3].standing.inbox[0];world.reply(PlayerId(3),message,true).unwrap();
+        world.players[0].relations.push(Relationship {to:PlayerId(4),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        let meet=Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(60),end:SimTime(120)}};
+        world.propose(PlayerId(0),PlayerId(5),meet.clone(),None).unwrap();
+        let message=world.players[5].standing.inbox[0];world.reply(PlayerId(5),message,true).unwrap();
+        world.propose(PlayerId(6),PlayerId(0),meet.clone(),None).unwrap();
+        world.propose(PlayerId(0),PlayerId(7),meet,None).unwrap();
+        assert_eq!(visible(&world,PlayerId(0)),(1..=7).map(PlayerId).collect::<Vec<_>>(),"party, raid, band, friend, active promise, inbox and outgoing proposal peers are retained");
+        world.players[4].body.location=LocationId(1);
+        let travel=Turn {acts:Vec::new(),action:Action::Travel {to:LocationId(1)}};
+        assert_eq!(world.apply(PlayerId(3),travel.clone()).action_failure,None);
+        assert_eq!(world.apply(PlayerId(5),travel).action_failure,None);
+        world.players[7].life=Life::Dead {at:SimTime::ZERO,event:EventId(0)};
+        assert_eq!(visible(&world,PlayerId(0)),vec![PlayerId(1),PlayerId(2),PlayerId(6)],"mandatory roles reveal neither remote friends nor unrelated travelers nor dead peers");
+    }
+
+    #[test]
+    fn friends_are_retained_beyond_the_stranger_quota() {
+        let content=crowd_content(32);let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
+        world.players[0].relations=(1..=40).map(|raw|Relationship {to:PlayerId(raw),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None}).collect();
+        let attended=visible(&world,PlayerId(0));
+        assert_eq!(attended.len(),72);
+        assert!((1..=40).all(|raw|attended.binary_search(&PlayerId(raw)).is_ok()));
+    }
+
+    #[test]
+    fn suspended_party_members_need_another_attention_role() {
+        let content=crowd_content(0);let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
+        world.join_party(PlayerId(0),PlayerId(1)).unwrap();
+        assert_eq!(visible(&world,PlayerId(0)),vec![PlayerId(1)]);
+        world.parties[0].suspended=true;
+        assert_eq!(visible(&world,PlayerId(0)),Vec::<PlayerId>::new(),"a suspended party does not compel attention to its local members");
+        world.players[0].relations.push(Relationship {to:PlayerId(1),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        assert_eq!(visible(&world,PlayerId(0)),vec![PlayerId(1)],"friendship still compels attention while a party is suspended");
+        world.players[0].relations[0].friend=false;
+        let meet=Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(60),end:SimTime(120)}};
+        world.propose(PlayerId(0),PlayerId(1),meet,None).unwrap();
+        let message=world.players[1].standing.inbox[0];world.reply(PlayerId(1),message,true).unwrap();
+        assert_eq!(visible(&world,PlayerId(0)),vec![PlayerId(1)],"an active commitment still compels attention while a party is suspended");
     }
 
     #[test]

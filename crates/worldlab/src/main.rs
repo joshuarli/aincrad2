@@ -53,6 +53,7 @@ Commands:
   run [RUN OPTIONS]
   world [RUN OPTIONS]
   history <RUN> [-o, --output <OUTPUT>]
+  keep-decisions <RUN>           Replay detailed choice scores and refresh history
   verify <RUN>
   health <RUN|BATCH> [--json]
   matrix <PLAN.json>
@@ -107,7 +108,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","world","history",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","stuck","guilds","weekly","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
+const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","stuck","guilds","weekly","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
 
 #[derive(Clone)]
 struct RunOptions {
@@ -133,6 +134,7 @@ enum Cmd {
     Run { options:RunOptions },
     Told { options:RunOptions, progress:bool },
     History { run:PathBuf, output:Option<PathBuf> },
+    KeepDecisions { run:PathBuf },
     #[cfg(feature="memory-audit")]
     AuditMemory { run:PathBuf },
     Verify { run:PathBuf },
@@ -252,6 +254,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "run"=>{positionals(values,[])?;Cmd::Run {options}}
         "world"=>{positionals(values,[])?;Cmd::Told {options,progress}}
         "history"=>{let [run]=positionals(values,["RUN"])?;Cmd::History {run:run.into(),output:options.output}}
+        "keep-decisions"=>{let [run]=positionals(values,["RUN"])?;Cmd::KeepDecisions {run:run.into()}}
         #[cfg(feature="memory-audit")]
         "audit-memory"=>{let [run]=positionals(values,["RUN"])?;Cmd::AuditMemory {run:run.into()}}
         "verify"=>{let [run]=positionals(values,["RUN"])?;Cmd::Verify {run:run.into()}}
@@ -330,6 +333,12 @@ fn execute(cmd:Cmd)->Result<()> {
         Cmd::Run { options } => { let measured = run(&options)?; println!("{}", a2_sim::world::hex(&measured.world.hash())); }
         Cmd::Told { options,progress } => { let path=run_world_with_progress(&options,progress)?;println!("{}",path.display()); }
         Cmd::History { run,output } => { let saved=storage::load(&run)?;let path=output.unwrap_or_else(||run.join("history.html"));write_history(&saved,&path)?;println!("{}",path.display()); }
+        Cmd::KeepDecisions { run } => {
+            let mut saved=storage::load(&run)?;
+            saved.decisions=a2_worldlab::decisions::keep(&saved)?;
+            a2_worldlab::decisions::write(&run,&saved.decisions)?;
+            let path=run.join("history.html");write_history(&saved,&path)?;println!("{}",path.display());
+        }
         #[cfg(feature="memory-audit")]
         Cmd::AuditMemory { run } => audit_memory(&run)?,
         Cmd::Verify { run:path } => { let saved=storage::load(&path)?; let replayed=replay(&saved, None, saved.world.time)?;
@@ -600,10 +609,9 @@ fn write_history(saved:&SavedRun,path:&Path)->Result<()> {
 fn run_world_with_progress(options:&RunOptions,progress:bool)->Result<PathBuf> {
     let root=options.output.as_ref().ok_or("world requires -o RUN_DIR to preserve the run behind its history")?;
     let _=run_with_progress(options,progress)?;
-    // The page links to decisions, so their scoring is regenerated and kept beside the run before it is written.
-    let mut saved=storage::load(root)?;
-    saved.decisions=a2_worldlab::decisions::keep(&saved)?;
-    a2_worldlab::decisions::write(root,&saved.decisions)?;
+    // Recorded causes and reasons are enough to read a history. Replaying the world
+    // for alternative choice scores is expensive and belongs to keep-decisions.
+    let saved=storage::load(root)?;
     let path=root.join("history.html");write_history(&saved,&path)?;Ok(path)
 }
 #[cfg(feature="memory-audit")]
@@ -1135,6 +1143,41 @@ mod tests {
             BattleRules {pack:Arc::new(pack),text}
         })
     }
+    fn history_options(name:&str)->RunOptions {
+        let tree=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        RunOptions {seed:42,content:tree.clone(),battle_content:tree.clone(),battle_text:tree,players:Some(6),day_cap:1,output:Some(std::env::temp_dir().join(format!("a2-{name}-{}",std::process::id()))),..Default::default()}
+    }
+    #[test]
+    fn default_world_history_preserves_recorded_reasons_without_replaying_choices() {
+        let options=history_options("default-history");let root=options.output.as_ref().unwrap();
+        let page=run_world_with_progress(&options,false).unwrap();
+        assert!(!a2_worldlab::decisions::path(root).exists());
+        let saved=storage::load(root).unwrap();assert!(saved.decisions.is_empty());
+        let recorded:Vec<a2_sim::state::ChronicleEvent>=storage::read_binary(&root.join("chronicle.bin")).unwrap();
+        assert_eq!(saved.world.chronicle,recorded);
+        assert!(recorded.iter().any(|event|!event.reasons.is_empty()),"native decisions retain their reasons");
+        let original=fs::read(&page).unwrap();
+        let offline=root.join("offline.html");
+        execute(Cmd::History {run:root.clone(),output:Some(offline.clone())}).unwrap();
+        assert_eq!(fs::read(offline).unwrap(),original,"offline history uses stored causes and reasons");
+        assert!(String::from_utf8(original).unwrap().contains("only the reasons on the event remain"));
+        assert!(!a2_worldlab::decisions::path(root).exists());
+        fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
+    fn keep_decisions_adds_choice_scores_and_refreshes_history_without_changing_the_run() {
+        let options=history_options("keep-decisions");let root=options.output.as_ref().unwrap();
+        let page=run_world_with_progress(&options,false).unwrap();
+        let original=fs::read(&page).unwrap();let before=storage::load(root).unwrap();
+        execute(Cmd::KeepDecisions {run:root.clone()}).unwrap();
+        assert!(a2_worldlab::decisions::path(root).exists());
+        let after=storage::load(root).unwrap();
+        assert!(after.decisions.iter().any(|decision|!decision.options.is_empty()),"requested scoring keeps the choices considered");
+        assert_eq!(after.world.hash(),before.world.hash());assert_eq!(after.world.chronicle,before.world.chronicle);
+        let refreshed=fs::read(&page).unwrap();assert_ne!(refreshed,original);
+        assert!(String::from_utf8(refreshed).unwrap().contains("The scores"));
+        fs::remove_dir_all(root).unwrap();
+    }
     #[test]
     fn saved_external_run_replays_rejections_slots_and_pending_final_decision() {
         use a2_base::ids::LocationId;
@@ -1541,6 +1584,16 @@ mod tests {
     fn weekly_inspects_one_saved_run_without_accepting_simulation_options() {
         assert!(matches!(command(&["weekly","runs/s1"]),Cmd::Weekly {run} if run==PathBuf::from("runs/s1")));
         assert_eq!(error(&["weekly"]),"missing argument <RUN>");assert!(error(&["weekly","r","--seed","1"]).contains("--seed"));
+    }
+    #[test]
+    fn keep_decisions_takes_one_saved_run_and_no_simulation_options() {
+        assert!(matches!(command(&["keep-decisions","runs/s1"]),Cmd::KeepDecisions {run} if run==PathBuf::from("runs/s1")));
+        assert_eq!(error(&["keep-decisions"]),"missing argument <RUN>");
+        assert!(error(&["keep-decisions","r","extra"]).contains("extra"));
+        assert!(error(&["keep-decisions","r","--seed","1"]).contains("--seed"));
+        assert!(error(&["keep-decisions","r","-o","out"]).contains("-o"));
+        assert!(matches!(parsed(&["keep-decisions","--help"]).unwrap(),Parsed::Help));
+        assert!(HELP.contains("keep-decisions <RUN>"));
     }
     #[test]
     fn help_is_accepted_at_the_top_and_after_a_command() {

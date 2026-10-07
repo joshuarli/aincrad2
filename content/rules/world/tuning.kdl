@@ -288,3 +288,10 @@ curve "gossip-stake-by-relevance" {
     point 0 0
     point 1000 2000
 }
+
+// Visible local company size maps to the number of strangers attended to.
+// Friends, groupmates and current commitment peers are attended to separately.
+curve "local-attention-strangers" {
+    point 0 32
+    point 1000 32
+}

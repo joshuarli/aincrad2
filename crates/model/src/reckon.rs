@@ -166,6 +166,24 @@ pub fn nerve_stat_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>+Cl
     a2_content::stats::modified(stat,value,modifiers)
 }
 
+/// The last authored strain level a person's stress reaches. All thresholds share
+/// one set of personal modifiers and one set of strain modifiers while this read
+/// leaves their state untouched. Keep the two applications separate: each floors,
+/// and only the final threshold is clamped.
+pub fn nerve_level_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>,conditions:impl Iterator<Item=(ConditionId,u8)>,stress:u16)->u8 {
+    let Some(last)=content.nerve.levels.last() else {return 0;};
+    let steadiness=a2_content::stats::ModifierTotals::collect(Stat::Steadiness,modifier_sources(content,traits,conditions));
+    // The scalar reverse search evaluates its last base before the ascending
+    // strain thresholds. Retain that order so an overflowing base still fails.
+    let last_value=steadiness.apply(i32::from(last.at));
+    let modifiers=content.nerve.levels.iter().filter(|row|i32::from(stress)>=steadiness.apply(i32::from(row.at)).clamp(1,100)).map(|row|(row.modifiers.as_slice(),1));
+    let strain=a2_content::stats::ModifierTotals::collect(Stat::Steadiness,modifiers);
+    (0..content.nerve.levels.len()).rev().find(|&level|{
+        let value=if level+1==content.nerve.levels.len() {last_value}else{steadiness.apply(i32::from(content.nerve.levels[level].at))};
+        i32::from(stress)>=strain.apply(value).clamp(1,100)
+    }).map_or(0,|level|level as u8+1)
+}
+
 #[cfg(test)]
 mod nerve_stat_tests {
     use super::*;
@@ -247,6 +265,51 @@ mod nerve_stat_tests {
 
     fn checked_legacy(content:&Content,stat:Stat,base:i32,stress:u16)->Result<i32,String> {
         std::panic::catch_unwind(||legacy_nerve_stat(content,&[(TraitId(0),255)],&[],stress,stat,base)).map_err(|panic|panic.downcast_ref::<String>().cloned().or_else(||panic.downcast_ref::<&str>().map(|message|(*message).to_owned())).expect("stat panic carries a message"))
+    }
+
+    fn legacy_nerve_level(content:&Content,traits:&[(TraitId,u8)],conditions:&[(ConditionId,u8)],stress:u16)->u8 {
+        (0..content.nerve.levels.len()).rev().find(|&level|i32::from(stress)>=legacy_nerve_stat(content,traits,conditions,stress,Stat::Steadiness,i32::from(content.nerve.levels[level].at)).clamp(1,100)).map_or(0,|level|level as u8+1)
+    }
+
+    #[test]
+    fn nerve_levels_match_scalar_thresholds_with_both_modifier_stages() {
+        let mut content=content();
+        for order in [vec![20,40,60,80,100],vec![100,20,80,40,60],vec![0,1,2,99,100],vec![100,100,100,100,100]] {
+            for (row,at) in content.nerve.levels.iter_mut().zip(order) {row.at=at;}
+            for level in [0,1,5,255] {for grade in [0,1,5,255] {
+                let traits=[(TraitId(0),level),(TraitId(1),grade),(TraitId(2),1)];
+                let conditions=[(ConditionId(0),grade),(ConditionId(1),level)];
+                for stress in 0..=101 {
+                    let scalar=(0..content.nerve.levels.len()).rev().find(|&at|i32::from(stress)>=nerve_stat_of(&content,traits.iter().copied(),conditions.iter().copied(),stress,Stat::Steadiness,i32::from(content.nerve.levels[at].at)).clamp(1,100)).map_or(0,|at|at as u8+1);
+                    let actual=nerve_level_of(&content,traits.iter().copied(),conditions.iter().copied(),stress);
+                    assert_eq!(actual,scalar,"stress={stress} level={level} grade={grade}");
+                    assert_eq!(actual,legacy_nerve_level(&content,&traits,&conditions,stress),"stress={stress} level={level} grade={grade}");
+                }
+            }}
+        }
+    }
+
+    #[test]
+    fn nerve_level_keeps_each_stage_rounding_and_checks_before_clamps() {
+        let mut content=content();
+        for source in &mut content.traits {source.modifiers.clear();}
+        content.traits[0].modifiers=vec![modifier(Stat::Steadiness,ModifierKind::Flat,-3,false),modifier(Stat::Steadiness,ModifierKind::Scale,-500,false)];
+        content.nerve.levels=vec![NerveLevelDef {at:1,title:String::new(),modifiers:vec![modifier(Stat::Steadiness,ModifierKind::Flat,4,false),modifier(Stat::Steadiness,ModifierKind::Scale,500,false)]}];
+        assert_eq!(nerve_level_of(&content,[(TraitId(0),1)].into_iter(),[].into_iter(),3),0,"the negative first stage floors before the strain modifiers apply");
+        assert_eq!(nerve_level_of(&content,[(TraitId(0),1)].into_iter(),[].into_iter(),4),1,"the first stage is not clamped before strain modifiers apply");
+        content.traits[0].modifiers=vec![modifier(Stat::Steadiness,ModifierKind::Flat,i16::MAX,true),modifier(Stat::Steadiness,ModifierKind::Scale,i16::MAX,true)];
+        for stress in [0,100,u16::MAX] {
+            assert!(std::panic::catch_unwind(||nerve_level_of(&content,[(TraitId(0),255)].into_iter(),[].into_iter(),stress)).is_err());
+            assert!(std::panic::catch_unwind(||legacy_nerve_level(&content,&[(TraitId(0),255)],&[],stress)).is_err());
+        }
+        content.traits[0].modifiers=vec![modifier(Stat::Steadiness,ModifierKind::Scale,i16::MAX,true)];
+        content.nerve.levels=vec![NerveLevelDef {at:u16::MAX,title:String::new(),modifiers:vec![modifier(Stat::Steadiness,ModifierKind::Scale,i16::MAX,false)]},NerveLevelDef {at:u16::MAX,title:String::new(),modifiers:vec![modifier(Stat::Steadiness,ModifierKind::Scale,i16::MAX,false)]}];
+        assert_eq!(nerve_level_of(&content,[(TraitId(0),255)].into_iter(),[].into_iter(),99),0);
+        assert_eq!(legacy_nerve_level(&content,&[(TraitId(0),255)],&[],99),0);
+        assert!(std::panic::catch_unwind(||nerve_level_of(&content,[(TraitId(0),255)].into_iter(),[].into_iter(),100)).is_err(),"the strain stage overflows before the final clamp");
+        assert!(std::panic::catch_unwind(||legacy_nerve_level(&content,&[(TraitId(0),255)],&[],100)).is_err());
+        content.nerve.levels.clear();
+        assert_eq!(nerve_level_of(&content,[(TraitId(u16::MAX),255)].into_iter(),[(ConditionId(u16::MAX),255)].into_iter(),u16::MAX),0,"empty levels do not read modifier sources");
     }
 
     #[test]

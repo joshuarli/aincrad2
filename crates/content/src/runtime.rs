@@ -87,6 +87,7 @@ names!(CurveName {
     WalletNeed => "wallet-need",
     CraftPracticeByTier => "craft-practice-by-tier",
     CraftTrainingCeilingByTier => "craft-training-ceiling-by-tier",
+    LocalAttentionStrangers => "local-attention-strangers",
 });
 
 names!(TraitName {
@@ -689,6 +690,11 @@ impl Content {
         resolve!(facts, FactName, fact_ids, fact_names);
         resolve!(chronicle_kinds, ChronicleName, chronicle_ids, chronicle_names);
         resolve!(curves, CurveName, curve_ids);
+        if let Some(id)=runtime.curve(CurveName::LocalAttentionStrangers) {
+            // Linear interpolation and endpoint clamping preserve nonnegative point
+            // values even when a run increases the authored population.
+            if let Some(&(company,_))=self.curves[id.index()].curve.points().iter().find(|&&(_,capacity)|capacity<0) {return Err(format!("{} at {company} must be nonnegative",CurveName::LocalAttentionStrangers.name()));}
+        }
         resolve!(traits, TraitName, trait_kind_ids);
         resolve!(memory_kinds, MemoryName, memory_ids, memory_names);
         resolve!(drift, DriftName, drift_ids);
@@ -850,7 +856,7 @@ impl Content {
         self.validate_raid_fact_shapes()?;
         for name in &[ChronicleName::Abandoned, ChronicleName::BossAttempt, ChronicleName::BossCleared, ChronicleName::BossRetreat, ChronicleName::BossSurprise, ChronicleName::Buy, ChronicleName::CareerChange, ChronicleName::ClearMissed, ChronicleName::CommitmentBroken, ChronicleName::CommitmentKept, ChronicleName::CommitmentProposed, ChronicleName::CommitmentRefused, ChronicleName::CommitmentVoid, ChronicleName::CommitmentWithdrawn, ChronicleName::Convalesced, ChronicleName::Conversation, ChronicleName::Death, ChronicleName::Discovery, ChronicleName::Explore, ChronicleName::FactLearned, ChronicleName::FactSold, ChronicleName::FairTrade, ChronicleName::Flight, ChronicleName::FriendAdded, ChronicleName::FriendlyFire, ChronicleName::GoalAbandoned, ChronicleName::GoalAchieved, ChronicleName::GoalAdopted, ChronicleName::GuideCopied, ChronicleName::GuideRead, ChronicleName::GuideSold, ChronicleName::GuideWritten, ChronicleName::Hunt, ChronicleName::HuntEpisode, ChronicleName::IntentionChange, ChronicleName::ItemTransferred, ChronicleName::LastAttack, ChronicleName::LastingInjury, ChronicleName::Lie, ChronicleName::LootAfterDeath, ChronicleName::LootClaim, ChronicleName::Mercy, ChronicleName::MisinformationAttributionUnknown, ChronicleName::MisinformationHarm, ChronicleName::Misinformed, ChronicleName::NearDeath, ChronicleName::NpcUpgrade, ChronicleName::PartyFormed, ChronicleName::PartyHunt, ChronicleName::PartyLeft, ChronicleName::ProstheticLost, ChronicleName::ProstheticMade, ChronicleName::QuestCompleted, ChronicleName::QuestTaken, ChronicleName::RaidAnnounced, ChronicleName::RaidFormed, ChronicleName::RaidLeft, ChronicleName::Repair, ChronicleName::Rest, ChronicleName::Retreated, ChronicleName::RunEnded, ChronicleName::Saved, ChronicleName::Sell, ChronicleName::StoryletOffer, ChronicleName::Surrender, ChronicleName::TraitDrift, ChronicleName::Travel, ChronicleName::TravelArrived, ChronicleName::Treated, ChronicleName::Upgrade, ChronicleName::WealthLoss, ChronicleName::WrongBeliefUse, ChronicleName::BatchLaid, ChronicleName::BatchOpened, ChronicleName::MadeRare, ChronicleName::MadeToOrder, ChronicleName::Masterwork, ChronicleName::RecipeFirst, ChronicleName::RecipeWorkedOut, ChronicleName::TakenApart, ChronicleName::FinestYet,
             ChronicleName::FeastAlone, ChronicleName::FeastKept, ChronicleName::Grief, ChronicleName::LifestyleEarned, ChronicleName::LifestyleLost, ChronicleName::NerveBroken, ChronicleName::NerveMended, ChronicleName::OutingBroken, ChronicleName::OutingKept, ChronicleName::Spar, ChronicleName::VistaFound] { if self.runtime.chronicle(*name).is_none() { return Err(format!("missing runtime chronicle {}", name.name())); } }
-        for name in &[CurveName::DungeonCautionByCompanions, CurveName::FriendshipEligibility, CurveName::GossipStakeByRelevance, CurveName::GossipWorthByPrice, CurveName::PolicyPotionByBoldness, CurveName::PolicyRetreatByBoldness, CurveName::PolicyShareByGreed, CurveName::PolicyTalkBySociability, CurveName::ProposalCommercialByGreed, CurveName::ProposalExchangeSurplus, CurveName::RiskLevelsByBoldness, CurveName::TrustFactor, CurveName::UncertaintyDangerByTravelMinutes, CurveName::CraftPracticeByTier, CurveName::CraftTrainingCeilingByTier] { if self.runtime.curve(*name).is_none() { return Err(format!("missing runtime curve {}", name.name())); } }
+        for name in &[CurveName::DungeonCautionByCompanions, CurveName::FriendshipEligibility, CurveName::GossipStakeByRelevance, CurveName::GossipWorthByPrice, CurveName::PolicyPotionByBoldness, CurveName::PolicyRetreatByBoldness, CurveName::PolicyShareByGreed, CurveName::PolicyTalkBySociability, CurveName::ProposalCommercialByGreed, CurveName::ProposalExchangeSurplus, CurveName::RiskLevelsByBoldness, CurveName::TrustFactor, CurveName::UncertaintyDangerByTravelMinutes, CurveName::CraftPracticeByTier, CurveName::CraftTrainingCeilingByTier, CurveName::LocalAttentionStrangers] { if self.runtime.curve(*name).is_none() { return Err(format!("missing runtime curve {}", name.name())); } }
         // Crafting evaluates its policy at discrete item rarities. Check every usable
         // tier before the pack reaches a resolver, even when no current recipe uses it.
         let practice=&self.curves[self.runtime.curve(CurveName::CraftPracticeByTier).expect("required craft practice curve").index()].curve;
@@ -979,6 +985,16 @@ mod tests {
         content.resolve_runtime().unwrap();
         assert!(content.validate_runtime().is_err());
         assert_eq!(content.runtime.fact(FactName::PlayerSkill), None);
+    }
+
+    #[test]
+    fn local_attention_rejects_negative_authored_capacity_even_beyond_the_population() {
+        let mut content=Content::empty("attention");content.population.count=2;
+        content.curves.push(crate::CurveDef {id:CurveId(0),name:CurveName::LocalAttentionStrangers.name().into(),curve:a2_base::Curve::new(&[(0,32),(40,-1),(80,32)]).unwrap()});
+        assert!(content.resolve_runtime().unwrap_err().contains("local-attention-strangers"));
+        content.curves[0].curve=a2_base::Curve::new(&[(0,0),(80,0)]).unwrap();
+        content.resolve_runtime().unwrap();
+        assert_eq!(content.runtime.curve(CurveName::LocalAttentionStrangers),Some(CurveId(0)));
     }
 
     #[test]

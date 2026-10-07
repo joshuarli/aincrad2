@@ -1,5 +1,15 @@
 # Roadmap
 
+## Current execution order
+
+The owner's order on 2026-10-07 is [performance, balance, then campaigns and frontier](perf/PERFORMANCE-SEQUENCE.md).
+First optimize single runs at 1,000 players on three floors for three days, then
+30 days; next optimize 200 players on three floors for 90 days. Only after those
+performance stages resume canonical balance tuning, complete waves two and
+three, and finish the ten-floor frontier. Small fidelity losses are acceptable
+for substantial performance gains; determinism and shared transaction rules
+remain hard invariants. `make run` defaults to 90 days and accepts `DAYS=n`.
+
 ## Story: recognising what happened
 
 **Prototype note.** A partial `a2-story` runtime, Cardinal reader and Worldlab

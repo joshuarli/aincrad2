@@ -280,6 +280,14 @@ fights by habit.
 
 ## 5. What the observation shows
 
+Native and external controllers share local attention. Physically visible living
+companions in active groups, friends, current commitment and obligation peers,
+and unread-message senders remain in view. Other visible people are sampled up
+to the authored `local-attention-strangers` capacity (currently 32). The sample
+uses a keyed observer/day draw, repeats for unchanged visible company, consumes
+no causal random state and is returned in ascending player ID order. Shared travel still requires the same
+active episode. Membership alone does not make anyone visible.
+
 Visible local players disclose only their current party and raid ids alongside
 public equipment, level and any parts plainly gone. These memberships reveal no
 distant players, other group rosters, or private intentions.

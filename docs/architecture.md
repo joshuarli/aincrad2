@@ -471,6 +471,17 @@ decisions borrow inventory, skills, beliefs, relationships and memories; visible
 perception and message projections are built once per wake. The text client
 serializes the owned `Observation` adapter.
 
+Both adapters apply the same local attention limit before building expensive
+perceptions. Physically visible living members of the observer's active,
+unsuspended party or active raid, bandmates, friends, open commitment
+counterparties and obligation holders, and unread-message senders remain in
+attention. The authored `local-attention-strangers` curve limits other visible
+people (currently 32). A keyed observer/day draw samples strangers without
+changing world state; the result is ordered by ascending player ID. Travel
+visibility still requires a shared active travel episode. The limit changes
+which strangers can prompt social choices, but adds no persistent per-agent
+state. World pack format 40 requires this curve; older packs are rejected.
+
 A `Turn` is up to 32 instant `acts` plus one time-consuming `action` or `Wait`
 ([protocol.md](protocol.md)).
 
