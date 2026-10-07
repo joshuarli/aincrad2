@@ -457,6 +457,19 @@ mod tests {
     }
 
     #[test]
+    fn career_recipes_and_stock_needs_require_the_craft_to_be_slotted() {
+        let (mut content,mut actor,blade)=smithy();
+        assert_eq!(craft_recipes(&subjective(&actor,&mut content),&content,false).map(|recipe|recipe.id).collect::<Vec<_>>(),[blade]);
+        assert_eq!(a2_model::craft::craft_stocks(&subjective(&actor,&mut content),&content)[Stock::Hide.index()],4);
+        actor.me.skills.retain(|skill|skill.skill!=SkillId(1));
+        for career in [Some(CareerId(1)),Some(CareerId(0)),None] {
+            actor.mind.career=career;
+            for untaught in [false,true] {assert_eq!(craft_recipes(&subjective(&actor,&mut content),&content,untaught).count(),0);}
+            assert_eq!(a2_model::craft::craft_stocks(&subjective(&actor,&mut content),&content),[0;5]);
+        }
+    }
+
+    #[test]
     fn a_maker_makes_what_they_hold_everything_for_until_the_stall_is_full() {
         let (mut content, mut actor, blade) = smithy();
         assert_eq!(choose_recipe(&subjective(&actor, &mut content), &content, true).map(|recipe| recipe.id), None, "nothing to make it from");

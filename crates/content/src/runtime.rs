@@ -538,6 +538,10 @@ pub struct RuntimeRefs {
     chronicle_names: Vec<Option<ChronicleName>>,
     curve_ids: [Option<CurveId>; CurveName::ALL.len()],
     trait_kind_ids: [Option<TraitId>; TraitName::ALL.len()],
+    /// Sources with a steadiness row retain their authored reduction order;
+    /// other sources only contribute zero to that stat.
+    trait_steadiness: Vec<bool>,
+    condition_steadiness: Vec<bool>,
     memory_ids: [Option<MemoryKindId>; MemoryName::ALL.len()],
     memory_names: Vec<Option<MemoryName>>,
     drift_ids: [Option<DriftRuleId>; DriftName::ALL.len()],
@@ -571,6 +575,7 @@ impl Default for RuntimeRefs {
         chronicle_ids: [None; ChronicleName::ALL.len()], chronicle_names: Vec::new(),
         curve_ids: [None; CurveName::ALL.len()],
         trait_kind_ids: [None; TraitName::ALL.len()],
+        trait_steadiness: Vec::new(), condition_steadiness: Vec::new(),
         memory_ids: [None; MemoryName::ALL.len()], memory_names: Vec::new(),
         drift_ids: [None; DriftName::ALL.len()],
         rel_rule_ids: [None; RelRuleName::ALL.len()],
@@ -601,6 +606,8 @@ impl RuntimeRefs {
         bytes += backing(self.location_floors.capacity(), 1) + backing(self.boss_order.capacity(), core::mem::size_of::<BossId>());
         bytes += backing(self.memory_classes.capacity(), core::mem::size_of::<MemoryClass>());
         bytes += backing(self.rel_memories.capacity(), core::mem::size_of::<Option<MemoryKindId>>());
+        bytes += backing(self.trait_steadiness.capacity(), core::mem::size_of::<bool>());
+        bytes += backing(self.condition_steadiness.capacity(), core::mem::size_of::<bool>());
         for values in &self.abandons { bytes += backing(values.capacity(), core::mem::size_of::<Condition>()); }
         for values in &self.steps { bytes += backing(values.capacity(), core::mem::size_of::<RuntimeStep>()); }
         for storylet in &self.storylets {
@@ -617,6 +624,10 @@ impl RuntimeRefs {
     pub fn chronicle_name(&self, id: ChronicleKindId) -> Option<ChronicleName> { self.chronicle_names.get(id.index()).copied().flatten() }
     pub fn curve(&self, name: CurveName) -> Option<CurveId> { self.curve_ids[name as usize] }
     pub fn trait_kind(&self, name: TraitName) -> Option<TraitId> { self.trait_kind_ids[name as usize] }
+    #[inline]
+    pub fn trait_modifies_steadiness(&self,id:TraitId)->bool {self.trait_steadiness[id.index()]}
+    #[inline]
+    pub fn condition_modifies_steadiness(&self,id:ConditionId)->bool {self.condition_steadiness[id.index()]}
     pub fn memory(&self, name: MemoryName) -> Option<MemoryKindId> { self.memory_ids[name as usize] }
     pub fn memory_name(&self, id: MemoryKindId) -> Option<MemoryName> { self.memory_names.get(id.index()).copied().flatten() }
     pub fn drift(&self, name: DriftName) -> Option<DriftRuleId> { self.drift_ids[name as usize] }
@@ -697,6 +708,8 @@ impl Content {
             if let Some(&(company,_))=self.curves[id.index()].curve.points().iter().find(|&&(_,capacity)|capacity<0) {return Err(format!("{} at {company} must be nonnegative",CurveName::LocalAttentionStrangers.name()));}
         }
         resolve!(traits, TraitName, trait_kind_ids);
+        runtime.trait_steadiness=self.traits.iter().map(|definition|definition.modifiers.iter().any(|modifier|modifier.stat==crate::stats::Stat::Steadiness)).collect();
+        runtime.condition_steadiness=self.conditions.iter().map(|definition|definition.modifiers.iter().any(|modifier|modifier.stat==crate::stats::Stat::Steadiness)).collect();
         resolve!(memory_kinds, MemoryName, memory_ids, memory_names);
         resolve!(drift, DriftName, drift_ids);
         resolve!(rel_rules, RelRuleName, rel_rule_ids);
@@ -902,6 +915,55 @@ mod tests {
         FactKindDef { id: FactKindId(0), name: name.into(), args: vec![FactType::Player], value: FactType::Bool,
             secrecy: Permille::ZERO, news: Permille::ZERO, decay_per_day: 0, price: 0, lie_allowed: false,
             truth: truth.map(str::to_owned), track: false, floor: 0, cap: 1 }
+    }
+
+    fn steadiness_content()->Content {
+        use crate::stats::{ModifierDef,ModifierKind,Stat};
+        let mut content=Content::empty("steadiness-sources");
+        for raw in 0..3 {
+            content.traits.push(crate::TraitDef::axis(TraitId(raw),&format!("source-{raw}")));
+            content.conditions.push(crate::ConditionDef {id:ConditionId(raw),name:format!("condition-{raw}"),title:String::new(),slot:None,describe:String::new(),lasts_minutes:1,graded:true,modifiers:Vec::new(),in_a_fight:None,then:None});
+        }
+        let modifier=|stat,kind,amount,per_level|ModifierDef {stat,kind,amount,per_level};
+        content.traits[1].modifiers=vec![modifier(Stat::Haggle,ModifierKind::Flat,5,true)];
+        content.traits[2].modifiers=vec![modifier(Stat::FatigueRate,ModifierKind::Scale,250,false),modifier(Stat::Steadiness,ModifierKind::Flat,0,false)];
+        content.conditions[1].modifiers=vec![modifier(Stat::StressGain,ModifierKind::Scale,-250,false)];
+        content.conditions[2].modifiers=vec![modifier(Stat::Steadiness,ModifierKind::Scale,-100,true),modifier(Stat::RestRate,ModifierKind::Flat,2,false)];
+        content
+    }
+
+    #[test]
+    fn steadiness_source_masks_include_only_matching_rows_even_at_zero_amount() {
+        let mut content=steadiness_content();content.resolve_runtime().unwrap();
+        for raw in 0..3 {
+            assert_eq!(content.runtime.trait_modifies_steadiness(TraitId(raw)),raw==2);
+            assert_eq!(content.runtime.condition_modifies_steadiness(ConditionId(raw)),raw==2);
+        }
+    }
+
+    #[test]
+    fn steadiness_source_masks_rebuild_on_load_and_after_definition_edits() {
+        use crate::stats::{ModifierDef,ModifierKind,Stat};
+        let mut content=steadiness_content();let bytes=content.to_bytes();
+        content.resolve_runtime().unwrap();assert_eq!(content.to_bytes(),bytes);
+        let mut loaded=Content::from_bytes(&bytes).unwrap();assert_eq!(loaded,content);
+        loaded.traits[2].modifiers.retain(|modifier|modifier.stat!=Stat::Steadiness);
+        loaded.conditions[0].modifiers.push(ModifierDef {stat:Stat::Steadiness,kind:ModifierKind::Flat,amount:0,per_level:true});
+        assert!(loaded.validate_runtime_cache().unwrap_err().contains("stale"));
+        loaded.resolve_runtime().unwrap();loaded.validate_runtime_cache().unwrap();
+        assert!(!loaded.runtime.trait_modifies_steadiness(TraitId(2)));
+        assert!(loaded.runtime.condition_modifies_steadiness(ConditionId(0)));
+        assert_eq!(Content::from_bytes(&loaded.to_bytes()).unwrap(),loaded);
+    }
+
+    #[test]
+    fn steadiness_source_masks_fail_for_unresolved_or_unknown_sources() {
+        let mut content=steadiness_content();
+        assert!(std::panic::catch_unwind(||content.runtime.trait_modifies_steadiness(TraitId(0))).is_err());
+        assert!(std::panic::catch_unwind(||content.runtime.condition_modifies_steadiness(ConditionId(0))).is_err());
+        content.resolve_runtime().unwrap();
+        assert!(std::panic::catch_unwind(||content.runtime.trait_modifies_steadiness(TraitId(u16::MAX))).is_err());
+        assert!(std::panic::catch_unwind(||content.runtime.condition_modifies_steadiness(ConditionId(u16::MAX))).is_err());
     }
 
     #[test]

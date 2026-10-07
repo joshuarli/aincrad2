@@ -42,7 +42,8 @@ pub fn craft_recipes<'a, 'v>(view: &'v AgentView<'_>, content: &'a Content, unta
     let craft = own_craft(view, content);
     let proficiency = craft.and_then(|craft| craft_proficiency(view, craft));
     let known = &view.me.making.recipes;
-    content.recipes.iter().filter(move |recipe| Some(recipe.craft) == craft && proficiency.is_some() && !content.bespoke(recipe))
+    let recipes=if proficiency.is_some() {content.recipes.as_slice()}else{&[]};
+    recipes.iter().filter(move |recipe| Some(recipe.craft) == craft && !content.bespoke(recipe))
         .filter(move |recipe| {
             let follows = known.binary_search(&recipe.id).is_ok() || content.trade_recipe(recipe);
             if untaught { !follows && i32::from(proficiency.unwrap_or(0)) >= i32::from(recipe.difficulty) + i32::from(content.crafting.work_out_margin) } else { follows }

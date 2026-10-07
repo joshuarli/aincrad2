@@ -734,6 +734,19 @@ reference-count header on this target. Derived runtime reference tables and
 prelinked battle tables are included. This is conservative for a concurrent batch:
 several worlds may share a pack, but each world's bound charges the complete pack.
 
+Compiled runtime references include dense trait and condition masks indicating
+whether each definition has any steadiness modifier. Native nerve reads omit
+sources marked false and keep the existing ordered checked reducer for all other
+sources; generic model reads continue to inspect the authored definitions directly.
+The masks add no player state. Their resident size is
+`2 * size_of::<Vec<bool>>() + (trait_capacity + condition_capacity) * size_of::<bool>()`:
+48 B of handles on the native 64-bit target and one byte of backing per trait and
+condition at construction. They are rebuilt on pack loading and are excluded from
+pack bytes, fingerprints and snapshots. After editing authored definitions, call
+`Content::resolve_runtime` before using or sharing the pack. Adding or removing a
+steadiness row changes its source mask; changing an amount without changing the
+row's stat leaves its classification unchanged.
+
 World-owned state is counted in the same bound but not per player:
 
 - **Gate tallies.** No per-player state. On the native 64-bit target, `Tallies` is

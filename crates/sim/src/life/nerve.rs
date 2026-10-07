@@ -16,10 +16,14 @@ pub struct Course {pub armed:u8,pub highest:u8,pub breaks:[u16;5],pub holds:[u16
 impl Default for Course {fn default()->Self {Self {armed:31,highest:0,breaks:[0;5],holds:[0;5],recent:Vec::new(),marks:Vec::new(),reprieve_until:SimTime(0),poor_sleep_until:0,no_rest_until:SimTime::ZERO,unfed_until:0,next_grade_loss:false,drink_return:0,bathed_day:None,confided_day:None,light_until:SimTime(0),dungeon_minutes:0,collapse_until:0,wandering_until:0,ignored_by:None,asked_turnback:false,light_from:SimTime(0),fire_until:SimTime(0)}}}
 impl World {
     pub fn nerve_threshold(&self,id:PlayerId,level:usize)->u16 {let base=i32::from(self.content.nerve.levels[level].at);u16::try_from(self.stat(id,Stat::Steadiness,base).clamp(1,100)).expect("threshold fits")}
+    // Pack masks omit sources whose steadiness reduction only adds zero.
+    // Kept sources retain their order and ordinary checked arithmetic.
     pub fn nerve_level(&self,id:PlayerId)->u8 {
         if self.content.nerve.levels.is_empty() {return 0;}
         let player=&self.players[id.index()];
-        a2_model::reckon::nerve_level_of(&self.content,player.sheet.traits.iter().chain(&player.nerve.leisure.lifestyle).chain(&player.whimsy.ways).copied(),player.conditions.iter().map(|held|(held.kind,held.grade)),player.nerve.stress)
+        let traits=player.sheet.traits.iter().chain(&player.nerve.leisure.lifestyle).chain(&player.whimsy.ways).copied().filter(|(kind,_)|self.content.runtime.trait_modifies_steadiness(*kind));
+        let conditions=player.conditions.iter().filter(|held|self.content.runtime.condition_modifies_steadiness(held.kind)).map(|held|(held.kind,held.grade));
+        a2_model::reckon::nerve_level_of(&self.content,traits,conditions,player.nerve.stress)
     }
     pub fn ease_nerve(&mut self,id:PlayerId,amount:u16) {self.ease_nerve_from(id,amount,None);}
     pub fn ease_nerve_from(&mut self,id:PlayerId,amount:u16,source:Option<StressCauseId>) {self.ease_nerve_caused(id,amount,source,None);}
@@ -250,15 +254,18 @@ mod tests {
         content.traits[0].modifiers=vec![modifier(ModifierKind::Flat,-3,true),modifier(ModifierKind::Scale,125,false)];
         content.traits[1].modifiers=vec![modifier(ModifierKind::Flat,4,false),modifier(ModifierKind::Scale,137,true)];
         content.traits[2].modifiers=vec![modifier(ModifierKind::Flat,1,true),modifier(ModifierKind::Scale,-39,false)];
+        content.traits[3].modifiers=vec![ModifierDef {stat:Stat::HpRecovery,kind:ModifierKind::Flat,amount:i16::MAX,per_level:true},ModifierDef {stat:Stat::HpRecovery,kind:ModifierKind::Scale,amount:i16::MAX,per_level:true}];
         content.conditions[0].modifiers=vec![modifier(ModifierKind::Flat,2,true),modifier(ModifierKind::Scale,-63,true)];
+        content.conditions[1].modifiers=vec![ModifierDef {stat:Stat::FatigueRate,kind:ModifierKind::Flat,amount:i16::MAX,per_level:true}];
         for (raw,row) in content.nerve.levels.iter_mut().enumerate() {row.modifiers=vec![modifier(ModifierKind::Flat,raw as i16-2,false),modifier(ModifierKind::Scale,75-raw as i16*40,false)];}
+        content.resolve_runtime().unwrap();
         world.players[Q.index()].nerve.stress=100;
         for source in 0..4 {for grade in [0,1,5,255] {
             let player=&mut world.players[P.index()];
-            player.sheet.traits=vec![(TraitId(0),if source==0 {grade}else{1})];
+            player.sheet.traits=vec![(TraitId(0),if source==0 {grade}else{1}),(TraitId(3),255)];
             player.nerve.leisure.lifestyle=vec![(TraitId(1),if source==1 {grade}else{1})];
             player.whimsy.ways=vec![(TraitId(2),if source==2 {grade}else{1})];
-            player.conditions=vec![crate::state::ActiveCondition {kind:ConditionId(0),grade:if source==3 {grade}else{1},until:SimTime(100)}];
+            player.conditions=vec![crate::state::ActiveCondition {kind:ConditionId(0),grade:if source==3 {grade}else{1},until:SimTime(100)},crate::state::ActiveCondition {kind:ConditionId(1),grade:255,until:SimTime(100)}];
             for stress in 0..=101 {
                 world.players[P.index()].nerve.stress=stress;
                 let expected=(0..world.content.nerve.levels.len()).rev().find(|&level|stress>=world.nerve_threshold(P,level)).map_or(0,|level|level as u8+1);

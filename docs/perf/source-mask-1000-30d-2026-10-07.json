@@ -1,0 +1,97 @@
+{
+  "date": "2026-10-07",
+  "case": {
+    "players": 1000,
+    "floors": 3,
+    "days": 30,
+    "seed": 1,
+    "profile": "exercise",
+    "build_profile": "iteration"
+  },
+  "method": "Frozen whole-history commands sampled at 199 Hz, same content/battle fingerprints. Two candidate processes after the preceding frozen baseline repeat. Small gains remain subject to timing variation.",
+  "changes": [
+    "Compiled dense trait and condition masks skip only sources with no authored steadiness row; retained reductions keep their original order and checked arithmetic.",
+    "Reuse the successfully evaluated final own nerve threshold during ascending strain activation.",
+    "Career recipe enumeration scans an empty slice when the career craft is absent or unslotted; existing career/proficiency evaluation order remains."
+  ],
+  "before": {
+    "meta": {
+      "format": 11,
+      "seed": 1,
+      "content_fingerprint": "7d50e06b0bdc00d06238f41188e6155d5966c54fadb18c8cd799496c3db4b88f",
+      "battle_fingerprint": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+      "code": "9e3d91c6e800543e1be283d916c1ab4cdcd29c1698e8feb121320e8950a3e46d",
+      "players": 1000,
+      "day_cap": 30,
+      "end_reason": "Stalled",
+      "final_hash": "4f670f923deb7d6a295793e1e6b897cb9f397fd4bf031746195b9d2646d5c68b",
+      "elapsed_micros": 21494661,
+      "profile": "exercise",
+      "floors": []
+    },
+    "wall_seconds": 30.12,
+    "user_seconds": 28.51,
+    "system_seconds": 1.45,
+    "peak_rss_kib": 1472740
+  },
+  "after": {
+    "meta": {
+      "format": 11,
+      "seed": 1,
+      "content_fingerprint": "7d50e06b0bdc00d06238f41188e6155d5966c54fadb18c8cd799496c3db4b88f",
+      "battle_fingerprint": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+      "code": "139b707f43112ca0a1bc2d2ea846fa42e51d01e0a03db3761a3a521798ad39d8",
+      "players": 1000,
+      "day_cap": 30,
+      "end_reason": "Stalled",
+      "final_hash": "4f670f923deb7d6a295793e1e6b897cb9f397fd4bf031746195b9d2646d5c68b",
+      "elapsed_micros": 20908678,
+      "profile": "exercise",
+      "floors": []
+    },
+    "wall_seconds": 29.79,
+    "user_seconds": 28.01,
+    "system_seconds": 1.61,
+    "peak_rss_kib": 1475476
+  },
+  "after_repeat": {
+    "meta": {
+      "format": 11,
+      "seed": 1,
+      "content_fingerprint": "7d50e06b0bdc00d06238f41188e6155d5966c54fadb18c8cd799496c3db4b88f",
+      "battle_fingerprint": "d61ab5d052b0ed722bb697bbe462b1137d1206e9f92aa2853b2c075f3ba9bdbb",
+      "code": "139b707f43112ca0a1bc2d2ea846fa42e51d01e0a03db3761a3a521798ad39d8",
+      "players": 1000,
+      "day_cap": 30,
+      "end_reason": "Stalled",
+      "final_hash": "4f670f923deb7d6a295793e1e6b897cb9f397fd4bf031746195b9d2646d5c68b",
+      "elapsed_micros": 20584491,
+      "profile": "exercise",
+      "floors": []
+    },
+    "wall_seconds": 29.25,
+    "user_seconds": 27.55,
+    "system_seconds": 1.53,
+    "peak_rss_kib": 1476816
+  },
+  "native_reduction_percent": 2.726179305642462,
+  "repeat_native_reduction_percent": 4.234400347137369,
+  "native_speedup_against_original": 7.427434197417934,
+  "native_speedup_against_original_repeat": 7.544409526570271,
+  "tenfold_target_native_seconds": 15.529783,
+  "verification": [
+    "Three compiled source-mask tests pass: classification including zero-amount rows, stale-mask detection, load/rebuild byte equality, unresolved and invalid source IDs.",
+    "Four generic model nerve tests pass, retaining scalar equivalence, both flooring stages, checked errors and early-return behavior.",
+    "Native source/grade/stress equivalence test passes after authored fixture definitions rebuild runtime references; it now also carries unrelated high-grade trait/condition modifiers. All previous equivalence and empty-level assertions remain.",
+    "New craft test passes: a slotted smith retains the same recipe/stock needs, while absent, noncraft and unslotted careers offer no recipe or stock requirement.",
+    "Both fresh candidate processes reproduce the unchanged baseline final hash.",
+    "Chronicle, fights, propagation, observations, every initial/weekly/final snapshot, story log, weekly records, input log, tuning sample/final frames and complete HTML are byte identical to the preceding baseline. Only tuning header code provenance/checksum change.",
+    "Both candidates have identical saved artifacts, including memory accounting and tuning."
+  ],
+  "contracts": "RuntimeRefs adds two dense source classification lookup methods. Adding/removing a steadiness row requires Content::resolve_runtime before using/sharing the pack, as other compiled definition classifications do. Public generic arithmetic continues reading definitions directly. Pack format 41, protocol, fingerprints and player state are unchanged.",
+  "memory": "Shared compiled content adds 48 bytes of Vec handles plus one byte per trait and condition. The shipped run bound increases by exactly216 bytes:89521045 to89521261. No per-agent state or mutable player cache.",
+  "outstanding": [
+    "Tenfold native target remains unmet.",
+    "No full CI; long-run performance, balance, roadmap and frontier stages remain queued."
+  ]
+}

@@ -122,3 +122,11 @@ Whole-history time is 30.35 seconds and repeats at 30.12 seconds. These are
 small measured gains, about 2.6–3.4% native, with every causal file, snapshot
 and complete HTML byte identical. No contract or per-agent state changes.
 The tenfold target remains unmet.
+
+[Steadiness source masks, threshold reuse and empty craft scans](source-mask-1000-30d-2026-10-07.json)
+bring native time to 20.91 seconds, repeating at 20.58 seconds (about
+7.5× against the original). Whole-history time is 29.79 seconds and repeats
+at 29.25 seconds. State, snapshots, tuning samples and complete HTML remain
+byte identical. Two shared compiled masks add 216 bytes to memory accounting;
+adding or removing a steadiness row requires rebuilding runtime references.
+The tenfold native target remains unmet.

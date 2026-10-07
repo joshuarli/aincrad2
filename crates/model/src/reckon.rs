@@ -241,7 +241,10 @@ pub fn nerve_level_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>,c
     // The scalar reverse search evaluates its last base before the ascending
     // strain thresholds. Retain that order so an overflowing base still fails.
     let last_value=steadiness.apply(i32::from(last.at));
-    let modifiers=content.nerve.levels.iter().filter(|row|i32::from(stress)>=steadiness.apply(i32::from(row.at)).clamp(1,100)).map(|row|(row.modifiers.as_slice(),1));
+    let modifiers=content.nerve.levels.iter().enumerate().filter(|(index,row)|{
+        let value=if *index+1==content.nerve.levels.len() {last_value}else{steadiness.apply(i32::from(row.at))};
+        i32::from(stress)>=value.clamp(1,100)
+    }).map(|(_,row)|(row.modifiers.as_slice(),1));
     let strain=a2_content::stats::ModifierTotals::collect(Stat::Steadiness,modifiers);
     (0..content.nerve.levels.len()).rev().find(|&level|{
         let value=if level+1==content.nerve.levels.len() {last_value}else{steadiness.apply(i32::from(content.nerve.levels[level].at))};
