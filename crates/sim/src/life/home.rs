@@ -214,6 +214,7 @@ impl World {
     /// a call on a bed takes it on the week already paid for. Whether `who` is where the
     /// place is, and whether they already have a home, is for whoever asks.
     fn entry_due(&self,who:PlayerId,dwelling:DwellingId)->Result<u32,Failure> {
+        if self.guild_hall_owner(dwelling).is_some() {return Err(Failure::NotAllowedHere);}
         let def=self.content.dwellings.get(dwelling.index()).ok_or(Failure::TargetUnavailable)?;
         let state=&self.dwellings[dwelling.index()];
         let tenure=self.tenure(def).ok_or(Failure::NotAllowedHere)?;
@@ -421,7 +422,8 @@ impl World {
             let kept=state.bequests.iter().filter(|bequest|bequest.heir!=player.id).count();
             let due=self.entry_due(player.id,def.id);
             let lives=state.tenants.contains(&player.id);
-            dwellings.push(DwellingQuote {dwelling:def.id,tenants:state.tenants.clone(),vacant:u8::try_from(usize::from(def.beds).saturating_sub(state.tenants.len()+kept)).expect("no more than its beds"),
+            let held_hall=self.guild_hall_owner(def.id).is_some();
+            dwellings.push(DwellingQuote {dwelling:def.id,tenants:state.tenants.clone(),vacant:if held_hall||state.estate_of.is_some() {0}else{u8::try_from(usize::from(def.beds).saturating_sub(state.tenants.len()+kept)).expect("no more than its beds")},
                 open:due.is_ok(),due:due.unwrap_or(0),weekly:self.share(def.id,state.tenants.len()+usize::from(!lives)),
                 left:if lives {Vec::new()} else {state.store.iter().filter(|lot|lot.by==player.id).map(|lot|lot.good.clone()).collect()}});
             let Some(vendor)=vendor else {continue;};

@@ -25,6 +25,7 @@ pub const DEATHS_OUTSIDE_A_FIGHT: [&str; 4] = ["a trap", "bleeding out", "an inf
 names!(CommitmentName { RaidSignUp => "raid-sign-up" });
 
 names!(FactName {
+    GuildAttacked=>"guild-attacked",
     GuildDeed=>"guild-deed",
     Plot => "plot",
     // That a boss has fallen: the news of a clear.

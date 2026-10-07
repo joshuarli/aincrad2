@@ -16,7 +16,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
     }
     let steward=guild.officers.iter().find(|office|office.power==GuildPower::Steward).map_or(group.leader==Some(view.me.id),|office|office.person==view.me.id);
     if guild.level>0&&guild.halls.is_empty()&&!guild.red&&steward&&acts.len()<MAX_ACTS_PER_TURN {
-        let dwelling=view.here.life.housing.dwellings.iter().filter(|quote|quote.vacant>0&&quote.tenants.is_empty()).find(|quote|quote.due<=group.purse).map(|quote|quote.dwelling);
+        let dwelling=view.here.life.housing.dwellings.iter().filter(|quote|quote.open&&quote.vacant==content.dwellings[quote.dwelling.index()].beds&&quote.tenants.is_empty()).find(|quote|quote.due<=group.purse).map(|quote|quote.dwelling);
         if let Some(dwelling)=dwelling {acts.push(Act::LeaseHall {dwelling});return;}
     }
     if acts.len()>=MAX_ACTS_PER_TURN||group.leader!=Some(view.me.id) {return;}
