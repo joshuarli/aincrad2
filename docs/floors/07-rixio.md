@@ -192,158 +192,299 @@ above has apes, more of them and cleverer, and a great deal of wood. The
 half-true thing is the ray, which suggests more sea. There is water above,
 but it is black and still and has trees standing in it.
 
+## Who eats whom
+
+Everything on this floor is fed, at one remove or another, by the river's mud.
+The brown water arrives full of leaf from the forest above and drops it where
+the current slackens: on the plain behind the levee, in the salt marsh, and
+on the pale sand shelf at the mouth. Reed and tidal grass grow on it. So do
+the feral vines of **river cucumber** along the levee fence, **river papaya**
+on the banks, **salt glasswort** and **coast lime** in the marsh, **shore
+ginger** in the lee of the first dune, and the **shore coconut** palms, whose
+roots drink the sweet water that lies under the beach.
+
+The silt film itself is grazed. The **coast mullet** sucks it off the sand,
+the **glass estuary goby** picks through it grain by grain, and **sand
+anchovy** in their thousands sieve the clouded water at the seam where fresh
+meets salt. **Pale whiting** nose worms out of the wash line. **River mouth
+bream** and the **striped shore grunt** take the small crabs and shrimp that
+the film feeds. Above them are the fish that eat fish: the **silver snook**
+running the seam after anchovy, the **mangrove jack** under the landing's
+roots after goby and crablet, and the **estuary tarpon** rolling through the
+mullet shoals. In the cove the **black cove drum** grinds shellfish off the
+rock with its throat teeth, and the **deep cove grouper** eats the drum. At
+the top of the water are two fish with names: **Old Harbour**, a tarpon big
+enough to take snook whole, and **Red Wake**, a grouper that has eaten
+shellfish and drum for so long that its teeth are worn flat.
+
+On the sand the same film feeds the **tide crab**, which rolls it into
+pellets, eats glasswort when the water is out, and cleans up everything dead.
+The **razor-claw crab** does no such honest work: it cuts fish out of the
+pools the falling water leaves, and cuts bait off lines. The **surf turtle**
+grazes the weed on the sand shelf and comes ashore on the Palm Shore to bury
+its eggs.
+
+The eggs feed half the coast. The **red-dune monitor** digs them, and takes
+crabs and anything the bigger hunters leave. The **shore jackal** runs the
+waterline for hatchlings, crabs and stranded fish. The **palm ape** eats
+coconut, lime and papaya by preference and eggs and crab when it can get
+them, and cracks all of them on the same few stones.
+
+The water's edge belongs to the crocodiles. The **river crocodile** takes
+tarpon, mullet, jackals come to drink, and whatever leans from the levee.
+The **mudjaw crocodile** of the estuary is big enough to break a surf
+turtle's shell and does; it also takes monitors and the young of its river
+cousins. And both of them take lizard-men. The **river lizardman**, the
+**lizardman spearman** and the **lizardman shieldbearer** are fishers and
+gatherers who net the river, trap crab and dig turtle eggs like everyone
+else, and they are as slow at dawn as any lizard. The levee posts and the
+fences were theirs first, set against what comes out of the water at first
+light. People took the idea from them.
+
+In the tower the web is short. The warm gutters breed crab; the **tidepool
+skate** lies in the hot trough and eats what crabs wash down to it; and the
+**estuary stone ape** eats crab, leaves the skate strictly alone, and carries
+driftwood up for reasons of its own.
+
+Nothing hunts the **Sunscale Crocodile** in its cove; it eats mudjaws when it
+is hungry enough, and the drag marks on the black ledge are theirs. Nothing
+hunts **Aghiera the Igneous Wyrm** either. It feeds seldom, on skate and on
+whatever the apes fail to keep off the upper ramps, and spends the rest of
+its time taking heat from the mound.
+
+People eat nearly all of it, and are eaten by the crocodiles.
+
 ## What lives here
 
 ### Lizard-men
 
-Scaled, long-jawed, upright, with reed and hide for their gear and iron
-bought or taken. Their villages are upriver on the plain, and they hold the
-levee as a people holds a road. Their blood runs with the sun.
+Upright, long-jawed, scaled the colour of the river, a head shorter than a
+tall man and broader across the tail. Their villages are upriver on the
+plain, built on mounds above the flood marks, and they hold the levee as a
+people holds a road it built. Their gear is reed, hide and bone, with a
+little iron that their own smiths head and rivet. They chalk a pale stripe
+under one eye before they go out, and nobody in Rixio knows whether it is
+rank, mourning or sun-glare. Their blood runs with the day: stiff and slow in
+the first hour, quick as anything on the floor by noon, slow again when the
+light goes. This is the country that suits their kind best of all the
+castle, and here they are at their ease, which makes them cautious and not
+desperate.
 
-**River Lizardman.** A river-scaled fighter with a low reed shield, a narrow
-blade and a chalk stripe beneath the right eye. It waits behind a levee post
-and cuts at the first exposed thigh; when a blow lands it steps off the mud
-bank and lets the current carry it clear. A veteran says: it does not mean
-to die on the levee. Give it the river and it will take it.
+**River Lizardman.** The common fisher and watcher of the levee, with a low
+shield of plaited reed and a narrow blade ground from a single strip of iron.
+It eats river fish, crab and turtle egg, and is taken at the water's edge by
+crocodiles in the cold of the morning. The sign of them is a split reed
+stuck upright in the levee mud to mark a fishing stand, and a smooth place on
+the bank where scaled bodies slide in and out. One will stand behind a levee
+post until someone passes and cut at the nearest thigh; if the answer is
+serious it steps backward off the bank and lets the current take it out of
+reach. Rixio's boatmen do their upriver work at first light for this reason
+and are tied up again before the sun is high.
 
-**Lizardman Spearman.** Tall, broad-jawed, with a reed-wrapped spear and a
-yellow bead tied at the socket. It plants the spear butt in wet earth and
-drives the point forward past the planted shaft; hurt, it draws the spear
-across its chest and shoulders a rush aside. A veteran says: when the bead
-settles level, the butt is planted. Do not be in front of it.
+**Lizardman Spearman.** The taller sort, heavy in the jaw, that carries a
+spear wrapped in reed against the wet with a bead tied at the socket; the
+beads are yellow more often than not and seem to mark a household. They
+stand guard over fish traps and turtle beaches and at the cove. Where they
+have fought there is a row of round holes in the mud, each a hand deep, for
+they plant the spear butt in soft ground and thrust past the planted shaft
+with the whole body behind it. A wounded one stops thrusting, holds the
+spear across its chest and shoulders people off. Anyone who has watched it
+done twice knows to stand to one side of the holes.
 
-**Lizardman Shieldbearer.** Armoured, with a square hide shield notched on
-its left edge and a short sword. It drives the shield arm forward to knock a
-weapon off its line, calls the nearest of its people in behind its shoulder,
-and cuts at the opened flank. Beneath its left forearm is a shield loop of
-good iron. A veteran says: the others are braver while it stands.
+**Lizardman Shieldbearer.** Their armoured kind: a square shield of
+crocodile hide on a frame, a short sword, and scale sewn to a hide coat. They
+are few, and the others gather to them. The sign is on the levee, where
+shield hides are pegged out to dry on frames the height of a man. A
+shieldbearer punches the shield forward to knock a weapon off its line and
+calls whoever is nearest in behind its shoulder to cut at what that opens.
+When one falls, the lizard-men round it lose heart sooner than their numbers
+would suggest. Under the left forearm the shield hangs from a loop of the
+best iron they make.
 
 ### Crocodiles
 
-The wait at the edge begins here. The water is warm and brown, and they are
-never seen first.
+The wait at the edge begins on this floor, in water that is warm, brown and
+shows nothing a hand's depth down.
 
-**River Crocodile.** Brown, long-jawed, with a chipped tooth at the left
-hinge. It hunts the levee water in twos and threes, all on whoever leans
-out. It breaks the surface under a leaning fighter, clamps a leg and rolls.
-A veteran says: the chipped tooth shows before the rest. If you saw it, you
-are already too close to the bank.
+**River Crocodile.** Long in the jaw and no thicker than a man through the
+body, the colour of the water it lies in. It keeps to the levee reach and the
+tide cave, in twos and threes, and feeds on tarpon and mullet, on jackals at
+the drinking places, and on lizard-men and people who lean out from a bank.
+The mudjaw eats its young. Its sign is a slide: a wet groove down the bank
+with claw marks either side, and a stretch of river where no wading bird is
+standing. It comes up under whoever is nearest the water, clamps a leg and
+rolls, and the others arrive while the roll is still going on. The levee
+fence is set an arm's length back from the edge everywhere, and the reason
+is this animal.
 
-**Mudjaw Crocodile.** Broad, mud-caked in the jaw, with a pale scar across
-the third plate of its tail. It holds a channel mouth in the estuary or the
-cave while smaller hunters circle the bank. It strikes low with the tail to
-open a gap and turns its jaws on whoever is loudest. A row of joined hard
-scales runs along the tail's upper edge. A veteran says: be quiet near it,
-and watch the scar roll.
+**Mudjaw Crocodile.** The estuary's crocodile, half as broad as it is long,
+with a blunt head caked in the red-brown mud it lies in and a tail armoured
+along the top with a ridge of scales fused into one piece. It eats surf
+turtles, shell and all, monitors, and smaller crocodiles, and nothing eats
+it but the old one in the cove. A channel mouth with a mudjaw in it has a
+flattened wallow on the bar beside it and a litter of turtle shell with the
+edges bitten out. It does not hunt in company so much as hold a gap while
+lesser hunters work the banks round it: a low stroke of the tail to open the
+people in front of it, and then the jaws, turned toward whoever made the
+most noise. Estuary fishers speak in gestures when they cross a bar.
 
 ### Lizards
 
-**Red-Dune Monitor.** A long lizard the colour of the bars it lives on, with
-a crest tipped by one black spot. It eats crab, turtle eggs and what the
-crocodiles leave. It waits beside a dune's shadow and bites the hand that
-lowers a shield, then runs along the sandbar while its attacker recovers. A
-veteran says: it bites tired hands. Keep the shield up after the blow, not
-before.
+**Red-Dune Monitor.** A lizard as long as a boat's thwart, red as the bars
+it lives on, with a low crest down the neck. It digs turtle nests, eats
+crab, and follows the crocodiles for their leavings; mudjaws and jackals
+take its own eggs in turn. A dune with a monitor on it has pits dug along
+its seaward foot and curls of leathery eggshell blowing about. It is a thief
+by temper and fights like one. It lies in the shadow of a dune, lets the
+first hard exchange pass, and bites whatever hand has just dropped its guard
+out of tiredness; then it runs along the bar. It is slow at dawn like all
+its kind, and the egg gatherers of Volupta go out early.
 
 ### Crabs and turtles
 
-Salt water, here, and what breaks a shell is the surf doing it for you.
+Salt water has made the shell family here thinner and quicker than the
+canal crabs three floors down, because the surf does the breaking and a
+thick shell is a weight.
 
-**Tide Crab.** Round, salt-white, heavy in the front claws, with a small red
-chip of shell near the right eye. It lives in the marsh pools and the
-estuary. It lifts both claws and snaps down on a bare wrist at the
-waterline, or pushes shell first through a pool against both shins. A
-veteran says: the red chip tips back with the claws.
+**Tide Crab.** Round, white with salt, with a pair of front claws too heavy
+for its size. It lives in burrows through the marsh and the estuary bars,
+sifts the silt film for its food, eats glasswort and anything dead, and is
+eaten by almost everything: jackal, monitor, ape, drum, lizard-man and the
+kitchens of both towns. Its sign is the neatest on the floor, a fan of sand
+pellets the size of peas spread round each hole. It defends the hole and
+nothing else. It rears with both claws and brings them down on a wrist at
+the waterline, or shoves shell first at a pair of shins, and it does not
+give ground, since the ground is what it has.
 
-**Razor-Claw Crab.** Long-legged, thin-shelled, with a bright groove across
-the tip of each blade-edged claw. It keeps behind other things on the shore
-and in the cave. It cuts sideways at the hand holding a bait basket, crosses
-two pools in three steps and turns to face whoever follows. A veteran says:
-it is after what you are carrying. Put the basket down.
+**Razor-Claw Crab.** All leg, with a shell thin enough to see light through
+and claws that have a ground edge instead of a crushing one. It works the
+pools of the Palm Shore and the tide cave, slicing small fish and stealing
+kills, and it is never the first thing met: it keeps behind something
+larger and cuts at hands. Its leavings are plain. A fish it has fed on is
+opened in straight lines, not crushed, and a line it has robbed is cut clean
+with the hook gone. What it wants from a person is whatever they are
+carrying, and those who set a bait basket down and step away from it are
+mostly let alone.
 
-**Surf Turtle.** A pale sea turtle with broad flippers and a narrow band of
-barnacles above the front rim of its shell. It comes into the marsh to feed
-and onto the shore to lay. It turns its shell to a wave and bites the foot
-behind it, or slides down a wet bank and pins a fighter between shell and
-stone. A veteran says: do not stand downhill of it on anything wet.
+**Surf Turtle.** A sea turtle with a pale shell and long flippers, barnacled
+round the front of the shell in the old ones. It grazes the weed of the
+sand shelf, comes into the marsh creeks on the morning water, and hauls up
+the Palm Shore by night to lay. Mudjaws eat the adults; the eggs and the
+hatchlings feed monitor, jackal, ape and crab. The track it leaves up a
+beach is unmistakable, two rows of scoops with a smooth drag between them,
+ending in a pit filled level. On land it looks helpless and is not: it
+turns its shell into the wave and bites at whatever foot is behind it, and
+on a wet bank it will slide its whole weight down onto a person and hold
+them against the rock.
 
 ### Apes
 
-Hands, noise and numbers begin here.
+Hands, noise and numbers come into the castle on this floor, and what the
+apes here throw is mostly coconuts.
 
-**Palm Ape.** Long-armed, with salt-stiff fur, a split lower lip and a green
-palm fibre wrapped twice round the right wrist. It lives in the shore palms
-on coconut, crab and birds' eggs. It drops from a low branch and clubs the
-first raised shield, beats its chest once and drives both hands into the
-sand. It does not back off. A veteran says: look up before you look along
-the beach.
+**Palm Ape.** Long in the arm, short in the leg, with fur stiffened by salt
+into points. They live in troops in the crowns of the shore palms and wear
+twists of green palm fibre round their wrists, which they plait themselves
+and replace when they fade. They eat coconut, lime, papaya, crab and turtle
+egg, and when young are taken by crocodiles at the spring behind the beach.
+Every troop has its cracking stones, grey boulders ringed with split husk
+and shell, and that ring is the sign. A palm ape drops out of a low crown
+onto the first shield it sees raised, drums its chest once, and drives both
+fists into the sand; it presses a fight past all sense. The people of
+Volupta walk the shore looking up.
 
-**Estuary Stone Ape.** A heavy ape with river-dark fur and a stone bead
-necklace, found on the tower's upper ramps, with a white shell bead wedged
-under its lower lip. It stands on a landing and blocks it with both arms, or
-lifts a driftwood trunk across its shoulders and swings it down the slope.
-A veteran says: it stands where you have to come. The shell bead bobs up
-before the first blow.
+**Estuary Stone Ape.** Heavier, darker, a creature of the tower's upper
+ramps that has never been seen on the beach. It strings river pebbles into
+a necklace on a cord of sinew and wedges a shell bead under its lower lip.
+It eats the crabs of the warm gutters. It also carries driftwood up from
+the cove, trunk by trunk, and stacks it, and the stacks are how a climber
+knows one is near. On a landing it simply stands in the way with both arms
+out, or heaves a trunk across its shoulders and swings it down the slope.
+It stands where a party has to pass, and waits to be come at.
 
 ### Jackals
 
-**Shore Jackal.** Tawny, narrow-headed, wet-pawed, with a pale crescent over
-the nose. Cousin to the jackal of the dry ruins two floors down, and unlike
-it, a pack animal: three or four run the waterline to worry the slowest at
-the back, grip a calf, and drag sideways toward the tidal grass. A veteran
-says: the crescent drops to the waterline when the run begins. Do not put
-your weakest at the back.
+**Shore Jackal.** Tawny, narrow in the head, with long legs that are wet to
+the hock all day. It is plainly the jackal of the dry ruins two floors
+down, but that one hunts alone among columns and this one has an open beach
+and has become a pack animal, three or four together. It eats crab,
+hatchlings and stranded fish, digs turtle nests when the monitors have not
+found them first, and is taken by river crocodiles when it drinks. Paired
+lines of prints along the wet sand, with crab claws dropped at intervals,
+mean jackals passed at dawn. The pack runs the waterline to get behind a
+party, takes the slowest by the calf and drags toward the tidal grass. It
+gives up quickly when it is hurt.
 
 ### In the hot water
 
-**Tidepool Skate.** A broad ray with a rough back, a narrow tail spine and
-two pale circles near the gill slits. It lies under a shallow sheet of water
-in the tower's top levels and numbs the first hand that touches it, then
-beats its fins to cloud the pool. A veteran says: on those levels, test
-water with a spear before a hand.
+**Tidepool Skate.** A ray the breadth of a round shield, rough-backed, with
+a thin spined tail and a pair of pale rings behind the eyes that every one
+of them carries. It lives in the tower's hot trough and the flooded
+channels of the upper levels, lying under a sheet of water no deeper than a
+hand, and eats the crabs that wash down. Nothing in the tower will touch
+it. Where one has lain there is a clean pale oval in the silt. It does not
+attack so much as answer: the first hand or bare ankle that touches it goes
+numb to the elbow or the knee, and then it beats its fins and clouds the
+water so that whatever came with that hand cannot see the rest of the pool.
+Climbers on those levels test water with a spear butt.
 
 ### The field boss
 
-**Sunscale Crocodile.** A broad river hunter with pale armour plates along
-its head. In **Cove Mouth** it holds the entrance with its jaws above the
-water line and lunges at anyone leaving the rock shelf: the head rises
-above the black ledge, the pool empties round the jaw, and the bite follows.
-In **Sandbar Roll** it turns through the tide pool with its tail low,
-forcing the raid to choose between sand and water, and takes whoever it
-catches into a roll. Breaking the head splits the jaw plate along its seam
-and ends the snapping reach.
+**Sunscale Crocodile.** A crocodile of the river kind grown to the length of
+a boat and bleached by years on the black rock, so that the armour of its
+head is nearly white. It lives in the hidden cove and holds the mouth of
+it, and it eats mudjaws; the old drag marks up to the black ledge are from
+those. It is known before it is seen by that ledge, which is polished, and
+by the pool beneath it, which is too clean. Raids have two names for what it
+does. **Cove Mouth**: it lies with its jaws above the water line and lunges
+at anyone who steps off the rock shelf; the head comes up over the ledge,
+the pool empties round the jaw, and the bite follows the water down.
+**Sandbar Roll**: it turns through the tide pool with its tail low, so that
+the raid must choose sand or water, and whoever it catches goes into a roll
+that throws them clear of the rock. Breaking the head splits the jaw plate
+along its seam and ends the reach.
 
 *The false story.* **The Sunlit Jaw Lift**: that when the head rises above
-the ledge the jaw then comes low in a sweep along the sand, so that the
-place to be is up on the ledge. The lift is real and the bite goes
-downward, at the ledge's foot, but the people it catches are the ones
-climbing. When the pool empties, leave the wet shelf. Do not go up.
+the ledge the jaw next comes sweeping low along the sand, so the place to
+be is up on the ledge. The lift is real. The bite goes down at the ledge's
+foot, and the people it catches are the ones climbing. When the pool
+empties, leave the wet shelf, and do not go up.
 
 ### The floor boss
 
-**Aghiera the Igneous Wyrm.** A heavy winged reptile that nests on the warm
-mound of the crucible, with soot gathered in the folds where the left wing
-meets the body. It is no kin of the wyverns higher up; it is a lizard of
-this coast grown vast in heat. In **Dry Channels** it crosses the four
-channels on foot and drives its beak into anyone who tries to flank the
-mound. In **Mound and Wing** it spreads both wings over the mound and beats
-ash through the channels, catching guards with the wing's hard edge. In
-**Crucible Breath** it turns to the nearest channel and sends a short line
-of fire along its stone lip. A dark line of ash across one channel means
-the wing is opening; the breath comes from a still chest. Breaking the left
-wing lets the dark red scale at its root be lifted.
+**Aghiera the Igneous Wyrm.** A winged reptile the bulk of a barn, which
+nests on the warm stone mound at the centre of the crucible. It is no kin
+of the wyverns higher in the castle; by its jaw, its scale and its habit of
+lying on hot stone it is a lizard of this coast, grown vast and strange in
+the tower's heat. Soot gathers in the folds where its wings meet the body,
+and falls from them when it moves, so that the hall's four channels are
+marked with ash wherever it has lately turned. It feeds on skate and crab
+and is hunted by nothing. In **Dry Channels** it stays on foot, crossing
+from channel to channel and driving its beak into anyone who tries to get
+round the mound. In **Mound and Wing** it spreads both wings over the mound
+and beats ash down the channels, and the hard leading edge of a wing takes
+the legs from a line of shields. In **Crucible Breath** it turns to the
+nearest channel and sends a short line of fire along the stone lip. A dark
+line of ash across a channel means a wing is opening; fire comes when the
+chest goes still. Breaking the left wing lets the dark red scale at its root
+be lifted out.
 
 *The false story.* **The Third Channel Flight**: that it takes to the air
-over the third channel and stoops, so that the raid should scatter from
-under it. It turns its wing exactly as scouts describe. It has not left the
-floor of that hall in anyone's sight, and what follows the turned wing is
-fire along the channel, through people who have scattered into it.
+over the third channel and stoops, so that a raid should scatter from
+beneath it. Scouts have seen the wing turn exactly as they say. It has
+never left the floor of that hall in anyone's sight, and what follows the
+turned wing is fire down the channel, through people who have scattered
+into it.
 
 ### Plants
 
-Coconut palm on the shore; cucumber on the levee fence; glasswort and lime
-in the marsh; papaya along the river; ginger behind the dunes; reed and
-tidal grass.
+Reed and tidal grass cover the plain and are cut for thatch, shield and
+mat. Coconut palm lines the shore and gives the coast its drink, its oil,
+its cups and a wood that is hard on the outside and useless within. Vines
+of ridged cucumber climb the dry side of the levee fence, where the
+lizard-men first trained them. Papaya stands along the river above the
+flood line. Glasswort grows in the salt pans and small sharp limes just
+above them. Ginger hides behind the first dune of the estuary.
 
 **The floor's one flower** grows only in the seams of boats that have been
 drawn up and left. It is a small yellow star on a creeping stem, and it
@@ -353,372 +494,585 @@ people who buy old boats know to look for it. It has no name.
 
 ### Fish
 
-**Glass Estuary Goby.** Almost clear; it disappears against wet sand until
-its two dark eyes turn.
+**Glass Estuary Goby.** A fish the length of a finger joint and nearly as
+clear as the water, living on the wet sand of the river mouth where it
+picks grains of silt over one at a time. Children catch them in cupped
+hands by watching for the eyes, which are the only part that shows. They
+are fried by the handful, whole.
 
-**Sand Anchovy.** They enter the shallows in a bright ribbon behind the
-first returning wave.
+**Sand Anchovy.** A thin silver fish that comes into the shallows in
+ribbons on the morning water and goes out again with it. Everything larger
+eats it, and the shore knows where the snook are by where the anchovy
+break. Rixio salts them in jars and Volupta eats them fresh with lime.
 
-**Coast Mullet.** Thick-lipped, feeding where river silt spreads over the
-estuary sand.
+**Coast Mullet.** A thick-lipped grey fish that grazes the river's silt
+where it settles on the sand shelf, in shoals that leave the bottom combed.
+It is the commonest fish on the quay and the cheapest, and tastes of the
+mud it fed on unless it is kept a day in clean water first.
 
-**River Mouth Bream.** High-backed, dark in the tail, moving between the
-fresh outflow and the salt edge.
+**River Mouth Bream.** High in the back and dark in the tail, a fish of the
+seam itself, crossing between fresh and salt after shrimp. Net crews judge
+the state of the river by it: when the bream move seaward, the rise is
+coming.
 
-**Striped Shore Grunt.** Thin yellow stripes that stay visible under the
-shade of the landing.
+**Striped Shore Grunt.** A small yellow-lined fish that keeps to the shade
+under the Palm Shore landing through the heat of the day, and makes a
+grinding noise when lifted from the water. Bathers on the steps above
+never know it is there.
 
-**Pale Whiting.** A pointed nose probing the wash line just beyond the
-exposed sand.
+**Pale Whiting.** A slim fish the colour of the sand, with a pointed snout
+for rooting worms out of the wash line. It is taken on a hand line cast
+just beyond the last breaking wave, and it is what Volupta's cooks buy when
+the tables have been full.
 
-**Silver Snook.** One dark stripe from gill to tail.
+**Silver Snook.** A long pike-jawed fish with one dark line along its side,
+which hunts anchovy down the seam between river and sea. It strikes hard
+and cuts a line on its gill plate as often as not. Good eating, and the
+skin is left on for the pan.
 
-**Mangrove Jack.** Copper-red, hidden beneath roots overhanging the shore
-pool.
+**Mangrove Jack.** Copper-red and deep in the shoulder, a fish that lives
+among the root tangles overhanging the shore pool and comes out only to
+take something. Anglers lose more hooks to the roots than to the fish.
+The flesh is firm enough to hold in a soup.
 
-**Black Cove Drum.** Blunt and black, with a row of short feelers under its
-chin.
+**Black Cove Drum.** A blunt black fish with a fringe of short feelers
+under its chin, found only in the hidden cove, where it grinds shellfish
+off the rock. The grinding can be heard through the hull of a boat. It is
+coarse, sweet, and has to be scaled with a knife.
 
-**Estuary Tarpon.** Large hard scales that throw back the light whenever it
-rolls at the river mouth.
+**Estuary Tarpon.** A long fish armoured in scales as big as a thumbnail,
+bright as tin, which rolls at the surface of the river mouth to gulp air.
+It leaps when hooked and usually throws the hook. The scales are saved and
+the flesh is bony.
 
-**Deep Cove Grouper.** A broad mottled head just inside the cove's deepest
-cleft.
+**Deep Cove Grouper.** Mottled brown, broad in the head, as heavy as a
+child, lying in the deepest cleft of the cove with only its face in the
+light. It eats drum. It comes out of its hole once, takes the bait, and
+goes back in, and the whole contest is whether it can be turned before it
+gets there.
 
-**Old Harbour.** A huge tarpon of the river mouth with one scale missing,
-which leaves a dark thumbprint behind the leading fin. Rixio's boatmen call
-any sudden line of empty moorings proof that he has passed beneath them.
+**Old Harbour.** A tarpon as long as a skiff, missing one scale behind the
+gill so that a dark mark like a thumbprint shows there. It keeps to the
+river mouth and passes under the quay at Rixio on the rising water.
+Boatmen say that when a whole line of moorings is suddenly empty of small
+fish, he has just gone by beneath.
 
-**Red Wake.** The hidden grouper of the red pool, red-brown from head to
-tail, with pale scars round a crushing mouth. Those who fish the cove say
-its wake looks red only because nobody notices it before sunset.
+**Red Wake.** The great grouper of the Smugglers' Red Pool, red-brown from
+jaw to tail, with a ring of pale scars about a mouth that could take a
+man's head. It feeds at dusk. People who fish the cove say its wake only
+looks red because nobody ever notices it before sunset.
 
 ## What people make of it
 
 ### Materials
 
-**Lizardman Scale.** The river-coloured hide of a lizard-man, small-scaled
-and supple. It is the floor's armour leather, and wearing it upriver is
-unwise.
+**Lizardman Scale.** Hide from a lizard-man of the river or the levee guard,
+covered in scales no bigger than a lentil and the brown-green of the water.
+Rixio's tanners cure it in salt and coconut oil, and it stays supple when
+wet, which cowhide from below does not. It is the armour leather of the
+coast, and nobody sensible wears it upriver.
 
-**Shieldbearer Rivet.** An iron rivet from lizard-man harness. Their smiths
-head each one with three strokes, and the three flats can be felt with a
-thumb.
+**Shieldbearer Rivet.** An iron rivet prised from the frame of a
+shieldbearer's shield or the seams of its coat. The lizard-men's smiths
+close each one with three blows, never more, and the three flats can be
+felt with a thumb. The quay smith uses them as they are, for fittings that
+have to live in salt air.
 
-**Palm Ape Sinew.** Long sinew from the arm of a shore or tower ape, dried
-and split. It is the cord of the coast, and holds a knot wet.
+**Palm Ape Sinew.** The long sinew of the forearm, from a shore ape or one
+of the tower's, dried in the wind and split into threads. It holds a knot
+wet and does not stretch, so it binds everything on the coast that hemp
+would let slip: net frames, rod joints, the lashings of a boat's thwarts.
 
-**Crocodile Tooth.** A conical tooth from a river or estuary crocodile, or
-the tail spine of a tower ray, worked as bone.
+**Crocodile Tooth.** A hollow conical tooth from a river crocodile or a
+mudjaw, or the barbed tail spine of a tower skate, which is worked the same
+way. Carvers saw them into toggles and net gauges, and the big ones are
+drilled for knife handles. A crocodile grows them back; a hunter does not
+get a second try at the first one.
 
-**Tide Shell.** Plate from a crab or a sea turtle, salt-white outside and
-pearled within. Cut thin it is used for inlay and for the gaming counters of
-Volupta.
+**Tide Shell.** Plate from the back of a tide crab, a razor-claw or a surf
+turtle: chalk-white with salt outside and pearled within. It is cut thin
+for inlay, ground into the white of the coast's plaster, and stamped into
+the gaming counters that Volupta's halls pay out in.
 
 **Red-Dune Hide.** The loose hide of a monitor or a shore jackal, tanned
-red with dune sand rubbed into the grain.
+with the red sand of the estuary rubbed into the grain until it will not
+wash out. It is thinner than scale and breathes better, and the coast makes
+its boots, greaves and water bags of it.
 
 ### Keys
 
-**Sunscale Jawplate.** The pale armour plate of the cove crocodile's jaw,
-which separates along its seam when the head breaks.
+**Sunscale Jawplate.** The bleached armour plate from the jaw of the cove
+crocodile, as long as a forearm and pitted where teeth once seated. It
+comes away along its natural seam only when the head has been broken. It is
+heavier than iron of its size and rings dully when struck.
 
-**Aghiera Ember Scale.** A dark red scale from the root of the wyrm's left
-wing. Struck on its own face it shatters.
+**Aghiera Ember Scale.** A dark red scale the width of a palm, lifted from
+the root of the wyrm's left wing after the wing is broken. It is warm to
+hold and stays warm for as long as anyone has kept one. A blow on its flat
+face shatters it into grit, so it has to be levered out and never knocked.
 
-**Mudjaw Tail Ridge.** The row of joined scales from the tail's upper edge,
-taken by cutting behind a crocodile that can still turn.
+**Mudjaw Tail Ridge.** The ridge of fused scale from the top of a mudjaw's
+tail, a single piece like a saw with rounded teeth. It can only be cut away
+from behind, while the animal is still able to turn, because the tail of a
+dead one stiffens round it within the hour.
 
-**Shieldbearer Arm Loop.** The iron shield loop from beneath the left
-forearm, which survives only if the arm is severed and not battered against
-its shield.
+**Shieldbearer Arm Loop.** The iron loop a shieldbearer's shield hangs
+from, worn beneath the left forearm. It is the best iron the river people
+make, drawn and welded without a visible seam, and it survives only if the
+arm is taken off whole; one beaten against its own shield is bent past use.
 
-**Old Harbour Gill Bone.** A curved gill bone thick enough to brace a long
-blade socket.
+**Old Harbour Gill Bone.** The curved bone that carried the great tarpon's
+gill, thick as a wrist and shaped like a quarter of a hoop. Rixio's smiths
+prize it for bracing the socket of a long blade, since it will flex a
+little and iron of that curve would not.
 
-**Red Wake Tooth.** A heavy tooth with a dark red root and a white point
-worn blunt on shellfish.
+**Red Wake Tooth.** One tooth from the cove grouper, heavy, with a dark red
+root and a white crown worn flat by a lifetime of shellfish. It is dense
+enough to sink in oil. Nobody has landed the fish more than once in any
+teller's memory, so each tooth in a workshop has a name attached.
 
-**Cove Sailcloth Fold.** A square of densely woven sailcloth from a tarred
-chest in the hidden cove, its folded edges still sound. Nobody on the coast
-weaves so close now.
+**Cove Sailcloth Fold.** A square of close-woven sailcloth from a tarred
+chest buried in the sand of the hidden cove, still folded as its owner left
+it, with the edges sound. No loom on the coast weaves so tight now. Whoever
+hid it there meant to come back by boat.
 
-**Tide Bronze Swivel.** A bronze swivel from a store in the tower, whose two
-eyes still turn without scraping the pin between them.
+**Tide Bronze Swivel.** A bronze swivel of two eyes on a pin, from a drawer
+in a store chest halfway up the tower. It was packed in grease and still
+turns without a sound. It is a ship's fitting, from a larger vessel than
+any the river floats.
 
-**Rixio Netmaker's Needle.** An old bone needle that has lost its point and
-kept its smooth long eye.
+**Rixio Netmaker's Needle.** A net needle of bone that has been used until
+its point wore away, leaving a long eye polished smooth by years of cord.
+The netmaker parts with it for a meal for his crew. It is no longer any
+good for nets and is exactly right for threading a binding through a
+narrow socket.
 
-**Volupta Gaming Token.** A counter of tide shell stamped with a hall's
-mark. Rixio's quay will take them from the river people's side of the
-water, for reasons it does not explain.
+**Volupta Gaming Token.** A counter of tide shell the size of a thumbnail,
+stamped with the mark of one of Volupta's halls. They turn up on the wrong
+side of the river, in lizard-men's pouches and in the cove, and Rixio's
+quay will pay for them to be brought back without saying why it wants to
+know how many have crossed.
 
-### Food
+### What the floor gives the pot
 
-**River Crocodile Cut.** The firm tail-side cut, pale inside, which needs a
-short rest after cooking before it will slice.
+**River Crocodile Cut.** The pale firm meat from the base of the tail,
+which is the only part of a river crocodile worth carrying home. It has to
+rest after cooking before it will take a knife, and tastes of something
+between fish and fowl. Levee hunters sell it on the quay the same morning.
 
-**Tide Crab Flesh.** Salt-sweet body meat packed between thin shell walls,
-which keeps its shape in a hot broth.
+**Tide Crab Flesh.** White body meat from the marsh crab, packed between
+shell walls as thin as paper and sweet with the salt it lived in. It keeps
+its shape in boiling broth. One crab gives a spoonful, so it is bought by
+the basket.
 
-**Surf Turtle Meat.** Several textures from one animal; shore cooks sort
-the firmer pieces into the pot first.
+**Surf Turtle Meat.** Meat from under the shell of a sea turtle, in three
+or four textures from the one animal, some like veal and some like tripe.
+Shore cooks sort it by hand before anything goes in the pot. It is eaten
+on the coast and nowhere else, because it does not travel.
 
-**River Cucumber.** Short and ridged, from vines on the dry side of the
-levee fence.
+**River Cucumber.** A short ridged cucumber off the vines of the levee
+fence, cool inside on the hottest day. The lizard-men planted the first of
+them and both peoples pick from the same fence at different hours.
 
-**Shore Coconut.** A shell with a broad flat end where it lands, firm white
-flesh, and a small drink of clear water.
+**Shore Coconut.** A nut from the palms of the beach, flattened on the end
+where it struck the sand. Inside is firm white flesh and a small drink of
+clear water, and the coast gets its cooking oil, its milk and half its cups
+from it.
 
-**Coast Lime.** Little limes from above the marsh's salt line, with more
-scent in the thin rind than their size suggests.
+**Coast Lime.** A lime no bigger than a walnut from the scrub just above
+the marsh's salt line, thin-skinned, with more scent in the rind than
+juice in the fruit. Volupta gets through baskets of them in an evening.
 
-**River Papaya.** Orange flesh round a dark seed cavity; the half-green
-fruit is saved for savoury cooking.
+**River Papaya.** A long fruit from the riverbank trees, orange round a
+hollow of black seed when ripe. The half-green ones are picked on purpose
+and cooked as a vegetable, and soften meat that is stewed with them.
 
-**Salt Glasswort.** Jointed green stems salty enough that the cook tastes
-the pot before adding any.
+**Salt Glasswort.** Jointed green stems from the salt pans, crisp, and
+salty enough that a cook who uses them tastes the pot before adding
+anything. It is the green of the coast's table for most of the year.
 
-**Shore Ginger.** A knotty pale root from behind the estuary's first dry
-dune, which stains the board.
+**Shore Ginger.** A pale knotted root dug from behind the first dry dune of
+the estuary, sharper than the ginger grocers sell and wet enough to stain
+a board. It is the smell of Rixio's back kitchens.
 
-**Coconut Bait Paste.** Ground coconut pressed with grain meal; what is not
-hooked toasts well.
+**Coconut Bait Paste.** Ground coconut pressed with a little grain meal
+into firm pellets. Mullet and bream take it readily, and what does not go
+on a hook is toasted in a dry pan and eaten by whoever is waiting for a
+bite.
 
-**Crab Roe Bait.** Clean orange roe, as ready to enrich a sauce as to bait
-a hook.
+**Crab Roe Bait.** Orange roe scraped clean from hen crabs and kept apart
+from the shell scraps. It draws the larger fish of the cove. A cook will
+buy it over an angler's head to finish a sauce.
 
-**Volupta Brown Sugar.** Coarse and dark, kept by the confectioner and
-traded in small sacks.
+**Volupta Brown Sugar.** Coarse dark sugar, damp, boiled down by one
+confectioner in Volupta from cane she does not say where she gets. She
+keeps it off the public shelf and trades it by the small sack for fruit
+and eggs.
 
-**Ginger Crocodile Strips.** Rested crocodile sliced over cucumber, with
-hot ginger oil poured across.
+### What is cooked from it
 
-**Tide Crab Coconut Pot.** Grated coconut pressed into crab broth;
-glasswort gives most of the salt.
+**Ginger Crocodile Strips.** Crocodile tail seared, rested, and cut in
+strips across cold cucumber, with ginger fried in oil poured over at the
+table so that it spits. It is a levee hunter's dish that the taverns took
+up, and is eaten with the fingers.
 
-**Turtle and Green Papaya.** Turtle first, pale green papaya after, each
-holding its shape.
+**Tide Crab Coconut Pot.** Crab simmered in broth with grated coconut
+squeezed into it and glasswort for the salt. It is white, rich and filling,
+and a pot of it stands at the back of most kitchens on the quay.
 
-**River Mouth Fish with Lime.** Mullet and bream split flat over coals,
-lime on the opened side.
+**Turtle and Green Papaya.** The firm cuts of turtle stewed first and the
+green papaya added late, so that each keeps its shape and the papaya has
+time to soften the meat without dissolving. Shore families make it after a
+laying night.
 
-**Shore Fish Rice Pan.** Grunt and whiting over a thin rice layer crisped
-at the edges of a wide pan.
+**River Mouth Fish with Lime.** Mullet and bream split down the back, laid
+flat over coals skin down, and dressed with lime on the open side at the
+last moment. The mullet has to have been kept in clean water for a day, or
+the dish tastes of the river bed.
 
-**Three-Water Coconut Soup.** Snook, jack and drum portioned separately
-into coconut broth with fresh ginger.
+**Shore Fish Rice Pan.** Grunt and whiting laid over a thin layer of rice
+in the widest pan the kitchen owns, and left until the rice at the rim has
+crisped against the iron. The crust is the part people reach for.
 
-**Tarpon and Grouper under Salt.** The crust is loosened with a wooden
-spoon before the two fish are lifted out.
+**Three-Water Coconut Soup.** Snook from the seam, jack from the roots and
+drum from the cove, cut and cooked separately and brought together in
+coconut broth with fresh ginger. The name is for the three waters, and a
+cook who can get all three fish on one day charges for it.
 
-**The Harbour Return Feast.** Old Harbour carved into rice bowls and Red
-Wake in a pot of coconut and papaya, for the same twelve.
+**Tarpon and Grouper under Salt.** A cut of tarpon and a cut of grouper
+sealed together under a crust of wet salt and baked. The crust is cracked
+with a wooden spoon and lifted off in pieces; the tarpon comes out firm and
+the grouper soft, and neither is salty.
 
-**Glasswort Shore Broth.** A broth of strained shore fish that tastes of
-the marsh before any salt is added.
+**The Harbour Return Feast.** Old Harbour carved into twelve rice bowls and
+Red Wake stewed in one pot with coconut and papaya for the same twelve
+people. Nobody has had both fish on the same table, and the dish is
+written down against the day.
 
-**Brown Sugar Papaya.** Papaya halves under a thin burnt-sugar crust, with
-lime on the edge.
+**Glasswort Shore Broth.** A thin broth of the smallest shore fish, boiled
+and strained out, with glasswort wilted in it. It is seasoned by the marsh
+alone. Net crews drink it from the pan before the morning's landing.
 
-**Coast Crocodile Rice Bowl.** Ginger crocodile glazed with the dark sauce
-that comes up by trade from the canal floor, in an attempt at a bowl
-someone remembers.
+**Brown Sugar Papaya.** Ripe papaya halved, sugared with the confectioner's
+dark sugar and put under a hot lid until the top goes hard and bitter-sweet.
+A quarter of lime sits on the edge that the sugar did not reach.
 
-**Roe and Coconut Cakes.** Orange-flecked, cooked through.
+**Coast Crocodile Rice Bowl.** Crocodile with ginger over rice, glazed with
+the dark bean sauce that comes up by trade from the canal floor three
+levels down. It is somebody's attempt at a bowl they remember from home,
+and it is close enough to be ordered again.
 
-**Rixio Crab Supper Rice.** Crab folded into rice at the back hearth,
-topped with cucumber cut to the width of a spoon.
+**Roe and Coconut Cakes.** Leftover coconut paste and fresh crab roe beaten
+together and fried in flat cakes, orange-flecked and cooked right through.
+They are sold hot on the quay from a tray.
 
-**Volupta Lime Cream Cake.** No bright icing; pale lime cream pressed into
-the cracks of a brown-sugar top.
+**Rixio Crab Supper Rice.** The River Spoon's dish: crab folded through
+rice at the back hearth and covered with cold cucumber cut to the width of
+a spoon. The landing crews eat it standing, and it is always ready.
 
-**Rixio Toasted Coconut Milk.** A little coconut is browned before
-pressing.
+**Volupta Lime Cream Cake.** A dark cake made with the confectioner's sugar,
+with no icing on it, only pale lime cream pressed into the cracks of the
+top. It is what the Lime Court serves to people who came to Volupta and
+found they did not want to gamble.
 
-**Volupta Lime Crush.** Rind rubbed into brown sugar at the counter and
-washed into the cup with cold water.
+### What is drunk
 
-**Shore Ginger Ale.** Fermented grain ale scented with ginger. It is not a
-soft drink and is not served as one.
+**Rixio Toasted Coconut Milk.** Coconut milk pressed from flesh of which a
+little has first been browned in a pan, so the cup has a toasted edge. It
+is on the tables of the River Spoon as ale is on tables elsewhere.
 
-**Papaya Cellar Wine.** Pale orange, drawn off before the pulp clouds it.
+**Volupta Lime Crush.** Lime rind rubbed hard into dark sugar on the
+counter, then the sugar washed into a cup with cold spring water and the
+juice squeezed after. Nothing strong is in it. The halls sell it to keep
+their players at the tables.
 
-**Coast Lime Tea.** The tea is steeped first and the lime added after.
+**Shore Ginger Ale.** A true ale of fermented grain with ginger in the
+cask, pale, hot at the back of the throat. It is not a soft drink, and
+Rixio's taverns do not serve it to the young.
+
+**Papaya Cellar Wine.** A pale orange wine of ripe papaya, drawn off the
+pulp early so that it clears. It is light and does not keep through a wet
+season, so it is drunk within the year.
+
+**Coast Lime Tea.** Black tea steeped and poured, with lime squeezed in
+afterwards; put in with the leaves, the juice turns the pot bitter by
+mid-morning. It is the clerk's drink on the quay.
 
 ### Remedies and the shelf
 
-**Coast Draught.** The common draught made on marsh greens and a little
-lime. It closes a shallow cut and tastes of salt.
+**Coast Draught.** The common green draught as Rixio's apothecary makes it,
+on glasswort and marsh herbs with a little lime. It closes a shallow cut at
+once and tastes of the sea.
 
-**Glasswort Herb Draught.** A lime wedge cuts the salt of the marsh herbs.
+**Glasswort Herb Draught.** The kitchen's version of the same, steeped and
+not distilled, with a wedge of lime to cut the salt. It works more slowly
+than the apothecary's and costs a third as much.
 
-**Strong Glasswort Herb Draught.** Concentrated, with a sliver of ginger,
-unsweetened.
+**Strong Glasswort Herb Draught.** The steeped draught boiled down to half
+with a sliver of ginger and left unsweetened. It is taken by the spoon and
+is unpleasant on purpose, so that nobody drinks it for comfort.
 
-**Salt-Bite Salve.** River cucumber pounded smooth. It draws poison and
-guards against another dose for a while.
+**Salt-Bite Salve.** Cucumber pounded to a cool green paste with salt. It
+draws the poison from a sting or a spined wound and keeps a fresh dose from
+taking hold for a while after. It does nothing for bleeding, which wants a
+bandage.
 
-**Riverwind Tonic.** A cucumber steep that quickens the hands for one
-landing.
+**Riverwind Tonic.** A sharp steep of cucumber and lime rind, drunk cold.
+For the length of one hard landing the hands are quicker and the feet
+surer, and afterwards the drinker wants to sit down.
 
-**Tide Cave Slow Draught.** Pale and thick with coconut; it gives strength
-back over the length of a meal.
+**Tide Cave Slow Draught.** Thick, pale, made on coconut. It gives strength
+back gradually over the time it takes to eat a meal, and is carried into
+the tower by parties who expect to rest on a landing.
 
-**Rixio Nerve Draught.** Cucumber reduced, for shaken hands. It is sold as
-freely in Volupta the morning after as on the quay.
+**Rixio Nerve Draught.** Cucumber reduced with bitter herbs, for hands that
+will not stop shaking. It mends no wound. Rixio's apothecary sells as much
+of it to Volupta in the mornings as to anyone who has met a crocodile.
 
-**Rixio Estuary Net.** A fine rope net weighted with shell slugs, to catch
-a tide crab before it goes under a wave.
+**Rixio Estuary Net.** A fine rope net with slugs of tide shell sewn into
+the hem, light enough to throw one-handed from a boat. It is made to drop
+over a crab before the next wave hides it, and holds a jackal as well.
 
-**Rixio Ginger Venom Phial.** Ginger and a bitter leaf in vinegar, for an
-edge that has to get through crocodile hide.
+**Rixio Ginger Venom Phial.** A narrow phial of vinegar steeped with shore
+ginger and a bitter marsh leaf, for coating an edge. It was worked out by
+levee hunters against crocodile hide, in which an ordinary cut closes too
+soon.
 
 ### Gear
 
 **From the Rixio smith.**
 
-- **Rixio Sabre.** A curved boarding blade with a shell-inlaid grip, short
-  enough to draw under a boat's awning.
-- **River Pike.** A long spear with a cross-bar below the head, for holding
-  a crocodile at the length of the shaft.
-- **Volupta Rapier.** A slim blade with a guard pierced in the pattern of a
-  gaming hall's screen. It is bought in Rixio and worn in Volupta.
-- **Tide Mace.** A mace headed with a crab's heavy claw cased in iron.
-- **Crocodile Pick.** A war pick with a tooth-shaped beak, made to go in
-  between plates and come out again.
-- **Palmwood Staff.** A staff of the dense outer wood of an old palm, the
-  one thing palm is good for, dark and heavy at the foot.
-- **Rixio Plain Sword.** A rounded guard with no crevice for salt; spray
-  dries along bare iron.
-- **Rixio Plain Knife.** Rough cord under the fingers, leaving a hand free
-  for the wet bank.
-- **Rixio Plain Hammer.** A square head whose broad face takes the shore's
-  salt pits plainly.
-- **Rixio Plain Hand Axe.** A short handle that lies below a boatman's belt
-  and clears a low gunwale.
-- **Rixio Plain Greataxe.** Oiled wood under a wide edge; it wants the open
-  beach.
-- **Rixio Plain Greatsword.** Spray leaves a white line down a blade that
-  reaches across a beach stair.
-- **Rixio Plain Halberd.** A narrow hookless head, kept simple so the shore
-  patrol can scrub the salt off.
+- **Rixio Sabre.** A short curved blade on the pattern the river boats
+  carry, with tide shell let into the grip in a row of white lozenges. It
+  is made to be drawn sitting down, under an awning, and the curve is
+  shallow for that reason.
+- **River Pike.** A long spear with an iron bar set across the shaft a
+  hand below the head. The bar stops a crocodile from coming up the shaft
+  after it has been stuck, which is the whole of the design.
+- **Volupta Rapier.** A slim blade with a guard pierced like the lattice
+  screens of a gaming hall. Rixio forges them and Volupta wears them; it is
+  the one weapon on the coast that is bought partly to be looked at.
+- **Tide Mace.** A mace whose head is the heavy claw of a tide crab cased
+  in an iron cage. The claw gives the weight and the cage keeps it from
+  splitting on the first good blow.
+- **Crocodile Pick.** A war pick with a beak shaped like a crocodile's
+  tooth, round in section and slightly hooked. It goes in between plates of
+  scale and, unlike a square beak, comes out again.
+- **Palmwood Staff.** A staff cut from the hard outer wood of an old palm,
+  dark, streaked, and heavy at the foot. It is the one honest use the coast
+  has found for palm timber.
+- **Rixio Plain Sword.** A straight sword with a smooth rounded guard that
+  gives salt nowhere to sit. The blade is left bright and unoiled, and its
+  owner wipes it down each evening like a cooking knife.
+- **Rixio Plain Knife.** A small knife with coarse cord under the fingers,
+  worn at the front of the belt. It is meant for the hand that is not
+  holding on to a wet bank.
+- **Rixio Plain Hammer.** A square-headed hammer of plain iron, already
+  pitted by the air before it leaves the rack. The quay uses the same
+  pattern for driving mooring pins.
+- **Rixio Plain Hand Axe.** A short-handled axe that hangs below a
+  boatman's belt and comes out without knocking the gunwale. Its head is
+  narrow, for cutting a fouled line in one stroke.
+- **Rixio Plain Greataxe.** A wide plain edge on a long haft soaked in
+  coconut oil against the wet. It cannot be swung in a boat and was never
+  meant to be; it is a beach weapon.
+- **Rixio Plain Greatsword.** A long straight blade on which the spray
+  dries in a white line down the middle. Held level, it reaches from one
+  rail of a beach stair to the other.
+- **Rixio Plain Halberd.** A point and a narrow axe blade on one socket,
+  with no hook. The shore patrol carries it, and it was kept simple so that
+  the salt could be scrubbed off with a handful of sand.
 
 **From the Rixio armorer.**
 
-- **Riverguard Helm.** An iron cap with a deep nape guard, worn by the
-  levee watch, lined with reed against the heat.
-- **Lizard Scale Coat.** A long coat of river-scaled hide, cool in the sun
-  and dark when wet.
-- **Tide Bracers.** Bracers plated with white shell, which do not rust and
-  do chip.
-- **Dune Greaves.** Red hide greaves with a wide flare at the ankle to keep
-  sand out of the boot.
-- **Sunscale Shield.** A round shield faced with pale crocodile plates,
-  each wired on through its own two holes.
-- **Rixio Plain Armguards.** Cut short at the palm so a wet towline can
-  still be caught.
-- **Rixio Plain Leggings.** With a smooth outer seam that does not snag in
-  salt grass.
+- **Riverguard Helm.** An iron cap with a long guard down the nape, lined
+  with plaited reed so that it can be worn in the sun. The levee watch
+  wears it, and the reed lining is changed every wet season.
+- **Lizard Scale Coat.** A coat to the knee made of river-scaled hide, pale
+  when dry and nearly black when wet. It is cooler than leather and turns a
+  slash well, and its wearers keep off the upper river.
+- **Tide Bracers.** Leather bracers faced with plates of white shell
+  drilled and sewn at the corners. Shell does not rust, which matters here
+  more than the fact that it chips.
+- **Dune Greaves.** Greaves of red hide with a wide flare at the ankle that
+  sits over the boot top. The flare keeps sand out, and anyone who has
+  walked the estuary in plain greaves understands it at once.
+- **Sunscale Shield.** A round shield of palm board faced with the pale
+  plates of an old crocodile, each wired on through two holes of its own.
+  A broken plate can be changed without unseating its neighbours.
+- **Rixio Plain Armguards.** Hide guards cut off short at the palm, so that
+  a wet towline can be caught and held in the bare hand.
+- **Rixio Plain Leggings.** Hide leggings with the seam turned to the
+  inside of the leg and rubbed flat, so that salt grass has nothing to
+  catch on.
 
 **Earned, found or made from keys.**
 
-- **Estuary Halberd.** A long halberd bound at the socket with the
-  netmaker's knot. Rixio gives one for gaming tokens brought across the
-  water, an errand it calls Tokens on the Water, and the netmaker copies the
-  pattern for whoever replaces his cord.
-- **Igneous Greatblade.** A greatsword with the ember scale let into the
-  blade's root and the tarpon's gill bone bracing the socket. The scale
-  stays warm.
-- **Sunscale Cove Maul.** A short mace weighted with the jaw plate, with
-  salt dried white in the old tooth sockets.
-- **Tail Ridge Halberd.** A halberd edged along its back with a mudjaw's
-  tail ridge. One lies in a courier's pay chest behind a false back in a
-  tower niche.
-- **Arm Loop Rapier.** A thrusting blade whose guard is a shieldbearer's
-  iron loop.
-- **Sailcloth Brow Cap.** A cap with a stiff brow of the old close cloth,
-  which projects to shade the eyes.
-- **Swivel Tie Bracers.** Bracers that close on the bronze swivel, so the
-  tie turns with the wrist.
-- **Netmaker's Palm Staff.** A palm staff with the long-eyed needle set in
-  its head, for threading a line.
-- **Sunscale Jaw Mace.** The jaw plate hafted whole.
-- **Harbour Gill Greatblade.** The ember scale and the gill bone again, to
-  a broader pattern.
-- **Cove Jaw Greataxe.** A greataxe with the jaw plate for a blade and Red
-  Wake's tooth for its wedge.
+- **Estuary Halberd.** A long halberd whose head is bound to the shaft with
+  the netmaker's knot, drawn through the socket with his old needle. Rixio
+  gives one for gaming tokens brought back across the water, an errand the
+  quay calls Tokens on the Water, and the netmaker copies out the pattern
+  for whoever replaces his cord and frame pins.
+- **Igneous Greatblade.** A greatsword with the wyrm's ember scale set into
+  the root of the blade and the great tarpon's gill bone curved round the
+  socket to brace it. The scale keeps the steel near it faintly warm. The
+  tree enters the same sword a second time as the **Harbour Gill
+  Greatblade**.
+- **Sunscale Cove Maul.** A short mace weighted with the cove crocodile's
+  jaw plate, in whose old tooth sockets salt has dried white. It is ugly
+  and very heavy for its length. The tree enters it again as the
+  **Sunscale Jaw Mace**.
+- **Tail Ridge Halberd.** A halberd with a mudjaw's fused tail ridge
+  riveted along the back of the blade, so that the return stroke saws. One
+  lies in a courier's pay chest behind a false back in a wall niche of the
+  tower, too shallow a niche for anyone to have thought of hiding in.
+- **Arm Loop Rapier.** A thrusting sword whose guard is a shieldbearer's
+  iron loop, turned on edge. The loop was made to carry a shield's whole
+  weight and will stop most things.
+- **Sailcloth Brow Cap.** A cap with a stiffened brow of the old close
+  cloth from the cove, which stands out a hand's breadth and shades the
+  eyes from glare off the water. Rain runs off it and does not soak in.
+- **Swivel Tie Bracers.** Bracers that fasten on the bronze swivel, so that
+  the tie turns with the wrist and never binds. Whoever made the first pair
+  had spent time with rigging.
+- **Netmaker's Palm Staff.** A palmwood staff with the long-eyed bone
+  needle set crosswise in its head. A line can be run through the eye and
+  the staff used to pass it over water.
+- **Cove Jaw Greataxe.** A greataxe whose blade is backed with the bleached
+  jaw plate and whose head is wedged on with Red Wake's tooth. It is the
+  only thing on the coast made from both of the cove's old tenants.
 
 **Rods.**
 
-- **Estuary Palm Rod.** Salt-wiped palmwood that stands daily use and gives
-  line to either great fish.
-- **Red Root Rod.** Cove sailcloth braces the underside of a palmwood
-  joint, with the folded selvage turned away from the hand.
+- **Estuary Palm Rod.** A rod of palmwood, wiped with a salt rag every
+  evening and rebound every season. It stands daily use on the shore and
+  will bring in anything up to a snook; either of the two great fish simply
+  takes the line off it.
+- **Red Root Rod.** A palmwood rod whose joint is braced underneath with a
+  strip of the cove's old sailcloth, the folded edge turned away from the
+  hand. It bends a long way before it gives, and was built by someone who
+  had seen the red pool at dusk.
 
 **For a room.**
 
-- **Rixio Slatted Bed.** Narrow gaps let damp bedding air from beneath.
-- **Volupta Plain Screen Curtains.** Dense and unpatterned; they stop the
-  lamplight of the halls without saying whose room is above.
-- **Shore Washing Tub.** A broad low rim for rinsing salt from a cloak
-  before stepping in.
+- **Rixio Slatted Bed.** A bed frame with narrow gaps between the slats, so
+  that bedding damp from the river air can dry from underneath through the
+  bright part of the morning.
+- **Volupta Plain Screen Curtains.** Heavy curtains of undyed cloth with no
+  pattern at all. They keep the lamplight of the halls out of a bedroom,
+  and they do not tell the street whose room it is.
+- **Shore Washing Tub.** A tub with a broad shallow end and a deep end,
+  made so that a cloak stiff with salt can be rinsed in the one before its
+  owner gets into the other.
 
 ### Books
 
-**The Salt Road Workshop.** Work notes that keep exposed metal small and
-replaceable.
+**The Salt Road Workshop.** The Rixio smith's book, sold from the general
+dealer's shelf. Every fitting in it is drawn small and made to be
+replaced, on the principle that anything iron on this coast is temporary.
 
-**Fish at the River Mouth.** The tavern cook leaves a margin beside the
-dark sauce recipe for the next batch's differences.
+**Fish at the River Mouth.** The River Spoon's cook wrote it. Beside the
+recipe that uses the dark sauce from below there is a wide empty margin,
+ruled, for whoever makes the next batch to note how it differed.
 
-**Cool Cups, Warm Casks.** It keeps fermented drinks in a separate section
-from the cups served to everyone.
+**Cool Cups, Warm Casks.** A drinks book in two parts with a blank leaf
+between: what is served to everyone, and what is served to adults. The
+blank leaf was the writer's idea.
 
-**The Fresh and Salt Seam.** An angler's record of the river mouth, kept
-apart from the landing.
+**The Fresh and Salt Seam.** An angler's book of the estuary, which treats
+the river mouth and the shore landing as two countries and will not mix
+their fish on one page.
 
-**The Netmaker's Long Tool.** A halberd pattern that shares its binding
-diagram with net needles.
+**The Netmaker's Long Tool.** The pattern for the estuary halberd, copied
+from the netmaker's own work book. The binding of the head is drawn with
+the same strokes as the knots of a river net on the facing page.
 
-**The Guard against the Salt.** Each pattern marks the corner where salt
-water would otherwise sit; from an ironwork chest under a rack of rotten
-net floats.
+**The Guard against the Salt.** A metalworker's notes in which each drawing
+has one small corner circled: the place where salt water would sit after a
+day on the quay. It was found in an ironwork chest pushed under a rack of
+rotten net floats at the foot of the tower.
 
-**Sailcloth on the Brow.** The cap in cross-section; from a recess sealed
-by a board blackened on one face only.
+**Sailcloth on the Brow.** A cap drawn in section to show why the cloth
+must stand out from the forehead and not lie on it. It lay in a dry recess
+of the tower behind a board blackened on its outer face only.
 
-**Palmwood under Strain.** Grain, weave and hand, each drawn separately;
-from a box in the hollow stern of the stranded boat.
+**Palmwood under Strain.** Three drawings to a page: the grain of the palm,
+the run of a cloth's weave, and the hand below the joint. It was in a long
+box inside the hollow stern of the boat stranded on the tower's third
+level.
 
-**At the Wyrm's Rest.** One sealed ironwork folio on a dry ledge in the
-crucible, after Aghiera is defeated.
+**At the Wyrm's Rest.** A single sealed folio of ironwork, left on a dry
+ledge of the crucible and found there after Aghiera is dead. The patterns
+in it call for a scale that stays warm.
 
 ### Rooms and houses
 
-In Rixio: **The Net Drying Cot**, at the unused end of a drying platform,
-cleared before the wet nets come. **The Coconut Loft**, over ventilated
-shelves, under a thin roof. **The Quay Shutter Room**, with the river
-breeze and what it carries. **The Sail Mender's Room**, with a cloth frame
-across the window wall. **Rixio Quay Window Room**, above the net weighers'
-scales. **Rixio Sail Mender Loft**, with salt dust in the rafters. **Rixio
-Cool Bath Room**, behind a shaded tiled bath on the fish market lane.
-**Rixio Brown River Room**, a clerk's, over a store whose owner checks the
-locks at midnight. **The Salt Quay Smithy**, a forge with its own landing.
-**Rixio River Breeze House** and **Rixio Salt Quay House**, a company's
-hall and a former sail store with a covered dock. **The River Breeze
-House**, broad, river-facing, sold outright, with a walled garden above the
-high-water mark.
+**In Rixio.**
 
-In Volupta: **The Lime Yard Room**, set away from the gaming street under a
-small tree. **The Quiet Bath Room**, whose tub faces a blank plaster wall.
-**The Upper Dice Room**, cheap, over a small hall. **Volupta Lime Yard
-Room**, screened from the courts. **Volupta Upper Table Room**, above the
-sugar table. **Volupta Quiet Bath Loft**, over the quietest bathhouse.
-**Volupta East Court Room**, on a court where wagers are settled. **The
-Brown Sugar House**, with a counter that is expected to stay open as late
-as the tables. **Volupta Lime Court House**, six beds round a courtyard.
-**Volupta Brown Sugar House**, above the sugar store.
+- **The Net Drying Cot.** A cot at the unused end of a covered net-drying
+  platform above the quay, let for very little. The tenant has to be up and
+  the bedding cleared before the morning boats bring the wet nets.
+- **The Coconut Loft.** A loft over a store of coconuts and covered jars,
+  with slatted shelves below the floor to keep them cool. The roof is thin,
+  and the first heavy shower of the afternoon sounds like gravel being
+  poured on it.
+- **The Quay Shutter Room.** A room over the fishing boats with shutters
+  the width of the wall. Opened, they let in the river breeze and whatever
+  the landing smells of that day.
+- **The Sail Mender's Room.** An upper room with a cloth frame fixed across
+  its window wall, let by the sail mender once the day's work is folded.
+  Salt dust lives in the rafters and gets into the blankets. The tree lists
+  it a second time as **Rixio Sail Mender Loft**.
+- **Rixio Quay Window Room.** A room above the net weighers, looking across
+  the river to the low green bank where the lizard-men's reeds stand. The
+  scales clank below whenever a loaded boat ties up.
+- **Rixio Cool Bath Room.** Two beds behind a tiled bath that is shaded at
+  every hour. Its door opens straight onto the fish market lane.
+- **Rixio Brown River Room.** A clerk's spare room over a store of rice and
+  oil jars. It is quiet, except that the owner of the store tries every
+  lock at midnight and again before dawn.
+- **The Salt Quay Smithy.** A former sail store on the salt quay with a
+  stone forge, a covered dock and a landing of its own. Tools rust indoors
+  here, and wiping them daily is part of the rent. The tree lists it again
+  as **Rixio Salt Quay House**.
+- **The River Breeze House.** A broad house on the shaded quay with a
+  sheltered landing, a walled garden above the high-water mark and a cellar
+  that is never quite dry. The outer shutters have to be made fast before
+  every hard rain. The tree lists it again as **Rixio River Breeze
+  House**.
+
+**In Volupta.**
+
+- **The Lime Yard Room.** A small room on a courtyard shaded by one lime
+  tree, set back from the gaming street. Dice and singing come over the
+  wall until the halls shut, and a kitchen shares the courtyard door. The
+  tree lists it again as **Volupta Lime Yard Room**.
+- **The Quiet Bath Room.** A room whose private tub faces a blank plaster
+  wall instead of a lit window, which in this town is a luxury. The nearest
+  public door closes early and the way round is by the back lanes.
+- **Volupta Quiet Bath Loft.** A clean loft over the quietest bathhouse in
+  town, let by the attendant. The boards creak whenever water is carried
+  upstairs, which is all day.
+- **The Upper Dice Room.** A cheap bed over a small dice hall, a few steps
+  from company at any hour. The dice can be heard through the floor long
+  after a tired person would wish otherwise.
+- **Volupta Upper Table Room.** Two beds above the sugar table, let by a
+  cook who gives her lodgers a bowl before the evening rush. Her stove
+  keeps the room hot in every season.
+- **Volupta East Court Room.** A small room on an open court where players
+  settle what they owe before taking the river road. The gate is barred
+  only when the last table has closed.
+- **The Brown Sugar House.** A long house over the confectioner's sugar
+  store, with a cool cellar, a large kitchen and a counter on the gaming
+  road that customers expect to find open as late as the tables. The smell
+  draws insects in the wet months. The tree lists it again as **Volupta
+  Brown Sugar House**.
+- **Volupta Lime Court House.** A house of six beds round a lime courtyard
+  near the market. The market's awnings come down each night and their
+  ropes scrape the upper windows.
+
+Seven things on this floor stand twice in the tree under two names and are
+written here once: the greatblade, the jaw mace, and five houses.
 
 ## Small things
 
@@ -776,3 +1130,8 @@ to.
   floor 5 has a branch here that the table does not list. The stratum
   sketch put the grave above the cove; the book puts it on the dune, where
   it can be walked to.
+- **Written once.** The tree holds seven things on this floor twice under two
+  names: the Igneous Greatblade and the Harbour Gill Greatblade, the Sunscale
+  Cove Maul and the Sunscale Jaw Mace, and five houses that each appear once
+  plainly and once with their town's name in front. Each is described once
+  above, with both names.
