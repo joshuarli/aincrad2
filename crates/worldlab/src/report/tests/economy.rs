@@ -61,8 +61,8 @@ fn the_economy_is_bars_a_divided_bar_and_lines_with_every_figure_in_the_text() {
     let parts=[("goods","100","10%"),("food","250","25%"),("beds","125","12.5%"),("rent","500","50%"),("stations","25","2.5%")];
     for (index,(label,col,share)) in parts.iter().enumerate() {
         let slot=index+1;
-        assert!(went.contains(&format!("<span data-series=\"{slot}\" style=\"flex-grow:{col}\" title=\"{label}: {col} col ({share})\"></span>")),"{label} is a part of the bar: {went}");
-        assert!(went.contains(&format!("<li><i data-series=\"{slot}\" aria-hidden=\"true\"></i><span>{label}</span><b>{col} col</b><small>{share}</small></li>")),"{label} is named and counted: {went}");
+        assert!(went.contains(&format!("<span data-series=\"{slot}\" data-category=\"{label}\" style=\"flex-grow:{col}\" title=\"{label}: {col} col ({share})\"></span>")),"{label} is a part of the bar with a stable category colour: {went}");
+        assert!(went.contains(&format!("<li><i data-series=\"{slot}\" data-category=\"{label}\" aria-hidden=\"true\"></i><span>{label}</span><b>{col} col</b><small>{share}</small></li>")),"{label} is named, counted and coloured: {went}");
     }
     assert_eq!(went.matches("data-series=").count(),2*parts.len(),"a part takes the next colour and none is used twice");
     // Where it came from is counted the same way, without a bar.

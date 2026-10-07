@@ -10,8 +10,10 @@ deterministic crates, no formatters, never push, comments never cite documents o
 milestones, code is dense and unformatted with very long lines (match it, never reformat).
 Read `docs/worldlab.md` §9 for the page as it stands.
 
-The page already has: a tab for each floor's fall; a board of the best in each field; the
-economy at a glance; chapters; notable works and things with a history; every person's
+The page already has: a tab for each floor's fall; a four-column Floor guide with players
+ranked by fighting and every recorded field, plus bestiary, places, bosses and rank
+progression across floors; the economy at a glance;
+chapters; notable works and things with a history; every person's
 sheet with a life story, a livelihood block and what they carried; every kept fight told
 blow by blow with its calculation; a codex whose tooltips state each rule with its numbers.
 Everything named is a link that opens a sheet (`report/sheets.rs`).

@@ -1,13 +1,11 @@
 //! The same greyscale nerve track on every page that shows a person's state.
 use std::fmt::Write;
 use a2_base::ids::PlayerId;
-use super::{escape,works::plural,sheets::{Ctx,Ref}};
+use super::{escape,sheets::Ctx};
 #[derive(Default)]
 pub(super) struct History {pub changes:Vec<a2_sim::life::nerve::LedgerLine>,pub tests:Vec<(u32,u8,bool,u16)>}
 /// How many of a person's changes of stress their sheet lists: the chart above them shows the rest.
 const LARGEST:usize=5;
-/// How many people a nerve card on the board of fields ranks.
-const BOARD:usize=5;
 /// Plot the stress course with eased cubic segments between its recorded values.
 /// Thousandths of a viewBox unit keep nearby events distinct before drawing.
 fn course_path(changes:&[a2_sim::life::nerve::LedgerLine],until:u32)->String {
@@ -81,25 +79,4 @@ impl Ctx<'_> {
             }}histories})
     }
 
-    /// Three more cards for the board of fields: who is most worn, who went to the edge, and who held most often.
-    pub(super) fn nerve_board(&self)->String {
-        let players=&self.saved.world.players;
-        let mut people:Vec<_>=players.iter().filter(|player|player.is_alive()&&player.nerve.stress>0).collect();people.sort_by_key(|player|(std::cmp::Reverse(player.nerve.stress),player.id));
-        let card=|title:&str,by:String,rows:Vec<(PlayerId,String)>|{
-            if rows.is_empty() {return String::new();}
-            let mut out=format!("<article class=\"field\"><h3>{title}</h3><p class=\"field-by\">{by}</p><ol>");
-            for (rank,(id,note)) in rows.iter().enumerate() {write!(out,"<li><span class=\"field-rank\">{}</span><div class=\"field-person\">{}<small>{note}</small></div></li>",rank+1,self.mention(Ref::Player(*id))).expect("string write");}
-            out.push_str("</ol></article>");out
-        };
-        let holds=|player:&a2_sim::state::Player|player.nerve.course.holds.iter().map(|count|u32::from(*count)).sum::<u32>();
-        let mut held:Vec<_>=players.iter().filter(|player|holds(player)>0).collect();held.sort_by_key(|player|(std::cmp::Reverse(holds(player)),player.id));
-        let mut edge:Vec<_>=players.iter().filter(|player|player.nerve.course.highest==5).collect();edge.sort_by_key(|player|(std::cmp::Reverse(player.nerve.course.marks.len()),player.id));
-        let mut out=card("Most stressed","By the strain still carried.".into(),people.iter().take(BOARD).map(|player|{
-            let course:Vec<i64>=self.nerve_histories()[player.id.index()].changes.iter().map(|line|i64::from(line.after.min(100))).collect();
-            (player.id,format!("{}{}",bar(player.nerve.stress,"Nerve"),super::timeline::spark(&course,"Their stress over the run")))
-        }).collect());
-        out.push_str(&card("Held under strain",format!("By nerve tests come through unbroken. {}.",plural(i64::try_from(held.len()).expect("people fit"),"person","people")),held.iter().take(BOARD).map(|player|(player.id,plural(i64::from(holds(player)),"test held","tests held"))).collect()));
-        out.push_str(&card("Reached the edge",format!("By the marks it left. {} reached the edge.",plural(i64::try_from(edge.len()).expect("people fit"),"person","people")),edge.iter().take(BOARD).map(|player|(player.id,plural(i64::try_from(player.nerve.course.marks.len()).expect("marks fit"),"lasting mark","lasting marks"))).collect()));
-        out
-    }
 }

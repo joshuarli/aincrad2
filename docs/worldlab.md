@@ -877,15 +877,16 @@ sentence limits. The wider diagnostic did not replace the bounded test corpus.
 
 Repeated mentions share one entry in the page's library, so each player
 biography is generated once per tab. A sticky sidebar links every history
-chapter and contains the complete player leaderboard, ordered by cumulative XP
-with fallen players included and ascending player ID breaking ties. It also has
-the bestiary, places and floor bosses of the floors reached (with one built
-floor, the compiled world's full lists); each entry opens its existing sheet.
-With more than one built floor a boss is listed with its floor and whether it
-had fallen, and a place's sheet names its floor. The story starts with the run's
-timeline, the board of the best in each field, the economy and the floors as maps
-(all below), then its chapters, the notable groups, the world's knowledge, the
-notable works and the things with a history; it does not repeat the leaderboard. On windows narrower than 900 px, the guide becomes a scrollable
+chapter. The Floor guide opens one large four-column directory: Players,
+Bestiary, Places and Floor bosses. The player column lists everyone and sorts
+by fighting, every recorded field and the three nerve measures, with a rank
+course across the floor snapshots. Equal ranks go to the
+lower player id. The other columns group creatures, places and bosses by
+reached floor; creatures show their level, bosses say whether they have fallen,
+and a place's sheet names its floor. The story starts with the run's
+timeline, the economy and the floors as maps (all below), then its chapters,
+the notable groups, the world's knowledge, the notable works and the things
+with a history; it does not repeat the leaderboard. On windows narrower than 900 px, the guide becomes a scrollable
 panel above the story. Wallet-loss events remain in the chronicle and can still
 affect drift, but they are omitted from life-story beats and their causal prose.
 The seed is in the page title and nowhere else. A sheet shows only what says
@@ -1031,7 +1032,7 @@ happened on a raid or on an outing whose log was kept.
 
 A thing of note tells its own story on its sheet, which opens wherever its name is
 clicked (a fight's rewards and telling, a person's equipment and work block, a work's
-sheet, the board, a life story). A thing is of note when it was made, has been tempered,
+sheet, the player directory, a life story). A thing is of note when it was made, has been tempered,
 is rare or better, is a boss's prize, is a book or something written, or has changed
 hands; a plain shop thing nobody did anything with keeps the short sheet. The sheet opens
 on the story in one line, which is also what closes its tooltip, then gives the facts
@@ -1085,7 +1086,8 @@ its story in a line.
 The page has one tab for each floor the run completed, holding the history as it
 stood at the minute that floor's boss fell (the floor's snapshot, §2): the
 standings, every sheet with the life story as far as it had gone, the fights kept
-by then, and the bestiary, places and bosses of the floors reached by then. A run
+by then, and the people, creatures, places and bosses reached by then in the Floor
+guide's four columns. A run
 that stopped on a floor it had not completed (everyone dead, stalled, the day
 cap, still running) ends on that floor's tab, labelled unfinished and standing at
 the end of the run. A run that ended at its last floor's fall has no tab after
@@ -1115,46 +1117,12 @@ kept fight that has not changed) is stored once and serves them all; where tabs
 differ, each distinct entry is stored once and names the tabs it serves in
 `data-floors`. Where a player stands differs from tab to tab, so in a page of
 several tabs a player mention inside an entry does not carry it: the script
-gives it the standing of the shown tab's leaderboard. A page of one tab is
+gives it the standing of the shown tab's directory. A page of one tab is
 written as it always was.
-
-### Best in each field
-
-Under the masthead, before the first chapter, each tab has a board: one card for
-every kind of work someone did by the tab's moment, naming the first five at it.
-A card says what its order is by and how many people worked at it; each row is
-the person (a link to their life), how practised they are where the field is a
-skill's (the proficiency scale's word), and the two to four figures that earn
-the place. `a2_analysis::fields` does the ranking, `report/board.rs` the card.
-Every figure is a tally the simulation kept on the person, a count of chronicle
-events, or a sum over kept exchanges; nothing is resolved again.
-
-| Field | Listed when | Ordered by | Read from |
-|---|---|---|---|
-| Fighting | experience or a fight won | cumulative XP, as the leaderboard | the standings; `hunt` events |
-| each craft | something made, tempered, laid down or filled to order | best grade made, how many at it, pieces made, rare pieces, orders | `making.works`, made items' maker and grade, `made-to-order`, `batch-laid`, `upgrade` |
-| Fishing | a fish landed | named fish landed, fish landed | `larder.angling`, `named-fish-landed` |
-| Hunting for keys | a key taken | keys taken, those to order | `key-taken` |
-| Trading | col from selling goods | col earned, biggest sale | `sell`, `angling.earned`, kept exchanges of goods for col |
-| Searching | a chest, hidden place, book or view found | in that order | `chest-opened`, `discovery`, `hidden-water-found`, `book-found`, `vista-found` |
-| Teaching and books | a lesson, copy, loan, sale or guide | in that order | `lesson-given`, `book-copied`, `book-lent`, `book-sold`, `guide-written` |
-| Selling knowledge | a fact or guide sold | col earned | `fact-sold`, `guide-sold` |
-| Keeping a home | a home, a night in one, or rent paid | nights at home, rent | `home` |
-| Rescue and care | someone saved, treated or fitted | in that order | `saved`, `treated`, `prosthetic-made` |
-| Company | an outing, feast or bout kept | outings and feasts, people | `outing-kept`, `feast-kept`, `spar` |
-
-A craft is any skill a recipe of the pack is worked by, under the pack's name
-for it, so a pack with another craft has another card; where the simulation
-keeps no tally for a craft, its made pieces are counted from the items that
-carry their maker. A skill of the pack that none of these fields is the practice
-of is listed by proficiency. Equal scores go to the lower player id. A field
-nobody worked in has no card, and a world in which nobody did anything has no
-board. The board's address is `#fields` (`#floor-1/fields` in an earlier tab)
-and the guide's chapter list links to it.
 
 ### Economy
 
-Under the board, each tab has a small section of the world's economy as it
+Before the chapters, each tab has a small section of the world's economy as it
 stood at the tab's moment (`a2_analysis::economy`, `report/economy.rs`). It
 opens on one sentence: the col the world began with, what came in, what went
 out, and what the living hold. Then:
@@ -1505,8 +1473,8 @@ if worn; what else they own is not equipment) and their pack when not empty. Sig
 show a fight chip (kind and result).
 
 The **work** block (`report/livelihood.rs`) gives the trade they follow and the day
-they took it up; one row for every field of the board they worked in, with
-their place in it ("2nd of 8") and the same figures the board would show;
+they took it up; one row for every field they worked in, with their place in it
+("2nd of 8") and the same figures the player directory shows;
 the best three things that carry their name as maker and their best three
 catches, each with its grade in the scale's word; and what they have to work
 with (bulk by stock, made parts, recipes known). Fighting has no row: the
@@ -1590,7 +1558,7 @@ Presentation lives in `crates/worldlab/src/report/`: `style.css` (the design
 system: scales, light and dark color roles, components), `app.js` (the one small
 embedded script, which knows nothing of kinds: a mention names a key and each
 tab's library holds one entry per key), `sheets.rs` (mentions and the library),
-`codex.rs`, `fight.rs`, `board.rs` (the best in each field), `works.rs`, `things.rs` (the story of a thing), `livelihood.rs` (the work
+`codex.rs`, `fight.rs`, `board.rs` (field rankings for the player directory), `works.rs`, `things.rs` (the story of a thing), `livelihood.rs` (the work
 and living blocks of a person's sheet), `economy.rs`, `timeline.rs` (the run's timeline and a life's), `ties.rs` (the people who mattered and the groups),
 `why.rs` (whys and deaths), `knowledge.rs` (how facts travelled and what people knew), `facts.rs` (a fact in words) and
 `places.rs` (the floors as maps and a place's sheet). The page follows the reader's color scheme and reduced-motion
@@ -1720,9 +1688,9 @@ what the tests left: one row for each way of life with the grade it reached and
 when and from what it first came, every deepening behind the row's tooltip.
 Fight rosters show entry and returned stress. Expedition pages have a row per
 member: entry and after bars, and between them the stress at each recorded stage
-as one small line. The board of fields ends with three nerve cards: the most worn,
-those who held most tests, and those who reached all five levels by the marks it
-left them. Metrics expose current levels,
+as one small line. The Floor guide's player column can sort by the three nerve measures: the
+most stress carried, tests held through strain, and marks left after reaching all
+five levels. Metrics expose current levels,
 per-level tests, retests, deepened marks, source strain/relief totals and deaths
 within one day of a break. Source events have zero narrative significance and
 retain typed causes; reporting indexes the chronicle once for each saved report.
@@ -1784,41 +1752,38 @@ easily as a first:
   tab's stretch shaded; every lane under it (the living, deaths, raids, kept
   fights, works and the days) is drawn over that stretch alone and counts only
   what is in it.
-- In the floors panel a floor an earlier tab told is folded under its name, and
-  in the guide its creatures and places are folded the same way.
+- The Floor guide modal groups each column by floor and only lists people,
+  creatures, places and bosses reached by that tab.
 
-- A later tab says what **changed**, not only what stands. On the board of
-  fields and among the most famous, each named place carries how it moved since
-  the floor before fell (`▲3`, `▼1`, `new`). The economy is told for the
+- A later tab says what **changed**, not only what stands. The rank graphs in
+  the Floor guide's player column include snapshots through that tab, without showing later
+  floors. The economy is told for the
   stretch alone, every count and flow as the difference from the tab before
   and the prices of the weeks between, with the whole run behind a disclosure.
-- The guide's list of players names the first thirty by standing and folds
-  everyone after them under a count; in a later tab those who died before its
-  stretch began are folded under their own. A box finds anyone by name and
-  opens the folds while it holds anything. The drawing of a life is over the
-  tab's stretch, as its timeline is, and is drawn for the first two hundred by
-  standing.
+- The Floor guide's player column lists everyone in that tab, can be sorted by each field,
+  and searches by name. With one snapshot, its graph traces levels over days; with several,
+  it compares the selected rank across the floor snapshots through that tab.
 - In a world of more than five hundred people (`FULL_SHEETS`) not everyone has
   the full sheet: those the page itself names, in its story, its panels and
-  the head of its list, have it, and everyone else a brief one (who they are in
+  the first thirty of the Floor guide's player column by XP, have it, and everyone else a brief one (who they are in
   a line, their figures, their lifeline and their story) that says it is brief.
 
 The guide's links are three short lists: the run at a glance, its story, and its
 records. Chapter and panel titles are plain nouns.
 
 **A work record** (`q`, the player's id, `x` and the skill's; `report/craft.rs`)
-opens from someone's figures in a craft, on the board of fields and on their own
+opens from someone's figures in a craft, in the player directory and on their own
 sheet: what they made that the run still holds, by kind and grade, each named
 piece a link. Work of the lowest grade is counted behind a disclosure and is not
-among anyone's best works; on the board someone whose best is the lowest grade
-is not named, and a craft where that is everyone is said in a line under the
-cards.
+among anyone's best works; the directory includes every worker when sorted by
+that craft, including those whose best is the lowest grade.
 
 Prose says a thing in words and leaves its figures behind a disclosure or a
 tooltip. Three drawings carry what lists did:
 
-- **Every life in small** (`report/lives.rs`) is beside each name in the guide's
-  list of players: their level from the first day to the history's moment as a
+- **Every life in small** (`report/lives.rs`) is beside the first two hundred
+  names in the player directory: their level from the start of the tab's stretch to
+  the history's moment as a
   stepped line on scales the whole column shares, a dot at the end for the
   living and a red tick where a death ended it. Read down, the column shows who
   climbed, who stalled and when the dying came. A row says who has died by
@@ -1839,7 +1804,7 @@ Field`).
 The dead are marked wherever they are named, as things stood at the tab's
 moment: a hollow dot, quieter ink and a dagger after the name, and the same on
 the head of their sheet. A mention inside a shared entry takes this from the
-tab's list of players, as it takes its rank.
+tab's player directory, as it takes its rank.
 
 On a floor's map each of the dead is a square of its own under the place where
 they died, and opens that death; pointing at it says the day.

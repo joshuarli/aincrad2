@@ -265,9 +265,6 @@ h1 {
 .floor-pick .floor-tabs { position: absolute; inset: calc(100% + 4px) 0 auto 0; flex-direction: column; flex-wrap: nowrap; max-height: 60vh; margin: 0; overflow-y: auto; background: var(--surface); box-shadow: var(--shadow-2); }
 .floor-pick .floor-tabs a { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); text-align: left; }
 .floor-pick .floor-tabs a[aria-current="true"] { background: var(--sunken); box-shadow: none; }
-.sidebar-floor { display: block; }
-.sidebar-floor summary { display: flex; justify-content: space-between; color: var(--text-muted); font: 600 var(--text-xs) / 1.6 var(--font-sans); cursor: pointer; }
-.sidebar-floor .sidebar-entities { padding-left: var(--space-2); }
 .floor-tabs a {
     flex: 1 1 auto;
     padding: var(--space-1) var(--space-2);
@@ -293,7 +290,7 @@ h1 {
     text-transform: uppercase;
     color: var(--text-muted);
 }
-.chapter-nav ul, .sidebar-players, .sidebar-entities {
+.chapter-nav ul, .sidebar-entities {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -324,23 +321,19 @@ h1 {
     cursor: pointer;
 }
 .sidebar-count { color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.sidebar-players, .sidebar-entities { display: grid; gap: var(--space-1); margin-top: var(--space-2); }
+.sidebar-section > .ref { display: flex; justify-content: space-between; gap: var(--space-2); font: 600 var(--text-sm) / 1.4 var(--font-sans); text-decoration: none; }
+.sidebar-section > .ref:hover { color: var(--text); }
+.sidebar-section > .sidebar-note { display: block; }
+.sidebar-entities { display: grid; gap: var(--space-1); margin-top: var(--space-2); }
 .leaderboard-row { display: grid; grid-template-columns: 1.6rem minmax(0, 1fr) 4.5rem; gap: var(--space-2); align-items: center; }
-.sidebar-search { width: 100%; margin-top: var(--space-2); padding: var(--space-1) var(--space-2); border: 1px solid var(--line-strong); border-radius: var(--radius-1); background: var(--surface); color: var(--text); font: var(--text-sm) / 1.4 var(--font-sans); }
-.sidebar-more { margin-top: var(--space-2); }
-.sidebar-more > summary { color: var(--text-muted); font: 600 var(--text-xs) / 1.6 var(--font-sans); cursor: pointer; }
-.sidebar-more > summary:hover { color: var(--text); }
 .leaderboard-row[hidden] { display: none; }
 /* How a place moved since the floor before fell: a small mark after the name. */
 .move { margin-left: var(--space-2); font: 600 var(--text-xs) / 1 var(--font-sans); white-space: nowrap; }
 .sidebar-note { margin: var(--space-1) 0 0; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); }
 /* A row of the dead steps back: the name quieter, the line greyed, the tick left red. */
 .leaderboard-row:has(.ref[data-gone]) .tl-line { stroke: var(--text-muted); }
-.sidebar-rank { color: var(--text-muted); font: 600 var(--text-xs) / 1.4 var(--font-sans); font-variant-numeric: tabular-nums; text-align: right; }
-.sidebar-person { min-width: 0; }
-.sidebar-person > a { display: block; overflow: hidden; font: 500 var(--text-sm) / 1.4 var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
 .sidebar-entities .ref { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sidebar-person small, .sidebar-entities small { display: block; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); }
+.sidebar-entities small { display: block; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); }
 .sidebar-entities > li { display: flex; justify-content: space-between; gap: var(--space-2); min-width: 0; }
 .sidebar-entities > li > a { min-width: 0; }
 /* ── Story ───────────────────────────────────────────────────────────────── */
@@ -689,6 +682,48 @@ main > section > p + p { margin-top: var(--space-4); }
 .modal-body .empty { color: var(--text-muted); }
 .modal-body .note { margin-bottom: 0; }
 .modal[data-size="wide"] .modal-body { padding: var(--space-5) var(--space-6); }
+.floor-guide > .lede { margin-bottom: var(--space-4); }
+.floor-guide-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
+.floor-guide-column { min-width: 0; max-height: 68vh; overflow-y: auto; overscroll-behavior: contain; padding-right: var(--space-3); border-right: 1px solid var(--line); }
+.floor-guide-column:last-child { padding-right: 0; border-right: 0; }
+.floor-guide-column > h3 { position: sticky; z-index: 1; top: 0; margin: 0; padding: var(--space-2) 0; border-bottom: 1px solid var(--line-strong); background: var(--surface); font: 600 var(--text-md) / 1.3 var(--font-serif); }
+.directory-controls { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
+.directory-controls label { display: grid; gap: var(--space-1); color: var(--text-muted); font: 600 var(--text-xs) / 1.3 var(--font-sans); }
+.directory-sort, .directory-search { min-width: 12rem; max-width: min(24rem, 35vw); padding: var(--space-2) var(--space-3); border: 1px solid var(--line-strong); border-radius: var(--radius-1); background: var(--surface); color: var(--text); font: var(--text-sm) / 1.4 var(--font-sans); }
+.floor-guide-player-column .directory-controls { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: var(--space-2); padding: var(--space-2) 0; }
+.floor-guide-player-column .directory-sort, .floor-guide-player-column .directory-search { width: 100%; min-width: 0; max-width: 100%; padding: var(--space-1) var(--space-2); }
+.floor-guide-player-column .directory-results { margin: 0; }
+.directory-results { margin-left: auto; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); font-variant-numeric: tabular-nums; }
+.directory-player-list, .directory-entities { list-style: none; margin: 0; padding: 0; }
+.directory-player-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: var(--space-3) var(--space-5); }
+.floor-guide-player-column .directory-player-list { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
+.directory-player { align-items: start; grid-template-columns: 1.1rem minmax(0, 1fr); gap: var(--space-2); padding: var(--space-3) 0 0; border-top: 1px solid var(--line); }
+.floor-guide-player-column .directory-player { gap: var(--space-1); padding-top: var(--space-2); }
+.directory-player[data-position="1"] { border-top-color: var(--medal-gold); }
+.directory-player[data-position="2"] { border-top-color: var(--medal-silver); }
+.directory-player[data-position="3"] { border-top-color: var(--medal-bronze); }
+.directory-rank { color: var(--text-muted); font: 600 var(--text-xs) / 1.5 var(--font-sans); font-variant-numeric: tabular-nums; text-align: right; }
+.directory-player[data-position="1"] .directory-rank { color: var(--medal-gold); }
+.directory-player[data-position="2"] .directory-rank { color: var(--medal-silver); }
+.directory-player[data-position="3"] .directory-rank { color: var(--medal-bronze); }
+.directory-person { min-width: 0; }
+.directory-person > .ref { display: block; overflow: hidden; font: 500 var(--text-sm) / 1.4 var(--font-sans); text-overflow: ellipsis; white-space: nowrap; }
+.directory-person small { display: block; color: var(--text-muted); font: var(--text-xs) / 1.35 var(--font-sans); }
+.directory-score { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.directory-player .life-spark { display: block; width: 100%; height: auto; margin-top: var(--space-1); }
+.rank-spark { display: block; width: 100%; height: auto; margin-top: var(--space-1); overflow: visible; }
+.rank-spark polyline { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rank-spark circle { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.life-spark { --tl-surface: var(--bg); display: block; width: 100%; height: auto; overflow: visible; }
+.life-spark .tl-rule { fill: none; stroke: var(--line); }
+.life-spark .tl-line { stroke-width: 1.25; }
+.life-spark .tl-died { stroke-width: 2.5; }
+.directory-floor { min-width: 0; break-inside: avoid; }
+.directory-floor h3 { margin: 0 0 var(--space-2); font: 600 var(--text-xs) / 1.3 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+.directory-entities { display: grid; gap: var(--space-2); }
+.directory-entities > li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); min-width: 0; padding-bottom: var(--space-2); border-bottom: 1px solid var(--line); }
+.directory-entities > li > .ref { min-width: 0; }
+.directory-entities small { flex: none; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); }
 .phases { padding-left: 1.4em; font-size: var(--text-sm); }
 .phases li + li { margin-top: var(--space-2); }
 
@@ -874,10 +909,8 @@ main > section > p + p { margin-top: var(--space-4); }
 .beat[data-kind="maim"] .line { color: var(--bad); }
 .beat[data-kind="frame"] .line { font-family: var(--font-serif); font-style: italic; }
 
-/* ── The best in each field ──────────────────────────────────────────────── */
-/* One card for each kind of work someone did: the few who did most of it, each with
-   the figures that earn the place. The cards run down two columns of the reading
-   column, each as tall as what it holds, so a field of one person takes one row. */
+/* ── Ranking and knowledge cards ─────────────────────────────────────────── */
+/* Field cards share a column layout across the fame and knowledge sections. */
 .field-grid { columns: 17rem 3; column-gap: var(--space-6); }
 /* A card is its heading under a rule: no box, so the eye meets names and figures and not frames. */
 .field { margin-bottom: var(--space-5); padding: var(--space-3) 0 0; border-top: 2px solid var(--line-strong); break-inside: avoid; }
@@ -893,17 +926,39 @@ main > section > p + p { margin-top: var(--space-4); }
 .field .ref[data-kind="player"]::before { content: ""; display: inline-block; width: .46em; height: .46em; margin-right: .32em; background: var(--dot); font: inherit; box-shadow: none; vertical-align: .08em; }
 
 /* ── The economy at a glance ─────────────────────────────────────────────── */
-/* The colours of a divided bar, in a fixed order: a part takes the next one and none is
-   reused. They are roles like the rest, with their own steps for a dark surface. */
-:root { --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100; --series-5: #e87ba4; }
-@media (prefers-color-scheme: dark) {
-    :root { --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500; --series-5: #d55181; }
+/* Money sinks keep one colour across runs even when earlier categories have no spending. */
+:root {
+    --money-goods: #2a78d6; --money-food: #eb6834; --money-drink: #1baf7a;
+    --money-gear: #eda100; --money-remedies: #e87ba4; --money-bulk-stock: #9266cc;
+    --money-beds: #4f9fba; --money-rent: #cf5860; --money-stations: #718096;
+    --money-repairs: #b27b3c; --money-tempering: #7d9c32; --money-care: #ce6cae;
+    --money-pastimes: #477b5d; --money-services: #c05b2c; --money-lost: #69717d;
+    --series-1: var(--money-goods);
 }
-[data-series="1"] { --series: var(--series-1); }
-[data-series="2"] { --series: var(--series-2); }
-[data-series="3"] { --series: var(--series-3); }
-[data-series="4"] { --series: var(--series-4); }
-[data-series="5"] { --series: var(--series-5); }
+@media (prefers-color-scheme: dark) {
+    :root {
+        --money-goods: #3987e5; --money-food: #d95926; --money-drink: #199e70;
+        --money-gear: #c98500; --money-remedies: #d55181; --money-bulk-stock: #8453ba;
+        --money-beds: #3b829d; --money-rent: #b8424a; --money-stations: #68768a;
+        --money-repairs: #93612a; --money-tempering: #6b8527; --money-care: #b34e91;
+        --money-pastimes: #376648; --money-services: #a94920; --money-lost: #59616e;
+    }
+}
+[data-category="goods"] { --series: var(--money-goods); }
+[data-category="food"] { --series: var(--money-food); }
+[data-category="drink"] { --series: var(--money-drink); }
+[data-category="gear"] { --series: var(--money-gear); }
+[data-category="remedies"] { --series: var(--money-remedies); }
+[data-category="bulk-stock"] { --series: var(--money-bulk-stock); }
+[data-category="beds"] { --series: var(--money-beds); }
+[data-category="rent"] { --series: var(--money-rent); }
+[data-category="stations"] { --series: var(--money-stations); }
+[data-category="repairs"] { --series: var(--money-repairs); }
+[data-category="tempering"] { --series: var(--money-tempering); }
+[data-category="care"] { --series: var(--money-care); }
+[data-category="pastimes"] { --series: var(--money-pastimes); }
+[data-category="services"] { --series: var(--money-services); }
+[data-category="lost"] { --series: var(--money-lost); }
 .econ-grid { columns: 17rem 2; column-gap: var(--space-6); }
 .econ { margin-bottom: var(--space-5); padding: var(--space-3) 0 0; border-top: 2px solid var(--line-strong); break-inside: avoid; font: var(--text-sm) / 1.5 var(--font-sans); }
 .econ h3 { font: 600 var(--text-md) / 1.3 var(--font-sans); }
@@ -938,10 +993,6 @@ main > section > p + p { margin-top: var(--space-4); }
 
 /* ── A life in small ─────────────────────────────────────────────────────── */
 /* Small multiples down the guide: a drawing a person, every one on the same scales. */
-.life-spark { --tl-surface: var(--bg); display: block; width: 100%; height: auto; overflow: visible; }
-.life-spark .tl-rule { fill: none; stroke: var(--line); }
-.life-spark .tl-line { stroke-width: 1.25; }
-.life-spark .tl-died { stroke-width: 2.5; }
 .life-now { fill: var(--text); }
 
 /* ── Time made visible ───────────────────────────────────────────────────── */

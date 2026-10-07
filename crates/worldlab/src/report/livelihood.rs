@@ -1,8 +1,8 @@
 //! The work and living blocks of a person's sheet. Work: the trade they follow, where
-//! they stand in every field they worked in with the figures the board would give them,
+//! they stand in every field they worked in with the figures the player directory shows,
 //! the best of what they made and landed, and what they have to work with. Living: what
 //! their table, their bed and their col came to. Every figure is one the simulation kept
-//! on the person or the board's own; a row with nothing to say is left out, and so is a
+//! on the person or the field's own; a row with nothing to say is left out, and so is a
 //! block with no rows.
 use a2_base::ids::{ItemKindId,PlayerId};
 use a2_base::{Part,Stock};

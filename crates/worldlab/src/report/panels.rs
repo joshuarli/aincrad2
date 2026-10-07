@@ -1,6 +1,6 @@
 //! The history panels share one order between the guide and the reading column.
 use std::fmt::Write;
-use super::{whimsy,bands,board,economy,expedition,knowledge,renown,places,things,ties,works,Tab};
+use super::{whimsy,bands,economy,expedition,knowledge,renown,places,things,ties,works,Tab};
 use super::sheets::Ctx;
 
 #[derive(Clone,Copy,PartialEq,Eq)]
@@ -16,7 +16,6 @@ struct Panel {
 
 const PANELS:&[Panel]=&[
     Panel {title:"Timeline",place:Place::Header,anchor:"timeline",visible:|_,_|true,render:|ctx,_,anchor|ctx.timeline_figure(anchor)},
-    Panel {title:board::TITLE,place:Place::BeforeChapters,anchor:"fields",visible:|ctx,_|!ctx.fields().is_empty(),render:|ctx,_,anchor|ctx.board(anchor)},
     Panel {title:economy::TITLE,place:Place::BeforeChapters,anchor:"economy",visible:|ctx,_|!ctx.economy().is_quiet(),render:|ctx,_,anchor|ctx.economy_section(anchor)},
     Panel {title:places::TITLE,place:Place::BeforeChapters,anchor:"places",visible:|ctx,_|!ctx.saved.content.floors.is_empty(),render:|ctx,_,anchor|ctx.places_section(anchor)},
     Panel {title:works::TITLE,place:Place::AfterChapters,anchor:"works",visible:|ctx,tab|works::any(ctx,|time|tab.tells(time)),render:|ctx,tab,anchor|works::section(ctx,|time|tab.tells(time),anchor)},

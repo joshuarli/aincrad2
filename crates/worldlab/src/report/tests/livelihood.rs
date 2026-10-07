@@ -66,7 +66,7 @@ fn a_sheet_says_what_someone_did_for_a_living_and_what_living_cost_them() {
     let other=block(sheet_in(&html,"p3"),"Work").unwrap();
     assert_eq!(row(&other,"Fishing"),"1st of 2 · 40 landed in 0 hours");
     assert!(block(sheet_in(&html,"p3"),"Living").is_none());
-    // A skill of their trade that they have practised is read on the board, not repeated here.
+    // A skill of their trade that they have practised is ranked in the directory, not repeated here.
     saved.world.players[0].proficiency.insert(content.runtime.skill(SkillName::Fishing).unwrap(),Permille::new(450));
     assert_eq!(block(sheet_in(&render(&saved),"p0"),"Work"),Some(work));
 }

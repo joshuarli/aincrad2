@@ -11,6 +11,7 @@ use std::collections::{BTreeMap,BTreeSet,VecDeque};
 use hashbrown::HashSet;
 use std::fmt::{Display,Write};
 use std::ops::Range;
+use std::sync::Arc;
 use a2_analysis::{biography::BiographyIndex,history,scales};
 use a2_analysis::told::{Entity,Mentioned,Rule};
 use a2_base::ids::{BossId,EventId,ExpeditionId,FightId,ItemId,ItemKindId,LocationId,LotId,MonsterId,PlayerId};
@@ -20,9 +21,13 @@ use super::codex::{class_name,NamedTerms,Term,Word};
 use super::{escape,gear_name,proper_name,rarity_name,Standings};
 use crate::storage::SavedRun;
 
+/// A directory opened from the world guide.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub(super) enum Directory {Floor}
+
 /// Everything the report can open.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-pub(super) enum Ref {Group(a2_base::ids::GroupId),Player(PlayerId),Location(LocationId),Boss(BossId),Monster(MonsterId),Kind(ItemKindId),Gear(ItemId),Fight(FightId),Term(Term),
+pub(super) enum Ref {Directory(Directory),Group(a2_base::ids::GroupId),Player(PlayerId),Location(LocationId),Boss(BossId),Monster(MonsterId),Kind(ItemKindId),Gear(ItemId),Fight(FightId),Term(Term),
     /// A notable work, by the chronicle event it is told at.
     Work(EventId),
     /// A followed count of something made or caught: one making, or one catch.
@@ -59,6 +64,7 @@ impl Ref {
     /// The entry's name in the library and in the page's address.
     pub(super) fn key(self)->String {
         match self {
+            Self::Directory(Directory::Floor)=>"directory-floor".into(),
             Self::Group(id)=>format!("u{}",id.0),
             Self::Player(id)=>format!("p{}",id.0),Self::Location(id)=>format!("l{}",id.0),Self::Boss(id)=>format!("b{}",id.0),Self::Monster(id)=>format!("m{}",id.0),
             Self::Kind(id)=>format!("k{}",id.0),Self::Gear(id)=>format!("g{}",id.0),Self::Fight(id)=>format!("e{}",id.0),Self::Term(term)=>term.key(),
@@ -101,12 +107,12 @@ impl BattleIndex {
 /// it only those the page itself names have one, and everyone else a brief one: a page
 /// of ten thousand full sheets could not be opened.
 pub(super) const FULL_SHEETS:usize=500;
+const FEATURED_DIRECTORY:usize=30;
 
 /// How things stood when the floor before a tab's fell: what a later tab measures change against.
 pub(super) struct Before {
     /// The floor that fell.
     pub(super) floor:u8,
-    pub(super) fields:Vec<a2_analysis::fields::Field>,
     pub(super) economy:a2_analysis::economy::Economy,
     /// Everyone with any fame then, the most famous first.
     pub(super) famous:Vec<PlayerId>,
@@ -125,6 +131,20 @@ impl Template {
     pub(super) fn html(&self,tabs:Option<&str>)->String {
         format!("<template {}{}>{}</template>",self.head,tabs.map_or(String::new(),|tabs|format!(" data-floors=\"{tabs}\"")),self.body)
     }
+}
+
+/// Draw the selected default ranking immediately; the browser redraws it when another
+/// aspect is selected. A single history snapshot is a marked rank point, not an empty line.
+fn rank_graph(ranks:&[usize],population:usize)->String {
+    let population=population.max(1);
+    let x=|index:usize|if ranks.len()==1 {50} else {2+a2_base::fixed::mul_div(i64::try_from(index).expect("a rank point fits"),96,i64::try_from(ranks.len()-1).expect("rank points fit"))};
+    let y=|rank:usize| {
+        let place=rank.clamp(1,population);
+        2+a2_base::fixed::mul_div(i64::try_from(place-1).expect("a rank fits"),20,i64::try_from(population.saturating_sub(1).max(1)).expect("a population fits"))
+    };
+    let points=ranks.iter().enumerate().map(|(index,rank)|format!("{},{}",x(index),y(*rank))).collect::<Vec<_>>().join(" ");
+    let last=ranks.last().expect("a history has a rank snapshot");
+    format!("<svg class=\"rank-spark\" viewBox=\"0 0 100 24\" role=\"img\"><title>Rank across history tabs</title><polyline points=\"{points}\"/><circle cx=\"{}\" cy=\"{}\" r=\"3\"/></svg>",x(ranks.len()-1),y(*last))
 }
 
 /// When a history stands. The last tab stands at the end of the run; a tab before it
@@ -203,13 +223,11 @@ pub(super) struct Ctx<'a> {
     pub(super) reached:Option<u8>,
     /// Whether the page holds other tabs, whose entries this history's are stored with.
     shared:bool,
-    /// The people the page itself names: in its story, its panels and the head of its list
-    /// of players. In a world too large for everyone to have a full sheet, these have one.
+    /// The people the page itself names: in its story, panels, or first thirty directory
+    /// ranks by XP. In a world too large for everyone to have a full sheet, these have one.
     pub(super) featured:RefCell<Vec<bool>>,
     /// Whether everyone has a full sheet: so in any world of at most `FULL_SHEETS` people.
     pub(super) all_full:bool,
-    /// Set while the page writes the folded part of its list of players, whose names are not thereby featured.
-    pub(super) folded:Cell<bool>,
     /// How things stood at the moment of the tab before this one, for what is said as a change.
     pub(super) before:Option<Before>,
     /// When the stretch this tab tells began: the fall of the floor before it. Nothing for the first tab.
@@ -217,6 +235,7 @@ pub(super) struct Ctx<'a> {
     /// Who did most at each kind of work, ranked the first time it is asked for.
     pub(super) bands:OnceCell<Vec<a2_analysis::guilds::GroupHistory>>,
     pub(super) fields:OnceCell<Vec<a2_analysis::fields::Field>>,
+    pub(super) field_progression:Arc<Vec<super::board::FieldMoment>>,pub(super) progression_index:usize,
     pub(super) nerve:OnceCell<Vec<super::nerve::History>>,
     /// What was made, sold, earned and spent, added up the first time it is asked for.
     pub(super) economy:OnceCell<a2_analysis::economy::Economy>,
@@ -240,13 +259,15 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,folded:Cell::new(false),since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),nerve:OnceCell::new(),economy:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),places:OnceCell::new(),traffic:OnceCell::new()}
+        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),places:OnceCell::new(),traffic:OnceCell::new()}
     }
     /// The same history as one tab of a page: standing at `moment`, having reached no floor
     /// above `reached`, and `shared` when the page has other tabs.
     pub(super) fn standing(mut self,moment:Moment,reached:Option<u8>,shared:bool)->Self {self.moment=moment;self.reached=reached;self.shared=shared;self}
     /// The same history set against how things stood at the tab before.
     pub(super) fn after(mut self,before:Option<Before>)->Self {self.before=before;self}
+    /// The ranks by field at every history tab, shared by its player directory.
+    pub(super) fn with_field_progression(mut self,progression:Arc<Vec<super::board::FieldMoment>>,index:usize)->Self {self.field_progression=progression;self.progression_index=index;self}
     /// The same history telling the stretch that began at `since`.
     pub(super) fn telling_since(mut self,since:Option<a2_base::SimTime>)->Self {self.since=since;self}
     /// Whether something the pack places on a floor is on one this history has reached.
@@ -272,7 +293,7 @@ impl<'a> Ctx<'a> {
     /// The key of something a drawing's mark opens; its entry joins the library as a mention's does.
     pub(super) fn key(&self,target:Ref)->String {
         let key=target.key();
-        if let Ref::Player(id)=target&&self.writing.get().is_none()&&!self.folded.get() {self.featured.borrow_mut()[id.index()]=true;}
+        if let Ref::Player(id)=target&&self.writing.get().is_none() {self.featured.borrow_mut()[id.index()]=true;}
         let mut library=self.library.borrow_mut();
         if library.known.insert(key.clone()) {library.queued.push_back(target);}
         key
@@ -290,14 +311,14 @@ impl<'a> Ctx<'a> {
             // in a page of several tabs a mention inside an entry leaves it to the page's script,
             // which reads it from the tab's own leaderboard, so that an entry otherwise the same
             // in two tabs is stored once.
-            Ref::Player(_) if self.shared&&self.writing.get().is_some()=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"player\">{label}</a>"),
+            Ref::Player(_) if self.shared&&self.writing.get().is_some_and(|writing|!matches!(writing,Ref::Directory(Directory::Floor)))=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"player\">{label}</a>"),
             Ref::Player(id)=>{
                 let standing=self.standings.players[id.index()];
                 // The dead are marked as such wherever they are named, as things stood at this history's moment.
                 format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"player\" data-tier=\"{}\"{}{}>{label}</a>",standing.strength,rank_attrs(standing.rank),if self.saved.world.players[id.index()].is_alive() {""} else {" data-gone=\"true\""})
             },
             Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"item\" data-rarity=\"{}\">{label}</a>",rarity_name(self.item_of(target).rarity)),
-            Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)|Ref::Fact(_)|Ref::Craft(..)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"{}\">{label}</a>",entity_kind(target)),
+            Ref::Directory(_)|Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)|Ref::Fact(_)|Ref::Craft(..)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"{}\">{label}</a>",entity_kind(target)),
             Ref::Fight(id)=>format!("<a class=\"chip\" data-ref=\"{key}\" data-kind=\"battle\" data-result=\"{}\">{label}</a>",super::fight::result_name(self.fight(id).result).1),
             // A why is a small word after what it explains; a death reads as a link in its sentence.
             Ref::Why(_)=>format!("<a class=\"why\" data-ref=\"{key}\" data-kind=\"why\">{label}</a>"),
@@ -352,6 +373,7 @@ impl<'a> Ctx<'a> {
     pub(super) fn label(&self,target:Ref)->String {
         let saved=self.saved;
         match target {
+            Ref::Directory(Directory::Floor)=>"Floor guide".into(),
             Ref::Player(id)=>history::player_name(&saved.world,&saved.content,id).to_owned(),
             Ref::Location(id)=>proper_name(&saved.content.locations[id.index()].name),
             Ref::Boss(id)=>proper_name(&saved.content.bosses[id.index()].name),
@@ -431,6 +453,7 @@ impl<'a> Ctx<'a> {
     fn entry(&self,target:Ref)->Entry {
         let saved=self.saved;
         match target {
+            Ref::Directory(directory)=>self.directory_entry(directory),
             Ref::Player(id)=>self.player_sheet(id),
             Ref::Location(id)=>self.place_sheet(id),
             Ref::Boss(id)=>self.boss_sheet(id),
@@ -451,6 +474,92 @@ impl<'a> Ctx<'a> {
             Ref::Expedition(id)=>self.expedition_sheet(id),
             Ref::Craft(who,skill)=>self.craft_sheet(who,skill),
         }
+    }
+
+    fn directory_entry(&self,directory:Directory)->Entry {
+        let Directory::Floor=directory;
+        Entry {kind:"directory",eyebrow:"World guide".into(),title:"Floor guide".into(),tip:String::new(),body:self.floor_directory(),attrs:" data-size=\"wide\"".into()}
+    }
+
+    fn floor_directory(&self)->String {
+        let content=&self.saved.content;
+        let monsters:Vec<_>=content.monsters.iter().filter(|monster|self.reached_monster(monster.id)).collect();
+        let mut bestiary:BTreeMap<Option<u8>,Vec<String>>=BTreeMap::new();
+        for monster in &monsters {
+            let floor=content.floors.iter().find(|floor|floor.monsters.contains(&monster.id)).map(|floor|floor.number);
+            bestiary.entry(floor).or_default().push(format!("<li>{}<small>Level {}</small></li>",self.mention(Ref::Monster(monster.id)),monster.level));
+        }
+        let places:Vec<_>=content.locations.iter().filter(|place|self.reached_location(place.id)).collect();
+        let mut place_rows:BTreeMap<Option<u8>,Vec<String>>=BTreeMap::new();
+        for place in &places {
+            place_rows.entry(super::floors::of_location(content,place.id).map(|floor|floor.number)).or_default().push(format!("<li>{}</li>",self.mention(Ref::Location(place.id))));
+        }
+        let bosses:Vec<_>=content.bosses.iter().filter(|boss|self.reached_boss(boss.id)).collect();
+        let boss_count=bosses.len();
+        let fallen=super::floors::clears(&self.saved.world,content);
+        let mut boss_rows:BTreeMap<Option<u8>,Vec<String>>=BTreeMap::new();
+        for boss in bosses {
+            let floor=super::floors::of_boss(content,boss.id).map(|floor|floor.number);
+            let status=fallen.iter().find(|clear|clear.boss==boss.id).map_or_else(||"standing".to_owned(),|clear|format!("fell day {}",clear.time.day()));
+            let note=if content.floors.len()>1 {floor.map_or_else(||status.clone(),|floor|format!("Floor {floor} · {status}"))} else {status};
+            boss_rows.entry(floor).or_default().push(format!("<li>{}<small>{}</small></li>",self.mention(Ref::Boss(boss.id)),escape(&note)));
+        }
+        format!("<div class=\"floor-guide\"><p class=\"lede\">All four columns show what this history tab has reached; earlier floors remain included.</p><div class=\"floor-guide-grid\"><section class=\"floor-guide-column floor-guide-player-column\"><h3>Players <span class=\"sidebar-count\">{}</span></h3>{}</section><section class=\"floor-guide-column\"><h3>Bestiary <span class=\"sidebar-count\">{}</span></h3>{}</section><section class=\"floor-guide-column\"><h3>Places <span class=\"sidebar-count\">{}</span></h3>{}</section><section class=\"floor-guide-column\"><h3>Floor bosses <span class=\"sidebar-count\">{}</span></h3>{}</section></div></div>",self.saved.world.players.len(),self.players_directory(),monsters.len(),directory_floor_groups(bestiary,"Other creatures"),places.len(),directory_floor_groups(place_rows,"Other places"),boss_count,directory_floor_groups(boss_rows,"Other bosses"))
+    }
+
+    fn players_directory(&self)->String {
+        struct Metric {key:String,title:String,ranked_by:String,ranks:Vec<usize>,scores:Vec<String>,field_title:Option<String>}
+        let players=self.saved.world.players.len();
+        let fields=self.fields();
+        let moment=self.field_progression.get(self.progression_index);
+        let xp_field=fields.iter().position(|field|field.title=="Fighting");
+        let xp_ranks=xp_field.and_then(|index|moment.map(|moment|moment.field_ranks[index].clone()))
+            .unwrap_or_else(||moment.map_or_else(||self.standings.players.iter().map(|standing|standing.rank).collect(),|moment|moment.xp_ranks.clone()));
+        let xp_scores:Vec<_>=self.standings.players.iter().map(|standing|format!("{} XP",super::grouped(standing.xp))).collect();
+        let mut metrics=vec![Metric {key:"xp".into(),title:"Fighting".into(),ranked_by:fields.iter().find(|field|field.title=="Fighting").map_or_else(||"experience earned, as the standings are".into(),|field|field.ranked_by.clone()),ranks:xp_ranks,scores:xp_scores,field_title:Some("Fighting".into())}];
+        for (index,field) in fields.iter().enumerate().filter(|(_,field)|field.title!="Fighting") {
+            let ranks=moment.map_or_else(||{
+                let mut ranks=vec![players+1;players];
+                for (place,placing) in field.placings.iter().enumerate() {ranks[placing.player.index()]=place+1;}
+                ranks
+            },|moment|moment.field_ranks[index].clone());
+            let mut scores=vec!["No recorded work".to_owned();players];
+            for placing in &field.placings {scores[placing.player.index()]=placing.figures.iter().map(|figure|figure.text.as_str()).collect::<Vec<_>>().join(" · ");}
+            metrics.push(Metric {key:format!("f{index}"),title:field.title.clone(),ranked_by:field.ranked_by.clone(),ranks,scores,field_title:Some(field.title.clone())});
+        }
+        let options=metrics.iter().map(|metric|format!("<option value=\"{}\" data-ranked-by=\"{}\">{}</option>",metric.key,escape(&metric.ranked_by),escape(&metric.title))).collect::<String>();
+        let moments:Vec<_>=self.field_progression.iter().take(self.progression_index+1).collect();
+        let labels=if moments.is_empty() {"[]".into()} else {format!("[{}]",moments.iter().map(|moment|format!("\"{}\"",moment.label)).collect::<Vec<_>>().join(","))};
+        let mut out=format!("<div class=\"player-directory\" data-player-count=\"{players}\" data-moments=\"{}\"><div class=\"directory-controls\"><label>Rank by <select class=\"directory-sort\" aria-label=\"Rank players by\">{options}</select></label><label>Find a player <input class=\"directory-search\" type=\"search\" placeholder=\"Name\" aria-label=\"Find a player by name\"></label><span class=\"directory-results\">{players} players</span></div><article class=\"field directory-field\"><h3 class=\"directory-field-title\">{}</h3><p class=\"field-by directory-field-by\">Ranked by {}</p><ol class=\"directory-player-list\">",escape(&labels),escape(&metrics[0].title),escape(&metrics[0].ranked_by));
+        for id in &self.standings.order {
+            let player=&self.saved.world.players[id.index()];
+            let standing=self.standings.players[id.index()];
+            if standing.rank<=FEATURED_DIRECTORY {self.featured.borrow_mut()[id.index()]=true;}
+            let progress=metrics.iter().map(|metric|{
+                let ranks=moments.iter().map(|moment|{
+                    if metric.key=="xp" {moment.xp_ranks[id.index()]} else {
+                        metric.field_title.as_deref().and_then(|title|moment.fields.iter().position(|field|field.title==title).map(|index|moment.field_ranks[index][id.index()])).unwrap_or(players+1)
+                    }
+                }).map(|rank|rank.to_string()).collect::<Vec<_>>().join(",");
+                format!("\"{}\":[{ranks}]",metric.key)
+            }).collect::<Vec<_>>().join(",");
+            write!(out,"<li class=\"leaderboard-row directory-player\" data-player-id=\"{}\" data-progress=\"{}\"",id.0,escape(&format!("{{{progress}}}"))).expect("string write");
+            for metric in &metrics {
+                write!(out," data-rank-{}=\"{}\" data-score-{}=\"{}\"",metric.key,metric.ranks[id.index()],metric.key,escape(&metric.scores[id.index()])).expect("string write");
+            }
+            out.push('>');
+            // The entry is tab-specific, so unlike a shared biography these player links carry their standing.
+            let link=self.mention(Ref::Player(*id));
+            let rank=metrics[0].ranks[id.index()];
+            let score=escape(&metrics[0].scores[id.index()]);
+            let graph=if moments.len()==1 {self.life_spark(*id)} else {
+                let graph_ranks:Vec<_>=if moments.is_empty() {vec![rank]} else {moments.iter().map(|moment|moment.xp_ranks[id.index()]).collect()};
+                rank_graph(&graph_ranks,players)
+            };
+            write!(out,"<span class=\"field-rank directory-rank\">{}</span><div class=\"field-person directory-person\">{link}<small class=\"directory-score\">{score}</small><small>{} {} · {} {}</small>{graph}</div></li>",if rank<=players {rank.to_string()} else {"—".into()},super::grouped(standing.xp),self.mention_as(Word::Xp,"XP"),self.mention_as(Word::Level,"Level"),player.body.level).expect("string write");
+        }
+        out.push_str("</ol></article></div>");
+        out
     }
 
     /// The creatures that can be met at a place, in the order its encounter table lists them.
@@ -604,8 +713,17 @@ impl<'a> Ctx<'a> {
     }
 }
 
+fn directory_floor_groups(floors:BTreeMap<Option<u8>,Vec<String>>,other:&str)->String {
+    let mut out=String::new();
+    for (floor,rows) in floors {
+        let title=floor.map_or_else(||escape(other),|floor|format!("Floor {floor}"));
+        write!(out,"<section class=\"directory-floor\"><h3>{title}</h3><ul class=\"directory-entities\">{}</ul></section>",rows.join(" ")).expect("string write");
+    }
+    out
+}
+
 fn entity_kind(target:Ref)->&'static str {
-    match target {Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition",Ref::Craft(..)=>"record"}
+    match target {Ref::Directory(_)=>"directory",Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition",Ref::Craft(..)=>"record"}
 }
 
 /// Podium styling hooks: the top ten carry their rank and the top three a medal.

@@ -1,4 +1,4 @@
-//! Economy: a small section of plain bars and lines under the board.
+//! Economy: a small section of plain bars and lines before the chapters.
 //! What was made, caught, eaten and sold is a bar for each sort with its count at the
 //! tip; where the col went is one bar split by where, with every part named and counted
 //! beside it; where it came from is the same count without a bar; and a town's price
@@ -40,13 +40,13 @@ fn parts(flow:&Flow,split:bool)->String {
         let said=flow.parts.iter().map(|part|format!("{} {}",part.label,share(part.amount,whole))).collect::<Vec<_>>().join(", ");
         write!(out,"<div class=\"stack\" role=\"img\" aria-label=\"{}\">",escape(&said)).expect("string write");
         for (index,part) in flow.parts.iter().enumerate() {
-            write!(out,"<span data-series=\"{}\" style=\"flex-grow:{}\" title=\"{}: {} col ({})\"></span>",index+1,part.amount,escape(&part.label),grouped(part.amount),share(part.amount,whole)).expect("string write");
+            write!(out,"<span data-series=\"{}\" data-category=\"{}\" style=\"flex-grow:{}\" title=\"{}: {} col ({})\"></span>",index+1,escape(&part.label),part.amount,escape(&part.label),grouped(part.amount),share(part.amount,whole)).expect("string write");
         }
         out.push_str("</div>");
     }
     out.push_str("<ul class=\"legend\">");
     for (index,part) in flow.parts.iter().enumerate() {
-        let key=if split {format!("<i data-series=\"{}\" aria-hidden=\"true\"></i>",index+1)} else {String::new()};
+        let key=if split {format!("<i data-series=\"{}\" data-category=\"{}\" aria-hidden=\"true\"></i>",index+1,escape(&part.label))} else {String::new()};
         write!(out,"<li>{key}<span>{}</span><b>{} col</b><small>{}</small></li>",escape(&part.label),grouped(part.amount),share(part.amount,whole)).expect("string write");
     }
     out.push_str("</ul>");

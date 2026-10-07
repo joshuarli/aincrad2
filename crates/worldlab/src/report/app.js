@@ -39,12 +39,13 @@ const libraries = new Map(tabs.map(tab => [tab, new Map()]));
 for (const template of document.querySelectorAll('template[data-sheet]')) {
     for (const tab of template.dataset.floors?.split(' ') ?? tabs) libraries.get(tab).set(template.dataset.sheet, template);
 }
-// Where each player stands in a tab, read from that tab's own leaderboard.
-// A mention inside an entry does not say it, because the entry may serve
-// tabs in which the player stands differently.
-const standings = new Map(tabs.map(tab => [tab, new Map(
-    Array.from(document.querySelectorAll(`[data-floor-panel="${CSS.escape(tab)}"] .leaderboard-row [data-ref]`), link => [link.dataset.ref, link.dataset]),
-)]));
+// Where each player stands in a tab, read from the Floor guide's player column. A mention
+// inside a shared biography does not say it because the standing changes by tab.
+const standings = new Map(tabs.map(tab => {
+    const directory = libraries.get(tab).get('directory-floor');
+    if (!directory) throw new Error(`tab ${tab} has no floor guide`);
+    return [tab, new Map(Array.from(directory.content.querySelectorAll('.directory-player [data-ref]'), link => [link.dataset.ref, link.dataset]))];
+}));
 let currentTab = lastTab;
 let library = libraries.get(currentTab);
 const modals = document.getElementById('modals');
@@ -120,6 +121,7 @@ function buildModal(key) {
     dialog.querySelector('h2').textContent = entry.dataset.title;
     dialog.querySelector('.modal-body').append(entry.content.cloneNode(true));
     dress(dialog, currentTab);
+    updatePlayerDirectory(dialog);
     if (dialog.dataset.medal) {
         const disc = document.createElement('span');
         disc.className = 'medal-disc';
@@ -129,6 +131,53 @@ function buildModal(key) {
     }
     layer.append(dialog);
     return layer;
+}
+
+function updatePlayerDirectory(root) {
+    const directory = root.matches?.('.player-directory') ? root : root.querySelector('.player-directory');
+    if (!directory) return;
+    const select = directory.querySelector('.directory-sort');
+    const metric = select.value;
+    const population = Number(directory.dataset.playerCount);
+    const option = select.selectedOptions[0];
+    const title = option.textContent;
+    const moments = JSON.parse(directory.dataset.moments);
+    directory.querySelector('.directory-field-title').textContent = title;
+    directory.querySelector('.directory-field-by').textContent = `Ranked by ${option.dataset.rankedBy}`;
+    const rows = Array.from(directory.querySelectorAll('.directory-player'));
+    for (const row of rows) {
+        const rank = Number(row.getAttribute(`data-rank-${metric}`));
+        row.querySelector('.directory-rank').textContent = rank <= population ? String(rank) : '—';
+        row.dataset.position = rank <= 3 ? String(rank) : '';
+        row.querySelector('.directory-score').textContent = row.getAttribute(`data-score-${metric}`);
+        const svg = row.querySelector('.rank-spark');
+        if (!svg) continue;
+        const values = JSON.parse(row.dataset.progress)[metric];
+        const points = values.map((value, index) => {
+            const x = values.length === 1 ? 50 : 2 + Math.round(index * 96 / (values.length - 1));
+            const place = Math.max(1, Math.min(population, Number(value)));
+            const y = 2 + Math.round((place - 1) * 20 / Math.max(1, population - 1));
+            return `${x},${y}`;
+        });
+        const label = `${title} rank across ${moments.join(', ')}`;
+        svg.setAttribute('aria-label', label);
+        svg.querySelector('title').textContent = label;
+        svg.querySelector('polyline').setAttribute('points', points.join(' '));
+        let end = svg.querySelector('circle');
+        if (end) end.remove();
+        if (points.length) {
+            end = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            const [x, y] = points.at(-1).split(',');
+            end.setAttribute('cx', x);
+            end.setAttribute('cy', y);
+            end.setAttribute('r', '3');
+            svg.append(end);
+        }
+    }
+    rows.sort((a, b) => Number(a.getAttribute(`data-rank-${metric}`)) - Number(b.getAttribute(`data-rank-${metric}`)) || Number(a.dataset.playerId) - Number(b.dataset.playerId));
+    directory.querySelector('.directory-player-list').append(...rows);
+    const visible = rows.filter(row => !row.hidden).length;
+    directory.querySelector('.directory-results').textContent = visible === population ? `${population} players` : `${visible} of ${population} players`;
 }
 
 // Set while the page is being made to match an address, which must not be rewritten meanwhile.
@@ -159,20 +208,20 @@ function showTab(tab) {
         pick.open = false;
     }
 }
-// Finding a player by name: rows that do not match are hidden, and the folds open while
-// there is anything typed, so a name far down the standings is one search away.
+// Finding a player by name leaves the selected ranking intact and counts the visible rows.
 document.addEventListener('input', event => {
-    const box = event.target.closest?.('.sidebar-search');
+    const box = event.target.closest?.('.directory-search');
     if (!box) return;
     const wanted = box.value.trim().toLowerCase();
-    const list = box.closest('.sidebar-section');
-    for (const row of list.querySelectorAll('.leaderboard-row')) {
+    const directory = box.closest('.player-directory');
+    for (const row of directory.querySelectorAll('.directory-player')) {
         row.hidden = wanted !== '' && !row.querySelector('[data-ref]').textContent.toLowerCase().includes(wanted);
     }
-    for (const fold of list.querySelectorAll('.sidebar-more')) {
-        fold.open = wanted !== '';
-        fold.hidden = wanted !== '' && !fold.querySelector('.leaderboard-row:not([hidden])');
-    }
+    updatePlayerDirectory(directory);
+});
+document.addEventListener('change', event => {
+    const select = event.target.closest?.('.directory-sort');
+    if (select) updatePlayerDirectory(select.closest('.player-directory'));
 });
 // The menu also closes when anything outside it is clicked.
 document.addEventListener('click', event => {

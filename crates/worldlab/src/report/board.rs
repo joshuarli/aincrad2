@@ -1,21 +1,11 @@
-//! Best in each field: a card for every kind of work someone in the world did, with
-//! the few who did most of it and the figures that earn each their place. Fighting is
-//! ranked by the standings the guide already keeps; every other field is ranked by
-//! `a2_analysis::fields` from what the simulation recorded.
-use std::fmt::Write;
+//! The fields that rank players in the directory. Fighting is ranked by the standings
+//! the guide already keeps; every other field is ranked by `a2_analysis::fields` from
+//! what the simulation recorded.
 use a2_analysis::fields::{self,Field};
 use a2_analysis::told::Told;
-use a2_base::ids::PlayerId;
-use a2_content::runtime::{ScaleName,SkillName};
-use super::codex::Term;
-use super::sheets::{Ctx,Ref};
-use super::{escape,grouped,kind};
-
-/// How many of a field's people the board names.
-pub(super) const PLACES:usize=5;
-
-
-pub(super) const TITLE:&str="Best in each field";
+use a2_content::runtime::SkillName;
+use super::sheets::Ctx;
+use super::{grouped,kind,Tab};
 
 
 /// Fighting as a field: everyone who won a fight or any experience, in the order of
@@ -36,10 +26,9 @@ pub(super) fn fighting(saved:&crate::storage::SavedRun,standings:&super::Standin
 }
 /// Every field of a history, fighting first.
 pub(super) fn all_fields(saved:&crate::storage::SavedRun,standings:&super::Standings)->Vec<Field> {
-    fighting(saved,standings).into_iter().chain(fields::board(&saved.world,&saved.content)).collect()
+    fighting(saved,standings).into_iter().chain(fields::board(&saved.world,&saved.content)).chain(nerve_fields(saved)).collect()
 }
-/// How a place in a field compares with the place held when the floor before fell: up,
-/// down, or newly in it. Nothing for a place unchanged.
+/// How a place compares with the previous tab: up, down, or newly in it.
 pub(super) fn moved(before:Option<usize>,now:usize)->String {
     match before {
         None=>"<span class=\"move\" data-valence=\"good\" title=\"Not in this field when the floor before fell\">new</span>".into(),
@@ -48,46 +37,55 @@ pub(super) fn moved(before:Option<usize>,now:usize)->String {
         Some(_)=>String::new(),
     }
 }
+fn nerve_fields(saved:&crate::storage::SavedRun)->Vec<Field> {
+    let players=&saved.world.players;
+    let most_stressed=players.iter().filter(|player|player.is_alive()&&player.nerve.stress>0).map(|player|{
+        (player.id,vec![u64::from(player.nerve.stress)],vec![format!("{}/100 stress",player.nerve.stress).into()])
+    }).collect();
+    let held=players.iter().filter_map(|player|{
+        let count=player.nerve.course.holds.iter().map(|count|u64::from(*count)).sum::<u64>();
+        (count>0).then(||(player.id,vec![count],vec![format!("{count} tests held").into()]))
+    }).collect();
+    let edge=players.iter().filter(|player|player.nerve.course.highest==5).map(|player|{
+        let count=u64::try_from(player.nerve.course.marks.len()).expect("nerve marks fit");
+        (player.id,vec![count],vec![format!("{count} lasting marks").into()])
+    }).collect();
+    [
+        Field::ranked("Most stressed",None,"stress still carried",most_stressed),
+        Field::ranked("Held under strain",None,"tests held through strain",held),
+        Field::ranked("Reached the edge",None,"lasting marks at all five nerve levels",edge),
+    ].into_iter().flatten().collect()
+}
+
+/// One completed or final moment and the player ranks held in every field then.
+pub(super) struct FieldMoment {
+    pub(super) label:String,
+    pub(super) fields:Vec<Field>,
+    pub(super) xp_ranks:Vec<usize>,
+    pub(super) field_ranks:Vec<Vec<usize>>,
+}
+
+/// Field rankings at each tab, in the order the histories are read.
+pub(super) fn progression(tabs:&[Tab])->Vec<FieldMoment> {
+    tabs.iter().map(|tab|{
+        let saved=&tab.saved;
+        let standings=super::Standings::new(saved);
+        let fields=all_fields(saved,&standings);
+        let players=saved.world.players.len();
+        let ranks=|field:&Field| {
+            let mut ranks=vec![players+1;players];
+            for (place,placing) in field.placings.iter().enumerate() {ranks[placing.player.index()]=place+1;}
+            ranks
+        };
+        let xp_ranks=fields.iter().find(|field|field.title=="Fighting").map_or_else(||standings.players.iter().map(|standing|standing.rank).collect(),|field|ranks(field));
+        let label=tab.floor.map_or_else(||format!("Day {}",saved.world.time.day()),|floor|format!("Floor {floor}"));
+        FieldMoment {label,field_ranks:fields.iter().map(|field|ranks(field)).collect(),xp_ranks,fields}
+    }).collect()
+}
 
 impl Ctx<'_> {
     /// Every field someone worked in, fighting first.
     pub(super) fn fields(&self)->&[Field] {
-        self.fields.get_or_init(||all_fields(self.saved,&self.standings))
-    }
-    /// How far someone has come in a field's skill, in the scale's words; nothing for a
-    /// field that is the practice of no skill, or for someone who never practised it.
-    fn practised(&self,field:&Field,player:PlayerId)->String {
-        let saved=self.saved;
-        let Some(held)=field.skill.and_then(|skill|saved.world.players[player.index()].proficiency.get(&skill)).filter(|held|held.get()>0) else {return String::new();};
-        let name=a2_analysis::history::player_name(&saved.world,&saved.content,player);
-        format!(" <span class=\"field-skill\">{}</span>",self.reading(self.scale(ScaleName::SkillProficiency).read(i32::from(held.get())),&format!("{name}'s {}",field.title.to_lowercase())))
-    }
-    /// The board as a section of the story, or nothing in a world where nobody did anything.
-    pub(super) fn board(&self,anchor:&str)->String {
-        let fields=self.fields();
-        if fields.is_empty() {return String::new();}
-        let mut out=format!("<section id=\"{anchor}\" class=\"fields\"><p class=\"label\">The world at work</p><h2>Best in each field</h2><div class=\"field-grid\">");
-        // A field where nobody is named has no card: it is said in a line under the cards.
-        let mut unnamed=Vec::new();
-        for field in fields {
-            let title=match field.skill {Some(skill)=>self.mention_as(Term::Skill(skill),&field.title),None=>escape(&field.title)};
-            if !field.placings.iter().any(|placing|placing.best.is_none_or(|best|best>super::craft::LOWEST_GRADE)) {unnamed.push(title);continue;}
-            let worked=field.placings.len();
-            write!(out,"<article class=\"field\"><h3>{title}</h3><p class=\"field-by\">By {}. {worked} {}.</p><ol>",escape(&field.ranked_by),if worked==1 {"person"} else {"people"}).expect("string write");
-            // Where a field grades what is made, someone whose best is the lowest grade is counted and not named.
-            let named:Vec<_>=field.placings.iter().filter(|placing|placing.best.is_none_or(|best|best>super::craft::LOWEST_GRADE)).take(PLACES).collect();
-            // In a later tab each place says how it moved since the floor before fell.
-            let then=self.before.as_ref().map(|before|before.fields.iter().find(|known|known.title==field.title));
-            for (index,placing) in named.iter().enumerate() {
-                let moved=then.map_or(String::new(),|then|moved(then.and_then(|then|then.place(placing.player)).map(|(place,_)|place),field.place(placing.player).expect("a named placing has a place").0));
-                let figures=placing.figures.iter().map(|figure|self.told(&figure.text,&figure.mentions)).collect::<Vec<_>>().join(" · ");
-                write!(out,"<li><span class=\"field-rank\">{}</span><div class=\"field-person\">{}{}{moved}<small>{figures}{}</small></div></li>",index+1,self.mention(Ref::Player(placing.player)),self.practised(field,placing.player),self.craft_link(placing.player,field.skill)).expect("string write");
-            }
-            out.push_str("</ol></article>");
-        }
-        out.push_str(&self.nerve_board());out.push_str("</div>");
-        if !unnamed.is_empty() {write!(out,"<p class=\"note\">Nothing above the lowest grade has been made yet in {}.</p>",unnamed.join(", ")).expect("string write");}
-        out.push_str("</section>");
-        out
+        self.fields.get_or_init(||self.field_progression.get(self.progression_index).map_or_else(||all_fields(self.saved,&self.standings),|moment|moment.fields.clone()))
     }
 }

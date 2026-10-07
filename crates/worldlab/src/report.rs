@@ -1,6 +1,7 @@
 //! A read-only world history with inspectable entities and no external assets.
 use std::collections::{BTreeMap,BTreeSet};
 use std::fmt::Write;
+use std::sync::Arc;
 use a2_analysis::{biography::BiographyIndex,floors::{self,Clear},history,stories::{Recognised,Teller},told::{Entity,Told}};
 use a2_base::{SimTime,ids::{BossId,EventId,LocationId,PlayerId}};
 use a2_content::FloorDef;
@@ -257,10 +258,11 @@ pub fn explained(saved:&SavedRun)->Vec<EventId> {
 /// Rendering consumes the completed run only; it neither advances nor replays it.
 pub fn render(saved:&SavedRun)->String {
     let tabs=tabs(saved);
+    let progression=Arc::new(board::progression(&tabs));
     let pages:Vec<Page>=tabs.iter().enumerate().map(|(index,tab)|{
         let scores=history::significance_scores(&tab.saved.world,&tab.saved.content);
         let (chapters,ending)=chapters(tab,&scores);
-        page(tab,index.checked_sub(1).map(|before|&tabs[before]),tabs.len()>1,&chapters,ending,&scores)
+        page(tab,index.checked_sub(1).map(|before|&tabs[before]),tabs.len()>1,&chapters,ending,&scores,progression.clone(),index)
     }).collect();
     document(saved,&pages)
 }
@@ -403,35 +405,15 @@ fn chapters(tab:&Tab,scores:&[i64])->(Vec<Chapter>,&'static str) {
     (chapters,ending)
 }
 
-/// How many of the players the guide lists before it folds the rest under a count.
-const LISTED:usize=30;
-/// How far down the standings a row still carries the drawing of its life: the page of a
-/// very large world is kept from holding one for everybody.
-const DRAWN:usize=200;
-
-/// The rows of one of the guide's lists, each with the floor it belongs to. What belongs to
-/// the floor a tab tells, or to no floor, is listed; what belongs to a floor already told is
-/// folded under that floor's name, so that the guide of a tenth floor is not nine floors long.
-fn by_floor(tab:&Tab,rows:Vec<(Option<u8>,String)>)->String {
-    let mut out=String::new();let mut earlier:BTreeMap<u8,(usize,String)>=BTreeMap::new();
-    for (floor,row) in rows {
-        match floor.zip(tab.floor).filter(|(floor,told)|floor<told) {
-            Some((floor,_))=>{let held=earlier.entry(floor).or_default();held.0+=1;held.1.push_str(&row);},
-            None=>out.push_str(&row),
-        }
-    }
-    for (floor,(count,rows)) in earlier.into_iter().rev() {
-        write!(out,"<li class=\"sidebar-floor\"><details><summary>Floor {floor} <span class=\"sidebar-count\">{count}</span></summary><ul class=\"sidebar-entities\">{rows}</ul></details></li>").expect("string write");
-    }
-    out
-}
-
 /// One tab's part of the world guide: its chapters, the standings at its moment, and the
 /// creatures, places and bosses of the floors reached by then.
 fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
-    let saved=ctx.saved;let content=&saved.content;
+    let saved=ctx.saved;
+    let (creatures,places,bosses)=(saved.content.monsters.iter().filter(|monster|ctx.reached_monster(monster.id)).count(),saved.content.locations.iter().filter(|place|ctx.reached_location(place.id)).count(),saved.content.bosses.iter().filter(|boss|ctx.reached_boss(boss.id)).count());
     // Three short lists and not one long one: the run at a glance, its story, and its records.
-    let mut out=String::from("<nav class=\"chapter-nav\" aria-label=\"History chapters\"><h3>At a glance</h3><ul>");
+    let mut out=String::new();
+    write!(out,"<div class=\"sidebar-section\">{}<small class=\"sidebar-note\">{} players · {} creatures · {} places · {} bosses</small></div>",ctx.mention_as(Ref::Directory(sheets::Directory::Floor),"Floor guide"),saved.world.players.len(),creatures,places,bosses).expect("string write");
+    out.push_str("<nav class=\"chapter-nav\" aria-label=\"History chapters\"><h3>At a glance</h3><ul>");
     out.push_str(&panels::nav(ctx,tab,panels::Place::Header));
     out.push_str(&panels::nav(ctx,tab,panels::Place::BeforeChapters));
     out.push_str("</ul><h3>Story</h3><ul>");
@@ -441,53 +423,7 @@ fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
     }
     out.push_str("</ul><h3>Records</h3><ul>");
     out.push_str(&panels::nav(ctx,tab,panels::Place::AfterChapters));
-    out.push_str("</ul></nav><details class=\"sidebar-section\" open><summary>Players <span class=\"sidebar-count\">");
-    // Beside each name is the life in small: their level over the run, on scales the whole column shares.
-    let since=tab.since.map(|fall|fall.time);
-    write!(out,"{}</span></summary><p class=\"sidebar-note\">By standing. Each line is their level from day {} to day {}; a red tick is a death.</p>",saved.world.players.len(),since.map_or(0,|since|since.day()),saved.world.time.day()).expect("string write");
-    if saved.world.players.len()>LISTED {out.push_str("<input class=\"sidebar-search\" type=\"search\" placeholder=\"Find a player\" aria-label=\"Find a player by name\">");}
-    // The list names the first few by standing. Everyone after them is folded under a count,
-    // and so, in a later tab, is everyone who died before the stretch it tells began: a
-    // world of ten thousand has a guide as long as a world of forty.
-    let row=|id:&PlayerId|{
-        let player=&saved.world.players[id.index()];let standing=ctx.standings.players[id.index()];
-        format!("<li class=\"leaderboard-row\" data-rank=\"{}\"><span class=\"sidebar-rank\">{}</span><div class=\"sidebar-person\">{}<small>{} {} · {} {}</small></div>{}</li>",standing.rank,standing.rank,ctx.mention(Ref::Player(*id)),grouped(standing.xp),ctx.mention_as(Word::Xp,"XP"),ctx.mention_as(Word::Level,"Level"),player.body.level,if standing.rank<=DRAWN {ctx.life_spark(*id)} else {String::new()})
-    };
-    let gone_before=|id:&PlayerId|since.is_some_and(|since|matches!(saved.world.players[id.index()].life,a2_sim::state::Life::Dead {at,..} if at<=since));
-    let (earlier,present):(Vec<&PlayerId>,Vec<&PlayerId>)=ctx.standings.order.iter().partition(|id|gone_before(id));
-    out.push_str("<ol class=\"sidebar-players\">");
-    for id in present.iter().take(LISTED) {out.push_str(&row(id));}
-    out.push_str("</ol>");
-    let fold=|label:String,rows:&[&PlayerId]|if rows.is_empty() {String::new()} else {format!("<details class=\"sidebar-more\"><summary>{label}</summary><ol class=\"sidebar-players\">{}</ol></details>",rows.iter().map(|id|row(id)).collect::<String>())};
-    // Whoever is named only under a fold is not thereby one of the people the page features.
-    ctx.folded.set(true);
-    out.push_str(&fold(format!("{} more, by standing",grouped(present.len().saturating_sub(LISTED) as u64)),present.get(LISTED..).unwrap_or_default()));
-    out.push_str(&fold(format!("{} who died on earlier floors",grouped(earlier.len() as u64)),&earlier));
-    ctx.folded.set(false);
-
-    let monsters:Vec<_>=content.monsters.iter().filter(|monster|ctx.reached_monster(monster.id)).collect();
-    out.push_str("</details><details class=\"sidebar-section\" open><summary>Bestiary <span class=\"sidebar-count\">");
-    write!(out,"{}</span></summary><ul class=\"sidebar-entities\">",monsters.len()).expect("string write");
-    let rows:Vec<(Option<u8>,String)>=monsters.iter().map(|monster|(content.floors.iter().find(|floor|floor.monsters.contains(&monster.id)).map(|floor|floor.number),format!("<li class=\"bestiary-entry\">{}<small>Level {}</small></li>",ctx.mention(Ref::Monster(monster.id)),monster.level))).collect();
-    out.push_str(&by_floor(tab,rows));
-    let places:Vec<_>=content.locations.iter().filter(|place|ctx.reached_location(place.id)).collect();
-    out.push_str("</ul></details><details class=\"sidebar-section\"><summary>Places <span class=\"sidebar-count\">");
-    write!(out,"{}</span></summary><ul class=\"sidebar-entities\">",places.len()).expect("string write");
-    let rows:Vec<(Option<u8>,String)>=places.iter().map(|place|(floors::of_location(content,place.id).map(|floor|floor.number),format!("<li class=\"place-entry\">{}</li>",ctx.mention(Ref::Location(place.id))))).collect();
-    out.push_str(&by_floor(tab,rows));
-    let bosses:Vec<_>=content.bosses.iter().filter(|boss|ctx.reached_boss(boss.id)).collect();
-    out.push_str("</ul></details><details class=\"sidebar-section\"><summary>Floor bosses <span class=\"sidebar-count\">");
-    write!(out,"{}</span></summary><ul class=\"sidebar-entities\">",bosses.len()).expect("string write");
-    // With more than one floor a boss is listed with its floor and whether it had fallen by this tab's moment.
-    let fallen=floors::clears(&saved.world,content);
-    for boss in bosses {
-        let note=match floors::of_boss(content,boss.id) {
-            Some(floor) if content.floors.len()>1=>format!("<small>Floor {} · {}</small>",floor.number,fallen.iter().find(|clear|clear.boss==boss.id).map_or_else(||"standing".to_owned(),|clear|format!("fell day {}",clear.time.day()))),
-            _=>String::new(),
-        };
-        write!(out,"<li class=\"boss-entry\">{}{note}</li>",ctx.mention(Ref::Boss(boss.id))).expect("string write");
-    }
-    out.push_str("</ul></details>");
+    out.push_str("</ul></nav>");
     out
 }
 
@@ -520,17 +456,17 @@ fn changes(tab:&Tab,before:&Tab)->String {
 }
 
 /// `before` is the tab told before this one, where there is one.
-fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],ending:&str,scores:&[i64])->Page {
+fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],ending:&str,scores:&[i64],progression:Arc<Vec<board::FieldMoment>>,progression_index:usize)->Page {
     let saved=&tab.saved;let world=&saved.world;
     // One moment's snapshot gives every repeated mention the same link and the
     // same sheet; each is rendered once and the sheets live in the library.
-    let ctx=Ctx::new(saved,Standings::new(saved),biographies(saved,scores))
+    let ctx=Ctx::new(saved,Standings::new(saved),biographies(saved,scores)).with_field_progression(progression,progression_index)
         .standing(tab.moment(),tab.floor,shared).telling_since(tab.since.map(|fall|fall.time))
         .after(before.zip(tab.since).map(|(before,fall)|{
             let then=&before.saved;
             let mut famous:Vec<_>=then.world.players.iter().map(|person|(then.world.fame(person.id),person.id)).filter(|(fame,_)|*fame>0).collect();
             famous.sort_by_key(|(fame,id)|(std::cmp::Reverse(*fame),*id));
-            sheets::Before {floor:fall.floor,fields:board::all_fields(then,&Standings::new(then)),economy:a2_analysis::economy::economy(&then.world,&then.content),famous:famous.into_iter().map(|(_,id)|id).collect()}
+            sheets::Before {floor:fall.floor,economy:a2_analysis::economy::economy(&then.world,&then.content),famous:famous.into_iter().map(|(_,id)|id).collect()}
         }));
     let guide=guide(&ctx,tab,chapters);
     let survivors=world.players.iter().filter(|player|player.is_alive()).count();
@@ -570,7 +506,8 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],ending:&str
 #[cfg(test)]
 fn html(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64])->String {
     let tab=tabs(saved).pop().expect("a run has at least one tab");
-    document(saved,&[page(&tab,None,false,chapters,ending,scores)])
+    let progression=Arc::new(board::progression(std::slice::from_ref(&tab)));
+    document(saved,&[page(&tab,None,false,chapters,ending,scores,progression,0)])
 }
 
 /// The page: one guide and one reading column, each holding a panel for every tab, then

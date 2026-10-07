@@ -184,21 +184,22 @@ fn a_month_in_one_town_and_a_level_that_stopped_are_said_in_figures() {
 }
 
 #[test]
-fn the_guide_draws_every_life_on_shared_scales_and_a_death_ends_its_line_in_a_tick() {
+fn the_one_snapshot_player_directory_shows_a_life_graph_for_each_person() {
     let mut saved=fixture();
     let died=event(&mut saved,"death",vec![PlayerId(1)],2*1440);
     saved.world.players[1].life=Life::Dead {at:SimTime(2*1440),event:died};
-    let html=render(&saved);let world=&saved.world;
-    let guide=html.split("<ol class=\"sidebar-players\">").nth(1).unwrap().split("</ol>").next().unwrap();
-    assert!(html.contains("<p class=\"sidebar-note\">By standing. Each line is their level from day 0 to day"));
+    let html=render(&saved);let world=&saved.world;let tab=tabs(&saved).last().unwrap().key.clone();
+    let directory=entry_in(&html,&tab,"directory-floor");
+    assert!(directory.contains("data-moments=")&&directory.contains("class=\"life-spark\""));
+    assert_eq!(directory.matches("<svg class=\"life-spark\"").count(),world.players.len(),"one life graph for each person");
+    assert!(!directory.contains("Level over days")&&!directory.contains("Rank progression")&&!directory.contains("class=\"rank-spark\""));
     let dead=world.players.iter().filter(|player|!player.is_alive()).count();
     assert!(dead>0);
-    assert_eq!(guide.matches("<svg class=\"life-spark\" viewBox=\"0 0 100 26\"").count(),world.players.len(),"a drawing for each person, every one the same box");
-    assert_eq!((guide.matches("class=\"tl-died\"").count(),guide.matches("class=\"life-now\"").count()),(dead,world.players.len()-dead),"a tick for each of the dead and a dot for each of the living");
+    assert_eq!((directory.matches("class=\"tl-died\"").count(),directory.matches("class=\"life-now\"").count()),(dead,world.players.len()-dead));
     // The dead are marked as such wherever they are named.
     let key=Ref::Player(world.players[1].id).key();
-    assert!(guide.contains(&format!("data-ref=\"{key}\" data-kind=\"player\""))&&guide.split(&format!("data-ref=\"{key}\"")).nth(1).unwrap().split('>').next().unwrap().contains("data-gone=\"true\""));
-    assert_eq!(guide.matches("data-gone=\"true\"").count(),dead);
+    assert!(directory.contains(&format!("data-ref=\"{key}\" data-kind=\"player\""))&&directory.split(&format!("data-ref=\"{key}\"")).nth(1).unwrap().split('>').next().unwrap().contains("data-gone=\"true\""));
+    assert_eq!(directory.matches("data-gone=\"true\"").count(),dead);
 }
 
 #[test]

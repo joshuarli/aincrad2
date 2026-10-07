@@ -604,13 +604,13 @@ fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
     assert_eq!(standings.players[5].strength,0);
     let html=render(&saved);
     assert!(!html.contains("<h2>The ten strongest</h2>")&&!html.contains("id=\"standings\""));
-    assert!(html.contains("class=\"leaderboard-row\" data-rank=\"1\"")&&html.contains("data-ref=\"p2\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\""));
+    assert!(html.contains("class=\"leaderboard-row directory-player\"")&&html.contains("data-ref=\"p2\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\""));
     let sheet=sheet_in(&html,"p2");
     // The labels are terms now; what they say is unchanged.
     let sheet=unlinked(sheet);
     assert!(sheet.contains("<dt>Server rank</dt><dd>#1</dd>")&&sheet.contains("<dt>Total XP</dt><dd>101</dd>"));
     // A fallen player keeps their place; the row says so by its mark and the tick that ends its line, not in a word.
-    assert!(unlinked(&html).contains("Level 2</small>")&&html.contains("data-gone=\"true\"")&&html.contains("when they died on day"));
+    assert!(unlinked(&html).contains("Level 2</small>")&&html.contains("data-gone=\"true\""));
 }
 #[test]
 fn sidebar_leaderboard_lists_every_player_and_every_mention_shares_the_rank() {
@@ -619,10 +619,10 @@ fn sidebar_leaderboard_lists_every_player_and_every_mention_shares_the_rank() {
     for (index,player) in saved.world.players.iter_mut().enumerate() {player.body.xp=u32::try_from(index).unwrap();}
     event(&mut saved,"death",vec![PlayerId(11)],100);
     let html=render(&saved);
-    let sidebar=html.split("<aside class=\"world-sidebar\">").nth(1).unwrap().split("</aside>").next().unwrap();
-    assert_eq!(sidebar.matches("class=\"leaderboard-row\"").count(),12);
-    assert!(sidebar.contains("data-ref=\"p11\"")&&sidebar.contains("data-medal=\"gold\""));
-    assert!(sidebar.contains("data-ref=\"p1\""),"players below tenth place remain listed");
+    let tab=tabs(&saved).last().unwrap().key.clone();let directory=entry_in(&html,&tab,"directory-floor");
+    assert_eq!(directory.matches("class=\"leaderboard-row directory-player\"").count(),12);
+    assert!(directory.contains("data-ref=\"p11\"")&&directory.contains("data-medal=\"gold\""));
+    assert!(directory.contains("data-ref=\"p1\""),"players below tenth place remain listed");
     assert!(!html.contains("<ol class=\"board\">"));
     assert!(html.matches("data-ref=\"p11\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\"").count()>=2);
 }
@@ -1134,8 +1134,8 @@ fn terms_are_explained_in_chapters_sidebar_lives_and_entity_sheets_alike() {
     let html=render(&saved);
     let story=html.split("<template").next().unwrap();
     let term=|word:Word|{let key=Ref::Term(Term::Word(word)).key();format!("<a data-term=\"{key}\">")};
-    let leaderboard=story.split("<ol class=\"sidebar-players\">").nth(1).unwrap().split("</ol>").next().unwrap();
-    assert!(leaderboard.contains(&format!("{}Level</a> 1",term(Word::Level)))&&leaderboard.contains(&format!("{}XP</a>",term(Word::Xp))),"sidebar rankings name their terms: {leaderboard}");
+    let tab=tabs(&saved).last().unwrap().key.clone();let leaderboard=entry_in(&html,&tab,"directory-floor");
+    assert!(leaderboard.contains(&format!("{}Level</a>",term(Word::Level)))&&leaderboard.contains(&format!("{}XP</a>",term(Word::Xp))),"player rankings name their terms: {leaderboard}");
     let chapters=story.split("<section id=\"chapter-0\">").nth(1).unwrap();
     assert!(chapters.contains(&format!("{}floor boss</a>",term(Word::FloorBoss)))&&chapters.contains(&format!("{}level</a>",term(Word::Level))),"chapters name their terms");
     // A life: what the player is, what they hold and what they carry are all terms or links.
@@ -1251,18 +1251,23 @@ fn a_player_sheet_lists_only_what_is_worn_and_a_fighter_does_not_list_what_was_c
     assert!(worn.contains("<span class=\"slot\">Made part</span>")&&worn.contains(&format!("data-ref=\"g{}\"",item.0)),"{worn}");
 }
 #[test]
-fn the_world_sidebar_links_history_players_places_and_the_bestiary() {
+fn the_world_sidebar_links_to_one_four_column_floor_guide() {
     let mut saved=fixture();event(&mut saved,"death",vec![PlayerId(0)],100);
     for (index,player) in saved.world.players.iter_mut().enumerate() {player.body.xp=u32::try_from(index*11).unwrap();}
     let html=render(&saved);
     let sidebar=html.split("<aside class=\"world-sidebar\">").nth(1).unwrap().split("</aside>").next().unwrap();
     assert!(sidebar.contains("World guide")&&sidebar.contains("href=\"#chapter-0\""),"the chapters are reachable from the guide: {sidebar}");
     assert!(!html.contains("class=\"toc\"")&&!html.contains("id=\"standings\"")&&!html.contains("The ten strongest"));
-    let players:Vec<_>=sidebar.split("data-ref=\"p").skip(1).map(|rest|rest.split('"').next().unwrap().parse::<u32>().unwrap()).collect();
+    assert!(sidebar.contains("data-ref=\"directory-floor\"")&&!sidebar.contains("data-ref=\"directory-places\"")&&!sidebar.contains("data-ref=\"directory-bosses\""));
+    let tab=tabs(&saved).last().unwrap().key.clone();
+    let directory=entry_in(&html,&tab,"directory-floor");
+    let players:Vec<_>=directory.split("data-player-id=\"").skip(1).map(|rest|rest.split('"').next().unwrap().parse::<u32>().unwrap()).collect();
     let expected:Vec<_>=Standings::new(&saved).order.iter().map(|id|id.0).collect();
-    assert_eq!(players,expected,"the complete leaderboard follows rank order");
-    assert_eq!(sidebar.matches("class=\"bestiary-entry\"").count(),saved.content.monsters.len(),"every compiled creature appears in the bestiary");
-    assert_eq!(sidebar.matches("class=\"place-entry\"").count(),saved.content.locations.len(),"every place appears in the world index");
+    assert_eq!(players,expected,"the complete directory begins in XP rank order");
+    assert!(directory.contains("<h3>Players")&&directory.contains("<h3>Bestiary")&&directory.contains("<h3>Places")&&directory.contains("<h3>Floor bosses"),"all four columns appear in one floor guide");
+    assert_eq!(directory.matches("data-kind=\"monster\"").count(),saved.content.monsters.len(),"every compiled creature appears in the bestiary column");
+    assert_eq!(directory.matches("data-kind=\"location\"").count(),saved.content.locations.len(),"every place appears in the places column");
+    assert_eq!(directory.matches("data-kind=\"boss\"").count(),saved.content.bosses.len(),"every boss appears in the floor bosses column");
     for monster in &saved.content.monsters {assert!(html.contains(&format!("data-sheet=\"m{}\"",monster.id.0)),"{} has an entry",monster.name);}
     assert!(html.contains("<title>A world history · seed 1</title>"),"the seed rides in the title");
     for gone in ["A single world","A recorded history","words ·","it needs no network","colophon","In this history"] {assert!(!html.contains(gone),"{gone} tells the reader nothing");}
@@ -1673,8 +1678,8 @@ fn entry_in<'a>(html:&'a str,tab:&str,key:&str)->&'a str {
     assert_eq!(serving.len(),1,"{tab} has one entry for {key}");serving[0]
 }
 /// The players of a guide panel's leaderboard, first to last.
-fn leaderboard(guide:&str)->Vec<u32> {
-    guide.split("class=\"leaderboard-row\"").skip(1).map(|row|row.split("data-ref=\"p").nth(1).unwrap().split('"').next().unwrap().parse().unwrap()).collect()
+fn leaderboard(html:&str,tab:&str)->Vec<u32> {
+    entry_in(html,tab,"directory-floor").split("data-player-id=\"").skip(1).map(|row|row.split('"').next().unwrap().parse().unwrap()).collect()
 }
 
 #[test]
@@ -1689,9 +1694,9 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     assert!(html.contains("</noscript><div id=\"page\"><aside class=\"world-sidebar\">")&&html.matches("<aside").count()==1&&html.matches("<div class=\"reading\">").count()==1,"one guide and one reading column hold every tab");
     let (lower_guide,lower_story)=tab_panels(&html,"floor-1");let (upper_guide,upper_story)=tab_panels(&html,"floor-2");
     // The standings are each moment's own.
-    assert_eq!(leaderboard(lower_guide),[5,4,3,2,1,0],"when the first floor fell the sixth player led");
-    assert_eq!(leaderboard(upper_guide),[0,5,4,3,2,1],"by the second the first player had passed them all");
-    assert!(lower_guide.contains("data-ref=\"p0\" data-kind=\"player\" data-tier=\"0\"")&&upper_guide.contains("data-ref=\"p0\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\""));
+    assert_eq!(leaderboard(&html,"floor-1"),[5,4,3,2,1,0],"when the first floor fell the sixth player led");
+    assert_eq!(leaderboard(&html,"floor-2"),[0,5,4,3,2,1],"by the second the first player had passed them all");
+    assert!(entry_in(&html,"floor-1","directory-floor").contains("data-ref=\"p0\" data-kind=\"player\" data-tier=\"0\"")&&entry_in(&html,"floor-2","directory-floor").contains("data-ref=\"p0\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\""));
     // So is each person's sheet: the one who died on the second floor is alive in the first tab's.
     let (then,later)=(entry_in(&html,"floor-1","p3"),entry_in(&html,"floor-2","p3"));
     assert!(unlinked(then).contains("<p class=\"lede\">Alive · level 1")&&!then.contains("Died day"),"{then}");
@@ -1721,10 +1726,11 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
         }
     }
     // The floors reached by then: the first tab knows nothing of the floor above.
+    let (lower_guide,upper_guide)=(entry_in(&html,"floor-1","directory-floor"),entry_in(&html,"floor-2","directory-floor"));
     assert!(!lower_guide.contains("Taurus Throne")&&!lower_guide.contains("Asterius")&&upper_guide.contains("Taurus Throne")&&upper_guide.contains("Asterius the Taurus King"));
-    assert_eq!((lower_guide.matches("class=\"place-entry\"").count(),upper_guide.matches("class=\"place-entry\"").count()),(saved.content.locations.len()-1,saved.content.locations.len()));
-    assert!(lower_guide.contains("<small>Floor 1 · fell day 5</small>")&&!lower_guide.contains("Floor 2 ·"));
-    assert!(upper_guide.contains("<small>Floor 1 · fell day 5</small>")&&upper_guide.contains("<small>Floor 2 · fell day 9</small>"));
+    assert_eq!((lower_guide.matches("data-kind=\"location\"").count(),upper_guide.matches("data-kind=\"location\"").count()),(saved.content.locations.len()-1,saved.content.locations.len()));
+    assert!(lower_guide.contains("Floor 1 · fell day 5")&&!lower_guide.contains("Floor 2 ·"));
+    assert!(upper_guide.contains("Floor 1 · fell day 5")&&upper_guide.contains("Floor 2 · fell day 9"));
     assert_eq!(stored("b1"),[Some(vec!["floor-2"])],"the upper lord has an entry only where his floor has been reached");
     assert!(html.contains("data-eyebrow=\"Floor 2 boss\"")&&html.contains("data-eyebrow=\"Floor 1 boss\""));
     // Each tab's chapters tell its own floor, between the fall below and its own.
@@ -1793,8 +1799,9 @@ fn a_run_that_stopped_on_a_floor_it_had_not_completed_ends_on_that_floors_tab() 
     assert!(story.contains("<dd>Stalled</dd>")&&tab_panels(&html,"floor-1").1.contains("<dd>Cleared</dd>"));
     assert!(told.contains("A history of 6 players through day 9, with floor 2 still standing.")&&told.contains("Floor 2 remained uncleared when this run stopped at its 10-day limit."),"{told}");
     assert!(told.contains("No attempt on the boss of floor 2 appears in the chronicle."),"{told}");
-    assert!(guide.contains("<small>Floor 1 · fell day 5</small>")&&guide.contains("<small>Floor 2 · standing</small>"));
-    assert_eq!(leaderboard(guide),[0,5,4,3,2,1]);
+    let bosses=entry_in(&html,"floor-2","directory-floor");
+    assert!(bosses.contains("Floor 1 · fell day 5")&&bosses.contains("Floor 2 · standing"));
+    assert_eq!(leaderboard(&html,"floor-2"),[0,5,4,3,2,1]);
     // A run that never completed a floor has the one tab, of the floor it began on.
     let mut never=fixture();never.world.time=SimTime(3*1440);
     let html=render(&never);
@@ -1884,12 +1891,13 @@ fn nerve_sheet_shows_the_greyscale_bar_and_permanent_grade_provenance() {
 #[test]
 fn a_world_too_large_for_full_sheets_gives_them_to_the_people_the_page_names() {
     let saved=fixture();let mut ctx=context(&saved);ctx.all_full=false;
-    // Named by the page itself: the full sheet. Named only under a fold of the guide: the brief one.
+    // A person named by the report gets a full sheet.
     let named=sheet(&ctx,Ref::Player(PlayerId(0)));
-    ctx.folded.set(true);let folded=sheet(&ctx,Ref::Player(PlayerId(3)));ctx.folded.set(false);
+    let other=PlayerId(3);ctx.mention(Ref::Player(other));ctx.featured.borrow_mut()[other.index()]=false;
+    let library=ctx.library();let folded=library.split(&format!("data-sheet=\"p{}\"",other.0)).nth(1).unwrap().split("</template>").next().unwrap();
     assert!(named.contains("<div class=\"sheet-aside\">")&&!named.contains("A brief sheet."),"{named}");
     assert!(folded.contains("A brief sheet.")&&!folded.contains("<div class=\"sheet-aside\">")&&folded.contains("<h3>Lifeline</h3>")&&folded.contains("<p class=\"lede\">"),"{folded}");
     // In a world of ordinary size everyone has the full sheet, named or not.
-    let ctx=context(&saved);ctx.folded.set(true);
+    let ctx=context(&saved);
     assert!(sheet(&ctx,Ref::Player(PlayerId(3))).contains("<div class=\"sheet-aside\">"));
 }

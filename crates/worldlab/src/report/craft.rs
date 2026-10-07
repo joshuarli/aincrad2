@@ -1,5 +1,5 @@
 //! One person's record in one craft: what they made of it that the run still holds, by
-//! kind and grade, with every named piece a link. The board of fields and a person's
+//! kind and grade, with every named piece a link. The player directory's field rankings and a person's
 //! own sheet both open it, so the figures beside a name can be looked into.
 use std::collections::BTreeMap;
 use std::fmt::Write;
