@@ -267,11 +267,11 @@ pub struct Habit {
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum Family { Temperament, Gift, Flaw, Fear, Aptitude, Knack, Appetite, Keeping, Lifestyle }
+pub enum Family { Temperament, Gift, Flaw, Fear, Aptitude, Knack, Appetite, Keeping, Lifestyle, Innate }
 
 impl Family {
     pub fn name(self) -> &'static str {
-        match self { Family::Temperament => "temperament", Family::Gift => "gift", Family::Flaw => "flaw", Family::Fear => "fear", Family::Aptitude => "aptitude", Family::Knack => "knack", Family::Appetite => "appetite", Family::Keeping => "keeping", Family::Lifestyle => "lifestyle" }
+        match self { Family::Temperament => "temperament", Family::Gift => "gift", Family::Flaw => "flaw", Family::Fear => "fear", Family::Aptitude => "aptitude", Family::Knack => "knack", Family::Appetite => "appetite", Family::Keeping => "keeping", Family::Lifestyle => "lifestyle", Family::Innate=>"innate" }
     }
 }
 
