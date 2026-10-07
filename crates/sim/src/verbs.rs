@@ -50,7 +50,17 @@ impl World {
         let mut report=TurnReport {act_failures:Vec::new(),action_failure:None};
         for (index,act) in turn.acts.into_iter().enumerate() {if let Err(failure)=self.apply_act(id,act) {self.players[id.index()].failures.push(failure.clone());report.act_failures.push((u8::try_from(index).expect("bounded acts"),failure));}}
         if self.parties.iter().any(|party|party.pending_members.contains(&id))||self.group_leader(id).is_some_and(|leader|leader!=id) {
-            let failure=match turn.action {Action::Wait {minutes} if minutes>0=>None,Action::Wait {..}=>Some(Failure::InvalidParams),_=>Some(Failure::NotAllowedHere)};
+            let failure=match turn.action {Action::Wait {minutes} if minutes>0=>{
+                // A follower's wait acknowledges the company rather than starting
+                // its own episode. An idle company must still let them review it.
+                if self.players[id.index()].activity.is_none() {
+                    let cap=self.content.tuning.max_episode_minutes;assert!(cap>0,"idle group review interval must be positive");
+                    let duration=u32::from(minutes.min(cap));
+                    self.players[id.index()].wake_gen=self.players[id.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
+                    let generation=self.players[id.index()].wake_gen;self.schedule(self.time.plus_minutes(duration),EventKind::Wake {player:id,generation});
+                }
+                None
+            },Action::Wait {..}=>Some(Failure::InvalidParams),_=>Some(Failure::NotAllowedHere)};
             if let Some(failure)=failure {self.players[id.index()].failures.push(failure.clone());report.action_failure=Some(failure);}
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             return report;

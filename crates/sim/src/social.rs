@@ -829,7 +829,8 @@ impl World {
         }
         self.finish_wait(member);self.attach_party_member(id,member);
         self.players[member.index()].wake_gen=self.players[member.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
-        let generation=self.players[member.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:member,generation});Ok(())
+        let generation=self.players[member.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:member,generation});
+        if self.players[party_leader.index()].activity.is_none(){self.reschedule_group_episode(party_leader);}Ok(())
     }
 
     fn attach_party_member(&mut self,id:PartyId,member:PlayerId) {
@@ -881,19 +882,28 @@ impl World {
         self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
         let party=&mut self.parties[id.index()];party.members.retain(|p|*p!=player);
         if party.members.len()<2 {party.active=false;for member in party.members.clone(){self.players[member.index()].party=None;}}else if party.leader==player {party.leader=party.members[0];}
-        if old_leader==player && let Some(next)=self.parties[id.index()].members.first().copied(){self.reschedule_group_episode(next);}
+        if (old_leader==player||!self.parties[id.index()].active) && let Some(next)=self.parties[id.index()].members.first().copied(){self.reschedule_group_episode(next);}
         if !self.parties[id.index()].active {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             for pending in std::mem::take(&mut self.parties[id.index()].pending_members){self.finish_wait(pending);self.players[pending.index()].wake_gen+=1;let generation=self.players[pending.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:pending,generation});}}
+        self.reschedule_group_episode(player);
         self.record(Receipt::PartyLeft {leaver:player},self.players[player.index()].body.location);
         let commitments=self.players[player.index()].standing.commitments.clone();
         for cid in commitments {let c=self.standing.commitments[cid.index()].clone();if c.phase==CPhase::Open&&matches!(c.proposal,Proposal::Escort {..})&&self.time>=c.window.start {for (i,o) in c.obligations.iter().enumerate(){if o.who==player&&o.status==OStatus::Pending{self.terminal_obligation(cid,i,OStatus::Broken(BreakReason::LeftEarly));}}}}
     }
 
-    pub(crate) fn reschedule_group_episode(&mut self,leader:PlayerId) {
-        let Some(activity)=self.players[leader.index()].activity.as_ref() else {return;};
-        if matches!(activity.action,Action::HangOut {..}){return;}let ends=activity.ends.max(self.time);
-        self.players[leader.index()].wake_gen=self.players[leader.index()].wake_gen.checked_add(1).expect("wake generations exhausted");let generation=self.players[leader.index()].wake_gen;self.schedule(ends,EventKind::Wake {player:leader,generation});
+    // A group change can cancel an episode outside the actor's own turn. With no
+    // episode to finish, retain a bounded later review instead of orphaning them.
+    pub(crate) fn reschedule_group_episode(&mut self,player:PlayerId) {
+        if !self.players[player.index()].is_alive(){return;}
+        let ends=if let Some(activity)=self.players[player.index()].activity.as_ref() {
+            if matches!(activity.action,Action::HangOut {..}){return;}activity.ends.max(self.time)
+        }else{
+            let generation=self.players[player.index()].wake_gen;
+            if self.decision_queue.contains(&player)||self.queue.iter().any(|((at,_),event)|*at>=self.time&&matches!(event,EventKind::Wake {player:who,generation:held} if *who==player&&*held==generation)){return;}
+            let interval=self.content.tuning.max_episode_minutes;assert!(interval>0,"idle group review interval must be positive");self.time.plus_minutes(u32::from(interval))
+        };
+        self.players[player.index()].wake_gen=self.players[player.index()].wake_gen.checked_add(1).expect("wake generations exhausted");let generation=self.players[player.index()].wake_gen;self.schedule(ends,EventKind::Wake {player,generation});
     }
 
     fn respected_leader(&self,members:&[PlayerId])->PlayerId {
@@ -910,6 +920,7 @@ impl World {
         if members.len()<usize::from(self.content.bosses[self.raids[raid.index()].boss.index()].raid_min_size){self.dissolve_raid(raid);for member in members {self.reschedule_group_episode(member);}}
         else if was_leader {let leader=self.respected_leader(&members);self.raids[raid.index()].leader=leader;self.reschedule_group_episode(leader);}
         if let Some(party)=self.players[player.index()].party {self.refresh_suspended_party(party);}
+        self.reschedule_group_episode(player);
     }
 
     pub(crate) fn dissolve_raid(&mut self,raid:RaidId) {
@@ -1087,6 +1098,14 @@ mod tests {
         c.commitment_kinds.push(CommitmentKindDef {name:"raid-sign-up".into(),grace_minutes:30});
         c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:10,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:2});
         let mut world=World::new(&c,&a2_battle::BattlePack::default(),1);world.queue.clear();world
+    }
+
+    fn native_fixture()->World {
+        let mut content=fixture().content.as_ref().clone();
+        for name in ["policy-potion-by-boldness","policy-retreat-by-boldness","policy-talk-by-sociability","policy-share-by-greed"] {
+            content.curves.push(CurveDef {id:CurveId(content.curves.len() as u16),name:name.into(),curve:Curve::new(&[(0,0),(1000,0)]).unwrap()});
+        }
+        content.resolve_runtime().unwrap();let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.queue.clear();world
     }
 
     #[test]
@@ -1743,6 +1762,73 @@ mod tests {
     #[test]
     fn departure_of_party_leader_transfers_episode_wake_to_remaining_member() {
         let mut w=fixture();w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.queue.clear();w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}});w.time=SimTime(10);w.leave_party(PlayerId(0));assert_eq!(w.players[1].party,None);assert!(w.queue.iter().any(|((at,_),event)|*at==SimTime(60)&&matches!(event,EventKind::Wake {player,generation} if *player==PlayerId(1)&&*generation==w.players[1].wake_gen)));w.time=SimTime(60);w.complete_episode(PlayerId(1));assert!(w.players[1].activity.is_none());assert_eq!(w.players[1].cognition.waking_minutes,60);
+    }
+    #[test]
+    fn idle_follower_wait_after_join_keeps_a_future_review_without_an_episode() {
+        let mut world=native_fixture();world.propose(PlayerId(0),PlayerId(1),Proposal::PartyInvite,None).unwrap();
+        let message=world.players[1].standing.inbox[0];
+        let report=world.apply(PlayerId(1),a2_protocol::Turn {acts:vec![a2_protocol::Act::Reply {message,accept:true}],action:Action::Wait {minutes:60}});
+        assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());
+        assert_eq!(world.players[1].party,world.players[0].party);assert!(world.players[1].activity.is_none());assert!(world.players[0].activity.is_none());
+        assert!(world.queue.iter().any(|((at,_),event)|*at==SimTime(60)&&matches!(event,EventKind::Wake {player,generation} if *player==PlayerId(1)&&*generation==world.players[1].wake_gen)),"an idle follower needs a later review even though its wait is only an acknowledgement");
+        let decisions=world.players[1].cognition.decisions;world.run_until(SimTime(60));
+        assert!(world.players[1].cognition.decisions>decisions,"the retained wake must deliver an independent follower decision");
+        if let Some(leader)=world.group_leader(PlayerId(1)).filter(|leader|*leader!=PlayerId(1))&&let Some(activity)=world.players[1].activity.as_ref() {
+            assert_eq!(world.players[leader.index()].activity.as_ref().map(|shared|shared.id),Some(activity.id),"a follower's activity must still belong to its leader");
+        }
+    }
+    #[test]
+    fn idle_follower_review_replaces_generation_and_rejects_zero_wait() {
+        let mut world=fixture();world.join_party(PlayerId(0),PlayerId(1)).unwrap();world.queue.clear();
+        let prior=world.players[1].wake_gen;
+        assert!(world.apply(PlayerId(1),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:600}}).action_failure.is_none());
+        let generation=world.players[1].wake_gen;assert!(generation>prior);
+        assert!(world.queue.iter().any(|((at,_),event)|*at==SimTime(240)&&matches!(event,EventKind::Wake {player,generation:held} if *player==PlayerId(1)&&*held==generation)));
+        assert_eq!(world.apply(PlayerId(1),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:0}}).action_failure,Some(Failure::InvalidParams));
+        assert_eq!(world.players[1].wake_gen,generation);assert!(world.players[1].activity.is_none());
+        assert!(world.apply(PlayerId(1),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:30}}).action_failure.is_none());
+        assert!(world.players[1].wake_gen>generation);
+        assert_eq!(world.queue.values().filter(|event|matches!(event,EventKind::Wake {player,generation} if *player==PlayerId(1)&&*generation==world.players[1].wake_gen)).count(),1);
+    }
+    #[test]
+    fn joining_an_idle_leader_keeps_its_imminent_decision() {
+        let mut world=native_fixture();let generation=world.players[0].wake_gen;
+        world.schedule(SimTime(20),EventKind::Wake {player:PlayerId(0),generation});
+        world.join_party(PlayerId(0),PlayerId(1)).unwrap();
+        assert_eq!(world.players[0].wake_gen,generation);
+        assert!(world.queue.iter().any(|((at,_),event)|*at==SimTime(20)&&matches!(event,EventKind::Wake {player,generation:held} if *player==PlayerId(0)&&*held==generation)));
+        let decisions=world.players[0].cognition.decisions;world.run_until(SimTime(20));assert!(world.players[0].cognition.decisions>decisions);
+    }
+    #[test]
+    fn raid_departure_outside_a_turn_retains_a_future_leaver_review() {
+        let mut world=fixture();let raid=RaidId(0);
+        world.raids.push(Raid {id:raid,leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,boss:BossId(0),prepared:Vec::new(),loot_cursor:0});
+        for player in [PlayerId(0),PlayerId(1)] {world.players[player.index()].raid=Some(raid);}
+        assert!(world.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());
+        let peer_episode=world.players[0].activity.clone();world.time=SimTime(10);world.leave_raid(PlayerId(1),raid);
+        assert_eq!(world.players[0].activity,peer_episode);assert!(world.players[1].activity.is_none());assert!(world.players[1].party.is_none());
+        assert!(world.queue.iter().any(|((at,_),event)|*at>world.time&&*at<=SimTime(250)&&matches!(event,EventKind::Wake {player,generation} if *player==PlayerId(1)&&*generation==world.players[1].wake_gen)),"a raid leaver without a suspended party needs its own later review");
+    }
+    #[test]
+    fn interrupting_shared_wait_then_losing_the_leader_releases_idle_actors() {
+        let mut world=fixture();world.join_party(PlayerId(1),PlayerId(0)).unwrap();world.queue.clear();
+        assert!(world.apply(PlayerId(1),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());
+        world.time=SimTime(10);world.propose(PlayerId(2),PlayerId(0),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();
+        assert!(world.players[0].activity.is_none());assert!(world.players[1].activity.is_none());
+        world.decision_queue.clear();world.leave_party(PlayerId(1));
+        for player in [PlayerId(0),PlayerId(1)] {
+            assert!(world.players[player.index()].activity.is_none());assert!(world.players[player.index()].party.is_none());
+            assert!(world.queue.iter().any(|((at,_),event)|*at>world.time&&*at<=SimTime(250)&&matches!(event,EventKind::Wake {player:who,generation} if *who==player&&*generation==world.players[player.index()].wake_gen)),"departure must not orphan an idle actor {player:?}");
+        }
+    }
+    #[test]
+    fn departure_during_a_shared_episode_keeps_the_leaver_and_peer_live() {
+        let mut world=fixture();world.join_party(PlayerId(0),PlayerId(1)).unwrap();world.queue.clear();
+        assert!(world.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());
+        let leader_episode=world.players[0].activity.clone();world.time=SimTime(10);world.leave_party(PlayerId(1));
+        assert_eq!(world.players[0].activity,leader_episode);assert!(world.players[1].activity.is_none());
+        assert!(world.queue.iter().any(|((at,_),event)|*at==SimTime(60)&&matches!(event,EventKind::Wake {player,generation} if *player==PlayerId(0)&&*generation==world.players[0].wake_gen)));
+        assert!(world.queue.iter().any(|((at,_),event)|*at>world.time&&*at<=SimTime(250)&&matches!(event,EventKind::Wake {player,generation} if *player==PlayerId(1)&&*generation==world.players[1].wake_gen)),"a callback can cancel the leaving actor's activity outside its own turn");
     }
     #[test]
     fn tuning_trace_accounts_interrupted_wait_once_at_actual_elapsed_time() {

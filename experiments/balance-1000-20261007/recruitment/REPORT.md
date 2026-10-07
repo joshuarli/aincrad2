@@ -150,3 +150,14 @@ No builds, dependency additions, formatter, tests, make-ci, push or commits were
 performed by this study. All overlays are retained unchanged from their measured
 invocations. The original 30-day diagnostics predate the revised B1 instruction;
 no additional day-30 campaign was launched afterward.
+
+## Subsequent decision-gap mechanical audit
+
+The B0 soundness reader exposed five day-long gaps by day 7. Saved scheduler
+queues confirmed those five actors and two shorter-gap front actors were alive,
+inactive and had no future Wake or queued decision. Idle follower acknowledgements
+and party/raid callback departures now retain bounded reviews using the existing
+authored episode maximum, without conflicting activities or delaying an earlier
+valid wake. The focused social suite passed 80 tests; no content number changed.
+Evidence and contract details are in `experiments/b1-20261007/decision-gaps/REPORT.md`.
+The parent owns the newly frozen native controls and balance judgment.
