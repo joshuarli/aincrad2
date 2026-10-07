@@ -284,6 +284,7 @@ mod tests {
         Arc::make_mut(&mut world.content).moments[0].weather=Some(a2_base::Weather::Rain);
         Arc::make_mut(&mut world.content).moments[1].hours=(1,2);
         Arc::make_mut(&mut world.content).moments[2].days=(70,90);
+        for moment in Arc::make_mut(&mut world.content).moments.iter_mut().skip(3) {moment.days=(70,90);}
         world.complete_whimsy(&[me],&Action::Travel {to:place},EpisodeId(0));assert_eq!(count(&world,ChronicleName::MomentFound),0);
         Arc::make_mut(&mut world.content).moments[0].weather=None;
         world.complete_whimsy(&[me],&Action::Travel {to:place},EpisodeId(1));assert_eq!(count(&world,ChronicleName::MomentFound),1);
@@ -307,7 +308,7 @@ mod tests {
     #[test]
     fn inspirations_replace_one_another_and_native_and_owned_stats_agree() {
         let mut world=world();let me=PlayerId(0);
-        for index in 0..3 {
+        for index in 0..world.content.moments.len() {
             discover(&mut world,me,index);
             let condition=world.content.moments[index].condition;
             assert_eq!(world.players[0].conditions.iter().filter(|held|world.content.moments.iter().any(|def|held.kind==def.condition)).count(),1);
@@ -315,6 +316,7 @@ mod tests {
             let view=world.observe_view_minding(me,world.players[me.index()].mind.status());let owned=world.observe(me);let external=a2_model::view::AgentView::from_observation(&owned);
             for stat in [Stat::XpGain,Stat::RestRate,Stat::StressFade,Stat::WarmthGain,Stat::Persuasion,Stat::Notice] {assert_eq!(view.stat(&world.content,stat,1000),world.stat(me,stat,1000));assert_eq!(external.stat(&world.content,stat,1000),world.stat(me,stat,1000));}
         }
+        let delight=world.content.moments.iter().find(|def|def.flavour==Inspiration::Delight).unwrap().condition;world.apply_condition(me,delight,4);
         assert!(world.stat(me,Stat::Persuasion,0)>0);
     }
     #[test]

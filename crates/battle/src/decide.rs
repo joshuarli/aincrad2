@@ -170,7 +170,7 @@ impl<'p> Doctrine<'p> {
                 }
                 IntentKind::Support => if view.allies.iter().any(|ally| ally.life == Some(LifeState::Active)) { 700 } else { 0 },
                 IntentKind::Speech => if view.allies.iter().any(|ally| ally.morale != MoraleState::Steady) { 1100 } else { 200 },
-                IntentKind::Idle => 100,
+                IntentKind::Idle | IntentKind::Work => 100,
             };
             score += situation * i64::from(weight(kind)) / 1000;
         }

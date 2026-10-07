@@ -14,6 +14,7 @@ use a2_content::Content;
 use a2_content::stats::{FightAttribute,Stat};
 use serde::{Deserialize,Serialize};
 use crate::World;
+pub mod work;
 use crate::state::Source;
 
 /// The people of the world always fight as the first side, what they met as the second.
@@ -27,6 +28,8 @@ const MINUTES_PER_DAY:u32=1440;
 /// `mirrors` declarations so nothing is looked up by name at run time.
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
 pub struct Links {
+    pub treat_enraged:Option<StatusId>,
+    pub cooking_bouts:Vec<Option<a2_battle::WorkProfileId>>, pub fishing_bouts:Vec<Option<a2_battle::WorkProfileId>>,
     pub monsters:Vec<Option<SpeciesId>>,
     pub equipment:Vec<Option<EquipmentId>>,
     pub consumables:Vec<Option<ItemRef>>,
@@ -81,7 +84,15 @@ impl Links {
         // A trap's wound is named as the battle rules name a part of a person and a wound.
         let person=battle.bridge.as_ref().map(|bridge|&battle.bodies[battle.species[bridge.player_species.index()].body.index()]);
         let trap_wound=|names:&Option<(String,String)>|{let (part,wound)=names.as_ref()?;Some((u8::try_from(person?.parts.iter().position(|def|def.name==*part)?).ok()?,u8::try_from(battle.wounds.iter().position(|def|def.name==*wound)?).ok()?))};
-        Links {
+        let cooking_bouts=content.recipes.iter().map(|recipe| {
+            if !matches!(content.output(recipe),Some(a2_content::making::Output::Graded(_))) {return None;}
+            let cooking=content.runtime.skill(a2_content::runtime::SkillName::Cooking)==Some(recipe.craft);
+            let mixing=content.runtime.skill(a2_content::runtime::SkillName::Mixing)==Some(recipe.craft);
+            if !cooking&&!mixing {return None;}
+            battle.work.iter().position(|def|def.kind==a2_battle::work::Kind::Cooking&&def.recipes.contains(&recipe.name)).or_else(||cooking.then(||battle.work.iter().position(|def|def.kind==a2_battle::work::Kind::Cooking&&def.default)).flatten()).map(|at|a2_battle::WorkProfileId(u16::try_from(at).expect("work profiles fit")))
+        }).collect();
+        let fishing_bouts=content.items.iter().map(|item|battle.work.iter().position(|def|def.fish.as_deref()==Some(item.name.as_str())).map(|at|a2_battle::WorkProfileId(u16::try_from(at).expect("work profiles fit")))).collect();
+        Links {cooking_bouts,fishing_bouts,treat_enraged:battle.statuses.iter().position(|status|status.name=="berserk").map(|at|StatusId(u16::try_from(at).expect("statuses fit"))),
             trap_wounds:a2_content::TrapKind::ALL.iter().map(|kind|content.trap_kind(*kind).and_then(|def|trap_wound(&def.wound))).collect(),
             monster_foul:monsters.iter().map(|species|crate::life::medicine::creature_foul(content,battle,*species)).collect(),
             boss_foul:content.bosses.iter().map(|boss|crate::life::medicine::creature_foul(content,battle,battle.bridge.as_ref().and_then(|bridge|bridge.bosses.iter().find(|mapped|mapped.mirrors==boss.name)).map(|mapped|mapped.species))).collect(),
@@ -387,7 +398,12 @@ impl World {
     pub fn encounter_setup(&self,party:&[PlayerId],monster:MonsterId,count:u16,episode:EpisodeId,index:u16)->Setup {
         let leader=party.first().and_then(|id|{let player=&self.players[id.index()];player.raid.filter(|raid|self.raids[raid.index()].active).map(|raid|self.raids[raid.index()].leader).or(player.party.filter(|group|self.parties[group.index()].active).map(|group|self.parties[group.index()].leader))});
         let mut combatants:Vec<_>=party.iter().enumerate().map(|(slot,&id)|self.combatant(id,ActorId(u16::try_from(slot).expect("party fits")),party.len()>1&&leader==Some(id),&[monster])).collect();
-        for extra in 0..usize::from(count) {combatants.push(self.monster_combatant(monster,ActorId(u16::try_from(party.len()+extra).expect("encounter fits"))));}
+        let enraged=self.countryside_enrages(party,monster);
+        for extra in 0..usize::from(count) {
+            let mut creature=self.monster_combatant(monster,ActorId(u16::try_from(party.len()+extra).expect("encounter fits")));
+            if enraged {creature.start_statuses.push((self.links.treat_enraged.expect("creature tastes require an authored enrage status"),1));}
+            combatants.push(creature);
+        }
         Setup { opening: None,seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),u64::from(index)),limits:LIMITS,
             arena:Arena {zones:Vec::new(),bands:1},
             sides:vec![SideSetup {id:PARTY,objective:Objective::Kill,orders:self.monster_orders(party,monster)},SideSetup {id:MONSTERS,objective:Objective::Kill,orders:Vec::new()}],

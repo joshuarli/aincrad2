@@ -199,3 +199,36 @@ template "biography-way-lost" {
     text "Their {way} way of life faded to level {level} without new experience."
     many "Their {way} way of life faded to level {level} without new experience."
 }
+
+condition "inspired-appetite" {
+    title "Inspired by appetite"
+    slot "mood"
+    describe "A remembered scent makes the hand surer at the pot and a meal taste richer."
+    lasts-minutes 1440
+    graded #true
+    modifier stat="reach:cooking" kind="scale" amount=50 per-level=#true
+    modifier stat="plain-food" kind="scale" amount=50 per-level=#true
+    modifier stat="enjoys:fish" kind="scale" amount=100 per-level=#true
+    modifier stat="enjoys:red-meat" kind="scale" amount=100 per-level=#true
+    modifier stat="enjoys:fowl" kind="scale" amount=100 per-level=#true
+    modifier stat="enjoys:greens" kind="scale" amount=100 per-level=#true
+    modifier stat="enjoys:mushroom" kind="scale" amount=100 per-level=#true
+    modifier stat="enjoys:grain" kind="scale" amount=100 per-level=#true
+    modifier stat="enjoys:dairy" kind="scale" amount=100 per-level=#true
+    modifier stat="enjoys:sweet" kind="scale" amount=100 per-level=#true
+    modifier stat="enjoys:fruit" kind="scale" amount=100 per-level=#true
+    modifier stat="enjoys:spice" kind="scale" amount=100 per-level=#true
+    modifier stat="enjoys:bait" kind="scale" amount=100 per-level=#true
+}
+condition "inspired-craft" {
+    title "Inspired by craft"
+    slot "mood"
+    describe "A patient detail seen in the world stays in the maker's hand."
+    lasts-minutes 1440
+    graded #true
+    modifier stat="reach:smithing" kind="scale" amount=50 per-level=#true
+    modifier stat="reach:tailoring" kind="scale" amount=50 per-level=#true
+    modifier stat="reach:carpentry" kind="scale" amount=50 per-level=#true
+    modifier stat="reach:mixing" kind="scale" amount=50 per-level=#true
+    modifier stat="reach:cooking" kind="scale" amount=50 per-level=#true
+}

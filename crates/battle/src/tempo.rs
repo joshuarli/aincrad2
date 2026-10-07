@@ -242,7 +242,7 @@ impl Battle<'_> {
         }
         if shared&&sign!=0 {self.move_tide(pm(r.tempo_tide_step,scale)*sign,doer,deed);}
     }
-    fn move_tide(&mut self,shift:i32,doer:ActorId,cause:EventId) {
+    pub(crate) fn move_tide(&mut self,shift:i32,doer:ActorId,cause:EventId) {
         if shift==0 {return;}
         let r=&self.pack.rules;
         let from=self.st.tempo.tide;let to=(from+shift).clamp(-r.tempo_tide_bound,r.tempo_tide_bound);

@@ -13,6 +13,7 @@ mod craft;
 mod lives;
 mod board;
 mod whimsy;
+mod work_bouts;
 mod nerve;
 mod panels;
 mod person;

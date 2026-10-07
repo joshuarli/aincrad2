@@ -2,7 +2,7 @@
 use a2_base::{Weather, ids::*};
 use serde::{Deserialize, Serialize};
 spelled!(MomentOccasion { Walk => "walk", Forage => "forage", Fish => "fish", Vista => "vista", Evening => "evening" });
-spelled!(Inspiration { Wonder => "wonder", Stillness => "stillness", Delight => "delight" });
+spelled!(Inspiration { Wonder => "wonder", Stillness => "stillness", Delight => "delight", Appetite => "appetite", Craft => "craft", Resolve => "resolve" });
 spelled!(JournalDomain { Moment => "moment", Dish => "dish", Fish => "fish", Plant => "plant", Place => "place", Song => "song", Keepsake => "keepsake" });
 spelled!(Way { Cultured => "cultured", Naturalist => "naturalist", Gourmand => "gourmand", Rambler => "rambler", Collector => "collector" });
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]

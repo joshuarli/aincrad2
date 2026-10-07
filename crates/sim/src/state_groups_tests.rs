@@ -65,6 +65,8 @@ struct LegacyWorld {
     pub(crate) decision_events:Vec<Option<EventId>>,
     pub(crate) goal_events:Vec<[Option<(GoalKindId,EventId)>;3]>,
     /// Encounters worth keeping, ascending by id, and how many encounters were fought in all.
+    pub weather_history:[Option<a2_base::Weather>;2],pub weather_day:Option<u32>,
+    pub work:crate::bridge::work::Work,
     pub fights:Vec<crate::bridge::FightRecord>, pub fight_count:u32,
     /// The expeditions the run holds, ascending by id: every one that is out and the ended ones that weighed something. How many
     /// ever began, which of the ended keep their logs (ascending), and every ended one counted.
@@ -182,6 +184,8 @@ impl From<&World> for LegacyWorld {
         chronicle:world.chronicle.clone(),
         decision_events:world.players.iter().map(|player|player.mind.intention.receipt()).collect(),
         goal_events:world.goal_events.clone(),
+        weather_history:world.weather_history,weather_day:world.weather_day,
+        work:world.work.clone(),
         fights:world.fights.clone(),
         fight_count:world.fight_count.clone(),
         expeditions:world.expeditions.clone(),

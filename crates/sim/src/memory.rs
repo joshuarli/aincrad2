@@ -54,14 +54,15 @@ pub fn capture(world: &World) {
 /// library node layout described below; native and WebAssembly sizes differ.
 pub fn state_allocation_bound(world: &World) -> u64 {
     let World {
-        seed: _, content_fp: _, battle_fp: _, time: _, seq: _, players, items, parties, raids, groups,
+        work, seed: _, content_fp: _, battle_fp: _, time: _, seq: _, players, items, parties, raids, groups,
         standing:crate::state::CommitmentHistory {commitments,messages}, marriages, locations, bosses, floors, market, queue, chronicle: _, registries, goal_events,
         propagation, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
         money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, ledger, decision_scratch, tuning_trace, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, links,
-        moments, waters, chests, batches, dwellings, weather: _, first_made, lots, traps, rooms,
+        moments, waters, chests, batches, dwellings, weather: _, weather_history: _, weather_day: _, first_made, lots, traps, rooms,
     } = world;
     bytes(1, size_of::<World>())
+        + table(&work.records,|record|record.setup.heap_bytes()) + vec_backing(&work.attempted)
         + table(registries, |board| vec_backing(&board.names))
         + table(moments, |state|state.name.as_ref().map_or(0,string_backing))
         + table(players, player_backing)
@@ -105,6 +106,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         // Shared packs live outside the World allocation and include their own inline storage.
         + battle.memory_bytes() + bytes(2,size_of::<usize>())
         + table(&links.boss_patterns, vec_backing) + table(&links.boss_drops, vec_backing) + vec_backing(&links.bosses) + vec_backing(&links.prosthetics) + vec_backing(&links.trap_wounds)
+        + vec_backing(&links.cooking_bouts) + vec_backing(&links.fishing_bouts)
         + vec_backing(&links.monsters) + vec_backing(&links.equipment) + vec_backing(&links.consumables) + table(&links.techniques, vec_backing)
         + vec_backing(&links.conditions) + vec_backing(&links.family_types)
         + vec_backing(&links.knacks) + vec_backing(&links.styles) + table(&links.monster_fears, vec_backing) + table(&links.boss_fears, vec_backing)
@@ -282,7 +284,7 @@ fn action_backing(action: &Action) -> u64 {
         | Action::CopyGuide {..} | Action::FightBoss | Action::Wait {..}
         | Action::Treat {..} | Action::Forage {..} | Action::RestToHeal {..}
         | Action::Make {..} | Action::Fish {..} | Action::Relax {..} => 0,
-        Action::Relationship {..}|Action::CareForSpouse|Action::Confide {..}|Action::KeepWake {..}=>0,
+        Action::Relationship {..}|Action::CareForSpouse|Action::Confide {..}|Action::KeepWake {..}|Action::Picnic {..}=>0,
         Action::BattleMove {aim, ..} => aim.as_ref().map_or(0, |aim| bytes(aim.capacity(), 1)),
     }
 }
@@ -290,7 +292,7 @@ fn action_backing(action: &Action) -> u64 {
 fn act_backing(act: &Act) -> u64 {
     match act {
         Act::NameMoment {name,..}=>string_backing(name),
-        Act::Separate|Act::TellAffair {..}|Act::AccuseAffair {..}|Act::AnswerAccusation {..}|Act::GiveKeepsake {..}=>0,
+        Act::Separate|Act::TellAffair {..}|Act::AccuseAffair {..}|Act::AnswerAccusation {..}|Act::GiveKeepsake {..}|Act::GiveGift {..}|Act::ThrowTreat {..}=>0,
         Act::Tell {facts,..} => vec_backing(facts),
         Act::Propose {proposal,..} => proposal_backing(proposal),
         Act::GroupStow {goods} | Act::GroupTake {goods} | Act::Stow {goods} | Act::Take {goods} => bundle_backing(goods),
@@ -342,7 +344,7 @@ fn content_backing(content: &Content) -> u64 {
         // What fishing is, in numbers: all of it inline.
         angling: _, fare,
         stock_markets, materials_rules: _, household, crafting,
-        moments, ways_of_life, whimsy: _, leisure, pastime_tastes, lifestyles, floors, bands, relationships: _, stress_causes, nerve, nerve_entries,
+        moments, ways_of_life, whimsy: _, countryside, leisure, pastime_tastes, lifestyles, floors, bands, relationships: _, stress_causes, nerve, nerve_entries,
     } = content;
     table(&bands.names,string_backing)+table(stress_causes,|cause|string_backing(&cause.name)+string_backing(&cause.title))+table(nerve_entries,|entry|string_backing(&entry.name)+string_backing(&entry.title)+vec_backing(&entry.leans))+table(&nerve.levels,|level|string_backing(&level.title)+vec_backing(&level.modifiers))+vec_backing(retired)
         + vec_backing(remedies)
@@ -421,6 +423,10 @@ fn content_backing(content: &Content) -> u64 {
         + leisure_def_backing(leisure)
         + table(pastime_tastes, |taste| vec_backing(&taste.temperament) + vec_backing(&taste.wants))
         + table(moments,|row|string_backing(&row.name)+string_backing(&row.title)+string_backing(&row.describe)) + vec_backing(ways_of_life)
+        + table(&countryside.finds,|find|find.lookalike.as_ref().map_or(0,|double|string_backing(&double.trained)))
+        + vec_backing(&countryside.rules)
+        + table(&countryside.tastes,|taste|string_backing(&taste.note))
+        + table(&countryside.gifts,|gift|vec_backing(&gift.welcomes)+vec_backing(&gift.slights))
         + vec_backing(lifestyles)
         + table(templates, template_def_backing)
         + table(names, string_backing)

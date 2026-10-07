@@ -85,7 +85,7 @@ fn a_sleepy_pear_turns_a_rough_night_into_sound_sleep() {
 #[test]
 fn cooking_an_ordinary_group_recipe_cannot_remove_a_doubles_harm() {
     let mut world=world();let me=PlayerId(0);let gloom=item(&world,"Gloom Cap");let flour=item(&world,"Flour");
-    let cooking=world.content.runtime.skill(SkillName::Cooking).unwrap();let soup=world.content.recipes.iter().find(|recipe|recipe.craft==cooking&&recipe.ingredients.iter().any(|(need,_)|*need==a2_content::IngredientNeed::AnyOf(a2_content::FoodGroup::Mushroom))).unwrap().id;
+    let cooking=world.content.runtime.skill(SkillName::Cooking).unwrap();let soup=world.content.recipes.iter().find(|recipe|recipe.craft==cooking&&recipe.ingredients.iter().any(|(need,_)|matches!(need,a2_content::IngredientNeed::AnyOf(_)))).unwrap().id;
     let content=std::sync::Arc::make_mut(&mut world.content);let recipe=&mut content.recipes[soup.index()];recipe.ingredients=vec![(a2_content::IngredientNeed::AnyOf(a2_content::FoodGroup::Mushroom),1),(a2_content::IngredientNeed::Item(flour),1)];recipe.keys.clear();recipe.parts.clear();recipe.fuel.clear();recipe.difficulty=0;
     world.players[0].slots[1]=Some(cooking);world.players[0].proficiency.insert(cooking,a2_base::Permille::ONE);world.learn_recipe(me,soup);
     world.add_graded(me,gloom,2,1,Some(crate::ledger::Source::Birth)).unwrap();world.add_graded(me,flour,2,1,Some(crate::ledger::Source::Birth)).unwrap();

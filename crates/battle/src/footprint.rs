@@ -87,6 +87,9 @@ impl Heap for EquipmentDef {
     }
 }
 
+owns!(crate::work::Phase { name });
+owns!(crate::work::Profile { name, title, phases, grades, recipes, fish });
+
 impl BattlePack {
     /// Bytes of memory the pack occupies: its own size plus everything its tables own,
     /// counting spare capacity. Allocator overhead is outside this bound.
@@ -94,7 +97,7 @@ impl BattlePack {
         size_of::<BattlePack>() as u64 + self.name.heap() + self.sources.heap() + self.rules.read_thresholds.heap() + self.tags.heap() + self.attributes.heap() + self.capacities.heap()
             + self.stats.heap() + self.stat_order.heap() + self.channels.heap() + self.gauges.heap() + self.bodies.heap() + self.wounds.heap() + self.slots.heap() + self.families.heap()
             + self.equipment.heap() + self.items.heap() + self.abilities.heap() + self.statuses.heap() + self.stances.heap() + self.cues.heap() + self.facts.heap() + self.doctrines.heap()
-            + self.species.heap() + self.spec_nodes.heap() + self.zone_tags.heap() + self.reactions.heap() + self.bridge.heap()
+            + self.work.heap() + self.species.heap() + self.spec_nodes.heap() + self.zone_tags.heap() + self.reactions.heap() + self.bridge.heap()
     }
 }
 

@@ -43,6 +43,7 @@ define_id!(CueId(u16));
 define_id!(FactKey(u16));
 define_id!(DoctrineId(u16));
 define_id!(SpeciesId(u16));
+define_id!(WorkProfileId(u16));
 define_id!(TagId(u16));
 define_id!(ZoneId(u8));
 define_id!(SpecNodeId(u16));

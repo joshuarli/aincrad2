@@ -2,6 +2,7 @@
 #![deny(clippy::float_arithmetic)]
 
 pub mod guilds;
+pub mod countryside;
 pub mod statistics;
 pub mod history;
 pub mod biography;
@@ -15,6 +16,7 @@ pub mod economy;
 pub mod ledger;
 pub mod fields;
 pub mod fights;
+pub mod work_bouts;
 pub mod expeditions;
 pub mod floors;
 pub mod climb;

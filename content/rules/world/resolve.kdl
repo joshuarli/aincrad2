@@ -1,0 +1,9 @@
+pack "world"
+
+condition "inspired-resolve" {
+    title "Inspired by resolve"
+    slot "mood"
+    describe "A remembered sight will hearten the person at the opening of their next fight."
+    lasts-minutes 1440
+    graded #true
+}

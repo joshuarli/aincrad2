@@ -1,0 +1,1326 @@
+pack "battle"
+
+// Work retains ordinary engine clocks and perceptions; these gauges never leave a worker's contest.
+
+gauge "work-quality" {
+    max base=100
+    persistent
+}
+
+gauge "heat" {
+    max base=100
+    persistent
+}
+
+gauge "moisture" {
+    max base=100
+    persistent
+}
+
+gauge "patience" {
+    max base=100
+    persistent
+}
+
+status "work-fold-ready" tags="work-fold-ready" { duration 180; lasting }
+
+ability "work-fold" {
+    intent "work"
+    phases startup=8 recovery=8
+    selector "self"
+    cost patience=8
+    effect "apply-status" "work-fold-ready" who="actor"
+    effect "restore" gauge="morale" amount=8 who="actor"
+}
+
+status "work-baste-ready" tags="work-baste-ready" { duration 180; lasting }
+
+ability "work-baste" {
+    intent "work"
+    phases startup=8 recovery=8
+    selector "self"
+    cost patience=8
+    effect "apply-status" "work-baste-ready" who="actor"
+    effect "restore" gauge="morale" amount=8 who="actor"
+}
+
+status "work-rest-ready" tags="work-rest-ready" { duration 180; lasting }
+
+ability "work-rest" {
+    intent "work"
+    phases startup=8 recovery=8
+    selector "self"
+    cost patience=8
+    effect "apply-status" "work-rest-ready" who="actor"
+    effect "restore" gauge="morale" amount=8 who="actor"
+}
+
+status "work-season-to-taste-ready" tags="work-season-to-taste-ready" { duration 180; lasting }
+
+ability "work-season-to-taste" {
+    intent "work"
+    phases startup=8 recovery=8
+    selector "self"
+    cost patience=8
+    effect "apply-status" "work-season-to-taste-ready" who="actor"
+    effect "restore" gauge="morale" amount=8 who="actor"
+}
+
+status "work-lift-off-the-heat-ready" tags="work-lift-off-the-heat-ready" { duration 180; lasting }
+
+ability "work-lift-off-the-heat" {
+    intent "work"
+    phases startup=8 recovery=8
+    selector "self"
+    cost patience=8
+    effect "apply-status" "work-lift-off-the-heat-ready" who="actor"
+    effect "restore" gauge="morale" amount=8 who="actor"
+}
+
+status "work-skim-ready" tags="work-skim-ready" { duration 180; lasting }
+
+ability "work-skim" {
+    intent "work"
+    phases startup=8 recovery=8
+    selector "self"
+    cost patience=8
+    effect "apply-status" "work-skim-ready" who="actor"
+    effect "restore" gauge="morale" amount=8 who="actor"
+}
+
+status "work-turn-ready" tags="work-turn-ready" { duration 180; lasting }
+
+ability "work-turn" {
+    intent "work"
+    phases startup=8 recovery=8
+    selector "self"
+    cost patience=8
+    effect "apply-status" "work-turn-ready" who="actor"
+    effect "restore" gauge="morale" amount=8 who="actor"
+}
+
+status "work-cover-ready" tags="work-cover-ready" { duration 180; lasting }
+
+ability "work-cover" {
+    intent "work"
+    phases startup=8 recovery=8
+    selector "self"
+    cost patience=8
+    effect "apply-status" "work-cover-ready" who="actor"
+    effect "restore" gauge="morale" amount=8 who="actor"
+}
+
+status "work-give-line-ready" tags="work-give-line-ready" { duration 180; lasting }
+
+ability "work-give-line" {
+    intent "work"
+    phases startup=8 recovery=8
+    selector "self"
+    cost patience=8
+    effect "apply-status" "work-give-line-ready" who="actor"
+    effect "restore" gauge="morale" amount=8 who="actor"
+}
+
+status "work-strike-ready" tags="work-strike-ready" { duration 180; lasting }
+
+ability "work-strike" {
+    intent "work"
+    phases startup=8 recovery=8
+    selector "self"
+    cost patience=8
+    effect "apply-status" "work-strike-ready" who="actor"
+    effect "restore" gauge="morale" amount=8 who="actor"
+}
+
+status "work-turn-the-fish-ready" tags="work-turn-the-fish-ready" { duration 180; lasting }
+
+ability "work-turn-the-fish" {
+    intent "work"
+    phases startup=8 recovery=8
+    selector "self"
+    cost patience=8
+    effect "apply-status" "work-turn-the-fish-ready" who="actor"
+    effect "restore" gauge="morale" amount=8 who="actor"
+}
+
+status "work-lift-the-rod-ready" tags="work-lift-the-rod-ready" { duration 180; lasting }
+
+ability "work-lift-the-rod" {
+    intent "work"
+    phases startup=8 recovery=8
+    selector "self"
+    cost patience=8
+    effect "apply-status" "work-lift-the-rod-ready" who="actor"
+    effect "restore" gauge="morale" amount=8 who="actor"
+}
+
+status "work-wait-out-the-sulk-ready" tags="work-wait-out-the-sulk-ready" { duration 180; lasting }
+
+ability "work-wait-out-the-sulk" {
+    intent "work"
+    phases startup=8 recovery=8
+    selector "self"
+    cost patience=8
+    effect "apply-status" "work-wait-out-the-sulk-ready" who="actor"
+    effect "restore" gauge="morale" amount=8 who="actor"
+}
+
+cue "oil-shimmers"
+
+status "work-stew-scorched" tags="work-mishap" { duration 180; lasting }
+
+ability "work-stew-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="oil-shimmers" specificity=1
+    telegraph at=12 cue="oil-shimmers" specificity=2
+    telegraph at=24 cue="oil-shimmers" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-lift-off-the-heat-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-stew-scorched"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "the-pot-whispers"
+
+status "work-stew-dry" tags="work-mishap" { duration 180; lasting }
+
+ability "work-stew-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-pot-whispers" specificity=1
+    telegraph at=12 cue="the-pot-whispers" specificity=2
+    telegraph at=24 cue="the-pot-whispers" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-baste-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-stew-dry"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "the-surface-settles"
+
+status "work-stew-flat" tags="work-mishap" { duration 180; lasting }
+
+ability "work-stew-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-surface-settles" specificity=1
+    telegraph at=12 cue="the-surface-settles" specificity=2
+    telegraph at=24 cue="the-surface-settles" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-rest-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-stew-flat"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-stew" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-stew-phase-1"
+    ability "work-stew-phase-2"
+    ability "work-stew-phase-3"
+}
+
+work-bout "work-stew" kind="cooking" title="Stew" worker="work-worker" challenge="work-stew" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 default=#true {
+    grades 30 50 70 90
+    recipes "plain-stew" "porridge" "rice-cake-soup" "clover-and-puffball-broth" "nettle-root-broth" "sweet-clover-stew" "kind-leek-stew" "quiet-fern-stew"
+
+    phase "the sear" ability="work-stew-phase-1" response="work-lift-off-the-heat" cue="oil-shimmers" mishap="work-stew-scorched"
+
+    phase "the simmer" ability="work-stew-phase-2" response="work-baste" cue="the-pot-whispers" mishap="work-stew-dry"
+
+    phase "the rest" ability="work-stew-phase-3" response="work-rest" cue="the-surface-settles" mishap="work-stew-flat"
+
+}
+
+cue "the-skin-colours"
+
+status "work-roast-burnt-edge" tags="work-mishap" { duration 180; lasting }
+
+ability "work-roast-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-skin-colours" specificity=1
+    telegraph at=12 cue="the-skin-colours" specificity=2
+    telegraph at=24 cue="the-skin-colours" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-roast-burnt-edge"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "clear-juices-bead"
+
+status "work-roast-dry-roast" tags="work-mishap" { duration 180; lasting }
+
+ability "work-roast-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="clear-juices-bead" specificity=1
+    telegraph at=12 cue="clear-juices-bead" specificity=2
+    telegraph at=24 cue="clear-juices-bead" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-baste-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-roast-dry-roast"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "the-blade-meets-no-resistance"
+
+status "work-roast-tough" tags="work-mishap" { duration 180; lasting }
+
+ability "work-roast-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-blade-meets-no-resistance" specificity=1
+    telegraph at=12 cue="the-blade-meets-no-resistance" specificity=2
+    telegraph at=24 cue="the-blade-meets-no-resistance" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-rest-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-roast-tough"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-roast" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-roast-phase-1"
+    ability "work-roast-phase-2"
+    ability "work-roast-phase-3"
+}
+
+work-bout "work-roast" kind="cooking" title="Roast" worker="work-worker" challenge="work-roast" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 {
+    grades 30 50 70 90
+    recipes "fish-on-a-stick" "cress-rubbed-goat" "hookjaw-and-slate-roast" "wolf-ribs-with-chestnuts" "char-and-barbel-under-leaves" "warm-nut-roast" "open-almond-roast" "peeled-chestnut-roast"
+
+
+    phase "the first browning" ability="work-roast-phase-1" response="work-turn" cue="the-skin-colours" mishap="work-roast-burnt-edge"
+
+    phase "the roasting middle" ability="work-roast-phase-2" response="work-baste" cue="clear-juices-bead" mishap="work-roast-dry-roast"
+
+    phase "the carve" ability="work-roast-phase-3" response="work-rest" cue="the-blade-meets-no-resistance" mishap="work-roast-tough"
+
+}
+
+cue "the-dough-resists"
+
+status "work-bake-heavy" tags="work-mishap" { duration 180; lasting }
+
+ability "work-bake-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-dough-resists" specificity=1
+    telegraph at=12 cue="the-dough-resists" specificity=2
+    telegraph at=24 cue="the-dough-resists" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-fold-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-bake-heavy"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "the-crust-sounds-hollow"
+
+status "work-bake-scorched-crust" tags="work-mishap" { duration 180; lasting }
+
+ability "work-bake-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-crust-sounds-hollow" specificity=1
+    telegraph at=12 cue="the-crust-sounds-hollow" specificity=2
+    telegraph at=24 cue="the-crust-sounds-hollow" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-cover-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-bake-scorched-crust"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "steam-thins"
+
+status "work-bake-collapsed" tags="work-mishap" { duration 180; lasting }
+
+ability "work-bake-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="steam-thins" specificity=1
+    telegraph at=12 cue="steam-thins" specificity=2
+    telegraph at=24 cue="steam-thins" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-rest-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-bake-collapsed"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-bake" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-bake-phase-1"
+    ability "work-bake-phase-2"
+    ability "work-bake-phase-3"
+}
+
+work-bout "work-bake" kind="cooking" title="Bread and Pie" worker="work-worker" challenge="work-bake" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 {
+    grades 30 50 70 90
+    recipes "black-bread" "sweet-bean-buns" "taran-leek-pie" "windcut-rye-cakes" "cream-cake" "tremble-shortcake" "rowan-nut-tart" "dessel-rowan-milk-cakes" "sugar-toast" "big-apple-bake" "moon-milk-pudding" "heavy-beech-nut-bake"
+
+
+    phase "the dough fold" ability="work-bake-phase-1" response="work-fold" cue="the-dough-resists" mishap="work-bake-heavy"
+
+    phase "the rising oven" ability="work-bake-phase-2" response="work-cover" cue="the-crust-sounds-hollow" mishap="work-bake-scorched-crust"
+
+    phase "the cooling rack" ability="work-bake-phase-3" response="work-rest" cue="steam-thins" mishap="work-bake-collapsed"
+
+}
+
+cue "small-oil-rings"
+
+status "work-fry-scorched-pan" tags="work-mishap" { duration 180; lasting }
+
+ability "work-fry-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="small-oil-rings" specificity=1
+    telegraph at=12 cue="small-oil-rings" specificity=2
+    telegraph at=24 cue="small-oil-rings" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-lift-off-the-heat-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-fry-scorched-pan"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "one-edge-lifts"
+
+status "work-fry-broken" tags="work-mishap" { duration 180; lasting }
+
+ability "work-fry-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="one-edge-lifts" specificity=1
+    telegraph at=12 cue="one-edge-lifts" specificity=2
+    telegraph at=24 cue="one-edge-lifts" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-fry-broken"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "the-hiss-falls-silent"
+
+status "work-fry-flat-fry" tags="work-mishap" { duration 180; lasting }
+
+ability "work-fry-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-hiss-falls-silent" specificity=1
+    telegraph at=12 cue="the-hiss-falls-silent" specificity=2
+    telegraph at=24 cue="the-hiss-falls-silent" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-season-to-taste-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-fry-flat-fry"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-fry" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-fry-phase-1"
+    ability "work-fry-phase-2"
+    ability "work-fry-phase-3"
+}
+
+work-bout "work-fry" kind="cooking" title="Frying Pan" worker="work-worker" challenge="work-fry" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 {
+    grades 30 50 70 90
+    recipes "egg-fried-rice" "tarn-fish-griddle" "root-run-fry" "spider-leg-cream-pan" "clear-cress-fritters" "wake-leaf-fritters" "giggle-cap-fritters"
+
+
+    phase "the shallow oil" ability="work-fry-phase-1" response="work-lift-off-the-heat" cue="small-oil-rings" mishap="work-fry-scorched-pan"
+
+    phase "the quick turn" ability="work-fry-phase-2" response="work-turn" cue="one-edge-lifts" mishap="work-fry-broken"
+
+    phase "the finishing salt" ability="work-fry-phase-3" response="work-season-to-taste" cue="the-hiss-falls-silent" mishap="work-fry-flat-fry"
+
+}
+
+cue "tiny-bubbles-climb"
+
+status "work-brew-clouded" tags="work-mishap" { duration 180; lasting }
+
+ability "work-brew-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="tiny-bubbles-climb" specificity=1
+    telegraph at=12 cue="tiny-bubbles-climb" specificity=2
+    telegraph at=24 cue="tiny-bubbles-climb" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-cover-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-brew-clouded"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "grey-foam-gathers"
+
+status "work-brew-bitter" tags="work-mishap" { duration 180; lasting }
+
+ability "work-brew-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="grey-foam-gathers" specificity=1
+    telegraph at=12 cue="grey-foam-gathers" specificity=2
+    telegraph at=24 cue="grey-foam-gathers" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-skim-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-brew-bitter"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "the-spoon-smells-sweet"
+
+status "work-brew-flat-broth" tags="work-mishap" { duration 180; lasting }
+
+ability "work-brew-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-spoon-smells-sweet" specificity=1
+    telegraph at=12 cue="the-spoon-smells-sweet" specificity=2
+    telegraph at=24 cue="the-spoon-smells-sweet" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-season-to-taste-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-brew-flat-broth"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-brew" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-brew-phase-1"
+    ability "work-brew-phase-2"
+    ability "work-brew-phase-3"
+}
+
+work-bout "work-brew" kind="cooking" title="Brew" worker="work-worker" challenge="work-brew" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 {
+    grades 30 50 70 90
+    recipes "boiled-eggs" "tea-over-rice" "thunder-plum-juice" "home-honey-cup" "quick-leaf-tea" "grumble-radish-tonic" "warm-ginger-cup" "bright-honey-milk" "home-spice-tea" "clear-seed-tea" "clear-root-tonic" "lantern-berry-juice" "wake-nut-milk" "loose-berry-cup" "clear-moss-tea" "sharp-mint-tonic"
+
+
+    phase "the clear boil" ability="work-brew-phase-1" response="work-cover" cue="tiny-bubbles-climb" mishap="work-brew-clouded"
+
+    phase "the skimming surface" ability="work-brew-phase-2" response="work-skim" cue="grey-foam-gathers" mishap="work-brew-bitter"
+
+    phase "the final taste" ability="work-brew-phase-3" response="work-season-to-taste" cue="the-spoon-smells-sweet" mishap="work-brew-flat-broth"
+
+}
+
+cue "the-ribbon-hangs"
+
+status "work-preserve-grainy" tags="work-mishap" { duration 180; lasting }
+
+ability "work-preserve-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-ribbon-hangs" specificity=1
+    telegraph at=12 cue="the-ribbon-hangs" specificity=2
+    telegraph at=24 cue="the-ribbon-hangs" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-fold-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-preserve-grainy"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "the-cream-trembles"
+
+status "work-preserve-split" tags="work-mishap" { duration 180; lasting }
+
+ability "work-preserve-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-cream-trembles" specificity=1
+    telegraph at=12 cue="the-cream-trembles" specificity=2
+    telegraph at=24 cue="the-cream-trembles" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-lift-off-the-heat-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-preserve-split"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "a-soft-skin-forms"
+
+status "work-preserve-sunken" tags="work-mishap" { duration 180; lasting }
+
+ability "work-preserve-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="a-soft-skin-forms" specificity=1
+    telegraph at=12 cue="a-soft-skin-forms" specificity=2
+    telegraph at=24 cue="a-soft-skin-forms" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-rest-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-preserve-sunken"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-preserve" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-preserve-phase-1"
+    ability "work-preserve-phase-2"
+    ability "work-preserve-phase-3"
+}
+
+work-bout "work-preserve" kind="cooking" title="Preserve" worker="work-worker" challenge="work-preserve" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 {
+    grades 30 50 70 90
+    recipes "sleepy-pear-preserve" "dry-cap-preserve" "drowsy-fig-preserve" "home-rowan-preserve"
+
+
+    phase "the fruit crush" ability="work-preserve-phase-1" response="work-fold" cue="the-ribbon-hangs" mishap="work-preserve-grainy"
+
+    phase "the sugar rise" ability="work-preserve-phase-2" response="work-lift-off-the-heat" cue="the-cream-trembles" mishap="work-preserve-split"
+
+    phase "the cooling jar" ability="work-preserve-phase-3" response="work-rest" cue="a-soft-skin-forms" mishap="work-preserve-sunken"
+
+}
+
+cue "the-old-king-of-the-mere-breaks-the-surface"
+
+status "work-old-king-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-old-king-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-old-king-of-the-mere-breaks-the-surface" specificity=1
+    telegraph at=12 cue="the-old-king-of-the-mere-breaks-the-surface" specificity=2
+    telegraph at=24 cue="the-old-king-of-the-mere-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-old-king-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "the-old-king-of-the-mere-rolls-deep"
+
+status "work-old-king-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-old-king-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-old-king-of-the-mere-rolls-deep" specificity=1
+    telegraph at=12 cue="the-old-king-of-the-mere-rolls-deep" specificity=2
+    telegraph at=24 cue="the-old-king-of-the-mere-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-old-king-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "the-old-king-of-the-mere-turns-its-flank"
+
+status "work-old-king-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-old-king-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-old-king-of-the-mere-turns-its-flank" specificity=1
+    telegraph at=12 cue="the-old-king-of-the-mere-turns-its-flank" specificity=2
+    telegraph at=24 cue="the-old-king-of-the-mere-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-old-king-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-old-king" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-old-king-phase-1"
+    ability "work-old-king-phase-2"
+    ability "work-old-king-phase-3"
+}
+
+work-bout "work-old-king" kind="line" title="The Old King of the Mere" worker="work-worker" challenge="work-old-king" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Old King of the Mere" {
+    grades 30 50 70 90
+
+    phase "the king's first run" ability="work-old-king-phase-1" response="work-give-line" cue="the-old-king-of-the-mere-breaks-the-surface" mishap="work-old-king-line-fouled"
+
+    phase "the king's deep dive" ability="work-old-king-phase-2" response="work-turn-the-fish" cue="the-old-king-of-the-mere-rolls-deep" mishap="work-old-king-line-snagged"
+
+    phase "the king beneath the reeds" ability="work-old-king-phase-3" response="work-strike" cue="the-old-king-of-the-mere-turns-its-flank" mishap="work-old-king-hook-slipped"
+
+}
+
+cue "the-millrace-widow-breaks-the-surface"
+
+status "work-millrace-widow-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-millrace-widow-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-millrace-widow-breaks-the-surface" specificity=1
+    telegraph at=12 cue="the-millrace-widow-breaks-the-surface" specificity=2
+    telegraph at=24 cue="the-millrace-widow-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-millrace-widow-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "the-millrace-widow-rolls-deep"
+
+status "work-millrace-widow-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-millrace-widow-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-millrace-widow-rolls-deep" specificity=1
+    telegraph at=12 cue="the-millrace-widow-rolls-deep" specificity=2
+    telegraph at=24 cue="the-millrace-widow-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-millrace-widow-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "the-millrace-widow-turns-its-flank"
+
+status "work-millrace-widow-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-millrace-widow-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="the-millrace-widow-turns-its-flank" specificity=1
+    telegraph at=12 cue="the-millrace-widow-turns-its-flank" specificity=2
+    telegraph at=24 cue="the-millrace-widow-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-millrace-widow-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-millrace-widow" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-millrace-widow-phase-1"
+    ability "work-millrace-widow-phase-2"
+    ability "work-millrace-widow-phase-3"
+}
+
+work-bout "work-millrace-widow" kind="line" title="The Millrace Widow" worker="work-worker" challenge="work-millrace-widow" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="The Millrace Widow" {
+    grades 30 50 70 90
+
+    phase "the widow in the sluice" ability="work-millrace-widow-phase-1" response="work-give-line" cue="the-millrace-widow-breaks-the-surface" mishap="work-millrace-widow-line-fouled"
+
+    phase "the widow against the current" ability="work-millrace-widow-phase-2" response="work-turn-the-fish" cue="the-millrace-widow-rolls-deep" mishap="work-millrace-widow-line-snagged"
+
+    phase "the widow by the gate" ability="work-millrace-widow-phase-3" response="work-strike" cue="the-millrace-widow-turns-its-flank" mishap="work-millrace-widow-hook-slipped"
+
+}
+
+cue "broadback-breaks-the-surface"
+
+status "work-broadback-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-broadback-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="broadback-breaks-the-surface" specificity=1
+    telegraph at=12 cue="broadback-breaks-the-surface" specificity=2
+    telegraph at=24 cue="broadback-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-broadback-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "broadback-rolls-deep"
+
+status "work-broadback-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-broadback-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="broadback-rolls-deep" specificity=1
+    telegraph at=12 cue="broadback-rolls-deep" specificity=2
+    telegraph at=24 cue="broadback-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-broadback-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "broadback-turns-its-flank"
+
+status "work-broadback-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-broadback-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="broadback-turns-its-flank" specificity=1
+    telegraph at=12 cue="broadback-turns-its-flank" specificity=2
+    telegraph at=24 cue="broadback-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-broadback-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-broadback" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-broadback-phase-1"
+    ability "work-broadback-phase-2"
+    ability "work-broadback-phase-3"
+}
+
+work-bout "work-broadback" kind="line" title="Broadback" worker="work-worker" challenge="work-broadback" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Broadback" {
+    grades 30 50 70 90
+
+    phase "the broadback crossing" ability="work-broadback-phase-1" response="work-give-line" cue="broadback-breaks-the-surface" mishap="work-broadback-line-fouled"
+
+    phase "the broadback dive" ability="work-broadback-phase-2" response="work-turn-the-fish" cue="broadback-rolls-deep" mishap="work-broadback-line-snagged"
+
+    phase "the broadback in open water" ability="work-broadback-phase-3" response="work-strike" cue="broadback-turns-its-flank" mishap="work-broadback-hook-slipped"
+
+}
+
+cue "copper-bell-breaks-the-surface"
+
+status "work-copper-bell-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-copper-bell-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="copper-bell-breaks-the-surface" specificity=1
+    telegraph at=12 cue="copper-bell-breaks-the-surface" specificity=2
+    telegraph at=24 cue="copper-bell-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-copper-bell-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "copper-bell-rolls-deep"
+
+status "work-copper-bell-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-copper-bell-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="copper-bell-rolls-deep" specificity=1
+    telegraph at=12 cue="copper-bell-rolls-deep" specificity=2
+    telegraph at=24 cue="copper-bell-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-copper-bell-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "copper-bell-turns-its-flank"
+
+status "work-copper-bell-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-copper-bell-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="copper-bell-turns-its-flank" specificity=1
+    telegraph at=12 cue="copper-bell-turns-its-flank" specificity=2
+    telegraph at=24 cue="copper-bell-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-copper-bell-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-copper-bell" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-copper-bell-phase-1"
+    ability "work-copper-bell-phase-2"
+    ability "work-copper-bell-phase-3"
+}
+
+work-bout "work-copper-bell" kind="line" title="Copper Bell" worker="work-worker" challenge="work-copper-bell" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Copper Bell" {
+    grades 30 50 70 90
+
+    phase "the copper flash" ability="work-copper-bell-phase-1" response="work-give-line" cue="copper-bell-breaks-the-surface" mishap="work-copper-bell-line-fouled"
+
+    phase "the copper turn" ability="work-copper-bell-phase-2" response="work-turn-the-fish" cue="copper-bell-rolls-deep" mishap="work-copper-bell-line-snagged"
+
+    phase "the copper stillness" ability="work-copper-bell-phase-3" response="work-strike" cue="copper-bell-turns-its-flank" mishap="work-copper-bell-hook-slipped"
+
+}
+
+cue "rootfather-breaks-the-surface"
+
+status "work-rootfather-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-rootfather-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="rootfather-breaks-the-surface" specificity=1
+    telegraph at=12 cue="rootfather-breaks-the-surface" specificity=2
+    telegraph at=24 cue="rootfather-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-rootfather-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "rootfather-rolls-deep"
+
+status "work-rootfather-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-rootfather-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="rootfather-rolls-deep" specificity=1
+    telegraph at=12 cue="rootfather-rolls-deep" specificity=2
+    telegraph at=24 cue="rootfather-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-rootfather-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "rootfather-turns-its-flank"
+
+status "work-rootfather-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-rootfather-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="rootfather-turns-its-flank" specificity=1
+    telegraph at=12 cue="rootfather-turns-its-flank" specificity=2
+    telegraph at=24 cue="rootfather-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-rootfather-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-rootfather" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-rootfather-phase-1"
+    ability "work-rootfather-phase-2"
+    ability "work-rootfather-phase-3"
+}
+
+work-bout "work-rootfather" kind="line" title="Rootfather" worker="work-worker" challenge="work-rootfather" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Rootfather" {
+    grades 30 50 70 90
+
+    phase "the rootfather's run" ability="work-rootfather-phase-1" response="work-give-line" cue="rootfather-breaks-the-surface" mishap="work-rootfather-line-fouled"
+
+    phase "the rootfather in the roots" ability="work-rootfather-phase-2" response="work-turn-the-fish" cue="rootfather-rolls-deep" mishap="work-rootfather-line-snagged"
+
+    phase "the rootfather's last pull" ability="work-rootfather-phase-3" response="work-strike" cue="rootfather-turns-its-flank" mishap="work-rootfather-hook-slipped"
+
+}
+
+cue "needle-rain-breaks-the-surface"
+
+status "work-needle-rain-line-fouled" tags="work-mishap" { duration 180; lasting }
+
+ability "work-needle-rain-phase-1" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="needle-rain-breaks-the-surface" specificity=1
+    telegraph at=12 cue="needle-rain-breaks-the-surface" specificity=2
+    telegraph at=24 cue="needle-rain-breaks-the-surface" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-give-line-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-needle-rain-line-fouled"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "needle-rain-rolls-deep"
+
+status "work-needle-rain-line-snagged" tags="work-mishap" { duration 180; lasting }
+
+ability "work-needle-rain-phase-2" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="needle-rain-rolls-deep" specificity=1
+    telegraph at=12 cue="needle-rain-rolls-deep" specificity=2
+    telegraph at=24 cue="needle-rain-rolls-deep" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-turn-the-fish-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-needle-rain-line-snagged"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+cue "needle-rain-turns-its-flank"
+
+status "work-needle-rain-hook-slipped" tags="work-mishap" { duration 180; lasting }
+
+ability "work-needle-rain-phase-3" {
+    intent "work"
+    phases startup=30 recovery=12
+    selector "enemy" range="0"
+    telegraph at=0 cue="needle-rain-turns-its-flank" specificity=1
+    telegraph at=12 cue="needle-rain-turns-its-flank" specificity=2
+    telegraph at=24 cue="needle-rain-turns-its-flank" specificity=3
+    effect "drain" gauge="morale" amount=6
+    effect "if" when="has-tag(work-strike-ready)" {
+        then { effect "restore" gauge="morale" amount=10 }
+        else {
+            effect "drain" gauge="work-quality" amount=25
+            effect "drain" gauge="moisture" amount=20
+            effect "drain" gauge="morale" amount=20
+            effect "apply-status" "work-needle-rain-hook-slipped"
+        }
+    }
+    effect "drain" gauge="heat" amount=10
+}
+
+species "work-needle-rain" body="humanoid" doctrine="idle" tags="work-challenge" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-needle-rain-phase-1"
+    ability "work-needle-rain-phase-2"
+    ability "work-needle-rain-phase-3"
+}
+
+work-bout "work-needle-rain" kind="line" title="Needle Rain" worker="work-worker" challenge="work-needle-rain" quality="work-quality" finish-ticks=150 read-attribute="perception" read-base=8 read-skill=20 trained-at=500 fish="Needle Rain" {
+    grades 30 50 70 90
+
+    phase "the needle leap" ability="work-needle-rain-phase-1" response="work-give-line" cue="needle-rain-breaks-the-surface" mishap="work-needle-rain-line-fouled"
+
+    phase "the needle plunge" ability="work-needle-rain-phase-2" response="work-turn-the-fish" cue="needle-rain-rolls-deep" mishap="work-needle-rain-line-snagged"
+
+    phase "the needle beneath the rain" ability="work-needle-rain-phase-3" response="work-strike" cue="needle-rain-turns-its-flank" mishap="work-needle-rain-hook-slipped"
+
+}
+
+species "work-worker" body="humanoid" doctrine="idle" tags="work-worker" {
+    attribute "agility" 10
+    attribute "endurance" 10
+    attribute "will" 10
+    attribute "perception" 10
+    gauges "work-quality" "heat" "moisture" "patience" "morale"
+    ability "work-fold"
+    ability "work-baste"
+    ability "work-rest"
+    ability "work-season-to-taste"
+    ability "work-lift-off-the-heat"
+    ability "work-skim"
+    ability "work-turn"
+    ability "work-cover"
+    ability "work-give-line"
+    ability "work-strike"
+    ability "work-turn-the-fish"
+    ability "work-lift-the-rod"
+    ability "work-wait-out-the-sulk"
+}

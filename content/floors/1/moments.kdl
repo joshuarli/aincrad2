@@ -5,8 +5,8 @@ moment "Rain gentians" {
     describe "Blue bells hang below the grass heads. Every drop trembles there long after the path has dried."
     location "West Field"
     occasion "walk"
-    flavour "wonder"
-    condition "inspired-wonder"
+    flavour "stillness"
+    condition "inspired-stillness"
     hours 6 17
     days 0 65535
     notice 450
@@ -40,8 +40,8 @@ moment "A leaf keeping time" {
     describe "A caught beech leaf taps the same branch in the breeze. The rhythm is slow enough to breathe to."
     location "Horunka Forest"
     occasion "walk"
-    flavour "stillness"
-    condition "inspired-stillness"
+    flavour "craft"
+    condition "inspired-craft"
     hours 9 17
     days 0 65535
     notice 350
@@ -73,8 +73,8 @@ moment "Swallows under the arch" {
     describe "Swallows cut through the ruined arch without once touching stone. The empty masonry suddenly seems to have a purpose."
     location "Tolbana"
     occasion "walk"
-    flavour "wonder"
-    condition "inspired-wonder"
+    flavour "resolve"
+    condition "inspired-resolve"
     hours 7 11
     days 0 65535
     notice 350
@@ -94,8 +94,8 @@ moment "The baker whistles back" {
     describe "A child whistles three uncertain notes outside the ovens. From inside, a baker answers with the missing fourth."
     location "Town of Beginnings"
     occasion "walk"
-    flavour "delight"
-    condition "inspired-delight"
+    flavour "appetite"
+    condition "inspired-appetite"
     hours 6 10
     days 0 65535
     notice 350
@@ -127,8 +127,8 @@ moment "Wind in the wheat" {
     describe "A pale line travels across the wheat and reaches the boots. It goes on without asking anybody to follow."
     location "West Field"
     occasion "walk"
-    flavour "stillness"
-    condition "inspired-stillness"
+    flavour "appetite"
+    condition "inspired-appetite"
     hours 14 18
     days 7 65535
     notice 350
@@ -152,8 +152,8 @@ moment "Fox tracks beside the road" {
     describe "Little tracks run beside the human ones, turn twice, and vanish at a hollow trunk. Something has walked the whole road unseen."
     location "Horunka Forest"
     occasion "walk"
-    flavour "wonder"
-    condition "inspired-wonder"
+    flavour "resolve"
+    condition "inspired-resolve"
     hours 6 12
     days 28 65535
     notice 450
@@ -174,8 +174,8 @@ moment "The lantern repairer" {
     describe "A lantern repairer tests a blue pane among the amber lights. People pause to stand in that one square of unusual evening."
     location "Tolbana"
     occasion "walk"
-    flavour "delight"
-    condition "inspired-delight"
+    flavour "craft"
+    condition "inspired-craft"
     hours 18 22
     days 35 65535
     notice 350
@@ -199,8 +199,8 @@ moment "A thyme-scented sleeve" {
     describe "A brush against wild thyme leaves the sleeve fragrant. The scent follows even when the hands are empty."
     location "West Field"
     occasion "forage"
-    flavour "stillness"
-    condition "inspired-stillness"
+    flavour "appetite"
+    condition "inspired-appetite"
     hours 7 17
     days 0 65535
     notice 450
@@ -220,8 +220,8 @@ moment "The snail nursery" {
     describe "Under a fallen leaf lie translucent shells no bigger than grains of rice. A whole quiet generation has begun there."
     location "Horunka Forest"
     occasion "forage"
-    flavour "wonder"
-    condition "inspired-wonder"
+    flavour "craft"
+    condition "inspired-craft"
     hours 7 18
     days 7 65535
     notice 350
@@ -233,8 +233,8 @@ moment "Sorrel in the cracked wall" {
     describe "A bright sorrel leaf grows from a crack too narrow for a finger. Its sourness makes an involuntary smile."
     location "East Hills"
     occasion "forage"
-    flavour "delight"
-    condition "inspired-delight"
+    flavour "appetite"
+    condition "inspired-appetite"
     hours 9 16
     days 14 65535
     notice 350
@@ -313,8 +313,8 @@ moment "The beacon swallowed" {
     describe "The beacon stone disappears a pace at a time into white air. What cannot be seen still feels solid beneath the hand."
     location "East Hills"
     occasion "vista"
-    flavour "wonder"
-    condition "inspired-wonder"
+    flavour "resolve"
+    condition "inspired-resolve"
     hours 6 18
     days 0 65535
     notice 350
@@ -334,8 +334,8 @@ moment "Copper at the rim" {
     describe "The floor rim shines like a newly struck coin at dusk. The light stays a little after the rest of the field goes grey."
     location "West Field"
     occasion "vista"
-    flavour "stillness"
-    condition "inspired-stillness"
+    flavour "craft"
+    condition "inspired-craft"
     hours 17 20
     days 14 65535
     notice 350
@@ -373,8 +373,8 @@ moment "A song everyone almost knows" {
     describe "The room agrees on a chorus and disagrees on every verse. By the third round the wrong words have become the right ones."
     location "Tolbana"
     occasion "evening"
-    flavour "delight"
-    condition "inspired-delight"
+    flavour "resolve"
+    condition "inspired-resolve"
     hours 18 23
     days 28 65535
     notice 350

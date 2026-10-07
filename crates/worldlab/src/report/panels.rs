@@ -1,5 +1,5 @@
 //! The history panels share one order between the guide and the reading column.
-use super::{whimsy,bands,economy,expedition,knowledge,renown,places,things,ties,works,Tab};
+use super::{work_bouts,whimsy,bands,economy,expedition,knowledge,renown,places,things,ties,works,Tab};
 use super::sheets::Ctx;
 
 #[derive(Clone,Copy,PartialEq,Eq)]
@@ -14,6 +14,7 @@ struct Panel {
 }
 
 const PANELS:&[Panel]=&[
+    Panel {title:work_bouts::TITLE,place:Place::AfterChapters,anchor:"work-bouts",visible:|ctx,_|!ctx.saved.world.work.records.is_empty(),render:|ctx,_,anchor|ctx.work_bouts_section(anchor)},
     Panel {title:"Timeline",place:Place::Header,anchor:"timeline",visible:|_,_|true,render:|ctx,_,anchor|ctx.timeline_figure(anchor)},
     Panel {title:economy::TITLE,place:Place::BeforeChapters,anchor:"economy",visible:|ctx,_|!ctx.economy().is_quiet(),render:|ctx,_,anchor|ctx.economy_section(anchor)},
     Panel {title:places::TITLE,place:Place::BeforeChapters,anchor:"places",visible:|ctx,_|!ctx.saved.content.floors.is_empty(),render:|ctx,_,anchor|ctx.places_section(anchor)},

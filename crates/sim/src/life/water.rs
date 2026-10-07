@@ -171,7 +171,7 @@ impl World {
             let hold=(i64::from(rules.contest_even)+pull-i64::from(strength)).clamp(i64::from(rules.contest_floor),i64::from(rules.contest_cap));
             let hold=Permille::new(i32::try_from(hold).expect("a chance fits"));
             let mut held=true;
-            for _ in 0..rules.contest_rounds {held&=rng.roll(self,DrawKind::FishContest,id,hold);}
+            if let Some(landed)=self.named_fish_bout(id,line.fish) {held=landed;} else {for _ in 0..rules.contest_rounds {held&=rng.roll(self,DrawKind::FishContest,id,hold);}}
             if !held {
                 let tally=&mut self.waters[water.index()].tally;tally.lost=tally.lost.checked_add(1).expect("losses fit");
                 self.record(Receipt::NamedFishLost {angler:id,fish:line.fish},location);

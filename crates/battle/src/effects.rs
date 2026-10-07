@@ -41,6 +41,10 @@ impl Battle<'_> {
                 let gained = self.change_gauge(subject, *gauge, value, ctx.cause, true);
                 if *gauge == pack.core.vitality && gained > 0 { self.mended(ctx.actor, subject, gained); }
                 if Some(*gauge)==pack.core.morale {
+                    if ctx.ability.is_some_and(|ability|pack.abilities[ability.index()].intents.contains(&IntentKind::Work)) {
+                        let direction=match self.st.actors[subject].side {0=>1,1=>-1,_=>0};
+                        self.move_tide(gained.signum()*direction*pack.rules.tempo_tide_step,self.st.actors[subject].id,ctx.cause);
+                    }
                     if ctx.ability.is_some_and(|ability|pack.abilities[ability.index()].intents.contains(&IntentKind::Speech)) {self.voiced_nerve(ctx.actor,subject,gained,ctx.cause);}
                     else if self.st.actors[ctx.actor].side==self.st.actors[subject].side {self.note_lift(gained,self.st.actors[ctx.actor].id,self.st.actors[subject].id,ctx.cause);}
                 }

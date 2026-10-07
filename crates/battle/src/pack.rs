@@ -9,11 +9,12 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 12;
+pub const BATTLE_PACK_FORMAT: u32 = 13;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct BattlePack {
+    pub work: Vec<crate::work::Profile>,
     pub name: String,
     /// `(relative path, blake3)` of every source file, so a fingerprint names its inputs.
     pub sources: Vec<(String, [u8; 32])>,
@@ -679,6 +680,7 @@ pub enum IntentKind {
     Support,
     Speech,
     Idle,
+    Work,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]

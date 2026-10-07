@@ -20,7 +20,7 @@ use crate::source::*;
 pub mod lint;
 pub mod text;
 
-const CATEGORIES: &[&str] = &["attribute", "capacity", "stat", "channel", "gauge", "body-plan", "wound", "prosthetic", "slot", "family", "equipment", "item", "ability", "status", "stance", "cue", "fact", "doctrine", "species", "spec", "zone-state"];
+const CATEGORIES: &[&str] = &["attribute", "capacity", "stat", "channel", "gauge", "body-plan", "wound", "prosthetic", "slot", "family", "equipment", "item", "ability", "status", "stance", "cue", "fact", "doctrine", "species", "spec", "zone-state", "work-bout"];
 /// Declarations that carry no id of their own. A `boss` at the top level is a bridge
 /// entry that lives beside the boss it is about instead of inside the bridge block.
 const SINGLETONS: &[&str] = &["rules", "core", "reaction", "bridge", "boss"];
@@ -315,7 +315,7 @@ fn intent_kind(at: At<'_>, name: &str) -> Result<Option<IntentKind>> {
     Ok(Some(match name {
         "damage" => IntentKind::Damage, "control" => IntentKind::Control, "defense" | "safety" => IntentKind::Defense, "heal" => IntentKind::Heal,
         "treat" => IntentKind::Treat, "mobility" => IntentKind::Mobility, "escape" => IntentKind::Escape, "support" => IntentKind::Support,
-        "speech" => IntentKind::Speech, "idle" => IntentKind::Idle,
+        "speech" => IntentKind::Speech, "work" => IntentKind::Work, "idle" => IntentKind::Idle,
         // Shape words describe the selector and carry no weight of their own.
         "single" | "area" | "self" => return Ok(None),
         other => return Err(at.error(format!("unknown intent {other}"))),
@@ -806,6 +806,21 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
     }
     if let Some(second) = bridges.next() { return Err(second.error("duplicate bridge block")); }
     if pack.bridge.is_none() && let Some(orphan) = nodes.iter().find(|source| source.category() == "boss") { return Err(orphan.error("a boss entry needs the bridge block it belongs to")); }
+    for source in of("work-bout") {
+        let at=At::top(source);
+        at.allow(&["kind","title","worker","challenge","quality","finish-ticks","read-attribute","read-base","read-skill","trained-at","fish","default"], &["phase","recipes","grades"])?;
+        let kind=match at.need_str("kind")? {"cooking"=>a2_battle::work::Kind::Cooking,"line"=>a2_battle::work::Kind::Line,_=>return Err(at.error("work kind must be cooking or line"))};
+        let phases=at.named("phase").map(|phase| {
+            phase.allow(&["ability","response","cue","mishap"], &[])?;
+            Ok(a2_battle::work::Phase {name:phase.arg_str(0)?.into(),ability:names.ability(phase,phase.need_str("ability")?)?,response:names.ability(phase,phase.need_str("response")?)?,cue:CueId(names.get(phase,"cue",phase.need_str("cue")?)?),mishap:names.status(phase,phase.need_str("mishap")?)?})
+        }).collect::<Result<Vec<_>>>()?;
+        if phases.len()!=3 {return Err(at.error("a work bout has exactly three phases"));}
+        let grades=at.kid("grades")?.ok_or_else(||at.error("work bout needs grades"))?.args_int::<i32>()?;
+        if grades.len()!=4||grades.windows(2).any(|p|p[0]>=p[1])||grades[0]<0 {return Err(at.error("four ascending nonnegative grade thresholds required"));}
+        let profile=a2_battle::work::Profile {name:source.name()?.into(),title:at.need_str("title")?.into(),kind,worker:SpeciesId(names.get(at,"species",at.need_str("worker")?)?),challenge:SpeciesId(names.get(at,"species",at.need_str("challenge")?)?),quality:names.gauge(at,at.need_str("quality")?)?,finish_ticks:at.need_int("finish-ticks")?,read_attribute:AttributeId(names.get(at,"attribute",at.need_str("read-attribute")?)? as u8),read_base:at.need_int("read-base")?,read_skill:at.need_int("read-skill")?,trained_at:at.need_int("trained-at")?,recipes:at.kid("recipes")?.map(|r|r.args_str().map(|names|names.into_iter().map(str::to_owned).collect())).transpose()?.unwrap_or_default(),fish:at.prop_str("fish").map(str::to_owned),default:at.prop_bool("default")?,phases,grades};
+        if profile.finish_ticks==0||profile.trained_at>1000 {return Err(at.error("work timing and training threshold out of range"));}
+        pack.work.push(profile);
+    }
     pack.rules = rules(At::top(one("rules")?))?;
     pack.core = core(At::top(one("core")?), &mut names)?;
     pack.tags = names.tags;
@@ -1215,6 +1230,14 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
 pub fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<()> {
     if pack.bridge.is_none() { return Err(Error::new("the battle pack has no `bridge` block: it cannot stand beside a world pack")); }
     let mut problems = Vec::new();
+    if world.countryside.tastes.iter().any(|taste|taste.hated_response==a2_content::CreatureResponse::Enraged)&&!pack.statuses.iter().any(|status|status.name=="berserk") {problems.push("enraging a creature requires the authored berserk status".into());}
+    if !pack.work.is_empty() {
+        for fish in world.fish.iter().filter(|fish|fish.named) {
+            let name=&world.items[fish.item.index()].name;
+            if pack.work.iter().filter(|profile|profile.kind==a2_battle::work::Kind::Line&&profile.fish.as_ref()==Some(name)).count()!=1 {problems.push(format!("named fish {name} requires exactly one line bout"));}
+        }
+        if pack.work.iter().filter(|profile|profile.kind==a2_battle::work::Kind::Cooking&&profile.default).count()!=1 {problems.push("cooking requires exactly one default work profile".into());}
+    }
     // A trap's wound is an ordinary one: a part of a person's body and a wound, by the names the battle rules give them.
     if let Some(bridge) = &pack.bridge {
         let person = &pack.bodies[pack.species[bridge.player_species.index()].body.index()];

@@ -89,6 +89,10 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     }
     values.insert("relationships.remarriages".into(),remarriages);
 
+    values.extend(crate::countryside::metrics(world));
+    values.insert("whimsy.cooking_bouts".into(),i64::from(world.work.cooking));
+    values.insert("whimsy.fishing_bouts".into(),i64::from(world.work.fishing));
+    values.insert("whimsy.kept_work_bouts".into(),world.work.records.len() as i64);
     for (key,name) in [("moments_found","moment-found"),("moment_echoes","moment-echo"),("moments_shared","moment-shared"),("names_given","moment-named"),("keepsakes_given","keepsake-given"),("ways_earned","way-earned"),("picnics","picnic"),("picnics_spoiled","picnic-spoiled"),("gifts_welcomed","gift-welcomed"),("gifts_slighted","gift-slighted")] {
         values.insert(format!("whimsy.{key}"),i64::try_from(world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name==name).count()).expect("event count fits"));
     }

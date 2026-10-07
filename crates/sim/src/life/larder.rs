@@ -201,7 +201,8 @@ impl World {
         let company=self.players[id.index()].relations.iter().any(|tie|tie.affinity.get()>=self.content.leisure.company_from&&self.players[tie.to.index()].is_alive()&&self.players[tie.to.index()].body.location==location);
         if company&&grade>=fare.fine_grade {self.ease_nerve_from(id,self.content.nerve.camp_eases,self.cause_named("meal"));}
         if dish.home_food==Some(self.players[id.index()].sheet.comfort_food)&&grade>=fare.comfort_grade {self.ease_nerve_from(id,self.content.nerve.camp_eases,self.cause_named("meal"));}
-        let savoured=if repeated {fare.repeated_grade(grade)}else{grade};
+        let tasted=u8::try_from(mul_div(i64::from(grade),self.rate(id,Stat::EnjoysFood(dish.savour)),1000).clamp(1,5)).expect("savour grade fits");
+        let savoured=if repeated {fare.repeated_grade(tasted)}else{tasted};
         if savoured>0&&let Some(savour)=fare.savour(dish.savour) {self.apply_condition(id,savour,savoured);}
         if dish.home_food==Some(self.players[id.index()].sheet.comfort_food)&&grade>=fare.comfort_grade {
             let held=&mut self.players[id.index()].conditions;

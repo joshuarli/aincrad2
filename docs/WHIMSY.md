@@ -1,6 +1,6 @@
 # Whimsy: a world that is delightful to live in
 
-Status: **W0 implemented; W1–W3 planned.** Campaign W of [CAMPAIGNS.md](CAMPAIGNS.md), built
+Status: **W0–W3 implemented; campaign exercise pending.** Campaign W of [CAMPAIGNS.md](CAMPAIGNS.md), built
 beside Tempo, Nerve, Renown and Guilds on three floors and judged by that document's
 gates. The simulation has fights worth reading and an economy
 that runs. It has little that is simply lovely. This plan adds the small good things of a
@@ -224,3 +224,68 @@ the moment chance row has an authored 15-permille karma lean within the common
 Renown coupling is active: a first moment raises its finder's private karma by five,
 and an actual shared episode raises both actors by five, through authored chronicle
 consequences. Echoes carry no first-discovery judgment.
+
+## W1–W3 implementation
+
+The countryside now has twelve finds and ten true fares on each built floor,
+twelve honest doubles, and tastes for all twenty-five eligible creatures.
+Each find and fare has one typed authored rule. Actual saved weather history,
+location and inclusive overnight hours constrain acquisition; identifying a
+double reads foraging skill and subjective notice. A double remains its own
+item through trade. Cooking one selects its authored unsafe food output, so
+ordinary ingredient-group recipes cannot remove its harm. Big Apples consume
+two ordinary carrying places. Treats consume one owned serving and can avert
+an actual encounter without loot or experience; a hated offering can give the
+creature the authored berserk status in the actual battle setup. The submitted
+card pack and its bounded validation command are described in WHIMSY-W1.md.
+
+Cooking and all six named fish use the existing battle resolver with twelve
+dedicated authored work profiles. Three phases reveal increasingly clear signs;
+a worker chooses only from the signs in their engine perception. Timed folds,
+basting, rest, seasoning and line techniques protect quality. Misses leave
+persistent scorched, split, flat or line mishaps; the final quality gauge sets
+the contest grade. Heat, moisture and patience are ordinary engine gauges.
+Work pressure and recovery move morale and the existing signed tide. Those
+fictional changes never injure the worker or add to their carried world stress.
+Cooking retains each person's first completed attempt and every commission;
+repeat ordinary work keeps its quick reckoning. The contest grade is capped
+by existing craft and ingredient limits, then an authored Moon Milk input can
+improve it once. Output capacity is checked at the actual grade before payment
+and ingredients are spent. Named fish use the contest result instead of the
+legacy independent hold rolls; ordinary catches keep the quick reckoning.
+
+Work records store typed identity, immutable engine inputs, the skill and stress
+at entry, the actual output and the engine digest. Restore validates the setup
+and replays the digest. Their separate retention bound is the authored retained
+fight count, and replacement preserves the last cooking and fishing record.
+The history opens each retained record under “The kitchen and the line” and
+reconstructs its phases, signs, techniques, mishaps and shifts from engine events.
+Counters are `whimsy.cooking_bouts`, `whimsy.fishing_bouts` and
+`whimsy.kept_work_bouts`.
+
+`picnic` names a known vista moment, owned food at its exact grade, and a visible
+friend. The shared one-hour activity reserves both people. Completing at the
+moment's hour, weather and day shares discovery and gives the strongest
+inspiration; a spoiled outing still spends its food and time. Repetition cannot
+farm first-discovery relief, karma or shared warmth. Death releases the surviving
+companion from the reserved activity. `give-gift` names either a graded serving
+or a unique keepsake. Transfers preserve exact ownership, lots, origin and lore;
+authored temperament welcomes and slights give both lives their event and
+relationship consequence. The existing keepsake act uses that same resolver.
+Native decisions use subjective moment lore, local danger and visible company.
+
+The new contracts are typed countryside rules and cooked-double outputs,
+`Gift`, `Picnic`, `GiveGift`, `ThrowTreat`, `WorkBoutId`, `WorkProfileId`, work
+profiles and saved weather/work history. They require current pack, protocol,
+battle-pack and save versions; older layouts are rejected. Focused checks are
+reported with the implementation. The campaign's three-seed 180-day exercise,
+full gate and human play inside work bouts remain outside this implementation.
+
+Appetite and Craft complete the work flavours. Each built floor now has four
+moments of each of the six flavours, preserving its twenty-four places and
+keepsakes. Appetite raises cooking reach, reading in the retained contest, plain
+meal duration and the strength of the meal's enjoyed savour. Craft raises reach
+for smithing, tailoring, carpentry, cooking and mixing. These are ordinary authored
+condition modifiers, so both subjective controller projections reckon them.
+Resolve is a graded mood with no standing combat modifier; the combat bridge
+consumes it after the next actual fight and carries its opening into the engine.

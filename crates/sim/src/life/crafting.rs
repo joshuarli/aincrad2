@@ -224,8 +224,18 @@ impl World {
     /// work that can no longer be done changes nothing.
     pub(crate) fn finish_make(&mut self,id:PlayerId,recipe:RecipeId,item:Option<ItemId>,patient:Option<PlayerId>,commission:Option<CommitmentId>)->Result<(),Failure> {
         let plan=self.plan_make(id,recipe,item,patient,commission)?;
-        let def=self.content.recipes[recipe.index()].clone();
+        let mut def=self.content.recipes[recipe.index()].clone();
+        if let Some(cooked)=self.countryside_output(&plan.taken) {def.makes=Made::Item(cooked);}
         let location=self.players[id.index()].body.location;
+        let bout=self.prepare_cooking_bout(id,recipe,commission.is_some());
+        let grade=bout.as_ref().map_or(plan.grade,|bout|bout.grade.min(plan.grade));
+        let grade=self.countryside_grade(&plan.taken,grade);
+        if let Some(Output::Graded(kind))=self.content.output(&def) {
+            let pantry=&self.players[id.index()].larder.pantry;
+            let entries=pantry.iter().filter(|held|!plan.taken.iter().any(|gone|(gone.kind,gone.grade,gone.qty)==(held.kind,held.grade,held.qty))).count();
+            let held=pantry.iter().find(|held|(held.kind,held.grade)==(kind,grade)).map_or(0,|held|held.qty);
+            if def.batch_days==0&&((held==0&&entries>=MAX_PANTRY)||held.checked_add(self.output_count(id,&def)).is_none()) {return Err(Failure::InvalidParams);}
+        }
         let short=plan.fee.saturating_sub(self.players[id.index()].wallet);
         if short>0&&let Some(cid)=commission {self.advance_from_order(id,cid,short);}
         self.pay_sink(id,plan.fee, crate::ledger::MoneySink::Station)?;self.ledger.service(crate::ledger::Service::Station,u64::from(plan.fee));
@@ -236,13 +246,15 @@ impl World {
         let figures=Figures {reach:Some(plan.reach),main:plan.main,of:self.main_lot(id,&def,&plan.taken)};
         for held in &plan.taken {self.take_graded(id,held.kind,held.grade,held.qty, Some(crate::ledger::Loss::Recipe))?;}
         for &(kind,qty) in &plan.stacks {self.consume(id,kind,qty, Some(crate::ledger::Loss::Recipe))?;}
+        let produced_grade=if self.players[id.index()].nerve.course.next_grade_loss {grade.saturating_sub(1).max(1)}else{grade};
         match plan.work {
             Work::Temper {item,plus,success}=>return self.temper(id,item,plus,success,commission,Some(id)),
             Work::Limb {patient,part}=>self.fit_limb(id,patient,part,&def,plan.grade,location,figures),
-            Work::Make {unknown}=>self.put_made(id,&def,plan.grade,unknown,commission,location,figures)?,
+            Work::Make {unknown}=>self.put_made(id,&def,grade,unknown,commission,location,figures)?,
             Work::TakeApart {..}=>unreachable!("returned above"),
         }
-        self.practise(id,plan.craft,&def,plan.grade);
+        if let Some(mut bout)=bout {if let Some(Output::Graded(kind))=self.content.output(&def) {bout.product=Some(Graded {kind,grade:produced_grade,qty:self.output_count(id,&def)});}self.keep_work_record(bout);}
+        self.practise(id,plan.craft,&def,grade);
         Ok(())
     }
 
