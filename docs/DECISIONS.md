@@ -1461,7 +1461,8 @@ A written floor still sits in the tree unbuilt. Listing it in `pack.kdl` needs i
 battle sweeps and a world batch as before; that is what makes a floor playable and
 is unchanged.
 
-Two things follow that are not yet built:
+Two things follow, built for items, places and creatures as the codex pack
+([content-cardinal.md](content-cardinal.md) §1):
 
 - **New prose stays out of the world fingerprint.** Item descriptions and what is
   said of a creature's habits go in a pack the simulation never reads, as story

@@ -287,7 +287,7 @@ mod tests {
         let mut content=crate::test_support::content().clone();content.population.count=1000;let world=World::new(&content,&a2_battle::BattlePack::default(),1);
         let story=a2_story::StoryPack {world_fingerprint:content.fingerprint(),definition:a2_story::ProgramDef::default()};
         let mut saved=SavedRun {root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:1,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),players:world.players.len() as u32,day_cap:180,end_reason:"running".into(),final_hash:String::new(),elapsed_micros:0,profile:None,floors:Vec::new()},
-            battle:(*world.battle).clone(),text:a2_battle_text::NarrationPack::default(),story_program:story.program().unwrap(),story,recognised:Default::default(),content,world,inputs:Vec::new(),floors:Vec::new(),decisions:Vec::new()};
+            battle:(*world.battle).clone(),text:a2_battle_text::NarrationPack::default(),story_program:story.program().unwrap(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,recognised:Default::default(),content,world,inputs:Vec::new(),floors:Vec::new(),decisions:Vec::new()};
         let report=observe(&saved).unwrap();
         assert_eq!(report["floors"][0]["clear_ranks"]["available"],false);
         assert_eq!(report["floors"][0]["clear_ranks"]["reason"],"no recorded floor clear");
@@ -330,7 +330,7 @@ mod tests {
         let content=Content::empty("health matrix seed");let world=World::new(&content,&a2_battle::BattlePack::default(),1);
         let text=a2_battle_text::NarrationPack {battle:world.battle_fp,..Default::default()};
         let story=a2_story::StoryPack {world_fingerprint:content.fingerprint(),definition:a2_story::ProgramDef::default()};
-        storage::create(&root,&content,&world.battle,&text,&story,&world).unwrap();
+        storage::create(&root,&content,&world.battle,&text,&story,&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();
         storage::write_binary(&root.join("story-log.bin"),&Vec::<a2_story::StoryMatch>::new()).unwrap();
         let meta=RunMeta {format:storage::RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:"test".into(),players:0,day_cap:180,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         storage::finish(&root,&meta,&world,&[]).unwrap();

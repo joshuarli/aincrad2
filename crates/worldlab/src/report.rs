@@ -204,7 +204,7 @@ fn standing(saved:&SavedRun,world:&World)->SavedRun {
     // A match rests only on events up to the one that completed it, so the matches of an earlier moment are those completed by then.
     let matches=saved.recognised.matches.iter().filter(|matched|matched.completed.index()<world.chronicle.len()).cloned().collect();
     let recognised=Recognised::from_matches(&saved.story_program,world,&saved.content,matches);
-    SavedRun {decisions:saved.decisions.clone(),root:saved.root.clone(),meta:saved.meta.clone(),content:saved.content.clone(),battle:saved.battle.clone(),text:saved.text.clone(),story:saved.story.clone(),story_program:saved.story_program.clone(),recognised,world:world.clone(),inputs:Vec::new(),floors:Vec::new()}
+    SavedRun {decisions:saved.decisions.clone(),root:saved.root.clone(),meta:saved.meta.clone(),content:saved.content.clone(),battle:saved.battle.clone(),text:saved.text.clone(),story:saved.story.clone(),codex:saved.codex.clone(),story_program:saved.story_program.clone(),recognised,world:world.clone(),inputs:Vec::new(),floors:Vec::new()}
 }
 
 /// The tabs of a run, in order: one for each floor completed, then the floor the run was
