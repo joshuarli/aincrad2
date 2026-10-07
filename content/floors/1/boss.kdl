@@ -230,7 +230,7 @@ battle {
     }
 
     // The last quarter: faster and harder, and past caring what it costs him.
-    status "lord-enraged" tags="rage" {
+    status "lord-enraged" tags="rage lord-enrage" {
         // Longer than any fight lasts once he is this far gone.
         duration 6000
         modifier stat="power" kind="stage" amount=1 category="rage"
@@ -456,7 +456,7 @@ text {
     }
 
     storylet "lord-enraged" kind="observe" {
-        anchor on="status-applied" tagged="rage"
+        anchor on="status-applied" tagged="lord-enrage"
         role "lord" from="event-actor"
         require "tagged" of="lord" tag="boss"
         weight 800

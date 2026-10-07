@@ -591,7 +591,7 @@ fn storylet_beats_are_told_after_their_moment_in_both_tiers_and_explained_by_nam
             for tier in [Tier::Summary, Tier::Full] {
                 let narration = narrate(&reading, tier, Viewpoint::Omniscient);
                 let places: Vec<usize> = narration.sentences.iter().map(|sentence| place(sentence.beat)).collect();
-                assert!(places.windows(2).all(|pair| pair[0] <= pair[1]), "{name} seed {seed}: the {tier:?} tier tells beats in order");
+                assert!(places.windows(2).all(|pair| pair[0] <= pair[1]), "{name} seed {seed}: the {tier:?} tier tells beats in order: {places:?}; {:?}", narration.sentences.iter().map(|sentence| (sentence.beat, sentence.storylet)).collect::<Vec<_>>());
                 let stories = narration.sentences.iter().filter(|sentence| sentence.storylet.is_some()).count();
                 if tier == Tier::Summary {
                     in_summary += stories;
@@ -633,9 +633,9 @@ fn coverage_reports_what_spoke_what_stayed_silent_and_what_never_fired() {
     let coverage = crate::coverage::run(&lab, scenario, (1, 10));
     assert_eq!(coverage.fights, 10);
     let kind = |key: &str| a2_battle::record::EVENT_KEYS.iter().position(|known| *known == key).unwrap();
-    // Every blow reaches prose; the bookkeeping of starting an action never does.
+    // Every blow reaches prose; action beginnings can also become storylet evidence.
     assert_eq!(coverage.narrated[kind("attack-resolved")], coverage.occurred[kind("attack-resolved")]);
-    assert!(coverage.silent().contains(&kind("action-started")));
+    assert!(!coverage.silent().contains(&kind("action-started")));
     let first_blood = lab.text.storylets.iter().position(|storylet| storylet.name == "first-blood").unwrap();
     assert_eq!(coverage.fired[first_blood], 10, "every fight has a first wound");
     assert!(coverage.tellers.contains_key(&(kind("wound-created"), crate::coverage::Teller::Storylet(first_blood as u16))));

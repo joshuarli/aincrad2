@@ -17,7 +17,7 @@ pub fn clears(lab: &Lab, _: bool) -> SuiteResult {
     let sweep = sweep_of(lab, "boss-floor1")?;
     let wins = |cell: &str| sweep.cell(cell).win_rate("raid");
     let (known, stale, half) = (wins("company=2 raid=known"), wins("company=2 raid=stale"), wins("company=1 raid=known"));
-    if !(bounds::BOSS_CLEAR.0..=bounds::BOSS_CLEAR.1).contains(&known) { return Err(format!("the reference company clears the lord in {} of fights; wanted {}..{}", percent(known), percent(bounds::BOSS_CLEAR.0), percent(bounds::BOSS_CLEAR.1))); }
+    if !(bounds::BOSS_CLEAR.0..=bounds::BOSS_CLEAR.1).contains(&known) { return Err(format!("the reference company clears the lord in {} of fights (old story {}, no briefing {}, half company {}); wanted {}..{}", percent(known), percent(stale), percent(wins("company=2 raid=unbriefed")), percent(half), percent(bounds::BOSS_CLEAR.0), percent(bounds::BOSS_CLEAR.1))); }
     if known - stale < bounds::BOSS_STALE_COST { return Err(format!("told the old story the company clears in {}, against {} told the truth; at least {} apart wanted", percent(stale), percent(known), percent(bounds::BOSS_STALE_COST))); }
     if half >= bounds::BOSS_SHORT_HANDED { return Err(format!("half the company clears the lord in {} of fights; under {} wanted", percent(half), percent(bounds::BOSS_SHORT_HANDED))); }
     let timeouts: u64 = sweep.runs.iter().map(|run| run.timeouts).sum();

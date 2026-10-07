@@ -215,7 +215,7 @@ fn a_blow_is_one_sentence_that_names_its_technique_and_tells_its_damage_how_it_c
     let lab = lab();
     let (mut figures, mut named, mut by_verb, mut graded, mut stopped, mut states, mut wounds) = (0, 0, 0, 0, 0, 0, 0);
     for name in ["party-3v3-wolves", "party-vs-kobolds", "duel-mirror", "boss-floor1", "boss-floor1-tail"] {
-        for seed in 1..=4 {
+        for seed in 1..=20 {
             let told = crate::tell::Told::new(&lab, lab.scenario(name).unwrap(), seed, 0).unwrap();
             let reading = Reading::new(told.source(&lab));
             let full = narrate(&reading, Tier::Full, Viewpoint::Omniscient);
@@ -408,14 +408,15 @@ fn narrating_a_fight_twice_gives_the_same_words_and_never_changes_the_fight() {
     assert_eq!(told.outcome.log_digest, again.outcome.log_digest);
 }
 
-/// A decider that does one thing whenever it is legal and otherwise waits.
+/// A decider that does one thing when legal, waits when possible, and follows any remaining legal choice.
 pub(crate) struct Single { pub want: a2_battle::AbilityId, pub wait: a2_battle::AbilityId }
 impl a2_battle::Decider for Single {
     fn choose(&mut self, view: &a2_battle::CombatView) -> a2_battle::ActionIntent {
-        match view.legal.iter().find(|legal| legal.ability == self.want) {
-            Some(legal) => a2_battle::ActionIntent { ability: legal.ability, targets: legal.target.map_or(a2_battle::TargetSpec::SelfOnly, |target| a2_battle::TargetSpec::Actors(vec![target])), aim: None, stance: None },
-            None => a2_battle::ActionIntent { ability: self.wait, targets: a2_battle::TargetSpec::SelfOnly, aim: None, stance: None },
-        }
+        let legal = view.legal.iter().find(|legal| legal.ability == self.want)
+            .or_else(|| view.legal.iter().find(|legal| legal.ability == self.wait))
+            .or_else(|| view.legal.first())
+            .expect("a battle decision has a legal action");
+        a2_battle::ActionIntent { ability: legal.ability, targets: legal.target.map_or(a2_battle::TargetSpec::SelfOnly, |target| a2_battle::TargetSpec::Actors(vec![target])), aim: None, stance: None }
     }
 }
 
@@ -717,10 +718,19 @@ fn a_technique_is_named_only_for_a_viewpoint_that_knows_it() {
             }
         }
     }
-    let known_events:Vec<_>=knowing.sentences.iter().filter(|sentence|sentence.storylet.is_none()).collect();
-    let unknown_events:Vec<_>=unknowing.sentences.iter().filter(|sentence|sentence.storylet.is_none()).collect();
-    assert_eq!(known_events.len(),unknown_events.len());
-    for (told, untold) in known_events.iter().zip(&unknown_events) {
+    let gauge_key = lab.text.key("gauge-changed").unwrap();
+    let public = |sentences: &[a2_battle_text::Sentence]| sentences.iter().enumerate().filter_map(|(index, sentence)| {
+        (sentence.storylet.is_none() && sentence.key != gauge_key).then_some(index)
+    }).collect::<Vec<_>>();
+    // Each participant sees a different set of their own gauge changes; the rest of the telling stays aligned.
+    let known_events = public(&knowing.sentences);
+    let unknown_events = public(&unknowing.sentences);
+    let identity = |sentence: &a2_battle_text::Sentence| (sentence.phrase, sentence.variant, sentence.beat);
+    let unknown_identity: Vec<_> = unknown_events.iter().map(|index| identity(&unknowing.sentences[*index])).collect();
+    let known_only: Vec<_> = known_events.iter().map(|index| &knowing.sentences[*index]).filter(|sentence| !unknown_identity.contains(&identity(sentence))).map(|sentence| (sentence.key, sentence.beat, sentence.evidence.clone())).collect();
+    assert_eq!(known_events.len(),unknown_events.len(), "known-only sentences: {known_only:?}");
+    for (known, unknown) in known_events.iter().zip(&unknown_events) {
+        let (told, untold) = (&knowing.sentences[*known], &unknowing.sentences[*unknown]);
         assert_eq!((told.phrase, told.variant, told.beat), (untold.phrase, untold.variant, untold.beat), "knowledge changes names, never which sentence is said: `{}` / `{}`", told.text, untold.text);
         if told.text == untold.text { continue; }
         // The only difference allowed is the technique's name, in a template that mentions the technique.
@@ -917,6 +927,7 @@ fn turning_away_from_an_enemy_in_reach_draws_a_reaction_from_everyone_able_to_gi
         let watchers = 1 + (seed % 3) as u16;
         let mut runner = human(&lab, 0, 0);
         runner.build.abilities = vec![bolt, slip];
+        runner.start_shares.push((lab.pack.core.morale.unwrap(), 1000));
         let mut fighters = vec![runner];
         for id in 1..=watchers { fighters.push(human(&lab, id, 1)); }
         let mut fight = setup(fighters, seed);
@@ -940,7 +951,14 @@ fn turning_away_from_an_enemy_in_reach_draws_a_reaction_from_everyone_able_to_gi
                 continue;
             }
             let locked: Vec<u16> = state.actors[0].engaged.clone();
-            if left || locked.len() < usize::from(watchers) { battle.submit(request.actor, intent(wait, None)).unwrap(); continue; }
+            if left || locked.len() < usize::from(watchers) {
+                let choice = intent(wait, None);
+                let statuses: Vec<String> = state.actors[0].statuses.iter().map(|status| lab.pack.statuses[status.status.index()].name.clone()).collect();
+                battle.submit(request.actor, choice).unwrap_or_else(|error| {
+                    panic!("seed {seed}: runner could not wait ({error:?}); statuses {statuses:?}; legal {:?}", request.view.legal);
+                });
+                continue;
+            }
             // Everyone has hold of the runner. Who could answer if it turned its back now?
             let ready: Vec<u16> = locked.iter().copied().filter(|other| battle.would_react(a2_battle::ActorId(*other), TriggerKind::LeavesReach, a2_battle::ActorId(0))).collect();
             if ready.is_empty() && patience > 0 { patience -= 1; battle.submit(request.actor, intent(wait, None)).unwrap(); continue; }

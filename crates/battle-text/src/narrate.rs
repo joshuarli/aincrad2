@@ -662,13 +662,13 @@ impl<'r, 'a> Narrator<'r, 'a> {
         }
         out.push(sentence);
         let stated = std::mem::take(&mut self.stated);
-        self.followups(beat, &told, &stated, floor, out);
+        self.followups(beat, beat.id, &told, &stated, floor, out);
     }
 
     /// One sentence for each consequence of a blow or an action that the wording chosen for
     /// it did not already tell. `stated` are the statuses that wording named as what the
     /// blow left its target in.
-    fn followups(&mut self, beat: &Beat, told: &[Cond], stated: &[StatusId], floor: i32, out: &mut Vec<Sentence>) {
+    fn followups(&mut self, beat: &Beat, at: u32, told: &[Cond], stated: &[StatusId], floor: i32, out: &mut Vec<Sentence>) {
         let source = self.reading.source;
         let told = |test: fn(&Cond) -> bool| told.iter().any(test);
         for &index in &beat.followups {
@@ -688,7 +688,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
             let moot = !matches!(event.kind, EventKind::Died { .. } | EventKind::PartSevered { .. }) && crate::storylet::participants(source, index).on.is_some_and(dead);
             if covered || moot || source.text.weight(event.kind.index()) < floor { continue; }
             let features = self.focus(beat, index);
-            if let Some((sentence, _)) = self.realize(event.kind.key(), &features, index, Saying { beat: beat.id, evidence: vec![event.id], storylet: None, essential: must(&event.kind) }) { out.push(sentence); }
+            if let Some((sentence, _)) = self.realize(event.kind.key(), &features, index, Saying { beat: at, evidence: vec![event.id], storylet: None, essential: must(&event.kind) }) { out.push(sentence); }
         }
     }
 
@@ -730,7 +730,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
         (self.reached, self.missed) = (None, None);
         let Some((sentence, _)) = sentence else { return; };
         out.push(sentence);
-        for (blow, (conds, stated)) in blows.iter().zip(&told) { self.followups(blow, conds, stated, floor, out); }
+        for (blow, (conds, stated)) in blows.iter().zip(&told) { self.followups(blow, blow.id, conds, stated, floor, out); }
     }
 
     fn ending(&self) -> Ending {
@@ -872,9 +872,9 @@ impl<'r, 'a> Narrator<'r, 'a> {
     }
 
     /// Repeated deeds with the same meaning and participants share a counted account.
-    /// Groups retain the order of their first occurrence; different deeds never borrow
-    /// one another's evidence or imply that they happened in the same moment.
-    fn deeds(&mut self, beats: &[&Beat], counted: bool, out: &mut Vec<Sentence>) {
+    /// `told_at` places a compressed account where it is presented; its evidence stays
+    /// attached to the earlier deeds it counts.
+    fn deeds(&mut self, beats: &[&Beat], counted: bool, told_at: Option<u32>, out: &mut Vec<Sentence>) {
         let mut groups: Vec<Vec<&Beat>>=Vec::new();
         for beat in beats {
             let event=self.reading.source.log.events[beat.root];
@@ -882,14 +882,15 @@ impl<'r, 'a> Narrator<'r, 'a> {
         }
         for group in groups {
             let first=group[0];
+            let beat=told_at.unwrap_or(first.id);
             let mut features=self.focus(first,first.root);
             features.count=group.len().try_into().expect("deed count fits the narration count");
             let evidence=group.iter().flat_map(|beat|beat.evidence.iter().copied()).collect();
-            (self.beat,self.counter)=(first.id,0);
-            if let Some((sentence,told))=self.realize("deed",&features,first.root,Saying {beat:first.id,evidence,storylet:None,essential:true}) {
+            (self.beat,self.counter)=(beat,0);
+            if let Some((sentence,told))=self.realize("deed",&features,first.root,Saying {beat,evidence,storylet:None,essential:true}) {
                 out.push(sentence);
                 let stated=std::mem::take(&mut self.stated);
-                for beat in group {self.followups(beat,&told,&stated,self.reading.source.text.beat_threshold,out);}
+                for deed in group {self.followups(deed,beat,&told,&stated,self.reading.source.text.beat_threshold,out);}
             }
         }
     }
@@ -972,7 +973,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
                     self.meanwhile(beat, passed, &mut sentences); self.held(beat, passed, &mut sentences);
                     let omitted:Vec<&Beat>=deeds.iter().copied().filter(|deed|self.deed_home(deed).is_none_or(|home|!ids.contains(&home))).collect();
                     let mut accounts=Vec::new();
-                    self.deeds(&omitted,true,&mut accounts);
+                    self.deeds(&omitted,true,Some(beat.id),&mut accounts);
                     if let Some(sentence)=compose_consequences(accounts) {sentences.push(sentence);}
                     // A selected account of the principal's carried wounds already recalls that history.
                     let carried=self.principal().is_some_and(|actor|reading.beats.iter().any(|other|ids.contains(&other.id)&&other.key=="entered-hurt"&&other.features.actor==Some(actor)));
@@ -982,7 +983,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 let mut moment=Vec::new();
                 self.beat_sentences(beat, text.beat_threshold, &mut moment);
                 let caused:Vec<&Beat>=deeds.iter().copied().filter(|deed|self.deed_home(deed)==Some(beat.id)).collect();
-                self.deeds(&caused,false,&mut moment);
+                self.deeds(&caused,false,None,&mut moment);
                 if let Some(sentence)=compose_consequences(moment) {sentences.push(sentence);}
             } else if beat.key == "attack-resolved" && beat.features.degree.is_some_and(|degree| degree != Degree::Miss) {
                 run.push(beat.id);
