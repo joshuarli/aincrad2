@@ -1058,6 +1058,40 @@ mod tests {
     use super::*;
 
     #[test]
+    #[ignore]
+    fn capped_campaign_advances_through_raid_planning() {
+        let mut options=RunOptions {content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),floors:Some(2),players:Some(200),profile:Some("exercise".into()),..RunOptions::default()};
+        exercise::apply_profile(&mut options,true).unwrap();
+        let content=compile(&options).unwrap();
+        let mut world=World::new_shared(content,Arc::clone(&battle_rules().pack),1);
+        world.run_until(SimTime(64021));
+        assert_eq!(world.time,SimTime(64021));
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn capped_runs_plan_only_against_bosses_on_built_floors() {
+        for highest in [1,2] {
+            let options=RunOptions {content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),floors:Some(highest),players:Some(1),..RunOptions::default()};
+            let content=compile(&options).unwrap();
+            assert!(content.runtime.boss_order().iter().all(|id|{let floor=content.runtime.floor_of(content.bosses[id.index()].location);floor>=1&&floor<=highest}),"floor cap {highest} retains a boss outside its built floors");
+            let world=World::new_shared(Arc::clone(&content),Arc::clone(&battle_rules().pack),options.seed);
+            let observer=world.observe(PlayerId(0));
+            let view=a2_sim::view::AgentView::from_observation(&observer);
+            let first=a2_sim::agent::standing_boss(&view,&content).unwrap();
+            assert_eq!(content.runtime.floor_of(first.location),1);
+        }
+    }
+
+    #[test]
+    fn floorless_fixtures_retain_their_active_bosses() {
+        let mut content=test_support::content().clone();
+        content.floors.clear();
+        content.resolve_runtime().unwrap();
+        assert_eq!(content.runtime.boss_order().len(),content.bosses.iter().filter(|boss|!content.is_retired(boss.id)).count());
+    }
+
+    #[test]
     fn a_floor_cap_rebuilds_runtime_references_before_worlds_share_the_pack() {
         for players in [None,Some(1000)] {
             let options=RunOptions {content:Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),floors:Some(1),players,..RunOptions::default()};

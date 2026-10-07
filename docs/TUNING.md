@@ -100,6 +100,103 @@ level, purses, health, housing, trade output or another line stalled. Compare th
 facts with biographies and the week's money/item flows before interpreting a ratio.
 A field boss can block a room even when a raid does muster.
 
+### Floor 1 and 2 feedback loop
+
+Keep the population, floor cap, profile, day cap and seeds explicit. A successful
+run with no invariant errors does not establish that either floor can clear.
+Start with a small repeatable campaign:
+
+```sh
+cargo build --profile iteration -p a2-worldlab
+target/iteration/worldlab batch --profile exercise --players 200 --floors 2 --seeds 1,2,42 --day-cap 60 -o batches/frontier-baseline
+target/iteration/worldlab stuck batches/frontier-baseline/s1
+target/iteration/worldlab weekly batches/frontier-baseline/s1
+```
+
+Read the first missing transition: desired boss, call candidate, announcement,
+signup, arrival, muster, room, attempt and win. Inspect both the frontier boss's
+gates and the campaign-wide boss gates: binding can refuse before a boss identity
+is recorded. Missing denominators mean the gate was not evaluated. They do not
+mean the gate passed. Check readiness and subjective route knowledge alongside
+those counts; increasing a preference cannot repair an inaccessible target.
+
+When a floor cap removes floor definitions, progression must exclude bosses on
+the removed floors even though their dense content definitions remain in the
+pack. Otherwise their places acquire floor number zero and sort ahead of the
+first built floor. A regression checks both one- and two-floor runs before any
+combat calibration is interpreted.
+
+Change one cause, repeat the same three seeds into a new output directory, and
+use `worldlab compare` plus `stuck` to check whether the intended transition
+improved. Content experiments use the same binary. A mechanics fix uses the
+archived baseline binary and the corrected binary, with identical content and
+run options; record both code identities. Advance to isolated battle scenarios
+only when actual attempts expose a combat bottleneck, then repeat the world
+campaign after selecting the battle change.
+
+For reliability, freeze the candidate and run ten seeds to 365 days with the
+same explicit population, floor cap and profile. Report the number clearing each
+floor, each floor's clear days, terminal reasons, deaths and invariant failures.
+Keep stalls and missing Floor 2 clear days in the report. The three-seed probe is
+diagnosis; it is not evidence of reliable clearing. Run the same seeds again for
+a paired comparison when deciding between candidates.
+
+Independent hypotheses can run concurrently. For example, compare eating and
+leisure ablations with a raid-size sweep, all against the same campaign settings:
+
+```sh
+target/iteration/worldlab ablate --only eating --profile exercise --players 200 --floors 2 --seeds 1,2,42 --day-cap 60 -o batches/frontier-eating > batches/frontier-eating.log 2>&1 &
+experiment_eating_pid=$!
+target/iteration/worldlab ablate --only leisure --profile exercise --players 200 --floors 2 --seeds 1,2,42 --day-cap 60 -o batches/frontier-leisure > batches/frontier-leisure.log 2>&1 &
+experiment_leisure_pid=$!
+target/iteration/worldlab sweep 'boss["Bullbous Bow"].raid-min-size.arg[0]=2..2' --profile exercise --players 200 --floors 2 --seeds 1,2,42 --day-cap 60 -o batches/frontier-size > batches/frontier-size.log 2>&1 &
+experiment_size_pid=$!
+experiment_status=0
+for experiment_pid in "$experiment_eating_pid" "$experiment_leisure_pid" "$experiment_size_pid"; do
+    wait "$experiment_pid" || experiment_status=1
+done
+test "$experiment_status" -eq 0
+```
+
+Create the log parent directory first and choose new output names for every
+matrix. Freeze the binary and source tree while the matrix runs. Each command
+preserves its own baseline, variants and `experiment.json`; compare funnel
+effects and their uncertainty before selecting a candidate. Concurrent timings
+include resource contention and are not performance evidence. A run failure is
+a failed experiment, never a zero clear rate. These independent perturbations
+identify candidate causes; test combinations separately if interactions matter.
+
+#### Current three-seed floor probe
+
+The [recorded probe](tuning/frontier-probe-2026-10-07.json) uses the explicit
+200-player, two-floor, 60-day exercise settings above after the floor-cap and
+repeated-signup fixes. All four independent experiment processes reproduced
+identical baseline final hashes for each seed.
+
+| Candidate | Floor 1 clears | Clear days by seed 1 / 2 / 42 | Floor 2 clears | Paired median change in deaths by day 60 |
+|---|---|---|---|---|
+| Corrected baseline | 1/3 | — / 53 / — | 0/3 | — |
+| Eating disabled | 2/3 | — / 50 / 45 | 0/3 | +5 |
+| Leisure disabled | 3/3 | 24 / 24 / 36 | 0/3 | +22 |
+| Bullbous Bow minimum size 3 → 2 | 1/3 | — / 53 / — | 0/3 | 0 |
+| Illfang minimum size 3 → 2 | 3/3 | 53 / 51 / 50 | 0/3 | +1 |
+
+The original capped-run baseline made no calls in any seed. The corrected
+baseline makes 49, 29 and 47 calls; its musters number 1, 5 and 4. Most rejected
+musters lack signers. In seed 2, twelve people reach Floor 2 by day 60, seven
+meet the field boss's level ask, and none of those seven knows a usable route to
+it. Floor 2 raid-size changes therefore do not repair its preceding discovery
+and call gates in this probe.
+
+These perturbations identify preparation, recruitment and later-floor discovery
+as candidates for closer inspection. The leisure ablation changes an entire
+subsystem; it does not isolate leisure scheduling from its modifiers. Its extra
+deaths are counted through day 60, including time after a clear. A clear-day
+comparison has only one paired observation when the baseline clears just one
+seed, even when the variant clears all three. Keep the per-seed outcomes rather
+than interpreting the paired median alone. No perturbation here has been adopted
+or establishes reliable clearing of both floors.
+
 A sweep accepts `NAME=A..B[:STEP]` with signed integers. A unique scalar has a generated
 shorthand such as `raid-notice-minutes`; repeated entity names require the full selector,
 and vector cells require selectors such as `tuning.party-xp.arg[5]`. An ambiguous

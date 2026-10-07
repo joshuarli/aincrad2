@@ -636,6 +636,8 @@ impl RuntimeRefs {
     pub fn storylet(&self, id: StoryletId) -> &RuntimeStorylet { &self.storylets[id.index()] }
     /// The number of the floor a place was written under; 0 for a place of no floor.
     pub fn floor_of(&self, location: LocationId) -> u8 { self.location_floors.get(location.index()).copied().unwrap_or(0) }
+    /// Progression order includes only bosses on built floors. Floorless fixtures
+    /// retain their bosses without requiring campaign floor definitions.
     pub fn boss_order(&self) -> &[BossId] { &self.boss_order }
 }
 impl Content {
@@ -701,7 +703,7 @@ impl Content {
         runtime.location_floors = vec![0; self.locations.len()];
         // A small fixture may name a floor's places without defining them.
         for floor in &self.floors { for location in &floor.locations { if let Some(slot) = runtime.location_floors.get_mut(location.index()) { *slot = floor.number; } } }
-        let mut order: Vec<_> = self.bosses.iter().filter(|boss| !self.is_retired(boss.id)).map(|boss| (runtime.location_floors.get(boss.location.index()).copied().unwrap_or(0), !boss.field, boss.id)).collect();
+        let mut order: Vec<_> = self.bosses.iter().filter(|boss| !self.is_retired(boss.id) && (self.floors.is_empty() || runtime.location_floors.get(boss.location.index()).is_some_and(|floor| *floor > 0))).map(|boss| (runtime.location_floors.get(boss.location.index()).copied().unwrap_or(0), !boss.field, boss.id)).collect();
         order.sort();
         runtime.boss_order = order.into_iter().map(|(_, _, id)| id).collect();
         for fact in &self.facts { runtime.truths.push(fact.truth.as_deref().map(|name| Truth::parse(name).ok_or_else(|| format!("unavailable truth function {name}"))).transpose()?); }

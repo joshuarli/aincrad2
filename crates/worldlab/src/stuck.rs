@@ -45,6 +45,8 @@ fn render(world:&World)->String {
     } else {out.push_str("No raid call against this boss is retained.\n");}
     out.push_str("Evaluated gates for this boss, accumulated up to the saved minute:\n");
     for (stage,counts) in &frontier.gates {gate(&mut out,stage.name(),counts);}
+    out.push_str("Campaign-wide boss gates, including evaluations without a boss identity:\n");
+    for (stage,_) in &frontier.gates {gate(&mut out,stage.name(),&world.tallies.count(*stage));}
     out.push_str("Each denominator counts evaluations of that gate. Present-state checks describe now; recorded outcomes describe what happened. Refusal tallies cannot identify which candidate received each reason, and a no-show outcome alone does not distinguish absence, an activity or another raid.\n");
     out
 }
@@ -54,4 +56,21 @@ pub(super) fn show(root:&Path,day:Option<u32>)->Result<()> {
     let at=day.map(|day|storage::saved_day(&saved,day)).transpose()?;
     print!("{}",render(at.as_ref().unwrap_or(&saved.world)));
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_sim::instrumentation::{Reason,Stage};
+
+    #[test]
+    fn campaign_gates_show_refusals_without_a_boss_identity() {
+        let content=crate::test_support::content();
+        let mut world=World::new(content,&a2_battle::BattlePack::default(),1);
+        world.tallies.note(Stage::BossCallCandidate,None,Err(Reason::UnknownRoom));
+        let text=render(&world);
+        assert!(text.contains("Campaign-wide boss gates, including evaluations without a boss identity:"));
+        assert!(text.contains("boss-call-candidate: 1 evaluated, 0 passed (0/1000); unknown-room 1"));
+        assert!(text.contains("boss-call-candidate: not evaluated"));
+    }
 }

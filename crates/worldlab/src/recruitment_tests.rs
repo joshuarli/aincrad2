@@ -26,7 +26,7 @@ fn the_authored_tavern_sales_plan_offers_a_paid_fact_after_its_social_episode() 
     let action = Action::HangOut { slot: u8::try_from(slot).unwrap() };
     world.players[0].mind.intention = Some(IntentionStatus { goal: 0, method: method_id, step: 0,
         steps: [BoundStep::Action(action.clone()), BoundStep::Pending { method: method_id, step: u8::try_from(proposal_step).unwrap(), goal: goal_id, target: 1 }].into(),
-        last_step_at: world.time, assumptions: [].into(), utility: 1000, started: world.time, protected_until: world.time.plus_minutes(360), failures: 0, reasons: [].into() });
+        last_step_at: world.time, assumptions: [].into(), utility: 1000, started: world.time, protected_until: world.time.plus_minutes(360), failures: 0, reasons: [].into() }).into();
     assert_eq!(world.apply(seller, Turn { acts: vec![], action }).action_failure, None);
     let end = world.players[0].activity.as_ref().unwrap().ends;
     world.run_until(end);
@@ -87,7 +87,7 @@ fn explicit_recruitment_works_without_gossip_through_the_shared_controller_verbs
     let goal_id = goal.id;
     // An announcement is an explicit invitation even when it came from an
     // opportunistic offer rather than the actor's current career plan.
-    world.players[0].mind.intention = None;
+    world.players[0].mind.intention = None.into();
     let recruitment = a2_sim::agent::decide(&world.observe(organizer), &content);
     let tells: Vec<_> = recruitment.acts.into_iter().filter(|act| matches!(act, Act::Tell { .. })).collect();
     assert_eq!(tells.len(), 5);

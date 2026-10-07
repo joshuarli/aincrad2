@@ -292,7 +292,9 @@ impl World {
         if let Proposal::RaidSignup {boss}=proposal {
             if self.nerve_level(player)>=4 {return Err(Failure::NotAllowedHere);}
             let id=self.standing.commitments.iter().find(|c|c.phase==CPhase::Open&&c.created_by==to&&matches!(c.proposal,Proposal::RaidSignup {boss:b} if b==boss)&&self.time<c.window.start).map(|c|c.id).ok_or(Failure::TargetUnavailable)?;
-            if self.standing.commitments[id.index()].obligations.iter().any(|o|o.who==player)||self.standing.messages.iter().any(|m|m.from==player&&m.to==to&&m.commitment==id&&!m.read) {return Err(Failure::InvalidParams);}
+            // A refusal resolves this applicant's request for this call. Resending it
+            // would wake waiting companions again without advancing the meeting.
+            if self.standing.commitments[id.index()].obligations.iter().any(|o|o.who==player)||self.standing.messages.iter().any(|m|m.from==player&&m.to==to&&m.commitment==id) {return Err(Failure::InvalidParams);}
             self.send_proposal_message(player,to,id);
             return Ok(());
         }
@@ -1046,6 +1048,25 @@ mod tests {
         c.commitment_kinds.push(CommitmentKindDef {name:"raid-sign-up".into(),grace_minutes:30});
         c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:10,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:2});
         let mut world=World::new(&c,&a2_battle::BattlePack::default(),1);world.queue.clear();world
+    }
+
+    #[test]
+    fn a_refused_signup_cannot_request_the_same_call_again() {
+        let mut world=fixture();
+        world.queue.clear();
+        let caller=PlayerId(0);let applicant=PlayerId(1);let boss=BossId(0);
+        world.announce_raid(caller,boss,LocationId(0),Window {start:SimTime(60),end:SimTime(90)}).unwrap();
+        world.propose(applicant,caller,Proposal::RaidSignup {boss},None).unwrap();
+        let message=*world.players[caller.index()].standing.inbox.last().unwrap();
+        world.reply(caller,message,false).unwrap();
+        let messages=world.standing.messages.len();let queued=world.queue.len();
+        assert_eq!(world.propose(applicant,caller,Proposal::RaidSignup {boss},None),Err(Failure::InvalidParams));
+        assert_eq!(world.standing.messages.len(),messages);
+        assert_eq!(world.queue.len(),queued);
+        world.time=SimTime(100);
+        world.deadline(CommitmentId(0));
+        world.announce_raid(caller,boss,LocationId(0),Window {start:SimTime(160),end:SimTime(190)}).unwrap();
+        assert_eq!(world.propose(applicant,caller,Proposal::RaidSignup {boss},None),Ok(()));
     }
     fn belief(value:i32,confidence:i32,source:Source)->Belief {Belief {key:FactKey {kind:FactKindId(0),a:0,b:0},value,confidence:Permille::new(confidence),source,hops:1,learned:SimTime::ZERO,contested:false}}
     fn window()->Window {Window {start:SimTime(10),end:SimTime(100)}}
