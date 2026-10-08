@@ -686,9 +686,19 @@ impl World {
     /// two need not be standing together for this; the day agreed is the end of it.
     fn wind_up_commission(&mut self,id:CommitmentId) {
         let c=self.standing.commitments[id.index()].clone();
-        if c.phase!=CPhase::Open||c.obligations[0].status!=OStatus::Met {return;}
+        if c.phase!=CPhase::Open {return;}
         let (customer,maker)=(c.created_by,c.recipient);
         if !self.players[customer.index()].is_alive()||!self.players[maker.index()].is_alive() {return;}
+        if c.obligations[0].status!=OStatus::Met {
+            let Duty::Give(handed)=&c.obligations[0].duty else {unreachable!("an order begins with a handing over")};
+            if c.obligations[0].status==OStatus::Pending&&c.location==Some(self.players[customer.index()].body.location)&&c.location.is_some_and(|at|self.players[maker.index()].body.location!=at)&&self.validate_bundle(customer,handed).is_ok() {
+                // A ready giver cannot hand things to an absent receiver. Close
+                // unreachable duties before the failed work can trigger a break.
+                for index in [0,2,3] {self.terminal_obligation(id,index,OStatus::Void);}
+                self.terminal_obligation(id,1,OStatus::Broken(BreakReason::NoShow));
+            }
+            return;
+        }
         if c.obligations[1].status==OStatus::Met {
             if c.obligations[2].status==OStatus::Pending {
                 match c.obligations[2].duty.clone() {
@@ -1797,6 +1807,53 @@ mod tests {
     #[test]
     fn undelivered_commission_does_not_blame_smith_for_work_they_could_not_do() {
         let mut w=fixture();let item=w.players[0].weapon.unwrap();let temper=crate::tests::recipe(std::sync::Arc::make_mut(&mut w.content),SkillId(0),Station::Forge,Made::Tempering {plus:1,success:Permille::ONE});w.propose(PlayerId(0),PlayerId(1),Proposal::Commission {recipe:temper,item:Some(item),materials:Bundle {goods:Vec::new()},payment:Bundle {goods:Vec::new()},at:LocationId(1),window:window()},None).unwrap();reply_latest(&mut w,PlayerId(1));w.time=SimTime(100);w.deadline(CommitmentId(0));assert!(matches!(w.standing.commitments[0].obligations[0].status,OStatus::Broken(_)));assert!(w.standing.commitments[0].obligations[1..].iter().all(|o|o.status==OStatus::Void));assert_eq!(w.items[item.index()].owner,ItemOwner::Player(PlayerId(0)));
+    }
+    fn a_ready_commission_customer_waiting_for_an_absent_maker()->(World,CommitmentId,ItemId,Bundle,Window) {
+        let (mut world,at,window,_)=known_help_recipient();let (customer,maker)=(PlayerId(1),PlayerId(0));
+        let item=world.players[customer.index()].weapon.unwrap();let recipe=crate::tests::recipe(std::sync::Arc::make_mut(&mut world.content),SkillId(0),Station::Forge,Made::Tempering {plus:1,success:Permille::ONE});
+        world.add_stock(customer,a2_base::Stock::Hide,4,Some(crate::ledger::Source::Birth)).unwrap();
+        let materials=Bundle {goods:vec![Good::Stock {stock:a2_base::Stock::Hide,amount:4}]};let payment=Bundle {goods:vec![Good::Col {amount:80}]};
+        world.propose(customer,maker,Proposal::Commission {recipe,item:Some(item),materials,payment,at,window:window.clone()},None).unwrap();reply_latest(&mut world,maker);
+        let promise=world.standing.commitments.last().unwrap().id;let handover=match &world.standing.commitments[promise.index()].obligations[0].duty {Duty::Give(bundle)=>bundle.clone(),_=>unreachable!()};
+        world.players[maker.index()].body.location=world.content.locations.iter().find(|place|place.id!=at).unwrap().id;
+        for minute in window.start.0..window.end.0 {
+            world.move_clock(SimTime(minute));assert_eq!(world.players[customer.index()].body.location,at);world.validate_bundle(customer,&handover).unwrap();world.settle_commitments(customer);
+            assert!(world.standing.commitments[promise.index()].obligations.iter().all(|obligation|obligation.status==OStatus::Pending));
+        }
+        (world,promise,item,handover,window)
+    }
+    #[test]
+    fn a_ready_commission_customer_is_not_blamed_when_the_maker_never_comes() {
+        let (mut world,promise,item,handover,window)=a_ready_commission_customer_waiting_for_an_absent_maker();let (customer,maker)=(PlayerId(1),PlayerId(0));
+        let before=(world.players[customer.index()].nerve.stress,world.players[customer.index()].renown.karma,world.players[customer.index()].wallet,world.players[maker.index()].wallet);let events=world.chronicle.len();
+        let cause=world.content.stress_cause(a2_content::stats::StressCauseName::Betrayed).unwrap();let felt=mul_div(mul_div(i64::from(world.content.leisure.strain_of(cause)),world.rate(customer,Stat::StressGain),1000),world.rate(customer,Stat::StressGainFrom(cause)),1000);
+        let disappointed=u16::try_from((i64::from(before.0)+felt).min(100)).unwrap();
+        world.move_clock(window.end);world.deadline(promise);let duties=&world.standing.commitments[promise.index()].obligations;
+        assert_eq!(duties[0].status,OStatus::Void);assert_eq!(duties[1].status,OStatus::Broken(BreakReason::NoShow));assert_eq!(duties[2].status,OStatus::Void);assert_eq!(duties[3].status,OStatus::Void);
+        assert_eq!((world.players[customer.index()].nerve.stress,world.players[customer.index()].renown.karma,world.players[customer.index()].wallet,world.players[maker.index()].wallet),(disappointed,before.1,before.2,before.3));
+        assert_eq!(world.items[item.index()].owner,ItemOwner::Player(customer));world.validate_bundle(customer,&handover).unwrap();world.ledger.validate(&world.ledger_holdings()).unwrap();
+        let broken=world.content.deeds.iter().find(|deed|deed.name=="broken-word").unwrap().id;assert_eq!(world.players[customer.index()].renown.deeds.get(broken.index()).copied().unwrap_or(0),0);
+        let breaks:Vec<_>=world.chronicle[events..].iter().filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::CommitmentBroken)).collect();
+        assert_eq!(breaks.len(),1);assert_eq!(breaks[0].actors.first(),Some(&maker));assert_eq!(breaks[0].commitment,Some(promise));
+        let strains:Vec<_>=world.chronicle[events..].iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="nerve-strained"&&event.actors.first()==Some(&customer)).collect();
+        assert_eq!(strains.len(),1);assert!(strains[0].reasons.iter().any(|reason|reason.reference==a2_protocol::ReasonRef::Event(breaks[0].id)));
+    }
+    #[test]
+    fn a_commission_customers_nerve_v_withdrawal_cannot_break_an_unearned_payment() {
+        let (mut world,promise,item,handover,window)=a_ready_commission_customer_waiting_for_an_absent_maker();let (customer,maker)=(PlayerId(1),PlayerId(0));
+        world.players[customer.index()].nerve.stress=97;
+        // An unarmed repeat crossing still causes scalar withdrawal and its
+        // recursive duty failure, without selecting another permanent gift.
+        world.players[customer.index()].nerve.course.armed&=!(1<<4);
+        assert_eq!(world.nerve_level(customer),4);assert!(!world.withdrawn(&world.players[customer.index()]));
+        let wallets=(world.players[customer.index()].wallet,world.players[maker.index()].wallet);let events=world.chronicle.len();world.move_clock(window.end);world.deadline(promise);
+        assert_eq!(world.nerve_level(customer),5);assert!(world.withdrawn(&world.players[customer.index()]));
+        assert_eq!(world.standing.commitments[promise.index()].obligations.iter().map(|duty|duty.status.clone()).collect::<Vec<_>>(),vec![OStatus::Void,OStatus::Broken(BreakReason::NoShow),OStatus::Void,OStatus::Void]);
+        assert_eq!((world.players[customer.index()].wallet,world.players[maker.index()].wallet),wallets);assert_eq!(world.items[item.index()].owner,ItemOwner::Player(customer));world.validate_bundle(customer,&handover).unwrap();world.ledger.validate(&world.ledger_holdings()).unwrap();
+        let broken=world.content.deeds.iter().find(|deed|deed.name=="broken-word").unwrap().id;assert_eq!(world.players[customer.index()].renown.deeds.get(broken.index()).copied().unwrap_or(0),0);
+        let breaks:Vec<_>=world.chronicle[events..].iter().filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::CommitmentBroken)).collect();
+        assert_eq!(breaks.len(),1);assert_eq!(breaks[0].actors.first(),Some(&maker));assert_eq!(breaks[0].commitment,Some(promise));
+        let strain=world.chronicle[events..].iter().find(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::NerveStrained)&&event.actors.first()==Some(&customer)).unwrap();assert!(strain.reasons.iter().any(|reason|reason.reference==a2_protocol::ReasonRef::Event(breaks[0].id)));
     }
     #[test]
     fn exchanges_conserve_money_and_finish_exactly_once_across_amounts() {

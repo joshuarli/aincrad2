@@ -522,8 +522,14 @@ the grace of 60 minutes after the window opens before the raid forms.
    the customer's separate payment `Give` execute. Merely accepting the
    commission or handing over materials never earns payment.
 
-If the handover never happens, the work and return are `Void`; if the return does not happen, the
-payment is `Void`.
+If the customer is at the agreed meeting with the promised things and the living
+maker is absent when the commission expires, the maker's work is `Broken(NoShow)`. The ready customer's
+handover is `Void`, as are the return of a piece never lent and payment for work
+never done. The customer can feel let down by that maker's broken word, without
+receiving a broken-word deed or karma penalty of their own. Otherwise, without a
+handover the dependent work and return are `Void`; actual missing customer goods
+or the customer's absence retain their ordinary failure judgments. If the return
+does not happen, payment is `Void`.
 
 Monetary `Pay` amounts, individual `Col` goods and the aggregate col in a bundle above `i32::MAX` are
 rejected as invalid parameters before mutation, even though wallets use `u32`. Bundle validation also checks
