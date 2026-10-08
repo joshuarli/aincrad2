@@ -318,7 +318,7 @@ impl<'a> Ctx<'a> {
     fn within(&self,floor:Option<&a2_content::FloorDef>)->bool {floor.zip(self.reached).is_none_or(|(floor,reached)|floor.number<=reached)}
     pub(super) fn reached_location(&self,id:LocationId)->bool {self.within(a2_analysis::floors::of_location(&self.saved.content,id))}
     pub(super) fn reached_monster(&self,id:MonsterId)->bool {self.within(self.saved.content.floors.iter().find(|floor|floor.monsters.contains(&id)))}
-    pub(super) fn reached_boss(&self,id:BossId)->bool {self.within(a2_analysis::floors::of_boss(&self.saved.content,id))}
+    pub(super) fn reached_boss(&self,id:BossId)->bool {self.reached_location(self.saved.content.bosses[id.index()].location)}
 
     /// The attribute that gives an entry its picture, and has the page draw the shape and the recipe's colours.
     pub(super) fn icon_attr(&self,recipe:Option<a2_content::codex::Recipe>)->String {
@@ -560,11 +560,11 @@ impl<'a> Ctx<'a> {
         for place in content.locations.iter().filter(|place|self.reached_location(place.id)) {
             places.entry(super::floors::of_location(content,place.id).map(|floor|floor.number)).or_default().push(row(self.mention(Ref::Location(place.id)),String::new()));
         }
-        let fallen=super::floors::clears(&self.saved.world,content);
         let mut bosses:BTreeMap<Option<u8>,Vec<Value>>=BTreeMap::new();
         for boss in content.bosses.iter().filter(|boss|self.reached_boss(boss.id)) {
-            let status=fallen.iter().find(|clear|clear.boss==boss.id).map_or_else(||"standing".to_owned(),|clear|format!("fell day {}",clear.time.day()));
-            bosses.entry(super::floors::of_boss(content,boss.id).map(|floor|floor.number)).or_default().push(row(self.mention(Ref::Boss(boss.id)),status));
+            let status=self.saved.world.bosses[boss.id.index()].fallen.map_or_else(||"standing".to_owned(),|(time,_)|format!("fell day {}",time.day()));
+            let role=if boss.field {"Field boss"} else {"Floor boss"};
+            bosses.entry(super::floors::of_location(content,boss.location).map(|floor|floor.number)).or_default().push(row(self.mention(Ref::Boss(boss.id)),format!("{role} · {status}")));
         }
         // A column's rows under the floor each belongs to: the floors in order, then whatever belongs to none.
         let column=|title:&str,floors:BTreeMap<Option<u8>,Vec<Value>>,other:&str| {
@@ -574,7 +574,7 @@ impl<'a> Ctx<'a> {
             context! {title,count,groups}
         };
         let (players,fields,moments)=self.players_directory();
-        self.assets.render("floor-guide.html",context! {players,fields,moments,columns=>[column("Bestiary",bestiary,"Other creatures"),column("Places",places,"Other places"),column("Floor bosses",bosses,"Other bosses")]})
+        self.assets.render("floor-guide.html",context! {players,fields,moments,columns=>[column("Bestiary",bestiary,"Other creatures"),column("Places",places,"Other places"),column("Bosses",bosses,"Other bosses")]})
     }
 
     /// The guide's players in the order of the standings, the fields they can be ranked by, and
@@ -637,12 +637,15 @@ impl<'a> Ctx<'a> {
         }
         found
     }
-    /// A floor boss: where it waits, what each stretch of the fight brings, and what beating it wins.
+    /// A boss: where it waits, what each stretch of the fight brings, and what beating it wins.
     fn boss_sheet(&self,id:BossId)->Entry {
         let saved=self.saved;let boss=&saved.content.bosses[id.index()];
         let mirrored=saved.world.links.bosses.get(id.index()).copied().flatten().and_then(|index|saved.battle.bridge.as_ref()?.bosses.get(usize::from(index)));
         let mut facts=Facts::default().add("Lair",self.mention(Ref::Location(boss.location))).add(self.mention_as(Word::AdvisedPower,"Advised power"),boss.recommended_power)
             .add("Guard",self.mention(Ref::Monster(boss.sentinel))).add(self.mention_as(Word::LastBlow,"Reward"),self.mention(Ref::Kind(boss.reward)));
+        if boss.field {
+            if let Some(level)=saved.content.labyrinths.iter().flat_map(|labyrinth|&labyrinth.levels).find(|level|level.barred_by==Some(id)) {facts=facts.add("Opens",self.mention(Ref::Location(level.location)));}
+        } else if let Some(floor)=saved.content.floors.iter().find(|floor|floor.boss==Some(id)) {facts=facts.add("Clears",format!("Floor {}",floor.number));}
         if let Some(mirrored)=mirrored {facts=facts.add("In a fight",self.mention(Rule::Species(mirrored.species)));}
         let phases:Vec<String>=boss.phases.iter().enumerate().map(|(index,phase)| {
             let mut said=Prose::new(if index==0 {"From the start".to_owned()} else {format!("Below {} of its strength",scales::percent(i64::from(phase.below_hp.get())))}).say(": the ").then(self.the(Term::Pattern(phase.pattern))).say(" pattern");
@@ -654,8 +657,8 @@ impl<'a> Ctx<'a> {
             format!("{}.",self.prose(&said))
         }).collect();
         let body=Blocks::default().facts(facts,"").heading(self.mention_as(Word::Phase,"Phases")).steps("phases",phases).html(self.assets);
-        // With one floor "the floor boss" says which; with more, the floor is named.
-        let eyebrow=match a2_analysis::floors::of_boss(&saved.content,id) {Some(floor) if saved.content.floors.len()>1=>format!("Floor {} boss",floor.number),_=>"Floor boss".into()};
+        // Field bosses open a labyrinth route; only the floor's completion boss clears it.
+        let eyebrow=if boss.field {"Field boss".into()} else {match a2_analysis::floors::of_boss(&saved.content,id) {Some(floor) if saved.content.floors.len()>1=>format!("Floor {} boss",floor.number),_=>"Floor boss".into()}};
         Entry {kind:"boss",eyebrow,title:self.label(Ref::Boss(id)),tip:format!("{} phases · advised power {}",boss.phases.len(),boss.recommended_power),body,attrs:String::new()}
     }
     /// A kind of creature: what it is, where it is met and what it may leave behind.

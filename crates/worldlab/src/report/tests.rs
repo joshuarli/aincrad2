@@ -1292,10 +1292,10 @@ fn the_world_sidebar_links_to_one_four_column_floor_guide() {
     let players:Vec<_>=directory.split("data-player-id=\"").skip(1).map(|rest|rest.split('"').next().unwrap().parse::<u32>().unwrap()).collect();
     let expected:Vec<_>=Standings::new(&saved).order.iter().map(|id|id.0).collect();
     assert_eq!(players,expected,"the complete directory begins in XP rank order");
-    assert!(directory.contains("<h3>Players")&&directory.contains("<h3>Bestiary")&&directory.contains("<h3>Places")&&directory.contains("<h3>Floor bosses"),"all four columns appear in one floor guide");
+    assert!(directory.contains("<h3>Players")&&directory.contains("<h3>Bestiary")&&directory.contains("<h3>Places")&&directory.contains("<h3>Bosses"),"all four columns appear in one floor guide");
     assert_eq!(directory.matches("data-kind=\"monster\"").count(),saved.content.monsters.len(),"every compiled creature appears in the bestiary column");
     assert_eq!(directory.matches("data-kind=\"location\"").count(),saved.content.locations.len(),"every place appears in the places column");
-    assert_eq!(directory.matches("data-kind=\"boss\"").count(),saved.content.bosses.len(),"every boss appears in the floor bosses column");
+    assert_eq!(directory.matches("data-kind=\"boss\"").count(),saved.content.bosses.len(),"every boss appears in the bosses column");
     for monster in &saved.content.monsters {assert!(html.contains(&format!("data-sheet=\"m{}\"",monster.id.0)),"{} has an entry",monster.name);}
     assert!(html.contains("<title>A world history · seed 1</title>"),"the seed rides in the title");
     for gone in ["A single world","A recorded history","words ·","it needs no network","colophon","In this history","Everything in this history","<p class=\"label\">Chapter","The world at work","All four columns","class=\"tl-plot traffic\""] {assert!(!html.contains(gone),"{gone} tells the reader nothing");}
@@ -1303,6 +1303,36 @@ fn the_world_sidebar_links_to_one_four_column_floor_guide() {
     assert!(style.contains("#page { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }")&&style.contains(".world-sidebar {\n    position: sticky;"),"the world guide stays beside the story as it scrolls");
     assert!(!style.contains("@media (max-width:"),"the report keeps its desktop layout at every width");
     assert!(include_str!("app.js").contains(".chapter-nav a[data-chapter]"),"the script marks the section being read");
+}
+#[test]
+fn the_guide_and_inspectors_distinguish_field_bosses_from_floor_bosses() {
+    let saved=fame_fixture();let mut ctx=context(saved);ctx.reached=Some(1);
+    let bullbous=saved.content.bosses.iter().find(|boss|boss.name=="Bullbous Bow").unwrap();
+    let asterius=saved.content.bosses.iter().find(|boss|boss.name=="Asterius The Taurus King").unwrap();
+    assert!(bullbous.field&&!asterius.field,"the shipped bosses have different progression roles");
+    assert!(!ctx.reached_boss(bullbous.id),"Floor 2's field boss is hidden until its floor is reached");
+    let first=sheet(&ctx,Ref::Directory(sheets::Directory::Floor));
+    assert!(!first.contains(&format!("data-ref=\"b{}\"",bullbous.id.0)),"the first-floor guide excludes later field bosses");
+    let mut ctx=context(saved);ctx.reached=Some(2);
+    assert!(ctx.reached_boss(bullbous.id),"Floor 2's field boss appears when its floor is reached");
+    let field=sheet(&ctx,Ref::Boss(bullbous.id));
+    let floor=sheet(&ctx,Ref::Boss(asterius.id));
+    assert!(field.contains("data-eyebrow=\"Field boss\"")&&!field.contains("data-eyebrow=\"Floor 2 boss\""),"Bullbous is the field boss: {field}");
+    assert!(floor.contains("data-eyebrow=\"Floor 2 boss\""),"Asterius clears the floor: {floor}");
+    let lapis=saved.content.locations.iter().find(|place|place.name=="Lapis Labyrinth").unwrap();
+    assert!(field.contains("<dt>Opens</dt>")&&field.contains(&format!("data-ref=\"l{}\"",lapis.id.0))&&!field.contains("<dt>Clears</dt>"),"the field boss opens its barred labyrinth level: {field}");
+    assert!(floor.contains("<dt>Clears</dt><dd>Floor 2</dd>")&&!floor.contains("<dt>Opens</dt>"),"the floor boss clears Floor 2: {floor}");
+    let directory=sheet(&ctx,Ref::Directory(sheets::Directory::Floor));
+    assert!(directory.contains("<h3>Bosses"),"the column includes both roles: {directory}");
+    let bosses=directory.split("<h3>Bosses").nth(1).unwrap();
+    let second=bosses.split("<h4>Floor 2</h4>").nth(1).unwrap().split("</section>").next().unwrap();
+    for (boss,role) in [(bullbous,"Field boss"),(asterius,"Floor boss")] {
+        assert!(second.contains(&format!("data-ref=\"b{}\"",boss.id.0)),"{} belongs under Floor 2",boss.name);
+        let row=directory.split(&format!("data-ref=\"b{}\"",boss.id.0)).nth(1).unwrap().split("</li>").next().unwrap();
+        let status=saved.world.bosses[boss.id.index()].fallen.map_or_else(||"standing".to_owned(),|(time,_)|format!("fell day {}",time.day()));
+        assert!(row.contains(&format!("<small>{role} · {status}</small>")),"{} has its role beside its status: {row}",boss.name);
+    }
+    assert_eq!(directory.matches("data-kind=\"boss\"").count(),saved.content.bosses.iter().filter(|boss|ctx.reached_boss(boss.id)).count(),"both boss roles remain in the guide");
 }
 #[test]
 fn tooltips_wait_for_hover_intent_and_never_stack() {
@@ -1671,8 +1701,10 @@ fn two_floors()->(SavedRun,crate::storage::FloorSnapshot,crate::storage::FloorSn
     event(&mut saved,"near-death",vec![PlayerId(3)],200);
     let cleared=|saved:&mut SavedRun,by:Vec<PlayerId>,day:u32,boss:BossId,room:LocationId|{
         saved.world.time=SimTime(day*1440);
+        let winner=by[0];
         let fell=event(saved,"boss-cleared",by,day*1440);
         let recorded=&mut saved.world.chronicle[fell.index()];recorded.value=i32::from(boss.0);recorded.location=room;
+        saved.world.bosses[boss.index()].fallen=Some((saved.world.time,winner));
         FloorSnapshot {floor:u8::try_from(boss.0+1).unwrap(),boss,time:saved.world.time,world:saved.world.clone()}
     };
     let first=cleared(&mut saved,vec![PlayerId(0),PlayerId(1)],5,BossId(0),lair);
@@ -1757,8 +1789,8 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     let (lower_directory,upper_directory)=(entry_in(&html,"floor-1","directory-floor"),entry_in(&html,"floor-2","directory-floor"));
     assert!(!lower_directory.contains("Taurus Throne")&&!lower_directory.contains("Asterius")&&upper_directory.contains("Taurus Throne")&&upper_directory.contains("Asterius the Taurus King"));
     assert_eq!((lower_directory.matches("data-kind=\"location\"").count(),upper_directory.matches("data-kind=\"location\"").count()),(saved.content.locations.len()-1,saved.content.locations.len()));
-    assert!(lower_directory.contains("<h4>Floor 1</h4>")&&lower_directory.contains("<small>fell day 5</small>")&&!lower_directory.contains("<h4>Floor 2</h4>"));
-    assert!(upper_directory.contains("<small>fell day 5</small>")&&upper_directory.contains("<h4>Floor 2</h4>")&&upper_directory.contains("<small>fell day 9</small>"));
+    assert!(lower_directory.contains("<h4>Floor 1</h4>")&&lower_directory.contains("<small>Floor boss · fell day 5</small>")&&!lower_directory.contains("<h4>Floor 2</h4>"));
+    assert!(upper_directory.contains("<small>Floor boss · fell day 5</small>")&&upper_directory.contains("<h4>Floor 2</h4>")&&upper_directory.contains("<small>Floor boss · fell day 9</small>"));
     assert_eq!(stored("b1"),[Some(vec!["floor-2"])],"the upper lord has an entry only where his floor has been reached");
     assert!(html.contains("data-eyebrow=\"Floor 2 boss\"")&&html.contains("data-eyebrow=\"Floor 1 boss\""));
     // Each tab's chapters tell its own floor, between the fall below and its own.
@@ -1819,7 +1851,7 @@ fn a_link_names_its_floor_and_opens_its_entry_as_that_floor_knew_it() {
 fn a_run_that_stopped_on_a_floor_it_had_not_completed_ends_on_that_floors_tab() {
     let (mut saved,first,_)=two_floors();
     // The second floor never fell: the run stalled on it on day 9.
-    saved.world.chronicle.pop();saved.world.ended=Some(EndReason::Stalled);saved.floors=vec![first];
+    saved.world.chronicle.pop();saved.world.bosses[1].fallen=None;saved.world.ended=Some(EndReason::Stalled);saved.floors=vec![first];
     let html=render(&saved);
     let bar=html.split("<nav class=\"floor-tabs\" aria-label=\"Floors\">").nth(1).unwrap().split("</nav>").next().unwrap();
     assert_eq!(bar,"<a href=\"#floor-1\" data-floor=\"floor-1\"><span>Floor 1</span><small>cleared day 5</small></a><a href=\"#floor-2\" data-floor=\"floor-2\" aria-current=\"true\"><span>Floor 2</span><small>unfinished · day 9</small></a>");
@@ -1828,7 +1860,7 @@ fn a_run_that_stopped_on_a_floor_it_had_not_completed_ends_on_that_floors_tab() 
     assert!(told.contains("A history of 6 players through day 9, with floor 2 still standing.")&&told.contains("Floor 2 remained uncleared when this run stopped at its 10-day limit."),"{told}");
     assert!(told.contains("No attempt on the boss of floor 2 appears in the chronicle."),"{told}");
     let bosses=entry_in(&html,"floor-2","directory-floor");
-    assert!(bosses.contains("<small>fell day 5</small>")&&bosses.contains("<h4>Floor 2</h4>")&&bosses.contains("<small>standing</small>"));
+    assert!(bosses.contains("<small>Floor boss · fell day 5</small>")&&bosses.contains("<h4>Floor 2</h4>")&&bosses.contains("<small>Floor boss · standing</small>"));
     assert_eq!(leaderboard(&html,"floor-2"),[0,5,4,3,2,1]);
     // A run that never completed a floor has the one tab, of the floor it began on.
     let mut never=fixture();never.world.time=SimTime(3*1440);
