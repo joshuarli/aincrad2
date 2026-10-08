@@ -105,30 +105,6 @@ location "Town Watch Beat" {
     encounter-table "Town Watch Beat"
 }
 
-location "Kobold Warrens" {
-    kind "labyrinth"
-    safe #false
-    level-min 2
-    level-max 3
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 60
-    respawn-per-hour 3
-    encounter-table "Kobold Warrens"
-}
-
-location "Sunken Spider Den" {
-    kind "labyrinth"
-    safe #false
-    level-min 2
-    level-max 3
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 50
-    respawn-per-hour 3
-    encounter-table "Sunken Spider Den"
-}
-
 location "Burrow Depths" {
     kind "labyrinth"
     safe #false
@@ -218,22 +194,6 @@ edge "route-7" {
 
 edge "route-8" {
     from "Town Watch Beat"
-    to "Kobold Warrens"
-    minutes 30
-    hidden #false
-    encounter-rate 1
-}
-
-edge "route-9" {
-    from "Kobold Warrens"
-    to "Sunken Spider Den"
-    minutes 30
-    hidden #false
-    encounter-rate 1
-}
-
-edge "route-10" {
-    from "Sunken Spider Den"
     to "Burrow Depths"
     minutes 30
     hidden #false
@@ -353,19 +313,13 @@ encounter-table "East Hills" {
 encounter-table "Town Watch Beat" {
     group "Ruin Kobold Sentry" count=1 weight=85
     group "Ruin Kobold Sentry" count=2 weight=15
-}
-
-encounter-table "Kobold Warrens" {
     group "Ruin Kobold Guard" count=1 weight=85
     group "Ruin Kobold Guard" count=2 weight=15
-}
-
-encounter-table "Sunken Spider Den" {
-    group "Ruin Kobold Trooper" count=1 weight=85
-    group "Ruin Kobold Trooper" count=2 weight=15
 }
 
 encounter-table "Burrow Depths" {
     group "Ruin Kobold Vanguard" count=1 weight=85
     group "Ruin Kobold Vanguard" count=2 weight=15
+    group "Ruin Kobold Trooper" count=1 weight=85
+    group "Ruin Kobold Trooper" count=2 weight=15
 }

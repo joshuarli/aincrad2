@@ -126,19 +126,6 @@ location "Lapis Labyrinth" {
     encounter-table "Lapis Labyrinth"
 }
 
-// A narrower blue ramp switchbacks up the mesa flank, its outer edge open to four hundred feet of air. The stone hums underfoot when the wind gusts, and blue veins glitter where boots have worn them smooth.
-location "Blue Ramp Approach" {
-    kind "labyrinth"
-    safe #false
-    level-min 3
-    level-max 4
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 4
-    respawn-per-hour 6
-    encounter-table "Blue Ramp Approach"
-}
-
 // A long gallery lined with paired horns set into the walls like the ribs of some great beast. The air hangs still and close here, and every footstep comes back doubled from the stone.
 location "Horned Gallery" {
     kind "labyrinth"
@@ -150,32 +137,6 @@ location "Horned Gallery" {
     spawn-pool 4
     respawn-per-hour 6
     encounter-table "Horned Gallery"
-}
-
-// A vertical shaft cut through the mesa cap lets the sky in, with stairs winding round its walls past juniper roots. Gusts climb the shaft without warning and throw dust across the steps, so the edge rail is polished by gripping hands.
-location "Wind Shaft Stairs" {
-    kind "labyrinth"
-    safe #false
-    level-min 4
-    level-max 4
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 4
-    respawn-per-hour 6
-    encounter-table "Wind Shaft Stairs"
-}
-
-// A round court strewn with thrown iron rings half buried in red dust, ringed by low pillars scored with horn grooves. The wind moves in circles here, lifting dust devils that cross and recross the floor.
-location "Ring Court" {
-    kind "labyrinth"
-    safe #false
-    level-min 4
-    level-max 4
-    inn-price 0
-    encounters-per-hour 3
-    spawn-pool 4
-    respawn-per-hour 6
-    encounter-table "Ring Court"
 }
 
 // A steep stair of dark blue stone climbs between tall pillars toward the throne hall, the veins in the walls running thick as ropes. The air thins and cools near the top, and the hoof-scored floor rings like a bell under iron.
@@ -276,46 +237,22 @@ edge "floor-2-labyrinth-door" {
 }
 
 edge "floor-2-level-1-stair" {
-    from "Blue Ramp Approach"
-    to "Lapis Labyrinth"
-    minutes 30
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-2-level-2-stair" {
-    from "Blue Ramp Approach"
+    from "Lapis Labyrinth"
     to "Horned Gallery"
     minutes 30
     hidden #false
     encounter-rate 0
 }
 
-edge "floor-2-level-3-stair" {
+edge "floor-2-level-2-stair" {
     from "Horned Gallery"
-    to "Wind Shaft Stairs"
-    minutes 30
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-2-level-4-stair" {
-    from "Ring Court"
-    to "Wind Shaft Stairs"
-    minutes 30
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-2-level-5-stair" {
-    from "Ring Court"
     to "Throne Approach"
     minutes 30
     hidden #false
     encounter-rate 0
 }
 
-edge "floor-2-level-6-stair" {
+edge "floor-2-level-3-stair" {
     from "Taurus Throne"
     to "Throne Approach"
     minutes 45
@@ -443,56 +380,32 @@ encounter-table "Bullbous Den" {
 
 encounter-table "Lapis Labyrinth" {
     group "Lesser Taurus Striker" count=1 weight=25
-    group "Lesser Taurus Striker" count=2 weight=16
-    group "Lesser Taurus Striker" count=3 weight=8
+    group "Lesser Taurus Striker" count=2 weight=36
+    group "Lesser Taurus Striker" count=3 weight=21
     group "Taurus Ringhurler" count=1 weight=20
     group "Taurus Ringhurler" count=2 weight=10
-    group "Crag Bull" count=1 weight=13
-    group "Crag Bull" count=2 weight=6
-}
-
-encounter-table "Blue Ramp Approach" {
-    group "Lesser Taurus Striker" count=2 weight=20
-    group "Lesser Taurus Striker" count=3 weight=13
+    group "Crag Bull" count=1 weight=25
+    group "Crag Bull" count=2 weight=14
     group "Lesser Taurus Striker" count=4 weight=6
     group "Taurus Ironguard" count=1 weight=23
     group "Taurus Ironguard" count=2 weight=11
-    group "Crag Bull" count=1 weight=12
-    group "Crag Bull" count=2 weight=8
     group "Crag Bull" count=3 weight=4
 }
 
 encounter-table "Horned Gallery" {
     group "Taurus Ringhurler" count=2 weight=30
     group "Taurus Ringhurler" count=3 weight=15
-    group "Taurus Ironguard" count=1 weight=17
-    group "Taurus Ironguard" count=2 weight=11
+    group "Taurus Ironguard" count=1 weight=40
+    group "Taurus Ironguard" count=2 weight=22
     group "Taurus Ironguard" count=3 weight=5
     group "Crag Bull" count=2 weight=10
     group "Crag Bull" count=3 weight=6
     group "Crag Bull" count=4 weight=3
-}
-
-encounter-table "Wind Shaft Stairs" {
-    group "Taurus Ironguard" count=1 weight=23
-    group "Taurus Ironguard" count=2 weight=11
     group "Lapis Winder" count=1 weight=20
     group "Lapis Winder" count=2 weight=13
     group "Lapis Winder" count=3 weight=6
     group "Vein Tender" count=1 weight=16
     group "Vein Tender" count=2 weight=8
-}
-
-encounter-table "Ring Court" {
-    group "Taurus Ringhurler" count=1 weight=15
-    group "Taurus Ringhurler" count=2 weight=10
-    group "Taurus Ringhurler" count=3 weight=5
-    group "Lapis Winder" count=2 weight=20
-    group "Lapis Winder" count=3 weight=13
-    group "Lapis Winder" count=4 weight=6
-    group "Vein Tender" count=1 weight=15
-    group "Vein Tender" count=2 weight=10
-    group "Vein Tender" count=3 weight=5
 }
 
 encounter-table "Throne Approach" {
@@ -501,8 +414,14 @@ encounter-table "Throne Approach" {
     group "Crag Bull" count=1 weight=13
     group "Crag Bull" count=2 weight=6
     group "Lapis Winder" count=1 weight=16
-    group "Lapis Winder" count=2 weight=8
-    group "Vein Tender" count=2 weight=16
-    group "Vein Tender" count=3 weight=8
+    group "Lapis Winder" count=2 weight=28
+    group "Vein Tender" count=2 weight=26
+    group "Vein Tender" count=3 weight=13
+    group "Taurus Ringhurler" count=1 weight=15
+    group "Taurus Ringhurler" count=2 weight=10
+    group "Taurus Ringhurler" count=3 weight=5
+    group "Lapis Winder" count=3 weight=13
+    group "Lapis Winder" count=4 weight=6
+    group "Vein Tender" count=1 weight=15
 }
 

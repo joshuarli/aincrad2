@@ -11,9 +11,21 @@ and focused verification. The current balance sequence is incremental:
    cooperative strength against bosses. Verify membership and consent, supplies,
    standards, command authority, shared fights and their recorded consequences;
    then judge autonomous guild formation and boss progress across seeds.
-3. Qualify five floors at 500 players over 90 days, aiming for about 90% of runs
-   clearing the fifth floor. Use twenty seeds for the final clear-rate judgment.
-4. Revisit the ten-floor, 1,000-player frontier after those stages pass.
+3. Qualify five floors at 500 players: at least 18 of 20 fresh seeds clear Floor 5
+   within 90 days. Freeze the candidate before qualification and use shipped
+   content without easing overlays.
+4. Qualify ten floors at 1,000 players: at least 18 of 20 fresh seeds clear Floor 10
+   within 180 days, after the earlier stages pass. A clear must retain a functioning
+   society and a viable surviving front; solo boss wins do not prove guild strength.
+
+On 2026-10-08 the owner chooses a macro pacing change before further individual
+agent tuning: halve the actual authored dungeon routes across all ten shipped
+floors. Floor 1 has two tiers (down from four); Floors 2–10 have three levels each
+(down from six). Boss combat, preparation thresholds and field boss entry bars
+remain at their existing values. This is a candidate for the current 200-player,
+three-floor stage, judged first with paired three-seed runs, then eight paired
+seeds for screening; twenty fresh seeds remain the final qualification. A shorter
+route is not evidence of cooperative boss fights or of a qualified clear rate.
 
 The earlier 1,000-player early-clear deadlines below remain diagnostic history;
 they are not the current acceptance gate. Economy and role-distribution work

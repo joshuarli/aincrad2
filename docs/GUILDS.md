@@ -506,7 +506,9 @@ and guild or squad scope; the engine retains each fighter's judgment.
 Armor is equipped independently on the head, torso, arms, legs and shield slot.
 Native members value replacements within the same slot and can buy one affordable
 missing piece from an observed local vendor in passing. Planned work, medical
-fees, living reserves and accepted payments keep priority. When a held step's fee
+fees, living reserves and accepted payments keep priority, including a date or
+wedding accepted in that turn. Invitations that replace work with waiting release
+the abandoned work's fee from that budget. When a held step's fee
 is not currently observable, members defer optional armor purchases and let the
 selected step undergo normal resolver validation. Each battle uses all
 equipped pieces with their authored coverage and protection, including arm armor

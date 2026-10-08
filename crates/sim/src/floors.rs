@@ -20,6 +20,9 @@ impl World {
     fn floor_index(&self,number:u8)->Option<usize> {self.content.floors.iter().position(|floor|floor.number==number)}
     /// Whether a way can be walked now.
     pub(crate) fn edge_open(&self,edge:&EdgeDef)->bool {
+        // A capped run keeps authored IDs and edges, but excludes upper floors from
+        // its runtime floor index. Their routes stay closed even after the final clear.
+        if !self.content.floors.is_empty()&&[edge.from,edge.to].iter().any(|location|self.content.runtime.floor_of(*location)==0) {return false;}
         if edge.minutes==0&&self.content.hub_travel_fee(edge.from,edge.to).is_some() {
             return [edge.from,edge.to].iter().all(|location|self.floor_index(self.content.runtime.floor_of(*location)).is_some_and(|index|self.floors[index].opened.is_some()));
         }
@@ -171,6 +174,27 @@ pub(crate) mod tests {
         let mut content=a2_cardinal::compile(&directory).unwrap();content.population.count=2;content.population.cast=false;content.resolve_runtime().unwrap();
         let hubs=content.floors.iter().map(|floor|*floor.locations.iter().find(|location|content.locations[location.index()].safe).unwrap()).collect();
         (World::new(&content,&a2_cardinal::battle::compile_battle(&directory).unwrap(),1),hubs)
+    }
+
+    #[test]
+    fn capped_floors_keep_routes_to_excluded_floors_closed_after_the_final_clear() {
+        for highest in [1,2,3] {
+            let (mut world,hubs)=hub_world();
+            let content=std::sync::Arc::make_mut(&mut world.content);
+            content.floors.truncate(highest);
+            content.resolve_runtime().unwrap();
+            world.floors.truncate(highest);
+            let bosses:Vec<_>=world.content.floors.iter().filter_map(|floor|floor.boss).collect();
+            for boss in bosses {world.boss_fell(boss,PlayerId(0));}
+            let excluded:Vec<_>=world.content.edges.iter().filter(|edge|[edge.from,edge.to].iter().any(|location|world.content.runtime.floor_of(*location)==0)).cloned().collect();
+            assert!(excluded.iter().any(|edge|edge.minutes==0)&&excluded.iter().any(|edge|edge.minutes>0));
+            let observed=world.observe(PlayerId(0));
+            assert!(observed.here.routes.iter().all(|route|world.content.runtime.floor_of(route.to)>0));
+            for edge in excluded {assert!(!world.edge_open(&edge),"cap {highest} opened excluded route {}",edge.id.0);}
+            for route in &observed.here.routes {
+                if route.minutes==0 {assert_eq!(route.fee,u32::from(world.content.tuning.gate_fee));assert!(hubs[..highest].contains(&route.to));}
+            }
+        }
     }
 
     #[test]

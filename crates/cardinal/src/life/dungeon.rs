@@ -124,12 +124,12 @@ mod tests {
         assert!(pack.traps.iter().enumerate().all(|(at,trap)|trap.id.index()==at) && pack.hidden_rooms.iter().enumerate().all(|(at,room)|room.id.index()==at));
         let first=&pack.traps[0];
         assert_eq!((first.name.as_str(),first.location,first.kind,first.difficulty),("hollow-vine-snare",place("Hidden Hollow"),TrapKind::Snare,200));
-        assert_eq!(pack.traps_at(place("Burrow Depths")).map(|trap|(trap.kind,trap.difficulty)).collect::<Vec<_>>(),[(TrapKind::Pit,400),(TrapKind::Alarm,450),(TrapKind::Dart,450),(TrapKind::Idol,550)]);
+        assert_eq!(pack.traps_at(place("Burrow Depths")).map(|trap|(trap.kind,trap.difficulty)).collect::<Vec<_>>(),[(TrapKind::Snare,350),(TrapKind::Gas,400),(TrapKind::Pit,400),(TrapKind::Alarm,450),(TrapKind::Dart,450),(TrapKind::Idol,550),(TrapKind::Snuffer,550)]);
         let monster=|name:&str|pack.monsters.iter().find(|def|def.name==name).unwrap().id;
         assert_eq!(pack.hidden_rooms.iter().map(|room|(room.name.as_str(),room.location,room.difficulty,room.holds)).collect::<Vec<_>>(),
-            [("dry-cistern",place("Kobold Warrens"),1100,RoomHolds::Rest),("silk-store",place("Sunken Spider Den"),1200,RoomHolds::Cache {col:400,item:None}),("old-guardroom",place("Burrow Depths"),1250,RoomHolds::Lair {monster:monster("Ruin Kobold Vanguard"),count:2}),("warren-window",place("Kobold Warrens"),300,RoomHolds::Quiet)]);
+            [("dry-cistern",place("Town Watch Beat"),1100,RoomHolds::Rest),("silk-store",place("Burrow Depths"),1200,RoomHolds::Cache {col:400,item:None}),("old-guardroom",place("Burrow Depths"),1250,RoomHolds::Lair {monster:monster("Ruin Kobold Vanguard"),count:1}),("warren-window",place("Town Watch Beat"),300,RoomHolds::Quiet)]);
         assert_eq!(pack.chances.iter().map(|def|(def.kind,def.amount)).collect::<Vec<_>>(),[(ChanceKind::Stranger,120),(ChanceKind::Collapse,200),(ChanceKind::Spring,250),(ChanceKind::Cache,150),(ChanceKind::Meeting,0)]);
-        assert_eq!(pack.chance_places.iter().filter(|known|known.location==place("Sunken Spider Den")).map(|known|(known.kind,known.odds)).collect::<Vec<_>>(),[(ChanceKind::Spring,40),(ChanceKind::Stranger,30)]);
+        assert_eq!(pack.chance_places.iter().filter(|known|known.location==place("Burrow Depths")).map(|known|(known.kind,known.odds)).collect::<Vec<_>>(),[(ChanceKind::Collapse,40),(ChanceKind::Cache,25),(ChanceKind::Meeting,60),(ChanceKind::Spring,40),(ChanceKind::Stranger,30)]);
         // Where a trap is and where a room is are facts of the pack, each about its own kind of thing.
         for (name,about) in [("trap-set",a2_content::FactType::Trap),("hidden-room",a2_content::FactType::Room)] {
             let fact=pack.facts.iter().find(|def|def.name==name).unwrap();
@@ -148,7 +148,7 @@ mod tests {
             (FLOOR,"kind \"snare\"\n    difficulty 200","kind \"spikes\"\n    difficulty 200","unknown kind of trap spikes"),
             (FLOOR,"    rest\n","    rest\n    cache col=5\n","a hidden room holds one thing"),
             (FLOOR,"happens \"spring\" odds=40","happens \"spring\" odds=4000","odds must be 0..1000"),
-            (FLOOR,"chance-at \"Sunken Spider Den\"","chance-at \"Tolbana\"","chance-at Tolbana: it is a safe place"),
+            (FLOOR,"chance-at \"Burrow Depths\"","chance-at \"Tolbana\"","chance-at Tolbana: it is a safe place"),
             (RULES,"trap-kind \"gas\"","trap-kind \"pit\"","duplicate entity"),
             (RULES,"dungeon \"rules\"","dungeon \"numbers\"","a pack has one dungeon block, named rules"),
             (RULES,"wound part=\"left-leg\" wound=\"sprain\"","wound part=\"left-leg\"","wound requires wound="),

@@ -226,3 +226,10 @@ weapons of floors 2 to 8 are measured against the new shop weapons of floors 2 a
 - **Groups of five and six** wait on the world meeting more than four of a creature.
 - **The bandage and the net are in a rare book.** A floor has no shop book of
   tailoring, which pack 03's README already says of its plain leather.
+
+The shipped dungeon geometry was taken over by hand on 2026-10-08: Floor 1 has
+two tiers and Floors 2–10 have three. These cards remain the received authoring
+archive. The source world, labyrinth and discovery files use the existing manual
+ownership convention, so ordinary reimport keeps their shortened topology and
+retargeted references. The unused first-floor eight-level expansion requires an
+explicit deepen operation and is not the current playable first floor.

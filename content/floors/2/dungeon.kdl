@@ -1,7 +1,7 @@
 pack "world"
 
 // The traps, hidden rooms and chance of floor 2: the gully and the hornets' cave in the
-// open country, and the six levels of the Lapis Labyrinth behind the bull's den.
+// open country, and the three levels of the Lapis Labyrinth behind the bull's den.
 
 trap "gully-loose-shelf" {
     location "Redstone Gully"
@@ -32,14 +32,14 @@ trap "lapis-ramp-snare" {
 }
 
 trap "blue-ramp-open-edge" {
-    location "Blue Ramp Approach"
+    location "Lapis Labyrinth"
     kind "pit"
     difficulty 400
     describe "A slab of the ramp's outer edge that tips toward the drop."
 }
 
 trap "blue-ramp-dart-seam" {
-    location "Blue Ramp Approach"
+    location "Lapis Labyrinth"
     kind "dart"
     difficulty 450
     describe "A seam between two worn steps, and a row of holes in the blue vein above it."
@@ -60,28 +60,28 @@ trap "gallery-dart-niche" {
 }
 
 trap "wind-shaft-loose-step" {
-    location "Wind Shaft Stairs"
+    location "Horned Gallery"
     kind "pit"
     difficulty 500
     describe "A step of the winding stair that stays up until a gust and a foot come on it together."
 }
 
 trap "wind-shaft-dust-vent" {
-    location "Wind Shaft Stairs"
+    location "Horned Gallery"
     kind "gas"
     difficulty 500
     describe "A vent the gusts drive red dust and worse through, into the face of whoever is climbing."
 }
 
 trap "ring-court-snare" {
-    location "Ring Court"
+    location "Throne Approach"
     kind "snare"
     difficulty 550
     describe "One of the thrown iron rings, half buried, with a chain under the dust."
 }
 
 trap "ring-court-rattle" {
-    location "Ring Court"
+    location "Throne Approach"
     kind "alarm"
     difficulty 550
     describe "Rings hung in the horn grooves of the east pillars, where the dust devils will not ring them."
@@ -109,14 +109,14 @@ hidden-room "herders-straw-hollow" {
 }
 
 hidden-room "rope-cache" {
-    location "Blue Ramp Approach"
+    location "Lapis Labyrinth"
     difficulty 1200
     describe "A cracked slab halfway up that lifts on a shallow hole, where climbers left what they would need coming down."
     cache col=700
 }
 
 hidden-room "ring-court-crawlspace" {
-    location "Ring Court"
+    location "Throne Approach"
     difficulty 1300
     describe "A loose pillar base on the east side that turns on a crawlspace. Something has made it a den."
     lair "Taurus Ironguard" count=2
@@ -142,9 +142,6 @@ chance-at "Hornet Cave" {
 chance-at "Lapis Labyrinth" {
     happens "met-in-the-dark" odds=60
     happens "wounded-stranger" odds=30
-}
-
-chance-at "Blue Ramp Approach" {
     happens "collapsed-passage" odds=40
     happens "cache" odds=20
 }
@@ -152,18 +149,12 @@ chance-at "Blue Ramp Approach" {
 chance-at "Horned Gallery" {
     happens "met-in-the-dark" odds=60
     happens "spring" odds=30
-}
-
-chance-at "Wind Shaft Stairs" {
     happens "collapsed-passage" odds=50
-}
-
-chance-at "Ring Court" {
-    happens "cache" odds=30
-    happens "wounded-stranger" odds=40
 }
 
 chance-at "Throne Approach" {
     happens "met-in-the-dark" odds=60
     happens "spring" odds=30
+    happens "cache" odds=30
+    happens "wounded-stranger" odds=40
 }

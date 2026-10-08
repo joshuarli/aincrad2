@@ -126,19 +126,6 @@ location "Mist Labyrinth" {
     encounter-table "Mist Labyrinth"
 }
 
-// A ramp of split logs climbs through open shutter bays where the mist pours in and out with the wind. Moth wings beat somewhere above the rail and the steps are worn hollow in the middle.
-location "Fogbound Ascent" {
-    kind "labyrinth"
-    safe #false
-    level-min 4
-    level-max 5
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 4
-    respawn-per-hour 6
-    encounter-table "Fogbound Ascent"
-}
-
 // Great roots pass straight through the stonework here and carry the roof, with platforms built round them like shelves. The two elf patrols cross in this hall and neither will fight near the cut marks on the main root.
 location "Root Hall" {
     kind "labyrinth"
@@ -150,32 +137,6 @@ location "Root Hall" {
     spawn-pool 4
     respawn-per-hour 6
     encounter-table "Root Hall"
-}
-
-// A plain stone chapel the elves use by turns, with benches pushed into a barricade along one wall. Tallow stubs burn under a smoke hole and the lancer guard keeps its long arms stacked by the door.
-location "Frontier Chapel" {
-    kind "labyrinth"
-    safe #false
-    level-min 5
-    level-max 5
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 4
-    respawn-per-hour 6
-    encounter-table "Frontier Chapel"
-}
-
-// The stair opens into a belfry hung with old grey web from beam to beam, too thick to see through. The bell rope is long gone and the floorboards give under a boot where the rot has taken them.
-location "Webbed Belfry" {
-    kind "labyrinth"
-    safe #false
-    level-min 5
-    level-max 5
-    inn-price 0
-    encounters-per-hour 3
-    spawn-pool 4
-    respawn-per-hour 6
-    encounter-table "Webbed Belfry"
 }
 
 // A straight stone stair climbs out of the fog into cold air below the roofless sanctum court. Sentinel shields line the parapet and the last landing smells of cut bark and wet iron.
@@ -276,46 +237,22 @@ edge "floor-3-labyrinth-door" {
 }
 
 edge "floor-3-level-1-stair" {
-    from "Fogbound Ascent"
-    to "Mist Labyrinth"
+    from "Mist Labyrinth"
+    to "Root Hall"
     minutes 30
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-3-level-2-stair" {
-    from "Fogbound Ascent"
-    to "Root Hall"
+    from "Root Hall"
+    to "Sanctum Stair"
     minutes 30
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-3-level-3-stair" {
-    from "Frontier Chapel"
-    to "Root Hall"
-    minutes 30
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-3-level-4-stair" {
-    from "Frontier Chapel"
-    to "Webbed Belfry"
-    minutes 30
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-3-level-5-stair" {
-    from "Sanctum Stair"
-    to "Webbed Belfry"
-    minutes 30
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-3-level-6-stair" {
     from "Sanctum Stair"
     to "Treant Sanctum"
     minutes 45
@@ -431,17 +368,12 @@ encounter-table "Moonroot Grove" {
 }
 
 encounter-table "Mist Labyrinth" {
-    group "Forest Elf Scout" count=1 weight=25
-    group "Forest Elf Scout" count=2 weight=16
+    group "Forest Elf Scout" count=1 weight=65
+    group "Forest Elf Scout" count=2 weight=36
     group "Forest Elf Scout" count=3 weight=8
     group "Dark Elf Skirmisher" count=1 weight=25
     group "Dark Elf Skirmisher" count=2 weight=16
     group "Dark Elf Skirmisher" count=3 weight=8
-}
-
-encounter-table "Fogbound Ascent" {
-    group "Forest Elf Scout" count=1 weight=40
-    group "Forest Elf Scout" count=2 weight=20
     group "Mist Moth" count=2 weight=20
     group "Mist Moth" count=3 weight=13
     group "Mist Moth" count=4 weight=6
@@ -451,31 +383,21 @@ encounter-table "Root Hall" {
     group "Dark Elf Skirmisher" count=1 weight=25
     group "Dark Elf Skirmisher" count=2 weight=16
     group "Dark Elf Skirmisher" count=3 weight=8
-    group "Forest Elf Lancer" count=1 weight=33
-    group "Forest Elf Lancer" count=2 weight=16
-}
-
-encounter-table "Frontier Chapel" {
-    group "Forest Elf Lancer" count=1 weight=40
-    group "Forest Elf Lancer" count=2 weight=20
+    group "Forest Elf Lancer" count=1 weight=73
+    group "Forest Elf Lancer" count=2 weight=36
     group "Hollow Warden" count=1 weight=40
 }
 
-encounter-table "Webbed Belfry" {
-    group "Dark Elf Sentinel" count=1 weight=26
-    group "Dark Elf Sentinel" count=2 weight=13
-    group "Mist Moth" count=2 weight=20
-    group "Mist Moth" count=3 weight=10
-    group "Hollow Warden" count=1 weight=20
-    group "Hollow Warden" count=2 weight=10
-}
-
 encounter-table "Sanctum Stair" {
-    group "Dark Elf Sentinel" count=1 weight=33
-    group "Dark Elf Sentinel" count=2 weight=16
+    group "Dark Elf Sentinel" count=1 weight=59
+    group "Dark Elf Sentinel" count=2 weight=29
     group "Forest Elf Scout" count=1 weight=20
     group "Forest Elf Scout" count=2 weight=10
     group "Dark Elf Skirmisher" count=1 weight=13
     group "Dark Elf Skirmisher" count=2 weight=6
+    group "Mist Moth" count=2 weight=20
+    group "Mist Moth" count=3 weight=10
+    group "Hollow Warden" count=1 weight=20
+    group "Hollow Warden" count=2 weight=10
 }
 

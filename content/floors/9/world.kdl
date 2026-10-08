@@ -126,7 +126,7 @@ location "Black Keep" {
     encounter-table "Black Keep"
 }
 
-// A stair room turns around a narrow shaft with openings cut at each landing. Cold air rises from the bottom and carries the smell of wet wool.
+// A narrow bailey runs between black walls with a broken shield rack at its far end. The rack rocks when the crosswind passes.
 location "Black Keep Level 2" {
     kind "labyrinth"
     safe #false
@@ -139,7 +139,7 @@ location "Black Keep Level 2" {
     encounter-table "Black Keep Level 2"
 }
 
-// A narrow bailey runs between black walls with a broken shield rack at its far end. The rack rocks when the crosswind passes.
+// The last landing is a roofed court where chains hang from beams above a black dais. Every chain turns toward the same draft.
 location "Black Keep Level 3" {
     kind "labyrinth"
     safe #false
@@ -150,45 +150,6 @@ location "Black Keep Level 3" {
     spawn-pool 4
     respawn-per-hour 6
     encounter-table "Black Keep Level 3"
-}
-
-// The fourth level has two short towers linked by a covered bridge, and sleet taps the roof tiles above. The bridge floor slopes toward the keep.
-location "Black Keep Level 4" {
-    kind "labyrinth"
-    safe #false
-    level-min 9
-    level-max 10
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 4
-    respawn-per-hour 6
-    encounter-table "Black Keep Level 4"
-}
-
-// A cold store holds racks of wool, empty oil jars and one sealed inner door. Frost has formed in a line beneath its hinge.
-location "Black Keep Level 5" {
-    kind "labyrinth"
-    safe #false
-    level-min 9
-    level-max 10
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 4
-    respawn-per-hour 6
-    encounter-table "Black Keep Level 5"
-}
-
-// The last landing is a roofed court where chains hang from beams above a black dais. Every chain turns toward the same draft.
-location "Black Keep Level 6" {
-    kind "labyrinth"
-    safe #false
-    level-min 9
-    level-max 10
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 4
-    respawn-per-hour 6
-    encounter-table "Black Keep Level 6"
 }
 
 // A roofed court with a central dais and chains hanging from high beams.
@@ -293,30 +254,6 @@ edge "floor-9-level-2-stair" {
 
 edge "floor-9-level-3-stair" {
     from "Black Keep Level 3"
-    to "Black Keep Level 4"
-    minutes 10
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-9-level-4-stair" {
-    from "Black Keep Level 4"
-    to "Black Keep Level 5"
-    minutes 10
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-9-level-5-stair" {
-    from "Black Keep Level 5"
-    to "Black Keep Level 6"
-    minutes 10
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-9-level-6-stair" {
-    from "Black Keep Level 6"
     to "Iron Audience"
     minutes 10
     hidden #false
@@ -446,9 +383,6 @@ encounter-table "Black Keep" {
     group "Iron-Jaw Hound" count=2 weight=11
     group "Castle Hound" count=1 weight=22
     group "Castle Hound" count=2 weight=11
-}
-
-encounter-table "Black Keep Level 2" {
     group "Crag Wyvern" count=1 weight=22
     group "Crag Wyvern" count=2 weight=11
     group "Ash-Wing Wyvern" count=1 weight=22
@@ -457,7 +391,7 @@ encounter-table "Black Keep Level 2" {
     group "Dark Elf Soldier" count=2 weight=11
 }
 
-encounter-table "Black Keep Level 3" {
+encounter-table "Black Keep Level 2" {
     group "Dark Elf Lancer" count=1 weight=17
     group "Dark Elf Lancer" count=2 weight=11
     group "Dark Elf Lancer" count=3 weight=5
@@ -465,9 +399,6 @@ encounter-table "Black Keep Level 3" {
     group "Dark Elf Knight" count=2 weight=11
     group "Basalt Ram" count=1 weight=22
     group "Basalt Ram" count=2 weight=11
-}
-
-encounter-table "Black Keep Level 4" {
     group "Blackrock Crawler" count=1 weight=17
     group "Blackrock Crawler" count=2 weight=11
     group "Blackrock Crawler" count=3 weight=5
@@ -479,7 +410,13 @@ encounter-table "Black Keep Level 4" {
     group "Basalt Web Spider" count=3 weight=5
 }
 
-encounter-table "Black Keep Level 5" {
+encounter-table "Black Keep Level 3" {
+    group "Castle Hound" count=1 weight=22
+    group "Castle Hound" count=2 weight=11
+    group "Crag Wyvern" count=1 weight=22
+    group "Crag Wyvern" count=2 weight=11
+    group "Keep Door Bearer" count=1 weight=36
+    group "Keep Door Bearer" count=2 weight=18
     group "Dark Elf Knight" count=1 weight=18
     group "Dark Elf Knight" count=2 weight=9
     group "Ridge Vulture" count=2 weight=13
@@ -488,16 +425,5 @@ encounter-table "Black Keep Level 5" {
     group "Basalt Web Spider" count=1 weight=12
     group "Basalt Web Spider" count=2 weight=8
     group "Basalt Web Spider" count=3 weight=4
-    group "Keep Door Bearer" count=1 weight=14
-    group "Keep Door Bearer" count=2 weight=7
-}
-
-encounter-table "Black Keep Level 6" {
-    group "Castle Hound" count=1 weight=22
-    group "Castle Hound" count=2 weight=11
-    group "Crag Wyvern" count=1 weight=22
-    group "Crag Wyvern" count=2 weight=11
-    group "Keep Door Bearer" count=1 weight=22
-    group "Keep Door Bearer" count=2 weight=11
 }
 

@@ -1,34 +1,22 @@
 pack "world"
 
-// Imported from content cards.
+// Maintained by hand to preserve dungeon topology on reimport.
 // The labyrinth of floor 7 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
 labyrinth "Wyrm Labyrinth" {
     entrance "floor-7-labyrinth-door"
     level "Wyrm Labyrinth" stair="floor-7-level-1-stair" difficulty=0 barred-by="Sunscale Crocodile" {
-        describe "A warm entry court has four dry gutters cut toward a drain in the middle. Brown water laps at the outer channel but does not cross the sill."
-        holds "The drain lip is hollow on its southern side and conceals the stair that bypasses the flooded gutter."
+        describe "A warm entry court has four dry gutters cut toward a drain in the middle. Brown water laps at the outer channel but does not cross the sill. Side passages: A sloped passage carries sea air inward over a line of damp black stones. Each stone is polished where many feet have slipped."
+        holds "The drain lip is hollow on its southern side and conceals the stair that bypasses the flooded gutter. Side passages: A palm-sized shell wedged at the top of the slope marks the safe edge of the second stair."
     }
     level "Wyrm Labyrinth Level 2" stair="floor-7-level-2-stair" difficulty=0 {
-        describe "A sloped passage carries sea air inward over a line of damp black stones. Each stone is polished where many feet have slipped."
-        holds "A palm-sized shell wedged at the top of the slope marks the safe edge of the second stair."
+        describe "The third level opens into a round room with channels cut toward four wall vents. Salt has crusted the vent mouths white. Side passages: An inner ramp circles a warm stone pillar, broad enough for two fighters except where a crack divides the outer edge. The stone hums faintly underfoot."
+        holds "A dry channel under the east wall ends at a stair hatch; standing water covers its outline from above. Side passages: The fourth stair lies behind the pillar’s lee, where falling grit does not reach the cracked outer track."
     }
     level "Wyrm Labyrinth Level 3" stair="floor-7-level-3-stair" difficulty=0 {
-        describe "The third level opens into a round room with channels cut toward four wall vents. Salt has crusted the vent mouths white."
-        holds "A dry channel under the east wall ends at a stair hatch; standing water covers its outline from above."
-    }
-    level "Wyrm Labyrinth Level 4" stair="floor-7-level-4-stair" difficulty=0 {
-        describe "An inner ramp circles a warm stone pillar, broad enough for two fighters except where a crack divides the outer edge. The stone hums faintly underfoot."
-        holds "The fourth stair lies behind the pillar’s lee, where falling grit does not reach the cracked outer track."
-    }
-    level "Wyrm Labyrinth Level 5" stair="floor-7-level-5-stair" difficulty=0 {
-        describe "The fifth landing overlooks a trough of hot water fed from the tower’s deep wall. White mineral rings climb above the current water mark."
-        holds "A raised plug at the north end cuts the trough and leaves the only dry route to the next level open."
-    }
-    level "Wyrm Labyrinth Level 6" stair="floor-7-level-6-stair" difficulty=0 {
-        describe "The upper hall has four dry channels leading toward the crucible door. Warmth rises through their seams and dries the floor unevenly."
-        holds "The channel that stays cool is the one that leads to the boss room; the warm three turn back toward the stair."
+        describe "The upper hall has four dry channels leading toward the crucible door. Warmth rises through their seams and dries the floor unevenly. Side passages: A side landing overlooks a trough of hot water fed from the tower’s deep wall. White mineral rings climb above the current water mark."
+        holds "The channel that stays cool is the one that leads to the boss room; the warm three turn back toward the stair. Side passages: A raised plug at the north end cuts the trough and leaves the only dry route to the next level open."
     }
 }
 
@@ -73,30 +61,20 @@ ground "Smuggler's Cove" {
 ground "Wyrm Labyrinth" {
     is "open"
     is "loose-footing"
+    is "deep-water"
+    is "narrow"
 }
 
 ground "Wyrm Labyrinth Level 2" {
-    is "deep-water"
-    is "narrow"
+    is "open"
+    is "overlooked"
+    is "loose-footing"
 }
 
 ground "Wyrm Labyrinth Level 3" {
-    is "open"
-    is "overlooked"
-}
-
-ground "Wyrm Labyrinth Level 4" {
-    is "loose-footing"
-    is "open"
-}
-
-ground "Wyrm Labyrinth Level 5" {
-    is "dark"
-    is "deep-water"
-}
-
-ground "Wyrm Labyrinth Level 6" {
     is "narrow"
     is "overlooked"
+    is "dark"
+    is "deep-water"
 }
 

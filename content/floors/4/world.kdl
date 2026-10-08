@@ -126,7 +126,7 @@ location "Floodgate Labyrinth" {
     encounter-table "Floodgate Labyrinth"
 }
 
-// The second hall holds two channels divided by a waist-high wall, with iron rings dark from wet hands. A drip keeps time against the lowest ring.
+// A low chamber is crossed by a stone footbridge, and reeds push through a crack above the waterline. Their heads brush the ceiling when the air stirs.
 location "Floodgate Labyrinth Level 2" {
     kind "labyrinth"
     safe #false
@@ -139,7 +139,7 @@ location "Floodgate Labyrinth Level 2" {
     encounter-table "Floodgate Labyrinth Level 2"
 }
 
-// A low chamber is crossed by a stone footbridge, and reeds push through a crack above the waterline. Their heads brush the ceiling when the air stirs.
+// The final stair winds around four raised platforms with water running between them. A chain groans below the landing whenever the sluice shifts.
 location "Floodgate Labyrinth Level 3" {
     kind "labyrinth"
     safe #false
@@ -150,45 +150,6 @@ location "Floodgate Labyrinth Level 3" {
     spawn-pool 4
     respawn-per-hour 6
     encounter-table "Floodgate Labyrinth Level 3"
-}
-
-// The fourth landing circles a round filter well whose stone lip is polished on its north side. Water draws through the holes with a steady hiss.
-location "Floodgate Labyrinth Level 4" {
-    kind "labyrinth"
-    safe #false
-    level-min 4
-    level-max 5
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 4
-    respawn-per-hour 6
-    encounter-table "Floodgate Labyrinth Level 4"
-}
-
-// A pair of flood doors divide the fifth level, leaving only a narrow gap above the floor. The timber smells of tar and lake water.
-location "Floodgate Labyrinth Level 5" {
-    kind "labyrinth"
-    safe #false
-    level-min 4
-    level-max 5
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 4
-    respawn-per-hour 6
-    encounter-table "Floodgate Labyrinth Level 5"
-}
-
-// The final stair winds around four raised platforms with water running between them. A chain groans below the landing whenever the sluice shifts.
-location "Floodgate Labyrinth Level 6" {
-    kind "labyrinth"
-    safe #false
-    level-min 4
-    level-max 5
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 4
-    respawn-per-hour 6
-    encounter-table "Floodgate Labyrinth Level 6"
 }
 
 // A stone basin ringed by waist-deep water and four raised platforms.
@@ -293,30 +254,6 @@ edge "floor-4-level-2-stair" {
 
 edge "floor-4-level-3-stair" {
     from "Floodgate Labyrinth Level 3"
-    to "Floodgate Labyrinth Level 4"
-    minutes 10
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-4-level-4-stair" {
-    from "Floodgate Labyrinth Level 4"
-    to "Floodgate Labyrinth Level 5"
-    minutes 10
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-4-level-5-stair" {
-    from "Floodgate Labyrinth Level 5"
-    to "Floodgate Labyrinth Level 6"
-    minutes 10
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-4-level-6-stair" {
-    from "Floodgate Labyrinth Level 6"
     to "Hippocampus Basin"
     minutes 10
     hidden #false
@@ -450,9 +387,6 @@ encounter-table "Floodgate Labyrinth" {
     group "Marsh Serpent" count=1 weight=16
     group "Marsh Serpent" count=2 weight=11
     group "Marsh Serpent" count=3 weight=5
-}
-
-encounter-table "Floodgate Labyrinth Level 2" {
     group "Iron-Shell Crab" count=1 weight=22
     group "Iron-Shell Crab" count=2 weight=11
     group "Fishman Netter" count=1 weight=16
@@ -463,7 +397,7 @@ encounter-table "Floodgate Labyrinth Level 2" {
     group "Fishman Spearman" count=4 weight=5
 }
 
-encounter-table "Floodgate Labyrinth Level 3" {
+encounter-table "Floodgate Labyrinth Level 2" {
     group "Lake Serpent" count=1 weight=22
     group "Lake Serpent" count=2 weight=11
     group "Fishman Captain" count=1 weight=22
@@ -471,9 +405,6 @@ encounter-table "Floodgate Labyrinth Level 3" {
     group "Reed Heron" count=1 weight=16
     group "Reed Heron" count=2 weight=11
     group "Reed Heron" count=3 weight=5
-}
-
-encounter-table "Floodgate Labyrinth Level 4" {
     group "Reed Fishman" count=1 weight=22
     group "Reed Fishman" count=2 weight=11
     group "Mud Turtle" count=1 weight=16
@@ -483,7 +414,14 @@ encounter-table "Floodgate Labyrinth Level 4" {
     group "Sluice Gear Crab" count=2 weight=11
 }
 
-encounter-table "Floodgate Labyrinth Level 5" {
+encounter-table "Floodgate Labyrinth Level 3" {
+    group "Lake Serpent" count=1 weight=22
+    group "Lake Serpent" count=2 weight=11
+    group "Fishman Captain" count=1 weight=22
+    group "Fishman Captain" count=2 weight=11
+    group "Stone Drip Eel" count=1 weight=27
+    group "Stone Drip Eel" count=2 weight=18
+    group "Stone Drip Eel" count=3 weight=8
     group "Fishman Netter" count=1 weight=14
     group "Fishman Netter" count=2 weight=9
     group "Fishman Netter" count=3 weight=4
@@ -492,18 +430,5 @@ encounter-table "Floodgate Labyrinth Level 5" {
     group "Fishman Spearman" count=4 weight=4
     group "Sluice Gear Crab" count=1 weight=16
     group "Sluice Gear Crab" count=2 weight=8
-    group "Stone Drip Eel" count=1 weight=11
-    group "Stone Drip Eel" count=2 weight=7
-    group "Stone Drip Eel" count=3 weight=3
-}
-
-encounter-table "Floodgate Labyrinth Level 6" {
-    group "Lake Serpent" count=1 weight=22
-    group "Lake Serpent" count=2 weight=11
-    group "Fishman Captain" count=1 weight=22
-    group "Fishman Captain" count=2 weight=11
-    group "Stone Drip Eel" count=1 weight=16
-    group "Stone Drip Eel" count=2 weight=11
-    group "Stone Drip Eel" count=3 weight=5
 }
 

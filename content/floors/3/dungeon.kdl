@@ -1,7 +1,7 @@
 pack "world"
 
 // The traps, hidden rooms and chance of floor 3: the spiders' glade in the open
-// country, and the six levels of the Mist Labyrinth under the great tree.
+// country, and the three levels of the Mist Labyrinth under the great tree.
 
 trap "glade-web-snare" {
     location "Spider Glade"
@@ -25,14 +25,14 @@ trap "mist-gate-root-snare" {
 }
 
 trap "fogbound-false-step" {
-    location "Fogbound Ascent"
+    location "Mist Labyrinth"
     kind "pit"
     difficulty 500
     describe "A tread of the ascent that is fog over nothing."
 }
 
 trap "fogbound-spore-vent" {
-    location "Fogbound Ascent"
+    location "Mist Labyrinth"
     kind "gas"
     difficulty 500
     describe "A shelf fungus by the hand-hold that bursts when it is leaned on."
@@ -46,21 +46,21 @@ trap "root-hall-dart-knot" {
 }
 
 trap "chapel-bell-wire" {
-    location "Frontier Chapel"
+    location "Root Hall"
     kind "alarm"
     difficulty 600
     describe "A hair-fine wire from the chapel's door to its one cracked bell."
 }
 
 trap "belfry-web-snare" {
-    location "Webbed Belfry"
+    location "Sanctum Stair"
     kind "snare"
     difficulty 600
     describe "The bell rope, which is not rope any more."
 }
 
 trap "belfry-rot-vent" {
-    location "Webbed Belfry"
+    location "Sanctum Stair"
     kind "gas"
     difficulty 650
     describe "Old egg sacs packed under the belfry floor, dry enough to go up as dust."
@@ -88,7 +88,7 @@ hidden-room "root-cellar" {
 }
 
 hidden-room "vestry" {
-    location "Frontier Chapel"
+    location "Root Hall"
     difficulty 1300
     describe "The chapel's vestry, behind a panel the damp has swollen shut. Whoever kept it left their offerings."
     cache col=1100
@@ -109,27 +109,18 @@ chance-at "Spider Glade" {
 chance-at "Mist Labyrinth" {
     happens "met-in-the-dark" odds=60
     happens "collapsed-passage" odds=30
-}
-
-chance-at "Fogbound Ascent" {
     happens "spring" odds=40
 }
 
 chance-at "Root Hall" {
     happens "met-in-the-dark" odds=60
     happens "wounded-stranger" odds=30
-}
-
-chance-at "Frontier Chapel" {
     happens "cache" odds=30
     happens "spring" odds=30
-}
-
-chance-at "Webbed Belfry" {
-    happens "collapsed-passage" odds=50
 }
 
 chance-at "Sanctum Stair" {
     happens "met-in-the-dark" odds=60
     happens "wounded-stranger" odds=40
+    happens "collapsed-passage" odds=50
 }

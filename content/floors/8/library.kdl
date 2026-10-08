@@ -1,6 +1,6 @@
 pack "world"
 
-// Imported from content cards.
+// Maintained by hand to preserve dungeon topology on reimport.
 // The books of floor 8 and the chests it hides.
 
 item "The Bridge House Bench" {
@@ -194,7 +194,7 @@ chest "hollow-trunk-iron-box" {
 }
 
 chest "black-crown-cloth-case" {
-    location "Black Crown Tree Level 2"
+    location "Black Crown Tree"
     describe "The cloth case is tucked above a narrow interior doorway where a searcher's lamp does not naturally point."
     searching-min 730
     book "Cloth Kept High"
@@ -202,7 +202,7 @@ chest "black-crown-cloth-case" {
 }
 
 chest "trunk-wedge-chest" {
-    location "Black Crown Tree Level 3"
+    location "Black Crown Tree Level 2"
     describe "A long wedge chest is hidden inside a split support timber, its lid grain aligned with the outer split."
     searching-min 820
     book "Wedges and Long Fins"
@@ -218,7 +218,7 @@ chest "high-nest-silk-chest" {
 }
 
 chest "trunk-keeper-s-store" {
-    location "Black Crown Tree Level 4"
+    location "Black Crown Tree Level 2"
     describe "The keeper's store has a rope tray with a shallow false base concealing a single sound bronze loop."
     searching-min 890
     key "Trunk Keeper's Bronze Loop"
@@ -226,7 +226,7 @@ chest "trunk-keeper-s-store" {
 }
 
 chest "the-inner-bough-box" {
-    location "Black Crown Tree Level 5"
+    location "Black Crown Tree Level 3"
     describe "The finished weapon box is wedged inside a hollow side bough that looks solid from the main climbing route."
     searching-min 1010
     gear "Ironarm Crown Mace"

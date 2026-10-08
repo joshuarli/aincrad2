@@ -421,10 +421,8 @@ location "Hidden Hollow" 4
 location "East Hills" 5
 location "Tolbana" 6
 location "Town Watch Beat" 7
-location "Kobold Warrens" 8
-location "Sunken Spider Den" 9
-location "Burrow Depths" 10
-location "Illfang's Chamber" 11
+location "Burrow Depths" 8
+location "Illfang's Chamber" 9
 edge "route-0" 0
 edge "route-1" 1
 edge "route-2" 2
@@ -434,9 +432,7 @@ edge "route-5" 5
 edge "route-6" 6
 edge "route-7" 7
 edge "route-8" 8
-edge "route-9" 9
-edge "route-10" 10
-edge "route-11" 11
+edge "route-11" 9
 vendor "tob-general" 6
 vendor "horunka-potions" 7
 vendor "tolbana-general" 8
@@ -446,9 +442,7 @@ encounter-table "Horunka Forest" 1
 encounter-table "Hidden Hollow" 2
 encounter-table "East Hills" 3
 encounter-table "Town Watch Beat" 4
-encounter-table "Kobold Warrens" 5
-encounter-table "Sunken Spider Den" 6
-encounter-table "Burrow Depths" 7
+encounter-table "Burrow Depths" 5
 monster "Crag Bull" 12
 monster "Jagged Worm" 13
 monster "Lapis Winder" 14
@@ -786,53 +780,44 @@ recipe "make-gale-staff" 158
 recipe "make-kingbreaker-axe" 159
 recipe "shape-mesa-haft" 160
 recipe "fit-mesa-rivets" 161
-location "Urbus" 12
-location "Taran" 13
-location "South Pasture" 14
-location "Windcut Shelf" 15
-location "Redstone Gully" 16
-location "North Table" 17
-location "Hornet Cave" 18
-location "Bullbous Den" 19
-location "Lapis Labyrinth" 20
-location "Blue Ramp Approach" 21
-location "Horned Gallery" 22
-location "Wind Shaft Stairs" 23
-location "Ring Court" 24
-location "Throne Approach" 25
-location "Taurus Throne" 26
-edge "floor-2-route-0" 12
-edge "floor-2-route-1" 13
-edge "floor-2-route-2" 14
-edge "floor-2-route-3" 15
-edge "floor-2-route-4" 16
-edge "floor-2-route-5" 17
-edge "floor-2-route-6" 18
-edge "floor-2-route-7" 19
-edge "floor-2-labyrinth-door" 20
-edge "floor-2-level-1-stair" 21
-edge "floor-2-level-2-stair" 22
-edge "floor-2-level-3-stair" 23
-edge "floor-2-level-4-stair" 24
-edge "floor-2-level-5-stair" 25
-edge "floor-2-level-6-stair" 26
-edge "floor-2-stair" 27
+location "Urbus" 10
+location "Taran" 11
+location "South Pasture" 12
+location "Windcut Shelf" 13
+location "Redstone Gully" 14
+location "North Table" 15
+location "Hornet Cave" 16
+location "Bullbous Den" 17
+location "Lapis Labyrinth" 18
+location "Horned Gallery" 19
+location "Throne Approach" 20
+location "Taurus Throne" 21
+edge "floor-2-route-0" 10
+edge "floor-2-route-1" 11
+edge "floor-2-route-2" 12
+edge "floor-2-route-3" 13
+edge "floor-2-route-4" 14
+edge "floor-2-route-5" 15
+edge "floor-2-route-6" 16
+edge "floor-2-route-7" 17
+edge "floor-2-labyrinth-door" 18
+edge "floor-2-level-1-stair" 19
+edge "floor-2-level-2-stair" 20
+edge "floor-2-level-3-stair" 21
+edge "floor-2-stair" 22
 vendor "urbus-smith" 14
 vendor "urbus-armorer" 15
 vendor "urbus-general" 16
 vendor "urbus-apothecary" 17
-encounter-table "South Pasture" 8
-encounter-table "Windcut Shelf" 9
-encounter-table "Redstone Gully" 10
-encounter-table "North Table" 11
-encounter-table "Hornet Cave" 12
-encounter-table "Bullbous Den" 13
-encounter-table "Lapis Labyrinth" 14
-encounter-table "Blue Ramp Approach" 15
-encounter-table "Horned Gallery" 16
-encounter-table "Wind Shaft Stairs" 17
-encounter-table "Ring Court" 18
-encounter-table "Throne Approach" 19
+encounter-table "South Pasture" 6
+encounter-table "Windcut Shelf" 7
+encounter-table "Redstone Gully" 8
+encounter-table "North Table" 9
+encounter-table "Hornet Cave" 10
+encounter-table "Bullbous Den" 11
+encounter-table "Lapis Labyrinth" 12
+encounter-table "Horned Gallery" 13
+encounter-table "Throne Approach" 14
 monster "Brood Spider" 25
 monster "Dark Elf Sentinel" 26
 monster "Dark Elf Skirmisher" 27
@@ -1166,53 +1151,44 @@ recipe "make-sentinel-greatsword" 236
 recipe "make-nerius-cleaver" 237
 recipe "shape-mistwood-haft" 238
 recipe "fit-mistwood-rivets" 239
-location "Zumfut" 27
-location "Dessel" 28
-location "South Mistwood" 29
-location "Rootway" 30
-location "Elf Frontier" 31
-location "Spider Glade" 32
-location "Queen Spider Cave" 33
-location "Moonroot Grove" 34
-location "Mist Labyrinth" 35
-location "Fogbound Ascent" 36
-location "Root Hall" 37
-location "Frontier Chapel" 38
-location "Webbed Belfry" 39
-location "Sanctum Stair" 40
-location "Treant Sanctum" 41
-edge "floor-3-route-0" 28
-edge "floor-3-route-1" 29
-edge "floor-3-route-2" 30
-edge "floor-3-route-3" 31
-edge "floor-3-route-4" 32
-edge "floor-3-route-5" 33
-edge "floor-3-route-6" 34
-edge "floor-3-route-7" 35
-edge "floor-3-labyrinth-door" 36
-edge "floor-3-level-1-stair" 37
-edge "floor-3-level-2-stair" 38
-edge "floor-3-level-3-stair" 39
-edge "floor-3-level-4-stair" 40
-edge "floor-3-level-5-stair" 41
-edge "floor-3-level-6-stair" 42
-edge "floor-3-stair" 43
+location "Zumfut" 22
+location "Dessel" 23
+location "South Mistwood" 24
+location "Rootway" 25
+location "Elf Frontier" 26
+location "Spider Glade" 27
+location "Queen Spider Cave" 28
+location "Moonroot Grove" 29
+location "Mist Labyrinth" 30
+location "Root Hall" 31
+location "Sanctum Stair" 32
+location "Treant Sanctum" 33
+edge "floor-3-route-0" 23
+edge "floor-3-route-1" 24
+edge "floor-3-route-2" 25
+edge "floor-3-route-3" 26
+edge "floor-3-route-4" 27
+edge "floor-3-route-5" 28
+edge "floor-3-route-6" 29
+edge "floor-3-route-7" 30
+edge "floor-3-labyrinth-door" 31
+edge "floor-3-level-1-stair" 32
+edge "floor-3-level-2-stair" 33
+edge "floor-3-level-3-stair" 34
+edge "floor-3-stair" 35
 vendor "zumfut-smith" 22
 vendor "zumfut-armorer" 23
 vendor "zumfut-general" 24
 vendor "zumfut-apothecary" 25
-encounter-table "South Mistwood" 20
-encounter-table "Rootway" 21
-encounter-table "Elf Frontier" 22
-encounter-table "Spider Glade" 23
-encounter-table "Queen Spider Cave" 24
-encounter-table "Moonroot Grove" 25
-encounter-table "Mist Labyrinth" 26
-encounter-table "Fogbound Ascent" 27
-encounter-table "Root Hall" 28
-encounter-table "Frontier Chapel" 29
-encounter-table "Webbed Belfry" 30
-encounter-table "Sanctum Stair" 31
+encounter-table "South Mistwood" 15
+encounter-table "Rootway" 16
+encounter-table "Elf Frontier" 17
+encounter-table "Spider Glade" 18
+encounter-table "Queen Spider Cave" 19
+encounter-table "Moonroot Grove" 20
+encounter-table "Mist Labyrinth" 21
+encounter-table "Root Hall" 22
+encounter-table "Sanctum Stair" 23
 monster "Canal Leech" 38
 monster "Fishman Captain" 39
 monster "Fishman Netter" 40
@@ -1454,53 +1430,44 @@ recipe "make-quay-halberd" 300
 recipe "make-hippocampus-glaive" 301
 recipe "shape-canal-haft" 302
 recipe "fit-canal-rivets" 303
-location "Rovia" 42
-location "Usco" 43
-location "Canal Reach" 44
-location "Caldera Lake" 45
-location "Reed Marsh" 46
-location "Drowned Orchard" 47
-location "Crab-Pot Grotto" 48
-location "Sunken Chapel" 49
-location "Floodgate Labyrinth" 50
-location "Floodgate Labyrinth Level 2" 51
-location "Floodgate Labyrinth Level 3" 52
-location "Floodgate Labyrinth Level 4" 53
-location "Floodgate Labyrinth Level 5" 54
-location "Floodgate Labyrinth Level 6" 55
-location "Hippocampus Basin" 56
-edge "floor-4-route-0" 44
-edge "floor-4-route-1" 45
-edge "floor-4-route-2" 46
-edge "floor-4-route-3" 47
-edge "floor-4-route-4" 48
-edge "floor-4-route-5" 49
-edge "floor-4-route-6" 50
-edge "floor-4-route-7" 51
-edge "floor-4-labyrinth-door" 52
-edge "floor-4-level-1-stair" 53
-edge "floor-4-level-2-stair" 54
-edge "floor-4-level-3-stair" 55
-edge "floor-4-level-4-stair" 56
-edge "floor-4-level-5-stair" 57
-edge "floor-4-level-6-stair" 58
-edge "floor-4-stair" 59
+location "Rovia" 34
+location "Usco" 35
+location "Canal Reach" 36
+location "Caldera Lake" 37
+location "Reed Marsh" 38
+location "Drowned Orchard" 39
+location "Crab-Pot Grotto" 40
+location "Sunken Chapel" 41
+location "Floodgate Labyrinth" 42
+location "Floodgate Labyrinth Level 2" 43
+location "Floodgate Labyrinth Level 3" 44
+location "Hippocampus Basin" 45
+edge "floor-4-route-0" 36
+edge "floor-4-route-1" 37
+edge "floor-4-route-2" 38
+edge "floor-4-route-3" 39
+edge "floor-4-route-4" 40
+edge "floor-4-route-5" 41
+edge "floor-4-route-6" 42
+edge "floor-4-route-7" 43
+edge "floor-4-labyrinth-door" 44
+edge "floor-4-level-1-stair" 45
+edge "floor-4-level-2-stair" 46
+edge "floor-4-level-3-stair" 47
+edge "floor-4-stair" 48
 vendor "rovia-smith" 30
 vendor "rovia-armorer" 31
 vendor "rovia-general" 32
 vendor "rovia-apothecary" 33
-encounter-table "Canal Reach" 32
-encounter-table "Caldera Lake" 33
-encounter-table "Reed Marsh" 34
-encounter-table "Drowned Orchard" 35
-encounter-table "Crab-Pot Grotto" 36
-encounter-table "Sunken Chapel" 37
-encounter-table "Floodgate Labyrinth" 38
-encounter-table "Floodgate Labyrinth Level 2" 39
-encounter-table "Floodgate Labyrinth Level 3" 40
-encounter-table "Floodgate Labyrinth Level 4" 41
-encounter-table "Floodgate Labyrinth Level 5" 42
-encounter-table "Floodgate Labyrinth Level 6" 43
+encounter-table "Canal Reach" 24
+encounter-table "Caldera Lake" 25
+encounter-table "Reed Marsh" 26
+encounter-table "Drowned Orchard" 27
+encounter-table "Crab-Pot Grotto" 28
+encounter-table "Sunken Chapel" 29
+encounter-table "Floodgate Labyrinth" 30
+encounter-table "Floodgate Labyrinth Level 2" 31
+encounter-table "Floodgate Labyrinth Level 3" 32
 monster "Ash Scorpion" 51
 monster "Catacomb Guardian" 52
 monster "Dry-Hill Reaver" 53
@@ -1743,53 +1710,44 @@ recipe "make-ossuary-hammer" 364
 recipe "make-vacant-edge" 365
 recipe "shape-ruins-haft" 366
 recipe "fit-ruins-rivets" 367
-location "Karluin" 57
-location "Shiyaya" 58
-location "Ash Hills" 59
-location "Broken Forum" 60
-location "Dry Wash" 61
-location "Grave Field" 62
-location "Lower Catacombs" 63
-location "Sealed Ossuary" 64
-location "Colossus Labyrinth" 65
-location "Colossus Labyrinth Level 2" 66
-location "Colossus Labyrinth Level 3" 67
-location "Colossus Labyrinth Level 4" 68
-location "Colossus Labyrinth Level 5" 69
-location "Colossus Labyrinth Level 6" 70
-location "Vacant Court" 71
-edge "floor-5-route-0" 60
-edge "floor-5-route-1" 61
-edge "floor-5-route-2" 62
-edge "floor-5-route-3" 63
-edge "floor-5-route-4" 64
-edge "floor-5-route-5" 65
-edge "floor-5-route-6" 66
-edge "floor-5-route-7" 67
-edge "floor-5-labyrinth-door" 68
-edge "floor-5-level-1-stair" 69
-edge "floor-5-level-2-stair" 70
-edge "floor-5-level-3-stair" 71
-edge "floor-5-level-4-stair" 72
-edge "floor-5-level-5-stair" 73
-edge "floor-5-level-6-stair" 74
-edge "floor-5-stair" 75
+location "Karluin" 46
+location "Shiyaya" 47
+location "Ash Hills" 48
+location "Broken Forum" 49
+location "Dry Wash" 50
+location "Grave Field" 51
+location "Lower Catacombs" 52
+location "Sealed Ossuary" 53
+location "Colossus Labyrinth" 54
+location "Colossus Labyrinth Level 2" 55
+location "Colossus Labyrinth Level 3" 56
+location "Vacant Court" 57
+edge "floor-5-route-0" 49
+edge "floor-5-route-1" 50
+edge "floor-5-route-2" 51
+edge "floor-5-route-3" 52
+edge "floor-5-route-4" 53
+edge "floor-5-route-5" 54
+edge "floor-5-route-6" 55
+edge "floor-5-route-7" 56
+edge "floor-5-labyrinth-door" 57
+edge "floor-5-level-1-stair" 58
+edge "floor-5-level-2-stair" 59
+edge "floor-5-level-3-stair" 60
+edge "floor-5-stair" 61
 vendor "karluin-smith" 38
 vendor "karluin-armorer" 39
 vendor "karluin-general" 40
 vendor "karluin-apothecary" 41
-encounter-table "Ash Hills" 44
-encounter-table "Broken Forum" 45
-encounter-table "Dry Wash" 46
-encounter-table "Grave Field" 47
-encounter-table "Lower Catacombs" 48
-encounter-table "Sealed Ossuary" 49
-encounter-table "Colossus Labyrinth" 50
-encounter-table "Colossus Labyrinth Level 2" 51
-encounter-table "Colossus Labyrinth Level 3" 52
-encounter-table "Colossus Labyrinth Level 4" 53
-encounter-table "Colossus Labyrinth Level 5" 54
-encounter-table "Colossus Labyrinth Level 6" 55
+encounter-table "Ash Hills" 33
+encounter-table "Broken Forum" 34
+encounter-table "Dry Wash" 35
+encounter-table "Grave Field" 36
+encounter-table "Lower Catacombs" 37
+encounter-table "Sealed Ossuary" 38
+encounter-table "Colossus Labyrinth" 39
+encounter-table "Colossus Labyrinth Level 2" 40
+encounter-table "Colossus Labyrinth Level 3" 41
 monster "Block Warden" 64
 monster "Canyon Bat" 65
 monster "Chisel Golem" 66
@@ -2031,53 +1989,44 @@ recipe "make-golem-splitter" 428
 recipe "make-right-angle-blade" 429
 recipe "shape-quarry-haft" 430
 recipe "fit-quarry-rivets" 431
-location "Stachion" 72
-location "Gosukai" 73
-location "Sun Quarry" 74
-location "Split Ravine" 75
-location "Red Canyon" 76
-location "Cliff Road" 77
-location "Mason Vault" 78
-location "Gale Cleft" 79
-location "Pentagonal Labyrinth" 80
-location "Pentagonal Labyrinth Level 2" 81
-location "Pentagonal Labyrinth Level 3" 82
-location "Pentagonal Labyrinth Level 4" 83
-location "Pentagonal Labyrinth Level 5" 84
-location "Pentagonal Labyrinth Level 6" 85
-location "Cube Court" 86
-edge "floor-6-route-0" 76
-edge "floor-6-route-1" 77
-edge "floor-6-route-2" 78
-edge "floor-6-route-3" 79
-edge "floor-6-route-4" 80
-edge "floor-6-route-5" 81
-edge "floor-6-route-6" 82
-edge "floor-6-route-7" 83
-edge "floor-6-labyrinth-door" 84
-edge "floor-6-level-1-stair" 85
-edge "floor-6-level-2-stair" 86
-edge "floor-6-level-3-stair" 87
-edge "floor-6-level-4-stair" 88
-edge "floor-6-level-5-stair" 89
-edge "floor-6-level-6-stair" 90
-edge "floor-6-stair" 91
+location "Stachion" 58
+location "Gosukai" 59
+location "Sun Quarry" 60
+location "Split Ravine" 61
+location "Red Canyon" 62
+location "Cliff Road" 63
+location "Mason Vault" 64
+location "Gale Cleft" 65
+location "Pentagonal Labyrinth" 66
+location "Pentagonal Labyrinth Level 2" 67
+location "Pentagonal Labyrinth Level 3" 68
+location "Cube Court" 69
+edge "floor-6-route-0" 62
+edge "floor-6-route-1" 63
+edge "floor-6-route-2" 64
+edge "floor-6-route-3" 65
+edge "floor-6-route-4" 66
+edge "floor-6-route-5" 67
+edge "floor-6-route-6" 68
+edge "floor-6-route-7" 69
+edge "floor-6-labyrinth-door" 70
+edge "floor-6-level-1-stair" 71
+edge "floor-6-level-2-stair" 72
+edge "floor-6-level-3-stair" 73
+edge "floor-6-stair" 74
 vendor "stachion-smith" 46
 vendor "stachion-armorer" 47
 vendor "stachion-general" 48
 vendor "stachion-apothecary" 49
-encounter-table "Sun Quarry" 56
-encounter-table "Split Ravine" 57
-encounter-table "Red Canyon" 58
-encounter-table "Cliff Road" 59
-encounter-table "Mason Vault" 60
-encounter-table "Gale Cleft" 61
-encounter-table "Pentagonal Labyrinth" 62
-encounter-table "Pentagonal Labyrinth Level 2" 63
-encounter-table "Pentagonal Labyrinth Level 3" 64
-encounter-table "Pentagonal Labyrinth Level 4" 65
-encounter-table "Pentagonal Labyrinth Level 5" 66
-encounter-table "Pentagonal Labyrinth Level 6" 67
+encounter-table "Sun Quarry" 42
+encounter-table "Split Ravine" 43
+encounter-table "Red Canyon" 44
+encounter-table "Cliff Road" 45
+encounter-table "Mason Vault" 46
+encounter-table "Gale Cleft" 47
+encounter-table "Pentagonal Labyrinth" 48
+encounter-table "Pentagonal Labyrinth Level 2" 49
+encounter-table "Pentagonal Labyrinth Level 3" 50
 monster "Estuary Stone Ape" 77
 monster "Lizardman Shieldbearer" 78
 monster "Lizardman Spearman" 79
@@ -2319,53 +2268,44 @@ recipe "make-estuary-halberd" 492
 recipe "make-igneous-greatblade" 493
 recipe "shape-coast-haft" 494
 recipe "fit-coast-rivets" 495
-location "Rixio" 87
-location "Volupta" 88
-location "River Levee" 89
-location "Salt Marsh" 90
-location "Palm Shore" 91
-location "Red-Dune Estuary" 92
-location "Tide Cave" 93
-location "Smuggler's Cove" 94
-location "Wyrm Labyrinth" 95
-location "Wyrm Labyrinth Level 2" 96
-location "Wyrm Labyrinth Level 3" 97
-location "Wyrm Labyrinth Level 4" 98
-location "Wyrm Labyrinth Level 5" 99
-location "Wyrm Labyrinth Level 6" 100
-location "Wyrm Crucible" 101
-edge "floor-7-route-0" 92
-edge "floor-7-route-1" 93
-edge "floor-7-route-2" 94
-edge "floor-7-route-3" 95
-edge "floor-7-route-4" 96
-edge "floor-7-route-5" 97
-edge "floor-7-route-6" 98
-edge "floor-7-route-7" 99
-edge "floor-7-labyrinth-door" 100
-edge "floor-7-level-1-stair" 101
-edge "floor-7-level-2-stair" 102
-edge "floor-7-level-3-stair" 103
-edge "floor-7-level-4-stair" 104
-edge "floor-7-level-5-stair" 105
-edge "floor-7-level-6-stair" 106
-edge "floor-7-stair" 107
+location "Rixio" 70
+location "Volupta" 71
+location "River Levee" 72
+location "Salt Marsh" 73
+location "Palm Shore" 74
+location "Red-Dune Estuary" 75
+location "Tide Cave" 76
+location "Smuggler's Cove" 77
+location "Wyrm Labyrinth" 78
+location "Wyrm Labyrinth Level 2" 79
+location "Wyrm Labyrinth Level 3" 80
+location "Wyrm Crucible" 81
+edge "floor-7-route-0" 75
+edge "floor-7-route-1" 76
+edge "floor-7-route-2" 77
+edge "floor-7-route-3" 78
+edge "floor-7-route-4" 79
+edge "floor-7-route-5" 80
+edge "floor-7-route-6" 81
+edge "floor-7-route-7" 82
+edge "floor-7-labyrinth-door" 83
+edge "floor-7-level-1-stair" 84
+edge "floor-7-level-2-stair" 85
+edge "floor-7-level-3-stair" 86
+edge "floor-7-stair" 87
 vendor "rixio-smith" 54
 vendor "rixio-armorer" 55
 vendor "rixio-general" 56
 vendor "rixio-apothecary" 57
-encounter-table "River Levee" 68
-encounter-table "Salt Marsh" 69
-encounter-table "Palm Shore" 70
-encounter-table "Red-Dune Estuary" 71
-encounter-table "Tide Cave" 72
-encounter-table "Smuggler's Cove" 73
-encounter-table "Wyrm Labyrinth" 74
-encounter-table "Wyrm Labyrinth Level 2" 75
-encounter-table "Wyrm Labyrinth Level 3" 76
-encounter-table "Wyrm Labyrinth Level 4" 77
-encounter-table "Wyrm Labyrinth Level 5" 78
-encounter-table "Wyrm Labyrinth Level 6" 79
+encounter-table "River Levee" 51
+encounter-table "Salt Marsh" 52
+encounter-table "Palm Shore" 53
+encounter-table "Red-Dune Estuary" 54
+encounter-table "Tide Cave" 55
+encounter-table "Smuggler's Cove" 56
+encounter-table "Wyrm Labyrinth" 57
+encounter-table "Wyrm Labyrinth Level 2" 58
+encounter-table "Wyrm Labyrinth Level 3" 59
 monster "Bark Viper" 90
 monster "Black Crown Centipede" 91
 monster "Branch Ape" 92
@@ -2607,53 +2547,44 @@ recipe "make-crown-halberd" 556
 recipe "make-canopy-kings-axe" 557
 recipe "shape-canopy-haft" 558
 recipe "fit-canopy-rivets" 559
-location "Frieven" 102
-location "Sluve" 103
-location "Canopy Road" 104
-location "Bridge Grove" 105
-location "Flooded Roots" 106
-location "Resin Glade" 107
-location "Hollow Trunk" 108
-location "High Nest" 109
-location "Black Crown Tree" 110
-location "Black Crown Tree Level 2" 111
-location "Black Crown Tree Level 3" 112
-location "Black Crown Tree Level 4" 113
-location "Black Crown Tree Level 5" 114
-location "Black Crown Tree Level 6" 115
-location "Crown Heart" 116
-edge "floor-8-route-0" 108
-edge "floor-8-route-1" 109
-edge "floor-8-route-2" 110
-edge "floor-8-route-3" 111
-edge "floor-8-route-4" 112
-edge "floor-8-route-5" 113
-edge "floor-8-route-6" 114
-edge "floor-8-route-7" 115
-edge "floor-8-labyrinth-door" 116
-edge "floor-8-level-1-stair" 117
-edge "floor-8-level-2-stair" 118
-edge "floor-8-level-3-stair" 119
-edge "floor-8-level-4-stair" 120
-edge "floor-8-level-5-stair" 121
-edge "floor-8-level-6-stair" 122
-edge "floor-8-stair" 123
+location "Frieven" 82
+location "Sluve" 83
+location "Canopy Road" 84
+location "Bridge Grove" 85
+location "Flooded Roots" 86
+location "Resin Glade" 87
+location "Hollow Trunk" 88
+location "High Nest" 89
+location "Black Crown Tree" 90
+location "Black Crown Tree Level 2" 91
+location "Black Crown Tree Level 3" 92
+location "Crown Heart" 93
+edge "floor-8-route-0" 88
+edge "floor-8-route-1" 89
+edge "floor-8-route-2" 90
+edge "floor-8-route-3" 91
+edge "floor-8-route-4" 92
+edge "floor-8-route-5" 93
+edge "floor-8-route-6" 94
+edge "floor-8-route-7" 95
+edge "floor-8-labyrinth-door" 96
+edge "floor-8-level-1-stair" 97
+edge "floor-8-level-2-stair" 98
+edge "floor-8-level-3-stair" 99
+edge "floor-8-stair" 100
 vendor "frieven-smith" 62
 vendor "frieven-armorer" 63
 vendor "frieven-general" 64
 vendor "frieven-apothecary" 65
-encounter-table "Canopy Road" 80
-encounter-table "Bridge Grove" 81
-encounter-table "Flooded Roots" 82
-encounter-table "Resin Glade" 83
-encounter-table "Hollow Trunk" 84
-encounter-table "High Nest" 85
-encounter-table "Black Crown Tree" 86
-encounter-table "Black Crown Tree Level 2" 87
-encounter-table "Black Crown Tree Level 3" 88
-encounter-table "Black Crown Tree Level 4" 89
-encounter-table "Black Crown Tree Level 5" 90
-encounter-table "Black Crown Tree Level 6" 91
+encounter-table "Canopy Road" 60
+encounter-table "Bridge Grove" 61
+encounter-table "Flooded Roots" 62
+encounter-table "Resin Glade" 63
+encounter-table "Hollow Trunk" 64
+encounter-table "High Nest" 65
+encounter-table "Black Crown Tree" 66
+encounter-table "Black Crown Tree Level 2" 67
+encounter-table "Black Crown Tree Level 3" 68
 monster "Ash-Wing Wyvern" 103
 monster "Basalt Ram" 104
 monster "Basalt Web Spider" 105
@@ -2895,53 +2826,44 @@ recipe "make-ridge-spear" 620
 recipe "make-wyvern-blackblade" 621
 recipe "shape-blackland-haft" 622
 recipe "fit-blackland-rivets" 623
-location "Karn" 117
-location "Veld" 118
-location "Black Moor" 119
-location "Basalt Steps" 120
-location "Hound Fields" 121
-location "Wyvern Crags" 122
-location "Old Watch Fort" 123
-location "Queen's Way" 124
-location "Black Keep" 125
-location "Black Keep Level 2" 126
-location "Black Keep Level 3" 127
-location "Black Keep Level 4" 128
-location "Black Keep Level 5" 129
-location "Black Keep Level 6" 130
-location "Iron Audience" 131
-edge "floor-9-route-0" 124
-edge "floor-9-route-1" 125
-edge "floor-9-route-2" 126
-edge "floor-9-route-3" 127
-edge "floor-9-route-4" 128
-edge "floor-9-route-5" 129
-edge "floor-9-route-6" 130
-edge "floor-9-route-7" 131
-edge "floor-9-labyrinth-door" 132
-edge "floor-9-level-1-stair" 133
-edge "floor-9-level-2-stair" 134
-edge "floor-9-level-3-stair" 135
-edge "floor-9-level-4-stair" 136
-edge "floor-9-level-5-stair" 137
-edge "floor-9-level-6-stair" 138
-edge "floor-9-stair" 139
+location "Karn" 94
+location "Veld" 95
+location "Black Moor" 96
+location "Basalt Steps" 97
+location "Hound Fields" 98
+location "Wyvern Crags" 99
+location "Old Watch Fort" 100
+location "Queen's Way" 101
+location "Black Keep" 102
+location "Black Keep Level 2" 103
+location "Black Keep Level 3" 104
+location "Iron Audience" 105
+edge "floor-9-route-0" 101
+edge "floor-9-route-1" 102
+edge "floor-9-route-2" 103
+edge "floor-9-route-3" 104
+edge "floor-9-route-4" 105
+edge "floor-9-route-5" 106
+edge "floor-9-route-6" 107
+edge "floor-9-route-7" 108
+edge "floor-9-labyrinth-door" 109
+edge "floor-9-level-1-stair" 110
+edge "floor-9-level-2-stair" 111
+edge "floor-9-level-3-stair" 112
+edge "floor-9-stair" 113
 vendor "karn-smith" 70
 vendor "karn-armorer" 71
 vendor "karn-general" 72
 vendor "karn-apothecary" 73
-encounter-table "Black Moor" 92
-encounter-table "Basalt Steps" 93
-encounter-table "Hound Fields" 94
-encounter-table "Wyvern Crags" 95
-encounter-table "Old Watch Fort" 96
-encounter-table "Queen's Way" 97
-encounter-table "Black Keep" 98
-encounter-table "Black Keep Level 2" 99
-encounter-table "Black Keep Level 3" 100
-encounter-table "Black Keep Level 4" 101
-encounter-table "Black Keep Level 5" 102
-encounter-table "Black Keep Level 6" 103
+encounter-table "Black Moor" 69
+encounter-table "Basalt Steps" 70
+encounter-table "Hound Fields" 71
+encounter-table "Wyvern Crags" 72
+encounter-table "Old Watch Fort" 73
+encounter-table "Queen's Way" 74
+encounter-table "Black Keep" 75
+encounter-table "Black Keep Level 2" 76
+encounter-table "Black Keep Level 3" 77
 monster "Bamboo Bell Spider" 116
 monster "Bamboo Viper" 117
 monster "Castle Ashigaru" 118
@@ -3187,53 +3109,44 @@ recipe "make-white-coil-nodachi" 686
 recipe "make-kagachi-katana" 687
 recipe "shape-eastern-haft" 688
 recipe "fit-eastern-rivets" 689
-location "Sazanka" 132
-location "Kuroe" 133
-location "Bamboo Hills" 134
-location "Stone Terraces" 135
-location "Serpent Road" 136
-location "Red Gate Pass" 137
-location "Ronin Shrine" 138
-location "Hidden Forge" 139
-location "Thousand Snake Castle" 140
-location "Thousand Snake Castle Level 2" 141
-location "Thousand Snake Castle Level 3" 142
-location "Thousand Snake Castle Level 4" 143
-location "Thousand Snake Castle Level 5" 144
-location "Thousand Snake Castle Level 6" 145
-location "Serpent Banner Hall" 146
-edge "floor-10-route-0" 140
-edge "floor-10-route-1" 141
-edge "floor-10-route-2" 142
-edge "floor-10-route-3" 143
-edge "floor-10-route-4" 144
-edge "floor-10-route-5" 145
-edge "floor-10-route-6" 146
-edge "floor-10-route-7" 147
-edge "floor-10-labyrinth-door" 148
-edge "floor-10-level-1-stair" 149
-edge "floor-10-level-2-stair" 150
-edge "floor-10-level-3-stair" 151
-edge "floor-10-level-4-stair" 152
-edge "floor-10-level-5-stair" 153
-edge "floor-10-level-6-stair" 154
-edge "floor-10-stair" 155
+location "Sazanka" 106
+location "Kuroe" 107
+location "Bamboo Hills" 108
+location "Stone Terraces" 109
+location "Serpent Road" 110
+location "Red Gate Pass" 111
+location "Ronin Shrine" 112
+location "Hidden Forge" 113
+location "Thousand Snake Castle" 114
+location "Thousand Snake Castle Level 2" 115
+location "Thousand Snake Castle Level 3" 116
+location "Serpent Banner Hall" 117
+edge "floor-10-route-0" 114
+edge "floor-10-route-1" 115
+edge "floor-10-route-2" 116
+edge "floor-10-route-3" 117
+edge "floor-10-route-4" 118
+edge "floor-10-route-5" 119
+edge "floor-10-route-6" 120
+edge "floor-10-route-7" 121
+edge "floor-10-labyrinth-door" 122
+edge "floor-10-level-1-stair" 123
+edge "floor-10-level-2-stair" 124
+edge "floor-10-level-3-stair" 125
+edge "floor-10-stair" 126
 vendor "sazanka-smith" 78
 vendor "sazanka-armorer" 79
 vendor "sazanka-general" 80
 vendor "sazanka-apothecary" 81
-encounter-table "Bamboo Hills" 104
-encounter-table "Stone Terraces" 105
-encounter-table "Serpent Road" 106
-encounter-table "Red Gate Pass" 107
-encounter-table "Ronin Shrine" 108
-encounter-table "Hidden Forge" 109
-encounter-table "Thousand Snake Castle" 110
-encounter-table "Thousand Snake Castle Level 2" 111
-encounter-table "Thousand Snake Castle Level 3" 112
-encounter-table "Thousand Snake Castle Level 4" 113
-encounter-table "Thousand Snake Castle Level 5" 114
-encounter-table "Thousand Snake Castle Level 6" 115
+encounter-table "Bamboo Hills" 78
+encounter-table "Stone Terraces" 79
+encounter-table "Serpent Road" 80
+encounter-table "Red Gate Pass" 81
+encounter-table "Ronin Shrine" 82
+encounter-table "Hidden Forge" 83
+encounter-table "Thousand Snake Castle" 84
+encounter-table "Thousand Snake Castle Level 2" 85
+encounter-table "Thousand Snake Castle Level 3" 86
 item "Black Bread" 1297
 recipe "black-bread" 690
 item "Barley Porridge" 1298

@@ -144,7 +144,7 @@ fixture "never-the-same-after-the-rout" {
     event "refused" kind="commitment-refused" day=3 { refuser 1; proposer 3; promise 0; refused-ground "West Field"; because "routed" }
     event "unrelated" kind="commitment-refused" day=4 { refuser 1; proposer 3; promise 1; refused-ground "West Field" }
     event "missing" kind="commitment-refused" day=5 { refuser 1; proposer 3; promise 2; because "routed" }
-    event "elsewhere" kind="commitment-refused" day=6 { refuser 1; proposer 3; promise 3; refused-ground "Kobold Warrens"; because "routed" }
+    event "elsewhere" kind="commitment-refused" day=6 { refuser 1; proposer 3; promise 3; refused-ground "Town Watch Beat"; because "routed" }
     expect "refused" 1
     miss "unrelated" at="rout"
     miss "missing" at="refused"

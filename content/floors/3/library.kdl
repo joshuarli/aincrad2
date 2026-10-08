@@ -1,6 +1,6 @@
 pack "world"
 
-// Imported from content cards.
+// Maintained by hand to preserve dungeon topology on reimport.
 // The books of floor 3 and the chests it hides.
 
 item "Bark, Rivet and Seam" {
@@ -194,7 +194,7 @@ chest "queen-cave-workbox" {
 }
 
 chest "mistwall-sewing-case" {
-    location "Fogbound Ascent"
+    location "Mist Labyrinth"
     describe "A sewing case was slid into the gap between an inner plank wall and the stone behind it."
     searching-min 450
     book "The Dry Thread"

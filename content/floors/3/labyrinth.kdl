@@ -1,34 +1,22 @@
 pack "world"
 
-// Imported from content cards.
+// Maintained by hand to preserve dungeon topology on reimport.
 // The labyrinth of floor 3 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
 labyrinth "Mist Labyrinth" {
     entrance "floor-3-labyrinth-door"
     level "Mist Labyrinth" stair="floor-3-level-1-stair" difficulty=330 barred-by="Nephila Regina" {
-        describe "The tower foot is timber baulks sunk between living roots, with fog lying knee-high across the first hall. Water drips from every joint and the chalk marks of both elf patrols show through the damp."
-        holds "The stair hides behind a root shutter on the north side that only shows when the fog thins after midday."
+        describe "The tower foot is timber baulks sunk between living roots, with fog lying knee-high across the first hall. Water drips from every joint and the chalk marks of both elf patrols show through the damp. Side passages: A ramp of split logs climbs through open shutter bays where the mist pours in and out with the wind. Moth wings beat somewhere above the rail and the steps are worn hollow in the middle."
+        holds "The stair hides behind a root shutter on the north side that only shows when the fog thins after midday. Side passages: A landing halfway up stays clear of fog and is the only place on this rise where a lamp carries more than ten paces."
     }
-    level "Fogbound Ascent" stair="floor-3-level-2-stair" difficulty=370 {
-        describe "A ramp of split logs climbs through open shutter bays where the mist pours in and out with the wind. Moth wings beat somewhere above the rail and the steps are worn hollow in the middle."
-        holds "A landing halfway up stays clear of fog and is the only place on this rise where a lamp carries more than ten paces."
+    level "Root Hall" stair="floor-3-level-2-stair" difficulty=405 {
+        describe "Great roots pass straight through the stonework here and carry the roof, with platforms built round them like shelves. The two elf patrols cross in this hall and neither will fight near the cut marks on the main root. Side passages: A plain stone chapel the elves use by turns, with benches pushed into a barricade along one wall. Tallow stubs burn under a smoke hole and the lancer guard keeps its long arms stacked by the door."
+        holds "The way on is a root bore no wider than a man's shoulders, and a spear carried upright will not go round its second bend. Side passages: A warden nests in the roof beams and comes down only when steel is drawn, so parties that keep weapons sheathed cross unmet."
     }
-    level "Root Hall" stair="floor-3-level-3-stair" difficulty=405 {
-        describe "Great roots pass straight through the stonework here and carry the roof, with platforms built round them like shelves. The two elf patrols cross in this hall and neither will fight near the cut marks on the main root."
-        holds "The way on is a root bore no wider than a man's shoulders, and a spear carried upright will not go round its second bend."
-    }
-    level "Frontier Chapel" stair="floor-3-level-4-stair" difficulty=440 {
-        describe "A plain stone chapel the elves use by turns, with benches pushed into a barricade along one wall. Tallow stubs burn under a smoke hole and the lancer guard keeps its long arms stacked by the door."
-        holds "A warden nests in the roof beams and comes down only when steel is drawn, so parties that keep weapons sheathed cross unmet."
-    }
-    level "Webbed Belfry" stair="floor-3-level-5-stair" difficulty=475 {
-        describe "The stair opens into a belfry hung with old grey web from beam to beam, too thick to see through. The bell rope is long gone and the floorboards give under a boot where the rot has taken them."
-        holds "The sound boards face the queen's cave and carry spider movement through the wood, so a still party hears the brood before it comes."
-    }
-    level "Sanctum Stair" stair="floor-3-level-6-stair" difficulty=510 {
-        describe "A straight stone stair climbs out of the fog into cold air below the roofless sanctum court. Sentinel shields line the parapet and the last landing smells of cut bark and wet iron."
-        holds "The door to the sanctum sticks in wet weather and opens without a sound if lifted by the iron edge rather than pushed."
+    level "Sanctum Stair" stair="floor-3-level-3-stair" difficulty=510 {
+        describe "A straight stone stair climbs out of the fog into cold air below the roofless sanctum court. Sentinel shields line the parapet and the last landing smells of cut bark and wet iron. Side passages: The stair opens into a belfry hung with old grey web from beam to beam, too thick to see through. The bell rope is long gone and the floorboards give under a boot where the rot has taken them."
+        holds "The door to the sanctum sticks in wet weather and opens without a sound if lifted by the iron edge rather than pushed. Side passages: The sound boards face the queen's cave and carry spider movement through the wood, so a still party hears the brood before it comes."
     }
 }
 
@@ -71,30 +59,19 @@ ground "Moonroot Grove" {
 ground "Mist Labyrinth" {
     is "dark"
     is "narrow"
-}
-
-ground "Fogbound Ascent" {
     is "wooded"
-    is "dark"
 }
 
 ground "Root Hall" {
     is "narrow"
     is "dark"
-}
-
-ground "Frontier Chapel" {
     is "wooded"
-    is "narrow"
-}
-
-ground "Webbed Belfry" {
-    is "dark"
-    is "loose-footing"
 }
 
 ground "Sanctum Stair" {
     is "narrow"
     is "heights"
+    is "dark"
+    is "loose-footing"
 }
 

@@ -126,7 +126,7 @@ location "Thousand Snake Castle" {
     encounter-table "Thousand Snake Castle"
 }
 
-// The second court is built around a narrow stone drain that carries mist down toward the lower terraces. Bamboo knocks beyond the east wall.
+// A long gallery has tiled walls and shallow alcoves, each just deep enough for a person to stand. A draft moves from one alcove to the next.
 location "Thousand Snake Castle Level 2" {
     kind "labyrinth"
     safe #false
@@ -139,7 +139,7 @@ location "Thousand Snake Castle Level 2" {
     encounter-table "Thousand Snake Castle Level 2"
 }
 
-// A long gallery has tiled walls and shallow alcoves, each just deep enough for a person to stand. A draft moves from one alcove to the next.
+// The top gallery runs beneath hanging serpent banners and polished pillars. Their cloth ends stir though the windows are shut.
 location "Thousand Snake Castle Level 3" {
     kind "labyrinth"
     safe #false
@@ -150,45 +150,6 @@ location "Thousand Snake Castle Level 3" {
     spawn-pool 4
     respawn-per-hour 6
     encounter-table "Thousand Snake Castle Level 3"
-}
-
-// The fourth stair climbs between red gate blocks set close enough to brush a shoulder. Dust leaves thin red stripes on the steps.
-location "Thousand Snake Castle Level 4" {
-    kind "labyrinth"
-    safe #false
-    level-min 10
-    level-max 11
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 4
-    respawn-per-hour 6
-    encounter-table "Thousand Snake Castle Level 4"
-}
-
-// The fifth level contains a practice court with cut posts and a dry well. Footprints stop in a clean ring around the well.
-location "Thousand Snake Castle Level 5" {
-    kind "labyrinth"
-    safe #false
-    level-min 10
-    level-max 11
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 4
-    respawn-per-hour 6
-    encounter-table "Thousand Snake Castle Level 5"
-}
-
-// The top gallery runs beneath hanging serpent banners and polished pillars. Their cloth ends stir though the windows are shut.
-location "Thousand Snake Castle Level 6" {
-    kind "labyrinth"
-    safe #false
-    level-min 10
-    level-max 11
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 4
-    respawn-per-hour 6
-    encounter-table "Thousand Snake Castle Level 6"
 }
 
 // A long polished hall beneath hanging banners, with no cover between the pillars.
@@ -292,32 +253,8 @@ edge "floor-10-level-2-stair" {
 }
 
 edge "floor-10-level-3-stair" {
-    from "Thousand Snake Castle Level 3"
-    to "Thousand Snake Castle Level 4"
-    minutes 10
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-10-level-4-stair" {
-    from "Thousand Snake Castle Level 4"
-    to "Thousand Snake Castle Level 5"
-    minutes 10
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-10-level-5-stair" {
-    from "Thousand Snake Castle Level 5"
-    to "Thousand Snake Castle Level 6"
-    minutes 10
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-10-level-6-stair" {
     from "Serpent Banner Hall"
-    to "Thousand Snake Castle Level 6"
+    to "Thousand Snake Castle Level 3"
     minutes 10
     hidden #false
     encounter-rate 0
@@ -454,9 +391,6 @@ encounter-table "Thousand Snake Castle" {
     group "Snakefolk Spearman" count=3 weight=5
     group "White-Coil Sentinel" count=1 weight=22
     group "White-Coil Sentinel" count=2 weight=11
-}
-
-encounter-table "Thousand Snake Castle Level 2" {
     group "Castle Ashigaru" count=2 weight=17
     group "Castle Ashigaru" count=3 weight=11
     group "Castle Ashigaru" count=4 weight=5
@@ -467,7 +401,7 @@ encounter-table "Thousand Snake Castle Level 2" {
     group "Iron-Mask Samurai" count=2 weight=11
 }
 
-encounter-table "Thousand Snake Castle Level 3" {
+encounter-table "Thousand Snake Castle Level 2" {
     group "Bamboo Viper" count=1 weight=17
     group "Bamboo Viper" count=2 weight=11
     group "Bamboo Viper" count=3 weight=5
@@ -476,9 +410,6 @@ encounter-table "Thousand Snake Castle Level 3" {
     group "Red-Ring Serpent" count=4 weight=5
     group "Castle Constrictor" count=1 weight=22
     group "Castle Constrictor" count=2 weight=11
-}
-
-encounter-table "Thousand Snake Castle Level 4" {
     group "Hill Boar" count=1 weight=22
     group "Hill Boar" count=2 weight=11
     group "Razorback Boar" count=2 weight=16
@@ -489,7 +420,15 @@ encounter-table "Thousand Snake Castle Level 4" {
     group "Bamboo Bell Spider" count=3 weight=5
 }
 
-encounter-table "Thousand Snake Castle Level 5" {
+encounter-table "Thousand Snake Castle Level 3" {
+    group "White-Coil Sentinel" count=1 weight=22
+    group "White-Coil Sentinel" count=2 weight=11
+    group "Red-Ring Serpent" count=2 weight=16
+    group "Red-Ring Serpent" count=3 weight=11
+    group "Red-Ring Serpent" count=4 weight=5
+    group "Red Stair Stoneguard" count=1 weight=27
+    group "Red Stair Stoneguard" count=2 weight=18
+    group "Red Stair Stoneguard" count=3 weight=8
     group "Serpent Castle Duelist" count=1 weight=14
     group "Serpent Castle Duelist" count=2 weight=9
     group "Serpent Castle Duelist" count=3 weight=4
@@ -498,19 +437,5 @@ encounter-table "Thousand Snake Castle Level 5" {
     group "Bamboo Bell Spider" count=1 weight=12
     group "Bamboo Bell Spider" count=2 weight=8
     group "Bamboo Bell Spider" count=3 weight=4
-    group "Red Stair Stoneguard" count=1 weight=11
-    group "Red Stair Stoneguard" count=2 weight=7
-    group "Red Stair Stoneguard" count=3 weight=3
-}
-
-encounter-table "Thousand Snake Castle Level 6" {
-    group "White-Coil Sentinel" count=1 weight=22
-    group "White-Coil Sentinel" count=2 weight=11
-    group "Red-Ring Serpent" count=2 weight=16
-    group "Red-Ring Serpent" count=3 weight=11
-    group "Red-Ring Serpent" count=4 weight=5
-    group "Red Stair Stoneguard" count=1 weight=16
-    group "Red Stair Stoneguard" count=2 weight=11
-    group "Red Stair Stoneguard" count=3 weight=5
 }
 

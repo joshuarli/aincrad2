@@ -453,8 +453,13 @@ fn fill_missing_armor(view:&Deliberation,content:&Content,acts:&mut Vec<Act>,act
         .flat_map(|commitment|&commitment.obligations).filter(|obligation|obligation.player==view.me.id&&obligation.state==ObligationState::Pending)
         .filter_map(|obligation|if let ObligationDuty::Give {goods}=&obligation.duty {Some(goods)} else {None})
         .flat_map(|bundle|&bundle.goods).filter_map(|good|if let Good::Col {amount}=good {Some(u64::from(*amount))} else {None}).sum::<u64>();
+    // Accepting a shared episode reserves its fee before completion charges it.
+    // Its attendance duties carry no cash amount, so they cannot reserve it above.
+    let shared_fee=view.inbox.iter().filter(|message|acts.contains(&Act::Reply {message:message.id,accept:true}))
+        .filter_map(|message|match &message.content {MessageContent::Proposal(proposal) if romance::shared(proposal)=>Some(u64::from(romance::cost(content,proposal))),_=>None}).sum::<u64>();
     let affordable=u64::from(life::discretionary_col(view,content,acts)).saturating_sub(collateral)
         .saturating_sub(accepted)
+        .saturating_sub(shared_fee)
         .saturating_sub(episode_fee);
     let candidate=view.here.vendors.iter().flat_map(|vendor|vendor.stock.iter().map(move |stock|(vendor.vendor,stock)))
         .filter(|(_,stock)| {
@@ -890,7 +895,11 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
     super::bands::acts(view,content,&mut essential);
     super::renown::acts(view,content,&mut essential);
     equip_owned_armor(view,content,&mut essential);
-    fill_missing_armor(view,content,&mut essential,&action);
+    // Accepted invitations replace the selected work below. Budget that waiting
+    // turn now so abandoned work releases its fee.
+    let waiting=Action::Wait {minutes:1};
+    let armor_action=if relationship_busy&&!relationship_reserved||joining||taking_work {&waiting} else {&action};
+    fill_missing_armor(view,content,&mut essential,armor_action);
     let available = MAX_ACTS_PER_TURN - essential.len();
     // An invitation to a party is an offer to be found here. Whoever accepts one waits where it
     // was made, so it is not made by someone joining another party or on their way out of the place.

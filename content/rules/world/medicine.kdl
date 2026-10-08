@@ -42,7 +42,7 @@ medicine "rules" {
     foul creature="kobold" share=1700 word="a fouled blade"
     foul creature="insect" share=1200 word="a sting"
     foul creature="plant" share=1200 word="a thorn"
-    foul place="Sunken Spider Den" share=1500 word="standing water"
+    foul place="Burrow Depths" share=1500 word="standing water"
     // An infection worsens by stages, each a condition that becomes the next when it
     // runs out. When a stage runs out the body may throw the infection off unaided
     // (throws-off, permille, more for whoever mends fast); a treatment ends the stage if

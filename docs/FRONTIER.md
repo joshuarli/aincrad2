@@ -1,11 +1,31 @@
 # The frontier: ten floors, and the people who clear them together
 
-## Current execution override (2026-10-07)
+## Current execution override (2026-10-08)
+
+The owner chooses half-length authored dungeons as the next macro pacing change.
+The shipped first floor has two labyrinth locations, Town Watch Beat and Burrow
+Depths, down from four; it has no compiled labyrinth declaration. Each of Floors
+2–10 has three levels, down from six, retaining the entrance, a middle level and
+the final approach. Removed tiers' creatures, traps, rooms, chests and lore move
+into adjacent retained tiers; deleted locations and stairs are removed outright.
+Existing boss combat, raid asks, deepest training bands, field boss entry bars,
+route visibility and retained stair discovery difficulty are unchanged. This
+supersedes the eight/six depth proposal and the earlier requirement that later
+floors become shorter solely through what the front brings.
+
+All ten floors remain built content. The current qualification sequence is three
+floors at 200 players with actual guild cooperation, then five floors at 500
+players over 90 days with a fifth-floor clear in about 90% of twenty fresh seeds,
+then the ten-floor, 1,000-player frontier. Paired three-seed native runs compare
+this geometry with the prior full geometry using the same code; eight paired seeds
+screen the candidate. Compilation is not population or cooperation qualification.
+
+## Earlier execution override (2026-10-07)
 
 The owner authorizes parallel campaign implementation and a generally easier game
 with a current target of 1,000 players, ten floors, 180 days and a ninth-floor clear
 in at least 90% of seeds. Floors 4–10 are now listed together in `pack.kdl`. Their
-authored creatures, life content, field bosses and six-level labyrinths are retained;
+authored creatures, life content, field bosses and the then six-level labyrinths were retained;
 required routes are visible, stair discovery is immediate, and combat and raid
 thresholds are reduced. Boss preparation asks one level above the floor: level 5 on Floor 4 through level 11
 on Floor 10. Ordinary monsters use levels near their floor, and every battle mirror
@@ -17,8 +37,9 @@ verify the authored candidate; they do not establish the population clear target
 The integrated 1,000-player world batch remains the acceptance evidence. Earlier
 frontier milestones below describe the intended systems and historical gates.
 
-Status: **plan, partly playable.** Floors 1–3 are listed in the built world, but
-their content is not calibrated and the campaign's systems are not complete. The
+Status: **partly playable, qualification pending.** Floors 1–10 are listed in the
+built world; the active balance stage is Floors 1–3, and the campaign's systems
+are not complete. The
 first-floor enrichment work gave its people lives outside fighting. This campaign
 gives them somewhere to go, longer to live, and each other: ten floors, a long first
 one and nine that each take weeks, brought into the world three or four at a time;
@@ -76,9 +97,9 @@ exists, the ledger first:
 | Beliefs with confidence and provenance, lies, guides written, copied and sold, a wrong boss story that kills, blame for the teller | A map as a thing; a scout's partial account; a briefing. Today a raid's plan is agreed by rule at formation (the surest belief among those who mustered), which is the one group mind in the simulation |
 | Durability, mending, provenance on every unique item | Tempering along more than one axis |
 | Anatomy, techniques with tells, phased bosses, doctrines, orders, fifteen weapon types a person can hold with use-based family proficiency; spec nodes that work, of which enrichment's eight knacks are the only ones written; six fighting styles chosen from the sheet | A build. A person is one `combat` skill, their family proficiency and perhaps a knack. Nothing but the sheet hands out a node, no skill has one, and no type has more than five named techniques, so two fencers of one level carry the same things |
-| A labyrinth on floor 1 of four tiers; six levels on each of floors 2 to 10, each gated by its field boss. Floors 1 to 3 have hidden rooms and traps | Calibrated climbs on the upper floors, rooms and traps beyond floor 3, and the raid campaign content |
+| A labyrinth route on floor 1 of two tiers; three levels on each of floors 2 to 10, each gated by its field boss. Floors 1 to 3 have hidden rooms and traps | Calibrated climbs on the upper floors, rooms and traps beyond floor 3, and the raid campaign content |
 | A `market-price` fact from player trades, `vendor-price` beliefs that go stale | A price that moves. Vendors are bottomless at one price |
-| Floors 2 to 10 in the tree, rewritten with thirteen ordinary creatures, a field boss and floor boss, six labyrinth levels, ground, shop gear, remedies, tools and additional dwellings beside their life content | Floors 2 and 3 are listed in `pack.kdl` as playable draft content; clearing a lower floor opens the climb and the highest built floor ends the run. Floors 4 to 10 are now built under the current execution override; integrated population qualification is pending |
+| Floors 2 to 10 in the tree, rewritten with thirteen ordinary creatures, a field boss and floor boss, three labyrinth levels, ground, shop gear, remedies, tools and additional dwellings beside their life content | Floors 2 and 3 are listed in `pack.kdl` as playable draft content; clearing a lower floor opens the climb and the highest built floor ends the run. Floors 4 to 10 are now built under the current execution override; integrated population qualification is pending |
 | The `boss-strength` fact, which everyone can hold | Anything that reads it |
 
 Enrichment added before this plan starts: person stats and modifiers,
@@ -340,7 +361,7 @@ and the part that makes it a story in a later milestone.
 
 | Source | In F0 (sets the pace) | Later (makes it a story) |
 |---|---|---|
-| **A labyrinth with depth** | every labyrinth is a chain of levels (eight on the first floor, grown from its four tiers; six on each floor above, decision 10); every stair has a difficulty, so the way down is found over several explores by people who have Searching, and is a fact from the first day; each level has its own band and pool; the boss room is known only from the last | F3: what a level holds (rooms, elites, traps, chests); charts as traded things; a level's dangers as facts |
+| **A labyrinth with depth** | the shipped dungeon route has two tiers on the first floor and three levels on each floor above; the first floor uses its location graph without a labyrinth declaration; every stair has a difficulty, so the way down is found over several explores by people who have Searching, and is a fact from the first day; each level has its own band and pool; the boss room is known only from the last | F3: what a level holds (rooms, elites, traps, chests); charts as traded things; a level's dangers as facts |
 | **A field boss at the door** | one per floor, a boss on the approach whose first defeat unbars the labyrinth for everyone; fought through the boss machinery by a strong party or two, not a raid | F3: scouting it and the floor boss, accounts that conflict, the briefing |
 | **Preparation** | the boss is calibrated against a company in made gear (enrichment's making) at the level the deep labyrinth gives; `boss-strength` gets its reader, so an organiser does not lead in below what they believe it takes | F2: builds; F3: intelligence gathered and checked, tasks assigned |
 | **A raid of real size** | the boss's gauges and adds follow the company as they do now, set so that floor 1 wants twelve to eighteen and the floors above it eighteen to twenty-four; recruitment (who hears a call and why they do not come), the known cause of stalled worlds, is fixed first | F1, F4: companies and guilds as the parties a raid is made of |
@@ -1630,13 +1651,14 @@ first measures it replaces it.
    than four of thirty-one on the third; seven would let one person be a fighter,
    a scout, a medic and a smith, and nobody would need a guild for anything but
    numbers. The alternative is canon's count exactly.
-10. **How many levels a labyrinth has.** Taken, for three floors: start at eight on
-    every floor and let floor 1 be the one that is tuned.
-    **Reopened.** Recommended: eight on the first floor and **six** on each floor
-    above, sixty-two levels in all. The first floor's depth is what makes its
-    length; a later floor's front maps faster (§4.2) and six levels found in ten
-    days is the pace decision 2 expects. Still a guess that the sweeps and each
-    stage's batch replace. The content is asked for at these counts.
+10. **How many levels a labyrinth has.** The earlier proposal was eight on
+    the first floor and six above it. Only four first-floor tiers were shipped;
+    the eight-level first-floor card was never the built route. On 2026-10-08 the
+    owner chooses two shipped first-floor tiers and three levels on each floor
+    above, twenty-nine in all, halving the actual prior fifty-eight. This is a
+    pacing candidate whose effect and cooperative fights must be measured across
+    native seeds. Tuned source files are kept by hand; archived cards do not
+    automatically restore the earlier depths.
 11. **Floor 1's field boss.** Taken: write one from the kobolds so that every floor
     shares one structure; the alternative left floor 1's door open and made its
     length rest on depth and raid size alone. Unchanged, and stronger: with ten

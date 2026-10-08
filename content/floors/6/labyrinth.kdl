@@ -1,34 +1,22 @@
 pack "world"
 
-// Imported from content cards.
+// Maintained by hand to preserve dungeon topology on reimport.
 // The labyrinth of floor 6 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
 labyrinth "Pentagonal Labyrinth" {
     entrance "floor-6-labyrinth-door"
     level "Pentagonal Labyrinth" stair="floor-6-level-1-stair" difficulty=0 barred-by="Great Stoneback" {
-        describe "The first room is a block store with shallow sockets cut into its walls. A few sockets still hold chalk lines from the masons."
-        holds "One chalk line continues behind a stack of square offcuts and points to the stair without crossing the open shaft."
+        describe "The first room is a block store with shallow sockets cut into its walls. A few sockets still hold chalk lines from the masons. Side passages: A narrow gallery joins two faces of the tower, with a crack down the middle that catches every footstep. Dust sifts from the ceiling joints."
+        holds "One chalk line continues behind a stack of square offcuts and points to the stair without crossing the open shaft. Side passages: The second stair is reached from the lower shelf; climbing the grooved wall directly leads to a loose capstone."
     }
     level "Pentagonal Labyrinth Level 2" stair="floor-6-level-2-stair" difficulty=0 {
-        describe "A narrow gallery joins two faces of the tower, with a crack down the middle that catches every footstep. Dust sifts from the ceiling joints."
-        holds "The second stair is reached from the lower shelf; climbing the grooved wall directly leads to a loose capstone."
+        describe "A pentagonal room has five shallow channels meeting at its center. Grit gathers at each corner but not along the channels. Side passages: A vertical shaft cuts through the fourth level, its steps winding around a square pillar. Cold air rises from a seam below the landing."
+        holds "The cleanest groove hides a low latch; pressing it opens the stair and avoids the stone slab set to fall above the door. Side passages: The pillar has a hand-wide ledge on its shaded face where a searcher can look down without standing on the broken edge."
     }
     level "Pentagonal Labyrinth Level 3" stair="floor-6-level-3-stair" difficulty=0 {
-        describe "A pentagonal room has five shallow channels meeting at its center. Grit gathers at each corner but not along the channels."
-        holds "The cleanest groove hides a low latch; pressing it opens the stair and avoids the stone slab set to fall above the door."
-    }
-    level "Pentagonal Labyrinth Level 4" stair="floor-6-level-4-stair" difficulty=0 {
-        describe "A vertical shaft cuts through the fourth level, its steps winding around a square pillar. Cold air rises from a seam below the landing."
-        holds "The pillar has a hand-wide ledge on its shaded face where a searcher can look down without standing on the broken edge."
-    }
-    level "Pentagonal Labyrinth Level 5" stair="floor-6-level-5-stair" difficulty=0 {
-        describe "The fifth room stores unfinished stone limbs in separate alcoves. A chisel mark on the floor continues beneath one arm."
-        holds "Follow the chisel mark under the left statue; its base lifts onto the only stair that does not cross the loose rubble."
-    }
-    level "Pentagonal Labyrinth Level 6" stair="floor-6-level-6-stair" difficulty=0 {
-        describe "A bare five-sided chamber is scored by straight grooves that meet at a capped socket. Small stones tremble there when the tower shifts."
-        holds "The capstone over the upper stair is held by a wedge from the previous level, so pulling it free before the raid keeps the stair clear."
+        describe "A bare five-sided chamber is scored by straight grooves that meet at a capped socket. Small stones tremble there when the tower shifts. Side passages: The fifth room stores unfinished stone limbs in separate alcoves. A chisel mark on the floor continues beneath one arm."
+        holds "The capstone over the upper stair is held by a wedge from the previous level, so pulling it free before the raid keeps the stair clear. Side passages: Follow the chisel mark under the left statue; its base lifts onto the only stair that does not cross the loose rubble."
     }
 }
 
@@ -73,30 +61,20 @@ ground "Gale Cleft" {
 ground "Pentagonal Labyrinth" {
     is "open"
     is "heights"
+    is "narrow"
 }
 
 ground "Pentagonal Labyrinth Level 2" {
+    is "loose-footing"
+    is "overlooked"
     is "narrow"
     is "heights"
 }
 
 ground "Pentagonal Labyrinth Level 3" {
-    is "loose-footing"
-    is "overlooked"
-}
-
-ground "Pentagonal Labyrinth Level 4" {
     is "narrow"
     is "heights"
-}
-
-ground "Pentagonal Labyrinth Level 5" {
     is "dark"
     is "loose-footing"
-}
-
-ground "Pentagonal Labyrinth Level 6" {
-    is "narrow"
-    is "heights"
 }
 

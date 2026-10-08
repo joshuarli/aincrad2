@@ -1,6 +1,6 @@
 pack "world"
 
-// Imported from content cards.
+// Maintained by hand to preserve dungeon topology on reimport.
 // The books of floor 1 and the chests it hides.
 
 item "The Apprentice's Hammer" {
@@ -229,7 +229,7 @@ chest "watch-post-strongbox" {
 }
 
 chest "warrens-forge-niche" {
-    location "Kobold Warrens"
+    location "Town Watch Beat"
     describe "Behind the quenching trough of the kobolds' forge, in a niche the trough was dragged across. The forge is still warm and still guarded, so few people have stood there long enough to look at the floor."
     searching-min 480
     book "Kobold Ironwork"
@@ -237,7 +237,7 @@ chest "warrens-forge-niche" {
 }
 
 chest "den-drowned-shelf" {
-    location "Sunken Spider Den"
+    location "Burrow Depths"
     describe "On a ledge a hand's depth under black water in the den's flooded lower gallery. The web across the gallery mouth is old and unbroken, which most parties take as a reason to go the other way."
     searching-min 300
     gear "Stinger"
@@ -245,7 +245,7 @@ chest "den-drowned-shelf" {
 }
 
 chest "den-web-sack" {
-    location "Sunken Spider Den"
+    location "Burrow Depths"
     describe "Hanging from the roof of the den's highest chamber in an old silk sack, with a kobold the spiders took long ago and what the kobold was carrying. It has to be cut down, and nothing about it looks like a chest."
     searching-min 560
     key "Hollow Amber"

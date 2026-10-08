@@ -1,7 +1,7 @@
 pack "world"
 
 // The traps, hidden rooms and chance of floor 1: the hollow under the forest, and the
-// four tiers of the kobolds' labyrinth, each worse than the one before.
+// two tiers of the kobolds' labyrinth, each worse than the one before.
 
 trap "hollow-vine-snare" {
     location "Hidden Hollow"
@@ -25,28 +25,28 @@ trap "watch-beat-cord-snare" {
 }
 
 trap "warrens-false-floor" {
-    location "Kobold Warrens"
+    location "Town Watch Beat"
     kind "pit"
     difficulty 300
     describe "Planks under a skin of trodden earth where two tunnels cross."
 }
 
 trap "warrens-dart-plate" {
-    location "Kobold Warrens"
+    location "Town Watch Beat"
     kind "dart"
     difficulty 350
     describe "A flagstone that rocks, and three holes in the wall beside it."
 }
 
 trap "spider-den-web-snare" {
-    location "Sunken Spider Den"
+    location "Burrow Depths"
     kind "snare"
     difficulty 350
     describe "Old web twisted into rope and strung between the pillars at knee height."
 }
 
 trap "spider-den-marsh-vent" {
-    location "Sunken Spider Den"
+    location "Burrow Depths"
     kind "gas"
     difficulty 400
     describe "A crack in the sunken floor that breathes when it is stood on."
@@ -74,14 +74,14 @@ trap "burrow-dart-slot" {
 }
 
 hidden-room "dry-cistern" {
-    location "Kobold Warrens"
+    location "Town Watch Beat"
     difficulty 1100
     describe "A cistern the kobolds stopped using, reached through a gap behind a fall of rubble. Dry, out of the draught, and with one way in."
     rest
 }
 
 hidden-room "silk-store" {
-    location "Sunken Spider Den"
+    location "Burrow Depths"
     difficulty 1200
     describe "A side chamber webbed shut from outside, where something was put by and its keeper never came back."
     cache col=400
@@ -97,29 +97,22 @@ hidden-room "old-guardroom" {
 chance-at "Town Watch Beat" {
     happens "met-in-the-dark" odds=60
     happens "cache" odds=15
-}
-
-chance-at "Kobold Warrens" {
     happens "collapsed-passage" odds=30
-    happens "met-in-the-dark" odds=60
     happens "wounded-stranger" odds=25
-}
-
-chance-at "Sunken Spider Den" {
-    happens "spring" odds=40
-    happens "wounded-stranger" odds=30
 }
 
 chance-at "Burrow Depths" {
     happens "collapsed-passage" odds=40
     happens "cache" odds=25
     happens "met-in-the-dark" odds=60
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=30
 }
 
-trap "warren-charnel" { location "Kobold Warrens"; kind "charnel"; difficulty 550; describe "Warren charnel."; }
+trap "warren-charnel" { location "Town Watch Beat"; kind "charnel"; difficulty 550; describe "Warren charnel."; }
 
 trap "burrow-idol" { location "Burrow Depths"; kind "idol"; difficulty 550; describe "Burrow idol."; }
 
-trap "silk-snuffer" { location "Sunken Spider Den"; kind "snuffer"; difficulty 550; describe "Silk snuffer."; }
+trap "silk-snuffer" { location "Burrow Depths"; kind "snuffer"; difficulty 550; describe "Silk snuffer."; }
 
-hidden-room "warren-window" { location "Kobold Warrens"; difficulty 300; describe "A quiet stone window admits a sliver of daylight."; quiet; }
+hidden-room "warren-window" { location "Town Watch Beat"; difficulty 300; describe "A quiet stone window admits a sliver of daylight."; quiet; }

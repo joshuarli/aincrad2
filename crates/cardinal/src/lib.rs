@@ -1124,7 +1124,7 @@ mod tests {
         assert!(pack.floors.windows(2).all(|pair|pair[0].number<pair[1].number),"one row for each built floor, the lowest first");
         let first=&pack.floors[0];
         assert_eq!(first.number,1);
-        assert_eq!(first.locations,pack.locations[..12].iter().map(|location|location.id).collect::<Vec<_>>(),"its twelve places, in source order");
+        assert_eq!(first.locations,pack.locations[..10].iter().map(|location|location.id).collect::<Vec<_>>(),"its ten places, in source order");
         assert_eq!(first.boss.map(|boss|pack.bosses[boss.index()].name.as_str()),Some("Illfang the Kobold Lord"));
         // Every place, creature, shop and errand is written under a floor, so the rows one
         // after another are the pack's own tables in source order.

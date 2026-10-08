@@ -1,34 +1,22 @@
 pack "world"
 
-// Imported from content cards.
+// Maintained by hand to preserve dungeon topology on reimport.
 // The labyrinth of floor 2 as the chain of levels it is climbed by, and what the
 // ground of each of the floor's places is.
 
 labyrinth "Lapis Labyrinth" {
     entrance "floor-2-labyrinth-door"
     level "Lapis Labyrinth" stair="floor-2-level-1-stair" difficulty=300 barred-by="Bullbous Bow" {
-        describe "A wide ramp of blue-veined stone rises straight from the cave mouth into the mesa heart, broad enough for a yoke of oxen. Wind pours down it all day, carrying dust and the far lowing of the herds below."
-        holds "A hollow behind the first horned pillar holds dry straw and a water jar left by herders, where a party can wait out a patrol unseen."
+        describe "A wide ramp of blue-veined stone rises straight from the cave mouth into the mesa heart, broad enough for a yoke of oxen. Wind pours down it all day, carrying dust and the far lowing of the herds below. Side passages: A narrower blue ramp switchbacks up the mesa flank, its outer edge open to four hundred feet of air. The stone hums underfoot when the wind gusts, and blue veins glitter where boots have worn them smooth."
+        holds "A hollow behind the first horned pillar holds dry straw and a water jar left by herders, where a party can wait out a patrol unseen. Side passages: A cracked slab halfway up lifts to a shallow cache where climbers leave spare rope against the wind taking theirs."
     }
-    level "Blue Ramp Approach" stair="floor-2-level-2-stair" difficulty=340 {
-        describe "A narrower blue ramp switchbacks up the mesa flank, its outer edge open to four hundred feet of air. The stone hums underfoot when the wind gusts, and blue veins glitter where boots have worn them smooth."
-        holds "A cracked slab halfway up lifts to a shallow cache where climbers leave spare rope against the wind taking theirs."
+    level "Horned Gallery" stair="floor-2-level-2-stair" difficulty=375 {
+        describe "A long gallery lined with paired horns set into the walls like the ribs of some great beast. The air hangs still and close here, and every footstep comes back doubled from the stone. Side passages: A vertical shaft cut through the mesa cap lets the sky in, with stairs winding round its walls past juniper roots. Gusts climb the shaft without warning and throw dust across the steps, so the edge rail is polished by gripping hands."
+        holds "A low side niche behind the third horn pair fits two people lying flat, out of sight of anything walking the gallery floor. Side passages: A ledge curtained by juniper roots halfway up stays out of the gusts, and its worn footholds mark the only safe rest above the shaft floor."
     }
-    level "Horned Gallery" stair="floor-2-level-3-stair" difficulty=375 {
-        describe "A long gallery lined with paired horns set into the walls like the ribs of some great beast. The air hangs still and close here, and every footstep comes back doubled from the stone."
-        holds "A low side niche behind the third horn pair fits two people lying flat, out of sight of anything walking the gallery floor."
-    }
-    level "Wind Shaft Stairs" stair="floor-2-level-4-stair" difficulty=410 {
-        describe "A vertical shaft cut through the mesa cap lets the sky in, with stairs winding round its walls past juniper roots. Gusts climb the shaft without warning and throw dust across the steps, so the edge rail is polished by gripping hands."
-        holds "A ledge curtained by juniper roots halfway up stays out of the gusts, and its worn footholds mark the only safe rest above the shaft floor."
-    }
-    level "Ring Court" stair="floor-2-level-5-stair" difficulty=450 {
-        describe "A round court strewn with thrown iron rings half buried in red dust, ringed by low pillars scored with horn grooves. The wind moves in circles here, lifting dust devils that cross and recross the floor."
-        holds "A loose pillar base at the east side turns to a crawlspace where a scout can watch the whole court through a horn groove."
-    }
-    level "Throne Approach" stair="floor-2-level-6-stair" difficulty=485 {
-        describe "A steep stair of dark blue stone climbs between tall pillars toward the throne hall, the veins in the walls running thick as ropes. The air thins and cools near the top, and the hoof-scored floor rings like a bell under iron."
-        holds "A blind turn below the last flight hides a shelf of old bandages and horn shavings where wounded climbers once bound themselves before the final climb."
+    level "Throne Approach" stair="floor-2-level-3-stair" difficulty=485 {
+        describe "A steep stair of dark blue stone climbs between tall pillars toward the throne hall, the veins in the walls running thick as ropes. The air thins and cools near the top, and the hoof-scored floor rings like a bell under iron. Side passages: A round court strewn with thrown iron rings half buried in red dust, ringed by low pillars scored with horn grooves. The wind moves in circles here, lifting dust devils that cross and recross the floor."
+        holds "A blind turn below the last flight hides a shelf of old bandages and horn shavings where wounded climbers once bound themselves before the final climb. Side passages: A loose pillar base at the east side turns to a crawlspace where a scout can watch the whole court through a horn groove."
     }
 }
 
@@ -70,30 +58,19 @@ ground "Bullbous Den" {
 ground "Lapis Labyrinth" {
     is "open"
     is "heights"
-}
-
-ground "Blue Ramp Approach" {
     is "narrow"
-    is "heights"
 }
 
 ground "Horned Gallery" {
     is "dark"
     is "narrow"
-}
-
-ground "Wind Shaft Stairs" {
     is "heights"
     is "loose-footing"
-}
-
-ground "Ring Court" {
-    is "open"
-    is "overlooked"
 }
 
 ground "Throne Approach" {
     is "dark"
     is "overlooked"
+    is "open"
 }
 

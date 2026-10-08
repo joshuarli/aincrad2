@@ -164,3 +164,39 @@ fn armor_slots_passing_purchase_preserves_work_without_an_observed_station() {
     actor.me.col=29;assert!(!finish(&actor,&mut content).acts.contains(&purchase));
     actor.me.col=30;assert!(finish(&actor,&mut content).acts.contains(&purchase));
 }
+
+#[test]
+fn armor_slots_passing_purchase_keeps_newly_accepted_date_and_wedding_fees() {
+    for wedding in [false,true] {
+        let (mut content,mut actor,helmet)=armor_shop();
+        content.relationships.date_minutes=60;content.relationships.wedding_minutes=60;
+        content.relationships.date_cost=5;content.relationships.wedding_cost=5;
+        content.relationships.date_affinity=100;content.relationships.marriage_affinity=200;
+        content.relationships.marriage_trust=200;content.relationships.familiarity=500;
+        content.relationships.dates_before_marriage=2;
+        let recipe=super::fixtures::recipe(&mut content,a2_content::Made::Item(helmet),0);
+        actor.here.life.stations.push(StationQuote {station:a2_base::Station::Forge,fee:10,shift:0});
+        actor.mind.intention=None;
+        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,player:PlayerId(1),gender:a2_base::Gender::Woman,age:20,spouse:None,
+            level:3,group:None,nerve_band:0,asked_turnback:false,weapon:None,missing_parts:vec![],party:None,raid:None,hurt:Default::default()});
+        actor.relationships.push(RelationshipStatus {fights:0,player:PlayerId(1),affinity:300,trust:300,respect:0,familiarity:Permille::ONE,
+            friend:true,memories:vec![],seen:None,dead:false,occupation:None});
+        actor.me.romance.courtships.push(CourtshipStatus {partner:PlayerId(1),dates:2,last_date:SimTime::ZERO,last_intimacy:None});
+        let window=Window {start:SimTime::ZERO,end:SimTime(120)};
+        let proposal=if wedding {Proposal::Marriage {at:actor.me.location,window:window.clone()}} else {Proposal::Date {at:actor.me.location,window:window.clone()}};
+        actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:PlayerId(1),recipient:actor.me.id,proposal:proposal.clone(),state:CommitmentState::Proposed,
+            obligations:vec![ObligationStatus {player:actor.me.id,duty:ObligationDuty::Attend,state:ObligationState::Pending}],offered_items:vec![],window:Some(window),location:Some(actor.me.location)});
+        actor.inbox.push(InboxMessage {id:MessageId(0),from:PlayerId(1),time:SimTime::ZERO,content:MessageContent::Proposal(proposal),via:None,appeal:0});
+        let purchase=Act::Buy {vendor:VendorId(0),item:helmet,qty:1};
+        for action in [Action::Wait {minutes:1},Action::Make {recipe,item:None,patient:None,commission:None}] {
+            for (col,buy) in [(24,false),(25,true)] {
+                actor.me.col=col;
+                let held=subjective(&actor,&mut content);let seen=Deliberation::new(&held,&content);
+                let turn=finish_turn(&seen,&content,vec![],action.clone());
+                assert!(turn.acts.contains(&Act::Reply {message:MessageId(0),accept:true}));
+                assert_eq!(turn.action,Action::Wait {minutes:1});
+                assert_eq!(turn.acts.contains(&purchase),buy,"wedding={wedding}, col={col}, action={action:?}");
+            }
+        }
+    }
+}

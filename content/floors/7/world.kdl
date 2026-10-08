@@ -126,7 +126,7 @@ location "Wyrm Labyrinth" {
     encounter-table "Wyrm Labyrinth"
 }
 
-// A sloped passage carries sea air inward over a line of damp black stones. Each stone is polished where many feet have slipped.
+// The third level opens into a round room with channels cut toward four wall vents. Salt has crusted the vent mouths white.
 location "Wyrm Labyrinth Level 2" {
     kind "labyrinth"
     safe #false
@@ -139,7 +139,7 @@ location "Wyrm Labyrinth Level 2" {
     encounter-table "Wyrm Labyrinth Level 2"
 }
 
-// The third level opens into a round room with channels cut toward four wall vents. Salt has crusted the vent mouths white.
+// The upper hall has four dry channels leading toward the crucible door. Warmth rises through their seams and dries the floor unevenly.
 location "Wyrm Labyrinth Level 3" {
     kind "labyrinth"
     safe #false
@@ -150,45 +150,6 @@ location "Wyrm Labyrinth Level 3" {
     spawn-pool 4
     respawn-per-hour 6
     encounter-table "Wyrm Labyrinth Level 3"
-}
-
-// An inner ramp circles a warm stone pillar, broad enough for two fighters except where a crack divides the outer edge. The stone hums faintly underfoot.
-location "Wyrm Labyrinth Level 4" {
-    kind "labyrinth"
-    safe #false
-    level-min 7
-    level-max 8
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 4
-    respawn-per-hour 6
-    encounter-table "Wyrm Labyrinth Level 4"
-}
-
-// The fifth landing overlooks a trough of hot water fed from the tower’s deep wall. White mineral rings climb above the current water mark.
-location "Wyrm Labyrinth Level 5" {
-    kind "labyrinth"
-    safe #false
-    level-min 7
-    level-max 8
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 4
-    respawn-per-hour 6
-    encounter-table "Wyrm Labyrinth Level 5"
-}
-
-// The upper hall has four dry channels leading toward the crucible door. Warmth rises through their seams and dries the floor unevenly.
-location "Wyrm Labyrinth Level 6" {
-    kind "labyrinth"
-    safe #false
-    level-min 7
-    level-max 8
-    inn-price 0
-    encounters-per-hour 2
-    spawn-pool 4
-    respawn-per-hour 6
-    encounter-table "Wyrm Labyrinth Level 6"
 }
 
 // A black circular hall cut by four dry channels and a central stone mound.
@@ -292,32 +253,8 @@ edge "floor-7-level-2-stair" {
 }
 
 edge "floor-7-level-3-stair" {
-    from "Wyrm Labyrinth Level 3"
-    to "Wyrm Labyrinth Level 4"
-    minutes 10
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-7-level-4-stair" {
-    from "Wyrm Labyrinth Level 4"
-    to "Wyrm Labyrinth Level 5"
-    minutes 10
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-7-level-5-stair" {
-    from "Wyrm Labyrinth Level 5"
-    to "Wyrm Labyrinth Level 6"
-    minutes 10
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-7-level-6-stair" {
     from "Wyrm Crucible"
-    to "Wyrm Labyrinth Level 6"
+    to "Wyrm Labyrinth Level 3"
     minutes 10
     hidden #false
     encounter-rate 0
@@ -451,9 +388,6 @@ encounter-table "Wyrm Labyrinth" {
     group "Lizardman Spearman" count=2 weight=11
     group "Lizardman Shieldbearer" count=1 weight=22
     group "Lizardman Shieldbearer" count=2 weight=11
-}
-
-encounter-table "Wyrm Labyrinth Level 2" {
     group "Shore Jackal" count=2 weight=17
     group "Shore Jackal" count=3 weight=11
     group "Shore Jackal" count=4 weight=5
@@ -464,7 +398,7 @@ encounter-table "Wyrm Labyrinth Level 2" {
     group "Surf Turtle" count=3 weight=5
 }
 
-encounter-table "Wyrm Labyrinth Level 3" {
+encounter-table "Wyrm Labyrinth Level 2" {
     group "River Crocodile" count=2 weight=17
     group "River Crocodile" count=3 weight=11
     group "River Crocodile" count=4 weight=5
@@ -473,9 +407,6 @@ encounter-table "Wyrm Labyrinth Level 3" {
     group "Red-Dune Monitor" count=3 weight=5
     group "Mudjaw Crocodile" count=1 weight=22
     group "Mudjaw Crocodile" count=2 weight=11
-}
-
-encounter-table "Wyrm Labyrinth Level 4" {
     group "Tide Crab" count=1 weight=22
     group "Tide Crab" count=2 weight=11
     group "Razor-Claw Crab" count=1 weight=16
@@ -485,7 +416,15 @@ encounter-table "Wyrm Labyrinth Level 4" {
     group "Estuary Stone Ape" count=2 weight=11
 }
 
-encounter-table "Wyrm Labyrinth Level 5" {
+encounter-table "Wyrm Labyrinth Level 3" {
+    group "Lizardman Shieldbearer" count=1 weight=22
+    group "Lizardman Shieldbearer" count=2 weight=11
+    group "Razor-Claw Crab" count=1 weight=16
+    group "Razor-Claw Crab" count=2 weight=11
+    group "Razor-Claw Crab" count=3 weight=5
+    group "Tidepool Skate" count=1 weight=27
+    group "Tidepool Skate" count=2 weight=18
+    group "Tidepool Skate" count=3 weight=8
     group "River Lizardman" count=1 weight=14
     group "River Lizardman" count=2 weight=9
     group "River Lizardman" count=3 weight=4
@@ -493,19 +432,5 @@ encounter-table "Wyrm Labyrinth Level 5" {
     group "Mudjaw Crocodile" count=2 weight=8
     group "Estuary Stone Ape" count=1 weight=16
     group "Estuary Stone Ape" count=2 weight=8
-    group "Tidepool Skate" count=1 weight=11
-    group "Tidepool Skate" count=2 weight=7
-    group "Tidepool Skate" count=3 weight=3
-}
-
-encounter-table "Wyrm Labyrinth Level 6" {
-    group "Lizardman Shieldbearer" count=1 weight=22
-    group "Lizardman Shieldbearer" count=2 weight=11
-    group "Razor-Claw Crab" count=1 weight=16
-    group "Razor-Claw Crab" count=2 weight=11
-    group "Razor-Claw Crab" count=3 weight=5
-    group "Tidepool Skate" count=1 weight=16
-    group "Tidepool Skate" count=2 weight=11
-    group "Tidepool Skate" count=3 weight=5
 }
 

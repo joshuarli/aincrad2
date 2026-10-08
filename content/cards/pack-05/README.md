@@ -118,3 +118,10 @@ Validation of the accepted tree:
 - The built floor list, floors 1 to 3, shared arsenal/rules and all three
   shipped locks are unchanged. No upper-floor calibration or activation is
   claimed by these compilation checks.
+
+The shipped dungeon geometry was taken over by hand on 2026-10-08: Floor 1 has
+two tiers and Floors 2–10 have three. These cards remain the received authoring
+archive. The source world, labyrinth and discovery files use the existing manual
+ownership convention, so ordinary reimport keeps their shortened topology and
+retargeted references. The unused first-floor eight-level expansion requires an
+explicit deepen operation and is not the current playable first floor.

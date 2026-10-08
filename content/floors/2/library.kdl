@@ -1,6 +1,6 @@
 pack "world"
 
-// Imported from content cards.
+// Maintained by hand to preserve dungeon topology on reimport.
 // The books of floor 2 and the chests it hides.
 
 item "The Herdsman's Workshop" {
@@ -218,7 +218,7 @@ chest "bullbous-grain-chest" {
 }
 
 chest "lapis-die-coffer" {
-    location "Wind Shaft Stairs"
+    location "Horned Gallery"
     describe "A metalworker's die lies below a tray of useless cracked rings in the coffer's second compartment."
     searching-min 620
     key "Lapis Rivet Die"

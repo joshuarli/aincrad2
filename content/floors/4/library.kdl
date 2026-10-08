@@ -1,6 +1,6 @@
 pack "world"
 
-// Imported from content cards.
+// Maintained by hand to preserve dungeon topology on reimport.
 // The books of floor 4 and the chests it hides.
 
 item "The Quay Workshop" {
@@ -194,7 +194,7 @@ chest "grotto-tool-locker" {
 }
 
 chest "floodgate-oilcloth-case" {
-    location "Floodgate Labyrinth Level 2"
+    location "Floodgate Labyrinth"
     describe "A book case wrapped in oilcloth rests inside the hollow base of a gatekeeper's stool."
     searching-min 510
     book "Folds That Drain"
@@ -202,7 +202,7 @@ chest "floodgate-oilcloth-case" {
 }
 
 chest "grotto-boatwright-box" {
-    location "Floodgate Labyrinth Level 3"
+    location "Floodgate Labyrinth Level 2"
     describe "A slim boatwright's box was pushed into a dry crack above the highest old water mark."
     searching-min 610
     book "Peg, Scale and Grain"
@@ -218,7 +218,7 @@ chest "chapel-lining-chest" {
 }
 
 chest "floodgate-hinge-coffer" {
-    location "Floodgate Labyrinth Level 4"
+    location "Floodgate Labyrinth Level 2"
     describe "Spare hinges cover a narrow compartment at the bottom of the gatekeeper's maintenance coffer."
     searching-min 710
     key "Floodgate Hinge Leaf"
@@ -226,7 +226,7 @@ chest "floodgate-hinge-coffer" {
 }
 
 chest "grotto-cutler-chest" {
-    location "Floodgate Labyrinth Level 5"
+    location "Floodgate Labyrinth Level 3"
     describe "The cutler's chest faces the cave wall beneath a rotted boat stern, so its lock is invisible from the path."
     searching-min 870
     gear "Throat Plate Sabre"

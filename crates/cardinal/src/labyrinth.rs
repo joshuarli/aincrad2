@@ -127,17 +127,107 @@ mod tests {
     use super::*;
     use crate::tests::Fixture;
 
+    #[test]
+    fn shipped_dungeons_have_half_depth_and_keep_their_guarded_boss_routes() {
+        let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let pack=crate::compile(&root).unwrap();
+        assert_eq!(pack.floors.len(),10);
+        let first=&pack.floors[0];
+        let tiers:Vec<_>=first.locations.iter().copied().filter(|location|pack.locations[location.index()].kind==LocationKind::Labyrinth).collect();
+        assert_eq!(tiers.iter().map(|location|pack.locations[location.index()].name.as_str()).collect::<Vec<_>>(),["Town Watch Beat","Burrow Depths"]);
+        let first_boss=pack.bosses[first.boss.unwrap().index()].location;
+        for pair in tiers.windows(2).chain(std::slice::from_ref(&[tiers[1],first_boss]).iter().map(|pair|&pair[..])) {
+            assert_eq!(pack.edges.iter().filter(|edge|(edge.from==pair[0]&&edge.to==pair[1])||(edge.from==pair[1]&&edge.to==pair[0])).count(),1);
+        }
+        for floor in &pack.floors[1..] {
+            let labyrinth=pack.labyrinth(floor.number).unwrap();
+            assert_eq!(labyrinth.levels.len(),3,"floor {}",floor.number);
+            assert_eq!(floor.locations.iter().filter(|location|pack.locations[location.index()].kind==LocationKind::Labyrinth).count(),3);
+            let expected=match floor.number {2=>[300,375,485],3=>[330,405,510],_=>[0,0,0]};
+            assert_eq!(labyrinth.levels.iter().map(|level|level.stair_difficulty).collect::<Vec<_>>(),expected);
+            let guard=labyrinth.levels[0].barred_by.unwrap();
+            assert!(pack.bosses[guard.index()].field);
+            assert_eq!(pack.edges[labyrinth.entrance.index()].opens,a2_content::Opens::Fallen(guard));
+            assert_eq!(pack.bars(guard),Some(labyrinth.entrance));
+            for (order,level) in labyrinth.levels.iter().enumerate() {
+                let destination=labyrinth.levels.get(order+1).map_or(pack.bosses[floor.boss.unwrap().index()].location,|next|next.location);
+                let stair=&pack.edges[level.stair.index()];
+                assert!((stair.from==level.location&&stair.to==destination)||(stair.to==level.location&&stair.from==destination),"floor {} stair {}",floor.number,order+1);
+                assert!(!stair.hidden,"the shipped public route remains public");
+            }
+        }
+        let battle=crate::battle::compile_battle(&root).unwrap();
+        crate::battle::check_bridge(&pack,&battle).unwrap();
+        crate::battle::text::compile_text(&root,&battle).unwrap();
+        crate::codex::compile(&root,&pack).unwrap();
+        crate::story::compile(&root,&[],&pack).unwrap();
+    }
+
     const FILE:&str="floors/1/labyrinth.kdl";
     /// The first floor's four tiers as a chain, entered from Tolbana, the second barred by a boss of its own.
     const CHAIN:&str="pattern \"Chain and Hook\" {\n}\nboss \"Rusk the Chain Captain\" {\n    location \"Town Watch Beat\"\n    sentinel \"Ruin Kobold Sentry\"\n    reward \"Anneal Blade\"\n    recommended-power 400\n    xp 300\n    col 400\n    raid-min-level 1\n    raid-min-size 1\n    phase 1 below-hp=1000 pattern=\"Chain and Hook\" hp=900\n}\nlabyrinth \"Town Watch Beat\" {\n    entrance \"route-7\"\n    level \"Town Watch Beat\" stair=\"route-8\" difficulty=240 {\n        describe \"Patrolled streets.\"\n        holds \"A cellar.\"\n    }\n    level \"Kobold Warrens\" stair=\"route-9\" difficulty=280 barred-by=\"Rusk the Chain Captain\" {\n        describe \"Low tunnels.\"\n        holds \"A forge.\"\n    }\n    level \"Sunken Spider Den\" stair=\"route-10\" difficulty=320 {\n        describe \"Black water.\"\n        holds \"A ledge.\"\n    }\n    level \"Burrow Depths\" stair=\"route-11\" difficulty=360 {\n        describe \"Deep burrows.\"\n        holds \"A door.\"\n    }\n}\nground \"Sunken Spider Den\" {\n    is \"dark\"\n    is \"loose-footing\"\n    note \"Half flooded.\"\n}\nground \"East Hills\" {\n    is \"heights\"\n}\n";
+
+    fn four_tier_fixture()->Fixture {
+        let fixture=Fixture::new();
+        let path=fixture.dir.join("floors/1/world.kdl");
+        let world=std::fs::read_to_string(&path).unwrap().replacen("to \"Burrow Depths\"","to \"Kobold Warrens\"",1);
+        std::fs::write(path,world.replacen("location \"Burrow Depths\"",&format!("{LEGACY_TIERS}\nlocation \"Burrow Depths\""),1)).unwrap();
+        fixture
+    }
+
+    const LEGACY_TIERS:&str=r#"location "Kobold Warrens" {
+    kind "labyrinth"
+    safe #false
+    level-min 2
+    level-max 3
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 60
+    respawn-per-hour 3
+    encounter-table "Kobold Warrens"
+}
+location "Sunken Spider Den" {
+    kind "labyrinth"
+    safe #false
+    level-min 2
+    level-max 3
+    inn-price 0
+    encounters-per-hour 2
+    spawn-pool 50
+    respawn-per-hour 3
+    encounter-table "Sunken Spider Den"
+}
+edge "route-9" {
+    from "Kobold Warrens"
+    to "Sunken Spider Den"
+    minutes 30
+    hidden #false
+    encounter-rate 1
+}
+edge "route-10" {
+    from "Sunken Spider Den"
+    to "Burrow Depths"
+    minutes 30
+    hidden #false
+    encounter-rate 1
+}
+encounter-table "Kobold Warrens" {
+    group "Ruin Kobold Guard" count=1 weight=85
+    group "Ruin Kobold Guard" count=2 weight=15
+}
+encounter-table "Sunken Spider Den" {
+    group "Ruin Kobold Trooper" count=1 weight=85
+    group "Ruin Kobold Trooper" count=2 weight=15
+}
+"#;
 
     fn written(fixture:&Fixture,text:&str) {std::fs::create_dir_all(fixture.dir.join("floors/1")).unwrap();std::fs::write(fixture.dir.join(FILE),text).unwrap();}
 
     #[test]
     fn a_chain_of_levels_a_barring_boss_and_the_ground_are_read_and_the_floor_keeps_its_own_boss() {
-        let fixture=Fixture::new();
+        let fixture=four_tier_fixture();
         let before=crate::compile(&fixture.dir).unwrap();
-        assert!(before.labyrinths.is_empty() && before.grounds.is_empty(),"the shipped first floor says nothing of either yet");
+        assert!(before.labyrinths.is_empty() && before.grounds.is_empty(),"the parser fixture starts without a labyrinth declaration or ground");
         written(&fixture,CHAIN);
         let pack=crate::compile(&fixture.dir).unwrap();
         let place=|name:&str|pack.locations.iter().find(|def|def.name==name).unwrap().id;
@@ -189,19 +279,19 @@ mod tests {
             ("ground \"East Hills\"","ground \"East Ridge\"","unknown location East Ridge"),
             ("ground \"East Hills\" {\n    is \"heights\"\n}\n","ground \"East Hills\" {\n    is \"heights\"\n}\nlabyrinth \"Second Tower\" {\n    entrance \"route-7\"\n    level \"Town Watch Beat\" stair=\"route-8\" difficulty=1 {\n        describe \"D\"\n        holds \"H\"\n    }\n}\n","floor 1 already has a labyrinth"),
         ] {
-            let fixture=Fixture::new();
+            let fixture=four_tier_fixture();
             assert!(CHAIN.contains(from),"{from}");
             written(&fixture,&CHAIN.replacen(from,to,1));
             let error=crate::compile(&fixture.dir).unwrap_err().to_string();
             assert!(error.contains(message)&&error.contains(FILE),"{message}: {error}");
         }
         // Without the chain to say which boss bars the way, a floor with two bosses does not say which completes it.
-        let fixture=Fixture::new();
+        let fixture=four_tier_fixture();
         written(&fixture,&CHAIN.replacen(" barred-by=\"Rusk the Chain Captain\"","",1));
         let error=crate::compile(&fixture.dir).unwrap_err().to_string();
         assert!(error.contains("floor 1 already has a boss; only one boss's fall completes a floor"),"{error}");
         // Written outside every floor, a labyrinth is nobody's.
-        let fixture=Fixture::new();
+        let fixture=four_tier_fixture();
         std::fs::write(fixture.dir.join("rules/world/labyrinth.kdl"),CHAIN).unwrap();
         let error=crate::compile(&fixture.dir).unwrap_err().to_string();
         assert!(error.contains("it is written under no floor"),"{error}");
