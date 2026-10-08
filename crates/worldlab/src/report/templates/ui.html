@@ -15,11 +15,22 @@
 {% endif %}
 {% endmacro %}
 
-{# A dated timeline: a day, then what happened on it. #}
+{# One line of a dated timeline. #}
+{% macro story_line(line) %}<li>{% if line.day %}<span class="day">{{ line.day }}</span>{% endif %}{{ line.told }}</li>{% endmacro %}
+
+{# A dated timeline: a day, then what happened on it. A long one tells its first dozen lines and
+   its last twenty-eight and says how many came between: a band's sworn promises or a busy
+   life run to hundreds of lines nobody reads through, and every tab that mentions them stores them again. #}
 {% macro story(lines) %}
 <ol class="story">
     {# A line with no day of its own, as one that says how many more there are, has no stamp. #}
-    {% for line in lines %}<li>{% if line.day %}<span class="day">{{ line.day }}</span>{% endif %}{{ line.told }}</li>{% endfor %}
+    {% if lines|length > 41 %}
+        {% for line in lines[:12] %}{{ story_line(line) }}{% endfor %}
+        <li>{{ lines|length - 40 }} more lines between these, not told here</li>
+        {% for line in lines[-28:] %}{{ story_line(line) }}{% endfor %}
+    {% else %}
+        {% for line in lines %}{{ story_line(line) }}{% endfor %}
+    {% endif %}
 </ol>
 {% endmacro %}
 

@@ -45,7 +45,7 @@ impl Ctx<'_> {
         let life_line=self.life_line(&self.saved.world.players[id.index()]);
         // In a very large world someone the page does not itself name has the brief sheet: who
         // they are in a line, their figures, their lifeline and their story.
-        let brief=!self.all_full&&!self.featured.borrow()[id.index()];
+        let brief=!self.all_full&&!(self.featured.borrow()[id.index()]&&standing.rank<=super::sheets::FULL_SHEETS);
         // A section with nothing to say is left out; one that heads itself comes with no title here.
         let column=|name:&str,column:Column|minijinja::context! {
             name,brief=>brief&&column==Column::Main,

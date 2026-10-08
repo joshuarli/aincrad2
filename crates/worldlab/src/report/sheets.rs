@@ -113,10 +113,12 @@ impl BattleIndex {
     }
 }
 
-/// The most people a world can have and still give every one of them a full sheet. Past
-/// it only those the page itself names have one, and everyone else a brief one: a page
-/// of ten thousand full sheets could not be opened.
-pub(super) const FULL_SHEETS:usize=500;
+/// The most people a tab gives a full sheet. A world of no more people than this gives
+/// everyone one; in a larger world only those of the first `FULL_SHEETS` places in the
+/// standings that the page itself names have one, and everyone else a brief one: a page
+/// of ten thousand full sheets could not be opened, and neither could one with a full
+/// sheet for each of five hundred people on every floor.
+pub(super) const FULL_SHEETS:usize=60;
 const FEATURED_DIRECTORY:usize=30;
 /// How many facts of note a tab gives their own sheet, the most traded and most widely
 /// heard first. The rest are named in plain words wherever they are listed: a tab's size
