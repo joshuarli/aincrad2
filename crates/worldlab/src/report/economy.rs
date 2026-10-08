@@ -209,7 +209,7 @@ impl Ctx<'_> {
             said=>format!("Col in circulation over {} days",days),
             lines=>lines.iter().map(|(name,said,of)| {
                 let last=moments.last().expect("a history has a moment");
-                context! {name,said,now=>grouped(of(&last.economy)),x=>x(last.minute),y=>y(of(&last.economy)),points=>moments.iter().map(|moment|format!("{},{}",x(moment.minute),y(of(&moment.economy)))).collect::<Vec<_>>().join(" "),
+                context! {name=>*name,said=>*said,now=>grouped(of(&last.economy)),x=>x(last.minute),y=>y(of(&last.economy)),points=>moments.iter().map(|moment|format!("{},{}",x(moment.minute),y(of(&moment.economy)))).collect::<Vec<_>>().join(" "),
                     told=>moments.iter().map(|moment|format!("day {} {}",moment.minute/MINUTES_PER_DAY,grouped(of(&moment.economy)))).collect::<Vec<_>>().join(", ")}
             }).collect::<Vec<_>>(),
             rules=>(0..=4).map(|step|{let col=u64::try_from(most).expect("col is not negative")*step/4;context! {y=>y(col),col=>grouped(col)}}).collect::<Vec<_>>(),
@@ -240,7 +240,7 @@ impl Ctx<'_> {
                 // Labels keep a line's height between them, so thin bands' names do not overprint.
                 label=(y+thick/2+3).max(label+11);
                 let drawn=context! {
-                    name,flow,amount=>grouped(*col),share=>share(*col,u64::try_from(whole).expect("col is not negative")),
+                    name=>*name,flow=>*flow,amount=>grouped(*col),share=>share(*col,u64::try_from(whole).expect("col is not negative")),
                     x=>at,y,thick,band=>format!("M{from} {a0}C{bend} {a0} {bend} {b0} {to} {b0}V{b1}C{bend} {b1} {bend} {a1} {from} {a1}Z"),
                     label_x=>label_at,label_y=>label,anchor,
                 };
@@ -267,7 +267,7 @@ impl Ctx<'_> {
                 // A tally counted by rarity has rows that wear each rarity's own colour.
                 by_rarity=>tally.by_rarity.is_some(),
                 // A line is found by its label: a day before a sort first happened has no line for it.
-                lines=>tally.lines.iter().map(|held|context! {label=>held.label,amount=>grouped(held.amount),share=>held.amount*100/most,
+                lines=>tally.lines.iter().map(|held|context! {label=>held.label.clone(),amount=>grouped(held.amount),share=>held.amount*100/most,
                     // A rarity worth following opens the things of it that were: the plainer rows are only counts.
                     link=>tally.by_rarity.and_then(|counted|ItemRarity::ALL.iter().copied().find(|rarity|rarity.name()==held.label).filter(|rarity|rarity.is_followed()).map(|rarity|html(self.mention_as(Ref::Rare(counted,rarity),&held.label)))),
                     by_day=>by_day(moments,&held.label,|economy|economy.tallies.iter().find(|known|known.title==tally.title).and_then(|known|known.lines.iter().find(|known|known.label==held.label)).map_or(0,|known|known.amount))}).collect::<Vec<_>>(),

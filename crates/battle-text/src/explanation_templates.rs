@@ -57,7 +57,7 @@ fn render_macro(group: &str, name: &str, values: Value) -> String {
 pub(crate) fn fragment_token(index: usize) -> String { format!("{OPEN}{index}{CLOSE}") }
 
 pub(crate) fn render(group: &str, name: &str, values: Value, fragments: &[(&str, Marked)]) -> Marked {
-    let mentions: Value = fragments.iter().enumerate().map(|(index, (key, _))| (*key, Value::from(fragment_token(index)))).collect();
+    let mentions = Value::from_pairs(fragments.iter().enumerate().map(|(index, (key, _))| (*key, Value::from(fragment_token(index)))));
     let rendered = render_macro(group, name, context! { ..values, ..mentions });
     expand(&rendered, fragments)
 }

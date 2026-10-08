@@ -4,7 +4,7 @@ use super::sheets::{Ctx,Entry,Ref,rank_attrs};
 mod facts;
 mod identity;
 mod lifeline;
-mod story;
+pub(in crate::report) mod story;
 mod works;
 mod kit;
 mod way;

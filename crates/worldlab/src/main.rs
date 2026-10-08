@@ -75,6 +75,7 @@ Commands:
   stuck <RUN> [--at <DAY>]
   guilds <RUN>
   weekly <RUN>
+  prose <RUN> [--packet] [--no-render]   Measure the page's sentences against the prose gate; --packet prints the reading packet instead
   bio <RUN> <PLAYER> [--why]
   sample <RUN> [--alive <N>] [--dead <N>] [--why]
   player <RUN> <PLAYER> [--at <TIME>]
@@ -122,7 +123,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","stuck","guilds","weekly","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
+const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","stuck","guilds","weekly","prose","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
 
 #[derive(Clone)]
 struct RunOptions {
@@ -159,6 +160,7 @@ enum Cmd {
     Guilds { run:PathBuf },
     Stuck { run:PathBuf, at:Option<u32> },
     Weekly { run:PathBuf },
+    Prose { run:PathBuf, packet:bool, render:bool },
     Bio { run:PathBuf, player:String, why:bool },
     Sample { run:PathBuf, alive:usize, dead:usize, why:bool },
     Player { run:PathBuf, player:String, at:Option<String> },
@@ -221,7 +223,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut kind,mut actor,mut from,mut to,mut at,mut storylet,mut player)=(None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>);
     let mut bindings=Vec::new();let mut story=None::<PathBuf>;
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
-    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let mut only=None;let mut assets=None::<PathBuf>;
+    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let (mut packet,mut no_render)=(false,false);let mut only=None;let mut assets=None::<PathBuf>;
     while let Some(arg)=parser.next()? {
         let runs=matches!(name.as_str(),"run"|"world"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play");
         match arg {
@@ -257,6 +259,8 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("storylet") if name=="stories"=>storylet=Some(text(&mut parser)?),
             Long("bind") if name=="stories"=>bindings.push(text(&mut parser)?),
             Long("deep") if name=="why"=>deep=true,
+            Long("packet") if name=="prose"=>packet=true,
+            Long("no-render") if name=="prose"=>no_render=true,
             Long("player") if name=="trace"=>player=Some(text(&mut parser)?),
             Long("as") if name=="play"=>player=Some(text(&mut parser)?),
             Long("json") if matches!(name.as_str(),"play"|"trait-value"|"health")=>json=true,
@@ -280,6 +284,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "stuck"=>{let [run]=positionals(values,["RUN"])?;Cmd::Stuck {run:run.into(),at:at.as_deref().map(|day|number(day,"--at")).transpose()?}}
         "guilds"=>{let [run]=positionals(values,["RUN"])?;Cmd::Guilds {run:run.into()}}
         "weekly"=>{let [run]=positionals(values,["RUN"])?;Cmd::Weekly {run:run.into()}}
+        "prose"=>{let [run]=positionals(values,["RUN"])?;Cmd::Prose {run:run.into(),packet,render:!no_render}}
         "bio"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Bio {run:run.into(),player,why}}
         "sample"=>{let [run]=positionals(values,["RUN"])?;Cmd::Sample {run:run.into(),alive:alive.unwrap_or(5),dead:dead.unwrap_or(5),why}}
         "player"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Player {run:run.into(),player,at}}
@@ -404,6 +409,13 @@ fn execute(cmd:Cmd)->Result<()> {
             let saved=storage::load(&run)?;let series=weekly::read(&run,&saved.world)?;
             print_json(&serde_json::json!({"columns":{"money_sources":MoneySource::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"money_sinks":MoneySink::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"services":Service::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"sources":Source::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"losses":Loss::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"stock_prices":a2_base::Stock::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>()},"series":series}))?;
         },
+        Cmd::Prose { run,packet,render } => {
+            let saved=storage::load(&run)?;
+            if packet {print!("{}",a2_worldlab::report::prose::packet(&saved));return Ok(());}
+            let measured=a2_worldlab::report::prose::measure(&saved,render);
+            print!("{}",measured.render());
+            if !measured.passes() {return Err("the prose gate is not met".into());}
+        }
         Cmd::Bio { run,player,why } => { let saved=storage::load(&run)?;let scores=history::significance_scores(&saved.world,&saved.content);let biographies=biography_index(&saved,&scores); print_bio(&saved,resolve_player(&saved,&player)?,why,&biographies); }
         Cmd::Sample { run,alive,dead,why } => { let saved=storage::load(&run)?;let scores=history::significance_scores(&saved.world,&saved.content);let biographies=biography_index(&saved,&scores);
             for (living,count) in [(true,alive),(false,dead)] { let mut players:Vec<PlayerId>=saved.world.players.iter().filter(|p|p.is_alive()==living).map(|p|p.id).collect();

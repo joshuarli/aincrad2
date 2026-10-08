@@ -1,9 +1,19 @@
 # Storytelling: a history worth reading
 
-Status: **plan, decisions taken (§9), nothing built. Ready to start at ST0.** The
-content tree is taken as settled; nothing here waits on other work. Written from an audit of `runs/run.a7U388/history.html`
-(seed 1, 200 people, 60 days, floor 1 cleared on day 8, stalled on floor 2) and the code
-that produced it.
+Status: **plan, decisions taken (§9). ST0 done (its record is under ST0); ST0b is next.**
+The content tree is taken as settled; nothing here waits on other work. Written from an
+audit of `runs/run.a7U388/history.html` (seed 1, 200 people, 60 days, floor 1 cleared on
+day 8, stalled on floor 2) and the code that produced it.
+
+**Audit corrections found in ST0.** Re-measured on the current code, three claims of the
+audit no longer hold, and the figures below that rest on them are history:
+
+- *The stub sheet is already gone.* `FULL_SHEETS` is unbounded, so all 200 people have a
+  full sheet (200 of 200 lives are told). The "360 of 420 stubs" finding, and decision 2
+  of §9, are met; what remains of it is the size gate (I14).
+- *Guild leaders are deposed* (49 `guild-leader-deposed` in seed 1), so "no deposition"
+  in §2.6 is wrong. No feud and no schism happened in any of three seeds.
+- *The second floor can fall.* Seed 1 of the current code clears floor 2 on day 53.
 
 The battle log is the part of the export that works. This campaign brings everything
 else to that standard: lives, ties, outings, deaths and the world's own chapters.
@@ -116,6 +126,31 @@ that would have caught these (ST0).
   posted, no guild feud, schism or deposition in 60 days.
 - **Band names collide.** Three "Blue Pennant" and two each of "Lantern Company" and
   "Long Road" in the first twelve bands on one floor.
+
+### 2.7 Measured on the current code (ST0)
+
+Seeds 1 to 3 of the current code, 200 people, 60 days (run options under ST0). These are
+the numbers the §2.6 findings are now held to; they are reported and not fixed here.
+
+| Finding | Seed 1 | Seed 2 | Seed 3 |
+|---|---|---|---|
+| Deaths in 60 days | 8 (first on day 8) | 2 (first on day 6, in the boss room) | 4 (first on day 4, in the boss room) |
+| Floors cleared | 1 (day 10) and 2 (day 53) | 1 (day 6) | 1 (day 4) |
+| `near-death` / `saved` events | 0 / 0 | 1 / 0 | 1 / 0 |
+| `fight-comeback` events | 669 | 572 | 480 |
+| Promises proposed / kept / broken / refused | 37,029 / 25,417 / 1,167 / 20,279 | 33,511 / 23,160 / 1,178 / 16,664 | 31,879 / 23,813 / 808 / 15,605 |
+| `lie`, `mercy`, `bounty-posted`, `bribe-offered`, `false-witness`, `guild-feud-declared`, `guild-schism-founded` | all 0 | all 0 | all 0 |
+| `guild-leader-deposed` | 49 | 1 | 2 |
+| Commonest fame word | Godlike, 25.5% of people | Godlike, 26.0% | Legendary, 26.0% |
+| Respect word "dismissive" | 98.4% of ties | 98.3% | 97.4% |
+| Trust word "wary" | 75.3% of ties | 75.5% | 72.6% |
+| Warmth word "cold" | 50.9% of ties | 48.7% | 61.6% |
+
+Refusals outnumber broken promises by more than fifteen to one in every seed. Deaths do
+happen, but almost all follow the first attempts on the first boss and the first
+hornet or goat raid; between them nobody dies. `worldlab health` now reports the cause
+share of each chronicle kind and the crowding of the tie words for every run (ST0), so
+these are watched and no longer found by reading.
 
 ## 3. Rules for this campaign
 
@@ -372,20 +407,21 @@ gate for every milestone below and it makes "feels mechanical" a number.
 
 | Measure | Now | Gate |
 |---|---|---|
-| lives with a told story | 60 of 420 sheets | all |
-| dated life lines carrying a count | 64% | under 15% |
-| lives sharing their commonest line | 95% | under 20% |
-| lines doubled within one life | 116 | 0 |
-| tie rows cut off with "and N more" | 64% | 0 |
-| modal descriptor triple, share of tie rows | 39% | under 15% |
-| known grammar defects (a list of patterns, grown as found) | at least 130 hits | 0 |
+| lives with a told story | 200 of 200 (the audit's 60 of 420 predates the unbounded sheet) | all |
+| dated life lines carrying a count | 52.9 / 55.7 / 54.1% (seeds 1 to 3) | under 15% |
+| lives sharing their commonest line | 99.5 / 98.0 / 98.5% | under 20% |
+| lines doubled within one life | 76 / 91 / 82 | 0 |
+| tie rows cut off with "and N more" | 68.5 / 69.0 / 64.2% | 0 |
+| modal descriptor triple, share of told tie rows | 31.3 / 29.8 / 32.7% | under 15% |
+| known grammar defects (a list of patterns, grown as found), told sentences / chronicle sentences | 60 / 5,449 · 71 / 5,935 · 69 / 6,164 | 0 |
+| scales with a rung over the limit (new in ST0) | 2 / 2 / 3 | 0 |
 | outings told without a verdict | all | 0 |
 | promises, breakings and secrets told without their terms or fact | all | 0 |
-| storylets matching in over a tenth of lives | 1 | 0 |
-| distinct sentence shapes per 100 life lines | measure in ST0 | double it |
-| told sentences with no evidence | measure in ST0 | 0 |
+| storylets matching in over a tenth of lives | 7 in seed 1 (`fights-better-beside-her` in 111 lives is the worst) | 0 |
+| distinct sentence shapes per 100 life lines | 56 / 58 / 57 | double it (112 or more) |
+| told sentences with no evidence (mostly chapter paragraphs recorded with no events) | 530 / 551 / 540 | 0 |
 | chronicle kinds a storylet reads | 41 of 292 | 100 by ST6 |
-| size of the page, time to render it | 7.1 MB; measure in ST0 | within 15% of baseline |
+| size of the page, time to render it | 24.9 / 18.3 / 17.4 MB; 3 to 6 s (noisy: measured beside other jobs) | within 15% of baseline |
 
 A count is a figure or a number word past three, so "eleven fights" counts as "11
 fights" does. A measure cannot be met by rewording.
@@ -484,13 +520,50 @@ No new features. Makes the rest judgeable and removes what is plainly broken.
 2. Fix the grammar defects in §2.1 at their templates: the `many` form of the nerve and
    "found their nerve" lines, article agreement in lists, singular agreement in the
    chapter frame, the zero-relief clause. Add each as a pattern the gate knows.
-3. Remove doubled outing lines (the chip above its own prose) in `report/sheets.rs`.
+3. Remove doubled outing lines (the chip above its own prose) in `report/person/story.rs`.
 4. Add the descriptor check (I13) and the cause-share report (I8) to the health output.
 5. Write up §2.6 as findings with the measurements, one entry each, for their owners.
 6. Build the reading packet, and keep the packets of seeds 1 to 3 as the "before".
 7. Record the run options every later gate uses, and the page's size and render time.
 
 Gate: grammar defects 0, doubled lines 0, baseline recorded.
+
+**Done.** Gate met on seeds 1 to 3: grammar defects 0 (told and chronicle sentences),
+doubled lines 0, baselines recorded in §2.7 and the I14 table.
+
+- **Run options for every later gate:** `worldlab world --profile exercise --seed N
+  --day-cap 60 --players 200 --content content -o DIR`, seeds 1 to 3. Measure with
+  `worldlab prose DIR` (add `--packet` for the reading packet, `--no-render` to skip the
+  size and time). A run saved by older code does not load once the pack format moves, so
+  the "before" side is measured with a binary built from the commit before ST0 plus only
+  the measuring code.
+- **Kept with this milestone** in `docs/storytelling/st0/`: for each seed the prose
+  report and the reading packet, before (`before-*`) and after (`after-*`).
+- **Fixes.** Article agreement is settled where the noun is filled in (`a2_base::prose`,
+  used by biography templates and chronicle sentences); the `many` forms of the nerve
+  lines say `{count}` where a noun follows ("in eleven fights") and put the times before
+  the cause ("Broke 20 times under dark, trap and one more"); the work chapter agrees its
+  counts; a chronicle template can carry a clause told only when a number is not zero
+  (`{?field, words}`) and a noun that agrees with a number (`{#field one|many}`). The
+  zero-relief clause, "winning 1 fights" and "A raid party of 1 players" use them.
+- **A real bug found by the gate.** The `fortune` chronicle template named `{second}`, a
+  field the kind does not have, so 184 to 201 events a run were told with a raw token; it
+  also failed an existing test. It now names `{lean}`.
+- **Doubled lines.** `story_items` tells an outing once: an outing that a line of the
+  life already rests on is not added again beside it. The gate counts it from the same
+  items the page renders.
+- **Health.** `worldlab health` reports, per seed, the share of events with a recorded
+  cause and with a second link (by kind in `health.json`) and the crowding of the tie
+  words. Seed 1: 1,674,549 of 2,128,409 events name a cause and 338,820 reach a second link.
+- **Hashes moved.** Rewording a template is a new world today (the problem ST0b removes),
+  so a run after ST0 does not share a final hash with the same seed before it. The
+  clear days are the same.
+- **Not met, by design:** every other row of the I14 table; they belong to later
+  milestones.
+- **The 130 hits of the audit** were counted in one run's told sentences. The gate now
+  counts 60 to 71 per seed in told sentences before the fixes, because it reads
+  structures and not the page, and a further 5,400 to 6,200 in chronicle sentences,
+  nearly all "winning 1 fights".
 
 ### ST0b. Prose out of the world fingerprint
 
@@ -682,6 +755,11 @@ the editor up.
   chronicle kind's sentence; `PACK_FORMAT` bumps. The convention in `AGENTS.md` that a
   chronicle kind ships with a text template still holds; the template's home changes,
   and that file and `STORY.md` §5 are updated with ST0b.
+- **Chronicle templates** (ST0) gain `{?field, words}` and `{#field one|many}`, and an
+  article before a filled-in noun agrees with it (`STORY.md` §5). The words are still in
+  the world pack until ST0b.
+- **Health** gains a `narrative` block per seed. `minijinja` moves to 3.0 (its `loader`
+  feature is gone and a `context!` moves its values).
 - **Observation building** takes the telling pack (ST0b step 2). What an observation
   says is unchanged.
 - **Chronicle schemas** gain the few typed fields of I9, in ST6, as storylets need

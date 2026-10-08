@@ -320,7 +320,7 @@ fn chips(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, viewpo
             from: state(from), to: state(to),
         }), _ => None,
     });
-    templates.render("battle/chips.html", context! {gauges, tide})
+    templates.render("battle/chips.html", context! {gauges => Value::from(minijinja::value::Serde(&gauges)), tide => Value::from(minijinja::value::Serde(&tide))})
 }
 
 /// A sentence that says only that a gauge moved is bookkeeping, and the sheet leaves it untold.
@@ -369,7 +369,7 @@ fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, tick_ga
     }).collect();
     templates.render("battle/step.html", context! {
         pixels => tick_spacing(tick_gap), turn => beat.features.turn, kind,
-        beat => sentence.beat, tick => beat.span.0, blows,
+        beat => sentence.beat, tick => beat.span.0, blows => Value::from(minijinja::value::Serde(&blows)),
         sentence => html(sentence_html), chips => html(beside),
     })
 }
@@ -470,7 +470,7 @@ fn orders(source: Source<'_>, viewpoint: Viewpoint, links: &dyn Links, templates
             },
         })
     }).collect();
-    templates.render("battle/orders.html", context! {commands})
+    templates.render("battle/orders.html", context! {commands => Value::from(minijinja::value::Serde(&commands))})
 }
 
 

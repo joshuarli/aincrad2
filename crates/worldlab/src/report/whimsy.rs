@@ -11,7 +11,7 @@ impl Ctx<'_> {
         let mut found=self.found_moments(scope);
         found.sort_by_key(|(at,def,..)|(*at,def.id));
         let wonders:Vec<_>=found.into_iter().map(|(at,def,held)|context! {
-            day=>at.day(),name=>held.name.as_deref().unwrap_or(&def.title),described=>def.describe,
+            day=>at.day(),name=>held.name.as_deref().unwrap_or(&def.title),described=>def.describe.clone(),
             place=>html(self.mention(Ref::Location(def.location))),
         }).collect();
         self.assets.render("moments.html",context! {anchor,title=>TITLE,wonders})

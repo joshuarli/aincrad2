@@ -14,6 +14,7 @@ pub mod ids;
 pub mod identity;
 pub mod lists;
 pub mod native_parallel;
+pub mod prose;
 pub mod rng;
 pub mod time;
 

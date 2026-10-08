@@ -1,0 +1,39 @@
+worldlab prose · seed 1 · 200 people
+lives with a told story                          200 of 200                                all                           met
+dated life lines carrying a count                52.9%                                     under 15.0%                   NOT MET
+lives sharing their commonest line               99.5% ("Survived until the floor was cleared.")  under 20.0%                   NOT MET
+outings told twice in one life                   76                                        0                             NOT MET
+tie rows cut off with 'and N more'               68.5% (822 of 1200)                       0                             NOT MET
+modal descriptor triple, share of told tie rows  31.3%                                     under 15.0%                   NOT MET
+scales with a rung over the limit                2                                         0                             NOT MET
+grammar defect hits in told sentences            60                                        0                             NOT MET
+grammar defect hits in chronicle sentences       5449                                      0                             NOT MET
+distinct sentence shapes per 100 life lines      56                                        double the ST0 baseline       recorded
+told sentences with no evidence                  530                                       0                             NOT MET
+storylets matching in over a tenth of lives      7: fights-better-beside-her (111 lives), information-broker (31 lives), broken-commitment-refusal (68 lives), recurring-party (35 lives), courtship-kept (23 lives), marriage-declared (61 lives), affair-learned (48 lives)  0                             NOT MET
+chronicle kinds a storylet reads                 41 of 292                                 all by ST6                    recorded
+size of the page                                 24.9 MB                                   within 15% of the ST0 baseline  recorded
+time to render the page                          6.5 s                                     within 15% of the ST0 baseline  recorded
+
+grammar defects in told sentences
+       1  a list's 'more' before a count
+          e.g. Broke under dark, fight, sickness and two more 26 times; each crossing deepened light sleeper, picky, unsteady and five more.
+       1  article disagrees with the next word
+          e.g. Walked into 26 traps: a alarm wire, snare, pit and five more, in Town Watch Beat, Burrow Depths, Redstone Gully and five more.
+      58  count before 'times' and a noun
+          e.g. Put heart back into Keita, Mio Tanaka, Hayato Hashimoto and two more in five times fights.
+
+grammar defects in chronicle sentences
+     184  an unfilled token
+          e.g. Diavel met a turn of fortune in Tolbana: A stranger offered a quiet bed., with a luck lean of {second} per thousand.
+    4920  one of a plural noun
+          e.g. Kuradeel hunted the wilds at West Field, winning 1 fights.
+     345  zero said as a relief
+          e.g. Daiki Hashimoto stopped in Horunka Forest and discovered A leaf keeping time: A caught beech leaf taps the same branch in the breeze. The rhythm is slow enough to breathe to., easing 0 points of strain.
+
+what a reader's scales hold
+  warmth: 'cold' reads 50.9% of 8975 ties
+  trust: 'wary' reads 75.3% of 8975 ties — over the limit
+  respect: 'dismissive' reads 98.4% of 8975 ties — over the limit
+  fame: 'Godlike' reads 25.5% of 200 people
+error: the prose gate is not met

@@ -436,6 +436,16 @@ pattern change leaves that fingerprint alone, so the same saved run can be
 re-recognised with an edited pattern (§8). The simulation never loads the pattern
 program (rule 6).
 
+A kind's template may carry two forms beyond its `{role}` and `{field}` tokens, for
+words that depend on a number field (the event's first number is also `value`):
+
+- `{?field, words}`: `, words` is told only when the field is not zero. A sentence need
+  not say that nothing happened: `discovered {moment}{?eased, easing {#eased point|points} of strain}.`
+- `{#field one|many}`: the number and the noun that agrees with it, "1 fight", "2 fights".
+
+An "a" or "an" before a filled-in noun is settled when the sentence is told, from the
+noun's sound, so a template writes `a {trap}` and reads "an alarm wire".
+
 ### 5.1 A schema, on its chronicle kind
 
 ```kdl

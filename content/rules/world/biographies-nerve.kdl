@@ -1,11 +1,11 @@
 pack "world"
 
-template "biography-nerve-broke" { text "Broke under {cause} in {location}; {entry} left them {mark}."; many "Broke under {cause} {times}; each crossing deepened {mark}." }
-template "biography-nerve-held" { text "Held under {cause} in {location}, and came away {mark}."; many "Held under {cause} {times}, deepening {mark}." }
+template "biography-nerve-broke" { text "Broke under {cause} in {location}; {entry} left them {mark}."; many "Broke {times} under {cause}; each crossing deepened {mark}." }
+template "biography-nerve-held" { text "Held under {cause} in {location}, and came away {mark}."; many "Held {times} under {cause}, deepening {mark}." }
 template "biography-nerve-turned-back" { text "Turned back in {location} when {other} could not face going on." }
 template "biography-nerve-pushed-on" { text "Pushed on in {location} after {other} asked to turn back." }
 template "biography-nerve-confided" { text "Found someone to confide in: {other}."; many "Returned to {other} to confide {times}." }
 template "biography-nerve-course" { text "Reached nerve level {level}. Crossings: {breaks} broken, {holds} held. They left {marks}." }
-template "biography-turned-fight" { text "Turned a losing fight in {location}."; many "Turned {times} losing fights in {location}." }
-template "biography-heartened" { text "Put heart back into {other} during a fight in {location}."; many "Put heart back into {other} in {times} fights." }
-template "biography-heartened-by" { text "Found their nerve again beside {other} in a fight in {location}."; many "Found their nerve beside {other} in {times} fights." }
+template "biography-turned-fight" { text "Turned a losing fight in {location}."; many "Turned {count} losing fights in {location}." }
+template "biography-heartened" { text "Put heart back into {other} during a fight in {location}."; many "Put heart back into {other} in {count} fights." }
+template "biography-heartened-by" { text "Found their nerve again beside {other} in a fight in {location}."; many "Found their nerve beside {other} in {count} fights." }

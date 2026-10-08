@@ -2314,3 +2314,19 @@ fn repeated_mentions_keep_each_label_and_the_shared_sheet_standing_boundary() {
     assert!(ctx.featured.borrow()[0]);
     assert_eq!(ctx.entries().keys().filter(|key|key.as_str()=="p0").count(),1);
 }
+
+#[test]
+fn an_outing_a_line_of_the_life_already_tells_is_not_told_again_beside_it() {
+    use super::person::story::StoryItem;
+    let saved=fame_fixture();let ctx=context(saved);
+    let mut told_by_a_line=0;
+    for person in &saved.world.players {
+        let cited:std::collections::BTreeSet<_>=ctx.biographies.lines(person.id).iter().flat_map(|line|&line.evidence)
+            .filter_map(|event|saved.world.chronicle[event.index()].expedition).collect();
+        told_by_a_line+=ctx.expeditions_of(person.id).iter().filter(|expedition|cited.contains(&expedition.id)).count();
+        for item in ctx.story_items(person.id) {
+            if let StoryItem::Outing(expedition)=item {assert!(!cited.contains(&expedition.id),"outing {} is told by a line of {}'s life and again as its own",expedition.id.0,person.id.0);}
+        }
+    }
+    assert!(told_by_a_line>0,"the run must hold an outing that a life tells, or this checks nothing");
+}

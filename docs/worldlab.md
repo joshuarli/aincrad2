@@ -435,6 +435,27 @@ Day 41 · Died in Boss Room.
 default), drawn with a stream seeded from the run's seed, so a run gives the same
 sample every time.
 
+### `prose`
+
+`prose <run> [--packet] [--no-render]` measures how the history page's own sentences
+read, against the gate of
+[STORYTELLING-CAMPAIGN.md](STORYTELLING-CAMPAIGN.md) (I14). It reads the structures the
+page is built from (the dated lines of each life as the page tells them, the tie rows a
+sheet tells, the chapters) and the chronicle's sentences, and prints each measure with
+its gate: lives told, lines carrying a count, the commonest line, outings told twice,
+cut-off tie rows, the modal tie words, scales with a crowded rung, grammar defects (each
+pattern with a sentence that shows it), sentence shapes, sentences without evidence,
+noisy storylets, the chronicle kinds a storylet reads, and the page's size and render
+time. It exits non-zero while a gated measure is unmet. `--packet` prints instead the
+reading packet: the world's chapters, the page's list of outings, ten lives with their
+told ties (five by rank, five by a seeded draw, the same for one run every time) and
+every death, as plain text. A grammar defect found by reading is added to the pattern
+list in `report/prose.rs` with the sentence that showed it.
+
+`health` also reports, per seed, the share of events with a recorded cause and with a
+second link (by kind in `health.json`) and the crowding of the warmth, trust and respect
+words.
+
 ### The other readers
 
 - `player <run> <player> [--at T]`: the player's full state as JSON, at the end
@@ -868,7 +889,7 @@ them instead. The file opens with the digest of the executable that wrote it and
 (and rewritten) by any other build, since a reduction is that build's code. It is derived and
 safe to delete; a file that cannot be decoded stops the render and is named.
 
-The templates are Jinja, rendered by `minijinja` (a dependency of `a2-worldlab` only).
+The templates are Jinja, rendered by `minijinja` 3 (a dependency of `a2-worldlab` and `a2-battle-text`). A value a `context!` takes is moved into it, so a borrowed string is cloned or dereferenced, and a serde type is wrapped as `Value::from(minijinja::value::Serde(&x))`.
 A renderer gathers what a panel or sheet says as values and names the template that
 lays it out: `self.assets.render("economy.html", context! {…})`. Three rules hold for
 every template:

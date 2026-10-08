@@ -226,11 +226,11 @@ template "biography-raid" {
 }
 template "biography-trap-sprung" {
     text "Walked into a {trap} in {location}."
-    many "Walked into {count} traps: a {trap}, in {location}."
+    many "Walked into {count} traps: {trap}, in {location}."
 }
 template "biography-trap-disarmed" {
     text "Made a {trap} safe in {location}."
-    many "Made {count} traps safe: a {trap}, in {location}."
+    many "Made {count} traps safe: {trap}, in {location}."
 }
 template "biography-room-found" {
     text "Found the {room}, hidden off {location}."

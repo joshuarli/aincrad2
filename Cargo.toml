@@ -40,7 +40,7 @@ hashbrown = { version = "0.17.1", default-features = false, features = ["default
 serde_json = "1"
 lexopt = "0.3"
 # Presentation templates for history pages and battle narration.
-minijinja = { version = "2.24", default-features = false, features = ["builtins", "macros", "multi_template", "serde", "loader", "debug"] }
+minijinja = { version = "3.0", default-features = false, features = ["builtins", "macros", "multi_template", "serde", "debug"] }
 mimalloc = "0.1.52"
 # Native HTML exports use gzip; the browser restores their inert template regions.
 

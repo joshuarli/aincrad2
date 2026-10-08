@@ -80,7 +80,7 @@ impl<'a> Ctx<'a> {
         if expedition.depth==0 {place} else {format!("{place}, level {} of the labyrinth",expedition.depth)}
     }
     /// One outing in a sentence, for the page's list.
-    fn expedition_line(&self,expedition:&Expedition)->String {
+    pub(super) fn expedition_line(&self,expedition:&Expedition)->String {
         let content=&self.saved.content;
         let who=match expedition.company {
             Band::Raid {boss,..}=>format!("{} led {} against {}",self.mention(Ref::Player(expedition.leader)),plural(i64::try_from(expedition.members.len()).expect("a raid fits"),"person","people"),self.mention(Ref::Boss(boss))),
@@ -160,7 +160,7 @@ impl<'a> Ctx<'a> {
             let name=(!named.contains(&stop.place)).then(||{named.push(stop.place);self.label(Ref::Location(stop.place))});
             let (here,height)=(x,strata.y(stop.place));
             if path.is_empty() {write!(path,"M{here} {height}").expect("string write");} else {write!(path,"H{here}V{height}").expect("string write");}
-            let marks:Vec<_>=stop.marks.iter().enumerate().map(|(index,(shape,key,kind,result,said))|context! {shape,key,kind,result,said,x=>bead_x(here,index)}).collect();
+            let marks:Vec<_>=stop.marks.iter().enumerate().map(|(index,(shape,key,kind,result,said))|context! {shape=>*shape,key=>key.clone(),kind=>*kind,result=>*result,said=>said.clone(),x=>bead_x(here,index)}).collect();
             x+=room(stop.marks.len(),name.as_deref());
             context! {x=>here,y=>height,key=>self.key(Ref::Location(stop.place)),ground=>super::timeline::ground(content.locations[stop.place.index()].kind),note=>format!("Came here {}",clock(stop.time)),name,marks}
         }).collect();

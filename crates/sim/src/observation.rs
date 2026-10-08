@@ -232,7 +232,8 @@ impl World {
     /// history both say an event through it.
     pub fn event_words(&self,event:&ChronicleEvent)->String {
         let kind=&self.content.chronicle_kinds[event.kind.index()];let content=&self.content;
-        let mut text=kind.template.replace("{loc}",&content.locations[event.location.index()].name);
+        let mut text=Self::counted_nouns(kind,event,Self::optional_clauses(kind,event));
+        text=text.replace("{loc}",&content.locations[event.location.index()].name);
         let mut actors=event.actors.iter().map(|&id|self.player_name(id));
         for role in &kind.schema.roles {
             let said=match role.value_type {
@@ -276,7 +277,50 @@ impl World {
         fields(&mut text,true);
         text=text.replace("{value}",&event.value.to_string());
         if let Some(id)=event.item{text=text.replace("{item}",&content.items[self.items[id.index()].kind.index()].name);}
-        text
+        // A template cannot know the sound of the noun it is given, so "a" is settled here.
+        a2_base::prose::agree_articles(&text)
+    }
+    /// The kind's template with each clause `{?field, words}` kept as `, words` when its
+    /// number field is not zero and left out when it is, so that a sentence need not
+    /// say that nothing happened ("easing 0 points of strain").
+    fn optional_clauses(kind:&a2_content::ChronicleKindDef,event:&ChronicleEvent)->String {
+        let mut rest=kind.template.as_str();let mut text=String::with_capacity(rest.len());
+        while let Some(open)=rest.find("{?") {
+            text.push_str(&rest[..open]);
+            let tail=&rest[open+2..];
+            let name_end=tail.find(|letter:char|!(letter.is_ascii_alphanumeric()||letter=='-'||letter=='_')).unwrap_or_else(||panic!("chronicle `{}` has an unclosed optional clause",kind.name));
+            let name=&tail[..name_end];
+            // The clause runs to the brace that closes it; the fields it names are in braces of their own.
+            let (mut depth,mut close)=(1usize,None);
+            for (at,letter) in tail[name_end..].char_indices() {
+                match letter {'{'=>depth+=1,'}'=>{depth-=1;if depth==0 {close=Some(name_end+at);break;}},_=>{}}
+            }
+            let close=close.unwrap_or_else(||panic!("chronicle `{}` has an unclosed optional clause",kind.name));
+            let field=kind.schema.fields.iter().find(|field|field.name==name).unwrap_or_else(||panic!("chronicle `{}` clause names no field `{name}`",kind.name));
+            let number=match field.slot {a2_content::ChronicleFieldSlot::Value=>Some(event.value),a2_content::ChronicleFieldSlot::Second=>event.second,_=>panic!("chronicle `{}` clause `{name}` is not a number field",kind.name)};
+            if number.is_some_and(|number|number!=0) {text.push_str(&tail[name_end..close]);}
+            rest=&tail[close+1..];
+        }
+        text.push_str(rest);text
+    }
+    /// Each `{#field one|many}` in `text` said as the number and the noun that agrees with
+    /// it: "1 fight", "2 fights". `value` names the event's first number whatever the kind
+    /// calls it.
+    fn counted_nouns(kind:&a2_content::ChronicleKindDef,event:&ChronicleEvent,text:String)->String {
+        let mut rest=text.as_str();let mut out=String::with_capacity(rest.len());
+        while let Some(open)=rest.find("{#") {
+            out.push_str(&rest[..open]);
+            let close=open+rest[open..].find('}').unwrap_or_else(||panic!("chronicle `{}` has an unclosed counted noun",kind.name));
+            let (name,words)=rest[open+2..close].split_once(' ').unwrap_or_else(||panic!("chronicle `{}` counted noun needs a field and its words",kind.name));
+            let (one,many)=words.split_once('|').unwrap_or_else(||panic!("chronicle `{}` counted noun `{name}` needs a singular and a plural",kind.name));
+            let number=if name=="value" {event.value} else {
+                let field=kind.schema.fields.iter().find(|field|field.name==name).unwrap_or_else(||panic!("chronicle `{}` counted noun names no field `{name}`",kind.name));
+                match field.slot {a2_content::ChronicleFieldSlot::Value=>event.value,a2_content::ChronicleFieldSlot::Second=>event.second.unwrap_or(0),_=>panic!("chronicle `{}` counted noun `{name}` is not a number field",kind.name)}
+            };
+            out.push_str(&format!("{number} {}",if number==1 {one} else {many}));
+            rest=&rest[close+1..];
+        }
+        out.push_str(rest);out
     }
     pub fn journal(&self,player:PlayerId)->Vec<JournalEntry> {
         self.chronicle.iter().filter(|event|self.relationship_event_known(event,player)&&!self.truth_diagnostic(event.kind)).map(|event|{
@@ -320,6 +364,31 @@ impl World {
 mod tests {
     use super::*;
     use a2_base::SimTime;
+
+    fn shipped_kind_with(name:&str)->a2_content::ChronicleKindDef {
+        a2_content::ChronicleKindDef {id:a2_base::ids::ChronicleKindId(0),name:name.into(),significance:1,magnitude_curve:None,template:crate::tests::shipped_template(name),schema:crate::tests::shipped_schema(name),consequences:Vec::new()}
+    }
+    fn event_with(value:i32,second:Option<i32>)->ChronicleEvent {
+        ChronicleEvent {id:a2_base::ids::EventId(0),time:SimTime(0),kind:a2_base::ids::ChronicleKindId(0),actors:Vec::new(),location:a2_base::ids::LocationId(0),reasons:Vec::new(),item:None,commitment:None,value,expedition:None,fact:None,second}
+    }
+
+    #[test]
+    fn a_clause_is_told_only_when_its_number_is_not_zero() {
+        let kind=shipped_kind_with("moment-found");
+        let told=|eased|World::counted_nouns(&kind,&event_with(0,Some(eased)),World::optional_clauses(&kind,&event_with(0,Some(eased))));
+        assert!(!told(0).contains("easing")&&told(0).ends_with("{moment}."),"nothing eased is not told: {}",told(0));
+        assert!(told(1).ends_with("{moment}, easing 1 point of strain."),"{}",told(1));
+        assert!(told(40).ends_with("{moment}, easing 40 points of strain."),"{}",told(40));
+    }
+
+    #[test]
+    fn a_counted_noun_agrees_with_its_number() {
+        let kind=shipped_kind_with("hunt-episode");
+        let told=|wins|World::counted_nouns(&kind,&event_with(wins,None),World::optional_clauses(&kind,&event_with(wins,None)));
+        assert!(told(1).contains("winning 1 fight ("),"{}",told(1));
+        assert!(told(0).contains("winning 0 fights ("),"{}",told(0));
+        assert!(told(7).contains("winning 7 fights ("),"{}",told(7));
+    }
 
     fn haggling_world(flat:i16,scale:i16)->World {
         use a2_content::stats::{ModifierDef,ModifierKind,Stat};

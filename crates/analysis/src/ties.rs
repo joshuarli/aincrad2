@@ -14,6 +14,26 @@ use a2_sim::{World,bridge::FightResult,state::Life};
 /// How one person stands toward another as the world keeps it now.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 pub struct Standing {pub familiarity:i32,pub trust:i32,pub affinity:i32,pub respect:i32,pub friend:bool,pub last_contact:u32}
+/// The word one scale reads most people's ties in, and how many of the ties it reads.
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct Crowding {pub scale:&'static str,pub word:String,pub held:u32,pub of:u32}
+
+/// For warmth, trust and respect, the rung that holds most of the ties a world's people
+/// keep in mind (those they have any familiarity with). A rung most ties share tells a
+/// reader nothing about any one of them.
+pub fn descriptor_crowding(world:&World,content:&Content)->Vec<Crowding> {
+    use crate::scales;
+    use a2_content::runtime::ScaleName;
+    let mut held=[BTreeMap::<String,u32>::new(),BTreeMap::new(),BTreeMap::new()];let mut of=0u32;
+    for player in &world.players {
+        for (_,standing) in standings(world,player.id).into_iter().filter(|(_,standing)|standing.familiarity>0) {
+            of+=1;
+            for (counts,word) in held.iter_mut().zip([scales::read(content,ScaleName::Warmth,standing.affinity).short(),scales::read(content,ScaleName::Trust,standing.trust).short(),scales::read(content,ScaleName::Respect,standing.respect).short()]) {*counts.entry(word).or_default()+=1;}
+        }
+    }
+    ["warmth","trust","respect"].into_iter().zip(held).filter_map(|(scale,counts)|counts.into_iter().max_by_key(|(word,count)|(*count,std::cmp::Reverse(word.clone()))).map(|(word,held)|Crowding {scale,word,held,of})).collect()
+}
+
 /// The one place the relationship record is read: whoever `from` keeps a record of,
 /// ascending, with how they stand toward each.
 pub fn standings(world:&World,from:PlayerId)->Vec<(PlayerId,Standing)> {

@@ -154,7 +154,7 @@ mod tests {
             ("body","<p>body</p>"),("width","12"),("height","24"),("points","0,0 1,2"),("x","1"),("y","2"),
             ("fragments","<template>piece</template>"),("id","17"),("space"," "),
             ("name","title"),("result","won"),("value","<&'\""),("eyebrow","Person"),("tip","a tip")];
-        let context:Value=values.iter().map(|(name,value)|((*name).to_owned(),Value::from(*value))).collect();
+        let context=Value::from_pairs(values.iter().map(|(name,value)|((*name).to_owned(),Value::from(*value))));
         for &name in scalar::NAMES {assert_eq!(assets.render_inline(name,values),assets.render(name,context.clone()),"{name}");}
     }
 

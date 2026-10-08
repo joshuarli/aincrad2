@@ -92,7 +92,7 @@ verb "give-keepsake" {
 
 chronicle "moment-found" {
     significance 800
-    template "{finder} stopped in {loc} and discovered {moment}, easing {eased} points of strain."
+    template "{finder} stopped in {loc} and discovered {moment}{?eased, easing {#eased point|points} of strain}."
     second "eased" type="number"
     ease "finder" 100 cause="inspiration"
     actor "finder"

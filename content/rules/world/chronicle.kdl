@@ -175,7 +175,7 @@ chronicle "raid-announced" {
 
 chronicle "raid-formed" {
     significance 100
-    template "A raid party of {value} players mustered at {loc}."
+    template "A raid party of {#value player|players} mustered at {loc}."
     actors "raiders" max=48
     commitment "signup"
     value "size" type="number"
@@ -276,7 +276,7 @@ chronicle "hunt" {
 
 chronicle "hunt-episode" {
     significance 400
-    template "{hunters} hunted the wilds at {loc}, winning {value} fights ({reasons})."
+    template "{hunters} hunted the wilds at {loc}, winning {#value fight|fights} ({reasons})."
     actors "hunters" max=48
     value "wins" type="number"
     decided-by "hunters"
@@ -667,7 +667,7 @@ chronicle "floor-reached" {
 
 chronicle "fortune" {
     significance 250
-    template "{who} met a turn of fortune in {loc}: {turn}, with a luck lean of {second} per thousand."
+    template "{who} met a turn of fortune in {loc}: {turn}, with a luck lean of {lean} per thousand."
     actor "who"
     value "turn" type="fortune"
     second "lean" type="number"

@@ -150,6 +150,27 @@ impl<'a> Causes<'a> {
     }
 }
 
+/// How well the chronicle records why things happened, for one kind of event: how many
+/// there are, how many name a cause, and how many of those name a cause that itself has one.
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct CauseShare {pub kind:String,pub events:u32,pub caused:u32,pub chained:u32}
+
+/// The cause shares of every kind that happened, in the pack's kind order.
+pub fn cause_shares(world:&World,content:&Content)->Vec<CauseShare> {
+    let causes=Causes::new(world);
+    let mut shares:Vec<CauseShare>=content.chronicle_kinds.iter().map(|kind|CauseShare {kind:kind.name.clone(),events:0,caused:0,chained:0}).collect();
+    for event in &world.chronicle {
+        let direct=causes.direct(event);
+        let share=&mut shares[event.kind.index()];
+        share.events+=1;
+        if direct.is_empty() {continue;}
+        share.caused+=1;
+        // A cause that has a cause of its own lets the chain reach a second link.
+        if direct.iter().any(|cause|causes.position(*cause).is_some_and(|at|!causes.direct(&world.chronicle[at]).is_empty())) {share.chained+=1;}
+    }
+    shares.retain(|share|share.events>0);shares
+}
+
 /// One event's chain. Whoever asks about many events builds a `Causes` once instead.
 pub fn causal_chain(world: &World, event: EventId) -> Vec<&ChronicleEvent> { Causes::new(world).chain(event) }
 

@@ -16,10 +16,10 @@ use super::works::plural;
 use super::{proper_name,Scope};
 
 /// How many of the people who mattered a sheet tells in words, and how many it draws.
-const TOLD:usize=6;
+pub(super) const TOLD:usize=6;
 const DRAWN:usize=12;
 /// How many things that passed a row tells of one tie.
-const PASSED:usize=3;
+pub(super) const PASSED:usize=3;
 /// How many stays a household's sheet tells one by one.
 const STAYS_TOLD:usize=24;
 /// How many of each sort of group a tab lists.
@@ -67,7 +67,7 @@ fn bond_words(bond:Bond)->&'static str {
 fn times(count:u32)->String {match count {1=>String::new(),2=>" twice".into(),count=>format!(" {count} times")}}
 /// What passed as a row says it: how often, and on which days. Becoming friends is said
 /// once however many of the two recorded it.
-fn passed_said(ctx:&Ctx,passed:&ties::Passed)->String {
+pub(super) fn passed_said(ctx:&Ctx,passed:&ties::Passed)->String {
     let often=if passed.bond==Bond::Befriended {String::new()} else {times(passed.count)};
     format!("{}{often}, {}",bond_words(passed.bond),days(ctx.day_of(passed.first),ctx.day_of(passed.last)))
 }

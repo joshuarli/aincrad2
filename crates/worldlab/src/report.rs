@@ -40,6 +40,7 @@ mod renown;
 mod places;
 mod strata;
 mod presentation;
+pub mod prose;
 pub use assets::Assets;
 use assets::html;
 use minijinja::context;
@@ -441,7 +442,7 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
     let mut society=Chapter::new("Parties");
     if recognised(tab,scores,a2_story::Chapter::Company,&mut society)==0 {
         let formed=tab.events("party-formed");
-        if let Some(first)=formed.first() {society.add(format!("There were {} recorded {party} formations. One early meeting joined {} on day {}. Forming a party and sustaining it are different achievements: in this stretch, no group is recorded returning to the hunt together often enough to be told as one.",formed.len(),names(saved,&first.actors),first.time.day(),party=wtok(Word::Party,"party")),[first.id]);}
+        if let Some(first)=formed.first() {society.add(format!("There {} recorded {party} {}. One early meeting joined {} on day {}. Forming a party and sustaining it are different achievements: in this stretch, no group is recorded returning to the hunt together often enough to be told as one.",if formed.len()==1 {"was 1".to_owned()} else {format!("were {}",formed.len())},if formed.len()==1 {"formation"} else {"formations"},names(saved,&first.actors),first.time.day(),party=wtok(Word::Party,"party")),[first.id]);}
     }
     if !society.paragraphs.is_empty(){chapters.push(society);}
 
@@ -449,14 +450,19 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
     let commissions:Vec<_>=world.standing.commitments.iter().filter(|c|tab.tells(c.created)&&matches!(c.proposal,a2_protocol::Proposal::Commission{..})).collect();
     let kept=commissions.iter().filter(|c|c.phase==a2_sim::state::CPhase::Closed&&c.obligations.iter().all(|o|o.status==a2_sim::state::OStatus::Met)).count();
     let upgrades:Vec<_>=world.chronicle.iter().filter(|e|tab.tells(e.time)&&kind(saved,e)=="upgrade"&&e.value>0&&e.actors.len()>=2&&e.actors[0]!=e.actors[1]).collect();
-    if !commissions.is_empty(){work.add(format!("Players proposed {} {commissions} for equipment work; {} were completed through the return and payment. An {upgrade} could fail even when the promised work was done. There were {} recorded successful upgrades for another player.",commissions.len(),kept,upgrades.len(),commissions=wtok(Word::Commission,"commissions"),upgrade=wtok(Word::Upgrade,"upgrade")),upgrades.iter().take(3).map(|e|e.id));}
+    if !commissions.is_empty(){
+        let (asked,done)=(commissions.len(),kept);
+        let upgraded=upgrades.len();
+        work.add(format!("Players proposed {asked} {commissions} for equipment work; {done} {were} completed through the return and payment. An {upgrade} could fail even when the promised work was done. There {were_upgrades} {upgraded} recorded successful {upgrades_noun} for another player.",
+            commissions=wtok(Word::Commission,if asked==1 {"commission"} else {"commissions"}),were=if done==1 {"was"} else {"were"},upgrade=wtok(Word::Upgrade,"upgrade"),were_upgrades=if upgraded==1 {"was"} else {"were"},upgrades_noun=if upgraded==1 {"upgrade"} else {"upgrades"}),upgrades.iter().take(3).map(|e|e.id));
+    }
     if recognised(tab,scores,a2_story::Chapter::Work,&mut work)==0 {
         if let Some(upgrade)=upgrades.iter().max_by_key(|e|(scores[e.id.index()],std::cmp::Reverse(e.id))) {
             work.add(format!("One completed piece of work joined {}: on day {}, {} successfully brought the customer's weapon to +{}.",names(saved,&upgrade.actors[..2]),upgrade.time.day(),names(saved,&upgrade.actors[..1]),upgrade.value),[upgrade.id]);
         }
         let sales:Vec<_>=world.chronicle.iter().filter(|e|tab.tells(e.time)&&matches!(kind(saved,e),"fact-sold"|"guide-sold")).collect();
         let customers:BTreeSet<_>=sales.iter().filter_map(|e|e.actors.get(1)).collect();
-        if let Some(first)=sales.first(){work.add(format!("The recorded information sales reached {} different buyers. One exchange involved {} on day {}.",customers.len(),names(saved,&first.actors),first.time.day()),[first.id]);}
+        if let Some(first)=sales.first(){work.add(format!("The recorded information sales reached {}. One exchange involved {} on day {}.",works::plural(i64::try_from(customers.len()).expect("buyers fit"),"different buyer","different buyers"),names(saved,&first.actors),first.time.day()),[first.id]);}
     }
     if let Some(wealthiest)=world.players.iter().filter(|p|p.is_alive()).min_by_key(|p|(std::cmp::Reverse(p.wallet),p.id)) {
         // The purse is the moment's; the dealings behind it are the whole of the life so far.
@@ -465,7 +471,7 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
             let career=wealthiest.mind.career.as_ref().map(|c|ctok(*c,&readable(&world.content.careers[c.index()].name))).unwrap_or_else(||"no settled profession".into());
             let partners:BTreeSet<_>=world.standing.commitments.iter().filter(|c|c.created_by==wealthiest.id||c.recipient==wealthiest.id).filter(|c|matches!(c.proposal,a2_protocol::Proposal::Exchange{..})).map(|c|if c.created_by==wealthiest.id {c.recipient}else{c.created_by}).collect();
             let (at,held)=match fell {None=>("at the ending".to_owned(),"final profession was"),Some(number)=>(format!("when floor {number} fell"),"profession then was")};
-            work.add(format!("The largest surviving purse belonged to {}, with {} {col} {at}. This player's {held} {}, and the history includes {} purchases, sales and completed trades, alongside exchange proposals involving {} other players.",names(saved,&[wealthiest.id]),wealthiest.wallet,career,trades.len(),partners.len(),col=wtok(Word::Col,"col")),trades.iter().rev().take(2).map(|e|e.id));
+            work.add(format!("The largest surviving purse belonged to {}, with {} {col} {at}. This player's {held} {}, and the history includes {}, alongside exchange proposals involving {}.",names(saved,&[wealthiest.id]),wealthiest.wallet,career,works::plural(i64::try_from(trades.len()).expect("trades fit"),"purchase, sale or completed trade","purchases, sales and completed trades"),works::plural(i64::try_from(partners.len()).expect("partners fit"),"other player","other players"),col=wtok(Word::Col,"col")),trades.iter().rev().take(2).map(|e|e.id));
         }
     }
     if !work.paragraphs.is_empty(){chapters.push(work);}

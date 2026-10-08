@@ -782,10 +782,10 @@ impl<'a> Ctx<'a> {
             rows.push(context! {
                 id=>id.0,progress=>format!("{{{progress}}}"),name=>html(self.mention(Ref::Player(*id))),course=>html(graph),
                 ranks=>metrics.iter().map(|metric|metric.ranks[id.index()]).collect::<Vec<_>>(),
-                scores=>metrics.iter().map(|metric|metric.scores[id.index()].as_str()).collect::<Vec<_>>(),
+                scores=>metrics.iter().map(|metric|metric.scores[id.index()].clone()).collect::<Vec<_>>(),
             });
         }
-        let fields=metrics.iter().map(|metric|context! {key=>metric.key,title=>metric.title,ranked_by=>metric.ranked_by}).collect();
+        let fields=metrics.iter().map(|metric|context! {key=>metric.key.clone(),title=>metric.title.clone(),ranked_by=>metric.ranked_by.clone()}).collect();
         (rows,fields,labels)
     }
 

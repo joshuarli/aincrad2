@@ -160,10 +160,12 @@ impl Context<'_> {
         let mut rest=text;
         let mut told=Told::default();
         while let Some(open)=rest.find('{') {
-            told.push(&rest[..open]);
             let close=open+rest[open..].find('}').unwrap_or_else(||panic!("unclosed biography template token in {name}"));
             let token=&rest[open..=close];
-            told.push(values.iter().find(|(known,_)|*known==token).unwrap_or_else(||panic!("unresolved biography template token {token} in {name}")).1.clone());
+            let value=&values.iter().find(|(known,_)|*known==token).unwrap_or_else(||panic!("unresolved biography template token {token} in {name}")).1;
+            // An "a" before a filled-in noun takes the noun's sound, which the template could not know.
+            told.push(a2_base::prose::agree_trailing(&rest[..open],&value.text).as_str());
+            told.push(value.clone());
             rest=&rest[close+1..];
         }
         told.push(rest);told
