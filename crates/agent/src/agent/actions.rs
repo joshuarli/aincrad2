@@ -912,13 +912,21 @@ pub(super) fn recruit_raid(view: &Deliberation, content: &Content, acts: &mut Ve
     // the facts they tell, so local recruits need not wait for the next episode.
     let facts=raid_recruitment_facts(view,content).or_else(||acts.iter().find_map(|act|if let Act::AnnounceRaid {boss,at,..}=act {raid_call_facts(view,content,*boss,*at)}else{None}));
     let Some(facts)=facts else {return;};
-    let mut players: Vec<_> = view.here.players.iter().filter(|player| raid_recruit(view, content, player)).collect();
-    players.sort_by_key(|player| player.player);
+    let mut players: Vec<_> = view.here.players.iter().filter(|player| raid_recruit(view, content, player)).map(|player|player.player).collect();
+    players.sort();
+    // Friendship permits remote contact, but supplies no remote level or availability.
+    // The friend receives the call's facts and still weighs their own signup.
+    if let Some(group)=&view.me.group {
+        let mut friends:Vec<_>=group.members.iter().copied().filter(|player|*player!=view.me.id
+            &&view.relationships.is_friend(*player)&&!known_dead(view,*player)
+            &&!view.here.players.iter().any(|seen|seen.player==*player)).collect();
+        friends.sort();friends.dedup();players.extend(friends);
+    }
     for player in players {
         if acts.len() == MAX_ACTS_PER_TURN { break; }
-        if acts.iter().any(|act| matches!(act, Act::Tell { to, facts: assertions, .. } if *to == player.player
+        if acts.iter().any(|act| matches!(act, Act::Tell { to, facts: assertions, .. } if *to == player
             && assertions.iter().map(|assertion| &assertion.fact).eq(facts.iter()))) { continue; }
-        acts.push(Act::Tell { to: player.player, facts: facts.iter().cloned().map(|fact| Assertion { fact, value: None }).collect(), via: None });
+        acts.push(Act::Tell { to: player, facts: facts.iter().cloned().map(|fact| Assertion { fact, value: None }).collect(), via: None });
     }
 }
 
@@ -1479,6 +1487,141 @@ mod tests {
         assert_eq!(turn.acts[0],call);
         assert!(turn.acts.iter().any(|act|matches!(act,Act::Tell {to:PlayerId(1),facts,via:None} if facts.iter().any(|assertion|assertion.fact==clear&&assertion.value.is_none()))));
         assert_eq!(actor.beliefs.iter().find(|belief|belief.fact==clear).unwrap().source,BeliefSource::Observed);
+    }
+
+    fn raid_caller_with_remote_company_friend() -> (Content, Observation) {
+        let (content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
+        let friend = PlayerId(32);
+        actor.me.group = Some(GroupStatus {group:GroupId(0),name:"Company".into(),leader:Some(actor.me.id),members:vec![actor.me.id,friend],purse:0,dues:0,owed:0,loot:a2_base::GroupLoot::ByTurn,address:actor.me.location,loot_due:Vec::new(),store:Vec::new(),guild:GuildStatus {level:0,capacity:6,prestige:0,registration_shortfall:0,registration_members:5,registration_fee:600,rule:GuildRule::Founder,officers:Vec::new(),halls:Vec::new(),works:Vec::new(),standards:Vec::new(),standards_changed:None,squads:Vec::new(),combat_commands:Vec::new(),aim:None,probation_days:0,open_admission:true,shelter:false,red:false,rank:GuildRank::Leader,attack_order:None,knowledge_day:u32::MAX,standing:GuildStanding::default(),backing:None,grievances:Vec::new(),meeting:None,stances:Vec::new(),pool_count:0,missed_fees:0,next_level_fee:None,next_level_mark:None}});
+        actor.relationships.push(RelationshipStatus {fights:0,player:friend,affinity:249,trust:83,respect:0,familiarity:Permille::ONE,friend:true,memories:Vec::new(),seen:Some(Sighting {at:LocationId(1),time:SimTime::ZERO}),dead:false,occupation:None});
+        actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:actor.me.id,recipient:actor.me.id,proposal:Proposal::RaidSignup {boss:BossId(0)},state:CommitmentState::Accepted,obligations:vec![ObligationStatus {player:actor.me.id,duty:ObligationDuty::Attend,state:ObligationState::Pending}],offered_items:Vec::new(),window:Some(Window {start:SimTime(60),end:SimTime(360)}),location:Some(actor.me.location)});
+        for (kind, value) in [(3, 60), (4, 0)] {
+            actor.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(kind),a:0,b:actor.me.id.0},value,..zone_belief(0,0)});
+        }
+        (content, actor)
+    }
+
+    #[test]
+    fn a_live_raid_caller_tells_a_remote_company_friend_with_spare_act_budget() {
+        let (mut content, actor) = raid_caller_with_remote_company_friend();
+        let friend = PlayerId(32);
+        let prefix = Act::SetPolicy {policy:actor.me.policy.clone()};
+        let mut acts = vec![prefix.clone()];
+        let held = subjective(&actor, &mut content);
+        recruit_raid(&Deliberation::new(&held, &content), &content, &mut acts);
+        assert_eq!(acts[0], prefix);
+        let recipients: Vec<_> = acts.iter().filter_map(|act| if let Act::Tell {to,facts,via:None} = act {
+            assert_eq!(facts[..2].iter().map(|assertion|assertion.fact.clone()).collect::<Vec<_>>(), vec![FactRef {kind:FactKindId(3),a:0,b:actor.me.id.0},FactRef {kind:FactKindId(4),a:0,b:actor.me.id.0}]);
+            assert!(facts.iter().all(|assertion|assertion.value.is_none()));
+            Some(*to)
+        } else {None}).collect();
+        assert_eq!(recipients, vec![PlayerId(1), friend], "the local recruit keeps priority and the remote company friend receives the same live call");
+    }
+
+    #[test]
+    fn remote_company_raid_recruitment_preserves_friendship_and_local_eligibility() {
+        for refusal in 0..6 {
+            let (mut content, mut actor) = raid_caller_with_remote_company_friend();
+            match refusal {
+                0=>actor.relationships[0].friend=false,
+                1=>actor.relationships[0].dead=true,
+                2=>actor.me.group.as_mut().unwrap().members.retain(|member|*member!=PlayerId(32)),
+                3=>{let mut local=actor.here.players[0].clone();local.player=PlayerId(32);local.raid=Some(RaidId(0));actor.here.players.push(local);},
+                4=>actor.relationships[0].player=actor.me.id,
+                5=>actor.me.group=None,
+                _=>unreachable!(),
+            }
+            let held=subjective(&actor,&mut content);let mut acts=Vec::new();
+            recruit_raid(&Deliberation::new(&held,&content),&content,&mut acts);
+            assert_eq!(acts.iter().filter_map(|act|if let Act::Tell {to,..}=act {Some(*to)}else{None}).collect::<Vec<_>>(),vec![PlayerId(1)],"refusal {refusal} must not create a remote recruit");
+        }
+    }
+
+    #[test]
+    fn remote_company_raid_friends_follow_local_order_in_bands_and_guilds() {
+        for level in [0,4] {
+            let (mut content,mut actor)=raid_caller_with_remote_company_friend();
+            actor.me.group.as_mut().unwrap().guild.level=level;
+            actor.me.group.as_mut().unwrap().guild.capacity=if level==0 {6}else{40};
+            for raw in [16,4] {
+                let mut edge=actor.relationships[0].clone();edge.player=PlayerId(raw);edge.seen=None;
+                actor.relationships.push(edge);actor.me.group.as_mut().unwrap().members.push(PlayerId(raw));
+            }
+            let mut local=actor.here.players[0].clone();local.player=PlayerId(9);actor.here.players.insert(0,local);
+            let held=subjective(&actor,&mut content);let mut acts=Vec::new();
+            recruit_raid(&Deliberation::new(&held,&content),&content,&mut acts);
+            assert_eq!(acts.iter().filter_map(|act|if let Act::Tell {to,..}=act {Some(*to)}else{None}).collect::<Vec<_>>(),vec![PlayerId(1),PlayerId(9),PlayerId(4),PlayerId(16),PlayerId(32)]);
+        }
+    }
+
+    #[test]
+    fn remote_company_raid_tells_keep_the_planned_prefix_and_remaining_budget() {
+        for remaining in 0..=2 {
+            let (mut content,actor)=raid_caller_with_remote_company_friend();
+            let prefix=vec![Act::SetPolicy {policy:actor.me.policy.clone()};MAX_ACTS_PER_TURN-remaining];
+            let mut acts=prefix.clone();let held=subjective(&actor,&mut content);
+            recruit_raid(&Deliberation::new(&held,&content),&content,&mut acts);
+            assert_eq!(&acts[..prefix.len()],prefix.as_slice());assert_eq!(acts.len(),MAX_ACTS_PER_TURN);
+            assert_eq!(acts.iter().filter_map(|act|if let Act::Tell {to,..}=act {Some(*to)}else{None}).collect::<Vec<_>>(),[PlayerId(1),PlayerId(32)][..remaining]);
+        }
+    }
+
+    #[test]
+    fn remote_company_raid_recruitment_does_not_repeat_local_or_preplanned_tells() {
+        for preplanned in [false,true] {
+            let (mut content,mut actor)=raid_caller_with_remote_company_friend();
+            if !preplanned {let mut local=actor.here.players[0].clone();local.player=PlayerId(32);actor.here.players.push(local);}
+            let held=subjective(&actor,&mut content);
+            let facts=raid_recruitment_facts(&held,&content).unwrap();
+            let planned=Act::Tell {to:PlayerId(32),facts:facts.into_iter().map(|fact|Assertion {fact,value:None}).collect(),via:None};
+            let mut acts=if preplanned {vec![planned.clone()]}else{Vec::new()};
+            recruit_raid(&Deliberation::new(&held,&content),&content,&mut acts);
+            if preplanned {assert_eq!(acts[0],planned);}
+            assert_eq!(acts.iter().filter(|act|matches!(act,Act::Tell {to:PlayerId(32),..})).count(),1);
+            assert_eq!(acts.iter().filter(|act|matches!(act,Act::Tell {to:PlayerId(1),..})).count(),1);
+            assert_eq!(acts.len(),2);
+        }
+    }
+
+    #[test]
+    fn remote_company_raid_friends_receive_matching_calls_and_only_held_prior_falls() {
+        for queued in [false,true] {
+            let (mut content,mut actor)=raid_caller_with_remote_company_friend();
+            let fallen=FactKindId(u16::try_from(content.facts.len()).unwrap());
+            content.facts.push(FactKindDef {id:fallen,name:"boss-fallen".into(),args:vec![FactType::Boss],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:100,cap:16});
+            for id in 1..=5 {let mut boss=content.bosses[0].clone();boss.id=BossId(id);boss.name=format!("boss-{id}");boss.field=id!=2;content.bosses.push(boss);}
+            let clear=|id|FactRef {kind:fallen,a:id,b:0};
+            for (id,value,confidence) in [(1,1,1000),(2,1,1000),(3,1,i32::from(content.tuning.assumption_confidence)-1),(4,0,1000)] {
+                actor.beliefs.push(BeliefStatus {fact:clear(id),value,confidence:Permille::new(confidence),..zone_belief(0,0)});
+            }
+            let call=Act::AnnounceRaid {boss:BossId(0),at:actor.me.location,window:Window {start:SimTime(60),end:SimTime(360)}};
+            if queued {actor.commitments.clear();actor.beliefs.retain(|belief|!matches!(belief.fact.kind,FactKindId(3)|FactKindId(4))||belief.fact.b!=actor.me.id.0);}
+            let mut acts=if queued {vec![call.clone()]}else{Vec::new()};let held=subjective(&actor,&mut content);
+            recruit_raid(&Deliberation::new(&held,&content),&content,&mut acts);
+            if queued {assert_eq!(acts[0],call);}
+            let messages:Vec<_>=acts.iter().filter_map(|act|if let Act::Tell {to,facts,..}=act {Some((*to,facts))}else{None}).collect();
+            assert_eq!(messages.iter().map(|(to,_)|*to).collect::<Vec<_>>(),vec![PlayerId(1),PlayerId(32)]);
+            assert_eq!(messages[0].1,messages[1].1);
+            assert_eq!(messages[1].1[..2].iter().map(|assertion|assertion.fact.clone()).collect::<Vec<_>>(),vec![FactRef {kind:FactKindId(3),a:0,b:actor.me.id.0},FactRef {kind:FactKindId(4),a:0,b:actor.me.id.0}]);
+            assert_eq!(messages[1].1.iter().filter(|assertion|assertion.fact.kind==fallen).map(|assertion|assertion.fact.clone()).collect::<Vec<_>>(),vec![clear(1)]);
+            assert!(messages[1].1.iter().all(|assertion|assertion.value.is_none()));
+        }
+    }
+
+    #[test]
+    fn remote_company_raid_recruitment_requires_the_callers_actual_live_meeting() {
+        for invalid in 0..3 {
+            let (mut content,mut actor)=raid_caller_with_remote_company_friend();
+            match invalid {
+                0=>{actor.commitments[0].proposer=PlayerId(1);actor.commitments[0].recipient=PlayerId(1);},
+                1=>actor.beliefs.iter_mut().find(|belief|belief.fact.kind==FactKindId(4)&&belief.fact.b==actor.me.id.0).unwrap().value=1,
+                2=>{actor.time.day=1;actor.time.minute_of_day=0;},
+                _=>unreachable!(),
+            }
+            let prefix=Act::SetPolicy {policy:actor.me.policy.clone()};let mut acts=vec![prefix.clone()];let held=subjective(&actor,&mut content);
+            recruit_raid(&Deliberation::new(&held,&content),&content,&mut acts);
+            assert_eq!(acts,vec![prefix],"invalid meeting {invalid} must supply no local or remote recruitment facts");
+        }
     }
 
     fn recovering_raid_caller() -> (Content, Observation) {

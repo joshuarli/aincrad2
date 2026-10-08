@@ -153,6 +153,14 @@ stocks, keys, draughts, spare gear. A pool of what members know, read by consult
 it and never by belonging. A leader's raid call binds its caller to a muster;
 accepted signups bind the members who volunteer. Each feeds something that exists.
 
+Native callers tell their actual keyed meeting to eligible local recruits first,
+then to known living company friends outside local perception through the existing
+private friend channel. Both lists use ascending person IDs and share the turn's
+remaining act budget. Messages carry the matching meeting, its place and the
+caller's held route and prior-clear news. The caller uses its own membership and
+relationships; each recipient chooses an ordinary consensual signup and must
+reach the advertised muster before its deadline.
+
 After a muster, native members weigh the raid's accepted boss objective through
 preparation as well as a known route or the fight itself. An advertised rest at a
 safe, affordable inn can carry that objective when the leader is visibly tending
