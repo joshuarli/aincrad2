@@ -937,14 +937,6 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .fighter, .enemy { border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--surface); }
 .hit > summary { list-style: none; cursor: pointer; }
 .hit > summary::-webkit-details-marker { display: none; }
-.hit .line::before {
-    content: "›";
-    display: inline-block;
-    width: .9em;
-    color: var(--text-muted);
-    transition: transform var(--duration-1) var(--ease);
-}
-.hit[open] .line::before { transform: rotate(90deg); }
 /* A fighter is a card: who they are and how they stood, their vitality and nerve, what they
    tallied, what they struck with and what was done to them, then how they went in. */
 .fighter { display: grid; gap: var(--space-3); padding: var(--space-3); }
@@ -1333,13 +1325,12 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 /* What changed beside a step sits to its right; a note on a mechanic runs under both. */
 .steps > li:has(> .step-ledger) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); align-items: start; }
 .step-ledger { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem; max-width: 26rem; padding-block: 8px; font-size: .8em; }
-.tide-chip { align-self: center; display: inline-flex; align-items: baseline; gap: var(--space-2); font: var(--text-xs) / 1.5 var(--font-serif); white-space: nowrap; }
-.tide-label { color: var(--c-battle); font-weight: 700; }
-.tide-from { color: var(--text-muted); }
-.tide-arrow { color: var(--text-muted); }
+/* The small changes beside a blow use the same quiet, expandable treatment as its calculation. The tide chip shares that look, in ink only. */
+.gauge-chip, .tide-chip { display: inline-block; margin: var(--space-1) var(--space-1) 0 0; padding: var(--space-1) var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-1); background: var(--sunken); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); font-variant-numeric: tabular-nums; vertical-align: top; }
+.tide-chip { align-self: center; display: inline-flex; align-items: baseline; gap: var(--space-2); white-space: nowrap; }
+.tide-label { color: var(--text); font-weight: 700; }
+.tide-from, .tide-arrow { color: var(--text-muted); }
 .tide-to { color: var(--text); font-weight: 600; }
-/* The small changes beside a blow use the same quiet, expandable treatment as its calculation. */
-.gauge-chip { display: inline-block; margin: var(--space-1) var(--space-1) 0 0; padding: var(--space-1) var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-1); background: var(--sunken); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); font-variant-numeric: tabular-nums; vertical-align: top; }
 /* A fighter's nerve sits under their vitality in the fight summary, drawn as vitality is. */
 .nerve-hp { margin-top: var(--space-1); min-width: 6rem; }
 /* Stress is ink, not health: its bar is grey in both colour schemes, never the vitality gradient. */

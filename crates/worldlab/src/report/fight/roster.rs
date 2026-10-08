@@ -34,17 +34,18 @@ impl Ctx<'_> {
                 let carried=combatant.consumables.iter().filter(|(_,count)|*count>0).map(|(item,count)|format!("{}{}",self.mention(Term::Consumable(*item)),if *count>1 {format!(" ×{count}")} else {String::new()})).collect::<Vec<_>>().join(" · ");
                 facts=facts.add(self.mention_as(Word::Draughts,"Draughts"),carried);
             }
-            if !wounds.is_empty() {facts=facts.add(self.mention_as(Word::OldWounds,"Old wounds"),wounds.join(" · "));}
             // A status someone enters in is there because of a condition they carried to the fight.
             let carried=combatant.start_statuses.iter().map(|(status,stacks)|{
                 let condition=saved.world.links.conditions.iter().position(|mirrored|*mirrored==Some(*status)).map(|index|&saved.content.conditions[index]);
                 let grade=if condition.is_some_and(|condition|condition.graded) {format!(" {}",scales::numeral(*stacks))} else {String::new()};
-                format!("enters {}{grade}{}",self.mention(Rule::Status(*status)),condition.map_or(String::new(),|condition|format!(" from {}",self.mention(Term::Condition(condition.id)))))
+                format!("{}{grade}{}",self.mention(Rule::Status(*status)),condition.map_or(String::new(),|condition|format!(" from {}",self.mention(Term::Condition(condition.id)))))
             }).collect::<Vec<_>>();
+            if !carried.is_empty() {facts=facts.add("Entered with",carried.join(" · "));}
+            if !wounds.is_empty() {facts=facts.add(self.mention_as(Word::OldWounds,"Old wounds"),wounds.join(" · "));}
             // What a party member took from the fight: experience, col, and the loot they carried home.
             let earned=player.and_then(|player|fight.rewards.iter().find(|reward|reward.player==player)).map(|reward|context! {xp=>reward.xp,col=>reward.col,loot=>reward.loot.iter().map(|loot|html(reward_loot(self,loot))).collect::<Vec<_>>()});
             let tally=tallies.iter().find(|(actor,_)|*actor==combatant.id).map(|(_,tally)|tally.clone()).expect("every combatant is tallied");
-            let fighter=context! {..tally,..context! {carried=>carried.into_iter().map(html).collect::<Vec<_>>(),facts=>facts.rows(),earned}};
+            let fighter=context! {..tally,..context! {facts=>facts.rows(),earned}};
             match sides.iter_mut().find(|(side,_)|*side==combatant.side) {
                 Some((_,fighters))=>fighters.push(fighter),
                 None=>sides.push((combatant.side,vec![fighter])),

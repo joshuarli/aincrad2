@@ -249,7 +249,7 @@ fn a_fatal_fight_sheet_is_told_from_the_record_and_escapes_every_name() {
     assert!(sheet.contains(&format!("faced <a class=\"ref\" data-ref=\"{0}\"",monster.key())),"the creature faced is a link");
     assert!(sheet.contains("&lt;fighter &amp; friend&gt;"));assert!(!html.contains("<fighter & friend>"));
     assert!(!sheet.contains("Carried"),"what a fighter carried is not a fact of the fight: {sheet}");
-    assert!(!sheet.contains("class=\"meta carried\""),"no one here carried a condition into the fight");
+    assert!(!sheet.contains("Entered with"),"no one here carried a condition into the fight");
     // The telling is the narrator's, from the fight resolved again.
     let told=sheet.split("data-battle-sheet").nth(1).expect("the narrated fragment is embedded");
     assert!(told.contains("&lt;fighter &amp; friend&gt;"),"the narrator is given the world's names, escaped");
@@ -1480,9 +1480,10 @@ fn a_condition_is_explained_from_its_definition_and_shown_on_whoever_enters_a_fi
     let (status_key,condition_key)=(Ref::Term(Term::Rule(Rule::Status(status))).key(),Ref::Term(Term::Condition(condition.id)).key());
     let roster=sheet_in(&library,"e0").split("<ul class=\"roster\">").nth(1).unwrap().split("</ul>").next().unwrap();
     let entries:Vec<&str>=roster.split("<li class=\"fighter\"").skip(1).collect();
-    assert!(!entries[0].contains("carried"),"the one who carried nothing enters as they are: {}",entries[0]);
+    assert!(!entries[0].contains("Entered with"),"the one who carried nothing enters as they are: {}",entries[0]);
     let grade=if condition.graded {format!(" {}",scales::numeral(2))} else {String::new()};
-    assert!(entries[1].contains(&format!("<span class=\"meta carried\">enters <a data-term=\"{status_key}\""))&&unlinked(entries[1]).contains(&format!("{grade} from {}</span>",condition.title))&&entries[1].contains(&format!("data-term=\"{condition_key}\"")),"{}",entries[1]);
+    assert!(entries[1].contains(&format!("<dt>Entered with</dt><dd><a data-term=\"{status_key}\""))&&unlinked(entries[1]).contains(&format!("{grade} from {}</dd>",condition.title))&&entries[1].contains(&format!("data-term=\"{condition_key}\"")),"{}",entries[1]);
+    assert!(!entries[1].contains("meta carried"),"what was carried is a fact row, not a status line under the name: {}",entries[1]);
     // Each fighter's entry says the way of fighting they went in with.
     for (entry,combatant) in entries.iter().zip(&saved.world.fights[0].setup.combatants) {
         let style=saved.battle.doctrines[combatant.doctrine.index()].name.replace('-'," ");
@@ -2213,6 +2214,24 @@ fn a_thing_and_a_creature_with_a_recipe_carry_their_picture_and_the_page_draws_i
     assert!(defs.contains("[data-i=\"box 1 0 0\"]{--a:#86623e;--a-shade:#745638;--a-light:#a38767;}"),"{defs}");
     assert!(defs.contains("--ic-plate:#efe6d2"));
     assert_eq!(super::icons::defs(ctx.assets,&saved.codex.lore.icons,&Default::default()),"","a pack with no pictures adds nothing to the page");
+}
+#[test]
+fn a_battle_piece_that_is_a_world_item_names_the_items_picture_wherever_it_is_linked() {
+    use a2_content::codex::{MaterialDef,Recipe,ShapeDef};
+    use a2_analysis::told::Rule;
+    let mut saved=fixture();
+    // The fight's "in hand" and "worn" links name the battle piece, which is the world item mirrored by it.
+    let (kind,equipment)=saved.world.links.equipment.iter().enumerate().find_map(|(index,mirrored)|mirrored.map(|equipment|(a2_base::ids::ItemKindId(index as u16),equipment))).expect("the fight rules mirror a world item");
+    let icons=&mut saved.codex.lore.icons;
+    icons.ink=[58,46,38];icons.plate=[239,230,210];
+    icons.materials=vec![MaterialDef {name:"oak".into(),base:[134,98,62],shade:[116,86,56],light:[163,135,103]}];
+    icons.shapes=vec![ShapeDef {name:"box".into(),view:240,slots:1,markup:"<path class=\"a\" d=\"M30 30L60 30L60 60Z\"/>".into()}];
+    icons.items.push((kind,Recipe {shape:0,slots:[Some(0),None,None]}));
+    let ctx=context(&saved);ctx.mention(Term::Rule(Rule::Equipment(equipment)));
+    let library=ctx.library();
+    let key=Ref::Term(Term::Rule(Rule::Equipment(equipment))).key();
+    let head=library.split(&format!("data-sheet=\"{key}\"")).nth(1).expect("the term's entry is in the library").split('>').next().unwrap();
+    assert!(head.contains("data-icon=\"box 1 0 0\""),"a term for a world item names its picture: {head}");
 }
 
 #[test]

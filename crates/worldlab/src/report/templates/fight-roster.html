@@ -14,8 +14,6 @@
                             <span class="state" data-state="{{ fighter.state }}">{{ fighter.state_name }}</span>
                             {% if fighter.last_blow %}<span class="tag">{{ words.last_blow }}</span>{% endif %}
                             {% if fighter.arrived is not none %}<span class="meta">arrived at tick {{ fighter.arrived }}</span>{% endif %}
-                            {# A status someone enters in is there because of a condition they carried to the fight. #}
-                            {% if fighter.carried %}<span class="meta carried">{{ fighter.carried|join(" · ") }}</span>{% endif %}
                         </div>
                         <div class="fighter-vitality">
                             {{ hp_bar(fighter.before, fighter.after, fighter.end ~ " of " ~ fighter.max ~ " vitality left") }}
@@ -27,7 +25,6 @@
                             <div><dt>Healed</dt><dd><span class="healing-value" data-healing="{{ fighter.healed }}" data-emphasis="{{ fighter.healed_emphasis }}">+{{ fighter.healed }}</span></dd></div>
                             <div><dt>{{ words.kills }}</dt><dd>{{ fighter.kills }}</dd></div>
                         </dl>
-                        {% if fighter.earned %}<div class="fighter-earned" data-xp="{{ fighter.earned.xp }}" data-col="{{ fighter.earned.col }}"><span class="earned-figures"><span class="xp-gain">{{ fighter.earned.xp }} XP</span><span class="col-gain">+{{ fighter.earned.col }} col</span></span>{% if fighter.earned.loot %}<span class="loot-box">{% for line in fighter.earned.loot %}<span class="loot-obtained">{{ line }}</span>{% endfor %}</span>{% endif %}</div>{% endif %}
                         {% if fighter.used or fighter.wounds or fighter.statuses %}
                             <dl class="fighter-doings">
                                 {% if fighter.used %}<div><dt>{{ words.struck }}</dt><dd>{% for line in fighter.used %}{% if not loop.first %}<br>{% endif %}{{ line }}{% endfor %}</dd></div>{% endif %}
@@ -36,6 +33,8 @@
                             </dl>
                         {% endif %}
                         {{ facts(fighter.facts, "compact") }}
+                        {# Only a party member earns anything from the fight, so this row comes last and the rows above line up across every card. #}
+                        {% if fighter.earned %}<div class="fighter-earned" data-xp="{{ fighter.earned.xp }}" data-col="{{ fighter.earned.col }}"><span class="earned-figures"><span class="xp-gain">{{ fighter.earned.xp }} XP</span><span class="col-gain">+{{ fighter.earned.col }} col</span></span>{% if fighter.earned.loot %}<span class="loot-box">{% for line in fighter.earned.loot %}<span class="loot-obtained">{{ line }}</span>{% endfor %}</span>{% endif %}</div>{% endif %}
                     </li>
                 {% endfor %}
             </ul>
