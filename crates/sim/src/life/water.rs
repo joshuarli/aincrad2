@@ -347,7 +347,8 @@ mod tests {
     fn fish(world:&mut World,id:PlayerId,water:WaterId,hours:u8)->Result<(),Failure> {
         let report=world.apply(id,Turn {acts:Vec::new(),action:Action::Fish {water,hours}});
         if let Some(failure)=report.action_failure {return Err(failure);}
-        world.time=world.players[id.index()].activity.as_ref().expect("a bout was begun").ends;
+        // Moving the clock by hand skips the daily roll that samples fame, so the fixture catches up.
+        world.time=world.players[id.index()].activity.as_ref().expect("a bout was begun").ends;world.sync_fame_fixture();
         world.complete_episode(id);world.queue.clear();world.decision_queue.clear();
         Ok(())
     }
@@ -627,7 +628,7 @@ mod tests {
         let angling=&world.players[ME.index()].larder.angling;
         assert_eq!((angling.sold,angling.earned,angling.traded),(4,104,0),"what a vendor took is counted apart from what went to people");
         assert!(world.chronicle.is_empty(),"and a catch sold is an everyday thing nobody tells of");
-        world.queue.clear();world.players[ME.index()].activity=None;world.validate_invariants().unwrap();
+        world.queue.clear();world.players[ME.index()].activity=None;world.sync_fame_fixture();world.validate_invariants().unwrap();
     }
 
     #[test]
@@ -647,7 +648,7 @@ mod tests {
         assert_eq!((world.players[ME.index()].wallet,world.players[OTHER.index()].wallet),(360,240));
         let angling=&world.players[ME.index()].larder.angling;
         assert_eq!((angling.traded,angling.to_cooks),(2,2),"the fish are counted, to a cook, and the bait is not fish");
-        world.validate_invariants().unwrap();
+        world.sync_fame_fixture();world.validate_invariants().unwrap();
     }
 
     #[test]
@@ -682,29 +683,45 @@ mod tests {
     }
 
     #[test]
+    fn a_trophy_of_a_plain_kind_is_told_but_not_followed() {
+        let mut content=pack();
+        content.waters[BANK.index()].catches=vec![CatchDef {fish:kind("minnow"),weight:1000,min_proficiency:0,hours:None,weather:None,bait:None}];
+        assert!(!content.items[kind("minnow").index()].rarity.is_followed());
+        let mut world=world_of(&content);
+        skilled(&mut world,ME,1000);
+        for _ in 0..40 {if events(&world,"trophy-catch")>0 {break;} fish(&mut world,ME,BANK,6).unwrap();}
+        assert!(events(&world,"trophy-catch")>0,"a master's trophy is still told");
+        assert!(world.lots.is_empty()&&world.players[ME.index()].larder.lots.is_empty(),"but a plain kind's catch is only counted");
+    }
+
+    #[test]
     fn a_catch_that_is_told_is_followed_until_a_shop_has_it() {
         let mut content=pack();
+        // Only a rare kind is followed.
+        content.items[kind("minnow").index()].rarity=a2_content::ItemRarity::Rare;
         content.waters[BANK.index()].catches=vec![CatchDef {fish:kind("minnow"),weight:1000,min_proficiency:0,hours:None,weather:None,bait:None}];
         content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"lot-sold".into(),significance:10,magnitude_curve:None,template:crate::tests::shipped_template("lot-sold"),schema:crate::tests::shipped_schema("lot-sold"),consequences:crate::tests::shipped_consequences("lot-sold")});
         let mut world=world_of(&content);
         skilled(&mut world,ME,1000);
         // A trophy is luck on top of skill, so the line goes in until one comes.
         for _ in 0..40 {if events(&world,"trophy-catch")>0 {break;} fish(&mut world,ME,BANK,6).unwrap();}
-        // Of a master's trophies only the first is told, and that one is followed.
+        // Of a master's trophies only the first is told, and that one is followed, as is the rare catch that may have come before it.
         let caught=u16::try_from(held(&world,ME,"minnow")).unwrap();
         let trophy=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name=="trophy-catch").unwrap().id;
         assert!(caught>1);
-        assert_eq!(world.lots,[crate::life::Lot {kind:kind("minnow"),grade:5,count:1,origin:trophy,of:None}]);
-        assert_eq!(world.players[ME.index()].larder.lots,[crate::life::LotHeld {lot:LotId(0),qty:1}]);
+        let followed=world.lots.len();
+        assert!((1..=2).contains(&followed));
+        assert_eq!(world.lots.last(),Some(&crate::life::Lot {kind:kind("minnow"),grade:5,count:1,origin:trophy,of:None}));
+        assert_eq!(world.players[ME.index()].larder.lots,(0..followed).map(|lot|crate::life::LotHeld {lot:LotId(u32::try_from(lot).unwrap()),qty:1}).collect::<Vec<_>>());
         world.validate_invariants().unwrap();
-        // It is the last of them to go, and its going to a shop is told.
+        // The trophy is the last of them to go, and each one's going to a shop is told.
         world.players[ME.index()].body.location=TOWN;
         let sell=|world:&mut World,qty|{world.players[ME.index()].activity=None;world.apply(ME,Turn {acts:vec![Act::Sell {vendor:VendorId(0),item:kind("minnow"),qty}],action:Action::Wait {minutes:1}}).act_failures};
         assert!(sell(&mut world,caught-1).is_empty());
-        assert_eq!((events(&world,"lot-sold"),world.players[ME.index()].larder.lots.len()),(0,1));
+        assert_eq!((events(&world,"lot-sold"),world.players[ME.index()].larder.lots.len()),(followed-1,1));
         assert!(sell(&mut world,1).is_empty());
         let sold=world.chronicle.last().unwrap();
-        assert_eq!((events(&world,"lot-sold"),sold.actors.clone(),crate::life::lots::lot_of_value(sold.value)),(1,vec![ME],(LotId(0),1)));
+        assert_eq!((events(&world,"lot-sold"),sold.actors.clone(),crate::life::lots::lot_of_value(sold.value)),(followed,vec![ME],(LotId(u32::try_from(followed-1).unwrap()),1)));
         assert!(world.players[ME.index()].larder.lots.is_empty());
         world.validate_invariants().unwrap();
     }

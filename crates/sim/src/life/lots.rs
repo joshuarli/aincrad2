@@ -7,7 +7,7 @@
 use crate::receipt::Receipt;
 use a2_base::ids::*;
 use a2_content::runtime::ChronicleName;
-use a2_content::{IngredientNeed, ItemRarity, RecipeDef};
+use a2_content::{IngredientNeed, RecipeDef};
 use a2_protocol::Graded;
 use serde::{Deserialize, Serialize};
 use crate::state::ChronicleEvent;
@@ -80,11 +80,8 @@ pub fn lot_words(world:&World,event:&ChronicleEvent,text:&mut String) {
 }
 
 impl World {
-    /// Whether a count of something made is followed: what is better than any house
-    /// serves, and what is of a kind that is rare or better at any grade.
-    pub(crate) fn fare_of_note(&self,kind:ItemKindId,grade:u8)->bool {
-        self.content.items[kind.index()].rarity>=ItemRarity::Rare||self.content.fare.as_ref().is_some_and(|fare|grade>fare.house_grade)
-    }
+    /// Whether a count of a kind is followed: only a kind that is rare or better, at any grade.
+    pub(crate) fn kind_is_followed(&self,kind:ItemKindId)->bool {self.content.items[kind.index()].rarity.is_followed()}
     /// Tells of a making the world goes on following, where the pack tells of makings:
     /// `item` for a thing that is one of a kind, nothing for a count. `customer` is whoever
     /// it was made for, when that was not its maker.
@@ -98,7 +95,7 @@ impl World {
     /// following, its making is told and the count is followed from here on.
     #[allow(clippy::too_many_arguments)]
     pub(crate) fn made_count(&mut self,maker:PlayerId,customer:Option<PlayerId>,location:LocationId,commission:Option<CommitmentId>,recipe:RecipeId,made:Graded,figures:Figures) {
-        if !self.fare_of_note(made.kind,made.grade) {return;}
+        if !self.kind_is_followed(made.kind) {return;}
         if let Some(origin)=self.note_made(maker,customer,location,None,commission,recipe,figures) {self.follow_lot(maker,made.kind,made.grade,made.qty,origin,figures.of);}
     }
     /// The lot a making's main ingredient will be taken from, when it is of one: the
@@ -112,7 +109,7 @@ impl World {
     /// Begins following `count` of a kind and grade that `holder` has just put in their
     /// pantry, as what `origin` tells of. Past the bounds on lots it is left unfollowed.
     pub(crate) fn follow_lot(&mut self,holder:PlayerId,kind:ItemKindId,grade:u8,count:u16,origin:EventId,of:Option<LotId>) {
-        if count==0||count>MAX_LOT_COUNT||self.lots.len()>=1<<LOT_BITS {return;}
+        if !self.kind_is_followed(kind)||count==0||count>MAX_LOT_COUNT||self.lots.len()>=1<<LOT_BITS {return;}
         let lot=LotId(u32::try_from(self.lots.len()).expect("checked to fit"));
         self.lots.push(Lot {kind,grade,count,origin,of});
         self.hold_lot(holder,LotHeld {lot,qty:count});
@@ -212,6 +209,8 @@ mod tests {
     fn world()->World {
         let mut content=crate::tests::fixture();
         for name in KINDS {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
+        // Only a rare kind is followed, so the dish these lots are of is one.
+        content.items[STEW.index()].rarity=a2_content::ItemRarity::Rare;
         content.resolve_runtime().unwrap();
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
         world.queue.clear();world.chronicle.clear();
@@ -295,6 +294,8 @@ mod tests {
         use a2_content::{Made,SkillDef,Station};
         let mut content=crate::tests::fixture();
         let table=crate::life::larder::fixture::lay(&mut content);
+        // Only a rare kind is followed, so the house's chowder is one.
+        content.items[table.chowder.index()].rarity=a2_content::ItemRarity::Rare;
         crate::tests::workshop(&mut content,TOWN);
         for name in KINDS.into_iter().chain(["item-transferred","commitment-proposed","commitment-kept","fair-trade"]) {
             if !content.chronicle_kinds.iter().any(|kind|kind.name==name) {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}

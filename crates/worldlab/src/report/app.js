@@ -550,7 +550,7 @@ document.addEventListener('keydown', event => {
     }
     // Escape closes the topmost thing: a tooltip if one is up, else the topmost dialog.
     if (event.key === 'Escape' || (unmodified && !typing && event.key.toLowerCase() === 'x')) {
-        if (shown || hoverTimer) {
+        if (shown.length > 0 || hoverTimer) {
             event.preventDefault();
             closeTip();
         } else if (stack.length > 0) {
@@ -562,10 +562,11 @@ document.addEventListener('keydown', event => {
 window.addEventListener('hashchange', openFromAddress);
 
 // Tooltips follow hover and keyboard focus, in the story and inside any dialog alike. Hover has
-// to settle briefly before one opens, and only one can be open. Touch has no hover: a tap opens
-// the sheet.
+// to settle briefly before one opens. A mention inside a tooltip opens a tooltip of its own on top
+// of it, so the open ones form a chain, outermost first, and leaving any of them closes it and
+// those opened from it. Touch has no hover: a tap opens the sheet.
 const HOVER_DELAY = 120;
-let shown = null;
+const shown = [];
 let pendingTarget = null;
 let hoverTimer = 0;
 
@@ -582,23 +583,36 @@ function cancelPendingTip() {
     pendingTarget = null;
 }
 
-function closeTip() {
+// Closes every open tooltip from the one at `keep` outward, which leaves the first `keep` open.
+function closeTip(keep = 0) {
     cancelPendingTip();
-    if (!shown) return;
-    shown.target.removeAttribute('aria-describedby');
-    shown.el.remove();
-    shown = null;
+    while (shown.length > keep) {
+        const { el, target } = shown.pop();
+        target.removeAttribute('aria-describedby');
+        el.remove();
+    }
+}
+
+// How many open tooltips a tooltip opened for this target stands on: those up to and including
+// the one the target is inside, none for a target in the page or a dialog.
+function tipDepth(target) {
+    const holder = target.closest('.tip');
+    return holder ? shown.findIndex(tip => tip.el === holder) + 1 : 0;
 }
 
 function openTip(target, pointer) {
     const revealed = target.matches(REVEAL);
     const entry = revealed ? null : library.get(keyOf(target));
     if (!revealed && !entry) return;
-    if (shown?.target === target) return;
-    closeTip();
+    const depth = tipDepth(target);
+    if (shown[depth]?.target === target) {
+        closeTip(depth + 1);
+        return;
+    }
+    closeTip(depth);
     const el = document.createElement('div');
     el.className = 'tip';
-    el.id = 'tip';
+    el.id = `tip-${depth}`;
     el.setAttribute('role', 'tooltip');
     if (revealed) {
         el.dataset.kind = 'reveal';
@@ -632,7 +646,7 @@ function openTip(target, pointer) {
     }
     tips.append(el);
     target.setAttribute('aria-describedby', el.id);
-    shown = { el, target };
+    shown.push({ el, target });
     // A mention that wraps onto two lines is anchored on the line under the pointer.
     const rects = Array.from(target.getClientRects());
     const anchor = rects.find(r => pointer && r.left <= pointer.clientX && pointer.clientX <= r.right && r.top <= pointer.clientY && pointer.clientY <= r.bottom) ?? rects[0];
@@ -661,36 +675,35 @@ function scheduleTip(target, event) {
 
 document.addEventListener('pointerover', event => {
     if (event.pointerType === 'touch') return;
-    const holder = event.target.closest?.('.tip');
-    if (holder && shown?.el === holder) {
-        cancelPendingTip();
-        return;
-    }
+    // Whatever the pointer is in stays open, and so does the chain of tooltips that led to it.
+    const depth = tipDepth(event.target);
     const mention = event.target.closest?.(TIPPED);
-    if (mention) {
-        if (shown?.target === mention) {
-            cancelPendingTip();
-        } else {
-            closeTip();
-            scheduleTip(mention, event);
-        }
-    } else {
+    if (mention && shown[depth]?.target === mention) {
         cancelPendingTip();
-        closeTip();
+        closeTip(depth + 1);
+    } else {
+        closeTip(depth);
+        if (mention) scheduleTip(mention, event);
     }
 });
 document.addEventListener('pointerout', event => {
     const holder = event.target.closest?.('.tip');
-    if (!holder || shown?.el !== holder || (event.relatedTarget instanceof Node && holder.contains(event.relatedTarget))) return;
-    if (event.relatedTarget?.closest?.(TIPPED) === shown.target) return;
-    closeTip();
+    const at = shown.findIndex(tip => tip.el === holder);
+    if (at < 0) return;
+    const into = event.relatedTarget;
+    if (into instanceof Node) {
+        // Into the tooltip itself, back to the mention it came from, or on to a tooltip it opened.
+        if (holder.contains(into) || into.closest?.(TIPPED) === shown[at].target) return;
+        if (shown.slice(at + 1).some(tip => tip.el.contains(into))) return;
+    }
+    closeTip(at);
 });
 document.documentElement.addEventListener('pointerleave', () => {
     closeTip();
 });
 document.addEventListener('focusin', event => {
     const target = event.target.closest?.(TIPPED);
-    closeTip();
+    closeTip(target ? tipDepth(target) : 0);
     if (target && !handingBack) openTip(target, null);
 });
 document.addEventListener('focusout', () => closeTip());

@@ -352,6 +352,7 @@ creature "Forest Elf Scout" {
 icon "Forest Elf Scout" shape="elf-cloaked" a="horn" b="fern"
 creature "Forest Elf Lancer" {
     says "One of the inner guard, long-limbed and grave, with a spear eight feet long. It calls its challenge in words that can almost be understood, and it keeps its oath to fight fairly whether it is answered or not. It plants like a post and drives the spear with its whole body, and it crosses the haft low to take a charge on braced wood. It will yield before it will die, and a lancer who has yielded walks away and is let. Under the left elbow its sleeve carries one long rivet. The thrust needs that arm and a planted foot, and fails without either."
+    sign "A spear-point scratch at head height on a trunk beside the path, and a challenge cut into the bark in a hand that is almost readable."
     eats "Mistwood Deer" "Beech Nut" "Forest Chestnut"
 }
 icon "Forest Elf Lancer" shape="elf-lancer" a="horn" b="fern" c="steel"
@@ -370,4 +371,5 @@ icon "Dark Elf Sentinel" shape="elf-sentinel" a="wolf-grey" b="lapis" c="steel"
 
 
 // Things the codex does not describe yet; these are drawn from the world pack recipe.
+item "Rootfather Splitter" "A greataxe hafted in a second cut of the treant lord's black heartwood, its head wedged with the barbel's forked jaw in place of iron cheeks. The grain runs with the bend of the jaw, and the smith will not have it straightened."
 icon "Rootfather Splitter" shape="greataxe" a="bone" b="oak" c="steel"

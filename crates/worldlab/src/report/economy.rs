@@ -5,7 +5,10 @@
 //! start, so every point is the world's own figure and none is reckoned between.
 //! Nothing here needs the page's script: every figure is in the text or a mark's title.
 use minijinja::{context,Value};
-use a2_analysis::economy::{self,Economy};
+use a2_analysis::economy::{self,Counted,Economy};
+use a2_analysis::things::LotCame;
+use a2_base::ids::ItemKindId;
+use a2_content::{ItemKind,ItemRarity};
 use a2_analysis::scales::percent;
 use a2_base::fixed::mul_div;
 use a2_base::time::MINUTES_PER_DAY;
@@ -14,11 +17,19 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::time::Duration;
 use super::codex::Word;
-use super::sheets::{Ctx,Ref};
+use super::sheets::{Blocks,Ctx,Entry,Facts,Ref};
 use super::{assets::html,grouped};
 
 
 pub(super) const TITLE:&str="Economy";
+
+/// How many followed things of one rarity a list names before it counts the rest.
+const RARE_LISTED:usize=30;
+
+/// What a count by rarity is headed.
+pub(super) fn counted_title(counted:Counted)->&'static str {
+    match counted {Counted::Crafted=>"Crafted",Counted::Caught=>"Fish caught",Counted::Eaten=>"Food and drink eaten"}
+}
 
 /// The economy as it stood at one minute of the run.
 pub(super) struct Moment {pub(super) minute:u32,pub(super) economy:Economy}
@@ -107,6 +118,48 @@ fn by_day(moments:&[Arc<Moment>],what:&str,count:impl Fn(&Economy)->u64)->String
 }
 
 impl Ctx<'_> {
+    /// The things of one rarity that a count by rarity reached and the world followed, heaviest
+    /// story first: made things, the makings of food and drink, and catches, each with a link.
+    /// Only a rarity that is followed has any; plainer kinds are counted and nothing more.
+    pub(super) fn rare_sheet(&self,counted:Counted,rarity:ItemRarity)->Entry {
+        let (world,content)=(&self.saved.world,&self.saved.content);
+        let noted=self.noted();
+        let within=|time:a2_base::SimTime|self.since.is_none_or(|since|time>since);
+        let of_rarity=|kind:ItemKindId|content.items[kind.index()].rarity==rarity;
+        let mut found:Vec<(i64,String,String)>=Vec::new();
+        if counted==Counted::Crafted {
+            for story in &noted.items {
+                let piece=&world.items[story.item.index()];
+                let Some(making)=story.making() else {continue;};
+                if !of_rarity(piece.kind)||!within(piece.created) {continue;}
+                found.push((story.weight,self.mention(Ref::Gear(story.item)),format!("made by {} on day {}",self.mention(Ref::Player(making.maker)),piece.created.day())));
+            }
+        }
+        for story in &noted.lots {
+            let lot=&world.lots[story.lot.index()];
+            let origin=&world.chronicle[lot.origin.index()];
+            if !of_rarity(lot.kind)||!within(origin.time) {continue;}
+            let counts=match (counted,&story.came) {
+                (Counted::Crafted,LotCame::Made(_))|(Counted::Caught,LotCame::Caught {..})=>true,
+                // A serving counts as eaten once someone has had some of it.
+                (Counted::Eaten,_)=>matches!(content.items[lot.kind.index()].kind,ItemKind::Food|ItemKind::Drink)&&!story.had.is_empty(),
+                _=>false,
+            };
+            if !counts {continue;}
+            let how=if matches!(story.came,LotCame::Made(_)) {"made"} else {"caught"};
+            found.push((story.weight,self.mention(Ref::Lot(story.lot)),format!("{} {how} by {} on day {}",lot.count,self.mention(Ref::Player(story.maker())),origin.time.day())));
+        }
+        found.sort_by_key(|(weight,..)|std::cmp::Reverse(*weight));
+        let total=self.economy().tallies.iter().find(|tally|tally.by_rarity==Some(counted)).and_then(|tally|tally.lines.iter().find(|line|line.label==rarity.name())).map_or(0,|line|line.amount);
+        let (noun,did)=match counted {Counted::Crafted=>("pieces of work","made"),Counted::Caught=>("fish","landed"),Counted::Eaten=>("meals, cups and drinks","taken")};
+        let lede=format!("{} {noun} of {} kind {} {did}. {}",grouped(total),rarity.name(),if total==1 {"was"} else {"were"},if found.is_empty() {"None of them was followed by name.".to_owned()} else {format!("{} followed by name:",found.len())});
+        let left=found.len().saturating_sub(RARE_LISTED);
+        let mut facts=Facts::default();
+        for (_,thing,told) in found.into_iter().take(RARE_LISTED) {facts=facts.add(thing,told);}
+        if left>0 {facts=facts.add("And",format!("{left} more, not listed"));}
+        let body=Blocks::default().lede(lede.clone()).facts(facts,"wide").html(self.assets);
+        Entry {kind:"record",eyebrow:"Economy".into(),title:format!("{}: {}",counted_title(counted),rarity.name()),tip:lede,body,attrs:self.data("rarity",super::rarity_name(rarity))}
+    }
     pub(super) fn economy_to_date(&self)->&Economy {self.economy_to_date.get_or_init(||economy::economy(&self.saved.world,&self.saved.content))}
     /// The economy of the stretch told: all of it to the moment, or what changed since the floor before fell.
     pub(super) fn economy(&self)->&Economy {
@@ -212,9 +265,11 @@ impl Ctx<'_> {
             context! {
                 title=>tally.title.as_str(),counts=>tally.counts.as_str(),
                 // A tally counted by rarity has rows that wear each rarity's own colour.
-                by_rarity=>tally.rarity,
+                by_rarity=>tally.by_rarity.is_some(),
                 // A line is found by its label: a day before a sort first happened has no line for it.
                 lines=>tally.lines.iter().map(|held|context! {label=>held.label,amount=>grouped(held.amount),share=>held.amount*100/most,
+                    // A rarity worth following opens the things of it that were: the plainer rows are only counts.
+                    link=>tally.by_rarity.and_then(|counted|ItemRarity::ALL.iter().copied().find(|rarity|rarity.name()==held.label).filter(|rarity|rarity.is_followed()).map(|rarity|html(self.mention_as(Ref::Rare(counted,rarity),&held.label)))),
                     by_day=>by_day(moments,&held.label,|economy|economy.tallies.iter().find(|known|known.title==tally.title).and_then(|known|known.lines.iter().find(|known|known.label==held.label)).map_or(0,|known|known.amount))}).collect::<Vec<_>>(),
             }
         }).collect();

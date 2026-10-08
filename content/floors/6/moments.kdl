@@ -1,0 +1,347 @@
+pack "world"
+
+moment "The dry rain" {
+    title "The dry rain"
+    describe "At the spoil tip, a thin bright veil falls from the rim of the floor above and never reaches the ground. The quarry hands eat their first bread watching it."
+    location "Sun Quarry"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 8
+    days 0 65535
+    notice 450
+    weather "clear"
+    keepsake "Grey frond sliver"
+}
+
+item "Grey frond sliver" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Blue in the drill holes" {
+    title "Blue in the drill holes"
+    describe "Along an abandoned face a blue flower no bigger than a fingernail has come up in every drill hole. The row of blue runs as straight as the chalk line it follows."
+    location "Sun Quarry"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 15
+    days 7 65535
+    notice 450
+    temperament "curiosity" at=350
+    keepsake "Pressed drill-hole flower"
+}
+
+item "Pressed drill-hole flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The pool you lie down to" {
+    title "The pool you lie down to"
+    describe "A draught through a low crack gives away the underpool. To fish it a person lies flat with their line hand in the dark, and hears the water before it is seen."
+    location "Gale Cleft"
+    occasion "fish"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 10 15
+    days 35 65535
+    notice 450
+}
+
+moment "The face ticks" {
+    title "The face ticks"
+    describe "The warming stone faces crack minutely, one tick after another. A chip skitters down a bench without anyone having touched it."
+    location "Sun Quarry"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 12
+    days 14 65535
+    notice 350
+    weather "clear"
+    temperament "curiosity" at=350
+}
+
+moment "The moving sun line" {
+    title "The moving sun line"
+    describe "A bright edge walks down the ravine wall, course by course. The stone below it is still cold enough to chill a hand."
+    location "Split Ravine"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 10 15
+    days 0 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The flooded steps" {
+    title "The flooded steps"
+    describe "The abandoned cut has filled with rain to its fourth step. In clear weather the lower stairs show beneath the surface, and the trout lie along them."
+    location "Sun Quarry"
+    occasion "fish"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 11
+    days 21 65535
+    notice 350
+    weather "clear"
+}
+
+moment "A hat over a lizard" {
+    title "A hat over a lizard"
+    describe "A lizard lies on the cart road too cold to move at dawn, and a child's hat has been laid over it. Nobody has taken the hat away."
+    location "Cliff Road"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 7
+    days 0 65535
+    notice 350
+}
+
+moment "Chalk numbers, uncollected" {
+    title "Chalk numbers, uncollected"
+    describe "A block cut and numbered in chalk was never collected, and the numbers have gone a little faint in the sun. The grass has grown up round its corners."
+    location "Sun Quarry"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 17
+    days 42 65535
+    notice 350
+    keepsake "Chalk-numbered chip"
+}
+
+item "Chalk-numbered chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A measure shouted across the cut" {
+    title "A measure shouted across the cut"
+    describe "Two crews shout a measurement across the amphitheatre to each other. A third corrects it from a bench above, and all three are partly right."
+    location "Gosukai"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 16
+    days 7 65535
+    notice 350
+}
+
+moment "The melon comes up" {
+    title "The melon comes up"
+    describe "The Cool Wall brings the melon cup up from the shaded cellar only when it is ordered. It arrives with the cellar's cold still in it, and a spoon laid across."
+    location "Gosukai"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 22
+    days 14 65535
+    notice 350
+}
+
+moment "Featherwood by the armful" {
+    title "Featherwood by the armful"
+    describe "A woman sells grey featherwood by the armful at the head of the cart road and has never once wondered what it is. Children buy the long ones to be swords with."
+    location "Stachion"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 14
+    days 0 65535
+    notice 350
+    keepsake "Featherwood wand"
+}
+
+item "Featherwood wand" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The ninth figure" {
+    title "The ninth figure"
+    describe "In the first court eight carved figures stand finished to the fingernails and a ninth is roughed out to the shoulders and left in the block. Somebody has put a child's hat on it."
+    location "Stachion"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 17
+    days 28 65535
+    notice 350
+}
+
+moment "A melon behind a block" {
+    title "A melon behind a block"
+    describe "A fallen block shields a patch of melon vines from the quarry carts. The rind is hard as a helmet and the inside is the coolest thing on the floor."
+    location "Sun Quarry"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 10 16
+    days 28 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Apricots on the road" {
+    title "Apricots on the road"
+    describe "The cliff apricots ripen all together and fall onto the cart road, so everyone picks in a hurry. A split stone in a crack of the wall has already put out a root."
+    location "Cliff Road"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 14
+    days 14 65535
+    notice 350
+    weather "clear"
+    keepsake "Split apricot stone"
+}
+
+item "Split apricot stone" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Split chickpeas" {
+    title "Split chickpeas"
+    describe "At the Split Stone the chickpeas come in a bowl thick enough to eat with one working hand. The other hand holds a measured cup of ale with cumin in it."
+    location "Stachion"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 22
+    days 21 65535
+    notice 350
+}
+
+moment "Thyme stripped into a cloth" {
+    title "Thyme stripped into a cloth"
+    describe "Thyme grows in the warm cracks of the ribs, its leaves so small that cooks strip the stems straight into a folded cloth. The cloth smells of it for a week."
+    location "Red Canyon"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 15
+    days 49 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The cross-wind" {
+    title "The cross-wind"
+    describe "A gust crosses the shelf without warning, and only the lower shelf has a rope. The people on the upper one lean without speaking until it passes."
+    location "Split Ravine"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 17
+    days 35 65535
+    notice 350
+}
+
+moment "The vault's clean lines" {
+    title "The vault's clean lines"
+    describe "Dust in the Mason Vault lies in clean lines under the ceiling slots, and in one place the lines are broken. Someone has to go first past that."
+    location "Mason Vault"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 28 65535
+    notice 450
+}
+
+moment "The gust before the seam" {
+    title "The gust before the seam"
+    describe "The gust in the cleft is heard before the dark seam is found. The party goes toward the sound and the grit runs uphill past their boots."
+    location "Gale Cleft"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 49 65535
+    notice 350
+}
+
+moment "One cart wide" {
+    title "One cart wide"
+    describe "The cart road is wide enough for a cart or two people. Where the outer track has crumbled, whoever is on the outside keeps a hand on the wall."
+    location "Cliff Road"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 0 65535
+    notice 350
+}
+
+moment "A rule against a rule" {
+    title "A rule against a rule"
+    describe "In a north-lit loft a gauge maker holds a new rule against an old one, both up to the light. She does not say which of them was wrong."
+    location "Stachion"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 450
+    keepsake "Offcut with one true corner"
+}
+
+item "Offcut with one true corner" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Wedge and feather" {
+    title "Wedge and feather"
+    describe "Quarrymen drive iron wedges into a row of drill holes and strike them in turn. The line of the crack runs along the row with a sound like a long breath."
+    location "Sun Quarry"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 15
+    days 21 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Cut to the grain" {
+    title "Cut to the grain"
+    describe "From above, the red ribs show where the masons stopped cutting: always along the grain, and never across it. The canyon's pattern is theirs."
+    location "Red Canyon"
+    occasion "vista"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 56 65535
+    notice 350
+}
+
+moment "Lizard fat on the hook" {
+    title "Lizard fat on the hook"
+    describe "Clean fat cut from a loin into cubes goes on the hook for the trout of the flooded cut. What is left is rendered for the kitchen, and nothing goes to waste."
+    location "Sun Quarry"
+    occasion "fish"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 10
+    days 42 65535
+    notice 350
+}

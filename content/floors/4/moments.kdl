@@ -1,0 +1,377 @@
+pack "world"
+
+moment "Pears turning together" {
+    title "Pears turning together"
+    describe "Fallen pears drift against a trunk and turn slowly, all the same way. Nothing on the water explains it."
+    location "Drowned Orchard"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 0 65535
+    notice 450
+    weather "clear"
+    keepsake "Flood-line pear leaf"
+}
+
+item "Flood-line pear leaf" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The flower that closes" {
+    title "The flower that closes"
+    describe "A white flower the size of a thumbnail sits in the mortar under a bridge. A passing wake touches it and it shuts, then opens again as the water settles."
+    location "Canal Reach"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 16
+    days 7 65535
+    notice 450
+    temperament "curiosity" at=350
+    keepsake "Upright seed pod"
+}
+
+item "Upright seed pod" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Gobies on their stems" {
+    title "Gobies on their stems"
+    describe "Each cut reed stem along the shelf holds a single speckled goby. They sit like birds on posts and watch the boat go by without leaving."
+    location "Reed Marsh"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 10
+    days 21 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Two orchards in one row" {
+    title "Two orchards in one row"
+    describe "From the end of the Drowned Pear Row the trees stand twice, once in the air and once under it. A boat's wake breaks the lower orchard and it comes back whole."
+    location "Drowned Orchard"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 11
+    days 35 65535
+    notice 350
+    weather "clear"
+}
+
+moment "A pole held clear" {
+    title "A pole held clear"
+    describe "A gondolier lifts his pole out of the water to keep from breaking a reflection. The boat carries on a length with no sound at all."
+    location "Rovia"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 9
+    days 0 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Light on the ceiling" {
+    title "Light on the ceiling"
+    describe "Sunlight off the canal throws wavering brightness across the ceiling of an upper room. It slides along the beams before the household is up."
+    location "Rovia"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 7 10
+    days 14 65535
+    notice 350
+    weather "clear"
+    temperament "curiosity" at=350
+}
+
+moment "The edge at first light" {
+    title "The edge at first light"
+    describe "At the last channel the water and the sky are one colour, and the sill that holds the marsh cannot be seen. The reeds seem to stand at the end of a floor pouring into the air."
+    location "Reed Marsh"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 7
+    days 28 65535
+    notice 450
+    temperament "curiosity" at=350
+}
+
+moment "The altar drips" {
+    title "The altar drips"
+    describe "Water falls from the altar stone into a shallow basin and its sound runs down the roofless nave. Someone has set a stone in the basin to change the note."
+    location "Sunken Chapel"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 10 17
+    days 42 65535
+    notice 350
+}
+
+moment "The jug on a string" {
+    title "The jug on a string"
+    describe "A child lowers a jug into the canal on a string to cool it. A neighbour two windows along has already done the same, and neither has said so."
+    location "Rovia"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 11 16
+    days 7 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The spoon answers the bell" {
+    title "The spoon answers the bell"
+    describe "The lock bell rings the change of the water. A moment late, someone's spoon on a rice pot rings back, and the next kitchen along does the same."
+    location "Rovia"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 20
+    days 14 65535
+    notice 350
+    keepsake "Wooden rice spoon"
+}
+
+item "Wooden rice spoon" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The window in the water" {
+    title "The window in the water"
+    describe "From the crown of the bridge at the Gondola Turn a gondola seems to pass through the orange of a lit window before the water breaks behind it."
+    location "Rovia"
+    occasion "vista"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 16 19
+    days 0 65535
+    notice 450
+    weather "clear"
+    keepsake "Pale-arch rubbing"
+}
+
+item "Pale-arch rubbing" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Reed bundles on the water" {
+    title "Reed bundles on the water"
+    describe "Reed-cutters' children race bundles of dried reed down the channel, each steering with a long pole. The loser is always the one who pushed hardest."
+    location "Usco"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 14 18
+    days 42 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Mint on warm stone" {
+    title "Mint on warm stone"
+    describe "Watermint grows against the sun-warmed quay edge. Bent between the fingers it smells cool, and the gondoliers chew it for the length of the reach."
+    location "Canal Reach"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 10 16
+    days 0 65535
+    notice 450
+    weather "clear"
+    keepsake "Pressed watermint"
+}
+
+item "Pressed watermint" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A pear that never softens" {
+    title "A pear that never softens"
+    describe "A hard green pear from an upper branch is no use eaten raw. Cooked down in a pot of rice, it gives up its sweetness slowly, and then all at once."
+    location "Drowned Orchard"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 16
+    days 14 65535
+    notice 350
+    temperament "curiosity" at=350
+}
+
+moment "The spoon of dark sauce" {
+    title "The spoon of dark sauce"
+    describe "A woman tastes a spoon of the canal's dark bean sauce and says nothing for a while. When she does speak it is to ask whose jar this was."
+    location "Rovia"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 22
+    days 28 65535
+    notice 350
+}
+
+moment "Chestnut mats" {
+    title "Chestnut mats"
+    describe "Water chestnuts float in dark mats at the lake's edge. Lifted out, each husk has a crisp white kernel that stays crisp after cooking."
+    location "Caldera Lake"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 15
+    days 49 65535
+    notice 450
+    weather "clear"
+    keepsake "Water chestnut horn"
+}
+
+item "Water chestnut horn" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The chain let down" {
+    title "The chain let down"
+    describe "At first light the bridge chains are let down link by link, so as not to wake the quay. The last link touches the water without a sound."
+    location "Rovia"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 7
+    days 0 65535
+    notice 350
+}
+
+moment "The sluice turns" {
+    title "The sluice turns"
+    describe "The lake rises a hand's breadth while the line is out, and the oarlocks ring against the thwart. Nobody in the boat reaches for anything."
+    location "Caldera Lake"
+    occasion "fish"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 8
+    days 21 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The line goes down to the blue" {
+    title "The line goes down to the blue"
+    describe "At the mooring a line runs down past the shallow shelf into the lake's sudden blue. It takes longer to reach the bottom than anyone expects to wait."
+    location "Caldera Lake"
+    occasion "fish"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 10
+    days 0 65535
+    notice 450
+}
+
+moment "The long pole" {
+    title "The long pole"
+    describe "A poler works the whole straight reach against the wake of three other boats, on a towpath worn into two grooves by rope. He does not look up at the end."
+    location "Canal Reach"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 35 65535
+    notice 350
+}
+
+moment "Reed laid for a roof" {
+    title "Reed laid for a roof"
+    describe "Cutters bundle dried reed on the racks and tie it with a single twist. The bundles go on the boats for every roof on the floor."
+    location "Usco"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 7 65535
+    notice 450
+    weather "clear"
+    keepsake "Reed-bundle tie"
+}
+
+item "Reed-bundle tie" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The unearned peg" {
+    title "The unearned peg"
+    describe "The boatwright drives a peg into a pearwood rib while his apprentice holds the lamp. The apprentice has not earned a peg yet, and watches the mallet the way other people watch a fire."
+    location "Usco"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 17
+    days 42 65535
+    notice 350
+    keepsake "Boatwright's rejected peg"
+}
+
+item "Boatwright's rejected peg" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Reed hearts snap" {
+    title "Reed hearts snap"
+    describe "Young reed stripped of its green layers gives a white heart that snaps cleanly. The cutter's hands know the right stem before the eye does."
+    location "Reed Marsh"
+    occasion "forage"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 15
+    days 14 65535
+    notice 350
+}
+
+moment "The float" {
+    title "The float"
+    describe "Chaff blows in over the rim and lies on the canal in a pale skin. The gondoliers skim it for bedding and mend their nets while the fish rise through what is left, and the fishing is good for a week."
+    location "Canal Reach"
+    occasion "fish"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 15
+    days 56 65535
+    notice 350
+    keepsake "Pale shell net weight"
+}
+
+item "Pale shell net weight" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}

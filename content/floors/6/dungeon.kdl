@@ -1,0 +1,164 @@
+pack "world"
+
+// The traps, hidden rooms and chance of floor 6: the quarrymen's rigging on the benches and the cart road, the
+// masons' vault, and the three levels of the Pentagonal Labyrinth.
+
+trap "bench-chip-pit" {
+    location "Sun Quarry"
+    kind "pit"
+    difficulty 450
+    describe "A bench edge cut back a hand's width and covered with a skin of loose chips, so that it still looks like the bench."
+}
+
+trap "face-peg-cord" {
+    location "Sun Quarry"
+    kind "snare"
+    difficulty 450
+    describe "A cord strung between two drill-hole pegs along an abandoned face, at the height of a wrist or an ankle."
+}
+
+trap "rail-bell-line" {
+    location "Split Ravine"
+    kind "alarm"
+    difficulty 500
+    describe "The lower shelf's rope rail, hung with small bells that ring all the way down the ravine at the first hand on it."
+}
+
+trap "shelf-roller-slab" {
+    location "Split Ravine"
+    kind "pit"
+    difficulty 500
+    describe "A slab laid on rollers across the crack between the shelves. It carries a light step and tips under a heavy one."
+}
+
+trap "canyon-grit-vent" {
+    location "Red Canyon"
+    kind "gas"
+    difficulty 550
+    describe "A fissure at the foot of a blind wall that breathes out scouring red grit when the ground above it is walked."
+}
+
+trap "cart-chock-snare" {
+    location "Cliff Road"
+    kind "snare"
+    difficulty 500
+    describe "A cord and a rolling chock set along the crumbled outer track, to catch a heel and drag a load toward the edge."
+}
+
+trap "statue-joint-dart" {
+    location "Mason Vault"
+    kind "dart"
+    difficulty 600
+    describe "The open tool groove in a statue's joint hides a sprung chisel that fires at the height of a chest."
+}
+
+trap "vault-offcut-clatter" {
+    location "Mason Vault"
+    kind "alarm"
+    difficulty 600
+    describe "A line of offcuts stacked on edge across the aisle, each balanced to fall against the next."
+}
+
+trap "cleft-gust-baffle" {
+    location "Gale Cleft"
+    kind "snuffer"
+    difficulty 550
+    describe "A baffle built into the hanging slab that turns the cleft's gust straight onto a carried lamp."
+}
+
+trap "chalk-line-cover" {
+    location "Pentagonal Labyrinth"
+    kind "pit"
+    difficulty 600
+    describe "A chalk line that runs on across a board laid over a socket, and stops exactly where the board does."
+}
+
+trap "gallery-crack-catch" {
+    location "Pentagonal Labyrinth Level 2"
+    kind "alarm"
+    difficulty 650
+    describe "A tongue of metal in the crack down the middle of the gallery, tuned so that every step sets a note ringing."
+}
+
+trap "channel-latch-vent" {
+    location "Pentagonal Labyrinth Level 3"
+    kind "gas"
+    difficulty 700
+    describe "A latch in the cleanest channel that opens a seam below the room. The seam breathes out powdered lime."
+}
+
+hidden-room "crew-hut" {
+    location "Sun Quarry"
+    difficulty 1250
+    describe "A hut cut into the quarry wall for the winter crews, with benches and a hooded stove. Six crewmen slept to a bench in it."
+    rest
+}
+
+hidden-room "slab-ledge" {
+    location "Split Ravine"
+    difficulty 1300
+    describe "A ledge behind the fallen slab at the ravine foot, where a gauge maker once left her wages in a tin."
+    cache col=1050
+}
+
+hidden-room "blind-gully" {
+    location "Red Canyon"
+    difficulty 1200
+    describe "A gully past a blind wall that opens only when the light is at the right course of stone. Nothing disturbs it."
+    quiet
+}
+
+hidden-room "vault-annex" {
+    location "Mason Vault"
+    difficulty 1400
+    describe "A side store of unfinished stonework, where the dust lies in clean lines. Something in it is still being worked."
+    lair "Chisel Golem" count=2
+}
+
+chance-at "Sun Quarry" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=20
+}
+
+chance-at "Split Ravine" {
+    happens "spring" odds=40
+    happens "cache" odds=20
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Red Canyon" {
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Cliff Road" {
+    happens "cache" odds=25
+    happens "wounded-stranger" odds=35
+}
+
+chance-at "Mason Vault" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=25
+}
+
+chance-at "Gale Cleft" {
+    happens "collapsed-passage" odds=50
+    happens "spring" odds=25
+}
+
+chance-at "Pentagonal Labyrinth" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Pentagonal Labyrinth Level 2" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Pentagonal Labyrinth Level 3" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}

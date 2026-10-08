@@ -53,9 +53,10 @@ All are constants in `report/sheets.rs`, per tab. The directory, the knowledge s
 fight chip list and a long timeline say how much they left out; a band, outing or person
 past its budget is only named in plain words.
 
-- `FULL_SHEETS` (20): people who get the full sheet, by place in the standings, when the
-  page names them and the world has more people than this. Everyone else listed has a brief
-  sheet of who they are and their figures.
+- `FULL_SHEETS` (unbounded; 20 was the budget measured above): people who get the full sheet, by
+  place in the standings, when the page names them and the world has more people than this.
+  Everyone else listed has a brief sheet of who they are and their figures. Unbounded, every
+  listed person has a full sheet and the page is correspondingly larger.
 - `LISTED_PLAYERS` (200): people a tab lists in its directory and gives any sheet. The rest
   are named in plain words, and the directory says how many are not listed.
 - `FACT_SHEETS` (16), `FIGHT_SHEETS` (5), `BAND_SHEETS` (24), `EXPEDITION_SHEETS` (24): the

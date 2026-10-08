@@ -1,6 +1,6 @@
 # Card pack 05: the frontier of floors 4 to 10
 
-The answer to `docs/content/FLOORS-4-10-PROMPT.md`, received on 2026-10-06
+The answer to a content request for floors 4 to 10 (retired; it is in git history), received on 2026-10-06
 from `/home/josh/Downloads/pack`: 716 cards in 21 JSON parts. `parts/` keeps
 every file byte for byte as received; `corrected/` is the version imported.
 
@@ -18,9 +18,9 @@ Their world, battle and narration declarations stay together in the content
 files written by the frontier importer. The import also writes plain gear and
 remedy/tool recipes using the existing books and recipe conventions.
 
-All seven floors are imported, but **remain unbuilt**: `content/pack.kdl` still
-lists floors 1 to 3. They have not been swept or judged by a world batch. Their
-numbers are authored starting points, not a claim that those floors are calibrated.
+All seven floors are imported and `content/pack.kdl` now builds them. They have not
+been judged by a world batch. Their numbers are authored starting points, not a claim
+that those floors are calibrated.
 
 ## Corrections
 

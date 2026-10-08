@@ -1,0 +1,685 @@
+pack "world"
+
+item "Boar Chestnut" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Boar Chestnut" {
+    group "grain"
+    from how="forage" id="Bamboo Hills"
+}
+
+find "Boar Chestnut" {
+    location "Bamboo Hills"
+    hours 0 23
+    rule "keeps-walking" amount=300 condition="long-stride"
+}
+
+item "Kudzu Flower" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Kudzu Flower" {
+    group "greens"
+    from how="forage" id="Bamboo Hills"
+}
+
+item "Wisteria Bloom" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Wisteria Bloom" {
+    group "greens"
+    from how="forage" id="Bamboo Hills"
+}
+
+find "Kudzu Flower" {
+    location "Bamboo Hills"
+    hours 6 18
+    rule "ends-hangover"
+    look-alike "Wisteria Bloom" cooked-as="Wisteria Bloom Fritters" difficulty=570 chance=350 harm="hungover" trained="Kudzu Flower is short-stemmed and smells of grape; Wisteria Bloom hangs in a long drooping chain and smells of nothing."
+}
+
+item "Ginger Bud" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Ginger Bud" {
+    group "spice"
+    from how="forage" id="Bamboo Hills"
+}
+
+item "Torch Bud" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Torch Bud" {
+    group "spice"
+    from how="forage" id="Bamboo Hills"
+}
+
+find "Ginger Bud" {
+    location "Bamboo Hills"
+    hours 0 23
+    rule "sharpens-notice" amount=240 condition="keen-notice"
+    look-alike "Torch Bud" cooked-as="Torch Bud Fritters" difficulty=600 chance=350 harm="dulled-notice" trained="Ginger Bud is pale pink and smells sharply of ginger; Torch Bud is a deeper red and smells of grass."
+}
+
+item "Red Leaf" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Red Leaf" {
+    group "greens"
+    from how="forage" id="Stone Terraces"
+}
+
+item "Red Nettle" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Red Nettle" {
+    group "greens"
+    from how="forage" id="Stone Terraces"
+}
+
+find "Red Leaf" {
+    location "Stone Terraces"
+    hours 0 23
+    rule "settles-stomach"
+    look-alike "Red Nettle" cooked-as="Red Nettle Fritters" difficulty=590 chance=350 harm="food-poisoned" trained="Red Leaf is smooth and smells of pepper; Red Nettle is hairy on the stem and smells of cut grass."
+}
+
+item "Hill Tea Leaf" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Hill Tea Leaf" {
+    group "greens"
+    from how="forage" id="Stone Terraces"
+}
+
+item "Hedge Leaf" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Hedge Leaf" {
+    group "greens"
+    from how="forage" id="Stone Terraces"
+}
+
+find "Hill Tea Leaf" {
+    location "Stone Terraces"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Hedge Leaf" cooked-as="Hedge Leaf Fritters" difficulty=580 chance=350 harm="worn-down" trained="Hill Tea Leaf is serrated and smells of hay when torn; Hedge Leaf is smooth-edged and has no smell."
+}
+
+item "Numbing Pepper" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Numbing Pepper" {
+    group "spice"
+    from how="forage" id="Serpent Road"
+}
+
+find "Numbing Pepper" {
+    location "Serpent Road"
+    hours 0 23
+    rule "loosens-tongue"
+}
+
+item "Hill Plum" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Hill Plum" {
+    group "fruit"
+    from how="forage" id="Red Gate Pass"
+}
+
+find "Hill Plum" {
+    location "Red Gate Pass"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+item "Fan Nut" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Fan Nut" {
+    group "grain"
+    from how="forage" id="Red Gate Pass"
+}
+
+find "Fan Nut" {
+    location "Red Gate Pass"
+    hours 0 23
+    rule "fills-more" amount=3
+}
+
+item "Camellia Petal" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Camellia Petal" {
+    group "sweet"
+    from how="forage" id="Red Gate Pass"
+}
+
+find "Camellia Petal" {
+    location "Red Gate Pass"
+    hours 0 23
+    rule "eases-homesick"
+}
+
+item "Shrine Foxfire" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Shrine Foxfire" {
+    group "mushroom"
+    from how="forage" id="Ronin Shrine"
+}
+
+find "Shrine Foxfire" {
+    location "Ronin Shrine"
+    hours 0 23
+    rule "gives-light" amount=100 condition="lantern-light"
+}
+
+item "Spring Horseradish" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Spring Horseradish" {
+    group "spice"
+    from how="forage" id="Hidden Forge"
+}
+
+find "Spring Horseradish" {
+    location "Hidden Forge"
+    hours 0 23
+    rule "wakes" amount=240 condition="alert"
+}
+
+item "Fire Lily Bulb" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Fire Lily Bulb" {
+    group "grain"
+    from how="forage" id="Hidden Forge"
+}
+
+find "Fire Lily Bulb" {
+    location "Hidden Forge"
+    hours 0 23
+    rule "warms" amount=300 condition="warmed-through"
+}
+
+item "Fan Nut Rice" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Fan Nut Rice" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Fan Nut Rice" {
+    rule "fills-more" amount=3
+}
+
+recipe "fan-nut-rice" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fan Nut Rice" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Fan Nut" 1
+    ingredient "Terrace Buckwheat" 1
+    servings 2
+}
+
+item "Chestnut Rice Balls" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Chestnut Rice Balls" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Chestnut Rice Balls" {
+    rule "keeps-walking" amount=300 condition="long-stride"
+}
+
+recipe "chestnut-rice-balls" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Chestnut Rice Balls" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Boar Chestnut" 1
+    ingredient "Terrace Buckwheat" 1
+    servings 2
+}
+
+item "Red Leaf Miso Soup" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Red Leaf Miso Soup" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Red Leaf Miso Soup" {
+    rule "settles-stomach"
+}
+
+recipe "red-leaf-miso-soup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Red Leaf Miso Soup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Red Leaf" 1
+    ingredient "Sazanka White Miso" 1
+    servings 2
+}
+
+item "Plum Pickle" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Plum Pickle" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Plum Pickle" {
+    rule "no-kitchen"
+}
+
+recipe "plum-pickle" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Plum Pickle" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Hill Plum" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Fire Lily Congee" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Fire Lily Congee" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Fire Lily Congee" {
+    rule "warms" amount=300 condition="warmed-through"
+}
+
+recipe "fire-lily-congee" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fire Lily Congee" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Fire Lily Bulb" 1
+    ingredient "Terrace Buckwheat" 1
+    servings 2
+}
+
+item "Cold Spring Cup" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Cold Spring Cup" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Cold Spring Cup" {
+    rule "wakes" amount=240 condition="alert"
+}
+
+recipe "cold-spring-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cold Spring Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Spring Horseradish" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Ginger Bud Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Ginger Bud Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Ginger Bud Tea" {
+    rule "sharpens-notice" amount=240 condition="keen-notice"
+}
+
+recipe "ginger-bud-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Ginger Bud Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Ginger Bud" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Terrace Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Terrace Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Terrace Tea" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "terrace-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Terrace Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Hill Tea Leaf" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Camellia Petal Water" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Camellia Petal Water" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Camellia Petal Water" {
+    rule "eases-homesick"
+}
+
+recipe "camellia-petal-water" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Camellia Petal Water" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Camellia Petal" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Kudzu Flower Water" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Kudzu Flower Water" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Kudzu Flower Water" {
+    rule "ends-hangover"
+}
+
+recipe "kudzu-flower-water" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Kudzu Flower Water" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Kudzu Flower" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+creature-taste "Bamboo Bell Spider" {
+    loves "Shrine Foxfire" does="stops-to-eat"
+    hates "Spring Horseradish" does="driven-off"
+    note "Lamp moths gather at shrine foxfire's glow, and the Bamboo Bell Spider hangs its bell there to wait. Spring horseradish makes its web shiver loose."
+}
+
+creature-taste "Bamboo Viper" {
+    loves "Millet Rice Bait" does="stops-to-eat"
+    hates "Road Mugwort" does="driven-off"
+    note "Mice come to millet pellets, and the Bamboo Viper follows them. Mugwort on the verge is a smell it will not coil in."
+}
+
+creature-taste "Castle Constrictor" {
+    loves "Castle Salted Fowl" does="stops-to-eat"
+    hates "Ginger Bud" does="enraged"
+    note "The Castle Constrictor eats the castle's own fowl and stops for a salted one. Ginger bud's sharp bite in its coil makes it strike."
+}
+
+creature-taste "Hill Boar" {
+    loves "Young Bamboo Shoots" does="stops-to-eat"
+    hates "Numbing Pepper" does="driven-off"
+    note "A Hill Boar roots for new bamboo shoots and stops for a held one. Numbing pepper on the wind sends it back into the stems."
+}
+
+creature-taste "Razorback Boar" {
+    loves "Red Gate Persimmon" does="leaves-fight"
+    hates "Spring Horseradish" does="enraged"
+    note "A Razorback Boar goes after the fallen persimmons behind the pass and leaves a fight for one. Spring horseradish makes it charge."
+}
+
+creature-taste "Red-Ring Serpent" {
+    loves "Castle Salted Fowl" does="leaves-fight"
+    hates "Numbing Pepper" does="driven-off"
+    note "A Red-Ring Serpent takes the castle's fowl and breaks off a fight for a salted bird. Numbing pepper on the air sends it into the stones."
+}
+
+gift-rule "Camellia Petal" {
+    welcome "curiosity" 0
+}
+
+gift-rule "Wisteria Bloom" {
+    slight "curiosity" 0
+}
+
+item "Wisteria Bloom Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Wisteria Bloom Fritters" {
+    savour "grain"
+}
+
+recipe "wisteria-bloom-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wisteria Bloom Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Wisteria Bloom" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Torch Bud Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Torch Bud Fritters" {
+    savour "grain"
+}
+
+recipe "torch-bud-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Torch Bud Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Torch Bud" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Red Nettle Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Red Nettle Fritters" {
+    savour "grain"
+}
+
+recipe "red-nettle-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Red Nettle Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Red Nettle" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Hedge Leaf Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Hedge Leaf Fritters" {
+    savour "grain"
+}
+
+recipe "hedge-leaf-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hedge Leaf Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Hedge Leaf" 1
+    ingredient "Flour" 1
+    servings 2
+}

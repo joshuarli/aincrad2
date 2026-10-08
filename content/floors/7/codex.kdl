@@ -196,7 +196,7 @@ creature "Razor-Claw Crab" {
 creature "Surf Turtle" {
     says "A sea turtle with a pale shell and long flippers, barnacled round the front of the shell in the old ones. It grazes the weed of the sand shelf, comes into the marsh creeks on the morning water, and hauls up the Palm Shore by night to lay. Mudjaws eat the adults; the eggs and the hatchlings feed monitor, jackal, ape and crab. On land it looks helpless and is not: it turns its shell into the wave and bites at whatever foot is behind it, and on a wet bank it will slide its whole weight down onto a person and hold them against the rock."
     sign "The track it leaves up a beach is unmistakable, two rows of scoops with a smooth drag between them, ending in a pit filled level."
-    eats "Shore Weed"
+    eats "Shore Weed" "Sea Grape"
 }
 creature "Palm Ape" {
     says "Long in the arm, short in the leg, with fur stiffened by salt into points. They live in troops in the crowns of the shore palms and wear twists of green palm fibre round their wrists, which they plait themselves and replace when they fade. They eat coconut, lime, papaya, crab and turtle egg, and when young are taken by crocodiles at the spring behind the beach. A palm ape drops out of a low crown onto the first shield it sees raised, drums its chest once, and drives both fists into the sand; it presses a fight past all sense. The people of Volupta walk the shore looking up."
@@ -218,3 +218,5 @@ creature "Tidepool Skate" {
     sign "Where one has lain there is a clean pale oval in the silt."
     eats "Gutter Crabs"
 }
+item "Sunscale Jaw Mace" "A mace headed with the crocodile's bleached jaw plate, pitted where the teeth seated, set in iron that is greased against the salt. A Rixio smith makes them for levee hunters."
+item "Harbour Gill Greatblade" "A greatsword whose socket is braced with the tarpon's curved gill bone, with a red wyrm scale set in the guard. The scale stays warm against the grip on a cold morning."

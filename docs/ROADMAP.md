@@ -316,10 +316,9 @@ it is never ten uncalibrated floors at once:
 
 **Content.** Floors 2 to 10 have their life and rewritten creatures, field bosses,
 six labyrinth levels, ground, shop gear, remedies, field tools and additional beds.
-Card pack 05 answers [content/FLOORS-4-10-PROMPT.md](content/FLOORS-4-10-PROMPT.md)
-for the seven upper floors. Floors 1 to 3 are built; floors 4 to 10 remain unbuilt
-until their stage is calibrated. Floors 1 to 3 have rooms and traps; markets,
-manuals and the remaining frontier content are still to come.
+Card pack 05 supplied the seven upper floors. All ten floors are built in `pack.kdl`;
+floors 4 to 10 are not yet calibrated. Floors 1 to 3 have traps; markets, manuals and
+the remaining frontier content are still to come. [CONTENT.md](CONTENT.md) tracks content status.
 [FRONTIER.md](FRONTIER.md) §11 lists what remains, milestone by milestone.
 
 **Exit.** The plan's own: all hard gates pass, restated for a run of some two hundred

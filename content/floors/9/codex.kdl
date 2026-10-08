@@ -206,13 +206,18 @@ creature "Dark Elf Soldier" {
 }
 creature "Dark Elf Lancer" {
     says "A lancer in a grey mantle closed with a pair of bone toggles, carrying a spear with a long narrow steel point. It keeps the fort's halls and the keep's bailey. It does not waste the point. It watches a shield wall for the gap between two shields, takes it, and if the thrust has not told it steps back out of the fight and looks for another. A lancer that has been disarmed leaves, and is not followed by anyone who has met them twice."
+    sign "A narrow steel-point scratch on a doorframe at the height of a shield's edge, never at the middle of it."
     eats "Moor Sheep" "Moor Oats"
 }
 creature "Dark Elf Knight" {
     says "An officer in full harness, with gold thread at the shoulder seam and a long guard rivet under the plate of the weapon arm. It commands on the stairs of the fort and the upper keep. A knight takes the stair above its enemies and cuts downward with the right arm at whoever leads, and the soldiers round it stand their ground for as long as it does. When a knight falls on a stair, the stair is usually given up."
+    sign "Gold thread caught on a stair rail, and boot-nail marks on every step above the landing and none below it."
     eats "Moor Sheep" "Moor Oats"
 }
 creature "Keep Door Bearer" {
     says "A porter in iron shoulder plates whose charge is the bar of a door, a squared beam painted blue at one end. It is found on the top levels of the keep and nowhere else. It sets the bar across the stair and drives it, end on, into whoever has hurt the guard nearest it; and when the fight goes against the household it turns its plated back to the enemy and holds the door shut with its body. It has been given one task and does it."
+    sign "A squared beam-end gouging the same stretch of a stair wall, with flecks of blue paint in the grooves."
     eats "Moor Sheep" "Moor Oats"
 }
+item "Blackfang Keel Pick" "A war pick whose head is the wyvern's hollow keelbone, edged like a ploughshare and riveted long through the socket. It rings on rock, and Karn's miners say the note tells them which bench they are on."
+item "Black Bell Wing Greatblade" "A greatsword with the black wyvern's burnt horn spur in the guard and a plate of burbot jaw stone set along the flat. A file will not mark the stone, so the Karn smith works round it."

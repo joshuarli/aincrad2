@@ -55,7 +55,9 @@ pub(super) enum Ref {Directory(Directory),Group(a2_base::ids::GroupId),Player(Pl
     /// One person's history with a way of life they came by: what gave it, deepened it and took it away.
     Way(PlayerId,a2_base::ids::TraitId),
     /// The bands one person has been of, and their part in each.
-    Bands(PlayerId)}
+    Bands(PlayerId),
+    /// The things of one rarity that the economy counts as made, landed or eaten, and were followed.
+    Rare(a2_analysis::economy::Counted,a2_content::ItemRarity)}
 impl From<Entity> for Ref {
     fn from(entity:Entity)->Self {
         match entity {
@@ -83,6 +85,7 @@ impl Ref {
             Self::Craft(who,skill)=>format!("q{}x{}",who.0,skill.0),
             Self::Way(who,kind)=>format!("a{}x{}",who.0,kind.0),
             Self::Bands(who)=>format!("n{}",who.0),
+            Self::Rare(counted,rarity)=>format!("t{}x{}",counted as u8,rarity as u8),
         }
     }
 }
@@ -113,12 +116,13 @@ impl BattleIndex {
     }
 }
 
-/// The most people a tab gives a full sheet. A world of no more people than this gives
-/// everyone one; in a larger world only those of the first `FULL_SHEETS` places in the
-/// standings that the page itself names have one, and everyone else a brief one: a page
-/// of ten thousand full sheets could not be opened, and neither could one with a full
-/// sheet for each of five hundred people on every floor.
-pub(super) const FULL_SHEETS:usize=20;
+/// The most people a tab gives a full sheet: a tuning knob for the size of the page. It is left
+/// unbounded, so everyone a tab lists (see `LISTED_PLAYERS`) has a full sheet. Lowering it below
+/// the number of people gives full sheets only to those of its first places in the standings that
+/// the page itself names, and everyone else a brief one: a page of ten thousand full sheets
+/// could not be opened, and neither could one with a full sheet for each of five hundred people
+/// on every floor.
+pub(super) const FULL_SHEETS:usize=usize::MAX;
 /// How many people a tab lists in its directory and gives a sheet at all, the first places in
 /// its standings. Past it a person is named in plain words wherever they appear: a tab's size
 /// is bounded by this and not by how many people the world has.
@@ -311,7 +315,7 @@ pub(super) struct Ctx<'a> {
     /// The people the page itself names: in its story, panels, or first thirty directory
     /// ranks by XP. In a world too large for everyone to have a full sheet, these have one.
     pub(super) featured:RefCell<Vec<bool>>,
-    /// Whether everyone has a full sheet: so in any world of at most `FULL_SHEETS` people.
+    /// Whether everyone has a full sheet: so in any world of at most `FULL_SHEETS` people, which is every world while it is unbounded.
     pub(super) all_full:bool,
     /// How things stood at the moment of the tab before this one, for what is said as a change.
     pub(super) before:Option<Before>,
@@ -529,6 +533,7 @@ impl<'a> Ctx<'a> {
             },
             Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>("ref","item",self.data("rarity",rarity_name(self.item_of(target).rarity))),
             Ref::Way(_,kind)=>("ref","record",self.valence_attr(Term::Trait(kind))),
+            Ref::Rare(_,rarity)=>("ref","record",self.data("rarity",rarity_name(rarity))),
             Ref::Directory(_)|Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Fact(_)|Ref::Craft(..)|Ref::Bands(_)=>("ref",entity_kind(target),String::new()),
             Ref::Raid(id)=>("ref",entity_kind(target),self.data("result",self.raid_result(id))),
             Ref::Fight(id)=>("chip","battle",self.data("result",super::fight::result_name(self.fight(id).result).1)),
@@ -603,6 +608,7 @@ impl<'a> Ctx<'a> {
             Ref::Craft(who,skill)=>self.craft_label(who,skill),
             Ref::Way(who,kind)=>self.way_label(who,kind),
             Ref::Bands(who)=>format!("{}: bands",self.label(Ref::Player(who))),
+            Ref::Rare(counted,rarity)=>format!("{}: {}",super::economy::counted_title(counted),rarity.name()),
         }
     }
     fn item_of(&self,target:Ref)->&'a a2_content::ItemKindDef {
@@ -692,6 +698,7 @@ impl<'a> Ctx<'a> {
             Ref::Craft(who,skill)=>self.craft_sheet(who,skill),
             Ref::Way(who,kind)=>self.way_sheet(who,kind),
             Ref::Bands(who)=>self.bands_sheet(who),
+            Ref::Rare(counted,rarity)=>self.rare_sheet(counted,rarity),
         }
     }
 
@@ -938,7 +945,7 @@ impl<'a> Ctx<'a> {
 
 
 fn entity_kind(target:Ref)->&'static str {
-    match target {Ref::Directory(_)=>"directory",Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition",Ref::Craft(..)|Ref::Way(..)|Ref::Bands(_)=>"record"}
+    match target {Ref::Directory(_)=>"directory",Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition",Ref::Craft(..)|Ref::Way(..)|Ref::Bands(_)|Ref::Rare(..)=>"record"}
 }
 
 /// Podium styling hooks: the top ten carry their rank and the top three a medal.

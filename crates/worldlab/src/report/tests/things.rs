@@ -26,12 +26,18 @@ fn sale(saved:&mut SavedRun,from:u32,to:u32,give:Good,col:u32)->CommitmentId {
         window,location:None,obligations:Vec::new(),phase:CPhase::Closed,via:None});
     id
 }
+/// Makes a thing's kind rare, which is what has its story followed.
+fn follow(saved:&mut SavedRun,item:ItemId) {
+    let kind=saved.world.items[item.index()].kind;
+    saved.content.items[kind.index()].rarity=a2_content::ItemRarity::Rare;
+}
 /// The first player's weapon as a thing they made on day 2 at the fourth grade, by a
 /// recipe of the pack that makes a weapon, with the making told.
 fn made_blade(saved:&mut SavedRun)->(ItemId,a2_content::RecipeDef) {
     let content=saved.content.clone();
     let recipe=content.recipes.iter().find(|recipe|matches!(recipe.makes,a2_content::Made::Item(kind) if content.items[kind.index()].kind==a2_content::ItemKind::Weapon)).expect("the pack makes a weapon").clone();
     let blade=saved.world.players[0].weapon.unwrap();
+    follow(saved,blade);
     let piece=&mut saved.world.items[blade.index()];
     piece.grade=4;piece.maker=Some(PlayerId(0));piece.created=SimTime(2*1440);
     thing_event(saved,"made",vec![PlayerId(0)],2*1440,Some(blade),made_value(recipe.id,Some(640),None));
@@ -85,8 +91,9 @@ fn a_made_things_sheet_tells_its_making_and_every_change_of_hands_in_order_with_
     let things=|player:&str|sheet_in(&html,player).split("<h3>Things of note</h3>").nth(1).map(|block|unlinked(block.split("<h3>").next().unwrap().trim_end_matches("</div>")));
     let named=escape(&gear_name(&saved,blade));
     assert_eq!(things("p0"),Some(format!("<dl class=\"facts wide\"><div><dt>Made</dt><dd>{named}</dd></div></dl>")));
-    for carrier in ["p1","p3"] {assert_eq!(things(carrier),Some(format!("<dl class=\"facts wide\"><div><dt>Carried</dt><dd>{named}</dd></div></dl>")));}
-    assert_eq!(things("p4"),None,"someone with a plain weapon has nothing of note");
+    // The blade's kind is rare here, so anyone's other piece of that kind is followed too and may be named after it.
+    for carrier in ["p1","p3"] {assert!(things(carrier).is_some_and(|block|block.starts_with(&format!("<dl class=\"facts wide\"><div><dt>Carried</dt><dd>{named}"))),"{carrier} carried it");}
+    assert!(things("p4").is_none_or(|block|!block.contains("<dt>Made</dt>")),"someone who made nothing is not named as its maker");
     // The page lists it among the things with a history, and the guide links the strip.
     let strip=html.split("<section id=\"things\" class=\"works things\">").nth(1).expect("a strip of things with a history").split("</section>").next().unwrap();
     assert!(unlinked(strip).contains(&format!("<li><span class=\"day\">Day 2</span><span class=\"told\">{named}: made by {} on day 2, passed through 3 hands, tempered to +1, carried into 1 kept fight, now {}'s.</span></li>",who(0),who(3))),"{strip}");
@@ -172,6 +179,7 @@ fn a_dish_of_note_names_its_cook_who_it_was_sold_to_and_who_ate_it() {
 fn a_things_sheet_follows_the_tab_and_tells_its_story_as_far_as_that_floors_fall() {
     let (mut saved,mut first,second)=two_floors();
     let blade=saved.world.players[0].weapon.unwrap();
+    follow(&mut saved,blade);
     let key=Ref::Gear(blade).key();
     // Tempered by the day floor 1 fell; sold on the day the second did.
     let tempered=|world:&mut World,content:&a2_content::Content|{
@@ -206,6 +214,7 @@ fn the_strip_leaves_out_a_thing_whose_story_is_only_the_ordinary_traffic_of_a_ru
     let mut saved=fixture();
     // Handed on once and tempered once: something happened to it, but nothing that stands out.
     let weapon=saved.world.players[2].weapon.unwrap();
+    follow(&mut saved,weapon);
     thing_event(&mut saved,"item-transferred",vec![PlayerId(3),PlayerId(2)],3*1440,Some(weapon),TRANSFER_TO_SOMEONE);
     thing_event(&mut saved,"upgrade",vec![PlayerId(2),PlayerId(3)],4*1440,Some(weapon),1);
     saved.world.items[weapon.index()].plus=1;

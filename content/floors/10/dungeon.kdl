@@ -1,0 +1,164 @@
+pack "world"
+
+// The traps, hidden rooms and chance of floor 10: the castle scouts' work in the bamboo and on the road, the
+// terraces and the shrine, the hidden forge, and the three levels of the Thousand Snake Castle.
+
+trap "bamboo-spike-pit" {
+    location "Bamboo Hills"
+    kind "pit"
+    difficulty 450
+    describe "A pit lined with sharpened bamboo and roofed with dry sheaths, which slide and hold a step just long enough."
+}
+
+trap "litter-low-cord" {
+    location "Bamboo Hills"
+    kind "snare"
+    difficulty 450
+    describe "A cord drawn low through the sheath litter, tied off to two stems that are always moving a little."
+}
+
+trap "scout-clapper-line" {
+    location "Bamboo Hills"
+    kind "alarm"
+    difficulty 500
+    describe "A bamboo clapper on a pivot, filled by a hidden trickle and tipped by a cord across the track. It knocks, and the castle's scouts come."
+}
+
+trap "terrace-board-drop" {
+    location "Stone Terraces"
+    kind "pit"
+    difficulty 500
+    describe "A weir board laid across a drained plot, over a drop as deep as the wall. From the terrace above it looks like the walkway."
+}
+
+trap "post-slot-dart" {
+    location "Serpent Road"
+    kind "dart"
+    difficulty 550
+    describe "A slot in the stone post at a turn, which looses a bamboo bolt at the height of a chest when the paving before it is stepped on."
+}
+
+trap "bend-screen-loop" {
+    location "Serpent Road"
+    kind "snare"
+    difficulty 550
+    describe "A woven screen set where a traveller might see the next bend. A cord loop is laid in its shadow."
+}
+
+trap "gate-beam-bolt" {
+    location "Red Gate Pass"
+    kind "dart"
+    difficulty 600
+    describe "The red gate's lower beam, polished where hands steady themselves. Behind it a bamboo spring looses at the hand."
+}
+
+trap "shrine-post-hood" {
+    location "Ronin Shrine"
+    kind "snuffer"
+    difficulty 550
+    describe "A screen hung above the cut posts of the shrine yard, which falls over any lamp carried under it."
+}
+
+trap "forge-tong-string" {
+    location "Hidden Forge"
+    kind "alarm"
+    difficulty 600
+    describe "The row of clean tongs under the bamboo shelf, strung together. Moving one rings them all."
+}
+
+trap "eyeless-screen-drop" {
+    location "Thousand Snake Castle"
+    kind "pit"
+    difficulty 650
+    describe "The one screen with all its painted eyes worn away slides aside from the bottom. Beyond it is a drop that was made to look like a hall."
+}
+
+trap "grate-false-pin" {
+    location "Thousand Snake Castle Level 2"
+    kind "pit"
+    difficulty 700
+    describe "A copper pin in the grate marks the safe stair. A second pin, a little brighter, marks the drop."
+}
+
+trap "alcove-nail-dart" {
+    location "Thousand Snake Castle Level 3"
+    kind "dart"
+    difficulty 700
+    describe "The alcove with two nail holes, where the gallery's draught dies. Behind the holes is a bamboo spring."
+}
+
+hidden-room "keepers-shed" {
+    location "Stone Terraces"
+    difficulty 1250
+    describe "A terrace keeper's shed beside the weir boards, dry and warm, with a hearth and mats. Six can lie in it."
+    rest
+}
+
+hidden-room "offering-box" {
+    location "Ronin Shrine"
+    difficulty 1300
+    describe "A box under the floor of the nearest hall, where swordsmen leave coins for the shrine they do not keep. It is well filled."
+    cache col=1150
+}
+
+hidden-room "forge-spring-alcove" {
+    location "Hidden Forge"
+    difficulty 1200
+    describe "An alcove behind the fall where the spring pool lies black and still. The water makes the only sound there, and it is a low one."
+    quiet
+}
+
+hidden-room "scouts-hide" {
+    location "Bamboo Hills"
+    difficulty 1400
+    describe "A hide of woven stems built into a bamboo thicket, with a view of three tracks. The castle's footmen are in it."
+    lair "Castle Ashigaru" count=2
+}
+
+chance-at "Bamboo Hills" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Stone Terraces" {
+    happens "spring" odds=40
+    happens "cache" odds=20
+}
+
+chance-at "Serpent Road" {
+    happens "wounded-stranger" odds=40
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Red Gate Pass" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Ronin Shrine" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=30
+    happens "spring" odds=20
+}
+
+chance-at "Hidden Forge" {
+    happens "spring" odds=40
+    happens "met-in-the-dark" odds=40
+}
+
+chance-at "Thousand Snake Castle" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Thousand Snake Castle Level 2" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Thousand Snake Castle Level 3" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}

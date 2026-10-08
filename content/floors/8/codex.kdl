@@ -217,5 +217,7 @@ creature "Silk Spool Spider" {
 creature "Canopy Hornbill" {
     says "A soot-winged bird as big as a goose with a great yellow casque on its bill. It nests in hollows over the canopy road and in the dead giant, the hen walled in with mud for the season. It eats fruit, beetles and the smaller serpents, and its own chicks feed mantis, centipede and ringed serpent. It will not come within reach. It throws hard seeds from the casque across the road at whoever stands behind the front rank, and beats down a storm of dead leaves from a high fork to cover whatever else is attacking. Frieven is fond of it and does not hunt the hens."
     sign "A sealed hole with a slit in it, and red seed husks dropped beneath, mark a nest."
-    eats "Rose Apple" "Resin Beetle" "Saw-Wing Cicada" "Green Tree Serpent" "Bark Viper"
+    eats "Rose Apple" "Resin Beetle" "Saw-Wing Cicada" "Green Tree Serpent" "Bark Viper" "Bridge Fig"
 }
+item "Matron Bound Halberd" "A halberd bound the length of its haft with the matron's raw silk, wound by a Frieven silk mender in one unbroken thread. The loose end is hidden under the head, where it cannot be pulled."
+item "Bowlback Crown Axe" "A greataxe with the king's long curved tooth set as a spike on the back, and the nut-eater's bowl-shaped cheek plate riveted to the haft as a hand guard. The curve of the plate fits a palm."

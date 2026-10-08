@@ -1336,20 +1336,12 @@ technique for every weapon type but the bare hand.
 Pack 05 gives floors 4 to 10 the same rewrite: 716 cards in three parts a floor,
 including a six-bed lease fit to be a guild hall on each. These seven floors compile
 with their field bosses and six-level labyrinths and are built under the current
-execution override. Floors 1 to 3 have rooms and traps; the upper floors
+execution override. Floors 1 to 3 have traps; the upper floors
 still need those, kits, manuals, markets whose prices move and support skills
-beyond first aid and foraging.
+beyond first aid and foraging. [CONTENT.md](CONTENT.md) tracks what each floor holds.
 
-**One request remains out.**
-
-[content/FLOORS-4-10-PROMPT.md](content/FLOORS-4-10-PROMPT.md) is answered by
-pack 05, with the accepted corrections recorded in its README.
-- [content/WHIMSY-PROMPT.md](content/WHIMSY-PROMPT.md) asks for the words of
-  [WHIMSY.md](WHIMSY.md), for floors 1 to 3: 322 cards.
-
-The two requests these replace, one for all ten floors and all of the list below and
-one for floors 1 to 3, are in the history of `docs/content/`. Their answers are packs
-02 to 04.
+No content request is out. The requests that produced packs 02 to 05 are in the
+history of `docs/content/`; their answers are the card packs.
 
 **Still to be asked for**, by the milestone that needs it. None of it is in a request
 today, and each wants a checker and an importer for its kind before it can land.

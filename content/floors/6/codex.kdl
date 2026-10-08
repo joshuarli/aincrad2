@@ -205,7 +205,7 @@ creature "Razor Kite" {
 creature "Canyon Bat" {
     says "A broad-winged, blunt-muzzled bat with ragged ears, which roosts in the Split Ravine and the tower's shaft and hunts moths over the floor's few waters by night. It lines its roost with shed lizard scale, gathered piece by piece, and a crack stuffed with grey scale is a roost. It finds its way by sound and fights by it. It claps its wings once and bites toward the scrape of a blade being drawn, or dives down a strip of shade to knock a helmet sideways. It does not give up. People who know the ravine draw before they go in, and go in quietly."
     sign "A crack stuffed with grey lizard scale, gathered piece by piece."
-    eats "Lichen Moths"
+    eats "Lichen Moths" "Cliff Apricot"
 }
 creature "Scree Centipede" {
     says "A red centipede as long as a leg, many-jointed, that nests under shifting rock in the quarry and the tower. It eats beetles, moths and ticks, and lizards eat it. It threads between two stones and bites a heel before the rubble stops sliding, and if that draws an answer it curls into a ring and rolls away downhill. It is not worth following down a slope."
@@ -217,3 +217,4 @@ creature "Stone Tick" {
     sign "Old boots from this floor are pitted at the ankle with small round scars."
     eats "Quarry Lizard" "Canyon Bat"
 }
+item "Quarry Sleeper Greatsword" "A greatsword with a cornerstone block for a pommel, one inner angle cut perfectly true, and the catfish's near-square head plate riveted along the flat. Stachion's gauge makers sight down it before they will say it is straight."

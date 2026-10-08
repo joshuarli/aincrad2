@@ -1,0 +1,705 @@
+pack "world"
+
+item "Cattail Shoot" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cattail Shoot" {
+    group "greens"
+    from how="forage" id="Reed Marsh"
+}
+
+find "Cattail Shoot" {
+    location "Reed Marsh"
+    hours 6 18
+    rule "no-kitchen"
+}
+
+item "Water Pepper" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Water Pepper" {
+    group "spice"
+    from how="forage" id="Canal Reach"
+}
+
+find "Water Pepper" {
+    location "Canal Reach"
+    hours 0 23
+    rule "loosens-tongue"
+}
+
+item "Mud Arrowhead" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Mud Arrowhead" {
+    group "grain"
+    from how="forage" id="Reed Marsh"
+}
+
+find "Mud Arrowhead" {
+    location "Reed Marsh"
+    hours 0 23
+    rule "fills-more" amount=2
+}
+
+item "Cradle Rush" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cradle Rush" {
+    group "greens"
+    from how="forage" id="Caldera Lake"
+}
+
+item "Waking Rush" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Waking Rush" {
+    group "greens"
+    from how="forage" id="Caldera Lake"
+}
+
+find "Cradle Rush" {
+    location "Caldera Lake"
+    hours 0 23
+    rule "sound-sleep" condition="sound-sleep"
+    look-alike "Waking Rush" cooked-as="Waking Rush Fritters" difficulty=540 chance=350 harm="sleepless" trained="Cradle Rush is pale and soft when the stem is split; its double has a green core that squeaks under the thumbnail."
+}
+
+item "Pearwood Ear" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pearwood Ear" {
+    group "mushroom"
+    from how="forage" id="Drowned Orchard"
+}
+
+item "Blackwater Ear" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Blackwater Ear" {
+    group "mushroom"
+    from how="forage" id="Drowned Orchard"
+}
+
+find "Pearwood Ear" {
+    location "Drowned Orchard"
+    hours 0 23
+    after "rain"
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Blackwater Ear" cooked-as="Blackwater Ear Fritters" difficulty=520 chance=350 harm="worn-down" trained="Pearwood Ear springs back when pressed and smells of pear; the Blackwater kind stays dented and smells of the mud under it."
+}
+
+item "Sweet Flag Root" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sweet Flag Root" {
+    group "greens"
+    from how="forage" id="Canal Reach"
+}
+
+item "Yellow Flag Root" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Yellow Flag Root" {
+    group "greens"
+    from how="forage" id="Canal Reach"
+}
+
+find "Sweet Flag Root" {
+    location "Canal Reach"
+    hours 0 23
+    rule "settles-stomach"
+    look-alike "Yellow Flag Root" cooked-as="Yellow Flag Mash" difficulty=580 chance=350 harm="food-poisoned" trained="Sweet Flag Root smells of spice when it is cut; Yellow Flag Root is odourless and turns pink in the air."
+}
+
+item "Glassweed" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Glassweed" {
+    group "greens"
+    from how="forage" id="Caldera Lake"
+}
+
+item "Cloudweed" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cloudweed" {
+    group "greens"
+    from how="forage" id="Caldera Lake"
+}
+
+find "Glassweed" {
+    location "Caldera Lake"
+    hours 8 17
+    weather "clear"
+    rule "sharpens-notice" amount=180 condition="keen-notice"
+    look-alike "Cloudweed" cooked-as="Cloudweed Fritters" difficulty=600 chance=350 harm="dulled-notice" trained="Glassweed snaps with a squeak and shows light through the break; Cloudweed bends and shows none."
+}
+
+item "Nave Moss" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Nave Moss" {
+    group "greens"
+    from how="forage" id="Sunken Chapel"
+}
+
+find "Nave Moss" {
+    location "Sunken Chapel"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+}
+
+item "Caldera Lotus Root" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Caldera Lotus Root" {
+    group "grain"
+    from how="forage" id="Caldera Lake"
+}
+
+find "Caldera Lotus Root" {
+    location "Caldera Lake"
+    hours 10 17
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+item "Pear Kernel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pear Kernel" {
+    group "grain"
+    from how="forage" id="Drowned Orchard"
+}
+
+find "Pear Kernel" {
+    location "Drowned Orchard"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+item "Candle Duckweed" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Candle Duckweed" {
+    group "greens"
+    from how="forage" id="Crab-Pot Grotto"
+}
+
+find "Candle Duckweed" {
+    location "Crab-Pot Grotto"
+    hours 20 4
+    rule "gives-light" amount=90 condition="lantern-light"
+}
+
+item "Quay Sorrel" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Quay Sorrel" {
+    group "greens"
+    from how="forage" id="Canal Reach"
+}
+
+find "Quay Sorrel" {
+    location "Canal Reach"
+    hours 5 10
+    rule "ends-hangover"
+}
+
+item "Arrowhead Rice Bake" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Arrowhead Rice Bake" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Arrowhead Rice Bake" {
+    rule "fills-more" amount=2
+}
+
+recipe "arrowhead-rice-bake" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Arrowhead Rice Bake" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mud Arrowhead" 1
+    ingredient "River Rice" 1
+    servings 2
+}
+
+item "Pearwood Ear Soup" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Pearwood Ear Soup" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Pearwood Ear Soup" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "pearwood-ear-soup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pearwood Ear Soup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pearwood Ear" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Nave Moss Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Nave Moss Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Nave Moss Broth" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "nave-moss-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Nave Moss Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Nave Moss" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Lotus Root Roast" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Lotus Root Roast" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Lotus Root Roast" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "lotus-root-roast" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Lotus Root Roast" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Caldera Lotus Root" 1
+    ingredient "Butter" 1
+    servings 2
+}
+
+item "Cattail Shoot Salad" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cattail Shoot Salad" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Cattail Shoot Salad" {
+    rule "no-kitchen"
+}
+
+recipe "cattail-shoot-salad" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cattail Shoot Salad" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cattail Shoot" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Cradle Rush Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Cradle Rush Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Cradle Rush Tea" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "cradle-rush-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cradle Rush Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cradle Rush" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Sweet Flag Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Sweet Flag Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Sweet Flag Tea" {
+    rule "settles-stomach"
+}
+
+recipe "sweet-flag-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sweet Flag Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sweet Flag Root" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Pear Kernel Cup" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Pear Kernel Cup" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Pear Kernel Cup" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "pear-kernel-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pear Kernel Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Pear Kernel" 1
+    ingredient "Milk" 1
+    servings 2
+}
+
+item "Glassweed Cordial" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Glassweed Cordial" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Glassweed Cordial" {
+    rule "sharpens-notice" amount=180 condition="keen-notice"
+}
+
+recipe "glassweed-cordial" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Glassweed Cordial" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Glassweed" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Water Pepper Cup" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Water Pepper Cup" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Water Pepper Cup" {
+    rule "loosens-tongue"
+}
+
+recipe "water-pepper-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Water Pepper Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Water Pepper" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+creature-taste "Canal Leech" {
+    loves "Heron Breast" does="stops-to-eat"
+    hates "Water Pepper" does="driven-off"
+    note "A Canal Leech will fasten on a heron's breast before anything else, and rolls away from the sting of water pepper as it would from salt."
+}
+
+creature-taste "Iron-Shell Crab" {
+    loves "Drowned Orchard Pear" does="stops-to-eat"
+    hates "Quay Sorrel" does="enraged"
+    note "The Iron-Shell Crab lives on the fallen pears and stops for one wherever it is rolled. Sorrel's acid scours the rust-crust off its shell, and it goes for the holder."
+}
+
+creature-taste "Mud Turtle" {
+    loves "Cattail Shoot" does="leaves-fight"
+    hates "Sweet Flag Root" does="driven-off"
+    note "A Mud Turtle crops cattail along the marsh edge, and will leave a fight for a shoot held out. It draws into its shell at sweet flag's sharp smell."
+}
+
+creature-taste "Lake Serpent" {
+    loves "Heron Breast" does="leaves-fight"
+    hates "Water Pepper" does="enraged"
+    note "Herons are what a Lake Serpent takes when one stands too deep, so heron breast draws it. Water pepper stings its nostrils and it strikes at the hand."
+}
+
+creature-taste "Marsh Serpent" {
+    loves "Crab Offcut Bait" does="stops-to-eat"
+    hates "Candle Duckweed" does="driven-off"
+    note "The Marsh Serpent takes crab offcuts from under the reed mat like any fresh kill. It lies up in the dark, and the pale light of candle duckweed turns it away."
+}
+
+creature-taste "Sluice Gear Crab" {
+    loves "Nave Moss" does="leaves-fight"
+    hates "Water Pepper" does="driven-off"
+    note "The Sluice Gear Crab lives on the film of wet grit and goes to nave moss, which is the same green film grown thick. Water pepper's heat sends it back along the aisle."
+}
+
+creature-taste "Reed Crab" {
+    loves "Marsh Serpent Cut" does="stops-to-eat"
+    hates "Quay Sorrel" does="enraged"
+    note "A Reed Crab clears whatever dead meat the wake stirs up, and stops for a serpent cut at once. Quay sorrel stings its mouth and it snaps at the holder."
+}
+
+creature-taste "Reed Heron" {
+    loves "Reed Crab Meat" does="leaves-fight"
+    hates "Candle Duckweed" does="driven-off"
+    note "The Reed Heron stands on young reed crabs, so a piece of crab meat draws it off a fight. A glow in the weeds at night is what it does not wade toward."
+}
+
+creature-taste "Stone Drip Eel" {
+    loves "Crab Offcut Bait" does="leaves-fight"
+    hates "Sweet Flag Root" does="enraged"
+    note "Eels come to crab offcuts from the length of a quay, and the Stone Drip Eel is no different. Sweet flag in the groove it lives in is an insult it answers."
+}
+
+gift-rule "Glassweed" {
+    welcome "curiosity" 0
+}
+
+gift-rule "Water Pepper" {
+    slight "curiosity" 0
+}
+
+item "Waking Rush Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Waking Rush Fritters" {
+    savour "grain"
+}
+
+recipe "waking-rush-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Waking Rush Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Waking Rush" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Blackwater Ear Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Blackwater Ear Fritters" {
+    savour "grain"
+}
+
+recipe "blackwater-ear-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Blackwater Ear Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Blackwater Ear" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Yellow Flag Mash" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Yellow Flag Mash" {
+    savour "grain"
+}
+
+recipe "yellow-flag-mash" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Yellow Flag Mash" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Yellow Flag Root" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Cloudweed Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Cloudweed Fritters" {
+    savour "grain"
+}
+
+recipe "cloudweed-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cloudweed Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Cloudweed" 1
+    ingredient "Flour" 1
+    servings 2
+}

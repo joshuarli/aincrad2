@@ -358,6 +358,7 @@ creature "Taurus Ringhurler" {
 icon "Taurus Ringhurler" shape="taurus-rings" a="boar-brown" b="cowhide" c="bog-iron"
 creature "Taurus Ironguard" {
     says "A broad bull-man in mail sleeves and greaves of red stone iron, set wherever a ramp narrows, and never fewer than two. He trails his hammer low and turns one whole swing through a crowded stairhead to clear it, or sets his feet wide and takes a charge on his sleeves without giving a step while the rest steady behind him. When one falls the others close up and hold. They do not pursue."
+    sign "Two long drag-grooves from a hammer head across a narrow stairhead, scored in the same place on either side of the ramp."
     eats "Rocky Cow" "Trembling Ox"
 }
 icon "Taurus Ironguard" shape="taurus-hammer" a="boar-brown" b="bog-iron" c="bog-iron"
@@ -370,4 +371,5 @@ icon "Vein Tender" shape="taurus-hammer" a="wolf-grey" b="linen" c="stone"
 
 
 // Things the codex does not describe yet; these are drawn from the world pack recipe.
+item "Seal Head Staff" "A plain oak staff weighted at the butt to the book's rule, with the herd clerk's blank horn seal pinned through the head. The Urbus smith balances each so it hangs level from one finger."
 icon "Seal Head Staff" shape="staff" a="oak" b="horn"

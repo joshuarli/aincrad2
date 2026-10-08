@@ -95,6 +95,34 @@ fn the_economy_is_a_chart_of_col_by_day_and_a_line_for_every_count_with_every_fi
 }
 
 #[test]
+fn a_rare_row_opens_the_followed_things_of_that_rarity_and_a_plainer_row_is_only_a_count() {
+    use a2_analysis::economy::Counted;
+    let mut saved=busy();
+    let rare=saved.content.items.iter().find(|item|item.rarity==a2_content::ItemRarity::Rare).expect("the pack has a rare kind").id;
+    // One making of a rare kind, followed, and counted as made.
+    let made=event(&mut saved,"made",vec![PlayerId(0)],2*1440);
+    saved.world.chronicle[made.index()].value=a2_sim::life::lots::made_value(a2_base::ids::RecipeId(0),Some(640),None);
+    saved.world.lots.push(a2_sim::life::Lot {kind:rare,grade:2,count:1,origin:made,of:None});
+    let flow=&mut saved.world.ledger.items[rare.index()];flow.sources[Source::Made as usize]=1;flow.losses[Loss::Used as usize]=1;
+    saved.world.ledger.validate(&saved.world.ledger_holdings()).unwrap();
+    let html=render(&saved);
+    let section=section(&html).expect("the economy section");
+    let crafted=Ref::Rare(Counted::Crafted,a2_content::ItemRarity::Rare).key();
+    let caught=Ref::Rare(Counted::Caught,a2_content::ItemRarity::Rare).key();
+    assert!(card(section,"Crafted").contains(&format!("data-ref=\"{crafted}\"")),"the rare row opens its list");
+    assert!(card(section,"Fish caught").contains(&format!("data-ref=\"{caught}\"")));
+    assert_eq!(card(section,"Crafted").matches("data-ref=\"t").count(),1,"only the rare row of the crafted count is a link");
+    assert!(!card(section,"Fish caught").split("<li data-rarity=\"common\"").nth(1).unwrap().split("</li>").next().unwrap().contains("data-ref"),"a common row is only a count");
+    // The list names the making, with a link to its sheet and to its maker.
+    let list=unlinked(sheet_in(&html,&crafted));
+    assert!(list.contains("1 of rare kind")||list.contains("of rare kind"),"{list}");
+    let raw=sheet_in(&html,&crafted);
+    assert!(raw.contains(&format!("data-ref=\"{}\"",Ref::Lot(a2_base::ids::LotId(0)).key()))&&raw.contains("made by")&&raw.contains(&format!("data-ref=\"{}\"",Ref::Player(PlayerId(0)).key())),"{raw}");
+    // Nothing of the catch was followed, and the list says so.
+    assert!(unlinked(sheet_in(&html,&caught)).contains("None of them was followed by name."));
+}
+
+#[test]
 fn each_tab_has_the_economy_as_it_stood_at_its_moment() {
     let (mut saved,mut first,mut second)=two_floors();
     first.world.money_sinks=100;first.world.players[0].home.inn_paid=100;first.world.players[0].wallet-=100;first.world.ledger.money_sinks[MoneySink::Beds as usize]=100;first.world.ledger.services[Service::Beds as usize]=100;

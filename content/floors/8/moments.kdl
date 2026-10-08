@@ -1,0 +1,355 @@
+pack "world"
+
+moment "White rain" {
+    title "White rain"
+    describe "Hail falls through the warm air onto the bridges, small and clean. A child on the outer platform stands with her mouth open and her eyes shut."
+    location "Frieven"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 0 65535
+    notice 450
+    weather "rain"
+}
+
+moment "The open slot" {
+    title "The open slot"
+    describe "Through a gap in the canopy the flooded forest below looks like a second, darker canopy, turned upside down. A leaf falls from the top one and arrives in the bottom."
+    location "Canopy Road"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 15
+    days 7 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The backwater behind the shelf" {
+    title "The backwater behind the shelf"
+    describe "A crawl through the dry inner shelf opens on a still backwater that cannot be seen from the forest path. The line goes in without a ripple and nothing answers for a while."
+    location "Hollow Trunk"
+    occasion "fish"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 15
+    days 21 65535
+    notice 450
+}
+
+moment "The cold flower" {
+    title "The cold flower"
+    describe "In a hollow of the highest bough, where the hail has lain and melted, a small blue flower stands on a thread-thin stem. It is cold to the touch on the warmest day."
+    location "High Nest"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 35 65535
+    notice 450
+    weather "clear"
+    temperament "curiosity" at=350
+    keepsake "Hail-thread flower"
+}
+
+item "Hail-thread flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The hand on the rope" {
+    title "The hand on the rope"
+    describe "A bridge keeper stands with one hand on a rope and his eyes shut, listening to the knots. He knows the rope by its note, and opens his eyes when the pitch changes."
+    location "Bridge Grove"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 8
+    days 0 65535
+    notice 350
+    keepsake "Rope-end whipping"
+}
+
+item "Rope-end whipping" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "After the shower" {
+    title "After the shower"
+    describe "After a hard shower every trunk is running and nothing else moves. Each furrow in the bark carries its own stream, and each stream has its own note."
+    location "Canopy Road"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 17
+    days 21 65535
+    notice 350
+    weather "rain"
+}
+
+moment "The low bridge reflection" {
+    title "The low bridge reflection"
+    describe "When nobody crosses the lowest bridge its reflection holds every rope in place on the black water. A fish moves beneath it and the whole bridge ripples."
+    location "Bridge Grove"
+    occasion "fish"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 10
+    days 28 65535
+    notice 350
+}
+
+moment "Mist on the black lake" {
+    title "Mist on the black lake"
+    describe "From the outer platform the mist lifts off the black water and the level light lays a bright road across the lake to the foot of the town's trees."
+    location "Frieven"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 7
+    days 7 65535
+    notice 450
+    weather "clear"
+}
+
+moment "A pot passed across a gap" {
+    title "A pot passed across a gap"
+    describe "Two households pass a pot of stew from one platform to the next across a gap, on the end of a pole. Nobody has spilled a drop in living memory, and people still hold their breath."
+    location "Frieven"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 11 18
+    days 0 65535
+    notice 350
+}
+
+moment "Cicada skins on the rail" {
+    title "Cicada skins on the rail"
+    describe "Cast cicada skins hang along the bridge rail, amber and whole, each holding on by its feet long after the cicada has gone. Children point them out to each other."
+    location "Frieven"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 16
+    days 42 65535
+    notice 350
+    keepsake "Cicada skin"
+}
+
+item "Cicada skin" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The breadfruit pot" {
+    title "The breadfruit pot"
+    describe "The breadfruit pot hangs over the reinforced landing, so that a late crowd does not press round a narrow hearth. Bowls are passed out into the dark."
+    location "Frieven"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 23
+    days 14 65535
+    notice 350
+}
+
+moment "Rose apples on the bridge" {
+    title "Rose apples on the bridge"
+    describe "Children eat rose apples on the bridges, the fruit hollow at the middle and crisp and watery. They bruise if they are carried a day, so none is."
+    location "Bridge Grove"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 10 17
+    days 21 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Smoked nuts at the window" {
+    title "Smoked nuts at the window"
+    describe "The Smoked Nut Bowl serves from a high shelf behind the serving window, where the meal is kept dry. A spoonful tastes of smoke, and of a long patient fire."
+    location "Sluve"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 22
+    days 28 65535
+    notice 350
+}
+
+moment "A rose apple, eaten at once" {
+    title "A rose apple, eaten at once"
+    describe "A rose apple picked from the bough is eaten at once, standing on the bridge. It smells of flowers, and by the time the core is thrown the smell is gone."
+    location "Bridge Grove"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 16
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Walnuts in the lashings" {
+    title "Walnuts in the lashings"
+    describe "After rain, walnuts lodge in the bridge lashings. Whoever crosses first picks them out, cracks one on the rail and shares the half."
+    location "Canopy Road"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 7 65535
+    notice 350
+    weather "rain"
+    keepsake "Split walnut shell"
+}
+
+item "Split walnut shell" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Mushrooms on the kitchen sill" {
+    title "Mushrooms on the kitchen sill"
+    describe "Oyster mushrooms grow in grey shelves on boards outside the kitchen windows, wetted with the wash water. The cook cuts them with the same knife that cut the bread."
+    location "Sluve"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 7 10
+    days 49 65535
+    notice 350
+}
+
+moment "The low rail" {
+    title "The low rail"
+    describe "The rails are low, and a fall clears the branch line before there is time to catch anything. Everyone crosses the same way, a hand on the rope and their eyes on the next plank."
+    location "Canopy Road"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 35 65535
+    notice 350
+}
+
+moment "The covered bridge at first light" {
+    title "The covered bridge at first light"
+    describe "The keeper of the covered bridge changes at first light. The two keepers pass each other in the middle, each looking at the other's hands."
+    location "Sluve"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 5 7
+    days 42 65535
+    notice 350
+}
+
+moment "The hollow climb" {
+    title "The hollow climb"
+    describe "The dead giant is climbed by shelves and knots in place of stairs, with the sky narrowing to a strip overhead. The flooded roots wait underneath every shelf."
+    location "Hollow Trunk"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 21 65535
+    notice 350
+}
+
+moment "A boat far below" {
+    title "A boat far below"
+    describe "Through the planks of a bridge, a boat is moving on the black water a long way down. It has no idea it is being watched, and goes steadily on."
+    location "Bridge Grove"
+    occasion "vista"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 16
+    days 14 65535
+    notice 350
+    weather "clear"
+}
+
+moment "A bridge mark, untied" {
+    title "A bridge mark, untied"
+    describe "A carpenter shows an apprentice the mark that was cut into a rope to say whose lashing it was. This one was never tied on, and he keeps it to show how little a mark is without the lashing behind it."
+    location "Sluve"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 450
+    keepsake "Bridge mark"
+}
+
+item "Bridge mark" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Tapping the pale trunks" {
+    title "Tapping the pale trunks"
+    describe "Resin is tapped from the pale trunks into bark cups, each cup set to catch a single slow thread. The cups are emptied in the order they were hung."
+    location "Resin Glade"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 14 65535
+    notice 350
+    keepsake "Bark resin cup"
+}
+
+item "Bark resin cup" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The notches, cut again" {
+    title "The notches, cut again"
+    describe "The mooring post of the iron landing has been replaced more than once. Each time the eight notches at hand height were cut again in the new wood from the old, and the carpenter measures with his thumb."
+    location "Frieven"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 49 65535
+    notice 350
+    keepsake "Post notch chip"
+}
+
+item "Post notch chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Fruit paste on the hook" {
+    title "Fruit paste on the hook"
+    describe "Rose-apple pulp is pressed into a stiff paste with grain meal, and the fruit-eating fish come to it at once. A spoonful is usually fried and eaten by the angler first."
+    location "Flooded Roots"
+    occasion "fish"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 14
+    days 56 65535
+    notice 350
+}

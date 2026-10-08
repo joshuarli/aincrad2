@@ -1,0 +1,703 @@
+pack "world"
+
+item "Levee Tamarind" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Levee Tamarind" {
+    group "fruit"
+    from how="forage" id="River Levee"
+}
+
+find "Levee Tamarind" {
+    location "River Levee"
+    hours 0 23
+    rule "ends-hangover"
+}
+
+item "Sea Grape" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sea Grape" {
+    group "fruit"
+    from how="forage" id="Palm Shore"
+}
+
+find "Sea Grape" {
+    location "Palm Shore"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+item "Lemongrass" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Lemongrass" {
+    group "greens"
+    from how="forage" id="River Levee"
+}
+
+item "Rank Grass" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Rank Grass" {
+    group "greens"
+    from how="forage" id="River Levee"
+}
+
+find "Lemongrass" {
+    location "River Levee"
+    hours 0 23
+    rule "settles-stomach"
+    look-alike "Rank Grass" cooked-as="Rank Grass Fritters" difficulty=580 chance=350 harm="food-poisoned" trained="Lemongrass smells of lemon when a blade is torn; Rank Grass smells of something like wet dog."
+}
+
+item "Cane Joint" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cane Joint" {
+    group "sweet"
+    from how="forage" id="River Levee"
+}
+
+find "Cane Joint" {
+    location "River Levee"
+    hours 0 23
+    rule "keeps-walking" amount=300 condition="long-stride"
+}
+
+item "Dune Chili" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Dune Chili" {
+    group "spice"
+    from how="forage" id="Red-Dune Estuary"
+}
+
+item "Dune Bittersweet" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Dune Bittersweet" {
+    group "spice"
+    from how="forage" id="Red-Dune Estuary"
+}
+
+find "Dune Chili" {
+    location "Red-Dune Estuary"
+    hours 0 23
+    rule "warms" amount=300 condition="warmed-through"
+    look-alike "Dune Bittersweet" cooked-as="Dune Bittersweet Fritters" difficulty=560 chance=350 harm="hungover" trained="A Dune Chili is thin-skinned and shiny; Dune Bittersweet berries are the same red, with a dull skin and a green cap."
+}
+
+item "Bitter Cassava" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bitter Cassava" {
+    group "grain"
+    from how="forage" id="Red-Dune Estuary"
+}
+
+find "Bitter Cassava" {
+    location "Red-Dune Estuary"
+    hours 0 23
+    rule "fills-more" amount=3
+}
+
+item "Mangrove Honey" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Mangrove Honey" {
+    group "sweet"
+    from how="forage" id="Salt Marsh"
+}
+
+find "Mangrove Honey" {
+    location "Salt Marsh"
+    hours 0 23
+    rule "eases-homesick"
+}
+
+item "Dawn Hibiscus" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Dawn Hibiscus" {
+    group "greens"
+    from how="forage" id="Palm Shore"
+}
+
+find "Dawn Hibiscus" {
+    location "Palm Shore"
+    hours 5 9
+    rule "wakes" amount=150 condition="alert"
+}
+
+item "Night Jasmine" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Night Jasmine" {
+    group "greens"
+    from how="forage" id="River Levee"
+}
+
+item "Day Jasmine" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Day Jasmine" {
+    group "greens"
+    from how="forage" id="River Levee"
+}
+
+find "Night Jasmine" {
+    location "River Levee"
+    hours 18 5
+    rule "sound-sleep" condition="sound-sleep"
+    look-alike "Day Jasmine" cooked-as="Day Jasmine Fritters" difficulty=540 chance=350 harm="sleepless" trained="Night Jasmine has a closed flower by day and a white one by night; Day Jasmine is yellow at the throat and open at noon."
+}
+
+item "Palm Sap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Palm Sap" {
+    group "sweet"
+    from how="forage" id="Palm Shore"
+}
+
+item "Sour Sap" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sour Sap" {
+    group "sweet"
+    from how="forage" id="Palm Shore"
+}
+
+find "Palm Sap" {
+    location "Palm Shore"
+    hours 5 10
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Sour Sap" cooked-as="Sour Sap Fritters" difficulty=590 chance=350 harm="worn-down" trained="Palm Sap is clear and smells of sugar; Sour Sap has gone cloudy overnight and smells of vinegar."
+}
+
+item "Sea Sparkle" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sea Sparkle" {
+    group "greens"
+    from how="forage" id="Tide Cave"
+}
+
+find "Sea Sparkle" {
+    location "Tide Cave"
+    hours 0 23
+    rule "gives-light" amount=100 condition="lantern-light"
+}
+
+item "Marsh Sage" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Marsh Sage" {
+    group "spice"
+    from how="forage" id="Salt Marsh"
+}
+
+find "Marsh Sage" {
+    location "Salt Marsh"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+}
+
+item "Cassava Bake" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cassava Bake" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Cassava Bake" {
+    rule "fills-more" amount=3
+}
+
+recipe "cassava-bake" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cassava Bake" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bitter Cassava" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Cane Joint Bars" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Cane Joint Bars" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Cane Joint Bars" {
+    rule "keeps-walking" amount=300 condition="long-stride"
+}
+
+recipe "cane-joint-bars" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cane Joint Bars" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cane Joint" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Lemongrass Crab Pot" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Lemongrass Crab Pot" {
+    savour "fish"
+    price 18
+}
+
+fare-rule "Lemongrass Crab Pot" {
+    rule "settles-stomach"
+}
+
+recipe "lemongrass-crab-pot" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Lemongrass Crab Pot" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Lemongrass" 1
+    ingredient "Tide Crab Flesh" 1
+    servings 2
+}
+
+item "Honey Rice Cake" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Honey Rice Cake" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Honey Rice Cake" {
+    rule "eases-homesick"
+}
+
+recipe "honey-rice-cake" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Honey Rice Cake" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mangrove Honey" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Marsh Sage Broth" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Marsh Sage Broth" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Marsh Sage Broth" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "marsh-sage-broth" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Marsh Sage Broth" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Marsh Sage" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Tamarind Water" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Tamarind Water" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Tamarind Water" {
+    rule "ends-hangover"
+}
+
+recipe "tamarind-water" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Tamarind Water" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Levee Tamarind" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Hibiscus Cup" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Hibiscus Cup" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Hibiscus Cup" {
+    rule "wakes" amount=150 condition="alert"
+}
+
+recipe "hibiscus-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Hibiscus Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dawn Hibiscus" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Jasmine Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Jasmine Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Jasmine Tea" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "jasmine-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Jasmine Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Night Jasmine" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Palm Sap Cup" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Palm Sap Cup" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Palm Sap Cup" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "palm-sap-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Palm Sap Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Palm Sap" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Chili Ginger Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Chili Ginger Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Chili Ginger Tea" {
+    rule "warms" amount=300 condition="warmed-through"
+}
+
+recipe "chili-ginger-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Chili Ginger Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dune Chili" 1
+    ingredient "Shore Ginger" 1
+    servings 2
+}
+
+creature-taste "Palm Ape" {
+    loves "Shore Coconut" does="stops-to-eat"
+    hates "Dune Chili" does="enraged"
+    note "A Palm Ape will drop from the branch to a coconut held out, and sit to crack it. Dune chili in its eyes sends it for the holder."
+}
+
+creature-taste "Mudjaw Crocodile" {
+    loves "Surf Turtle Meat" does="stops-to-eat"
+    hates "Lemongrass" does="driven-off"
+    note "Surf turtle is what a Mudjaw Crocodile hunts, and a cut of it draws one out of the bank. The smell of lemongrass sends it back under."
+}
+
+creature-taste "River Crocodile" {
+    loves "Crab Roe Bait" does="leaves-fight"
+    hates "Dawn Hibiscus" does="driven-off"
+    note "A River Crocodile will leave a fight for crab roe, which draws every large thing in the cove. Dawn hibiscus has a sour smell it will not wade through."
+}
+
+creature-taste "Red-Dune Monitor" {
+    loves "Tide Crab Flesh" does="stops-to-eat"
+    hates "Marsh Sage" does="driven-off"
+    note "The Red-Dune Monitor eats tide crab wherever it finds one, and stops at the flesh. Marsh sage's grey smell turns it back."
+}
+
+creature-taste "Razor-Claw Crab" {
+    loves "Coconut Bait Paste" does="stops-to-eat"
+    hates "Lemongrass" does="driven-off"
+    note "A Razor-Claw Crab takes coconut paste from the pool edge, as it takes whatever the tide drops. Lemongrass sends it sideways to the next pool."
+}
+
+creature-taste "Tide Crab" {
+    loves "Salt Glasswort" does="stops-to-eat"
+    hates "Dune Chili" does="driven-off"
+    note "Salt glasswort is half a tide crab's diet, and it stops in the open for a stem. Dune chili's heat sends it scuttling to the pools."
+}
+
+creature-taste "Surf Turtle" {
+    loves "Sea Grape" does="leaves-fight"
+    hates "Dawn Hibiscus" does="driven-off"
+    note "A Surf Turtle grazes the shore weed and will turn back from a fight for the sea-grape bushes' fruit. Dawn hibiscus sends it back into the surf."
+}
+
+creature-taste "Tidepool Skate" {
+    loves "Tide Crab Flesh" does="leaves-fight"
+    hates "Marsh Sage" does="enraged"
+    note "The Tidepool Skate lives on the crabs of the gutters and lifts out of the water for flesh. Marsh sage on the holder's hands enrages it."
+}
+
+creature-taste "Shore Jackal" {
+    loves "River Crocodile Cut" does="stops-to-eat"
+    hates "Dune Chili" does="driven-off"
+    note "A Shore Jackal will take any carrion the tide leaves, and stops for a crocodile cut. Dune chili's heat is too much for its nose."
+}
+
+gift-rule "Mangrove Honey" {
+    welcome "curiosity" 0
+}
+
+gift-rule "Day Jasmine" {
+    slight "curiosity" 0
+}
+
+item "Rank Grass Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Rank Grass Fritters" {
+    savour "grain"
+}
+
+recipe "rank-grass-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rank Grass Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Rank Grass" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Dune Bittersweet Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Dune Bittersweet Fritters" {
+    savour "grain"
+}
+
+recipe "dune-bittersweet-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dune Bittersweet Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Dune Bittersweet" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Day Jasmine Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Day Jasmine Fritters" {
+    savour "grain"
+}
+
+recipe "day-jasmine-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Day Jasmine Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Day Jasmine" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Sour Sap Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Sour Sap Fritters" {
+    savour "grain"
+}
+
+recipe "sour-sap-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sour Sap Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Sour Sap" 1
+    ingredient "Flour" 1
+    servings 2
+}

@@ -1,0 +1,164 @@
+pack "world"
+
+// The traps, hidden rooms and chance of floor 9: the moor and the steps, the patrol tracks and the old outwork,
+// the hidden road, and the three levels of the Black Keep.
+
+trap "moor-turf-pit" {
+    location "Black Moor"
+    kind "pit"
+    difficulty 450
+    describe "A bog hole cut deep and floated over with a lid of turf, set on the line of a track that people use in a mist."
+}
+
+trap "loch-stone-cord" {
+    location "Black Moor"
+    kind "snare"
+    difficulty 450
+    describe "A heather rope drawn between two stones of the loch ring at the height of a shin."
+}
+
+trap "step-lip-bell" {
+    location "Basalt Steps"
+    kind "alarm"
+    difficulty 500
+    describe "A bell wire strung along a fractured lip, joined to a post in the Hound Fields. It rings there at a touch."
+}
+
+trap "step-prop-pit" {
+    location "Basalt Steps"
+    kind "pit"
+    difficulty 500
+    describe "A step lip undercut and propped on a stick, which gives under any weight but a hound's."
+}
+
+trap "wall-gap-spring" {
+    location "Hound Fields"
+    kind "dart"
+    difficulty 550
+    describe "A gap in a dry wall fitted with a bow spring, aimed along the gap at the height of a walking chest."
+}
+
+trap "crag-soot-vent" {
+    location "Wyvern Crags"
+    kind "gas"
+    difficulty 600
+    describe "A soot-lined crack in the warm ledge that breathes out choking smoke when the ledge is weighted."
+}
+
+trap "fort-slit-bow" {
+    location "Old Watch Fort"
+    kind "dart"
+    difficulty 600
+    describe "An arrow slit stuffed with feathers to look clogged, with a loaded bow set behind the stuffing."
+}
+
+trap "fort-stair-board" {
+    location "Old Watch Fort"
+    kind "pit"
+    difficulty 600
+    describe "A board laid on the sloping floor above the gap in the wall, to tip anything that stands on it toward the drop."
+}
+
+trap "queens-bend-chain" {
+    location "Queen's Way"
+    kind "snare"
+    difficulty 600
+    describe "A chain drawn across a blind bend of the hidden road at ankle height, with its end taken round the basalt wall."
+}
+
+trap "keep-peg-slab" {
+    location "Black Keep"
+    kind "pit"
+    difficulty 650
+    describe "The second iron peg of the line is loose, and lifts the slab beneath the guard court."
+}
+
+trap "shaft-false-way" {
+    location "Black Keep Level 2"
+    kind "pit"
+    difficulty 700
+    describe "The stair's one opening that looks like the way on is a dead drop. The true opening has three old claw marks on its sill."
+}
+
+trap "bailey-rack-chime" {
+    location "Black Keep Level 3"
+    kind "alarm"
+    difficulty 700
+    describe "A broken shield rack that rocks in the crosswind, hung with bells which ring only if it is moved by hand."
+}
+
+hidden-room "shepherds-bothy" {
+    location "Black Moor"
+    difficulty 1250
+    describe "A drystone bothy roofed with turf, a peat fire laid and sacking piled in the corner for six to lie on."
+    rest
+}
+
+hidden-room "wall-hollow" {
+    location "Hound Fields"
+    difficulty 1300
+    describe "A hollow in a dry stone wall mended over from the outside. Someone put a purse in it, and nobody has come back."
+    cache col=1100
+}
+
+hidden-room "warm-hollow" {
+    location "Wyvern Crags"
+    difficulty 1200
+    describe "A hollow of steaming black soil on the burning seam where frost never forms. It is warm enough to sleep on, and quiet."
+    quiet
+}
+
+hidden-room "fort-guardroom" {
+    location "Old Watch Fort"
+    difficulty 1400
+    describe "A guardroom with the wall-slits stopped, its fire banked and its bench still warm. The garrison keeps it."
+    lair "Dark Elf Soldier" count=2
+}
+
+chance-at "Black Moor" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=20
+    happens "spring" odds=30
+}
+
+chance-at "Basalt Steps" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Hound Fields" {
+    happens "cache" odds=25
+    happens "wounded-stranger" odds=35
+}
+
+chance-at "Wyvern Crags" {
+    happens "collapsed-passage" odds=40
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Old Watch Fort" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Queen's Way" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=20
+}
+
+chance-at "Black Keep" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Black Keep Level 2" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Black Keep Level 3" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}

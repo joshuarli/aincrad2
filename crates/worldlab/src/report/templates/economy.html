@@ -51,7 +51,7 @@
                 <p class="field-by">{{ tally.counts }}</p>
                 <ul class="courses">
                     {% for line in tally.lines %}
-                        <li{% if tally.by_rarity %} data-rarity="{{ line.label }}"{% endif %} title="{{ line.by_day }}"><span class="bar-label">{% if tally.by_rarity %}<i aria-hidden="true"></i>{% endif %}{{ line.label }}</span><span class="bar-track"><span class="bar-fill" style="--share: {{ line.share }}"></span></span><b>{{ line.amount }}</b></li>
+                        <li{% if tally.by_rarity %} data-rarity="{{ line.label }}"{% endif %} title="{{ line.by_day }}"><span class="bar-label">{% if tally.by_rarity %}<i aria-hidden="true"></i>{% endif %}{% if line.link %}{{ line.link }}{% else %}{{ line.label }}{% endif %}</span><span class="bar-track"><span class="bar-fill" style="--share: {{ line.share }}"></span></span><b>{{ line.amount }}</b></li>
                     {% endfor %}
                 </ul>
             </article>

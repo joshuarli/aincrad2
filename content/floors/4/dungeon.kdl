@@ -1,0 +1,149 @@
+pack "world"
+
+// The traps, hidden rooms and chance of floor 4: the fish-men's snares in the canals and the reed, the
+// drowned chapel, and the three levels of the Floodgate Labyrinth.
+
+trap "towpath-sunk-cord" {
+    location "Canal Reach"
+    kind "snare"
+    difficulty 400
+    describe "A cord drawn taut a hand under the water along the towpath edge, made fast to a net weight on the far side."
+}
+
+trap "reed-mat-hole" {
+    location "Reed Marsh"
+    kind "pit"
+    difficulty 450
+    describe "Cut reed laid over a hole in the mud and skinned with duckweed until it looks like floating ground."
+}
+
+trap "pear-root-loop" {
+    location "Drowned Orchard"
+    kind "snare"
+    difficulty 450
+    describe "A loop of fishman cord set round a pear root knot, under the green water where a foot searches for footing."
+}
+
+trap "shelf-bone-spines" {
+    location "Crab-Pot Grotto"
+    kind "dart"
+    difficulty 500
+    describe "Crab spines wedged in a crack above a slick shelf, loosed by a pole laid across the ledge."
+}
+
+trap "arch-shell-string" {
+    location "Sunken Chapel"
+    kind "alarm"
+    difficulty 500
+    describe "Shells strung across the submerged arch, which click together at any wake and carry down the empty nave."
+}
+
+trap "nave-hollow-flag" {
+    location "Sunken Chapel"
+    kind "pit"
+    difficulty 550
+    describe "A flagstone of the nave with nothing under it. The knee-deep hole beneath is the same green as the floor round it."
+}
+
+trap "gate-tooth-rope" {
+    location "Floodgate Labyrinth"
+    kind "snare"
+    difficulty 500
+    describe "A sluice rope run between two of the floor's stone teeth, which drops its loop when the gap between them is crossed."
+}
+
+trap "west-gate-chain" {
+    location "Floodgate Labyrinth"
+    kind "alarm"
+    difficulty 550
+    describe "The west gate's chain, kept bright and taut across the dry landing. It rattles the sluice behind it at a touch."
+}
+
+trap "iron-ring-bag" {
+    location "Floodgate Labyrinth Level 2"
+    kind "gas"
+    difficulty 600
+    describe "A bag of rotted reed in the housing of the upper iron ring, which bursts black when the ring is pulled."
+}
+
+trap "channel-lip-darts" {
+    location "Floodgate Labyrinth Level 2"
+    kind "dart"
+    difficulty 600
+    describe "Slots cut in the waist-high wall that fire when a wet foot crosses the lip."
+}
+
+trap "bridge-pivot-stone" {
+    location "Floodgate Labyrinth Level 3"
+    kind "pit"
+    difficulty 650
+    describe "The middle stones of the footbridge, set on a pivot that turns under a second tread."
+}
+
+trap "pocket-snuffer-sack" {
+    location "Floodgate Labyrinth Level 3"
+    kind "snuffer"
+    difficulty 650
+    describe "A wet sack hung above the dry pocket under the loose flagstone. It drops over any lamp lit beneath it."
+}
+
+hidden-room "press-cellar" {
+    location "Drowned Orchard"
+    difficulty 1250
+    describe "The cellar of an orchard-keeper's press on the one rise above the flood marks, dry, with sacking laid for six."
+    rest
+}
+
+hidden-room "cutters-platform" {
+    location "Reed Marsh"
+    difficulty 1300
+    describe "A raised platform in the reed, cut off by mud on every side. Usco's cutters left a pot of their wages under its boards."
+    cache col=1000
+}
+
+hidden-room "high-shelf" {
+    location "Crab-Pot Grotto"
+    difficulty 1200
+    describe "A dry shelf behind the high pools that shows only when the water has drawn right back. Nothing walks here and the shells keep still."
+    quiet
+}
+
+hidden-room "gate-watchroom" {
+    location "Floodgate Labyrinth"
+    difficulty 1350
+    describe "A watch room behind the west gate, with a spear rack and a fire laid in a pan. It is kept."
+    lair "Fishman Spearman" count=2
+}
+
+chance-at "Canal Reach" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=20
+}
+
+chance-at "Reed Marsh" {
+    happens "wounded-stranger" odds=30
+    happens "spring" odds=40
+}
+
+chance-at "Drowned Orchard" {
+    happens "cache" odds=25
+    happens "spring" odds=30
+}
+
+chance-at "Floodgate Labyrinth" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+    happens "spring" odds=40
+}
+
+chance-at "Floodgate Labyrinth Level 2" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Floodgate Labyrinth Level 3" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "collapsed-passage" odds=50
+}

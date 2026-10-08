@@ -218,5 +218,7 @@ creature "Dry-Hill Reaver" {
 }
 creature "Reaver Champion" {
     says "A tall raider in a patched mail shirt with a strip of bronze over the face. It leads at the grave field and the ossuary. It chooses its ground first: it sets a long axe across the mouth of a tomb and makes the first fighter come to it, and it lifts a shield over whichever reaver is beside it. The others hold while it does. Karluin's diggers say there is no shame in choosing other ground."
+    sign "A long axe laid across the mouth of a tomb, and the dust round it trodden into a ring by someone who chose the ground first."
     eats "Hill Lentils" "Wash Dates" "Ruin Jackal"
 }
+item "Stonemason Greatblade" "A greatsword whose cross is the colossus's blank faceplate, with the catfish's cheek bone backing the blade. The face sits at the hilt like one turned away from the blow."

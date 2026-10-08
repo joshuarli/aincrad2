@@ -571,7 +571,8 @@ mod tests {
         let report=world.apply(id,Turn {acts:Vec::new(),action});
         if let Some(failure)=report.action_failure {return Err(failure);}
         let ends=world.players[id.index()].activity.as_ref().expect("the work began").ends;
-        world.time=ends;world.complete_episode(id);world.queue.retain(|&(time,_),_|time>ends);
+        // Moving the clock by hand skips the daily roll that samples fame, so the fixture catches up.
+        world.time=ends;world.sync_fame_fixture();world.complete_episode(id);world.queue.retain(|&(time,_),_|time>ends);
         world.validate_invariants().unwrap();
         Ok(())
     }
@@ -853,7 +854,7 @@ mod tests {
         assert_eq!((pantry(&world,ME),world.players[ME.index()].making.parts[Part::Cask.index()],world.batches.len()),(vec![(GREENS,2,7),(ALE,4,4)],1,0),"four measures, and the cask comes back");
         assert_eq!(events(&world,"batch-opened").iter().map(|event|event.value).collect::<Vec<_>>(),[4]);
         world.queue.clear();for player in &mut world.players {player.activity=None;}
-        world.validate_invariants().unwrap();
+        world.sync_fame_fixture();world.validate_invariants().unwrap();
         // One laid down better than the cap is not made worse by standing.
         world.batches.push(Batch {owner:ME,recipe:ale,at:TOWN,grade:5,ready:laid});
         assert_eq!(world.observe(ME).me.making.batches[0].grade,5);
@@ -1014,7 +1015,7 @@ mod tests {
         assert_eq!(order.phase,CPhase::Closed);
         assert!(matches!(order.obligations[1].status,OStatus::Broken(_)),"the smith broke their word: {:?}",order.obligations);
         let now=world.time;world.queue.retain(|&(time,_),_|time>now);
-        world.validate_invariants().unwrap();
+        world.sync_fame_fixture();world.validate_invariants().unwrap();
     }
 
     #[test]
@@ -1032,7 +1033,7 @@ mod tests {
         assert_eq!((world.players[ME.index()].wallet-maker,customer-world.players[OTHER.index()].wallet),(30,30),"and the work is paid for");
         assert!(world.standing.commitments[0].obligations.iter().skip(1).all(|duty|duty.status==OStatus::Met),"the smith kept their side: {:?}",world.standing.commitments[0].obligations);
         let now=world.time;world.queue.retain(|&(time,_),_|time>now);
-        world.validate_invariants().unwrap();
+        world.sync_fame_fixture();world.validate_invariants().unwrap();
     }
 
     #[test]

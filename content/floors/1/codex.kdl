@@ -373,21 +373,25 @@ creature "Ruin Kobold Sentry" {
 icon "Ruin Kobold Sentry" shape="kobold-spear" a="cowhide" b="boar-brown" c="bog-iron"
 creature "Ruin Kobold Guard" {
     says "Posted at a doorway in the warrens with an axe. It does not leave the door. The axe goes up slowly and comes down fast on whatever limb has been put through the opening, and a guard that has been drawn out of its doorway into the open is half the trouble it was."
+    sign "A doorway swept clean of rubble, with one axe-notch worn into the lintel at head height and no tracks leading away from it."
     eats "Warren Mushrooms" "Cistern Rats" "Mutton"
 }
 icon "Ruin Kobold Guard" shape="kobold-axe" a="cowhide" b="boar-brown" c="bog-iron"
 creature "Ruin Kobold Trooper" {
     says "Carries an iron mace cast in one piece and uses it on the arm that holds a sword. The swing is wide, wound up over the shoulder, and easy to see coming for anyone who is looking at the mace and not at the kobold's face. Troopers hold the flooded den and have strung its old web into trip lines."
+    sign "Old web strung ankle-high across the flooded den's entrance, and fresh mace scars on the nearest wall."
     eats "Warren Mushrooms" "Cistern Rats" "Mutton"
 }
 icon "Ruin Kobold Trooper" shape="kobold-mace" a="cowhide" b="boar-brown" c="bog-iron"
 creature "Ruin Kobold Vanguard" {
     says "The one sent in first. It carries a heavy chopping blade and never covers up, trading any blow for any blow, and it has more blows in it than most people do. The top tier of the tower is theirs, and one is kept behind a hanging in a guardroom there for whoever searches too well."
+    sign "Chop marks in the beams of every passage, always on the side nearest the way in, and wide scuffs where a heavy body stood its ground."
     eats "Warren Mushrooms" "Cistern Rats" "Mutton"
 }
 icon "Ruin Kobold Vanguard" shape="kobold-blade" a="cowhide" b="boar-brown" c="bog-iron"
 creature "Ruin Kobold Sentinel" {
     says "The lord's own guard, behind a breastplate of kobold iron beaten thicker than they beat anything else. It stands in his hall and lets the fight come to it, and covers up sooner than any other rank. The plate is what it trusts. It comes away sound only if nothing ever got through to the body beneath, which means going round the plate, to the head or the limbs."
+    sign "A hall floor polished in one place by a long standing watch, with iron filings in the cracks of the paving round it."
     eats "Warren Mushrooms" "Cistern Rats" "Mutton"
 }
 icon "Ruin Kobold Sentinel" shape="kobold-blade" a="cowhide" b="bog-iron" c="bog-iron"

@@ -1,0 +1,164 @@
+pack "world"
+
+// The traps, hidden rooms and chance of floor 7: the levee and the strand, the smugglers' cove and the tide cave,
+// and the three levels of the Wyrm Labyrinth in the warm black headland.
+
+trap "levee-cut-pit" {
+    location "River Levee"
+    kind "pit"
+    difficulty 450
+    describe "A hole dug at a place where rain has cut the levee's side, and roofed with turf to match the crest."
+}
+
+trap "post-reed-cord" {
+    location "River Levee"
+    kind "snare"
+    difficulty 450
+    describe "A cord of twisted reed run between two flood-marked posts at ankle height, the same colour as the grass."
+}
+
+trap "marsh-crust-hollow" {
+    location "Salt Marsh"
+    kind "pit"
+    difficulty 500
+    describe "White salt crust cut round a hollow and set back over soft mud, so that it looks like the crust beside it."
+}
+
+trap "frond-spine-spring" {
+    location "Palm Shore"
+    kind "dart"
+    difficulty 500
+    describe "A palm frond bent back on a cord and bristling with ray spines, which swings when the cord at its foot is touched."
+}
+
+trap "tide-line-shells" {
+    location "Palm Shore"
+    kind "alarm"
+    difficulty 450
+    describe "Shells strung on a line just above the tide mark, which clatter together all the way along the strand."
+}
+
+trap "dune-undercut" {
+    location "Red-Dune Estuary"
+    kind "pit"
+    difficulty 550
+    describe "The dry rim of a dune undercut from the wet shelf side, so that it holds a footprint and then lets go."
+}
+
+trap "cave-drip-wick" {
+    location "Tide Cave"
+    kind "snuffer"
+    difficulty 500
+    describe "A gutter cut in the low ceiling of the tide cave to carry the drip onto whatever lamp comes through."
+}
+
+trap "cove-driftwood-stack" {
+    location "Smuggler's Cove"
+    kind "alarm"
+    difficulty 550
+    describe "Driftwood stacked loose above the highest water mark, balanced to come down with a roar at a touch."
+}
+
+trap "drain-lip-hollow" {
+    location "Wyrm Labyrinth"
+    kind "pit"
+    difficulty 600
+    describe "The south side of the drain lip in the entry court, hollow under a plate that tips under a second foot."
+}
+
+trap "shell-marker-line" {
+    location "Wyrm Labyrinth Level 2"
+    kind "alarm"
+    difficulty 650
+    describe "A palm-sized shell wedged at the stair's head to mark its safe edge, tied to a line that sounds when it is moved."
+}
+
+trap "salt-vent-breath" {
+    location "Wyrm Labyrinth Level 3"
+    kind "gas"
+    difficulty 700
+    describe "A wall vent crusted white with salt, which breathes out a hot stinging mist when the floor channels fill."
+}
+
+trap "hatch-flood-plate" {
+    location "Wyrm Labyrinth Level 3"
+    kind "pit"
+    difficulty 700
+    describe "The outline of a hatch under standing water, with nothing under it but a drop and a cold sump."
+}
+
+hidden-room "boat-shed" {
+    location "Palm Shore"
+    difficulty 1250
+    describe "A boat shed above the tide line, roofed with palm and left unlocked. Six can sleep between the keel-timbers."
+    rest
+}
+
+hidden-room "levee-post-box" {
+    location "River Levee"
+    difficulty 1300
+    describe "A hollow in a flood post, with a lid carved to look like the grain. Someone kept their gambling money in it."
+    cache col=1150
+}
+
+hidden-room "dry-pocket" {
+    location "Tide Cave"
+    difficulty 1200
+    describe "A dry pocket beyond the shell grit that the tide has never reached. The sea is a murmur here, and not a noise."
+    quiet
+}
+
+hidden-room "cove-ledge-den" {
+    location "Smuggler's Cove"
+    difficulty 1400
+    describe "A den under the black ledge where the drag marks end, with a pool in it. Whatever lives in it was fed."
+    lair "Mudjaw Crocodile" count=2
+}
+
+chance-at "River Levee" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Salt Marsh" {
+    happens "spring" odds=30
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Palm Shore" {
+    happens "cache" odds=25
+    happens "wounded-stranger" odds=40
+    happens "spring" odds=30
+}
+
+chance-at "Red-Dune Estuary" {
+    happens "wounded-stranger" odds=30
+    happens "cache" odds=20
+}
+
+chance-at "Tide Cave" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Smuggler's Cove" {
+    happens "cache" odds=30
+    happens "met-in-the-dark" odds=40
+}
+
+chance-at "Wyrm Labyrinth" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Wyrm Labyrinth Level 2" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Wyrm Labyrinth Level 3" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}

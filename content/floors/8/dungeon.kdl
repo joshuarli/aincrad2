@@ -1,0 +1,163 @@
+pack "world"
+
+// The traps, hidden rooms and chance of floor 8: the rope and plank work of the canopy and the grove, the resin
+// glade and the dead giant, and the three levels of the Black Crown Tree.
+
+trap "lashing-loop" {
+    location "Canopy Road"
+    kind "snare"
+    difficulty 450
+    describe "A loop of bark rope slipped under the lashings of a bridge, drawn up by a hidden cord when a boot comes down inside it."
+}
+
+trap "bark-flap-hollow" {
+    location "Canopy Road"
+    kind "pit"
+    difficulty 450
+    describe "A flap of bark laid over a rotted hollow in the limb, the same ridged grey as the road beside it."
+}
+
+trap "grove-knot-chimes" {
+    location "Bridge Grove"
+    kind "alarm"
+    difficulty 500
+    describe "Wooden chimes tied into the knots of a bridge rope. Every footfall on the bridge sets them clacking through the grove."
+}
+
+trap "root-net-snare" {
+    location "Flooded Roots"
+    kind "snare"
+    difficulty 500
+    describe "A net of root fibre slung under the black water between two buttresses, which rises and closes round a foot."
+}
+
+trap "resin-basin-snare" {
+    location "Resin Glade"
+    kind "snare"
+    difficulty 550
+    describe "A shallow basin of fresh resin hidden under leaf litter, which sets round a sole in a minute and holds."
+}
+
+trap "shelf-spore-puff" {
+    location "Resin Glade"
+    kind "gas"
+    difficulty 550
+    describe "A grey mushroom shelf on a trunk that bursts into spores when the bark below it is rapped."
+}
+
+trap "trunk-knot-flap" {
+    location "Hollow Trunk"
+    kind "pit"
+    difficulty 600
+    describe "One of the inner climbing knots is a cover over a shaft, with a rope-loop foothold hung on its lip."
+}
+
+trap "nest-shell-ladder" {
+    location "High Nest"
+    kind "alarm"
+    difficulty 600
+    describe "Dry nut shells threaded on the rungs of the living-branch ladder, which rattle to the top at a step."
+}
+
+trap "fork-resin-slick" {
+    location "Black Crown Tree"
+    kind "snare"
+    difficulty 600
+    describe "Resin laid thick on the root's right fork, so that a hand or a foot sticks and tears loose slowly."
+}
+
+trap "pale-plank-loop" {
+    location "Black Crown Tree Level 2"
+    kind "pit"
+    difficulty 650
+    describe "The hanging bridge's middle plank, replaced with pale wood that bends. Under it is a rope loop and a long drop."
+}
+
+trap "eddy-knot-hole" {
+    location "Black Crown Tree Level 3"
+    kind "pit"
+    difficulty 700
+    describe "A dead leaf circling in the bowl's eddy marks a knot-hole that is not dry. A tread above it leads to the one that is."
+}
+
+trap "bowl-root-chime" {
+    location "Black Crown Tree Level 3"
+    kind "alarm"
+    difficulty 700
+    describe "A thread of dried reeds knotted across the three roots, which sing together at the first contact."
+}
+
+hidden-room "keepers-hut" {
+    location "Bridge Grove"
+    difficulty 1250
+    describe "A bridge keeper's hut on a platform in the middle of the grove, dry under a pitched roof of bark, with a bunk for each of six."
+    rest
+}
+
+hidden-room "boatmans-store" {
+    location "Flooded Roots"
+    difficulty 1300
+    describe "A dry knot-hole between two buttresses, stocked by boatmen who trusted nobody to find it. A little of their savings is left."
+    cache col=1100
+}
+
+hidden-room "hail-hollow" {
+    location "High Nest"
+    difficulty 1200
+    describe "A hollow on the highest bough where hail lies the longest. No sound reaches it, not even the rain."
+    quiet
+}
+
+hidden-room "ape-shelf" {
+    location "Hollow Trunk"
+    difficulty 1400
+    describe "An inner shelf of the dead giant fitted with nest-beds and a ring of cracked nut shells. The apes who keep it are home."
+    lair "Branch Ape" count=3
+}
+
+chance-at "Canopy Road" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "Bridge Grove" {
+    happens "cache" odds=25
+    happens "wounded-stranger" odds=35
+}
+
+chance-at "Flooded Roots" {
+    happens "spring" odds=30
+    happens "wounded-stranger" odds=30
+}
+
+chance-at "Resin Glade" {
+    happens "wounded-stranger" odds=30
+    happens "cache" odds=25
+}
+
+chance-at "Hollow Trunk" {
+    happens "met-in-the-dark" odds=40
+    happens "cache" odds=25
+}
+
+chance-at "High Nest" {
+    happens "collapsed-passage" odds=40
+    happens "cache" odds=20
+}
+
+chance-at "Black Crown Tree" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Black Crown Tree Level 2" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Black Crown Tree Level 3" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}

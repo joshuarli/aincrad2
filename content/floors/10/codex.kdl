@@ -162,6 +162,7 @@ creature "Green-Scale Snakefolk" {
 }
 creature "Snakefolk Spearman" {
     says "Lean, belted in white cord, with a lacquered spear that has a knot of the same cord tied below the head. They keep the terraces and the road in ones and twos, and each fights alone. The spear is shown at the height of the eyes and then driven in at the belt; a blade that rushes them is let run along the shaft while the spearman steps behind a post. They are fencers and enjoy it. Farmers on the upper plots have watched two of them fight each other for a morning over which should stand at a gate."
+    sign "Two white cords tied to a gatepost, and a ring of shallow spear-point holes in the earth before it."
     eats "Hill Boar" "Castle Fowl"
 }
 creature "White-Coil Sentinel" {
@@ -171,10 +172,12 @@ creature "White-Coil Sentinel" {
 }
 creature "Castle Ashigaru" {
     says "A footman in ash-grey lamellar with a short blade, one sleeve stitched in red, and an iron cap with a face cloth. They come down to the terraces in files to take the castle's share of the harvest, and they are the only one of the castle's people who fight as a crowd. A footman breaks into a single file with its shoulder and cuts at the nearest hand, and with its back to a wall drives the hilt into whatever is pressed against it. They keep the castle's fowl, and a file of them carrying baskets is as likely as a file carrying blades."
+    sign "A file of boot prints one behind the other down a terrace wall, and a strand of red thread caught on a bamboo stem."
     eats "Hill Boar" "Castle Fowl"
 }
 creature "Iron-Mask Samurai" {
     says "A warrior in dark iron scale and a full iron mask, with a red cord through the cheek of it, carrying the long two-handed sword of this floor. It stands at the pass and in the castle's upper courts. It bows before it fights. Then it cuts once, from shoulder to hip, and if that has settled the matter it lowers the blade beside the fallen and waits for the next to come forward; it will not strike a second person while the first is still standing against it, and it will yield when it is beaten. People who answer the bow are fought fairly. People who do not are still bowed to."
+    sign "A shallow bowing scuff in the dust where someone stood, and a single clean cut line across the post beside it."
     eats "Hill Boar" "Castle Fowl"
 }
 creature "Serpent Castle Duelist" {
@@ -217,3 +220,4 @@ creature "Red Stair Stoneguard" {
     sign "Red dust on a stair, where it has shifted."
     eats-nothing
 }
+item "White Coil Guard Spear" "A spear fitted below the head with the general's lacquered white crest, its fixing tongue still bent outward. Kuroe's fitters made the socket to tolerances they test with slips of hard steel."

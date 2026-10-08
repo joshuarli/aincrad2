@@ -155,6 +155,7 @@ fodder "Blind Seep Shrimp" "Colourless shrimp that come down with the seep throu
 // Creatures.
 creature "Reed Fishman" {
     says "The smallest and commonest, dull green, armed with a short boat hook. They are put where a towpath narrows. One plants the hook across the path and jabs at whoever tries to pass, standing its ground; when that has drawn everyone's eyes forward, another steps down into the canal with its blade low and comes up beside the last person in the file. Their gill slits open wide in warm rain, and they are boldest then. Gondoliers watch the water behind them at a narrows, not the path ahead."
+    sign "A boat hook propped across a narrow towpath, and a line of wet webbed prints leading from it back into the canal."
     eats "Lake Mullet" "Reed Bream" "Reed Crab" "Lake Water Chestnut"
 }
 creature "Fishman Netter" {
@@ -185,7 +186,7 @@ creature "Iron-Shell Crab" {
 creature "Mud Turtle" {
     says "A squat soft-shelled turtle, brown, with a hooked beak, which wears a patch of duckweed on its back all its life. It lies in the marsh channels and under the orchard's fallen branches eating pears, frogs and carelessness. It bites the boot that steps over it, and then tucks in its head and rolls into the narrowest channel it can find, where it cannot be got at."
     sign "Pears with one beak-shaped bite out of them float wherever it has been, and a patch of duckweed moving against the drift is the animal itself."
-    eats "Drowned Orchard Pear" "Marsh Frogs"
+    eats "Drowned Orchard Pear" "Marsh Frogs" "Cattail Shoot"
 }
 creature "Marsh Serpent" {
     says "A snake as long as a boat pole, reed-dark along the back with pale bars, and pale in the throat. It lives under the floating reed mat and eats frogs and small fish; herons eat it. It lifts its forebody clear of a channel and darts once at the leading leg, then slides under the mat until only its eyes are above water. It bites and leaves, and the marsh's reed cutters let it leave."
@@ -217,3 +218,5 @@ creature "Stone Drip Eel" {
     sign "A groove that is wet when the stone round it is dry has an eel in it."
     eats "Blind Seep Shrimp"
 }
+item "Shellback Quay Mace" "A mace headed with a length of the great turtle's keel, banded in iron where the stone is scored by the altar step. A Rovia smith makes them for boatmen, to be swung from a quay at what is in the water."
+item "Grandfather Glaive" "A glaive on half a length of the hippocampus's fin spine, with the old bream's grinding tooth pinned at the heel as a counterweight. It is shorter than the trophy it follows, and goes through a door the usual way."

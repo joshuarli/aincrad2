@@ -10,7 +10,7 @@ use hashbrown::HashMap;
 use a2_base::ids::{BossId, ChestId, CommitmentId, DwellingId, EventId, FightId, ItemId, LocationId, LotId, MonsterId, PlayerId, QuestId, RecipeId};
 use a2_base::SimTime;
 use a2_content::runtime::ChronicleName;
-use a2_content::{Content, ItemKind, ItemRarity, Made};
+use a2_content::{Content, ItemRarity, Made};
 use a2_protocol::{Bundle, Good, Proposal};
 use a2_sim::bridge::{FightLoot, FightResult};
 use a2_sim::life::lots::{lot_of_value, made_of_value};
@@ -116,8 +116,8 @@ pub struct ItemStory {
     pub hands: Vec<PlayerId>,
     /// The bosses whose fall it was at, in a kept fight.
     pub boss_falls: Vec<BossId>,
-    /// Whether it is a thing of note: made, tempered, rare or better, a boss's prize, a
-    /// book, something written, or something that has changed hands.
+    /// Whether it is a thing of note: only what is of a rare or better kind is followed, however
+    /// much has happened to a plainer one.
     pub of_note: bool,
     /// How much of a story it has to tell, for ranking one thing against another, and
     /// the part of that which is what happened to it rather than what it is.
@@ -483,9 +483,7 @@ impl Things {
             ItemOwner::Destroyed => Rests::Gone,
         };
         let made = matches!(came, Came::Made(_));
-        let prize = matches!(came, Came::Prize { .. });
-        let passed = steps.iter().any(|step| matches!(step.what, What::Passed { .. }));
-        let of_note = made || piece.plus > 0 || kind.rarity >= ItemRarity::Rare || prize || kind.kind == ItemKind::Book || piece.author.is_some() || passed;
+        let of_note = kind.rarity.is_followed();
         let fights = i64::try_from(steps.iter().filter(|step| matches!(step.what, What::Fought { .. })).count()).expect("fights fit");
         let tempered = i64::try_from(steps.iter().filter(|step| matches!(step.what, What::Tempered { won: true, .. })).count()).expect("temperings fit");
         let passes = i64::try_from(steps.iter().filter(|step| matches!(step.what, What::Passed { .. })).count()).expect("passes fit");
@@ -556,7 +554,7 @@ impl Things {
     /// Every thing of note, with the weight of its story, the weightiest first and then
     /// the lower id.
     pub fn items_of_note(&self, world: &World, content: &Content) -> Vec<(ItemId, i64)> {
-        let mut found: Vec<(ItemId, i64)> = world.items.iter().map(|piece| self.item_story(world, content, piece.id, false)).filter(|story| story.of_note).map(|story| (story.item, story.weight)).collect();
+        let mut found: Vec<(ItemId, i64)> = world.items.iter().filter(|piece| content.items[piece.kind.index()].rarity.is_followed()).map(|piece| self.item_story(world, content, piece.id, false)).filter(|story| story.of_note).map(|story| (story.item, story.weight)).collect();
         found.sort_by_key(|(item, weight)| (std::cmp::Reverse(*weight), *item));
         found
     }
@@ -566,6 +564,7 @@ impl Things {
 mod tests {
     use super::*;
     use a2_base::ids::{ItemKindId, LocationId};
+    use a2_content::ItemKind;
     use a2_protocol::Window;
     use a2_sim::life::lots::{lot_value, made_value};
     use a2_sim::life::{Lot, LotHeld};
@@ -595,9 +594,11 @@ mod tests {
 
     #[test]
     fn a_made_thing_tells_its_making_and_every_change_of_hands_in_order() {
-        let (mut world, content) = world(8);
+        let (mut world, mut content) = world(8);
         let recipe = content.recipes.iter().find(|recipe| matches!(recipe.makes, Made::Item(kind) if content.items[kind.index()].kind == ItemKind::Weapon)).expect("the pack makes a weapon");
         let Made::Item(kind) = recipe.makes else { unreachable!() };
+        // Only a thing of a rare kind is followed.
+        content.items[kind.index()].rarity = ItemRarity::Rare;
         let blade = thing(&mut world, kind, 0, 100, 4);
         let made = push(&mut world, &content, 100, ChronicleName::Made, &[0], Some(blade), made_value(recipe.id, Some(640), None));
         let first = push(&mut world, &content, 100, ChronicleName::RecipeFirst, &[0], Some(blade), i32::from(recipe.id.0));
@@ -634,6 +635,24 @@ mod tests {
         let things = Things::new(&world, &content);
         assert!(things.item_sketch(&world, &content, blade).weight > things.item_sketch(&world, &content, quiet).weight);
         assert_eq!(things.items_of_note(&world, &content).iter().map(|(item, _)| *item).collect::<Vec<_>>(), [blade, quiet]);
+    }
+
+    #[test]
+    fn a_thing_is_followed_only_if_its_kind_is_rare_however_much_happened_to_it() {
+        let (mut world, mut content) = world(8);
+        let kind = weapon(&content);
+        // Made, tempered, handed on and carried into a boss's fall: everything that once made a plain blade of note.
+        let blade = thing(&mut world, kind, 0, 100, 4);
+        push(&mut world, &content, 100, ChronicleName::Made, &[0], Some(blade), made_value(RecipeId(0), Some(640), None));
+        push(&mut world, &content, 200, ChronicleName::ItemTransferred, &[1, 0], Some(blade), TRANSFER_TO_SOMEONE);
+        push(&mut world, &content, 300, ChronicleName::Upgrade, &[2, 1], Some(blade), 1);
+        world.items[blade.index()].plus = 1;
+        let things = Things::new(&world, &content);
+        assert!(!things.item(&world, &content, blade).of_note);
+        assert!(things.items_of_note(&world, &content).is_empty());
+        content.items[kind.index()].rarity = ItemRarity::Rare;
+        assert!(things.item(&world, &content, blade).of_note);
+        assert_eq!(things.items_of_note(&world, &content).iter().map(|(item, _)| *item).collect::<Vec<_>>(), [blade]);
     }
 
     #[test]

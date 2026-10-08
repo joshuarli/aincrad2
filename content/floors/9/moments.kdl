@@ -1,0 +1,342 @@
+pack "world"
+
+moment "One red petal" {
+    title "One red petal"
+    describe "A single red petal lies on a frozen trough, the only red thing on the floor. It came down out of the cloud, and the children are told the cloud grew it."
+    location "Hound Fields"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 15
+    days 0 65535
+    notice 450
+    keepsake "Pressed winter petal"
+}
+
+item "Pressed winter petal" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Red on black" {
+    title "Red on black"
+    describe "On the few evenings when the low sun gets in under the lid of cloud, the whole moor is lit from the side. Every wall throws a shadow a field long."
+    location "Black Moor"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 16 19
+    days 21 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Steam on the black ground" {
+    title "Steam on the black ground"
+    describe "Steam rises from a patch of bare black ground over the burning seam, with a ewe lying peacefully on it. She does not get up as anyone passes."
+    location "Wyvern Crags"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 7 11
+    days 14 65535
+    notice 350
+    temperament "curiosity" at=350
+}
+
+moment "A fin along the road" {
+    title "A fin along the road"
+    describe "Over pale gravel behind the retaining wall a fin moves along the Queen's Road Water. A traveller once followed it a whole dawn without finding where the pool ended."
+    location "Queen's Way"
+    occasion "fish"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 9
+    days 42 65535
+    notice 450
+}
+
+moment "The Last Castle Light" {
+    title "The Last Castle Light"
+    describe "From beyond the last wall the castle's windows show one by one under the cloud, high up, steady and small. Veld has a name for the last one, and sits watching it."
+    location "Veld"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 17 21
+    days 7 65535
+    notice 450
+}
+
+moment "The wind in the wall" {
+    title "The wind in the wall"
+    describe "Every dry stone wall is built with gaps so the wind passes through, and each whistles at the pitch of its own stones. A person walking along one hears a slow tune."
+    location "Hound Fields"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 17
+    days 0 65535
+    notice 350
+    keepsake "Wall-top wool tuft"
+}
+
+item "Wall-top wool tuft" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The long watch at the loch" {
+    title "The long watch at the loch"
+    describe "One grassy bank of the Black Moor Loch is comfortable enough for a long watch. The line lies on the dark water and no fish disturbs it for an hour."
+    location "Black Moor"
+    occasion "fish"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 12
+    days 28 65535
+    notice 350
+}
+
+moment "A bell going away" {
+    title "A bell going away"
+    describe "A castle hound's bell is heard far off over the walls, going away along a track. It rings less and less, and the wind fills the place where it was."
+    location "Hound Fields"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 16 20
+    days 35 65535
+    notice 350
+    keepsake "Clapperless hound bell"
+}
+
+item "Clapperless hound bell" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The bilberry day" {
+    title "The bilberry day"
+    describe "On the one still day both towns go out with combs and baskets and pick until dark. Everyone comes home with hands stained blue-black to the wrist, which are not washed that night."
+    location "Veld"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 18
+    days 0 65535
+    notice 450
+    weather "clear"
+    keepsake "Bilberry-stained cloth"
+}
+
+item "Bilberry-stained cloth" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Blue hands in a basin" {
+    title "Blue hands in a basin"
+    describe "A child is shown her own blue hands in a basin of water. She says nothing, and then holds them up for the whole street."
+    location "Karn"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 18
+    days 14 65535
+    notice 350
+}
+
+moment "The second helping" {
+    title "The second helping"
+    describe "The oat pot sits just inside the hearth at the Low Hearth, so a second helping is still hot at the end of a long account of the road."
+    location "Karn"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 23
+    days 7 65535
+    notice 350
+}
+
+moment "Milk with bilberry" {
+    title "Milk with bilberry"
+    describe "The Bilberry Door opens behind a wind screen, and the warm milk comes streaked purple. The pudding is the same colour as everyone's fingers."
+    location "Veld"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 23
+    days 28 65535
+    notice 350
+}
+
+moment "Cloudberries by the drain" {
+    title "Cloudberries by the drain"
+    describe "Amber cloudberries grow low among the drainage stones of the hidden road and nowhere easier. They are soft and sharp, and gathered by people who do not say where they were."
+    location "Queen's Way"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 15
+    days 28 65535
+    notice 450
+}
+
+moment "Bilberries in the frost" {
+    title "Bilberries in the frost"
+    describe "Bilberries are picked through thin frost, each berry cold enough to hurt the teeth. They stain everything, which is how a picker is known for a week after."
+    location "Hound Fields"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 14
+    days 0 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Kale after frost" {
+    title "Kale after frost"
+    describe "Ridge kale gone wild behind a fallen block is sweeter after a frost. At its best when everything else is finished, it is picked with a cold hand and eaten at once."
+    location "Basalt Steps"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 15
+    days 14 65535
+    notice 350
+}
+
+moment "Heather tips from a crack" {
+    title "Heather tips from a crack"
+    describe "The soft ends of the dark heather are taken from sheltered cracks, since the windward stems are only wood. Rubbed between the fingers they smell of honey and smoke."
+    location "Black Moor"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 16
+    days 49 65535
+    notice 350
+}
+
+moment "A name said back" {
+    title "A name said back"
+    describe "The gate watch repeats a stranger's name back to him, to be sure of it. He says it carefully and does not smile, and the stranger finds himself standing straighter."
+    location "Veld"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 18
+    days 0 65535
+    notice 350
+}
+
+moment "The cairn" {
+    title "The cairn"
+    describe "Everyone who passes the cairn beside the loch path adds a stone, and it stands higher than a rider. The bottom course is eight column ends, and a person can find them by their six sides."
+    location "Black Moor"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 17
+    days 35 65535
+    notice 350
+    keepsake "Six-sided basalt chip"
+}
+
+item "Six-sided basalt chip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A road nobody sweeps" {
+    title "A road nobody sweeps"
+    describe "The hidden road is clear of weed and loose rock, though no one is seen to sweep it. Old hoof marks remain in the frost near the upper gate."
+    location "Queen's Way"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 49 65535
+    notice 350
+}
+
+moment "The wall mended overnight" {
+    title "The wall mended overnight"
+    describe "On the far side of the Hound Fields a length of wall has been mended overnight by nobody from either town. The stones are still dark with the rain they were lifted from."
+    location "Hound Fields"
+    occasion "vista"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 9
+    days 21 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Weavers in the lofts" {
+    title "Weavers in the lofts"
+    describe "Weavers work the moor wool in lofts warmed by their chimneys. The shuttle goes across without sound, and the hearths below tick."
+    location "Karn"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 350
+}
+
+moment "A rivet for both towns" {
+    title "A rivet for both towns"
+    describe "The hearthmaker rivets a stove for Veld in the same lane as the one for Karn. He tests both with the same flat tap of the hammer."
+    location "Karn"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 350
+    keepsake "Stove rivet"
+}
+
+item "Stove rivet" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The mill that grinds twice" {
+    title "The mill that grinds twice"
+    describe "The mill grinds the oats twice, once coarse and once fine. The miller can tell by the sound which pass the stones are on."
+    location "Veld"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 42 65535
+    notice 350
+}
+
+moment "Fat on the hook" {
+    title "Fat on the hook"
+    describe "White cubes of clean ram fat go on the hook and soften in the loch by degrees. The burbot rise from the bed for them, and half of every batch has already been rendered in the kitchen."
+    location "Black Moor"
+    occasion "fish"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 10
+    days 56 65535
+    notice 350
+}

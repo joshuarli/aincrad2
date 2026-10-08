@@ -23,6 +23,12 @@ spelled!(
         Key => "key", Ingredient => "ingredient", Food => "food", Drink => "drink", Tool => "tool", Book => "book", Furnishing => "furnishing", Keepsake => "keepsake" }
 );
 spelled!(ItemRarity { Poor => "poor", Common => "common", Uncommon => "uncommon", Rare => "rare", Epic => "epic", Legendary => "legendary" });
+impl ItemRarity {
+    /// Whether things and counts of a kind this rare have their provenance followed: who made,
+    /// carried, handed on and used them. A plainer kind is only counted, however much happened
+    /// to its pieces, because following them costs more than anyone reads.
+    pub fn is_followed(self)->bool {self>=Self::Rare}
+}
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum VerbKind { Action, Act }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]

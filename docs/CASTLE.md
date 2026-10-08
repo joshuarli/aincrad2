@@ -336,7 +336,7 @@ materials share a character, so that gear says where it was made:
 
 ## 7. The voice
 
-The rules of [content/FLOORS-4-10-PROMPT.md](content/FLOORS-4-10-PROMPT.md) §2 hold
+The voice rules of [CONTENT.md](CONTENT.md) §3 hold
 for every floor: plain fantasy, no magic in people's hands, no machines, concrete
 names, nothing declared. Two are worth repeating because they are what keeps a
 hundred floors from being one floor a hundred times:

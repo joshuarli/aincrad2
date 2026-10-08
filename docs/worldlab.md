@@ -1003,8 +1003,9 @@ Hovering briefly or focusing any of them shows a small tooltip: what kind of thi
 it is, its name, and what its sheet opens with, links and all. A mention that stands
 for someone's figure carries a line of its own, shown under the name: the figure
 behind the word. A hover waits 120 ms before showing its tooltip, so a quick pass
-does not open one. Only one tooltip can be open at a time. Leaving a mention closes
-its tooltip immediately; a clear strip bridges the small gap to the tooltip so it
+does not open one. A mention inside a tooltip opens a tooltip of its own on top of it, and the chain
+stays open while the pointer is in any of it. Leaving a mention closes
+its tooltip, and those opened from it, immediately; a clear strip bridges the small gap to the tooltip so it
 remains reachable. Moving to another mention closes the old tooltip before the new
 hover delay. Karma's tooltip also lists the maximum lean for each eligible draw.
 Terms inside a tooltip can be clicked. Tooltips work inside open sheets
@@ -1296,6 +1297,10 @@ out, and what the living hold. Then it shows change over the run's days:
   Caught is fish by rarity from the waters' tallies; Eaten and drunk is the units
   of each kind taken as food or drink, by rarity; Sold lists only what happened:
   the catch sold to shops and, between people, the goods of kept sales by kind.
+  A row of rare or better kinds is a link: it opens the things of that rarity the world
+  followed, heaviest story first, each linking to its own sheet. Only kinds that are rare or
+  better are followed (`ItemRarity::is_followed`): their unique pieces, and the counts of food,
+  drink and fish whose making or catch is told. A plainer kind is only counted.
 - **Town prices for stock**: a row for each stock and a column for each town
   with a market, each cell a line through the weekly prices
   (`World::stock_prices_by_week`) ending on this week's figure. A row shares
@@ -1952,10 +1957,11 @@ easily as a first:
 - The Floor guide's player column lists everyone in that tab, can be sorted by each field,
   and searches by name. With one snapshot, its graph traces levels over days; with several,
   it compares the selected rank across the floor snapshots through that tab.
-- In a world of more than five hundred people (`FULL_SHEETS`) not everyone has
-  the full sheet: those the page itself names, in its story, its panels and
-  the first thirty of the Floor guide's player column by XP, have it, and everyone else a brief one (who they are in
-  a line, their figures, their lifeline and their story) that says it is brief.
+- Everyone a tab lists has the full sheet. `FULL_SHEETS` in `report/sheets.rs` is the knob for
+  the size of the page and is unbounded by default; set below the number of people, only those
+  the page itself names, in its story, its panels and the first thirty of the Floor guide's
+  player column by XP, and within its first places in the standings, have it, and everyone else
+  a brief one (who they are in a line and their figures) that says it is brief.
 
 The guide's links are three short lists: the run at a glance, its story, and its
 records. Chapter and panel titles are plain nouns.

@@ -1,0 +1,703 @@
+pack "world"
+
+item "Iceland Moss" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Iceland Moss" {
+    group "greens"
+    from how="forage" id="Black Moor"
+}
+
+item "Slate Lichen" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Slate Lichen" {
+    group "greens"
+    from how="forage" id="Black Moor"
+}
+
+find "Iceland Moss" {
+    location "Black Moor"
+    hours 0 23
+    rule "settles-stomach"
+    look-alike "Slate Lichen" cooked-as="Slate Lichen Fritters" difficulty=580 chance=350 harm="food-poisoned" trained="Iceland Moss is branched and bends like a leaf; Slate Lichen is flat, crusty and breaks like a cracker."
+}
+
+item "Crowberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Crowberry" {
+    group "fruit"
+    from how="forage" id="Black Moor"
+}
+
+find "Crowberry" {
+    location "Black Moor"
+    hours 0 23
+    rule "keeps-walking" amount=300 condition="long-stride"
+}
+
+item "Cowberry" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cowberry" {
+    group "fruit"
+    from how="forage" id="Hound Fields"
+}
+
+find "Cowberry" {
+    location "Hound Fields"
+    hours 0 23
+    rule "ends-hangover"
+}
+
+item "Sweet Gale Catkin" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sweet Gale Catkin" {
+    group "spice"
+    from how="forage" id="Black Moor"
+}
+
+item "Marsh Rosemary" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Marsh Rosemary" {
+    group "spice"
+    from how="forage" id="Black Moor"
+}
+
+find "Sweet Gale Catkin" {
+    location "Black Moor"
+    hours 0 23
+    rule "sharpens-notice" amount=240 condition="keen-notice"
+    look-alike "Marsh Rosemary" cooked-as="Marsh Rosemary Fritters" difficulty=600 chance=350 harm="dulled-notice" trained="Sweet Gale has a resin smell and gold dots on the underside of the leaf; Marsh Rosemary smells of camphor and is rusty-hairy beneath."
+}
+
+item "Heath Thyme" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Heath Thyme" {
+    group "spice"
+    from how="forage" id="Basalt Steps"
+}
+
+find "Heath Thyme" {
+    location "Basalt Steps"
+    hours 0 23
+    rule "warms" amount=300 condition="warmed-through"
+}
+
+item "Steam Flower" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Steam Flower" {
+    group "greens"
+    from how="forage" id="Wyvern Crags"
+}
+
+item "Frost Flower" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Frost Flower" {
+    group "greens"
+    from how="forage" id="Wyvern Crags"
+}
+
+find "Steam Flower" {
+    location "Wyvern Crags"
+    hours 0 23
+    rule "sound-sleep" condition="sound-sleep"
+    look-alike "Frost Flower" cooked-as="Frost Flower Fritters" difficulty=550 chance=350 harm="sleepless" trained="Steam Flower is warm to the hand on its stem; Frost Flower, from the cold ground beside it, is stiff and rimed."
+}
+
+item "Sundew Leaf" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sundew Leaf" {
+    group "greens"
+    from how="forage" id="Black Moor"
+}
+
+find "Sundew Leaf" {
+    location "Black Moor"
+    hours 0 23
+    rule "wakes" amount=150 condition="alert"
+}
+
+item "Wall Rye" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Wall Rye" {
+    group "grain"
+    from how="forage" id="Hound Fields"
+}
+
+find "Wall Rye" {
+    location "Hound Fields"
+    hours 0 23
+    rule "fills-more" amount=2
+}
+
+item "Meadowsweet" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Meadowsweet" {
+    group "sweet"
+    from how="forage" id="Queen's Way"
+}
+
+item "Bitter Meadow" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bitter Meadow" {
+    group "sweet"
+    from how="forage" id="Queen's Way"
+}
+
+find "Meadowsweet" {
+    location "Queen's Way"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Bitter Meadow" cooked-as="Bitter Meadow Fritters" difficulty=590 chance=350 harm="worn-down" trained="Meadowsweet smells sweet and has toothed, white-felted leaves beneath; Bitter Meadow smells of dust and is smooth beneath."
+}
+
+item "Mountain Sorrel" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Mountain Sorrel" {
+    group "greens"
+    from how="forage" id="Basalt Steps"
+}
+
+find "Mountain Sorrel" {
+    location "Basalt Steps"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+item "Winter Petal" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Winter Petal" {
+    group "sweet"
+    from how="forage" id="Basalt Steps"
+}
+
+find "Winter Petal" {
+    location "Basalt Steps"
+    hours 0 23
+    rule "eases-homesick"
+}
+
+item "Ember Moss" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Ember Moss" {
+    group "greens"
+    from how="forage" id="Wyvern Crags"
+}
+
+find "Ember Moss" {
+    location "Wyvern Crags"
+    hours 0 23
+    rule "gives-light" amount=90 condition="lantern-light"
+}
+
+item "Wall Rye Oat Cake" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Wall Rye Oat Cake" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Wall Rye Oat Cake" {
+    rule "fills-more" amount=2
+}
+
+recipe "wall-rye-oat-cake" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wall Rye Oat Cake" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wall Rye" 1
+    ingredient "Moor Oats" 1
+    servings 2
+}
+
+item "Crowberry Oat Bars" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Crowberry Oat Bars" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Crowberry Oat Bars" {
+    rule "keeps-walking" amount=300 condition="long-stride"
+}
+
+recipe "crowberry-oat-bars" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Crowberry Oat Bars" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Crowberry" 1
+    ingredient "Moor Oats" 1
+    servings 2
+}
+
+item "Iceland Moss Jelly" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Iceland Moss Jelly" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Iceland Moss Jelly" {
+    rule "settles-stomach"
+}
+
+recipe "iceland-moss-jelly" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Iceland Moss Jelly" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Iceland Moss" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Meadowsweet Pudding" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Meadowsweet Pudding" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Meadowsweet Pudding" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "meadowsweet-pudding" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Meadowsweet Pudding" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Meadowsweet" 1
+    ingredient "Milk" 1
+    servings 2
+}
+
+item "Sorrel and Kale" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Sorrel and Kale" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Sorrel and Kale" {
+    rule "no-kitchen"
+}
+
+recipe "sorrel-and-kale" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sorrel and Kale" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Mountain Sorrel" 1
+    ingredient "Ridge Kale" 1
+    servings 2
+}
+
+item "Sweet Gale Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Sweet Gale Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Sweet Gale Tea" {
+    rule "sharpens-notice" amount=240 condition="keen-notice"
+}
+
+recipe "sweet-gale-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sweet Gale Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sweet Gale Catkin" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Cowberry Water" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Cowberry Water" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Cowberry Water" {
+    rule "ends-hangover"
+}
+
+recipe "cowberry-water" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cowberry Water" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cowberry" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Heath Thyme Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Heath Thyme Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Heath Thyme Tea" {
+    rule "warms" amount=300 condition="warmed-through"
+}
+
+recipe "heath-thyme-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Heath Thyme Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Heath Thyme" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Sundew Cup" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Sundew Cup" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Sundew Cup" {
+    rule "wakes" amount=150 condition="alert"
+}
+
+recipe "sundew-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sundew Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Sundew Leaf" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Winter Petal Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Winter Petal Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Winter Petal Tea" {
+    rule "eases-homesick"
+}
+
+recipe "winter-petal-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Winter Petal Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Winter Petal" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+creature-taste "Ash-Wing Wyvern" {
+    loves "Basalt Ram Neck" does="stops-to-eat"
+    hates "Sweet Gale Catkin" does="driven-off"
+    note "An Ash-Wing Wyvern hunts the rams, and a heavy neck joint draws it to the ground. The resin smell of sweet gale sends it back to the rock."
+}
+
+creature-taste "Basalt Web Spider" {
+    loves "Ridge Vulture Breast" does="stops-to-eat"
+    hates "Bog Myrtle Tips" does="driven-off"
+    note "Vultures that hang in its web are what a Basalt Web Spider feeds on, and it comes down for a breast. Bog myrtle keeps spiders from a house, and it keeps this one too."
+}
+
+creature-taste "Basalt Ram" {
+    loves "Black Heather Tips" does="stops-to-eat"
+    hates "Sweet Gale Catkin" does="enraged"
+    note "A Basalt Ram browses heather tips and stops in mid-charge for a mouthful. Sweet gale's sharp resin turns it on the holder."
+}
+
+creature-taste "Blackrock Crawler" {
+    loves "Black Hound Shoulder" does="stops-to-eat"
+    hates "Heath Thyme" does="driven-off"
+    note "The Blackrock Crawler lives on carrion and scraps and takes a shoulder of hound at once. Heath thyme's smell sends it under the nearest stone."
+}
+
+creature-taste "Black Hound" {
+    loves "Basalt Ram Neck" does="leaves-fight"
+    hates "Bog Myrtle Tips" does="driven-off"
+    note "A Black Hound runs rams, and leaves a fight for the neck of one. The bitter bog myrtle in the air turns it away."
+}
+
+creature-taste "Crag Wyvern" {
+    loves "Black Hound Shoulder" does="stops-to-eat"
+    hates "Heath Thyme" does="driven-off"
+    note "A Crag Wyvern takes hounds off the moor, and a shoulder held out draws it down. Heath thyme on the warm ledge sends it up again."
+}
+
+creature-taste "Castle Hound" {
+    loves "Veld Stoneground Oatmeal" does="stops-to-eat"
+    hates "Sundew Leaf" does="enraged"
+    note "Castle hounds are fed oats from the keep, and a bowl of the finest oatmeal stops one in its patrol. Sundew leaf in the air enrages it."
+}
+
+creature-taste "Iron-Jaw Hound" {
+    loves "Ram Fat Bait" does="leaves-fight"
+    hates "Mountain Sorrel" does="enraged"
+    note "An Iron-Jaw Hound will leave its quarry for rendered ram fat. Mountain sorrel's sour smell sends it at the holder."
+}
+
+creature-taste "Ridge Vulture" {
+    loves "Black Hound Shoulder" does="stops-to-eat"
+    hates "Meadowsweet" does="driven-off"
+    note "A Ridge Vulture drops on a shoulder of hound as on any carcass. Meadowsweet's honey scent is the wrong smell for meat, and it will not land."
+}
+
+gift-rule "Winter Petal" {
+    welcome "curiosity" 0
+}
+
+gift-rule "Frost Flower" {
+    slight "curiosity" 0
+}
+
+item "Slate Lichen Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Slate Lichen Fritters" {
+    savour "grain"
+}
+
+recipe "slate-lichen-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Slate Lichen Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Slate Lichen" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Marsh Rosemary Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Marsh Rosemary Fritters" {
+    savour "grain"
+}
+
+recipe "marsh-rosemary-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Marsh Rosemary Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Marsh Rosemary" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Frost Flower Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Frost Flower Fritters" {
+    savour "grain"
+}
+
+recipe "frost-flower-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Frost Flower Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Frost Flower" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Bitter Meadow Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Bitter Meadow Fritters" {
+    savour "grain"
+}
+
+recipe "bitter-meadow-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bitter Meadow Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Bitter Meadow" 1
+    ingredient "Flour" 1
+    servings 2
+}

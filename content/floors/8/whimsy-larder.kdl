@@ -1,0 +1,703 @@
+pack "world"
+
+item "Bridge Lichen" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bridge Lichen" {
+    group "greens"
+    from how="forage" id="Bridge Grove"
+}
+
+item "Dead Bark Lichen" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Dead Bark Lichen" {
+    group "greens"
+    from how="forage" id="Bridge Grove"
+}
+
+find "Bridge Lichen" {
+    location "Bridge Grove"
+    hours 0 23
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+    look-alike "Dead Bark Lichen" cooked-as="Dead Bark Lichen Fritters" difficulty=590 chance=350 harm="dulled-notice" trained="Bridge Lichen is damp and springy; Dead Bark Lichen is dry, flakes and smells of old paper."
+}
+
+item "Rose-Tree Bud" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Rose-Tree Bud" {
+    group "fruit"
+    from how="forage" id="Canopy Road"
+}
+
+item "Rose Gall" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Rose Gall" {
+    group "fruit"
+    from how="forage" id="Canopy Road"
+}
+
+find "Rose-Tree Bud" {
+    location "Canopy Road"
+    hours 0 23
+    rule "lifts-table" condition="in-good-spirits"
+    look-alike "Rose Gall" cooked-as="Rose Gall Fritters" difficulty=570 chance=350 harm="worn-down" trained="A Rose-Tree Bud is soft and scented; a Rose Gall is hard as a knuckle and smells of nothing."
+}
+
+item "Amber Chew" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Amber Chew" {
+    group "sweet"
+    from how="forage" id="Resin Glade"
+}
+
+find "Amber Chew" {
+    location "Resin Glade"
+    hours 0 23
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+item "Fern Fiddle" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Fern Fiddle" {
+    group "greens"
+    from how="forage" id="Flooded Roots"
+}
+
+item "Bracken Tip" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bracken Tip" {
+    group "greens"
+    from how="forage" id="Flooded Roots"
+}
+
+find "Fern Fiddle" {
+    location "Flooded Roots"
+    hours 0 23
+    rule "settles-stomach"
+    look-alike "Bracken Tip" cooked-as="Bracken Tip Fritters" difficulty=600 chance=350 harm="food-poisoned" trained="A Fern Fiddle is smooth and bright; a Bracken Tip is hairy and its stalk is thicker and grey-green."
+}
+
+item "Milk Walnut" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Milk Walnut" {
+    group "grain"
+    from how="forage" id="Bridge Grove"
+}
+
+find "Milk Walnut" {
+    location "Bridge Grove"
+    hours 0 23
+    rule "no-kitchen"
+}
+
+item "Rope Orchid" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Rope Orchid" {
+    group "sweet"
+    from how="forage" id="Canopy Road"
+}
+
+find "Rope Orchid" {
+    location "Canopy Road"
+    hours 0 23
+    rule "eases-homesick"
+}
+
+item "Black Water Cress" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Black Water Cress" {
+    group "greens"
+    from how="forage" id="Flooded Roots"
+}
+
+find "Black Water Cress" {
+    location "Flooded Roots"
+    hours 0 23
+    rule "wakes" amount=180 condition="alert"
+}
+
+item "Sleep Shelf" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Sleep Shelf" {
+    group "mushroom"
+    from how="forage" id="Resin Glade"
+}
+
+item "Wake Shelf" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Wake Shelf" {
+    group "mushroom"
+    from how="forage" id="Resin Glade"
+}
+
+find "Sleep Shelf" {
+    location "Resin Glade"
+    hours 0 23
+    rule "sound-sleep" condition="sound-sleep"
+    look-alike "Wake Shelf" cooked-as="Wake Shelf Fritters" difficulty=550 chance=350 harm="sleepless" trained="Sleep Shelf is cream-white and sticks to a finger; Wake Shelf is grey and dry, with a thin red edge."
+}
+
+item "Tree Pepper" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Tree Pepper" {
+    group "spice"
+    from how="forage" id="Canopy Road"
+}
+
+find "Tree Pepper" {
+    location "Canopy Road"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+item "Bridge Fig" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Bridge Fig" {
+    group "fruit"
+    from how="forage" id="Bridge Grove"
+}
+
+find "Bridge Fig" {
+    location "Bridge Grove"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+}
+
+item "Trunk Honey" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Trunk Honey" {
+    group "sweet"
+    from how="forage" id="Hollow Trunk"
+}
+
+find "Trunk Honey" {
+    location "Hollow Trunk"
+    hours 0 23
+    rule "grade-gentler"
+}
+
+item "Foxfire Shelf" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Foxfire Shelf" {
+    group "mushroom"
+    from how="forage" id="Flooded Roots"
+}
+
+find "Foxfire Shelf" {
+    location "Flooded Roots"
+    hours 0 23
+    rule "gives-light" amount=120 condition="lantern-light"
+}
+
+item "Milk Walnut Paste" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Milk Walnut Paste" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Milk Walnut Paste" {
+    rule "no-kitchen"
+}
+
+recipe "milk-walnut-paste" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Milk Walnut Paste" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Milk Walnut" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Fern Fiddle Pot" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Fern Fiddle Pot" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Fern Fiddle Pot" {
+    rule "settles-stomach"
+}
+
+recipe "fern-fiddle-pot" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Fern Fiddle Pot" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Fern Fiddle" 1
+    ingredient "Green Breadfruit" 1
+    servings 2
+}
+
+item "Rose-Tree Bud Salad" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Rose-Tree Bud Salad" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Rose-Tree Bud Salad" {
+    rule "lifts-table" condition="in-good-spirits"
+}
+
+recipe "rose-tree-bud-salad" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rose-Tree Bud Salad" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rose-Tree Bud" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Amber Chew Cakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Amber Chew Cakes" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Amber Chew Cakes" {
+    rule "keeps-walking" amount=240 condition="long-stride"
+}
+
+recipe "amber-chew-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Amber Chew Cakes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Amber Chew" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Trunk Honey Loaf" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Trunk Honey Loaf" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Trunk Honey Loaf" {
+    rule "grade-gentler"
+}
+
+recipe "trunk-honey-loaf" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Trunk Honey Loaf" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Trunk Honey" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Lichen Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Lichen Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Lichen Tea" {
+    rule "sharpens-notice" amount=200 condition="keen-notice"
+}
+
+recipe "lichen-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Lichen Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bridge Lichen" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Orchid Water" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Orchid Water" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Orchid Water" {
+    rule "eases-homesick"
+}
+
+recipe "orchid-water" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Orchid Water" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rope Orchid" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Cress Cup" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Cress Cup" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Cress Cup" {
+    rule "wakes" amount=180 condition="alert"
+}
+
+recipe "cress-cup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cress Cup" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Black Water Cress" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Tree Pepper Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Tree Pepper Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Tree Pepper Tea" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "tree-pepper-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Tree Pepper Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Tree Pepper" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Bridge Fig Cordial" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Bridge Fig Cordial" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Bridge Fig Cordial" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "bridge-fig-cordial" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bridge Fig Cordial" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Bridge Fig" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+creature-taste "Bark Viper" {
+    loves "Resin Beetle Larva" does="stops-to-eat"
+    hates "Tree Pepper" does="driven-off"
+    note "A Bark Viper uncoils for a fat grub as it would for a frog in the bark. Tree pepper in the air makes it draw back into the knot-hole."
+}
+
+creature-taste "Branch Ape" {
+    loves "Rose Apple" does="stops-to-eat"
+    hates "Tree Pepper" does="enraged"
+    note "A Branch Ape sits down on the nearest bough for a rose apple. Tree pepper in its eyes enrages it, and it charges the holder."
+}
+
+creature-taste "Bridge Mantis" {
+    loves "Hornbill Breast" does="stops-to-eat"
+    hates "Amber Chew" does="driven-off"
+    note "A Bridge Mantis takes a hornbill from the rail when it can, and a breast held out is the next best. Amber chew's stickiness is a thing it will not touch."
+}
+
+creature-taste "Canopy Hornbill" {
+    loves "Bridge Fig" does="stops-to-eat"
+    hates "Tree Pepper" does="enraged"
+    note "Hornbills strip figs from the strangler on the bridge posts, and drop to a held one. Tree pepper stings its bill and it strikes at the holder."
+}
+
+creature-taste "Green Tree Serpent" {
+    loves "Resin Beetle Larva" does="leaves-fight"
+    hates "Tree Lemongrass" does="driven-off"
+    note "The Green Tree Serpent lives on bark grubs, and a larva held out will draw it off a fight. The smell of tree lemongrass sends it up the trunk."
+}
+
+creature-taste "Resin Beetle" {
+    loves "Amber Chew" does="stops-to-eat"
+    hates "Black Water Cress" does="driven-off"
+    note "A Resin Beetle feeds on hardened resin and stops for a lump, even one in a hand. Black water cress has a sharp smell that sends it round the other side of the trunk."
+}
+
+creature-taste "Silk Spool Spider" {
+    loves "Foxfire Shelf" does="leaves-fight"
+    hates "Tree Lemongrass" does="driven-off"
+    note "Moths gather at a foxfire shelf's green glow, and the Silk Spool Spider leaves its fight to spin where they do. Tree lemongrass drives it back to the bark."
+}
+
+creature-taste "Saw-Wing Cicada" {
+    loves "Trunk Honey" does="leaves-fight"
+    hates "Tree Pepper" does="driven-off"
+    note "A Saw-Wing Cicada lives on sap and will leave a fight for the sweetness of trunk honey. Tree pepper dust sends it into the canopy."
+}
+
+creature-taste "Root Turtle" {
+    loves "Green Breadfruit" does="stops-to-eat"
+    hates "Tree Lemongrass" does="driven-off"
+    note "A Root Turtle grazes the breadfruit that falls into the flood and stops for one held out. The sharp smell of tree lemongrass sends it under."
+}
+
+gift-rule "Rope Orchid" {
+    welcome "curiosity" 0
+}
+
+gift-rule "Wake Shelf" {
+    slight "curiosity" 0
+}
+
+item "Dead Bark Lichen Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Dead Bark Lichen Fritters" {
+    savour "grain"
+}
+
+recipe "dead-bark-lichen-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Dead Bark Lichen Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Dead Bark Lichen" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Rose Gall Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Rose Gall Fritters" {
+    savour "grain"
+}
+
+recipe "rose-gall-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rose Gall Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Rose Gall" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Bracken Tip Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Bracken Tip Fritters" {
+    savour "grain"
+}
+
+recipe "bracken-tip-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Bracken Tip Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Bracken Tip" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Wake Shelf Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Wake Shelf Fritters" {
+    savour "grain"
+}
+
+recipe "wake-shelf-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wake Shelf Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Wake Shelf" 1
+    ingredient "Flour" 1
+    servings 2
+}

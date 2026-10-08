@@ -10,7 +10,7 @@ const KINDS:&[(char,&str,&str)]=&[
     ('e',"chip","battle"),('w',"chip work","work"),('x',"chip outing","expedition"),
     ('u',"ref","group"),('c',"ref","group"),('h',"ref","group"),('r',"ref","group"),
     ('y',"why","why"),('d',"ref","death"),('f',"ref","fact"),
-    ('q',"ref","record"),('a',"ref","record"),('n',"ref","record"),
+    ('q',"ref","record"),('a',"ref","record"),('n',"ref","record"),('t',"ref","record"),
 ];
 
 /// The class and kind a key implies, where it implies any. Keys of terms and the floor guide

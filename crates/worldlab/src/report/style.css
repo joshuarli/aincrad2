@@ -549,7 +549,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 :is(dt, th, h3, h4, .tag, .stage, .hpn) [data-term] { color: inherit; }
 
 /* ── Tooltip ─────────────────────────────────────────────────────────────── */
-/* One tooltip at a time. The clear strip bridges the gap back to its mention without an exit delay. */
+/* A mention inside a tooltip opens another on top of it. The clear strip bridges the gap back to its mention without an exit delay. */
 .tip {
     position: fixed;
     inset: 0 auto auto 0;

@@ -1,0 +1,155 @@
+pack "world"
+
+// The traps, hidden rooms and chance of floor 5: the reavers' work on the hills and the wash, the builders' work
+// in the grave field and under it, and the three levels of the Colossus Labyrinth.
+
+trap "ash-path-dust-pit" {
+    location "Ash Hills"
+    kind "pit"
+    difficulty 450
+    describe "A pit cut across a hillside path and skinned over with the grey dust every wind carries, so that the path seems whole."
+}
+
+trap "forum-drum-cord" {
+    location "Broken Forum"
+    kind "snare"
+    difficulty 450
+    describe "A hair cord run between two fallen column drums at ankle height, through a groove worn in the paving."
+}
+
+trap "forum-loose-slab" {
+    location "Broken Forum"
+    kind "pit"
+    difficulty 500
+    describe "A paving slab set loose over the mouth of an old drain. Its edges are packed with dust to match the lane."
+}
+
+trap "wash-pebble-string" {
+    location "Dry Wash"
+    kind "alarm"
+    difficulty 450
+    describe "Pebbles strung on a thread across the wash, which rattle on the first heel and are heard from the banks."
+}
+
+trap "grave-linen-dart" {
+    location "Grave Field"
+    kind "dart"
+    difficulty 500
+    describe "A marker whose cap hides a sprung slot. A strip of fresh linen tied beneath it draws the hand."
+}
+
+trap "grave-heap-charnel" {
+    location "Grave Field"
+    kind "charnel"
+    difficulty 550
+    describe "A heap of old bone set on the path where it narrows between two ranks of markers, arranged to be seen from afar."
+}
+
+trap "capital-powder-pit" {
+    location "Colossus Labyrinth"
+    kind "pit"
+    difficulty 550
+    describe "Paving laid loose over the sunk capital of the broken column, with a drop of powder underneath."
+}
+
+trap "court-stone-mouth" {
+    location "Colossus Labyrinth"
+    kind "idol"
+    difficulty 600
+    describe "A mouth carved low in a plinth, joined by a pipe to the far end of the court. It returns a whisper a breath late."
+}
+
+trap "plaque-slot-dart" {
+    location "Colossus Labyrinth Level 2"
+    kind "dart"
+    difficulty 650
+    describe "A bronze plaque rubbed blank at hand height, with a slot behind it that fires when the east wall's dust is trodden."
+}
+
+trap "gallery-bronze-cone" {
+    location "Colossus Labyrinth Level 2"
+    kind "snuffer"
+    difficulty 650
+    describe "A bronze cone on a swing arm, hung where the gallery narrows. It drops over a lamp carried past it."
+}
+
+trap "basin-rim-tilt" {
+    location "Colossus Labyrinth Level 3"
+    kind "pit"
+    difficulty 700
+    describe "A stone under the rim of the dry basin that sounds the same as its neighbours and tilts on a second tread."
+}
+
+trap "cistern-lime-vent" {
+    location "Colossus Labyrinth Level 3"
+    kind "gas"
+    difficulty 700
+    describe "A seam in the dry basin's floor that breathes out a cloud of lime dust when weight comes on it."
+}
+
+hidden-room "drum-cellar" {
+    location "Broken Forum"
+    difficulty 1250
+    describe "A cellar under a fallen column drum, cool and dry, with a drain that once carried the forum's rain. Six can lie in it end to end."
+    rest
+}
+
+hidden-room "bank-hollow" {
+    location "Dry Wash"
+    difficulty 1300
+    describe "A hollow dug into the undercut bank and closed with a flat stone. A reaver kept it, and left what was in it."
+    cache col=1100
+}
+
+hidden-room "cistern-stair" {
+    location "Lower Catacombs"
+    difficulty 1200
+    describe "A short stair to a cold chamber where black water stands without a ripple. Nothing here has made a sound in a long time."
+    quiet
+}
+
+hidden-room "gallery-guardroom" {
+    location "Colossus Labyrinth Level 2"
+    difficulty 1400
+    describe "A guardroom behind a door narrower than a shoulder, its benches still set round a table. It is manned."
+    lair "Grave Soldier" count=2
+}
+
+chance-at "Ash Hills" {
+    happens "wounded-stranger" odds=40
+    happens "cache" odds=20
+}
+
+chance-at "Broken Forum" {
+    happens "cache" odds=25
+    happens "spring" odds=25
+}
+
+chance-at "Dry Wash" {
+    happens "spring" odds=40
+    happens "wounded-stranger" odds=30
+    happens "cache" odds=20
+}
+
+chance-at "Lower Catacombs" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=40
+    happens "spring" odds=20
+}
+
+chance-at "Colossus Labyrinth" {
+    happens "met-in-the-dark" odds=60
+    happens "collapsed-passage" odds=30
+}
+
+chance-at "Colossus Labyrinth Level 2" {
+    happens "met-in-the-dark" odds=60
+    happens "wounded-stranger" odds=30
+    happens "collapsed-passage" odds=40
+}
+
+chance-at "Colossus Labyrinth Level 3" {
+    happens "met-in-the-dark" odds=60
+    happens "cache" odds=30
+    happens "spring" odds=30
+}

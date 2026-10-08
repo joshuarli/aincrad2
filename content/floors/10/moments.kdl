@@ -1,0 +1,344 @@
+pack "world"
+
+moment "The stair of mirrors" {
+    title "The stair of mirrors"
+    describe "In the morning each flooded terrace holds its own strip of sky, one below another down the hill. From the pass they look like a stair of mirrors."
+    location "Red Gate Pass"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 9
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Wool in the bamboo" {
+    title "Wool in the bamboo"
+    describe "A tuft of grey-white wool that came over the rim hangs in the bamboo like a blossom, and a sparrow is pulling at it. There is not a sheep on the floor."
+    location "Bamboo Hills"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 7 65535
+    notice 450
+    weather "clear"
+    keepsake "Hill cotton tuft"
+}
+
+item "Hill cotton tuft" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A violet in the cup" {
+    title "A violet in the cup"
+    describe "In the rainwater held by a sawn bamboo stem stands a single pale violet flower on a stalk no thicker than a hair. Laid on a blade, a petal parts under its own weight if the edge is true."
+    location "Bamboo Hills"
+    occasion "forage"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 28 65535
+    notice 450
+    temperament "curiosity" at=350
+    keepsake "Violet petal"
+}
+
+item "Violet petal" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The top of the cloud" {
+    title "The top of the cloud"
+    describe "Past the last terrace wall the cloud lies level to the horizon, the lid of the floor below. The sun comes in under the roof and the cloud goes the colour of the inside of a shell."
+    location "Stone Terraces"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 5 7
+    days 14 65535
+    notice 450
+    weather "clear"
+}
+
+moment "The clapper fills and falls" {
+    title "The clapper fills and falls"
+    describe "On an empty plot the bamboo clapper fills, tips, empties and falls back on its stone. It keeps going though there are no boars and nobody to hear it."
+    location "Stone Terraces"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 17
+    days 0 65535
+    notice 350
+}
+
+moment "The weir boards" {
+    title "The weir boards"
+    describe "The terrace keeper lifts one board at the weir and stands watching which way the water chooses. A thread goes left, and a plot far down the hill begins to shine."
+    location "Stone Terraces"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 12
+    days 21 65535
+    notice 350
+}
+
+moment "The Bamboo Wind Gap" {
+    title "The Bamboo Wind Gap"
+    describe "In a narrow clearing the stems knock on one side while the other stays still enough to hear a leaf land. A person can stand in the middle and hear both."
+    location "Bamboo Hills"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 16
+    days 35 65535
+    notice 350
+}
+
+moment "The pool in the forge" {
+    title "The pool in the forge"
+    describe "The forge's spring collects in a cold clean pool before a side channel carries part of it away. A line lowered in it hangs without drift, as in glass."
+    location "Hidden Forge"
+    occasion "fish"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 6 12
+    days 49 65535
+    notice 450
+}
+
+moment "The noodle knife" {
+    title "The noodle knife"
+    describe "At the Buckwheat Room the knife is heard cutting noodles before the tea arrives. Each stroke is the same as the last, and the table finds it is keeping time."
+    location "Sazanka"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 22
+    days 14 65535
+    notice 350
+}
+
+moment "A bowl on the step" {
+    title "A bowl on the step"
+    describe "A covered bowl of warm bean milk stands on the first step outside the upper gate, in the sun. By evening it is empty, and nobody watches to see who emptied it."
+    location "Kuroe"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 8 17
+    days 28 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Beans decided at serving" {
+    title "Beans decided at serving"
+    describe "At the Bean Bowl the household decides only at serving time which of the covered pots become a bowl and which a cup. Every table thinks it was given the better one."
+    location "Kuroe"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 17 22
+    days 21 65535
+    notice 350
+}
+
+moment "The bow, returned" {
+    title "The bow, returned"
+    describe "A masked figure at the top of a stair hands back a child's dropped bow, exactly as it was, and turns away. The child holds it for the rest of the day."
+    location "Serpent Road"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 16
+    days 42 65535
+    notice 350
+}
+
+moment "Persimmons on strings" {
+    title "Persimmons on strings"
+    describe "Persimmons picked late are hung in strings under the eaves to dry. The ones too astringent to eat until frost has been on them are the sweetest in the end."
+    location "Red Gate Pass"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 15
+    days 14 65535
+    notice 450
+    weather "clear"
+    keepsake "Persimmon string knot"
+}
+
+item "Persimmon string knot" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Maitake at the foot of an old tree" {
+    title "Maitake at the foot of an old tree"
+    describe "A ruffled grey-brown mass of maitake grows at the foot of an old broad-leaved tree, heavy as a child. Whoever finds it keeps the tree to themselves, since it fruits in the same place each year."
+    location "Bamboo Hills"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 15
+    days 35 65535
+    notice 350
+}
+
+moment "Shoots a day old" {
+    title "Shoots a day old"
+    describe "New bamboo shoots are cut before they have stood a day, pale and conical in their brown sheaths. Left two days more they are wood."
+    location "Bamboo Hills"
+    occasion "walk"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 6 10
+    days 0 65535
+    notice 350
+}
+
+moment "Mugwort cakes" {
+    title "Mugwort cakes"
+    describe "Mugwort grows silver along the verges of the road. The young leaves are pounded into cakes, and the cakes smell of the road for a week."
+    location "Serpent Road"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 16
+    days 49 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The last place to turn back" {
+    title "The last place to turn back"
+    describe "For as long as anyone knows, Kuroe has been the last place a person can turn back. Travellers going up stand a moment at the gate and look at the road."
+    location "Kuroe"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 18
+    days 0 65535
+    notice 350
+}
+
+moment "A blade practised late" {
+    title "A blade practised late"
+    describe "Eight dark posts stand in two rows of four in the shrine yard, crossed at shoulder height with old cuts. Late, someone practises a blade between them, and stops when anyone comes near."
+    location "Ronin Shrine"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 22
+    days 35 65535
+    notice 350
+}
+
+moment "The exposed turns" {
+    title "The exposed turns"
+    describe "The road coils in narrow exposed turns with a stone post at each, and screens of bamboo wherever a traveller might see the next bend. People take the turns one by one."
+    location "Serpent Road"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 21 65535
+    notice 350
+    keepsake "Viper's cast skin"
+}
+
+item "Viper's cast skin" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Lamps along the gallery" {
+    title "Lamps along the gallery"
+    describe "From the pass, lamps move along the castle's galleries one by one until morning. The watch never changes pace, and the walker on the road below stops to count them."
+    location "Red Gate Pass"
+    occasion "vista"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 19 23
+    days 28 65535
+    notice 450
+}
+
+moment "A fingertip down a seam" {
+    title "A fingertip down a seam"
+    describe "A fitter draws a fingertip down the seam of a sword guard with his eyes shut. He tests it with a slip of hard steel and says nothing at all if it is true."
+    location "Kuroe"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 350
+    keepsake "Fitter's test slip"
+}
+
+item "Fitter's test slip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Pellets of millet and rice" {
+    title "Pellets of millet and rice"
+    describe "Cooked millet and rice are pressed into pale sticky pellets for the carp and crucian of the weir. With salt, it is also what a terrace keeper has in his sleeve at midday."
+    location "Stone Terraces"
+    occasion "fish"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 14
+    days 56 65535
+    notice 350
+}
+
+moment "The copper gate" {
+    title "The copper gate"
+    describe "The smith at the copper gate works with the door open on a lane hedged in dark glossy leaf. Red winter petals blow in, and nobody sweeps them out."
+    location "Sazanka"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 28 65535
+    notice 350
+    keepsake "Red hedge petal"
+}
+
+item "Red hedge petal" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Boar fat on the hook" {
+    title "Boar fat on the hook"
+    describe "Cubes of hard white boar fat hold a hook in the cold spring water of the upper pools. The trout there will take little else."
+    location "Stone Terraces"
+    occasion "fish"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 10
+    days 42 65535
+    notice 350
+}

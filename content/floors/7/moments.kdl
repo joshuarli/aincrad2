@@ -1,0 +1,354 @@
+pack "world"
+
+moment "A spinner caught" {
+    title "A spinner caught"
+    describe "A winged seed comes spinning over the rim and a child catches it a hand above the sand. It has never sprouted in the salt, and nobody has seen its tree."
+    location "Palm Shore"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 17
+    days 0 65535
+    notice 450
+    weather "clear"
+    keepsake "Dried spinner"
+}
+
+item "Dried spinner" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The two-coloured water" {
+    title "The two-coloured water"
+    describe "From the first dry dune the river enters the sea as a brown ribbon. Its edges unravel into the blue without ever quite disappearing."
+    location "Red-Dune Estuary"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 9 16
+    days 14 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Yellow star on a seam" {
+    title "Yellow star on a seam"
+    describe "A small yellow star flowers along the planking of a drawn-up boat, rooted in old caulking. The seams it grows in have all stayed tight."
+    location "Rixio"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 8 16
+    days 21 65535
+    notice 450
+    temperament "curiosity" at=350
+    keepsake "Seam flower"
+}
+
+item "Seam flower" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Fish follow the seam" {
+    title "Fish follow the seam"
+    describe "Where fresh water meets salt, the fish run along the seam as along a wall. A line cast across it takes two kinds of catch at once."
+    location "Red-Dune Estuary"
+    occasion "fish"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 11
+    days 35 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The Unlit Shore" {
+    title "The Unlit Shore"
+    describe "From the last palms the sea goes over the black sill in a smooth lip that holds the last light. Behind, Volupta's lamps come on, and looking away from them there is only the pale surf."
+    location "Palm Shore"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 18 20
+    days 0 65535
+    notice 450
+}
+
+moment "Facing the sun" {
+    title "Facing the sun"
+    describe "A lizard-man stands on the far bank at sunrise, motionless, arms a little open. The light comes level along the river and nothing in the world moves but the water."
+    location "River Levee"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 7
+    days 7 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Boots in the surf" {
+    title "Boots in the surf"
+    describe "A man comes out of a gaming hall at dawn and walks straight into the surf with his boots on. He stands there a long time. Nobody who passes says anything."
+    location "Volupta"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 5 7
+    days 28 65535
+    notice 350
+    keepsake "Shell counter"
+}
+
+item "Shell counter" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Shade under the pilings" {
+    title "Shade under the pilings"
+    describe "In the hottest hours the fish lie in the shade under Palm Shore Landing. The bathers have the easy steps and nobody speaks above a murmur."
+    location "Palm Shore"
+    occasion "fish"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 11 15
+    days 42 65535
+    notice 350
+    weather "clear"
+}
+
+moment "A child on the scales" {
+    title "A child on the scales"
+    describe "A net weigher puts a child on his scale for nothing, calls the weight out loud and writes it on the child's palm. The child spends the day showing it."
+    location "Rixio"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 7 15
+    days 0 65535
+    notice 350
+}
+
+moment "The Lime Court" {
+    title "The Lime Court"
+    describe "In the Lime Court the dice sound through the next doorway, and the cake and the lime cup come without a wager or anything strong. A table of strangers has stopped counting."
+    location "Volupta"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 23
+    days 14 65535
+    notice 350
+}
+
+moment "The awnings go up" {
+    title "The awnings go up"
+    describe "The market's awnings go up one after another along the street, each unfurled by someone with a pole. By the last one, the street is a different colour."
+    location "Volupta"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 9
+    days 21 65535
+    notice 350
+}
+
+moment "Coconut boats" {
+    title "Coconut boats"
+    describe "Children float halves of coconut in the foam and race them to the first stick, steering with their toes. One is always lost to a wave, and always found."
+    location "Palm Shore"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 10 17
+    days 35 65535
+    notice 350
+    weather "clear"
+    keepsake "Coconut-shell cup"
+}
+
+item "Coconut-shell cup" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Crab rice at the River Spoon" {
+    title "Crab rice at the River Spoon"
+    describe "The back hearth of the River Spoon keeps crab rice ready for the landing crews. It comes up in a heavy pot, and the first spoonful is always from the bottom."
+    location "Rixio"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 17 22
+    days 7 65535
+    notice 350
+}
+
+moment "A coconut where it landed" {
+    title "A coconut where it landed"
+    describe "A coconut lies on the sand flattened at the end where it struck. Cracked, it holds firm white flesh and a small drink of clear water."
+    location "Palm Shore"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 16
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Limes above the salt" {
+    title "Limes above the salt"
+    describe "Small thin-skinned limes grow above the salt line, with more scent in the rind than juice in the fruit. A basket is a pocketful of the smell."
+    location "Salt Marsh"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 16
+    days 14 65535
+    notice 350
+}
+
+moment "Ginger behind the dune" {
+    title "Ginger behind the dune"
+    describe "Behind the first dry dune a pale knotted root comes out of the sand, sharper than the ginger grocers sell. It stains the knife yellow."
+    location "Red-Dune Estuary"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 16
+    days 49 65535
+    notice 350
+}
+
+moment "One plank left off" {
+    title "One plank left off"
+    describe "A boat stands on the slip with a single plank left off, waiting for the year's rise. The builder walks round it every morning and does not hurry."
+    location "Rixio"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 8 16
+    days 28 65535
+    notice 350
+}
+
+moment "Dark water under the bank" {
+    title "Dark water under the bank"
+    describe "Any bank on the levee might have a crocodile under it. The path goes along the water's edge, and people lean away from the river with their whole bodies."
+    location "River Levee"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 0 65535
+    notice 350
+}
+
+moment "The mouth of the cave" {
+    title "The mouth of the cave"
+    describe "The cave mouth floods with the morning water while the back chambers stay dry. Whoever goes in gets wet to the waist before the ceiling comes down to meet them."
+    location "Tide Cave"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 6 12
+    days 21 65535
+    notice 350
+}
+
+moment "One approach between walls" {
+    title "One approach between walls"
+    describe "Looking in at the cove from the split rock, there is one way down between walls and a line of drag marks that ends at the black ledge. Nobody comes this way twice by accident."
+    location "Smuggler's Cove"
+    occasion "vista"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 9 15
+    days 49 65535
+    notice 450
+}
+
+moment "The heap behind the river mouth" {
+    title "The heap behind the river mouth"
+    describe "On the first dry dune behind the river mouth a keel timber stands upright beside a grey heap of offcuts, taller than a man. Each builder carries a sliver out on the day the hull goes into the water."
+    location "Red-Dune Estuary"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 42 65535
+    notice 450
+    keepsake "Keel sliver"
+}
+
+item "Keel sliver" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The long-eyed needle" {
+    title "The long-eyed needle"
+    describe "An old netmaker works with a needle with an eye as long as a finger-joint. He has outlived the use of it and still reaches for it first."
+    location "Rixio"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 16
+    days 14 65535
+    notice 350
+    keepsake "Long-eyed needle"
+}
+
+item "Long-eyed needle" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Coir twisted on the knee" {
+    title "Coir twisted on the knee"
+    describe "A rope-maker rolls coconut husk fibre on her knee into a cord, adding a handful at a time. She uses the husks of the palms that grew the nuts."
+    location "Palm Shore"
+    occasion "forage"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 56 65535
+    notice 350
+    weather "clear"
+    keepsake "Coir twist"
+}
+
+item "Coir twist" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Roe for the cove" {
+    title "Roe for the cove"
+    describe "Orange roe is scraped from hen crabs and kept apart from the shell scraps. On the hook it draws the larger fish of the cove, and a cook will pay over an angler's head for what is left."
+    location "Smuggler's Cove"
+    occasion "fish"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 6 11
+    days 28 65535
+    notice 350
+}

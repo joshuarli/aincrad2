@@ -1,0 +1,374 @@
+pack "world"
+
+moment "Letters that flower" {
+    title "Letters that flower"
+    describe "After rain a thread of green rises in the cut of a carved letter. By noon red flowers the size of a lentil spell out words nobody can read."
+    location "Broken Forum"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 6 10
+    days 0 65535
+    notice 450
+    weather "clear"
+    keepsake "Four-letter rubbing"
+}
+
+item "Four-letter rubbing" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Watching the flour" {
+    title "Watching the flour"
+    describe "From the outer crest a pale curtain sifts down past the rim, slow as smoke. The level light turns it gold, and it settles on the slopes without a sound."
+    location "Ash Hills"
+    occasion "vista"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 15 18
+    days 7 65535
+    notice 450
+    weather "clear"
+    keepsake "White dust twist"
+}
+
+item "White dust twist" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The square of light" {
+    title "The square of light"
+    describe "At noon a bright square reaches the water far down the cistern shaft and lies there, perfectly sharp. The line goes through it and the square closes round the ripple."
+    location "Broken Forum"
+    occasion "fish"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 11 13
+    days 21 65535
+    notice 350
+    weather "clear"
+}
+
+moment "A column of dust walks" {
+    title "A column of dust walks"
+    describe "A column of white dust rises from a crest and walks down the slope, bending round each stone. At the foot of the hill it lies down and is the hill again."
+    location "Ash Hills"
+    occasion "walk"
+    flavour "wonder"
+    condition "inspired-wonder"
+    hours 12 16
+    days 35 65535
+    notice 350
+    weather "clear"
+    temperament "curiosity" at=350
+}
+
+moment "The shadow line" {
+    title "The shadow line"
+    describe "The standing columns lay a whole colonnade of shadow across paving where their neighbours have gone. People step into it as into a room."
+    location "Broken Forum"
+    occasion "vista"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 16
+    days 0 65535
+    notice 350
+}
+
+moment "The last wet stone" {
+    title "The last wet stone"
+    describe "At the seep one stone stays wet, and holds a small bright piece of sky that the dry ground does not. Dates hang over it and nothing else moves."
+    location "Dry Wash"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 9 17
+    days 14 65535
+    notice 350
+    weather "clear"
+    keepsake "Wet-stone pebble"
+}
+
+item "Wet-stone pebble" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A lamp in a niche" {
+    title "A lamp in a niche"
+    describe "Someone has left a stub of lamp in a wall niche for whoever comes next. The corridor keeps its cool, and smells of dry mortar and old wax."
+    location "Lower Catacombs"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 0 23
+    days 28 65535
+    notice 450
+    temperament "curiosity" at=350
+    keepsake "Candle stub"
+}
+
+item "Candle stub" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A boat with no sail" {
+    title "A boat with no sail"
+    describe "A small boat is cut deep into the smooth side of an old marker at the village edge, with a mast and no sail. New linen has been tied under its cap beside the faded strips, in a plain knot."
+    location "Shiyaya"
+    occasion "walk"
+    flavour "stillness"
+    condition "inspired-stillness"
+    hours 8 17
+    days 42 65535
+    notice 350
+    keepsake "Faded linen strip"
+}
+
+item "Faded linen strip" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "The wet finger" {
+    title "The wet finger"
+    describe "A child fills the carved letters of a wall with a wet finger and watches them darken. Behind the child, another is already doing the next wall."
+    location "Karluin"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 17
+    days 0 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Jars set out on a dry day" {
+    title "Jars set out on a dry day"
+    describe "Someone has set every jar they own out in the forum, in rows, on a dry day. It is not the day. They have decided it might be."
+    location "Karluin"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 9 15
+    days 14 65535
+    notice 350
+    weather "clear"
+}
+
+moment "Bread against the wall" {
+    title "Bread against the wall"
+    describe "The baker stretches dough against the oven wall until a marjoram leaf shows through it. He pulls it off with a flick, and a ring of children is waiting."
+    location "Shiyaya"
+    occasion "walk"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 6 10
+    days 7 65535
+    notice 450
+}
+
+moment "The press runs late" {
+    title "The press runs late"
+    describe "At harvest the date presses run by lamplight and the children are allowed the first pressings. They eat standing, and keep the stones to polish."
+    location "Shiyaya"
+    occasion "evening"
+    flavour "delight"
+    condition "inspired-delight"
+    hours 18 23
+    days 28 65535
+    notice 350
+    keepsake "Polished date stone"
+}
+
+item "Polished date stone" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A fig from a fallen drum" {
+    title "A fig from a fallen drum"
+    describe "A fig tree has split the paving, and its fruit can be reached by standing on a fallen drum. The warm fruit tastes of the stone it grew through."
+    location "Broken Forum"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 9 16
+    days 0 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Lentils at your feet" {
+    title "Lentils at your feet"
+    describe "Wild lentils grow low in the grey grass and are only found by looking down. A pod split with a thumbnail holds two flat seeds, and half a hill of them is a dinner."
+    location "Ash Hills"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 8 15
+    days 7 65535
+    notice 350
+    keepsake "Flat lentil pod"
+}
+
+item "Flat lentil pod" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Date wine, poured slowly" {
+    title "Date wine, poured slowly"
+    describe "The Shaded Arch pours date wine from a narrow-necked jar to leave the sediment behind. The tilt is slow, and the whole table watches it."
+    location "Karluin"
+    occasion "evening"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 18 23
+    days 21 65535
+    notice 350
+}
+
+moment "Marjoram between the slabs" {
+    title "Marjoram between the slabs"
+    describe "Grey marjoram grows in the limy cracks between burial slabs and gives up its scent under a thumb. It is the smell of every kitchen on the floor."
+    location "Grave Field"
+    occasion "forage"
+    flavour "appetite"
+    condition "inspired-appetite"
+    hours 10 16
+    days 14 65535
+    notice 350
+    weather "clear"
+    keepsake "Grave marjoram sprig"
+}
+
+item "Grave marjoram sprig" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "A reaver takes off a boot" {
+    title "A reaver takes off a boot"
+    describe "Far off on a crest a reaver sits down and takes a stone out of a boot. For a moment he is only a man on a hill, and then he puts the boot back on."
+    location "Ash Hills"
+    occasion "vista"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 10 16
+    days 21 65535
+    notice 350
+    weather "clear"
+}
+
+moment "The narrow door" {
+    title "The narrow door"
+    describe "The oldest doors are set narrower than a shoulder. Someone has to turn sideways and go through first, and the others hear the dust settle behind them."
+    location "Lower Catacombs"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 0 23
+    days 35 65535
+    notice 350
+}
+
+moment "The sump" {
+    title "The sump"
+    describe "Behind the lowest sealed niche a stair ends in clear black water. A line lowered into it is still going down after the rest of the party has stopped looking."
+    location "Sealed Ossuary"
+    occasion "fish"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 10 15
+    days 49 65535
+    notice 450
+}
+
+moment "The gates are shut" {
+    title "The gates are shut"
+    describe "At dusk the forum gates are shut and barred, the last handful of people hurrying in under them. Nobody speaks until the bar drops."
+    location "Karluin"
+    occasion "walk"
+    flavour "resolve"
+    condition "inspired-resolve"
+    hours 17 19
+    days 0 65535
+    notice 350
+}
+
+moment "The archive shelf" {
+    title "The archive shelf"
+    describe "The archive keeps shelves of rubbings taken from inscriptions nobody can read. A clerk matches a new sheet to an old one by the grain of the stone that took it."
+    location "Karluin"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 9 16
+    days 14 65535
+    notice 450
+}
+
+moment "Sorting the clasps" {
+    title "Sorting the clasps"
+    describe "In the fenced yard the bronze workers sort broken clasps into halves that once belonged together. They are right more often than the clasps' makers would have been."
+    location "Karluin"
+    occasion "walk"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 21 65535
+    notice 350
+    keepsake "Mended bronze clasp"
+}
+
+item "Mended bronze clasp" {
+    kind "keepsake"
+    rarity "common"
+    buy-price 0
+    sell-price 0
+}
+
+moment "Capers in salt" {
+    title "Capers in salt"
+    describe "The upper terrace's caper buds are picked from a ladder before they open, and laid in salt in the order they were picked. The jar tells the week."
+    location "Shiyaya"
+    occasion "forage"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 8 15
+    days 42 65535
+    notice 450
+    weather "clear"
+}
+
+moment "Date paste for the cistern" {
+    title "Date paste for the cistern"
+    describe "Dates are crushed and stiffened into pellets for the cistern fish. A clean portion is put aside for pan bread before the rest goes on the hooks."
+    location "Dry Wash"
+    occasion "fish"
+    flavour "craft"
+    condition "inspired-craft"
+    hours 7 14
+    days 56 65535
+    notice 350
+}

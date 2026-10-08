@@ -903,7 +903,7 @@ fn links_inside_a_sheet_open_through_the_same_handler_as_links_in_the_story() {
     assert!(script.contains("if (openModal(keyOf(mention), mention)) event.preventDefault();"));
     assert!(script.contains("entry.content.cloneNode(true)"));
     // The tooltip is served the same way, from the entry and not from the mention.
-    assert!(script.contains("const mention = event.target.closest?.(TIPPED);")&&script.contains("if (holder && shown?.el === holder) {")&&script.contains("entry.dataset.tip.split('\\n').map(line => tipLine('tip-text', line))"));
+    assert!(script.contains("const mention = event.target.closest?.(TIPPED);")&&script.contains("entry.dataset.tip.split('\\n').map(line => tipLine('tip-text', line))"));
 }
 #[test]
 fn a_life_story_links_the_people_and_places_it_names() {
@@ -1412,18 +1412,19 @@ fn a_floor_capped_guide_excludes_bosses_outside_the_runtime_order() {
     }
 }
 #[test]
-fn tooltips_wait_for_hover_intent_and_never_stack() {
+fn tooltips_wait_for_hover_intent_and_a_mention_inside_one_opens_another_on_top() {
     let script=include_str!("app.js");
     assert!(script.contains("const HOVER_DELAY = 120;")&&!script.contains("GRACE")&&!script.contains("closingTimer"),"hover waits briefly before opening, with no delayed exit");
-    assert!(script.contains("let shown = null;")&&!script.contains("const shown = [];"),"only one tooltip can exist at a time");
+    assert!(script.contains("const shown = [];")&&!script.contains("let shown = null;"),"the open tooltips form a chain, outermost first");
     assert!(script.contains("pendingTarget = target;")&&script.contains("if (pendingTarget !== target) return;")&&script.contains("openTip(target, pointer);"),"a quick pass over a mention cancels before the tooltip appears");
-    assert!(script.contains("if (holder && shown?.el === holder) {"),"hovering the open tooltip keeps it visible without opening a nested one");
+    assert!(script.contains("const depth = tipDepth(target);")&&script.contains("closeTip(depth);"),"a tooltip opened from a mention inside another leaves that one open");
     let pointerout=script.split("document.addEventListener('pointerout'").nth(1).unwrap_or("");
-    assert!(pointerout.contains("holder.contains(event.relatedTarget)")&&pointerout.contains("closeTip();"),"leaving the tooltip closes it immediately");
-    let pointerover=script.split("document.addEventListener('pointerover'").nth(1).unwrap().split("document.documentElement.addEventListener").next().unwrap();
-    let close_previous=pointerover.find("closeTip();").unwrap();
+    assert!(pointerout.contains("holder.contains(into)")&&pointerout.contains("shown.slice(at + 1).some(tip => tip.el.contains(into))")&&pointerout.contains("closeTip(at);"),"leaving a tooltip closes it and those opened from it, unless the pointer goes into one of them");
+    let pointerover=script.split("document.addEventListener('pointerover'").nth(1).unwrap().split("document.addEventListener('pointerout'").next().unwrap();
+    assert!(pointerover.contains("const depth = tipDepth(event.target);")&&pointerover.contains("closeTip(depth + 1);"),"hovering a tooltip keeps it and the chain that led to it, and closes any opened from it");
+    let close_previous=pointerover.find("closeTip(depth);").unwrap();
     let schedule_next=pointerover.find("scheduleTip(mention, event);").unwrap();
-    assert!(close_previous<schedule_next,"moving to a different mention closes the previous tooltip before the new delay");
+    assert!(close_previous<schedule_next,"moving to a different mention closes the tooltips beyond it before the new delay");
     let style=include_str!("style.css");
     assert!(!style.contains("tip-timer")&&!style.contains("tip-grace"),"immediate exit needs no grace timer");
     assert!(style.contains(".tip[data-side=\"above\"]::before { top: 100%; }")&&style.contains(".tip[data-side=\"below\"]::before { bottom: 100%; }"),"the transparent bridge lets the pointer enter the tooltip with immediate exit");
@@ -2238,6 +2239,18 @@ fn a_world_too_large_for_full_sheets_gives_them_to_the_people_the_page_names() {
     // In a world of ordinary size everyone has the full sheet, named or not.
     let ctx=context(&saved);
     assert!(sheet(&ctx,Ref::Player(PlayerId(3))).contains("<h3>Character</h3>"));
+}
+#[test]
+fn by_default_every_listed_person_has_the_full_sheet_however_large_the_world() {
+    let (saved,html)=climb();
+    assert!(saved.world.players.len()>20,"the run is larger than the cap sheets once had");
+    for tab in ["floor-1","floor-2"] {
+        for player in &saved.world.players {
+            let key=Ref::Player(player.id).key();
+            if !has_entry(html,tab,&key) {continue;}
+            assert!(full_sheet(html,tab,player.id).is_some(),"{tab}: {key} has only a brief sheet");
+        }
+    }
 }
 #[test]
 fn a_thing_and_a_creature_with_a_recipe_carry_their_picture_and_the_page_draws_it_once() {

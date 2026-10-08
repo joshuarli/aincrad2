@@ -1,0 +1,688 @@
+pack "world"
+
+item "Wash Rush" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Wash Rush" {
+    group "greens"
+    from how="forage" id="Dry Wash"
+}
+
+find "Wash Rush" {
+    location "Dry Wash"
+    hours 0 23
+    rule "keeps-walking" amount=300 condition="long-stride"
+}
+
+item "Cistern Fern" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Cistern Fern" {
+    group "greens"
+    from how="forage" id="Broken Forum"
+}
+
+find "Cistern Fern" {
+    location "Broken Forum"
+    hours 11 13
+    rule "ends-hangover"
+}
+
+item "Wall Purslane" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Wall Purslane" {
+    group "greens"
+    from how="forage" id="Broken Forum"
+}
+
+item "Wall Spurge" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Wall Spurge" {
+    group "greens"
+    from how="forage" id="Broken Forum"
+}
+
+find "Wall Purslane" {
+    location "Broken Forum"
+    hours 0 23
+    rule "settles-stomach"
+    look-alike "Wall Spurge" cooked-as="Wall Spurge Fritters" difficulty=560 chance=350 harm="jittery" trained="Wall Purslane is fleshy and bends without a sound; Wall Spurge snaps thin and bleeds a white sap."
+}
+
+item "Rain Poppy" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Rain Poppy" {
+    group "greens"
+    from how="forage" id="Ash Hills"
+}
+
+item "Horned Poppy" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Horned Poppy" {
+    group "greens"
+    from how="forage" id="Ash Hills"
+}
+
+find "Rain Poppy" {
+    location "Ash Hills"
+    hours 0 23
+    after "rain"
+    rule "sound-sleep" condition="sound-sleep"
+    look-alike "Horned Poppy" cooked-as="Horned Poppy Fritters" difficulty=540 chance=350 harm="sleepless" trained="A Rain Poppy head is round and smooth; a Horned Poppy's has a curved horn on top like a thorn."
+}
+
+item "Hearth Cumin" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Hearth Cumin" {
+    group "spice"
+    from how="forage" id="Dry Wash"
+}
+
+find "Hearth Cumin" {
+    location "Dry Wash"
+    hours 0 23
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+item "Dust Wormwood" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Dust Wormwood" {
+    group "greens"
+    from how="forage" id="Ash Hills"
+}
+
+find "Dust Wormwood" {
+    location "Ash Hills"
+    hours 0 23
+    rule "wakes" amount=150 condition="alert"
+}
+
+item "Barrow Barley" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Barrow Barley" {
+    group "grain"
+    from how="forage" id="Grave Field"
+}
+
+find "Barrow Barley" {
+    location "Grave Field"
+    hours 0 23
+    rule "fills-more" amount=3
+}
+
+item "Grave Thyme" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Grave Thyme" {
+    group "spice"
+    from how="forage" id="Grave Field"
+}
+
+item "Ghost Thyme" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Ghost Thyme" {
+    group "spice"
+    from how="forage" id="Grave Field"
+}
+
+find "Grave Thyme" {
+    location "Grave Field"
+    hours 0 23
+    rule "steadies-nerve" condition="steadied"
+    look-alike "Ghost Thyme" cooked-as="Ghost Thyme Fritters" difficulty=590 chance=350 harm="worn-down" trained="Grave Thyme has a woody stem and a sharp smell; Ghost Thyme is smooth, almost white, and smells of nothing."
+}
+
+item "Tamarisk Manna" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Tamarisk Manna" {
+    group "sweet"
+    from how="forage" id="Dry Wash"
+}
+
+find "Tamarisk Manna" {
+    location "Dry Wash"
+    hours 5 10
+    rule "no-kitchen"
+}
+
+item "Caper Blossom" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Caper Blossom" {
+    group "fruit"
+    from how="forage" id="Broken Forum"
+}
+
+find "Caper Blossom" {
+    location "Broken Forum"
+    hours 6 12
+    after "rain"
+    rule "eases-homesick"
+}
+
+item "Dust Truffle" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Dust Truffle" {
+    group "mushroom"
+    from how="forage" id="Ash Hills"
+}
+
+item "Pale Earthball" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Pale Earthball" {
+    group "mushroom"
+    from how="forage" id="Ash Hills"
+}
+
+find "Dust Truffle" {
+    location "Ash Hills"
+    hours 0 23
+    after "rain"
+    rule "grade-gentler"
+    look-alike "Pale Earthball" cooked-as="Pale Earthball Fritters" difficulty=620 chance=350 harm="food-poisoned" trained="A Dust Truffle is firm and marbled white inside; a Pale Earthball is purple-black inside and soft."
+}
+
+item "Tomb Lichen" {
+    rarity "rare"
+    kind "ingredient"
+    buy-price 18
+    sell-price 3
+}
+
+ingredient "Tomb Lichen" {
+    group "greens"
+    from how="forage" id="Lower Catacombs"
+}
+
+find "Tomb Lichen" {
+    location "Lower Catacombs"
+    hours 0 23
+    rule "gives-light" amount=90 condition="lantern-light"
+}
+
+item "Barrow Barley Flatbread" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Barrow Barley Flatbread" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Barrow Barley Flatbread" {
+    rule "fills-more" amount=3
+}
+
+recipe "barrow-barley-flatbread" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Barrow Barley Flatbread" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Barrow Barley" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Rush Pith Cakes" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Rush Pith Cakes" {
+    savour "sweet"
+    price 18
+}
+
+fare-rule "Rush Pith Cakes" {
+    rule "keeps-walking" amount=300 condition="long-stride"
+}
+
+recipe "rush-pith-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rush Pith Cakes" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wash Rush" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Truffled Lentil Pottage" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Truffled Lentil Pottage" {
+    savour "grain"
+    price 18
+}
+
+fare-rule "Truffled Lentil Pottage" {
+    rule "grade-gentler"
+}
+
+recipe "truffled-lentil-pottage" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Truffled Lentil Pottage" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dust Truffle" 1
+    ingredient "Hill Lentils" 1
+    servings 2
+}
+
+item "Purslane and Lentils" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Purslane and Lentils" {
+    savour "greens"
+    price 18
+}
+
+fare-rule "Purslane and Lentils" {
+    rule "settles-stomach"
+}
+
+recipe "purslane-and-lentils" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Purslane and Lentils" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Wall Purslane" 1
+    ingredient "Hill Lentils" 1
+    servings 2
+}
+
+item "Grave Thyme Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 18
+    sell-price 3
+}
+
+dish "Grave Thyme Stew" {
+    savour "red-meat"
+    price 18
+}
+
+fare-rule "Grave Thyme Stew" {
+    rule "steadies-nerve" condition="steadied"
+}
+
+recipe "grave-thyme-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Grave Thyme Stew" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Grave Thyme" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Wormwood Water" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Wormwood Water" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Wormwood Water" {
+    rule "wakes" amount=150 condition="alert"
+}
+
+recipe "wormwood-water" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wormwood Water" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Dust Wormwood" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Cistern Fern Water" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Cistern Fern Water" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Cistern Fern Water" {
+    rule "ends-hangover"
+}
+
+recipe "cistern-fern-water" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cistern Fern Water" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Cistern Fern" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+item "Cumin Tea" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Cumin Tea" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Cumin Tea" {
+    rule "warms" amount=240 condition="warmed-through"
+}
+
+recipe "cumin-tea" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Cumin Tea" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Hearth Cumin" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Rain Poppy Milk" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Rain Poppy Milk" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Rain Poppy Milk" {
+    rule "sound-sleep" condition="sound-sleep"
+}
+
+recipe "rain-poppy-milk" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Rain Poppy Milk" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Rain Poppy" 1
+    ingredient "Milk" 1
+    servings 2
+}
+
+item "Caper Blossom Water" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 18
+    sell-price 3
+}
+
+drink "Caper Blossom Water" {
+    kind "soft"
+    strength 0
+}
+
+fare-rule "Caper Blossom Water" {
+    rule "eases-homesick"
+}
+
+recipe "caper-blossom-water" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Caper Blossom Water" qty=1
+    difficulty 200
+    minutes 60
+    ingredient "Caper Blossom" 1
+    ingredient "Sugar" 1
+    servings 2
+}
+
+creature-taste "Ruin Jackal" {
+    loves "Salted Mesa Goat" does="stops-to-eat"
+    hates "Hearth Cumin" does="driven-off"
+    note "A Ruin Jackal will stop for goat from the mesas, the one red meat that is not its own kind. The smell of hearth cumin, hot from the pan, drives it off."
+}
+
+creature-taste "Ash Scorpion" {
+    loves "Tomb Beetle Grub" does="stops-to-eat"
+    hates "Grave Thyme" does="driven-off"
+    note "An Ash Scorpion lives on beetles and takes the fat grub from under a shell before a fight. It will not cross a path rubbed with grave thyme."
+}
+
+creature-taste "Tomb Beetle" {
+    loves "Lentil Dough Bait" does="leaves-fight"
+    hates "Hearth Cumin" does="enraged"
+    note "The Tomb Beetle feeds on the builders' dead and is drawn by any dry meal. Hearth cumin in its crawl-space drives it at the holder."
+}
+
+creature-taste "Ossuary Hound" {
+    loves "Ruin Jackal Haunch" does="leaves-fight"
+    hates "Grave Thyme" does="enraged"
+    note "An Ossuary Hound gnaws old bone and will go off a post for a jackal haunch. Grave thyme grows over the dead it was set to keep, and it takes the smell for an intrusion."
+}
+
+creature-taste "Grave Moth" {
+    loves "Tomb Lichen" does="leaves-fight"
+    hates "Hearth Cumin" does="driven-off"
+    note "A Grave Moth turns from a fight to a patch of tomb lichen and its cold light, as moths do. Hearth cumin's heat drives it off."
+}
+
+creature-taste "Stone Page" {
+    loves "Wash Dates" does="stops-to-eat"
+    hates "Dust Wormwood" does="driven-off"
+    note "The Stone Page is a carved attendant that still takes dates from the palms in its rounds, and stops at a held bunch. Dust Wormwood's bitterness dries its lips and it turns away."
+}
+
+gift-rule "Caper Blossom" {
+    welcome "curiosity" 0
+}
+
+gift-rule "Dust Truffle" {
+    slight "curiosity" 0
+}
+
+item "Wall Spurge Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Wall Spurge Fritters" {
+    savour "grain"
+}
+
+recipe "wall-spurge-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Wall Spurge Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Wall Spurge" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Horned Poppy Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Horned Poppy Fritters" {
+    savour "grain"
+}
+
+recipe "horned-poppy-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Horned Poppy Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Horned Poppy" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Ghost Thyme Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Ghost Thyme Fritters" {
+    savour "grain"
+}
+
+recipe "ghost-thyme-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Ghost Thyme Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Ghost Thyme" 1
+    ingredient "Flour" 1
+    servings 2
+}
+
+item "Pale Earthball Fritters" {
+    rarity "common"
+    kind "food"
+    buy-price 10
+    sell-price 1
+}
+
+dish "Pale Earthball Fritters" {
+    savour "grain"
+}
+
+recipe "pale-earthball-fritters" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Pale Earthball Fritters" qty=1
+    difficulty 180
+    minutes 45
+    ingredient "Pale Earthball" 1
+    ingredient "Flour" 1
+    servings 2
+}

@@ -61,7 +61,7 @@ Run output paths must be new directories.
 | [docs/STORYLETS.md](docs/STORYLETS.md) | Storylets: authored situations cast from simulated history (quests, recognition, events) |
 | [docs/BATTLE.md](docs/BATTLE.md) | The battle system: model, narration, persistence, the world boundary, checks |
 | [docs/battle/STATUS.md](docs/battle/STATUS.md), [AUTHORING.md](docs/battle/AUTHORING.md) | Where the battle system stands; how to author battle content |
-| [docs/content/FLOORS-4-10-PROMPT.md](docs/content/FLOORS-4-10-PROMPT.md), [WHIMSY-PROMPT.md](docs/content/WHIMSY-PROMPT.md) | The content requests that are out: what floors 4 to 10 still need, and the words of the whimsy plan |
+| [docs/CONTENT.md](docs/CONTENT.md) | Content roadmap: where each floor stands, what is owed, how a floor is written, the voice |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | MVP scope, fixed parameters, success criteria |
 | [docs/architecture.md](docs/architecture.md) | Simulation core: time, scheduler, state, numbers, RNG, determinism, storage, memory budget |
 | [docs/agents.md](docs/agents.md) | Agent cognition: traits, goals, careers, methods, intentions, replanning |

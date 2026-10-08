@@ -149,8 +149,8 @@ most of it, a walk has become the chore decision 2 warns of).
    decided when the first is built.
 
 The words all of this needs (moments, keepsakes, the named larder, creatures' tastes, the
-ways of life, the phases and tells of a dish and a fish, the lines that tell it) are asked
-for in one request: [content/WHIMSY-PROMPT.md](content/WHIMSY-PROMPT.md).
+ways of life, the phases and tells of a dish and a fish, the lines that tell it) are
+authored as content cards (`content/cards/whimsy/`) and floor KDL.
 
 
 ## W0 implementation
@@ -238,7 +238,7 @@ ordinary ingredient-group recipes cannot remove its harm. Big Apples consume
 two ordinary carrying places. Treats consume one owned serving and can avert
 an actual encounter without loot or experience; a hated offering can give the
 creature the authored berserk status in the actual battle setup. The submitted
-card pack and its bounded validation command are described in WHIMSY-W1.md.
+card pack and its bounded validation command are described under "W1 implementation" below.
 
 Cooking and all six named fish use the existing battle resolver with twelve
 dedicated authored work profiles. Three phases reveal increasingly clear signs;
@@ -291,3 +291,92 @@ for smithing, tailoring, carpentry, cooking and mixing. These are ordinary autho
 condition modifiers, so both subjective controller projections reckon them.
 Resolve is a graded mood with no standing combat modifier; the combat bridge
 consumes it after the next actual fight and carries its opening into the engine.
+
+## W1 implementation
+
+The larder card pack authors 36 finds, 30 true fares, 12 doubles and 25 creature
+tastes across the three built floors. A find has a real ingredient ID, one rule,
+a forage origin, hours and optional weather or preceding weather. Moon Milk is
+available at night, Thunder Plum only in the morning after a recorded storm,
+and Giggle Cap after rain. Actual daily weather history is bounded to two days
+and is saved; a storm is rain following rain or wind.
+
+Foraging filters eligibility before choosing a kind. A beginner may take a real
+double; foraging reach plus the person's notice can distinguish it first.
+Both outcomes are chronicled. The actual item remains in the same graded pantry
+through gifts, shops, stores and cooking. Each double has a cooked counterpart;
+any recipe choosing it produces that harmful counterpart, including ordinary
+recipes accepting a food group. Heat cannot erase a double's harm.
+
+The one-rule effects use existing conditions, meals, fatigue, notice, rest,
+light and telling. Big Apple takes two pack places per apple and feeds for two
+meals; Peeled Chestnut feeds properly uncooked; Grumble Radish ends a hangover;
+Sleepy Pear makes a rough night sound. Moon Milk raises an actual making by one
+grade at most once, capped at superb. Lantern Berry extends the real light
+expiry. A shared Giggle Cap warms its actual company; Gloom Cap leaves that
+company worn down. Soft remedial fares use the same Consume act as food.
+
+ThrowTreat spends exactly one carried serving and leaves an offering for the
+next actual matching encounter at that place. A loved treat lets the party leave
+without a fight, loot or practice; an uninteresting offering is wasted. A held
+hated thing can drive a creature off or provoke its actual encounter; the bridge
+gives enraged enemies the existing authored Berserk status. Humanoids
+and bosses have no tastes. Treats do not tame or retain animals.
+
+Counters are `whimsy.named_found`, `whimsy.timed_finds`,
+`whimsy.lookalike_mistakes`, `whimsy.lookalikes_spotted`,
+`whimsy.named_food_consumed`, `whimsy.treats_taken`,
+`whimsy.treats_wasted`, `whimsy.creatures_driven_off` and
+`whimsy.creatures_enraged`. Typed chronicle receipts retain the ingredient and,
+for field offerings, the creature. Tests cover real acquisition, hours and
+preceding weather, mistaken and distinguished doubles, rough sleep, capped
+cooking improvement, unsafe group recipes, failed consumption, actual encounter
+avoidance, snapshot retention and malformed loaded packs.
+
+The content contract adds countryside find, item-rule, cooked-double, taste and
+gift tables; per-person state adds one optional offering and bounded counters.
+These require the combined change's pack, protocol and save version bumps.
+The card checker validates the W1 subset against its shapes and authored KDL.
+Campaign calibration and the complete simulation gate remain separate checks.
+
+## Focused verification record
+
+Verified on 2026-10-07 in the isolated Whimsy worktree, with the compiler cache
+wrapper disabled and existing local artifacts reused. No formatter, release
+build, workspace test run or full gate was used.
+
+- Simulation: 39 focused tests passed: five retained-work cases, twelve
+  countryside cases, ten rituals cases and twelve existing moment/journal cases.
+  These cover real acquisition and making, timed signs and persistent mishaps,
+  higher trained quality, replay and invalid snapshots, ownership and lot/lore
+  transfer, spoilage, death interruption, exact carrying capacity, unsafe ordinary
+  recipes, all six inspiration flavours and native/owned subjective stats.
+- Cardinal life compiler: seven focused tests passed, including malformed input,
+  loaded-pack constraints and the first floor's exact authored catalogue.
+- Native choices: picnic and field offering tests passed. Protocol: typed gift and
+  picnic wire round-trip passed. Analysis: gifted keepsake and countryside
+  biography subject/purity tests passed. Registry sortedness passed.
+- `python3 content/cards/whimsy/check.py` passed for 36 finds, 30 fares,
+  25 creature tastes and 12 doubles, covering all fifteen rules and seven harms.
+- `cargo check --offline -p a2-worldlab` passed.
+- `a2-cardinal check-bridge content content` passed: every world monster,
+  weapon, armor, remedy and field tool has its battle counterpart.
+
+The targeted simulation command was `cargo test --offline --profile
+iteration-test -p a2-sim --lib -- bridge::work life::countryside life::rituals
+life::whimsy --test-threads=1`. The compiler command selected only
+`life::tests` in `a2-cardinal`.
+
+Expanded authored content changed the compiler's exact catalogue counts; those
+expectations were updated rather than relaxed. Three test fixtures assumed
+empty startup state or a recipe family absent from the shipped tree; they now
+preserve condition end events, compare actual startup ownership and use a real
+ordinary recipe. Existing moment eligibility tests exclude the newly added
+flavours only in their isolated weather/hour/day fixture. Their all-flavour
+replacement and projection check now exercises all six.
+
+The combined campaign exercise, full gate, three-seed 180-day counters and a
+human controller playing inside a work bout were not run. Resolve's completed
+fight consumption and the latest history presentation are integration seams with
+the Tempo and observer lanes; this worktree supplies their typed condition and
+read-only retained-record telling interfaces.
