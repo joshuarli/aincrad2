@@ -55,7 +55,7 @@ pub(crate) fn withheld(content:&Content,share:&ShareMode,fact:&Belief)->bool {
     let kind=&content.facts[fact.key.kind.index()];
     match share {
         ShareMode::Open=>false,
-        ShareMode::Guarded=>kind.secrecy.get()>=300,
+        ShareMode::Guarded=>kind.secrecy.get()>=content.world_physics.guarded_sharing_secrecy,
         ShareMode::Secretive=>content.runtime.fact_name(kind.id)!=Some(FactName::Reputation),
     }
 }

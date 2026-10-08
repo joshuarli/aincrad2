@@ -21,6 +21,7 @@ a2-battle.workspace = true
 serde.workspace = true
 postcard.workspace = true
 blake3.workspace = true
+miniz_oxide.workspace = true
 
 # Tests resolve real fights, so they compile the shipped battle rules. Cardinal depends on
 # this crate; a cycle through dev-dependencies is allowed and shares only the pack type.

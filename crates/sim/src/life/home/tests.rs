@@ -68,7 +68,7 @@ fn fund(world:&mut World,id:PlayerId,col:u32) {
 fn turn_to(world:&mut World,day:u32) {
     world.queue.clear();
     for player in &mut world.players {player.activity=None;}
-    world.time=SimTime(day*1440);world.day_home();
+    world.move_clock(SimTime(day*1440));world.day_home();
 }
 fn on_day(world:&mut World,day:u32) {turn_to(world,day);world.validate_invariants().unwrap();}
 fn kill(world:&mut World,id:PlayerId) {
@@ -478,6 +478,24 @@ fn an_heir_is_left_what_was_theirs_and_the_first_call_on_the_bed() {
     on_day(&mut world,7);
     assert_eq!(world.players[1].wallet,purse-420);
     assert!(told(&world,"estate-sale").is_empty());
+}
+
+#[test]
+fn packed_retail_share_prices_unlisted_estate_goods_before_the_markdown() {
+    for (share,expected) in [(500,25),(1000,50),(2000,100)] {
+        let mut fixture=fixture();
+        fixture.content.world_physics.fallback_retail_share=share;
+        fixture.content.household.estate_markdown=500;
+        fixture.content.items[fixture.bed.index()].buy_price=0;
+        fixture.content.items[fixture.bed.index()].sell_price=100;
+        let mut world=world(&fixture);fund(&mut world,A,1_000);world.rent(A,LOFT).unwrap();
+        let bed=world.create_item(fixture.bed,A,crate::ledger::Source::Birth);
+        world.stow(A,&Bundle {goods:vec![Good::Item {item:bed}]}).unwrap();
+        kill(&mut world,A);on_day(&mut world,7);
+        let estate=world.observe(B).here.life.housing.estate;
+        assert_eq!(estate.iter().find(|lot|lot.item==Some(bed)).unwrap().price,expected);
+        world.validate_invariants().unwrap();
+    }
 }
 
 #[test]

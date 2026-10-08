@@ -178,6 +178,7 @@ pub enum StatPart {
     Wound(i32),
     Stages(i32, i32),
     Clamp(i32),
+    Species(SpeciesId, i32),
 }
 
 /// Calculation breakdowns. Each is attached to the event it explains.

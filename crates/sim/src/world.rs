@@ -177,7 +177,7 @@ impl World {
             let name=authored.map_or(names[raw as usize],|member|member.handle);
             let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:*id,value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:a2_base::FixedVec::new(),intention:None,recent_shock:None,unproductive_training:Vec::new()};
             self.players.push(Player {id,name,gender,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,group:None,party:None,raid:None,expedition:None,wallet:population.wallet,
-                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:1,share:ShareMode::Open, fights: FightMode::Habit, encounters: a2_protocol::EncounterPolicy::AvoidStronger, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:Default::default(),slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},romance:Default::default(),renown:crate::renown::Renown::new(self.content.renown.karma_limit),traits,beliefs:Vec::new(),relations:Vec::new(),standing:Standing::default(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,whimsy:Default::default(),fighting:FightingCarry::default(),nerve:crate::life::leisure::Nerve::default(),cognition:Default::default(),mind:mind.into(),last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),apothecary:Default::default(),medicine:Default::default(),days:Vec::new()});
+                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:content.world_physics.starting_tavern_talk,share:ShareMode::Open, fights: FightMode::Habit, encounters: a2_protocol::EncounterPolicy::AvoidStronger, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:Default::default(),slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},romance:Default::default(),renown:crate::renown::Renown::new(self.content.renown.karma_limit),traits,beliefs:Vec::new(),relations:Vec::new(),standing:Standing::default(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,whimsy:Default::default(),fighting:FightingCarry::default(),nerve:crate::life::leisure::Nerve::default(),cognition:Default::default(),mind:mind.into(),last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),apothecary:Default::default(),medicine:Default::default(),days:Vec::new()});
             self.goal_events.push([None;3]);
             // An authored person arrives with the weapon type written for them; anyone else with that of their best aptitude.
             let kind=authored.map(|member|member.weapon_type).or_else(||crate::sheet::starting_weapon_type(&self.content,self.players[id.index()].sheet.traits.iter().copied()));
@@ -189,7 +189,7 @@ impl World {
         for (raw,member) in cast.iter().enumerate() {
             let mut friends:Vec<_>=member.friends.iter().filter_map(|friend|cast.iter().position(|other|other.id==*friend)).map(|at|PlayerId(u32::try_from(at).expect("players fit"))).collect();
             friends.sort();
-            self.players[raw].relations.extend(friends.into_iter().map(friend_from_before));
+            self.players[raw].relations.extend(friends.into_iter().map(|to|friend_from_before(to,&content.world_physics)));
         }
         // The groups of friends are formed among everybody else.
         let first=u16::try_from(cast.len()).expect("the cast is within the population");
@@ -197,7 +197,7 @@ impl World {
         while grouped<grouping {
             let size=if population.friend_min==population.friend_max {population.friend_min} else {u16::try_from(rng.range(u32::from(population.friend_min),u32::from(population.friend_max)+1)).expect("group fits")};
             if size==0 {break;} let end=(grouped+size).min(grouping);
-            for raw in grouped..end {for other in grouped..end {if raw!=other {self.players[usize::from(first+raw)].relations.push(friend_from_before(PlayerId(u32::from(first+other))));}}} grouped=end;
+            for raw in grouped..end {for other in grouped..end {if raw!=other {self.players[usize::from(first+raw)].relations.push(friend_from_before(PlayerId(u32::from(first+other)),&content.world_physics));}}} grouped=end;
         }
         for raw in 0..u32::from(population.count) {self.life_spawn(PlayerId(raw));}
         if !self.players.is_empty() {self.schedule(SimTime(360),EventKind::DayStart);}
@@ -424,13 +424,14 @@ impl World {
     // The fallback advances time without replacing the rejected turn's diagnostic.
     // A course that forbids waiting still needs a later decision after rejected work.
     fn wait_after_rejection(&mut self,player:PlayerId) {
+        let minutes=self.content.world_physics.rejected_turn_wait_minutes;
         let metrics=&mut self.players[player.index()].cognition;metrics.retry_fallbacks=metrics.retry_fallbacks.checked_add(1).expect("retry fallback count overflow");
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         let failures=std::mem::take(&mut self.players[player.index()].failures);
-        let report=self.apply(player,Turn {acts:Vec::new(),action:Action::Wait {minutes:30}});
+        let report=self.apply(player,Turn {acts:Vec::new(),action:Action::Wait {minutes}});
         if report.action_failure.is_some()&&self.ended.is_none()&&self.players[player.index()].is_alive()&&self.players[player.index()].activity.is_none() {
             let generation=self.players[player.index()].wake_gen;
-            let at=SimTime(self.time.0.checked_add(30).expect("retry time fits"));
+            let at=SimTime(self.time.0.checked_add(u32::from(minutes)).expect("retry time fits"));
             self.schedule(at,EventKind::Wake {player,generation});
         }
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
@@ -719,7 +720,7 @@ fn validate_content_functions(content:&Content)->Result<(),String> {
 }
 
 /// The tie to someone who was a friend before the game began.
-fn friend_from_before(to:PlayerId)->Relationship {Relationship {fights:0,to,familiarity:Permille::new(600),trust:a2_base::Signed::new(400),affinity:a2_base::Signed::new(400),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None}}
+fn friend_from_before(to:PlayerId,physics:&a2_base::calibration::WorldPhysics)->Relationship {Relationship {fights:0,to,familiarity:Permille::new(i32::from(physics.prior_friend_familiarity)),trust:a2_base::Signed::new(i32::from(physics.prior_friend_trust)),affinity:a2_base::Signed::new(i32::from(physics.prior_friend_affinity)),respect:Permille::new(i32::from(physics.prior_friend_respect)),friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None}}
 
 
 fn sample_triangle(rng:&mut a2_base::rng::Pcg32,lo:u16,mode:u16,hi:u16)->u32 {assert!(lo<=mode&&mode<=hi,"invalid trait distribution");let weights:Vec<(u32,u32)>=(u32::from(lo)..=u32::from(hi)).map(|v|{let w=if v<=u32::from(mode){u32::try_from(a2_base::fixed::mul_div(i64::from(v-u32::from(lo)+1),1000,i64::from(mode-lo)+1)).expect("weight fits")}else{u32::try_from(a2_base::fixed::mul_div(i64::from(u32::from(hi)-v+1),1000,i64::from(hi-mode)+1)).expect("weight fits")};(v,w)}).collect();let total:u32=weights.iter().map(|(_,w)|*w).sum();let roll=rng.range(0,total);let mut sum=0;weights.into_iter().find_map(|(v,w)|{sum+=w;(roll<sum).then_some(v)}).expect("weighted trait sample")}
@@ -904,4 +905,55 @@ mod daily_fame_tests {
         assert!(world.fame_series(PlayerId(0)).iter().all(|sample|sample.fame==0));
         let restored=World::restore(&content,&battle,&world.snapshot()).unwrap();assert_eq!(world.hash(),restored.hash());
     }
+}
+
+#[cfg(test)]
+mod physics_tests {
+    use super::*;
+
+    #[test]
+    fn packed_prior_friend_strength_changes_the_observed_initial_relationship() {
+        let mut content=crate::tests::fixture();
+        content.population.count=2;content.population.cast=false;content.population.friend_count=2;content.population.friend_min=2;content.population.friend_max=2;
+        content.world_physics.prior_friend_familiarity=725;
+        content.world_physics.prior_friend_trust=-100;
+        content.world_physics.prior_friend_affinity=125;
+        content.world_physics.prior_friend_respect=200;
+        let battle=BattlePack::default();let world=World::new(&content,&battle,17);
+        let seen=world.observe(PlayerId(0));let friend=&seen.relationships[0];
+        assert_eq!(friend.player,PlayerId(1));assert!(friend.friend);
+        assert_eq!((friend.familiarity.get(),friend.trust,friend.affinity,friend.respect),(725,-100,125,200));
+    }
+
+    #[test]
+    fn packed_retry_delay_schedules_both_controller_kinds_and_preserves_rejection() {
+        for controller in [Controller::Heuristic,Controller::External(0)] {
+            for wandering in [false,true] {
+                let mut content=crate::tests::fixture();content.world_physics.rejected_turn_wait_minutes=7;
+                let battle=BattlePack::default();let mut world=World::new(&content,&battle,17);
+                world.queue.clear();world.time=SimTime(10);world.players[0].controller=controller;
+                world.players[0].failures=vec![Failure::UnknownRoute];
+                if wandering {world.players[0].nerve.course.wandering_until=2;}
+                world.wait_after_rejection(PlayerId(0));
+                assert_eq!(world.observe(PlayerId(0)).failures,vec![Failure::UnknownRoute]);
+                if wandering {
+                    assert!(world.players[0].activity.is_none());
+                    assert!(world.queue.iter().any(|((at,_),event)|*at==SimTime(17)&&matches!(event,EventKind::Wake {player:PlayerId(0),..})));
+                } else {
+                    let activity=world.players[0].activity.as_ref().unwrap();
+                    assert_eq!(activity.action,Action::Wait {minutes:7});assert_eq!(activity.ends,SimTime(17));
+                }
+            }
+        }
+    }
+    #[test]
+    fn packed_starting_tavern_talk_is_observed_before_any_controller_decision() {
+        let mut content=crate::tests::fixture();content.world_physics.starting_tavern_talk=4;
+        let battle=BattlePack::default();let mut world=World::new(&content,&battle,17);
+        world.setup_external(PlayerId(1),0).unwrap();
+        for player in [PlayerId(0),PlayerId(1)] {
+            assert_eq!(world.observe(player).me.policy.tavern_talk,4);
+        }
+    }
+
 }

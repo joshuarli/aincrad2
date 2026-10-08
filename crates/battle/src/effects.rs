@@ -344,9 +344,9 @@ impl Battle<'_> {
                     let pursues = self.st.actors[engager].life == LifeState::Active && !self.helpless(engager) && !self.has_flag(engager, |def| def.no_act || def.no_move);
                     if !pursues { continue; }
                     let perturbation = draws.range(0, spread) as i32 - draws.range(0, spread) as i32;
-                    // Rates are permille and margins are near a hundred: a tenth of the difference puts them on one scale.
+                    // Speed advantage contributes alongside ground and the authored escape edge.
                     let fleet = |who: usize| pack.core.fleet.map_or(self.rate(who) as i32, |stat| self.st.actors[who].stats[stat.index()]);
-                    let margin = crate::num::pm(fleet(actor)-fleet(engager),100) + pack.rules.flee_edge + perturbation - if self.on_ground(actor,crate::tempo::Ground::Broken) {pack.rules.tempo_broken_flee} else {0};
+                    let margin = crate::num::pm(fleet(actor)-fleet(engager),i32::from(pack.battle_physics.flee_fleet_weight)) + pack.rules.flee_edge + perturbation - if self.on_ground(actor,crate::tempo::Ground::Broken) {pack.rules.tempo_broken_flee} else {0};
                     if margin < 0 {
                         let by = self.st.actors[engager].id;
                         self.emit(EventKind::Caught { actor: id, by }, Some(ctx.cause));

@@ -108,17 +108,15 @@ pub enum ModifierKind { Flat, Scale }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct ModifierDef { pub stat: Stat, pub kind: ModifierKind, pub amount: i16, pub per_level: bool }
 
-/// The most one source may add to or take from a fight attribute. Those sit near ten, so
-/// a source that scaled with its level could otherwise decide a fight on its own.
-pub const FIGHT_ATTRIBUTE_STEP: i64 = 2;
-
 /// Summed effects for one stat, with fight-attribute flats clamped per source.
-/// Reuse across bases only while the source modifiers and their levels are identical.
+/// Fight attributes sit near ten, so one source that scales with its level could
+/// otherwise decide a fight on its own. The pack supplies that source limit.
+/// Reuse across bases only while the source modifiers, levels and source limit are identical.
 #[derive(Clone, Copy, Debug)]
 pub struct ModifierTotals { flat:i64, scale:i64 }
 
 impl ModifierTotals {
-    pub fn collect<'a>(stat:Stat,sources:impl IntoIterator<Item=(&'a [ModifierDef],u8)>)->Self {
+    pub fn collect<'a>(stat:Stat,fight_attribute_step:u16,sources:impl IntoIterator<Item=(&'a [ModifierDef],u8)>)->Self {
         let (mut flat, mut scale) = (0i64, 0i64);
         for (modifiers, level) in sources {
             let (mut own_flat, mut own_scale) = (0i64, 0i64);
@@ -126,7 +124,7 @@ impl ModifierTotals {
                 let amount = i64::from(modifier.amount) * if modifier.per_level { i64::from(level) } else { 1 };
                 match modifier.kind { ModifierKind::Flat => own_flat += amount, ModifierKind::Scale => own_scale += amount }
             }
-            if matches!(stat, Stat::Fight(_)) { own_flat = own_flat.clamp(-FIGHT_ATTRIBUTE_STEP, FIGHT_ATTRIBUTE_STEP); }
+            if matches!(stat, Stat::Fight(_)) { own_flat = own_flat.clamp(-i64::from(fight_attribute_step), i64::from(fight_attribute_step)); }
             flat += own_flat;
             scale += own_scale;
         }
@@ -146,9 +144,9 @@ impl ModifierTotals {
 /// Each source is a list of modifiers and the level it is held at. Both sums commute, so
 /// the order sources are given in never changes the result, and with no modifier on
 /// `stat` the result is `base` exactly. A source's flat total on a fight attribute is
-/// clamped to [`FIGHT_ATTRIBUTE_STEP`] either way before it is added.
-pub fn modified<'a>(stat: Stat, base: i32, sources: impl IntoIterator<Item = (&'a [ModifierDef], u8)>) -> i32 {
-    ModifierTotals::collect(stat,sources).apply(base)
+/// clamped to the supplied per-source fight attribute limit before it is added.
+pub fn modified<'a>(stat: Stat, base: i32, fight_attribute_step:u16, sources: impl IntoIterator<Item = (&'a [ModifierDef], u8)>) -> i32 {
+    ModifierTotals::collect(stat,fight_attribute_step,sources).apply(base)
 }
 
 #[cfg(test)]
@@ -161,9 +159,9 @@ mod tests {
     fn a_stat_nothing_modifies_is_its_base() {
         let other = [modifier(Stat::RestRate, ModifierKind::Scale, 500, false), modifier(Stat::Speed(SkillId(1)), ModifierKind::Flat, 9, true)];
         for base in [-7, 0, 1, 60, 999, 1000, 1001, i32::MAX, i32::MIN] {
-            assert_eq!(modified(Stat::FatigueRate, base, []), base);
-            assert_eq!(modified(Stat::FatigueRate, base, [(&other[..], 5)]), base);
-            assert_eq!(modified(Stat::Speed(SkillId(0)), base, [(&other[..], 5)]), base, "a stat's argument is part of which stat it is");
+            assert_eq!(modified(Stat::FatigueRate, base,2, []), base);
+            assert_eq!(modified(Stat::FatigueRate, base,2, [(&other[..], 5)]), base);
+            assert_eq!(modified(Stat::Speed(SkillId(0)), base,2, [(&other[..], 5)]), base, "a stat's argument is part of which stat it is");
         }
     }
 
@@ -172,32 +170,32 @@ mod tests {
         let first = [modifier(Stat::ShakenAt, ModifierKind::Flat, 3, false), modifier(Stat::ShakenAt, ModifierKind::Scale, 100, false)];
         let second = [modifier(Stat::ShakenAt, ModifierKind::Scale, 150, false), modifier(Stat::ShakenAt, ModifierKind::Flat, -1, false)];
         // (60 + 3 - 1) * (1000 + 100 + 150) / 1000 = 77.5
-        assert_eq!(modified(Stat::ShakenAt, 60, [(&first[..], 1), (&second[..], 1)]), 77);
-        assert_eq!(modified(Stat::ShakenAt, 60, [(&second[..], 1), (&first[..], 1)]), 77, "sources commute");
+        assert_eq!(modified(Stat::ShakenAt, 60,2, [(&first[..], 1), (&second[..], 1)]), 77);
+        assert_eq!(modified(Stat::ShakenAt, 60,2, [(&second[..], 1), (&first[..], 1)]), 77, "sources commute");
         // Scales add to each other; they do not compound.
         let twice = [modifier(Stat::FatigueRate, ModifierKind::Scale, 500, false), modifier(Stat::FatigueRate, ModifierKind::Scale, 500, false)];
-        assert_eq!(modified(Stat::FatigueRate, 1000, [(&twice[..], 1)]), 2000);
+        assert_eq!(modified(Stat::FatigueRate, 1000,2, [(&twice[..], 1)]), 2000);
         // Floor, not truncation, below zero.
         let down = [modifier(Stat::Persuasion, ModifierKind::Flat, -3, false), modifier(Stat::Persuasion, ModifierKind::Scale, -500, false)];
-        assert_eq!(modified(Stat::Persuasion, 0, [(&down[..], 1)]), -2);
+        assert_eq!(modified(Stat::Persuasion, 0,2, [(&down[..], 1)]), -2);
         // A scale cannot turn a quantity inside out.
         let gone = [modifier(Stat::RestRate, ModifierKind::Scale, -1500, false)];
-        assert_eq!(modified(Stat::RestRate, 1000, [(&gone[..], 1)]), 0);
+        assert_eq!(modified(Stat::RestRate, 1000,2, [(&gone[..], 1)]), 0);
     }
 
     #[test]
     fn a_levelled_modifier_counts_once_for_each_level_of_its_source() {
         let fed = [modifier(Stat::FatigueRate, ModifierKind::Scale, -15, true), modifier(Stat::FatigueRate, ModifierKind::Scale, -4, false)];
-        assert_eq!(modified(Stat::FatigueRate, 1000, [(&fed[..], 1)]), 981);
-        assert_eq!(modified(Stat::FatigueRate, 1000, [(&fed[..], 4)]), 936);
-        assert_eq!(modified(Stat::FatigueRate, 1000, [(&fed[..], 4), (&fed[..], 2)]), 902);
+        assert_eq!(modified(Stat::FatigueRate, 1000,2, [(&fed[..], 1)]), 981);
+        assert_eq!(modified(Stat::FatigueRate, 1000,2, [(&fed[..], 4)]), 936);
+        assert_eq!(modified(Stat::FatigueRate, 1000,2, [(&fed[..], 4), (&fed[..], 2)]), 902);
     }
 
     #[test]
     fn collected_modifiers_apply_to_each_base_with_the_same_floor_rounding() {
         let first=[modifier(Stat::Steadiness,ModifierKind::Flat,3,true),modifier(Stat::Steadiness,ModifierKind::Scale,125,true)];
         let second=[modifier(Stat::Steadiness,ModifierKind::Flat,-4,false),modifier(Stat::Steadiness,ModifierKind::Scale,-375,false)];
-        let totals=ModifierTotals::collect(Stat::Steadiness,[(&first[..],2),(&second[..],5)]);
+        let totals=ModifierTotals::collect(Stat::Steadiness,2,[(&first[..],2),(&second[..],5)]);
         for (base,expected) in [(-13,-10),(-3,-1),(0,1),(20,19),(40,36),(60,54),(80,71),(100,89)] {
             assert_eq!(totals.apply(base),expected);
         }
@@ -206,10 +204,10 @@ mod tests {
     #[test]
     fn collected_modifiers_preserve_checked_result_overflow() {
         let scale=[modifier(Stat::RestRate,ModifierKind::Scale,1000,false)];
-        let totals=ModifierTotals::collect(Stat::RestRate,[(&scale[..],1)]);
+        let totals=ModifierTotals::collect(Stat::RestRate,2,[(&scale[..],1)]);
         for base in [i32::MAX,i32::MIN] {
             assert!(std::panic::catch_unwind(||totals.apply(base)).is_err());
-            assert!(std::panic::catch_unwind(||modified(Stat::RestRate,base,[(&scale[..],1)])).is_err());
+            assert!(std::panic::catch_unwind(||modified(Stat::RestRate,base,2,[(&scale[..],1)])).is_err());
         }
     }
 
@@ -226,15 +224,15 @@ mod tests {
     fn one_source_moves_a_fight_attribute_by_two_at_most_and_several_add_up() {
         let will = Stat::Fight(FightAttribute::Will);
         let savour = [modifier(will, ModifierKind::Flat, 1, true)];
-        assert_eq!(modified(will, 0, [(&savour[..], 1)]), 1);
-        assert_eq!(modified(will, 0, [(&savour[..], 5)]), 2);
+        assert_eq!(modified(will, 0,2, [(&savour[..], 1)]), 1);
+        assert_eq!(modified(will, 0,2, [(&savour[..], 5)]), 2);
         let ruin = [modifier(will, ModifierKind::Flat, -2, false), modifier(will, ModifierKind::Flat, -2, false)];
-        assert_eq!(modified(will, 0, [(&ruin[..], 1)]), -2);
-        assert_eq!(modified(will, 10, [(&ruin[..], 1), (&ruin[..], 1), (&savour[..], 1)]), 7);
+        assert_eq!(modified(will, 0,2, [(&ruin[..], 1)]), -2);
+        assert_eq!(modified(will, 10,2, [(&ruin[..], 1), (&ruin[..], 1), (&savour[..], 1)]), 7);
         // The clamp is on fight attributes alone.
         let nerve = [modifier(Stat::ShakenAt, ModifierKind::Flat, 1, true)];
-        assert_eq!(modified(Stat::ShakenAt, 60, [(&nerve[..], 5)]), 65);
-        assert_eq!(modified(Stat::Fight(FightAttribute::Might), 0, [(&savour[..], 5)]), 0);
+        assert_eq!(modified(Stat::ShakenAt, 60,2, [(&nerve[..], 5)]), 65);
+        assert_eq!(modified(Stat::Fight(FightAttribute::Might), 0,2, [(&savour[..], 5)]), 0);
     }
 
     #[test]

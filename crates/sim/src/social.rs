@@ -1093,13 +1093,14 @@ impl World {
         // The frozen topics and stakes give each speaker one ordering. Delay its
         // scoring until they actually speak, after that pair's conversation receipt.
         let mut ordered=vec![false;originals.len()];
+        let jitter_span=u32::from(self.content.world_physics.gossip_partner_jitter_span);
         let mut pairs=BTreeSet::new();
         for (a_index,a) in attendees.iter().enumerate() {
             while capacity[a_index]>0 {
                 let b=attendees.iter().copied().enumerate().filter(|(b_index,b)|b!=a&&capacity[*b_index]>0&&!pairs.contains(&((*a).min(*b),(*a).max(*b)))).max_by_key(|(_,b)| {
                     let relation=self.players[a.index()].relations.iter().find(|r|r.to==*b);
                     let base=relation.map(|r|i32::from(r.familiarity.get())+i32::from(r.affinity.get())).unwrap_or(0);
-                    let jitter=self.chance(DrawKind::Gossip,*a,(u64::from(a.0)<<32)|u64::from(b.0),u64::from(self.time.0),Odds::range(0,100)).value as i32;
+                    let jitter=if jitter_span==0 {0} else {i32::try_from(self.chance(DrawKind::Gossip,*a,(u64::from(a.0)<<32)|u64::from(b.0),u64::from(self.time.0),Odds::range(0,jitter_span)).value).expect("gossip jitter fits")};
                     (base+jitter,std::cmp::Reverse(*b))
                 });
                 let Some((b_index,b))=b else {break;};capacity[a_index]-=1;capacity[b_index]-=1;pairs.insert(((*a).min(b),(*a).max(b)));
@@ -1609,7 +1610,8 @@ mod tests {
                 let b=attendees.iter().copied().filter(|b|b!=a&&capacity[b]>0&&!pairs.contains(&((*a).min(*b),(*a).max(*b)))).max_by_key(|b| {
                     let relation=w.players[a.index()].relations.iter().find(|r|r.to==*b);
                     let base=relation.map(|r|i32::from(r.familiarity.get())+i32::from(r.affinity.get())).unwrap_or(0);
-                    let jitter=w.chance(DrawKind::Gossip,*a,(u64::from(a.0)<<32)|u64::from(b.0),u64::from(w.time.0),Odds::range(0,100)).value as i32;
+                    let span=u32::from(w.content.world_physics.gossip_partner_jitter_span);
+                    let jitter=if span==0 {0} else {i32::try_from(w.chance(DrawKind::Gossip,*a,(u64::from(a.0)<<32)|u64::from(b.0),u64::from(w.time.0),Odds::range(0,span)).value).expect("gossip jitter fits")};
                     (base+jitter,std::cmp::Reverse(*b))
                 });
                 let Some(b)=b else {break;};*capacity.get_mut(a).expect("attendee")-=1;*capacity.get_mut(&b).expect("attendee")-=1;pairs.insert(((*a).min(b),(*a).max(b)));
@@ -2181,6 +2183,33 @@ mod tests {
             let counts=w.tallies.count(Stage::CommitmentOutcome);
             assert!(counts.passed>0);if absent {assert!(counts.refused(R::Late)>0);}else{assert!(counts.reasons.is_empty());}
             w.deadline(CommitmentId(0));assert_eq!(w.tallies.count(Stage::CommitmentOutcome),counts);
+        }
+    }
+
+    #[test]
+    fn packed_guarded_secrecy_threshold_changes_which_gossip_is_delivered() {
+        let hears=|threshold:u16| {
+            let mut world=gossip_pair(ShareMode::Guarded,false);
+            let content=std::sync::Arc::make_mut(&mut world.content);
+            content.world_physics.guarded_sharing_secrecy=threshold;content.facts[0].secrecy=Permille::new(350);
+            world.learn(PlayerId(0),belief(9,1000,Source::Observed));world.time=SimTime(60);world.gossip(LocationId(0),0);
+            world.players[1].beliefs.iter().any(|held|held.value==9)
+        };
+        assert!(!hears(300));assert!(hears(400));
+    }
+
+    #[test]
+    fn packed_zero_gossip_jitter_pairs_equal_relationships_by_ascending_id() {
+        for seed in 1..9 {
+            let mut world=fixture();world.seed=seed;
+            std::sync::Arc::make_mut(&mut world.content).world_physics.gossip_partner_jitter_span=0;
+            for player in &mut world.players {
+                player.relations.clear();player.beliefs.clear();player.policy.tavern_talk=1;
+                player.activity=Some(Activity {id:EpisodeId(player.id.0),action:Action::HangOut {slot:0},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None});
+            }
+            world.time=SimTime(60);world.gossip(LocationId(0),0);
+            let pairs:Vec<_>=world.chronicle.iter().filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Conversation)).map(|event|event.actors.clone()).collect();
+            assert_eq!(pairs,vec![vec![PlayerId(0),PlayerId(1)]],"seed {seed}");
         }
     }
 

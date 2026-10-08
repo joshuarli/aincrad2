@@ -12,13 +12,6 @@ use crate::agent::social::can_propose;
 use crate::agent::{belief, knows_location, leads_company, group_follower, occupation_of, risk, route, uncommitted_col, window, Deliberation};
 use a2_model::reckon::{bites_at, graded_worth, has_a_secret, wants_a_rod};
 
-/// The most kinds of fish offered or sold at one time.
-const MAX_LOTS: usize = 4;
-/// How much selling a catch and buying bait matter beside the other things done in
-/// passing: errands at a counter, the sale first so that it pays for the bait.
-const SELL: i32 = 900;
-const BAIT: i32 = 800;
-
 fn skill(view: &Deliberation, content: &Content, name: SkillName) -> Option<i32> {
     let id = content.runtime.skill(name)?;
     view.me.skills.iter().find(|held| held.skill == id).map(|held| i32::from(held.proficiency.get()))
@@ -203,11 +196,11 @@ fn catch(view: &Deliberation, content: &Content) -> Vec<(a2_protocol::Graded, u3
 /// prices: nothing while there is still a creel to fill at the water they are by.
 pub(in crate::agent) fn catch_for_buyer(view: &Deliberation, content: &Content) -> i64 {
     if !creel_full(view, content) { return 0; }
-    catch(view, content).iter().take(MAX_LOTS).map(|(_, worth)| i64::from(*worth)).sum()
+    catch(view, content).iter().take(usize::from(content.agent_scoring.fish_sale_lots)).map(|(_, worth)| i64::from(*worth)).sum()
 }
 /// The dearest of the catch for what an angler asks of a cook.
 pub(in crate::agent) fn catch_offer(view: &Deliberation, content: &Content) -> Option<Proposal> {
-    let lots: Vec<_> = catch(view, content).into_iter().take(MAX_LOTS).collect();
+    let lots: Vec<_> = catch(view, content).into_iter().take(usize::from(content.agent_scoring.fish_sale_lots)).collect();
     let worth: i64 = lots.iter().map(|(_, worth)| i64::from(*worth)).sum();
     let asked = u32::try_from(mul_div(worth, i64::from(content.angling.ask_premium), 1000)).ok().filter(|asked| *asked > 0)?;
     let give = Bundle { goods: lots.into_iter().map(|(entry, _)| Good::Graded { kind: entry.kind, grade: entry.grade, qty: entry.qty }).collect() };
@@ -305,10 +298,10 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
             match sold.last_mut() { Some(lot) if lot.0 == entry.kind => { lot.1 += u32::from(entry.qty); lot.2 += worth; }, _ => sold.push((entry.kind, u32::from(entry.qty), worth)) }
         }
         sold.sort_by_key(|(kind, _, worth)| (std::cmp::Reverse(*worth), *kind));
-        sold.truncate(MAX_LOTS);
+        sold.truncate(usize::from(content.agent_scoring.fish_sale_lots));
         if sold.iter().any(|(_, _, worth)| *worth > 0) {
             let acts = sold.into_iter().map(|(item, qty, _)| Act::Sell { vendor: vendor.vendor, item, qty: u16::try_from(qty).expect("a pantry's count of one kind fits") }).collect();
-            offered.push(Candidate { score: SELL, acts, action: None });
+            offered.push(Candidate { score: content.agent_scoring.sell_catch_priority, acts, action: None });
         }
     }
     if angler {
@@ -319,11 +312,11 @@ pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidat
         if let Some((vendor, stock)) = bait {
             let qty = wanted - held(view, stock.kind);
             if stock.buy_price.saturating_mul(qty) <= uncommitted_col(view) {
-                offered.push(Candidate { score: BAIT, acts: vec![Act::Buy { vendor, item: stock.kind, qty: u16::try_from(qty).expect("a bait stock fits") }], action: None });
+                offered.push(Candidate { score: content.agent_scoring.buy_fishing_bait_priority, acts: vec![Act::Buy { vendor, item: stock.kind, qty: u16::try_from(qty).expect("a bait stock fits") }], action: None });
             }
         }
     } else if let Some(offer) = bait_for_an_angler(view, content) {
-        offered.push(Candidate { score: BAIT, acts: vec![offer], action: None });
+        offered.push(Candidate { score: content.agent_scoring.buy_fishing_bait_priority, acts: vec![offer], action: None });
     }
     offered.extend(for_their_keep(view, content));
     offered
@@ -479,6 +472,22 @@ mod tests {
         actor.me.larder.pantry.clear();
         actor.me.inventory.push(InventoryEntry { item: None, kind: WORM, qty: 1, plus: 0, durability: 0, grade: 0 });
         assert_eq!(reach(&actor), Some(BANK));
+    }
+
+    #[test]
+    fn packed_fish_lot_limit_changes_sales_and_the_offered_bundle() {
+        let mut content=waters();let mut actor=angler(200);
+        actor.me.larder.pantry=vec![fish(MINNOW,2,5),fish(TROUT,3,2)];
+        actor.here.vendors.push(VendorStatus {vendor:VendorId(0),stock:vec![],buyback:vec![],services:vec![]});
+        let sales=|actor:&Observation,content:&Content|decide(actor,content).acts.into_iter().filter(|act|matches!(act,Act::Sell {..})).count();
+        assert_eq!(sales(&actor,&content),2);
+        content.agent_scoring.fish_sale_lots=1;
+        assert_eq!(sales(&actor,&content),1);
+        let one=asked(&actor,&content,catch_offer).unwrap();
+        assert!(matches!(one,Proposal::Exchange {give,..} if give.goods.len()==1));
+        content.agent_scoring.fish_sale_lots=0;
+        assert_eq!(sales(&actor,&content),0);assert!(asked(&actor,&content,catch_offer).is_none());
+        assert_eq!(asked(&actor,&content,catch_for_buyer),0);
     }
 
     #[test]

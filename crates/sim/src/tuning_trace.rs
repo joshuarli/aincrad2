@@ -107,21 +107,22 @@ fn support_cut(rows:&mut Vec<SupportCount>,qty:u16)->Vec<SupportCount> {
 
 impl TraceBuffer {
     pub(crate) fn state_bytes(&self)->u64 {
+        use crate::memory::{tree_backing,tree_set_backing};
         let inline=std::mem::size_of::<TuningTrace>();
         let events=self.events.capacity()*std::mem::size_of::<TuningEvent>();
-        // Ordered map nodes have allocator overhead; this bound includes spare node slots.
-        let open=self.open.len()*((std::mem::size_of::<PlayerId>()+std::mem::size_of::<OpenEpisode>())*12+64);
-        let caches=map_bytes(&self.nerve)+map_bytes(&self.bindable)+map_bytes(&self.waiting)+map_bytes(&self.sleeping)+map_bytes(&self.item_support)+map_bytes(&self.goods)+map_bytes(&self.removed)+map_bytes(&self.stored)+map_bytes(&self.lessons)+self.used.len()*(std::mem::size_of::<(PlayerId,PlayerId,Option<EventId>,SimTime,u8)>()*12+64);
+        // Charge the same conservative nodes as other resident state, including
+        // a possibly retained empty root rather than a full node for each entry.
+        let open=tree_backing(&self.open);
+        let caches=tree_backing(&self.nerve)+tree_backing(&self.bindable)+tree_backing(&self.waiting)+tree_backing(&self.sleeping)+tree_backing(&self.item_support)+tree_backing(&self.goods)+tree_backing(&self.removed)+tree_backing(&self.stored)+tree_backing(&self.lessons)+tree_set_backing(&self.used);
         let provenance=self.item_support.values().map(|rows|rows.capacity()*std::mem::size_of::<SupportOrigin>()).sum::<usize>()+self.goods.values().chain(self.removed.values()).chain(self.stored.values()).map(|rows|rows.capacity()*std::mem::size_of::<SupportCount>()+rows.iter().map(|row|row.origins.capacity()*std::mem::size_of::<SupportOrigin>()).sum::<usize>()).sum::<usize>();
         let nested:usize=self.events.iter().map(|event|match event {
             TuningEvent::Encounter {new_wounds,..}=>new_wounds.capacity()*std::mem::size_of::<WoundTrace>(),
             TuningEvent::Consumed {conditions,lots,conditions_before,conditions_after,..}=>conditions.capacity()*std::mem::size_of::<(ConditionId,u8)>()+lots.capacity()*std::mem::size_of::<(LotId,u16)>()+(conditions_before.capacity()+conditions_after.capacity())*std::mem::size_of::<(ConditionId,u8,SimTime)>(),
             TuningEvent::Episode {action,..}|TuningEvent::EpisodeStarted {action,..}=>action_bytes(action),_=>0,
         }).sum::<usize>()+self.open.values().map(|row|action_bytes(&row.activity.action)+row.activity.attribution.wrong_belief_causes.capacity()*std::mem::size_of::<EventId>()).sum::<usize>();
-        u64::try_from(inline+std::mem::size_of::<Self>()+events+open+nested+caches+provenance).expect("trace allocation fits")
+        u64::try_from(inline+std::mem::size_of::<Self>()+events+nested+provenance).expect("trace allocation fits")+open+caches
     }
 }
-fn map_bytes<K,V>(map:&BTreeMap<K,V>)->usize {map.len()*((std::mem::size_of::<K>()+std::mem::size_of::<V>())*12+64)}
 fn action_bytes(action:&Action)->usize {match action {Action::WriteGuide {facts}=>facts.capacity()*std::mem::size_of::<a2_protocol::FactRef>(),_=>0}}
 fn trace_good(good:&a2_protocol::Good)->Option<(TraceGood,u16)> {Some(match good {
     a2_protocol::Good::Items {kind,qty}=>(TraceGood::Items(*kind),*qty),a2_protocol::Good::Graded {kind,grade,qty}=>(TraceGood::Graded(*kind,*grade),*qty),
@@ -253,8 +254,8 @@ impl World {
     pub(crate) fn tuning_belief_used(&mut self,player:PlayerId,key:crate::FactKey) {observer(|| {
         if self.tuning_trace.is_none() {return;}
         let Some(belief)=self.knowledge_of(player,&key) else {return;};let crate::Source::Told(provider)=belief.source else {return;};
-        let source=self.propagation.iter().rev().find(|row|row.learner==player&&row.key==key&&row.value==belief.value&&row.time==belief.learned);
-        let at=source.map_or(belief.learned,|row|row.time);
+        // Support belongs to the held belief's learned minute, including untracked facts.
+        let at=belief.learned;
         let from=self.chronicle.partition_point(|event|event.time<at);let end=self.chronicle.partition_point(|event|event.time<=at);
         let event=self.chronicle[from..end].iter().rev().find(|event|event.fact==Some(key)&&event.actors.contains(&player)&&matches!(self.content.runtime.chronicle_name(event.kind),Some(a2_content::runtime::ChronicleName::FactLearned|a2_content::runtime::ChronicleName::FactSold))).map(|event|event.id);
         self.tuning_support_used(provider,player,event,at,SupportKind::Told);
@@ -379,6 +380,75 @@ fn battle_cause_actor(log:&a2_battle::Log,mut cause:Option<a2_battle::EventId>)-
 mod tests {
     use super::*;
     use a2_protocol::Turn;
+    fn trace_tree_bytes(trace:&TraceBuffer)->u64 {
+        use crate::memory::{tree_backing,tree_set_backing};
+        tree_backing(&trace.open)+tree_backing(&trace.nerve)+tree_backing(&trace.bindable)+tree_backing(&trace.waiting)+tree_backing(&trace.sleeping)+tree_backing(&trace.item_support)+tree_backing(&trace.goods)+tree_backing(&trace.removed)+tree_backing(&trace.stored)+tree_backing(&trace.lessons)+tree_set_backing(&trace.used)
+    }
+    #[test]
+    fn observer_bound_uses_the_shared_tree_proof_and_keeps_all_owned_buffers() {
+        use std::mem::size_of;
+        let mut trace=TraceBuffer::default();
+        let inline=u64::try_from(size_of::<TuningTrace>()+size_of::<TraceBuffer>()).unwrap();
+        assert_eq!(trace.state_bytes(),inline+trace_tree_bytes(&trace),"empty trees can retain a root; the boxed trace is resident too");
+        fn rows(origin:SupportOrigin)->Vec<SupportCount> {
+            let mut origins=Vec::with_capacity(7);origins.push(origin);
+            let mut rows=Vec::with_capacity(5);rows.push(SupportCount {qty:1,origins});rows
+        }
+        for raw in 0..128u32 {
+            let player=PlayerId(raw);let episode=EpisodeId(raw);let origin=SupportOrigin {provider:player,source_event:Some(EventId(raw)),at:SimTime(100),kind:SupportKind::Made};
+            trace.open.insert(player,OpenEpisode {activity:Activity {id:episode,action:Action::WriteGuide {facts:Vec::with_capacity(3)},started:SimTime(100),ends:SimTime(200),attribution:crate::state::EpisodeAttribution {wrong_belief_causes:Vec::with_capacity(4),..Default::default()},expedition:None},location:LocationId(0),observed_from:SimTime(100),xp:0,col:0});
+            trace.nerve.insert(player,(1,1,1,true));trace.bindable.insert(player,true);trace.waiting.insert(player,(Some(episode),false,true));trace.sleeping.insert(player,false);
+            let mut origins=Vec::with_capacity(6);origins.push(origin);trace.item_support.insert(ItemId(raw),origins);
+            trace.goods.insert((player,TraceGood::Items(ItemKindId(0))),rows(origin));trace.removed.insert((player,TraceGood::Items(ItemKindId(0))),rows(origin));trace.stored.insert((TraceStore::Home(DwellingId(u16::try_from(raw).unwrap())),player,TraceGood::Items(ItemKindId(0))),rows(origin));
+            trace.lessons.insert((player,RecipeId(u16::try_from(raw).unwrap())),origin);trace.used.insert((player,PlayerId(raw+1),Some(EventId(raw)),SimTime(100),SupportKind::Made as u8));
+        }
+        trace.events=Vec::with_capacity(11);
+        trace.events.push(TuningEvent::Consumed {time:SimTime(100),player:PlayerId(0),item:ItemKindId(0),grade:1,hp_change:0,fatigue_change:0,stress_change:0,conditions:Vec::with_capacity(2),lots:Vec::with_capacity(3),conditions_before:Vec::with_capacity(4),conditions_after:Vec::with_capacity(5)});
+        trace.events.push(TuningEvent::EpisodeStarted {player:PlayerId(0),episode:EpisodeId(0),action:Action::WriteGuide {facts:Vec::with_capacity(7)},location:LocationId(0),start:SimTime(100),observed_from:SimTime(100),planned_end:SimTime(200)});
+        let events=trace.events.capacity()*size_of::<TuningEvent>();
+        let consumed=match &trace.events[0] {TuningEvent::Consumed {conditions,lots,conditions_before,conditions_after,..}=>conditions.capacity()*size_of::<(ConditionId,u8)>()+lots.capacity()*size_of::<(LotId,u16)>()+(conditions_before.capacity()+conditions_after.capacity())*size_of::<(ConditionId,u8,SimTime)>(),_=>unreachable!()};
+        let action=match &trace.events[1] {TuningEvent::EpisodeStarted {action:Action::WriteGuide {facts},..}=>facts.capacity()*size_of::<a2_protocol::FactRef>(),_=>unreachable!()};
+        let open=trace.open.values().map(|row|match &row.activity.action {Action::WriteGuide {facts}=>facts.capacity()*size_of::<a2_protocol::FactRef>()+row.activity.attribution.wrong_belief_causes.capacity()*size_of::<EventId>(),_=>unreachable!()}).sum::<usize>();
+        let origins=trace.item_support.values().map(|rows|rows.capacity()*size_of::<SupportOrigin>()).sum::<usize>();
+        let goods=trace.goods.values().chain(trace.removed.values()).chain(trace.stored.values()).map(|rows|rows.capacity()*size_of::<SupportCount>()+rows.iter().map(|row|row.origins.capacity()*size_of::<SupportOrigin>()).sum::<usize>()).sum::<usize>();
+        let expected=inline+trace_tree_bytes(&trace)+u64::try_from(events+consumed+action+open+origins+goods).unwrap();
+        assert_eq!(trace.state_bytes(),expected);
+        let mut world=shipped();let before=crate::memory::state_allocation_bound(&world);
+        assert_eq!(crate::memory::observer_allocation_bound(&world),0);
+        world.tuning_trace=TuningTrace(Some(Box::new(trace)));
+        let observer=expected-u64::try_from(size_of::<TuningTrace>()).unwrap();
+        assert_eq!(crate::memory::observer_allocation_bound(&world),observer);
+        assert_eq!(crate::memory::state_allocation_bound(&world)-before,observer,"the gate includes the live observer, not just serialized state");
+        let trace=world.tuning_trace.as_mut().unwrap();let before=trace.state_bytes();let roots=trace_tree_bytes(trace);
+        trace.used.clear();trace.lessons.clear();trace.item_support.clear();
+        let after=trace.state_bytes();
+        assert_eq!(before-after,(roots-trace_tree_bytes(trace))+u64::try_from(origins).unwrap(),"dropping map values releases their vectors while empty roots remain conservatively charged");
+    }
+
+    #[test]
+    fn belief_support_attribution_is_identical_with_matching_or_missing_propagation() {
+        let mut base=shipped();let (learner,provider)=(PlayerId(0),PlayerId(1));
+        let kind=base.content.runtime.fact(a2_content::runtime::FactName::Route).unwrap();let key=crate::FactKey {kind,a:0,b:1};let other=crate::FactKey {kind,a:1,b:0};
+        let learned=SimTime(100);base.time=SimTime(200);
+        base.players[learner.index()].map=crate::map::Map::new(&base.content);
+        base.players[learner.index()].beliefs=vec![crate::Belief {key,value:20,confidence:a2_base::Permille::ONE,source:crate::Source::Told(provider),hops:1,learned,contested:false}];
+        assert_eq!(base.knowledge_of(learner,&key).unwrap().source,crate::Source::Told(provider),"the fixture uses a heard route rather than one already observed on the map");
+        let learned_kind=base.content.chronicle_kinds.iter().find(|kind|kind.name=="fact-learned").unwrap().id;
+        let sold_kind=base.content.chronicle_kinds.iter().find(|kind|kind.name=="fact-sold").unwrap().id;
+        let receipt=|id,time,kind,fact|crate::ChronicleEvent {id:EventId(id),time:SimTime(time),kind,actors:vec![provider,learner],location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,value:20,expedition:None,fact:Some(fact),second:None};
+        let record=|time,learner,key,value,source|crate::PropagationRecord {time:SimTime(time),learner,key,value,confidence:a2_base::Permille::ONE,source,hops:1};
+        for with_receipt in [true,false] {
+            base.chronicle=if with_receipt {vec![receipt(0,99,learned_kind,key),receipt(1,100,learned_kind,key),receipt(2,100,sold_kind,key),receipt(3,100,sold_kind,other),receipt(4,101,sold_kind,key)]}else{Vec::new()};
+            let histories=[Vec::new(),vec![record(100,learner,key,20,crate::Source::Observed)],vec![record(99,learner,key,20,crate::Source::Told(provider)),record(100,learner,key,21,crate::Source::Told(provider)),record(100,provider,key,20,crate::Source::Told(learner)),record(100,learner,other,20,crate::Source::Told(provider)),record(101,learner,key,20,crate::Source::Told(provider))],vec![record(100,learner,key,20,crate::Source::Told(provider)),record(100,learner,key,20,crate::Source::Book(ItemId(0))),record(101,learner,key,21,crate::Source::Observed)]];
+            for history in histories {
+                let mut world=base.clone();world.propagation=history;world.enable_tuning_trace();world.take_tuning_trace();let before=world.snapshot();
+                world.tuning_belief_used(learner,key);world.tuning_belief_used(learner,key);
+                assert_eq!(world.take_tuning_trace(),vec![TuningEvent::SupportUsed {time:SimTime(200),provider,recipient:learner,source_event:with_receipt.then_some(EventId(2)),provider_action_at:learned,kind:SupportKind::Told}]);
+                assert_eq!(world.snapshot(),before,"support attribution never changes causal state");
+            }
+        }
+    }
+
     fn shipped()->World {
         static PACK:std::sync::OnceLock<(a2_content::Content,a2_battle::BattlePack)>=std::sync::OnceLock::new();
         let (content,battle)=PACK.get_or_init(||{let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");(a2_cardinal::compile(&root).unwrap(),a2_cardinal::battle::compile_battle(&root).unwrap())});

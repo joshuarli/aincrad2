@@ -153,7 +153,7 @@ impl World {
                 known.level=known.level.saturating_sub(def.fade_per_day);
                 let dry=today.saturating_sub(known.last_use_day);
                 if dry>=u32::from(def.dry_days_to_clear) {return false;}
-                if known.level>=def.dependence_at&&dry>=2 {missed.push(def.without);}
+                if known.level>=def.dependence_at&&dry>=content.world_physics.withdrawal_hold_after_days {missed.push(def.without);}
                 true
             });
             for condition in missed {self.apply_condition(id,condition,1);}
@@ -404,6 +404,17 @@ mod tests {
         assert_eq!(held(&restored),[(FED,4,600)]);assert_eq!(restored.habit_level(P,ALE),300);
         for world in [&mut world,&mut restored] {world.run_until(SimTime(600));assert_eq!(held(world),[(PECKISH,1,840)]);}
         assert_eq!(restored.hash(),world.hash());
+    }
+
+    #[test]
+    fn packed_withdrawal_onset_controls_the_craving_condition() {
+        for (onset,expected) in [(2,false),(1,true),(3,false)] {
+            let mut world=world();std::sync::Arc::make_mut(&mut world.content).world_physics.withdrawal_hold_after_days=onset;
+            world.players[0].habits.push(HabitState {kind:ALE,level:900,last_use_day:0});
+            world.time=SimTime(1440);world.habits_day();
+            assert_eq!(world.players[0].conditions.iter().any(|held|held.kind==CRAVING),expected);
+            if expected {assert_eq!(held(&world),[(CRAVING,1,1800)]);}
+        }
     }
 
     #[test]

@@ -19,6 +19,7 @@ struct Sourced {
 
 #[derive(Clone, Copy)]
 enum From {
+    Species(SpeciesId),
     Status(StatusId),
     Equipment(EquipmentId),
     Stance(StanceId),
@@ -115,6 +116,9 @@ impl Battle<'_> {
         let pack = self.pack;
         let fighter = &self.st.actors[actor];
         let mut out = Vec::new();
+        for modifier in &pack.species[fighter.species.index()].modifiers {
+            out.push(Sourced {modifier:*modifier,amount:modifier.amount,from:From::Species(fighter.species)});
+        }
         for status in &fighter.statuses {
             if self.pack.core.guild_standards[0].is_some_and(|tag|pack.statuses[status.status.index()].tags.contains(&tag))&&!self.shield_neighbour(actor) {continue;}
             for modifier in &pack.statuses[status.status.index()].modifiers {
@@ -170,6 +174,7 @@ impl Battle<'_> {
             value += add;
         }
         let part_of = |from: From, amount: i32| match from {
+            From::Species(species) => StatPart::Species(species, amount),
             From::Status(status) => StatPart::Status(status, amount),
             From::Equipment(equipment) => StatPart::Equipment(equipment, amount),
             From::Stance(stance) => StatPart::Stance(stance, amount),

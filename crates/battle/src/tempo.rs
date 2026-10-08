@@ -341,7 +341,7 @@ impl Battle<'_> {
         self.update_cornered(actor,cause);
         if let Some(stress)=self.pack.core.stress {
             let vitality=self.st.actors[actor].gauges[self.pack.core.vitality.index()];
-            if share(vitality.cur,vitality.max)<100||self.cornered(actor) {self.change_gauge(actor,stress,r.nerve_pressed_strain,cause,true);}
+            if share(vitality.cur,vitality.max)<i32::from(self.pack.battle_physics.pressed_stress_vitality_below)||self.cornered(actor) {self.change_gauge(actor,stress,r.nerve_pressed_strain,cause,true);}
             if matches!(TideBand::read(tide,r),TideBand::Routed) {self.change_gauge(actor,stress,r.nerve_routed_strain,cause,true);}
         }
         if let Some(morale)=self.pack.core.morale {

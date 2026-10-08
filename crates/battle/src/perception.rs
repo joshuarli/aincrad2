@@ -320,7 +320,7 @@ impl Lens for ViewLens<'_> {
     }
     fn part_integrity_share(&self, tag: TagId) -> i32 {
         // Integrity is not perceptible beyond the condition ladder; read it from the rung.
-        match self.part_condition(tag) { 0 => 1000, 1 => 600, 2 => 250, _ => 0 }
+        match self.part_condition(tag) { 0 => 1000, 1 => i32::from(self.pack.battle_physics.wounded_integrity_estimate), 2 => i32::from(self.pack.battle_physics.crippled_integrity_estimate), _ => 0 }
     }
     fn capacity(&self, capacity: CapacityId) -> i32 {
         if self.other.is_some() { 1000 } else { self.view.me.capacities.get(capacity.index()).copied().unwrap_or(0) }
@@ -525,5 +525,27 @@ impl Battle<'_> {
             if !self.st.actors[other].intents.iter().any(|intent| intent.source == self.st.actors[actor].id) { continue; }
             self.fire(crate::pack::TriggerKind::ActionBegun, other, Some(actor), Some(tags), cause, 0);
         }
+    }
+}
+
+#[cfg(test)]
+mod physics_tests {
+    use super::*;
+    use crate::pack::{BattlePack,BodyPlanDef,PartDef,SpeciesDef};
+
+    #[test]
+    fn packed_injury_estimates_change_subjective_integrity_quantities() {
+        let mut pack=BattlePack {tags:vec!["body".into()],bodies:vec![BodyPlanDef {parts:vec![PartDef {tags:vec![TagId(0)],..Default::default()}],..Default::default()}],species:vec![SpeciesDef::default()],..Default::default()};
+        let mut view=CombatView::default();view.me.parts=vec![Condition::Wounded];
+        let read=|pack:&BattlePack,view:&CombatView|crate::expr::quantity(&Quantity::PartIntegrityShare(TagId(0)),&ViewLens {view,other:None,rules:&pack.rules,pack});
+        assert_eq!(read(&pack,&view),600);
+        pack.battle_physics.wounded_integrity_estimate=700;
+        assert_eq!(read(&pack,&view),700);
+        view.me.parts[0]=Condition::Crippled;
+        assert_eq!(read(&pack,&view),250);
+        pack.battle_physics.crippled_integrity_estimate=300;
+        assert_eq!(read(&pack,&view),300);
+        view.me.parts[0]=Condition::Sound;
+        assert_eq!(read(&pack,&view),1000);
     }
 }

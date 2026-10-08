@@ -22,7 +22,7 @@ use a2_battle::{AbilityId,BattlePack,BodyPlanId,DoctrineId,GaugeId,ItemRef,PartI
 use a2_battle_text::Concept;
 use a2_battle_text::pack::{Standing,TermKind};
 use a2_content::runtime::{CurveName,Input,Predicate as Requirement,ScaleName,SkillName,TraitName};
-use a2_content::stats::{FightAttribute,ModifierDef,ModifierKind,Stat,FIGHT_ATTRIBUTE_STEP};
+use a2_content::stats::{FightAttribute,ModifierDef,ModifierKind,Stat};
 use a2_content::{ConsiderationArgument,ConsiderationDef,FearedDef,ItemKind,LocationKind,Purchase,TraitAbout,TraitDef,TraitFamily,LEVEL_COST};
 use a2_sim::state::MAX_BELIEFS;
 use super::sheets::{Ctx,Entry,Facts,Prose,Ref};
@@ -989,7 +989,7 @@ impl<'a> Ctx<'a> {
                 // How a stat is counted is its reader's to say, so one nothing reads is not counted at all.
                 let unread=readers.is_empty();
                 let base=if unread||matches!(stat,Stat::ShakenAt) {""} else if counted_in_points(stat) {"0 points"} else {"100%, never below 0%"};
-                let adds=if unread {String::new()} else if matches!(stat,Stat::Fight(_)) {format!("changes add up; any one trait or condition gives ±{FIGHT_ATTRIBUTE_STEP} at most")}
+                let adds=if unread {String::new()} else if matches!(stat,Stat::Fight(_)) {format!("changes add up; any one trait or condition gives ±{} at most",content.world_physics.fight_attribute_step)}
                     else if counted_in_points(stat) {String::new()} else {"percentages add: +10% and +10% make +20%".to_owned()};
                 Explained::new("Person stat",name,Prose::new(what).say(if unread {" No effect yet: nothing reads it."} else {""}))
                     .fact("Base",Prose::new(base)).fact("Used for",Prose::join(readers," · ")).fact("Stacking",Prose::new(adds)).fact("Changed by",self.stat_changers(stat))

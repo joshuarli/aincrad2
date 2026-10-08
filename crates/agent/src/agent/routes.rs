@@ -123,8 +123,11 @@ fn search_routes(view:&AgentView<'_>,content:&Content,known:&[KnownWay],proof_ta
     // answer for each amount spent so an affordable onward route is not lost.
     let mut costs=std::collections::BTreeMap::from([((start,0u32),(0u32,start,false))]);
     let mut ancestry=proof_target.map(|_|std::collections::BTreeMap::<(LocationId,u32),((LocationId,u32),usize)>::new());
-    loop {
-        let Some((&(current,spent),&(cost,first,_)))=costs.iter().filter(|(_,(_,_,visited))|!*visited).min_by_key(|((location,spent),(cost,_,_))|(*cost,*spent,*location)) else {return (reached,None);};
+    // Minutes, fares and location id precede the first-hop snapshot. Improved
+    // or visited labels leave obsolete snapshots that cannot affect the search.
+    let mut pending=std::collections::BinaryHeap::from([std::cmp::Reverse((0u32,0u32,start,start))]);
+    while let Some(std::cmp::Reverse((cost,spent,current,first)))=pending.pop() {
+        if costs.get(&(current,spent))!=Some(&(cost,first,false)) {continue;}
         // The answer for a place is fixed when the search arrives there; a later equal
         // way through a place already left never replaces it.
         if reached[current.index()].is_none() {reached[current.index()] = Some((cost, first));}
@@ -145,9 +148,10 @@ fn search_routes(view:&AgentView<'_>,content:&Content,known:&[KnownWay],proof_ta
             let candidate = (next_cost, next_first);
             if costs.range((next,0)..=(next,next_spent)).any(|(_, (cost,first,_))|(*cost,*first)<=candidate) {continue;}
             let key=(next,next_spent);
-            if costs.get(&key).is_none_or(|(cost,first,visited)|!*visited&&candidate<(*cost,*first)) {costs.insert(key,(candidate.0,candidate.1,false));if let Some(ancestry)=&mut ancestry {ancestry.insert(key,((current,spent),way));}}
+            if costs.get(&key).is_none_or(|(cost,first,visited)|!*visited&&candidate<(*cost,*first)) {costs.insert(key,(candidate.0,candidate.1,false));pending.push(std::cmp::Reverse((candidate.0,next_spent,next,candidate.1)));if let Some(ancestry)=&mut ancestry {ancestry.insert(key,((current,spent),way));}}
         }
     }
+    (reached,None)
 }
 
 /// A complete sale of the observer's standing boss room and shortest held route.
@@ -695,6 +699,164 @@ mod tests {
     use super::*;
     use crate::agent::fixtures::{runtime_step,review,decide,decide_with_evidence,trace,travel_minutes,subjective,pack,view,zone_belief,route_asked_alone,raid_planning_fixture};
     use a2_content::*;
+
+    // The fare-aware scan independently pins arrival order, dominance and exact
+    // navigation ancestry; the single-label route fixture cannot price onward fares.
+    fn scan_routes(view:&AgentView<'_>,content:&Content,known:&[KnownWay],proof_target:Option<LocationId>)->(Vec<Option<(u32,LocationId)>>,Option<Vec<KnownWay>>) {
+        let start=view.me.location;
+        let mut reached = vec![None::<(u32, LocationId)>; content.locations.len()];
+        if start.index() >= reached.len() { return (reached,None); }
+        // A faster route can consume more fares than a slower one. Keep the best
+        // answer for each amount spent so an affordable onward route is not lost.
+        let mut costs=std::collections::BTreeMap::from([((start,0u32),(0u32,start,false))]);
+        let mut ancestry=proof_target.map(|_|std::collections::BTreeMap::<(LocationId,u32),((LocationId,u32),usize)>::new());
+        loop {
+            let Some((&(current,spent),&(cost,first,_)))=costs.iter().filter(|(_,(_,_,visited))|!*visited).min_by_key(|((location,spent),(cost,_,_))|(*cost,*spent,*location)) else {return (reached,None);};
+            // The answer for a place is fixed when the search arrives there; a later equal
+            // way through a place already left never replaces it.
+            if reached[current.index()].is_none() {reached[current.index()] = Some((cost, first));}
+            if proof_target==Some(current) {
+                let ancestry=ancestry.as_ref().expect("proof search records ancestry");let mut cursor=(current,spent);let mut proof=Vec::new();
+                while cursor!=(start,0) {let &(previous,way)=ancestry.get(&cursor).expect("a reached proof state has a predecessor");proof.push(known[way]);cursor=previous;assert!(proof.len()<=ancestry.len(),"route ancestry contains a cycle");}
+                proof.reverse();return (reached,Some(proof));
+            }
+            costs.get_mut(&(current,spent)).expect("reachable node").2=true;
+            for (way,&(a, b, minutes, fee)) in known.iter().enumerate() {
+                let next = if a == current { b } else if b == current { a } else { continue };
+                if next.index() >= reached.len() { continue; }
+                let Some(next_spent)=spent.checked_add(fee) else {continue;};
+                if next_spent>view.me.col {continue;}
+                if content.locations[next.index()].kind==a2_content::LocationKind::Labyrinth&&view.me.leisure.lifestyle.iter().any(|held|content.nerve_entries.iter().any(|row|row.mark==held.kind&&row.effect==a2_content::NerveEffect::NeverDungeon)) {continue;}
+                let next_cost = cost.checked_add(minutes).expect("route cost overflow");
+                let next_first = if current == start { next } else { first };
+                let candidate = (next_cost, next_first);
+                if costs.range((next,0)..=(next,next_spent)).any(|(_, (cost,first,_))|(*cost,*first)<=candidate) {continue;}
+                let key=(next,next_spent);
+                if costs.get(&key).is_none_or(|(cost,first,visited)|!*visited&&candidate<(*cost,*first)) {costs.insert(key,(candidate.0,candidate.1,false));if let Some(ancestry)=&mut ancestry {ancestry.insert(key,((current,spent),way));}}
+            }
+        }
+    }
+
+    fn route_graph_content(count:u16)->Content {
+        let mut content=pack();let template=content.locations[1].clone();
+        for raw in 3..count {content.locations.push(LocationDef {id:LocationId(raw),name:format!("place-{raw}"),..template.clone()});}
+        content
+    }
+
+    fn graph_ways(edges:&[(u16,u16,u32,u32)])->Vec<KnownWay> {
+        let mut ways:Vec<_>=edges.iter().map(|&(from,to,minutes,fee)|(LocationId(from),LocationId(to),minutes,fee)).collect();
+        ways.sort_unstable();ways.dedup();ways
+    }
+
+    fn assert_routes_match_scan(view:&AgentView<'_>,content:&Content,known:&[KnownWay],target:Option<LocationId>)->(Vec<Option<(u32,LocationId)>>,Option<Vec<KnownWay>>) {
+        let expected=scan_routes(view,content,known,target);
+        let actual=search_routes(view,content,known,target);
+        assert_eq!(actual,expected,"start {:?}, purse {}, target {target:?}, ways {known:?}",view.me.location,view.me.col);
+        actual
+    }
+
+    #[test]
+    fn queued_route_search_matches_the_fare_scan_and_navigation_proofs() {
+        let mut content=route_graph_content(9);
+        let (mut reached,mut unavailable,mut proofs)=(0,0,0);
+        for seed in 0..400u64 {
+            let mut rng=a2_base::rng::stream(seed,7,0,0);
+            let mut actor=view();
+            actor.me.location=LocationId(u16::try_from(rng.range(0,9)).unwrap());
+            actor.me.col=rng.range(0,13);
+            let mut known=Vec::new();
+            for _ in 0..rng.range(0,29) {
+                let from=LocationId(u16::try_from(rng.range(0,11)).unwrap());
+                let to=LocationId(u16::try_from(rng.range(0,11)).unwrap());
+                let minutes=rng.range(0,5)*5;let fee=rng.range(0,4);
+                known.push((from,to,minutes,fee));
+                if rng.range(0,4)==0 {known.push((to,from,minutes,fee));}
+                if rng.range(0,4)==0 {known.push((from,to,minutes,fee));}
+            }
+            known.sort_unstable();known.dedup();
+            let held=subjective(&actor,&mut content);
+            let (routes,_)=assert_routes_match_scan(&held,&content,&known,None);
+            reached+=routes.iter().filter(|route|route.is_some()).count();
+            unavailable+=routes.iter().filter(|route|route.is_none()).count();
+            for raw in 0..11 {
+                let (_,proof)=assert_routes_match_scan(&held,&content,&known,Some(LocationId(raw)));
+                proofs+=usize::from(proof.is_some());
+            }
+        }
+        assert!(reached>400&&unavailable>400&&proofs>400,"graphs must exercise routes, missing ways and proofs: {reached}, {unavailable}, {proofs}");
+    }
+
+    #[test]
+    fn queued_route_search_preserves_arrival_order_and_obsolete_labels() {
+        let mut content=route_graph_content(6);let actor=view();
+        let held=subjective(&actor,&mut content);
+        let known=graph_ways(&[(0,1,5,0),(0,3,10,0),(1,4,5,0),(3,4,0,5)]);
+        let (routes,proof)=assert_routes_match_scan(&held,&content,&known,Some(LocationId(3)));
+        assert_eq!(routes[3],Some((10,LocationId(3))),"equal minutes prefer fewer fares before a lower first hop");
+        assert_eq!(routes[4],None,"location id precedes first hop in the arrival order");
+        assert_eq!(proof,Some(graph_ways(&[(0,3,10,0)])));
+        let (routes,_)=assert_routes_match_scan(&held,&content,&known,None);
+        assert_eq!(routes[3],Some((10,LocationId(3))),"the later lower first hop cannot replace the first answer");
+        assert_eq!(routes[4],Some((10,LocationId(1))));
+
+        let tied=graph_ways(&[(0,1,5,0),(0,2,1,0),(1,3,0,0),(2,3,4,0),(3,4,1,0)]);
+        let (routes,proof)=assert_routes_match_scan(&held,&content,&tied,Some(LocationId(4)));
+        assert_eq!(routes[3],Some((5,LocationId(1))),"a queued equal-cost label improves to the lower first hop");
+        assert_eq!(proof,Some(vec![(LocationId(0),LocationId(1),5,0),(LocationId(1),LocationId(3),0,0),(LocationId(3),LocationId(4),1,0)]));
+
+        let improved=graph_ways(&[(0,1,1,0),(0,3,20,0),(1,3,2,0),(3,4,1,0)]);
+        let (routes,proof)=assert_routes_match_scan(&held,&content,&improved,None);
+        assert_eq!(routes[3],Some((3,LocationId(1))));assert_eq!(routes[4],Some((4,LocationId(1))));assert_eq!(proof,None);
+        assert_routes_match_scan(&held,&content,&improved,Some(LocationId(4)));
+        let cycles=graph_ways(&[(0,1,0,0),(1,2,0,0),(2,0,0,0),(2,3,1,0)]);
+        assert_routes_match_scan(&held,&content,&cycles,None);
+        let (_,proof)=assert_routes_match_scan(&held,&content,&cycles,Some(LocationId(0)));
+        assert_eq!(proof,Some(Vec::new()));
+    }
+
+    #[test]
+    fn queued_route_search_preserves_affordability_and_failure_boundaries() {
+        let mut content=route_graph_content(6);let mut actor=view();actor.me.col=5;
+        let known=graph_ways(&[(0,1,1,5),(0,2,4,0),(2,1,4,0),(1,3,1,5),(3,9,1,0)]);
+        let held=subjective(&actor,&mut content);
+        let (routes,proof)=assert_routes_match_scan(&held,&content,&known,Some(LocationId(3)));
+        assert_eq!(routes[1],Some((1,LocationId(1))));
+        assert_eq!(routes[3],Some((9,LocationId(2))),"the slower cheap intermediate state can still pay the onward fare");
+        assert_eq!(proof,Some(vec![(LocationId(0),LocationId(2),4,0),(LocationId(2),LocationId(1),4,0),(LocationId(1),LocationId(3),1,5)]));
+        actor.me.col=4;
+        let held=subjective(&actor,&mut content);
+        assert_eq!(assert_routes_match_scan(&held,&content,&known,None).0[3],None);
+        assert_routes_match_scan(&held,&content,&known,Some(LocationId(9)));
+        actor.me.location=LocationId(9);
+        let held=subjective(&actor,&mut content);
+        assert_eq!(assert_routes_match_scan(&held,&content,&known,None),(vec![None;6],None));
+
+        actor.me.location=LocationId(0);actor.me.col=u32::MAX;
+        let overflow_fares=graph_ways(&[(0,1,1,u32::MAX),(1,2,1,1)]);
+        let held=subjective(&actor,&mut content);
+        assert_eq!(assert_routes_match_scan(&held,&content,&overflow_fares,None).0[2],None,"overflowing accumulated fares do not make an affordable route");
+        let overflow_minutes=graph_ways(&[(0,1,u32::MAX,0),(1,2,1,0)]);
+        assert_eq!(assert_routes_match_scan(&held,&content,&overflow_minutes,Some(LocationId(1))).0[1],Some((u32::MAX,LocationId(1))),"proof return precedes processing the target's onward edges");
+        let old=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||scan_routes(&held,&content,&overflow_minutes,None)));
+        let queued=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||search_routes(&held,&content,&overflow_minutes,None)));
+        for result in [old,queued] {
+            let panic=result.expect_err("overflowing route minutes remain an error");
+            let message=panic.downcast_ref::<String>().map(String::as_str).or_else(||panic.downcast_ref::<&str>().copied());
+            assert_eq!(message,Some("route cost overflow"));
+        }
+
+        content.locations[1].kind=LocationKind::Labyrinth;
+        let mark=TraitId(u16::try_from(content.traits.len()).unwrap());
+        let mut trait_def=TraitDef::axis(mark,"never-dungeon");trait_def.family=TraitFamily::Lifestyle;content.traits.push(trait_def);
+        content.nerve_entries.push(NerveEntryDef {id:NerveEntryId(0),fight:None,name:"never-dungeon".into(),title:"Never enter a dungeon".into(),level:1,held:true,weight:1000,need:NerveNeed::Any,effect:NerveEffect::NeverDungeon,mark,amount:0,days:0,relation:None,leans:Vec::new()});
+        let dungeon=graph_ways(&[(0,1,1,0),(1,2,1,0)]);
+        let held=subjective(&actor,&mut content);
+        assert_eq!(assert_routes_match_scan(&held,&content,&dungeon,None).0[2],Some((2,LocationId(1))));
+        actor.me.leisure.lifestyle.push(SheetTrait {kind:mark,level:1});
+        let held=subjective(&actor,&mut content);
+        let (routes,proof)=assert_routes_match_scan(&held,&content,&dungeon,Some(LocationId(2)));
+        assert_eq!((routes[1],routes[2],proof),(None,None,None));
+    }
 
     #[test]
     fn recruitment_contact_skips_dead_friends_and_breaks_living_ties_by_id() {

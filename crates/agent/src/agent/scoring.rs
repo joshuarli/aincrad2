@@ -56,7 +56,7 @@ pub fn input(view: &Deliberation, content: &Content, name: Input, argument: Opti
         },
         Input::BelievedFrontierDangerMinusRiskTolerance => frontier(view, content).map_or(1000, |l| risk(view, content, l)) ,
         Input::BelievedZoneDangerMinusRiskTolerance => hunting_zone(view, content, false).and_then(|l| zone_danger(view, content, l).map(|d| d + feared_danger(view, content, l)))
-            .map_or(1000, |d| (d - i32::from(view.me.level)) * 100 - trait_value(view, content, TraitName::Boldness)),
+            .map_or(1000, |d| (d - i32::from(view.me.level)) * content.agent_scoring.danger_level_weight - trait_value(view, content, TraitName::Boldness)),
         Input::KnowsLocation => {
             let Some(ConsiderationArgument::Location(id)) = argument else { panic!("location input requires a location argument"); };
             i32::from(knows_location(view, content, *id))

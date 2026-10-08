@@ -169,7 +169,7 @@ impl World {
         if self.guild_charge(group,leader,fee).is_ok(){self.groups[raw].guild.missed_fees=0;}
         else {
             self.groups[raw].guild.missed_fees+=1;
-            if self.groups[raw].guild.missed_fees>=2 {
+            if self.groups[raw].guild.missed_fees>=self.content.world_physics.guild_missed_fee_downgrade {
                 self.groups[raw].guild.missed_fees=0;
                 // A downgraded guild must fit immediately; former members keep their own wallets.
                 let next=level-1;let limit=usize::from(self.content.guilds.levels[usize::from(next)].members);
@@ -382,7 +382,7 @@ impl crate::World {
         if state.guild.level<3{return Err(Failure::InvalidParams);}
         let scope=if self.guild_power(who,GuildPower::Marshal).is_ok(){None}
             else if state.guild.squads.iter().any(|squad|squad.captain==who){Some(who)}else{return Err(Failure::InvalidParams);};
-        let expires=self.time.plus_minutes(7*a2_base::time::MINUTES_PER_DAY);
+        let expires=self.time.plus_minutes(u32::from(self.content.world_physics.guild_combat_order_days)*a2_base::time::MINUTES_PER_DAY);
         let commands=&mut self.groups[group.index()].guild.combat_commands;
         commands.retain(|command|command.squad!=scope);commands.push(GuildCombatCommand {issuer:who,order,expires,squad:scope});commands.sort_by_key(|command|command.squad);
         self.guild_event(who,group,16,None,match order {GuildCombatOrder::FocusTarget=>0,GuildCombatOrder::HoldRear=>1,GuildCombatOrder::RetreatAt(share)=>i32::from(share.get())});Ok(())

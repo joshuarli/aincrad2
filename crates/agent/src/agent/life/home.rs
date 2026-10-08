@@ -14,19 +14,6 @@ use crate::agent::actions::uncommitted_col;
 use crate::agent::{group_follower, known_dead, leads_company, route, safe_town, trait_value, Deliberation};
 use crate::view::AgentView;
 
-/// How much each thing a home asks for in passing matters beside the others it could
-/// ask for in the same moment. The order is the whole of it: keeping a roof comes before
-/// bettering one, and both before tidying up.
-const LEAVE:i32=70;
-const DOOR:i32=60;
-const BEQUEST:i32=55;
-const ARM:i32=45;
-const FURNISH:i32=40;
-const CHEST:i32=35;
-const ASK_IN:i32=30;
-const HEIR:i32=20;
-const STOW:i32=10;
-
 /// The craft that works at what a feature of a dwelling gives.
 const fn craft_of(feature:DwellingFeature)->Option<SkillName> {
     match feature {
@@ -58,7 +45,7 @@ pub(in crate::agent) fn lodging(view:&AgentView<'_>,content:&Content)->Lodging {
 /// someone who could not keep up their share, or who already lives somewhere no worse;
 /// otherwise as much as company is to them.
 pub(in crate::agent) fn tenancy_value(view:&AgentView<'_>,content:&Content,dwelling:DwellingId)->i32 {
-    let refused=-i32::from(content.tuning.proposal_threshold)-1000;
+    let refused=-i32::from(content.tuning.proposal_threshold)-i32::from(content.agent_scoring.tenancy_refusal_margin);
     let Some(def)=content.dwellings.get(dwelling.index()) else {return refused;};
     let Some(tenure)=content.household.tenure(def.rung) else {return refused;};
     // What their share would be is plain where the place is; asked from afar, they reckon
@@ -93,9 +80,9 @@ fn friends(view:&AgentView<'_>)->Vec<PlayerId> {
 /// room to themself if they are timid, a friend already under its roof.
 fn suits(view:&AgentView<'_>,content:&Content,def:&DwellingDef,tenants:&[PlayerId],friends:&[PlayerId])->i32 {
     let trade=def.features.iter().filter(|feature|craft_of(**feature).is_some_and(|craft|slotted(view,content,craft))).count();
-    let quiet=def.beds==1&&trait_value(view,content,TraitName::Boldness)<500;
+    let quiet=def.beds==1&&trait_value(view,content,TraitName::Boldness)<i32::from(content.agent_scoring.quiet_home_boldness);
     let company=tenants.iter().any(|tenant|friends.contains(tenant));
-    i32::try_from(trade).expect("a dwelling has few features")*2+i32::from(quiet)+i32::from(company)
+    i32::try_from(trade).expect("a dwelling has few features")*content.agent_scoring.home_trade_weight+i32::from(quiet)*content.agent_scoring.home_quiet_weight+i32::from(company)*content.agent_scoring.home_company_weight
 }
 
 /// What the person reckons a week of a place would cost them once they lived there. An
@@ -218,7 +205,7 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
     if let Some(left)=housing.dwellings.iter().find(|quote|!quote.left.is_empty()) {
         let room=16usize.saturating_sub(view.me.inventory.iter().filter(|entry|entry.item.is_some()).count());
         let goods:Vec<Good>=left.left.iter().filter(|good|matches!(good,Good::Item {..})).take(room).cloned().collect();
-        if !goods.is_empty() {offered.push(passing(BEQUEST,vec![Act::Take {goods:Bundle {goods}}]));}
+        if !goods.is_empty() {offered.push(passing(content.agent_scoring.claim_bequest_priority,vec![Act::Take {goods:Bundle {goods}}]));}
     }
     let Some(home)=view.me.home.as_deref() else {
         // A door is looked for in the town where they have a bed paid for tonight, and in
@@ -226,7 +213,7 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
         // where a home is worth having.
         let slept_here=housing.beds.iter().any(|quote|matches!(quote.bed,Lodging::Bunk|Lodging::Room)&&quote.fee==0);
         let sleeps_out=!housing.beds.is_empty()&&lodging(view,content)==Lodging::Rough;
-        if (slept_here||sleeps_out) && let Some(quote)=door(view,content,spare,None) {offered.push(passing(DOOR,vec![Act::Rent {dwelling:quote.dwelling}]));}
+        if (slept_here||sleeps_out) && let Some(quote)=door(view,content,spare,None) {offered.push(passing(content.agent_scoring.rent_home_priority,vec![Act::Rent {dwelling:quote.dwelling}]));}
         offered.extend(bed(view,content));
         return offered;
     };
@@ -237,7 +224,7 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
     if rules.leave_after_nights>0&&home.nights_away>=rules.leave_after_nights {
         let mut acts=vec![Act::MoveOut];
         if let Some(quote)=door(view,content,spare,None) {acts.push(Act::Rent {dwelling:quote.dwelling});}
-        offered.push(passing(LEAVE,acts));
+        offered.push(passing(content.agent_scoring.leave_home_priority,acts));
         return offered;
     }
     if at_home {
@@ -246,29 +233,29 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
         if home.missed>0&&view.time.day>=home.paid_through_day&&u64::from(spare)<u64::from(home.share)+u64::from(home.owed) {
             let mut acts=vec![Act::MoveOut];
             if let Some(quote)=housing.dwellings.iter().filter(|quote|quote.open&&quote.dwelling!=home.dwelling&&quote.weekly<home.share&&quote.due<=spare).min_by_key(|quote|(quote.weekly,quote.dwelling)) {acts.push(Act::Rent {dwelling:quote.dwelling});}
-            offered.push(passing(LEAVE,acts));
+            offered.push(passing(content.agent_scoring.leave_home_priority,acts));
             return offered;
         }
-        if let Some(quote)=door(view,content,spare,Some(home)) {offered.push(passing(DOOR,vec![Act::MoveOut,Act::Rent {dwelling:quote.dwelling}]));}
+        if let Some(quote)=door(view,content,spare,Some(home)) {offered.push(passing(content.agent_scoring.rent_home_priority,vec![Act::MoveOut,Act::Rent {dwelling:quote.dwelling}]));}
         let unique=||view.me.inventory.iter().filter(|entry|entry.item.is_some());
         let kind=|entry:&a2_protocol::InventoryEntry|content.items[entry.kind.index()].kind;
         // A weapon kept at home is fetched when the one carried is gone or broken.
         if view.me.weapon.as_ref().is_none_or(|weapon|weapon.durability==0)&&!unique().any(|entry|kind(&entry)==ItemKind::Weapon&&entry.durability>0)&&unique().count()<16
             && let Some(lot)=home.store.iter().find(|lot|lot.by==view.me.id&&matches!(lot.good,Good::Item {..})) {
-            offered.push(passing(ARM,vec![Act::Take {goods:Bundle {goods:vec![lot.good.clone()]}}]));
+            offered.push(passing(content.agent_scoring.retrieve_weapon_priority,vec![Act::Take {goods:Bundle {goods:vec![lot.good.clone()]}}]));
         }
         // A furnishing they hold is stood in a free slot: one that keeps things first when
         // the store has no place left, and otherwise whatever they have.
         let full=wants_storage(view,content);
         if home.furnishings.len()<usize::from(def.furnish_slots) && let Some(entry)=unique().filter(|entry|kind(entry)==ItemKind::Furnishing).min_by_key(|entry|(!(full&&keeps_things(content,entry.kind)),entry.item)) {
-            offered.push(passing(FURNISH,vec![Act::Furnish {item:entry.item.expect("a thing of a kind")}]));
+            offered.push(passing(content.agent_scoring.furnish_home_priority,vec![Act::Furnish {item:entry.item.expect("a thing of a kind")}]));
         }
         // With no place left and nothing to stand, a chest or shelf from a cleared home is
         // bought if the purse still covers the weeks of rent a home is taken on.
         let reserve=u64::from(home.share)*u64::from(rules.reserve_weeks)+u64::from(home.owed);
         if full&&unique().count()<16&&!unique().any(|entry|keeps_things(content,entry.kind))
             && let Some(lot)=housing.estate.iter().filter(|lot|lot.item.is_some()&&keeps_things(content,lot.kind)&&u64::from(lot.price)+reserve<=u64::from(spare)).min_by_key(|lot|(lot.price,lot.item)) {
-            offered.push(passing(CHEST,vec![Act::Buy {vendor:lot.vendor,item:lot.kind,qty:1}]));
+            offered.push(passing(content.agent_scoring.buy_home_storage_priority,vec![Act::Buy {vendor:lot.vendor,item:lot.kind,qty:1}]));
         }
         // Gear that is not worn is left at home, but for one weapon to fall back on: once
         // the best of what they hold is what they wear, so that nothing about to be put on
@@ -280,7 +267,7 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
         let room=usize::from(home.places.saturating_sub(home.places_used)).min(a2_model::reckon::MAX_STORE.saturating_sub(home.store.len()));
         let goods:Vec<Good>=spares.iter().filter(|(_,item)|Some(*item)!=kept).map(|(_,item)|Good::Item {item:*item}).take(room).collect();
         let settled=||{let mut worn=Vec::new();crate::agent::actions::equip_owned(view,content,&mut worn);worn.is_empty()};
-        if !goods.is_empty()&&settled() {offered.push(passing(STOW,vec![Act::Stow {goods:Bundle {goods}}]));}
+        if !goods.is_empty()&&settled() {offered.push(passing(content.agent_scoring.stow_home_goods_priority,vec![Act::Stow {goods:Bundle {goods}}]));}
         // A friend who is here and has no place in this town is asked in, where a bed is
         // free and the place is not open to all: on the day a week of rent begins, so that
         // someone who said no is not asked again before the next.
@@ -292,7 +279,7 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
             let spouse=view.me.romance.marriage.as_ref().and_then(|bond|bond.other(view.me.id));
             if let Some(to)=view.here.players.iter().map(|seen|seen.player).filter(|seen|friends.contains(seen)&&!housed(*seen)&&!asked(*seen))
                 .min_by_key(|seen|(Some(*seen)!=spouse,*seen)) {
-                offered.push(passing(ASK_IN,vec![Act::Propose {to,proposal:Proposal::Tenancy {dwelling:home.dwelling},via:None}]));
+                offered.push(passing(content.agent_scoring.invite_tenant_priority,vec![Act::Propose {to,proposal:Proposal::Tenancy {dwelling:home.dwelling},via:None}]));
             }
         }
     }
@@ -300,7 +287,7 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
     // What is theirs goes to the friend they like best, if they like one well enough.
     if view.me.heir.is_none_or(|heir|known_dead(view,heir)) {
         let best=view.relationships.iter().filter(|relation|relation.friend&&relation.affinity>=rules.heir_affinity&&!relation.dead).min_by_key(|relation|(std::cmp::Reverse(relation.affinity),relation.player)).map(|relation|relation.player);
-        if best!=view.me.heir {offered.push(passing(HEIR,vec![Act::NameHeir {heir:best}]));}
+        if best!=view.me.heir {offered.push(passing(content.agent_scoring.name_heir_priority,vec![Act::NameHeir {heir:best}]));}
     }
     offered
 }

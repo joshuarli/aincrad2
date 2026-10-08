@@ -16,7 +16,7 @@ pub fn craft_proficiency(view: &AgentView<'_>, craft: SkillId) -> Option<u16> {
 /// The craft of the person's career, if it is one with a craft.
 pub fn own_craft(view: &AgentView<'_>, content: &Content) -> Option<SkillId> {
     let craft = content.careers[view.mind.career?.index()].slot?;
-    content.recipes.iter().any(|recipe| recipe.craft == craft).then_some(craft)
+    (!content.runtime.recipes_for_skill(craft).is_empty()).then_some(craft)
 }
 
 /// Whether the person may follow a recipe: its craft is slotted, and they know it or it
@@ -42,8 +42,8 @@ pub fn craft_recipes<'a, 'v>(view: &'v AgentView<'_>, content: &'a Content, unta
     let craft = own_craft(view, content);
     let proficiency = craft.and_then(|craft| craft_proficiency(view, craft));
     let known = &view.me.making.recipes;
-    let recipes=if proficiency.is_some() {content.recipes.as_slice()}else{&[]};
-    recipes.iter().filter(move |recipe| Some(recipe.craft) == craft && !content.bespoke(recipe))
+    let recipes=match (craft,proficiency) {(Some(craft),Some(_))=>content.runtime.recipes_for_skill(craft),_=>&[]};
+    recipes.iter().map(move |id|&content.recipes[id.index()]).filter(move |recipe| !content.bespoke(recipe))
         .filter(move |recipe| {
             let follows = known.binary_search(&recipe.id).is_ok() || content.trade_recipe(recipe);
             if untaught { !follows && i32::from(proficiency.unwrap_or(0)) >= i32::from(recipe.difficulty) + i32::from(content.crafting.work_out_margin) } else { follows }
@@ -60,4 +60,66 @@ pub fn craft_stocks(view: &AgentView<'_>, content: &Content) -> [u32; 5] {
         for stock in 0..5 { most[stock] = most[stock].max(asked[stock]); }
     }
     most.map(|asked| asked * u32::from(content.crafting.stock_pieces))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_base::{Part,Permille,Station,Stock};
+    use a2_content::*;
+    use a2_protocol::*;
+
+    fn observed()->Observation {
+        Observation {protocol:PROTOCOL_VERSION,run_end:None,time:Clock {day:0,minute_of_day:a2_base::time::T0_MINUTE_OF_DAY},
+            me:SelfStatus {mark:Default::default(),gender:a2_base::Gender::Man,romance:Default::default(),nerve:Default::default(),fame_rung:FameRung::Unknown,registry:None,whimsy:Default::default(),group:None,medicine:Default::default(),id:PlayerId(0),name:"maker".into(),alive:true,level:1,xp:0,xp_next:100,hp:100,hp_max:100,fatigue:0,col:0,location:LocationId(0),knowledge_sales_this_week:0,quests:Vec::new(),explored_locations:Vec::new(),weapon:None,armor:Default::default(),injuries:Vec::new(),stress:0,stress_shaken:100,conditions:Vec::new(),habits:Vec::new(),sheet:SheetStatus {background:BackgroundId(0),age:20,comfort_food:ComfortFoodId(0),budget:0,traits:Vec::new()},raid:None,making:Default::default(),larder:Default::default(),pack:Default::default(),home:None,heir:None,leisure:Default::default(),skills:Vec::new(),inventory:Vec::new(),party:None,policy:Policy {potion_below:Permille::ZERO,retreat_below:Permille::ZERO,tavern_talk:0,share:ShareMode::Open,fights:FightMode::Habit,encounters:EncounterPolicy::AvoidStronger,lodging:a2_base::Lodging::Bunk}},
+            mind:Default::default(),here:LocalPerception {crime:Default::default(),location:LocationId(0),inn:None,players:Vec::new(),vendors:Vec::new(),quest_givers:Vec::new(),landmarks:Vec::new(),routes:Vec::new(),barred:Vec::new(),life:LocalLife {care:Default::default(),weather:a2_base::Weather::Clear,waters:Vec::new(),market:None,housing:Default::default(),stations:Vec::new(),leisure:Default::default()}},last_outcome:None,map:MapStatus {places:Vec::new(),ways:Vec::new()},beliefs:Vec::new(),relationships:Vec::new(),inbox:Vec::new(),commitments:Vec::new(),opportunities:Vec::new(),failures:Vec::new(),battle:None}
+    }
+
+    fn recipe_content()->Content {
+        let mut content=Content::empty("craft-groups");
+        for (raw,name) in [(0,"smithing"),(1,"mixing"),(2,"empty"),(3,"bespoke")] {content.skills.push(SkillDef {id:SkillId(raw),name:name.into()});}
+        for (raw,slot) in [(0,None),(1,Some(SkillId(0))),(2,Some(SkillId(1))),(3,Some(SkillId(2))),(4,Some(SkillId(3)))] {content.careers.push(CareerDef {id:CareerId(raw),name:format!("career-{raw}"),slot,goals:Vec::new(),considerations:Vec::new()});}
+        for (raw,kind) in [(0,ItemKind::Weapon),(1,ItemKind::Book),(2,ItemKind::Prosthetic)] {content.items.push(ItemKindDef {id:ItemKindId(raw),name:format!("item-{raw}"),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None,armor_slot:None});}
+        let rows=[(0,Made::Part(Part::Grip),vec![(Stock::Hide,2),(Stock::Hide,3)],0),(1,Made::Part(Part::Cask),vec![(Stock::Metal,9)],0),(0,Made::Part(Part::Fittings),vec![(Stock::Hide,8)],0),(0,Made::Item(ItemKindId(2)),vec![(Stock::Wood,15)],0),(3,Made::Tempering {plus:1,success:Permille::ONE},vec![(Stock::Hide,20)],0),(0,Made::Part(Part::Fittings),vec![(Stock::Wood,4)],100),(0,Made::Part(Part::Cask),vec![(Stock::Hide,6)],80)];
+        for (raw,(skill,makes,fuel,difficulty)) in rows.into_iter().enumerate() {content.recipes.push(RecipeDef {id:RecipeId(u16::try_from(raw).unwrap()),name:format!("recipe-{raw}"),craft:SkillId(skill),station:Station::Forge,tier:ItemRarity::Common,makes,quantity:1,difficulty,minutes:60,fuel,parts:Vec::new(),keys:Vec::new(),ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false});}
+        content.books.push(BookDef {item:ItemKindId(1),craft:Some(SkillId(0)),teaches:vec![RecipeId(2),RecipeId(5)],facts:Vec::new(),min_proficiency:0,from:Origin::Shop(None),copies:None,price:None});
+        content.retired.push(RetiredId::Item(ItemKindId(1)));
+        content
+    }
+
+    fn scan_own_craft(view:&AgentView<'_>,content:&Content)->Option<SkillId> {
+        let craft=content.careers[view.mind.career?.index()].slot?;
+        content.recipes.iter().any(|recipe|recipe.craft==craft).then_some(craft)
+    }
+    fn scan_recipes(view:&AgentView<'_>,content:&Content,untaught:bool)->Vec<RecipeId> {
+        let craft=scan_own_craft(view,content);let proficiency=craft.and_then(|craft|craft_proficiency(view,craft));
+        content.recipes.iter().filter(|recipe|proficiency.is_some()&&Some(recipe.craft)==craft&&!content.bespoke(recipe)).filter(|recipe|{
+            let follows=view.me.making.recipes.binary_search(&recipe.id).is_ok()||content.trade_recipe(recipe);
+            if untaught {!follows&&i32::from(proficiency.unwrap_or(0))>=i32::from(recipe.difficulty)+i32::from(content.crafting.work_out_margin)}else {follows}
+        }).map(|recipe|recipe.id).collect()
+    }
+
+    #[test]
+    fn skill_group_model_queries_match_raw_career_knowledge_proficiency_and_stock_reductions() {
+        let mut content=recipe_content();content.resolve_runtime().unwrap();
+        for career in [None,Some(CareerId(0)),Some(CareerId(1)),Some(CareerId(2)),Some(CareerId(3)),Some(CareerId(4))] {
+            for proficiency in [None,Some(199),Some(200),Some(400)] {
+                for known in [Vec::new(),vec![RecipeId(2)],vec![RecipeId(2),RecipeId(5)]] {
+                    for margin in [0,100] {
+                        for pieces in [0,1,3] {
+                            let mut observed=observed();observed.mind.career=career;observed.me.making.recipes=known.clone();
+                            if let Some(value)=proficiency {for raw in 0..4 {observed.me.skills.push(SkillStatus {slot:raw,skill:SkillId(u16::from(raw)),proficiency:Permille::new(value)});}observed.me.skills.push(SkillStatus {slot:4,skill:SkillId(0),proficiency:Permille::ONE});}
+                            content.crafting.work_out_margin=margin;content.crafting.stock_pieces=pieces;
+                            let view=AgentView::from_observation(&observed);
+                            assert_eq!(own_craft(&view,&content),scan_own_craft(&view,&content));
+                            for untaught in [false,true] {assert_eq!(craft_recipes(&view,&content,untaught).map(|recipe|recipe.id).collect::<Vec<_>>(),scan_recipes(&view,&content,untaught));}
+                            let mut most=[0u32;5];
+                            for id in scan_recipes(&view,&content,false) {let mut asked=[0u32;5];for &(stock,amount) in &content.recipes[id.index()].fuel {asked[stock.index()]+=u32::from(amount);}for stock in 0..5 {most[stock]=most[stock].max(asked[stock]);}}
+                            assert_eq!(craft_stocks(&view,&content),most.map(|value|value*u32::from(pieces)));
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

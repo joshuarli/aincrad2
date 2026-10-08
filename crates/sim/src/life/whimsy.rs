@@ -109,7 +109,7 @@ impl World {
         for def in definitions {
             let state=&self.players[id.index()].whimsy;
             let (count,last)=state.breadth(def.way);
-            let broad=def.way!=Way::Cultured||state.journal.iter().map(|row|row.first.domain()).collect::<std::collections::BTreeSet<_>>().len()>=3;
+            let broad=def.way!=Way::Cultured||state.journal.iter().map(|row|row.first.domain()).collect::<std::collections::BTreeSet<_>>().len()>=usize::from(self.content.world_physics.cultured_domains);
             let earned=if count>=usize::from(def.first)&&broad {1+a2_base::fixed::mul_div(i64::try_from(count).expect("breadth fits")-i64::from(def.first),1,i64::from(def.step))}else{0};
             let faded=last.map_or(0,|day|a2_base::fixed::mul_div(i64::from(self.time.day()-day),1,i64::from(def.fade_days)));
             let level=u8::try_from((earned.min(5)-faded).max(0)).expect("level fits");
@@ -357,6 +357,18 @@ mod tests {
         world.time=SimTime(u32::from(collector.fade_days)*1440);world.reckon_ways(me);
         assert!(world.belief_limit(me)<limit);
         assert_eq!(world.players[0].beliefs.len(),world.belief_limit(me));
+    }
+    #[test]
+    fn packed_cultured_domains_changes_the_breadth_needed_for_the_trait() {
+        for (domains,expected) in [(3,false),(2,true),(0,true)] {
+            let mut world=world();let me=PlayerId(0);let content=Arc::make_mut(&mut world.content);
+            content.world_physics.cultured_domains=domains;
+            let cultured=content.ways_of_life.iter_mut().find(|def|def.way==Way::Cultured).unwrap();cultured.first=2;
+            let trait_kind=cultured.trait_kind;
+            world.note_first(me,First::Place(world.content.locations[0].id));
+            let dish=world.content.dishes[0].item;world.note_first(me,First::Dish(dish));
+            assert_eq!(world.players[0].whimsy.ways.contains(&(trait_kind,1)),expected);
+        }
     }
     #[test]
     fn journal_breadth_earns_ways_repetition_does_not_and_inactivity_fades() {

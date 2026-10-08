@@ -8,8 +8,10 @@ use hashbrown::HashMap;
 use hashbrown::HashSet;
 use std::path::{Path, PathBuf};
 use a2_content::*;
+use a2_base::calibration;
 
 pub mod battle;
+mod calibrate;
 pub mod story;
 pub mod codex;
 mod error;
@@ -38,7 +40,12 @@ pub fn compile(dir:&Path)->Result<Content> { compile_with_overlays(dir,&[]) }
 
 /// Patches are applied in argument order and become part of the fingerprint.
 pub fn compile_with_overlays(dir:&Path, overlays:&[PathBuf])->Result<Content> {
-    compile_using_ids(dir,overlays,IdPolicy::Dense)
+    compile_with_calibration(dir,overlays,&calibration::CALIBRATION)
+}
+
+/// Compile authored values and overlays with one explicit global calibration.
+pub fn compile_with_calibration(dir:&Path, overlays:&[PathBuf], calibration:&calibration::Calibration)->Result<Content> {
+    compile_using_ids(dir,overlays,IdPolicy::Dense,calibration)
 }
 
 #[derive(Clone,Copy)]
@@ -49,9 +56,9 @@ enum IdPolicy {
 }
 
 #[cfg(test)]
-fn compile_legacy(dir:&Path)->Result<Content> {compile_using_ids(dir,&[],IdPolicy::LegacyAppendOnly)}
+fn compile_legacy(dir:&Path)->Result<Content> {compile_using_ids(dir,&[],IdPolicy::LegacyAppendOnly,&calibration::CALIBRATION)}
 
-fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Content> {
+fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy,calibration:&calibration::Calibration)->Result<Content> {
     let mut nodes=Vec::new();
     let mut sources=Vec::new();
     // What each floor's own files declare, kept until the declarations have ids.
@@ -80,15 +87,35 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Cont
         }
     }
     expand_names(&mut nodes)?;
+    let calibrator=calibrate::Calibrator::new(calibration);
+    calibrator.validate()?;
+    let calibration_stamp=calibrator.stamp(&calibrate::boss_classes(&nodes)?);
     let (ids,lock)=match policy {
         IdPolicy::Dense=>assign_dense_ids(&nodes,CATEGORIES)?,
         #[cfg(test)]
         IdPolicy::LegacyAppendOnly=>assign_legacy_ids(&nodes,&lock_path)?,
     };
-    let mut pack=Content::empty(&source::pack_name(dir)?);
+    // Calibration cannot turn malformed authored content into an accepted pack.
+    // Validate the original resolved declarations before applying nonneutral controls.
+    if *calibration!=calibration::Calibration::default() { compile_tables(dir,&nodes,&placed,&ids,policy)?; }
+    calibrator.world(&mut nodes)?;
+    for (_,source) in &mut placed {
+        if let Some(effective)=nodes.iter().find(|effective|effective.category()==source.category()&&effective.name().ok()==source.name().ok()) { *source=effective.clone(); }
+    }
+    sources.push(SourceFile {path:calibrate::SOURCE_PATH.to_owned(),blake3:calibration_stamp});
+    let mut pack=compile_tables(dir,&nodes,&placed,&ids,policy)?;
     pack.meta.sources=sources;
-    tables::compile(&nodes,&ids,&mut pack)?;
-    labyrinth::place(&placed,&mut pack)?;
+    pack.agent_scoring=calibration.agent_scoring;
+    pack.world_physics=calibration.world_physics;
+    pack.remedy_grade_floor=calibration.remedy_grade_floor;
+    write_lock(&lock_path,&lock)?;
+    Ok(pack)
+}
+
+fn compile_tables(dir:&Path,nodes:&[SourceNode],placed:&[(u8,SourceNode)],ids:&Ids,policy:IdPolicy)->Result<Content> {
+    let mut pack=Content::empty(&source::pack_name(dir)?);
+    tables::compile(nodes,ids,&mut pack)?;
+    labyrinth::place(placed,&mut pack)?;
     // A boss a labyrinth names as barring a level is a field boss, and the way it bars is
     // shut until it has fallen: the way's own `opens` is what the world reads.
     for (boss,way) in pack.labyrinths.iter().flat_map(|def|def.levels.iter().enumerate().filter_map(|(order,level)|level.barred_by.map(|boss|(boss,def.way_into(order))))).collect::<Vec<_>>() {
@@ -96,7 +123,7 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Cont
         let edge=&mut pack.edges[way.index()];
         if edge.opens==a2_content::Opens::Always {edge.opens=a2_content::Opens::Fallen(boss);}
     }
-    pack.floors=floors_table(dir,&placed,&ids,&pack.bosses)?;
+    pack.floors=floors_table(dir,placed,ids,&pack.bosses)?;
     // Hub pairs belong to the generated paid gate graph. An authored route would
     // precede its generated gate and let travel resolve through the wrong edge.
     for source in nodes.iter().filter(|source|source.category()=="edge") {
@@ -107,11 +134,10 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy)->Result<Cont
         }
     }
     climb(&mut pack);
-    tables::validate(&nodes,&pack)?;
+    tables::validate(nodes,&pack)?;
     pack.validate_public_briefings().map_err(Error::new)?;
     pack.resolve_runtime().map_err(Error::new)?;
     if matches!(policy,IdPolicy::Dense) { pack.validate_runtime().map_err(Error::new)?; }
-    write_lock(&lock_path,&lock)?;
     Ok(pack)
 }
 
@@ -801,7 +827,10 @@ mod tests {
 
     #[test]
     fn calibration_warnings_do_not_prevent_experiments() {
-        let fixture=Fixture::new();fixture.replace("wolves.kdl","level 3","level 20");assert!(compile(&fixture.dir).is_ok());
+        let fixture=Fixture::new();
+        let overlay=fixture.root.join("stronger-wolf.patch");
+        std::fs::write(&overlay,"patch monster \"Dire Wolf\" { level 20; }\n").unwrap();
+        assert!(compile_with_overlays(&fixture.dir,&[overlay]).is_ok());
     }
     impl Fixture {
         /// Adds declarations to the end of one of the pack's files.

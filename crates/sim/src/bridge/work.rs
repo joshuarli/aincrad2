@@ -27,7 +27,7 @@ impl World {
     }
     pub(crate) fn named_fish_bout(&mut self,id:PlayerId,fish:ItemKindId)->Option<bool> {
         let profile=self.links.fishing_bouts.get(fish.index()).copied().flatten()?;
-        Some(self.work_bout(id,Subject::Fish(fish),profile)>=3)
+        Some(self.work_bout(id,Subject::Fish(fish),profile)>=self.content.world_physics.rare_fish_success_grade)
     }
     fn work_bout(&mut self,id:PlayerId,subject:Subject,profile:a2_battle::WorkProfileId)->u8 {
         let record=self.work_record(id,subject,profile);let grade=record.grade;self.keep_work_record(record);grade
@@ -111,6 +111,27 @@ mod tests {
         world.validate_work().unwrap();
         let restored=World::restore(content,battle,&world.snapshot()).unwrap();assert_eq!(world.hash(),restored.hash());
         let mut corrupt=world.clone();corrupt.work.records[0].digest[0]^=1;assert!(World::restore(content,battle,&corrupt.snapshot()).unwrap_err().contains("work bout replay differs"));
+    }
+
+    #[test]
+    fn packed_rare_fish_success_grade_changes_the_catch_boundary_without_changing_the_contest() {
+        let (content,battle)=packs();let player=PlayerId(0);
+        let fish=content.fish.iter().filter(|fish|fish.named).max_by_key(|fish|fish.strength).unwrap().item;
+        let base=World::new(content,battle,16);
+        let profile=base.links.fishing_bouts[fish.index()].unwrap();
+        let grade=base.work_record(player,Subject::Fish(fish),profile).grade;
+        assert!(grade<5,"the novice fixture needs a grade below the ceiling");
+        let mut ordinary=base.clone();
+        assert_eq!(ordinary.named_fish_bout(player,fish),Some(grade>=3));
+        let mut accepted=base.clone();
+        std::sync::Arc::make_mut(&mut accepted.content).world_physics.rare_fish_success_grade=grade;
+        assert_eq!(accepted.named_fish_bout(player,fish),Some(true));
+        let mut rejected=base;
+        std::sync::Arc::make_mut(&mut rejected.content).world_physics.rare_fish_success_grade=grade+1;
+        assert_eq!(rejected.named_fish_bout(player,fish),Some(false));
+        assert_eq!(accepted.work.records,ordinary.work.records);
+        assert_eq!(rejected.work.records,ordinary.work.records);
+        assert_eq!((accepted.work.fishing,rejected.work.fishing),(1,1));
     }
     #[test]
     fn ordinary_make_runs_a_kept_first_cooking_contest_from_real_ingredients() {

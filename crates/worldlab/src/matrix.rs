@@ -119,7 +119,7 @@ fn execute(pack:&Prepared,battle:&BattleRules,job:&Job,root:&Path)->Result<Batch
     let world=&run.world;let mut measured=run_metrics(&run)?;
     let recalled=a2_analysis::fights::recollection(world,&world.content,&battle.text)?;
     measured.values.insert("narration.kept_fights".into(),i64::from(recalled.kept));measured.values.insert("narration.summaries_citing".into(),i64::from(recalled.citing));
-    Ok(BatchRow {seed:job.seed,metrics:measured,patterns:run.recognised.counts.iter().filter(|(_,count)|**count>0).map(|(name,_)|name.clone()).collect(),elapsed_micros:run.elapsed_micros,final_hash:a2_sim::world::hex(&world.hash()),invariant_error:world.validate_invariants().err(),peak_state_bytes:run.peak_state_bytes})
+    Ok(BatchRow {seed:job.seed,metrics:measured,patterns:run.recognised.counts.iter().filter(|(_,count)|**count>0).map(|(name,_)|name.clone()).collect(),elapsed_micros:run.elapsed_micros,final_hash:a2_sim::world::hex(&world.hash()),invariant_error:world.validate_invariants().err(),peak_state_bytes:run.peak_state.bytes})
 }
 fn caught(operation:impl FnOnce()->Result<BatchRow>)->JobStatus {
     match std::panic::catch_unwind(std::panic::AssertUnwindSafe(operation)) {

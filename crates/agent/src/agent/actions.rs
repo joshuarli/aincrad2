@@ -209,7 +209,7 @@ fn collect_offers(view:&Deliberation,content:&Content,acts:&mut Vec<Act>,recover
         if let Some(recovery)=recovery && !instant_act_fits_recovery(view,content,&offer.act,acts,recovery) {continue;}
         view.note(crate::instrumentation::Stage::OfferResources,None,Ok(()));
         let optional = acts.iter().filter(|act| matches!(act, Act::Propose { via: Some(_), .. } | Act::Tell { via: Some(_), .. })).count();
-        if optional == 2 { break; }
+        if optional >= usize::from(content.agent_scoring.storylet_offer_limit) { break; }
         acts.push(offer.act.clone());
     }
 }
@@ -225,7 +225,8 @@ pub(super) fn action_minutes(view: &Deliberation, content: &Content, action: &Ac
             .expect("selected relationship episode requires its observed commitment").proposal).expect("relationship episode requires a shared proposal")),
         Action::CareForSpouse=>u32::from(content.relationships.care_minutes),
         Action::Picnic {..}=>verb_minutes(content,VerbName::Picnic),
-        Action::Confide {..}|Action::KeepWake {..}=>60,
+        Action::Confide {..}=>u32::from(content.social_minutes(VerbName::Confide)),
+        Action::KeepWake {..}=>u32::from(content.social_minutes(VerbName::KeepWake)),
         Action::Travel { to } => route(view, content, *to).map_or(u32::from(content.tuning.max_episode_minutes), |(_, minutes)| minutes),
         Action::Hunt { hours } | Action::Rest { hours } | Action::RestToHeal { hours } | Action::Fish { hours, .. } | Action::Relax { hours, .. } | Action::Forage { hours } => u32::from(*hours) * MINUTES_PER_HOUR,
         Action::Make { recipe, .. } => content.recipes.get(recipe.index()).map_or(0, |recipe| u32::from(recipe.minutes)),
@@ -404,12 +405,12 @@ pub(super) fn policy(view: &AgentView<'_>, content: &Content) -> Policy {
     Policy { potion_below: Permille::new(potion), retreat_below: Permille::new(retreat), tavern_talk: u8::try_from(talk).expect("validated talk capacity"), share, fights: view.me.policy.fights.clone(), encounters: view.me.policy.encounters.clone(), lodging: super::life::lodging(view, content) }
 }
 
-// Broken weapons contribute half their listed attack. Compare effective attack
+// Broken weapons contribute their packed share of listed attack. Compare effective attack
 // rather than plus labels so a stronger quest reward can replace a starting blade.
 pub(super) fn weapon_attack(content: &Content, kind: ItemKindId, plus: u8, durability: u16) -> u32 {
     let item = &content.items[kind.index()];
     let attack = u32::from(item.attack) + u32::from(item.per_plus) * u32::from(plus);
-    if durability == 0 { u32::try_from(mul_div(i64::from(attack), 1, 2)).expect("weapon attack fits") } else { attack }
+    if durability == 0 { u32::try_from(mul_div(i64::from(attack), i64::from(content.agent_scoring.broken_weapon_attack_share), 1000)).expect("weapon attack fits") } else { attack }
 }
 
 /// The type of weapon the person is for, read off their own sheet.
@@ -832,9 +833,6 @@ pub(super) fn replace_weapon(view: &Deliberation, content: &Content, acts: &mut 
 
 // Recruitment shares only the held announcement matching the actor's own live
 // sign-up. Calls by different organizers keep separate time and location keys.
-/// The most ways into a muster's place a caller says with the call: what one telling has room for beside the call itself.
-const WAYS_TOLD_WITH_A_CALL: usize = 4;
-
 pub(super) fn raid_recruitment_facts(view: &AgentView<'_>, content: &Content) -> Option<Vec<FactRef>> {
     if view.me.raid.is_some() { return None; }
     view.commitments.iter().filter(|commitment| commitment.proposer == view.me.id && commitment.recipient == view.me.id
@@ -870,7 +868,7 @@ fn raid_call_facts(view: &AgentView<'_>, content: &Content, boss: BossId, at: Lo
         let mut ways:Vec<_>=view.knowledge(content).filter(|belief|belief.fact.kind==kind&&belief.value>0&&belief.confidence.get()>=content.tuning.assumption_confidence
             &&(belief.fact.a==u32::from(at.0)||belief.fact.b==u32::from(at.0))).collect();
         ways.sort_by_key(|belief|(belief.value,belief.fact.a,belief.fact.b));
-        facts.extend(ways.into_iter().take(WAYS_TOLD_WITH_A_CALL).map(|belief|belief.fact));
+        facts.extend(ways.into_iter().take(usize::from(content.agent_scoring.raid_call_route_limit)).map(|belief|belief.fact));
     }
     Some(facts)
 }
@@ -1288,6 +1286,62 @@ mod tests {
         content.locations[1].kind = LocationKind::Labyrinth;
         let held = subjective(&actor, &mut content);
         assert_eq!(action_minutes(&Deliberation::new(&held, &content), &content, &Action::Explore), 60);
+    }
+    #[test]
+    fn authored_social_episode_horizons_use_each_verbs_duration() {
+        let mut content=pack();
+        for (name,minutes) in [(VerbName::Confide,30),(VerbName::KeepWake,45)] {
+            let id=VerbId(u16::try_from(content.verbs.len()).unwrap());
+            content.verbs.push(VerbDef {id,name:name.name().into(),kind:VerbKind::Action,resolver:name.name().into(),describe:String::new(),min_minutes:1,max_minutes:minutes,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
+        }
+        let actor=view();let held=subjective(&actor,&mut content);
+        let view=Deliberation::new(&held,&content);
+        assert_eq!(action_minutes(&view,&content,&Action::Confide {to:PlayerId(1)}),30);
+        assert_eq!(action_minutes(&view,&content,&Action::KeepWake {dead:PlayerId(1)}),45);
+    }
+
+    #[test]
+    fn packed_broken_weapon_share_changes_effective_attack() {
+        let mut content = pack();
+        let kind = ItemKindId(0);
+        content.items.push(ItemKindDef {id:kind,name:"blade".into(),kind:ItemKind::Weapon,rarity:ItemRarity::Common,attack:20,defense:0,per_plus:4,max_plus:1,durability:100,heal:0,buy_price:0,sell_price:0,weapon_type:None,armor_slot:None});
+        assert_eq!(weapon_attack(&content, kind, 1, 0), 12);
+        content.agent_scoring.broken_weapon_attack_share = 250;
+        assert_eq!(weapon_attack(&content, kind, 1, 0), 6);
+        assert_eq!(weapon_attack(&content, kind, 1, 100), 24);
+    }
+
+    #[test]
+    fn packed_storylet_limit_changes_optional_offers_within_the_turn_budget() {
+        let (mut content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
+        content.storylets.push(StoryletDef {id:StoryletId(0),name:"offer".into(),roles:vec![],requires:vec![],considerations:vec![],verb:None,offer:Some(OfferKind::AnnounceRaid),window_minutes:120,quantity:0,price_multiplier:1000,base_price:0,weight:1000,cooldown_minutes:0,present:String::new()});
+        actor.opportunities = (1..=3).map(|to| Opportunity {storylet:StoryletId(0),description:String::new(),cast:vec![PlayerId(to)],act:Act::Tell {to:PlayerId(to),facts:vec![Assertion {fact:FactRef {kind:FactKindId(0),a:0,b:0},value:None}],via:Some(StoryletId(0))}}).collect();
+        for (limit, expected) in [(2, 2), (1, 1), (0, 0)] {
+            content.agent_scoring.storylet_offer_limit = limit;
+            let held = subjective(&actor, &mut content);
+            let mut acts = Vec::new();
+            collect_offers(&Deliberation::new(&held, &content), &content, &mut acts, None);
+            assert_eq!(acts.len(), expected);
+        }
+    }
+
+    #[test]
+    fn packed_raid_route_limit_keeps_the_announcement_and_shortest_routes() {
+        let (mut content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
+        let kind = FactKindId(2);
+        actor.here.routes.clear();
+        actor.map.ways.clear();
+        actor.beliefs.clear();
+        for (to, minutes) in [(2, 50), (3, 40), (4, 30), (5, 20), (6, 10)] {
+            actor.beliefs.push(BeliefStatus { fact: FactRef { kind, a: 0, b: to }, value: minutes, ..zone_belief(0, 0) });
+        }
+        for (limit, destinations) in [(4, vec![6, 5, 4, 3]), (1, vec![6]), (0, vec![])] {
+            content.agent_scoring.raid_call_route_limit = limit;
+            let held = subjective(&actor, &mut content);
+            let facts = raid_call_facts(&held, &content, BossId(0), LocationId(0)).unwrap();
+            assert_eq!(facts[..2], [FactRef { kind: FactKindId(3), a: 0, b: actor.me.id.0 }, FactRef { kind: FactKindId(4), a: 0, b: actor.me.id.0 }]);
+            assert_eq!(facts.iter().filter(|fact| fact.kind == kind).map(|fact| fact.b).collect::<Vec<_>>(), destinations);
+        }
     }
 
     fn recovering_raid_caller() -> (Content, Observation) {

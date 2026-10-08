@@ -637,6 +637,13 @@ pub struct RuntimeRefs {
     /// other sources only contribute zero to that stat.
     trait_steadiness: Vec<bool>,
     condition_steadiness: Vec<bool>,
+    /// Definition positions retain first-match lookup while reading live row values.
+    /// Unresolved and resolved empty tables remain distinct.
+    remedy_positions: Option<Vec<Option<u16>>>,
+    /// Static shelf classification retains recipe source order; eligibility stays subjective.
+    remedy_recipe_ids: Option<Vec<RecipeId>>,
+    /// Skill groups include every recipe in source order; live eligibility is not cached.
+    recipes_by_skill: Option<Vec<Vec<RecipeId>>>,
     memory_ids: [Option<MemoryKindId>; MemoryName::ALL.len()],
     memory_names: Vec<Option<MemoryName>>,
     drift_ids: [Option<DriftRuleId>; DriftName::ALL.len()],
@@ -671,6 +678,8 @@ impl Default for RuntimeRefs {
         curve_ids: [None; CurveName::ALL.len()],
         trait_kind_ids: [None; TraitName::ALL.len()],
         trait_steadiness: Vec::new(), condition_steadiness: Vec::new(),
+        remedy_positions: None, remedy_recipe_ids: None,
+        recipes_by_skill: None,
         memory_ids: [None; MemoryName::ALL.len()], memory_names: Vec::new(),
         drift_ids: [None; DriftName::ALL.len()],
         rel_rule_ids: [None; RelRuleName::ALL.len()],
@@ -703,6 +712,12 @@ impl RuntimeRefs {
         bytes += backing(self.rel_memories.capacity(), core::mem::size_of::<Option<MemoryKindId>>());
         bytes += backing(self.trait_steadiness.capacity(), core::mem::size_of::<bool>());
         bytes += backing(self.condition_steadiness.capacity(), core::mem::size_of::<bool>());
+        if let Some(values)=&self.remedy_positions { bytes += backing(values.capacity(), core::mem::size_of::<Option<u16>>()); }
+        if let Some(values)=&self.remedy_recipe_ids { bytes += backing(values.capacity(), core::mem::size_of::<RecipeId>()); }
+        if let Some(groups)=&self.recipes_by_skill {
+            bytes += backing(groups.capacity(), core::mem::size_of::<Vec<RecipeId>>());
+            for ids in groups {bytes += backing(ids.capacity(), core::mem::size_of::<RecipeId>());}
+        }
         for values in &self.abandons { bytes += backing(values.capacity(), core::mem::size_of::<Condition>()); }
         for values in &self.steps { bytes += backing(values.capacity(), core::mem::size_of::<RuntimeStep>()); }
         for storylet in &self.storylets {
@@ -723,6 +738,20 @@ impl RuntimeRefs {
     pub fn trait_modifies_steadiness(&self,id:TraitId)->bool {self.trait_steadiness[id.index()]}
     #[inline]
     pub fn condition_modifies_steadiness(&self,id:ConditionId)->bool {self.condition_steadiness[id.index()]}
+    /// Only resolved shared packs can answer indexed shelf queries.
+    #[inline]
+    pub fn remedy_index(&self,item:ItemKindId)->Option<usize> {
+        self.remedy_positions.as_ref().expect("resolve content runtime before querying remedies").get(item.index()).copied().flatten().map(usize::from)
+    }
+    /// Every item-output recipe for a remedy, including retired definitions, in source order.
+    pub fn remedy_recipes(&self)->&[RecipeId] {
+        self.remedy_recipe_ids.as_deref().expect("resolve content runtime before querying shelf recipes")
+    }
+    /// A resolved skill's recipes retain all bespoke and retired rows for live filtering.
+    #[inline]
+    pub fn recipes_for_skill(&self,skill:SkillId)->&[RecipeId] {
+        self.recipes_by_skill.as_ref().expect("resolve content runtime before querying craft recipes").get(skill.index()).expect("recipe skill must be in the resolved skill table")
+    }
     pub fn memory(&self, name: MemoryName) -> Option<MemoryKindId> { self.memory_ids[name as usize] }
     pub fn memory_name(&self, id: MemoryKindId) -> Option<MemoryName> { self.memory_names.get(id.index()).copied().flatten() }
     pub fn drift(&self, name: DriftName) -> Option<DriftRuleId> { self.drift_ids[name as usize] }
@@ -781,6 +810,24 @@ impl Content {
         self.validate_chronicle_schemas()?;
         for (index,moment) in self.moments.iter().enumerate() {if moment.id.index()!=index {return Err(format!("moment id is not its table index: {}",moment.name));}}
         let mut runtime = RuntimeRefs::default();
+        let mut remedy_positions=vec![None;self.items.len()];
+        for (index,remedy) in self.remedies.iter().enumerate() {
+            let slot=remedy_positions.get_mut(remedy.item.index()).ok_or_else(||format!("remedy item {} is outside its item table",remedy.item.0))?;
+            if slot.is_none() { *slot=Some(u16::try_from(index).map_err(|_|"remedy definition position exceeds its item ID width".to_owned())?); }
+        }
+        let mut remedy_recipe_ids=Vec::new();
+        let mut recipes_by_skill=vec![Vec::new();self.skills.len()];
+        for (index,recipe) in self.recipes.iter().enumerate() {
+            if recipe.id.index()!=index {return Err(format!("recipe id is not its table index: {}",recipe.name));}
+            recipes_by_skill.get_mut(recipe.craft.index()).ok_or_else(||format!("recipe skill {} is outside its skill table: {}",recipe.craft.0,recipe.name))?.push(recipe.id);
+            if let crate::Made::Item(item)=recipe.makes {
+                let position=remedy_positions.get(item.index()).ok_or_else(||format!("recipe item {} is outside its item table: {}",item.0,recipe.name))?;
+                if position.is_some() {remedy_recipe_ids.push(recipe.id);}
+            }
+        }
+        runtime.remedy_positions=Some(remedy_positions);
+        runtime.remedy_recipe_ids=Some(remedy_recipe_ids);
+        runtime.recipes_by_skill=Some(recipes_by_skill);
         macro_rules! resolve {
             ($field:ident, $kind:ident, $ids:ident $(, $names:ident)?) => {{
                 $(runtime.$names.resize(self.$field.len(), None);)?
@@ -1024,6 +1071,133 @@ mod tests {
         FactKindDef { id: FactKindId(0), name: name.into(), args: vec![FactType::Player], value: FactType::Bool,
             secrecy: Permille::ZERO, news: Permille::ZERO, decay_per_day: 0, price: 0, lie_allowed: false,
             truth: truth.map(str::to_owned), track: false, floor: 0, cap: 1 }
+    }
+
+    fn shelf_lookup_content()->Content {
+        use crate::{ItemKind,ItemKindDef,ItemRarity,Made,RecipeDef,RemedyDef,RemedyKind};
+        let mut content=Content::empty("shelf-lookups");
+        content.skills.push(crate::SkillDef {id:SkillId(0),name:"mixing".into()});
+        for raw in 0..5 {
+            content.items.push(ItemKindDef {id:ItemKindId(raw),name:format!("item-{raw}"),kind:if raw==1||raw==3 {ItemKind::Consumable}else {ItemKind::Weapon},rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:1,sell_price:1,weapon_type:None,armor_slot:None});
+        }
+        for (item,kind) in [(ItemKindId(3),RemedyKind::SlowDraught),(ItemKindId(1),RemedyKind::QuickDraught)] {
+            content.remedies.push(RemedyDef {item,kind,potency:1000,heals:10,eases:0,condition:None});
+        }
+        let outputs=[Made::Item(ItemKindId(3)),Made::Item(ItemKindId(0)),Made::Part(a2_base::Part::Fittings),Made::Item(ItemKindId(1)),Made::Tempering {plus:1,success:Permille::ONE},Made::Item(ItemKindId(3))];
+        for (index,makes) in outputs.into_iter().enumerate() {
+            let id=RecipeId(u16::try_from(index).unwrap());
+            content.recipes.push(RecipeDef {id,name:format!("recipe-{index}"),craft:SkillId(0),station:a2_base::Station::Forge,tier:ItemRarity::Common,makes,quantity:1,difficulty:0,minutes:60,fuel:Vec::new(),parts:Vec::new(),keys:Vec::new(),ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false});
+        }
+        content.retired.push(crate::RetiredId::Item(ItemKindId(3)));
+        content
+    }
+
+    #[test]
+    fn skill_recipe_groups_match_source_order_without_filtering_bespoke_or_retired_rows() {
+        let mut content=shelf_lookup_content();
+        for (raw,name) in [(1,"smithing"),(2,"empty")] {content.skills.push(crate::SkillDef {id:SkillId(raw),name:name.into()});}
+        content.recipes[1].craft=SkillId(1);content.recipes[3].craft=SkillId(1);
+        content.resolve_runtime().unwrap();
+        for raw in 0..3 {
+            let skill=SkillId(raw);
+            let scanned:Vec<_>=content.recipes.iter().filter(|recipe|recipe.craft==skill).map(|recipe|recipe.id).collect();
+            assert_eq!(content.runtime.recipes_for_skill(skill),scanned);
+        }
+        assert_eq!(content.runtime.recipes_for_skill(SkillId(0)),[RecipeId(0),RecipeId(2),RecipeId(4),RecipeId(5)]);
+        assert!(content.runtime.recipes_for_skill(SkillId(2)).is_empty());
+        let mut empty=Content::empty("no-skills");empty.resolve_runtime().unwrap();
+        assert!(empty.runtime.recipes_by_skill.as_ref().unwrap().is_empty());
+    }
+
+    #[test]
+    fn skill_recipe_groups_rebuild_without_changing_pack_bytes_or_omitting_heap_backing() {
+        let mut content=shelf_lookup_content();content.skills.push(crate::SkillDef {id:SkillId(1),name:"smithing".into()});
+        let bytes=content.to_bytes();content.resolve_runtime().unwrap();assert_eq!(content.to_bytes(),bytes);
+        let mut loaded=Content::from_bytes(&bytes).unwrap();assert_eq!(loaded,content);
+        loaded.recipes[0].craft=SkillId(1);
+        assert!(loaded.validate_runtime_cache().unwrap_err().contains("stale"));
+        loaded.resolve_runtime().unwrap();loaded.validate_runtime_cache().unwrap();
+        assert_eq!(loaded.runtime.recipes_for_skill(SkillId(1)),[RecipeId(0)]);
+        let mut added=loaded.recipes[1].clone();added.id=RecipeId(u16::try_from(loaded.recipes.len()).unwrap());added.name="added".into();added.craft=SkillId(1);loaded.recipes.push(added);
+        assert!(loaded.validate_runtime_cache().unwrap_err().contains("stale"));
+        loaded.resolve_runtime().unwrap();
+        assert_eq!(loaded.runtime.recipes_for_skill(SkillId(1)),[RecipeId(0),RecipeId(6)]);
+        assert_eq!(Content::from_bytes(&loaded.to_bytes()).unwrap(),loaded);
+        let mut without=loaded.runtime.clone();let before=without.heap_bytes();
+        let groups=without.recipes_by_skill.as_ref().unwrap();
+        let expected=groups.capacity()*core::mem::size_of::<Vec<RecipeId>>()+groups.iter().map(|ids|ids.capacity()*core::mem::size_of::<RecipeId>()).sum::<usize>();
+        without.recipes_by_skill=None;
+        assert_eq!(before-without.heap_bytes(),u64::try_from(expected).unwrap());
+    }
+
+    #[test]
+    fn skill_recipe_groups_fail_when_unresolved_or_when_the_skill_reference_is_invalid() {
+        let mut content=shelf_lookup_content();
+        assert!(std::panic::catch_unwind(||content.runtime.recipes_for_skill(SkillId(0))).is_err());
+        content.resolve_runtime().unwrap();
+        assert!(std::panic::catch_unwind(||content.runtime.recipes_for_skill(SkillId(1))).is_err());
+        content.recipes[0].craft=SkillId(1);
+        assert!(content.resolve_runtime().unwrap_err().contains("recipe skill"));
+    }
+
+    #[test]
+    fn shelf_indexes_match_raw_first_lookup_and_recipe_source_order() {
+        let mut content=shelf_lookup_content();
+        content.remedies.push(crate::RemedyDef {kind:crate::RemedyKind::NerveDraught,..content.remedies[1].clone()});
+        content.resolve_runtime().unwrap();
+        for raw in [0,1,2,3,4,u16::MAX] {
+            let item=ItemKindId(raw);
+            let indexed=content.runtime.remedy_index(item).map(|index|&content.remedies[index]);
+            assert_eq!(indexed,content.remedy(item));
+        }
+        let scanned:Vec<_>=content.recipes.iter().filter(|recipe|matches!(recipe.makes,crate::Made::Item(item) if content.remedy(item).is_some())).map(|recipe|recipe.id).collect();
+        assert_eq!(content.runtime.remedy_recipes(),scanned);
+        assert_eq!(scanned,[RecipeId(0),RecipeId(3),RecipeId(5)]);
+        let mut empty=Content::empty("empty-shelf");empty.resolve_runtime().unwrap();
+        assert_eq!(empty.runtime.remedy_index(ItemKindId(0)),None);
+        assert!(empty.runtime.remedy_recipes().is_empty());
+    }
+
+    #[test]
+    fn shelf_indexes_preserve_pack_bytes_and_rebuild_after_key_edits() {
+        let mut content=shelf_lookup_content();let bytes=content.to_bytes();
+        content.resolve_runtime().unwrap();assert_eq!(content.to_bytes(),bytes);
+        let mut loaded=Content::from_bytes(&bytes).unwrap();assert_eq!(loaded,content);
+        loaded.remedies[0].item=ItemKindId(4);
+        loaded.items[3].kind=crate::ItemKind::Weapon;loaded.items[4].kind=crate::ItemKind::Consumable;
+        assert!(loaded.validate_runtime_cache().unwrap_err().contains("stale"));
+        loaded.resolve_runtime().unwrap();loaded.validate_runtime_cache().unwrap();
+        assert_eq!(loaded.runtime.remedy_index(ItemKindId(3)),None);
+        assert_eq!(loaded.runtime.remedy_index(ItemKindId(4)),Some(0));
+        assert_eq!(loaded.runtime.remedy_recipes(),[RecipeId(3)]);
+        loaded.recipes[3].makes=crate::Made::Part(a2_base::Part::Fittings);
+        assert!(loaded.validate_runtime_cache().unwrap_err().contains("stale"));
+        loaded.resolve_runtime().unwrap();assert!(loaded.runtime.remedy_recipes().is_empty());
+        assert_eq!(Content::from_bytes(&loaded.to_bytes()).unwrap(),loaded);
+    }
+
+    #[test]
+    fn shelf_indexes_require_resolution_and_reject_invalid_table_references() {
+        let mut content=shelf_lookup_content();
+        assert!(std::panic::catch_unwind(||content.runtime.remedy_index(ItemKindId(1))).is_err());
+        assert!(std::panic::catch_unwind(||content.runtime.remedy_recipes()).is_err());
+        content.remedies[0].item=ItemKindId(u16::MAX);
+        assert!(content.resolve_runtime().unwrap_err().contains("remedy item"));
+        content=shelf_lookup_content();content.recipes[0].id=RecipeId(99);
+        assert!(content.resolve_runtime().unwrap_err().contains("recipe id"));
+        content=shelf_lookup_content();content.recipes[0].makes=crate::Made::Item(ItemKindId(u16::MAX));
+        assert!(content.resolve_runtime().unwrap_err().contains("recipe item"));
+    }
+
+    #[test]
+    fn shelf_index_backing_is_included_in_shared_pack_heap_bytes() {
+        let mut content=shelf_lookup_content();content.resolve_runtime().unwrap();
+        let before=content.runtime.heap_bytes();
+        let positions=content.runtime.remedy_positions.as_ref().unwrap();
+        let recipes=content.runtime.remedy_recipe_ids.as_ref().unwrap();
+        let expected=positions.capacity()*core::mem::size_of::<Option<u16>>()+recipes.capacity()*core::mem::size_of::<RecipeId>();
+        content.runtime.remedy_positions=None;content.runtime.remedy_recipe_ids=None;
+        assert_eq!(before-content.runtime.heap_bytes(),u64::try_from(expected).unwrap());
     }
 
     fn steadiness_content()->Content {

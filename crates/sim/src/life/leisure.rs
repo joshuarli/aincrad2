@@ -240,7 +240,7 @@ impl World {
         self.violence_holds_stress(id)||today<player.nerve.leisure.mourning_until||player.habits.iter().any(|known|{
             let habit=&self.content.habits[known.kind.index()];
             let dry=today.saturating_sub(known.last_use_day);
-            known.level.saturating_sub(habit.fade_per_day)>=habit.dependence_at&&dry>=2&&dry<u32::from(habit.dry_days_to_clear)
+            known.level.saturating_sub(habit.fade_per_day)>=habit.dependence_at&&dry>=self.content.world_physics.withdrawal_hold_after_days&&dry<u32::from(habit.dry_days_to_clear)
         })
     }
     /// Whether a promise to be somewhere found this person there when its time ran out.
@@ -523,8 +523,8 @@ impl World {
             let def=&content.lifestyles[usize::from(entry.rule)];
             let level=level_reached(def,entry.count);
             if !def.fades||level==0||today.saturating_sub(entry.last_day)<fade {continue;}
-            // Back to where the level below began; from the first level, to half of what it took.
-            let fallen=if level>1 {threshold(def,level-1)} else {threshold(def,1)/2};
+            // Back to where the level below began; the first level retains its packed share of the effort.
+            let fallen=if level>1 {threshold(def,level-1)} else {u32::try_from(mul_div(i64::from(threshold(def,1)),i64::from(content.world_physics.lifestyle_demotion_share),1000)).expect("a retained count fits")};
             let kept=&mut self.players[id.index()].nerve.leisure.earning[at];
             kept.count=u16::try_from(fallen).expect("a count that was reached fits");kept.last_day=today;
             self.recognise(id,usize::from(entry.rule));
@@ -1180,6 +1180,20 @@ mod tests {
     }
 
     #[test]
+    fn packed_lifestyle_demotion_changes_the_effort_to_regain_a_habit() {
+        for (share,retained,regained) in [(500,1,true),(0,0,false)] {
+            let mut world=world(1);std::sync::Arc::make_mut(&mut world.content).world_physics.lifestyle_demotion_share=share;
+            world.count_pastime(P[0],BATH,60);world.count_pastime(P[0],BATH,60);
+            assert_eq!(world.players[0].nerve.leisure.lifestyle,[(BATH_REGULAR,1)]);
+            world.time=SimTime(10*MINUTES_PER_DAY);world.fade_lifestyles(P[0]);
+            assert!(world.players[0].nerve.leisure.lifestyle.is_empty());
+            assert_eq!(world.players[0].nerve.leisure.earning[0].count,retained);
+            world.count_pastime(P[0],BATH,60);
+            assert_eq!(world.players[0].nerve.leisure.lifestyle.contains(&(BATH_REGULAR,1)),regained);
+        }
+    }
+
+    #[test]
     fn a_way_of_life_left_alone_slips_and_one_that_was_not_chosen_stays() {
         let mut world=world(1);
         act(&mut world,P[0],relax(BATH,1));act(&mut world,P[0],relax(BATH,1));
@@ -1325,4 +1339,21 @@ mod tests {
         assert_eq!(restored.hash(),world.hash());
         assert_eq!((restored.players[0].nerve.leisure.clone(),restored.players[1].nerve.leisure.clone(),restored.weather()),(world.players[0].nerve.leisure.clone(),world.players[1].nerve.leisure.clone(),Weather::Rain));
     }
+    #[test]
+    fn packed_withdrawal_onset_changes_daily_stress_settling() {
+        let settles=|onset:u32| {
+            let mut content=pack(1);let habit=HabitId(u16::try_from(content.habits.len()).unwrap());
+            content.habits.push(a2_content::HabitDef {id:habit,name:"dependence".into(),title:"Dependence".into(),describe:String::new(),gain_per_use:0,fade_per_day:0,tolerance_at:400,dependence_at:700,without:GRIEVING,dry_days_to_clear:10});
+            content.world_physics.withdrawal_hold_after_days=onset;
+            let mut world=world_of(&content);let last_use_day=world.time.day();
+            world.players[0].habits.push(crate::state::HabitState {kind:habit,level:800,last_use_day});
+            world.players[0].nerve.stress=50;world.time=world.time.plus_minutes(MINUTES_PER_DAY);
+            let fading=fade(&world);world.mend();
+            (world.observe(P[0]).me.stress,fading)
+        };
+        let (ordinary,fading)=settles(2);
+        assert!(fading>0);assert_eq!(ordinary,50-fading);
+        assert_eq!(settles(1).0,50,"earlier withdrawal holds the day's stress before it can settle");
+    }
+
 }

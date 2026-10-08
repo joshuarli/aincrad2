@@ -327,10 +327,26 @@ struct MeasuredRun {
     elapsed_micros: u64,
     /// How long recognising it took.
     recognition_micros: u64,
-    peak_state_bytes: u64,
+    peak_state: PeakState,
     day100_ns_per_decision: Option<u64>,
     #[cfg(feature="allocation-audit")]
     allocations: a2_allocation_audit::RunCounts,
+}
+
+// Capture the components at the same sample that establishes the resident bound.
+// Saved Worlds omit the live observer and may restore different spare capacities.
+#[derive(Clone, Copy, Default)]
+struct PeakState {bytes:u64,at:SimTime,propagation_bytes:u64,observer_bytes:u64}
+impl PeakState {
+    fn sample(&mut self,world:&World) {
+        let bytes=state_bytes(world);
+        if bytes<=self.bytes {return;}
+        self.bytes=bytes;
+        self.at=world.time;
+        self.propagation_bytes=u64::try_from(world.propagation.capacity().checked_mul(std::mem::size_of::<a2_sim::PropagationRecord>()).expect("propagation allocation fits")).expect("propagation allocation fits");
+        self.observer_bytes=a2_sim::memory::observer_allocation_bound(world);
+        assert!(self.propagation_bytes+self.observer_bytes<=bytes,"memory components belong to the total bound");
+    }
 }
 
 #[derive(Serialize, Deserialize)]
@@ -521,7 +537,7 @@ fn compile_story(options:&RunOptions,content:&Content)->Result<a2_story::StoryPa
 struct BattleRules {pack:Arc<a2_battle::BattlePack>,text:a2_battle_text::NarrationPack}
 /// The battle pack beside a world pack, refused unless it covers every monster and piece of gear in it.
 fn compile_battle(options:&RunOptions,content:&Content)->Result<BattleRules> {
-    let pack=a2_cardinal::battle::compile_battle(&options.battle_content)?;
+    let pack=a2_cardinal::battle::compile_battle_for_world(&options.battle_content,content)?;
     a2_cardinal::battle::check_bridge(content,&pack)?;
     let text=a2_cardinal::battle::text::compile_text(&options.battle_text,&pack)?;
     Ok(BattleRules {pack:Arc::new(pack),text})
@@ -541,11 +557,11 @@ fn recognise(story:&a2_story::StoryPack,world:&World)->Result<(stories::Recognis
     Ok((recognised,u64::try_from(start.elapsed().as_micros())?))
 }
 fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&BattleRules,story:&a2_story::StoryPack,progress:bool)->Result<MeasuredRun> {
-    let simulate=|| -> Result<(World,stories::Recognised,u64,u64,u64,Option<u64>)> {
+    let simulate=|| -> Result<(World,stories::Recognised,u64,u64,PeakState,Option<u64>)> {
     let mut world=World::new_shared(Arc::clone(content),Arc::clone(&battle.pack),options.seed);
     let mut weekly=options.output.as_ref().map(|root|unmeasured(|| {storage::create(root,content,&battle.pack,&battle.text,story,&compile_codex(options,content)?,&world)?;weekly::Writer::resume(root,&world)})).transpose()?;
     let mut tuning=options.output.as_ref().map(|root|unmeasured(|| tuning::Writer::begin(root,&mut world))).transpose()?;
-    let mut elapsed=std::time::Duration::ZERO; let _=cap_time(options.day_cap)?;let mut peak=state_bytes(&world);let mut day100=None;
+    let mut elapsed=std::time::Duration::ZERO; let _=cap_time(options.day_cap)?;let mut peak=PeakState::default();peak.sample(&world);let mut day100=None;
     for day in 1..=options.day_cap {
         #[allow(clippy::disallowed_types)]
         let before:u64=world.players.iter().map(|player|u64::from(player.cognition.decisions)).sum();
@@ -553,19 +569,19 @@ fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&B
         if day==100 {let decisions=world.players.iter().map(|player|u64::from(player.cognition.decisions)).sum::<u64>()-before;if decisions>0 {day100=Some(u64::try_from(duration.as_nanos()/u128::from(decisions))?);}}
         // Saved runs validate before reporting a completed day or publishing a checkpoint.
         if options.output.is_some() {unmeasured(||world.validate_invariants().map_err(|error|format!("day {day}: {error}")))?;}
-        peak=peak.max(state_bytes(&world));
+        peak.sample(&world);
         if storage::daily_snapshot_due(day,&world) {if let Some(root)=&options.output {unmeasured(|| storage::write_checkpoint(&root.join(format!("snapshots/d{day:03}.bin")),&mut world))?;}}
         if let Some(weekly)=&mut weekly {unmeasured(|| weekly.sample_if_due(&world))?;}
         if let Some(tuning)=&mut tuning {unmeasured(|| tuning.sample(&mut world))?;}
         if progress {unmeasured(|| eprintln!("Day {day}/{}{}",options.day_cap,if world.ended.is_some() {" — simulation ended"} else {" complete"}));}
         if world.ended.is_some() {break;}
     }
-    world.finish_stalled();peak=peak.max(state_bytes(&world));
+    world.finish_stalled();peak.sample(&world);
     if let Some(tuning)=tuning {unmeasured(|| tuning.finish(&mut world))?;}
     let elapsed=u64::try_from(elapsed.as_micros())?;
     // Reading the finished chronicle for stories is no part of the simulation's time, and is timed apart from it.
     let (recognised,recognition)=unmeasured(|| recognise(story,&world))?;
-    if let Some(root)=&options.output {unmeasured(|| save_final(root,content,&world,story,&recognised,options.profile.as_deref(),options.day_cap,elapsed,peak,weekly.as_mut().expect("saved runs collect weekly state")))?;}
+    if let Some(root)=&options.output {unmeasured(|| save_final(root,content,&world,story,&recognised,options.profile.as_deref(),options.day_cap,elapsed,peak.bytes,weekly.as_mut().expect("saved runs collect weekly state")))?;}
     // Persistence allocations stay outside the runtime audit when their owner is released too.
     unmeasured(||drop(weekly));
     Ok((world,recognised,elapsed,recognition,peak,day100))
@@ -574,8 +590,8 @@ fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&B
     let (result,allocations)=a2_allocation_audit::measure_run(simulate);
     #[cfg(not(feature="allocation-audit"))]
     let result=simulate();
-    let (world,recognised,elapsed_micros,recognition_micros,peak_state_bytes,day100_ns_per_decision)=result?;
-    Ok(MeasuredRun {world,recognised,elapsed_micros,recognition_micros,peak_state_bytes,day100_ns_per_decision,#[cfg(feature="allocation-audit")] allocations})
+    let (world,recognised,elapsed_micros,recognition_micros,peak_state,day100_ns_per_decision)=result?;
+    Ok(MeasuredRun {world,recognised,elapsed_micros,recognition_micros,peak_state,day100_ns_per_decision,#[cfg(feature="allocation-audit")] allocations})
 }
 /// The most state a player may account for at a run's sampled peak, chronicle apart.
 /// A world keeps every commitment, message and story match of its run, so the bound
@@ -592,7 +608,10 @@ fn run_metrics(run:&MeasuredRun)->Result<Metrics> {
     let decisions=measured.values["decision_count"];
     if elapsed>0 {measured.values.insert("decisions_per_second".into(),a2_base::fixed::mul_div(decisions,1_000_000,elapsed));}
     if decisions>0 {measured.values.insert("ns_per_decision".into(),a2_base::fixed::mul_div(elapsed,1000,decisions));}
-    measured.values.insert("peak_allocation_bound_bytes".into(),i64::try_from(run.peak_state_bytes)?);
+    measured.values.insert("peak_allocation_bound_bytes".into(),i64::try_from(run.peak_state.bytes)?);
+    for (name,value) in [("minute",u64::from(run.peak_state.at.0)),("propagation_bytes",run.peak_state.propagation_bytes),("observer_bytes",run.peak_state.observer_bytes),("other_bytes",run.peak_state.bytes-run.peak_state.propagation_bytes-run.peak_state.observer_bytes)] {
+        measured.values.insert(format!("peak_allocation_bound.{name}"),i64::try_from(value)?);
+    }
     #[cfg(feature="allocation-audit")]
     allocation_metrics(&mut measured,&run.allocations)?;
     Ok(measured)
@@ -824,7 +843,7 @@ fn batch_kernel(seeds:&[u64],options:&RunOptions,content:&Arc<Content>,battle:&B
     let operation=|&seed:&u64| -> Result<(BatchRow,String)> {
         let mut per_run=options.clone();per_run.seed=seed;per_run.output=options.output.as_ref().map(|root|root.join(format!("s{seed}")));
         let run=run_with_content_progress(&per_run,content,battle,story,false)?;
-        let world=&run.world;let elapsed=run.elapsed_micros;let peak=run.peak_state_bytes;
+        let world=&run.world;let elapsed=run.elapsed_micros;let peak=run.peak_state.bytes;
         let mut measured=run_metrics(&run)?;
         // How the run's kept fights read: how many, and how many of their summaries recall something from before the fight.
         let recalled=a2_analysis::fights::recollection(world,&world.content,&battle.text).map_err(|error|format!("seed {seed}: {error}"))?;
@@ -1111,6 +1130,26 @@ mod test_support;
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn peak_memory_components_capture_the_live_observer_and_capacity_at_the_peak() {
+        let mut world=World::new_shared(Arc::new(test_support::content().clone()),Arc::clone(&battle_rules().pack),1);
+        let mut peak=PeakState::default();peak.sample(&world);
+        assert_eq!(peak.bytes,state_bytes(&world));
+        assert_eq!(peak.observer_bytes,0);
+        let snapshot=world.snapshot();
+        world.enable_tuning_trace();world.propagation.reserve(1024);
+        peak.sample(&world);
+        assert_eq!(peak.bytes,state_bytes(&world));
+        assert_eq!(peak.observer_bytes,a2_sim::memory::observer_allocation_bound(&world));
+        assert!(peak.observer_bytes>0);
+        assert_eq!(peak.propagation_bytes,u64::try_from(world.propagation.capacity()*std::mem::size_of::<a2_sim::PropagationRecord>()).unwrap());
+        assert_eq!(world.snapshot(),snapshot,"sampling and spare capacity do not change serialized simulation state");
+        let old=peak;
+        world.finish_tuning_trace();world.propagation.shrink_to_fit();
+        peak.sample(&world);
+        assert_eq!((peak.bytes,peak.at,peak.propagation_bytes,peak.observer_bytes),(old.bytes,old.at,old.propagation_bytes,old.observer_bytes),"a smaller sample cannot replace the peak's components");
+    }
 
     #[test]
     #[ignore]

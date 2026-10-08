@@ -372,7 +372,12 @@ pub fn compile_battle(dir: &Path) -> Result<BattlePack> { compile_battle_layers(
 /// layer is compiled alone, and each layer's lock lists the pack up to and including it.
 /// Only the last layer's lock is written.
 pub fn compile_battle_layers(dirs: &[&Path]) -> Result<BattlePack> {
-    let (pack, lock) = compile_layers_unlocked(dirs)?;
+    compile_battle_layers_with_calibration(dirs,&a2_base::calibration::CALIBRATION)
+}
+
+/// Compile layers with the same calibration used by the world compiler.
+pub fn compile_battle_layers_with_calibration(dirs: &[&Path], calibration:&a2_base::calibration::Calibration) -> Result<BattlePack> {
+    let (pack, lock) = compile_layers_unlocked_with_calibration(dirs,calibration)?;
     write_lock(&lock_path(dirs.last().expect("at least one layer"), Facet::Battle)?, &lock)?;
     Ok(pack)
 }
@@ -381,7 +386,41 @@ pub fn compile_battle_layers(dirs: &[&Path]) -> Result<BattlePack> {
 pub fn compile_battle_unlocked(dir: &Path) -> Result<(BattlePack, String)> { compile_layers_unlocked(&[dir]) }
 
 pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
+    compile_layers_unlocked_with_calibration(dirs,&a2_base::calibration::CALIBRATION)
+}
+
+/// Compile and validate effective battle values without writing an ID lock.
+pub fn compile_layers_unlocked_with_calibration(dirs: &[&Path], calibration:&a2_base::calibration::Calibration) -> Result<(BattlePack, String)> {
+    compile_layers_unlocked_using_classes(dirs,calibration,None)
+}
+
+/// Compile a battle beside an effective world pack, including its resolved boss kinds.
+pub fn compile_battle_for_world(dir:&Path,world:&a2_content::Content)->Result<BattlePack> {
+    compile_battle_for_world_with_calibration(dir,world,&a2_base::calibration::CALIBRATION)
+}
+
+/// Compile both rule domains with one explicit profile and an authoritative world classification.
+pub fn compile_battle_for_world_with_calibration(dir:&Path,world:&a2_content::Content,calibration:&a2_base::calibration::Calibration)->Result<BattlePack> {
+    let (pack,lock)=compile_layers_unlocked_for_world_with_calibration(&[dir],world,calibration)?;
+    write_lock(&lock_path(dir,Facet::Battle)?,&lock)?;
+    Ok(pack)
+}
+
+/// Compile layers without locks using the already compiled world's boss classifications.
+pub fn compile_layers_unlocked_for_world_with_calibration(dirs:&[&Path],world:&a2_content::Content,calibration:&a2_base::calibration::Calibration)->Result<(BattlePack,String)> {
+    let classes:std::collections::BTreeMap<_,_>=world.bosses.iter().map(|boss|(boss.name.clone(),boss.field)).collect();
+    let compiler=crate::calibrate::Calibrator::new(calibration);
+    compiler.validate()?;
+    let stamp=world.meta.sources.iter().find(|source|source.path==crate::calibrate::SOURCE_PATH).map(|source|source.blake3);
+    if stamp!=Some(compiler.stamp(&classes)) {return Err(Error::new("effective world pack does not match the requested calibration"));}
+    let result=compile_layers_unlocked_using_classes(dirs,calibration,Some(&classes))?;
+    check_bridge(world,&result.0)?;
+    Ok(result)
+}
+
+fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::calibration::Calibration,world_classes:Option<&std::collections::BTreeMap<String,bool>>)->Result<(BattlePack,String)> {
     let dir = *dirs.first().ok_or_else(|| Error::new("a battle pack needs at least one directory"))?;
+    if *calibration!=a2_base::calibration::Calibration::default() { compile_layers_unlocked_with_calibration(dirs,&a2_base::calibration::Calibration::default())?; }
     let (mut nodes, mut sources) = read_pack(dir, Facet::Battle, CATEGORIES, SINGLETONS)?;
     for layer in &dirs[1..] {
         let (more, hashes) = read_pack(layer, Facet::Battle, CATEGORIES, SINGLETONS)?;
@@ -393,12 +432,17 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
         let prefix = layer.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
         sources.extend(hashes.into_iter().map(|(path, hash)| (format!("{prefix}/{path}"), hash)));
     }
+    let calibrator=crate::calibrate::Calibrator::new(calibration);
+    calibrator.validate()?;
+    let classes=if let Some(classes)=world_classes {classes.clone()}else if calibrator.needs_boss_classes() {crate::calibrate::read_boss_classes(dir)?}else{std::collections::BTreeMap::new()};
+    calibrator.battle(&mut nodes,&classes)?;
+    sources.push((crate::calibrate::SOURCE_PATH.to_owned(),calibrator.stamp(&classes)));
     let (ids, mut lock) = assign_dense_ids(&nodes, CATEGORIES)?;
     // Tags are numbered as they are first met while compiling. Seeding them from the pack
     // below keeps every tag of a lower layer at the number it has there.
-    let below = if dirs.len() > 1 { compile_layers_unlocked(&dirs[..dirs.len() - 1])?.0.tags } else { Vec::new() };
+    let below = if dirs.len() > 1 { compile_layers_unlocked_using_classes(&dirs[..dirs.len() - 1],calibration,world_classes)?.0.tags } else { Vec::new() };
     let mut names = Names { ids, tags: below, requires_stress:false };
-    let mut pack = BattlePack { name: pack_name(dir)?, sources, ..BattlePack::default() };
+    let mut pack = BattlePack { name: pack_name(dir)?, sources, doctrine_scoring:calibration.doctrine_scoring,battle_physics:calibration.battle_physics, ..BattlePack::default() };
     let of = |category: &'static str| nodes.iter().filter(move |source| source.category() == category);
     let one = |category: &str| -> Result<&SourceNode> {
         let mut found = nodes.iter().filter(|source| source.category() == category);
@@ -700,7 +744,7 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
 
     for source in of("species") {
         let at = At::top(source);
-        at.allow(&["body", "doctrine", "downed", "tags", "bulk", "mirrors-monster", "nerve", "watch", "stealth"], &["attribute", "gauges", "natural", "carries", "ability", "source", "scale"])?;
+        at.allow(&["body", "doctrine", "downed", "tags", "bulk", "mirrors-monster", "nerve", "watch", "stealth", "damage-scale"], &["attribute", "gauges", "natural", "carries", "ability", "source", "scale", "modifier"])?;
         let mut def = SpeciesDef {
             name: source.name()?.to_owned(), body: BodyPlanId(names.get(at, "body-plan", at.need_str("body")?)?), attributes: vec![0; pack.attributes.len()],
             watch:at.int_or("watch",0)?, stealth:at.int_or("stealth",0)?, nerve: match at.prop_str("nerve").unwrap_or("ordinary") {"ordinary"=>a2_battle::tempo::NerveProfile::Ordinary,"undaunted"=>a2_battle::tempo::NerveProfile::Undaunted,"enraged-by-parts"=>a2_battle::tempo::NerveProfile::EnragedByParts,"sentinel"=>a2_battle::tempo::NerveProfile::Sentinel,other=>return Err(at.error(format!("unknown nerve profile {other}")))},
@@ -717,6 +761,9 @@ pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
             if amount <= 0 { return Err(scale.error("a gauge is scaled by a positive permille")); }
             def.scales.push((names.gauge(scale, scale.arg_str(0)?)?, amount));
         }
+        def.modifiers=at.named("modifier").map(|modifier|names.modifier(modifier)).collect::<Result<_>>()?;
+        def.damage_scale=at.int_or("damage-scale",1000)?;
+        if def.damage_scale<0 {return Err(at.error("damage-scale must be nonnegative"));}
         pack.species.push(def);
     }
 
@@ -1297,6 +1344,7 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
 /// person's condition needs one only when it says it matters in a fight and moves
 /// nothing a fight reads: then a status declares it with `mirrors-condition`.
 pub fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<()> {
+    crate::calibrate::check_stamps(world,pack)?;
     if pack.bridge.is_none() { return Err(Error::new("the battle pack has no `bridge` block: it cannot stand beside a world pack")); }
     let mut problems = Vec::new();
     if world.countryside.tastes.iter().any(|taste|taste.hated_response==a2_content::CreatureResponse::Enraged)&&!pack.statuses.iter().any(|status|status.name=="berserk") {problems.push("enraging a creature requires the authored berserk status".into());}

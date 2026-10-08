@@ -51,6 +51,9 @@ impl Node {
     /// The `index`th positional argument; properties are not counted.
     pub fn arg(&self, index: usize) -> Option<&Value> { self.entries.iter().filter(|entry| entry.name.is_none()).nth(index).map(Entry::value) }
     pub fn prop(&self, name: &str) -> Option<&Value> { self.entries.iter().find(|entry| entry.name.as_deref() == Some(name)).map(Entry::value) }
+    pub(crate) fn arg_mut(&mut self, index: usize) -> Option<&mut Value> { self.entries.iter_mut().filter(|entry| entry.name.is_none()).nth(index).map(|entry| &mut entry.value) }
+    pub(crate) fn prop_mut(&mut self, name: &str) -> Option<&mut Value> { self.entries.iter_mut().find(|entry| entry.name.as_deref() == Some(name)).map(|entry| &mut entry.value) }
+    pub(crate) fn push_prop(&mut self, name: &str, value: Value) { self.entries.push(Entry {name:Some(name.to_owned()),value,value_span:0..0}); }
 }
 
 /// Where and why a file was refused; the line and column count from 1.

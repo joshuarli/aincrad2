@@ -88,7 +88,7 @@ pub(crate) fn station_town(view: &Deliberation, content: &Content, station: Stat
 fn shop_price(content: &Content, kind: ItemKindId) -> Option<u32> {
     let item = &content.items[kind.index()];
     if item.buy_price > 0 { return Some(u32::from(item.buy_price)); }
-    content.dishes.iter().find(|dish| dish.item == kind).and_then(|dish| dish.price).map(u32::from).or_else(|| (item.sell_price > 0).then(|| u32::from(item.sell_price) * 2))
+    content.dishes.iter().find(|dish| dish.item == kind).and_then(|dish| dish.price).map(u32::from).or_else(|| (item.sell_price > 0).then(|| u32::try_from(mul_div(i64::from(item.sell_price), i64::from(content.world_physics.fallback_retail_share), 1000)).expect("fallback retail price fits")))
 }
 
 /// What a thing of a kind is worth where a shop's price is the measure: the shop's price
@@ -154,7 +154,7 @@ fn choose_recipe_counted<'a>(view: &AgentView<'_>, content: &'a Content, here: b
     let Some(proficiency)=craft_proficiency(view,craft) else {note(Stage::MakingPractitioner,Err(R::MissingSkill));return None;};
     note(Stage::MakingPractitioner,Ok(()));
     let knowledge:[std::cell::Cell<u32>;4]=[const {std::cell::Cell::new(0)};4];
-    let best = |untaught: bool| content.recipes.iter().filter(|recipe|Some(recipe.craft)==Some(craft)&&!content.bespoke(recipe))
+    let best = |untaught: bool| content.runtime.recipes_for_skill(craft).iter().map(|id|&content.recipes[id.index()]).filter(|recipe|!content.bespoke(recipe))
         .filter(|recipe| {
             let follows=view.me.making.recipes.binary_search(&recipe.id).is_ok()||content.trade_recipe(recipe);
             if untaught&&follows {return false;}
@@ -205,9 +205,9 @@ pub fn recipe_cost(content: &Content, recipe: &RecipeDef) -> i64 {
 
 /// Everything that goes into one making by a recipe, at what each thing is worth: its
 /// fuel, its parts, its keys at what an order for one offers, and its ingredients at
-/// what a shop asks for them or else gives for them twice over.
+/// what a shop asks for them or else its packed fallback retail markup.
 pub(crate) fn makings_cost(content: &Content, recipe: &RecipeDef) -> i64 {
-    let priced = |kind: ItemKindId| { let item = &content.items[kind.index()]; i64::from(if item.buy_price > 0 { item.buy_price } else { item.sell_price.saturating_mul(2) }) };
+    let priced = |kind: ItemKindId| { let item = &content.items[kind.index()]; if item.buy_price > 0 { i64::from(item.buy_price) } else { mul_div(i64::from(item.sell_price), i64::from(content.world_physics.fallback_retail_share), 1000).min(i64::from(u16::MAX)) } };
     recipe.fuel.iter().map(|&(stock, amount)| stock_price(content, stock) * i64::from(amount)).sum::<i64>()
         + recipe.parts.iter().map(|&(part, qty)| part_worth(content, part) * i64::from(qty)).sum::<i64>()
         + recipe.keys.iter().map(|&(key, qty)| key_worth(content, key) * i64::from(qty)).sum::<i64>()
@@ -285,7 +285,8 @@ pub(crate) fn offer_for(view: &AgentView<'_>, content: &Content, buyer: &Perceiv
     if Some(craft) == content.runtime.skill(SkillName::Mixing) || Some(craft) == content.runtime.skill(SkillName::Cooking) {
         let fare = |kind: ItemKind| view.me.larder.pantry.iter().filter(move |held| content.items[held.kind.index()].kind == kind);
         for kind in [ItemKind::Food, ItemKind::Drink] {
-            if fare(kind).map(|held| u32::from(held.qty)).sum::<u32>() < 2 { continue; }
+            let carried=fare(kind).map(|held| u32::from(held.qty)).sum::<u32>();
+            if carried==0 || carried<u32::from(content.agent_scoring.maker_spare_stock) { continue; }
             // The plainest goes first; the best is kept for the maker's own table.
             if let Some(held) = fare(kind).min_by_key(|held| (held.grade, held.kind)) { return one(Good::Graded { kind: held.kind, grade: held.grade, qty: 1 }, held.kind, 1); }
         }
@@ -315,7 +316,7 @@ pub(crate) fn has_wares(view: &AgentView<'_>, content: &Content) -> bool {
     let mixes = Some(craft) == content.runtime.skill(SkillName::Mixing);
     if mixes && view.me.larder.pantry.iter().any(|held| content.remedy(held.kind).is_some() && held.qty > content.per_place(held.kind)) { return true; }
     (mixes || Some(craft) == content.runtime.skill(SkillName::Cooking)) && [ItemKind::Food, ItemKind::Drink].into_iter()
-        .any(|kind| view.me.larder.pantry.iter().filter(|held| content.items[held.kind.index()].kind == kind).map(|held| u32::from(held.qty)).sum::<u32>() >= 2)
+        .any(|kind| {let carried=view.me.larder.pantry.iter().filter(|held| content.items[held.kind.index()].kind == kind).map(|held| u32::from(held.qty)).sum::<u32>();carried>0&&carried>=u32::from(content.agent_scoring.maker_spare_stock)})
 }
 
 /// Something a recipe is short of that a shop might sell, and how much of it.
@@ -455,6 +456,154 @@ mod tests {
     fn armed(player: u32, kind: ItemKindId) -> PerceivedPlayer {
         PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(player), level: 3, weapon: Some(EquipmentStatus { item: ItemId(90 + player), kind, plus: 0, durability: 100, grade: 0 }), party: None, raid: None, missing_parts: Vec::new() }
     }
+
+    #[test]
+    fn packed_retail_fallback_changes_shop_and_recipe_valuations() {
+        let (mut content, _, id) = smithy();
+        content.items[GOOD.index()].buy_price=0;content.items[GOOD.index()].sell_price=25;
+        content.recipes[id.index()].fuel.clear();
+        content.recipes[id.index()].ingredients=vec![(IngredientNeed::Item(GOOD),1)];
+        assert_eq!(shop_worth(&content,GOOD),50);
+        assert_eq!(makings_cost(&content,&content.recipes[id.index()]),50);
+        content.world_physics.fallback_retail_share=1500;
+        assert_eq!(shop_worth(&content,GOOD),37);
+        assert_eq!(makings_cost(&content,&content.recipes[id.index()]),37);
+        content.world_physics.fallback_retail_share=2000;
+        content.items[GOOD.index()].sell_price=40_000;
+        assert_eq!(shop_worth(&content,GOOD),80_000);
+        assert_eq!(makings_cost(&content,&content.recipes[id.index()]),i64::from(u16::MAX));
+    }
+
+    #[test]
+    fn packed_maker_stock_changes_serving_offers_and_empty_stock_stays_empty() {
+        let (mut content, mut actor, _) = smithy();
+        content.skills[1].name="cooking".into();content.items[GOOD.index()].kind=ItemKind::Food;
+        actor.me.larder.pantry=vec![Graded {kind:GOOD,grade:2,qty:1}];
+        let held=subjective(&actor,&mut content);
+        assert!(!has_wares(&held,&content));assert!(offer_for(&held,&content,&armed(4,PLAIN)).is_none());
+        content.agent_scoring.maker_spare_stock=1;
+        let held=subjective(&actor,&mut content);
+        assert!(has_wares(&held,&content));assert!(offer_for(&held,&content,&armed(4,PLAIN)).is_some());
+        content.agent_scoring.maker_spare_stock=0;actor.me.larder.pantry.clear();
+        let held=subjective(&actor,&mut content);
+        assert!(!has_wares(&held,&content));assert!(offer_for(&held,&content,&armed(4,PLAIN)).is_none());
+    }
+
+    fn scan_recipe_ids(view:&AgentView<'_>,content:&Content)->Vec<RecipeId> {
+        let craft=view.mind.career.and_then(|career|content.careers[career.index()].slot);
+        let proficiency=craft.and_then(|craft|craft_proficiency(view,craft));
+        content.recipes.iter().filter(|recipe|proficiency.is_some()&&Some(recipe.craft)==craft&&!content.bespoke(recipe))
+            .filter(|recipe|view.me.making.recipes.binary_search(&recipe.id).is_ok()||content.trade_recipe(recipe)).map(|recipe|recipe.id).collect()
+    }
+
+    #[test]
+    fn skill_group_material_reductions_match_the_raw_recipe_scan() {
+        let (mut content,mut actor,blade)=smithy();
+        content.recipes[blade.index()].fuel=vec![(Stock::Hide,2),(Stock::Hide,3)];
+        content.recipes[blade.index()].parts=vec![(Part::Grip,2),(Part::Grip,3),(Part::Cask,2)];content.recipes[blade.index()].needs_cask=true;
+        let key=ItemKindId(u16::try_from(content.items.len()).unwrap());
+        content.items.push(ItemKindDef {id:key,name:"craft key".into(),kind:ItemKind::Key,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:20,sell_price:5,weapon_type:None,armor_slot:None});
+        content.keys.push(KeyDef {item:key,from:Origin::Shop(None),harvest:None,chance:Permille::ONE});
+        content.recipes[blade.index()].keys=vec![(key,2),(key,3)];content.recipes[blade.index()].ingredients=vec![(IngredientNeed::Item(key),4)];
+        let other=recipe(&mut content,Made::Part(Part::Grip),0);content.recipes[other.index()].parts=vec![(Part::Grip,4)];content.recipes[other.index()].keys=vec![(key,1)];
+        recipe(&mut content,Made::Part(Part::Fittings),3);
+        actor.me.making.parts[Part::Grip.index()]=10;
+        for stock_pieces in [0,1,3] {
+            content.crafting.stock_pieces=stock_pieces;
+            for knows in [false,true] {
+                actor.me.making.recipes=if knows {vec![blade,other]}else {Vec::new()};
+                let held=subjective(&actor,&mut content);let ids=scan_recipe_ids(&held,&content);
+                for &part in Part::ALL {
+                    let expected=ids.iter().map(|id|{let recipe=&content.recipes[id.index()];recipe.parts.iter().filter(|(asked,_)|*asked==part).map(|(_,qty)|u32::from(*qty)).sum::<u32>()+u32::from(part==Part::Cask&&recipe.needs_cask)}).max().unwrap_or(0);
+                    assert_eq!(parts_needed(&held,&content,part),expected);
+                }
+                let mut keys:Vec<(ItemKindId,u16)>=Vec::new();
+                for id in &ids {
+                    let recipe=&content.recipes[id.index()];if !worth_making(&held,&content,recipe) {continue;}
+                    let cooked=recipe.ingredients.iter().filter_map(|&(need,qty)|match need {IngredientNeed::Item(kind) if content.items[kind.index()].kind==ItemKind::Key=>Some((kind,qty)),_=>None});
+                    for (key,qty) in recipe.keys.iter().copied().chain(cooked) {match keys.iter_mut().find(|(known,_)|*known==key) {Some((_,most))=>*most=(*most).max(qty),None=>keys.push((key,qty))}}
+                }
+                keys.sort();assert_eq!(craft_keys(&held,&content),keys);
+                let fuel=ids.iter().map(|id|&content.recipes[id.index()]).filter(|recipe|worth_making(&held,&content,recipe)).filter_map(|recipe|{let short=shortfall(&held,&content,recipe);(short.other==0&&short.total()>0).then_some((short.total(),recipe.id))}).min().map(|(_,id)|id);
+                assert_eq!(fuel_wanted(&held,&content).map(|recipe|recipe.id),fuel);
+                let expected_materials=fuel.and_then(|id|missing_material(&held,&content,&content.recipes[id.index()])).into_iter().chain(keys.into_iter().filter(|(key,qty)|carried(&held,*key)<u32::from(*qty)).map(|(key,_)|key)).collect::<Vec<_>>();
+                assert_eq!(wanted_materials(&held,&content),expected_materials);
+            }
+        }
+    }
+
+    #[test]
+    fn skill_group_counted_choices_preserve_candidates_and_all_diagnostic_counts() {
+        use crate::instrumentation::{DecisionTallies,Tallies};
+        let (content,actor,blade)=smithy();
+        for case in 0..13 {
+            let mut content=content.clone();let mut actor=actor.clone();actor.me.making.stocks[Stock::Hide.index()]=2;
+            let foreign=recipe(&mut content,Made::Part(Part::Fittings),0);content.recipes[foreign.index()].craft=SkillId(2);
+            if case==7||case==12 {
+                let book=ItemKindId(u16::try_from(content.items.len()).unwrap());
+                content.items.push(ItemKindDef {id:book,name:"unknown-work book".into(),kind:ItemKind::Book,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:10,sell_price:1,weapon_type:None,armor_slot:None});
+                content.books.push(BookDef {item:book,craft:Some(SkillId(1)),teaches:vec![blade],facts:Vec::new(),min_proficiency:0,from:Origin::Shop(None),copies:None,price:Some(10)});
+            }
+            match case {
+                1=>actor.me.skills.retain(|skill|skill.skill!=SkillId(1)),
+                2=>actor.here.life.stations.clear(),
+                3=>{actor.here.life.stations[0].fee=1000;actor.me.col=0;},
+                4=>actor.me.making.stocks[Stock::Hide.index()]=0,
+                5=>actor.me.inventory=vec![made(7,GOOD),made(8,GOOD)],
+                6=>content.crafting.stock_pieces=0,
+                7=>{content.crafting.work_out_margin=100;content.recipes[blade.index()].difficulty=300;actor.me.skills[1].proficiency=Permille::new(399);},
+                8=>{content.crafting.grade_step=0;content.recipes[blade.index()].difficulty=301;},
+                9=>actor.mind.career=None,
+                10=>{let tie=recipe(&mut content,Made::Item(GOOD),2);actor.me.making.recipes=vec![blade,tie];},
+                11=>content.recipes[blade.index()].keys=vec![(HIDE,1)],
+                12=>{content.crafting.work_out_margin=100;content.recipes[blade.index()].difficulty=300;actor.me.skills[1].proficiency=Permille::new(400);},
+                _=>{},
+            }
+            let held=subjective(&actor,&mut content);
+            for here in [false,true] {
+                let mut actual=DecisionTallies::default();let mut reference=DecisionTallies::default();
+                let chosen=choose_recipe_counted(&held,&content,here,Some(&actual)).map(|recipe|recipe.id);
+                let scanned=scan_choose_recipe_counted(&held,&content,here,Some(&reference)).map(|recipe|recipe.id);
+                assert_eq!(chosen,scanned,"choice case {case}, here {here}");
+                let mut a=Tallies::new(0);a.merge(&mut actual);let mut b=Tallies::new(0);b.merge(&mut reference);
+                assert_eq!(a,b,"diagnostics case {case}, here {here}");
+            }
+        }
+    }
+
+fn scan_choose_recipe_counted<'a>(view: &AgentView<'_>, content: &'a Content, here: bool,diagnostics:Option<&crate::instrumentation::DecisionTallies>) -> Option<&'a RecipeDef> {
+    use crate::instrumentation::{Stage,Reason as R};
+    let note=|stage,result|if let Some(counts)=diagnostics {counts.note(stage,None,result);};
+    let Some(craft)=own_craft(view,content) else {note(Stage::MakingPractitioner,Err(R::MissingSkill));return None;};
+    let Some(proficiency)=craft_proficiency(view,craft) else {note(Stage::MakingPractitioner,Err(R::MissingSkill));return None;};
+    note(Stage::MakingPractitioner,Ok(()));
+    let knowledge:[std::cell::Cell<u32>;4]=[const {std::cell::Cell::new(0)};4];
+    let best = |untaught: bool| content.recipes.iter().filter(|recipe|Some(recipe.craft)==Some(craft)&&!content.bespoke(recipe))
+        .filter(|recipe| {
+            let follows=view.me.making.recipes.binary_search(&recipe.id).is_ok()||content.trade_recipe(recipe);
+            if untaught&&follows {return false;}
+            let allowed=if untaught {i32::from(proficiency)>=i32::from(recipe.difficulty)+i32::from(content.crafting.work_out_margin)}else{follows};
+            if diagnostics.is_some() {let cell=&knowledge[usize::from(untaught)*2+usize::from(!allowed)];cell.set(cell.get().checked_add(1).expect("recipe knowledge count overflow"));}allowed
+        })
+        .filter(|recipe| {let refusal=stock_room_refusal(view,content,recipe);note(Stage::MakingStockRoom,refusal.map_or(Ok(()),Err));refusal.is_none()})
+        .filter(|recipe| {
+            let refusal=if here&&station_here(view,recipe.station).is_none() {Some(R::StationUnavailable)}else if !affords_station(view,recipe,0) {Some(R::InsufficientCol)}else{None};
+            note(Stage::MakingStationCandidate,refusal.map_or(Ok(()),Err));refusal.is_none()
+        })
+        .filter(|recipe| {let short=shortfall(view,content,recipe);let allowed=short.total()==0;note(Stage::MakingMaterials,if allowed {Ok(())}else{Err(if short.fuel.iter().any(|amount|*amount>0) {R::MissingFuel}else{R::MissingKeys})});allowed})
+        .max_by_key(|recipe| {
+            let within = i32::from(recipe.difficulty) <= i32::from(proficiency) + i32::from(content.crafting.grade_step);
+            let worth = match recipe.makes { Made::Item(kind) => shop_worth(content, kind), Made::Part(_) | Made::Tempering { .. } => 0 };
+            (within, recipe.tier >= ItemRarity::Rare, worth, recipe.difficulty, std::cmp::Reverse(recipe.id))
+        });
+    let selected=best(false).or_else(||best(true));
+    if let Some(counts)=diagnostics {
+        counts.note_amount(Stage::MakingRecipe,None,Ok(()),knowledge[0].get());counts.note_amount(Stage::MakingRecipe,None,Err(R::UnknownRecipe),knowledge[1].get());
+        counts.note_amount(Stage::MakingExperiment,None,Ok(()),knowledge[2].get());counts.note_amount(Stage::MakingExperiment,None,Err(R::MissingSkill),knowledge[3].get());
+    }
+    selected
+}
+
 
     #[test]
     fn career_recipes_and_stock_needs_require_the_craft_to_be_slotted() {

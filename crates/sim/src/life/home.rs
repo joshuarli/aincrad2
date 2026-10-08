@@ -577,7 +577,7 @@ impl World {
             match kind.filter(|_|vendor.is_some()&&room) {
                 Some(kind)=>{
                     let def=&self.content.items[kind.index()];
-                    let full=if def.buy_price>0 {i64::from(def.buy_price)} else {i64::from(def.sell_price)*2};
+                    let full=if def.buy_price>0 {i64::from(def.buy_price)} else {mul_div(i64::from(def.sell_price),i64::from(self.content.world_physics.fallback_retail_share),1000)};
                     let price=u32::try_from(mul_div(full,markdown,1000).max(1)).expect("a marked-down price fits");
                     // Whose it was is said of the one who died, whoever of the house had put it by.
                     self.tuning_store_move(crate::tuning_trace::TraceStore::Home(dwelling),by,Some((crate::tuning_trace::TraceStore::Estate(dwelling),if told {of}else{by})),&good);

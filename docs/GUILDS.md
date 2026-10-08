@@ -89,7 +89,8 @@ A guild rises a level by its leader paying for it at a Registry when the guild's
 | 5 | great guild | 48 | 6 | 5 | 10 | a raid's worth alone; its standard raised at a boss's gate |
 
 A level is not lost when prestige falls. It is lost when the guild cannot pay its
-level's weekly fee to the Registry twice running: it drops one, and its newest works
+level's weekly fee to the Registry for the configured number of consecutive weeks
+(two by default): it drops one, and its newest works
 go dark until it fits. So a guild can be large and hollow, which is a recognisable
 thing to be.
 
@@ -513,7 +514,8 @@ leaves other parties, raids and active work alone. Muster orders have ordinary
 acceptance, refusal and terminal obligations. Work requests use commissions;
 scouting uses the shared aim and ordinary exploration. A weekly aim weights the
 member's own career goals. Published combat commands carry their issuer, expiry
-and guild or squad scope; the engine retains each fighter's judgment.
+and guild or squad scope; their configured lifetime defaults to seven days. The
+engine retains each fighter's judgment.
 
 Armor is equipped independently on the head, torso, arms, legs and shield slot.
 Native members value replacements within the same slot and can buy one affordable

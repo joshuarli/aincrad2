@@ -217,7 +217,7 @@ impl World {
         if confess&&!self.actual_affair(who,lover){return Err(Failure::InvalidParams);}
         let location=self.players[who.index()].body.location;
         let event=if confess {self.record(Receipt::AffairConfessed {confessor:who,listener:to,lover},location)}else{self.record(Receipt::AffairDenied {denier:who,listener:to,lover},location)};
-        let confidence=if confess {Permille::ONE}else {Permille::new(i32::try_from(a2_base::fixed::mul_div(i64::from(allegation.confidence.get()),1,2)).expect("confidence fits"))};
+        let confidence=if confess {Permille::ONE}else {Permille::new(i32::try_from(a2_base::fixed::mul_div(i64::from(allegation.confidence.get()),i64::from(self.content.world_physics.affair_denial_confidence_share),1000)).expect("confidence fits"))};
         self.keep_affair(to,AffairBelief {claim:confess||allegation.claim,confidence,source:AffairSource::Disclosure {speaker:who,event},learned:self.time,answered:true,..allegation});
         for belief in &mut self.players[who.index()].romance.evidence {if belief.accused==who&&belief.lover==lover {belief.answered=true;}}
         Ok(())
@@ -351,6 +351,21 @@ mod tests {
         let restored=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();assert_eq!(restored.players[B.index()].romance.episode,Some(promise));world.time=world.time.plus_minutes(10);world.players[A.index()].body.hp=0;world.die(A,LocationId(0),&[],&[],&[],DeathCause::Unknown);
         assert!(world.players.iter().all(|person|person.romance.episode.is_none()));assert_eq!(count(&world,a2_content::runtime::ChronicleName::IntimacyShared),0);assert_eq!(count(&world,a2_content::runtime::ChronicleName::Widowed),1);world.players[B.index()].body.hp=0;world.die(B,LocationId(0),&[],&[],&[],DeathCause::Unknown);assert_eq!(count(&world,a2_content::runtime::ChronicleName::Widowed),1);world.queue.clear();world.validate_invariants().unwrap();
     }
+    #[test]
+    fn packed_affair_denial_share_changes_the_listeners_remaining_confidence() {
+        for share in [0,250,500,1000] {
+            let mut world=fixture();
+            std::sync::Arc::make_mut(&mut world.content).world_physics.affair_denial_confidence_share=share;
+            marry(&mut world,A,B);episode(&mut world,A,C,2);
+            world.tell_affair(C,B,A,C,true).unwrap();world.accuse_affair(B,A,C).unwrap();
+            assert_eq!(world.players[B.index()].romance.evidence.iter().find(|belief|belief.accused==A&&belief.lover==C).unwrap().confidence,Permille::ONE);
+            world.answer_accusation(A,B,C,false).unwrap();
+            let answered=world.players[B.index()].romance.evidence.iter().find(|belief|belief.accused==A&&belief.lover==C).unwrap();
+            assert_eq!(answered.confidence.get(),share);
+            assert!(answered.answered&&answered.claim,"a denial changes confidence while preserving the held allegation");
+        }
+    }
+
     #[test]
     fn mentioned_people_do_not_hear_private_disclosures_and_answers() {
         let mut world=fixture();marry(&mut world,A,B);episode(&mut world,A,C,2);

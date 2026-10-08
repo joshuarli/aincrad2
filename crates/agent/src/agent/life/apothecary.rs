@@ -18,18 +18,6 @@ use crate::agent::{belief, Deliberation};
 use a2_model::stock::stock_spare;
 use crate::view::AgentView;
 
-/// How much each thing matters beside the others daily life could ask for in the same
-/// moment. Staying alive comes before comfort, and comfort before tidying.
-const DRINK:i32=80;
-const SET:i32=62;
-const FULL_PACK:i32=58;
-const BREW:i32=36;
-const STEADY:i32=34;
-const SALVE:i32=32;
-const HOME_REMEDY:i32=26;
-const SLOT:i32=24;
-const SLEEP:i32=22;
-
 /// What this person hangs on a belt, in the order they reach for it: what their way of
 /// fighting carries, or what anyone does.
 fn carry_list<'a>(view:&AgentView<'_>,content:&'a Content)->&'a [RemedyKind] {
@@ -45,7 +33,7 @@ fn held_of(view:&AgentView<'_>,content:&Content,kind:RemedyKind)->(Option<Graded
 /// The cheapest thing of a kind a shop here sells: who sells it, what it is and what one costs.
 fn sold_here(view:&AgentView<'_>,content:&Content,kind:RemedyKind)->Option<(VendorId,ItemKindId,u32)> {
     view.here.vendors.iter().flat_map(|vendor|vendor.stock.iter().map(move |quote|(vendor.vendor,quote)))
-        .filter(|(_,quote)|content.remedy_kind(quote.kind)==Some(kind)).map(|(vendor,quote)|(quote.buy_price,quote.kind,vendor)).min().map(|(price,item,vendor)|(vendor,item,price))
+        .filter(|(_,quote)|content.runtime.remedy_index(quote.kind).is_some_and(|index|content.remedies[index].kind==kind)).map(|(vendor,quote)|(quote.buy_price,quote.kind,vendor)).min().map(|(price,item,vendor)|(vendor,item,price))
 }
 /// The first thing of what they would carry that they hold none of: what they are short of.
 pub(in crate::agent) fn wanted_remedy(view:&AgentView<'_>,content:&Content)->Option<ItemKindId> {
@@ -69,25 +57,25 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
     if !safe&&mul_div(i64::from(view.me.hp),1000,i64::from(view.me.hp_max.max(1)))<i64::from(rules.drink_below) {
         let slow=held_of(view,content,RemedyKind::SlowDraught).0;
         let quick=held_of(view,content,RemedyKind::QuickDraught).0.filter(|_|!holds(view,rules.draught_sick));
-        if let Some(held)=slow.or(quick) {offered.push(passing(DRINK,on_self(&held)));}
+        if let Some(held)=slow.or(quick) {offered.push(passing(content.agent_scoring.drink_remedy_priority,on_self(&held)));}
     }
     // A wound nobody has set, and a poultice for it.
-    if view.me.injuries.iter().any(|injury|injury.needs_treatment&&!injury.treated&&!injury.permanent) && let Some(held)=held_of(view,content,RemedyKind::Poultice).0 {offered.push(passing(SET,on_self(&held)));}
+    if view.me.injuries.iter().any(|injury|injury.needs_treatment&&!injury.treated&&!injury.permanent) && let Some(held)=held_of(view,content,RemedyKind::Poultice).0 {offered.push(passing(content.agent_scoring.set_wound_priority,on_self(&held)));}
     // Wounds that are mending mend sooner salved. Failing that they are dressed, where
     // another bandage can be had and one is left over for the belt.
     let mending=view.me.injuries.iter().any(|injury|!injury.permanent&&injury.mends.is_some());
     if mending {
-        let spare=|kind:RemedyKind|kind!=RemedyKind::Bandage||safe&&held_of(view,content,kind).1>=2;
+        let spare=|kind:RemedyKind|kind!=RemedyKind::Bandage||safe&&held_of(view,content,kind).1>=u32::from(content.agent_scoring.spare_bandage_minimum);
         let tended=[RemedyKind::Salve,RemedyKind::Bandage].into_iter().filter(|kind|spare(*kind)).filter_map(|kind|held_of(view,content,kind).0).collect::<Vec<_>>();
-        if !tended.iter().any(|held|holds(view,condition_of(held))) && let Some(held)=tended.iter().find(|held|condition_of(held).is_some()) {offered.push(passing(SALVE,on_self(held)));}
+        if !tended.iter().any(|held|holds(view,condition_of(held))) && let Some(held)=tended.iter().find(|held|condition_of(held).is_some()) {offered.push(passing(content.agent_scoring.salve_wound_priority,on_self(held)));}
     }
     // Nerve that has gone is steadied.
-    if view.me.stress>=view.me.stress_shaken && let Some(held)=held_of(view,content,RemedyKind::NerveDraught).0 && !holds(view,condition_of(&held)) {offered.push(passing(STEADY,on_self(&held)));}
+    if view.me.stress>=view.me.stress_shaken && let Some(held)=held_of(view,content,RemedyKind::NerveDraught).0 && !holds(view,condition_of(&held)) {offered.push(passing(content.agent_scoring.steady_nerve_priority,on_self(&held)));}
     // Tired enough for bed and carrying the day with them: a sleeping draught first.
     let bedtime=content.household.bedtime_fatigue.max(1);
-    if safe&&view.me.fatigue>=bedtime&&u32::from(view.me.stress)*2>=u32::from(view.me.stress_shaken) && let Some(held)=held_of(view,content,RemedyKind::SleepingDraught).0
+    if safe&&view.me.fatigue>=bedtime&&u64::from(view.me.stress)*1000>=u64::from(view.me.stress_shaken)*u64::from(content.agent_scoring.sleeping_remedy_stress_share) && let Some(held)=held_of(view,content,RemedyKind::SleepingDraught).0
         && !view.me.conditions.iter().any(|known|content.conditions[known.kind.index()].slot==Some(a2_content::stats::ConditionSlot::Sleep)&&Some(known.kind)==condition_of(&held)) {
-        offered.push(passing(SLEEP,on_self(&held)));
+        offered.push(passing(content.agent_scoring.sleeping_remedy_priority,on_self(&held)));
     }
     // Out in the fields a full pack is the end of the trip, for whoever carries something
     // a town would take off their hands: with nothing to sell or put by, going back
@@ -96,7 +84,7 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
     let sheds=stock_spare(view,content).iter().any(|spare|*spare>0)||!cooks&&view.me.larder.pantry.iter().any(|held|content.items[held.kind.index()].kind==ItemKind::Ingredient);
     if !safe&&sheds&&view.me.pack.used>=view.me.pack.places&&!group_follower(view)&&view.me.raid.is_none()
         && let Some((to,_))=safe_town(view,content,false).filter(|town|*town!=view.me.location).and_then(|town|route(view,content,town)) {
-        offered.push(Candidate {score:FULL_PACK,acts:Vec::new(),action:Some(Action::Travel {to})});
+        offered.push(Candidate {score:content.agent_scoring.unload_full_pack_priority,acts:Vec::new(),action:Some(Action::Travel {to})});
     }
     // Someone with a turn for tending people, or who goes out in company and holds to
     // the people they go with, gives a slot their trade does not ask for to First Aid.
@@ -109,22 +97,26 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
         && (devoted||view.me.sheet.traits().any(|(held,_)|content.traits[held.index()].about==TraitAbout::Skill(skill)))
         && view.mind.career.is_none_or(|career|content.careers[career.index()].slot.is_none())
         && !view.me.skills.iter().any(|held|held.slot==1) {
-        offered.push(passing(SLOT,Act::SetSkillSlot {slot:1,skill}));
+        offered.push(passing(content.agent_scoring.slot_remedy_skill_priority,Act::SetSkillSlot {slot:1,skill}));
     }
     if safe {
         // What a town sells for what ails them: salve for a mending wound, something to sleep on for a heavy day.
         let free=share(super::means(view,content).spare(),rules.spend_share);
         let room=view.me.pack.used<view.me.pack.places;
-        let needs=[(mending,RemedyKind::Salve),(u32::from(view.me.stress)*4>=u32::from(view.me.stress_shaken)*3,RemedyKind::SleepingDraught)];
+        let needs=[(mending,RemedyKind::Salve),(u64::from(view.me.stress)*1000>=u64::from(view.me.stress_shaken)*u64::from(content.agent_scoring.sleep_purchase_stress_share),RemedyKind::SleepingDraught)];
         for (needed,kind) in needs {
             if needed&&room&&held_of(view,content,kind).1==0 && let Some((vendor,item,price))=sold_here(view,content,kind).filter(|(_,_,price)|*price<=free) {
                 let _=price;
-                offered.push(passing(HOME_REMEDY,Act::Buy {vendor,item,qty:1}));break;
+                offered.push(passing(content.agent_scoring.buy_home_remedy_priority,Act::Buy {vendor,item,qty:1}));break;
             }
         }
         // Whoever can make something for the shelf, stands where it is made and holds what it
         // asks makes what they have fewest of, up to what a stall keeps.
-        let brew=content.recipes.iter().filter_map(|recipe|match recipe.makes {Made::Item(kind) if content.remedy(kind).is_some()=>Some((recipe,kind)),_=>None})
+        let brew=content.runtime.remedy_recipes().iter().map(|id| {
+            let recipe=&content.recipes[id.index()];
+            let Made::Item(kind)=recipe.makes else {panic!("resolved shelf recipe must make an item");};
+            (recipe,kind)
+        })
             .filter(|(recipe,_)|{
                 use crate::instrumentation::{Stage,Reason as R};
                 if !view.gate(Stage::MakingRecipe,None,can_follow(view,content,recipe),R::UnknownRecipe) {return false;}
@@ -135,7 +127,7 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
             .map(|(recipe,kind)|(view.me.larder.pantry.iter().filter(|held|held.kind==kind).map(|held|u32::from(held.qty)).sum::<u32>(),recipe.id))
             .filter(|(held,_)|*held<u32::from(rules.shelf_stock)).min();
         if let Some((_,recipe))=brew&&view.me.party.is_none()&&view.me.raid.is_none()&&view.me.pack.used<view.me.pack.places {
-            offered.push(Candidate {score:BREW,acts:Vec::new(),action:Some(Action::Make {recipe,item:None,patient:None,commission:None})});
+            offered.push(Candidate {score:content.agent_scoring.brew_remedy_priority,acts:Vec::new(),action:Some(Action::Make {recipe,item:None,patient:None,commission:None})});
         }
     }
     offered

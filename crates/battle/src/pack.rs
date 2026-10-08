@@ -9,11 +9,13 @@ use crate::expr::{Predicate, Quantity, Selector};
 use crate::ids::*;
 
 /// Version of the battle pack binary layout. Bump on any layout change.
-pub const BATTLE_PACK_FORMAT: u32 = 13;
+pub const BATTLE_PACK_FORMAT: u32 = 14;
 pub const BATTLE_PACK_MAGIC: [u8; 4] = *b"A2BP";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct BattlePack {
+    pub battle_physics:a2_base::calibration::BattlePhysics,
+    pub doctrine_scoring: a2_base::calibration::DoctrineScoring,
     pub work: Vec<crate::work::Profile>,
     pub name: String,
     /// `(relative path, blake3)` of every source file, so a fingerprint names its inputs.
@@ -1018,8 +1020,14 @@ pub struct DoctrineDef {
     pub focus: bool,
 }
 
-#[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct SpeciesDef {
+    /// Multiplier of normal strike force after derived combat power. Ongoing
+    /// unavoidable harm uses its authored amount independently of the striker.
+    pub damage_scale: i32,
+    /// Intrinsic stat adjustments apply to every combatant of this species,
+    /// independently of carried equipment or controller choices.
+    pub modifiers: Vec<Modifier>,
     pub watch:i32,
     pub stealth:i32,
     pub nerve: crate::tempo::NerveProfile,
@@ -1045,6 +1053,10 @@ pub struct SpeciesDef {
     pub mirrors: Option<String>,
     /// Carried gear a member of the species brings when whoever builds the fight says nothing else.
     pub loadout: Vec<EquipmentId>,
+}
+
+impl Default for SpeciesDef {
+    fn default()->Self {Self {damage_scale:i32::from(a2_base::Permille::ONE.get()),modifiers:Vec::new(),watch:0,stealth:0,nerve:Default::default(),name:String::new(),body:BodyPlanId(0),attributes:Vec::new(),gauges:Vec::new(),equipment:Vec::new(),abilities:Vec::new(),doctrine:DoctrineId(0),tags:Vec::new(),downed:false,bulk:0,sources:Vec::new(),scales:Vec::new(),mirrors:None,loadout:Vec::new()}}
 }
 
 /// Something a person has made their own beyond what their weapon teaches everyone. A

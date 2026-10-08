@@ -43,6 +43,31 @@ fn register(world:&mut World,rule:GuildRule){world.give_purse(PlayerId(0),100).u
     world.move_clock(SimTime(7*1440));world.queue.clear();world.day_groups();assert_eq!(world.groups[0].guild.level,1);
     world.move_clock(SimTime(14*1440));world.queue.clear();world.day_groups();assert_eq!(world.groups[0].guild.level,0);assert_eq!(world.groups[0].members.len(),6);world.validate_invariants().unwrap();
 }
+#[test] fn packed_missed_fee_threshold_controls_when_a_guild_loses_its_level() {
+    for threshold in [2,3] {
+        let mut world=world();
+        std::sync::Arc::make_mut(&mut world.content).world_physics.guild_missed_fee_downgrade=threshold;
+        register(&mut world,GuildRule::Founder);
+        let remaining=world.groups[0].purse;world.pay_from_purse(PlayerId(0),PlayerId(2),remaining).unwrap();
+        for unpaid in 1..=threshold {
+            world.move_clock(SimTime(u32::from(unpaid)*7*a2_base::time::MINUTES_PER_DAY));world.queue.clear();world.day_groups();
+            let observed=world.observe(PlayerId(1)).me.group.unwrap().guild;
+            assert_eq!((observed.level,observed.missed_fees),if unpaid<threshold {(1,unpaid)}else{(0,0)},"threshold {threshold}, unpaid {unpaid}");
+        }
+        world.validate_invariants().unwrap();
+    }
+}
+#[test] fn packed_combat_order_days_set_the_observed_command_expiry() {
+    for days in [7,3] {
+        let mut world=world();register(&mut world,GuildRule::Founder);world.groups[0].guild.level=3;
+        std::sync::Arc::make_mut(&mut world.content).world_physics.guild_combat_order_days=days;
+        world.move_clock(SimTime(120));world.queue.clear();
+        world.set_guild_combat_order(PlayerId(0),GuildCombatOrder::HoldRear).unwrap();
+        let commands=world.observe(PlayerId(1)).me.group.unwrap().guild.combat_commands;
+        assert_eq!(commands.len(),1);
+        assert_eq!((commands[0].issuer,commands[0].order,commands[0].expires),(PlayerId(0),GuildCombatOrder::HoldRear,world.time.plus_minutes(u32::from(days)*a2_base::time::MINUTES_PER_DAY)));
+    }
+}
 #[test] fn knowledge_is_shared_only_by_consulting_and_only_the_holders_claim_is_pooled() {
     let mut world=world();register(&mut world,GuildRule::Assembly);
     let fact=FactRef {kind:FactKindId(0),a:1,b:0};

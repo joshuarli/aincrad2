@@ -39,7 +39,7 @@ pub(super) fn acts(view:&Deliberation<'_,'_>,content:&Content,acts:&mut Vec<Act>
             let defense=view.beliefs.iter().any(|held|Some(held.fact.kind)==attacked&&held.value>0&&held.fact.a==view.me.id.0&&held.fact.b==other.player.0&&held.learned==now(view));
             let vengeance=view.beliefs.iter().any(|held|Some(held.fact.kind)==killed&&held.value>0&&held.fact.b==other.player.0&&view.relationships.with(PlayerId(held.fact.a)).is_some_and(|tie|tie.friend));
             let bounty=other.mark!=Mark::Clear&&view.here.crime.wanted.iter().any(|wanted|wanted.person==other.player&&wanted.bounty>0);
-            let situation=if defense {Some(AttackSituation::Defense)} else if bounty {Some(AttackSituation::Bounty)} else if vengeance&&view.me.nerve.level>=4 {Some(AttackSituation::Vengeance)} else if evil&&view.me.col<u32::from(content.crime.theft_col)&&other.level<view.me.level {Some(AttackSituation::Evil)} else {None};
+            let situation=if defense {Some(AttackSituation::Defense)} else if bounty {Some(AttackSituation::Bounty)} else if vengeance&&view.me.nerve.level>=content.agent_scoring.vengeance_nerve_level {Some(AttackSituation::Vengeance)} else if evil&&view.me.col<u32::from(content.crime.theft_col)&&other.level<view.me.level {Some(AttackSituation::Evil)} else {None};
             if let Some(situation)=situation {acts.push(Act::AttackPlayer {target:other.player,situation});return;}
         }
     }

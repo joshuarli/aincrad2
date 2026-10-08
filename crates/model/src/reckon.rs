@@ -19,7 +19,7 @@ fn modifier_sources<'a>(content:&'a Content,traits:impl Iterator<Item=(TraitId,u
 /// A person's value of `stat` over `base`, from what they hold. A decision reads its own
 /// stats through this, from its view of itself; the world reads anyone's.
 pub fn stat_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>,conditions:impl Iterator<Item=(ConditionId,u8)>,stat:Stat,base:i32)->i32 {
-    a2_content::stats::modified(stat,base,modifier_sources(content,traits,conditions))
+    a2_content::stats::modified(stat,base,content.world_physics.fight_attribute_step,modifier_sources(content,traits,conditions))
 }
 /// How much a person enjoys a pastime, permille of the ordinary: more for each level of a
 /// trait the pastime is liked by, more for each level they lean toward an end of
@@ -90,8 +90,26 @@ pub fn drunk_at(content:&Content,fare:&FareDef,tolerance:i32,habit:u16)->i64 {
 /// How much of what a plain thing of its kind does one of this item and grade does, permille.
 pub fn remedy_quality(content:&Content,item:ItemKindId,grade:u8)->i64 {
     let potency=content.remedy(item).map_or(1000,|remedy|i64::from(remedy.potency));
-    let graded=(1000+(i64::from(grade.max(1))-i64::from(PLAIN))*i64::from(content.apothecary.per_grade)).max(100);
+    let graded=(1000+(i64::from(grade.max(1))-i64::from(PLAIN))*i64::from(content.apothecary.per_grade)).max(i64::from(content.remedy_grade_floor));
     mul_div(graded,potency,1000)
+}
+
+#[cfg(test)]
+mod remedy_quality_tests {
+    use super::*;
+
+    #[test]
+    fn packed_remedy_grade_floor_changes_potency_and_survives_reload() {
+        let mut content=Content::empty("remedy quality");
+        content.apothecary.per_grade=1100;
+        content.remedies.push(a2_content::RemedyDef {item:ItemKindId(0),kind:a2_content::RemedyKind::QuickDraught,potency:1500,heals:40,eases:0,condition:None});
+        assert_eq!(remedy_quality(&content,ItemKindId(0),1),150);
+        content.remedy_grade_floor=450;
+        assert_eq!(remedy_quality(&content,ItemKindId(0),1),675);
+        assert_eq!(remedy_quality(&content,ItemKindId(0),2),1500);
+        let loaded=Content::from_bytes(&content.to_bytes()).unwrap();
+        assert_eq!(remedy_quality(&loaded,ItemKindId(0),1),675);
+    }
 }
 
 /// The most batches one person may have standing at once.
@@ -219,16 +237,16 @@ pub fn nerve_stat_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>+Cl
     // Each threshold has a different base and the same sources. Collect once, only
     // when a threshold is needed, so early returns retain their failure behavior.
     let steadiness=std::cell::OnceCell::new();
-    let threshold=|at:u16|steadiness.get_or_init(||a2_content::stats::ModifierTotals::collect(Stat::Steadiness,modifier_sources(content,traits.clone(),conditions.clone()))).apply(i32::from(at)).clamp(1,100);
+    let threshold=|at:u16|steadiness.get_or_init(||a2_content::stats::ModifierTotals::collect(Stat::Steadiness,content.world_physics.fight_attribute_step,modifier_sources(content,traits.clone(),conditions.clone()))).apply(i32::from(at)).clamp(1,100);
     if stat==Stat::DutyWeight&&content.nerve.levels.get(1).is_some_and(|level|i32::from(stress)<threshold(level.at)) {return base;}
-    let totals=a2_content::stats::ModifierTotals::collect(stat,modifier_sources(content,traits.clone(),conditions.clone()));
+    let totals=a2_content::stats::ModifierTotals::collect(stat,content.world_physics.fight_attribute_step,modifier_sources(content,traits.clone(),conditions.clone()));
     let value=totals.apply(base);
     // A steadiness query and its strain thresholds have identical personal
     // sources. Reuse the totals after the queried base has passed its own check.
     if stat==Stat::Steadiness {steadiness.set(totals).expect("steadiness is first collected for its own stat");}
     if stat==Stat::WarmthGain&&traits.clone().any(|(kind,_)|content.nerve_entries.iter().any(|entry|entry.mark==kind&&entry.effect==a2_content::NerveEffect::Cold)) {return 0;}
     let modifiers=content.nerve.levels.iter().filter(|row|i32::from(stress)>=threshold(row.at)).map(|row|(row.modifiers.as_slice(),1));
-    let value=a2_content::stats::modified(stat,value,modifiers);
+    let value=a2_content::stats::modified(stat,value,content.world_physics.fight_attribute_step,modifiers);
     // General strain tuning multiplies the finished personal rate so every
     // subjective sheet and both resolvers use the same gain share.
     if stat==Stat::StressGain {i32::try_from(mul_div(i64::from(value),i64::from(content.nerve.gain_share.get()),1000)).expect("a strain rate fits")} else {value}
@@ -240,7 +258,7 @@ pub fn nerve_stat_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>+Cl
 /// and only the final threshold is clamped.
 pub fn nerve_level_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>,conditions:impl Iterator<Item=(ConditionId,u8)>,stress:u16)->u8 {
     let Some(last)=content.nerve.levels.last() else {return 0;};
-    let steadiness=a2_content::stats::ModifierTotals::collect(Stat::Steadiness,modifier_sources(content,traits,conditions));
+    let steadiness=a2_content::stats::ModifierTotals::collect(Stat::Steadiness,content.world_physics.fight_attribute_step,modifier_sources(content,traits,conditions));
     // The scalar reverse search evaluates its last base before the ascending
     // strain thresholds. Retain that order so an overflowing base still fails.
     let last_value=steadiness.apply(i32::from(last.at));
@@ -248,7 +266,7 @@ pub fn nerve_level_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>,c
         let value=if *index+1==content.nerve.levels.len() {last_value}else{steadiness.apply(i32::from(row.at))};
         i32::from(stress)>=value.clamp(1,100)
     }).map(|(_,row)|(row.modifiers.as_slice(),1));
-    let strain=a2_content::stats::ModifierTotals::collect(Stat::Steadiness,modifiers);
+    let strain=a2_content::stats::ModifierTotals::collect(Stat::Steadiness,content.world_physics.fight_attribute_step,modifiers);
     (0..content.nerve.levels.len()).rev().find(|&level|{
         let value=if level+1==content.nerve.levels.len() {last_value}else{steadiness.apply(i32::from(content.nerve.levels[level].at))};
         i32::from(stress)>=strain.apply(value).clamp(1,100)
@@ -258,7 +276,7 @@ pub fn nerve_level_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>,c
 #[cfg(test)]
 mod nerve_stat_tests {
     use super::*;
-    use a2_content::stats::{FightAttribute,ModifierKind,FIGHT_ATTRIBUTE_STEP};
+    use a2_content::stats::{FightAttribute,ModifierKind};
     use a2_content::{ConditionDef,NerveEffect,NerveEntryDef,NerveLevelDef,NerveNeed,TraitDef};
 
     // Keep the earlier reducer independent so rounding, source clamps and early
@@ -271,7 +289,7 @@ mod nerve_stat_tests {
                 let amount=i64::from(modifier.amount)*if modifier.per_level {i64::from(level)} else {1};
                 match modifier.kind {ModifierKind::Flat=>own_flat+=amount,ModifierKind::Scale=>own_scale+=amount}
             }
-            if matches!(stat,Stat::Fight(_)) {own_flat=own_flat.clamp(-FIGHT_ATTRIBUTE_STEP,FIGHT_ATTRIBUTE_STEP);}
+            if matches!(stat,Stat::Fight(_)) {own_flat=own_flat.clamp(-2,2);}
             flat+=own_flat;scale+=own_scale;
         }
         i32::try_from(mul_div(i64::from(base)+flat,(1000+scale).max(0),1000)).expect("a modified stat fits")
@@ -316,6 +334,24 @@ mod nerve_stat_tests {
         }
         content.nerve_entries.push(NerveEntryDef {id:NerveEntryId(0),fight:None,name:"cold".into(),title:String::new(),level:5,held:false,weight:1,need:NerveNeed::Any,effect:NerveEffect::Cold,mark:TraitId(2),amount:0,days:0,relation:None,leans:Vec::new()});
         content
+    }
+
+    #[test]
+    fn packed_fight_attribute_step_limits_each_source_in_both_stat_stages() {
+        let mut content=content();
+        for source in &mut content.traits {source.modifiers.clear();}
+        for source in &mut content.conditions {source.modifiers.clear();}
+        let stat=Stat::Fight(FightAttribute::Might);
+        content.traits[0].modifiers=vec![modifier(stat,ModifierKind::Flat,9,true)];
+        content.traits[1].modifiers=vec![modifier(stat,ModifierKind::Flat,-9,true)];
+        content.nerve.levels=vec![NerveLevelDef {at:0,title:String::new(),modifiers:vec![modifier(stat,ModifierKind::Flat,9,true)]}];
+        for limit in [0,1,2,4] {
+            content.world_physics.fight_attribute_step=limit;
+            assert_eq!(stat_of(&content,[(TraitId(0),5)].into_iter(),[].into_iter(),stat,10),10+i32::from(limit));
+            assert_eq!(stat_of(&content,[(TraitId(1),5)].into_iter(),[].into_iter(),stat,10),10-i32::from(limit));
+            assert_eq!(stat_of(&content,[(TraitId(0),5),(TraitId(1),5)].into_iter(),[].into_iter(),stat,10),10,"opposite source contributions cancel");
+            assert_eq!(nerve_stat_of(&content,[(TraitId(0),5)].into_iter(),[].into_iter(),1,stat,10),10+2*i32::from(limit),"held traits and standing strain each honor the packed source limit");
+        }
     }
 
     #[test]

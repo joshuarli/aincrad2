@@ -69,8 +69,11 @@ of them in the same change and say which.
   Its words are its own `told` and `history` lines, so adding one touches no Rust.
 - New per-agent state needs a size note in `docs/architecture.md`
   (memory budget table).
-- Prefer data in content over constants in code. A tuning number in Rust is a
-  bug unless it is a structural limit.
+- Keep individual creature, item and floor values in content. Application-wide
+  balance controls, multipliers and runtime policy defaults belong only in
+  `crates/base/src/calibration.rs`; compilation stores their effective values in
+  the packs. Do not add scattered gameplay tuning literals or runtime globals.
+  Structural limits and unit conversions remain code contracts.
 - Fights are resolved only by `a2-battle`, and only `a2_sim::bridge` knows both the
   world and the engine. Every world monster, weapon, armor and draught needs one
   battle counterpart (`mirrors-monster` / `mirrors-item`), written in the same file;

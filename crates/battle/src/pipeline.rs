@@ -54,6 +54,7 @@ impl Battle<'_> {
         let (tuned_power, tuned_accuracy) = if spec.unavoidable { (0, 0) } else { (self.tuned(attacker, ctx.ability, Tuned::Power), self.tuned(attacker, ctx.ability, Tuned::Accuracy)) };
         let held = if spec.unavoidable { None } else { self.holding(target) };
         let mut power = pm(pm(base, spec.scale + tuned_power), if spec.unavoidable { 1000 } else { power_stat }).max(0);
+        if !spec.unavoidable { power=pm(power,pack.species[self.st.actors[attacker].species.index()].damage_scale); }
 
         // Stage: the margin ladder.
         let helpless = self.helpless(target) || self.surprised(target);
@@ -185,8 +186,9 @@ impl Battle<'_> {
                 let mut record = Detail::Armor { equipment: gear.def, coverage, roll, covered, protection: 0, absorbed: 0, through: delivered, ablated: 0 };
                 if covered {
                     let rating = armor.protection.iter().find(|(protected, _)| *protected == channel).map_or(0, |(_, rating)| *rating);
-                    // Worn armor protects less: half its rating is in its condition.
-                    let condition = 500 + crate::num::share(gear.integrity, def.integrity) / 2;
+                    // Wear reduces only the condition-sensitive share of the rating.
+                    let floor = i32::from(pack.battle_physics.armor_worn_protection_floor);
+                    let condition = floor + pm(crate::num::share(gear.integrity, def.integrity), 1000 - floor);
                     let protection = pm(pm(pm(rating, gear.quality), 1000 - penetration), condition);
                     let absorbed = delivered.min(protection);
                     if def.natural { shrugged += absorbed; }

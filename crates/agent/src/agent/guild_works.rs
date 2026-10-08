@@ -110,6 +110,7 @@ fn standard_score(view:&Deliberation,content:&Content,standard:GuildStandard)->i
         content.guilds.works=(0..15).map(|_|a2_content::guilds::GuildWorkDef::default()).collect();
         content.guilds.works[GuildWork::Forge as usize].station=Some(a2_base::Station::Forge);
         content.guilds.works[GuildWork::Workshop as usize].station=Some(a2_base::Station::Bench);
+        content.items.push(a2_content::ItemKindDef {id:ItemKindId(0),name:"forged blade".into(),kind:a2_content::ItemKind::Weapon,rarity:a2_content::ItemRarity::Common,attack:20,defense:0,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:100,sell_price:25,weapon_type:None,armor_slot:None});
         super::super::fixtures::recipe(&mut content,a2_content::Made::Item(ItemKindId(0)),0);
         actor.me.skills.push(a2_protocol::SkillStatus {slot:1,skill:SkillId(1),proficiency:Permille::new(600)});
         let held=subjective(&actor,&mut content);let deliberation=Deliberation::new(&held,&content);

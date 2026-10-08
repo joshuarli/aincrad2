@@ -353,11 +353,11 @@ impl World {
             let shelf=&mut self.players[id.index()].apothecary.shelf;shelf.ran_out=shelf.ran_out.saturating_add(1);
             if told(ChronicleName::RemedyRanOut) {self.record(Receipt::RemedyRanOut {user:id,remedy_kind:kind},location);}
         }
-        // Smoke turned it if they got away under it; anything else thrown or coated, if a
-        // fight against several, or one that left them under half their strength, was won.
+        // Smoke turned it if they escaped under it. Other thrown or coated tools
+        // earn credit after a win against enough foes or with little vitality left.
         let turned=used.iter().find(|(_,remedy,_)|match remedy {
             RemedyKind::SmokePot=>carry.alive&&carry.status==LifeState::Fled,
-            RemedyKind::Net|RemedyKind::FireFlask|RemedyKind::VenomPhial=>ending.won&&carry.alive&&(share<500||ending.foes>=3),
+            RemedyKind::Net|RemedyKind::FireFlask|RemedyKind::VenomPhial=>ending.won&&carry.alive&&(share<i64::from(content.world_physics.tool_turn_vitality_below)||ending.foes>=content.world_physics.tool_turn_min_foes),
             _=>false,
         });
         if let Some(&(kind,..))=turned&&told(ChronicleName::ToolTurnedFight) {self.record(Receipt::ToolTurnedFight {user:id,tool_kind:kind},location);}
@@ -622,4 +622,25 @@ pub(crate) mod tests {
         assert_eq!([1,2,3,5].map(|grade|remedy_quality(content,draught,grade)),[850,1000,1150,1450]);
         assert_eq!((remedy_quality(content,cordial,2),remedy_quality(content,cordial,4)),(1500,1950));
     }
+    #[test]
+    fn packed_tactical_tool_thresholds_change_the_recorded_fight_credit() {
+        let credited=|vitality_below:u16,min_foes:u16| {
+            let mut content=shelf_content();let tool=ItemKindId(8);
+            content.remedies.iter_mut().find(|remedy|remedy.item==tool).unwrap().kind=RemedyKind::Net;
+            let name=ChronicleName::ToolTurnedFight.name();
+            content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,magnitude_curve:None,template:crate::tests::shipped_template(name),schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});
+            content.world_physics.tool_turn_vitality_below=vitality_below;content.world_physics.tool_turn_min_foes=min_foes;
+            let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);let me=PlayerId(0);
+            world.links.consumables[tool.index()]=Some(a2_battle::ItemRef(0));
+            world.add_graded(me,tool,PLAIN,1,Some(crate::ledger::Source::Birth)).unwrap();
+            world.players[me.index()].apothecary.belt=vec![(tool,PLAIN)];
+            let carry=Carryover {nerve_armed:0,nerve_reprieve_ticks:0,actor:a2_battle::ActorId(0),vitality:600,vitality_max:1000,vitality_start:1000,blood:0,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:vec![(a2_battle::ItemRef(0),1)],proficiency:Vec::new(),alive:true,status:LifeState::Active,statuses:Vec::new(),kills:0};
+            world.settle_belt(me,LocationId(0),&carry,Ending {fled:false,won:true,foes:2});
+            world.chronicle.iter().any(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::ToolTurnedFight))
+        };
+        assert!(!credited(500,3));
+        assert!(credited(700,3));
+        assert!(credited(500,2));
+    }
+
 }

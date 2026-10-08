@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 47;
+pub const PACK_FORMAT: u32 = 48;
 
 #[macro_use]
 pub mod stats;
@@ -64,6 +64,12 @@ pub struct Content {
     pub retired: Vec<RetiredId>,
     pub meta: PackMeta,
     pub tuning: TuningDef,
+    /// Native decision coefficients are persisted with the content they score.
+    pub agent_scoring: a2_base::calibration::AgentScoring,
+    /// Shared physical and social policy values are part of the effective pack.
+    pub world_physics: a2_base::calibration::WorldPhysics,
+    /// Minimum grade contribution to remedy potency, in thousandths of plain.
+    pub remedy_grade_floor: u16,
     pub population: PopulationDef,
     pub locations: Vec<LocationDef>,
     pub edges: Vec<EdgeDef>,
@@ -205,6 +211,14 @@ impl core::fmt::Display for LoadError {
 }
 
 impl Content {
+    /// Confiding and keeping a wake have no duration argument. Their authored
+    /// maximum defines the complete episode; the minimum is a validation bound.
+    pub fn social_minutes(&self,name:runtime::VerbName)->u16 {
+        assert!(matches!(name,runtime::VerbName::Confide|runtime::VerbName::KeepWake),"social duration requires confiding or keeping a wake");
+        let verb=self.runtime.verb(name).unwrap_or_else(||panic!("{} requires an authored verb",name.name()));
+        self.verbs[verb.index()].max_minutes
+    }
+
     /// The first authored safe location is the floor's only teleport hub.
     pub fn floor_hub(&self,number:u8)->Option<a2_base::ids::LocationId> {
         self.floors.iter().find(|floor|floor.number==number)?.locations.iter().copied().find(|location|self.locations[location.index()].safe&&!self.is_retired(*location))
@@ -227,6 +241,9 @@ impl Content {
                 sources: Vec::new(),
             },
             tuning: TuningDef::default(),
+            agent_scoring: a2_base::calibration::CALIBRATION.agent_scoring,
+            world_physics: a2_base::calibration::CALIBRATION.world_physics,
+            remedy_grade_floor: a2_base::calibration::CALIBRATION.remedy_grade_floor,
             population: PopulationDef::default(),
             locations: Vec::new(),
             edges: Vec::new(),
@@ -425,8 +442,10 @@ mod tests {
 
     #[test]
     fn roundtrip_and_fingerprint_are_stable() {
-        let c = Content::empty("test");
-        let back = Content::from_bytes(&c.to_bytes()).unwrap();
+        let mut c = Content::empty("test");
+        let bytes=c.to_bytes();c.resolve_runtime().unwrap();
+        assert_eq!(c.to_bytes(),bytes);
+        let back = Content::from_bytes(&bytes).unwrap();
         assert_eq!(back, c);
         assert_eq!(back.fingerprint(), c.fingerprint());
     }

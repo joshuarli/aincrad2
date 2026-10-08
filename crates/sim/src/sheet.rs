@@ -59,7 +59,7 @@ fn one_of<'a,T>(rng:&mut Pcg32,choices:&'a [T])->&'a T {&choices[rng.range(0,u32
 ///
 /// In order: a background by share, with an age and a comfort food from it;
 /// its traits, free, for its cost; a weapon aptitude by share if it brought none; perhaps
-/// a flaw or fear, and after one perhaps another, while what they give back stays within
+/// flaws or fears up to the packed draw bound, while what they give back stays within
 /// the cap; then the points left go, purchase by purchase, on a kind of purchase drawn by
 /// share among those that can still be afforded and one such purchase drawn evenly, until
 /// nothing is left or nothing can be bought.
@@ -78,7 +78,7 @@ pub fn generate(content:&Content,seed:u64,player:PlayerId)->Sheet {
         left-=aptitude.cost(1);sheet.hold(aptitude.id,1);
     }
     let (cap,mut refunded)=(refund_cap(content,sheet.budget),0);
-    for _ in 0..2 {
+    for _ in 0..content.world_physics.birth_flaw_draws {
         if !rng.roll(Permille::new(i32::from(population.flaw_chance))) {break;}
         let open:Vec<&TraitDef>=content.traits.iter().filter(|def|matches!(def.family,TraitFamily::Flaw|TraitFamily::Fear)&&dealt(content,def)&&may_take(content,&sheet,def)).collect();
         if open.is_empty() {break;}
@@ -157,6 +157,29 @@ mod tests {
             assert_eq!(now.traits.len(),then.traits.len()+1);
             for (axis,value) in &then.traits {assert_eq!(now.traits[axis],*value);}
             assert_eq!(now.name,then.name);
+        }
+    }
+
+    #[test]
+    fn packed_birth_flaw_draws_bound_dealt_flaws_without_removing_background_grants() {
+        let (mut content,_)=shipped();
+        content.population.flaw_chance=1000;
+        content.population.flaw_level_two=0;
+        for draws in [0,1,2] {
+            content.world_physics.birth_flaw_draws=draws;
+            let mut reached_bound=false;
+            for seed in 1..=4 {
+                for raw in 0..16 {
+                    let sheet=generate(&content,seed,PlayerId(raw));
+                    let grants=&content.backgrounds[sheet.background.index()].grants;
+                    let flaws=sheet.traits.iter().filter(|(kind,_)|matches!(content.traits[kind.index()].family,TraitFamily::Flaw|TraitFamily::Fear)&&!grants.iter().any(|(granted,_)|granted==kind)).count();
+                    assert!(flaws<=usize::from(draws),"{draws} draws dealt {flaws} flaws");
+                    reached_bound|=flaws==usize::from(draws);
+                    assert!(grants.iter().all(|(kind,level)|sheet.level(*kind)>=*level));
+                    validate(&content,&sheet).unwrap();
+                }
+            }
+            assert!(reached_bound,"the fixture must exercise all {draws} allowed draws");
         }
     }
 

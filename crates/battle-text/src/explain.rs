@@ -172,6 +172,7 @@ fn stat_parts(source: Source<'_>, owner: ActorId, parts: &[StatPart]) -> Marked 
         StatPart::Wound(value) => said!("stat", "wound", {value => format!("{value:+}")}),
         StatPart::Stages(stages, step) => said!("stat", "stages", {stages => format!("{stages:+}"), step}, stages_word => concept("stages", Concept::Stage)),
         StatPart::Clamp(value) => said!("stat", "clamp", {value}),
+        StatPart::Species(species, value) => said!("stat", "named", {value => format!("{value:+}")}, name => Marked::mention(&pack.species[species.index()].name, Mention::Species(species))),
     })).collect();
     // Each list element keeps its own identity even though all came from the same kind of field.
     let tokens: Vec<String> = (0..fragments.len()).map(templates::fragment_token).collect();

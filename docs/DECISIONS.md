@@ -1534,3 +1534,22 @@ battle advantage, and marriage grants no automatic power bonus.
 two. Identity, protocol and persistent-state additions will need explicit version
 changes and measured memory costs when built. Full CI retains the owner's order:
 after balance and waves two and three are complete.
+
+### D82 — Lossless history compression
+
+**Decision.** The owner approved `miniz_oxide` on 2026-10-08 for lossless history
+compression. Pin version 0.8.8 with allocation support and without optional SIMD
+or standard-library features. The codec must retain every record and its order.
+
+**Why.** The protected longest exercise's distinct propagation, chronicle and
+tuning archives total 444 MB before snapshots. A read-only compression trial
+reconstructed them exactly from 108 MB of compressed blocks. Plain compact
+propagation storage reduces backing allocations but still needs native memory
+and CPU assessment.
+
+**Constraints.** Account compressed backing, metadata, spare capacity and codec
+scratch space. Verify exact reconstruction and corruption rejection. Keep the
+existing memory, storage and CPU budgets. An archive container or save-layout
+change needs its own format update and rejection of incompatible histories.
+Dependency approval does not establish a compressed candidate's acceptance;
+the dependency declaration itself changes no history format or simulation rule.

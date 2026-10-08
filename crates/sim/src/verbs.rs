@@ -307,8 +307,8 @@ impl World {
             Action::Relationship {..}=>unreachable!("shared episode resolved separately"),
             Action::CareForSpouse=>{self.can_care_spouse(id)?;u32::from(self.content.relationships.care_minutes)},
             Action::Picnic {moment,food,grade,with}=>self.start_picnic(id,*moment,*food,*grade,*with)?,
-            Action::Confide {to}=>{self.can_confide(id,*to)?;60},
-            Action::KeepWake {dead}=>{self.can_keep_wake(id,*dead)?;60},
+            Action::Confide {to}=>{self.can_confide(id,*to)?;u32::from(self.content.social_minutes(VerbName::Confide))},
+            Action::KeepWake {dead}=>{self.can_keep_wake(id,*dead)?;u32::from(self.content.social_minutes(VerbName::KeepWake))},
             Action::Travel {to}=>{let edge=self.edge_between(location,*to).ok_or(Failure::UnknownRoute)?;if edge.hidden&&!self.knows_route(id,location,*to){return Err(Failure::UnknownRoute);}
                 // A way that has not opened is not walked, whoever believes it has.
                 if !self.edge_open(edge){return Err(Failure::RouteBarred);}u32::from(edge.minutes)},

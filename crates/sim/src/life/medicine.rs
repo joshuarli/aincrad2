@@ -387,7 +387,7 @@ impl World {
         let plan=self.care_plan(actor,patient,care)?;
         let verb=self.content.runtime.verb(VerbName::Treat).unwrap_or_else(||panic!("treat requires an authored verb definition"));
         let quicker=1000-i64::from(plan.level)*i64::from(self.content.apothecary.aid_speed);
-        Ok(u32::try_from(mul_div(i64::from(self.content.verbs[verb.index()].min_minutes),quicker.max(100),1000)).expect("no longer than the verb").max(1))
+        Ok(u32::try_from(mul_div(i64::from(self.content.verbs[verb.index()].min_minutes),quicker.max(i64::from(self.content.world_physics.treatment_min_time_share)),1000)).expect("no longer than the verb").max(1))
     }
     /// The treatment is done. Whatever the plan found is seen to: the bleed stopped, every
     /// open wound the care betters dressed, what wanted setting set, the infection ended
@@ -583,7 +583,7 @@ impl World {
         let members=self.group_members(id);
         let grows=self.countryside_forageable(location);
         let tiring=content.runtime.verb(VerbName::Forage).map_or(0,|verb|content.verbs[verb.index()].fatigue_per_hour);
-        let step=i64::from(content.angling.grade_step.max(1));
+        let step=i64::from(content.angling.grade_step.max(1))*i64::from(content.world_physics.forage_grade_skill_divisor);
         let mut found=0u16;
         for &member in &members {
             if !self.players[member.index()].is_alive() {continue;}
@@ -599,7 +599,7 @@ impl World {
                         let kind=grows[rng.range(self,DrawKind::ForageKind,member,0,u32::try_from(grows.len()).expect("kinds fit")) as usize];
                         let kind=self.identify_find(member,kind,u16::try_from(reach).expect("foraging reach fits"),&mut rng);
                         // As good as the eye that picked it: plain from anyone, better with practice.
-                        let grade=u8::try_from((i64::from(a2_content::making::PLAIN)+mul_div(reach,1,step*2)-i64::from(rng.range(self,DrawKind::ForageGrade,member,0,2))).clamp(1,5)).expect("a grade fits");
+                        let grade=u8::try_from((i64::from(a2_content::making::PLAIN)+mul_div(reach,1,step)-i64::from(rng.range(self,DrawKind::ForageGrade,member,0,u32::from(content.world_physics.forage_grade_jitter_span)))).clamp(1,5)).expect("a grade fits");
                         match self.gain_graded(member,kind,grade,1, Some(crate::ledger::Source::Found)) {
                             Ok(())=>{self.gathered_named_find(member,kind);self.note_first(member,a2_model::whimsy::First::Plant(kind));found+=1;let tally=&mut self.players[member.index()].medicine.tally;tally.foraged=tally.foraged.saturating_add(1);}
                             Err(_)=>{self.ledger.item_source(kind,crate::ledger::Source::Found,1);self.ledger.item_loss(kind,crate::ledger::Loss::Discarded,1);self.left_behind(member,location,kind);break;}
@@ -802,6 +802,17 @@ pub(crate) mod tests {
     fn treat(world:&mut World,by:PlayerId,patient:PlayerId,care:Care)->Result<(),Failure> {act(world,by,Action::Treat {patient,care})}
     fn told(world:&World,name:&str)->Vec<(Vec<PlayerId>,i32)> {world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name==name).map(|event|(event.actors.clone(),event.value)).collect()}
     fn train(world:&mut World,id:PlayerId,proficiency:i32) {world.players[id.index()].slots[2]=Some(FIRST_AID);world.players[id.index()].proficiency.insert(FIRST_AID,Permille::new(proficiency));}
+    #[test]
+    fn packed_treatment_minimum_sets_the_fastest_practised_care() {
+        let mut world=clinic(1);let patient=PlayerId(0);train(&mut world,patient,500);
+        hurt(&mut world,patient,"left-arm",Some("gash"),0);
+        std::sync::Arc::make_mut(&mut world.content).apothecary.aid_speed=500;
+        let verb=world.content.runtime.verb(VerbName::Treat).unwrap();let minutes=world.content.verbs[verb.index()].min_minutes;
+        assert_eq!(world.start_treat(patient,patient,Care::Own).unwrap(),u32::try_from(mul_div(i64::from(minutes),100,1000)).unwrap().max(1));
+        std::sync::Arc::make_mut(&mut world.content).world_physics.treatment_min_time_share=500;
+        assert_eq!(world.start_treat(patient,patient,Care::Own).unwrap(),u32::try_from(mul_div(i64::from(minutes),500,1000)).unwrap().max(1));
+    }
+
     #[test]
     fn tuning_trace_records_actual_treatment_time_and_instant_medic_practice_separately() {
         let mut world=clinic(2);world.players[ME.index()].body.location=TOWN;world.players[FRIEND.index()].body.location=TOWN;
@@ -1396,6 +1407,33 @@ pub(crate) mod tests {
         act(&mut world,ME,Action::Forage {hours:6}).unwrap();
         assert!((11..=12).contains(&held(&world,ME)),"{}",held(&world,ME));
         world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn packed_forage_grade_controls_change_quality_without_changing_the_gathering_work() {
+        let mut base=clinic(1);
+        base.players[ME.index()].slots[2]=Some(FORAGING);
+        base.players[ME.index()].proficiency.insert(FORAGING,Permille::new(450));
+        let mut ordinary=base.clone();
+        act(&mut ordinary,ME,Action::Forage {hours:6}).unwrap();
+        let quantity=|world:&World|world.players[ME.index()].larder.pantry.iter().filter(|held|held.kind==THYME).map(|held|u32::from(held.qty)).sum::<u32>();
+        let expected=quantity(&ordinary);
+        assert!(expected>0);
+        assert!(ordinary.players[ME.index()].larder.pantry.iter().filter(|held|held.kind==THYME).all(|held|(2..=3).contains(&held.grade)));
+        for (divisor,jitter,grade) in [(1,1,5),(2,1,3),(4,1,2)] {
+            let mut world=base.clone();
+            let physics=&mut std::sync::Arc::make_mut(&mut world.content).world_physics;
+            physics.forage_grade_skill_divisor=divisor;physics.forage_grade_jitter_span=jitter;
+            act(&mut world,ME,Action::Forage {hours:6}).unwrap();
+            assert_eq!(quantity(&world),expected,"grading does not change gathered quantity");
+            assert!(world.players[ME.index()].larder.pantry.iter().filter(|held|held.kind==THYME).all(|held|held.grade==grade),"divisor {divisor}, jitter {jitter}");
+            assert_eq!((world.players[ME.index()].medicine.tally.forage_minutes,world.skill(ME,SkillName::Foraging)),(ordinary.players[ME.index()].medicine.tally.forage_minutes,ordinary.skill(ME,SkillName::Foraging)));
+        }
+        let mut varied=base;
+        std::sync::Arc::make_mut(&mut varied.content).world_physics.forage_grade_jitter_span=4;
+        act(&mut varied,ME,Action::Forage {hours:6}).unwrap();
+        assert_eq!(quantity(&varied),expected);
+        assert!(varied.players[ME.index()].larder.pantry.iter().any(|held|held.kind==THYME&&held.grade==1),"a wider grade draw can produce crude finds");
     }
 
     #[test]

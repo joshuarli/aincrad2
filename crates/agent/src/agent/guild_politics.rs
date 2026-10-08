@@ -52,6 +52,9 @@ mod tests {
         actor.beliefs.push(BeliefStatus {fact:FactRef {kind,a:0,b:1},value:1,confidence:Permille::ONE,source:BeliefSource::Told {source:PlayerId(2)},learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:1});actor.beliefs.sort_by_key(|belief|(belief.fact.kind,belief.fact.a,belief.fact.b));
         let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
         assert_eq!(chosen,vec![Act::SetStance {group:GroupId(1),stance:GuildStance::Feud,until:SimTime(7*a2_base::time::MINUTES_PER_DAY)}]);
+        content.agent_scoring.guild_offer_days=3;
+        let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
+        assert_eq!(chosen,vec![Act::SetStance {group:GroupId(1),stance:GuildStance::Feud,until:SimTime(3*a2_base::time::MINUTES_PER_DAY)}]);
     }
 
     #[test]
@@ -61,6 +64,9 @@ mod tests {
         actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,player:PlayerId(3),level:3,weapon:None,party:None,raid:None,group:Some(GroupId(1)),missing_parts:Vec::new(),hurt:Default::default(),nerve_band:0,asked_turnback:false});
         let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
         assert_eq!(chosen,vec![Act::Propose {to:PlayerId(3),proposal:Proposal::GuildPact {group:GroupId(1),until:SimTime(7*a2_base::time::MINUTES_PER_DAY)},via:None}]);
+        content.agent_scoring.guild_offer_days=3;
+        let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
+        assert_eq!(chosen,vec![Act::Propose {to:PlayerId(3),proposal:Proposal::GuildPact {group:GroupId(1),until:SimTime(3*a2_base::time::MINUTES_PER_DAY)},via:None}]);
     }
 
     #[test]
@@ -126,7 +132,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         if guild.level>=4&&let Some(kind)=content.runtime.fact(FactName::GuildAttacked) {
             let aggressor=view.beliefs.iter().filter(|belief|belief.fact.kind==kind&&belief.fact.a==group.group.0&&belief.value>0&&belief.confidence.get()>=content.tuning.assumption_confidence)
                 .map(|belief|a2_base::ids::GroupId(belief.fact.b)).filter(|other|*other!=group.group&&!guild.stances.iter().any(|relation|relation.group==*other&&relation.until>now(view))).min();
-            if let Some(group)=aggressor {acts.push(Act::SetStance {group,stance:GuildStance::Feud,until:now(view).plus_minutes(7*a2_base::time::MINUTES_PER_DAY)});return;}
+            if let Some(group)=aggressor {acts.push(Act::SetStance {group,stance:GuildStance::Feud,until:now(view).plus_minutes(u32::from(content.agent_scoring.guild_offer_days)*a2_base::time::MINUTES_PER_DAY)});return;}
         }
         if let Some(kind)=content.runtime.fact(FactName::Plot) {
             let plotter=view.beliefs.iter().filter(|belief|belief.fact.kind==kind&&belief.fact.a==group.group.0&&belief.value>0)
@@ -140,7 +146,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         if let Some(registry)=&view.me.registry {
             let candidates:Vec<_>=registry.guilds.iter().filter(|entry|entry.group!=group.group&&entry.leader.is_some_and(|leader|view.here.players.iter().any(|seen|seen.player==leader)))
                 .filter(|entry|!guild.stances.iter().any(|relation|relation.group==entry.group&&relation.until>now(view))).collect();
-            let until=now(view).plus_minutes(7*a2_base::time::MINUTES_PER_DAY);
+            let until=now(view).plus_minutes(u32::from(content.agent_scoring.guild_offer_days)*a2_base::time::MINUTES_PER_DAY);
             if guild.level>=4 {
                 if let Some(entry)=candidates.iter().filter(|entry|entry.leader.is_some_and(|leader|regard(view,leader)<i32::from(content.bands.leave_affinity))).min_by_key(|entry|entry.group) {
                     acts.push(Act::SetStance {group:entry.group,stance:GuildStance::Feud,until});return;

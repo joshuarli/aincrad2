@@ -78,7 +78,7 @@ impl Battle<'_> {
                 if (other.side == me.side && !confused) || target == actor { return false; }
                 // A body can only be pressed by so many at once: latecomers must wait for room.
                 let melee = reach == 0;
-                let capacity=if self.on_ground(target,crate::tempo::Ground::Narrow) {pack.bodies[other.body.index()].engage.max(1).min(2)} else {pack.bodies[other.body.index()].engage.max(1)};
+                let capacity=if self.on_ground(target,crate::tempo::Ground::Narrow) {pack.bodies[other.body.index()].engage.max(1).min(pack.battle_physics.narrow_melee_capacity)} else {pack.bodies[other.body.index()].engage.max(1)};
                 let room = other.engaged.len() < usize::from(capacity);
                 !melee || room || me.engaged.binary_search(&(target as u16)).is_ok()
             }

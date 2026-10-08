@@ -300,8 +300,8 @@ fn reviewed_goals(view: &Deliberation<'_, '_>, content: &Content) -> Goals {
         let best = candidates.iter().find(|c| c.allowed).expect("no feasible career in playable pack");
         let current = mind.career.as_ref().and_then(|career| candidates.iter().find(|c| c.id == career.0));
         let shock = recent_career_shock(view).is_some();
-        let margin = if shock { i32::try_from(mul_div(i64::from(content.tuning.career_margin), 1, 2)).expect("margin fits") } else { i32::from(content.tuning.career_margin) };
-        let required = if shock { u8::try_from(mul_div(i64::from(content.tuning.career_reviews), 1, 2)).expect("review count fits").max(1) } else { content.tuning.career_reviews };
+        let margin = if shock { i32::try_from(mul_div(i64::from(content.tuning.career_margin), i64::from(content.agent_scoring.career_shock_margin_share), 1000)).expect("margin fits") } else { i32::from(content.tuning.career_margin) };
+        let required = if shock { u8::try_from(mul_div(i64::from(content.tuning.career_reviews), i64::from(content.agent_scoring.career_shock_reviews_share), 1000)).expect("review count fits").max(1) } else { content.tuning.career_reviews };
         let should_switch = match current {
             None => true,
             Some(current) if current.id == best.id => { mind.candidate_career = None; mind.candidate_reviews = 0; false }
@@ -502,6 +502,26 @@ mod tests {
         actor.mind = review(&actor, &content);
         assert_eq!(actor.mind.career.unwrap(), CareerId(1));
         assert!(decide(&actor, &content).acts.contains(&Act::SetSkillSlot { slot: 1, skill: SkillId(1) }));
+    }
+
+    #[test]
+    fn packed_career_shock_shares_change_the_reviewed_career() {
+        let mut content = pack();
+        let curve = CurveId(u16::try_from(content.curves.len()).unwrap());
+        content.curves.push(CurveDef {id:curve,name:"constant-motive".into(),curve:Curve::new(&[(0,100),(1000,100)]).unwrap()});
+        for id in 2..4 {
+            content.considerations.push(ConsiderationDef {says:String::new(),id:ConsiderationId(id),name:format!("motive-{id}"),input:"trait".into(),argument:Some(ConsiderationArgument::Trait(TraitId(0))),curve,weight:1000});
+            for career in &mut content.careers {career.considerations.push(WeightedConsideration {consideration:ConsiderationId(id),gate:false});}
+        }
+        let mut actor = view();actor.mind = review(&actor, &content);
+        actor.time.day = 1;actor.mind.traits[0].value = Permille::new(450);
+        actor.mind.recent_shock = Some(ShockStatus {event:EventId(7),time:SimTime(1440)});
+        assert_eq!(review(&actor, &content).career, Some(CareerId(1)));
+        content.agent_scoring.career_shock_margin_share = 1000;
+        assert_eq!(review(&actor, &content).career, Some(CareerId(0)));
+        content.agent_scoring.career_shock_margin_share = 500;
+        content.agent_scoring.career_shock_reviews_share = 1000;
+        assert_eq!(review(&actor, &content).career, Some(CareerId(0)));
     }
 
     #[test]

@@ -3,6 +3,7 @@
 //! content: ordered gambit rules, then a utility score over the legal choices.
 
 use serde::{Deserialize, Serialize};
+use a2_base::fixed::mul_div;
 
 use crate::expr::{FAR, Selector, holds, quantity};
 use crate::ids::*;
@@ -122,6 +123,7 @@ impl<'p> Doctrine<'p> {
     /// How much one legal choice is worth to this doctrine right now.
     fn utility(&self, view: &CombatView, doctrine: &DoctrineDef, legal: LegalIntent) -> i32 {
         let pack = self.pack;
+        let scoring = &pack.doctrine_scoring;
         let def = &pack.abilities[legal.ability.index()];
         let weight = |kind: IntentKind| doctrine.utility.iter().find(|(intent, _)| *intent == kind).map_or(0, |(_, weight)| *weight);
         let vitality = view.gauge_share(pack.core.vitality);
@@ -129,60 +131,60 @@ impl<'p> Doctrine<'p> {
         let threat = crate::expr::Lens::threat_eta(&lens);
         let target = legal.target.and_then(|id| view.other(id));
         let mut score = 0i64;
-        if def.intents.contains(&IntentKind::Damage) && matches!(view.me.morale,MoraleState::Heartened|MoraleState::Exultant) {score += i64::from(def.startup);}
-        if view.tide>0 && def.intents.contains(&IntentKind::Damage) {score+=i64::from(def.startup)*i64::from(view.tide);}
-        if view.tide<0 && def.intents.contains(&IntentKind::Defense) {score-=i64::from(view.tide);}
+        if def.intents.contains(&IntentKind::Damage) && matches!(view.me.morale,MoraleState::Heartened|MoraleState::Exultant) {score += i64::from(def.startup) * i64::from(scoring.heartened_damage_startup_weight);}
+        if view.tide>0 && def.intents.contains(&IntentKind::Damage) {score+=i64::from(def.startup)*i64::from(view.tide)*i64::from(scoring.tide_damage_startup_weight);}
+        if view.tide<0 && def.intents.contains(&IntentKind::Defense) {score-=i64::from(view.tide)*i64::from(scoring.tide_defense_weight);}
         for &kind in &def.intents {
             let situation: i64 = match kind {
                 IntentKind::Damage => {
                     let Some(target) = target else { continue; };
-                    if target.life != Some(LifeState::Active) { 50 } else {
+                    if target.life != Some(LifeState::Active) { i64::from(scoring.fallen_target_damage) } else {
                         let bands = i64::from(pack.rules.health_bands.max(1));
                         // Weakened, open and already-pressed enemies are worth more.
-                        let mut value = 1000 + 300 * (bands - i64::from(target.health)) / bands;
-                        if target.open || target.helpless { value += 400; }
-                        if doctrine.focus { value += 150 * i64::from(target.pressed_by.min(3)); }
-                        if target.engaged_with_me { value += 100; }
-                        value += i64::from(crate::num::pm(500,view.order_authority(|order|*order==Order::FocusTarget(target.id))));
+                        let mut value = i64::from(scoring.active_target_damage) + mul_div(i64::from(scoring.injured_target_damage_bonus), bands - i64::from(target.health), bands);
+                        if target.open || target.helpless { value += i64::from(scoring.exposed_target_damage_bonus); }
+                        if doctrine.focus { value += i64::from(scoring.focused_companion_damage_bonus) * i64::from(target.pressed_by.min(scoring.focused_companion_cap)); }
+                        if target.engaged_with_me { value += i64::from(scoring.engaged_target_damage_bonus); }
+                        value += i64::from(crate::num::pm(scoring.ordered_focus_damage_bonus,view.order_authority(|order|*order==Order::FocusTarget(target.id))));
                         // Whoever has hurt this fighter most is who it has most reason to stop.
-                        value += 100 * i64::from(target.threat.min(5));
-                        if target.guarding { value -= 200; }
+                        value += i64::from(scoring.threat_damage_bonus) * i64::from(target.threat.min(scoring.threat_damage_cap));
+                        if target.guarding { value -= i64::from(scoring.guarded_target_damage_penalty); }
                         value
                     }
                 }
-                IntentKind::Control => if target.is_some_and(|target| target.life == Some(LifeState::Active) && !target.helpless) { 900 } else { 0 },
+                IntentKind::Control => if target.is_some_and(|target| target.life == Some(LifeState::Active) && !target.helpless) { i64::from(scoring.active_target_control) } else { 0 },
                 IntentKind::Defense => {
                     // Guarding is worth it when something is seen coming, more so when hurt.
-                    let coming = if threat < FAR { 1400 } else { 250 };
-                    coming + i64::from(1000 - vitality) / 2
+                    let coming = if threat < FAR { i64::from(scoring.incoming_threat_defense) } else { i64::from(scoring.unthreatened_defense) };
+                    coming + mul_div(i64::from(1000 - vitality), i64::from(scoring.defense_injury_share), 1000)
                 }
-                IntentKind::Heal => { let who = target.map_or(vitality, |ally| 1000 * i32::from(ally.health) / i32::from(pack.rules.health_bands.max(1))); i64::from((1000 - who) * 2) }
+                IntentKind::Heal => { let who = target.map_or(vitality, |ally| i32::try_from(mul_div(1000, i64::from(ally.health), i64::from(pack.rules.health_bands.max(1)))).expect("health share fits")); i64::from(1000 - who) * i64::from(scoring.healing_injury_weight) }
                 // Whether treatment fits the patient is the ability's own target requirement; here it is only urgency.
-                IntentKind::Treat => if target.is_some_and(|ally| ally.life == Some(LifeState::Downed)) { 2500 } else { 600 },
+                IntentKind::Treat => if target.is_some_and(|ally| ally.life == Some(LifeState::Downed)) { i64::from(scoring.downed_ally_treatment) } else { i64::from(scoring.standing_ally_treatment) },
                 // Ordered to hold the rear, a rear-rank fighter does not go looking for the fight.
                 IntentKind::Mobility => {
-                    let value=if view.legal.iter().any(|other| pack.abilities[other.ability.index()].intents.contains(&IntentKind::Damage)) {100}else{1200};
+                    let value=if view.legal.iter().any(|other| pack.abilities[other.ability.index()].intents.contains(&IntentKind::Damage)) {scoring.engaged_mobility}else{scoring.unengaged_mobility};
                     let held=if view.me.slot==2 {view.order_authority(|order|*order==Order::HoldRear)}else{0};
                     i64::from(crate::num::pm(value,1000-held))
                 },
                 IntentKind::Escape => {
                     // An order to fall back once the side has lost enough weighs in; it does not decide.
-                    let out = view.allies.iter().filter(|ally| ally.life != Some(LifeState::Active)).count() as i64 * 1000 / (view.allies.len() as i64 + 1);
+                    let out = mul_div(i64::try_from(view.allies.iter().filter(|ally| ally.life != Some(LifeState::Active)).count()).expect("ally count fits"), 1000, i64::try_from(view.allies.len()).expect("ally count fits") + 1);
                     let authority=view.order_authority(|order|matches!(order,Order::RetreatAt(share) if out>=i64::from(*share)));
-                    (if view.me.morale == MoraleState::Broken { 4000 } else { i64::from(1000 - vitality) / 4 }) + i64::from(crate::num::pm(2500,authority))
+                    (if view.me.morale == MoraleState::Broken { i64::from(scoring.broken_morale_escape) } else { mul_div(i64::from(1000 - vitality), i64::from(scoring.escape_injury_share), 1000) }) + i64::from(crate::num::pm(scoring.ordered_retreat_escape_bonus,authority))
                 }
-                IntentKind::Support => if view.allies.iter().any(|ally| ally.life == Some(LifeState::Active)) { 700 } else { 0 },
-                IntentKind::Speech => if view.allies.iter().any(|ally| ally.morale != MoraleState::Steady) { 1100 } else { 200 },
-                IntentKind::Idle | IntentKind::Work => 100,
+                IntentKind::Support => if view.allies.iter().any(|ally| ally.life == Some(LifeState::Active)) { i64::from(scoring.active_ally_support) } else { 0 },
+                IntentKind::Speech => if view.allies.iter().any(|ally| ally.morale != MoraleState::Steady) { i64::from(scoring.unsteady_ally_speech) } else { i64::from(scoring.steady_ally_speech) },
+                IntentKind::Idle | IntentKind::Work => i64::from(scoring.idle_work),
             };
-            score += situation * i64::from(weight(kind)) / 1000;
+            score += mul_div(situation, i64::from(weight(kind)), 1000);
         }
         // Bold fighters discount what protects them; cautious ones what exposes them.
-        if def.intents.contains(&IntentKind::Defense) || def.intents.contains(&IntentKind::Escape) { score = score * i64::from(1500 - doctrine.boldness.clamp(0, 1000)) / 1000; }
+        if def.intents.contains(&IntentKind::Defense) || def.intents.contains(&IntentKind::Escape) { score = mul_div(score, i64::from(scoring.cautious_defense_baseline) - i64::from(doctrine.boldness.clamp(0, 1000)), 1000); }
         // An action that would empty the tank is worth less than one that would not.
         for &(gauge, amount) in &def.costs {
             let (current, _) = view.me.gauges.get(gauge.index()).copied().unwrap_or((0, 0));
-            if amount > 0 && current < amount * 2 { score = score * 3 / 4; }
+            if amount > 0 && i64::from(current) < i64::from(amount) * i64::from(scoring.low_resource_cost_multiple) { score = mul_div(score, i64::from(scoring.low_resource_utility_share), 1000); }
         }
         i32::try_from(score.clamp(i64::from(i32::MIN), i64::from(i32::MAX))).expect("clamped")
     }
@@ -247,4 +249,36 @@ impl Decider for Doctrine<'_> {
 
 impl Deciders for Doctrine<'_> {
     fn decider(&mut self, _actor: ActorId) -> &mut dyn Decider { self }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn utility_choices() -> (BattlePack, CombatView) {
+        let pack=BattlePack {
+            abilities:vec![AbilityDef {intents:vec![IntentKind::Idle],..Default::default()},AbilityDef {intents:vec![IntentKind::Defense],..Default::default()}],
+            doctrines:vec![DoctrineDef {utility:vec![(IntentKind::Idle,1000),(IntentKind::Defense,1000)],boldness:500,..Default::default()}],
+            ..Default::default()
+        };
+        let view=CombatView {legal:vec![LegalIntent {ability:AbilityId(0),target:None},LegalIntent {ability:AbilityId(1),target:None}],..Default::default()};
+        (pack,view)
+    }
+
+    #[test]
+    fn packed_doctrine_coefficients_change_the_selected_ability() {
+        let (mut pack,view)=utility_choices();
+        assert_eq!(Doctrine::new(&pack).choose(&view).ability,AbilityId(1));
+        pack.doctrine_scoring.unthreatened_defense=0;
+        pack.doctrine_scoring.defense_injury_share=0;
+        assert_eq!(Doctrine::new(&pack).choose(&view).ability,AbilityId(0));
+    }
+
+    #[test]
+    fn negative_utility_weights_floor_fractional_contributions() {
+        let (mut pack,view)=utility_choices();
+        pack.doctrines[0].utility=vec![(IntentKind::Idle,-333)];
+        let doctrine=Doctrine::new(&pack);
+        assert_eq!(doctrine.utility(&view,&pack.doctrines[0],view.legal[0]),-34);
+    }
 }

@@ -13,24 +13,6 @@ use crate::agent::life::Candidate;
 use crate::agent::{belief, bill_short, bulk_price, can_propose, deals_in_bulk, fact_kind, now, occupation_of, risk, route, stock_to_part_with, trait_value, uncommitted_col, Deliberation};
 use crate::view::AgentView;
 
-/// How much each thing matters beside the rest of daily life. They are ranks, not
-/// measures: what is done in passing with a thing in hand comes first, a promise before
-/// a wish, and what is merely tidy last.
-const READ:i32=900;
-const THIRD_SLOT:i32=850;
-const WITHDRAW:i32=800;
-const TAKE_ERRAND:i32=700;
-const BUY_BOOK:i32=600;
-const BUY_STOCK:i32=550;
-const ASK_DEALER:i32=560;
-const SELL_BULK:i32=380;
-const FILL_ORDER:i32=500;
-const OPEN_CHEST:i32=450;
-const SEEK_KEY:i32=420;
-const PLACE_ORDER:i32=400;
-const TEACH:i32=350;
-const PASS_ON_BOOK:i32=250;
-
 fn proficiency(view:&AgentView<'_>,skill:SkillId)->Option<u16> {view.me.skills.iter().find(|held|held.skill==skill).map(|held|held.proficiency.get())}
 fn follows(view:&AgentView<'_>,book:&BookDef)->bool {book.craft.is_none_or(|craft|proficiency(view,craft).is_some_and(|held|held>=book.min_proficiency))}
 fn knows(view:&AgentView<'_>,recipe:RecipeId)->bool {view.me.making.recipes.binary_search(&recipe).is_ok()}
@@ -71,17 +53,17 @@ fn means_to_temper(view:&AgentView<'_>,content:&Content)->bool {
 /// What a lesson is worth to whoever is offered it: something for a recipe they could
 /// follow and do not know, by what its book would cost them, less the fee.
 pub(in crate::agent) fn lesson_value(view:&AgentView<'_>,content:&Content,recipe:RecipeId,fee:u32)->i32 {
-    let Some(def)=content.recipes.get(recipe.index()) else {return -1000;};
+    let Some(def)=content.recipes.get(recipe.index()) else {return content.agent_scoring.lesson_refused_value;};
     let able=match content.book_of(recipe) {Some(book)=>follows(view,book),None=>proficiency(view,def.craft).is_some()};
-    if knows(view,recipe)||!able||fee>uncommitted_col(view) {return -1000;}
+    if knows(view,recipe)||!able||fee>uncommitted_col(view) {return content.agent_scoring.lesson_refused_value;}
     let worth=content.book_of(recipe).map_or(u32::from(content.materials_rules.lesson_fee),|book|book_worth(content,book));
-    i32::try_from((i64::from(worth)-i64::from(fee)).clamp(-1000,1000)).expect("clamped")+500
+    i32::try_from((i64::from(worth)-i64::from(fee)).clamp(-i64::from(content.agent_scoring.lesson_surplus_limit),i64::from(content.agent_scoring.lesson_surplus_limit))).expect("clamped")+content.agent_scoring.lesson_surplus_bonus
 }
 /// What the loan of a book is worth to whoever is offered it: a good deal if they
 /// could read it and learn from it, and nothing they want otherwise.
 pub(in crate::agent) fn loan_value(view:&AgentView<'_>,content:&Content,item:ItemId)->i32 {
     let offered=view.commitments.iter().flat_map(|commitment|&commitment.offered_items).find(|offered|offered.item==item).map(|offered|offered.kind);
-    match offered.and_then(|kind|content.book(kind)) {Some(book) if follows(view,book)&&teaches_new(view,book)=>1000,_=>-1000}
+    match offered.and_then(|kind|content.book(kind)) {Some(book) if follows(view,book)&&teaches_new(view,book)=>content.agent_scoring.useful_book_loan_value,_=>content.agent_scoring.unwanted_book_loan_value}
 }
 
 pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
@@ -110,7 +92,7 @@ fn books(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     let mut last=None;
     for entry in view.me.inventory.iter() {
         let (Some(item),Some(book))=(entry.item,content.book(entry.kind)) else {continue;};
-        if follows(view,book)&&teaches_new(view,book) {offered.push(Candidate {score:READ,acts:vec![Act::Read {item}],action:None});return;}
+        if follows(view,book)&&teaches_new(view,book) {offered.push(Candidate {score:content.agent_scoring.read_book_priority,acts:vec![Act::Read {item}],action:None});return;}
         // One copy of a kind is enough to decide about at a time.
         if last.replace(entry.kind)==Some(entry.kind) {continue;}
         // Lent to them: it goes back when the loan settles, and is not theirs to pass on.
@@ -127,14 +109,14 @@ fn books(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
         if (spare||leans(view,content,TraitName::Greed)||done&&!lends)&&let Some(buyer)=reader {
             let price=u32::try_from(a2_base::fixed::mul_div(i64::from(book_worth(content,book)),i64::from(content.materials_rules.book_resale),1000).max(1)).expect("a price fits");
             let proposal=Proposal::Exchange {give:Bundle {goods:vec![Good::Item {item}]},want:Bundle {goods:vec![Good::Col {amount:price}]},at:view.me.location,window:crate::agent::window(view,content)};
-            if can_propose(view,content,buyer,&proposal) {offered.push(Candidate {score:PASS_ON_BOOK,acts:vec![Act::Propose {to:buyer,proposal,via:None}],action:None});return;}
+            if can_propose(view,content,buyer,&proposal) {offered.push(Candidate {score:content.agent_scoring.pass_on_book_priority,acts:vec![Act::Propose {to:buyer,proposal,via:None}],action:None});return;}
         } else if lends&&let Some(borrower)=reader {
             let proposal=Proposal::Loan {item,at:view.me.location,window:Window {start:now(view),end:now(view).plus_minutes(u32::from(content.materials_rules.loan_minutes))}};
-            if can_propose(view,content,borrower,&proposal) {offered.push(Candidate {score:PASS_ON_BOOK,acts:vec![Act::Propose {to:borrower,proposal,via:None}],action:None});return;}
+            if can_propose(view,content,borrower,&proposal) {offered.push(Candidate {score:content.agent_scoring.pass_on_book_priority,acts:vec![Act::Propose {to:borrower,proposal,via:None}],action:None});return;}
         } else if leans(view,content,TraitName::Curiosity)&&safe&&!spare&&book.copies.is_none()&&!teaches_new(view,book)
             &&let Some(page)=content.items.iter().find(|kind|kind.kind==ItemKind::Page)&&holds(view,page.id)>0 {
             // Someone who has read a book and has the patience makes a second copy of it.
-            offered.push(Candidate {score:PASS_ON_BOOK,acts:Vec::new(),action:Some(Action::CopyGuide {item})});return;
+            offered.push(Candidate {score:content.agent_scoring.pass_on_book_priority,acts:Vec::new(),action:Some(Action::CopyGuide {item})});return;
         }
     }
     // A shop's book for a craft they practise, which would teach them something, is worth a share of what they have to spare.
@@ -146,7 +128,7 @@ fn books(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
         for quote in &vendor.stock {
             let Some(book)=content.book(quote.kind) else {continue;};
             if book.craft.is_none()||!follows(view,book)||!teaches_new(view,book)||quote.buy_price>(if book.craft==trade {spare} else {budget})||holds(view,quote.kind)>0 {continue;}
-            offered.push(Candidate {score:BUY_BOOK,acts:vec![Act::Buy {vendor:vendor.vendor,item:quote.kind,qty:1}],action:None});return;
+            offered.push(Candidate {score:content.agent_scoring.buy_book_priority,acts:vec![Act::Buy {vendor:vendor.vendor,item:quote.kind,qty:1}],action:None});return;
         }
     }
 }
@@ -159,7 +141,7 @@ fn third_slot(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     let free=|skill:SkillId|proficiency(view,skill).is_none();
     let craft=view.me.inventory.iter().filter(|entry|entry.item.is_some()).filter_map(|entry|content.book(entry.kind)).filter_map(|book|book.craft).find(|craft|free(*craft));
     let searching=content.runtime.skill(SkillName::Searching).filter(|skill|free(*skill)).filter(|_|known_chests(view,content).next().is_some()||leans(view,content,TraitName::Curiosity));
-    if let Some(skill)=craft.or(searching) {offered.push(Candidate {score:THIRD_SLOT,acts:vec![Act::SetSkillSlot {slot:2,skill}],action:None});}
+    if let Some(skill)=craft.or(searching) {offered.push(Candidate {score:content.agent_scoring.third_skill_slot_priority,acts:vec![Act::SetSkillSlot {slot:2,skill}],action:None});}
 }
 
 /// The keys the person is after for themself and does not hold: for the next tempering
@@ -182,7 +164,7 @@ fn errands(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
         // Anyone else does it for what it pays, if they hold what it asks and a shop would give less for that.
         let asked:u64=errand.needs.iter().map(|&(kind,qty)|match crate::agent::good_for(content,kind,qty) {Good::Stock {stock,amount}=>u64::from(crate::agent::stock_worth(view,content,stock).1)*u64::from(amount),_=>u64::from(content.items[kind.index()].sell_price)*u64::from(qty)}).sum();
         let pays=u64::from(errand.reward_col)+[errand.reward_book,errand.reward_key,errand.reward_ingredient].into_iter().flatten().map(|kind|u64::from(content.items[kind.index()].sell_price)).sum::<u64>();
-        if learns||sought||pays>asked&&bill_short(view,content,&errand.needs).is_empty() {offered.push(Candidate {score:TAKE_ERRAND,acts:vec![Act::TakeQuest {quest:quest.quest}],action:None});return;}
+        if learns||sought||pays>asked&&bill_short(view,content,&errand.needs).is_empty() {offered.push(Candidate {score:content.agent_scoring.take_errand_priority,acts:vec![Act::TakeQuest {quest:quest.quest}],action:None});return;}
     }
 }
 
@@ -212,7 +194,7 @@ fn buy_stock(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
         let amount=i64::from(missing).min(budget/each).min(i64::from(bulk_room(view,content,stock)));
         if let Ok(amount)=u16::try_from(amount)&&amount>0 {
             let proposal=Proposal::Exchange {give:Bundle {goods:vec![Good::Col {amount:u32::try_from(each*i64::from(amount)).expect("a price fits")}]},want:Bundle {goods:vec![Good::Stock {stock,amount}]},at:view.me.location,window:crate::agent::window(view,content)};
-            if can_propose(view,content,dealer,&proposal) {offered.push(Candidate {score:ASK_DEALER,acts:vec![Act::Propose {to:dealer,proposal,via:None}],action:None});return;}
+            if can_propose(view,content,dealer,&proposal) {offered.push(Candidate {score:content.agent_scoring.ask_stock_dealer_priority,acts:vec![Act::Propose {to:dealer,proposal,via:None}],action:None});return;}
         }
     }
     if let Some(short)=tempering {
@@ -222,7 +204,7 @@ fn buy_stock(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
             cost+=u64::from(market.buy[stock.index()])*u64::from(amount);
             acts.push(Act::BuyStock {vendor:vendor.vendor,stock,amount});
         }
-        if i64::try_from(cost).is_ok_and(|cost|cost<=budget) {offered.push(Candidate {score:BUY_STOCK,acts,action:None});}
+        if i64::try_from(cost).is_ok_and(|cost|cost<=budget) {offered.push(Candidate {score:content.agent_scoring.buy_stock_priority,acts,action:None});}
         return;
     }
     // A maker lays in what the next piece worth making is short of, a stock at a time and
@@ -232,7 +214,7 @@ fn buy_stock(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     let price=i64::from(market.buy[stock.index()]);
     if price<=0 {return;}
     let amount=i64::from(missing).min(budget/price).min(i64::from(bulk_room(view,content,stock)));
-    if let Ok(amount)=u16::try_from(amount)&&amount>0 {offered.push(Candidate {score:BUY_STOCK,acts:vec![Act::BuyStock {vendor:vendor.vendor,stock,amount}],action:None});}
+    if let Ok(amount)=u16::try_from(amount)&&amount>0 {offered.push(Candidate {score:content.agent_scoring.buy_stock_priority,acts:vec![Act::BuyStock {vendor:vendor.vendor,stock,amount}],action:None});}
 }
 
 /// Someone here who is believed to deal in bulk for a living and has not turned the person down.
@@ -263,7 +245,7 @@ fn sell_bulk(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
         let Some((to,each))=maker.map(|maker|(maker,bulk_price(content,buy,sell,false))).or_else(||dealer.map(|dealer|(dealer,bulk_price(content,buy,sell,true)))) else {continue;};
         let amount=u16::try_from(spare.min(load)).expect("a small load");
         let proposal=Proposal::Exchange {give:Bundle {goods:vec![Good::Stock {stock,amount}]},want:Bundle {goods:vec![Good::Col {amount:each*u32::from(amount)}]},at:view.me.location,window:crate::agent::window(view,content)};
-        if can_propose(view,content,to,&proposal) {offered.push(Candidate {score:SELL_BULK,acts:vec![Act::Propose {to,proposal,via:None}],action:None});return;}
+        if can_propose(view,content,to,&proposal) {offered.push(Candidate {score:content.agent_scoring.sell_bulk_stock_priority,acts:vec![Act::Propose {to,proposal,via:None}],action:None});return;}
     }
 }
 
@@ -300,17 +282,17 @@ fn keys(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
         let there=route(view,content,from);
         let late=now(view).plus_minutes(back.saturating_add(u32::from(content.materials_rules.hunt_hours)*60))>=window.start;
         if late||there.is_none() {
-            if now(view)<window.start {offered.push(Candidate {score:WITHDRAW,acts:vec![Act::Withdraw {commitment:commitment.id}],action:None});}
+            if now(view)<window.start {offered.push(Candidate {score:content.agent_scoring.withdraw_materials_priority,acts:vec![Act::Withdraw {commitment:commitment.id}],action:None});}
             continue;
         }
         let action=if from!=view.me.location {Action::Travel {to:there.expect("checked").0}} else {seek(content,key)};
-        offered.push(Candidate {score:FILL_ORDER,acts:Vec::new(),action:Some(action)});
+        offered.push(Candidate {score:content.agent_scoring.fill_key_order_priority,acts:Vec::new(),action:Some(action)});
         return;
     }
     let Some((key,qty))=wanted_keys(view,content).next() else {return;};
     // A key wanted for themself and lying about the place they stand in is searched for.
     // One that something carries is hunted as anything else is, by the plan that brought them.
-    if source(view,content,key)==Some(view.me.location)&&matches!(seek(content,key),Action::Explore) {offered.push(Candidate {score:SEEK_KEY,acts:Vec::new(),action:Some(Action::Explore)});return;}
+    if source(view,content,key)==Some(view.me.location)&&matches!(seek(content,key),Action::Explore) {offered.push(Candidate {score:content.agent_scoring.seek_key_priority,acts:Vec::new(),action:Some(Action::Explore)});return;}
     // One they would go for themself is left to the plan that takes them there. Any other
     // is asked of someone who is here, to be brought by a day agreed: a known hunter
     // first, and failing that, if the person can say where it is to be had, whoever
@@ -335,7 +317,7 @@ fn keys(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     let mut acts=Vec::new();
     if let Some(known)=known {acts.push(Act::Tell {to,facts:vec![a2_protocol::Assertion {fact:known.fact.clone(),value:None}],via:None});}
     acts.push(Act::Propose {to,proposal,via:None});
-    offered.push(Candidate {score:PLACE_ORDER,acts,action:None});
+    offered.push(Candidate {score:content.agent_scoring.place_key_order_priority,acts,action:None});
 }
 
 /// The chests this person believes are still to be opened.
@@ -352,7 +334,7 @@ fn chests(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
         .filter_map(|chest|route(view,content,chest.location).map(|(first,minutes)|(minutes,chest.id,chest.location,first))).min();
     if let Some((_,_,location,first))=nearest {
         let action=if location==view.me.location {Action::Explore} else {Action::Travel {to:first}};
-        offered.push(Candidate {score:OPEN_CHEST,acts:Vec::new(),action:Some(action)});
+        offered.push(Candidate {score:content.agent_scoring.open_chest_priority,acts:Vec::new(),action:Some(action)});
     }
 }
 
@@ -370,12 +352,24 @@ fn teach(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
         let Some(&recipe)=view.me.making.recipes.iter().filter(|recipe|rare(recipe)).find(|recipe|{let floor=content.book_of(**recipe).map_or(0,|book|book.min_proficiency);practises(view,content,pupil,content.recipes[recipe.index()].craft,floor)&&!taught(pupil,**recipe)}) else {continue;};
         let fee=if friend(view,pupil) {0} else {u32::from(content.materials_rules.lesson_fee)};
         let proposal=Proposal::Lesson {recipe,fee,at:view.me.location,window:Window {start:now(view),end:now(view).plus_minutes(u32::from(content.materials_rules.lesson_minutes))}};
-        if can_propose(view,content,pupil,&proposal) {offered.push(Candidate {score:TEACH,acts:vec![Act::Propose {to:pupil,proposal,via:None}],action:None});return;}
+        if can_propose(view,content,pupil,&proposal) {offered.push(Candidate {score:content.agent_scoring.teach_recipe_priority,acts:vec![Act::Propose {to:pupil,proposal,via:None}],action:None});return;}
     }
 }
 
 #[cfg(test)]
 mod tests {
+    const READ:i32=a2_base::calibration::CALIBRATION.agent_scoring.read_book_priority;
+    const THIRD_SLOT:i32=a2_base::calibration::CALIBRATION.agent_scoring.third_skill_slot_priority;
+    const WITHDRAW:i32=a2_base::calibration::CALIBRATION.agent_scoring.withdraw_materials_priority;
+    const TAKE_ERRAND:i32=a2_base::calibration::CALIBRATION.agent_scoring.take_errand_priority;
+    const BUY_BOOK:i32=a2_base::calibration::CALIBRATION.agent_scoring.buy_book_priority;
+    const BUY_STOCK:i32=a2_base::calibration::CALIBRATION.agent_scoring.buy_stock_priority;
+    const ASK_DEALER:i32=a2_base::calibration::CALIBRATION.agent_scoring.ask_stock_dealer_priority;
+    const SELL_BULK:i32=a2_base::calibration::CALIBRATION.agent_scoring.sell_bulk_stock_priority;
+    const FILL_ORDER:i32=a2_base::calibration::CALIBRATION.agent_scoring.fill_key_order_priority;
+    const OPEN_CHEST:i32=a2_base::calibration::CALIBRATION.agent_scoring.open_chest_priority;
+    const PLACE_ORDER:i32=a2_base::calibration::CALIBRATION.agent_scoring.place_key_order_priority;
+    const PASS_ON_BOOK:i32=a2_base::calibration::CALIBRATION.agent_scoring.pass_on_book_priority;
     use super::*;
     use a2_base::{Permille, Stock};
     use a2_content::CareerDef;

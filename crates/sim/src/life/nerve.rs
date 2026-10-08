@@ -253,7 +253,7 @@ mod tests {
     use super::*;
     use crate::state::Relationship;
     use a2_base::Signed;
-    use a2_content::runtime::TraitName;
+    use a2_content::runtime::{TraitName,VerbName};
     use a2_protocol::{Action,Act,Turn};
     const P:PlayerId=PlayerId(0);
     const Q:PlayerId=PlayerId(1);
@@ -468,6 +468,19 @@ mod tests {
         assert_eq!(i64::from(world.players[P.index()].relations[0].trust.get()),730+mul_div(30,i64::from(loyalty),1000));
     }
     #[test]
+    fn authored_social_episode_duration_completes_confiding_and_eases_both() {
+        let mut world=world(true);friendly(&mut world);
+        let verb=world.content.runtime.verb(VerbName::Confide).unwrap();
+        std::sync::Arc::make_mut(&mut world.content).verbs[verb.index()].max_minutes=30;
+        for person in [P,Q] {world.players[person.index()].nerve.stress=50;}
+        let report=world.apply(P,Turn {acts:Vec::new(),action:Action::Confide {to:Q}});
+        assert_eq!(report.action_failure,None);
+        assert_eq!(world.players[P.index()].activity.as_ref().unwrap().ends,world.time.plus_minutes(30));
+        world.time=world.time.plus_minutes(30);world.complete_episode(P);
+        assert_eq!((world.players[P.index()].nerve.stress,world.players[Q.index()].nerve.stress),(26,26));
+        assert!(world.can_confide(P,Q).is_err());
+    }
+    #[test]
     fn paid_light_burns_down_and_halves_dungeon_strain() {
         let mut dark=world(true);let place=dark.content.locations.iter().find(|place|place.kind==a2_content::LocationKind::Labyrinth).unwrap().id;
         let mut lit=world(true);for world in [&mut dark,&mut lit] {world.players[P.index()].body.location=place;world.time=SimTime(60);}
@@ -520,6 +533,27 @@ mod tests {
         world.time=world.time.plus_minutes(60);world.complete_episode(P);
         assert_eq!(world.players[P.index()].wallet,before-u32::from(world.content.nerve.wake_cost));
         for id in [P,Q] {assert!(world.players[id.index()].nerve.stress<50);assert_eq!(world.players[id.index()].nerve.leisure.mourning_until,0);}
+        assert!(world.chronicle.iter().any(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::WakeKept)));
+        world.ledger.validate(&world.ledger_holdings()).unwrap();
+    }
+    #[test]
+    fn authored_social_episode_duration_completes_a_paid_wake() {
+        let mut world=world(true);let dead=PlayerId(2);
+        let verb=world.content.runtime.verb(VerbName::KeepWake).unwrap();
+        std::sync::Arc::make_mut(&mut world.content).verbs[verb.index()].max_minutes=30;
+        let death=world.record(Receipt::Death {who:dead,cause:DeathCause::Combatant(Combatant::Monster(MonsterId(0))),danger:None,believed_danger:None},world.players[dead.index()].body.location);
+        world.players[dead.index()].life=crate::state::Life::Dead {at:world.time,event:death};
+        for person in [P,Q] {
+            world.players[person.index()].relations.push(Relationship {fights:0,to:dead,familiarity:Permille::ONE,trust:Signed::new(700),affinity:Signed::new(700),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:true,occupation:None});
+            world.players[person.index()].nerve.stress=50;world.players[person.index()].nerve.leisure.mourning_until=7;
+        }
+        let before=world.players[P.index()].wallet;
+        let report=world.apply(P,Turn {acts:Vec::new(),action:Action::KeepWake {dead}});
+        assert_eq!(report.action_failure,None);
+        assert_eq!(world.players[P.index()].activity.as_ref().unwrap().ends,world.time.plus_minutes(30));
+        world.time=world.time.plus_minutes(30);world.complete_episode(P);
+        assert_eq!(world.players[P.index()].wallet,before-u32::from(world.content.nerve.wake_cost));
+        for person in [P,Q] {assert!(world.players[person.index()].nerve.stress<50);assert_eq!(world.players[person.index()].nerve.leisure.mourning_until,0);}
         assert!(world.chronicle.iter().any(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::WakeKept)));
         world.ledger.validate(&world.ledger_holdings()).unwrap();
     }

@@ -180,7 +180,8 @@ moment to its company and records their warmed relationship in both lives.
 
 The journal records unique moments, tasted dishes, landed fish, gathered plants,
 visited places, heard authored songs and kept keepsakes. Cultured needs six firsts
-across at least three categories; Naturalist three plants or fish; Gourmand three
+across the configured minimum number of categories (three by default); Naturalist
+three plants or fish; Gourmand three
 dishes; Rambler four places or moments; Collector three keepsake origins. Further
 unique firsts raise levels to five; 21 days without a relevant new first fade one
 level. Standing modifiers are authored on their lifestyle traits and native and

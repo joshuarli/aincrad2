@@ -1,6 +1,6 @@
 //! Resident allocation accounting for the simulation's memory gate.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::mem::{align_of, size_of};
 use a2_content::Content;
 use a2_protocol::{Action, ActionOutcome, Act, BoundStep, Bundle, Proposal, Reason, ReasonRef, Turn};
@@ -59,7 +59,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         standing:crate::state::CommitmentHistory {commitments,messages}, marriages, locations, bosses, floors, market, queue, chronicle: _, registries, fame_totals, fame_days, goal_events,
         propagation, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
-        money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, ledger, decision_scratch, tuning_trace, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, links,
+        money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, ledger, decision_scratch, tuning_trace: _, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, links,
         moments, waters, chests, batches, dwellings, weather: _, weather_history: _, weather_day: _, first_made, lots, traps, rooms,
     } = world;
     bytes(1, size_of::<World>())
@@ -90,7 +90,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + tallies.backing()
         + ledger.backing()
         + decision_scratch.backing()
-        + tuning_trace.as_ref().map_or(0,|trace|trace.state_bytes()-bytes(1,size_of::<crate::tuning_trace::TuningTrace>()))
+        + observer_allocation_bound(world)
         + vec_backing(marriages) + vec_backing(messages) + vec_backing(locations) + vec_backing(bosses) + vec_backing(floors)
         + crate::life::larder::waters_backing(waters) + crate::life::making::chests_backing(chests) + crate::life::making::batches_backing(batches) + vec_backing(first_made) + vec_backing(lots) + crate::life::home::dwellings_backing(dwellings)
         + table(market, vec_backing) + tree_backing(queue) + tree_backing(storylet_cooldowns) + vec_backing(goal_events)
@@ -116,6 +116,14 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + vec_backing(&links.monsters) + vec_backing(&links.equipment) + vec_backing(&links.consumables) + table(&links.techniques, vec_backing)
         + vec_backing(&links.conditions) + vec_backing(&links.family_types)
         + vec_backing(&links.knacks) + vec_backing(&links.styles) + table(&links.monster_fears, vec_backing) + table(&links.boss_fears, vec_backing)
+}
+
+/// The live passive tuning observer's allocations beyond its wrapper stored inline
+/// in World. Includes the boxed buffer, tree nodes and every nested Vec capacity.
+/// Saved state omits this observer; attribute a saved run's memory before draining
+/// its events or ending capture rather than measuring only a restored snapshot.
+pub fn observer_allocation_bound(world:&World)->u64 {
+    world.tuning_trace.as_ref().map_or(0,|trace|trace.state_bytes()-bytes(1,size_of::<crate::tuning_trace::TuningTrace>()))
 }
 
 fn fight_backing(fight: &crate::bridge::FightRecord) -> u64 {
@@ -164,11 +172,19 @@ fn table<T>(values: &Vec<T>, child: impl Fn(&T) -> u64) -> u64 {
 // eight maximum alignments cover array, header and trailing padding. This
 // intentionally overcounts empty/unallocated maps and leaf nodes. Revisit
 // these structural constants if the toolchain's B-tree node layout changes.
-fn tree_backing<K, V>(values: &BTreeMap<K, V>) -> u64 {
+pub(crate) fn tree_backing<K, V>(values: &BTreeMap<K, V>) -> u64 {
+    tree_nodes_backing::<K,V>(values.len())
+}
+
+pub(crate) fn tree_set_backing<K>(values: &BTreeSet<K>) -> u64 {
+    tree_nodes_backing::<K,()>(values.len())
+}
+
+fn tree_nodes_backing<K, V>(entries: usize) -> u64 {
     let pointer = size_of::<usize>();
     let alignment = align_of::<K>().max(align_of::<V>()).max(align_of::<usize>());
     let node = 11 * (size_of::<K>() + size_of::<V>()) + 12 * pointer + 8 * pointer + 8 * alignment;
-    bytes(tree_node_bound(values.len()), node)
+    bytes(tree_node_bound(entries), node)
 }
 
 fn tree_node_bound(entries: usize) -> usize {
@@ -340,7 +356,7 @@ fn outcome_backing(outcome: &ActionOutcome) -> u64 {
 // each field must be classified as inline storage or separately owned backing.
 fn content_backing(content: &Content) -> u64 {
     let Content {
-        retired, meta, tuning, population, locations, edges, monsters, encounter_tables,
+        retired, meta, tuning, agent_scoring: _, world_physics: _, remedy_grade_floor: _, population, locations, edges, monsters, encounter_tables,
         patterns, bosses, items, vendors, quests, public_briefings, skills, facts,
         traits, drift, curves, considerations, careers, goals, methods, verbs,
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, chance_rules, deeds, fortunes, renown:_, crime, violence:_, storylets, templates, names,
@@ -1265,7 +1281,7 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3504,240,136,36,144,112,2,6,4,8,20),"a person is 3,504 B, including a 24 B handle for subjective training memory and an 8 B decision receipt owned with the plan, 16 B of membership, 56 B of journal handles and 184 B of hidden judgment, fortune receipts and renown collection handles, 8 B of alignment added by its domain structs, 24 B of it the handle of their day marks, 8 B of it the expedition they are out on and 876 B of it daily life, 136 B of that its nerve course, 72 B of that what medicine keeps of them, 56 B of that the tally of what they have made, 112 B what they have paid shops and had from them by the kind of thing and 112 B the belt and what their use of the shelf has come to (a belt place is 4 B more, 24 B at a belt's bound); 2 B for each recipe known, 4 B for each kind of bulk taken in the episode they are in, 6 B for each pantry entry, 144 B at the pantry's bound, and 4 B for each catch an angler remembers, 48 B at their bound; 8 B for each followed lot a pantry holds some of, 96 B at their bound, and the world 20 B for each lot it follows");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(3744,240,192,36,144,112,2,6,4,8,20),"a native player is 3,744 B inline, including 68 B of optional membership, 104 B of romance, 40 B of armor slots and the 192 B larder with 56 B of countryside state; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
     }
 
     #[test]
@@ -1358,6 +1374,38 @@ mod tests {
         assert_eq!(tree_node_bound(11), 3);
         assert_eq!(tree_node_bound(100), 20);
         assert_eq!(tree_node_bound(101), 21);
+    }
+
+    #[test]
+    fn tree_map_and_set_bounds_cover_the_pinned_node_layout_after_insertion_and_deletion() {
+        use std::mem::MaybeUninit;
+        use std::ptr::NonNull;
+        // The pinned tree stores the header and eleven key/value slots in every
+        // leaf, with twelve additional child pointers in an internal node.
+        #[repr(C)]
+        struct Leaf<K,V> {parent:Option<NonNull<()>>,parent_idx:MaybeUninit<u16>,len:u16,keys:[MaybeUninit<K>;11],values:[MaybeUninit<V>;11]}
+        #[repr(C)]
+        struct Internal<K,V> {leaf:Leaf<K,V>,edges:[MaybeUninit<NonNull<()>>;12]}
+        fn check<K,V>() {
+            assert!(tree_nodes_backing::<K,V>(1)>=bytes(1,size_of::<Leaf<K,V>>()));
+            assert!(tree_nodes_backing::<K,V>(1)>=bytes(1,size_of::<Internal<K,V>>()));
+        }
+        #[repr(align(64))]
+        struct Aligned {_padding:[u8;65]}
+        check::<u8,()>();check::<u32,u16>();check::<u64,Vec<u8>>();check::<Aligned,Aligned>();
+        let mut map=BTreeMap::new();let mut set=BTreeSet::new();
+        for key in 0..257u32 {
+            map.insert(key,());set.insert(key);
+            assert_eq!(tree_backing(&map),tree_set_backing(&set));
+            assert!(tree_set_backing(&set)>=bytes(tree_node_bound(set.len()),size_of::<Internal<u32,()>>()));
+        }
+        for key in (0..257u32).step_by(2).chain((1..257u32).step_by(2)) {
+            map.remove(&key);set.remove(&key);
+            assert_eq!(tree_backing(&map),tree_set_backing(&set));
+            assert!(tree_set_backing(&set)>=bytes(tree_node_bound(set.len()),size_of::<Internal<u32,()>>()));
+        }
+        assert!(map.is_empty()&&set.is_empty());
+        assert!(tree_set_backing(&set)>=bytes(1,size_of::<Leaf<u32,()>>()));
     }
 
     #[test]

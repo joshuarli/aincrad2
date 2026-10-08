@@ -16,9 +16,6 @@ use crate::agent::Deliberation;
 use a2_model::reckon::{drunk_at, sold_grade};
 use crate::view::AgentView;
 
-/// The most servings of drink a person buys for themself at one sitting.
-const MAX_ROUND: u16 = 8;
-
 /// Something to eat or drink that is in the pantry, where it costs nothing more, or for
 /// sale where the person stands; and how many of it there are to be had.
 #[derive(Clone, Copy)]
@@ -146,7 +143,7 @@ fn evening(view: &Deliberation, content: &Content, fare: &FareDef, free: u32, sp
     // Each as the round it would take of it, priced as a round. A drink too weak to get
     // there in one sitting is taken only when nothing stronger is to be had.
     let rounds: Vec<Serving> = servings(view, content, fare, &|kind| content.items[kind.index()].kind == ItemKind::Drink && strength(kind) > 0).into_iter().filter_map(|serving| {
-        let qty = u16::try_from(a2_base::fixed::ceil_div(need, strength(serving.kind)).min(i64::from(MAX_ROUND.min(serving.qty)))).expect("a round is a few drinks");
+        let qty = u16::try_from(a2_base::fixed::ceil_div(need, strength(serving.kind)).min(i64::from(content.agent_scoring.evening_drink_servings.min(serving.qty)))).expect("a round is a few drinks");
         Some(Serving { qty, price: serving.price.checked_mul(u32::from(qty))?, ..serving })
     }).collect();
     // Whoever drinks for the company takes the better drink; whoever drinks to be drunk, the cheapest that will do it.
@@ -404,6 +401,21 @@ mod tests {
         (content, table, actor)
     }
     fn round(table: &Table, kind: ItemKindId, grade: u8, qty: u16) -> Vec<Act> { std::iter::once(buy(table, kind, qty)).chain((0..qty).map(|_| eat(kind, grade))).collect() }
+
+    #[test]
+    fn packed_evening_serving_limit_changes_the_consumed_round() {
+        let (mut content, table, mut actor) = evening_at_the_table();
+        actor.me.stress = 40;
+        actor.me.col = 40;
+        let baseline = offered(&actor, &content);
+        assert_eq!(baseline[0].acts, round(&table, table.beer, 2, 8));
+        content.agent_scoring.evening_drink_servings = 1;
+        let limited = offered(&actor, &content);
+        assert_eq!(limited[0].acts.iter().filter(|act| matches!(act, Act::Consume { .. })).count(), 1);
+        assert!(matches!(limited[0].acts.first(), Some(Act::Buy { qty: 1, .. })));
+        assert_eq!(limited[0].action, Some(Action::HangOut { slot: 0 }));
+        assert!(limited[0].acts.len() + 1 <= MAX_ACTS_PER_TURN);
+    }
 
     #[test]
     fn the_strained_drink_to_be_drunk_the_sociable_until_tipsy_and_the_rest_not_at_all() {

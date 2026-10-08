@@ -649,6 +649,16 @@ change that adds per-agent state adds a row. Inline sizes are `size_of` on the
 indicated 64-bit target and differ on others; collection backing is capacity times
 element size plus nested owned allocations.
 
+Application calibration adds no fields to player records. Native scoring, shared
+world physics and remedy quality policy are inline values in the shared content
+pack; doctrine scoring and battle physics are inline values in the battle pack.
+Each species additionally owns its intrinsic modifier vector and damage scale.
+Content and battle memory accounting includes these inline sizes and any modifier
+backing. Compiler settings and override tables are not retained per player;
+compiled pack source metadata records their calibration identity. Generic person
+stat aggregation receives the pack's per-source combat attribute limit explicitly;
+shared model queries pass the same value for ordinary and strain modifiers.
+
 | Component | Bound / allocation accounting |
 |---|---|
 | Core `Player` | `size_of::<Player>()` inline after the subjective training memory handle, owned decision receipt, renown, whimsy, guild membership, encounter policy and the nerve course: body, activity, policy, wealth history, build, mind, cognition metrics and collection handles. Player vector capacity × `size_of::<Player>()` counts this storage once, including unused retained slots |
@@ -674,8 +684,9 @@ element size plus nested owned allocations.
 | Fighting carry | `FightingCarry { injuries, build }` is 96 B inline on the 64-bit target: the existing `Vec<Wounding>` handle (28 B per wound, at most the battle pack's `injury-limit`, 12 shipped: 336 B of backing), and a `Build` of three vectors (72 B inline; one 8 B entry per weapon family used). Grouping adds no allocation or injury. A piece of gear remembers its last mending and what it was won from inside its 144 B item instance, no heap |
 | Conditions | `Vec<ActiveCondition>`: 8 B each (kind, grade, the minute it ends), at most 8 (one per slot and three unslotted): 64 B of backing plus the 24 B handle inline. Each held condition also has one `ConditionEnd` in the world's scheduler (12 B payload, counted with the queue) |
 | Habits | `Vec<HabitState>`: 8 B each (kind, level, last use day), at most 4: 32 B of backing plus the 24 B handle inline |
-| Making | `Making`, 40 B inline: five `u16` stocks, five `u8` part counts and the handle of the known recipes, a vector at capacity × 2 B |
-| Larder | `Larder`, 24 B inline: one pantry vector at capacity × 6 B (a kind, a grade and a count), at most 24 entries: 144 B of backing |
+| Native player inline | `Player` is 3,744 B on the pinned native target. This includes the 68 B optional membership, 104 B romance, 40 B five-slot armor loadout, gender and the 192 B larder. These existing domains supersede the earlier 3,504 B figure; Rust field repacking makes their net increase 240 B. Nested collection capacities remain separate backing, and the observer's tree-accounting correction introduces no player state |
+| Making | `Making`, 240 B inline, includes five `u16` stocks, five `u8` part counts, the known-recipe handle and existing production bookkeeping; known recipes use a vector at capacity × 2 B |
+| Larder | `Larder`, 192 B inline, includes pantry and followed-lot handles, angling, meal/drink marks and tallies, and the 56 B countryside state. Pantry backing is capacity × 6 B (a kind, a grade and a count), at most 24 entries: 144 B of backing |
 | Followed lots | `Larder.lots`: a vector of `LotHeld` (a lot and how many of it the pantry holds), 8 B each, at most 12: 96 B of backing plus the 24 B handle inline. The world keeps one 20 B `Lot` for each count it follows (kind, grade, count, the event that tells its making or its catch, and the lot its main ingredient was taken from). Kept for the telling: no rule reads it and no view shows it |
 | Day marks | `Vec<DayMark>`: 8 B each (the day, the level, the states held and the purse), one for each day a person was asked what to do on, with room taken 32 marks at a time: 2,920 B after a year of days, plus the 24 B handle inline |
 | Journal and ways | `Whimsy` adds 56 B inline on the 64-bit target: two vector handles and the last-discovery minute. Each sorted `JournalFirst` is 8 B, storing a typed first and its day, each once; the maximum is derived from authored moments, dishes, fish, plants, places and songs, independent of run duration. Each active way is 4 B, at most five (20 B backing). Ownership history already held by unique items determines whether a native gift is new; no extra gift ledger is needed. World discovery records add 40 B per moment (2,880 B for 72), plus the one optional name, at most 64 characters. All backing participates in the allocation bound. |
@@ -683,7 +694,7 @@ element size plus nested owned allocations.
 | Countryside | `Larder.countryside` adds 56 B inline: nine `u32` read-only counters (36 B), one optional thrown offering (monster, ingredient and location IDs, 8 B including padding), and an optional actual enraged encounter marker (monster and minute, 12 B). It has no heap storage. Two optional weather values and the day last resolved add bounded world state and survive snapshots; no weather history grows with run duration. |
 | Home and nerve | `Home` is 36 B inline, including bed, night and payment history, with no heap. `Nerve { stress, leisure, course }` is 288 B inline, including the existing 144 B `Leisure` and the 136 B `Course`. The course adds 136 B to `Player`; its 4 B `no_rest_until: SimTime` uses existing padding, so it adds saved state without increasing these native inline sizes or adding heap storage. Its 16-entry recent ledger uses 12 B per entry (192 B backing at the bound). Each permanent grade records 12 B of entry, day and cause provenance, bounded by three times the authored distinct mark count. Marks also use the existing 4 B trait-grade pair in the lifestyle vector. Collection capacity, including spare ledger and provenance slots, is counted by the memory audit |
 | Marriage and courtship | `Romance` adds 104 B inline on the 64-bit target: the active `MarriageId`, three vector handles, the shared-consent reservation and recent invitation/care times. Canonical bounds are eight courtships at 20 B each and eight evidence records at 32 B each: 416 B backing at those lengths, plus spare capacity. Own marriage-history references use 4 B per record and survive relationship-memory eviction. World-owned marriage records are 24 B each and retained through separation and death. Own history references avoid scanning every marriage when projecting a view. All collection capacities are counted by the memory audit. |
-| Expedition | `Player.expedition` and `Activity.expedition`, each an `Option<ExpeditionId>` of 8 B inline, no heap: `Activity` is 96 B with them; both references are counted within the grouped `Player`'s 3,472 B inline size. The expedition itself is world-owned |
+| Expedition | `Player.expedition` and `Activity.expedition`, each an `Option<ExpeditionId>` of 8 B inline, no heap: `Activity` is 96 B with them; both references are counted within the grouped `Player`'s 3,744 B inline size. The expedition itself is world-owned |
 | Passive cognition metrics | 136 B inline, up from 120 B: four `u32` attempted-turn, rejected-action, rejected-act and retry-fallback counters add exactly 16 B. Existing storage includes decision, switch and intention counters, a duration-frequency map (grows with distinct completed intention durations), a daily persistence vector (grows with run length) and the current day's intention vector. They are causal snapshot state, never controller inputs, and are counted |
 
 The shipped base belief capacity is 480, with a structural ceiling of 768. The
@@ -939,6 +950,14 @@ peak sample by the player count against the 384 KB gate (393,216 bytes). A passi
 result is a sampled allocation-bound check, not measured RSS or proof of the true
 peak: allocator metadata, fragmentation, temporary allocations, caller-owned copies
 and unsampled intra-day peaks are outside that evidence.
+
+The sampled metrics also record the peak's minute, propagation vector backing,
+live observer backing and the remaining counted storage under
+`peak_allocation_bound.*`. These components come from that same live sample.
+Restored snapshots omit the observer and can reserve different vector capacities,
+so their allocation bounds cannot reconstruct these peak components. The observer
+uses the same conservative tree-node bound as the rest of the world, including
+empty retained roots, the boxed trace and every owned nested buffer.
 
 **Peak verification.** Build worldlab with `--features memory-audit` and run
 `worldlab audit-memory RUN`. It replays the seed and input log, requires the exact

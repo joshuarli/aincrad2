@@ -5,17 +5,84 @@ The [tooling design](TUNING-DESIGN.md) defines the detailed plan; the
 [reference](tuning/reference.md) holds knob locations, units and recorded evidence.
 Current implementation changes and outstanding checks are in [BALANCE.md](BALANCE.md).
 The [initial diagnostic matrix](tuning/campaign-probe-2026-10-07.md) and
-[active calibration](tuning/campaign-calibration-2026-10-07.md) record the measured
-candidates and subsequent mechanical fixes; no learning or combat candidate is adopted.
+[earlier calibration](tuning/campaign-calibration-2026-10-07.md) record historical
+candidates and mechanical fixes. The current authored combat candidate is recorded
+in the [boss difficulty budget](tuning/boss-party-budget-20261008.md).
+
+## Central application calibration
+
+Edit global balance controls in [`crates/base/src/calibration.rs`](../crates/base/src/calibration.rs).
+Its `CALIBRATION` constant is the single application settings surface. Individual
+creature, item and floor values remain authored in KDL; the compiler applies the
+global settings after authored overlays. Transformation code lives in Cardinal,
+and decisions and resolvers consume the resulting pack values.
+
+Multiplier values use thousandths: `1000` retains an authored value, `500` halves
+it, and `2000` doubles it. Positive durations round upward and authored zero stays
+zero. Other integer products use floor rounding. Exact optional overrides apply
+after multipliers; `None` retains the resulting authored value. Accuracy offsets
+are signed additions, rather than multipliers of existing penalties.
+
+The controls cover pacing, combat, progression, economy, supplies, recovery,
+stress, knowledge, relationships, guild coordination and agent weights. Typed
+policy overrides expose shared rule thresholds and tables. Native agent and
+battle doctrine scoring values are also stored in their packs. Structural IDs,
+representation limits, calendar identity, the triangular trait point pricing law
+and deterministic ordering remain code contracts. Invalid bounds, overflows and incompatible world/battle settings fail
+compilation or bridge validation.
+
+Both world and battle pack fingerprints include the effective calibration
+identity. A saved pack is not recalibrated when loaded. World pack format 48 and
+battle pack format 14 require older compiled packs to be rebuilt; use their frozen
+producer to inspect older run evidence. Controller protocol 26, world save format
+46 and run format 14 are unchanged.
+
+Shared world mechanics include modifier source limits, fallback retail markup,
+guild deadlines, recovery shares, forage quality, trait acquisition and evidence
+confidence. Native controls include career shock response, housing preferences,
+raid route sharing and optional purchase/offer batch sizes. These values are
+stored in the packs, so saved observations and decisions use their original
+settings. Generic stat aggregation helpers now require the packed fight attribute
+source limit explicitly; there is no current-global fallback.
+
+The neutral profile preserves the authored candidate and existing scoring values. The scoring
+migration also corrects fractional negative doctrine scores to floor rounding,
+which can differ by one from their former truncation toward zero. The independent
+source audit accounts for 818 typed controls, with no missing setters, runtime
+readers or identity entries. Focused compiler, model, native decision and
+simulation checks pass. Campaign and performance qualification remain separate.
+
+The frozen coordination pilot doubles raid notice and guild coordination weights,
+and overrides raid grace to 180 minutes. The compiled notice field becomes
+24 hours instead of 12 and grace becomes three hours instead of one. Native
+method announcements read that notice field and retain their episode end limit;
+storylet announcements retain their authored start window and read the new grace.
+Held guild-aim priority, membership and standing benefit/cost/grievance weights
+double, including penalties; the initial aim selection and ordinary
+obligation weights retain their existing values. This is an unqualified global
+coordination pilot at 200 players and three floors. Boss force, asks, rewards and
+guild combat effects retain their recorded difficulty budget. Judge it against
+a neutral baseline built from the same implementation and using the same seeds
+before widening. Its three smoke seeds clear Floors 1 and 2 but stall before
+Floor 3 at day 90; recorded guild companies and standards occur in two boss
+fights, with no entering guild commands. These results do not qualify the candidate.
+
+The current qualification order is 200 players over three floors with actual
+guild cooperation, then at least 18 of 20 fresh seeds clearing Floor 5 at 500
+players within 90 days, followed by at least 18 of 20 fresh seeds clearing Floor
+10 at 1,000 players within 180 days. Freeze each candidate and use shipped content
+without easing overlays. The earlier timing targets below are diagnostic history,
+not the current qualification contract.
 
 The owner accepts performance after mimalloc integration and focused verification.
-Resume this balance loop with parallel independent experiments; keep 1,000 players
-and raise the day cap from 7 to 14 to 30 as each stage passes. The tenfold and separate 90-day performance
-gates are waived. [The execution sequence](perf/PERFORMANCE-SEQUENCE.md) records the order.
+The active balance stage is 200 players over three floors, followed by the frozen
+five- and ten-floor qualifications above. The earlier tenfold and separate 90-day
+performance gates are waived. [The execution sequence](perf/PERFORMANCE-SEQUENCE.md)
+records the order; [ROADMAP.md](ROADMAP.md) records the current acceptance gates.
 
-## 1. Fix the campaign contract
+## 1. Earlier diagnostic contract
 
-| Setting or outcome | Current target |
+| Setting or outcome | Earlier diagnostic target |
 |---|---|
 | Population and scope | 1,000 players, three floors, shipped starting conditions |
 | Horizon | Day cap 7, then 14, then 30 as each stage passes; 180 days to confirm |

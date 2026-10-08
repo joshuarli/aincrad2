@@ -88,6 +88,7 @@ dependencies = [
  "a2-battle",
  "a2-battle-text",
  "a2-content",
+ "a2-protocol",
  "a2-sim",
  "a2-story",
  "blake3",
@@ -152,6 +153,7 @@ dependencies = [
  "a2-model",
  "a2-protocol",
  "blake3",
+ "miniz_oxide",
  "postcard",
  "serde",
 ]
@@ -190,6 +192,12 @@ dependencies = [
  "serde",
  "serde_json",
 ]
+
+[[package]]
+name = "adler2"
+version = "2.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
 name = "arrayvec"
@@ -345,6 +353,15 @@ checksum = "86886cf6dbf4e614b19c9a1eec9775f021869d7eadde0fc73921a81b90c9b4c9"
 dependencies = [
  "memo-map",
  "serde",
+]
+
+[[package]]
+name = "miniz_oxide"
+version = "0.8.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3be647b768db090acb35d5ec5db2b0e1f1de11133ca123b9eacf5137868f892a"
+dependencies = [
+ "adler2",
 ]
 
 [[package]]

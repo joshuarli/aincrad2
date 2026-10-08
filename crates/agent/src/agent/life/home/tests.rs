@@ -82,6 +82,25 @@ fn a_bed_away_from_home_is_the_best_the_purse_can_keep_up() {
 }
 
 #[test]
+fn packed_home_preferences_change_the_selected_dwelling() {
+    let mut content=content();
+    let mut actor=townsperson(&content,1_800);set_trait(&mut actor,0,800);
+    actor.me.skills.push(SkillStatus {slot:1,skill:SkillId(1),proficiency:Permille::new(300)});
+    assert_eq!(acts(&actor,&content),[vec![Act::Rent {dwelling:FORGE}]]);
+    content.agent_scoring.home_trade_weight=0;
+    assert_eq!(acts(&actor,&content),[vec![Act::Rent {dwelling:DORMITORY}]]);
+    actor.me.skills.clear();set_trait(&mut actor,0,300);
+    assert_eq!(acts(&actor,&content),[vec![Act::Rent {dwelling:GARRET}]]);
+    content.agent_scoring.home_quiet_weight=0;
+    assert_eq!(acts(&actor,&content),[vec![Act::Rent {dwelling:DORMITORY}]]);
+    set_trait(&mut actor,0,800);befriend(&mut actor,FRIEND,500);
+    actor.here.life.housing.dwellings[LOFT.index()].tenants=vec![FRIEND];
+    assert_eq!(acts(&actor,&content),[vec![Act::Rent {dwelling:LOFT}]]);
+    content.agent_scoring.home_company_weight=0;
+    assert_eq!(acts(&actor,&content),[vec![Act::Rent {dwelling:DORMITORY}]]);
+}
+
+#[test]
 fn the_door_taken_is_the_cheapest_the_purse_covers_that_suits_who_the_person_is() {
     let content=content();
     // Three weeks of a place are wanted before it is taken: with next to nothing, the dormitory.
@@ -454,4 +473,15 @@ fn economy_entering_a_home_replaces_the_reserved_inn_fee() {
         |action,acts|crate::agent::life::action_cost(&view,&content,action,acts),|_,_|0,|_,_|true,None);
     assert!(matches!(action,Some(Action::Rest {..})));
     assert!(acts.contains(&Act::Rent {dwelling:DORMITORY}),"thirty col enters the home and leaves five; the ten-col inn fee no longer applies");
+}
+
+#[test]
+fn packed_home_priorities_change_the_selected_passing_action() {
+    let mut content=content();
+    let mut actor=townsperson(&content,10_000);
+    actor.here.life.housing.dwellings[0].left.push(Good::Item {item:ItemId(9)});
+    let best=|content:&Content|offered(&actor,content).into_iter().max_by_key(|candidate|candidate.score).unwrap().acts;
+    assert!(matches!(best(&content).as_slice(),[Act::Rent {..}]));
+    content.agent_scoring.claim_bequest_priority=100;
+    assert!(matches!(best(&content).as_slice(),[Act::Take {..}]));
 }

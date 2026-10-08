@@ -14,12 +14,6 @@ use crate::agent::actions::{group_follower, leads_company, uncommitted_col};
 use crate::agent::routes::{risk, route, safe_town};
 use crate::agent::{belief, Deliberation};
 
-/// How much each thing matters beside the others daily life could ask for.
-const POULTICE:i32=70;
-const PRACTICE:i32=30;
-const FORAGE:i32=28;
-const SELL_HERBS:i32=20;
-
 fn is_medic(view:&Deliberation,content:&Content)->bool {view.mind.career.is_some()&&view.mind.career==content.runtime.career(CareerName::Medic)}
 /// The points of the best thing this person carries to dress a wound with.
 fn kit_points(view:&Deliberation,content:&Content)->i32 {
@@ -227,30 +221,30 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
     let infection=own_hurt(view,content).infection;
     if group_follower(view)&&infection>0&&infection<=rules.poultice_cures
         && let Some(held)=view.me.larder.pantry.iter().filter(|held|content.remedy_kind(held.kind)==Some(RemedyKind::Poultice)).min_by_key(|held|(held.grade,held.kind)) {
-        offered.push(Candidate {score:POULTICE,acts:vec![Act::Use {kind:held.kind,grade:held.grade,on:None}],action:None});
+        offered.push(Candidate {score:content.agent_scoring.poultice_priority,acts:vec![Act::Use {kind:held.kind,grade:held.grade,on:None}],action:None});
     }
     // A medic keeps a practice where they are at home, or where they stand if they keep none.
     let town=place.safe&&matches!(place.kind,a2_content::LocationKind::Town|a2_content::LocationKind::Village);
     let at_home=view.me.home.as_deref().is_some_and(|home|content.dwellings[home.dwelling.index()].location==here);
     if medic&&town&&view.me.medicine.hand>=rules.practice_level.max(1)&&view.me.medicine.practice!=Some(here)&&(view.me.medicine.practice.is_none()||at_home) {
-        offered.push(Candidate {score:PRACTICE,acts:vec![Act::Practise {open:true}],action:None});
+        offered.push(Candidate {score:content.agent_scoring.open_medic_practice_priority,acts:vec![Act::Practise {open:true}],action:None});
     }
     if rules.forage_per_hour==0||group_follower(view)||leads_company(view)||view.me.raid.is_some() {return offered;}
     // What the shelf is made from. Whoever has first aid picks what grows where they
     // already are; a medic goes out for it, and sells in town what they brought back.
     let aid=view.me.medicine.hand>0;
-    let want=u32::from(content.apothecary.shelf_stock)*if medic {2} else {1};
+    let want=u32::from(content.apothecary.shelf_stock)*if medic {u32::from(content.agent_scoring.medic_herb_stock_multiple)} else {1};
     let held=herbs(view,content);
     let room=view.me.pack.used<view.me.pack.places;
     let fit=mul_div(i64::from(view.me.hp),1000,i64::from(view.me.hp_max.max(1)))>=i64::from(content.apothecary.drink_below)&&view.me.fatigue<content.household.bedtime_fatigue.max(1);
     let longest=content.runtime.verb(VerbName::Forage).map_or(content.tuning.max_episode_minutes,|verb|content.verbs[verb.index()].max_minutes.min(content.tuning.max_episode_minutes));
     let hours=u8::try_from(mul_div(i64::from(longest),1,60).clamp(1,6)).expect("clamped");
     if (medic||aid)&&!place.safe&&room&&fit&&held<want&&forage_zone(view,content)==Some(here) {
-        offered.push(Candidate {score:FORAGE,acts:Vec::new(),action:Some(Action::Forage {hours})});
-    } else if medic&&room&&fit&&held*2<want && let Some((to,_))=forage_zone(view,content).filter(|zone|*zone!=here).and_then(|zone|route(view,content,zone)) {
-        offered.push(Candidate {score:FORAGE,acts:Vec::new(),action:Some(Action::Travel {to})});
+        offered.push(Candidate {score:content.agent_scoring.forage_herbs_priority,acts:Vec::new(),action:Some(Action::Forage {hours})});
+    } else if medic&&room&&fit&&u64::from(held)*1000<u64::from(want)*u64::from(content.agent_scoring.herb_refill_share) && let Some((to,_))=forage_zone(view,content).filter(|zone|*zone!=here).and_then(|zone|route(view,content,zone)) {
+        offered.push(Candidate {score:content.agent_scoring.forage_herbs_priority,acts:Vec::new(),action:Some(Action::Travel {to})});
     } else if medic&&!place.safe&&held>=want && let Some((to,_))=safe_town(view,content,false).filter(|town|*town!=here).and_then(|town|route(view,content,town)) {
-        offered.push(Candidate {score:FORAGE,acts:Vec::new(),action:Some(Action::Travel {to})});
+        offered.push(Candidate {score:content.agent_scoring.forage_herbs_priority,acts:Vec::new(),action:Some(Action::Travel {to})});
     }
     // Back in a town with a full bag, a medic sells it over the counter.
     if medic&&place.safe&&held>=want && let Some(vendor)=view.here.vendors.iter().map(|vendor|vendor.vendor).min() {
@@ -258,8 +252,8 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
         for stack in view.me.larder.pantry.iter().filter(|stack|foraged(content,stack.kind)) {
             match kinds.iter_mut().find(|(kind,_)|*kind==stack.kind) {Some(entry)=>entry.1+=u32::from(stack.qty),None=>kinds.push((stack.kind,u32::from(stack.qty)))}
         }
-        let acts:Vec<Act>=kinds.into_iter().take(4).map(|(item,qty)|Act::Sell {vendor,item,qty:u16::try_from(qty).unwrap_or(u16::MAX)}).collect();
-        if !acts.is_empty() {offered.push(Candidate {score:SELL_HERBS,acts,action:None});}
+        let acts:Vec<Act>=kinds.into_iter().take(usize::from(content.agent_scoring.herb_sale_lots)).map(|(item,qty)|Act::Sell {vendor,item,qty:u16::try_from(qty).unwrap_or(u16::MAX)}).collect();
+        if !acts.is_empty() {offered.push(Candidate {score:content.agent_scoring.sell_herbs_priority,acts,action:None});}
     }
     offered
 }
@@ -269,6 +263,26 @@ mod diagnostic_tests {
     use super::*;
     use crate::instrumentation::{DecisionTallies,Tallies,Stage,Reason as R};
     use crate::agent::fixtures::{pack,subjective,view};
+    #[test]
+    fn packed_herb_lot_limit_changes_the_emitted_sale_batch() {
+        let mut content=pack();content.careers[1].name="medic".into();
+        content.medicine.quality_step=1;content.medicine.forage_per_hour=1;
+        let mut actor=view();actor.mind.career=Some(CareerId(1));
+        actor.here.vendors.push(a2_protocol::VendorStatus {vendor:VendorId(0),stock:Vec::new(),buyback:Vec::new(),services:Vec::new()});
+        for raw in 0..5 {
+            let kind=ItemKindId(raw);
+            content.items.push(a2_content::ItemKindDef {id:kind,name:format!("herb-{raw}"),kind:a2_content::ItemKind::Ingredient,rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:4,sell_price:1,weapon_type:None,armor_slot:None});
+            content.ingredients.push(a2_content::IngredientDef {item:kind,group:a2_content::FoodGroup::Greens,from:Origin::Forage(LocationId(1)),raw_risk:None});
+            actor.me.larder.pantry.push(a2_protocol::Graded {kind,grade:2,qty:1});
+        }
+        for (limit, expected) in [(4,4),(1,1),(0,0)] {
+            content.agent_scoring.herb_sale_lots=limit;
+            let held=subjective(&actor,&mut content);
+            let sales=candidates(&Deliberation::new(&held,&content),&content).into_iter().flat_map(|candidate|candidate.acts).filter(|act|matches!(act,Act::Sell {..})).count();
+            assert_eq!(sales,expected);
+        }
+    }
+
     #[test]
     fn treatment_diagnostics_name_care_that_is_too_dear_and_choose_it_when_affordable() {
         let mut content=pack();content.medicine.cures_at=vec![2,3,4];

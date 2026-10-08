@@ -74,7 +74,7 @@ owns!(CueDef { name });
 owns!(FactDef { name });
 owns!(DoctrineDef { name, rules, utility });
 owns!(Rule { when, target });
-owns!(SpeciesDef { name, attributes, gauges, equipment, abilities, tags, sources, mirrors, loadout });
+owns!(SpeciesDef { name, attributes, gauges, equipment, abilities, tags, sources, mirrors, loadout, modifiers });
 owns!(SpecNodeDef { name, abilities, modifiers, tunes });
 owns!(Tune { when });
 owns!(ZoneTagDef { name });

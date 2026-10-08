@@ -42,7 +42,7 @@ mod tests {
 
     fn fighter(capacity: u16) -> Fighter {
         // Only memory is exercised here, so everything about the body is left empty.
-        Fighter {company:None,bonds:vec![],nerve:None,nerve_reprieve_until:0,nerve_counter:0,frozen_until:0,nerve_running:false,nerve_berserk_until:0,incoming_switch:None,switching:None,covering:false,
+        Fighter {orders:vec![],order_scope:Default::default(),company:None,bonds:vec![],nerve:None,nerve_reprieve_until:0,nerve_counter:0,frozen_until:0,nerve_running:false,nerve_berserk_until:0,incoming_switch:None,switching:None,covering:false,
             id: ActorId(0), side: 0, species: SpeciesId(0), body: BodyPlanId(0), bulk: 1000, life: crate::setup::LifeState::Active, leader: false, attributes: vec![], stats: vec![], dirty: false, mods_dirty: false, hands: 0, covered: 0, vital_lost: false,
             capacities: vec![], parts: vec![], wounds: vec![], gauges: vec![], drifting: vec![], statuses: vec![], gear: vec![], abilities: vec![], items: vec![], qualities: vec![], clocks: vec![], band: 0, slot: 0,
             engaged: vec![], stance: None, doctrine: DoctrineId(0), retreat_below: 0, potion_below: 0, nodes: vec![], proficiency: vec![], family_uses: vec![], facts: vec![],

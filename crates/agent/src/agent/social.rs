@@ -87,7 +87,7 @@ pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: 
             }
             if let Some(offered) = view.commitments.iter().flat_map(|commitment| &commitment.offered_items).find(|offered| offered.item == *item) {
                 let trust = offered.author.as_ref().and_then(|author| view.relationships.with(*author)).map_or(0, |edge| i32::from(edge.trust));
-                let reliability = Permille::new(500 + trust);
+                let reliability = Permille::new(i32::from(content.agent_scoring.information_reliability_midpoint) + trust);
                 let information = offered.facts.iter().map(|fact| {
                     let known = view.knowledge_of(content, fact).map_or(Permille::ZERO, |belief| belief.confidence);
                     let novel = Permille::new(1000 - i32::from(known.get()));
@@ -263,7 +263,7 @@ pub(super) fn proposal_value(view: &AgentView<'_>, content: &Content, proposal: 
         },
         Proposal::Commission { payment, .. } | Proposal::Escort { payment, .. } => score_input(bundle_value(view, content, payment)),
         Proposal::Pay { amount, .. } => score_input(i64::from(*amount)),
-        Proposal::GuildAttackOrder {..}=>view.me.group.as_ref().filter(|group|group.guild.standards.contains(&a2_protocol::GuildStandard::BloodOath)).map_or(-1000,|group|i32::from(group.guild.standing.total)),
+        Proposal::GuildAttackOrder {..}=>view.me.group.as_ref().filter(|group|group.guild.standards.contains(&a2_protocol::GuildStandard::BloodOath)).map_or(content.agent_scoring.guild_attack_without_oath_value,|group|i32::from(group.guild.standing.total)),
         Proposal::GuildBacking {..}|Proposal::GuildPact {..}|Proposal::GuildMerger {..}=>super::guild_politics::proposal_value(view,content,proposal).unwrap_or(0),
         Proposal::GuildOrder {..}=>view.me.group.as_ref().map_or(0,|group|i32::from(group.guild.standing.total))+trait_value(view,content,TraitName::Loyalty),
         Proposal::Membership | Proposal::Friend | Proposal::PartyInvite | Proposal::Meet { .. } => trait_value(view, content, TraitName::Sociability),
@@ -307,7 +307,7 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
     }
     let fellow=view.me.group.as_ref().is_some_and(|group|group.members.contains(&message.from))&&edge.as_ref().is_some_and(|edge|edge.affinity>0&&edge.trust>=0);
     let proposal_worth=super::guild_politics::social_stance_value(view,content,message.from)+i32::from(if fellow {content.guilds.member_weight}else{0})+(if let Proposal::Duel {terms,..}=proposal {super::renown::duel_value(view,content,message.from,*terms)}else{proposal_value(view,content,proposal)}) + if matches!(proposal, Proposal::PartyInvite) { dungeon_invitation_value(view, content, message.from) } else { 0 };
-    for mark in &view.me.nerve.marks {let weight=a2_content::stats::modified(a2_content::stats::Stat::ProposalValue,proposal_worth,[(content.traits[mark.kind.index()].modifiers.as_slice(),mark.level)])-proposal_worth;if weight!=0 {terms.push(Reason {reference:ReasonRef::Trait(mark.kind),weight});}}
+    for mark in &view.me.nerve.marks {let weight=a2_content::stats::modified(a2_content::stats::Stat::ProposalValue,proposal_worth,content.world_physics.fight_attribute_step,[(content.traits[mark.kind.index()].modifiers.as_slice(),mark.level)])-proposal_worth;if weight!=0 {terms.push(Reason {reference:ReasonRef::Trait(mark.kind),weight});}}
     if let Some(ref edge) = edge {
         for (slot, memory) in edge.memories.iter().enumerate().filter(|(_, m)| m.class.broken || m.class.betrayal) {
             terms.push(Reason { reference: ReasonRef::Memory { about: edge.player, slot: u8::try_from(slot).expect("bounded memory ring") }, weight: -i32::from(memory.weight).abs() });
@@ -344,7 +344,7 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
             || !affords_station(view, recipe, payment.goods.iter().filter_map(|good| if let Good::Col { amount } = good { Some(*amount) } else { None }).sum())) => 1000,
         Proposal::RaidSignup { .. } if recruit_fit==Some(true)=>0,
         Proposal::RaidSignup { .. } => 1000 - trait_value(view, content, TraitName::Boldness),
-        Proposal::Escort { to, .. } => zone_danger(view, content, *to).map_or(0, |d| (d - i32::from(view.me.level)).max(0) * 100),
+        Proposal::Escort { to, .. } => zone_danger(view, content, *to).map_or(0, |d| (d - i32::from(view.me.level)).max(0) * content.agent_scoring.danger_level_weight),
         // An order for a key that is not in hand is only worth taking by someone who knows where to get one.
         Proposal::Exchange { want, .. } if want.goods.iter().any(|good| matches!(good, Good::Items { kind, qty } if content.key(*kind).is_some()
             && view.me.inventory.iter().filter(|entry| entry.kind == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>() < u32::from(*qty) && !super::life::could_hunt(view, content, *kind))) => i32::from(content.tuning.proposal_threshold) + 1000,
