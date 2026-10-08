@@ -566,6 +566,10 @@ snapshots. Source IDs come from typed stress-cause fields. Changes after a recor
 death are excluded, inconsistent or unknown preceding values are reported, and
 unattributed relief keeps an explicit null source. This exposes fight, betrayal and
 other causes without confusing a changed band with a changed stress value.
+The relief-source shares also validate the complete same-minute receipt chain
+against passive states. A fight's relief still counts if later strain cancels its
+net decrease. An unreceipted fatal carry is accepted only at its observed death
+boundary; subsequent corpse relief is validated and excluded from living totals.
 
 Fame coverage checks every original subject's calendar cells, including deceased
 subjects and days without a decision. Parity reduces living holders' sparse deed

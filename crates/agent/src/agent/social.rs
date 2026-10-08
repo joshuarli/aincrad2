@@ -115,7 +115,8 @@ pub(super) fn same_proposal_purpose(first: &Proposal, second: &Proposal) -> bool
     match (first, second) {
         (Proposal::Exchange { give: a, want: b, at: c, .. }, Proposal::Exchange { give: x, want: y, at: z, .. }) => a == x && b == y && c == z,
         (Proposal::Commission { recipe: a, item: b, .. }, Proposal::Commission { recipe: x, item: y, .. }) => a == x && b == y,
-        (Proposal::Meet { at: a, .. }, Proposal::Meet { at: b, .. }) => a == b,
+        (Proposal::Meet { at: a, .. }, Proposal::Meet { at: b, .. })
+        | (Proposal::GuildOrder { at: a, .. }, Proposal::GuildOrder { at: b, .. }) => a == b,
         (Proposal::Date { at:a,.. }, Proposal::Date { at:b,.. })
         | (Proposal::Marriage { at:a,.. }, Proposal::Marriage { at:b,.. })
         | (Proposal::Intimacy { at:a,.. }, Proposal::Intimacy { at:b,.. })
@@ -914,6 +915,29 @@ mod tests {
         assert_eq!(decide(&actor, &content).action, Action::Wait { minutes: 140 });
         actor.time.minute_of_day = 900;
         assert_eq!(decide(&actor, &content).action, Action::HangOut { slot: 1 });
+    }
+
+    #[test]
+    fn an_outstanding_guild_order_blocks_a_fresh_window_only_for_the_same_destination() {
+        let mut content=pack();let mut actor=view();let partner=PlayerId(1);let destination=LocationId(1);
+        let start=now(&subjective(&actor,&mut content));
+        let old_window=Window {start,end:start.plus_minutes(60)};
+        let fresh_window=Window {start:start.plus_minutes(1),end:start.plus_minutes(120)};
+        let repeat=Proposal::GuildOrder {at:destination,window:fresh_window.clone()};
+        let elsewhere=Proposal::GuildOrder {at:LocationId(2),window:fresh_window};
+        actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:actor.me.id,recipient:partner,proposal:Proposal::GuildOrder {at:destination,window:old_window.clone()},state:CommitmentState::Proposed,offered_items:Vec::new(),location:Some(destination),window:Some(old_window),obligations:vec![ObligationStatus {player:partner,duty:ObligationDuty::Attend,state:ObligationState::Pending}]});
+        for state in [CommitmentState::Proposed,CommitmentState::Accepted,CommitmentState::Active] {
+            actor.commitments[0].state=state.clone();
+            let held=subjective(&actor,&mut content);
+            assert!(!can_propose(&held,&content,partner,&repeat),"outstanding {state:?} order already serves this destination");
+            assert!(can_propose(&held,&content,partner,&elsewhere),"a different destination has a different purpose");
+        }
+        actor.commitments[0].state=CommitmentState::Kept;
+        actor.commitments[0].obligations[0].state=ObligationState::Kept;
+        actor.time.minute_of_day+=120;
+        let later=start.plus_minutes(120);
+        let fresh=Proposal::GuildOrder {at:destination,window:Window {start:later,end:later.plus_minutes(60)}};
+        assert!(can_propose(&subjective(&actor,&mut content),&content,partner,&fresh));
     }
 
     #[test]

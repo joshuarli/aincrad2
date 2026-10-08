@@ -398,6 +398,7 @@ impl World {
     pub(crate) fn commit_proposal(&mut self,player:PlayerId,to:PlayerId,proposal:Proposal,terms:(Window,Option<LocationId>,Vec<Obligation>),via:Option<StoryletId>)->Result<(),Failure> {
         let (window,location,obligations)=terms;
         if window.start>window.end||window.end<=self.time||location.is_some_and(|l|l.index()>=self.content.locations.len()) {return Err(Failure::InvalidParams);}
+        self.validate_commitment_capacity(player)?;self.validate_commitment_capacity(to)?;
         let id=CommitmentId(u32::try_from(self.standing.commitments.len()).expect("commitments fit"));
         crate::world::room_for_one(&mut self.standing.commitments);
         self.standing.commitments.push(Commitment {receipt:None,id,created:self.time,created_by:player,recipient:to,proposal,window:window.clone(),location,obligations,phase:CPhase::Proposed,via});
@@ -1239,6 +1240,19 @@ mod tests {
     fn belief(value:i32,confidence:i32,source:Source)->Belief {Belief {key:FactKey {kind:FactKindId(0),a:0,b:0},value,confidence:Permille::new(confidence),source,hops:1,learned:SimTime::ZERO,contested:false}}
     fn window()->Window {Window {start:SimTime(10),end:SimTime(100)}}
     fn reply_latest(w:&mut World,to:PlayerId) {let msg=*w.players[to.index()].standing.inbox.last().unwrap();w.reply(to,msg,true).unwrap();}
+
+    #[test]
+    fn shared_proposal_boundary_rejects_either_full_participant_atomically() {
+        for blocked in [PlayerId(0),PlayerId(1)] {
+            let mut world=fixture();let proposal=Proposal::Meet {at:LocationId(0),window:window()};
+            for _ in 0..8 {world.propose(blocked,PlayerId(2),proposal.clone(),None).unwrap();}
+            let held=world.players[blocked.index()].standing.commitments.clone();assert_eq!(held.len(),8);
+            assert!(held.iter().all(|id|world.standing.commitments[id.index()].phase==CPhase::Proposed));
+            let before=world.snapshot();let obligations=vec![obligation(PlayerId(0),Duty::BePresent),obligation(PlayerId(1),Duty::BePresent)];
+            assert_eq!(world.commit_proposal(PlayerId(0),PlayerId(1),proposal,(window(),Some(LocationId(0)),obligations),None),Err(Failure::InvalidParams));
+            assert_eq!(world.players[blocked.index()].standing.commitments,held);assert_eq!(world.snapshot(),before);world.validate_invariants().unwrap();
+        }
+    }
 
     fn known_help_recipient()->(World,LocationId,Window,FactKey) {
         static CONTENT:std::sync::OnceLock<Content>=std::sync::OnceLock::new();
