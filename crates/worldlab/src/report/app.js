@@ -1,4 +1,4 @@
-// Gzip decoding yields after the page loads. Keep report commands issued during that
+// Gzip decoding can outlast page loading. Keep report commands issued during that
 // pause, then replay them with fresh events after their controls and handlers exist.
 function holdStartupCommands() {
     const queued = [];

@@ -64,7 +64,7 @@ test('an initial mention click still opens its entry after gzip decoding', () =>
     await page.locator(`.modal[data-key="${key}"]`).waitFor({ state: 'visible', timeout: 10000 });
 }));
 
-test('queued open and close shortcuts retain their order and ordinary editing stays literal', () => whilePacking(async page => {
+test('queued shortcuts retain their order while editing and native links stay ordinary', () => whilePacking(async page => {
     await page.keyboard.press('/');
     await page.keyboard.press('Escape');
     await page.evaluate(() => {
@@ -75,6 +75,17 @@ test('queued open and close shortcuts retain their order and ordinary editing st
     });
     await page.keyboard.type('/x');
     assert.equal(await page.locator('#ordinary-input').inputValue(), '/x');
+    await page.evaluate(() => {
+        const link = document.createElement('a');
+        link.id = 'ordinary-link';
+        link.href = '#ordinary-target';
+        link.textContent = 'Native link';
+        const target = document.createElement('span');
+        target.id = 'ordinary-target';
+        document.body.prepend(link, target);
+    });
+    await page.locator('#ordinary-link').click();
+    assert.ok(page.url().endsWith('#ordinary-target'));
     await page.evaluate(() => releasePackedReport());
     await page.waitForFunction(() => !document.querySelector('script[data-report-packed]') && document.querySelector('.chapter-nav a[data-chapter][aria-current]'));
     assert.equal(await page.locator('#search-layer').isVisible(), false);
