@@ -19,3 +19,7 @@ python3 bounds.py                every shape must keep the margin
 * `materials.py`, `mkpalette.py`: the materials, three tones each, derived from a base colour.
 * `sheet.py`: `--mode recipes --recipes file.json` renders recipes; `--mode context` mocks the
   report's own line of text in either theme (`--theme dark`).
+
+Floors 4 to 10: recipes live in `recipes_<stream>.py` (run by `recipes.py` with `exec`: call the `add` it provides, never `from recipes import add`),
+materials for those floors in `materials_upper.py`, engraving kinds in `kinds_<stream>.py`, shapes in `u_<stream>_*.py` (run by `build.sh`).
+`python3 recipes.py --check` validates every recipe; `--write` writes the `icon` lines; `--json out --module recipes_x.py` exports one module for `sheet.py`.
