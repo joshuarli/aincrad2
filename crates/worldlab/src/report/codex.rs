@@ -1402,7 +1402,7 @@ impl<'a> Ctx<'a> {
             TraitAbout::Feared(feared)=>{parts.push(Prose::new(format!("Fear of {}.",feared.what)));parts.push(self.fear_in_play(feared));},
         }
         for entry in self.saved.content.nerve_entries.iter().filter(|entry|entry.mark==def.id) {
-            parts.push(Prose::new(format!("{} at level {} leaves this permanent mark, deepening only to III. {}",if entry.held {"Holding"} else {"Breaking"},scales::numeral(entry.level),entry.fight.map_or(String::new(),|effect|format!("During combat: {}.",effect.name())))));
+            parts.push(Prose::new(format!("{} at level {} leaves this permanent mark, deepening only to III.{}",if entry.held {"Holding"} else {"Breaking"},scales::numeral(entry.level),entry.fight.map_or(String::new(),|effect|format!(" During combat: {}.",effect.name())))));
         }
         let does=Prose::join(def.modifiers.iter().map(|modifier|self.person_modifier(modifier,"level")),"; ");
         if !does.is_empty() {parts.push(sentence(does));}
