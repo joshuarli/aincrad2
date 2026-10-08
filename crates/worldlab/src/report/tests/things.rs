@@ -74,7 +74,7 @@ fn a_made_things_sheet_tells_its_making_and_every_change_of_hands_in_order_with_
     // It opens on the whole of it in a line, which is also what hovering over its name says.
     let lede=unlinked(sheet.split("<p class=\"lede\">").nth(1).unwrap().split("</p>").next().unwrap());
     assert_eq!(lede,format!("Made by {} on day 2, passed through 3 hands, tempered to +1, carried into 1 kept fight, now {}'s.",who(0),who(3)));
-    assert!(sheet.contains(&format!(" · Made by {} on day 2, passed through 3 hands, tempered to +1, carried into 1 kept fight, now {}&#39;s\"",who(0),who(3))),"{sheet}");
+    assert!(sheet.contains(&format!("\nMade by {} on day 2, passed through 3 hands, tempered to +1, carried into 1 kept fight, now {}&#39;s\"",who(0),who(3))),"{sheet}");
     // Everyone, the place, the craft and the fight in it open.
     for opened in ["p0","p1","p2","p3",&Ref::Location(town).key(),"e0",&Ref::Term(Term::Skill(recipe.craft)).key()] {
         assert!(sheet.contains(&format!("=\"{opened}\"")),"{opened} is a link in the story");

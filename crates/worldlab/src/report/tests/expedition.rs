@@ -109,7 +109,7 @@ fn a_raids_sheet_tells_it_from_the_call_to_what_came_after_and_its_fight_opens_a
     let fight_line=sheet.split("<li data-line=\"fight\">").nth(1).unwrap().split("</li>").next().unwrap();
     assert!(fight_line.contains("data-ref=\"e0\" data-kind=\"battle\" data-result=\"won\""));
     let library=ctx.library();
-    assert!(sheet_in(&library,"e0").contains("<dt>Fought on</dt><dd><a class=\"chip outing\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"));
+    assert!(sheet_in(&library,"e0").contains(" in an expedition <a class=\"chip outing\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"),"the fight's summary names the outing it was fought on");
     // What came after: within a day of coming home, one of them left.
     let after=sheet.split("data-aftermath>").nth(1).expect("an aftermath").split("</ol>").next().unwrap();
     assert!(plain(after).contains(&format!("Day 4 · 05:20{}",name(1))),"{}",plain(after));
@@ -211,7 +211,7 @@ fn the_codex_states_each_kind_of_trap_with_its_numbers_and_its_wound_is_one_the_
     let entry=|kind|plain(&sheet(&ctx,Ref::Term(crate::report::codex::Term::Trap(kind))));
     let dart=entry(a2_content::TrapKind::Dart);
     for said in ["Dart trap","+ 300 walking or 700 searching, less the trap's difficulty, per thousand","Certain if anyone present believes it is set",
-        "350+, for 72 hours","noticed while walking, it is walked round","-9% of maximum health","puncture in the left arm, open until dressed","Kobold Warrens (difficulty 350)"] {
+        "350+, for 72 hours","noticed while walking, it is walked round","-9% of maximum health","puncture in the left arm, open until dressed","Town Watch Beat (difficulty 350)"] {
         assert!(dart.contains(said),"{said}: {dart}");
     }
     let pit=entry(a2_content::TrapKind::Pit);
