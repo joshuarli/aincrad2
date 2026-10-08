@@ -131,6 +131,10 @@ pub(super) const FACT_SHEETS:usize=16;
 /// How many kept fights a tab gives their own sheet: raids, then boss battles, then fatal
 /// ones, then the hard ones with the most fighters. Narration is the largest thing a sheet holds.
 pub(super) const FIGHT_SHEETS:usize=5;
+/// How many bands and how many expeditions a tab gives their own sheet: the largest bands, and
+/// the raids and then the busiest outings of its stretch.
+pub(super) const BAND_SHEETS:usize=24;
+pub(super) const EXPEDITION_SHEETS:usize=24;
 
 /// How things stood when the floor before a tab's fell: what a later tab measures change against.
 pub(super) struct Before {
@@ -336,6 +340,8 @@ pub(super) struct Ctx<'a> {
     /// The facts and fights of this tab's stretch that have a sheet, and how many were left without one.
     pub(super) fact_budget:OnceCell<Budget<a2_sim::state::FactKey>>,
     pub(super) fight_budget:OnceCell<Budget<FightId>>,
+    pub(super) band_budget:OnceCell<Budget<a2_base::ids::GroupId>>,
+    pub(super) expedition_budget:OnceCell<Budget<ExpeditionId>>,
     pub(super) renown:OnceCell<super::renown::RenownIndex>,
     /// Prior histories shared by all narrated fights in this frozen report.
     pub(super) dossiers:OnceCell<a2_analysis::fights::DossierIndex<'a>>,
@@ -359,7 +365,7 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_to_date:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),fact_budget:OnceCell::new(),fight_budget:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default()}
+        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_to_date:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),fact_budget:OnceCell::new(),fight_budget:OnceCell::new(),band_budget:OnceCell::new(),expedition_budget:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default()}
     }
     /// The events whose first actor is `who`, in the order the chronicle holds them.
     pub(super) fn events_led_by(&self,who:PlayerId)->&[&'a a2_sim::state::ChronicleEvent] {
@@ -419,8 +425,8 @@ impl<'a> Ctx<'a> {
     /// The key of something a drawing's mark opens; its entry joins the library as a mention's does.
     pub(super) fn key(&self,target:Ref)->String {
         let key=target.key();
-        // A mark drawn for someone this tab does not list points at no entry.
-        if let Ref::Player(id)=target&&!self.player_listed(id) {return key;}
+        // A mark drawn for something this tab gives no sheet points at no entry.
+        if !self.has_sheet(target) {return key;}
         if let Ref::Player(id)=target&&self.writing.get().is_none() {self.featured.borrow_mut()[id.index()]=true;}
         let mut library=self.library.borrow_mut();
         if library.known.insert(key.clone()) {library.queued.push_back(target);}
@@ -452,6 +458,35 @@ impl<'a> Ctx<'a> {
             Budget::of(ranked.into_iter().map(|(_,_,id)|id).collect(),FIGHT_SHEETS)
         })
     }
+    /// The bands of this tab's stretch that have a sheet: the largest, then the richest purse, then by band.
+    pub(super) fn band_budget(&self)->&Budget<a2_base::ids::GroupId> {
+        self.band_budget.get_or_init(||{
+            let mut ranked:Vec<_>=self.scoped_bands(super::Scope {since:self.since,places:None}).into_iter().map(|group|(std::cmp::Reverse(group.members.len()),std::cmp::Reverse(group.purse),group.id)).collect();
+            ranked.sort();
+            Budget::of(ranked.into_iter().map(|(_,_,id)|id).collect(),BAND_SHEETS)
+        })
+    }
+    /// The expeditions of this tab's stretch that have a sheet: raids, then the outings with the most fights, then by outing.
+    pub(super) fn expedition_budget(&self)->&Budget<ExpeditionId> {
+        self.expedition_budget.get_or_init(||{
+            let mut ranked:Vec<_>=self.saved.world.expeditions.iter().filter(|expedition|expedition.raid().is_some()||expedition.detail.is_some()&&!expedition.open())
+                .filter(|expedition|self.since.is_none_or(|since|expedition.started>since))
+                .map(|expedition|(expedition.raid().is_none(),std::cmp::Reverse(expedition.tally.fights()),expedition.id)).collect();
+            ranked.sort();
+            Budget::of(ranked.into_iter().map(|(_,_,id)|id).collect(),EXPEDITION_SHEETS)
+        })
+    }
+    /// Whether the tab gives this a sheet of its own. Everything not budgeted has one wherever it is mentioned.
+    pub(super) fn has_sheet(&self,target:Ref)->bool {
+        match target {
+            Ref::Player(id)=>self.player_listed(id),
+            Ref::Fact(key)=>self.fact_budget().granted.contains(&key),
+            Ref::Fight(id)=>self.fight_budget().granted.contains(&id),
+            Ref::Group(id)=>self.band_budget().granted.contains(&id),
+            Ref::Expedition(id)=>self.expedition_budget().granted.contains(&id),
+            _=>true,
+        }
+    }
     /// Whether this tab gives a person a sheet and a row in its directory.
     pub(super) fn player_listed(&self,id:PlayerId)->bool {self.standings.players[id.index()].rank<=LISTED_PLAYERS}
     /// The key of a kept fight's sheet, where the tab's budget gives it one.
@@ -464,12 +499,7 @@ impl<'a> Ctx<'a> {
     fn link(&self,target:Ref,label:Option<&str>,note:Option<&str>)->String {self.link_marked(target,label,note,"")}
     /// The same with attributes of this one mention's own on a term's link.
     fn link_marked(&self,target:Ref,label:Option<&str>,note:Option<&str>,mark:&str)->String {
-        match target {
-            Ref::Fact(key) if !self.fact_budget().granted.contains(&key)=>return escape(&self.label(target)),
-            Ref::Fight(id) if !self.fight_budget().granted.contains(&id)=>return escape(&self.label(target)),
-            Ref::Player(id) if !self.player_listed(id)=>return escape(&label.map_or_else(||self.label(target),str::to_owned)),
-            _=>{},
-        }
+        if !self.has_sheet(target) {return escape(&label.map_or_else(||self.label(target),str::to_owned));}
         let key=self.key(target);
         // A shared sheet reads a player's current standing from the active tab, keeping
         // sheets with identical content reusable across tabs.
