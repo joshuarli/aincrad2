@@ -55,7 +55,17 @@ function expandFragments() {
                 marker.replaceWith(...holder.childNodes);
             } else marker.replaceWith(fragment.content.cloneNode(true));
         }
+        restoreAnchors(root);
         for (const template of root.querySelectorAll('template')) expand(template.content);
+    }
+    // An anchor that names only its key gets the class and kind the key's first letter implies.
+    const kinds = JSON.parse(document.getElementById('anchor-kinds').textContent);
+    function restoreAnchors(root) {
+        for (const anchor of root.querySelectorAll('a[data-ref]:not([data-kind])')) {
+            const [className, kind] = kinds[anchor.dataset.ref[0]];
+            anchor.className = className;
+            anchor.dataset.kind = kind;
+        }
     }
     expand(document);
     bank.remove();

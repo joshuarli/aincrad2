@@ -141,11 +141,8 @@ pub(super) struct Before {
 /// How much of a long dated timeline a sheet tells: its first `STORY_HEAD` lines and its
 /// last `STORY_TAIL`, with a line saying how many came between. A band's sworn promises or a
 /// busy life run to hundreds of lines nobody reads through, and every tab that mentions them stores them again.
-pub(super) const STORY_HEAD:usize=12;
-pub(super) const STORY_TAIL:usize=28;
-/// A brief sheet tells a shorter story.
-pub(super) const BRIEF_STORY_HEAD:usize=3;
-pub(super) const BRIEF_STORY_TAIL:usize=5;
+pub(super) const STORY_HEAD:usize=8;
+pub(super) const STORY_TAIL:usize=16;
 /// Items cut to `head` at the front and `tail` at the back, and how many lay between them.
 pub(super) fn trimmed<T>(mut items:Vec<T>,head:usize,tail:usize)->(Vec<T>,usize,Vec<T>) {
     if items.len()<=head+tail+1 {return (items,0,Vec::new());}

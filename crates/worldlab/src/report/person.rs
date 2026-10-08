@@ -36,8 +36,8 @@ const SECTIONS:&[Section]=&[
     Section {title:"Things of note",headed:false,column:Column::Aside,render:|ctx,id|ctx.things_of(id)},
 ];
 
-/// The sections a brief sheet keeps. The lifeline is left to full sheets: its six drawings are most of what a sheet weighs.
-const BRIEF:&[&str]=&["Figures","Life story"];
+/// The sections a brief sheet keeps. The lifeline and the life story are left to full sheets: its drawings and its long lines are most of what a sheet weighs, and every tab stores its own copy.
+const BRIEF:&[&str]=&["Figures"];
 
 impl Ctx<'_> {
     /// Whether this person has the brief sheet in this tab.

@@ -23,9 +23,7 @@ impl Ctx<'_> {
             merged.push(Item::Line(line));
         }
         merged.extend(outings.map(Item::Outing));
-        // A brief sheet keeps a short story.
-        let (head,tail)=if self.is_brief(id) {(super::super::sheets::BRIEF_STORY_HEAD,super::super::sheets::BRIEF_STORY_TAIL)} else {(super::super::sheets::STORY_HEAD,super::super::sheets::STORY_TAIL)};
-        let (front,between,back)=super::super::sheets::trimmed(merged,head,tail);
+        let (front,between,back)=super::super::sheets::trimmed(merged,super::super::sheets::STORY_HEAD,super::super::sheets::STORY_TAIL);
         let told=|item:Item|match item {
             Item::Outing(expedition)=>{let (days,told)=self.expedition_told(expedition);context! {days,told=>html(told),why=>"",opens=>""}},
             Item::Line(line)=>context! {
