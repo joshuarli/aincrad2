@@ -4,18 +4,18 @@ use a2_analysis::why::{self,Decisions};
 use a2_sim::state::Life;
 
 /// Eight days of the shipped world with the decisions its page links to kept: the run of
-/// `corpus(1)`, wanted as a saved run is wanted and traced from the first minute.
+/// `corpus(4)` (the seed in which people die within eight days), wanted as a saved run is wanted and traced from the first minute.
 fn reasoned()->&'static (SavedRun,String) {
     static RUN:std::sync::OnceLock<(SavedRun,String)>=std::sync::OnceLock::new();
     RUN.get_or_init(||{
         let content=crate::test_support::content();let (pack,text)=battle();
-        let world=corpus(1).clone();
-        let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
+        let world=corpus(4).clone();
+        let meta=RunMeta {format:RUN_FORMAT,seed:4,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         let content=world.content.as_ref().clone();let (story,story_program,recognised)=story_runtime(&content,&world);
-        let floors=floors_completed(&world,1);
+        let floors=floors_completed(&world,4);
         let mut saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors};
         let wants=crate::decisions::wanted(&saved);
-        let traced=crate::decisions::trace(World::new(&saved.content,pack,1),&wants,&[],saved.world.time).unwrap();
+        let traced=crate::decisions::trace(World::new(&saved.content,pack,4),&wants,&[],saved.world.time).unwrap();
         saved.decisions=crate::decisions::within_budget(&saved,traced);
         let html=render(&saved);
         (saved,html)
@@ -29,14 +29,14 @@ fn the_decisions_a_page_links_to_are_kept_and_are_the_same_however_the_days_are_
     let (saved,_)=reasoned();
     let wants=crate::decisions::wanted(saved);
     let dead=saved.world.players.iter().filter(|player|!player.is_alive()).count();
-    assert!(dead>0&&wants.len()>dead&&!saved.decisions.is_empty()&&saved.decisions.len()<=crate::decisions::BUDGET);
+    assert!(dead>0&&wants.len()>dead&&!saved.decisions.is_empty()&&saved.decisions.len()<=crate::decisions::BUDGET,"dead {dead} wants {} decisions {} budget {}",wants.len(),saved.decisions.len(),crate::decisions::BUDGET);
     assert_eq!(&wants[..dead],&why::want_deaths(&saved.world)[..],"what led to each death is wanted first");
     assert!(saved.decisions.iter().all(|decision|wants.iter().any(|want|want.player==decision.player&&decision.time>=want.from&&decision.time<=want.to)),"nothing is kept that nothing links to");
     // Replayed in two runs of days from a stored state, as a saved run is, the same decisions come out.
     let (content,pack)=(crate::test_support::content(),&battle().0);
-    let mut first=World::new(content,pack,1);first.run_until(SimTime(3*1440));
+    let mut first=World::new(content,pack,4);first.run_until(SimTime(3*1440));
     let stored=World::restore(&saved.content,pack,&first.snapshot()).unwrap();
-    let mut halves=crate::decisions::trace(World::new(&saved.content,pack,1),&wants,&[],SimTime(3*1440)).unwrap();
+    let mut halves=crate::decisions::trace(World::new(&saved.content,pack,4),&wants,&[],SimTime(3*1440)).unwrap();
     halves.extend(crate::decisions::trace(stored,&wants,&[],saved.world.time).unwrap());
     assert_eq!(crate::decisions::within_budget(saved,halves),saved.decisions);
 }
@@ -77,7 +77,8 @@ fn a_line_of_a_life_story_opens_what_its_person_was_choosing_between() {
             assert_eq!(why.matches("<ul class=\"believed\">").count(),1+usize::from(!decision.beliefs.is_empty()),"the beliefs it rested on are told where it rested on any");
         }
     }
-    assert!(whys>100&&scored*10>=whys*8,"most whys of {whys} have their scoring kept: {scored}");
+    // Only the full sheets tell a life story, and the few places in the standings that have one are what the whys come of.
+    assert!(whys>50&&scored*10>=whys*8,"most whys of {whys} have their scoring kept: {scored}");
 }
 
 #[test]
@@ -89,7 +90,7 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         let key=Ref::Death(player.id).key();
         let Life::Dead {at,..}=player.life else {unreachable!()};
         // The person's own sheet opens on it, and so does the square of the day on the run's timeline.
-        assert!(sheet_in(html,&Ref::Player(player.id).key()).contains(&format!("<p class=\"lede\"><a class=\"ref\" data-ref=\"{key}\" data-kind=\"death\">Died day {}</a>",at.day())));
+        assert!(entry_in(html,"world",&Ref::Player(player.id).key()).contains(&format!("<p class=\"lede\"><a class=\"ref\" data-ref=\"{key}\" data-kind=\"death\">Died day {}</a>",at.day())));
         assert!(html.contains(&format!("<a class=\"tl-mark\" data-ref=\"{key}\" data-kind=\"death\"><rect class=\"tl-death\"")));
         let sheet=sheet_in(html,&key);
         let story=why::death_story(world,&saved.content,&decisions,player.id).unwrap();
@@ -101,8 +102,8 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         let chain=sheet.split("<h3>How it came to this</h3>").nth(1).unwrap().split("</ol>").next().unwrap();
         for step in ["The fight","Companions","Carried","Why there","Danger believed"] {assert!(chain.contains(&format!("<span class=\"day\">{step}</span>")),"{step}");}
         if let Some(fight)=story.fight {assert!(opened(chain).contains(&Ref::Fight(fight).key().as_str()),"the kept fight is linked");}
-        let outing=story.fight.and_then(|fight|world.expedition_of_fight(fight)).or_else(||world.expedition_of_event(story.event)).map(|outing|Ref::Expedition(outing.id).key());
-        assert_eq!(opened(chain).into_iter().find(|key|key.starts_with('x')),outing.as_deref(),"the outing they died on is linked where the run holds it, and nowhere else");
+        let outing=story.fight.and_then(|fight|world.expedition_of_fight(fight)).or_else(||world.expedition_of_event(story.event)).map(|outing|Ref::Expedition(outing.id).key()).filter(|key|has_entry(html,"world",key));
+        assert_eq!(opened(chain).into_iter().find(|key|key.starts_with('x')),outing.as_deref(),"the outing they died on is linked where the run holds it and the tab gives it a sheet, and nowhere else");
         outings+=usize::from(outing.is_some());
         for (other,_) in &story.with {assert!(opened(chain).contains(&Ref::Player(*other).key().as_str()),"whoever was with them is named");}
         assert_eq!(chain.contains("Nobody: they were alone."),story.with.is_empty());

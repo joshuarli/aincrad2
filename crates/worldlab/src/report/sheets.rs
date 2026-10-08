@@ -466,12 +466,12 @@ impl<'a> Ctx<'a> {
             Budget::of(ranked.into_iter().map(|(_,_,id)|id).collect(),BAND_SHEETS)
         })
     }
-    /// The expeditions of this tab's stretch that have a sheet: raids, then the outings whose logs were kept, then the rest, the most fights first within each.
+    /// The expeditions of this tab's stretch that have a sheet: raids, then the outings someone did not come back from, then those whose logs were kept, then the rest, the most fights first within each.
     pub(super) fn expedition_budget(&self)->&Budget<ExpeditionId> {
         self.expedition_budget.get_or_init(||{
             let mut ranked:Vec<_>=self.saved.world.expeditions.iter()
                 .filter(|expedition|self.since.is_none_or(|since|expedition.started>since))
-                .map(|expedition|(if expedition.raid().is_some() {0} else if expedition.detail.is_some()&&!expedition.open() {1} else {2},std::cmp::Reverse(expedition.tally.fights()),expedition.id)).collect();
+                .map(|expedition|(if expedition.raid().is_some() {0} else if !expedition.lost.is_empty() {1} else if expedition.detail.is_some()&&!expedition.open() {2} else {3},std::cmp::Reverse(expedition.tally.fights()),expedition.id)).collect();
             ranked.sort();
             Budget::of(ranked.into_iter().map(|(_,_,id)|id).collect(),EXPEDITION_SHEETS)
         })
