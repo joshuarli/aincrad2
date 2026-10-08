@@ -84,7 +84,7 @@ pub(crate) struct Tally { pub per: Vec<usize>, pub distinct: Option<usize>, pub 
 
 /// A line told of whoever holds one of the `of` variables.
 #[derive(Clone, Debug)]
-pub struct ToldLine { pub of: Vec<usize>, pub pieces: Vec<Piece> }
+pub struct ToldLine { pub of: Vec<usize>, pub pieces: Vec<Piece>, pub many: Option<Vec<Piece>> }
 
 #[derive(Clone, Debug)]
 pub struct HistoryLine { pub chapter: Chapter, pub pieces: Vec<Piece> }
@@ -301,7 +301,7 @@ impl Compiler<'_> {
         let told = source.told.iter().map(|line| {
             let of = line.of.iter().map(|name| bound(name).and_then(|variable| if cast.iter().any(|(member, _)| *member == variable) { Ok(variable) } else { fail(format!("a line is told of `{name}`, who is not in the cast")) })).collect::<Result<Vec<_>, _>>()?;
             if of.is_empty() { return fail("a told line names nobody it is told of".into()); }
-            Ok(ToldLine { of, pieces: self.line(&line.text, tally.as_ref(), true)? })
+            Ok(ToldLine { of, pieces: self.line(&line.text, tally.as_ref(), true)?, many: line.many.as_deref().map(|many| self.many_line(many)).transpose()? })
         }).collect::<Result<Vec<_>, StoryError>>()?;
         let history = source.history.iter().map(|line| Ok(HistoryLine { chapter: line.chapter, pieces: self.line(&line.text, tally.as_ref(), false)? })).collect::<Result<Vec<_>, StoryError>>()?;
         Ok(Pattern { variables: self.variables.into_iter().map(|(name, _)| name).collect(), stages, filters, negatives, tally, cast, told, history })
@@ -460,6 +460,23 @@ impl Compiler<'_> {
                 }, Type::Bool))
             }
         }
+    }
+
+    /// A counted line stands for several matches, so it may name only how many, when they began and ended, and who else was in them.
+    fn many_line(&self, text: &str) -> Result<Vec<Piece>, StoryError> {
+        let mut pieces = Vec::new();
+        let mut rest = text;
+        while let Some(open) = rest.find('{') {
+            if open > 0 { pieces.push(Piece::Text(rest[..open].to_owned())); }
+            let close = rest[open..].find('}').map(|close| open + close).ok_or_else(|| StoryError(format!("line `{text}` has an unclosed token")))?;
+            pieces.push(match &rest[open + 1..close] {
+                "count" => Piece::Count, "first-day" => Piece::FirstDay, "last-day" => Piece::LastDay, "others" => Piece::Others,
+                other => return fail(format!("counted line `{text}` names `{{{other}}}`; it may name only count, first-day, last-day and others")),
+            });
+            rest = &rest[close + 1..];
+        }
+        if !rest.is_empty() { pieces.push(Piece::Text(rest.to_owned())); }
+        Ok(pieces)
     }
 
     /// Resolves the tokens of an authored line. Under a tally a match holds only its key,

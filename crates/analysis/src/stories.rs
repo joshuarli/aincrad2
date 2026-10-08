@@ -173,9 +173,30 @@ impl Teller<'_> {
                 // Only an argument a fact turned out not to have is unbound in a match; a schema cannot know a fact's arity.
                 Piece::Variable(variable) => told.push(matched.values[*variable].as_ref().map_or_else(|| "something".into(), |value| self.value(value))),
                 Piece::Others => told.push(self.row(others.iter().map(|player| self.person(*player)).collect())),
+                Piece::Count => told.push("1"),
                 Piece::FirstDay => told.push(self.day(matched.evidence[0])),
                 Piece::LastDay => told.push(self.day(*matched.evidence.last().expect("a match rests on events"))),
                 Piece::StageDay(stage) => told.push(self.day(matched.evidence[*stage])),
+            }
+        }
+        told
+    }
+
+    /// A counted line standing for several matches of one pattern in one life: how many, from the day
+    /// the first began to the day the last ended, and everyone else who was in them.
+    fn say_counted(&self, matches: &[&StoryMatch], pieces: &[Piece], player: PlayerId) -> Told {
+        let others: BTreeSet<PlayerId> = matches.iter().flat_map(|matched| self.people(matched)).filter(|other| *other != player).collect();
+        let first = matches.iter().map(|matched| matched.evidence[0]).min_by_key(|event| (self.world.chronicle[event.index()].time, *event)).expect("several matches");
+        let last = matches.iter().map(|matched| matched.completed).max_by_key(|event| (self.world.chronicle[event.index()].time, *event)).expect("several matches");
+        let mut told = Told::default();
+        for piece in pieces {
+            match piece {
+                Piece::Text(text) => told.push(text.as_str()),
+                Piece::Count => told.push(matches.len().to_string().as_str()),
+                Piece::FirstDay => told.push(self.day(first)),
+                Piece::LastDay => told.push(self.day(last)),
+                Piece::Others => told.push(self.row(others.iter().map(|other| self.person(*other)).collect())),
+                Piece::Variable(_) | Piece::StageDay(_) => unreachable!("a counted line names only count, days and others"),
             }
         }
         told
@@ -186,6 +207,7 @@ impl Teller<'_> {
     pub fn lines(&self, matches: &[StoryMatch]) -> Vec<StoryLine> {
         let time = |event: &EventId| self.world.chronicle[event.index()].time;
         let mut shared = BTreeMap::<(u16, usize, PlayerId), Vec<&StoryMatch>>::new();
+        let mut singles = BTreeMap::<(u16, usize, PlayerId), Vec<&StoryMatch>>::new();
         let mut lines = Vec::new();
         for matched in matches.iter().filter(|matched| !matched.repeat) {
             let weight = self.program.definition.patterns[usize::from(matched.pattern)].weight;
@@ -195,11 +217,26 @@ impl Teller<'_> {
                     if named.domain.0 != ChronicleDomain::Person as u16 { continue; }
                     let player = PlayerId(named.id);
                     if line.pieces.contains(&Piece::Others) { shared.entry((matched.pattern, index, player)).or_default().push(matched); continue; }
-                    // What was counted up to is told from its first event to its last; anything else on the day it completed.
-                    let to = time(&matched.completed);
-                    let from = if self.program.definition.patterns[usize::from(matched.pattern)].tally.is_some() { time(&matched.evidence[0]) } else { to };
-                    lines.push(StoryLine { player, pattern: matched.pattern, from, to, told: self.say(matched, &line.pieces, &[]), evidence: matched.evidence.clone(), weight });
+                    singles.entry((matched.pattern, index, player)).or_default().push(matched);
                 }
+            }
+        }
+        // Several matches of one pattern in one life are one line where the pattern has a counted form:
+        // a story true of a life many times over is told once, with how often.
+        for ((pattern, index, player), matches) in singles {
+            let line = &self.program.told(pattern)[index];
+            let weight = self.program.definition.patterns[usize::from(pattern)].weight;
+            if let (Some(many), true) = (&line.many, matches.len() > 1) {
+                let evidence: BTreeSet<EventId> = matches.iter().flat_map(|matched| matched.evidence.iter().copied()).collect();
+                let evidence: Vec<EventId> = evidence.into_iter().collect();
+                lines.push(StoryLine { player, pattern, from: evidence.iter().map(time).min().expect("a match rests on events"), to: evidence.iter().map(time).max().expect("a match rests on events"), told: self.say_counted(&matches, many, player), evidence, weight });
+                continue;
+            }
+            for matched in matches {
+                // What was counted up to is told from its first event to its last; anything else on the day it completed.
+                let to = time(&matched.completed);
+                let from = if self.program.definition.patterns[usize::from(pattern)].tally.is_some() { time(&matched.evidence[0]) } else { to };
+                lines.push(StoryLine { player, pattern, from, to, told: self.say(matched, &line.pieces, &[]), evidence: matched.evidence.clone(), weight });
             }
         }
         for ((pattern, index, player), matches) in shared {

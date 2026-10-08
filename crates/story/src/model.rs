@@ -90,7 +90,7 @@ pub struct CastDef { pub variable: String, pub as_domain: Option<String> }
 /// How a match reads in the life of one of its cast: the cast variables whose holder the
 /// line is told of, and its words.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct ToldDef { pub of: Vec<String>, pub text: String }
+pub struct ToldDef { pub of: Vec<String>, pub text: String, pub many: Option<String> }
 
 /// The chapters of a world's history a storylet can speak in.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -141,6 +141,8 @@ pub enum Piece {
     Others,
     FirstDay,
     LastDay,
+    /// How many matches of the pattern a counted line stands for.
+    Count,
     /// The day of one stage's event; staged matches only.
     StageDay(usize),
 }

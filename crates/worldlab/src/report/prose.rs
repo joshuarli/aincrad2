@@ -133,9 +133,11 @@ pub fn measure(saved:&SavedRun,render:bool)->Prose {
     let mut holders=BTreeMap::<String,usize>::new();
     let mut shapes=BTreeSet::<String>::new();
     let mut biography_lines=0usize;
+    let mut told_texts=hashbrown::HashSet::<(PlayerId,String)>::new();
     for player in &world.players {
         let items=ctx.story_items(player.id);let nerve=ctx.biographies.nerve(player.id);
         if !items.is_empty()||!nerve.is_empty() {told_lives+=1;}
+        for item in &items {if let StoryItem::Line(line)=item {told_texts.insert((player.id,line.text.clone()));}}
         let mut mine=BTreeSet::new();
         let mut covered=BTreeSet::new();
         for item in &items {
@@ -197,8 +199,12 @@ pub fn measure(saved:&SavedRun,render:bool)->Prose {
     let evidence_missing=sentences.life.iter().chain(&sentences.ties).chain(&sentences.chapters).filter(|sentence|!sentence.evidence).count();
     // Storylets: how many lives each touches, and how much of the chronicle they read.
     let program=&saved.story_program;
+    // A storylet is noise by the lives its line is told in, not by the lives it recognises: a shape that is
+    // true of many may still be told of few.
     let mut by_pattern=BTreeMap::<u16,BTreeSet<PlayerId>>::new();
-    for StoryLine {player,pattern,..} in &saved.recognised.lines {by_pattern.entry(*pattern).or_default().insert(*player);}
+    for StoryLine {player,pattern,told,..} in &saved.recognised.lines {
+        if told_texts.contains(&(*player,told.text.clone())) {by_pattern.entry(*pattern).or_default().insert(*player);}
+    }
     let noisy:Vec<String>=by_pattern.iter().filter(|(_,lives)|share(lives.len(),world.players.len())>MAX_STORYLET_LIVES).map(|(pattern,lives)|format!("{} ({} lives)",program.definition.patterns[usize::from(*pattern)].name,lives.len())).collect();
     let read:BTreeSet<&str>=program.definition.patterns.iter().flat_map(|pattern|pattern.stages.iter().chain(pattern.unless.iter().map(|negative|&negative.stage))).flat_map(|stage|stage.kinds.iter().map(String::as_str)).collect();
     let mut measures=vec![

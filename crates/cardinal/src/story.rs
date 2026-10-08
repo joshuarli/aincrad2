@@ -86,10 +86,11 @@ fn parse_pattern(source: &SourceNode) -> Result<PatternDef> {
             "required" => { unique_child(source,node,&mut seen)?; validate_shape(source,node,0,0,&[],false)?; pattern.required=true; }
             // A line told of whoever holds one of the named cast variables; the last string is the line.
             "told" => {
-                validate_string_args(source,node,2,usize::MAX,&[],false)?;
+                validate_string_args(source,node,2,usize::MAX,&[("many",PropertyType::String)],false)?;
                 let mut of: Vec<String> = positional_strings(node).map(str::to_owned).collect();
                 let text = of.pop().expect("validated");
-                pattern.told.push(ToldDef { of, text });
+                let many = node.prop("many").and_then(|value| value.as_string()).map(str::to_owned);
+                pattern.told.push(ToldDef { of, text, many });
             }
             "history" => { validate_string_args(source,node,2,2,&[],false)?; pattern.history.push(HistoryDef { chapter: Chapter::parse(string(node,0).expect("validated")).ok_or_else(||source.error("history speaks in the company, work, consequences, reach or nerve chapter"))?, text: string(node,1).expect("validated").to_owned() }); }
             other => return Err(source.error(format!("unknown story pattern field `{other}`"))),

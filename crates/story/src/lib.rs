@@ -24,7 +24,7 @@ impl core::fmt::Display for StoryError {
 }
 impl std::error::Error for StoryError {}
 
-pub const STORY_FORMAT: u32 = 4;
+pub const STORY_FORMAT: u32 = 5;
 const STORY_MAGIC: [u8; 4] = *b"A2ST";
 
 impl StoryPack {

@@ -4,18 +4,21 @@ storylet "courtship-kept" {
     kind "observe"
     stage "first" { kind "date-kept"; bind "suitor" "p"; bind "companion" "q"; bind "promise" "c"; }
     stage "again" { kind "date-kept"; bind "suitor" "p"; bind "companion" "q"; bind "promise" "d"; where "ne(c, d)"; within "first" days=30; }
+    stage "third" { kind "date-kept"; bind "suitor" "p"; bind "companion" "q"; bind "promise" "e"; where "ne(c, e)"; where "ne(d, e)"; within "again" days=30; }
     cast "p" "q"
     weight 650
-    told "p" "Kept returning to spend time with {q}."
-    told "q" "Shared a courtship with {p}."
-    history "company" "{p} and {q} kept dates on days {first.day} and {again.day}."
+    told "p" "Kept returning to spend time with {q}." many="Courted {others}, in {count} courtships."
+    told "q" "Shared a courtship with {p}." many="Was courted by {others}, in {count} courtships."
+    history "company" "{p} and {q} kept dates on days {first.day}, {again.day} and {third.day}."
 }
 fixture "courtship-kept" {
     event "first" kind="date-kept" day=1 { suitor 1; companion 2; promise 0; }
     event "again" kind="date-kept" day=5 { suitor 1; companion 2; promise 1; }
     event "other" kind="date-kept" day=6 { suitor 3; companion 4; promise 2; }
-    expect "again" 1 2
-    miss "other" at="first"
+    event "third" kind="date-kept" day=9 { suitor 1; companion 2; promise 3; }
+    expect "third" 1 2
+    miss "again" at="first"
+    miss "other" at="again"
 }
 
 storylet "marriage-declared" {

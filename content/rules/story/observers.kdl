@@ -109,8 +109,8 @@ storylet "broken-commitment-refusal" {
     cast "a" "b"
     weight 800
     cooldown-minutes 1440
-    told "a" "Refused {b}'s proposal, citing an earlier broken promise."
-    told "b" "Had a proposal refused by {a}, who cited an earlier broken promise."
+    told "a" "Refused {b}'s proposal, citing an earlier broken promise." many="Turned away proposals {count} times, each time citing a promise already broken, the last on day {last-day}."
+    told "b" "Had a proposal refused by {a}, who cited an earlier broken promise." many="Had proposals refused {count} times by people who cited promises they had broken, the last on day {last-day}."
     history "consequences" "On day {refusal.day}, {a} refused a proposal from {b}. The refusal cites a promise {b} broke on day {broken.day}."
 }
 
@@ -139,28 +139,30 @@ storylet "recurring-party" {
         bind "members" "x" "y" "z"
     }
     per "x" "y" "z"
-    at-least 5
+    at-least 8
     cast "x" "y" "z"
     weight 800
     cooldown-minutes 1440
     // Worlds that run their full length are expected to show this one.
     required
-    told "x" "y" "z" "Kept returning to the hunt with {others}."
-    history "company" "A recurring hunting group brought together {x}, {y} and {z}. By day {last-day} they had hunted together five times, the first of them on day {first-day}."
+    told "x" "y" "z" "Kept returning to the hunt with {others}." many="Hunted again and again with {others}, in {count} different companies."
+    history "company" "A recurring hunting group brought together {x}, {y} and {z}. By day {last-day} they had hunted together eight times, the first of them on day {first-day}."
 }
 
 fixture "recurring-party" {
-    event "one" kind="party-hunt" day=1 { members 1 2 3 4; wins 2 }
+    event "h1" kind="party-hunt" day=1 { members 1 2 3; wins 1 }
     event "pair" kind="party-hunt" day=1 minute=30 { members 8 9; wins 1 }
-    event "two" kind="party-hunt" day=2 { members 1 2 3; wins 2 }
-    event "three" kind="party-hunt" day=3 { members 3 2 1; wins 0 }
-    event "four" kind="party-hunt" day=4 { members 1 2 3 5; wins 4 }
-    event "five" kind="party-hunt" day=5 { members 1 2 3; wins 1 }
-    event "six" kind="party-hunt" day=6 { members 1 2 3; wins 1 }
-    expect "five" 1 2 3
+    event "h2" kind="party-hunt" day=2 { members 1 2 3; wins 2 }
+    event "h3" kind="party-hunt" day=3 { members 1 2 3; wins 0 }
+    event "h4" kind="party-hunt" day=4 { members 1 2 3; wins 1 }
+    event "h5" kind="party-hunt" day=5 { members 1 2 3; wins 2 }
+    event "h6" kind="party-hunt" day=6 { members 1 2 3; wins 0 }
+    event "h7" kind="party-hunt" day=7 { members 1 2 3; wins 1 }
+    event "h8" kind="party-hunt" day=8 { members 1 2 3; wins 2 }
+    event "h9" kind="party-hunt" day=9 { members 1 2 3; wins 0 }
+    expect "h8" 1 2 3
     miss "pair" at="hunt"
-    miss "four" at="tally"
-    miss "six" at="tally"
+    miss "h7" at="tally"
 }
 
 // A death is among the recorded causes of someone taking up another career.

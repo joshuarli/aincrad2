@@ -190,7 +190,7 @@ fn a_pattern_with_no_bounded_plan_or_ill_typed_parts_is_refused_naming_what_is_w
     let any = refused(pattern("p", vec![stage("anything", &[], &[("event", &["e"])], &[], &[])], &["e"]));
     assert!(any.contains("needs a kind"), "{any}");
     let mut worded = pattern("p", vec![stage("change", &["trade"], &[("who", &["p"])], &[], &[])], &["p"]);
-    worded.told.push(ToldDef { of: vec!["p".into()], text: "Took up {career}.".into() });
+    worded.told.push(ToldDef { of: vec!["p".into()], text: "Took up {career}.".into(), many: None });
     assert!(refused(worded).contains("unknown token `{career}`"));
 }
 
