@@ -8,7 +8,8 @@ M = {}
 def mat(name, base, shade_t=0.24, light_t=0.28, shade=None, light=None):
     b = rgb(base)
     M[name] = (base, shade or hx(mix(b, INK, shade_t)), light or hx(mix(b, PLATE, light_t)))
-exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'materials.py')).read())
+for _f in ['materials.py'] + sorted(f for f in os.listdir(os.path.dirname(os.path.abspath(__file__))) if f.startswith('materials_') and f.endswith('.py')):
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), _f)).read())
 lines = ['pack "codex"', '', '// The ink, the plate and every material. Tones: base, a shade, a light.', f'ink "{hx(INK)}"', f'plate "{hx(PLATE)}"', '']
 for k, (b, s, l) in M.items(): lines.append(f'material "{k}" base="{b}" shade="{s}" light="{l}"')
 open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'content', 'icons', 'palette.kdl'), 'w').write('\n'.join(lines) + '\n')

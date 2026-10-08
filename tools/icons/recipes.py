@@ -5,10 +5,11 @@ REPO = pathlib.Path(__file__).resolve().parents[2]
 
 def R(shape, a, b=None, c=None): return (shape, a, b, c)
 S, FS = 'fish-slim', 'fish-deep'
-r = {}
+r = {}; SRC = {}; _cur = ['recipes.py']
 def add(shape, rows):
     for name, *mats in rows:
-        r[name] = R(shape, *mats)
+        assert name not in r or SRC[name] == _cur[0], ('recipe given twice', name, SRC[name], _cur[0])
+        r[name] = R(shape, *mats); SRC[name] = _cur[0]
 
 # ---- fish -----------------------------------------------------------------------------------------------------------------
 add('fish-slim', [
@@ -189,6 +190,12 @@ add('curtain', [('Sacking Curtains', 'linen', 'oak')]); add('chest', [('Plank Ch
 add('book', [('Hoops and Hinges', 'bog-iron', 'linen', 'stone'), ('Straight Seams', 'lapis', 'linen', 'bronze'), ("The Joiner's Rule", 'oak', 'linen', 'bronze'),
              ('The Common Pot', 'clay', 'linen', 'bronze'), ('Small Beer and Better', 'amber', 'linen', 'bronze'), ('On Keeping House', 'fern', 'linen', 'bronze')])
 
+# Floors 4 to 10 and the whimsy things: one module per workstream, recipes_*.py, each calling add(...) and sharing r.
+import os
+for _f in sorted(f for f in os.listdir(os.path.dirname(os.path.abspath(__file__))) if f.startswith('recipes_') and f.endswith('.py')):
+    _cur[0] = _f
+    exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), _f)).read())
+
 ORPHANS = {2: ['Seal Head Staff'], 3: ['Rootfather Splitter']}
 ORPHAN_NOTE = '// Things the codex does not describe yet; these are drawn from the world pack recipe.'
 SLOTS = {}  # shape -> number of slots, read from the shape file's comment
@@ -204,7 +211,7 @@ def line(name, rec):
         assert len(chosen) == len(sl), (name, shape, 'slots', sl, 'materials', mats)
     return f'icon "{name}" shape="{shape}" ' + ' '.join(f'{k}="{chosen[k]}"' for k in sl)
 
-FILES = [(f'floors/{f}/codex.kdl', ORPHANS.get(f, [])) for f in (1, 2, 3)] + [
+FILES = [(f'floors/{f}/codex.kdl', ORPHANS.get(f, [])) for f in range(1, 11)] + [(f'floors/{f}/whimsy-codex.kdl', []) for f in range(1, 11)] + [
     ('apothecary/codex.kdl', []), ('larder/codex.kdl', []), ('rules/codex/furnishings.kdl', []), ('rules/codex/library.kdl', [])]
 
 def main(write):
@@ -233,10 +240,11 @@ def main(write):
             new += ['', ORPHAN_NOTE] + [line(n, r[n]) for n in orphans]; used.update(orphans)
         out[rel] = '\n'.join(new).rstrip('\n') + '\n'
     unknown = sorted(set(r) - used)
-    print('missing:', missing); print('unused:', unknown)
-    if write and not missing:
+    print('missing:', len(missing)); print('unused:', unknown)
+    if '--missing' in sys.argv: print('\n'.join(n for _, n in missing))
+    if write and (not missing or '--partial' in sys.argv):
         for rel, t in out.items(): (REPO / 'content' / rel).write_text(t)
-def export(path):
+def export(path, module=None):
     """Recipes grouped by the codex file they are written in, for sheet.py --recipes."""
     import json
     groups = {}
@@ -245,13 +253,26 @@ def export(path):
         names = re.findall(r'^(?:item|creature) "([^"]+)"', text, re.M)
         rows = []
         for n in names + orphans:
-            if n not in r: continue
+            if n not in r or (module and SRC[n] != module): continue
             shape, *mats = r[n]; sl = slots_of(shape); mats = [m for m in mats if m]
             ch = dict(zip(sl, mats)) if len(mats) == len(sl) else {k: v for k, v in zip('abc', mats) if k in sl}
             rows.append([n, shape, ch])
         groups[rel] = rows
     json.dump(groups, open(path, 'w'))
 
+def check():
+    """Every recipe names a shape that exists, a material that exists for each of its slots, and no more."""
+    pal = set(re.findall(r'^material "([^"]+)"', (REPO / 'content/icons/palette.kdl').read_text(), re.M)); bad = 0
+    for name, (shape, *mats) in r.items():
+        f = REPO / 'content/icons/shapes' / f'{shape}.svg'
+        if not f.exists(): print('NO SHAPE', name, shape); bad += 1; continue
+        try: line(name, r[name])
+        except AssertionError as e: print('SLOTS', e); bad += 1; continue
+        for m in mats:
+            if m and m not in pal: print('NO MATERIAL', name, m); bad += 1
+    print('checked', len(r), 'recipes,', bad, 'bad')
+
 if __name__ == '__main__':
-    if '--json' in sys.argv: export(sys.argv[sys.argv.index('--json') + 1])
+    if '--check' in sys.argv: check(); sys.exit()
+    if '--json' in sys.argv: export(sys.argv[sys.argv.index('--json') + 1], sys.argv[sys.argv.index('--module') + 1] if '--module' in sys.argv else None)
     else: main('--write' in sys.argv)

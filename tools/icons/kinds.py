@@ -53,3 +53,8 @@ KINDS = {
     'taurus-hammer': {'a': F_, 'b': C_, 'c': M}, 'taurus-rings': {'a': F_, 'b': L_, 'c': M},
     'elf-cloaked': {'a': 'smooth', 'b': C_, 'c': M}, 'elf-lancer': {'a': 'smooth', 'b': C_, 'c': M}, 'elf-sentinel': {'a': 'smooth', 'b': C_, 'c': M},
 }
+
+# Shapes of floors 4 to 10 register their kinds in kinds_<stream>.py, each of which updates KINDS.
+import os as _os
+for _f in sorted(f for f in _os.listdir(_os.path.dirname(_os.path.abspath(__file__))) if f.startswith('kinds_') and f.endswith('.py')):
+    exec(open(_os.path.join(_os.path.dirname(_os.path.abspath(__file__)), _f)).read())

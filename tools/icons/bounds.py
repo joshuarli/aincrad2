@@ -1,5 +1,6 @@
 import re, glob, os, sys
 FIX = '--fix' in sys.argv
+ONLY = [a for a in sys.argv[1:] if not a.startswith('--')]  # shape names; none means every shape
 def num(v):
     t = ('%.2f' % v).rstrip('0').rstrip('.')
     return '0' if t == '-0' else t
@@ -23,6 +24,7 @@ def refit(t, lo, hi):
     return re.sub(r' d="([^"]+)"', path, t)
 bad = 0
 for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'content', 'icons', 'shapes', '*.svg'))):
+    if ONLY and os.path.basename(f)[:-4] not in ONLY: continue
     t = open(f).read()
     xs, ys = [], []
     for d in re.findall(r' d="([^"]+)"', t):
