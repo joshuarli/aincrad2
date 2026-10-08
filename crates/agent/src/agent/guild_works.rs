@@ -39,6 +39,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
     }
     if power(GuildPower::Marshal)||guild.squads.iter().any(|squad|squad.captain==view.me.id) {
         let Some(at)=guild.aim.as_ref().and_then(|aim|match aim {GuildAim::Boss(boss)=>Some(content.bosses[boss.index()].location),GuildAim::Chart(at)=>Some(*at),_=>None}) else {return;};
+        if at==view.me.location {return;}
         let window=Window {start:now(view),end:now(view).plus_minutes(u32::from(content.tuning.max_episode_minutes))};
         let proposal=Proposal::GuildOrder {at,window:window.clone()};
         let to=view.here.players.iter().filter(|seen|seen.player!=view.me.id&&group.members.contains(&seen.player)).filter(|seen|power(GuildPower::Marshal)||guild.squads.iter().any(|squad|squad.captain==view.me.id&&squad.members.contains(&seen.player))).filter(|seen|can_propose(view,content,seen.player,&proposal)).filter_map(|seen|view.relationships.with(seen.player).map(|edge|(seen.player,edge.respect))).max_by_key(|(player,respect)|(*respect,std::cmp::Reverse(*player))).map(|(player,_)|player);
@@ -75,6 +76,26 @@ fn standard_score(view:&Deliberation,content:&Content,standard:GuildStandard)->i
         actor.me.party.as_mut().unwrap().suspended=true;
         let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
         assert!(!chosen.iter().any(|act|matches!(act,Act::FormSquad {..})));
+    }
+    #[test] fn officers_do_not_muster_present_members_to_their_current_charting_location() {
+        use a2_protocol::*;
+        let mut content=pack();let mut actor=view();let peer=PlayerId(1);
+        content.guilds.levels=(0..6).map(|_|a2_content::guilds::GuildLevel {members:30,..Default::default()}).collect();
+        actor.me.group=Some(GroupStatus {group:GroupId(0),name:"Company".into(),leader:Some(peer),members:vec![actor.me.id,peer],purse:0,dues:1,owed:0,loot:a2_base::GroupLoot::ByTurn,address:actor.me.location,loot_due:Vec::new(),store:Vec::new(),guild:GuildStatus {level:3,capacity:30,prestige:40000,registration_shortfall:0,registration_members:5,registration_fee:600,rule:GuildRule::Founder,officers:vec![GuildOfficer {person:actor.me.id,power:GuildPower::Marshal}],halls:Vec::new(),works:Vec::new(),standards:Vec::new(),standards_changed:None,squads:Vec::new(),combat_commands:Vec::new(),aim:Some(GuildAim::Chart(actor.me.location)),probation_days:0,open_admission:true,shelter:false,red:false,rank:GuildRank::Officer,attack_order:None,knowledge_day:u32::MAX,standing:GuildStanding::default(),backing:None,grievances:Vec::new(),meeting:None,stances:Vec::new(),pool_count:0,missed_fees:0,next_level_fee:None,next_level_mark:None}});
+        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:Some(GuildRank::Leader),spouse:None,gender:a2_base::Gender::Man,age:20,asked_turnback:false,nerve_band:0,group:Some(GroupId(0)),hurt:Default::default(),player:peer,level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
+        actor.relationships.push(RelationshipStatus {fights:0,player:peer,affinity:200,trust:200,respect:500,familiarity:Permille::ONE,friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
+        let start=now(&subjective(&actor,&mut content));
+        let window=Window {start,end:start.plus_minutes(u32::from(content.tuning.max_episode_minutes))};
+        actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:actor.me.id,recipient:peer,proposal:Proposal::GuildOrder {at:actor.me.location,window:window.clone()},state:CommitmentState::Kept,offered_items:Vec::new(),location:Some(actor.me.location),window:Some(window.clone()),obligations:vec![ObligationStatus {player:peer,duty:ObligationDuty::Attend,state:ObligationState::Kept}]});
+        for captain in [false,true] {
+            if captain {let guild=&mut actor.me.group.as_mut().unwrap().guild;guild.officers.clear();guild.rank=GuildRank::Captain;guild.squads.push(GuildSquad {captain:actor.me.id,members:vec![actor.me.id,peer]});}
+            let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
+            assert!(!chosen.iter().any(|act|matches!(act,Act::GuildOrder {..})),"members already present have kept the immediate muster");
+            actor.me.group.as_mut().unwrap().guild.aim=Some(GuildAim::Chart(LocationId(1)));
+            let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
+            assert_eq!(chosen,vec![Act::GuildOrder {to:peer,at:LocationId(1),window:window.clone()}]);
+            actor.me.group.as_mut().unwrap().guild.aim=Some(GuildAim::Chart(actor.me.location));
+        }
     }
     #[test] fn standards_reflect_the_leaders_own_loyalty_and_boldness() {
         let mut content=pack();let mut actor=view();
