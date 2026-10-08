@@ -13,6 +13,8 @@
 /* ── 1. Scales ───────────────────────────────────────────────────────────── */
 :root {
     --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    /* The report's words, figures and labels are serif. Sans stays for what is operated (inputs, the key caps,
+       the tooltip) and for chart text, which has to stay legible at ten pixels beside its marks. */
     --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
     --text-xs: .75rem;
@@ -40,10 +42,6 @@
     --ease: cubic-bezier(.2, .7, .2, 1);
     --duration-1: 120ms;
     --duration-2: 260ms;
-
-    /* Capitals are set apart: widely as a label, a little as a day or a small-capital name. */
-    --track-label: .12em;
-    --track-stamp: .06em;
 
     --column: 72rem;
     /* How wide a line of prose runs before it is hard to follow back. */
@@ -217,9 +215,7 @@ a { color: inherit; }
 button { font: inherit; color: inherit; }
 .column { width: min(var(--column), 100% - 2 * var(--space-4)); margin-inline: auto; }
 .label {
-    font: 600 var(--text-xs) / 1.2 var(--font-sans);
-    letter-spacing: var(--track-label);
-    text-transform: uppercase;
+    font: 600 var(--text-sm) / 1.2 var(--font-serif);
     color: var(--text-muted);
 }
 
@@ -245,7 +241,7 @@ h1 {
 .since { margin-top: var(--space-5); }
 .since .label { color: var(--accent); }
 .since .vitals { margin-top: var(--space-3); }
-.vital dd { margin-top: var(--space-1); font: 600 var(--text-lg) / 1.2 var(--font-sans); font-variant-numeric: tabular-nums; }
+.vital dd { margin-top: var(--space-1); font: 500 var(--text-lg) / 1.2 var(--font-serif); font-variant-numeric: tabular-nums; }
 
 /* ── World guide ─────────────────────────────────────────────────────────── */
 /* The report's history and its world index stay together as the page scrolls. */
@@ -324,15 +320,13 @@ kbd { padding: 0 .45em; border: 1px solid var(--line-strong); border-radius: var
 .floor-tabs small { font: var(--text-xs) / 1.3 var(--font-sans); color: var(--text-muted); }
 /* One floor is not a choice: its tab is the guide's heading and not a control. */
 .floor-tabs:has(> a:only-child) { position: static; padding: 0; border: 0; background: none; }
-.floor-tabs:has(> a:only-child) a { padding: 0; background: none; box-shadow: none; font-size: var(--text-md); text-align: left; cursor: default; }
+.floor-tabs:has(> a:only-child) a { padding: 0; background: none; box-shadow: none; font-family: var(--font-serif); font-size: var(--text-md); text-align: left; cursor: default; }
 /* A tab's panels lay out as if they were not wrapped; the ones not shown are gone. */
 .floor-panel { display: contents; }
 .floor-panel[hidden] { display: none; }
 .chapter-nav h3 {
     margin: 0 0 var(--space-2);
-    font: 600 var(--text-xs) / 1.2 var(--font-sans);
-    letter-spacing: var(--track-label);
-    text-transform: uppercase;
+    font: 600 var(--text-sm) / 1.2 var(--font-serif);
     color: var(--text-muted);
 }
 .chapter-nav ul { display: grid; gap: 2px; list-style: none; margin: 0; padding: 0; }
@@ -341,7 +335,7 @@ kbd { padding: 0 .45em; border: 1px solid var(--line-strong); border-radius: var
     display: block;
     padding: var(--space-1) var(--space-2);
     border-radius: var(--radius-1);
-    font: 500 var(--text-sm) / 1.4 var(--font-sans);
+    font: 500 var(--text-sm) / 1.4 var(--font-serif);
     color: var(--text-muted);
     text-decoration: none;
     transition: background var(--duration-1), color var(--duration-1);
@@ -351,24 +345,24 @@ kbd { padding: 0 .45em; border: 1px solid var(--line-strong); border-radius: var
 /* The way into the floor guide is a card: all of it opens the guide, and it says what the guide holds. */
 .guide-link { position: relative; flex: none; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--surface); transition: border-color var(--duration-1); }
 .guide-link:hover { border-color: var(--line-strong); }
-.guide-link .ref { display: flex; justify-content: space-between; font: 600 var(--text-sm) / 1.4 var(--font-sans); text-decoration: none; }
+.guide-link .ref { display: flex; justify-content: space-between; font: 600 var(--text-sm) / 1.4 var(--font-serif); text-decoration: none; }
 .guide-link .ref:hover { background: none; }
 .guide-link .ref::before { content: ""; position: absolute; inset: 0; border-radius: inherit; }
 .guide-link .ref::after { content: "→"; color: var(--text-muted); transition: translate var(--duration-1) var(--ease); }
 .guide-link:hover .ref::after { translate: 2px 0; }
 /* The counts wrap as whole phrases, with space between them and no mark to be left at a line's head. */
-.guide-link small { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin-top: var(--space-1); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); }
+.guide-link small { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); margin-top: var(--space-1); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); }
 /* How a place moved since the floor before fell: a small mark after the name. */
-.move { margin-left: var(--space-2); font: 600 var(--text-xs) / 1 var(--font-sans); white-space: nowrap; }
+.move { margin-left: var(--space-2); font: 600 var(--text-xs) / 1 var(--font-serif); white-space: nowrap; }
 /* ── Story ───────────────────────────────────────────────────────────────── */
 main > section { margin-block: var(--space-7); scroll-margin-top: var(--space-6); }
 h2 { margin: 0 0 var(--space-4); font-size: var(--text-xl); font-weight: 500; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
 main > section > p { max-width: var(--measure); }
 main > section > p + p { margin-top: var(--space-4); }
 /* A section's parts are headed in the face of its figures, and stand clear of what came before. */
-main > section :is(h3, h4) { margin: var(--space-5) 0 var(--space-2); font: 600 var(--text-md) / 1.3 var(--font-sans); }
+main > section :is(h3, h4) { margin: var(--space-5) 0 var(--space-2); font: 600 var(--text-md) / 1.3 var(--font-serif); }
 /* A line about how to read what follows: quieter than the story, and no wider than its prose. */
-.note { max-width: calc(var(--measure) * 1.2); margin-bottom: var(--space-4); font: var(--text-sm) / 1.6 var(--font-sans); color: var(--text-muted); }
+.note { max-width: calc(var(--measure) * 1.2); margin-bottom: var(--space-4); font: italic var(--text-sm) / 1.6 var(--font-serif); color: var(--text-muted); }
 :is(ul, ol) + .note { margin-top: var(--space-2); }
 
 /* ── Rank medals ─────────────────────────────────────────────────────────── */
@@ -445,7 +439,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
     margin-right: .45em;
     background: var(--medal-disc);
     color: color-mix(in srgb, var(--medal) 22%, #000);
-    font: 700 .6em / 1 var(--font-sans);
+    font: 700 .6em / 1 var(--font-serif);
     vertical-align: .12em;
     box-shadow: 0 0 0 .2em color-mix(in srgb, var(--medal) 24%, transparent), 0 1px 2px rgba(0, 0, 0, .3);
 }
@@ -480,7 +474,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
     border-radius: var(--radius-pill);
     background: color-mix(in srgb, var(--c-battle) 7%, var(--surface));
     color: var(--c-battle);
-    font: 500 var(--text-xs) / 1.2 var(--font-sans);
+    font: 500 var(--text-xs) / 1.2 var(--font-serif);
     text-decoration: none;
     transition: background var(--duration-1), border-color var(--duration-1);
 }
@@ -519,7 +513,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 /* The page's list of them: a day, what the chronicle says, and the chip. */
 .worklist { list-style: none; padding: 0; border-top: 1px solid var(--line); }
 .worklist li { display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
-.worklist .day { font: 600 var(--text-xs) / 1.4 var(--font-sans); letter-spacing: var(--track-stamp); text-transform: uppercase; color: var(--accent); }
+.worklist .day { font: 600 var(--text-sm) / 1.4 var(--font-serif); color: var(--accent); }
 
 /* ── Terms ───────────────────────────────────────────────────────────────── */
 /* A term of the game, wherever it is named: quieter than a link to a person or
@@ -552,7 +546,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 [data-term^="rule-"], [data-term^="word-"] { color: inherit; }
 /* A technique says where it stands. A basic blow is a term like any other; a skill is set
    in the technique colour at full strength; a signature blow is heavier and ruled solid;
-   an ultimate is a plate of its own, in small capitals behind a star. Weight, rule and
+   an ultimate is a plate of its own behind a star. Weight, rule and
    shape carry the ranks across themes without competing with animated statuses or the
    relative emphasis of damage figures. The mark is on the mention
    (a link, or a plain span where nothing opens); a sheet or tooltip carries the same
@@ -566,18 +560,16 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
     background: color-mix(in srgb, var(--k-technique) 18%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k-technique) 70%, transparent);
     font-weight: 800;
-    font-variant-caps: small-caps;
-    letter-spacing: var(--track-stamp);
     text-decoration: none;
     white-space: nowrap;
 }
-:is(a, span)[data-standing="ultimate"]::before { content: "✦"; margin-right: .3em; font-variant-caps: normal; }
+:is(a, span)[data-standing="ultimate"]::before { content: "✦"; margin-right: .3em; }
 :is(a, span)[data-standing="ultimate"]:hover, :is(a, span)[data-standing="ultimate"]:focus-visible { background: color-mix(in srgb, var(--k-technique) 30%, transparent); }
 /* The same ranks on a technique's own sheet and tooltip: the title wears what its mentions wear. */
 :is(.modal, .tip)[data-standing="skill"] :is(.modal-title h2, .tip-title) { color: var(--k-technique); }
 :is(.modal, .tip)[data-standing="signature"] :is(.modal-title h2, .tip-title) { color: var(--k-technique); text-decoration: underline solid; text-decoration-thickness: .08em; text-underline-offset: .2em; }
-:is(.modal, .tip)[data-standing="ultimate"] :is(.modal-title h2, .tip-title) { color: var(--k-technique); font-variant-caps: small-caps; letter-spacing: var(--track-stamp); }
-:is(.modal, .tip)[data-standing="ultimate"] :is(.modal-title h2, .tip-title)::before { content: "✦"; margin-right: .3em; font-variant-caps: normal; }
+:is(.modal, .tip)[data-standing="ultimate"] :is(.modal-title h2, .tip-title) { color: var(--k-technique); }
+:is(.modal, .tip)[data-standing="ultimate"] :is(.modal-title h2, .tip-title)::before { content: "✦"; margin-right: .3em; }
 
 /* Good and ill. A trait that is to its holder's good or ill is tinted so wherever it is
    named, on its sheet and in its tooltip, in place of its family's colour; a figure that
@@ -631,7 +623,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .tip[data-side="below"]::before { bottom: 100%; }
 .tip a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }
 .tip a:hover { background: color-mix(in srgb, currentColor 16%, transparent); text-decoration-color: currentColor; }
-.tip-kind { font-weight: 600; letter-spacing: var(--track-label); text-transform: uppercase; opacity: .68; }
+.tip-kind { font-weight: 600; opacity: .68; }
 .tip-kind:empty { display: none; }
 .tip-title { font: 600 var(--text-sm) / 1.3 var(--font-sans); }
 .tip-text:empty { display: none; }
@@ -647,7 +639,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .effects li[data-tone="plain"] { font-weight: 400; }
 .effects a { color: inherit; }
 .tip .effects { margin-top: .35em; }
-.tip .effects::before { content: attr(data-when); opacity: .68; font-weight: 600; letter-spacing: var(--track-label); text-transform: uppercase; }
+.tip .effects::before { content: attr(data-when); opacity: .68; font-weight: 600; }
 .tip .effects li[data-tone="gain"] { color: var(--tip-good); }
 .tip .effects li[data-tone="loss"] { color: var(--tip-bad); }
 
@@ -720,7 +712,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
     border-radius: var(--radius-3);
     background: var(--surface);
     box-shadow: var(--shadow-2);
-    font: var(--text-md) / 1.6 var(--font-sans);
+    font: var(--text-md) / 1.6 var(--font-serif);
     overflow: hidden;
     translate: var(--offset) var(--offset);
     animation: modal-in var(--duration-2) var(--ease);
@@ -744,7 +736,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
     box-shadow: inset 0 -2px 0 var(--modal-rule, transparent);
 }
 .modal-title { flex: 1; min-width: 0; }
-.modal-title h2 { margin: var(--space-1) 0 0; font: 600 var(--text-lg) / 1.25 var(--font-sans); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.modal-title h2 { margin: var(--space-1) 0 0; font: 500 var(--text-lg) / 1.25 var(--font-serif); letter-spacing: -.01em; overflow-wrap: anywhere; }
 /* A term's sheet wears its family's colour; a fight's, how it came out. */
 .modal[data-kind] .modal-title .label { color: color-mix(in srgb, var(--term, var(--text-muted)) 70%, var(--text-muted)); }
 .modal[data-kind="item"] .modal-title h2 { color: var(--rarity, inherit); }
@@ -786,9 +778,9 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .icon-button svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .modal-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-5); }
 .modal-body > * + * { margin-top: var(--space-4); }
-.modal-body h3:not(.headline) { margin-top: var(--space-6); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-muted); }
+.modal-body h3:not(.headline) { margin-top: var(--space-6); font: 600 var(--text-sm) / 1.2 var(--font-serif); color: var(--text-muted); }
 .modal-body h3 + * { margin-top: var(--space-3); }
-.modal-body h4 { margin-top: var(--space-4); font: 600 var(--text-sm) / 1.4 var(--font-sans); }
+.modal-body h4 { margin-top: var(--space-4); font: 600 var(--text-sm) / 1.4 var(--font-serif); }
 .modal-body h4 + * { margin-top: var(--space-2); }
 /* A person's sheet: the summary across the top, then two columns that scroll as one.
    The columns are flexible boxes that wrap, so a narrow window gets one column with no
@@ -813,17 +805,17 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
    beside its name and a note of what there is of it. */
 .kit { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2) var(--space-4); align-items: center; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-2); background: color-mix(in srgb, var(--sunken) 45%, var(--surface)); }
 .kit-line { display: contents; }
-.kit-label { color: var(--text-muted); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: var(--track-label); text-transform: uppercase; }
-.kit-label small { display: block; font-weight: 400; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
-.kit-none { color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); }
+.kit-label { color: var(--text-muted); font: 600 var(--text-sm) / 1.2 var(--font-serif); }
+.kit-label small { display: block; font-weight: 400; font-variant-numeric: tabular-nums; }
+.kit-none { color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-serif); }
 .kit-items { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); list-style: none; margin: 0; padding: 0; }
 .kit-item { display: inline-flex; align-items: center; gap: var(--space-2); }
-.kit-item .ref { display: inline-flex; align-items: center; gap: var(--space-2); font: 500 var(--text-sm) / 1.25 var(--font-sans); text-decoration: none; }
+.kit-item .ref { display: inline-flex; align-items: center; gap: var(--space-2); font: 500 var(--text-sm) / 1.25 var(--font-serif); text-decoration: none; }
 .kit-item .ref:hover { background: none; text-decoration: underline; }
 .kit-item .ic { width: 1.5rem; height: 1.5rem; margin: 0; }
-.kit-item small { color: var(--text-muted); font: var(--text-xs) / 1.2 var(--font-sans); font-variant-numeric: tabular-nums; }
+.kit-item small { color: var(--text-muted); font: var(--text-xs) / 1.2 var(--font-serif); font-variant-numeric: tabular-nums; }
 /* What a section keeps out of the way until it is asked for. */
-.more { margin-top: var(--space-3); font: var(--text-sm) / 1.5 var(--font-sans); }
+.more { margin-top: var(--space-3); font: var(--text-sm) / 1.5 var(--font-serif); }
 .more > summary { width: fit-content; color: var(--text-muted); font-weight: 600; cursor: pointer; }
 .more > summary:hover { color: var(--text); }
 .more[open] > summary { margin-bottom: var(--space-2); }
@@ -853,28 +845,28 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
     border-bottom: 1px solid var(--line);
     background: var(--surface);
 }
-.guide-head h3 { margin: 0; font: 600 var(--text-md) / 1.3 var(--font-sans); letter-spacing: 0; text-transform: none; color: var(--text); }
-.guide-head h3 + .guide-count { margin: 0; color: var(--text-muted); font: var(--text-xs) / 1.3 var(--font-sans); font-variant-numeric: tabular-nums; }
+.guide-head h3 { margin: 0; font: 600 var(--text-md) / 1.3 var(--font-serif); color: var(--text); }
+.guide-head h3 + .guide-count { margin: 0; color: var(--text-muted); font: var(--text-xs) / 1.3 var(--font-serif); font-variant-numeric: tabular-nums; }
 .directory-controls { flex: 1 1 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2); }
-.directory-field-by { flex: 1 1 100%; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); }
+.directory-field-by { flex: 1 1 100%; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-serif); }
 /* What a column lists of one floor, under the floor's name. */
-.directory-floor h4 { margin: var(--space-4) 0 var(--space-1); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-muted); }
+.directory-floor h4 { margin: var(--space-4) 0 var(--space-1); font: 600 var(--text-sm) / 1.2 var(--font-serif); color: var(--text-muted); }
 .directory-entities, .directory-player-list { list-style: none; margin: 0; padding: 0; }
 .directory-entities > li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); min-width: 0; padding: var(--space-1) 0; font-size: var(--text-sm); }
 .directory-entities > li > .ref { min-width: 0; }
-.directory-entities small { flex: none; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); font-variant-numeric: tabular-nums; }
+.directory-entities small { flex: none; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-serif); font-variant-numeric: tabular-nums; }
 .directory-entities small:empty { display: none; }
 /* A player's row: the place, the name over the figure the place is by, and the course of it. */
 .directory-player-list { padding-top: var(--space-2); }
 .directory-player { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) 4.5rem; gap: var(--space-2); align-items: center; padding: var(--space-2) 0; }
 .leaderboard-row[hidden] { display: none; }
-.directory-rank { color: var(--text-muted); font: 600 var(--text-xs) / 1 var(--font-sans); font-variant-numeric: tabular-nums; }
+.directory-rank { color: var(--text-muted); font: 600 var(--text-xs) / 1 var(--font-serif); font-variant-numeric: tabular-nums; }
 .directory-player[data-position="1"] .directory-rank { color: var(--medal-gold); }
 .directory-player[data-position="2"] .directory-rank { color: var(--medal-silver); }
 .directory-player[data-position="3"] .directory-rank { color: var(--medal-bronze); }
-.directory-person { min-width: 0; font: var(--text-sm) / 1.4 var(--font-sans); }
+.directory-person { min-width: 0; font: var(--text-sm) / 1.4 var(--font-serif); }
 .directory-person > .ref { display: block; width: fit-content; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.directory-score { display: block; overflow: hidden; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
+.directory-score { display: block; overflow: hidden; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-serif); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
 /* A row of the dead steps back: the name quieter, the line greyed, the tick left red. */
 .leaderboard-row:has(.ref[data-gone]) .tl-line { stroke: var(--text-muted); }
 .rank-spark, .life-spark { display: block; width: 100%; height: auto; overflow: visible; }
@@ -894,16 +886,14 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
     border-radius: var(--radius-pill);
     background: color-mix(in srgb, var(--result) 14%, transparent);
     color: var(--result);
-    font: 600 var(--text-xs) / 1.6 var(--font-sans);
-    letter-spacing: .04em;
-    text-transform: uppercase;
+    font: 600 var(--text-sm) / 1.6 var(--font-serif);
 }
 
 /* Key facts: a labelled grid of short values. */
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: var(--space-3) var(--space-2); }
 /* A fact is a label over its value beside a hairline: the figures line up without a box each. */
 .facts > div { padding: 0 var(--space-3); border-left: 1px solid var(--line-strong); }
-.facts dt { font: 600 var(--text-xs) / 1.4 var(--font-sans); color: var(--text-muted); }
+.facts dt { font: 600 var(--text-xs) / 1.4 var(--font-serif); color: var(--text-muted); }
 .facts dd { font-size: var(--text-sm); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 /* The few figures a sheet opens with: larger, and as many across as fit. */
 .facts.summary { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
@@ -928,7 +918,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .story li { position: relative; padding: 0 0 var(--space-4) var(--space-5); }
 .story li:last-child { padding-bottom: 0; }
 .story li::before { content: ""; position: absolute; left: calc(-1 * var(--space-1) - 3px); top: .45em; width: 8px; height: 8px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); }
-.story .day { display: block; font: 600 var(--text-xs) / 1.4 var(--font-sans); letter-spacing: var(--track-stamp); text-transform: uppercase; color: var(--accent); }
+.story .day { display: block; font: 600 var(--text-sm) / 1.4 var(--font-serif); color: var(--accent); }
 .story .fights { margin-top: var(--space-2); }
 
 /* Equipment and pack. */
@@ -943,18 +933,18 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .tally-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-2); }
 .tally-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
 .tally-table th, .tally-table td { padding: var(--space-2) var(--space-3); text-align: left; vertical-align: middle; white-space: nowrap; }
-.tally-table thead th { border-bottom: 1px solid var(--line-strong); background: var(--sunken); font: 600 var(--text-xs) / 1.4 var(--font-sans); color: var(--text-muted); }
+.tally-table thead th { border-bottom: 1px solid var(--line-strong); background: var(--sunken); font: 600 var(--text-xs) / 1.4 var(--font-serif); color: var(--text-muted); }
 .tally-table tbody tr + tr > * { border-top: 1px solid var(--line); }
 .tally-table tbody th { font-weight: 600; }
 .tally-table .num { text-align: right; }
 .reward-summary { padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--sunken); }
-.reward-summary h3 { margin: 0 0 var(--space-2); font: 600 var(--text-xs) / 1.4 var(--font-sans); letter-spacing: var(--track-label); text-transform: uppercase; }
+.reward-summary h3 { margin: 0 0 var(--space-2); font: 600 var(--text-sm) / 1.4 var(--font-serif); }
 .reward-list { list-style: none; display: grid; gap: var(--space-2); margin: 0; padding: 0; }
 .reward-list li { display: grid; grid-template-columns: minmax(8rem, .6fr) auto auto minmax(10rem, 1.4fr); align-items: baseline; gap: var(--space-3); font-size: var(--text-sm); }
 .reward-recipient { font-weight: 600; }
 .xp-gain, .col-gain { font-variant-numeric: tabular-nums; }
 /* A fighter's earnings: experience and col at the left, and the loot in a box at the right. */
-.fighter-earned { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0; font: var(--text-xs) / 1.5 var(--font-sans); }
+.fighter-earned { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0; font: var(--text-xs) / 1.5 var(--font-serif); }
 .earned-figures { display: flex; gap: var(--space-3); color: var(--text-muted); }
 .fighter-earned .xp-gain, .fighter-earned .col-gain { color: var(--text); font-weight: 600; }
 .loot-box { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px var(--space-2); padding: 2px var(--space-2); border: 1px solid color-mix(in srgb, var(--k-technique) 35%, var(--line)); border-radius: var(--radius-1); background: color-mix(in srgb, var(--k-technique) 12%, var(--surface)); color: color-mix(in srgb, var(--k-technique) 75%, var(--text)); font-size: .85em; }
@@ -970,10 +960,10 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .tally-table.doings td { min-width: 11rem; }
 .tally-table.doings .meta { display: inline; margin-left: .3em; }
 .tally-table .hp-column { width: 22%; min-width: 6rem; padding-right: 0; }
-.tally-table .meta { display: block; font: 400 var(--text-xs) / 1.4 var(--font-sans); color: var(--text-muted); }
+.tally-table .meta { display: block; font: 400 var(--text-xs) / 1.4 var(--font-serif); color: var(--text-muted); }
 .tally-table th .meta:not(:first-child) { display: inline; margin-left: var(--space-1); }
 .tally-table tr[data-outcome="dead"] th, .tally-table tr[data-outcome="dead"] td { color: var(--text-muted); }
-.state { --tone: var(--text-muted); display: inline-block; padding: .05em .6em; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--tone) 14%, transparent); color: var(--tone); font: 600 var(--text-xs) / 1.6 var(--font-sans); }
+.state { --tone: var(--text-muted); display: inline-block; padding: .05em .6em; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--tone) 14%, transparent); color: var(--tone); font: 600 var(--text-xs) / 1.6 var(--font-serif); }
 .state[data-state="alive"] { --tone: var(--good); }
 .state[data-state="down"], .state[data-state="fled"], .state[data-state="yielded"] { --tone: var(--warn); }
 .state[data-state="dead"] { --tone: var(--bad); }
@@ -982,7 +972,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .roster { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
 /* The party and the enemies stand side by side, each a column of its own. */
 .roster-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: var(--space-3); align-items: start; }
-.roster-side h4 { margin: 0 0 var(--space-2); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-muted); }
+.roster-side h4 { margin: 0 0 var(--space-2); font: 600 var(--text-sm) / 1.2 var(--font-serif); color: var(--text-muted); }
 .fighter, .enemy { border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--surface); }
 .hit > summary { list-style: none; cursor: pointer; }
 .hit > summary::-webkit-details-marker { display: none; }
@@ -1003,10 +993,10 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .fighter-vitality .nerve-hp { margin-top: 0; }
 .fighter-tally { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); margin: 0; }
 .fighter-tally > div { display: grid; gap: 2px; }
-.fighter-tally dt { color: var(--text-muted); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: var(--track-label); text-transform: uppercase; }
+.fighter-tally dt { color: var(--text-muted); font: 600 var(--text-sm) / 1.2 var(--font-serif); }
 .fighter-tally dd { margin: 0; font-variant-numeric: tabular-nums; }
 /* The fighter's doings and the facts under them share one list style: a muted label column beside its value. */
-.fighter-doings, .facts.compact { display: grid; grid-template-columns: none; gap: var(--space-2); margin: 0; font: var(--text-xs) / 1.6 var(--font-sans); }
+.fighter-doings, .facts.compact { display: grid; grid-template-columns: none; gap: var(--space-2); margin: 0; font: var(--text-xs) / 1.6 var(--font-serif); }
 .fighter-doings > div, .facts.compact > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: var(--space-3); padding: 0; border: 0; }
 .fighter-doings dt, .facts.compact dt { color: var(--text-muted); font-weight: 600; }
 .fighter-doings dd, .facts.compact dd { margin: 0; font-size: inherit; }
@@ -1037,7 +1027,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 
 .log { display: grid; gap: var(--space-5); }
 .phase { padding: var(--space-3) var(--space-4); border-left: 3px solid var(--c-boss); border-radius: 0 var(--radius-2) var(--radius-2) 0; background: color-mix(in srgb, var(--c-boss) 7%, var(--surface)); }
-.phase h4 { font: 600 var(--text-sm) / 1.4 var(--font-sans); color: var(--c-boss); }
+.phase h4 { font: 600 var(--text-sm) / 1.4 var(--font-serif); color: var(--c-boss); }
 .phase p { font-size: var(--text-sm); }
 .phase .meta { margin-top: var(--space-1); font-size: var(--text-xs); color: var(--text-muted); }
 .steps { position: relative; list-style: none; padding: 0 0 0 var(--space-5); }
@@ -1049,9 +1039,9 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .hit > summary:hover { background: var(--sunken); }
 .hit[open] > summary { background: var(--sunken); }
 .hit .line, .beat .line { font-size: var(--text-sm); }
-.dmg { --tone: var(--bad); font: 700 var(--text-md) / 1 var(--font-sans); color: var(--tone); font-variant-numeric: tabular-nums; text-align: right; }
+.dmg { --tone: var(--bad); font: 700 var(--text-md) / 1 var(--font-serif); color: var(--tone); font-variant-numeric: tabular-nums; text-align: right; }
 .hit[data-direction="dealt"] .dmg { --tone: var(--good); }
-.tag { margin-left: var(--space-2); padding: .05em .5em; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); font: 600 var(--text-xs) / 1.5 var(--font-sans); }
+.tag { margin-left: var(--space-2); padding: .05em .5em; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); font: 600 var(--text-xs) / 1.5 var(--font-serif); }
 .beat[data-kind="between"] .line { color: var(--text-muted); }
 .beat[data-kind="heal"] .dmg { --tone: var(--good); }
 .beat[data-kind="fall"] .line { color: var(--bad); font-weight: 600; }
@@ -1062,12 +1052,12 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .calc li { margin-bottom: var(--space-2); }
 /* A move that struck several at once: one calculation for each blow, under whoever it was at. */
 .calc .blow + .blow { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line); }
-.calc .blow h5 { margin: 0 0 var(--space-2); font: 600 var(--text-xs) / 1.4 var(--font-sans); letter-spacing: var(--track-stamp); text-transform: uppercase; color: var(--text-muted); }
-.calc .stage { display: inline-block; min-width: 5.5em; font: 600 var(--text-xs) / 1.5 var(--font-sans); color: var(--text-muted); }
+.calc .blow h5 { margin: 0 0 var(--space-2); font: 600 var(--text-sm) / 1.4 var(--font-serif); color: var(--text-muted); }
+.calc .stage { display: inline-block; min-width: 5.5em; font: 600 var(--text-xs) / 1.5 var(--font-serif); color: var(--text-muted); }
 
 /* Narrated battle sheet: a headline, then the blow-by-blow rounds of steps. */
 .battle-sheet { display: grid; gap: var(--space-4); }
-.headline { margin-top: 0; font: 600 var(--text-lg) / 1.3 var(--font-serif); letter-spacing: 0; text-transform: none; color: var(--text); }
+.headline { margin-top: 0; font: 600 var(--text-lg) / 1.3 var(--font-serif); color: var(--text); }
 .beat[data-kind="maim"] .line { color: var(--bad); }
 .beat[data-kind="frame"] .line { font-family: var(--font-serif); font-style: italic; }
 
@@ -1076,13 +1066,13 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .field-grid { columns: 17rem 3; column-gap: var(--space-6); }
 /* A card is its heading under a rule: no box, so the eye meets names and figures and not frames. */
 .field { padding: var(--space-3) 0 var(--space-5); border-top: 2px solid var(--line-strong); break-inside: avoid; }
-.field h3, .econ h3 { margin: 0; font: 600 var(--text-md) / 1.3 var(--font-sans); }
-.field-by { margin-top: 2px; font: var(--text-xs) / 1.4 var(--font-sans); color: var(--text-muted); }
+.field h3, .econ h3 { margin: 0; font: 600 var(--text-md) / 1.3 var(--font-serif); }
+.field-by { margin-top: 2px; font: var(--text-xs) / 1.4 var(--font-serif); color: var(--text-muted); }
 .field ol { list-style: none; display: grid; gap: var(--space-2); margin-top: var(--space-3); padding: 0; }
 .field li { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr); gap: var(--space-2); align-items: baseline; }
-.field-rank { color: var(--text-muted); font: 600 var(--text-xs) / 1.5 var(--font-sans); font-variant-numeric: tabular-nums; text-align: right; }
-.field-person { min-width: 0; font: var(--text-sm) / 1.5 var(--font-sans); }
-.field-person small { display: block; color: var(--text-muted); font: var(--text-xs) / 1.45 var(--font-sans); font-variant-numeric: tabular-nums; }
+.field-rank { color: var(--text-muted); font: 600 var(--text-xs) / 1.5 var(--font-serif); font-variant-numeric: tabular-nums; text-align: right; }
+.field-person { min-width: 0; font: var(--text-sm) / 1.5 var(--font-serif); }
+.field-person small { display: block; color: var(--text-muted); font: var(--text-xs) / 1.45 var(--font-serif); font-variant-numeric: tabular-nums; }
 .field-skill { font-size: var(--text-xs); }
 /* A place on a card or in a ranked column is that field's own, and its row already gives the number:
    the medal of the standings is worn in the story and on a sheet. */
@@ -1106,7 +1096,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 [data-category="services"] { --series: var(--money-services); }
 [data-category="lost"] { --series: var(--money-lost); }
 .econ-grid { columns: 17rem 2; column-gap: var(--space-6); }
-.econ { padding: var(--space-3) 0 var(--space-5); border-top: 2px solid var(--line-strong); break-inside: avoid; font: var(--text-sm) / 1.5 var(--font-sans); }
+.econ { padding: var(--space-3) 0 var(--space-5); border-top: 2px solid var(--line-strong); break-inside: avoid; font: var(--text-sm) / 1.5 var(--font-serif); }
 .econ ul { list-style: none; display: grid; gap: var(--space-1); margin-top: var(--space-3); padding: 0; }
 /* Col in circulation by day: one line in the text's ink, on hairlines that say the scale. */
 .econ-chart { --tl-surface: var(--bg); margin: 0 0 var(--space-5); }
@@ -1138,12 +1128,12 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 /* A count or a flow over the days: its name, a small line of what each day added, and what it came to. */
 .courses li { display: grid; grid-template-columns: minmax(0, 1fr) auto 5.5rem 3rem; gap: var(--space-2); align-items: center; }
 .courses:not(.legend) li { grid-template-columns: minmax(0, 1fr) auto 5.5rem; }
-.courses b { font: 600 var(--text-xs) / 1.4 var(--font-sans); font-variant-numeric: tabular-nums; text-align: right; }
+.courses b { font: 600 var(--text-xs) / 1.4 var(--font-serif); font-variant-numeric: tabular-nums; text-align: right; }
 .courses .spark { margin: 0; }
 .courses [data-category] .spark polyline { stroke: var(--series); }
 .courses [data-category] .spark circle { fill: var(--series); }
 .bar-label { display: flex; align-items: center; gap: var(--space-2); min-width: 0; color: var(--text-muted); font-size: var(--text-xs); }
-.bar-value { font: 600 var(--text-xs) / 1.4 var(--font-sans); font-variant-numeric: tabular-nums; }
+.bar-value { font: 600 var(--text-xs) / 1.4 var(--font-serif); font-variant-numeric: tabular-nums; }
 .legend i { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--series); }
 .legend small { color: var(--text-muted); font-size: inherit; font-variant-numeric: tabular-nums; text-align: right; }
 .prices { width: 100%; margin-top: var(--space-3); border-collapse: collapse; font-size: var(--text-xs); }
@@ -1282,7 +1272,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .ties { list-style: none; padding: 0; border-top: 1px solid var(--line); }
 .ties > li { padding: var(--space-3) 0; border-bottom: 1px solid var(--line); font-size: var(--text-sm); }
 .tie-who { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-1) var(--space-3); font-weight: 600; }
-.tie-who small { font: 400 var(--text-xs) / 1.4 var(--font-sans); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.tie-who small { font: 400 var(--text-xs) / 1.4 var(--font-serif); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .tie-now { margin-top: 2px; font-size: var(--text-xs); color: var(--text-muted); }
 .tie-passed { margin-top: var(--space-1); }
 .ties .fights { margin-top: var(--space-2); }
@@ -1296,7 +1286,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
     border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
     border-radius: var(--radius-pill);
     color: var(--accent);
-    font: 600 var(--text-xs) / 1.5 var(--font-sans);
+    font: 600 var(--text-xs) / 1.5 var(--font-serif);
     letter-spacing: .04em;
     text-decoration: none;
     white-space: nowrap;
@@ -1324,7 +1314,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 /* The courses a decision scored, as dots on one line: the chosen one filled. */
 .score-plot { margin: var(--space-3) 0 0; }
 .score-plot .tl-plot { max-width: 40rem; --tl-surface: var(--surface); }
-.score-plot figcaption { margin-top: var(--space-1); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); }
+.score-plot figcaption { margin-top: var(--space-1); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); }
 .score-row circle { fill: var(--tl-surface); stroke: var(--text-muted); stroke-width: 1.5; }
 .score-row .tl-rule { stroke: var(--line); }
 .score-row[data-chosen] circle { fill: var(--accent); stroke: var(--accent); }
@@ -1381,13 +1371,13 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 /* What changed beside a step sits to its right; a note on a mechanic runs under both. */
 .steps > li:has(> .step-ledger) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); align-items: start; }
 .step-ledger { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem; max-width: 26rem; padding-block: 8px; font-size: .8em; }
-.tide-chip { align-self: center; display: inline-flex; align-items: baseline; gap: var(--space-2); font: var(--text-xs) / 1.5 var(--font-sans); white-space: nowrap; }
-.tide-label { color: var(--c-battle); font-weight: 700; letter-spacing: var(--track-label); text-transform: uppercase; }
+.tide-chip { align-self: center; display: inline-flex; align-items: baseline; gap: var(--space-2); font: var(--text-xs) / 1.5 var(--font-serif); white-space: nowrap; }
+.tide-label { color: var(--c-battle); font-weight: 700; }
 .tide-from { color: var(--text-muted); }
 .tide-arrow { color: var(--text-muted); }
 .tide-to { color: var(--text); font-weight: 600; }
 /* The small changes beside a blow use the same quiet, expandable treatment as its calculation. */
-.gauge-chip { display: inline-block; margin: var(--space-1) var(--space-1) 0 0; padding: var(--space-1) var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-1); background: var(--sunken); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); font-variant-numeric: tabular-nums; vertical-align: top; }
+.gauge-chip { display: inline-block; margin: var(--space-1) var(--space-1) 0 0; padding: var(--space-1) var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-1); background: var(--sunken); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); font-variant-numeric: tabular-nums; vertical-align: top; }
 /* A fighter's nerve sits under their vitality in the fight summary, drawn as vitality is. */
 .nerve-hp { margin-top: var(--space-1); min-width: 6rem; }
 /* Stress is ink, not health: its bar is grey in both colour schemes, never the vitality gradient. */
@@ -1405,16 +1395,16 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .nerve-segment[data-level="4"] { fill: color-mix(in srgb, var(--text) 70%, var(--sunken)); }
 .nerve-segment[data-level="5"] { fill: var(--text); }
 .nerve-divisions { fill: none; stroke: var(--surface); stroke-width: 1; }
-.nerve-number { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
+.nerve-number { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); font-variant-numeric: tabular-nums; }
 .nerve-marks small { white-space: nowrap; }
 .nerve-spark { display: block; width: 9rem; height: auto; }
 /* The scale sits in page type beneath the chart, so its size does not follow the SVG's viewBox scaling. */
 
-.history-table { width: 100%; border-collapse: collapse; font: var(--text-sm) / 1.5 var(--font-sans); }
-.history-table th { padding: var(--space-2); border-bottom: 1px solid var(--line-strong); color: var(--text-muted); font: 600 var(--text-xs) / 1.5 var(--font-sans); text-align: left; }
+.history-table { width: 100%; border-collapse: collapse; font: var(--text-sm) / 1.5 var(--font-serif); }
+.history-table th { padding: var(--space-2); border-bottom: 1px solid var(--line-strong); color: var(--text-muted); font: 600 var(--text-xs) / 1.5 var(--font-serif); text-align: left; }
 .history-table td { padding: var(--space-2); border-bottom: 1px solid var(--line); vertical-align: top; }
 .history-table .number { text-align: right; font-variant-numeric: tabular-nums; }
-.karma-reading { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
+.karma-reading { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); font-variant-numeric: tabular-nums; }
 .karma-reading svg { width: calc(var(--space-5) * 4); height: var(--space-4); }
 .karma-rail { stroke: var(--line-strong); stroke-width: 1; }
 .karma-zero { stroke: var(--text-muted); stroke-width: 1; }
@@ -1430,14 +1420,14 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .chance-list li { display: flex; justify-content: space-between; gap: var(--space-3); padding: 2px 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
 .chance-list b { font-weight: 600; font-variant-numeric: tabular-nums; }
 /* A company's card names who is in it; those that ended are a line of names under the cards. */
-.band-roster { margin-top: var(--space-2); font: var(--text-sm) / 1.6 var(--font-sans); }
+.band-roster { margin-top: var(--space-2); font: var(--text-sm) / 1.6 var(--font-serif); }
 .band-rest { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
 .band-rest small { color: var(--text-muted); font-size: var(--text-xs); }
 /* A discovery's card: the day, its name in the story's face, and the pack's words for it. */
-.wonder .day { color: var(--accent); font: 600 var(--text-xs) / 1.5 var(--font-sans); letter-spacing: var(--track-stamp); text-transform: uppercase; }
+.wonder .day { color: var(--accent); font: 600 var(--text-sm) / 1.5 var(--font-serif); }
 .wonder h3 { font: 500 var(--text-prose) / 1.35 var(--font-serif); }
-.wonder-text { margin-top: var(--space-2); font: var(--text-sm) / 1.55 var(--font-sans); }
-.worklist small { display: block; color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); }
+.wonder-text { margin-top: var(--space-2); font: var(--text-sm) / 1.55 var(--font-serif); }
+.worklist small { display: block; color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); }
 
 /* ── Preferences and print ───────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
@@ -1487,20 +1477,20 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 a.wb-mark { cursor: pointer; }
 a.wb-mark:hover, a.wb-mark:focus-visible, a.wb-mark[aria-describedby] { border-color: var(--text); }
 a.wb-mark:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.wb-tally { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin: var(--space-2) 0 var(--space-3); font: var(--text-sm) / 1.4 var(--font-sans); }
+.wb-tally { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin: var(--space-2) 0 var(--space-3); font: var(--text-sm) / 1.4 var(--font-serif); }
 .wb-keys { display: inline-flex; gap: var(--space-3); }
 .wb-key { display: inline-flex; align-items: center; gap: var(--space-1); font-variant-numeric: tabular-nums; }
 .wb-dot { display: inline-block; margin-right: .1rem; }
-.wb-tally small, .wb-side > small, .wb-fold, .wb-note small { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); }
+.wb-tally small, .wb-side > small, .wb-fold, .wb-note small { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); }
 .wb-side { margin-top: var(--space-4); }
 .wb-side h3 { display: inline; }
 .wb-rows { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
-.wb-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-1) 0; border-top: 1px solid var(--line); font: var(--text-sm) / 1.4 var(--font-sans); }
+.wb-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-1) 0; border-top: 1px solid var(--line); font: var(--text-sm) / 1.4 var(--font-serif); }
 .wb-name { flex: 0 0 11rem; min-width: 0; overflow-wrap: anywhere; }
 .wb-run { display: flex; flex-wrap: wrap; gap: .3rem; }
 .wb-fold { margin: var(--space-1) 0 0; }
 .wb-notes { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
-.wb-note { --tone: var(--text-muted); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-1) 0; font: var(--text-sm) / 1.4 var(--font-sans); }
+.wb-note { --tone: var(--text-muted); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-1) 0; font: var(--text-sm) / 1.4 var(--font-serif); }
 .wb-note[data-tone="good"] { --tone: var(--good); }
 .wb-note[data-tone="bad"] { --tone: var(--bad); }
 .wb-tag { width: 1rem; color: var(--tone); font-weight: 700; text-align: center; }
@@ -1511,10 +1501,10 @@ a.wb-mark:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; 
 .crime-ledger { margin-top: var(--space-6); }
 .crime-key { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); margin-left: var(--space-2); vertical-align: middle; }
 .crime-part { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 2px solid var(--line-strong); }
-.crime-part > summary { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-3); font: 600 var(--text-md) / 1.3 var(--font-sans); cursor: pointer; }
-.crime-part > summary small { padding: 0 .6em; border-radius: var(--radius-pill); background: var(--sunken); color: var(--text-muted); font: 600 var(--text-xs) / 1.7 var(--font-sans); font-variant-numeric: tabular-nums; }
-.crime-part h4 { margin-top: var(--space-4); font: 600 var(--text-sm) / 1.3 var(--font-sans); }
-.crime-tally { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin-top: var(--space-3); font: var(--text-xs) / 1.5 var(--font-sans); color: var(--text-muted); }
+.crime-part > summary { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-3); font: 600 var(--text-md) / 1.3 var(--font-serif); cursor: pointer; }
+.crime-part > summary small { padding: 0 .6em; border-radius: var(--radius-pill); background: var(--sunken); color: var(--text-muted); font: 600 var(--text-xs) / 1.7 var(--font-serif); font-variant-numeric: tabular-nums; }
+.crime-part h4 { margin-top: var(--space-4); font: 600 var(--text-sm) / 1.3 var(--font-serif); }
+.crime-tally { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin-top: var(--space-3); font: var(--text-xs) / 1.5 var(--font-serif); color: var(--text-muted); }
 .crime-chip { padding: .05em .6em; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-variant-numeric: tabular-nums; }
 .crime-chip b { color: var(--bad); }
 /* A line is a day, who did what with the small facts under it, and how it ended. */
@@ -1524,16 +1514,16 @@ a.wb-mark:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; 
 .crime-list > li[data-tone="good"] { border-left-color: var(--good); }
 .crime-list > li[data-tone="warn"] { border-left-color: var(--warn); }
 .crime-list > li[data-tone="bad"] { border-left-color: var(--bad); }
-.crime-day { font: 600 var(--text-xs) / 1.4 var(--font-sans); letter-spacing: var(--track-stamp); text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+.crime-day { font: 600 var(--text-sm) / 1.4 var(--font-serif); color: var(--accent); white-space: nowrap; }
 .crime-body { min-width: 0; }
-.crime-head { font: var(--text-sm) / 1.5 var(--font-sans); overflow-wrap: anywhere; }
-.crime-meta { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font: var(--text-xs) / 1.6 var(--font-sans); color: var(--text-muted); }
+.crime-head { font: var(--text-sm) / 1.5 var(--font-serif); overflow-wrap: anywhere; }
+.crime-meta { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font: var(--text-xs) / 1.6 var(--font-serif); color: var(--text-muted); }
 .crime-meta > span + span::before { content: "·"; margin-right: var(--space-3); }
-.crime-badge { display: inline-block; padding: .1em .65em; border-radius: var(--radius-pill); font: 600 var(--text-xs) / 1.6 var(--font-sans); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.crime-badge { display: inline-block; padding: .1em .65em; border-radius: var(--radius-pill); font: 600 var(--text-sm) / 1.6 var(--font-serif); white-space: nowrap; }
 .crime-badge[data-tone="good"] { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
 .crime-badge[data-tone="warn"] { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
 .crime-badge[data-tone="bad"] { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
-.crime-more { margin-top: var(--space-2); font: italic var(--text-xs) / 1.5 var(--font-sans); color: var(--text-muted); }
+.crime-more { margin-top: var(--space-2); font: italic var(--text-xs) / 1.5 var(--font-serif); color: var(--text-muted); }
 @media (max-width: 36rem) {
     .crime-list > li { grid-template-columns: minmax(0, 1fr) auto; }
     .crime-day { grid-column: 1 / -1; }
