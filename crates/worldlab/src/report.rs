@@ -518,7 +518,7 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
         let casualties=deaths.iter().filter(|e|e.location==place.id).count();
         let arrivals:Vec<_>=world.chronicle.iter().filter(|e|kind(saved,e)=="travel-arrived"&&e.location==place.id).collect();
         let losses=match casualties {0=>String::new(),1=>" One player died there.".into(),count=>format!(" {count} players died there.")};
-        frontier.add(format!("{} players reached {}, one of the deepest places visited in this run.{} The routes into this part of the floor brought a smaller cast beyond the opening fields: {} were among its visitors.",visitors.len(),ltok(place.id),losses,names(saved,&visitors.iter().take(3).map(|p|p.id).collect::<Vec<_>>())),arrivals.iter().take(2).map(|e|e.id));
+        frontier.add(format!("{} reached {}, one of the deepest places visited in this run.{} The routes into this part of the floor brought a smaller cast beyond the opening fields: {} {} among its visitors.",works::plural(i64::try_from(visitors.len()).expect("visitors fit"),"player","players"),ltok(place.id),losses,names(saved,&visitors.iter().take(3).map(|p|p.id).collect::<Vec<_>>()),if visitors.len()==1 {"was"} else {"were"}),arrivals.iter().take(2).map(|e|e.id));
     }
     // An attempt records which boss it was on as its value; this floor's are the ones told here.
     let own_boss=floor.and_then(|floor|floor.boss);

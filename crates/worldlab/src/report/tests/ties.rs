@@ -17,7 +17,7 @@ fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stan
     for (tab,world) in [("floor-1",&saved.floors[0].world),("floor-2",&saved.world)] {
         let weighed=Ties::new(world,&saved.content);
         let serves=|key:&str|entries.iter().filter(|(known,tabs,_)|*known==key&&tabs.as_ref().is_none_or(|tabs|tabs.contains(&tab))).count();
-        let (mut told,mut full)=(0,0);
+        let (mut told_rows,mut full)=(0,0);
         for player in &world.players {
             // Only the first few places in the standings have the full sheet.
             let Some(sheet)=full_sheet(html,tab,player.id) else {continue;};
@@ -33,30 +33,28 @@ fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stan
             assert_eq!(drawing.matches(" data-gone").count(),ranked.iter().take(12).filter(|tie|!world.players[tie.other.index()].is_alive()).count(),"a hollow dot has died");
             // The rows: the first six, each opening on who it is.
             let listed=rows(block);
-            assert_eq!(listed.len(),ranked.len().min(6));
-            for (row,tie) in listed.iter().zip(&ranked) {
+            let ctx_ties=weighed.of(world,player.id);
+            let teller=a2_analysis::tie_tales::TieTeller::new(world,&saved.content);
+            let tales:Vec<_>=ctx_ties.iter().map(|tie|{let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);(tie,teller.tell(player.id,tie,standing))}).collect();
+            let (shaped,passing):(Vec<_>,Vec<_>)=tales.into_iter().partition(|(_,tale)|tale.arc!=a2_analysis::tie_tales::Arc::Brief);
+            let order:Vec<_>=shaped.into_iter().chain(passing).take(6).collect();
+            assert_eq!(listed.len(),order.len(),"the rows are the first six, those with a shape first");
+            for (row,(tie,tale)) in listed.iter().zip(&order) {
                 assert_eq!(opened(row)[0],Ref::Player(tie.other).key());
                 let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);
-                let now=row.split("<p class=\"tie-now\">").nth(1).unwrap().split("</p>").next().unwrap();
-                match standing {
-                    Some(standing)=>assert!(unlinked(now).starts_with("warmth ")&&now.ends_with(&format!("last met day {}",standing.last_contact)),"{now}"),
-                    None=>assert_eq!(now,"no longer kept in mind"),
-                }
+                let told=row.split("<p class=\"tie-told\"").nth(1).unwrap().split("</p>").next().unwrap();
+                assert!(told.contains(&format!("data-arc=\"{}\"",tale.arc.name())),"{told}");
+                assert_eq!(unlinked(told.split_once('>').unwrap().1).replace("&#39;","'"),tale.told.text,"the sheet says the tie as the one teller does");
                 let tags=row.split("<small>").nth(1).unwrap().split("</small>").next().unwrap();
                 assert_eq!(tags.starts_with("friend"),standing.is_some_and(|standing|standing.friend),"{tags}");
-                assert_eq!(tags.contains("talked "),tie.talked>0);
-                assert_eq!(tags.contains("they died day")||tags.contains("died day"),!world.players[tie.other.index()].is_alive());
-                // What passed is told from the weightiest, with the days of its first and last.
-                let first=&tie.passed[0];
-                let (from,to)=(world.chronicle[first.first.index()].time.day(),world.chronicle[first.last.index()].time.day());
-                let passed=row.split("<p class=\"tie-passed\">").nth(1).unwrap().split("</p>").next().unwrap();
-                assert!(passed.split(';').next().unwrap().trim_end_matches('.').ends_with(&if from==to {format!("day {from}")} else {format!("days {from}–{to}")}),"{passed}");
-                told+=1;
+                assert_eq!(tags.contains("died day"),!world.players[tie.other.index()].is_alive());
+                assert!(!unlinked(told).contains(" more."),"no row is cut off with a count: {told}");
+                told_rows+=1;
             }
             for key in opened(block) {assert!(opens_one_entry(serves(key),key),"{tab}: {key} opens one entry of this tab");}
             assert_eq!(sheet.contains(&format!("<dd>{} players</dd>",ties::acquaintances(world,player.id))),true,"how many they know is read from the same record");
         }
-        assert!(full>0&&told>=full,"{tab}: most people had someone who mattered");
+        assert!(full>0&&told_rows>=full,"{tab}: most people had someone who mattered");
     }
 }
 
@@ -86,7 +84,7 @@ fn every_company_and_household_has_a_sheet_that_agrees_with_the_world_and_people
             if !has_entry(html,tab,&key) {continue;}
             let sheet=entry_in(html,tab,&key);
             let (from,to)=(company.first.day(),company.last.day());
-            assert!(unlinked(sheet).contains(&format!(" hunted in one party {} times, {}, and won {} fight",company.hunts.len(),if from==to {format!("day {from}")} else {format!("days {from}–{to}")},company.wins)),"{}",unlinked(sheet));
+            assert!(unlinked(sheet).contains(&if from==to {format!(" hunted in one party on day {from}.")} else {format!(" began hunting in one party on day {from} and last hunted together on day {to}.")}),"{}",unlinked(sheet));
             let who=sheet.split("<dt>Who</dt>").nth(1).unwrap().split("</dd>").next().unwrap();
             assert_eq!(opened(who),company.members.iter().map(|member|Ref::Player(*member).key()).collect::<Vec<_>>());
             assert!(sheet.contains("<dt>How it ended</dt>"));

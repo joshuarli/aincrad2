@@ -27,14 +27,13 @@
         {% for tie in ties %}
             <li>
                 <div class="tie-who">{{ tie.who }}<small>{{ tie.tags|join(" · ") }}</small></div>
-                <p class="tie-now">{{ tie.now }}</p>
-                <p class="tie-passed">{{ tie.passed }}{% if tie.more %}; and {{ tie.more }} more{% endif %}.</p>
+                <p class="tie-told" data-arc="{{ tie.arc }}">{{ tie.told }}</p>
                 {# What made the tie opens where the page has a sheet for it. #}
                 {% if tie.chips %}<span class="fights">{{ tie.chips }}</span>{% endif %}
             </li>
         {% endfor %}
     </ol>
-    {% if untold %}<p class="note">And {{ untold }} more; the drawing shows the first {{ ego.nodes|length }}.</p>{% endif %}
+    {% if others %}<p class="note">{{ others }}</p>{% endif %}
 {% endif %}
 {% if groups %}
     {% if not ties %}<h3>Groups</h3>{% endif %}

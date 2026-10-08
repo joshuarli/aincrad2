@@ -14,7 +14,7 @@ use a2_sim::state::Life;
 use crate::storage::SavedRun;
 use super::person::story::StoryItem;
 use super::sheets::{Ctx,Ref};
-use super::ties::{PASSED,TOLD};
+use super::ties::TOLD;
 use super::{assets::Assets,biographies,chapters,rich,tabs,Standings};
 
 /// No rung of a scale shown to a reader may hold more than this share of the people or of
@@ -115,14 +115,6 @@ fn shape(text:&str,mentions:&[Mentioned])->String {
 fn share(part:usize,whole:usize)->u32 {if whole==0 {0} else {u32::try_from(part*1000/whole).expect("a share fits")}}
 fn permille(share:u32)->String {format!("{}.{}%",share/10,share%10)}
 
-impl Ctx<'_> {
-    /// The standing words a sheet reads one person's regard for another in.
-    fn standing_words(&self,standing:&a2_analysis::ties::Standing)->[String;3] {
-        let content=&self.saved.content;
-        [scales::read(content,ScaleName::Warmth,standing.affinity).short(),scales::read(content,ScaleName::Trust,standing.trust).short(),scales::read(content,ScaleName::Respect,standing.respect).short()]
-    }
-}
-
 pub fn measure(saved:&SavedRun,render:bool)->Prose {
     let tab=tabs(saved).pop().expect("a run has at least one tab");
     let (world,content)=(&tab.saved.world,&tab.saved.content);
@@ -158,21 +150,18 @@ pub fn measure(saved:&SavedRun,render:bool)->Prose {
     let (commonest,commonest_shape)=holders.iter().max_by_key(|(shape,lives)|(**lives,std::cmp::Reverse(shape.to_owned()))).map_or((0,String::new()),|(shape,lives)|(*lives,shape.clone()));
     let lines_told=sentences.life.len();
     let counted=sentences.life.iter().filter(|sentence|carries_count(&sentence.text)).count();
-    // The tie rows a sheet tells, and the standing words each reads in.
-    let (mut rows,mut cut,mut triples)=(0usize,0usize,BTreeMap::<[String;3],usize>::new());
+    // The tie rows a sheet tells, each by the arc it has and where it says it stands.
+    let mut crowded_shown=0usize;
+    let (mut rows,mut cut,mut triples)=(0usize,0usize,BTreeMap::<String,usize>::new());
     for player in &world.players {
         let ties=ctx.ties().of(world,player.id);
-        let standings=a2_analysis::ties::standings(world,player.id);
-        for (at,tie) in ties.iter().enumerate() {
-            let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);
-            if let Some(standing) = standing {
-                let words=ctx.standing_words(standing);
-                if at<TOLD {*triples.entry(words).or_default()+=1;}
-            }
-            if at>=TOLD {continue;}
-            rows+=1;if tie.passed.len()>PASSED {cut+=1;}
-            let said=tie.passed.iter().take(PASSED).map(|passed|super::ties::passed_said(&ctx,passed)).collect::<Vec<_>>().join("; ");
-            sentences.ties.push(Sentence {text:said,evidence:true});
+        for (_,tale) in ctx.told_ties(player.id,&ties) {
+            rows+=1;
+            let words:Vec<&str>=tale.told.text.split_whitespace().collect();
+            if words.windows(3).any(|run|run[0]=="and"&&run[1].chars().all(|letter|letter.is_ascii_digit())&&run[2].starts_with("more")) {cut+=1;}
+            *triples.entry(format!("{:?} {:?}",tale.arc,tale.stands)).or_default()+=1;
+            if ctx.tie_teller().shows_crowded(&tale.stands) {crowded_shown+=1;}
+            sentences.ties.push(Sentence {text:tale.told.text.clone(),evidence:true});
         }
     }
     let modal=triples.values().copied().max().unwrap_or(0);
@@ -180,10 +169,11 @@ pub fn measure(saved:&SavedRun,render:bool)->Prose {
     let mut fame=BTreeMap::<&'static str,usize>::new();
     for player in &world.players {if let Some((level,_))=ctx.renown_figures(player.id) {*fame.entry(level).or_default()+=1;}}
     let mut rung_notes=Vec::new();
-    let mut crowded=0usize;
+    let mut crowded=crowded_shown;
     for crowding in a2_analysis::ties::descriptor_crowding(world,content) {
-        let held=share(crowding.held as usize,crowding.of as usize);if held>MAX_RUNG_SHARE {crowded+=1;}
-        rung_notes.push(format!("{}: '{}' reads {} of {} ties{}",crowding.scale,crowding.word,permille(held),crowding.of,if held>MAX_RUNG_SHARE {" — over the limit"} else {""}));
+        // An over-full rung stays on the sheet; the gate is whether the page shows it as if it told ties apart.
+        let held=share(crowding.held as usize,crowding.of as usize);
+        rung_notes.push(format!("{}: '{}' reads {} of {} ties{}",crowding.scale,crowding.word,permille(held),crowding.of,if held>MAX_RUNG_SHARE {" — over the limit, so tie rows say it relative to this world"} else {""}));
     }
     if let Some((word,count))=fame.iter().max_by_key(|(word,count)|(**count,std::cmp::Reverse(**word))) {
         let held=share(*count,world.players.len());if held>MAX_RUNG_SHARE {crowded+=1;}
@@ -216,7 +206,7 @@ pub fn measure(saved:&SavedRun,render:bool)->Prose {
         Measure {name:"outings told twice in one life",now:doubled.to_string(),gate:"0".into(),met:Some(doubled==0)},
         Measure {name:"tie rows cut off with 'and N more'",now:format!("{} ({cut} of {rows})",permille(share(cut,rows))),gate:"0".into(),met:Some(cut==0)},
         Measure {name:"modal descriptor triple, share of told tie rows",now:permille(share(modal,rows)),gate:format!("under {}",permille(MAX_MODAL_DESCRIPTORS)),met:Some(share(modal,rows)<MAX_MODAL_DESCRIPTORS)},
-        Measure {name:"scales with a rung over the limit",now:crowded.to_string(),gate:"0".into(),met:Some(crowded==0)},
+        Measure {name:"crowded words shown as if they told ties apart",now:crowded.to_string(),gate:"0".into(),met:Some(crowded==0)},
         Measure {name:"grammar defect hits in told sentences",now:found.values().map(|(hits,_)|hits).sum::<usize>().to_string(),gate:"0".into(),met:Some(found.is_empty())},
         Measure {name:"grammar defect hits in chronicle sentences",now:chronicle_found.values().map(|(hits,_)|hits).sum::<usize>().to_string(),gate:"0".into(),met:Some(chronicle_found.is_empty())},
         Measure {name:"distinct sentence shapes per 100 life lines",now:format!("{}",shapes.len()*100/biography_lines.max(1)),gate:"double the ST0 baseline".into(),met:None},
@@ -296,16 +286,11 @@ pub fn packet(saved:&SavedRun)->String {
             }
         }
         for line in ctx.biographies.nerve(id) {writeln!(out,"{}",line.render(false)).expect("string write");}
-        let standings=a2_analysis::ties::standings(world,id);
         let ties=ctx.ties().of(world,id);
         writeln!(out,"  ties:").expect("string write");
-        for tie in ties.iter().take(TOLD) {
-            let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);
-            let passed=tie.passed.iter().take(PASSED).map(|passed|super::ties::passed_said(&ctx,passed)).collect::<Vec<_>>().join("; ");
-            let now=standing.map_or("no longer kept in mind".to_owned(),|standing|ctx.standing_words(standing).join(" / "));
-            writeln!(out,"    {}: {passed}{} [{now}]",ctx.label(Ref::Player(tie.other)),if tie.passed.len()>PASSED {format!("; and {} more",tie.passed.len()-PASSED)} else {String::new()}).expect("string write");
-        }
-        if ties.len()>TOLD {writeln!(out,"    and {} others",ties.len()-TOLD).expect("string write");}
+        for (_,tale) in ctx.told_ties(id,&ties) {writeln!(out,"    [{}] {}",tale.arc.name(),tale.told.text).expect("string write");}
+        let known=a2_analysis::ties::acquaintances(world,id).saturating_sub(TOLD);
+        if known>0 {writeln!(out,"    and {known} others they knew by sight").expect("string write");}
     }
     writeln!(out,"\n== EVERY DEATH ==").expect("string write");
     let mut deaths=0;

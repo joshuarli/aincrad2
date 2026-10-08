@@ -1,0 +1,112 @@
+pack "telling"
+
+// A tie told: a lead sentence that gives its shape, then how they met, the act it turned on,
+// a friend's label against the record where there is one, and where it stands now.
+
+template "tie-steadfast" { text "{other} was a constant." }
+template "tie-steadfast-2" { text "With {other} it held." }
+template "tie-soured" { text "It soured with {other}." }
+template "tie-soured-2" { text "{other} and they came apart." }
+template "tie-mended" { text "{other} was lost and won back." }
+template "tie-mended-2" { text "They fell out with {other}, and mended it." }
+template "tie-owed" { text "They owe {other}." }
+template "tie-owed-2" { text "{other} gave more than they were given back." }
+template "tie-one-sided" { text "They gave {other} more than they got." }
+template "tie-one-sided-2" { text "{other} was never answered in kind." }
+template "tie-rivals" { text "{other} was a rival, wronged both ways." }
+template "tie-rivals-2" { text "Between them and {other}, nothing was ever settled." }
+template "tie-estranged" { text "{other} is a stranger to them now." }
+template "tie-estranged-2" { text "Nothing good passed between them and {other}." }
+template "tie-bereaved" { text "They lost {other}." }
+template "tie-bereaved-2" { text "{other} is gone, and they know it." }
+template "tie-brief" { text "{other} was a passing acquaintance." }
+template "tie-brief-2" { text "They scarcely knew {other}." }
+
+template "tie-often" { text "{act} It came again and again: {count} times, from day {from} to day {to}." }
+template "tie-often-one-day" { text "{act} It happened {count} times that day." }
+template "tie-friend-against-record" { text "They still count {other} a friend, against the record." }
+
+template "tie-scale-warmth" { text "warmth" }
+template "tie-scale-trust" { text "trust" }
+template "tie-scale-respect" { text "respect" }
+template "tie-stands-word" { text "Their {scale} toward {other} reads {word}." }
+template "tie-stands-high" { text "Their {scale} toward {other} runs higher than most ties here." }
+template "tie-stands-low" { text "Their {scale} toward {other} runs lower than most ties here." }
+
+template "tie-began-party-hunt" { text "They first met on a hunt, day {day}." }
+template "tie-began-conversation" { text "They first talked on day {day}." }
+template "tie-began-friend-added" { text "They became friends on day {day}." }
+template "tie-began-saved" { text "They first met when one saved the other, day {day}." }
+template "tie-began-fair-trade" { text "They first dealt with each other over a trade, day {day}." }
+template "tie-began-fact-sold" { text "They first dealt with each other over knowledge, day {day}." }
+template "tie-began-commitment-broken" { text "They first met over a promise broken, day {day}." }
+template "tie-began-commitment-refused" { text "They first met over a proposal turned down, day {day}." }
+template "tie-began-commitment-kept" { text "They first met over a promise kept, day {day}." }
+template "tie-began-household-formed" { text "They first met under one roof, day {day}." }
+template "tie-began-grief" { text "They first met in mourning, day {day}." }
+template "tie-began-treated" { text "They first met over a wound, day {day}." }
+template "tie-began-misinformed" { text "They first met over something false, day {day}." }
+template "tie-began-lesson-given" { text "They first met over a lesson, day {day}." }
+template "tie-began-abandoned" { text "They first met on the ground where one was left, day {day}." }
+template "tie-began-other" { text "They first crossed paths on day {day}." }
+
+template "tie-act-befriended" { text "They became friends, day {day}." }
+template "tie-act-hunted-with" { text "They hunted in one party, day {day}." }
+template "tie-act-saved-by" { text "{other} saved them, day {day}." }
+template "tie-act-saved" { text "They saved {other}, day {day}." }
+template "tie-act-left-behind-by" { text "{other} ran and left them on the ground, day {day}." }
+template "tie-act-left-behind" { text "They ran and left {other} on the ground, day {day}." }
+template "tie-act-traded" { text "They traded fairly, day {day}." }
+template "tie-act-sold-knowledge-to" { text "They sold {other} what they knew, day {day}." }
+template "tie-act-bought-knowledge-from" { text "They bought knowledge from {other}, day {day}." }
+template "tie-act-kept-word-to" { text "They kept their word to {other}, day {day}." }
+template "tie-act-word-kept-by" { text "{other} kept their word to them, day {day}." }
+template "tie-act-broke-word-to" { text "They broke faith with {other}, day {day}." }
+template "tie-act-word-broken-by" { text "{other} broke faith with them, day {day}." }
+template "tie-act-turned-away" { text "They turned {other} away, day {day}." }
+template "tie-act-turned-away-by" { text "{other} turned them away, day {day}." }
+template "tie-act-moved-in-with" { text "They took a room with {other}, day {day}." }
+template "tie-act-joined-by" { text "{other} took a room with them, day {day}." }
+template "tie-act-moved-out-on" { text "They moved out on {other}, day {day}." }
+template "tie-act-left-by" { text "{other} moved out on them, day {day}." }
+template "tie-act-mourned" { text "They mourned {other}, day {day}." }
+template "tie-act-mourned-by" { text "{other} mourned them, day {day}." }
+template "tie-act-tended" { text "They tended {other}'s wounds, day {day}." }
+template "tie-act-tended-by" { text "{other} tended their wounds, day {day}." }
+template "tie-act-misled-by" { text "{other} told them something false, day {day}." }
+template "tie-act-misled" { text "They told {other} something false, day {day}." }
+template "tie-act-kept-company" { text "They kept company with {other}, day {day}." }
+template "tie-act-taught" { text "They taught {other} a recipe, day {day}." }
+template "tie-act-taught-by" { text "{other} taught them a recipe, day {day}." }
+template "tie-act-named-heir" { text "They named {other} their heir, day {day}." }
+template "tie-act-named-heir-by" { text "{other} named them heir, day {day}." }
+template "tie-act-inherited-from" { text "They were left {other}'s home, day {day}." }
+template "tie-act-left-to" { text "They left {other} their home, day {day}." }
+
+// The legend of the drawing of a person's ties, and what is said of the people they knew less well.
+template "tie-sort-warm" { text "friendship, care and company" }
+template "tie-sort-party" { text "hunting in one party" }
+template "tie-sort-home" { text "a room chosen together" }
+template "tie-sort-trade" { text "trade and promises kept" }
+template "tie-sort-harm" { text "harm: left behind, turned away, faith broken, misled" }
+template "tie-sort-loss" { text "loss: mourning and what the dead left" }
+template "tie-others" { text "And {count} others they knew by sight, whom no act of theirs set apart." }
+template "tie-died" { text "died day {day}" }
+template "tie-outlived" { text "outlived: they died day {day}" }
+template "tie-friend" { text "friend" }
+
+// Companies and households told from their own turns.
+template "company-lede" { text "{people} began hunting in one party on day {first} and last hunted together on day {last}." }
+template "company-lede-one-day" { text "{people} hunted in one party on day {first}." }
+template "company-ended-together" { text "They are one party {when}." }
+template "company-ended-died" { text "{who} died on day {day}; the roster did not hunt again." }
+template "company-ended-left" { text "{who} walked away from the party on day {day}; the roster did not hunt again." }
+template "company-ended-apart" { text "Nobody died and nobody is recorded walking away: they have not hunted together since day {day}." }
+template "company-row" { text "{roster} hunted together from day {first} to day {last}." }
+template "company-row-one-day" { text "{roster} hunted together on day {first}." }
+template "household-lede" { text "A home in {place}. {people} have lived there, never more than {most} at once, and {now}." }
+template "household-now-one" { text "one lives there {when}" }
+template "household-now-many" { text "{count} live there {when}" }
+template "household-now-none" { text "nobody lives there {when}" }
+template "household-row" { text "{home}, in {place}, has housed {people}, never more than {most} at once." }
+template "raid-row" { text "{raid}: {leader} called it and {count} answered." }

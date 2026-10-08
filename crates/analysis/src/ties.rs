@@ -48,7 +48,48 @@ pub enum Bond {Befriended,HuntedWith,SavedBy,Saved,LeftBehindBy,LeftBehind,Trade
 /// What sort of tie a bond makes, for a drawing that tells sorts apart.
 #[derive(Clone,Copy,Debug,PartialEq,Eq,PartialOrd,Ord)]
 pub enum Sort {Warm,Party,House,Trade,Harm,Loss}
+/// How a bond reads for the tie: warm, harmful, or neither.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub enum Valence {Warm,Harm,Neutral}
 impl Bond {
+    /// The bond named as a template key: `saved-by`, `broke-word-to`.
+    pub fn name(self)->&'static str {
+        match self {
+            Self::Befriended=>"befriended",Self::HuntedWith=>"hunted-with",Self::SavedBy=>"saved-by",Self::Saved=>"saved",Self::LeftBehindBy=>"left-behind-by",Self::LeftBehind=>"left-behind",
+            Self::Traded=>"traded",Self::SoldKnowledgeTo=>"sold-knowledge-to",Self::BoughtKnowledgeFrom=>"bought-knowledge-from",Self::KeptWordTo=>"kept-word-to",Self::WordKeptBy=>"word-kept-by",
+            Self::BrokeWordTo=>"broke-word-to",Self::WordBrokenBy=>"word-broken-by",Self::TurnedAway=>"turned-away",Self::TurnedAwayBy=>"turned-away-by",Self::MovedInWith=>"moved-in-with",
+            Self::JoinedBy=>"joined-by",Self::MovedOutOn=>"moved-out-on",Self::LeftBy=>"left-by",Self::Mourned=>"mourned",Self::MournedBy=>"mourned-by",Self::Tended=>"tended",Self::TendedBy=>"tended-by",
+            Self::MisledBy=>"misled-by",Self::Misled=>"misled",Self::KeptCompany=>"kept-company",Self::Taught=>"taught",Self::TaughtBy=>"taught-by",Self::NamedHeir=>"named-heir",
+            Self::NamedHeirBy=>"named-heir-by",Self::InheritedFrom=>"inherited-from",Self::LeftTo=>"left-to",
+        }
+    }
+    /// The same act as the other party lived it: every act is one of sixteen, seen from either side.
+    pub fn mirror(self)->Bond {
+        match self {
+            Self::Befriended|Self::HuntedWith|Self::Traded|Self::KeptCompany=>self,
+            Self::SavedBy=>Self::Saved,Self::Saved=>Self::SavedBy,Self::LeftBehindBy=>Self::LeftBehind,Self::LeftBehind=>Self::LeftBehindBy,
+            Self::SoldKnowledgeTo=>Self::BoughtKnowledgeFrom,Self::BoughtKnowledgeFrom=>Self::SoldKnowledgeTo,Self::KeptWordTo=>Self::WordKeptBy,Self::WordKeptBy=>Self::KeptWordTo,
+            Self::BrokeWordTo=>Self::WordBrokenBy,Self::WordBrokenBy=>Self::BrokeWordTo,Self::TurnedAway=>Self::TurnedAwayBy,Self::TurnedAwayBy=>Self::TurnedAway,
+            Self::MovedInWith=>Self::JoinedBy,Self::JoinedBy=>Self::MovedInWith,Self::MovedOutOn=>Self::LeftBy,Self::LeftBy=>Self::MovedOutOn,Self::Mourned=>Self::MournedBy,Self::MournedBy=>Self::Mourned,
+            Self::Tended=>Self::TendedBy,Self::TendedBy=>Self::Tended,Self::MisledBy=>Self::Misled,Self::Misled=>Self::MisledBy,Self::Taught=>Self::TaughtBy,Self::TaughtBy=>Self::Taught,
+            Self::NamedHeir=>Self::NamedHeirBy,Self::NamedHeirBy=>Self::NamedHeir,Self::InheritedFrom=>Self::LeftTo,Self::LeftTo=>Self::InheritedFrom,
+        }
+    }
+    /// Whether the other person did this to the one whose tie it is. Acts that are shared are neither.
+    pub fn received(self)->Option<bool> {
+        match self {
+            Self::SavedBy|Self::LeftBehindBy|Self::WordKeptBy|Self::WordBrokenBy|Self::TurnedAwayBy|Self::JoinedBy|Self::LeftBy|Self::MournedBy|Self::TendedBy|Self::MisledBy|Self::TaughtBy|Self::NamedHeirBy|Self::BoughtKnowledgeFrom|Self::InheritedFrom=>Some(true),
+            Self::Saved|Self::LeftBehind|Self::KeptWordTo|Self::BrokeWordTo|Self::TurnedAway|Self::MovedInWith|Self::MovedOutOn|Self::Mourned|Self::Tended|Self::Misled|Self::Taught|Self::NamedHeir|Self::SoldKnowledgeTo|Self::LeftTo=>Some(false),
+            Self::Befriended|Self::HuntedWith|Self::Traded|Self::KeptCompany=>None,
+        }
+    }
+    pub fn valence(self)->Valence {
+        match self {
+            Self::Befriended|Self::SavedBy|Self::Saved|Self::KeptWordTo|Self::WordKeptBy|Self::Tended|Self::TendedBy|Self::KeptCompany|Self::Taught|Self::TaughtBy|Self::NamedHeir|Self::NamedHeirBy|Self::InheritedFrom|Self::LeftTo=>Valence::Warm,
+            Self::LeftBehindBy|Self::LeftBehind|Self::BrokeWordTo|Self::WordBrokenBy|Self::TurnedAway|Self::TurnedAwayBy|Self::MisledBy|Self::Misled=>Valence::Harm,
+            _=>Valence::Neutral,
+        }
+    }
     pub fn sort(self)->Sort {
         match self {
             Self::Befriended|Self::SavedBy|Self::Saved|Self::Tended|Self::TendedBy|Self::KeptCompany|Self::Taught|Self::TaughtBy=>Sort::Warm,
@@ -68,6 +109,10 @@ pub struct Passed {pub bond:Bond,pub count:u32,pub first:EventId,pub last:EventI
 #[derive(Clone,Debug,PartialEq,Eq)]
 pub struct Tie {
     pub other:PlayerId,pub weight:i64,pub passed:Vec<Passed>,
+    /// The first event that names both, which is how they met.
+    pub met:Option<EventId>,
+    /// What passed that was warm or harmful, in the order it happened, a run of one kind once.
+    pub seq:Vec<(EventId,Bond)>,
     /// How often the two talked, which weighs nothing.
     pub talked:u32,
     /// The kept fights both were in, ascending.
@@ -88,7 +133,7 @@ fn weight(once:i64,count:u32)->i64 {once*i64::from(1+count.ilog2())}
 fn rarity(significance:u16,times:u32,limit:u32)->i64 {i64::from(significance)*1000*i64::from(limit+1)/i64::from(limit+times)}
 
 #[derive(Clone,Default)]
-struct Raw {passed:Vec<(Bond,u32,EventId,EventId,a2_base::ids::ChronicleKindId)>,talked:u32}
+struct Raw {passed:Vec<(Bond,u32,EventId,EventId,a2_base::ids::ChronicleKindId)>,talked:u32,met:Option<EventId>,seq:Vec<(EventId,Bond)>}
 /// What passed between every two people of a world, read once.
 pub struct Ties {by:Vec<BTreeMap<PlayerId,Raw>>,
     /// What one event of each chronicle kind weighs in this world.
@@ -99,9 +144,12 @@ impl Ties {
         let mut note=|from:PlayerId,to:PlayerId,bond:Bond,event:EventId,kind:a2_base::ids::ChronicleKindId|{
             if from==to {return;}
             let raw=by[from.index()].entry(to).or_default();
+            raw.met.get_or_insert(event);
+            // The order things happened in, a run of one kind of act told once.
+            if bond.valence()!=Valence::Neutral&&raw.seq.last().is_none_or(|last|last.1!=bond) {raw.seq.push((event,bond));}
             match raw.passed.iter_mut().find(|known|known.0==bond) {Some(known)=>{known.1+=1;known.3=event;},None=>raw.passed.push((bond,1,event,event,kind))}
         };
-        let mut talks:Vec<(PlayerId,PlayerId)>=Vec::new();
+        let mut talks:Vec<(PlayerId,PlayerId,EventId)>=Vec::new();
         let mut times=vec![0u32;content.chronicle_kinds.len()];
         for event in &world.chronicle {
             times[event.kind.index()]+=1;
@@ -112,7 +160,7 @@ impl Ties {
             // What the first actor lived, then what each other one did.
             let mut both=|ours:Bond,theirs:Bond|for other in others {note(first,*other,ours,event.id,significance);note(*other,first,theirs,event.id,significance);};
             match name {
-                ChronicleName::Conversation=>if let Some(&other)=others.first() {talks.push((first,other));},
+                ChronicleName::Conversation=>if let Some(&other)=others.first() {talks.push((first,other,event.id));},
                 ChronicleName::FriendAdded=>both(Bond::Befriended,Bond::Befriended),
                 ChronicleName::Saved=>both(Bond::SavedBy,Bond::Saved),
                 ChronicleName::Abandoned=>both(Bond::LeftBehindBy,Bond::LeftBehind),
@@ -120,8 +168,9 @@ impl Ties {
                 ChronicleName::FactSold=>both(Bond::SoldKnowledgeTo,Bond::BoughtKnowledgeFrom),
                 ChronicleName::CommitmentBroken=>both(Bond::BrokeWordTo,Bond::WordBrokenBy),
                 ChronicleName::CommitmentRefused=>both(Bond::TurnedAway,Bond::TurnedAwayBy),
-                ChronicleName::HouseholdFormed=>both(Bond::MovedInWith,Bond::JoinedBy),
-                ChronicleName::HouseholdSplit=>both(Bond::MovedOutOn,Bond::LeftBy),
+                // A dormitory is where many people sleep and is the household's to tell; two who chose each other is a tie.
+                ChronicleName::HouseholdFormed=>if event.actors.len()<=2 {both(Bond::MovedInWith,Bond::JoinedBy)},
+                ChronicleName::HouseholdSplit=>if event.actors.len()<=2 {both(Bond::MovedOutOn,Bond::LeftBy)},
                 ChronicleName::Grief=>both(Bond::Mourned,Bond::MournedBy),
                 ChronicleName::Treated|ChronicleName::PatientSeen|ChronicleName::InfectionCuredBy|ChronicleName::LimbTakenBy|ChronicleName::BleedingStoppedBy|ChronicleName::ProstheticMade=>both(Bond::Tended,Bond::TendedBy),
                 ChronicleName::Misinformed=>both(Bond::MisledBy,Bond::Misled),
@@ -142,7 +191,9 @@ impl Ties {
                 _=>{},
             }
         }
-        for (a,b) in talks {by[a.index()].entry(b).or_default().talked+=1;by[b.index()].entry(a).or_default().talked+=1;}
+        for (a,b,event) in talks {
+            for (from,to) in [(a,b),(b,a)] {let raw=by[from.index()].entry(to).or_default();raw.talked+=1;raw.met.get_or_insert(event);}
+        }
         let limit=crate::works::rare_limit(world.players.len());
         let once=content.chronicle_kinds.iter().zip(&times).map(|(kind,times)|rarity(kind.significance,*times,limit)).collect();
         Self {by,once}
@@ -157,7 +208,7 @@ impl Ties {
             passed.sort_by_key(|passed|(std::cmp::Reverse(passed.weight),passed.bond));
             let fights=world.fights.iter().filter(|fight|fight.players.contains(&player)&&fight.players.contains(other)).map(|fight|fight.id).collect();
             let outlived=ended(*other).filter(|at|ended(me.id).is_none_or(|mine|mine>*at));
-            Tie {other:*other,weight:passed.iter().map(|passed|passed.weight).sum(),passed,talked:raw.talked,fights,outlived}
+            Tie {other:*other,weight:passed.iter().map(|passed|passed.weight).sum(),passed,met:raw.met,seq:raw.seq.clone(),talked:raw.talked,fights,outlived}
         }).collect();
         ties.sort_by_key(|tie|(std::cmp::Reverse(tie.weight),!friends.contains(&tie.other),tie.other));
         ties

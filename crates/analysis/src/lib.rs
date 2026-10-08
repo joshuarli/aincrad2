@@ -31,6 +31,7 @@ pub mod outings;
 pub mod things;
 pub mod timeline;
 pub mod ties;
+pub mod tie_tales;
 pub mod why;
 pub mod knowledge;
 pub mod places;
