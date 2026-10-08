@@ -1,7 +1,7 @@
 # HTML export: size and scaling
 
 Status: **steps 1 and part of 4 are built; steps 2, 3 and 5 are not.** The 500-player,
-3-floor, 90-day history went from 117.7 MB to 9.8 MB as one file. Bytes still grow with
+3-floor, 90-day history went from 117.7 MB to 9.9 MB as one file. Bytes still grow with
 floors, at about 1.5 to 2 MB per tab, so a run of 100 floors is not yet a file a browser
 should open. See "Results" for what was done and "What remains".
 
@@ -41,7 +41,7 @@ nothing else.
 | Anchors say only their key; the script restores class and kind | 18.7 MB |
 | Step paths without redundant segments; tighter budgets | 14.8 MB |
 | Brief sheets do not link band history; icon shapes rounded and thinned; base 36 fragment markers | 12.6 MB |
-| Players listed per tab (`LISTED_PLAYERS`); band and expedition budgets | **9.8 MB** |
+| Players listed per tab (`LISTED_PLAYERS`); band and expedition budgets | **9.9 MB** (a 12x cut) |
 
 A 1000-player, 2-floor, 40-day run is 8.8 MB, so players no longer set the size; tabs do.
 Each floor tab costs 1.2 to 1.8 MB stored beyond a fixed 2.3 MB (the page, the icons, the
@@ -60,7 +60,7 @@ past its budget is only named in plain words.
   are named in plain words, and the directory says how many are not listed.
 - `FACT_SHEETS` (16), `FIGHT_SHEETS` (5), `BAND_SHEETS` (24), `EXPEDITION_SHEETS` (24): the
   top of each category by a stated rank (sales then hearers; raids, bosses, fatal then hard
-  fights; band size; raids then outings with the most fights). A mention of something with
+  fights; band size; raids, then outings someone did not come back from, then the rest by fights). A mention of something with
   no sheet is plain text; a chip list says how many kept fights it left out.
 - `STORY_HEAD` and `STORY_TAIL` (8 and 16): a dated timeline longer than 25 lines tells its
   first eight, its last sixteen, and how many came between. The cut is made before the cut
@@ -78,6 +78,16 @@ past its budget is only named in plain words.
 - **Fragment markers** name their fragment in base 36.
 - **Icon shapes** have whole-number path data and every third vertex of a hatching stroke.
 - **Step paths** skip a step that lands on the height already held.
+
+### Tests
+
+The `report::` tests that were failing before this work (37 of them) now pass, together with
+the rest of the crate's, apart from two in `tuning_catalogue` that this work does not touch.
+Most were stale in the same few ways: a fixture that recorded a boss's fall without ending
+what a fall ends, anchors renamed for tabs, assertions about one page-wide copy of an entry
+that is now one per tab, and expectations of deaths and full sheets for everyone. Two found
+real faults: a fight's roster left out the guard the fight called in, and a trait's prose had
+a doubled space. One prose line said "permille" to the reader and now says a percentage.
 
 ### Contract changes
 
@@ -196,7 +206,7 @@ intended order is therefore 1, 2 and 4, then measure at the target size (10,000 
 ## Open decisions
 
 - Whether the size reached is acceptable as a single file at the target scale. At 500
-  players and 3 floors the single file is 9.8 MB and fine; the open part is 100 floors. If not, whether to give up the single-file export for runs above a size
+  players and 3 floors the single file is 9.9 MB and fine; the open part is 100 floors. If not, whether to give up the single-file export for runs above a size
   or for all runs; a small run could keep emitting one file by inlining every shard.
 - What the per-category budgets are, and whether they are one constant per category or
   derived from the run's size.
