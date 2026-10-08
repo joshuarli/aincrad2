@@ -37,7 +37,7 @@ verb "explore" {
     kind "action"
     resolver "explore"
     describe "Search nearby routes and hidden places, facing fewer encounters."
-    min-minutes 120
+    min-minutes 60
     max-minutes 120
     fatigue-per-hour 120
     learns "zone-danger" "zone-material" "location-exists"

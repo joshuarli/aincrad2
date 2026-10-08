@@ -434,7 +434,7 @@ pub(super) fn obligation_score(view: &Deliberation, content: &Content, c: &Commi
     let travel = c.location.as_ref().and_then(|l| route(view, content, *l)).map(|(_, minutes)| minutes);
     let horizon = view.mind.intention.as_ref().and_then(|i| i.steps.get(usize::from(i.step))).map_or(0, |step| match step {
         BoundStep::Action(Action::Hunt { hours } | Action::Rest { hours }) | BoundStep::Repeat { action: Action::Hunt { hours } | Action::Rest { hours }, .. } => u32::from(*hours) * MINUTES_PER_HOUR,
-        BoundStep::Action(Action::Explore) => u32::from(content.tuning.explore_minutes),
+        BoundStep::Action(Action::Explore) => u32::from(content.tuning.exploration_minutes(content.locations[view.me.location.index()].kind)),
         BoundStep::Action(Action::Wait { minutes }) => u32::from(*minutes),
         _ => 0,
     });
@@ -1452,6 +1452,22 @@ mod tests {
         let proposal = Act::Propose { to: PlayerId(2), proposal: Proposal::Friend, via: None };
         assert!(!offer_respects_resources(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &offer, std::slice::from_ref(&proposal)));
         assert!(!offer_respects_resources(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, &proposal, &[selected]));
+    }
+
+    #[test]
+    fn exploration_horizon_reaches_a_meeting_later_in_a_dungeon_than_in_a_field() {
+        let mut content=pack();content.tuning.explore_minutes=120;content.tuning.dungeon_explore_minutes=60;
+        let mut actor=view();actor.me.location=LocationId(1);actor.here.location=actor.me.location;
+        actor.mind=review(&actor,&content);
+        actor.mind.intention.as_mut().unwrap().steps=[BoundStep::Action(Action::Explore)].into();
+        actor.mind.intention.as_mut().unwrap().step=0;
+        let start=now(&subjective(&actor,&mut content)).plus_minutes(90);
+        let window=Window {start,end:start.plus_minutes(60)};
+        let commitment=CommitmentStatus {id:CommitmentId(0),proposer:PlayerId(1),recipient:actor.me.id,proposal:Proposal::Meet {at:actor.me.location,window:window.clone()},state:CommitmentState::Accepted,obligations:Vec::new(),offered_items:Vec::new(),window:Some(window),location:Some(actor.me.location)};
+        let due=|actor:&Observation,content:&mut Content|obligation_score(&Deliberation::new(&subjective(actor,content),content),content,&commitment,0).due;
+        assert!(due(&actor,&mut content),"a two-hour field search would overlap the meeting");
+        content.locations[1].kind=LocationKind::Labyrinth;
+        assert!(!due(&actor,&mut content),"a one-hour dungeon search leaves time before the meeting");
     }
 
     #[test]

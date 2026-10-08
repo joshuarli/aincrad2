@@ -167,7 +167,7 @@ location "Cube Court" {
 edge "floor-6-route-0" {
     from "Stachion"
     to "Sun Quarry"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -175,7 +175,7 @@ edge "floor-6-route-0" {
 edge "floor-6-route-1" {
     from "Gosukai"
     to "Stachion"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -183,7 +183,7 @@ edge "floor-6-route-1" {
 edge "floor-6-route-2" {
     from "Gosukai"
     to "Split Ravine"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -191,7 +191,7 @@ edge "floor-6-route-2" {
 edge "floor-6-route-3" {
     from "Split Ravine"
     to "Sun Quarry"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -199,7 +199,7 @@ edge "floor-6-route-3" {
 edge "floor-6-route-4" {
     from "Red Canyon"
     to "Split Ravine"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -207,7 +207,7 @@ edge "floor-6-route-4" {
 edge "floor-6-route-5" {
     from "Cliff Road"
     to "Red Canyon"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -215,7 +215,7 @@ edge "floor-6-route-5" {
 edge "floor-6-route-6" {
     from "Gale Cleft"
     to "Red Canyon"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -223,7 +223,7 @@ edge "floor-6-route-6" {
 edge "floor-6-route-7" {
     from "Cliff Road"
     to "Mason Vault"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -231,7 +231,7 @@ edge "floor-6-route-7" {
 edge "floor-6-labyrinth-door" {
     from "Mason Vault"
     to "Pentagonal Labyrinth"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -239,7 +239,7 @@ edge "floor-6-labyrinth-door" {
 edge "floor-6-level-1-stair" {
     from "Pentagonal Labyrinth"
     to "Pentagonal Labyrinth Level 2"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -247,7 +247,7 @@ edge "floor-6-level-1-stair" {
 edge "floor-6-level-2-stair" {
     from "Pentagonal Labyrinth Level 2"
     to "Pentagonal Labyrinth Level 3"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -255,7 +255,7 @@ edge "floor-6-level-2-stair" {
 edge "floor-6-level-3-stair" {
     from "Cube Court"
     to "Pentagonal Labyrinth Level 3"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -263,7 +263,7 @@ edge "floor-6-level-3-stair" {
 edge "floor-6-stair" {
     from "Vacant Court"
     to "Stachion"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }

@@ -167,7 +167,7 @@ location "Serpent Banner Hall" {
 edge "floor-10-route-0" {
     from "Bamboo Hills"
     to "Sazanka"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -175,7 +175,7 @@ edge "floor-10-route-0" {
 edge "floor-10-route-1" {
     from "Kuroe"
     to "Sazanka"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -183,7 +183,7 @@ edge "floor-10-route-1" {
 edge "floor-10-route-2" {
     from "Kuroe"
     to "Stone Terraces"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -191,7 +191,7 @@ edge "floor-10-route-2" {
 edge "floor-10-route-3" {
     from "Bamboo Hills"
     to "Stone Terraces"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -199,7 +199,7 @@ edge "floor-10-route-3" {
 edge "floor-10-route-4" {
     from "Serpent Road"
     to "Stone Terraces"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -207,7 +207,7 @@ edge "floor-10-route-4" {
 edge "floor-10-route-5" {
     from "Hidden Forge"
     to "Serpent Road"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -215,7 +215,7 @@ edge "floor-10-route-5" {
 edge "floor-10-route-6" {
     from "Red Gate Pass"
     to "Serpent Road"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -223,7 +223,7 @@ edge "floor-10-route-6" {
 edge "floor-10-route-7" {
     from "Red Gate Pass"
     to "Ronin Shrine"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -231,7 +231,7 @@ edge "floor-10-route-7" {
 edge "floor-10-labyrinth-door" {
     from "Ronin Shrine"
     to "Thousand Snake Castle"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -239,7 +239,7 @@ edge "floor-10-labyrinth-door" {
 edge "floor-10-level-1-stair" {
     from "Thousand Snake Castle"
     to "Thousand Snake Castle Level 2"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -247,7 +247,7 @@ edge "floor-10-level-1-stair" {
 edge "floor-10-level-2-stair" {
     from "Thousand Snake Castle Level 2"
     to "Thousand Snake Castle Level 3"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -255,7 +255,7 @@ edge "floor-10-level-2-stair" {
 edge "floor-10-level-3-stair" {
     from "Serpent Banner Hall"
     to "Thousand Snake Castle Level 3"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -263,7 +263,7 @@ edge "floor-10-level-3-stair" {
 edge "floor-10-stair" {
     from "Iron Audience"
     to "Sazanka"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }

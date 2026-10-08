@@ -15,13 +15,13 @@ world {
         location "Gale Cleft"
         sentinel "Stoneback Gecko"
         reward "Stoneback Crown Axe"
-        recommended-power 1900
+        recommended-power 2375
         xp 650
         col 29760
         raid-min-level 6
         raid-min-size 1
-        phase 1 below-hp=1000 pattern="Cleft Headwall" hp=682
-        phase 2 below-hp=450 pattern="Stoneback Lunge" hp=558
+        phase 1 below-hp=1000 pattern="Cleft Headwall" hp=852
+        phase 2 below-hp=450 pattern="Stoneback Lunge" hp=697
     }
 }
 
@@ -111,8 +111,8 @@ battle {
     }
 
     equipment "great-stoneback-weapon-1" slot="jaws" natural=#true {
-        weapon family="bite" power=3 channel="pierce" penetration=250 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
+        weapon family="bite" power=6 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-25
         grants "great-stoneback-slab-head-drive"
         grants "great-stoneback-scree-side-tail"
         grants "great-stoneback-cleft-brace"
@@ -121,8 +121,8 @@ battle {
     }
 
     equipment "great-stoneback-weapon-2" slot="tail" natural=#true {
-        weapon family="tail" power=2 channel="blunt" penetration=120 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-25
     }
 
     equipment "great-stoneback-hide" slot="hide" natural=#true {
@@ -145,8 +145,8 @@ battle {
         attribute "experience" 21
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 833
-        scale "blood" 624
+        scale "vitality" 1041
+        scale "blood" 780
         scale "shock" 416
         scale "poise" 416
         natural "great-stoneback-weapon-1"

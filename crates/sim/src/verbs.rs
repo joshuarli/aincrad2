@@ -316,7 +316,7 @@ impl World {
         if *hours==0||*hours>6{return Err(Failure::InvalidParams);}u32::from(*hours)*60},
             Action::Hunt {hours}=>{if safe||self.content.locations[location.index()].encounter_table.is_none(){return Err(Failure::NotAllowedHere);}
         if *hours==0||*hours>6{return Err(Failure::InvalidParams);}u32::from(*hours)*60},
-            Action::Explore=>{if safe||!matches!(self.content.locations[location.index()].kind,a2_content::LocationKind::Field|a2_content::LocationKind::Labyrinth){return Err(Failure::NotAllowedHere);}u32::from(self.content.tuning.explore_minutes)},
+            Action::Explore=>{let kind=self.content.locations[location.index()].kind;if safe||!matches!(kind,a2_content::LocationKind::Field|a2_content::LocationKind::Labyrinth){return Err(Failure::NotAllowedHere);}u32::from(self.content.tuning.exploration_minutes(kind))},
             Action::HangOut {slot}=>{let (_,end)=self.content.locations[location.index()].tavern_sessions.get(usize::from(*slot)).ok_or(Failure::NotAllowedHere)?;let now=self.time.minute_of_day();let end=u32::from(*end);if now>end{return Err(Failure::InvalidParams);}end-now},
             Action::Repair {item}=>{if !safe{return Err(Failure::NotAllowedHere);}
         if !self.has_skill(id,SkillName::Smithing){return Err(Failure::MissingSkill);}

@@ -21,11 +21,21 @@ and focused verification. The current balance sequence is incremental:
 On 2026-10-08 the owner chooses a macro pacing change before further individual
 agent tuning: halve the actual authored dungeon routes across all ten shipped
 floors. Floor 1 has two tiers (down from four); Floors 2–10 have three levels each
-(down from six). Boss combat, preparation thresholds and field boss entry bars
-remain at their existing values. This is a candidate for the current 200-player,
+(down from six). The owner subsequently authorizes harder, scarier bosses: floor bosses ask for
+a company of at least three and receive calibrated combat threat increases. Level
+asks, rewards and field boss entry bars retain their existing values. The focused
+[difficulty record](tuning/boss-party-budget-20261008.md) preserves the counterfactual
+and prepared-party evidence. This is a candidate for the current 200-player,
 three-floor stage, judged first with paired three-seed runs, then eight paired
 seeds for screening; twenty fresh seeds remain the final qualification. A shorter
 route is not evidence of cooperative boss fights or of a qualified clear rate.
+
+The same owner request halves authored travel durations, rounding positive minutes
+up, and halves labyrinth exploration from 120 to 60 minutes. Field exploration
+remains 120 minutes. [The pacing record](tuning/faster-travel-explore-20261008.md)
+records the content format change and the shared resolver and planning estimates.
+Screen the combined harder-boss and faster-pacing candidate against the previous
+half-length dungeon content with one executable and paired seeds before widening.
 
 The earlier 1,000-player early-clear deadlines below remain diagnostic history;
 they are not the current acceptance gate. Economy and role-distribution work

@@ -131,7 +131,7 @@ location "Illfang's Chamber" {
 edge "route-0" {
     from "Town of Beginnings"
     to "West Field"
-    minutes 20
+    minutes 10
     hidden #false
     encounter-rate 0
 }
@@ -139,7 +139,7 @@ edge "route-0" {
 edge "route-1" {
     from "West Field"
     to "Horunka"
-    minutes 60
+    minutes 30
     hidden #false
     encounter-rate 1
 }
@@ -147,7 +147,7 @@ edge "route-1" {
 edge "route-2" {
     from "Horunka"
     to "Horunka Forest"
-    minutes 20
+    minutes 10
     hidden #false
     encounter-rate 1
 }
@@ -155,7 +155,7 @@ edge "route-2" {
 edge "route-3" {
     from "Horunka Forest"
     to "Hidden Hollow"
-    minutes 40
+    minutes 20
     hidden #true
     encounter-rate 1
 }
@@ -163,7 +163,7 @@ edge "route-3" {
 edge "route-4" {
     from "Horunka"
     to "East Hills"
-    minutes 90
+    minutes 45
     hidden #false
     encounter-rate 1
 }
@@ -171,7 +171,7 @@ edge "route-4" {
 edge "route-5" {
     from "Town of Beginnings"
     to "East Hills"
-    minutes 240
+    minutes 120
     hidden #false
     encounter-rate 1
 }
@@ -179,7 +179,7 @@ edge "route-5" {
 edge "route-6" {
     from "East Hills"
     to "Tolbana"
-    minutes 60
+    minutes 30
     hidden #false
     encounter-rate 1
 }
@@ -187,7 +187,7 @@ edge "route-6" {
 edge "route-7" {
     from "Tolbana"
     to "Town Watch Beat"
-    minutes 30
+    minutes 15
     hidden #false
     encounter-rate 1
 }
@@ -195,7 +195,7 @@ edge "route-7" {
 edge "route-8" {
     from "Town Watch Beat"
     to "Burrow Depths"
-    minutes 30
+    minutes 15
     hidden #false
     encounter-rate 1
 }
@@ -203,7 +203,7 @@ edge "route-8" {
 edge "route-11" {
     from "Burrow Depths"
     to "Illfang's Chamber"
-    minutes 30
+    minutes 15
     hidden #false
     encounter-rate 1
 }

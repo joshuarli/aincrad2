@@ -450,7 +450,7 @@ fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
         hp_base: _, hp_per_level: _, xp_first_level: _, xp_growth: _, encounter_xp: _, fled_xp_share: _,
         discovery_xp: _, xp_danger, party_xp,
         hunt_fatigue: _, explore_fatigue: _, travel_fatigue: _, fatigue_penalty_at: _,
-        rest_fatigue_per_hour: _, rest_full_hp_minutes: _, explore_minutes: _, repair_minutes: _,
+        rest_fatigue_per_hour: _, rest_full_hp_minutes: _, explore_minutes: _, dungeon_explore_minutes: _, repair_minutes: _,
         write_guide_minutes: _, copy_guide_minutes: _, max_episode_minutes: _, npc_success_multiplier: _, npc_upgrade_fee: _,
         npc_repair_fee: _, prosthetic_fee: _, player_repair_fee: _, combat_skill_gain: _, searching_skill_gain: _, smithing_skill_gain: _,
         boss_reset_minutes: _, career_margin: _, method_margin: _, trait_drift_limit: _, confidence_tell: _, belief_limit: _,

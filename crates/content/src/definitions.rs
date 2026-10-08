@@ -41,7 +41,7 @@ definition!(#[derive(Default)] TuningDef {
     hunt_fatigue: u16, explore_fatigue: u16, travel_fatigue: u16,
     fatigue_penalty_at: u16,
     rest_fatigue_per_hour: u16, rest_full_hp_minutes: u16,
-    explore_minutes: u16, repair_minutes: u16,
+    explore_minutes: u16, dungeon_explore_minutes: u16, repair_minutes: u16,
     write_guide_minutes: u16, copy_guide_minutes: u16, max_episode_minutes: u16,
     npc_success_multiplier: u16, npc_upgrade_fee: u16, npc_repair_fee: u16, prosthetic_fee: u16,
     player_repair_fee: u16, combat_skill_gain: u16, searching_skill_gain: u16,
@@ -66,6 +66,13 @@ definition!(#[derive(Default)] TuningDef {
     weapon_type_margin:u16
 });
 impl TuningDef {
+    /// Labyrinth exploration has its own pace. Other places retain the general
+    /// estimate because planners can time an action before checking its availability;
+    /// the resolver alone restricts exploration to fields and labyrinths.
+    pub fn exploration_minutes(&self,kind:LocationKind)->u16 {
+        if kind==LocationKind::Labyrinth {self.dungeon_explore_minutes}else{self.explore_minutes}
+    }
+
     /// HP is the authored base plus one increment for every attained level.
     pub fn hp_at_level(&self,level:u8)->u32 {
         assert!(level>=1,"player level must be positive");

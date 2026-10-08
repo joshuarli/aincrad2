@@ -15,13 +15,13 @@ world {
         location "Sealed Ossuary"
         sentinel "Ash Scorpion"
         reward "Centurion Crest Hammer"
-        recommended-power 1700
+        recommended-power 2125
         xp 600
         col 25920
         raid-min-level 5
         raid-min-size 1
-        phase 1 below-hp=1000 pattern="Ossuary March" hp=594
-        phase 2 below-hp=450 pattern="Crest Under Stone" hp=486
+        phase 1 below-hp=1000 pattern="Ossuary March" hp=742
+        phase 2 below-hp=450 pattern="Crest Under Stone" hp=607
     }
 }
 
@@ -111,8 +111,8 @@ battle {
     }
 
     equipment "the-buried-centurion-weapon-1" slot="natural" natural=#true {
-        weapon family="slam" power=3 channel="blunt" penetration=120 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
+        weapon family="slam" power=6 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-25
         grants "the-buried-centurion-lintel-head-drive"
         grants "the-buried-centurion-niche-side-maul"
         grants "the-buried-centurion-heel-set"
@@ -121,8 +121,8 @@ battle {
     }
 
     equipment "the-buried-centurion-weapon-2" slot="claws" natural=#true {
-        weapon family="claw" power=2 channel="slash" penetration=120 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
+        weapon family="claw" power=4 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-25
     }
 
     equipment "the-buried-centurion-hide" slot="hide" natural=#true {
@@ -145,8 +145,8 @@ battle {
         attribute "experience" 17
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 833
-        scale "blood" 624
+        scale "vitality" 1041
+        scale "blood" 780
         scale "shock" 416
         scale "poise" 416
         natural "the-buried-centurion-weapon-1"

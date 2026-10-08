@@ -18,14 +18,14 @@ world {
         location "Iron Audience"
         sentinel "Basalt Ram"
         reward "Wyvern Blackblade"
-        recommended-power 3700
+        recommended-power 7400
         xp 1000
         col 103200
         raid-min-level 10
-        raid-min-size 1
-        phase 1 below-hp=1000 pattern="Chain Court" hp=1512
-        phase 2 below-hp=680 pattern="Dais and Shadow" hp=1559
-        phase 3 below-hp=350 pattern="Black Wing Guard" hp=1653
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Chain Court" hp=3024
+        phase 2 below-hp=680 pattern="Dais and Shadow" hp=3118
+        phase 3 below-hp=350 pattern="Black Wing Guard" hp=3306
     }
 }
 
@@ -182,8 +182,8 @@ battle {
     }
 
     equipment "varang-the-black-wyvern-weapon-1" slot="jaws" natural=#true {
-        weapon family="breath" power=3 channel="fire" penetration=120 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
+        weapon family="breath" power=15 channel="fire" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=10
         grants "varang-the-black-wyvern-chain-screen-peck"
         grants "varang-the-black-wyvern-dais-side-wingbeat"
         grants "varang-the-black-wyvern-beam-shadow-breath"
@@ -196,8 +196,8 @@ battle {
     }
 
     equipment "varang-the-black-wyvern-weapon-2" slot="natural" natural=#true {
-        weapon family="beak" power=2 channel="pierce" penetration=250 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
+        weapon family="beak" power=10 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=10
     }
 
     equipment "varang-the-black-wyvern-hide" slot="hide" natural=#true {
@@ -219,10 +219,10 @@ battle {
         attribute "experience" 37
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 2187
-        scale "blood" 1640
-        scale "shock" 1093
-        scale "poise" 1093
+        scale "vitality" 4374
+        scale "blood" 3280
+        scale "shock" 2186
+        scale "poise" 2186
         natural "varang-the-black-wyvern-weapon-1"
         natural "varang-the-black-wyvern-weapon-2"
         natural "varang-the-black-wyvern-hide"
@@ -273,7 +273,7 @@ battle {
 }
 
 text {
-    term "cue" "varang-the-black-wyvern-chain-screen-peck-first-sign" "the left wing extending beneath the hanging chains"
+    term "cue" "varang-the-black-wyvern-chain-screen-peck-first-sign" "the black left wing extending beneath the hanging chains"
     term "cue" "varang-the-black-wyvern-chain-screen-peck-tell-clear" "chain screen peck"
     term "cue" "varang-the-black-wyvern-dais-side-wingbeat-first-sign" "the left wing dragging across the roofed audience court, hanging chains and black dais"
     term "cue" "varang-the-black-wyvern-dais-side-wingbeat-tell-clear" "dais side wingbeat"

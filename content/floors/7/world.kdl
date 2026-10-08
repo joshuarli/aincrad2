@@ -167,7 +167,7 @@ location "Wyrm Crucible" {
 edge "floor-7-route-0" {
     from "River Levee"
     to "Rixio"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -175,7 +175,7 @@ edge "floor-7-route-0" {
 edge "floor-7-route-1" {
     from "Rixio"
     to "Volupta"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -183,7 +183,7 @@ edge "floor-7-route-1" {
 edge "floor-7-route-2" {
     from "Salt Marsh"
     to "Volupta"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -191,7 +191,7 @@ edge "floor-7-route-2" {
 edge "floor-7-route-3" {
     from "River Levee"
     to "Salt Marsh"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -199,7 +199,7 @@ edge "floor-7-route-3" {
 edge "floor-7-route-4" {
     from "Palm Shore"
     to "Salt Marsh"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -207,7 +207,7 @@ edge "floor-7-route-4" {
 edge "floor-7-route-5" {
     from "Palm Shore"
     to "Red-Dune Estuary"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -215,7 +215,7 @@ edge "floor-7-route-5" {
 edge "floor-7-route-6" {
     from "Palm Shore"
     to "Smuggler's Cove"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -223,7 +223,7 @@ edge "floor-7-route-6" {
 edge "floor-7-route-7" {
     from "Red-Dune Estuary"
     to "Tide Cave"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -231,7 +231,7 @@ edge "floor-7-route-7" {
 edge "floor-7-labyrinth-door" {
     from "Tide Cave"
     to "Wyrm Labyrinth"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -239,7 +239,7 @@ edge "floor-7-labyrinth-door" {
 edge "floor-7-level-1-stair" {
     from "Wyrm Labyrinth"
     to "Wyrm Labyrinth Level 2"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -247,7 +247,7 @@ edge "floor-7-level-1-stair" {
 edge "floor-7-level-2-stair" {
     from "Wyrm Labyrinth Level 2"
     to "Wyrm Labyrinth Level 3"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -255,7 +255,7 @@ edge "floor-7-level-2-stair" {
 edge "floor-7-level-3-stair" {
     from "Wyrm Crucible"
     to "Wyrm Labyrinth Level 3"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -263,7 +263,7 @@ edge "floor-7-level-3-stair" {
 edge "floor-7-stair" {
     from "Cube Court"
     to "Rixio"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }

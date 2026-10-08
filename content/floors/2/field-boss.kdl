@@ -15,13 +15,13 @@ world {
         location "Bullbous Den"
         sentinel "Taurus Ironguard"
         reward "Bullbous Horn Maul"
-        recommended-power 600
+        recommended-power 750
         xp 500
         col 14400
         raid-min-level 3
         raid-min-size 1
-        phase 1 below-hp=1000 pattern="Pawing the Dust" hp=330
-        phase 2 below-hp=450 pattern="Hook and Guard" hp=270
+        phase 1 below-hp=1000 pattern="Pawing the Dust" hp=412
+        phase 2 below-hp=450 pattern="Hook and Guard" hp=337
     }
 }
 
@@ -117,8 +117,8 @@ battle {
     }
 
     equipment "bullbous-bow-horns" slot="horns" natural=#true {
-        weapon family="horn" power=3 channel="pierce" penetration=350 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
+        weapon family="horn" power=6 channel="pierce" penetration=350 hands=0
+        modifier stat="accuracy" kind="flat" amount=-25
         grants "bullbous-bow-gore-sweep"
         grants "bullbous-bow-trample-round"
         grants "bullbous-bow-horn-hook"
@@ -127,8 +127,8 @@ battle {
     }
 
     equipment "bullbous-bow-tail" slot="tail" natural=#true {
-        weapon family="tail" power=2 channel="blunt" penetration=150 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
+        weapon family="tail" power=4 channel="blunt" penetration=150 hands=0
+        modifier stat="accuracy" kind="flat" amount=-25
     }
 
     equipment "bullbous-bow-hide" slot="hide" natural=#true {
@@ -151,8 +151,8 @@ battle {
         attribute "experience" 9
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise" "rage"
-        scale "vitality" 833
-        scale "blood" 624
+        scale "vitality" 1041
+        scale "blood" 780
         scale "shock" 416
         scale "poise" 416
         natural "bullbous-bow-horns"
@@ -198,7 +198,7 @@ text {
     term "cue" "bullbous-bow-dust-rising" "the dust rising all round the hollow"
     term "cue" "bullbous-bow-horns-scraping" "the horn tips scraping the split boulder"
     term "cue" "bullbous-bow-shoulders-hunching" "the shoulders hunching under the horns"
-    term "cue" "bullbous-bow-bellow-rising" "the bellow rising out of the hollow"
+    term "cue" "bullbous-bow-bellow-rising" "the bellow rolling out of the hollow through the ground"
     term "cue" "bullbous-bow-head-going-down" "the head going down under the bellow"
     term "ability" "bullbous-bow-gore-sweep" "dust-line sweep"
     term "ability" "bullbous-bow-trample-round" "hollow round"

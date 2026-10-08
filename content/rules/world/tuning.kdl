@@ -25,6 +25,7 @@ tuning {
     rest-fatigue-per-hour 450
     rest-full-hp-minutes 120
     explore-minutes 120
+    dungeon-explore-minutes 60
     repair-minutes 20
     write-guide-minutes 60
     copy-guide-minutes 30

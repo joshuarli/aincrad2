@@ -1210,7 +1210,7 @@ impl<'a> Ctx<'a> {
             },
             Stat::Persuasion=>("How well a person puts a proposal.".into(),vec![format!("each point adds {} to the worth of a proposal they send; one is accepted at {} or more",tuning.persuasion_weight,tuning.proposal_threshold)]),
             Stat::ComfortNeed=>("How much comfort a person needs around them.".into(),Vec::new()),
-            Stat::Speed(id)=>(format!("How fast work at {} goes.",named(id)),if is(id,SkillName::Searching) {vec![format!("searching a place takes {} ÷ this stat",scales::duration(u32::from(tuning.explore_minutes)))]} else {Vec::new()}),
+            Stat::Speed(id)=>(format!("How fast work at {} goes.",named(id)),if is(id,SkillName::Searching) {vec![format!("searching a field takes {}, a dungeon {} ÷ this stat",scales::duration(u32::from(tuning.explore_minutes)),scales::duration(u32::from(tuning.dungeon_explore_minutes)))]} else {Vec::new()}),
             Stat::HabitGain(id)=>(format!("How fast {} takes hold with each use.",content.habits[id.index()].title.to_lowercase()),Vec::new()),
             Stat::Fight(attribute)=>(format!("Points added to {} for a fight.",attribute.name()),if self.fight_attribute(attribute).is_some()&&bridge.is_some() {vec!["added for the whole fight to the fighter's ".to_owned()]} else {Vec::new()}),
             Stat::XpGain=>("How fast a person gains experience.".into(),vec!["every experience award × this stat".into()]),

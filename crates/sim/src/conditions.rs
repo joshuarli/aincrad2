@@ -471,6 +471,7 @@ mod tests {
 
     #[test]
     fn a_persons_pace_shortens_or_lengthens_work_and_never_to_nothing() {
+        use a2_content::LocationKind;
         let mut content=content();
         let quick=condition(&mut content,"quick",None,60,false,vec![modifier(Stat::Speed(SkillId(2)),ModifierKind::Scale,20,false)],None);
         let slow=condition(&mut content,"slow",None,60,false,vec![modifier(Stat::Speed(SkillId(2)),ModifierKind::Scale,-20,false)],None);
@@ -484,15 +485,16 @@ mod tests {
         world.apply_condition(P,stopped,1);assert_eq!(world.paced_minutes(P,SkillName::Searching,120),120_000);
         // Exploring takes the explorer's own time. The verb's bounds are on the work, so a
         // pace on either side of them is still allowed.
-        let explore=|held:Option<ConditionId>|{
-            let mut content=content.clone();content.tuning.explore_minutes=120;
-            content.verbs.push(VerbDef {id:VerbId(0),name:"explore".into(),kind:VerbKind::Action,resolver:"explore".into(),describe:"Explore".into(),min_minutes:120,max_minutes:120,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
+        let explore=|kind,held:Option<ConditionId>|{
+            let mut content=content.clone();content.tuning.explore_minutes=120;content.tuning.dungeon_explore_minutes=60;content.locations[1].kind=kind;
+            content.verbs.push(VerbDef {id:VerbId(0),name:"explore".into(),kind:VerbKind::Action,resolver:"explore".into(),describe:"Explore".into(),min_minutes:60,max_minutes:120,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
             let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.queue.clear();world.players[0].body.location=LocationId(1);
             if let Some(held)=held {world.apply_condition(P,held,1);}
             let report=world.apply(P,Turn {acts:Vec::new(),action:Action::Explore});assert_eq!((report.act_failures.len(),report.action_failure),(0,None));
             world.players[0].activity.as_ref().unwrap().ends.0
         };
-        assert_eq!((explore(None),explore(Some(quick)),explore(Some(slow))),(120,118,123));
+        assert_eq!((explore(LocationKind::Field,None),explore(LocationKind::Field,Some(quick)),explore(LocationKind::Field,Some(slow))),(120,118,123));
+        assert_eq!((explore(LocationKind::Labyrinth,None),explore(LocationKind::Labyrinth,Some(quick)),explore(LocationKind::Labyrinth,Some(slow))),(60,59,62));
     }
 
     #[test]

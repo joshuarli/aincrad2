@@ -18,14 +18,14 @@ world {
         location "Wyrm Crucible"
         sentinel "Palm Ape"
         reward "Igneous Greatblade"
-        recommended-power 3100
+        recommended-power 6200
         xp 750
         col 84000
         raid-min-level 8
-        raid-min-size 1
-        phase 1 below-hp=1000 pattern="Dry Channels" hp=1243
-        phase 2 below-hp=680 pattern="Mound and Wing" hp=1282
-        phase 3 below-hp=350 pattern="Crucible Breath" hp=1359
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Dry Channels" hp=2486
+        phase 2 below-hp=680 pattern="Mound and Wing" hp=2564
+        phase 3 below-hp=350 pattern="Crucible Breath" hp=2718
     }
 }
 
@@ -182,8 +182,8 @@ battle {
     }
 
     equipment "aghiera-the-igneous-wyrm-weapon-1" slot="jaws" natural=#true {
-        weapon family="breath" power=3 channel="fire" penetration=120 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
+        weapon family="breath" power=15 channel="fire" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=10
         grants "aghiera-the-igneous-wyrm-mound-side-beak"
         grants "aghiera-the-igneous-wyrm-channel-wingbeat"
         grants "aghiera-the-igneous-wyrm-ash-line-breath"
@@ -196,8 +196,8 @@ battle {
     }
 
     equipment "aghiera-the-igneous-wyrm-weapon-2" slot="natural" natural=#true {
-        weapon family="beak" power=2 channel="pierce" penetration=250 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
+        weapon family="beak" power=10 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=10
     }
 
     equipment "aghiera-the-igneous-wyrm-hide" slot="hide" natural=#true {
@@ -219,10 +219,10 @@ battle {
         attribute "experience" 29
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 2187
-        scale "blood" 1640
-        scale "shock" 1093
-        scale "poise" 1093
+        scale "vitality" 4374
+        scale "blood" 3280
+        scale "shock" 2186
+        scale "poise" 2186
         natural "aghiera-the-igneous-wyrm-weapon-1"
         natural "aghiera-the-igneous-wyrm-weapon-2"
         natural "aghiera-the-igneous-wyrm-hide"
@@ -273,7 +273,7 @@ battle {
 }
 
 text {
-    term "cue" "aghiera-the-igneous-wyrm-mound-side-beak-first-sign" "the left wing opening over the central mound"
+    term "cue" "aghiera-the-igneous-wyrm-mound-side-beak-first-sign" "the broad left wing opening over the central mound"
     term "cue" "aghiera-the-igneous-wyrm-mound-side-beak-tell-clear" "mound side beak"
     term "cue" "aghiera-the-igneous-wyrm-channel-wingbeat-first-sign" "the left wing dragging across the four dry channels and warm black mound"
     term "cue" "aghiera-the-igneous-wyrm-channel-wingbeat-tell-clear" "channel wingbeat"

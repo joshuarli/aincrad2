@@ -8,17 +8,26 @@ Depths, down from four; it has no compiled labyrinth declaration. Each of Floors
 2–10 has three levels, down from six, retaining the entrance, a middle level and
 the final approach. Removed tiers' creatures, traps, rooms, chests and lore move
 into adjacent retained tiers; deleted locations and stairs are removed outright.
-Existing boss combat, raid asks, deepest training bands, field boss entry bars,
-route visibility and retained stair discovery difficulty are unchanged. This
-supersedes the eight/six depth proposal and the earlier requirement that later
-floors become shorter solely through what the front brings.
+Deepest training bands, field boss entry bars, route visibility and retained stair
+discovery difficulty are unchanged. The owner subsequently requests harder,
+scarier bosses: floor bosses now ask for at least three participants, with stronger
+combat profiles and matching telegraphs. The [difficulty record](tuning/boss-party-budget-20261008.md)
+records their prepared-party costs. Travel minutes are halved, rounding upward;
+dungeon exploration takes 60 minutes while field exploration retains 120 minutes,
+as recorded in the [pacing change](tuning/faster-travel-explore-20261008.md). These
+changes supersede the eight/six depth proposal and the earlier requirement that
+later floors become shorter solely through what the front brings.
 
 All ten floors remain built content. The current qualification sequence is three
 floors at 200 players with actual guild cooperation, then five floors at 500
-players over 90 days with a fifth-floor clear in about 90% of twenty fresh seeds,
-then the ten-floor, 1,000-player frontier. Paired three-seed native runs compare
-this geometry with the prior full geometry using the same code; eight paired seeds
-screen the candidate. Compilation is not population or cooperation qualification.
+players with at least 18 of 20 fresh seeds clearing Floor 5 within 90 days, then
+ten floors at 1,000 players with at least 18 of 20 fresh seeds clearing Floor 10
+within 180 days. Both qualifications use frozen shipped content without easing
+overlays and require a functioning society and a viable surviving front. Paired
+three-seed native runs compared the shorter geometry with the prior full geometry;
+the combined stronger-boss and faster-pacing candidate gets its own paired screen
+before widening to eight seeds. Compilation is not population or cooperation
+qualification.
 
 ## Earlier execution override (2026-10-07)
 

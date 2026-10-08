@@ -18,14 +18,14 @@ world {
         location "Cube Court"
         sentinel "Block Warden"
         reward "Right-Angle Blade"
-        recommended-power 2800
+        recommended-power 5600
         xp 650
         col 74400
         raid-min-level 7
-        raid-min-size 1
-        phase 1 below-hp=1000 pattern="Five Straight Lines" hp=1108
-        phase 2 below-hp=680 pattern="The Missing Corner" hp=1143
-        phase 3 below-hp=350 pattern="Right Face Forward" hp=1212
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Five Straight Lines" hp=2216
+        phase 2 below-hp=680 pattern="The Missing Corner" hp=2286
+        phase 3 below-hp=350 pattern="Right Face Forward" hp=2424
     }
 }
 
@@ -182,8 +182,8 @@ battle {
     }
 
     equipment "the-irrational-cube-weapon-1" slot="natural" natural=#true {
-        weapon family="slam" power=3 channel="blunt" penetration=120 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
+        weapon family="slam" power=15 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=0
         grants "the-irrational-cube-center-groove-step"
         grants "the-irrational-cube-flat-face-hammer"
         grants "the-irrational-cube-corner-shift"
@@ -196,8 +196,8 @@ battle {
     }
 
     equipment "the-irrational-cube-weapon-2" slot="claws" natural=#true {
-        weapon family="claw" power=2 channel="slash" penetration=120 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
+        weapon family="claw" power=10 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=0
     }
 
     equipment "the-irrational-cube-hide" slot="hide" natural=#true {
@@ -220,10 +220,10 @@ battle {
         attribute "experience" 25
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 2187
-        scale "blood" 1640
-        scale "shock" 1093
-        scale "poise" 1093
+        scale "vitality" 4374
+        scale "blood" 3280
+        scale "shock" 2186
+        scale "poise" 2186
         natural "the-irrational-cube-weapon-1"
         natural "the-irrational-cube-weapon-2"
         natural "the-irrational-cube-hide"
@@ -276,7 +276,7 @@ battle {
 }
 
 text {
-    term "cue" "the-irrational-cube-center-groove-step-first-sign" "the left face turning toward the center groove"
+    term "cue" "the-irrational-cube-center-groove-step-first-sign" "the stone face turning squarely toward the center groove"
     term "cue" "the-irrational-cube-center-groove-step-tell-clear" "center groove step"
     term "cue" "the-irrational-cube-flat-face-hammer-first-sign" "the left arm dragging across the scored pentagonal floor and bare chamber walls"
     term "cue" "the-irrational-cube-flat-face-hammer-tell-clear" "flat face hammer"

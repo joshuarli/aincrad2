@@ -1,0 +1,371 @@
+// Prepared companies at the qualifying levels, with local shop gear and two draughts.
+// Three is the reference; four diagnoses stronger teamwork, two going short, and one combat alone.
+// True, stale and absent briefings use the same techniques as the ordinary boss references.
+
+scenario "boss-floor1-prepared" determinism=#true {
+    seeds 1 400
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:skull-splitter" confidence=230 from="briefed"
+        knows "signature" about="ability:tail-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:crushing-swing" confidence=230 from="briefed"
+        knows "signature" about="ability:tsumujiguruma" confidence=230 from="briefed"
+        knows "signature" about="ability:ukifune" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:skull-splitter" confidence=230 from="briefed"
+        knows "signature" about="ability:tail-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:crushing-swing" confidence=230 from="briefed"
+        knows "signature" about="ability:talwar-arc" confidence=230 from="briefed"
+        knows "signature" about="ability:talwar-drop" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 3 4 2 1
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=2 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="tolbana-iron-sword" armor="kobold-hide-vest"
+            carry "herbal-draught" count=2
+            proficiency "sword" 600
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "illfang" species="illfang" boss="Illfang the Kobold Lord"
+    }
+    metric "win-rate" per="matrix"
+}
+
+scenario "boss-floor2-prepared" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:asterius-the-taurus-king-axe-measure" confidence=230 from="briefed"
+        knows "signature" about="ability:asterius-the-taurus-king-horn-jut" confidence=230 from="briefed"
+        knows "signature" about="ability:asterius-the-taurus-king-throne-stamp" confidence=230 from="briefed"
+        knows "signature" about="ability:asterius-the-taurus-king-king-s-hook" confidence=230 from="briefed"
+        knows "signature" about="ability:asterius-the-taurus-king-low-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:asterius-the-taurus-king-wrath-arc" confidence=230 from="briefed"
+        knows "signature" about="ability:asterius-the-taurus-king-gore-rush" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:asterius-the-taurus-king-axe-measure" confidence=230 from="briefed"
+        knows "signature" about="ability:asterius-the-taurus-king-horn-jut" confidence=230 from="briefed"
+        knows "signature" about="ability:asterius-the-taurus-king-false-kneel" confidence=230 from="briefed"
+        knows "signature" about="ability:asterius-the-taurus-king-false-wide-grip" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 3 4 2 1
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=3 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="mesa-plain-sword" armor="highland-jerkin"
+            carry "highland-draught" count=2
+            proficiency "sword" 600
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="asterius-the-taurus-king" boss="Asterius The Taurus King"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "boss-floor3-prepared" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:nerius-the-evil-treant-root-grasp" confidence=230 from="briefed"
+        knows "signature" about="ability:nerius-the-evil-treant-vine-lash" confidence=230 from="briefed"
+        knows "signature" about="ability:nerius-the-evil-treant-bough-fall" confidence=230 from="briefed"
+        knows "signature" about="ability:nerius-the-evil-treant-heartwood-slam" confidence=230 from="briefed"
+        knows "signature" about="ability:nerius-the-evil-treant-thorn-spread" confidence=230 from="briefed"
+        knows "signature" about="ability:nerius-the-evil-treant-ground-heave" confidence=230 from="briefed"
+        knows "signature" about="ability:nerius-the-evil-treant-burning-sap" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:nerius-the-evil-treant-root-grasp" confidence=230 from="briefed"
+        knows "signature" about="ability:nerius-the-evil-treant-vine-lash" confidence=230 from="briefed"
+        knows "signature" about="ability:nerius-the-evil-treant-false-bloom-lash" confidence=230 from="briefed"
+        knows "signature" about="ability:nerius-the-evil-treant-false-root-stir" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 3 4 2 1
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=4 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="fogbound-sword" armor="wolfhide-coat"
+            carry "mist-draught" count=2
+            proficiency "sword" 600
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="nerius-the-evil-treant" boss="Nerius The Evil Treant"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "boss-floor4-prepared" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:wythege-the-hippocampus-west-platform-feint" confidence=230 from="briefed"
+        knows "signature" about="ability:wythege-the-hippocampus-basin-coil" confidence=230 from="briefed"
+        knows "signature" about="ability:wythege-the-hippocampus-sluice-wake" confidence=230 from="briefed"
+        knows "signature" about="ability:wythege-the-hippocampus-deep-water-circle" confidence=230 from="briefed"
+        knows "signature" about="ability:wythege-the-hippocampus-tail-lip-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:wythege-the-hippocampus-platform-bite" confidence=230 from="briefed"
+        knows "signature" about="ability:wythege-the-hippocampus-tail-guard" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:wythege-the-hippocampus-west-platform-feint" confidence=230 from="briefed"
+        knows "signature" about="ability:wythege-the-hippocampus-basin-coil" confidence=230 from="briefed"
+        knows "signature" about="ability:wythege-the-hippocampus-false-head-lift" confidence=230 from="briefed"
+        knows "signature" about="ability:wythege-the-hippocampus-false-current-turn" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 3 4 2 1
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=5 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="rovia-plain-sword" armor="shell-lamellar"
+            carry "canal-draught" count=2
+            proficiency "sword" 600
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="wythege-the-hippocampus" boss="Wythege The Hippocampus"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "boss-floor5-prepared" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:fuscus-the-vacant-colossus-throneward-arm-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:fuscus-the-vacant-colossus-groove-step-maul" confidence=230 from="briefed"
+        knows "signature" about="ability:fuscus-the-vacant-colossus-dais-brace" confidence=230 from="briefed"
+        knows "signature" about="ability:fuscus-the-vacant-colossus-floor-line-shock" confidence=230 from="briefed"
+        knows "signature" about="ability:fuscus-the-vacant-colossus-right-side-advance" confidence=230 from="briefed"
+        knows "signature" about="ability:fuscus-the-vacant-colossus-empty-seat-reach" confidence=230 from="briefed"
+        knows "signature" about="ability:fuscus-the-vacant-colossus-stone-palm-fall" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:fuscus-the-vacant-colossus-throneward-arm-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:fuscus-the-vacant-colossus-groove-step-maul" confidence=230 from="briefed"
+        knows "signature" about="ability:fuscus-the-vacant-colossus-false-throne-turn" confidence=230 from="briefed"
+        knows "signature" about="ability:fuscus-the-vacant-colossus-false-arm-feint" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 3 4 2 1
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=6 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="karluin-plain-sword" armor="grave-mail"
+            carry "dust-draught" count=2
+            proficiency "sword" 600
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="fuscus-the-vacant-colossus" boss="Fuscus The Vacant Colossus"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "boss-floor6-prepared" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:the-irrational-cube-center-groove-step" confidence=230 from="briefed"
+        knows "signature" about="ability:the-irrational-cube-flat-face-hammer" confidence=230 from="briefed"
+        knows "signature" about="ability:the-irrational-cube-corner-shift" confidence=230 from="briefed"
+        knows "signature" about="ability:the-irrational-cube-five-line-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:the-irrational-cube-left-face-brace" confidence=230 from="briefed"
+        knows "signature" about="ability:the-irrational-cube-open-side-strike" confidence=230 from="briefed"
+        knows "signature" about="ability:the-irrational-cube-right-angle-drop" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:the-irrational-cube-center-groove-step" confidence=230 from="briefed"
+        knows "signature" about="ability:the-irrational-cube-flat-face-hammer" confidence=230 from="briefed"
+        knows "signature" about="ability:the-irrational-cube-false-fifth-face-turn" confidence=230 from="briefed"
+        knows "signature" about="ability:the-irrational-cube-false-corner-retreat" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 3 4 2 1
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=7 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="stachion-plain-sword" armor="redscale-vest"
+            carry "quarry-draught" count=2
+            proficiency "sword" 600
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="the-irrational-cube" boss="The Irrational Cube"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "boss-floor7-prepared" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-mound-side-beak" confidence=230 from="briefed"
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-channel-wingbeat" confidence=230 from="briefed"
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-ash-line-breath" confidence=230 from="briefed"
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-center-mound-turn" confidence=230 from="briefed"
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-left-wing-rake" confidence=230 from="briefed"
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-channel-crossing" confidence=230 from="briefed"
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-mound-guard" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-mound-side-beak" confidence=230 from="briefed"
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-channel-wingbeat" confidence=230 from="briefed"
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-false-full-flight" confidence=230 from="briefed"
+        knows "signature" about="ability:aghiera-the-igneous-wyrm-false-channel-dive" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 3 4 2 1
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=8 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="rixio-plain-sword" armor="lizard-scale-coat"
+            carry "coast-draught" count=2
+            proficiency "sword" 600
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="aghiera-the-igneous-wyrm" boss="Aghiera The Igneous Wyrm"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "boss-floor8-prepared" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:orun-the-canopy-king-column-side-club" confidence=230 from="briefed"
+        knows "signature" about="ability:orun-the-canopy-king-limb-root-shove" confidence=230 from="briefed"
+        knows "signature" about="ability:orun-the-canopy-king-living-column-brace" confidence=230 from="briefed"
+        knows "signature" about="ability:orun-the-canopy-king-bough-wide-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:orun-the-canopy-king-right-arm-reach" confidence=230 from="briefed"
+        knows "signature" about="ability:orun-the-canopy-king-sap-line-stomp" confidence=230 from="briefed"
+        knows "signature" about="ability:orun-the-canopy-king-crown-root-turn" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:orun-the-canopy-king-column-side-club" confidence=230 from="briefed"
+        knows "signature" about="ability:orun-the-canopy-king-limb-root-shove" confidence=230 from="briefed"
+        knows "signature" about="ability:orun-the-canopy-king-false-left-arm-drop" confidence=230 from="briefed"
+        knows "signature" about="ability:orun-the-canopy-king-false-column-strike" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 3 4 2 1
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=9 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="frieven-plain-sword" armor="resin-shell-vest"
+            carry "canopy-draught" count=2
+            proficiency "sword" 600
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="orun-the-canopy-king" boss="Orun The Canopy King"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "boss-floor9-prepared" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:varang-the-black-wyvern-chain-screen-peck" confidence=230 from="briefed"
+        knows "signature" about="ability:varang-the-black-wyvern-dais-side-wingbeat" confidence=230 from="briefed"
+        knows "signature" about="ability:varang-the-black-wyvern-beam-shadow-breath" confidence=230 from="briefed"
+        knows "signature" about="ability:varang-the-black-wyvern-court-line-charge" confidence=230 from="briefed"
+        knows "signature" about="ability:varang-the-black-wyvern-left-wing-brace" confidence=230 from="briefed"
+        knows "signature" about="ability:varang-the-black-wyvern-chain-pull-turn" confidence=230 from="briefed"
+        knows "signature" about="ability:varang-the-black-wyvern-far-wall-fire" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:varang-the-black-wyvern-chain-screen-peck" confidence=230 from="briefed"
+        knows "signature" about="ability:varang-the-black-wyvern-dais-side-wingbeat" confidence=230 from="briefed"
+        knows "signature" about="ability:varang-the-black-wyvern-false-chain-flight" confidence=230 from="briefed"
+        knows "signature" about="ability:varang-the-black-wyvern-false-dais-drop" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 3 4 2 1
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=10 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="karn-plain-sword" armor="dark-elf-cuirass"
+            carry "highland-draught-nine" count=2
+            proficiency "sword" 600
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="varang-the-black-wyvern" boss="Varang The Black Wyvern"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}
+
+scenario "boss-floor10-prepared" {
+    seeds 1 40
+    limits events=120000 ticks=12000
+    briefing "known" {
+        knows "signature" about="ability:kagachi-the-samurai-lord-first-pillar-cut" confidence=230 from="briefed"
+        knows "signature" about="ability:kagachi-the-samurai-lord-banner-line-draw" confidence=230 from="briefed"
+        knows "signature" about="ability:kagachi-the-samurai-lord-pillar-step-turn" confidence=230 from="briefed"
+        knows "signature" about="ability:kagachi-the-samurai-lord-center-line-thrust" confidence=230 from="briefed"
+        knows "signature" about="ability:kagachi-the-samurai-lord-right-arm-sweep" confidence=230 from="briefed"
+        knows "signature" about="ability:kagachi-the-samurai-lord-hall-length-advance" confidence=230 from="briefed"
+        knows "signature" about="ability:kagachi-the-samurai-lord-sheath-side-guard" confidence=230 from="briefed"
+    }
+    briefing "stale" {
+        knows "signature" about="ability:kagachi-the-samurai-lord-first-pillar-cut" confidence=230 from="briefed"
+        knows "signature" about="ability:kagachi-the-samurai-lord-banner-line-draw" confidence=230 from="briefed"
+        knows "signature" about="ability:kagachi-the-samurai-lord-false-right-hand-sheathe" confidence=230 from="briefed"
+        knows "signature" about="ability:kagachi-the-samurai-lord-false-pillar-retreat" confidence=230 from="briefed"
+    }
+    briefing "unbriefed" {
+    }
+    matrix "raid.briefing" "known" "stale" "unbriefed"
+    vary "company" 3 4 2 1
+    side "raid" objective="kill" {
+        combatant "raider" species="human" doctrine="adventurer" level=11 leader=#true retreat-below=300 potion-below=400 {
+            equip weapon="sazanka-plain-sword" armor="serpent-scale-do"
+            carry "eastern-draught" count=2
+            proficiency "sword" 600
+            bind count=#true
+        }
+    }
+    side "lord" objective="kill" {
+        combatant "lord" species="kagachi-the-samurai-lord" boss="Kagachi The Samurai Lord"
+    }
+    metric "win-rate" per="matrix"
+    metric "death-rate" per="matrix"
+}

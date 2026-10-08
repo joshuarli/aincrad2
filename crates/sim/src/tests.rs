@@ -417,6 +417,21 @@ fn completed_proposals_do_not_reveal_later_changes_to_transferred_items() {
 }
 
 #[test]
+fn dungeon_exploration_uses_half_the_field_time_through_the_shared_resolver() {
+    let shipped=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+    for (kind,minutes) in [(LocationKind::Field,120),(LocationKind::Labyrinth,60)] {
+        let mut c=fixture();c.tuning=shipped.tuning.clone();c.locations[1].kind=kind;
+        let mut verb=shipped.verbs.iter().find(|verb|verb.name=="explore").unwrap().clone();verb.id=VerbId(0);c.verbs.push(verb);
+        let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.queue.clear();w.players[0].body.location=LocationId(1);
+        assert_eq!(w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::Explore}).action_failure,None);
+        let ends=w.players[0].activity.as_ref().unwrap().ends;
+        assert_eq!(ends.0-w.time.0,minutes,"the authored base duration differs only in dungeons");
+        w.time=ends;w.complete_episode(PlayerId(0));
+        assert_eq!(w.observe(PlayerId(0)).me.explored_locations,vec![LocationId(1)]);
+    }
+}
+
+#[test]
 fn searching_a_place_teaches_searching_for_all_the_time_spent_though_nothing_was_fought() {
     let mut c=fixture();c.tuning.explore_minutes=120;c.tuning.searching_skill_gain=20;
     let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.queue.clear();

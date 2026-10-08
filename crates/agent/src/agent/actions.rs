@@ -232,7 +232,7 @@ pub(super) fn action_minutes(view: &Deliberation, content: &Content, action: &Ac
         // A choice in a fight takes no time of its own: the fight's time is the episode's.
         Action::BattleMove { .. } => 0,
         Action::Treat { .. } => verb_minutes(content, VerbName::Treat),
-        Action::Explore => u32::from(content.tuning.explore_minutes),
+        Action::Explore => u32::from(content.tuning.exploration_minutes(content.locations[view.me.location.index()].kind)),
         Action::HangOut { slot } => content.locations[view.me.location.index()].tavern_sessions.get(usize::from(*slot))
             .map_or(0, |(_, end)| u32::from(*end).saturating_sub(view.time.minute_of_day)),
         Action::Wait { minutes } => u32::from(*minutes),
@@ -254,11 +254,16 @@ pub(super) fn group_follower(view: &AgentView<'_>) -> bool {
         || view.me.party.as_ref().is_some_and(|party| !party.suspended && party.leader != view.me.id)
 }
 
-// Raid membership has value when the advertised work takes the raid toward its boss:
-// a known first hop or a fight at the matching room proves that progress; unrelated
-// travel, waiting and unknown routes supply none. Having mustered is an obligation
-// like any other that was accepted, and whoever also wants the boss dead has their own
-// reason on top of it.
+// The accepted raid objective carries the ordinary commitment value, plus any
+// personal desire to clear a boss. Neither value makes membership compulsory.
+fn raid_goal_value(view: &Deliberation, content: &Content) -> i32 {
+    let priority = view.mind.goals.iter().filter(|goal| !content.is_retired(goal.kind) && Some(goal.kind) == content.runtime.goal(GoalName::ClearBoss))
+        .map(|goal| goal.priority).max().unwrap_or(0);
+    priority + i32::from(content.tuning.obligation_base)
+}
+
+// A known first hop or a fight at the matching room advances the raid objective.
+// Unrelated travel, waiting and unknown routes supply no route progress.
 pub(super) fn raid_goal_progress_value(view: &Deliberation, content: &Content, action: &Action) -> i32 {
     let Some(room) = location_selector(view, content, Selector::OwnRaidBossRoom) else { return 0; };
     let advances = match action {
@@ -267,9 +272,38 @@ pub(super) fn raid_goal_progress_value(view: &Deliberation, content: &Content, a
         _ => false,
     };
     if !advances { return 0; }
-    let priority = view.mind.goals.iter().filter(|goal| !content.is_retired(goal.kind) && Some(goal.kind) == content.runtime.goal(GoalName::ClearBoss))
-        .map(|goal| goal.priority).max().unwrap_or(0);
-    priority + i32::from(content.tuning.obligation_base)
+    raid_goal_value(view, content)
+}
+
+// A consenting raider can value the shared objective through a bounded recovery
+// episode when its leader's visible condition explains the advertised preparation.
+// This predicts readiness, not a wound's hidden prognosis or new map knowledge.
+// Personal treatment and shaken nerve retain their independent opportunity cost.
+fn raid_preparation_value(view: &Deliberation, content: &Content, action: &Action) -> i32 {
+    let Some(raid) = &view.me.raid else { return 0; };
+    let boss = &content.bosses[raid.boss.index()];
+    if content.is_retired(boss.id) || believes_fallen(view, content, boss.id) || u16::from(view.me.level) < boss.raid_min_level
+        || view.me.stress >= view.me.stress_shaken
+        || view.me.injuries.iter().any(|injury| injury.infected || injury.open || !injury.permanent && !injury.treated && (injury.needs_treatment || injury.severity >= 2 && injury.mends.is_some_and(|until| until > now(view)))) {
+        return 0;
+    }
+    let verb = match action {
+        Action::Rest {..} => VerbName::Rest,
+        Action::RestToHeal {..} => VerbName::RestToHeal,
+        _ => return 0,
+    };
+    let Some(verb) = content.runtime.verb(verb).map(|id| &content.verbs[id.index()]) else { return 0; };
+    let minutes = action_minutes(view, content, action);
+    if minutes < u32::from(verb.min_minutes) || minutes > u32::from(verb.max_minutes.min(content.tuning.max_episode_minutes))
+        || !content.locations[view.me.location.index()].safe
+        || !view.here.inn.as_ref().is_some_and(|quote| quote.fee <= uncommitted_col(view)) {
+        return 0;
+    }
+    let needed = view.here.players.iter().find(|person| person.player == raid.leader).is_some_and(|leader| {
+        let hurt = leader.hurt;
+        !hurt.bleeding && !hurt.unset && hurt.infection == 0 && (hurt.open > 0 && hurt.dressing > 0 || leader.nerve_band > 0)
+    });
+    if needed { raid_goal_value(view, content) } else { 0 }
 }
 
 // Shared scouting earns its value from what this follower still wants to learn.
@@ -334,9 +368,10 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
             _ => planned == *action,
         };
         let relationship = view.relationships.with(*leader).map_or(0, |edge| i32::from(edge.affinity) + i32::from(edge.trust));
+        let preparation = if matches!(planned, Action::Treat {..} | Action::CareForSpouse) { 0 } else { raid_preparation_value(view, content, action) };
         let staying = mul_pm(i32::from(content.tuning.obligation_loyalty_weight), Permille::new(trait_value(view, content, TraitName::Loyalty)))
             + i32::try_from(mul_div(i64::from(relationship), i64::from(content.tuning.obligation_relationship_weight), 1000)).expect("group relationship score fits")
-            + i32::from(content.tuning.method_margin) + raid_goal_progress_value(view, content, action).max(dungeon_goal_progress_value(view, content, action));
+            + i32::from(content.tuning.method_margin) + raid_goal_progress_value(view, content, action).max(preparation).max(dungeon_goal_progress_value(view, content, action));
         // Whoever's own next step is their raid's business does not leave it over the road its
         // leader takes or a pause on the way: the plan they would leave for is the raid's own.
         let led = view.me.raid.is_some() && matches!(action, Action::Travel { .. } | Action::Wait { .. }) && raid_goal_progress_value(view, content, &planned) > 0;
@@ -1019,6 +1054,132 @@ pub fn decide_with_evidence_view(view: &AgentView<'_>, content: &Content) -> (Tu
 
 pub fn decide_counted_view(view:&AgentView<'_>,content:&Content,diagnostics:&crate::instrumentation::DecisionTallies)->(Turn,Vec<DecisionBeliefUse>) {decide_internal(&Deliberation::counted(view,content,Some(diagnostics)),content,true)}
 
+#[cfg(test)]
+mod raid_preparation_tests {
+    use super::*;
+    use super::super::fixtures::{decide, infirmary, review, view, hurt, zone_belief};
+    use a2_content::{BossDef, GoalDef, LocationKind, FactKindDef, FactType};
+
+    fn company() -> GroupStatus {
+        GroupStatus {group:GroupId(0),name:"Company".into(),leader:Some(PlayerId(1)),members:vec![PlayerId(0),PlayerId(1)],purse:0,dues:0,owed:0,loot:a2_base::GroupLoot::ByTurn,address:LocationId(0),loot_due:Vec::new(),store:Vec::new(),guild:GuildStatus {level:1,capacity:12,prestige:12000,registration_shortfall:0,registration_members:5,registration_fee:600,rule:GuildRule::Founder,officers:Vec::new(),halls:Vec::new(),works:Vec::new(),standards:Vec::new(),standards_changed:None,squads:Vec::new(),combat_commands:Vec::new(),aim:None,probation_days:0,open_admission:true,shelter:false,red:false,rank:GuildRank::Member,attack_order:None,knowledge_day:u32::MAX,standing:GuildStanding::default(),backing:None,grievances:Vec::new(),meeting:None,stances:Vec::new(),pool_count:0,missed_fees:0,next_level_fee:None,next_level_mark:None}}
+    }
+
+    fn preparing_raid() -> (Content, Observation) {
+        let mut content = infirmary();
+        let mut actor = view();
+        actor.mind = review(&actor, &content);
+        content.tuning.obligation_base = 500;
+        content.locations[1].safe = true;
+        content.locations[1].kind = LocationKind::Town;
+        content.bosses.push(BossDef {id:BossId(0),name:"boss".into(),location:LocationId(2),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:100,xp:0,col:0,field:false,raid_min_level:8,raid_min_size:1});
+        content.goals.push(GoalDef {id:GoalKindId(1),name:"clear-boss".into(),complete:"boss-defeated".into(),abandon_after_failures:3,abandon_if:Vec::new(),methods:Vec::new()});
+        let mut clear = actor.mind.goals[0].clone();
+        clear.kind = GoalKindId(1);
+        clear.priority = 1000;
+        actor.mind.goals.push(clear);
+        actor.me.level = 12;
+        actor.me.group = Some(company());
+        actor.mind.intention.as_mut().unwrap().utility = 800;
+        actor.mind.intention.as_mut().unwrap().steps = [BoundStep::Action(Action::Travel {to:LocationId(1)})].into();
+        actor.me.raid = Some(RaidStatus {id:RaidId(0),boss:BossId(0),leader:PlayerId(1),members:vec![actor.me.id,PlayerId(1)],next_action:Some(Action::RestToHeal {hours:6})});
+        actor.here.players.push(PerceivedPlayer {player:PlayerId(1),group:Some(GroupId(0)),rank:Some(GuildRank::Leader),spouse:None,mark:Mark::Clear,gender:a2_base::Gender::Man,age:20,nerve_band:0,asked_turnback:false,level:12,weapon:None,missing_parts:Vec::new(),party:None,raid:Some(RaidId(0)),hurt:Hurt {open:1,dressing:1,..Hurt::default()}});
+        actor.here.inn.as_mut().unwrap().fee = 10;
+        (content, actor)
+    }
+
+    #[test]
+    fn a_healthy_guild_raider_values_bounded_visible_preparation_before_known_travel() {
+        let (content, mut actor) = preparing_raid();
+        let healing = decide(&actor, &content);
+        assert!(!healing.acts.contains(&Act::LeaveParty), "the accepted boss objective survives the leader's bounded healing: {:?}", healing.acts);
+        assert!(matches!(healing.action, Action::Wait {..}));
+        actor.me.raid.as_mut().unwrap().next_action = Some(Action::Travel {to:LocationId(2)});
+        assert!(!decide(&actor, &content).acts.contains(&Act::LeaveParty), "a route already known still advances the objective");
+        actor.mind.intention.as_mut().unwrap().utility = 1800;
+        actor.me.raid.as_mut().unwrap().next_action = Some(Action::RestToHeal {hours:6});
+        assert!(decide(&actor, &content).acts.contains(&Act::LeaveParty), "a stronger private alternative can still win");
+    }
+
+    #[test]
+    fn shared_preparation_does_not_manufacture_a_route_or_override_a_treatment_plan() {
+        let (content, actor) = preparing_raid();
+        let mut unknown = actor.clone();
+        unknown.here.routes.retain(|way| way.to != LocationId(2));
+        unknown.beliefs.retain(|belief| belief.fact.a != 2);
+        assert!(!decide(&unknown, &content).acts.contains(&Act::LeaveParty), "membership names the preparation objective without supplying a route");
+        unknown.me.raid.as_mut().unwrap().next_action = Some(Action::Travel {to:LocationId(2)});
+        assert!(decide(&unknown, &content).acts.contains(&Act::LeaveParty), "an unknown journey still supplies no verified route progress");
+        let mut treating = actor;
+        treating.mind.intention.as_mut().unwrap().steps = [BoundStep::Action(Action::Treat {patient:PlayerId(2),care:Care::Own})].into();
+        assert!(decide(&treating, &content).acts.contains(&Act::LeaveParty), "an explicit care plan keeps its existing opportunity cost");
+    }
+
+    #[test]
+    fn raid_preparation_needs_visible_need_an_affordable_bed_and_an_authored_duration() {
+        let (content, actor) = preparing_raid();
+        for refusal in ["unseen", "whole", "undressed", "bleeding", "unset", "infection", "unaffordable", "no-bed", "unsafe", "too-long", "too-short", "under-level", "ordinary-party"] {
+            let mut own = actor.clone();
+            let mut pack = content.clone();
+            match refusal {
+                "unseen" => own.here.players.clear(),
+                "whole" => own.here.players[0].hurt = Hurt::default(),
+                "undressed" => own.here.players[0].hurt.dressing = 0,
+                "bleeding" => own.here.players[0].hurt.bleeding = true,
+                "unset" => own.here.players[0].hurt.unset = true,
+                "infection" => own.here.players[0].hurt.infection = 1,
+                "unaffordable" => own.here.inn.as_mut().unwrap().fee = own.me.col + 1,
+                "no-bed" => own.here.inn = None,
+                "unsafe" => pack.locations[0].safe = false,
+                "too-long" => own.me.raid.as_mut().unwrap().next_action = Some(Action::RestToHeal {hours:7}),
+                "too-short" => own.me.raid.as_mut().unwrap().next_action = Some(Action::RestToHeal {hours:3}),
+                "under-level" => own.me.level = 7,
+                "ordinary-party" => {own.me.raid = None; own.me.party = Some(PartyStatus {id:PartyId(0),suspended:false,leader:PlayerId(1),members:vec![own.me.id,PlayerId(1)],next_action:Some(Action::RestToHeal {hours:6})});},
+                _ => unreachable!(),
+            }
+            assert!(decide(&own, &pack).acts.contains(&Act::LeaveParty), "{refusal}");
+        }
+    }
+
+    #[test]
+    fn preparation_keeps_a_live_objective_held_relationships_and_accepted_cash_reserves() {
+        let (mut content, actor) = preparing_raid();
+        let kind = FactKindId(u16::try_from(content.facts.len()).unwrap());
+        content.facts.push(FactKindDef {id:kind,name:"boss-fallen".into(),args:vec![FactType::Boss],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:0,cap:256});
+        let mut fallen = actor.clone();
+        let mut held = zone_belief(0, 1);
+        held.fact.kind = kind;
+        fallen.beliefs.push(held);
+        assert!(decide(&fallen, &content).acts.contains(&Act::LeaveParty), "a boss believed defeated supplies no preparation purpose");
+        let mut distrust = actor.clone();
+        distrust.relationships.push(RelationshipStatus {player:PlayerId(1),affinity:-100,trust:0,respect:0,familiarity:Permille::ONE,friend:false,seen:None,dead:false,occupation:None,fights:0,memories:Vec::new()});
+        assert!(decide(&distrust, &content).acts.contains(&Act::LeaveParty), "the objective does not override an unwilling relationship");
+        let mut paying = actor;
+        let window = Window {start:SimTime(1000),end:SimTime(2000)};
+        paying.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:paying.me.id,recipient:PlayerId(2),proposal:Proposal::Pay {amount:91,at:paying.me.location,window:window.clone()},state:CommitmentState::Accepted,offered_items:Vec::new(),location:Some(paying.me.location),window:Some(window),obligations:vec![ObligationStatus {player:paying.me.id,duty:ObligationDuty::Give {goods:Bundle {goods:vec![Good::Col {amount:91}]}},state:ObligationState::Pending}]});
+        assert!(decide(&paying, &content).acts.contains(&Act::LeaveParty), "the bed cannot spend money already accepted for another payment");
+    }
+
+    #[test]
+    fn a_raider_keeps_personal_care_strain_and_accepted_appointments_ahead_of_preparation() {
+        let (content, actor) = preparing_raid();
+        let mut treatment = actor.clone();
+        treatment.me.injuries = vec![hurt(2, Some("fracture"), true, false)];
+        treatment.mind.intention.as_mut().unwrap().steps = [BoundStep::Action(Action::Treat {patient:treatment.me.id,care:Care::Own})].into();
+        assert!(decide(&treatment, &content).acts.contains(&Act::LeaveParty), "personal treatment stays available");
+        let mut strained = actor.clone();
+        strained.me.stress = 85;
+        strained.me.stress_shaken = 60;
+        assert!(decide(&strained, &content).acts.contains(&Act::LeaveParty), "strained members keep their independent recovery choice");
+        let mut meeting = actor.clone();
+        let start = SimTime::ZERO.plus_minutes(20);
+        let window = Window {start,end:start.plus_minutes(80)};
+        meeting.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:meeting.me.id,recipient:PlayerId(2),proposal:Proposal::Meet {at:LocationId(1),window:window.clone()},state:CommitmentState::Accepted,offered_items:Vec::new(),location:Some(LocationId(1)),window:Some(window),obligations:vec![ObligationStatus {player:meeting.me.id,duty:ObligationDuty::Attend,state:ObligationState::Pending}]});
+        let mut obliged = content.clone();
+        obliged.tuning.obligation_base = 2000;
+        assert!(decide(&meeting, &obliged).acts.contains(&Act::LeaveParty), "an accepted appointment keeps its leave-by horizon");
+    }
+}
+
 pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: bool) -> (Turn, Vec<DecisionBeliefUse>) {
     let mut acts = Vec::new();
     let policy = policy(view, content);
@@ -1113,6 +1274,21 @@ mod tests {
     use crate::agent::fixtures::{review,review_with_cause,decide,subjective,pack,view,zone_belief,infirmary,hurt,tempering,forge,recipe};
     use a2_base::fixed::Curve;
     use a2_content::*;
+
+    #[test]
+    fn exploration_episode_horizons_use_the_current_places_authored_duration() {
+        let mut content = pack();
+        content.tuning.explore_minutes = 120;
+        content.tuning.dungeon_explore_minutes = 60;
+        let mut actor = view();
+        actor.me.location = LocationId(1);
+        actor.here.location = actor.me.location;
+        let held = subjective(&actor, &mut content);
+        assert_eq!(action_minutes(&Deliberation::new(&held, &content), &content, &Action::Explore), 120);
+        content.locations[1].kind = LocationKind::Labyrinth;
+        let held = subjective(&actor, &mut content);
+        assert_eq!(action_minutes(&Deliberation::new(&held, &content), &content, &Action::Explore), 60);
+    }
 
     fn recovering_raid_caller() -> (Content, Observation) {
         let (mut content,mut actor)=crate::agent::fixtures::raid_planning_fixture();

@@ -18,14 +18,14 @@ world {
         location "Crown Heart"
         sentinel "Branch Ape"
         reward "Canopy King's Axe"
-        recommended-power 3400
+        recommended-power 6800
         xp 900
         col 93600
         raid-min-level 9
-        raid-min-size 1
-        phase 1 below-hp=1000 pattern="Five Limb Crown" hp=1377
-        phase 2 below-hp=680 pattern="Living Column" hp=1420
-        phase 3 below-hp=350 pattern="Bough King" hp=1506
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Five Limb Crown" hp=2754
+        phase 2 below-hp=680 pattern="Living Column" hp=2840
+        phase 3 below-hp=350 pattern="Bough King" hp=3012
     }
 }
 
@@ -182,8 +182,8 @@ battle {
     }
 
     equipment "orun-the-canopy-king-weapon-1" slot="natural" natural=#true {
-        weapon family="slam" power=3 channel="blunt" penetration=120 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
+        weapon family="slam" power=15 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=0
         grants "orun-the-canopy-king-column-side-club"
         grants "orun-the-canopy-king-limb-root-shove"
         grants "orun-the-canopy-king-living-column-brace"
@@ -196,8 +196,8 @@ battle {
     }
 
     equipment "orun-the-canopy-king-weapon-2" slot="claws" natural=#true {
-        weapon family="claw" power=2 channel="slash" penetration=120 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
+        weapon family="claw" power=10 channel="slash" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=0
     }
 
     equipment "orun-the-canopy-king-hide" slot="hide" natural=#true {
@@ -220,10 +220,10 @@ battle {
         attribute "experience" 33
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 2187
-        scale "blood" 1640
-        scale "shock" 1093
-        scale "poise" 1093
+        scale "vitality" 4374
+        scale "blood" 3280
+        scale "shock" 2186
+        scale "poise" 2186
         natural "orun-the-canopy-king-weapon-1"
         natural "orun-the-canopy-king-weapon-2"
         natural "orun-the-canopy-king-hide"
@@ -276,7 +276,7 @@ battle {
 }
 
 text {
-    term "cue" "orun-the-canopy-king-column-side-club-first-sign" "the left arm rising beside the living column"
+    term "cue" "orun-the-canopy-king-column-side-club-first-sign" "the heavy left arm rising beside the living column"
     term "cue" "orun-the-canopy-king-column-side-club-tell-clear" "column side club"
     term "cue" "orun-the-canopy-king-limb-root-shove-first-sign" "the left arm dragging across the five converging limbs and sap-filled central column"
     term "cue" "orun-the-canopy-king-limb-root-shove-tell-clear" "limb root shove"

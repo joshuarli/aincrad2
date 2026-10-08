@@ -343,6 +343,23 @@ mod tests {
     }
 
     #[test]
+    fn exploration_durations_are_required_positive_and_within_the_shared_verb_bounds() {
+        let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
+        assert_eq!((pack.tuning.explore_minutes,pack.tuning.dungeon_explore_minutes),(120,60));
+        assert_eq!(Content::from_bytes(&pack.to_bytes()).unwrap().tuning,pack.tuning);
+        for (name,value) in [("explore-minutes",120),("dungeon-explore-minutes",60)] {
+            let fixture=Fixture::new();fixture.replace("tuning.kdl",&format!("    {name} {value}\n"),"");
+            assert!(compile(&fixture.dir).unwrap_err().to_string().contains(&format!("missing integer {name}")));
+            for invalid in [0,59,121] {
+                let fixture=Fixture::new();fixture.replace("tuning.kdl",&format!("{name} {value}"),&format!("{name} {invalid}"));
+                let error=compile(&fixture.dir).unwrap_err().to_string();
+                assert!(error.contains("tuning.kdl:1:"),"{error}");
+                assert!(error.contains(&format!("{name} must be positive and within the explore verb bounds")),"{error}");
+            }
+        }
+    }
+
+    #[test]
     fn progression_tuning_compiles_and_rejects_invalid_curve_fields() {
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
         assert_eq!((pack.tuning.xp_first_level,pack.tuning.xp_growth,pack.tuning.encounter_xp,pack.tuning.discovery_xp),(1000,1150,200,80));

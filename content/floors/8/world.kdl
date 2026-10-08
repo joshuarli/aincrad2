@@ -167,7 +167,7 @@ location "Crown Heart" {
 edge "floor-8-route-0" {
     from "Canopy Road"
     to "Frieven"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -175,7 +175,7 @@ edge "floor-8-route-0" {
 edge "floor-8-route-1" {
     from "Frieven"
     to "Sluve"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -183,7 +183,7 @@ edge "floor-8-route-1" {
 edge "floor-8-route-2" {
     from "Bridge Grove"
     to "Sluve"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -191,7 +191,7 @@ edge "floor-8-route-2" {
 edge "floor-8-route-3" {
     from "Bridge Grove"
     to "Canopy Road"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -199,7 +199,7 @@ edge "floor-8-route-3" {
 edge "floor-8-route-4" {
     from "Bridge Grove"
     to "Flooded Roots"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -207,7 +207,7 @@ edge "floor-8-route-4" {
 edge "floor-8-route-5" {
     from "Flooded Roots"
     to "High Nest"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -215,7 +215,7 @@ edge "floor-8-route-5" {
 edge "floor-8-route-6" {
     from "Flooded Roots"
     to "Resin Glade"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -223,7 +223,7 @@ edge "floor-8-route-6" {
 edge "floor-8-route-7" {
     from "Hollow Trunk"
     to "Resin Glade"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -231,7 +231,7 @@ edge "floor-8-route-7" {
 edge "floor-8-labyrinth-door" {
     from "Black Crown Tree"
     to "Hollow Trunk"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -239,7 +239,7 @@ edge "floor-8-labyrinth-door" {
 edge "floor-8-level-1-stair" {
     from "Black Crown Tree"
     to "Black Crown Tree Level 2"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -247,7 +247,7 @@ edge "floor-8-level-1-stair" {
 edge "floor-8-level-2-stair" {
     from "Black Crown Tree Level 2"
     to "Black Crown Tree Level 3"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -255,7 +255,7 @@ edge "floor-8-level-2-stair" {
 edge "floor-8-level-3-stair" {
     from "Black Crown Tree Level 3"
     to "Crown Heart"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -263,7 +263,7 @@ edge "floor-8-level-3-stair" {
 edge "floor-8-stair" {
     from "Wyrm Crucible"
     to "Frieven"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }

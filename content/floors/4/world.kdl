@@ -167,7 +167,7 @@ location "Hippocampus Basin" {
 edge "floor-4-route-0" {
     from "Canal Reach"
     to "Rovia"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -175,7 +175,7 @@ edge "floor-4-route-0" {
 edge "floor-4-route-1" {
     from "Rovia"
     to "Usco"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -183,7 +183,7 @@ edge "floor-4-route-1" {
 edge "floor-4-route-2" {
     from "Caldera Lake"
     to "Usco"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -191,7 +191,7 @@ edge "floor-4-route-2" {
 edge "floor-4-route-3" {
     from "Caldera Lake"
     to "Canal Reach"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -199,7 +199,7 @@ edge "floor-4-route-3" {
 edge "floor-4-route-4" {
     from "Caldera Lake"
     to "Reed Marsh"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -207,7 +207,7 @@ edge "floor-4-route-4" {
 edge "floor-4-route-5" {
     from "Drowned Orchard"
     to "Reed Marsh"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -215,7 +215,7 @@ edge "floor-4-route-5" {
 edge "floor-4-route-6" {
     from "Reed Marsh"
     to "Sunken Chapel"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -223,7 +223,7 @@ edge "floor-4-route-6" {
 edge "floor-4-route-7" {
     from "Crab-Pot Grotto"
     to "Drowned Orchard"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -231,7 +231,7 @@ edge "floor-4-route-7" {
 edge "floor-4-labyrinth-door" {
     from "Crab-Pot Grotto"
     to "Floodgate Labyrinth"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -239,7 +239,7 @@ edge "floor-4-labyrinth-door" {
 edge "floor-4-level-1-stair" {
     from "Floodgate Labyrinth"
     to "Floodgate Labyrinth Level 2"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -247,7 +247,7 @@ edge "floor-4-level-1-stair" {
 edge "floor-4-level-2-stair" {
     from "Floodgate Labyrinth Level 2"
     to "Floodgate Labyrinth Level 3"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -255,7 +255,7 @@ edge "floor-4-level-2-stair" {
 edge "floor-4-level-3-stair" {
     from "Floodgate Labyrinth Level 3"
     to "Hippocampus Basin"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -263,7 +263,7 @@ edge "floor-4-level-3-stair" {
 edge "floor-4-stair" {
     from "Treant Sanctum"
     to "Rovia"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }

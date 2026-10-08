@@ -15,13 +15,13 @@ world {
         location "Queen Spider Cave"
         sentinel "Brood Spider"
         reward "Regina Fang Blade"
-        recommended-power 760
+        recommended-power 950
         xp 500
         col 18240
         raid-min-level 4
         raid-min-size 1
-        phase 1 below-hp=1000 pattern="Silk and Patience" hp=440
-        phase 2 below-hp=450 pattern="The Brood Answers" hp=360
+        phase 1 below-hp=1000 pattern="Silk and Patience" hp=550
+        phase 2 below-hp=450 pattern="The Brood Answers" hp=450
     }
 }
 
@@ -107,8 +107,8 @@ battle {
     }
 
     equipment "nephila-regina-fangs" slot="jaws" natural=#true {
-        weapon family="mandible" power=3 channel="pierce" penetration=320 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
+        weapon family="mandible" power=6 channel="pierce" penetration=320 hands=0
+        modifier stat="accuracy" kind="flat" amount=-25
         grants "nephila-regina-silk-casting"
         grants "nephila-regina-queen-bite"
         grants "nephila-regina-brood-tremor"
@@ -136,8 +136,8 @@ battle {
         attribute "experience" 13
         attribute "will" 12
         gauges "blood" "stamina" "shock" "poise" "rage"
-        scale "vitality" 877
-        scale "blood" 657
+        scale "vitality" 1096
+        scale "blood" 821
         scale "shock" 438
         scale "poise" 438
         natural "nephila-regina-fangs"
@@ -178,7 +178,7 @@ text {
     term "cue" "nephila-regina-spinnerets-working" "the great spinnerets working visibly"
     term "cue" "nephila-regina-sheet-spreading" "a white sheet spreading between her legs"
     term "cue" "nephila-regina-rearing-up" "the queen rearing half her height"
-    term "cue" "nephila-regina-fangs-parting" "the black fangs parting overhead"
+    term "cue" "nephila-regina-fangs-parting" "the queen's black fangs parting high overhead"
     term "cue" "nephila-regina-abdomen-drumming" "her abdomen drumming on the cave floor"
     term "cue" "nephila-regina-cave-shivering" "the whole cave floor shivering"
     term "ability" "nephila-regina-silk-casting" "cast of queen silk"

@@ -167,7 +167,7 @@ location "Iron Audience" {
 edge "floor-9-route-0" {
     from "Black Moor"
     to "Karn"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -175,7 +175,7 @@ edge "floor-9-route-0" {
 edge "floor-9-route-1" {
     from "Karn"
     to "Veld"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -183,7 +183,7 @@ edge "floor-9-route-1" {
 edge "floor-9-route-2" {
     from "Basalt Steps"
     to "Veld"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -191,7 +191,7 @@ edge "floor-9-route-2" {
 edge "floor-9-route-3" {
     from "Basalt Steps"
     to "Black Moor"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -199,7 +199,7 @@ edge "floor-9-route-3" {
 edge "floor-9-route-4" {
     from "Basalt Steps"
     to "Hound Fields"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -207,7 +207,7 @@ edge "floor-9-route-4" {
 edge "floor-9-route-5" {
     from "Hound Fields"
     to "Queen's Way"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -215,7 +215,7 @@ edge "floor-9-route-5" {
 edge "floor-9-route-6" {
     from "Hound Fields"
     to "Wyvern Crags"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -223,7 +223,7 @@ edge "floor-9-route-6" {
 edge "floor-9-route-7" {
     from "Old Watch Fort"
     to "Wyvern Crags"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -231,7 +231,7 @@ edge "floor-9-route-7" {
 edge "floor-9-labyrinth-door" {
     from "Black Keep"
     to "Old Watch Fort"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -239,7 +239,7 @@ edge "floor-9-labyrinth-door" {
 edge "floor-9-level-1-stair" {
     from "Black Keep"
     to "Black Keep Level 2"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -247,7 +247,7 @@ edge "floor-9-level-1-stair" {
 edge "floor-9-level-2-stair" {
     from "Black Keep Level 2"
     to "Black Keep Level 3"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -255,7 +255,7 @@ edge "floor-9-level-2-stair" {
 edge "floor-9-level-3-stair" {
     from "Black Keep Level 3"
     to "Iron Audience"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }
@@ -263,7 +263,7 @@ edge "floor-9-level-3-stair" {
 edge "floor-9-stair" {
     from "Crown Heart"
     to "Karn"
-    minutes 10
+    minutes 5
     hidden #false
     encounter-rate 0
 }

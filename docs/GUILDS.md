@@ -149,8 +149,20 @@ tested in `battlelab` as a matrix: the same party with and without it.
 
 A purse that pays for a commission, a book, a lease, a bounty. A store pooled:
 stocks, keys, draughts, spare gear. A pool of what members know, read by consulting
-it and never by belonging. A leader's call that obliges members to muster. Each
-feeds something that exists; the frontier's plan lists them and they are unchanged.
+it and never by belonging. A leader's raid call binds its caller to a muster;
+accepted signups bind the members who volunteer. Each feeds something that exists.
+
+After a muster, native members weigh the raid's accepted boss objective through
+preparation as well as a known route or the fight itself. An advertised rest at a
+safe, affordable inn can carry that objective when the leader is visibly tending
+a dressed wound or recovering from nerve strain. It must fit the rest verb's
+authored duration and the episode bound, and the member must meet that boss's
+level ask and not believe it already defeated. This is expected preparation,
+not new route knowledge or a promise that a hidden injury will heal. Its value
+uses the ordinary accepted commitment weight and the member's own clear-boss
+priority; stronger private work can still win. Personal treatment, shaken nerve,
+danger, held relationships and other accepted deadlines retain their departure
+choices. Ordinary parties gain no raid objective from this policy.
 
 ### 4.4 Who they are to each other
 

@@ -18,14 +18,14 @@ world {
         location "Taurus Throne"
         sentinel "Lesser Taurus Striker"
         reward "Kingbreaker Axe"
-        recommended-power 1500
+        recommended-power 3000
         xp 500
         col 36000
         raid-min-level 3
-        raid-min-size 1
-        phase 1 below-hp=1000 pattern="The King's Measure" hp=595
-        phase 2 below-hp=650 pattern="Guard of the Throne" hp=595
-        phase 3 below-hp=300 pattern="Wrath of Taurus" hp=510
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The King's Measure" hp=1190
+        phase 2 below-hp=650 pattern="Guard of the Throne" hp=1190
+        phase 3 below-hp=300 pattern="Wrath of Taurus" hp=1020
     }
 }
 
@@ -190,8 +190,8 @@ battle {
     }
 
     equipment "asterius-the-taurus-king-axe" slot="main-hand" integrity=100 tags="able-to-parry" {
-        weapon family="greataxe" power=2 channel="slash" penetration=350 hands=2 block=5
-        modifier stat="accuracy" kind="flat" amount=-50
+        weapon family="greataxe" power=15 channel="slash" penetration=350 hands=2 block=5
+        modifier stat="accuracy" kind="flat" amount=0
         grants "asterius-the-taurus-king-axe-measure"
         grants "asterius-the-taurus-king-horn-jut"
         grants "asterius-the-taurus-king-throne-stamp"
@@ -204,8 +204,8 @@ battle {
     }
 
     equipment "asterius-the-taurus-king-horns" slot="jaws" natural=#true {
-        weapon family="horn" power=1 channel="pierce" penetration=250 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
+        weapon family="horn" power=10 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=0
     }
 
     // The hands tell the blow: wide on the haft means low, high over the crown with the brace set means the hook, and the kneel that follows the rise is the lie told to scouts.
@@ -217,8 +217,8 @@ battle {
         attribute "experience" 9
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise" "rage"
-        scale "vitality" 2213
-        scale "blood" 1660
+        scale "vitality" 4426
+        scale "blood" 3320
         scale "shock" 1106
         scale "poise" 1106
         natural "asterius-the-taurus-king-horns"
@@ -280,8 +280,8 @@ text {
     term "cue" "asterius-the-taurus-king-brace-gleaming" "the horn brace gleaming as the left arm sets"
     term "cue" "asterius-the-taurus-king-haft-sliding" "the hands sliding wide apart on the haft"
     term "cue" "asterius-the-taurus-king-knees-bending" "the knees bending for the low line"
-    term "cue" "asterius-the-taurus-king-chest-heaving" "the great chest heaving before the blow"
-    term "cue" "asterius-the-taurus-king-axe-circling" "the axe circling once overhead"
+    term "cue" "asterius-the-taurus-king-chest-heaving" "the giant chest heaving, mail pulled taut before the blow"
+    term "cue" "asterius-the-taurus-king-axe-circling" "the broad axe circling above the crown and every raised guard"
     term "cue" "asterius-the-taurus-king-eyes-fixing" "the eyes fixing on one helm"
     term "cue" "asterius-the-taurus-king-pawing-flags" "a hoof pawing once on the flags"
     term "cue" "asterius-the-taurus-king-crown-lowering" "the crown lowering between the pillars"

@@ -18,15 +18,15 @@ world {
         location "Illfang's Chamber"
         sentinel "Ruin Kobold Sentinel"
         reward "Coat of Midnight"
-        recommended-power 300
+        recommended-power 600
         xp 500
         col 7200
         // What it asks of a raid: the least level worth bringing and the fewest who go in.
         raid-min-level 2
-        raid-min-size 1
-        phase 1 below-hp=1000 pattern="Axe and Buckler" hp=375
-        phase 2 below-hp=500 pattern="Sentinels" hp=187
-        phase 3 below-hp=250 pattern="Nodachi" hp=62
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="Axe and Buckler" hp=750
+        phase 2 below-hp=500 pattern="Sentinels" hp=374
+        phase 3 below-hp=250 pattern="Nodachi" hp=124
     }
 }
 
@@ -240,21 +240,21 @@ battle {
     }
 
     equipment "lord-axe" slot="main-hand" integrity=240 encumbrance=12 {
-        weapon family="lord-axe" power=1 channel="slash" penetration=250 hands=1 block=7
-        modifier stat="accuracy" kind="flat" amount=-20
+        weapon family="lord-axe" power=15 channel="slash" penetration=250 hands=1 block=7
+        modifier stat="accuracy" kind="flat" amount=0
     }
 
     equipment "lord-nodachi" slot="natural" natural=#true {
-        weapon family="nodachi" power=2 channel="slash" penetration=300 hands=0
-        modifier stat="accuracy" kind="flat" amount=-20
+        weapon family="nodachi" power=20 channel="slash" penetration=300 hands=0
+        modifier stat="accuracy" kind="flat" amount=0
     }
 
     equipment "lord-talwar" slot="main-hand" integrity=200 encumbrance=10 {
-        weapon family="talwar" power=2 channel="slash" penetration=200 hands=1 block=5
+        weapon family="talwar" power=20 channel="slash" penetration=200 hands=1 block=5
     }
 
     equipment "lord-tail" slot="tail" natural=#true {
-        weapon family="lord-tail" power=1 channel="blunt" hands=0
+        weapon family="lord-tail" power=8 channel="blunt" hands=0
     }
 
     equipment "lord-mail" slot="torso" integrity=260 encumbrance=16 {
@@ -307,8 +307,8 @@ battle {
         gauges "blood" "stamina" "shock" "poise" "control" "rage"
         // Half again a man's height and several times his weight: it takes that much more to
         // bleed him out, to make him reel, to knock him off his feet or to hold him.
-        scale "vitality" 1000
-        scale "blood" 1500
+        scale "vitality" 2000
+        scale "blood" 3000
         scale "shock" 1250
         scale "poise" 1000
         scale "control" 4000
@@ -356,12 +356,12 @@ text {
     term "ability" "talwar-arc" "wide curving cut" known="Talwar Arc"
     term "ability" "talwar-drop" "dropping cut" known="Talwar Drop"
     term "cue" "axe-hauled-back" "the axe hauled back"
-    term "cue" "axe-overhead" "the axe going up overhead"
+    term "cue" "axe-overhead" "the heavy axe blotting the light overhead"
     term "cue" "axe-falling" "the axe already falling"
-    term "cue" "tail-coiled" "the tail coiling"
+    term "cue" "tail-coiled" "the thick tail coiling behind the axe"
     term "cue" "tail-whipping" "the tail already coming round"
     term "cue" "long-blade-low" "the long blade held low"
-    term "cue" "long-blade-turning" "the long blade turning"
+    term "cue" "long-blade-turning" "the long blade turning across the whole fighting line"
     term "cue" "long-blade-rising" "the long blade rising"
     term "cue" "curved-blade-high" "a curved blade held high"
     term "cue" "curved-blade-falling" "a curved blade falling"

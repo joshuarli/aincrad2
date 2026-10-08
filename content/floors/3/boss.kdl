@@ -18,14 +18,14 @@ world {
         location "Treant Sanctum"
         sentinel "Walking Sapling"
         reward "Nerius Cleaver"
-        recommended-power 1900
+        recommended-power 3800
         xp 500
         col 45600
         raid-min-level 4
-        raid-min-size 1
-        phase 1 below-hp=1000 pattern="The Roots Wake" hp=770
-        phase 2 below-hp=650 pattern="The Saplings Rise" hp=770
-        phase 3 below-hp=300 pattern="The Heartwood Shows" hp=660
+        raid-min-size 3
+        phase 1 below-hp=1000 pattern="The Roots Wake" hp=1540
+        phase 2 below-hp=650 pattern="The Saplings Rise" hp=1540
+        phase 3 below-hp=300 pattern="The Heartwood Shows" hp=1320
     }
 }
 
@@ -185,8 +185,8 @@ battle {
     }
 
     equipment "nerius-the-evil-treant-limb" slot="jaws" natural=#true {
-        weapon family="slam" power=2 channel="blunt" penetration=300 hands=0
-        modifier stat="accuracy" kind="flat" amount=-52
+        weapon family="slam" power=18 channel="blunt" penetration=300 hands=0
+        modifier stat="accuracy" kind="flat" amount=-2
         grants "nerius-the-evil-treant-root-grasp"
         grants "nerius-the-evil-treant-vine-lash"
         grants "nerius-the-evil-treant-bough-fall"
@@ -199,8 +199,8 @@ battle {
     }
 
     equipment "nerius-the-evil-treant-black-vine" slot="vines" natural=#true {
-        weapon family="lash" power=1 channel="slash" penetration=250 hands=0
-        modifier stat="accuracy" kind="flat" amount=-49
+        weapon family="lash" power=12 channel="slash" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=1
     }
 
     equipment "nerius-the-evil-treant-hide" slot="hide" natural=#true {
@@ -222,8 +222,8 @@ battle {
         attribute "experience" 13
         attribute "will" 16
         gauges "blood" "stamina" "shock" "poise" "rage"
-        scale "vitality" 2291
-        scale "blood" 1718
+        scale "vitality" 4582
+        scale "blood" 3436
         scale "shock" 1145
         scale "poise" 1145
         natural "nerius-the-evil-treant-limb"
@@ -281,14 +281,14 @@ text {
     term "cue" "nerius-the-evil-treant-roots-surfacing" "black roots surfacing round the boots"
     term "cue" "nerius-the-evil-treant-crown-rustling" "the dead crown rustling though nothing moves"
     term "cue" "nerius-the-evil-treant-vine-uncoiling" "a black vine uncoiling overhead"
-    term "cue" "nerius-the-evil-treant-limb-creaking" "a dead limb creaking overhead"
+    term "cue" "nerius-the-evil-treant-limb-creaking" "a dead limb thick as a gatepost creaking overhead"
     term "cue" "nerius-the-evil-treant-bough-breaking" "the bough breaking with a dry crack"
     term "cue" "nerius-the-evil-treant-trunk-leaning" "the black trunk leaning into the swing"
     term "cue" "nerius-the-evil-treant-limb-driving" "a limb thick as a gatepost driving down"
     term "cue" "nerius-the-evil-treant-bark-splitting" "the bark splitting along the limbs"
     term "cue" "nerius-the-evil-treant-thorns-flying" "black thorns flying sideways"
     term "cue" "nerius-the-evil-treant-stump-rocking" "the great stump rocking in its socket"
-    term "cue" "nerius-the-evil-treant-earth-buckling" "the earth buckling outward"
+    term "cue" "nerius-the-evil-treant-earth-buckling" "the earth buckling outward beneath the whole fighting line"
     term "cue" "nerius-the-evil-treant-wound-weeping" "an old wound weeping bright sap"
     term "cue" "nerius-the-evil-treant-sap-spattering" "the sap spattering outward hissing"
     term "ability" "nerius-the-evil-treant-root-grasp" "grasp of the black roots"

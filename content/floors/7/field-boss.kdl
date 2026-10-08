@@ -15,13 +15,13 @@ world {
         location "Smuggler's Cove"
         sentinel "Mudjaw Crocodile"
         reward "Sunscale Cove Maul"
-        recommended-power 2600
+        recommended-power 3250
         xp 750
         col 33600
         raid-min-level 7
         raid-min-size 1
-        phase 1 below-hp=1000 pattern="Cove Mouth" hp=770
-        phase 2 below-hp=450 pattern="Sandbar Roll" hp=630
+        phase 1 below-hp=1000 pattern="Cove Mouth" hp=962
+        phase 2 below-hp=450 pattern="Sandbar Roll" hp=787
     }
 }
 
@@ -111,8 +111,8 @@ battle {
     }
 
     equipment "sunscale-crocodile-weapon-1" slot="jaws" natural=#true {
-        weapon family="bite" power=3 channel="pierce" penetration=250 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
+        weapon family="bite" power=6 channel="pierce" penetration=250 hands=0
+        modifier stat="accuracy" kind="flat" amount=-25
         grants "sunscale-crocodile-ledge-mouth-bite"
         grants "sunscale-crocodile-tidepool-roll"
         grants "sunscale-crocodile-sandbar-tail"
@@ -121,8 +121,8 @@ battle {
     }
 
     equipment "sunscale-crocodile-weapon-2" slot="tail" natural=#true {
-        weapon family="tail" power=2 channel="blunt" penetration=120 hands=0
-        modifier stat="accuracy" kind="flat" amount=-50
+        weapon family="tail" power=4 channel="blunt" penetration=120 hands=0
+        modifier stat="accuracy" kind="flat" amount=-25
     }
 
     equipment "sunscale-crocodile-hide" slot="hide" natural=#true {
@@ -145,8 +145,8 @@ battle {
         attribute "experience" 25
         attribute "will" 15
         gauges "blood" "stamina" "shock" "poise"
-        scale "vitality" 833
-        scale "blood" 624
+        scale "vitality" 1041
+        scale "blood" 780
         scale "shock" 416
         scale "poise" 416
         natural "sunscale-crocodile-weapon-1"
