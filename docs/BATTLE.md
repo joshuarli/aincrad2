@@ -650,7 +650,7 @@ evidence: [event ids], span, significance, tags }`. Significance is authored, on
 of 0 to 1000: a weight per event kind and per storylet, exactly as chronicle kinds have
 significance weights. The weights are chosen for severity, irreversibility (severing,
 death), tempo swing, surprise (relative to what the observer knew), social stakes and
-rarity; the pack's `beat-threshold` (400) is the line below which a moment is not a beat.
+rarity.
 
 Example observe storylet, as `content/rules/text/storylets.kdl` writes them:
 
@@ -743,27 +743,17 @@ Prose is never stored in a storylet; `present` keys select **phrasebook template
   candidates rotates deterministically from `(battle seed, beat id, local counter)` and
   avoids recent repeats. It uses its own keyed stream, never the engine's.
 
-### 5.5 Composition, tiers, compression
+### 5.5 Composition and compression
 
-- **Hierarchical compression.** Runs of low-significance events (grazes, parries,
-  repositioning) collapse into counts while the full typed log is retained for significant
-  fights. The summary tells the blows it has no room for in one composed sentence (phrase
-  key `meanwhile`: "Five other blows told along the way, most of them on the third wolf")
-  that carries those blows as its evidence. A party fight has far more weighty blows than
-  a twelve-sentence summary can tell one by one, and without that sentence a summary
-  accounts for about 69% of the weighty events where with it 93% (the suite asks 90%).
-  Failed escapes are counted the same way. The followups of one causal beat become
-  clauses of one summary sentence, with one terminal punctuation and the original
-  names and evidence. Full-tier blows keep their individual calculations.
-- **Tiers.** Headline (one line), summary (a paragraph of the top beats in causal and
-  temporal order), full play-by-play. The viewer toggles tiers; a biography takes the
-  headline of the highest-significance beats.
+- **Compression.** Runs of low-significance events (grazes, misses, plain parries,
+  repositioning) are told together while the full typed log is retained for significant
+  fights. Full-tier blows keep their individual calculations.
 - **Ordering** follows time, but causal links pull a cause beside its effect ("the
   wound, then the blood loss, then the retreat").
 - **Callbacks.** Just before the ending a telling may recall one thing known of the
   fight's principal from before it, cited against the dossier (Appendix C.6). A selected
   account of the principal's carried wounds already recalls and cites that history,
-  so the summary gives it no duplicate recall that would displace another beat.
+  so the telling gives it no duplicate recall that would displace another beat.
 
 ### 5.6 Promotion to the life simulation
 
@@ -1035,7 +1025,7 @@ setup again when someone looks, and every invariant check resolves each kept fig
 and compares its end. The world itself resolves every fight with the recorder off. A Log
 is several kilobytes and 64 of them would spend the whole per-player memory allowance; a
 setup is a few hundred bytes per combatant, and the engine is deterministic, so nothing
-is lost. The history report's fight sheet is the narrator's three tiers with each blow's
+is lost. The history report's fight sheet is the narrator's full telling with each blow's
 calculation from the Trace, and the report holds no combat rules.
 
 Player state gains persistent injuries, stress and a proficiency per weapon family; each
@@ -1277,20 +1267,16 @@ re-approval).
 - `narration-fallbacks`: every event kind has a fallback template whose holes the moment
   always fills.
 - `narration-duels`: 100 narrated mirror duels have no unresolved placeholder and no
-  unescaped name, tell every wound, severing and death in the full tier, keep the headline to one sentence and the summary
-  to at most 40% of the full tier's sentences, say no sentence more than twice, and a
+  unescaped name, tell every wound, severing and death in the full tier, keep the headline to one sentence, say no
+  sentence more than twice, and a
   fight with 20 or more landed blows words them in at least 6 distinct ways.
-- `narration-parties`: 150 party fights have summaries of at most 12 sentences that still
-  tell every death, severing, rout and rescue.
 - `narration-quality`: over a corpus of 50 seeded fights from each of `duel-mirror`,
   `party-3v3-wolves`, `party-vs-kobolds` and `party-leader-death`: every event kind that
-  occurs is told except bookkeeping below the line threshold; summaries cover at least
-  90% of the events that belong to beats at or above the beat threshold; at least 8
+  occurs is told except bookkeeping below the line threshold; at least 8
   distinct beat kinds appear; at most 10% of a full-tier narration's sentences repeat an
   earlier one and no sentence repeats immediately; at most 15% of five-word runs echo an
   earlier sentence of the same fight; at least 80 of the pack's verbs for a blow are
-  reached; summaries average 4 to 12 sentences. Summary coverage is met partly by one
-  composed sentence that counts the blows there is no room to tell one by one (§5.5).
+  reached.
 
 Not a suite: `battlelab tournament` fights every weapon and every doctrine against every
 other, and the styles against each other with each weapon, and exits nonzero while
@@ -1665,8 +1651,8 @@ before things and things before wounds: `recall-saved-by`, `recall-friend` (hole
 `recall-survivor`. These sentences and accounts of carried wounds carry a `Citation`,
 and `Dossier::bears_out` checks it: a telling cannot recall what it was not given. `settings promote-threshold=`
 is the storylet weight from which a shape found in a kept fight is offered as a line in
-the life of everyone cast in it; `beat-threshold`, `line-threshold` and `summary-limit`
-sit in the same block (`content/rules/text/settings.kdl`).
+the life of everyone cast in it; `line-threshold`
+sits in the same block (`content/rules/text/settings.kdl`).
 
 ### C.7 Scenarios
 

@@ -40,7 +40,7 @@ impl Told {
 }
 
 pub fn tier(name: &str) -> Result<Tier> {
-    match name { "headline" => Ok(Tier::Headline), "summary" => Ok(Tier::Summary), "full" => Ok(Tier::Full), other => Err(format!("unknown tier {other}; use headline, summary or full").into()) }
+    match name { "headline" => Ok(Tier::Headline), "full" => Ok(Tier::Full), other => Err(format!("unknown tier {other}; use headline or full").into()) }
 }
 
 /// The narration as text; with `explain`, each sentence is followed by what produced it.
@@ -87,16 +87,13 @@ pub fn explain_event(lab: &Lab, told: &Told, event: u32) -> Result<String> {
 
 const STYLE: &str = include_str!("../../worldlab/src/report/style.css");
 
-/// The tier switch: nothing but toggling which panel is hidden.
-const SCRIPT: &str = "for (const sheet of document.querySelectorAll('[data-battle-sheet]')) for (const button of sheet.querySelectorAll('[data-tier]')) button.addEventListener('click', () => { for (const other of sheet.querySelectorAll('[data-tier]')) other.setAttribute('aria-selected', String(other === button)); for (const panel of sheet.querySelectorAll('[data-tier-panel]')) panel.hidden = panel.dataset.tierPanel !== button.dataset.tier; });";
-
 /// Wraps sheet fragments in a standalone page that shares the report's stylesheet.
 pub fn page(title: &str, sheets: &[(String, String)]) -> String {
     let mut body = String::new();
     for (heading, fragment) in sheets {
         body.push_str(&format!("<section class=\"fight\"><h2>{}</h2>{fragment}</section>", sheet::escape(heading)));
     }
-    format!("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{}</title><style>{STYLE}\nbody {{ max-width: var(--column); margin: var(--space-6) auto; padding: 0 var(--space-4); }}\n.fight {{ margin-block: var(--space-7); }}\n.fight > h2 {{ font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: var(--space-3); }}</style></head><body><main>{body}</main><script>{SCRIPT}</script></body></html>", sheet::escape(title))
+    format!("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{}</title><style>{STYLE}\nbody {{ max-width: var(--column); margin: var(--space-6) auto; padding: 0 var(--space-4); }}\n.fight {{ margin-block: var(--space-7); }}\n.fight > h2 {{ font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: var(--space-3); }}</style></head><body><main>{body}</main></body></html>", sheet::escape(title))
 }
 
 pub fn html(lab: &Lab, told: &Told, viewpoint: Viewpoint, title: &str) -> String {

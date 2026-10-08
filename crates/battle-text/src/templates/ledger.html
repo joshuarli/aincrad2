@@ -1,9 +1,0 @@
-<section class="fight-ledger"><h4>Nerve and effort</h4>
-{% if morale %}<ul class="nerve-course">
-{% for fighter in fighters %}
-<li>{{ fighter.name }}: <span class="nerve-pips" aria-label="nerve: start {{ fighter.start }}, lowest {{ fighter.lowest }}, end {{ fighter.end }}">
-{% for pip in fighter.pips %}<span class="nerve-pip" data-active="{{ pip.active }}" title="{{ pip.label }}">{% if pip.active %}●{% else %}○{% endif %}</span>{% endfor %}
-</span> nerve {{ fighter.start }} → {{ fighter.end }}, lowest {{ fighter.lowest }}; stress {{ fighter.stress_start }} → {{ fighter.stress_end }} ({{ fighter.stress_change }}). {{ fighter.entering }} {{ fighter.after }}</li>
-{% endfor %}
-</ul>{% endif %}
-</section>

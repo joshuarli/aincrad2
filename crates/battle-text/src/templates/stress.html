@@ -1,3 +1,0 @@
-<svg class="stress-bar" data-level="{{ level }}" viewBox="0 0 100 12" role="img" aria-label="Stress {{ moment }}: {{ value }}">
-{% for segment in segments %}<rect x="{{ segment.x }}" y="1" width="{{ segment.fill }}" height="10" fill="rgb({{ segment.grey }},{{ segment.grey }},{{ segment.grey }})"/><rect x="{{ segment.x }}" y="1" width="20" height="10" fill="none" stroke="currentColor" stroke-width="0.5"/>{% endfor %}
-</svg>

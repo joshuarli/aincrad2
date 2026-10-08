@@ -12,8 +12,8 @@ use hashbrown::{HashMap, HashSet};
 use minijinja::{context, Value};
 use serde::Serialize;
 
-pub use crate::sheet_templates::{BUILT_IN_TEMPLATES, Templates};
-use crate::sheet_templates::{built_in, html};
+pub use crate::sheet_templates::{BUILT_IN_TEMPLATES, Templates, built_in};
+use crate::sheet_templates::html;
 
 use a2_battle::ids::*;
 use a2_battle::record::EventKind;
@@ -107,7 +107,7 @@ fn damage_emphasis(sorted:&[i32],amount:i32)->DamageEmphasis {
 
 /// The caller's links, with each damage figure a sentence tells set off by how large it is
 /// among the fight's. A figure is `counted` where it stands for its blow in the blow by
-/// blow; the same figure quoted again by the summary is only shown.
+/// blow; the same figure quoted again by the telling is only shown.
 struct Figures<'a> {
     links: &'a dyn Links,
     amounts: &'a [i32],
@@ -151,6 +151,8 @@ struct Accounts {
     delivered: HashMap<EventId, i32>,
     damage_values: Vec<i32>,
     healing_values: Vec<i32>,
+    /// Sizes of the gauge changes a viewpoint can see, sorted: a change is weighed against the fight's others.
+    gauge_values: Vec<i32>,
 }
 
 /// Damage a telling does not say, to one combatant in one channel.
@@ -167,7 +169,7 @@ struct Between {
 /// A sentence tells the damage it gives a figure for: what its blows took, as they landed,
 /// from whoever the figure is about. Everything else that fell (a venom ticking, a bleed)
 /// is said between the blows it fell among.
-fn accounts(reading: &Reading<'_>, narration: &Narration, opening: &a2_battle::Battle<'_>) -> Accounts {
+fn accounts(reading: &Reading<'_>, narration: &Narration, opening: &a2_battle::Battle<'_>, viewpoint: Viewpoint) -> Accounts {
     let source = reading.source;
     let delivered = vitality_delivered(source, opening);
     let mut told = HashSet::new();
@@ -210,7 +212,12 @@ fn accounts(reading: &Reading<'_>, narration: &Narration, opening: &a2_battle::B
         _ => None,
     }).collect();
     healing_values.sort_unstable();
-    Accounts { between, delivered, damage_values: amounts, healing_values }
+    let mut gauge_values: Vec<i32> = source.log.events.iter().filter_map(|event| match event.kind {
+        EventKind::GaugeChanged { actor, gauge, from, to } if gauge != source.pack.core.vitality && !matches!(viewpoint, Viewpoint::Participant(who) if who != actor) => Some((to - from).abs()),
+        _ => None,
+    }).collect();
+    gauge_values.sort_unstable();
+    Accounts { between, delivered, damage_values: amounts, healing_values, gauge_values }
 }
 
 /// What a telling does not say of the damage that fell between its sentences.
@@ -245,6 +252,22 @@ mod damage_tier_tests {
     }
 }
 
+/// Whether a change to a gauge reads as good, bad, or neither. Stress and shock are pain taken,
+/// and rage is harm, so each of those reads bad whichever way it moves; heat and moisture are
+/// neither good nor bad; patience is always good. Everything else is good when it rises and bad when it falls.
+/// TEMPORARY: the gauges are named here because the battle pack does not yet record tone. Remove
+/// this list when gauge tone is read from the pack.
+fn gauge_tone(source: Source<'_>, gauge: GaugeId, from: i32, to: i32) -> &'static str {
+    let core = &source.pack.core;
+    match source.pack.gauges[gauge.index()].name.as_str() {
+        "rage" => "bad",
+        "heat" | "moisture" => "neutral",
+        "patience" => "good",
+        _ if Some(gauge) == core.stress || Some(gauge) == core.shock => if to > from {"bad"} else {"good"},
+        _ => if to > from {"good"} else {"bad"},
+    }
+}
+
 #[derive(Serialize)]
 struct GaugeChip {
     stress: bool,
@@ -252,41 +275,52 @@ struct GaugeChip {
     actor: Value,
     gauge: Value,
     change: String,
+    emphasis: &'static str,
+    tone: &'static str,
 }
 
+/// The tide before and after the change, each as the side ahead and how far: "Even", or
+/// "Party pressing" and the like. The label says whether the lead changed hands.
 #[derive(Serialize)]
 struct TideChip {
     label: &'static str,
-    from: &'static str,
-    to: &'static str,
+    from: String,
+    to: String,
 }
 
+
 /// Only the largest three changes accompany a sentence; the rest are counted, not listed.
-fn chips(reading: &Reading<'_>, sentence: &Sentence, viewpoint: Viewpoint, links: &dyn Links, templates: &dyn Templates) -> String {
+fn chips(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, viewpoint: Viewpoint, links: &dyn Links, templates: &dyn Templates) -> String {
     let source = reading.source;
     let mut changes: Vec<_> = sentence.evidence.iter().filter_map(|id| source.log.get(*id)).filter_map(|event| match event.kind {
         EventKind::GaugeChanged {actor,gauge,from,to} if gauge != source.pack.core.vitality && !matches!(viewpoint,Viewpoint::Participant(who) if who != actor) => Some((event,actor,gauge,from,to)),
         _ => None,
     }).collect();
     changes.sort_by_key(|(event,actor,gauge,from,to)| (std::cmp::Reverse((to-from).abs()),*actor,*gauge,event.id));
-    let gauges: Vec<GaugeChip> = changes.iter().take(3).map(|(event,actor,gauge,from,to)| {
+    let gauges: Vec<GaugeChip> = changes.iter().map(|(event,actor,gauge,from,to)| {
         let name = naming::term(source, TermKind::Gauge, u16::from(gauge.0), &source.pack.gauges[gauge.index()].name);
         GaugeChip {
             stress: Some(*gauge) == source.pack.core.stress,
+            tone: gauge_tone(source, *gauge, *from, *to),
             cause: event.cause.map_or(String::new(), |id| id.0.to_string()),
             actor: html(name_of(source, *actor, links)),
             gauge: html(links.link(Mention::Gauge(*gauge), &name)),
             change: format!("{:+}", to-from),
+            emphasis: damage_emphasis(&accounts.gauge_values, (to-from).abs()).name(),
         }
     }).collect();
     // The tide is worth a chip only when it leaves one band for another; movement within a band reads as no change.
     let band = |tide| a2_battle::tempo::TideBand::read(tide, &source.pack.rules);
+    let party = source.setup.combatants.first().map_or(0, |combatant| combatant.side.index());
+    let leader = |value: i32| if (value > 0) == (party == 0) { "Party" } else { "Enemies" };
+    let state = |value: i32| if band(value.abs()) == a2_battle::tempo::TideBand::Even { "Even".to_owned() } else { format!("{} {}", leader(value), band(value.abs()).words()) };
     let tide = sentence.evidence.iter().filter_map(|id| source.log.get(*id)).find_map(|event| match event.kind {
         EventKind::TideChanged {from,to,..} if band(from) != band(to) => Some(TideChip {
-            label: if from*to < 0 { "◆" } else { "Tide" }, from: band(from).words(), to: band(to).words(),
+            label: if from*to < 0 { "Tide turns" } else { "Tide" },
+            from: state(from), to: state(to),
         }), _ => None,
     });
-    templates.render("battle/chips.html", context! {gauges, more => changes.len().saturating_sub(3), tide})
+    templates.render("battle/chips.html", context! {gauges, tide})
 }
 
 /// A sentence that says only that a gauge moved is bookkeeping, and the sheet leaves it untold.
@@ -321,7 +355,7 @@ fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, tick_ga
         Some(EventKind::BattleStarted | EventKind::BattleEnded { .. }) => "frame",
         _ => "turn",
     };
-    let beside = chips(reading, sentence, viewpoint, links, templates);
+    let beside = chips(reading, sentence, accounts, viewpoint, links, templates);
     let sentence_html = sentence.html(&Figures { links, amounts: &accounts.damage_values, counted: true, templates });
     let explained: Vec<(ActorId, Vec<Line>)> = if kind == "strike" && source.trace.is_some() {
         sentence.evidence.iter().filter_map(|id| source.log.get(*id)).filter_map(|event| match event.kind {
@@ -343,7 +377,7 @@ fn step(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, tick_ga
 /// Tick gaps add visible breathing room without letting long pauses create huge blanks.
 fn tick_spacing(ticks: u32) -> u32 { ticks.min(8) * 4 }
 
-/// The fragment: a non-repeating headline, selectable summary and full tiers, and one
+/// The fragment: a non-repeating headline and one
 /// continuous timeline whose strikes open onto their calculation.
 pub fn sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links) -> String {
     sheet_with_templates(reading, viewpoint, links, built_in())
@@ -366,130 +400,42 @@ pub fn sheet_deferred_with_templates(reading: &Reading<'_>, viewpoint: Viewpoint
     render_sheet(reading, viewpoint, links, &deferred, templates)
 }
 
-#[derive(Serialize)]
-struct NervePip {
-    label: &'static str,
-    active: bool,
-}
-
-#[derive(Serialize)]
-struct NerveCourse {
-    name: Value,
-    start: i32,
-    lowest: i32,
-    end: i32,
-    stress_start: i32,
-    stress_end: i32,
-    stress_change: String,
-    pips: Vec<NervePip>,
-    entering: Value,
-    after: Value,
+/// A fighter's morale over the fight: where it entered, where it ended, and the most it
+/// can hold. The caller draws it the same way it draws vitality.
+pub struct NerveBar {
+    pub actor: ActorId,
+    pub start: i32,
+    pub end: i32,
+    pub max: i32,
 }
 
 /// The first recorded change supplies the entering gauge, which may precede the engine's
-/// opening value. Every later change contributes to the ending value and low point.
+/// opening value. Every later change contributes to the ending value.
 struct GaugeCourse {
     start: i32,
-    lowest: i32,
     end: i32,
 }
 
-/// How each fighter's nerve ran and the stress the fight put on them.
-fn ledger(reading: &Reading<'_>, opening: &a2_battle::Battle<'_>, viewpoint: Viewpoint, links: &dyn Links, templates: &dyn Templates) -> String {
+/// Each fighter's morale at entry and exit, for the fight summary to draw beside vitality.
+/// Empty when the pack tracks no morale; a participant sees only their own.
+pub fn nerve_bars(reading: &Reading<'_>, viewpoint: Viewpoint) -> Vec<NerveBar> {
     let source = reading.source;
-    let mut courses: HashMap<(ActorId, GaugeId), GaugeCourse> = HashMap::new();
+    let Some(morale) = source.pack.core.morale else { return Vec::new() };
+    let opening = source.opening();
+    let mut courses: HashMap<ActorId, GaugeCourse> = HashMap::new();
     for event in &source.log.events {
         if let EventKind::GaugeChanged { actor, gauge, from, to } = event.kind {
-            if Some(gauge) != source.pack.core.morale && Some(gauge) != source.pack.core.stress { continue; }
-            let course = courses.entry((actor, gauge)).or_insert(GaugeCourse { start: from, lowest: from, end: from });
-            course.end = to;
-            course.lowest = course.lowest.min(to);
+            if gauge != morale { continue; }
+            courses.entry(actor).or_insert(GaugeCourse { start: from, end: from }).end = to;
         }
     }
-    let mut fighters = Vec::new();
-    if let Some(morale) = source.pack.core.morale {
-        for fighter in &opening.state().actors {
-            if !fighter.gauges[morale.index()].present || matches!(viewpoint, Viewpoint::Participant(who) if who != fighter.id) { continue; }
-            let course = courses.get(&(fighter.id, morale));
+    opening.state().actors.iter()
+        .filter(|fighter| fighter.gauges[morale.index()].present && !matches!(viewpoint, Viewpoint::Participant(who) if who != fighter.id))
+        .map(|fighter| {
+            let course = courses.get(&fighter.id);
             let start = course.map_or(fighter.gauges[morale.index()].cur, |course| course.start);
-            let last = course.map_or(start, |course| course.end);
-            let lowest = course.map_or(start, |course| course.lowest);
-            let stress = source.pack.core.stress;
-            let stress_course = stress.and_then(|gauge| courses.get(&(fighter.id, gauge)));
-            let stress_start = stress_course.map_or_else(|| stress.map_or(0, |gauge| fighter.gauges[gauge.index()].cur), |course| course.start);
-            let stress_end = stress_course.map_or(stress_start, |course| course.end);
-            let share = a2_battle::num::share(last, fighter.gauges[morale.index()].max);
-            let threshold = |status: Option<StatusId>| source.pack.gauges[morale.index()].thresholds.iter().find(|t| Some(t.status) == status).map_or(0, |t| t.share);
-            let rung = if share < threshold(source.pack.core.broken) { 0 } else if share < threshold(source.pack.core.shaken) { 1 } else if share < source.pack.rules.tempo_heartened_share { 2 } else if share < source.pack.rules.tempo_exultant_share { 3 } else { 4 };
-            fighters.push(NerveCourse {
-                name: html(name_of(source, fighter.id, links)), start, lowest, end: last,
-                stress_start, stress_end, stress_change: format!("{:+}", stress_end-stress_start),
-                pips: ["broken", "shaken", "steady", "heartened", "exultant"].into_iter().enumerate().map(|(index, label)| NervePip { label, active: index == rung }).collect(),
-                entering: html(stress_bar(source, fighter.id, stress_start, "entering", templates)),
-                after: html(stress_bar(source, fighter.id, stress_end, "after", templates)),
-            });
-        }
-    }
-    templates.render("battle/ledger.html", context! {morale => source.pack.core.morale.is_some(), fighters})
-}
-
-#[derive(Serialize)]
-struct StressSegment {
-    x: i32,
-    fill: i32,
-    grey: i32,
-}
-
-/// The same five outlined segments show stress on entering and leaving a fight.
-fn stress_bar(source: Source<'_>, actor: ActorId, value: i32, moment: &str, templates: &dyn Templates) -> String {
-    let levels = source.entrant(actor).and_then(|combatant| combatant.nerve.as_ref()).map(|nerve| nerve.levels.as_slice()).unwrap_or(&[]);
-    let level = levels.iter().filter(|level| value >= level.threshold).map(|level| level.level).max().unwrap_or(0);
-    let share = value.clamp(0, 100);
-    let segments: Vec<StressSegment> = (0..5).map(|index| StressSegment { x: index*20, fill: (share-index*20).clamp(0,20), grey: 200-index*50 }).collect();
-    templates.render("battle/stress.html", context! {level, moment, value, segments})
-}
-
-#[derive(Serialize)]
-struct Noticed {
-    side: usize,
-    watch: i32,
-    approach: i32,
-    stealth: i32,
-    hidden: i32,
-    ground: i32,
-    perturbation: i32,
-    margin: i32,
-}
-
-#[derive(Serialize)]
-struct FirstMove {
-    name: Value,
-    at: u32,
-    visible: bool,
-    quickness: i32,
-    in_hand: i32,
-    surprise: u32,
-}
-
-fn opening(source: Source<'_>, viewpoint: Viewpoint, links: &dyn Links, templates: &dyn Templates) -> String {
-    let Some((kind, distance, parts, approaches)) = source.log.events.iter().find_map(|event| match event.kind {
-        EventKind::Opening {kind,distance,parts,approaches,..} => Some((kind,distance,parts,approaches)), _ => None,
-    }) else { return String::new(); };
-    let participant_side = match viewpoint { Viewpoint::Participant(who) => Some(source.side(who).expect("participant exists").index()), _ => None };
-    let parts: Vec<Noticed> = parts.iter().enumerate().filter(|(side, _)| participant_side.is_none_or(|known| known == *side)).map(|(side, part)| Noticed {
-        side: side+1, watch: part.watch, approach: part.approach, stealth: part.stealth,
-        hidden: part.hidden, ground: part.ground, perturbation: part.perturbation, margin: part.margin,
-    }).collect();
-    let mut first: Vec<_> = source.log.events.iter().filter_map(|event| match event.kind {
-        EventKind::FirstMove {actor,quickness,in_hand,surprise,at,..} => Some((at,actor,quickness,in_hand,surprise)), _ => None,
-    }).collect();
-    first.sort_by_key(|(at,actor,..)| (*at,*actor));
-    let moves: Vec<FirstMove> = first.into_iter().map(|(at,actor,quickness,in_hand,surprise)| FirstMove {
-        name: html(name_of(source, actor, links)), at,
-        visible: !matches!(viewpoint, Viewpoint::Participant(who) if who != actor),
-        quickness, in_hand, surprise,
-    }).collect();
-    templates.render("battle/opening.html", context! {kind => kind.words(), distance, first_approach => approaches[0].words(), second_approach => approaches[1].words(), parts, moves})
+            NerveBar { actor: fighter.id, start, end: course.map_or(start, |course| course.end), max: fighter.gauges[morale.index()].max }
+        }).collect()
 }
 
 #[derive(Serialize)]
@@ -527,47 +473,23 @@ fn orders(source: Source<'_>, viewpoint: Viewpoint, links: &dyn Links, templates
     templates.render("battle/orders.html", context! {commands})
 }
 
-#[derive(Serialize)]
-struct TidePoint {
-    x: i64,
-    y: i64,
-    tick: u32,
-    turn: bool,
-    from: &'static str,
-    to: &'static str,
-}
 
-fn tide(source: Source<'_>, templates: &dyn Templates) -> String {
-    let until = source.log.events.last().map_or(1, |event| event.tick.max(1));
-    let bound = source.pack.rules.tempo_tide_bound.max(1);
-    let points: Vec<TidePoint> = source.log.events.iter().filter_map(|event| match event.kind {
-        EventKind::TideChanged {from,to,..} => Some(TidePoint {
-            x: 20+a2_base::fixed::mul_div(i64::from(event.tick),320,i64::from(until)),
-            y: 42-a2_base::fixed::mul_div(i64::from(to),32,i64::from(bound)),
-            tick: event.tick, turn: from*to < 0,
-            from: a2_battle::tempo::TideBand::read(from, &source.pack.rules).words(),
-            to: a2_battle::tempo::TideBand::read(to, &source.pack.rules).words(),
-        }), _ => None,
-    }).collect();
-    templates.render("battle/tide.html", context! {points, until})
+/// The one-line headline of a fight, from the viewpoint, with its figures and names as the
+/// caller's links make them. The page shows it above everything else it says of the fight.
+pub fn headline_with_templates(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, templates: &dyn Templates) -> String {
+    let headline = narrate(reading, Tier::Headline, viewpoint);
+    let full = narrate(reading, Tier::Full, viewpoint);
+    let opened = reading.source.opening();
+    let accounts = accounts(reading, &full, &opened, viewpoint);
+    let quoted = Figures { links, amounts: &accounts.damage_values, counted: false, templates };
+    headline.html(&quoted)
 }
 
 fn render_sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, calc_links: &dyn Links, templates: &dyn Templates) -> String {
-    let headline = narrate(reading, Tier::Headline, viewpoint);
-    let summary = narrate(reading, Tier::Summary, viewpoint);
     let full = narrate(reading, Tier::Full, viewpoint);
-    // Share the engine's opening projection between vitality accounting and the nerve ledger.
     let opened = reading.source.opening();
-    let accounts = accounts(reading, &full, &opened);
-    let quoted = Figures { links, amounts: &accounts.damage_values, counted: false, templates };
-    let headline_repeats = headline.sentences.iter().any(|headline| {
-        summary.sentences.iter().chain(full.sentences.iter()).any(|sentence| sentence.text == headline.text)
-    });
-    let headline_html = if headline_repeats { String::new() } else { headline.html(&quoted) };
-    let opening_html = opening(reading.source, viewpoint, links, templates);
+    let accounts = accounts(reading, &full, &opened, viewpoint);
     let orders_html = orders(reading.source, viewpoint, links, templates);
-    let tide_html = tide(reading.source, templates);
-    let summary_html = summary.html(&quoted);
     let mut steps = Vec::new();
     let mut last_tick: Option<u32> = None;
     for (index, sentence) in full.sentences.iter().enumerate() {
@@ -584,9 +506,8 @@ fn render_sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, 
         }
     }
     templates.render("battle/sheet.html", context! {
-        show_headline => !headline_repeats, headline => html(headline_html),
-        opening => html(opening_html), orders => html(orders_html), tide => html(tide_html),
-        summary => html(summary_html), steps,
-        ledger => html(ledger(reading, &opened, viewpoint, links, templates)),
+
+        orders => html(orders_html),
+        steps,
     })
 }

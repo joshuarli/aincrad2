@@ -102,8 +102,6 @@ pub const QUALITY_SCENARIOS: [&str; 4] = ["duel-mirror", "party-3v3-wolves", "pa
 pub const ECHOED_RUNS: u64 = 150;
 /// Verbs for a landed blow, of all the pack offers, that the corpus must reach.
 pub const VERBS_USED: usize = 80;
-/// Mean sentences of a summary over the corpus, in tenths: enough to tell a fight, few enough to read.
-pub const SUMMARY_LENGTH: (u64, u64) = (40, 120);
 
 /// The company a floor's lord is measured against, told the truth about him, clears him
 /// in this share of fights, permille: a real chance, and nothing like a sure thing.
@@ -116,4 +114,4 @@ pub const BOSS_SHORT_HANDED: i64 = 50;
 pub const TAIL_BROKEN: u64 = 250;
 
 // Shared narration bounds belong with the narration they constrain.
-pub use a2_battle_text::bounds::{PARTY_SUMMARY_SENTENCES, CALLBACK_SHARE, SUMMARY_COVERAGE, BEAT_KINDS, REPEATED_SHARE};
+pub use a2_battle_text::bounds::{CALLBACK_SHARE, BEAT_KINDS, REPEATED_SHARE};

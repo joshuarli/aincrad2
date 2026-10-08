@@ -1,6 +1,6 @@
 //! A kept fight as a sheet: how everyone came out of it, who went in and as what, then
 //! the fight as the narrator tells it from the record resolved again.
-use a2_analysis::fights;
+use a2_analysis::{fights,history};
 use a2_analysis::told::Rule;
 use a2_battle::{AbilityId,ActorId,Degree,Event,EventKind,GaugeId,LifeState,Log,Outcome,PartId,SideId,SpeciesId,StatusId,WoundId};
 use a2_battle_text::{DeferredLinks,Links,Mention};
@@ -12,7 +12,6 @@ use super::{escape,kind,proper_name};
 mod summary;
 mod roster;
 mod told;
-mod tempo;
 
 struct Section {
     title:&'static str,
@@ -21,8 +20,7 @@ struct Section {
 
 const SECTIONS:&[Section]=&[
     Section {title:"Summary",render:|ctx,fight,outcome,_,_|ctx.fight_summary(fight,outcome)},
-    Section {title:"Morale",render:|ctx,fight,outcome,_,title|ctx.fight_tempo(fight,outcome,title)},
-    Section {title:"Fighters",render:|ctx,fight,outcome,_,title|ctx.fight_roster(fight,outcome,title)},
+    Section {title:"Fighters",render:|ctx,fight,outcome,_,_|ctx.fight_roster(fight,outcome)},
     Section {title:"The fight",render:|ctx,fight,outcome,deferred,title|ctx.fight_told(fight,outcome,deferred,title)},
 ];
 
@@ -179,6 +177,18 @@ impl DeferredLinks for FightLinks<'_,'_> {
 }
 
 impl<'a> Ctx<'a> {
+    /// The party against what it fought, by name: a bout between two people is the two of them.
+    fn fight_title(&self,fight:&FightRecord)->String {
+        let names:Vec<String>=fight.players.iter().map(|player|history::player_name(&self.saved.world,&self.saved.content,*player).to_owned()).collect();
+        if fight.boss.is_none()&&fight.count==0 {return names.join(" vs ");}
+        let party=match names.as_slice() {
+            [] => String::new(),
+            [one] => one.clone(),
+            [first,second] => format!("{first} and {second}"),
+            [first,second,rest @ ..] => format!("{first}, {second} and {} more",rest.len()),
+        };
+        format!("{party} vs {}",self.fight_enemy(fight))
+    }
     fn fight_enemy(&self,fight:&FightRecord)->String {
         match fight.boss {
             Some(boss)=>proper_name(&self.saved.content.bosses[boss.index()].name),
@@ -209,7 +219,7 @@ impl<'a> Ctx<'a> {
         let outcome=fights::replay(pack,fight);
         let body=SECTIONS.iter().map(|section|(section.render)(self,fight,&outcome,deferred,section.title)).collect();
         let tip=format!("{} · {}",proper_name(&saved.content.locations[fight.location.index()].name),fighters(fight.players.len()));
-        Entry {kind:"battle",eyebrow:format!("{} · day {}",label(self,fight),fight.time.day()),title:self.fight_enemy(fight),tip,body,
+        Entry {kind:"battle",eyebrow:format!("{} · day {}",label(self,fight),fight.time.day()),title:self.fight_title(fight),tip,body,
             attrs:format!("{}{}",self.data("size","wide"),self.data("result",result_name(fight.result).1))}
     }
 }

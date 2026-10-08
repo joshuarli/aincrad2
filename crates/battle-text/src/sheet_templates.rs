@@ -13,8 +13,8 @@ macro_rules! templates {($($name:literal),* $(,)?)=>{[$((concat!("battle/",$name
 /// Canonical sources a page registers alongside its other templates.
 pub const BUILT_IN_TEMPLATES: &[(&str, &str)] = &templates![
     "sheet.html", "deferred.html", "damage.html", "healing.html", "calc.html",
-    "chips.html", "step.html", "between.html", "ledger.html", "stress.html",
-    "opening.html", "orders.html", "tide.html",
+    "chips.html", "step.html", "between.html",
+    "orders.html",
 ];
 
 pub(crate) fn html(markup: impl Into<String>) -> Value { Value::from_safe_string(markup.into()) }
@@ -28,7 +28,7 @@ impl Templates for BuiltIn {
     }
 }
 
-pub(crate) fn built_in() -> &'static dyn Templates {
+pub fn built_in() -> &'static dyn Templates {
     static SET: OnceLock<BuiltIn> = OnceLock::new();
     SET.get_or_init(|| {
         let mut environment = Environment::new();

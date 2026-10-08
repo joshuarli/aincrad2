@@ -1,3 +1,0 @@
-<figure class="tide-course"><figcaption>Run of play <span>above the line: the first side ahead</span></figcaption><svg viewBox="0 0 360 94" role="img" aria-label="The tide of the fight, with turns marked"><path class="tide-zero" d="M20 42H340"/><path class="tide-line" d="M20 42{% for point in points %} H{{ point.x }} V{{ point.y }}{% endfor %}"/>
-{% for point in points %}{% if point.turn %}<circle class="tide-turn" cx="{{ point.x }}" cy="{{ point.y }}" r="3" data-tick="{{ point.tick }}"><title>Moment {{ point.tick }}: {{ point.from }} → {{ point.to }}</title></circle>{% endif %}{% endfor %}
-<text class="chart-label" x="20" y="90">Moment 0</text><text class="chart-label" x="340" y="90" text-anchor="end">Moment {{ until }}</text></svg></figure>

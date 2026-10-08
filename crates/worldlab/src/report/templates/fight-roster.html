@@ -1,19 +1,44 @@
 {% from "ui.html" import facts, hp_bar %}
-{# The people who entered a kept fight: each opens to how they were set to fight and what they carried in. #}
-<h3>{{ title }}</h3>
-<ul class="roster">
-    {% for fighter in fighters %}
-        <li>
-            <details class="fighter">
-                <summary>
-                    <span class="who">{{ fighter.name }}</span>
-                    {{ hp_bar(fighter.entered, fighter.entered, "Strength on entering") }}
-                    <span class="hpn">{{ strength }}: {{ fighter.health }}</span>
-                    {# A status someone enters in is there because of a condition they carried to the fight. #}
-                    {% if fighter.carried %}<span class="meta carried">{{ fighter.carried|join(" · ") }}</span>{% endif %}
-                </summary>
-                {{ facts(fighter.facts, "compact") }}
-            </details>
-        </li>
+{#
+  The fighters of a kept fight, a column a side: how each went in and came out, what each
+  did, what was done to each, and the preparation each brought.
+#}
+<div class="roster-sides">
+    {% for side in sides %}
+        <section class="roster-side">
+            <ul class="roster">
+                {% for fighter in side.fighters %}
+                    <li class="fighter" data-actor="{{ fighter.actor }}" data-outcome="{{ fighter.state }}">
+                        <div class="fighter-head">
+                            <span class="who">{{ fighter.name }}</span>
+                            <span class="state" data-state="{{ fighter.state }}">{{ fighter.state_name }}</span>
+                            {% if fighter.last_blow %}<span class="tag">{{ words.last_blow }}</span>{% endif %}
+                            {% if fighter.arrived is not none %}<span class="meta">arrived at tick {{ fighter.arrived }}</span>{% endif %}
+                            {# A status someone enters in is there because of a condition they carried to the fight. #}
+                            {% if fighter.carried %}<span class="meta carried">{{ fighter.carried|join(" · ") }}</span>{% endif %}
+                        </div>
+                        <div class="fighter-vitality">
+                            {{ hp_bar(fighter.before, fighter.after, fighter.end ~ " of " ~ fighter.max ~ " vitality left") }}
+                            {% if fighter.nerve %}<div class="nerve-hp">{{ hp_bar(fighter.nerve.before, fighter.nerve.after, fighter.nerve.said) }}</div>{% endif %}
+                        </div>
+                        <dl class="fighter-tally">
+                            <div><dt>{{ words.dealt }}</dt><dd><span class="damage-value" data-damage="{{ fighter.dealt }}" data-emphasis="{{ fighter.dealt_emphasis }}">{{ fighter.dealt }}</span></dd></div>
+                            <div><dt>{{ words.taken }}</dt><dd><span class="damage-value" data-damage="{{ fighter.taken }}" data-emphasis="{{ fighter.taken_emphasis }}">{{ fighter.taken }}</span></dd></div>
+                            <div><dt>Healed</dt><dd><span class="healing-value" data-healing="{{ fighter.healed }}" data-emphasis="{{ fighter.healed_emphasis }}">+{{ fighter.healed }}</span></dd></div>
+                            <div><dt>{{ words.kills }}</dt><dd>{{ fighter.kills }}</dd></div>
+                        </dl>
+                        {% if fighter.earned %}<div class="fighter-earned" data-xp="{{ fighter.earned.xp }}" data-col="{{ fighter.earned.col }}"><span class="earned-figures"><span class="xp-gain">{{ fighter.earned.xp }} XP</span><span class="col-gain">+{{ fighter.earned.col }} col</span></span>{% if fighter.earned.loot %}<span class="loot-box">{% for line in fighter.earned.loot %}<span class="loot-obtained">{{ line }}</span>{% endfor %}</span>{% endif %}</div>{% endif %}
+                        {% if fighter.used or fighter.wounds or fighter.statuses %}
+                            <dl class="fighter-doings">
+                                {% if fighter.used %}<div><dt>{{ words.struck }}</dt><dd>{% for line in fighter.used %}{% if not loop.first %}<br>{% endif %}{{ line }}{% endfor %}</dd></div>{% endif %}
+                                {% if fighter.wounds %}<div><dt>{{ words.wounds }}</dt><dd>{% for line in fighter.wounds %}{% if not loop.first %}<br>{% endif %}{{ line }}{% endfor %}</dd></div>{% endif %}
+                                {% if fighter.statuses %}<div><dt>{{ words.statuses }}</dt><dd>{% for line in fighter.statuses %}{% if not loop.first %}<br>{% endif %}{{ line }}{% endfor %}</dd></div>{% endif %}
+                            </dl>
+                        {% endif %}
+                        {{ facts(fighter.facts, "compact") }}
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
     {% endfor %}
-</ul>
+</div>

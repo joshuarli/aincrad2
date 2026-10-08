@@ -493,14 +493,6 @@ document.addEventListener('click', event => {
         if (openModal(keyOf(mention), mention)) event.preventDefault();
         return;
     }
-    // A fight sheet shows one telling at a time.
-    const tier = event.target.closest('[data-battle-sheet] [data-tier]');
-    if (tier) {
-        const sheet = tier.closest('[data-battle-sheet]');
-        for (const other of sheet.querySelectorAll('[data-tier]')) other.setAttribute('aria-selected', String(other === tier));
-        for (const panel of sheet.querySelectorAll('[data-tier-panel]')) panel.hidden = panel.dataset.tierPanel !== tier.dataset.tier;
-        return;
-    }
     // The close button, or a click on the dimmed surround outside the dialog.
     if (event.target.closest('.modal-close') || event.target.classList.contains('modal-layer')) closeTop();
 });

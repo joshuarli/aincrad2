@@ -134,14 +134,14 @@ fn article(noun: &str) -> &'static str {
 }
 
 /// How the kept fights of a run are remembered in the telling: how many there are, and
-/// in how many the summary recalls something known from before the fight.
+/// in how many the telling recalls something known from before the fight.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub struct Recollection {
     pub kept: u32,
     pub citing: u32,
 }
 
-/// Tells every kept fight in summary and counts the ones that cite the past. A citation
+/// Tells every kept fight in full and counts the ones that cite the past. A citation
 /// the dossier does not bear out is an error in the narrator, and is returned as one.
 pub fn recollection(world: &World, content: &Content, text: &a2_battle_text::NarrationPack) -> Result<Recollection, String> {
     use a2_battle_text::{Reading, Source, Tier, Viewpoint, narrate};
@@ -152,9 +152,9 @@ pub fn recollection(world: &World, content: &Content, text: &a2_battle_text::Nar
         let outcome = fight.resolve(pack, Recorder::Log);
         let dossier = dossiers.dossier(fight);
         let reading = Reading::new(Source { pack, text, setup: &fight.setup, dossier: &dossier, log: &outcome.log, trace: None });
-        let summary = narrate(&reading, Tier::Summary, Viewpoint::Omniscient);
+        let full = narrate(&reading, Tier::Full, Viewpoint::Omniscient);
         let mut cited = false;
-        for sentence in &summary.sentences {
+        for sentence in &full.sentences {
             let Some(citation) = sentence.cites else { continue; };
             if !dossier.bears_out(&fight.setup, citation) { return Err(format!("fight {}: `{}` cites {citation:?}, which the dossier does not hold", fight.id.0, sentence.text)); }
             cited = true;

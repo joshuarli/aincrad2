@@ -28,14 +28,14 @@ pub struct Coverage {
     pub occurred: Vec<u64>,
     /// Those among them in the evidence of a full-tier sentence.
     pub narrated: Vec<u64>,
-    /// How often each teller's sentences (full or summary tier) accounted for an event of each kind.
+    /// How often each teller's sentences (in the full or headline tier) accounted for an event of each kind.
     pub tellers: HashMap<(usize, Teller), u64>,
     /// Times each variant of each phrase was said, in any tier.
     pub selected: Vec<Vec<u64>>,
     /// Beats each storylet recognized, and how many of them became a sentence in the full tier.
     pub fired: Vec<u64>,
     pub told: Vec<u64>,
-    /// Sentences per phrase key in the full and summary tiers.
+    /// Sentences per phrase key in the full tier.
     keys: Vec<u64>,
 }
 
@@ -48,8 +48,8 @@ impl Coverage {
         }
     }
 
-    /// Adds one read fight and its narrations at the three tiers.
-    pub fn add(&mut self, reading: &Reading<'_>, full: &Narration, summary: &Narration, headline: &Narration) {
+    /// Adds one read fight and its narrations at each tier.
+    pub fn add(&mut self, reading: &Reading<'_>, full: &Narration, headline: &Narration) {
         let source: Source<'_> = reading.source;
         self.fights += 1;
         for event in &source.log.events {
@@ -58,7 +58,7 @@ impl Coverage {
         }
         for beat in &reading.beats { if let Some(storylet) = beat.storylet { self.fired[usize::from(storylet)] += 1; } }
         for sentence in &full.sentences { if let Some(storylet) = sentence.storylet { self.told[usize::from(storylet)] += 1; } }
-        for narration in [full, summary, headline] {
+        for narration in [full, headline] {
             for sentence in &narration.sentences {
                 self.selected[sentence.phrase as usize][usize::from(sentence.variant)] += 1;
                 if narration.tier == Tier::Headline { continue; }
@@ -72,10 +72,10 @@ impl Coverage {
     /// Kinds that occurred in the corpus and were never in a full-tier sentence's evidence.
     pub fn silent(&self) -> Vec<usize> { (0..EVENT_KINDS).filter(|&kind| self.occurred[kind] > 0 && self.narrated[kind] == 0).collect() }
 
-    /// Sentences with this phrase key in the full and summary tiers.
+    /// Sentences with this phrase key in the full tier.
     pub fn key_count(&self, key: KeyId) -> u64 { self.keys[usize::from(key.0)] }
 
-    /// Phrase keys used by at least one full or summary sentence.
+    /// Phrase keys used by at least one full-tier sentence.
     pub fn distinct_keys(&self) -> usize { self.keys.iter().filter(|count| **count > 0).count() }
 }
 
@@ -89,7 +89,7 @@ pub fn run(lab: &Lab, scenario: &Scenario, seeds: (u64, u64)) -> Coverage {
         let dossier = lab.dossier(&instance);
         let reading = Reading::new(Source { pack: &lab.pack, text: &lab.text, setup: &instance.setup, dossier: &dossier, log: &outcome.log, trace: None });
         let tell = |tier: Tier| narrate(&reading, tier, Viewpoint::Omniscient);
-        coverage.add(&reading, &tell(Tier::Full), &tell(Tier::Summary), &tell(Tier::Headline));
+        coverage.add(&reading, &tell(Tier::Full), &tell(Tier::Headline));
     }
     coverage
 }

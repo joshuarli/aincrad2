@@ -36,6 +36,8 @@ pub(super) enum Term {
     /// Something carried into a fight to be used up.
     Consumable(ItemRef),
     Doctrine(DoctrineId),
+    /// How a side came to a fight at its opening: the first blow it could strike, and what it noticed.
+    Approach(a2_battle::tempo::Approach),
     Body(BodyPlanId),
     Skill(SkillId),
     /// A kind of fact a player can hold a belief about.
@@ -70,15 +72,15 @@ pub(super) enum Word {
     Level,Xp,Rank,Col,Health,Attack,Defense,SkillSlot,Proficiency,Belief,
     Durability,Upgrade,Vendor,Drops,SafeHaven,DangerousGround,LevelBand,Phase,AdvisedPower,
     LastBlow,DamageDealt,DamageTaken,Outcome,Kills,Side,
-    Draughts,DrinkBelow,LeaveBelow,OldWounds,Commission,FloorBoss,Party,
+    Draughts,OldWounds,Commission,FloorBoss,Party,
     Temperament,Gift,Flaw,Fear,Aptitude,Knack,Appetite,Keeping,Lifestyle,Innate,
     Dressing,Infection,BleedingOut,PaidCare,Foraging,Karma,
 }
 impl Word {
-    pub(super) const ALL:[Word;48]=[Word::Level,Word::Xp,Word::Rank,Word::Col,Word::Health,Word::Attack,Word::Defense,Word::SkillSlot,Word::Proficiency,Word::Belief,
+    pub(super) const ALL:[Word;46]=[Word::Level,Word::Xp,Word::Rank,Word::Col,Word::Health,Word::Attack,Word::Defense,Word::SkillSlot,Word::Proficiency,Word::Belief,
         Word::Durability,Word::Upgrade,Word::Vendor,Word::Drops,Word::SafeHaven,Word::DangerousGround,Word::LevelBand,Word::Phase,Word::AdvisedPower,
         Word::LastBlow,Word::DamageDealt,Word::DamageTaken,Word::Outcome,Word::Kills,Word::Side,
-        Word::Draughts,Word::DrinkBelow,Word::LeaveBelow,Word::OldWounds,Word::Commission,Word::FloorBoss,Word::Party,
+        Word::Draughts,Word::OldWounds,Word::Commission,Word::FloorBoss,Word::Party,
         Word::Temperament,Word::Gift,Word::Flaw,Word::Fear,Word::Aptitude,Word::Knack,Word::Appetite,Word::Keeping,Word::Lifestyle,Word::Innate,
         Word::Dressing,Word::Infection,Word::BleedingOut,Word::PaidCare,Word::Foraging,Word::Karma];
     /// The word for a family of trait: what is true of every trait of the family is said there, once.
@@ -133,7 +135,7 @@ impl Term {
                 Rule::Prosthetic(id)=>format!("made-{}",id.0),Rule::Fact(id)=>format!("lore-{}",id.0),Rule::Equipment(id)=>format!("arm-{}",id.0),
                 Rule::Species(id)=>format!("kind-{}",id.0),Rule::Concept(concept)=>format!("rule-{}",spaced(concept).replace(' ',"-")),
             },
-            Term::Consumable(id)=>format!("draught-{}",id.0),Term::Doctrine(id)=>format!("doctrine-{}",id.0),Term::Body(id)=>format!("body-{}",id.0),
+            Term::Consumable(id)=>format!("draught-{}",id.0),Term::Doctrine(id)=>format!("doctrine-{}",id.0),Term::Approach(approach)=>format!("approach-{}",approach as u8),Term::Body(id)=>format!("body-{}",id.0),
             Term::Skill(id)=>format!("skill-{}",id.0),Term::Fact(id)=>format!("fact-{}",id.0),Term::Career(id)=>format!("career-{}",id.0),Term::Trait(id)=>format!("trait-{}",id.0),Term::Pattern(id)=>format!("pattern-{}",id.0),
             Term::Background(id)=>format!("background-{}",id.0),Term::WeaponType(id)=>format!("weapon-{}",id.0),
             Term::Condition(id)=>format!("condition-{}",id.0),Term::Habit(id)=>format!("habit-{}",id.0),Term::Scale(id)=>format!("scale-{}",id.0),
@@ -150,7 +152,7 @@ impl Term {
                 Rule::Stat(_)|Rule::Attribute(_)|Rule::Capacity(_)|Rule::Stance(_)=>"stat",Rule::Channel(_)=>"channel",Rule::Ability(_)|Rule::Cue(_)=>"technique",
                 Rule::Family(_)|Rule::Equipment(_)=>"gear",Rule::Species(_)=>"creature",Rule::Fact(_)=>"lore",Rule::Concept(_)=>"rule",
             },
-            Term::Consumable(_)|Term::WeaponType(_)=>"gear",Term::Doctrine(_)=>"creature",Term::Body(_)=>"part",
+            Term::Consumable(_)|Term::WeaponType(_)=>"gear",Term::Doctrine(_)=>"creature",Term::Approach(_)=>"rule",Term::Body(_)=>"part",
             Term::Skill(_)|Term::Fact(_)|Term::Career(_)|Term::Trait(_)|Term::Background(_)|Term::Pattern(_)|Term::Habit(_)|Term::Scale(_)|Term::Trap(_)=>"lore",
             Term::Condition(_)=>"status",Term::PersonStat(_)=>"stat",
             Term::Word(_)=>"word",
@@ -235,7 +237,7 @@ impl<'a> Ctx<'a> {
                 Rule::Equipment(id)=>readable(&pack.equipment[id.index()].name),Rule::Species(id)=>readable(&pack.species[id.index()].name),
                 Rule::Concept(concept)=>concept_name(concept).to_owned(),
             },
-            Term::Consumable(id)=>readable(&pack.items[id.index()].name),Term::Doctrine(id)=>readable(&pack.doctrines[id.index()].name),Term::Body(id)=>readable(&pack.bodies[id.index()].name),
+            Term::Consumable(id)=>readable(&pack.items[id.index()].name),Term::Doctrine(id)=>readable(&pack.doctrines[id.index()].name),Term::Approach(approach)=>approach.words().to_owned(),Term::Body(id)=>readable(&pack.bodies[id.index()].name),
             Term::Skill(id)=>readable(&content.skills[id.index()].name),Term::Fact(id)=>readable(&content.facts[id.index()].name),Term::Career(id)=>readable(&content.careers[id.index()].name),
             Term::Pattern(id)=>readable(&content.patterns[id.index()].name),
             // What an author gave a title goes by it, and a scale by the quantity it reads.
@@ -798,6 +800,7 @@ impl<'a> Ctx<'a> {
                 Explained::new("Carried into a fight",title,summary).fact("Used by",self.rule(Rule::Ability(def.ability))).fact("Timing",Prose::new(self.ability_timing(used)))
                     .fact("Told as",self.told_as(TermKind::Item,id.0,&def.name)).fact("In the world",world)
             },
+            Term::Approach(approach)=>Explained::new("Approach",title,Prose::new(approach_explanation(approach))),
             Term::Doctrine(id)=>{
                 let def=&pack.doctrines[id.index()];
                 let weights=def.utility.iter().map(|(intent,weight)|format!("{} {}",spaced(intent),percent(i64::from(*weight)))).collect::<Vec<_>>().join(" · ");
@@ -1130,8 +1133,6 @@ impl<'a> Ctx<'a> {
             Word::Kills=>Prose::new("Enemies felled by this combatant's blow."),
             Word::Side=>Prose::new("Who fought together: the party, or everything it met."),
             Word::Draughts=>Prose::new("Healing draughts carried into the fight."),
-            Word::DrinkBelow=>Prose::new("The share of health below which this fighter drinks a draught."),
-            Word::LeaveBelow=>Prose::new(format!("The share of health below which this fighter breaks off: {} of their retreat policy, and sooner when shaken by stress.",percent(i64::from(bridge.map_or(1000,|bridge|bridge.flee_share))))),
             Word::OldWounds=>Prose::new(format!("Injuries from earlier fights. At most {} are kept.",bridge.map_or(0,|bridge|bridge.injury_limit))),
             Word::Commission=>Prose::new("A deal for an upgrade: the customer hands over the piece and materials, the smith tries the upgrade, returns it and is paid."),
             Word::FloorBoss=>{
@@ -1614,7 +1615,7 @@ fn word_name(word:Word)->&'static str {
         Word::Vendor=>"vendor",Word::Drops=>"drops",Word::SafeHaven=>"safe haven",Word::DangerousGround=>"dangerous ground",Word::LevelBand=>"level band",Word::Phase=>"phase",
         Word::AdvisedPower=>"advised power",Word::LastBlow=>"last blow",
         Word::DamageDealt=>"damage dealt",Word::DamageTaken=>"damage taken",Word::Outcome=>"outcome",Word::Kills=>"kills",Word::Side=>"side",Word::Draughts=>"draughts",
-        Word::DrinkBelow=>"drinking threshold",Word::LeaveBelow=>"retreat threshold",Word::OldWounds=>"old wounds",Word::Commission=>"commission",Word::FloorBoss=>"floor boss",Word::Party=>"party",Word::Temperament=>"temperament",
+        Word::OldWounds=>"old wounds",Word::Commission=>"commission",Word::FloorBoss=>"floor boss",Word::Party=>"party",Word::Temperament=>"temperament",
         Word::Gift=>"gift",Word::Flaw=>"flaw",Word::Fear=>"fear",Word::Aptitude=>"aptitude",Word::Knack=>"knack",Word::Appetite=>"appetite",Word::Keeping=>"keeping",Word::Lifestyle=>"lifestyle",Word::Innate=>"innate",
         Word::Dressing=>"dressing",Word::Infection=>"infection",Word::BleedingOut=>"bleeding out",Word::PaidCare=>"care for pay",Word::Foraging=>"foraging",
         Word::Karma=>"karma",
@@ -1666,3 +1667,17 @@ fn status_role(pack:&BattlePack,status:StatusId)->Option<&'static str> {
 pub(super) fn place_name(kind:LocationKind)->String {match kind {LocationKind::Boss=>"boss arena".into(),other=>spaced(other)}}
 /// What class of item a kind of item is, as the kind line of its sheet says it.
 pub(super) fn class_name(kind:ItemKind)->String {match kind {ItemKind::Page=>"blank page".into(),ItemKind::Prosthetic=>"made part".into(),other=>spaced(other)}}
+
+/// What an approach does at the opening of a fight, in the codex's words: whether its first blow
+/// waits, whether it watches for the other side, and whether it keeps the other side from noticing.
+fn approach_explanation(approach:a2_battle::tempo::Approach)->&'static str {
+    use a2_battle::tempo::Approach;
+    match approach {
+        Approach::Hunting=>"Searching the ground for their quarry: watchful, and neither ready nor caught out.",
+        Approach::Travelling=>"Passing through with nothing set: no watch kept and no readiness, so the first blow comes at the usual time.",
+        Approach::Occupied=>"Hands full of something else: watchful, but the first blow waits while the weapon is brought up.",
+        Approach::LyingInWait=>"Hidden and ready: the first blow comes without delay, and the other side notices them less.",
+        Approach::Arrayed=>"Formed up and ready: watchful, and the first blow comes without delay.",
+        Approach::Roused=>"Startled out of rest: watchful, but caught unready, so the first blow waits.",
+    }
+}

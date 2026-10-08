@@ -1,4 +1,0 @@
-{# How a fight turned, and what its fighters did for one another's heart. #}
-<h3>{{ title }}</h3>
-{% if turns %}<p class="note">The fight crossed from behind to ahead {{ "once" if turns == 1 else turns ~ " times" }}.</p>{% endif %}
-{% if deeds %}<ul class="believed">{% for deed in deeds %}<li>{{ deed }}</li>{% endfor %}</ul>{% endif %}

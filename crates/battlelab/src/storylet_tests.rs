@@ -113,7 +113,7 @@ fn recognized(lab: &Lab, setup: &Setup, log: &Log) -> Vec<(String, Vec<u16>)> {
         found.push((storylet.name.clone(), cast.iter().map(|actor| actor.0).collect()));
     }
     // Whatever was recognized can be said, at every tier, with no hole left open.
-    for tier in [Tier::Full, Tier::Summary, Tier::Headline] {
+    for tier in [Tier::Full, Tier::Headline] {
         for sentence in narrate(&reading, tier, Viewpoint::Omniscient).sentences { assert!(!sentence.text.contains('{') && !sentence.text.contains('}'), "{}", sentence.text); }
     }
     let full = narrate(&reading, Tier::Full, Viewpoint::Omniscient);
@@ -559,7 +559,7 @@ fn recognizing_stories_in_a_finished_fight_leaves_the_fight_exactly_as_it_was() 
         let dossier = lab.dossier(&instance);
         let reading = Reading::new(Source { pack: &lab.pack, text: &lab.text, setup: &instance.setup, dossier: &dossier, log: &outcome.log, trace: None });
         assert!(reading.beats.iter().any(|beat| beat.storylet.is_some()), "seed {seed}: storylets ran over this log");
-        let told: Vec<String> = [Tier::Full, Tier::Summary, Tier::Headline].into_iter().map(|tier| narrate(&reading, tier, Viewpoint::Omniscient).text()).collect();
+        let told: Vec<String> = [Tier::Full, Tier::Headline].into_iter().map(|tier| narrate(&reading, tier, Viewpoint::Omniscient).text()).collect();
         // Nothing the storylets were given changed under them.
         assert_eq!((&instance.setup, &outcome.log), (&before.0, &before.1));
         // The same battle run again is the same battle, and reads the same.
@@ -567,15 +567,15 @@ fn recognizing_stories_in_a_finished_fight_leaves_the_fight_exactly_as_it_was() 
         assert_eq!(outcome.state_digest, again.state_digest, "seed {seed}");
         assert_eq!(outcome.log_digest, again.log_digest, "seed {seed}");
         let reread = Reading::new(Source { pack: &lab.pack, text: &lab.text, setup: &again_instance.setup, dossier: &dossier, log: &again.log, trace: None });
-        let retold: Vec<String> = [Tier::Full, Tier::Summary, Tier::Headline].into_iter().map(|tier| narrate(&reread, tier, Viewpoint::Omniscient).text()).collect();
+        let retold: Vec<String> = [Tier::Full, Tier::Headline].into_iter().map(|tier| narrate(&reread, tier, Viewpoint::Omniscient).text()).collect();
         assert_eq!(told, retold, "seed {seed}");
     }
 }
 
 #[test]
-fn storylet_beats_are_told_after_their_moment_in_both_tiers_and_explained_by_name() {
+fn storylet_beats_are_told_after_their_moment_and_explained_by_name() {
     let lab = lab();
-    let (mut in_summary, mut in_full) = (0, 0);
+    let mut in_full = 0;
     for name in ["party-3v3-wolves", "party-vs-kobolds"] {
         let scenario = lab.scenario(name).unwrap();
         for seed in 1..=25 {
@@ -588,16 +588,11 @@ fn storylet_beats_are_told_after_their_moment_in_both_tiers_and_explained_by_nam
                 let between = &reading.order[place(home) + 1..place(beat.id)];
                 assert!(between.iter().all(|id| reading.beats[*id as usize].storylet.is_some() && reading.owner[reading.beats[*id as usize].root] == Some(home)), "{name} seed {seed}");
             }
-            for tier in [Tier::Summary, Tier::Full] {
+            for tier in [Tier::Full] {
                 let narration = narrate(&reading, tier, Viewpoint::Omniscient);
                 let places: Vec<usize> = narration.sentences.iter().map(|sentence| place(sentence.beat)).collect();
                 assert!(places.windows(2).all(|pair| pair[0] <= pair[1]), "{name} seed {seed}: the {tier:?} tier tells beats in order: {places:?}; {:?}", narration.sentences.iter().map(|sentence| (sentence.beat, sentence.storylet)).collect::<Vec<_>>());
-                let stories = narration.sentences.iter().filter(|sentence| sentence.storylet.is_some()).count();
-                if tier == Tier::Summary {
-                    in_summary += stories;
-                    assert!(narration.sentences.len() <= usize::from(lab.text.summary_limit), "{name} seed {seed}: a storylet beat counts toward the limit");
-                    for sentence in narration.sentences.iter().filter(|sentence| sentence.storylet.is_some()) { assert!(reading.beats[sentence.beat as usize].significance >= lab.text.beat_threshold); }
-                } else { in_full += stories; }
+                in_full += narration.sentences.iter().filter(|sentence| sentence.storylet.is_some()).count();
                 // Every sentence is explained: a storylet by name with its cast and evidence by kind, anything else by its phrase.
                 let explained = crate::tell::explained(&lab, &reading, &narration);
                 let lines: Vec<&str> = explained.lines().collect();
@@ -617,7 +612,7 @@ fn storylet_beats_are_told_after_their_moment_in_both_tiers_and_explained_by_nam
             }
         }
     }
-    assert!(in_full > 50 && in_summary > 5, "storylets reached both tiers: {in_full} full, {in_summary} summary");
+    assert!(in_full > 50, "storylets reached the full tier {in_full} times");
 }
 
 #[test]
@@ -658,9 +653,9 @@ fn a_telling_recalls_only_what_the_dossier_holds_and_says_whose_work_a_mended_bl
     let log = script.end(30, &[0, 1]);
     let told = |dossier: &Dossier| {
         let reading = Reading::new(Source { pack: &lab.pack, text: &lab.text, setup: &fight, dossier, log: &log, trace: None });
-        let summary = narrate(&reading, Tier::Summary, Viewpoint::Omniscient);
-        for sentence in &summary.sentences { if let Some(citation) = sentence.cites { assert!(dossier.bears_out(&fight, citation), "`{}` cites {citation:?}, which is not in the dossier", sentence.text); } }
-        summary.sentences.into_iter().filter(|sentence| sentence.cites.is_some()).map(|sentence| (sentence.cites.unwrap(), sentence.text)).collect::<Vec<_>>()
+        let full = narrate(&reading, Tier::Full, Viewpoint::Omniscient);
+        for sentence in &full.sentences { if let Some(citation) = sentence.cites { assert!(dossier.bears_out(&fight, citation), "`{}` cites {citation:?}, which is not in the dossier", sentence.text); } }
+        full.sentences.into_iter().filter(|sentence| sentence.cites.is_some()).map(|sentence| (sentence.cites.unwrap(), sentence.text)).collect::<Vec<_>>()
     };
     // Nothing known of anyone: nothing is recalled.
     let bare = dossier(&fight);
@@ -719,7 +714,7 @@ fn the_lords_turns_are_told_when_they_happen() {
         opened += usize::from(told(exposed));
         raged += usize::from(wild);
         // Whatever is said of him is said by name.
-        for sentence in narrate(&reading, Tier::Summary, Viewpoint::Omniscient).sentences { assert!(!sentence.text.contains("illfang") && !sentence.text.contains("omeone"), "seed {seed}: {}", sentence.text); }
+        for sentence in narrate(&reading, Tier::Full, Viewpoint::Omniscient).sentences { assert!(!sentence.text.contains("illfang") && !sentence.text.contains("omeone"), "seed {seed}: {}", sentence.text); }
     }
     assert!(broke >= 8 && opened >= 3 && raged >= 20, "across 40 fights the tail broke in {broke}, he was caught open in {opened} and reached his last quarter in {raged}");
 }

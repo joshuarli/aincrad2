@@ -1,9 +1,9 @@
 pack "text"
 
-// How much each kind of event matters (0..=1000), and where the tiers cut.
+// How much each kind of event matters (0..=1000), and where a moment gets its own line.
 // A beat weighs as its heaviest event plus an eighth of the rest.
 
-settings beat-threshold=400 line-threshold=100 summary-limit=12 promote-threshold=600
+settings line-threshold=100 promote-threshold=600
 
 weight "battle-started" 150
 weight "action-intent-observed" 10

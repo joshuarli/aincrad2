@@ -6,7 +6,7 @@ use crate::lab::{Lab, Sources, root};
 use crate::{check, diff};
 
 #[test]
-fn coverage_counts_each_key_in_full_and_summary_tiers() {
+fn coverage_counts_each_key_in_the_full_tier() {
     use a2_battle_text::narrate::{Tier,narrate};
     use a2_battle_text::pack::KeyId;
     use a2_battle_text::reading::{Reading,Viewpoint};
@@ -14,15 +14,14 @@ fn coverage_counts_each_key_in_full_and_summary_tiers() {
     let told=crate::tell::Told::new(&lab,lab.scenario("duel-mirror").unwrap(),1,0).unwrap();
     let reading=Reading::new(told.source(&lab));
     let full=narrate(&reading,Tier::Full,Viewpoint::Omniscient);
-    let summary=narrate(&reading,Tier::Summary,Viewpoint::Omniscient);
     let headline=narrate(&reading,Tier::Headline,Viewpoint::Omniscient);
     let mut coverage=crate::coverage::Coverage::new(&lab);
     assert_eq!(coverage.distinct_keys(),0);
-    coverage.add(&reading,&full,&summary,&headline);
+    coverage.add(&reading,&full,&headline);
     let mut distinct=0;
     for index in 0..lab.text.keys.len() {
         let key=KeyId(u16::try_from(index).unwrap());
-        let count=full.sentences.iter().chain(&summary.sentences).filter(|sentence|sentence.key==key).count() as u64;
+        let count=full.sentences.iter().filter(|sentence|sentence.key==key).count() as u64;
         assert_eq!(coverage.key_count(key),count);
         distinct+=usize::from(count>0);
     }
@@ -198,12 +197,11 @@ fn the_battle_sheet_has_one_article_tier_switches_and_strikes_that_expand_in_pla
     let sheet = a2_battle_text::sheet::sheet(&reading, Viewpoint::Omniscient, &a2_battle_text::Plain);
     assert_eq!(sheet.matches("<article class=\"battle-sheet\"").count(), 1);
     assert_eq!(sheet.matches("</article>").count(), 1);
-    for hook in ["data-battle-sheet", "data-tier=\"summary\"", "data-tier=\"full\"", "data-tier-panel=\"summary\"", "data-tier-panel=\"full\""] { assert!(sheet.contains(hook), "missing {hook}"); }
-    // The headline stands over the sheet unless the telling below already says the same sentence.
-    let narrated = |tier| a2_battle_text::narrate::narrate(&reading, tier, Viewpoint::Omniscient);
-    let headline = narrated(a2_battle_text::narrate::Tier::Headline);
-    let repeats = headline.sentences.iter().any(|said| narrated(a2_battle_text::narrate::Tier::Summary).sentences.iter().chain(narrated(a2_battle_text::narrate::Tier::Full).sentences.iter()).any(|sentence| sentence.text == said.text));
-    assert_eq!(sheet.contains("data-tier-text=\"headline\""), !repeats);
+    assert!(sheet.contains("data-battle-sheet"), "missing data-battle-sheet");
+    assert!(!sheet.contains("data-tier"), "the sheet has no tiers to switch between");
+    // The headline is the fight's, placed above its sheet by the report, so the sheet itself tells none.
+    assert!(!sheet.contains("data-tier-text=\"headline\""), "the sheet leaves the headline to the fight");
+    assert!(!a2_battle_text::sheet::headline_with_templates(&reading, Viewpoint::Omniscient, &a2_battle_text::Plain, a2_battle_text::sheet::built_in()).is_empty(), "the fight has a headline");
     // A strike opens onto its recorded calculation where it stands; nothing is computed in the page.
     let strikes = sheet.matches("<details class=\"hit\"").count();
     assert!(strikes > 0 && strikes == sheet.matches("<div class=\"calc\">").count());
@@ -792,7 +790,7 @@ fn mentions_say_who_a_stretch_names_and_plain_rendering_is_the_escaped_text() {
         let source = told.source(&lab);
         let reading = Reading::new(source);
         let mut mentioned = 0;
-        for tier in [Tier::Headline, Tier::Summary, Tier::Full] {
+        for tier in [Tier::Headline, Tier::Full] {
             let narration = narrate(&reading, tier, Viewpoint::Omniscient);
             // The default resolver is what the text always was.
             assert_eq!(narration.html(&Plain), escape(&narration.text()), "{name} {tier:?}");
@@ -852,7 +850,7 @@ fn terms_of_the_rules_are_mentions_and_the_plain_resolver_gives_the_text_as_it_a
         let source = told.source(&lab);
         let reading = Reading::new(source);
         // Prose: marking a term changes no word of it, so the plain rendering is the text escaped.
-        for tier in [Tier::Headline, Tier::Summary, Tier::Full] {
+        for tier in [Tier::Headline, Tier::Full] {
             let narration = narrate(&reading, tier, Viewpoint::Omniscient);
             assert_eq!(narration.html(&Plain), escape(&narration.text()), "{name} {tier:?}");
             for sentence in &narration.sentences {
@@ -1582,14 +1580,19 @@ fn tempo_sheet_shows_causes_pips_and_keeps_other_peoples_hidden_gauges_private()
     use a2_battle_text::{Reading,Viewpoint};
     let lab=lab();let told=crate::tell::Told::new(&lab,lab.scenario("tempo-prepared").unwrap(),1,0).unwrap();let reading=Reading::new(told.source(&lab));
     let full=a2_battle_text::sheet::sheet(&reading,Viewpoint::Omniscient,&a2_battle_text::Plain);
-    for hook in ["step-ledger","gauge-chip","data-cause","nerve-pips","tide-course","Opening"] {assert!(full.contains(hook),"missing {hook}");}
+    for hook in ["step-ledger","gauge-chip","data-cause"] {assert!(full.contains(hook),"missing {hook}");}
+    // Nerve is drawn beside each fighter's vitality in the summary, not as a section of the sheet.
+    assert!(!full.contains("nerve-pips") && !full.contains("Nerve and effort"),"the sheet still carries the nerve ledger");
+    let nerve=a2_battle_text::sheet::nerve_bars(&reading,Viewpoint::Omniscient);
+    assert!(!nerve.is_empty(),"the tempo fight tracks nerve for its fighters");
     // Bare gauge movements are neither told as steps nor listed after the fight, and no mechanic is explained beside a step.
     for gone in ["gauge changes","show-gauges","data-kind=\"gauge\"","at moment","mechanic-note","↳"] {assert!(!full.contains(gone),"still shows {gone}");}
     // A tide chip names two different bands.
     for band in ["routed","on the back foot","even","pressing","surging"] {assert!(!full.contains(&format!("{band} → {band}</span>")),"a tide chip stays within {band}");}
     let own=a2_battle_text::sheet::sheet(&reading,Viewpoint::Participant(a2_battle::ActorId(0)),&a2_battle_text::Plain);
-    let ledger=own.split("<section class=\"fight-ledger\">").nth(1).unwrap();
-    assert!(!ledger.contains("scout 2"));
+    let own_nerve=a2_battle_text::sheet::nerve_bars(&reading,Viewpoint::Participant(a2_battle::ActorId(0)));
+    assert!(own_nerve.iter().all(|bar|bar.actor==a2_battle::ActorId(0)),"a participant sees only their own nerve");
+    assert!(!own.contains("nerve-pips"),"the participant's sheet carries no nerve");
     assert!(full.contains("drew the first blood"));
 }
 

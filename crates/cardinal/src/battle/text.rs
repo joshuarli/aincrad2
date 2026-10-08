@@ -303,7 +303,7 @@ pub fn compile_text(dir: &Path, pack: &BattlePack) -> Result<NarrationPack> {
 pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(NarrationPack, String)> {
     let (nodes, sources) = read_pack(dir, crate::source::Facet::Text, CATEGORIES, SINGLETONS)?;
     let names = PackNames { pack };
-    let mut text = NarrationPack { name: crate::source::pack_name(dir)?, sources, battle: pack.fingerprint(), beat_threshold: 400, line_threshold: 100, summary_limit: 12, promote_threshold: 600, weights: vec![-1; KINDS], ..NarrationPack::default() };
+    let mut text = NarrationPack { name: crate::source::pack_name(dir)?, sources, battle: pack.fingerprint(), line_threshold: 100, promote_threshold: 600, weights: vec![-1; KINDS], ..NarrationPack::default() };
     // A technique's standing is read from these tags of the battle pack, where it uses them.
     let rank = |name: &str| pack.tags.iter().position(|tag| tag == name).map(|index| a2_battle::TagId(index as u16));
     text.ranks = Ranks { basic: rank("basic"), skill: rank("skill"), heavy: rank("heavy"), ultimate: rank("ultimate") };
@@ -313,13 +313,11 @@ pub fn compile_text_unlocked(dir: &Path, pack: &BattlePack) -> Result<(Narration
     let mut settings = of("settings");
     if let Some(source) = settings.next() {
         let at = At::top(source);
-        at.allow(&["beat-threshold", "line-threshold", "summary-limit", "promote-threshold"], &[])?;
-        text.beat_threshold = at.int_or("beat-threshold", 400)?;
+        at.allow(&["line-threshold", "promote-threshold"], &[])?;
         text.line_threshold = at.int_or("line-threshold", 100)?;
-        text.summary_limit = at.int_or("summary-limit", 12)?;
         text.promote_threshold = at.int_or("promote-threshold", 600)?;
         if !(0..=1000).contains(&text.promote_threshold) { return Err(at.error("promote-threshold is on the 0..=1000 significance scale")); }
-        if !(0..=1000).contains(&text.beat_threshold) || !(0..=1000).contains(&text.line_threshold) { return Err(at.error("thresholds are on the 0..=1000 significance scale")); }
+        if !(0..=1000).contains(&text.line_threshold) { return Err(at.error("thresholds are on the 0..=1000 significance scale")); }
     }
     if let Some(second) = settings.next() { return Err(second.error("duplicate settings")); }
 

@@ -3,7 +3,7 @@
 //! The engine emits typed events and nothing else. This crate reads them: it groups
 //! events into beats, recognizes story shapes among them with authored storylets,
 //! weighs them, and realizes them through an authored phrasebook
-//! at a chosen tier (headline, summary, full) and viewpoint. It sees the fight and a
+//! at a chosen tier (headline or full) and viewpoint. It sees the fight and a
 //! [`Dossier`], never the world, and nothing it produces can reach back into a battle.
 #![deny(clippy::float_arithmetic)]
 

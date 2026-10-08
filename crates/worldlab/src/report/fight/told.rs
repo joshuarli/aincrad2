@@ -15,7 +15,7 @@ impl<'a> Ctx<'a> {
         let reading=Reading::new(Source {pack,text:&saved.text,setup:&fight.setup,dossier:&dossier,log:&outcome.log,trace:outcome.trace.as_ref()});
         // The battle reader prepares the telling; the page's asset set owns its layout.
         let told=if deferred {a2_battle_text::sheet::sheet_deferred_with_templates(&reading,Viewpoint::Omniscient,&links,self.assets)} else {a2_battle_text::sheet::sheet_with_templates(&reading,Viewpoint::Omniscient,&links,self.assets)};
-        super::super::sheets::Blocks::default().heading(title).markup(told).html(self.assets)
+        super::super::sheets::Blocks::default().markup(format!("<h3 class=\"headline\">{}</h3>{told}",super::super::escape(title))).html(self.assets)
         })
     }
 }

@@ -1,45 +1,64 @@
-//! The people who entered a kept fight, with their preparation and old wounds.
-use minijinja::context;
-use a2_base::fixed::mul_div;
-use a2_analysis::{history,scales,told::Rule};
-use a2_content::runtime::ScaleName;
+//! The fighters of a kept fight, a column a side: how each went in, how each came out, what
+//! each did and what was done to each.
+use minijinja::{context,Value};
+use a2_analysis::{scales,told::Rule};
 use a2_sim::bridge::FightRecord;
-use super::super::{assets::html,escape,readable,codex::{Term,Word},sheets::{Ctx,Facts,Ref}};
+use super::super::{assets::html,codex::{Term,Word},sheets::{Ctx,Facts,Ref}};
+use super::summary::reward_loot;
 
 impl Ctx<'_> {
-    pub(super) fn fight_roster(&self,fight:&FightRecord,outcome:&a2_battle::Outcome,title:&str)->String {
+    pub(super) fn fight_roster(&self,fight:&FightRecord,outcome:&a2_battle::Outcome)->String {
         let saved=self.saved;let pack=&saved.battle;
-        let mut fighters=Vec::new();
-        let strength=saved.text.term(a2_battle_text::pack::TermKind::Gauge,u16::from(pack.core.vitality.0)).map_or("vitality",|term|term.text.as_str());
-        for (player,combatant) in fight.players.iter().zip(&fight.setup.combatants) {
-            let share=|gauge|combatant.start_shares.iter().find(|(known,_)|*known==gauge).map_or(1000,|(_,share)|*share);
+        let tallies=self.fighter_tallies(fight,outcome);
+        // Sides in the order their first fighter entered, so the party's column comes first.
+        let mut sides:Vec<(a2_battle::SideId,Vec<Value>)>=Vec::new();
+        // Monsters enter a fight without a world player; they are listed by their species.
+        for combatant in &fight.setup.combatants {
+            let player=fight.players.get(usize::from(combatant.id.0)).copied();
             let wounds=combatant.injuries.iter().map(|injury|{
                 let part=self.mention(Rule::Part {body:combatant.body,part:injury.part});
                 match injury.wound {Some(wound)=>format!("{} on the {part}",self.mention(Rule::Wound(wound))),None=>format!("the {part} gone")}
             }).collect::<Vec<_>>();
             let draughts=combatant.consumables.iter().map(|(_,count)|u32::from(*count)).sum::<u32>();
             // The way of fighting their own sheet gave them when this fight began.
-            let mut facts=Facts::default().add("Fights as",escape(&readable(&pack.doctrines[combatant.doctrine.index()].name)));
+            let mut facts=Facts::default().add("Fights as",self.mention(Term::Doctrine(combatant.doctrine)));
             if let Some(opening)=&fight.setup.opening {
-                facts=facts.add("Approach",opening.approaches[0].words());
+                if let Some(approach)=opening.approaches.get(combatant.side.index()) {facts=facts.add("Approach",self.mention(Term::Approach(*approach)));}
                 let in_hand=combatant.equipment.iter().filter(|piece|matches!(pack.equipment[piece.equipment.index()].kind,a2_battle::pack::EquipKind::Weapon(_))).map(|piece|self.mention(Rule::Equipment(piece.equipment))).collect::<Vec<_>>();
                 if !in_hand.is_empty() {facts=facts.add("In hand",in_hand.join(" · "));}
             }
-            if draughts>0 {facts=facts.add(self.mention_as(Word::Draughts,"Draughts"),draughts).add(self.mention_as(Word::DrinkBelow,"Drinks"),format!("below {}",scales::percent(i64::from(combatant.potion_below))));}
-            facts=facts.add(self.mention_as(Word::LeaveBelow,"Leaves"),format!("below {}",scales::percent(i64::from(combatant.retreat_below))));
+            // The rest of the kit: armour and other gear worn, and the draughts carried, each by name.
+            let worn=combatant.equipment.iter().filter(|piece|!matches!(pack.equipment[piece.equipment.index()].kind,a2_battle::pack::EquipKind::Weapon(_))).map(|piece|self.mention(Rule::Equipment(piece.equipment))).collect::<Vec<_>>();
+            if !worn.is_empty() {facts=facts.add("Worn",worn.join(" · "));}
+            if draughts>0 {
+                let carried=combatant.consumables.iter().filter(|(_,count)|*count>0).map(|(item,count)|format!("{}{}",self.mention(Term::Consumable(*item)),if *count>1 {format!(" ×{count}")} else {String::new()})).collect::<Vec<_>>().join(" · ");
+                facts=facts.add(self.mention_as(Word::Draughts,"Draughts"),carried);
+            }
             if !wounds.is_empty() {facts=facts.add(self.mention_as(Word::OldWounds,"Old wounds"),wounds.join(" · "));}
-            if let Some(stress)=pack.core.stress {let entered_stress=combatant.start_shares.iter().find(|(gauge,_)|*gauge==stress).map_or(0,|(_,value)|u16::try_from(*value).unwrap_or(0)/10);facts=facts.add("Nerve on entering",self.nerve_bar(entered_stress,"On entering"));if let Some(carry)=outcome.carryover.iter().find(|carry|carry.actor==combatant.id)&&let Some((_,after))=carry.gauges.iter().find(|(gauge,_)|*gauge==stress) {facts=facts.add("Nerve after",self.nerve_bar(u16::try_from(*after).unwrap_or(0),"After fight"));}}
-            let entered=share(pack.core.vitality);
-            // How sound they went in is said as health is between fights, which is where it was left.
-            let health=self.reading(self.scale(ScaleName::HealthBetweenFights).read(entered),&format!("{}'s {strength} on entering",history::player_name(&saved.world,&saved.content,*player)));
             // A status someone enters in is there because of a condition they carried to the fight.
             let carried=combatant.start_statuses.iter().map(|(status,stacks)|{
                 let condition=saved.world.links.conditions.iter().position(|mirrored|*mirrored==Some(*status)).map(|index|&saved.content.conditions[index]);
                 let grade=if condition.is_some_and(|condition|condition.graded) {format!(" {}",scales::numeral(*stacks))} else {String::new()};
                 format!("enters {}{grade}{}",self.mention(Rule::Status(*status)),condition.map_or(String::new(),|condition|format!(" from {}",self.mention(Term::Condition(condition.id)))))
             }).collect::<Vec<_>>();
-            fighters.push(context! {name=>html(self.mention(Ref::Player(*player))),entered=>mul_div(i64::from(entered.max(0)),100,1000).min(100),health=>html(health),carried=>carried.into_iter().map(html).collect::<Vec<_>>(),facts=>facts.rows()});
+            // What a party member took from the fight: experience, col, and the loot they carried home.
+            let earned=player.and_then(|player|fight.rewards.iter().find(|reward|reward.player==player)).map(|reward|context! {xp=>reward.xp,col=>reward.col,loot=>reward.loot.iter().map(|loot|html(reward_loot(self,loot))).collect::<Vec<_>>()});
+            let tally=tallies.iter().find(|(actor,_)|*actor==combatant.id).map(|(_,tally)|tally.clone()).expect("every combatant is tallied");
+            let fighter=context! {..tally,..context! {carried=>carried.into_iter().map(html).collect::<Vec<_>>(),facts=>facts.rows(),earned}};
+            match sides.iter_mut().find(|(side,_)|*side==combatant.side) {
+                Some((_,fighters))=>fighters.push(fighter),
+                None=>sides.push((combatant.side,vec![fighter])),
+            }
         }
-        self.assets.render("fight-roster.html",context! {title,strength=>html(self.mention_as(Rule::Gauge(pack.core.vitality),strength)),fighters})
+        let sides:Vec<_>=sides.into_iter().map(|(_,fighters)|context!{fighters}).collect();
+        let word=|target:Ref,label:&str|html(self.mention_as(target,label));
+        self.assets.render("fight-roster.html",context! {
+            sides,
+            words=>context! {
+                vitality=>word(Rule::Gauge(pack.core.vitality).into(),"Vitality"),last_blow=>word(Word::LastBlow.into(),"last blow"),
+                dealt=>word(Word::DamageDealt.into(),"Dealt"),taken=>word(Word::DamageTaken.into(),"Taken"),kills=>word(Word::Kills.into(),"Kills"),
+                struck=>"Landed",wounds=>"Wounds taken",statuses=>"Statuses put on them",
+            },
+        })
     }
 }

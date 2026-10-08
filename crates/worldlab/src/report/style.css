@@ -786,7 +786,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .icon-button svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .modal-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-5); }
 .modal-body > * + * { margin-top: var(--space-4); }
-.modal-body h3 { margin-top: var(--space-6); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-muted); }
+.modal-body h3:not(.headline) { margin-top: var(--space-6); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-muted); }
 .modal-body h3 + * { margin-top: var(--space-3); }
 .modal-body h4 { margin-top: var(--space-4); font: 600 var(--text-sm) / 1.4 var(--font-sans); }
 .modal-body h4 + * { margin-top: var(--space-2); }
@@ -905,7 +905,6 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .facts > div { padding: 0 var(--space-3); border-left: 1px solid var(--line-strong); }
 .facts dt { font: 600 var(--text-xs) / 1.4 var(--font-sans); color: var(--text-muted); }
 .facts dd { font-size: var(--text-sm); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.facts.compact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 /* The few figures a sheet opens with: larger, and as many across as fit. */
 .facts.summary { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
 .facts.summary dd { font-size: var(--text-md); font-weight: 600; }
@@ -954,8 +953,12 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .reward-list li { display: grid; grid-template-columns: minmax(8rem, .6fr) auto auto minmax(10rem, 1.4fr); align-items: baseline; gap: var(--space-3); font-size: var(--text-sm); }
 .reward-recipient { font-weight: 600; }
 .xp-gain, .col-gain { font-variant-numeric: tabular-nums; }
-.loot-obtained { color: var(--text-muted); }
-.loot-obtained [data-ref] { color: var(--text); }
+/* A fighter's earnings: experience and col at the left, and the loot in a box at the right. */
+.fighter-earned { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0; font: var(--text-xs) / 1.5 var(--font-sans); }
+.earned-figures { display: flex; gap: var(--space-3); color: var(--text-muted); }
+.fighter-earned .xp-gain, .fighter-earned .col-gain { color: var(--text); font-weight: 600; }
+.loot-box { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px var(--space-2); padding: 2px var(--space-2); border: 1px solid color-mix(in srgb, var(--k-technique) 35%, var(--line)); border-radius: var(--radius-1); background: color-mix(in srgb, var(--k-technique) 12%, var(--surface)); color: color-mix(in srgb, var(--k-technique) 75%, var(--text)); font-size: .85em; }
+.loot-box [data-ref] { color: inherit; }
 .damage-value, .healing-value { font-variant-numeric: tabular-nums; }
 .damage-value { color: var(--bad); }
 .damage-value[data-damage="0"] { color: inherit; }
@@ -977,33 +980,38 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 
 /* Battle sheet. */
 .roster { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
+/* The party and the enemies stand side by side, each a column of its own. */
+.roster-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: var(--space-3); align-items: start; }
+.roster-side h4 { margin: 0 0 var(--space-2); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-muted); }
 .fighter, .enemy { border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--surface); }
-.fighter > summary, .hit > summary { list-style: none; cursor: pointer; }
-.fighter > summary::-webkit-details-marker, .hit > summary::-webkit-details-marker { display: none; }
-.fighter > summary, .enemy > .who-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: var(--space-3);
-    row-gap: var(--space-2);
-    align-items: baseline;
-    padding: var(--space-3);
-}
-.fighter .who { font-weight: 600; }
-.fighter .who::before, .hit .line::before {
+.hit > summary { list-style: none; cursor: pointer; }
+.hit > summary::-webkit-details-marker { display: none; }
+.hit .line::before {
     content: "›";
     display: inline-block;
     width: .9em;
     color: var(--text-muted);
     transition: transform var(--duration-1) var(--ease);
 }
-.fighter[open] .who::before, .hit[open] .line::before { transform: rotate(90deg); }
-.fighter .meta, .facts .meta, .hpn { font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.fighter .hp { grid-column: 1; }
-.fighter .hpn { grid-column: 2; text-align: right; }
-.fighter .carried { grid-column: 1 / -1; }
-.fighter .facts, .enemy .facts { margin: 0 var(--space-3) var(--space-3); }
-.fighter .facts + .facts { margin-top: calc(-1 * var(--space-2)); }
-.fighter[open] > summary { padding-bottom: var(--space-3); }
+.hit[open] .line::before { transform: rotate(90deg); }
+/* A fighter is a card: who they are and how they stood, their vitality and nerve, what they
+   tallied, what they struck with and what was done to them, then how they went in. */
+.fighter { display: grid; gap: var(--space-3); padding: var(--space-3); }
+.fighter-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
+.fighter .who { font-weight: 600; }
+.fighter-vitality { display: grid; gap: var(--space-1); }
+.fighter-vitality .nerve-hp { margin-top: 0; }
+.fighter-tally { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); margin: 0; }
+.fighter-tally > div { display: grid; gap: 2px; }
+.fighter-tally dt { color: var(--text-muted); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: var(--track-label); text-transform: uppercase; }
+.fighter-tally dd { margin: 0; font-variant-numeric: tabular-nums; }
+/* The fighter's doings and the facts under them share one list style: a muted label column beside its value. */
+.fighter-doings, .facts.compact { display: grid; grid-template-columns: none; gap: var(--space-2); margin: 0; font: var(--text-xs) / 1.6 var(--font-sans); }
+.fighter-doings > div, .facts.compact > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: var(--space-3); padding: 0; border: 0; }
+.fighter-doings dt, .facts.compact dt { color: var(--text-muted); font-weight: 600; }
+.fighter-doings dd, .facts.compact dd { margin: 0; font-size: inherit; }
+.fighter .meta { font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.fighter .facts { margin: 0; }
 .enemy .who-row { display: block; font-weight: 600; }
 /* Remaining health shades from red to green with its share; the lighter trace shows what the last blow took. */
 .hp {
@@ -1057,15 +1065,9 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .calc .blow h5 { margin: 0 0 var(--space-2); font: 600 var(--text-xs) / 1.4 var(--font-sans); letter-spacing: var(--track-stamp); text-transform: uppercase; color: var(--text-muted); }
 .calc .stage { display: inline-block; min-width: 5.5em; font: 600 var(--text-xs) / 1.5 var(--font-sans); color: var(--text-muted); }
 
-/* Narrated battle sheet: a headline, tiers behind a switch, rounds of steps. */
+/* Narrated battle sheet: a headline, then the blow-by-blow rounds of steps. */
 .battle-sheet { display: grid; gap: var(--space-4); }
-.battle-sheet .headline { margin-top: 0; font: 600 var(--text-lg) / 1.3 var(--font-serif); letter-spacing: 0; text-transform: none; color: var(--text); }
-.battle-sheet .tier p { font-size: var(--text-prose); line-height: 1.6; }
-.battle-sheet .tier[hidden] { display: none; }
-.battle-sheet .tier:not([hidden]) { display: grid; gap: var(--space-5); }
-.tiers { display: flex; gap: var(--space-1); padding: var(--space-1); border-radius: var(--radius-pill); background: var(--sunken); width: fit-content; }
-.tiers button { padding: var(--space-1) var(--space-3); border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-muted); font: 600 var(--text-xs) / 1.6 var(--font-sans); cursor: pointer; }
-.tiers button[aria-selected="true"] { background: var(--surface); color: var(--text); }
+.headline { margin-top: 0; font: 600 var(--text-lg) / 1.3 var(--font-serif); letter-spacing: 0; text-transform: none; color: var(--text); }
 .beat[data-kind="maim"] .line { color: var(--bad); }
 .beat[data-kind="frame"] .line { font-family: var(--font-serif); font-style: italic; }
 
@@ -1378,22 +1380,19 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 /* ── Fight ledgers, nerve and karma ──────────────────────────────────────── */
 /* What changed beside a step sits to its right; a note on a mechanic runs under both. */
 .steps > li:has(> .step-ledger) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); align-items: start; }
-.step-ledger { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem; max-width: 26rem; padding-top: var(--space-2); font-size: .8em; }
-.more-changes, .tide-chip { align-self: center; color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); white-space: nowrap; }
-.opening > details > summary { width: fit-content; color: var(--text-muted); font: 600 var(--text-sm) / 1.5 var(--font-sans); cursor: pointer; }
-.opening > details > summary::first-letter { text-transform: uppercase; }
-.opening dl, .opening ol { margin-top: var(--space-2); color: var(--text-muted); font: var(--text-xs) / 1.6 var(--font-sans); }
-.opening dt { font-weight: 600; }
-.opening ol { padding-left: 1.4em; }
-.fight-ledger h4, .opening h4 { margin: 0 0 var(--space-2); font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--text-muted); }
-/* A fight's charts keep the size they were drawn for however wide the sheet is. */
-.tide-course svg { max-width: 46rem; }
+.step-ledger { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem; max-width: 26rem; padding-block: 8px; font-size: .8em; }
+.tide-chip { align-self: center; display: inline-flex; align-items: baseline; gap: var(--space-2); padding: var(--space-1) var(--space-3); border: 1px solid color-mix(in srgb, var(--c-battle) 40%, var(--line)); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--c-battle) 8%, var(--surface)); font: var(--text-xs) / 1.5 var(--font-sans); white-space: nowrap; }
+.tide-label { color: var(--c-battle); font-weight: 700; letter-spacing: var(--track-label); text-transform: uppercase; }
+.tide-from { color: var(--text-muted); }
+.tide-arrow { color: var(--text-muted); }
+.tide-to { color: var(--text); font-weight: 600; }
 /* The small changes beside a blow use the same quiet, expandable treatment as its calculation. */
 .gauge-chip { display: inline-block; margin: var(--space-1) var(--space-1) 0 0; padding: var(--space-1) var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-1); background: var(--sunken); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); font-variant-numeric: tabular-nums; vertical-align: top; }
-.nerve-pips { white-space: nowrap; letter-spacing: var(--track-label); color: var(--line-strong); }
-.nerve-pip[data-active="true"] { color: var(--text); }
-.battle-sheet ul.nerve-course { list-style: none; padding: 0; color: var(--text-muted); font: var(--text-xs) / 1.6 var(--font-sans); }
-.battle-sheet ul.nerve-course li + li { margin-top: var(--space-2); }
+/* A fighter's nerve sits under their vitality in the fight summary, drawn as vitality is. */
+.nerve-hp { margin-top: var(--space-1); min-width: 6rem; }
+/* Stress is ink, not health: its bar is grey in both colour schemes, never the vitality gradient. */
+.nerve-hp .hp::before { background: color-mix(in srgb, var(--text) 14%, var(--sunken)); }
+.nerve-hp .hp::after { background: color-mix(in srgb, var(--text) 50%, var(--sunken)); }
 
 /* Nerve is ink growing denser on the report’s paper, in either colour scheme. */
 .nerve-status { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
@@ -1408,15 +1407,8 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .nerve-divisions { fill: none; stroke: var(--surface); stroke-width: 1; }
 .nerve-number { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); font-variant-numeric: tabular-nums; }
 .nerve-marks small { white-space: nowrap; }
-.tide-course { margin: 0; padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--surface); }
-.tide-course svg { display: block; width: 100%; height: auto; }
-.tide-course figcaption { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); }
-.tide-zero { fill: none; stroke: var(--line); stroke-width: .6; }
 .nerve-spark { display: block; width: 9rem; height: auto; }
-.tide-course figcaption { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); }
-.tide-course figcaption > span { font-weight: 400; }
-.tide-line { fill: none; stroke: var(--c-battle); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
-.tide-turn { fill: var(--surface); stroke: var(--c-battle); stroke-width: 1.5; }
+/* The scale sits in page type beneath the chart, so its size does not follow the SVG's viewBox scaling. */
 
 .history-table { width: 100%; border-collapse: collapse; font: var(--text-sm) / 1.5 var(--font-sans); }
 .history-table th { padding: var(--space-2); border-bottom: 1px solid var(--line-strong); color: var(--text-muted); font: 600 var(--text-xs) / 1.5 var(--font-sans); text-align: left; }
@@ -1465,7 +1457,12 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 }
 
 .stress-bar { width: 100px; height: 12px; vertical-align: middle; }
-.gauge-chip[data-stress="true"] { background: color-mix(in srgb, currentColor 12%, transparent); }
+.gauge-chip[data-tone="bad"] { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); background: color-mix(in srgb, var(--bad) 14%, var(--surface)); color: color-mix(in srgb, var(--bad) 70%, var(--text)); }
+.gauge-chip[data-tone="good"] { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); background: color-mix(in srgb, var(--good) 14%, var(--surface)); color: color-mix(in srgb, var(--good) 70%, var(--text)); }
+.gauge-chip[data-tone="neutral"] { border-color: var(--line-strong); }
+.gauge-change { font-variant-numeric: tabular-nums; }
+.gauge-change[data-emphasis="high"] { font-weight: 700; }
+.gauge-change[data-emphasis="extreme"] { font-weight: 800; text-shadow: 0 0 .7em color-mix(in srgb, currentColor 65%, transparent); }
 .fight-telling li[data-tide-turn="true"] { margin-block: 1.2em; }
 
 /* ── The kitchen and the line ────────────────────────────────────────────── */

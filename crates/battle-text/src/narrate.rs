@@ -20,7 +20,6 @@ use crate::reading::{Beat, Features, Reading, Viewpoint};
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Tier {
     Headline,
-    Summary,
     Full,
 }
 
@@ -171,35 +170,6 @@ fn tells(text: &str, spans: &mut Vec<Span>, about: ActorId, mention: Mention) {
     let before = &text[floor..spans[at].range.start];
     let (from, to) = trimmed(floor + before.rfind(pause).map_or(0, |pause| pause + 1), spans[at].range.start);
     if from < to { spans.insert(at, Span { range: from..to, mention }); }
-}
-
-/// The consequences of one causal moment share a summary sentence, so telling what a
-/// blow did to a limb does not consume the slot for another moment. Names keep their
-/// mentions; the prose between them becomes clauses with one terminal punctuation.
-fn compose_consequences(mut sentences:Vec<Sentence>)->Option<Sentence> {
-    if sentences.len()<2 {return sentences.pop();}
-    let plain=|text:&str,lower_first:bool|text.split(". ").enumerate().map(|(index,words)|{
-        if !(lower_first||index>0) {return words.to_owned();}
-        let Some((at,first))=words.char_indices().find(|(_,letter)|letter.is_alphabetic()) else{return words.to_owned();};
-        format!("{}{}{}",&words[..at],first.to_lowercase(),&words[at+first.len_utf8()..])
-    }).collect::<Vec<_>>().join("; ");
-    let mut text=Marked::default();
-    for (index,sentence) in sentences.iter().enumerate() {
-        if index>0 {text.push("; ");}
-        let mut at=0;
-        for span in &sentence.spans {
-            text.push(plain(&sentence.text[at..span.range.start],index>0&&at==0));
-            text.push(Marked::mention(&sentence.text[span.range.clone()],span.mention));
-            at=span.range.end;
-        }
-        text.push(plain(sentence.text[at..].trim_end_matches(['.','!','?']),index>0&&at==0));
-    }
-    text.push(".");
-    let evidence:Vec<_>=sentences.iter().flat_map(|sentence|sentence.evidence.iter().copied()).collect();
-    let mut sentence=sentences.remove(0);
-    (sentence.text,sentence.spans)=text.into_parts();
-    sentence.evidence=evidence;sentence.evidence.sort();sentence.evidence.dedup();
-    Some(sentence)
 }
 
 const NUMBERS: [&str; 13] = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
@@ -831,107 +801,8 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 }
                 self.flush_run(&mut run, &mut sentences);
             }
-            Tier::Summary => {
-                let full = Narrator::new(reading, self.viewpoint).narrate(Tier::Full).sentences.len();
-                // The opening and ending frame one sentence per reversal, within the authored limit.
-                let frames=usize::from(reading.beats.iter().any(|beat|matches!(beat.key,"opening" | "battle-started")))+usize::from(reading.beats.iter().any(|beat|beat.key=="battle-ended"));
-                let budget = (frames + crate::tempo::turns(reading.source)).min(full).clamp(1, usize::from(text.summary_limit.max(1)));
-                // What no summary may leave out: every death, severing, rout and rescue.
-                let grave = |beat: &Beat| beat.storylet.is_none() && beat.evidence.iter().filter_map(|id| reading.source.log.get(*id)).any(|event| matches!(event.kind, EventKind::Died { .. } | EventKind::PartSevered { .. } | EventKind::Routed { .. } | EventKind::Stabilized { .. }));
-                let ending = reading.beats.iter().find(|beat| beat.key == "battle-ended").map(|beat| beat.id);
-                let mut mandatory: Vec<&Beat> = reading.beats.iter().filter(|beat| grave(beat) || Some(beat.id) == ending).collect();
-                let mut optional: Vec<&Beat> = reading.beats.iter().filter(|beat| beat.significance >= text.beat_threshold && beat.key != "deed" && !grave(beat) && Some(beat.id) != ending).collect();
-                optional.sort_by_key(|beat| (std::cmp::Reverse(beat.significance), beat.id));
-                // Grouped consequences are told at the ending, so it must survive
-                // every compression step even when a death weighs more than it.
-                mandatory.sort_by_key(|beat| (Some(beat.id) != ending, std::cmp::Reverse(beat.significance), beat.id));
-                let fresh = |narrator: &Self| Narrator::new(narrator.reading, narrator.viewpoint);
-                let mut keep = optional.len();
-                let passed = |keep: usize| -> Vec<u32> { optional[keep..].iter().map(|beat| beat.id).collect() };
-                loop {
-                    let mut ids: Vec<u32> = mandatory.iter().chain(&optional[..keep]).map(|beat| beat.id).collect();
-                    ids.sort();
-                    let attempt = fresh(self).summary(&ids, &[], &passed(keep), keep == optional.len() && ids.len() * 2 < budget);
-                    if attempt.len() <= budget || keep == 0 { sentences = attempt; break; }
-                    keep -= 1;
-                }
-                // Too much happened to tell each grave thing on its own: the least of them are counted together.
-                let mut told = mandatory.len();
-                while sentences.len() > budget && told > 1 {
-                    told -= 1;
-                    let mut ids: Vec<u32> = mandatory[..told].iter().map(|beat| beat.id).collect();
-                    ids.sort();
-                    let rest: Vec<u32> = mandatory[told..].iter().map(|beat| beat.id).collect();
-                    sentences = fresh(self).summary(&ids, &rest, &passed(keep), false);
-                }
-            }
         }
         Narration { tier, sentences }
-    }
-
-    /// Counts, in one sentence, the blows among `passed` and names whoever took most of them.
-    fn meanwhile(&mut self, ending: &Beat, passed: &[u32], out: &mut Vec<Sentence>) {
-        let reading = self.reading;
-        let blows: Vec<&Beat> = reading.beats.iter().filter(|beat| passed.contains(&beat.id) && beat.storylet.is_none() && beat.key == "attack-resolved").collect();
-        if blows.is_empty() { return; }
-        let mut struck: Vec<ActorId> = blows.iter().filter_map(|blow| blow.features.target).collect();
-        struck.sort();
-        // Ties go to the lowest id.
-        let worst = struck.chunk_by(|a, b| a == b).max_by_key(|group| (group.len(), std::cmp::Reverse(group[0]))).map(|group| group[0]);
-        let features = Features { count: blows.len() as u16, target: worst, ..Features::default() };
-        // Its own stretch of the ending beat's key space, clear of the toll's.
-        (self.beat, self.counter) = (ending.id, 1 << 18);
-        let evidence: Vec<EventId> = blows.iter().flat_map(|blow| blow.evidence.iter().copied()).collect();
-        if let Some((sentence, _)) = self.realize("meanwhile", &features, ending.lead, Saying { beat: ending.id, evidence, storylet: None, essential: true }) { out.push(sentence); }
-    }
-
-    /// Counts, in one sentence, the escapes among `passed` that were run down, and names
-    /// whoever tried most often: someone kept from leaving again and again is one thing to tell.
-    fn held(&mut self, ending: &Beat, passed: &[u32], out: &mut Vec<Sentence>) {
-        let reading = self.reading;
-        let caught: Vec<&Beat> = reading.beats.iter().filter(|beat| passed.contains(&beat.id) && beat.storylet.is_none() && beat.key == "caught").collect();
-        if caught.is_empty() { return; }
-        let mut tried: Vec<ActorId> = caught.iter().filter_map(|beat| beat.features.actor).collect();
-        tried.sort();
-        // Ties go to the lowest id.
-        let Some(most) = tried.chunk_by(|a, b| a == b).max_by_key(|group| (group.len(), std::cmp::Reverse(group[0]))).map(|group| group[0]) else { return; };
-        let features = Features { count: caught.len() as u16, actor: Some(most), ..Features::default() };
-        // Its own stretch of the ending beat's key space, clear of the toll's and the blows'.
-        (self.beat, self.counter) = (ending.id, 1 << 19);
-        let evidence: Vec<EventId> = caught.iter().flat_map(|beat| beat.evidence.iter().copied()).collect();
-        if let Some((sentence, _)) = self.realize("held", &features, ending.lead, Saying { beat: ending.id, evidence, storylet: None, essential: true }) { out.push(sentence); }
-    }
-
-    /// A deed belongs beside the moment that caused it, even when its witnesses had
-    /// their own reactions.
-    fn deed_home(&self, beat: &Beat) -> Option<u32> {
-        self.reading.source.log.events[beat.root].cause
-            .and_then(|cause|self.reading.source.index_of(cause))
-            .and_then(|index|self.reading.owner[index])
-    }
-
-    /// Repeated deeds with the same meaning and participants share a counted account.
-    /// `told_at` places a compressed account where it is presented; its evidence stays
-    /// attached to the earlier deeds it counts.
-    fn deeds(&mut self, beats: &[&Beat], counted: bool, told_at: Option<u32>, out: &mut Vec<Sentence>) {
-        let mut groups: Vec<Vec<&Beat>>=Vec::new();
-        for beat in beats {
-            let event=self.reading.source.log.events[beat.root];
-            if let Some(group)=groups.iter_mut().find(|group|counted&&self.reading.source.log.events[group[0].root].kind==event.kind) {group.push(beat);} else {groups.push(vec![beat]);}
-        }
-        for group in groups {
-            let first=group[0];
-            let beat=told_at.unwrap_or(first.id);
-            let mut features=self.focus(first,first.root);
-            features.count=group.len().try_into().expect("deed count fits the narration count");
-            let evidence=group.iter().flat_map(|beat|beat.evidence.iter().copied()).collect();
-            (self.beat,self.counter)=(beat,0);
-            if let Some((sentence,told))=self.realize("deed",&features,first.root,Saying {beat,evidence,storylet:None,essential:true}) {
-                out.push(sentence);
-                let stated=std::mem::take(&mut self.stated);
-                for deed in group {self.followups(deed,beat,&told,&stated,self.reading.source.text.beat_threshold,out);}
-            }
-        }
     }
 
     /// The person a fight is most about: a named combatant who died in it, else one who lost
@@ -987,49 +858,6 @@ impl<'r, 'a> Narrator<'r, 'a> {
             }
         }
     }
-
-    /// Tells the chosen beats in order. Beats in `tolled` are not told one by one: a single
-    /// sentence counts them, placed just before the ending. Blows among `passed` (weighty
-    /// beats there was no room for) are likewise counted in one sentence, so a summary
-    /// never pretends the moments it tells were the only ones that mattered. Deeds join
-    /// their selected causal moments; the rest are counted by meaning and participants.
-    fn summary(&mut self, ids: &[u32], tolled: &[u32], passed: &[u32], with_runs: bool) -> Vec<Sentence> {
-        let reading = self.reading;
-        let text = reading.source.text;
-        let mut sentences = Vec::new();
-        let mut run: Vec<u32> = Vec::new();
-        let deeds:Vec<&Beat>=reading.beats.iter().filter(|beat|beat.key=="deed"&&beat.storylet.is_none()&&beat.significance>=text.beat_threshold&&!ids.contains(&beat.id)&&!tolled.contains(&beat.id)).collect();
-        for beat in reading.order.iter().map(|id| &reading.beats[*id as usize]) {
-            if ids.contains(&beat.id) {
-                if with_runs && run.len() >= 2 { self.flush_run(&mut run, &mut sentences); } else { run.clear(); }
-                if beat.key == "battle-ended" && !tolled.is_empty() {
-                    let evidence: Vec<EventId> = reading.beats.iter().filter(|other| tolled.contains(&other.id)).flat_map(|other| other.evidence.iter().copied()).collect();
-                    let features = Features { count: tolled.len() as u16, ..Features::default() };
-                    (self.beat, self.counter) = (beat.id, 1 << 17);
-                    if let Some((sentence, _)) = self.realize("toll", &features, beat.lead, Saying { beat: beat.id, evidence, storylet: None, essential: true }) { sentences.push(sentence); }
-                }
-                if beat.key == "battle-ended" {
-                    self.meanwhile(beat, passed, &mut sentences); self.held(beat, passed, &mut sentences);
-                    let omitted:Vec<&Beat>=deeds.iter().copied().filter(|deed|self.deed_home(deed).is_none_or(|home|!ids.contains(&home))).collect();
-                    let mut accounts=Vec::new();
-                    self.deeds(&omitted,true,Some(beat.id),&mut accounts);
-                    if let Some(sentence)=compose_consequences(accounts) {sentences.push(sentence);}
-                    // A selected account of the principal's carried wounds already recalls that history.
-                    let carried=self.principal().is_some_and(|actor|reading.beats.iter().any(|other|ids.contains(&other.id)&&other.key=="entered-hurt"&&other.features.actor==Some(actor)));
-                    if !carried {self.recall(beat, true, &mut sentences);}
-                }
-                // Inside a summary only the gravest consequences of a beat get their own sentence.
-                let mut moment=Vec::new();
-                self.beat_sentences(beat, text.beat_threshold, &mut moment);
-                let caused:Vec<&Beat>=deeds.iter().copied().filter(|deed|self.deed_home(deed)==Some(beat.id)).collect();
-                self.deeds(&caused,false,None,&mut moment);
-                if let Some(sentence)=compose_consequences(moment) {sentences.push(sentence);}
-            } else if beat.key == "attack-resolved" && beat.features.degree.is_some_and(|degree| degree != Degree::Miss) {
-                run.push(beat.id);
-            }
-        }
-        sentences
-    }
 }
 
 impl<'a> Clone for Narrator<'_, 'a> {
@@ -1046,85 +874,3 @@ pub fn weapon_family(pack: &a2_battle::BattlePack, equipment: EquipmentId) -> Op
     match &pack.equipment[equipment.index()].kind { EquipKind::Weapon(weapon) => Some(weapon.family), EquipKind::Armor(_) => None }
 }
 
-#[cfg(test)]
-mod summary_tests {
-    use super::*;
-
-    #[test]
-    fn a_short_summary_groups_repeated_deeds_with_their_actual_doer_and_evidence() {
-        use a2_battle::record::{Event, Log};
-        use a2_battle::setup::{Arena, Limits, Setup};
-        use a2_battle::tempo::Deed;
-        use crate::dossier::{Dossier, PersonCard};
-        use crate::reading::Source;
-
-        let pack=a2_battle::BattlePack::default();
-        let setup=Setup {seed:1,limits:Limits {max_events:100,max_ticks:100},arena:Arena::default(),sides:Vec::new(),combatants:Vec::new(),script:Vec::new(),opening:None};
-        let dossier=Dossier {people:vec![PersonCard {actor:ActorId(0),name:"Asha".into(),..PersonCard::default()},PersonCard {actor:ActorId(1),name:"Ren".into(),..PersonCard::default()}],..Dossier::default()};
-        let words=|pieces|Template {pieces};
-        let person=|role|Piece::Hole(Hole::Person(role,Form::Name));
-        let text=NarrationPack {beat_threshold:400,line_threshold:100,summary_limit:2,keys:vec!["script-event".into(),"deed".into(),"battle-ended".into()],phrases:vec![
-            Phrase {key:KeyId(0),when:Vec::new(),texts:vec![words(vec![Piece::Text("Exchange ".into()),Piece::Hole(Hole::Count),Piece::Text(" landed.".into())])]},
-            Phrase {key:KeyId(1),when:vec![Cond::Deed(Deed::TellingBlow)],texts:vec![words(vec![person(Role::Actor),Piece::Text(" put heart into the others.".into())])]},
-            Phrase {key:KeyId(1),when:vec![Cond::Deed(Deed::TellingBlow),Cond::CountAtLeast(2)],texts:vec![words(vec![Piece::Hole(Hole::Count),Piece::Text(" of ".into()),person(Role::Actor),Piece::Text("'s blows put heart into the others.".into())])]},
-            Phrase {key:KeyId(2),when:Vec::new(),texts:vec![words(vec![Piece::Text("The fight ended.".into())])]},
-        ],..NarrationPack::default()};
-        let mut log=Log::default();
-        let mut beats=Vec::new();
-        let mut owner=Vec::new();
-        for tick in 0..6 {
-            let cause=EventId(log.events.len() as u32);
-            for kind in [EventKind::ScriptEvent {actor:Some(ActorId(0)),step:tick as u16},EventKind::Deed {actor:ActorId(0),target:ActorId(1),kind:Deed::TellingBlow},EventKind::GaugeChanged {actor:ActorId(1),gauge:GaugeId(0),from:0,to:1}] {
-                let id=EventId(log.events.len() as u32);
-                log.events.push(Event {id,tick,cause:(id!=cause).then_some(if matches!(kind,EventKind::GaugeChanged {..}) {EventId(id.0-1)} else {cause}),kind});
-                if matches!(kind,EventKind::GaugeChanged {..}) {beats.last_mut().map(|beat:&mut Beat|beat.evidence.push(id));owner.push(Some(beats.len() as u32-1));continue;}
-                let beat=beats.len() as u32;
-                beats.push(Beat {id:beat,root:log.events.len()-1,lead:log.events.len()-1,key:kind.key(),features:Features {actor:Some(ActorId(1)),target:Some(ActorId(1)),count:tick as u16+1,deed:matches!(kind,EventKind::Deed {..}).then_some(Deed::TellingBlow),..Features::default()},evidence:vec![id],span:(tick,tick),significance:400,followups:Vec::new(),storylet:None,sweep:None});
-                owner.push(Some(beat));
-            }
-        }
-        let end=EventId(log.events.len() as u32);
-        log.events.push(Event {id:end,tick:6,cause:None,kind:EventKind::BattleEnded {stalled:false}});
-        let last=beats.len() as u32;
-        beats.push(Beat {id:last,root:log.events.len()-1,lead:log.events.len()-1,key:"battle-ended",features:Features::default(),evidence:vec![end],span:(6,6),significance:1000,followups:Vec::new(),storylet:None,sweep:None});
-        owner.push(Some(last));
-        let reading=Reading {source:Source {pack:&pack,text:&text,setup:&setup,dossier:&dossier,log:&log,trace:None},order:(0..beats.len() as u32).collect(),beats,owner,duel:false,hits:0};
-        let summary=narrate(&reading,Tier::Summary,Viewpoint::Omniscient);
-        assert!(summary.sentences.len()<=2);
-        assert!(summary.text().contains("Six of Asha's blows put heart into the others"),"{}",summary.text());
-        for event in log.events.iter().filter(|event|matches!(event.kind,EventKind::Deed {..}|EventKind::GaugeChanged {..})) {assert!(summary.covers(event.id),"missing {}",event.id.0);}
-        assert!(summary.text().split_whitespace().count()<25,"{}",summary.text());
-        assert_eq!(summary.text(),narrate(&reading,Tier::Summary,Viewpoint::Omniscient).text());
-
-        let mut distinct=log.clone();
-        for index in [10,13] {distinct.events[index].kind=EventKind::Deed {actor:ActorId(1),target:ActorId(0),kind:Deed::TellingBlow};}
-        let different=Reading {source:Source {log:&distinct,..reading.source},beats:reading.beats.clone(),order:reading.order.clone(),owner:reading.owner.clone(),duel:false,hits:0};
-        let summary=narrate(&different,Tier::Summary,Viewpoint::Omniscient);
-        assert!(summary.text().contains("Four of Asha's blows"),"{}",summary.text());
-        assert!(summary.text().contains("two of Ren's blows"),"{}",summary.text());
-        assert!(summary.sentences.len()<=2);
-
-        let roomy=NarrationPack {summary_limit:12,..text.clone()};
-        let selected=Reading {source:Source {text:&roomy,..reading.source},beats:reading.beats.clone(),order:reading.order.clone(),owner:reading.owner.clone(),duel:false,hits:0};
-        let summary=narrate(&selected,Tier::Summary,Viewpoint::Omniscient);
-        for sentence in summary.sentences.iter().filter(|sentence|sentence.key==KeyId(0)) {
-            assert!(sentence.text.contains("Asha put heart into the others"),"{}",sentence.text);
-            let cause=selected.beats[sentence.beat as usize].evidence[0];
-            assert!(sentence.evidence.contains(&EventId(cause.0+1)));
-            assert!(sentence.evidence.contains(&EventId(cause.0+2)));
-            assert!(!sentence.evidence.contains(&EventId(cause.0+4)));
-        }
-        assert!(summary.sentences.iter().any(|sentence|sentence.key==KeyId(0)));
-    }
-
-    #[test]
-    fn a_composed_moment_preserves_names_evidence_and_one_terminal_stop() {
-        let first=Sentence {text:"Dr. Réna struck Asha. They reeled.".into(),spans:vec![Span {range:0..9,mention:Mention::Combatant(ActorId(0))},Span {range:17..21,mention:Mention::Combatant(ActorId(1))}],beat:1,evidence:vec![EventId(2),EventId(3)],phrase:0,variant:0,key:KeyId(0),storylet:None,verb:None,cites:None};
-        let second=Sentence {text:"Asha's arm gave out.".into(),spans:vec![Span {range:0..4,mention:Mention::Combatant(ActorId(1))}],evidence:vec![EventId(3),EventId(4)],..first.clone()};
-        let sentence=compose_consequences(vec![first,second]).unwrap();
-        assert_eq!(sentence.text,"Dr. Réna struck Asha; they reeled; Asha's arm gave out.");
-        assert_eq!(sentence.evidence,[EventId(2),EventId(3),EventId(4)]);
-        assert_eq!(sentence.spans.iter().map(|span|&sentence.text[span.range.clone()]).collect::<Vec<_>>(),["Dr. Réna","Asha","Asha"]);
-        assert_eq!(sentence.html(&crate::mention::Plain),crate::sheet::escape(&sentence.text));
-    }
-}

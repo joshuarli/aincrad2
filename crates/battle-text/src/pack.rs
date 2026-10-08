@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::storylet::Storylet;
 
-pub const NARRATION_FORMAT: u32 = 12;
+pub const NARRATION_FORMAT: u32 = 13;
 pub const NARRATION_MAGIC: [u8; 4] = *b"A2BN";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -18,12 +18,8 @@ pub struct NarrationPack {
     pub sources: Vec<(String, [u8; 32])>,
     /// Fingerprint of the battle pack the ids in here belong to.
     pub battle: [u8; 32],
-    /// Beats at or above this significance (0..=1000) make the summary.
-    pub beat_threshold: i32,
     /// Beats at or above this significance get their own sentence in the full tier.
     pub line_threshold: i32,
-    /// Most sentences a summary may run to.
-    pub summary_limit: u16,
     /// Story shapes at or above this weight are worth a line in the life of whoever was in them.
     pub promote_threshold: i32,
     /// Base significance of each event kind, indexed like `EventKind::index`.
