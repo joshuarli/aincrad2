@@ -445,6 +445,7 @@ fn equip_owned_armor(view:&AgentView<'_>,content:&Content,acts:&mut Vec<Act>) {
 // selected episode, and queued payments already own their share of the purse.
 fn fill_missing_armor(view:&Deliberation,content:&Content,acts:&mut Vec<Act>,action:&Action) {
     if acts.len()>=MAX_ACTS_PER_TURN || !view.me.alive || !view.failures.is_empty() {return;}
+    let Some(episode_fee)=life::quoted_action_cost(view,content,action,acts) else {return;};
     let collateral=acts.iter().flat_map(outgoing_goods).filter_map(|good|if let Good::Col {amount}=good {Some(u64::from(*amount))} else {None}).sum::<u64>();
     let accepted=view.commitments.iter().filter(|commitment|commitment.state==CommitmentState::Proposed
         &&view.inbox.iter().any(|message|message.from==commitment.proposer&&matches!(&message.content,MessageContent::Proposal(proposal) if *proposal==commitment.proposal)
@@ -454,7 +455,7 @@ fn fill_missing_armor(view:&Deliberation,content:&Content,acts:&mut Vec<Act>,act
         .flat_map(|bundle|&bundle.goods).filter_map(|good|if let Good::Col {amount}=good {Some(u64::from(*amount))} else {None}).sum::<u64>();
     let affordable=u64::from(life::discretionary_col(view,content,acts)).saturating_sub(collateral)
         .saturating_sub(accepted)
-        .saturating_sub(life::action_cost(view,content,action,acts));
+        .saturating_sub(episode_fee);
     let candidate=view.here.vendors.iter().flat_map(|vendor|vendor.stock.iter().map(move |stock|(vendor.vendor,stock)))
         .filter(|(_,stock)| {
             let item=&content.items[stock.kind.index()];

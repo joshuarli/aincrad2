@@ -30,7 +30,7 @@ use a2_base::ids::{ItemKindId, LocationId};
 use a2_base::Lodging;
 use a2_content::runtime::{ScaleName, TraitName};
 use a2_content::{Content, ItemKind, TemperamentEnd};
-use a2_protocol::{Act, Action, BoundStep, CommitmentState, ObligationState, Proposal, MAX_ACTS_PER_TURN};
+use a2_protocol::{Care,Act, Action, BoundStep, CommitmentState, ObligationState, Proposal, MAX_ACTS_PER_TURN};
 use super::{action_minutes, now, obligation_score, quest_ready, tavern_attendance, uncommitted_col, Deliberation};
 use crate::view::AgentView;
 
@@ -228,13 +228,19 @@ fn investment_keep<'a>(view:&AgentView<'_>,content:&Content,acts:impl Iterator<I
 /// Fees for timed life choices are reserved together with their instant purchases.
 /// Entering a home before resting makes that rest free; a prepaid bed quote also costs zero.
 pub(super) fn action_cost(view:&Deliberation,content:&Content,action:&Action,acts:&[Act])->u64 {
-    match action {
+    quoted_action_cost(view,content,action,acts).expect("selected episode requires its observed quote")
+}
+
+// A held work or travel step can outlive its local offer. Optional purchases cannot
+// spend against an unknown fee; the selected step still goes through the resolver.
+pub(super) fn quoted_action_cost(view:&Deliberation,content:&Content,action:&Action,acts:&[Act])->Option<u64> {
+    let fee=match action {
         Action::Relationship {commitment}=>u64::from(super::romance::cost(content,&view.commitments.iter().find(|promise|promise.id==*commitment)
-            .expect("selected relationship episode requires its observed commitment").proposal)),
+            ?.proposal)),
         Action::Wait {..}=>acts.iter().filter_map(|act|match act {Act::Propose {proposal,..} if super::romance::shared(proposal)=>Some(u64::from(super::romance::cost(content,proposal))),_=>None}).sum(),
-        Action::Relax {pastime,..}=>u64::from(view.here.life.leisure.pastimes.iter().find(|offer|offer.pastime==*pastime).expect("selected pastime requires its observed offer").fee),
+        Action::Relax {pastime,..}=>u64::from(view.here.life.leisure.pastimes.iter().find(|offer|offer.pastime==*pastime)?.fee),
         Action::Rest {..}|Action::RestToHeal {..}=>{
-            if view.me.home.as_deref().is_some_and(|home|content.dwellings[home.dwelling.index()].location==view.me.location)||acts.iter().any(|act|matches!(act,Act::Rent {dwelling} if content.dwellings[dwelling.index()].location==view.me.location)) {return 0;}
+            if view.me.home.as_deref().is_some_and(|home|content.dwellings[home.dwelling.index()].location==view.me.location)||acts.iter().any(|act|matches!(act,Act::Rent {dwelling} if content.dwellings[dwelling.index()].location==view.me.location)) {return Some(0);}
             let bed=acts.iter().rev().find_map(|act|match act {Act::SetPolicy {policy}=>Some(policy.lodging),_=>None}).unwrap_or_else(||home::lodging(view,content));
             view.here.life.housing.beds.iter().find(|quote|quote.bed==bed).map(|quote|u64::from(quote.fee)).or_else(||view.here.inn.as_ref().map(|quote|u64::from(quote.fee))).unwrap_or(0)
         },
@@ -244,12 +250,21 @@ pub(super) fn action_cost(view:&Deliberation,content:&Content,action:&Action,act
             let known=view.me.making.recipes.contains(recipe)||content.trade_recipe(def);
             let slowed=if matches!(action,Action::Make {item:None,..})&&!known {i64::from(content.crafting.work_out_minutes.max(1000))} else {1000};
             let minutes=a2_base::fixed::ceil_div(i64::from(def.minutes)*slowed,speed).max(1);
-            u64::from(crate::agent::craft::station_here(view,def.station).expect("selected recipe requires an observed station"))*u64::try_from(a2_base::fixed::ceil_div(minutes,60)).expect("recipe hours fit")
+            u64::from(crate::agent::craft::station_here(view,def.station)?)*u64::try_from(a2_base::fixed::ceil_div(minutes,60)).expect("recipe hours fit")
         },
-        Action::Treat {patient,care}=>u64::from(medicine::fee(view,content,*patient,*care)),
-        Action::Travel {to}=>u64::from(view.here.routes.iter().find(|route|route.to==*to).expect("selected travel requires an observed route").fee),
+        Action::Treat {patient,care}=>{
+            if *patient!=view.me.id&&!view.here.players.iter().any(|person|person.player==*patient) {return None;}
+            match care {
+                Care::Own=>{},
+                Care::Town=>{view.here.life.care.healer.as_ref()?;},
+                Care::Medic {medic}=>{view.here.life.care.practices.iter().find(|practice|practice.medic==*medic)?;},
+            }
+            u64::from(medicine::fee(view,content,*patient,*care))
+        },
+        Action::Travel {to}=>u64::from(view.here.routes.iter().find(|route|route.to==*to)?.fee),
         _=>0,
-    }
+    };
+    Some(fee)
 }
 
 /// Purchases share the pack's remaining places, including the space inside a held

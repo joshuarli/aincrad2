@@ -145,3 +145,22 @@ fn armor_slots_passing_coverage_uses_the_same_purchase_for_every_career() {
         assert_eq!(turn.action,Action::Explore);
     }
 }
+
+#[test]
+fn armor_slots_passing_purchase_preserves_work_without_an_observed_station() {
+    let (mut content,mut actor,helmet)=armor_shop();
+    let recipe=super::fixtures::recipe(&mut content,a2_content::Made::Item(helmet),0);
+    actor.here.life.stations.clear();
+    let action=Action::Make {recipe,item:None,patient:None,commission:None};
+    let purchase=Act::Buy {vendor:VendorId(0),item:helmet,qty:1};
+    let finish=|actor:&Observation,content:&mut Content| {
+        let held=subjective(actor,content);let seen=Deliberation::new(&held,content);
+        finish_turn(&seen,content,vec![],action.clone())
+    };
+    let turn=finish(&actor,&mut content);
+    assert_eq!(turn.action,action);
+    assert!(!turn.acts.contains(&purchase),"unquoted work cannot release money to an optional purchase");
+    actor.here.life.stations.push(StationQuote {station:a2_base::Station::Forge,fee:10,shift:0});
+    actor.me.col=29;assert!(!finish(&actor,&mut content).acts.contains(&purchase));
+    actor.me.col=30;assert!(finish(&actor,&mut content).acts.contains(&purchase));
+}
