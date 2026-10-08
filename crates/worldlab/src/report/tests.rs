@@ -36,7 +36,11 @@ fn climb()->&'static (SavedRun,String) {
         world.run_until(SimTime(4*1440));
         let boss=content.floors[0].boss.expect("the first floor has a boss");
         let by=world.players.iter().filter(|player|player.is_alive()).max_by_key(|player|(player.body.level,std::cmp::Reverse(player.id))).unwrap().id;
-        world.bosses[boss.index()].fallen=Some((world.time,by));
+        world.bosses[boss.index()].fallen=Some((world.time,by));world.bosses[boss.index()].engaged_by=None;
+        // What a boss's fall ends with it: the time it was to recover in, and every company gathered against it.
+        world.queue.retain(|_,event|!matches!(event,a2_sim::state::EventKind::BossReset {boss:pending} if *pending==boss));
+        let gathered:Vec<_>=world.raids.iter_mut().filter(|raid|raid.boss==boss&&raid.active).map(|raid|{raid.active=false;raid.members.clone()}).collect();
+        for member in gathered.into_iter().flatten() {world.players[member.index()].raid=None;}
         world.floors[1].opened=Some(a2_sim::state::Opening {at:world.time,by:Some(by)});
         let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
         world.chronicle.push(ChronicleEvent {id,time:world.time,kind:content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").unwrap().id,actors:vec![by],location:content.bosses[boss.index()].location,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0),expedition:None,fact:None,second:None});
@@ -143,9 +147,13 @@ fn boss_fight(saved:&SavedRun,events:Vec<EventId>)->FightRecord {
     let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Off);
     FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(BossId(0)),result:FightResult::Defeated,events,significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new(),expedition:None}
 }
+/// A context that gives everyone the full sheet, as a world of ordinary size does; a test of the
+/// brief sheet says otherwise.
 fn context(saved:&SavedRun)->Ctx<'_> {
     let scores=history::significance_scores(&saved.world,&saved.content);
-    Ctx::new(saved,Standings::new(saved),BiographyIndex::new(&saved.world,&saved.content,&scores))
+    let mut ctx=Ctx::new(saved,Standings::new(saved),BiographyIndex::new(&saved.world,&saved.content,&scores));
+    ctx.all_full=true;
+    ctx
 }
 /// The inert template for one sheet, after requesting its mention.
 fn sheet(ctx:&Ctx,target:Ref)->String {

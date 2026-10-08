@@ -14,7 +14,7 @@ fn each_floor_reached_is_a_map_of_its_places_with_who_is_there_and_where_the_dea
     let (saved,html)=climb();let content=&saved.content;
     for (tab,world,reached) in [("floor-1",&saved.floors[0].world,1u8),("floor-2",&saved.world,2)] {
         let (guide,story)=tab_panels(html,tab);
-        let anchor=if tab=="floor-2" {"places".to_owned()} else {format!("{tab}/places")};
+        let anchor=format!("{tab}/places");
         assert!(guide.contains(&format!("<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">Floors</a></li>")));
         let drawn=maps(story,&anchor);
         assert_eq!(drawn.iter().map(|(floor,_)|*floor).collect::<Vec<_>>(),vec![reached],"{tab} draws only its current floor");
@@ -51,9 +51,10 @@ fn each_floor_reached_is_a_map_of_its_places_with_who_is_there_and_where_the_dea
     let chamber=saved.content.bosses[0].location;
     let up=saved.content.edges.iter().find(|edge|edge.from==chamber||edge.to==chamber).filter(|edge|matches!(edge.opens,a2_content::Opens::Fallen(_)));
     if let Some(up)=up {assert!(places::way_open(&saved.world,&saved.content,up)&&places::way_open(&saved.floors[0].world,&saved.content,up));}
-    let before=corpus(1);
+    // A day in, the boss still stands: the corpus has gone on past its fall.
+    let mut before=World::new(crate::test_support::content(),&battle().0,1);before.run_until(SimTime(1440));
     let gate=saved.content.edges.iter().find(|edge|matches!(edge.opens,a2_content::Opens::Fallen(boss) if boss==saved.content.floors[0].boss.unwrap())).unwrap();
-    assert!(!places::way_open(before,&saved.content,gate),"in a run where the boss stands the way up is closed");
+    assert!(!places::way_open(&before,&saved.content,gate),"in a run where the boss stands the way up is closed");
 }
 
 #[test]
