@@ -219,8 +219,6 @@ mod tests {
 
 #[cfg(test)]
 pub(super) fn expand_for_test(html: &str) -> String {
-    let unpacked=super::packing::expand_for_test(html);
-    let html=unpacked.as_str();
     let bank_at = html.find(BANK_START).expect("fragment bank starts");
     let content_start = bank_at + BANK_START.len();
     let bank_end = matching_bank_end(html, content_start);

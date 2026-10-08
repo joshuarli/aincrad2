@@ -184,16 +184,27 @@ pub struct Board {
     /// Who was most often the first of anyone to hold a tracked fact, and how often.
     pub first:Option<(PlayerId,u32)>,
 }
-pub fn board(world:&World,content:&Content,travels:&[Travel])->Board {
+pub fn board(world:&World,content:&Content,travels:&[Travel])->Board {board_since(world,content,travels,None)}
+
+/// The sales of a fact after `since`, or all of them: the event, who sold, who bought, for how much.
+pub fn sales_since<'a>(world:&'a World,travel:&'a Travel,since:Option<SimTime>)->impl Iterator<Item=&'a (EventId,PlayerId,PlayerId,u32)> {
+    travel.sales.iter().filter(move |(event,..)|since.is_none_or(|since|world.chronicle[event.index()].time>since))
+}
+
+/// The world's knowledge at a glance, counting only what happened after `since` where there is
+/// one: facts first found then, sales then, harm and false word found out then.
+pub fn board_since(world:&World,content:&Content,travels:&[Travel],since:Option<SimTime>)->Board {
     let people=world.players.len();
+    let after=|time:SimTime|since.is_none_or(|since|time>since);
     let unknown=|travel:&&Travel|travel.found().map_or(0,|found|u64::from(world.time.day()-found.time.day())*u64::try_from(people-travel.hearings.len().min(people)).expect("people fit"));
-    let secret=travels.iter().filter(|travel|travel.tracked&&content.facts[travel.key.kind.index()].secrecy.get()>0).max_by_key(|travel|(unknown(travel),std::cmp::Reverse(travel.key))).map(|travel|travel.key);
-    let most_sold=travels.iter().filter(|travel|!travel.sales.is_empty()).max_by_key(|travel|(travel.sales.len(),travel.col(),std::cmp::Reverse(travel.key))).map(|travel|travel.key);
-    let costliest=costs(world,content).into_iter().max_by_key(|cost|(cost.died,cost.hp,std::cmp::Reverse(cost.harm)));
+    let secret=travels.iter().filter(|travel|travel.tracked&&content.facts[travel.key.kind.index()].secrecy.get()>0&&travel.found().is_some_and(|found|after(found.time))).max_by_key(|travel|(unknown(travel),std::cmp::Reverse(travel.key))).map(|travel|travel.key);
+    let sold=|travel:&&Travel|(sales_since(world,travel,since).count(),sales_since(world,travel,since).map(|sale|u64::from(sale.3)).sum::<u64>());
+    let most_sold=travels.iter().filter(|travel|sold(travel).0>0).max_by_key(|travel|(sold(travel),std::cmp::Reverse(travel.key))).map(|travel|travel.key);
+    let costliest=costs(world,content).into_iter().filter(|cost|after(cost.time)).max_by_key(|cost|(cost.died,cost.hp,std::cmp::Reverse(cost.harm)));
     let mut out=BTreeMap::<PlayerId,u32>::new();
-    for misheard in travels.iter().flat_map(|travel|&travel.misheard) {*out.entry(misheard.from).or_default()+=1;}
+    for misheard in travels.iter().flat_map(|travel|&travel.misheard).filter(|misheard|after(misheard.found)) {*out.entry(misheard.from).or_default()+=1;}
     let mut firsts=BTreeMap::<PlayerId,u32>::new();
-    for found in travels.iter().filter(|travel|travel.tracked).filter_map(Travel::found) {*firsts.entry(found.learner).or_default()+=1;}
+    for found in travels.iter().filter(|travel|travel.tracked).filter_map(Travel::found).filter(|found|after(found.time)) {*firsts.entry(found.learner).or_default()+=1;}
     let most=|counts:BTreeMap<PlayerId,u32>|counts.into_iter().max_by_key(|(player,count)|(*count,std::cmp::Reverse(*player)));
     Board {secret,most_sold,costliest,found_out:most(out),first:most(firsts)}
 }
@@ -253,6 +264,22 @@ mod tests {
         let sales=world.chronicle.iter().filter(|event|content.runtime.chronicle_name(event.kind)==Some(ChronicleName::FactSold)).count();
         let told:usize=dealings_all(world,content,&travels).iter().map(|dealing|dealing.sold.len()).sum();
         assert_eq!(told,sales,"every sale is its seller's");
+    }
+
+    #[test]
+    fn a_boards_stretch_counts_only_what_happened_after_its_start() {
+        let (content,world)=twelve_days();
+        let travels=travels(world,content);
+        assert_eq!(board_since(world,content,&travels,None),board(world,content,&travels));
+        let whole=board(world,content,&travels);
+        let end=Some(world.time);
+        let none=board_since(world,content,&travels,end);
+        assert_eq!((none.secret,none.most_sold,none.costliest,none.found_out,none.first),(None,None,None,None,None),"nothing happens after the last minute");
+        // Starting after the first hearing of a tracked fact leaves out those facts found before it.
+        let middle=travels.iter().filter(|travel|travel.tracked).filter_map(Travel::found).map(|found|found.time).max().expect("a tracked fact was found");
+        let later=board_since(world,content,&travels,Some(middle));
+        assert!(whole.first.is_some_and(|(_,count)|count>0)&&later.first.is_none_or(|(_,count)|count<=whole.first.unwrap().1));
+        for travel in travels.iter().filter(|travel|travel.sales.len()>1) {assert!(sales_since(world,travel,Some(middle)).count()<=travel.sales.len());}
     }
 
     #[test]

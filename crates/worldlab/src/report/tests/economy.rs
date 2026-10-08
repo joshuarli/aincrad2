@@ -103,13 +103,15 @@ fn each_tab_has_the_economy_as_it_stood_at_its_moment() {
     let html=render(&saved);
     let (lower_guide,lower_story)=tab_panels(&html,"floor-1");let (upper_guide,upper_story)=tab_panels(&html,"floor-2");
     assert!(lower_story.contains("<section id=\"floor-1/economy\" class=\"economy\">")&&lower_guide.contains("href=\"#floor-1/economy\" data-chapter=\"floor-1/economy\""));
-    assert!(upper_story.contains("<section id=\"economy\" class=\"economy\">")&&upper_guide.contains("href=\"#economy\" data-chapter=\"economy\""));
+    assert!(upper_story.contains("<section id=\"floor-2/economy\" class=\"economy\">")&&upper_guide.contains("href=\"#floor-2/economy\" data-chapter=\"floor-2/economy\""));
     assert!(section(lower_story).unwrap().contains("data-flow=\"sink\" data-category=\"beds\"><title>beds: 100 col ("));
-    // The later tab tells the run to its own moment: its chart runs from the first day, so nothing is told a second time.
+    // The later tab tells only the stretch since the floor before fell: its spending is the difference, and its chart starts where that floor fell, so nothing is told a second time.
     let upper=section(upper_story).unwrap();
-    assert!(upper.contains("data-flow=\"sink\" data-category=\"beds\"><title>beds: 300 col (")&&upper.contains("<title>Col in circulation: day 0 1,800, day 9 1,500</title>")&&!upper.contains("The whole run"),"{upper}");
+    assert!(upper.contains("data-flow=\"sink\" data-category=\"beds\"><title>beds: 200 col (")&&!upper.contains("beds: 300 col"),"{upper}");
+    assert!(upper.contains("<title>Col in circulation: day 5 1,700, day 9 1,500</title>")&&!upper.contains("day 0 "),"{upper}");
+    assert!(upper.contains("When the floor before fell the purses held 1,700")&&!upper.contains("The world began with"),"{upper}");
     // The first floor fell on day five, in the first week, and the second on day nine, in the second.
-    let weeks=|story:&str|card(section(story).unwrap(),"Town prices for stock").split("<polyline points=\"").nth(1).unwrap().split('"').next().unwrap().split(' ').count();
+    let weeks=|story:&str|card(section(story).unwrap(),"What one unit costs, by town").split("week by week: ").nth(1).unwrap().split('"').next().unwrap().split(", ").count();
     assert_eq!((weeks(lower_story),weeks(upper_story)),(1,2));
 }
 

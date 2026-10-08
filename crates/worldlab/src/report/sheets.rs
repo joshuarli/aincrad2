@@ -125,6 +125,8 @@ pub(super) struct Before {
     pub(super) famous:Vec<PlayerId>,
     /// How many fights had been fought, kept or not.
     pub(super) fought:u64,
+    /// The economy then, which a later tab's economy is the difference from.
+    pub(super) economy:a2_analysis::economy::Economy,
 }
 
 /// Entries by key: those asked for and not yet written, and those written.
@@ -277,7 +279,10 @@ pub(super) struct Ctx<'a> {
     pub(super) field_progression:Arc<Vec<super::board::FieldMoment>>,pub(super) progression_index:usize,
     pub(super) nerve:OnceCell<Vec<super::nerve::History>>,
     /// What was made, sold, earned and spent, added up the first time it is asked for.
+    /// The economy of the stretch this history tells.
     pub(super) economy:OnceCell<a2_analysis::economy::Economy>,
+    /// The economy from the start of the run to this history's moment.
+    pub(super) economy_to_date:OnceCell<a2_analysis::economy::Economy>,
     /// The economy at each moment the run kept its state for, read the first time the economy is drawn.
     pub(super) economy_days:OnceCell<Vec<Arc<super::economy::Moment>>>,
     /// Frozen daily aggregates shared by the histories displayed in one report.
@@ -311,7 +316,7 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default()}
+        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_to_date:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default()}
     }
     /// The events whose first actor is `who`, in the order the chronicle holds them.
     pub(super) fn events_led_by(&self,who:PlayerId)->&[&'a a2_sim::state::ChronicleEvent] {

@@ -11,7 +11,7 @@ use a2_sim::state::FactKey;
 use super::sheets::{Ctx,Entry,Facts,Ref};
 use super::timeline::{axis,Scale,LIFE_WIDTH};
 use super::works::{capital,plural};
-use super::{escape,grouped};
+use super::{escape,grouped,Scope};
 
 /// How many first hearings a fact's drawing shows, a row each.
 const DRAWN:usize=36;
@@ -147,10 +147,10 @@ impl<'a> Ctx<'a> {
     }
 
     /// The world's knowledge as a section of the story: a few cards of what stands out.
-    pub(super) fn knowledge_section(&self,anchor:&str)->String {
+    pub(super) fn knowledge_section(&self,anchor:&str,scope:Scope)->String {
         let saved=self.saved;let world=&saved.world;let travels=self.travels();
-        if travels.is_empty() {return String::new();}
-        let board=knowledge::board(world,&saved.content,travels);let people=world.players.len();
+        if !any(self,scope) {return String::new();}
+        let board=knowledge::board_since(world,&saved.content,travels,scope.since());let people=world.players.len();
         let mut cards=Vec::new();
         let mut card=|title:&str,by:&str,said:String,note:String|cards.push(context! {title,by,said=>html(said),note=>html(note)});
         if let Some(travel)=board.secret.map(|key|self.travel(key)) {
@@ -158,7 +158,7 @@ impl<'a> Ctx<'a> {
             card("The best-kept secret","Of the facts the pack calls secret, the most days of people not knowing it.",self.mention(Ref::Fact(travel.key)),format!("found day {} by {} · {} of {people} had heard it by day {}",found.time.day(),self.mention(Ref::Player(found.learner)),travel.hearings.len(),world.time.day()));
         }
         if let Some(travel)=board.most_sold.map(|key|self.travel(key)) {
-            card("The most-sold fact","By sales, then by the col they fetched.",self.mention(Ref::Fact(travel.key)),format!("sold {} for {} col in all",plural(i64::try_from(travel.sales.len()).expect("sales fit"),"time","times"),grouped(travel.col())));
+            card("The most-sold fact","By sales, then by the col they fetched.",self.mention(Ref::Fact(travel.key)),format!("sold {} for {} col {}",plural(i64::try_from(knowledge::sales_since(world,travel,scope.since()).count()).expect("sales fit"),"time","times"),grouped(knowledge::sales_since(world,travel,scope.since()).map(|sale|u64::from(sale.3)).sum()),if scope.is_partial() {"in this stretch"} else {"in all"}));
         }
         card("The costliest falsehood","The harm the world attributes to acting on something untrue; a death before any figure.",match &board.costliest {
             Some(cost)=>self.cost_said(cost),
@@ -176,4 +176,5 @@ impl<'a> Ctx<'a> {
 
 /// What the guide's chapter list calls the section.
 pub(super) const TITLE:&str="What was known";
-pub(super) fn any(ctx:&Ctx)->bool {!ctx.travels().is_empty()}
+/// Whether anyone learned anything tracked in the stretch told.
+pub(super) fn any(ctx:&Ctx,scope:Scope)->bool {ctx.travels().iter().any(|travel|travel.hearings.iter().any(|hearing|scope.tells(hearing.time)))}

@@ -19,7 +19,7 @@ fn main()->a2_worldlab::Result<()> {
         "pages":micros(timings.pages),"daily_snapshots":micros(timings.daily_snapshots),
         "templates":micros(timings.templates),"fight_telling":micros(timings.fight_telling),
         "library":micros(timings.library),"document":micros(timings.document),
-        "fragments":micros(timings.fragments),"packing":micros(timings.packing),
+        "fragments":micros(timings.fragments),
         "nested_phases":["daily_snapshots","templates","fight_telling"],
         "excludes":"saved-run loading and output-file writing"
     });

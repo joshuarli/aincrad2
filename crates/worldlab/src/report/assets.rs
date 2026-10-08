@@ -11,7 +11,7 @@ use minijinja::{AutoEscape,Environment,UndefinedBehavior,Value};
 
 /// The files of a set, by the names they have in a directory.
 const STYLE:&str="style.css";
-const SCRIPTS:[&str;5]=["minisearch.js","search.js","deferred-ref.js","packing.js","app.js"];
+const SCRIPTS:[&str;4]=["minisearch.js","search.js","deferred-ref.js","app.js"];
 /// Where a set keeps its templates, each a file a renderer or another template names.
 const TEMPLATES:&str="templates";
 
@@ -19,7 +19,7 @@ const TEMPLATES:&str="templates";
 macro_rules! built_in_templates {($($name:literal),* $(,)?)=>{[$(($name,include_str!(concat!("templates/",$name)))),*]};}
 const BUILT_IN:&[(&str,&str)]=&built_in_templates![
     "band-sheet.html","bands-sheet.html","bands.html","blocks.html","company-sheet.html","craft-sheet.html","danger.html","death-sheet.html","death-strip.html","decision.html","document.html","economy.html","effects.html","expedition-sheet.html","fact-sheet.html","facts.html","fight-roster.html","fight-rewards.html","fight-summary.html","figures.html","floor-guide.html","floor-map.html","groups.html","household-sheet.html","karma-bar.html","kit.html","knowledge.html","life-story.html","lifeline.html","moments.html","nerve-bar.html","person-sheet.html","place-routes.html","place-sheet.html","places.html","raid-sheet.html","reading-bar.html","reasons.html","records.html","renown.html","route.html","route-marks.html","sidebar.html","sparks.html","story.html","ties-of.html","timeline.html","travel-tree.html","ui.html","way-sheet.html","why-sheet.html",
-    "inline-meta.html","inline-meta-only.html","inline-fights.html","inline-bold.html","inline-outcome.html","inline-aside.html","line-break.html","mention.html","term-mention.html","library-entry.html","spark-line.html","fragment-bank.html","fragment.html","fragment-marker.html","icon-defs.html","work-bouts.html","crime-ledger.html","data-attribute.html","entry-head.html","packed-region.html",
+    "inline-meta.html","inline-meta-only.html","inline-fights.html","inline-bold.html","inline-outcome.html","inline-aside.html","line-break.html","mention.html","term-mention.html","library-entry.html","spark-line.html","fragment-bank.html","fragment.html","fragment-marker.html","icon-defs.html","work-bouts.html","crime-ledger.html","data-attribute.html","entry-head.html",
 ];
 
 pub struct Assets {
@@ -38,7 +38,7 @@ impl Assets {
     /// The set this build was compiled with.
     pub fn built_in()->&'static Self {
         static SET:OnceLock<Assets>=OnceLock::new();
-        SET.get_or_init(||Self::new(include_str!("style.css"),&[include_str!("minisearch.js"),include_str!("search.js"),include_str!("deferred-ref.js"),include_str!("packing.js"),include_str!("app.js")],BUILT_IN.iter().chain(a2_battle_text::sheet::BUILT_IN_TEMPLATES).map(|(name,source)|((*name).to_owned(),(*source).to_owned())).collect()).expect("the compiled-in templates parse"))
+        SET.get_or_init(||Self::new(include_str!("style.css"),&[include_str!("minisearch.js"),include_str!("search.js"),include_str!("deferred-ref.js"),include_str!("app.js")],BUILT_IN.iter().chain(a2_battle_text::sheet::BUILT_IN_TEMPLATES).map(|(name,source)|((*name).to_owned(),(*source).to_owned())).collect()).expect("the compiled-in templates parse"))
     }
     /// The set a directory holds. Every file of a set must be there: one that is missing is
     /// not made up from the built-in set, so a page is never a mix of two designs.

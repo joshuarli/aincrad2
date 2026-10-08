@@ -84,6 +84,26 @@ fn sold(world:&World,content:&Content)->Tally {
 impl Economy {
     /// Whether nothing was made, caught, eaten, sold, earned or spent.
     pub fn is_quiet(&self)->bool {self.tallies.iter().all(|tally|tally.lines.iter().all(|line|line.amount==0))&&self.spent.total==0&&self.earned.total==0}
+
+    /// The economy of the stretch between `earlier`, the same world's economy at an earlier moment,
+    /// and this one: what was made, caught, eaten, sold, earned and spent in between, with the col
+    /// in all purses at the start standing where the world's opening col stood, so that what the
+    /// stretch began with and earned still comes to what it spent and holds. Each town's prices
+    /// start at the week the stretch began in.
+    pub fn since(&self,earlier:&Economy)->Economy {
+        let less=|now:&[Count],then:&[Count]|->Vec<Count> {now.iter().map(|line|Count::new(line.label.clone(),line.amount.saturating_sub(then.iter().find(|known|known.label==line.label).map_or(0,|known|known.amount)))).collect()};
+        let flow=|now:&Flow,then:&Flow|Flow {total:now.total.saturating_sub(then.total),parts:less(&now.parts,&then.parts)};
+        let tallies=self.tallies.iter().map(|tally| {
+            let then=earlier.tallies.iter().find(|known|known.title==tally.title).map_or(&[][..],|known|&known.lines[..]);
+            Tally {title:tally.title.clone(),counts:tally.counts.clone(),rarity:tally.rarity,lines:less(&tally.lines,then).into_iter().filter(|line|line.amount>0).collect()}
+        }).filter(|tally|!tally.lines.is_empty()).collect();
+        let markets=self.markets.iter().map(|market| {
+            // The week the earlier moment fell in is the stretch's first.
+            let begun=earlier.markets.iter().find(|known|known.location==market.location).and_then(|known|known.stocks.first()).map_or(0,|(_,weekly)|weekly.len().saturating_sub(1));
+            Market {location:market.location,stocks:market.stocks.iter().map(|(stock,weekly)|(*stock,weekly[begun.min(weekly.len().saturating_sub(1))..].to_vec())).collect()}
+        }).collect();
+        Economy {tallies,spent:flow(&self.spent,&earlier.spent),earned:flow(&self.earned,&earlier.earned),began_with:earlier.held,held:self.held,estates_held:self.estates_held,markets}
+    }
 }
 
 pub fn economy(world:&World,content:&Content)->Economy {
@@ -110,6 +130,24 @@ mod tests {
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();(content,world)
     }
     fn lines(counts:&[Count])->Vec<(&str,u64)> {counts.iter().map(|count|(count.label.as_str(),count.amount)).collect()}
+
+    #[test]
+    fn a_stretch_of_the_economy_is_what_changed_between_two_moments_and_still_balances() {
+        let count=|label:&str,amount|Count::new(label,amount);
+        let flow=|parts:&[(&str,u64)]|Flow {total:parts.iter().map(|(_,amount)|amount).sum(),parts:parts.iter().map(|(label,amount)|count(label,*amount)).collect()};
+        let tally=|lines:&[(&str,u64)]|Tally {title:"Crafted".into(),counts:"pieces".into(),rarity:true,lines:lines.iter().map(|(label,amount)|count(label,*amount)).collect()};
+        let market=|weeks:&[u32]|Market {location:LocationId(0),stocks:vec![(Stock::Wood,weeks.to_vec())]};
+        let then=Economy {tallies:vec![tally(&[("Common",4)])],spent:flow(&[("Shops",30)]),earned:flow(&[("Quests",50)]),began_with:100,held:120,estates_held:0,markets:vec![market(&[10,11])]};
+        let now=Economy {tallies:vec![tally(&[("Common",9),("Rare",2)])],spent:flow(&[("Shops",70),("Rent",5)]),earned:flow(&[("Quests",90)]),began_with:100,held:115,estates_held:3,markets:vec![market(&[10,11,12,13])]};
+        assert_eq!(now.held+now.spent.total,now.began_with+now.earned.total,"the fixture balances");
+        let told=now.since(&then);
+        assert_eq!(told.tallies.len(),1);assert_eq!(lines(&told.tallies[0].lines),[("Common",5),("Rare",2)]);
+        assert_eq!((told.spent.total,lines(&told.spent.parts)),(45,vec![("Shops",40),("Rent",5)]));
+        assert_eq!((told.earned.total,lines(&told.earned.parts)),(40,vec![("Quests",40)]));
+        assert_eq!(told.held+told.spent.total,told.began_with+told.earned.total,"what the stretch began with and earned comes to what it spent and holds");
+        assert_eq!(told.markets[0].stocks[0].1,[11,12,13],"prices start at the week the stretch began in");
+        assert!(now.since(&now).is_quiet(),"no time passing changes nothing");
+    }
 
     #[test]
     fn shop_flows_use_exact_ledger_categories_without_a_remainder() {

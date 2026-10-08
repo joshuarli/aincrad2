@@ -6,7 +6,7 @@
 
 <section id="{{ anchor }}" class="economy">
     <h2>{{ title }}</h2>
-    <p class="note">The world began with {{ began_with }} {{ col }} in its purses. {{ earned }} more came in and {{ spent }} went out for good; purses hold {{ held }}, including {{ estates }} in estates.</p>
+    <p class="note">{% if stretch %}When the floor before fell the purses held{% else %}The world began with{% endif %} {{ began_with }} {{ col }}{% if not stretch %} in its purses{% endif %}. {{ earned }} more came in and {{ spent }} went out for good; purses hold {{ held }}, including {{ estates }} in estates.</p>
     <figure class="econ-chart">
         <svg class="tl-plot" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="{{ chart.said }}">
             {% for rule in chart.rules %}

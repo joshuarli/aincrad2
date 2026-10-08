@@ -22,8 +22,8 @@ const PANELS:&[Panel]=&[
     Panel {title:expedition::TITLE,place:Place::AfterChapters,anchor:"expeditions",visible:|ctx,tab|expedition::any(ctx,|time|tab.tells(time)),render:|ctx,tab,anchor|expedition::section(ctx,|time|tab.tells(time),anchor)},
     Panel {title:ties::TITLE,place:Place::AfterChapters,anchor:"groups",visible:|ctx,tab|ties::any(ctx,tab.scope()),render:|ctx,tab,anchor|ctx.groups_section(anchor,tab.scope())},
     Panel {title:bands::TITLE,place:Place::AfterChapters,anchor:"bands",visible:|ctx,tab|!ctx.scoped_bands(tab.scope()).is_empty(),render:|ctx,tab,anchor|ctx.bands_section(anchor,tab.scope())},
-    Panel {title:renown::TITLE,place:Place::AfterChapters,anchor:"renown",visible:|ctx,_|!ctx.saved.content.deeds.is_empty(),render:|ctx,_,anchor|renown::section(ctx,anchor)},
-    Panel {title:knowledge::TITLE,place:Place::AfterChapters,anchor:"knowledge",visible:|ctx,_|knowledge::any(ctx),render:|ctx,_,anchor|ctx.knowledge_section(anchor)},
+    Panel {title:renown::TITLE,place:Place::AfterChapters,anchor:"renown",visible:|ctx,_|!ctx.saved.content.deeds.is_empty(),render:|ctx,tab,anchor|renown::section(ctx,anchor,tab.scope())},
+    Panel {title:knowledge::TITLE,place:Place::AfterChapters,anchor:"knowledge",visible:|ctx,tab|knowledge::any(ctx,tab.scope()),render:|ctx,tab,anchor|ctx.knowledge_section(anchor,tab.scope())},
     Panel {title:things::TITLE,place:Place::AfterChapters,anchor:"things",visible:|ctx,tab|things::any(ctx,|time|tab.tells(time)),render:|ctx,tab,anchor|things::section(ctx,|time|tab.tells(time),anchor)},
     Panel {title:whimsy::TITLE,place:Place::AfterChapters,anchor:"moments",visible:|ctx,tab|!ctx.found_moments(tab.scope()).is_empty(),render:|ctx,tab,anchor|ctx.moments_section(anchor,tab.scope())},
 ];

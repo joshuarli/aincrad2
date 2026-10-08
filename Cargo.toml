@@ -42,7 +42,6 @@ lexopt = "0.3"
 minijinja = { version = "2.24", default-features = false, features = ["builtins", "macros", "multi_template", "serde", "loader", "debug"] }
 mimalloc = "0.1.52"
 # Native HTML exports use gzip; the browser restores their inert template regions.
-flate2 = { version = "1.1.10", default-features = false, features = ["rust_backend"] }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

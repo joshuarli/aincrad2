@@ -50,7 +50,7 @@ fn karma_spread(karma:&[i16],limit:i16)->Vec<Value> {
 
 /// The panel: who is most famous, how everyone's hidden karma lies, what the Registries
 /// last posted and whose names they posted longest.
-pub(super) fn section(ctx:&Ctx,anchor:&str)->String {
+pub(super) fn section(ctx:&Ctx,anchor:&str,scope:super::Scope)->String {
     let content=&ctx.saved.content;
     if content.deeds.is_empty() {return String::new();}
     let world=&ctx.saved.world;
@@ -63,20 +63,22 @@ pub(super) fn section(ctx:&Ctx,anchor:&str)->String {
     lowest.sort();
     // The last posting only, and one list for the towns that posted the same names. Beside
     // each name is how many of the weekly postings, on any board, have carried it.
+    // Only the postings of the floor's own towns, in the stretch told.
+    let boards:Vec<_>=world.registries.iter().filter(|board|scope.holds(board.location)&&scope.tells(SimTime(board.day*a2_base::time::MINUTES_PER_DAY))).collect();
     let mut registries=Vec::new();
-    if let Some(day)=world.registries.iter().filter(|board|!board.names.is_empty()).map(|board|board.day).max() {
-        let weeks:BTreeSet<u32>=world.registries.iter().map(|board|board.day).collect();
+    if let Some(day)=boards.iter().filter(|board|!board.names.is_empty()).map(|board|board.day).max() {
+        let weeks:BTreeSet<u32>=boards.iter().map(|board|board.day).collect();
         let mut posted:BTreeMap<PlayerId,BTreeSet<u32>>=BTreeMap::new();
-        for board in &world.registries {for name in &board.names {posted.entry(name.person).or_default().insert(board.day);}}
+        for board in &boards {for name in &board.names {posted.entry(name.person).or_default().insert(board.day);}}
         let mut lists:Vec<(Vec<(PlayerId,DeedKindId)>,Vec<LocationId>)>=Vec::new();
-        for board in world.registries.iter().filter(|board|board.day==day&&!board.names.is_empty()) {
+        for board in boards.iter().filter(|board|board.day==day&&!board.names.is_empty()) {
             let names:Vec<_>=board.names.iter().map(|name|(name.person,name.deed)).collect();
             match lists.iter_mut().find(|(known,_)|*known==names) {Some((_,towns))=>towns.push(board.location),None=>lists.push((names,vec![board.location]))}
         }
         for (names,towns) in lists {
             let names:Vec<_>=names.iter().take(RANKED).map(|(person,deed)| {
                 // How loudly their name was posted, week by week: nothing in a week it was not.
-                let course:Vec<i64>=weeks.iter().map(|week|world.registries.iter().filter(|board|board.day==*week).flat_map(|board|&board.names).filter(|name|name.person==*person).map(|name|i64::from(name.weight)).max().unwrap_or(0)).collect();
+                let course:Vec<i64>=weeks.iter().map(|week|boards.iter().filter(|board|board.day==*week).flat_map(|board|&board.names).filter(|name|name.person==*person).map(|name|i64::from(name.weight)).max().unwrap_or(0)).collect();
                 context! {
                     name=>name(*person),deed=>deed_words(&content.deeds[deed.index()]),held=>plural(i64::try_from(posted[person].len()).expect("postings fit"),"week","weeks"),
                     course=>html(super::timeline::spark(ctx.assets,&course,&format!("How loudly the Registries posted their name over {} weekly postings",weeks.len()))),
@@ -92,7 +94,7 @@ pub(super) fn section(ctx:&Ctx,anchor:&str)->String {
         famous=>famous.iter().take(RANKED).enumerate().map(|(index,(fame,id))|context! {name=>name(*id),level=>fame_level(*fame),moved=>ctx.before.as_ref().and_then(|before|super::board::moved(before.famous.iter().position(|known|known==id).map(|at|at+1),index+1))}).collect::<Vec<_>>(),
         people=>karma.len(),limit=>limit.max(1),spread=>karma_spread(&karma,limit),
         lowest=>lowest.iter().take(RANKED).map(|(value,id)|context! {name=>name(*id),karma=>karma_bar(*value,limit)}).collect::<Vec<_>>(),
-        registries,crime=>html(super::crime::section(ctx)),
+        registries,crime=>html(super::crime::section(ctx,scope)),
     })
 }
 /// One judgment of someone's karma by the chronicle, before the day's settling.

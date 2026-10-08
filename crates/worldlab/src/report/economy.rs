@@ -107,19 +107,30 @@ fn by_day(moments:&[Arc<Moment>],what:&str,count:impl Fn(&Economy)->u64)->String
 }
 
 impl Ctx<'_> {
-    pub(super) fn economy(&self)->&Economy {self.economy.get_or_init(||economy::economy(&self.saved.world,&self.saved.content))}
-    /// The economy at the first minute, at the start of each day the run kept its state
-    /// for, and at this history's moment. A day whose state was not kept has no point.
+    pub(super) fn economy_to_date(&self)->&Economy {self.economy_to_date.get_or_init(||economy::economy(&self.saved.world,&self.saved.content))}
+    /// The economy of the stretch told: all of it to the moment, or what changed since the floor before fell.
+    pub(super) fn economy(&self)->&Economy {
+        self.economy.get_or_init(||match &self.before {Some(before)=>self.economy_to_date().since(&before.economy),None=>self.economy_to_date().clone()})
+    }
+    /// The economy at the first minute (or, in a later tab, when the floor before fell), at the
+    /// start of each day after it the run kept its state for, and at this history's moment. A
+    /// day whose state was not kept has no point.
     pub(super) fn economy_moments(&self)->&[Arc<Moment>] {
         self.economy_days.get_or_init(|| {
-            let saved=self.saved;let now=self.economy();
-            // The first minute's purses are the ledger's own opening figure; nothing had moved yet.
-            let mut first=now.clone();
-            first.tallies.iter_mut().for_each(|tally|tally.lines.iter_mut().for_each(|line|line.amount=0));
-            for flow in [&mut first.spent,&mut first.earned] {flow.total=0;flow.parts.iter_mut().for_each(|part|part.amount=0);}
-            first.held=now.began_with;first.estates_held=0;
-            let mut moments=vec![Arc::new(Moment {minute:0,economy:first})];
-            let days:Vec<u32>=(1..=saved.world.time.day()).filter(|day|day*MINUTES_PER_DAY<saved.world.time.0).collect();
+            let saved=self.saved;let now=self.economy_to_date();
+            let (began,first)=match (&self.before,self.since) {
+                (Some(before),Some(since))=>(since.0,before.economy.clone()),
+                _=>{
+                    // The first minute's purses are the ledger's own opening figure; nothing had moved yet.
+                    let mut first=now.clone();
+                    first.tallies.iter_mut().for_each(|tally|tally.lines.iter_mut().for_each(|line|line.amount=0));
+                    for flow in [&mut first.spent,&mut first.earned] {flow.total=0;flow.parts.iter_mut().for_each(|part|part.amount=0);}
+                    first.held=now.began_with;first.estates_held=0;
+                    (0,first)
+                },
+            };
+            let mut moments=vec![Arc::new(Moment {minute:began,economy:first})];
+            let days:Vec<u32>=(1..=saved.world.time.day()).filter(|day|day*MINUTES_PER_DAY>began&&day*MINUTES_PER_DAY<saved.world.time.0).collect();
             self.economy_snapshots.load(saved,&days);
             moments.extend(days.iter().filter_map(|&day|self.economy_snapshots.day(saved,day)));
             moments.push(Arc::new(Moment {minute:saved.world.time.0,economy:now.clone()}));
@@ -130,12 +141,14 @@ impl Ctx<'_> {
     /// purses and estates held, which is all that came in less all that went out for good.
     fn col_chart(&self,moments:&[Arc<Moment>])->Value {
         let (width,height,left,right,top,bottom)=(640i64,188i64,54i64,10i64,10i64,22i64);
-        let until=i64::from(moments.last().expect("a history has a moment").minute.max(1));
+        let from=i64::from(moments[0].minute);
+        let until=i64::from(moments.last().expect("a history has a moment").minute.max(1)).max(from+1);
         let lines:[(&str,&str,fn(&Economy)->u64);1]=[("held","in circulation",|economy|economy.held)];
         let most=i64::try_from(moments.iter().flat_map(|moment|lines.iter().map(|(_,_,of)|of(&moment.economy))).max().unwrap_or(0).max(1)).expect("col fits");
-        let x=|minute:u32|left+mul_div(i64::from(minute),width-left-right,until);
+        let x=|minute:u32|left+mul_div(i64::from(minute)-from,width-left-right,until-from);
         let y=|col:u64|height-bottom-mul_div(i64::try_from(col).expect("col fits"),height-top-bottom,most);
-        let days=until/i64::from(MINUTES_PER_DAY);
+        let (first_day,last_day)=((from+i64::from(MINUTES_PER_DAY)-1)/i64::from(MINUTES_PER_DAY),until/i64::from(MINUTES_PER_DAY));
+        let days=last_day-first_day;
         // A tick a day while they fit, then every so many.
         let step=(days/8+1).max(1);
         context! {
@@ -147,7 +160,7 @@ impl Ctx<'_> {
                     told=>moments.iter().map(|moment|format!("day {} {}",moment.minute/MINUTES_PER_DAY,grouped(of(&moment.economy)))).collect::<Vec<_>>().join(", ")}
             }).collect::<Vec<_>>(),
             rules=>(0..=4).map(|step|{let col=u64::try_from(most).expect("col is not negative")*step/4;context! {y=>y(col),col=>grouped(col)}}).collect::<Vec<_>>(),
-            days=>(0..=days).filter(|day|day%step==0).map(|day|context! {day,x=>x(u32::try_from(day).expect("days fit")*MINUTES_PER_DAY)}).collect::<Vec<_>>(),
+            days=>(first_day..=last_day).filter(|day|(day-first_day)%step==0).map(|day|context! {day,x=>x(u32::try_from(day).expect("days fit")*MINUTES_PER_DAY)}).collect::<Vec<_>>(),
         }
     }
     /// All the col there has been as it flowed: at the left what the purses began with and
@@ -226,7 +239,9 @@ impl Ctx<'_> {
             began_with=>grouped(economy.began_with),held=>grouped(economy.held),estates=>grouped(economy.estates_held),
             earned=>grouped(economy.earned.total),spent=>grouped(economy.spent.total),
             // How many of the run's days have a point of their own: every one, where the run kept each day's state.
-            kept=>moments.len().saturating_sub(2),days=>self.saved.world.time.day(),
+            kept=>moments.len().saturating_sub(2),days=>self.saved.world.time.day().saturating_sub(self.since.map_or(0,|since|since.day())),
+            // A later tab's economy begins with what the purses held when the floor before fell.
+            stretch=>self.since.is_some(),
             chart=>self.col_chart(moments),flow=>self.col_flow(economy),tallies,
             towns=>economy.markets.iter().map(|market|html(self.mention(Ref::Location(market.location)))).collect::<Vec<_>>(),
             weeks=>economy.markets.first().and_then(|first|first.stocks.first()).map_or(0,|(_,prices)|prices.len()),stocks,

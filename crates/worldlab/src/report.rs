@@ -10,7 +10,6 @@ use a2_content::FloorDef;
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
 use crate::storage::SavedRun;
 mod assets;
-mod packing;
 mod bands;
 mod craft;
 mod crime;
@@ -214,6 +213,8 @@ impl Scope<'_> {
     pub(super) fn tells(&self,time:SimTime)->bool {self.since.is_none_or(|since|time>since)}
     /// Whether `place` is one of the floor's own, or any place is when no floor is told.
     pub(super) fn holds(&self,place:LocationId)->bool {self.places.is_none_or(|places|places.contains(&place))}
+    /// The minute the stretch told begins after, where it does not begin with the run.
+    pub(super) fn since(&self)->Option<SimTime> {self.since}
     /// Whether the stretch told is only part of the run, so counts of the whole run do not fit it.
     pub(super) fn is_partial(&self)->bool {self.since.is_some()}
 }
@@ -317,7 +318,6 @@ pub struct RenderTimings {
     pub library:Duration,
     pub document:Duration,
     pub fragments:Duration,
-    pub packing:Duration,
 }
 
 #[derive(Clone,Copy)]
@@ -584,7 +584,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
             let then=&before.saved;
             let mut famous:Vec<_>=then.world.players.iter().map(|person|(then.world.fame_series(person.id).last().expect("every person has an initial fame sample").fame,person.id)).filter(|(fame,_)|*fame>0).collect();
             famous.sort_by_key(|(fame,id)|(std::cmp::Reverse(*fame),*id));
-            sheets::Before {famous:famous.into_iter().map(|(_,id)|id).collect(),fought:u64::from(then.world.fight_count)}
+            sheets::Before {famous:famous.into_iter().map(|(_,id)|id).collect(),fought:u64::from(then.world.fight_count),economy:a2_analysis::economy::economy(&then.world,&then.content)}
         }));
     let guide=guide(&ctx,tab,chapters);
     // With one floor the day says it all; with more, the dek says which floor this is the history of.
@@ -638,9 +638,6 @@ fn document(saved:&SavedRun,pages:Vec<Page>,assets:&Assets,timings:&mut RenderTi
     let phase=RenderClock::start();
     let out=fragments::compact(assets,&out);
     timings.fragments+=phase.elapsed();
-    let phase=RenderClock::start();
-    let out=packing::pack(assets,&out);
-    timings.packing+=phase.elapsed();
     out
 }
 

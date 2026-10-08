@@ -709,16 +709,6 @@ when assets load; unsupported expressions and missing fields fail loudly.
 Ordinary templates use strict MiniJinja evaluation. Both write escaping into
 the output buffer instead of allocating intermediate escaped strings.
 
-The export also gzip-compresses contiguous inert-template regions, encoded as
-base64 in inert JSON script elements. Gzip headers use a fixed timestamp and
-operating-system marker. The bundled decoder uses the browser's native
-`DecompressionStream`, validates the payload and UTF-8, and restores exact HTML
-at each region's original position before fragment expansion, search or sheet
-initialization. Visible page content remains native markup. A region is packed
-only when its complete payload is smaller; malformed payloads stop
-initialization. External asset sets supply `packing.js` and
-`templates/packed-region.html` alongside their other files.
-
 One HTML render shares reduced daily economies across floor tabs. A present
 snapshot is decoded and validated once; tabs retain their own cutoff and final
 state. This cache is temporary presentation data and adds no simulation,
