@@ -480,8 +480,9 @@ prevents further overcapacity deposits and retains supplies already stored.
 The leader holds only powers that have not been delegated. Officers hold their
 one named power. Probation controls store access; admission may be closed. A pool
 contains members' claims and preserves their sources. Membership copies no claim
-into a person's beliefs; consultation at a held hall does. Native members consult
-and contribute through the same acts as external controllers, at most once per day.
+into a person's beliefs; consultation at the guild address or any of its held halls
+does. Native members consult at those same locations and contribute through the same
+acts as external controllers, at most once per day.
 Personally charted places and open routes can be contributed from the member's
 map, with the same certainty as a statement or sale of that map knowledge.
 Consultation teaches those claims as the contributor's testimony; it does not

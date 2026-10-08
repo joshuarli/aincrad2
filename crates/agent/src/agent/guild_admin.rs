@@ -46,11 +46,13 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
  }
 fn knowledge(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
     let group=view.me.group.as_ref().expect("knowledge member");let guild=&group.guild;
-    if guild.knowledge_day!=view.time.day&&view.me.location==group.address {
+    if guild.knowledge_day==view.time.day {return;}
+    if view.me.location==group.address {
         let facts:Vec<_>=view.knowledge(content).filter(|belief|belief.confidence.get()>=content.tuning.assumption_confidence&&belief.learned.day()==view.time.day).take(usize::from(content.guilds.pool_capacity)).map(|belief|belief.fact).collect();
         if !facts.is_empty()&&acts.len()<MAX_ACTS_PER_TURN{acts.push(Act::Pool {facts});}
-        if guild.pool_count>0&&acts.len()<MAX_ACTS_PER_TURN {acts.push(Act::ConsultPool);}
     }
+    if guild.pool_count>0&&acts.len()<MAX_ACTS_PER_TURN
+        &&(view.me.location==group.address||guild.halls.iter().any(|hall|content.dwellings[hall.index()].location==view.me.location)) {acts.push(Act::ConsultPool);}
 }
 
 fn justice(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
@@ -70,4 +72,50 @@ fn justice(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         .filter(|wanted|view.relationships.with(wanted.person).is_some_and(|edge|edge.affinity<0)||super::social::name_standing(view,content,wanted.person)<0)
         .min_by_key(|wanted|wanted.person).map(|wanted|wanted.person);
     if let Some(target)=target&&available>0 {acts.push(Act::GuildBounty {target,amount:available});}
+}
+
+#[cfg(test)] mod tests {
+    use super::*;
+    use super::super::fixtures::{pack,view,subjective};
+    use a2_base::ids::*;
+    use a2_protocol::*;
+
+    fn hall_member()->(Content,Observation) {
+        let mut content=pack();let mut actor=view();
+        content.guilds.levels=(0..6).map(|_|a2_content::guilds::GuildLevel {members:12,..Default::default()}).collect();
+        content.guilds.pool_capacity=64;
+        content.dwellings=(0..3).map(|raw|a2_content::DwellingDef {id:DwellingId(raw),name:format!("Hall {raw}"),location:LocationId(raw),rung:a2_content::DwellingRung::Lease,rent_weekly:Some(100),price:None,beds:2,comfort:1,features:Vec::new(),furnish_slots:0,describe:String::new(),drawback:String::new()}).collect();
+        actor.me.location=LocationId(1);actor.here.location=actor.me.location;
+        actor.me.group=Some(GroupStatus {group:GroupId(0),name:"Company".into(),leader:Some(PlayerId(1)),members:vec![actor.me.id,PlayerId(1)],purse:0,dues:1,owed:0,loot:a2_base::GroupLoot::ByTurn,address:LocationId(0),loot_due:Vec::new(),store:Vec::new(),guild:GuildStatus {level:1,capacity:12,prestige:0,registration_shortfall:0,registration_members:5,registration_fee:600,rule:GuildRule::Founder,officers:Vec::new(),halls:vec![DwellingId(0),DwellingId(1)],works:Vec::new(),standards:Vec::new(),standards_changed:None,squads:Vec::new(),combat_commands:Vec::new(),aim:None,probation_days:0,open_admission:true,shelter:false,red:false,rank:GuildRank::Member,attack_order:None,knowledge_day:u32::MAX,standing:GuildStanding::default(),backing:None,grievances:Vec::new(),meeting:None,stances:Vec::new(),pool_count:1,missed_fees:0,next_level_fee:None,next_level_mark:None}});
+        (content,actor)
+    }
+
+    fn chosen(actor:&Observation,content:&mut Content)->Vec<Act> {
+        let held=subjective(actor,content);let mut chosen=Vec::new();
+        acts(&Deliberation::new(&held,content),content,&mut chosen);chosen
+    }
+
+    #[test] fn a_member_consults_at_a_second_guild_hall_without_publishing_remotely() {
+        let (mut content,mut actor)=hall_member();
+        assert_eq!(chosen(&actor,&mut content),vec![Act::ConsultPool]);
+        actor.me.location=LocationId(0);actor.here.location=actor.me.location;
+        let selected=chosen(&actor,&mut content);
+        assert!(selected.iter().any(|act|matches!(act,Act::Pool {facts} if !facts.is_empty())));
+        assert_eq!(selected.last(),Some(&Act::ConsultPool));
+    }
+
+    #[test] fn pool_consultation_requires_a_held_hall_a_fresh_day_and_known_claims() {
+        let (mut content,mut actor)=hall_member();
+        actor.me.location=LocationId(2);actor.here.location=actor.me.location;
+        assert!(chosen(&actor,&mut content).is_empty(),"an unrelated dwelling is not a guild hall");
+        actor.me.location=LocationId(1);actor.here.location=actor.me.location;
+        actor.me.group.as_mut().unwrap().guild.halls=vec![DwellingId(0)];
+        assert!(chosen(&actor,&mut content).is_empty(),"a hall no longer held cannot be consulted");
+        actor.me.group.as_mut().unwrap().guild.halls.push(DwellingId(1));
+        actor.me.group.as_mut().unwrap().guild.knowledge_day=actor.time.day;
+        assert!(chosen(&actor,&mut content).is_empty(),"consultation is limited to once per day");
+        actor.me.group.as_mut().unwrap().guild.knowledge_day=u32::MAX;
+        actor.me.group.as_mut().unwrap().guild.pool_count=0;
+        assert!(chosen(&actor,&mut content).is_empty(),"there is nothing to consult in an empty pool");
+    }
 }
