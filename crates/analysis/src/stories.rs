@@ -117,7 +117,7 @@ pub struct Teller<'a> { pub program: &'a Program, pub world: &'a World, pub cont
 
 impl Teller<'_> {
     fn template(&self, name: &str) -> &str {
-        &self.content.templates.iter().find(|template| template.name == name).unwrap_or_else(|| panic!("missing presentation template {name}")).text
+        &self.world.telling.template(name).unwrap_or_else(|| panic!("missing presentation template {name}")).text
     }
     fn person(&self, player: PlayerId) -> Told { Told::naming(crate::history::player_name(self.world, self.content, player), Entity::Player(player)) }
     fn day(&self, event: EventId) -> Told { self.world.chronicle[event.index()].time.day().to_string().into() }

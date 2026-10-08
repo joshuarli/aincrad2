@@ -4,7 +4,6 @@ pack "world"
 // `{held}` the one item it is about, `{chest}` and `{recipe}` what their names say.
 chronicle "key-taken" {
     significance 500
-    template "{finder} came away from {loc} with {thing}."
     actor "finder"
     commitment "order" optional=#true
     value "key-kind" type="item-kind"
@@ -12,14 +11,12 @@ chronicle "key-taken" {
 
 chronicle "harvest-spoiled" {
     significance 300
-    template "{harvester} wanted {thing} from the fight at {loc}, and the fight ruined what it is taken from."
     actor "harvester"
     value "material-kind" type="item-kind"
 }
 
 chronicle "chest-opened" {
     significance 600
-    template "{opener} found {chest} at {loc} and opened it."
     actor "opener"
     item "find" optional=#true
     value "chest" type="chest"
@@ -27,14 +24,12 @@ chronicle "chest-opened" {
 
 chronicle "chest-empty" {
     significance 500
-    template "{finder} went looking for {chest} at {loc} and found that someone had been there first."
     actor "finder"
     value "chest" type="chest"
 }
 
 chronicle "book-read" {
     significance 500
-    template "{reader} read {held} at {loc} and understood it."
     actor "reader"
     item "book"
     value "lessons-learned" type="number"
@@ -42,14 +37,12 @@ chronicle "book-read" {
 
 chronicle "book-bought" {
     significance 200
-    template "{buyer} bought {held} from a shop at {loc}."
     actor "buyer"
     item "book"
 }
 
 chronicle "book-sold" {
     significance 400
-    template "{seller} sold {held} to {buyer} at {loc}."
     actor "seller"
     actor "buyer"
     item "book"
@@ -59,7 +52,6 @@ chronicle "book-sold" {
 
 chronicle "book-lent" {
     significance 400
-    template "{lender} lent {held} to {borrower} at {loc}."
     actor "lender"
     actor "borrower"
     item "book"
@@ -68,7 +60,6 @@ chronicle "book-lent" {
 
 chronicle "book-returned" {
     significance 200
-    template "{borrower} gave {held} back to {lender} at {loc}."
     actor "borrower"
     actor "lender"
     item "book"
@@ -77,14 +68,12 @@ chronicle "book-returned" {
 
 chronicle "book-copied" {
     significance 500
-    template "{copyist} copied {held} out by hand at {loc}."
     actor "copyist"
     item "copy"
 }
 
 chronicle "book-found" {
     significance 500
-    template "{finder} came on {held} at {loc}."
     actor "finder"
     item "book"
     value "recovered" type="number"
@@ -92,14 +81,12 @@ chronicle "book-found" {
 
 chronicle "book-lost" {
     significance 600
-    template "{held} lay where {owner} fell at {loc}, with nobody to carry it out."
     actor "owner"
     item "book"
 }
 
 chronicle "lesson-given" {
     significance 500
-    template "{teacher} taught {pupil} to make {recipe} at {loc}."
     actor "teacher"
     actor "pupil"
     commitment "lesson"
@@ -110,7 +97,6 @@ chronicle "lesson-given" {
 
 chronicle "last-reader-died" {
     significance 800
-    template "With {reader} dead, nobody living has read {thing}."
     actor "reader"
     value "book-kind" type="item-kind"
 }

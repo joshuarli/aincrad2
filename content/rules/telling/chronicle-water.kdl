@@ -1,0 +1,8 @@
+pack "telling"
+
+sentence "hidden-water-found" "{finder} found a water nobody had shown them: {water}, at {loc}."
+sentence "rare-catch" "{angler} landed a {fish} at {loc}, the first of their life."
+sentence "trophy-catch" "{angler} landed a trophy {fish} at {loc}."
+sentence "named-fish-lost" "{angler} hooked {fish} at {loc}, and lost it."
+sentence "named-fish-landed" "{angler} landed {fish} at {loc}."
+sentence "water-secret-sold" "{seller} sold {buyer} the way to a hidden water for {value} col."

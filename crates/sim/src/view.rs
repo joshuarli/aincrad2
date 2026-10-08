@@ -107,7 +107,7 @@ mod tests {
         content.memory_kinds.push(MemoryKindDef {id:MemoryKindId(0),name:"party-member-died".into()});
         content.memory_kinds.push(MemoryKindDef {id:MemoryKindId(1),name:"commitment-broken".into()});
         content.facts.push(FactKindDef {id:FactKindId(0),name:"zone-danger".into(),args:vec![FactType::Location],value:FactType::Level,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:1,cap:128});
-        content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"wealth-loss".into(),significance:1,template:crate::tests::shipped_template("wealth-loss"),magnitude_curve:None,schema:crate::tests::shipped_schema("wealth-loss"),consequences:crate::tests::shipped_consequences("wealth-loss")});
+        content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"wealth-loss".into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema("wealth-loss"),consequences:crate::tests::shipped_consequences("wealth-loss")});
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),42);
         let private=world.create_item(ItemKindId(0),PlayerId(1), crate::ledger::Source::Birth);world.items[private.index()].kills=772244;
         let event=world.record(Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},LocationId(0));

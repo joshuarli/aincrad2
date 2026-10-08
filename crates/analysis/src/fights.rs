@@ -323,7 +323,7 @@ mod tests {
         let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let mut content=a2_cardinal::compile(&directory).unwrap();content.population.count=4;
         let pack=a2_cardinal::battle::compile_battle_unlocked(&directory).unwrap().0;
-        let mut world=World::new(&content,&pack,1);
+        let mut world=crate::test_run::told_world(&content,&pack,1);
         let players=vec![PlayerId(0),PlayerId(1)];let monster=content.monsters[0].id;
         let setup=world.encounter_setup(&players,monster,1,EpisodeId(0),0);
         let mut fight=FightRecord {id:FightId(10),time:SimTime(10),episode:EpisodeId(0),encounter_index:0,location:content.population.start,raid:None,expedition:None,monster,count:1,boss:None,players,setup,result:FightResult::Defeated,events:vec![],significance:1,digest:[0;32],choices:vec![],rewards:vec![]};
@@ -362,7 +362,7 @@ mod tests {
     #[test]
     fn an_injury_reads_in_a_history_as_it_does_in_a_journal() {
         let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
-        let world=World::new(&a2_cardinal::compile(&directory).unwrap(),&a2_cardinal::battle::compile_battle_unlocked(&directory).unwrap().0,0);
+        let world=crate::test_run::told_world(&a2_cardinal::compile(&directory).unwrap(),&a2_cardinal::battle::compile_battle_unlocked(&directory).unwrap().0,0);
         let pack=&world.battle;
         let parts=pack.bodies[pack.species[pack.bridge.as_ref().unwrap().player_species.index()].body.index()].parts.len();
         assert!(parts>1&&pack.wounds.len()>1);

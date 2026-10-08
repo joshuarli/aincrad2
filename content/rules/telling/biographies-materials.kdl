@@ -1,4 +1,4 @@
-pack "world"
+pack "telling"
 
 // Keys, chests, books and lessons, as a life story tells them.
 template "biography-key-ordered" {

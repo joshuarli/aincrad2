@@ -14,10 +14,6 @@ storylet "invite-hunting-party" {
     present "invite-hunting-party"
 }
 
-template "invite-hunting-party" {
-    text "{p0} invites {p1} to link HP bars and hunt as a party."
-}
-
 storylet "share-useful-discovery" {
     kind "offer"
     require "knows-valuable-fact"
@@ -30,10 +26,6 @@ storylet "share-useful-discovery" {
     weight 500
     cooldown-minutes 1440
     present "share-useful-discovery"
-}
-
-template "share-useful-discovery" {
-    text "{p0} shares a hard-won discovery with {p1}."
 }
 
 storylet "broker-offers-fact" {
@@ -49,10 +41,6 @@ storylet "broker-offers-fact" {
     weight 500
     cooldown-minutes 1440
     present "broker-offers-fact"
-}
-
-template "broker-offers-fact" {
-    text "{p0} offers {p1} knowledge worth col."
 }
 
 storylet "route-holder-offers-boss-navigation" {
@@ -72,10 +60,6 @@ storylet "route-holder-offers-boss-navigation" {
     present "route-holder-offers-boss-navigation"
 }
 
-template "route-holder-offers-boss-navigation" {
-    text "{p0} offers {p1} the way to the boss for col."
-}
-
 storylet "hunter-sells-material" {
     kind "offer"
     require "has-materials"
@@ -88,10 +72,6 @@ storylet "hunter-sells-material" {
     weight 500
     cooldown-minutes 1440
     present "hunter-sells-material"
-}
-
-template "hunter-sells-material" {
-    text "{p0} offers {p1} fresh monster materials."
 }
 
 storylet "smith-asks-material" {
@@ -109,10 +89,6 @@ storylet "smith-asks-material" {
     present "smith-asks-material"
 }
 
-template "smith-asks-material" {
-    text "{p0} begs {p1} for smithing materials."
-}
-
 storylet "meet-friend" {
     kind "offer"
     require "loyal"
@@ -125,10 +101,6 @@ storylet "meet-friend" {
     weight 500
     cooldown-minutes 1440
     present "meet-friend"
-}
-
-template "meet-friend" {
-    text "{p0} asks {p1} to meet face to face."
 }
 
 storylet "ask-safe-escort" {
@@ -146,10 +118,6 @@ storylet "ask-safe-escort" {
     present "ask-safe-escort"
 }
 
-template "ask-safe-escort" {
-    text "{p0} asks {p1} for a sword to walk beside through danger."
-}
-
 storylet "commission-upgrade" {
     kind "offer"
     require "needs-upgrade"
@@ -162,10 +130,6 @@ storylet "commission-upgrade" {
     weight 500
     cooldown-minutes 1440
     present "commission-upgrade"
-}
-
-template "commission-upgrade" {
-    text "{p0} asks {p1} to hammer steel into something stronger."
 }
 
 storylet "join-announced-raid" {
@@ -183,10 +147,6 @@ storylet "join-announced-raid" {
     present "join-announced-raid"
 }
 
-template "join-announced-raid" {
-    text "{p0} answers {p1}'s call against the floor boss."
-}
-
 storylet "make-new-friend" {
     kind "offer"
     require "loyal"
@@ -199,10 +159,6 @@ storylet "make-new-friend" {
     weight 500
     cooldown-minutes 1440
     present "make-new-friend"
-}
-
-template "make-new-friend" {
-    text "{p0} reaches out to {p1} in friendship."
 }
 
 storylet "frontliner-organizes-raid" {
@@ -220,6 +176,3 @@ storylet "frontliner-organizes-raid" {
     present "frontliner-organizes-raid"
 }
 
-template "frontliner-organizes-raid" {
-    text "{p0} sounds the raid call for {p1} to hear."
-}

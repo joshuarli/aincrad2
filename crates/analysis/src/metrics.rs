@@ -779,7 +779,7 @@ mod tests {
         let group=&mut content.encounter_tables[table.index()].groups[0];group.count=if lethal {3}else{1};group.weight=1;
         let monster=&mut content.monsters[group.monster.index()];monster.level=if lethal {3}else{1};
         if !lethal {content.tuning.xp_first_level=10;content.tuning.xp_growth=1150;content.tuning.encounter_xp=10;content.tuning.xp_danger=vec![(-255,1000)];}
-        let mut world=World::new(&content,battle_pack(),0);world.setup_external(PlayerId(0),0).unwrap();world.queue.clear();
+        let mut world=crate::test_run::told_world(&content,battle_pack(),0);world.setup_external(PlayerId(0),0).unwrap();world.queue.clear();
         for player in &mut world.players {player.body.location=location;player.policy.retreat_below=a2_base::Permille::ZERO;player.apothecary.belt.clear();}
         if players==2 {
             world.parties.push(Party {id:PartyId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],pending_members:vec![],active:true,suspended:false,hunts:0,loot_cursor:0});
@@ -798,7 +798,7 @@ mod tests {
         let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let mut content=a2_cardinal::compile(&root).unwrap();
         content.population.count=4;
-        let mut world=World::new(&content,battle_pack(),0);
+        let mut world=crate::test_run::told_world(&content,battle_pack(),0);
         for (player,level) in world.players.iter_mut().zip([1,3,5,100]) {player.body.level=level;}
         world.players[3].life=a2_sim::state::Life::Dead {at:a2_base::SimTime(0),event:a2_base::ids::EventId(0)};
         world.players[2].body.location=content.floors[1].locations[0];
@@ -826,7 +826,7 @@ mod tests {
     fn knowledge_world()->World {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=3;
-        let mut world=World::new(&content,&a2_battle::BattlePack::default(),0);world.queue.clear();world.propagation.clear();world
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),0);world.queue.clear();world.propagation.clear();world
     }
 
     #[test]
@@ -875,7 +875,7 @@ mod tests {
         use a2_sim::life::Earning;
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=5;
-        let mut world=World::new(&content,&a2_battle::BattlePack::default(),0);world.queue.clear();
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),0);world.queue.clear();
         let rule=|name:&str|u8::try_from(content.lifestyles.iter().position(|rule|content.traits[rule.earns.index()].name==name).unwrap()).unwrap();
         let had=|name:&str,days:u8|Earning {rule:rule(name),days,count:u16::from(days),last_day:0};
         let returns=content.leisure.returns_days;
@@ -894,7 +894,7 @@ mod tests {
         assert_eq!([read("leisure.shaken_days_share_permille.with_pastime"),read("leisure.shaken_days_share_permille.without_pastime")],[Some(75),Some(500)]);
         assert_eq!([read("leisure.lifestyle.scarred"),read("leisure.lifestyle.angler"),read("leisure.lifestyle_holders_share_permille")],[Some(1),Some(0),Some(250)]);
         let bare=Content::empty("no leisure");
-        assert!(measure(&World::new(&bare,&a2_battle::BattlePack::default(),0),&bare).values.keys().all(|name|!name.starts_with("leisure.")),"a pack with no pastimes measures none of it");
+        assert!(measure(&crate::test_run::told_world(&bare,&a2_battle::BattlePack::default(),0),&bare).values.keys().all(|name|!name.starts_with("leisure.")),"a pack with no pastimes measures none of it");
     }
 
     #[test]
@@ -929,7 +929,7 @@ mod tests {
         assert_eq!((measured.values["fights.afraid"],measured.values["deaths.afraid"]),(0,0));
         // A world with no fights in it has no styles to count.
         let empty_content=Content::empty("no fights");
-        assert!(!measure(&World::new(&empty_content,&a2_battle::BattlePack::default(),0),&empty_content).values.keys().any(|name|name.starts_with("style.")));
+        assert!(!measure(&crate::test_run::told_world(&empty_content,&a2_battle::BattlePack::default(),0),&empty_content).values.keys().any(|name|name.starts_with("style.")));
     }
 
     #[test]
@@ -946,7 +946,7 @@ mod tests {
         assert_eq!(measured.values["misinformation_injured_episodes"],1);
         assert_eq!(measured.values["misinformation_harm_attribution_unknown_episodes"],1);
         assert_eq!(measured.values["misinformation_recorded_context_coverage_permille"],0);
-        let empty_content=Content::empty("no encounters");let empty=measure(&World::new(&empty_content,&a2_battle::BattlePack::default(),0),&empty_content);
+        let empty_content=Content::empty("no encounters");let empty=measure(&crate::test_run::told_world(&empty_content,&a2_battle::BattlePack::default(),0),&empty_content);
         assert_eq!(empty.values["normal_encounter_participant_attempts"],0);
         assert!(!empty.values.contains_key("normal_encounter_death_rate_permille"));
         assert!(empty.unavailable.iter().any(|name|name=="normal_encounter_death_rate_permille"));
@@ -978,7 +978,7 @@ mod tests {
         let king=ItemKindId(0);
         let water=|id:u16,named_fish|a2_content::WaterDef {id:WaterId(id),name:format!("water {id}"),location:LocationId(0),hidden:id==1,describe:String::new(),stock_per_day:10,named_fish,catches:Vec::new()};
         content.waters=vec![water(0,Some(king)),water(1,None)];
-        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();world.propagation.clear();
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();world.propagation.clear();
         let mut caught=[[0u32;5];6];caught[a2_content::ItemRarity::Poor as usize]=[4,3,0,0,0];caught[a2_content::ItemRarity::Rare as usize][4]=2;
         world.waters=vec![WaterState {stock:3,tally:WaterTally {hours:30,empty:21,caught,hooked:3,lost:2,landed:1}},
             WaterState {stock:10,tally:WaterTally {hours:5,empty:4,caught:{let mut pool=[[0u32;5];6];pool[a2_content::ItemRarity::Poor as usize][1]=1;pool},hooked:0,lost:0,landed:0}}];
@@ -1009,7 +1009,7 @@ mod tests {
         // fed with that condition's end waiting in it, so this one has none.
         content.population.count=1;content.fare=None;
         let pond=content.waters.iter().find(|water|!water.hidden&&content.locations[water.location.index()].safe).expect("the floor has a water inside a town's walls").clone();
-        let mut world=World::new(&content,battle_pack(),3);world.setup_external(PlayerId(0),0).unwrap();world.queue.clear();
+        let mut world=crate::test_run::told_world(&content,battle_pack(),3);world.setup_external(PlayerId(0),0).unwrap();world.queue.clear();
         world.players[0].body.location=pond.location;
         for _ in 0..3 {
             world.pending=Some(PendingDecision {player:PlayerId(0),seq:0,attempt:0});
@@ -1037,7 +1037,7 @@ mod tests {
         content.floors.truncate(1);
         let first=content.floors[0].boss.unwrap();let (second,stray)=(BossId(first.0+1),BossId(first.0+2));
         content.floors.push(a2_content::FloorDef {number:2,locations:Vec::new(),monsters:Vec::new(),boss:Some(second),items:Vec::new(),vendors:Vec::new(),quests:Vec::new()});
-        let mut world=World::new(&content,&a2_battle::BattlePack::default(),0);world.chronicle.clear();
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),0);world.chronicle.clear();
         let none=measure(&world,&content);
         assert_eq!(none.values["floors_cleared"],0);
         assert!(!none.values.contains_key("clear_day"));
@@ -1063,7 +1063,7 @@ mod tests {
         use a2_base::ids::{CommitmentId,EventId,MarriageId};
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=4;
-        let mut world=World::new(&content,battle_pack(),0);world.chronicle.clear();
+        let mut world=crate::test_run::told_world(&content,battle_pack(),0);world.chronicle.clear();
         for (name,actors,bond,value) in [
             ("wedding",vec![0,1],Some(MarriageId(0)),0),("separated",vec![0,1],Some(MarriageId(0)),0),
             ("wedding",vec![0,2],Some(MarriageId(1)),0),("widowed",vec![0,2],Some(MarriageId(1)),0),
@@ -1084,7 +1084,7 @@ mod tests {
 
     #[test]
     fn recorded_context_coverage_includes_known_context_without_attributed_harm() {
-        let content=Content::empty("coverage");let mut world=World::new(&content,&a2_battle::BattlePack::default(),0);
+        let content=Content::empty("coverage");let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),0);
         world.misinformation_metrics=a2_sim::state::MisinformationMetrics {injured_episodes:3,attributed_harms:1,unknown_episodes:1};
         let measured=measure(&world,&content);
         assert_eq!(measured.values["misinformation_caused_harms"],1);

@@ -20,7 +20,7 @@ pub(crate) struct GuildBattleSupport {
         content.guilds.standards=(0..12).map(|_|GuildStandardDef {cost:10,cooldown_days:7,..Default::default()}).collect();
         content.dwellings.push(a2_content::DwellingDef {id:DwellingId(0),name:"Hall".into(),location:LocationId(0),rung:a2_content::DwellingRung::Lease,rent_weekly:Some(5),price:None,beds:6,comfort:2,features:Vec::new(),furnish_slots:10,describe:String::new(),drawback:String::new()});
         for name in ["guild-work-built","guild-work-dark","guild-work-lit","guild-standard-chosen","guild-squad-formed","guild-aim-set","guild-order-given"] {
-            content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:450,template:crate::tests::shipped_template(name),schema:crate::tests::shipped_schema(name),consequences:Vec::new(),magnitude_curve:None});
+            content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:450,schema:crate::tests::shipped_schema(name),consequences:Vec::new(),magnitude_curve:None});
         }
         content.resolve_runtime().unwrap();world.dwellings.push(Default::default());
         crate::guilds::tests::accept(&mut world,LEADER,MEMBER);

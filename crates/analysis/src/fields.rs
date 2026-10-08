@@ -342,7 +342,7 @@ mod tests {
     fn fixture()->(Content,World) {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=6;content.population.cast=false;
-        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();(content,world)
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();(content,world)
     }
     fn record(world:&mut World,content:&Content,kind:&str,actors:&[u32],value:i32)->EventId {
         let id=EventId(u32::try_from(world.chronicle.len()).unwrap());

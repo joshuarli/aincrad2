@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 49;
+pub const PACK_FORMAT: u32 = 50;
 
 #[macro_use]
 pub mod stats;
@@ -43,6 +43,7 @@ pub mod sheet;
 mod materials;
 pub use materials::{MaterialsDef, Need, StockMarketDef};
 pub mod codex;
+pub mod telling;
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct SourceFile {
@@ -182,7 +183,6 @@ pub struct Content {
     pub nerve_entries:Vec<NerveEntryDef>,
     pub pastime_tastes: Vec<PastimeTasteDef>,
     pub lifestyles: Vec<LifestyleDef>,
-    pub templates: Vec<TemplateDef>,
     pub names: Vec<String>,
     pub registry_refs: RegistryRefs,
 }
@@ -329,7 +329,6 @@ impl Content {
             stress_causes:Vec::new(), relationships:RelationshipRules::default(), nerve:NerveRules::default(), nerve_entries:Vec::new(),
             pastime_tastes: Vec::new(),
             lifestyles: Vec::new(),
-            templates: Vec::new(),
             names: Vec::new(),
             registry_refs: RegistryRefs::default(),
 

@@ -8,7 +8,7 @@ use a2_sim::World;
 use crate::Result;
 use serde::{Deserialize, Serialize};
 
-pub const RUN_FORMAT: u32 = 14;
+pub const RUN_FORMAT: u32 = 15;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RunMeta {
@@ -178,6 +178,9 @@ pub fn create(root: &Path, content: &Content, battle: &a2_battle::BattlePack, te
     fs::write(root.join("battle-text.pack"), text.to_bytes())?;
     fs::write(root.join("story.pack"), story.to_bytes())?;
     fs::write(root.join("codex.pack"), codex.to_bytes())?;
+    // A world told in no words is saved as one, so a run always has a pack of its own to be told again from.
+    let unworded = a2_content::telling::TellingPack { world_fingerprint: content.fingerprint(), words: Default::default() };
+    fs::write(root.join("telling.pack"), if world.telling.sentences_empty() { &unworded } else { &*world.telling }.to_bytes())?;
     write_snapshot(&root.join("snapshots/d000.bin"), world)?;
     write_inputs(&root.join("inputs.log"), &[])?;
     crate::weekly::Writer::begin(root,world)?.finish(world)
@@ -211,8 +214,12 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     let codex = a2_content::codex::CodexPack::from_bytes(&fs::read(root.join("codex.pack"))?)
         .map_err(|error| error.to_string())?;
     codex.check_world(&content.fingerprint()).map_err(|error| error.to_string())?;
-    let world = World::restore(&content, &battle, &fs::read(root.join("snapshots/final.bin"))?)
+    let telling = std::sync::Arc::new(a2_content::telling::TellingPack::from_bytes(&fs::read(root.join("telling.pack"))?)
+        .map_err(|error| error.to_string())?);
+    telling.check_world(&content.fingerprint()).map_err(|error| error.to_string())?;
+    let mut world = World::restore(&content, &battle, &fs::read(root.join("snapshots/final.bin"))?)
         .map_err(|error| error.to_string())?;
+    world.set_telling(telling.clone());
     if a2_sim::world::hex(&content.fingerprint()) != meta.content_fingerprint
         || world.content_fp != content.fingerprint() {
         return Err("run content fingerprint does not match stored pack".into());
@@ -226,7 +233,7 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     let inputs = read_inputs(&root.join("inputs.log"))?;
     if inputs != world.input_log { return Err("input log differs from final snapshot".into()); }
     crate::weekly::read(root,&world)?;
-    let floors = load_floors(root, &meta, &content, &battle, &world)?;
+    let floors = load_floors(root, &meta, &content, &battle, &world, &telling)?;
     let story_matches: Vec<a2_story::StoryMatch> = read_binary(&root.join("story-log.bin"))?;
     for matched in &story_matches {
         if usize::from(matched.pattern) >= story.definition.patterns.len() || matched.values.len() != story_program.variables(matched.pattern).len() { return Err("story log names a pattern outside its saved story pack".into()); }
@@ -242,12 +249,13 @@ pub fn load(root: &Path) -> Result<SavedRun> {
 /// run, at that minute, with that hash, ending on that floor's clear and holding a prefix
 /// of the run's inputs. The final world must list the same completions; the one it may
 /// add is a clear in a minute the run was saved inside, which has no settled state yet.
-fn load_floors(root: &Path, meta: &RunMeta, content: &Content, battle: &a2_battle::BattlePack, world: &World) -> Result<Vec<FloorSnapshot>> {
+fn load_floors(root: &Path, meta: &RunMeta, content: &Content, battle: &a2_battle::BattlePack, world: &World, telling: &std::sync::Arc<a2_content::telling::TellingPack>) -> Result<Vec<FloorSnapshot>> {
     let mut stored = Vec::with_capacity(meta.floors.len());
     for listed in &meta.floors {
         let mismatch = |what: &str| format!("stored snapshot of floor {} {what}", listed.floor);
-        let snapshot = World::restore(content, battle, &fs::read(floor_path(root, listed.floor))?)
+        let mut snapshot = World::restore(content, battle, &fs::read(floor_path(root, listed.floor))?)
             .map_err(|error| mismatch(&format!("cannot be restored: {error}")))?;
+        snapshot.set_telling(telling.clone());
         if snapshot.content_fp != world.content_fp || snapshot.seed != meta.seed || snapshot.players.len() != meta.players as usize
             || snapshot.time.0 != listed.minute || a2_sim::world::hex(&snapshot.hash()) != listed.hash {
             return Err(mismatch("does not match run metadata").into());

@@ -1,0 +1,70 @@
+pack "telling"
+
+template "biography-wound-infected" {
+    text "Carried {injury} that went bad in {location}."
+    many "Had a wound go bad {times} in all."
+}
+template "biography-limb-taken" {
+    text "Had a limb taken off in {location} to save the rest: {injury}."
+}
+template "biography-limb-taken-by" {
+    text "Had a limb taken off by {other} in {location} to save the rest: {injury}."
+}
+template "biography-took-limb" {
+    text "Took a limb off {other} in {location} to save their life."
+}
+template "biography-limb-lost-to-rot" {
+    text "Left a wound untreated until it took the limb, in {location}: {injury}."
+}
+template "biography-died-of-infection" {
+    text "Died in {location} of a wound nobody treated."
+}
+template "biography-bled-out" {
+    text "Bled out in {location} with nobody to bind the wound."
+}
+template "biography-bleeding-stopped" {
+    text "Was bleeding out in {location} and got it stopped in time."
+}
+template "biography-bleeding-stopped-by" {
+    text "Was bleeding out in {location}, and {other} stopped it."
+}
+template "biography-stopped-bleeding" {
+    text "Stopped {other} bleeding out in {location}."
+    many "Stopped {other} bleeding out in {location}, {times} in all."
+}
+template "biography-infection-cured-by" {
+    text "Had an infection ended by {other} in {location}."
+}
+template "biography-cured-infection" {
+    text "Ended an infection {other} carried, in {location}."
+    many "Ended an infection {other} carried, in {location}, {times} in all."
+}
+template "biography-practice-opened" {
+    text "Opened a practice in {location}."
+}
+template "biography-patient-seen" {
+    text "Saw {other} at the practice in {location}."
+    many "Saw {other} at the practice in {location}, {times} in all."
+}
+template "biography-forage-found" {
+    text "Found a way to {location} while off the path after herbs."
+}
+
+sentence "wound-infected" "{patient} carried {injury} that went bad at {loc}."
+sentence "infection-worsened" "The infection {patient} carried grew worse at {loc}, untreated."
+sentence "infection-cured" "The infection {patient} carried was ended at {loc}."
+sentence "infection-cured-by" "{healer} ended the infection {patient} carried, at {loc}."
+sentence "limb-taken" "A wound {patient} carried was past saving: at {loc} the limb was taken off to save the rest, leaving {injury}."
+sentence "limb-taken-by" "A wound {patient} carried was past saving: at {loc} {healer} took the limb off to save the rest, leaving {injury}."
+sentence "limb-lost-to-rot" "Nobody treated the wound {patient} carried, and at {loc} it took the limb: {injury}."
+sentence "died-of-infection" "Nobody ended the infection {deceased} carried, and at {loc} it killed them."
+sentence "bled-out" "{deceased} bled out at {loc} with nobody to bind the wound in time."
+sentence "bleeding-stopped" "{patient} was bleeding out at {loc}, and it was stopped in time."
+sentence "bleeding-stopped-by" "{patient} was bleeding out at {loc}, and {healer} stopped it in time."
+sentence "tended-self" "{patient} saw to their own wounds at {loc}."
+sentence "patient-seen" "{healer} saw {patient} at their practice in {loc}, for {value} col."
+sentence "healer-visited" "{patient} was seen by the healer of {loc}, for {value} col."
+sentence "practice-opened" "{healer} opened a practice at {loc}."
+sentence "practice-closed" "{healer} closed the practice they kept at {loc}."
+sentence "forage" "{foragers} went off the path at {loc} after what grows there."
+sentence "forage-found" "Off the path after herbs, {finder} came on a way to {loc} that nobody had shown them."

@@ -210,8 +210,8 @@ mod tests {
     #[test]
     fn chronicle_queries_respect_actor_kind_and_inclusive_time_bounds() {
         let mut content=Content::empty("query");
-        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(0),name:"death".into(),significance:10,magnitude_curve:None,template:"{actor} died".into(),schema:crate::test_run::shipped_schema("death"),consequences:Vec::new()});
-        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(0),name:"death".into(),significance:10,magnitude_curve:None,schema:crate::test_run::shipped_schema("death"),consequences:Vec::new()});
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
         world.chronicle=vec![event(0,10,1,None),event(1,20,2,None),event(2,30,1,None)];
         let matches=query(&world,&content,&ChronicleFilter{kind:Some("death"),actor:Some(PlayerId(1)),from:Some(SimTime(10)),to:Some(SimTime(20))});
         assert_eq!(matches.iter().map(|event|event.id).collect::<Vec<_>>(),vec![EventId(0)]);
@@ -221,7 +221,7 @@ mod tests {
     fn rescue_text_names_the_rescuer_before_the_saved_member_without_resurrection() {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=2;content.names[0]="Shun Ito".into();content.names[1]="Riku Sasaki".into();
-        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.players[0].name=a2_base::ids::NameId(0);world.players[1].name=a2_base::ids::NameId(1);
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);world.players[0].name=a2_base::ids::NameId(0);world.players[1].name=a2_base::ids::NameId(1);
         let mut saved=event(0,1440,0,None);saved.kind=content.chronicle_kinds.iter().find(|kind|kind.name=="saved").unwrap().id;
         saved.actors=vec![PlayerId(0),PlayerId(1)];saved.location=content.population.start;
         let text=render(&world,&content,&saved);
@@ -234,7 +234,7 @@ mod tests {
     fn a_told_event_names_its_reasons_and_leaves_out_what_each_weighed() {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=2;content.names[0]="Shun Ito".into();content.names[1]="Riku Sasaki".into();
-        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.players[0].name=a2_base::ids::NameId(0);world.players[1].name=a2_base::ids::NameId(1);
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);world.players[0].name=a2_base::ids::NameId(0);world.players[1].name=a2_base::ids::NameId(1);
         let mut adopted=event(0,1440,0,None);adopted.kind=content.chronicle_kinds.iter().find(|kind|kind.name=="goal-adopted").unwrap().id;adopted.location=content.population.start;
         let (fact,held)=(&content.facts[0],&content.traits[0]);
         adopted.reasons=vec![Reason {reference:ReasonRef::Consideration {id:a2_base::ids::ConsiderationId(0),name:"timid".into()},weight:801},
@@ -249,7 +249,7 @@ mod tests {
         let bare=sentence(&world,&adopted,&[]);
         assert!(bare.starts_with("Shun Ito ")&&!bare.contains("timid")&&!bare.contains('{'),"{bare}");
         // With no reasons to give, nothing is left of where they would have stood: no kind of the pack ends on a colon or empty brackets.
-        for kind in content.chronicle_kinds.iter().filter(|kind|kind.template.contains("{reasons}")) {
+        for kind in content.chronicle_kinds.iter().filter(|kind|world.telling.sentence(kind.id).is_some_and(|said|said.contains("{reasons}"))) {
             let mut plain=event(1,1440,0,None);plain.kind=kind.id;plain.location=content.population.start;plain.actors.push(PlayerId(1));
             let told=sentence(&world,&plain,&[]);
             assert!(!told.contains(": .")&&!told.contains("()")&&!told.ends_with(':')&&!told.contains(" ."),"{}: {told}",kind.name);
@@ -277,14 +277,14 @@ mod tests {
     }
     #[test]
     fn causal_references_survive_cycles_without_duplicate_events() {
-        let content=Content::empty("causes");let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        let content=Content::empty("causes");let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
         world.chronicle=vec![event(0,10,1,Some(EventId(1))),event(1,20,1,Some(EventId(0)))];
         assert_eq!(causal_chain(&world,EventId(1)).iter().map(|event|event.id).collect::<Vec<_>>(),vec![EventId(0),EventId(1)],"in the order they happened, each once");
     }
     #[test]
     fn causal_indexes_preserve_sparse_ids_and_chronological_commitment_causes() {
         use a2_base::ids::CommitmentId;
-        let content=Content::empty("sparse-causes");let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        let content=Content::empty("sparse-causes");let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
         let commitment=CommitmentId(99);
         let mut first=event(u32::MAX,10,0,None);first.commitment=Some(commitment);
         let mut middle=event(7,20,0,Some(first.id));middle.commitment=Some(commitment);
@@ -301,7 +301,7 @@ mod tests {
     fn propagation_causes_keep_the_received_value_before_later_corrections() {
         use a2_base::ids::FactKindId;
         use a2_sim::state::{FactKey,PropagationRecord,Source};
-        let mut world=World::new(&Content::empty("propagation"),&a2_battle::BattlePack::default(),1);
+        let mut world=crate::test_run::told_world(&Content::empty("propagation"),&a2_battle::BattlePack::default(),1);
         let key=FactKey {kind:FactKindId(0),a:0,b:0};
         for (time,learner,value,source) in [(1,0,7,Source::Observed),(2,1,7,Source::Told(PlayerId(0))),(3,0,9,Source::Observed),(4,2,7,Source::Told(PlayerId(1)))] {
             world.propagation.push(PropagationRecord {time:SimTime(time),learner:PlayerId(learner),key,value,confidence:a2_base::Permille::new(800),source,hops:0});
@@ -317,12 +317,12 @@ mod tests {
         use a2_content::CurveDef;
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=2;
-        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
         for player in &mut world.players {player.relations.clear();}
         world.players[1].relations.push(a2_sim::state::Relationship {fights:0,to:PlayerId(0),familiarity:a2_base::Permille::new(500),trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:false,last_contact:0,memories:vec![],seen:None,dead:false,occupation:None});
         content.tuning.significance_rarity_bonus=10;content.tuning.significance_participant_weight=3;content.tuning.significance_reversal_bonus=11;
         content.curves=vec![CurveDef {id:CurveId(0),name:"stakes".into(),curve:a2_base::fixed::Curve::new(&[(0,0),(10,50)]).unwrap()}];
-        content.chronicle_kinds=vec![ChronicleKindDef {id:ChronicleKindId(0),name:"upgrade".into(),significance:10,magnitude_curve:Some(CurveId(0)),template:"upgrade".into(),schema:crate::test_run::shipped_schema("upgrade"),consequences:Vec::new()},ChronicleKindDef {id:ChronicleKindId(1),name:"commitment-refused".into(),significance:20,magnitude_curve:None,template:"refusal".into(),schema:crate::test_run::shipped_schema("commitment-refused"),consequences:Vec::new()}];
+        content.chronicle_kinds=vec![ChronicleKindDef {id:ChronicleKindId(0),name:"upgrade".into(),significance:10,magnitude_curve:Some(CurveId(0)),schema:crate::test_run::shipped_schema("upgrade"),consequences:Vec::new()},ChronicleKindDef {id:ChronicleKindId(1),name:"commitment-refused".into(),significance:20,magnitude_curve:None,schema:crate::test_run::shipped_schema("commitment-refused"),consequences:Vec::new()}];
         let mut small=event(0,1,0,None);small.value=1;
         let mut large=event(1,2,0,None);large.value=10;large.actors.push(PlayerId(0));
         let mut refusal=event(2,3,0,None);refusal.kind=ChronicleKindId(1);refusal.value=1000000;
@@ -336,7 +336,7 @@ mod tests {
     fn biographies_keep_misinformation_evidence_on_a_close_call_without_capture_diagnostics() {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=1;
-        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
         world.chronicle=["wrong-belief-use","misinformation-attribution-unknown","misinformation-harm"].iter().enumerate().map(|(index,name)| {
             let mut recorded=event(index as u32,index as u32,0,None);
             recorded.kind=content.chronicle_kinds.iter().find(|kind|kind.name==*name).unwrap().id;

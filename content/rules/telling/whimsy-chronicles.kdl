@@ -1,0 +1,38 @@
+pack "telling"
+
+template "biography-named-find" {
+    text "Gathered {thing} in {location}."
+    many "Gathered {thing} in {location}."
+}
+template "biography-look-alike-taken" {
+    text "Mistook {thing} for its harmless double in {location}."
+    many "Mistook {thing} for its harmless double in {location}."
+}
+template "biography-look-alike-spotted" {
+    text "Recognized {thing} and left it growing in {location}."
+    many "Recognized {thing} and left it growing in {location}."
+}
+template "biography-treat-taken" {
+    text "Bought off {monster} with {thing} and left without a fight."
+    many "Bought off {monster} with {thing} and left without a fight."
+}
+template "biography-treat-wasted" {
+    text "Wasted {thing} on {monster}."
+    many "Wasted {thing} on {monster}."
+}
+template "biography-creature-driven-off" {
+    text "Kept {monster} away with {thing}."
+    many "Kept {monster} away with {thing}."
+}
+template "biography-creature-enraged" {
+    text "Enraged {monster} by offering {thing}."
+    many "Enraged {monster} by offering {thing}."
+}
+
+sentence "named-find" "{finder} gathered {ingredient_kind} in {loc}."
+sentence "look-alike-taken" "{finder} mistook {ingredient_kind} for its harmless double in {loc}."
+sentence "look-alike-spotted" "{finder} recognized {ingredient_kind} and left it where it grew in {loc}."
+sentence "treat-taken" "{monster} took {ingredient_kind}, leaving {giver} and their party free to leave."
+sentence "treat-wasted" "{giver} threw {ingredient_kind}, but {monster} ignored it."
+sentence "creature-driven-off" "{monster} kept its distance from {ingredient_kind} held by {giver}."
+sentence "creature-enraged" "{ingredient_kind} offered by {giver} sent {monster} into a rage."

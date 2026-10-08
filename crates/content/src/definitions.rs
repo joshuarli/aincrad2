@@ -346,7 +346,7 @@ pub enum StrainAmount { Rule, Value }
 /// Roles are compiled to their schema indices; no role name is resolved at runtime.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum ChronicleConsequence { Luck { role:u8, amount:i16 }, Deed { role:u8, kind:DeedKindId }, Karma { role:u8, amount:i16 }, Ease {role:u8,amount:u16,cause:Option<StressCauseId>}, Strain { role:u8, cause:StressCauseId, amount:StrainAmount, when:StrainWhen } }
-definition!(ChronicleKindDef { id:ChronicleKindId, name:String, significance:u16, template:String, magnitude_curve:Option<CurveId>, schema:ChronicleSchemaDef, consequences:Vec<ChronicleConsequence> });
+definition!(ChronicleKindDef { id:ChronicleKindId, name:String, significance:u16, magnitude_curve:Option<CurveId>, schema:ChronicleSchemaDef, consequences:Vec<ChronicleConsequence> });
 definition!(StoryletRoleDef { name:String, selector:String, requires:Vec<String> });
 definition!(StoryletDef { id:StoryletId, name:String,
     roles:Vec<StoryletRoleDef>, requires:Vec<String>, considerations:Vec<WeightedConsideration>,

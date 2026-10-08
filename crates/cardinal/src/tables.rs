@@ -147,7 +147,7 @@ fn chronicle_schema(source:&SourceNode)->Result<ChronicleSchemaDef> {
             Some(value)=>value.as_bool().ok_or_else(||source.error("optional must be a boolean"))?,
         };
         match child.name() {
-            "significance"|"template"|"magnitude-curve"|"strain"|"deed"|"karma"|"luck"|"ease"=>continue,
+            "significance"|"magnitude-curve"|"strain"|"deed"|"karma"|"luck"|"ease"=>continue,
             "actor"=>roles.push(ChronicleRoleDef {name:name.ok_or_else(||source.error("actor requires a role name"))?,value_type:ChronicleValueType::Id(ChronicleDomain::Person),optional}),
             "actors"=>{
                 let role=name.ok_or_else(||source.error("actors requires a role name"))?;
@@ -403,8 +403,7 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
                 let good=GoodDraw::parse(&r.s("good")?).ok_or_else(||source.error("unknown favourable draw direction"))?;
                 pack.chance_rules.push(ChanceRuleDef {kind,tag,good,lean:r.n("lean")?});
             },
-            "chronicle"=>pack.chronicle_kinds.push(ChronicleKindDef{id:ChronicleKindId(r.own()?),name:name()?,significance:r.n("significance")?,template:r.s("template")?,magnitude_curve:text(node,"magnitude-curve").map(|name|r.id("curve",&name).map(CurveId)).transpose()?,schema:chronicle_schema(source)?,consequences:chronicle_consequences(source,ids)?}),
-            "template"=>pack.templates.push(TemplateDef{name:name()?,text:r.s("text")?,many:text(node,"many")}),
+            "chronicle"=>pack.chronicle_kinds.push(ChronicleKindDef{id:ChronicleKindId(r.own()?),name:name()?,significance:r.n("significance")?,magnitude_curve:text(node,"magnitude-curve").map(|name|r.id("curve",&name).map(CurveId)).transpose()?,schema:chronicle_schema(source)?,consequences:chronicle_consequences(source,ids)?}),
             "storylet"=>{
                 // What is recognised in the chronicle is authored in the story pack; the world pack holds only what a person may offer.
                 if r.s("kind")?!="offer" {return Err(source.error("a world storylet is an offer; observe patterns belong to the story pack"));}
@@ -819,7 +818,6 @@ pub(super) fn validate(nodes:&[SourceNode],pack:&Content)->Result<()> {
     }
     for storylet in pack.storylets.iter().filter(|def|!pack.is_retired(def.id)) {
         if storylet.roles.len()>3{return Err(fail("storylet casts are bounded to four roles including their anchor"));}
-        if !pack.templates.iter().any(|template|template.name==storylet.present){return Err(fail("storylet presentation template is missing"));}
         if storylet.offer.is_none() || storylet.verb.is_none(){return Err(fail("offer storylets require an offer and its verb"));}
         if storylet.requires.iter().chain(storylet.roles.iter().flat_map(|role|role.requires.iter())).any(|predicate|!content_registry::view_predicate(predicate)){return Err(fail("offer storylet uses a predicate that does not read the actor's view"));}
         if storylet.roles.iter().any(|role|!content_registry::view_selector(&role.selector)){return Err(fail("offer role is not reachable through the actor's indexed view"));}
@@ -857,11 +855,11 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "crime"=>&["theft-strain","bribe-strain","lie-strain","stolen-sale-share","accusation-deeds","theft-col","lift-notice","take-notice","accusation-threshold","accusation-base","accusation-name-weight","penance-days","bribe-break-odds","bribe-price","robbery-fear","restitution","evil-chance","selfless-chance","vain-chance","light-fingered-chance"],
         "violence"=>&["passing-strain","harm-strain","kill-strain","duel-kill-strain","righteous-kill-strain","evil-kill-ease","kill-ceiling","unseen-kill-karma","righteousness-karma","vengeance-days","equal-strength","callous-strain","duel-kill-karma","duel-fame-divisor"],
         "renown"=>&["karma-limit","karma-settle","board-days","board-size","board-confidence","brag-confidence","proposal-weight","cost-threshold","envy","failure-strain","refusal-deed","fortune-odds"],
-        "commitment"=>&["grace-minutes"],"chronicle"=>&["significance","template","magnitude-curve","actor","actors","item","commitment","fact","value","second","caused","decided-by","strain","deed","karma","luck","ease"],
+        "commitment"=>&["grace-minutes"],"chronicle"=>&["significance","magnitude-curve","actor","actors","item","commitment","fact","value","second","caused","decided-by","strain","deed","karma","luck","ease"],
         "condition"=>&["title","slot","describe","lasts-minutes","graded","modifier","in-a-fight","then"],
         "habit"=>&["title","describe","gain-per-use","fade-per-day","tolerance-at","dependence-at","without","dry-days-to-clear"],
         "scale"=>&["quantity","describe","below","better","rung"],
-        "template"=>&["text","many"],"storylet"=>&["kind","role","require","consider","verb","offer","window-minutes","quantity","price-multiplier","weight","cooldown-minutes","present","base-price"],
+        "storylet"=>&["kind","role","require","consider","verb","offer","window-minutes","quantity","price-multiplier","weight","cooldown-minutes","present","base-price"],
         _=>&[]
     };
     let repeated=&["weapon","monster","pattern","tier","finisher","xp-danger","trait","tavern-session","drop","group","phase","needs","stock","point","goal","consider","step","role","require","abandon-if","teach","modifier","rung","background","buy","grant","comfort-food","temperament","friend","starts-with","kit","teaches","actor","strain","ease","deed","karma","luck"];

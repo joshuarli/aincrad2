@@ -1,6 +1,6 @@
 # Storytelling: a history worth reading
 
-Status: **plan, decisions taken (§9). ST0 done (its record is under ST0); ST0b is next.**
+Status: **plan, decisions taken (§9). ST0 and ST0b done (records under each); ST1 is next.**
 The content tree is taken as settled; nothing here waits on other work. Written from an
 audit of `runs/run.a7U388/history.html` (seed 1, 200 people, 60 days, floor 1 cleared on
 day 8, stalled on floor 2) and the code that produced it.
@@ -617,6 +617,35 @@ another world pack.
 
 Then `worldlab history <RUN> --telling <DIR> [--story <DIR>]` re-tells a saved run with
 the tree's current words and patterns. That is the authoring loop for everything after.
+
+**Done (steps 1 and 2; step 3 lands with the tellers it belongs to).**
+
+- **The pack.** `TellingPack` in `a2-content` (`telling.rs`, magic `A2TL`) holds the 247
+  named templates and one sentence for each of the 292 chronicle kinds, bound to the
+  world pack by its fingerprint. The offers' presentation templates are in it too: a
+  storylet keeps the *name* of its template, and the world puts it into words when an
+  offer is shown, so the matching an agent's decision rests on reads no words.
+- **The world pack lost** `Content.templates`, `ChronicleKindDef.template` and the
+  `template` declaration; a `template` left in a world file is refused as an unknown
+  category. `PACK_FORMAT` is 50 and `RUN_FORMAT` 15.
+- **The tree.** `content/rules/telling/` (`pack "telling"` files, moved by script from
+  the world files they were in, one telling file per source file) holds every sentence and
+  template. `ids.lock` is unchanged.
+- **Cardinal** compiles it (`a2-cardinal build-telling DIR -o OUT`) and refuses: a kind
+  with no sentence, a sentence naming a kind the world lacks or a token its kind does not
+  record, a template declared twice, and an offer whose template is missing.
+- **The world** holds the pack as it holds its content (`World::telling`, set with
+  `told_in`, skipped by the snapshot and the hash). A world with no pack tells an event as
+  its kind's name. `event_words`, the journal and offers read it; so do the biography,
+  the story teller and the notable-works teller, through the world.
+- **Runs** write and load `telling.pack`; `worldlab history|prose|bio|sample RUN
+  --telling DIR [--story DIR]` tell a saved run in the words (and patterns) a tree
+  holds now, without simulating.
+- **Tests.** The Cardinal tests above; a reworded sentence leaves the world pack's
+  fingerprint as it was and changes the telling pack's; a world run under two different
+  sets of words ends on one hash (`the_words_a_world_is_told_in_never_reach_what_happens_in_it`).
+- **Memory.** The pack is a shared immutable pack outside the world allocation, counted
+  with the content and the battle pack in the state bound.
 
 Tests: one that changes a moved sentence and requires the world fingerprint, and a
 short run's final hash, to be unchanged; the existing test that tells every event of a

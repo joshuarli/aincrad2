@@ -620,19 +620,22 @@ impl World {
     pub fn fight_for_event(&self,event:EventId)->Option<&FightRecord> {self.fights.iter().find(|fight|fight.events.binary_search(&event).is_ok())}
 
     /// Keeps a fight if it matters, and makes room by dropping what matters least (the oldest first).
-    /// The fight a boss fell in never makes room: there is one for each boss, and it is the fight its floor is told by.
+    /// Every attempt on a boss, floor boss or field boss, won or lost or run from, is kept for good and
+    /// counts against nothing: a boss's sheet links all the battles fought against it, and there are
+    /// few of them. The bound is on the ordinary fights.
     pub(crate) fn retain_fight(&mut self,record:FightRecord) {
         if record.significance==0 {return;}
         self.fights.push(record);
-        if self.fights.len()>usize::from(self.bridge().retained_fights) {
-            let fall=|fight:&FightRecord|fight.boss.is_some()&&fight.result==FightResult::Won;
-            let least=self.fights.iter().enumerate().min_by_key(|(_,fight)|(fall(fight),fight.significance,fight.id)).map(|(index,_)|index).expect("fights are kept");
+        if self.ordinary_fights()>usize::from(self.bridge().retained_fights) {
+            let least=self.fights.iter().enumerate().filter(|(_,fight)|fight.boss.is_none()).min_by_key(|(_,fight)|(fight.significance,fight.id)).map(|(index,_)|index).expect("ordinary fights are kept");
             self.fights.remove(least);
         }
     }
+    /// How many kept fights are not attempts on a boss, which are the ones the bound is on.
+    fn ordinary_fights(&self)->usize {self.fights.iter().filter(|fight|fight.boss.is_none()).count()}
 
     pub(crate) fn validate_fights(&self)->Result<(),String> {
-        if self.fights.len()>usize::from(self.battle.bridge.as_ref().map_or(0,|bridge|bridge.retained_fights)) {return Err("more fights are kept than the bound allows".into());}
+        if self.ordinary_fights()>usize::from(self.battle.bridge.as_ref().map_or(0,|bridge|bridge.retained_fights)) {return Err("more ordinary fights are kept than the bound allows".into());}
         if self.fights.windows(2).any(|pair|pair[0].id>=pair[1].id) {return Err("kept fights are out of order".into());}
         for fight in &self.fights {
             // A fight between people has no creatures: `count` is 0 and `monster` says nothing.

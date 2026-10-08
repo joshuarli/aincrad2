@@ -68,7 +68,7 @@ mod tests {
     fn a_runs_eating_drinking_habits_and_drunk_promises_are_counted_from_what_happened() {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=4;
-        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();
         let fare=content.fare.as_ref().expect("the shipped pack has rules for eating");
         for (player,(days,fed,spent_food,spent_drink)) in world.players.iter_mut().zip([(10,9,60,20),(10,6,30,0),(10,5,10,0),(0,0,0,0)]) {
             player.larder.tally=a2_sim::life::Tally {days,fed_days:fed,spent_food,spent_drink,..Default::default()};

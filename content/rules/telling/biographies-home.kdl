@@ -1,4 +1,4 @@
-pack "world"
+pack "telling"
 
 // An address: taking a place, losing it, and who it went to.
 template "biography-home-taken" {
@@ -19,7 +19,6 @@ template "biography-home-left" {
 template "biography-estate-sale" {
     text "{dwelling} in {location} was cleared, and what was kept there was sold."
 }
-
 // A household: who a person lived with, and how that ended.
 template "biography-household-joined" {
     text "Moved in with {others} at {dwelling} in {location}."
@@ -35,7 +34,6 @@ template "biography-store-emptied" {
 template "biography-store-robbed" {
     text "{others} left {dwelling} in {location} and took what was kept in its store."
 }
-
 // Where someone slept, told once of the whole life: a home and who shared it, the open,
 // or inns. What is counted is each long rest, of which a day may hold more than one. A
 // clause's `text` is for one of the thing and its `many` for more.

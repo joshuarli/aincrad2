@@ -327,8 +327,9 @@ where they are made (`World::record`, the end of `engage`, `start_action`).
 `expedition_of_fight` and `expedition_of_event` find them by what they held. A group
 that parts while out stays one expedition until each of them is home; two groups that
 meet out there stay two, and a fight they share is in both logs and names the first's.
-The fight a boss fell in is never dropped from the kept fights, so a raid's sheet can
-always open it.
+Every attempt on a boss, floor boss or field boss, won or lost, is kept for good and
+counts against no bound, so a boss's sheet and a raid's sheet can always open every battle
+fought against it.
 
 ### Traps, hidden rooms and chance
 
@@ -914,7 +915,7 @@ World-owned state is counted in the same bound but not per player:
   contain no inferred remainder. `validate_invariants` checks every physical row,
   classified money totals, and shop col columns against their money categories.
 
-- **Kept fights.** At most `retained-fights` (64 shipped) records, each 288 B inline plus
+- **Kept fights.** At most `retained-fights` (64 shipped) records of ordinary fights, and every attempt on a boss besides, each 288 B inline plus
   backing for the setup, choices, players, events and rewards. Each entrant carries an
   8 B optional opaque company identity plus bounded personal bonds and optional
   frozen nerve levels and weighted fight entries. Engine stress and test ledgers are

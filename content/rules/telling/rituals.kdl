@@ -1,0 +1,31 @@
+pack "telling"
+
+template "biography-picnic" {
+    text "Shared {food} with {other} at {moment} in {location}."
+    many "Shared {food} with {other} at {moment}."
+}
+template "biography-picnic-spoiled" {
+    text "Brought {food} to {moment} with {other}; the picnic was spoiled."
+    many "A picnic with {other} at {moment} was spoiled."
+}
+template "biography-gift-welcomed" {
+    text "Their gift of {thing} to {other} was welcomed."
+    many "Their gift of {thing} to {other} was welcomed."
+}
+template "biography-gift-slighted" {
+    text "Their gift of {thing} to {other} was taken as a slight."
+    many "Their gift of {thing} to {other} was taken as a slight."
+}
+template "biography-gift-welcome-received" {
+    text "Welcomed {thing}, a gift from {other}."
+    many "Welcomed {thing} from {other}."
+}
+template "biography-gift-slight-received" {
+    text "Took {other}'s gift of {thing} as a slight."
+    many "Took {other}'s gift of {thing} as a slight."
+}
+
+sentence "picnic" "{host} and {companion} shared {food} at {moment} in {loc}."
+sentence "picnic-spoiled" "{host} brought {food} for {companion}, but their picnic at {moment} was spoiled."
+sentence "gift-welcomed" "{giver} gave {gift} to {recipient}, who welcomed it."
+sentence "gift-slighted" "{giver} gave {gift} to {recipient}, who took it as a slight."

@@ -458,7 +458,8 @@ fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, story
         let partners=roles.iter().all(|role|!role.is_empty());
         if let Some(counts)=diagnostics {counts.note(crate::instrumentation::Stage::OfferPartners,None,if partners {Ok(())}else{Err(crate::instrumentation::Reason::TargetUnavailable)});}
         if !partners {continue;}
-        let description = runtime.template.map_or(storylet.present.as_str(), |index| content.templates[index].text.as_str());
+        // An offer matched here names its presentation; the world puts it into words when it is shown.
+        let description = storylet.present.as_str();
         let mut expansion = OfferExpansion { matches: Vec::new(), count: 0, claimed, description, available };
         let facts = OfferFacts::for_storylet(view, content, storylet);
         expand(view, content, storylet, &mut vec![view.me.id], &mut expansion, &facts, &roles);

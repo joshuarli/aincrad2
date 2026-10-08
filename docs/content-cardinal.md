@@ -615,7 +615,7 @@ for other behavior and adds no per-agent state.
   selectors and conditions; subgoal depth ≤ 1; the expanded steps fit
   `MAX_INTENTION_STEPS`.
 - Every verb has a resolver, a `describe` string and valid durations, and every
-  chronicle kind it can emit has a template.
+  chronicle kind it can emit has a sentence in the telling pack.
 - Fact kinds whose truth is not `none` have a registered truth function; a fact
   has at most two arguments, a floor in 0..1000 and a cap in 1..256.
 - An active relationship rule with `memory #true` has an active same-name
@@ -656,8 +656,12 @@ for other behavior and adds no per-agent state.
 tuning and population, locations, edges, monsters, encounter tables, patterns,
 bosses, items, upgrades, vendors, quests, skills, facts, traits, drift rules, curves,
 considerations, careers, goals, methods, verbs, relationship rules, memory kinds,
-commitment kinds, chronicle kinds, storylets, conditions, habits, scales, templates,
-names and the registry names used. A table's index is its ID.
+commitment kinds, chronicle kinds, storylets, conditions, habits, scales,
+names and the registry names used. A table's index is its ID. None of the words a
+reader sees are in it: sentences and templates are the telling pack's
+(`crates/content/src/telling.rs`, compiled by `a2-cardinal build-telling DIR -o OUT`
+against the world pack of the same tree), which carries the world pack's fingerprint
+and is outside it. Rewording leaves the world's fingerprint as it was.
 
 - Serialized with `postcard` behind the magic `A2PK` and `PACK_FORMAT` as a
   little-endian `u32`; **fingerprint = blake3(pack bytes)**. Any other format is

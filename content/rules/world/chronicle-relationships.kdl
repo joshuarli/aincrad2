@@ -2,7 +2,6 @@ pack "world"
 
 chronicle "date-kept" {
     significance 350
-    template "{suitor} and {companion} kept their date in {loc}."
     actor "suitor"
     actor "companion"
     commitment "promise"
@@ -10,7 +9,6 @@ chronicle "date-kept" {
 
 chronicle "wedding" {
     significance 850
-    template "{husband} and {wife} married in {loc}, promising faithfulness to one another."
     actor "husband"
     actor "wife"
     commitment "promise"
@@ -19,7 +17,6 @@ chronicle "wedding" {
 
 chronicle "intimacy-shared" {
     significance 400
-    template "{lover} and {partner} shared private intimacy. The moment passed quietly, leaving them closer."
     actor "lover"
     actor "partner"
     commitment "promise"
@@ -28,7 +25,6 @@ chronicle "intimacy-shared" {
 chronicle "fidelity-breached" {
     karma "unfaithful" -30
     significance 800
-    template "{unfaithful} shared intimacy with {lover}, breaking their marriage vow."
     actor "unfaithful"
     actor "lover"
     value "bond" type="marriage"
@@ -36,7 +32,6 @@ chronicle "fidelity-breached" {
 
 chronicle "affair-discovered" {
     significance 750
-    template "{learner} heard a sourced claim of an affair between {accused} and {lover}."
     actor "learner"
     actor "accused"
     actor "lover"
@@ -45,7 +40,6 @@ chronicle "affair-discovered" {
 
 chronicle "affair-accused" {
     significance 650
-    template "{accuser} accused {accused} of an affair with {lover}."
     actor "accuser"
     actor "accused"
     actor "lover"
@@ -54,7 +48,6 @@ chronicle "affair-accused" {
 
 chronicle "affair-denied" {
     significance 600
-    template "{denier} denied to {listener} having an affair with {lover}."
     actor "denier"
     actor "listener"
     actor "lover"
@@ -63,7 +56,6 @@ chronicle "affair-denied" {
 chronicle "affair-confessed" {
     deed "confessor" "admitted-betrayal"
     significance 800
-    template "{confessor} admitted to {listener} having an affair with {lover}."
     actor "confessor"
     actor "listener"
     actor "lover"
@@ -71,7 +63,6 @@ chronicle "affair-confessed" {
 
 chronicle "reconciled" {
     significance 800
-    template "{forgiver} and {spouse} chose to reconcile, carrying what had happened with them."
     actor "forgiver"
     actor "spouse"
     commitment "promise"
@@ -80,7 +71,6 @@ chronicle "reconciled" {
 chronicle "spouse-cared" {
     deed "carer" "faithful-care"
     significance 450
-    template "{carer} stayed to care for {spouse} in {loc}."
     actor "carer"
     actor "spouse"
     value "bond" type="marriage"
@@ -88,7 +78,6 @@ chronicle "spouse-cared" {
 
 chronicle "separated" {
     significance 850
-    template "{leaver} separated from {spouse}, ending their marriage."
     actor "leaver"
     actor "spouse"
     value "bond" type="marriage"
@@ -96,7 +85,6 @@ chronicle "separated" {
 
 chronicle "widowed" {
     significance 900
-    template "{survivor} lost their spouse {deceased} and became widowed."
     actor "survivor"
     actor "deceased"
     value "bond" type="marriage"
@@ -104,7 +92,6 @@ chronicle "widowed" {
 
 chronicle "relationship-interrupted" {
     significance 300
-    template "{withdrawer} and {companion} ended their shared time before it was complete."
     actor "withdrawer"
     actor "companion"
     commitment "promise"

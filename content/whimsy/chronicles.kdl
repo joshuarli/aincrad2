@@ -12,28 +12,24 @@ verb "throw-treat" {
 }
 chronicle "named-find" {
     significance 180
-    template "{finder} gathered {ingredient_kind} in {loc}."
     actor "finder"
     value "ingredient_kind" type="item-kind"
     caused
 }
 chronicle "look-alike-taken" {
     significance 360
-    template "{finder} mistook {ingredient_kind} for its harmless double in {loc}."
     actor "finder"
     value "ingredient_kind" type="item-kind"
     caused
 }
 chronicle "look-alike-spotted" {
     significance 230
-    template "{finder} recognized {ingredient_kind} and left it where it grew in {loc}."
     actor "finder"
     value "ingredient_kind" type="item-kind"
     caused
 }
 chronicle "treat-taken" {
     significance 430
-    template "{monster} took {ingredient_kind}, leaving {giver} and their party free to leave."
     actor "giver"
     second "monster" type="monster"
     value "ingredient_kind" type="item-kind"
@@ -41,7 +37,6 @@ chronicle "treat-taken" {
 }
 chronicle "treat-wasted" {
     significance 150
-    template "{giver} threw {ingredient_kind}, but {monster} ignored it."
     actor "giver"
     second "monster" type="monster"
     value "ingredient_kind" type="item-kind"
@@ -49,7 +44,6 @@ chronicle "treat-wasted" {
 }
 chronicle "creature-driven-off" {
     significance 320
-    template "{monster} kept its distance from {ingredient_kind} held by {giver}."
     actor "giver"
     second "monster" type="monster"
     value "ingredient_kind" type="item-kind"
@@ -57,37 +51,9 @@ chronicle "creature-driven-off" {
 }
 chronicle "creature-enraged" {
     significance 400
-    template "{ingredient_kind} offered by {giver} sent {monster} into a rage."
     actor "giver"
     second "monster" type="monster"
     value "ingredient_kind" type="item-kind"
     caused
 }
-template "biography-named-find" {
-    text "Gathered {thing} in {location}."
-    many "Gathered {thing} in {location}."
-}
-template "biography-look-alike-taken" {
-    text "Mistook {thing} for its harmless double in {location}."
-    many "Mistook {thing} for its harmless double in {location}."
-}
-template "biography-look-alike-spotted" {
-    text "Recognized {thing} and left it growing in {location}."
-    many "Recognized {thing} and left it growing in {location}."
-}
-template "biography-treat-taken" {
-    text "Bought off {monster} with {thing} and left without a fight."
-    many "Bought off {monster} with {thing} and left without a fight."
-}
-template "biography-treat-wasted" {
-    text "Wasted {thing} on {monster}."
-    many "Wasted {thing} on {monster}."
-}
-template "biography-creature-driven-off" {
-    text "Kept {monster} away with {thing}."
-    many "Kept {monster} away with {thing}."
-}
-template "biography-creature-enraged" {
-    text "Enraged {monster} by offering {thing}."
-    many "Enraged {monster} by offering {thing}."
-}
+

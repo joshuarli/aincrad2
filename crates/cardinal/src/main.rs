@@ -26,6 +26,8 @@ Commands:
       Show the backward binding plan for an observer pattern.
   build-codex <DIR> -o, --out <OUT>
       Compile what is said of the world's things against the world pack of the same tree.
+  build-telling <DIR> -o, --out <OUT>
+      Compile the words the world is told in against the world pack of the same tree.
   codex-gaps <DIR>
       List every item, place and creature of the tree's world pack the codex leaves unsaid.
 
@@ -34,7 +36,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS: [&str; 9] = ["build", "build-battle", "check-bridge", "build-battle-text", "build-scenarios", "build-story", "story-explain", "build-codex", "codex-gaps"];
+const COMMANDS: [&str; 10] = ["build", "build-battle", "check-bridge", "build-battle-text", "build-scenarios", "build-story", "story-explain", "build-codex", "build-telling", "codex-gaps"];
 
 enum Cmd {
     Build { dir: PathBuf, out: PathBuf, overlay: Vec<PathBuf> },
@@ -45,6 +47,7 @@ enum Cmd {
     BuildStory { dir: PathBuf, world_pack: PathBuf, out: PathBuf, overlay: Vec<PathBuf> },
     StoryExplain { dir: PathBuf, storylet: String, overlay: Vec<PathBuf> },
     BuildCodex { dir: PathBuf, out: PathBuf },
+    BuildTelling { dir: PathBuf, out: PathBuf },
     CodexGaps { dir: PathBuf },
 }
 
@@ -82,7 +85,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         match (name.as_str(), arg) {
             (_, Short('h') | Long("help")) => return Ok(Parsed::Help),
             (_, Value(value)) => values.push(value),
-            ("build" | "build-battle" | "build-battle-text" | "build-scenarios" | "build-story" | "build-codex", Short('o') | Long("out")) => out = Some(path(&mut parser)?),
+            ("build" | "build-battle" | "build-battle-text" | "build-scenarios" | "build-story" | "build-codex" | "build-telling", Short('o') | Long("out")) => out = Some(path(&mut parser)?),
             ("build" | "build-story" | "story-explain", Long("overlay")) => overlay.push(path(&mut parser)?),
             ("build-battle", Long("with")) => layers.push(path(&mut parser)?),
             ("build-battle-text" | "build-scenarios", Long("battle-pack")) => battle_pack = Some(path(&mut parser)?),
@@ -99,6 +102,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         "build-story" => { let [dir] = positionals(values, ["DIR"])?; Cmd::BuildStory { dir, world_pack: required(world_pack, "--world-pack")?, out: required(out, "--out")?, overlay } }
         "story-explain" => { let [dir, storylet] = <[OsString; 2]>::try_from(values).map_err(|values| format!("{}", if values.is_empty() { "missing argument <DIR>" } else if values.len()==1 { "missing argument <STORYLET>" } else { "unexpected extra argument" }))?; Cmd::StoryExplain { dir: PathBuf::from(dir), storylet: storylet.into_string().map_err(|_| "storylet names must be valid UTF-8")?, overlay } }
         "build-codex" => { let [dir] = positionals(values, ["DIR"])?; Cmd::BuildCodex { dir, out: required(out, "--out")? } }
+        "build-telling" => { let [dir] = positionals(values, ["DIR"])?; Cmd::BuildTelling { dir, out: required(out, "--out")? } }
         "codex-gaps" => { let [dir] = positionals(values, ["DIR"])?; Cmd::CodexGaps { dir } }
         other => unreachable!("{other} is in COMMANDS but has no case"),
     };
@@ -185,6 +189,11 @@ fn run(cmd: Cmd) -> Result<()> {
         Cmd::BuildCodex { dir, out } => {
             let world = a2_cardinal::compile(&dir)?;
             let pack = a2_cardinal::codex::compile(&dir, &world)?;
+            write(&out, pack.to_bytes(), pack.fingerprint())
+        }
+        Cmd::BuildTelling { dir, out } => {
+            let world = a2_cardinal::compile(&dir)?;
+            let pack = a2_cardinal::telling::compile(&dir, &world)?;
             write(&out, pack.to_bytes(), pack.fingerprint())
         }
         Cmd::CodexGaps { dir } => {

@@ -6,7 +6,6 @@ pack "world"
 
 chronicle "recipe-first" {
     significance 500
-    template "{maker} made {recipe} at {loc}: the first of it anyone in this world had made."
     actor "maker"
     item "piece" optional=#true
     value "recipe" type="recipe"
@@ -14,7 +13,6 @@ chronicle "recipe-first" {
 
 chronicle "made-rare" {
     significance 700
-    template "{maker} made {item} at {loc}, {gear-grade} work of a kind no shop sells."
     actor "maker"
     actor "customer" optional=#true
     item "piece"
@@ -24,7 +22,6 @@ chronicle "made-rare" {
 
 chronicle "masterwork" {
     significance 900
-    template "{maker} finished a masterwork at {loc}: {item}."
     actor "maker"
     item "piece"
     value "recipe" type="recipe"
@@ -34,7 +31,6 @@ chronicle "masterwork" {
 
 chronicle "made-to-order" {
     significance 300
-    template "{maker} made {recipe} to {customer}'s order at {loc}."
     actor "maker"
     actor "customer" optional=#true
     item "piece" optional=#true
@@ -44,21 +40,18 @@ chronicle "made-to-order" {
 
 chronicle "batch-laid" {
     significance 100
-    template "{maker} laid down a batch of {recipe} at {loc}."
     actor "maker"
     value "recipe" type="recipe"
 }
 
 chronicle "batch-opened" {
     significance 200
-    template "{maker} opened a batch at {loc} and found it {fare-grade}."
     actor "maker"
     value "grade" type="number"
 }
 
 chronicle "recipe-worked-out" {
     significance 600
-    template "{maker} worked out how {recipe} is made, at {loc}, with nobody to teach it."
     actor "maker"
     value "recipe" type="recipe"
 }
@@ -66,14 +59,12 @@ chronicle "recipe-worked-out" {
 // `{finest}` is what was made and `{finest-grade}` how good it came out.
 chronicle "finest-yet" {
     significance 600
-    template "{maker} made {finest} at {loc}: {finest-grade} work, and nothing of its craft in this world had yet been as good."
     actor "maker"
     value "recipe-and-grade" type="number"
 }
 
 chronicle "taken-apart" {
     significance 300
-    template "{maker} took {item} apart at {loc} to learn how it was made."
     actor "maker"
     item "piece"
     value "learned" type="number"
@@ -84,7 +75,6 @@ chronicle "taken-apart" {
 // food, drink and remedies only when they are better than a tavern serves or of a rare kind.
 chronicle "made" {
     significance 300
-    template "{maker} made {made} at {loc}."
     actor "maker"
     actor "customer" optional=#true
     item "piece" optional=#true
@@ -95,7 +85,6 @@ chronicle "made" {
 // What became of a followed count: `{lot}` is how many of what, and whose making or catch.
 chronicle "lot-passed" {
     significance 150
-    template "{giver} passed {lot} to {recipient} at {loc}."
     actor "giver"
     actor "recipient"
     commitment "transfer" optional=#true
@@ -104,14 +93,12 @@ chronicle "lot-passed" {
 
 chronicle "lot-used" {
     significance 150
-    template "{user} had {lot} at {loc}."
     actor "user"
     value "lot-and-quantity" type="number"
 }
 
 chronicle "lot-sold" {
     significance 150
-    template "{seller} sold {lot} to a shop at {loc}."
     actor "seller"
     value "lot-and-quantity" type="number"
 }

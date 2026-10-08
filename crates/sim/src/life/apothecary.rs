@@ -628,7 +628,7 @@ pub(crate) mod tests {
             let mut content=shelf_content();let tool=ItemKindId(8);
             content.remedies.iter_mut().find(|remedy|remedy.item==tool).unwrap().kind=RemedyKind::Net;
             let name=ChronicleName::ToolTurnedFight.name();
-            content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,magnitude_curve:None,template:crate::tests::shipped_template(name),schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});
+            content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});
             content.world_physics.tool_turn_vitality_below=vitality_below;content.world_physics.tool_turn_min_foes=min_foes;
             let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);let me=PlayerId(0);
             world.links.consumables[tool.index()]=Some(a2_battle::ItemRef(0));

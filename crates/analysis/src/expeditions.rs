@@ -269,7 +269,7 @@ mod tests {
     fn shipped()->(Content,World) {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=5;content.population.cast=false;content.resolve_runtime().unwrap();
-        let world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        let world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
         (content,world)
     }
     fn outing(content:&Content,id:u32,company:Band,members:&[u32],deepest:&str,depth:u8,tally:Tally)->Expedition {

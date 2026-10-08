@@ -1,0 +1,38 @@
+pack "telling"
+
+template "biography-moment-found" {
+    text "Stopped in {location} and found {moment}. {wonder}"
+    many "Found {moment} in {location}. {wonder}"
+}
+template "biography-moment-shared" {
+    text "Shared {moment} with {other} in {location}."
+    many "Shared {moment} with {other} in {location}."
+}
+template "biography-moment-named" {
+    text "Named {moment} {name}."
+    many "Named {moment} {name}."
+}
+template "biography-keepsake-given" {
+    text "Gave {thing} to {other}, with the story of {moment}."
+    many "Gave {thing} to {other}, with the story of {moment}."
+}
+template "biography-keepsake-received" {
+    text "Received {thing} from {other}, with the story of {moment}."
+    many "Received {thing} from {other}, with the story of {moment}."
+}
+template "biography-way-earned" {
+    text "A broadening journal made them {way}, at level {level}."
+    many "A broadening journal made them {way}, at level {level}."
+}
+template "biography-way-lost" {
+    text "Their {way} way of life faded to level {level} without new experience."
+    many "Their {way} way of life faded to level {level} without new experience."
+}
+
+sentence "moment-found" "{finder} stopped in {loc} and discovered {moment}{?eased, easing {#eased point|points} of strain}."
+sentence "moment-echo" "{finder} found a faint echo of {moment} in {loc}."
+sentence "moment-shared" "{finder} and {companion} shared {moment} in {loc}."
+sentence "moment-named" "{finder} gave {moment} a name of their own."
+sentence "keepsake-given" "{giver} gave {keepsake} to {recipient}, carrying the story of {moment}."
+sentence "way-earned" "A widening journal made {who} {way}, at level {level}."
+sentence "way-lost" "Without new discoveries, {who}'s {way} faded to level {level}."

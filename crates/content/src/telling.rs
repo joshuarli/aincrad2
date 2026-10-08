@@ -1,0 +1,110 @@
+//! The telling pack: the words the world is told in.
+//!
+//! Every sentence a reader sees that is not a name or a number comes from here: the
+//! templates the life stories and chapters are built from, the sentence of each kind of
+//! chronicle event, and how an offer describes itself. The simulation may say these
+//! (a journal entry, an offer's description) but nothing decides on them and nothing
+//! hashes them, so the pack is compiled apart from the world pack. Rewording a
+//! sentence therefore never changes the fingerprint a run is replayed under. It carries
+//! the fingerprint of the world pack its kinds were resolved against, since ids differ
+//! from one world pack to the next.
+
+use serde::{Deserialize, Serialize};
+use crate::TemplateDef;
+
+pub const TELLING_FORMAT: u32 = 1;
+const TELLING_MAGIC: [u8; 4] = *b"A2TL";
+
+/// What a pack tells in. `sentences` has one entry for each chronicle kind of the world
+/// pack, in kind id order, so a kind's sentence is found by its id.
+#[derive(Clone, Default, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct Words {
+    pub templates: Vec<TemplateDef>,
+    pub sentences: Vec<String>,
+}
+
+#[derive(Clone, Default, PartialEq, Eq, Debug)]
+pub struct TellingPack { pub world_fingerprint: [u8; 32], pub words: Words }
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum TellingLoadError {
+    NotATellingPack,
+    Truncated,
+    Decode,
+    Format { found: u32, expected: u32 },
+    WorldFingerprint,
+}
+
+impl core::fmt::Display for TellingLoadError {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        match self {
+            Self::NotATellingPack => write!(f, "not an aincrad2 telling pack (bad magic)"),
+            Self::Truncated => write!(f, "telling pack header is truncated"),
+            Self::Decode => write!(f, "telling pack decode error"),
+            Self::Format { found, expected } => write!(f, "telling pack format {found}, expected {expected}"),
+            Self::WorldFingerprint => write!(f, "telling pack was compiled against a different world pack fingerprint"),
+        }
+    }
+}
+
+impl std::error::Error for TellingLoadError {}
+
+impl TellingPack {
+    pub fn to_bytes(&self) -> Vec<u8> {
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(&TELLING_MAGIC);
+        bytes.extend_from_slice(&TELLING_FORMAT.to_le_bytes());
+        bytes.extend_from_slice(&self.world_fingerprint);
+        bytes.extend_from_slice(&postcard::to_allocvec(&self.words).expect("telling pack serialization is infallible"));
+        bytes
+    }
+
+    pub fn from_bytes(bytes: &[u8]) -> Result<Self, TellingLoadError> {
+        if bytes.get(..4) != Some(&TELLING_MAGIC) { return Err(TellingLoadError::NotATellingPack); }
+        let version = bytes.get(4..8).and_then(|slice| slice.try_into().ok()).map(u32::from_le_bytes).ok_or(TellingLoadError::Truncated)?;
+        if version != TELLING_FORMAT { return Err(TellingLoadError::Format { found: version, expected: TELLING_FORMAT }); }
+        let world_fingerprint = bytes.get(8..40).ok_or(TellingLoadError::Truncated)?.try_into().map_err(|_| TellingLoadError::Truncated)?;
+        let words = postcard::from_bytes(&bytes[40..]).map_err(|_| TellingLoadError::Decode)?;
+        Ok(Self { world_fingerprint, words })
+    }
+
+    pub fn fingerprint(&self) -> [u8; 32] { *blake3::hash(&self.to_bytes()).as_bytes() }
+
+    pub fn check_world(&self, fingerprint: &[u8; 32]) -> Result<(), TellingLoadError> {
+        if &self.world_fingerprint == fingerprint { Ok(()) } else { Err(TellingLoadError::WorldFingerprint) }
+    }
+
+    /// Whether the pack says nothing: no sentence for any kind and no template.
+    pub fn sentences_empty(&self) -> bool { self.words.sentences.is_empty() && self.words.templates.is_empty() }
+
+    /// The template of that name, if the pack has one.
+    pub fn template(&self, name: &str) -> Option<&TemplateDef> {
+        self.words.templates.iter().find(|template| template.name == name)
+    }
+
+    /// The sentence of a chronicle kind, if the pack tells that kind.
+    pub fn sentence(&self, kind: a2_base::ids::ChronicleKindId) -> Option<&str> {
+        self.words.sentences.get(kind.index()).map(String::as_str)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_pack_round_trips_and_is_bound_to_its_world() {
+        let pack = TellingPack { world_fingerprint: [7; 32], words: Words {
+            templates: vec![TemplateDef { name: "biography-times".into(), text: "{count} times".into(), many: None }],
+            sentences: vec!["{who} died at {loc}.".into()],
+        } };
+        let loaded = TellingPack::from_bytes(&pack.to_bytes()).unwrap();
+        assert_eq!(loaded, pack);
+        assert_eq!(loaded.template("biography-times").unwrap().text, "{count} times");
+        assert_eq!(loaded.sentence(a2_base::ids::ChronicleKindId(0)), Some("{who} died at {loc}."));
+        assert_eq!(loaded.sentence(a2_base::ids::ChronicleKindId(1)), None);
+        assert!(loaded.check_world(&[7; 32]).is_ok());
+        assert_eq!(loaded.check_world(&[8; 32]), Err(TellingLoadError::WorldFingerprint));
+        assert_eq!(TellingPack::from_bytes(b"A2CX"), Err(TellingLoadError::NotATellingPack));
+    }
+}

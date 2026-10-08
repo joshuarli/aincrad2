@@ -765,7 +765,7 @@ mod tests {
         c.floor_lives.push(FloorLifeDef {floor:1,weather:vec![(Weather::Clear,600),(Weather::Rain,400)],weather_note:String::new(),scarce:None,tempering_keys:Vec::new()});
         c.feast_days.push(FeastDayDef {id:FeastDayId(0),name:"midwinter".into(),title:"Midwinter".into(),day_of_year:20,describe:String::new(),served:ItemKindId(1)});
         for name in ["nerve-broken","nerve-mended","lifestyle-earned","lifestyle-lost","outing-kept","outing-broken","spar","feast-kept","feast-alone","grief","vista-found","commitment-proposed","commitment-kept","commitment-broken","commitment-void"] {
-            c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});
+            c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});
         }
         for (name,affinity) in [("commitment-kept",0),("commitment-broken",0),("outing",30),("spar",10)] {c.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(c.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity,respect:0,familiarity:0,memory:false});}
         let chronicle=|name:&str|c.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id;

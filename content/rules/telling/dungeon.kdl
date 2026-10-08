@@ -1,0 +1,35 @@
+pack "telling"
+
+template "biography-expedition" {
+    text "Went out {how} as far as {where}: {what}."
+}
+template "biography-raid" {
+    text "Marched {how} as far as {where}: {what}."
+}
+template "biography-trap-sprung" {
+    text "Walked into a {trap} in {location}."
+    many "Walked into {count} traps: {trap}, in {location}."
+}
+template "biography-trap-disarmed" {
+    text "Made a {trap} safe in {location}."
+    many "Made {count} traps safe: {trap}, in {location}."
+}
+template "biography-room-found" {
+    text "Found the {room}, hidden off {location}."
+    many "Found {count} hidden rooms: the {room}, off {location}."
+}
+template "biography-killed-by-trap" {
+    text "Died in {location} of a trap nobody saw."
+}
+
+sentence "trap-spotted" "{spotters} saw the {trap} at {loc} before anyone stepped in it."
+sentence "trap-disarmed" "{disarmer} made the {trap} at {loc} safe."
+sentence "trap-sprung" "{victim} did not see the {trap} at {loc}, and it took them."
+sentence "room-found" "{discoverers} found the {room}, hidden off {loc}."
+sentence "room-rested" "{resters} rested in the {room}, off {loc}."
+sentence "chance-stranger" "{travelers} came on a hurt party of strangers at {loc}."
+sentence "chance-collapse" "The way into {loc} had come down, and {diggers} dug through."
+sentence "chance-spring" "{drinkers} found clean water running at {loc} and drank."
+sentence "chance-cache" "{finders} turned up a cache someone had left at {loc}."
+sentence "chance-meeting" "{traveler} met {stranger} in the dark at {loc}, and each told the other what they knew of the place."
+sentence "expedition-ended" "The outing {leader} led was over at {loc}."

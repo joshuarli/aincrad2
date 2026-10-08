@@ -67,8 +67,9 @@ impl<'a> Ctx<'a> {
             return format!("{} and {} traded as they had agreed, {} changing hands.",self.mention(Ref::Player(first)),self.mention(Ref::Player(second)),col(works::traded_col(&saved.world,event)));
         }
         // Why someone did it is the decision trace's to say; a work is told without it.
-        let template=a2_analysis::history::without_reasons(&content.chronicle_kinds[event.kind.index()].template);
         let plain=||escape(&a2_analysis::history::sentence(&saved.world,event,&[]));
+        let Some(sentence)=saved.world.telling.sentence(event.kind) else {return plain();};
+        let template=a2_analysis::history::without_reasons(sentence);
         let (mut out,mut rest)=(String::new(),template.as_str());
         while let Some(open)=rest.find('{') {
             out.push_str(&escape(&rest[..open]));

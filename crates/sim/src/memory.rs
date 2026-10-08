@@ -59,7 +59,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         standing:crate::state::CommitmentHistory {commitments,messages}, marriages, locations, bosses, floors, market, queue, chronicle: _, registries, fame_totals, fame_days, goal_events,
         propagation, storylet_cooldowns, ended: _, input_log, pending: _, pending_battle: _, battle_inputs,
         decision_queue, next_episode: _, money_initial: _, money_sources: _,
-        money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, ledger, decision_scratch, tuning_trace: _, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, links,
+        money_sinks: _, fights, fight_count: _, expeditions, expedition_count: _, told, outings: _, tallies, ledger, decision_scratch, tuning_trace: _, combat_metrics, misinformation_metrics, trace_player: _, traced, traces, content, battle, telling, links,
         moments, waters, chests, batches, dwellings, weather: _, weather_history: _, weather_day: _, first_made, lots, traps, rooms,
     } = world;
     bytes(1, size_of::<World>())
@@ -111,6 +111,7 @@ pub fn state_allocation_bound(world: &World) -> u64 {
         + bytes(1, size_of::<Content>()) + content_backing(content) + bytes(2,size_of::<usize>())
         // Shared packs live outside the World allocation and include their own inline storage.
         + battle.memory_bytes() + bytes(2,size_of::<usize>())
+        + bytes(1, size_of::<a2_content::telling::TellingPack>()) + table(&telling.words.templates, template_def_backing) + table(&telling.words.sentences, string_backing) + bytes(2,size_of::<usize>())
         + table(&links.boss_patterns, vec_backing) + table(&links.boss_drops, vec_backing) + vec_backing(&links.bosses) + vec_backing(&links.prosthetics) + vec_backing(&links.trap_wounds)
         + vec_backing(&links.cooking_bouts) + vec_backing(&links.fishing_bouts)
         + vec_backing(&links.monsters) + vec_backing(&links.equipment) + vec_backing(&links.consumables) + table(&links.techniques, vec_backing)
@@ -359,7 +360,7 @@ fn content_backing(content: &Content) -> u64 {
         retired, meta, tuning, agent_scoring: _, world_physics: _, encounter_frequency: _, remedy_grade_floor: _, population, locations, edges, monsters, encounter_tables,
         patterns, bosses, items, vendors, quests, public_briefings, skills, facts,
         traits, drift, curves, considerations, careers, goals, methods, verbs,
-        rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, chance_rules, deeds, fortunes, renown:_, crime, violence:_, storylets, templates, names,
+        rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, chance_rules, deeds, fortunes, renown:_, crime, violence:_, storylets, names,
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
         materials, keys, ingredients, fish, waters, recipes, dishes, drinks, tools, furnishings, books,
         chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes, remedies, apothecary, labyrinths, grounds, medicine,
@@ -455,7 +456,6 @@ fn content_backing(content: &Content) -> u64 {
         + table(&countryside.tastes,|taste|string_backing(&taste.note))
         + table(&countryside.gifts,|gift|vec_backing(&gift.welcomes)+vec_backing(&gift.slights))
         + vec_backing(lifestyles)
-        + table(templates, template_def_backing)
         + table(names, string_backing)
         + registry_refs_backing(registry_refs)
         + runtime.heap_bytes()
@@ -920,10 +920,9 @@ fn commitment_kind_def_backing(value: &a2_content::CommitmentKindDef) -> u64 {
 
 fn chronicle_kind_def_backing(value: &a2_content::ChronicleKindDef) -> u64 {
     let a2_content::ChronicleKindDef {
-        id: _, name, significance: _, template, magnitude_curve: _, schema: _, consequences,
+        id: _, name, significance: _, magnitude_curve: _, schema: _, consequences,
     } = value;
     string_backing(name)
-        + string_backing(template)
         + vec_backing(consequences)
 }
 

@@ -1,4 +1,4 @@
-pack "world"
+pack "telling"
 
 // Who someone was when they arrived, which a life story opens on: the first line of their
 // background, then the two things most marked in them, then what they fear.
@@ -14,7 +14,6 @@ template "biography-opening-afraid" {
 template "biography-opening-marked-afraid" {
     text "{background}, {traits}, {fear}"
 }
-
 // A template's `many` is how several of its kind in one life are told as one line. Each
 // token of `text` then stands for everything the single lines named, as a row; `{count}`
 // is how many there were and `{times}` how often.
@@ -76,7 +75,6 @@ template "biography-count-11" {
 template "biography-count-12" {
     text "twelve"
 }
-
 template "biography-death" {
     text "Died in {location}."
 }
@@ -168,7 +166,6 @@ template "biography-inheritance" {
 template "biography-ending-clear" {
     text "Survived until the floor was cleared."
 }
-
 template "biography-part-maker" {
     text "Made {other} a part to wear where one had been lost, in {location}."
     many "Made parts to wear for {other} where they had lost them, {count} in all."

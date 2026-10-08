@@ -454,12 +454,17 @@ impl<'a> Ctx<'a> {
     /// then hard battles, the largest company first within each, then by fight.
     pub(super) fn fight_budget(&self)->&Budget<FightId> {
         self.fight_budget.get_or_init(||{
-            let mut ranked:Vec<_>=self.saved.world.fights.iter().filter(|fight|self.since.is_none_or(|since|fight.time>since)).map(|fight|{
+            let in_stretch=|fight:&&FightRecord|self.since.is_none_or(|since|fight.time>since);
+            // Every attempt on a boss has a sheet, so that a boss's sheet can link every battle fought against it.
+            // The sheets the budget limits are the others, the biggest and gravest first.
+            let mut ranked:Vec<_>=self.saved.world.fights.iter().filter(in_stretch).filter(|fight|fight.boss.is_none()).map(|fight|{
                 let weight=match super::fight::label(self,fight) {"Raid battle"=>0,"Boss battle"=>1,"Fatal battle"=>2,_=>3};
                 (weight,std::cmp::Reverse(fight.players.len()),fight.id)
             }).collect();
             ranked.sort();
-            Budget::of(ranked.into_iter().map(|(_,_,id)|id).collect(),FIGHT_SHEETS)
+            let mut budget=Budget::of(ranked.into_iter().map(|(_,_,id)|id).collect(),FIGHT_SHEETS);
+            budget.granted.extend(self.saved.world.fights.iter().filter(in_stretch).filter(|fight|fight.boss.is_some()).map(|fight|fight.id));
+            budget
         })
     }
     /// The bands of this tab's stretch that have a sheet: the largest, then the richest purse, then by band.
@@ -816,7 +821,11 @@ impl<'a> Ctx<'a> {
             }
             format!("{}.",self.prose(&said))
         }).collect();
-        let body=Blocks::default().facts(facts,"").heading(self.mention_as(Word::Phase,"Phases")).steps("phases",phases).html(self.assets);
+        // Every attempt on the boss is kept, so every one is here, in the order they were made.
+        let attempts:Vec<String>=saved.world.fights.iter().filter(|fight|fight.boss==Some(id)).map(|fight|format!("Day {} · {} · {} {}",fight.time.day(),super::works::plural(i64::try_from(fight.players.len()).expect("a party fits"),"fighter","fighters"),super::fight::result_name(fight.result).0.to_lowercase(),self.mention(Ref::Fight(fight.id)))).collect();
+        let mut body=Blocks::default().facts(facts,"").heading(self.mention_as(Word::Phase,"Phases")).steps("phases",phases);
+        if !attempts.is_empty() {body=body.heading(format!("Battles against it ({})",attempts.len())).steps("attempts",attempts);}
+        let body=body.html(self.assets);
         // Field bosses open a labyrinth route; only the floor's completion boss clears it.
         let eyebrow=if boss.field {"Field boss".into()} else {match a2_analysis::floors::of_boss(&saved.content,id) {Some(floor) if saved.content.floors.len()>1=>format!("Floor {} boss",floor.number),_=>"Floor boss".into()}};
         Entry {kind:"boss",eyebrow,title:self.label(Ref::Boss(id)),tip:format!("{} phases\nadvised power {}",boss.phases.len(),boss.recommended_power),body,attrs:String::new()}

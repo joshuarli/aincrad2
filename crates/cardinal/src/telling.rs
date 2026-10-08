@@ -1,0 +1,160 @@
+//! KDL reader for the telling pack: the words the world is told in, resolved against a
+//! compiled world pack.
+//!
+//! ```kdl
+//! pack "telling"
+//!
+//! // A sentence for each kind of chronicle event, named by kind. Its tokens are the
+//! // roles and fields the kind's schema declares.
+//! sentence "death" "{who} died at {loc}."
+//!
+//! // A named template a teller asks for, with the form used when several are told as one.
+//! template "biography-times" {
+//!     text "{count} times"
+//! }
+//! ```
+//!
+//! The simulation never decides on these words and nothing hashes them, so they are
+//! compiled apart from the world pack: rewording a sentence leaves the world pack's
+//! fingerprint, and every run saved under it, as it was.
+
+use std::collections::BTreeSet;
+use std::path::Path;
+use a2_content::{Content, TemplateDef};
+use a2_content::telling::{TellingPack, Words};
+use crate::{Error, Result, source::{self, Facet, SourceNode, check_fields, string, text}};
+
+/// Words a sentence may name that no schema declares, because the world fills them from the
+/// event itself: the place and reasons, a kind's first number, and the names that
+/// leisure, lots, making and wounds put to what an event is about.
+const EVENT_WORDS: &[&str] = &["loc", "reasons", "value", "item", "injury", "fish", "trap", "room", "recipe", "gear-grade", "fare-grade", "trait", "thing", "made", "lot", "held", "finest", "finest-grade"];
+
+/// Compiles the telling half of a content tree against the world pack compiled from the
+/// same tree. Every kind of chronicle event has exactly one sentence, a sentence names only
+/// what its kind records, and every offer's presentation template exists.
+pub fn compile(tree: &Path, world: &Content) -> Result<TellingPack> {
+    let nodes: Vec<SourceNode> = source::read_facet(tree, Facet::Telling)?.into_iter().flat_map(|file| file.nodes).collect();
+    let mut templates: Vec<TemplateDef> = Vec::new();
+    let mut sentences: Vec<Option<String>> = vec![None; world.chronicle_kinds.len()];
+    let mut problems: Vec<String> = Vec::new();
+    for source in &nodes {
+        match source.category() {
+            "template" => {
+                check_fields(source, &source.node, &["text", "many"], &[])?;
+                let name = source.name()?;
+                if templates.iter().any(|known| known.name == name) { return Err(source.error(format!("template {name} is declared twice"))); }
+                let said = text(&source.node, "text").filter(|said| !said.is_empty()).ok_or_else(|| source.error("a template has nonempty text"))?;
+                templates.push(TemplateDef { name: name.to_owned(), text: said, many: text(&source.node, "many") });
+            }
+            "sentence" => {
+                check_fields(source, &source.node, &[], &[])?;
+                let name = source.name()?;
+                let kind = world.chronicle_kinds.iter().find(|kind| kind.name == name).ok_or_else(|| source.error(format!("no chronicle kind {name}")))?;
+                let said = string(&source.node, 1).filter(|said| !said.is_empty()).ok_or_else(|| source.error("a sentence is nonempty text"))?;
+                if sentences[kind.id.index()].replace(said.to_owned()).is_some() { return Err(source.error(format!("kind {name} has two sentences"))); }
+                if let Err(error) = check_tokens(source, name, said, kind) { problems.push(error.to_string()); }
+            }
+            other => return Err(source.error(format!("unknown telling declaration `{other}`"))),
+        }
+    }
+    if !problems.is_empty() { return Err(Error::new(problems.join("\n"))); }
+    let mut told = Vec::with_capacity(sentences.len());
+    for (kind, said) in world.chronicle_kinds.iter().zip(sentences) {
+        told.push(said.ok_or_else(|| Error::new(format!("chronicle kind {} has no sentence; every kind is told in words", kind.name)))?);
+    }
+    for storylet in world.storylets.iter().filter(|def| !world.is_retired(def.id)) {
+        if !templates.iter().any(|template| template.name == storylet.present) { return Err(Error::new(format!("storylet {} presents itself as {}, which is no template", storylet.name, storylet.present))); }
+    }
+    Ok(TellingPack { world_fingerprint: world.fingerprint(), words: Words { templates, sentences: told } })
+}
+
+/// A sentence's `{tokens}` are the kind's roles and fields, the counted and optional forms
+/// of those fields, and the few words every event can say. A clause holds tokens of its own,
+/// so each token is read up to the next brace of either kind.
+fn check_tokens(source: &SourceNode, name: &str, said: &str, kind: &a2_content::ChronicleKindDef) -> Result<()> {
+    let known: BTreeSet<&str> = kind.schema.roles.iter().map(|role| role.name.as_str())
+        .chain(kind.schema.fields.iter().map(|field| field.name.as_str()))
+        .chain(EVENT_WORDS.iter().copied()).collect();
+    let mut rest = said;
+    while let Some(open) = rest.find('{') {
+        let after = &rest[open + 1..];
+        let end = after.find(['{', '}']).ok_or_else(|| source.error(format!("sentence {name} has an unclosed brace")))?;
+        let token = &after[..end];
+        let token = match token.strip_prefix(['?', '#']) { Some(clause) => clause.split([' ', ',']).next().unwrap_or(clause), None => token };
+        if !known.contains(token) { return Err(source.error(format!("sentence {name} names {{{token}}}, which kind {name} does not record"))); }
+        rest = &after[end..];
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn shipped() -> std::path::PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content") }
+
+    /// A plain directory holding one telling file, which is all one pack's.
+    fn only(name: &str, text: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("a2-telling-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("words.kdl"), text).unwrap();
+        dir
+    }
+
+    fn copy(from: &Path, to: &Path) {
+        std::fs::create_dir_all(to).unwrap();
+        for entry in std::fs::read_dir(from).unwrap() {
+            let path = entry.unwrap().path();
+            let target = to.join(path.file_name().unwrap());
+            if path.is_dir() { copy(&path, &target); } else { std::fs::copy(&path, &target).unwrap(); }
+        }
+    }
+
+    #[test]
+    fn the_shipped_tree_tells_every_kind_and_every_offer() {
+        let world = crate::compile(&shipped()).unwrap();
+        let pack = compile(&shipped(), &world).unwrap();
+        assert_eq!(pack.words.sentences.len(), world.chronicle_kinds.len());
+        assert!(pack.words.sentences.iter().all(|said| !said.is_empty()));
+        assert!(world.storylets.iter().all(|storylet| pack.template(&storylet.present).is_some()));
+        assert!(pack.check_world(&world.fingerprint()).is_ok());
+    }
+
+    #[test]
+    fn a_kind_without_a_sentence_or_with_a_stray_token_is_refused() {
+        let world = crate::compile(&shipped()).unwrap();
+        let every = |except: &str, death: &str| -> String {
+            let mut text = String::from("pack \"telling\"\n");
+            for kind in world.chronicle_kinds.iter().filter(|kind| kind.name != except) {
+                let said = if kind.name == "death" { death.to_owned() } else { "Something happened at {loc}.".to_owned() };
+                text.push_str(&format!("sentence {:?} {:?}\n", kind.name, said));
+            }
+            for storylet in &world.storylets { text.push_str(&format!("template {:?} {{ text \"offer\" }}\n", storylet.present)); }
+            text
+        };
+        let missing = compile(&only("missing", &every("death", "unused")), &world).unwrap_err().to_string();
+        assert!(missing.contains("death") && missing.contains("no sentence"), "{missing}");
+        let stray = compile(&only("stray", &every("none", "{who} died of {nothing}.")), &world).unwrap_err().to_string();
+        assert!(stray.contains("{nothing}") && stray.contains("death"), "{stray}");
+        compile(&only("fine", &every("none", "{who} died at {loc}.")), &world).unwrap();
+    }
+
+    #[test]
+    fn rewording_a_sentence_leaves_the_world_pack_as_it_was() {
+        let root = std::env::temp_dir().join(format!("a2-telling-reword-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        copy(&shipped(), &root);
+        let before = crate::compile(&root).unwrap();
+        let told_before = compile(&root, &before).unwrap();
+        let file = root.join("rules/telling/chronicle.kdl");
+        let text = std::fs::read_to_string(&file).unwrap();
+        assert!(text.contains("sentence \"death\""));
+        std::fs::write(&file, text.replacen("sentence \"death\" \"", "sentence \"death\" \"By morning, ", 1)).unwrap();
+        let after = crate::compile(&root).unwrap();
+        let told_after = compile(&root, &after).unwrap();
+        assert_eq!(before.fingerprint(), after.fingerprint(), "a reworded sentence is not a different world");
+        assert_ne!(told_before.fingerprint(), told_after.fingerprint());
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+}

@@ -65,7 +65,6 @@ deed "duel-refused" { witness "all-present"; unit "event"; every 1; describe "Re
 
 chronicle "duel" {
     significance 650
-    template "{challenger} and {opponent} fought an agreed duel in {loc}; the winner was {winner}."
     actor "challenger"
     actor "opponent"
     actor "winner" optional=#true
@@ -76,7 +75,6 @@ chronicle "duel" {
 }
 chronicle "duel-lost" {
     significance 250
-    template "{challenger} lost the duel they called against {opponent}."
     actor "challenger"
     actor "opponent"
     commitment "promise"
@@ -85,7 +83,6 @@ chronicle "duel-lost" {
 }
 chronicle "duel-refused" {
     significance 200
-    template "{refuser} refused {challenger}'s public duel challenge."
     actor "refuser"
     actor "challenger"
     commitment "promise"
@@ -94,7 +91,6 @@ chronicle "duel-refused" {
 }
 chronicle "attacked-player" {
     significance 700
-    template "{attacker} attacked {victim} in {loc}, with situation {situation}."
     actor "attacker"
     actor "victim"
     value "situation" type="number"
@@ -105,7 +101,6 @@ chronicle "attacked-player" {
 }
 chronicle "killed-player" {
     significance 1000
-    template "{killer} killed {victim} in {loc}, with situation {situation}."
     actor "killer"
     actor "victim"
     value "situation" type="number"

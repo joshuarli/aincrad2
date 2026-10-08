@@ -208,7 +208,7 @@ mod tests {
     const KINDS:[&str;4]=["made","lot-passed","lot-used","lot-sold"];
     fn world()->World {
         let mut content=crate::tests::fixture();
-        for name in KINDS {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
+        for name in KINDS {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         // Only a rare kind is followed, so the dish these lots are of is one.
         content.items[STEW.index()].rarity=a2_content::ItemRarity::Rare;
         content.resolve_runtime().unwrap();
@@ -298,7 +298,7 @@ mod tests {
         content.items[table.chowder.index()].rarity=a2_content::ItemRarity::Rare;
         crate::tests::workshop(&mut content,TOWN);
         for name in KINDS.into_iter().chain(["item-transferred","commitment-proposed","commitment-kept","fair-trade"]) {
-            if !content.chronicle_kinds.iter().any(|kind|kind.name==name) {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
+            if !content.chronicle_kinds.iter().any(|kind|kind.name==name) {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         }
         for name in ["commitment-kept","fair-trade"] {if !content.rel_rules.iter().any(|rule|rule.name==name) {content.rel_rules.push(a2_content::RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});}}
         let cooking=SkillId(u16::try_from(content.skills.len()).unwrap());

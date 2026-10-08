@@ -78,7 +78,7 @@ mod tests {
             for boss in &mut content.bosses {boss.raid_min_level=8;boss.raid_min_size=2;}
             content.resolve_runtime().unwrap();content
         });
-        let mut world=World::new(content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();world.time=SimTime(100);
+        let mut world=crate::test_run::told_world(content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();world.time=SimTime(100);
         for player in &mut world.players {player.body.level=8;player.mind.goals.clear();player.activity=None;player.raid=None;}
         let goal=content.runtime.goal(GoalName::ClearBoss).unwrap();
         world.players[0].mind.goals.push(GoalStatus {kind:goal,origin:GoalOrigin::Event(EventId(0)),target:0,priority:100,progress:Permille::ZERO,failures:0,abandonment:Vec::new(),created:SimTime::ZERO});
@@ -132,7 +132,7 @@ mod tests {
     #[test]
     fn the_frontier_excludes_bosses_above_the_runs_highest_floor() {
         let world=fixture();let mut content=world.content.as_ref().clone();content.floors.truncate(1);
-        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
         let included:Vec<_>=world.content.bosses.iter().filter(|boss|world.content.floors[0].locations.contains(&boss.location)).map(|boss|boss.id).collect();
         for boss in included {world.bosses[boss.index()].fallen=Some((SimTime::ZERO,PlayerId(0)));}
         assert!(inspect(&world).frontier.is_none(),"uncleared authored bosses outside the run's floors are not its frontier");

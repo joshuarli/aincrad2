@@ -15,7 +15,7 @@ fn reasoned()->&'static (SavedRun,String) {
         let floors=floors_completed(&world,4);
         let mut saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors};
         let wants=crate::decisions::wanted(&saved);
-        let traced=crate::decisions::trace(World::new(&saved.content,pack,4),&wants,&[],saved.world.time).unwrap();
+        let traced=crate::decisions::trace(crate::test_support::told_world(&saved.content,pack,4),&wants,&[],saved.world.time).unwrap();
         saved.decisions=crate::decisions::within_budget(&saved,traced);
         let html=render(&saved);
         (saved,html)
@@ -34,9 +34,9 @@ fn the_decisions_a_page_links_to_are_kept_and_are_the_same_however_the_days_are_
     assert!(saved.decisions.iter().all(|decision|wants.iter().any(|want|want.player==decision.player&&decision.time>=want.from&&decision.time<=want.to)),"nothing is kept that nothing links to");
     // Replayed in two runs of days from a stored state, as a saved run is, the same decisions come out.
     let (content,pack)=(crate::test_support::content(),&battle().0);
-    let mut first=World::new(content,pack,4);first.run_until(SimTime(3*1440));
+    let mut first=crate::test_support::told_world(content,pack,4);first.run_until(SimTime(3*1440));
     let stored=World::restore(&saved.content,pack,&first.snapshot()).unwrap();
-    let mut halves=crate::decisions::trace(World::new(&saved.content,pack,4),&wants,&[],SimTime(3*1440)).unwrap();
+    let mut halves=crate::decisions::trace(crate::test_support::told_world(&saved.content,pack,4),&wants,&[],SimTime(3*1440)).unwrap();
     halves.extend(crate::decisions::trace(stored,&wants,&[],saved.world.time).unwrap());
     assert_eq!(crate::decisions::within_budget(saved,halves),saved.decisions);
 }

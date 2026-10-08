@@ -390,7 +390,7 @@ mod tests {
     fn world(people: u16) -> (World, Content) {
         let mut content = a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count = people; content.population.cast = false;
-        let mut world = World::new(&content, &a2_battle::BattlePack::default(), 1);
+        let mut world = crate::test_run::told_world(&content, &a2_battle::BattlePack::default(), 1);
         world.chronicle.clear();
         (world, content)
     }

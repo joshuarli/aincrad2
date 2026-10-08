@@ -255,7 +255,7 @@ mod tests {
         fn new()->Told {
             let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
             content.population.count=40;
-            let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();world.time=SimTime(30*1440);
+            let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();world.time=SimTime(30*1440);
             Told {content,world}
         }
         fn record(&mut self,day:u32,kind:&str,actors:&[u32],location:u16,value:i32) {
@@ -265,7 +265,7 @@ mod tests {
         fn lines(&self,player:u32)->Vec<BiographyLine> {
             BiographyIndex::new(&self.world,&self.content,&vec![100;self.world.chronicle.len()]).lines(PlayerId(player)).to_vec()
         }
-        fn words(&self,template:&str)->&str {&self.content.templates.iter().find(|authored|authored.name==template).unwrap().text}
+        fn words(&self,template:&str)->&str {&self.world.telling.template(template).unwrap().text}
         /// What a template says before its first token, which is how a line is known for the frame it was told in.
         fn opens(&self,template:&str)->&str {self.words(template).split('{').next().unwrap()}
         fn name(&self,player:u32)->&str {crate::history::player_name(&self.world,&self.content,PlayerId(player))}

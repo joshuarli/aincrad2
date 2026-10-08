@@ -65,7 +65,7 @@ Usage: worldlab <COMMAND>
 Commands:
   run [RUN OPTIONS]
   world [RUN OPTIONS]
-  history <RUN> [-o, --output <OUTPUT>] [--assets <DIR>]
+  history <RUN> [-o, --output <OUTPUT>] [--assets <DIR>] [--telling <DIR>] [--story <DIR>]
                                  Render a saved run; --assets reads style, scripts and markup from DIR
   keep-decisions <RUN>           Replay detailed choice scores and refresh history
   verify <RUN>
@@ -75,9 +75,9 @@ Commands:
   stuck <RUN> [--at <DAY>]
   guilds <RUN>
   weekly <RUN>
-  prose <RUN> [--packet] [--no-render]   Measure the page's sentences against the prose gate; --packet prints the reading packet instead
-  bio <RUN> <PLAYER> [--why]
-  sample <RUN> [--alive <N>] [--dead <N>] [--why]
+  prose <RUN> [--packet] [--no-render] [--telling <DIR>] [--story <DIR>]   Measure the page's sentences against the prose gate; --packet prints the reading packet instead
+  bio <RUN> <PLAYER> [--why] [--telling <DIR>] [--story <DIR>]
+  sample <RUN> [--alive <N>] [--dead <N>] [--why] [--telling <DIR>] [--story <DIR>]
   player <RUN> <PLAYER> [--at <TIME>]
   chronicle <RUN> [--kind <KIND>] [--actor <ACTOR>] [--from <TIME>] [--to <TIME>]
   item <RUN> <ITEM>
@@ -149,7 +149,7 @@ enum Cmd {
     Run { options:RunOptions },
     Told { options:RunOptions, progress:bool },
     /// `assets` is a directory to read the page's stylesheet, scripts and markup from in place of the compiled-in set.
-    History { run:PathBuf, output:Option<PathBuf>, assets:Option<PathBuf> },
+    History { run:PathBuf, output:Option<PathBuf>, assets:Option<PathBuf>, retell:Retell },
     KeepDecisions { run:PathBuf },
     #[cfg(feature="memory-audit")]
     AuditMemory { run:PathBuf },
@@ -160,9 +160,9 @@ enum Cmd {
     Guilds { run:PathBuf },
     Stuck { run:PathBuf, at:Option<u32> },
     Weekly { run:PathBuf },
-    Prose { run:PathBuf, packet:bool, render:bool },
-    Bio { run:PathBuf, player:String, why:bool },
-    Sample { run:PathBuf, alive:usize, dead:usize, why:bool },
+    Prose { run:PathBuf, packet:bool, render:bool, retell:Retell },
+    Bio { run:PathBuf, player:String, why:bool, retell:Retell },
+    Sample { run:PathBuf, alive:usize, dead:usize, why:bool, retell:Retell },
     Player { run:PathBuf, player:String, at:Option<String> },
     Chronicle { run:PathBuf, kind:Option<String>, actor:Option<String>, from:Option<String>, to:Option<String> },
     Item { run:PathBuf, item:u32 },
@@ -187,6 +187,27 @@ enum Cmd {
 }
 
 enum Parsed { Help, Command(Cmd) }
+
+/// The words and the observer patterns of a content tree, put to a saved run that was told in
+/// others. Both are derived from the run and neither is part of its identity, so a run is told
+/// again as often as the tree is edited and is never simulated again.
+#[derive(Default)]
+struct Retell { telling:Option<PathBuf>, story:Option<PathBuf> }
+impl Retell {
+    fn apply(&self,saved:&mut SavedRun)->Result<()> {
+        if let Some(tree)=&self.telling {
+            let pack=Arc::new(a2_cardinal::telling::compile(tree,&saved.content)?);
+            saved.world.set_telling(Arc::clone(&pack));
+            for floor in &mut saved.floors {floor.world.set_telling(Arc::clone(&pack));}
+        }
+        if let Some(tree)=&self.story {
+            saved.story=a2_cardinal::story::compile(tree,&[],&saved.content)?;
+            saved.story_program=saved.story.program()?;
+            saved.recognised=stories::Recognised::of(&saved.story_program,&saved.world,&saved.content)?;
+        }
+        Ok(())
+    }
+}
 
 type ParseResult<T>=std::result::Result<T,Box<dyn std::error::Error>>;
 
@@ -221,7 +242,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut seeds,mut bench_players,mut bench_content)=(None::<String>,None::<String>,None::<PathBuf>);
     let mut bench_day_cap=None;let mut explicit_cap=false;
     let (mut kind,mut actor,mut from,mut to,mut at,mut storylet,mut player)=(None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>);
-    let mut bindings=Vec::new();let mut story=None::<PathBuf>;
+    let mut bindings=Vec::new();let mut story=None::<PathBuf>;let mut telling=None::<PathBuf>;
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
     let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let (mut packet,mut no_render)=(false,false);let mut only=None;let mut assets=None::<PathBuf>;
     while let Some(arg)=parser.next()? {
@@ -238,7 +259,8 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("players") if runs=>options.players=Some(numeric(&mut parser,"--players")?),
             Long("floors") if runs=>options.floors=Some(numeric(&mut parser,"--floors")?),
             Long("overlay") if runs||name=="stories"=>options.overlay.push(path(&mut parser)?),
-            Long("story") if name=="stories"=>story=Some(path(&mut parser)?),
+            Long("story") if matches!(name.as_str(),"stories"|"history"|"prose"|"bio"|"sample")=>story=Some(path(&mut parser)?),
+            Long("telling") if matches!(name.as_str(),"history"|"prose"|"bio"|"sample")=>telling=Some(path(&mut parser)?),
             Long("day-cap") if name=="bench"=>bench_day_cap=Some(numeric(&mut parser,"--day-cap")?),
             Long("day-cap") if runs=>{options.day_cap=numeric(&mut parser,"--day-cap")?;explicit_cap=true;},
             Long("profile") if runs=>options.profile=Some(text(&mut parser)?),
@@ -270,10 +292,11 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     if matches!(name.as_str(),"exercise"|"probe") {options.profile=Some("exercise".into());}
     if options.profile.is_some() {exercise::apply_profile(&mut options,explicit_cap).map_err(|error|error.to_string())?;}
     if name=="probe" {exercise::apply_probe(&mut options,explicit_cap).map_err(|error|error.to_string())?;}
+    let retell=Retell {telling:telling.take(),story:if name=="stories" {None} else {story.take()}};
     let cmd=match name.as_str() {
         "run"=>{positionals(values,[])?;Cmd::Run {options}}
         "world"=>{positionals(values,[])?;Cmd::Told {options,progress}}
-        "history"=>{let [run]=positionals(values,["RUN"])?;Cmd::History {run:run.into(),output:options.output,assets}}
+        "history"=>{let [run]=positionals(values,["RUN"])?;Cmd::History {run:run.into(),output:options.output,assets,retell}}
         "keep-decisions"=>{let [run]=positionals(values,["RUN"])?;Cmd::KeepDecisions {run:run.into()}}
         #[cfg(feature="memory-audit")]
         "audit-memory"=>{let [run]=positionals(values,["RUN"])?;Cmd::AuditMemory {run:run.into()}}
@@ -284,9 +307,9 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "stuck"=>{let [run]=positionals(values,["RUN"])?;Cmd::Stuck {run:run.into(),at:at.as_deref().map(|day|number(day,"--at")).transpose()?}}
         "guilds"=>{let [run]=positionals(values,["RUN"])?;Cmd::Guilds {run:run.into()}}
         "weekly"=>{let [run]=positionals(values,["RUN"])?;Cmd::Weekly {run:run.into()}}
-        "prose"=>{let [run]=positionals(values,["RUN"])?;Cmd::Prose {run:run.into(),packet,render:!no_render}}
-        "bio"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Bio {run:run.into(),player,why}}
-        "sample"=>{let [run]=positionals(values,["RUN"])?;Cmd::Sample {run:run.into(),alive:alive.unwrap_or(5),dead:dead.unwrap_or(5),why}}
+        "prose"=>{let [run]=positionals(values,["RUN"])?;Cmd::Prose {run:run.into(),packet,render:!no_render,retell}}
+        "bio"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Bio {run:run.into(),player,why,retell}}
+        "sample"=>{let [run]=positionals(values,["RUN"])?;Cmd::Sample {run:run.into(),alive:alive.unwrap_or(5),dead:dead.unwrap_or(5),why,retell}}
         "player"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Player {run:run.into(),player,at}}
         "chronicle"=>{let [run]=positionals(values,["RUN"])?;Cmd::Chronicle {run:run.into(),kind,actor,from,to}}
         "item"=>{let [run,item]=positionals(values,["RUN","ITEM"])?;Cmd::Item {run:run.into(),item:number(&item,"<ITEM>")?}}
@@ -369,10 +392,10 @@ fn execute(cmd:Cmd)->Result<()> {
     match cmd {
         Cmd::Run { options } => { let measured = run(&options)?; println!("{}", a2_sim::world::hex(&measured.world.hash())); }
         Cmd::Told { options,progress } => { let path=run_world_with_progress(&options,progress)?;println!("{}",path.display()); }
-        Cmd::History { run,output,assets } => {
+        Cmd::History { run,output,assets,retell } => {
             let start=Instant::now();
             eprintln!("Loading {}",run.display());
-            let saved=storage::load(&run)?;let path=output.unwrap_or_else(||run.join("history.html"));
+            let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;let path=output.unwrap_or_else(||run.join("history.html"));
             eprintln!("Rendering ({:.1}s to load)",start.elapsed().as_secs_f64());
             match assets {
                 Some(dir)=>fs::write(&path,a2_worldlab::report::render_with(&saved,&a2_worldlab::report::Assets::from_dir(&dir)?))?,
@@ -409,15 +432,15 @@ fn execute(cmd:Cmd)->Result<()> {
             let saved=storage::load(&run)?;let series=weekly::read(&run,&saved.world)?;
             print_json(&serde_json::json!({"columns":{"money_sources":MoneySource::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"money_sinks":MoneySink::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"services":Service::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"sources":Source::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"losses":Loss::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"stock_prices":a2_base::Stock::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>()},"series":series}))?;
         },
-        Cmd::Prose { run,packet,render } => {
-            let saved=storage::load(&run)?;
+        Cmd::Prose { run,packet,render,retell } => {
+            let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
             if packet {print!("{}",a2_worldlab::report::prose::packet(&saved));return Ok(());}
             let measured=a2_worldlab::report::prose::measure(&saved,render);
             print!("{}",measured.render());
             if !measured.passes() {return Err("the prose gate is not met".into());}
         }
-        Cmd::Bio { run,player,why } => { let saved=storage::load(&run)?;let scores=history::significance_scores(&saved.world,&saved.content);let biographies=biography_index(&saved,&scores); print_bio(&saved,resolve_player(&saved,&player)?,why,&biographies); }
-        Cmd::Sample { run,alive,dead,why } => { let saved=storage::load(&run)?;let scores=history::significance_scores(&saved.world,&saved.content);let biographies=biography_index(&saved,&scores);
+        Cmd::Bio { run,player,why,retell } => { let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;let scores=history::significance_scores(&saved.world,&saved.content);let biographies=biography_index(&saved,&scores); print_bio(&saved,resolve_player(&saved,&player)?,why,&biographies); }
+        Cmd::Sample { run,alive,dead,why,retell } => { let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;let scores=history::significance_scores(&saved.world,&saved.content);let biographies=biography_index(&saved,&scores);
             for (living,count) in [(true,alive),(false,dead)] { let mut players:Vec<PlayerId>=saved.world.players.iter().filter(|p|p.is_alive()==living).map(|p|p.id).collect();
                 let mut rng=a2_sim::rng::stream(saved.meta.seed,a2_sim::rng::RngTag::Storylet,u64::from(living),0);
                 for i in (1..players.len()).rev() { let j=rng.range(0,(i+1) as u32) as usize; players.swap(i,j); }
@@ -542,6 +565,9 @@ fn apply_run_overrides(content:&mut Content,options:&RunOptions)->Result<()> {
 fn compile_codex(options:&RunOptions,content:&Content)->Result<a2_content::codex::CodexPack> {
     Ok(a2_cardinal::codex::compile(&options.content,content)?)
 }
+fn compile_telling(options:&RunOptions,content:&Content)->Result<Arc<a2_content::telling::TellingPack>> {
+    Ok(Arc::new(a2_cardinal::telling::compile(&options.content,content)?))
+}
 fn compile_story(options:&RunOptions,content:&Content)->Result<a2_story::StoryPack> {
     Ok(a2_cardinal::story::compile(&options.content,&options.overlay,content)?)
 }
@@ -570,7 +596,7 @@ fn recognise(story:&a2_story::StoryPack,world:&World)->Result<(stories::Recognis
 }
 fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&BattleRules,story:&a2_story::StoryPack,progress:bool)->Result<MeasuredRun> {
     let simulate=|| -> Result<(World,stories::Recognised,u64,u64,PeakState,Option<u64>)> {
-    let mut world=World::new_shared(Arc::clone(content),Arc::clone(&battle.pack),options.seed);
+    let mut world=World::new_shared(Arc::clone(content),Arc::clone(&battle.pack),options.seed).told_in(compile_telling(options,content)?);
     let mut weekly=options.output.as_ref().map(|root|unmeasured(|| {storage::create(root,content,&battle.pack,&battle.text,story,&compile_codex(options,content)?,&world)?;weekly::Writer::resume(root,&world)})).transpose()?;
     let mut tuning=options.output.as_ref().map(|root|unmeasured(|| tuning::Writer::begin(root,&mut world))).transpose()?;
     let mut elapsed=std::time::Duration::ZERO; let _=cap_time(options.day_cap)?;let mut peak=PeakState::default();peak.sample(&world);let mut day100=None;
@@ -740,7 +766,7 @@ fn require_reproduction(saved:&SavedRun,from:SimTime,until:SimTime)->Result<()> 
 fn replay(saved:&SavedRun,nearest:Option<SimTime>,until:SimTime)->Result<World> {
     let mut world=if let Some(time)=nearest {storage::nearest_snapshot(saved,time)?}else{
         let initial=World::restore(&saved.content,&saved.battle,&fs::read(saved.root.join("snapshots/d000.bin"))?).map_err(|e|e.to_string())?;
-        let mut fresh=World::new(&saved.content,&saved.battle,saved.meta.seed);
+        let mut fresh=World::new(&saved.content,&saved.battle,saved.meta.seed).told_in(saved.world.telling.clone());
         for player in &initial.players {if let a2_sim::state::Controller::External(slot)=player.controller {fresh.setup_external(player.id,slot).map_err(|e|e.to_string())?;}}
         if fresh.hash()!=initial.hash() {return Err("initial snapshot differs from fresh seeded world".into());}fresh
     };
@@ -1100,7 +1126,7 @@ fn advance_play(world:&mut World,until:SimTime,root:Option<&Path>,mut weekly:Opt
 /// observation, inspection and report is printed as the protocol carries it, which is what a
 /// program driving the client parses.
 fn play(player:&str,options:&RunOptions,json:bool)->Result<()> {
-    let content=compile(options)?;let story=compile_story(options,&content)?;let battle=compile_battle(options,&content)?;let mut world=World::new_shared(Arc::clone(&content),Arc::clone(&battle.pack),options.seed);
+    let content=compile(options)?;let story=compile_story(options,&content)?;let battle=compile_battle(options,&content)?;let mut world=World::new_shared(Arc::clone(&content),Arc::clone(&battle.pack),options.seed).told_in(compile_telling(options,&content)?);
     let id=if let Ok(raw)=player.parse::<u32>() {PlayerId(raw)}else{let ids:Vec<_>=world.players.iter().filter(|p|content.names[p.name.index()]==player).map(|p|p.id).collect();match ids.as_slice(){[id]=>*id,_=>return Err("player name is absent or ambiguous; use an ID".into())}};
     world.setup_external(id,0).map_err(|e|e.to_string())?;
     let mut weekly=options.output.as_ref().map(|root|{storage::create(root,&content,&battle.pack,&battle.text,&story,&compile_codex(options,&content)?,&world)?;weekly::Writer::resume(root,&world)}).transpose()?;
@@ -1239,7 +1265,7 @@ mod tests {
         assert!(recorded.iter().any(|event|!event.reasons.is_empty()),"native decisions retain their reasons");
         let original=fs::read(&page).unwrap();
         let offline=root.join("offline.html");
-        execute(Cmd::History {run:root.clone(),output:Some(offline.clone()),assets:None}).unwrap();
+        execute(Cmd::History {run:root.clone(),output:Some(offline.clone()),assets:None,retell:Retell::default()}).unwrap();
         assert_eq!(fs::read(offline).unwrap(),original,"offline history uses stored causes and reasons");
         assert!(String::from_utf8(original).unwrap().contains("only the reasons on the event remain"));
         assert!(!a2_worldlab::decisions::path(root).exists());

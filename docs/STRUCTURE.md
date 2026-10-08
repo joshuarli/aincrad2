@@ -317,7 +317,7 @@ Other targets keep their platform linker.
 it.
 
 **New verb.** Content definition + `Action`/`Act` variant + resolver + resolver
-tests + chronicle templates (AGENTS.md).
+tests + chronicle sentences (AGENTS.md).
 
 **New crate.** Justify it against §3 "When to add a crate"; inherit workspace
 package/lints; add it to the layout blocks of `AGENTS.md` and this document.

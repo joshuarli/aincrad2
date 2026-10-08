@@ -14,6 +14,7 @@ pub mod battle;
 mod calibrate;
 pub mod story;
 pub mod codex;
+pub mod telling;
 mod error;
 mod icons;
 mod fighting;
@@ -234,8 +235,8 @@ fn absorb(declared:Vec<SourceNode>,overlay:bool,nodes:&mut Vec<SourceNode>)->Res
             }
             target.path=source.path;target.line=source.line;
         } else {
-            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"commitment"|"template"|"shelf"|"pages"|"briefing"|"chance-draw"|"renown"|"crime"|"violence") && !fighting::owns(source.category()) && !labyrinth::owns(source.category()) && !expeditions::owns(source.category()) && !guilds::owns(source.category()) && !bands::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
-            if (CATEGORIES.contains(&source.category()) || life::KEYED.contains(&source.category()) || labyrinth::owns(source.category()) || matches!(source.category(),"template"|"commitment"|"fighting-style"|"chance-draw")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
+            if !CATEGORIES.contains(&source.category()) && !life::KEYED.contains(&source.category()) && !matches!(source.category(),"tuning"|"population"|"fare"|"commitment"|"shelf"|"pages"|"briefing"|"chance-draw"|"renown"|"crime"|"violence") && !fighting::owns(source.category()) && !labyrinth::owns(source.category()) && !expeditions::owns(source.category()) && !guilds::owns(source.category()) && !bands::owns(source.category()) {return Err(source.error(format!("unknown category {}",source.category())));}
+            if (CATEGORIES.contains(&source.category()) || life::KEYED.contains(&source.category()) || labyrinth::owns(source.category()) || matches!(source.category(),"commitment"|"fighting-style"|"chance-draw")) && nodes.iter().any(|existing|existing.category()==source.category() && existing.name().ok()==source.name().ok()) {return Err(source.error("duplicate entity"));}
             nodes.push(source);
         }
     }

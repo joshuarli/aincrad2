@@ -232,7 +232,9 @@ impl World {
     /// history both say an event through it.
     pub fn event_words(&self,event:&ChronicleEvent)->String {
         let kind=&self.content.chronicle_kinds[event.kind.index()];let content=&self.content;
-        let mut text=Self::counted_nouns(kind,event,Self::optional_clauses(kind,event));
+        // A world with no words tells an event as its kind's name.
+        let Some(sentence)=self.telling.sentence(kind.id) else {return kind.name.clone();};
+        let mut text=Self::counted_nouns(kind,event,Self::optional_clauses(sentence,kind,event));
         text=text.replace("{loc}",&content.locations[event.location.index()].name);
         let mut actors=event.actors.iter().map(|&id|self.player_name(id));
         for role in &kind.schema.roles {
@@ -283,8 +285,8 @@ impl World {
     /// The kind's template with each clause `{?field, words}` kept as `, words` when its
     /// number field is not zero and left out when it is, so that a sentence need not
     /// say that nothing happened ("easing 0 points of strain").
-    fn optional_clauses(kind:&a2_content::ChronicleKindDef,event:&ChronicleEvent)->String {
-        let mut rest=kind.template.as_str();let mut text=String::with_capacity(rest.len());
+    fn optional_clauses(sentence:&str,kind:&a2_content::ChronicleKindDef,event:&ChronicleEvent)->String {
+        let mut rest=sentence;let mut text=String::with_capacity(rest.len());
         while let Some(open)=rest.find("{?") {
             text.push_str(&rest[..open]);
             let tail=&rest[open+2..];
@@ -340,10 +342,16 @@ impl World {
         self.offer_opportunities_view(&crate::view::AgentView::from_observation(view))
     }
     pub(crate) fn offer_opportunities_view(&self,view:&crate::view::AgentView<'_>)->Vec<Opportunity> {
-        crate::storylet::offers_view(view,&self.content,self.seed).into_iter().filter(|offer|self.offer_available(offer)).collect()
+        crate::storylet::offers_view(view,&self.content,self.seed).into_iter().filter(|offer|self.offer_available(offer)).map(|offer|self.offered_in_words(offer)).collect()
     }
     pub(crate) fn counted_offer_opportunities_view(&self,view:&crate::view::AgentView<'_>,diagnostics:&crate::instrumentation::DecisionTallies)->Vec<Opportunity> {
-        crate::storylet::offers_counted_view(view,&self.content,self.seed,diagnostics).into_iter().filter(|offer|{let available=self.offer_available(offer);diagnostics.note(crate::instrumentation::Stage::OfferCooldown,None,if available {Ok(())}else{Err(crate::instrumentation::Reason::Duplicate)});available}).collect()
+        crate::storylet::offers_counted_view(view,&self.content,self.seed,diagnostics).into_iter().filter(|offer|{let available=self.offer_available(offer);diagnostics.note(crate::instrumentation::Stage::OfferCooldown,None,if available {Ok(())}else{Err(crate::instrumentation::Reason::Duplicate)});available}).map(|offer|self.offered_in_words(offer)).collect()
+    }
+    /// An offer as it is shown: its description is the words of the template its storylet presents itself as,
+    /// or that template's name where the world has no words.
+    fn offered_in_words(&self,mut offer:Opportunity)->Opportunity {
+        if let Some(template)=self.telling.template(&offer.description) {offer.description=template.text.clone();}
+        offer
     }
     fn journal_reason(&self,reason:&Reason)->String {
         let description=match &reason.reference {
@@ -366,7 +374,7 @@ mod tests {
     use a2_base::SimTime;
 
     fn shipped_kind_with(name:&str)->a2_content::ChronicleKindDef {
-        a2_content::ChronicleKindDef {id:a2_base::ids::ChronicleKindId(0),name:name.into(),significance:1,magnitude_curve:None,template:crate::tests::shipped_template(name),schema:crate::tests::shipped_schema(name),consequences:Vec::new()}
+        a2_content::ChronicleKindDef {id:a2_base::ids::ChronicleKindId(0),name:name.into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:Vec::new()}
     }
     fn event_with(value:i32,second:Option<i32>)->ChronicleEvent {
         ChronicleEvent {id:a2_base::ids::EventId(0),time:SimTime(0),kind:a2_base::ids::ChronicleKindId(0),actors:Vec::new(),location:a2_base::ids::LocationId(0),reasons:Vec::new(),item:None,commitment:None,value,expedition:None,fact:None,second}
@@ -375,7 +383,8 @@ mod tests {
     #[test]
     fn a_clause_is_told_only_when_its_number_is_not_zero() {
         let kind=shipped_kind_with("moment-found");
-        let told=|eased|World::counted_nouns(&kind,&event_with(0,Some(eased)),World::optional_clauses(&kind,&event_with(0,Some(eased))));
+        let sentence=crate::tests::shipped_sentence("moment-found");
+        let told=|eased|World::counted_nouns(&kind,&event_with(0,Some(eased)),World::optional_clauses(&sentence,&kind,&event_with(0,Some(eased))));
         assert!(!told(0).contains("easing")&&told(0).ends_with("{moment}."),"nothing eased is not told: {}",told(0));
         assert!(told(1).ends_with("{moment}, easing 1 point of strain."),"{}",told(1));
         assert!(told(40).ends_with("{moment}, easing 40 points of strain."),"{}",told(40));
@@ -384,7 +393,8 @@ mod tests {
     #[test]
     fn a_counted_noun_agrees_with_its_number() {
         let kind=shipped_kind_with("hunt-episode");
-        let told=|wins|World::counted_nouns(&kind,&event_with(wins,None),World::optional_clauses(&kind,&event_with(wins,None)));
+        let sentence=crate::tests::shipped_sentence("hunt-episode");
+        let told=|wins|World::counted_nouns(&kind,&event_with(wins,None),World::optional_clauses(&sentence,&kind,&event_with(wins,None)));
         assert!(told(1).contains("winning 1 fight ("),"{}",told(1));
         assert!(told(0).contains("winning 0 fights ("),"{}",told(0));
         assert!(told(7).contains("winning 7 fights ("),"{}",told(7));
@@ -490,7 +500,7 @@ mod tests {
     fn mandatory_local_peers_survive_a_zero_stranger_quota() {
         let mut content=crowd_content(0);content.bands.names=vec!["Company".into()];
         for name in ["band-founded","group-joined"] {
-            content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});
+            content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});
         }
         content.bosses.push(a2_content::BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:10,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:2});
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);

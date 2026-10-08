@@ -78,7 +78,7 @@ mod tests {
         fn new()->Told {
             let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
             content.population.count=4;
-            let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();world.time=SimTime(30*1440);
+            let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();world.time=SimTime(30*1440);
             Told {content,world}
         }
         fn record(&mut self,day:u32,kind:&str,actors:&[u32],commitment:Option<u32>,value:i32)->EventId {

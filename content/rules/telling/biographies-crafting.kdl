@@ -1,8 +1,7 @@
-pack "world"
+pack "telling"
 
 // A maker's life: what they were first to make, the rare and the best of their work,
 // what they made for someone else, and what they learned the hard way.
-
 template "biography-first-made" {
     text "Was the first in the world to make {thing}, in {location}."
     many "Was the first in the world to make {count} things: {thing}."

@@ -148,7 +148,7 @@ fn daily_economies_are_shared_without_sharing_a_tabs_final_state_or_reading_its_
     let mut saved=fixture();
     saved.root=std::env::temp_dir().join(format!("a2-report-economy-cache-{}",std::process::id()));
     std::fs::create_dir_all(saved.root.join("snapshots")).unwrap();
-    let mut daily=World::new(&saved.content,&saved.battle,saved.meta.seed);
+    let mut daily=crate::test_support::told_world(&saved.content,&saved.battle,saved.meta.seed);
     daily.run_until(SimTime(1440));
     crate::storage::write_snapshot(&saved.root.join("snapshots/d001.bin"),&daily).unwrap();
     // A snapshot at the tab's own minute is not an earlier point and must not be opened.
@@ -188,7 +188,7 @@ fn run_with_a_stored_day(name:&str)->(SavedRun,a2_analysis::economy::Economy) {
     let mut saved=fixture();
     saved.root=std::env::temp_dir().join(format!("a2-report-economy-{name}-{}",std::process::id()));
     std::fs::create_dir_all(saved.root.join("snapshots")).unwrap();
-    let mut daily=World::new(&saved.content,&saved.battle,saved.meta.seed);
+    let mut daily=crate::test_support::told_world(&saved.content,&saved.battle,saved.meta.seed);
     daily.run_until(SimTime(1440));
     crate::storage::write_snapshot(&saved.root.join("snapshots/d001.bin"),&daily).unwrap();
     saved.world=daily.clone();saved.world.time=SimTime(3*1440);
@@ -214,7 +214,7 @@ fn a_runs_daily_economies_are_kept_for_its_next_render_only_by_the_build_that_ma
     let (_,reductions)=postcard::take_from_bytes::<String>(&ours).unwrap();
     std::fs::write(&file,[postcard::to_allocvec(&"another build".to_owned()).unwrap().as_slice(),reductions].concat()).unwrap();
     assert_eq!(minutes(&saved),[0,4320],"a file another build wrote tells nothing");
-    let mut daily=World::new(&saved.content,&saved.battle,saved.meta.seed);
+    let mut daily=crate::test_support::told_world(&saved.content,&saved.battle,saved.meta.seed);
     daily.run_until(SimTime(1440));
     crate::storage::write_snapshot(&saved.root.join("snapshots/d001.bin"),&daily).unwrap();
     assert_eq!(minutes(&saved),[0,1440,4320]);

@@ -300,8 +300,8 @@ mod trace_tests {
     fn tracing_some_people_keeps_their_decisions_and_changes_nothing_of_the_run() {
         let (content,run)=twelve_days();
         let traced=[PlayerId(3),PlayerId(40),PlayerId(111)];
-        let mut plain=World::new(content,&run.battle,1);plain.run_until(SimTime(1440));
-        let mut world=World::new(content,&run.battle,1);world.traced=traced.to_vec();world.run_until(SimTime(1440));
+        let mut plain=crate::test_run::told_world(content,&run.battle,1);plain.run_until(SimTime(1440));
+        let mut world=crate::test_run::told_world(content,&run.battle,1);world.traced=traced.to_vec();world.run_until(SimTime(1440));
         assert_eq!(plain.hash(),world.hash(),"tracing is read-only");
         assert!(plain.traces.is_empty()&&world.traces.len()>traced.len()&&world.traces.iter().all(|record|traced.contains(&record.player)));
         let kept:Vec<Decision>=world.traces.iter().map(Decision::of).collect();

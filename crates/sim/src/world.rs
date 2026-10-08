@@ -91,6 +91,9 @@ pub struct World {
     #[serde(skip)] pub traces:Vec<DecisionRecord>,
     #[serde(skip,default="empty_content")] pub content:Arc<Content>,
     #[serde(skip)] pub battle:Arc<BattlePack>,
+    /// The words events and offers are told in. Nothing decides on them and nothing hashes them,
+    /// so a world without a pack is the same world, and tells its events by their kind's name.
+    #[serde(skip)] pub telling:Arc<a2_content::telling::TellingPack>,
     #[serde(skip)] pub links:crate::bridge::Links,
 }
 /// How many entries a list that keeps a run's history makes room for at a time.
@@ -111,6 +114,15 @@ impl World {
         let mut content=content.clone();content.resolve_runtime().expect("content runtime references must resolve");
         Self::with_shared(Arc::new(content),Arc::new(battle.clone()),seed,&[])
     }
+    /// The same world told in `telling`'s words. The pack must have been compiled against this
+    /// world's content, since its sentences are found by chronicle kind.
+    pub fn told_in(mut self,telling:Arc<a2_content::telling::TellingPack>)->Self {
+        self.set_telling(telling);self
+    }
+    pub fn set_telling(&mut self,telling:Arc<a2_content::telling::TellingPack>) {
+        telling.check_world(&self.content_fp).expect("a world is told in words compiled against its own content");
+        self.telling=telling;
+    }
     /// Independent worlds share immutable packs; simulation and histories stay private.
     pub fn new_shared(content:Arc<Content>,battle:Arc<BattlePack>,seed:u64)->Self {
         content.validate_runtime_cache().expect("shared worlds require current runtime references");
@@ -129,7 +141,7 @@ impl World {
     }
     fn with_shared(content:Arc<Content>,battle:Arc<BattlePack>,seed:u64,given:&[(PlayerId,crate::sheet::Sheet)])->Self {
         validate_content_functions(&content).expect("compiled content references an unavailable function");
-        let mut world=Self {crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp:battle.fingerprint(),battle:battle.clone(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
+        let mut world=Self {crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp:battle.fingerprint(),battle:battle.clone(),telling:Arc::default(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
             players:Vec::new(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),marriages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),

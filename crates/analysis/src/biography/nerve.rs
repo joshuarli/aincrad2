@@ -32,7 +32,7 @@ mod tests {
     fn nerve_chapter_reads_crossings_and_marks_from_events_without_current_state() {
         let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let mut content=a2_cardinal::compile(&root).unwrap();content.population.count=3;
-        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();
         let broke=content.runtime.chronicle(a2_content::runtime::ChronicleName::Broke).unwrap();
         let held=content.runtime.chronicle(a2_content::runtime::ChronicleName::Held).unwrap();
         let entry=|level,holding|i32::from(content.nerve_entries.iter().find(|entry|entry.level==level&&entry.held==holding).unwrap().id.0);

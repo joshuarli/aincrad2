@@ -65,7 +65,7 @@ mod tests {
         let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let mut content=a2_cardinal::compile(&directory).unwrap();
         let battle=a2_cardinal::battle::compile_battle_unlocked(&directory).unwrap().0;
-        let mut world=World::new(&content,&battle,5);
+        let mut world=crate::test_run::told_world(&content,&battle,5);
         let found:Vec<_>=members(&world,&content).map(|(member,player)|(member.id,player.id.index())).collect();
         assert_eq!(found,content.cast_present().enumerate().map(|(place,member)|(member.id,place)).collect::<Vec<_>>(),"each is the player in their place");
         world.run_until(SimTime(4*1440));
@@ -80,7 +80,7 @@ mod tests {
         assert_eq!(measured.values["cast.alive"],i64::try_from(told.iter().filter(|fate|fate.died.is_none()).count()).unwrap());
         // With the cast off nobody is anybody written.
         content.population.cast=false;
-        let world=World::new(&content,&battle,5);
+        let world=crate::test_run::told_world(&content,&battle,5);
         assert!(fates(&world,&content).is_empty());
         let measured=crate::metrics::measure(&world,&content);
         assert_eq!((measured.values["cast.alive"],measured.values.keys().filter(|name|name.starts_with("cast.")).count()),(0,1));

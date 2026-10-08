@@ -72,7 +72,7 @@ mod tests {
         content.bosses.push(BossDef {id:king,name:"King".into(),location:top,..content.bosses[lord.index()].clone()});
         content.floors.push(FloorDef {number:99,locations:vec![top],monsters:Vec::new(),boss:Some(king),items:Vec::new(),vendors:Vec::new(),quests:Vec::new()});
         content.resolve_runtime().unwrap();
-        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
         let last=world.floors.len()-1;
         world.bosses[lord.index()]=BossState {hp:0,phase:0,engaged_by:None,attempts:2,fallen:Some((SimTime(3000),PlayerId(0)))};
         world.floors[last]=FloorState {opened:Some(Opening {at:SimTime(3000),by:Some(PlayerId(0))}),reached:Some(Opening {at:SimTime(4400),by:Some(PlayerId(1))})};

@@ -260,11 +260,12 @@ prefix is an error; another stored moment is never substituted.
 
 ### A run directory
 
-`meta.json` (run format 14, seed, content and battle fingerprints, code identity,
+`meta.json` (run format 15, seed, content and battle fingerprints, code identity,
 players, day cap, end reason, final hash, elapsed time, optional profile, and `floors`: each
 floor completed, in the order they fell, with its number, its boss, the minute
 and day the boss fell and the hash of the world stored for that minute),
-`content.pack`, `battle.pack`, `battle-text.pack`, `snapshots/` (`d000.bin` and
+`content.pack`, `battle.pack`, `battle-text.pack`, `codex.pack`, `telling.pack` (the words the
+run is told in, bound to `content.pack` by its fingerprint and outside it), `snapshots/` (`d000.bin` and
 retained daily `dNNN.bin` boundaries, then `final.bin`, and `floor-NN.bin` for
 each completed floor), `inputs.log` (the external players' turns; empty for an all-heuristic
 run), `chronicle.bin`, `fights.bin` (kept fights, boss attempts among them),
@@ -273,7 +274,7 @@ run), `chronicle.bin`, `fights.bin` (kept fights, boss attempts among them),
 `story-log.bin` (derived typed matches),
 `observations.json` (emergence patterns detected, with evidence) and
 `peak-state-bytes.txt` and `weekly.bin` (the compact state and ledger series; §10).
-`history` adds `history.html`. `make run` caches the exact executable once in
+`history` adds `history.html`; `history`, `prose`, `bio` and `sample` take `--telling DIR` and `--story DIR` to tell a saved run in the words and patterns a content tree holds now, without simulating anything. `make run` caches the exact executable once in
 `runs/programs/<code digest>` and writes `program.txt` in the run directory with
 a relative pointer to it; it keeps no duplicate executable in each run.
 Binary files are postcard (packs and snapshots behind a format header,
@@ -291,7 +292,7 @@ stored) with the turns logged up to it, so it is a state the run passed through.
 A run saved inside the minute of a clear lists that floor at its next save.
 Readers that replay take a floor's snapshot as a stored state like any day's.
 
-`meta.format` is `RUN_FORMAT` (`9`); the other formats are in
+`meta.format` is `RUN_FORMAT` (`15`); the other formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). A directory with another
 format, or whose packs, final snapshot, hash and input log disagree, is
 refused. So is one with a listed floor whose snapshot is missing, is not at the

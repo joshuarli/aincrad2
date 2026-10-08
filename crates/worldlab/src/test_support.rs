@@ -40,3 +40,28 @@ pub(crate) fn first_floor() -> &'static FirstFloor {
         FirstFloor { content, battle, text }
     })
 }
+
+/// The words of the shipped tree: its world pack, the telling pack compiled against it.
+fn shipped_words() -> &'static (Content, a2_content::telling::TellingPack) {
+    static WORDS: OnceLock<(Content, a2_content::telling::TellingPack)> = OnceLock::new();
+    WORDS.get_or_init(|| {
+        let tree = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let world = content();
+        (world.clone(), a2_cardinal::telling::compile(&tree, world).unwrap())
+    })
+}
+
+/// The shipped words for a world whose content may differ from the shipped pack's: each
+/// kind it has is told in the shipped sentence of that name, and a kind the shipped pack lacks by its name.
+pub(crate) fn telling_for(content: &Content) -> std::sync::Arc<a2_content::telling::TellingPack> {
+    let (shipped, words) = shipped_words();
+    let sentences = content.chronicle_kinds.iter().map(|kind| {
+        shipped.chronicle_kinds.iter().position(|known| known.name == kind.name).map_or_else(|| kind.name.clone(), |at| words.words.sentences[at].clone())
+    }).collect();
+    std::sync::Arc::new(a2_content::telling::TellingPack { world_fingerprint: content.fingerprint(), words: a2_content::telling::Words { templates: words.words.templates.clone(), sentences } })
+}
+
+/// A world told in the shipped words.
+pub(crate) fn told_world(content: &Content, battle: &a2_battle::BattlePack, seed: u64) -> a2_sim::World {
+    a2_sim::World::new(content, battle, seed).told_in(telling_for(content))
+}

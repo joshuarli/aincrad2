@@ -156,14 +156,12 @@ verb "practise" {
 
 chronicle "wound-infected" {
     significance 500
-    template "{patient} carried {injury} that went bad at {loc}."
     actor "patient"
     value "injury-encoding" type="number"
 }
 
 chronicle "infection-worsened" {
     significance 450
-    template "The infection {patient} carried grew worse at {loc}, untreated."
     actor "patient"
     value "stage" type="number"
     luck "patient" -100
@@ -171,7 +169,6 @@ chronicle "infection-worsened" {
 
 chronicle "infection-cured" {
     significance 300
-    template "The infection {patient} carried was ended at {loc}."
     actor "patient"
     value "stage" type="number"
     luck "patient" 50
@@ -179,7 +176,6 @@ chronicle "infection-cured" {
 
 chronicle "infection-cured-by" {
     significance 500
-    template "{healer} ended the infection {patient} carried, at {loc}."
     actor "healer"
     actor "patient"
     value "stage" type="number"
@@ -187,14 +183,12 @@ chronicle "infection-cured-by" {
 
 chronicle "limb-taken" {
     significance 800
-    template "A wound {patient} carried was past saving: at {loc} the limb was taken off to save the rest, leaving {injury}."
     actor "patient"
     value "injury-encoding" type="number"
 }
 
 chronicle "limb-taken-by" {
     significance 850
-    template "A wound {patient} carried was past saving: at {loc} {healer} took the limb off to save the rest, leaving {injury}."
     actor "healer"
     actor "patient"
     value "injury-encoding" type="number"
@@ -202,35 +196,30 @@ chronicle "limb-taken-by" {
 
 chronicle "limb-lost-to-rot" {
     significance 800
-    template "Nobody treated the wound {patient} carried, and at {loc} it took the limb: {injury}."
     actor "patient"
     value "injury-encoding" type="number"
 }
 
 chronicle "died-of-infection" {
     significance 900
-    template "Nobody ended the infection {deceased} carried, and at {loc} it killed them."
     actor "deceased"
     value "heirs-present" type="number"
 }
 
 chronicle "bled-out" {
     significance 950
-    template "{deceased} bled out at {loc} with nobody to bind the wound in time."
     actor "deceased"
     value "heirs-present" type="number"
 }
 
 chronicle "bleeding-stopped" {
     significance 500
-    template "{patient} was bleeding out at {loc}, and it was stopped in time."
     actor "patient"
     value "quality" type="number"
 }
 
 chronicle "bleeding-stopped-by" {
     significance 750
-    template "{patient} was bleeding out at {loc}, and {healer} stopped it in time."
     actor "healer"
     actor "patient"
     value "quality" type="number"
@@ -238,14 +227,12 @@ chronicle "bleeding-stopped-by" {
 
 chronicle "tended-self" {
     significance 50
-    template "{patient} saw to their own wounds at {loc}."
     actor "patient"
     value "wounds-treated" type="number"
 }
 
 chronicle "patient-seen" {
     significance 150
-    template "{healer} saw {patient} at their practice in {loc}, for {value} col."
     actor "healer"
     actor "patient"
     value "fee" type="number"
@@ -253,86 +240,31 @@ chronicle "patient-seen" {
 
 chronicle "healer-visited" {
     significance 100
-    template "{patient} was seen by the healer of {loc}, for {value} col."
     actor "patient"
     value "fee" type="number"
 }
 
 chronicle "practice-opened" {
     significance 500
-    template "{healer} opened a practice at {loc}."
     actor "healer"
     value "aid-level" type="number"
 }
 
 chronicle "practice-closed" {
     significance 150
-    template "{healer} closed the practice they kept at {loc}."
     actor "healer"
 }
 
 chronicle "forage" {
     significance 0
-    template "{foragers} went off the path at {loc} after what grows there."
     actors "foragers" max=64
     value "gathered" type="number"
 }
 
 chronicle "forage-found" {
     significance 600
-    template "Off the path after herbs, {finder} came on a way to {loc} that nobody had shown them."
     actor "finder"
     value "origin" type="location"
-}
-
-template "biography-wound-infected" {
-    text "Carried {injury} that went bad in {location}."
-    many "Had a wound go bad {times} in all."
-}
-template "biography-limb-taken" {
-    text "Had a limb taken off in {location} to save the rest: {injury}."
-}
-template "biography-limb-taken-by" {
-    text "Had a limb taken off by {other} in {location} to save the rest: {injury}."
-}
-template "biography-took-limb" {
-    text "Took a limb off {other} in {location} to save their life."
-}
-template "biography-limb-lost-to-rot" {
-    text "Left a wound untreated until it took the limb, in {location}: {injury}."
-}
-template "biography-died-of-infection" {
-    text "Died in {location} of a wound nobody treated."
-}
-template "biography-bled-out" {
-    text "Bled out in {location} with nobody to bind the wound."
-}
-template "biography-bleeding-stopped" {
-    text "Was bleeding out in {location} and got it stopped in time."
-}
-template "biography-bleeding-stopped-by" {
-    text "Was bleeding out in {location}, and {other} stopped it."
-}
-template "biography-stopped-bleeding" {
-    text "Stopped {other} bleeding out in {location}."
-    many "Stopped {other} bleeding out in {location}, {times} in all."
-}
-template "biography-infection-cured-by" {
-    text "Had an infection ended by {other} in {location}."
-}
-template "biography-cured-infection" {
-    text "Ended an infection {other} carried, in {location}."
-    many "Ended an infection {other} carried, in {location}, {times} in all."
-}
-template "biography-practice-opened" {
-    text "Opened a practice in {location}."
-}
-template "biography-patient-seen" {
-    text "Saw {other} at the practice in {location}."
-    many "Saw {other} at the practice in {location}, {times} in all."
-}
-template "biography-forage-found" {
-    text "Found a way to {location} while off the path after herbs."
 }
 
 // The medic: someone who holds to the people they go out with and would sooner mend

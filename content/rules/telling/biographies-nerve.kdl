@@ -1,4 +1,4 @@
-pack "world"
+pack "telling"
 
 template "biography-nerve-broke" { text "Broke under {cause} in {location}; {entry} left them {mark}."; many "Broke {times} under {cause}; each crossing deepened {mark}." }
 template "biography-nerve-held" { text "Held under {cause} in {location}, and came away {mark}."; many "Held {times} under {cause}, deepening {mark}." }

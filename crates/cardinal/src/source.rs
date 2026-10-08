@@ -57,10 +57,10 @@ pub(crate) fn source_files(dir:&Path)->Result<Vec<std::path::PathBuf>> {
 /// pattern or a description beside a world declaration would change the simulation
 /// pack's fingerprint whenever it was reworded.
 #[derive(Clone,Copy,PartialEq,Eq,Debug)]
-pub(crate) enum Facet { World, Battle, Text, Story, Codex }
+pub(crate) enum Facet { World, Battle, Text, Story, Codex, Telling }
 impl Facet {
-    pub const ALL:[Facet;5]=[Facet::World,Facet::Battle,Facet::Text,Facet::Story,Facet::Codex];
-    pub fn name(self)->&'static str { match self {Facet::World=>"world",Facet::Battle=>"battle",Facet::Text=>"text",Facet::Story=>"story",Facet::Codex=>"codex"} }
+    pub const ALL:[Facet;6]=[Facet::World,Facet::Battle,Facet::Text,Facet::Story,Facet::Codex,Facet::Telling];
+    pub fn name(self)->&'static str { match self {Facet::World=>"world",Facet::Battle=>"battle",Facet::Text=>"text",Facet::Story=>"story",Facet::Codex=>"codex",Facet::Telling=>"telling"} }
     fn named(name:&str)->Option<Facet> { Facet::ALL.into_iter().find(|facet|facet.name()==name) }
 }
 
@@ -148,13 +148,14 @@ pub(crate) fn read_facet(dir:&Path,facet:Facet)->Result<Vec<FacetFile>> {
             let block=Facet::named(source.category()).filter(|_|source.node.entries().is_empty());
             if source.category()=="pack" {
                 if index!=0 { return Err(source.error("`pack` is the first line of a file or absent")); }
-                let owner=Facet::named(source.name()?).ok_or_else(||source.error("a file belongs to world, battle, text, story or codex"))?;
+                let owner=Facet::named(source.name()?).ok_or_else(||source.error("a file belongs to world, battle, text, story, codex or telling"))?;
                 has_story|=owner==Facet::Story;
                 has_other|=owner!=Facet::Story;
                 whole=Some(owner);
             } else if let Some(block)=block {
                 if block==Facet::Story { return Err(source.error("story declarations use a file starting with `pack \"story\"` and cannot be placed in facet blocks")); }
                 if block==Facet::Codex { return Err(source.error("codex declarations use a file starting with `pack \"codex\"` and cannot be placed in facet blocks")); }
+                if block==Facet::Telling { return Err(source.error("telling declarations use a file starting with `pack \"telling\"` and cannot be placed in facet blocks")); }
                 has_other=true;
                 if block!=facet { continue; }
                 for child in source.node.children().unwrap_or_default() {
@@ -187,7 +188,7 @@ pub(crate) fn read_overlay(path:&Path,facet:Facet)->Result<Option<FacetFile>> {
     for (index,source) in parsed.nodes.into_iter().enumerate() {
         if source.category()=="pack" {
             if index!=0 { return Err(source.error("`pack` is the first line of an overlay or absent")); }
-            whole=Some(Facet::named(source.name()?).filter(|owner|*owner!=Facet::Codex).ok_or_else(||source.error("an overlay belongs to world, battle, text or story"))?);
+            whole=Some(Facet::named(source.name()?).filter(|owner|!matches!(*owner,Facet::Codex|Facet::Telling)).ok_or_else(||source.error("an overlay belongs to world, battle, text or story"))?);
             continue;
         }
         if Facet::named(source.category()).is_some_and(|_|source.node.entries().is_empty()) {
@@ -253,7 +254,7 @@ pub fn ways(tree:&Path)->Result<Vec<(String,String,String)>> {
 /// compiles from the result is what compiles from the tree, which lets a test or a tool
 /// change one pack without carrying the other two.
 pub fn export_facet(tree:&Path,facet:&str,into:&Path)->Result<()> {
-    let facet=Facet::named(facet).ok_or_else(||Error::new(format!("a pack is world, battle, text, story or codex, not {facet}")))?;
+    let facet=Facet::named(facet).ok_or_else(||Error::new(format!("a pack is world, battle, text, story, codex or telling, not {facet}")))?;
     for file in read_facet(tree,facet)? {
         let to=into.join(&file.path);
         if let Some(parent)=to.parent() { std::fs::create_dir_all(parent)?; }

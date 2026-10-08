@@ -48,7 +48,7 @@ mod tests {
         let mut content=Content::empty("two floors");
         let floor=|number,place,boss|FloorDef {number,locations:vec![LocationId(place)],monsters:Vec::new(),boss:Some(BossId(boss)),items:Vec::new(),vendors:Vec::new(),quests:Vec::new()};
         content.floors=vec![floor(1,0,0),floor(2,1,2)];
-        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(0),name:"boss-cleared".into(),significance:0,template:String::new(),magnitude_curve:None,schema:crate::test_run::shipped_schema("boss-cleared"),consequences:Vec::new()});
+        content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(0),name:"boss-cleared".into(),significance:0,magnitude_curve:None,schema:crate::test_run::shipped_schema("boss-cleared"),consequences:Vec::new()});
         content
     }
     fn cleared(id:u32,time:u32,boss:i32)->ChronicleEvent {
@@ -57,7 +57,7 @@ mod tests {
 
     #[test]
     fn a_floor_is_complete_when_its_own_boss_is_recorded_as_cleared_and_only_once() {
-        let content=two_floors();let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        let content=two_floors();let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
         assert!(clears(&world,&content).is_empty());
         assert_eq!(frontier(&content,&[]).map(|floor|floor.number),Some(1));
         // The boss of no floor falls first, then the first floor's twice, then the second's.

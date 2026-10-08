@@ -224,8 +224,8 @@ as having fled, and anyone they left on the ground remembers it.
 Most fights are fought and forgotten. A fight is kept when someone died or was
 maimed in it, it was a raid's, or people did something to each other in it. The
 `bridge` block weighs them (`retain death=1000 maimed=400 raid=200 social=100`) and
-a run keeps at most `retained-fights` (64), dropping the least significant, oldest
-first. A kept fight is its setup, not a transcript: resolving it again is the fight.
+a run keeps at most `retained-fights` (64) of them, dropping the least significant, oldest
+first; an attempt on a boss is never dropped and is not counted. A kept fight is its setup, not a transcript: resolving it again is the fight.
 Kept fights link the chronicle events they produced.
 
 Every attempt on the boss is kept, and the chronicle events it left (attempt,

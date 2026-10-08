@@ -92,7 +92,6 @@ verb "give-keepsake" {
 
 chronicle "moment-found" {
     significance 800
-    template "{finder} stopped in {loc} and discovered {moment}{?eased, easing {#eased point|points} of strain}."
     second "eased" type="number"
     ease "finder" 100 cause="inspiration"
     actor "finder"
@@ -105,14 +104,12 @@ chronicle "moment-echo" {
     second "eased" type="number"
     ease "finder" 80 cause="inspiration"
     significance 60
-    template "{finder} found a faint echo of {moment} in {loc}."
     actor "finder"
     value "moment" type="moment"
     caused
 }
 chronicle "moment-shared" {
     significance 450
-    template "{finder} and {companion} shared {moment} in {loc}."
     actor "finder"
     actor "companion"
     value "moment" type="moment"
@@ -122,14 +119,12 @@ chronicle "moment-shared" {
 }
 chronicle "moment-named" {
     significance 400
-    template "{finder} gave {moment} a name of their own."
     actor "finder"
     value "moment" type="moment"
     caused
 }
 chronicle "keepsake-given" {
     significance 450
-    template "{giver} gave {keepsake} to {recipient}, carrying the story of {moment}."
     actor "giver"
     actor "recipient"
     item "keepsake"
@@ -138,7 +133,6 @@ chronicle "keepsake-given" {
 }
 chronicle "way-earned" {
     significance 420
-    template "A widening journal made {who} {way}, at level {level}."
     actor "who"
     value "way" type="trait"
     second "level" type="number"
@@ -146,7 +140,6 @@ chronicle "way-earned" {
 }
 chronicle "way-lost" {
     significance 250
-    template "Without new discoveries, {who}'s {way} faded to level {level}."
     actor "who"
     value "way" type="trait"
     second "level" type="number"
@@ -169,36 +162,6 @@ rel-rule "keepsake-given" {
     memory #true
 }
 memory "keepsake-given" {}
-
-
-template "biography-moment-found" {
-    text "Stopped in {location} and found {moment}. {wonder}"
-    many "Found {moment} in {location}. {wonder}"
-}
-template "biography-moment-shared" {
-    text "Shared {moment} with {other} in {location}."
-    many "Shared {moment} with {other} in {location}."
-}
-template "biography-moment-named" {
-    text "Named {moment} {name}."
-    many "Named {moment} {name}."
-}
-template "biography-keepsake-given" {
-    text "Gave {thing} to {other}, with the story of {moment}."
-    many "Gave {thing} to {other}, with the story of {moment}."
-}
-template "biography-keepsake-received" {
-    text "Received {thing} from {other}, with the story of {moment}."
-    many "Received {thing} from {other}, with the story of {moment}."
-}
-template "biography-way-earned" {
-    text "A broadening journal made them {way}, at level {level}."
-    many "A broadening journal made them {way}, at level {level}."
-}
-template "biography-way-lost" {
-    text "Their {way} way of life faded to level {level} without new experience."
-    many "Their {way} way of life faded to level {level} without new experience."
-}
 
 condition "inspired-appetite" {
     title "Inspired by appetite"

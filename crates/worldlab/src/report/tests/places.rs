@@ -52,7 +52,7 @@ fn each_floor_reached_is_a_map_of_its_places_with_who_is_there_and_where_the_dea
     let up=saved.content.edges.iter().find(|edge|edge.from==chamber||edge.to==chamber).filter(|edge|matches!(edge.opens,a2_content::Opens::Fallen(_)));
     if let Some(up)=up {assert!(places::way_open(&saved.world,&saved.content,up)&&places::way_open(&saved.floors[0].world,&saved.content,up));}
     // A day in, the boss still stands: the corpus has gone on past its fall.
-    let mut before=World::new(crate::test_support::content(),&battle().0,1);before.run_until(SimTime(1440));
+    let mut before=crate::test_support::told_world(crate::test_support::content(),&battle().0,1);before.run_until(SimTime(1440));
     let gate=saved.content.edges.iter().find(|edge|matches!(edge.opens,a2_content::Opens::Fallen(boss) if boss==saved.content.floors[0].boss.unwrap())).unwrap();
     assert!(!places::way_open(&before,&saved.content,gate),"in a run where the boss stands the way up is closed");
 }

@@ -54,7 +54,6 @@ fact "plot" { truth "none"; args "group" "player"; value "bool"; secrecy 800; ne
 
 chronicle "guild-registered" {
     significance 450
-    template "{member} registered {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -63,7 +62,6 @@ chronicle "guild-registered" {
 
 chronicle "guild-level-raised" {
     significance 450
-    template "{member} raised the level of {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -72,7 +70,6 @@ chronicle "guild-level-raised" {
 
 chronicle "guild-level-lost" {
     significance 450
-    template "{member} lost a level of {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -81,7 +78,6 @@ chronicle "guild-level-lost" {
 
 chronicle "guild-appointed" {
     significance 450
-    template "{member} appointed an officer of {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -90,7 +86,6 @@ chronicle "guild-appointed" {
 
 chronicle "guild-policy-set" {
     significance 450
-    template "{member} set policy for {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -99,7 +94,6 @@ chronicle "guild-policy-set" {
 
 chronicle "guild-hall-leased" {
     significance 450
-    template "{member} leased a hall for {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -108,7 +102,6 @@ chronicle "guild-hall-leased" {
 
 chronicle "guild-fact-pooled" {
     significance 450
-    template "{member} pooled knowledge for {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -117,7 +110,6 @@ chronicle "guild-fact-pooled" {
 
 chronicle "guild-pool-consulted" {
     significance 450
-    template "{member} consulted knowledge of {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -126,7 +118,6 @@ chronicle "guild-pool-consulted" {
 
 chronicle "guild-pool-fact-removed" {
     significance 100
-    template "{member} refreshed {company}'s pool, removing {what}."
     actor "member"
     actor "contributor" optional=#true
     value "company" type="group"
@@ -136,7 +127,6 @@ chronicle "guild-pool-fact-removed" {
 
 chronicle "guild-successor-named" {
     significance 450
-    template "{member} named a successor for {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -145,7 +135,6 @@ chronicle "guild-successor-named" {
 
 chronicle "guild-succeeded" {
     significance 450
-    template "{member} inherited leadership of {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -154,7 +143,6 @@ chronicle "guild-succeeded" {
 
 chronicle "guild-work-built" {
     significance 450
-    template "{member} built works for {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -163,7 +151,6 @@ chronicle "guild-work-built" {
 
 chronicle "guild-work-dark" {
     significance 450
-    template "{member} could not keep lit the works of {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -172,7 +159,6 @@ chronicle "guild-work-dark" {
 
 chronicle "guild-work-lit" {
     significance 450
-    template "{member} restored the works of {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -181,7 +167,6 @@ chronicle "guild-work-lit" {
 
 chronicle "guild-standard-chosen" {
     significance 450
-    template "{member} chose a standard for {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -190,7 +175,6 @@ chronicle "guild-standard-chosen" {
 
 chronicle "guild-squad-formed" {
     significance 450
-    template "{member} formed a squad of {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -199,7 +183,6 @@ chronicle "guild-squad-formed" {
 
 chronicle "guild-aim-set" {
     significance 450
-    template "{member} set the weekly aim of {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -208,7 +191,6 @@ chronicle "guild-aim-set" {
 
 chronicle "guild-order-given" {
     significance 450
-    template "{member} gave orders for {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -217,7 +199,6 @@ chronicle "guild-order-given" {
 
 chronicle "guild-standard-used" {
     significance 450
-    template "{member} fought under the standard of {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -226,7 +207,6 @@ chronicle "guild-standard-used" {
 
 chronicle "guild-standing-reviewed" {
     significance 450
-    template "{member} reviewed their place in {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -235,7 +215,6 @@ chronicle "guild-standing-reviewed" {
 
 chronicle "guild-meeting-called" {
     significance 450
-    template "{member} called an assembly of {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -245,7 +224,6 @@ chronicle "guild-meeting-called" {
 chronicle "guild-vote-cast" {
     caused
     significance 450
-    template "{member} cast a vote in {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -254,7 +232,6 @@ chronicle "guild-vote-cast" {
 
 chronicle "guild-leader-deposed" {
     significance 450
-    template "{member} changed leadership of {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -263,7 +240,6 @@ chronicle "guild-leader-deposed" {
 
 chronicle "guild-schism-founded" {
     significance 450
-    template "{member} split from {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -272,7 +248,6 @@ chronicle "guild-schism-founded" {
 
 chronicle "guild-plot-backed" {
     significance 450
-    template "{member} backed a challenger in {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -281,7 +256,6 @@ chronicle "guild-plot-backed" {
 
 chronicle "guild-pact-made" {
     significance 450
-    template "{member} made a pact with {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -290,7 +264,6 @@ chronicle "guild-pact-made" {
 
 chronicle "guild-feud-declared" {
     significance 450
-    template "{member} declared a feud with {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -299,7 +272,6 @@ chronicle "guild-feud-declared" {
 
 chronicle "guild-stance-ended" {
     significance 450
-    template "{member} ended a stance toward {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -308,7 +280,6 @@ chronicle "guild-stance-ended" {
 
 chronicle "guild-merger" {
     significance 450
-    template "{member} joined the merger of {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -317,7 +288,6 @@ chronicle "guild-merger" {
 
 chronicle "guild-member-cast-out" {
     significance 450
-    template "{member} cast a member out of {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -326,7 +296,6 @@ chronicle "guild-member-cast-out" {
 
 chronicle "guild-sheltered" {
     significance 450
-    template "{member} sheltered marked members of {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -335,7 +304,6 @@ chronicle "guild-sheltered" {
 
 chronicle "guild-red" {
     significance 450
-    template "{member} raised the red standard of {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -345,7 +313,6 @@ chronicle "guild-red" {
 chronicle "guild-betrayed" {
     caused
     significance 450
-    template "{member} betrayed {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -354,7 +321,6 @@ chronicle "guild-betrayed" {
 
 chronicle "guild-plot-sounded" {
     significance 450
-    template "{member} sounded out a plot in {company} ({detail})."
     actor "member"
     actor "other" optional=#true
     value "company" type="group"
@@ -572,7 +538,7 @@ verb "cast-out" {
 
 deed "guild-founder" { describe "Founded a registered guild."; witness "all-present"; unit "event"; every 1; weight 900; regard 300; news 800; decay-per-day 0; }
 
-chronicle "guild-constitution-changed" { significance 450; template "{member} changed {company} constitution ({detail})."; actor "member"; actor "other" optional=#true; value "company" type="group"; second "detail" type="number"; }
+chronicle "guild-constitution-changed" { significance 450; actor "member"; actor "other" optional=#true; value "company" type="group"; second "detail" type="number"; }
 verb "guild-constitution" {kind "act"; resolver "guild-constitution"; describe "Propose a guild constitution."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns; chronicle "guild-constitution-changed";}
 verb "guild-attack-order" {kind "act"; resolver "guild-attack-order"; describe "Propose an explicit order to attack a person."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns; chronicle "guild-order-given";}
 
@@ -581,9 +547,9 @@ deed "guild-open-hand" {describe "Supported someone outside their company."; wit
 
 verb "set-guild-combat-order" {kind "act"; resolver "set-guild-combat-order"; describe "Set a command for the next guild fights."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns; chronicle "guild-order-given";}
 
-chronicle "guild-grievance" {significance 350; template "{member} remembered a wrong by {company} ({detail})."; caused; actor "member"; actor "other" optional=#true; value "company" type="group"; second "detail" type="number";}
+chronicle "guild-grievance" {significance 350; caused; actor "member"; actor "other" optional=#true; value "company" type="group"; second "detail" type="number";}
 
-chronicle "guild-bounty-posted" {significance 450; template "{member} posted a {detail} col bounty on {other} from {company} purse."; actor "member"; actor "other" optional=#true; value "company" type="group"; second "detail" type="number";}
+chronicle "guild-bounty-posted" {significance 450; actor "member"; actor "other" optional=#true; value "company" type="group"; second "detail" type="number";}
 verb "guild-bounty" {kind "act"; resolver "guild-bounty"; describe "Post a bounty from the guild purse."; min-minutes 0; max-minutes 0; fatigue-per-hour 0; learns; chronicle "guild-bounty-posted";}
 
 fact "guild-attacked" {truth "none"; args "group" "group"; value "bool"; secrecy 0; news 900; decay-per-day 0; price 0; lie-allowed #true; track #true; floor 0; cap 24;}

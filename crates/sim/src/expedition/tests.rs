@@ -18,7 +18,7 @@ pub(crate) fn outing_content(count:u16)->Content {
     content.locations.push(LocationDef {id:TOWN,name:"town".into(),kind:LocationKind::Town,safe:true,level_min:1,level_max:1,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:vec![],monument:false});
     content.edges.push(EdgeDef {id:EdgeId(0),from:TOWN,to:FIELD,minutes:20,hidden:false,encounter_rate:0,difficulty:0,opens:Opens::Always});
     content.population.start=TOWN;
-    for name in ["travel","travel-arrived","party-hunt","near-death","party-left"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
+    for name in ["travel","travel-arrived","party-hunt","near-death","party-left"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
     content.tuning.max_episode_minutes=360;
     content.expeditions=ExpeditionRules {kept:8,told:4,log_entries:64,weigh:ExpeditionWeights {death:40,raid:100,boss:50,fight:8,find:10,trap:4,chance:3,chest:2,depth:5}};
     content

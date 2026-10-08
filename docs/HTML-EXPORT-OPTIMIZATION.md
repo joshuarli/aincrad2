@@ -60,7 +60,7 @@ past its budget is only named in plain words.
 - `LISTED_PLAYERS` (200): people a tab lists in its directory and gives any sheet. The rest
   are named in plain words, and the directory says how many are not listed.
 - `FACT_SHEETS` (16), `FIGHT_SHEETS` (5), `BAND_SHEETS` (24), `EXPEDITION_SHEETS` (24): the
-  top of each category by a stated rank (sales then hearers; raids, bosses, fatal then hard
+  top of each category by a stated rank (every attempt on a boss besides, so a boss's sheet links all of them) (sales then hearers; raids, bosses, fatal then hard
   fights; band size; raids, then outings someone did not come back from, then the rest by fights). A mention of something with
   no sheet is plain text; a chip list says how many kept fights it left out.
 - `STORY_HEAD` and `STORY_TAIL` (8 and 16): a dated timeline longer than 25 lines tells its

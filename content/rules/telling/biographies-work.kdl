@@ -1,11 +1,10 @@
-pack "world"
+pack "telling"
 
 // A working life: what someone's days went on, counted and told once, from the first day
 // of it to the last. Each line is a frame with a row of clauses, and a clause is told
 // only where there is something to count: its `text` is for one of the thing and its
 // `many` for more. The water, the bench, a home and the cup have theirs beside the rest
 // of their words.
-
 // The field: where they fought most and beside whom most. The first two are true of
 // anyone who won a fight; each of the others says one thing that marks a way of hunting:
 // more fights won than anyone, one companion in most of them, more run from than won,
@@ -54,7 +53,6 @@ template "biography-work-loot" {
     text "one load of loot sold for {col} col"
     many "{count} loads of loot sold for {col} col"
 }
-
 // The town: where they talked most and with whom most, and what passed with the talk.
 // The first is true of anyone who talked; the others mark more conversations than
 // anyone, one person in most of them, one town only, a bargain struck, knowledge sold, a
@@ -99,7 +97,6 @@ template "biography-work-guides" {
     text "one field guide written"
     many "{count} field guides written"
 }
-
 // Their word: never broken, broken more often than kept, or neither.
 template "biography-word-kept" {
     text "Never broke their word: {clauses}."

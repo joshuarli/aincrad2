@@ -426,7 +426,7 @@ mod tests {
         content.guilds.meeting_minutes=60;content.guilds.standing_benefit=10;content.guilds.standing_cost=4;content.guilds.grievance_weight=11;content.guilds.prestige_shelter_penalty=25;
         for name in ["fact-learned","guild-standing-reviewed","guild-meeting-called","guild-vote-cast","guild-leader-deposed","guild-schism-founded","guild-plot-backed","guild-pact-made","guild-feud-declared","guild-stance-ended","guild-merger","guild-member-cast-out","guild-sheltered","guild-red","guild-betrayed","guild-plot-sounded","guild-constitution-changed"] {
             if content.chronicle_kinds.iter().any(|kind|kind.name==name) {continue;}
-            content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:450,template:crate::tests::shipped_template(name),schema:crate::tests::shipped_schema(name),consequences:Vec::new(),magnitude_curve:None});
+            content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:450,schema:crate::tests::shipped_schema(name),consequences:Vec::new(),magnitude_curve:None});
         }
         if !content.facts.iter().any(|fact|fact.name=="plot") {
             content.facts.push(a2_content::FactKindDef {id:FactKindId(u16::try_from(content.facts.len()).unwrap()),name:"plot".into(),args:vec![a2_content::FactType::Group,a2_content::FactType::Player],value:a2_content::FactType::Bool,secrecy:Permille::ONE,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:None,track:true,floor:0,cap:16});

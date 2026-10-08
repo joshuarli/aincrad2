@@ -613,8 +613,7 @@ pub(crate) mod tests {
     #[test]
     fn a_journal_says_a_lasting_injury_in_words() {
         let mut content=fixture_content(1);
-        content.chronicle_kinds.iter_mut().find(|kind|kind.name=="lasting-injury").unwrap().template="{injured} came away from {loc} with {injury}.".into();
-        let mut world=world_of(&content);world.queue.clear();
+        let mut world=world_of(&content);world.queue.clear();crate::tests::tell(&mut world,&[("lasting-injury","{injured} came away from {loc} with {injury}.")]);
         // The first wound in the first part of a person, and then that part gone.
         for value in [1<<8,0] {world.record(Receipt::LastingInjury {injured:PlayerId(0),injury:value},LocationId(0));}
         let told:Vec<_>=world.journal(PlayerId(0)).into_iter().map(|entry|entry.text).collect();
@@ -650,7 +649,7 @@ pub(crate) mod tests {
         content.items.push(ItemKindDef {id:ItemKindId(2),name:"Anneal Blade".into(),kind:ItemKind::Weapon,rarity:a2_content::ItemRarity::Rare,attack:32,defense:0,per_plus:5,max_plus:8,durability:120,heal:0,buy_price:0,sell_price:0, weapon_type: None, armor_slot:None});
         content.items.push(ItemKindDef {id:ItemKindId(3),name:"Coat of Midnight".into(),kind:ItemKind::Armor,rarity:a2_content::ItemRarity::Epic,attack:0,defense:20,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0, weapon_type: None, armor_slot:Some(a2_base::ArmorSlot::Torso)});
         content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"field".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]});
-        for name in ["death","loot-after-death","retreated","boss-attempt","boss-surprise","boss-retreat","boss-cleared","last-attack","clear-missed","hunt","hunt-episode","item-transferred","fact-learned","run-ended","saved","wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","lasting-injury","flight","abandoned","friendly-fire","mercy","surrender","loot-claim","slipped-past","turned-fight","heartened","lost-heart-first","fight-comeback","fight-rout","fight-collapse","fight-fought","encounter-disagreed"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
+        for name in ["death","loot-after-death","retreated","boss-attempt","boss-surprise","boss-retreat","boss-cleared","last-attack","clear-missed","hunt","hunt-episode","item-transferred","fact-learned","run-ended","saved","wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","lasting-injury","flight","abandoned","friendly-fire","mercy","surrender","loot-claim","slipped-past","turned-fight","heartened","lost-heart-first","fight-comeback","fight-rout","fight-collapse","fight-fought","encounter-disagreed"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         for name in ["party-hunt","hunted-together","party-member-died","boss-clear","last-attack-envy","saved","abandoned","friendly-fire","spared","loot-envy","heartened"] {content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:10,familiarity:1,memory:false});}
         let kind=MemoryKindId(u16::try_from(content.memory_kinds.len()).unwrap());
         content.memory_kinds.push(a2_content::MemoryKindDef {id:kind,name:"encounter-disagreed".into()});
@@ -670,7 +669,7 @@ pub(crate) mod tests {
         content.items[COAT.index()].durability=140;
         for name in ["Iron Hand","Braced Arm","Peg Leg"] {content.items.push(ItemKindDef {id:ItemKindId(u16::try_from(content.items.len()).unwrap()),name:name.into(),kind:ItemKind::Prosthetic,rarity:a2_content::ItemRarity::Uncommon,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0, weapon_type: None, armor_slot:None});}
         for (name,min,max) in [("treat",45,45),("rest-to-heal",240,360),("rest",60,360),("repair",20,20)] {content.verbs.push(VerbDef {id:VerbId(u16::try_from(content.verbs.len()).unwrap()),name:name.into(),kind:VerbKind::Action,resolver:name.into(),describe:String::new(),min_minutes:min,max_minutes:max,fatigue_per_hour:0,learns:vec![],chronicles:vec![]});}
-        for name in ["treated","convalesced","prosthetic-made","prosthetic-lost","repair","rest"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
+        for name in ["treated","convalesced","prosthetic-made","prosthetic-lost","repair","rest"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         for name in ["treated-me","made-my-limb"] {content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:50,affinity:50,respect:10,familiarity:1,memory:false});}
         // Each made part has its recipe, in the order the parts were named, and the town has a forge for it.
         crate::tests::workshop(&mut content,TOWN);
@@ -1005,7 +1004,7 @@ pub(crate) mod tests {
             let mark=TraitId(u16::try_from(content.traits.len()).unwrap());content.traits.push(TraitDef {family:a2_content::TraitFamily::Gift,..TraitDef::axis(mark,&format!("held-{level}"))});
             for held in [false,true] {content.nerve_entries.push(a2_content::NerveEntryDef {id:NerveEntryId(u16::try_from(content.nerve_entries.len()).unwrap()),fight:if held {None}else{Some(a2_content::NerveFightEffect::Drop)},name:format!("level-{level}-{held}"),title:format!("level {level}"),level,held,weight:1,need:a2_content::NerveNeed::Any,effect:if held {a2_content::NerveEffect::Hold}else{a2_content::NerveEffect::ShakingHand},mark,amount:0,days:0,relation:None,leans:Vec::new()});}
         }
-        for name in ["nerve-strained","nerve-eased","level-reached","held","broke"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
+        for name in ["nerve-strained","nerve-eased","level-reached","held","broke"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         content.facts.push(FactKindDef {id:FactKindId(0),name:"remembered-place".into(),args:vec![FactType::Location],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:0,cap:32});content.resolve_runtime().unwrap();
         world.players[0].body.hp=10;
         world.players[0].beliefs=(0..8).map(|a|Belief {key:FactKey {kind:FactKindId(0),a,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}).collect();
@@ -1157,12 +1156,16 @@ pub(crate) mod tests {
         assert_eq!(world.fights.len(),limit);assert!(world.fights.iter().all(|fight|fight.id!=FightId(0)),"the oldest of the least significant made room");
         assert!(world.fights.iter().any(|fight|fight.id==FightId(1001))&&world.fights.iter().any(|fight|fight.id==FightId(1)));
         assert!(world.fights.windows(2).all(|pair|pair[0].id<pair[1].id));
-        // The fight a boss fell in weighs less than a death and is kept all the same, however many deaths follow it.
-        let mut fall=record(2000,1);fall.boss=Some(BossId(0));fall.result=FightResult::Won;
-        world.retain_fight(fall);
+        // Every attempt on a boss weighs less than a death and is kept all the same, won or not, however many deaths follow it,
+        // and does not use up the room the ordinary fights have.
+        for (id,result) in [(2000,FightResult::Won),(2001,FightResult::Defeated),(2002,FightResult::Fled)] {
+            let mut attempt=record(id,1);attempt.boss=Some(BossId(0));attempt.result=result;
+            world.retain_fight(attempt);
+        }
         for id in 0..u32::try_from(limit).unwrap()*2 {world.retain_fight(record(3000+id,1000));}
-        assert_eq!(world.fights.len(),limit);assert!(world.fights.iter().any(|fight|fight.id==FightId(2000)));
-        assert!(world.fights.iter().all(|fight|fight.id==FightId(2000)||fight.significance==1000));
+        assert_eq!(world.fights.len(),limit+3);
+        for id in 2000..2003 {assert!(world.fights.iter().any(|fight|fight.id==FightId(id)),"attempt {id} on a boss is kept");}
+        assert!(world.fights.iter().all(|fight|fight.boss.is_some()||fight.significance==1000));
     }
 
     #[test]

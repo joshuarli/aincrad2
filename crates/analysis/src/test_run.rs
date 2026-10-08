@@ -11,7 +11,8 @@ pub(crate) fn twelve_days()->&'static (Content,World) {
         let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let content=a2_cardinal::compile(&root).unwrap();
         let battle=a2_cardinal::battle::compile_battle_unlocked(&root).unwrap().0;
-        let mut world=World::new(&content,&battle,1);
+        let telling=std::sync::Arc::new(a2_cardinal::telling::compile(&root,&content).unwrap());
+        let mut world=World::new(&content,&battle,1).told_in(telling);
         world.run_until(SimTime(12*1440));
         let content=world.content.as_ref().clone();
         (content,world)
@@ -24,4 +25,23 @@ pub(crate) fn shipped_schema(name:&str)->a2_content::ChronicleSchemaDef {
     static PACK:OnceLock<Content>=OnceLock::new();
     let pack=PACK.get_or_init(||a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap());
     pack.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap_or_else(||panic!("the shipped pack declares no chronicle kind `{name}`")).schema.clone()
+}
+
+/// The shipped words for a world whose content may differ from the shipped pack's: each kind
+/// it has is told in the shipped sentence of that name, and a kind the shipped pack lacks by its name.
+pub(crate) fn telling_for(content:&Content)->std::sync::Arc<a2_content::telling::TellingPack> {
+    static SHIPPED:OnceLock<(Content,a2_content::telling::TellingPack)>=OnceLock::new();
+    let (shipped,words)=SHIPPED.get_or_init(||{
+        let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let world=a2_cardinal::compile(&root).unwrap();
+        let telling=a2_cardinal::telling::compile(&root,&world).unwrap();
+        (world,telling)
+    });
+    let sentences=content.chronicle_kinds.iter().map(|kind|shipped.chronicle_kinds.iter().position(|known|known.name==kind.name).map_or_else(||kind.name.clone(),|at|words.words.sentences[at].clone())).collect();
+    std::sync::Arc::new(a2_content::telling::TellingPack {world_fingerprint:content.fingerprint(),words:a2_content::telling::Words {templates:words.words.templates.clone(),sentences}})
+}
+
+/// A world told in the shipped words.
+pub(crate) fn told_world(content:&Content,battle:&a2_battle::BattlePack,seed:u64)->World {
+    World::new(content,battle,seed).told_in(telling_for(content))
 }

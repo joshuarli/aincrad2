@@ -62,8 +62,10 @@ of them in the same change and say which.
   removed authored content definitions.
 - Every new verb ships with: content definition, resolver, resolver unit tests,
   chronicle template(s).
-- Every new chronicle kind ships with a text template, a significance weight and a
-  schema: its roles and typed fields, which its template names and `World::record` checks.
+- Every new chronicle kind ships with a sentence in the telling pack
+  (`content/rules/telling/`), a significance weight and a schema: its roles and typed
+  fields, which its sentence names and `World::record` checks. The compiler refuses a
+  kind with no sentence and a sentence that names what its kind does not record.
 - Every new story pattern (`content/rules/story/`) ships with a `fixture` that expects a
   match and names what a near miss lacked; the story pack does not compile without one.
   Its words are its own `told` and `history` lines, so adding one touches no Rust.
@@ -82,7 +84,7 @@ of them in the same change and say which.
 
 ## Content tree
 
-`content/` feeds the world pack, the battle pack, the narration pack, the story pack and the codex pack. A file says
+`content/` feeds the world pack, the battle pack, the narration pack, the story pack, the codex pack and the telling pack. A file says
 which pack its declarations are for in one of two ways:
 
 - `pack "world"` (or `"battle"`, `"text"`, `"story"`) as its first line, when the whole file is one
@@ -99,6 +101,12 @@ which pack its declarations are for in one of two ways:
   reason; nothing in the simulation reads them. An item is described nowhere else:
   the world pack refuses a `describe` on anything a person can hold. `a2-cardinal codex-gaps content` lists
   what is still unsaid.
+- `pack "telling"` files (`rules/telling/`) hold the words the world is told in: a
+  `sentence` for each chronicle kind, and the named `template`s that life stories,
+  chapters and offers are built from. The simulation may say them (a journal entry, an
+  offer's description) but nothing decides on them and nothing hashes them, so rewording
+  never changes a world's fingerprint and a saved run can be told again with
+  `worldlab history RUN --telling content`. The world pack holds no sentence and no template.
 
 Source order is ID order: files are read by path, declarations in file order. The
 world, battle and text packs have root locks (`ids.lock`, `battle.ids.lock`,

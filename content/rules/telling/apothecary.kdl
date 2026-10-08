@@ -1,0 +1,27 @@
+pack "telling"
+
+template "biography-medic-saved" {
+    text "Kept {other} alive in {location} with their own hands."
+}
+template "biography-saved-by-medic" {
+    text "Went down in {location} and was kept alive by {other}, the party's medic."
+}
+template "biography-remedy-saved" {
+    text "Was kept alive in {location} by {thing}."
+}
+template "biography-remedy-ran-out" {
+    text "Ran out of {thing} in {location} with the fight not over."
+}
+template "biography-tool-turned-fight" {
+    text "Turned a fight in {location} with {thing}."
+}
+template "biography-left-behind" {
+    text "Left {thing} lying in {location} for want of room in the pack."
+}
+
+sentence "remedy-saved" "{user} was nearly gone at {loc}, and {thing} was what kept them alive."
+sentence "medic-saved" "{patient} went down at {loc}, and {medic}, who had made tending people their business, kept them alive."
+sentence "remedy-ran-out" "{user} reached for {thing} at {loc} and had used the last of it."
+sentence "tool-turned-fight" "{user} used {thing} at {loc}, and the fight went the other way."
+sentence "left-behind" "{finder} had no room left in the pack at {loc} and left {thing} where it fell."
+sentence "pack-full" "{carrier} came back from {loc} with a pack that would hold nothing more."

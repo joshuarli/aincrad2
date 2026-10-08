@@ -1,4 +1,4 @@
-pack "world"
+pack "telling"
 
 // What the water leaves in a life story.
 template "biography-hidden-water" {

@@ -2,14 +2,12 @@ pack "world"
 
 chronicle "hidden-water-found" {
     significance 500
-    template "{finder} found a water nobody had shown them: {water}, at {loc}."
     actor "finder"
     value "water" type="water"
 }
 
 chronicle "rare-catch" {
     significance 300
-    template "{angler} landed a {fish} at {loc}, the first of their life."
     actor "angler"
     value "fish" type="item-kind"
     luck "angler" 50
@@ -17,14 +15,12 @@ chronicle "rare-catch" {
 
 chronicle "trophy-catch" {
     significance 300
-    template "{angler} landed a trophy {fish} at {loc}."
     actor "angler"
     value "fish" type="item-kind"
 }
 
 chronicle "named-fish-lost" {
     significance 500
-    template "{angler} hooked {fish} at {loc}, and lost it."
     actor "angler"
     value "fish" type="item-kind"
     luck "angler" -100
@@ -32,7 +28,6 @@ chronicle "named-fish-lost" {
 
 chronicle "named-fish-landed" {
     significance 800
-    template "{angler} landed {fish} at {loc}."
     actor "angler"
     value "fish" type="item-kind"
     deed "angler" "named-catch"
@@ -41,7 +36,6 @@ chronicle "named-fish-landed" {
 
 chronicle "water-secret-sold" {
     significance 400
-    template "{seller} sold {buyer} the way to a hidden water for {value} col."
     actor "seller"
     actor "buyer"
     commitment "sale"

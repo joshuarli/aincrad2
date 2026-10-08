@@ -83,7 +83,7 @@ mod tests {
         let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let mut content=a2_cardinal::compile(&root).unwrap();content.population.count=12;content.population.cast=false;
         let battle=a2_cardinal::battle::compile_battle_unlocked(&root).unwrap().0;
-        World::new(&content,&battle,1)
+        crate::test_run::told_world(&content,&battle,1)
     }
 
     #[test]

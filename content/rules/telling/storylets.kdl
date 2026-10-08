@@ -1,0 +1,38 @@
+pack "telling"
+
+template "invite-hunting-party" {
+    text "{p0} invites {p1} to link HP bars and hunt as a party."
+}
+template "share-useful-discovery" {
+    text "{p0} shares a hard-won discovery with {p1}."
+}
+template "broker-offers-fact" {
+    text "{p0} offers {p1} knowledge worth col."
+}
+template "route-holder-offers-boss-navigation" {
+    text "{p0} offers {p1} the way to the boss for col."
+}
+template "hunter-sells-material" {
+    text "{p0} offers {p1} fresh monster materials."
+}
+template "smith-asks-material" {
+    text "{p0} begs {p1} for smithing materials."
+}
+template "meet-friend" {
+    text "{p0} asks {p1} to meet face to face."
+}
+template "ask-safe-escort" {
+    text "{p0} asks {p1} for a sword to walk beside through danger."
+}
+template "commission-upgrade" {
+    text "{p0} asks {p1} to hammer steel into something stronger."
+}
+template "join-announced-raid" {
+    text "{p0} answers {p1}'s call against the floor boss."
+}
+template "make-new-friend" {
+    text "{p0} reaches out to {p1} in friendship."
+}
+template "frontliner-organizes-raid" {
+    text "{p0} sounds the raid call for {p1} to hear."
+}

@@ -626,7 +626,7 @@ pub struct RuntimeStep { pub selector: Option<Selector>, pub argument: Option<St
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct RuntimeRole { pub selector: Selector, pub requires: Vec<Predicate> }
 #[derive(Clone, PartialEq, Eq, Debug)]
-pub struct RuntimeStorylet { pub requires: Vec<Predicate>, pub roles: Vec<RuntimeRole>, pub template: Option<usize> }
+pub struct RuntimeStorylet { pub requires: Vec<Predicate>, pub roles: Vec<RuntimeRole> }
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct RuntimeRefs {
     fact_ids: [Option<FactKindId>; FactName::ALL.len()],
@@ -910,7 +910,6 @@ impl Content {
             runtime.storylets.push(RuntimeStorylet {
                 requires: predicates(&storylet.requires)?,
                 roles: storylet.roles.iter().map(|role| Ok(RuntimeRole { selector: function!(Selector, &role.selector), requires: predicates(&role.requires)? })).collect::<Result<_, String>>()?,
-                template: self.templates.iter().position(|template| template.name == storylet.present),
             });
         }
         Ok(runtime)
@@ -1269,7 +1268,7 @@ mod tests {
     #[test]
     fn native_receipt_schema_mismatches_are_refused_before_a_run() {
         let mut content=Content::empty("native-schema");
-        content.chronicle_kinds.push(crate::ChronicleKindDef {id:ChronicleKindId(0),name:"pack-full".into(),significance:100,template:"{carrier}".into(),magnitude_curve:None,
+        content.chronicle_kinds.push(crate::ChronicleKindDef {id:ChronicleKindId(0),name:"pack-full".into(),significance:100,magnitude_curve:None,
             schema:crate::ChronicleSchemaDef {roles:vec![crate::ChronicleRoleDef {name:"carrier".into(),value_type:ChronicleValueType::Id(ChronicleDomain::Person),optional:false}],fields:vec![crate::ChronicleFieldDef {name:"count".into(),value_type:ChronicleValueType::Number,optional:false,slot:ChronicleFieldSlot::Value}],caused:false,decided_by:None},consequences:Vec::new()});
         assert!(content.resolve_runtime().unwrap_err().contains("native receipt"));
         assert!(matches!(Content::from_bytes(&content.to_bytes()),Err(crate::LoadError::Runtime(error)) if error.contains("native receipt")));

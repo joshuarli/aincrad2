@@ -54,7 +54,7 @@ impl BiographyIndex {
         }
         by_id.sort_unstable_by_key(|(id,_)|*id);
         assert!(by_id.windows(2).all(|pair|pair[0].0!=pair[1].0),"chronicle event IDs are unique");
-        let templates:HashMap<_,_>=content.templates.iter().map(|template|(template.name.as_str(),template)).collect();
+        let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let ledgers=work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(content,PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect());
         let context=Context {world,content,templates,by_id,events:&events,stories,promoted,causes:history::Causes::new(world),clears:crate::floors::clears(world,content),ledgers};
         let lives:Vec<Vec<Candidate>>=events.iter().enumerate().map(|(index,events)|context.candidates(PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect();
@@ -153,7 +153,7 @@ impl Context<'_> {
     fn kind(&self,event:&ChronicleEvent)->&str {&self.content.chronicle_kinds[event.kind.index()].name}
     fn authored(&self,name:&str)->&a2_content::TemplateDef {self.templates.get(name).unwrap_or_else(||panic!("missing biography presentation template {name}"))}
     /// Whether the pack has words for a kind of line: a pack that has none does not tell it.
-    fn has(&self,name:&str)->bool {self.content.templates.iter().any(|template|template.name==name)}
+    fn has(&self,name:&str)->bool {self.templates.contains_key(name)}
     /// The template with each `{token}` replaced by its value, which keeps what it names.
     fn template(&self,name:&str,values:&[(&str,Told)])->Told {self.filled(name,&self.authored(name).text,values)}
     fn filled(&self,name:&str,text:&str,values:&[(&str,Told)])->Told {
@@ -599,7 +599,7 @@ mod tests {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         // Enough lives that what happens to one or two of them is rare in the world.
         content.population.count=40;
-        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();(content,world)
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();(content,world)
     }
     fn recorded(content:&Content,id:u32,time:u32,kind:&str,actors:&[u32],value:i32)->ChronicleEvent {
         ChronicleEvent {id:EventId(id),time:SimTime(time),kind:content.chronicle_kinds.iter().find(|definition|definition.name==kind).unwrap().id,
@@ -641,7 +641,7 @@ mod tests {
         let (mut content,mut world)=fixture();
         if !content.chronicle_kinds.iter().any(|kind|kind.name=="level-up") {
             let id=a2_base::ids::ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap());
-            content.chronicle_kinds.push(a2_content::ChronicleKindDef {id,name:"level-up".into(),significance:300,magnitude_curve:None,template:"legacy level".into(),schema:a2_content::ChronicleSchemaDef {roles:vec![a2_content::ChronicleRoleDef {name:"who".into(),value_type:a2_content::ChronicleValueType::Id(a2_content::ChronicleDomain::Person),optional:false}],fields:vec![a2_content::ChronicleFieldDef {name:"level".into(),value_type:a2_content::ChronicleValueType::Number,optional:false,slot:a2_content::ChronicleFieldSlot::Value}],caused:false,decided_by:None},consequences:Vec::new()});
+            content.chronicle_kinds.push(a2_content::ChronicleKindDef {id,name:"level-up".into(),significance:300,magnitude_curve:None,schema:a2_content::ChronicleSchemaDef {roles:vec![a2_content::ChronicleRoleDef {name:"who".into(),value_type:a2_content::ChronicleValueType::Id(a2_content::ChronicleDomain::Person),optional:false}],fields:vec![a2_content::ChronicleFieldDef {name:"level".into(),value_type:a2_content::ChronicleValueType::Number,optional:false,slot:a2_content::ChronicleFieldSlot::Value}],caused:false,decided_by:None},consequences:Vec::new()});
         }
         world.players[0].name=a2_base::ids::NameId(0);content.names[0]="Shun Ito".into();
         let level_goal=content.goals.iter().find(|goal|goal.name=="level-up").unwrap().id;
@@ -947,7 +947,7 @@ mod tests {
     #[test]
     fn broken_obligation_noise_cannot_crowd_out_supported_story_arcs() {
         let (content,_)=fixture();
-        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();
+        let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);world.chronicle.clear();
         world.chronicle.push(recorded(&content,0,0,"career-change",&[0],0));
         let mut all_broken=Vec::new();
         for other in 1..8 {
@@ -1044,7 +1044,7 @@ mod tests {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
         content.population.count=4;
         let pack=a2_cardinal::battle::compile_battle_unlocked(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap().0;
-        let mut world=World::new(&content,&pack,1);world.chronicle.clear();
+        let mut world=crate::test_run::told_world(&content,&pack,1);world.chronicle.clear();
         let body=&pack.bodies[pack.species[pack.bridge.as_ref().unwrap().player_species.index()].body.index()];
         let hand=u8::try_from(body.parts.iter().position(|part|part.name=="right-hand").unwrap()).unwrap();
         let finger=u8::try_from(pack.wounds.iter().position(|wound|wound.name=="lost-finger").unwrap()).unwrap();

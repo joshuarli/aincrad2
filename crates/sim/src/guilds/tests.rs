@@ -3,7 +3,7 @@ pub(crate) fn world()->World {
     let mut content=crate::tests::fixture();content.population.count=3;content.names.push("Third".into());
     content.bands=a2_content::BandRules {loot:GroupLoot::ByTurn,names:vec!["Company".into()],dues:1,store_places:120,invitation_affinity:100,leave_affinity:-350,reserve_col:60};
     for name in ["band-founded","group-joined","group-left","group-dues","group-dues-broken","group-policy-changed","purse-given","purse-paid","group-stored","group-taken","group-loot-carried","group-loot-changed","group-dissolved"] {
-        content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:450,template:crate::tests::shipped_template(name),schema:crate::tests::shipped_schema(name),consequences:Vec::new(),magnitude_curve:None});
+        content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:450,schema:crate::tests::shipped_schema(name),consequences:Vec::new(),magnitude_curve:None});
     }
     for name in ["commitment-kept","commitment-broken","withdrew-in-advance","refused-my-proposal"] {content.rel_rules.push(a2_content::RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});}
     World::new(&content,&a2_battle::BattlePack::default(),7)

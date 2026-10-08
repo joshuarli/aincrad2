@@ -9,15 +9,34 @@ use crate::{World,EventKind,Controller,EndReason};
 
 /// The schema the shipped pack authors for a chronicle kind, so a hand-built fixture
 /// records its events under the same contract a real run does.
-fn shipped_kind(name:&str)->&'static ChronicleKindDef {
+fn shipped_pack()->&'static Content {
     static PACK:std::sync::OnceLock<Content>=std::sync::OnceLock::new();
-    let pack=PACK.get_or_init(||a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap());
+    PACK.get_or_init(||a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap())
+}
+/// The sentence the shipped telling pack gives a chronicle kind.
+pub(crate) fn shipped_sentence(name:&str)->String {
+    static TELLING:std::sync::OnceLock<a2_content::telling::TellingPack>=std::sync::OnceLock::new();
+    let telling=TELLING.get_or_init(||a2_cardinal::telling::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),shipped_pack()).unwrap());
+    telling.sentence(shipped_kind(name).id).unwrap_or_else(||panic!("the shipped telling pack has no sentence for `{name}`")).to_owned()
+}
+fn shipped_kind(name:&str)->&'static ChronicleKindDef {
+    let pack=shipped_pack();
     pack.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap_or_else(||panic!("the shipped pack declares no chronicle kind `{name}`"))
 }
 pub(crate) fn shipped_consequences(name:&str)->Vec<ChronicleConsequence> {shipped_kind(name).consequences.clone()}
 pub(crate) fn shipped_schema(name:&str)->ChronicleSchemaDef {shipped_kind(name).schema.clone()}
-/// The shipped words of a kind, which name its roles and fields as its schema does.
-pub(crate) fn shipped_template(name:&str)->String {shipped_kind(name).template.clone()}
+/// Puts a sentence to each named kind of the world, leaving every other kind told by its name.
+pub(crate) fn tell(world:&mut World,sentences:&[(&str,&str)]) {
+    let kinds=&world.content.chronicle_kinds;
+    let mut pack=(*world.telling).clone();
+    pack.world_fingerprint=world.content_fp;
+    if pack.words.sentences.len()!=kinds.len() {pack.words.sentences=kinds.iter().map(|kind|kind.name.clone()).collect();}
+    for (name,text) in sentences {
+        let at=kinds.iter().position(|kind|kind.name==*name).unwrap_or_else(||panic!("the world has no kind {name}"));
+        pack.words.sentences[at]=(*text).into();
+    }
+    world.telling=std::sync::Arc::new(pack);
+}
 pub(crate) fn empty_content(name:&str)->Content {
     let mut content=Content::empty(name);
     content.encounter_frequency=a2_base::calibration::Calibration::default().supplies.encounter_frequency;
@@ -48,7 +67,7 @@ pub(crate) fn fixture()->Content {
     c.rel_rules.push(RelRuleDef {id:RelRuleId(0),name:"conversation".into(),trust:0,affinity:10,respect:0,familiarity:10,memory:false});
     c.skills=vec![SkillDef {id:SkillId(0),name:"combat".into()},SkillDef {id:SkillId(1),name:"smithing".into()},SkillDef {id:SkillId(2),name:"searching".into()}];
     c.vendors=vec![VendorDef {id:VendorId(0),name:"Vendor".into(),location:LocationId(0),smith:false,stock:vec![VendorStockDef {item:ItemKindId(1),price:50}]}];
-    for name in ["wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","goal-achieved","goal-adopted","goal-abandoned","quest-completed","discovery","explore","storylet-offer","quest-taken","hunt","hunt-episode","rest","run-ended","commitment-void","item-transferred","buy","sell","travel","travel-arrived","party-hunt","career-change","intention-change","commitment-proposed","commitment-kept","commitment-broken","commitment-withdrawn","commitment-refused","fair-trade","party-formed","party-left","raid-formed","raid-announced","conversation","misinformed","fact-sold","death","loot-after-death","retreated","flight","lasting-injury","saved","abandoned","friendly-fire","mercy","surrender"] {let id=ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap());c.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,template:crate::tests::shipped_template(name),schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
+    for name in ["wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","goal-achieved","goal-adopted","goal-abandoned","quest-completed","discovery","explore","storylet-offer","quest-taken","hunt","hunt-episode","rest","run-ended","commitment-void","item-transferred","buy","sell","travel","travel-arrived","party-hunt","career-change","intention-change","commitment-proposed","commitment-kept","commitment-broken","commitment-withdrawn","commitment-refused","fair-trade","party-formed","party-left","raid-formed","raid-announced","conversation","misinformed","fact-sold","death","loot-after-death","retreated","flight","lasting-injury","saved","abandoned","friendly-fire","mercy","surrender"] {let id=ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap());c.chronicle_kinds.push(ChronicleKindDef {id,name:name.into(),significance:10,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
     craft_training(&mut c);
     c
 }
@@ -64,7 +83,7 @@ pub(crate) fn workshop(c:&mut Content,town:LocationId) {
         stations:Station::ALL.iter().map(|&station|if station==Station::Campfire {StationRule {station,place:StationPlace::Wild,fee:None}}else{StationRule {station,place:StationPlace::Town,fee:Some(0)}}).collect()};
     c.towns.push(TownDef {location:town,tavern:String::new(),describe:String::new(),house_dish:ItemKindId(0),house_drink:ItemKindId(0),bathhouse_fee:None,brewhouse:false,kitchen_fee:0,market_day:None,grocer_lacks:Vec::new()});
     for name in ["upgrade","npc-upgrade","repair","prosthetic-made","recipe-first","made-rare","masterwork","made-to-order","batch-laid","batch-opened","recipe-worked-out","taken-apart","finest-yet"] {
-        if !c.chronicle_kinds.iter().any(|kind|kind.name==name) {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
+        if !c.chronicle_kinds.iter().any(|kind|kind.name==name) {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:10,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
     }
 }
 /// Adds a recipe of an hour's work that asks for nothing, and says which it is.
@@ -297,8 +316,8 @@ fn selling_unique_gear_selects_lowest_unequipped_item_and_keeps_equipment() {
 
 #[test]
 fn journal_renders_names_and_locations_without_another_participants_private_reasons() {
-    let mut c=fixture();let kind=c.chronicle_kinds.iter_mut().find(|k|k.name=="conversation").unwrap();kind.template="{speaker} talked to {partner} at {loc}: {reasons}.".into();
-    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);let event=w.record(Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},LocationId(0));w.chronicle[event.index()].reasons=vec![Reason {reference:ReasonRef::Consideration {id:ConsiderationId(0),name:"private-plan".into()},weight:100}];
+    let mut c=fixture();
+    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);tell(&mut w,&[("conversation","{speaker} talked to {partner} at {loc}: {reasons}.")]);let event=w.record(Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},LocationId(0));w.chronicle[event.index()].reasons=vec![Reason {reference:ReasonRef::Consideration {id:ConsiderationId(0),name:"private-plan".into()},weight:100}];
     let owner=w.journal(PlayerId(0));let other=w.journal(PlayerId(1));assert!(owner[0].text.contains("private-plan +100"));assert!(!other[0].text.contains("private-plan"));assert!(other[0].reasons.is_empty());assert!(other[0].text.contains("Town"));assert!(!other[0].text.contains('{'));
 }
 
@@ -315,7 +334,7 @@ fn rest_completion_records_recovery_and_terminal_observation_has_no_local_player
 fn searching_grows_per_hunting_hour_and_stops_for_trivial_monsters() {
     let mut c=fixture();c.tuning.party_xp=vec![1000];c.tuning.xp_danger=vec![(-3,0),(0,200)];c.tuning.searching_skill_gain=50;
     let kind=ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap());
-    c.chronicle_kinds.push(ChronicleKindDef {id:kind,name:"fight-fought".into(),significance:10,magnitude_curve:None,template:shipped_template("fight-fought"),schema:shipped_schema("fight-fought"),consequences:shipped_consequences("fight-fought")});
+    c.chronicle_kinds.push(ChronicleKindDef {id:kind,name:"fight-fought".into(),significance:10,magnitude_curve:None,schema:shipped_schema("fight-fought"),consequences:shipped_consequences("fight-fought")});
     c.locations[1].encounter_table=Some(EncounterTableId(0));c.locations[1].encounters_per_hour=1;c.locations[1].spawn_pool=10;
     c.monsters=vec![MonsterDef {id:MonsterId(0),name:"Frenzy Boar".into(),level:1,col_min:0,col_max:0,drops:Vec::new()}];c.encounter_tables=vec![EncounterTableDef {id:EncounterTableId(0),name:"Targets".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]}];
     let mut w=World::new(&c,crate::combat::tests::battle_pack(),3);w.queue.clear();w.players[0].body.location=LocationId(1);w.players[0].slots[1]=Some(SkillId(2));w.players[0].proficiency.insert(SkillId(2),Permille::ZERO);
@@ -529,8 +548,7 @@ fn misinformed_route_world(content:&Content)->World {
 fn actual_goal_lifecycle_is_chronicled_without_mistaking_success_for_abandonment() {
     let mut c=persistent_plan_fixture();c.verbs[0].name="wait".into();c.verbs[0].resolver="wait".into();c.verbs[0].min_minutes=30;c.verbs[0].max_minutes=30;
     let curve=CurveId(u16::try_from(c.curves.len()).unwrap());c.curves.push(CurveDef {id:curve,name:"Observed level appeal".into(),curve:a2_base::Curve::new(&[(0,0),(1000,1000)]).unwrap()});c.considerations=vec![ConsiderationDef {says: String::new(), id:ConsiderationId(0),name:"Level experience".into(),input:"level".into(),argument:None,curve,weight:1000}];c.careers[0].considerations=vec![WeightedConsideration {consideration:ConsiderationId(0),gate:false}];
-    for kind in &mut c.chronicle_kinds {if matches!(kind.name.as_str(),"goal-adopted"|"goal-abandoned"|"goal-achieved"){kind.template="{seeker} {goal}: {reasons}.".into();}}
-    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);w.run_until(SimTime(0));assert_eq!(w.chronicle.iter().filter(|event|event.actors==vec![PlayerId(0)]&&c.chronicle_kinds[event.kind.index()].name=="goal-adopted").count(),1);
+    let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);tell(&mut w,&[("goal-adopted","{seeker} {goal}: {reasons}."),("goal-abandoned","{seeker} {goal}: {reasons}."),("goal-achieved","{seeker} {goal}: {reasons}.")]);w.run_until(SimTime(0));assert_eq!(w.chronicle.iter().filter(|event|event.actors==vec![PlayerId(0)]&&c.chronicle_kinds[event.kind.index()].name=="goal-adopted").count(),1);
     w.gain_xp(PlayerId(0),1000);w.run_until(SimTime(30));let goals:Vec<_>=w.chronicle.iter().filter(|event|event.actors==vec![PlayerId(0)]&&c.chronicle_kinds[event.kind.index()].name.starts_with("goal-")).collect();assert_eq!(goals.iter().map(|event|c.chronicle_kinds[event.kind.index()].name.as_str()).collect::<Vec<_>>(),vec!["goal-adopted","goal-achieved"]);assert!(goals.iter().all(|event|event.value==i32::from(GoalKindId(0).0)));assert!(goals.iter().all(|event|event.reasons.iter().any(|reason|matches!(reason.reference,ReasonRef::Consideration {id:ConsiderationId(0),..}))));
     let journal=w.journal(PlayerId(0));let achieved=journal.iter().find(|entry|w.content.chronicle_kinds[entry.kind.index()].name=="goal-achieved").unwrap();assert!(achieved.text.contains("level-up"));assert!(achieved.text.contains("Level experience"));assert!(!achieved.text.contains('{'));
     let mut failures=false_route_plan_fixture();failures.goals[0].abandon_after_failures=1;let mut abandoned=misinformed_route_world(&failures);abandoned.run_until(SimTime(0));let events:Vec<_>=abandoned.chronicle.iter().filter(|event|event.actors==vec![PlayerId(0)]&&failures.chronicle_kinds[event.kind.index()].name.starts_with("goal-")).map(|event|failures.chronicle_kinds[event.kind.index()].name.as_str()).collect();assert_eq!(events,vec!["goal-adopted","goal-abandoned"]);
@@ -540,7 +558,7 @@ fn shock_fixture()->Content {
     let mut c=fixture();c.tuning.narrow_survival_hp_threshold=100;c.tuning.wealth_loss_threshold=500;c.tuning.trait_drift_significance=100;
     c.traits=vec![TraitDef::axis(TraitId(0),"boldness"),TraitDef::axis(TraitId(1),"greed")];c.population.trait_ranges=vec![(TraitId(0),500,500,500),(TraitId(1),500,500,500)];
     c.drift=vec![DriftRuleDef {id:DriftRuleId(0),name:"narrow-survival".into(),changes:vec![(TraitId(0),-50)]},DriftRuleDef {id:DriftRuleId(1),name:"wealth-loss".into(),changes:vec![(TraitId(1),40)]}];
-    for name in ["near-death","wealth-loss","trait-drift"] {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:100,magnitude_curve:None,template:crate::tests::shipped_template(name),schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}c
+    for name in ["near-death","wealth-loss","trait-drift"] {c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:100,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}c
 }
 
 #[test]
@@ -679,4 +697,19 @@ fn commitment_receipt_is_recorded_before_consequences_and_checked_on_restore() {
     restored.validate_invariants().unwrap();
     world.standing.commitments[0].receipt=Some(later);
     assert_eq!(world.validate_invariants().unwrap_err(),"commitment receipt index disagrees with chronicle");
+}
+
+#[test]
+fn the_words_a_world_is_told_in_never_reach_what_happens_in_it() {
+    static BATTLE:std::sync::OnceLock<a2_battle::BattlePack>=std::sync::OnceLock::new();
+    let battle=BATTLE.get_or_init(||a2_cardinal::battle::compile_battle_unlocked(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap().0);
+    let run=|words:&[(&str,&str)]| {
+        let mut w=World::new(shipped_pack(),battle,3);
+        tell(&mut w,words);
+        w.run_until(SimTime(2*1440));
+        // Telling an event is reading it, so every journal can be written without changing the world.
+        for player in 0..w.players.len().min(4) {let _=w.journal(PlayerId(u32::try_from(player).unwrap()));}
+        w.hash()
+    };
+    assert_eq!(run(&[]),run(&[("conversation","Reworded: {speaker} spoke to {partner}.")]),"a reworded sentence is the same run");
 }

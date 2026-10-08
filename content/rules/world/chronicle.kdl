@@ -2,7 +2,6 @@ pack "world"
 
 chronicle "death" {
     significance 900
-    template "{who} died in {loc} from {cause}. In this death game there is no respawn, only another name for the Monument of Life: {reasons}."
     actor "who"
     value "cause" type="death-cause"
     fact "danger" optional=#true
@@ -11,7 +10,6 @@ chronicle "death" {
 }
 chronicle "discovery" {
     significance 500
-    template "{explorer} charted a new corner of the floating castle: {loc}."
     actor "explorer"
     decided-by "explorer"
     caused
@@ -21,7 +19,6 @@ chronicle "discovery" {
 
 chronicle "saved" {
     significance 500
-    template "{rescuer} saved {saved} during an encounter in {loc}."
     actor "saved"
     actor "rescuer"
     item "weapon" optional=#true
@@ -32,7 +29,6 @@ chronicle "saved" {
 
 chronicle "career-change" {
     significance 500
-    template "{who} took up a new way to survive ({value}): {reasons}."
     actor "who"
     value "career" type="career"
     caused
@@ -40,7 +36,6 @@ chronicle "career-change" {
 
 chronicle "goal-adopted" {
     significance 100
-    template "{seeker} set their sights on {goal} at {loc}: {reasons}."
     actor "seeker"
     value "goal" type="goal"
     caused
@@ -48,7 +43,6 @@ chronicle "goal-adopted" {
 
 chronicle "goal-abandoned" {
     significance 100
-    template "{seeker} let go of {goal} at {loc}: {reasons}."
     actor "seeker"
     value "goal" type="goal"
     caused
@@ -56,7 +50,6 @@ chronicle "goal-abandoned" {
 
 chronicle "commitment-proposed" {
     significance 100
-    template "{proposer} swore a promise to {recipient}, under Cardinal's witness."
     actor "proposer"
     actor "recipient"
     commitment "promise"
@@ -66,7 +59,6 @@ chronicle "commitment-proposed" {
 
 chronicle "commitment-kept" {
     significance 100
-    template "{keeper} kept their sworn word at {loc}."
     actor "keeper"
     actors "beneficiaries" max=49
     commitment "promise"
@@ -76,7 +68,6 @@ chronicle "commitment-kept" {
 
 chronicle "commitment-broken" {
     significance 900
-    template "{breaker} broke faith at {loc}: {reasons}."
     actor "breaker"
     actors "wronged" max=49
     strain "breaker" "betrayed" when="broken-word"
@@ -88,7 +79,6 @@ chronicle "commitment-broken" {
 }
 chronicle "friend-added" {
     significance 100
-    template "{befriender} and {friend} became friends; on this floor, that means someone who watches your back."
     actor "befriender"
     actor "friend"
     commitment "promise"
@@ -96,7 +86,6 @@ chronicle "friend-added" {
 
 chronicle "party-formed" {
     significance 100
-    template "{members} linked HP bars."
     actors "members" max=6
     decided-by "members"
     caused
@@ -104,14 +93,12 @@ chronicle "party-formed" {
 
 chronicle "party-left" {
     significance 100
-    template "{leaver} walked away from the party: {reasons}."
     actor "leaver"
     decided-by "leaver"
     caused
 }
 chronicle "repair" {
     significance 100
-    template "{owner} restored a dulled edge at {loc}."
     actor "owner"
     item "piece"
     value "service" type="number"
@@ -120,7 +107,6 @@ chronicle "repair" {
 }
 chronicle "quest-taken" {
     significance 100
-    template "{quester} accepted a quest at {loc} ({reasons})."
     actor "quester"
     value "quest" type="quest"
     decided-by "quester"
@@ -129,7 +115,6 @@ chronicle "quest-taken" {
 
 chronicle "quest-completed" {
     significance 100
-    template "{quester} turned in a completed quest at {loc} ({reasons})."
     actor "quester"
     item "reward" optional=#true
     value "quest" type="quest"
@@ -139,7 +124,6 @@ chronicle "quest-completed" {
 
 chronicle "guide-written" {
     significance 100
-    template "{author} inked a field guide at {loc} ({reasons})."
     actor "author"
     item "guide"
     decided-by "author"
@@ -148,7 +132,6 @@ chronicle "guide-written" {
 
 chronicle "fact-learned" {
     significance 100
-    template "{learner} learned something true at {loc} ({reasons})."
     actor "learner"
     fact "what"
     value "value" type="number"
@@ -157,7 +140,6 @@ chronicle "fact-learned" {
 }
 chronicle "trait-drift" {
     significance 500
-    template "{who}'s {trait} changed by {change} at {loc} ({reasons})."
     actor "who"
     value "change" type="number"
     second "trait" type="trait"
@@ -166,7 +148,6 @@ chronicle "trait-drift" {
 
 chronicle "raid-announced" {
     significance 100
-    template "{organizer} sounded the call against the floor boss, rallying at {loc}."
     actor "organizer"
     commitment "promise"
     decided-by "organizer"
@@ -175,7 +156,6 @@ chronicle "raid-announced" {
 
 chronicle "raid-formed" {
     significance 100
-    template "A raid party of {#value player|players} mustered at {loc}."
     actors "raiders" max=48
     commitment "signup"
     value "size" type="number"
@@ -183,7 +163,6 @@ chronicle "raid-formed" {
 }
 chronicle "boss-attempt" {
     significance 100
-    template "{raiders} stepped through the boss door at {loc}."
     actors "raiders" max=48
     value "boss" type="boss"
     decided-by "raiders"
@@ -192,7 +171,6 @@ chronicle "boss-attempt" {
 
 chronicle "boss-retreat" {
     significance 500
-    template "{raiders} fled the boss chamber at {loc}."
     actors "raiders" max=48
     value "boss" type="boss"
     decided-by "raiders"
@@ -200,7 +178,6 @@ chronicle "boss-retreat" {
 }
 chronicle "rest" {
     significance 100
-    template "{resters} slept off wounds and fatigue at {loc}."
     actors "resters" max=48
     value "minutes" type="number"
     decided-by "resters"
@@ -209,7 +186,6 @@ chronicle "rest" {
 
 chronicle "storylet-offer" {
     significance 100
-    template "{offerer} made an offer at {loc} ({reasons})."
     actor "offerer"
     actors "cast" max=3
     value "storylet" type="storylet"
@@ -220,7 +196,6 @@ chronicle "storylet-offer" {
 chronicle "buy" {
     magnitude-curve "chronicle-col-magnitude"
     significance 400
-    template "{buyer} spent col with a merchant at {loc} ({reasons})."
     actor "buyer"
     item "purchase" optional=#true
     value "price" type="number"
@@ -231,7 +206,6 @@ chronicle "buy" {
 chronicle "sell" {
     magnitude-curve "chronicle-col-magnitude"
     significance 400
-    template "{seller} sold loot for col at {loc} ({reasons})."
     actor "seller"
     item "sale" optional=#true
     value "price" type="number"
@@ -241,7 +215,6 @@ chronicle "sell" {
 
 chronicle "guide-read" {
     significance 400
-    template "{reader} studied a hand-drawn guide at {loc} ({reasons})."
     actor "reader"
     item "guide"
     decided-by "reader"
@@ -250,7 +223,6 @@ chronicle "guide-read" {
 
 chronicle "lie" {
     significance 400
-    template "{liar} lied at {loc} ({reasons})."
     actor "liar"
     actor "listener"
     decided-by "liar"
@@ -259,7 +231,6 @@ chronicle "lie" {
 
 chronicle "travel" {
     significance 400
-    template "{travelers} set out across the floor from {loc} ({reasons})."
     actors "travelers" max=48
     value "minutes" type="number"
     decided-by "travelers"
@@ -268,7 +239,6 @@ chronicle "travel" {
 
 chronicle "hunt" {
     significance 400
-    template "{hunters} prevailed over {opponent} in a hunt for col and steel at {loc} ({reasons})."
     actors "hunters" max=48
     value "opponent" type="combatant"
     caused
@@ -276,7 +246,6 @@ chronicle "hunt" {
 
 chronicle "hunt-episode" {
     significance 400
-    template "{hunters} hunted the wilds at {loc}, winning {#value fight|fights} ({reasons})."
     actors "hunters" max=48
     value "wins" type="number"
     decided-by "hunters"
@@ -285,7 +254,6 @@ chronicle "hunt-episode" {
 
 chronicle "explore" {
     significance 400
-    template "{explorers} pushed into unmapped ground at {loc} ({reasons})."
     actors "explorers" max=48
     decided-by "explorers"
     caused
@@ -293,7 +261,6 @@ chronicle "explore" {
 
 chronicle "guide-copied" {
     significance 400
-    template "{copyist} copied a guide by lamplight at {loc} ({reasons})."
     actor "copyist"
     item "copy"
     decided-by "copyist"
@@ -303,7 +270,6 @@ chronicle "guide-copied" {
 chronicle "upgrade" {
     magnitude-curve "chronicle-upgrade-magnitude"
     significance 400
-    template "{smith} risked steel and col on a +{value} upgrade at {loc}."
     actor "smith"
     actor "customer" optional=#true
     item "piece"
@@ -315,7 +281,6 @@ chronicle "upgrade" {
 
 chronicle "last-attack" {
     significance 400
-    template "{winner} received the last-attack bonus of the boss kill."
     actor "winner"
     item "reward"
     value "boss" type="boss"
@@ -324,7 +289,6 @@ chronicle "last-attack" {
 
 chronicle "boss-cleared" {
     significance 400
-    template "{leader} led the company that brought down the boss at {loc}; {raiders} stood beside them."
     actor "leader"
     actors "raiders" max=47 optional=#true
     value "boss" type="boss"
@@ -335,7 +299,6 @@ chronicle "boss-cleared" {
 
 chronicle "intention-change" {
     significance 400
-    template "{planner}'s plan changed at {loc}: {reasons}."
     actor "planner"
     value "active" type="number"
     second "method" type="method" optional=#true
@@ -344,7 +307,6 @@ chronicle "intention-change" {
 
 chronicle "misinformed" {
     significance 400
-    template "{learner} found that {what} from {teller} was wrong; its confidence was {confidence} and the actual value was {actual} ({reasons})."
     actor "learner"
     actor "teller"
     fact "what"
@@ -354,7 +316,6 @@ chronicle "misinformed" {
 
 chronicle "commitment-refused" {
     significance 400
-    template "{refuser} turned {proposer} away: {reasons}."
     actor "refuser"
     actor "proposer"
     commitment "promise"
@@ -365,7 +326,6 @@ chronicle "commitment-refused" {
 
 chronicle "commitment-withdrawn" {
     significance 400
-    template "{withdrawer} withdrew their sworn word before its hour came."
     actor "withdrawer"
     actors "participants" max=49
     commitment "promise"
@@ -374,7 +334,6 @@ chronicle "commitment-withdrawn" {
 
 chronicle "commitment-void" {
     significance 400
-    template "{promiser}'s promise lapsed at {loc}: nothing was left to keep or break."
     actor "promiser"
     actors "participants" max=49
     commitment "promise"
@@ -384,7 +343,6 @@ chronicle "commitment-void" {
 chronicle "fair-trade" {
     significance 400
     // Reads as barter when no coin was part of the terms.
-    template "{proposer} shook hands with {recipient} on a trade, {value} col changing hands."
     actor "proposer"
     actor "recipient"
     commitment "trade"
@@ -394,14 +352,12 @@ chronicle "fair-trade" {
 
 chronicle "conversation" {
     significance 400
-    template "{speaker} traded rumors with {partner} at {loc}."
     actor "speaker"
     actor "partner"
 }
 
 chronicle "fact-sold" {
     significance 400
-    template "{seller} sold hard-won knowledge to {buyer} for {value} col."
     actor "seller"
     actor "buyer"
     commitment "sale"
@@ -412,13 +368,11 @@ chronicle "fact-sold" {
 
 chronicle "run-ended" {
     significance 400
-    template "The record closes at {loc}."
     value "outcome" type="number"
 }
 
 chronicle "loot-after-death" {
     significance 700
-    template "{heir} lifted {deceased}'s dropped item at {loc}."
     actor "heir"
     actor "deceased"
     item "piece"
@@ -427,14 +381,12 @@ chronicle "loot-after-death" {
 
 chronicle "clear-missed" {
     significance 600
-    template "{absentee} missed the clear though their heart was set on it."
     actor "absentee"
     value "boss" type="boss"
 }
 
 chronicle "guide-sold" {
     significance 700
-    template "{seller} sold a hand-drawn guide to {buyer} for {value} col."
     actor "seller"
     actor "buyer"
     item "guide"
@@ -445,7 +397,6 @@ chronicle "guide-sold" {
 
 chronicle "boss-surprise" {
     significance 700
-    template "The boss bared a new blade before {raiders}' raid at {loc}: {reasons}."
     actors "raiders" max=48
     value "phase" type="number"
     // What the raid had planned for this phase, and how sure of it they were.
@@ -456,7 +407,6 @@ chronicle "boss-surprise" {
 
 chronicle "retreated" {
     significance 700
-    template "{retreaters} fell back at {loc} ({reasons})."
     actors "retreaters" max=48
     value "monster" type="monster"
     caused
@@ -464,7 +414,6 @@ chronicle "retreated" {
 
 chronicle "travel-arrived" {
     significance 300
-    template "{travelers} reached {loc}."
     actors "travelers" max=48
     value "minutes" type="number"
     decided-by "travelers"
@@ -473,7 +422,6 @@ chronicle "travel-arrived" {
 
 chronicle "party-hunt" {
     significance 300
-    template "{members} hunted shoulder-to-shoulder with the party at {loc}."
     actors "members" max=6
     value "wins" type="number"
     decided-by "members"
@@ -483,7 +431,6 @@ chronicle "party-hunt" {
 chronicle "item-transferred" {
     significance 300
     // Whoever is named has it now, or had it last: the event's value says where it went.
-    template "{item} came into or left {keeper}'s keeping at {loc} ({reasons})."
     actor "keeper"
     actor "previous-owner" optional=#true
     item "piece"
@@ -494,7 +441,6 @@ chronicle "item-transferred" {
 chronicle "npc-upgrade" {
     magnitude-curve "chronicle-upgrade-magnitude"
     significance 400
-    template "{customer} paid the NPC smith's fee for an upgrade at {loc}."
     actor "customer"
     item "piece"
     value "plus" type="number"
@@ -504,7 +450,6 @@ chronicle "npc-upgrade" {
 
 chronicle "raid-left" {
     significance 400
-    template "{leaver} abandoned the raid at {loc}."
     actor "leaver"
     decided-by "leaver"
     caused
@@ -512,7 +457,6 @@ chronicle "raid-left" {
 
 chronicle "goal-achieved" {
     significance 100
-    template "{seeker} achieved {goal} at {loc}: {reasons}."
     actor "seeker"
     value "goal" type="goal"
     caused
@@ -520,7 +464,6 @@ chronicle "goal-achieved" {
 
 chronicle "near-death" {
     significance 100
-    template "{survivor} nearly flatlined at {loc}: {reasons}."
     actor "survivor"
     value "hp-share" type="number"
     caused
@@ -528,14 +471,12 @@ chronicle "near-death" {
 
 chronicle "wealth-loss" {
     significance 0
-    template "{who} watched a fortune bleed away at {loc}: {reasons}."
     actor "who"
     value "loss" type="number"
 }
 
 chronicle "wrong-belief-use" {
     significance 0
-    template "{user} acted on a wrong belief about {what} at {loc}; they believed {believed}, but the actual value was {actual}."
     actor "user"
     fact "what"
     value "actual" type="number"
@@ -544,7 +485,6 @@ chronicle "wrong-belief-use" {
 
 chronicle "misinformation-harm" {
     significance 0
-    template "{victim} suffered {value} HP damage after acting on misinformation at {loc}."
     actor "victim"
     value "damage" type="number"
     caused
@@ -552,21 +492,18 @@ chronicle "misinformation-harm" {
 
 chronicle "misinformation-attribution-unknown" {
     significance 0
-    template "{victim} suffered {value} HP damage at {loc}; misinformation attribution was unavailable."
     actor "victim"
     value "damage" type="number"
 }
 
 chronicle "lasting-injury" {
     significance 650
-    template "{injured} came away from {loc} with {injury}."
     actor "injured"
     value "injury" type="number"
 }
 
 chronicle "flight" {
     significance 350
-    template "{fugitive} broke from a fight against {opponent} at {loc} and ran."
     actor "fugitive"
     value "opponent" type="combatant"
     decided-by "fugitive"
@@ -575,7 +512,6 @@ chronicle "flight" {
 
 chronicle "abandoned" {
     significance 750
-    template "{deserter} ran from a fight against {opponent} at {loc} and left {abandoned} on the ground."
     actor "abandoned"
     actor "deserter"
     value "opponent" type="combatant"
@@ -586,7 +522,6 @@ chronicle "abandoned" {
 
 chronicle "friendly-fire" {
     significance 500
-    template "{striker}'s blow landed on {victim} in the press at {loc}."
     actor "victim"
     actor "striker"
     caused
@@ -594,7 +529,6 @@ chronicle "friendly-fire" {
 
 chronicle "mercy" {
     significance 600
-    template "{merciful} had {spared} beaten at {loc} and let them live."
     actor "spared"
     actor "merciful"
     caused
@@ -603,7 +537,6 @@ chronicle "mercy" {
 
 chronicle "surrender" {
     significance 500
-    template "{surrenderer} threw down their weapon against {opponent} at {loc}."
     actor "surrenderer"
     value "opponent" type="combatant"
     caused
@@ -612,7 +545,6 @@ chronicle "surrender" {
 
 chronicle "treated" {
     significance 200
-    template "{medic} set and dressed {patient}'s wounds at {loc}."
     actor "medic"
     actor "patient" optional=#true
     value "wounds-treated" type="number"
@@ -624,14 +556,12 @@ chronicle "treated" {
 
 chronicle "convalesced" {
     significance 0
-    template "{patient} kept to a bed at {loc}."
     actor "patient"
     value "stress-eased" type="number"
 }
 
 chronicle "prosthetic-made" {
     significance 700
-    template "{maker} made {patient} a part to wear where one had been lost, and fitted it at {loc}."
     actor "maker"
     actor "patient" optional=#true
     item "prosthetic"
@@ -642,14 +572,12 @@ chronicle "prosthetic-made" {
 
 chronicle "prosthetic-lost" {
     significance 500
-    template "{wearer}'s made part was knocked from them in a fight at {loc}, and is gone."
     actor "wearer"
     item "prosthetic"
     value "part" type="number"
 }
 chronicle "loot-claim" {
     significance 400
-    template "{claimant} did most of the killing at {loc}, and watched what fell go to {recipient}."
     actor "claimant"
     actor "recipient"
     item "piece"
@@ -657,7 +585,6 @@ chronicle "loot-claim" {
 
 chronicle "floor-reached" {
     significance 900
-    template "{pioneer} was the first to stand on floor {value}, at {loc}, and the gate there opened for everyone."
     actor "pioneer"
     actors "companions" max=47
     value "floor" type="number"
@@ -667,7 +594,6 @@ chronicle "floor-reached" {
 
 chronicle "fortune" {
     significance 250
-    template "{who} met a turn of fortune in {loc}: {turn}, with a luck lean of {lean} per thousand."
     actor "who"
     value "turn" type="fortune"
     second "lean" type="number"
@@ -675,41 +601,35 @@ chronicle "fortune" {
 
 chronicle "slipped-past" {
     significance 300
-    template "{who} saw the {monster} first and slipped past at {loc}."
     actors "who" max=48
     value "monster" type="monster"
 }
 chronicle "turned-fight" {
     significance 600
-    template "{who} turned a losing fight at {loc}."
     actor "who"
     deed "who" "turned-fight"
     caused
 }
 chronicle "heartened" {
     significance 400
-    template "{who} put heart back into {companion} at {loc}."
     actor "who"
     actor "companion"
     caused
 }
 chronicle "lost-heart-first" {
     significance 400
-    template "{who} lost heart first during the fight at {loc}."
     actor "who"
     caused
 }
 
 chronicle "fight-comeback" {
     significance 450
-    template "{who} won from behind at {loc}, and found their nerve again."
     ease "who" 8 cause="fight"
     actors "who" max=48
     caused
 }
 chronicle "fight-rout" {
     significance 450
-    template "{who} left the field in a rout at {loc}."
     strain "who" "rout"
     actors "who" max=48
     caused
@@ -717,7 +637,6 @@ chronicle "fight-rout" {
 
 chronicle "encounter-disagreed" {
     significance 200
-    template "{member} disagreed with {leader}'s choice about the {monster} at {loc}."
     actor "member"
     actor "leader"
     value "monster" type="monster"
@@ -727,7 +646,6 @@ chronicle "encounter-disagreed" {
 
 chronicle "level-reached" {
     significance 350
-    template "{who}'s strain rose to nerve level {value} at {loc}."
     actor "who"
     value "value" type="number"
     caused
@@ -735,7 +653,6 @@ chronicle "level-reached" {
 
 chronicle "broke" {
     significance 350
-    template "{who} broke under strain at {loc}. The last straw: {strain}. What it left: {entry}."
     actor "who"
     value "entry" type="nerve-entry"
     second "strain" type="stress-cause"
@@ -744,7 +661,6 @@ chronicle "broke" {
 
 chronicle "held" {
     significance 350
-    template "{who} was pushed to breaking at {loc} and held. The last straw: {strain}. What it left: {entry}."
     actor "who"
     deed "who" "held-nerve"
     value "entry" type="nerve-entry"
@@ -754,7 +670,6 @@ chronicle "held" {
 
 chronicle "nerve-eased" {
     significance 0
-    template "{who}'s stress eased to {value} of 100 at {loc}."
     actor "who"
     value "value" type="number"
     second "source" type="stress-cause" optional=#true
@@ -763,7 +678,6 @@ chronicle "nerve-eased" {
 
 chronicle "confided" {
     significance 400
-    template "{who} confided in {other} at {loc}."
     actor "who"
     actor "other"
     value "value" type="number"
@@ -771,7 +685,6 @@ chronicle "confided" {
 
 chronicle "wake-kept" {
     significance 400
-    template "{who} kept a wake with {other} at {loc}."
     actor "who"
     actor "other"
     value "value" type="number"
@@ -779,7 +692,6 @@ chronicle "wake-kept" {
 
 chronicle "turned-back" {
     significance 400
-    template "{who} turned back for {other} at {loc}."
     actor "who"
     actor "other"
     value "value" type="number"
@@ -787,16 +699,15 @@ chronicle "turned-back" {
 
 chronicle "pushed-on" {
     significance 400
-    template "{who} pushed on past {other} at {loc}."
     actor "who"
     actor "other"
     value "value" type="number"
 }
 
-chronicle "nerve-strained" { significance 0; template "{who}'s stress rose to {value} of 100 at {loc}, from this: {source}."; actor "who"; value "value" type="number"; second "source" type="stress-cause"; caused; }
+chronicle "nerve-strained" { significance 0; actor "who"; value "value" type="number"; second "source" type="stress-cause"; caused; }
 
-chronicle "turn-back-asked" { significance 300; template "{who} asked {leader} to turn back at {loc}."; actor "who"; actor "leader"; value "level" type="number"; }
+chronicle "turn-back-asked" { significance 300; actor "who"; actor "leader"; value "level" type="number"; }
 
-chronicle "fight-collapse" { significance 500; template "{leader}'s company lost a fight after having the upper hand at {loc}."; actor "leader"; actors "companions" max=48; caused; }
+chronicle "fight-collapse" { significance 500; actor "leader"; actors "companions" max=48; caused; }
 
-chronicle "fight-fought" { significance 0; template "{members} fought at {loc}."; actors "members" max=48; caused; }
+chronicle "fight-fought" { significance 0; actors "members" max=48; caused; }

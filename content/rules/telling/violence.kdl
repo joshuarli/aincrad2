@@ -1,0 +1,7 @@
+pack "telling"
+
+sentence "duel" "{challenger} and {opponent} fought an agreed duel in {loc}; the winner was {winner}."
+sentence "duel-lost" "{challenger} lost the duel they called against {opponent}."
+sentence "duel-refused" "{refuser} refused {challenger}'s public duel challenge."
+sentence "attacked-player" "{attacker} attacked {victim} in {loc}, with situation {situation}."
+sentence "killed-player" "{killer} killed {victim} in {loc}, with situation {situation}."

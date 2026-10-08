@@ -1018,7 +1018,7 @@ retired: a piece's wear is what the fight took from its integrity.
 
 A world keeps only the fights worth keeping: every death, the maimed, raids, and what
 people did to each other, weighed (`retain` in the bridge block) and bounded
-(`retained-fights`), the least significant dropped first; a boss attempt is always kept.
+(`retained-fights`), the least significant dropped first; a boss attempt, floor boss or field boss, won or not, is always kept and counted against nothing.
 A kept fight stores what went into it, not what happened: its `Setup`, the choices made
 in it and the digest of its final state. The Log and Trace are produced by resolving the
 setup again when someone looks, and every invariant check resolves each kept fight again

@@ -751,7 +751,7 @@ pub(crate) mod tests {
         for (name,kind,min,max) in [("treat",VerbKind::Action,45,45),("forage",VerbKind::Action,60,360),("practise",VerbKind::Act,0,0),("wait",VerbKind::Action,1,360),("explore",VerbKind::Action,120,120)] {c.verbs.push(VerbDef {id:VerbId(u16::try_from(c.verbs.len()).unwrap()),name:name.into(),kind,resolver:name.into(),describe:String::new(),min_minutes:min,max_minutes:max,fatigue_per_hour:0,learns:vec![],chronicles:vec![]});}
         for name in ["treated","wound-infected","infection-worsened","infection-cured","infection-cured-by","limb-taken","limb-taken-by","limb-lost-to-rot","died-of-infection","bled-out","bleeding-stopped","bleeding-stopped-by","patient-seen","healer-visited","practice-opened","practice-closed","forage","forage-found","discovery","explore"] {
             if c.chronicle_kinds.iter().any(|kind|kind.name==name) {continue;}
-            c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});
+            c.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});
         }
         c.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(c.rel_rules.len()).unwrap()),name:"treated-me".into(),trust:50,affinity:50,respect:10,familiarity:1,memory:false});
         // A way found is a way known.
@@ -916,7 +916,7 @@ pub(crate) mod tests {
         world.players[medic.index()].medicine.practice=Some(TOWN);
         let content=std::sync::Arc::make_mut(&mut world.content);
         if !content.chronicle_kinds.iter().any(|kind|kind.name=="party-formed") {
-            content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"party-formed".into(),significance:1,template:crate::tests::shipped_template("party-formed"),magnitude_curve:None,schema:crate::tests::shipped_schema("party-formed"),consequences:crate::tests::shipped_consequences("party-formed")});
+            content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:"party-formed".into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema("party-formed"),consequences:crate::tests::shipped_consequences("party-formed")});
             content.resolve_runtime().unwrap();
         }
         world.join_party(ME,FRIEND).unwrap();
@@ -1152,7 +1152,7 @@ pub(crate) mod tests {
     #[test]
     fn a_followers_medical_death_preserves_the_order_of_scheduled_arrivals() {
         let mut content=clinic_content(3);
-        for name in ["travel","travel-arrived"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
+        for name in ["travel","travel-arrived"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         let mut world=crate::combat::tests::world_of(&content);world.queue.clear();
         world.parties.push(crate::state::Party {id:PartyId(0),leader:ME,members:vec![ME,FRIEND],pending_members:Vec::new(),active:true,suspended:false,hunts:0,loot_cursor:0});
         for member in [ME,FRIEND] {world.players[member.index()].party=Some(PartyId(0));}
@@ -1171,7 +1171,7 @@ pub(crate) mod tests {
     fn a_leader_who_bleeds_out_on_the_road_leaves_the_rest_to_finish_the_walk() {
         for size in [2u32,3] {
             let mut content=clinic_content(3);
-            for name in ["travel","travel-arrived"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
+            for name in ["travel","travel-arrived"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
             let mut world=crate::combat::tests::world_of(&content);world.queue.clear();
             let members:Vec<PlayerId>=(0..size).map(PlayerId).collect();
             world.parties.push(crate::state::Party {id:PartyId(0),leader:ME,members:members.clone(),pending_members:Vec::new(),active:true,suspended:false,hunts:0,loot_cursor:0});
@@ -1284,7 +1284,7 @@ pub(crate) mod tests {
         let carry=Carryover {nerve_armed:0,nerve_reprieve_ticks:0,actor:a2_battle::ActorId(0),vitality:10,vitality_max:100,vitality_start:100,blood:whole,gauges:Vec::new(),injuries:Vec::new(),integrity:Vec::new(),dropped:Vec::new(),broken:Vec::new(),consumed:Vec::new(),proficiency:Vec::new(),alive:true,status:a2_battle::LifeState::Active,statuses:Vec::new(),kills:0};
         let mut world=clinic(2);
         {let content=std::sync::Arc::make_mut(&mut world.content);
-            for name in ["party-formed","travel","travel-arrived"] {if !content.chronicle_kinds.iter().any(|kind|kind.name==name) {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}}
+            for name in ["party-formed","travel","travel-arrived"] {if !content.chronicle_kinds.iter().any(|kind|kind.name==name) {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}}
             content.resolve_runtime().unwrap();}
         // The friend answers for themself, so the test says when they are asked.
         world.setup_external(FRIEND,0).unwrap();world.queue.clear();world.decision_queue.clear();world.pending=None;
