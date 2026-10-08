@@ -320,7 +320,7 @@ impl<'a> Ctx<'a> {
     fn within(&self,floor:Option<&a2_content::FloorDef>)->bool {floor.zip(self.reached).is_none_or(|(floor,reached)|floor.number<=reached)}
     pub(super) fn reached_location(&self,id:LocationId)->bool {self.within(a2_analysis::floors::of_location(&self.saved.content,id))}
     pub(super) fn reached_monster(&self,id:MonsterId)->bool {self.within(self.saved.content.floors.iter().find(|floor|floor.monsters.contains(&id)))}
-    pub(super) fn reached_boss(&self,id:BossId)->bool {self.reached_location(self.saved.content.bosses[id.index()].location)}
+    pub(super) fn reached_boss(&self,id:BossId)->bool {self.saved.content.runtime.boss_order().contains(&id)&&self.reached_location(self.saved.content.bosses[id.index()].location)}
 
     /// The attribute that gives an entry its picture, and has the page draw the shape and the recipe's colours.
     pub(super) fn icon_attr(&self,recipe:Option<a2_content::codex::Recipe>)->String {

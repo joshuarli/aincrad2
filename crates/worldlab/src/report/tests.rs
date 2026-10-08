@@ -1338,6 +1338,31 @@ fn the_guide_and_inspectors_distinguish_field_bosses_from_floor_bosses() {
     assert_eq!(directory.matches("data-kind=\"boss\"").count(),saved.content.bosses.iter().filter(|boss|ctx.reached_boss(boss.id)).count(),"both boss roles remain in the guide");
 }
 #[test]
+fn a_floor_capped_guide_excludes_bosses_outside_the_runtime_order() {
+    let mut content=crate::test_support::content().clone();
+    content.floors.retain(|floor|floor.number<=2);
+    content.population.count=6;content.population.cast=false;
+    content.resolve_runtime().unwrap();
+    let (pack,text)=battle();let world=World::new(&content,pack,1);world.validate_invariants().unwrap();
+    let (story,story_program,recognised)=story_runtime(&content,&world);
+    let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:0,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
+    let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]};
+    let boss=|name:&str|saved.content.bosses.iter().find(|boss|boss.name==name).unwrap();
+    let built=[boss("Bullbous Bow"),boss("Asterius The Taurus King")];
+    let future=[boss("Nephila Regina"),boss("Nerius The Evil Treant")];
+    for boss in future {
+        assert!(!saved.content.runtime.boss_order().contains(&boss.id),"the native floor cap excludes {}",boss.name);
+        assert!(a2_analysis::floors::of_location(&saved.content,boss.location).is_none(),"its authored location remains outside the built floor index");
+    }
+    for reached in [Some(2),None] {
+        let mut ctx=context(&saved);ctx.reached=reached;
+        let directory=sheet(&ctx,Ref::Directory(sheets::Directory::Floor));
+        for boss in built {assert!(directory.contains(&format!("data-ref=\"b{}\"",boss.id.0)),"{} remains visible with reached={reached:?}",boss.name);}
+        for boss in future {assert!(!directory.contains(&format!("data-ref=\"b{}\"",boss.id.0)),"{} must not leak into the capped guide with reached={reached:?}",boss.name);}
+        assert_eq!(directory.matches("data-kind=\"boss\"").count(),saved.content.runtime.boss_order().len(),"the capped guide lists the native world's bosses");
+    }
+}
+#[test]
 fn tooltips_wait_for_hover_intent_and_never_stack() {
     let script=include_str!("app.js");
     assert!(script.contains("const HOVER_DELAY = 120;")&&!script.contains("GRACE")&&!script.contains("closingTimer"),"hover waits briefly before opening, with no delayed exit");
@@ -1696,6 +1721,7 @@ fn two_floors()->(SavedRun,crate::storage::FloorSnapshot,crate::storage::FloorSn
     let lord=BossId(1);
     let mut boss=saved.content.bosses[0].clone();boss.id=lord;boss.name="Asterius the Taurus King".into();boss.location=throne;saved.content.bosses.push(boss);
     saved.content.floors.push(a2_content::FloorDef {number:2,locations:vec![throne],monsters:vec![],boss:Some(lord),items:vec![],vendors:vec![],quests:vec![]});
+    saved.content.resolve_runtime().unwrap();
     saved.world=World::new(&saved.content,&saved.battle,1);saved.world.chronicle.clear();
     for (index,player) in saved.world.players.iter_mut().enumerate() {player.body.xp=u32::try_from(100*index).unwrap();}
     let hurt=event(&mut saved,"near-death",vec![PlayerId(0)],100);
