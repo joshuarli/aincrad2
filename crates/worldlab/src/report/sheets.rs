@@ -175,8 +175,9 @@ impl Moment {
 }
 
 /// One thing the page can open. `kind` styles it and `tip` is what hovering over a
-/// mention of it says, as plain text; `body` and `attrs` are trusted markup, `attrs` for
-/// the template element (podium rank styling, a sheet's size).
+/// mention of it says, as plain text, one tooltip line per newline-separated figure;
+/// `body` and `attrs` are trusted markup, `attrs` for the template element (podium rank
+/// styling, a sheet's size).
 pub(super) struct Entry {pub(super) kind:&'static str,pub(super) eyebrow:String,pub(super) title:String,pub(super) tip:String,pub(super) body:String,pub(super) attrs:String}
 
 /// A labelled grid of short values. Labels and values are trusted markup: callers escape
@@ -689,7 +690,7 @@ impl<'a> Ctx<'a> {
         let body=Blocks::default().facts(facts,"").heading(self.mention_as(Word::Phase,"Phases")).steps("phases",phases).html(self.assets);
         // Field bosses open a labyrinth route; only the floor's completion boss clears it.
         let eyebrow=if boss.field {"Field boss".into()} else {match a2_analysis::floors::of_boss(&saved.content,id) {Some(floor) if saved.content.floors.len()>1=>format!("Floor {} boss",floor.number),_=>"Floor boss".into()}};
-        Entry {kind:"boss",eyebrow,title:self.label(Ref::Boss(id)),tip:format!("{} phases · advised power {}",boss.phases.len(),boss.recommended_power),body,attrs:String::new()}
+        Entry {kind:"boss",eyebrow,title:self.label(Ref::Boss(id)),tip:format!("{} phases\nadvised power {}",boss.phases.len(),boss.recommended_power),body,attrs:String::new()}
     }
     /// A kind of creature: what it is, where it is met and what it may leave behind.
     fn monster_sheet(&self,id:MonsterId)->Entry {
@@ -786,7 +787,8 @@ impl<'a> Ctx<'a> {
                 let attack=u32::from(item.attack)+u32::from(item.per_plus)*u32::from(plus);
                 let attack=if durability==0 {attack/2}else{attack};
                 preview.push(format!("Attack {attack}"));
-                preview.push(format!("+{} per upgrade · maximum +{}",item.per_plus,item.max_plus));
+                preview.push(format!("+{} per upgrade",item.per_plus));
+                preview.push(format!("maximum +{}",item.max_plus));
                 if let Some(kind)=item.weapon_type {preview.push(format!("Type {}",saved.content.weapon_types[kind.index()].title));}
             },
             a2_content::ItemKind::Armor=>preview.push(format!("Defense {}",item.defense)),
@@ -807,7 +809,7 @@ impl<'a> Ctx<'a> {
             Some((lede,told,summary))=>{preview.push(summary);Blocks::default().lede(lede).facts(facts,"wide").heading("Its story").story(told)},
             None=>Blocks::default().facts(facts,"wide"),
         }.html(self.assets);
-        let tip=preview.join(" · ");
+        let tip=preview.join("\n");
         Entry {kind:"item",eyebrow:class,title:match (instance,grade) {(Some(instance),_)=>gear_name(saved,instance),(None,Some(grade))=>self.label(Ref::Graded(id,grade)),(None,None)=>proper_name(&item.name)},tip,body,attrs:format!("{}{}",self.data("rarity",rarity_name(item.rarity)),self.icon_attr(saved.codex.item_icon(id)))}
     }
 }

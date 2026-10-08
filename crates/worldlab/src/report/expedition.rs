@@ -261,7 +261,7 @@ impl<'a> Ctx<'a> {
             Band::Raid {..}=>self.expedition_band(expedition),
             _=>format!("{} to {}",self.expedition_band(expedition),proper_name(&content.locations[expedition.deepest.index()].name)),
         };
-        let tip=format!("{} · {} · {}",plural(i64::try_from(expedition.members.len()).expect("members fit"),"person","people"),plural(i64::from(expedition.tally.fights()),"fight","fights"),expeditions::ending_words(content,expedition).1);
+        let tip=format!("{}\n{}\n{}",plural(i64::try_from(expedition.members.len()).expect("members fit"),"person","people"),plural(i64::from(expedition.tally.fights()),"fight","fights"),expeditions::ending_words(content,expedition).1);
         Entry {kind:"expedition",eyebrow,title,tip,body,attrs:format!("{}{}",self.data("size","wide"),self.data("result",self.expedition_result(id)))}
     }
 }

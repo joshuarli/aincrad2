@@ -684,13 +684,16 @@ fn weapon_and_armor_tooltips_show_their_combat_and_vendor_stats() {
     let ctx=context(&saved);
     ctx.mention(Ref::Gear(weapon));ctx.mention(Ref::Kind(armor_kind));
     let library=ctx.library();
+    // A tooltip gives one figure a line, as a draught's effect list does, so each is matched whole.
     let weapon_tip=tip_of(&library,&Ref::Gear(weapon).key());
-    assert!(weapon_tip.contains("Durability 17 / 85")&&weapon_tip.contains("Attack 63"),"weapon preview gives its current attack and wear: {weapon_tip}");
-    assert!(weapon_tip.contains("+7 per upgrade")&&weapon_tip.contains("maximum +9"),"weapon preview gives its upgrade limits: {weapon_tip}");
-    assert!(weapon_tip.contains("Buy 120")&&weapon_tip.contains("sell 48 col"),"weapon preview gives vendor values: {weapon_tip}");
+    let weapon_lines:Vec<&str>=weapon_tip.split('\n').collect();
+    assert!(weapon_lines.contains(&"Durability 17 / 85")&&weapon_lines.contains(&"Attack 63"),"weapon preview gives its current attack and wear: {weapon_tip}");
+    assert!(weapon_lines.contains(&"+7 per upgrade")&&weapon_lines.contains(&"maximum +9"),"weapon preview gives its upgrade limits: {weapon_tip}");
+    assert!(weapon_lines.contains(&"Buy 120 · sell 48 col"),"weapon preview gives vendor values: {weapon_tip}");
     let armor_tip=tip_of(&library,&Ref::Kind(armor_kind).key());
-    assert!(armor_tip.contains("Durability 73")&&armor_tip.contains("Defense 34"),"armor preview gives durability and defense: {armor_tip}");
-    assert!(armor_tip.contains("Buy 90")&&armor_tip.contains("sell 27 col"),"armor preview gives vendor values: {armor_tip}");
+    let armor_lines:Vec<&str>=armor_tip.split('\n').collect();
+    assert!(armor_lines.contains(&"Durability 73")&&armor_lines.contains(&"Defense 34"),"armor preview gives durability and defense: {armor_tip}");
+    assert!(armor_lines.contains(&"Buy 90 · sell 27 col"),"armor preview gives vendor values: {armor_tip}");
 }
 #[test]
 fn podium_players_carry_rank_styling_in_mentions_and_sheets() {

@@ -279,7 +279,7 @@ impl<'a> Ctx<'a> {
         });
         let mut tip=vec![self.term_label(Term::Word(ground_word)),level_band(place),format!("{} here",held.here.len())];
         if !held.fell.is_empty() {tip.push(format!("{} died here",held.fell.len()));}
-        Entry {kind:"location",eyebrow:proper_name(&place_name(place.kind)),title:self.label(Ref::Location(id)),tip:capital(&tip.join(" · ")),body,attrs:String::new()}
+        Entry {kind:"location",eyebrow:proper_name(&place_name(place.kind)),title:self.label(Ref::Location(id)),tip:capital(&tip.join("\n")),body,attrs:String::new()}
     }
 }
 

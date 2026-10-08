@@ -210,7 +210,7 @@ async function updateSearch() {
         kind.textContent = result.kind;
         const tip = document.createElement('small');
         const entry = libraries.get(tab).get(result.id);
-        tip.textContent = entry.dataset.tip || entry.content.querySelector('.lede')?.textContent || '';
+        tip.textContent = entry.dataset.tip?.replaceAll('\n', ' · ') || entry.content.querySelector('.lede')?.textContent || '';
         tip.className = 'search-result-tip';
         link.append(title, kind, tip);
         row.append(link);
@@ -600,15 +600,18 @@ function openTip(target, pointer) {
         // with, links and all.
         const first = entry.content.firstElementChild;
         const lede = first?.classList.contains('lede') ? first : null;
-        const text = tipLine('tip-text', entry.dataset.tip);
+        // A tip's figures come one line each, as a draught's effects do; the lede replaces them when there are none.
+        const texts = entry.dataset.tip ? entry.dataset.tip.split('\n').map(line => tipLine('tip-text', line)) : [];
         if (lede && !entry.dataset.tip) {
+            const text = tipLine('tip-text', '');
             text.replaceChildren(...Array.from(lede.childNodes, node => node.cloneNode(true)));
             dress(text, currentTab);
+            texts.push(text);
         }
         el.append(tipLine('tip-kind', entry.dataset.eyebrow), tipLine('tip-title', entry.dataset.title));
         // A mention may carry a line of its own, said before the entry's words: the figure behind a word.
         if (target.dataset.note) el.append(tipLine('tip-note', target.dataset.note));
-        el.append(text);
+        el.append(...texts);
         // What a sheet lists as effects, a tooltip lists too: the figures are the point of pointing at it.
         for (const list of entry.content.querySelectorAll('.effects')) {
             const copy = list.cloneNode(true);
