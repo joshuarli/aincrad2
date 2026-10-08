@@ -210,7 +210,7 @@ impl<'a> Ctx<'a> {
         let mut shown=Vec::new();
         for event in evidence {if self.works.of(*event).is_some()&&!shown.contains(event) {shown.push(*event);}}
         if shown.is_empty() {return String::new();}
-        format!("<span class=\"fights\">{}</span>",shown.into_iter().map(|event|self.mention(Ref::Work(event))).collect::<String>())
+        self.fight_chips(shown.into_iter().map(|event|self.mention(Ref::Work(event))).collect::<String>())
     }
     /// Chips for the notable works someone is first in, in the order they happened.
     pub(super) fn works_of(&self,player:PlayerId)->String {
@@ -238,7 +238,7 @@ impl<'a> Ctx<'a> {
                 }).sum::<i64>()
             },
         };
-        match amount.signum() {1=>" data-valence=\"good\"".into(),-1=>" data-valence=\"bad\"".into(),_=>String::new()}
+        match amount.signum() {1=>self.data("valence","good"),-1=>self.data("valence","bad"),_=>String::new()}
     }
 
     pub(super) fn work_sheet(&self,id:EventId)->Entry {
@@ -258,7 +258,7 @@ impl<'a> Ctx<'a> {
             body=body.heading("The rest of it").story(rest);
         }
         let body=body.html(self.assets);
-        Entry {kind:"work",eyebrow:format!("Notable work · {}",work.field.title().to_lowercase()),title,tip:format!("Day {} · {told} · {}",event.time.day(),capital(&rarity)),body,attrs:format!(" data-field=\"{}\"{}",work.field.name(),self.work_valence_attr(id))}
+        Entry {kind:"work",eyebrow:format!("Notable work · {}",work.field.title().to_lowercase()),title,tip:format!("Day {} · {told} · {}",event.time.day(),capital(&rarity)),body,attrs:format!("{}{}",self.data("field",work.field.name()),self.work_valence_attr(id))}
     }
 
     /// The rule a work came by and the figures in it, from the packs and from what the

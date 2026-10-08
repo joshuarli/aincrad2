@@ -1,0 +1,8 @@
+<article class="battle-sheet" data-battle-sheet>
+{% if show_headline %}<h3 class="headline" data-tier-text="headline">{{ headline }}</h3>{% endif %}
+{{ opening }}{{ orders }}{{ tide }}
+<div class="tiers" role="tablist"><button type="button" data-tier="summary" aria-selected="false">Summary</button><button type="button" data-tier="full" aria-selected="true">Blow by blow</button></div>
+<section class="tier" data-tier-panel="summary" hidden><p>{{ summary }}</p></section>
+<section class="tier" data-tier-panel="full"><ol class="steps">{% for step in steps %}{{ step }}{% endfor %}</ol></section>
+{{ ledger }}
+</article>

@@ -1,0 +1,13 @@
+<svg class="ic-defs" width="0" height="0" aria-hidden="true">
+    {% for shape in shapes %}
+        <symbol id="i-{{ shape.name }}" viewBox="0 0 {{ shape.view }} {{ shape.view }}">{{ shape.markup }}</symbol>
+    {% endfor %}
+</svg><style>:root{--ic-ink:{{ ink }};--ic-plate:{{ plate }}}
+    {% for recipe in recipes %}
+        [data-i="{{ recipe.key }}"]{{ '{' }}
+            {% for slot in recipe.slots %}
+                --{{ slot.slot }}:{{ slot.base }};--{{ slot.slot }}-shade:{{ slot.shade }};--{{ slot.slot }}-light:{{ slot.light }};
+            {% endfor %}
+        }
+    {% endfor %}
+</style>

@@ -97,6 +97,6 @@ impl<'a> Ctx<'a> {
         };
         let alike:Vec<ActorId>=rows.iter().filter(|other|other.species==row.species&&fight.player(other.actor).is_none()).map(|other|other.actor).collect();
         if alike.len()<=1 {return name;}
-        format!("{name} <span class=\"meta\">{} of {}</span>",alike.iter().position(|actor|*actor==row.actor).expect("the row is among its kind")+1,alike.len())
+        self.meta(name,format!("{} of {}",alike.iter().position(|actor|*actor==row.actor).expect("the row is among its kind")+1,alike.len()))
     }
 }

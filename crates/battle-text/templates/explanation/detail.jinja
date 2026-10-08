@@ -1,0 +1,15 @@
+{% macro nerve() -%}{{ actor }}: {{ deed }}, weight {{ weight }}; run of play {{ run_scale }}‰, leader {{ leader_scale }}‰, personal stake {{ feeling_scale }}‰, company {{ company_scale }}‰, bond {{ bond_scale }}‰ → {{ delta }}{%- endmacro %}
+{% macro reading() -%}{{ watcher }} {% if timed %}had the blow timed{% else %}had it timed for another moment{% endif %}: {{ evasion }} {{ shift }}{%- endmacro %}
+{% macro stat() -%}{{ actor }}'s {{ stat }} = {{ value }} ({{ parts }}){%- endmacro %}
+{% macro margin() -%}attack {{ attack }}{% if aim != 0 %} (after −{{ aim }} for the {{ called_shot }}){% endif %} − defense {{ defense }} ({% if helpless %}{{ helpless_word }}: no avoidance{% else %}{{ evasion }} at {{ posture }}‰ {{ posture_word }}{% endif %}) + {{ perturbation_word }} {{ perturbation }} [stream {{ stream }}/actor {{ actor }}/counter {{ counter }}] = {{ margin }}; {{ miss }} below {{ miss_below }}, {{ graze }} below 0, {{ precise }} from {{ precise_at }}{%- endmacro %}
+{% macro location() -%}roll {{ roll }} of {{ total }} → {{ part }}{% if has_aimed %} (aimed at {{ aimed }}){% endif %}{%- endmacro %}
+{% macro guard() -%}{{ kind }}: guard {{ guard }} against attack {{ attack }}; absorbed {{ absorbed }}, cost {{ stamina }} {{ stamina_word }} and {{ poise }} {{ poise_word }}{%- endmacro %}
+{% macro armor() -%}{{ equipment }}: {{ coverage_word }} {{ coverage }}‰, roll {{ roll }} → {% if covered %}covered; {{ protection_word }} {{ protection }}, absorbed {{ absorbed }}, {{ through }} through, piece −{{ ablated }}{% else %}found the gap; {{ through }} through{% endif %}{%- endmacro %}
+{% macro barrier() -%}absorbed {{ absorbed }}{%- endmacro %}
+{% macro penetration() -%}force {{ power }} → {{ delivered }} delivered ({{ part_damage }} to the part, {{ transfer }} carried through armor), {{ vitality_word }} −{{ vitality }}{%- endmacro %}
+{% macro wound() -%}{{ depth_word }} {{ depth }}‰ of the part; {{ candidates }} eligible kind{% if candidates != 1 %}s{% endif %}{% if roll is not none %}, variant roll {{ roll }}{% endif %}{%- endmacro %}
+{% macro threshold() -%}{{ part }} at {{ share }}‰ of its {{ integrity }}, past {{ threshold }}‰{%- endmacro %}
+{% macro capacity() -%}{{ capacity }} {{ from }} → {{ to }}{%- endmacro %}
+{% macro timing() -%}{{ base }} {{ ticks_word }}{% if debt > 0 %} + {{ debt }} of {{ stamina }} debt{% endif %} at {{ rate_word }} {{ rate }}‰ → {{ ticks }}{%- endmacro %}
+{% macro tuned() -%}{{ actor }}'s {{ node }}: {{ what }} {{ amount }}{%- endmacro %}
+{% macro choice() -%}{% if rule is none %}utility {{ score }}{% else %}rule {{ rule }}{% endif %}; {{ candidates }} candidates{%- endmacro %}

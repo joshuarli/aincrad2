@@ -10,6 +10,10 @@ use a2_analysis::economy::{self,Economy};
 use a2_analysis::scales::percent;
 use a2_base::fixed::mul_div;
 use a2_base::time::MINUTES_PER_DAY;
+use std::cell::{Cell,RefCell};
+use std::collections::BTreeMap;
+use std::sync::Arc;
+use std::time::Duration;
 use super::codex::Word;
 use super::sheets::{Ctx,Ref};
 use super::{assets::html,grouped};
@@ -18,14 +22,36 @@ use super::{assets::html,grouped};
 pub(super) const TITLE:&str="Economy";
 
 /// The economy as it stood at one minute of the run.
-pub(super) struct Moment {minute:u32,economy:Economy}
+pub(super) struct Moment {pub(super) minute:u32,pub(super) economy:Economy}
+
+/// Daily states belong to the run, so every tab can reuse their validated economy.
+/// Keep only the reduction, not the decoded world; absent checkpoints have no point.
+#[derive(Default)]
+pub(super) struct DailyEconomies {
+    days:RefCell<BTreeMap<u32,Option<Arc<Moment>>>>,
+    elapsed:Cell<Duration>,
+}
+impl DailyEconomies {
+    fn day(&self,saved:&crate::storage::SavedRun,day:u32)->Option<Arc<Moment>> {
+        if let Some(moment)=self.days.borrow().get(&day) {return moment.clone();}
+        let started=super::RenderClock::start();
+        let moment=if saved.root.join(format!("snapshots/d{day:03}.bin")).exists() {
+            let world=crate::storage::saved_day(saved,day).unwrap_or_else(|error|panic!("the run's state at day {day} could not be read for its economy: {error}"));
+            Some(Arc::new(Moment {minute:world.time.0,economy:economy::economy(&world,&saved.content)}))
+        } else {None};
+        self.days.borrow_mut().insert(day,moment.clone());
+        self.elapsed.set(self.elapsed.get()+started.elapsed());
+        moment
+    }
+    pub(super) fn elapsed(&self)->Duration {self.elapsed.get()}
+}
 
 /// A part's share of a whole, as a percentage.
 fn share(amount:u64,total:u64)->String {percent(mul_div(i64::try_from(amount).expect("col fits"),1000,i64::try_from(total.max(1)).expect("col fits")))}
 
 /// What each stretch between two kept moments added to a running count: a small line from
 /// nothing to the most any stretch added, ending on a dot, with every stretch's figure in words.
-fn course(moments:&[Moment],what:&str,count:impl Fn(&Economy)->u64)->Value {
+fn course(moments:&[Arc<Moment>],what:&str,count:impl Fn(&Economy)->u64)->Value {
     let (width,height,pad)=(72i64,24i64,4i64);
     let added:Vec<(u32,u64)>=moments.windows(2).map(|pair|(pair[1].minute,count(&pair[1].economy).saturating_sub(count(&pair[0].economy)))).collect();
     let most=i64::try_from(added.iter().map(|(_,amount)|*amount).max().unwrap_or(0).max(1)).expect("a count fits");
@@ -58,7 +84,7 @@ impl Ctx<'_> {
     pub(super) fn economy(&self)->&Economy {self.economy.get_or_init(||economy::economy(&self.saved.world,&self.saved.content))}
     /// The economy at the first minute, at the start of each day the run kept its state
     /// for, and at this history's moment. A day whose state was not kept has no point.
-    fn economy_moments(&self)->&[Moment] {
+    pub(super) fn economy_moments(&self)->&[Arc<Moment>] {
         self.economy_days.get_or_init(|| {
             let saved=self.saved;let now=self.economy();
             // The first minute's purses are the ledger's own opening figure; nothing had moved yet.
@@ -66,19 +92,18 @@ impl Ctx<'_> {
             first.tallies.iter_mut().for_each(|tally|tally.lines.iter_mut().for_each(|line|line.amount=0));
             for flow in [&mut first.spent,&mut first.earned] {flow.total=0;flow.parts.iter_mut().for_each(|part|part.amount=0);}
             first.held=now.began_with;first.estates_held=0;
-            let mut moments=vec![Moment {minute:0,economy:first}];
+            let mut moments=vec![Arc::new(Moment {minute:0,economy:first})];
             for day in 1..=saved.world.time.day() {
-                if day*MINUTES_PER_DAY>=saved.world.time.0||!saved.root.join(format!("snapshots/d{day:03}.bin")).exists() {continue;}
-                let world=crate::storage::saved_day(saved,day).unwrap_or_else(|error|panic!("the run's state at day {day} could not be read for its economy: {error}"));
-                moments.push(Moment {minute:world.time.0,economy:economy::economy(&world,&saved.content)});
+                if day*MINUTES_PER_DAY>=saved.world.time.0 {continue;}
+                if let Some(moment)=self.economy_snapshots.day(saved,day) {moments.push(moment);}
             }
-            moments.push(Moment {minute:saved.world.time.0,economy:now.clone()});
+            moments.push(Arc::new(Moment {minute:saved.world.time.0,economy:now.clone()}));
             moments
         })
     }
     /// The col in circulation at each kept moment, as one line over the days: what the
     /// purses and estates held, which is all that came in less all that went out for good.
-    fn col_chart(&self,moments:&[Moment])->Value {
+    fn col_chart(&self,moments:&[Arc<Moment>])->Value {
         let (width,height,left,right,top,bottom)=(640i64,188i64,54i64,10i64,10i64,22i64);
         let until=i64::from(moments.last().expect("a history has a moment").minute.max(1));
         let lines:[(&str,&str,fn(&Economy)->u64);1]=[("held","in circulation",|economy|economy.held)];

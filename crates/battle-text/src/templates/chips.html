@@ -1,0 +1,5 @@
+{% for chip in gauges %}
+<span class="gauge-chip" data-stress="{{ chip.stress }}" data-cause="{{ chip.cause }}">{{ chip.actor }}: {{ chip.gauge }} {{ chip.change }}</span>
+{% endfor %}
+{% if more > 0 %}<span class="more-changes">+{{ more }} more changes</span>{% endif %}
+{% if tide %}<span class="tide-chip">{{ tide.label }} {{ tide.from }} → {{ tide.to }}</span>{% endif %}

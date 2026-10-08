@@ -688,6 +688,49 @@ The shipped base belief capacity is 480, with a structural ceiling of 768. The
 resident-state gate is 384 KB per player; both memory allowances were tripled on
 2026-10-07.
 
+HTML report layout is authored in templates, including mention tags, library
+entries, inline asides, icon symbols, fragment-bank wrappers and battle sheets.
+Worldlab assets include the canonical battle templates through
+`templates/battle/`; an external asset directory supplies that nested directory
+along with the other templates. Copy the source asset directory with `cp -RL`
+to materialize the canonical battle-template symlink in an independent asset set.
+`a2_battle_text::sheet::Templates` lets a caller
+supply the presentation; the existing standalone sheet functions retain built-in
+assets. Beat grouping, viewpoint filtering, evidence, damage accounting and
+narration phrase choice remain typed Rust. Explanation wording is authored in
+text templates; its interpolation preserves typed mention spans and the
+plain-text representation.
+
+Frequently repeated report tags accept only named scalar slots, optionally
+marked `safe` for already-rendered markup. Their literal pieces are compiled
+when assets load; unsupported expressions and missing fields fail loudly.
+Ordinary templates use strict MiniJinja evaluation. Both write escaping into
+the output buffer instead of allocating intermediate escaped strings.
+
+The export also gzip-compresses contiguous inert-template regions, encoded as
+base64 in inert JSON script elements. Gzip headers use a fixed timestamp and
+operating-system marker. The bundled decoder uses the browser's native
+`DecompressionStream`, validates the payload and UTF-8, and restores exact HTML
+at each region's original position before fragment expansion, search or sheet
+initialization. Visible page content remains native markup. A region is packed
+only when its complete payload is smaller; malformed payloads stop
+initialization. External asset sets supply `packing.js` and
+`templates/packed-region.html` alongside their other files.
+
+One HTML render shares reduced daily economies across floor tabs. A present
+snapshot is decoded and validated once; tabs retain their own cutoff and final
+state. This cache is temporary presentation data and adds no simulation,
+snapshot or pack state. `render_with_timings` exposes passive render durations;
+ordinary renders do not collect phase timings. The `report-timings` example
+uses the same allocator as Worldlab and reports those costs for a saved run.
+
+Checkpoint loading passes its already-decoded state to `World::restore_decoded`
+after checking the encoded save format, shared chronicle prefix and complete
+world hash. This entry point validates native functions and pack fingerprints,
+rebinds runtime content and battle links, and checks all state invariants just as
+byte snapshot restoration does. It avoids an extra serialization and decode;
+the checkpoint integrity hash and every existing validation remain required.
+
 Frozen reports collect dealings, reputation and hearing references once per saved
 world. `a2_analysis::knowledge::dealings_all` returns every player's dealings in
 retained player-slot order, replacing the single-player query. These temporary

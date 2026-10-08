@@ -1,3 +1,5 @@
+await expandPackedReport();
+
 // Expand shared report fragments, then add the explanations, sheets and tabs.
 // The report and this code are self-contained; nothing fetches or computes history.
 function expandFragments() {

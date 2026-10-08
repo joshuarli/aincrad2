@@ -136,7 +136,7 @@ impl<'a> Ctx<'a> {
                 Came::Kit {of}=>format!("{} had it from the first day.",self.who(*of)),
                 Came::Won {by,from,claimant,fight}=>format!("It fell from {} in a fight{at}. {}{}",self.mention(Ref::Monster(*from)),
                     if claimant==by {format!("{} did most to win it, and took it.",self.who(*by))} else {format!("{} did most to win it, and it went to {}.",self.who(*claimant),self.who(*by))},
-                    fight.map_or(String::new(),|fight|format!("<span class=\"fights\">{}</span>",self.mention(Ref::Fight(fight))))),
+                    fight.map_or(String::new(),|fight|self.fight_chips(self.mention(Ref::Fight(fight))))),
                 Came::Prize {by,boss}=>format!("It was the prize for the last blow against {}: {} struck it{at}.",self.mention(Ref::Boss(*boss)),self.who(*by)),
                 Came::Reward {by,quest}=>match content.quests.get(quest.index()) {
                     Some(quest)=>format!("{} was given it{at} for the quest {}.",self.who(*by),escape(&proper_name(&quest.name))),
@@ -213,7 +213,7 @@ impl<'a> Ctx<'a> {
                         FightResult::Won=>"it was won",FightResult::Fled=>"it was run from",FightResult::Defeated=>"it was lost",FightResult::Stalemate=>"nothing was settled"}),
                 };
                 if weapon&&*kills>0 {write!(told," {} fell to {} in it.",kills,self.who(*holder)).expect("string write");}
-                write!(told,"<span class=\"fights\">{}</span>",self.mention(Ref::Fight(*fight))).expect("string write");told
+                told.push_str(&self.fight_chips(self.mention(Ref::Fight(*fight))));told
             },
             What::Told=>step.event.map_or(String::new(),|event|self.told_event(&world.chronicle[event.index()])),
         }
@@ -401,7 +401,7 @@ impl<'a> Ctx<'a> {
         let body=super::sheets::Blocks::default().lede(format!("{}.",capital(&self.lot_summary(&story,true)))).facts(facts,"wide").heading("Its story").story(told).html(self.assets);
         let made=matches!(story.came,LotCame::Made(_));
         Entry {kind:"item",eyebrow:format!("{} {} · {}",proper_name(rarity_name(kind.rarity)),if made {"batch"} else {"catch"},content.grade_word(ScaleName::FareGrade,i32::from(lot.grade))),title:self.lot_label(id),
-            tip:capital(&self.lot_summary(&story,false)),body,attrs:format!(" data-rarity=\"{}\"{}",rarity_name(kind.rarity),self.icon_attr(self.saved.codex.item_icon(lot.kind)))}
+            tip:capital(&self.lot_summary(&story,false)),body,attrs:format!("{}{}",self.data("rarity",rarity_name(kind.rarity)),self.icon_attr(self.saved.codex.item_icon(lot.kind)))}
     }
 
     /// The followed counts of one kind of thing, for that kind's sheet: the weightiest first.

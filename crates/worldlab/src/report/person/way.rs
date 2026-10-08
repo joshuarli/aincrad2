@@ -42,7 +42,7 @@ impl Ctx<'_> {
         let tip=format!("{} · {}",grade.map_or_else(||"No longer held".to_owned(),|grade|format!("{word} {}",scales::numeral(grade))),super::super::works::plural(i64::try_from(history.len()).expect("events fit"),"line of its history","lines of its history"));
         let mut facts=Facts::default().add("What it is",self.mention_as(Term::Trait(kind),&content.traits[kind.index()].title))
             .add("Held",grade.map_or_else(||"no longer".to_owned(),|grade|format!("{} {} {}",super::super::escape(&word),scales::numeral(grade),self.moment.when())));
-        if !marks.is_empty() {facts=facts.add("Left by",marks.join("<br>"));}
+        if !marks.is_empty() {facts=facts.add("Left by",marks.join(&crate::report::presentation::line_break(self.assets)));}
         let body=self.assets.render("way-sheet.html",context! {lede=>html(lede),facts_rows=>facts.rows(),history});
         // The way is the title, and the sheet opens on whose it is: a search for their name finds their own sheet first.
         Entry {kind:"record",eyebrow:"Way of life".into(),title:word,tip,body,attrs:String::new()}

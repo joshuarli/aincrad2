@@ -16,7 +16,7 @@ use a2_base::{SimTime,ids::{LocationId,PlayerId}};
 use a2_content::LocationKind;
 use a2_sim::state::{DayMark,Life};
 use super::sheets::{Ctx,Ref};
-use super::{escape,grouped,readable};
+use super::{grouped,readable};
 use super::renown::{deed_words,fame_level};
 
 /// A plot's width in its own units: the page scales the world's to the reading column and
@@ -82,7 +82,7 @@ pub(super) fn axis(scale:&Scale,days:u32)->Value {
 /// A course in the space of a word: the values in order as one line on their own scale,
 /// with a dot on the last. `said` names it for whoever cannot see it and under a resting
 /// pointer. Nothing where there are not two values to join.
-pub(super) fn spark(values:&[i64],said:&str)->String {
+pub(super) fn spark(assets:&super::Assets,values:&[i64],said:&str)->String {
     if values.len()<2 {return String::new();}
     // A long course is read at even steps, always with its last value.
     let step=values.len().div_ceil(48);
@@ -93,7 +93,7 @@ pub(super) fn spark(values:&[i64],said:&str)->String {
     let at=|index:usize,value:i64|(2+mul_div(i64::try_from(index).expect("values fit"),56,last),if high==low {7} else {2+mul_div(high-value,10,high-low)});
     let points=read.iter().enumerate().map(|(index,value)|{let (x,y)=at(index,*value);format!("{x},{y}")}).collect::<Vec<_>>().join(" ");
     let (x,y)=at(read.len()-1,read[read.len()-1]);
-    format!("<svg class=\"spark-line\" viewBox=\"0 0 60 14\" role=\"img\"><title>{}</title><polyline points=\"{points}\"/><circle cx=\"{x}\" cy=\"{y}\" r=\"1.75\"/></svg>",escape(said))
+    assets.render_inline("spark-line.html",&[("said",said),("points",&points),("x",&x.to_string()),("y",&y.to_string())])
 }
 
 /// Where a value falls in a lane `height` tall, `pad` in from each edge: the highest at the top, and mid-lane where all are one value.

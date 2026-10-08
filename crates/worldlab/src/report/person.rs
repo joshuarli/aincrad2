@@ -56,6 +56,6 @@ impl Ctx<'_> {
         };
         // The life is told beside how the person stands, which opens on who they are and their figures.
         let body=self.assets.render("person-sheet.html",minijinja::context! {columns=>[column("main",Column::Main),column("aside",Column::Aside)]});
-        Entry {kind:"player",eyebrow:"Player".into(),title:self.label(Ref::Player(id)),tip:format!("#{} · {}",standing.rank,life_line.text),body,attrs:format!(" data-size=\"sheet\"{}{}",rank_attrs(standing.rank),if self.saved.world.players[id.index()].is_alive() {""} else {" data-gone=\"true\""})}
+        Entry {kind:"player",eyebrow:"Player".into(),title:self.label(Ref::Player(id)),tip:format!("#{} · {}",standing.rank,life_line.text),body,attrs:format!("{}{}{}",self.data("size","sheet"),rank_attrs(self.assets,standing.rank),if self.saved.world.players[id.index()].is_alive() {String::new()} else {self.data("gone","true")})}
     }
 }

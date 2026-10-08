@@ -74,7 +74,7 @@ fn dependencies(_: &Lab, _: bool) -> SuiteResult {
     if !output.status.success() { return Err(String::from_utf8_lossy(&output.stderr).into_owned()); }
     let metadata: serde_json::Value = serde_json::from_slice(&output.stdout).map_err(|error| error.to_string())?;
     let graph = CrateGraph::from_metadata(&metadata)?;
-    for (krate, allowed) in [("a2-battle", &["a2-base", "serde", "postcard", "blake3"][..]), ("a2-battle-text", &["a2-base", "a2-battle", "serde", "postcard", "blake3", "hashbrown"][..])] {
+    for (krate, allowed) in [("a2-battle", &["a2-base", "serde", "postcard", "blake3"][..]), ("a2-battle-text", &["a2-base", "a2-battle", "serde", "postcard", "blake3", "hashbrown", "minijinja"][..])] {
         let direct = graph.dependencies_of(krate)?;
         if direct.iter().any(|dep| !allowed.contains(&dep.as_str())) { return Err(format!("{krate} depends directly on {direct:?}; allowed: {allowed:?}")); }
         for next in graph.reachable_from(krate)? {

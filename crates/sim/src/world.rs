@@ -204,7 +204,16 @@ impl World {
     }
     pub fn hash(&self)->[u8;32] { *blake3::hash(&self.snapshot()).as_bytes() }
     pub fn snapshot(&self)->Vec<u8> {let mut bytes=Vec::from(SNAPSHOT_MAGIC);bytes.extend_from_slice(&SAVE_FORMAT.to_le_bytes());postcard::to_extend(self,bytes).expect("world serialization cannot fail") }
-    pub fn restore(content:&Content,battle:&BattlePack,bytes:&[u8])->Result<Self,String> {validate_content_functions(content)?;let header=bytes.get(..8).ok_or("truncated snapshot header")?;if header[..4]!=SNAPSHOT_MAGIC{return Err("not a simulation snapshot".into());}let version=u32::from_le_bytes(header[4..8].try_into().expect("four bytes"));if version!=SAVE_FORMAT{return Err(format!("snapshot format {version}, expected {SAVE_FORMAT}"));}let mut world:Self=postcard::from_bytes(&bytes[8..]).map_err(|e|e.to_string())?;if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}
+    pub fn restore(content:&Content,battle:&BattlePack,bytes:&[u8])->Result<Self,String> {validate_content_functions(content)?;let header=bytes.get(..8).ok_or("truncated snapshot header")?;if header[..4]!=SNAPSHOT_MAGIC{return Err("not a simulation snapshot".into());}let version=u32::from_le_bytes(header[4..8].try_into().expect("four bytes"));if version!=SAVE_FORMAT{return Err(format!("snapshot format {version}, expected {SAVE_FORMAT}"));}let world:Self=postcard::from_bytes(&bytes[8..]).map_err(|e|e.to_string())?;Self::restore_bound(content,battle,world)}
+    /// Rebind and validate a world decoded from the current save format. Its owner
+    /// must check the encoded format and any enclosing checksum before calling this.
+    /// Pack fingerprints, native functions, runtime bindings and state invariants
+    /// receive the same checks as a byte snapshot.
+    pub fn restore_decoded(content:&Content,battle:&BattlePack,world:Self)->Result<Self,String> {
+        validate_content_functions(content)?;Self::restore_bound(content,battle,world)
+    }
+    fn restore_bound(content:&Content,battle:&BattlePack,mut world:Self)->Result<Self,String> {
+        if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}
         if world.battle_fp!=battle.fingerprint() {return Err("snapshot battle pack fingerprint differs".into());}
         let mut restored_content=content.clone();restored_content.resolve_runtime()?;world.content=Arc::new(restored_content);world.battle=Arc::new(battle.clone());world.links=crate::bridge::Links::new(&world.content,&world.battle);world.validate_invariants()?;
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
@@ -714,6 +723,57 @@ pub fn hex(bytes:&[u8;32])->String {const DIGITS:&[u8;16]=b"0123456789abcdef";le
 
 #[cfg(test)]
 mod tests {use super::*;#[test]fn same_seed_same_hash(){let c=crate::tests::empty_content("test");assert_eq!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),42).hash());assert_ne!(World::new(&c,&BattlePack::default(),42).hash(),World::new(&c,&BattlePack::default(),43).hash());}#[test]fn snapshot_roundtrip(){let c=crate::tests::empty_content("test");let mut w=World::new(&c,&BattlePack::default(),9);w.run_until(SimTime(1440));let restored=World::restore(&c,&BattlePack::default(),&w.snapshot()).unwrap();assert_eq!(restored.hash(),w.hash());}}
+
+#[cfg(test)]
+mod decoded_restore_tests {
+    use super::*;
+
+    #[test]
+    fn decoded_world_restores_runtime_bindings_and_resumes_like_its_snapshot() {
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=2;content.population.cast=false;content.population.friend_count=0;
+        let battle=crate::combat::tests::battle_pack();
+        let mut world=World::new(&content,battle,9);world.run_until(SimTime(100));
+        let bytes=world.snapshot();let decoded=postcard::from_bytes(&bytes[8..]).unwrap();
+        let mut direct=World::restore_decoded(&content,battle,decoded).unwrap();
+        let mut from_bytes=World::restore(&content,battle,&bytes).unwrap();
+        assert_eq!(direct.hash(),world.hash());assert_eq!(direct,from_bytes);
+        direct.content.validate_runtime_cache().unwrap();
+        direct.run_until(SimTime(1440));from_bytes.run_until(SimTime(1440));
+        assert_eq!(direct.snapshot(),from_bytes.snapshot());
+    }
+
+    fn same_error(content:&Content,battle:&BattlePack,world:World)->String {
+        let from_bytes=World::restore(content,battle,&world.snapshot()).unwrap_err();
+        let direct=World::restore_decoded(content,battle,world).unwrap_err();
+        assert_eq!(direct,from_bytes);direct
+    }
+
+    #[test]
+    fn decoded_world_rejects_wrong_packs_invalid_runtime_and_invalid_state() {
+        let content=crate::tests::fixture();let battle=BattlePack::default();
+        let world=World::new(&content,&battle,9);
+        let mut wrong=world.clone();wrong.content_fp[0]^=1;
+        assert_eq!(same_error(&content,&battle,wrong),"snapshot content fingerprint differs");
+        let mut wrong=world.clone();wrong.battle_fp[0]^=1;
+        assert_eq!(same_error(&content,&battle,wrong),"snapshot battle pack fingerprint differs");
+        let mut wrong=world.clone();wrong.money_sources+=1;
+        assert_eq!(same_error(&content,&battle,wrong.clone()),wrong.validate_invariants().unwrap_err());
+        let mut invalid=content.clone();invalid.skills[1].name=invalid.skills[0].name.clone();
+        let mut wrong=world;wrong.content_fp=invalid.fingerprint();
+        assert!(same_error(&invalid,&battle,wrong).contains("duplicate runtime name"));
+    }
+
+    #[test]
+    fn content_function_errors_precede_snapshot_framing_and_pack_errors() {
+        let mut content=crate::tests::fixture();let battle=BattlePack::default();
+        let world=World::new(&content,&battle,9);
+        content.registry_refs.inputs.push("unavailable-test-input".into());
+        let error=same_error(&content,&battle,world);
+        assert!(error.contains("content references unavailable input function"));
+        assert_eq!(World::restore(&content,&battle,&[]).unwrap_err(),error);
+    }
+}
 
 #[cfg(test)]
 mod daily_fame_tests {

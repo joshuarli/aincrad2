@@ -1,13 +1,16 @@
 //! A read-only world history with inspectable entities and no external assets.
+use std::cell::Cell;
 use std::collections::{BTreeMap,BTreeSet};
 use std::fmt::Write;
 use std::sync::Arc;
+use std::time::{Duration,Instant};
 use a2_analysis::{biography::BiographyIndex,floors::{self,Clear},history,stories::{Recognised,Teller},told::{Entity,Told}};
 use a2_base::{SimTime,ids::{BossId,EventId,LocationId,PlayerId}};
 use a2_content::FloorDef;
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
 use crate::storage::SavedRun;
 mod assets;
+mod packing;
 mod bands;
 mod craft;
 mod lives;
@@ -33,6 +36,7 @@ mod why;
 mod knowledge;
 mod renown;
 mod places;
+mod presentation;
 pub use assets::Assets;
 use assets::html;
 use minijinja::context;
@@ -48,7 +52,9 @@ impl Chapter {
     }
 }
 fn escape(text:&str)->String {
-    text.replace('&',"&amp;").replace('<',"&lt;").replace('>',"&gt;").replace('"',"&quot;").replace('\'',"&#39;")
+    let mut out=String::with_capacity(text.len());
+    assets::escape_into(&mut out,text).expect("string write");
+    out
 }
 /// Digits in groups of three, so experience totals scan at a glance.
 fn grouped(value:u64)->String {
@@ -266,14 +272,98 @@ pub fn render(saved:&SavedRun)->String {render_with(saved,Assets::built_in())}
 
 /// The same page made of another set of assets.
 pub fn render_with(saved:&SavedRun,assets:&Assets)->String {
+    render_report(saved,assets).0
+}
+
+/// Passive wall-clock costs of preparing and rendering a report. Daily snapshots,
+/// templates and fight telling are nested costs; the other phases do not overlap.
+#[derive(Clone,Copy,Debug,Default)]
+pub struct RenderTimings {
+    pub total:Duration,
+    pub tabs:Duration,
+    pub progression:Duration,
+    pub chapters:Duration,
+    pub pages:Duration,
+    pub daily_snapshots:Duration,
+    pub templates:Duration,
+    pub fight_telling:Duration,
+    pub library:Duration,
+    pub document:Duration,
+    pub fragments:Duration,
+    pub packing:Duration,
+}
+
+#[derive(Clone,Copy)]
+struct NestedRenderTimings {active:bool,templates:Duration,fights:Duration}
+thread_local! {
+    static RENDER_TIMING:Cell<NestedRenderTimings>=const {Cell::new(NestedRenderTimings {active:false,templates:Duration::ZERO,fights:Duration::ZERO})};
+}
+
+/// Ordinary renders do not read the wall clock. A measured render owns its
+/// counters until it returns or unwinds, then restores any enclosing measurement.
+struct RenderTimingScope {before:NestedRenderTimings}
+impl RenderTimingScope {
+    fn new()->Self {
+        let before=RENDER_TIMING.with(|state|state.replace(NestedRenderTimings {active:true,templates:Duration::ZERO,fights:Duration::ZERO}));
+        Self {before}
+    }
+}
+impl Drop for RenderTimingScope {
+    fn drop(&mut self) {RENDER_TIMING.with(|state|state.set(self.before));}
+}
+
+struct RenderClock(Option<Instant>);
+impl RenderClock {
+    fn start()->Self {Self(RENDER_TIMING.with(|state|state.get().active).then(Instant::now))}
+    fn elapsed(&self)->Duration {self.0.map_or(Duration::ZERO,|started|started.elapsed())}
+}
+
+pub(super) fn timed_template<R>(render:impl FnOnce()->R)->R {
+    let started=RenderClock::start();let result=render();
+    if started.0.is_some() {RENDER_TIMING.with(|state|{let mut measured=state.get();measured.templates+=started.elapsed();state.set(measured);});}
+    result
+}
+
+pub(super) fn timed_fight<R>(tell:impl FnOnce()->R)->R {
+    let started=RenderClock::start();let result=tell();
+    if started.0.is_some() {RENDER_TIMING.with(|state|{let mut measured=state.get();measured.fights+=started.elapsed();state.set(measured);});}
+    result
+}
+
+/// Render the same report while returning its preparation and rendering costs.
+/// Measurements are tool metadata and never enter the report or saved history.
+pub fn render_with_timings(saved:&SavedRun,assets:&Assets)->(String,RenderTimings) {
+    let _scope=RenderTimingScope::new();
+    let started=RenderClock::start();
+    let (out,mut timings)=render_report(saved,assets);
+    let nested=RENDER_TIMING.with(Cell::get);
+    timings.templates=nested.templates;timings.fight_telling=nested.fights;
+    timings.total=started.elapsed();
+    (out,timings)
+}
+
+fn render_report(saved:&SavedRun,assets:&Assets)->(String,RenderTimings) {
+    let mut timings=RenderTimings::default();
+    let phase=RenderClock::start();
     let tabs=tabs(saved);
+    timings.tabs=phase.elapsed();
+    let phase=RenderClock::start();
     let progression=Arc::new(board::progression(&tabs));
+    timings.progression=phase.elapsed();
+    let snapshots=Arc::new(economy::DailyEconomies::default());
     let pages:Vec<Page>=tabs.iter().enumerate().map(|(index,tab)|{
+        let phase=RenderClock::start();
         let scores=history::significance_scores(&tab.saved.world,&tab.saved.content);
         let (chapters,ending)=chapters(tab,&scores);
-        page(tab,index.checked_sub(1).map(|before|&tabs[before]),tabs.len()>1,&chapters,ending,&scores,progression.clone(),index,assets)
+        timings.chapters+=phase.elapsed();
+        let phase=RenderClock::start();
+        let page=page(tab,index.checked_sub(1).map(|before|&tabs[before]),tabs.len()>1,&chapters,ending,&scores,progression.clone(),index,snapshots.clone(),assets);
+        timings.pages+=phase.elapsed();
+        page
     }).collect();
-    document(saved,&pages,assets)
+    timings.daily_snapshots=snapshots.elapsed();
+    let out=document(saved,pages,assets,&mut timings);
+    (out,timings)
 }
 
 /// The chapters of one tab and how its floor ended. Standing facts (who lives, who holds
@@ -463,11 +553,11 @@ fn changes(tab:&Tab,before:&Tab)->Option<minijinja::Value> {
 }
 
 /// `before` is the tab told before this one, where there is one.
-fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],ending:&str,scores:&[i64],progression:Arc<Vec<board::FieldMoment>>,progression_index:usize,assets:&Assets)->Page {
+fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],ending:&str,scores:&[i64],progression:Arc<Vec<board::FieldMoment>>,progression_index:usize,snapshots:Arc<economy::DailyEconomies>,assets:&Assets)->Page {
     let saved=&tab.saved;let world=&saved.world;
     // One moment's snapshot gives every repeated mention the same link and the
     // same sheet; each is rendered once and the sheets live in the library.
-    let ctx=Ctx::new(saved,Standings::new(saved),biographies(saved,scores)).made_of(assets).with_field_progression(progression,progression_index)
+    let ctx=Ctx::new(saved,Standings::new(saved),biographies(saved,scores)).made_of(assets).with_field_progression(progression,progression_index).with_economy_snapshots(snapshots)
         .standing(tab.moment(),tab.floor,shared).telling_since(tab.since.map(|fall|fall.time))
         .after(before.zip(tab.since).map(|(before,_)|{
             let then=&before.saved;
@@ -507,28 +597,40 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],ending:&str
 fn one_tab(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64])->String {
     let tab=tabs(saved).pop().expect("a run has at least one tab");
     let progression=Arc::new(board::progression(std::slice::from_ref(&tab)));
-    document(saved,&[page(&tab,None,false,chapters,ending,scores,progression,0,Assets::built_in())],Assets::built_in())
+    document(saved,vec![page(&tab,None,false,chapters,ending,scores,progression,0,Arc::default(),Assets::built_in())],Assets::built_in(),&mut RenderTimings::default())
 }
 
 /// The page: one guide and one reading column, each holding a panel for every tab, then
 /// the library every tab's mentions open into. The script expands shared fragments before
 /// the reader can open a tab or an entry.
-fn document(saved:&SavedRun,pages:&[Page],assets:&Assets)->String {
+fn document(saved:&SavedRun,pages:Vec<Page>,assets:&Assets,timings:&mut RenderTimings)->String {
+    let phase=RenderClock::start();
+    let library=library(&pages,assets);
+    timings.library+=phase.elapsed();
+    let phase=RenderClock::start();
+    let icons=icons::defs(assets,&saved.codex.lore.icons,&pages.iter().flat_map(|page|page.icons.iter().copied()).collect());
     let out=assets.render("document.html",context! {
         seed=>saved.meta.seed,
         style=>html(assets.style.as_str()),
-        pages=>pages.iter().map(|page|context! {key=>page.key,name=>page.label.0,note=>page.label.1,last=>page.last,guide=>html(page.guide.as_str()),story=>html(page.story.as_str())}).collect::<Vec<_>>(),
-        icons=>html(icons::defs(&saved.codex.lore.icons,&pages.iter().flat_map(|page|page.icons.iter().copied()).collect())),
-        library=>html(library(pages)),
+        pages=>pages.into_iter().map(|page|context! {key=>page.key,name=>page.label.0,note=>page.label.1,last=>page.last,guide=>html(page.guide),story=>html(page.story)}).collect::<Vec<_>>(),
+        icons=>html(icons),
+        library=>html(library),
         script=>html(assets.script.as_str()),
     });
-    fragments::compact(&out)
+    timings.document+=phase.elapsed();
+    let phase=RenderClock::start();
+    let out=fragments::compact(assets,&out);
+    timings.fragments+=phase.elapsed();
+    let phase=RenderClock::start();
+    let out=packing::pack(assets,&out);
+    timings.packing+=phase.elapsed();
+    out
 }
 
 /// Every tab's entries as inert templates. A key whose entry is the same in every tab is
 /// stored once and serves them all; where tabs differ, each distinct entry is stored once
 /// and names the tabs it serves.
-fn library(pages:&[Page])->String {
+fn library(pages:&[Page],assets:&Assets)->String {
     let keys:BTreeSet<&String>=pages.iter().flat_map(|page|page.entries.keys()).collect();
     let mut out=String::new();
     for key in keys {
@@ -538,7 +640,7 @@ fn library(pages:&[Page])->String {
             match distinct.iter_mut().find(|(known,_)|*known==entry) {Some((_,serves))=>serves.push(&page.key),None=>distinct.push((entry,vec![&page.key]))}
         }
         for (entry,serves) in distinct {
-            out.push_str(&entry.html(if serves.len()==pages.len() {None} else {Some(serves.join(" "))}.as_deref()));
+            out.push_str(&entry.html(assets,if serves.len()==pages.len() {None} else {Some(serves.join(" "))}.as_deref()));
         }
     }
     out

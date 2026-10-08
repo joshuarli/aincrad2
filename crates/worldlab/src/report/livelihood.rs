@@ -53,13 +53,13 @@ impl Ctx<'_> {
         made.sort_by_key(|item|(std::cmp::Reverse(content.items[item.kind.index()].rarity),std::cmp::Reverse(item.grade),item.id));
         if !made.is_empty() {
             let more=made.len().saturating_sub(3);
-            let shown:Vec<String>=made.iter().take(3).map(|item|format!("{} <span class=\"meta\">({})</span>",self.mention(Ref::Gear(item.id)),self.grade(item.kind,item.grade))).collect();
+            let shown:Vec<String>=made.iter().take(3).map(|item|self.meta(self.mention(Ref::Gear(item.id)),format!("({})",self.grade(item.kind,item.grade)))).collect();
             facts=add(0,facts,"Best works".into(),format!("{}{}",shown.join(" · "),if more>0 {format!(" · and {more} more")} else {String::new()}));
         }
         let mut catches=player.larder.angling.records.clone();
         catches.sort_by_key(|record|(std::cmp::Reverse(content.items[record.fish.index()].rarity),std::cmp::Reverse(record.grade),record.fish));
         if !catches.is_empty() {
-            facts=add(0,facts,"Best catches".into(),catches.iter().take(3).map(|record|format!("{} <span class=\"meta\">({})</span>",self.mention(Ref::Kind(record.fish)),self.grade(record.fish,record.grade))).collect::<Vec<_>>().join(" · "));
+            facts=add(0,facts,"Best catches".into(),catches.iter().take(3).map(|record|self.meta(self.mention(Ref::Kind(record.fish)),format!("({})",self.grade(record.fish,record.grade)))).collect::<Vec<_>>().join(" · "));
         }
         // What they have to work with: bulk by stock, made parts, and the recipes they know.
         let making=&player.making;

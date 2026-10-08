@@ -169,8 +169,8 @@ impl<'a> Ctx<'a> {
         }).collect();
         // The groups they were of, each a link to its own sheet.
         let groups=self.groups();let mut of=Facts::default();
-        let companies:Vec<String>=groups.companies.iter().filter(|company|company.members.contains(&id)).map(|company|format!("{} <span class=\"meta\">({} hunts)</span>",self.mention(Ref::company(company)),company.hunts.len())).collect();
-        if !companies.is_empty() {of=of.add("Hunted with",companies.join("<br>"));}
+        let companies:Vec<String>=groups.companies.iter().filter(|company|company.members.contains(&id)).map(|company|self.meta(self.mention(Ref::company(company)),format!("({} hunts)",company.hunts.len()))).collect();
+        if !companies.is_empty() {of=of.add("Hunted with",companies.join(&crate::report::presentation::line_break(self.assets)));}
         let homes:Vec<String>=groups.households.iter().filter(|home|home.tenancies.iter().any(|tenancy|tenancy.who==id)).map(|home|self.mention(Ref::Household(home.dwelling))).collect();
         if !homes.is_empty() {of=of.add("Lived at",homes.join(" · "));}
         let raids:Vec<String>=groups.raids.iter().filter(|company|company.mustered.contains(&id)).map(|company|self.mention(Ref::Raid(company.raid))).collect();
@@ -192,13 +192,13 @@ impl<'a> Ctx<'a> {
         let span=days(company.first.day(),company.last.day());
         let tip=format!("{} hunts together, {span} · {} fights won",company.hunts.len(),company.wins);
         let lede=format!("{} hunted in one party {}, {span}, and won {} between them.",self.people(&company.members),plural(i64::try_from(company.hunts.len()).expect("hunts fit"),"time","times"),plural(i64::from(company.wins),"fight","fights"));
-        let state=|id:&PlayerId|{let player=&saved.world.players[id.index()];format!("{} <span class=\"meta\">{}</span>",self.mention(Ref::Player(*id)),match player.life {Life::Alive=>format!("level {}",player.body.level),Life::Dead {at,..}=>format!("died day {}",at.day())})};
-        let mut facts=Facts::default().add("Who",company.members.iter().map(state).collect::<Vec<_>>().join("<br>"))
+        let state=|id:&PlayerId|{let player=&saved.world.players[id.index()];self.meta(self.mention(Ref::Player(*id)),match player.life {Life::Alive=>format!("level {}",player.body.level),Life::Dead {at,..}=>format!("died day {}",at.day())})};
+        let mut facts=Facts::default().add("Who",company.members.iter().map(state).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets)))
             .add("Where",company.grounds.iter().map(|(place,count)|format!("{} ×{count}",self.mention(Ref::Location(*place)))).collect::<Vec<_>>().join(" · "))
             .add("How it ended",self.ended_said(company));
         // The same people in other rosters: a company that took one more on, or went on without one.
-        let near:Vec<String>=self.groups().companies.iter().filter(|other|other.hunts[0]!=first_hunt&&other.members.iter().filter(|member|company.members.contains(member)).count()>=2).map(|other|format!("{} <span class=\"meta\">({} hunts, {})</span>",self.mention(Ref::company(other)),other.hunts.len(),days(other.first.day(),other.last.day()))).collect();
-        if !near.is_empty() {facts=facts.add("Rosters that share two of them",near.join("<br>"));}
+        let near:Vec<String>=self.groups().companies.iter().filter(|other|other.hunts[0]!=first_hunt&&other.members.iter().filter(|member|company.members.contains(member)).count()>=2).map(|other|self.meta(self.mention(Ref::company(other)),format!("({} hunts, {})",other.hunts.len(),days(other.first.day(),other.last.day())))).collect();
+        if !near.is_empty() {facts=facts.add("Rosters that share two of them",near.join(&crate::report::presentation::line_break(self.assets)));}
         let fights:String=company.fights.iter().map(|fight|self.mention(Ref::Fight(*fight))).collect();
         let body=self.assets.render("company-sheet.html",context! {lede=>html(lede),facts_rows=>facts.rows(),fights=>html(fights)});
         Entry {kind:"group",eyebrow:"Hunting party".into(),title:self.roster_label(&company.members),tip,body,attrs:String::new()}
@@ -297,7 +297,7 @@ impl<'a> Ctx<'a> {
         let (battles,missing)=self.raid_battle_log(company);
         let body=self.assets.render("raid-sheet.html",context! {
             lede=>html(lede),battles,missing,
-            left=>if company.left.is_empty() {Vec::new()} else {Facts::default().add("Walked away",company.left.iter().map(|(who,at)|format!("{} <span class=\"meta\">day {}</span>",self.mention(Ref::Player(*who)),at.day())).collect::<Vec<_>>().join(" · ")).rows()},
+            left=>if company.left.is_empty() {Vec::new()} else {Facts::default().add("Walked away",company.left.iter().map(|(who,at)|self.meta(self.mention(Ref::Player(*who)),format!("day {}",at.day()))).collect::<Vec<_>>().join(" · ")).rows()},
             fights=>html(company.fights.iter().map(|fight|self.mention(Ref::Fight(*fight))).collect::<String>()),
             // Each time they set out is told whole on its own sheet, from the call to what came after, where the run still holds it.
             marches=>html(self.saved.world.expeditions_of_raid(raid).map(|expedition|self.mention(Ref::Expedition(expedition.id))).collect::<String>()),

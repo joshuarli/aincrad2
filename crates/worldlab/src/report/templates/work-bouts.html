@@ -1,0 +1,7 @@
+<section id="{{ anchor }}"><h2>{{ title }}</h2>
+{% for record in records %}
+<details id="work-bout-{{ record.id }}"><summary>Day {{ record.day }} · {{ record.player }} · {{ record.name }} · grade {{ record.grade }}</summary><ol>
+{% for line in record.lines %}<li>{{ line }}</li>{% endfor %}
+</ol></details>
+{% endfor %}
+</section>

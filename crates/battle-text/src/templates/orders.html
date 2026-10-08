@@ -1,0 +1,5 @@
+<section class="battle-orders"><h4>Commands</h4><ul>
+{% for command in commands %}
+<li>{{ command.by }} to {{ command.actor }}: {% if command.kind == "target" %}focus on {{ command.target }}{% elif command.kind == "part" %}focus on the {{ command.part }}{% elif command.kind == "retreat" %}retreat when {{ command.share }}‰ of the side is out{% else %}hold the rear{% endif %}; regard {{ command.authority }}‰{% if command.authority == 0 %}, no effect{% endif %}.</li>
+{% endfor %}
+</ul></section>

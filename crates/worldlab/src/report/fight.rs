@@ -210,6 +210,6 @@ impl<'a> Ctx<'a> {
         let body=SECTIONS.iter().map(|section|(section.render)(self,fight,&outcome,deferred,section.title)).collect();
         let tip=format!("{} · {}",proper_name(&saved.content.locations[fight.location.index()].name),fighters(fight.players.len()));
         Entry {kind:"battle",eyebrow:format!("{} · day {}",label(self,fight),fight.time.day()),title:self.fight_enemy(fight),tip,body,
-            attrs:format!(" data-size=\"wide\" data-result=\"{}\"",result_name(fight.result).1)}
+            attrs:format!("{}{}",self.data("size","wide"),self.data("result",result_name(fight.result).1))}
     }
 }

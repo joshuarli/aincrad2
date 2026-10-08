@@ -1,0 +1,7 @@
+{% macro base() -%}base {{ value }}{%- endmacro %}
+{% macro named() -%}{{ name }} {{ value }}{%- endmacro %}
+{% macro capacity() -%}× {{ capacity }} {{ share }}‰{%- endmacro %}
+{% macro wound() -%}wounds {{ value }}{%- endmacro %}
+{% macro stages() -%}{{ stages }} {{ stages_word }} of {{ step }}‰{%- endmacro %}
+{% macro clamp() -%}clamped to {{ value }}{%- endmacro %}
+{% macro joined() -%}{% for part in parts %}{% if not loop.first %}, {% endif %}{{ part }}{% endfor %}{%- endmacro %}

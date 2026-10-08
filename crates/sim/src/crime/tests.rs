@@ -91,6 +91,7 @@ fn bounty_escrow_and_orange_penance_conserve_col() {
     let mut world=world();let (wanted,payer)=(PlayerId(0),PlayerId(1));world.mark_criminal(wanted,Mark::Orange);
     let before=world.ledger_holdings().col;world.post_bounty(payer,wanted,30).unwrap();assert_eq!(world.crime_col(),30);assert_eq!(world.ledger_holdings().col,before);
     world.ledger.validate(&world.ledger_holdings()).unwrap();
+    world.validate_invariants().unwrap();
     std::sync::Arc::make_mut(&mut world.content).crime.penance_days=2;
     world.crime_day();assert_eq!(world.players[0].renown.mark,Mark::Orange);
     world.players[0].renown.restitution=0;world.time=world.time.plus_minutes(2*1440);world.crime_day();assert_eq!(world.players[0].renown.mark,Mark::Clear);

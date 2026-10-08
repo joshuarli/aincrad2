@@ -261,7 +261,7 @@ impl<'a> Ctx<'a> {
         let body=if has_facts {super::sheets::Blocks::default().lede(self.prose(&told.summary)).facts(facts,"wide")} else {super::sheets::Blocks::default().lede(self.prose(&told.summary))}.html(self.assets);
         // A term's tooltip is its lede, which the page's script reads from the sheet.
         let tip=if term==Term::Word(Word::Karma) {let mut lines=vec!["Good karma leans a draw toward the kinder outcome and bad karma against it; blows in a fight are never leaned.".to_owned()];lines.extend(self.saved.content.chance_rules.iter().map(|row|format!("{}: at most {} per thousand",readable(row.kind.name()),row.lean)));lines.join(" ")} else {String::new()};
-        Entry {kind:term.kind(),eyebrow:told.eyebrow,title:told.title,tip,body,attrs:format!(" data-size=\"narrow\"{}{}{}",self.standing_attr(term),self.reference_status_attr(term),self.valence_attr(term))}
+        Entry {kind:term.kind(),eyebrow:told.eyebrow,title:told.title,tip,body,attrs:format!("{}{}{}{}",self.data("size","narrow"),self.standing_attr(term),self.reference_status_attr(term),self.valence_attr(term))}
     }
 
     fn rule(&self,rule:Rule)->Prose {self.the(rule)}

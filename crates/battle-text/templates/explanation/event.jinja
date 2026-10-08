@@ -1,0 +1,31 @@
+{% macro attack_resolved() -%}{{ attacker }} → {{ target }} with {{ ability }}: {{ degree }} ({{ margin_word }} {{ margin }}){% if has_location %} at {{ location }}{% endif %}{%- endmacro %}
+{% macro guard_resolved() -%}{{ defender }} {{ guard }} {% if held %}held{% else %}failed{% endif %}: absorbed {{ absorbed }}{%- endmacro %}
+{% macro armor_damaged() -%}{{ actor }}'s {{ equipment }} lost {{ amount }} {{ integrity }}{% if broken %} and broke{% endif %}{%- endmacro %}
+{% macro damage_applied() -%}{{ target }} took {{ amount }} {{ channel }} damage{% if has_part %} to {{ part }}{% endif %}, {{ vitality_word }} −{{ vitality }}{%- endmacro %}
+{% macro wound_created() -%}{{ target }} wounded: {{ wound }} on {{ part }} ({{ severity_word }} {{ severity }}){%- endmacro %}
+{% macro part_condition_changed() -%}{{ actor }}'s {{ part }}: {{ from }} → {{ to }}{%- endmacro %}
+{% macro part_severed() -%}{{ actor }}'s {{ part }} {{ severed }}{%- endmacro %}
+{% macro item_dropped() -%}{{ actor }} dropped {{ equipment }}{%- endmacro %}
+{% macro item_recovered() -%}{{ actor }} took {{ equipment }} back up in {{ part }}{%- endmacro %}
+{% macro entered_wounded() -%}{{ actor }} entered with an old {{ wound }} on {{ part }}{%- endmacro %}
+{% macro entered_prosthetic() -%}{{ actor }} entered with {{ prosthetic }} for {{ part }}{%- endmacro %}
+{% macro entered_missing() -%}{{ actor }} entered without {{ part }}{%- endmacro %}
+{% macro weapon_worn() -%}{{ actor }}'s {{ equipment }} is worn out{%- endmacro %}
+{% macro status_applied() -%}{{ actor }} gained {{ status }} ×{{ stacks }}{%- endmacro %}
+{% macro status_expired() -%}{{ actor }} lost {{ status }}{%- endmacro %}
+{% macro action_started() -%}{{ actor }} began {{ ability }}{% if has_target %} at {{ target }}{% endif %}{% if has_aim %}, aiming for {{ aim }}{% endif %}{%- endmacro %}
+{% macro action_resolved() -%}{{ actor }}'s {{ ability }} resolved{%- endmacro %}
+{% macro action_interrupted() -%}{{ actor }}'s {{ ability }} was interrupted{% if refund %} (refunded){% endif %}{%- endmacro %}
+{% macro action_intent_observed() -%}{{ observer }} read {{ cue }} from {{ source }} at {{ specificity_word }} {{ specificity }}{% if has_ability %}, naming {{ ability }}{% endif %}{% if eta is not none %}, landing at {{ tick }} {{ eta }}{% endif %}{%- endmacro %}
+{% macro downed() -%}{{ actor }} {{ downed }}{%- endmacro %}
+{% macro died() -%}{{ actor }} {{ died }}{%- endmacro %}
+{% macro gauge_changed() -%}{{ actor }}'s {{ gauge }}: {{ from }} → {{ to }}{%- endmacro %}
+{% macro opening() -%}{{ meeting }}: {{ first }} against {{ second }}, {{ distance }} bands apart{%- endmacro %}
+{% macro first_move() -%}{{ actor }} could first act at moment {{ at }}{%- endmacro %}
+{% macro deed() -%}{{ actor }} {{ deed }}{% if has_target %} {{ target }}{% endif %}{%- endmacro %}
+{% macro tide_changed() -%}the run of play went from {{ from }} to {{ to }}{% if has_by %}, by {{ by }}{% endif %}{%- endmacro %}
+{% macro second_wind() -%}{{ actor }} found a second wind (+{{ amount }}){%- endmacro %}
+{% macro nerve_test() -%}{{ actor }} {% if held %}held{% else %}broke{% endif %} at stress level {{ level }}{%- endmacro %}
+{% macro switched() -%}{{ actor }} switched with {{ partner }} against {{ enemy }}; opening until {{ until }}, {% if timely %}in time{% else %}late{% endif %}{%- endmacro %}
+{% macro covered() -%}{{ actor }} covered {{ target }} until {{ until }}{%- endmacro %}
+{% macro unnamed() -%}{{ key | replace('-', ' ') }}{%- endmacro %}

@@ -2,7 +2,8 @@
 //! once as a rule that sets its slot colours, and a mention carries neither: the page's script
 //! reads `data-icon` from the entry a mention opens and draws the picture in front of the name.
 use std::collections::BTreeSet;
-use std::fmt::Write;
+use minijinja::context;
+use super::assets::html;
 use a2_content::codex::{Icons,Recipe,Rgb};
 
 /// A recipe as a page keeps it: the shape and the material of each slot.
@@ -20,25 +21,19 @@ pub(super) fn key(icons:&Icons,(shape,slots):Used)->String {
 fn hex(rgb:Rgb)->String {format!("#{:02x}{:02x}{:02x}",rgb[0],rgb[1],rgb[2])}
 
 /// Every shape the page uses as a symbol, and a rule for each recipe it uses. Empty when nothing is used.
-pub(super) fn defs(icons:&Icons,used:&BTreeSet<Used>)->String {
+pub(super) fn defs(assets:&super::Assets,icons:&Icons,used:&BTreeSet<Used>)->String {
     if used.is_empty() {return String::new();}
     let shapes:BTreeSet<u16>=used.iter().map(|(shape,_)|*shape).collect();
-    let mut out=String::from("<svg class=\"ic-defs\" width=\"0\" height=\"0\" aria-hidden=\"true\">");
-    for shape in shapes {
+    let shapes=shapes.into_iter().map(|shape| {
         let shape=&icons.shapes[usize::from(shape)];
-        write!(out,"<symbol id=\"i-{}\" viewBox=\"0 0 {} {}\">{}</symbol>",shape.name,shape.view,shape.view,shape.markup).expect("string write");
-    }
-    out.push_str("</svg><style>");
-    write!(out,":root{{--ic-ink:{};--ic-plate:{}}}",hex(icons.ink),hex(icons.plate)).expect("string write");
-    for &recipe in used {
-        write!(out,"[data-i=\"{}\"]{{",key(icons,recipe)).expect("string write");
-        for (slot,material) in "abc".chars().zip(recipe.1) {
-            let Some(material)=material else {continue;};
+        context! {name=>shape.name.clone(),view=>shape.view,markup=>html(shape.markup.clone())}
+    }).collect::<Vec<_>>();
+    let recipes=used.iter().map(|&recipe| {
+        let slots="abc".chars().zip(recipe.1).filter_map(|(slot,material)|material.map(|material| {
             let material=&icons.materials[usize::from(material)];
-            write!(out,"--{slot}:{};--{slot}-shade:{};--{slot}-light:{};",hex(material.base),hex(material.shade),hex(material.light)).expect("string write");
-        }
-        out.push('}');
-    }
-    out.push_str("</style>");
-    out
+            context! {slot=>slot.to_string(),base=>hex(material.base),shade=>hex(material.shade),light=>hex(material.light)}
+        })).collect::<Vec<_>>();
+        context! {key=>key(icons,recipe),slots}
+    }).collect::<Vec<_>>();
+    assets.render("icon-defs.html",context! {shapes,recipes,ink=>hex(icons.ink),plate=>hex(icons.plate)})
 }

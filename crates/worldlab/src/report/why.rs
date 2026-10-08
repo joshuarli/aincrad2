@@ -130,7 +130,7 @@ impl<'a> Ctx<'a> {
             let chosen=decision.method.and_then(|method|decision.options.iter().find(|option|option.id==method.0));
             // In words first: what was chosen over what, how clearly, and what decided it. The figures wait behind the disclosure.
             let who=self.label(Ref::Player(decision.player));
-            let mut said=vec![format!("{}, {who} had {} open{}; the first thing they did was {}.",capital(&when_said(decision.time)),plural(i64::from(decision.open),"course","courses"),chosen.map_or(String::new(),|chosen|format!(" and chose to <b>{}</b>",self.method(chosen.id))),action_said(self,&decision.action))];
+            let mut said=vec![format!("{}, {who} had {} open{}; the first thing they did was {}.",capital(&when_said(decision.time)),plural(i64::from(decision.open),"course","courses"),chosen.map_or(String::new(),|chosen|format!(" and chose to {}",self.bold(self.method(chosen.id)))),action_said(self,&decision.action))];
             let mut figures=Vec::new();
             if let (Some((margin,close)),Some(other),Some(chosen))=(decision.margin(),decision.runner_up(),chosen) {
                 let held=decision.held.map_or(0,|held|held.inertia);
@@ -179,7 +179,7 @@ impl<'a> Ctx<'a> {
         let Some(event)=line_event(&self.saved.world,player,line) else {return String::new();};
         if self.saved.content.runtime.chronicle_name(self.event(event).kind)==Some(ChronicleName::Death) {
             let key=self.key(Ref::Death(player));
-            return format!("<a class=\"why\" data-ref=\"{key}\" data-kind=\"death\">why</a>");
+            return self.assets.render_inline("mention.html",&[("class","why"),("key",&key),("kind","death"),("attrs",""),("label","why")]);
         }
         self.mention(Ref::Why(event))
     }
@@ -236,9 +236,9 @@ impl<'a> Ctx<'a> {
         // The fight.
         // The outing they died on tells what led up to the fight and what came of it, where the run still holds it.
         let outing=story.fight.and_then(|fight|world.expedition_of_fight(fight)).or_else(||world.expedition_of_event(story.event))
-            .map_or(String::new(),|outing|format!(" The outing they were on: <span class=\"fights\">{}</span>",self.mention(Ref::Expedition(outing.id))));
+            .map_or(String::new(),|outing|format!(" The outing they were on: {}",self.fight_chips(self.mention(Ref::Expedition(outing.id)))));
         step("The fight",match story.fight {
-            Some(fight)=>format!("Kept blow by blow: <span class=\"fights\">{}</span>",self.mention(Ref::Fight(fight))),
+            Some(fight)=>format!("Kept blow by blow: {}",self.fight_chips(self.mention(Ref::Fight(fight)))),
             None=>"Not kept blow by blow: a run keeps the fights it weighs most, and every attempt on a boss.".to_owned(),
         }+&outing);
         // Who was with them.
@@ -246,9 +246,9 @@ impl<'a> Ctx<'a> {
             story.with.iter().map(|(other,did)|format!("{} {}",self.mention(Ref::Player(*other)),match did {Did::Fled=>"left the fight while it was going",Did::LeftThem=>"ran and left them on the ground",Did::Fell=>"died in it too",Did::Stood=>"was there to the end and lived"})).collect::<Vec<_>>().join("; ")+"."
         });
         // What they carried and had run out of.
-        let mut carried:Vec<String>=player.apothecary.belt.iter().map(|(item,grade)|format!("{} <span class=\"meta\">grade {grade}, on the belt</span>",self.mention(Ref::Kind(*item)))).collect();
+        let mut carried:Vec<String>=player.apothecary.belt.iter().map(|(item,grade)|self.meta(self.mention(Ref::Kind(*item)),format!("grade {grade}, on the belt"))).collect();
         carried.extend(player.inventory.iter().filter(|(kind,_)|saved.content.remedy(**kind).is_some()).map(|(kind,quantity)|format!("{} ×{quantity}",self.mention(Ref::Kind(*kind)))));
-        let ran_out=story.ran_out.iter().map(|(kind,event)|format!("{} <span class=\"meta\">{}</span>",self.mention(Ref::Kind(*kind)),clock(self.event(*event).time))).collect::<Vec<_>>();
+        let ran_out=story.ran_out.iter().map(|(kind,event)|self.meta(self.mention(Ref::Kind(*kind)),clock(self.event(*event).time))).collect::<Vec<_>>();
         step("Carried",format!("{} {}",if carried.is_empty() {"Nothing to drink or bind with was on them at the end.".to_owned()} else {format!("Still on them at the end: {}.",carried.join(" · "))},if ran_out.is_empty() {"They are not recorded running out of anything in the half day before.".to_owned()} else {format!("They had run out of {}.",ran_out.join(" · "))}));
         // Why they were there.
         let mut there=match (story.arrived,story.on_the_way_from) {
@@ -260,7 +260,7 @@ impl<'a> Ctx<'a> {
         step("Why there",there);
         // What they believed of the danger.
         step("Danger believed",match (danger.believed,danger.actual) {
-            (Some(believed),actual)=>format!("That {place} was {}, <span title=\"Held with a confidence of {}\">{}</span>; it was {}. It was {whose}{learned}.",level(believed),a2_analysis::scales::percent(i64::from(danger.confidence)),match danger.confidence {0..=399=>"and they were far from sure of it",400..=799=>"and they were fairly sure of it",_=>"and they were sure of it"},actual.map_or_else(||"of a danger the pack cannot say".to_owned(),level)),
+            (Some(believed),actual)=>format!("That {place} was {}, {}; it was {}. It was {whose}{learned}.",level(believed),self.aside(format!("Held with a confidence of {}",a2_analysis::scales::percent(i64::from(danger.confidence))),match danger.confidence {0..=399=>"and they were far from sure of it",400..=799=>"and they were fairly sure of it",_=>"and they were sure of it"}),actual.map_or_else(||"of a danger the pack cannot say".to_owned(),level)),
             (None,_)=>"They held no belief of its danger.".to_owned(),
         });
         // The decisions of the half day before, earliest first, and the first that was close.

@@ -1,0 +1,5 @@
+<section class="opening"><h4>Opening</h4><details><summary>{{ kind }}; {{ first_approach }} against {{ second_approach }}, {{ distance }} bands apart.</summary><dl>
+{% for part in parts %}<dt>Side {{ part.side }} noticed</dt><dd>Watch {{ part.watch }} + approach {{ part.approach }} − stealth {{ part.stealth }} − concealment {{ part.hidden }} − ground {{ part.ground }} + chance {{ part.perturbation }} = {{ part.margin }}</dd>{% endfor %}
+</dl><ol>
+{% for first in moves %}<li>{{ first.name }}: first moment {{ first.at }}{% if first.visible %}, quickness {{ first.quickness }}, weapon burden {{ first.in_hand }}, surprise delay {{ first.surprise }}{% endif %}.</li>{% endfor %}
+</ol></details></section>

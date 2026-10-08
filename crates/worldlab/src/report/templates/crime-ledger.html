@@ -1,0 +1,12 @@
+<h3>Crimes and wanted names</h3><p class="note">The reader can see acts that nobody in the world discovered.</p><table><thead><tr><th>Person</th><th>Mark</th><th>Open bounty</th><th>Hidden karma</th></tr></thead><tbody>
+{% for row in wanted %}<tr><td>{{ row.person }}</td><td>{{ row.mark }}</td><td>{{ row.bounty }} col</td><td>{{ row.karma }}</td></tr>{% endfor %}
+</tbody></table><details><summary>Every theft</summary><table><thead><tr><th>Day</th><th>Thief</th><th>Victim</th><th>Witnesses</th><th>Disclosure</th></tr></thead><tbody>
+{% for row in thefts %}<tr><td>{{ row.day }}</td><td>{{ row.thief }}</td><td>{{ row.victim }}</td><td>{{ row.witnesses }}</td><td>{{ row.told }} later accounts; {{ row.recognitions }} recognitions</td></tr>{% endfor %}
+</tbody></table></details><details><summary>Bribes and accusations</summary><ul>
+{% for row in bribes %}<li>{{ row.briber }} paid {{ row.taker }} for {{ row.purpose }}: {{ row.state }}</li>{% endfor %}
+{% for row in postings %}<li>{{ row.person }} posted at {{ row.location }}, weight {{ row.weight }}: {{ row.state }}</li>{% endfor %}
+</ul></details><details><summary>Duels and killings</summary><table><thead><tr><th>Day</th><th>People</th><th>Terms or situation</th><th>Witnesses</th><th>Deaths</th><th>Fight</th></tr></thead><tbody>
+{% for row in fights %}<tr><td>{{ row.day }}</td><td>{{ row.first }} and {{ row.second }}</td><td>{{ row.kind }}</td><td>{{ row.witnesses }}</td><td>{{ row.deaths }}</td><td>{{ row.kept }}</td></tr>{% endfor %}
+</tbody></table><ul>
+{% for row in killings %}<li>{{ row.situation }}: {{ row.count }} deaths</li>{% endfor %}
+</ul></details>

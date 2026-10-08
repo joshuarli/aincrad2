@@ -8,7 +8,7 @@
 //! script needs to know nothing of either.
 use std::cell::{Cell,OnceCell,RefCell};
 use std::collections::{BTreeMap,BTreeSet,VecDeque};
-use hashbrown::HashSet;
+use hashbrown::{HashMap,HashSet};
 use std::fmt::Display;
 use minijinja::{context,Value};
 use super::assets::html;
@@ -127,14 +127,18 @@ pub(super) struct Before {
 #[derive(Default)]
 struct Library {known:HashSet<String>,queued:VecDeque<Ref>,sheets:BTreeMap<String,Template>}
 
+/// A frozen reference keeps its styling metadata across every mention in one history.
+struct LinkMetadata {class:&'static str,kind:&'static str,attrs:String,label:String}
+
 /// One written entry as the page stores it: an inert template. `head` is its attributes
 /// and `body` its sheet. Two tabs whose entry for a key is the same in both store it once.
 #[derive(Clone,PartialEq,Eq)]
 pub(super) struct Template {head:String,body:String}
 impl Template {
     /// The template element. `tabs` names the tabs it serves when it does not serve them all.
-    pub(super) fn html(&self,tabs:Option<&str>)->String {
-        format!("<template {}{}>{}</template>",self.head,tabs.map_or(String::new(),|tabs|format!(" data-floors=\"{tabs}\"")),self.body)
+    pub(super) fn html(&self,assets:&super::Assets,tabs:Option<&str>)->String {
+        let floors=tabs.map_or(String::new(),|tabs|super::presentation::data(assets,"floors",tabs));
+        assets.render_inline("library-entry.html",&[("head",&self.head),("floors",&floors),("body",&self.body)])
     }
 }
 
@@ -236,6 +240,7 @@ impl Prose {
 pub(super) struct Ctx<'a> {
     pub(super) saved:&'a SavedRun,pub(super) standings:Standings,
     pub(super) biographies:BiographyIndex,battles:BattleIndex,library:RefCell<Library>,
+    link_metadata:RefCell<HashMap<String,LinkMetadata>>,
     /// The notable works of this history.
     pub(super) works:super::works::WorkIndex,
     /// What the world keeps about its things, and the stories of those worth following.
@@ -267,7 +272,9 @@ pub(super) struct Ctx<'a> {
     /// What was made, sold, earned and spent, added up the first time it is asked for.
     pub(super) economy:OnceCell<a2_analysis::economy::Economy>,
     /// The economy at each moment the run kept its state for, read the first time the economy is drawn.
-    pub(super) economy_days:OnceCell<Vec<super::economy::Moment>>,
+    pub(super) economy_days:OnceCell<Vec<Arc<super::economy::Moment>>>,
+    /// Frozen daily aggregates shared by the histories displayed in one report.
+    pub(super) economy_snapshots:Arc<super::economy::DailyEconomies>,
     /// What each place held, and where everyone was week by week, counted the first time a place or a map is drawn.
     pub(super) places:OnceCell<Vec<a2_analysis::places::PlaceFigures>>,
     /// How every fact of note travelled, read the first time one is asked for.
@@ -292,7 +299,7 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_days:OnceCell::new(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default()}
+        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default()}
     }
     /// The same history as one tab of a page: standing at `moment`, having reached no floor
     /// above `reached`, and `shared` when the page has other tabs.
@@ -301,8 +308,9 @@ impl<'a> Ctx<'a> {
     pub(super) fn after(mut self,before:Option<Before>)->Self {self.before=before;self}
     /// The ranks by field at every history tab, shared by its player directory.
     /// The same history as a page made of `assets`.
-    pub(super) fn made_of(mut self,assets:&'a super::Assets)->Self {self.assets=assets;self}
+    pub(super) fn made_of(mut self,assets:&'a super::Assets)->Self {self.assets=assets;self.link_metadata.get_mut().clear();self}
     pub(super) fn with_field_progression(mut self,progression:Arc<Vec<super::board::FieldMoment>>,index:usize)->Self {self.field_progression=progression;self.progression_index=index;self}
+    pub(super) fn with_economy_snapshots(mut self,snapshots:Arc<super::economy::DailyEconomies>)->Self {self.economy_snapshots=snapshots;self}
     /// The same history telling the stretch that began at `since`.
     pub(super) fn telling_since(mut self,since:Option<a2_base::SimTime>)->Self {self.since=since;self}
     /// Whether something the pack places on a floor is on one this history has reached.
@@ -317,7 +325,7 @@ impl<'a> Ctx<'a> {
         let Some(recipe)=recipe else {return String::new();};
         let used=super::icons::used(recipe);
         self.icons.borrow_mut().insert(used);
-        format!(" data-icon=\"{}\"",super::icons::key(&self.saved.codex.lore.icons,used))
+        self.data("icon",super::icons::key(&self.saved.codex.lore.icons,used))
     }
     /// The inline link for something, under its own name; its entry joins the library the
     /// first time it is mentioned.
@@ -329,8 +337,8 @@ impl<'a> Ctx<'a> {
     /// itself rides behind the words as a note for whoever hovers: `subject` is whose it is.
     pub(super) fn reading(&self,reading:scales::Reading<'_>,subject:&str)->String {
         // A reading at the good or the bad end of its scale is tinted as a trait is.
-        let mark=match reading.leaning() {Some(true)=>" data-valence=\"good\"",Some(false)=>" data-valence=\"bad\"",None=>""};
-        self.link_marked(Ref::Term(Term::Scale(reading.scale().def.id)),Some(&reading.short()),Some(&reading.explain(subject)),mark)
+        let mark=match reading.leaning() {Some(true)=>self.data("valence","good"),Some(false)=>self.data("valence","bad"),None=>String::new()};
+        self.link_marked(Ref::Term(Term::Scale(reading.scale().def.id)),Some(&reading.short()),Some(&reading.explain(subject)),&mark)
     }
     /// The key of something a drawing's mark opens; its entry joins the library as a mention's does.
     pub(super) fn key(&self,target:Ref)->String {
@@ -347,38 +355,49 @@ impl<'a> Ctx<'a> {
     /// The same with attributes of this one mention's own on a term's link.
     fn link_marked(&self,target:Ref,label:Option<&str>,note:Option<&str>,mark:&str)->String {
         let key=self.key(target);
-        let label=escape(&label.map_or_else(||self.label(target),str::to_owned));
-        match target {
-            // Where someone stands changes from one tab to the next. A mention in the page says it;
-            // in a page of several tabs a mention inside an entry leaves it to the page's script,
-            // which reads it from the tab's own leaderboard, so that an entry otherwise the same
-            // in two tabs is stored once.
-            Ref::Player(_) if self.shared&&self.writing.get().is_some_and(|writing|!matches!(writing,Ref::Directory(Directory::Floor)))=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"player\">{label}</a>"),
+        // A shared sheet reads a player's current standing from the active tab, keeping
+        // sheets with identical content reusable across tabs.
+        if matches!(target,Ref::Player(_))&&self.shared&&self.writing.get().is_some_and(|writing|!matches!(writing,Ref::Directory(Directory::Floor))) {
+            let label=label.map_or_else(||self.label(target),str::to_owned);
+            return self.assets.render_inline("mention.html",&[("class","ref"),("key",&key),("kind","player"),("attrs",""),("label",&label)]);
+        }
+        if !self.link_metadata.borrow().contains_key(&key) {
+            let metadata=self.link_metadata_of(target);
+            self.link_metadata.borrow_mut().insert(key.clone(),metadata);
+        }
+        let metadata=self.link_metadata.borrow();let metadata=metadata.get(&key).expect("a mentioned reference has metadata");
+        let label=label.unwrap_or(&metadata.label);
+        if matches!(target,Ref::Term(_)) {
+            // Reading notes and their valence belong to this mention, not the frozen term.
+            let attrs=if mark.is_empty()&&note.is_none() {None} else {Some(format!("{}{mark}{}",metadata.attrs,note.map_or(String::new(),|note|self.data("note",note))))};
+            return self.assets.render_inline("term-mention.html",&[("key",&key),("attrs",attrs.as_deref().unwrap_or(&metadata.attrs)),("label",label)]);
+        }
+        self.assets.render_inline("mention.html",&[("class",metadata.class),("key",&key),("kind",metadata.kind),("attrs",&metadata.attrs),("label",label)])
+    }
+    fn link_metadata_of(&self,target:Ref)->LinkMetadata {
+        let (class,kind,attrs)=match target {
             Ref::Player(id)=>{
                 let standing=self.standings.players[id.index()];
-                // The dead are marked as such wherever they are named, as things stood at this history's moment.
-                format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"player\" data-tier=\"{}\"{}{}>{label}</a>",standing.strength,rank_attrs(standing.rank),if self.saved.world.players[id.index()].is_alive() {""} else {" data-gone=\"true\""})
+                // Death and standing follow the moment this history represents.
+                ("ref","player",format!("{}{}{}",self.data("tier",standing.strength),rank_attrs(self.assets,standing.rank),if self.saved.world.players[id.index()].is_alive() {String::new()} else {self.data("gone","true")}))
             },
-            Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"item\" data-rarity=\"{}\">{label}</a>",rarity_name(self.item_of(target).rarity)),
-            // A way of life keeps the tint of its good or ill, as the word for it does anywhere else.
-            Ref::Way(_,kind)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"record\"{}>{label}</a>",self.valence_attr(Term::Trait(kind))),
-            Ref::Directory(_)|Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)|Ref::Fact(_)|Ref::Craft(..)|Ref::Bands(_)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"{}\">{label}</a>",entity_kind(target)),
-            Ref::Fight(id)=>format!("<a class=\"chip\" data-ref=\"{key}\" data-kind=\"battle\" data-result=\"{}\">{label}</a>",super::fight::result_name(self.fight(id).result).1),
-            // A why is a small word after what it explains; a death reads as a link in its sentence.
-            Ref::Why(_)=>format!("<a class=\"why\" data-ref=\"{key}\" data-kind=\"why\">{label}</a>"),
-            Ref::Death(_)=>format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"death\">{label}</a>"),
-            Ref::Work(id)=>format!("<a class=\"chip work\" data-ref=\"{key}\" data-kind=\"work\" data-field=\"{}\"{}>{label}</a>",self.work_field(id),self.work_valence_attr(id)),
-            Ref::Expedition(id)=>format!("<a class=\"chip outing\" data-ref=\"{key}\" data-kind=\"expedition\" data-result=\"{}\">{label}</a>",self.expedition_result(id)),
-            // A term is mentioned far more often than anything else, so its link carries the
-            // key and little more: the key's first word is what the stylesheet tints it by.
-            // A technique also says where it stands, so that a skill does not read like a plain cut.
-            Ref::Term(term)=>format!("<a data-term=\"{key}\"{}{}{}{mark}{}>{label}</a>",self.standing_attr(term),self.status_attr(term),self.valence_attr(term),note.map_or(String::new(),|note|format!(" data-note=\"{}\"",escape(note)))),
-        }
+            Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>("ref","item",self.data("rarity",rarity_name(self.item_of(target).rarity))),
+            Ref::Way(_,kind)=>("ref","record",self.valence_attr(Term::Trait(kind))),
+            Ref::Directory(_)|Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)|Ref::Fact(_)|Ref::Craft(..)|Ref::Bands(_)=>("ref",entity_kind(target),String::new()),
+            Ref::Fight(id)=>("chip","battle",self.data("result",super::fight::result_name(self.fight(id).result).1)),
+            Ref::Why(_)=>("why","why",String::new()),
+            Ref::Death(_)=>("ref","death",String::new()),
+            Ref::Work(id)=>("chip work","work",format!("{}{}",self.data("field",self.work_field(id)),self.work_valence_attr(id))),
+            Ref::Expedition(id)=>("chip outing","expedition",self.data("result",self.expedition_result(id))),
+            Ref::Term(term)=>("","",format!("{}{}{}",self.standing_attr(term),self.status_attr(term),self.valence_attr(term))),
+        };
+        LinkMetadata {class,kind,attrs,label:self.label(target)}
     }
+
     /// A status keeps its authored name as a presentation hook; its numeric key changes with pack order.
     fn status_attr(&self,term:Term)->String {
         match term {
-            Term::Rule(Rule::Status(status))=>format!(" data-status=\"{}\"",escape(&self.saved.battle.statuses[status.index()].name)),
+            Term::Rule(Rule::Status(status))=>self.data("status",&self.saved.battle.statuses[status.index()].name),
             _=>String::new(),
         }
     }
@@ -395,13 +414,13 @@ impl<'a> Ctx<'a> {
             weight if weight<0=>false,
             _=>match content.nerve_entries.iter().find(|entry|entry.mark==kind) {Some(entry)=>entry.held,None=>return String::new()},
         };
-        format!(" data-valence=\"{}\"",if good {"good"} else {"bad"})
+        self.data("valence",if good {"good"} else {"bad"})
     }
     /// The attribute a technique is marked by wherever it is named or explained: where it
     /// stands among techniques. Nothing for any other term.
     pub(super) fn standing_attr(&self,term:Term)->String {
         match term {
-            Term::Rule(Rule::Ability(ability))=>format!(" data-standing=\"{}\"",self.saved.text.standing(&self.saved.battle,ability).name()),
+            Term::Rule(Rule::Ability(ability))=>self.data("standing",self.saved.text.standing(&self.saved.battle,ability).name()),
             _=>String::new(),
         }
     }
@@ -409,7 +428,7 @@ impl<'a> Ctx<'a> {
     /// one term template so calculation references can recover that same attribute.
     pub(super) fn reference_status_attr(&self,term:Term)->String {
         match term {
-            Term::Rule(Rule::Status(status))=>format!(" data-reference-status=\"{}\"",escape(&self.saved.battle.statuses[status.index()].name)),
+            Term::Rule(Rule::Status(status))=>self.data("reference-status",&self.saved.battle.statuses[status.index()].name),
             _=>String::new(),
         }
     }
@@ -476,7 +495,7 @@ impl<'a> Ctx<'a> {
     pub(super) fn fights(&self,evidence:&[EventId],shown:&mut BTreeSet<usize>)->String {
         let chips:String=self.battles.fights(evidence).into_iter().filter(|index|shown.insert(*index))
             .map(|index|self.mention(self.battles.targets[index])).collect();
-        if chips.is_empty() {String::new()} else {format!("<span class=\"fights\">{chips}</span>")}
+        if chips.is_empty() {String::new()} else {self.fight_chips(chips)}
     }
     /// Every entry reachable from what was mentioned so far, by key. Writing an entry
     /// mentions what its sheet links to, so the queue runs until nothing new is named.
@@ -486,7 +505,7 @@ impl<'a> Ctx<'a> {
             let Some(target)=next else {break;};
             self.writing.set(Some(target));
             let entry=self.entry(target);let key=target.key();
-            let head=format!("data-sheet=\"{key}\" data-eyebrow=\"{}\" data-title=\"{}\" data-kind=\"{}\" data-tip=\"{}\"{}",escape(&entry.eyebrow),escape(&entry.title),entry.kind,escape(&entry.tip),entry.attrs);
+            let head=self.assets.render_inline("entry-head.html",&[("key",&key),("eyebrow",&entry.eyebrow),("title",&entry.title),("kind",entry.kind),("tip",&entry.tip),("attrs",&entry.attrs)]);
             self.library.borrow_mut().sheets.insert(key,Template {head,body:entry.body});
         }
         self.writing.set(None);
@@ -494,7 +513,7 @@ impl<'a> Ctx<'a> {
     }
     /// The entries as the inert templates of a page with this one history in it.
     #[cfg(test)]
-    pub(super) fn library(&self)->String {self.entries().values().map(|template|template.html(None)).collect()}
+    pub(super) fn library(&self)->String {self.entries().values().map(|template|template.html(self.assets,None)).collect()}
 
     fn entry(&self,target:Ref)->Entry {
         let saved=self.saved;
@@ -526,7 +545,7 @@ impl<'a> Ctx<'a> {
 
     fn directory_entry(&self,directory:Directory)->Entry {
         let Directory::Floor=directory;
-        Entry {kind:"directory",eyebrow:"World guide".into(),title:"Floor guide".into(),tip:String::new(),body:self.floor_directory(),attrs:" data-size=\"sheet\"".into()}
+        Entry {kind:"directory",eyebrow:"World guide".into(),title:"Floor guide".into(),tip:String::new(),body:self.floor_directory(),attrs:self.data("size","sheet")}
     }
 
     fn floor_directory(&self)->String {
@@ -650,7 +669,7 @@ impl<'a> Ctx<'a> {
         if let Some(species)=saved.world.links.monsters.get(id.index()).copied().flatten() {facts=facts.add("In a fight",self.mention(Rule::Species(species)));}
         if !haunts.is_empty() {facts=facts.add("Met in",haunts.join(" · "));}
         if !guarded.is_empty() {facts=facts.add("Summoned by",guarded.join(" · "));}
-        if !drops.is_empty() {facts=facts.add(self.mention_as(Word::Drops,"Drops"),drops.join("<br>"));}
+        if !drops.is_empty() {facts=facts.add(self.mention_as(Word::Drops,"Drops"),self.lines(drops));}
         if let Some(lore)=saved.codex.creature(id) {
             use a2_content::codex::Eaten;
             facts=facts.described_as(escape(&lore.says));
@@ -757,7 +776,7 @@ impl<'a> Ctx<'a> {
             None=>Blocks::default().facts(facts,"wide"),
         }.html(self.assets);
         let tip=preview.join(" · ");
-        Entry {kind:"item",eyebrow:class,title:instance.map(|instance|gear_name(saved,instance)).unwrap_or_else(||proper_name(&item.name)),tip,body,attrs:format!(" data-rarity=\"{}\"{}",rarity_name(item.rarity),self.icon_attr(saved.codex.item_icon(id)))}
+        Entry {kind:"item",eyebrow:class,title:instance.map(|instance|gear_name(saved,instance)).unwrap_or_else(||proper_name(&item.name)),tip,body,attrs:format!("{}{}",self.data("rarity",rarity_name(item.rarity)),self.icon_attr(saved.codex.item_icon(id)))}
     }
 }
 
@@ -767,9 +786,12 @@ fn entity_kind(target:Ref)->&'static str {
 }
 
 /// Podium styling hooks: the top ten carry their rank and the top three a medal.
-pub(super) fn rank_attrs(rank:usize)->String {
-    let medal=match rank {1=>" data-medal=\"gold\"",2=>" data-medal=\"silver\"",3=>" data-medal=\"bronze\"",_=>""};
-    if rank<=10 {format!(" data-rank=\"{rank}\"{medal}")} else {String::new()}
+pub(super) fn rank_attrs(assets:&super::Assets,rank:usize)->String {
+    if rank>10 {return String::new();}
+    let mut attrs=super::presentation::data(assets,"rank",rank);
+    let medal=match rank {1=>Some("gold"),2=>Some("silver"),3=>Some("bronze"),_=>None};
+    if let Some(medal)=medal {attrs.push_str(&super::presentation::data(assets,"medal",medal));}
+    attrs
 }
 
 pub(super) fn level_band(place:&a2_content::LocationDef)->String {

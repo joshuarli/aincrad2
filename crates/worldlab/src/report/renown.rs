@@ -1,11 +1,10 @@
 //! The reader's judgments alongside the delayed names people actually saw.
 use std::collections::{BTreeMap,BTreeSet};
-use std::fmt::Write;
 use minijinja::{context,Value};
 use a2_base::fixed::mul_div;
 use a2_base::{SimTime,ids::*};
 use a2_content::runtime::FactName;
-use super::{escape,assets::html,sheets::{Ctx,Ref},works::plural};
+use super::{assets::html,sheets::{Ctx,Ref},works::plural};
 pub(super) const TITLE:&str="Fame and karma";
 /// How many people a card of the panel ranks.
 const RANKED:usize=6;
@@ -80,7 +79,7 @@ pub(super) fn section(ctx:&Ctx,anchor:&str)->String {
                 let course:Vec<i64>=weeks.iter().map(|week|world.registries.iter().filter(|board|board.day==*week).flat_map(|board|&board.names).filter(|name|name.person==*person).map(|name|i64::from(name.weight)).max().unwrap_or(0)).collect();
                 context! {
                     name=>name(*person),deed=>deed_words(&content.deeds[deed.index()]),held=>plural(i64::try_from(posted[person].len()).expect("postings fit"),"week","weeks"),
-                    course=>html(super::timeline::spark(&course,&format!("How loudly the Registries posted their name over {} weekly postings",weeks.len()))),
+                    course=>html(super::timeline::spark(ctx.assets,&course,&format!("How loudly the Registries posted their name over {} weekly postings",weeks.len()))),
                 }
             }).collect();
             registries.push(context! {day,weeks=>weeks.len(),names,towns=>towns.iter().map(|town|html(ctx.mention(Ref::Location(*town)))).collect::<Vec<_>>()});
@@ -146,7 +145,7 @@ impl Ctx<'_> {
     fn renown_index(&self)->&RenownIndex {self.renown.get_or_init(||RenownIndex::new(self))}
 
     pub(super) fn chance_tip(&self,kind:a2_content::DrawKind,text:String)->String {
-        format!("<span title=\"Karma leans these odds by at most {} per thousand\">{text}</span>",self.saved.content.chance_rule(kind).lean)
+        self.aside(format!("Karma leans these odds by at most {} per thousand",self.saved.content.chance_rule(kind).lean),text)
     }
 
     /// What the world makes of someone and what the game does, for the head of their sheet:
@@ -198,28 +197,24 @@ impl Ctx<'_> {
 // These ledgers are a reader projection. A controller never receives them.
 fn crime_section(ctx:&Ctx)->String {
     let world=&ctx.saved.world;
-    let mut out=String::from("<h3>Crimes and wanted names</h3><p class=\"note\">The reader can see acts that nobody in the world discovered.</p><table><thead><tr><th>Person</th><th>Mark</th><th>Open bounty</th><th>Hidden karma</th></tr></thead><tbody>");
-    for person in world.players.iter().filter(|person|person.renown.mark!=a2_protocol::Mark::Clear) {
+    let wanted=world.players.iter().filter(|person|person.renown.mark!=a2_protocol::Mark::Clear).map(|person| {
         let bounty:u64=world.crimes.bounties.iter().filter(|bounty|bounty.target==person.id&&bounty.collected.is_none()).map(|bounty|u64::from(bounty.amount)).sum();
-        write!(out,"<tr><td>{}</td><td>{:?}</td><td>{bounty} col</td><td>{}</td></tr>",ctx.mention(Ref::Player(person.id)),person.renown.mark,ctx.assets.render("karma-bar.html",context! {karma=>karma_bar(person.renown.karma,ctx.saved.content.renown.karma_limit)})).expect("string write");
-    }
-    out.push_str("</tbody></table><details><summary>Every theft</summary><table><thead><tr><th>Day</th><th>Thief</th><th>Victim</th><th>Witnesses</th><th>Disclosure</th></tr></thead><tbody>");
-    for crime in &world.crimes.ledger {
+        context! {person=>html(ctx.mention(Ref::Player(person.id))),mark=>format!("{:?}",person.renown.mark),bounty,karma=>html(ctx.assets.render("karma-bar.html",context! {karma=>karma_bar(person.renown.karma,ctx.saved.content.renown.karma_limit)}))}
+    }).collect::<Vec<_>>();
+    let thefts=world.crimes.ledger.iter().map(|crime| {
         let event=&world.chronicle[crime.event.index()];
         let witnesses=if crime.witnesses.is_empty() {"Unseen".into()} else {crime.witnesses.iter().map(|id|ctx.mention(Ref::Player(*id))).collect::<Vec<_>>().join(", ")};
         let told=world.propagation.iter().filter(|record|Some(record.key.kind)==ctx.saved.content.runtime.fact(FactName::Deed)&&record.key.a==crime.thief.0&&record.time>=event.time&&!matches!(record.source,a2_sim::state::Source::Observed)).count();
-        write!(out,"<tr><td>{}</td><td>{}</td><td>{}</td><td>{witnesses}</td><td>{told} later accounts; {} recognitions</td></tr>",event.time.day(),ctx.mention(Ref::Player(crime.thief)),crime.victim.map_or_else(||"Store".into(),|id|ctx.mention(Ref::Player(id))),crime.recognised.len()).expect("string write");
-    }
-    out.push_str("</tbody></table></details><details><summary>Bribes and accusations</summary><ul>");
-    for bribe in &world.crimes.bribes {
-        write!(out,"<li>{} paid {} for {}: {}</li>",ctx.mention(Ref::Player(bribe.briber)),ctx.mention(Ref::Player(bribe.taker)),match bribe.purpose {a2_protocol::BribePurpose::Silence {..}=>"silence",a2_protocol::BribePurpose::FalseWitness {..}=>"false testimony",a2_protocol::BribePurpose::Vote {..}=>"a vote",a2_protocol::BribePurpose::BlindEye {..}=>"a blind eye"},if bribe.broken.is_some() {"broken"} else {"kept so far"}).expect("string write");
-    }
-    for posting in &world.crimes.postings {
-        write!(out,"<li>{} posted at {}, weight {}: {}</li>",ctx.mention(Ref::Player(posting.person)),ctx.mention(Ref::Location(posting.location)),posting.weight,if posting.fell.is_some() {"removed"} else {"standing"}).expect("string write");
-    }
-    out.push_str("</ul></details><details><summary>Duels and killings</summary><table><thead><tr><th>Day</th><th>People</th><th>Terms or situation</th><th>Witnesses</th><th>Deaths</th><th>Fight</th></tr></thead><tbody>");
+        context! {day=>event.time.day(),thief=>html(ctx.mention(Ref::Player(crime.thief))),victim=>html(crime.victim.map_or_else(||"Store".into(),|id|ctx.mention(Ref::Player(id)))),witnesses=>html(witnesses),told,recognitions=>crime.recognised.len()}
+    }).collect::<Vec<_>>();
+    let bribes=world.crimes.bribes.iter().map(|bribe|context! {
+        briber=>html(ctx.mention(Ref::Player(bribe.briber))),taker=>html(ctx.mention(Ref::Player(bribe.taker))),
+        purpose=>match bribe.purpose {a2_protocol::BribePurpose::Silence {..}=>"silence",a2_protocol::BribePurpose::FalseWitness {..}=>"false testimony",a2_protocol::BribePurpose::Vote {..}=>"a vote",a2_protocol::BribePurpose::BlindEye {..}=>"a blind eye"},
+        state=>if bribe.broken.is_some() {"broken"} else {"kept so far"}
+    }).collect::<Vec<_>>();
+    let postings=world.crimes.postings.iter().map(|posting|context! {person=>html(ctx.mention(Ref::Player(posting.person))),location=>html(ctx.mention(Ref::Location(posting.location))),weight=>posting.weight,state=>if posting.fell.is_some() {"removed"} else {"standing"}}).collect::<Vec<_>>();
     let mut killings:BTreeMap<String,u32>=BTreeMap::new();
-    for fight in &world.violence.fights {
+    let fights=world.violence.fights.iter().map(|fight| {
         let kind=match &fight.kind {
             a2_sim::violence::ViolenceKind::Duel {terms,public,..}=>format!("{:?}, {}",terms,if *public {"public"} else {"private"}),
             a2_sim::violence::ViolenceKind::Attack {situation,..}=>format!("{:?}",situation),
@@ -227,9 +222,8 @@ fn crime_section(ctx:&Ctx)->String {
         let deaths=fight.dead.iter().filter(|dead|**dead).count();
         if deaths>0 {*killings.entry(kind.clone()).or_default()+=u32::try_from(deaths).expect("two deaths fit");}
         let kept=if world.fights.iter().any(|kept|kept.id==fight.fight) {ctx.mention(Ref::Fight(fight.fight))}else{"No kept fight".into()};
-        write!(out,"<tr><td>{}</td><td>{} and {}</td><td>{}</td><td>{}</td><td>{deaths}</td><td>{}</td></tr>",fight.time.day(),ctx.mention(Ref::Player(fight.pair[0])),ctx.mention(Ref::Player(fight.pair[1])),escape(&kind),fight.witnesses.len(),kept).expect("string write");
-    }
-    out.push_str("</tbody></table><ul>");
-    for (situation,count) in killings {write!(out,"<li>{}: {count} deaths</li>",escape(&situation)).expect("string write");}
-    out.push_str("</ul></details>");out
+        context! {day=>fight.time.day(),first=>html(ctx.mention(Ref::Player(fight.pair[0]))),second=>html(ctx.mention(Ref::Player(fight.pair[1]))),kind,witnesses=>fight.witnesses.len(),deaths,kept=>html(kept)}
+    }).collect::<Vec<_>>();
+    let killings=killings.into_iter().map(|(situation,count)|context! {situation,count}).collect::<Vec<_>>();
+    ctx.assets.render("crime-ledger.html",context! {wanted,thefts,bribes,postings,fights,killings})
 }

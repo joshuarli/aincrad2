@@ -59,7 +59,7 @@ impl<'a> Ctx<'a> {
             if (expedition.detail.is_some()&&!expedition.open()||expedition.raid().is_some())&&!shown.contains(&id) {shown.push(id);}
         }
         if shown.is_empty() {return String::new();}
-        format!("<span class=\"fights\">{}</span>",shown.into_iter().map(|id|self.mention(Ref::Expedition(id))).collect::<String>())
+        self.fight_chips(shown.into_iter().map(|id|self.mention(Ref::Expedition(id))).collect::<String>())
     }
     /// The told expeditions someone went on, in the order they set out: the ones whose logs
     /// were kept, and every raid, for a life story to tell among its other lines.
@@ -274,7 +274,7 @@ impl<'a> Ctx<'a> {
             _=>format!("{} to {}",self.expedition_band(expedition),proper_name(&content.locations[expedition.deepest.index()].name)),
         };
         let tip=format!("{} · {} · {}",plural(i64::try_from(expedition.members.len()).expect("members fit"),"person","people"),plural(i64::from(expedition.tally.fights()),"fight","fights"),expeditions::ending_words(content,expedition).1);
-        Entry {kind:"expedition",eyebrow,title,tip,body,attrs:format!(" data-size=\"wide\" data-result=\"{}\"",self.expedition_result(id))}
+        Entry {kind:"expedition",eyebrow,title,tip,body,attrs:format!("{}{}",self.data("size","wide"),self.data("result",self.expedition_result(id)))}
     }
 }
 

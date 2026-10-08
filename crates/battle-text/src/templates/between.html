@@ -1,0 +1,1 @@
+<li{% if pixels %} style="--tick-space: {{ pixels }}px"{% endif %}><div class="beat" data-kind="between" data-tick="{{ first_tick }}" data-tick-end="{{ last_tick }}"><span class="line">{{ actor }} took <span class="damage-value" data-damage="{{ amount }}" data-emphasis="{{ emphasis }}">{{ amount }}</span> {{ channel }} damage between blows.</span></div></li>

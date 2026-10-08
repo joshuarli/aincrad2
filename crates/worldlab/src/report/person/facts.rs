@@ -53,7 +53,7 @@ impl Ctx<'_> {
         if player.is_alive()&&!player.conditions.is_empty() {
             let carried:Vec<String>=player.conditions.iter().map(|held|{
                 let def=&saved.content.conditions[held.kind.index()];
-                format!("{}{} <span class=\"meta\">({})</span>",self.mention(Term::Condition(held.kind)),if def.graded {format!(" {}",scales::numeral(held.grade))} else {String::new()},scales::time_left(held.until.0.saturating_sub(saved.world.time.0)))
+                self.meta(format!("{}{}",self.mention(Term::Condition(held.kind)),if def.graded {format!(" {}",scales::numeral(held.grade))} else {String::new()}),format!("({})",scales::time_left(held.until.0.saturating_sub(saved.world.time.0))))
             }).collect();
             held_facts=held_facts.add("Conditions",carried.join(" · "));
         }
@@ -71,7 +71,7 @@ impl Ctx<'_> {
                     if let Some(seen)=edge.seen {known.push_str(&format!(" · last seen in {} on day {}",self.mention(Ref::Location(seen.at)),seen.time.day()));}
                     if edge.dead {known.push_str(" · known to be dead");}
                     known
-                }).collect::<Vec<_>>().join("<br>"));
+                }).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets)));
             }
         }
         // The map: where they have stood, and how many ways they have seen. None of it is a belief.

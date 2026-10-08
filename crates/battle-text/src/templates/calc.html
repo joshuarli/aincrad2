@@ -1,0 +1,7 @@
+<ol>
+{% for line in stages %}
+<li><span class="stage" data-stage="{{ line.stage }}">{{ line.label }}</span> {{ line.body }}</li>
+{% endfor %}
+</ol><ul class="caused">
+{% for line in caused %}<li>{{ line }}</li>{% endfor %}
+</ul>

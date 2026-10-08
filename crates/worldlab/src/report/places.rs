@@ -130,18 +130,18 @@ impl<'a> Ctx<'a> {
         if let Some(table)=place.encounter_table {
             let groups=&content.encounter_tables[table.index()].groups;
             let whole:i64=groups.iter().map(|group|i64::from(group.weight)).sum::<i64>().max(1);
-            let met=groups.iter().map(|group|format!("{} ×{} <span class=\"meta\">level {}, {} of meetings</span>",self.mention(Ref::Monster(group.monster)),group.count,content.monsters[group.monster.index()].level,a2_analysis::scales::percent(mul_div(i64::from(group.weight),1000,whole)))).collect::<Vec<_>>().join("<br>");
-            wide=wide.add("What lives here",format!("{met}<br><span class=\"meta\">{} meetings an hour of hunting; {} groups at once, {} more an hour</span>",place.encounters_per_hour,place.spawn_pool,place.respawn_per_hour));
+            let met=groups.iter().map(|group|self.meta(format!("{} ×{}",self.mention(Ref::Monster(group.monster)),group.count),format!("level {}, {} of meetings",content.monsters[group.monster.index()].level,a2_analysis::scales::percent(mul_div(i64::from(group.weight),1000,whole))))).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets));
+            wide=wide.add("What lives here",self.lines([met,self.assets.render_inline("inline-meta-only.html",&[("said",&format!("{} meetings an hour of hunting; {} groups at once, {} more an hour",place.encounters_per_hour,place.spawn_pool,place.respawn_per_hour))])]));
         }
         if !held.hunters.is_empty() {
-            wide=wide.add(format!("Who hunted here most ({} hunts by {})",grouped(u64::from(held.hunts)),plural(i64::try_from(held.hunters.len()).expect("hunters fit"),"person","people")),held.hunters.iter().take(5).map(|(player,hunts,wins)|format!("{} <span class=\"meta\">{hunts} hunts, {wins} fights won</span>",self.mention(Ref::Player(*player)))).collect::<Vec<_>>().join("<br>"));
+            wide=wide.add(format!("Who hunted here most ({} hunts by {})",grouped(u64::from(held.hunts)),plural(i64::try_from(held.hunters.len()).expect("hunters fit"),"person","people")),held.hunters.iter().take(5).map(|(player,hunts,wins)|self.meta(self.mention(Ref::Player(*player)),format!("{hunts} hunts, {wins} fights won"))).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets)));
         }
         if !held.fell.is_empty() {
             let told=held.fell.iter().take(LISTED).map(|(player,at,_)|{
                 let story=a2_analysis::why::death_story(world,content,&self.decisions,*player).expect("the dead have a story");
-                format!("{} <span class=\"meta\">day {}, {}</span>",self.mention_as(Ref::Death(*player),&self.label(Ref::Player(*player))),at.day(),match (story.monster,story.boss) {(Some(monster),_)=>format!("a {}",self.label(Ref::Monster(monster))),(None,Some(boss))=>self.label(Ref::Boss(boss)),(None,None)=>"not in a fight".into()})
-            }).collect::<Vec<_>>().join("<br>");
-            wide=wide.add(format!("Died here ({}): who, the day, and of what",held.fell.len()),format!("{told}{}",if held.fell.len()>LISTED {format!("<br>and {} more",held.fell.len()-LISTED)} else {String::new()}));
+                self.meta(self.mention_as(Ref::Death(*player),&self.label(Ref::Player(*player))),format!("day {}, {}",at.day(),match (story.monster,story.boss) {(Some(monster),_)=>format!("a {}",self.label(Ref::Monster(monster))),(None,Some(boss))=>self.label(Ref::Boss(boss)),(None,None)=>"not in a fight".into()}))
+            }).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets));
+            wide=wide.add(format!("Died here ({}): who, the day, and of what",held.fell.len()),self.more(told,held.fell.len(),LISTED));
         }
         // What was found there: chests, waters, views, and the ways that have to be found.
         let mut found=Vec::new();
@@ -159,11 +159,11 @@ impl<'a> Ctx<'a> {
             let other=if edge.from==id {edge.to} else {edge.from};
             if self.reached_location(other) {found.push(format!("a hidden way to {}",self.mention(Ref::Location(other))));}
         }
-        if !found.is_empty() {wide=wide.add("To be found here",found.join("<br>"));}
+        if !found.is_empty() {wide=wide.add("To be found here",found.join(&crate::report::presentation::line_break(self.assets)));}
         // What is sold and lived in there.
         let mut kept=Vec::new();
         for vendor in content.vendors.iter().filter(|vendor|vendor.location==id) {
-            kept.push(format!("{}{}: {}",escape(&proper_name(&vendor.name)),if vendor.smith {", a smith"} else {""},vendor.stock.iter().take(LISTED).map(|stock|format!("{} <span class=\"meta\">{} col</span>",self.mention(Ref::Kind(stock.item)),stock.price)).collect::<Vec<_>>().join(", ")+&if vendor.stock.len()>LISTED {format!(" and {} more",vendor.stock.len()-LISTED)} else {String::new()}));
+            kept.push(format!("{}{}: {}",escape(&proper_name(&vendor.name)),if vendor.smith {", a smith"} else {""},vendor.stock.iter().take(LISTED).map(|stock|self.meta(self.mention(Ref::Kind(stock.item)),format!("{} col",stock.price))).collect::<Vec<_>>().join(", ")+&if vendor.stock.len()>LISTED {format!(" and {} more",vendor.stock.len()-LISTED)} else {String::new()}));
         }
         if place.inn_price>0 {kept.push(format!("a bed at the inn for {} col a night",place.inn_price));}
         if let Some(town)=content.towns.iter().find(|town|town.location==id) {kept.push(format!("a tavern, {}",escape(&proper_name(&town.tavern))));}
@@ -173,7 +173,7 @@ impl<'a> Ctx<'a> {
             let shared:Vec<String>=self.groups().households.iter().filter(|home|content.dwellings[home.dwelling.index()].location==id).map(|home|self.mention(Ref::Household(home.dwelling))).collect();
             kept.push(format!("{} to live in, {} living in them {}{}",plural(i64::try_from(homes.len()).expect("homes fit"),"home","homes"),tenants,self.moment.when(),if shared.is_empty() {String::new()} else {format!("; households: {}",shared.join(" · "))}));
         }
-        if !kept.is_empty() {wide=wide.add("Sold and lived in here",kept.join("<br>"));}
+        if !kept.is_empty() {wide=wide.add("Sold and lived in here",kept.join(&crate::report::presentation::line_break(self.assets)));}
         // How dangerous it is taken to be against how dangerous it is.
         if let Some(actual)=held.actual.filter(|_|!place.safe) {
             let living=world.players.iter().filter(|player|player.is_alive()).count();

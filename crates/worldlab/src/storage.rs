@@ -110,7 +110,7 @@ pub fn restore_snapshot(content:&Content,battle:&a2_battle::BattlePack,path:&Pat
     if !checkpoint.world.chronicle.is_empty() {return Err("checkpoint duplicates its shared chronicle".into());}
     checkpoint.world.chronicle=chronicle.get(..usize::try_from(checkpoint.chronicle_len)?).ok_or("checkpoint chronicle prefix exceeds saved history")?.to_vec();
     if checkpoint.world.hash()!=checkpoint.hash {return Err(format!("checkpoint {} differs from its complete world hash",path.display()).into());}
-    World::restore(content,battle,&checkpoint.world.snapshot()).map_err(|error|error.into())
+    World::restore_decoded(content,battle,checkpoint.world).map_err(|error|error.into())
 }
 /// The latest stored week boundary preceding a minute, before final metadata exists.
 pub fn preceding_day_path(root:&Path,time:SimTime)->Result<PathBuf> {

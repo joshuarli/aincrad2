@@ -2064,9 +2064,27 @@ fn a_thing_and_a_creature_with_a_recipe_carry_their_picture_and_the_page_draws_i
     assert_eq!(library.matches("data-icon=\"box 1 0 0\"").count(),2,"an item's entry and a creature's each name their picture: {library}");
     let used=ctx.icons.take();
     assert_eq!(used.len(),1,"two entries of one recipe are one rule");
-    let defs=super::icons::defs(&saved.codex.lore.icons,&used);
+    let defs=super::icons::defs(ctx.assets,&saved.codex.lore.icons,&used);
     assert_eq!(defs.matches("<symbol id=\"i-box\" viewBox=\"0 0 240 240\">").count(),1);
     assert!(defs.contains("[data-i=\"box 1 0 0\"]{--a:#86623e;--a-shade:#745638;--a-light:#a38767;}"),"{defs}");
     assert!(defs.contains("--ic-plate:#efe6d2"));
-    assert_eq!(super::icons::defs(&saved.codex.lore.icons,&Default::default()),"","a pack with no pictures adds nothing to the page");
+    assert_eq!(super::icons::defs(ctx.assets,&saved.codex.lore.icons,&Default::default()),"","a pack with no pictures adds nothing to the page");
+}
+
+#[test]
+fn repeated_mentions_keep_each_label_and_the_shared_sheet_standing_boundary() {
+    let saved=fixture();
+    let ctx=context(&saved).standing(Moment::End,None,true);
+    let target=Ref::Player(PlayerId(0));
+    let page=ctx.mention_as(target,"<first & name>");
+    assert!(page.contains("data-tier="));
+    assert!(page.ends_with("&lt;first &amp; name&gt;</a>"));
+    ctx.writing.set(Some(Ref::Location(saved.content.population.start)));
+    let sheet=ctx.mention_as(target,"second's name");
+    assert_eq!(sheet,"<a class=\"ref\" data-ref=\"p0\" data-kind=\"player\">second&#39;s name</a>");
+    ctx.writing.set(None);
+    let again=ctx.mention_as(target,"<first & name>");
+    assert_eq!(again,page);
+    assert!(ctx.featured.borrow()[0]);
+    assert_eq!(ctx.entries().keys().filter(|key|key.as_str()=="p0").count(),1);
 }

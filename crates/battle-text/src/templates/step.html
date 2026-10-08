@@ -1,0 +1,10 @@
+<li{% if pixels %} style="--tick-space: {{ pixels }}px"{% endif %}{% if turn %} data-tide-turn="true"{% endif %}>
+{% if blows %}
+<details class="hit" data-kind="{{ kind }}" data-beat="{{ beat }}" data-tick="{{ tick }}" data-blows="{{ blows|length }}"><summary><span class="line">{{ sentence }}</span></summary><div class="calc">
+{% if blows|length == 1 %}{{ blows[0].calculation }}{% else %}
+{% for blow in blows %}<section class="blow" data-target="{{ blow.target }}"><h5>{{ blow.name }}</h5>{{ blow.calculation }}</section>{% endfor %}
+{% endif %}
+</div></details>
+{% else %}<div class="beat" data-kind="{{ kind }}" data-beat="{{ beat }}" data-tick="{{ tick }}"><span class="line">{{ sentence }}</span></div>{% endif %}
+{% if chips %}<div class="step-ledger">{{ chips }}</div>{% endif %}
+</li>

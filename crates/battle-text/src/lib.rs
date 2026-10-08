@@ -10,12 +10,14 @@
 pub mod bounds;
 pub mod dossier;
 pub mod explain;
+mod explanation_templates;
 pub mod mention;
 mod naming;
 pub mod narrate;
 pub mod pack;
 pub mod reading;
 pub mod sheet;
+mod sheet_templates;
 pub mod storylet;
 pub mod tempo;
 

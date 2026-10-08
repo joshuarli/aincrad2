@@ -1,0 +1,3 @@
+{% macro part() -%}part {{ id }}{%- endmacro %}
+{% macro event() -%}#{{ id }} tick {{ tick }} {{ description }}{%- endmacro %}
+{% macro line() -%}{% if stage != 'event' %}    {{ padded_stage }} {{ text }}  (#{{ id }}){% elif first %}{{ text }}{% else %}  → {{ text }}{% endif %}{{ '\n' }}{%- endmacro %}

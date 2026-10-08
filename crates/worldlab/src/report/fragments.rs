@@ -3,9 +3,13 @@ use hashbrown::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::ops::Range;
 
+#[cfg(test)]
 const BANK_START: &str = "<template id=\"report-fragments\">";
+#[cfg(test)]
 const BANK_END: &str = "</template>";
+#[cfg(test)]
 const FRAGMENT_START: &str = "<template>";
+#[cfg(test)]
 const FRAGMENT_END: &str = "</template>";
 
 struct Group {
@@ -20,7 +24,9 @@ struct Candidate {
 
 /// Replaces repeated, identical HTML elements with comment references to inert templates.
 /// The browser expands them before the report reads or displays any of its content.
-pub(super) fn compact(html: &str) -> String {
+pub(super) fn compact(assets:&super::Assets,html: &str) -> String {
+    let bank_overhead=assets.render_inline("fragment-bank.html",&[("fragments","")]).len();
+    let fragment_overhead=assets.render_inline("fragment.html",&[("body","")]).len();
     let mut groups: HashMap<(u64, usize), Group> = HashMap::new();
     let mut collisions: HashMap<(u64, usize), Vec<Group>> = HashMap::new();
     collect_elements(html, |range| {
@@ -66,11 +72,11 @@ pub(super) fn compact(html: &str) -> String {
         free.sort_by_key(|range| range.start);
         if free.len() < 2 { continue; }
         let id = fragments.len();
-        let marker_len = marker(id).len();
+        let marker_len = marker(assets,id).len();
         let markup_len = candidate.markup.end - candidate.markup.start;
         let savings = (free.len() - 1) * markup_len;
-        let bank_cost = if fragments.is_empty() { BANK_START.len() + BANK_END.len() } else { 0 };
-        let cost = free.len() * marker_len + FRAGMENT_START.len() + FRAGMENT_END.len() + bank_cost;
+        let bank_cost = if fragments.is_empty() { bank_overhead } else { 0 };
+        let cost = free.len() * marker_len + fragment_overhead + bank_cost;
         if savings <= cost { continue; }
 
         fragments.push(html[candidate.markup].to_owned());
@@ -82,19 +88,19 @@ pub(super) fn compact(html: &str) -> String {
 
     if selected.is_empty() { return html.to_owned(); }
     selected.sort_by_key(|(range, _)| range.start);
-    let markers_size: usize = selected.iter().map(|(_, id)| marker(*id).len()).sum();
+    let markers_size: usize = selected.iter().map(|(_, id)| marker(assets,*id).len()).sum();
     let removed_size: usize = selected.iter().map(|(range, _)| range.end - range.start).sum();
-    let bank_size = BANK_START.len() + BANK_END.len()
-        + fragments.iter().map(|fragment| FRAGMENT_START.len() + fragment.len() + FRAGMENT_END.len()).sum::<usize>();
+    let bank_size = bank_overhead
+        + fragments.iter().map(|fragment| fragment_overhead + fragment.len()).sum::<usize>();
     let mut compacted = String::with_capacity(html.len() - removed_size + markers_size + bank_size);
     let mut cursor = 0;
     for (range, id) in selected {
         compacted.push_str(&html[cursor..range.start]);
-        compacted.push_str(&marker(id));
+        compacted.push_str(&marker(assets,id));
         cursor = range.end;
     }
     compacted.push_str(&html[cursor..]);
-    let bank = fragment_bank(&fragments);
+    let bank = fragment_bank(assets,&fragments);
     if let Some(at) = compacted.rfind("</body>") {
         compacted.insert_str(at, &bank);
     } else {
@@ -103,19 +109,11 @@ pub(super) fn compact(html: &str) -> String {
     compacted
 }
 
-fn marker(id: usize) -> String { format!("<!--f{id}-->") }
+fn marker(assets:&super::Assets,id: usize) -> String { assets.render_inline("fragment-marker.html",&[("id",&id.to_string())]) }
 
-fn fragment_bank(fragments: &[String]) -> String {
-    let mut bank = String::with_capacity(BANK_START.len() + BANK_END.len()
-        + fragments.iter().map(|fragment| FRAGMENT_START.len() + fragment.len() + FRAGMENT_END.len()).sum::<usize>());
-    bank.push_str(BANK_START);
-    for fragment in fragments {
-        bank.push_str(FRAGMENT_START);
-        bank.push_str(fragment);
-        bank.push_str(FRAGMENT_END);
-    }
-    bank.push_str(BANK_END);
-    bank
+fn fragment_bank(assets:&super::Assets,fragments: &[String]) -> String {
+    let fragments=fragments.iter().map(|fragment|assets.render_inline("fragment.html",&[("body",fragment)])).collect::<String>();
+    assets.render_inline("fragment-bank.html",&[("fragments",&fragments)])
 }
 
 fn fingerprint(markup: &str) -> (u64, usize) {
@@ -198,7 +196,7 @@ mod tests {
     #[test]
     fn repeated_subtrees_compact_and_expand_without_changing_the_source_bytes() {
         let source = "<!doctype html><html><body><section><p class=\"x\">same &amp; exact passage repeated three times so the fragment pays for its template bank</p><p class=\"x\">same &amp; exact passage repeated three times so the fragment pays for its template bank</p><p class=\"x\">same &amp; exact passage repeated three times so the fragment pays for its template bank</p></section><script>const x = '<div>not markup</div>';</script></body></html>";
-        let compacted = compact(source);
+        let compacted = compact(super::super::Assets::built_in(),source);
         assert!(compacted.len() < source.len());
         assert_eq!(expand_for_test(&compacted), source);
     }
@@ -210,7 +208,7 @@ mod tests {
         let source=format!("<body>{b}{a}{b}{a}{b}{a}</body>");
         let expected=format!("<body><!--f1--><!--f0--><!--f1--><!--f0--><!--f1--><!--f0-->{BANK_START}{FRAGMENT_START}{a}{FRAGMENT_END}{FRAGMENT_START}{b}{FRAGMENT_END}{BANK_END}</body>");
         for _ in 0..4 {
-            let compacted=compact(&source);
+            let compacted=compact(super::super::Assets::built_in(),&source);
             assert_eq!(compacted,expected);
             assert_eq!(expand_for_test(&compacted),source);
         }
@@ -221,6 +219,8 @@ mod tests {
 
 #[cfg(test)]
 pub(super) fn expand_for_test(html: &str) -> String {
+    let unpacked=super::packing::expand_for_test(html);
+    let html=unpacked.as_str();
     let bank_at = html.find(BANK_START).expect("fragment bank starts");
     let content_start = bank_at + BANK_START.len();
     let bank_end = matching_bank_end(html, content_start);

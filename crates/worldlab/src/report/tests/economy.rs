@@ -119,3 +119,53 @@ fn each_tab_has_the_economy_as_it_stood_at_its_moment() {
     let weeks=|story:&str|card(section(story).unwrap(),"Town prices for stock").split("<polyline points=\"").nth(1).unwrap().split('"').next().unwrap().split(' ').count();
     assert_eq!((weeks(lower_story),weeks(upper_story)),(1,2));
 }
+
+#[test]
+fn daily_economies_are_shared_without_sharing_a_tabs_final_state_or_reading_its_future() {
+    let mut saved=fixture();
+    saved.root=std::env::temp_dir().join(format!("a2-report-economy-cache-{}",std::process::id()));
+    std::fs::create_dir_all(saved.root.join("snapshots")).unwrap();
+    let mut daily=World::new(&saved.content,&saved.battle,saved.meta.seed);
+    daily.run_until(SimTime(1440));
+    crate::storage::write_snapshot(&saved.root.join("snapshots/d001.bin"),&daily).unwrap();
+    // A snapshot at the tab's own minute is not an earlier point and must not be opened.
+    std::fs::write(saved.root.join("snapshots/d003.bin"),b"not a snapshot").unwrap();
+    let expected=a2_analysis::economy::economy(&daily,&saved.content);
+    saved.world=daily.clone();saved.world.time=SimTime(3*1440);
+    saved.world.players[0].wallet-=25;saved.world.players[0].home.inn_paid+=25;saved.world.money_sinks+=25;
+    saved.world.ledger.money_sinks[MoneySink::Beds as usize]+=25;saved.world.ledger.services[Service::Beds as usize]+=25;
+    let snapshots=Arc::new(super::super::economy::DailyEconomies::default());
+    let early=Ctx::new(&saved,Standings::new(&saved),biographies(&saved,&history::significance_scores(&saved.world,&saved.content))).with_economy_snapshots(snapshots.clone());
+    let moments=early.economy_moments();
+    assert_eq!(moments.iter().map(|moment|moment.minute).collect::<Vec<_>>(),[0,1440,4320]);
+    assert_eq!(moments[1].economy,expected);
+    assert_eq!(moments[2].economy.held,expected.held-25);
+    // The shared reduction survives a later tab without decoding the day again.
+    std::fs::remove_file(saved.root.join("snapshots/d001.bin")).unwrap();
+    let mut later=saved.clone();later.world.time=SimTime(4*1440);
+    later.world.players[0].wallet-=75;later.world.players[0].home.inn_paid+=75;later.world.money_sinks+=75;
+    later.world.ledger.money_sinks[MoneySink::Beds as usize]+=75;later.world.ledger.services[Service::Beds as usize]+=75;
+    let invalid=Ctx::new(&later,Standings::new(&later),biographies(&later,&history::significance_scores(&later.world,&later.content))).with_economy_snapshots(snapshots.clone());
+    assert!(std::panic::catch_unwind(std::panic::AssertUnwindSafe(||invalid.economy_moments())).is_err(),"an invalid checkpoint fails when a later tab needs it");
+    std::fs::remove_file(saved.root.join("snapshots/d003.bin")).unwrap();
+    let late=Ctx::new(&later,Standings::new(&later),biographies(&later,&history::significance_scores(&later.world,&later.content))).with_economy_snapshots(snapshots);
+    let later_moments=late.economy_moments();
+    assert_eq!(later_moments.iter().map(|moment|moment.minute).collect::<Vec<_>>(),[0,1440,5760]);
+    assert!(Arc::ptr_eq(&moments[1],&later_moments[1]));
+    assert_eq!(later_moments[2].economy.held,expected.held-100);
+    let another_render=Ctx::new(&later,Standings::new(&later),biographies(&later,&history::significance_scores(&later.world,&later.content)));
+    assert_eq!(another_render.economy_moments().len(),2,"a new render reads its own available checkpoints");
+    std::fs::remove_dir_all(saved.root).unwrap();
+}
+
+#[test]
+fn measuring_render_costs_keeps_the_report_output_exact() {
+    let saved=busy();
+    let expected=compact_render(&saved);
+    let (measured,timings)=super::super::render_with_timings(&saved,Assets::built_in());
+    assert_eq!(measured,expected);
+    for cost in [timings.tabs,timings.progression,timings.chapters,timings.pages,timings.daily_snapshots,timings.templates,timings.fight_telling,timings.library,timings.document,timings.fragments] {
+        assert!(cost<=timings.total,"a render's phase must fit in its total time");
+    }
+    assert_eq!(compact_render(&saved),expected,"the measured render does not affect the next report");
+}
