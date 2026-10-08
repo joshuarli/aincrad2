@@ -4,7 +4,7 @@
 //! moment wins) and rotates among equals from a keyed stream of its own, so narrating
 //! a fight can never shift the fight, and narrating it twice gives the same words.
 
-use hashbrown::HashMap;
+use hashbrown::{HashMap, HashSet};
 
 use a2_battle::ids::*;
 use a2_battle::pack::{EquipKind, GuardKind};
@@ -172,6 +172,17 @@ fn tells(text: &str, spans: &mut Vec<Span>, about: ActorId, mention: Mention) {
     if from < to { spans.insert(at, Span { range: from..to, mention }); }
 }
 
+/// Most people of a group named one by one; past that the rest are counted.
+const GROUP_NAMES: usize = 4;
+
+/// A leading "was", "is", "has" or "does" made to agree with a group as its subject.
+fn agree_plural(text: &str) -> String {
+    for (singular, plural) in [(" wasn't", " weren't"), (" isn't", " aren't"), (" hasn't", " haven't"), (" doesn't", " don't"), (" was", " were"), (" is", " are"), (" has", " have"), (" does", " do")] {
+        if let Some(rest) = text.strip_prefix(singular) && rest.chars().next().is_none_or(|next| !next.is_alphanumeric() && next != '\'') { return format!("{plural}{rest}"); }
+    }
+    text.to_owned()
+}
+
 const NUMBERS: [&str; 13] = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 
 impl<'r, 'a> Narrator<'r, 'a> {
@@ -247,6 +258,55 @@ impl<'r, 'a> Narrator<'r, 'a> {
         }
     }
 
+    /// A group the same thing befell: its first few named as `list` names them, then the rest counted.
+    fn group(&self, first: ActorId, rest: &[ActorId]) -> Marked {
+        let all: Vec<ActorId> = std::iter::once(first).chain(rest.iter().copied()).collect();
+        if all.len() <= GROUP_NAMES { return self.list(&all); }
+        let others = all.len() - GROUP_NAMES + 1;
+        marked!(self.list(&all[..GROUP_NAMES - 1]), format!(" and {} others", NUMBERS.get(others).map_or_else(|| others.to_string(), |word| (*word).to_owned())))
+    }
+
+    /// The beats of one thing happening to several people in the same moment, each group
+    /// as the one beat that tells it (standing where its first member does) and the beats
+    /// it absorbs. Only effects that spread to a party or a crowd are gathered; a blow, a
+    /// fall or a wound is always its own person's.
+    fn choruses(&self) -> (HashMap<u32, Beat<'a>>, HashSet<u32>) {
+        const SPREAD: [&str; 5] = ["deed", "action-started", "status-applied", "morale-state-changed", "second-wind"];
+        let reading = self.reading;
+        let mut slots: HashMap<String, usize> = HashMap::new();
+        let mut groups: Vec<Vec<&Beat<'a>>> = Vec::new();
+        for id in &reading.order {
+            let beat = &reading.beats[*id as usize];
+            let told_alone = beat.storylet.is_some() || beat.sweep.is_some() || !beat.features.dealt.is_empty() || beat.features.actor.is_none()
+                || beat.evidence.iter().filter_map(|id| reading.source.log.get(*id)).any(|event| must(&event.kind));
+            if told_alone || !SPREAD.contains(&beat.key) { continue; }
+            let f = &beat.features;
+            let signature = format!("{}|{}|{:?}|{:?}|{:?}|{:?}|{:?}", beat.key, beat.span.0, f.deed, f.status, f.ability, f.target, f.condition);
+            let slot = *slots.entry(signature).or_insert_with(|| { groups.push(Vec::new()); groups.len() - 1 });
+            groups[slot].push(beat);
+        }
+        let (mut merged, mut absorbed) = (HashMap::new(), HashSet::new());
+        for group in groups {
+            let mut actors: Vec<ActorId> = Vec::new();
+            for beat in &group { let actor = beat.features.actor.expect("only beats with an actor are gathered"); if !actors.contains(&actor) { actors.push(actor); } }
+            if actors.len() < 2 { continue; }
+            let mut lead = group[0].clone();
+            lead.features.chorus = actors[1..].to_vec();
+            for beat in &group[1..] {
+                lead.evidence.extend_from_slice(&beat.evidence);
+                lead.followups.extend_from_slice(&beat.followups);
+                lead.significance = lead.significance.max(beat.significance);
+                absorbed.insert(beat.id);
+            }
+            lead.evidence.sort_unstable();
+            lead.evidence.dedup();
+            lead.followups.sort_unstable();
+            lead.followups.dedup();
+            merged.insert(lead.id, lead);
+        }
+        (merged, absorbed)
+    }
+
     fn side_members(&self, side: SideId) -> Vec<ActorId> {
         self.reading.source.entrants().filter(|combatant| combatant.side == side).map(|combatant| combatant.id).collect()
     }
@@ -307,6 +367,18 @@ impl<'r, 'a> Narrator<'r, 'a> {
         Some(match hole {
             Hole::Person(role, form) => {
                 let actor = match role { Role::Actor => features.actor, Role::Target => features.target, Role::Other => features.other, Role::Fourth => features.fourth }?;
+                if role == Role::Actor && !features.chorus.is_empty() {
+                    return match form {
+                        Form::Name => Some(self.group(actor, &features.chorus)),
+                        Form::They => Some("they".into()),
+                        Form::Them => Some("them".into()),
+                        Form::Their => Some("their".into()),
+                        Form::Theirs => Some("theirs".into()),
+                        Form::Themself => Some("themselves".into()),
+                        // A group has no single owner to possess; the wording yields to another.
+                        Form::Possessive => None,
+                    };
+                }
                 let pronouns = self.pronouns(actor);
                 match form {
                     Form::Name => naming::combatant(source, actor),
@@ -488,11 +560,18 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let mut verb = None;
         let verbs_before = self.recent_verbs.len();
         self.stated.clear();
+        let mut after_group = false;
         for piece in &template.pieces {
+            let was_group = std::mem::take(&mut after_group);
             match piece {
-                Piece::Text(text) => { out.push(text.as_str()); wording.push_str(text); }
+                Piece::Text(text) => {
+                    let agreed = if was_group { agree_plural(text) } else { text.clone() };
+                    out.push(agreed.as_str());
+                    wording.push_str(&agreed);
+                }
                 Piece::Hole(hole) => match self.fill(*hole, features, frame, &mut verb) {
                     Some(filled) => {
+                        after_group = !features.chorus.is_empty() && matches!(hole, Hole::Person(Role::Actor, _));
                         // What a technique is called depends on who is telling; which sentence it is does not.
                         match (hole, features.ability) { (Hole::Ability, Some(ability)) => wording.push_str(&self.reading.source.pack.abilities[ability.index()].name), _ => wording.push_str(filled.as_str()) }
                         out.push(filled);
@@ -668,6 +747,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
     fn followups(&mut self, beat: &Beat, at: u32, told: &[Cond], stated: &[StatusId], floor: i32, out: &mut Vec<Sentence>) {
         let source = self.reading.source;
         let told = |test: fn(&Cond) -> bool| told.iter().any(test);
+        let mut told_now: Vec<(usize, Features)> = Vec::new();
         for &index in &beat.followups {
             let event = &source.log.events[index];
             let covered = match event.kind {
@@ -684,8 +764,21 @@ impl<'r, 'a> Narrator<'r, 'a> {
             let dead = |actor: ActorId| beat.evidence.iter().filter_map(|id| source.log.get(*id)).any(|other| matches!(other.kind, EventKind::Died { actor: fallen, .. } if fallen == actor));
             let moot = !matches!(event.kind, EventKind::Died { .. } | EventKind::PartSevered { .. }) && crate::storylet::participants(source, index).on.is_some_and(dead);
             if covered || moot || source.text.weight(event.kind.index()) < floor { continue; }
-            let features = self.focus(beat, index);
-            if let Some((sentence, _)) = self.realize(event.kind.key(), &features, index, Saying { beat: at, evidence: vec![event.id], storylet: None, essential: must(&event.kind) }) { out.push(sentence); }
+            told_now.push((index, self.focus(beat, index)));
+        }
+        // The same state falling on several people at once is told once, of all of them.
+        let mut at_once: Vec<(usize, Features, Vec<EventId>)> = Vec::new();
+        for (index, features) in told_now {
+            let event = &source.log.events[index];
+            let spreads = matches!(event.kind, EventKind::StatusApplied { .. }) && features.dealt.is_empty();
+            match at_once.iter_mut().find(|(first, held, _)| spreads && matches!(source.log.events[*first].kind, EventKind::StatusApplied { .. }) && held.status == features.status && held.target == features.target && held.actor != features.actor && held.actor.is_some()) {
+                Some((_, held, evidence)) => { if let Some(actor) = features.actor && !held.chorus.contains(&actor) { held.chorus.push(actor); } evidence.push(event.id); }
+                None => at_once.push((index, features, vec![event.id])),
+            }
+        }
+        for (index, features, evidence) in at_once {
+            let essential = must(&source.log.events[index].kind);
+            if let Some((sentence, _)) = self.realize(source.log.events[index].kind.key(), &features, index, Saying { beat: at, evidence, storylet: None, essential }) { out.push(sentence); }
         }
     }
 
@@ -775,7 +868,8 @@ impl<'r, 'a> Narrator<'r, 'a> {
             }
             Tier::Full => {
                 let mut run: Vec<u32> = Vec::new();
-                for beat in reading.order.iter().map(|id| &reading.beats[*id as usize]) {
+                let (chorus, absorbed) = self.choruses();
+                for beat in reading.order.iter().filter(|id| !absorbed.contains(*id)).map(|id| chorus.get(id).unwrap_or(&reading.beats[*id as usize])) {
                     // A move of several blows is told whole, where its first blow stands.
                     if let Some(first) = beat.sweep {
                         if first == beat.id { self.flush_run(&mut run, &mut sentences); self.sweep_sentences(beat, text.line_threshold, &mut sentences); }

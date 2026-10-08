@@ -1403,6 +1403,9 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .gauge-chip[data-tone="bad"] { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); background: color-mix(in srgb, var(--bad) 14%, var(--surface)); color: color-mix(in srgb, var(--bad) 70%, var(--text)); }
 .gauge-chip[data-tone="good"] { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); background: color-mix(in srgb, var(--good) 14%, var(--surface)); color: color-mix(in srgb, var(--good) 70%, var(--text)); }
 .gauge-chip[data-tone="neutral"] { border-color: var(--line-strong); }
+.gauge-group { display: inline-block; margin: var(--space-1) var(--space-2) 0 0; vertical-align: top; }
+.gauge-actors { margin-right: var(--space-1); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); }
+.gauge-group .gauge-chip { margin-top: 0; }
 .gauge-change { font-variant-numeric: tabular-nums; }
 .gauge-change[data-emphasis="high"] { font-weight: 700; }
 .gauge-change[data-emphasis="extreme"] { font-weight: 800; text-shadow: 0 0 .7em color-mix(in srgb, currentColor 65%, transparent); }

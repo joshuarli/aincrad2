@@ -44,6 +44,8 @@ pub struct Features {
     pub opening: Option<crate::pack::OpeningKind>,
     pub timely: Option<bool>,
     pub actor: Option<ActorId>,
+    /// Others the same thing befell in the same moment, told with `actor` as one group.
+    pub chorus: Vec<ActorId>,
     pub target: Option<ActorId>,
     pub other: Option<ActorId>,
     /// A fourth person: only a storylet's cast reaches this far.

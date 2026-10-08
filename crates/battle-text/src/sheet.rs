@@ -268,16 +268,29 @@ fn gauge_tone(source: Source<'_>, gauge: GaugeId, from: i32, to: i32) -> &'stati
     }
 }
 
+/// One gauge's net change for one entity in a sentence.
 #[derive(Serialize)]
 struct GaugeChip {
     stress: bool,
     cause: String,
-    actor: Value,
     gauge: Value,
     change: String,
     emphasis: &'static str,
     tone: &'static str,
 }
+
+/// The entities whose gauges all moved the same way in a sentence, shown once with what moved.
+/// A raid's whole party made to feel the same thing is one group, not a chip for each member.
+#[derive(Serialize)]
+struct GaugeGroup {
+    actors: Vec<Value>,
+    /// How many more entities moved the same way than are named.
+    more: usize,
+    chips: Vec<GaugeChip>,
+}
+
+/// Entities named in a group before the rest are counted.
+const GROUP_NAMES: usize = 3;
 
 /// The tide before and after the change, each as the side ahead and how far: "Even", or
 /// "Party pressing" and the like. The label says whether the lead changed hands.
@@ -289,25 +302,54 @@ struct TideChip {
 }
 
 
-/// Only the largest three changes accompany a sentence; the rest are counted, not listed.
+/// A sentence's gauge changes, grouped by entity: one entity's changes to one gauge are
+/// their net change, and entities that moved the same gauges the same amounts share a group.
 fn chips(reading: &Reading<'_>, sentence: &Sentence, accounts: &Accounts, viewpoint: Viewpoint, links: &dyn Links, templates: &dyn Templates) -> String {
     let source = reading.source;
-    let mut changes: Vec<_> = sentence.evidence.iter().filter_map(|id| source.log.get(*id)).filter_map(|event| match event.kind {
-        EventKind::GaugeChanged {actor,gauge,from,to} if gauge != source.pack.core.vitality && !matches!(viewpoint,Viewpoint::Participant(who) if who != actor) => Some((event,actor,gauge,from,to)),
-        _ => None,
-    }).collect();
-    changes.sort_by_key(|(event,actor,gauge,from,to)| (std::cmp::Reverse((to-from).abs()),*actor,*gauge,event.id));
-    let gauges: Vec<GaugeChip> = changes.iter().map(|(event,actor,gauge,from,to)| {
-        let name = naming::term(source, TermKind::Gauge, u16::from(gauge.0), &source.pack.gauges[gauge.index()].name);
-        GaugeChip {
-            stress: Some(*gauge) == source.pack.core.stress,
-            tone: gauge_tone(source, *gauge, *from, *to),
-            cause: event.cause.map_or(String::new(), |id| id.0.to_string()),
-            actor: html(name_of(source, *actor, links)),
-            gauge: html(links.link(Mention::Gauge(*gauge), &name)),
-            change: format!("{:+}", to-from),
-            emphasis: damage_emphasis(&accounts.gauge_values, (to-from).abs()).name(),
+    // Net change per (entity, gauge), in the order the entity first moved; the cause is the first move's.
+    let mut nets: Vec<(ActorId, GaugeId, i32, i32, String)> = Vec::new();
+    for event in sentence.evidence.iter().filter_map(|id| source.log.get(*id)) {
+        let EventKind::GaugeChanged {actor,gauge,from,to} = event.kind else { continue; };
+        if gauge == source.pack.core.vitality || matches!(viewpoint,Viewpoint::Participant(who) if who != actor) { continue; }
+        match nets.iter_mut().find(|net| net.0 == actor && net.1 == gauge) {
+            Some(net) => net.3 = to,
+            None => nets.push((actor, gauge, from, to, event.cause.map_or(String::new(), |id| id.0.to_string()))),
         }
+    }
+    nets.retain(|net| net.2 != net.3);
+    // The biggest mover first; ties go to the lowest entity, then gauge.
+    let mut actors: Vec<ActorId> = Vec::new();
+    for net in &nets { if !actors.contains(&net.0) { actors.push(net.0); } }
+    let biggest = |actor: &ActorId| nets.iter().filter(|net| net.0 == *actor).map(|net| (net.3 - net.2).abs()).max().unwrap_or(0);
+    actors.sort_by_key(|actor| (std::cmp::Reverse(biggest(actor)), *actor));
+    let moved = |actor: ActorId| {
+        let mut mine: Vec<&(ActorId, GaugeId, i32, i32, String)> = nets.iter().filter(|net| net.0 == actor).collect();
+        mine.sort_by_key(|net| (std::cmp::Reverse((net.3 - net.2).abs()), net.1));
+        mine
+    };
+    let mut groups: Vec<(Vec<ActorId>, Vec<&(ActorId, GaugeId, i32, i32, String)>)> = Vec::new();
+    for actor in actors {
+        let mine = moved(actor);
+        let same = |other: &Vec<&(ActorId, GaugeId, i32, i32, String)>| other.len() == mine.len() && other.iter().zip(&mine).all(|(a, b)| a.1 == b.1 && a.3 - a.2 == b.3 - b.2);
+        match groups.iter_mut().find(|(_, held)| same(held)) {
+            Some((who, _)) => who.push(actor),
+            None => groups.push((vec![actor], mine)),
+        }
+    }
+    let gauges: Vec<GaugeGroup> = groups.iter().map(|(who, held)| GaugeGroup {
+        actors: who.iter().take(GROUP_NAMES).map(|actor| html(name_of(source, *actor, links))).collect(),
+        more: who.len().saturating_sub(GROUP_NAMES),
+        chips: held.iter().map(|(_, gauge, from, to, cause)| {
+            let name = naming::term(source, TermKind::Gauge, u16::from(gauge.0), &source.pack.gauges[gauge.index()].name);
+            GaugeChip {
+                stress: Some(*gauge) == source.pack.core.stress,
+                tone: gauge_tone(source, *gauge, *from, *to),
+                cause: cause.clone(),
+                gauge: html(links.link(Mention::Gauge(*gauge), &name)),
+                change: format!("{:+}", to-from),
+                emphasis: damage_emphasis(&accounts.gauge_values, (to-from).abs()).name(),
+            }
+        }).collect(),
     }).collect();
     // The tide is worth a chip only when it leaves one band for another; movement within a band reads as no change.
     let band = |tide| a2_battle::tempo::TideBand::read(tide, &source.pack.rules);

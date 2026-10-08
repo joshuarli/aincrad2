@@ -1799,3 +1799,29 @@ fn guild_shield_wall_stops_helping_when_a_member_moves_out_of_the_line() {
     assert!(matches!(battle.advance(),Step::Need(_)));assert_eq!(battle.state().actors[1].band,4);
     assert!(battle.state().actors[0].stats[guard.index()]<before,"leaving the line must remove its guard stage immediately");
 }
+
+#[test]
+fn one_effect_on_a_whole_party_is_one_sentence_and_one_group_of_chips() {
+    use a2_battle_text::narrate::{Tier, narrate};
+    use a2_battle_text::reading::{Reading, Viewpoint};
+    let lab = lab();
+    let told = crate::tell::Told::new(&lab, lab.scenario("boss-floor1").unwrap(), 1, 0).unwrap();
+    let reading = Reading::new(told.source(&lab));
+    let full = narrate(&reading, Tier::Full, Viewpoint::Omniscient);
+    let text = full.text();
+    // The party began their sidestep together and were told so once, whoever acted first.
+    assert!(text.contains("Ren, Kaito and Mei began a sidestep"), "{text}");
+    let mut seen = std::collections::BTreeSet::new();
+    for sentence in full.sentences.iter().filter(|sentence| ["action-started", "deed"].iter().any(|key| reading.source.text.key(key) == Some(sentence.key))) {
+        let tick = reading.beats[sentence.beat as usize].span.0;
+        assert!(seen.insert((sentence.key, tick, sentence.phrase)), "`{}` repeats an effect already told for the same moment", sentence.text);
+    }
+    let sheet = a2_battle_text::sheet::sheet(&reading, Viewpoint::Omniscient, &a2_battle_text::Plain);
+    // Gauge chips are grouped by entity: no entity's name heads two groups in one step's ledger.
+    for ledger in sheet.split("class=\"step-ledger\"").skip(1) {
+        let ledger = &ledger[..ledger.find("</li>").unwrap_or(ledger.len())];
+        let heads: Vec<&str> = ledger.split("class=\"gauge-actors\">").skip(1).map(|head| &head[..head.find(':').unwrap_or(0)]).collect();
+        let unique: std::collections::BTreeSet<_> = heads.iter().collect();
+        assert!(heads.len() == unique.len() || heads.iter().any(|head| head.contains(" and ")), "{heads:?}");
+    }
+}
