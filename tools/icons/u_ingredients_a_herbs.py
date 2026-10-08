@@ -17,13 +17,12 @@ def clover():
 
 def mint():
     parts = []; shade = []
-    for i, y in enumerate((17.0, 13.2, 9.6, 6.2)):
-        L = 5.2 - i * 0.6; w = 1.9 - i * 0.2
-        parts.append(lf(12.2, y, 12.2 - L, y - 2.4, w)); parts.append(lf(12.2, y, 12.2 + L, y - 2.4, w)); shade.append(half(12.2, y, 12.2 + L, y - 2.4, w))
-    parts.append(lf(12.4, 5.4, 12.6, 2.2, 1.0))
+    for i, (y, L, w) in enumerate([(17.4,6.2,2.9),(12.0,5.4,2.6),(7.2,4.2,2.2)]):
+        parts.append(lf(12.2, y, 12.2 - L, y - 3.0, w)); parts.append(lf(12.2, y, 12.2 + L, y - 3.0, w)); shade.append(half(12.2, y, 12.2 + L, y - 3.0, w))
+    parts.append(lf(12.4, 4.6, 12.6, 1.8, 1.1))
     raw('mint', 'a: leaves  b: stem', [
-        ('b', stem(12.0,21.0,12.5,3.6,0.4)), ('a', ''.join(parts)), ('a-shade', ''.join(shade)),
-    ], lines=['M12.2 17L7.4 14.4M12.2 13.2L7.6 10.8M12.2 9.6L8.2 7.4M12.2 17L17 14.6M12.2 13.2L17 10.8M12.2 9.6L16.2 7.4'], check=False)
+        ('b', stem(12.0,21.0,12.5,3.4,0.4)), ('a', ''.join(parts)), ('a-shade', ''.join(shade)),
+    ], lines=['M12.2 17.4L6 14.4M12.2 12L6.8 9M12.2 7.2L8 4.2M12.2 17.4L18.4 14.4M12.2 12L17.6 9M12.2 7.2L16.4 4.2', 'M7.2 14.6L7.0 15.6M9.0 15.2L8.8 16.2M17.0 14.8L17.4 15.8M15.2 15.4L15.6 16.4'], check=False)
 
 def thyme():
     out = []; tw = ''
@@ -38,25 +37,26 @@ def thyme():
     raw('thyme', 'a: leaves  b: twig', [('b', tw), ('a', ''.join(out))], check=False)
 
 def umbel():
-    heads = []; hl = []; st = ''
-    for (cx, cy, r, bx) in [(12.0,5.6,4.6,12.0),(5.6,9.4,3.2,8.6),(18.4,9.2,3.2,15.4)]:
-        heads.append(smooth([(cx - r, cy + 1.2,'k'),(cx - r * 0.7, cy - 0.6),(cx, cy - 1.8),(cx + r * 0.7, cy - 0.6),(cx + r, cy + 1.2,'k'),(cx, cy + 0.4)], True))
-        st += stem(bx, 20.0, cx, cy + 0.6, 0.3)
-        for k in range(-3, 4): hl.append(seg((cx, cy + 1.2), (cx + k * r / 3.2, cy - 1.0 - 0.0)))
-    fro = ''.join(smooth(leafshape(12.0, 21.0, 12.0 + dx, 21.0 - dy, 0.5), True) for dx, dy in [(-4.5,4.0),(4.6,4.2),(-2.4,5.2),(2.6,5.4)])
-    raw('umbel', 'a: umbels  b: stems and fronds', [('b', st), ('b', fro), ('a', ''.join(heads))], lines=[''.join(hl)],
-        fills=[sq(12 + k * 1.4, 4.6 - abs(k) * 0.1, 0.26) for k in (-2, -1, 0, 1, 2)], check=False)
+    dots = []; sp = ''; st = ''
+    for (cx, cy, r, bx) in [(12.0,5.4,4.4,12.0),(5.0,10.4,3.0,8.8),(19.0,10.2,3.0,15.4)]:
+        st += stem(bx, 20.0, cx, cy + 1.0, 0.28)
+        for k in range(-3, 4):
+            a = -math.pi / 2 + k * 0.42; ex, ey = cx + r * math.sin(a + math.pi / 2 - math.pi / 2) * 1.0, cy - r * 0.8 * math.cos(k * 0.42) + 1.0
+            ex = cx + k * r / 3.0; ey = cy - 0.9 * (r / 3.0) * (3 - abs(k) * 0.55) + 1.2
+            sp += seg((cx, cy + 1.2), (ex, ey)); dots.append(poly(ell(ex, ey - 0.2, 0.75, 0.75, 0, 8)))
+    fro = ''.join(smooth(leafshape(12.0, 21.0, 12.0 + dx, 21.0 - dy, 0.45), True) for dx, dy in [(-5.5,3.4),(5.6,3.6),(-3.2,5.8),(3.4,6.0)])
+    raw('umbel', 'a: umbels  b: stems and fronds', [('b', st), ('b', fro), ('a', ''.join(dots))], lines=[sp], check=False)
 
 def fern():
-    cl = [(5.0,21.0),(7.6,14.4),(12.0,8.6),(18.0,4.4)]
+    cl = [(4.0,21.0),(5.8,13.4),(10.0,7.0),(17.6,3.6),(20.6,6.0)]
     rib, c = curve_stem(cl, 0.45, 0.2)
     items = []; shade = []
     n = len(c)
-    for i in range(3, n - 3, 3):
+    for i in range(2, n - 1, 2):
         x, y = c[i]; a, b = c[i - 1], c[min(i + 1, n - 1)]; dx, dy = b[0] - a[0], b[1] - a[1]; d = math.hypot(dx, dy) or 1; nx, ny = -dy / d, dx / d
-        L = 3.4 * (1 - i / n * 0.7) + 0.6
-        items.append(lf(x, y, x + nx * L + dx / d * 0.8, y + ny * L + dy / d * 0.8, 0.8)); items.append(lf(x, y, x - nx * L + dx / d * 0.8, y - ny * L + dy / d * 0.8, 0.8))
-        shade.append(half(x, y, x - nx * L + dx / d * 0.8, y - ny * L + dy / d * 0.8, 0.8))
+        L = 4.2 * (1 - i / n * 0.75) + 0.5
+        items.append(lf(x, y, x + nx * L + dx / d * 1.0, y + ny * L + dy / d * 1.0, 0.55)); items.append(lf(x, y, x - nx * L + dx / d * 1.0, y - ny * L + dy / d * 1.0, 0.55))
+        shade.append(half(x, y, x - nx * L + dx / d * 1.0, y - ny * L + dy / d * 1.0, 0.55))
     raw('fern', 'a: fronds  b: stem', [('b', rib), ('a', ''.join(items)), ('a-shade', ''.join(shade))], check=False)
 
 def greens():
@@ -101,8 +101,8 @@ def pod():
     raw('pod', 'a: pod  b: seeds', [
         ('a', outer), ('a-shade', smooth([(5.4,20.2),(9.6,18.0),(14.0,14.0),(18.6,8.0),(19.0,6.8),(16.4,12.4),(12.2,16.6),(8.0,19.6)], True)),
         ('a-light', smooth([(4.0,19.0),(5.8,14.8),(9.4,10.4),(13.4,7.0),(10.6,10.4),(7.0,14.6)], True)),
-        ('b', ''.join(poly(ell(x, y, 1.9, 1.9, 0, 10)) for x, y in seeds), True),
-        ('b-shade', ''.join(smooth([(x + 0.3, y - 1.4), (x + 1.6, y + 0.2), (x + 0.2, y + 1.6), (x + 0.8, y)], True) for x, y in seeds), True),
+        ('b', ''.join(smooth(ell(x, y, 1.9, 1.9, 0, 10), True) for x, y in seeds)),
+        ('b-shade', ''.join(smooth([(x + 0.3, y - 1.4), (x + 1.6, y + 0.2), (x + 0.2, y + 1.6), (x + 0.8, y)], True) for x, y in seeds)),
     ], lines=['M3.8 19.8Q10 12 18.6 4.8'], check=False)
 
 def seeds():
@@ -114,15 +114,12 @@ def seeds():
     ], lines=[''.join(seg((x - math.cos(r) * 1.4, y - math.sin(r) * 1.4), (x + math.cos(r) * 1.4, y + math.sin(r) * 1.4)) for x, y, r in pos)], check=False)
 
 def chili():
-    def pep(x0, y0, x1, y1, bend, w):
-        pts = [(x0, y0), ((x0 + x1) / 2 + bend, (y0 + y1) / 2 - 1.0), (x1, y1, 'k')]
-        mid = ((x0 + x1) / 2 + bend, (y0 + y1) / 2)
-        return smooth([(x0 - w, y0 - 0.4), (x0 - w * 0.9 + 0.5, y0 + 2.5), (mid[0] - w * 0.8, mid[1] + 1.0), (x1, y1, 'k'), (mid[0] + w * 0.6, mid[1] - 0.6), (x0 + w, y0 + 2.2), (x0 + w, y0 - 0.4)], True)
+    p1, c1 = curve_stem([(17.0,5.6),(15.4,11.0),(11.0,16.6),(5.0,20.6)], 2.0, 0.2)
+    p2, c2 = curve_stem([(10.0,5.0),(10.6,11.0),(13.6,16.4),(19.0,20.0)], 1.8, 0.2)
     raw('chili', 'a: pods  b: caps and stems', [
-        ('a', pep(15.0,6.0,6.0,20.4,-3.0,2.0)), ('a', pep(8.4,5.0,16.6,19.4,3.2,1.8)),
-        ('a-shade', smooth([(12.6,9.0),(14.0,10.0),(11.0,15.0),(6.4,20.0),(9.2,14.0)], True)),
-        ('b', smooth([(12.6,4.6),(17.4,4.8),(17.6,7.6),(15.0,7.8),(12.6,7.0)], True)), ('b', smooth([(6.2,3.4),(10.8,3.8),(10.6,6.6),(8.2,6.8),(6.2,5.8)], True)),
-        ('b', stem(15.0,4.8,17.6,2.6,0.4)), ('b', stem(8.4,3.8,6.4,2.2,0.4)),
-    ], lines=[], check=False)
+        ('a', p2), ('a', p1),
+        ('b', smooth([(14.6,4.8),(17.0,4.0),(19.2,5.2),(18.6,7.2),(16.0,7.6),(14.8,6.6)], True)), ('b', smooth([(7.8,4.2),(10.0,3.4),(12.4,4.4),(12.0,6.4),(9.4,6.8),(8.0,5.8)], True)),
+        ('b', stem(17.2,4.4,20.0,2.2,0.4)), ('b', stem(10.2,3.8,8.0,1.8,0.4)),
+    ], lines=['M16.2 8.6Q14.8 13 10.8 17.4'], check=False)
 
 for f in (clover, mint, thyme, umbel, fern, greens, grass, moss, poppy, pod, seeds, chili): f()
