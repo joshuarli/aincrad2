@@ -591,7 +591,7 @@ fn entities_render_as_links_whose_sheets_and_tooltips_live_once_in_the_library()
     assert_eq!(html.matches("data-sheet=\"p0\"").count(),1,"one entry however often the player is named");
     assert!(tip_of(&html,"p0").starts_with("#"),"a player's tooltip gives their rank and life in a line: {}",tip_of(&html,"p0"));
     let player=sheet_in(&html,"p0");
-    assert!(player.contains("Life story")&&player.contains("<h3>Living</h3>")&&player.contains("<span class=\"kit-label\">Weapon</span>"),"the sheet carries the biography the MVP thesis is judged by");
+    assert!(player.contains("Life story")&&player.contains("<h3>Character</h3>")&&player.contains("<span class=\"kit-label\">Weapon</span>"),"the sheet carries the biography, the character and the kit");
     let name=&saved.content.names[saved.world.players[0].name.index()];
     assert!(html.contains(&format!("data-title=\"{}\"",escape(name))),"sheet titles carry the escaped name");
     assert!(!html.contains("class=\"pill"),"hover cards are gone");
