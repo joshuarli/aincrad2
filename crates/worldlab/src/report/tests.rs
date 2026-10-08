@@ -265,8 +265,8 @@ fn a_fatal_fight_sheet_is_told_from_the_record_and_escapes_every_name() {
     let sheet=fight_sheet(&saved);
     assert!(!sheet.contains("Defeated</span>"),"the sheet names no result as a pill");
     let monster=Ref::Monster(saved.world.fights[0].monster);
-    assert!(unlinked(&sheet).contains("2 fighters faced &lt;enemy &amp; Teeth&gt; ×2"));
-    assert!(sheet.contains(&format!("faced <a class=\"ref\" data-ref=\"{0}\"",monster.key())),"the creature faced is a link");
+    assert!(sheet.contains("vs &lt;enemy &amp; Teeth&gt; ×2"),"the title names the enemy, escaped");
+    assert!(sheet.contains(&format!("against two <a class=\"ref\" data-ref=\"{0}\" data-kind=\"monster\">hill wolves</a>",monster.key())),"the creature faced is a link");
     assert!(sheet.contains("&lt;fighter &amp; friend&gt;"));assert!(!html.contains("<fighter & friend>"));
     assert!(!sheet.contains("Carried"),"what a fighter carried is not a fact of the fight: {sheet}");
     assert!(!sheet.contains("Entered with"),"no one here carried a condition into the fight");
@@ -282,7 +282,7 @@ fn a_fight_sheet_switches_tiers_and_keeps_each_calculation_inside_its_blow() {
     saved.world.fights.push(kept_fight(&saved,vec![death]));
     let sheet=fight_sheet(&saved);
     assert_eq!(sheet.matches("data-battle-sheet").count(),1);
-    assert!(!sheet.contains("data-tier"),"the sheet has no tiers to switch between");
+    assert!(!sheet.contains("<button"),"the sheet has no tiers to switch between");
     let full=sheet.as_str();
     assert!(full.matches("<details class=\"hit\"").count()>=2,"blows expand in place");
     assert_eq!(full.matches("<details class=\"hit\"").count(),full.matches("<div class=\"calc\">").count(),"every expandable blow carries its own calculation and nothing else does");
