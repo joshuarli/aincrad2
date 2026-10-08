@@ -7,15 +7,16 @@ history generation, not just running independent seeds in parallel.
 
 | Stage | Population | Floors | Days | Objective |
 |---|---:|---:|---:|---|
-| 1 | 1,000 | 3 | 200 | 3 | Incremental | Make Guilds and cooperative boss strength solid, including real supplies, standards, command authority and shared-fight consequences. Judge autonomous worlds across seeds after focused integration checks. |
-| 4 | 500 | 5 | 90 | About 90% of runs clear the fifth floor; judge the frozen candidate on twenty seeds. |
-| 5 | 1,000 | 10 | Deferred | Revisit after the incremental guild and five-floor stages pass. |
+| 3 | 200 | 3 | Incremental | Make Guilds and cooperative boss strength solid, including real supplies, standards, command authority and shared-fight consequences. Judge autonomous worlds across seeds after focused integration checks. |
+| 4 | 500 | 5 | 90 | At least 18 of 20 fresh seeds clear Floor 5 on a frozen candidate with shipped content. |
+| 5 | 1,000 | 10 | 180 | At least 18 of 20 fresh seeds clear Floor 10 after the guild and five-floor stages pass, retaining a functioning society and viable front. |
 
 The owner revised the next stage to 200 players and three floors before scaling.
 Waves two and three and authoritative daily fame are integrated and checked
 before that exercise. Guilds are the central source of player strength against
 bosses. Historical measurements below retain their original populations and
-outcomes. The earlier 1,000-player deadlines and Floor 9 by day 180 are deferred.
+outcomes. The earlier 1,000-player deadlines and Floor 9 target are superseded by
+the current Floor 10 qualification above.
 A clear in one unusually lucky world does not establish reliability.
 
 ## Optimization policy
@@ -253,3 +254,12 @@ and audited Worldlab builds both select mimalloc. The owner accepts the performa
 work after this integration and waives the numerical and 90-day gates. Proceed to
 parallel canonical balance experiments, then waves two and three. `make ci` is
 explicitly deferred until balance and both waves are complete.
+
+[Recipe membership and native Steadiness reads](recipe-steadiness-200-3f-2026-10-08.md)
+preserve the updated three-seed 200-player campaign's world hashes and all causal
+saved artifacts while reducing simulation time by 25–31%. Two alternating
+seed-42 repeats confirm about 32%. The prepared recipe index adds 1,688 shared
+bytes per world; raw queries retain their previous contracts. Focused content,
+model, agent and condition checks pass. This is performance evidence for the
+current three-floor exercise; actual guild coordination and material supply
+remain the next campaign transitions to establish.

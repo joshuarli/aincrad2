@@ -42,10 +42,10 @@ pub fn craft_recipes<'a, 'v>(view: &'v AgentView<'_>, content: &'a Content, unta
     let craft = own_craft(view, content);
     let proficiency = craft.and_then(|craft| craft_proficiency(view, craft));
     let known = &view.me.making.recipes;
-    let recipes=match (craft,proficiency) {(Some(craft),Some(_))=>content.runtime.recipes_for_skill(craft),_=>&[]};
+    let (recipes,taught):(&[RecipeId],&[RecipeId])=match (craft,proficiency) {(Some(craft),Some(_))=>(content.runtime.recipes_for_skill(craft),content.runtime.book_taught_recipes()),_=>(&[],&[])};
     recipes.iter().map(move |id|&content.recipes[id.index()]).filter(move |recipe| !content.bespoke(recipe))
         .filter(move |recipe| {
-            let follows = known.binary_search(&recipe.id).is_ok() || content.trade_recipe(recipe);
+            let follows = known.binary_search(&recipe.id).is_ok() || taught.binary_search(&recipe.id).is_err();
             if untaught { !follows && i32::from(proficiency.unwrap_or(0)) >= i32::from(recipe.difficulty) + i32::from(content.crafting.work_out_margin) } else { follows }
         })
 }
@@ -97,6 +97,34 @@ mod tests {
             let follows=view.me.making.recipes.binary_search(&recipe.id).is_ok()||content.trade_recipe(recipe);
             if untaught {!follows&&i32::from(proficiency.unwrap_or(0))>=i32::from(recipe.difficulty)+i32::from(content.crafting.work_out_margin)}else {follows}
         }).map(|recipe|recipe.id).collect()
+    }
+
+    #[test]
+    fn no_career_craft_needs_no_resolved_recipe_membership() {
+        let mut content=Content::empty("no-career-craft");
+        content.careers.push(CareerDef {id:CareerId(0),name:"no craft".into(),slot:None,goals:Vec::new(),considerations:Vec::new()});
+        let mut observed=observed();
+        for career in [None,Some(CareerId(0))] {
+            observed.mind.career=career;let view=AgentView::from_observation(&observed);
+            for untaught in [false,true] {assert_eq!(craft_recipes(&view,&content,untaught).count(),0);}
+            assert_eq!(craft_stocks(&view,&content),[0;5]);
+        }
+    }
+
+    #[test]
+    fn book_membership_rebuilds_preserve_recipe_order_and_live_knowledge() {
+        let mut content=recipe_content();content.resolve_runtime().unwrap();
+        let mut observed=observed();observed.mind.career=Some(CareerId(1));
+        observed.me.skills.push(SkillStatus {slot:0,skill:SkillId(0),proficiency:Permille::ONE});
+        for known in [Vec::new(),vec![RecipeId(2)],vec![RecipeId(2),RecipeId(5)]] {
+            observed.me.making.recipes=known;let view=AgentView::from_observation(&observed);
+            for untaught in [false,true] {assert_eq!(craft_recipes(&view,&content,untaught).map(|recipe|recipe.id).collect::<Vec<_>>(),scan_recipes(&view,&content,untaught));}
+        }
+        content.books[0].teaches=vec![RecipeId(6),RecipeId(2),RecipeId(0),RecipeId(2)];
+        content.resolve_runtime().unwrap();observed.me.making.recipes=vec![RecipeId(2)];
+        let view=AgentView::from_observation(&observed);
+        assert_eq!(craft_recipes(&view,&content,false).map(|recipe|recipe.id).collect::<Vec<_>>(),[RecipeId(2),RecipeId(5)]);
+        assert_eq!(craft_recipes(&view,&content,true).map(|recipe|recipe.id).collect::<Vec<_>>(),[RecipeId(0),RecipeId(6)]);
     }
 
     #[test]

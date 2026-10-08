@@ -687,6 +687,20 @@ compiled pack source metadata records their calibration identity. Generic person
 stat aggregation receives the pack's per-source combat attribute limit explicitly;
 shared model queries pass the same value for ordinary and strain modifiers.
 
+Resolved content also owns the sorted unique recipe IDs taught by every book.
+Its optional vector adds 24 B inline on the native 64-bit target and capacity ×
+2 B of shared backing, counted by `RuntimeRefs::heap_bytes`; it adds no player
+state. Prepared recipe selection uses this index after its existing runtime
+resolution check. Book availability and retirement do not change membership.
+Rebuild runtime references after changing the taught-ID union; cache validation
+rejects a stale union. The raw `Content::trade_recipe` query still reads current
+book definitions directly, including unresolved content.
+
+Native personal stat reads reuse the existing resolved Steadiness source masks
+for strain thresholds. This adds no storage. Modifier amounts, source levels,
+conditions and stress remain live; changing source membership requires rebuilding
+runtime references. Observation stat reads retain their raw definition queries.
+
 Guild cohesion is derived from existing subjective membership, standing,
 relationships, traits and held deeds. It adds **0 bytes per player** and no
 stored cohesion meter. Its twelve coefficients occupy 44 bytes of shared

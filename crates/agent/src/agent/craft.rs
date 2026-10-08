@@ -154,9 +154,10 @@ fn choose_recipe_counted<'a>(view: &AgentView<'_>, content: &'a Content, here: b
     let Some(proficiency)=craft_proficiency(view,craft) else {note(Stage::MakingPractitioner,Err(R::MissingSkill));return None;};
     note(Stage::MakingPractitioner,Ok(()));
     let knowledge:[std::cell::Cell<u32>;4]=[const {std::cell::Cell::new(0)};4];
+    let taught=content.runtime.book_taught_recipes();
     let best = |untaught: bool| content.runtime.recipes_for_skill(craft).iter().map(|id|&content.recipes[id.index()]).filter(|recipe|!content.bespoke(recipe))
         .filter(|recipe| {
-            let follows=view.me.making.recipes.binary_search(&recipe.id).is_ok()||content.trade_recipe(recipe);
+            let follows=view.me.making.recipes.binary_search(&recipe.id).is_ok()||taught.binary_search(&recipe.id).is_err();
             if untaught&&follows {return false;}
             let allowed=if untaught {i32::from(proficiency)>=i32::from(recipe.difficulty)+i32::from(content.crafting.work_out_margin)}else{follows};
             if diagnostics.is_some() {let cell=&knowledge[usize::from(untaught)*2+usize::from(!allowed)];cell.set(cell.get().checked_add(1).expect("recipe knowledge count overflow"));}allowed

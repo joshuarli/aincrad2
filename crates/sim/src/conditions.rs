@@ -12,7 +12,7 @@ use crate::World;
 use crate::state::*;
 
 pub(crate) fn player_stat(content:&Content,player:&Player,stat:Stat,base:i32)->i32 {
-    a2_model::reckon::nerve_stat_of(content,player.sheet.traits.iter().chain(&player.nerve.leisure.lifestyle).chain(&player.whimsy.ways).copied(),player.conditions.iter().map(|held|(held.kind,held.grade)),player.nerve.stress,stat,base)
+    a2_model::reckon::resolved_nerve_stat_of(content,player.sheet.traits.iter().chain(&player.nerve.leisure.lifestyle).chain(&player.whimsy.ways).copied(),player.conditions.iter().map(|held|(held.kind,held.grade)),player.nerve.stress,stat,base)
 }
 // Steadiness can move a person across a strain threshold, whose effects can
 // reduce memory even when the condition has no direct memory modifier.
@@ -218,6 +218,93 @@ mod tests {
     fn world()->World {let mut world=World::new(&content(),&a2_battle::BattlePack::default(),7);world.queue.clear();world}
     fn held(world:&World)->Vec<(ConditionId,u8,u32)> {world.players[0].conditions.iter().map(|held|(held.kind,held.grade,held.until.0)).collect()}
     fn ends(world:&World)->Vec<(u32,ConditionId)> {world.queue.iter().filter_map(|(&(time,_),event)|match event {EventKind::ConditionEnd {condition,..}=>Some((time.0,*condition)),_=>None}).collect()}
+
+    fn raw_player_stat(content:&Content,player:&Player,stat:Stat,base:i32)->i32 {
+        a2_model::reckon::nerve_stat_of(content,player.sheet.traits.iter().chain(&player.nerve.leisure.lifestyle).chain(&player.whimsy.ways).copied(),player.conditions.iter().map(|held|(held.kind,held.grade)),player.nerve.stress,stat,base)
+    }
+
+    fn stat_world()->(World,[TraitId;5]) {
+        let mut world=world();
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        let first=u16::try_from(content.traits.len()).unwrap();
+        let ids=std::array::from_fn(|index|TraitId(first+u16::try_from(index).unwrap()));
+        for (index,id) in ids.into_iter().enumerate() {content.traits.push(a2_content::TraitDef::axis(id,&format!("stat-source-{index}")));}
+        let stats=[Stat::Steadiness,Stat::HpRecovery,Stat::DutyWeight,Stat::StressGain,Stat::StressGainFrom(StressCauseId(0)),Stat::WarmthGain,Stat::Fight(FightAttribute::Will),Stat::Speed(SkillId(0))];
+        for stat in stats {
+            content.traits[ids[0].index()].modifiers.extend([modifier(stat,ModifierKind::Flat,-3,true),modifier(stat,ModifierKind::Scale,125,false)]);
+            content.traits[ids[1].index()].modifiers.extend([modifier(stat,ModifierKind::Flat,4,false),modifier(stat,ModifierKind::Scale,-39,true)]);
+            content.conditions[FED.index()].modifiers.extend([modifier(stat,ModifierKind::Flat,2,true),modifier(stat,ModifierKind::Scale,-63,true)]);
+        }
+        content.traits[ids[2].index()].modifiers.push(modifier(Stat::Steadiness,ModifierKind::Flat,0,true));
+        content.traits[ids[4].index()].modifiers.push(modifier(Stat::Haggle,ModifierKind::Flat,2,true));
+        content.nerve.levels=[80,20,100,20,0].into_iter().enumerate().map(|(index,at)|a2_content::NerveLevelDef {at,title:String::new(),modifiers:stats.into_iter().flat_map(|stat|[modifier(stat,ModifierKind::Flat,index as i16-2,false),modifier(stat,ModifierKind::Scale,75-index as i16*40,false)]).collect()}).collect();
+        content.nerve_entries.push(a2_content::NerveEntryDef {id:NerveEntryId(u16::try_from(content.nerve_entries.len()).unwrap()),fight:None,name:"stat-cold".into(),title:String::new(),level:5,held:false,weight:1,need:a2_content::NerveNeed::Any,effect:a2_content::NerveEffect::Cold,mark:ids[3],amount:0,days:0,relation:None,leans:Vec::new()});
+        content.nerve.gain_share=a2_base::Permille::new(375);
+        content.resolve_runtime().unwrap();
+        let player=&mut world.players[P.index()];
+        player.sheet.traits=vec![(ids[0],1),(ids[4],255)];
+        player.nerve.leisure.lifestyle=vec![(ids[1],1),(ids[3],0)];
+        player.whimsy.ways=vec![(ids[2],255)];
+        player.conditions=vec![ActiveCondition {kind:FED,grade:1,until:SimTime(0)},ActiveCondition {kind:PECKISH,grade:255,until:SimTime(0)}];
+        (world,ids)
+    }
+
+    #[test]
+    fn native_stat_matches_live_model_reads_for_every_personal_source() {
+        let (mut world,_)=stat_world();
+        let stats=[Stat::Steadiness,Stat::HpRecovery,Stat::DutyWeight,Stat::StressGain,Stat::StressGainFrom(StressCauseId(0)),Stat::WarmthGain,Stat::Fight(FightAttribute::Will),Stat::Speed(SkillId(0)),Stat::Haggle,Stat::Carry];
+        for level in [0,1,5,255] {for grade in [0,1,5,255] {
+            let player=&mut world.players[P.index()];
+            player.sheet.traits[0].1=level;player.nerve.leisure.lifestyle[0].1=grade;player.conditions[0].grade=grade;
+            for stress in [0,1,19,20,39,40,79,80,99,100,101,u16::MAX] {
+                player.nerve.stress=stress;
+                for stat in stats {for base in [-13,-1,0,1,20,40,80,100,1000] {
+                    assert_eq!(player_stat(&world.content,player,stat,base),raw_player_stat(&world.content,player,stat,base),"stat={stat:?} base={base} stress={stress} level={level} grade={grade}");
+                }}
+            }
+        }}
+        std::sync::Arc::make_mut(&mut world.content).nerve.levels.clear();
+        assert_eq!(world.stat(P,Stat::Carry,i32::MAX),i32::MAX);
+        assert_eq!(world.stat(P,Stat::Carry,i32::MIN),i32::MIN);
+    }
+
+    fn checked_stat(read:impl FnOnce()->i32)->Result<i32,String> {
+        std::panic::catch_unwind(std::panic::AssertUnwindSafe(read)).map_err(|panic|panic.downcast_ref::<String>().cloned().or_else(||panic.downcast_ref::<&str>().map(|message|(*message).to_owned())).expect("stat panic carries a message"))
+    }
+
+    #[test]
+    fn native_stat_preserves_lazy_threshold_and_early_return_failures() {
+        let (mut world,ids)=stat_world();
+        let check=|world:&World,stat,base,expected:Option<i32>| {
+            let player=&world.players[P.index()];
+            let actual=checked_stat(||player_stat(&world.content,player,stat,base));
+            assert_eq!(actual,checked_stat(||raw_player_stat(&world.content,player,stat,base)));
+            match expected {Some(value)=>assert_eq!(actual,Ok(value)),None=>assert!(actual.is_err())}
+        };
+        let overflowing=|stat|vec![modifier(stat,ModifierKind::Flat,i16::MAX,true),modifier(stat,ModifierKind::Scale,i16::MAX,true)];
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        for trait_def in &mut content.traits {trait_def.modifiers.clear();}
+        for condition in &mut content.conditions {condition.modifiers.clear();}
+        content.traits[ids[0].index()].modifiers=overflowing(Stat::Steadiness);
+        content.resolve_runtime().unwrap();
+        world.players[P.index()].sheet.traits[0].1=255;world.players[P.index()].nerve.stress=100;
+        check(&world,Stat::WarmthGain,1000,Some(0));
+        check(&world,Stat::HpRecovery,1000,None);
+        std::sync::Arc::make_mut(&mut world.content).nerve.levels.clear();
+        check(&world,Stat::HpRecovery,1000,Some(1000));
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        content.traits[ids[0].index()].modifiers=overflowing(Stat::WarmthGain);
+        content.resolve_runtime().unwrap();
+        check(&world,Stat::WarmthGain,1000,None);
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        content.traits[ids[0].index()].modifiers=overflowing(Stat::DutyWeight);
+        content.nerve.levels=[20,40].into_iter().map(|at|a2_content::NerveLevelDef {at,title:String::new(),modifiers:Vec::new()}).collect();
+        content.resolve_runtime().unwrap();
+        world.players[P.index()].nerve.stress=39;
+        check(&world,Stat::DutyWeight,i32::MAX,Some(i32::MAX));
+        world.players[P.index()].nerve.stress=40;
+        check(&world,Stat::DutyWeight,i32::MAX,None);
+    }
 
     #[test]
     fn memory_is_trimmed_when_a_condition_expires_is_lifted_or_replaced() {
@@ -593,6 +680,8 @@ mod tests {
         // And a remedy leaves one on whoever used it, so here none does.
         for remedy in &mut content.remedies {remedy.condition=None;}
         content.apothecary.draught_sick=None;content.medicine=Default::default();
+        // A sprung gas trap leaves a condition too; isolate sleep from that source.
+        for trap in &mut content.trap_kinds {trap.condition=None;}
         // Noticing a moment brings inspiration, so this world has no moments to notice.
         content.moments.clear();
         let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();

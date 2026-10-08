@@ -101,6 +101,7 @@ mod remedy_quality_tests {
     #[test]
     fn packed_remedy_grade_floor_changes_potency_and_survives_reload() {
         let mut content=Content::empty("remedy quality");
+        content.items.push(a2_content::ItemKindDef {id:ItemKindId(0),name:"draught".into(),kind:a2_content::ItemKind::Consumable,rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:40,buy_price:1,sell_price:1,weapon_type:None,armor_slot:None});
         content.apothecary.per_grade=1100;
         content.remedies.push(a2_content::RemedyDef {item:ItemKindId(0),kind:a2_content::RemedyKind::QuickDraught,potency:1500,heals:40,eases:0,condition:None});
         assert_eq!(remedy_quality(&content,ItemKindId(0),1),150);
@@ -234,17 +235,40 @@ pub fn starting_weapon_type(content:&Content,traits:impl Iterator<Item=(TraitId,
 
 /// Standing strain affects only the owner's known state and the authored stat rows.
 pub fn nerve_stat_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>+Clone,conditions:impl Iterator<Item=(ConditionId,u8)>+Clone,stress:u16,stat:Stat,base:i32)->i32 {
+    let collect=|stat|a2_content::stats::ModifierTotals::collect(stat,content.world_physics.fight_attribute_step,modifier_sources(content,traits.clone(),conditions.clone()));
+    nerve_stat_with(content,&traits,stress,stat,base,collect)
+}
+
+/// Native reads use resolved source masks to omit sources that contribute zero to
+/// steadiness. Rebuild runtime references after changing modifier membership; row
+/// amounts and levels remain live. Raw observation reads use `nerve_stat_of` instead.
+pub fn resolved_nerve_stat_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>+Clone,conditions:impl Iterator<Item=(ConditionId,u8)>+Clone,stress:u16,stat:Stat,base:i32)->i32 {
+    let collect=|stat| {
+        if stat==Stat::Steadiness {
+            let traits=traits.clone().filter(|(kind,_)|content.runtime.trait_modifies_steadiness(*kind));
+            let conditions=conditions.clone().filter(|(kind,_)|content.runtime.condition_modifies_steadiness(*kind));
+            a2_content::stats::ModifierTotals::collect(stat,content.world_physics.fight_attribute_step,modifier_sources(content,traits,conditions))
+        } else {
+            a2_content::stats::ModifierTotals::collect(stat,content.world_physics.fight_attribute_step,modifier_sources(content,traits.clone(),conditions.clone()))
+        }
+    };
+    nerve_stat_with(content,&traits,stress,stat,base,collect)
+}
+
+// Collectors differ only in how they select personal sources. Keep threshold
+// evaluation, Cold membership, early returns and both rounded stages identical.
+fn nerve_stat_with(content:&Content,traits:&(impl Iterator<Item=(TraitId,u8)>+Clone),stress:u16,stat:Stat,base:i32,collect:impl Fn(Stat)->a2_content::stats::ModifierTotals)->i32 {
     // Each threshold has a different base and the same sources. Collect once, only
     // when a threshold is needed, so early returns retain their failure behavior.
     let steadiness=std::cell::OnceCell::new();
-    let threshold=|at:u16|steadiness.get_or_init(||a2_content::stats::ModifierTotals::collect(Stat::Steadiness,content.world_physics.fight_attribute_step,modifier_sources(content,traits.clone(),conditions.clone()))).apply(i32::from(at)).clamp(1,100);
+    let threshold=|at:u16|steadiness.get_or_init(||collect(Stat::Steadiness)).apply(i32::from(at)).clamp(1,100);
     if stat==Stat::DutyWeight&&content.nerve.levels.get(1).is_some_and(|level|i32::from(stress)<threshold(level.at)) {return base;}
-    let totals=a2_content::stats::ModifierTotals::collect(stat,content.world_physics.fight_attribute_step,modifier_sources(content,traits.clone(),conditions.clone()));
+    let totals=collect(stat);
     let value=totals.apply(base);
     // A steadiness query and its strain thresholds have identical personal
     // sources. Reuse the totals after the queried base has passed its own check.
     if stat==Stat::Steadiness {steadiness.set(totals).expect("steadiness is first collected for its own stat");}
-    if stat==Stat::WarmthGain&&traits.clone().any(|(kind,_)|content.nerve_entries.iter().any(|entry|entry.mark==kind&&entry.effect==a2_content::NerveEffect::Cold)) {return 0;}
+    if stat==Stat::WarmthGain&&(*traits).clone().any(|(kind,_)|content.nerve_entries.iter().any(|entry|entry.mark==kind&&entry.effect==a2_content::NerveEffect::Cold)) {return 0;}
     let modifiers=content.nerve.levels.iter().filter(|row|i32::from(stress)>=threshold(row.at)).map(|row|(row.modifiers.as_slice(),1));
     let value=a2_content::stats::modified(stat,value,content.world_physics.fight_attribute_step,modifiers);
     // General strain tuning multiplies the finished personal rate so every
@@ -454,5 +478,21 @@ mod nerve_stat_tests {
         assert_eq!(checked_result(&content,Stat::DutyWeight,i32::MAX,39),checked_legacy(&content,Stat::DutyWeight,i32::MAX,39));
         assert!(checked_result(&content,Stat::DutyWeight,i32::MAX,40).is_err());
         assert_eq!(checked_result(&content,Stat::DutyWeight,i32::MAX,40),checked_legacy(&content,Stat::DutyWeight,i32::MAX,40));
+    }
+
+    #[test]
+    fn raw_nerve_stats_read_definition_edits_without_runtime_resolution() {
+        let mut content=Content::empty("live-stat-read");
+        content.traits.push(TraitDef::axis(TraitId(0),"source"));
+        content.nerve.levels.push(NerveLevelDef {at:40,title:String::new(),modifiers:vec![modifier(Stat::HpRecovery,ModifierKind::Flat,7,false)]});
+        let read=|content:&Content|nerve_stat_of(content,[(TraitId(0),1)].into_iter(),[].into_iter(),35,Stat::HpRecovery,1000);
+        assert_eq!(read(&content),1000);
+        content.resolve_runtime().unwrap();
+        content.traits[0].modifiers.push(modifier(Stat::Steadiness,ModifierKind::Flat,-10,false));
+        assert_eq!(read(&content),1007,"an added source row is live without rebuilding masks");
+        content.traits[0].modifiers[0].amount=10;
+        assert_eq!(read(&content),1000,"an edited amount is live without rebuilding masks");
+        content.traits[0].modifiers.clear();
+        assert_eq!(read(&content),1000);
     }
 }

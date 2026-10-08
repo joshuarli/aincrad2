@@ -646,6 +646,8 @@ pub struct RuntimeRefs {
     remedy_recipe_ids: Option<Vec<RecipeId>>,
     /// Skill groups include every recipe in source order; live eligibility is not cached.
     recipes_by_skill: Option<Vec<Vec<RecipeId>>>,
+    /// Every book contributes to recipe membership, regardless of availability or retirement.
+    book_recipe_ids: Option<Vec<RecipeId>>,
     memory_ids: [Option<MemoryKindId>; MemoryName::ALL.len()],
     memory_names: Vec<Option<MemoryName>>,
     drift_ids: [Option<DriftRuleId>; DriftName::ALL.len()],
@@ -681,7 +683,7 @@ impl Default for RuntimeRefs {
         trait_kind_ids: [None; TraitName::ALL.len()],
         trait_steadiness: Vec::new(), condition_steadiness: Vec::new(),
         remedy_positions: None, remedy_recipe_ids: None,
-        recipes_by_skill: None,
+        recipes_by_skill: None, book_recipe_ids: None,
         memory_ids: [None; MemoryName::ALL.len()], memory_names: Vec::new(),
         drift_ids: [None; DriftName::ALL.len()],
         rel_rule_ids: [None; RelRuleName::ALL.len()],
@@ -720,6 +722,7 @@ impl RuntimeRefs {
             bytes += backing(groups.capacity(), core::mem::size_of::<Vec<RecipeId>>());
             for ids in groups {bytes += backing(ids.capacity(), core::mem::size_of::<RecipeId>());}
         }
+        if let Some(ids)=&self.book_recipe_ids {bytes += backing(ids.capacity(), core::mem::size_of::<RecipeId>());}
         for values in &self.abandons { bytes += backing(values.capacity(), core::mem::size_of::<Condition>()); }
         for values in &self.steps { bytes += backing(values.capacity(), core::mem::size_of::<RuntimeStep>()); }
         for storylet in &self.storylets {
@@ -753,6 +756,11 @@ impl RuntimeRefs {
     #[inline]
     pub fn recipes_for_skill(&self,skill:SkillId)->&[RecipeId] {
         self.recipes_by_skill.as_ref().expect("resolve content runtime before querying craft recipes").get(skill.index()).expect("recipe skill must be in the resolved skill table")
+    }
+    /// The sorted unique recipes taught by any book in a resolved pack.
+    #[inline]
+    pub fn book_taught_recipes(&self)->&[RecipeId] {
+        self.book_recipe_ids.as_deref().expect("resolve content runtime before querying book-taught recipes")
     }
     pub fn memory(&self, name: MemoryName) -> Option<MemoryKindId> { self.memory_ids[name as usize] }
     pub fn memory_name(&self, id: MemoryKindId) -> Option<MemoryName> { self.memory_names.get(id.index()).copied().flatten() }
@@ -830,6 +838,9 @@ impl Content {
         runtime.remedy_positions=Some(remedy_positions);
         runtime.remedy_recipe_ids=Some(remedy_recipe_ids);
         runtime.recipes_by_skill=Some(recipes_by_skill);
+        let mut book_recipe_ids:Vec<_>=self.books.iter().flat_map(|book|book.teaches.iter().copied()).collect();
+        book_recipe_ids.sort();book_recipe_ids.dedup();
+        runtime.book_recipe_ids=Some(book_recipe_ids);
         macro_rules! resolve {
             ($field:ident, $kind:ident, $ids:ident $(, $names:ident)?) => {{
                 $(runtime.$names.resize(self.$field.len(), None);)?
@@ -1091,6 +1102,70 @@ mod tests {
         }
         content.retired.push(crate::RetiredId::Item(ItemKindId(3)));
         content
+    }
+
+    #[test]
+    fn book_recipe_membership_edits_require_runtime_rebuild() {
+        let mut content=shelf_lookup_content();
+        content.items[4].kind=crate::ItemKind::Book;
+        content.books.push(crate::BookDef {item:ItemKindId(4),craft:Some(SkillId(0)),teaches:vec![RecipeId(0)],facts:Vec::new(),min_proficiency:0,from:crate::Origin::Shop(None),copies:None,price:None});
+        content.resolve_runtime().unwrap();content.validate_runtime_cache().unwrap();
+        content.books[0].teaches.push(RecipeId(1));
+        assert!(content.validate_runtime_cache().unwrap_err().contains("stale"));
+    }
+
+    fn book_lookup_content()->Content {
+        let mut content=shelf_lookup_content();
+        for raw in [2,4] {content.items[raw].kind=crate::ItemKind::Book;}
+        content.books.push(crate::BookDef {item:ItemKindId(4),craft:None,teaches:vec![RecipeId(3),RecipeId(0),RecipeId(3),RecipeId(65_000)],facts:Vec::new(),min_proficiency:1000,from:crate::Origin::Shop(None),copies:Some(0),price:Some(40)});
+        content.books.push(crate::BookDef {item:ItemKindId(2),craft:Some(SkillId(0)),teaches:vec![RecipeId(1),RecipeId(3)],facts:vec!["A remembered fact.".into()],min_proficiency:0,from:crate::Origin::Shop(None),copies:None,price:None});
+        content.retired.push(crate::RetiredId::Item(ItemKindId(4)));
+        content
+    }
+
+    #[test]
+    fn book_recipe_membership_matches_raw_books_without_filtering_availability_or_retirement() {
+        let mut content=book_lookup_content();
+        assert!(!content.trade_recipe(&content.recipes[0]),"the raw query works before resolving content");
+        assert!(std::panic::catch_unwind(||content.runtime.book_taught_recipes()).is_err());
+        content.resolve_runtime().unwrap();
+        assert_eq!(content.runtime.book_taught_recipes(),[RecipeId(0),RecipeId(1),RecipeId(3),RecipeId(65_000)]);
+        for raw in [0,1,2,3,4,5,65_000,u16::MAX] {
+            let mut recipe=content.recipes[0].clone();recipe.id=RecipeId(raw);
+            assert_eq!(content.runtime.book_taught_recipes().binary_search(&recipe.id).is_err(),content.trade_recipe(&recipe));
+        }
+        content.books[0].teaches.push(RecipeId(2));
+        assert!(!content.trade_recipe(&content.recipes[2]),"the raw query reads live book edits");
+        assert!(content.runtime.book_taught_recipes().binary_search(&RecipeId(2)).is_err());
+        content.resolve_runtime().unwrap();
+        assert!(content.runtime.book_taught_recipes().binary_search(&RecipeId(2)).is_ok());
+        for book in &mut content.books {book.teaches.clear();}
+        content.resolve_runtime().unwrap();
+        assert!(content.runtime.book_taught_recipes().is_empty(),"facts do not teach recipes");
+        let mut empty=Content::empty("no-books");empty.resolve_runtime().unwrap();
+        assert!(empty.runtime.book_taught_recipes().is_empty());
+    }
+
+    #[test]
+    fn book_recipe_membership_rebuilds_without_changing_pack_bytes_or_omitting_heap_backing() {
+        let mut content=book_lookup_content();let bytes=content.to_bytes();
+        content.resolve_runtime().unwrap();assert_eq!(content.to_bytes(),bytes);
+        assert_eq!(Content::from_bytes(&bytes).unwrap(),content);
+        let mut without=content.runtime.clone();without.book_recipe_ids.as_mut().unwrap().reserve(7);let before=without.heap_bytes();
+        let expected=without.book_recipe_ids.as_ref().unwrap().capacity()*core::mem::size_of::<RecipeId>();
+        without.book_recipe_ids=None;
+        assert_eq!(before-without.heap_bytes(),u64::try_from(expected).unwrap());
+        content.books[0].teaches.reverse();content.books[0].teaches.push(RecipeId(0));
+        content.books[0].copies=Some(8);content.books[0].price=Some(80);content.books[0].craft=Some(SkillId(0));content.books[0].min_proficiency=0;
+        content.retired.retain(|id|*id!=crate::RetiredId::Item(ItemKindId(4)));
+        content.validate_runtime_cache().unwrap();
+        content.books[1].teaches.clear();
+        assert!(content.validate_runtime_cache().unwrap_err().contains("stale"));
+        content.resolve_runtime().unwrap();
+        assert_eq!(content.runtime.book_taught_recipes(),[RecipeId(0),RecipeId(3),RecipeId(65_000)]);
+        content.books.clear();assert!(content.validate_runtime_cache().unwrap_err().contains("stale"));
+        content.resolve_runtime().unwrap();assert!(content.runtime.book_taught_recipes().is_empty());
+        assert_eq!(Content::from_bytes(&content.to_bytes()).unwrap(),content);
     }
 
     #[test]
