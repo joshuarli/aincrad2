@@ -589,7 +589,7 @@ fn no_inspector_pane_remains_and_sheets_open_as_stacked_dialogs_that_escape_dism
     for gone in ["id=\"inspector\"","id=\"scrim\"","class=\"panes\"","pane-back"] {assert!(!html.contains(gone),"the inspector's {gone} is gone");}
     assert_eq!(html.matches("<div id=\"modals\"></div>").count(),1,"dialogs are built into one container");
     assert_eq!(html.matches("<div id=\"tips\"></div>").count(),1,"tooltips are built into one container");
-    assert!(html.contains("</noscript><div id=\"page\"><aside class=\"world-sidebar\""),"the reference sidebar and the story are one element a dialog can make inert");
+    assert!(html.contains("</noscript><div id=\"page\" data-anchor-kinds=")&&html.contains("\"><aside class=\"world-sidebar\""),"the reference sidebar and the story are one element a dialog can make inert");
     let script=include_str!("app.js");
     // Dialogs stack: opening pushes one over the last, which goes inert with the page behind.
     for stacking in ["const stack = [];","stack.push({ key, layer, opener: from ?? null });","if (below) below.layer.inert = true;","page.inert = true;","layer.style.setProperty('--depth'"] {assert!(script.contains(stacking),"missing {stacking}");}

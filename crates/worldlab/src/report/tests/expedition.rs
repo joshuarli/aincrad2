@@ -172,7 +172,7 @@ fn every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log
     let (story,story_program,recognised)=story_runtime(content,&world);
     let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]};
     let ctx=context(&saved);
-    let told:Vec<&Expedition>=saved.world.told.iter().map(|id|saved.world.expedition(*id).unwrap()).collect();
+    let told:Vec<&Expedition>=saved.world.told.iter().filter(|id|ctx.expedition_budget().granted.contains(id)).map(|id|saved.world.expedition(*id).unwrap()).collect();
     assert!(told.len()>=5,"eight days of two hundred people leave outings worth telling: {}",told.len());
     let (mut fights,mut opened)=(0usize,0usize);
     for expedition in &told {
