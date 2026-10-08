@@ -56,7 +56,7 @@ const WATER:&[Field]=&[req("location",T),opt("hidden",F),req("describe",T),req("
     many("catch",T).with(&[("weight",Is::Whole,true),("min-proficiency",Is::Whole,true),("from-hour",Is::Whole,false),("to-hour",Is::Whole,false),("weather",Is::Text,false),("bait",Is::Text,false)])];
 const RECIPE:&[Field]=&[req("craft",T),req("station",T),req("tier",T),opt("makes",T).with(QTY),opt("makes-part",T).with(QTY),opt("tempers",W).with(&[("success",Is::Whole,true)]),req("difficulty",W),req("minutes",W),
     many("fuel",TW),many("part",TW),many("key",TW),many("ingredient",TW),many("ingredient-of",TW),opt("servings",W),opt("batch-days",W),opt("ages",F),opt("needs-cask",F),opt("in-book",T)];
-const DISH:&[Field]=&[req("savour",T),opt("price",W),opt("home-food",T)];
+const DISH:&[Field]=&[req("savour",T),opt("price",W),opt("home-food",T),opt("genuine",F)];
 const DRINK:&[Field]=&[req("kind",T),req("strength",W),opt("heals",W)];
 const TOOL:&[Field]=&[opt("fuel",T),opt("burn-minutes",W),req("kind",T),req("grade-shift",W),many("opens",T)];
 const FURNISHING:&[Field]=&[req("kind",T),req("comfort",W)];
@@ -232,7 +232,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
                 let at=match pack.comfort_foods.iter().position(|known|*known==dish) {Some(at)=>at,None=>{pack.comfort_foods.push(dish);pack.comfort_foods.len()-1}};
                 u16::try_from(at).map(ComfortFoodId).map_err(|_|source.error("comfort food capacity exhausted"))
             }).transpose()?;
-            pack.dishes.push(DishDef {item:d.item(&name)?,savour:d.listed("savour",&d.text("savour"),|savour|FoodGroup::parse(savour).filter(|group|group.is_savour()))?,price:d.opt_whole("price")?,home_food});
+            pack.dishes.push(DishDef {item:d.item(&name)?,savour:d.listed("savour",&d.text("savour"),|savour|FoodGroup::parse(savour).filter(|group|group.is_savour()))?,price:d.opt_whole("price")?,home_food,genuine:d.flag("genuine")});
         }
         "drink"=>pack.drinks.push(DrinkDef {item:d.item(&name)?,kind:d.listed("drink kind",&d.text("kind"),DrinkKind::parse)?,strength:d.whole("strength")?,heals:d.opt_whole("heals")?}),
         "tool"=>pack.tools.push(ToolDef {item:d.item(&name)?,fuel:d.opt_item("fuel")?,burn_minutes:d.opt_whole("burn-minutes")?.unwrap_or(0),kind:d.listed("tool kind",&d.text("kind"),ToolKind::parse)?,grade_shift:d.whole("grade-shift")?,opens:d.items("opens")?}),

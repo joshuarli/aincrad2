@@ -135,6 +135,11 @@ chance-draw "chest-notice" {
     good "success"
     lean 50
 }
+chance-draw "chest-favourite" {
+    stream "chest"
+    good "success"
+    lean 50
+}
 chance-draw "trap-notice" {
     stream "trap"
     good "success"

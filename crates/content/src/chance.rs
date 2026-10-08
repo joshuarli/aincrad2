@@ -32,7 +32,7 @@ spelled!(
         FishKey => "fish-key",
         FindKey => "find-key",
         BookNotice => "book-notice",
-        ChestNotice => "chest-notice",
+        ChestNotice => "chest-notice", ChestFavourite => "chest-favourite",
         TrapNotice => "trap-notice",
         TrapTarget => "trap-target",
         TrapEncounter => "trap-encounter",

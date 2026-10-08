@@ -535,8 +535,10 @@ definition!(
     fuel:Vec<(Stock,u16)>, parts:Vec<(Part,u16)>, keys:Vec<(ItemKindId,u16)>, ingredients:Vec<(IngredientNeed,u16)>, servings:Option<u8>, batch_days:u8, ages:bool, needs_cask:bool });
 definition!(
     /// `price` is what a tavern that serves it charges; `home_food` the dish of home it is
-    /// an attempt at. The recipe whose `makes` is this item is how it is cooked.
-    DishDef { item:ItemKindId, savour:FoodGroup, price:Option<u16>, home_food:Option<ComfortFoodId> });
+    /// an attempt at, or, where `genuine`, the dish of home itself: whoever it is the favourite
+    /// of gets far more from it than from an attempt. The recipe whose `makes` is this item is
+    /// how it is cooked; a genuine dish has none, and is only ever found.
+    DishDef { item:ItemKindId, savour:FoodGroup, price:Option<u16>, home_food:Option<ComfortFoodId>, genuine:bool });
 definition!(DrinkDef { item:ItemKindId, kind:DrinkKind, strength:u16, heals:Option<u16> });
 definition!(
     /// `opens` are the fish nothing weaker than this can hold.

@@ -1522,6 +1522,8 @@ world_policy!(FarePolicy {
     house_grade: u8 => policy_child_value("house-grade", 0),
     comfort_grade: u8 => policy_child_value("comfort-grade", 0),
     fine_grade: u8 => policy_child_value("fine-grade", 0),
+    favourite_multiple: u16 => policy_child_value("favourite-multiple", 0),
+    favourite_odds: u16 => policy_child_value("favourite-odds", 0),
     drinking_age: u8 => policy_child_value("drinking-age", 0),
     tolerance: u16 => policy_child_value("tolerance", 0),
     tipsy_share: u16 => policy_child_value("tipsy-share", 0),

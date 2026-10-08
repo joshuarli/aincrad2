@@ -192,7 +192,11 @@ impl World {
         Ok(())
     }
     fn eat_dish(&mut self,id:PlayerId,fare:&FareDef,dish:&DishDef,rarity:ItemRarity,grade:u8) {
-        if grade==1 {let minutes=u32::try_from(mul_div(i64::from(self.content.conditions[fare.fed.index()].lasts_minutes),self.rate(id,Stat::PlainFood),1000)).expect("meal duration fits");self.apply_condition_lasting(id,fare.fed,grade,minutes);} else {self.apply_condition(id,fare.fed,grade);}
+        // Their own favourite, the genuine dish of home, is worth many times an ordinary meal.
+        let loved=dish.genuine&&dish.home_food==Some(self.players[id.index()].sheet.comfort_food)&&grade>=fare.comfort_grade;
+        let times=if loved {u32::from(fare.favourite_multiple)} else {1};
+        let fed_for=if grade==1 {u32::try_from(mul_div(i64::from(self.content.conditions[fare.fed.index()].lasts_minutes),self.rate(id,Stat::PlainFood),1000)).expect("meal duration fits")} else {u32::from(self.content.conditions[fare.fed.index()].lasts_minutes)};
+        self.apply_condition_lasting(id,fare.fed,grade,fed_for.checked_mul(times).expect("meal duration fits"));
         let location=self.players[id.index()].body.location;
         let larder=&mut self.players[id.index()].larder;
         let repeated=larder.last_meals.iter().take(usize::from(fare.last_meals)).any(|meal|*meal==Some(dish.item));
@@ -200,10 +204,13 @@ impl World {
         larder.ate_today=true;larder.tally.meals=larder.tally.meals.saturating_add(1);
         let company=self.players[id.index()].relations.iter().any(|tie|tie.affinity.get()>=self.content.leisure.company_from&&self.players[tie.to.index()].is_alive()&&self.players[tie.to.index()].body.location==location);
         if company&&grade>=fare.fine_grade {self.ease_nerve_from(id,self.content.nerve.camp_eases,self.cause_named("meal"));}
-        if dish.home_food==Some(self.players[id.index()].sheet.comfort_food)&&grade>=fare.comfort_grade {self.ease_nerve_from(id,self.content.nerve.camp_eases,self.cause_named("meal"));}
+        if dish.home_food==Some(self.players[id.index()].sheet.comfort_food)&&grade>=fare.comfort_grade {self.ease_nerve_from(id,self.content.nerve.camp_eases.saturating_mul(u16::try_from(times).unwrap_or(u16::MAX)),self.cause_named("meal"));}
         let tasted=u8::try_from(mul_div(i64::from(grade),self.rate(id,Stat::EnjoysFood(dish.savour)),1000).clamp(1,5)).expect("savour grade fits");
         let savoured=if repeated {fare.repeated_grade(tasted)}else{tasted};
-        if savoured>0&&let Some(savour)=fare.savour(dish.savour) {self.apply_condition(id,savour,savoured);}
+        if savoured>0&&let Some(savour)=fare.savour(dish.savour) {
+            let lasts=u32::from(self.content.conditions[savour.index()].lasts_minutes);
+            self.apply_condition_lasting(id,savour,savoured,lasts.checked_mul(times).expect("savour duration fits"));
+        }
         if dish.home_food==Some(self.players[id.index()].sheet.comfort_food)&&grade>=fare.comfort_grade {
             let held=&mut self.players[id.index()].conditions;
             let longing=held.iter().position(|known|known.kind==fare.homesick);
@@ -370,7 +377,7 @@ pub(crate) mod fixture {
         let item=|index:u16|ItemKindId(first+index);
         let (bread,chowder,feast,coffee,ale,cider,loin,cress,beer)=(item(0),item(1),item(2),item(3),item(4),item(5),item(6),item(7),item(8));
         if content.comfort_foods.is_empty() {content.comfort_foods.push("rice".into());}
-        content.dishes.extend([(bread,FoodGroup::Grain,None),(chowder,FoodGroup::Fish,Some(ComfortFoodId(0))),(feast,FoodGroup::RedMeat,None)].map(|(item,savour,home_food)|DishDef {item,savour,price:None,home_food}));
+        content.dishes.extend([(bread,FoodGroup::Grain,None),(chowder,FoodGroup::Fish,Some(ComfortFoodId(0))),(feast,FoodGroup::RedMeat,None)].map(|(item,savour,home_food)|DishDef {item,savour,price:None,home_food,genuine:false}));
         content.drinks.extend([(coffee,DrinkKind::Stimulant,0),(ale,DrinkKind::Ale,250),(cider,DrinkKind::Cider,300),(beer,DrinkKind::Ale,100)].map(|(item,kind,strength)|DrinkDef {item,kind,strength,heals:None}));
         content.ingredients.extend([(loin,FoodGroup::RedMeat,risk),(cress,FoodGroup::Greens,None)].map(|(item,group,raw_risk)|IngredientDef {item,group,from:Origin::Shop(None),raw_risk}));
         let tavern=VendorId(u16::try_from(content.vendors.len()).unwrap());
@@ -407,7 +414,7 @@ pub(crate) mod fixture {
         let alcohol=habit("alcohol",50,craving,3);
         let caffeine=habit("caffeine",100,withdrawal,3);
         let Served {bread,chowder,feast,coffee,ale,cider,loin,cress,beer,tavern}=serve(content,LocationId(0),Some(poisoned));
-        content.fare=Some(FareDef {fed,arrive_grade:2,floor:hungry,raw:peckish,savours:vec![(FoodGroup::Fish,fish_savour),(FoodGroup::Grain,grain_savour)],last_meals:3,repeat_savour:500,raw_risk:250,game_chance:0,shop_grade:2,house_grade:3,homesick,comfort_grade:3,fine_grade:5,
+        content.fare=Some(FareDef {fed,arrive_grade:2,floor:hungry,raw:peckish,savours:vec![(FoodGroup::Fish,fish_savour),(FoodGroup::Grain,grain_savour)],last_meals:3,repeat_savour:500,raw_risk:250,game_chance:0,shop_grade:2,house_grade:3,homesick,comfort_grade:3,fine_grade:5,favourite_multiple:10,favourite_odds:0,
             alert,jittery,caffeine,tipsy,drunk,alcohol,drinking_age:20,tolerance:1000,tipsy_share:250,habit_tolerance:1500,slip_chance:1000,loose_proposals:200,
             eat_score:600,cup_score:300,drink_score:400,fed_margin:120,meal_budget:50,cup_budget:20,drink_budget:100,reserve_meals:2,cup_from:360,cup_until:720,cup_habit:300,cup_ambition:600,evening_from:1140,drink_sociability:600,drink_stress:40});
         for name in ["fine-meal","taste-of-home","first-drunk","secret-slipped","drunk-promise","became-dependent","got-out"] {
@@ -687,6 +694,37 @@ mod table_tests {
         assert!(fed*4>=days*3,"{fed} of {days} person-days had a proper meal");
         assert!(meals>=fed&&spent>0&&u64::from(spent)<=world.money_sinks);
         assert!(world.players.iter().any(|player|player.larder.pantry.iter().any(|held|content.items[held.kind.index()].kind==ItemKind::Food)),"somebody keeps a meal by for the road");
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn the_genuine_dish_of_ones_own_home_does_many_times_what_a_meal_does_and_nobody_elses_does_not() {
+        let (mut content,table)=laid();content.comfort_foods.push("another dish".into());
+        content.dishes.iter_mut().find(|dish|dish.item==table.chowder).unwrap().genuine=true;
+        let mut world=blank(&content);
+        for id in [P,Q] {world.add_graded(id,table.chowder,4,1, Some(crate::ledger::Source::Found)).unwrap();}
+        world.players[1].sheet.comfort_food=ComfortFoodId(1);
+        let lasts=|world:&World,id:PlayerId,condition:ConditionId|world.players[id.index()].conditions.iter().find(|held|held.kind==condition).map(|held|held.until.0-world.time.0);
+        world.eat_or_drink(P,table.chowder,4).unwrap();world.eat_or_drink(Q,table.chowder,4).unwrap();
+        let multiple=u32::from(content.fare.as_ref().unwrap().favourite_multiple);
+        assert_eq!((lasts(&world,P,table.fed),lasts(&world,P,table.fish_savour)),(Some(600*multiple),Some(600*multiple)),"their own favourite lasts many times as long");
+        assert_eq!((lasts(&world,Q,table.fed),lasts(&world,Q,table.fish_savour)),(Some(600),Some(600)),"another's favourite is a good meal and no more");
+    }
+
+    #[test]
+    fn a_chest_now_and_then_also_holds_a_genuine_dish_of_home_and_never_a_plain_one() {
+        let (mut content,table)=laid();
+        let odds=|content:&mut Content,odds:u16|content.fare.as_mut().unwrap().favourite_odds=odds;
+        let open=|world:&mut World|{let mut rng=world.chance_stream(crate::rng::RngTag::Chest,0,1);world.find_favourite_in_chest(P,&mut rng);};
+        let pantry=|world:&World|world.players[0].larder.pantry.iter().map(|held|(held.kind,held.grade,held.qty)).collect::<Vec<_>>();
+        // No genuine dish in the pack, however good the odds: nothing is found.
+        odds(&mut content,1000);
+        let mut world=blank(&content);open(&mut world);assert!(pantry(&world).is_empty());
+        // One that is, at odds of nothing: nothing; at certain odds: it, at the grade of a meal to remember.
+        content.dishes.iter_mut().find(|dish|dish.item==table.chowder).unwrap().genuine=true;
+        odds(&mut content,0);let mut world=blank(&content);open(&mut world);assert!(pantry(&world).is_empty());
+        odds(&mut content,1000);let mut world=blank(&content);open(&mut world);
+        assert_eq!(pantry(&world),[(table.chowder,content.fare.as_ref().unwrap().fine_grade,1)]);
         world.validate_invariants().unwrap();
     }
 

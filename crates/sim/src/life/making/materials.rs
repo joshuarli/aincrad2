@@ -7,7 +7,7 @@ use a2_base::fixed::mul_div;
 use a2_base::{Permille, Stock};
 use a2_battle::{Carryover, Order};
 use a2_content::runtime::{FactName, SkillName};
-use a2_content::{HarvestDef, HarvestState, ItemKind, KeyDef, Need, Origin};
+use a2_content::{DishDef, HarvestDef, HarvestState, ItemKind, KeyDef, Need, Origin};
 use a2_protocol::{Failure, Good, StockQuotes};
 use crate::rng::{stream, RngTag};
 use a2_content::DrawKind;
@@ -493,8 +493,19 @@ impl World {
             if let Some(gear)=chest.gear {self.hand_unique(id,gear, crate::ledger::Source::Found);}
             if let Some(found)=chest.key {self.hand_key(id,found,location, crate::ledger::Source::Found);}
             self.players[id.index()].wallet=self.players[id.index()].wallet.checked_add(chest.col).expect("wallet fits");self.money_sources+=u64::from(chest.col);self.ledger.money_source(crate::ledger::MoneySource::Chest,u64::from(chest.col));self.note_group_earnings(id,chest.col);
+            self.find_favourite_in_chest(id,&mut rng);
             if believed.is_some() {self.learn(id,Belief {key,value:0,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
         }
+    }
+    /// Now and then, whatever else a chest held, it also held a genuine dish of home: some
+    /// person's favourite, whose it is nobody's doing but luck's.
+    pub(crate) fn find_favourite_in_chest(&mut self,id:PlayerId,rng:&mut crate::chance::ChanceStream) {
+        let content=self.content.clone();
+        let Some(fare)=content.fare.as_ref() else {return;};
+        let genuine:Vec<&DishDef>=content.dishes.iter().filter(|dish|dish.genuine).collect();
+        if genuine.is_empty()||!rng.roll(self,DrawKind::ChestFavourite,id,Permille::new(i32::from(fare.favourite_odds))) {return;}
+        let pick=rng.range(self,DrawKind::ChestFavourite,id,0,genuine.len() as u32) as usize;
+        self.add_graded(id,genuine[pick].item,fare.fine_grade,1,Some(crate::ledger::Source::Found)).expect("a genuine dish is food a chest can hold");
     }
 }
 

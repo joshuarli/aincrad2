@@ -10,9 +10,9 @@ use a2_base::ids::{ConditionId, HabitId};
 const CONDITIONS:&[&str]=&["fed","floor","raw","homesick","alert","jittery","tipsy","drunk"];
 const HABITS:&[&str]=&["caffeine","alcohol"];
 const GRADES:&[&str]=&["arrive-grade","shop-grade","house-grade","comfort-grade","fine-grade"];
-const SHARES:&[&str]=&["repeat-savour","raw-risk","game-chance","tipsy-share","slip-chance","meal-budget","cup-budget","drink-budget","cup-habit","cup-ambition","drink-sociability"];
+const SHARES:&[&str]=&["repeat-savour","raw-risk","game-chance","tipsy-share","slip-chance","meal-budget","cup-budget","drink-budget","cup-habit","cup-ambition","drink-sociability","favourite-odds"];
 const MINUTES_OF_DAY:&[&str]=&["cup-from","cup-until","evening-from"];
-const COUNTS:&[&str]=&["last-meals","drinking-age","tolerance","habit-tolerance","loose-proposals","eat-score","cup-score","drink-score","fed-margin","reserve-meals","drink-stress"];
+const COUNTS:&[&str]=&["last-meals","drinking-age","tolerance","habit-tolerance","loose-proposals","eat-score","cup-score","drink-score","fed-margin","reserve-meals","drink-stress","favourite-multiple"];
 
 /// Whether a field of the block may be written more than once, in which case an overlay
 /// patches the line with the same first value and adds any other.
@@ -52,7 +52,7 @@ pub(super) fn compile(source:&SourceNode,ids:&Ids,pack:&mut Content)->Result<()>
     let fare=FareDef {
         fed:condition("fed")?,arrive_grade:grade("arrive-grade")?,floor:condition("floor")?,raw:condition("raw")?,savours,
         last_meals:count("last-meals",MAX_LAST_MEALS as i128)? as u8,repeat_savour:share("repeat-savour")?,raw_risk:share("raw-risk")?,game_chance:share("game-chance")?,
-        shop_grade:grade("shop-grade")?,house_grade:grade("house-grade")?,homesick:condition("homesick")?,comfort_grade:grade("comfort-grade")?,fine_grade:grade("fine-grade")?,
+        shop_grade:grade("shop-grade")?,house_grade:grade("house-grade")?,homesick:condition("homesick")?,comfort_grade:grade("comfort-grade")?,fine_grade:grade("fine-grade")?,favourite_multiple:whole("favourite-multiple",1,1000)? as u16,favourite_odds:share("favourite-odds")?,
         alert:condition("alert")?,jittery:condition("jittery")?,caffeine:habit("caffeine")?,tipsy:condition("tipsy")?,drunk:condition("drunk")?,alcohol:habit("alcohol")?,
         drinking_age:count("drinking-age",i128::from(u8::MAX))? as u8,tolerance:whole("tolerance",1,i128::from(u16::MAX))? as u16,tipsy_share:share("tipsy-share")?,habit_tolerance:whole("habit-tolerance",1000,i128::from(u16::MAX))? as u16,
         slip_chance:share("slip-chance")?,loose_proposals:count("loose-proposals",i128::from(u16::MAX))? as u16,

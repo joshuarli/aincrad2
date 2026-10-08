@@ -220,6 +220,13 @@ it is. A directory holds one pack; parts of both kinds together are an error.
   `shared-cast` and `floor-01` to `floor-10`; a part too long for one file continues in
   another with the same part name. A life card must write every field, `null` where
   it has nothing to say.
+- The **genuine dishes of home** (`larder/favourites.kdl`, described in
+  `larder/favourites-codex.kdl`) are not in a card pack. Each is an epic food that is
+  some comfort food itself (`dish { home-food "…"; genuine #true }`), with no recipe,
+  no price and no shop: a chest, once opened, also holds one with the odds the fare
+  block's `favourite-odds` give, chosen at random. Whoever eats the one that is their
+  own comfort food gets `favourite-multiple` times the ease, fullness and savour of a
+  meal. Every comfort food a background names must have one.
 
 `a2-cards pack-prompt` prints the request for an arsenal pack (use `--template
 docs/content/pack-prompt.template.md --examples tests/cards/sample`), `a2-cards check-cards`

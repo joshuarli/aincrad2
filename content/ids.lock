@@ -3838,23 +3838,87 @@ recipe "table-wine" 812
 recipe "herbal-draught" 813
 item "Strong Draught" 1582
 recipe "strong-draught" 814
-item "Flour" 1583
-item "Salt" 1584
-item "Butter" 1585
-item "Eggs" 1586
-item "Milk" 1587
-item "Cream" 1588
-item "Rice" 1589
-item "Sugar" 1590
-item "Cooking Oil" 1591
-item "Vinegar" 1592
-item "Dried Red Beans" 1593
-item "Coffee Beans" 1594
-item "Tea Leaf" 1595
-item "Hops" 1596
-item "Barley" 1597
-item "Leaven" 1598
-item "Black Pepper" 1599
+item "Baked Beans on Thick Toast" 1583
+item "Baked Cheesecake" 1584
+item "Beef Bowl with Extra Meat" 1585
+item "Convenience-Store Onigiri" 1586
+item "Cream Stew with Bread" 1587
+item "Cup Noodles" 1588
+item "Cup Noodles with an Egg" 1589
+item "Curry Bread" 1590
+item "Curry Rice" 1591
+item "Curry Rice, Hot Enough to Sting" 1592
+item "Delivery Pizza with a Ginger Ale" 1593
+item "Eel on Rice" 1594
+item "Egg Sandwiches" 1595
+item "Fried Chicken" 1596
+item "Fried Chicken and a Large Bowl of Rice" 1597
+item "Fried Rice" 1598
+item "Fried Rice with Gyoza" 1599
+item "Green Tea with Sweets" 1600
+item "Grilled Chicken" 1601
+item "Grilled Fish" 1602
+item "Grilled Mackerel" 1603
+item "Grilled Seasonal Fish" 1604
+item "Gyudon" 1605
+item "Gyudon with a Raw Egg" 1606
+item "Hamburg Steak" 1607
+item "Hamburg Steak with a Fried Egg on Top" 1608
+item "Instant Ramen" 1609
+item "Instant Ramen at a Desk" 1610
+item "Instant Yakisoba at the Keyboard" 1611
+item "Canteen Katsu Curry" 1612
+item "Mentaiko Cream Pasta" 1613
+item "Miso Soup" 1614
+item "Nikujaga" 1615
+item "Nikujaga, the Way She Makes It" 1616
+item "Ochazuke" 1617
+item "Okonomiyaki off a Hot Plate" 1618
+item "Omelette Rice" 1619
+item "Omurice" 1620
+item "Pickled Vegetables" 1621
+item "Pickles" 1622
+item "Pizza Toast" 1623
+item "Pork Cutlet" 1624
+item "Pork Cutlet on Rice" 1625
+item "Pork Cutlet, Rice and Pickles" 1626
+item "Ramen" 1627
+item "A Bowl of Plain White Rice" 1628
+item "Rice and Miso Soup" 1629
+item "Rice and Pickles" 1630
+item "Rice Balls Like Home's" 1631
+item "Rice Bowls" 1632
+item "Shoyu Ramen" 1633
+item "Simmered Fish" 1634
+item "Soba" 1635
+item "Staff Curry" 1636
+item "Kitchen Staff Curry" 1637
+item "Sweet Bean Buns Like Home's" 1638
+item "The Housekeeper's Miso Soup" 1639
+item "Tonkatsu" 1640
+item "Tonkatsu with Shredded Cabbage" 1641
+item "Udon" 1642
+item "White Fish Simmered in Soy" 1643
+item "Yakisoba" 1644
+item "School-Shop Yakisoba Bread" 1645
+item "Zaru Soba" 1646
+item "Flour" 1647
+item "Salt" 1648
+item "Butter" 1649
+item "Eggs" 1650
+item "Milk" 1651
+item "Cream" 1652
+item "Rice" 1653
+item "Sugar" 1654
+item "Cooking Oil" 1655
+item "Vinegar" 1656
+item "Dried Red Beans" 1657
+item "Coffee Beans" 1658
+item "Tea Leaf" 1659
+item "Hops" 1660
+item "Barley" 1661
+item "Leaven" 1662
+item "Black Pepper" 1663
 condition "draught-sick" 0
 condition "dressed" 1
 condition "salved" 2
@@ -4282,49 +4346,49 @@ fact "deed" 25
 fact "luck" 26
 condition "afraid" 36
 chronicle "overcome-by-fear" 202
-item "Plank Bed" 1600
+item "Plank Bed" 1664
 recipe "make-plank-bed" 827
-item "Box Bed" 1601
+item "Box Bed" 1665
 recipe "make-box-bed" 828
-item "Straw Tick" 1602
+item "Straw Tick" 1666
 recipe "make-straw-tick" 829
-item "Quilt and Bolster" 1603
+item "Quilt and Bolster" 1667
 recipe "make-quilt-and-bolster" 830
-item "Trestle Table" 1604
+item "Trestle Table" 1668
 recipe "make-trestle-table" 831
-item "Joined Table" 1605
+item "Joined Table" 1669
 recipe "make-joined-table" 832
-item "Three-Legged Stools" 1606
+item "Three-Legged Stools" 1670
 recipe "make-stools" 833
-item "Ladder-Back Chairs" 1607
+item "Ladder-Back Chairs" 1671
 recipe "make-ladder-back-chairs" 834
-item "Tallow Lamp" 1608
+item "Tallow Lamp" 1672
 recipe "make-tallow-lamp" 835
-item "Horn Lantern" 1609
+item "Horn Lantern" 1673
 recipe "make-horn-lantern" 836
-item "Rag Rug" 1610
+item "Rag Rug" 1674
 recipe "make-rag-rug" 837
-item "Hide Rug" 1611
+item "Hide Rug" 1675
 recipe "make-hide-rug" 838
-item "Wall Shelf" 1612
+item "Wall Shelf" 1676
 recipe "make-wall-shelf" 839
-item "Standing Bookcase" 1613
+item "Standing Bookcase" 1677
 recipe "make-standing-bookcase" 840
-item "Iron Brazier" 1614
+item "Iron Brazier" 1678
 recipe "make-iron-brazier" 841
-item "Box Stove" 1615
+item "Box Stove" 1679
 recipe "make-box-stove" 842
-item "Washtub" 1616
+item "Washtub" 1680
 recipe "make-washtub" 843
-item "Soaking Tub" 1617
+item "Soaking Tub" 1681
 recipe "make-soaking-tub" 844
-item "Sacking Curtains" 1618
+item "Sacking Curtains" 1682
 recipe "make-sacking-curtains" 845
-item "Plank Chest" 1619
+item "Plank Chest" 1683
 recipe "make-plank-chest" 846
-item "Iron-Bound Chest" 1620
+item "Iron-Bound Chest" 1684
 recipe "make-iron-bound-chest" 847
-item "Mantel Shelf" 1621
+item "Mantel Shelf" 1685
 recipe "make-mantel-shelf" 848
 goal "level-up" 1
 goal "upgrade-weapon" 2
@@ -4440,12 +4504,12 @@ chronicle "feast-alone" 248
 chronicle "grief" 249
 chronicle "vista-found" 250
 scale "temperament-level" 0
-item "Hoops and Hinges" 1622
-item "Straight Seams" 1623
-item "The Joiner's Rule" 1624
-item "The Common Pot" 1625
-item "Small Beer and Better" 1626
-item "On Keeping House" 1627
+item "Hoops and Hinges" 1686
+item "Straight Seams" 1687
+item "The Joiner's Rule" 1688
+item "The Common Pot" 1689
+item "Small Beer and Better" 1690
+item "On Keeping House" 1691
 condition "bleeding-out" 45
 condition "inflamed" 46
 condition "fevered" 47

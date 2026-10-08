@@ -34,6 +34,10 @@ fare {
     comfort-grade 3
     // A superb meal is one to remember.
     fine-grade 5
+    // The genuine dish of someone's home, eaten by them, does ten times what a meal does.
+    // Of the chests opened, three in a hundred also hold one, whose it is chosen at random.
+    favourite-multiple 10
+    favourite-odds 30
 
     alert "alert"
     jittery "jittery"

@@ -187,6 +187,8 @@ world_policy!(FarePolicy {
     house_grade: u8,
     comfort_grade: u8,
     fine_grade: u8,
+    favourite_multiple: u16,
+    favourite_odds: u16,
     drinking_age: u8,
     tolerance: u16,
     tipsy_share: u16,

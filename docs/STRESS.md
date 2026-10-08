@@ -303,7 +303,7 @@ off, so the page can draw it (§7).
 | **Home** | comfort raises what a pastime is worth | a night's sleep in one's own dwelling eases by its comfort, on its own. Furnishings are how a home's comfort grows, so a better-furnished home is a faster recovery, every night, for everyone under its roof. Sleeping rough strains, as now; a bunk at an inn is between |
 | **A bath** | the bathhouse is a pastime | a bath also washes off a share of what the day put on (the dungeon's strain most of all), once a day. A hot spring, when someone finds one, is worth a walk |
 | **Drink** | takes off 40; the habit, the hangover and the craving exist | still the fastest relief there is. A share of what it took off comes back the next morning. It eases nothing for someone at level V, who has to stop first |
-| **A meal** | fed or not | a good meal eaten in company eases; a comfort food from home eases its owner more |
+| **A meal** | fed or not | a good meal eaten in company eases; a comfort food from home eases its owner more; the genuine dish of their own home (an epic, found only by luck in a chest) does ten times what any meal does: its ease, its fullness and its savour |
 | **Company** | someone warm at the same pastime adds a quarter | **confiding**: an hour with someone trusted eases both a good deal, once a few days, and warms the tie. A person with nobody to confide in recovers on beds and drink alone |
 | **Music, a view, a walk** | pastimes | unchanged, and joined by whimsy's moments |
 | **Being inspired** | planned in [WHIMSY.md](WHIMSY.md) | a first moment is a **large, single relief**, chronicled as one, the size of a night's drinking with nothing to pay next morning |

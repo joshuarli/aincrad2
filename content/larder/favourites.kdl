@@ -1,0 +1,835 @@
+pack "world"
+
+// The genuine dishes of home: each is the favourite of some people, found only by luck in a chest. Eaten by one whose favourite it is, it does ten times what a meal does.
+
+item "Baked Beans on Thick Toast" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Baked Beans on Thick Toast" {
+    savour "grain"
+    home-food "baked beans on thick toast"
+    genuine #true
+}
+
+item "Baked Cheesecake" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Baked Cheesecake" {
+    savour "dairy"
+    home-food "baked cheesecake"
+    genuine #true
+}
+
+item "Beef Bowl with Extra Meat" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Beef Bowl with Extra Meat" {
+    savour "red-meat"
+    home-food "beef bowl with extra meat"
+    genuine #true
+}
+
+item "Convenience-Store Onigiri" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Convenience-Store Onigiri" {
+    savour "grain"
+    home-food "convenience-store onigiri"
+    genuine #true
+}
+
+item "Cream Stew with Bread" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Cream Stew with Bread" {
+    savour "dairy"
+    home-food "cream stew with bread"
+    genuine #true
+}
+
+item "Cup Noodles" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Cup Noodles" {
+    savour "grain"
+    home-food "cup noodles"
+    genuine #true
+}
+
+item "Cup Noodles with an Egg" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Cup Noodles with an Egg" {
+    savour "grain"
+    home-food "cup noodles with an egg cracked in"
+    genuine #true
+}
+
+item "Curry Bread" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Curry Bread" {
+    savour "grain"
+    home-food "curry bread"
+    genuine #true
+}
+
+item "Curry Rice" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Curry Rice" {
+    savour "grain"
+    home-food "curry rice"
+    genuine #true
+}
+
+item "Curry Rice, Hot Enough to Sting" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Curry Rice, Hot Enough to Sting" {
+    savour "grain"
+    home-food "curry rice made hot enough to sting"
+    genuine #true
+}
+
+item "Delivery Pizza with a Ginger Ale" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Delivery Pizza with a Ginger Ale" {
+    savour "dairy"
+    home-food "delivery pizza with a ginger ale"
+    genuine #true
+}
+
+item "Eel on Rice" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Eel on Rice" {
+    savour "fish"
+    home-food "eel on rice"
+    genuine #true
+}
+
+item "Egg Sandwiches" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Egg Sandwiches" {
+    savour "dairy"
+    home-food "egg sandwiches"
+    genuine #true
+}
+
+item "Fried Chicken" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Fried Chicken" {
+    savour "red-meat"
+    home-food "fried chicken"
+    genuine #true
+}
+
+item "Fried Chicken and a Large Bowl of Rice" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Fried Chicken and a Large Bowl of Rice" {
+    savour "red-meat"
+    home-food "fried chicken and a large bowl of rice"
+    genuine #true
+}
+
+item "Fried Rice" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Fried Rice" {
+    savour "grain"
+    home-food "fried rice"
+    genuine #true
+}
+
+item "Fried Rice with Gyoza" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Fried Rice with Gyoza" {
+    savour "grain"
+    home-food "fried rice with gyoza"
+    genuine #true
+}
+
+item "Green Tea with Sweets" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Green Tea with Sweets" {
+    savour "sweet"
+    home-food "green tea with sweets"
+    genuine #true
+}
+
+item "Grilled Chicken" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Grilled Chicken" {
+    savour "red-meat"
+    home-food "grilled chicken"
+    genuine #true
+}
+
+item "Grilled Fish" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Grilled Fish" {
+    savour "fish"
+    home-food "grilled fish"
+    genuine #true
+}
+
+item "Grilled Mackerel" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Grilled Mackerel" {
+    savour "fish"
+    home-food "grilled mackerel"
+    genuine #true
+}
+
+item "Grilled Seasonal Fish" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Grilled Seasonal Fish" {
+    savour "fish"
+    home-food "grilled seasonal fish"
+    genuine #true
+}
+
+item "Gyudon" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Gyudon" {
+    savour "red-meat"
+    home-food "gyudon"
+    genuine #true
+}
+
+item "Gyudon with a Raw Egg" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Gyudon with a Raw Egg" {
+    savour "red-meat"
+    home-food "gyudon with a raw egg"
+    genuine #true
+}
+
+item "Hamburg Steak" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Hamburg Steak" {
+    savour "red-meat"
+    home-food "hamburg steak"
+    genuine #true
+}
+
+item "Hamburg Steak with a Fried Egg on Top" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Hamburg Steak with a Fried Egg on Top" {
+    savour "red-meat"
+    home-food "hamburg steak with a fried egg on top"
+    genuine #true
+}
+
+item "Instant Ramen" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Instant Ramen" {
+    savour "grain"
+    home-food "instant ramen"
+    genuine #true
+}
+
+item "Instant Ramen at a Desk" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Instant Ramen at a Desk" {
+    savour "grain"
+    home-food "instant ramen at a desk"
+    genuine #true
+}
+
+item "Instant Yakisoba at the Keyboard" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Instant Yakisoba at the Keyboard" {
+    savour "grain"
+    home-food "instant yakisoba eaten at the keyboard"
+    genuine #true
+}
+
+item "Canteen Katsu Curry" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Canteen Katsu Curry" {
+    savour "red-meat"
+    home-food "katsu curry from the school canteen"
+    genuine #true
+}
+
+item "Mentaiko Cream Pasta" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Mentaiko Cream Pasta" {
+    savour "dairy"
+    home-food "mentaiko cream pasta"
+    genuine #true
+}
+
+item "Miso Soup" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Miso Soup" {
+    savour "greens"
+    home-food "miso soup"
+    genuine #true
+}
+
+item "Nikujaga" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Nikujaga" {
+    savour "red-meat"
+    home-food "nikujaga"
+    genuine #true
+}
+
+item "Nikujaga, the Way She Makes It" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Nikujaga, the Way She Makes It" {
+    savour "red-meat"
+    home-food "nikujaga the way his wife makes it"
+    genuine #true
+}
+
+item "Ochazuke" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Ochazuke" {
+    savour "grain"
+    home-food "ochazuke"
+    genuine #true
+}
+
+item "Okonomiyaki off a Hot Plate" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Okonomiyaki off a Hot Plate" {
+    savour "greens"
+    home-food "okonomiyaki off a hot plate"
+    genuine #true
+}
+
+item "Omelette Rice" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Omelette Rice" {
+    savour "grain"
+    home-food "omelette rice"
+    genuine #true
+}
+
+item "Omurice" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Omurice" {
+    savour "grain"
+    home-food "omurice"
+    genuine #true
+}
+
+item "Pickled Vegetables" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Pickled Vegetables" {
+    savour "greens"
+    home-food "pickled vegetables"
+    genuine #true
+}
+
+item "Pickles" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Pickles" {
+    savour "greens"
+    home-food "pickles"
+    genuine #true
+}
+
+item "Pizza Toast" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Pizza Toast" {
+    savour "dairy"
+    home-food "pizza toast"
+    genuine #true
+}
+
+item "Pork Cutlet" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Pork Cutlet" {
+    savour "red-meat"
+    home-food "pork cutlet"
+    genuine #true
+}
+
+item "Pork Cutlet on Rice" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Pork Cutlet on Rice" {
+    savour "red-meat"
+    home-food "pork cutlet on rice"
+    genuine #true
+}
+
+item "Pork Cutlet, Rice and Pickles" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Pork Cutlet, Rice and Pickles" {
+    savour "red-meat"
+    home-food "pork cutlet, rice and pickles"
+    genuine #true
+}
+
+item "Ramen" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Ramen" {
+    savour "grain"
+    home-food "ramen"
+    genuine #true
+}
+
+item "A Bowl of Plain White Rice" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "A Bowl of Plain White Rice" {
+    savour "grain"
+    home-food "rice"
+    genuine #true
+}
+
+item "Rice and Miso Soup" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Rice and Miso Soup" {
+    savour "grain"
+    home-food "rice and miso soup"
+    genuine #true
+}
+
+item "Rice and Pickles" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Rice and Pickles" {
+    savour "grain"
+    home-food "rice and pickles"
+    genuine #true
+}
+
+item "Rice Balls Like Home's" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Rice Balls Like Home's" {
+    savour "grain"
+    home-food "rice balls"
+    genuine #true
+}
+
+item "Rice Bowls" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Rice Bowls" {
+    savour "grain"
+    home-food "rice bowls"
+    genuine #true
+}
+
+item "Shoyu Ramen" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Shoyu Ramen" {
+    savour "grain"
+    home-food "shoyu ramen"
+    genuine #true
+}
+
+item "Simmered Fish" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Simmered Fish" {
+    savour "fish"
+    home-food "simmered fish"
+    genuine #true
+}
+
+item "Soba" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Soba" {
+    savour "grain"
+    home-food "soba"
+    genuine #true
+}
+
+item "Staff Curry" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Staff Curry" {
+    savour "red-meat"
+    home-food "staff curry"
+    genuine #true
+}
+
+item "Kitchen Staff Curry" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Kitchen Staff Curry" {
+    savour "red-meat"
+    home-food "staff curry from a restaurant kitchen"
+    genuine #true
+}
+
+item "Sweet Bean Buns Like Home's" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Sweet Bean Buns Like Home's" {
+    savour "sweet"
+    home-food "sweet bean buns"
+    genuine #true
+}
+
+item "The Housekeeper's Miso Soup" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "The Housekeeper's Miso Soup" {
+    savour "greens"
+    home-food "the housekeeper's miso soup with plain white rice"
+    genuine #true
+}
+
+item "Tonkatsu" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Tonkatsu" {
+    savour "red-meat"
+    home-food "tonkatsu"
+    genuine #true
+}
+
+item "Tonkatsu with Shredded Cabbage" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Tonkatsu with Shredded Cabbage" {
+    savour "red-meat"
+    home-food "tonkatsu with shredded cabbage"
+    genuine #true
+}
+
+item "Udon" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Udon" {
+    savour "grain"
+    home-food "udon"
+    genuine #true
+}
+
+item "White Fish Simmered in Soy" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "White Fish Simmered in Soy" {
+    savour "fish"
+    home-food "white fish simmered in soy sauce"
+    genuine #true
+}
+
+item "Yakisoba" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Yakisoba" {
+    savour "grain"
+    home-food "yakisoba"
+    genuine #true
+}
+
+item "School-Shop Yakisoba Bread" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "School-Shop Yakisoba Bread" {
+    savour "grain"
+    home-food "yakisoba bread from the school shop"
+    genuine #true
+}
+
+item "Zaru Soba" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Zaru Soba" {
+    savour "grain"
+    home-food "zaru soba"
+    genuine #true
+}

@@ -36,6 +36,10 @@ pub struct FareDef {
     pub homesick: ConditionId, pub comfort_grade: u8,
     /// The grade from which a meal is one to remember.
     pub fine_grade: u8,
+    /// Someone who eats the genuine dish of their own home gets this many times the ease,
+    /// the fullness and the savour of an ordinary meal; and of every thousand chests opened,
+    /// `favourite_odds` also hold a genuine dish of home, chosen at random.
+    pub favourite_multiple: u16, pub favourite_odds: u16,
     // ── The cup ──
     /// A stimulant leaves `alert`, or `jittery` on someone already alert, and feeds `caffeine`.
     pub alert: ConditionId, pub jittery: ConditionId, pub caffeine: HabitId,

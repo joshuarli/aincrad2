@@ -626,7 +626,7 @@ fn recipe_def_backing(value: &a2_content::RecipeDef) -> u64 {
 
 fn dish_def_backing(value: &a2_content::DishDef) -> u64 {
     // A dish holds nothing of its own on the heap.
-    let a2_content::DishDef {item: _, savour: _, price: _, home_food: _} = value;
+    let a2_content::DishDef {item: _, savour: _, price: _, home_food: _, genuine: _} = value;
     0
 }
 
