@@ -16,39 +16,39 @@ are tuned with `worldlab batch` against the targets in §12 ([TUNING.md](TUNING.
 
 ## 2. Map
 
-A graph of 12 locations. No positions within a location.
+A graph of ten locations, with a five-stop settlement circuit and an optional
+forest branch. The boss approach from Tolbana is three six-minute walks through
+two labyrinth tiers; the Town of Beginnings reaches it in 42 travel minutes.
 
-```
-                                                                   [Hidden Hollow]*
-                                                                         ┆ 40m (hidden route)
-[Town of Beginnings]──20m──[West Field]──60m──[Horunka]──20m──[Horunka Forest]
-        │                                        │
-        │                                       90m
-        │                                        │
-        └──────────────── 240m ─────────────[East Hills]──60m──[Tolbana]
-                                                                  │ 30m
-   [Town Watch Beat]──[Kobold Warrens]──[Sunken Spider Den]──[Burrow Depths]──[Illfang's Chamber]
-   (30m between each; the main passage is visible from each adjacent location)
-
-  * hidden: unreachable for planning until a player believes it exists
+```mermaid
+graph LR
+    start["Town of Beginnings"] ---|"10m"| west["West Field"]
+    west ---|"12m"| horunka["Horunka"]
+    horunka ---|"12m"| tolbana["Tolbana"]
+    tolbana ---|"12m"| hills["East Hills"]
+    hills ---|"12m"| start
+    horunka ---|"10m"| forest["Horunka Forest"]
+    forest ---|"20m hidden"| hollow["Hidden Hollow"]
+    tolbana ---|"6m"| watch["Town Watch Beat"]
+    watch ---|"6m"| depths["Burrow Depths"]
+    depths ---|"6m"| boss["Illfang's Chamber"]
 ```
 
 | Location | Kind | Safe | Level band | Pool / respawn per h | Notes |
 |---|---|---|---|---|---|
 | Town of Beginnings | town | yes | none | none | start; cheapest inn (10 col); basic vendor; **Monument of Life**; tavern |
-| West Field | field | | 1–3 | 60 / 15 | Frenzy Boar, Dire Wolf; boar hide, wolf fang |
+| West Field | field | | 1 | 250 / 11 | Frenzy Boar, Dire Wolf; boar hide, wolf fang |
 | Horunka | village | yes | none | none | inn 30; potion vendor; tavern; quest giver (*Secret Medicine of the Forest*) |
-| Horunka Forest | field | | 3–6 | 40 / 10 | Little Nepent, rare Flowering Nepent (quest drop), Dire Wolf |
-| Hidden Hollow | field, hidden (difficulty 450) | | 4–7 | 12 / 1 | Warren Burrower; *hollow amber*; found by exploring Horunka Forest |
-| East Hills | field | | 5–8 | 32 / 8 | Thornback Wasp, Hill Wolf; the road to Tolbana |
+| Horunka Forest | field | | 1–2 | 180 / 8 | Little Nepent, rare Flowering Nepent (quest drop), Dire Wolf |
+| Hidden Hollow | field, hidden (difficulty 450) | | 1–2 | 60 / 3 | Warren Burrower; *hollow amber*; found by exploring Horunka Forest |
+| East Hills | field | | 2 | 120 / 5 | Thornback Wasp, Hill Wolf; the short eastern road to Tolbana |
 | Tolbana | town | yes | none | none | inn 60; better vendor; **system NPC smith**; tavern; raid meetings happen here by habit, not rule |
-| Town Watch Beat | labyrinth tier 1 | | 6–8 | 24 / 6 | Ruin Kobold Sentry; *kobold iron* |
-| Kobold Warrens | labyrinth tier 2, visible passage | | 7–9 | 24 / 6 | Ruin Kobold Guard |
-| Sunken Spider Den | labyrinth tier 3, visible passage | | 8–10 | 24 / 6 | Ruin Kobold Trooper |
-| Burrow Depths | labyrinth tier 4, visible passage | | 9–11 | 24 / 6 | Ruin Kobold Vanguard |
-| Illfang's Chamber | boss | | none | none | Illfang the Kobold Lord and his Sentinels; found by exploring Burrow Depths |
+| Town Watch Beat | labyrinth tier 1 | | 2 | 70 / 3 | Ruin Kobold Sentry and Guard; *kobold iron* |
+| Burrow Depths | labyrinth tier 2 | | 3 | 40 / 2 | Ruin Kobold Trooper and Vanguard |
+| Illfang's Chamber | boss | | none | none | Illfang the Kobold Lord and his Sentinels |
 
-Each tier is found by exploring the previous one. The three towns share one tavern
+The dungeon passages are public and are charted from adjacent locations; the
+Hidden Hollow route requires discovery. The three towns share one tavern
 schedule: 12:00 to 13:00, 19:00 to 21:00 and 21:00 to 23:00.
 
 Every edge has a travel time and an encounter rate per hour. All are 1 except

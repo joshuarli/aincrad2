@@ -30,6 +30,11 @@ raid content listed below.
 | Floor book (`docs/floors/NN-*.md`) | yes | yes, plus the stratum sketch `01-10-stratum.md` |
 | Calibrated against a population | tuned in the earlier three-floor stages; not rerun | no: built under the easy-candidate override, qualification pending |
 
+The ten floor route graphs now use distinct circuits, hubs and branches with
+compact boss approaches. Existing location identities, field gates, dungeon tiers
+and discovery rules are preserved. [The measured layout record](tuning/compact-varied-floor-layouts-20261008.md)
+contains current maps and before/after route costs; population judgment is pending.
+
 ### Measured gaps (`codex-gaps`: 1,242 unsaid)
 
 - **Icons only: 1,151 items and 91 creatures.** Floors 1–3 lack icons for their 30 whimsy things each; floors 4–10

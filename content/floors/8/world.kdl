@@ -165,15 +165,15 @@ location "Crown Heart" {
 }
 
 edge "floor-8-route-0" {
-    from "Canopy Road"
-    to "Frieven"
+    from "Frieven"
+    to "Bridge Grove"
     minutes 5
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-8-route-1" {
-    from "Frieven"
+    from "Bridge Grove"
     to "Sluve"
     minutes 5
     hidden #false
@@ -182,7 +182,7 @@ edge "floor-8-route-1" {
 
 edge "floor-8-route-2" {
     from "Bridge Grove"
-    to "Sluve"
+    to "Canopy Road"
     minutes 5
     hidden #false
     encounter-rate 0
@@ -190,7 +190,7 @@ edge "floor-8-route-2" {
 
 edge "floor-8-route-3" {
     from "Bridge Grove"
-    to "Canopy Road"
+    to "Flooded Roots"
     minutes 5
     hidden #false
     encounter-rate 0
@@ -198,14 +198,14 @@ edge "floor-8-route-3" {
 
 edge "floor-8-route-4" {
     from "Bridge Grove"
-    to "Flooded Roots"
+    to "Hollow Trunk"
     minutes 5
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-8-route-5" {
-    from "Flooded Roots"
+    from "Hollow Trunk"
     to "High Nest"
     minutes 5
     hidden #false
@@ -213,8 +213,8 @@ edge "floor-8-route-5" {
 }
 
 edge "floor-8-route-6" {
-    from "Flooded Roots"
-    to "Resin Glade"
+    from "Resin Glade"
+    to "High Nest"
     minutes 5
     hidden #false
     encounter-rate 0

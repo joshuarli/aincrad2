@@ -165,16 +165,16 @@ location "Treant Sanctum" {
 }
 
 edge "floor-3-route-0" {
-    from "South Mistwood"
-    to "Zumfut"
+    from "Zumfut"
+    to "South Mistwood"
     minutes 10
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-3-route-1" {
-    from "Dessel"
-    to "Zumfut"
+    from "Zumfut"
+    to "Dessel"
     minutes 8
     hidden #false
     encounter-rate 0
@@ -190,7 +190,7 @@ edge "floor-3-route-2" {
 
 edge "floor-3-route-3" {
     from "Rootway"
-    to "South Mistwood"
+    to "Elf Frontier"
     minutes 15
     hidden #false
     encounter-rate 0
@@ -198,15 +198,15 @@ edge "floor-3-route-3" {
 
 edge "floor-3-route-4" {
     from "Elf Frontier"
-    to "Rootway"
+    to "Spider Glade"
     minutes 15
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-3-route-5" {
-    from "Elf Frontier"
-    to "Spider Glade"
+    from "Spider Glade"
+    to "South Mistwood"
     minutes 15
     hidden #false
     encounter-rate 0
@@ -221,9 +221,9 @@ edge "floor-3-route-6" {
 }
 
 edge "floor-3-route-7" {
-    from "Queen Spider Cave"
-    to "Spider Glade"
-    minutes 15
+    from "Dessel"
+    to "Queen Spider Cave"
+    minutes 8
     hidden #false
     encounter-rate 0
 }
@@ -231,7 +231,7 @@ edge "floor-3-route-7" {
 edge "floor-3-labyrinth-door" {
     from "Mist Labyrinth"
     to "Queen Spider Cave"
-    minutes 20
+    minutes 8
     hidden #false
     encounter-rate 0
 }
@@ -239,7 +239,7 @@ edge "floor-3-labyrinth-door" {
 edge "floor-3-level-1-stair" {
     from "Mist Labyrinth"
     to "Root Hall"
-    minutes 15
+    minutes 6
     hidden #false
     encounter-rate 0
 }
@@ -247,7 +247,7 @@ edge "floor-3-level-1-stair" {
 edge "floor-3-level-2-stair" {
     from "Root Hall"
     to "Sanctum Stair"
-    minutes 15
+    minutes 6
     hidden #false
     encounter-rate 0
 }
@@ -255,7 +255,7 @@ edge "floor-3-level-2-stair" {
 edge "floor-3-level-3-stair" {
     from "Sanctum Stair"
     to "Treant Sanctum"
-    minutes 23
+    minutes 8
     hidden #false
     encounter-rate 0
 }

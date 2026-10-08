@@ -165,8 +165,8 @@ location "Hippocampus Basin" {
 }
 
 edge "floor-4-route-0" {
-    from "Canal Reach"
-    to "Rovia"
+    from "Rovia"
+    to "Sunken Chapel"
     minutes 5
     hidden #false
     encounter-rate 0
@@ -181,16 +181,16 @@ edge "floor-4-route-1" {
 }
 
 edge "floor-4-route-2" {
-    from "Caldera Lake"
-    to "Usco"
+    from "Usco"
+    to "Canal Reach"
     minutes 5
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-4-route-3" {
-    from "Caldera Lake"
-    to "Canal Reach"
+    from "Canal Reach"
+    to "Caldera Lake"
     minutes 5
     hidden #false
     encounter-rate 0
@@ -205,16 +205,16 @@ edge "floor-4-route-4" {
 }
 
 edge "floor-4-route-5" {
-    from "Drowned Orchard"
-    to "Reed Marsh"
+    from "Reed Marsh"
+    to "Drowned Orchard"
     minutes 5
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-4-route-6" {
-    from "Reed Marsh"
-    to "Sunken Chapel"
+    from "Drowned Orchard"
+    to "Crab-Pot Grotto"
     minutes 5
     hidden #false
     encounter-rate 0
@@ -222,7 +222,7 @@ edge "floor-4-route-6" {
 
 edge "floor-4-route-7" {
     from "Crab-Pot Grotto"
-    to "Drowned Orchard"
+    to "Sunken Chapel"
     minutes 5
     hidden #false
     encounter-rate 0

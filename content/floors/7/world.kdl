@@ -165,8 +165,8 @@ location "Wyrm Crucible" {
 }
 
 edge "floor-7-route-0" {
-    from "River Levee"
-    to "Rixio"
+    from "Rixio"
+    to "River Levee"
     minutes 5
     hidden #false
     encounter-rate 0
@@ -174,7 +174,7 @@ edge "floor-7-route-0" {
 
 edge "floor-7-route-1" {
     from "Rixio"
-    to "Volupta"
+    to "Salt Marsh"
     minutes 5
     hidden #false
     encounter-rate 0
@@ -197,15 +197,15 @@ edge "floor-7-route-3" {
 }
 
 edge "floor-7-route-4" {
-    from "Palm Shore"
-    to "Salt Marsh"
+    from "Salt Marsh"
+    to "Palm Shore"
     minutes 5
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-7-route-5" {
-    from "Palm Shore"
+    from "Salt Marsh"
     to "Red-Dune Estuary"
     minutes 5
     hidden #false
@@ -213,7 +213,7 @@ edge "floor-7-route-5" {
 }
 
 edge "floor-7-route-6" {
-    from "Palm Shore"
+    from "Salt Marsh"
     to "Smuggler's Cove"
     minutes 5
     hidden #false
@@ -221,7 +221,7 @@ edge "floor-7-route-6" {
 }
 
 edge "floor-7-route-7" {
-    from "Red-Dune Estuary"
+    from "Salt Marsh"
     to "Tide Cave"
     minutes 5
     hidden #false

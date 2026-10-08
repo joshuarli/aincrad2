@@ -165,8 +165,8 @@ location "Serpent Banner Hall" {
 }
 
 edge "floor-10-route-0" {
-    from "Bamboo Hills"
-    to "Sazanka"
+    from "Sazanka"
+    to "Bamboo Hills"
     minutes 5
     hidden #false
     encounter-rate 0
@@ -182,7 +182,7 @@ edge "floor-10-route-1" {
 
 edge "floor-10-route-2" {
     from "Kuroe"
-    to "Stone Terraces"
+    to "Red Gate Pass"
     minutes 5
     hidden #false
     encounter-rate 0
@@ -197,31 +197,31 @@ edge "floor-10-route-3" {
 }
 
 edge "floor-10-route-4" {
-    from "Serpent Road"
-    to "Stone Terraces"
+    from "Stone Terraces"
+    to "Serpent Road"
     minutes 5
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-10-route-5" {
-    from "Hidden Forge"
-    to "Serpent Road"
+    from "Serpent Road"
+    to "Hidden Forge"
     minutes 5
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-10-route-6" {
-    from "Red Gate Pass"
-    to "Serpent Road"
+    from "Hidden Forge"
+    to "Red Gate Pass"
     minutes 5
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-10-route-7" {
-    from "Red Gate Pass"
+    from "Kuroe"
     to "Ronin Shrine"
     minutes 5
     hidden #false

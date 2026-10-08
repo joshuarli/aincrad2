@@ -165,8 +165,8 @@ location "Iron Audience" {
 }
 
 edge "floor-9-route-0" {
-    from "Black Moor"
-    to "Karn"
+    from "Karn"
+    to "Black Moor"
     minutes 5
     hidden #false
     encounter-rate 0
@@ -181,8 +181,8 @@ edge "floor-9-route-1" {
 }
 
 edge "floor-9-route-2" {
-    from "Basalt Steps"
-    to "Veld"
+    from "Veld"
+    to "Basalt Steps"
     minutes 5
     hidden #false
     encounter-rate 0
@@ -205,7 +205,7 @@ edge "floor-9-route-4" {
 }
 
 edge "floor-9-route-5" {
-    from "Hound Fields"
+    from "Basalt Steps"
     to "Queen's Way"
     minutes 5
     hidden #false
@@ -221,8 +221,8 @@ edge "floor-9-route-6" {
 }
 
 edge "floor-9-route-7" {
-    from "Old Watch Fort"
-    to "Wyvern Crags"
+    from "Karn"
+    to "Old Watch Fort"
     minutes 5
     hidden #false
     encounter-rate 0

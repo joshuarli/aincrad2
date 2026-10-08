@@ -37,6 +37,14 @@ records the content format change and the shared resolver and planning estimates
 Screen the combined harder-boss and faster-pacing candidate against the previous
 half-length dungeon content with one executable and paired seeds before widening.
 
+On 2026-10-08 the owner additionally asks for nearby boss rooms and varied floor
+graphs. All ten floors now have distinct outdoor circuits, hubs and branches,
+with shorter town-to-boss approaches and the existing field gates and ordered
+dungeon tiers preserved. [The layout record](tuning/compact-varied-floor-layouts-20261008.md)
+measures paths, documents the full adjacency maps and verifies that every field
+gate still cuts off its dungeon. Freeze and judge this content with the combined
+200-player, three-floor candidate before wider qualification.
+
 The earlier 1,000-player early-clear deadlines below remain diagnostic history;
 they are not the current acceptance gate. Economy and role-distribution work
 continues alongside guild calibration. Use focused verification while iterating;

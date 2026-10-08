@@ -139,7 +139,7 @@ edge "route-0" {
 edge "route-1" {
     from "West Field"
     to "Horunka"
-    minutes 30
+    minutes 12
     hidden #false
     encounter-rate 1
 }
@@ -162,8 +162,8 @@ edge "route-3" {
 
 edge "route-4" {
     from "Horunka"
-    to "East Hills"
-    minutes 45
+    to "Tolbana"
+    minutes 12
     hidden #false
     encounter-rate 1
 }
@@ -171,7 +171,7 @@ edge "route-4" {
 edge "route-5" {
     from "Town of Beginnings"
     to "East Hills"
-    minutes 120
+    minutes 12
     hidden #false
     encounter-rate 1
 }
@@ -179,7 +179,7 @@ edge "route-5" {
 edge "route-6" {
     from "East Hills"
     to "Tolbana"
-    minutes 30
+    minutes 12
     hidden #false
     encounter-rate 1
 }
@@ -187,7 +187,7 @@ edge "route-6" {
 edge "route-7" {
     from "Tolbana"
     to "Town Watch Beat"
-    minutes 15
+    minutes 6
     hidden #false
     encounter-rate 1
 }
@@ -195,7 +195,7 @@ edge "route-7" {
 edge "route-8" {
     from "Town Watch Beat"
     to "Burrow Depths"
-    minutes 15
+    minutes 6
     hidden #false
     encounter-rate 1
 }
@@ -203,7 +203,7 @@ edge "route-8" {
 edge "route-11" {
     from "Burrow Depths"
     to "Illfang's Chamber"
-    minutes 15
+    minutes 6
     hidden #false
     encounter-rate 1
 }

@@ -165,23 +165,23 @@ location "Taurus Throne" {
 }
 
 edge "floor-2-route-0" {
-    from "South Pasture"
-    to "Urbus"
+    from "Urbus"
+    to "South Pasture"
     minutes 10
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-2-route-1" {
-    from "Taran"
-    to "Urbus"
+    from "Urbus"
+    to "Taran"
     minutes 8
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-2-route-2" {
-    from "Taran"
+    from "Urbus"
     to "Windcut Shelf"
     minutes 13
     hidden #false
@@ -189,41 +189,41 @@ edge "floor-2-route-2" {
 }
 
 edge "floor-2-route-3" {
-    from "South Pasture"
-    to "Windcut Shelf"
+    from "Windcut Shelf"
+    to "South Pasture"
     minutes 15
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-2-route-4" {
-    from "Redstone Gully"
-    to "Windcut Shelf"
-    minutes 15
+    from "Urbus"
+    to "Redstone Gully"
+    minutes 10
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-2-route-5" {
-    from "North Table"
-    to "Redstone Gully"
+    from "Redstone Gully"
+    to "North Table"
     minutes 15
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-2-route-6" {
-    from "Bullbous Den"
-    to "Redstone Gully"
+    from "Redstone Gully"
+    to "Bullbous Den"
     minutes 10
     hidden #true
     encounter-rate 0
 }
 
 edge "floor-2-route-7" {
-    from "Hornet Cave"
-    to "North Table"
-    minutes 15
+    from "Taran"
+    to "Hornet Cave"
+    minutes 8
     hidden #false
     encounter-rate 0
 }
@@ -231,7 +231,7 @@ edge "floor-2-route-7" {
 edge "floor-2-labyrinth-door" {
     from "Hornet Cave"
     to "Lapis Labyrinth"
-    minutes 20
+    minutes 8
     hidden #false
     encounter-rate 0
 }
@@ -239,7 +239,7 @@ edge "floor-2-labyrinth-door" {
 edge "floor-2-level-1-stair" {
     from "Lapis Labyrinth"
     to "Horned Gallery"
-    minutes 15
+    minutes 6
     hidden #false
     encounter-rate 0
 }
@@ -247,7 +247,7 @@ edge "floor-2-level-1-stair" {
 edge "floor-2-level-2-stair" {
     from "Horned Gallery"
     to "Throne Approach"
-    minutes 15
+    minutes 6
     hidden #false
     encounter-rate 0
 }
@@ -255,7 +255,7 @@ edge "floor-2-level-2-stair" {
 edge "floor-2-level-3-stair" {
     from "Taurus Throne"
     to "Throne Approach"
-    minutes 23
+    minutes 8
     hidden #false
     encounter-rate 0
 }

@@ -165,8 +165,8 @@ location "Vacant Court" {
 }
 
 edge "floor-5-route-0" {
-    from "Ash Hills"
-    to "Karluin"
+    from "Karluin"
+    to "Ash Hills"
     minutes 5
     hidden #false
     encounter-rate 0
@@ -181,22 +181,14 @@ edge "floor-5-route-1" {
 }
 
 edge "floor-5-route-2" {
-    from "Broken Forum"
-    to "Shiyaya"
-    minutes 5
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-5-route-3" {
-    from "Ash Hills"
+    from "Shiyaya"
     to "Broken Forum"
     minutes 5
     hidden #false
     encounter-rate 0
 }
 
-edge "floor-5-route-4" {
+edge "floor-5-route-3" {
     from "Broken Forum"
     to "Dry Wash"
     minutes 5
@@ -204,8 +196,16 @@ edge "floor-5-route-4" {
     encounter-rate 0
 }
 
-edge "floor-5-route-5" {
+edge "floor-5-route-4" {
     from "Dry Wash"
+    to "Shiyaya"
+    minutes 5
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-5-route-5" {
+    from "Shiyaya"
     to "Grave Field"
     minutes 5
     hidden #false
@@ -213,7 +213,7 @@ edge "floor-5-route-5" {
 }
 
 edge "floor-5-route-6" {
-    from "Dry Wash"
+    from "Grave Field"
     to "Sealed Ossuary"
     minutes 5
     hidden #false
@@ -221,7 +221,7 @@ edge "floor-5-route-6" {
 }
 
 edge "floor-5-route-7" {
-    from "Grave Field"
+    from "Karluin"
     to "Lower Catacombs"
     minutes 5
     hidden #false

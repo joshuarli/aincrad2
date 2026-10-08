@@ -182,46 +182,46 @@ edge "floor-6-route-1" {
 
 edge "floor-6-route-2" {
     from "Gosukai"
-    to "Split Ravine"
+    to "Red Canyon"
     minutes 5
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-6-route-3" {
-    from "Split Ravine"
-    to "Sun Quarry"
-    minutes 5
-    hidden #false
-    encounter-rate 0
-}
-
-edge "floor-6-route-4" {
-    from "Red Canyon"
+    from "Sun Quarry"
     to "Split Ravine"
     minutes 5
     hidden #false
     encounter-rate 0
 }
 
-edge "floor-6-route-5" {
-    from "Cliff Road"
+edge "floor-6-route-4" {
+    from "Split Ravine"
     to "Red Canyon"
+    minutes 5
+    hidden #false
+    encounter-rate 0
+}
+
+edge "floor-6-route-5" {
+    from "Red Canyon"
+    to "Cliff Road"
     minutes 5
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-6-route-6" {
-    from "Gale Cleft"
-    to "Red Canyon"
+    from "Split Ravine"
+    to "Gale Cleft"
     minutes 5
     hidden #false
     encounter-rate 0
 }
 
 edge "floor-6-route-7" {
-    from "Cliff Road"
+    from "Gosukai"
     to "Mason Vault"
     minutes 5
     hidden #false
