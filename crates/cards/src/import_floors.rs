@@ -363,11 +363,11 @@ impl<'a> Writer<'a, '_> {
         }
         for armor in &floor.armor {
             let best = [armor.protection.slash, armor.protection.pierce, armor.protection.blunt].into_iter().max().unwrap_or(0);
-            let _ = writeln!(world, "    // {}\n    item {:?} {{\n        rarity {:?}\n        kind \"armor\"\n        defense {}\n        durability {}\n        buy-price {}\n        sell-price {}\n    }}\n", armor.flavor, armor.name, rarity(armor.rarity), 3 * u32::from(best), armor.durability, armor.buy_price.unwrap_or(0), armor.sell_price);
             let (slot, covers): (&str, &[(&str, u16)]) = match armor.slot {
                 ArmorSlot::Head => ("head", &[("head", 1000)]), ArmorSlot::Torso => ("torso", &[("torso", 1000)]), ArmorSlot::Arms => ("arms", &[("arm", 1000)]),
                 ArmorSlot::Legs => ("legs", &[("leg", 1000)]), ArmorSlot::Shield => ("off-hand", &[("arm", 500), ("torso", 400)]), ArmorSlot::Cloak => ("torso", &[("torso", 700), ("arm", 400)]),
             };
+            let _ = writeln!(world, "    // {}\n    item {:?} {{\n        rarity {:?}\n        kind \"armor\"\n        armor-slot {:?}\n        defense {}\n        durability {}\n        buy-price {}\n        sell-price {}\n    }}\n", armor.flavor, armor.name, rarity(armor.rarity), if slot=="off-hand" {"shield"}else{slot}, 3 * u32::from(best), armor.durability, armor.buy_price.unwrap_or(0), armor.sell_price);
             let layer = match armor.class { ArmorClass::Cloth | ArmorClass::Leather | ArmorClass::Hide => 1, ArmorClass::Mail | ArmorClass::Scale => 2, ArmorClass::Plate => 3 };
             let _ = write!(battle, "\n    equipment {:?} slot={slot:?} integrity={} encumbrance={} mirrors-item={:?} {{\n        armor layer={layer} {{\n", armor.id, armor.durability.max(1), armor.encumbrance, armor.name);
             for (tag, share) in covers { let _ = writeln!(battle, "            covers {tag:?} {}", u32::from(*share) * u32::from(armor.coverage) / 1000); }
@@ -445,5 +445,27 @@ pub(crate) fn floors<'a>(parts: &'a [PackPart], frontier: &'a crate::import_fron
     // A floor the tree keeps by hand gets what stands by itself, and the rest only when asked.
     for (number, more) in frontier.floors.iter().filter(|(number, _)| by_floor.get(number).is_none_or(|floor| floor.card.is_none())) {
         crate::import_frontier::floor(&mut writer, frontier, *number, more, false, files);
+    }
+}
+
+#[cfg(test)]
+mod armor_slot_tests {
+    use super::*;
+
+    #[test]
+    fn imported_armor_slots_from_floor_cards_survive_pack_loading_and_match_battle() {
+        let mut cards=Vec::new();
+        let have=crate::cards::Inventory::default();let engine=crate::import::Engine {slots:Vec::new(),bodies:Vec::new()};
+        let mut importer=Importer {have:&have,engine:&engine,moves:Vec::new(),statuses:Vec::new(),cues:BTreeSet::new(),notes:Vec::new(),removes:Vec::new()};
+        let empty=BTreeSet::new();
+        let mut writer=Writer {importer:&mut importer,names:Names {names:BTreeMap::new(),have:&have},types:&[],plans:&[],owned:&empty,shared:&empty,written:BTreeSet::new(),kinds:HashMap::new()};
+        let mut expected=Vec::new();
+        for (index,(slot,world_slot)) in [(ArmorSlot::Head,a2_content::ArmorSlot::Head),(ArmorSlot::Torso,a2_content::ArmorSlot::Torso),(ArmorSlot::Arms,a2_content::ArmorSlot::Arms),(ArmorSlot::Legs,a2_content::ArmorSlot::Legs),(ArmorSlot::Shield,a2_content::ArmorSlot::Shield),(ArmorSlot::Cloak,a2_content::ArmorSlot::Torso)].into_iter().enumerate() {
+            let card=ArmorCard {id:format!("imported-floor-{index}"),name:format!("Imported floor {index}"),floor:1,rarity:Rarity::Common,slot,class:ArmorClass::Mail,protection:Protection {slash:6,pierce:3,blunt:3,fire:1},coverage:800,encumbrance:1,durability:100,buy_price:None,sell_price:0,sources:Vec::new(),flavor:String::new()};
+            expected.push((card.name.clone(),world_slot));cards.push(card);
+        }
+        let floor=Floor {armor:cards.iter().collect(),..Floor::default()};
+        let file=writer.owned(&floor,"unused.kdl".into(),"Imported armor");
+        crate::import::tests::check_imported_armor_slots("floor-armor-slots",file,&expected);
     }
 }

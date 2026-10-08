@@ -187,6 +187,7 @@ world {
     item "Cedar Brow Guard" {
         rarity "rare"
         kind "armor"
+        armor-slot "head"
         defense 15
         durability 140
         buy-price 0
@@ -210,6 +211,7 @@ world {
     item "Angle Pin Greaves" {
         rarity "rare"
         kind "armor"
+        armor-slot "legs"
         defense 15
         durability 140
         buy-price 0

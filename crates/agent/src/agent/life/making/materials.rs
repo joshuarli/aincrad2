@@ -545,7 +545,7 @@ mod tests {
 
     fn with_living_reserve(mut scene:Scene)->Scene {
         let item=ItemKindId(u16::try_from(scene.content.items.len()).unwrap());
-        scene.content.items.push(a2_content::ItemKindDef {id:item,name:"plain meal".into(),kind:ItemKind::Food,rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:3,sell_price:1,weapon_type:None});
+        scene.content.items.push(a2_content::ItemKindDef {id:item,name:"plain meal".into(),kind:ItemKind::Food,rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:3,sell_price:1,weapon_type:None, armor_slot: None});
         scene.content.vendors[0].stock.push(a2_content::VendorStockDef {item,price:3});
         scene.content.leisure.day.keep_days=3;scene.content.leisure.day.meals_a_day=2;
         scene.content.resolve_runtime().unwrap();scene

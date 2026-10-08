@@ -187,6 +187,7 @@ world {
     item "Bronze Staple Cap" {
         rarity "rare"
         kind "armor"
+        armor-slot "head"
         defense 12
         durability 120
         buy-price 0
@@ -210,6 +211,7 @@ world {
     item "Floodgate Fold Sleeves" {
         rarity "rare"
         kind "armor"
+        armor-slot "arms"
         defense 12
         durability 120
         buy-price 0

@@ -9,6 +9,14 @@ bathing, meals, pastimes, remedies, sickness and dungeon strain use the same led
 and crossing gateway. Sheets, fight rosters, boards and expedition pages show
 outlined greyscale bars; lives retain each test and its causal strain event.
 
+The authored `nerve "rules"` block requires `gain-share` in 0..1000. The shipped
+share is 500: positive strain gains in the world and fights are halved after
+personal modifiers, and sheets expose the resulting rate. Cause modifiers still
+apply; relief, daily fade, thresholds and medical pressure keep their own rules.
+Discrete gains use floor rounding, so a one-point event may add zero. Continuous
+dungeon strain retains its fractional felt gain between visits, including personal
+and cause modifiers, so two one-point intervals at half gain still add one point.
+
 | Delivery | State | Focused evidence |
 |---|---|---|
 | N0: levels and bars | Built | Every level crossing is chronicled; full-pack nerve is bounded at 100 and never changes vitality |

@@ -240,7 +240,7 @@ impl<'a> Ctx<'a> {
         let mut told=match story.rests {
             Rests::With {holder}=>{
                 let player=&world.players[holder.index()];
-                let how=if player.weapon==Some(piece.id) {", in hand"} else if player.armor==Some(piece.id) {", worn"} else if player.fighting.injuries.iter().any(|injury|injury.prosthetic==Some(piece.id)) {", worn where a part was lost"} else {""};
+                let how=if player.weapon==Some(piece.id) {", in hand"} else if player.armor.contains(piece.id) {", worn"} else if player.fighting.injuries.iter().any(|injury|injury.prosthetic==Some(piece.id)) {", worn where a part was lost"} else {""};
                 if player.is_alive() {format!("{when} it is {}'s{how}.",self.who(holder))} else {format!("{when} it is with {}, who is dead.",self.who(holder))}
             },
             Rests::Lying {at,fell:Some(fell)}=>format!("{when} it lies at {}, where {} fell.",self.mention(Ref::Location(at)),self.who(fell)),

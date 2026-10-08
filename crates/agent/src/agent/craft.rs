@@ -113,8 +113,8 @@ pub(crate) fn asking_price(content: &Content, kind: ItemKindId, qty: u32) -> u32
 
 /// A made piece the person holds that they neither wear nor wield: something to sell.
 pub(crate) fn wares<'v>(view: &'v AgentView<'_>, content: &'v Content) -> impl Iterator<Item = InventoryEntry> + 'v {
-    let worn = [view.me.weapon.as_ref().map(|held| held.item), view.me.armor.as_ref().map(|held| held.item)];
-    view.me.inventory.iter().filter(move |entry| entry.grade > 0 && entry.item.is_some() && !worn.contains(&entry.item)
+    view.me.inventory.iter().filter(move |entry| entry.grade > 0 && entry.item.is_some()
+        && !view.me.weapon.as_ref().is_some_and(|held|Some(held.item)==entry.item) && !entry.item.is_some_and(|item|view.me.armor.contains(item))
         && matches!(content.items[entry.kind.index()].kind, ItemKind::Weapon | ItemKind::Armor | ItemKind::Tool | ItemKind::Furnishing))
 }
 
@@ -437,9 +437,9 @@ mod tests {
     /// A smith by career with the forge at hand, who follows one recipe: a good blade from two hides.
     fn smithy() -> (Content, Observation, RecipeId) {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: HIDE, name: "hide".into(), kind: ItemKind::Material, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
+        content.items.push(ItemKindDef { id: HIDE, name: "hide".into(), kind: ItemKind::Material, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None, armor_slot: None });
         for (id, name, attack, price) in [(PLAIN, "plain blade", 20, 100), (GOOD, "good blade", 30, 900)] {
-            content.items.push(ItemKindDef { id, name: name.into(), kind: ItemKind::Weapon, rarity: ItemRarity::Common, attack, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: price, sell_price: price / 4, weapon_type: None });
+            content.items.push(ItemKindDef { id, name: name.into(), kind: ItemKind::Weapon, rarity: ItemRarity::Common, attack, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: price, sell_price: price / 4, weapon_type: None, armor_slot: None });
         }
         tempering(&mut content, 1, 0);
         content.crafting.maker_discount = 800;
@@ -506,7 +506,7 @@ mod tests {
         let (mut content, mut actor, _) = smithy();
         // A lamp no shop sells, made from four of hide: a town charges twenty for a unit of it.
         let lamp = ItemKindId(3);
-        content.items.push(ItemKindDef { id: lamp, name: "lamp".into(), kind: ItemKind::Furnishing, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 0, sell_price: 0, weapon_type: None });
+        content.items.push(ItemKindDef { id: lamp, name: "lamp".into(), kind: ItemKind::Furnishing, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 0, sell_price: 0, weapon_type: None, armor_slot: None });
         recipe(&mut content, Made::Item(lamp), 4);
         content.stock_markets.push(StockMarketDef { location: LocationId(0), prices: [20; 5] });
         content.facts.push(FactKindDef { id: FactKindId(u16::try_from(content.facts.len()).unwrap()), name: "dwelling-holder".into(), args: vec![], value: FactType::Player, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 16, price: 0, lie_allowed: false, truth: None, track: false });

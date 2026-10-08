@@ -72,10 +72,7 @@ impl World {
             let after=self.aftermath(id,carry,entered);
             self.settle_belt(id,location,carry,crate::life::apothecary::Ending {fled:carry.status==LifeState::Fled,won:winner==Some(id),foes:1});
             if let Some(contribution)=outcome.contribution.iter().find(|contribution|contribution.actor==entered.id) {self.count_aid(id,contribution);}
-            for item in [self.players[id.index()].weapon,self.players[id.index()].armor].into_iter().flatten() {
-                let wear=self.gear_wear(item,carry,entered);self.items[item.index()].durability-=wear;
-            }
-            if let Some(item)=self.players[id.index()].weapon {self.items[item.index()].kills=self.items[item.index()].kills.checked_add(u32::from(carry.kills)).expect("weapon kills fit");}
+            self.wear_equipment(id,carry,entered);
             for part in after.unmade {
                 let Some(at)=self.players[id.index()].fighting.injuries.iter().position(|injury|injury.part==part&&injury.prosthetic.is_some()) else {continue;};
                 let item=self.players[id.index()].fighting.injuries[at].prosthetic.take().expect("prosthetic present");self.destroy_item(item,crate::ledger::Loss::Lost);

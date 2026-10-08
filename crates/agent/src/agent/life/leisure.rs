@@ -571,7 +571,7 @@ mod picnic_tests {
     fn picnic_requires_subjective_place_lore_visible_company_food_and_the_observed_weather() {
         let mut content=pack();let mut actor=view();actor.me.party=None;actor.me.raid=None;actor.mind.intention=None;
         actor.time=Clock {day:1,minute_of_day:600};
-        let food=ItemKindId(0);content.items.push(a2_content::ItemKindDef {id:food,name:"Picnic bread".into(),kind:ItemKind::Food,rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None});
+        let food=ItemKindId(0);content.items.push(a2_content::ItemKindDef {id:food,name:"Picnic bread".into(),kind:ItemKind::Food,rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None, armor_slot: None});
         actor.me.larder.pantry=vec![Graded {kind:food,grade:4,qty:2}];
         let moment=MomentId(0);content.moments.push(MomentDef {id:moment,name:"quiet-view".into(),title:"Quiet view".into(),describe:String::new(),location:actor.me.location,occasion:MomentOccasion::Vista,flavour:Inspiration::Wonder,condition:ConditionId(0),weather:Some(actor.here.life.weather),hours:(11,11),days:(0,20),song:false,notice:0,temperament:None,keepsake:None});
         let fact=FactKindId(u16::try_from(content.facts.len()).unwrap());content.facts.push(FactKindDef {id:fact,name:"moment-place".into(),args:vec![FactType::Moment],value:FactType::Location,secrecy:Permille::ZERO,news:Permille::ZERO,decay_per_day:0,price:0,lie_allowed:true,truth:Some("moment-place".into()),track:true,floor:0,cap:72});

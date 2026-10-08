@@ -209,8 +209,14 @@ impl World {
     pub(crate) fn strain_by(&mut self,player:PlayerId,cause:StressCauseId,amount:i64) {self.strain_by_caused(player,cause,amount,None);}
     pub(crate) fn strain_by_caused(&mut self,player:PlayerId,cause:StressCauseId,amount:i64,event:Option<EventId>) {
         if amount<=0||!self.players[player.index()].is_alive() {return;}
-        if self.nerve_mark(player,a2_content::NerveEffect::Cold)&&matches!(self.content.stress_causes[cause.index()].name.as_str(),"friend-died"|"saw-death") {return;}
         let felt=mul_div(mul_div(amount,self.rate(player,Stat::StressGain),1000),self.rate(player,Stat::StressGainFrom(cause)),1000);
+        self.strain_felt_caused(player,cause,felt,event);
+    }
+    // Continuous sources carry their fractional gain before supplying whole felt
+    // points here. Fight ledgers already applied their own crossings in the engine.
+    pub(crate) fn strain_felt_caused(&mut self,player:PlayerId,cause:StressCauseId,felt:i64,event:Option<EventId>) {
+        if felt<=0||!self.players[player.index()].is_alive() {return;}
+        if self.nerve_mark(player,a2_content::NerveEffect::Cold)&&matches!(self.content.stress_causes[cause.index()].name.as_str(),"friend-died"|"saw-death") {return;}
         let top=i64::from(self.stress_top());
         if self.players[player.index()].nerve.course.reprieve_until>self.time {return;}
         let before=self.players[player.index()].nerve.stress;

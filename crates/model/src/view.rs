@@ -356,7 +356,7 @@ pub struct SelfView<'a> {
     pub location: LocationId,
     pub explored_locations: &'a [LocationId],
     pub weapon: Option<EquipmentStatus>,
-    pub armor: Option<EquipmentStatus>,
+    pub armor: ArmorStatus,
     pub injuries: Cow<'a,[InjuryStatus]>,
     pub nerve:Cow<'a,a2_protocol::NerveStatus>,
     pub stress: u16,

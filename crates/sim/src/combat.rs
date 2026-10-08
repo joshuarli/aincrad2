@@ -155,7 +155,7 @@ impl World {
         let hunted=match met {Met::Monsters {monster,count}=>Some((monster,count,self.content.monsters[monster.index()].clone())),Met::Boss(_)=>None};
         let event_start=self.chronicle.len();
         let party=self.living_members(members);
-        if self.tuning_trace.is_some() {for &player in &party {let equipment=[self.players[player.index()].weapon,self.players[player.index()].armor];for item in equipment.into_iter().flatten() {self.tuning_item_used(player,item);}}}
+        if self.tuning_trace.is_some() {for &player in &party {let armor=self.players[player.index()].armor;let equipment=[self.players[player.index()].weapon,armor.head,armor.torso,armor.arms,armor.legs,armor.shield];for item in equipment.into_iter().flatten() {self.tuning_item_used(player,item);}}}
         // The outings this fight belongs to are the ones its people are on as it begins: a fight's dead are off theirs before it is logged.
         let outings=self.outings_entering(&party);
         let remedies_before:u32=party.iter().map(|id|u32::from(self.players[id.index()].episode_remedies)).sum();
@@ -242,15 +242,7 @@ impl World {
             let ending=crate::life::apothecary::Ending {fled:carry.status==LifeState::Fled,won:carry.alive&&matches!(carry.status,LifeState::Active|LifeState::Downed)&&outcome.results.iter().any(|(side,result)|*side==PARTY&&*result==SideResult::Won),foes:u16::try_from(setup.combatants.len().saturating_sub(party.len())).expect("an encounter fits")};
             self.settle_belt(id,location,carry,ending);
             if let Some(share)=outcome.contribution.iter().find(|share|share.actor==entered.id) {self.count_aid(id,share);}
-            if let Some(weapon)=self.players[id.index()].weapon {
-                let wear=self.gear_wear(weapon,carry,entered);
-                let item=&mut self.items[weapon.index()];
-                item.durability-=wear;item.kills=item.kills.checked_add(u32::from(carry.kills)).expect("kill count fits");
-            }
-            if let Some(armor)=self.players[id.index()].armor {
-                let wear=self.gear_wear(armor,carry,entered);
-                self.items[armor.index()].durability-=wear;
-            }
+            self.wear_equipment(id,carry,entered);
             // A made part that did not come back is gone for good: the loss it covered is bare again.
             for &part in &aftermath.unmade {
                 let Some(at)=self.players[id.index()].fighting.injuries.iter().position(|injury|injury.part==part&&injury.prosthetic.is_some()) else {continue;};
@@ -589,14 +581,14 @@ pub(crate) mod tests {
         content.remedies.push(RemedyDef {item:ItemKindId(1),kind:RemedyKind::QuickDraught,potency:1000,heals:150,eases:0,condition:None});content.apothecary.belt_places=4;content.give_blank_background();
         content.tuning=TuningDef {encounter_group_danger_after:2,encounter_group_danger_cap:2,hp_base:200,xp_first_level:1000,xp_growth:1150,encounter_xp:1000,xp_danger:vec![(-3,0),(-2,50),(-1,120),(0,200),(1,300),(2,450),(3,650)],party_xp:vec![1000,750,600,500,450,400],combat_skill_gain:30,fatigue_penalty_at:700,belief_limit:64,relationship_limit:64,boss_reset_minutes:60,last_attack_envy_divisor:10,trait_drift_limit:200,..TuningDef::default()};
         content.locations.push(LocationDef {id:LocationId(0),name:"field".into(),kind:LocationKind::Field,safe:false,level_min:1,level_max:4,hidden:false,difficulty:0,inn_price:0,encounter_table:Some(EncounterTableId(0)),encounters_per_hour:4,spawn_pool:12,respawn_per_hour:0,tavern_sessions:vec![],monument:false});
-        content.items.push(ItemKindDef {id:ItemKindId(0),name:"Recruit's Practice Blade".into(),kind:ItemKind::Weapon, rarity:a2_content::ItemRarity::Common,attack:30,defense:0,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:0,sell_price:0, weapon_type: None});
-        content.items.push(ItemKindDef {id:ItemKindId(1),name:"Herbal Draught".into(),kind:ItemKind::Consumable, rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:150,buy_price:0,sell_price:0, weapon_type: None});
+        content.items.push(ItemKindDef {id:ItemKindId(0),name:"Recruit's Practice Blade".into(),kind:ItemKind::Weapon, rarity:a2_content::ItemRarity::Common,attack:30,defense:0,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:0,sell_price:0, weapon_type: None, armor_slot:None});
+        content.items.push(ItemKindDef {id:ItemKindId(1),name:"Herbal Draught".into(),kind:ItemKind::Consumable, rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:150,buy_price:0,sell_price:0, weapon_type: None, armor_slot:None});
         content.skills=vec![SkillDef {id:SkillId(0),name:"combat".into()},SkillDef {id:SkillId(1),name:"searching".into()}];
         content.monsters.push(MonsterDef {id:MonsterId(0),name:"Frenzy Boar".into(),level:1,col_min:5,col_max:5,drops:vec![DropDef {item:ItemKindId(1),chance:Permille::ONE,quantity:1}]});
         content.monsters.push(MonsterDef {id:MonsterId(1),name:"Ruin Kobold Sentinel".into(),level:10,col_min:80,col_max:80,drops:vec![]});
         content.monsters.push(MonsterDef {id:MonsterId(2),name:"Hill Wolf".into(),level:7,col_min:28,col_max:28,drops:vec![]});
-        content.items.push(ItemKindDef {id:ItemKindId(2),name:"Anneal Blade".into(),kind:ItemKind::Weapon,rarity:a2_content::ItemRarity::Rare,attack:32,defense:0,per_plus:5,max_plus:8,durability:120,heal:0,buy_price:0,sell_price:0, weapon_type: None});
-        content.items.push(ItemKindDef {id:ItemKindId(3),name:"Coat of Midnight".into(),kind:ItemKind::Armor,rarity:a2_content::ItemRarity::Epic,attack:0,defense:20,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0, weapon_type: None});
+        content.items.push(ItemKindDef {id:ItemKindId(2),name:"Anneal Blade".into(),kind:ItemKind::Weapon,rarity:a2_content::ItemRarity::Rare,attack:32,defense:0,per_plus:5,max_plus:8,durability:120,heal:0,buy_price:0,sell_price:0, weapon_type: None, armor_slot:None});
+        content.items.push(ItemKindDef {id:ItemKindId(3),name:"Coat of Midnight".into(),kind:ItemKind::Armor,rarity:a2_content::ItemRarity::Epic,attack:0,defense:20,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0, weapon_type: None, armor_slot:Some(a2_base::ArmorSlot::Torso)});
         content.encounter_tables.push(EncounterTableDef {id:EncounterTableId(0),name:"field".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]});
         for name in ["death","loot-after-death","retreated","boss-attempt","boss-surprise","boss-retreat","boss-cleared","last-attack","clear-missed","hunt","hunt-episode","item-transferred","fact-learned","run-ended","saved","wrong-belief-use","misinformation-harm","misinformation-attribution-unknown","lasting-injury","flight","abandoned","friendly-fire","mercy","surrender","loot-claim","slipped-past","turned-fight","heartened","lost-heart-first","fight-comeback","fight-rout","fight-collapse","fight-fought","encounter-disagreed"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         for name in ["party-hunt","hunted-together","party-member-died","boss-clear","last-attack-envy","saved","abandoned","friendly-fire","spared","loot-envy","heartened"] {content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:10,familiarity:1,memory:false});}
@@ -616,7 +608,7 @@ pub(crate) mod tests {
         content.locations.push(LocationDef {id:TOWN,name:"town".into(),kind:LocationKind::Town,safe:true,level_min:1,level_max:1,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:vec![],monument:false});
         content.skills.push(SkillDef {id:SMITHING,name:"smithing".into()});
         content.items[COAT.index()].durability=140;
-        for name in ["Iron Hand","Braced Arm","Peg Leg"] {content.items.push(ItemKindDef {id:ItemKindId(u16::try_from(content.items.len()).unwrap()),name:name.into(),kind:ItemKind::Prosthetic,rarity:a2_content::ItemRarity::Uncommon,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0, weapon_type: None});}
+        for name in ["Iron Hand","Braced Arm","Peg Leg"] {content.items.push(ItemKindDef {id:ItemKindId(u16::try_from(content.items.len()).unwrap()),name:name.into(),kind:ItemKind::Prosthetic,rarity:a2_content::ItemRarity::Uncommon,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0, weapon_type: None, armor_slot:None});}
         for (name,min,max) in [("treat",45,45),("rest-to-heal",240,360),("rest",60,360),("repair",20,20)] {content.verbs.push(VerbDef {id:VerbId(u16::try_from(content.verbs.len()).unwrap()),name:name.into(),kind:VerbKind::Action,resolver:name.into(),describe:String::new(),min_minutes:min,max_minutes:max,fatigue_per_hour:0,learns:vec![],chronicles:vec![]});}
         for name in ["treated","convalesced","prosthetic-made","prosthetic-lost","repair","rest"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,template:crate::tests::shipped_template(name),magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         for name in ["treated-me","made-my-limb"] {content.rel_rules.push(RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:50,affinity:50,respect:10,familiarity:1,memory:false});}
@@ -873,7 +865,7 @@ pub(crate) mod tests {
     #[test]
     fn armor_wears_in_fights_and_a_mending_is_as_whole_as_the_smith_is_practiced() {
         let mut world=ward(1);let me=PlayerId(0);
-        let coat=world.create_item(COAT,me, crate::ledger::Source::Birth);world.players[0].armor=Some(coat);
+        let coat=world.create_item(COAT,me, crate::ledger::Source::Birth);world.players[0].armor.torso=Some(coat);
         let full=world.content.items[COAT.index()].durability;
         world.players[0].body.location=LocationId(0);veteran(&mut world,me);
         // A beast's teeth barely mark a coat; a kobold's iron does.
@@ -1013,7 +1005,7 @@ pub(crate) mod tests {
     fn a_person_enters_a_fight_as_their_level_gear_and_policy_make_them() {
         let mut world=fixture(1);
         let blade=world.create_item(ItemKindId(2),PlayerId(0), crate::ledger::Source::Birth);world.items[blade.index()].plus=2;world.items[blade.index()].durability=60;world.players[0].weapon=Some(blade);
-        let coat=world.create_item(ItemKindId(3),PlayerId(0), crate::ledger::Source::Birth);world.players[0].armor=Some(coat);
+        let coat=world.create_item(ItemKindId(3),PlayerId(0), crate::ledger::Source::Birth);world.players[0].armor.torso=Some(coat);
         world.players[0].body.level=4;world.players[0].body.hp=50;world.players[0].body.fatigue=1000;
         world.players[0].policy.retreat_below=Permille::new(360);world.players[0].policy.potion_below=Permille::new(450);
         world.players[0].proficiency.insert(SkillId(0),Permille::new(400));
@@ -1406,7 +1398,7 @@ pub(crate) mod tests {
             let mut world=fixture(1);
             // A level-one fighter who can still clear four boars: the best blade on the floor, well made, and a coat to match.
             let blade=world.create_item(ItemKindId(2),PlayerId(0), crate::ledger::Source::Birth);world.items[blade.index()].plus=8;world.players[0].weapon=Some(blade);
-            let coat=world.create_item(ItemKindId(3),PlayerId(0), crate::ledger::Source::Birth);world.players[0].armor=Some(coat);
+            let coat=world.create_item(ItemKindId(3),PlayerId(0), crate::ledger::Source::Birth);world.players[0].armor.torso=Some(coat);
             let (world,_)=episode_where(&world,&[PlayerId(0)],BOAR,count,|_,fought|fought.won);
             assert_eq!(world.players[0].body.xp,xp);
             assert_eq!(world.items[blade.index()].kills,u32::from(count));

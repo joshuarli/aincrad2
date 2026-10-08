@@ -187,6 +187,7 @@ world {
     item "Cooper's Cap" {
         rarity "rare"
         kind "armor"
+        armor-slot "head"
         defense 9
         durability 100
         buy-price 0
@@ -210,6 +211,7 @@ world {
     item "Square Rivet Jerkin" {
         rarity "rare"
         kind "armor"
+        armor-slot "torso"
         defense 9
         durability 100
         buy-price 0

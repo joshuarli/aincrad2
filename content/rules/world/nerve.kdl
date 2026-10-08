@@ -46,6 +46,7 @@ stress-cause "clear-day" { title "A clear day"; }
 stress-cause "inspiration" { title "Inspiration"; }
 
 nerve "rules" {
+    gain-share 500
     shaken-morale 800
     level 20 "uneasy"
     level 40 "strained"

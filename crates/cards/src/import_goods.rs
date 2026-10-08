@@ -322,8 +322,18 @@ impl<'a> Goods<'a, '_> {
     /// its coverage, and its class says how deep in the layers it lies.
     fn armor(&mut self, card: &Gear, armor: &GearArmor, draft: &mut Draft) {
         let best = [armor.protection.slash, armor.protection.pierce, armor.protection.blunt].into_iter().max().unwrap_or(0);
-        self.item(&mut draft.world, Thing { id: &card.id, name: &card.name, rarity: card.rarity.name(), kind: "armor", fields: &[("defense", 3 * best), ("durability", armor.durability)], price: 0, sells: 0 });
         let (slot, covers) = match armor.slot { ArmorSlot::Head => ("head", "head"), ArmorSlot::Torso => ("torso", "torso"), ArmorSlot::Arms => ("arms", "arm"), ArmorSlot::Legs => ("legs", "leg") };
+        if !self.life.exists(&card.id) {
+            open(&mut draft.world,"item",&card.name);
+            word(&mut draft.world,"rarity",card.rarity.name());
+            word(&mut draft.world,"kind","armor");
+            word(&mut draft.world,"armor-slot",slot);
+            number(&mut draft.world,"defense",3*best);
+            number(&mut draft.world,"durability",armor.durability);
+            number(&mut draft.world,"buy-price",0);
+            number(&mut draft.world,"sell-price",0);
+            close(&mut draft.world);
+        }
         let layer = match armor.class { ArmorClass::Cloth | ArmorClass::Leather => 1, ArmorClass::Mail | ArmorClass::Scale => 2, ArmorClass::Plate => 3 };
         if !draft.battle.is_empty() { draft.battle.push('\n'); }
         let _ = write!(draft.battle, "equipment {:?} slot={slot:?} integrity={} encumbrance={} mirrors-item={:?} {{\n    armor layer={layer} {{\n        covers {covers:?} {}\n", card.id, armor.durability.max(1), armor.encumbrance, card.name, armor.coverage);
@@ -629,4 +639,22 @@ pub(crate) fn import(life: &Life<'_>, files: &mut Vec<Written>, notes: &mut Vec<
     if has(Kind::Drink) { notes.push("drink cards say no minutes: a cup made in a kitchen is written at 10 minutes, and a brew or a still's run at 60 minutes of work before it stands".to_owned()); }
     if has(Kind::Gear) { notes.push("gear: a made weapon's attack is 14 and 8 more for each point of its card's power, and it tempers two steps for each point and two more; in a fight it starts from the dearest weapon of its type a shop of its floor sells, or of the nearest floor below that sells one (the plain weapon of the type where none does), and has two points of power more for each point above that weapon's own; made armor follows the rules every imported armor does".to_owned()); }
     if has(Kind::Town) { notes.push("towns: each town's tavern is a vendor selling the dishes and drinks of no floor that have a price (no draughts, and nothing a feast day is kept with) and its house dish and house drink; each town's grocer sells every staple the town does not lack and every book sold everywhere; an ingredient or a book whose card names one vendor goes on that vendor's shelf; no tool is sold, since no tool's card says a shop sells it".to_owned()); }
+}
+
+#[cfg(test)]
+mod armor_slot_tests {
+    use super::*;
+
+    #[test]
+    fn imported_armor_slots_from_life_cards_survive_pack_loading_and_match_battle() {
+        let have=crate::cards::Inventory::default();let life=Life {parts:&[],have:&have};
+        let mut notes=Vec::new();let mut goods=Goods {life:&life,cards:Vec::new(),written:BTreeSet::new(),notes:&mut notes};
+        let mut draft=Draft::default();let mut expected=Vec::new();
+        for (slot,world_slot) in [(ArmorSlot::Head,a2_content::ArmorSlot::Head),(ArmorSlot::Torso,a2_content::ArmorSlot::Torso),(ArmorSlot::Arms,a2_content::ArmorSlot::Arms),(ArmorSlot::Legs,a2_content::ArmorSlot::Legs)] {
+            let armor=GearArmor {slot,class:ArmorClass::Mail,protection:crate::life::Protection {slash:6,pierce:3,blunt:3,fire:1},coverage:800,encumbrance:1,durability:100};
+            let card=Gear {id:format!("imported-life-{}",world_slot.name()),name:format!("Imported life {}",world_slot.name()),floor:1,rarity:crate::life::Rank::Uncommon,describe:String::new(),weapon:None,armor:Some(armor.clone())};
+            goods.armor(&card,&armor,&mut draft);expected.push((card.name,world_slot));
+        }
+        crate::import::tests::check_imported_armor_slots("life-armor-slots",draft.file("unused.kdl".into(),"Imported armor").unwrap(),&expected);
+    }
 }

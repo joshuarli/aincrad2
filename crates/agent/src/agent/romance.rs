@@ -258,7 +258,7 @@ mod tests {
     #[test]
     fn a_relationship_and_new_commission_cannot_claim_the_same_turn() {
         let (mut content,mut actor)=couple();
-        content.items.push(a2_content::ItemKindDef {id:ItemKindId(0),name:"blade".into(),kind:ItemKind::Weapon,rarity:a2_content::ItemRarity::Common,attack:20,defense:0,per_plus:4,max_plus:6,durability:100,heal:0,buy_price:100,sell_price:25,weapon_type:None});
+        content.items.push(a2_content::ItemKindDef {id:ItemKindId(0),name:"blade".into(),kind:ItemKind::Weapon,rarity:a2_content::ItemRarity::Common,attack:20,defense:0,per_plus:4,max_plus:6,durability:100,heal:0,buy_price:100,sell_price:25,weapon_type:None, armor_slot: None});
         fixtures::tempering(&mut content,1,0);
         actor.me.skills.push(SkillStatus {slot:1,skill:SkillId(1),proficiency:Permille::ONE});
         actor.here.life.stations=vec![fixtures::forge()];
@@ -290,7 +290,7 @@ mod tests {
     #[test]
     fn a_reserved_relationship_declines_later_group_and_work_invitations() {
         let (mut content,mut actor)=couple();
-        content.items.push(a2_content::ItemKindDef {id:ItemKindId(0),name:"blade".into(),kind:ItemKind::Weapon,rarity:a2_content::ItemRarity::Common,attack:20,defense:0,per_plus:4,max_plus:6,durability:100,heal:0,buy_price:100,sell_price:25,weapon_type:None});
+        content.items.push(a2_content::ItemKindDef {id:ItemKindId(0),name:"blade".into(),kind:ItemKind::Weapon,rarity:a2_content::ItemRarity::Common,attack:20,defense:0,per_plus:4,max_plus:6,durability:100,heal:0,buy_price:100,sell_price:25,weapon_type:None, armor_slot: None});
         fixtures::tempering(&mut content,1,0);
         actor.me.skills.push(SkillStatus {slot:1,skill:SkillId(1),proficiency:Permille::ONE});
         actor.here.life.stations=vec![fixtures::forge()];

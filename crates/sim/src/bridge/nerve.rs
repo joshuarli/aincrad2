@@ -118,6 +118,29 @@ mod tests {
         world
     }
     #[test]
+    fn general_gain_share_reaches_the_engine_once_and_keeps_relief() {
+        let mut normal=world();let mut half=world();let id=PlayerId(0);
+        std::sync::Arc::make_mut(&mut normal.content).nerve.gain_share=Permille::ONE;
+        std::sync::Arc::make_mut(&mut half.content).nerve.gain_share=Permille::new(500);
+        for (world,share) in [(&mut normal,1000),(&mut half,500)] {
+            world.players[id.index()].nerve.stress=10;
+            let mut setup=world.encounter_setup(&[id],world.content.monsters[0].id,1,EpisodeId(0),0);
+            setup.opening=None;
+            assert_eq!(setup.combatants[0].nerve.as_ref().unwrap().strain_share,share);
+            setup.script=vec![
+                ScriptStep {when:ScriptWhen::At(1),action:ScriptAction::Effect(ActorId(0),a2_battle::pack::Effect::Strain {amount:8,who:a2_battle::pack::Who::Actor})},
+                ScriptStep {when:ScriptWhen::At(2),action:ScriptAction::Effect(ActorId(0),a2_battle::pack::Effect::Strain {amount:-4,who:a2_battle::pack::Who::Actor})},
+            ];setup.limits.max_ticks=3;
+            let first=a2_battle::resolve(&world.battle,&setup,&mut a2_battle::Doctrine::new(&world.battle),Recorder::Off);
+            let again=a2_battle::resolve(&world.battle,&setup,&mut a2_battle::Doctrine::new(&world.battle),Recorder::Off);
+            assert_eq!(first.state_digest,again.state_digest);
+            let own:Vec<_>=first.stress.iter().filter(|line|line.actor==ActorId(0)).map(|line|line.delta).collect();
+            assert_eq!(own,if share==1000 {vec![8,-4]} else {vec![4,-4]});
+            let location=world.players[id.index()].body.location;world.battle_nerve_outcome(&[id],&setup,&first,location,None);
+            assert_eq!(world.players[id.index()].nerve.stress,if share==1000 {14} else {10});
+        }
+    }
+    #[test]
     fn combat_nerve_bridge_records_engine_crossings_once_and_keeps_saved_marks() {
         let mut world=world();let id=PlayerId(0);let monster=world.content.monsters[0].id;
         let location=world.players[id.index()].body.location;

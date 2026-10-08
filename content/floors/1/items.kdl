@@ -340,6 +340,7 @@ world {
     item "Novice's Traveling Cloak" {
         rarity "common"
         kind "armor"
+        armor-slot "torso"
         defense 6
         durability 60
         buy-price 150
@@ -349,6 +350,7 @@ world {
     item "Kobold Hide Vest" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "torso"
         defense 12
         durability 90
         buy-price 700
@@ -358,6 +360,7 @@ world {
     item "Coat of Midnight" {
         rarity "epic"
         kind "armor"
+        armor-slot "torso"
         defense 20
         durability 140
         buy-price 0

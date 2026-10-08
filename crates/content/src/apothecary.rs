@@ -119,7 +119,7 @@ mod tests {
     fn a_remedy_takes_a_place_by_the_shelfs_measure_and_anything_else_by_the_stacks() {
         let mut content = Content::empty("places");
         for (id, kind) in [(0, ItemKind::Consumable), (1, ItemKind::Food)] {
-            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("item-{id}"), kind, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 0, sell_price: 0, weapon_type: None });
+            content.items.push(ItemKindDef { id: ItemKindId(id), name: format!("item-{id}"), kind, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 0, sell_price: 0, weapon_type: None , armor_slot:if kind==crate::ItemKind::Armor {Some(a2_base::ArmorSlot::Torso)}else{None}});
         }
         assert_eq!((content.item_places(ItemKindId(0), 7), content.item_places(ItemKindId(1), 7)), (0, 0), "a pack with no measure counts no places");
         content.household.places = PlacesDef { stack: 10, stock: 20, parts: 5, remedy: 3 };

@@ -439,6 +439,20 @@ mod tests {
     }
 
     #[test]
+    fn armor_slots_are_authored_and_refuse_missing_unknown_or_nonarmor_slots() {
+        let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
+        assert!(pack.items.iter().all(|item|(item.kind==ItemKind::Armor)==item.armor_slot.is_some()));
+        for (from,to,message) in [
+            ("        armor-slot \"torso\"\n","","every armor item requires an armor-slot"),
+            ("armor-slot \"torso\"","armor-slot \"finger\"","unknown armor-slot finger"),
+            ("kind \"weapon\"","kind \"weapon\"\n        armor-slot \"head\"","other items cannot have one"),
+        ] {
+            let fixture=Fixture::new();fixture.replace("items.kdl",from,to);
+            let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains(message),"{error}");
+        }
+    }
+
+    #[test]
     fn runtime_references_reject_missing_named_definitions_at_compile_and_load() {
         let fixture=Fixture::new();
         fixture.replace("facts.kdl","fact \"vendor-price\"","fact \"vendor-prcie\"");
@@ -536,7 +550,7 @@ mod tests {
         let mut view=world.observe(player);view.here.players.clear();view.opportunities.clear();view.mind=a2_sim::agent::review(&view,&pack);
         assert!(!a2_sim::agent::trace(&view,&pack).methods.iter().any(|method|method.allowed && pack.methods[usize::from(method.id)].name.starts_with("buy-armor-for-")),"owned armor prevents a duplicate purchase before equipping");
         let report=world.apply(player,a2_sim::agent::decide(&view,&pack));assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());
-        assert_eq!(world.players[player.index()].armor,Some(owned[0]));
+        assert!(world.players[player.index()].armor.contains(owned[0]));
         assert_eq!(world.players[player.index()].unique_items.iter().filter(|id|pack.items[world.items[id.index()].kind.index()].kind==ItemKind::Armor).count(),1);
     }
     #[test]

@@ -731,7 +731,7 @@ pub(crate) mod tests {
         c.edges=vec![EdgeDef {id:EdgeId(0),from:FIELD,to:TOWN,minutes:30,hidden:false,encounter_rate:0,difficulty:0,opens:Default::default()},EdgeDef {id:EdgeId(1),from:FIELD,to:HOLLOW,minutes:30,hidden:true,encounter_rate:0,difficulty:0,opens:Default::default()}];
         c.skills.push(SkillDef {id:FIRST_AID,name:"first-aid".into()});c.skills.push(SkillDef {id:FORAGING,name:"foraging".into()});
         for (id,name,kind) in [(MEDKIT,"Field Medkit",ItemKind::Consumable),(BANDAGE,"Linen Bandage",ItemKind::Consumable),(POULTICE,"Poultice",ItemKind::Consumable),(THYME,"Hill Thyme",ItemKind::Ingredient)] {
-            c.items.push(ItemKindDef {id,name:name.into(),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:90,sell_price:20,weapon_type:None});
+            c.items.push(ItemKindDef {id,name:name.into(),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:90,sell_price:20,weapon_type:None, armor_slot:if kind==a2_content::ItemKind::Armor {Some(a2_base::ArmorSlot::Torso)}else{None}});
         }
         c.items[1].heal=0;
         for (item,kind) in [(MEDKIT,RemedyKind::Medkit),(BANDAGE,RemedyKind::Bandage),(POULTICE,RemedyKind::Poultice)] {c.remedies.push(RemedyDef {item,kind,potency:1000,heals:0,eases:0,condition:None});}

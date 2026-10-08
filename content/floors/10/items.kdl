@@ -326,6 +326,7 @@ world {
     item "Sazanka Headguard" {
         rarity "common"
         kind "armor"
+        armor-slot "head"
         defense 30
         durability 390
         buy-price 33947
@@ -336,6 +337,7 @@ world {
     item "Serpent Scale Do" {
         rarity "common"
         kind "armor"
+        armor-slot "torso"
         defense 27
         durability 400
         buy-price 38126
@@ -346,6 +348,7 @@ world {
     item "Castle Kote" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "arms"
         defense 30
         durability 410
         buy-price 42304
@@ -356,6 +359,7 @@ world {
     item "Hill Traveler Greaves" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "legs"
         defense 12
         durability 420
         buy-price 46482
@@ -366,6 +370,7 @@ world {
     item "White-Coil Cloak" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "torso"
         defense 12
         durability 430
         buy-price 50660
@@ -376,6 +381,7 @@ world {
     item "Sazanka Plain Armguards" {
         rarity "common"
         kind "armor"
+        armor-slot "arms"
         defense 15
         durability 396
         buy-price 33948
@@ -386,6 +392,7 @@ world {
     item "Sazanka Plain Leggings" {
         rarity "common"
         kind "armor"
+        armor-slot "legs"
         defense 15
         durability 402
         buy-price 35559

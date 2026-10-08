@@ -1340,6 +1340,14 @@ pub fn check_bridge(world: &a2_content::Content, pack: &BattlePack) -> Result<()
         }
         if let Some((name, _)) = done.iter().find(|(_, ability)| *ability != done[0].1) { problems.push(format!("remedies \"{}\" and \"{name}\" are both a {} and do different things in a fight", done[0].0, kind.name())); }
     }
+    // Armor uses the same body slot in the world and the fight; shields use the off hand.
+    for item in world.items.iter().filter(|item| item.kind==a2_content::ItemKind::Armor&&!world.is_retired(item.id)) {
+        let Some(slot)=item.armor_slot else {problems.push(format!("armor \"{}\" has no world armor slot",item.name));continue;};
+        let battle_slot=if slot==a2_base::ArmorSlot::Shield {"off-hand"}else{slot.name()};
+        for equipment in pack.equipment.iter().filter(|equipment|equipment.mirrors.as_deref()==Some(item.name.as_str())) {
+            if !matches!(equipment.kind,EquipKind::Armor(_))||pack.slots[equipment.slot.index()]!=battle_slot {problems.push(format!("armor \"{}\" occupies {} in the world and {} in a fight",item.name,slot.name(),pack.slots[equipment.slot.index()]));}
+        }
+    }
     // A weapon is one type of weapon in the world and one family of weapon in a fight, and they are the same one.
     for item in world.items.iter().filter(|item| !world.is_retired(item.id)) {
         let Some(kind) = item.weapon_type else { continue; };
@@ -1690,6 +1698,14 @@ mod tests {
         let spear = world.weapon_types.iter().find(|kind| kind.name == "spear").unwrap().id;
         world.items.iter_mut().find(|item| item.name == "Anneal Blade").unwrap().weapon_type = Some(spear);
         assert!(check_bridge(&world, &pack).unwrap_err().to_string().contains("weapon \"Anneal Blade\" is a spear in the world and of the sword family in a fight"));
+    }
+    #[test]
+    fn the_bridge_check_holds_armor_to_the_same_slot() {
+        let mut world=crate::compile(&root().join("content")).unwrap();
+        let (pack,_)=compile_battle_unlocked(&root().join("content")).unwrap();
+        check_bridge(&world,&pack).unwrap();
+        world.items.iter_mut().find(|item|item.name=="Coat of Midnight").unwrap().armor_slot=Some(a2_base::ArmorSlot::Arms);
+        assert!(check_bridge(&world,&pack).unwrap_err().to_string().contains("armor \"Coat of Midnight\" occupies arms in the world and torso in a fight"));
     }
     #[test]
     fn the_bridge_check_holds_knacks_fears_and_styles_to_the_battle_packs_names() {

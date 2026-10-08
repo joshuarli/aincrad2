@@ -742,7 +742,7 @@ impl<'a> Ctx<'a> {
         if let Some(text)=saved.codex.item(id) {facts=facts.described_as(escape(text));}
         facts=match item.kind {
             a2_content::ItemKind::Weapon=>facts.add(self.mention_as(Word::Attack,"Attack"),item.attack).add(self.mention_as(Word::Upgrade,"Per plus"),format!("+{}",item.per_plus)).add(self.mention_as(Word::Upgrade,"Max plus"),format!("+{}",item.max_plus)),
-            a2_content::ItemKind::Armor=>facts.add(self.mention_as(Word::Defense,"Defense"),item.defense),
+            a2_content::ItemKind::Armor=>facts.add("Slot",proper_name(item.armor_slot.expect("armor has a slot").name())).add(self.mention_as(Word::Defense,"Defense"),item.defense),
             _=>facts,
         };
         // What a thing of the shelf is for, in the numbers its rules run on.

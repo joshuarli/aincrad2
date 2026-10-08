@@ -300,6 +300,7 @@ world {
     item "Dust Veil" {
         rarity "common"
         kind "armor"
+        armor-slot "head"
         defense 6
         durability 250
         buy-price 3237
@@ -310,6 +311,7 @@ world {
     item "Grave Mail" {
         rarity "common"
         kind "armor"
+        armor-slot "torso"
         defense 21
         durability 260
         buy-price 3636
@@ -320,6 +322,7 @@ world {
     item "Stoneguard Vambraces" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "arms"
         defense 24
         durability 270
         buy-price 4034
@@ -330,6 +333,7 @@ world {
     item "Reaver Greaves" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "legs"
         defense 21
         durability 280
         buy-price 4433
@@ -340,6 +344,7 @@ world {
     item "Ossuary Shield" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "shield"
         defense 24
         durability 290
         buy-price 4831
@@ -350,6 +355,7 @@ world {
     item "Karluin Plain Armguards" {
         rarity "common"
         kind "armor"
+        armor-slot "arms"
         defense 15
         durability 256
         buy-price 3237
@@ -360,6 +366,7 @@ world {
     item "Karluin Plain Leggings" {
         rarity "common"
         kind "armor"
+        armor-slot "legs"
         defense 15
         durability 262
         buy-price 3390

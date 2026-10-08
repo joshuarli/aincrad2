@@ -274,7 +274,7 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
         // the best of what they hold is what they wear, so that nothing about to be put on
         // is put away instead.
         let promised=|item:ItemId|view.commitments.iter().flat_map(|commitment|&commitment.offered_items).any(|offered|offered.item==item);
-        let worn=|item:ItemId|view.me.weapon.as_ref().is_some_and(|weapon|weapon.item==item)||view.me.armor.as_ref().is_some_and(|armor|armor.item==item);
+        let worn=|item:ItemId|view.me.weapon.as_ref().is_some_and(|weapon|weapon.item==item)||view.me.armor.contains(item);
         let spares:Vec<_>=unique().filter(|entry|matches!(kind(entry),ItemKind::Weapon|ItemKind::Armor)).filter_map(|entry|entry.item.map(|item|(kind(&entry),item))).filter(|(_,item)|!worn(*item)&&!promised(*item)).collect();
         let kept=spares.iter().find(|(kind,_)|*kind==ItemKind::Weapon).map(|(_,item)|*item);
         let room=usize::from(home.places.saturating_sub(home.places_used)).min(a2_model::reckon::MAX_STORE.saturating_sub(home.store.len()));

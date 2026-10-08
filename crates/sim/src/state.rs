@@ -98,7 +98,7 @@ pub struct Player {
     /// The expedition they are out on: none for someone standing in a safe place.
     pub expedition:Option<ExpeditionId>, pub wallet:u32,
     pub policy:Policy, pub inventory:BTreeMap<ItemKindId,u16>, pub unique_items:Vec<ItemId>,
-    pub weapon:Option<ItemId>, pub armor:Option<ItemId>, pub slots:[Option<SkillId>;3],
+    pub weapon:Option<ItemId>, pub armor:a2_base::ArmorLoadout, pub slots:[Option<SkillId>;3],
     pub proficiency:BTreeMap<SkillId,Permille>, pub traits:BTreeMap<TraitId,Permille>,
     pub base_traits:BTreeMap<TraitId,Permille>, pub trait_drift:BTreeMap<TraitId,a2_base::Signed>, pub pending_drift:BTreeMap<TraitId,i16>,
     pub drift_week:BTreeMap<TraitId,DriftWeek>, pub drift_week_day:u32, pub wealth_loss_active:bool,

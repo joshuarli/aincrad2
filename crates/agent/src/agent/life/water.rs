@@ -361,7 +361,7 @@ mod tests {
     fn waters() -> Content {
         let mut content = pack();
         for (name, kind, rarity, sell) in [("minnow", ItemKind::Ingredient, ItemRarity::Poor, 2), ("trout", ItemKind::Ingredient, ItemRarity::Uncommon, 20), ("king", ItemKind::Ingredient, ItemRarity::Epic, 2000), ("worm", ItemKind::Ingredient, ItemRarity::Common, 1), ("rod", ItemKind::Tool, ItemRarity::Uncommon, 40)] {
-            content.items.push(ItemKindDef { id: ItemKindId(u16::try_from(content.items.len()).unwrap()), name: name.into(), kind, rarity, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: sell * 2, sell_price: sell, weapon_type: None });
+            content.items.push(ItemKindDef { id: ItemKindId(u16::try_from(content.items.len()).unwrap()), name: name.into(), kind, rarity, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: sell * 2, sell_price: sell, weapon_type: None, armor_slot: (kind == ItemKind::Armor).then_some(a2_base::ArmorSlot::Torso) });
         }
         for (item, named) in [(MINNOW, false), (TROUT, false), (KING, true)] { content.fish.push(FishDef { item, named, strength: named.then_some(600), lore: None}); }
         content.tools.push(ToolDef {fuel:None,burn_minutes:0, item: ROD, kind: ToolKind::Rod, grade_shift: 1, opens: Vec::new()});

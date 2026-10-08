@@ -160,8 +160,8 @@ definition!(
     /// `boss` is the one whose fall completes the floor.
     FloorDef { number:u8, locations:Vec<LocationId>, monsters:Vec<MonsterId>, boss:Option<BossId>, items:Vec<ItemKindId>, vendors:Vec<VendorId>, quests:Vec<QuestId> });
 definition!(
-    /// `weapon_type` is what kind of weapon a weapon is, where it says; nothing else has one.
-    ItemKindDef { id:ItemKindId, name:String, kind:ItemKind, rarity:ItemRarity, attack:u16, defense:u16, per_plus:u16, max_plus:u16, durability:u16, heal:u16, buy_price:u16, sell_price:u16, weapon_type:Option<WeaponTypeId> });
+    /// `weapon_type` belongs only to weapons; `armor_slot` belongs to every armor item.
+    ItemKindDef { id:ItemKindId, name:String, kind:ItemKind, rarity:ItemRarity, attack:u16, defense:u16, per_plus:u16, max_plus:u16, durability:u16, heal:u16, buy_price:u16, sell_price:u16, weapon_type:Option<WeaponTypeId>, armor_slot:Option<a2_base::ArmorSlot> });
 definition!(
     /// A kind of weapon the world knows: what an aptitude is for and what a weapon is one of.
     WeaponTypeDef { id:WeaponTypeId, name:String, title:String });

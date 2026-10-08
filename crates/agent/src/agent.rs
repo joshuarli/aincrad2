@@ -35,7 +35,7 @@ use methods::*;
 use actions::*;
 use craft::*;
 pub use craft::{missing_material, kept_for, materials_for, recipe_cost};
-pub use routes::travel_minutes_view;
+pub use routes::{travel_minutes_view,boss_navigation_facts_view};
 pub use careers::{career_reasons_view,goal_reasons_view,trace_view,review_view,review_with_cause_view,review_with_transitions_view};
 pub use actions::{decide_view,decide_with_evidence_view};
 pub use life::Candidate;
@@ -46,6 +46,7 @@ pub use actions::decide_counted_view;
 pub use social::reply_evidence_view;
 pub use careers::{recent_career_shock,career_reasons_for_change_view};
 #[cfg(test)] mod fixtures;
+#[cfg(test)] mod armor_tests;
 
 pub const MAX_DECISION_BELIEF_USES: usize = 4;
 

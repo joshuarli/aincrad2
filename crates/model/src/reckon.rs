@@ -151,7 +151,7 @@ mod ingredient_tests {
         let mut content=Content::empty("ingredients");
         for raw in 0..4 {
             let id=ItemKindId(raw);
-            content.items.push(ItemKindDef {id,name:format!("ingredient-{raw}"),kind:if raw==2 {ItemKind::Key}else{ItemKind::Ingredient},rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None});
+            content.items.push(ItemKindDef {id,name:format!("ingredient-{raw}"),kind:if raw==2 {ItemKind::Key}else{ItemKind::Ingredient},rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None, armor_slot:None});
             if raw!=2 {content.ingredients.push(IngredientDef {item:id,group:FoodGroup::Greens,from:Origin::Shop(None),raw_risk:None});}
         }
         content
@@ -228,7 +228,10 @@ pub fn nerve_stat_of(content:&Content,traits:impl Iterator<Item=(TraitId,u8)>+Cl
     if stat==Stat::Steadiness {steadiness.set(totals).expect("steadiness is first collected for its own stat");}
     if stat==Stat::WarmthGain&&traits.clone().any(|(kind,_)|content.nerve_entries.iter().any(|entry|entry.mark==kind&&entry.effect==a2_content::NerveEffect::Cold)) {return 0;}
     let modifiers=content.nerve.levels.iter().filter(|row|i32::from(stress)>=threshold(row.at)).map(|row|(row.modifiers.as_slice(),1));
-    a2_content::stats::modified(stat,value,modifiers)
+    let value=a2_content::stats::modified(stat,value,modifiers);
+    // General strain tuning multiplies the finished personal rate so every
+    // subjective sheet and both resolvers use the same gain share.
+    if stat==Stat::StressGain {i32::try_from(mul_div(i64::from(value),i64::from(content.nerve.gain_share.get()),1000)).expect("a strain rate fits")} else {value}
 }
 
 /// The last authored strain level a person's stress reaches. All thresholds share
@@ -282,7 +285,8 @@ mod nerve_stat_tests {
         let cold=traits.iter().any(|&(kind,_)|content.nerve_entries.iter().any(|entry|entry.mark==kind&&entry.effect==NerveEffect::Cold));
         if cold&&stat==Stat::WarmthGain {return 0;}
         let modifiers=content.nerve.levels.iter().filter(|row|i32::from(stress)>=threshold(row.at)).map(|row|(row.modifiers.as_slice(),1));
-        legacy_modified(stat,value,modifiers)
+        let value=legacy_modified(stat,value,modifiers);
+        if stat==Stat::StressGain {i32::try_from(mul_div(i64::from(value),i64::from(content.nerve.gain_share.get()),1000)).unwrap()} else {value}
     }
 
     fn stats()->Vec<Stat> {
@@ -310,10 +314,22 @@ mod nerve_stat_tests {
         for (at,flat,scale) in [(20,2,-80),(40,-1,125),(60,4,-350),(80,-2,450),(100,1,-850)] {
             content.nerve.levels.push(NerveLevelDef {at,title:String::new(),modifiers:stats().into_iter().flat_map(|stat|[modifier(stat,ModifierKind::Flat,flat,false),modifier(stat,ModifierKind::Scale,scale,false)]).collect()});
         }
-        content.nerve_entries.push(NerveEntryDef {id:NerveEntryId(0),name:"cold".into(),title:String::new(),level:5,held:false,weight:1,need:NerveNeed::Any,effect:NerveEffect::Cold,mark:TraitId(2),amount:0,days:0,relation:None,leans:Vec::new()});
+        content.nerve_entries.push(NerveEntryDef {id:NerveEntryId(0),fight:None,name:"cold".into(),title:String::new(),level:5,held:false,weight:1,need:NerveNeed::Any,effect:NerveEffect::Cold,mark:TraitId(2),amount:0,days:0,relation:None,leans:Vec::new()});
         content
     }
 
+    #[test]
+    fn general_strain_share_multiplies_the_finished_personal_rate() {
+        let mut content=content();let traits=[(TraitId(0),3),(TraitId(1),2)];let conditions=[(ConditionId(0),2),(ConditionId(1),1)];
+        for stress in [0,20,60,100] {
+            content.nerve.gain_share=Permille::ONE;
+            let full=nerve_stat_of(&content,traits.into_iter(),conditions.into_iter(),stress,Stat::StressGain,1000);
+            let fade=nerve_stat_of(&content,traits.into_iter(),conditions.into_iter(),stress,Stat::StressFade,1000);
+            content.nerve.gain_share=Permille::new(500);
+            assert_eq!(nerve_stat_of(&content,traits.into_iter(),conditions.into_iter(),stress,Stat::StressGain,1000),i32::try_from(mul_div(i64::from(full),500,1000)).unwrap());
+            assert_eq!(nerve_stat_of(&content,traits.into_iter(),conditions.into_iter(),stress,Stat::StressFade,1000),fade);
+        }
+    }
     #[test]
     fn nerve_stats_match_the_legacy_reducer_across_sources_levels_and_arguments() {
         let content=content();

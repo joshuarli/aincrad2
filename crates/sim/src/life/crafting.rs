@@ -127,7 +127,7 @@ impl World {
             (Output::Unique(kind),Some(item)) if !limb=>{
                 let piece=owned(item)?;
                 // Only what is not already known is learned by taking its work apart.
-                if piece.kind!=kind||known||commission.is_some()||player.weapon==Some(item)||player.armor==Some(item) {return Err(Failure::InvalidParams);}
+                if piece.kind!=kind||known||commission.is_some()||player.weapon==Some(item)||player.armor.contains(item) {return Err(Failure::InvalidParams);}
                 Work::TakeApart {item}
             }
             (_,Some(_))=>return Err(Failure::InvalidParams),
@@ -519,7 +519,7 @@ mod tests {
         for (name,kind,rarity,max_plus,buy_price) in [("Spear",ItemKind::Weapon,ItemRarity::Common,2,120),("Rapier",ItemKind::Weapon,ItemRarity::Rare,6,0),("Amber",ItemKind::Key,ItemRarity::Rare,0,0),("Ore",ItemKind::Material,ItemRarity::Common,0,20),
             ("Trout",ItemKind::Ingredient,ItemRarity::Common,0,8),("Greens",ItemKind::Ingredient,ItemRarity::Common,0,4),("Stew",ItemKind::Food,ItemRarity::Common,0,0),("Ale",ItemKind::Drink,ItemRarity::Common,0,0)] {
             let id=ItemKindId(u16::try_from(c.items.len()).unwrap());
-            c.items.push(ItemKindDef {id,name:name.into(),kind,rarity,attack:if kind==ItemKind::Weapon {24}else{0},defense:0,per_plus:4,max_plus,durability:if kind==ItemKind::Weapon {100}else{0},heal:0,buy_price,sell_price:buy_price/4,weapon_type:None});
+            c.items.push(ItemKindDef {id,name:name.into(),kind,rarity,attack:if kind==ItemKind::Weapon {24}else{0},defense:0,per_plus:4,max_plus,durability:if kind==ItemKind::Weapon {100}else{0},heal:0,buy_price,sell_price:buy_price/4,weapon_type:None, armor_slot:if kind==a2_content::ItemKind::Armor {Some(a2_base::ArmorSlot::Torso)}else{None}});
         }
         c.materials.push(MaterialDef {item:ORE,stock:Stock::Metal,worth:4});
         for (item,group) in [(TROUT,FoodGroup::Fish),(GREENS,FoodGroup::Greens)] {c.ingredients.push(IngredientDef {item,group,from:Origin::Shop(None),raw_risk:None});}
@@ -527,7 +527,7 @@ mod tests {
         c.drinks.push(DrinkDef {item:POTION,kind:DrinkKind::Draught,strength:0,heals:Some(150)});
         c.floor_lives.push(FloorLifeDef {floor:1,weather:Vec::new(),weather_note:String::new(),scarce:None,tempering_keys:vec![AMBER]});
         // Everything but tempering is in a book, so that it has to be learned.
-        c.items.push(ItemKindDef {id:ItemKindId(10),name:"Primer".into(),kind:ItemKind::Book,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None});
+        c.items.push(ItemKindDef {id:ItemKindId(10),name:"Primer".into(),kind:ItemKind::Book,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None, armor_slot:None});
         c.books.push(a2_content::BookDef {item:ItemKindId(10),craft:None,teaches:(0..7).map(RecipeId).collect(),facts:Vec::new(),min_proficiency:0,from:Origin::Shop(None),copies:None,price:None});
         // An order kept is remembered between the two it was between.
         for name in ["commitment-kept","commitment-broken"] {

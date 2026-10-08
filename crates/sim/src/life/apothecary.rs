@@ -65,7 +65,7 @@ pub fn pack_places(content:&Content,player:&Player)->u32 {
 /// The things of their own a person holds and is not wearing: everything but the weapon
 /// in hand, the armor on their back and a made limb in place of a lost one.
 fn spare_things(player:&Player)->u32 {
-    let worn=|item:&ItemId|player.weapon==Some(*item)||player.armor==Some(*item)||player.fighting.injuries.iter().any(|injury|injury.prosthetic==Some(*item));
+    let worn=|item:&ItemId|player.weapon==Some(*item)||player.armor.contains(*item)||player.fighting.injuries.iter().any(|injury|injury.prosthetic==Some(*item));
     u32::try_from(player.unique_items.iter().filter(|item|!worn(item)).count()).expect("things fit")
 }
 /// The places taken in a person's pack by everything they carry and do not wear.
@@ -453,7 +453,7 @@ pub(crate) mod tests {
         let shelf=[(RemedyKind::QuickDraught,1000,150,None),(RemedyKind::Bandage,1000,0,None),(RemedyKind::SlowDraught,1000,220,None),(RemedyKind::Antidote,1000,0,None),(RemedyKind::Salve,1000,0,Some(ConditionId(1))),(RemedyKind::Poultice,1000,0,None),(RemedyKind::QuickDraught,1500,150,None),(RemedyKind::SmokePot,1000,0,None)];
         for (at,(kind,potency,heals,condition)) in shelf.into_iter().enumerate() {
             let item=ItemKindId(u16::try_from(at+1).unwrap());
-            if at>0 {c.items.push(ItemKindDef {id:item,name:format!("remedy-{at}"),kind:ItemKind::Consumable,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:50,sell_price:12,weapon_type:None});c.vendors[0].stock.push(VendorStockDef {item,price:50});}
+            if at>0 {c.items.push(ItemKindDef {id:item,name:format!("remedy-{at}"),kind:ItemKind::Consumable,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:50,sell_price:12,weapon_type:None, armor_slot:None});c.vendors[0].stock.push(VendorStockDef {item,price:50});}
             c.remedies.push(RemedyDef {item,kind,potency,heals,eases:0,condition});
         }
         c.household.places=PlacesDef {stack:10,stock:20,parts:5,remedy:3};

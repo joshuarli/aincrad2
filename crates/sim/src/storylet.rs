@@ -300,13 +300,21 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
         },
         OfferKind::Friend => Proposal::Friend,
         OfferKind::SellFact => {
-            let fact = facts.valuable.iter().find(|belief| !view.commitments.iter().any(|commitment| {
-                commitment.proposer == view.me.id && commitment.recipient == to && commitment.state == CommitmentState::Kept
-                    && matches!(&commitment.proposal, Proposal::Exchange { give, .. } if give.goods.iter().any(|good| matches!(good, Good::Fact { fact } if *fact == belief.fact)))
-            }))?;
-            Proposal::Exchange { give: Bundle { goods: vec![Good::Fact { fact: fact.fact.clone() }] },
-                want: Bundle { goods: vec![Good::Col { amount: price(u32::from(content.facts[fact.fact.kind.index()].price), storylet.price_multiplier) }] },
-                at: view.me.location, window }
+            if occupation(view,content,to,CareerName::Frontliner) {
+                let facts=crate::agent::boss_navigation_facts_view(view,content)?;
+                let base=facts.iter().try_fold(0u32,|sum,fact|sum.checked_add(u32::from(content.facts[fact.kind.index()].price))).expect("bounded navigation quote fits");
+                let amount=price(base,storylet.price_multiplier);if amount==0 {return None;}
+                Proposal::Exchange {give:Bundle {goods:facts.into_iter().map(|fact|Good::Fact {fact}).collect()},want:Bundle {goods:vec![Good::Col {amount}]},at:view.me.location,window}
+            } else {
+                // Other counterparts retain the generic, single-claim marketplace.
+                let fact = facts.valuable.iter().find(|belief| !view.commitments.iter().any(|commitment| {
+                    commitment.proposer == view.me.id && commitment.recipient == to && commitment.state == CommitmentState::Kept
+                        && matches!(&commitment.proposal, Proposal::Exchange { give, .. } if give.goods.iter().any(|good| matches!(good, Good::Fact { fact } if *fact == belief.fact)))
+                }))?;
+                Proposal::Exchange { give: Bundle { goods: vec![Good::Fact { fact: fact.fact.clone() }] },
+                    want: Bundle { goods: vec![Good::Col { amount: price(u32::from(content.facts[fact.fact.kind.index()].price), storylet.price_multiplier) }] },
+                    at: view.me.location, window }
+            }
         }
         OfferKind::SellMaterials => {
             let material = view.me.inventory.iter().find(|entry| entry.item.is_none() && entry.qty > 0 && content.items[entry.kind.index()].kind == ItemKind::Material);
@@ -513,7 +521,7 @@ mod tests {
         let location = LocationId(0);
         let view = Observation { protocol: PROTOCOL_VERSION, run_end: None, time: Clock { day: 0, minute_of_day: T0_MINUTE_OF_DAY },
             me: SelfStatus {mark:Default::default(), gender:a2_base::Gender::Man,romance:Default::default(),nerve:Default::default(), fame_rung:a2_protocol::FameRung::Unknown,registry:None, whimsy: Default::default(), group:None, medicine: Default::default(), id: PlayerId(0), name: "speaker".into(), alive: true, level: 1, xp: 0, xp_next: 1000, hp: 240, hp_max: 240, fatigue: 0, col: 300, knowledge_sales_this_week: 0, sheet: SheetStatus { background: BackgroundId(0), age: 20, comfort_food: ComfortFoodId(0), budget: 0, traits: Vec::new() },
-                location, explored_locations: vec![], quests: vec![], weapon: None, armor: None, skills: vec![], inventory: vec![], party: None, raid: None,
+                location, explored_locations: vec![], quests: vec![], weapon: None, armor: Default::default(), skills: vec![], inventory: vec![], party: None, raid: None,
                 policy: Policy { potion_below: Permille::new(400), retreat_below: Permille::new(200), tavern_talk: 2, share: ShareMode::Open, fights: FightMode::Habit, encounters: a2_protocol::EncounterPolicy::AvoidStronger, lodging: a2_base::Lodging::Bunk }, injuries: Vec::new(), stress: 0, stress_shaken: u16::MAX , conditions: Vec::new(), habits: Vec::new(), making: Default::default(), larder: Default::default(), pack: Default::default(), home: None, heir: None, leisure: Default::default()},
             mind: MindStatus { traits: vec![], career: None, career_since: SimTime::ZERO, candidate_career: None, candidate_reviews: 0,
                 last_review_day: None, goals: [].into(), intention: None, recent_shock: None, unproductive_training: Vec::new() },
@@ -524,6 +532,105 @@ mod tests {
             relationships: vec![], inbox: vec![], commitments: vec![], opportunities: vec![], failures: vec![], battle: None };
         content.resolve_runtime().unwrap();
         (content, view)
+    }
+
+    fn paid_navigation_fixture()->(Content,Observation) {
+        let (mut content,mut view)=fixture();
+        content.tuning.gossip_facts=0;
+        for id in 0..3 {content.locations.push(a2_content::LocationDef {id:LocationId(id),name:format!("place-{id}"),kind:if id==0 {a2_content::LocationKind::Town}else{a2_content::LocationKind::Field},safe:id==0,level_min:1,level_max:3,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:vec![],monument:false});}
+        content.bosses.push(a2_content::BossDef {id:BossId(0),name:"boss".into(),location:LocationId(2),phases:vec![],sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:100,xp:0,col:0,field:false,raid_min_level:1,raid_min_size:1});
+        content.facts.push(FactKindDef {id:FactKindId(1),name:"route".into(),args:vec![FactType::Location,FactType::Location],value:FactType::Minutes,secrecy:Permille::new(300),news:Permille::new(900),decay_per_day:0,floor:0,cap:256,price:20,lie_allowed:false,truth:None,track:false});
+        for (id,name) in [(0,"smith"),(1,"frontliner")] {content.careers.push(a2_content::CareerDef {id:CareerId(id),name:name.into(),slot:None,goals:vec![],considerations:vec![]});}
+        view.mind.career=Some(CareerId(0));view.beliefs.clear();view.map.places=vec![LocationId(0),LocationId(2)];
+        view.map.ways=vec![MapWay {from:LocationId(0),to:LocationId(1),minutes:20,open:true},MapWay {from:LocationId(1),to:LocationId(2),minutes:30,open:true}];
+        view.relationships.push(RelationshipStatus {fights:0,player:PlayerId(1),trust:600,affinity:100,respect:0,familiarity:Permille::ZERO,friend:false,memories:vec![],seen:None,dead:false,occupation:Some(CareerId(1))});
+        let storylet=&mut content.storylets[0];storylet.name="navigation-sale".into();storylet.offer=Some(OfferKind::SellFact);storylet.requires=vec!["knows-boss".into()];storylet.roles[0].requires=vec!["occupation-frontliner".into(),"trustworthy".into()];storylet.window_minutes=1440;storylet.cooldown_minutes=1440;
+        (content,view)
+    }
+
+    #[test]
+    fn paid_navigation_offer_contains_the_held_room_and_complete_route() {
+        let (mut content,mut view)=paid_navigation_fixture();
+        content.edges.push(a2_content::EdgeDef {id:EdgeId(0),from:LocationId(0),to:LocationId(2),minutes:1,hidden:true,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always});
+        let offered=offers(&view,&content,1);assert_eq!(offered.len(),1);
+        let Act::Propose {to,proposal:Proposal::Exchange {give,want,..},..}=&offered[0].act else {panic!("paid route must be an exchange");};
+        assert_eq!(*to,PlayerId(1));
+        assert_eq!(give.goods,vec![Good::Fact {fact:FactRef {kind:FactKindId(0),a:2,b:0}},Good::Fact {fact:FactRef {kind:FactKindId(1),a:0,b:1}},Good::Fact {fact:FactRef {kind:FactKindId(1),a:1,b:2}}]);
+        assert_eq!(want.goods,vec![Good::Col {amount:80}]);
+        assert!(view.beliefs.is_empty(),"advertisement construction must not change the speaker's knowledge");
+        let proposal=if let Act::Propose {proposal,..}=&offered[0].act {proposal.clone()}else{unreachable!()};
+        view.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:view.me.id,recipient:PlayerId(1),proposal,state:CommitmentState::Proposed,obligations:vec![],offered_items:vec![],window:None,location:Some(view.me.location)});
+        assert!(offers(&view,&content,1).is_empty(),"an active exchange suppresses another navigation offer to that buyer");
+    }
+
+    #[test]
+    fn paid_navigation_offer_requires_publishable_room_and_open_credible_route() {
+        let (content,view)=paid_navigation_fixture();
+        let mut blocked=view.clone();blocked.map.ways[1].open=false;
+        assert!(offers(&blocked,&content,1).is_empty(),"a barred mapped stair cannot be advertised as open");
+        let mut perceived=view.clone();perceived.map.ways.clear();perceived.here.routes.push(RouteStatus {to:LocationId(2),minutes:1,fee:0});
+        assert!(offers(&perceived,&content,1).is_empty(),"a perceived shortcut without a held claim cannot be sold");
+        let mut told=view.clone();told.map.ways.pop();
+        told.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(1),a:1,b:2},value:30,confidence:Permille::new(299),source:BeliefSource::Told {source:PlayerId(2)},learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:1});
+        assert!(offers(&told,&content,1).is_empty(),"an untrusted route cannot complete the proof");
+        told.beliefs[0].confidence=Permille::new(300);assert_eq!(offers(&told,&content,1).len(),1,"a credible held claim may complete the proof");
+        let mut denied=view.clone();denied.map.ways.pop();denied.map.places.pop();
+        denied.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(0),a:2,b:0},value:-1,confidence:Permille::ONE,source:BeliefSource::Observed,learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:0});
+        assert!(offers(&denied,&content,1).is_empty(),"the seller must positively hold that the room exists");
+        let mut unknown=view.clone();unknown.map=MapStatus::default();
+        assert!(offers(&unknown,&content,1).is_empty(),"an unheld boss room cannot be invented");
+        let mut untrusted=view.clone();untrusted.relationships[0].trust=-1;
+        assert!(offers(&untrusted,&content,1).is_empty());
+        let mut other=view.clone();other.relationships[0].occupation=Some(CareerId(0));
+        assert!(offers(&other,&content,1).is_empty(),"the authored role requires a known frontliner");
+        let mut generic=content.clone();generic.storylets[0].roles[0].requires.clear();
+        let sale=offers(&other,&generic,1);let Act::Propose {proposal:Proposal::Exchange {give,..},..}=&sale[0].act else {panic!("generic fact exchange");};
+        assert_eq!(give.goods,vec![Good::Fact {fact:FactRef {kind:FactKindId(0),a:0,b:0}}],"non-frontliner sales retain their generic single-fact selection");
+    }
+
+    #[test]
+    fn paid_navigation_offer_does_not_trim_an_oversized_route() {
+        let (mut content,mut view)=paid_navigation_fixture();let template=content.locations[1].clone();
+        for id in 3..17 {content.locations.push(a2_content::LocationDef {id:LocationId(id),name:format!("place-{id}"),..template.clone()});}
+        content.bosses[0].location=LocationId(16);view.map.places=vec![LocationId(0),LocationId(16)];
+        view.map.ways=(0..16).map(|id|MapWay {from:LocationId(id),to:LocationId(id+1),minutes:10,open:true}).collect();
+        assert!(offers(&view,&content,1).is_empty(),"sixteen edges plus the room exceed the complete advertisement bound");
+        content.bosses[0].location=LocationId(15);view.map.places=vec![LocationId(0),LocationId(15)];view.map.ways.pop();
+        let sale=offers(&view,&content,1);let Act::Propose {proposal:Proposal::Exchange {give,..},..}=&sale[0].act else {panic!("complete navigation exchange");};
+        assert_eq!(give.goods.len(),16,"fifteen edges and the room fit the existing fact budget");
+    }
+
+    #[test]
+    fn paid_navigation_claims_are_learned_only_after_payment_and_presence() {
+        let (navigation,_)=paid_navigation_fixture();let mut content=crate::tests::fixture();
+        content.locations=navigation.locations;content.bosses=navigation.bosses;content.facts=navigation.facts;content.careers=navigation.careers;content.storylets=navigation.storylets;content.tuning.gossip_facts=0;
+        for name in ["commitment-kept","fair-trade"] {content.rel_rules.push(a2_content::RelRuleDef {id:RelRuleId(u16::try_from(content.rel_rules.len()).unwrap()),name:name.into(),trust:0,affinity:0,respect:0,familiarity:0,memory:false});}
+        content.edges=vec![a2_content::EdgeDef {id:EdgeId(0),from:LocationId(0),to:LocationId(1),minutes:20,hidden:false,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always},a2_content::EdgeDef {id:EdgeId(1),from:LocationId(1),to:LocationId(2),minutes:30,hidden:true,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always}];
+        let mut world=crate::World::new(&content,&a2_battle::BattlePack::default(),1);world.queue.clear();world.decision_queue.clear();
+        world.players[0].mind.career=Some(CareerId(0));world.players[1].mind.career=Some(CareerId(1));
+        world.players[0].map.show(LocationId(2));world.players[0].map.draw(EdgeId(1),true);
+        world.players[0].relations.push(crate::state::Relationship {fights:0,to:PlayerId(1),trust:a2_base::fixed::Signed::new(600),affinity:a2_base::fixed::Signed::new(100),respect:Permille::ZERO,familiarity:Permille::ZERO,friend:false,memories:vec![],seen:None,last_contact:0,dead:false,occupation:Some(CareerId(1))});
+        let offer=offers(&world.observe(PlayerId(0)),&world.content,1).pop().expect("held navigation advertisement");
+        let Act::Propose {to,proposal,via}=offer.act else {panic!("exchange advertisement");};
+        let key=crate::state::FactKey {kind:FactKindId(1),a:1,b:2};
+        let wallets=(world.players[0].wallet,world.players[1].wallet);
+        world.propose(PlayerId(0),to,proposal,via).unwrap();
+        assert!(world.knowledge_of(PlayerId(1),&key).is_none(),"the proposal advertises keys, not the claimed route value");
+        assert_eq!((world.players[0].wallet,world.players[1].wallet),wallets);
+        world.players[1].body.location=LocationId(1);
+        let message=*world.players[1].standing.inbox.last().unwrap();world.reply(PlayerId(1),message,true).unwrap();
+        world.settle_commitments(PlayerId(0));
+        assert!(world.knowledge_of(PlayerId(1),&key).is_none(),"acceptance without both people's presence cannot deliver navigation");
+        assert_eq!((world.players[0].wallet,world.players[1].wallet),wallets);
+        world.players[1].body.location=LocationId(0);world.players[1].wallet=0;world.settle_commitments(PlayerId(1));
+        assert!(world.knowledge_of(PlayerId(1),&key).is_none(),"both people's presence without payment cannot deliver navigation");
+        world.players[1].wallet=wallets.1;world.settle_commitments(PlayerId(1));
+        assert_eq!(world.players[1].beliefs.iter().find(|b|b.key==key).unwrap().value,30);
+        assert!(!world.players[1].map.has_way(EdgeId(1)),"a sold route is a belief until the buyer walks it");
+        assert!(!world.players[1].map.shows(LocationId(2)),"buying room knowledge does not chart an unvisited room");
+        assert_eq!((world.players[0].wallet,world.players[1].wallet),(wallets.0+80,wallets.1-80));
+        world.settle_commitments(PlayerId(1));assert_eq!((world.players[0].wallet,world.players[1].wallet),(wallets.0+80,wallets.1-80),"a closed exchange cannot pay twice");
+        assert_eq!(world.players.iter().map(|p|u64::from(p.wallet)).sum::<u64>()+world.money_sinks,world.money_initial+world.money_sources);
     }
 
     #[test]
@@ -586,7 +693,7 @@ mod tests {
         }
         assert!(offers(&view, &content, 42).is_empty());
         view.here.players.clear();
-        assert_eq!(offers(&view, &content, 42).len(), 1);
+        assert!(offers(&view, &content, 42).is_empty(), "a known reachable meeting can be sought while its caller is elsewhere");
     }
 
     #[test]

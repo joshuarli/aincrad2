@@ -83,9 +83,15 @@ pub(super) fn route(view: &Deliberation, content: &Content, target: LocationId) 
 /// search held when it reached that location, least minutes first, then least fares,
 /// then least location id. Equal routes use the first step with the least id.
 pub(super) fn shortest_routes(view: &AgentView<'_>, content: &Content) -> Vec<Option<(u32, LocationId)>> {
+    search_routes(view,content,&known_routes(view,content,false),None).0
+}
+
+type KnownWay=(LocationId,LocationId,u32,u32);
+
+fn known_routes(view:&AgentView<'_>,content:&Content,publishable:bool)->Vec<KnownWay> {
     let start = view.me.location;
     let mut known = Vec::<(LocationId, LocationId, u32, u32)>::new();
-    for r in &view.here.routes { known.push((start, r.to, u32::from(r.minutes),r.fee)); }
+    if !publishable {for r in &view.here.routes { known.push((start, r.to, u32::from(r.minutes),r.fee)); }}
     let remembered_fee=|from,to,minutes:u32|if minutes==0 {content.hub_travel_fee(from,to).expect("instant remembered routes connect paid floor hubs")}else{0};
     for way in view.map.ways().filter(|way| way.open) { known.push((way.from, way.to, u32::from(way.minutes),remembered_fee(way.from,way.to,u32::from(way.minutes)))); }
     if let Some(kind) = fact_kind(content, FactName::Route) {
@@ -98,18 +104,37 @@ pub(super) fn shortest_routes(view: &AgentView<'_>, content: &Content) -> Vec<Op
     }
     known.sort_unstable();
     known.dedup();
+    if publishable {
+        let Some(kind)=fact_kind(content,FactName::Route) else {return Vec::new();};
+        known.retain(|&(from,to,minutes,_)|!view.map.way(from,to).is_some_and(|way|!way.open)&&view.knowledge_of(content,&FactRef {kind,a:u32::from(from.0),b:u32::from(to.0)})
+            .is_some_and(|held|held.confidence.get()>=content.tuning.assumption_confidence&&u32::try_from(held.value).ok()==Some(minutes)));
+    }
+    known
+}
+
+// Travel and publication use the same fare-aware search and tie order. Publication
+// records ancestry only for its held-edge network; ordinary route queries retain
+// their existing perception-first answers without allocating predecessor records.
+fn search_routes(view:&AgentView<'_>,content:&Content,known:&[KnownWay],proof_target:Option<LocationId>)->(Vec<Option<(u32,LocationId)>>,Option<Vec<KnownWay>>) {
+    let start=view.me.location;
     let mut reached = vec![None::<(u32, LocationId)>; content.locations.len()];
-    if start.index() >= reached.len() { return reached; }
+    if start.index() >= reached.len() { return (reached,None); }
     // A faster route can consume more fares than a slower one. Keep the best
     // answer for each amount spent so an affordable onward route is not lost.
     let mut costs=std::collections::BTreeMap::from([((start,0u32),(0u32,start,false))]);
+    let mut ancestry=proof_target.map(|_|std::collections::BTreeMap::<(LocationId,u32),((LocationId,u32),usize)>::new());
     loop {
-        let Some((&(current,spent),&(cost,first,_)))=costs.iter().filter(|(_,(_,_,visited))|!*visited).min_by_key(|((location,spent),(cost,_,_))|(*cost,*spent,*location)) else {return reached;};
+        let Some((&(current,spent),&(cost,first,_)))=costs.iter().filter(|(_,(_,_,visited))|!*visited).min_by_key(|((location,spent),(cost,_,_))|(*cost,*spent,*location)) else {return (reached,None);};
         // The answer for a place is fixed when the search arrives there; a later equal
         // way through a place already left never replaces it.
         if reached[current.index()].is_none() {reached[current.index()] = Some((cost, first));}
+        if proof_target==Some(current) {
+            let ancestry=ancestry.as_ref().expect("proof search records ancestry");let mut cursor=(current,spent);let mut proof=Vec::new();
+            while cursor!=(start,0) {let &(previous,way)=ancestry.get(&cursor).expect("a reached proof state has a predecessor");proof.push(known[way]);cursor=previous;assert!(proof.len()<=ancestry.len(),"route ancestry contains a cycle");}
+            proof.reverse();return (reached,Some(proof));
+        }
         costs.get_mut(&(current,spent)).expect("reachable node").2=true;
-        for &(a, b, minutes, fee) in &known {
+        for (way,&(a, b, minutes, fee)) in known.iter().enumerate() {
             let next = if a == current { b } else if b == current { a } else { continue };
             if next.index() >= reached.len() { continue; }
             let Some(next_spent)=spent.checked_add(fee) else {continue;};
@@ -120,9 +145,23 @@ pub(super) fn shortest_routes(view: &AgentView<'_>, content: &Content) -> Vec<Op
             let candidate = (next_cost, next_first);
             if costs.range((next,0)..=(next,next_spent)).any(|(_, (cost,first,_))|(*cost,*first)<=candidate) {continue;}
             let key=(next,next_spent);
-            if costs.get(&key).is_none_or(|(cost,first,visited)|!*visited&&candidate<(*cost,*first)) {costs.insert(key,(candidate.0,candidate.1,false));}
+            if costs.get(&key).is_none_or(|(cost,first,visited)|!*visited&&candidate<(*cost,*first)) {costs.insert(key,(candidate.0,candidate.1,false));if let Some(ancestry)=&mut ancestry {ancestry.insert(key,((current,spent),way));}}
         }
     }
+}
+
+/// A complete sale of the observer's standing boss room and shortest held route.
+/// Perceived but unheld ways cannot be published, and a partial route is not sold.
+/// The complete claim set shares a guide's structural budget of sixteen facts.
+pub fn boss_navigation_facts_view(view:&AgentView<'_>,content:&Content)->Option<Vec<FactRef>> {
+    let boss=standing_boss(view,content)?;let exists=fact_kind(content,FactName::LocationExists)?;
+    let room=FactRef {kind:exists,a:u32::from(boss.location.0),b:0};
+    view.knowledge_of(content,&room).filter(|held|held.value>0&&held.confidence.get()>=content.tuning.assumption_confidence)?;
+    let route=fact_kind(content,FactName::Route)?;
+    let proof=search_routes(view,content,&known_routes(view,content,true),Some(boss.location)).1?;
+    let mut facts=vec![room];facts.extend(proof.into_iter().map(|(from,to,_,_)|FactRef {kind:route,a:u32::from(from.0),b:u32::from(to.0)}));
+    facts.sort_by_key(|fact|(fact.kind,fact.a,fact.b));facts.dedup();
+    (facts.len()<=16).then_some(facts)
 }
 
 pub fn travel_minutes_view(view: &AgentView<'_>, content: &Content, target: LocationId) -> Option<u32> {
@@ -425,20 +464,22 @@ pub(super) fn known_page_vendor(view: &Deliberation, content: &Content) -> Optio
         }).min().map(|(_, _, location)| location)
 }
 
-pub(super) fn owned_armor_defense(view: &AgentView<'_>, content: &Content) -> u16 {
-    view.me.inventory.iter().filter(|entry| entry.item.is_some() && content.items[entry.kind.index()].kind == ItemKind::Armor)
+pub(super) fn owned_armor_defense(view: &AgentView<'_>, content: &Content, slot:a2_base::ArmorSlot) -> u16 {
+    view.me.inventory.iter().filter(|entry| entry.item.is_some() && !content.is_retired(entry.kind)
+        && content.items[entry.kind.index()].armor_slot == Some(slot) && equipment_works(content,entry.kind,entry.durability))
         .map(|entry| content.items[entry.kind.index()].defense)
-        .chain(view.me.armor.iter().map(|armor| content.items[armor.kind.index()].defense)).max().unwrap_or(0)
+        .chain(view.me.armor.get(slot).filter(|armor|equipment_works(content,armor.kind,armor.durability)).map(|armor| content.items[armor.kind.index()].defense)).max().unwrap_or(0)
 }
 
 // Known prices and routes identify a supplier; the actor's own equipment sets
 // the improvement. An unequipped owned coat already meets that preparation need.
 pub(super) fn armor_supply(view: &Deliberation, content: &Content) -> Option<(LocationId, ItemKindId, u16)> {
-    let owned = owned_armor_defense(view, content);
     let means=life::means(view,content);
-    let affordable = if working_equipment_owned(view,content,ItemKind::Armor) {means.spare()} else {means.free};
     let candidate = |location: LocationId, kind: ItemKindId, price: u32| {
         let item = content.items.get(kind.index())?;
+        let slot=item.armor_slot?;
+        let owned=owned_armor_defense(view,content,slot);
+        let affordable=if working_armor_owned(view,content,slot) {means.spare()} else {means.free};
         if location.index() >= content.locations.len() || content.is_retired(location) || content.is_retired(kind) || item.kind != ItemKind::Armor || item.defense <= owned || price > affordable { return None; }
         if !life::purchase_fits(view,content,kind,1) {return None;}
         route(view, content, location).map(|(_, minutes)| (location, kind, item.defense - owned, price, minutes))
@@ -693,6 +734,27 @@ mod tests {
     }
 
     #[test]
+    fn navigation_proof_shares_route_fares_and_ascending_id_ties() {
+        let mut content=pack();content.tuning.gate_fee=5;
+        for place in &mut content.locations {place.kind=LocationKind::Town;place.safe=true;}
+        let floor=|number,place|FloorDef {number,locations:vec![place],boss:None,monsters:vec![],items:vec![],vendors:vec![],quests:vec![]};
+        content.floors=vec![floor(1,LocationId(0)),floor(2,LocationId(1)),floor(3,LocationId(2))];
+        content.bosses.push(BossDef {id:BossId(0),name:"boss".into(),location:LocationId(2),phases:vec![],sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:100,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:1});
+        let mut actor=view();actor.me.col=5;actor.map.places=vec![LocationId(0),LocationId(2)];actor.map.ways=vec![MapWay {from:LocationId(0),to:LocationId(1),minutes:0,open:true},MapWay {from:LocationId(1),to:LocationId(2),minutes:0,open:true},MapWay {from:LocationId(0),to:LocationId(2),minutes:30,open:true}];actor.here.routes.clear();
+        let held=subjective(&actor,&mut content);
+        assert_eq!(boss_navigation_facts_view(&held,&content),Some(vec![FactRef {kind:FactKindId(0),a:2,b:0},FactRef {kind:FactKindId(2),a:0,b:2}]));
+        actor.me.col=10;let held=subjective(&actor,&mut content);
+        assert_eq!(boss_navigation_facts_view(&held,&content),Some(vec![FactRef {kind:FactKindId(0),a:2,b:0},FactRef {kind:FactKindId(2),a:0,b:1},FactRef {kind:FactKindId(2),a:1,b:2}]));
+        content.floors.clear();let template=content.locations[1].clone();content.locations.push(LocationDef {id:LocationId(3),name:"room".into(),..template});content.bosses[0].location=LocationId(3);
+        actor.map.places=vec![LocationId(0),LocationId(3)];actor.map.ways=vec![MapWay {from:LocationId(0),to:LocationId(2),minutes:20,open:true},MapWay {from:LocationId(2),to:LocationId(3),minutes:20,open:true},MapWay {from:LocationId(0),to:LocationId(1),minutes:20,open:true},MapWay {from:LocationId(1),to:LocationId(3),minutes:20,open:true}];
+        let held=subjective(&actor,&mut content);
+        assert_eq!(boss_navigation_facts_view(&held,&content),Some(vec![FactRef {kind:FactKindId(0),a:3,b:0},FactRef {kind:FactKindId(2),a:0,b:1},FactRef {kind:FactKindId(2),a:1,b:3}]));
+        for way in &mut actor.map.ways {if way.to==LocationId(3) {way.open=false;}}
+        actor.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(2),a:1,b:3},value:20,..zone_belief(0,0)});let held=subjective(&actor,&mut content);
+        assert!(boss_navigation_facts_view(&held,&content).is_none(),"a currently barred map cannot be sold as an older positive route claim");
+    }
+
+    #[test]
     fn dungeon_caution_requires_present_active_credible_companions() {
         let mut content = pack();
         content.locations[2].kind = LocationKind::Labyrinth;
@@ -914,7 +976,7 @@ mod tests {
     #[test]
     fn an_armor_supplier_requires_a_confident_price_and_a_known_affordable_route() {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "coat".into(), kind: ItemKind::Armor, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 6, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 150, sell_price: 0, weapon_type: None });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "coat".into(), kind: ItemKind::Armor, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 6, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 150, sell_price: 0, weapon_type: None, armor_slot: Some(a2_base::ArmorSlot::Torso) });
         content.facts.push(FactKindDef { id: FactKindId(3), name: "vendor-price".into(), args: vec![], value: FactType::Col, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
         let mut actor = view();
         actor.me.col = 150;
@@ -944,7 +1006,7 @@ mod tests {
         content.verbs[1].name="fight-boss".into();content.verbs[1].resolver="fight-boss".into();
         content.methods[0].name="continue-formed-raid".into();
         content.methods[0].steps[0].selector=Some("own-raid-boss-room".into());
-        for (id,attack) in [(0,10),(1,20)] {content.items.push(ItemKindDef {id:ItemKindId(id),name:format!("weapon-{id}"),kind:ItemKind::Weapon,rarity:ItemRarity::Common,attack,defense:0,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:150,sell_price:0,weapon_type:None});}
+        for (id,attack) in [(0,10),(1,20)] {content.items.push(ItemKindDef {id:ItemKindId(id),name:format!("weapon-{id}"),kind:ItemKind::Weapon,rarity:ItemRarity::Common,attack,defense:0,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:150,sell_price:0,weapon_type:None, armor_slot: None});}
         content.facts.push(FactKindDef {id:FactKindId(3),name:"vendor-price".into(),args:vec![],value:FactType::Col,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,floor:0,cap:256,price:0,lie_allowed:false,truth:None,track:false});
         content.verbs.push(VerbDef {id:VerbId(2),name:"buy".into(),kind:VerbKind::Act,resolver:"buy".into(),describe:String::new(),min_minutes:0,max_minutes:0,fatigue_per_hour:0,learns:vec![],chronicles:vec![]});
         content.methods.push(MethodDef {id:MethodId(1),name:"buy-weapon-for-boss".into(),says:String::new(),goal:GoalKindId(0),min_minutes:60,
@@ -972,7 +1034,7 @@ mod tests {
     fn equipment_suppliers_require_room_at_local_and_distant_shops() {
         for kind in [ItemKind::Weapon,ItemKind::Armor] {
             let mut content=pack();content.apothecary.pack_places=1;
-            content.items.push(ItemKindDef {id:ItemKindId(0),name:"equipment".into(),kind,rarity:ItemRarity::Common,attack:20,defense:6,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:150,sell_price:0,weapon_type:None});
+            content.items.push(ItemKindDef {id:ItemKindId(0),name:"equipment".into(),kind,rarity:ItemRarity::Common,attack:20,defense:6,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:150,sell_price:0,weapon_type:None, armor_slot: (kind == ItemKind::Armor).then_some(a2_base::ArmorSlot::Torso)});
             content.facts.push(FactKindDef {id:FactKindId(3),name:"vendor-price".into(),args:vec![],value:FactType::Col,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,floor:0,cap:256,price:0,lie_allowed:false,truth:None,track:false});
             let mut actor=view();actor.me.col=150;actor.me.pack.places=1;actor.me.pack.used=1;
             actor.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(3),a:1,b:0},value:150,..zone_belief(1,150)});

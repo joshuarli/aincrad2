@@ -4,13 +4,14 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 45;
+pub const PACK_FORMAT: u32 = 46;
 
 #[macro_use]
 pub mod stats;
 mod native_chronicles;
 mod definitions;
 pub use definitions::*;
+pub use a2_base::ArmorSlot;
 pub mod fighting;
 mod apothecary;
 pub use apothecary::{ApothecaryDef, RemedyDef, RemedyKind, MAX_BELT, REMEDY_KINDS};
@@ -356,11 +357,19 @@ impl Content {
                 expected: PACK_FORMAT,
             });
         }
+        c.validate_armor_slots().map_err(LoadError::Runtime)?;
         c.validate_dwelling_capacities().map_err(LoadError::Runtime)?;
         c.validate_public_briefings().map_err(LoadError::Runtime)?;
         c.resolve_runtime().map_err(LoadError::Runtime)?;
         if !c.meta.sources.is_empty() && c.retired.is_empty() { c.validate_runtime().map_err(LoadError::Runtime)?; }
         Ok(c)
+    }
+
+    fn validate_armor_slots(&self)->Result<(),String> {
+        for item in &self.items {
+            if (item.kind==ItemKind::Armor)!=item.armor_slot.is_some() {return Err(format!("item {}: every armor item requires an armor slot; other items cannot have one",item.name));}
+        }
+        Ok(())
     }
 
     // Receipt capacities also constrain partial packs that omit full runtime validation.
@@ -420,6 +429,17 @@ mod tests {
         let back = Content::from_bytes(&c.to_bytes()).unwrap();
         assert_eq!(back, c);
         assert_eq!(back.fingerprint(), c.fingerprint());
+    }
+
+    #[test]
+    fn armor_slots_are_required_only_for_armor_when_loading() {
+        let mut content=Content::empty("armor-slots");
+        content.items.push(ItemKindDef {id:a2_base::ids::ItemKindId(0),name:"Coat".into(),kind:ItemKind::Armor,rarity:ItemRarity::Common,attack:0,defense:10,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:0,sell_price:0,weapon_type:None,armor_slot:Some(ArmorSlot::Torso)});
+        assert_eq!(Content::from_bytes(&content.to_bytes()).unwrap(),content);
+        content.items[0].armor_slot=None;
+        assert!(Content::from_bytes(&content.to_bytes()).unwrap_err().to_string().contains("every armor item requires an armor slot"));
+        content.items[0].kind=ItemKind::Material;content.items[0].armor_slot=Some(ArmorSlot::Torso);
+        assert!(Content::from_bytes(&content.to_bytes()).unwrap_err().to_string().contains("other items cannot have one"));
     }
 
     #[test]

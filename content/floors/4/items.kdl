@@ -300,6 +300,7 @@ world {
     item "Reed Cap" {
         rarity "common"
         kind "armor"
+        armor-slot "head"
         defense 12
         durability 222
         buy-price 2023
@@ -310,6 +311,7 @@ world {
     item "Shell Lamellar" {
         rarity "common"
         kind "armor"
+        armor-slot "torso"
         defense 21
         durability 232
         buy-price 2272
@@ -320,6 +322,7 @@ world {
     item "Canal Mail Sleeves" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "arms"
         defense 21
         durability 242
         buy-price 2521
@@ -330,6 +333,7 @@ world {
     item "Boatman's Leggings" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "legs"
         defense 12
         durability 252
         buy-price 2771
@@ -340,6 +344,7 @@ world {
     item "Floodgate Buckler" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "shield"
         defense 24
         durability 262
         buy-price 3020
@@ -350,6 +355,7 @@ world {
     item "Rovia Plain Armguards" {
         rarity "common"
         kind "armor"
+        armor-slot "arms"
         defense 15
         durability 226
         buy-price 2025
@@ -360,6 +366,7 @@ world {
     item "Rovia Plain Leggings" {
         rarity "common"
         kind "armor"
+        armor-slot "legs"
         defense 15
         durability 232
         buy-price 2121

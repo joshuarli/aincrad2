@@ -300,6 +300,7 @@ world {
     item "Quarry Helm" {
         rarity "common"
         kind "armor"
+        armor-slot "head"
         defense 27
         durability 278
         buy-price 5180
@@ -310,6 +311,7 @@ world {
     item "Redscale Vest" {
         rarity "common"
         kind "armor"
+        armor-slot "torso"
         defense 24
         durability 288
         buy-price 5817
@@ -320,6 +322,7 @@ world {
     item "Mason Bracers" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "arms"
         defense 27
         durability 298
         buy-price 6455
@@ -330,6 +333,7 @@ world {
     item "Cliffwalker Greaves" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "legs"
         defense 12
         durability 308
         buy-price 7093
@@ -340,6 +344,7 @@ world {
     item "Block-Ward Shield" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "shield"
         defense 27
         durability 318
         buy-price 7730
@@ -350,6 +355,7 @@ world {
     item "Stachion Plain Armguards" {
         rarity "common"
         kind "armor"
+        armor-slot "arms"
         defense 15
         durability 281
         buy-price 5181
@@ -360,6 +366,7 @@ world {
     item "Stachion Plain Leggings" {
         rarity "common"
         kind "armor"
+        armor-slot "legs"
         defense 15
         durability 287
         buy-price 5424

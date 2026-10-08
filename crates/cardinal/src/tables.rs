@@ -336,11 +336,13 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
             "item"=>{
                 let kind=ItemKind::parse(&r.s("kind")?).ok_or_else(||source.error("unknown item kind"))?;
                 let rarity=ItemRarity::parse(&r.s("rarity")?).ok_or_else(||source.error("unknown item rarity"))?;
+                let armor_slot=text(node,"armor-slot").map(|name|a2_base::ArmorSlot::parse(&name).ok_or_else(||source.error(format!("unknown armor-slot {name}")))).transpose()?;
+                if (kind==ItemKind::Armor)!=armor_slot.is_some() {return Err(source.error("every armor item requires an armor-slot; other items cannot have one"));}
                 let weapon_type=text(node,"weapon-type").map(|name|r.id("weapon-type",&name).map(WeaponTypeId)).transpose()?;
                 // A weapon is of one type, which is what an aptitude is for; nothing else is of any.
                 if kind!=ItemKind::Weapon && weapon_type.is_some() {return Err(source.error("only a weapon has a weapon-type"));}
                 if kind==ItemKind::Weapon && weapon_type.is_none() {return Err(source.error("a weapon needs a weapon-type"));}
-                pack.items.push(ItemKindDef{id:ItemKindId(r.own()?),name:name()?,kind,rarity,attack:r.opt_n("attack")?,defense:r.opt_n("defense")?,per_plus:r.opt_n("per-plus")?,max_plus:r.opt_n("max-plus")?,durability:r.opt_n("durability")?,heal:r.opt_n("heal")?,buy_price:r.n("buy-price")?,sell_price:r.n("sell-price")?,weapon_type});
+                pack.items.push(ItemKindDef{id:ItemKindId(r.own()?),name:name()?,kind,rarity,attack:r.opt_n("attack")?,defense:r.opt_n("defense")?,per_plus:r.opt_n("per-plus")?,max_plus:r.opt_n("max-plus")?,durability:r.opt_n("durability")?,heal:r.opt_n("heal")?,buy_price:r.n("buy-price")?,sell_price:r.n("sell-price")?,weapon_type,armor_slot});
             }
             "vendor"=>{let stock=children(node).iter().filter(|node|node.name()=="stock").map(|node|Ok(VendorStockDef{item:ItemKindId(r.id("item",string(node,0).ok_or_else(||source.error("stock requires item"))?)?),price:property(&r,node,"price")?})).collect::<Result<_>>()?;pack.vendors.push(VendorDef{id:VendorId(r.own()?),name:name()?,location:LocationId(r.reference("location","location")?),smith:r.b("smith")?,stock});}
             "quest"=>pack.quests.push(QuestDef{id:QuestId(r.own()?),name:name()?,location:LocationId(r.reference("location","location")?),needs:ItemKindId(r.reference("needs","item")?),quantity:r.n("quantity")?,reward:ItemKindId(r.reference("reward","item")?),teaches:children(node).iter().filter(|child|child.name()=="teach").map(|child|quest_fact(&r,nodes,child)).collect::<Result<_>>()?}),
@@ -834,7 +836,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "background"=>&["title","ages","cost","grant","comfort-food","first-line"],
         "cast"=>&["handle","real-name","tier","gender","age","background","budget","comfort-food","weapon-type","temperament","trait","friend","starts","starts-with"],
         "boss"=>&["location","sentinel","reward","recommended-power","xp","col","phase","field","raid-min-level","raid-min-size"],
-        "item"=>&["kind","rarity","attack","defense","per-plus","max-plus","durability","heal","buy-price","sell-price","weapon-type"],
+        "item"=>&["kind","rarity","attack","defense","per-plus","max-plus","durability","heal","buy-price","sell-price","weapon-type","armor-slot"],
         "vendor"=>&["location","smith","stock"],"shelf"=>&["stock"],"pages"=>&["teaches"],"briefing"=>&["teach"],
         "quest"=>&["location","needs","quantity","reward","teach"],
         "fact"=>&["args","value","truth","secrecy","news","decay-per-day","price","lie-allowed","track","floor","cap"],

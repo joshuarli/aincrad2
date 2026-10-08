@@ -300,6 +300,7 @@ world {
     item "Riverguard Helm" {
         rarity "common"
         kind "armor"
+        armor-slot "head"
         defense 24
         durability 306
         buy-price 8288
@@ -310,6 +311,7 @@ world {
     item "Lizard Scale Coat" {
         rarity "common"
         kind "armor"
+        armor-slot "torso"
         defense 24
         durability 316
         buy-price 9308
@@ -320,6 +322,7 @@ world {
     item "Tide Bracers" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "arms"
         defense 12
         durability 326
         buy-price 10328
@@ -330,6 +333,7 @@ world {
     item "Dune Greaves" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "legs"
         defense 15
         durability 336
         buy-price 11348
@@ -340,6 +344,7 @@ world {
     item "Sunscale Shield" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "shield"
         defense 27
         durability 346
         buy-price 12368
@@ -350,6 +355,7 @@ world {
     item "Rixio Plain Armguards" {
         rarity "common"
         kind "armor"
+        armor-slot "arms"
         defense 15
         durability 311
         buy-price 8289
@@ -360,6 +366,7 @@ world {
     item "Rixio Plain Leggings" {
         rarity "common"
         kind "armor"
+        armor-slot "legs"
         defense 15
         durability 317
         buy-price 8682

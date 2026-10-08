@@ -16,10 +16,14 @@ impl Ctx<'_> {
             .chain(player.larder.pantry.iter().filter(|held|content.remedy(held.kind).is_some()).map(|held|thing(Ref::Graded(held.kind,held.grade),format!("×{}",held.qty)))).collect();
         // A pack that says nothing of places bounds nobody, and so has no count to give.
         let places=a2_sim::life::apothecary::pack_places(content,player);
-        // Someone with nothing on them at all has no drawing.
-        if player.weapon.is_none()&&player.armor.is_none()&&belt.is_empty()&&pack.is_empty() {return String::new();}
+        let armor:Vec<Value>=a2_base::ArmorSlot::ALL.iter().map(|&slot|context! {
+            label=>super::super::proper_name(slot.name()),item=>player.armor.get(slot).map(|item|{
+                let held=&self.saved.world.items[item.index()];let def=&content.items[held.kind.index()];
+                thing(Ref::Gear(item),format!("Durability {} / {} · Defense {}",held.durability,def.durability,def.defense))
+            }),
+        }).collect();
         self.assets.render("kit.html",context! {
-            weapon=>player.weapon.map(piece),armor=>player.armor.map(piece),
+            weapon=>player.weapon.map(piece),armor,
             made=>player.fighting.injuries.iter().filter_map(|injury|injury.prosthetic).map(piece).collect::<Vec<_>>(),
             belt,pack,
             places=>(places!=u32::MAX).then_some(places),used=>a2_sim::life::apothecary::pack_used(content,player),

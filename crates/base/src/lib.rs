@@ -7,6 +7,7 @@
 
 pub mod condition;
 pub mod fixed;
+pub mod equipment;
 pub mod fixed_vec;
 pub mod ids;
 pub mod identity;
@@ -16,8 +17,9 @@ pub mod rng;
 pub mod time;
 
 pub use condition::Condition;
+pub use equipment::ArmorLoadout;
 pub use identity::Gender;
 pub use fixed::{Curve, Permille, Score, Signed};
 pub use time::SimTime;
 pub use fixed_vec::FixedVec;
-pub use lists::{GroupLoot, Lodging, Part, Station, Stock, Weather};
+pub use lists::{ArmorSlot, GroupLoot, Lodging, Part, Station, Stock, Weather};

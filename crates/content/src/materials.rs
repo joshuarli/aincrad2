@@ -72,7 +72,7 @@ mod tests {
     use super::*;
     use crate::{ItemKind, ItemKindDef, ItemRarity, QuestDef};
 
-    fn item(id:u16,kind:ItemKind)->ItemKindDef {ItemKindDef {id:ItemKindId(id),name:format!("item-{id}"),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None}}
+    fn item(id:u16,kind:ItemKind)->ItemKindDef {ItemKindDef {id:ItemKindId(id),name:format!("item-{id}"),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None, armor_slot:if kind==crate::ItemKind::Armor {Some(a2_base::ArmorSlot::Torso)}else{None}}}
 
     #[test]
     fn bulk_is_asked_for_by_its_worth_and_anything_else_by_the_count() {

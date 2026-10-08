@@ -91,7 +91,7 @@ fn economy_preparation_keeps_bed_and_meals_after_queued_purchases() {
     scene.content.locations[0].inn_price=10;
     scene.content.leisure.day.keep_days=3;scene.content.leisure.day.meals_a_day=2;
     let bread=ItemKindId(u16::try_from(scene.content.items.len()).unwrap());
-    scene.content.items.push(a2_content::ItemKindDef {id:bread,name:"bread".into(),kind:ItemKind::Food,rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:4,sell_price:1,weapon_type:None});
+    scene.content.items.push(a2_content::ItemKindDef {id:bread,name:"bread".into(),kind:ItemKind::Food,rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:4,sell_price:1,weapon_type:None, armor_slot: None});
     scene.content.vendors[0].stock.push(a2_content::VendorStockDef {item:bread,price:4});
     scene.observers[me.index()].me.col=104;
     believe(&mut scene,me,FactName::ZoneDanger,field,1);

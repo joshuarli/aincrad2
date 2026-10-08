@@ -577,7 +577,7 @@ mod tests {
         content.population.count = people; content.population.cast = false;
         let mut world = World::new(&content, &a2_battle::BattlePack::default(), 1);
         world.chronicle.clear(); world.items.clear(); world.standing.commitments.clear();
-        for player in &mut world.players { player.unique_items.clear(); player.weapon = None; player.armor = None; }
+        for player in &mut world.players { player.unique_items.clear(); player.weapon = None; player.armor = Default::default(); }
         (world, content)
     }
     fn push(world: &mut World, content: &Content, minute: u32, name: ChronicleName, actors: &[u32], item: Option<ItemId>, value: i32) -> EventId {

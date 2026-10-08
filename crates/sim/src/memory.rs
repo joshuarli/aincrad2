@@ -553,7 +553,7 @@ fn boss_def_backing(value: &a2_content::BossDef) -> u64 {
 fn item_kind_def_backing(value: &a2_content::ItemKindDef) -> u64 {
     let a2_content::ItemKindDef {
         id: _, name, kind: _, rarity: _, attack: _, defense: _, per_plus: _,
-        max_plus: _, durability: _, heal: _, buy_price: _, sell_price: _, weapon_type: _,
+        max_plus: _, durability: _, heal: _, buy_price: _, sell_price: _, weapon_type: _, armor_slot: _,
     } = value;
     string_backing(name)
 }

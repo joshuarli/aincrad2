@@ -300,6 +300,7 @@ world {
     item "Black-Iron Coif" {
         rarity "common"
         kind "armor"
+        armor-slot "head"
         defense 24
         durability 362
         buy-price 21217
@@ -310,6 +311,7 @@ world {
     item "Dark Elf Cuirass" {
         rarity "common"
         kind "armor"
+        armor-slot "torso"
         defense 30
         durability 372
         buy-price 23828
@@ -320,6 +322,7 @@ world {
     item "Ridge Vambraces" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "arms"
         defense 30
         durability 382
         buy-price 26440
@@ -330,6 +333,7 @@ world {
     item "Houndskin Greaves" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "legs"
         defense 15
         durability 392
         buy-price 29051
@@ -340,6 +344,7 @@ world {
     item "Queen's Road Cloak" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "torso"
         defense 12
         durability 402
         buy-price 31662
@@ -350,6 +355,7 @@ world {
     item "Karn Plain Armguards" {
         rarity "common"
         kind "armor"
+        armor-slot "arms"
         defense 15
         durability 366
         buy-price 21219
@@ -360,6 +366,7 @@ world {
     item "Karn Plain Leggings" {
         rarity "common"
         kind "armor"
+        armor-slot "legs"
         defense 15
         durability 372
         buy-price 22227

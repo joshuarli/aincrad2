@@ -16,7 +16,7 @@
 
 <div class="kit">
     {{ line("Weapon", [weapon] if weapon else []) }}
-    {{ line("Armor", [armor] if armor else []) }}
+    {% for slot in armor %}{{ line(slot.label, [slot.item] if slot.item else []) }}{% endfor %}
     {% for part in made %}{{ line("Made part", [part]) }}{% endfor %}
     {# A belt or a pack with nothing in it is not drawn: what is empty is not mentioned. #}
     {% if belt %}{{ line("Belt", belt) }}{% endif %}

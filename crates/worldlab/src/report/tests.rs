@@ -1270,6 +1270,35 @@ fn a_player_sheet_lists_only_what_is_worn_and_a_fighter_does_not_list_what_was_c
     assert!(worn.contains("<span class=\"kit-label\">Made part</span>")&&worn.contains(&format!("data-ref=\"g{}\"",item.0)),"{worn}");
 }
 #[test]
+fn every_armor_slot_names_its_worn_piece_and_empty_slots_are_clear() {
+    let mut saved=fixture();let player=PlayerId(0);
+    saved.world.players[player.index()].armor=Default::default();
+    let mut pieces=Vec::new();
+    for (index,&slot) in a2_base::ArmorSlot::ALL.iter().enumerate() {
+        let kind=saved.content.items.iter().find(|kind|kind.armor_slot==Some(slot)).expect("each slot has authored armor").id;
+        let item=a2_base::ids::ItemId(u32::try_from(saved.world.items.len()).unwrap());
+        let mut piece=saved.world.items[saved.world.players[0].weapon.unwrap().index()].clone();
+        piece.id=item;piece.kind=kind;piece.plus=0;piece.durability=u16::try_from(31+index).unwrap();
+        saved.world.items.push(piece);saved.world.players[0].unique_items.push(item);
+        saved.world.players[0].armor.set(slot,Some(item));
+        pieces.push((slot,item,kind));
+    }
+    let html=render(&saved);let sheet=sheet_in(&html,"p0");
+    for &(slot,item,kind) in &pieces {
+        let label=proper_name(slot.name());
+        let row=sheet.split(&format!("<span class=\"kit-label\">{label}</span>")).nth(1).unwrap().split("</div>").next().unwrap();
+        assert!(row.contains(&format!("data-ref=\"g{}\"",item.0)),"{label} names its own worn piece: {row}");
+        assert!(row.contains(&format!("Durability {} / {} · Defense {}",saved.world.items[item.index()].durability,saved.content.items[kind.index()].durability,saved.content.items[kind.index()].defense)),"{label} gives that piece's wear and defense: {row}");
+    }
+    saved.world.players[0].armor=Default::default();
+    let empty=render(&saved);let sheet=sheet_in(&empty,"p0");
+    for &(slot,item,_) in &pieces {
+        let label=proper_name(slot.name());
+        let row=sheet.split(&format!("<span class=\"kit-label\">{label}</span>")).nth(1).unwrap().split("</div>").next().unwrap();
+        assert!(row.contains("<span class=\"kit-none\">none</span>")&&!row.contains(&format!("data-ref=\"g{}\"",item.0)),"{label} is clearly unworn: {row}");
+    }
+}
+#[test]
 fn the_world_sidebar_links_to_one_four_column_floor_guide() {
     let mut saved=fixture();event(&mut saved,"death",vec![PlayerId(0)],100);
     for (index,player) in saved.world.players.iter_mut().enumerate() {player.body.xp=u32::try_from(index*11).unwrap();}

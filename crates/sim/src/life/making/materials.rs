@@ -77,7 +77,7 @@ impl World {
         let (content,player,def)=(&self.content,&self.players[id.index()],&self.content.items[item.index()]);
         if content.material(item).is_some() {return false;}
         let kind_of=|held:&ItemId|self.items[held.index()].kind;
-        let worn=|held:&ItemId|player.weapon==Some(*held)||player.armor==Some(*held);
+        let worn=|held:&ItemId|player.weapon==Some(*held)||player.armor.contains(*held);
         if player.inventory.get(&item).is_some_and(|held|*held>0)||player.unique_items.iter().any(|held|kind_of(held)==item&&!worn(held))||player.larder.pantry.iter().any(|held|held.kind==item)||player.apothecary.belt.iter().any(|(held,_)|*held==item) {return true;}
         if shopping.asked.contains(&item)||!shopping.groups.is_empty()&&content.ingredients.iter().any(|raw|raw.item==item&&shopping.groups.contains(&raw.group)) {return true;}
         if !shopping.wants(def.kind) {return false;}
@@ -88,8 +88,8 @@ impl World {
                 let held=player.weapon.map_or(0,|weapon|{let piece=&self.items[weapon.index()];let kind=&content.items[piece.kind.index()];u32::from(kind.attack)+u32::from(kind.per_plus)*u32::from(piece.plus)});
                 def.weapon_type==own&&u32::from(def.attack)>held
             }
-            // Armor that covers more than any they own.
-            ItemKind::Armor=>def.defense>player.armor.iter().chain(&player.unique_items).map(|held|&content.items[kind_of(held).index()]).filter(|held|held.kind==ItemKind::Armor).map(|held|held.defense).max().unwrap_or(0),
+            // Better protection for the same body slot; armor in another slot fills a separate need.
+            ItemKind::Armor=>def.defense>player.armor.iter().chain(&player.unique_items).map(|held|&content.items[kind_of(held).index()]).filter(|held|held.kind==ItemKind::Armor&&held.armor_slot==def.armor_slot).map(|held|held.defense).max().unwrap_or(0),
             _=>true,
         }
     }
@@ -532,7 +532,7 @@ pub(crate) mod tests {
         let field=content.locations[1].clone();
         content.locations.push(LocationDef {id:HOLLOW,name:"Hollow".into(),..field});
         content.edges.push(EdgeDef {id:EdgeId(1),from:TOWN,to:HOLLOW,minutes:30,hidden:false,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always});
-        let thing=|id:ItemKindId,name:&str,kind:ItemKind,sell:u16|ItemKindDef {id,name:name.into(),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:sell*2,sell_price:sell,weapon_type:None};
+        let thing=|id:ItemKindId,name:&str,kind:ItemKind,sell:u16|ItemKindDef {id,name:name.into(),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:sell*2,sell_price:sell,weapon_type:None, armor_slot:if kind==a2_content::ItemKind::Armor {Some(a2_base::ArmorSlot::Torso)}else{None}};
         content.items.extend([thing(HIDE,"Boar Hide",ItemKind::Material,5),thing(IRON,"Kobold Iron",ItemKind::Material,20),thing(AMBER,"Hollow Amber",ItemKind::Key,60),thing(IRONWORK,"Kobold Ironwork",ItemKind::Book,40),
             thing(PAGE,"Blank Page",ItemKind::Page,2),thing(MEAT,"Boar Meat",ItemKind::Ingredient,3),thing(PRIMER,"The Apprentice's Hammer",ItemKind::Book,30)]);
         content.materials=vec![MaterialDef {item:HIDE,stock:Stock::Hide,worth:1},MaterialDef {item:IRON,stock:Stock::Metal,worth:4}];
@@ -848,7 +848,7 @@ pub(crate) mod tests {
         let leaf=body.parts.iter().position(|part|part.parent.is_some_and(|parent|body.parts[parent.index()].parent.is_some())).or_else(||body.parts.iter().position(|part|part.parent.is_some())).expect("a body has more than a trunk");
         let above=body.parts[leaf].parent.unwrap().index();
         let other=(0..body.parts.len()).find(|index|*index!=leaf&&*index!=above&&body.parts[*index].parent.map(|parent|parent.index())!=Some(leaf)).expect("a body has a third part");
-        let key=|raw:u16,state:HarvestState|{let id=ItemKindId(raw);(ItemKindDef {id,name:format!("key-{raw}"),kind:ItemKind::Key,rarity:ItemRarity::Rare,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:50,weapon_type:None},
+        let key=|raw:u16,state:HarvestState|{let id=ItemKindId(raw);(ItemKindDef {id,name:format!("key-{raw}"),kind:ItemKind::Key,rarity:ItemRarity::Rare,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:50,weapon_type:None, armor_slot:None},
             KeyDef {item:id,from:Origin::Drop(BOAR),harvest:Some(HarvestDef {part:body.parts[leaf].name.clone(),state}),chance:Permille::ONE})};
         let (intact,broken,severed)=(ItemKindId(4),ItemKindId(5),ItemKindId(6));
         for (item,def) in [key(4,HarvestState::Intact),key(5,HarvestState::Broken),key(6,HarvestState::Severed)] {content.items.push(item);content.keys.push(def);}
@@ -958,7 +958,7 @@ pub(crate) mod tests {
         content.facts.push(FactKindDef {id:fact,name:"vendor-price".into(),args:vec![FactType::Location,FactType::Item],value:FactType::Col,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:Some("vendor-price".into()),track:false,floor:1,cap:16});
         // A shop with a potion, a sword better than the one everyone starts with and one worse, an axe of another kind of fighting, a coat, pages, a key and bulk.
         let (potion,sword,dull,axe,coat)=(ItemKindId(1),ItemKindId(9),ItemKindId(10),ItemKindId(11),ItemKindId(12));
-        let piece=|id:ItemKindId,name:&str,kind:ItemKind,attack:u16,defense:u16,weapon_type|ItemKindDef {id,name:name.into(),kind,rarity:ItemRarity::Common,attack,defense,per_plus:4,max_plus:6,durability:100,heal:0,buy_price:100,sell_price:25,weapon_type};
+        let piece=|id:ItemKindId,name:&str,kind:ItemKind,attack:u16,defense:u16,weapon_type|ItemKindDef {id,name:name.into(),kind,rarity:ItemRarity::Common,attack,defense,per_plus:4,max_plus:6,durability:100,heal:0,buy_price:100,sell_price:25,weapon_type, armor_slot:if kind==a2_content::ItemKind::Armor {Some(a2_base::ArmorSlot::Torso)}else{None}};
         content.items.extend([piece(sword,"Sword",ItemKind::Weapon,30,0,None),piece(dull,"Dull Sword",ItemKind::Weapon,10,0,None),piece(axe,"Axe",ItemKind::Weapon,40,0,Some(WeaponTypeId(7))),piece(coat,"Coat",ItemKind::Armor,0,5,None)]);
         content.vendors[0].stock=[potion,sword,dull,axe,coat,PAGE,AMBER,IRON].into_iter().map(|item|VendorStockDef {item,price:60}).collect();
         // A goal for each kind of thing a method buys at a shop.
@@ -993,7 +993,7 @@ pub(crate) mod tests {
         assert_eq!(after(&mut world,Some(0)),[],"tempered three times, the one in their hand is the better");
         // Of armor, one that covers more than what they own.
         assert_eq!(after(&mut world,Some(1)),[coat]);
-        let owned=world.create_item(coat,me, crate::ledger::Source::Birth);world.players[me.index()].armor=Some(owned);
+        let owned=world.create_item(coat,me, crate::ledger::Source::Birth);world.players[me.index()].armor.torso=Some(owned);
         assert_eq!(after(&mut world,Some(1)),[]);
         assert_eq!(after(&mut world,Some(2)),[potion]);
         assert_eq!(after(&mut world,Some(3)),[PAGE]);

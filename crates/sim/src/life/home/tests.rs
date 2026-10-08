@@ -43,7 +43,7 @@ fn fixture()->Fixture {
     ];
     let mut kind=|name:&str,kind,buy_price|{
         let id=ItemKindId(u16::try_from(content.items.len()).unwrap());
-        content.items.push(ItemKindDef {id,name:name.into(),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price,sell_price:buy_price/4,weapon_type:None});
+        content.items.push(ItemKindDef {id,name:name.into(),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price,sell_price:buy_price/4,weapon_type:None, armor_slot:if kind==a2_content::ItemKind::Armor {Some(a2_base::ArmorSlot::Torso)}else{None}});
         id
     };
     let (bed,lamp,chest,shelf)=(kind("Fixture Bed",ItemKind::Furnishing,400),kind("Fixture Lamp",ItemKind::Furnishing,120),kind("Fixture Chest",ItemKind::Furnishing,200),kind("Fixture Shelf",ItemKind::Furnishing,80));

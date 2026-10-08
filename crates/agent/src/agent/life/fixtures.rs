@@ -16,7 +16,7 @@ fn resolver_pack()->Content {
     c.population.combat_skill=SkillId(0);c.names=vec!["One".into(),"Two".into()];c.give_blank_background();
     c.locations=vec![LocationDef {id:LocationId(0),name:"Town".into(),kind:LocationKind::Town,safe:true,level_min:0,level_max:0,hidden:false,difficulty:0,inn_price:10,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false},LocationDef {id:LocationId(1),name:"Field".into(),kind:LocationKind::Field,safe:false,level_min:1,level_max:3,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false}];
     c.edges=vec![EdgeDef {id:EdgeId(0),from:LocationId(0),to:LocationId(1),minutes:20,hidden:false,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always}];
-    c.items=vec![ItemKindDef {id:ItemKindId(0),name:"Weapon".into(),kind:ItemKind::Weapon, rarity:a2_content::ItemRarity::Common,attack:20,defense:0,per_plus:4,max_plus:6,durability:100,heal:0,buy_price:100,sell_price:25, weapon_type: None},ItemKindDef {id:ItemKindId(1),name:"Potion".into(),kind:ItemKind::Consumable, rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:150,buy_price:50,sell_price:12, weapon_type: None}];
+    c.items=vec![ItemKindDef {id:ItemKindId(0),name:"Weapon".into(),kind:ItemKind::Weapon, rarity:a2_content::ItemRarity::Common,attack:20,defense:0,per_plus:4,max_plus:6,durability:100,heal:0,buy_price:100,sell_price:25, weapon_type: None, armor_slot: None},ItemKindDef {id:ItemKindId(1),name:"Potion".into(),kind:ItemKind::Consumable, rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:150,buy_price:50,sell_price:12, weapon_type: None, armor_slot: None}];
     c.curves.push(CurveDef {id:CurveId(0),name:"proposal-commercial-by-greed".into(),curve:a2_base::Curve::new(&[(0,0),(1000,0)]).unwrap()});c.curves.push(CurveDef {id:CurveId(1),name:"proposal-exchange-surplus".into(),curve:a2_base::Curve::new(&[(-1000,-1000),(0,0),(1000,1000)]).unwrap()});
     for (name,points) in [("gossip-worth-by-price",vec![(0,0),(40,2000),(120,6000)]),("gossip-stake-by-relevance",vec![(0,0),(1000,2000)])] {c.curves.push(CurveDef {id:CurveId(u16::try_from(c.curves.len()).unwrap()),name:name.into(),curve:a2_base::Curve::new(&points).unwrap()});}
     c.curves.push(CurveDef {id:CurveId(u16::try_from(c.curves.len()).unwrap()),name:"trust-factor".into(),curve:a2_base::Curve::new(&[(-1000,0),(0,600),(1000,1000)]).unwrap()});
@@ -52,7 +52,7 @@ pub(crate) mod fixture {
     pub(crate) fn serve(content:&mut Content,at:LocationId,risk:Option<ConditionId>)->Served {
         let first=u16::try_from(content.items.len()).unwrap();
         for (index,(name,kind,rarity)) in [("Bread",ItemKind::Food,ItemRarity::Common),("Chowder",ItemKind::Food,ItemRarity::Uncommon),("Feast",ItemKind::Food,ItemRarity::Rare),("Coffee",ItemKind::Drink,ItemRarity::Common),("Ale",ItemKind::Drink,ItemRarity::Common),("Cider",ItemKind::Drink,ItemRarity::Common),("Loin",ItemKind::Ingredient,ItemRarity::Common),("Cress",ItemKind::Ingredient,ItemRarity::Common),("Small Beer",ItemKind::Drink,ItemRarity::Common)].into_iter().enumerate() {
-            content.items.push(ItemKindDef {id:ItemKindId(first+u16::try_from(index).unwrap()),name:name.into(),kind,rarity,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None});
+            content.items.push(ItemKindDef {id:ItemKindId(first+u16::try_from(index).unwrap()),name:name.into(),kind,rarity,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None, armor_slot: (kind == ItemKind::Armor).then_some(a2_base::ArmorSlot::Torso)});
         }
         let item=|index:u16|ItemKindId(first+index);
         let (bread,chowder,feast,coffee,ale,cider,loin,cress,beer)=(item(0),item(1),item(2),item(3),item(4),item(5),item(6),item(7),item(8));
@@ -127,7 +127,7 @@ pub(crate) mod fixture {
         let field=content.locations[1].clone();
         content.locations.push(LocationDef {id:HOLLOW,name:"Hollow".into(),..field});
         content.edges.push(EdgeDef {id:EdgeId(1),from:TOWN,to:HOLLOW,minutes:30,hidden:false,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always});
-        let thing=|id:ItemKindId,name:&str,kind:ItemKind,sell:u16|ItemKindDef {id,name:name.into(),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:sell*2,sell_price:sell,weapon_type:None};
+        let thing=|id:ItemKindId,name:&str,kind:ItemKind,sell:u16|ItemKindDef {id,name:name.into(),kind,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:sell*2,sell_price:sell,weapon_type:None, armor_slot: (kind == ItemKind::Armor).then_some(a2_base::ArmorSlot::Torso)};
         content.items.extend([thing(HIDE,"Boar Hide",ItemKind::Material,5),thing(IRON,"Kobold Iron",ItemKind::Material,20),thing(AMBER,"Hollow Amber",ItemKind::Key,60),thing(IRONWORK,"Kobold Ironwork",ItemKind::Book,40),
             thing(PAGE,"Blank Page",ItemKind::Page,2),thing(MEAT,"Boar Meat",ItemKind::Ingredient,3),thing(PRIMER,"The Apprentice's Hammer",ItemKind::Book,30)]);
         content.materials=vec![MaterialDef {item:HIDE,stock:Stock::Hide,worth:1},MaterialDef {item:IRON,stock:Stock::Metal,worth:4}];
@@ -162,7 +162,7 @@ pub(crate) mod fixture {
         let shelf=[(RemedyKind::QuickDraught,1000,150,None),(RemedyKind::Bandage,1000,0,None),(RemedyKind::SlowDraught,1000,220,None),(RemedyKind::Antidote,1000,0,None),(RemedyKind::Salve,1000,0,Some(ConditionId(1))),(RemedyKind::Poultice,1000,0,None),(RemedyKind::QuickDraught,1500,150,None),(RemedyKind::SmokePot,1000,0,None)];
         for (at,(kind,potency,heals,condition)) in shelf.into_iter().enumerate() {
             let item=ItemKindId(u16::try_from(at+1).unwrap());
-            if at>0 {c.items.push(ItemKindDef {id:item,name:format!("remedy-{at}"),kind:ItemKind::Consumable,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:50,sell_price:12,weapon_type:None});c.vendors[0].stock.push(VendorStockDef {item,price:50});}
+            if at>0 {c.items.push(ItemKindDef {id:item,name:format!("remedy-{at}"),kind:ItemKind::Consumable,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:50,sell_price:12,weapon_type:None, armor_slot: None});c.vendors[0].stock.push(VendorStockDef {item,price:50});}
             c.remedies.push(RemedyDef {item,kind,potency,heals,eases:0,condition});
         }
         c.household.places=PlacesDef {stack:10,stock:20,parts:5,remedy:3};

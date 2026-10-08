@@ -1,0 +1,7 @@
+{
+  "head": {"item": 10, "kind": 4, "plus": 0, "durability": 100, "grade": 0},
+  "torso": {"item": 11, "kind": 5, "plus": 0, "durability": 90, "grade": 2},
+  "arms": {"item": 12, "kind": 6, "plus": 0, "durability": 80, "grade": 0},
+  "legs": {"item": 13, "kind": 7, "plus": 0, "durability": 70, "grade": 0},
+  "shield": {"item": 14, "kind": 8, "plus": 0, "durability": 60, "grade": 0}
+}

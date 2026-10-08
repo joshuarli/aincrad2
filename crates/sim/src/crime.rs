@@ -109,7 +109,7 @@ impl World {
     // batch of unique goods sums these per-item prices in the same order.
     pub(crate) fn npc_sale_unit_price(&self,person:PlayerId,kind:ItemKindId)->u32 {
         let actor=&self.players[person.index()];
-        if let Some(item)=actor.unique_items.iter().copied().find(|item|self.items[item.index()].kind==kind&&actor.weapon!=Some(*item)&&actor.armor!=Some(*item)) {self.npc_sale_item_price(person,item)}else{self.vendor_payment(person,u32::from(self.content.items[kind.index()].sell_price))}
+        if let Some(item)=actor.unique_items.iter().copied().find(|item|self.items[item.index()].kind==kind&&actor.weapon!=Some(*item)&&!actor.armor.contains(*item)) {self.npc_sale_item_price(person,item)}else{self.vendor_payment(person,u32::from(self.content.items[kind.index()].sell_price))}
     }
 
     pub fn lift(&mut self,id:PlayerId,from:PlayerId,goods:Bundle)->Result<(),Failure> {
@@ -362,7 +362,7 @@ impl World {
                 for witness in self.players.iter().filter(|person|person.id!=carrier&&person.is_alive()&&person.body.location==at) {
                     // An item in a private pack is hidden. Its known maker and prior
                     // owners recognise it when its new carrier wears it in public.
-                    if self.players[carrier.index()].weapon!=Some(*item)&&self.players[carrier.index()].armor!=Some(*item) {continue;}
+                    if self.players[carrier.index()].weapon!=Some(*item)&&!self.players[carrier.index()].armor.contains(*item) {continue;}
                     if !held.owners.iter().any(|&owner|owner==witness.id)&&held.maker!=Some(witness.id)&&!crime.witnesses.contains(&witness.id) {continue;}
                     if !crime.recognised.contains(&(witness.id,*item)) {noticed.push((index,witness.id,carrier,*item,at,crime.event));}
                 }

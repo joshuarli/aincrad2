@@ -323,7 +323,7 @@ impl World {
         let col=p.wallet.checked_add(fare).expect("wallet before the gate fare fits");
         let row=OpenEpisode {activity:activity.clone(),location:p.body.location,observed_from:self.time,xp,col};
         let location=row.location;let observed_from=row.observed_from;
-        let equipment=[p.weapon,p.armor];for item in equipment.into_iter().flatten() {self.tuning_item_used(player,item);}
+        let equipment=[p.weapon,p.armor.head,p.armor.torso,p.armor.arms,p.armor.legs,p.armor.shield];for item in equipment.into_iter().flatten() {self.tuning_item_used(player,item);}
         let trace=self.tuning_trace.as_mut().expect("trace enabled");
         assert!(trace.open.insert(player,row).is_none(),"actor activity must close before another opens");
         trace.events.push(TuningEvent::EpisodeStarted {player,episode:activity.id,action:activity.action,location,start:activity.started,observed_from,planned_end:activity.ends});

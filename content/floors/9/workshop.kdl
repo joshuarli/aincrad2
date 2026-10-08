@@ -187,6 +187,7 @@ world {
     item "Queen's Wool Hood" {
         rarity "rare"
         kind "armor"
+        armor-slot "head"
         defense 18
         durability 170
         buy-price 0
@@ -210,6 +211,7 @@ world {
     item "Watch Clasp Leggings" {
         rarity "rare"
         kind "armor"
+        armor-slot "legs"
         defense 18
         durability 170
         buy-price 0

@@ -329,13 +329,20 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                         unknown => panic!("unregistered purchase argument {unknown:?}"),
                     };
                     let means=life::means(view,content);
-                    let affordable=if matches!(wanted,ItemKind::Weapon|ItemKind::Armor)&&working_equipment_owned(view,content,wanted) {means.spare()} else {means.free};
                     let candidate = view.here.vendors.iter().flat_map(|v| v.stock.iter().map(move |s| (v, s)))
-                        .filter(|(_, s)| !content.is_retired(s.kind) && content.items[s.kind.index()].kind == wanted && s.buy_price <= affordable && (content.runtime.goal_complete(goal.kind) != Condition::OwnsTargetItem || i32::from(s.kind.0) == goal.target))
-                        .filter(|(_, stock)| wanted != ItemKind::Armor || content.items[stock.kind.index()].defense > owned_armor_defense(view, content))
+                        .filter(|(_, s)| {
+                            let item=&content.items[s.kind.index()];
+                            if item.kind!=wanted || content.is_retired(s.kind) {return false;}
+                            let optional=match wanted {ItemKind::Weapon=>working_equipment_owned(view,content,wanted),ItemKind::Armor=>working_armor_owned(view,content,item.armor_slot.expect("armor has a slot")),_=>false};
+                            let affordable=if optional {means.spare()} else {means.free};
+                            !content.is_retired(s.kind) && item.kind == wanted && s.buy_price <= affordable && (content.runtime.goal_complete(goal.kind) != Condition::OwnsTargetItem || i32::from(s.kind.0) == goal.target)
+                        })
+                        .filter(|(_, stock)| wanted != ItemKind::Armor || content.items[stock.kind.index()].defense > owned_armor_defense(view, content,content.items[stock.kind.index()].armor_slot.expect("armor has a slot")))
                         // A weapon is bought to be better than the one in hand: the one a known supplier is gone to for.
                         .filter(|(_, stock)| wanted != ItemKind::Weapon || content.runtime.goal_complete(goal.kind) == Condition::OwnsTargetItem || weapon_supply(view, content).is_some_and(|(_, kind, _)| kind == stock.kind))
-                        .min_by_key(|(vendor, stock)| (wanted == ItemKind::Weapon && content.items[stock.kind.index()].weapon_type != own_weapon_type(view, content), std::cmp::Reverse(if wanted == ItemKind::Armor { content.items[stock.kind.index()].defense } else { 0 }), stock.buy_price, stock.kind, vendor.vendor))?;
+                        .min_by_key(|(vendor, stock)| (wanted == ItemKind::Weapon && content.items[stock.kind.index()].weapon_type != own_weapon_type(view, content), std::cmp::Reverse(if wanted == ItemKind::Armor {
+                            let item=&content.items[stock.kind.index()];item.defense-owned_armor_defense(view,content,item.armor_slot.expect("armor has a slot"))
+                        } else { 0 }), stock.buy_price, stock.kind, vendor.vendor))?;
                     BoundStep::Act(Act::Buy { vendor: candidate.0.vendor, item: candidate.1.kind, qty: 1 })
                 }
                 VerbName::TakeQuest | VerbName::TurnIn => {
@@ -887,7 +894,7 @@ mod tests {
         content.tuning.hunt_fatigue = 26;
         content.tuning.emergency_fatigue = 1000;
         content.tuning.fatigue_penalty_at = 700;
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "hide".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "hide".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None, armor_slot: None });
         content.goals[0].name = "earn-col".into();
         content.goals[0].complete = "wallet-at-least".into();
         content.methods[0].steps[1].until = Some("fatigue-high".into());
@@ -998,7 +1005,7 @@ mod tests {
     #[test]
     fn broken_weapon_maintenance_preserves_the_persistent_plan() {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "weapon".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 10, defense: 0, per_plus: 1, max_plus: 3, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "weapon".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 10, defense: 0, per_plus: 1, max_plus: 3, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None, armor_slot: None });
         let mut actor = view();
         actor.me.weapon = Some(EquipmentStatus { item: ItemId(0), kind: ItemKindId(0), plus: 0, durability: 0, grade: 0 });
         actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::new(500) });
@@ -1246,7 +1253,7 @@ mod tests {
     #[test]
     fn a_planned_commission_prevents_an_optional_sale_of_the_same_materials() {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None, armor_slot: None });
         tempering(&mut content, 1, 4);
         let mut actor = view();
         actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 4, plus: 0, durability: 0, grade: 0 });
@@ -1259,7 +1266,7 @@ mod tests {
     fn work_in_hand_for_a_customer_is_done_before_another_appointment_is_kept() {
         let mut content = pack();
         content.tuning.obligation_base = 2000;
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None, armor_slot: None });
         tempering(&mut content, 1, 0);
         let mut actor = view();
         actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::ONE });
@@ -1282,7 +1289,7 @@ mod tests {
         let mut content = pack();
         content.tuning.obligation_base = 2000;
         content.tuning.method_margin = 1000;
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None, armor_slot: None });
         tempering(&mut content, 1, 0);
         let mut actor = view();
         actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::ONE });

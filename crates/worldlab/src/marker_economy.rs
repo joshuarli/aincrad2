@@ -253,7 +253,7 @@ pub(super) fn observe(context: &super::balance_markers::Context<'_>) -> Result<V
             economy[4]=fraction(ECONOMY,ECONOMY_ROWS[4],day,better as i64,front.len() as i64);
             economy[4]["details"]=json!({"stage_level":level,"comparison":"working equipped weapon's attack plus authored per-plus power and crafting quality versus that player's equipped initial weapon"});
             let bought:BTreeSet<_>=world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="buy").filter_map(|event|event.item).collect();
-            let armor=front.iter().filter(|player|player.armor.is_some_and(|item|initial.players[player.id.index()].armor!=Some(item)&&(world.items[item.index()].maker.is_some()||bought.contains(&item)))).count();
+            let armor=front.iter().filter(|player|player.armor.slots().any(|(slot,item)|initial.players[player.id.index()].armor.get(slot)!=Some(item)&&(world.items[item.index()].maker.is_some()||bought.contains(&item)))).count();
             economy[5]=fraction(ECONOMY,ECONOMY_ROWS[5],day,armor as i64,front.len() as i64);
         } else {economy[4]=missing(ECONOMY,ECONOMY_ROWS[4],day,"initial equipment snapshot unavailable");economy[5]=missing(ECONOMY,ECONOMY_ROWS[5],day,"initial equipment snapshot unavailable");}
         let player_upgrades=world.chronicle.iter().filter(|event|event.value>0&&world.content.chronicle_kinds[event.kind.index()].name=="upgrade").count() as i64;

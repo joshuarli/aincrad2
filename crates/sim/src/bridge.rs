@@ -353,7 +353,8 @@ impl World {
         if let Some((family,known))=self.hand_proficiency(id) {
             match proficiency.iter_mut().find(|(held,_)|*held==family) {Some(entry)=>entry.1=known,None=>proficiency.push((family,known))}
         }
-        if let Some(item)=player.armor&&let Some(kind)=self.links.equipment[self.items[item.index()].kind.index()] {
+        for &item in player.armor.iter() {
+            let kind=self.links.equipment[self.items[item.index()].kind.index()].expect("equipped armor has a battle counterpart");
             let (instance,def)=(&self.items[item.index()],&pack.equipment[kind.index()]);
             equipment.push(Equipped {slot:def.slot,equipment:kind,integrity:integrity_of(def.integrity,instance.durability,self.content.items[instance.kind.index()].durability),quality:i32::try_from(self.grade_quality(instance.grade)).expect("quality fits"),provenance:item.0+1});
         }
@@ -487,6 +488,15 @@ impl World {
         let mut below=vec![usize::from(part)];
         for (index,def) in body.parts.iter().enumerate() {if def.parent.is_some_and(|parent|below.contains(&parent.index())) {below.push(index);}}
         below[1..].iter().map(|index|u8::try_from(*index).expect("parts fit")).collect()
+    }
+
+    pub(crate) fn wear_equipment(&mut self,id:PlayerId,carry:&Carryover,entered:&CombatantSetup) {
+        let player=&self.players[id.index()];
+        for item in player.weapon.into_iter().chain(player.armor.iter().copied()) {
+            let wear=self.gear_wear(item,carry,entered);
+            self.items[item.index()].durability-=wear;
+        }
+        if let Some(item)=self.players[id.index()].weapon {self.items[item.index()].kills=self.items[item.index()].kills.checked_add(u32::from(carry.kills)).expect("weapon kills fit");}
     }
 
     /// Durability a carried piece lost: its share of integrity spent, in the world item's own points.

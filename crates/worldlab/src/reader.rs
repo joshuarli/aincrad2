@@ -91,8 +91,8 @@ impl Reader<'_> {
     }
     /// A figure as the word the pack's scale of that name has for it.
     fn read(&self,name:ScaleName,value:i32)->String {scales::read(self.content(),name,value).short()}
-    fn gear(&self,slot:&str,held:&Option<EquipmentStatus>)->String {
-        match held {Some(held)=>format!("{slot}: {}{}{} (item {}), durability {}",self.made(held.grade),self.kind(held.kind),if held.plus>0 {format!(" +{}",held.plus)} else {String::new()},held.item.0,held.durability),None=>format!("{slot}: none")}
+    fn gear(&self,slot:&str,held:Option<&EquipmentStatus>)->String {
+        match held {Some(held)=>format!("{slot}: {}{}{} (item {}), durability {}",self.made(held.grade),self.kind(held.kind),if held.plus>0 {format!(" +{}",held.plus)} else {String::new()},held.item.0,held.durability)+&if self.content().items[held.kind.index()].kind==a2_content::ItemKind::Armor {format!(", Defense {}",self.content().items[held.kind.index()].defense)} else {String::new()},None=>format!("{slot}: none")}
     }
     /// One side of a fact by what kind of thing it is.
     fn typed(&self,kind:FactType,raw:i64)->String {
@@ -185,7 +185,8 @@ impl Reader<'_> {
         }
         if !me.habits.is_empty() {lines.push(format!("Habits: {}",each(&me.habits,|known|format!("{} {}",content.habits[known.kind.index()].title,self.read(ScaleName::Habit,i32::from(known.level))))));}
         if !me.skills.is_empty() {lines.push(format!("Skills: {}",each(&me.skills,|held|format!("slot {} {} {}",held.slot,content.skills[held.skill.index()].name,self.read(ScaleName::SkillProficiency,i32::from(held.proficiency.get()))))));}
-        lines.push(format!("{} · {}",self.gear("Weapon",&me.weapon),self.gear("Armor",&me.armor)));
+        lines.push(self.gear("Weapon",me.weapon.as_ref()));
+        lines.extend(a2_base::ArmorSlot::ALL.iter().map(|&slot|self.gear(match slot {a2_base::ArmorSlot::Head=>"Head",a2_base::ArmorSlot::Torso=>"Torso",a2_base::ArmorSlot::Arms=>"Arms",a2_base::ArmorSlot::Legs=>"Legs",a2_base::ArmorSlot::Shield=>"Shield"},me.armor.get(slot))));
         if let Some(home)=&me.home {
             let def=&content.dwellings[home.dwelling.index()];
             lines.push(format!("Home: {} ({}) in {}, {}{} · rent paid through day {}, your share {} col a week{}",def.name,home.dwelling.0,self.place(def.location),self.read(ScaleName::HomeComfort,i32::from(home.comfort)*100),
@@ -455,6 +456,25 @@ mod tests {
         world.players[0].proficiency.insert(skill,Permille::new(312));
         world.players[0].body.hp=world.players[0].body.hp_max/3;
         world
+    }
+
+    #[test]
+    fn status_names_each_armor_slot_and_preserves_the_empty_loadout_in_json() {
+        let world=world();let mut view=world.observe(PlayerId(0));
+        view.me.armor=Default::default();
+        let empty=Inspect::Status.read(&view,&world);
+        for label in ["Head","Torso","Arms","Legs","Shield"] {assert!(empty.contains(&format!("{label}: none")),"{empty}");}
+        assert_eq!(Inspect::Status.json(&view).unwrap()["armor"],serde_json::json!({"head":null,"torso":null,"arms":null,"legs":null,"shield":null}));
+        let equipment=|slot,item|EquipmentStatus {item:ItemId(item),kind:world.content.items.iter().find(|kind|kind.armor_slot==Some(slot)).unwrap().id,plus:0,durability:40,grade:0};
+        view.me.armor=ArmorStatus {
+            head:Some(equipment(a2_base::ArmorSlot::Head,11)),torso:Some(equipment(a2_base::ArmorSlot::Torso,12)),
+            arms:Some(equipment(a2_base::ArmorSlot::Arms,13)),legs:Some(equipment(a2_base::ArmorSlot::Legs,14)),shield:Some(equipment(a2_base::ArmorSlot::Shield,15)),
+        };
+        let status=Inspect::Status.read(&view,&world);
+        for (label,item) in [("Head",11),("Torso",12),("Arms",13),("Legs",14),("Shield",15)] {
+            let line=status.lines().find(|line|line.starts_with(&format!("{label}:"))).unwrap();
+            assert!(line.contains(&format!("(item {item}), durability 40, Defense ")),"{line}");
+        }
     }
 
     #[test]

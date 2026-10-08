@@ -365,7 +365,7 @@ pub(crate) mod fixture {
     pub(crate) fn serve(content:&mut Content,at:LocationId,risk:Option<ConditionId>)->Served {
         let first=u16::try_from(content.items.len()).unwrap();
         for (index,(name,kind,rarity)) in [("Bread",ItemKind::Food,ItemRarity::Common),("Chowder",ItemKind::Food,ItemRarity::Uncommon),("Feast",ItemKind::Food,ItemRarity::Rare),("Coffee",ItemKind::Drink,ItemRarity::Common),("Ale",ItemKind::Drink,ItemRarity::Common),("Cider",ItemKind::Drink,ItemRarity::Common),("Loin",ItemKind::Ingredient,ItemRarity::Common),("Cress",ItemKind::Ingredient,ItemRarity::Common),("Small Beer",ItemKind::Drink,ItemRarity::Common)].into_iter().enumerate() {
-            content.items.push(ItemKindDef {id:ItemKindId(first+u16::try_from(index).unwrap()),name:name.into(),kind,rarity,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None});
+            content.items.push(ItemKindDef {id:ItemKindId(first+u16::try_from(index).unwrap()),name:name.into(),kind,rarity,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None, armor_slot:if kind==a2_content::ItemKind::Armor {Some(a2_base::ArmorSlot::Torso)}else{None}});
         }
         let item=|index:u16|ItemKindId(first+index);
         let (bread,chowder,feast,coffee,ale,cider,loin,cress,beer)=(item(0),item(1),item(2),item(3),item(4),item(5),item(6),item(7),item(8));

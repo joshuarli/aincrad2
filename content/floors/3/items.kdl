@@ -300,6 +300,7 @@ world {
     item "Mist Hood" {
         rarity "common"
         kind "armor"
+        armor-slot "head"
         defense 6
         durability 194
         buy-price 1265
@@ -310,6 +311,7 @@ world {
     item "Wolfhide Coat" {
         rarity "common"
         kind "armor"
+        armor-slot "torso"
         defense 15
         durability 204
         buy-price 1420
@@ -320,6 +322,7 @@ world {
     item "Glassweb Bracers" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "arms"
         defense 12
         durability 214
         buy-price 1576
@@ -330,6 +333,7 @@ world {
     item "Elf Mail Chausses" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "legs"
         defense 18
         durability 224
         buy-price 1732
@@ -340,6 +344,7 @@ world {
     item "Barkward Cloak" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "torso"
         defense 12
         durability 234
         buy-price 1887
@@ -350,6 +355,7 @@ world {
     item "Fog Cured Bracers" {
         rarity "common"
         kind "armor"
+        armor-slot "arms"
         defense 15
         durability 204
         buy-price 1296
@@ -360,6 +366,7 @@ world {
     item "Root Hide Leggings" {
         rarity "common"
         kind "armor"
+        armor-slot "legs"
         defense 18
         durability 210
         buy-price 1422

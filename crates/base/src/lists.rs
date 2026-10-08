@@ -18,6 +18,11 @@ macro_rules! listed {
 }
 
 listed!(
+    /// Where a world armor item is worn; a shield occupies the off hand in a fight.
+    ArmorSlot { Head => "head", Torso => "torso", Arms => "arms", Legs => "legs", Shield => "shield" }
+);
+
+listed!(
     /// Who takes a company's loot when its members fight together.
     GroupLoot { ByTurn => "by-turn", ByClaim => "by-claim", ToTheStore => "to-the-store" }
 );

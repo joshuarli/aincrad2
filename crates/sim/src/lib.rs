@@ -55,3 +55,6 @@ mod fixed_vec_tests;
 
 #[cfg(test)]
 mod state_groups_tests;
+
+#[cfg(test)]
+mod armor_tests;

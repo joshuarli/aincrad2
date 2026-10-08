@@ -24,7 +24,12 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`25`); every observation carries it as `protocol`.
+constant in the crate (`26`); every observation carries it as `protocol`.
+
+`SelfStatus.armor` contains five named optional equipment records: `head`,
+`torso`, `arms`, `legs`, and `shield`. Empty slots are null. `Act::Equip { item }`
+uses the item's authored armor slot and replaces only that slot; the other pieces
+remain equipped. The battle engine applies each piece's actual body-part coverage.
 
 Proposed and active item offers describe their kind, tempering, durability, author
 and guide fact keys in `CommitmentStatus::offered_items`. A loan includes its named

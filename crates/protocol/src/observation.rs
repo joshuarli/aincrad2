@@ -25,6 +25,16 @@ contract! {
         pub grade: u8,
     }
 
+    #[derive(Default)]
+    #[serde(deny_unknown_fields)]
+    pub struct ArmorStatus {
+        pub head: Option<EquipmentStatus>,
+        pub torso: Option<EquipmentStatus>,
+        pub arms: Option<EquipmentStatus>,
+        pub legs: Option<EquipmentStatus>,
+        pub shield: Option<EquipmentStatus>,
+    }
+
     /// Something a fight left on the body. `wound` is absent for a part that is gone.
     pub struct InjuryStatus {
         /// The part, as `craft-prosthetic` names it.
@@ -250,7 +260,7 @@ contract! {
         pub location: LocationId,
         pub explored_locations: Vec<LocationId>,
         pub weapon: Option<EquipmentStatus>,
-        pub armor: Option<EquipmentStatus>,
+        pub armor: ArmorStatus,
         pub injuries: Vec<InjuryStatus>,
         /// What fights have left on the nerves; it eases with days and with bed rest.
         pub stress: u16,
@@ -805,6 +815,17 @@ mod reference_tests {
     }
 
     #[test]
+    fn armor_status_roundtrips_five_named_slots_and_rejects_the_legacy_single_piece_shape() {
+        let json:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/armor-status.json")).unwrap();
+        let armor:ArmorStatus=serde_json::from_value(json.clone()).unwrap();
+        assert_eq!(armor.iter().count(),5);
+        for (index,&slot) in a2_base::ArmorSlot::ALL.iter().enumerate() {assert_eq!(armor.get(slot).unwrap().item,ItemId(10+u32::try_from(index).unwrap()));}
+        assert_eq!(serde_json::to_value(&armor).unwrap(),json);
+        assert_eq!(serde_json::to_value(ArmorStatus::default()).unwrap(),serde_json::json!({"head":null,"torso":null,"arms":null,"legs":null,"shield":null}));
+        assert!(serde_json::from_value::<ArmorStatus>(serde_json::json!({"item":10,"kind":4,"plus":0,"durability":100,"grade":0})).is_err());
+    }
+
+    #[test]
     fn observation_references_are_bare_ids_on_the_wire() {
         let party = PartyStatus { id: PartyId(7), suspended: false, leader: PlayerId(1), members: vec![PlayerId(1), PlayerId(2)], next_action: None };
         let json = serde_json::json!({"id":7,"suspended":false,"leader":1,"members":[1,2],"next_action":null});
@@ -836,4 +857,14 @@ mod reference_tests {
         assert!(serde_json::from_value::<BoundStep>(unknown).is_err());
     }
 
+}
+
+impl ArmorStatus {
+    pub fn get(&self,slot:a2_base::ArmorSlot)->Option<&EquipmentStatus> {
+        match slot {a2_base::ArmorSlot::Head=>self.head.as_ref(),a2_base::ArmorSlot::Torso=>self.torso.as_ref(),a2_base::ArmorSlot::Arms=>self.arms.as_ref(),a2_base::ArmorSlot::Legs=>self.legs.as_ref(),a2_base::ArmorSlot::Shield=>self.shield.as_ref()}
+    }
+    pub fn iter(&self)->impl Iterator<Item=&EquipmentStatus> {
+        [&self.head,&self.torso,&self.arms,&self.legs,&self.shield].into_iter().filter_map(Option::as_ref)
+    }
+    pub fn contains(&self,item:ItemId)->bool {self.iter().any(|held|held.item==item)}
 }

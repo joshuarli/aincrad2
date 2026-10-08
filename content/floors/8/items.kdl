@@ -300,6 +300,7 @@ world {
     item "Canopy Cap" {
         rarity "common"
         kind "armor"
+        armor-slot "head"
         defense 12
         durability 334
         buy-price 13261
@@ -310,6 +311,7 @@ world {
     item "Resin-Shell Vest" {
         rarity "common"
         kind "armor"
+        armor-slot "torso"
         defense 27
         durability 344
         buy-price 14893
@@ -320,6 +322,7 @@ world {
     item "Ironarm Bracers" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "arms"
         defense 15
         durability 354
         buy-price 16525
@@ -330,6 +333,7 @@ world {
     item "Bridgewalker Greaves" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "legs"
         defense 12
         durability 364
         buy-price 18157
@@ -340,6 +344,7 @@ world {
     item "Barkcloak" {
         rarity "uncommon"
         kind "armor"
+        armor-slot "torso"
         defense 15
         durability 374
         buy-price 19789
@@ -350,6 +355,7 @@ world {
     item "Frieven Plain Armguards" {
         rarity "common"
         kind "armor"
+        armor-slot "arms"
         defense 15
         durability 336
         buy-price 13263
@@ -360,6 +366,7 @@ world {
     item "Frieven Plain Leggings" {
         rarity "common"
         kind "armor"
+        armor-slot "legs"
         defense 15
         durability 342
         buy-price 13890

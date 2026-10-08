@@ -157,14 +157,20 @@ Current versions:
 
 | Constant | Value | Defined in |
 |---|---|---|
-| `PROTOCOL_VERSION` | 25 | `crates/protocol/src/lib.rs` |
-| `PACK_FORMAT` | 45 | `crates/content/src/lib.rs` |
+| `PROTOCOL_VERSION` | 26 | `crates/protocol/src/lib.rs` |
+| `PACK_FORMAT` | 46 | `crates/content/src/lib.rs` |
 | `BATTLE_PACK_FORMAT` | 13 | `crates/battle/src/pack.rs` |
 | `NARRATION_FORMAT` | 12 | `crates/battle-text/src/pack.rs` |
 | `STORY_FORMAT` | 4 | `crates/story/src/lib.rs` |
 | `SCENARIO_FORMAT` | 5 | `crates/battle/src/scenario.rs` |
-| `SAVE_FORMAT` | 45 | `crates/sim/src/world.rs` |
+| `SAVE_FORMAT` | 46 | `crates/sim/src/world.rs` |
 | `RUN_FORMAT` | 14 | `crates/worldlab/src/storage.rs` |
+
+Protocol 26 replaces the single optional armor piece with five named slots. Pack
+46 adds each armor item's slot and the authored general nerve gain share.
+Snapshot 46 stores the five equipped item IDs and dungeon strain fractions in
+permille-minute units. These changes do not migrate earlier packs or snapshots;
+the run directory metadata format remains 14.
 
 Any other value is rejected with a clear error before decoding. Packs are rebuilt
 from KDL; runs and snapshots are not migrated. Protocol 24 and snapshot 43 add each

@@ -305,7 +305,7 @@ mod diagnostic_tests {
         use a2_protocol::{InjuryStatus,PracticeQuote,VendorStatus,VendorStock};
         let mut content=pack();content.locations[0].inn_price=10;content.leisure.day.meals_a_day=2;
         let bread=ItemKindId(u16::try_from(content.items.len()).unwrap());
-        content.items.push(a2_content::ItemKindDef {id:bread,name:"bread".into(),kind:a2_content::ItemKind::Food,rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:3,sell_price:1,weapon_type:None});
+        content.items.push(a2_content::ItemKindDef {id:bread,name:"bread".into(),kind:a2_content::ItemKind::Food,rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:3,sell_price:1,weapon_type:None, armor_slot: None});
         let mut actor=view();actor.me.col=55;
         actor.here.vendors=vec![VendorStatus {vendor:VendorId(0),stock:vec![VendorStock {kind:bread,buy_price:3,sell_price:1}],buyback:Vec::new(),services:Vec::new()}];
         actor.me.injuries.push(InjuryStatus {part:1,part_name:"ankle".into(),wound:Some("sprain".into()),severity:2,permanent:false,needs_treatment:false,treated:false,open:false,dressing:0,infected:false,severable:false,prosthetic:None,limb:None,mends:Some(SimTime(5000)),support_until:None});

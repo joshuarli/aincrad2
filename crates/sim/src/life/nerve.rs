@@ -12,8 +12,8 @@ pub struct LedgerLine {pub minute:u32,pub cause:Option<StressCauseId>,pub change
 #[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
 pub struct MarkGrade {pub entry:NerveEntryId,pub grade:u8,pub day:u32,pub cause:StressCauseId}
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
-pub struct Course {pub armed:u8,pub highest:u8,pub breaks:[u16;5],pub holds:[u16;5],pub recent:Vec<LedgerLine>,pub marks:Vec<MarkGrade>,pub reprieve_until:SimTime,pub poor_sleep_until:u32,pub no_rest_until:SimTime,pub unfed_until:u32,pub next_grade_loss:bool,pub drink_return:u16,pub bathed_day:Option<u32>,pub confided_day:Option<u32>,pub light_until:SimTime,pub dungeon_minutes:u16,pub collapse_until:u32,pub wandering_until:u32,pub ignored_by:Option<PlayerId>,pub asked_turnback:bool,pub light_from:SimTime,pub fire_until:SimTime}
-impl Default for Course {fn default()->Self {Self {armed:31,highest:0,breaks:[0;5],holds:[0;5],recent:Vec::new(),marks:Vec::new(),reprieve_until:SimTime(0),poor_sleep_until:0,no_rest_until:SimTime::ZERO,unfed_until:0,next_grade_loss:false,drink_return:0,bathed_day:None,confided_day:None,light_until:SimTime(0),dungeon_minutes:0,collapse_until:0,wandering_until:0,ignored_by:None,asked_turnback:false,light_from:SimTime(0),fire_until:SimTime(0)}}}
+pub struct Course {pub armed:u8,pub highest:u8,pub breaks:[u16;5],pub holds:[u16;5],pub recent:Vec<LedgerLine>,pub marks:Vec<MarkGrade>,pub reprieve_until:SimTime,pub poor_sleep_until:u32,pub no_rest_until:SimTime,pub unfed_until:u32,pub next_grade_loss:bool,pub drink_return:u16,pub bathed_day:Option<u32>,pub confided_day:Option<u32>,pub light_until:SimTime,pub dungeon_strain_remainder:u16,pub collapse_until:u32,pub wandering_until:u32,pub ignored_by:Option<PlayerId>,pub asked_turnback:bool,pub light_from:SimTime,pub fire_until:SimTime}
+impl Default for Course {fn default()->Self {Self {armed:31,highest:0,breaks:[0;5],holds:[0;5],recent:Vec::new(),marks:Vec::new(),reprieve_until:SimTime(0),poor_sleep_until:0,no_rest_until:SimTime::ZERO,unfed_until:0,next_grade_loss:false,drink_return:0,bathed_day:None,confided_day:None,light_until:SimTime(0),dungeon_strain_remainder:0,collapse_until:0,wandering_until:0,ignored_by:None,asked_turnback:false,light_from:SimTime(0),fire_until:SimTime(0)}}}
 impl World {
     pub fn nerve_threshold(&self,id:PlayerId,level:usize)->u16 {let base=i32::from(self.content.nerve.levels[level].at);u16::try_from(self.stat(id,Stat::Steadiness,base).clamp(1,100)).expect("threshold fits")}
     // Pack masks omit sources whose steadiness reduction only adds zero.
@@ -211,9 +211,13 @@ impl World {
             let dark=minutes-lit;
             let dungeon=self.cause_named("dungeon").expect("dungeon strain is authored");let darkness=self.cause_named("dark").expect("dark strain is authored");
             let weighted=i64::from(lit)*i64::from(self.content.leisure.strain_of(dungeon))+i64::from(dark)*i64::from(self.content.leisure.strain_of(darkness));
-            let carried=i64::from(self.players[id.index()].nerve.course.dungeon_minutes)+weighted*i64::from(depth);
-            let amount=mul_div(carried,1,60);self.players[id.index()].nerve.course.dungeon_minutes=u16::try_from(carried%60).expect("fractional strain fits");
-            self.strain_by(id,if dark>0 {darkness} else {dungeon},amount);
+            let cause=if dark>0 {darkness} else {dungeon};
+            let share=mul_div(self.rate(id,Stat::StressGain),self.rate(id,Stat::StressGainFrom(cause)),1000);
+            // Carry felt strain in minute-permille units so short visits keep
+            // their fractional gain even when a whole point would round to zero.
+            let carried=i64::from(self.players[id.index()].nerve.course.dungeon_strain_remainder)+weighted*i64::from(depth)*share;
+            let amount=mul_div(carried,1,60_000);self.players[id.index()].nerve.course.dungeon_strain_remainder=u16::try_from(carried%60_000).expect("fractional strain fits");
+            self.strain_felt_caused(id,cause,amount,None);
             if self.content.traps_at(location).any(|trap|trap.kind==a2_content::TrapKind::Idol&&self.traps[trap.id.index()].idol_active)&&let Some(cause)=self.cause_named("trap") {self.strain_by(id,cause,mul_div(i64::from(minutes)*i64::from(self.content.leisure.strain_of(cause)),1,60));}
         }
     }
@@ -256,7 +260,7 @@ mod tests {
     fn world(held:bool)->World {
         static PACK:std::sync::OnceLock<(a2_content::Content,a2_battle::BattlePack)>=std::sync::OnceLock::new();
         let (content,battle)=PACK.get_or_init(||{let root=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");(a2_cardinal::compile(&root).unwrap(),a2_cardinal::battle::compile_battle(&root).unwrap())});
-        let mut content=content.clone();content.population.count=3;content.population.wallet=500;for background in &mut content.backgrounds {background.grants.clear();}content.nerve.hold_odds=if held {1000}else{0};content.nerve.resolve_step=0;content.nerve.mark_penalty=0;
+        let mut content=content.clone();content.population.count=3;content.population.wallet=500;content.nerve.gain_share=Permille::ONE;for background in &mut content.backgrounds {background.grants.clear();}content.nerve.hold_odds=if held {1000}else{0};content.nerve.resolve_step=0;content.nerve.mark_penalty=0;
         let mut world=World::new(&content,battle,77);
         for player in &mut world.players {player.sheet.traits.clear();player.sheet.budget=u8::try_from(a2_content::sheet::cost(&world.content,&player.sheet)).unwrap();player.conditions.clear();player.nerve.stress=0;player.activity=None;player.relations.clear();}
         world
@@ -265,6 +269,48 @@ mod tests {
     fn cross(world:&mut World,amount:i64) {world.strain_by(P,cause(world),amount);}
     fn friendly(world:&mut World) {
         for (from,to) in [(P,Q),(Q,P)] {world.players[from.index()].relations.push(Relationship {fights:0,to,familiarity:Permille::ONE,trust:Signed::new(700),affinity:Signed::new(700),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});}
+    }
+    #[test]
+    fn general_gain_share_halves_causes_and_keeps_relief_and_thresholds() {
+        let mut normal=world(false);let mut half=world(false);
+        std::sync::Arc::make_mut(&mut half.content).nerve.gain_share=Permille::new(500);
+        for name in ["dungeon","near-death","friend-died","betrayed"] {
+            for world in [&mut normal,&mut half] {
+                world.players[P.index()].nerve.stress=0;
+                let cause=world.cause_named(name).unwrap();world.strain_by(P,cause,12);
+            }
+            assert_eq!(normal.players[P.index()].nerve.stress,12);
+            assert_eq!(half.players[P.index()].nerve.stress,6);
+        }
+        for level in 0..5 {assert_eq!(normal.nerve_threshold(P,level),half.nerve_threshold(P,level));}
+        for world in [&mut normal,&mut half] {world.players[P.index()].nerve.stress=15;world.ease_nerve(P,4);}
+        assert_eq!(normal.players[P.index()].nerve.stress,11);assert_eq!(half.players[P.index()].nerve.stress,11);
+        assert_eq!(normal.rate(P,Stat::StressFade),half.rate(P,Stat::StressFade));
+    }
+    #[test]
+    fn half_gain_keeps_fractional_dungeon_strain_between_short_visits() {
+        let mut world=world(false);let place=world.content.locations.iter().find(|place|place.kind==a2_content::LocationKind::Labyrinth).unwrap().id;
+        let dark=world.cause_named("dark").unwrap();
+        let content=std::sync::Arc::make_mut(&mut world.content);content.nerve.gain_share=Permille::new(500);
+        content.leisure.strain.iter_mut().find(|(cause,_)|*cause==dark).unwrap().1=1;
+        assert_eq!(world.depth_of(place),1);
+        world.content_fp=world.content.fingerprint();
+        world.queue.clear();world.decision_queue.clear();
+        let mut whole=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();
+        world.move_clock(SimTime(60));world.dungeon_nerve(&[P],place,60);
+        assert_eq!(world.players[P.index()].nerve.stress,0);
+        world.move_clock(SimTime(120));world.dungeon_nerve(&[P],place,60);
+        assert_eq!(world.players[P.index()].nerve.stress,1);
+        whole.move_clock(SimTime(120));whole.dungeon_nerve(&[P],place,120);
+        assert_eq!(world.players[P.index()].nerve,whole.players[P.index()].nerve);
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        content.traits[0].modifiers=vec![a2_content::stats::ModifierDef {stat:Stat::StressGainFrom(dark),kind:a2_content::stats::ModifierKind::Scale,amount:-500,per_level:false}];
+        world.players[P.index()].sheet.traits.push((TraitId(0),1));
+        world.players[P.index()].sheet.budget=u8::try_from(a2_content::sheet::cost(&world.content,&world.players[P.index()].sheet)).unwrap();
+        world.move_clock(SimTime(240));world.dungeon_nerve(&[P],place,120);assert_eq!(world.players[P.index()].nerve.stress,1);
+        world.move_clock(SimTime(360));world.dungeon_nerve(&[P],place,120);assert_eq!(world.players[P.index()].nerve.stress,2);
+        world.content_fp=world.content.fingerprint();
+        let restored=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();assert_eq!(restored.hash(),world.hash());
     }
     #[test]
     fn nerve_level_matches_scalar_thresholds_after_each_personal_source_changes() {
@@ -594,7 +640,7 @@ impl World {
     pub(crate) fn validate_nerve(&self,id:PlayerId)->Result<(),String> {
         let player=&self.players[id.index()];let course=&player.nerve.course;
         if !self.content.nerve.levels.is_empty()&&player.nerve.stress>100 {return Err("stress leaves its 0..100 scale".into());}
-        if course.armed&!31!=0||course.highest>5||course.recent.len()>16||course.recent.windows(2).any(|pair|pair[0].minute>pair[1].minute) {return Err("nerve bounds violated".into());}
+        if course.armed&!31!=0||course.highest>5||course.dungeon_strain_remainder>=60_000||course.recent.len()>16||course.recent.windows(2).any(|pair|pair[0].minute>pair[1].minute) {return Err("nerve bounds violated".into());}
         for line in &course.recent {if line.minute>self.time.0||line.cause.is_some_and(|cause|cause.index()>=self.content.stress_causes.len()) {return Err("nerve ledger names an unknown source or future time".into());}}
         for (at,mark) in course.marks.iter().enumerate() {let row=self.content.nerve_entries.get(mark.entry.index()).ok_or("nerve mark names an unknown entry")?;if !(1..=3).contains(&mark.grade)||mark.day>self.time.day()||mark.cause.index()>=self.content.stress_causes.len()||player.nerve.leisure.level(row.mark)<mark.grade||course.marks[..at].iter().any(|earlier|self.content.nerve_entries[earlier.entry.index()].mark==row.mark&&earlier.grade==mark.grade) {return Err("nerve mark provenance violated".into());}}
         Ok(())

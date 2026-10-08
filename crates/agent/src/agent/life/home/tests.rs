@@ -22,7 +22,7 @@ fn content()->Content {
     let place=|raw:u16,name:&str,rung,rent:u32,beds,comfort,features:&[DwellingFeature],furnish_slots|DwellingDef {id:DwellingId(raw),name:name.into(),location:LocationId(0),rung,rent_weekly:Some(rent),price:None,beds,comfort,features:features.to_vec(),furnish_slots,describe:String::new(),drawback:String::new()};
     content.dwellings=vec![place(0,"Dormitory",DwellingRung::LetRoom,30,6,1,&[],1),place(1,"Garret",DwellingRung::LetRoom,150,1,1,&[],1),place(2,"Forge",DwellingRung::Lease,600,2,2,&[DwellingFeature::Forge],2),place(3,"Loft",DwellingRung::LetRoom,420,2,3,&[DwellingFeature::Bath],2)];
     for (raw,name,kind) in [(0,"Sword",ItemKind::Weapon),(1,"Chest",ItemKind::Furnishing),(2,"Lamp",ItemKind::Furnishing)] {
-        content.items.push(ItemKindDef {id:ItemKindId(raw),name:name.into(),kind,rarity:ItemRarity::Common,attack:10,defense:0,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:100,sell_price:25,weapon_type:None});
+        content.items.push(ItemKindDef {id:ItemKindId(raw),name:name.into(),kind,rarity:ItemRarity::Common,attack:10,defense:0,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:100,sell_price:25,weapon_type:None, armor_slot: (kind == ItemKind::Armor).then_some(a2_base::ArmorSlot::Torso)});
     }
     content.furnishings=vec![FurnishingDef {item:CHEST,kind:FurnishingKind::Chest,comfort:0},FurnishingDef {item:LAMP,kind:FurnishingKind::Lamp,comfort:1}];
     let tenure=|rung,dues,entry,places|TenureDef {rung,comfort_cap:5,dues,entry,places};
@@ -156,7 +156,7 @@ fn shaped()->Content {
     content.tuning.fatigue_penalty_at=700;
     content.household.comfort_need=3;content.household.badly_short=2;
     content.dwellings[GARRET.index()].comfort=2;
-    content.items.push(ItemKindDef {id:BREAD,name:"Bread".into(),kind:ItemKind::Food,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:4,sell_price:1,weapon_type:None});
+    content.items.push(ItemKindDef {id:BREAD,name:"Bread".into(),kind:ItemKind::Food,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:4,sell_price:1,weapon_type:None, armor_slot: None});
     content.leisure.day=a2_content::DayDef {wake:360,night_from:1380,late_per_level:0,night_urge:3000,work_urge:0,keep_days:3,meals_a_day:2};
     content
 }
@@ -415,7 +415,7 @@ fn economy_private_room_keeps_the_days_meals_affordable() {
     content.household.room_nights=1;
     content.leisure.day.meals_a_day=2;
     let bread=ItemKindId(u16::try_from(content.items.len()).unwrap());
-    content.items.push(ItemKindDef {id:bread,name:"bread".into(),kind:ItemKind::Food,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:3,sell_price:1,weapon_type:None});
+    content.items.push(ItemKindDef {id:bread,name:"bread".into(),kind:ItemKind::Food,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:3,sell_price:1,weapon_type:None, armor_slot: None});
     let mut actor=townsperson(&content,30);
     actor.here.life.housing.beds[1].fee=10;
     actor.here.vendors=vec![a2_protocol::VendorStatus {vendor:VendorId(0),stock:vec![a2_protocol::VendorStock {kind:bread,buy_price:3,sell_price:1}],buyback:Vec::new(),services:Vec::new()}];

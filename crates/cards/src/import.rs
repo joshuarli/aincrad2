@@ -564,6 +564,19 @@ pub(crate) mod tests {
 
     pub(crate) fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
+    pub(crate) fn check_imported_armor_slots(name:&str,file:Written,expected:&[(String,a2_content::ArmorSlot)]) {
+        let dir=tree(name);
+        std::fs::write(dir.join("arsenal/imported-armor-test.kdl"),file.text).unwrap();
+        let content=a2_cardinal::compile(&dir).unwrap();
+        let loaded=a2_content::Content::from_bytes(&content.to_bytes()).unwrap();
+        for (name,slot) in expected {
+            assert_eq!(loaded.items.iter().find(|item|&item.name==name).unwrap().armor_slot,Some(*slot));
+        }
+        let battle=a2_cardinal::battle::compile_battle_unlocked(&dir).unwrap().0;
+        a2_cardinal::battle::check_bridge(&loaded,&battle).unwrap();
+        std::fs::remove_dir_all(dir.parent().unwrap()).unwrap();
+    }
+
     /// A scratch copy of the shipped content tree's source files, without the card packs.
     pub(crate) fn tree(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("a2-import-{name}-{}", std::process::id())).join("content");

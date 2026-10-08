@@ -55,6 +55,27 @@ template "broker-offers-fact" {
     text "{p0} offers {p1} knowledge worth col."
 }
 
+storylet "route-holder-offers-boss-navigation" {
+    kind "offer"
+    require "knows-boss"
+    role "counterparty" from="nearby-player" {
+        require "occupation-frontliner"
+        require "trustworthy"
+    }
+    verb "propose"
+    offer "sell-fact"
+    window-minutes 1440
+    quantity 1
+    price-multiplier 1000
+    weight 500
+    cooldown-minutes 1440
+    present "route-holder-offers-boss-navigation"
+}
+
+template "route-holder-offers-boss-navigation" {
+    text "{p0} offers {p1} the way to the boss for col."
+}
+
 storylet "hunter-sells-material" {
     kind "offer"
     require "has-materials"

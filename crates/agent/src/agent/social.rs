@@ -19,7 +19,7 @@ fn offered_value(view: &AgentView<'_>, content: &Content, kind: ItemKindId, plus
     let item = &content.items[kind.index()];
     let wanted = match item.kind {
         ItemKind::Weapon => takes_weapon(view, content, kind, plus, durability) && view.me.weapon.as_ref().is_none_or(|held| weapon_attack(content, kind, plus, durability) > weapon_attack(content, held.kind, held.plus, held.durability)),
-        ItemKind::Armor => item.defense > owned_armor_defense(view, content),
+        ItemKind::Armor => equipment_works(content,kind,durability) && item.defense > owned_armor_defense(view, content,item.armor_slot.expect("armor has a slot")),
         // A tool is wanted by someone with the skill it serves who has none like it, and a furnishing by someone with a home to put it in.
         ItemKind::Tool => !view.me.inventory.iter().any(|entry| entry.kind == kind) && content.tools.iter().any(|tool| tool.item == kind && match tool.kind { a2_content::ToolKind::Light=>true, a2_content::ToolKind::Rod => skill_id(content, SkillName::Fishing).is_some_and(|skill| view.me.skills.iter().any(|slotted| slotted.skill == skill)) }),
         ItemKind::Furnishing => view.me.home.is_some() && !view.me.inventory.iter().any(|entry| entry.kind == kind),
@@ -65,6 +65,7 @@ pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: 
         }
         Good::Items { kind, qty } => {
             let item = &content.items[kind.index()];
+            if incoming && item.kind==ItemKind::Armor {return offered_value(view,content,*kind,0,item.durability)*i64::from(*qty);}
             if item.kind != ItemKind::Material { return i64::from(item.buy_price) * i64::from(*qty); }
             let required = next_tempering(view, content).map_or(0, |recipe| kept_for(view, content, recipe, *kind));
             let owned = view.me.inventory.iter().filter(|entry| entry.kind == *kind).map(|entry| u32::from(entry.qty)).sum::<u32>();
@@ -368,6 +369,8 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
     let utility=score_input(base+terms.iter().map(|reason|i64::from(reason.weight)).sum::<i64>());
     let without_memory=score_input(base+terms.iter().filter(|reason|!matches!(reason.reference,ReasonRef::Memory {..})).map(|reason|i64::from(reason.weight)).sum::<i64>());
     let consent=match proposal {
+        Proposal::Exchange {give,want,..} if paid_navigation_purchase(content,give,want)
+            =>give.goods.iter().any(|good|{let Good::Fact {fact}=good else {unreachable!("navigation purchase contains only facts")};!usable_navigation(view,content,fact)}),
         Proposal::Membership=>view.me.group.as_ref().is_none_or(|group|!group.members.contains(&message.from)
             &&!view.here.players.iter().any(|seen|seen.player==message.from&&seen.group==Some(group.group))),
         // Regard cannot give a read or unreadable recipe book something new to teach.
@@ -381,6 +384,25 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
     let relationship_fits = !romance::shared(proposal) || romance::proposal_allowed(view,content,message.from,proposal)
         && life::outweighs(view,content,utility + life::ease_urge(view,content,false),&Action::Wait {minutes:romance::minutes(content,proposal).expect("shared relationship proposal")});
     (ProposalScore {message:message.id,utility,accept:consent&&recruit_fit!=Some(false)&&relationship_fits&&utility>=i32::from(content.tuning.proposal_threshold),terms},without_memory)
+}
+
+// Social regard cannot turn already usable navigation into new information.
+// This consent rule applies only to navigation claims bought exclusively for col.
+fn paid_navigation_purchase(content:&Content,give:&Bundle,want:&Bundle)->bool {
+    !give.goods.is_empty()&&give.goods.iter().all(|good|matches!(good,Good::Fact {fact} if matches!(content.runtime.fact_name(fact.kind),Some(FactName::LocationExists|FactName::Route))))
+        &&want.goods.iter().all(|good|matches!(good,Good::Col {..}))&&want.goods.iter().any(|good|matches!(good,Good::Col {amount} if *amount>0))
+}
+
+fn usable_navigation(view:&AgentView<'_>,content:&Content,fact:&FactRef)->bool {
+    let Some(held)=view.knowledge_of(content,fact).filter(|held|held.confidence.get()>=content.tuning.assumption_confidence) else {return false;};
+    let valid=|raw:u32|usize::try_from(raw).ok().is_some_and(|id|id<content.locations.len());
+    match content.runtime.fact_name(fact.kind) {
+        Some(FactName::LocationExists)=>fact.b==0&&valid(fact.a)&&held.value>0,
+        Some(FactName::Route)=>valid(fact.a)&&valid(fact.b)&&fact.a!=fact.b
+            &&!view.map.way(LocationId(u16::try_from(fact.a).expect("valid location id")),LocationId(u16::try_from(fact.b).expect("valid location id"))).is_some_and(|way|!way.open)
+            &&route_belief_is_way(content,fact.a,fact.b,held.value),
+        _=>false,
+    }
 }
 
 pub(super) fn proposal_score(view: &Deliberation, content: &Content, message: &InboxMessage, proposal: &Proposal) -> ProposalScore {
@@ -460,7 +482,7 @@ mod tests {
         let mut content=pack();let mut actor=view();let lender=PlayerId(1);let item=ItemId(7);let craft=SkillId(1);let recipe=RecipeId(0);
         let book_kind=ItemKindId(0);let guide_kind=ItemKindId(1);
         for (kind,class) in [(book_kind,ItemKind::Book),(guide_kind,ItemKind::Guide)] {
-            content.items.push(ItemKindDef {id:kind,name:format!("loan-{class:?}"),kind:class,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:150,sell_price:37,weapon_type:None});
+            content.items.push(ItemKindDef {id:kind,name:format!("loan-{class:?}"),kind:class,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:150,sell_price:37,weapon_type:None, armor_slot: None});
         }
         content.recipes.push(RecipeDef {id:recipe,name:"plain fittings".into(),craft,station:Station::Forge,tier:ItemRarity::Common,makes:Made::Part(a2_base::Part::Fittings),quantity:1,difficulty:0,minutes:30,fuel:Vec::new(),parts:Vec::new(),keys:Vec::new(),ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false});
         content.books.push(BookDef {item:book_kind,craft:Some(craft),teaches:vec![recipe],facts:Vec::new(),min_proficiency:300,from:Origin::Shop(None),copies:None,price:Some(150)});
@@ -637,7 +659,7 @@ mod tests {
         let mut content = pack();
         content.tuning.proposal_threshold = 50;
         content.facts[1].price = 200;
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "guide".into(), kind: ItemKind::Guide, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 0, sell_price: 0, weapon_type: None });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "guide".into(), kind: ItemKind::Guide, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 0, sell_price: 0, weapon_type: None, armor_slot: None });
         let mut actor = view();
         let seller = PlayerId(1);
         let proposal = Proposal::Exchange { give: Bundle { goods: vec![Good::Item { item: ItemId(7) }] }, want: Bundle { goods: vec![Good::Col { amount: 40 }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) };
@@ -651,10 +673,36 @@ mod tests {
     }
 
     #[test]
+    fn paid_known_navigation_is_refused_despite_friendship_and_fame() {
+        let mut content=pack();content.facts[0].price=40;content.facts[2].price=60;content.tuning.persuasion_weight=10;
+        let mut actor=view();let seller=PlayerId(1);
+        content.facts.push(FactKindDef {id:FactKindId(3),name:"deed".into(),args:vec![FactType::Player,FactType::Deed],value:FactType::Yield,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:None,track:true,floor:0,cap:24});
+        content.deeds.push(DeedDef {id:DeedKindId(0),name:"kept-word".into(),describe:"Kept word.".into(),witness:DeedWitness::LocalAudience,unit:DeedUnit::Event,every:1,weight:100,regard:400,news:Permille::ONE,decay_per_day:0});content.renown.proposal_weight=1000;
+        actor.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(3),a:seller.0,b:0},value:100,..zone_belief(0,0)});
+        actor.map.places=vec![LocationId(0),LocationId(2)];actor.map.ways=vec![MapWay {from:LocationId(0),to:LocationId(2),minutes:30,open:true}];
+        actor.relationships.push(RelationshipStatus {fights:0,player:seller,trust:1000,affinity:1000,respect:1000,familiarity:Permille::ONE,friend:true,memories:vec![],seen:None,dead:false,occupation:None});
+        let proposal=Proposal::Exchange {give:Bundle {goods:vec![Good::Fact {fact:FactRef {kind:FactKindId(0),a:2,b:0}},Good::Fact {fact:FactRef {kind:FactKindId(2),a:0,b:2}}]},want:Bundle {goods:vec![Good::Col {amount:40}]},at:actor.me.location,window:window(&subjective(&actor,&mut content),&content)};
+        actor.inbox.push(InboxMessage {id:MessageId(0),from:seller,time:SimTime::ZERO,content:MessageContent::Proposal(proposal.clone()),via:None,appeal:100});
+        assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}),"social regard cannot make already usable navigation novel");
+        actor.map.ways[0].open=false;
+        actor.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(2),a:0,b:2},value:30,..zone_belief(0,0)});actor.beliefs.sort_by_key(|b|(b.fact.kind,b.fact.a,b.fact.b));
+        assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:true}),"a blocked mapped way may need a paid correction");
+        actor.beliefs.retain(|b|b.fact.kind!=FactKindId(2));actor.map=MapStatus::default();actor.here.routes.retain(|r|r.to!=LocationId(2));
+        assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:true}),"a novel room and way still use ordinary willingness");
+        actor.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(0),a:2,b:0},value:0,..zone_belief(0,0)});actor.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(2),a:0,b:2},value:0,..zone_belief(0,0)});actor.beliefs.sort_by_key(|b|(b.fact.kind,b.fact.a,b.fact.b));
+        assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:true}),"confident false room and invalid way beliefs do not prohibit correction");
+        let mut ordinary=proposal.clone();let Proposal::Exchange {give,..}=&mut ordinary else {unreachable!()};give.goods=vec![Good::Fact {fact:FactRef {kind:FactKindId(1),a:2,b:0}}];actor.inbox[0].content=MessageContent::Proposal(ordinary);
+        assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:true}),"other fact exchanges retain their existing consent rules");
+        content.items.push(ItemKindDef {id:ItemKindId(0),name:"physical goods".into(),kind:ItemKind::Weapon,rarity:ItemRarity::Common,attack:20,defense:0,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:80,sell_price:20,weapon_type:None, armor_slot: None});
+        let mut physical=proposal;let Proposal::Exchange {give,..}=&mut physical else {unreachable!()};give.goods=vec![Good::Items {kind:ItemKindId(0),qty:1}];actor.inbox[0].content=MessageContent::Proposal(physical);
+        assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:true}),"physical goods retain their existing consent rules");
+    }
+
+    #[test]
     fn fair_material_trade_accepts_surplus_and_protects_the_buyers_own_upgrade_needs() {
         let mut content = pack();
         content.tuning.proposal_threshold = 400;
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "material".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "material".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None, armor_slot: None });
         tempering(&mut content, 1, 2);
         let mut actor = view();
         actor.mind.traits.push(TraitStatus { kind: TraitId(3), value: Permille::new(500) });
@@ -670,7 +718,7 @@ mod tests {
     fn bulk_is_worth_a_shops_price_only_as_far_as_the_person_has_a_use_for_it() {
         let mut content = pack();
         content.tuning.proposal_threshold = 400;
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "material".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "material".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None, armor_slot: None });
         // Their next tempering asks two of hide; a town charges twenty for a unit and pays five.
         tempering(&mut content, 1, 2);
         content.stock_markets.push(a2_content::StockMarketDef { location: LocationId(0), prices: [20; 5] });
@@ -763,7 +811,7 @@ mod tests {
     #[test]
     fn a_selected_vendor_sale_prevents_an_optional_trade_pledging_the_same_stack() {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "hide".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 4, weapon_type: None });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "hide".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 4, weapon_type: None, armor_slot: None });
         content.goals[0].complete = "ongoing".into();
         content.verbs[1].name = "sell".into();
         content.verbs[1].resolver = "sell".into();
@@ -789,7 +837,7 @@ mod tests {
     #[test]
     fn fair_payment_for_the_sole_training_weapon_does_not_cover_lost_progress() {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "weapon".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 10, defense: 0, per_plus: 0, max_plus: 1, durability: 100, heal: 0, buy_price: 100, sell_price: 50, weapon_type: None });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "weapon".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 10, defense: 0, per_plus: 0, max_plus: 1, durability: 100, heal: 0, buy_price: 100, sell_price: 50, weapon_type: None, armor_slot: None });
         content.tuning.proposal_threshold = 400;
         let mut actor = view();
         actor.mind = review(&actor, &content);
@@ -803,7 +851,7 @@ mod tests {
     #[test]
     fn a_maker_who_takes_an_order_looks_again_at_once_for_what_was_handed_over() {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None, armor_slot: None });
         tempering(&mut content, 1, 0);
         let mut actor = view();
         actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::ONE });
@@ -826,8 +874,8 @@ mod tests {
     fn a_ready_commission_uses_a_safe_workshop_then_returns_to_the_unsafe_meeting() {
         let mut content = pack();
         content.tuning.obligation_base = 2000;
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
-        content.items.push(ItemKindDef { id: ItemKindId(1), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None, armor_slot: None });
+        content.items.push(ItemKindDef { id: ItemKindId(1), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None, armor_slot: None });
         tempering(&mut content, 1, 4);
         let mut actor = view();
         actor.me.skills.push(SkillStatus { slot: 1, skill: SkillId(1), proficiency: Permille::ONE });
@@ -1095,7 +1143,7 @@ mod tests {
     #[test]
     fn commissions_cannot_pledge_the_same_unique_weapon_to_different_smiths() {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "ore".into(), kind: ItemKind::Material, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 20, sell_price: 5, weapon_type: None, armor_slot: None });
         let mut actor = view();
         actor.me.inventory.push(InventoryEntry { item: None, kind: ItemKindId(0), qty: 12, plus: 0, durability: 0, grade: 0 });
         let proposal = Proposal::Commission { recipe: RecipeId(0), item: Some(ItemId(0)), materials: Bundle { goods: vec![Good::Items { kind: ItemKindId(0), qty: 4 }] }, payment: Bundle { goods: vec![Good::Col { amount: 20 }] }, at: actor.me.location, window: window(&subjective(&actor,&mut content), &content) };
@@ -1109,8 +1157,8 @@ mod tests {
     #[test]
     fn a_pending_commission_return_preserves_payment_before_replacement_shopping() {
         let mut content = pack();
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None });
-        content.items.push(ItemKindDef { id: ItemKindId(1), name: "potion".into(), kind: ItemKind::Consumable, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 100, buy_price: 20, sell_price: 5, weapon_type: None });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "blade".into(), kind: ItemKind::Weapon, rarity:a2_content::ItemRarity::Common, attack: 20, defense: 0, per_plus: 4, max_plus: 6, durability: 100, heal: 0, buy_price: 100, sell_price: 25, weapon_type: None, armor_slot: None });
+        content.items.push(ItemKindDef { id: ItemKindId(1), name: "potion".into(), kind: ItemKind::Consumable, rarity:a2_content::ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 100, buy_price: 20, sell_price: 5, weapon_type: None, armor_slot: None });
         let mut actor = view();
         actor.me.col = 100;
         actor.here.vendors.push(VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: ItemKindId(0), buy_price: 100, sell_price: 25 }], buyback: vec![], services: vec![] });

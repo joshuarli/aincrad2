@@ -503,6 +503,20 @@ scouting uses the shared aim and ordinary exploration. A weekly aim weights the
 member's own career goals. Published combat commands carry their issuer, expiry
 and guild or squad scope; the engine retains each fighter's judgment.
 
+Armor is equipped independently on the head, torso, arms, legs and shield slot.
+Native members value replacements within the same slot and can buy one affordable
+missing piece from an observed local vendor in passing. Planned work, medical
+fees, living reserves and accepted payments keep priority. Each battle uses all
+equipped pieces with their authored coverage and protection, including arm armor
+on hands.
+
+Route holders can offer a paid, complete route to their own standing boss to a
+known frontliner. The room and every way must be held knowledge; a partial or
+barred route is not advertised. The ordinary Exchange settles the fact claims
+and payment together when both people are present. Receiving claims does not
+chart the buyer's map. Native buyers refuse navigation they already know to be
+usable, even when regard for the seller would otherwise outweigh the cost.
+
 Standing is each member's stored total and five terms. Benefits come from actual
 hall services and held squad ties, costs from their payments and contributions,
 and regard from their own relationships and name beliefs. Concrete grievances

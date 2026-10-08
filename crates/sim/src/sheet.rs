@@ -358,7 +358,7 @@ mod tests {
         content.apothecary.pack_places=24;content.apothecary.pack_per_carry=2;content.tuning.belief_capacity_step=8;content.tuning.belief_limit=128;
         let strong=with_trait(&mut content,vec![modifier(Stat::Carry,ModifierKind::Flat,1),modifier(Stat::BeliefCapacity,ModifierKind::Flat,1)]);
         let slight=with_trait(&mut content,vec![modifier(Stat::Carry,ModifierKind::Flat,-2),modifier(Stat::BeliefCapacity,ModifierKind::Flat,-4)]);
-        for kind in 2..40 {content.items.push(a2_content::ItemKindDef {id:ItemKindId(kind),name:format!("thing-{kind}"),kind:a2_content::ItemKind::Material,rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:1,sell_price:0,weapon_type:None});content.vendors[0].stock.push(a2_content::VendorStockDef {item:ItemKindId(kind),price:1});}
+        for kind in 2..40 {content.items.push(a2_content::ItemKindDef {id:ItemKindId(kind),name:format!("thing-{kind}"),kind:a2_content::ItemKind::Material,rarity:a2_content::ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:1,sell_price:0,weapon_type:None, armor_slot:None});content.vendors[0].stock.push(a2_content::VendorStockDef {item:ItemKindId(kind),price:1});}
         let limits=|held:Option<(TraitId,u8)>|{let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);world.players[0].sheet.traits=held.into_iter().collect();(crate::life::apothecary::pack_places(&content,&world.players[0]),world.belief_limit(P))};
         assert_eq!(limits(None),(24,128));
         assert_eq!((limits(Some((strong,1))),limits(Some((strong,3))),limits(Some((slight,2)))),((26,136),(30,152),(16,64)));

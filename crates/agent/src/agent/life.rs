@@ -430,7 +430,7 @@ mod tests {
     fn a_purse_keeps_bed_and_board_back_before_anything_is_spare() {
         let mut content = shaped();
         let bread = ItemKindId(u16::try_from(content.items.len()).unwrap());
-        content.items.push(ItemKindDef { id: bread, name: "bread".into(), kind: ItemKind::Food, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 4, sell_price: 1, weapon_type: None });
+        content.items.push(ItemKindDef { id: bread, name: "bread".into(), kind: ItemKind::Food, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 4, sell_price: 1, weapon_type: None, armor_slot: None });
         content.locations[0].inn_price = 10;
         let mut actor = view();
         actor.me.col = 100;
@@ -576,7 +576,7 @@ mod tests {
         let mut content = pack();
         content.apothecary.pack_places = 6;
         content.household.places.stack = 10;
-        content.items.push(ItemKindDef { id: ItemKindId(0), name: "Paper".into(), kind: ItemKind::Page, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 1, sell_price: 0, weapon_type: None });
+        content.items.push(ItemKindDef { id: ItemKindId(0), name: "Paper".into(), kind: ItemKind::Page, rarity: ItemRarity::Common, attack: 0, defense: 0, per_plus: 0, max_plus: 0, durability: 0, heal: 0, buy_price: 1, sell_price: 0, weapon_type: None, armor_slot: None });
         content.verbs.push(a2_content::VerbDef { id: VerbId(2), name: "buy".into(), kind: a2_content::VerbKind::Act, resolver: "buy".into(), describe: String::new(), min_minutes: 0, max_minutes: 0, fatigue_per_hour: 0, learns: Vec::new(), chronicles: Vec::new() });
         let mut journey = content.methods[0].clone();
         journey.id = MethodId(1);

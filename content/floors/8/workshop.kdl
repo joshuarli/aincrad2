@@ -187,6 +187,7 @@ world {
     item "High Nest Silk Cap" {
         rarity "rare"
         kind "armor"
+        armor-slot "head"
         defense 18
         durability 160
         buy-price 0
@@ -210,6 +211,7 @@ world {
     item "Trunk Loop Vest" {
         rarity "rare"
         kind "armor"
+        armor-slot "torso"
         defense 18
         durability 160
         buy-price 0
