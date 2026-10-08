@@ -36,8 +36,8 @@ const SECTIONS:&[Section]=&[
     Section {title:"Things of note",headed:false,column:Column::Aside,render:|ctx,id|ctx.things_of(id)},
 ];
 
-/// The sections a brief sheet keeps.
-const BRIEF:&[&str]=&["Figures","Lifeline","Life story"];
+/// The sections a brief sheet keeps. The lifeline is left to full sheets: its six drawings are most of what a sheet weighs.
+const BRIEF:&[&str]=&["Figures","Life story"];
 
 impl Ctx<'_> {
     pub(super) fn player_sheet(&self,id:PlayerId)->Entry {

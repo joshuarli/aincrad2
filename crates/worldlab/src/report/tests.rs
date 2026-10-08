@@ -2185,8 +2185,8 @@ fn a_world_too_large_for_full_sheets_gives_them_to_the_people_the_page_names() {
     let other=PlayerId(3);ctx.mention(Ref::Player(other));ctx.featured.borrow_mut()[other.index()]=false;
     let library=ctx.library();let folded=library.split(&format!("data-sheet=\"p{}\"",other.0)).nth(1).unwrap().split("</template>").next().unwrap();
     assert!(named.contains("<h3>Character</h3>")&&!named.contains("A brief sheet."),"{named}");
-    // A brief sheet keeps who they are in a line, their figures, their lifeline and their story.
-    assert!(folded.contains("A brief sheet.")&&!folded.contains("<h3>Character</h3>")&&folded.contains("<dl class=\"facts summary\">")&&folded.contains("<h3>Lifeline</h3>")&&folded.contains("<p class=\"lede\">"),"{folded}");
+    // A brief sheet keeps who they are in a line, their figures and their story; the lifeline's drawings are for full sheets.
+    assert!(folded.contains("A brief sheet.")&&!folded.contains("<h3>Character</h3>")&&folded.contains("<dl class=\"facts summary\">")&&!folded.contains("<h3>Lifeline</h3>")&&folded.contains("<h3>Life story</h3>")&&folded.contains("<p class=\"lede\">"),"{folded}");
     // In a world of ordinary size everyone has the full sheet, named or not.
     let ctx=context(&saved);
     assert!(sheet(&ctx,Ref::Player(PlayerId(3))).contains("<h3>Character</h3>"));
