@@ -8,6 +8,8 @@ The [initial diagnostic matrix](tuning/campaign-probe-2026-10-07.md) and
 [earlier calibration](tuning/campaign-calibration-2026-10-07.md) record historical
 candidates and mechanical fixes. The current authored combat candidate is recorded
 in the [boss difficulty budget](tuning/boss-party-budget-20261008.md).
+The latest [raid and storage screen](tuning/raid-news-storage-20261008.md)
+separates coordination repairs from the subsequent cast and floor layout changes.
 
 ## Central application calibration
 
