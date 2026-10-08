@@ -65,7 +65,7 @@ expandFragments();
 
 const page = document.getElementById('page');
 const tabLinks = Array.from(document.querySelectorAll('.floor-tabs [data-floor]'));
-// The floors' dial, present only when there is more than one floor to turn between.
+// The floors' dial. A run with one floor still shows it, with that floor in the middle row.
 const floorDial = document.querySelector('.floor-tabs');
 const tabs = tabLinks.map(link => link.dataset.floor);
 // The last tab stands at the end of the run. It is the one shown first, and
@@ -227,6 +227,9 @@ function openSearch(from = document.activeElement) {
         searchQuery.focus({ preventScroll: true });
         return;
     }
+    // Reopening during its own close takes the layer back from that close.
+    searchLayer.classList.remove('closing');
+    searchLayer.inert = false;
     searchLayer.hidden = false;
     pushModal(null, searchLayer, from);
     // A tab's name and its note are separate elements, read apart so they are not run together.
@@ -377,7 +380,7 @@ function showTab(tab) {
     // The dial brings the floor in view to its middle row. Scrolling it settles on this same
     // floor, so the scroll that follows is a no-op.
     const shownLink = tabLinks.find(link => link.dataset.floor === tab);
-    if (floorDial && shownLink && tabLinks.length > 1) {
+    if (floorDial && shownLink) {
         floorDial.scrollTo({ top: shownLink.offsetTop + shownLink.offsetHeight / 2 - floorDial.clientHeight / 2, behavior: 'smooth' });
     }
 }
@@ -391,37 +394,41 @@ function selectFloor(tab) {
     history.pushState(null, '', address ? `#${address}` : location.pathname + location.search);
 }
 
-// The dial's click is synthesized rather than shipped as a file: a short burst of band-passed
-// noise with a ringing tick under it. The audio context is made on first use, which follows a
-// turn of the dial, so browsers allow it to play.
+// The dial's click is synthesized rather than shipped as a file. Its waveform (a burst of noise
+// with a ringing tick under it) is rendered once into a buffer, and its band-pass filter is a
+// single node, so each click is one buffer source. The context is made on the first gesture, so
+// the first click does not wait on creating it, and browsers allow it to play.
 let dialAudio = null;
-function playDialClick() {
-    if (!window.AudioContext) return;
-    dialAudio ??= new AudioContext();
-    if (dialAudio.state === 'suspended') dialAudio.resume();
+let dialClick = null;
+let dialInput = null;
+function prepareDialClick() {
+    if (dialAudio || !window.AudioContext) return;
+    dialAudio = new AudioContext();
     const rate = dialAudio.sampleRate;
-    const length = Math.floor(rate * 0.014);
-    const noise = dialAudio.createBuffer(1, length, rate);
-    const samples = noise.getChannelData(0);
-    for (let i = 0; i < length; i++) samples[i] = (Math.random() * 2 - 1) * Math.exp(-i / (rate * 0.0022));
-    const source = dialAudio.createBufferSource();
-    source.buffer = noise;
+    const length = Math.floor(rate * 0.03);
+    dialClick = dialAudio.createBuffer(1, length, rate);
+    const samples = dialClick.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+        const t = i / rate;
+        samples[i] = (Math.random() * 2 - 1) * Math.exp(-t / 0.0022) + Math.sin(2 * Math.PI * 1900 * t) * Math.exp(-t / 0.008) * 0.25;
+    }
     const band = dialAudio.createBiquadFilter();
     band.type = 'bandpass';
     band.frequency.value = 2600;
     band.Q.value = 1.4;
     const level = dialAudio.createGain();
     level.gain.value = 0.5;
-    source.connect(band).connect(level).connect(dialAudio.destination);
+    band.connect(level).connect(dialAudio.destination);
+    dialInput = band;
+}
+for (const gesture of ['pointerdown', 'keydown']) document.addEventListener(gesture, prepareDialClick, { once: true, capture: true });
+function playDialClick() {
+    if (!dialAudio) return;
+    if (dialAudio.state === 'suspended') dialAudio.resume();
+    const source = dialAudio.createBufferSource();
+    source.buffer = dialClick;
+    source.connect(dialInput);
     source.start();
-    const ring = dialAudio.createOscillator();
-    const ringLevel = dialAudio.createGain();
-    ring.frequency.value = 1900;
-    ringLevel.gain.setValueAtTime(0.12, dialAudio.currentTime);
-    ringLevel.gain.exponentialRampToValueAtTime(0.0001, dialAudio.currentTime + 0.03);
-    ring.connect(ringLevel).connect(dialAudio.destination);
-    ring.start();
-    ring.stop(dialAudio.currentTime + 0.03);
 }
 
 // The dial turns with its scroll. The row nearest the middle is the floor under the dial: each
@@ -444,18 +451,27 @@ function wireFloorDial(dial) {
         });
         return nearest;
     };
-    dial.addEventListener('scroll', () => {
+    // Scroll events arrive faster than frames; the tilt is measured once per frame.
+    let frame = 0;
+    const turn = () => {
+        frame = 0;
         const nearest = tilt();
         if (nearest !== middle) {
             if (middle >= 0) playDialClick();
             middle = nearest;
         }
+    };
+    dial.addEventListener('scroll', () => {
+        if (!frame) frame = requestAnimationFrame(turn);
         clearTimeout(settled);
         settled = setTimeout(() => selectFloor(tabLinks[middle].dataset.floor), 120);
     }, { passive: true });
+    // The floor in view starts in the middle row; showTab keeps it there after a change.
+    const shown = tabLinks.find(link => link.getAttribute('aria-current') === 'true');
+    if (shown) dial.scrollTop = shown.offsetTop + shown.offsetHeight / 2 - dial.clientHeight / 2;
     tilt();
 }
-if (floorDial && tabLinks.length > 1) wireFloorDial(floorDial);
+if (floorDial) wireFloorDial(floorDial);
 // Finding a player by name leaves the selected ranking intact and counts the visible rows.
 document.addEventListener('input', event => {
     const box = event.target.closest?.('.directory-search');
@@ -508,16 +524,36 @@ function pushModal(key, layer, from) {
     syncAddress();
 }
 
+// Closing plays the opening transition in reverse (see `.modal-layer.closing`), and the layer
+// leaves once that animation ends. Reduced motion turns animations off, so the timer is the
+// fallback that always finishes the close. A layer reopened meanwhile drops its class, which
+// makes the stale finish a no-op.
+const CLOSE_FALLBACK_MS = 400;
+function retire(layer, done) {
+    layer.inert = true;
+    layer.classList.add('closing');
+    let finished = false;
+    const finish = () => {
+        if (finished || !layer.classList.contains('closing')) return;
+        finished = true;
+        done();
+    };
+    layer.addEventListener('animationend', event => {
+        if (event.target === layer) finish();
+    });
+    setTimeout(finish, CLOSE_FALLBACK_MS);
+}
+
 // Dismisses the topmost dialog only, and hands focus back to what opened it.
 function closeTop() {
     closeTip();
     const top = stack.pop();
     if (!top) return;
-    if (top.layer === searchLayer) {
-        searchLayer.hidden = true;
-        ++searchRequest;
-    }
-    top.layer.remove();
+    if (top.layer === searchLayer) ++searchRequest;
+    retire(top.layer, () => {
+        if (top.layer === searchLayer) searchLayer.hidden = true;
+        else top.layer.remove();
+    });
     const below = stack.at(-1);
     if (below) below.layer.inert = false;
     else {

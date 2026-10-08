@@ -99,35 +99,11 @@ impl DailyEconomies {
 /// A part's share of a whole, as a percentage.
 fn share(amount:u64,total:u64)->String {percent(mul_div(i64::try_from(amount).expect("col fits"),1000,i64::try_from(total.max(1)).expect("col fits")))}
 
-/// What each stretch between two kept moments added to a running count: a small line from
-/// nothing to the most any stretch added, ending on a dot, with every stretch's figure in words.
-fn course(moments:&[Arc<Moment>],what:&str,count:impl Fn(&Economy)->u64)->Value {
-    let (width,height,pad)=(72i64,24i64,4i64);
+/// What each stretch between two kept moments added to a running count, in words: the
+/// figure a row's tooltip gives for each day.
+fn by_day(moments:&[Arc<Moment>],what:&str,count:impl Fn(&Economy)->u64)->String {
     let added:Vec<(u32,u64)>=moments.windows(2).map(|pair|(pair[1].minute,count(&pair[1].economy).saturating_sub(count(&pair[0].economy)))).collect();
-    let most=i64::try_from(added.iter().map(|(_,amount)|*amount).max().unwrap_or(0).max(1)).expect("a count fits");
-    let last=i64::try_from(added.len().max(2)-1).expect("days fit");
-    let at=|index:usize,amount:u64|(pad+mul_div(i64::try_from(index).expect("days fit"),width-2*pad,last),height-pad-mul_div(i64::try_from(amount).expect("a count fits"),height-2*pad,most));
-    let points=added.iter().enumerate().map(|(index,(_,amount))|{let (x,y)=at(index,*amount);format!("{x},{y}")}).collect::<Vec<_>>().join(" ");
-    let (x,y)=added.last().map_or((pad,height-pad),|(_,amount)|at(added.len()-1,*amount));
-    let said=format!("{what}, by the day it ended on: {}",added.iter().map(|(minute,amount)|format!("day {} {}",minute.div_ceil(MINUTES_PER_DAY),grouped(*amount))).collect::<Vec<_>>().join(", "));
-    context! {width,height,points,x,y,said}
-}
-
-/// A line through a stock's weekly prices in one town, drawn on the scale of the lowest
-/// and highest price any town charged for that stock, ending on a dot at this week's.
-fn price_spark(prices:&[u32],low:u32,high:u32,said:&str)->Value {
-    let (width,height,pad,radius)=(72i64,24i64,5i64,4i64);
-    let span=i64::from(high-low);
-    let last=i64::try_from(prices.len()).expect("weeks fit")-1;
-    let at=|index:usize,price:u32|{
-        let x=if last==0 {width-pad} else {pad+mul_div(i64::try_from(index).expect("weeks fit"),width-2*pad,last)};
-        let y=if span==0 {height/2} else {pad+mul_div(i64::from(high-price),height-2*pad,span)};
-        (x,y)
-    };
-    let points=prices.iter().enumerate().map(|(index,price)|{let (x,y)=at(index,*price);format!("{x},{y}")}).collect::<Vec<_>>().join(" ");
-    let now=*prices.last().expect("a market has a price for the first week");
-    let (x,y)=at(prices.len()-1,now);
-    context! {width,height,radius,points,x,y,said,now}
+    format!("{what}, by the day it ended on: {}",added.iter().map(|(minute,amount)|format!("day {} {}",minute.div_ceil(MINUTES_PER_DAY),grouped(*amount))).collect::<Vec<_>>().join(", "))
 }
 
 impl Ctx<'_> {
@@ -217,21 +193,31 @@ impl Ctx<'_> {
         let economy=self.economy();
         if economy.is_quiet() {return String::new();}
         let moments=self.economy_moments();
-        let tallies:Vec<_>=economy.tallies.iter().map(|tally|context! {
-            title=>tally.title.as_str(),counts=>tally.counts.as_str(),
-            // A tally counted by rarity has rows that wear each rarity's own colour.
-            by_rarity=>tally.rarity,
-            // A line is found by its label: a day before a sort first happened has no line for it.
-            lines=>tally.lines.iter().map(|held|context! {label=>held.label,amount=>grouped(held.amount),
-                course=>course(moments,&held.label,|economy|economy.tallies.iter().find(|known|known.title==tally.title).and_then(|known|known.lines.iter().find(|known|known.label==held.label)).map_or(0,|known|known.amount))}).collect::<Vec<_>>(),
+        let tallies:Vec<_>=economy.tallies.iter().map(|tally| {
+            // A row's bar is as long as its share of the tally's largest row.
+            let most=tally.lines.iter().map(|held|held.amount).max().unwrap_or(0).max(1);
+            context! {
+                title=>tally.title.as_str(),counts=>tally.counts.as_str(),
+                // A tally counted by rarity has rows that wear each rarity's own colour.
+                by_rarity=>tally.rarity,
+                // A line is found by its label: a day before a sort first happened has no line for it.
+                lines=>tally.lines.iter().map(|held|context! {label=>held.label,amount=>grouped(held.amount),share=>held.amount*100/most,
+                    by_day=>by_day(moments,&held.label,|economy|economy.tallies.iter().find(|known|known.title==tally.title).and_then(|known|known.lines.iter().find(|known|known.label==held.label)).map_or(0,|known|known.amount))}).collect::<Vec<_>>(),
+            }
         }).collect();
         let stocks:Vec<Value>=economy.markets.first().map_or(Vec::new(),|first|first.stocks.iter().enumerate().map(|(row,(stock,_))| {
-            // A stock's lines share the scale of the lowest and highest price any town charged for it.
-            let all=||economy.markets.iter().flat_map(|market|market.stocks[row].1.iter().copied());
-            let (low,high)=(all().min().expect("a market has prices"),all().max().expect("a market has prices"));
+            // A town's price is read against the stock's average across towns this week: within a
+            // twentieth of it, a price is level.
+            let nows:Vec<i64>=economy.markets.iter().map(|market|i64::from(*market.stocks[row].1.last().expect("a market has a price for the first week"))).collect();
+            let average=nows.iter().sum::<i64>()/i64::try_from(nows.len().max(1)).expect("towns fit");
+            let band=average/20;
             let prices:Vec<_>=economy.markets.iter().map(|market| {
-                let prices=&market.stocks[row].1;
-                price_spark(prices,low,high,&format!("{} in {}, week by week: {}",stock.name(),self.label(Ref::Location(market.location)),prices.iter().map(u32::to_string).collect::<Vec<_>>().join(", ")))
+                let weekly=&market.stocks[row].1;
+                let (first,now)=(i64::from(weekly[0]),i64::from(*weekly.last().expect("a market has a price for the first week")));
+                let moved=(now-first)*100/first.max(1);
+                let against=if now>average+band {"above"} else if now<average-band {"below"} else {"level"};
+                let moved=match moved.signum() {1=>format!("▲ {moved}%"),-1=>format!("▼ {}%",-moved),_=>"no change".to_owned()};
+                context! {now,moved,against,said=>format!("{} in {}, week by week: {}",stock.name(),self.label(Ref::Location(market.location)),weekly.iter().map(u32::to_string).collect::<Vec<_>>().join(", "))}
             }).collect();
             context! {name=>stock.name(),prices}
         }).collect());

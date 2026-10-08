@@ -211,9 +211,7 @@ fn the_one_snapshot_player_directory_shows_a_life_graph_for_each_person() {
 fn a_later_tab_says_what_changed_since_the_floor_before_and_folds_what_an_earlier_tab_told() {
     let (saved,html)=climb();
     let (_,story)=tab_panels(html,"floor-2");let (_,first)=tab_panels(html,"floor-1");
-    let fell=saved.floors[0].time.day();
-    assert!(story.contains(&format!("<section class=\"since\"><p class=\"label\">Since floor 1 fell · days {fell}–{}</p>",saved.world.time.day())),"the later tab opens on what changed");
-    assert!(!first.contains("class=\"since\"")&&!first.contains("class=\"tl-stretch\""),"the first tab has nothing before it");
-    assert!(story.contains("<details class=\"more\"><summary>Floor 1, already cleared</summary><h3>Floor 1</h3>")&&story.contains("</details><h3>Floor 2</h3>")&&!first.contains("already cleared"),"the floor an earlier tab told is folded under the one this tab tells");
+    assert!(!story.contains("class=\"since\"")&&!first.contains("class=\"tl-stretch\""),"no tab shows a since block, and the first tab has nothing before it");
+    assert!(!story.contains("already cleared")&&!first.contains("already cleared"),"an earlier floor is not folded away: the floors are one line of the map each");
     assert!(html.contains("<nav class=\"floor-tabs\" aria-label=\"Floors\"><a href=\"#floor-1\" data-floor=\"floor-1\"><span>Floor 1</span>")&&html.contains("data-floor=\"floor-2\" aria-current=\"true\"><span>Floor 2</span>")&&!html.contains("floor-pick"),"several floors are a dial whose floor in view is the current one");
 }

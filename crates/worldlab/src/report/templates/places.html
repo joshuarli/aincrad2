@@ -1,18 +1,10 @@
 {# The floors reached, a map each: places tinted by their ground and joined by the ways between them. #}
 <section id="{{ anchor }}" class="places">
-    <h2>{{ title }}</h2>
-    <p class="note">Each floor as its places and the ways between them, {{ when }}: a place is drawn larger the more people are in it and says how many, and has a square for each death there. A dashed way is closed, a dotted one hidden until found. Hover names a place and a click opens it.</p>
+    <p class="note">This floor as its places and the ways between them, {{ when }}: a place is drawn larger the more people are in it and says how many, and has a square for each death there. A dashed way is closed, a dotted one hidden until found. Hover names a place and a click opens it.</p>
     <ul class="map-legend">
         {% for ground, said in [("haven", "safe ground"), ("field", "field"), ("labyrinth", "labyrinth"), ("boss", "boss room")] %}
             <li data-ground="{{ ground }}"><i aria-hidden="true"></i>{{ said }}</li>
         {% endfor %}
     </ul>
-    {% for floor in floors %}
-        {# A floor already told in an earlier tab is folded away under the one this tab tells. #}
-        {% if floor.told %}
-            <details class="more"><summary>Floor {{ floor.number }}, already cleared</summary><h3>Floor {{ floor.number }}</h3>{{ floor.map }}</details>
-        {% else %}
-            <h3>Floor {{ floor.number }}</h3>{{ floor.map }}
-        {% endif %}
-    {% endfor %}
+    {{ map }}
 </section>

@@ -52,20 +52,20 @@ fn the_economy_is_a_chart_of_col_by_day_and_a_line_for_every_count_with_every_fi
     assert_eq!(chart.matches("<g class=\"econ-line\"").count(),1);
     assert!(chart.contains(&format!("<title>Col in circulation: day 0 {}, day 10 {}</title>",grouped(saved.world.money_initial),grouped(saved.world.money_initial-600))),"{chart}");
     assert!(!section.contains("The whole run"),"change over the days is drawn, so no second telling of the whole run is kept");
-    // A row for each sort: its name, a line of what each kept day added, and the count it came to.
+    // A row for each sort: its name, a bar as long as its share of the largest, and the count it came to.
     // Made, caught and eaten are each counted by rarity, and each row wears its rarity's colour.
     let rarity_of=|kind:a2_base::ids::ItemKindId|saved.content.items[kind.index()].rarity.name();
     let page=saved.content.items.iter().find(|item|item.kind==a2_content::ItemKind::Page).unwrap().id;
     let food=saved.content.items.iter().find(|item|item.kind==a2_content::ItemKind::Food).unwrap().id;
-    let counted=|heading:&str,rarity:&str,count:&str|card(section,heading).split(&format!("<li data-rarity=\"{rarity}\">")).nth(1).is_some_and(|rest|rest.split("</li>").next().unwrap().ends_with(&format!("</svg><b>{count}</b>")));
-    assert!(counted("Made",rarity_of(page),"4"),"{section}");
-    assert!(counted("Caught","common","5")&&counted("Caught","rare","1"));
-    assert!(counted("Eaten and drunk",rarity_of(food),"1,200"),"{section}");
-    for (heading,rarity) in [("Made",rarity_of(page)),("Caught","common"),("Eaten and drunk",rarity_of(food))] {
-        assert!(card(section,heading).contains(&format!("<li data-rarity=\"{rarity}\"><span class=\"bar-label\"><i aria-hidden=\"true\"></i>{rarity}</span>")),"{heading} rows wear their rarity: {section}");
+    let counted=|heading:&str,rarity:&str,count:&str|card(section,heading).split(&format!("<li data-rarity=\"{rarity}\"")).nth(1).is_some_and(|rest|rest.split("</li>").next().unwrap().ends_with(&format!("<b>{count}</b>")));
+    assert!(counted("Crafted",rarity_of(page),"4"),"{section}");
+    assert!(counted("Fish caught","common","5")&&counted("Fish caught","rare","1"));
+    assert!(counted("Food and drink eaten",rarity_of(food),"1,200"),"{section}");
+    for (heading,rarity) in [("Crafted",rarity_of(page)),("Fish caught","common"),("Food and drink eaten",rarity_of(food))] {
+        assert!(card(section,heading).contains(&format!("<span class=\"bar-label\"><i aria-hidden=\"true\"></i>{rarity}</span><span class=\"bar-track\">")),"{heading} rows wear their rarity: {section}");
     }
-    assert!(card(section,"Made").contains(&format!("aria-label=\"{}, by the day it ended on: day 10 4\"",rarity_of(page))));
-    assert!(!section.contains("<h3>Sold</h3>"),"a tally with nothing in it is left out");
+    assert!(card(section,"Crafted").contains(&format!("title=\"{}, by the day it ended on: day 10 4\"",rarity_of(page))));
+    assert!(!section.contains("<h3>Sold for col</h3>"),"a tally with nothing in it is left out");
     assert!(!section.contains("<h3>Where the col went</h3>")&&!section.contains("<h3>Where the col came from</h3>"),"the flow drawing tells where the col came from and went");
     // The flow: everything the col came from at the left and everything it went to at the right, a band each, coming to one sum.
     let flow=section.split("<figure class=\"econ-flow\">").nth(1).expect("the economy draws where its col flowed").split("</figure>").next().unwrap();
@@ -76,16 +76,16 @@ fn the_economy_is_a_chart_of_col_by_day_and_a_line_for_every_count_with_every_fi
     // Invalid counters are rejected instead of being completed by a remainder.
     let mut short=saved.clone();short.world.ledger.money_sinks[MoneySink::Station as usize]+=1;
     assert!(std::panic::catch_unwind(||render(&short)).is_err());
-    // A town's price for each stock is a line through its weeks, with this week's beside it and every week's in words.
-    let prices=card(section,"Town prices for stock");
+    // A town's price for each stock is this week's figure beside its change since the first week, with every week's in words.
+    let prices=card(section,"What one unit costs, by town");
     let markets=&saved.content.stock_markets;
-    assert_eq!(prices.matches("<svg class=\"spark\"").count(),markets.len()*a2_base::Stock::ALL.len());
+    assert_eq!(prices.matches("class=\"price-move\"").count(),markets.len()*a2_base::Stock::ALL.len());
     let (town,stock)=(markets[0].location,a2_base::Stock::ALL[0]);
     let weeks=saved.world.stock_prices_by_week(town,stock).unwrap();
     assert_eq!(weeks.len(),2,"the fixture stands on day ten, in the second week");
     let said=format!("{} in {}, week by week: {}, {}",stock.name(),proper_name(&saved.content.locations[town.index()].name),weeks[0],weeks[1]);
-    assert!(prices.contains(&format!("role=\"img\" aria-label=\"{said}\"><title>{said}</title><polyline points=\"")),"{prices}");
-    assert!(prices.contains(&format!("</svg><span class=\"bar-value\">{}</span>",weeks[1])));
+    assert!(prices.contains(&format!("title=\"{said}\"")),"{prices}");
+    assert!(prices.contains(&format!("\">{}</span><span class=\"price-move\">",weeks[1])));
     assert!(prices.contains(&format!("data-ref=\"l{}\"",town.0)),"a town is a link to its place");
     // The page stays one file with one script and says no figure in thousandths.
     assert_eq!(html.matches("<script").count(),1);

@@ -1,26 +1,10 @@
 {#
-  One tab's reading column: the masthead with the run's figures and its timeline, then the
+  One tab's reading column: the masthead with the run's timeline, then the
   panels and chapters in the order the guide lists them.
 #}
-{% macro vitals(figures) %}
-<dl class="vitals">
-    {% for figure in figures %}
-        <div class="vital"><dt class="label">{{ figure.label }}</dt><dd{% if figure.lean %} data-valence="{{ figure.lean }}"{% endif %}>{{ figure.value }}</dd></div>
-    {% endfor %}
-</dl>
-{% endmacro %}
-
 <header class="masthead column">
     <h2>Aincrad</h2>
     <p class="dek">{{ dek }}</p>
-    {{ vitals(figures) }}
-    {# What changed since the floor before fell: the tab's own answer to what happened on this floor. #}
-    {% if since %}
-        <section class="since">
-            <p class="label">Since floor {{ since.floor }} fell · days {{ since.from }}–{{ since.to }}</p>
-            {{ vitals(since.figures) }}
-        </section>
-    {% endif %}
     {{ header }}
 </header>
 <main class="column">

@@ -363,7 +363,7 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     assert!(!sheet_in(&library,"p1").contains("<h3>Notable works</h3>"));
     // The page lists it after its chapters and names the section in its guide.
     let scores=history::significance_scores(&saved.world,&saved.content);
-    let page=one_tab(&saved,&[],"Stalled",&scores);
+    let page=one_tab(&saved,&[],&scores);
     assert!(page.contains("<section id=\"works\" class=\"works\">")&&page.contains("<a href=\"#works\" data-chapter=\"works\">Notable works</a>"));
 }
 #[test]
@@ -483,7 +483,7 @@ fn chapter_fight_chips_deduplicate_across_paragraphs_without_receipt_ids() {
     chapter.add("The party entered the arena.".into(),[attempt]);
     chapter.add("The party withdrew.".into(),[attempt]);
     let scores=history::significance_scores(&saved.world,&saved.content);
-    let html=super::fragments::expand_for_test(&one_tab(&saved,&[chapter],"Stalled",&scores));
+    let html=super::fragments::expand_for_test(&one_tab(&saved,&[chapter],&scores));
     let chapter=html.split("<section id=\"chapter-0\">").nth(1).unwrap().split("</section>").next().unwrap();
     assert_eq!(chapter.matches("class=\"chip\"").count(),1);
     assert!(!chapter.contains("event-0")&&!chapter.contains("recorded event #0"));

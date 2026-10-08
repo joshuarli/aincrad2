@@ -45,7 +45,9 @@ impl<'a> Ctx<'a> {
     /// them, and at each place how many are there and a square for each who died there.
     fn floor_map(&self,floor:&FloorDef,layout:&Layout)->String {
         let saved=self.saved;let (world,content)=(&saved.world,&saved.content);let figures=self.place_figures();
-        let rows=i64::from(layout.spots.iter().map(|spot|spot.of).max().unwrap_or(1));
+        // Every floor is drawn as tall as the tallest floor of the content: a layout depends on the
+        // content alone, so each tab's map keeps the same height as the floor changes.
+        let rows=content.floors.iter().map(|floor|i64::from(places::layout(content,floor).spots.iter().map(|spot|spot.of).max().unwrap_or(1))).max().unwrap_or(1);
         let height=TOP+(rows-1)*PITCH+40;
         let step=if layout.columns>1 {(WIDTH-2*EDGE-60)/i64::from(layout.columns-1)} else {0};
         let at=|spot:&Spot|{
@@ -101,14 +103,12 @@ impl<'a> Ctx<'a> {
     /// The floors reached as a section of the story: a map for each.
     pub(super) fn places_section(&self,anchor:&str)->String {
         let content=&self.saved.content;
-        let floors=self.floors_reached();
-        if floors.is_empty() {return String::new();}
-        let floors:Vec<_>=floors.into_iter().filter_map(|floor| {
-            let layout=places::layout(content,floor);
-            // A floor already told in an earlier tab is folded away under the one this tab tells.
-            (!layout.spots.is_empty()).then(||context! {number=>floor.number,map=>html(self.floor_map(floor,&layout)),told=>self.since.is_some()&&self.reached.is_some_and(|reached|floor.number<reached)})
-        }).collect();
-        self.assets.render("places.html",context! {anchor,title=>TITLE,when=>self.moment.when(),floors})
+        // A tab draws only its current floor, the latest one it reached; the floor dial names the rest.
+        let Some(&floor)=self.floors_reached().last() else {return String::new();};
+        let layout=places::layout(content,floor);
+        if layout.spots.is_empty() {return String::new();}
+        let map=html(self.floor_map(floor,&layout));
+        self.assets.render("places.html",context! {anchor,when=>self.moment.when(),map})
     }
 
     /// How dangerous the living take a place to be, as a few bars by level with what it is marked.

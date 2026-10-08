@@ -357,10 +357,10 @@ fn render_report(saved:&SavedRun,assets:&Assets)->(String,RenderTimings) {
     let pages:Vec<Page>=tabs.iter().enumerate().map(|(index,tab)|{
         let phase=RenderClock::start();
         let scores=history::significance_scores(&tab.saved.world,&tab.saved.content);
-        let (chapters,ending)=chapters(tab,&scores);
+        let chapters=chapters(tab,&scores);
         timings.chapters+=phase.elapsed();
         let phase=RenderClock::start();
-        let page=page(tab,index.checked_sub(1).map(|before|&tabs[before]),tabs.len()>1,&chapters,ending,&scores,progression.clone(),index,snapshots.clone(),assets);
+        let page=page(tab,index.checked_sub(1).map(|before|&tabs[before]),tabs.len()>1,&chapters,&scores,progression.clone(),index,snapshots.clone(),assets);
         timings.pages+=phase.elapsed();
         page
     }).collect();
@@ -371,7 +371,7 @@ fn render_report(saved:&SavedRun,assets:&Assets)->(String,RenderTimings) {
 
 /// The chapters of one tab and how its floor ended. Standing facts (who lives, who holds
 /// what) are the tab's moment's; what happened is what happened in the stretch it tells.
-fn chapters(tab:&Tab,scores:&[i64])->(Vec<Chapter>,&'static str) {
+fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
     let saved=&tab.saved;let world=&saved.world;let content=&saved.content;
     let deaths=tab.events("death");
     let floor=tab.definition();
@@ -380,7 +380,6 @@ fn chapters(tab:&Tab,scores:&[i64])->(Vec<Chapter>,&'static str) {
     let the_floor=|capital:bool|match tab.floor {Some(number) if several=>format!("{} {number}",if capital {"Floor"} else {"floor"}),_=>if capital {"The floor".into()} else {"the floor".into()}};
     // An earlier tab stands at its floor's fall, where the last stands at the ending.
     let fell=match tab.moment() {Moment::End=>None,Moment::FloorFell(number)=>Some(number)};
-    let ending=match (tab.state,&world.ended) {(FloorState::Cleared {..},_)|(_,Some(EndReason::FloorCleared{..}))=>"Cleared",(_,Some(EndReason::AllDead))=>"All players died",(_,Some(EndReason::Stalled))=>"Stalled",(_,None)=>"Still in progress"};
     let mut chapters=Vec::new();
     let mut opening=Chapter::new("Overview");
     match tab.since {
@@ -508,12 +507,15 @@ fn chapters(tab:&Tab,scores:&[i64])->(Vec<Chapter>,&'static str) {
     };
     let clear_events:Vec<EventId>=tab.events("boss-cleared").into_iter().filter(on_this_boss).map(|event|event.id).collect();
     ending_chapter.add(end_text,tab.events("run-ended").iter().map(|event|event.id).chain(clear_events));chapters.push(ending_chapter);
-    (chapters,ending)
+    chapters
 }
 
 /// One tab's part of the world guide: its chapters and the figures of its moment, as three
 /// lists of links into the page.
 fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
+    // The sidebar's world shortcut opens the floor guide without a mention, so the sheet joins
+    // this tab's library here: the script finds it in every tab to read each tab's standings.
+    ctx.key(Ref::Directory(sheets::Directory::Floor));
     let story=chapters.iter().enumerate().map(|(index,chapter)|context! {anchor=>tab.anchor(index),title=>chapter.title}).collect::<Vec<_>>();
     // Three short lists and not one long one: the run at a glance, its story, and its records.
     let glance:Vec<_>=panels::nav(ctx,tab,panels::Place::Header).into_iter().chain(panels::nav(ctx,tab,panels::Place::BeforeChapters)).collect();
@@ -527,31 +529,8 @@ fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
 struct Page {key:String,label:(String,String),last:bool,guide:String,story:String,entries:BTreeMap<String,Template>,icons:BTreeSet<icons::Used>}
 
 /// `shared` says the page has other tabs.
-/// What changed between the moment of the tab before and this one's, as a row of figures:
-/// the tab's own answer to "what happened on this floor" before any panel is read.
-fn changes(tab:&Tab,before:&Tab)->Option<minijinja::Value> {
-    let (world,then)=(&tab.saved.world,&before.saved.world);
-    let since=tab.since?;
-    let died=world.players.iter().filter(|player|matches!(player.life,a2_sim::state::Life::Dead {at,..} if at>since.time)).count();
-    let levels:u32=world.players.iter().zip(&then.players).map(|(now,then)|u32::from(now.body.level.saturating_sub(then.body.level))).sum();
-    let top=|world:&World|world.players.iter().map(|player|player.body.level).max().unwrap_or(0);
-    let purses=|world:&World|world.players.iter().filter(|player|player.is_alive()).map(|player|i64::from(player.wallet)).sum::<i64>();
-    let places=tab.events("discovery").len();
-    let bands=world.groups.iter().filter(|group|group.founded>since.time).count();
-    let purse=purses(world)-purses(then);
-    let figure=|label:&str,value:String,ill:bool|context! {label,value,lean=>if ill {"bad"} else {""}};
-    Some(context! {floor=>since.floor,from=>since.time.day(),to=>world.time.day(),figures=>[
-        figure("Died",died.to_string(),died>0),
-        figure("Levels gained",format!("+{levels}"),false),
-        figure("Highest level",format!("{} → {}",top(then),top(world)),false),
-        figure("Places found",places.to_string(),false),
-        figure("Bands founded",bands.to_string(),false),
-        figure("Col held by the living",format!("{}{}",if purse<0 {"−"} else {"+"},grouped(purse.unsigned_abs())),purse<0),
-    ]})
-}
-
 /// `before` is the tab told before this one, where there is one.
-fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],ending:&str,scores:&[i64],progression:Arc<Vec<board::FieldMoment>>,progression_index:usize,snapshots:Arc<economy::DailyEconomies>,assets:&Assets)->Page {
+fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i64],progression:Arc<Vec<board::FieldMoment>>,progression_index:usize,snapshots:Arc<economy::DailyEconomies>,assets:&Assets)->Page {
     let saved=&tab.saved;let world=&saved.world;
     // One moment's snapshot gives every repeated mention the same link and the
     // same sheet; each is rendered once and the sheets live in the library.
@@ -564,17 +543,12 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],ending:&str
             sheets::Before {famous:famous.into_iter().map(|(_,id)|id).collect()}
         }));
     let guide=guide(&ctx,tab,chapters);
-    let survivors=world.players.iter().filter(|player|player.is_alive()).count();
     // With one floor the day says it all; with more, the dek says which floor this is the history of.
     let dek=match (saved.content.floors.len()>1,tab.floor,tab.state) {
         (true,Some(floor),FloorState::Cleared {..})=>format!("A history of {} players as it stood when floor {floor} fell, on day {}.",world.players.len(),world.time.day()),
         (true,Some(floor),FloorState::Unfinished)=>format!("A history of {} players through day {}, with floor {floor} still standing.",world.players.len(),world.time.day()),
         _=>format!("A history of {} players, through day {}.",world.players.len(),world.time.day()),
     };
-    let cleared=floors::clears(world,&saved.content).len();
-    let top=world.players.iter().map(|player|player.body.level).max().unwrap_or(0);
-    let mut figures=vec![("Outcome",ending.to_owned()),("Survivors",format!("{survivors} of {}",world.players.len())),("Day",world.time.day().to_string()),("Highest level",top.to_string())];
-    if saved.content.floors.len()>1 {figures.push(("Floors cleared",format!("{cleared} of {}",saved.content.floors.len())));}
     let told:Vec<_>=chapters.iter().enumerate().map(|(index,chapter)| {
         // A fight a chapter has already opened is not offered again by a later paragraph of it.
         let mut shown=BTreeSet::new();
@@ -582,8 +556,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],ending:&str
         context! {anchor=>tab.anchor(index),title=>chapter.title,paragraphs}
     }).collect();
     let story=assets.render("story.html",context! {
-        dek,figures=>figures.into_iter().map(|(label,value)|context! {label,value,lean=>""}).collect::<Vec<_>>(),
-        since=>before.and_then(|before|changes(tab,before)),
+        dek,
         header=>html(panels::render(&ctx,tab,panels::Place::Header)),before=>html(panels::render(&ctx,tab,panels::Place::BeforeChapters)),
         chapters=>told,after=>html(panels::render(&ctx,tab,panels::Place::AfterChapters)),
     });
@@ -592,10 +565,10 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],ending:&str
 
 /// A one-tab page of the run as it ended, telling the chapters given.
 #[cfg(test)]
-fn one_tab(saved:&SavedRun,chapters:&[Chapter],ending:&str,scores:&[i64])->String {
+fn one_tab(saved:&SavedRun,chapters:&[Chapter],scores:&[i64])->String {
     let tab=tabs(saved).pop().expect("a run has at least one tab");
     let progression=Arc::new(board::progression(std::slice::from_ref(&tab)));
-    document(saved,vec![page(&tab,None,false,chapters,ending,scores,progression,0,Arc::default(),Assets::built_in())],Assets::built_in(),&mut RenderTimings::default())
+    document(saved,vec![page(&tab,None,false,chapters,scores,progression,0,Arc::default(),Assets::built_in())],Assets::built_in(),&mut RenderTimings::default())
 }
 
 /// The page: one guide and one reading column, each holding a panel for every tab, then

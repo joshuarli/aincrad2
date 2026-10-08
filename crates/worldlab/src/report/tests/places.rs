@@ -6,7 +6,7 @@ fn opened(fragment:&str)->Vec<&str> {fragment.split("data-ref=\"").skip(1).map(|
 /// The maps of a story panel, by floor.
 fn maps<'a>(story:&'a str,anchor:&str)->Vec<(u8,&'a str)> {
     let section=story.split(&format!("<section id=\"{anchor}\" class=\"places\">")).nth(1).expect("the places section").split("</section>").next().unwrap();
-    section.split("<h3>Floor ").skip(1).map(|rest|{let (number,drawn)=rest.split_once("</h3>").unwrap();(number.parse().unwrap(),drawn)}).collect()
+    section.split("<svg class=\"tl-plot map\" data-floor=\"").skip(1).map(|rest|{let (number,drawn)=rest.split_once('"').unwrap();(number.parse().unwrap(),drawn)}).collect()
 }
 
 #[test]
@@ -17,7 +17,7 @@ fn each_floor_reached_is_a_map_of_its_places_with_who_is_there_and_where_the_dea
         let anchor=if tab=="floor-2" {"places".to_owned()} else {format!("{tab}/places")};
         assert!(guide.contains(&format!("<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">Floors</a></li>")));
         let drawn=maps(story,&anchor);
-        assert_eq!(drawn.iter().map(|(floor,_)|*floor).collect::<Vec<_>>(),(1..=reached).collect::<Vec<_>>(),"{tab} draws the floors it has reached and no other");
+        assert_eq!(drawn.iter().map(|(floor,_)|*floor).collect::<Vec<_>>(),vec![reached],"{tab} draws only its current floor");
         let figures=places::figures(world,content);
         for (number,map) in drawn {
             let floor=content.floors.iter().find(|floor|floor.number==number).unwrap();

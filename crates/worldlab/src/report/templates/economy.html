@@ -1,13 +1,8 @@
 {#
   The economy as it changed from day to day. One chart draws the col in circulation;
-  under it every count is a row with a small line of its own days. Every figure is in the text or a mark's
-  title; a mark only repeats it.
+  under it every count is a bar, with its day-by-day figures in the row's tooltip. Every figure is in the
+  text or a mark's title; a mark only repeats it.
 #}
-
-{# What each day added to a count, as a small line ending on a dot. A row counted by rarity tints it with that rarity's colour in the stylesheet. #}
-{% macro course(drawn) %}
-<svg class="spark" viewBox="0 0 {{ drawn.width }} {{ drawn.height }}" width="{{ drawn.width }}" height="{{ drawn.height }}" role="img" aria-label="{{ drawn.said }}"><title>{{ drawn.said }}</title><polyline points="{{ drawn.points }}"/><circle cx="{{ drawn.x }}" cy="{{ drawn.y }}" r="3"/></svg>
-{% endmacro %}
 
 <section id="{{ anchor }}" class="economy">
     <h2>{{ title }}</h2>
@@ -49,14 +44,14 @@
         <figcaption class="note">Col as it flowed: what the purses began with and each way more came in, then each way it went out for good and what is still held. A band is as thick as its col.</figcaption>
     </figure>
     <div class="econ-grid">
-        {# What was made, caught, eaten and sold: a row for each sort, with what each day added and the count it came to. #}
+        {# What was crafted, caught, eaten and sold: a bar for each row, with the day-by-day figures in its tooltip. #}
         {% for tally in tallies %}
             <article class="econ">
                 <h3>{{ tally.title }}</h3>
                 <p class="field-by">{{ tally.counts }}</p>
                 <ul class="courses">
                     {% for line in tally.lines %}
-                        <li{% if tally.by_rarity %} data-rarity="{{ line.label }}"{% endif %}><span class="bar-label">{% if tally.by_rarity %}<i aria-hidden="true"></i>{% endif %}{{ line.label }}</span>{{ course(line.course) }}<b>{{ line.amount }}</b></li>
+                        <li{% if tally.by_rarity %} data-rarity="{{ line.label }}"{% endif %} title="{{ line.by_day }}"><span class="bar-label">{% if tally.by_rarity %}<i aria-hidden="true"></i>{% endif %}{{ line.label }}</span><span class="bar-track"><span class="bar-fill" style="--share: {{ line.share }}"></span></span><b>{{ line.amount }}</b></li>
                     {% endfor %}
                 </ul>
             </article>
@@ -64,8 +59,8 @@
         {# Each town's price for a unit of each stock: a row to a stock, a column to a town. #}
         {% if towns %}
             <article class="econ">
-                <h3>Town prices for stock</h3>
-                <p class="field-by">{{ col_word }} for a unit in a shop, before haggling, over {{ weeks }} week{% if weeks != 1 %}s{% endif %}; the figure is this week's.</p>
+                <h3>What one unit costs, by town</h3>
+                <p class="field-by">{{ col_word }} for one unit in each town's shop, before haggling. The figure is this week's and the arrow is the change over {{ weeks }} week{% if weeks != 1 %}s{% endif %}. Warm is above the stock's average across towns and cool is below it.</p>
                 <table class="prices">
                     <thead><tr><td></td>{% for town in towns %}<th scope="col">{{ town }}</th>{% endfor %}</tr></thead>
                     <tbody>
@@ -75,8 +70,7 @@
                                 {% for price in stock.prices %}
                                     <td>
                                         {# A line through the stock's weeks in this town, ending on a dot at this week's. #}
-                                        <svg class="spark" viewBox="0 0 {{ price.width }} {{ price.height }}" width="{{ price.width }}" height="{{ price.height }}" role="img" aria-label="{{ price.said }}"><title>{{ price.said }}</title><polyline points="{{ price.points }}"/><circle cx="{{ price.x }}" cy="{{ price.y }}" r="{{ price.radius }}"/></svg>
-                                        <span class="bar-value">{{ price.now }}</span>
+                                                                                <span class="bar-value" data-vs="{{ price.against }}" title="{{ price.said }}">{{ price.now }}</span><span class="price-move">{{ price.moved }}</span>
                                     </td>
                                 {% endfor %}
                             </tr>
