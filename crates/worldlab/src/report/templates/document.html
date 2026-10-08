@@ -33,7 +33,7 @@
 </head>
 <body>
     <noscript><style>#page { display: none; }</style><p>This report needs JavaScript to expand its shared content.</p></noscript>
-    <div id="page">
+    <div id="page" data-anchor-kinds="{{ anchor_kinds }}">
         <aside class="world-sidebar">
             {# The shortcuts are buttons too: the keys open the same dialogs the buttons do. #}
             <nav class="shortcuts" aria-label="Shortcuts">
@@ -66,7 +66,6 @@
     </div>
     {{ icons }}
     {{ library }}
-    <script type="application/json" id="anchor-kinds">{{ anchor_kinds }}</script>
     <script type="module">{{ script }}</script>
 </body>
 </html>

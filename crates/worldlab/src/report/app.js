@@ -59,7 +59,7 @@ function expandFragments() {
         for (const template of root.querySelectorAll('template')) expand(template.content);
     }
     // An anchor that names only its key gets the class and kind the key's first letter implies.
-    const kinds = JSON.parse(document.getElementById('anchor-kinds').textContent);
+    const kinds = JSON.parse(document.getElementById('page').dataset.anchorKinds);
     function restoreAnchors(root) {
         for (const anchor of root.querySelectorAll('a[data-ref]:not([data-kind])')) {
             const [className, kind] = kinds[anchor.dataset.ref[0]];

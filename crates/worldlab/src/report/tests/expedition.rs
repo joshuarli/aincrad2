@@ -184,10 +184,10 @@ fn every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log
         assert_eq!([ended(" and won:"),ended(" and ran:"),ended(" and lost:"),ended(" and broke off")],summary_fights(&sheet),"expedition {}",expedition.id.0);
         assert_eq!(lines.iter().filter(|(_,said)|said.contains(" died in ")).count(),expedition.lost.len(),"each of its dead has a line");
         assert!(lines.windows(2).all(|pair|pair[0].1[..14]<=pair[1].1[..14]||pair[0].1.split(' ').nth(1)!=pair[1].1.split(' ').nth(1)),"lines are in the order of their minutes");
-        // Every fight the run kept opens from its line, and says where it belongs.
+        // Every fight the run kept and the tab gives a sheet opens from its line, and says where it belongs.
         for logged in expedition.fights() {
             fights+=1;
-            if saved.world.fights.iter().any(|kept|kept.id==logged) {
+            if saved.world.fights.iter().any(|kept|kept.id==logged)&&ctx.fight_budget().granted.contains(&logged) {
                 opened+=1;
                 assert!(sheet.contains(&format!("data-ref=\"e{}\" data-kind=\"battle\"",logged.0)),"fight {} opens from expedition {}",logged.0,expedition.id.0);
             }
@@ -196,7 +196,7 @@ fn every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log
     assert!(fights>0&&opened>0,"{fights} fights logged, {opened} of them kept");
     let library=ctx.library();
     // Only a told outing was given a sheet above, so only its fights have entries to read.
-    for fight in saved.world.fights.iter().filter(|fight|fight.expedition.is_some_and(|id|told.iter().any(|expedition|expedition.id==id))) {
+    for fight in saved.world.fights.iter().filter(|fight|ctx.fight_budget().granted.contains(&fight.id)&&fight.expedition.is_some_and(|id|told.iter().any(|expedition|expedition.id==id))) {
         assert!(sheet_in(&library,&format!("e{}",fight.id.0)).contains(&format!("data-ref=\"x{}\"",fight.expedition.unwrap().0)),"fight {} names its outing",fight.id.0);
     }
 }

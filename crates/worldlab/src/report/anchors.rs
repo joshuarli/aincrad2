@@ -63,6 +63,26 @@ fn spelled(tail:&str)->Option<(usize,&str)> {
     Some((consumed,key))
 }
 
+/// What the page's script does: every anchor that names only its key gets its class and kind back.
+#[cfg(test)]
+pub(super) fn restore(html:&str)->String {
+    const OPEN:&str="<a data-ref=\"";
+    let mut out=String::with_capacity(html.len());
+    let mut rest=html;
+    while let Some(at)=rest.find(OPEN) {
+        out.push_str(&rest[..at]);
+        let tail=&rest[at+OPEN.len()..];
+        let key=tail.split('"').next().expect("an anchor's key ends");
+        match implied(key) {
+            Some((class,kind))=>out.push_str(&format!("<a class=\"{class}\" data-ref=\"{key}\" data-kind=\"{kind}\"")),
+            None=>out.push_str(&format!("<a data-ref=\"{key}\"")),
+        }
+        rest=&tail[key.len()+1..];
+    }
+    out.push_str(rest);
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -70,6 +90,11 @@ mod tests {
     fn an_anchor_that_says_only_what_its_key_implies_is_shortened() {
         let page="x<a class=\"ref\" data-ref=\"p3\" data-kind=\"player\" data-tier=\"2\">Ren</a> <a class=\"chip work\" data-ref=\"w9\" data-kind=\"work\">a</a>";
         assert_eq!(shorten(page),"x<a data-ref=\"p3\" data-tier=\"2\">Ren</a> <a data-ref=\"w9\">a</a>");
+    }
+    #[test]
+    fn restoring_undoes_shortening() {
+        let page="<a class=\"ref\" data-ref=\"p3\" data-kind=\"player\" data-tier=\"2\">Ren</a><a class=\"chip outing\" data-ref=\"x9\" data-kind=\"expedition\">a</a><a class=\"ref\" data-ref=\"directory-floor\" data-kind=\"directory\">y</a>";
+        assert_eq!(restore(&shorten(page)),page);
     }
     #[test]
     fn an_anchor_that_differs_from_its_key_keeps_what_it_says() {

@@ -260,7 +260,7 @@ pub(super) fn expand_for_test(html: &str) -> String {
     }
     output.push_str(&html[cursor..bank_at]);
     output.push_str(&html[bank_end + BANK_END.len()..]);
-    output
+    super::anchors::restore(&output)
 }
 
 #[cfg(test)]
