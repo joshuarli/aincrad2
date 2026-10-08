@@ -24,7 +24,13 @@ The contract is the plain Rust types of `crates/protocol` (`a2-protocol`): `Turn
 `Act`, `Action`, `Failure`, `TurnReport`, `Observation`, with `serde` derives for
 JSON and postcard. The wire rules and the table of formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). `PROTOCOL_VERSION` is a
-constant in the crate (`20`); every observation carries it as `protocol`.
+constant in the crate (`25`); every observation carries it as `protocol`.
+
+Proposed and active item offers describe their kind, tempering, durability, author
+and guide fact keys in `CommitmentStatus::offered_items`. A loan includes its named
+item before custody transfers, so either controller can evaluate what the book
+teaches against the recipient's own knowledge. Loan metadata follows the existing
+commitment visibility rules.
 
 No model-driven controller exists. Anything that can turn an `Observation`
 into a `Turn` can drive a player.

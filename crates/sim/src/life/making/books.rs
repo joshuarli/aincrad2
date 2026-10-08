@@ -309,6 +309,29 @@ mod tests {
     }
 
     #[test]
+    fn a_loan_describes_its_book_to_both_controllers_before_custody_changes() {
+        let mut world=world();let (lender,borrower)=(PlayerId(0),PlayerId(1));
+        let book=world.create_item(PRIMER,lender,crate::ledger::Source::Birth);
+        let afternoon=window_from(world.time,120);
+        world.propose(lender,borrower,Proposal::Loan {item:book,at:LocationId(0),window:afternoon},None).unwrap();
+        let commitment=*world.players[borrower.index()].standing.commitments.last().unwrap();
+        let check=|world:&World| {
+            let external=world.observe(borrower);
+            let projection=world.observe_projection(borrower,world.players[borrower.index()].mind.status());
+            let native=world.borrow_frozen_projection(borrower,&projection,world.players[borrower.index()].mind.status()).into_observation();
+            assert_eq!(native,external);
+            let offered=&external.commitments.iter().find(|row|row.id==commitment).unwrap().offered_items;
+            assert_eq!(offered.iter().map(|item|(item.item,item.kind)).collect::<Vec<_>>(),vec![(book,PRIMER)]);
+            assert!(world.observe(PlayerId(2)).commitments.iter().flat_map(|row|&row.offered_items).all(|item|item.item!=book),"an unrelated person does not receive the offer's metadata");
+        };
+        check(&world);
+        assert_eq!(world.items[book.index()].owner,ItemOwner::Player(lender));
+        accept(&mut world,borrower);world.settle_commitments(lender);
+        assert_eq!(world.items[book.index()].owner,ItemOwner::Player(borrower));
+        check(&world);
+    }
+
+    #[test]
     fn a_book_lent_is_handed_over_and_comes_back_once_it_is_read() {
         let mut world=world();let (lender,borrower)=(PlayerId(0),PlayerId(1));
         let book=world.create_item(PRIMER,lender, crate::ledger::Source::Birth);

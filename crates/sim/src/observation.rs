@@ -165,7 +165,7 @@ impl World {
             _=>Vec::new(),
         };
         let mut ids:Vec<_>=bundles.into_iter().flat_map(|bundle|&bundle.goods).filter_map(|good|if let Good::Item {item}=good{Some(*item)}else{None}).collect();
-        if let Proposal::Commission {item:Some(item),..}=proposal{ids.push(*item);}
+        if let Proposal::Commission {item:Some(item),..}|Proposal::Loan {item,..}=proposal{ids.push(*item);}
         ids.sort_unstable();ids.dedup();
         ids.into_iter().map(|id|{
             let item=&self.items[id.index()];
