@@ -118,15 +118,15 @@ impl BattleIndex {
 /// standings that the page itself names have one, and everyone else a brief one: a page
 /// of ten thousand full sheets could not be opened, and neither could one with a full
 /// sheet for each of five hundred people on every floor.
-pub(super) const FULL_SHEETS:usize=30;
+pub(super) const FULL_SHEETS:usize=20;
 const FEATURED_DIRECTORY:usize=30;
 /// How many facts of note a tab gives their own sheet, the most traded and most widely
 /// heard first. The rest are named in plain words wherever they are listed: a tab's size
 /// is bounded by its budget and not by how much its stretch of the run happened to hold.
-pub(super) const FACT_SHEETS:usize=40;
+pub(super) const FACT_SHEETS:usize=16;
 /// How many kept fights a tab gives their own sheet: raids, then boss battles, then fatal
 /// ones, then the hard ones with the most fighters. Narration is the largest thing a sheet holds.
-pub(super) const FIGHT_SHEETS:usize=8;
+pub(super) const FIGHT_SHEETS:usize=5;
 
 /// How things stood when the floor before a tab's fell: what a later tab measures change against.
 pub(super) struct Before {
