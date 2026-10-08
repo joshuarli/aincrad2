@@ -109,7 +109,19 @@ pub(super) fn compact(assets:&super::Assets,html: &str) -> String {
     compacted
 }
 
-fn marker(assets:&super::Assets,id: usize) -> String { assets.render_inline("fragment-marker.html",&[("id",&id.to_string())]) }
+/// A marker names its fragment in base 36, which is a character shorter than decimal for
+/// a page with tens of thousands of fragments, and each marker is stored wherever one stands.
+fn marker(assets:&super::Assets,id: usize) -> String {
+    let mut digits=Vec::new();
+    let mut rest=id;
+    loop {
+        digits.push(char::from_digit(u32::try_from(rest%36).expect("a digit fits"),36).expect("a base 36 digit"));
+        rest/=36;
+        if rest==0 {break;}
+    }
+    let name:String=digits.into_iter().rev().collect();
+    assets.render_inline("fragment-marker.html",&[("id",&name)])
+}
 
 fn fragment_bank(assets:&super::Assets,fragments: &[String]) -> String {
     let fragments=fragments.iter().map(|fragment|assets.render_inline("fragment.html",&[("body",fragment)])).collect::<String>();
@@ -241,14 +253,14 @@ pub(super) fn expand_for_test(html: &str) -> String {
         let start = cursor + relative;
         let id_start = start + 5;
         let marker_end = id_start + html[id_start..bank_at].find("-->").expect("marker ends");
-        let id: usize = html[id_start..marker_end].parse().expect("marker id is numeric");
+        let id: usize = usize::from_str_radix(&html[id_start..marker_end],36).expect("marker id is base 36");
         output.push_str(&html[cursor..start]);
         output.push_str(fragments[id]);
         cursor = marker_end + 3;
     }
     output.push_str(&html[cursor..bank_at]);
     output.push_str(&html[bank_end + BANK_END.len()..]);
-    output
+    super::anchors::restore(&output)
 }
 
 #[cfg(test)]

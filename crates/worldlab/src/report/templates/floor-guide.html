@@ -1,7 +1,7 @@
 {# The floor guide: everyone and everything a tab has reached, a column each. #}
 <div class="floor-guide">
     {# The players' column ranks by the field its menu names; the script re-sorts its rows in place. #}
-    <section class="guide-column player-directory" data-player-count="{{ players|length }}" data-moments="{{ moments }}">
+    <section class="guide-column player-directory" data-player-count="{{ population }}" data-moments="{{ moments }}">
         <header class="guide-head">
             <h3>Players</h3>
             <span class="guide-count directory-results">{{ players|length }}</span>
@@ -12,13 +12,15 @@
                 <input class="directory-search" type="search" placeholder="Find a player" aria-label="Find a player by name">
             </div>
             <p class="directory-field-by">Ranked by {{ fields[0].ranked_by }}</p>
+            {% if players|length < population %}<p class="note">The first {{ players|length }} of {{ population }} players are listed; the rest are named without a sheet.</p>{% endif %}
         </header>
         <ol class="directory-player-list">
             {% for player in players %}
                 {# A row carries its rank and figure in every field, for the script to sort and show by. #}
                 <li class="leaderboard-row directory-player" data-player-id="{{ player.id }}" data-progress="{{ player.progress }}"
-                    {%- for field in fields %} data-rank-{{ field.key }}="{{ player.ranks[loop.index0] }}" data-score-{{ field.key }}="{{ player.scores[loop.index0] }}"{% endfor %}>
-                    <span class="directory-rank">{% if player.ranks[0] <= players|length %}{{ player.ranks[0] }}{% else %}—{% endif %}</span>
+                    {#- A field the person has no place in carries nothing: the page reads it as unranked, with no recorded work. #}
+                    {%- for field in fields %}{% if player.ranks[loop.index0] <= population %} data-rank-{{ field.key }}="{{ player.ranks[loop.index0] }}" data-score-{{ field.key }}="{{ player.scores[loop.index0] }}"{% endif %}{% endfor %}>
+                    <span class="directory-rank">{% if player.ranks[0] <= population %}{{ player.ranks[0] }}{% else %}—{% endif %}</span>
                     <div class="directory-person">{{ player.name }}<small class="directory-score">{{ player.scores[0] }}</small></div>
                     {{ player.course }}
                 </li>

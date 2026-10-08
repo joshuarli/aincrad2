@@ -133,7 +133,7 @@ impl<'a> Ctx<'a> {
                     let met=match boss {Some(boss)=>self.label(Ref::Boss(boss)),None=>format!("{} ×{count}",self.label(Ref::Monster(monster)))};
                     let how=match result {FightResult::Won=>"won",FightResult::Fled=>"ran",FightResult::Defeated=>"lost",FightResult::Stalemate=>"broke off with nothing settled"};
                     let kept=world.fights.binary_search_by_key(&fight,|kept|kept.id).is_ok();
-                    stops.last_mut().expect("a stop was made").marks.push(("fight",kept.then(||self.key(Ref::Fight(fight))),"battle",super::fight::result_name(result).1,format!("{}: met {met} and {how}, {} HP lost",clock(time),grouped(u64::from(harm)))));
+                    stops.last_mut().expect("a stop was made").marks.push(("fight",kept.then(||self.kept_fight_key(fight)).flatten(),"battle",super::fight::result_name(result).1,format!("{}: met {met} and {how}, {} HP lost",clock(time),grouped(u64::from(harm)))));
                 },
                 Line::Event {time,mark:Mark::Came|Mark::Reached,event}=>at(&mut stops,event.location,time),
                 Line::Event {time,mark,event}=>{

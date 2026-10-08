@@ -109,7 +109,7 @@ fn a_raids_sheet_tells_it_from_the_call_to_what_came_after_and_its_fight_opens_a
     let fight_line=sheet.split("<li data-line=\"fight\">").nth(1).unwrap().split("</li>").next().unwrap();
     assert!(fight_line.contains("data-ref=\"e0\" data-kind=\"battle\" data-result=\"won\""));
     let library=ctx.library();
-    assert!(sheet_in(&library,"e0").contains("<dt>Fought on</dt><dd><a class=\"chip outing\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"));
+    assert!(sheet_in(&library,"e0").contains(" in an expedition <a class=\"chip outing\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"),"the fight's summary names the outing it was fought on");
     // What came after: within a day of coming home, one of them left.
     let after=sheet.split("data-aftermath>").nth(1).expect("an aftermath").split("</ol>").next().unwrap();
     assert!(plain(after).contains(&format!("Day 4 · 05:20{}",name(1))),"{}",plain(after));
@@ -172,7 +172,7 @@ fn every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log
     let (story,story_program,recognised)=story_runtime(content,&world);
     let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]};
     let ctx=context(&saved);
-    let told:Vec<&Expedition>=saved.world.told.iter().map(|id|saved.world.expedition(*id).unwrap()).collect();
+    let told:Vec<&Expedition>=saved.world.told.iter().filter(|id|ctx.expedition_budget().granted.contains(id)).map(|id|saved.world.expedition(*id).unwrap()).collect();
     assert!(told.len()>=5,"eight days of two hundred people leave outings worth telling: {}",told.len());
     let (mut fights,mut opened)=(0usize,0usize);
     for expedition in &told {
@@ -184,10 +184,10 @@ fn every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log
         assert_eq!([ended(" and won:"),ended(" and ran:"),ended(" and lost:"),ended(" and broke off")],summary_fights(&sheet),"expedition {}",expedition.id.0);
         assert_eq!(lines.iter().filter(|(_,said)|said.contains(" died in ")).count(),expedition.lost.len(),"each of its dead has a line");
         assert!(lines.windows(2).all(|pair|pair[0].1[..14]<=pair[1].1[..14]||pair[0].1.split(' ').nth(1)!=pair[1].1.split(' ').nth(1)),"lines are in the order of their minutes");
-        // Every fight the run kept opens from its line, and says where it belongs.
+        // Every fight the run kept and the tab gives a sheet opens from its line, and says where it belongs.
         for logged in expedition.fights() {
             fights+=1;
-            if saved.world.fights.iter().any(|kept|kept.id==logged) {
+            if saved.world.fights.iter().any(|kept|kept.id==logged)&&ctx.fight_budget().granted.contains(&logged) {
                 opened+=1;
                 assert!(sheet.contains(&format!("data-ref=\"e{}\" data-kind=\"battle\"",logged.0)),"fight {} opens from expedition {}",logged.0,expedition.id.0);
             }
@@ -196,7 +196,7 @@ fn every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log
     assert!(fights>0&&opened>0,"{fights} fights logged, {opened} of them kept");
     let library=ctx.library();
     // Only a told outing was given a sheet above, so only its fights have entries to read.
-    for fight in saved.world.fights.iter().filter(|fight|fight.expedition.is_some_and(|id|told.iter().any(|expedition|expedition.id==id))) {
+    for fight in saved.world.fights.iter().filter(|fight|ctx.fight_budget().granted.contains(&fight.id)&&fight.expedition.is_some_and(|id|told.iter().any(|expedition|expedition.id==id))) {
         assert!(sheet_in(&library,&format!("e{}",fight.id.0)).contains(&format!("data-ref=\"x{}\"",fight.expedition.unwrap().0)),"fight {} names its outing",fight.id.0);
     }
 }
@@ -211,7 +211,7 @@ fn the_codex_states_each_kind_of_trap_with_its_numbers_and_its_wound_is_one_the_
     let entry=|kind|plain(&sheet(&ctx,Ref::Term(crate::report::codex::Term::Trap(kind))));
     let dart=entry(a2_content::TrapKind::Dart);
     for said in ["Dart trap","+ 300 walking or 700 searching, less the trap's difficulty, per thousand","Certain if anyone present believes it is set",
-        "350+, for 72 hours","noticed while walking, it is walked round","-9% of maximum health","puncture in the left arm, open until dressed","Kobold Warrens (difficulty 350)"] {
+        "350+, for 72 hours","noticed while walking, it is walked round","-9% of maximum health","puncture in the left arm, open until dressed","Town Watch Beat (difficulty 350)"] {
         assert!(dart.contains(said),"{said}: {dart}");
     }
     let pit=entry(a2_content::TrapKind::Pit);

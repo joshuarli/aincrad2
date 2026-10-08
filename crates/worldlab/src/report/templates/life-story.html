@@ -1,12 +1,11 @@
+{% macro life_line(line) %}<li>{% if line.days %}<span class="day">{{ line.days }}</span>{% endif %}{{ line.told }}{% if line.why %} {{ line.why }}{% endif %}{{ line.opens }}</li>{% endmacro %}
 {#
   A life as a dated timeline: who they were on the first day, then each thing of weight and
   each expedition in order. A line ends on what opens the things it tells of.
 #}
 <ol class="story">
     <li>{{ opening }}</li>
-    {% for line in lines %}
-        <li><span class="day">{{ line.days }}</span>{{ line.told }}{% if line.why %} {{ line.why }}{% endif %}{{ line.opens }}</li>
-    {% endfor %}
+    {% for line in lines %}{{ life_line(line) }}{% endfor %}
 </ol>
 {% if nerve %}
     <h3>Nerve</h3>

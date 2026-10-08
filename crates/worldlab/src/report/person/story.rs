@@ -13,18 +13,28 @@ impl Ctx<'_> {
         let nerve=self.biographies.nerve(id);
         if life.is_empty()&&outings.is_empty()&&nerve.is_empty() {return String::new();}
         let opening=self.biographies.opening(id);
+        // The lines and the outings between them, in the order they began; a long one is cut before
+        // anything in the cut part is mentioned, so it queues no entries of its own.
+        enum Item<'l,'e> {Line(&'l a2_analysis::biography::BiographyLine),Outing(&'e a2_sim::expedition::Expedition)}
         let mut outings=outings.into_iter().peekable();
-        let mut lines=Vec::with_capacity(life.len());
-        let outing=|expedition|{let (days,told)=self.expedition_told(expedition);context! {days,told=>html(told),why=>"",opens=>""}};
+        let mut merged=Vec::with_capacity(life.len());
         for line in life {
-            while let Some(expedition)=outings.next_if(|expedition|expedition.started<line.from) {lines.push(outing(expedition));}
-            lines.push(context! {
+            while let Some(expedition)=outings.next_if(|expedition|expedition.started<line.from) {merged.push(Item::Outing(expedition));}
+            merged.push(Item::Line(line));
+        }
+        merged.extend(outings.map(Item::Outing));
+        let (front,between,back)=super::super::sheets::trimmed(merged,super::super::sheets::STORY_HEAD,super::super::sheets::STORY_TAIL);
+        let told=|item:Item|match item {
+            Item::Outing(expedition)=>{let (days,told)=self.expedition_told(expedition);context! {days,told=>html(told),why=>"",opens=>""}},
+            Item::Line(line)=>context! {
                 days=>if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())},
                 told=>html(self.told(&line.text,&line.mentions)),why=>html(self.why_link(id,line)),
                 opens=>html(self.fights(&line.evidence,&mut BTreeSet::new())+&self.work_chips(&line.evidence)+&self.expedition_chips(&line.evidence)),
-            });
-        }
-        lines.extend(outings.map(outing));
+            },
+        };
+        let mut lines:Vec<_>=front.into_iter().map(told).collect();
+        if between>0 {lines.push(context! {days=>"",told=>super::super::sheets::gap_said(between),why=>"",opens=>""});}
+        lines.extend(back.into_iter().map(told));
         let nerve:Vec<_>=nerve.iter().map(|line|context! {
             days=>if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())},
             told=>html(self.told(&line.text,&line.mentions)),why=>html(self.why_link(id,line)),

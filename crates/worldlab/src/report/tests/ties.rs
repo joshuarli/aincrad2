@@ -17,9 +17,11 @@ fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stan
     for (tab,world) in [("floor-1",&saved.floors[0].world),("floor-2",&saved.world)] {
         let weighed=Ties::new(world,&saved.content);
         let serves=|key:&str|entries.iter().filter(|(known,tabs,_)|*known==key&&tabs.as_ref().is_none_or(|tabs|tabs.contains(&tab))).count();
-        let mut told=0;
+        let (mut told,mut full)=(0,0);
         for player in &world.players {
-            let sheet=entry_in(html,tab,&Ref::Player(player.id).key());
+            // Only the first few places in the standings have the full sheet.
+            let Some(sheet)=full_sheet(html,tab,player.id) else {continue;};
+            full+=1;
             let ranked=weighed.of(world,player.id);
             let Some(block)=mattered(sheet) else {assert!(ranked.is_empty(),"{tab}: someone nothing passed with has no block");continue;};
             let standings=ties::standings(world,player.id);
@@ -51,10 +53,10 @@ fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stan
                 assert!(passed.split(';').next().unwrap().trim_end_matches('.').ends_with(&if from==to {format!("day {from}")} else {format!("days {from}–{to}")}),"{passed}");
                 told+=1;
             }
-            for key in opened(block) {assert_eq!(serves(key),1,"{tab}: {key} opens one entry of this tab");}
+            for key in opened(block) {assert!(opens_one_entry(serves(key),key),"{tab}: {key} opens one entry of this tab");}
             assert_eq!(sheet.contains(&format!("<dd>{} players</dd>",ties::acquaintances(world,player.id))),true,"how many they know is read from the same record");
         }
-        assert!(told>world.players.len(),"{tab}: most people had someone who mattered");
+        assert!(full>0&&told>=full,"{tab}: most people had someone who mattered");
     }
 }
 
@@ -65,16 +67,23 @@ fn every_company_and_household_has_a_sheet_that_agrees_with_the_world_and_people
         let (guide,story)=tab_panels(html,tab);
         let companies=ties::companies(world,&saved.content);let homes=ties::households(world,&saved.content);
         assert!(!companies.is_empty()&&!homes.is_empty(),"{tab}: eight days of this seed have both");
-        let anchor=if tab=="floor-2" {"groups".to_owned()} else {format!("{tab}/groups")};
+        let anchor=format!("{tab}/groups");
         assert!(guide.contains(&format!("<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">Companies and households</a></li>")));
         let section=story.split(&format!("<section id=\"{anchor}\" class=\"groups\">")).nth(1).expect("the groups section").split("</section>").next().unwrap();
-        // The page lists the companies with the most hunts, most first.
-        let listed=section.split("<h3>Hunting parties</h3>").nth(1).unwrap().split("</ul>").next().unwrap();
-        assert_eq!(opened(listed),companies.iter().take(6).map(|company|Ref::company(company).key()).collect::<Vec<_>>());
+        // The tab lists the companies still at it in its stretch and on its floor, with the most hunts first.
+        let since=(tab!="floor-1").then(||saved.floors[0].time);
+        let floor=saved.content.floors.iter().find(|floor|format!("floor-{}",floor.number)==tab);
+        let scoped:Vec<_>=companies.iter().filter(|company|since.is_none_or(|since|company.last>since)&&(company.grounds.is_empty()||company.grounds.iter().any(|(place,_)|floor.is_none_or(|floor|floor.locations.contains(place))))).collect();
+        match section.split("<h3>Hunting parties</h3>").nth(1) {
+            Some(listed)=>assert_eq!(opened(listed.split("</ul>").next().unwrap()),scoped.iter().take(6).map(|company|Ref::company(company).key()).collect::<Vec<_>>()),
+            None=>assert!(scoped.is_empty(),"{tab}: companies at it in the stretch are listed"),
+        }
         for company in &companies {
             let key=Ref::company(company).key();
             // Everyone in a company links to it from their own sheet, and its sheet says what the world holds of it.
-            for member in &company.members {assert!(entry_in(html,tab,&Ref::Player(*member).key()).contains(&format!("data-ref=\"{key}\"")),"{tab}: a member's sheet links their company");}
+            for member in &company.members {if let Some(sheet)=full_sheet(html,tab,*member) {assert!(sheet.contains(&format!("data-ref=\"{key}\"")),"{tab}: a member's sheet links their company");}}
+            // Past the page's list a company has a sheet only where a full sheet links it.
+            if !has_entry(html,tab,&key) {continue;}
             let sheet=entry_in(html,tab,&key);
             let (from,to)=(company.first.day(),company.last.day());
             assert!(unlinked(sheet).contains(&format!(" hunted in one party {} times, {}, and won {} fight",company.hunts.len(),if from==to {format!("day {from}")} else {format!("days {from}–{to}")},company.wins)),"{}",unlinked(sheet));
@@ -83,13 +92,14 @@ fn every_company_and_household_has_a_sheet_that_agrees_with_the_world_and_people
             assert!(sheet.contains("<dt>How it ended</dt>"));
         }
         for home in &homes {
+            if !has_entry(html,tab,&Ref::Household(home.dwelling).key()) {continue;}
             let sheet=entry_in(html,tab,&Ref::Household(home.dwelling).key());
             let tenants=&world.dwellings[home.dwelling.index()].tenants;
             match sheet.split("<dt>Living here</dt>").nth(1) {
                 Some(living)=>assert_eq!(opened(living.split("</dd>").next().unwrap()),tenants.iter().map(|tenant|Ref::Player(*tenant).key()).collect::<Vec<_>>(),"{tab}: who lives there is who the world has there"),
                 None=>assert!(tenants.is_empty()),
             }
-            for tenant in tenants {assert!(entry_in(html,tab,&Ref::Player(*tenant).key()).contains(&format!("data-ref=\"{}\"",Ref::Household(home.dwelling).key())),"{tab}: a tenant's sheet links their household");}
+            for tenant in tenants {if let Some(sheet)=full_sheet(html,tab,*tenant) {assert!(sheet.contains(&format!("data-ref=\"{}\"",Ref::Household(home.dwelling).key())),"{tab}: a tenant's sheet links their household");}}
         }
     }
     // A company that hunted on after the first fall has more hunts in the later tab, and one that did not is stored once.
@@ -100,7 +110,7 @@ fn every_company_and_household_has_a_sheet_that_agrees_with_the_world_and_people
         let key=Ref::company(company).key();
         let later=late.iter().find(|other|other.members==company.members).expect("a company of the first tab is one of the second");
         let stored=entries.iter().filter(|(known,_,_)|*known==key).count();
-        if later.hunts.len()>company.hunts.len() {assert_eq!(stored,2,"{key} tells more in the later tab");}
+        if stored>0&&later.hunts.len()>company.hunts.len() {assert_eq!(stored,2,"{key} tells more in the later tab");}
     }
 }
 

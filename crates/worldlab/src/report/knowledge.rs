@@ -170,7 +170,7 @@ impl<'a> Ctx<'a> {
         if let Some((who,times))=board.first {
             card("Most often first to know","The first of anyone to hold a fact the world tracks.",self.mention(Ref::Player(who)),plural(i64::from(times),"fact","facts"));
         }
-        self.assets.render("knowledge.html",context! {anchor,title=>TITLE,when=>self.moment.when(),cards})
+        self.assets.render("knowledge.html",context! {anchor,title=>TITLE,when=>self.moment.when(),cards,omitted=>self.fact_budget().omitted,sheets=>super::sheets::FACT_SHEETS})
     }
 }
 

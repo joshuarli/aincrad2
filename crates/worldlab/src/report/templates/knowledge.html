@@ -2,6 +2,7 @@
 <section id="{{ anchor }}" class="knowledge">
     <h2>{{ title }}</h2>
     <p class="note">What the world's record of who learned what, when and from whom comes to {{ when }}. Each fact opens how it travelled.</p>
+    {% if omitted %}<p class="note">Only the {{ sheets }} most traded and most widely heard facts open a sheet here; {{ omitted }} more are named without one.</p>{% endif %}
     <div class="field-grid">
         {% for card in cards %}
             <article class="field">

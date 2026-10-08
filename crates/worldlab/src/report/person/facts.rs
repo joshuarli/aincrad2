@@ -18,7 +18,8 @@ impl Ctx<'_> {
         };
         if let Some((fame,karma))=self.renown_figures(id) {facts=facts.add("Fame",fame).add(format!("Hidden {}",self.mention_as(Word::Karma,"karma")),karma);}
         // The band they are in, and beside it the way into every band they have been of.
-        let bands=if self.band_memberships(id).is_empty() {String::new()} else {format!(" ({})",self.mention_as(Ref::Bands(id),"history"))};
+        // A brief sheet names the band and leaves its history to the band's own sheet.
+        let bands=if self.is_brief(id)||self.band_memberships(id).is_empty() {String::new()} else {format!(" ({})",self.mention_as(Ref::Bands(id),"history"))};
         match player.group {
             Some(member)=>facts=facts.add("Band",format!("{}{bands}",self.mention(Ref::Group(member.group)))),
             None if !bands.is_empty()=>facts=facts.add("Band",format!("none now{bands}")),

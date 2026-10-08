@@ -10,6 +10,7 @@ use a2_content::FloorDef;
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
 use crate::storage::SavedRun;
 mod assets;
+mod anchors;
 mod bands;
 mod craft;
 mod crime;
@@ -632,11 +633,12 @@ fn document(saved:&SavedRun,pages:Vec<Page>,assets:&Assets,timings:&mut RenderTi
         pages=>pages.into_iter().map(|page|context! {key=>page.key,last=>page.last,guide=>html(page.guide),story=>html(page.story)}).collect::<Vec<_>>(),
         icons=>html(icons),
         library=>html(library),
+        anchor_kinds=>anchors::table(),
         script=>html(assets.script.as_str()),
     });
     timings.document+=phase.elapsed();
     let phase=RenderClock::start();
-    let out=fragments::compact(assets,&out);
+    let out=fragments::compact(assets,&anchors::shorten(&out));
     timings.fragments+=phase.elapsed();
     out
 }

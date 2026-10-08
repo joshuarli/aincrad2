@@ -43,9 +43,9 @@ function expandFragments() {
     function expand(root) {
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT);
         const markers = [];
-        while (walker.nextNode()) if (/^f\d+$/.test(walker.currentNode.data)) markers.push(walker.currentNode);
+        while (walker.nextNode()) if (/^f[0-9a-z]+$/.test(walker.currentNode.data)) markers.push(walker.currentNode);
         for (const marker of markers) {
-            const fragment = fragments[Number(marker.data.slice(1))];
+            const fragment = fragments[parseInt(marker.data.slice(1), 36)];
             if (!fragment) throw new Error(`unknown report fragment ${marker.data}`);
             // A fragment is parsed as HTML. One that stands inside a drawing is parsed again as
             // part of the drawing, or its elements would be in the wrong namespace and not draw.
@@ -55,7 +55,17 @@ function expandFragments() {
                 marker.replaceWith(...holder.childNodes);
             } else marker.replaceWith(fragment.content.cloneNode(true));
         }
+        restoreAnchors(root);
         for (const template of root.querySelectorAll('template')) expand(template.content);
+    }
+    // An anchor that names only its key gets the class and kind the key's first letter implies.
+    const kinds = JSON.parse(document.getElementById('page').dataset.anchorKinds);
+    function restoreAnchors(root) {
+        for (const anchor of root.querySelectorAll('a[data-ref]:not([data-kind])')) {
+            const [className, kind] = kinds[anchor.dataset.ref[0]];
+            anchor.className = className;
+            anchor.dataset.kind = kind;
+        }
     }
     expand(document);
     bank.remove();
@@ -319,14 +329,16 @@ function updatePlayerDirectory(root) {
     const moments = JSON.parse(directory.dataset.moments);
     directory.querySelector('.directory-field-by').textContent = `Ranked by ${option.dataset.rankedBy}`;
     const rows = Array.from(directory.querySelectorAll('.directory-player'));
+    // A row leaves out the fields it has no place in: those are unranked, with no recorded work.
+    const rankOf = row => Number(row.getAttribute(`data-rank-${metric}`) ?? population + 1);
     for (const row of rows) {
-        const rank = Number(row.getAttribute(`data-rank-${metric}`));
+        const rank = rankOf(row);
         row.querySelector('.directory-rank').textContent = rank <= population ? String(rank) : '—';
         row.dataset.position = rank <= 3 ? String(rank) : '';
-        row.querySelector('.directory-score').textContent = row.getAttribute(`data-score-${metric}`);
+        row.querySelector('.directory-score').textContent = row.getAttribute(`data-score-${metric}`) ?? 'No recorded work';
         const svg = row.querySelector('.rank-spark');
         if (!svg) continue;
-        const values = JSON.parse(row.dataset.progress)[metric];
+        const values = JSON.parse(row.dataset.progress)[metric] ?? moments.map(() => population + 1);
         const points = values.map((value, index) => {
             const x = values.length === 1 ? 50 : 2 + Math.round(index * 96 / (values.length - 1));
             const place = Math.max(1, Math.min(population, Number(value)));
@@ -348,10 +360,10 @@ function updatePlayerDirectory(root) {
             svg.append(end);
         }
     }
-    rows.sort((a, b) => Number(a.getAttribute(`data-rank-${metric}`)) - Number(b.getAttribute(`data-rank-${metric}`)) || Number(a.dataset.playerId) - Number(b.dataset.playerId));
+    rows.sort((a, b) => rankOf(a) - rankOf(b) || Number(a.dataset.playerId) - Number(b.dataset.playerId));
     directory.querySelector('.directory-player-list').append(...rows);
     const visible = rows.filter(row => !row.hidden).length;
-    directory.querySelector('.directory-results').textContent = visible === population ? String(population) : `${visible} of ${population}`;
+    directory.querySelector('.directory-results').textContent = visible === rows.length ? String(rows.length) : `${visible} of ${rows.length}`;
 }
 
 // Set while the page is being made to match an address, which must not be rewritten meanwhile.

@@ -30,7 +30,7 @@ const QUIET_DAYS:u32=7;
 const LINE_HEIGHT:i64=18;
 const TRACE_HEIGHT:i64=26;
 /// How many of the changes in a course a lifeline marks with a dot: the largest.
-const NOTABLE:usize=5;
+pub(super) const NOTABLE:usize=3;
 
 
 /// The first minute of a day.
@@ -101,10 +101,20 @@ fn lane_y(value:i64,low:i64,high:i64,height:i64,pad:i64)->i64 {if high==low {hei
 
 /// A value that changes at moments, as steps: each held until the next, the last to `end`.
 fn steps(scale:&Scale,points:impl IntoIterator<Item=(SimTime,i64)>,y:impl Fn(i64)->i64,end:SimTime)->String {
+    // A step that lands on the height already held draws nothing, and two steps at one place draw only the second.
+    let mut drawn:Vec<(i64,i64)>=Vec::new();
+    for (time,value) in points {
+        let (x,height)=(scale.x(time),y(value));
+        let several=drawn.len()>1;
+        match drawn.last_mut() {
+            Some(last) if last.0==x&&several => last.1=height,
+            _ => drawn.push((x,height)),
+        }
+    }
+    drawn.dedup_by(|later,earlier|later.1==earlier.1);
     let mut path=String::new();
-    for (index,(time,value)) in points.into_iter().enumerate() {
-        let x=scale.x(time);
-        if index==0 {write!(path,"M{x} {}",y(value)).expect("string write");} else {write!(path,"H{x}V{}",y(value)).expect("string write");}
+    for (index,(x,height)) in drawn.iter().enumerate() {
+        if index==0 {write!(path,"M{x} {height}").expect("string write");} else {write!(path,"H{x}V{height}").expect("string write");}
     }
     write!(path,"H{}",scale.x(end)).expect("string write");path
 }
@@ -240,7 +250,7 @@ impl Ctx<'_> {
         // Kept fights and the notable works, each a mark where it happened.
         let rows=3;let pitch=9;let height=i64::try_from(rows).expect("rows fit")*pitch+1;
         let row_y=|seen:&mut HashMap<u32,usize>,day:u32|{let count=seen.entry(day).or_default();let y=height/2+stacked(*count,rows)*pitch;*count+=1;y};
-        let kept:Vec<_>=world.fights.iter().filter(|fight|within(fight.time)).collect();
+        let kept:Vec<_>=world.fights.iter().filter(|fight|within(fight.time)&&self.fight_budget().granted.contains(&fight.id)).collect();
         // Of all the fights fought in the stretch: the ones before it are the previous floor's.
         let fought_before=self.before.as_ref().map_or(0,|before|before.fought);
         let fought=u64::from(world.fight_count)-fought_before;

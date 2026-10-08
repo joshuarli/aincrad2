@@ -1113,7 +1113,7 @@ impl<'a> Ctx<'a> {
         let (saved,tuning,pack)=(self.saved,&self.saved.content.tuning,self.pack());
         let bridge=pack.bridge.as_ref();
         let summary=match word {
-            Word::Level=>Prose::new(format!("The first level costs {} ",tuning.xp_first_level)).then(self.the(Word::Xp)).say(format!("; each following cost is multiplied by {} permille, rounding down. Each level gives +{} maximum health.",tuning.xp_growth,tuning.hp_per_level)),
+            Word::Level=>Prose::new(format!("The first level costs {} ",tuning.xp_first_level)).then(self.the(Word::Xp)).say(format!("; each following cost is {} more than the one before, rounding down. Each level gives +{} maximum health.",a2_analysis::scales::percent(i64::from(tuning.xp_growth)-1000),tuning.hp_per_level)),
             Word::Xp=>Prose::new(format!("Experience. Earned by winning challenging encounters and by discoveries ({} each). The first level costs {}; later costs grow exponentially.",tuning.discovery_xp,tuning.xp_first_level)),
             Word::Rank=>Prose::new("Place among all players, living and dead, by total experience. Ties go to the lower player id."),
             Word::Col=>Prose::new(format!("Money. Everyone starts with {}.",saved.content.population.wallet)),
@@ -1402,7 +1402,7 @@ impl<'a> Ctx<'a> {
             TraitAbout::Feared(feared)=>{parts.push(Prose::new(format!("Fear of {}.",feared.what)));parts.push(self.fear_in_play(feared));},
         }
         for entry in self.saved.content.nerve_entries.iter().filter(|entry|entry.mark==def.id) {
-            parts.push(Prose::new(format!("{} at level {} leaves this permanent mark, deepening only to III. {}",if entry.held {"Holding"} else {"Breaking"},scales::numeral(entry.level),entry.fight.map_or(String::new(),|effect|format!("During combat: {}.",effect.name())))));
+            parts.push(Prose::new(format!("{} at level {} leaves this permanent mark, deepening only to III.{}",if entry.held {"Holding"} else {"Breaking"},scales::numeral(entry.level),entry.fight.map_or(String::new(),|effect|format!(" During combat: {}.",effect.name())))));
         }
         let does=Prose::join(def.modifiers.iter().map(|modifier|self.person_modifier(modifier,"level")),"; ");
         if !does.is_empty() {parts.push(sentence(does));}
