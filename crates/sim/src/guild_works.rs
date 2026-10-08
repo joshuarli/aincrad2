@@ -144,6 +144,40 @@ pub(crate) struct GuildBattleSupport {
         world.players[0].larder.ate_today=false;world.players[0].larder.pantry.push(a2_protocol::Graded {kind:table.bread,grade:2,qty:u16::MAX});
         world.daily_guild_halls();assert_eq!(world.groups[0].store[0].good,a2_protocol::Good::Graded {kind:table.bread,grade:2,qty:1});
     }
+    #[test] fn a_mess_meal_is_eaten_at_the_table_with_a_full_pack() {
+        let mut world=hall();
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        content.household.places.stack=10;
+        let table=crate::life::larder::fixture::lay(content);content.resolve_runtime().unwrap();
+        world=World::new(&world.content,&a2_battle::BattlePack::default(),7);
+        crate::guilds::tests::accept(&mut world,LEADER,MEMBER);
+        world.groups[0].guild.level=3;world.groups[0].guild.halls.push(DwellingId(0));
+        world.groups[0].guild.rule=Some(a2_protocol::GuildRule::Founder);
+        world.give_purse(LEADER,100).unwrap();
+        world.build_work(LEADER,GuildWork::Mess,DwellingId(0)).unwrap();
+        world.add_graded(LEADER,table.bread,2,1,Some(crate::ledger::Source::Birth)).unwrap();
+        world.group_stow(LEADER,&a2_protocol::Bundle {goods:vec![a2_protocol::Good::Graded {kind:table.bread,grade:2,qty:1}]}).unwrap();
+        world.add_graded(LEADER,table.chowder,2,1,Some(crate::ledger::Source::Birth)).unwrap();
+        let used=world.pack_used(LEADER);
+        let content=std::sync::Arc::make_mut(&mut world.content);
+        content.apothecary.pack_places=u16::try_from(used).unwrap();content.apothecary.pack_per_carry=0;
+        world.players[0].larder.ate_today=false;
+        world.players[1].body.location=LocationId(1);
+        let pantry=world.players[0].larder.pantry.clone();
+        assert_eq!(crate::life::apothecary::pack_free(&world.content,&world.players[0]),0);
+        let serving=a2_protocol::Good::Graded {kind:table.bread,grade:2,qty:1};
+        assert!(!crate::life::apothecary::fits_all(&world.content,&world.players[0],[&serving]));
+        world.daily_guild_halls();
+        assert!(world.players[0].larder.ate_today);
+        assert!(world.groups[0].store.is_empty());
+        assert_eq!(world.players[0].larder.pantry,pantry);
+        assert_eq!(world.pack_used(LEADER),used);
+        let taking=world.groups[0].ledger.last().unwrap();
+        assert_eq!((taking.who,taking.counterparty,taking.good.as_ref()),(LEADER,Some(LEADER),Some(&serving)));
+        assert_eq!(world.ledger.items[table.bread.index()].losses[crate::ledger::Loss::Eaten as usize],1);
+        world.ledger.validate(&world.ledger_holdings()).unwrap();
+        world.validate_invariants().unwrap();
+    }
     #[test] fn quartermaster_issues_real_draughts_before_a_joint_departure_without_remote_supply() {
         let mut world=hall();let kind=ItemKindId(1);
         world.groups[0].purse=0;world.give_purse(LEADER,100).unwrap();world.groups[0].guild.rule=Some(a2_protocol::GuildRule::Founder);
@@ -301,7 +335,9 @@ impl World {
                     let good=a2_protocol::Good::Graded {kind,grade,qty:1};
                     let pantry=&self.players[raw].larder.pantry;
                     let room=pantry.iter().find(|held|(held.kind,held.grade)==(kind,grade)).map_or(pantry.len()<crate::life::larder::MAX_PANTRY,|held|held.qty<u16::MAX);
-                    if room&&crate::life::apothecary::fits_all(&self.content,&self.players[raw],[&good]) {
+                    // The serving is eaten here before this transaction ends. It
+                    // leaves no carried food, so a full pack cannot block supper.
+                    if room {
                         let mut store=self.groups[member.group.index()].store.clone();
                         let drawn=crate::life::home::draw(&mut store,who,&good).expect("the meal is in the store");
                         self.receive(who,&good).expect("the meal fits");

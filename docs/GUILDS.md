@@ -529,6 +529,9 @@ and both sides of live stances while retaining typed history.
 There are fifteen separately selectable works in the table above, including the
 four separate craft stations. They read physical hall attendance. The mess spends
 actual store food at the authored evening meal time and records its named takings.
+The serving is eaten at the table and leaves the member's carried supplies
+unchanged, so a full backpack does not prevent supper. The temporary pantry
+entry must still fit its entry and quantity bounds.
 Dormitory beds, comfort, baths, treatment, stations, books, teaching, sparring,
 storage, briefing confidence and wakes use the existing life resolvers. The vault
 adds general capacity; the cellar adds capacity only for drink. Darkening either
