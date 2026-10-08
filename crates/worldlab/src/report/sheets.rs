@@ -118,6 +118,13 @@ impl BattleIndex {
 /// of ten thousand full sheets could not be opened.
 pub(super) const FULL_SHEETS:usize=500;
 const FEATURED_DIRECTORY:usize=30;
+/// How many facts of note a tab gives their own sheet, the most traded and most widely
+/// heard first. The rest are named in plain words wherever they are listed: a tab's size
+/// is bounded by its budget and not by how much its stretch of the run happened to hold.
+pub(super) const FACT_SHEETS:usize=40;
+/// How many kept fights a tab gives their own sheet: raids, then boss battles, then fatal
+/// ones, then the hard ones with the most fighters. Narration is the largest thing a sheet holds.
+pub(super) const FIGHT_SHEETS:usize=60;
 
 /// How things stood when the floor before a tab's fell: what a later tab measures change against.
 pub(super) struct Before {
@@ -127,6 +134,17 @@ pub(super) struct Before {
     pub(super) fought:u64,
     /// The economy then, which a later tab's economy is the difference from.
     pub(super) economy:a2_analysis::economy::Economy,
+}
+
+/// The things of one category that get a sheet, chosen up front by rank, and how many of
+/// the category's candidates did not make it.
+pub(super) struct Budget<T> {pub(super) granted:BTreeSet<T>,pub(super) omitted:usize}
+impl<T:Ord+Copy> Budget<T> {
+    /// The first `limit` of `ranked`, which is already in order of claim.
+    fn of(ranked:Vec<T>,limit:usize)->Self {
+        let omitted=ranked.len().saturating_sub(limit);
+        Self {granted:ranked.into_iter().take(limit).collect(),omitted}
+    }
 }
 
 /// Entries by key: those asked for and not yet written, and those written.
@@ -293,6 +311,9 @@ pub(super) struct Ctx<'a> {
     pub(super) travels:OnceCell<Vec<a2_analysis::knowledge::Travel>>,
     pub(super) dealings:OnceCell<Vec<a2_analysis::knowledge::Dealings>>,
     pub(super) hearings:OnceCell<Vec<Vec<(usize,usize)>>>,
+    /// The facts and fights of this tab's stretch that have a sheet, and how many were left without one.
+    pub(super) fact_budget:OnceCell<Budget<a2_sim::state::FactKey>>,
+    pub(super) fight_budget:OnceCell<Budget<FightId>>,
     pub(super) renown:OnceCell<super::renown::RenownIndex>,
     /// Prior histories shared by all narrated fights in this frozen report.
     pub(super) dossiers:OnceCell<a2_analysis::fights::DossierIndex<'a>>,
@@ -316,7 +337,7 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_to_date:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default()}
+        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_to_date:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),fact_budget:OnceCell::new(),fight_budget:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default()}
     }
     /// The events whose first actor is `who`, in the order the chronicle holds them.
     pub(super) fn events_led_by(&self,who:PlayerId)->&[&'a a2_sim::state::ChronicleEvent] {
@@ -381,12 +402,43 @@ impl<'a> Ctx<'a> {
         if library.known.insert(key.clone()) {library.queued.push_back(target);}
         key
     }
+    /// The facts of note this tab's stretch gives a sheet: those sold for the most col, then
+    /// heard by the most people since the stretch began, then by key.
+    pub(super) fn fact_budget(&self)->&Budget<a2_sim::state::FactKey> {
+        self.fact_budget.get_or_init(||{
+            let world=&self.saved.world;
+            let mut ranked:Vec<_>=self.travels().iter().map(|travel|{
+                let col:u64=a2_analysis::knowledge::sales_since(world,travel,self.since).map(|sale|u64::from(sale.3)).sum();
+                let heard=travel.hearings.iter().filter(|hearing|self.since.is_none_or(|since|hearing.time>since)).count();
+                (std::cmp::Reverse((col,heard)),travel.key)
+            }).collect();
+            ranked.sort();
+            Budget::of(ranked.into_iter().map(|(_,key)|key).collect(),FACT_SHEETS)
+        })
+    }
+    /// The kept fights of this tab's stretch that have a sheet: raids, boss battles, fatal and
+    /// then hard battles, the largest company first within each, then by fight.
+    pub(super) fn fight_budget(&self)->&Budget<FightId> {
+        self.fight_budget.get_or_init(||{
+            let mut ranked:Vec<_>=self.saved.world.fights.iter().filter(|fight|self.since.is_none_or(|since|fight.time>since)).map(|fight|{
+                let weight=match super::fight::label(self,fight) {"Raid battle"=>0,"Boss battle"=>1,"Fatal battle"=>2,_=>3};
+                (weight,std::cmp::Reverse(fight.players.len()),fight.id)
+            }).collect();
+            ranked.sort();
+            Budget::of(ranked.into_iter().map(|(_,_,id)|id).collect(),FIGHT_SHEETS)
+        })
+    }
     /// The kept fight a chronicle event belongs to, where the run kept one.
     pub(super) fn fight_of(&self,event:EventId)->Option<Ref> {self.battles.fights(&[event]).into_iter().next().map(|index|self.battles.targets[index])}
     /// `note` is said under the entry's own words in this one mention's tooltip.
     fn link(&self,target:Ref,label:Option<&str>,note:Option<&str>)->String {self.link_marked(target,label,note,"")}
     /// The same with attributes of this one mention's own on a term's link.
     fn link_marked(&self,target:Ref,label:Option<&str>,note:Option<&str>,mark:&str)->String {
+        match target {
+            Ref::Fact(key) if !self.fact_budget().granted.contains(&key)=>return escape(&self.label(target)),
+            Ref::Fight(id) if !self.fight_budget().granted.contains(&id)=>return escape(&self.label(target)),
+            _=>{},
+        }
         let key=self.key(target);
         // A shared sheet reads a player's current standing from the active tab, keeping
         // sheets with identical content reusable across tabs.
@@ -528,9 +580,12 @@ impl<'a> Ctx<'a> {
     /// Chips for the recorded fights behind some evidence. `shown` lets a
     /// caller list each fight once across several passages.
     pub(super) fn fights(&self,evidence:&[EventId],shown:&mut BTreeSet<usize>)->String {
+        let mut left_out=0usize;
         let chips:String=self.battles.fights(evidence).into_iter().filter(|index|shown.insert(*index))
+            .filter(|index|{let kept=matches!(self.battles.targets[*index],Ref::Fight(id) if self.fight_budget().granted.contains(&id));left_out+=usize::from(!kept);kept})
             .map(|index|self.mention(self.battles.targets[index])).collect();
-        if chips.is_empty() {String::new()} else {self.fight_chips(chips)}
+        let more=match left_out {0=>String::new(),count=>escape(&format!(" and {count} more kept fight{} without a sheet in this tab",if count==1 {""} else {"s"}))};
+        if chips.is_empty()&&more.is_empty() {String::new()} else {self.fight_chips(chips+&more)}
     }
     /// Every entry reachable from what was mentioned so far, by key. Writing an entry
     /// mentions what its sheet links to, so the queue runs until nothing new is named.
@@ -835,4 +890,16 @@ pub(super) fn rank_attrs(assets:&super::Assets,rank:usize)->String {
 
 pub(super) fn level_band(place:&a2_content::LocationDef)->String {
     if place.level_max>0 {format!("Levels {}–{}",place.level_min,place.level_max)} else {"No level band".into()}
+}
+
+#[cfg(test)]
+mod budget_tests {
+    use super::Budget;
+    #[test]
+    fn a_budget_keeps_the_first_claims_and_counts_the_rest() {
+        let budget=Budget::of(vec![9u32,3,7,1],2);
+        assert_eq!(budget.granted.into_iter().collect::<Vec<_>>(),vec![3,9]);
+        assert_eq!(budget.omitted,2);
+        assert_eq!(Budget::of(vec![1u32],5).omitted,0);
+    }
 }
