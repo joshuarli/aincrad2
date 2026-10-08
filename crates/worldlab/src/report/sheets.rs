@@ -119,6 +119,10 @@ impl BattleIndex {
 /// of ten thousand full sheets could not be opened, and neither could one with a full
 /// sheet for each of five hundred people on every floor.
 pub(super) const FULL_SHEETS:usize=20;
+/// How many people a tab lists in its directory and gives a sheet at all, the first places in
+/// its standings. Past it a person is named in plain words wherever they appear: a tab's size
+/// is bounded by this and not by how many people the world has.
+pub(super) const LISTED_PLAYERS:usize=200;
 const FEATURED_DIRECTORY:usize=30;
 /// How many facts of note a tab gives their own sheet, the most traded and most widely
 /// heard first. The rest are named in plain words wherever they are listed: a tab's size
@@ -415,6 +419,8 @@ impl<'a> Ctx<'a> {
     /// The key of something a drawing's mark opens; its entry joins the library as a mention's does.
     pub(super) fn key(&self,target:Ref)->String {
         let key=target.key();
+        // A mark drawn for someone this tab does not list points at no entry.
+        if let Ref::Player(id)=target&&!self.player_listed(id) {return key;}
         if let Ref::Player(id)=target&&self.writing.get().is_none() {self.featured.borrow_mut()[id.index()]=true;}
         let mut library=self.library.borrow_mut();
         if library.known.insert(key.clone()) {library.queued.push_back(target);}
@@ -446,6 +452,8 @@ impl<'a> Ctx<'a> {
             Budget::of(ranked.into_iter().map(|(_,_,id)|id).collect(),FIGHT_SHEETS)
         })
     }
+    /// Whether this tab gives a person a sheet and a row in its directory.
+    pub(super) fn player_listed(&self,id:PlayerId)->bool {self.standings.players[id.index()].rank<=LISTED_PLAYERS}
     /// The key of a kept fight's sheet, where the tab's budget gives it one.
     pub(super) fn kept_fight_key(&self,id:FightId)->Option<String> {self.fight_budget().granted.contains(&id).then(||self.key(Ref::Fight(id)))}
     /// The kept fight a chronicle event belongs to, where the run kept one and the tab's budget gives it a sheet.
@@ -459,6 +467,7 @@ impl<'a> Ctx<'a> {
         match target {
             Ref::Fact(key) if !self.fact_budget().granted.contains(&key)=>return escape(&self.label(target)),
             Ref::Fight(id) if !self.fight_budget().granted.contains(&id)=>return escape(&self.label(target)),
+            Ref::Player(id) if !self.player_listed(id)=>return escape(&label.map_or_else(||self.label(target),str::to_owned)),
             _=>{},
         }
         let key=self.key(target);
@@ -687,7 +696,7 @@ impl<'a> Ctx<'a> {
             context! {title,count,groups}
         };
         let (players,fields,moments)=self.players_directory();
-        self.assets.render("floor-guide.html",context! {players,fields,moments,columns=>[column("Bestiary",bestiary,"Other creatures"),column("Places",places,"Other places"),column("Bosses",bosses,"Other bosses")]})
+        self.assets.render("floor-guide.html",context! {players,population=>self.saved.world.players.len(),fields,moments,columns=>[column("Bestiary",bestiary,"Other creatures"),column("Places",places,"Other places"),column("Bosses",bosses,"Other bosses")]})
     }
 
     /// The guide's players in the order of the standings, the fields they can be ranked by, and
@@ -715,7 +724,7 @@ impl<'a> Ctx<'a> {
         let moments:Vec<_>=self.field_progression.iter().take(self.progression_index+1).collect();
         let labels=if moments.is_empty() {"[]".into()} else {format!("[{}]",moments.iter().map(|moment|format!("\"{}\"",moment.label)).collect::<Vec<_>>().join(","))};
         let mut rows=Vec::new();
-        for id in &self.standings.order {
+        for id in self.standings.order.iter().take(LISTED_PLAYERS) {
             let standing=self.standings.players[id.index()];
             if standing.rank<=FEATURED_DIRECTORY {self.featured.borrow_mut()[id.index()]=true;}
             let progress=metrics.iter().map(|metric|{

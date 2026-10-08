@@ -363,7 +363,7 @@ function updatePlayerDirectory(root) {
     rows.sort((a, b) => rankOf(a) - rankOf(b) || Number(a.dataset.playerId) - Number(b.dataset.playerId));
     directory.querySelector('.directory-player-list').append(...rows);
     const visible = rows.filter(row => !row.hidden).length;
-    directory.querySelector('.directory-results').textContent = visible === population ? String(population) : `${visible} of ${population}`;
+    directory.querySelector('.directory-results').textContent = visible === rows.length ? String(rows.length) : `${visible} of ${rows.length}`;
 }
 
 // Set while the page is being made to match an address, which must not be rewritten meanwhile.
