@@ -324,7 +324,17 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
     // Drink loosens: the same proposal is worth more to someone drunk.
     terms.extend(super::life::larder::loosened(view, content));
     let mut risk = match proposal {
-        Proposal::Membership if view.me.group.is_some()=>i32::from(content.tuning.proposal_threshold)+1000,
+        Proposal::Membership if view.me.group.is_some()=> {
+            let group=view.me.group.as_ref().expect("member has own company terms");
+            if group.members.contains(&message.from)||view.here.players.iter().any(|seen|seen.player==message.from&&seen.group==Some(group.group)) {
+                i32::from(content.tuning.proposal_threshold)+1000
+            } else {
+                // Delivered offers have passed the resolver's transfer rules. Leaving
+                // still costs personal loyalty, own standing and held ties to the leader.
+                i32::from(group.guild.standing.total)+trait_value(view,content,TraitName::Loyalty)
+                    +group.leader.and_then(|leader|view.relationships.with(leader)).map_or(0,|edge|i32::from(edge.affinity)+i32::from(edge.trust))
+            }
+        },
         Proposal::PartyInvite if view.me.party.is_some() || view.me.raid.is_some() => i32::from(content.tuning.proposal_threshold) + 1000,
         Proposal::Friend if edge.is_some_and(|edge| edge.friend) => i32::from(content.tuning.proposal_threshold) + 1000,
         // Work the person could not do is not work they should promise.
@@ -358,6 +368,8 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
     let utility=score_input(base+terms.iter().map(|reason|i64::from(reason.weight)).sum::<i64>());
     let without_memory=score_input(base+terms.iter().filter(|reason|!matches!(reason.reference,ReasonRef::Memory {..})).map(|reason|i64::from(reason.weight)).sum::<i64>());
     let consent=match proposal {
+        Proposal::Membership=>view.me.group.as_ref().is_none_or(|group|!group.members.contains(&message.from)
+            &&!view.here.players.iter().any(|seen|seen.player==message.from&&seen.group==Some(group.group))),
         Proposal::Bribe {amount,purpose,..}=>super::renown::bribe_value(view,content,*amount,purpose)>=0,
         Proposal::Duel {terms,..}=>super::renown::duel_value(view,content,message.from,*terms)>=0,
         _=>true,
@@ -438,6 +450,40 @@ mod tests {
     use super::*;
     use crate::agent::fixtures::{runtime_step,review,review_with_cause,decide,trace,goal_reasons,reply_reasons,subjective,pack,view,zone_belief,raid_planning_fixture,tempering,forge};
     use a2_content::*;
+
+    #[test]
+    fn poaching_replies_weigh_own_company_loyalty_and_held_relationships() {
+        let mut content=pack();let mut actor=view();let sender=PlayerId(2);let leader=PlayerId(1);
+        let loyalty=TraitId(u16::try_from(content.traits.len()).unwrap());content.traits.push(TraitDef::axis(loyalty,"loyalty"));
+        actor.mind.traits.push(TraitStatus {kind:loyalty,value:Permille::new(300)});
+        actor.me.group=Some(GroupStatus {group:GroupId(0),name:"Company".into(),leader:Some(leader),members:vec![actor.me.id,leader],purse:0,dues:1,owed:0,loot:a2_base::GroupLoot::ByTurn,address:actor.me.location,loot_due:Vec::new(),store:Vec::new(),guild:GuildStatus {level:1,capacity:12,prestige:12000,registration_shortfall:0,registration_members:5,registration_fee:600,rule:GuildRule::Founder,officers:Vec::new(),halls:Vec::new(),works:Vec::new(),standards:Vec::new(),standards_changed:None,squads:Vec::new(),combat_commands:Vec::new(),aim:None,probation_days:0,open_admission:true,shelter:false,red:false,rank:GuildRank::Member,attack_order:None,knowledge_day:u32::MAX,standing:GuildStanding {total:-300,..Default::default()},backing:None,grievances:Vec::new(),meeting:None,stances:Vec::new(),pool_count:0,missed_fees:0,next_level_fee:None,next_level_mark:None}});
+        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:Some(GuildRank::Officer),spouse:None,gender:a2_base::Gender::Man,age:20,asked_turnback:false,nerve_band:0,group:Some(GroupId(1)),hurt:Default::default(),player:sender,level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
+        actor.relationships.push(RelationshipStatus {fights:0,player:leader,affinity:0,trust:0,respect:0,familiarity:Permille::ONE,friend:false,seen:None,dead:false,occupation:None,memories:Vec::new()});
+        actor.relationships.push(RelationshipStatus {fights:0,player:sender,affinity:200,trust:300,respect:0,familiarity:Permille::ONE,friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
+        let offer=InboxMessage {id:MessageId(0),from:sender,time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::Membership),via:None,appeal:0};
+        actor.inbox.push(offer.clone());
+        let score=|actor:&Observation,content:&mut Content| {let held=subjective(actor,content);proposal_score(&Deliberation::new(&held,content),content,&offer,&Proposal::Membership)};
+        assert!(score(&actor,&mut content).accept,"a dissatisfied member can consent to a trusted recruiter's lawful transfer offer");
+        actor.me.group.as_mut().unwrap().guild.level=0;
+        assert!(score(&actor,&mut content).accept,"band members can accept a registered guild's lawful transfer offer");
+        actor.me.group.as_mut().unwrap().guild.level=1;
+        actor.me.group.as_mut().unwrap().guild.standing.total=700;
+        assert!(!score(&actor,&mut content).accept,"the member's own good standing weighs against leaving");
+        actor.me.group.as_mut().unwrap().guild.standing.total=0;
+        actor.relationships[0].affinity=500;actor.relationships[0].trust=500;
+        assert!(!score(&actor,&mut content).accept,"held affection and trust for the current leader weigh against leaving");
+        actor.relationships[0].affinity=0;actor.relationships[0].trust=0;
+        actor.mind.traits.last_mut().unwrap().value=Permille::ONE;
+        assert!(!score(&actor,&mut content).accept,"personal loyalty can outweigh the new offer");
+        actor.mind.traits.last_mut().unwrap().value=Permille::new(300);
+        actor.relationships[1].affinity=-500;actor.relationships[1].trust=-500;
+        assert!(!score(&actor,&mut content).accept,"transfer consent still depends on the inviter's held relationship");
+        actor.relationships[1].affinity=200;actor.relationships[1].trust=300;
+        actor.here.players[0].group=Some(GroupId(0));
+        assert!(!score(&actor,&mut content).accept,"an existing fellow's membership offer is not a transfer");
+        actor.relationships[1].affinity=1000;actor.relationships[1].trust=1000;
+        assert!(!score(&actor,&mut content).accept,"strong ties cannot make same-company membership a legal transfer");
+    }
 
     #[test]
     fn avoiding_an_encounter_is_not_an_empty_training_attempt() {

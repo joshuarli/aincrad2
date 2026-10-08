@@ -22,7 +22,9 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
     // One offer at a time leaves room for replies and avoids a batch founding several bands.
     if view.commitments.iter().any(|promise|matches!(promise.proposal,Proposal::Membership)&&promise.state==a2_protocol::CommitmentState::Proposed)
         ||acts.iter().any(|act|matches!(act,Act::Reply {accept:true,..})) {return;}
-    let candidate=view.here.players.iter().filter(|_|view.me.group.as_ref().is_none_or(|group|group.members.len()<usize::from(group.guild.capacity))).filter(|seen|seen.group.is_none()).filter(|seen|view.me.group.as_ref().is_none_or(|group|!group.members.contains(&seen.player)))
+    let candidate=view.here.players.iter().filter(|_|view.me.group.as_ref().is_none_or(|group|group.members.len()<usize::from(group.guild.capacity)))
+        .filter(|seen|seen.group.is_none()||view.me.group.as_ref().is_some_and(|group|group.guild.level>0&&seen.group!=Some(group.group)))
+        .filter(|seen|view.me.group.as_ref().is_none_or(|group|!group.members.contains(&seen.player)))
         .filter_map(|seen|view.relationships.with(seen.player).map(|edge|(seen.player,edge)))
         .filter(|(id,edge)|edge.affinity>=content.bands.invitation_affinity&&edge.trust>=0&&can_propose(view,content,*id,&Proposal::Membership))
         .max_by(|a,b|(i32::from(a.1.affinity)+super::social::name_standing(view,content,a.0),a.1.trust).cmp(&(i32::from(b.1.affinity)+super::social::name_standing(view,content,b.0),b.1.trust)).then_with(||b.0.cmp(&a.0))).map(|(id,_)|id);
@@ -62,6 +64,30 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         actor.me.group.as_mut().unwrap().guild.open_admission=false;
         let held=subjective(&actor,&mut content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
         assert!(!chosen.iter().any(|act|matches!(act,Act::FoundBand {..})));
+    }
+    #[test] fn poaching_requires_a_registered_recruiter_and_a_different_company_with_room() {
+        use a2_base::{ids::GroupId,Permille};
+        use a2_protocol::*;
+        let mut content=pack();let mut actor=view();let candidate=PlayerId(2);
+        content.bands=a2_content::BandRules {names:vec!["Company".into()],loot:a2_base::GroupLoot::ByTurn,dues:1,store_places:120,invitation_affinity:100,leave_affinity:-350,reserve_col:60};
+        actor.me.group=Some(recruiting_group());
+        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:Some(GuildRank::Member),spouse:None,gender:a2_base::Gender::Man,age:20,asked_turnback:false,nerve_band:0,group:Some(GroupId(1)),hurt:Default::default(),player:candidate,level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
+        actor.relationships.push(RelationshipStatus {fights:0,player:candidate,affinity:200,trust:300,respect:0,familiarity:Permille::new(500),friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
+        let chosen=|actor:&Observation,content:&mut Content| {let held=subjective(actor,content);let mut chosen=Vec::new();acts(&Deliberation::new(&held,content),content,&mut chosen);chosen};
+        assert!(chosen(&actor,&mut content).contains(&Act::FoundBand {to:candidate}),"registered recruiters can offer a consenting transfer");
+        actor.me.group.as_mut().unwrap().guild.level=0;
+        assert!(!chosen(&actor,&mut content).iter().any(|act|matches!(act,Act::FoundBand {..})),"bands cannot poach");
+        actor.me.group.as_mut().unwrap().guild.level=1;
+        actor.here.players[0].group=Some(GroupId(0));
+        assert!(!chosen(&actor,&mut content).iter().any(|act|matches!(act,Act::FoundBand {..})),"a visible badge prevents inviting an existing fellow");
+        actor.here.players[0].group=Some(GroupId(1));
+        actor.me.group.as_mut().unwrap().guild.capacity=2;
+        assert!(!chosen(&actor,&mut content).iter().any(|act|matches!(act,Act::FoundBand {..})),"a full guild cannot offer a transfer");
+        actor.me.group.as_mut().unwrap().guild.capacity=12;
+        actor.me.group.as_mut().unwrap().guild.officers[0].person=PlayerId(1);
+        assert!(!chosen(&actor,&mut content).iter().any(|act|matches!(act,Act::FoundBand {..})),"only the actual recruiter can offer");
+        actor.me.group=None;
+        assert!(!chosen(&actor,&mut content).iter().any(|act|matches!(act,Act::FoundBand {..})),"founding a band cannot displace membership");
     }
     #[test] fn a_held_deed_changes_which_friend_is_invited() {
         use a2_base::{ids::*,Permille,SimTime};
