@@ -559,7 +559,7 @@ fn history_is_offline_escaped_repeatable_and_honest_about_stalling() {
     event(&mut saved,"intention-change",vec![PlayerId(1)],101);
     let before=saved.world.hash();let html=render(&saved);
     assert_eq!(html,render(&saved));assert_eq!(before,saved.world.hash());
-    assert!(html.contains("Stalled"));assert!(html.contains("The floor remained uncleared"));
+    assert!(html.contains("The floor remained uncleared when this run stopped at its 10-day limit."),"a stalled run says it stopped, and why");
     assert!(html.contains("&lt;script&gt;alert(&#39;name&#39;)&lt;/script&gt;"));
     assert_eq!(html.matches("<script").count(),1,"only the embedded reading interface script executes");assert!(!html.contains("src=\"http"));assert!(!html.contains("href=\"http"));
     assert!(html.contains("<section id=\"report-search\"")&&html.contains("aria-controls=\"report-search\""),"the offline export includes its floating search dialog and launcher");
@@ -2009,7 +2009,6 @@ fn a_run_that_stopped_on_a_floor_it_had_not_completed_ends_on_that_floors_tab() 
     let (_,story)=tab_panels(&html,"floor-2");let told=unlinked(story);
     let (_,world)=tab_panels(&html,"world");let whole=unlinked(world);
     assert!(whole.contains("A history of 6 players, through day 9.")&&whole.contains("The world remained uncleared when this run stopped at its 10-day limit."),"{whole}");
-    assert!(story.contains("<dd>Stalled</dd>")&&tab_panels(&html,"floor-1").1.contains("<dd>Cleared</dd>"));
     assert!(told.contains("A history of 6 players through day 9, with floor 2 still standing.")&&told.contains("Floor 2 remained uncleared when this run stopped at its 10-day limit."),"{told}");
     assert!(told.contains("No attempt on the boss of floor 2 appears in the chronicle."),"{told}");
     let bosses=entry_in(&html,"floor-2","directory-floor");
@@ -2246,7 +2245,9 @@ fn a_thing_and_a_creature_with_a_recipe_carry_their_picture_and_the_page_draws_i
     let ctx=context(&saved);
     ctx.mention(Ref::Kind(item));ctx.mention(Ref::Kind(item));ctx.mention(Ref::Monster(monster));
     let library=ctx.library();
-    assert_eq!(library.matches("data-icon=\"box 1 0 0\"").count(),2,"an item's entry and a creature's each name their picture: {library}");
+    let named:Vec<&str>=library.split("<template data-sheet=\"").skip(1).filter(|entry|entry.split('>').next().unwrap().contains("data-icon=\"box 1 0 0\"")).map(|entry|entry.split('"').next().unwrap()).collect();
+    // The item, the piece it is in a fight, and the creature each name their picture.
+    assert!(named.contains(&Ref::Kind(item).key().as_str())&&named.contains(&Ref::Monster(monster).key().as_str())&&named.len()==3,"an item's entry, its fight counterpart's and a creature's each name their picture: {named:?}");
     let used=ctx.icons.take();
     assert_eq!(used.len(),1,"two entries of one recipe are one rule");
     let defs=super::icons::defs(ctx.assets,&saved.codex.lore.icons,&used);
