@@ -1,3 +1,37 @@
+// Gzip decoding yields after the page loads. Keep report commands issued during that
+// pause, then replay them with fresh events after their controls and handlers exist.
+function holdStartupCommands() {
+    const queued = [];
+    function hold(event) {
+        if (event.defaultPrevented) return;
+        let target = event.target;
+        if (event.type === 'keydown') {
+            if (event.isComposing) return;
+            const typing = target.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
+            const unmodified = !event.metaKey && !event.ctrlKey && !event.altKey;
+            const opens = unmodified && !typing && event.key === '/';
+            const closes = queued.length > 0 && (event.key === 'Escape' || (unmodified && !typing && event.key.toLowerCase() === 'x'));
+            if (!opens && !closes) return;
+        } else {
+            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            target = target.closest?.('.search-launch, [data-ref], [data-term]');
+            if (!target) return;
+        }
+        const replay = event.type === 'keydown' ? new KeyboardEvent(event.type, event) : new MouseEvent(event.type, event);
+        queued.push({ target, event: replay });
+        event.preventDefault();
+        event.stopPropagation();
+    }
+    document.addEventListener('keydown', hold, true);
+    document.addEventListener('click', hold, true);
+    return () => {
+        document.removeEventListener('keydown', hold, true);
+        document.removeEventListener('click', hold, true);
+        for (const intent of queued) intent.target.dispatchEvent(intent.event);
+        queued.length = 0;
+    };
+}
+const replayStartupCommands = holdStartupCommands();
 await expandPackedReport();
 
 // Expand shared report fragments, then add the explanations, sheets and tabs.
@@ -642,3 +676,5 @@ for (const tab of tabs) for (const panel of document.querySelectorAll(`[data-flo
 // a link to a fight or a life as it stood when a floor fell can be shared.
 openFromAddress();
 requestAnimationFrame(() => prepareSearch(currentTab));
+
+replayStartupCommands();
