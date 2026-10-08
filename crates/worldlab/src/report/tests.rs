@@ -1803,6 +1803,13 @@ fn templates(html:&str)->Vec<(&str,Option<Vec<&str>>,&str)> {
         (head.split('"').next().unwrap(),serves,body)
     }).collect()
 }
+/// Whether a tab has an entry for a key at all: past its budget, something is named without a sheet.
+fn has_entry(html:&str,tab:&str,key:&str)->bool {templates(html).iter().any(|(known,serves,_)|*known==key&&serves.as_ref().is_none_or(|tabs|tabs.contains(&tab)))}
+/// A person's sheet in a tab where they have the full one: nothing for someone with a brief sheet or none.
+fn full_sheet<'a>(html:&'a str,tab:&str,person:PlayerId)->Option<&'a str> {
+    let key=Ref::Player(person).key();
+    has_entry(html,tab,&key).then(||entry_in(html,tab,&key)).filter(|sheet|!sheet.contains("A brief sheet."))
+}
 /// The entry a tab opens for a key: the one template that serves it there.
 fn entry_in<'a>(html:&'a str,tab:&str,key:&str)->&'a str {
     let serving:Vec<&str>=templates(html).into_iter().filter(|(known,serves,_)|*known==key&&serves.as_ref().is_none_or(|tabs|tabs.contains(&tab))).map(|(_,_,body)|body).collect();

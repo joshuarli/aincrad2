@@ -13,7 +13,7 @@ fn every_fact_of_note_that_is_opened_has_a_sheet_that_draws_how_it_travelled_as_
         let (guide,story)=tab_panels(html,tab);
         let travels=knowledge::travels(world,&saved.content);
         assert!(travels.iter().any(|travel|travel.tracked)&&travels.iter().any(|travel|!travel.tracked),"{tab}: facts were learned and creatures fought");
-        let anchor=if tab=="floor-2" {"knowledge".to_owned()} else {format!("{tab}/knowledge")};
+        let anchor=format!("{tab}/knowledge");
         assert!(guide.contains(&format!("<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">What was known</a></li>")));
         let section=story.split(&format!("<section id=\"{anchor}\" class=\"knowledge\">")).nth(1).expect("the knowledge section").split("</section>").next().unwrap();
         // The section lists no facts of its own: it is a few cards.
@@ -42,7 +42,7 @@ fn every_fact_of_note_that_is_opened_has_a_sheet_that_draws_how_it_travelled_as_
             assert_eq!(sheet.contains("<dt>Sold</dt>"),!travel.sales.is_empty());
             assert_eq!(sheet.contains("<h3>Who heard it wrong</h3>"),!travel.misheard.is_empty());
         }
-        assert!(reached[0]>0&&reached[1]>0,"{tab}: sheets of both kinds of fact are opened from somewhere ({reached:?})");
+        assert!(reached[0]+reached[1]>0&&reached[0]+reached[1]<=crate::report::sheets::FACT_SHEETS,"{tab}: the facts of note with a sheet are opened from somewhere, and no more than the tab's budget ({reached:?})");
     }
 }
 
@@ -56,7 +56,7 @@ fn a_sheet_says_what_its_person_knew_what_they_hold_that_is_not_so_and_what_they
         let serves=|key:&str|entries.iter().filter(|(known,tabs,_)|*known==key&&tabs.as_ref().is_none_or(|tabs|tabs.contains(&tab))).count();
         let (mut told,mut mistaken)=(0,0);
         for player in &world.players {
-            let sheet=entry_in(html,tab,&Ref::Player(player.id).key());
+            let Some(sheet)=full_sheet(html,tab,player.id) else {continue;};
             let held=knowledge::held(world,player.id);
             let wrong=held.iter().filter(|belief|belief.wrong()==Some(true)).count();
             let noted=travels.iter().filter(|travel|held.iter().any(|belief|belief.key==travel.key)&&travel.hearings.iter().any(|hearing|hearing.learner==player.id)).count();
