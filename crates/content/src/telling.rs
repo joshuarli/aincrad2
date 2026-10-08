@@ -12,15 +12,19 @@
 use serde::{Deserialize, Serialize};
 use crate::TemplateDef;
 
-pub const TELLING_FORMAT: u32 = 1;
+pub const TELLING_FORMAT: u32 = 2;
 const TELLING_MAGIC: [u8; 4] = *b"A2TL";
 
 /// What a pack tells in. `sentences` has one entry for each chronicle kind of the world
-/// pack, in kind id order, so a kind's sentence is found by its id.
+/// pack, in kind id order, so a kind's sentence is found by its id; `stakes` is how much a
+/// kind puts at risk when it happens to someone (a life, a limb, a tie that turned), in the
+/// points a reader weighs a told event in, and is there so that what a reader tells is a
+/// matter of words and not of the simulation.
 #[derive(Clone, Default, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Words {
     pub templates: Vec<TemplateDef>,
     pub sentences: Vec<String>,
+    pub stakes: Vec<u16>,
 }
 
 #[derive(Clone, Default, PartialEq, Eq, Debug)]
@@ -82,6 +86,11 @@ impl TellingPack {
         self.words.templates.iter().find(|template| template.name == name)
     }
 
+    /// What a kind of event puts at risk, in points; none for a kind the pack gives no stakes.
+    pub fn stakes(&self, kind: a2_base::ids::ChronicleKindId) -> u16 {
+        self.words.stakes.get(kind.index()).copied().unwrap_or(0)
+    }
+
     /// The sentence of a chronicle kind, if the pack tells that kind.
     pub fn sentence(&self, kind: a2_base::ids::ChronicleKindId) -> Option<&str> {
         self.words.sentences.get(kind.index()).map(String::as_str)
@@ -97,12 +106,14 @@ mod tests {
         let pack = TellingPack { world_fingerprint: [7; 32], words: Words {
             templates: vec![TemplateDef { name: "biography-times".into(), text: "{count} times".into(), many: None }],
             sentences: vec!["{who} died at {loc}.".into()],
+            stakes: vec![1500],
         } };
         let loaded = TellingPack::from_bytes(&pack.to_bytes()).unwrap();
         assert_eq!(loaded, pack);
         assert_eq!(loaded.template("biography-times").unwrap().text, "{count} times");
         assert_eq!(loaded.sentence(a2_base::ids::ChronicleKindId(0)), Some("{who} died at {loc}."));
         assert_eq!(loaded.sentence(a2_base::ids::ChronicleKindId(1)), None);
+        assert_eq!((loaded.stakes(a2_base::ids::ChronicleKindId(0)), loaded.stakes(a2_base::ids::ChronicleKindId(1))), (1500, 0));
         assert!(loaded.check_world(&[7; 32]).is_ok());
         assert_eq!(loaded.check_world(&[8; 32]), Err(TellingLoadError::WorldFingerprint));
         assert_eq!(TellingPack::from_bytes(b"A2CX"), Err(TellingLoadError::NotATellingPack));

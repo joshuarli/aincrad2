@@ -5,8 +5,9 @@
 //! pack "telling"
 //!
 //! // A sentence for each kind of chronicle event, named by kind. Its tokens are the
-//! // roles and fields the kind's schema declares.
-//! sentence "death" "{who} died at {loc}."
+//! // roles and fields the kind's schema declares. `stakes` is what the kind puts at risk,
+//! // in points, when it happens to someone: a life, a limb, a tie that turned.
+//! sentence "death" "{who} died at {loc}." stakes=1500
 //!
 //! // A named template a teller asks for, with the form used when several are told as one.
 //! template "biography-times" {
@@ -37,6 +38,7 @@ pub fn compile(tree: &Path, world: &Content) -> Result<TellingPack> {
     let mut templates: Vec<TemplateDef> = Vec::new();
     let mut sentences: Vec<Option<String>> = vec![None; world.chronicle_kinds.len()];
     let mut problems: Vec<String> = Vec::new();
+    let mut stakes_of: Vec<u16> = vec![0; world.chronicle_kinds.len()];
     for source in &nodes {
         match source.category() {
             "template" => {
@@ -47,11 +49,14 @@ pub fn compile(tree: &Path, world: &Content) -> Result<TellingPack> {
                 templates.push(TemplateDef { name: name.to_owned(), text: said, many: text(&source.node, "many") });
             }
             "sentence" => {
-                check_fields(source, &source.node, &[], &[])?;
+                check_fields(source, &source.node, &[], &["stakes"])?;
                 let name = source.name()?;
                 let kind = world.chronicle_kinds.iter().find(|kind| kind.name == name).ok_or_else(|| source.error(format!("no chronicle kind {name}")))?;
                 let said = string(&source.node, 1).filter(|said| !said.is_empty()).ok_or_else(|| source.error("a sentence is nonempty text"))?;
                 if sentences[kind.id.index()].replace(said.to_owned()).is_some() { return Err(source.error(format!("kind {name} has two sentences"))); }
+                if let Some(stakes) = source.node.prop("stakes") {
+                    stakes_of[kind.id.index()] = stakes.as_integer().and_then(|points| u16::try_from(points).ok()).ok_or_else(|| source.error("stakes are whole points from 0 to 65535"))?;
+                }
                 if let Err(error) = check_tokens(source, name, said, kind) { problems.push(error.to_string()); }
             }
             other => return Err(source.error(format!("unknown telling declaration `{other}`"))),
@@ -65,7 +70,7 @@ pub fn compile(tree: &Path, world: &Content) -> Result<TellingPack> {
     for storylet in world.storylets.iter().filter(|def| !world.is_retired(def.id)) {
         if !templates.iter().any(|template| template.name == storylet.present) { return Err(Error::new(format!("storylet {} presents itself as {}, which is no template", storylet.name, storylet.present))); }
     }
-    Ok(TellingPack { world_fingerprint: world.fingerprint(), words: Words { templates, sentences: told } })
+    Ok(TellingPack { world_fingerprint: world.fingerprint(), words: Words { templates, sentences: told, stakes: stakes_of } })
 }
 
 /// A sentence's `{tokens}` are the kind's roles and fields, the counted and optional forms

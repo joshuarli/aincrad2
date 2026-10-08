@@ -163,8 +163,8 @@ template "biography-inheritance" {
     text "Recovered {other}'s belongings after their death."
     many "Recovered the belongings of {other} after their deaths."
 }
-template "biography-ending-clear" {
-    text "Survived until the floor was cleared."
+template "biography-clear-missed" {
+    text "Missed the clear of the floor, though their heart was set on it."
 }
 template "biography-part-maker" {
     text "Made {other} a part to wear where one had been lost, in {location}."

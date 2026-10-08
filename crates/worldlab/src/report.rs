@@ -284,7 +284,7 @@ pub fn explained(saved:&SavedRun)->Vec<EventId> {
     let mut events=BTreeSet::new();
     for tab in tabs(saved) {
         let (world,content)=(&tab.saved.world,&tab.saved.content);
-        let scores=history::significance_scores(world,content);
+        let scores=a2_analysis::notability::scores(world,content);
         let told=biographies(&tab.saved,&scores);
         let none=a2_analysis::why::Decisions::new(world.players.len(),&[]);
         let notable=a2_analysis::works::notable(world,content);
@@ -383,7 +383,7 @@ fn render_report(saved:&SavedRun,assets:&Assets)->(String,RenderTimings) {
     let snapshots=Arc::new(economy::DailyEconomies::default());
     let pages:Vec<Page>=tabs.iter().enumerate().map(|(index,tab)|{
         let phase=RenderClock::start();
-        let scores=history::significance_scores(&tab.saved.world,&tab.saved.content);
+        let scores=a2_analysis::notability::scores(&tab.saved.world,&tab.saved.content);
         let chapters=chapters(tab,&scores);
         timings.chapters+=phase.elapsed();
         let phase=RenderClock::start();

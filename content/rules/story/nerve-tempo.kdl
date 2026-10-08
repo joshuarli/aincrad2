@@ -157,21 +157,29 @@ storylet "fights-better-beside-her" {
     stage "lifted" { kind "heartened"; bind "who" "p"; bind "companion" "q"; where "ne(p, q)"; because "fight" }
     per "p" "q"
     distinct "fight"
-    at-least 3
+    at-least 7
     cast "p" "q"
     weight 800
-    told "q" "Found their nerve beside {p} in three different fights."
-    history "company" "Three fights showed how {q} took heart beside {p}."
+    told "q" "Found their nerve beside {p} in seven different fights."
+    history "company" "Seven fights showed how {q} took heart beside {p}."
 }
 fixture "fights-better-beside-her" {
     event "f1" kind="fight-fought" day=1 { members 1 2 }
-    event "first" kind="heartened" day=1 { who 1; companion 2; because "f1" }
-    event "f2" kind="fight-fought" day=4 { members 1 2 }
-    event "second" kind="heartened" day=4 { who 1; companion 2; because "f2" }
-    event "f3" kind="fight-fought" day=7 { members 1 2 }
-    event "third" kind="heartened" day=7 { who 1; companion 2; because "f3" }
-    expect "third" 1 2
-    miss "second" at="tally"
+    event "h1" kind="heartened" day=1 { who 1; companion 2; because "f1" }
+    event "f2" kind="fight-fought" day=2 { members 1 2 }
+    event "h2" kind="heartened" day=2 { who 1; companion 2; because "f2" }
+    event "f3" kind="fight-fought" day=3 { members 1 2 }
+    event "h3" kind="heartened" day=3 { who 1; companion 2; because "f3" }
+    event "f4" kind="fight-fought" day=4 { members 1 2 }
+    event "h4" kind="heartened" day=4 { who 1; companion 2; because "f4" }
+    event "f5" kind="fight-fought" day=5 { members 1 2 }
+    event "h5" kind="heartened" day=5 { who 1; companion 2; because "f5" }
+    event "f6" kind="fight-fought" day=6 { members 1 2 }
+    event "h6" kind="heartened" day=6 { who 1; companion 2; because "f6" }
+    event "f7" kind="fight-fought" day=7 { members 1 2 }
+    event "h7" kind="heartened" day=7 { who 1; companion 2; because "f7" }
+    expect "h7" 1 2
+    miss "h6" at="tally"
 }
 
 storylet "the-leader-they-stopped-following" {

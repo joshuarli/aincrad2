@@ -12,5 +12,5 @@ sentence "book-returned" "{borrower} gave {held} back to {lender} at {loc}."
 sentence "book-copied" "{copyist} copied {held} out by hand at {loc}."
 sentence "book-found" "{finder} came on {held} at {loc}."
 sentence "book-lost" "{held} lay where {owner} fell at {loc}, with nobody to carry it out."
-sentence "lesson-given" "{teacher} taught {pupil} to make {recipe} at {loc}."
-sentence "last-reader-died" "With {reader} dead, nobody living has read {thing}."
+sentence "lesson-given" "{teacher} taught {pupil} to make {recipe} at {loc}." stakes=400
+sentence "last-reader-died" "With {reader} dead, nobody living has read {thing}." stakes=400

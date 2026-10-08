@@ -367,6 +367,9 @@ impl Context<'_> {
                 let mut line=self.point(event,template,&values);line.evidence.push(cause.id);Some((line,Emphasis::CausalConsequence,theme))
             }
             "boss-cleared"=>Some((self.point(event,"biography-boss-clear",&[]),Emphasis::Consequence,Theme::Boss)),
+            // A floor's fall is told to those who were in the room and to those who missed it with their heart set on it:
+            // that every other life lived to see it is a thing true of nearly all of them, and is told of none.
+            "clear-missed" if personal=>Some((self.point(event,"biography-clear-missed",&[]),Emphasis::Consequence,Theme::Boss)),
             "boss-attempt"=>Some((self.point(event,"biography-boss-attempt",&[]),Emphasis::Recognition,Theme::Boss)),
             "boss-surprise"=>Some((self.point(event,"biography-boss-surprise",&[]),Emphasis::Consequence,Theme::Boss)),
             "boss-retreat"|"retreated" if kind=="boss-retreat"||self.content.locations[event.location.index()].kind==LocationKind::Boss=>{
@@ -574,17 +577,6 @@ impl Context<'_> {
             candidates.push(Candidate {line:Telling {line:BiographyLine {from:told.time,to:told.time,text:told.text.clone(),mentions:told.mentions.clone(),evidence:told.evidence.clone()},kind:KEPT_FIGHT,values:Vec::new(),shape:shape(&told.text,&told.mentions)},emphasis:Emphasis::Consequence,theme:Theme::Survival,score:i64::from(told.weight),mandatory:false,living:false});
         }
         candidates.extend(self.fare_lines(player));
-        // Each floor that fell while this person lived, without them in the room, is a day they
-        // lived to see. Whoever was in the room has the clear itself as a line. A fall that
-        // ended the run rests on the run's ending, which is what was survived to; a fall the
-        // run went on past rests on the clear.
-        let ending=self.world.chronicle.iter().rev().find(|event|self.kind(event)=="run-ended");
-        for clear in &self.clears {
-            let Some(cleared)=self.by_id.binary_search_by_key(&clear.event,|(id,_)|*id).ok().map(|at|self.by_id[at].1) else{continue;};
-            if !self.alive_at(player,cleared)||cleared.actors.contains(&player){continue;}
-            let evidence=ending.filter(|ended|ended.time==clear.time).map_or(clear.event,|ended|ended.id);
-            candidates.push(Candidate {line:self.told(clear.time,clear.time,"biography-ending-clear",vec![("{floor}",clear.floor.to_string().into())],vec![evidence]),emphasis:Emphasis::Recognition,theme:Theme::Ending,score:0,mandatory:true,living:false});
-        }
         candidates
     }
 }
@@ -1003,7 +995,7 @@ mod tests {
     }
 
     #[test]
-    fn diagnostic_scores_are_excluded_even_when_requested_and_floor_clear_is_shared() {
+    fn diagnostic_scores_are_excluded_even_when_requested_and_a_clear_is_not_told_to_whoever_was_not_there() {
         let (content,mut world)=fixture();
         let mut harm=recorded(&content,2,20,"misinformation-harm",&[0],5);
         harm.reasons.push(Reason {reference:ReasonRef::Belief(a2_protocol::FactRef {kind:a2_base::ids::FactKindId(0),a:12,b:0}),weight:998});
@@ -1013,31 +1005,33 @@ mod tests {
         world.chronicle=vec![recorded(&content,0,10,"wrong-belief-use",&[0],0),recorded(&content,1,11,"misinformation-attribution-unknown",&[0],0),harm,close_call,recorded(&content,4,30,"boss-cleared",&[1,2],i32::from(boss.0))];
         world.time=SimTime(30);world.ended=Some(a2_sim::state::EndReason::FloorCleared {boss});
         let biography=index(&world,&content);let text=biography.lines(PlayerId(0)).iter().map(|line|line.render(true)).collect::<Vec<_>>().join("\n");
-        assert!(text.contains("misinformation"));assert!(text.contains("until the floor was cleared"));
+        assert!(text.contains("misinformation"));assert!(!text.contains("floor"),"they were not in the room, and did not miss it");
+        assert!(biography.lines(PlayerId(1)).iter().any(|line|line.text=="Helped defeat the floor boss."));
         for diagnostic in ["wrong-belief-use","misinformation-attribution-unknown","belief 0(12,0)","+998","[misinformation-harm]","took part in defeating"] {assert!(!text.contains(diagnostic),"{diagnostic}");}
         assert!(biography.lines(PlayerId(3)).is_empty());
     }
     #[test]
-    fn each_floor_that_fell_is_a_line_for_whoever_lived_to_see_it_without_being_there() {
+    fn a_floors_fall_is_told_to_those_in_the_room_and_those_who_missed_it_and_to_no_one_else() {
         let (mut content,mut world)=fixture();
         // A second floor above the first, its boss a second boss.
         let first=content.floors[0].boss.unwrap();let second=a2_base::ids::BossId(first.0+1);
         content.floors.push(a2_content::FloorDef {number:2,locations:Vec::new(),monsters:Vec::new(),boss:Some(second),items:Vec::new(),vendors:Vec::new(),quests:Vec::new()});
-        // One clears the first floor alone; another dies on the second; the third clears it.
+        // One clears the first floor alone, and another misses it; the first dies on the second and the third clears it.
         world.chronicle=vec![recorded(&content,0,5,"near-death",&[0],10),recorded(&content,1,5,"near-death",&[2],10),
-            recorded(&content,2,2*1440,"boss-cleared",&[1],i32::from(first.0)),recorded(&content,3,4*1440,"death",&[2],0),recorded(&content,4,6*1440,"boss-cleared",&[0],i32::from(second.0))];
-        world.players[2].life=Life::Dead {at:SimTime(4*1440),event:EventId(3)};world.time=SimTime(6*1440);
+            recorded(&content,2,2*1440,"boss-cleared",&[1],i32::from(first.0)),recorded(&content,3,2*1440,"clear-missed",&[0],i32::from(first.0)),recorded(&content,4,4*1440,"death",&[2],0),recorded(&content,5,6*1440,"boss-cleared",&[0],i32::from(second.0))];
+        world.players[2].life=Life::Dead {at:SimTime(4*1440),event:EventId(4)};world.time=SimTime(6*1440);
         let lives=index(&world,&content);
-        let told=|player:u32|lives.lines(PlayerId(player)).iter().filter(|line|line.text.contains("floor")).map(|line|(line.from.day(),line.text.as_str(),line.evidence.clone())).collect::<Vec<_>>();
-        let (survived,helped)=("Survived until the floor was cleared.","Helped defeat the floor boss.");
-        assert_eq!(told(0),[(SimTime(2*1440).day(),survived,vec![EventId(2)]),(SimTime(6*1440).day(),helped,vec![EventId(4)])]);
-        assert_eq!(told(1),[(SimTime(2*1440).day(),helped,vec![EventId(2)]),(SimTime(6*1440).day(),survived,vec![EventId(4)])]);
-        assert_eq!(told(2),[(SimTime(2*1440).day(),survived,vec![EventId(2)])],"the dead saw the first floor fall and not the second");
+        let told=|player:u32|lives.lines(PlayerId(player)).iter().filter(|line|line.text.contains("floor")||line.text.contains("clear")).map(|line|(line.from.day(),line.text.as_str(),line.evidence.clone())).collect::<Vec<_>>();
+        let (missed,helped)=("Missed the clear of the floor, though their heart was set on it.","Helped defeat the floor boss.");
+        assert_eq!(told(0),[(SimTime(2*1440).day(),missed,vec![EventId(3)]),(SimTime(6*1440).day(),helped,vec![EventId(5)])]);
+        assert_eq!(told(1),[(SimTime(2*1440).day(),helped,vec![EventId(2)])]);
+        assert!(told(2).is_empty(),"a floor that fell while they lived, without them, is nothing to say of every other life");
+        assert!(world.players.iter().all(|player|lives.lines(player.id).iter().all(|line|!line.text.contains("Survived until"))));
         // The history as it stood when the first floor fell says nothing of the second.
-        world.chronicle.truncate(3);world.players[2].life=Life::Alive;world.time=SimTime(2*1440);
+        world.chronicle.truncate(4);world.players[2].life=Life::Alive;world.time=SimTime(2*1440);
         let earlier=index(&world,&content);
         assert_eq!(earlier.lines(PlayerId(0)).iter().filter(|line|line.text.contains("floor")).count(),1);
-        assert_eq!(earlier.lines(PlayerId(2)).iter().filter(|line|line.text.contains("floor")).map(|line|line.text.as_str()).collect::<Vec<_>>(),[survived]);
+        assert!(earlier.lines(PlayerId(2)).iter().all(|line|!line.text.contains("floor")));
     }
     #[test]
     fn a_maiming_and_an_abandonment_are_told_in_the_lives_of_those_they_happened_to() {

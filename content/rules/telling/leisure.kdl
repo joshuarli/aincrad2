@@ -65,7 +65,7 @@ template "biography-pastime-days" {
     text "{pastime} on {days} days"
 }
 
-sentence "nerve-broken" "{sufferer}'s nerve broke at {loc}. They would not leave town."
+sentence "nerve-broken" "{sufferer}'s nerve broke at {loc}. They would not leave town." stakes=400
 sentence "nerve-mended" "{sufferer} found their nerve again at {loc}."
 sentence "lifestyle-earned" "{holder} had earned a name by now: {trait}."
 sentence "lifestyle-lost" "{holder} was {trait} no longer."
@@ -74,5 +74,5 @@ sentence "outing-broken" "{absentee} never came to {loc}, where {waiter} waited:
 sentence "spar" "{fighter} and {opponent} fought a practice bout at {loc}, to the first clean blow."
 sentence "feast-kept" "{celebrant} kept {feast} with {companion} at {loc}."
 sentence "feast-alone" "{celebrant} spent {feast} alone at {loc}."
-sentence "grief" "{mourner} mourned {deceased}."
+sentence "grief" "{mourner} mourned {deceased}." stakes=700
 sentence "vista-found" "{finder} found a view worth the walk at {loc}."

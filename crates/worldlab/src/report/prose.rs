@@ -126,7 +126,7 @@ impl Ctx<'_> {
 pub fn measure(saved:&SavedRun,render:bool)->Prose {
     let tab=tabs(saved).pop().expect("a run has at least one tab");
     let (world,content)=(&tab.saved.world,&tab.saved.content);
-    let scores=history::significance_scores(world,content);
+    let scores=a2_analysis::notability::scores(world,content);
     let ctx=Ctx::new(&tab.saved,Standings::new(&tab.saved),biographies(&tab.saved,&scores)).made_of(Assets::built_in()).standing(tab.moment(),tab.reached,tab.floor,false).telling_since(None);
     let mut sentences=Sentences::default();
     let (mut told_lives,mut doubled)=(0usize,0usize);
@@ -255,7 +255,7 @@ impl Prose {
 pub fn packet(saved:&SavedRun)->String {
     let tab=tabs(saved).pop().expect("a run has at least one tab");
     let (world,content)=(&tab.saved.world,&tab.saved.content);
-    let scores=history::significance_scores(world,content);
+    let scores=a2_analysis::notability::scores(world,content);
     let standings=Standings::new(&tab.saved);
     let order=standings.order.clone();
     let ctx=Ctx::new(&tab.saved,standings,biographies(&tab.saved,&scores)).made_of(Assets::built_in()).standing(tab.moment(),tab.reached,tab.floor,false).telling_since(None);
@@ -307,6 +307,35 @@ pub fn packet(saved:&SavedRun)->String {
     }
     if deaths==0 {writeln!(out,"nobody died").expect("string write");}
     out
+}
+
+/// The most notable events of a run, each with the parts of its score, or the parts of one event
+/// and the causes and rank that explain it.
+pub fn notable(saved:&SavedRun,top:usize,explain:Option<u32>)->crate::Result<String> {
+    let (world,content)=(&saved.world,&saved.content);
+    let reckoning=a2_analysis::notability::Reckoning::new(world,content);
+    let mut out=String::new();
+    let line=|at:usize|{
+        let (event,parts)=(&world.chronicle[at],reckoning.parts(at));
+        format!("#{} day {} total {} = rarity {} + consequence {} + stakes {} + novelty {} + closure {}\n    {}\n",event.id.0,event.time.day(),parts.total(),parts.rarity,parts.consequence,parts.stakes,parts.novelty,parts.closure,history::sentence(world,event,&[]))
+    };
+    match explain {
+        Some(id)=>{
+            let at=world.chronicle.iter().position(|event|event.id.0==id).ok_or_else(||format!("no event #{id}"))?;
+            out.push_str(&line(at));
+            let rank=(0..reckoning.len()).filter(|other|reckoning.parts(*other).total()>reckoning.parts(at).total()).count()+1;
+            writeln!(out,"ranks {rank} of {} events",reckoning.len())?;
+            for cause in history::Causes::new(world).direct(&world.chronicle[at]) {
+                if let Some(c)=world.chronicle.iter().position(|event|event.id==cause) {write!(out,"caused by {}",line(c))?;}
+            }
+        }
+        None=>{
+            let mut order:Vec<usize>=(0..reckoning.len()).collect();
+            order.sort_by_key(|at|(std::cmp::Reverse(reckoning.parts(*at).total()),*at));
+            for at in order.into_iter().take(top) {out.push_str(&line(at));}
+        }
+    }
+    Ok(out)
 }
 
 #[cfg(test)]

@@ -22,17 +22,17 @@ sentence "guild-standard-used" "{member} fought under the standard of {company} 
 sentence "guild-standing-reviewed" "{member} reviewed their place in {company} ({detail})."
 sentence "guild-meeting-called" "{member} called an assembly of {company} ({detail})."
 sentence "guild-vote-cast" "{member} cast a vote in {company} ({detail})."
-sentence "guild-leader-deposed" "{member} changed leadership of {company} ({detail})."
-sentence "guild-schism-founded" "{member} split from {company} ({detail})."
+sentence "guild-leader-deposed" "{member} changed leadership of {company} ({detail})." stakes=700
+sentence "guild-schism-founded" "{member} split from {company} ({detail})." stakes=700
 sentence "guild-plot-backed" "{member} backed a challenger in {company} ({detail})."
 sentence "guild-pact-made" "{member} made a pact with {company} ({detail})."
-sentence "guild-feud-declared" "{member} declared a feud with {company} ({detail})."
+sentence "guild-feud-declared" "{member} declared a feud with {company} ({detail})." stakes=700
 sentence "guild-stance-ended" "{member} ended a stance toward {company} ({detail})."
 sentence "guild-merger" "{member} joined the merger of {company} ({detail})."
-sentence "guild-member-cast-out" "{member} cast a member out of {company} ({detail})."
+sentence "guild-member-cast-out" "{member} cast a member out of {company} ({detail})." stakes=400
 sentence "guild-sheltered" "{member} sheltered marked members of {company} ({detail})."
 sentence "guild-red" "{member} raised the red standard of {company} ({detail})."
-sentence "guild-betrayed" "{member} betrayed {company} ({detail})."
+sentence "guild-betrayed" "{member} betrayed {company} ({detail})." stakes=700
 sentence "guild-plot-sounded" "{member} sounded out a plot in {company} ({detail})."
 sentence "guild-constitution-changed" "{member} changed {company} constitution ({detail})."
 sentence "guild-grievance" "{member} remembered a wrong by {company} ({detail})."

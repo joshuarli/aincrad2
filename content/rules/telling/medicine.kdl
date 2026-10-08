@@ -52,15 +52,15 @@ template "biography-forage-found" {
 
 sentence "wound-infected" "{patient} carried {injury} that went bad at {loc}."
 sentence "infection-worsened" "The infection {patient} carried grew worse at {loc}, untreated."
-sentence "infection-cured" "The infection {patient} carried was ended at {loc}."
-sentence "infection-cured-by" "{healer} ended the infection {patient} carried, at {loc}."
-sentence "limb-taken" "A wound {patient} carried was past saving: at {loc} the limb was taken off to save the rest, leaving {injury}."
-sentence "limb-taken-by" "A wound {patient} carried was past saving: at {loc} {healer} took the limb off to save the rest, leaving {injury}."
-sentence "limb-lost-to-rot" "Nobody treated the wound {patient} carried, and at {loc} it took the limb: {injury}."
-sentence "died-of-infection" "Nobody ended the infection {deceased} carried, and at {loc} it killed them."
-sentence "bled-out" "{deceased} bled out at {loc} with nobody to bind the wound in time."
-sentence "bleeding-stopped" "{patient} was bleeding out at {loc}, and it was stopped in time."
-sentence "bleeding-stopped-by" "{patient} was bleeding out at {loc}, and {healer} stopped it in time."
+sentence "infection-cured" "The infection {patient} carried was ended at {loc}." stakes=1000
+sentence "infection-cured-by" "{healer} ended the infection {patient} carried, at {loc}." stakes=1000
+sentence "limb-taken" "A wound {patient} carried was past saving: at {loc} the limb was taken off to save the rest, leaving {injury}." stakes=1500
+sentence "limb-taken-by" "A wound {patient} carried was past saving: at {loc} {healer} took the limb off to save the rest, leaving {injury}." stakes=1500
+sentence "limb-lost-to-rot" "Nobody treated the wound {patient} carried, and at {loc} it took the limb: {injury}." stakes=1500
+sentence "died-of-infection" "Nobody ended the infection {deceased} carried, and at {loc} it killed them." stakes=1500
+sentence "bled-out" "{deceased} bled out at {loc} with nobody to bind the wound in time." stakes=1500
+sentence "bleeding-stopped" "{patient} was bleeding out at {loc}, and it was stopped in time." stakes=1000
+sentence "bleeding-stopped-by" "{patient} was bleeding out at {loc}, and {healer} stopped it in time." stakes=1000
 sentence "tended-self" "{patient} saw to their own wounds at {loc}."
 sentence "patient-seen" "{healer} saw {patient} at their practice in {loc}, for {value} col."
 sentence "healer-visited" "{patient} was seen by the healer of {loc}, for {value} col."

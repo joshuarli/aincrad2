@@ -113,7 +113,7 @@ impl<'a> Causes<'a> {
         causes
     }
 
-    fn position(&self, id: EventId) -> Option<usize> {
+    pub fn position_of(&self, id: EventId) -> Option<usize> {
         self.positions.binary_search_by_key(&id, |(known, _)| *known).ok().map(|at| self.positions[at].1)
     }
 
@@ -124,7 +124,7 @@ impl<'a> Causes<'a> {
         let mut causes = Vec::new();
         for reason in &event.reasons {
             match &reason.reference {
-                ReasonRef::Event(id) => causes.extend(self.position(*id).filter(earlier)),
+                ReasonRef::Event(id) => causes.extend(self.position_of(*id).filter(earlier)),
                 ReasonRef::Commitment(id) => causes.extend(self.carrying.get(id).into_iter().flatten().copied().filter(earlier)),
                 _ => {}
             }
@@ -141,7 +141,7 @@ impl<'a> Causes<'a> {
         let mut events = Vec::new();
         while let Some(id) = pending.pop() {
             if !visited.insert(id) { continue; }
-            let Some(event) = self.position(id).map(|position| &self.world.chronicle[position]) else { continue; };
+            let Some(event) = self.position_of(id).map(|position| &self.world.chronicle[position]) else { continue; };
             events.push(event);
             pending.extend(self.direct(event));
         }
@@ -166,7 +166,7 @@ pub fn cause_shares(world:&World,content:&Content)->Vec<CauseShare> {
         if direct.is_empty() {continue;}
         share.caused+=1;
         // A cause that has a cause of its own lets the chain reach a second link.
-        if direct.iter().any(|cause|causes.position(*cause).is_some_and(|at|!causes.direct(&world.chronicle[at]).is_empty())) {share.chained+=1;}
+        if direct.iter().any(|cause|causes.position_of(*cause).is_some_and(|at|!causes.direct(&world.chronicle[at]).is_empty())) {share.chained+=1;}
     }
     shares.retain(|share|share.events>0);shares
 }

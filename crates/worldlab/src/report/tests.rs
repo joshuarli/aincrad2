@@ -1911,7 +1911,7 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     // A life story is the life so far: the second floor's fall is in neither tab for one who was not there to see the first.
     let (winner_then,winner_later)=(unlinked(entry_in(&html,"floor-1","p0")),unlinked(entry_in(&html,"floor-2","p0")));
     assert_eq!((winner_then.matches("Helped defeat the floor boss.").count(),winner_later.matches("Helped defeat the floor boss.").count()),(1,2));
-    assert_eq!((unlinked(then).matches("Survived until the floor was cleared.").count(),unlinked(later).matches("Survived until the floor was cleared.").count()),(1,1),"the dead saw one floor fall");
+    assert_eq!((unlinked(then).matches("Survived until").count(),unlinked(later).matches("Survived until").count()),(0,0),"a floor's fall is no line of a life it did not touch");
     // What reads the same in both tabs is stored once and serves both: a rule, a creature, the fight kept before either fall.
     let all=templates(&html);
     let stored=|key:&str|all.iter().filter(|(known,_,_)|*known==key).map(|(_,serves,_)|serves.clone()).collect::<Vec<_>>();

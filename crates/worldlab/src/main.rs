@@ -76,6 +76,7 @@ Commands:
   guilds <RUN>
   weekly <RUN>
   prose <RUN> [--packet] [--no-render] [--telling <DIR>] [--story <DIR>]   Measure the page's sentences against the prose gate; --packet prints the reading packet instead
+  notable <RUN> [--top <N>] [--explain <EVENT>]   The most notable events of a run with the parts of each score; --explain says why one scored as it did
   bio <RUN> <PLAYER> [--why] [--telling <DIR>] [--story <DIR>]
   sample <RUN> [--alive <N>] [--dead <N>] [--why] [--telling <DIR>] [--story <DIR>]
   player <RUN> <PLAYER> [--at <TIME>]
@@ -123,7 +124,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","stuck","guilds","weekly","prose","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
+const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","stuck","guilds","weekly","prose","notable","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
 
 #[derive(Clone)]
 struct RunOptions {
@@ -161,6 +162,7 @@ enum Cmd {
     Stuck { run:PathBuf, at:Option<u32> },
     Weekly { run:PathBuf },
     Prose { run:PathBuf, packet:bool, render:bool, retell:Retell },
+    Notable { run:PathBuf, top:usize, explain:Option<u32> },
     Bio { run:PathBuf, player:String, why:bool, retell:Retell },
     Sample { run:PathBuf, alive:usize, dead:usize, why:bool, retell:Retell },
     Player { run:PathBuf, player:String, at:Option<String> },
@@ -244,7 +246,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut kind,mut actor,mut from,mut to,mut at,mut storylet,mut player)=(None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>);
     let mut bindings=Vec::new();let mut story=None::<PathBuf>;let mut telling=None::<PathBuf>;
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
-    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let (mut packet,mut no_render)=(false,false);let mut only=None;let mut assets=None::<PathBuf>;
+    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let (mut packet,mut no_render)=(false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;
     while let Some(arg)=parser.next()? {
         let runs=matches!(name.as_str(),"run"|"world"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play");
         match arg {
@@ -281,6 +283,8 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("storylet") if name=="stories"=>storylet=Some(text(&mut parser)?),
             Long("bind") if name=="stories"=>bindings.push(text(&mut parser)?),
             Long("deep") if name=="why"=>deep=true,
+            Long("top") if name=="notable"=>top=Some(numeric(&mut parser,"--top")?),
+            Long("explain") if name=="notable"=>explain=Some(numeric(&mut parser,"--explain")?),
             Long("packet") if name=="prose"=>packet=true,
             Long("no-render") if name=="prose"=>no_render=true,
             Long("player") if name=="trace"=>player=Some(text(&mut parser)?),
@@ -307,6 +311,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "stuck"=>{let [run]=positionals(values,["RUN"])?;Cmd::Stuck {run:run.into(),at:at.as_deref().map(|day|number(day,"--at")).transpose()?}}
         "guilds"=>{let [run]=positionals(values,["RUN"])?;Cmd::Guilds {run:run.into()}}
         "weekly"=>{let [run]=positionals(values,["RUN"])?;Cmd::Weekly {run:run.into()}}
+        "notable"=>{let [run]=positionals(values,["RUN"])?;Cmd::Notable {run:run.into(),top:top.unwrap_or(25),explain}}
         "prose"=>{let [run]=positionals(values,["RUN"])?;Cmd::Prose {run:run.into(),packet,render:!no_render,retell}}
         "bio"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Bio {run:run.into(),player,why,retell}}
         "sample"=>{let [run]=positionals(values,["RUN"])?;Cmd::Sample {run:run.into(),alive:alive.unwrap_or(5),dead:dead.unwrap_or(5),why,retell}}
@@ -439,8 +444,12 @@ fn execute(cmd:Cmd)->Result<()> {
             print!("{}",measured.render());
             if !measured.passes() {return Err("the prose gate is not met".into());}
         }
-        Cmd::Bio { run,player,why,retell } => { let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;let scores=history::significance_scores(&saved.world,&saved.content);let biographies=biography_index(&saved,&scores); print_bio(&saved,resolve_player(&saved,&player)?,why,&biographies); }
-        Cmd::Sample { run,alive,dead,why,retell } => { let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;let scores=history::significance_scores(&saved.world,&saved.content);let biographies=biography_index(&saved,&scores);
+        Cmd::Notable { run,top,explain } => {
+            let saved=storage::load(&run)?;
+            print!("{}",a2_worldlab::report::prose::notable(&saved,top,explain)?);
+        }
+        Cmd::Bio { run,player,why,retell } => { let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;let scores=a2_analysis::notability::scores(&saved.world,&saved.content);let biographies=biography_index(&saved,&scores); print_bio(&saved,resolve_player(&saved,&player)?,why,&biographies); }
+        Cmd::Sample { run,alive,dead,why,retell } => { let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;let scores=a2_analysis::notability::scores(&saved.world,&saved.content);let biographies=biography_index(&saved,&scores);
             for (living,count) in [(true,alive),(false,dead)] { let mut players:Vec<PlayerId>=saved.world.players.iter().filter(|p|p.is_alive()==living).map(|p|p.id).collect();
                 let mut rng=a2_sim::rng::stream(saved.meta.seed,a2_sim::rng::RngTag::Storylet,u64::from(living),0);
                 for i in (1..players.len()).rev() { let j=rng.range(0,(i+1) as u32) as usize; players.swap(i,j); }
@@ -829,7 +838,7 @@ fn print_summary(saved:&SavedRun)->Result<()> {
         print_json(&serde_json::json!({(label):ranked.into_iter().take(5).map(|(player,count)|serde_json::json!({"player":player,"name":history::player_name(&saved.world,&saved.content,player),"count":count})).collect::<Vec<_>>()}))?;
     }
     print_json(&serde_json::json!({"raids":saved.world.raids,"raid_signups":saved.world.standing.commitments.iter().filter(|commitment|matches!(commitment.proposal,a2_protocol::Proposal::RaidSignup{..})).collect::<Vec<_>>(),"stories":saved.recognised.counts}))?;
-    let scores=history::significance_scores(&saved.world,&saved.content);
+    let scores=a2_analysis::notability::scores(&saved.world,&saved.content);
     let mut events:Vec<_>=saved.world.chronicle.iter().zip(scores).collect();events.sort_by_key(|(event,score)|(std::cmp::Reverse(*score),event.id));
     for (event,_) in events.into_iter().take(15) {println!("{}",history::render(&saved.world,&saved.content,event));}Ok(())
 }
@@ -910,7 +919,7 @@ fn biography_review(root:&Path,rows:&[BatchRow])->Result<()> {
     let mut grades=String::from("seed,player,alive,distinct,coherent,relational,epistemic,material,persistent\n");
     let mut sampled=0;
     for row in rows.iter().take(10) {
-        let saved=storage::load(&root.join(format!("s{}",row.seed)))?;let scores=history::significance_scores(&saved.world,&saved.content);let index=biography_index(&saved,&scores);
+        let saved=storage::load(&root.join(format!("s{}",row.seed)))?;let scores=a2_analysis::notability::scores(&saved.world,&saved.content);let index=biography_index(&saved,&scores);
         for living in [true,false] {
             let mut players:Vec<_>=saved.world.players.iter().filter(|player|player.is_alive()==living).map(|player|player.id).collect();
             let mut rng=a2_sim::rng::stream(row.seed,a2_sim::rng::RngTag::Storylet,u64::from(living),0);

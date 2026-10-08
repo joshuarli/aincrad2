@@ -1,14 +1,14 @@
 pack "telling"
 
-sentence "death" "{who} died in {loc} from {cause}. In this death game there is no respawn, only another name for the Monument of Life: {reasons}."
+sentence "death" "{who} died in {loc} from {cause}. In this death game there is no respawn, only another name for the Monument of Life: {reasons}." stakes=1500
 sentence "discovery" "{explorer} charted a new corner of the floating castle: {loc}."
-sentence "saved" "{rescuer} saved {saved} during an encounter in {loc}."
+sentence "saved" "{rescuer} saved {saved} during an encounter in {loc}." stakes=1000
 sentence "career-change" "{who} took up a new way to survive ({value}): {reasons}."
 sentence "goal-adopted" "{seeker} set their sights on {goal} at {loc}: {reasons}."
 sentence "goal-abandoned" "{seeker} let go of {goal} at {loc}: {reasons}."
 sentence "commitment-proposed" "{proposer} swore a promise to {recipient}, under Cardinal's witness."
 sentence "commitment-kept" "{keeper} kept their sworn word at {loc}."
-sentence "commitment-broken" "{breaker} broke faith at {loc}: {reasons}."
+sentence "commitment-broken" "{breaker} broke faith at {loc}: {reasons}." stakes=700
 sentence "friend-added" "{befriender} and {friend} became friends; on this floor, that means someone who watches your back."
 sentence "party-formed" "{members} linked HP bars."
 sentence "party-left" "{leaver} walked away from the party: {reasons}."
@@ -20,8 +20,8 @@ sentence "fact-learned" "{learner} learned something true at {loc} ({reasons})."
 sentence "trait-drift" "{who}'s {trait} changed by {change} at {loc} ({reasons})."
 sentence "raid-announced" "{organizer} sounded the call against the floor boss, rallying at {loc}."
 sentence "raid-formed" "A raid party of {#value player|players} mustered at {loc}."
-sentence "boss-attempt" "{raiders} stepped through the boss door at {loc}."
-sentence "boss-retreat" "{raiders} fled the boss chamber at {loc}."
+sentence "boss-attempt" "{raiders} stepped through the boss door at {loc}." stakes=400
+sentence "boss-retreat" "{raiders} fled the boss chamber at {loc}." stakes=400
 sentence "rest" "{resters} slept off wounds and fatigue at {loc}."
 sentence "storylet-offer" "{offerer} made an offer at {loc} ({reasons})."
 sentence "buy" "{buyer} spent col with a merchant at {loc} ({reasons})."
@@ -35,10 +35,10 @@ sentence "explore" "{explorers} pushed into unmapped ground at {loc} ({reasons})
 sentence "guide-copied" "{copyist} copied a guide by lamplight at {loc} ({reasons})."
 sentence "upgrade" "{smith} risked steel and col on a +{value} upgrade at {loc}."
 sentence "last-attack" "{winner} received the last-attack bonus of the boss kill."
-sentence "boss-cleared" "{leader} led the company that brought down the boss at {loc}; {raiders} stood beside them."
+sentence "boss-cleared" "{leader} led the company that brought down the boss at {loc}; {raiders} stood beside them." stakes=1000
 sentence "intention-change" "{planner}'s plan changed at {loc}: {reasons}."
 sentence "misinformed" "{learner} found that {what} from {teller} was wrong; its confidence was {confidence} and the actual value was {actual} ({reasons})."
-sentence "commitment-refused" "{refuser} turned {proposer} away: {reasons}."
+sentence "commitment-refused" "{refuser} turned {proposer} away: {reasons}." stakes=400
 sentence "commitment-withdrawn" "{withdrawer} withdrew their sworn word before its hour came."
 sentence "commitment-void" "{promiser}'s promise lapsed at {loc}: nothing was left to keep or break."
 sentence "fair-trade" "{proposer} shook hands with {recipient} on a trade, {value} col changing hands."
@@ -46,7 +46,7 @@ sentence "conversation" "{speaker} traded rumors with {partner} at {loc}."
 sentence "fact-sold" "{seller} sold hard-won knowledge to {buyer} for {value} col."
 sentence "run-ended" "The record closes at {loc}."
 sentence "loot-after-death" "{heir} lifted {deceased}'s dropped item at {loc}."
-sentence "clear-missed" "{absentee} missed the clear though their heart was set on it."
+sentence "clear-missed" "{absentee} missed the clear though their heart was set on it." stakes=700
 sentence "guide-sold" "{seller} sold a hand-drawn guide to {buyer} for {value} col."
 sentence "boss-surprise" "The boss bared a new blade before {raiders}' raid at {loc}: {reasons}."
 sentence "retreated" "{retreaters} fell back at {loc} ({reasons})."
@@ -56,21 +56,21 @@ sentence "item-transferred" "{item} came into or left {keeper}'s keeping at {loc
 sentence "npc-upgrade" "{customer} paid the NPC smith's fee for an upgrade at {loc}."
 sentence "raid-left" "{leaver} abandoned the raid at {loc}."
 sentence "goal-achieved" "{seeker} achieved {goal} at {loc}: {reasons}."
-sentence "near-death" "{survivor} nearly flatlined at {loc}: {reasons}."
-sentence "wealth-loss" "{who} watched a fortune bleed away at {loc}: {reasons}."
+sentence "near-death" "{survivor} nearly flatlined at {loc}: {reasons}." stakes=1000
+sentence "wealth-loss" "{who} watched a fortune bleed away at {loc}: {reasons}." stakes=700
 sentence "wrong-belief-use" "{user} acted on a wrong belief about {what} at {loc}; they believed {believed}, but the actual value was {actual}."
 sentence "misinformation-harm" "{victim} suffered {value} HP damage after acting on misinformation at {loc}."
 sentence "misinformation-attribution-unknown" "{victim} suffered {value} HP damage at {loc}; misinformation attribution was unavailable."
-sentence "lasting-injury" "{injured} came away from {loc} with {injury}."
+sentence "lasting-injury" "{injured} came away from {loc} with {injury}." stakes=1000
 sentence "flight" "{fugitive} broke from a fight against {opponent} at {loc} and ran."
-sentence "abandoned" "{deserter} ran from a fight against {opponent} at {loc} and left {abandoned} on the ground."
-sentence "friendly-fire" "{striker}'s blow landed on {victim} in the press at {loc}."
-sentence "mercy" "{merciful} had {spared} beaten at {loc} and let them live."
-sentence "surrender" "{surrenderer} threw down their weapon against {opponent} at {loc}."
+sentence "abandoned" "{deserter} ran from a fight against {opponent} at {loc} and left {abandoned} on the ground." stakes=700
+sentence "friendly-fire" "{striker}'s blow landed on {victim} in the press at {loc}." stakes=700
+sentence "mercy" "{merciful} had {spared} beaten at {loc} and let them live." stakes=700
+sentence "surrender" "{surrenderer} threw down their weapon against {opponent} at {loc}." stakes=700
 sentence "treated" "{medic} set and dressed {patient}'s wounds at {loc}."
 sentence "convalesced" "{patient} kept to a bed at {loc}."
-sentence "prosthetic-made" "{maker} made {patient} a part to wear where one had been lost, and fitted it at {loc}."
-sentence "prosthetic-lost" "{wearer}'s made part was knocked from them in a fight at {loc}, and is gone."
+sentence "prosthetic-made" "{maker} made {patient} a part to wear where one had been lost, and fitted it at {loc}." stakes=400
+sentence "prosthetic-lost" "{wearer}'s made part was knocked from them in a fight at {loc}, and is gone." stakes=700
 sentence "loot-claim" "{claimant} did most of the killing at {loc}, and watched what fell go to {recipient}."
 sentence "floor-reached" "{pioneer} was the first to stand on floor {value}, at {loc}, and the gate there opened for everyone."
 sentence "fortune" "{who} met a turn of fortune in {loc}: {turn}, with a luck lean of {lean} per thousand."
@@ -91,5 +91,5 @@ sentence "turned-back" "{who} turned back for {other} at {loc}."
 sentence "pushed-on" "{who} pushed on past {other} at {loc}."
 sentence "nerve-strained" "{who}'s stress rose to {value} of 100 at {loc}, from this: {source}."
 sentence "turn-back-asked" "{who} asked {leader} to turn back at {loc}."
-sentence "fight-collapse" "{leader}'s company lost a fight after having the upper hand at {loc}."
+sentence "fight-collapse" "{leader}'s company lost a fight after having the upper hand at {loc}." stakes=700
 sentence "fight-fought" "{members} fought at {loc}."

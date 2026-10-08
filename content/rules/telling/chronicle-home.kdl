@@ -4,10 +4,10 @@ sentence "home-taken" "{tenant} took {dwelling} in {loc}."
 sentence "household-formed" "{joiner} moved in with {housemates} at {dwelling} in {loc}."
 sentence "household-split" "{leaver} left {dwelling} in {loc} and {housemates} stayed on."
 sentence "rent-missed" "{tenant} could not meet the week's rent on {dwelling} in {loc} and was given a week's grace."
-sentence "evicted" "{tenant} was put out of {dwelling} in {loc} with the rent unpaid."
+sentence "evicted" "{tenant} was put out of {dwelling} in {loc} with the rent unpaid." stakes=400
 sentence "home-furnished" "{furnisher} made {dwelling} in {loc} a better place to come back to."
-sentence "heir-named" "{owner} said that what was theirs should go to {heir}."
-sentence "home-inherited" "{deceased} left {heir} what was theirs in {dwelling} in {loc}, and the first call on the bed."
-sentence "estate-sale" "{dwelling} in {loc} was cleared, and what {deceased} had kept there went on sale."
+sentence "heir-named" "{owner} said that what was theirs should go to {heir}." stakes=400
+sentence "home-inherited" "{deceased} left {heir} what was theirs in {dwelling} in {loc}, and the first call on the bed." stakes=400
+sentence "estate-sale" "{dwelling} in {loc} was cleared, and what {deceased} had kept there went on sale." stakes=400
 sentence "estate-bought" "{buyer} bought something that had been {deceased}'s from the sale in {loc}."
 sentence "store-emptied" "{taker} left {dwelling} in {loc} having taken from its store what {owners} had put there."

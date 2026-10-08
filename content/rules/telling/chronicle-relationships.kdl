@@ -1,15 +1,15 @@
 pack "telling"
 
 sentence "date-kept" "{suitor} and {companion} kept their date in {loc}."
-sentence "wedding" "{husband} and {wife} married in {loc}, promising faithfulness to one another."
+sentence "wedding" "{husband} and {wife} married in {loc}, promising faithfulness to one another." stakes=700
 sentence "intimacy-shared" "{lover} and {partner} shared private intimacy. The moment passed quietly, leaving them closer."
-sentence "fidelity-breached" "{unfaithful} shared intimacy with {lover}, breaking their marriage vow."
-sentence "affair-discovered" "{learner} heard a sourced claim of an affair between {accused} and {lover}."
-sentence "affair-accused" "{accuser} accused {accused} of an affair with {lover}."
+sentence "fidelity-breached" "{unfaithful} shared intimacy with {lover}, breaking their marriage vow." stakes=700
+sentence "affair-discovered" "{learner} heard a sourced claim of an affair between {accused} and {lover}." stakes=700
+sentence "affair-accused" "{accuser} accused {accused} of an affair with {lover}." stakes=400
 sentence "affair-denied" "{denier} denied to {listener} having an affair with {lover}."
-sentence "affair-confessed" "{confessor} admitted to {listener} having an affair with {lover}."
-sentence "reconciled" "{forgiver} and {spouse} chose to reconcile, carrying what had happened with them."
+sentence "affair-confessed" "{confessor} admitted to {listener} having an affair with {lover}." stakes=400
+sentence "reconciled" "{forgiver} and {spouse} chose to reconcile, carrying what had happened with them." stakes=400
 sentence "spouse-cared" "{carer} stayed to care for {spouse} in {loc}."
-sentence "separated" "{leaver} separated from {spouse}, ending their marriage."
-sentence "widowed" "{survivor} lost their spouse {deceased} and became widowed."
+sentence "separated" "{leaver} separated from {spouse}, ending their marriage." stakes=700
+sentence "widowed" "{survivor} lost their spouse {deceased} and became widowed." stakes=700
 sentence "relationship-interrupted" "{withdrawer} and {companion} ended their shared time before it was complete."

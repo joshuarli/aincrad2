@@ -1,6 +1,6 @@
 # Storytelling: a history worth reading
 
-Status: **plan, decisions taken (§9). ST0 and ST0b done (records under each); ST1 is next.**
+Status: **plan, decisions taken (§9). ST0 and ST0b done; ST1 partly done (status under it); ST2 to ST6 not started.**
 The content tree is taken as settled; nothing here waits on other work. Written from an
 audit of `runs/run.a7U388/history.html` (seed 1, 200 people, 60 days, floor 1 cleared on
 day 8, stalled on floor 2) and the code that produced it.
@@ -677,6 +677,20 @@ Tests: a fixture per commitment kind and ending that the told line names its ter
 fixtures in `biography.rs` for mirrored pairs told once, for the floor-clear line
 told only to those it touched, and for a consequence outranking a rarer event with none.
 Gate: commonest-line share under 20%; no storylet line in over a tenth of lives.
+
+**Status (partly done).** Built: `a2_analysis::notability` (`Reckoning`: rarity,
+consequence, stakes, novelty and closure kept per event; stakes are authored as
+`stakes=` on a kind's telling sentence, `TELLING_FORMAT` 2) with unit and real-run tests;
+`worldlab notable RUN [--top N] [--explain EVENT]`; the life editor now ranks by it
+(replacing `significance_scores`); the floor-fall line is told only to those in the room
+and those who missed it (the universal "Survived until the floor was cleared." is gone);
+`fights-better-beside-her` needs seven fights, not three. Measured on seeds 1 to 3:
+commonest line share 13.0 / 10.0 / 14.5% (gate under 20%, **met**; was 99.5 / 98.0 / 98.5%).
+**Not done, carried forward:** mirrored-event collapse (step 2), counted storylet forms
+(step 3, so "storylets in over a tenth of lives" is still 5 to 7, **not met**), moving works,
+expedition notes and chapters onto the one list with budgets (step 4), `--cut`, and promises
+by their terms (step 6). Relational storylets such as marriage and courtship touch over a
+tenth of lives in this world legitimately; they need the counted form, not a higher bar.
 
 ### ST2. Outings and raids (I1, I11)
 
