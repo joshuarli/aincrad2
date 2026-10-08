@@ -277,12 +277,12 @@ run), `chronicle.bin`, `fights.bin` (kept fights, boss attempts among them),
 `history` adds `history.html`; `history`, `prose`, `bio` and `sample` take `--telling DIR` and `--story DIR` to tell a saved run in the words and patterns a content tree holds now, without simulating anything. `make run` caches the exact executable once in
 `runs/programs/<code digest>` and writes `program.txt` in the run directory with
 a relative pointer to it; it keeps no duplicate executable in each run.
-Binary files are postcard (packs and snapshots behind a format header,
-`inputs.log` as length-prefixed frames). Initial, final and floor snapshots are
-complete worlds. Intermediate weekly checkpoints use an `A2CP` envelope with
-the chronicle prefix length and complete-world hash; loading combines their
-state with that prefix of the final snapshot's chronicle and validates the hash.
-The same chronicle is also exported as `chronicle.bin` for direct queries.
+Packs and snapshots use postcard behind a format header; `inputs.log` uses
+length-prefixed postcard frames. The initial snapshot contains the complete world.
+Daily, final and floor checkpoints use an `A2CP` envelope with the chronicle prefix
+length and complete-world hash. Loading combines their state with that prefix of
+the shared `chronicle.bin`, then validates the hash and invariants. The chronicle
+uses the lossless `A2CH` dictionary encoding, including every event and reason.
 
 A floor is completed when the boss the pack names as that floor's is recorded as
 cleared. Its snapshot is the world at the end of the minute the boss fell, not

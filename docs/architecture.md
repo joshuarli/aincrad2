@@ -600,7 +600,7 @@ both to reach the saved hash. Behavior drift is judged separately with multi-see
 | Tier | Content | When | Who reads it |
 |---|---|---|---|
 | 0 | `meta.json` (seed, content and battle fingerprints, executable digest, players, day cap, end reason, final hash), the compiled packs including `story.pack`, and the input log | always | replay and analysis |
-| 1 | initial snapshot: full `World`; weekly, final and floor checkpoints: live state plus a shared chronicle prefix and complete world hash | initial state, elapsed-week boundaries, floor completions and the end | replay, worldlab |
+| 1 | initial snapshot: full `World`; daily, final and floor checkpoints: live state plus a shared chronicle prefix and complete world hash | initial state, elapsed-day boundaries, floor completions and the end | replay, worldlab |
 | 1 | weekly aggregate state, prices and classified flow differences | initial state, elapsed-week boundaries and one replaceable final checkpoint | worldlab inspection |
 | 2 | chronicle: significant events with reason codes; fight records; propagation records; derived typed story matches (never read by the simulation) | always, bounded | biographies, worldlab |
 | 3 | decision traces with full consideration breakdowns | on demand, by replaying between two snapshots with a trace player set | worldlab only |
@@ -618,7 +618,7 @@ runs/<name>/
   observations.json  peak-state-bytes.txt                    emergence detections; peak of the memory bound
 ```
 
-Weekly, final and floor checkpoints store a chronicle prefix length and the complete
+Daily, final and floor checkpoints store a chronicle prefix length and the complete
 world's hash. Restoring adds that prefix from the shared `chronicle.bin`, checks its
 hash and validates the reconstructed world before replaying. Run format 15 stores
 that history through the lossless `A2CH` codec: a version and content fingerprint,
