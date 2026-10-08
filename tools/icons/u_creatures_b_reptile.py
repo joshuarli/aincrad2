@@ -1,6 +1,6 @@
 from cb_lib import *
 
-def ape():
+def ape(bracer=False, name='ape'):
     fur = S([(5.4,8.6,'k'),(7.0,5.6),(10.0,4.0),(13.5,4.2),(16.0,6.0),(17.6,9.0),(20.4,11.6),(21.8,16.0),(22.0,21.0,'k'),(4.6,21.0,'k'),(5.0,17.2),(6.2,15.6),(5.2,13.0)])
     face = S([(3.4,11.6),(3.9,9.8),(5.4,8.4),(7.6,8.0),(9.6,8.8),(10.2,10.8),(9.8,13.0),(8.6,14.6),(6.4,15.0),(4.6,14.4),(3.5,13.2)])
     brow = S([(5.0,8.6),(7.4,7.4),(10.2,8.2),(10.4,9.6),(7.8,8.9),(5.4,9.8)])
@@ -8,10 +8,16 @@ def ape():
     light = S([(6.6,6.4),(9.4,4.9),(12.0,5.0),(10.0,7.0),(7.4,7.4)])
     ear = S([(11.8,9.6),(13.4,9.2),(13.8,11.0),(12.6,12.2),(11.6,11.2)])
     beads = ''.join([poly(sq(x, y, 0.62)) for x, y in [(6.6,17.6),(8.6,18.8),(10.8,19.4),(13.0,19.4),(15.2,18.8)]])
-    raw('ape', 'a: fur  b: face and hands  c: beads and cord', [
-        ('a', fur), ('a-shade', shade), ('a-light', light), ('a-shade', ear), ('b', face, True), ('a', brow),
-        ('c', beads)],
-        lines=['M3.6 12.9Q6 13.6 9.2 13.0', 'M5.8 15.0Q8 17.3 11.6 18.0Q15 18.5 17.4 17.6'],
+    items = [('a', fur), ('a-shade', shade), ('a-light', light), ('a-shade', ear), ('b', face, True), ('a', brow)]
+    lines = ['M3.6 12.9Q6 13.6 9.2 13.0']
+    if not bracer:
+        items += [('c', beads)]; lines += ['M5.8 15.0Q8 17.3 11.6 18.0Q15 18.5 17.4 17.6']; sl = 'a: fur  b: face and hands  c: beads and cord'
+    else:   # the great ape of the hollow trunk: a forearm raised across the chest in a grown-on bracer, a ring sunk in it
+        arm = poly([(9.4,20.6),(10.2,15.2),(13.6,12.6),(17.2,13.4),(18.4,17.0),(18.2,20.6)])
+        items += [('a', arm), ('a-shade', poly([(15.4,13.2),(17.2,13.4),(18.4,17.0),(18.2,20.6),(15.0,20.6)])),
+                  ('c', poly([(10.0,16.0),(14.0,13.6),(17.8,14.6),(18.4,17.8),(10.0,19.2)])), ('c-shade', poly([(15.6,14.0),(17.8,14.6),(18.4,17.8),(15.2,18.4)])), ('c', poly(sq(15.6,16.0,0.9)))]
+        lines += ['M10.6 17.4L17.6 15.8', 'M10.2 18.6L18.2 17.2']; sl = 'a: fur  b: face  c: ironwood bracer'
+    raw(name, sl, items, lines=lines,
         fills=[eye(6.9,10.0,0.3), sq(4.0,11.7,0.2), sq(4.9,11.8,0.16)], check=False)
 
 def croc(blunt, name):
@@ -72,5 +78,5 @@ def lizardman(kind, name):
     raw(name, 'a: scale  b: hide and reed  c: iron', items, lines=lines,
         fills=[[(8.4,8.9),(9.6,8.5),(9.8,9.2),(8.6,9.5)], sq(3.2,10.6,0.17)], check=False)
 
-ape(); croc(False, 'crocodile'); croc(True, 'mudjaw')
+ape(); ape(True, 'ape-bracer'); croc(False, 'crocodile'); croc(True, 'mudjaw')
 lizardman('spear', 'lizardman-spear'); lizardman('shield', 'lizardman-shield'); lizardman('reed', 'lizardman-reed')
