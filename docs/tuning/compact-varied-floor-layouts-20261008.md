@@ -432,7 +432,9 @@ cargo test --locked --profile iteration-test -j 2 -p a2-sim --lib floors::tests
 cargo test --locked --profile iteration-test -j 2 -p a2-sim --lib map::tests
 ```
 
-Passed: authored route audit; shipped compiler/dungeon test (world, battle, narration, codex, story and bridge); 11 dungeon resolver tests; 11 floor/gate tests; four map tests. The map module’s fifth test, `a_walked_way_is_never_lost_however_many_facts_arrive_and_a_told_one_can_be`, fails with `fame calendar history is incomplete`. Its synthetic fixture advances the clock by a day without extending fame history; it does not use these authored graphs. The same test was rerun with the frozen pre-edit graphs and fails identically (`sim-map-baseline-failure.log`). This existing failure is recorded without altering Rust production code or weakening the test.
+Passed: authored route audit; shipped compiler/dungeon test (world, battle, narration, codex, story and bridge); 11 dungeon resolver tests; 11 floor/gate tests; all five map tests.
+
+The map test `a_walked_way_is_never_lost_however_many_facts_arrive_and_a_told_one_can_be` initially failed with `fame calendar history is incomplete`. Its synthetic fixture advances the clock by a day without extending fame history; it does not use these authored graphs. The same test was rerun with the frozen pre-edit graphs and failed identically (`sim-map-baseline-failure.log`). The test helper now invokes the existing `sync_fame_fixture()` after clearing stale scheduled events and before invariant validation. That utility is compiled only for tests and extends canonical calendar-day samples through the fixture's current day. All map assertions remain intact; the five focused tests pass (`sim-map-fixture-fix.log`). No production map logic or fame serialization changes.
 
 The compiled World diagnostic source is `.work/graph-redesign/compiled_routes.rs`. It is temporarily copied into `crates/cardinal/tests/compact_graph_diagnostic.rs` to run `cargo test --locked --profile iteration-test -j 2 -p a2-cardinal --test compact_graph_diagnostic -- --nocapture`, then the temporary test is removed. All nine compiled gates pass.
 

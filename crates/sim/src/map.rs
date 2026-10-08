@@ -135,7 +135,7 @@ mod tests {
     fn minutes_to(world:&World,who:PlayerId,to:LocationId)->Option<u32> {crate::agent::travel_minutes(&world.observe(who),&world.content,to)}
     /// More things heard than anyone can hold, each surer and newer than anything held before.
     /// The world's own rules hold; the test moved the clock by hand, so nothing is left waiting behind it.
-    fn sound(world:&mut World) {world.queue.clear();world.validate_invariants().unwrap();}
+    fn sound(world:&mut World) {world.queue.clear();world.sync_fame_fixture();world.validate_invariants().unwrap();}
     fn flood(world:&mut World,who:PlayerId) {
         world.time=SimTime(world.time.0+1440);
         for index in 0..200 {let heard=told(world,FactKey {kind:NEWS,a:index,b:0},1);world.learn(who,heard);}
