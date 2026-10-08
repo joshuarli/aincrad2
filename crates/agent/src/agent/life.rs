@@ -256,31 +256,46 @@ pub(super) fn action_cost(view:&Deliberation,content:&Content,action:&Action,act
 /// stack. Other acts have not settled, so no room is assumed from a proposed sale
 /// or from something that might be consumed later in the turn.
 pub(super) fn purchases_fit<'a>(view: &AgentView<'_>, content: &Content, acts: impl IntoIterator<Item = &'a Act>) -> bool {
+    purchase_capacity_fits(view,content,acts.into_iter().filter_map(|act|match act {
+        Act::Buy {item,qty,..}=>Some(Purchase::Item {kind:*item,qty:*qty}),
+        Act::BuyStock {stock,amount,..}=>Some(Purchase::Stock {stock:*stock,amount:*amount}),
+        _=>None,
+    }))
+}
+
+// Capacity depends on goods and quantities, so a remembered price can be checked
+// before the buyer sees a vendor at the known shop.
+pub(super) fn purchase_fits(view:&AgentView<'_>,content:&Content,kind:ItemKindId,qty:u16)->bool {
+    purchase_capacity_fits(view,content,[Purchase::Item {kind,qty}])
+}
+
+enum Purchase {Item {kind:ItemKindId,qty:u16},Stock {stock:a2_base::Stock,amount:u16}}
+
+fn purchase_capacity_fits(view:&AgentView<'_>,content:&Content,purchases:impl IntoIterator<Item=Purchase>)->bool {
     if content.apothecary.pack_places == 0 { return true; }
     let mut stacks = Vec::<((ItemKindId, Option<u8>), u32)>::new();
     let mut stocks = [0u32; 5];
     let mut added = 0u32;
-    for act in acts {
-        match act {
-            Act::Buy { item, qty, .. } => {
+    for purchase in purchases {
+        match purchase {
+            Purchase::Item {kind:item,qty} => {
                 let kind = content.items[item.index()].kind;
-                if let a2_content::Need::Stock(stock, amount) = content.need(*item, *qty) {
+                if let a2_content::Need::Stock(stock, amount) = content.need(item, qty) {
                     stocks[stock.index()] += u32::from(amount);
                 } else if matches!(kind, ItemKind::Weapon | ItemKind::Armor | ItemKind::Guide | ItemKind::Book) {
-                    added += u32::from(*qty);
+                    added += u32::from(qty);
                 } else {
                     let grade = if kind == ItemKind::Consumable { Some(a2_content::making::PLAIN) }
                         else { content.fare.as_ref().filter(|_| matches!(kind, ItemKind::Food | ItemKind::Drink | ItemKind::Ingredient))
-                            .map(|fare| a2_model::reckon::sold_grade(content, fare, view.me.location, *item)) };
-                    let key = (*item, grade);
+                            .map(|fare| a2_model::reckon::sold_grade(content, fare, view.me.location, item)) };
+                    let key = (item, grade);
                     match stacks.binary_search_by_key(&key, |(kind, _)| *kind) {
-                        Ok(index) => stacks[index].1 += u32::from(*qty),
-                        Err(index) => stacks.insert(index, (key, u32::from(*qty))),
+                        Ok(index) => stacks[index].1 += u32::from(qty),
+                        Err(index) => stacks.insert(index, (key, u32::from(qty))),
                     }
                 }
             },
-            Act::BuyStock { stock, amount, .. } => stocks[stock.index()] += u32::from(*amount),
-            _ => {},
+            Purchase::Stock {stock,amount} => stocks[stock.index()] += u32::from(amount),
         }
     }
     for ((kind, grade), qty) in stacks {

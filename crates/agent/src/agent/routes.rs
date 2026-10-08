@@ -440,6 +440,7 @@ pub(super) fn armor_supply(view: &Deliberation, content: &Content) -> Option<(Lo
     let candidate = |location: LocationId, kind: ItemKindId, price: u32| {
         let item = content.items.get(kind.index())?;
         if location.index() >= content.locations.len() || content.is_retired(location) || content.is_retired(kind) || item.kind != ItemKind::Armor || item.defense <= owned || price > affordable { return None; }
+        if !life::purchase_fits(view,content,kind,1) {return None;}
         route(view, content, location).map(|(_, minutes)| (location, kind, item.defense - owned, price, minutes))
     };
     let mut supplies: Vec<_> = view.here.vendors.iter().flat_map(|vendor| &vendor.stock)
@@ -470,6 +471,7 @@ pub(super) fn weapon_supply(view: &Deliberation, content: &Content) -> Option<(L
     let candidate = |location: LocationId, kind: ItemKindId, price: u32| {
         let item = content.items.get(kind.index())?;
         if location.index() >= content.locations.len() || content.is_retired(location) || content.is_retired(kind) || item.kind != ItemKind::Weapon || item.weapon_type != own || u32::from(item.attack) <= held || price > affordable { return None; }
+        if !life::purchase_fits(view,content,kind,1) {return None;}
         route(view, content, location).map(|(_, minutes)| (location, kind, u16::try_from(u32::from(item.attack) - held).expect("an attack fits"), price, minutes))
     };
     let mut supplies: Vec<_> = view.here.vendors.iter().flat_map(|vendor| &vendor.stock)
@@ -915,6 +917,65 @@ mod tests {
         actor.me.col = 150;
         actor.here.routes.retain(|route| route.to != LocationId(2));
         assert_eq!(location_selector(&Deliberation::new(&subjective(&actor,&mut content), &content), &content, Selector::KnownArmorVendorLocation), None);
+    }
+
+    #[test]
+    fn a_full_pack_cannot_divert_a_formed_raid_to_an_unusable_weapon_purchase() {
+        let mut content=pack();
+        content.apothecary.pack_places=1;
+        content.goals[0].name="clear-boss".into();
+        content.goals[0].complete="boss-defeated".into();
+        content.bosses.push(BossDef {id:BossId(0),name:"boss".into(),location:LocationId(2),phases:vec![],sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:100,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:1});
+        content.verbs[1].name="fight-boss".into();content.verbs[1].resolver="fight-boss".into();
+        content.methods[0].name="continue-formed-raid".into();
+        content.methods[0].steps[0].selector=Some("own-raid-boss-room".into());
+        for (id,attack) in [(0,10),(1,20)] {content.items.push(ItemKindDef {id:ItemKindId(id),name:format!("weapon-{id}"),kind:ItemKind::Weapon,rarity:ItemRarity::Common,attack,defense:0,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:150,sell_price:0,weapon_type:None});}
+        content.facts.push(FactKindDef {id:FactKindId(3),name:"vendor-price".into(),args:vec![],value:FactType::Col,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,floor:0,cap:256,price:0,lie_allowed:false,truth:None,track:false});
+        content.verbs.push(VerbDef {id:VerbId(2),name:"buy".into(),kind:VerbKind::Act,resolver:"buy".into(),describe:String::new(),min_minutes:0,max_minutes:0,fatigue_per_hour:0,learns:vec![],chronicles:vec![]});
+        content.methods.push(MethodDef {id:MethodId(1),name:"buy-weapon-for-boss".into(),says:String::new(),goal:GoalKindId(0),min_minutes:60,
+            considerations:vec![WeightedConsideration {consideration:ConsiderationId(0),gate:false}],steps:vec![
+                StepDef {operator:StepOperator::Verb(VerbId(0)),selector:Some("known-weapon-vendor-location".into()),argument:None,until:None},
+                StepDef {operator:StepOperator::Verb(VerbId(2)),selector:None,argument:Some("weapon".into()),until:None}]});
+        content.goals[0].methods.push(MethodId(1));
+        let mut actor=view();actor.me.level=8;actor.me.col=150;
+        actor.me.weapon=Some(EquipmentStatus {item:ItemId(0),kind:ItemKindId(0),plus:0,durability:100,grade:0});
+        actor.me.inventory.push(InventoryEntry {item:Some(ItemId(0)),kind:ItemKindId(0),qty:1,plus:0,durability:100,grade:0});
+        actor.me.pack.places=1;actor.me.pack.used=1;
+        actor.me.raid=Some(RaidStatus {id:RaidId(0),boss:BossId(0),leader:actor.me.id,members:vec![actor.me.id],next_action:None});
+        actor.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(3),a:1,b:1},value:150,..zone_belief(1,150)});
+        actor.mind=review(&actor,&content);
+        assert!(trace(&actor,&content).methods.iter().any(|method|method.id==0&&method.allowed),"the held boss route remains viable with a full pack");
+        assert_eq!(actor.mind.intention.as_ref().unwrap().method,MethodId(0),"a higher scoring distant purchase must fit before diverting the raid");
+        assert_eq!(decide(&actor,&content).action,Action::Travel {to:LocationId(2)});
+        actor.me.pack.places=2;actor.mind.intention=None;
+        actor.mind=review(&actor,&content);
+        assert_eq!(actor.mind.intention.as_ref().unwrap().method,MethodId(1),"one free place admits the unchanged higher scoring purchase");
+        assert_eq!(decide(&actor,&content).action,Action::Travel {to:LocationId(1)});
+    }
+
+    #[test]
+    fn equipment_suppliers_require_room_at_local_and_distant_shops() {
+        for kind in [ItemKind::Weapon,ItemKind::Armor] {
+            let mut content=pack();content.apothecary.pack_places=1;
+            content.items.push(ItemKindDef {id:ItemKindId(0),name:"equipment".into(),kind,rarity:ItemRarity::Common,attack:20,defense:6,per_plus:0,max_plus:0,durability:100,heal:0,buy_price:150,sell_price:0,weapon_type:None});
+            content.facts.push(FactKindDef {id:FactKindId(3),name:"vendor-price".into(),args:vec![],value:FactType::Col,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,floor:0,cap:256,price:0,lie_allowed:false,truth:None,track:false});
+            let mut actor=view();actor.me.col=150;actor.me.pack.places=1;actor.me.pack.used=1;
+            actor.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(3),a:1,b:0},value:150,..zone_belief(1,150)});
+            let supplier=|actor:&Observation,content:&mut Content| {
+                let seen=subjective(actor,content);let view=Deliberation::new(&seen,content);
+                match kind {ItemKind::Weapon=>weapon_supply(&view,content),ItemKind::Armor=>armor_supply(&view,content),_=>unreachable!()}
+            };
+            assert_eq!(supplier(&actor,&mut content),None,"a distant quote cannot fit its equipment in a full pack");
+            actor.me.pack.places=2;
+            assert_eq!(supplier(&actor,&mut content).map(|(at,item,_)|(at,item)),Some((LocationId(1),ItemKindId(0))));
+            actor.beliefs.retain(|belief|belief.fact.kind!=FactKindId(3));
+            actor.here.vendors.push(VendorStatus {vendor:VendorId(0),stock:vec![VendorStock {kind:ItemKindId(0),buy_price:150,sell_price:0}],buyback:vec![],services:vec![]});
+            assert_eq!(supplier(&actor,&mut content).map(|(at,item,_)|(at,item)),Some((LocationId(0),ItemKindId(0))));
+            actor.me.pack.places=1;
+            assert_eq!(supplier(&actor,&mut content),None,"the same known capacity constrains a local quote");
+            content.apothecary.pack_places=0;
+            assert!(supplier(&actor,&mut content).is_some(),"packs without a capacity rule retain their existing unbounded behavior");
+        }
     }
 
     #[test]
