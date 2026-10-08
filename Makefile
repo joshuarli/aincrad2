@@ -3,14 +3,14 @@
 
 SHELL := bash
 .SHELLFLAGS := -eu -o pipefail -c
-.DEFAULT_GOAL := help
+.DEFAULT_GOAL := history
 MAKEFLAGS += --no-print-directory
 
 SEED ?= 1
 DAYS ?= 90
 
 .PHONY: help setup check lint lint-floats lint-banned test \
-        content battle-content battle-check battle-dashboard determinism run probe exercise ci clean clean-runs
+        content battle-content battle-check battle-dashboard determinism run history probe exercise ci clean clean-runs
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -95,6 +95,17 @@ run: ## Write offline campaign history (SEED=n, PLAYERS=n, FLOORS=n, DAYS=n; def
 		printf '../programs/%s\n' "$$code" > "$$run_dir/program.txt"; \
 		rmdir "$$run_source"; \
 		printf 'Open %s/history.html in your browser.\n' "$$run_dir"
+
+# Deliberately no `cargo build` here: cargo tracks the files the report embeds, so a
+# build would recompile on every style or template edit, which is what this avoids.
+history: ## Re-render the newest run (or RUN=dir) from the report's files on disk, with no rebuild
+	@set -eu; \
+		bin=target/iteration/worldlab; \
+		test -x "$$bin" || { echo "no $$bin: run 'make run' once first" >&2; exit 1; }; \
+		run_dir="$(RUN)"; \
+		if test -z "$$run_dir"; then run_dir=$$(ls -dt runs/run.*/ 2>/dev/null | head -n 1); fi; \
+		test -n "$$run_dir" || { echo "no runs/run.*: run 'make run' once first" >&2; exit 1; }; \
+		A2_WORKERS=$${A2_WORKERS:-$$(sysctl -n hw.ncpu 2>/dev/null || nproc)} "$$bin" history "$$run_dir" --assets crates/worldlab/src/report
 
 # ── CI ────────────────────────────────────────────────────────────────────────
 ci: ## Everything a change must pass: the determinism bans, tests, determinism, the battle suites

@@ -859,7 +859,14 @@ live in `crates/worldlab/src/report/` and are compiled into the executable.
 `worldlab history RUN --assets crates/worldlab/src/report` reads the same files from
 that directory instead, so a change to any of them is seen by rendering again, with
 no rebuild. The directory must hold the whole set; a missing file is an error and is
-never made up from the compiled-in copy.
+never made up from the compiled-in copy. `make` (the default target, `make history`)
+does this for the newest `runs/run.*`, or `RUN=dir`, using the already built
+`target/iteration/worldlab`; it never invokes cargo, which would rebuild on an edit.
+The first render of a run decodes each kept day's state to reduce it to an economy; those
+reductions are written to `economy-days.bin` in the run directory, so later renders read
+them instead. The file opens with the digest of the executable that wrote it and is ignored
+(and rewritten) by any other build, since a reduction is that build's code. It is derived and
+safe to delete; a file that cannot be decoded stops the render and is named.
 
 The templates are Jinja, rendered by `minijinja` (a dependency of `a2-worldlab` only).
 A renderer gathers what a panel or sheet says as values and names the template that

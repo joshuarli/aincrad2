@@ -146,8 +146,64 @@ fn daily_economies_are_shared_without_sharing_a_tabs_final_state_or_reading_its_
     assert_eq!(later_moments.iter().map(|moment|moment.minute).collect::<Vec<_>>(),[0,1440,5760]);
     assert!(Arc::ptr_eq(&moments[1],&later_moments[1]));
     assert_eq!(later_moments[2].economy.held,expected.held-100);
+    // A run's states never go missing, so a render that finds none is a run without them: the file that kept their reductions goes too.
+    std::fs::remove_file(saved.root.join("economy-days.bin")).unwrap();
     let another_render=Ctx::new(&later,Standings::new(&later),biographies(&later,&history::significance_scores(&later.world,&later.content)));
     assert_eq!(another_render.economy_moments().len(),2,"a new render reads its own available checkpoints");
+    std::fs::remove_dir_all(saved.root).unwrap();
+}
+
+/// A run with one stored day and a tab that ends on day three, in a directory of its own.
+fn run_with_a_stored_day(name:&str)->(SavedRun,a2_analysis::economy::Economy) {
+    let mut saved=fixture();
+    saved.root=std::env::temp_dir().join(format!("a2-report-economy-{name}-{}",std::process::id()));
+    std::fs::create_dir_all(saved.root.join("snapshots")).unwrap();
+    let mut daily=World::new(&saved.content,&saved.battle,saved.meta.seed);
+    daily.run_until(SimTime(1440));
+    crate::storage::write_snapshot(&saved.root.join("snapshots/d001.bin"),&daily).unwrap();
+    saved.world=daily.clone();saved.world.time=SimTime(3*1440);
+    let expected=a2_analysis::economy::economy(&daily,&saved.content);
+    (saved,expected)
+}
+fn minutes(saved:&SavedRun)->Vec<u32> {
+    let ctx=Ctx::new(saved,Standings::new(saved),biographies(saved,&history::significance_scores(&saved.world,&saved.content)));
+    ctx.economy_moments().iter().map(|moment|moment.minute).collect()
+}
+
+#[test]
+fn a_runs_daily_economies_are_kept_for_its_next_render_only_by_the_build_that_made_them() {
+    let (saved,expected)=run_with_a_stored_day("kept");
+    let file=saved.root.join("economy-days.bin");
+    assert_eq!(minutes(&saved),[0,1440,4320]);
+    assert!(file.exists(),"decoding a day leaves its reduction in the run");
+    let ours=std::fs::read(&file).unwrap();
+    // With the state gone, only the file can still say what the day held.
+    std::fs::remove_file(saved.root.join("snapshots/d001.bin")).unwrap();
+    assert_eq!(minutes(&saved),[0,1440,4320],"a later render reads the file and not the state");
+    // Another build's reductions are code's output, so none of them is taken.
+    let (_,reductions)=postcard::take_from_bytes::<String>(&ours).unwrap();
+    std::fs::write(&file,[postcard::to_allocvec(&"another build".to_owned()).unwrap().as_slice(),reductions].concat()).unwrap();
+    assert_eq!(minutes(&saved),[0,4320],"a file another build wrote tells nothing");
+    let mut daily=World::new(&saved.content,&saved.battle,saved.meta.seed);
+    daily.run_until(SimTime(1440));
+    crate::storage::write_snapshot(&saved.root.join("snapshots/d001.bin"),&daily).unwrap();
+    assert_eq!(minutes(&saved),[0,1440,4320]);
+    assert_eq!(std::fs::read(&file).unwrap(),ours,"this build writes its own over it, as it wrote it before");
+    let ctx=Ctx::new(&saved,Standings::new(&saved),biographies(&saved,&history::significance_scores(&saved.world,&saved.content)));
+    assert_eq!(ctx.economy_moments()[1].economy,expected);
+    std::fs::remove_dir_all(saved.root).unwrap();
+}
+
+#[test]
+fn a_damaged_economy_file_stops_the_render_and_names_itself() {
+    let (saved,_)=run_with_a_stored_day("damaged");
+    minutes(&saved);
+    let file=saved.root.join("economy-days.bin");
+    let ours=std::fs::read(&file).unwrap();
+    std::fs::write(&file,&ours[..ours.len()-3]).unwrap();
+    let stopped=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||minutes(&saved))).expect_err("a half-written file is not read as a short one");
+    let said=stopped.downcast_ref::<String>().cloned().unwrap_or_default();
+    assert!(said.contains("economy-days.bin is damaged"),"{said}");
     std::fs::remove_dir_all(saved.root).unwrap();
 }
 

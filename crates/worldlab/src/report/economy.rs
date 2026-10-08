@@ -23,24 +23,75 @@ pub(super) const TITLE:&str="Economy";
 /// The economy as it stood at one minute of the run.
 pub(super) struct Moment {pub(super) minute:u32,pub(super) economy:Economy}
 
+/// Where a run keeps the reductions of its daily states, beside the states themselves.
+const CACHE:&str="economy-days.bin";
+
 /// Daily states belong to the run, so every tab can reuse their validated economy.
 /// Keep only the reduction, not the decoded world; absent checkpoints have no point.
+///
+/// Decoding and checking a day's state dominates a report's cost, and a run's states never
+/// change, so the reductions are also kept in the run's directory for its next render. The file
+/// opens with the digest of the executable that wrote it: a reduction is code, so a different
+/// build reads nothing from it and writes its own over it.
 #[derive(Default)]
 pub(super) struct DailyEconomies {
     days:RefCell<BTreeMap<u32,Option<Arc<Moment>>>>,
+    /// Whether the run's file has been read yet.
+    cache_read:Cell<bool>,
     elapsed:Cell<Duration>,
 }
+/// What a day's reduction is kept as: the minute of its state and the economy at it.
+type Kept=(u32,Economy);
 impl DailyEconomies {
-    fn day(&self,saved:&crate::storage::SavedRun,day:u32)->Option<Arc<Moment>> {
-        if let Some(moment)=self.days.borrow().get(&day) {return moment.clone();}
+    /// The reduction of one kept day, or none when the run kept no state for it.
+    fn read(saved:&crate::storage::SavedRun,day:u32)->Result<Option<Arc<Moment>>,String> {
+        if !saved.root.join(format!("snapshots/d{day:03}.bin")).exists() {return Ok(None);}
+        let world=crate::storage::saved_day(saved,day).map_err(|error|format!("the run's state at day {day} could not be read for its economy: {error}"))?;
+        Ok(Some(Arc::new(Moment {minute:world.time.0,economy:economy::economy(&world,&saved.content)})))
+    }
+    fn identity()->String {crate::storage::code_identity().unwrap_or_else(|error|panic!("the economy cache is keyed by the running executable: {error}"))}
+    /// The reductions this executable kept for the run. A file another build wrote holds none
+    /// of use; one this build wrote that cannot be read is damaged, and is said to be.
+    fn kept(saved:&crate::storage::SavedRun)->BTreeMap<u32,Option<Arc<Moment>>> {
+        let path=saved.root.join(CACHE);
+        let bytes=match std::fs::read(&path) {Ok(bytes)=>bytes,Err(error) if error.kind()==std::io::ErrorKind::NotFound=>return BTreeMap::new(),Err(error)=>panic!("{} could not be read: {error}",path.display())};
+        let damaged=|error:postcard::Error|format!("{} is damaged ({error}); delete it and it is made again",path.display());
+        let (code,rest)=postcard::take_from_bytes::<String>(&bytes).unwrap_or_else(|error|panic!("{}",damaged(error)));
+        if code!=Self::identity() {return BTreeMap::new();}
+        let days:Vec<(u32,Option<Kept>)>=postcard::from_bytes(rest).unwrap_or_else(|error|panic!("{}",damaged(error)));
+        days.into_iter().map(|(day,kept)|(day,kept.map(|(minute,economy)|Arc::new(Moment {minute,economy})))).collect()
+    }
+    /// Writes every reduction held, whole and then moved into place, so a render that stops
+    /// partway or a second render of the run never leaves or reads half a file.
+    fn keep(&self,saved:&crate::storage::SavedRun) {
+        let held=self.days.borrow();
+        let days:Vec<(u32,Option<(u32,&Economy)>)>=held.iter().map(|(day,moment)|(*day,moment.as_deref().map(|moment|(moment.minute,&moment.economy)))).collect();
+        let mut bytes=postcard::to_allocvec(&Self::identity()).expect("a digest encodes");
+        bytes.extend(postcard::to_allocvec(&days).expect("an economy encodes"));
+        let (path,partial)=(saved.root.join(CACHE),saved.root.join(format!("{CACHE}.{}",std::process::id())));
+        std::fs::write(&partial,bytes).and_then(|()|std::fs::rename(&partial,&path)).unwrap_or_else(|error|panic!("{} could not be written: {error}",path.display()));
+    }
+    /// Reads the days not yet held together: each is an independent decode of its own file, and
+    /// they dominate a report's cost. Days are entered in order, so the first failure is the
+    /// same one a day-by-day read would have stopped on.
+    pub(super) fn load(&self,saved:&crate::storage::SavedRun,days:&[u32]) {
         let started=super::RenderClock::start();
-        let moment=if saved.root.join(format!("snapshots/d{day:03}.bin")).exists() {
-            let world=crate::storage::saved_day(saved,day).unwrap_or_else(|error|panic!("the run's state at day {day} could not be read for its economy: {error}"));
-            Some(Arc::new(Moment {minute:world.time.0,economy:economy::economy(&world,&saved.content)}))
-        } else {None};
-        self.days.borrow_mut().insert(day,moment.clone());
+        if !self.cache_read.replace(true) {self.days.borrow_mut().extend(Self::kept(saved));}
+        let missing:Vec<u32>=days.iter().copied().filter(|day|!self.days.borrow().contains_key(day)).collect();
+        let moments=a2_base::native_parallel::map(&missing,|&day|Self::read(saved,day));
+        let mut decoded=false;
+        for (day,moment) in missing.into_iter().zip(moments) {
+            let moment=moment.unwrap_or_else(|error|panic!("{error}"));
+            decoded|=moment.is_some();
+            self.days.borrow_mut().insert(day,moment);
+        }
+        // A run with no state to decode has nowhere to keep anything.
+        if decoded {self.keep(saved);}
         self.elapsed.set(self.elapsed.get()+started.elapsed());
-        moment
+    }
+    fn day(&self,saved:&crate::storage::SavedRun,day:u32)->Option<Arc<Moment>> {
+        self.load(saved,&[day]);
+        self.days.borrow()[&day].clone()
     }
     pub(super) fn elapsed(&self)->Duration {self.elapsed.get()}
 }
@@ -92,10 +143,9 @@ impl Ctx<'_> {
             for flow in [&mut first.spent,&mut first.earned] {flow.total=0;flow.parts.iter_mut().for_each(|part|part.amount=0);}
             first.held=now.began_with;first.estates_held=0;
             let mut moments=vec![Arc::new(Moment {minute:0,economy:first})];
-            for day in 1..=saved.world.time.day() {
-                if day*MINUTES_PER_DAY>=saved.world.time.0 {continue;}
-                if let Some(moment)=self.economy_snapshots.day(saved,day) {moments.push(moment);}
-            }
+            let days:Vec<u32>=(1..=saved.world.time.day()).filter(|day|day*MINUTES_PER_DAY<saved.world.time.0).collect();
+            self.economy_snapshots.load(saved,&days);
+            moments.extend(days.iter().filter_map(|&day|self.economy_snapshots.day(saved,day)));
             moments.push(Arc::new(Moment {minute:saved.world.time.0,economy:now.clone()}));
             moments
         })
@@ -168,7 +218,7 @@ impl Ctx<'_> {
         if economy.is_quiet() {return String::new();}
         let moments=self.economy_moments();
         let tallies:Vec<_>=economy.tallies.iter().map(|tally|context! {
-            title=>tally.title,counts=>tally.counts,
+            title=>tally.title.as_str(),counts=>tally.counts.as_str(),
             // A tally counted by rarity has rows that wear each rarity's own colour.
             by_rarity=>tally.rarity,
             // A line is found by its label: a day before a sort first happened has no line for it.

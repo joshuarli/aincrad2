@@ -288,6 +288,11 @@ pub(super) struct Ctx<'a> {
     pub(super) dossiers:OnceCell<a2_analysis::fights::DossierIndex<'a>>,
     /// Death event identities, retained independently of chronicle slots.
     pub(super) death_events:OnceCell<Vec<EventId>>,
+    /// The chronicle's events in order, under the person each names first, so a sheet about one
+    /// person reads their events and not the whole chronicle.
+    pub(super) led_by:OnceCell<Vec<Vec<&'a a2_sim::state::ChronicleEvent>>>,
+    /// The same events under the place each happened at, for the sheet of a place.
+    pub(super) happened_at:OnceCell<Vec<Vec<&'a a2_sim::state::ChronicleEvent>>>,
     /// The decisions kept beside the run, by whose they were.
     pub(super) decisions:a2_analysis::why::Decisions,
     /// What passed between every two people, and the groups they formed, gathered the first time either is asked for.
@@ -301,7 +306,23 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default()}
+        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default()}
+    }
+    /// The events whose first actor is `who`, in the order the chronicle holds them.
+    pub(super) fn events_led_by(&self,who:PlayerId)->&[&'a a2_sim::state::ChronicleEvent] {
+        &self.led_by.get_or_init(||{
+            let mut led=vec![Vec::new();self.saved.world.players.len()];
+            for event in &self.saved.world.chronicle {if let Some(first) = event.actors.first() {led[first.index()].push(event);}}
+            led
+        })[who.index()]
+    }
+    /// The events that happened at `place`, in the order the chronicle holds them.
+    pub(super) fn events_at(&self,place:LocationId)->&[&'a a2_sim::state::ChronicleEvent] {
+        &self.happened_at.get_or_init(||{
+            let mut at=vec![Vec::new();self.saved.content.locations.len()];
+            for event in &self.saved.world.chronicle {at[event.location.index()].push(event);}
+            at
+        })[place.index()]
     }
     /// The same history as one tab of a page: standing at `moment`, having reached no floor
     /// above `reached`, and `shared` when the page has other tabs.

@@ -231,7 +231,7 @@ impl<'a> Ctx<'a> {
             let caught:u32=state.tally.caught.iter().flatten().sum();
             found.push(format!("{}, a {}water: {} hours fished, {} fish landed{}; rising here: {}",escape(&proper_name(&water.name)),if water.hidden {"hidden "} else {""},state.tally.hours,caught,match water.named_fish {Some(fish)=>format!(", its named fish {} landed {}",self.mention(Ref::Kind(fish)),plural(i64::from(state.tally.landed),"time","times")),None=>String::new()},water.catches.iter().map(|catch|self.mention(Ref::Kind(catch.fish))).collect::<Vec<_>>().join(", ")));
         }
-        let views=world.chronicle.iter().filter(|event|event.location==id&&content.runtime.chronicle_name(event.kind)==Some(ChronicleName::VistaFound)).count();
+        let views=self.events_at(id).iter().filter(|event|content.runtime.chronicle_name(event.kind)==Some(ChronicleName::VistaFound)).count();
         for vista in content.vistas.iter().filter(|vista|vista.location==id) {found.push(format!("a view, {}",escape(&proper_name(&vista.name))));}
         if views>0 {found.push(format!("{} of a view here",plural(i64::try_from(views).expect("finds fit"),"finding","findings")));}
         for edge in content.edges.iter().filter(|edge|edge.hidden&&(edge.from==id||edge.to==id)&&!content.is_retired(edge.id)) {
@@ -264,7 +264,7 @@ impl<'a> Ctx<'a> {
         }
         // Its own chronicle: the weightiest things recorded there, in the order they happened.
         // The deaths are told above, each with its own sheet.
-        let mut told:Vec<&a2_sim::state::ChronicleEvent>=world.chronicle.iter().filter(|event|event.location==id&&content.chronicle_kinds[event.kind.index()].significance>=TOLD_FROM&&!event.actors.is_empty()&&content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::Death)).collect();
+        let mut told:Vec<&a2_sim::state::ChronicleEvent>=self.events_at(id).iter().copied().filter(|event|content.chronicle_kinds[event.kind.index()].significance>=TOLD_FROM&&!event.actors.is_empty()&&content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::Death)).collect();
         let all=told.len();
         told.sort_by_key(|event|(std::cmp::Reverse(content.chronicle_kinds[event.kind.index()].significance),event.id));
         // Two of one kind at most, so that what happens there every week does not crowd out what happened once.

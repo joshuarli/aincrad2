@@ -10,25 +10,25 @@ use a2_sim::ledger::{Flow as LedgerFlow,Loss,Source};
 use crate::fields;
 
 /// So many of one sort of thing, or so much col to or from one place.
-#[derive(Clone,Debug,PartialEq,Eq)]
+#[derive(Clone,Debug,PartialEq,Eq,serde::Serialize,serde::Deserialize)]
 pub struct Count {pub label:String,pub amount:u64}
 impl Count {fn new(label:impl Into<String>,amount:u64)->Self {Self {label:label.into(),amount}}}
 
 /// Things of one kind counted by sort: `counts` says what is counted.
-#[derive(Clone,Debug,PartialEq,Eq)]
-pub struct Tally {pub title:&'static str,pub counts:&'static str,
+#[derive(Clone,Debug,PartialEq,Eq,serde::Serialize,serde::Deserialize)]
+pub struct Tally {pub title:String,pub counts:String,
     /// Whether each line is a rarity, so a page may dress it in that rarity's colour.
     pub rarity:bool,pub lines:Vec<Count>}
 
 /// Exact col by classified world source or sink, whose parts add to its total.
-#[derive(Clone,Debug,PartialEq,Eq)]
+#[derive(Clone,Debug,PartialEq,Eq,serde::Serialize,serde::Deserialize)]
 pub struct Flow {pub total:u64,pub parts:Vec<Count>}
 
 /// What one town's shops charged for a unit of each stock, week by week, the first week first.
-#[derive(Clone,Debug,PartialEq,Eq)]
+#[derive(Clone,Debug,PartialEq,Eq,serde::Serialize,serde::Deserialize)]
 pub struct Market {pub location:LocationId,pub stocks:Vec<(Stock,Vec<u32>)>}
 
-#[derive(Clone,Debug,PartialEq,Eq)]
+#[derive(Clone,Debug,PartialEq,Eq,serde::Serialize,serde::Deserialize)]
 pub struct Economy {
     /// What was made, caught, eaten and sold: only a tally with something in it.
     pub tallies:Vec<Tally>,
@@ -49,18 +49,18 @@ fn by_rarity(world:&World,content:&Content,reached:impl Fn(&LedgerFlow)->u64)->V
 
 /// Things made, by how rare the kind is. Parts and stock are not kinds of item and are not counted.
 fn made(world:&World,content:&Content)->Tally {
-    Tally {title:"Made",counts:"pieces of work, by rarity",rarity:true,lines:by_rarity(world,content,|flow|flow.sources[Source::Made as usize])}
+    Tally {title:"Made".into(),counts:"pieces of work, by rarity".into(),rarity:true,lines:by_rarity(world,content,|flow|flow.sources[Source::Made as usize])}
 }
 
 /// Fish landed by how rare the kind is, from what each water has given.
 fn caught(world:&World)->Tally {
     let lines=ItemRarity::ALL.iter().enumerate().map(|(at,rarity)|Count::new(rarity.name(),world.waters.iter().map(|water|water.tally.caught.get(at).map_or(0,|grades|grades.iter().map(|count|u64::from(*count)).sum::<u64>())).sum())).filter(|line|line.amount>0).collect();
-    Tally {title:"Caught",counts:"fish landed, by rarity",rarity:true,lines}
+    Tally {title:"Caught".into(),counts:"fish landed, by rarity".into(),rarity:true,lines}
 }
 
 /// Food and drink taken, by how rare the kind is.
 fn eaten(world:&World,content:&Content)->Tally {
-    Tally {title:"Eaten and drunk",counts:"meals, cups and drinks, by rarity",rarity:true,lines:by_rarity(world,content,|flow|flow.losses[Loss::Eaten as usize])}
+    Tally {title:"Eaten and drunk".into(),counts:"meals, cups and drinks, by rarity".into(),rarity:true,lines:by_rarity(world,content,|flow|flow.losses[Loss::Eaten as usize])}
 }
 
 /// What was sold for col, by kind: the catch sold to shops, and what one person sold another.
@@ -78,7 +78,7 @@ fn sold(world:&World,content:&Content)->Tally {
         };
         kinds[at].1+=amount;
     }
-    Tally {title:"Sold",counts:"to shops where it says so, else between people, by kind",rarity:false,lines:kinds.into_iter().filter(|(_,amount)|*amount>0).map(|(label,amount)|Count::new(label,amount)).collect()}
+    Tally {title:"Sold".into(),counts:"to shops where it says so, else between people, by kind".into(),rarity:false,lines:kinds.into_iter().filter(|(_,amount)|*amount>0).map(|(label,amount)|Count::new(label,amount)).collect()}
 }
 
 impl Economy {
@@ -135,7 +135,7 @@ mod tests {
         let told=economy(&world,&content);
         let tally=|title:&str|told.tallies.iter().find(|tally|tally.title==title).unwrap_or_else(||panic!("a tally of what was {title}"));
         // Made and eaten are counted by rarity exactly as the catch is, and only those three are.
-        assert_eq!(told.tallies.iter().map(|tally|(tally.title,tally.rarity)).collect::<Vec<_>>(),[("Made",true),("Caught",true),("Eaten and drunk",true),("Sold",false)]);
+        assert_eq!(told.tallies.iter().map(|tally|(tally.title.as_str(),tally.rarity)).collect::<Vec<_>>(),[("Made",true),("Caught",true),("Eaten and drunk",true),("Sold",false)]);
         assert_eq!(lines(&tally("Made").lines),[(ItemRarity::Common.name(),5),(ItemRarity::Rare.name(),2)]);
         assert_eq!(lines(&tally("Caught").lines),[(ItemRarity::Common.name(),6),(ItemRarity::Rare.name(),2)]);
         assert_eq!(lines(&tally("Eaten and drunk").lines),[(ItemRarity::Common.name(),30),(ItemRarity::Rare.name(),1)]);

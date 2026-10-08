@@ -349,11 +349,15 @@ fn execute(cmd:Cmd)->Result<()> {
         Cmd::Run { options } => { let measured = run(&options)?; println!("{}", a2_sim::world::hex(&measured.world.hash())); }
         Cmd::Told { options,progress } => { let path=run_world_with_progress(&options,progress)?;println!("{}",path.display()); }
         Cmd::History { run,output,assets } => {
+            let start=Instant::now();
+            eprintln!("Loading {}",run.display());
             let saved=storage::load(&run)?;let path=output.unwrap_or_else(||run.join("history.html"));
+            eprintln!("Rendering ({:.1}s to load)",start.elapsed().as_secs_f64());
             match assets {
                 Some(dir)=>fs::write(&path,a2_worldlab::report::render_with(&saved,&a2_worldlab::report::Assets::from_dir(&dir)?))?,
                 None=>write_history(&saved,&path)?,
             }
+            eprintln!("Done in {:.1}s",start.elapsed().as_secs_f64());
             println!("{}",path.display());
         }
         Cmd::KeepDecisions { run } => {

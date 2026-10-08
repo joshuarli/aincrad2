@@ -1381,7 +1381,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 /* What changed beside a step sits to its right; a note on a mechanic runs under both. */
 .steps > li:has(> .step-ledger) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); align-items: start; }
 .step-ledger { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem; max-width: 26rem; padding-block: 8px; font-size: .8em; }
-.tide-chip { align-self: center; display: inline-flex; align-items: baseline; gap: var(--space-2); padding: var(--space-1) var(--space-3); border: 1px solid color-mix(in srgb, var(--c-battle) 40%, var(--line)); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--c-battle) 8%, var(--surface)); font: var(--text-xs) / 1.5 var(--font-sans); white-space: nowrap; }
+.tide-chip { align-self: center; display: inline-flex; align-items: baseline; gap: var(--space-2); font: var(--text-xs) / 1.5 var(--font-sans); white-space: nowrap; }
 .tide-label { color: var(--c-battle); font-weight: 700; letter-spacing: var(--track-label); text-transform: uppercase; }
 .tide-from { color: var(--text-muted); }
 .tide-arrow { color: var(--text-muted); }

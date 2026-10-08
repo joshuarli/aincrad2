@@ -26,13 +26,13 @@ impl Ctx<'_> {
     pub(in super::super) fn way_sheet(&self,who:PlayerId,kind:TraitId)->Entry {
         let saved=self.saved;let (world,content)=(&saved.world,&saved.content);
         let player=&world.players[who.index()];
-        let of_way=|event:&a2_sim::state::ChronicleEvent|event.actors.first()==Some(&who)&&match content.runtime.chronicle_name(event.kind) {
+        let of_way=|event:&a2_sim::state::ChronicleEvent|match content.runtime.chronicle_name(event.kind) {
             Some(ChronicleName::LifestyleEarned|ChronicleName::LifestyleLost|ChronicleName::WayEarned|ChronicleName::WayLost)=>event.value==i32::from(kind.0),
             // A test broken or held names the entry it was a test of, and the entry the way it leaves.
             Some(ChronicleName::Broke|ChronicleName::Held)=>usize::try_from(event.value).ok().and_then(|entry|content.nerve_entries.get(entry)).is_some_and(|entry|entry.mark==kind),
             _=>false,
         };
-        let history:Vec<_>=world.chronicle.iter().filter(|event|of_way(event)).map(|event|context! {day=>format!("Day {}",event.time.day()),told=>html(self.told_event(event)+&self.why_of(event))}).collect();
+        let history:Vec<_>=self.events_led_by(who).iter().copied().filter(|event|of_way(event)).map(|event|context! {day=>format!("Day {}",event.time.day()),told=>html(self.told_event(event)+&self.why_of(event))}).collect();
         // What each nerve test that left it came of, and how deep it went.
         let marks:Vec<String>=player.nerve.course.marks.iter().filter(|mark|content.nerve_entries[mark.entry.index()].mark==kind)
             .map(|mark|format!("day {}: {} — {}, to {}",mark.day,super::super::escape(&content.stress_causes[mark.cause.index()].title.to_lowercase()),super::super::escape(&content.nerve_entries[mark.entry.index()].title.to_lowercase()),scales::numeral(mark.grade))).collect();
