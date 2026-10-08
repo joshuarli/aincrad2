@@ -20,13 +20,60 @@ pub(super) fn key(icons:&Icons,(shape,slots):Used)->String {
 
 fn hex(rgb:Rgb)->String {format!("#{:02x}{:02x}{:02x}",rgb[0],rgb[1],rgb[2])}
 
+/// A shape's path data with every number rounded to a whole one. Shapes are drawn on a 240
+/// square and shown a tenth of that size, where a half unit is far below a pixel, and their
+/// authored decimals are most of the bytes the page spends on pictures.
+fn whole_numbers(markup:&str)->String {
+    const OPEN:&str=" d=\"";
+    let mut out=String::with_capacity(markup.len());
+    let mut rest=markup;
+    while let Some(at)=rest.find(OPEN) {
+        let start=at+OPEN.len();
+        let Some(length)=rest[start..].find('"') else {break;};
+        out.push_str(&rest[..start]);
+        let hatching=rest[..at].ends_with("class=\"h\"");
+        let mark=out.len();
+        let mut number=String::new();
+        let flush=|number:&mut String,out:&mut String| {
+            if number.is_empty() {return;}
+            // Rounded half away from zero on the first decimal, with no float in between.
+            let (negative,digits)=match number.strip_prefix('-') {Some(digits)=>(true,digits),None=>(false,number.as_str())};
+            let (whole,fraction)=digits.split_once('.').unwrap_or((digits,""));
+            let mut whole:i64=if whole.is_empty() {0} else {whole.parse().expect("path data holds numbers")};
+            if fraction.starts_with(|digit:char|digit>='5') {whole+=1;}
+            if negative&&whole!=0 {out.push('-');}
+            out.push_str(&whole.to_string());number.clear();
+        };
+        for letter in rest[start..start+length].chars() {
+            let part_of_number=letter.is_ascii_digit()||letter=='.'||(letter=='-'&&number.is_empty());
+            if part_of_number {number.push(letter);} else {flush(&mut number,&mut out);out.push(letter);}
+        }
+        flush(&mut number,&mut out);
+        if hatching {let thinned=thinned(&out[mark..]);out.truncate(mark);out.push_str(&thinned);}
+        rest=&rest[start+length..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Hatching strokes (`M x y L x y L …`) with only every third vertex kept, and the last: they are
+/// drawn a few units apart, which at the size they are shown is a point every few hundredths of a pixel.
+fn thinned(d:&str)->String {
+    d.split('M').filter(|stroke|!stroke.is_empty()).map(|stroke| {
+        let points:Vec<&str>=stroke.split('L').collect();
+        let last=points.len()-1;
+        let kept:Vec<&str>=points.iter().enumerate().filter(|(index,_)|index%3==0||*index==last).map(|(_,point)|*point).collect();
+        format!("M{}",kept.join("L"))
+    }).collect()
+}
+
 /// Every shape the page uses as a symbol, and a rule for each recipe it uses. Empty when nothing is used.
 pub(super) fn defs(assets:&super::Assets,icons:&Icons,used:&BTreeSet<Used>)->String {
     if used.is_empty() {return String::new();}
     let shapes:BTreeSet<u16>=used.iter().map(|(shape,_)|*shape).collect();
     let shapes=shapes.into_iter().map(|shape| {
         let shape=&icons.shapes[usize::from(shape)];
-        context! {name=>shape.name.clone(),view=>shape.view,markup=>html(shape.markup.clone())}
+        context! {name=>shape.name.clone(),view=>shape.view,markup=>html(whole_numbers(&shape.markup))}
     }).collect::<Vec<_>>();
     let recipes=used.iter().map(|&recipe| {
         let slots="abc".chars().zip(recipe.1).filter_map(|(slot,material)|material.map(|material| {
@@ -36,4 +83,16 @@ pub(super) fn defs(assets:&super::Assets,icons:&Icons,used:&BTreeSet<Used>)->Str
         context! {key=>key(icons,recipe),slots}
     }).collect::<Vec<_>>();
     assets.render("icon-defs.html",context! {shapes,recipes,ink=>hex(icons.ink),plate=>hex(icons.plate)})
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn path_numbers_are_rounded_half_away_from_zero() {
+        assert_eq!(super::whole_numbers("<path class=\"a\" d=\"M116.4 78.5L-3.5 -0.2l4.99-1\"/><circle cx=\"1.5\"/>"),"<path class=\"a\" d=\"M116 79L-4 0l5-1\"/><circle cx=\"1.5\"/>");
+    }
+    #[test]
+    fn hatching_keeps_every_third_vertex_and_the_last() {
+        assert_eq!(super::whole_numbers("<path class=\"h\" d=\"M0 0L1 1L2 2L3 3L4 4L5 5M9 9L8 8\"/>"),"<path class=\"h\" d=\"M0 0L3 3L5 5M9 9L8 8\"/>");
+    }
 }
