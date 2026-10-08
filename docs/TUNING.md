@@ -97,8 +97,13 @@ The repair separates quest goal cleanup from ordinary method retention, preservi
 quest acceptance and return/turn-in work. An additive `boss-navigation-needed`
 input gates only the boss-route scouting method. These are a mechanical correction
 and a navigation correction, with no difficulty, reward or calibration changes.
-Pack and protocol layouts remain unchanged. The combined candidate still needs
-its three-seed smoke and eight paired seeds before any acceptance claim.
+Pack and protocol layouts remain unchanged. The repaired smoke clears Floor 3
+in all three seeds. The [eight-pair screen](tuning/floor3-raid-retention-repair-20261008.md)
+improves Floor 3 clears from one to seven worlds without changing battle fingerprints.
+All candidate worlds pass invariants, duplicate hashes and replay. The remaining
+miss fails to recruit a minimum roster; notice confidence, held reputation, stale
+progress news and private exploration each matter. This is screened evidence,
+with fresh qualification and the memory, chronicle and release-speed gates still open.
 
 The current qualification order is 200 players over three floors with actual
 guild cooperation, then at least 18 of 20 fresh seeds clearing Floor 5 at 500
