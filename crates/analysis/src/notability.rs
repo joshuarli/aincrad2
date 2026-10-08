@@ -70,7 +70,8 @@ impl Reckoning {
             if let Some(curve) = kind.magnitude_curve { weight += i64::from(content.curves[curve.index()].curve.eval(event.value)); }
             let weight = weight.max(0);
             let mut part = Parts { rarity: kept(weight, times[event.kind.index()], limit), ..Parts::default() };
-            part.stakes = i64::from(world.telling.stakes(event.kind));
+            // What is at stake is worth what it is as far as it is rare: a thousand broken promises are not a thousand lives.
+            part.stakes = kept(i64::from(world.telling.stakes(event.kind)), times[event.kind.index()], limit);
             if !std::mem::replace(&mut seen_kind[event.kind.index()], true) { part.novelty += i64::from(tuning.significance_rarity_bonus); }
             if last[event.kind.index()] == position && times[event.kind.index()] > 1 { part.novelty += i64::from(tuning.significance_rarity_bonus) / 2; }
             // The first time a person is in the record, how well known they are counts for it, up to a cap:

@@ -1878,13 +1878,13 @@ fn a_floors_tab_lists_only_the_groups_of_its_own_floor_and_stretch() {
 }
 
 #[test]
-fn every_floor_tab_has_a_nerve_chapter_even_when_no_nerve_story_was_recognised() {
+fn every_floor_tab_keeps_its_nerve_count_among_its_records_even_when_no_nerve_story_was_recognised() {
     let (mut saved,first,second)=two_floors();saved.floors=vec![first,second];
     let html=render(&saved);
     for (tab,stretch) in [("floor-1","the run"),("floor-2","this stretch"),("world","the run")] {
         let (guide,story)=tab_panels(&html,tab);let told=unlinked(story);
-        assert!(story.contains("<h2>Nerve</h2>"),"{tab} has a Nerve chapter");
-        assert!(guide.contains(">Nerve</a>"),"{tab}'s guide lists it");
+        assert!(story.contains("<h2>Records</h2>")&&!story.contains("<h2>Nerve</h2>"),"{tab} counts what the threads leave out under Records");
+        assert!(guide.contains(">Records</a>")&&!guide.contains(">Nerve</a>"),"{tab}'s guide lists it");
         assert!(told.contains(&format!("No one&#39;s nerve is recorded giving out or holding in {stretch}.")),"{tab}: {told}");
     }
 }
@@ -2352,4 +2352,25 @@ fn a_boss_sheet_links_every_attempt_on_it_floor_boss_and_field_boss_alike() {
         for fight in attempts {assert!(body.contains(&format!("data-ref=\"{}\"",Ref::Fight(fight).key())),"{boss:?} links attempt {fight:?}: {}",body.split("Battles against").nth(1).unwrap_or_default());}
         for words in ["retreated","defeated","victory"] {assert!(body.contains(words),"{boss:?} says how an attempt ended: {words}");}
     }
+}
+
+#[test]
+fn the_world_is_told_as_a_front_page_threads_and_records_and_no_longer_by_topic() {
+    let saved=fame_fixture();
+    let tab=tabs(saved).pop().unwrap();
+    let scores=a2_analysis::notability::scores(&saved.world,&saved.content);
+    let told=chapters(&tab,&scores);
+    let titles:Vec<&str>=told.iter().map(|chapter|chapter.title.as_str()).collect();
+    assert_eq!(titles[0],"Overview");assert_eq!(titles[1],"The front page","{titles:?}");
+    for gone in ["Parties","Work and trade","Consequences","Nerve","Exploration","Beginnings"] {assert!(!titles.contains(&gone),"{gone} is no longer a chapter: {titles:?}");}
+    assert_eq!(*titles.last().unwrap(),"Ending");assert!(titles.contains(&"Records"));
+    let threads:Vec<_>=told.iter().filter(|chapter|chapter.paragraphs.first().is_some_and(|first|first.text.starts_with("It began on day"))).collect();
+    assert!(!threads.is_empty()&&threads.len()<=threads::THREADS,"a run of eight days has a story or more: {titles:?}");
+    for thread in &threads {
+        assert!(thread.paragraphs.last().unwrap().text.starts_with("The last of it came on day"));
+        assert!(thread.paragraphs.iter().filter(|paragraph|paragraph.text.starts_with("Day ")).count()>=1);
+        assert!(thread.paragraphs.iter().all(|paragraph|!paragraph.text.contains("In this death game")),"a thread tells each thing in its first sentence");
+    }
+    let front=&told[1];
+    assert!(front.paragraphs.iter().filter(|paragraph|paragraph.text.starts_with("Day ")).count()<=10,"ten headlines at most");
 }

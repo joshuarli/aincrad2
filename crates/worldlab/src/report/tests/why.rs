@@ -56,7 +56,7 @@ fn a_line_of_a_life_story_opens_what_its_person_was_choosing_between() {
             assert!(key.starts_with('y')&&event.actors.first()==Some(&player.id)&&!event.reasons.is_empty());
             let why=sheet_in(html,key);whys+=1;
             assert!(why.contains("<h3>Reasons</h3>"));
-            let Some(decision)=decisions.behind(content,event) else {assert!(why.contains("What this was chosen from was not kept."));continue;};
+            let Some(decision)=decisions.behind(content,event) else {assert!(!why.contains("not kept"),"no sheet apologises for a choice it cannot show");continue;};
             scored+=1;
             if decision.options.is_empty() {continue;}
             let options=rows(why.split("<h3>The choice</h3>").nth(1).expect("the options are told"));

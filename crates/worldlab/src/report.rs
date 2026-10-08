@@ -41,6 +41,7 @@ mod places;
 mod strata;
 mod presentation;
 mod monument;
+mod threads;
 pub mod prose;
 pub use assets::Assets;
 use assets::html;
@@ -49,9 +50,9 @@ use codex::{Term,Word};
 use sheets::{Ctx,Moment,Ref,Template};
 
 struct ChapterParagraph {text:String,evidence:Vec<EventId>}
-struct Chapter {title:&'static str,paragraphs:Vec<ChapterParagraph>}
+struct Chapter {title:String,paragraphs:Vec<ChapterParagraph>}
 impl Chapter {
-    fn new(title:&'static str)->Self {Self {title,paragraphs:vec![]}}
+    fn new(title:impl Into<String>)->Self {Self {title:title.into(),paragraphs:vec![]}}
     fn add(&mut self,text:String,events:impl IntoIterator<Item=EventId>) {
         self.paragraphs.push(ChapterParagraph {text,evidence:events.into_iter().collect()});
     }
@@ -175,6 +176,9 @@ fn recognised(tab:&Tab,scores:&[i64],chapter:a2_story::Chapter,into:&mut Chapter
     }
     added
 }
+
+/// The title of the chapter that holds the counts the threads leave out.
+fn threads_title(tab:&Tab)->String {tab.saved.world.telling.template("records-title").map_or_else(||"Records".to_owned(),|template|template.text.clone())}
 
 /// How a tab's floor stood at the tab's moment.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
@@ -401,6 +405,8 @@ fn render_report(saved:&SavedRun,assets:&Assets)->(String,RenderTimings) {
 /// what) are the tab's moment's; what happened is what happened in the stretch it tells.
 fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
     let saved=&tab.saved;let world=&saved.world;let content=&saved.content;
+    // What the story program recognised is told inside the threads it belongs to, and the rest of what was counted is the records.
+    let mut stories=Chapter::new("Stories");let mut records=Chapter::new("Records");
     let deaths=tab.events("death");
     let floor=tab.definition();
     // With one floor "the floor" says which; with more, each is named by its number.
@@ -438,14 +444,14 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
             Some(before)=>format!("The first death after floor {} fell was {} on day {}, in {}.",before.floor,names(saved,&first.actors),first.time.day(),ltok(first.location)),
         },[first.id]);
     }
-    chapters.push(beginnings);
+    records.paragraphs.extend(beginnings.paragraphs);
 
     let mut society=Chapter::new("Parties");
-    if recognised(tab,scores,a2_story::Chapter::Company,&mut society)==0 {
+    if recognised(tab,scores,a2_story::Chapter::Company,&mut stories)==0 {
         let formed=tab.events("party-formed");
         if let Some(first)=formed.first() {society.add(format!("There {} recorded {party} {}. One early meeting joined {} on day {}. Forming a party and sustaining it are different achievements: in this stretch, no group is recorded returning to the hunt together often enough to be told as one.",if formed.len()==1 {"was 1".to_owned()} else {format!("were {}",formed.len())},if formed.len()==1 {"formation"} else {"formations"},names(saved,&first.actors),first.time.day(),party=wtok(Word::Party,"party")),[first.id]);}
     }
-    if !society.paragraphs.is_empty(){chapters.push(society);}
+    records.paragraphs.extend(society.paragraphs);
 
     let mut work=Chapter::new("Work and trade");
     let commissions:Vec<_>=world.standing.commitments.iter().filter(|c|tab.tells(c.created)&&matches!(c.proposal,a2_protocol::Proposal::Commission{..})).collect();
@@ -457,7 +463,7 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
         work.add(format!("Players proposed {asked} {commissions} for equipment work; {done} {were} completed through the return and payment. An {upgrade} could fail even when the promised work was done. There {were_upgrades} {upgraded} recorded successful {upgrades_noun} for another player.",
             commissions=wtok(Word::Commission,if asked==1 {"commission"} else {"commissions"}),were=if done==1 {"was"} else {"were"},upgrade=wtok(Word::Upgrade,"upgrade"),were_upgrades=if upgraded==1 {"was"} else {"were"},upgrades_noun=if upgraded==1 {"upgrade"} else {"upgrades"}),upgrades.iter().take(3).map(|e|e.id));
     }
-    if recognised(tab,scores,a2_story::Chapter::Work,&mut work)==0 {
+    if recognised(tab,scores,a2_story::Chapter::Work,&mut stories)==0 {
         if let Some(upgrade)=upgrades.iter().max_by_key(|e|(scores[e.id.index()],std::cmp::Reverse(e.id))) {
             work.add(format!("One completed piece of work joined {}: on day {}, {} successfully brought the customer's weapon to +{}.",names(saved,&upgrade.actors[..2]),upgrade.time.day(),names(saved,&upgrade.actors[..1]),upgrade.value),[upgrade.id]);
         }
@@ -475,10 +481,10 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
             work.add(format!("The largest surviving purse belonged to {}, with {} {col} {at}. This player's {held} {}, and the history includes {}, alongside exchange proposals involving {}.",names(saved,&[wealthiest.id]),wealthiest.wallet,career,works::plural(i64::try_from(trades.len()).expect("trades fit"),"purchase, sale or completed trade","purchases, sales and completed trades"),works::plural(i64::try_from(partners.len()).expect("partners fit"),"other player","other players"),col=wtok(Word::Col,"col")),trades.iter().rev().take(2).map(|e|e.id));
         }
     }
-    if !work.paragraphs.is_empty(){chapters.push(work);}
+    records.paragraphs.extend(work.paragraphs);
 
     let mut consequences=Chapter::new("Consequences");
-    recognised(tab,scores,a2_story::Chapter::Consequences,&mut consequences);
+    recognised(tab,scores,a2_story::Chapter::Consequences,&mut stories);
     if consequences.paragraphs.is_empty()&&let Some(last)=deaths.last() {
         consequences.add(match tab.since {
             None=>format!("By day {}, the chronicle had recorded {} deaths. Its last recorded loss was {} in {}.",last.time.day(),deaths.len(),names(saved,&last.actors),ltok(last.location)),
@@ -488,11 +494,11 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
     if let Some(inherited)=tab.events("loot-after-death").first()&&inherited.actors.len()>=2 {
         consequences.add(format!("Possessions outlasted their owners too. On day {}, {} received an item after {} died.",inherited.time.day(),names(saved,&inherited.actors[..1]),names(saved,&inherited.actors[1..2])),[inherited.id]);
     }
-    if !consequences.paragraphs.is_empty(){chapters.push(consequences);}
+    records.paragraphs.extend(consequences.paragraphs);
 
     let mut nerve=Chapter::new("Nerve");
     // Storylets tell only the notable nerve stories; without one, the plain counts of breaks and holds still say how the stretch went.
-    if recognised(tab,scores,a2_story::Chapter::Nerve,&mut nerve)==0 {
+    if recognised(tab,scores,a2_story::Chapter::Nerve,&mut stories)==0 {
         let breaks=tab.events("broke");let holds=tab.events("held");
         let plural=|count:usize|if count==1 {""}else{"s"};
         if let Some(first)=breaks.first() {
@@ -504,14 +510,14 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
         }
         if nerve.paragraphs.is_empty() {nerve.add(format!("No one's nerve is recorded giving out or holding in {}.",if tab.since.is_some() {"this stretch"} else {"the run"}),[]);}
     }
-    chapters.push(nerve);
+    records.paragraphs.extend(nerve.paragraphs);
 
     let mut frontier=Chapter::new("Exploration");
     let discoveries=tab.events("discovery");
     if let Some(discovery)=discoveries.first() {
         frontier.add(format!("On day {}, {} discovered {}. {} new place{} {} discovered during {}.",discovery.time.day(),names(saved,&discovery.actors),ltok(discovery.location),discoveries.len(),if discoveries.len()==1 {""}else{"s"},if discoveries.len()==1 {"was"}else{"were"},if tab.since.is_some() {"this stretch"} else {"the run"}),[discovery.id]);
     }
-    recognised(tab,scores,a2_story::Chapter::Reach,&mut frontier);
+    recognised(tab,scores,a2_story::Chapter::Reach,&mut stories);
     // The deep places are this floor's own: its labyrinth and its boss room.
     let deep:Vec<_>=content.locations.iter().filter(|place|floor.is_none_or(|floor|floor.locations.contains(&place.id))&&matches!(place.kind,a2_content::LocationKind::Labyrinth|a2_content::LocationKind::Boss)).collect();
     if let Some(place)=deep.iter().filter(|place|world.players.iter().any(|p|p.map.been(place.id))).max_by_key(|place|(place.level_max,std::cmp::Reverse(place.id))) {
@@ -533,8 +539,13 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
         None=>"No boss attempt appears in this run's chronicle. The journeys, commissions and meetings above stopped short of a challenge to the floor's final enemy.".into(),
         Some(_)=>format!("No attempt on the boss of {} appears in the chronicle. The journeys, commissions and meetings above stopped short of a challenge to the floor's final enemy.",the_floor(false)),
     },[]);}
-    chapters.push(frontier);
+    records.paragraphs.extend(frontier.paragraphs);
 
+    let reckoning=a2_analysis::notability::Reckoning::new(world,content);
+    let told:Vec<threads::Story>=stories.paragraphs.into_iter().map(|paragraph|threads::Story {text:paragraph.text,evidence:paragraph.evidence}).collect();
+    chapters.extend(threads::chapters(tab,&reckoning,told));
+    if !records.paragraphs.is_empty() {records.title=threads_title(tab);chapters.push(records);}
+    chapters.extend(threads::gazette(tab,&reckoning));
     let mut ending_chapter=Chapter::new("Ending");
     let end_text=match (tab.state,&world.ended) {
         (FloorState::Cleared {boss},_)=>{
@@ -568,7 +579,7 @@ fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
     // The sidebar's world shortcut opens the floor guide without a mention, so the sheet joins
     // this tab's library here: the script finds it in every tab to read each tab's standings.
     ctx.key(Ref::Directory(sheets::Directory::Floor));
-    let story=chapters.iter().enumerate().map(|(index,chapter)|context! {anchor=>tab.anchor(index),title=>chapter.title}).collect::<Vec<_>>();
+    let story=chapters.iter().enumerate().map(|(index,chapter)|context! {anchor=>tab.anchor(index),title=>chapter.title.clone()}).collect::<Vec<_>>();
     // Three short lists and not one long one: the run at a glance, its story, and its records.
     let glance:Vec<_>=panels::nav(ctx,tab,panels::Place::Header).into_iter().chain(panels::nav(ctx,tab,panels::Place::BeforeChapters)).collect();
     ctx.assets.render("sidebar.html",context! {
@@ -605,7 +616,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
         // A fight a chapter has already opened is not offered again by a later paragraph of it.
         let mut shown=BTreeSet::new();
         let paragraphs:Vec<_>=chapter.paragraphs.iter().map(|paragraph|html(rich(&ctx,&paragraph.text)+&ctx.fights(&paragraph.evidence,&mut shown)+&ctx.work_chips(&paragraph.evidence)+&ctx.expedition_chips(&paragraph.evidence))).collect();
-        context! {anchor=>tab.anchor(index),title=>chapter.title,paragraphs}
+        context! {anchor=>tab.anchor(index),title=>chapter.title.clone(),paragraphs}
     }).collect();
     let story=assets.render("story.html",context! {
         dek,unscored=>if saved.decisions.is_empty() {Some(ctx.say_plain("reasons-unscored",&[]))} else {None},

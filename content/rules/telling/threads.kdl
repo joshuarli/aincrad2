@@ -1,0 +1,39 @@
+pack "telling"
+
+// The world told as threads: the most notable connected stories of a stretch, a front page,
+// what else was said, and a gazette of the days nearest its end.
+
+template "thread-open" { text "It began on day {first} and was last heard of on day {last}. It was about {cast}." }
+template "thread-stage" { text "Day {day}: {sentence}" }
+template "thread-close" { text "The last of it came on day {day}." }
+
+template "thread-title-death" { text "The death of {who}" }
+template "thread-title-bled-out" { text "The death of {who}" }
+template "thread-title-boss-cleared" { text "The fall of the floor's lord" }
+template "thread-title-boss-attempt" { text "The march on the floor's lord" }
+template "thread-title-last-attack" { text "The last blow, and whose it was" }
+template "thread-title-boss-retreat" { text "A march that turned back" }
+template "thread-title-commitment-broken" { text "{who} and a broken promise" }
+template "thread-title-commitment-refused" { text "{who} and a promise remembered" }
+template "thread-title-wedding" { text "The wedding of {who}" }
+template "thread-title-widowed" { text "{who} widowed" }
+template "thread-title-affair-discovered" { text "{who} and an affair found out" }
+template "thread-title-affair-accused" { text "{who} accused" }
+template "thread-title-fidelity-breached" { text "{who} and a broken vow" }
+template "thread-title-near-death" { text "{who} nearly lost" }
+template "thread-title-lasting-injury" { text "What the dark cost {who}" }
+template "thread-title-guild-leader-deposed" { text "A leader unseated" }
+template "thread-title-nerve-broken" { text "{who} and a nerve that broke" }
+template "thread-title-hidden-water-found" { text "{who} and a hidden water" }
+template "thread-title-other" { text "The matter of {who}" }
+
+template "front-title" { text "The front page" }
+template "front-headlines" { text "The ten things most told of this stretch:" }
+template "front-people" { text "The people it was about:" }
+template "front-person" { text "{who}: {sentence}" }
+
+template "meanwhile-title" { text "Meanwhile" }
+template "records-title" { text "Records" }
+template "gazette-title" { text "Gazette" }
+template "gazette-day" { text "Day {day}, {town}: {sentences}" }
+template "thread-repeat" { text "{text} It happened {times}." }

@@ -1,8 +1,8 @@
 pack "telling"
 
-sentence "stole" "{thief} took goods at {loc}." stakes=700
-sentence "robbed" "{thief} robbed {victim} at {loc}." stakes=700
-sentence "caught-stealing" "{witness} saw {thief} with another person's goods at {loc}." stakes=700
+sentence "stole" "{thief} took goods at {loc}." stakes=150
+sentence "robbed" "{thief} robbed {victim} at {loc}." stakes=150
+sentence "caught-stealing" "{witness} saw {thief} with another person's goods at {loc}." stakes=300
 sentence "bribe-offered" "{briber} offered {witness} {amount} col for their voice at {loc}."
 sentence "bribe-taken" "{witness} took {amount} col from {briber} at {loc}." stakes=700
 sentence "bribe-refused" "{witness} refused {briber}'s offer at {loc}."
