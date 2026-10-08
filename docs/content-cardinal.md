@@ -420,6 +420,21 @@ scale "skill-proficiency" {
   stat's value is `floor((base + flats) × max(0, 1000 + scales) / 1000)`; one
   condition moves a fight attribute by two points at most. Thirteen scales are named
   by the runtime (§10) and must be present.
+- An authored `cast` member may carry `combat-multiplier 5` (a positive integer;
+  omitted means 1). This multiplies world maximum HP at birth and level gain,
+  and the five battle attributes after ordinary personal modifiers: might, agility,
+  endurance, perception and will. Experience, levels, skill ranks, sheet points,
+  personality and money keep their ordinary values. Battle statistics derived from
+  those attributes still obey the battle pack's authored caps.
+- `affinity "<cast name>" 800` gives a cast member a directed initial affinity,
+  bounded to -1000..1000. Each target is named at most once and cannot be the
+  member themself. The target must be authored but need not appear in a smaller
+  population; absent targets create no edge. An affinity can override the affinity
+  of a prior friend without changing its other dimensions. Otherwise it creates
+  a non-friend tie with zero trust, familiarity and respect. Reciprocity is
+  authored separately. These ties evolve normally and imply no courtship or
+  relationship agreement. Kirito and Asuna have multiplier 5 and reciprocal
+  affinity 800 in the shipped cast.
 - A `rel-rule` with `memory #true` needs a `memory` declaration of the same name.
 - Optional armor preparation is authored as ordinary Level Up and Clear Boss
   methods: travel through `known-armor-vendor-location`, then the shared buy act

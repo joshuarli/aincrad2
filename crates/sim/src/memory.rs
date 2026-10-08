@@ -585,8 +585,8 @@ fn background_def_backing(value: &a2_content::BackgroundDef) -> u64 {
 }
 
 fn cast_def_backing(value: &a2_content::CastDef) -> u64 {
-    let a2_content::CastDef {id: _, gender: _, name, handle: _, real_name, tier: _, sheet, temperament, weapon_type: _, friends, starts, starts_with} = value;
-    string_backing(name) + string_backing(real_name) + sheet_backing(sheet) + vec_backing(temperament) + vec_backing(friends) + string_backing(starts) + vec_backing(starts_with)
+    let a2_content::CastDef {id: _, gender: _, name, handle: _, real_name, tier: _, sheet, temperament, weapon_type: _, friends, combat_multiplier: _, affinities, starts, starts_with} = value;
+    string_backing(name) + string_backing(real_name) + sheet_backing(sheet) + vec_backing(temperament) + vec_backing(friends) + vec_backing(affinities) + string_backing(starts) + vec_backing(starts_with)
 }
 
 fn material_def_backing(value: &a2_content::MaterialDef) -> u64 {

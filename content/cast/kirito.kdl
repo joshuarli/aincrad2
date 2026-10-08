@@ -12,6 +12,8 @@ cast "kirito" {
     budget 40
     comfort-food "curry rice made hot enough to sting"
     weapon-type "sword"
+    combat-multiplier 5
+    affinity "asuna" 800
     temperament "boldness" end="high" level=4
     temperament "ambition" end="high" level=3
     temperament "curiosity" end="high" level=3

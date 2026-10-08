@@ -32,7 +32,7 @@ and deterministic ordering remain code contracts. Invalid bounds, overflows and 
 compilation or bridge validation.
 
 Both world and battle pack fingerprints include the effective calibration
-identity. A saved pack is not recalibrated when loaded. World pack format 49 and
+identity. A saved pack is not recalibrated when loaded. World pack format 50 and
 battle pack format 14 require older compiled packs to be rebuilt; use their frozen
 producer to inspect older run evidence. Controller protocol 26, world save format
 46 are unchanged. Run format 15 stores one lossless encoded chronicle and makes

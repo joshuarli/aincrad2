@@ -158,13 +158,18 @@ Current versions:
 | Constant | Value | Defined in |
 |---|---|---|
 | `PROTOCOL_VERSION` | 26 | `crates/protocol/src/lib.rs` |
-| `PACK_FORMAT` | 49 | `crates/content/src/lib.rs` |
+| `PACK_FORMAT` | 50 | `crates/content/src/lib.rs` |
 | `BATTLE_PACK_FORMAT` | 14 | `crates/battle/src/pack.rs` |
 | `NARRATION_FORMAT` | 12 | `crates/battle-text/src/pack.rs` |
 | `STORY_FORMAT` | 4 | `crates/story/src/lib.rs` |
 | `SCENARIO_FORMAT` | 5 | `crates/battle/src/scenario.rs` |
 | `SAVE_FORMAT` | 46 | `crates/sim/src/world.rs` |
 | `RUN_FORMAT` | 15 | `crates/worldlab/src/storage.rs` |
+
+Pack 50 adds each cast member's positive combat multiplier and directed initial
+cast affinities. The multiplier applies to maximum HP and the five primary battle
+attributes; the affinities seed ordinary relationship edges at birth. Runtime
+player state and the controller protocol retain their existing formats.
 
 Protocol 26 replaces the single optional armor piece with five named slots. Pack
 46 adds each armor item's slot and the authored general nerve gain share.

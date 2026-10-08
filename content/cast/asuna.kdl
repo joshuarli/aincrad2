@@ -12,6 +12,8 @@ cast "asuna" {
     budget 40
     comfort-food "the housekeeper's miso soup with plain white rice"
     weapon-type "rapier"
+    combat-multiplier 5
+    affinity "kirito" 800
     temperament "ambition" end="high" level=5
     temperament "longing" end="high" level=5
     temperament "boldness" end="high" level=3

@@ -242,8 +242,9 @@ definition!(
     /// where they stand on the temperament axes their author chose (every other axis is
     /// drawn as anyone's is), the kind of weapon they carry, who their friends were on the
     /// first day, their first evening in words, and the conditions they begin it with.
-    /// All of it is read once, when the person is made; after that they are anyone.
-    CastDef { id:CastId, gender:a2_base::Gender, name:String, handle:NameId, real_name:String, tier:CastTier, sheet:crate::sheet::Sheet, temperament:Vec<(TraitId,Permille)>, weapon_type:WeaponTypeId, friends:Vec<CastId>, starts:String, starts_with:Vec<ConditionId> });
+    /// Affinities seed ordinary directed ties; the positive combat multiplier scales
+    /// maximum HP and the five battle attributes as the person grows.
+    CastDef { id:CastId, gender:a2_base::Gender, name:String, handle:NameId, real_name:String, tier:CastTier, sheet:crate::sheet::Sheet, temperament:Vec<(TraitId,Permille)>, weapon_type:WeaponTypeId, friends:Vec<CastId>, combat_multiplier:core::num::NonZeroU16, affinities:Vec<(CastId,a2_base::Signed)>, starts:String, starts_with:Vec<ConditionId> });
 /// One thing a fighting style asks of a person before it is theirs.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum StyleNeed {
@@ -407,6 +408,12 @@ impl crate::Content {
     pub fn cast_present(&self)->impl Iterator<Item=&CastDef> {
         let population=&self.population;
         self.cast.iter().filter(move |member|population.cast&&(member.tier!=CastTier::Extended||population.count>=population.cast_extended_from)).take(usize::from(population.count))
+    }
+    /// Authored people occupy their selected spawn slots for the entire run. Filtering
+    /// the extended cast must match birth; generated slots have the ordinary baseline.
+    pub fn cast_combat_multiplier(&self,player:PlayerId)->core::num::NonZeroU16 {
+        if player.index()>=self.cast.len() {return core::num::NonZeroU16::MIN;}
+        self.cast_present().nth(player.index()).map_or(core::num::NonZeroU16::MIN,|member|member.combat_multiplier)
     }
     /// Where a temperament value stands on its axis: the end it leans to and how far, from
     /// 0 at the middle to 5. The level is the rung of the `temperament-level` scale that

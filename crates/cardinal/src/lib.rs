@@ -958,6 +958,48 @@ mod tests {
     }
 
     #[test]
+    fn cast_combat_multipliers_and_affinities_are_validated_without_clamping() {
+        let fixture=Fixture::new();
+        let pack=compile(&fixture.dir).unwrap();
+        assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
+        let named=|name:&str|pack.cast.iter().find(|member|member.name==name).unwrap();
+        let (kirito,asuna,klein)=(named("kirito"),named("asuna"),named("klein"));
+        assert_eq!((kirito.combat_multiplier.get(),asuna.combat_multiplier.get(),klein.combat_multiplier.get()),(5,5,1));
+        assert_eq!(kirito.affinities,vec![(asuna.id,a2_base::Signed::new(800))]);
+        assert_eq!(asuna.affinities,vec![(kirito.id,a2_base::Signed::new(800))]);
+        assert!(klein.affinities.is_empty());
+        let multiple=Fixture::new();
+        multiple.replace("kirito.kdl","affinity \"asuna\" 800","affinity \"asuna\" 800\n    affinity \"klein\" -1000");
+        let compiled=compile(&multiple.dir).unwrap();
+        assert_eq!(compiled.cast.iter().find(|member|member.name=="kirito").unwrap().affinities.len(),2);
+        for value in [-1000,0,1000] {
+            let fixture=Fixture::new();
+            fixture.replace("kirito.kdl","affinity \"asuna\" 800",&format!("affinity \"asuna\" {value}"));
+            let pack=compile(&fixture.dir).unwrap();
+            let member=pack.cast.iter().find(|member|member.name=="kirito").unwrap();
+            assert_eq!(member.affinities[0].1.get(),value);
+        }
+        for (written,message) in [
+            ("combat-multiplier 0","combat-multiplier must be positive"),
+            ("combat-multiplier 5\n    combat-multiplier 6","duplicate field combat-multiplier"),
+            ("combat-multiplier -1","invalid combat-multiplier"),
+            ("combat-multiplier 65536","invalid combat-multiplier"),
+            ("combat-multiplier \"five\"","combat-multiplier must be an integer"),
+            ("affinity \"asuna\" 1001","affinity must be within -1000..1000"),
+            ("affinity \"asuna\" 800 900","affinity requires 2 positional argument(s)"),
+            ("affinity \"asuna\" -1001","affinity must be within -1000..1000"),
+            ("affinity \"heathcliff\" 800","unknown cast heathcliff"),
+            ("affinity \"kirito\" 800","kirito is an affinity once, and nobody is their own"),
+            ("affinity \"asuna\" 800\n    affinity \"asuna\" 700","asuna is an affinity once, and nobody is their own"),
+        ] {
+            let fixture=Fixture::new();
+            fixture.replace("kirito.kdl","    combat-multiplier 5\n    affinity \"asuna\" 800\n",&format!("    {written}\n"));
+            let error=compile(&fixture.dir).unwrap_err().to_string();
+            assert!(error.contains("kirito.kdl:")&&error.contains(message),"{error}");
+        }
+    }
+
+    #[test]
     fn identity_is_authored_and_population_gender_weights_are_validated() {
         use a2_base::Gender;
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();

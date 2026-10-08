@@ -341,6 +341,18 @@ impl World {
             let attribute=self.links.fight_attributes[moved as usize].unwrap_or_else(||panic!("the battle pack has no attribute named {}",moved.name()));
             match attributes.iter_mut().find(|(known,_)|*known==attribute) {Some(entry)=>entry.1+=points,None=>attributes.push((attribute,species.attributes.get(attribute.index()).copied().unwrap_or(0)+points))}
         }
+        // The authored baseline scales the person's complete attributes, including
+        // ordinary gifts and current conditions. Experience retains its own progression.
+        let multiplier=i32::from(self.content.cast_combat_multiplier(id).get());
+        if multiplier!=1 {
+            for &moved in FightAttribute::ALL {
+                let attribute=self.links.fight_attributes[moved as usize].unwrap_or_else(||panic!("the battle pack has no attribute named {}",moved.name()));
+                match attributes.iter_mut().find(|(known,_)|*known==attribute) {
+                    Some(entry)=>entry.1=entry.1.checked_mul(multiplier).expect("combat attribute fits"),
+                    None=>attributes.push((attribute,species.attributes[attribute.index()].checked_mul(multiplier).expect("combat attribute fits"))),
+                }
+            }
+        }
         let mut equipment=Vec::new();let mut proficiency=player.fighting.build.proficiency.clone();
         if let Some(item)=player.weapon&&let Some(kind)=self.links.equipment[self.items[item.index()].kind.index()] {
             let (instance,def)=(&self.items[item.index()],&pack.equipment[kind.index()]);let world_kind=&self.content.items[instance.kind.index()];

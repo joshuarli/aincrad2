@@ -466,6 +466,88 @@ mod tests {
     }
 
     #[test]
+    fn kirito_and_asuna_start_with_exceptional_combat_stats_and_mutual_affinity() {
+        let (content,battle)=shipped();
+        let world=World::new(&content,&battle,3);
+        let person=|name:&str|world.players.iter().find(|player|content.names[player.name.index()]==name).unwrap().id;
+        let (kirito,asuna)=(person("Kirito"),person("Asuna"));
+        for id in [kirito,asuna] {
+            let player=&world.players[id.index()];
+            assert_eq!((player.body.level,player.body.hp,player.body.hp_max),(1,content.tuning.hp_at_level(1)*5,content.tuning.hp_at_level(1)*5));
+            let actor=world.combatant(id,a2_battle::ActorId(0),false,&[]);
+            let bridge=battle.bridge.as_ref().unwrap();
+            let species=&battle.species[bridge.player_species.index()];
+            for &attribute in FightAttribute::ALL {
+                let kind=battle.attributes.iter().position(|name|name==attribute.name()).unwrap();
+                let base=bridge.attributes.iter().find(|(known,_,_)|known.index()==kind).map_or(species.attributes[kind],|(_,base,_)|*base);
+                let ordinary=base+world.stat(id,Stat::Fight(attribute),0);
+                assert_eq!(actor.attributes.iter().find(|(known,_)|known.index()==kind).unwrap().1,ordinary*5,"{} {}",content.names[player.name.index()],attribute.name());
+            }
+            let with=if id==kirito {asuna}else{kirito};
+            let tie=player.relations.iter().find(|tie|tie.to==with).unwrap();
+            assert_eq!((tie.affinity.get(),tie.trust.get(),tie.familiarity.get(),tie.friend),(800,0,0,false));
+            assert_eq!(player.romance,Default::default());
+        }
+        let ordinary=&world.players[person("Klein").index()];
+        assert_eq!(ordinary.body.hp_max,content.tuning.hp_at_level(1));
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn authored_combat_baselines_survive_growth_and_other_people_are_unchanged() {
+        let (content,battle)=shipped();
+        let mut ordinary=content.clone();
+        for member in &mut ordinary.cast {member.combat_multiplier=core::num::NonZeroU16::MIN;}
+        let (mut world,plain)=(World::new(&content,&battle,3),World::new(&ordinary,&battle,3));
+        for (player,baseline) in world.players.iter().zip(&plain.players) {
+            let multiplier=content.cast_combat_multiplier(player.id).get();
+            if multiplier==1 {assert_eq!(player,baseline);} else {
+                let (boosted,normal)=(world.combatant(player.id,a2_battle::ActorId(0),false,&[]),plain.combatant(player.id,a2_battle::ActorId(0),false,&[]));
+                for (kind,name) in battle.attributes.iter().enumerate() {
+                    let species=&battle.species[battle.bridge.as_ref().unwrap().player_species.index()];
+                    let value=|actor:&a2_battle::CombatantSetup|actor.attributes.iter().find(|(held,_)|held.index()==kind).map_or(species.attributes[kind],|(_,value)|*value);
+                    assert_eq!(value(&boosted),value(&normal)*if FightAttribute::parse(name).is_some() {5}else{1});
+                }
+            }
+        }
+        let lead:Vec<_>=world.players.iter().filter(|player|content.cast_combat_multiplier(player.id).get()==5).map(|player|player.id).collect();
+        for id in lead {
+            world.players[id.index()].body.hp-=100;
+            world.gain_xp(id,content.tuning.xp_to_next(1));
+            let hp=content.tuning.hp_at_level(2)*5;
+            assert_eq!((world.players[id.index()].body.level,world.players[id.index()].body.hp_max,world.players[id.index()].body.hp),(2,hp,hp-100));
+            let before=world.combatant(id,a2_battle::ActorId(0),false,&[]);
+            world.setup_external(id,0).unwrap();
+            assert_eq!(world.combatant(id,a2_battle::ActorId(0),false,&[]),before);
+        }
+        assert_eq!(World::restore(&content,&battle,&world.snapshot()).unwrap().hash(),world.hash());
+    }
+
+    #[test]
+    fn cast_affinities_seed_existing_friendships_and_skip_absent_people() {
+        let (mut content,battle)=shipped();
+        let kirito=content.cast.iter().position(|member|member.name=="kirito").unwrap();
+        let klein=content.cast.iter().position(|member|member.name=="klein").unwrap();
+        let klein_id=content.cast[klein].id;
+        content.cast[kirito].affinities.push((klein_id,a2_base::Signed::new(-700)));
+        let mut world=World::new(&content,&battle,3);
+        let me=PlayerId(u32::try_from(kirito).unwrap());
+        let friend=PlayerId(u32::try_from(klein).unwrap());
+        let tie=world.players[me.index()].relations.iter().find(|tie|tie.to==friend).unwrap();
+        assert_eq!((tie.affinity.get(),tie.friend,tie.trust.get(),tie.familiarity.get()),(-700,true,content.world_physics.prior_friend_trust,content.world_physics.prior_friend_familiarity));
+        let asuna=world.players.iter().find(|player|content.names[player.name.index()]=="Asuna").unwrap().id;
+        world.relation_effect(me,asuna,a2_content::runtime::RelRuleName::Abandoned,EventId(0),None);
+        assert!(world.players[me.index()].relations.iter().find(|tie|tie.to==asuna).unwrap().affinity.get()<800);
+        assert_eq!(world.players[asuna.index()].relations.iter().find(|tie|tie.to==me).unwrap().affinity.get(),800);
+        content.population.count=u16::try_from(asuna.0+1).unwrap();
+        let small=World::new(&content,&battle,3);
+        let alone=small.players.iter().find(|player|content.names[player.name.index()]=="Asuna").unwrap();
+        assert!(alone.relations.is_empty());
+        assert_eq!(alone.body.hp_max,content.tuning.hp_at_level(1)*5);
+        small.validate_invariants().unwrap();
+    }
+
+    #[test]
     fn the_cast_take_the_first_places_as_written_and_everyone_after_them_is_who_they_were() {
         let (content,battle)=shipped();
         let mut without=content.clone();without.population.cast=false;
@@ -480,20 +562,27 @@ mod tests {
                 assert_eq!(player.traits[axis],written.unwrap_or(*drawn),"an axis nobody wrote is drawn as anyone's");
             }
             // Their friends are the ones written who are here, tied as the friends of a generated group are.
-            let friends:Vec<_>=member.friends.iter().filter(|friend|cast.iter().any(|other|other.id==**friend)).map(|friend|place(&world,&content.names[content.cast[friend.index()].handle.index()])).collect();
-            assert_eq!(player.relations.iter().map(|tie|tie.to).collect::<std::collections::BTreeSet<_>>(),friends.into_iter().collect());
+            let friends=member.friends.iter().filter(|friend|cast.iter().any(|other|other.id==**friend));
+            let affinities=member.affinities.iter().map(|(target,_)|target).filter(|target|cast.iter().any(|other|other.id==**target));
+            let expected:std::collections::BTreeSet<_>=friends.chain(affinities).map(|target|place(&world,&content.names[content.cast[target.index()].handle.index()])).collect();
+            assert_eq!(player.relations.iter().map(|tie|tie.to).collect::<std::collections::BTreeSet<_>>(),expected);
             let group=&plain.players[0].relations[0];
-            for tie in &player.relations {assert_eq!((tie.familiarity,tie.trust,tie.affinity,tie.respect,tie.friend),(group.familiarity,group.trust,group.affinity,group.respect,true));}
+            for tie in &player.relations {
+                let other=cast[tie.to.index()].id;
+                let written=member.affinities.iter().find(|(target,_)|*target==other).map(|(_,affinity)|*affinity);
+                let expected=if member.friends.contains(&other) {(group.familiarity,group.trust,written.unwrap_or(group.affinity),group.respect,true)} else {(Permille::ZERO,a2_base::Signed::new(0),written.unwrap(),Permille::ZERO,false)};
+                assert_eq!((tie.familiarity,tie.trust,tie.affinity,tie.respect,tie.friend),expected);
+            }
         }
         let kirito=&world.players[place(&world,"Kirito").index()];
         let boldness=content.traits.iter().find(|def|def.name=="boldness").unwrap().id;
         assert_eq!((kirito.traits[&boldness],kirito.sheet.budget,kirito.sheet.age),(Permille::new(900),40,14));
-        assert_eq!(kirito.relations.iter().map(|tie|tie.to).collect::<Vec<_>>(),[place(&world,"Klein")]);
+        assert_eq!(kirito.relations.iter().map(|tie|tie.to).collect::<std::collections::BTreeSet<_>>(),[place(&world,"Klein"),place(&world,"Asuna")].into_iter().collect());
         assert_eq!(world.players[place(&world,"Klein").index()].relations.len(),6,"his five, and the one he met that afternoon");
         // Asuna's one friend is among the extended cast, who are here in a world this large;
         // what she begins with is hers alone, beside the meal everyone arrives having eaten.
         let asuna=place(&world,"Asuna");
-        assert_eq!(world.players[asuna.index()].relations.len(),1);
+        assert_eq!(world.players[asuna.index()].relations.len(),2);
         for player in &world.players {assert_eq!(player.conditions.iter().map(|held|content.conditions[held.kind.index()].name.as_str()).collect::<Vec<_>>(),if player.id==asuna {vec!["broken-nerve","well-fed"]} else {vec!["well-fed"]});}
         // Everyone after them is who they would have been, in the groups of friends they would have had.
         for (now,then) in world.players.iter().zip(&plain.players).skip(cast.len()) {
@@ -509,7 +598,7 @@ mod tests {
         let mut large=content.clone();large.population.count=large.population.cast_extended_from;
         let world=World::new(&large,&battle,3);
         assert_eq!(world.players.iter().take(content.cast.len()).map(|player|player.name).collect::<Vec<_>>(),content.cast.iter().map(|member|member.handle).collect::<Vec<_>>());
-        assert_eq!(world.players[place(&world,"Asuna").index()].relations.iter().map(|tie|tie.to).collect::<Vec<_>>(),[place(&world,"Mito")]);
+        assert_eq!(world.players[place(&world,"Asuna").index()].relations.iter().map(|tie|tie.to).collect::<std::collections::BTreeSet<_>>(),[place(&world,"Mito"),place(&world,"Kirito")].into_iter().collect());
         world.validate_invariants().unwrap();
         // And one too small holds the first of them and nobody else.
         let mut small=content.clone();small.population.count=3;

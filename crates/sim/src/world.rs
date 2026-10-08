@@ -185,7 +185,7 @@ impl World {
             // Where an authored person stands on an axis is written; every other axis keeps what was drawn for it.
             if let Some(member)=authored {traits.extend(member.temperament.iter().copied());}
             let sheet=given.iter().find(|(who,_)|*who==id).map_or_else(||authored.map_or_else(||crate::sheet::generate(&self.content,self.seed,id),|member|member.sheet.clone()),|(_,sheet)|sheet.clone());
-            let hp=self.content.tuning.hp_at_level(1);
+            let hp=self.content.tuning.hp_at_level(1).checked_mul(u32::from(authored.map_or(1,|member|member.combat_multiplier.get()))).expect("starting HP fits");
             let name=authored.map_or(names[raw as usize],|member|member.handle);
             let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:*id,value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:a2_base::FixedVec::new(),intention:None,recent_shock:None,unproductive_training:Vec::new()};
             self.players.push(Player {id,name,gender,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,group:None,party:None,raid:None,expedition:None,wallet:population.wallet,
@@ -197,11 +197,20 @@ impl World {
             self.observe_facts(id);self.schedule(self.time,EventKind::Wake {player:id,generation:0});
             if let Some(member)=authored {for &condition in &member.starts_with {self.apply_condition(id,condition,1);}}
         }
-        // Whoever an authored person calls a friend, and is here, was a friend before the first day.
+        // Prior friends and directed affinities seed only ties to people present at birth.
         for (raw,member) in cast.iter().enumerate() {
             let mut friends:Vec<_>=member.friends.iter().filter_map(|friend|cast.iter().position(|other|other.id==*friend)).map(|at|PlayerId(u32::try_from(at).expect("players fit"))).collect();
             friends.sort();
             self.players[raw].relations.extend(friends.into_iter().map(|to|friend_from_before(to,&content.world_physics)));
+            for &(target,affinity) in &member.affinities {
+                let Some(at)=cast.iter().position(|other|other.id==target) else {continue;};
+                let to=PlayerId(u32::try_from(at).expect("players fit"));
+                let relations=&mut self.players[raw].relations;
+                if let Some(tie)=relations.iter_mut().find(|tie|tie.to==to) {tie.affinity=affinity;} else {
+                    relations.push(Relationship {fights:0,to,familiarity:Permille::ZERO,trust:a2_base::Signed::new(0),affinity,respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+                }
+            }
+            self.players[raw].relations.sort_by_key(|tie|tie.to);
         }
         // The groups of friends are formed among everybody else.
         let first=u16::try_from(cast.len()).expect("the cast is within the population");

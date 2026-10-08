@@ -601,6 +601,7 @@ impl World {
     pub(crate) fn gain_xp(&mut self,id:PlayerId,xp:u32)->u32 {
         let xp=u32::try_from(mul_div(i64::from(xp),self.rate(id,Stat::XpGain),1000)).expect("xp fits");
         let tuning=&self.content.tuning;
+        let multiplier=u32::from(self.content.cast_combat_multiplier(id).get());
         let p=&mut self.players[id.index()];
         let level_before=p.body.level;
         let mut remaining=u64::from(p.body.xp)+u64::from(xp);
@@ -610,7 +611,7 @@ impl World {
             remaining-=cost;
             p.body.level=p.body.level.checked_add(1).expect("level overflow");
             let before=p.body.hp_max;
-            p.body.hp_max=tuning.hp_at_level(p.body.level);
+            p.body.hp_max=tuning.hp_at_level(p.body.level).checked_mul(multiplier).expect("level HP fits");
             p.body.hp=p.body.hp.checked_add(p.body.hp_max.checked_sub(before).expect("maximum HP cannot decrease on level gain")).expect("HP fits");
         }
         p.body.xp=u32::try_from(remaining).expect("remainder XP fits");

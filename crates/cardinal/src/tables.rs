@@ -464,8 +464,16 @@ pub(super) fn compile(nodes:&[SourceNode],ids:&Ids,pack:&mut Content)->Result<()
         let dish=field(node,"comfort-food").ok_or_else(||source.error("missing string comfort-food"))?;
         let sheet=a2_content::sheet::Sheet {background:BackgroundId(r.reference("background","background")?),age:r.n("age")?,comfort_food:comfort_food(source,dish,pack)?,budget:r.n("budget")?,traits};
         let friends=children(node).iter().filter(|child|child.name()=="friend").map(|child|Ok(CastId(r.id("cast",named(source,child)?)?))).collect::<Result<_>>()?;
+        let multiplier=if field(node,"combat-multiplier").is_some() {r.opt_n::<u16>("combat-multiplier")?} else {1};
+        let combat_multiplier=core::num::NonZeroU16::new(multiplier).ok_or_else(||source.error("combat-multiplier must be positive"))?;
+        let affinities=children(node).iter().filter(|child|child.name()=="affinity").map(|child|{
+            let target=CastId(r.id("cast",named(source,child)?)?);
+            let affinity:i32=positional(&r,child,1)?;
+            if !(-1000..=1000).contains(&affinity) {return Err(source.error("affinity must be within -1000..1000"));}
+            Ok((target,a2_base::Signed::new(affinity)))
+        }).collect::<Result<_>>()?;
         let starts_with=children(node).iter().filter(|child|child.name()=="starts-with").map(|child|r.person_condition(named(source,child)?)).collect::<Result<_>>()?;
-        pack.cast.push(CastDef {id:CastId(r.own()?),gender,name:source.name()?.to_owned(),handle:NameId(r.id("name",&r.s("handle")?)?),real_name:text(node,"real-name").unwrap_or_default(),tier,sheet,temperament,weapon_type:WeaponTypeId(r.reference("weapon-type","weapon-type")?),friends,starts:r.s("starts")?,starts_with});
+        pack.cast.push(CastDef {id:CastId(r.own()?),gender,name:source.name()?.to_owned(),handle:NameId(r.id("name",&r.s("handle")?)?),real_name:text(node,"real-name").unwrap_or_default(),tier,sheet,temperament,weapon_type:WeaponTypeId(r.reference("weapon-type","weapon-type")?),friends,combat_multiplier,affinities,starts:r.s("starts")?,starts_with});
     }
     // A shelf adds to what a vendor declared elsewhere sells, after the vendor's own
     // stock and in source order, so a file that brings new goods can put them on a
@@ -617,6 +625,9 @@ fn validate_cast(nodes:&[SourceNode],pack:&Content)->Result<()> {
             let other=&pack.cast[friend.index()];
             if *friend==def.id || def.friends[..index].contains(friend) {return refuse(format!("{} is a friend once, and nobody is their own",other.name));}
             if !other.friends.contains(&def.id) {return refuse(format!("its friend {} does not name it back",other.name));}
+        }
+        for (index,(target,_)) in def.affinities.iter().enumerate() {
+            if *target==def.id||def.affinities[..index].iter().any(|(other,_)|other==target) {return refuse(format!("{} is an affinity once, and nobody is their own",pack.cast[target.index()].name));}
         }
         if def.starts.is_empty() {return refuse("starts says where the first evening finds them and cannot be empty".into());}
     }
@@ -838,7 +849,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
         "trait"=>&["family","title","describe","low","levels","weight","modifier","opposite","about-weapon","about-skill","node","feared","fears-creature","fears-place","earned-by"],
         "weapon-type"=>&["title"],
         "background"=>&["title","ages","cost","grant","comfort-food","first-line"],
-        "cast"=>&["handle","real-name","tier","gender","age","background","budget","comfort-food","weapon-type","temperament","trait","friend","starts","starts-with"],
+        "cast"=>&["handle","real-name","tier","gender","age","background","budget","comfort-food","weapon-type","temperament","trait","friend","combat-multiplier","affinity","starts","starts-with"],
         "boss"=>&["location","sentinel","reward","recommended-power","xp","col","phase","field","raid-min-level","raid-min-size"],
         "item"=>&["kind","rarity","attack","defense","per-plus","max-plus","durability","heal","buy-price","sell-price","weapon-type","armor-slot"],
         "vendor"=>&["location","smith","stock"],"shelf"=>&["stock"],"pages"=>&["teaches"],"briefing"=>&["teach"],
@@ -873,7 +884,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
     for child in children(&source.node) {
         let name=child.name();
         if !allowed.contains(&name){return Err(source.error(format!("unknown field {name}")));}
-        if !repeated.contains(&name) && !(shares && matches!(name,"weapon-type"|"gender")) && !seen.insert(name){return Err(source.error(format!("duplicate field {name}")));}
+        if !repeated.contains(&name) && !(shares && matches!(name,"weapon-type"|"gender")) && !(source.category()=="cast"&&name=="affinity") && !seen.insert(name){return Err(source.error(format!("duplicate field {name}")));}
         let positional_count=child.entries().iter().filter(|entry|entry.name().is_none()).count();
         let required=match name {
             "accusation-deeds"|"args"|"learns"|"chronicle"|"methods"|"party-xp"|"given-names"|"family-names"|"tier"|"finisher"|"low"|"levels"|"fears-creature"|"fears-place"=>None,
@@ -881,6 +892,7 @@ fn validate_fields(source:&SourceNode)->Result<()> {
             "strain"|"deed"|"karma"|"luck"|"ease"|"point"|"xp-danger"|"tavern-session"|"rung"|"ages"|"kit"=>Some(2),
             "modifier"=>Some(0),
             "caused"=>Some(0),
+            "affinity" if source.category()=="cast"=>Some(2),
             "trait" if source.category()=="population"=>Some(4),
             "trait"=>Some(2),
             _=>Some(1),

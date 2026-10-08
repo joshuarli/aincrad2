@@ -203,8 +203,8 @@ prestigious guild identified by a visible badge and their own Registry copy.
 
 All cohesion weights, normalization scales, contribution share and leadership
 multiplier are in the central calibration and persisted in the world pack.
-This adds no player state, controller fields or combat modifiers. The world pack
-format is 49 because its packed native scoring contract gained cohesion values;
+This adds no player state, controller fields or combat modifiers. World pack
+format 49 added cohesion values to the packed native scoring contract;
 older packs require their original producer. Campaign qualification remains
 separate from these decision rules.
 
