@@ -342,6 +342,7 @@ names!(Input {
     BelievedTrainingDangerMinusRiskTolerance => "believed-training-danger-minus-risk-tolerance",
     BelievedZoneDanger => "believed-zone-danger",
     BelievedZoneDangerMinusRiskTolerance => "believed-zone-danger-minus-risk-tolerance",
+    BossNavigationNeeded => "boss-navigation-needed",
     BossPatternConfidence => "boss-pattern-confidence",
     CanMake => "can-make",
     CanSlot => "can-slot",

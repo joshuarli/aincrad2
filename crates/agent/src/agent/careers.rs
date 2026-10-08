@@ -235,13 +235,14 @@ pub fn review_in_view(observation:&mut AgentView<'_>,content:&Content)->(MindSta
 
 pub fn review_counted_in_view(observation: &mut AgentView<'_>, content: &Content,diagnostics:Option<&crate::instrumentation::DecisionTallies>) -> (MindStatus, ReviewCause, Vec<GoalTransition>) {
     crate::allocation::phase(crate::allocation::Phase::Review, || {
-    let (mind, mut cause, transitions, cleaning_up, at) = match reviewed_goals(&Deliberation::counted(observation, content,diagnostics), content) {
-        Goals::Reviewed { mind, cause, transitions, cleaning_up, at } => (mind, cause, transitions, cleaning_up, at),
+    let (mind, mut cause, transitions, finishing_discovery, at) = match reviewed_goals(&Deliberation::counted(observation, content,diagnostics), content) {
+        Goals::Reviewed { mind, cause, transitions, finishing_discovery, at } => (mind, cause, transitions, finishing_discovery, at),
         Goals::Settled(mind, cause, transitions) => return (mind, cause, transitions),
     };
     let held = std::mem::replace(&mut observation.mind, mind);
-    // Method scoring cannot replace a protected intention or one still following a quest.
-    let keep_intention = observation.mind.intention.as_ref().is_some_and(|intention| cleaning_up || at < intention.protected_until);
+    // A discovery plan keeps its remaining exploration through goal completion.
+    // Other plans compete normally once their protection deadline expires.
+    let keep_intention = observation.mind.intention.as_ref().is_some_and(|intention| finishing_discovery || at < intention.protected_until);
     if let Some(counts)=diagnostics {counts.note(crate::instrumentation::Stage::MethodRetention,None,if keep_intention {Err(crate::instrumentation::Reason::Protected)}else{Ok(())});}
     let chosen = if keep_intention { None } else {
         let reviewed = Deliberation::counted(observation, content,diagnostics);
@@ -282,9 +283,9 @@ pub fn review_counted_in_view(observation: &mut AgentView<'_>, content: &Content
 enum Goals {
     /// Nothing further to weigh: this is the review_view's answer.
     Settled(MindStatus, ReviewCause, Vec<GoalTransition>),
-    /// Career and goals are reviewed and a method is still to be chosen. `cleaning_up`
-    /// says an accepted quest is still being seen through; `at` is the time.
-    Reviewed { mind: MindStatus, cause: ReviewCause, transitions: Vec<GoalTransition>, cleaning_up: bool, at: SimTime },
+    /// Career and goals are reviewed and a method is still to be chosen. Remaining
+    /// discovery exploration preserves that plan; `at` is the time.
+    Reviewed { mind: MindStatus, cause: ReviewCause, transitions: Vec<GoalTransition>, finishing_discovery: bool, at: SimTime },
 }
 
 /// The first half of a review_view: career and goals, judged with the mind as it stands.
@@ -437,7 +438,7 @@ fn reviewed_goals(view: &Deliberation<'_, '_>, content: &Content) -> Goals {
         }
     }
     for goal in &mut mind.goals { goal.progress = goal_progress(view, content, goal); }
-    Goals::Reviewed { mind, cause, transitions, cleaning_up: quest_cleanup.is_some()||discovery_cleanup.is_some(), at: now(view) }
+    Goals::Reviewed { mind, cause, transitions, finishing_discovery: discovery_cleanup.is_some(), at: now(view) }
 }
 
 #[cfg(test)]
@@ -616,6 +617,51 @@ mod tests {
         actor.me.level += 1;
         let (_, completed) = review_with_cause(&actor, &content);
         assert_eq!(completed, ReviewCause::GoalCompleted);
+    }
+
+    fn accepted_quest_with_formed_raid()->(Content,Observation) {
+        let mut content=pack();
+        content.verbs.push(VerbDef {id:VerbId(2),name:"turn-in".into(),kind:VerbKind::Act,resolver:"turn-in".into(),describe:String::new(),min_minutes:0,max_minutes:0,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
+        content.methods[0].steps.push(StepDef {operator:StepOperator::Verb(VerbId(2)),selector:None,argument:None,until:None});
+        let mut actor=view();
+        actor.me.quests.push(QuestStatus {quest:QuestId(0),description:"Collect".into(),location:LocationId(0),needs:ItemRequirement {kind:ItemKindId(0),qty:2},reward:ItemKindId(1),accepted:true,completed:false});
+        actor.mind=review(&actor,&content);
+        content.bosses.push(BossDef {id:BossId(0),name:"boss".into(),location:LocationId(2),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:100,xp:0,col:0,field:false,raid_min_level:3,raid_min_size:3});
+        content.considerations.push(ConsiderationDef {id:ConsiderationId(2),name:"formed-raid-member".into(),input:"formed-raid-member".into(),argument:None,curve:CurveId(0),weight:0,says:String::new()});
+        content.goals.push(GoalDef {id:GoalKindId(1),name:"clear-boss".into(),complete:"boss-defeated".into(),abandon_after_failures:3,abandon_if:Vec::new(),methods:vec![MethodId(1)]});
+        content.methods.push(MethodDef {id:MethodId(1),name:"continue-formed-raid".into(),goal:GoalKindId(1),min_minutes:60,considerations:vec![WeightedConsideration {consideration:ConsiderationId(2),gate:true}],steps:vec![StepDef {operator:StepOperator::Verb(VerbId(0)),selector:Some("own-raid-boss-room".into()),argument:None,until:None}],says:String::new()});
+        content.careers[0].goals.push((GoalKindId(1),1000));
+        actor.me.raid=Some(RaidStatus {id:RaidId(0),boss:BossId(0),leader:actor.me.id,members:vec![actor.me.id,PlayerId(1),PlayerId(2)],next_action:None});
+        actor.mind.last_review_day=None;
+        (content,actor)
+    }
+
+    #[test]
+    fn an_expired_quest_plan_competes_with_a_formed_raid_without_losing_the_quest() {
+        let (content,mut actor)=accepted_quest_with_formed_raid();
+        let quests=actor.me.quests.clone();
+        actor.time.minute_of_day+=240;
+        let (mind,cause)=review_with_cause(&actor,&content);
+        actor.mind=mind;
+        assert_eq!(cause,ReviewCause::Voluntary);
+        assert_eq!(actor.mind.intention.as_ref().unwrap().method,MethodId(1));
+        assert_eq!(decide(&actor,&content).action,Action::Travel {to:LocationId(2)});
+        assert_eq!(actor.me.quests,quests);
+        assert!(crate::agent::fixtures::trace(&actor,&content).retention.unwrap().retained);
+    }
+
+    #[test]
+    fn a_quest_plan_keeps_its_protection_and_ordinary_inertia_margin() {
+        for protected in [true,false] {
+            let (mut content,mut actor)=accepted_quest_with_formed_raid();
+            actor.time.minute_of_day+=if protected {60}else{240};
+            if !protected {content.careers[0].goals[1].1=700;}
+            let (mind,cause)=review_with_cause(&actor,&content);
+            actor.mind=mind;
+            assert_eq!(cause,ReviewCause::Retained);
+            assert_eq!(actor.mind.intention.as_ref().unwrap().method,MethodId(0));
+            assert!(actor.me.quests[0].accepted&&!actor.me.quests[0].completed);
+        }
     }
 
     #[test]

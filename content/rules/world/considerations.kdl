@@ -176,6 +176,13 @@ consideration "knows-npc-smith" {
     weight 0
 }
 
+consideration "boss-navigation-needed" {
+    says "still needing to learn a usable way to the boss"
+    input "boss-navigation-needed"
+    curve "boolean-gate"
+    weight 0
+}
+
 consideration "frontier-information-gain" {
     says "how much there was still to learn of the frontier"
     input "frontier-information-gain"

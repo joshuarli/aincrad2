@@ -25,6 +25,7 @@ pub fn input(view: &Deliberation, content: &Content, name: Input, argument: Opti
                 && information_gain(view, content, location.id) > 0 && route(view, content, location.id).is_some() && risk(view, content, location.id) > 0) { 1000 } else { 0 },
         Input::NeedsNewTrainingZone => if training_zone(view, content).is_none() { 1000 } else { 0 },
         Input::BelievedTrainingDangerMinusRiskTolerance => training_zone(view, content).map_or(1000, |location| risk(view, content, location)),
+        Input::BossNavigationNeeded => boss_navigation_needed(view, content),
         Input::FrontierInformationGain => frontier(view, content).map_or(0, |location| information_gain(view, content, location)),
         Input::RecruitmentFrontierInformationGain => recruitment_frontier(view, content).map_or(0, |location| information_gain(view, content, location)),
         Input::KnownZoneInformationGain => hunting_zone(view, content, false).map_or(0, |location| information_gain(view, content, location)),
@@ -89,6 +90,18 @@ pub fn input(view: &Deliberation, content: &Content, name: Input, argument: Opti
     }
 }
 
+// A formed raid supplies the destination. Other explorers prepare for the first
+// boss they believe still stands, using only their own usable route knowledge.
+fn boss_navigation_needed(view: &Deliberation, content: &Content) -> i32 {
+    let boss = match &view.me.raid {
+        Some(raid) => Some(&content.bosses[raid.boss.index()]),
+        None => standing_boss(view, content),
+    };
+    let Some(boss) = boss.filter(|boss| !content.is_retired(boss.id) && !content.is_retired(boss.location) && !believes_fallen(view, content, boss.id)) else { return 0; };
+    if view.me.location == boss.location { return 0; }
+    if knows_location(view, content, boss.location) && route(view, content, boss.location).is_some() { 0 } else { 1000 }
+}
+
 pub(super) fn scores(view: &Deliberation, content: &Content, refs: &[WeightedConsideration], base: i32) -> (i32, bool, Vec<Reason>) {
     let mut terms = Vec::new();
     let (total, allowed, _) = evaluate_scores(view, content, refs, base, |id, weight| {
@@ -143,6 +156,144 @@ pub(super) fn top_reasons(mut terms: Vec<Reason>) -> Vec<Reason> {
 mod tests {
     use super::*;
     use crate::agent::fixtures::{decide,subjective,pack,view};
+
+    fn boss_scout_fixture() -> (Content, Observation) {
+        use a2_content::{BossDef, ConsiderationDef, GoalDef, MethodDef};
+        let mut content = pack();
+        content.locations[2].kind = a2_content::LocationKind::Boss;
+        content.verbs[1].name = "explore".into();
+        content.verbs[1].resolver = "explore".into();
+        content.bosses.push(BossDef { id: BossId(0), name: "boss".into(), location: LocationId(2), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0, field: false, raid_min_level: 0, raid_min_size: 1 });
+        content.goals[0].name = "clear-boss".into();
+        content.goals[0].complete = "ongoing".into();
+        content.goals.push(GoalDef { id: GoalKindId(1), name: "discover".into(), complete: "ongoing".into(), abandon_after_failures: 3, abandon_if: vec![], methods: vec![MethodId(1)] });
+        content.considerations.push(ConsiderationDef { says: String::new(), id: ConsiderationId(2), name: "frontier-information-gain".into(), input: "frontier-information-gain".into(), argument: None, curve: CurveId(0), weight: 700 });
+        content.methods[0].name = "scout-boss-room".into();
+        content.methods[0].considerations = vec![WeightedConsideration { consideration: ConsiderationId(2), gate: true }];
+        content.methods[0].steps[0].selector = Some("frontier-target".into());
+        content.methods.push(MethodDef { id: MethodId(1), name: "explore-frontier".into(), goal: GoalKindId(1), ..content.methods[0].clone() });
+        content.considerations.push(ConsiderationDef { says: String::new(), id: ConsiderationId(3), name: "boss-navigation-needed".into(), input: "boss-navigation-needed".into(), argument: None, curve: CurveId(0), weight: 0 });
+        content.methods[0].considerations.push(WeightedConsideration { consideration: ConsiderationId(3), gate: true });
+        let mut actor = view();
+        actor.me.level = 8;
+        actor.beliefs.push(crate::agent::fixtures::zone_belief(2, 1));
+        actor.beliefs.last_mut().unwrap().fact.kind = FactKindId(0);
+        actor.mind.goals = (0..2).map(|id| GoalStatus { kind: GoalKindId(id), origin: GoalOrigin::Career(CareerId(0)), abandonment: vec![], target: 0, priority: 600, progress: Permille::ZERO, failures: 0, created: SimTime::ZERO }).collect();
+        (content, actor)
+    }
+
+    #[test]
+    fn complete_boss_navigation_disallows_scouting_without_blocking_discovery() {
+        let (mut content, actor) = boss_scout_fixture();
+        let observed = subjective(&actor, &mut content);
+        let deliberation = Deliberation::new(&observed, &content);
+        assert!(input(&deliberation, &content, Input::FrontierInformationGain, None) > 0);
+        assert!(route(&deliberation, &content, LocationId(2)).is_some());
+        let candidates = method_candidates(&deliberation, &content);
+        assert!(!candidates.iter().find(|candidate| candidate.id == 0).unwrap().allowed, "knowing a usable boss route removes the boss scouting purpose");
+        assert!(candidates.iter().find(|candidate| candidate.id == 1).unwrap().allowed, "independent discovery still has useful ground to explore");
+    }
+
+    fn navigation_need(actor: &Observation, content: &mut Content) -> i32 {
+        let observed = subjective(actor, content);
+        input(&Deliberation::new(&observed, content), content, Input::BossNavigationNeeded, None)
+    }
+
+    #[test]
+    fn unknown_boss_room_and_incomplete_route_keep_scouting_available() {
+        let (mut content, mut actor) = boss_scout_fixture();
+        actor.here.routes.retain(|way| way.to != LocationId(2));
+        actor.beliefs.retain(|held| held.fact.kind != FactKindId(0));
+        for known_room in [false, true] {
+            if known_room {
+                let mut room = crate::agent::fixtures::zone_belief(2, 1);
+                room.fact.kind = FactKindId(0);
+                actor.beliefs.push(room);
+            }
+            assert_eq!(navigation_need(&actor, &mut content), 1000);
+            let observed = subjective(&actor, &mut content);
+            let candidates = method_candidates(&Deliberation::new(&observed, &content), &content);
+            assert!(candidates.iter().find(|candidate| candidate.id == 0).unwrap().allowed);
+            assert!(candidates.iter().find(|candidate| candidate.id == 1).unwrap().allowed);
+        }
+        actor.map.ways.push(a2_protocol::MapWay { from: LocationId(1), to: LocationId(2), minutes: 20, open: true });
+        assert_eq!(navigation_need(&actor, &mut content), 0);
+        actor.map.ways[0].open = false;
+        assert_eq!(navigation_need(&actor, &mut content), 1000, "barred memory cannot complete the route");
+    }
+
+    #[test]
+    fn perceived_boss_exit_and_being_in_the_room_need_no_navigation() {
+        let (mut content, mut actor) = boss_scout_fixture();
+        actor.beliefs.clear();
+        assert_eq!(navigation_need(&actor, &mut content), 0, "a perceived open exit is usable subjective knowledge");
+        actor.here.routes.clear();
+        actor.me.location = LocationId(2);
+        actor.here.location = LocationId(2);
+        assert_eq!(navigation_need(&actor, &mut content), 0, "standing in the room requires no remembered route");
+    }
+
+    #[test]
+    fn navigation_targets_the_own_raid_before_the_standing_boss() {
+        let (mut content, mut actor) = boss_scout_fixture();
+        let mut boss = content.bosses[0].clone();
+        boss.id = BossId(1);
+        boss.location = LocationId(1);
+        content.bosses.push(boss);
+        actor.here.routes.retain(|way| way.to != LocationId(2));
+        assert_eq!(navigation_need(&actor, &mut content), 1000);
+        actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: BossId(1), leader: actor.me.id, members: vec![actor.me.id], next_action: None });
+        assert_eq!(navigation_need(&actor, &mut content), 0, "own raid destination is already reachable");
+        actor.here.routes = vec![RouteStatus { to: LocationId(2), minutes: 20, fee: 0 }];
+        assert_eq!(navigation_need(&actor, &mut content), 1000, "knowledge of another boss does not navigate the own raid");
+    }
+
+    #[test]
+    fn absent_retired_and_believed_fallen_bosses_need_no_navigation() {
+        use a2_content::{FactKindDef, FactType, RetiredId};
+        let (mut content, mut actor) = boss_scout_fixture();
+        actor.here.routes.clear();
+        actor.beliefs.clear();
+        content.facts.push(FactKindDef { id: FactKindId(3), name: "boss-fallen".into(), args: vec![], value: FactType::Level, secrecy: Permille::ZERO, news: Permille::ONE, decay_per_day: 0, floor: 0, cap: 256, price: 0, lie_allowed: false, truth: None, track: false });
+        let mut fallen = crate::agent::fixtures::zone_belief(0, 1);
+        fallen.fact.kind = FactKindId(3);
+        actor.beliefs.push(fallen);
+        assert_eq!(navigation_need(&actor, &mut content), 0);
+        actor.me.raid = Some(RaidStatus { id: RaidId(0), boss: BossId(0), leader: actor.me.id, members: vec![actor.me.id], next_action: None });
+        assert_eq!(navigation_need(&actor, &mut content), 0, "fallen own raid destination has no scouting purpose");
+        actor.beliefs.clear();
+        content.retired.push(RetiredId::Boss(BossId(0)));
+        assert_eq!(navigation_need(&actor, &mut content), 0);
+        actor.me.raid = None;
+        assert_eq!(navigation_need(&actor, &mut content), 0);
+        content.retired.clear();
+        content.bosses.clear();
+        assert_eq!(navigation_need(&actor, &mut content), 0);
+    }
+
+    #[test]
+    fn boss_navigation_uses_affordable_routes_without_the_publication_size_cap() {
+        use a2_content::{FloorDef, LocationDef, LocationKind};
+        let (mut content, mut actor) = boss_scout_fixture();
+        content.tuning.gate_fee = 5;
+        content.locations[2].kind = LocationKind::Town;
+        content.locations[2].safe = true;
+        let floor = |number, locations| FloorDef { number, locations, boss: None, monsters: vec![], items: vec![], vendors: vec![], quests: vec![] };
+        content.floors = vec![floor(1, vec![LocationId(0), LocationId(1)]), floor(2, vec![LocationId(2)])];
+        actor.here.routes.clear();
+        actor.map.ways = vec![a2_protocol::MapWay { from: LocationId(0), to: LocationId(2), minutes: 0, open: true }];
+        actor.me.col = 4;
+        assert_eq!(navigation_need(&actor, &mut content), 1000);
+        actor.me.col = 5;
+        assert_eq!(navigation_need(&actor, &mut content), 0);
+        content.floors.clear();
+        let template = content.locations[1].clone();
+        for id in 3..19 { content.locations.push(LocationDef { id: LocationId(id), name: format!("waypoint-{id}"), ..template.clone() }); }
+        content.bosses[0].location = LocationId(18);
+        actor.map.places.push(LocationId(18));
+        actor.map.ways = (0..18).map(|id| a2_protocol::MapWay { from: LocationId(id), to: LocationId(id + 1), minutes: 20, open: true }).collect();
+        assert_eq!(navigation_need(&actor, &mut content), 0, "a complete usable route may exceed the guide sale's fact limit");
+    }
 
     #[test]
     fn utility_and_explanations_agree_on_scores_and_gates() {

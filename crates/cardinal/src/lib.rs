@@ -554,6 +554,8 @@ mod tests {
         world.players[player.index()].beliefs.push(Belief {key:FactKey {kind:danger,a:u32::from(field.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
         let scout=pack.methods.iter().find(|method|method.name=="scout-boss-room").unwrap().id;
         let train=pack.methods.iter().find(|method|method.name=="train-for-boss").unwrap().id;
+        let navigation=pack.considerations.iter().find(|consideration|consideration.input=="boss-navigation-needed").unwrap().id;
+        assert!(pack.methods[scout.index()].considerations.iter().any(|consideration|consideration.consideration==navigation&&consideration.gate),"boss scouting requires a remaining navigation need in the compiled authored pack");
         let mut view=world.observe(player);
         for value in &mut view.mind.traits {value.value=if matches!(pack.traits[value.kind.index()].name.as_str(),"boldness"|"ambition"){Permille::ONE}else{Permille::ZERO};}
         view.mind=a2_sim::agent::review(&view,&pack);assert_eq!(pack.careers[view.mind.career.as_ref().unwrap().index()].name,"frontliner");

@@ -85,6 +85,21 @@ before widening. Its three smoke seeds clear Floors 1 and 2 but stall before
 Floor 3 at day 90; recorded guild companies and standards occur in two boss
 fights, with no entering guild commands. These results do not qualify the candidate.
 
+The expanded-content baseline at `f7c739e0` preserves the three smoke seeds'
+Floor 1 and 2 clear days. Seed 2 forms four Floor 3 floor-boss raids of three,
+three, six and five members; each dissolves before attacking. Thirteen exact
+decision captures reproduce native turns and match borrowed/owned views. Three
+leaders retain expired quest plans despite stronger allowed raid continuation,
+because quest goal cleanup also blocks method reconsideration. The fourth leader
+scouts generic frontier locations despite already knowing a complete boss route.
+
+The repair separates quest goal cleanup from ordinary method retention, preserving
+quest acceptance and return/turn-in work. An additive `boss-navigation-needed`
+input gates only the boss-route scouting method. These are a mechanical correction
+and a navigation correction, with no difficulty, reward or calibration changes.
+Pack and protocol layouts remain unchanged. The combined candidate still needs
+its three-seed smoke and eight paired seeds before any acceptance claim.
+
 The current qualification order is 200 players over three floors with actual
 guild cooperation, then at least 18 of 20 fresh seeds clearing Floor 5 at 500
 players within 90 days, followed by at least 18 of 20 fresh seeds clearing Floor

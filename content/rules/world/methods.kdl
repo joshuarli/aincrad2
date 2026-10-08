@@ -205,6 +205,7 @@ method "explore-known-zone" {
 
 method "scout-boss-room" {
     says "scout the way to the boss"
+    consider "boss-navigation-needed" gate=#true
     consider "raid-level-ready" gate=#true
     consider "frontier-information-gain" gate=#true
     for "clear-boss"

@@ -471,6 +471,18 @@ The review runs at every wake, before the decision.
 
 An emergency does not end the intention (§5).
 
+An accepted unfinished quest preserves its return and turn-in work when leveling
+would otherwise complete the current goal. Its method still competes with other
+purposes after the protection deadline and inertia margin permit reconsideration;
+choosing another method leaves the quest accepted. Discovery plans retain their
+remaining exploration when arriving at a waypoint completes the known-place count.
+
+Boss-route scouting requires a remaining subjective navigation need. Its target
+is the member's own raid boss, or the first boss they believe still stands.
+Being in that room, or knowing a usable route from current perceptions, map or
+beliefs, satisfies the need. Route fares and restrictions remain part of usability.
+Independent discovery keeps its own information-gain consideration.
+
 When a method cycle ends but its goal remains unfinished, the same method may
 renew its steps if its consideration gates and assumptions remain valid and
 its first executable step is feasible. Renewal refreshes bindings and
