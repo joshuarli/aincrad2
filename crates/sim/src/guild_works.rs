@@ -333,7 +333,8 @@ impl World {
                 }).max_by_key(|command|(command.squad.is_some(),command.expires,std::cmp::Reverse(command.issuer)))
             } else {None};
             let commander=command.map(|command|command.issuer);let order=command.map(|command|command.order);
-            let heartened=if state.prestige>0 {self.guild_work_effect(person,GuildWork::TrophyHall).max(0)}else{0};
+            // Displayed victories hearten the guild's company wherever it fights.
+            let heartened=if state.prestige>0&&state.works.iter().any(|work|work.kind==GuildWork::TrophyHall&&work.lit) {self.content.guilds.works[GuildWork::TrophyHall as usize].effect.max(0)}else{0};
             Some(GuildBattleSupport {person,conditions,standards,commander,order,heartened})
         }).collect()
     }

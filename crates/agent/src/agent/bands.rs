@@ -16,7 +16,8 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         let leader_affinity=group.leader.and_then(|leader|view.relationships.with(leader)).map(|edge|edge.affinity);
         let reason=if group.owed>0&&view.me.col.saturating_sub(content.bands.reserve_col)<group.owed {Some(GroupLeaveReason::Cost)}else if group.leader!=Some(view.me.id)&&leader_affinity.is_some_and(|affinity|affinity<content.bands.leave_affinity) {Some(GroupLeaveReason::Leader)}else{None};
         if let Some(reason)=reason {acts.push(Act::LeaveGroup {reason});return;}
-        if group.leader!=Some(view.me.id)||group.guild.level>0&&!group.guild.open_admission {return;}
+        let recruiter=group.guild.officers.iter().find(|office|office.power==a2_protocol::GuildPower::Recruiter).map_or(group.leader==Some(view.me.id),|office|office.person==view.me.id);
+        if !recruiter||group.guild.level>0&&!group.guild.open_admission {return;}
     }
     // One offer at a time leaves room for replies and avoids a batch founding several bands.
     if view.commitments.iter().any(|promise|matches!(promise.proposal,Proposal::Membership)&&promise.state==a2_protocol::CommitmentState::Proposed)

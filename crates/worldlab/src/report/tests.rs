@@ -90,6 +90,26 @@ fn corpus(seed:u64)->&'static World {
         world.run_until(SimTime(8*1440));world
     })
 }
+/// An unchanged native corpus with the packs and metadata its Fame drawing needs.
+/// No authored floor fall or replacement belief history is injected into the simulation.
+fn fame_fixture()->&'static SavedRun {
+    static FAME:std::sync::OnceLock<SavedRun>=std::sync::OnceLock::new();
+    FAME.get_or_init(|| {
+        let world=corpus(1).clone();world.validate_invariants().unwrap();
+        let content=world.content.as_ref().clone();let (pack,text)=battle();
+        let meta=RunMeta {
+            format:RUN_FORMAT,seed:world.seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),
+            battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),
+            players:u32::try_from(world.players.len()).unwrap(),day_cap:8,
+            end_reason:world.ended.as_ref().map_or_else(||"running".into(),|reason|format!("{reason:?}")),
+            final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new(),
+        };
+        let (story,story_program,recognised)=story_runtime(&content,&world);
+        SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),
+            codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},
+            story,story_program,recognised,world,inputs:vec![],floors:vec![]}
+    })
+}
 /// Reads the run's chronicle for stories again, after a test has written events into it.
 /// The events must then be ones a world could record, each with what its kind requires.
 fn recognise_again(saved:&mut SavedRun) {saved.recognised=a2_analysis::stories::Recognised::of(&saved.story_program,&saved.world,&saved.content).unwrap();}
@@ -1847,7 +1867,7 @@ fn renown_report_separates_hidden_judgment_from_delayed_public_names() {
 
 #[test]
 fn a_names_course_uses_recorded_daily_fame_and_marks_its_biggest_rises() {
-    let (saved,_)=climb();
+    let saved=fame_fixture();
     let subject=saved.world.players.iter().max_by_key(|person| {
         let rise=saved.world.fame_series(person.id).windows(2).map(|days|days[1].fame.saturating_sub(days[0].fame)).max().unwrap_or(0);
         (rise,std::cmp::Reverse(person.id))
@@ -1917,7 +1937,7 @@ fn a_names_course_uses_recorded_daily_fame_and_marks_its_biggest_rises() {
 
 #[test]
 fn recorded_fame_ends_at_the_world_tally_for_every_person() {
-    let (saved,_)=climb();let world=&saved.world;let ctx=context(saved);
+    let saved=fame_fixture();let world=&saved.world;let ctx=context(saved);
     for person in &world.players {
         let course=ctx.fame_course(person.id);
         assert_eq!(course.len(),usize::try_from(world.time.day()+1).unwrap(),"every day is retained for {}",person.id.0);

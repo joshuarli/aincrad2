@@ -24,8 +24,8 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         if let Some(standard)=best {acts.push(Act::ChooseStandard {standard,replace:None});return;}
     }
     if power(GuildPower::Marshal)&&guild.level>=2&&guild.squads.len()<8 {
-        if let Some(party)=&view.me.party&&party.leader==view.me.id&&party.members.len()>=2&&party.members.iter().all(|member|group.members.contains(member)&&!guild.squads.iter().any(|squad|squad.members.contains(member))) {
-            acts.push(Act::FormSquad {captain:view.me.id,members:party.members.clone()});return;
+        if let Some(party)=&view.me.party&&!party.suspended&&view.me.raid.is_none()&&party.members.len()>=2&&party.members.iter().all(|member|group.members.contains(member)&&!guild.squads.iter().any(|squad|squad.members.contains(member))) {
+            acts.push(Act::FormSquad {captain:party.leader,members:party.members.clone()});return;
         }
     }
     if leader&&guild.aim.is_none() {
