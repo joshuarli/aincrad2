@@ -126,7 +126,7 @@ const FEATURED_DIRECTORY:usize=30;
 pub(super) const FACT_SHEETS:usize=40;
 /// How many kept fights a tab gives their own sheet: raids, then boss battles, then fatal
 /// ones, then the hard ones with the most fighters. Narration is the largest thing a sheet holds.
-pub(super) const FIGHT_SHEETS:usize=60;
+pub(super) const FIGHT_SHEETS:usize=20;
 
 /// How things stood when the floor before a tab's fell: what a later tab measures change against.
 pub(super) struct Before {
@@ -430,8 +430,12 @@ impl<'a> Ctx<'a> {
             Budget::of(ranked.into_iter().map(|(_,_,id)|id).collect(),FIGHT_SHEETS)
         })
     }
-    /// The kept fight a chronicle event belongs to, where the run kept one.
-    pub(super) fn fight_of(&self,event:EventId)->Option<Ref> {self.battles.fights(&[event]).into_iter().next().map(|index|self.battles.targets[index])}
+    /// The key of a kept fight's sheet, where the tab's budget gives it one.
+    pub(super) fn kept_fight_key(&self,id:FightId)->Option<String> {self.fight_budget().granted.contains(&id).then(||self.key(Ref::Fight(id)))}
+    /// The kept fight a chronicle event belongs to, where the run kept one and the tab's budget gives it a sheet.
+    pub(super) fn fight_of(&self,event:EventId)->Option<Ref> {
+        self.battles.fights(&[event]).into_iter().map(|index|self.battles.targets[index]).find(|target|matches!(target,Ref::Fight(id) if self.fight_budget().granted.contains(id)))
+    }
     /// `note` is said under the entry's own words in this one mention's tooltip.
     fn link(&self,target:Ref,label:Option<&str>,note:Option<&str>)->String {self.link_marked(target,label,note,"")}
     /// The same with attributes of this one mention's own on a term's link.
@@ -699,13 +703,14 @@ impl<'a> Ctx<'a> {
             let standing=self.standings.players[id.index()];
             if standing.rank<=FEATURED_DIRECTORY {self.featured.borrow_mut()[id.index()]=true;}
             let progress=metrics.iter().map(|metric|{
-                let ranks=moments.iter().map(|moment|{
+                let ranks:Vec<usize>=moments.iter().map(|moment|{
                     if metric.key=="xp" {moment.xp_ranks[id.index()]} else {
                         metric.field_title.as_deref().and_then(|title|moment.fields.iter().position(|field|field.title==title).map(|index|moment.field_ranks[index][id.index()])).unwrap_or(players+1)
                     }
-                }).map(|rank|rank.to_string()).collect::<Vec<_>>().join(",");
-                format!("\"{}\":[{ranks}]",metric.key)
-            }).collect::<Vec<_>>().join(",");
+                }).collect();
+                // A field the person never placed in is left out; the page reads it as unranked at every moment.
+                (ranks.iter().any(|rank|*rank<=players)).then(||format!("\"{}\":[{}]",metric.key,ranks.iter().map(usize::to_string).collect::<Vec<_>>().join(",")))
+            }).flatten().collect::<Vec<_>>().join(",");
             // The entry is tab-specific, so unlike a shared biography these player links carry their standing.
             let rank=metrics[0].ranks[id.index()];
             let graph=if moments.len()==1 {self.life_spark(*id)} else {

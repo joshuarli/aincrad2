@@ -240,7 +240,7 @@ impl Ctx<'_> {
         // Kept fights and the notable works, each a mark where it happened.
         let rows=3;let pitch=9;let height=i64::try_from(rows).expect("rows fit")*pitch+1;
         let row_y=|seen:&mut HashMap<u32,usize>,day:u32|{let count=seen.entry(day).or_default();let y=height/2+stacked(*count,rows)*pitch;*count+=1;y};
-        let kept:Vec<_>=world.fights.iter().filter(|fight|within(fight.time)).collect();
+        let kept:Vec<_>=world.fights.iter().filter(|fight|within(fight.time)&&self.fight_budget().granted.contains(&fight.id)).collect();
         // Of all the fights fought in the stretch: the ones before it are the previous floor's.
         let fought_before=self.before.as_ref().map_or(0,|before|before.fought);
         let fought=u64::from(world.fight_count)-fought_before;

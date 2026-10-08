@@ -159,7 +159,7 @@ impl<'a> Ctx<'a> {
             for fought in traffic.notable.iter().filter(|fought|fought.place==*place) {
                 let met=match fought.boss {Some(boss)=>self.label(Ref::Boss(boss)),None=>self.label(Ref::Monster(fought.monster))};
                 let how=match fought.result {FightResult::Won=>"won",FightResult::Fled=>"ran",FightResult::Defeated=>"lost",FightResult::Stalemate=>"broke off with nothing settled"};
-                marks.push((if fought.boss.is_some() {"boss"} else {"fight"},fought.kept.then(||self.key(Ref::Fight(fought.fight))),"battle",super::fight::result_name(fought.result).1,
+                marks.push((if fought.boss.is_some() {"boss"} else {"fight"},fought.kept.then(||self.kept_fight_key(fought.fight)).flatten(),"battle",super::fight::result_name(fought.result).1,
                     format!("Met {met} and {how}, {} HP lost, on {}",grouped(u64::from(fought.harm)),self.expedition_label(fought.expedition))));
             }
             marked|=!marks.is_empty();

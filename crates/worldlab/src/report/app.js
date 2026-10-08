@@ -319,14 +319,16 @@ function updatePlayerDirectory(root) {
     const moments = JSON.parse(directory.dataset.moments);
     directory.querySelector('.directory-field-by').textContent = `Ranked by ${option.dataset.rankedBy}`;
     const rows = Array.from(directory.querySelectorAll('.directory-player'));
+    // A row leaves out the fields it has no place in: those are unranked, with no recorded work.
+    const rankOf = row => Number(row.getAttribute(`data-rank-${metric}`) ?? population + 1);
     for (const row of rows) {
-        const rank = Number(row.getAttribute(`data-rank-${metric}`));
+        const rank = rankOf(row);
         row.querySelector('.directory-rank').textContent = rank <= population ? String(rank) : '—';
         row.dataset.position = rank <= 3 ? String(rank) : '';
-        row.querySelector('.directory-score').textContent = row.getAttribute(`data-score-${metric}`);
+        row.querySelector('.directory-score').textContent = row.getAttribute(`data-score-${metric}`) ?? 'No recorded work';
         const svg = row.querySelector('.rank-spark');
         if (!svg) continue;
-        const values = JSON.parse(row.dataset.progress)[metric];
+        const values = JSON.parse(row.dataset.progress)[metric] ?? moments.map(() => population + 1);
         const points = values.map((value, index) => {
             const x = values.length === 1 ? 50 : 2 + Math.round(index * 96 / (values.length - 1));
             const place = Math.max(1, Math.min(population, Number(value)));
@@ -348,7 +350,7 @@ function updatePlayerDirectory(root) {
             svg.append(end);
         }
     }
-    rows.sort((a, b) => Number(a.getAttribute(`data-rank-${metric}`)) - Number(b.getAttribute(`data-rank-${metric}`)) || Number(a.dataset.playerId) - Number(b.dataset.playerId));
+    rows.sort((a, b) => rankOf(a) - rankOf(b) || Number(a.dataset.playerId) - Number(b.dataset.playerId));
     directory.querySelector('.directory-player-list').append(...rows);
     const visible = rows.filter(row => !row.hidden).length;
     directory.querySelector('.directory-results').textContent = visible === population ? String(population) : `${visible} of ${population}`;

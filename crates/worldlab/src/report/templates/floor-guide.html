@@ -17,7 +17,8 @@
             {% for player in players %}
                 {# A row carries its rank and figure in every field, for the script to sort and show by. #}
                 <li class="leaderboard-row directory-player" data-player-id="{{ player.id }}" data-progress="{{ player.progress }}"
-                    {%- for field in fields %} data-rank-{{ field.key }}="{{ player.ranks[loop.index0] }}" data-score-{{ field.key }}="{{ player.scores[loop.index0] }}"{% endfor %}>
+                    {#- A field the person has no place in carries nothing: the page reads it as unranked, with no recorded work. #}
+                    {%- for field in fields %}{% if player.ranks[loop.index0] <= players|length %} data-rank-{{ field.key }}="{{ player.ranks[loop.index0] }}" data-score-{{ field.key }}="{{ player.scores[loop.index0] }}"{% endif %}{% endfor %}>
                     <span class="directory-rank">{% if player.ranks[0] <= players|length %}{{ player.ranks[0] }}{% else %}—{% endif %}</span>
                     <div class="directory-person">{{ player.name }}<small class="directory-score">{{ player.scores[0] }}</small></div>
                     {{ player.course }}
