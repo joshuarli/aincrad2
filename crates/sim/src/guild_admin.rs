@@ -113,7 +113,7 @@ impl World {
         if state.guild.level==0||facts.is_empty(){return Err(Failure::InvalidParams);}
         let mut pool=state.guild.pool.clone();
         for fact in facts {
-            let belief=self.players[who.index()].beliefs.iter().find(|belief|belief.key==FactKey::from(fact)).ok_or(Failure::InvalidParams)?;
+            let belief=self.knowledge_of(who,&FactKey::from(fact)).ok_or(Failure::InvalidParams)?;
             let row=BeliefStatus {fact:fact.clone(),value:belief.value,confidence:belief.confidence,source:BeliefSource::Told {source:who},learned:belief.learned,last_confirmed:belief.learned,hops:belief.hops};
             match pool.binary_search_by_key(&(fact.kind,fact.a,fact.b),|row|(row.fact.kind,row.fact.a,row.fact.b)) {Ok(at)=>{if pool[at].confidence<=row.confidence||pool[at].last_confirmed<row.last_confirmed{pool[at]=row;}},Err(at)=>pool.insert(at,row)}
         }

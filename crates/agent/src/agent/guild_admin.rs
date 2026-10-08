@@ -47,7 +47,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
 fn knowledge(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
     let group=view.me.group.as_ref().expect("knowledge member");let guild=&group.guild;
     if guild.knowledge_day!=view.time.day&&view.me.location==group.address {
-        let facts:Vec<_>=view.beliefs.iter().filter(|belief|belief.confidence.get()>=content.tuning.assumption_confidence&&belief.learned.day()==view.time.day).take(usize::from(content.guilds.pool_capacity.saturating_sub(guild.pool_count))).map(|belief|belief.fact).collect();
+        let facts:Vec<_>=view.knowledge(content).filter(|belief|belief.confidence.get()>=content.tuning.assumption_confidence&&belief.learned.day()==view.time.day).take(usize::from(content.guilds.pool_capacity.saturating_sub(guild.pool_count))).map(|belief|belief.fact).collect();
         if !facts.is_empty()&&acts.len()<MAX_ACTS_PER_TURN{acts.push(Act::Pool {facts});}
         if guild.pool_count>0&&acts.len()<MAX_ACTS_PER_TURN {acts.push(Act::ConsultPool);}
     }

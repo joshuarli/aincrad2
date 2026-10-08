@@ -482,6 +482,10 @@ one named power. Probation controls store access; admission may be closed. A poo
 contains members' claims and preserves their sources. Membership copies no claim
 into a person's beliefs; consultation at a held hall does. Native members consult
 and contribute through the same acts as external controllers, at most once per day.
+Personally charted places and open routes can be contributed from the member's
+map, with the same certainty as a statement or sale of that map knowledge.
+Consultation teaches those claims as the contributor's testimony; it does not
+chart the recipient's map or reveal a route the contributor does not hold.
 
 Squads record a party whose members already accepted it. Their daily reformation
 leaves other parties, raids and active work alone. Muster orders have ordinary

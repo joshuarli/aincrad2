@@ -51,6 +51,43 @@ fn register(world:&mut World,rule:GuildRule){world.give_purse(PlayerId(0),100).u
     world.consult_guild_pool(PlayerId(1)).unwrap();assert_eq!(world.players[1].beliefs[0].value,7);assert!(matches!(world.players[1].beliefs[0].source,crate::state::Source::Told(PlayerId(0))));
     let before=world.snapshot();assert_eq!(world.pool_guild_facts(PlayerId(2),&[fact]),Err(Failure::InvalidParams));assert_eq!(world.snapshot(),before);
 }
+fn mapped_guild_knowledge()->(World,Vec<FactRef>) {
+    let mut world=world();register(&mut world,GuildRule::Assembly);
+    let content=std::sync::Arc::make_mut(&mut world.content);
+    for (name,args,value) in [("location-exists",vec![a2_content::FactType::Location],a2_content::FactType::Bool),("route",vec![a2_content::FactType::Location,a2_content::FactType::Location],a2_content::FactType::Minutes)] {
+        let mut definition=content.facts[0].clone();definition.id=FactKindId(content.facts.len() as u16);definition.name=name.into();definition.args=args;definition.value=value;content.facts.push(definition);
+    }
+    content.resolve_runtime().unwrap();
+    world.players[1].map=crate::map::Map::new(&world.content);
+    let facts=vec![FactRef {kind:FactKindId(1),a:1,b:0},FactRef {kind:FactKindId(2),a:0,b:1}];
+    assert!(world.players[0].beliefs.is_empty());
+    assert!(facts.iter().all(|fact|world.knowledge_of(PlayerId(0),&crate::state::FactKey::from(fact)).is_some()));
+    (world,facts)
+}
+#[test] fn guild_pool_accepts_mapped_places_and_routes_without_reading_truth_for_unheld_facts() {
+    let (mut world,facts)=mapped_guild_knowledge();
+    assert!(facts.iter().all(|fact|world.knowledge_of(PlayerId(1),&crate::state::FactKey::from(fact)).is_none()));
+    world.pool_guild_facts(PlayerId(0),&facts).unwrap();
+    assert!(world.players[1].beliefs.is_empty());
+    world.consult_guild_pool(PlayerId(1)).unwrap();
+    for (fact,value) in facts.iter().zip([1,20]) {
+        let held=world.knowledge_of(PlayerId(1),&crate::state::FactKey::from(fact)).unwrap();
+        assert_eq!((held.value,held.confidence,held.source,held.hops),(value,a2_base::Permille::ONE,crate::state::Source::Told(PlayerId(0)),1));
+    }
+    let before=world.snapshot();
+    assert_eq!(world.pool_guild_facts(PlayerId(0),&[facts[0].clone(),FactRef {kind:FactKindId(2),a:1,b:1}]),Err(Failure::InvalidParams));
+    assert_eq!(world.snapshot(),before);
+}
+#[test] fn native_guild_member_pools_their_mapped_places_and_routes() {
+    let (mut world,facts)=mapped_guild_knowledge();
+    let content=std::sync::Arc::make_mut(&mut world.content);
+    for name in ["policy-potion-by-boldness","policy-retreat-by-boldness","policy-talk-by-sociability","policy-share-by-greed","uncertainty-danger-by-travel-minutes","risk-levels-by-boldness","dungeon-caution-by-companions"] {
+        content.curves.push(a2_content::CurveDef {id:CurveId(content.curves.len() as u16),name:name.into(),curve:a2_base::fixed::Curve::new(&[(0,0),(1000,0)]).unwrap()});
+    }
+    content.resolve_runtime().unwrap();
+    let turn=crate::agent::decide(&world.observe(PlayerId(0)),&world.content);
+    assert!(turn.acts.iter().any(|act|matches!(act,Act::Pool {facts:pooled} if facts.iter().all(|fact|pooled.contains(fact)))));
+}
 #[test] fn founder_succession_preserves_the_named_heir_and_terminalises_the_departure() {
     let mut world=world();register(&mut world,GuildRule::Founder);accept(&mut world,PlayerId(0),PlayerId(2));world.name_guild_heir(PlayerId(0),PlayerId(2)).unwrap();
     world.leave_group(PlayerId(0),GroupLeaveReason::Leader).unwrap();assert_eq!(world.groups[0].leader,Some(PlayerId(2)));world.validate_invariants().unwrap();
