@@ -30,7 +30,7 @@ const QUIET_DAYS:u32=7;
 const LINE_HEIGHT:i64=18;
 const TRACE_HEIGHT:i64=26;
 /// How many of the changes in a course a lifeline marks with a dot: the largest.
-const NOTABLE:usize=3;
+pub(super) const NOTABLE:usize=3;
 
 
 /// The first minute of a day.

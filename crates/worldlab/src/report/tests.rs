@@ -2066,7 +2066,7 @@ fn a_names_course_uses_recorded_daily_fame_and_marks_its_biggest_rises() {
     assert!(!rises.is_empty(),"the real run must contain a daily rise");
     let life=ctx.lifeline(subject,ctx.biographies.lines(subject));
     let reveals:Vec<_>=life.split("data-reveal=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect();
-    for (day,rise,fame) in rises.iter().take(5) {
+    for (day,rise,fame) in rises.iter().take(super::timeline::NOTABLE) {
         let said=format!("Day {day} · {rise:+} since day {} · fame {fame}",day-1);
         assert!(reveals.iter().any(|reveal|reveal.starts_with(&said)),"{said}: {reveals:?}");
     }
@@ -2092,7 +2092,16 @@ fn a_names_course_uses_recorded_daily_fame_and_marks_its_biggest_rises() {
         while let Some((before,label))=rest.split_once("data-reveal=\"") {
             drawn.push_str(before);rest=label.split_once('"').unwrap().1;
         }
-        drawn.push_str(rest);drawn
+        drawn.push_str(rest);
+        // A dot opens the deed it is for only where a heard account names one; without, it is a plain dot of the same place.
+        let mut plain=String::new();let mut rest=drawn.as_str();
+        while let Some((before,after))=rest.split_once("<a class=\"tl-dot\" data-ref=\"y") {
+            plain.push_str(before);plain.push_str("<g class=\"tl-dot\" tabindex=\"0\" >");
+            let (inside,tail)=after.split_once('>').unwrap().1.split_once("</a>").unwrap();
+            plain.push_str(inside);plain.push_str("</g>");rest=tail;
+        }
+        plain.push_str(rest);
+        plain.replace("<g class=\"tl-dot\" tabindex=\"0\"  >","<g class=\"tl-dot\" tabindex=\"0\" >")
     };
     assert_eq!(drawing(&unlabelled),drawing(&life));
     assert!(!unlabelled.contains(" · heard: "));
