@@ -43,9 +43,9 @@ function expandFragments() {
     function expand(root) {
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT);
         const markers = [];
-        while (walker.nextNode()) if (/^f\d+$/.test(walker.currentNode.data)) markers.push(walker.currentNode);
+        while (walker.nextNode()) if (/^f[0-9a-z]+$/.test(walker.currentNode.data)) markers.push(walker.currentNode);
         for (const marker of markers) {
-            const fragment = fragments[Number(marker.data.slice(1))];
+            const fragment = fragments[parseInt(marker.data.slice(1), 36)];
             if (!fragment) throw new Error(`unknown report fragment ${marker.data}`);
             // A fragment is parsed as HTML. One that stands inside a drawing is parsed again as
             // part of the drawing, or its elements would be in the wrong namespace and not draw.
