@@ -27,10 +27,13 @@ def croc(blunt, name):
         mouth = [(2.5,13.0),(6.0,13.4),(9.0,14.0),(11.8,14.6),(13.8,15.6)]
         sk = 'a: hide  b: mud  c: back plates'
         lite = [(3.2,10.6),(6.0,10.2),(8.0,9.0),(9.2,7.8),(8.8,9.6),(5.8,10.8)]
+    if blunt:
+        sh_ = lambda L: [(9.0 + (x - 9.0) * 0.6 if x < 9.0 else x, y * 1.0) for x, y in L]
+        out, belly, mouth, lite = sh_(out), sh_(belly), sh_(mouth), sh_(lite)
     shade = [(14.0,10.0),(18.5,10.6),(21.8,12.0),(21.8,15.0),(18.0,15.2),(14.0,16.0),(13.0,13.0)]
     plates = [[(x, 9.6 + (x - 14) * 0.22), (x + 0.9, 8.0 + (x - 14) * 0.22), (x + 1.8, 9.8 + (x - 14) * 0.22)] for x in (13.4, 15.4, 17.4, 19.4)]
     ey = [(9.6,8.4),(10.8,8.0),(11.3,8.6),(10.2,9.0)]; brow = [(8.9,8.8),(10.6,8.1),(12.0,8.9)]
-    nos = sq(3.2,10.9,0.18)
+    nos = sq(5.6 if blunt else 3.2,10.9 if not blunt else 10.2,0.18)
     allp = fit(rot([*[out], shade, lite, belly, mouth, ey, brow, nos] + plates, 14))
     out, shade, lite, belly, mouth, ey, brow, nos, *plates = allp
     items = [('a', poly(out)), ('a-shade', poly(shade)), ('a-light', poly(lite))]
