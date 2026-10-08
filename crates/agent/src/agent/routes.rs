@@ -408,7 +408,7 @@ pub(super) fn information_gain(view: &Deliberation, content: &Content, location:
 }
 
 pub(super) fn friend(view: &AgentView<'_>) -> Option<PlayerId> {
-    view.relationships.iter().filter(|r| r.friend && r.affinity > 0)
+    view.relationships.iter().filter(|r| r.friend && r.affinity > 0 && !r.dead)
         .min_by_key(|r| (-r.affinity, r.player)).map(|r| r.player)
 }
 
@@ -654,6 +654,21 @@ mod tests {
     use super::*;
     use crate::agent::fixtures::{runtime_step,review,decide,decide_with_evidence,trace,travel_minutes,subjective,pack,view,zone_belief,route_asked_alone,raid_planning_fixture};
     use a2_content::*;
+
+    #[test]
+    fn recruitment_contact_skips_dead_friends_and_breaks_living_ties_by_id() {
+        let mut content=pack();let mut actor=view();
+        for (raw,affinity,dead) in [(1,900,true),(3,500,false),(2,500,false)] {
+            actor.relationships.push(RelationshipStatus {fights:0,player:PlayerId(raw),affinity,trust:0,respect:0,familiarity:Permille::ONE,friend:true,seen:Some(Sighting {at:LocationId(1),time:SimTime::ZERO}),dead,occupation:None,memories:vec![]});
+        }
+        let held=subjective(&actor,&mut content);
+        assert_eq!(friend(&held),Some(PlayerId(2)),"remembering a dead friend cannot direct a recruitment trip");
+        assert_eq!(location_selector(&Deliberation::new(&held,&content),&content,Selector::FriendToAccompany),Some(LocationId(1)));
+        actor.relationships.iter_mut().for_each(|edge|edge.dead=true);
+        let held=subjective(&actor,&mut content);
+        assert_eq!(friend(&held),None);
+        assert_eq!(location_selector(&Deliberation::new(&held,&content),&content,Selector::FriendToAccompany),None);
+    }
 
     #[test]
     fn hub_routes_use_perception_maps_and_beliefs_without_exceeding_the_purse() {

@@ -688,6 +688,70 @@ mod tests {
     use crate::agent::fixtures::{review,review_with_cause,decide,subjective,pack,view,zone_belief,tempering,forge};
     use a2_content::*;
 
+    fn contact_scout_fixture() -> (Content, Observation) {
+        let (mut content, mut actor) = crate::agent::fixtures::dungeon_scout_fixture();
+        content.goals[0].name = "clear-boss".into();
+        actor.me.level = 12;
+        actor.here.players.clear();
+        let contact = LocationId(3);
+        content.locations.push(LocationDef {id:contact,name:"meeting town".into(),..content.locations[0].clone()});
+        actor.here.routes.push(RouteStatus {to:contact,minutes:10,fee:0});
+        actor.relationships.push(RelationshipStatus {fights:0,player:PlayerId(1),affinity:500,trust:500,respect:0,familiarity:Permille::ONE,friend:true,seen:Some(Sighting {at:contact,time:SimTime::ZERO}),dead:false,occupation:None,memories:vec![]});
+        let social = ConsiderationId(u16::try_from(content.considerations.len()).unwrap());
+        content.considerations.push(ConsiderationDef {id:social,name:"social".into(),says:String::new(),input:"trait".into(),argument:Some(ConsiderationArgument::Trait(TraitId(1))),curve:CurveId(0),weight:600});
+        let method = MethodId(u16::try_from(content.methods.len()).unwrap());
+        let mut considerations = content.methods[0].considerations.clone();
+        considerations.push(WeightedConsideration {consideration:social,gate:false});
+        content.methods.push(MethodDef {id:method,name:"seek-boss-scouts".into(),says:String::new(),goal:GoalKindId(0),min_minutes:60,considerations,steps:vec![
+            StepDef {operator:StepOperator::Verb(VerbId(0)),selector:Some("friend-to-accompany".into()),argument:None,until:None},
+            StepDef {operator:StepOperator::Verb(VerbId(3)),selector:Some("party-candidates".into()),argument:Some("party-invite".into()),until:None},
+            StepDef {operator:StepOperator::Attend,selector:None,argument:None,until:None},
+            content.methods[0].steps[0].clone(),content.methods[0].steps[1].clone(),
+        ]});
+        content.goals[0].methods.push(method);
+        actor.mind.intention=None;
+        actor.mind=review(&actor,&content);
+        (content,actor)
+    }
+
+    #[test]
+    fn contact_scout_travels_before_inviting_and_waits_for_actual_company() {
+        let (content,mut actor)=contact_scout_fixture();
+        let travel=decide(&actor,&content);
+        assert_eq!(travel.action,Action::Travel {to:LocationId(3)});
+        assert!(!travel.acts.iter().any(|act|matches!(act,Act::Propose {proposal:Proposal::PartyInvite,..})));
+        assert_eq!(actor.mind.intention.as_ref().unwrap().method,MethodId(2),"company value beats solo scouting without an ID tie");
+        actor.time.minute_of_day+=10;actor.me.location=LocationId(3);actor.here.location=actor.me.location;
+        actor.map.places.push(LocationId(3));actor.map.ways.push(MapWay {from:LocationId(0),to:LocationId(2),minutes:30,open:true});
+        actor.here.routes=vec![RouteStatus {to:LocationId(0),minutes:10,fee:0}];
+        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,player:PlayerId(1),level:12,asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),weapon:None,party:None,raid:None,missing_parts:vec![]});
+        actor.last_outcome=Some(ActionOutcome {action:travel.action,minutes:10,encounters_won:0,damage_taken:0,remedies_used:0,col:0,xp:0,loot:vec![],learned:vec![],events:vec![]});
+        actor.mind=review(&actor,&content);
+        let invitation=decide(&actor,&content);
+        assert!(invitation.acts.iter().any(|act|matches!(act,Act::Propose {to:PlayerId(1),proposal:Proposal::PartyInvite,..})));
+        assert!(matches!(invitation.action,Action::Wait {..}),"contact does not assume acceptance");
+        actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:actor.me.id,recipient:PlayerId(1),proposal:Proposal::PartyInvite,state:CommitmentState::Proposed,obligations:vec![],offered_items:vec![],window:Some(Window {start:SimTime(10),end:SimTime(120)}),location:Some(actor.me.location)});
+        actor.mind=review(&actor,&content);
+        assert!(matches!(decide(&actor,&content).action,Action::Wait {..}),"an unanswered invitation cannot start the expedition");
+        actor.commitments[0].state=CommitmentState::Kept;
+        actor.me.party=Some(PartyStatus {id:PartyId(0),leader:actor.me.id,members:vec![actor.me.id,PlayerId(1)],suspended:false,next_action:None});
+        actor.here.players[0].party=Some(PartyId(0));
+        actor.mind=review(&actor,&content);
+        assert_eq!(decide(&actor,&content).action,Action::Travel {to:LocationId(0)},"actual company can begin the known onward trip");
+    }
+
+    #[test]
+    fn contact_scout_requires_a_living_friend_and_a_held_route() {
+        let (content,actor)=contact_scout_fixture();
+        for missing in [0,1,2] {
+            let mut blocked=actor.clone();blocked.mind.intention=None;
+            match missing {0=>blocked.relationships.clear(),1=>blocked.relationships[0].dead=true,_=>blocked.here.routes.retain(|way|way.to!=LocationId(3))}
+            blocked.mind=review(&blocked,&content);
+            assert_ne!(blocked.mind.intention.as_ref().map(|plan|plan.method),Some(MethodId(2)),"an unavailable contact must not bind a trip");
+            assert!(!decide(&blocked,&content).acts.iter().any(|act|matches!(act,Act::Propose {proposal:Proposal::PartyInvite,..})));
+        }
+    }
+
     #[test]
     fn dungeon_scout_recruits_again_until_actual_company_makes_entry_safe() {
         let (content, mut actor) = crate::agent::fixtures::dungeon_scout_fixture();
