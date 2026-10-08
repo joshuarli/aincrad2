@@ -356,3 +356,137 @@ impl Battle<'_> {
         if let Some((subject,cause,_))=self.st.tempo.first_broken {self.st.social.push(SocialEvent {kind:SocialKind::LostHeartFirst,subject,object:None,cause});}
     }
 }
+
+#[cfg(test)]
+mod first_blood_tests {
+    use super::*;
+    use crate::{decide::ActionIntent, pack::*, setup::*, TargetSpec};
+
+    fn pack(witness_watch:i32)->BattlePack {
+        BattlePack {
+            rules:Rules {
+                rate_min:1,rate_max:2000,upkeep_ticks:10,opening_ticks:10,recovery_floor:1,tempo_tide_bound:1000,
+                tempo_first_blood:5,tempo_first_blood_personal_share:1500,
+                tempo_telling_share:1001,tempo_witness_watch:witness_watch,
+                tempo_company_deed_share:100,tempo_company_deed_cap:300,
+                ..Default::default()
+            },
+            core:Core {vitality:GaugeId(0),morale:Some(GaugeId(1)),rate:StatId(0),wait:AbilityId(0),..Default::default()},
+            stats:vec![StatDef {base:1000,min:1,max:2000,..Default::default()}],
+            stat_order:vec![StatId(0)],
+            gauges:vec![
+                GaugeDef {max_base:1000,start:1000,..Default::default()},
+                GaugeDef {max_base:1000,start:500,persistent:true,..Default::default()},
+            ],
+            bodies:vec![BodyPlanDef {parts:vec![PartDef {weight:1,integrity:1000,vital_share:1000,..Default::default()}],..Default::default()}],
+            channels:vec![ChannelDef::default()],
+            abilities:vec![
+                AbilityDef {name:"wait".into(),intents:vec![IntentKind::Idle],target:TargetKind::Own,..Default::default()},
+                AbilityDef {
+                    name:"certain-cut".into(),intents:vec![IntentKind::Damage],target:TargetKind::Enemy,reach:Some(0),
+                    effects:vec![Effect::Damage(DamageSpec {power:Power::Fixed(10),scale:1000,channel:Some(ChannelId(0)),accuracy:1000,penetration:0,unavoidable:true,on_hit:Vec::new()})],
+                    ..Default::default()
+                },
+            ],
+            doctrines:vec![DoctrineDef::default()],
+            species:vec![SpeciesDef {body:BodyPlanId(0),bulk:1000,gauges:vec![GaugeId(0),GaugeId(1)],abilities:vec![AbilityId(1)],..Default::default()}],
+            ..Default::default()
+        }
+    }
+
+    fn setup(count:usize)->Setup {
+        Setup {
+            seed:7,limits:Limits {max_events:100,max_ticks:100},arena:Arena {bands:1,..Default::default()},
+            sides:(0..2).map(|side|SideSetup {id:SideId(side),objective:Objective::FirstBlood,orders:Vec::new()}).collect(),
+            combatants:(0..count).map(|raw|CombatantSetup {
+                order_scope:OrderScope::Side,orders:Vec::new(),company:None,
+                id:ActorId(u16::try_from(raw).unwrap()),side:SideId(if raw==1 {1} else {0}),species:SpeciesId(0),body:BodyPlanId(0),
+                attributes:Vec::new(),build:Default::default(),equipment:Vec::new(),consumables:Vec::new(),qualities:Vec::new(),injuries:Vec::new(),
+                start_shares:Vec::new(),start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),bonds:Vec::new(),nerve:None,
+                doctrine:DoctrineId(0),placement:Placement {band:0,slot:0,..Default::default()},leader:false,retreat_below:0,potion_below:0,
+            }).collect(),
+            script:Vec::new(),opening:None,
+        }
+    }
+
+    fn damage(battle:&mut Battle<'_>,actor:u16,target:u16,vitality:i32) {
+        let cause=battle.st.root;
+        battle.emit(EventKind::DamageApplied {
+            target:ActorId(target),by:Some(ActorId(actor)),part:None,channel:ChannelId(0),amount:vitality,vitality,
+        },Some(cause));
+    }
+
+    fn morale(battle:&Battle<'_>,actor:usize)->i32 {battle.st.actors[actor].gauges[1].cur}
+
+    fn resolve_first_hit(witness_watch:i32,count:usize)->crate::setup::Outcome {
+        let pack=pack(witness_watch);
+        let mut battle=Battle::new(&pack,&setup(count),Recorder::Full);
+        for _ in 0..128 {
+            match battle.advance() {
+                crate::Step::Done(outcome)=>return *outcome,
+                crate::Step::Need(request)=> {
+                    let (ability,targets)=if request.actor==ActorId(0) {
+                        (AbilityId(1),TargetSpec::Actors(vec![ActorId(1)]))
+                    } else {(AbilityId(0),TargetSpec::SelfOnly)};
+                    battle.submit(request.actor,ActionIntent {ability,targets,aim:None,stance:None}).unwrap();
+                }
+            }
+        }
+        panic!("first-blood fixture did not end: tick {}, {} events",battle.now(),battle.log().events.len());
+    }
+
+    fn outcome_morale(outcome:&crate::setup::Outcome,actor:ActorId)->i32 {
+        outcome.carryover.iter().find(|carry|carry.actor==actor).unwrap().gauges.iter().find(|(gauge,_)|*gauge==GaugeId(1)).unwrap().1
+    }
+
+    // Exercise the scheduler, action resolver and event recorder: the first hit must
+    // grant morale from the actual vitality loss that ends a first-blood contest.
+    #[test]
+    fn first_blood_from_the_first_engine_hit_rewards_the_striker() {
+        let outcome=resolve_first_hit(1,2);
+        let first_damage=outcome.log.events.iter().find(|event|matches!(event.kind,EventKind::DamageApplied {vitality,..} if vitality>0)).unwrap();
+        assert!(matches!(first_damage.kind,EventKind::DamageApplied {by:Some(ActorId(0)),target:ActorId(1),..}));
+        assert_eq!(outcome.tempo.first_blood_side,Some(SideId(0)));
+        assert_eq!(outcome.results,vec![(SideId(0),SideResult::Won),(SideId(1),SideResult::Lost)]);
+        assert_eq!(outcome.log.events.iter().filter(|event|matches!(event.kind,EventKind::Deed {kind:Deed::FirstBlood,..})).count(),1);
+        assert_eq!(outcome_morale(&outcome,ActorId(0)),507,"shipped first-blood weight 5 × personal share 1500");
+        assert_eq!(outcome_morale(&outcome,ActorId(1)),500,"the unwitnessed target is not granted a witness effect");
+    }
+
+    // First blood must lift its doer even when no other fighter can witness it.
+    #[test]
+    fn first_blood_rewards_its_doer_without_a_witness_and_only_once() {
+        let pack=pack(1);
+        let mut battle=Battle::new(&pack,&setup(2),Recorder::Full);
+        let before=[morale(&battle,0),morale(&battle,1)];
+
+        damage(&mut battle,0,1,0);
+        assert!(!battle.st.tempo.blood,"a hit that costs no vitality is not first blood");
+        assert_eq!([morale(&battle,0),morale(&battle,1)],before);
+
+        damage(&mut battle,0,1,1);
+        assert!(battle.st.tempo.blood);
+        assert_eq!(battle.st.tempo.first_blood_side,Some(SideId(0)));
+        assert_eq!(morale(&battle,0)-before[0],7,"authored weight 5 × personal share 1500, floored");
+        assert_eq!(morale(&battle,1),before[1],"the unseen target receives no witness effect");
+
+        damage(&mut battle,1,0,1);
+        assert_eq!(battle.st.tempo.first_blood_side,Some(SideId(0)));
+        assert_eq!(battle.st.log.events.iter().filter(|event|matches!(event.kind,EventKind::Deed {kind:Deed::FirstBlood,..})).count(),1);
+    }
+
+    // The witnessed target is daunted more than ordinary witnesses; a friendly witness
+    // receives the ordinary first-blood weight plus the authored company share.
+    #[test]
+    fn first_blood_separates_striker_target_and_company_witness_morale() {
+        let pack=pack(0);
+        let mut battle=Battle::new(&pack,&setup(3),Recorder::Full);
+        let before=[morale(&battle,0),morale(&battle,1),morale(&battle,2)];
+
+        damage(&mut battle,0,1,1);
+
+        assert_eq!(morale(&battle,0)-before[0],7);
+        assert_eq!(before[1]-morale(&battle,1),7,"the bled target receives the personal daunt");
+        assert_eq!(morale(&battle,2)-before[2],5,"the friendly witness receives the authored share");
+    }
+}

@@ -107,6 +107,7 @@ fn compile_using_ids(dir:&Path,overlays:&[PathBuf],policy:IdPolicy,calibration:&
     pack.meta.sources=sources;
     pack.agent_scoring=calibration.agent_scoring;
     pack.world_physics=calibration.world_physics;
+    pack.encounter_frequency=calibration.supplies.encounter_frequency;
     pack.remedy_grade_floor=calibration.remedy_grade_floor;
     write_lock(&lock_path,&lock)?;
     Ok(pack)

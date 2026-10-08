@@ -357,6 +357,7 @@ names!(Input {
     FormedRaidMember => "formed-raid-member",
     FriendsInOccupation => "friends-in-occupation",
     FrontierInformationGain => "frontier-information-gain",
+    GuildRaidResolve => "guild-raid-resolve",
     HasWares => "has-wares",
     HpFraction => "hp-fraction",
     KnownReliability => "known-reliability",

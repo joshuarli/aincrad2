@@ -356,7 +356,7 @@ fn outcome_backing(outcome: &ActionOutcome) -> u64 {
 // each field must be classified as inline storage or separately owned backing.
 fn content_backing(content: &Content) -> u64 {
     let Content {
-        retired, meta, tuning, agent_scoring: _, world_physics: _, remedy_grade_floor: _, population, locations, edges, monsters, encounter_tables,
+        retired, meta, tuning, agent_scoring: _, world_physics: _, encounter_frequency: _, remedy_grade_floor: _, population, locations, edges, monsters, encounter_tables,
         patterns, bosses, items, vendors, quests, public_briefings, skills, facts,
         traits, drift, curves, considerations, careers, goals, methods, verbs,
         rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, chance_rules, deeds, fortunes, renown:_, crime, violence:_, storylets, templates, names,

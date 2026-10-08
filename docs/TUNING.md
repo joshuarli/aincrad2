@@ -32,7 +32,7 @@ and deterministic ordering remain code contracts. Invalid bounds, overflows and 
 compilation or bridge validation.
 
 Both world and battle pack fingerprints include the effective calibration
-identity. A saved pack is not recalibrated when loaded. World pack format 48 and
+identity. A saved pack is not recalibrated when loaded. World pack format 49 and
 battle pack format 14 require older compiled packs to be rebuilt; use their frozen
 producer to inspect older run evidence. Controller protocol 26, world save format
 46 and run format 14 are unchanged.
@@ -48,9 +48,27 @@ source limit explicitly; there is no current-global fallback.
 The neutral profile preserves the authored candidate and existing scoring values. The scoring
 migration also corrects fractional negative doctrine scores to floor rounding,
 which can differ by one from their former truncation toward zero. The independent
-source audit accounts for 818 typed controls, with no missing setters, runtime
+source audit at the earlier checkpoint accounts for 818 typed controls, with no missing setters, runtime
 readers or identity entries. Focused compiler, model, native decision and
 simulation checks pass. Campaign and performance qualification remain separate.
+
+The current profile halves encounter frequency (`500`) and doubles ordinary
+monster item quantities (`2000`). Drop probabilities, XP and col per fight,
+boss rewards and combat difficulty retain their existing values. Authored hourly
+rates stay intact in the pack; the resolver applies frequency to exact exposure
+before stochastic rounding, so a one-per-hour hazard becomes half per hour.
+Compiler validation bounds effective rates without rounding away fractions.
+
+Guild cohesion adds twelve packed controls under `agent_scoring.guild_cohesion`:
+loyalty, sociability, pride, leadership, leader fame and institutional standing
+weights; prestige and leader fame normalization scales; a signed utility bound;
+leader resolve multiplier; voluntary contribution share; and ambition's weight
+for a known alternative guild's relative prestige. A normalization scale gives
+half of the asymptotic influence, and all arithmetic uses integer helpers.
+These decision values add no persistent per-player state. The current source
+audit accounts for 830 typed controls. Focused decision and compiler checks cover
+the new rules; campaign qualification remains outstanding. The earlier audit
+and smoke results do not establish their acceptance.
 
 The frozen coordination pilot doubles raid notice and guild coordination weights,
 and overrides raid grace to 180 minutes. The compiled notice field becomes

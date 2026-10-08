@@ -370,9 +370,21 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
         };
         let relationship = view.relationships.with(*leader).map_or(0, |edge| i32::from(edge.affinity) + i32::from(edge.trust));
         let preparation = if matches!(planned, Action::Treat {..} | Action::CareForSpouse) { 0 } else { raid_preparation_value(view, content, action) };
-        let staying = mul_pm(i32::from(content.tuning.obligation_loyalty_weight), Permille::new(trait_value(view, content, TraitName::Loyalty)))
-            + i32::try_from(mul_div(i64::from(relationship), i64::from(content.tuning.obligation_relationship_weight), 1000)).expect("group relationship score fits")
-            + i32::from(content.tuning.method_margin) + raid_goal_progress_value(view, content, action).max(preparation).max(dungeon_goal_progress_value(view, content, action));
+        let raid_progress=raid_goal_progress_value(view,content,action);
+        let chart_progress=view.me.group.as_ref().and_then(|group|group.guild.aim.as_ref()).is_some_and(|aim| {
+            let GuildAim::Chart(at)=aim else{return false;};
+            knows_location(view,content,*at)&&information_gain(view,content,*at)>0&&risk(view,content,*at)<=0
+                &&match action {Action::Travel {to} if *at!=view.me.location=>route(view,content,*at).is_some_and(|(first,_)|first==*to),Action::Explore=>*at==view.me.location,_=>false}
+        });
+        let useful_guild=view.me.group.as_ref().is_some_and(|group|group.guild.level>0&&group.members.contains(leader))
+            &&!matches!(planned,Action::Treat {..}|Action::CareForSpouse)
+            &&(raid_progress>0||preparation>0||chart_progress);
+        let attachment=if useful_guild {super::cohesion::value(view,content)}else {
+            mul_pm(i32::from(content.tuning.obligation_loyalty_weight),Permille::new(trait_value(view,content,TraitName::Loyalty)))
+                +i32::try_from(mul_div(i64::from(relationship),i64::from(content.tuning.obligation_relationship_weight),1000)).expect("group relationship score fits")
+        };
+        let staying=attachment+i32::from(content.tuning.method_margin)
+            +raid_progress.max(preparation).max(dungeon_goal_progress_value(view,content,action));
         // Whoever's own next step is their raid's business does not leave it over the road its
         // leader takes or a pause on the way: the plan they would leave for is the raid's own.
         let led = view.me.raid.is_some() && matches!(action, Action::Travel { .. } | Action::Wait { .. }) && raid_goal_progress_value(view, content, &planned) > 0;
@@ -383,7 +395,11 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
         .any(|commitment| {
             let score = obligation_score(view, content, commitment, alternative);
             let Some(window) = &commitment.window else { return false; };
-            let travel_back = commitment.location.as_ref().and_then(|location| route(view, content, *location)).map_or(0, |(_, minutes)| minutes);
+            let appointment_route = commitment.location.as_ref().and_then(|location| route(view, content, *location));
+            // The known first hop fulfills part of the promise's journey rather
+            // than delaying it and requiring the whole route to be walked again.
+            if matches!(action,Action::Travel {to} if appointment_route.is_some_and(|(first,_)|first==*to)) {return false;}
+            let travel_back = appointment_route.map_or(0, |(_, minutes)| minutes);
             score.keep >= alternative && window.start <= now(view).plus_minutes(action_minutes(view, content, action).checked_add(travel_back).expect("leave-by horizon overflow"))
                 && commitment.location.as_ref().is_some_and(|location| *location != destination)
         })
@@ -587,6 +603,7 @@ pub(super) fn uncommitted_col(view: &AgentView<'_>) -> u32 {
 // from a proposal that has not settled.
 pub(super) fn quoted_purchase_cost(view: &AgentView<'_>, act: &Act) -> Option<u64> {
     match act {
+        Act::GivePurse {amount}=>Some(u64::from(*amount)),
         Act::Buy { vendor, item, qty } => view.here.vendors.iter().find(|quote| quote.vendor == *vendor)
             .and_then(|vendor| vendor.stock.iter().find(|quote| quote.kind == *item))
             .map(|quote| u64::from(quote.buy_price) * u64::from(*qty)),
@@ -1055,7 +1072,7 @@ pub fn decide_counted_view(view:&AgentView<'_>,content:&Content,diagnostics:&cra
 #[cfg(test)]
 mod raid_preparation_tests {
     use super::*;
-    use super::super::fixtures::{decide, infirmary, review, view, hurt, zone_belief};
+    use super::super::fixtures::{decide, infirmary, review, view, hurt, zone_belief, subjective};
     use a2_content::{BossDef, GoalDef, LocationKind, FactKindDef, FactType};
 
     fn company() -> GroupStatus {
@@ -1093,7 +1110,7 @@ mod raid_preparation_tests {
         assert!(matches!(healing.action, Action::Wait {..}));
         actor.me.raid.as_mut().unwrap().next_action = Some(Action::Travel {to:LocationId(2)});
         assert!(!decide(&actor, &content).acts.contains(&Act::LeaveParty), "a route already known still advances the objective");
-        actor.mind.intention.as_mut().unwrap().utility = 1800;
+        actor.mind.intention.as_mut().unwrap().utility = 3000;
         actor.me.raid.as_mut().unwrap().next_action = Some(Action::RestToHeal {hours:6});
         assert!(decide(&actor, &content).acts.contains(&Act::LeaveParty), "a stronger private alternative can still win");
     }
@@ -1110,6 +1127,36 @@ mod raid_preparation_tests {
         let mut treating = actor;
         treating.mind.intention.as_mut().unwrap().steps = [BoundStep::Action(Action::Treat {patient:PlayerId(2),care:Care::Own})].into();
         assert!(decide(&treating, &content).acts.contains(&Act::LeaveParty), "an explicit care plan keeps its existing opportunity cost");
+    }
+
+    #[test]
+    fn cohesion_supports_useful_guild_preparation_but_does_not_require_unrelated_leisure_or_care_abandonment() {
+        let (mut content,mut actor)=preparing_raid();
+        actor.mind.intention.as_mut().unwrap().utility=2500;
+        assert!(decide(&actor,&content).acts.contains(&Act::LeaveParty));
+        super::super::cohesion::tests::attached(&mut actor,&mut content);
+        assert!(!decide(&actor,&content).acts.contains(&Act::LeaveParty));
+        let held=subjective(&actor,&mut content);
+        let projected=held.clone().into_observation();
+        assert_eq!(decide_view(&held,&content),decide_view(&AgentView::from_observation(&projected),&content));
+        actor.me.raid.as_mut().unwrap().next_action=Some(Action::Relax {hours:2,pastime:PastimeId(0)});
+        assert!(decide(&actor,&content).acts.contains(&Act::LeaveParty));
+        actor.me.raid.as_mut().unwrap().next_action=Some(Action::RestToHeal {hours:6});
+        actor.mind.intention.as_mut().unwrap().steps=[BoundStep::Action(Action::Treat {patient:PlayerId(2),care:Care::Own})].into();
+        assert!(decide(&actor,&content).acts.contains(&Act::LeaveParty));
+        actor.mind.intention.as_mut().unwrap().steps=[BoundStep::Action(Action::Travel {to:LocationId(1)})].into();
+        actor.me.group.as_mut().unwrap().members=vec![actor.me.id];
+        assert!(decide(&actor,&content).acts.contains(&Act::LeaveParty));
+        actor.me.group.as_mut().unwrap().members.push(PlayerId(1));
+        actor.me.raid.as_mut().unwrap().next_action=Some(Action::Travel {to:LocationId(2)});
+        actor.me.hp=1;
+        assert!(decide(&actor,&content).acts.contains(&Act::LeaveParty),"mandatory recovery retains its own departure choice");
+        actor.me.hp=actor.me.hp_max;
+        actor.me.raid.as_mut().unwrap().next_action=Some(Action::RestToHeal {hours:6});
+        content.tuning.obligation_base=5000;
+        let window=Window {start:SimTime::ZERO,end:SimTime(60)};
+        actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:PlayerId(1),recipient:actor.me.id,proposal:Proposal::GuildOrder {at:LocationId(1),window:window.clone()},state:CommitmentState::Accepted,offered_items:Vec::new(),location:Some(LocationId(1)),window:Some(window),obligations:vec![ObligationStatus {player:actor.me.id,duty:ObligationDuty::Attend,state:ObligationState::Pending}]});
+        assert!(decide(&actor,&content).acts.contains(&Act::LeaveParty),"cohesion cannot conceal an accepted conflicting deadline");
     }
 
     #[test]
@@ -1175,6 +1222,45 @@ mod raid_preparation_tests {
         let mut obliged = content.clone();
         obliged.tuning.obligation_base = 2000;
         assert!(decide(&meeting, &obliged).acts.contains(&Act::LeaveParty), "an accepted appointment keeps its leave-by horizon");
+    }
+
+    #[test]
+    fn shared_travel_toward_an_accepted_appointment_keeps_the_group_but_detours_and_waiting_do_not() {
+        for in_raid in [true,false] {
+            for guild_order in [true,false] {
+                let (mut content,mut actor)=preparing_raid();
+                content.tuning.obligation_base=2000;
+                content.locations[2].safe=true;
+                let mut detour=content.locations[0].clone();detour.id=LocationId(3);detour.name="detour".into();content.locations.push(detour);
+                actor.mind.intention.as_mut().unwrap().steps=[BoundStep::Action(Action::Travel {to:LocationId(2)})].into();
+                actor.mind.intention.as_mut().unwrap().utility=0;
+                actor.here.routes=vec![RouteStatus {fee:0,to:LocationId(1),minutes:20},RouteStatus {fee:0,to:LocationId(3),minutes:20}];
+                actor.map.ways=vec![MapWay {from:LocationId(1),to:LocationId(2),minutes:20,open:true}];
+                let shared=Action::Travel {to:LocationId(1)};
+                if in_raid {actor.me.raid.as_mut().unwrap().next_action=Some(shared.clone());}
+                else {
+                    actor.me.raid=None;
+                    actor.me.party=Some(PartyStatus {id:PartyId(0),suspended:false,leader:PlayerId(1),members:vec![actor.me.id,PlayerId(1)],next_action:Some(shared.clone())});
+                }
+                assert!(!decide(&actor,&content).acts.contains(&Act::LeaveParty),"the known shared hop is otherwise compatible");
+                let start=now(&subjective(&actor,&mut content)).plus_minutes(40);
+                let window=Window {start,end:start.plus_minutes(80)};
+                let proposal=if guild_order {Proposal::GuildOrder {at:LocationId(2),window:window.clone()}}
+                    else {Proposal::Meet {at:LocationId(2),window:window.clone()}};
+                actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:PlayerId(1),recipient:actor.me.id,proposal,state:CommitmentState::Accepted,
+                    offered_items:Vec::new(),location:Some(LocationId(2)),window:Some(window),obligations:vec![ObligationStatus {player:actor.me.id,duty:ObligationDuty::Attend,state:ObligationState::Pending}]});
+                let following=decide(&actor,&content);
+                assert!(!following.acts.contains(&Act::LeaveParty),"the first hop toward the accepted appointment fulfills part of its route: raid={in_raid}, guild-order={guild_order}");
+                assert!(matches!(following.action,Action::Wait {..}),"the follower still takes the shared journey");
+                for unrelated in [Action::Travel {to:LocationId(3)},Action::Wait {minutes:20}] {
+                    if in_raid {actor.me.raid.as_mut().unwrap().next_action=Some(unrelated.clone());}
+                    else {actor.me.party.as_mut().unwrap().next_action=Some(unrelated.clone());}
+                    let leaving=decide(&actor,&content);
+                    assert!(leaving.acts.contains(&Act::LeaveParty),"a detour or pause still consumes the appointment's leave-by horizon: {unrelated:?}");
+                    assert_eq!(leaving.action,shared);
+                }
+            }
+        }
     }
 }
 

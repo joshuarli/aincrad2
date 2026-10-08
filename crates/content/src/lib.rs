@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 48;
+pub const PACK_FORMAT: u32 = 49;
 
 #[macro_use]
 pub mod stats;
@@ -68,6 +68,8 @@ pub struct Content {
     pub agent_scoring: a2_base::calibration::AgentScoring,
     /// Shared physical and social policy values are part of the effective pack.
     pub world_physics: a2_base::calibration::WorldPhysics,
+    /// Multiplier on authored encounter exposure, in thousandths; applied before rounding counts.
+    pub encounter_frequency: u32,
     /// Minimum grade contribution to remedy potency, in thousandths of plain.
     pub remedy_grade_floor: u16,
     pub population: PopulationDef,
@@ -243,6 +245,7 @@ impl Content {
             tuning: TuningDef::default(),
             agent_scoring: a2_base::calibration::CALIBRATION.agent_scoring,
             world_physics: a2_base::calibration::CALIBRATION.world_physics,
+            encounter_frequency: a2_base::calibration::CALIBRATION.supplies.encounter_frequency,
             remedy_grade_floor: a2_base::calibration::CALIBRATION.remedy_grade_floor,
             population: PopulationDef::default(),
             locations: Vec::new(),

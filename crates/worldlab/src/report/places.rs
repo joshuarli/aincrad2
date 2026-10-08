@@ -212,7 +212,9 @@ impl<'a> Ctx<'a> {
             let groups=&content.encounter_tables[table.index()].groups;
             let whole:i64=groups.iter().map(|group|i64::from(group.weight)).sum::<i64>().max(1);
             let met=groups.iter().map(|group|self.meta(format!("{} ×{}",self.mention(Ref::Monster(group.monster)),group.count),format!("level {}, {} of meetings",content.monsters[group.monster.index()].level,a2_analysis::scales::percent(mul_div(i64::from(group.weight),1000,whole))))).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets));
-            wide=wide.add("What lives here",self.lines([met,self.assets.render_inline("inline-meta-only.html",&[("said",&format!("{} meetings an hour of hunting; {} groups at once, {} more an hour",place.encounters_per_hour,place.spawn_pool,place.respawn_per_hour))])]));
+            let frequency=i64::from(place.encounters_per_hour)*i64::from(content.encounter_frequency);
+            let meetings=if frequency%1000==0 {mul_div(frequency,1,1000).to_string()} else {format!("{}.{:03}",mul_div(frequency,1,1000),frequency%1000).trim_end_matches('0').to_owned()};
+            wide=wide.add("What lives here",self.lines([met,self.assets.render_inline("inline-meta-only.html",&[("said",&format!("{meetings} meetings an hour of hunting; {} groups at once, {} more an hour",place.spawn_pool,place.respawn_per_hour))])]));
         }
         if !held.hunters.is_empty() {
             wide=wide.add(format!("Who hunted here most ({} hunts by {})",grouped(u64::from(held.hunts)),plural(i64::try_from(held.hunters.len()).expect("hunters fit"),"person","people")),held.hunters.iter().take(5).map(|(player,hunts,wins)|self.meta(self.mention(Ref::Player(*player)),format!("{hunts} hunts, {wins} fights won"))).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets)));

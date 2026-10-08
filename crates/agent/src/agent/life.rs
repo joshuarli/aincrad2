@@ -191,6 +191,7 @@ pub(in crate::agent) fn ease_urge(view: &AgentView<'_>, content: &Content, free:
 /// What an act would take from the purse at the prices seen where the person stands.
 pub(super) fn cost(view: &AgentView<'_>, act: &Act) -> u64 {
     match act {
+        Act::GivePurse {amount} => u64::from(*amount),
         Act::Buy { vendor, item, qty } => {
             let shelf = view.here.vendors.iter().find(|quote| quote.vendor == *vendor).and_then(|quote| quote.stock.iter().find(|stock| stock.kind == *item)).map(|stock| stock.buy_price);
             let estate = || view.here.life.housing.estate.iter().filter(|lot| lot.vendor == *vendor && lot.kind == *item).map(|lot| lot.price).min();
@@ -502,6 +503,20 @@ mod tests {
 
     fn candidate(score: i32, acts: usize, minutes: Option<u16>) -> Candidate { Candidate { score, acts: vec![Act::Use { kind: ItemKindId(u16::try_from(score).unwrap()), grade: 1, on: None }; acts], action: minutes.map(|minutes| Action::Wait { minutes }) } }
     fn used(acts: &[Act]) -> Vec<u16> { acts.iter().map(|act| match act { Act::Use { kind, .. } => kind.0, other => panic!("not one of the test's acts: {other:?}") }).collect() }
+
+    #[test]
+    fn a_queued_guild_contribution_reduces_discretionary_purchase_money() {
+        let content=fixtures::shelf_content();
+        let mut scene=fixtures::Scene::new(content);
+        scene.observers[0].me.col=10_000;
+        let observed=scene.observation(PlayerId(0));
+        let view=crate::view::AgentView::from_observation(&observed);
+        let before=discretionary_col(&view,&scene.content,&[]);
+        assert!(before>=100,"the member has genuine surplus after personal reserves");
+        let donation=Act::GivePurse {amount:100};
+        assert_eq!(discretionary_col(&view,&scene.content,&[donation]),before-100,
+            "later purchases cannot spend money this turn already gives to the guild");
+    }
 
     #[test]
     fn routine_purchases_require_room_in_the_observed_pack() {

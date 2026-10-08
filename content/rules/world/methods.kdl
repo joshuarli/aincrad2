@@ -498,6 +498,7 @@ method "continue-formed-raid" {
     for "clear-boss"
     min-minutes 60
     consider "formed-raid-member" gate=#true
+    consider "guild-raid-resolve"
     consider "raid-level-ready" gate=#true
     consider "boss-prepared"
     consider "bold"

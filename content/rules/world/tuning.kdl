@@ -134,6 +134,13 @@ curve "linear" {
     point 1000 1000
 }
 
+// Community utility uses the signed standing domain. Packed coefficient
+// validation keeps leadership pressure inside these representable bounds.
+curve "guild-cohesion-score" {
+    point -32767 -32767
+    point 32767 32767
+}
+
 curve "inverse" {
     point 0 1000
     point 1000 0

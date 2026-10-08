@@ -172,6 +172,42 @@ little sooner, helped a little more readily, mourned a little harder. Small, and
 from each person's own tie, so that a guild of people who dislike each other gets
 none of it.
 
+Members also weigh **cohesion**: a personal attachment derived during decisions,
+not a shared mind or a stored pressure meter. It combines loyalty and sociability,
+pride in a prestigious guild, current held ties to its leader, and the leader's
+confidence-weighted reputation. Ambition strengthens pride in the current name
+and the attraction of a better known guild. Personal benefits, costs and
+grievances remain part of the judgment; the old standing's leader and name terms
+are replaced by current held judgments rather than counted twice. Fame and
+prestige influence are bounded so a famous name cannot drown every other choice.
+
+A native raid leader gains resolve for continuing the agreed boss expedition
+when at least two members belong to the leader's own registered guild and the
+leader already holds the complete route. The same derived attachment helps a
+follower value useful raid progress, bounded preparation, or the guild's matching
+charting objective. Unrelated exploration and leisure do not become communal
+work merely because a leader chooses them. Treatment, fear, distrust, level asks
+and conflicting accepted promises keep their departure checks. A shared known
+travel hop toward a promised location serves that promise rather than requiring
+the member to leave the company.
+
+An attached member with uncommitted surplus can contribute toward an observed
+registration fee, weekly guild fee or purse aim. Contributions are bounded by
+the deficit and configured share, preserve personal reserves and pledged money,
+including cash and shared date or wedding fees accepted in the same turn,
+and retain unpaid shared fees while the member's accepted attendance is pending.
+Contributions stop when the need is funded. Queued contributions reduce the money available
+for later purchases in that turn. Membership offers still require consent:
+attachment weighs against leaving, while an ambitious member can prefer a more
+prestigious guild identified by a visible badge and their own Registry copy.
+
+All cohesion weights, normalization scales, contribution share and leadership
+multiplier are in the central calibration and persisted in the world pack.
+This adds no player state, controller fields or combat modifiers. The world pack
+format is 49 because its packed native scoring contract gained cohesion values;
+older packs require their original producer. Campaign qualification remains
+separate from these decision rules.
+
 ## 5. Rank, and orders
 
 ### 5.1 Ranks

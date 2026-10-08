@@ -35,6 +35,27 @@ impl Calibrator<'_> {
             ("doctrine.escape_injury_share",self.doctrine_scoring.escape_injury_share),
             ("doctrine.low_resource_utility_share",self.doctrine_scoring.low_resource_utility_share),
         ] {if value>1000 {return Err(Error::new(format!("calibration {name} must be within 0..=1000")));}}
+        let cohesion=&self.agent_scoring.guild_cohesion;
+        if cohesion.prestige_scale==0||cohesion.leader_fame_scale==0 {
+            return Err(Error::new("guild cohesion fame and prestige scales must be positive"));
+        }
+        if cohesion.maximum<=0||cohesion.maximum>i32::from(i16::MAX) {
+            return Err(Error::new("guild cohesion maximum must fit positive signed standing points"));
+        }
+        // Negative leadership pressure floors away from zero, so its largest
+        // magnitude rounds the positive exposure upward.
+        let leadership=ceil_div(i64::from(cohesion.maximum)*i64::from(cohesion.leader_resolve_multiplier),1000);
+        if leadership>i64::from(i16::MAX) {
+            return Err(Error::new("guild leadership pressure must fit signed standing points"));
+        }
+        if cohesion.contribution_share>1000 {
+            return Err(Error::new("guild cohesion contribution share must be within 0..=1000"));
+        }
+        if [cohesion.loyalty_weight,cohesion.sociability_weight,cohesion.pride_weight,
+            cohesion.leadership_weight,cohesion.leader_fame_weight,cohesion.standing_weight,
+            cohesion.prestige_ambition_weight].iter().any(|weight|*weight<0) {
+            return Err(Error::new("guild cohesion weights must be nonnegative"));
+        }
         if self.world_physics.starting_tavern_talk>4 {return Err(Error::new("starting_tavern_talk must be within 0..=4"));}
         if self.world_physics.withdrawal_hold_after_days==0 {return Err(Error::new("withdrawal_hold_after_days must be positive"));}
         if self.world_physics.fight_attribute_step>i16::MAX as u16 {return Err(Error::new("fight_attribute_step must fit a signed combat attribute adjustment"));}
@@ -184,6 +205,20 @@ fn children(node: &mut Node, names: &[&str], factor: u32, maximum: i64, rounding
     Ok(())
 }
 
+/// Encounter rates stay authored integers; validate exact scaled exposure before
+/// rounding can hide a fractional rate above its maximum.
+fn validate_encounter_rate(node:&Node,name:&str,frequency:u32,maximum:i64)->Result<()> {
+    for child in node.children().unwrap_or_default().iter().filter(|child|child.name()==name) {
+        let value=child.arg(0).and_then(Value::as_integer).ok_or_else(||Error::new(format!("calibration requires an integer argument of {name}")))?;
+        let rate=i64::try_from(value).map_err(|_|Error::new("calibration input exceeds i64"))?;
+        if !(0..=maximum).contains(&rate) {return Err(Error::new(format!("authored {name} {rate} is outside 0..={maximum}")));}
+        let effective=rate.checked_mul(i64::from(frequency)).ok_or_else(||Error::new("encounter frequency multiplication overflow"))?;
+        let limit=maximum.checked_mul(1000).ok_or_else(||Error::new("encounter frequency bound overflow"))?;
+        if effective>limit {return Err(Error::new(format!("effective {name} encounter frequency {effective}/1000 is outside 0..={maximum}")));}
+    }
+    Ok(())
+}
+
 fn override_child(node: &mut Node, name: &str, number: i64) -> Result<()> {
     let child = node.ensure_children().iter_mut().find(|child| child.name() == name)
         .ok_or_else(|| Error::new(format!("calibration override {name} requires its authored tuning field")))?;
@@ -273,7 +308,7 @@ impl Calibrator<'_> {
             "edge" => {
                 children(node, &["minutes"], self.pacing.travel, U16, Duration)?;
                 children(node, &["difficulty"], self.difficulty.routes, U16, Floor)?;
-                children(node, &["encounter-rate"], self.supplies.encounter_frequency, 1000, Floor)?;
+                validate_encounter_rate(node,"encounter-rate",self.supplies.encounter_frequency,1000)?;
             }
             "verb" => {
                 children(node, &["fatigue-per-hour"], self.recovery.fatigue, U16, Floor)?;
@@ -284,7 +319,7 @@ impl Calibrator<'_> {
                 children(node, &["difficulty"], self.difficulty.location, U16, Floor)?;
                 children(node, &["level-min", "level-max"], self.difficulty.enemy_levels, U16, Floor)?;
                 children(node, &["inn-price"], self.economy.prices, U16, Floor)?;
-                children(node, &["encounters-per-hour"], self.supplies.encounter_frequency, U16, Floor)?;
+                validate_encounter_rate(node,"encounters-per-hour",self.supplies.encounter_frequency,U16)?;
                 children(node, &["spawn-pool"], self.supplies.encounter_capacity, U16, Floor)?;
                 children(node, &["respawn-per-hour"], self.supplies.encounter_replenishment, U16, Floor)?;
             }
@@ -895,6 +930,130 @@ species "guard" { scale "hp" 2000; }
         fn battle(&self, profile: &Calibration) -> a2_battle::BattlePack { crate::battle::compile_layers_unlocked_with_calibration(&[&self.directory], profile).unwrap().0 }
     }
     impl Drop for Fixture { fn drop(&mut self) { std::fs::remove_dir_all(&self.directory).unwrap(); } }
+
+    #[test]
+    fn encounter_frequency_rejects_extreme_profiles_before_pack_is_created() {
+        let fixture=Fixture::new("encounter-frequency-overflow");
+        let mut profile=CALIBRATION;
+        profile.supplies.encounter_frequency=u32::MAX;
+        let error=crate::compile_with_calibration(&fixture.directory,&[],&profile)
+            .err().expect("effective encounter rates must stay within their schema bounds");
+        assert!(error.to_string().contains("encounter frequency"));
+    }
+
+    #[test]
+    fn encounter_frequency_checks_exact_effective_rate_boundaries() {
+        for (category,name,rate,frequency,accepted) in [
+            ("edge","encounter-rate",2,500_000,true),
+            ("edge","encounter-rate",2,500_001,false),
+            ("edge","encounter-rate",1000,1000,true),
+            ("edge","encounter-rate",1000,1001,false),
+            ("edge","encounter-rate",0,u32::MAX,true),
+            ("location","encounters-per-hour",1,65_535_000,true),
+            ("location","encounters-per-hour",1,65_535_001,false),
+            ("location","encounters-per-hour",65535,1000,true),
+            ("location","encounters-per-hour",65535,1001,false),
+            ("location","encounters-per-hour",0,u32::MAX,true),
+        ] {
+            let mut world=nodes(&format!("{category} \"place\" {{ {name} {rate}; }}\n"));
+            let authored=world[0].node.clone();
+            let mut profile=Calibration::default();
+            profile.supplies.encounter_frequency=frequency;
+            let result=Calibrator::new(&profile).world(&mut world);
+            assert_eq!(result.is_ok(),accepted,"{category}: {rate} * {frequency}/1000");
+            if accepted {assert_eq!(world[0].node,authored);}
+        }
+    }
+
+    #[test]
+    fn half_encounter_frequency_changes_only_frequency_and_ordinary_drop_quantity() {
+        let fixture=Fixture::new("half-encounters");
+        let mut profile=CALIBRATION;
+        profile.supplies.encounter_frequency=1000;
+        profile.supplies.drop_quantity=1000;
+        let baseline=fixture.world(&profile);
+        let baseline_battle=fixture.battle(&profile);
+        profile.supplies.encounter_frequency=500;
+        profile.supplies.drop_quantity=2000;
+        let content=fixture.world(&profile);
+        let battle=fixture.battle(&profile);
+        assert_eq!(content.encounter_frequency,500);
+        assert!(content.locations.iter().any(|location|location.encounters_per_hour==1),"the compiled pack retains low authored encounter rates");
+        assert_eq!(content.locations,baseline.locations);
+        assert_eq!(content.edges,baseline.edges);
+        assert_eq!(content.encounter_tables,baseline.encounter_tables);
+        assert_eq!(content.bosses,baseline.bosses);
+        assert_eq!(content.keys,baseline.keys);
+        assert_eq!(content.tuning,baseline.tuning);
+        assert_eq!(content.medicine,baseline.medicine);
+        assert_eq!(content.waters,baseline.waters);
+        assert_eq!(content.vendors,baseline.vendors);
+        let mut expected_battle=baseline_battle;
+        expected_battle.sources=battle.sources.clone();
+        assert_eq!(battle,expected_battle);
+        let mut expected=baseline.clone();
+        expected.meta.sources=content.meta.sources.clone();
+        expected.encounter_frequency=500;
+        let mut drops=0;
+        let mut high_chance=false;
+        for monster in &mut expected.monsters {
+            for drop in &mut monster.drops {
+                drop.quantity=drop.quantity.checked_mul(2).expect("doubled ordinary drops fit");
+                drops+=1;
+                high_chance|=drop.chance.get()>500;
+            }
+        }
+        assert!(drops>0&&high_chance,"ordinary drops include chances that doubling would cap");
+        assert_eq!(content,expected);
+        assert_ne!(content.fingerprint(),baseline.fingerprint());
+        let archived=a2_content::Content::from_bytes(&content.to_bytes()).unwrap();
+        assert_eq!(archived,content);
+    }
+
+    #[test]
+    fn guild_cohesion_controls_are_validated_and_persisted_with_the_world() {
+        let fixture=Fixture::new("guild-cohesion");
+        let mut profile=CALIBRATION;
+        profile.agent_scoring.guild_cohesion.prestige_scale=80_000_000;
+        profile.agent_scoring.guild_cohesion.leader_fame_weight=900;
+        profile.agent_scoring.guild_cohesion.contribution_share=300;
+        let pack=fixture.world(&profile);
+        assert_eq!(pack.agent_scoring.guild_cohesion,profile.agent_scoring.guild_cohesion);
+        let bytes=pack.to_bytes();
+        let restored=a2_content::Content::from_bytes(&bytes).unwrap();
+        assert_eq!(restored.agent_scoring.guild_cohesion,profile.agent_scoring.guild_cohesion);
+        assert_eq!(restored.fingerprint(),pack.fingerprint());
+
+        macro_rules! invalid {($field:ident,$value:expr)=>{
+            let mut bad=profile;
+            bad.agent_scoring.guild_cohesion.$field=$value;
+            assert!(Calibrator::new(&bad).validate().is_err(),stringify!($field));
+        };}
+        invalid!(prestige_scale,0);
+        invalid!(leader_fame_scale,0);
+        invalid!(maximum,0);
+        invalid!(maximum,32768);
+        invalid!(leader_resolve_multiplier,u16::MAX);
+        invalid!(contribution_share,1001);
+        invalid!(loyalty_weight,-1);
+        invalid!(sociability_weight,-1);
+        invalid!(pride_weight,-1);
+        invalid!(leadership_weight,-1);
+        invalid!(leader_fame_weight,-1);
+        invalid!(standing_weight,-1);
+        invalid!(prestige_ambition_weight,-1);
+    }
+
+    #[test]
+    fn guild_cohesion_leadership_pressure_checks_the_negative_floor_boundary() {
+        let mut profile=CALIBRATION;
+        profile.agent_scoring.guild_cohesion.maximum=21844;
+        profile.agent_scoring.guild_cohesion.leader_resolve_multiplier=1500;
+        assert!(Calibrator::new(&profile).validate().is_ok());
+        profile.agent_scoring.guild_cohesion.maximum=21845;
+        let error=Calibrator::new(&profile).validate().unwrap_err();
+        assert!(error.to_string().contains("guild leadership pressure"));
+    }
 
     #[test]
     fn neutral_profile_preserves_all_compiled_world_values() {

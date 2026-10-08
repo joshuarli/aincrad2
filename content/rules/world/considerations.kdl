@@ -288,3 +288,10 @@ consideration "formed-raid-member" {
     curve "boolean-gate"
     weight 0
 }
+
+consideration "guild-raid-resolve" {
+    says "leading guildmates toward the boss they agreed to face"
+    input "guild-raid-resolve"
+    curve "guild-cohesion-score"
+    weight 1000
+}

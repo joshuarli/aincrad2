@@ -47,6 +47,19 @@ pub(crate) fn fled_xp(full:u32,effort:u16,party:usize,kept:u16)->u32 {
     u32::try_from(mul_div(mul_div(i64::from(full),part,1000),i64::from(kept),1000)).expect("xp fits")
 }
 
+/// Keep fractional encounter exposure until the count draw. Reducing the multiplier
+/// retains the original 0..60 draw at neutral frequency and bounds every draw by 60,000.
+fn encounter_budget(rate:u16,minutes:u32,frequency:u32)->(i64,u32,u32) {
+    let (mut a,mut b)=(frequency,1000);
+    while b!=0 {let remainder=a%b;a=b;b=remainder;}
+    let multiplier=mul_div(i64::from(frequency),1,i64::from(a));
+    let denominator=u32::try_from(60*mul_div(1000,1,i64::from(a))).expect("encounter denominator fits");
+    let numerator=(i64::from(rate)*i64::from(minutes)).checked_mul(multiplier).expect("encounter exposure fits");
+    let whole=mul_div(numerator,1,i64::from(denominator));
+    let remainder=u32::try_from(numerator%i64::from(denominator)).expect("encounter remainder fits");
+    (whole,remainder,denominator)
+}
+
 /// Adds experience and col to one person's line of a fight's receipt, making the line if
 /// they had none.
 pub(crate) fn record_gain(rewards:&mut Vec<FightReward>,player:PlayerId,xp:u32,col:u32) {
@@ -95,11 +108,10 @@ impl World {
     pub(crate) fn encounters(&mut self,id:PlayerId,location:LocationId,minutes:u32,rate:u16,episode:EpisodeId)->EncounterOutcome {
         let mut outcome=EncounterOutcome {wins:0,retreated:false,danger_share:0};
         let Some(table)=self.content.locations[location.index()].encounter_table else{return outcome;};
-        let numerator=u64::from(rate)*u64::from(minutes);
-        let whole=mul_div(i64::try_from(numerator).expect("encounters fit"),1,60);
+        let (whole,remainder,denominator)=encounter_budget(rate,minutes,self.content.encounter_frequency);
         let mut rng=self.chance_stream(RngTag::Encounter,u64::from(id.0),u64::from(episode.0));
-        let extra=rng.range(self,DrawKind::EncounterCount,id,0,60)<u32::try_from(numerator%60).expect("remainder fits");
-        let count=u16::try_from(whole+i64::from(extra)).expect("encounters fit").min(self.locations[location.index()].pool);
+        let extra=rng.range(self,DrawKind::EncounterCount,id,0,denominator)<remainder;
+        let count=u16::try_from((whole+i64::from(extra)).min(i64::from(self.locations[location.index()].pool))).expect("encounters fit the pool");
         let mut groups=self.content.encounter_tables[table.index()].groups.clone();
         let greatest=groups.iter().map(|group|i64::from(self.content.monsters[group.monster.index()].level)*i64::from(group.count)).max().unwrap_or(1);
         for group in &mut groups {let danger=i64::from(self.content.monsters[group.monster.index()].level)*i64::from(group.count);let merit=-i32::try_from(a2_base::fixed::mul_div(danger,1000,greatest)).expect("relative danger fits");group.weight=u16::try_from(self.chance_weight(DrawKind::EncounterKind,id,u32::from(group.weight),merit)).expect("encounter weight fits");}
@@ -543,6 +555,54 @@ pub(crate) mod tests {
     use a2_content::*;
     use a2_battle::ActorId;
     use a2_battle::num::pm;
+
+    #[test]
+    fn encounter_frequency_halves_the_expected_count_including_odd_rates() {
+        for rate in [1,3,5,19] {
+            let (whole,remainder,denominator)=encounter_budget(rate,60,500);
+            assert_eq!(denominator,120);
+            let counts:Vec<_>=(0..denominator).map(|draw|whole+i64::from(draw<remainder)).collect();
+            assert_eq!(counts.iter().sum::<i64>()*2,i64::from(rate)*i64::from(denominator));
+            assert!(counts.iter().any(|count|*count>0),"an odd hourly rate remains live");
+            assert_eq!(counts.iter().max().unwrap()-counts.iter().min().unwrap(),1);
+        }
+    }
+
+    #[test]
+    fn encounter_frequency_neutral_keeps_the_original_budget_and_draw_range() {
+        for rate in [0,1,3,19,u16::MAX] {
+            for minutes in [0,1,30,59,60,61,360] {
+                let numerator=i64::from(rate)*i64::from(minutes);
+                let (whole,remainder,denominator)=encounter_budget(rate,minutes,1000);
+                assert_eq!((whole,i64::from(remainder),denominator),(mul_div(numerator,1,60),numerator%60,60));
+            }
+        }
+    }
+
+    #[test]
+    fn encounter_frequency_zero_produces_no_encounters() {
+        let (whole,remainder,denominator)=encounter_budget(u16::MAX,u32::MAX,0);
+        for draw in 0..denominator {assert_eq!(whole+i64::from(draw<remainder),0);}
+    }
+
+    #[test]
+    fn encounter_frequency_applies_the_finite_pool_before_narrowing_the_count() {
+        let mut world=fixture(1);
+        world.locations[0].pool=1;
+        let _=world.encounters(PlayerId(0),LocationId(0),u32::MAX,u16::MAX,EpisodeId(0));
+        assert_eq!(world.locations[0].pool,0);
+        assert_eq!(world.combat_metrics.bands.values().map(|counts|counts.attempts).sum::<u32>(),1);
+    }
+
+    #[test]
+    fn encounter_frequency_preserves_sub_hour_fractional_exposure() {
+        for (rate,minutes,frequency) in [(1,1,500),(3,17,500),(7,29,333),(11,59,1500)] {
+            let (whole,remainder,denominator)=encounter_budget(rate,minutes,frequency);
+            let total=(0..denominator).map(|draw|whole+i64::from(draw<remainder)).sum::<i64>();
+            assert_eq!(total*60*1000,i64::from(rate)*i64::from(minutes)*i64::from(frequency)*i64::from(denominator));
+            assert!(denominator<=60_000);
+        }
+    }
 
     /// The compiled Floor 1 battle rules, built once: encounters in these tests are real fights.
     pub(crate) fn battle_pack()->&'static a2_battle::BattlePack {

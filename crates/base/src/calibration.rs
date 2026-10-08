@@ -863,6 +863,20 @@ pub const CALIBRATION: Calibration = Calibration {
         vengeance_nerve_level: 4,
         guild_attack_without_oath_value: -1000,
         tenancy_refusal_margin: 1000,
+        guild_cohesion: GuildCohesionScoring {
+            loyalty_weight: 800,
+            sociability_weight: 600,
+            pride_weight: 1200,
+            leadership_weight: 1000,
+            leader_fame_weight: 600,
+            standing_weight: 1000,
+            prestige_scale: 100_000_000,
+            leader_fame_scale: 100_000,
+            maximum: 4000,
+            leader_resolve_multiplier: 1500,
+            contribution_share: 200,
+            prestige_ambition_weight: 3600,
+        },
     },
     doctrine_scoring: DoctrineScoring {
         heartened_damage_startup_weight: 1,
@@ -953,10 +967,10 @@ pub const CALIBRATION: Calibration = Calibration {
         guild_costs: 1000,
     },
     supplies: Supplies {
-        encounter_frequency: 1000,
+        encounter_frequency: 500,
         encounter_capacity: 1000,
         encounter_replenishment: 1000,
-        drop_quantity: 1000,
+        drop_quantity: 2000,
         vendor_stock: 1000,
         forage_yield: 1000,
         fishing_stock: 1000,
@@ -1063,6 +1077,41 @@ impl Calibration {
     }
 }
 
+/// Personal attachment to a community uses held leadership and posted prestige.
+/// Weights and the leadership multiplier use thousandths. Normalization scales
+/// give a name half of its asymptotic one-thousand-point influence; final utility is bounded.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct GuildCohesionScoring {
+    pub loyalty_weight: i32,
+    pub sociability_weight: i32,
+    pub pride_weight: i32,
+    pub leadership_weight: i32,
+    pub leader_fame_weight: i32,
+    pub standing_weight: i32,
+    pub prestige_scale: u32,
+    pub leader_fame_scale: u32,
+    pub maximum: i32,
+    pub leader_resolve_multiplier: u16,
+    pub contribution_share: u16,
+    pub prestige_ambition_weight: i32,
+}
+impl GuildCohesionScoring {
+    fn write_identity(self, bytes: &mut Vec<u8>) {
+        bytes.extend_from_slice(&self.loyalty_weight.to_le_bytes());
+        bytes.extend_from_slice(&self.sociability_weight.to_le_bytes());
+        bytes.extend_from_slice(&self.pride_weight.to_le_bytes());
+        bytes.extend_from_slice(&self.leadership_weight.to_le_bytes());
+        bytes.extend_from_slice(&self.leader_fame_weight.to_le_bytes());
+        bytes.extend_from_slice(&self.standing_weight.to_le_bytes());
+        bytes.extend_from_slice(&self.prestige_scale.to_le_bytes());
+        bytes.extend_from_slice(&self.leader_fame_scale.to_le_bytes());
+        bytes.extend_from_slice(&self.maximum.to_le_bytes());
+        bytes.extend_from_slice(&self.leader_resolve_multiplier.to_le_bytes());
+        bytes.extend_from_slice(&self.contribution_share.to_le_bytes());
+        bytes.extend_from_slice(&self.prestige_ambition_weight.to_le_bytes());
+    }
+}
+
 /// Native priorities, subjective utility weights and decision policy cutoffs.
 /// Materials favor things already in hand and promises already made. Housing
 /// favors obtaining a roof before improvements and storage. Remedy priorities
@@ -1136,6 +1185,7 @@ pub struct AgentScoring {
     pub vengeance_nerve_level: u8,
     pub guild_attack_without_oath_value: i32,
     pub tenancy_refusal_margin: u16,
+    pub guild_cohesion: GuildCohesionScoring,
 }
 impl Default for AgentScoring { fn default() -> Self { CALIBRATION.agent_scoring } }
 impl AgentScoring {
@@ -1207,6 +1257,7 @@ impl AgentScoring {
         bytes.extend_from_slice(&self.vengeance_nerve_level.to_le_bytes());
         bytes.extend_from_slice(&self.guild_attack_without_oath_value.to_le_bytes());
         bytes.extend_from_slice(&self.tenancy_refusal_margin.to_le_bytes());
+        self.guild_cohesion.write_identity(bytes);
     }
 }
 
@@ -1644,6 +1695,28 @@ impl Default for BattlePhysics { fn default() -> Self { CALIBRATION.battle_physi
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_guild_cohesion_control_changes_profile_identity() {
+        let original=CALIBRATION.identity_bytes();
+        macro_rules! changed {($field:ident)=>{
+            let mut profile=CALIBRATION;
+            profile.agent_scoring.guild_cohesion.$field+=1;
+            assert_ne!(profile.identity_bytes(),original,stringify!($field));
+        };}
+        changed!(loyalty_weight);
+        changed!(sociability_weight);
+        changed!(pride_weight);
+        changed!(leadership_weight);
+        changed!(leader_fame_weight);
+        changed!(standing_weight);
+        changed!(prestige_scale);
+        changed!(leader_fame_scale);
+        changed!(maximum);
+        changed!(leader_resolve_multiplier);
+        changed!(contribution_share);
+        changed!(prestige_ambition_weight);
+    }
 
     #[test]
     fn neutral_profile_keeps_central_defaults_for_packed_mechanics() {

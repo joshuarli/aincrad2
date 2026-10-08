@@ -15,6 +15,24 @@ fn world()->World {
     let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);accept(&mut world,PlayerId(0),PlayerId(1));world
 }
 fn register(world:&mut World,rule:GuildRule){world.give_purse(PlayerId(0),100).unwrap();world.register_guild(PlayerId(0),rule).unwrap();}
+
+#[test]
+fn guild_cohesion_membership_decisions_match_native_and_owned_observations() {
+    let mut world=world();
+    register(&mut world,GuildRule::Founder);
+    accept(&mut world,PlayerId(2),PlayerId(3));
+    world.give_purse(PlayerId(2),100).unwrap();
+    world.register_guild(PlayerId(2),GuildRule::Founder).unwrap();
+    world.groups[0].guild.prestige=100_000_000;
+    world.propose(PlayerId(2),PlayerId(1),Proposal::Membership,None).unwrap();
+    let owned=world.observe_state(PlayerId(1));
+    let borrowed=world.observe_view_minding(PlayerId(1),world.players[1].mind.status());
+    assert_eq!(borrowed.clone().into_observation(),owned);
+    let message=owned.inbox.iter().find(|message|matches!(message.content,MessageContent::Proposal(Proposal::Membership))).unwrap().id;
+    assert_eq!(crate::agent::reply_evidence_view(&borrowed,&world.content,message),
+        crate::agent::reply_evidence(&owned,&world.content,message));
+    world.validate_invariants().unwrap();
+}
 #[test] fn registration_is_atomic_requires_leadership_fame_numbers_and_registry_and_conserves_col() {
     let mut world=world();let before=world.snapshot();
     assert_eq!(world.register_guild(PlayerId(1),GuildRule::Founder),Err(Failure::InvalidParams));

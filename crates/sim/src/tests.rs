@@ -20,6 +20,7 @@ pub(crate) fn shipped_schema(name:&str)->ChronicleSchemaDef {shipped_kind(name).
 pub(crate) fn shipped_template(name:&str)->String {shipped_kind(name).template.clone()}
 pub(crate) fn empty_content(name:&str)->Content {
     let mut content=Content::empty(name);
+    content.encounter_frequency=a2_base::calibration::Calibration::default().supplies.encounter_frequency;
     static PACK:std::sync::OnceLock<Content>=std::sync::OnceLock::new();
     content.chance_rules=PACK.get_or_init(||a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap()).chance_rules.clone();
     content.stress_causes=PACK.get().expect("loaded pack").stress_causes.clone();
@@ -313,6 +314,8 @@ fn rest_completion_records_recovery_and_terminal_observation_has_no_local_player
 #[test]
 fn searching_grows_per_hunting_hour_and_stops_for_trivial_monsters() {
     let mut c=fixture();c.tuning.party_xp=vec![1000];c.tuning.xp_danger=vec![(-3,0),(0,200)];c.tuning.searching_skill_gain=50;
+    let kind=ChronicleKindId(u16::try_from(c.chronicle_kinds.len()).unwrap());
+    c.chronicle_kinds.push(ChronicleKindDef {id:kind,name:"fight-fought".into(),significance:10,magnitude_curve:None,template:shipped_template("fight-fought"),schema:shipped_schema("fight-fought"),consequences:shipped_consequences("fight-fought")});
     c.locations[1].encounter_table=Some(EncounterTableId(0));c.locations[1].encounters_per_hour=1;c.locations[1].spawn_pool=10;
     c.monsters=vec![MonsterDef {id:MonsterId(0),name:"Frenzy Boar".into(),level:1,col_min:0,col_max:0,drops:Vec::new()}];c.encounter_tables=vec![EncounterTableDef {id:EncounterTableId(0),name:"Targets".into(),groups:vec![EncounterGroupDef {monster:MonsterId(0),count:1,weight:1}]}];
     let mut w=World::new(&c,crate::combat::tests::battle_pack(),3);w.queue.clear();w.players[0].body.location=LocationId(1);w.players[0].slots[1]=Some(SkillId(2));w.players[0].proficiency.insert(SkillId(2),Permille::ZERO);

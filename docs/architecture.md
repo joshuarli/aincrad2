@@ -659,6 +659,17 @@ compiled pack source metadata records their calibration identity. Generic person
 stat aggregation receives the pack's per-source combat attribute limit explicitly;
 shared model queries pass the same value for ordinary and strain modifiers.
 
+Guild cohesion is derived from existing subjective membership, standing,
+relationships, traits and held deeds. It adds **0 bytes per player** and no
+stored cohesion meter. Its twelve coefficients occupy 44 bytes of shared
+native scoring fields before any struct padding, included in content's inline
+accounting. Leader resolve enters ordinary method scoring; membership and
+contribution decisions reuse the same personal attachment judgment.
+
+Encounter frequency adds one shared 4 B scalar to the world pack and no
+per-player state. Authored hourly rates remain integers; the encounter resolver
+combines them with the packed multiplier using exact rational exposure.
+
 | Component | Bound / allocation accounting |
 |---|---|
 | Core `Player` | `size_of::<Player>()` inline after the subjective training memory handle, owned decision receipt, renown, whimsy, guild membership, encounter policy and the nerve course: body, activity, policy, wealth history, build, mind, cognition metrics and collection handles. Player vector capacity × `size_of::<Player>()` counts this storage once, including unused retained slots |

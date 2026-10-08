@@ -306,7 +306,8 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
         }
     }
     let fellow=view.me.group.as_ref().is_some_and(|group|group.members.contains(&message.from))&&edge.as_ref().is_some_and(|edge|edge.affinity>0&&edge.trust>=0);
-    let proposal_worth=super::guild_politics::social_stance_value(view,content,message.from)+i32::from(if fellow {content.guilds.member_weight}else{0})+(if let Proposal::Duel {terms,..}=proposal {super::renown::duel_value(view,content,message.from,*terms)}else{proposal_value(view,content,proposal)}) + if matches!(proposal, Proposal::PartyInvite) { dungeon_invitation_value(view, content, message.from) } else { 0 };
+    let proposal_worth=super::guild_politics::social_stance_value(view,content,message.from)+i32::from(if fellow {content.guilds.member_weight}else{0})+(if let Proposal::Duel {terms,..}=proposal {super::renown::duel_value(view,content,message.from,*terms)}else{proposal_value(view,content,proposal)}) + if matches!(proposal, Proposal::PartyInvite) { dungeon_invitation_value(view, content, message.from) } else { 0 }
+        +if matches!(proposal,Proposal::Membership) {super::cohesion::prestige_advantage(view,content,message.from)}else{0};
     for mark in &view.me.nerve.marks {let weight=a2_content::stats::modified(a2_content::stats::Stat::ProposalValue,proposal_worth,content.world_physics.fight_attribute_step,[(content.traits[mark.kind.index()].modifiers.as_slice(),mark.level)])-proposal_worth;if weight!=0 {terms.push(Reason {reference:ReasonRef::Trait(mark.kind),weight});}}
     if let Some(ref edge) = edge {
         for (slot, memory) in edge.memories.iter().enumerate().filter(|(_, m)| m.class.broken || m.class.betrayal) {
@@ -330,10 +331,9 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
             if group.members.contains(&message.from)||view.here.players.iter().any(|seen|seen.player==message.from&&seen.group==Some(group.group)) {
                 i32::from(content.tuning.proposal_threshold)+1000
             } else {
-                // Delivered offers have passed the resolver's transfer rules. Leaving
-                // still costs personal loyalty, own standing and held ties to the leader.
-                i32::from(group.guild.standing.total)+trait_value(view,content,TraitName::Loyalty)
-                    +group.leader.and_then(|leader|view.relationships.with(leader)).map_or(0,|edge|i32::from(edge.affinity)+i32::from(edge.trust))
+                // Delivered offers have passed the resolver's transfer rules;
+                // each member still weighs their own attachment before consenting.
+                super::cohesion::value(view,content)
             }
         },
         Proposal::PartyInvite if view.me.party.is_some() || view.me.raid.is_some() => i32::from(content.tuning.proposal_threshold) + 1000,
@@ -508,6 +508,29 @@ mod tests {
         assert!(!score(&actor,&mut content).accept,"a friend's fame cannot make an unreadable craft book useful");
         actor.commitments[0].offered_items[0].kind=guide_kind;
         assert!(score(&actor,&mut content).accept,"a Guide loan retains its existing proposal scoring");
+    }
+
+    #[test]
+    fn an_attached_member_rejects_lateral_poaching_but_can_choose_a_known_prestige_advantage() {
+        let mut content=pack();let mut actor=view();let sender=PlayerId(2);
+        super::super::cohesion::tests::attached(&mut actor,&mut content);
+        actor.here.players.push(PerceivedPlayer {player:sender,group:Some(GroupId(1)),rank:Some(GuildRank::Officer),spouse:None,mark:Mark::Clear,gender:a2_base::Gender::Man,age:20,nerve_band:0,asked_turnback:false,level:3,weapon:None,missing_parts:Vec::new(),party:None,raid:None,hurt:Hurt::default()});
+        actor.relationships.push(RelationshipStatus {fights:0,player:sender,affinity:200,trust:300,respect:0,familiarity:Permille::ONE,friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
+        actor.me.registry=Some(RegistryStatus {day:0,names:Vec::new(),guilds:vec![GuildRegistryEntry {leader:Some(sender),group:GroupId(1),name:"Other".into(),level:1,prestige:100_000_000,red:false}]});
+        let offer=InboxMessage {id:MessageId(0),from:sender,time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::Membership),via:None,appeal:0};
+        let accepts=|actor:&Observation,content:&mut Content| {let held=subjective(actor,content);proposal_score(&Deliberation::new(&held,content),content,&offer,&Proposal::Membership).accept};
+        assert!(!accepts(&actor,&mut content));
+        actor.me.registry.as_mut().unwrap().guilds[0].prestige=1_000_000_000;
+        assert!(accepts(&actor,&mut content),"ambition can outweigh attachment for a known superior name");
+        actor.me.group.as_mut().unwrap().guild.prestige=1_000_000_000;
+        assert!(!accepts(&actor,&mut content),"a lateral move offers no prestige advantage");
+        actor.me.group.as_mut().unwrap().guild.prestige=100_000_000;
+        actor.here.players[0].group=None;
+        assert!(!accepts(&actor,&mut content),"a Registry entry alone does not identify the recruiter's company");
+        actor.here.players[0].group=Some(GroupId(1));actor.me.registry=None;
+        assert!(!accepts(&actor,&mut content),"an unseen public rating supplies no advantage");
+        actor.me.group.as_mut().unwrap().guild.standing=GuildStanding {total:-10_000,grievances:-10_000,..Default::default()};
+        assert!(accepts(&actor,&mut content),"grievances still permit consenting departure");
     }
 
     #[test]
