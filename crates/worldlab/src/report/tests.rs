@@ -1805,6 +1805,47 @@ fn leaderboard(html:&str,tab:&str)->Vec<u32> {
 }
 
 #[test]
+fn a_floors_tab_lists_only_the_groups_of_its_own_floor_and_stretch() {
+    use a2_analysis::ties::{Company,Ended,Household,Leaving,RaidCompany,RaidOutcome,Tenancy};
+    use a2_base::ids::{EventId,RaidId};
+    let (saved,..)=two_floors();
+    let content=&saved.content;
+    let (lower,upper)=(&content.floors[0],&content.floors[1]);
+    let dwelling=content.dwellings.iter().find(|dwelling|lower.locations.contains(&dwelling.location)).expect("a dwelling on the lower floor");
+    let (home,here,there)=(dwelling.id,lower.locations[0],upper.locations[0]);
+    let lower_boss=lower.boss.expect("the lower floor has a boss");
+    let company=|name:u32,last:u32,ground:a2_base::ids::LocationId|Company {members:vec![PlayerId(name)],hunts:vec![EventId(name)],wins:0,first:SimTime(0),last:SimTime(last),grounds:vec![(ground,1)],fights:Vec::new(),ended:Ended::Together};
+    let tenancy=|to:Option<u32>|Tenancy {who:PlayerId(0),from:SimTime(0),to:to.map(|minute|(SimTime(minute),Leaving::MovedOut))};
+    let household=|to:Option<u32>|Household {dwelling:home,tenancies:vec![tenancy(to)],most:1,events:Vec::new()};
+    let raid=|formed:u32|RaidCompany {raid:RaidId(0),boss:lower_boss,leader:PlayerId(0),mustered:vec![PlayerId(0)],formed:SimTime(formed),muster:EventId(0),place:here,calls_before:0,left:Vec::new(),fights:Vec::new(),outcome:RaidOutcome::BrokeUp};
+    let ctx=context(&saved);
+    assert!(ctx.groups.set(crate::report::ties::Groups {companies:vec![company(1,50,here),company(2,150,here),company(3,150,there)],households:vec![household(None),household(Some(50))],raids:vec![raid(50),raid(150)]}).is_ok());
+
+    let whole=ctx.scoped_groups(Scope::WHOLE);
+    assert_eq!((whole.companies.len(),whole.households.len(),whole.raids.len()),(3,2,2),"the world tab tells every group");
+    // The upper floor's tab, after the lower floor fell at minute 100, tells none of the lower floor's places or groups.
+    let upper_tab=ctx.scoped_groups(Scope {since:Some(SimTime(100)),places:Some(&upper.locations)});
+    assert_eq!(upper_tab.companies.iter().map(|company|company.hunts[0]).collect::<Vec<_>>(),[EventId(3)],"a party that last hunted before the stretch, or on another floor, is not told");
+    assert!(upper_tab.households.is_empty()&&upper_tab.raids.is_empty(),"a lower floor's home and boss are not the upper floor's");
+    // Within the lower floor's own places the home stands, and a stretch that began after everyone left it empties the list.
+    let lower_tab=ctx.scoped_groups(Scope {since:Some(SimTime(100)),places:Some(&lower.locations)});
+    assert_eq!((lower_tab.households.len(),lower_tab.raids.len()),(1,1),"only the home still lived in and the raid formed in the stretch");
+    assert!(ctx.scoped_groups(Scope {since:Some(SimTime(1000)),places:Some(&upper.locations)}).is_empty());
+}
+
+#[test]
+fn every_floor_tab_has_a_nerve_chapter_even_when_no_nerve_story_was_recognised() {
+    let (mut saved,first,second)=two_floors();saved.floors=vec![first,second];
+    let html=render(&saved);
+    for (tab,stretch) in [("floor-1","the run"),("floor-2","this stretch"),("world","the run")] {
+        let (guide,story)=tab_panels(&html,tab);let told=unlinked(story);
+        assert!(story.contains("<h2>Nerve</h2>"),"{tab} has a Nerve chapter");
+        assert!(guide.contains(">Nerve</a>"),"{tab}'s guide lists it");
+        assert!(told.contains(&format!("No one&#39;s nerve is recorded giving out or holding in {stretch}.")),"{tab}: {told}");
+    }
+}
+
+#[test]
 fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor_fell() {
     let (mut saved,first,second)=two_floors();saved.floors=vec![first,second];
     let html=render(&saved);
@@ -2093,7 +2134,7 @@ fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
     let before=saved.world.hash();let ctx=context(&saved);
     let group=a2_base::ids::GroupId(0);let html=sheet(&ctx,Ref::Group(group));
     assert!(html.contains("History")&&html.contains("leader")&&html.contains("founded a band"));
-    assert!(ctx.bands_section("bands").contains("data-ref=\"u0\""));
+    assert!(ctx.bands_section("bands",Scope::WHOLE).contains("data-ref=\"u0\""));
     // A person's bands are a sheet of their own, opened from beside the band at the head of theirs.
     let bands=ctx.bands_sheet(founder);
     assert!(bands.eyebrow=="Bands"&&bands.body.contains("data-ref=\"u0\"")&&bands.body.contains("<span class=\"slot\">member</span>"),"{}",bands.body);

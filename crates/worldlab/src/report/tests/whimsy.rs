@@ -29,7 +29,7 @@ fn whimsy_history_names_first_finders_tells_keepsake_origins_and_changes_nothing
     assert!(!sheet_of.contains("Journal of firsts")&&!sheet_of.contains("Stood in")&&!sheet_of.contains("Kept from"),"{sheet_of}");
     assert!(living.split("<dt>Tasted</dt><dd>").nth(1).expect("a first dish is a row of Living").split("</dd>").next().unwrap().contains(&format!("data-ref=\"{}\"",Ref::Kind(dish).key())));
     // The record of discoveries names the place and what was found, and nobody's being first.
-    let board=ctx.moments_section("moments");assert!(board.contains("&lt;Rain bells&gt;")&&board.contains(&escape(&def.describe)));assert!(!board.contains("first found by")&&!board.contains("<Rain bells>"));
+    let board=ctx.moments_section("moments",Scope::WHOLE);assert!(board.contains("&lt;Rain bells&gt;")&&board.contains(&escape(&def.describe)));assert!(!board.contains("first found by")&&!board.contains("<Rain bells>"));
     let story=sheet(&ctx,Ref::Gear(item));assert!(story.contains(&escape(&def.describe)),"the thing remembers its discovery");assert!(story.contains("gave it to"),"its passing is identified as a gift");
     let metrics=a2_analysis::metrics::measure(&saved.world,&saved.content);assert_eq!(metrics.values["whimsy.moments_found"],1);assert_eq!(metrics.values["whimsy.keepsakes_given"],1);assert_eq!(metrics.values["whimsy.journal_firsts"],4);
     assert_eq!(saved.world.snapshot(),before);

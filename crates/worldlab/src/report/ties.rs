@@ -13,7 +13,7 @@ use a2_sim::bridge::FightResult;
 use a2_sim::state::Life;
 use super::sheets::{Ctx,Entry,Facts,Ref};
 use super::works::plural;
-use super::proper_name;
+use super::{proper_name,Scope};
 
 /// How many of the people who mattered a sheet tells in words, and how many it draws.
 const TOLD:usize=6;
@@ -26,6 +26,10 @@ const STAYS_TOLD:usize=24;
 const LISTED:usize=6;
 /// Twelve places round a drawing's middle, clockwise from the top, as thousandths of the radius.
 const ROUND:[(i64,i64);DRAWN]=[(0,-1000),(500,-866),(866,-500),(1000,0),(866,500),(500,866),(0,1000),(-500,866),(-866,500),(-1000,0),(-866,-500),(-500,-866)];
+
+/// The groups of one history that a scope tells.
+pub(super) struct ScopedGroups<'a> {pub(super) companies:Vec<&'a Company>,pub(super) households:Vec<&'a Household>,pub(super) raids:Vec<&'a RaidCompany>}
+impl ScopedGroups<'_> {pub(super) fn is_empty(&self)->bool {self.companies.is_empty()&&self.households.is_empty()&&self.raids.is_empty()}}
 
 /// The groups of one history, gathered once.
 pub(super) struct Groups {pub(super) companies:Vec<Company>,pub(super) households:Vec<Household>,pub(super) raids:Vec<RaidCompany>}
@@ -78,6 +82,17 @@ impl<'a> Ctx<'a> {
     pub(super) fn ties(&self)->&Ties {self.ties.get_or_init(||Ties::new(&self.saved.world,&self.saved.content))}
     pub(super) fn groups(&self)->&Groups {
         self.groups.get_or_init(||{let (world,content)=(&self.saved.world,&self.saved.content);Groups {companies:ties::companies(world,content),households:ties::households(world,content),raids:ties::raids(world,content)}})
+    }
+    /// The groups still at it in the stretch told, and on the floor told: a company that last
+    /// hunted before the stretch began, a household that emptied before it or stands on another
+    /// floor, and a raid on another floor's boss are other tabs' to tell.
+    pub(super) fn scoped_groups(&self,scope:Scope)->ScopedGroups<'_> {
+        let groups=self.groups();let content=&self.saved.content;
+        ScopedGroups {
+            companies:groups.companies.iter().filter(|company|scope.tells(company.last)&&(company.grounds.is_empty()||company.grounds.iter().any(|(place,_)|scope.holds(*place)))).collect(),
+            households:groups.households.iter().filter(|home|scope.holds(content.dwellings[home.dwelling.index()].location)&&home.tenancies.iter().any(|tenancy|tenancy.to.is_none_or(|(left,_)|scope.tells(left)))).collect(),
+            raids:groups.raids.iter().filter(|company|scope.tells(company.formed)&&scope.holds(content.bosses[company.boss.index()].location)).collect(),
+        }
     }
     fn day_of(&self,event:EventId)->u32 {self.saved.world.chronicle[event.index()].time.day()}
     /// Everyone named, as links, in a sentence's list.
@@ -314,9 +329,9 @@ impl<'a> Ctx<'a> {
 
     /// The notable groups of a history as a section of the story: the companies with the
     /// most hunts, the households that held the most, and every raid that mustered.
-    pub(super) fn groups_section(&self,anchor:&str)->String {
-        let groups=self.groups();
-        if groups.companies.is_empty()&&groups.households.is_empty()&&groups.raids.is_empty() {return String::new();}
+    pub(super) fn groups_section(&self,anchor:&str,scope:Scope)->String {
+        let groups=self.scoped_groups(scope);
+        if groups.is_empty() {return String::new();}
         let row=|when:String,told:String|context! {when,told=>html(told)};
         let mut lists=Vec::new();
         if !groups.companies.is_empty() {
@@ -324,7 +339,7 @@ impl<'a> Ctx<'a> {
             lists.push(context! {title=>"Hunting parties",rows,more=>groups.companies.len().saturating_sub(LISTED)});
         }
         if !groups.households.is_empty() {
-            let mut homes:Vec<&Household>=groups.households.iter().collect();
+            let mut homes=groups.households.clone();
             homes.sort_by_key(|home|(std::cmp::Reverse(home.people()),home.dwelling));
             let rows:Vec<_>=homes.iter().take(LISTED).map(|home| {
                 let first=home.tenancies.iter().map(|tenancy|tenancy.from.day()).min().expect("a household has had tenants");
@@ -344,4 +359,4 @@ fn capital_days(from:u32,to:u32)->String {if from==to {format!("Day {from}")} el
 
 /// What the guide's chapter list calls the section.
 pub(super) const TITLE:&str="Companies and households";
-pub(super) fn any(ctx:&Ctx)->bool {let groups=ctx.groups();!(groups.companies.is_empty()&&groups.households.is_empty()&&groups.raids.is_empty())}
+pub(super) fn any(ctx:&Ctx,scope:Scope)->bool {!ctx.scoped_groups(scope).is_empty()}

@@ -4,7 +4,7 @@ use std::cmp::Reverse;
 use minijinja::{context,Value};
 use a2_sim::bridge::work::{Record,Subject};
 use a2_analysis::work_bouts::{reading,Reading};
-use super::{assets::{html,escape_into},sheets::{Ctx,Ref}};
+use super::{Scope,assets::{html,escape_into},sheets::{Ctx,Ref}};
 pub(super) const TITLE:&str="The kitchen and the line";
 
 /// Rows of the strip shown for one side, and lines under it. The page is a glance, so what
@@ -21,22 +21,24 @@ struct Bout<'a> {record:&'a Record,reading:Reading}
 impl Bout<'_> {fn slipped(&self)->usize {self.reading.slips.len()}}
 
 impl Ctx<'_> {
-    pub(super) fn work_bouts_section(&self,anchor:&str)->String {
+    pub(super) fn work_bouts_section(&self,anchor:&str,scope:Scope)->String {
         let work=&self.saved.world.work;
-        if work.records.is_empty() {return String::new();}
-        let bouts:Vec<Bout>=work.records.iter().map(|record|Bout {record,reading:reading(&self.saved.battle,record)}).collect();
+        let bouts:Vec<Bout>=work.records.iter().filter(|record|scope.tells(record.time)).map(|record|Bout {record,reading:reading(&self.saved.battle,record)}).collect();
+        if bouts.is_empty() {return String::new();}
+        // The run's count of bouts played is not kept by day, so a part of the run does not claim one.
+        let (cooking,fishing)=if scope.is_partial() {(None,None)} else {(Some(work.cooking),Some(work.fishing))};
         // The tally doubles as the legend: a grade's colour, and how many kept bouts earned it.
         let grades:Vec<Value>=(1..=TOP_GRADE).map(|grade|context! {grade,count=>bouts.iter().filter(|bout|bout.record.grade==grade).count()}).collect();
         let slips=bouts.iter().filter(|bout|bout.slipped()>0).count();
         let sides=[
-            self.work_side("Kitchen","dishes",work.cooking,&bouts,|subject|matches!(subject,Subject::Recipe(_))),
-            self.work_side("Line","catches",work.fishing,&bouts,|subject|matches!(subject,Subject::Fish(_))),
+            self.work_side("Kitchen","dishes",cooking,&bouts,|subject|matches!(subject,Subject::Recipe(_))),
+            self.work_side("Line","catches",fishing,&bouts,|subject|matches!(subject,Subject::Fish(_))),
         ];
         self.assets.render("work-bouts.html",context! {anchor,title=>TITLE,kept=>bouts.len(),grades,slips,sides=>sides.into_iter().flatten().collect::<Vec<_>>()})
     }
 
     /// One side's strip and notes, or nothing where it kept no bout.
-    fn work_side(&self,name:&str,things:&str,held:u32,bouts:&[Bout],on_side:fn(Subject)->bool)->Option<Value> {
+    fn work_side(&self,name:&str,things:&str,held:Option<u32>,bouts:&[Bout],on_side:fn(Subject)->bool)->Option<Value> {
         let side:Vec<&Bout>=bouts.iter().filter(|bout|on_side(bout.record.subject)).collect();
         let best=side.iter().map(|bout|bout.record.grade).max()?;
         let mut stations:Vec<(Subject,Vec<&Bout>)>=Vec::new();

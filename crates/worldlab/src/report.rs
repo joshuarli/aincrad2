@@ -202,7 +202,23 @@ struct Tab {
     /// The run's packs with the world of this tab's moment.
     saved:SavedRun,
 }
+/// What one tab tells: the stretch of time it covers and, for a floor, the places that are its
+/// own. A tab holds the whole world as it stood at its moment, so a section that lists
+/// history asks the scope what belongs to the tab rather than listing everything.
+#[derive(Clone,Copy)]
+pub(super) struct Scope<'a> {since:Option<SimTime>,places:Option<&'a [LocationId]>}
+impl Scope<'_> {
+    /// The whole run, every place: a history that is not one floor's.
+    pub(super) const WHOLE:Scope<'static>=Scope {since:None,places:None};
+    /// Whether something recorded at `time` is in the stretch told.
+    pub(super) fn tells(&self,time:SimTime)->bool {self.since.is_none_or(|since|time>since)}
+    /// Whether `place` is one of the floor's own, or any place is when no floor is told.
+    pub(super) fn holds(&self,place:LocationId)->bool {self.places.is_none_or(|places|places.contains(&place))}
+    /// Whether the stretch told is only part of the run, so counts of the whole run do not fit it.
+    pub(super) fn is_partial(&self)->bool {self.since.is_some()}
+}
 impl Tab {
+    fn scope(&self)->Scope<'_> {Scope {since:self.since.map(|fall|fall.time),places:self.definition().map(|floor|&floor.locations[..])}}
     /// Whether something recorded at `time` is in the stretch this tab tells.
     fn tells(&self,time:SimTime)->bool {self.since.is_none_or(|since|time>since.time)}
     fn events(&self,name:&str)->Vec<&ChronicleEvent> {events(&self.saved,name).into_iter().filter(|event|self.tells(event.time)).collect()}
@@ -467,8 +483,20 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
     if !consequences.paragraphs.is_empty(){chapters.push(consequences);}
 
     let mut nerve=Chapter::new("Nerve");
-    recognised(tab,scores,a2_story::Chapter::Nerve,&mut nerve);
-    if !nerve.paragraphs.is_empty() {chapters.push(nerve);}
+    // Storylets tell only the notable nerve stories; without one, the plain counts of breaks and holds still say how the stretch went.
+    if recognised(tab,scores,a2_story::Chapter::Nerve,&mut nerve)==0 {
+        let breaks=tab.events("broke");let holds=tab.events("held");
+        let plural=|count:usize|if count==1 {""}else{"s"};
+        if let Some(first)=breaks.first() {
+            let broken:BTreeSet<_>=breaks.iter().filter_map(|event|event.actors.first()).collect();
+            nerve.add(format!("Nerve gave out {} time{} among {} player{}. The first break was {}'s on day {}, in {}.",breaks.len(),plural(breaks.len()),broken.len(),plural(broken.len()),names(saved,&first.actors[..first.actors.len().min(1)]),first.time.day(),ltok(first.location)),breaks.iter().take(3).map(|e|e.id));
+        }
+        if let Some(first)=holds.first() {
+            nerve.add(format!("{} time{} a player pushed to breaking held instead, the first being {} on day {}.",holds.len(),plural(holds.len()),names(saved,&first.actors[..first.actors.len().min(1)]),first.time.day()),holds.iter().take(3).map(|e|e.id));
+        }
+        if nerve.paragraphs.is_empty() {nerve.add(format!("No one's nerve is recorded giving out or holding in {}.",if tab.since.is_some() {"this stretch"} else {"the run"}),[]);}
+    }
+    chapters.push(nerve);
 
     let mut frontier=Chapter::new("Exploration");
     let discoveries=tab.events("discovery");

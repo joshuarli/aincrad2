@@ -2,7 +2,7 @@
 use minijinja::context;
 use a2_base::ids::{GroupId,PlayerId};
 use a2_protocol::{Good,GroupLoot};
-use super::{assets::html,escape,grouped,works::plural,sheets::{Ctx,Entry,Facts,Ref}};
+use super::{Scope,assets::html,escape,grouped,works::plural,sheets::{Ctx,Entry,Facts,Ref}};
 pub(super) const TITLE:&str="Bands and guilds";
 /// How many companies the panel gives a card, and how many members a card names.
 const SHOWN:usize=12;
@@ -18,12 +18,16 @@ impl Ctx<'_> {
             Good::Col {..}|Good::Fact {..}=>unreachable!("company stores contain physical goods"),
         }
     }
+    /// The bands that existed in the stretch told: those that ended before it began are an earlier tab's.
+    pub(super) fn scoped_bands(&self,scope:Scope)->Vec<&a2_sim::guilds::Group> {
+        self.saved.world.groups.iter().filter(|group|group.dissolved.is_none_or(|at|scope.tells(at))).collect()
+    }
     /// The companies still together, the largest first, each with who is in it and what
     /// its purse holds. Those that ended or dwindled to one are named in a line under them.
-    pub(super) fn bands_section(&self,anchor:&str)->String {
-        let groups=&self.saved.world.groups;
+    pub(super) fn bands_section(&self,anchor:&str,scope:Scope)->String {
+        let groups=self.scoped_bands(scope);
         if groups.is_empty(){return String::new();}
-        let (mut together,mut gone):(Vec<_>,Vec<_>)=groups.iter().partition(|group|group.dissolved.is_none()&&group.members.len()>1);
+        let (mut together,mut gone):(Vec<&a2_sim::guilds::Group>,Vec<&a2_sim::guilds::Group>)=groups.iter().copied().partition(|group|group.dissolved.is_none()&&group.members.len()>1);
         together.sort_by_key(|group|(std::cmp::Reverse(group.members.len()),std::cmp::Reverse(group.purse),group.id));
         gone.extend(together.split_off(together.len().min(SHOWN)));
         gone.sort_by_key(|group|(group.founded,group.id));

@@ -20,7 +20,7 @@ fn bout(saved:&SavedRun,id:u32,player:u32,subject:Subject,skill:u16)->Record {
 #[test]
 fn the_kitchen_and_the_line_marks_every_kept_bout_but_lists_only_the_notable() {
     let mut saved=fixture();
-    assert!(context(&saved).work_bouts_section("work-bouts").is_empty(),"a run that kept no bout has no section");
+    assert!(context(&saved).work_bouts_section("work-bouts",Scope::WHOLE).is_empty(),"a run that kept no bout has no section");
     let recipes:Vec<Subject>=saved.content.recipes.iter().filter(|recipe|saved.battle.work.iter().any(|profile|profile.kind==Kind::Cooking&&profile.recipes.contains(&recipe.name))).take(7).map(|recipe|Subject::Recipe(recipe.id)).collect();
     assert_eq!(recipes.len(),7,"seven dishes: one more than the strip has rows");
     let fish=saved.content.fish.iter().find(|fish|fish.named).expect("a named fish").item;
@@ -33,7 +33,7 @@ fn the_kitchen_and_the_line_marks_every_kept_bout_but_lists_only_the_notable() {
     }
     saved.world.work.records=kept.clone();saved.world.work.cooking=40;saved.world.work.fishing=2;
     let ctx=context(&saved);
-    let page=ctx.work_bouts_section("work-bouts");
+    let page=ctx.work_bouts_section("work-bouts",Scope::WHOLE);
 
     // What the engine says of a master's and a novice's contest is what the marks say.
     let master=a2_analysis::work_bouts::reading(&saved.battle,&kept[0]);let novice=a2_analysis::work_bouts::reading(&saved.battle,&kept[1]);
@@ -61,4 +61,13 @@ fn the_kitchen_and_the_line_marks_every_kept_bout_but_lists_only_the_notable() {
     // The dish is a mention of the thing it makes, so it opens that thing's sheet.
     let a2_content::Made::Item(dish)=saved.content.recipes[match recipes[0] {Subject::Recipe(id)=>id.index(),_=>unreachable!()}].makes else {panic!("a dish")};
     assert!(page.contains(&format!("data-ref=\"{}\"",Ref::Kind(dish).key())));
+
+    // A later floor's tab tells only the bouts after the one before it fell, and cannot claim the run's count of bouts played.
+    let after=kept[9].time;
+    let later=ctx.work_bouts_section("work-bouts",Scope {since:Some(after),places:None});
+    let told=kept.iter().filter(|bout|bout.time>after).count();
+    let tally=later.split("<p class=\"wb-tally\">").nth(1).unwrap().split("</p>").next().unwrap();
+    assert!(told>0&&told<kept.len()&&tally.contains(&format!("{told} kept")),"{tally}");
+    assert!(page.contains("40 bouts")&&!later.contains(" bouts, "),"only the whole run knows how many bouts were played: {later}");
+    assert!(ctx.work_bouts_section("work-bouts",Scope {since:Some(kept.last().unwrap().time),places:None}).is_empty(),"a stretch that kept no bout has no section");
 }

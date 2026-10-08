@@ -2,7 +2,7 @@
 {# The tally is the legend: grade 1 to 5, worst to best, and how many kept bouts earned each. #}
 <p class="wb-tally"><span class="wb-keys" role="list" aria-label="Kept bouts by grade, worst to best">{% for g in grades %}<span class="wb-key" role="listitem"><i class="wb-mark" data-grade="{{ g.grade }}">{{ g.grade }}</i>{{ g.count }}</span>{% endfor %}</span><span class="wb-key"><i class="wb-dot"></i>slipped {{ slips }}</span><small>{{ kept }} kept</small></p>
 {% for side in sides %}
-<div class="wb-side"><h3>{{ side.name }}</h3> <small>{{ side.held }} bouts, {{ side.kept }} kept</small>
+<div class="wb-side"><h3>{{ side.name }}</h3> <small>{% if side.held is number %}{{ side.held }} bouts, {% endif %}{{ side.kept }} kept</small>
 <ol class="wb-rows">
 {% for row in side.rows %}<li class="wb-row"><span class="wb-name">{{ row.name }}</span><span class="wb-run">{% for cell in row.cells %}<a class="wb-mark" data-grade="{{ cell.grade }}"{% if cell.slips %} data-slips="{{ cell.slips }}"{% endif %}{% if cell.best %} data-best="true"{% endif %} data-ref="{{ cell.opens }}" data-kind="player" data-reveal="{{ cell.said }}">{{ cell.grade }}</a>{% endfor %}</span></li>
 {% endfor %}
