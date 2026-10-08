@@ -118,7 +118,7 @@ impl BattleIndex {
 /// standings that the page itself names have one, and everyone else a brief one: a page
 /// of ten thousand full sheets could not be opened, and neither could one with a full
 /// sheet for each of five hundred people on every floor.
-pub(super) const FULL_SHEETS:usize=60;
+pub(super) const FULL_SHEETS:usize=30;
 const FEATURED_DIRECTORY:usize=30;
 /// How many facts of note a tab gives their own sheet, the most traded and most widely
 /// heard first. The rest are named in plain words wherever they are listed: a tab's size

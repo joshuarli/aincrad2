@@ -101,10 +101,20 @@ fn lane_y(value:i64,low:i64,high:i64,height:i64,pad:i64)->i64 {if high==low {hei
 
 /// A value that changes at moments, as steps: each held until the next, the last to `end`.
 fn steps(scale:&Scale,points:impl IntoIterator<Item=(SimTime,i64)>,y:impl Fn(i64)->i64,end:SimTime)->String {
+    // A step that lands on the height already held draws nothing, and two steps at one place draw only the second.
+    let mut drawn:Vec<(i64,i64)>=Vec::new();
+    for (time,value) in points {
+        let (x,height)=(scale.x(time),y(value));
+        let several=drawn.len()>1;
+        match drawn.last_mut() {
+            Some(last) if last.0==x&&several => last.1=height,
+            _ => drawn.push((x,height)),
+        }
+    }
+    drawn.dedup_by(|later,earlier|later.1==earlier.1);
     let mut path=String::new();
-    for (index,(time,value)) in points.into_iter().enumerate() {
-        let x=scale.x(time);
-        if index==0 {write!(path,"M{x} {}",y(value)).expect("string write");} else {write!(path,"H{x}V{}",y(value)).expect("string write");}
+    for (index,(x,height)) in drawn.iter().enumerate() {
+        if index==0 {write!(path,"M{x} {height}").expect("string write");} else {write!(path,"H{x}V{height}").expect("string write");}
     }
     write!(path,"H{}",scale.x(end)).expect("string write");path
 }
