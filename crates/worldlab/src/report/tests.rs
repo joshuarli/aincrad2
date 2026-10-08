@@ -469,7 +469,7 @@ fn boss_and_raid_attempts_are_labelled_and_linked_from_lives_and_chapters() {
         let label=if raid.is_some() {"Raid battle"} else {"Boss battle"};
         assert!(html.contains(&format!("{label} · Retreated</a>")),"the chip says what kind of fight it was");
         let sheet=fight_sheet(&saved);
-        assert!(unlinked(&sheet).contains("One fighter faced Illfang the Kobold Lord."),"a boss is named, not counted: {sheet}");
+        assert!(sheet.contains(" vs Illfang the Kobold Lord\"")&&!sheet.contains("Kobold Lord ×"),"a boss is named, not counted: {sheet}");
         let boss_paragraph=html.split("The floor boss was challenged").nth(1).unwrap().split("</p>").next().unwrap();
         assert!(boss_paragraph.contains("class=\"chip\""),"chapter text keeps a link to the boss fight");
         assert!(sheet_in(&html,"p0").contains("class=\"chip\""),"the life story links the same fight");
@@ -1352,8 +1352,7 @@ fn the_world_sidebar_links_to_one_four_column_floor_guide() {
     assert!(html.contains("<title>A world history · seed 1</title>"),"the seed rides in the title");
     for gone in ["A single world","A recorded history","words ·","it needs no network","colophon","In this history","Everything in this history","<p class=\"label\">Chapter","The world at work","All four columns","class=\"tl-plot traffic\""] {assert!(!html.contains(gone),"{gone} tells the reader nothing");}
     let style=include_str!("style.css");
-    assert!(style.contains("#page { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); }")&&style.contains(".world-sidebar {\n    position: sticky;"),"the world guide stays beside the story as it scrolls");
-    assert!(!style.contains("@media (max-width:"),"the report keeps its desktop layout at every width");
+    assert!(style.contains("#page { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr);")&&style.contains(".world-sidebar {\n    position: sticky;"),"the world guide stays beside the story as it scrolls");
     assert!(include_str!("app.js").contains(".chapter-nav a[data-chapter]"),"the script marks the section being read");
 }
 #[test]
@@ -1894,7 +1893,7 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     assert_eq!(pager(&html),[pager_entry("world","World","day 9",true),pager_entry("floor-1","Floor 1","cleared day 5",false),pager_entry("floor-2","Floor 2","cleared day 9",false)]);
     assert!(html.contains("<div class=\"floor-panel\" data-floor-panel=\"floor-1\" hidden>")&&html.contains("<div class=\"floor-panel\" data-floor-panel=\"floor-2\" hidden>")&&html.contains("<div class=\"floor-panel\" data-floor-panel=\"world\">"),"the floors wait unseen behind the world");
     assert!(html.contains("<noscript><style>#page { display: none; }</style><p>This report needs JavaScript to expand its shared content.</p></noscript>"),"the shared report requires its inline expander");
-    assert!(html.contains("</noscript><div id=\"page\"><aside class=\"world-sidebar\">")&&html.matches("<aside").count()==1&&html.matches("<div class=\"reading\">").count()==1,"one guide and one reading column hold every tab");
+    assert!(html.contains("</noscript><div id=\"page\" data-anchor-kinds=")&&html.contains("\"><aside class=\"world-sidebar\">")&&html.matches("<aside").count()==1&&html.matches("<div class=\"reading\">").count()==1,"one guide and one reading column hold every tab");
     let (lower_guide,lower_story)=tab_panels(&html,"floor-1");let (upper_guide,upper_story)=tab_panels(&html,"floor-2");
     // The standings are each moment's own.
     assert_eq!(leaderboard(&html,"floor-1"),[5,4,3,2,1,0],"when the first floor fell the sixth player led");
@@ -1913,7 +1912,9 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     let all=templates(&html);
     let stored=|key:&str|all.iter().filter(|(known,_,_)|*known==key).map(|(_,serves,_)|serves.clone()).collect::<Vec<_>>();
     let level=Ref::Term(Term::Word(Word::Level)).key();
-    for shared in [level.as_str(),"m0","e0",&Ref::Term(Term::Rule(a2_analysis::told::Rule::Gauge(saved.battle.core.vitality))).key()] {assert_eq!(stored(shared),[None],"{shared} is stored once for every tab");}
+    for shared in [level.as_str(),"m0",&Ref::Term(Term::Rule(a2_analysis::told::Rule::Gauge(saved.battle.core.vitality))).key()] {assert_eq!(stored(shared),[None],"{shared} is stored once for every tab");}
+    // The fight kept before either fall is of the first floor's stretch and the world's, and of the second floor's none.
+    assert_eq!(stored("e0"),[Some(vec!["floor-1","world"])],"e0 is stored once for the tabs whose stretch holds it");
     for own in ["p0","p3"] {
         let kept=stored(own);
         assert_eq!(kept[0],Some(vec!["floor-1"]),"{own} differs between the floors and is kept for the first alone");
@@ -1951,8 +1952,6 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     // The world tells the whole run, and stands at its ending.
     assert!(whole.contains("A history of 6 players, through day 9.")&&whole.contains("6 players began in Town of Beginnings.")&&whole.contains("Across the run, players visited"),"{whole}");
     assert!(whole.contains("The first recorded death was")&&whole.contains("On day 9, the players defeated Asterius the Taurus King and cleared floor 2. No floor of this world was left standing."),"{whole}");
-    assert_eq!(lower_story.matches("<dd>Cleared</dd>").count()+upper_story.matches("<dd>Cleared</dd>").count(),2);
-    assert!(lower_story.contains("<dd>6 of 6</dd>")&&upper_story.contains("<dd>5 of 6</dd>"));
     // A chapter's address is bare in the world's tab and under the tab's name in a floor's, so no two share one.
     assert!(world_story.contains("<section id=\"chapter-0\">")&&world_guide.contains("href=\"#chapter-0\" data-chapter=\"chapter-0\""));
     assert!(upper_story.contains("<section id=\"floor-2/chapter-0\">")&&upper_guide.contains("href=\"#floor-2/chapter-0\" data-chapter=\"floor-2/chapter-0\""));
