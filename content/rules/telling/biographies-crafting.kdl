@@ -52,7 +52,7 @@ template "biography-maker-carried" {
 }
 template "biography-maker-orders" {
     text "one of them made to order"
-    many "{count} of them made to order"
+    many "made to order {times}"
 }
 template "biography-maker-tempered" {
     text "one weapon tempered for someone else"

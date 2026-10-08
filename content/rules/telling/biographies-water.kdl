@@ -51,13 +51,13 @@ template "biography-water-best" {
 }
 template "biography-water-sold" {
     text "one sold for {col} col"
-    many "{count} sold for {col} col"
+    many "sold {times} for {col} col"
 }
 template "biography-water-cooks" {
     text "one passed to someone who cooks"
-    many "{count} passed to those who cook"
+    many "passed {times} to those who cook"
 }
 template "biography-water-traded" {
     text "one traded away"
-    many "{count} traded away"
+    many "traded away {times}"
 }

@@ -30,6 +30,37 @@ template "biography-list-last-separator" {
 template "biography-list-more" {
     text "{listed} and {more} more"
 }
+// Past three a count is said as how much there was, not how many: a figure is for a record, a first or a last.
+template "biography-amount-several" {
+    text "several"
+}
+template "biography-amount-many" {
+    text "many"
+}
+template "biography-amount-dozens" {
+    text "dozens of"
+}
+template "biography-amount-hundreds" {
+    text "hundreds of"
+}
+template "biography-amount-thousands" {
+    text "thousands of"
+}
+template "biography-col-none" {
+    text "no"
+}
+template "biography-col-few" {
+    text "a few"
+}
+template "biography-col-hundreds" {
+    text "hundreds of"
+}
+template "biography-col-thousands" {
+    text "thousands of"
+}
+template "biography-col-many-thousands" {
+    text "tens of thousands of"
+}
 template "biography-times" {
     text "{count} times"
 }
@@ -47,33 +78,6 @@ template "biography-count-2" {
 }
 template "biography-count-3" {
     text "three"
-}
-template "biography-count-4" {
-    text "four"
-}
-template "biography-count-5" {
-    text "five"
-}
-template "biography-count-6" {
-    text "six"
-}
-template "biography-count-7" {
-    text "seven"
-}
-template "biography-count-8" {
-    text "eight"
-}
-template "biography-count-9" {
-    text "nine"
-}
-template "biography-count-10" {
-    text "ten"
-}
-template "biography-count-11" {
-    text "eleven"
-}
-template "biography-count-12" {
-    text "twelve"
 }
 template "biography-death" {
     text "Died in {location}."
@@ -168,7 +172,7 @@ template "biography-clear-missed" {
 }
 template "biography-part-maker" {
     text "Made {other} a part to wear where one had been lost, in {location}."
-    many "Made parts to wear for {other} where they had lost them, {count} in all."
+    many "Made parts to wear for {other} where they had lost them, {times} in all."
 }
 template "biography-part-fitted" {
     text "Was fitted by {other} with a made part, in {location}, and fought with it after."

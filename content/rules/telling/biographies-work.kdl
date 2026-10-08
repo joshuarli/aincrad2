@@ -39,7 +39,7 @@ template "biography-work-won" {
 }
 template "biography-work-fled" {
     text "one run from"
-    many "{count} run from"
+    many "run from {times}"
 }
 template "biography-work-laid-up" {
     text "one spell in bed with wounds"
@@ -113,5 +113,5 @@ template "biography-word-kept-count" {
 }
 template "biography-word-broken-count" {
     text "one broken"
-    many "{count} broken"
+    many "broken {times}"
 }

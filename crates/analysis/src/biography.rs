@@ -179,7 +179,17 @@ impl Context<'_> {
         Telling {line:BiographyLine {from,to,text:told.text,mentions:told.mentions,evidence},kind:template,values,shape:shape(&frame.text,&frame.mentions)}
     }
     /// A count as the pack says it: in a word where it has one for the number, and in figures past those.
-    fn count(&self,count:usize)->Told {self.templates.get(format!("biography-count-{count}").as_str()).map_or_else(||count.to_string().into(),|word|word.text.as_str().into())}
+    fn count(&self,count:usize)->Told {
+        if count<=3 {return self.templates.get(format!("biography-count-{count}").as_str()).map_or_else(||count.to_string().into(),|word|word.text.as_str().into());}
+        let band=match count {4..=9=>"several",10..=29=>"many",30..=99=>"dozens",100..=999=>"hundreds",_=>"thousands"};
+        self.authored(&format!("biography-amount-{band}")).text.as_str().into()
+    }
+    /// An amount of col as how much it was: a figure is for a record, and a purse is not one.
+    fn amount(&self,col:impl Into<i64>)->Told {
+        let col=col.into();
+        let band=match col {..=0=>"none",1..=99=>"few",100..=999=>"hundreds",1000..=9999=>"thousands",_=>"many-thousands"};
+        self.authored(&format!("biography-col-{band}")).text.as_str().into()
+    }
     /// How often, as the pack says it: in a word of its own where it has one, and by the count otherwise.
     fn times(&self,count:usize)->Told {
         match self.templates.get(format!("biography-times-{count}").as_str()) {Some(word)=>word.text.as_str().into(),None=>self.template("biography-times",&[("{count}",self.count(count))])}
@@ -727,7 +737,7 @@ mod tests {
         // the water gets of one life: the first of a rare kind and the sale give way to them.
         assert_eq!(shape(&lives,0),[(1,8,vec![]),(2,2,vec![1]),(4,4,vec![3]),(5,5,vec![4])]);
         let own=lives.lines(PlayerId(0));
-        for counted in ["120 hours","40 fish","30 sold for 200 col","5 passed"] {assert!(own[0].text.contains(counted),"{}",own[0].text);}
+        for counted in ["hundreds of hours","dozens of fish","sold dozens of times for hundreds of col","passed several times"] {assert!(own[0].text.contains(counted),"{}",own[0].text);}
         assert!(own[1].text.contains(&pool.name));
         assert!(own[2].text.contains(&fish)&&own[3].text.contains(&fish));
         assert_eq!(own[3].mentions.iter().map(|mention|mention.entity).collect::<Vec<_>>(),[Entity::Kind(content.items[0].id),Entity::Location(LocationId(0))]);
@@ -736,7 +746,7 @@ mod tests {
         assert!(lives.lines(PlayerId(1))[0].text.contains(history::player_name(&world,&content,PlayerId(0)))&&lives.lines(PlayerId(1))[0].text.contains("80"));
         // Someone who landed a few and never took up the trade has the catch, and the water as what they did when there was time.
         assert_eq!(shape(&lives,2),[(0,8,vec![]),(6,6,vec![6])]);
-        assert!(lives.lines(PlayerId(2))[0].text.contains("3 fish")&&lives.lines(PlayerId(2))[0].text.split(':').next()!=own[0].text.split(':').next(),"{}",lives.lines(PlayerId(2))[0].text);
+        assert!(lives.lines(PlayerId(2))[0].text.contains("three fish")&&lives.lines(PlayerId(2))[0].text.split(':').next()!=own[0].text.split(':').next(),"{}",lives.lines(PlayerId(2))[0].text);
         // An angler who sold nothing is not said to have sold, and one who died is told to their last day.
         world.players[0].larder.angling.sold=0;world.players[0].larder.angling.traded=0;
         world.players[0].life=Life::Dead {at:SimTime(5*1440+1),event:EventId(99)};
@@ -880,7 +890,7 @@ mod tests {
         // Eighty conversations are counted in one line, from the first of them to the last, that cites none of them.
         let lines=biography.lines(PlayerId(0));
         assert_eq!(lines.len(),1,"{lines:?}");
-        assert!(lines[0].evidence.is_empty()&&lines[0].text.contains("80"),"{}",lines[0].text);
+        assert!(lines[0].evidence.is_empty()&&lines[0].text.contains("dozens of conversations"),"{}",lines[0].text);
         assert_eq!((lines[0].from,lines[0].to),(SimTime(0),SimTime(79)));
         assert_eq!(world.chronicle.len(),80);
         assert_eq!(history::query(&world,&content,&history::ChronicleFilter {actor:Some(PlayerId(0)),..Default::default()}).len(),80);
@@ -894,7 +904,7 @@ mod tests {
         // Two fights won are one line of a working life. A party's outing is the same fights again, and a receipt is nothing.
         let lines=biography.lines(PlayerId(0));
         assert_eq!(lines.len(),1,"{lines:?}");
-        assert!(lines[0].evidence.is_empty()&&lines[0].text.contains("2 fights won")&&lines[0].text.contains(history::player_name(&world,&content,PlayerId(1))),"{}",lines[0].text);
+        assert!(lines[0].evidence.is_empty()&&lines[0].text.contains("two fights won")&&lines[0].text.contains(history::player_name(&world,&content,PlayerId(1))),"{}",lines[0].text);
         assert_eq!(world.chronicle.len(),5);
     }
     #[test]
@@ -923,7 +933,7 @@ mod tests {
         assert_eq!(lines.len(),3);assert_eq!(lines.iter().filter(|line|line.text.contains("Died")).count(),1);
         // Twenty-six close calls are one line, from the first of them to the last and resting on them all.
         let near_death=lines.iter().position(|line|line.evidence==(0..26).map(EventId).collect::<Vec<_>>()).unwrap();
-        assert_eq!((lines[near_death].from,lines[near_death].to),(SimTime(0),SimTime(30)));assert!(lines[near_death].text.contains("26"),"{}",lines[near_death].text);
+        assert_eq!((lines[near_death].from,lines[near_death].to),(SimTime(0),SimTime(30)));assert!(lines[near_death].text.contains("many close calls"),"{}",lines[near_death].text);
         assert!(lines.iter().enumerate().all(|(at,line)|at==near_death||line.from==line.to));
         let discovery=lines.iter().position(|line|line.evidence==vec![EventId(26)]).unwrap();
         let death=lines.iter().position(|line|line.evidence==vec![EventId(27)]).unwrap();assert!(near_death<discovery&&discovery<death);
@@ -963,7 +973,7 @@ mod tests {
         assert!(lines.iter().any(|line|line.text.contains("Kept returning to the hunt")));
         assert!(lines.iter().any(|line|line.evidence==vec![EventId(death)]));
         // Fourteen promises broken are counted once, in what is said of their word, and no one of them is a line.
-        assert!(lines.iter().any(|line|line.evidence.is_empty()&&line.text.contains("14 broken")),"{lines:?}");
+        assert!(lines.iter().any(|line|line.evidence.is_empty()&&line.text.contains("broken many times")),"{lines:?}");
         assert_eq!(lines.len(),4);
         assert!(!lines.iter().any(|line|line.evidence.len()==1&&all_broken.contains(&line.evidence[0])));
         let change=lines.iter().find(|line|line.evidence.first()==Some(&EventId(career))).unwrap();

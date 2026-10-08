@@ -53,7 +53,7 @@ impl Context<'_> {
         let line=|template:&'static str,values:Vec<(&'static str,Told)>,theme:Theme|Candidate {line:self.told(at,at,template,values,Vec::new()),emphasis:Emphasis::Recognition,theme,score:0,mandatory:false,living:false};
         let mut lines=Vec::new();
         let unfed=person.larder.tally.days-person.larder.tally.fed_days;
-        if u32::from(unfed)*2>u32::from(person.larder.tally.days) {lines.push(line("biography-table",vec![("{days}",unfed.to_string().into())],Theme::Table));}
+        if u32::from(unfed)*2>u32::from(person.larder.tally.days) {lines.push(line("biography-table",vec![("{days}",self.count(usize::from(unfed)))],Theme::Table));}
         for habit in [fare.alcohol,fare.caffeine] {
             let level=person.habits.iter().find(|known|known.kind==habit).map_or(0,|known|known.level);
             if level<self.content.habits[habit.index()].tolerance_at {continue;}

@@ -83,7 +83,7 @@ impl Context<'_> {
     fn clause(&self,name:&str,count:u32,values:&[(&str,Told)])->Option<Told> {
         if count==0 {return None;}
         let authored=self.authored(name);
-        let mut all=vec![("{count}",count.to_string().into()),("{times}",self.times(usize::try_from(count).expect("a count fits")))];all.extend_from_slice(values);
+        let mut all=vec![("{count}",self.count(usize::try_from(count).expect("a count fits"))),("{times}",self.times(usize::try_from(count).expect("a count fits")))];all.extend_from_slice(values);
         Some(self.filled(name,if count==1 {&authored.text} else {authored.many.as_deref().unwrap_or_else(||panic!("biography clause {name} has no counted form"))},&all))
     }
     fn last_day(&self,player:PlayerId)->SimTime {match self.world.players[player.index()].life {Life::Alive=>self.world.time,Life::Dead {at,..}=>at}}
@@ -119,7 +119,7 @@ impl Context<'_> {
         let (Some((place,there)),Some((from,to)))=(most(&ledger.won),ledger.hunted.0) else {return Vec::new();};
         let won=ledger.fights();
         let clauses=self.row([self.clause("biography-work-won",won,&[]),self.clause("biography-work-fled",ledger.fled,&[]),self.clause("biography-work-laid-up",ledger.laid_up,&[]),
-            self.clause("biography-work-explored",ledger.explored,&[]),self.clause("biography-work-loot",ledger.sales,&[("{col}",ledger.sold_for.to_string().into())])].into_iter().flatten());
+            self.clause("biography-work-explored",ledger.explored,&[]),self.clause("biography-work-loot",ledger.sales,&[("{col}",self.amount(ledger.sold_for))])].into_iter().flatten());
         let beside=most(&ledger.beside);
         let mut values=vec![("{place}",self.place(place)),("{clauses}",clauses)];
         if let Some((other,_))=beside {values.push(("{other}",self.player(other)));}
@@ -136,7 +136,7 @@ impl Context<'_> {
         let (Some((place,_)),Some((other,with)),Some((from,to)))=(most(&ledger.talks),most(&ledger.talked_with),ledger.talked.0) else {return Vec::new();};
         let talks=ledger.conversations();
         let (buyer,partner)=(most(&ledger.told_to),most(&ledger.dealt_with));
-        let clauses=self.row([self.clause("biography-work-talks",talks,&[]),self.clause("biography-work-told",ledger.told_to.values().sum(),&[("{col}",ledger.told_for.to_string().into())]),
+        let clauses=self.row([self.clause("biography-work-talks",talks,&[]),self.clause("biography-work-told",ledger.told_to.values().sum(),&[("{col}",self.amount(ledger.told_for))]),
             self.clause("biography-work-deals",ledger.dealt_with.values().sum(),&[]),self.clause("biography-work-guides",ledger.guides,&[])].into_iter().flatten());
         let mut values=vec![("{place}",self.place(place)),("{other}",self.player(other)),("{clauses}",clauses)];
         let mut frames=vec!["biography-work-talk"];
@@ -162,7 +162,7 @@ impl Context<'_> {
         let best=angling.records.iter().max_by_key(|record|(self.content.items[record.fish.index()].rarity,record.grade,std::cmp::Reverse(record.fish)))
             .map(|record|self.template("biography-water-best",&[("{fish}",Told::naming(&self.content.items[record.fish.index()].name,Entity::Kind(record.fish)))]));
         let clauses=self.row([self.clause("biography-water-hours",u32::from(angling.hours),&[]),self.clause("biography-water-caught",u32::from(angling.caught),&[]),best,
-            self.clause("biography-water-sold",u32::from(angling.sold),&[("{col}",angling.earned.to_string().into())]),self.clause("biography-water-cooks",u32::from(angling.to_cooks),&[]),
+            self.clause("biography-water-sold",u32::from(angling.sold),&[("{col}",self.amount(angling.earned))]),self.clause("biography-water-cooks",u32::from(angling.to_cooks),&[]),
             self.clause("biography-water-traded",u32::from(angling.traded.saturating_sub(angling.to_cooks)),&[])].into_iter().flatten());
         let (frame,from,score)=match taken_up {Some((event,score))=>("biography-water-trade",event.time,*score),None=>("biography-water-leisure",SimTime(0),0)};
         Some((self.chapter(from,self.last_day(player),frame,vec![("{clauses}",clauses)],Theme::Trade,score),taken_up.is_some()))
@@ -193,7 +193,7 @@ impl Context<'_> {
         let [rough,bunk,room,own]=home.nights.map(u32::from);
         let nights=rough+bunk+room+own;
         if nights==0 {return None;}
-        let paid=|name:&str,col:u32|(col>0).then(||self.template(name,&[("{col}",col.to_string().into())]));
+        let paid=|name:&str,col:u32|(col>0).then(||self.template(name,&[("{col}",self.amount(col))]));
         let clauses=self.row([self.clause("biography-home-nights",own,&[]),self.clause("biography-home-bunk-nights",bunk,&[]),self.clause("biography-home-room-nights",room,&[]),self.clause("biography-home-rough-nights",rough,&[]),
             paid("biography-home-rent",home.rent_paid),paid("biography-home-inn-paid",home.inn_paid)].into_iter().flatten());
         let mut values=vec![("{clauses}",clauses)];
@@ -226,8 +226,8 @@ impl Context<'_> {
         let &(favourite,days,last_day)=had.first()?;
         let when=SimTime((last_day*a2_base::time::MINUTES_PER_DAY).saturating_sub(a2_base::time::T0_MINUTE_OF_DAY));
         let title=|pastime:PastimeId|Told::from(self.content.pastimes[pastime.index()].title.to_lowercase());
-        let (frame,values)=if had.len()==1 {("biography-pastime",vec![("{pastime}",title(favourite)),("{days}",days.to_string().into())])} else {
-            ("biography-pastimes",vec![("{pastimes}",self.row(had.into_iter().map(|(pastime,days,_)|self.template("biography-pastime-days",&[("{pastime}",title(pastime)),("{days}",days.to_string().into())]))))])
+        let (frame,values)=if had.len()==1 {("biography-pastime",vec![("{pastime}",title(favourite)),("{days}",self.count(usize::try_from(days).expect("days fit")))])} else {
+            ("biography-pastimes",vec![("{pastimes}",self.row(had.into_iter().map(|(pastime,days,_)|self.template("biography-pastime-days",&[("{pastime}",title(pastime)),("{days}",self.count(usize::try_from(days).expect("days fit")))]))))])
         };
         Some(self.chapter(when,when,frame,values,Theme::Living,0))
     }
@@ -235,7 +235,7 @@ impl Context<'_> {
     fn cup(&self,player:PlayerId)->Option<Candidate> {
         let tally=&self.world.players[player.index()].larder.tally;
         if tally.drinks==0 {return None;}
-        let mut values=vec![("{times}",self.times(usize::from(tally.drinks))),("{col}",tally.spent_drink.to_string().into())];
+        let mut values=vec![("{times}",self.times(usize::from(tally.drinks))),("{col}",self.amount(tally.spent_drink))];
         let frame=if tally.drunk_days==0 {"biography-cup"} else {values.push(("{drunk}",self.times(usize::from(tally.drunk_days))));"biography-cup-drunk"};
         Some(self.chapter(SimTime(0),self.last_day(player),frame,values,Theme::Cup,i64::from(tally.drinks)))
     }
@@ -285,12 +285,12 @@ mod tests {
         assert!(own[0].text.starts_with(told.opens("biography-work-field-alone")),"{}",own[0].text);
         assert_eq!((own[0].from.day(),own[0].to.day(),own[0].evidence.len()),(2,6,0));
         // What was counted is a row: figures for several, the pack's own words for one, and nothing for what never happened.
-        for clause in ["5 fights won",told.words("biography-work-fled"),told.words("biography-work-laid-up"),"2 loads of loot sold for 42 col"] {assert!(own[0].text.contains(clause),"{clause}: {}",own[0].text);}
+        for clause in ["several fights won",told.words("biography-work-fled"),told.words("biography-work-laid-up"),"two loads of loot sold for a few col"] {assert!(own[0].text.contains(clause),"{clause}: {}",own[0].text);}
         assert!(!own[0].text.contains("unmapped"),"{}",own[0].text);
         // Everything true of the eleven is true of all eleven. Each is still told what their days went on, once.
         let common=told.lines(5);
         assert_eq!(common.len(),1,"{common:?}");
-        assert!(common[0].text.contains("6 fights won")&&common[0].text.contains(told.name(2)),"{}",common[0].text);
+        assert!(common[0].text.contains("several fights won")&&common[0].text.contains(told.name(2)),"{}",common[0].text);
         // Eleven who won as many as each other have none of them won more than anyone. Whoever then wins one more has, and is told so.
         assert!(!common[0].text.starts_with(told.opens("biography-work-field-most")),"{}",common[0].text);
         told.record(7,"hunt",&[5],1,0);
@@ -299,7 +299,7 @@ mod tests {
         // and the hunting is told beside it because so few others' was like it.
         for other in 20..29 {told.record(10,"conversation",&[5,other],0,0);}
         let talker=told.lines(5);
-        assert_eq!(talker.iter().filter(|line|line.text.contains("9 conversations")).count(),1,"{talker:?}");
+        assert_eq!(talker.iter().filter(|line|line.text.contains("several conversations")).count(),1,"{talker:?}");
         assert_eq!(talker.len(),2,"{talker:?}");
     }
 
@@ -316,9 +316,9 @@ mod tests {
         let lines=told.lines(0);
         let bench=lines.iter().find(|line|line.text.starts_with(told.opens("biography-maker"))).unwrap_or_else(||panic!("{lines:?}"));
         assert_eq!((bench.from.day(),bench.to.day()),(2,30));
-        for clause in ["smith","3 things made",told.content.grade_word(a2_content::runtime::ScaleName::GearGrade,3),told.name(1),told.words("biography-maker-orders")] {assert!(bench.text.contains(clause),"{clause}: {}",bench.text);}
+        for clause in ["smith","three things made",told.content.grade_word(a2_content::runtime::ScaleName::GearGrade,3),told.name(1),told.words("biography-maker-orders")] {assert!(bench.text.contains(clause),"{clause}: {}",bench.text);}
         // A trade is the living whatever else filled the days: the talk is told beside it, as the rarer thing it is here, and not instead.
-        assert!(lines.iter().any(|line|line.text.contains("4 conversations")),"{lines:?}");
+        assert!(lines.iter().any(|line|line.text.contains("several conversations")),"{lines:?}");
         // Someone of the same trade who finished nothing has no bench to tell of.
         told.world.players[2].mind.career=Some(smith);told.record(5,"conversation",&[2,3],0,0);
         assert!(told.lines(2).iter().all(|line|!line.text.starts_with(told.opens("biography-maker"))));
@@ -338,14 +338,14 @@ mod tests {
         told.world.players[0].larder.tally.drinks=2;told.world.players[0].larder.tally.spent_drink=24;
         let slept=|lines:&[BiographyLine],frame:&str|lines.iter().find(|line|line.text.starts_with(told.opens(frame))).unwrap_or_else(||panic!("{frame}: {lines:?}")).clone();
         let rough=slept(&told.lines(0),"biography-home-rough");
-        assert!(rough.text.contains("slept in the open nine times")&&rough.text.contains(told.words("biography-home-bunk-nights"))&&rough.text.contains("10 col"),"{}",rough.text);
+        assert!(rough.text.contains("slept in the open several times")&&rough.text.contains(told.words("biography-home-bunk-nights"))&&rough.text.contains("a few col"),"{}",rough.text);
         assert_eq!((rough.from,rough.to),(SimTime(0),SimTime(30*1440)));
         let shared=slept(&told.lines(1),"biography-home-shared");
-        assert!(shared.text.contains(told.name(2))&&shared.text.contains(&told.content.dwellings[0].name)&&shared.text.contains("slept at home twelve times")&&shared.text.contains("240 col"),"{}",shared.text);
+        assert!(shared.text.contains(told.name(2))&&shared.text.contains(&told.content.dwellings[0].name)&&shared.text.contains("slept at home many times")&&shared.text.contains("hundreds of col"),"{}",shared.text);
         // Nearly everyone lived out of inns and kept their word, so one of the two is said of each of them and no more.
         assert_eq!(told.lines(7).len(),1,"{:?}",told.lines(7));
         // Drink is told with how often and what it cost.
         let cup=slept(&told.lines(0),"biography-cup");
-        assert!(cup.text.contains("24 col"),"{}",cup.text);
+        assert!(cup.text.contains("a few col"),"{}",cup.text);
     }
 }
