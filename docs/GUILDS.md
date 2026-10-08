@@ -503,12 +503,6 @@ scouting uses the shared aim and ordinary exploration. A weekly aim weights the
 member's own career goals. Published combat commands carry their issuer, expiry
 and guild or squad scope; the engine retains each fighter's judgment.
 
-Boss-route scouts can visit a living friend's last seen location before seeking
-company. The trip uses held routes; party invitations require actual contact and
-ordinary consent before the scouting plan proceeds. Sociability weighs this
-authored plan alongside solo scouting. Guild and squad rosters alone provide no
-companions or protection.
-
 Standing is each member's stored total and five terms. Benefits come from actual
 hall services and held squad ties, costs from their payments and contributions,
 and regard from their own relationships and name beliefs. Concrete grievances

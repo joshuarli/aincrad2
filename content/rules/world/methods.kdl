@@ -216,23 +216,6 @@ method "scout-boss-room" {
     step "explore"
 }
 
-method "seek-boss-scouts" {
-    says "visit a friend and seek company for scouting the boss route"
-    for "clear-boss"
-    min-minutes 60
-    consider "raid-level-ready" gate=#true
-    consider "frontier-information-gain" gate=#true
-    consider "frontier-risk-fits" gate=#true
-    consider "bold"
-    consider "curious"
-    consider "social"
-    step "travel" selector="friend-to-accompany"
-    step "propose" selector="party-candidates" argument="party-invite"
-    step "attend"
-    step "travel" selector="frontier-target"
-    step "explore"
-}
-
 method "organize-raid" {
     says "call a raid on the boss"
     consider "raid-level-ready" gate=#true
