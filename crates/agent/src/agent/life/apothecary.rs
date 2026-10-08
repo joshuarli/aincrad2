@@ -58,6 +58,7 @@ fn home_store_room(view:&AgentView<'_>,content:&Content,at:LocationId)->u32 {
 // Returning must make room for the trip to continue. Public markets and shops are
 // considered only at known places with a usable subjective route; home storage
 // uses the person's own remaining capacity and the same whole-lot order as packing.
+// An instant hub route does not displace a usable destination already stood in.
 fn unload_destination(view:&Deliberation,content:&Content)->Option<LocationId> {
     let spare=stock_spare(view,content);
     let raw=surplus_ingredients(view,content);
@@ -73,7 +74,7 @@ fn unload_destination(view:&Deliberation,content:&Content)->Option<LocationId> {
                 &&(has_stock&&content.stock_market(place.id).is_some()||!raw.is_empty());
             stows||sells
         })
-        .filter_map(|place|route(view,content,place.id).map(|(_,minutes)|(minutes,place.id))).min().map(|(_,place)|place)
+        .filter_map(|place|route(view,content,place.id).map(|(_,minutes)|(minutes,place.id!=view.me.location,place.id))).min().map(|(_,_,place)|place)
 }
 fn share(amount:u32,permille:u16)->u32 {u32::try_from(mul_div(i64::from(amount),i64::from(permille),1000)).expect("a share fits")}
 
@@ -176,16 +177,21 @@ fn destination(view:&Deliberation,content:&Content,first:LocationId)->LocationId
         .max_by_key(|place|(zone_danger(view,content,*place).unwrap_or(0),std::cmp::Reverse(*place))).unwrap_or(first)
 }
 
-// A safe first hop can still begin the current held wilderness journey. Only
-// that step's own route supplies the connection; unrelated safe travel and a
-// later wilderness step do not ask for preparation now.
+// A safe first hop can begin held wilderness travel or a return to the prior
+// fieldwork site after a detour. Use the same prior travel step as the resumed
+// work; unrelated safe travel and a later wilderness step do not ask for packing.
 fn packing_destination(view:&Deliberation,content:&Content,first:LocationId)->Option<LocationId> {
     if !content.locations[first.index()].safe {return Some(destination(view,content,first));}
     let intention=view.mind.intention.as_ref()?;
     let target=match intention.steps.get(usize::from(intention.step))? {
-        BoundStep::Action(Action::Travel {to})|BoundStep::Repeat {action:Action::Travel {to},..}=>*to,
+        BoundStep::Action(Action::Travel {to})|BoundStep::Repeat {action:Action::Travel {to},..}=>Some(*to),
+        BoundStep::Action(action)|BoundStep::Repeat {action,..}
+            if matches!(action,Action::Hunt {..}|Action::Explore|Action::Forage {..}|Action::Fish {..})=>
+                intention.steps.iter().take(usize::from(intention.step)).rev().find_map(|step|match step {
+                    BoundStep::Action(Action::Travel {to})=>Some(*to),_=>None,
+                }),
         _=>return None,
-    };
+    }?;
     if content.locations[target.index()].safe||route(view,content,target).is_none_or(|(hop,_)|hop!=first) {return None;}
     Some(destination(view,content,target))
 }

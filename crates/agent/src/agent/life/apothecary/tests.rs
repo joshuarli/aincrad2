@@ -164,6 +164,37 @@ fn unload_full_pack_prepares_the_held_unsafe_trip_before_its_first_safe_hop() {
 }
 
 #[test]
+fn unload_full_pack_prepares_resumed_fieldwork_before_its_first_safe_hop() {
+    use a2_base::{Condition,SimTime};
+    use a2_protocol::IntentionStatus;
+    let mut scene=market_via_village();
+    scene.observers[0].me.location=LocationId(2);
+    let plan=|steps:Vec<BoundStep>|IntentionStatus {goal:0,method:MethodId(0),step:1,steps:steps.try_into().unwrap(),last_step_at:SimTime::ZERO,assumptions:[].into(),utility:4000,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:[].into()};
+    for work in [BoundStep::Action(Action::Explore),BoundStep::Repeat {action:Action::Hunt {hours:2},until:Condition::LevelAtLeast,goal:GoalKindId(0),target:2}] {
+        scene.observers[0].mind.intention=Some(plan(vec![BoundStep::Action(Action::Travel {to:LocationId(1)}),work]));
+        assert!(packing(&scene,PlayerId(0),LocationId(0)).contains(&Act::SellStock {vendor:VendorId(1),stock:Stock::Metal,amount:20}),"returning to the prior fieldwork site must shed the load at the market");
+    }
+    scene.observers[0].mind.intention=Some(plan(vec![BoundStep::Action(Action::Travel {to:LocationId(1)}),BoundStep::Action(Action::Wait {minutes:10}),BoundStep::Action(Action::Travel {to:LocationId(1)})]));
+    assert!(packing(&scene,PlayerId(0),LocationId(0)).is_empty(),"waiting does not resume a prior site or prepare a future wilderness trip");
+}
+
+#[test]
+fn unload_full_pack_keeps_a_capable_current_market_across_instant_hub_ties() {
+    use a2_content::{EdgeDef,FloorDef,StockMarketDef};
+    use a2_protocol::MapWay;
+    let mut scene=full_pack_scene();
+    scene.content.tuning.gate_fee=5;
+    let floor=|number,locations|FloorDef {number,locations,boss:None,monsters:Vec::new(),items:Vec::new(),vendors:Vec::new(),quests:Vec::new()};
+    scene.content.floors=vec![floor(1,vec![LocationId(0),LocationId(1)]),floor(2,vec![LocationId(2),LocationId(3)])];
+    scene.content.stock_markets.push(StockMarketDef {location:LocationId(0),prices:[20;5]});
+    scene.content.edges.push(EdgeDef {id:EdgeId(3),from:LocationId(0),to:LocationId(2),minutes:0,hidden:false,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always});
+    scene.content.resolve_runtime().unwrap();
+    scene.observers[0].me.location=LocationId(2);scene.observers[0].me.col=10;
+    scene.observers[0].map.ways=scene.content.edges.iter().map(|edge|MapWay {from:edge.from,to:edge.to,minutes:edge.minutes,open:true}).collect();
+    assert_eq!(unloading_trip(&scene),None,"the current market already accepts the load, so a tied zero-minute hub must not send it away");
+}
+
+#[test]
 fn packed_sleep_purchase_cutoff_changes_the_bought_remedy() {
     let Shelved {mut scene,me,bandage,..}=shelf_scene();
     scene.content.remedies.iter_mut().find(|remedy|remedy.item==bandage).unwrap().kind=RemedyKind::SleepingDraught;

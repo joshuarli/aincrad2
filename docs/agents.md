@@ -541,8 +541,11 @@ A full pack's unloading trip selects a known reachable place that can accept its
 spare goods: a bulk market with a vendor, a vendor for unused ingredients, or the
 person's own home with room for a whole carried lot. It continues through safe
 intermediate stops that cannot unload that load. Preparation also recognizes a
-held wilderness journey whose first hop is safe, so the capable endpoint can
-sell or stow goods before that journey resumes. Unrelated safe trips do not ask
+held wilderness journey whose first hop is safe, including return to the prior
+destination of an active exploration, hunt, forage or fishing step. The capable
+endpoint sells or stows goods before that journey resumes. When the current
+place can accept the load, an equally fast hub trip does not take it elsewhere.
+Unrelated safe trips do not ask
 for wilderness preparation; party followers and formed raids keep their existing
 group constraints.
 
