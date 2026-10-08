@@ -7,7 +7,7 @@ fn world()->World {
     let base=crate::guilds::tests::world();let mut content=base.content.as_ref().clone();
     content.population.count=6;content.names=(0..6).map(|index|format!("Member {index}")).collect();
     content.guilds=GuildRules {registration_members:2,registration_fame:0,registration_fee:50,pool_capacity:64,probation_days:0,levels:[6,12,20,30,40,48].into_iter().enumerate().map(|(index,members)|GuildLevel {members,officers:index.min(6) as u8,standards:index.min(5) as u8,works:(index*2).min(10) as u8,weekly:10,fee:20,prestige:0}).collect(),..Default::default()};
-    for name in ["guild-registered","guild-level-raised","guild-level-lost","guild-appointed","guild-successor-named","guild-succeeded","guild-fact-pooled","guild-pool-consulted","guild-standing-reviewed","guild-policy-set","guild-member-cast-out","guild-grievance","guild-order-given","bounty-posted","guild-bounty-posted","guild-hall-leased","fact-learned"] {
+    for name in ["guild-registered","guild-level-raised","guild-level-lost","guild-appointed","guild-successor-named","guild-succeeded","guild-fact-pooled","guild-pool-consulted","guild-pool-fact-removed","guild-standing-reviewed","guild-policy-set","guild-member-cast-out","guild-grievance","guild-order-given","bounty-posted","guild-bounty-posted","guild-hall-leased","fact-learned"] {
         content.chronicle_kinds.push(a2_content::ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:450,template:crate::tests::shipped_template(name),schema:crate::tests::shipped_schema(name),consequences:Vec::new(),magnitude_curve:None});
     }
     content.facts.push(a2_content::FactKindDef {id:FactKindId(0),name:"zone-danger".into(),args:vec![a2_content::FactType::Location],value:a2_content::FactType::Level,secrecy:a2_base::Permille::ZERO,news:a2_base::Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:None,track:false,floor:0,cap:64});
@@ -78,15 +78,81 @@ fn mapped_guild_knowledge()->(World,Vec<FactRef>) {
     assert_eq!(world.pool_guild_facts(PlayerId(0),&[facts[0].clone(),FactRef {kind:FactKindId(2),a:1,b:1}]),Err(Failure::InvalidParams));
     assert_eq!(world.snapshot(),before);
 }
-#[test] fn native_guild_member_pools_their_mapped_places_and_routes() {
+fn native_guild_knowledge()->(World,Vec<FactRef>) {
     let (mut world,facts)=mapped_guild_knowledge();
     let content=std::sync::Arc::make_mut(&mut world.content);
     for name in ["policy-potion-by-boldness","policy-retreat-by-boldness","policy-talk-by-sociability","policy-share-by-greed","uncertainty-danger-by-travel-minutes","risk-levels-by-boldness","dungeon-caution-by-companions"] {
         content.curves.push(a2_content::CurveDef {id:CurveId(content.curves.len() as u16),name:name.into(),curve:a2_base::fixed::Curve::new(&[(0,0),(1000,0)]).unwrap()});
     }
     content.resolve_runtime().unwrap();
+    (world,facts)
+}
+#[test] fn native_guild_member_pools_their_mapped_places_and_routes() {
+    let (world,facts)=native_guild_knowledge();
     let turn=crate::agent::decide(&world.observe(PlayerId(0)),&world.content);
     assert!(turn.acts.iter().any(|act|matches!(act,Act::Pool {facts:pooled} if facts.iter().all(|fact|pooled.contains(fact)))));
+}
+fn full_guild_pool()->(World,Vec<FactRef>) {
+    let (mut world,facts)=native_guild_knowledge();
+    std::sync::Arc::make_mut(&mut world.content).guilds.pool_capacity=2;
+    let mut old=Vec::new();
+    for (place,minute) in [(0,0),(1,10)] {
+        world.move_clock(SimTime(minute));
+        let key=crate::state::FactKey {kind:FactKindId(0),a:place,b:0};
+        world.learn(PlayerId(0),crate::state::Belief {key,value:3,confidence:a2_base::Permille::ONE,source:crate::state::Source::Observed,hops:0,learned:world.time,contested:false});
+        old.push(FactRef::from(key));
+    }
+    world.pool_guild_facts(PlayerId(0),&old).unwrap();
+    world.move_clock(SimTime(1440));world.queue.clear();
+    (world,facts)
+}
+#[test] fn full_guild_pool_replaces_the_oldest_claim_and_records_its_identity() {
+    let (mut world,facts)=full_guild_pool();let mut repeated=world.clone();
+    world.pool_guild_facts(PlayerId(0),&facts[..1]).unwrap();
+    repeated.pool_guild_facts(PlayerId(0),&facts[..1]).unwrap();
+    assert_eq!(world.snapshot(),repeated.snapshot());
+    let pool=&world.groups[0].guild.pool;
+    assert_eq!(pool.len(),2);
+    assert!(pool.iter().any(|row|row.fact==facts[0]));
+    let oldest=crate::state::FactKey {kind:FactKindId(0),a:0,b:0};
+    assert!(!pool.iter().any(|row|crate::state::FactKey::from(&row.fact)==oldest));
+    let removal=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name=="guild-pool-fact-removed").unwrap();
+    assert_eq!((removal.fact,removal.value,removal.second),(Some(oldest),0,Some(3)));
+    assert_eq!(removal.actors,vec![PlayerId(0),PlayerId(0)]);
+    world.consult_guild_pool(PlayerId(1)).unwrap();
+    assert!(world.knowledge_of(PlayerId(1),&crate::state::FactKey::from(&facts[0])).is_some());
+}
+#[test] fn full_guild_pool_rejects_unheld_or_oversized_contributions_atomically() {
+    let (mut world,facts)=full_guild_pool();let before=world.snapshot();
+    assert_eq!(world.pool_guild_facts(PlayerId(0),&[facts[0].clone(),FactRef {kind:FactKindId(2),a:1,b:1}]),Err(Failure::InvalidParams));
+    assert_eq!(world.snapshot(),before);
+    let mut oversized=facts;oversized.push(FactRef {kind:FactKindId(0),a:0,b:0});
+    assert_eq!(world.pool_guild_facts(PlayerId(0),&oversized),Err(Failure::NoRoom));
+    assert_eq!(world.snapshot(),before);
+}
+#[test] fn full_guild_pool_breaks_age_ties_by_confidence_then_fact_identity() {
+    for (confidence,removed_place) in [(a2_base::Permille::ONE,0),(a2_base::Permille::new(600),1)] {
+        let (mut world,facts)=full_guild_pool();
+        world.groups[0].guild.pool[0].last_confirmed=SimTime(10);
+        world.groups[0].guild.pool[1].confidence=confidence;
+        world.pool_guild_facts(PlayerId(0),&facts[..1]).unwrap();
+        let removal=world.chronicle.iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name=="guild-pool-fact-removed").unwrap();
+        assert_eq!(removal.fact,Some(crate::state::FactKey {kind:FactKindId(0),a:removed_place,b:0}));
+    }
+}
+#[test] fn full_guild_pool_preserves_a_whole_contribution_in_fact_order() {
+    let (mut world,facts)=full_guild_pool();let mut reversed=world.clone();
+    world.pool_guild_facts(PlayerId(0),&facts).unwrap();
+    reversed.pool_guild_facts(PlayerId(0),&facts.iter().rev().cloned().collect::<Vec<_>>()).unwrap();
+    assert_eq!(world.groups[0].guild.pool.len(),2);
+    assert_eq!(world.groups[0].guild.pool.capacity(),2);
+    assert!(facts.iter().all(|fact|world.groups[0].guild.pool.iter().any(|row|row.fact==*fact)));
+    assert_eq!(world.snapshot(),reversed.snapshot());
+}
+#[test] fn native_guild_member_contributes_even_when_the_pool_is_full() {
+    let (world,_)=full_guild_pool();
+    let turn=crate::agent::decide(&world.observe(PlayerId(0)),&world.content);
+    assert!(turn.acts.iter().any(|act|matches!(act,Act::Pool {facts} if !facts.is_empty())));
 }
 #[test] fn founder_succession_preserves_the_named_heir_and_terminalises_the_departure() {
     let mut world=world();register(&mut world,GuildRule::Founder);accept(&mut world,PlayerId(0),PlayerId(2));world.name_guild_heir(PlayerId(0),PlayerId(2)).unwrap();

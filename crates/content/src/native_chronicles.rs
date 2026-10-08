@@ -184,6 +184,13 @@ macro_rules! native_chronicles {
                 company: GroupId => value("company", Group, false, 0),
                 detail: i32 => second("detail", Number, false, 0),
             }
+            GuildPoolFactRemoved("guild-pool-fact-removed", false, None) {
+                member: PlayerId => actor("member", Person, false, 0),
+                contributor: Option<PlayerId> => actor_optional("contributor", Person, true, 0),
+                company: GroupId => value("company", Group, false, 0),
+                what: FactKey => fact("what", Fact, false, 0),
+                claim: i32 => second("claim", Number, false, 0),
+            }
             GuildSuccessorNamed("guild-successor-named", false, None) {
                 member: PlayerId => actor("member", Person, false, 0),
                 other: Option<PlayerId> => actor_optional("other", Person, true, 0),

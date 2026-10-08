@@ -124,6 +124,16 @@ chronicle "guild-pool-consulted" {
     second "detail" type="number"
 }
 
+chronicle "guild-pool-fact-removed" {
+    significance 100
+    template "{member} refreshed {company}'s pool, removing {what}."
+    actor "member"
+    actor "contributor" optional=#true
+    value "company" type="group"
+    fact "what"
+    second "claim" type="number"
+}
+
 chronicle "guild-successor-named" {
     significance 450
     template "{member} named a successor for {company} ({detail})."
@@ -436,7 +446,7 @@ verb "pool" {
     max-minutes 0
     fatigue-per-hour 0
     learns
-    chronicle "guild-fact-pooled"
+    chronicle "guild-fact-pooled" "guild-pool-fact-removed"
 }
 
 verb "consult-pool" {

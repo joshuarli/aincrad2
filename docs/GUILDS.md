@@ -486,6 +486,14 @@ Personally charted places and open routes can be contributed from the member's
 map, with the same certainty as a statement or sale of that map knowledge.
 Consultation teaches those claims as the contributor's testimony; it does not
 chart the recipient's map or reveal a route the contributor does not hold.
+The pool stays within its authored capacity. A contribution is validated as one
+transaction; its distinct keys must fit within that capacity. To admit them,
+the pool removes the least recently confirmed unsubmitted claim first, breaking
+ties by weaker confidence and then ascending fact identity. Every removal records
+the guild, member, original contributor, fact identity and previous claim value.
+Native members can contribute to a full pool. Guild recruiters can also offer
+membership to people in other companies; consent still weighs their own standing,
+loyalty and held relationships with both the current leader and the inviter.
 
 Squads record a party whose members already accepted it. Their daily reformation
 leaves other parties, raids and active work alone. Muster orders have ordinary

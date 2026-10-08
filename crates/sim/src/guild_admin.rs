@@ -108,17 +108,42 @@ impl World {
         if self.groups[group.index()].guild.halls.len()==1 {self.groups[group.index()].address=self.content.dwellings[dwelling.index()].location;}
         self.guild_event(who,group,5,None,i32::from(dwelling.0));Ok(())
     }
+    // Validate the whole contribution before replacing shared claims. Its keys
+    // stay together; only unsubmitted claims can be removed to make room.
     pub(crate) fn pool_guild_facts(&mut self,who:PlayerId,facts:&[FactRef])->Result<(),Failure> {
         let group=self.member_group(who)?;let state=&self.groups[group.index()];
         if state.guild.level==0||facts.is_empty(){return Err(Failure::InvalidParams);}
-        let mut pool=state.guild.pool.clone();
+        let capacity=usize::from(self.content.guilds.pool_capacity);
+        let mut incoming=Vec::new();
         for fact in facts {
             let belief=self.knowledge_of(who,&FactKey::from(fact)).ok_or(Failure::InvalidParams)?;
-            let row=BeliefStatus {fact:fact.clone(),value:belief.value,confidence:belief.confidence,source:BeliefSource::Told {source:who},learned:belief.learned,last_confirmed:belief.learned,hops:belief.hops};
-            match pool.binary_search_by_key(&(fact.kind,fact.a,fact.b),|row|(row.fact.kind,row.fact.a,row.fact.b)) {Ok(at)=>{if pool[at].confidence<=row.confidence||pool[at].last_confirmed<row.last_confirmed{pool[at]=row;}},Err(at)=>pool.insert(at,row)}
+            incoming.push(BeliefStatus {fact:fact.clone(),value:belief.value,confidence:belief.confidence,source:BeliefSource::Told {source:who},learned:belief.learned,last_confirmed:belief.learned,hops:belief.hops});
         }
-        if pool.len()>usize::from(self.content.guilds.pool_capacity){return Err(Failure::NoRoom);}
-        self.groups[group.index()].guild.pool=pool;self.players[who.index()].group.as_mut().expect("pool member").knowledge_day=self.time.day();self.guild_event(who,group,6,None,i32::try_from(facts.len()).expect("pool bounded"));Ok(())
+        incoming.sort_by_key(|row|FactKey::from(&row.fact));incoming.dedup_by_key(|row|FactKey::from(&row.fact));
+        if incoming.len()>capacity {return Err(Failure::NoRoom);}
+        let contributed:Vec<_>=incoming.iter().map(|row|FactKey::from(&row.fact)).collect();
+        let mut pool=state.guild.pool.clone();
+        let mut removed=Vec::new();
+        for row in incoming {
+            let key=FactKey::from(&row.fact);
+            if let Ok(at)=pool.binary_search_by_key(&key,|row|FactKey::from(&row.fact)) {
+                if pool[at].confidence<=row.confidence||pool[at].last_confirmed<row.last_confirmed {pool[at]=row;}
+            } else {
+                if pool.len()==capacity {
+                    let at=pool.iter().enumerate().filter(|(_,row)|contributed.binary_search(&FactKey::from(&row.fact)).is_err())
+                        .min_by_key(|(_,row)|(row.last_confirmed,row.confidence,FactKey::from(&row.fact))).map(|(at,_)|at).expect("bounded contribution leaves a removable claim");
+                    removed.push(pool.remove(at));
+                }
+                let at=pool.binary_search_by_key(&key,|row|FactKey::from(&row.fact)).expect_err("new claim has no pool slot");
+                pool.insert(at,row);
+            }
+        }
+        self.groups[group.index()].guild.pool=pool;self.players[who.index()].group.as_mut().expect("pool member").knowledge_day=self.time.day();
+        for row in removed {
+            let contributor=match row.source {BeliefSource::Told {source}=>Some(source),BeliefSource::Guide {author,..}=>Some(author),_=>None};
+            self.record(crate::receipt::Receipt::GuildPoolFactRemoved {member:who,contributor,company:group,what:FactKey::from(&row.fact),claim:row.value},self.players[who.index()].body.location);
+        }
+        self.guild_event(who,group,6,None,i32::try_from(facts.len()).expect("pool bounded"));Ok(())
     }
     pub(crate) fn consult_guild_pool(&mut self,who:PlayerId)->Result<(),Failure> {
         let group=self.member_group(who)?;
