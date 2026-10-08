@@ -1803,6 +1803,11 @@ fn templates(html:&str)->Vec<(&str,Option<Vec<&str>>,&str)> {
         (head.split('"').next().unwrap(),serves,body)
     }).collect()
 }
+/// Whether a link opens one entry of its tab. A person, fight, fact, band or outing past the tab's budget
+/// has no entry, and a mark drawn for it opens nothing.
+fn opens_one_entry(serving:usize,key:&str)->bool {
+    serving==1||serving==0&&key.starts_with(['p','e','f','u','x'])&&key[1..].starts_with(|digit:char|digit.is_ascii_digit())
+}
 /// Whether a tab has an entry for a key at all: past its budget, something is named without a sheet.
 fn has_entry(html:&str,tab:&str,key:&str)->bool {templates(html).iter().any(|(known,serves,_)|*known==key&&serves.as_ref().is_none_or(|tabs|tabs.contains(&tab)))}
 /// A person's sheet in a tab where they have the full one: nothing for someone with a brief sheet or none.

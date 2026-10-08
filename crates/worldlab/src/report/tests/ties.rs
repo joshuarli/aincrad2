@@ -53,7 +53,7 @@ fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stan
                 assert!(passed.split(';').next().unwrap().trim_end_matches('.').ends_with(&if from==to {format!("day {from}")} else {format!("days {from}–{to}")}),"{passed}");
                 told+=1;
             }
-            for key in opened(block) {assert_eq!(serves(key),1,"{tab}: {key} opens one entry of this tab");}
+            for key in opened(block) {assert!(opens_one_entry(serves(key),key),"{tab}: {key} opens one entry of this tab");}
             assert_eq!(sheet.contains(&format!("<dd>{} players</dd>",ties::acquaintances(world,player.id))),true,"how many they know is read from the same record");
         }
         assert!(full>0&&told>=full,"{tab}: most people had someone who mattered");

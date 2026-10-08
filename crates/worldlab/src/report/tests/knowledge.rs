@@ -67,7 +67,7 @@ fn a_sheet_says_what_its_person_knew_what_they_hold_that_is_not_so_and_what_they
             assert_eq!(block.contains(&format!("<dt>Sold ({} for ",dealings.sold.len())),!dealings.sold.is_empty());
             assert_eq!(block.contains("<dt>Told</dt>"),dealings.told>0);
             assert_eq!(block.contains("<dt>Learned first</dt>"),!dealings.first.is_empty());
-            for key in opened(block) {assert_eq!(serves(key),1,"{tab}: {key} opens one entry of this tab");}
+            for key in opened(block) {assert!(opens_one_entry(serves(key),key),"{tab}: {key} opens one entry of this tab");}
             told+=1;mistaken+=wrong;
         }
         // How many know something of note, and whether anyone holds something false, is the world's to

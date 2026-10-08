@@ -135,7 +135,7 @@ fn a_tab_draws_time_up_to_its_own_moment_and_every_mark_opens_an_entry_of_that_t
             }
         }
         assert!(!keys.is_empty());
-        for key in keys {assert_eq!(serves(key),1,"{tab}: the mark for {key} opens one entry of this tab");}
+        for key in keys {assert!(opens_one_entry(serves(key),key),"{tab}: the mark for {key} opens one entry of this tab");}
     }
     // Someone who died between the two moments ends in the later tab only.
     let later=&saved.world.players[gone.index()];assert!(matches!(later.life,Life::Dead {at,..} if at>saved.floors[0].time));

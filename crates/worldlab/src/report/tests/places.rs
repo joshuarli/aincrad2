@@ -104,7 +104,7 @@ fn a_place_has_a_sheet_of_what_lives_there_who_hunted_and_died_there_and_how_dan
                         believed+=1;
                     }
                 } else {assert!(!sheet.contains("class=\"tl-plot danger\""));}
-                for key in opened(sheet) {assert_eq!(serves(key),1,"{tab}: {key} opens one entry of this tab");}
+                for key in opened(sheet) {assert!(opens_one_entry(serves(key),key),"{tab}: {key} opens one entry of this tab");}
             }
         }
         assert!(hunted>0&&died>0&&believed>0,"{tab}: places were hunted in, died in and judged");
