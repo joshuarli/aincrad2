@@ -41,18 +41,24 @@ fn the_run_in_time_is_drawn_under_the_masthead_in_lanes_whose_figures_are_the_wo
     assert_eq!(squares,fallen,"each square opens the death it is");
     let (kept,fights)=lane(drawn,"Kept fights").unwrap();
     let fought:Vec<_>=world.fights.iter().filter(|fight|fight.time>since).collect();
-    assert_eq!(kept,fought.len().to_string());
     assert_eq!(marked(fights),fought.iter().map(|fight|Ref::Fight(fight.id).key()).collect::<Vec<_>>(),"every fight kept in the stretch is a mark, in the order they were fought");
-    assert!(drawn.contains("<rect class=\"tl-stretch\""),"the floors' lane shades the stretch on the scale of the whole run");
-    // The floors: the first fell at the tab before this one's moment and the second stands open.
+    // A floor's tab draws its own floor alone, on the days it was told in.
     let floors=lane(drawn,"Floors").unwrap().1;
     let fell=saved.floors[0].time.day();
-    assert!(floors.contains(&format!(">Floor 1 · opened day 0 · fell day {fell}</text>"))&&floors.contains(&format!(">Floor 2 · opened day {fell} · standing</text>")),"{floors}");
-    assert_eq!(floors.matches("class=\"tl-floor\"").count(),2,"a floor nobody has opened is not drawn");
-    assert_eq!(marked(floors),vec![Ref::Boss(BossId(0)).key()],"the fall opens the boss where no fight of it was kept");
+    assert!(floors.contains(&format!(">Floor 2 · opened day {fell} · standing</text>"))&&!floors.contains("Floor 1"),"{floors}");
+    assert_eq!(floors.matches("class=\"tl-floor\"").count(),1,"a floor's tab draws no other floor");
+    // The world draws every floor reached, on the days of the whole run.
+    let whole=figure(tab_panels(html,"world").1);
+    let all=lane(whole,"Floors").unwrap().1;
+    assert!(all.contains(&format!(">Floor 1 · opened day 0 · fell day {fell}</text>"))&&all.contains(&format!(">Floor 2 · opened day {fell} · standing</text>")),"{all}");
+    assert_eq!(all.matches("class=\"tl-floor\"").count(),2,"a floor nobody has opened is not drawn");
+    assert_eq!(marked(all),vec![Ref::Boss(BossId(0)).key()],"the fall opens the boss where no fight of it was kept");
     assert!(drawn.contains(&format!("aria-label=\"Days {fell} to {}\"",world.time.day())),"the days under the lanes are the stretch's");
-    // Nobody called a raid in these days, so no lane says anything of one.
-    assert!(told.raids.is_empty()&&lane(drawn,"Raids").is_none());
+    // Nobody called a raid in these days: the lane is there all the same, and says none were.
+    assert!(told.raids.is_empty());
+    assert_eq!(lane(drawn,"Raids").unwrap().0,"0 mustered · 0 fought");
+    // The fights of the stretch are counted against the fights fought in it, not in the whole run.
+    assert_eq!(kept,format!("{} of {}",fought.len(),grouped(u64::from(world.fight_count)-u64::from(saved.floors[0].world.fight_count))));
 }
 
 #[test]
@@ -213,5 +219,6 @@ fn a_later_tab_says_what_changed_since_the_floor_before_and_folds_what_an_earlie
     let (_,story)=tab_panels(html,"floor-2");let (_,first)=tab_panels(html,"floor-1");
     assert!(!story.contains("class=\"since\"")&&!first.contains("class=\"tl-stretch\""),"no tab shows a since block, and the first tab has nothing before it");
     assert!(!story.contains("already cleared")&&!first.contains("already cleared"),"an earlier floor is not folded away: the floors are one line of the map each");
-    assert!(html.contains("<nav class=\"floor-tabs\" aria-label=\"Floors\"><a href=\"#floor-1\" data-floor=\"floor-1\"><span>Floor 1</span>")&&html.contains("data-floor=\"floor-2\" aria-current=\"true\"><span>Floor 2</span>")&&!html.contains("floor-pick"),"several floors are a dial whose floor in view is the current one");
+    assert_eq!(pager(html).into_iter().map(|(key,_,_,shown)|(key,shown)).collect::<Vec<_>>(),[("world".to_owned(),true),("floor-1".to_owned(),false),("floor-2".to_owned(),false)],"the world and then each floor are a pager whose page in view is the world");
+    assert!(!html.contains("floor-tabs")&&!html.contains("floor-pick"));
 }

@@ -7,7 +7,6 @@
 <figure id="{{ anchor }}" class="timeline" aria-label="Timeline">
     {# Floors: a bar for as long as each stood open, and a mark for each turn of its climb. #}
     {% call lane("Floors", "", width, floors.height, floors.said) %}
-        {% if floors.stretch %}<rect class="tl-stretch" x="{{ floors.stretch.x }}" y="0" width="{{ floors.stretch.width }}" height="{{ floors.height }}"/>{% endif %}
         {{ guides(floors.falls) }}
         {% for floor in floors.rows %}
             <text x="{{ floor.label_x }}" y="{{ floor.top + 10 }}" text-anchor="{{ floor.anchor }}">{{ floor.label }}</text>
@@ -26,36 +25,28 @@
         {% if alive.last is not none %}<text x="{{ width }}" y="{{ alive.last_y }}" text-anchor="end">{{ alive.last }}</text>{% endif %}
     {% endcall %}
     {# Deaths: one square for each, stacked by the day it fell on. #}
-    {% if deaths %}
-        {% call lane("Deaths", deaths.figure, width, deaths.height, deaths.said) %}
-            {{ guides(deaths.falls) }}
-            {% for death in deaths.marks %}{% call mark(death) %}<rect class="tl-death" x="{{ death.x }}" y="{{ death.y }}" width="4" height="4"/>{% endcall %}{% endfor %}
-        {% endcall %}
-    {% endif %}
+    {% call lane("Deaths", deaths.figure, width, deaths.height, deaths.said) %}
+        {{ guides(deaths.falls) }}
+        {% for death in deaths.marks %}{% call mark(death) %}<rect class="tl-death" x="{{ death.x }}" y="{{ death.y }}" width="4" height="4"/>{% endcall %}{% endfor %}
+    {% endcall %}
     {# Raids: every call as a tick, every muster as a ring, every time a company went in as a mark that opens the outing or the fight. #}
-    {% if raids %}
-        {% call lane("Raids", raids.figure, width, 20, raids.said) %}
-            {% if raids.calls %}<path class="tl-call" d="{{ raids.calls }}"><title>{{ raids.called }} calls to a raid</title></path>{% endif %}
-            {{ guides(raids.falls) }}
-            {% for raid in raids.marks %}
-                {% if raid.step == "mustered" %}<circle class="tl-muster" cx="{{ raid.x }}" cy="10" r="4"><title>{{ raid.said }}</title></circle>
-                {% elif raid.key %}{% call mark(raid) %}<path class="tl-fought" d="M{{ raid.x }} 4l6 6l-6 6l-6-6z"/>{% endcall %}
-                {% else %}<path class="tl-fought" d="M{{ raid.x }} 4l6 6l-6 6l-6-6z"/>{% endif %}
-            {% endfor %}
-        {% endcall %}
-    {% endif %}
+    {% call lane("Raids", raids.figure, width, 20, raids.said) %}
+        {% if raids.calls %}<path class="tl-call" d="{{ raids.calls }}"><title>{{ raids.called }} calls to a raid</title></path>{% endif %}
+        {{ guides(raids.falls) }}
+        {% for raid in raids.marks %}
+            {% if raid.step == "mustered" %}<circle class="tl-muster" cx="{{ raid.x }}" cy="10" r="4"><title>{{ raid.said }}</title></circle>
+            {% elif raid.key %}{% call mark(raid) %}<path class="tl-fought" d="M{{ raid.x }} 4l6 6l-6 6l-6-6z"/>{% endcall %}
+            {% else %}<path class="tl-fought" d="M{{ raid.x }} 4l6 6l-6 6l-6-6z"/>{% endif %}
+        {% endfor %}
+    {% endcall %}
     {# Kept fights and the notable works, each a mark where it happened. #}
-    {% if fights %}
-        {% call lane("Kept fights", fights.figure, width, fights.height, fights.said) %}
-            {{ guides(fights.falls) }}
-            {% for fight in fights.marks %}{% call mark(fight) %}<circle class="tl-fight" cx="{{ fight.x }}" cy="{{ fight.y }}" r="4"/>{% endcall %}{% endfor %}
-        {% endcall %}
-    {% endif %}
-    {% if works %}
-        {% call lane("Notable works", works.figure, width, works.height, works.said) %}
-            {{ guides(works.falls) }}
-            {% for work in works.marks %}{% call mark(work) %}<path class="tl-work" d="M{{ work.x }} {{ work.y - 4 }}l4 4l-4 4l-4-4z"/>{% endcall %}{% endfor %}
-        {% endcall %}
-    {% endif %}
+    {% call lane("Kept fights", fights.figure, width, fights.height, fights.said) %}
+        {{ guides(fights.falls) }}
+        {% for fight in fights.marks %}{% call mark(fight) %}<circle class="tl-fight" cx="{{ fight.x }}" cy="{{ fight.y }}" r="4"/>{% endcall %}{% endfor %}
+    {% endcall %}
+    {% call lane("Notable works", works.figure, width, works.height, works.said) %}
+        {{ guides(works.falls) }}
+        {% for work in works.marks %}{% call mark(work) %}<path class="tl-work" d="M{{ work.x }} {{ work.y - 4 }}l4 4l-4 4l-4-4z"/>{% endcall %}{% endfor %}
+    {% endcall %}
     {{ axis(days) }}
 </figure>

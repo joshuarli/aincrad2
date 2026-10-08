@@ -5,12 +5,14 @@
   and keep words that need a space between them on one line. What a renderer passes as
   markup is written as it is; anything else is text and is escaped.
 #}
-{# The floors as tabs: each the whole history as it stood when a floor fell. #}
-{% macro floor_tabs(pages) %}
-<nav class="floor-tabs" aria-label="Floors">
-    {% for page in pages %}
-        <a href="#{{ page.key }}" data-floor="{{ page.key }}"{% if page.last %} aria-current="true"{% endif %}><span>{{ page.name }}</span><small>{{ page.note }}</small></a>
-    {% endfor %}
+{# The pager, fixed to the foot of the window: the world first, then each floor on its own. #}
+{% macro floor_pager(bar) %}
+<nav class="floor-pager" aria-label="Floors">
+    <ol>
+        {% for page in bar %}
+            <li><a href="#{{ page.key }}" data-floor="{{ page.key }}"{% if page.last %} data-last aria-current="true"{% endif %}><span>{{ page.name }}</span><small>{{ page.note }}</small></a></li>
+        {% endfor %}
+    </ol>
 </nav>
 {% endmacro %}
 
@@ -38,11 +40,11 @@
                 <button class="shortcut" type="button" data-shortcut="search" aria-haspopup="dialog" aria-controls="report-search" title="Search history (/)"><kbd>/</kbd> search</button>
                 <button class="shortcut" type="button" data-shortcut="world" aria-haspopup="dialog" title="Floor guide (w)"><kbd>w</kbd> world</button>
             </nav>
-            {{ floor_tabs(pages) }}
             {% for page in pages %}{{ floor_panel(page, page.guide) }}{% endfor %}
         </aside>
         <div class="reading">{% for page in pages %}{{ floor_panel(page, page.story) }}{% endfor %}</div>
     </div>
+    {{ floor_pager(bar) }}
     {# Sheets open as stacked dialogs and tooltips preview whatever is hovered or focused; the script fills both from the library. #}
     <div id="modals"></div>
     <div id="tips"></div>

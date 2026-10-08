@@ -195,7 +195,10 @@ fn a_things_sheet_follows_the_tab_and_tells_its_story_as_far_as_that_floors_fall
     assert_eq!(lower.len(),4,"{lower:#?}");
     assert!(lower[2].starts_with(&format!("Day 5 · {seller} had a shop's smith temper it to +1 at "))&&lower[3]==format!("Day 5 · When floor 1 fell it is {seller}'s, in hand."),"{lower:#?}");
     assert_eq!(upper.len(),5,"{upper:#?}");
-    assert!(upper[3].starts_with(&format!("Day 9 · {seller} sold it to {buyer} for 250 col at "))&&upper[4]==format!("Day 9 · At the end of the run it is {buyer}'s."),"{upper:#?}");
+    assert!(upper[3].starts_with(&format!("Day 9 · {seller} sold it to {buyer} for 250 col at "))&&upper[4]==format!("Day 9 · When floor 2 fell it is {buyer}'s."),"{upper:#?}");
+    // The world stands at the end of the run, and says so.
+    let whole=story(entry_in(&html,"world",&key));
+    assert_eq!(whole.last().unwrap(),&format!("Day 9 · At the end of the run it is {buyer}'s."),"{whole:#?}");
 }
 
 #[test]

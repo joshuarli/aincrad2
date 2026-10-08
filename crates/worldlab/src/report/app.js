@@ -64,13 +64,12 @@ function expandFragments() {
 expandFragments();
 
 const page = document.getElementById('page');
-const tabLinks = Array.from(document.querySelectorAll('.floor-tabs [data-floor]'));
-// The floors' dial. A run with one floor still shows it, with that floor in the middle row.
-const floorDial = document.querySelector('.floor-tabs');
+// The pager lists the world first and then each floor.
+const tabLinks = Array.from(document.querySelectorAll('.floor-pager [data-floor]'));
 const tabs = tabLinks.map(link => link.dataset.floor);
-// The last tab stands at the end of the run. It is the one shown first, and
+// The world's tab stands at the end of the run. It is the one shown first, and
 // the one a bare name in the address means.
-const lastTab = tabs.at(-1);
+const lastTab = tabLinks.find(link => link.hasAttribute('data-last')).dataset.floor;
 // An entry that reads the same in several tabs is stored once: a template
 // serves every tab unless it names the ones it serves.
 const libraries = new Map(tabs.map(tab => [tab, new Map()]));
@@ -377,16 +376,10 @@ function showTab(tab) {
         if (link.dataset.floor === tab) link.setAttribute('aria-current', 'true');
         else link.removeAttribute('aria-current');
     }
-    // The dial brings the floor in view to its middle row. Scrolling it settles on this same
-    // floor, so the scroll that follows is a no-op.
-    const shownLink = tabLinks.find(link => link.dataset.floor === tab);
-    if (floorDial && shownLink) {
-        floorDial.scrollTo({ top: shownLink.offsetTop + shownLink.offsetHeight / 2 - floorDial.clientHeight / 2, behavior: 'smooth' });
-    }
 }
 
-// A floor is picked by a click on its row or by a scroll that settles on it. Either way the
-// address names the floor, so Back returns to the one before.
+// A floor is picked from the pager. The address names the floor, so Back returns to the one
+// before. The page stays where it stands: the reader is left looking at the same part of the other floor.
 function selectFloor(tab) {
     if (tab === currentTab) return;
     showTab(tab);
@@ -394,84 +387,6 @@ function selectFloor(tab) {
     history.pushState(null, '', address ? `#${address}` : location.pathname + location.search);
 }
 
-// The dial's click is synthesized rather than shipped as a file. Its waveform (a burst of noise
-// with a ringing tick under it) is rendered once into a buffer, and its band-pass filter is a
-// single node, so each click is one buffer source. The context is made on the first gesture, so
-// the first click does not wait on creating it, and browsers allow it to play.
-let dialAudio = null;
-let dialClick = null;
-let dialInput = null;
-function prepareDialClick() {
-    if (dialAudio || !window.AudioContext) return;
-    dialAudio = new AudioContext();
-    const rate = dialAudio.sampleRate;
-    const length = Math.floor(rate * 0.03);
-    dialClick = dialAudio.createBuffer(1, length, rate);
-    const samples = dialClick.getChannelData(0);
-    for (let i = 0; i < length; i++) {
-        const t = i / rate;
-        samples[i] = (Math.random() * 2 - 1) * Math.exp(-t / 0.0022) + Math.sin(2 * Math.PI * 1900 * t) * Math.exp(-t / 0.008) * 0.25;
-    }
-    const band = dialAudio.createBiquadFilter();
-    band.type = 'bandpass';
-    band.frequency.value = 2600;
-    band.Q.value = 1.4;
-    const level = dialAudio.createGain();
-    level.gain.value = 0.5;
-    band.connect(level).connect(dialAudio.destination);
-    dialInput = band;
-}
-for (const gesture of ['pointerdown', 'keydown']) document.addEventListener(gesture, prepareDialClick, { once: true, capture: true });
-function playDialClick() {
-    if (!dialAudio) return;
-    if (dialAudio.state === 'suspended') dialAudio.resume();
-    const source = dialAudio.createBufferSource();
-    source.buffer = dialClick;
-    source.connect(dialInput);
-    source.start();
-}
-
-// The dial turns with its scroll. The row nearest the middle is the floor under the dial: each
-// change of that row clicks, and once the scroll settles that floor is selected. Scroll-snap
-// does the settling; rows tilt away from the middle as a drum's face would.
-function wireFloorDial(dial) {
-    let middle = -1;
-    let settled = 0;
-    const tilt = () => {
-        const centre = dial.scrollTop + dial.clientHeight / 2;
-        let nearest = 0;
-        let nearestGap = Infinity;
-        tabLinks.forEach((row, index) => {
-            const offset = (row.offsetTop + row.offsetHeight / 2 - centre) / row.offsetHeight;
-            row.style.setProperty('--tilt', `${Math.max(-60, Math.min(60, offset * 22))}deg`);
-            if (Math.abs(offset) < nearestGap) {
-                nearestGap = Math.abs(offset);
-                nearest = index;
-            }
-        });
-        return nearest;
-    };
-    // Scroll events arrive faster than frames; the tilt is measured once per frame.
-    let frame = 0;
-    const turn = () => {
-        frame = 0;
-        const nearest = tilt();
-        if (nearest !== middle) {
-            if (middle >= 0) playDialClick();
-            middle = nearest;
-        }
-    };
-    dial.addEventListener('scroll', () => {
-        if (!frame) frame = requestAnimationFrame(turn);
-        clearTimeout(settled);
-        settled = setTimeout(() => selectFloor(tabLinks[middle].dataset.floor), 120);
-    }, { passive: true });
-    // The floor in view starts in the middle row; showTab keeps it there after a change.
-    const shown = tabLinks.find(link => link.getAttribute('aria-current') === 'true');
-    if (shown) dial.scrollTop = shown.offsetTop + shown.offsetHeight / 2 - dial.clientHeight / 2;
-    tilt();
-}
-if (floorDial) wireFloorDial(floorDial);
 // Finding a player by name leaves the selected ranking intact and counts the visible rows.
 document.addEventListener('input', event => {
     const box = event.target.closest?.('.directory-search');
@@ -589,9 +504,8 @@ function openFromAddress() {
 
 document.addEventListener('click', event => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    // A tab is a place in the page's history: Back returns to the one before. The page
-    // changes where it stands: the reader is left looking at the same part of the other floor.
-    const tabLink = event.target.closest('.floor-tabs [data-floor]');
+    // A tab is a place in the page's history: Back returns to the one before.
+    const tabLink = event.target.closest('.floor-pager [data-floor]');
     if (tabLink) {
         event.preventDefault();
         selectFloor(tabLink.dataset.floor);

@@ -66,10 +66,14 @@ pub(super) struct FieldMoment {
     pub(super) field_ranks:Vec<Vec<usize>>,
 }
 
-/// Field rankings at each tab, in the order the histories are read.
-pub(super) fn progression(tabs:&[Tab])->Vec<FieldMoment> {
-    tabs.iter().map(|tab|{
-        let saved=&tab.saved;
+/// Field rankings at each moment of the run, in the order the histories are read, and for
+/// each tab the moment it stands at. A floor the run stopped on and the world stand at the
+/// same moment, and share the one entry.
+pub(super) fn progression(tabs:&[Tab])->(Vec<FieldMoment>,Vec<usize>) {
+    let mut moments:Vec<FieldMoment>=Vec::new();let mut times=Vec::new();let mut of=Vec::new();
+    for tab in tabs {
+        let saved=&tab.saved;let time=saved.world.time;
+        if times.last()==Some(&time) {of.push(moments.len()-1);continue;}
         let standings=super::Standings::new(saved);
         let fields=all_fields(saved,&standings);
         let players=saved.world.players.len();
@@ -80,8 +84,10 @@ pub(super) fn progression(tabs:&[Tab])->Vec<FieldMoment> {
         };
         let xp_ranks=fields.iter().find(|field|field.title=="Fighting").map_or_else(||standings.players.iter().map(|standing|standing.rank).collect(),|field|ranks(field));
         let label=tab.floor.map_or_else(||format!("Day {}",saved.world.time.day()),|floor|format!("Floor {floor}"));
-        FieldMoment {label,field_ranks:fields.iter().map(|field|ranks(field)).collect(),xp_ranks,fields}
-    }).collect()
+        of.push(moments.len());times.push(time);
+        moments.push(FieldMoment {label,field_ranks:fields.iter().map(|field|ranks(field)).collect(),xp_ranks,fields});
+    }
+    (moments,of)
 }
 
 impl Ctx<'_> {

@@ -138,23 +138,30 @@ impl Ctx<'_> {
         let Ref::Fight(id)=fight else {unreachable!("only a fight is marked as one")};
         (self.key(fight),"battle".to_owned(),super::fight::result_name(self.fight(id).result).1)
     }
-    /// A faint line down a lane at each floor's fall, so every lane shows where the climb turned.
+    /// A faint line down a lane at each floor's fall inside the scale, so every lane shows where the climb turned.
     fn guides(&self,scale:&Scale,height:i64)->String {
-        self.world_timeline().floors.iter().filter_map(|floor|floor.cleared).map(|at|format!("M{} 0V{height}",scale.x(at))).collect()
+        self.world_timeline().floors.iter().filter_map(|floor|floor.cleared).filter(|at|i64::from(at.0)>scale.start).map(|at|format!("M{} 0V{height}",scale.x(at))).collect()
     }
 
     /// The run's days under the masthead: the floors, the living, the dead, the raids, and
     /// the kept fights and notable works, each in a lane of its own on one scale of days.
+    /// A floor's tab draws its own floor and the days it was told in; the world draws the
+    /// whole run. Every tab has every lane, so that turning between them changes the
+    /// figures and not the shape: a lane with nothing in it says so.
     pub(super) fn timeline_figure(&self,anchor:&str)->String {
         let saved=self.saved;let world=&saved.world;let told=self.world_timeline();
-        let scale=Scale::new(told.end,WORLD_WIDTH);let days=told.end.day();
+        // Every lane is drawn over the stretch this tab tells and no more, so that a late floor
+        // of a long run is not a sliver at the right of each.
+        let from=self.since.unwrap_or(SimTime(0));
+        let scale=Scale::between(from,told.end,WORLD_WIDTH);let days=told.end.day();
         let name=|id:PlayerId|a2_analysis::history::player_name(world,&saved.content,id).to_owned();
         let place=|id:LocationId|self.label(Ref::Location(id));
         let link=|(key,kind,result):(String,String,&'static str)|context! {key,kind,result};
 
         // Floors: a bar for as long as each stood open, and a mark for each turn of its climb.
-        let floors_height=i64::try_from(told.floors.len()).expect("floors fit")*28;let mut said=Vec::new();
-        let rows:Vec<_>=told.floors.iter().enumerate().map(|(row,floor)| {
+        let told_floors:Vec<_>=told.floors.iter().filter(|floor|self.floor.is_none_or(|told|floor.floor==told)).collect();
+        let floors_height=i64::try_from(told_floors.len()).expect("floors fit")*28;let mut said=Vec::new();
+        let rows:Vec<_>=told_floors.iter().enumerate().map(|(row,floor)| {
             let (from,to)=(scale.x(floor.opened),scale.x(floor.cleared.unwrap_or(told.end)));
             let state=match floor.cleared {Some(at)=>format!("fell day {}",at.day()),None=>"standing".into()};
             let label=format!("Floor {} · opened day {} · {state}",floor.floor,floor.opened.day());
@@ -171,14 +178,8 @@ impl Ctx<'_> {
                 field_bosses=>floor.field_bosses.iter().map(|(boss,at)|{let (key,kind,result)=self.opens(Ref::Boss(*boss),"boss");context! {key,kind,result,x=>scale.x(*at)}}).collect::<Vec<_>>(),
             }
         }).collect();
-        // The stretch this tab tells is set on a faint ground, so what came before it reads as before.
-        let floors=context! {height=>floors_height,said=>said.join("; "),rows,falls=>self.guides(&scale,floors_height),
-            stretch=>self.since.map(|since|{let from=scale.x(since);context! {x=>from,width=>(scale.width-from).max(1)}})};
+        let floors=context! {height=>floors_height,said=>said.join("; "),rows,falls=>self.guides(&scale,floors_height)};
 
-        // Every lane under the floors is drawn over the stretch this tab tells and no more, so
-        // that a late floor of a long run is not a sliver at the right of each.
-        let from=self.since.unwrap_or(SimTime(0));
-        let scale=Scale::between(from,told.end,WORLD_WIDTH);
         // The dead before the stretch began are counted and not drawn.
         let before=told.deaths.iter().filter(|death|death.time<=from).count();
         // The living: a line that steps down at each death.
@@ -195,25 +196,28 @@ impl Ctx<'_> {
         };
 
         // Deaths: one square for each, stacked by the day it fell on.
-        let deaths=(dead>before).then(|| {
+        let deaths={
             let mut by_day=BTreeMap::<u32,Vec<PlayerId>>::new();
             for death in told.deaths.iter().skip(before) {by_day.entry(death.time.day()).or_default().push(death.player);}
-            let most=by_day.values().map(Vec::len).max().expect("someone died");
+            let most=by_day.values().map(Vec::len).max().unwrap_or(1);
             let height=i64::try_from(most).expect("deaths fit")*5+1;
             let marks:Vec<_>=by_day.iter().flat_map(|(day,fallen)| {
                 let x=(scale.midday(*day)-2).clamp(0,scale.width-4);
                 fallen.iter().enumerate().map(move |(index,player)|(x,height-5*(i64::try_from(index).expect("deaths fit")+1),*player))
             }).map(|(x,y,player)|{let (key,kind,result)=self.opens(Ref::Death(player),"death");context! {key,kind,result,x,y}}).collect();
-            let (worst_day,worst)=by_day.iter().min_by_key(|(day,fallen)|(std::cmp::Reverse(fallen.len()),**day)).expect("someone died");
             let dead=dead-before;
-            context! {figure=>dead,height,marks,falls=>self.guides(&scale,height),said=>format!("{dead} deaths on {} days; the most on one day was {} on day {worst_day}",by_day.len(),worst.len())}
-        });
+            let said=match by_day.iter().min_by_key(|(day,fallen)|(std::cmp::Reverse(fallen.len()),**day)) {
+                Some((worst_day,worst))=>format!("{dead} deaths on {} days; the most on one day was {} on day {worst_day}",by_day.len(),worst.len()),
+                None=>"No deaths".into(),
+            };
+            context! {figure=>dead,height,marks,falls=>self.guides(&scale,height),said}
+        };
 
         // Raids: every call as a tick, every muster as a ring, every time a company went in as a mark that opens the outing it went in on, or the fight.
         // What happened in the minute the stretch began belongs to the floor before: its fall.
         let within=|time:SimTime|from.0==0||time>from;
         let raided:Vec<_>=told.raids.iter().filter(|mark|within(mark.time)).collect();
-        let raids=(!raided.is_empty()).then(|| {
+        let raids={
             let count=|step|raided.iter().filter(|mark|mark.step==step).count();
             let (called,mustered,fought)=(count(RaidStep::Called),count(RaidStep::Mustered),count(RaidStep::Fought));
             let mut calls=String::new();let mut marks=Vec::new();
@@ -231,27 +235,30 @@ impl Ctx<'_> {
                 }
             }
             context! {figure=>format!("{mustered} mustered · {fought} fought"),said=>format!("{called} called, {mustered} mustered, {fought} fought"),calls,called,marks,falls=>self.guides(&scale,20)}
-        });
+        };
 
         // Kept fights and the notable works, each a mark where it happened.
         let rows=3;let pitch=9;let height=i64::try_from(rows).expect("rows fit")*pitch+1;
         let row_y=|seen:&mut HashMap<u32,usize>,day:u32|{let count=seen.entry(day).or_default();let y=height/2+stacked(*count,rows)*pitch;*count+=1;y};
         let kept:Vec<_>=world.fights.iter().filter(|fight|within(fight.time)).collect();
-        let fights=(!kept.is_empty()).then(|| {
+        // Of all the fights fought in the stretch: the ones before it are the previous floor's.
+        let fought_before=self.before.as_ref().map_or(0,|before|before.fought);
+        let fought=u64::from(world.fight_count)-fought_before;
+        let fights={
             let mut seen=HashMap::new();
             let marks:Vec<_>=kept.iter().map(|fight|{let (key,kind,result)=self.opens_fight(Ref::Fight(fight.id));context! {key,kind,result,x=>scale.x(fight.time),y=>row_y(&mut seen,fight.time.day())}}).collect();
             context! {
                 height,marks,falls=>self.guides(&scale,height),
-                figure=>if from.0>0 {kept.len().to_string()} else {format!("{} of {}",kept.len(),grouped(u64::from(world.fight_count)))},
-                said=>if before>0||from.0>0 {format!("{} kept fights in this stretch",kept.len())} else {format!("{} fights kept of {} fought",kept.len(),world.fight_count)},
+                figure=>format!("{} of {}",kept.len(),grouped(fought)),
+                said=>format!("{} fights kept of {fought} fought",kept.len()),
             }
-        });
+        };
         let listed:Vec<_>=self.listed_works().into_iter().filter(|(_,time)|within(*time)).collect();
-        let works=(!listed.is_empty()).then(|| {
+        let works={
             let mut seen=HashMap::new();
             let marks:Vec<_>=listed.iter().map(|(work,time)|{let (key,kind,result)=self.opens(Ref::Work(*work),"work");context! {key,kind,result,x=>scale.x(*time),y=>row_y(&mut seen,time.day())}}).collect();
             context! {height,marks,falls=>self.guides(&scale,height),figure=>listed.len(),said=>format!("{} notable works",listed.len())}
-        });
+        };
         self.assets.render("timeline.html",context! {anchor,width=>WORLD_WIDTH,floors,falls=>self.guides(&scale,34),alive,deaths,raids,fights,works,days=>axis(&scale,days),since=>(from.0>0).then(||from.day())})
     }
 

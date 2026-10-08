@@ -36,7 +36,8 @@ fn root(value:usize)->i64 {let mut root=0i64;while (root+1)*(root+1)<=i64::try_f
 
 impl<'a> Ctx<'a> {
     pub(super) fn place_figures(&self)->&[PlaceFigures] {self.places.get_or_init(||places::figures(&self.saved.world,&self.saved.content))}
-    fn floors_reached(&self)->Vec<&'a FloorDef> {self.saved.content.floors.iter().filter(|floor|self.reached.is_none_or(|reached|floor.number<=reached)).collect()}
+    /// The floors this history tells and has reached: its own floor, or every floor the world reached.
+    fn floors_told(&self)->Vec<&'a FloorDef> {self.saved.content.floors.iter().filter(|floor|self.reached.is_none_or(|reached|floor.number<=reached)&&self.floor.is_none_or(|told|floor.number==told)).collect()}
     /// Why a way is shut, where the pack makes it wait on something.
     fn waits_on(&self,edge:&EdgeDef)->String {
         match edge.opens {Opens::Always=>String::new(),Opens::Fallen(boss)=>format!("closed until {} falls",self.label(Ref::Boss(boss))),Opens::Reached(floor)=>format!("closed until someone stands on floor {floor}")}
@@ -100,15 +101,16 @@ impl<'a> Ctx<'a> {
         let fell:usize=layout.spots.iter().map(|spot|figures[spot.place.index()].fell.len()).sum();
         self.assets.render("floor-map.html",context! {width=>WIDTH,height,floor=>floor.number,here,fell,ways,gates,places=>drawn})
     }
-    /// The floors reached as a section of the story: a map for each.
+    /// The floors told as a section of the story: a floor's tab draws its own floor, and the
+    /// world draws a map for every floor it reached.
     pub(super) fn places_section(&self,anchor:&str)->String {
         let content=&self.saved.content;
-        // A tab draws only its current floor, the latest one it reached; the floor dial names the rest.
-        let Some(&floor)=self.floors_reached().last() else {return String::new();};
-        let layout=places::layout(content,floor);
-        if layout.spots.is_empty() {return String::new();}
-        let map=html(self.floor_map(floor,&layout));
-        self.assets.render("places.html",context! {anchor,when=>self.moment.when(),map})
+        let maps:Vec<_>=self.floors_told().into_iter().filter_map(|floor| {
+            let layout=places::layout(content,floor);
+            (!layout.spots.is_empty()).then(||context! {floor=>floor.number,map=>html(self.floor_map(floor,&layout))})
+        }).collect();
+        if maps.is_empty() {return String::new();}
+        self.assets.render("places.html",context! {anchor,when=>self.moment.when(),maps})
     }
 
     /// How dangerous the living take a place to be, as a few bars by level with what it is marked.

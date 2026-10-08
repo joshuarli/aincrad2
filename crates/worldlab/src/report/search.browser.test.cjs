@@ -17,7 +17,7 @@ async function inReport(run, viewport) {
         // An entry that differs between floors is stored once for each: the one a test means is the shown floor's.
         await page.addInitScript(() => {
             window.servingShownTab = key => {
-                const shown = Array.from(document.querySelectorAll('.floor-tabs [data-floor]')).at(-1).dataset.floor;
+                const shown = Array.from(document.querySelectorAll('.floor-pager [data-floor]')).find(link => link.hasAttribute('data-last')).dataset.floor;
                 return Array.from(document.querySelectorAll(`template[data-sheet="${key}"]`)).find(entry => !entry.dataset.floors || entry.dataset.floors.split(' ').includes(shown));
             };
         });

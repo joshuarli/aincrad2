@@ -375,14 +375,17 @@ fn a_work_is_listed_in_the_tab_of_the_stretch_it_happened_in() {
     let opened=work_event(&mut saved,"chest-opened",vec![PlayerId(1)],8*1440,i32::from(chest.id.0),chest.location);
     saved.floors=vec![first];
     let html=render(&saved);
-    let (guide,story)=tab_panels(&html,"floor-2");
-    assert!(story.contains("<section id=\"works\" class=\"works\">")&&story.contains(&format!("data-ref=\"w{}\"",opened.0)));
-    assert!(guide.contains("<a href=\"#works\" data-chapter=\"works\">Notable works</a>"));
+    // A floor's tab names its sections under its own name; the world's stand bare.
+    for (tab,anchor) in [("floor-2","floor-2/works"),("world","works")] {
+        let (guide,story)=tab_panels(&html,tab);
+        assert!(story.contains(&format!("<section id=\"{anchor}\" class=\"works\">"))&&story.contains(&format!("data-ref=\"w{}\"",opened.0)),"{tab}");
+        assert!(guide.contains(&format!("<a href=\"#{anchor}\" data-chapter=\"{anchor}\">Notable works</a>")),"{tab}");
+    }
     let (guide,story)=tab_panels(&html,"floor-1");
     assert!(!story.contains("class=\"works\"")&&!guide.contains("Notable works"),"nothing notable had happened when floor 1 fell");
     let key=format!("w{}",opened.0);
     let serving:Vec<_>=templates(&html).into_iter().filter(|(known,_,_)|*known==key).map(|(_,serves,_)|serves).collect();
-    assert_eq!(serving,vec![Some(vec!["floor-2"])],"the sheet is stored once, for the tab that tells it");
+    assert_eq!(serving,vec![Some(vec!["floor-2","world"])],"the sheet is stored once, for the tabs that tell it: the floor and the world that stands where it ends");
     assert!(entry_in(&html,"floor-2",&key).contains("<dt>When</dt><dd>Day 8, "));
 }
 #[test]
@@ -603,7 +606,7 @@ fn no_inspector_pane_remains_and_sheets_open_as_stacked_dialogs_that_escape_dism
     assert!(style.contains("html[data-modal] { overflow: hidden; }"),"the page behind a dialog holds still");
     let tip=style.split("\n.tip {").nth(1).unwrap().split('}').next().unwrap();
     assert!(!tip.contains("pointer-events: none;"),"a tooltip takes the pointer, so the reader can move into it");
-    assert!(style.contains("#modals, #tips, .world-sidebar, .fights { display: none !important; }"),"print leaves the dialogs out");
+    assert!(style.contains("#modals, #tips, .world-sidebar, .floor-pager, .fights { display: none !important; }"),"print leaves the dialogs out");
 }
 #[test]
 fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
@@ -712,7 +715,8 @@ fn recurring_group_narrative_has_real_joint_hunts_and_deduplicated_cast() {
     recognise_again(&mut saved);
     let html=render(&saved);
     // Four people are four trios, and the history tells the shape once.
-    assert_eq!(html.matches("A recurring hunting group").count(),1);
+    // The floor's tab and the world's each tell it once.
+    assert_eq!(html.matches("A recurring hunting group").count(),2);
     assert!(html.contains("they had hunted together five times"));
     assert!(!html.contains("id=\"event-4\""));
 }
@@ -1727,6 +1731,17 @@ fn two_floors()->(SavedRun,crate::storage::FloorSnapshot,crate::storage::FloorSn
     let second=cleared(&mut saved,vec![PlayerId(0)],9,lord,throne);
     (saved,first,second)
 }
+/// The pager's links in the order it lists them: the tab each opens, its name and the line under it, and whether it is the one shown.
+fn pager(html:&str)->Vec<(String,String,String,bool)> {
+    let bar=html.split("<nav class=\"floor-pager\" aria-label=\"Floors\">").nth(1).expect("a pager").split("</nav>").next().unwrap();
+    bar.split("<li><a href=\"#").skip(1).map(|item|{
+        let key=item.split('"').next().unwrap().to_owned();
+        let name=item.split("<span>").nth(1).unwrap().split("</span>").next().unwrap().to_owned();
+        let note=item.split("<small>").nth(1).unwrap().split("</small>").next().unwrap().to_owned();
+        (key,name,note,item.split('>').next().unwrap().contains("aria-current=\"true\""))
+    }).collect()
+}
+fn pager_entry(key:&str,name:&str,note:&str,shown:bool)->(String,String,String,bool) {(key.into(),name.into(),note.into(),shown)}
 /// One tab's two panels: its part of the guide and its story.
 fn tab_panels<'a>(html:&'a str,tab:&str)->(&'a str,&'a str) {
     let opening=format!("<div class=\"floor-panel\" data-floor-panel=\"{tab}\"");
@@ -1759,10 +1774,9 @@ fn leaderboard(html:&str,tab:&str)->Vec<u32> {
 fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor_fell() {
     let (mut saved,first,second)=two_floors();saved.floors=vec![first,second];
     let html=render(&saved);
-    // Two tabs, the last one shown: real links a reader can tab to, each naming its floor in the address.
-    let bar=html.split("<nav class=\"floor-tabs\" aria-label=\"Floors\">").nth(1).unwrap().split("</nav>").next().unwrap();
-    assert_eq!(bar,"<a href=\"#floor-1\" data-floor=\"floor-1\"><span>Floor 1</span><small>cleared day 5</small></a><a href=\"#floor-2\" data-floor=\"floor-2\" aria-current=\"true\"><span>Floor 2</span><small>cleared day 9</small></a>");
-    assert!(html.contains("<div class=\"floor-panel\" data-floor-panel=\"floor-1\" hidden>")&&html.contains("<div class=\"floor-panel\" data-floor-panel=\"floor-2\">"),"the earlier tab waits unseen");
+    // The world and then each floor, the world shown: real links a reader can tab to, each naming its tab in the address.
+    assert_eq!(pager(&html),[pager_entry("world","World","day 9",true),pager_entry("floor-1","Floor 1","cleared day 5",false),pager_entry("floor-2","Floor 2","cleared day 9",false)]);
+    assert!(html.contains("<div class=\"floor-panel\" data-floor-panel=\"floor-1\" hidden>")&&html.contains("<div class=\"floor-panel\" data-floor-panel=\"floor-2\" hidden>")&&html.contains("<div class=\"floor-panel\" data-floor-panel=\"world\">"),"the floors wait unseen behind the world");
     assert!(html.contains("<noscript><style>#page { display: none; }</style><p>This report needs JavaScript to expand its shared content.</p></noscript>"),"the shared report requires its inline expander");
     assert!(html.contains("</noscript><div id=\"page\"><aside class=\"world-sidebar\">")&&html.matches("<aside").count()==1&&html.matches("<div class=\"reading\">").count()==1,"one guide and one reading column hold every tab");
     let (lower_guide,lower_story)=tab_panels(&html,"floor-1");let (upper_guide,upper_story)=tab_panels(&html,"floor-2");
@@ -1784,13 +1798,17 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     let stored=|key:&str|all.iter().filter(|(known,_,_)|*known==key).map(|(_,serves,_)|serves.clone()).collect::<Vec<_>>();
     let level=Ref::Term(Term::Word(Word::Level)).key();
     for shared in [level.as_str(),"m0","e0",&Ref::Term(Term::Rule(a2_analysis::told::Rule::Gauge(saved.battle.core.vitality))).key()] {assert_eq!(stored(shared),[None],"{shared} is stored once for every tab");}
-    for own in ["p0","p3"] {assert_eq!(stored(own),[Some(vec!["floor-1"]),Some(vec!["floor-2"])],"{own} differs and is kept for each tab");}
-    assert!(all.len()<2*all.iter().filter(|(_,serves,_)|serves.as_ref().is_none_or(|tabs|tabs.contains(&"floor-2"))).count()*3/4,"two tabs store far fewer than two libraries");
+    for own in ["p0","p3"] {
+        let kept=stored(own);
+        assert_eq!(kept[0],Some(vec!["floor-1"]),"{own} differs between the floors and is kept for the first alone");
+        assert!(kept.iter().all(Option::is_some)&&kept.len()>=2,"{own} is kept for each tab it differs in: {kept:?}");
+    }
+    assert!(all.len()<3*all.iter().filter(|(_,serves,_)|serves.as_ref().is_none_or(|tabs|tabs.contains(&"world"))).count()*3/4,"three tabs store far fewer than three libraries");
     // An entry kept for several tabs does not say where a player stands: the page's script reads that from the tab's own leaderboard.
     let fight=entry_in(&html,"floor-1","e0");
     assert!(fight.contains("data-ref=\"p0\" data-kind=\"player\">")&&!fight.contains("data-kind=\"player\" data-tier=")&&!fight.contains("data-rank="),"a fight's fighters carry no tab's standing");
     // No tab can open another's entry: whatever a tab's panels and entries mention, that tab has an entry for.
-    for tab in ["floor-1","floor-2"] {
+    for tab in ["floor-1","floor-2","world"] {
         let (guide,story)=tab_panels(&html,tab);
         let served:Vec<(&str,&str)>=all.iter().filter(|(_,serves,_)|serves.as_ref().is_none_or(|tabs|tabs.contains(&tab))).map(|(key,_,body)|(*key,*body)).collect();
         let mentioned=|text:&str|text.split("data-term=\"").skip(1).chain(text.split("data-ref=\"").skip(1)).map(|rest|rest.split('"').next().unwrap().to_owned()).collect::<Vec<_>>();
@@ -1804,19 +1822,24 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     assert_eq!((lower_directory.matches("data-kind=\"location\"").count(),upper_directory.matches("data-kind=\"location\"").count()),(saved.content.locations.len()-1,saved.content.locations.len()));
     assert!(lower_directory.contains("<h4>Floor 1</h4>")&&lower_directory.contains("<small>Floor boss · fell day 5</small>")&&!lower_directory.contains("<h4>Floor 2</h4>"));
     assert!(upper_directory.contains("<small>Floor boss · fell day 5</small>")&&upper_directory.contains("<h4>Floor 2</h4>")&&upper_directory.contains("<small>Floor boss · fell day 9</small>"));
-    assert_eq!(stored("b1"),[Some(vec!["floor-2"])],"the upper lord has an entry only where his floor has been reached");
+    assert_eq!(stored("b1"),[Some(vec!["floor-2","world"])],"the upper lord has an entry only where his floor has been reached");
     assert!(html.contains("data-eyebrow=\"Floor 2 boss\"")&&html.contains("data-eyebrow=\"Floor 1 boss\""));
     // Each tab's chapters tell its own floor, between the fall below and its own.
     let (lower,upper)=(unlinked(lower_story),unlinked(upper_story));
+    let (world_guide,world_story)=tab_panels(&html,"world");let whole=unlinked(world_story);
     assert!(lower.contains("6 players began in Town of Beginnings.")&&lower.contains("On day 5, the players defeated Illfang the Kobold Lord and cleared floor 1. 6 of 6 players were alive to go on."),"{lower}");
     assert!(lower.contains("A history of 6 players as it stood when floor 1 fell, on day 5.")&&lower.contains("By the time floor 1 fell, players had visited")&&!lower.contains("died"),"{lower}");
     assert!(upper.contains("6 of 6 players were alive when floor 1 fell on day 5. The objective that followed was Asterius the Taurus King, the floor boss of floor 2;"),"{upper}");
-    assert!(upper.contains("The first death after floor 1 fell was")&&upper.contains("on day 7")&&upper.contains("On day 9, the players defeated Asterius the Taurus King and cleared floor 2. No floor of this world was left standing."),"{upper}");
-    assert!(upper.contains("Across the run, players visited")&&!upper.contains("began in"),"the last tab stands at the ending");
+    assert!(upper.contains("The first death after floor 1 fell was")&&upper.contains("on day 7")&&upper.contains("On day 9, the players defeated Asterius the Taurus King and cleared floor 2. 5 of 6 players were alive to go on."),"{upper}");
+    assert!(upper.contains("By the time floor 2 fell, players had visited")&&!upper.contains("began in"),"a floor's tab stands where its boss fell");
+    // The world tells the whole run, and stands at its ending.
+    assert!(whole.contains("A history of 6 players, through day 9.")&&whole.contains("6 players began in Town of Beginnings.")&&whole.contains("Across the run, players visited"),"{whole}");
+    assert!(whole.contains("The first recorded death was")&&whole.contains("On day 9, the players defeated Asterius the Taurus King and cleared floor 2. No floor of this world was left standing."),"{whole}");
     assert_eq!(lower_story.matches("<dd>Cleared</dd>").count()+upper_story.matches("<dd>Cleared</dd>").count(),2);
     assert!(lower_story.contains("<dd>6 of 6</dd>")&&upper_story.contains("<dd>5 of 6</dd>"));
-    // A chapter's address is bare in the last tab and under the tab's name in an earlier one, so no two share one.
-    assert!(upper_story.contains("<section id=\"chapter-0\">")&&upper_guide.contains("href=\"#chapter-0\" data-chapter=\"chapter-0\""));
+    // A chapter's address is bare in the world's tab and under the tab's name in a floor's, so no two share one.
+    assert!(world_story.contains("<section id=\"chapter-0\">")&&world_guide.contains("href=\"#chapter-0\" data-chapter=\"chapter-0\""));
+    assert!(upper_story.contains("<section id=\"floor-2/chapter-0\">")&&upper_guide.contains("href=\"#floor-2/chapter-0\" data-chapter=\"floor-2/chapter-0\""));
     assert!(lower_story.contains("<section id=\"floor-1/chapter-0\">")&&lower_guide.contains("href=\"#floor-1/chapter-0\" data-chapter=\"floor-1/chapter-0\""));
     let page=html.split("<template").next().unwrap();
     let ids:Vec<&str>=page.split(" id=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect();
@@ -1825,7 +1848,7 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     let counted:Vec<&str>=all.iter().filter(|(key,serves,_)|["skill-","career-","fact-"].iter().any(|family|key.starts_with(family))&&serves.as_deref()==Some(&["floor-1"][..])).map(|(key,_,_)|*key).collect();
     assert!(!counted.is_empty(),"some skill, career or kind of fact is counted in both tabs");
     for key in counted {
-        let (then,later)=(unlinked(entry_in(&html,"floor-1",key)),unlinked(entry_in(&html,"floor-2",key)));
+        let (then,later)=(unlinked(entry_in(&html,"floor-1",key)),unlinked(entry_in(&html,"world",key)));
         assert!(then.contains("when floor 1 fell")&&!then.contains("the run"),"{key} at the first fall: {then}");
         assert!((later.contains("ended the run")||later.contains("at the end of the run"))&&!later.contains("when floor"),"{key} at the ending: {later}");
     }
@@ -1837,8 +1860,8 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
 #[test]
 fn a_link_names_its_floor_and_opens_its_entry_as_that_floor_knew_it() {
     let script=include_str!("app.js");
-    // The address is `tab/name`; a bare name is the last tab's. Tabs are read from the bar, and each has its own library.
-    assert!(script.contains("const lastTab = tabs.at(-1);")&&script.contains("const addressOf = (tab, name) => (tab === lastTab ? name : name ? `${tab}/${name}` : tab);"));
+    // The address is `tab/name`; a bare name is the world's. Tabs are read from the pager, and each has its own library.
+    assert!(script.contains("const lastTab = tabLinks.find(link => link.hasAttribute('data-last')).dataset.floor;")&&script.contains("const addressOf = (tab, name) => (tab === lastTab ? name : name ? `${tab}/${name}` : tab);"));
     assert!(script.contains("for (const tab of template.dataset.floors?.split(' ') ?? tabs) libraries.get(tab).set(template.dataset.sheet, template);"),"an entry serves the tabs it names, or all of them");
     let follow=script.split("function openFromAddress() {").nth(1).unwrap().split("\n}\n").next().unwrap();
     for step in ["const tab = libraries.has(head) ? head : lastTab;","if (tab !== currentTab) {","while (stack.length > 0) closeTop();","showTab(tab);","!openModal(rest, null)","document.getElementById(addressOf(tab, rest))?.scrollIntoView();"] {assert!(follow.contains(step),"following an address: {step}");}
@@ -1866,25 +1889,26 @@ fn a_run_that_stopped_on_a_floor_it_had_not_completed_ends_on_that_floors_tab() 
     // The second floor never fell: the run stalled on it on day 9.
     saved.world.chronicle.pop();saved.world.bosses[1].fallen=None;saved.world.ended=Some(EndReason::Stalled);saved.floors=vec![first];
     let html=render(&saved);
-    let bar=html.split("<nav class=\"floor-tabs\" aria-label=\"Floors\">").nth(1).unwrap().split("</nav>").next().unwrap();
-    assert_eq!(bar,"<a href=\"#floor-1\" data-floor=\"floor-1\"><span>Floor 1</span><small>cleared day 5</small></a><a href=\"#floor-2\" data-floor=\"floor-2\" aria-current=\"true\"><span>Floor 2</span><small>unfinished · day 9</small></a>");
+    assert_eq!(pager(&html),[pager_entry("world","World","day 9",true),pager_entry("floor-1","Floor 1","cleared day 5",false),pager_entry("floor-2","Floor 2","unfinished · day 9",false)]);
     let (_,story)=tab_panels(&html,"floor-2");let told=unlinked(story);
+    let (_,world)=tab_panels(&html,"world");let whole=unlinked(world);
+    assert!(whole.contains("A history of 6 players, through day 9.")&&whole.contains("The world remained uncleared when this run stopped at its 10-day limit."),"{whole}");
     assert!(story.contains("<dd>Stalled</dd>")&&tab_panels(&html,"floor-1").1.contains("<dd>Cleared</dd>"));
     assert!(told.contains("A history of 6 players through day 9, with floor 2 still standing.")&&told.contains("Floor 2 remained uncleared when this run stopped at its 10-day limit."),"{told}");
     assert!(told.contains("No attempt on the boss of floor 2 appears in the chronicle."),"{told}");
     let bosses=entry_in(&html,"floor-2","directory-floor");
     assert!(bosses.contains("<small>Floor boss · fell day 5</small>")&&bosses.contains("<h4>Floor 2</h4>")&&bosses.contains("<small>Floor boss · standing</small>"));
     assert_eq!(leaderboard(&html,"floor-2"),[0,5,4,3,2,1]);
-    // A run that never completed a floor has the one tab, of the floor it began on.
+    // A run that never completed a floor has the tab of the floor it began on, and the world.
     let mut never=fixture();never.world.time=SimTime(3*1440);
     let html=render(&never);
-    assert!(html.contains("<nav class=\"floor-tabs\" aria-label=\"Floors\"><a href=\"#floor-1\" data-floor=\"floor-1\" aria-current=\"true\"><span>Floor 1</span><small>unfinished · day 3</small></a></nav>"));
-    assert!(html.matches("data-floor-panel=\"floor-1\">").count()==2&&html.contains("<noscript>")&&!html.contains("data-floors="),"one tab hides nothing and the report still expands its shared content");
+    assert_eq!(pager(&html),[pager_entry("world","World","day 3",true),pager_entry("floor-1","Floor 1","unfinished · day 3",false)]);
+    assert!(html.contains("<noscript>"));
     assert!(html.contains("The floor remained uncleared when this run stopped at its 10-day limit."));
-    // A run that ended at its floor's fall has the one tab too, of that floor completed.
+    // A run that ended at its floor's fall has that floor completed, and the world.
     let (mut ended,first,_)=two_floors();ended.world=first.world.clone();ended.floors=vec![first];
     let html=render(&ended);
-    assert!(html.contains("<span>Floor 1</span><small>cleared day 5</small></a></nav>")&&html.matches("data-floor=\"").count()==1);
+    assert_eq!(pager(&html),[pager_entry("world","World","day 5",true),pager_entry("floor-1","Floor 1","cleared day 5",false)]);
 }
 
 #[test]
@@ -2119,7 +2143,7 @@ fn a_thing_and_a_creature_with_a_recipe_carry_their_picture_and_the_page_draws_i
 #[test]
 fn repeated_mentions_keep_each_label_and_the_shared_sheet_standing_boundary() {
     let saved=fixture();
-    let ctx=context(&saved).standing(Moment::End,None,true);
+    let ctx=context(&saved).standing(Moment::End,None,None,true);
     let target=Ref::Player(PlayerId(0));
     let page=ctx.mention_as(target,"<first & name>");
     assert!(page.contains("data-tier="));

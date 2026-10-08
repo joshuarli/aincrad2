@@ -123,6 +123,8 @@ const FEATURED_DIRECTORY:usize=30;
 pub(super) struct Before {
     /// Everyone with any fame then, the most famous first.
     pub(super) famous:Vec<PlayerId>,
+    /// How many fights had been fought, kept or not.
+    pub(super) fought:u64,
 }
 
 /// Entries by key: those asked for and not yet written, and those written.
@@ -255,6 +257,8 @@ pub(super) struct Ctx<'a> {
     /// The last floor this history has reached, when the pack names floors: what belongs to
     /// a floor above it is not yet part of this history.
     pub(super) reached:Option<u8>,
+    /// The one floor this history tells, or none when it tells the whole world.
+    pub(super) floor:Option<u8>,
     /// Whether the page holds other tabs, whose entries this history's are stored with.
     shared:bool,
     /// The people the page itself names: in its story, panels, or first thirty directory
@@ -306,7 +310,7 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default()}
+        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default()}
     }
     /// The events whose first actor is `who`, in the order the chronicle holds them.
     pub(super) fn events_led_by(&self,who:PlayerId)->&[&'a a2_sim::state::ChronicleEvent] {
@@ -326,7 +330,7 @@ impl<'a> Ctx<'a> {
     }
     /// The same history as one tab of a page: standing at `moment`, having reached no floor
     /// above `reached`, and `shared` when the page has other tabs.
-    pub(super) fn standing(mut self,moment:Moment,reached:Option<u8>,shared:bool)->Self {self.moment=moment;self.reached=reached;self.shared=shared;self}
+    pub(super) fn standing(mut self,moment:Moment,reached:Option<u8>,floor:Option<u8>,shared:bool)->Self {self.moment=moment;self.reached=reached;self.floor=floor;self.shared=shared;self}
     /// The same history set against how things stood at the tab before.
     pub(super) fn after(mut self,before:Option<Before>)->Self {self.before=before;self}
     /// The ranks by field at every history tab, shared by its player directory.

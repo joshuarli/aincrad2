@@ -6,5 +6,8 @@
             <li data-ground="{{ ground }}"><i aria-hidden="true"></i>{{ said }}</li>
         {% endfor %}
     </ul>
-    {{ map }}
+    {% for floor in maps %}
+        {% if maps|length > 1 %}<h3>Floor {{ floor.floor }}</h3>{% endif %}
+        {{ floor.map }}
+    {% endfor %}
 </section>

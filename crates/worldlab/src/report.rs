@@ -180,18 +180,24 @@ enum FloorState {Cleared {boss:BossId},Unfinished}
 
 /// One tab of the history: the run as it stood at one moment, and the stretch of it the
 /// tab tells. A completed floor's tab stands at the minute its boss fell and tells what
-/// happened since the floor below fell. A run that stopped on a floor it had not
-/// completed ends on that floor's tab, which stands at the end of the run.
+/// happened since the floor below fell. A floor the run stopped on without completing
+/// stands at the end of the run. The world tab stands at the end of the run too and tells
+/// all of it, whatever floors it climbed.
 struct Tab {
     /// The tab's name in the page's address and on the panels it shows.
     key:String,
-    /// The floor told. A pack that names no floors has one tab and it tells no floor; so
-    /// does whatever a run recorded after its last floor fell.
+    /// The one floor told, or none for the world tab: the whole run, in a pack with floors
+    /// or without.
     floor:Option<u8>,
+    /// The highest floor the run had reached at the tab's moment. It bounds the floors the
+    /// tab's maps and guide know of; a floor's tab reaches that floor and no higher.
+    reached:Option<u8>,
     state:FloorState,
-    /// The fall of the floor the tab before this one tells; nothing before the first tab.
+    /// The fall of the floor the tab before this one tells; nothing before the first floor
+    /// and nothing for the world.
     since:Option<Clear>,
-    /// The last tab stands at the end of the run.
+    /// The world tab is last: it stands at the end of the run, is the one shown first, and
+    /// the one a bare name in the address means.
     last:bool,
     /// The run's packs with the world of this tab's moment.
     saved:SavedRun,
@@ -204,10 +210,11 @@ impl Tab {
     /// What the tab is called on the tab bar, and the line under it.
     fn label(&self)->(String,String) {
         let day=self.saved.world.time.day();
-        let name=match self.floor {Some(floor)=>format!("Floor {floor}"),None if self.since.is_some()=>"Afterwards".into(),None=>"The run".into()};
+        let name=match self.floor {Some(floor)=>format!("Floor {floor}"),None=>"World".into()};
         (name,match self.state {FloorState::Cleared {..}=>format!("cleared day {day}"),FloorState::Unfinished if self.floor.is_some()=>format!("unfinished · day {day}"),FloorState::Unfinished=>format!("day {day}")})
     }
-    fn moment(&self)->Moment {match (self.last,self.floor) {(false,Some(floor))=>Moment::FloorFell(floor),_=>Moment::End}}
+    /// A floor's tab stands where its boss fell, unless the run stopped on it; the world stands at the end.
+    fn moment(&self)->Moment {match (self.state,self.floor) {(FloorState::Cleared {..},Some(floor))=>Moment::FloorFell(floor),_=>Moment::End}}
     /// The page address of a chapter of this tab. The last tab's names stand bare; an
     /// earlier tab's are under the tab's own.
     fn anchor(&self,chapter:usize)->String {self.anchor_of(&format!("chapter-{chapter}"))}
@@ -223,8 +230,8 @@ fn standing(saved:&SavedRun,world:&World)->SavedRun {
     SavedRun {decisions:saved.decisions.clone(),root:saved.root.clone(),meta:saved.meta.clone(),content:saved.content.clone(),battle:saved.battle.clone(),text:saved.text.clone(),story:saved.story.clone(),codex:saved.codex.clone(),story_program:saved.story_program.clone(),recognised,world:world.clone(),inputs:Vec::new(),floors:Vec::new()}
 }
 
-/// The tabs of a run, in order: one for each floor completed, then the floor the run was
-/// on when it stopped if anything was recorded after the last completion.
+/// The tabs of a run, in order: one for each floor completed, the floor the run was on when
+/// it stopped if anything was recorded after the last completion, and last the world.
 fn tabs(saved:&SavedRun)->Vec<Tab> {
     let content=&saved.content;let completed=floors::clears(&saved.world,content);
     let mut tabs=Vec::new();let mut since=None;
@@ -234,14 +241,15 @@ fn tabs(saved:&SavedRun)->Vec<Tab> {
             Some(stored)=>{assert_eq!((stored.floor,stored.time),(clear.floor,clear.time),"the stored floors are the completed floors in order");&stored.world},
             None=>{assert_eq!(saved.world.time,clear.time,"floor {}'s world at its completion is stored with the run",clear.floor);&saved.world},
         };
-        tabs.push(Tab {key:format!("floor-{}",clear.floor),floor:Some(clear.floor),state:FloorState::Cleared {boss:clear.boss},since,last:false,saved:standing(saved,world)});
+        tabs.push(Tab {key:format!("floor-{}",clear.floor),floor:Some(clear.floor),reached:Some(clear.floor),state:FloorState::Cleared {boss:clear.boss},since,last:false,saved:standing(saved,world)});
         since=Some(*clear);
     }
-    if since.is_none_or(|last|saved.world.time>last.time) {
-        let floor=floors::frontier(content,&completed).map(|floor|floor.number);
-        tabs.push(Tab {key:floor.map_or_else(||"run".into(),|floor|format!("floor-{floor}")),floor,state:FloorState::Unfinished,since,last:false,saved:standing(saved,&saved.world)});
+    let frontier=floors::frontier(content,&completed).map(|floor|floor.number);
+    if let Some(floor)=frontier&&since.is_none_or(|last|saved.world.time>last.time) {
+        tabs.push(Tab {key:format!("floor-{floor}"),floor:Some(floor),reached:Some(floor),state:FloorState::Unfinished,since,last:false,saved:standing(saved,&saved.world)});
     }
-    tabs.last_mut().expect("a run has at least the tab of the floor it began on").last=true;
+    let reached=frontier.or(completed.last().map(|clear|clear.floor));
+    tabs.push(Tab {key:"world".into(),floor:None,reached,state:FloorState::Unfinished,since:None,last:true,saved:standing(saved,&saved.world)});
     tabs
 }
 
@@ -351,7 +359,8 @@ fn render_report(saved:&SavedRun,assets:&Assets)->(String,RenderTimings) {
     let tabs=tabs(saved);
     timings.tabs=phase.elapsed();
     let phase=RenderClock::start();
-    let progression=Arc::new(board::progression(&tabs));
+    let (moments,moment_of)=board::progression(&tabs);
+    let progression=Arc::new(moments);
     timings.progression=phase.elapsed();
     let snapshots=Arc::new(economy::DailyEconomies::default());
     let pages:Vec<Page>=tabs.iter().enumerate().map(|(index,tab)|{
@@ -360,7 +369,7 @@ fn render_report(saved:&SavedRun,assets:&Assets)->(String,RenderTimings) {
         let chapters=chapters(tab,&scores);
         timings.chapters+=phase.elapsed();
         let phase=RenderClock::start();
-        let page=page(tab,index.checked_sub(1).map(|before|&tabs[before]),tabs.len()>1,&chapters,&scores,progression.clone(),index,snapshots.clone(),assets);
+        let page=page(tab,index.checked_sub(1).map(|before|&tabs[before]),tabs.len()>1,&chapters,&scores,progression.clone(),moment_of[index],snapshots.clone(),assets);
         timings.pages+=phase.elapsed();
         page
     }).collect();
@@ -377,7 +386,7 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
     let floor=tab.definition();
     // With one floor "the floor" says which; with more, each is named by its number.
     let several=content.floors.len()>1;
-    let the_floor=|capital:bool|match tab.floor {Some(number) if several=>format!("{} {number}",if capital {"Floor"} else {"floor"}),_=>if capital {"The floor".into()} else {"the floor".into()}};
+    let the_floor=|capital:bool|match tab.floor {Some(number) if several=>format!("{} {number}",if capital {"Floor"} else {"floor"}),None if several=>if capital {"The world".into()} else {"the world".into()},_=>if capital {"The floor".into()} else {"the floor".into()}};
     // An earlier tab stands at its floor's fall, where the last stands at the ending.
     let fell=match tab.moment() {Moment::End=>None,Moment::FloorFell(number)=>Some(number)};
     let mut chapters=Vec::new();
@@ -495,8 +504,15 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
         (FloorState::Cleared {boss},_)=>{
             let mut text=format!("On day {}, the players defeated {} and cleared {}.",world.time.day(),btok(boss),the_floor(false));
             let alive=world.players.iter().filter(|player|player.is_alive()).count();
-            if !tab.last {write!(text," {alive} of {} players were alive to go on.",world.players.len()).expect("string write");}
-            else if several&&floors::frontier(content,&floors::clears(world,content)).is_none() {text.push_str(" No floor of this world was left standing.");}
+            write!(text," {alive} of {} players were alive to go on.",world.players.len()).expect("string write");
+            text
+        },
+        // The world's ending names the floor whose boss fell last, if the pack has several: the last of its floors fell, whether or not the run recorded why it stopped.
+        (FloorState::Unfinished,_) if tab.floor.is_none()&&floors::frontier(content,&floors::clears(world,content)).is_none()&&!floors::clears(world,content).is_empty()=>{
+            let clears=floors::clears(world,content);let last=clears.last().expect("a floor fell");
+            let cleared=if several {format!("floor {}",last.floor)} else {"the floor".into()};
+            let mut text=format!("On day {}, the players defeated {} and cleared {cleared}.",last.time.day(),btok(last.boss));
+            if several {text.push_str(" No floor of this world was left standing.");}
             text
         },
         // A pack that names no floors still records that its run ended in a clear.
@@ -535,12 +551,12 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
     // One moment's snapshot gives every repeated mention the same link and the
     // same sheet; each is rendered once and the sheets live in the library.
     let ctx=Ctx::new(saved,Standings::new(saved),biographies(saved,scores)).made_of(assets).with_field_progression(progression,progression_index).with_economy_snapshots(snapshots)
-        .standing(tab.moment(),tab.floor,shared).telling_since(tab.since.map(|fall|fall.time))
+        .standing(tab.moment(),tab.reached,tab.floor,shared).telling_since(tab.since.map(|fall|fall.time))
         .after(before.zip(tab.since).map(|(before,_)|{
             let then=&before.saved;
             let mut famous:Vec<_>=then.world.players.iter().map(|person|(then.world.fame_series(person.id).last().expect("every person has an initial fame sample").fame,person.id)).filter(|(fame,_)|*fame>0).collect();
             famous.sort_by_key(|(fame,id)|(std::cmp::Reverse(*fame),*id));
-            sheets::Before {famous:famous.into_iter().map(|(_,id)|id).collect()}
+            sheets::Before {famous:famous.into_iter().map(|(_,id)|id).collect(),fought:u64::from(then.world.fight_count)}
         }));
     let guide=guide(&ctx,tab,chapters);
     // With one floor the day says it all; with more, the dek says which floor this is the history of.
@@ -567,7 +583,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
 #[cfg(test)]
 fn one_tab(saved:&SavedRun,chapters:&[Chapter],scores:&[i64])->String {
     let tab=tabs(saved).pop().expect("a run has at least one tab");
-    let progression=Arc::new(board::progression(std::slice::from_ref(&tab)));
+    let progression=Arc::new(board::progression(std::slice::from_ref(&tab)).0);
     document(saved,vec![page(&tab,None,false,chapters,scores,progression,0,Arc::default(),Assets::built_in())],Assets::built_in(),&mut RenderTimings::default())
 }
 
@@ -583,7 +599,9 @@ fn document(saved:&SavedRun,pages:Vec<Page>,assets:&Assets,timings:&mut RenderTi
     let out=assets.render("document.html",context! {
         seed=>saved.meta.seed,
         style=>html(assets.style.as_str()),
-        pages=>pages.into_iter().map(|page|context! {key=>page.key,name=>page.label.0,note=>page.label.1,last=>page.last,guide=>html(page.guide),story=>html(page.story)}).collect::<Vec<_>>(),
+        // The world leads the pager and the floors follow in the order they were climbed.
+        bar=>pages.iter().filter(|page|page.last).chain(pages.iter().filter(|page|!page.last)).map(|page|context! {key=>&page.key,name=>&page.label.0,note=>&page.label.1,last=>page.last}).collect::<Vec<_>>(),
+        pages=>pages.into_iter().map(|page|context! {key=>page.key,last=>page.last,guide=>html(page.guide),story=>html(page.story)}).collect::<Vec<_>>(),
         icons=>html(icons),
         library=>html(library),
         script=>html(assets.script.as_str()),
