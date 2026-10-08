@@ -993,6 +993,7 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
             }
         }
     }
+    super::guild_food::acts(view,content,&action,&mut essential);
     Turn { acts: essential, action:super::renown::marked_action(view,content,action) }
 }
 

@@ -23,6 +23,7 @@ mod actions;
 mod bands;
 mod guild_admin;
 mod guild_works;
+mod guild_food;
 mod guild_politics;
 mod cohesion;
 mod renown;

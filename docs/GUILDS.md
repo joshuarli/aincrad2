@@ -532,6 +532,18 @@ actual store food at the authored evening meal time and records its named taking
 The serving is eaten at the table and leaves the member's carried supplies
 unchanged, so a full backpack does not prevent supper. The temporary pantry
 entry must still fit its entry and quantity bounds.
+
+Native members with positive held attachment can stock a maintained Mess at their
+common address when another own member is visible there and the store has no food.
+They deposit one observed unpledged serving beyond their authored personal reserve,
+or buy one additional affordable serving for a later decision to deposit. Purchase
+and deposit are separate decisions: a failed purchase cannot give away personal
+provisions. Living and medical fees, accepted promises and shared attendance fees,
+queued spending, pack and store capacity retain priority. Conflicting food work,
+gifts, pledges, accepted replies and changes to membership or storage defer this
+optional choice. Stocking changes no selected journey or episode and supplies no
+knowledge of another member's hunger; the Mess serves only actual eligible attendance.
+
 Dormitory beds, comfort, baths, treatment, stations, books, teaching, sparring,
 storage, briefing confidence and wakes use the existing life resolvers. The vault
 adds general capacity; the cellar adds capacity only for drink. Darkening either
