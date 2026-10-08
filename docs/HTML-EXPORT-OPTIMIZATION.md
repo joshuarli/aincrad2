@@ -1,7 +1,9 @@
 # HTML export: size and scaling
 
-Status: **proposal.** Nothing here is built except the two changes listed under
-"What has already changed".
+Status: **steps 1 and part of 4 are built; steps 2, 3 and 5 are not.** The 500-player,
+3-floor, 90-day history went from 117.7 MB to 9.8 MB as one file. Bytes still grow with
+floors, at about 1.5 to 2 MB per tab, so a run of 100 floors is not yet a file a browser
+should open. See "Results" for what was done and "What remains".
 
 The history export (`worldlab history`, the `history.html` beside a run) is one
 self-contained file. That is fine for tens of players and a few floors and does not
@@ -24,10 +26,73 @@ change the export.
   characters, which left the page unstyled. Removing it traded a 14.5 MB file for a
   103 MB one on the run below.
 
-## Where the bytes are
+## Results
+
+Measured on `make run PLAYERS=500 FLOORS=3 DAYS=90` (four tabs: the world and three floors),
+rendered with `worldlab history`. The first row is the export with the tab scoping above and
+nothing else.
+
+| Change | File |
+|---|---|
+| Tab scoping only | 117.7 MB |
+| Per-tab budgets for facts and kept fights | 76.2 MB |
+| Full player sheets only for those the page names among the first `FULL_SHEETS`; timelines trimmed | 43.1 MB |
+| Brief sheets drop the lifeline drawings, then the life story | 20.7 MB |
+| Anchors say only their key; the script restores class and kind | 18.7 MB |
+| Step paths without redundant segments; tighter budgets | 14.8 MB |
+| Brief sheets do not link band history; icon shapes rounded and thinned; base 36 fragment markers | 12.6 MB |
+| Players listed per tab (`LISTED_PLAYERS`); band and expedition budgets | **9.8 MB** |
+
+A 1000-player, 2-floor, 40-day run is 8.8 MB, so players no longer set the size; tabs do.
+Each floor tab costs 1.2 to 1.8 MB stored beyond a fixed 2.3 MB (the page, the icons, the
+terms every tab shares).
+
+### What the budgets are
+
+All are constants in `report/sheets.rs`, per tab. The directory, the knowledge section, a
+fight chip list and a long timeline say how much they left out; a band, outing or person
+past its budget is only named in plain words.
+
+- `FULL_SHEETS` (20): people who get the full sheet, by place in the standings, when the
+  page names them and the world has more people than this. Everyone else listed has a brief
+  sheet of who they are and their figures.
+- `LISTED_PLAYERS` (200): people a tab lists in its directory and gives any sheet. The rest
+  are named in plain words, and the directory says how many are not listed.
+- `FACT_SHEETS` (16), `FIGHT_SHEETS` (5), `BAND_SHEETS` (24), `EXPEDITION_SHEETS` (24): the
+  top of each category by a stated rank (sales then hearers; raids, bosses, fatal then hard
+  fights; band size; raids then outings with the most fights). A mention of something with
+  no sheet is plain text; a chip list says how many kept fights it left out.
+- `STORY_HEAD` and `STORY_TAIL` (8 and 16): a dated timeline longer than 25 lines tells its
+  first eight, its last sixteen, and how many came between. The cut is made before the cut
+  lines are written, so they queue no entries of their own.
+- Directory rows leave out the fields a person has no place in, and the script reads a
+  missing field as unranked.
+
+### What changed in how the page is stored
+
+- **Anchors.** `<a class="ref" data-ref="p3" data-kind="player">` is stored as
+  `<a data-ref="p3">` whenever the class and kind are those the key's first letter implies.
+  The table rides on `#page` as `data-anchor-kinds` and the script puts the attributes back
+  when it expands fragments, so nothing else reads a shortened anchor. `anchors.rs` is the
+  single source of the table.
+- **Fragment markers** name their fragment in base 36.
+- **Icon shapes** have whole-number path data and every third vertex of a hatching stroke.
+- **Step paths** skip a step that lands on the height already held.
+
+### Contract changes
+
+- A tab no longer has a sheet for everything it mentions: see the budgets. A reader who
+  followed a link to a fight, fact, band, outing or person in an earlier version will find
+  plain text.
+- A brief sheet no longer carries a lifeline or a life story, and no link to band history.
+- A shortened anchor needs the script to be complete. `*.test.cjs` and the Rust tests that
+  read the page through `expand_for_test` restore them the way the script does.
+
+## Where the bytes were
+
 
 Measured on a 500-player, 3-floor, 90-day run (`make run PLAYERS=500 FLOORS=3
-DAYS=90`), before the tab scoping above. The unpacked file is 101 MB of page plus
+DAYS=90`), before the tab scoping above and before any of the budgets. The unpacked file is 101 MB of page plus
 inert templates.
 
 | What | Size | Count | Average |
@@ -76,7 +141,7 @@ memory stays proportional to the whole run and a floor cannot be loaded on its o
 intended order is therefore 1, 2 and 4, then measure at the target size (10,000 players,
 100 floors), and only then decide whether 3 is worth giving up the single file.
 
-1. **Measure the scoped export, then add budgets.** Sheets are written only for the
+1. **Done: measure the scoped export, then add budgets.** Sheets are written only for the
    entities a tab mentions. With tabs scoped to their window, a later floor mentions
    far fewer entities, so regenerate a run and see how much the scoping already saves.
    Then give each category a budget that scales with the run, not with the world:
@@ -84,27 +149,42 @@ intended order is therefore 1, 2 and 4, then measure at the target size (10,000 
    note"), and narration only for notable fights. A budget is a content or code
    constant to be argued for, not a silent cutoff: a section that is cut says how many
    it omitted.
-2. **Stop copying whole sheets per tab.** Store each entity once with its history, and
+2. **Not started: stop copying whole sheets per tab.** Store each entity once with its history, and
    let a tab's "as of floor N" be a lookup or a small difference from the entity's
    latest state, not a full copy. This changes the cost from players × floors to players
    plus changes.
-3. **Write a directory, not one file, if 1, 2 and 4 are not enough.** An index page (story, guides, map, search) plus
+3. **Not started: write a directory, not one file, if 1, 2 and 4 are not enough.** An index page (story, guides, map, search) plus
    per-floor shards of entries loaded on demand when a tab is opened. Shards are
    `<script src>` files, not `fetch`, because `fetch` fails from `file://` and `script`
    tags do not. A tab then loads only its own shard, so the cost of viewing is bounded
    by one floor. The disk total is still large, which is why steps 1 and 2 come first.
    This gives up the single-file, nothing-fetches promise; that is a decision to
    make before starting, not a side effect.
-4. **Store data and render in the page.** Ship structured records (references, a shared
+4. **Started: store data and render in the page.** (Anchors are stored as a key and rebuilt by the script; nothing else yet.) Ship structured records (references, a shared
    string table, beats as tagged tuples) and one template per kind, instead of rendered
    HTML. The repeated anchors and beat wrappers become code, once. This is likely
    5 to 10 times smaller before any compression, and it makes step 2 easier because a
    difference between two tabs is data, not markup.
-5. **Compress per shard, lazily, if at all.** Once shards are small, decode one on
+5. **Not started: compress per shard, lazily, if at all.** Once shards are small, decode one on
    demand. Prefer no base64 at all (a binary `.js` shard cannot be loaded by
    `<script src>`, so this needs either a static server doing gzip or a text encoding
    with less overhead than base64). A static server's gzip on the directory is free and
    needs no code. Do not reintroduce eager whole-page decoding.
+
+## What remains
+
+- The remaining cost is per tab, and it is now mostly sheets that differ in what they say
+  about a person or place at that moment: the twenty full player sheets (their timeline
+  plots, relationships and ego graph are most of a sheet), place sheets, and the
+  stress, karma and fame dots with their "why" sheets. Step 2 needs these as data first
+  (step 4), because a difference between two tabs is a handful of numbers and not markup.
+- At 100 floors the current budgets give roughly 150 to 250 MB. That is one decision away
+  from the directory export in step 3: the index page, plus one script shard per tab.
+- A cheaper relief is to derive the per-tab budgets from the number of tabs (fewer full
+  sheets per tab as tabs increase), which is a content decision more than an engineering one.
+- Not done and worth trying: minifying the stylesheet and scripts (about 250 KB), sharing
+  the sheet heads' `data-tip`, `data-title` and `data-eyebrow` with the sheet body, and
+  trimming the world tab, which repeats most of the last floor's tab.
 
 ## Not in scope
 
@@ -115,8 +195,8 @@ intended order is therefore 1, 2 and 4, then measure at the target size (10,000 
 
 ## Open decisions
 
-- Whether the size reached after steps 1, 2 and 4 is acceptable as a single file at the
-  target scale. If not, whether to give up the single-file export for runs above a size
+- Whether the size reached is acceptable as a single file at the target scale. At 500
+  players and 3 floors the single file is 9.8 MB and fine; the open part is 100 floors. If not, whether to give up the single-file export for runs above a size
   or for all runs; a small run could keep emitting one file by inlining every shard.
 - What the per-category budgets are, and whether they are one constant per category or
   derived from the run's size.
