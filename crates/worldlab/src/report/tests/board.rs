@@ -8,7 +8,7 @@ fn the_directory_has_a_sort_for_every_field_and_keeps_the_recorded_figures() {
     let tab=tabs(&saved).last().unwrap().key.clone();
     let guide=html.split("<aside class=\"world-sidebar\">").nth(1).unwrap().split("</aside>").next().unwrap();
     let directory=entry_in(&html,&tab,"directory-floor");
-    assert!(guide.contains("data-ref=\"directory-floor\"")&&guide.contains("Floor guide"));
+    assert!(guide.contains("data-shortcut=\"world\"")&&guide.contains("Floor guide"));
     assert!(!html.contains("class=\"fields\"")&&!html.contains("Best in each field"));
     assert!(directory.contains("<select class=\"directory-sort\"")&&directory.contains("data-rank-xp="));
 

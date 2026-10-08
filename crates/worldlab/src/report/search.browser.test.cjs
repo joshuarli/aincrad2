@@ -31,7 +31,7 @@ async function inReport(run, viewport) {
 
 for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 700 }]) {
     test(`search stays still from no results to many at ${viewport.width}px`, () => inReport(async page => {
-        await page.locator('.search-launch').click();
+        await page.locator('[data-shortcut="search"]').click();
         await page.locator('#search-query').fill('xyzzyunmentioned');
         await page.waitForFunction(() => document.getElementById('search-status').textContent === 'No matching entries.');
         const before = await page.locator('#report-search').boundingBox();

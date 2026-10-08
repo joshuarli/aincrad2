@@ -1,8 +1,4 @@
-{# One tab's guide: the way into its directory, then the page's sections in three short lists. #}
-<div class="guide-link">
-    {{ directory }}
-    <small>{% for count in counts %}<span>{{ count }}</span>{% endfor %}</small>
-</div>
+{# One tab's guide: the page's sections in three short lists. #}
 <nav class="chapter-nav" aria-label="History chapters">
     {% for list in lists %}
         <h3>{{ list.title }}</h3>

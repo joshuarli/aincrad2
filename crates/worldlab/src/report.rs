@@ -511,18 +511,13 @@ fn chapters(tab:&Tab,scores:&[i64])->(Vec<Chapter>,&'static str) {
     (chapters,ending)
 }
 
-/// One tab's part of the world guide: its chapters, the standings at its moment, and the
-/// creatures, places and bosses of the floors reached by then.
+/// One tab's part of the world guide: its chapters and the figures of its moment, as three
+/// lists of links into the page.
 fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
-    let saved=ctx.saved;
-    let (creatures,places,bosses)=(saved.content.monsters.iter().filter(|monster|ctx.reached_monster(monster.id)).count(),saved.content.locations.iter().filter(|place|ctx.reached_location(place.id)).count(),saved.content.bosses.iter().filter(|boss|ctx.reached_boss(boss.id)).count());
-    let count=|count:usize,one:&str,many:&str|works::plural(i64::try_from(count).expect("a count fits"),one,many);
     let story=chapters.iter().enumerate().map(|(index,chapter)|context! {anchor=>tab.anchor(index),title=>chapter.title}).collect::<Vec<_>>();
     // Three short lists and not one long one: the run at a glance, its story, and its records.
     let glance:Vec<_>=panels::nav(ctx,tab,panels::Place::Header).into_iter().chain(panels::nav(ctx,tab,panels::Place::BeforeChapters)).collect();
     ctx.assets.render("sidebar.html",context! {
-        directory=>html(ctx.mention_as(Ref::Directory(sheets::Directory::Floor),"Floor guide")),
-        counts=>[count(saved.world.players.len(),"player","players"),count(creatures,"creature","creatures"),count(places,"place","places"),count(bosses,"boss","bosses")],
         lists=>[context! {title=>"At a glance",links=>glance},context! {title=>"Story",links=>story},context! {title=>"Records",links=>panels::nav(ctx,tab,panels::Place::AfterChapters)}],
     })
 }

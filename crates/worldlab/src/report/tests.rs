@@ -1271,10 +1271,9 @@ fn the_world_sidebar_links_to_one_four_column_floor_guide() {
     for (index,player) in saved.world.players.iter_mut().enumerate() {player.body.xp=u32::try_from(index*11).unwrap();}
     let html=render(&saved);
     let sidebar=html.split("<aside class=\"world-sidebar\">").nth(1).unwrap().split("</aside>").next().unwrap();
-    assert!(sidebar.contains("class=\"search-launch\"")&&sidebar.contains("href=\"#chapter-0\""),"search and the chapters are reachable from the guide: {sidebar}");
+    assert!(sidebar.contains("data-shortcut=\"search\"")&&sidebar.contains("data-shortcut=\"world\"")&&sidebar.contains("href=\"#chapter-0\""),"search, the floor guide and the chapters are reachable from the guide: {sidebar}");
+    assert!(!sidebar.contains("guide-link")&&!sidebar.contains("data-ref=\"directory-floor\""),"the floor guide is opened by its shortcut, not a card in the sidebar");
     assert!(!html.contains("class=\"toc\"")&&!html.contains("id=\"standings\"")&&!html.contains("The ten strongest"));
-    assert!(sidebar.contains("data-ref=\"directory-floor\"")&&!sidebar.contains("data-ref=\"directory-places\"")&&!sidebar.contains("data-ref=\"directory-bosses\""));
-    assert!(sidebar.contains("<span>6 players</span>")&&sidebar.contains("<span>1 boss</span>"),"the guide's card counts what it holds, one of a thing in the singular: {sidebar}");
     let tab=tabs(&saved).last().unwrap().key.clone();
     let directory=entry_in(&html,&tab,"directory-floor");
     let players:Vec<_>=directory.split("data-player-id=\"").skip(1).map(|rest|rest.split('"').next().unwrap().parse::<u32>().unwrap()).collect();

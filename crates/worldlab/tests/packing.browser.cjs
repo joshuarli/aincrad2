@@ -51,7 +51,7 @@ test('a slash issued while gzip decoding waits opens search after initialization
 }));
 
 test('an initial search-button click is preserved while gzip decoding waits', () => whilePacking(async page => {
-    await page.locator('.search-launch').click();
+    await page.locator('[data-shortcut="search"]').click();
     await page.evaluate(() => releasePackedReport());
     await page.locator('#search-layer').waitFor({ state: 'visible', timeout: 10000 });
 }));

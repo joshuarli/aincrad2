@@ -9,12 +9,12 @@ function holdStartupCommands() {
             if (event.isComposing) return;
             const typing = target.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
             const unmodified = !event.metaKey && !event.ctrlKey && !event.altKey;
-            const opens = unmodified && !typing && event.key === '/';
+            const opens = unmodified && !typing && (event.key === '/' || event.key.toLowerCase() === 'w');
             const closes = queued.length > 0 && (event.key === 'Escape' || (unmodified && !typing && event.key.toLowerCase() === 'x'));
             if (!opens && !closes) return;
         } else {
             if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            target = target.closest?.('.search-launch, [data-ref], [data-term]');
+            target = target.closest?.('[data-shortcut], [data-ref], [data-term]');
             if (!target) return;
         }
         const replay = event.type === 'keydown' ? new KeyboardEvent(event.type, event) : new MouseEvent(event.type, event);
@@ -65,6 +65,8 @@ expandFragments();
 
 const page = document.getElementById('page');
 const tabLinks = Array.from(document.querySelectorAll('.floor-tabs [data-floor]'));
+// The floors' dial, present only when there is more than one floor to turn between.
+const floorDial = document.querySelector('.floor-tabs');
 const tabs = tabLinks.map(link => link.dataset.floor);
 // The last tab stands at the end of the run. It is the one shown first, and
 // the one a bare name in the address means.
@@ -165,7 +167,7 @@ const searchLayer = document.getElementById('search-layer');
 const searchQuery = document.getElementById('search-query');
 const searchResults = document.getElementById('search-results');
 const searchStatus = document.getElementById('search-status');
-const searchLaunch = document.querySelector('.search-launch');
+const searchLaunch = document.querySelector('[data-shortcut="search"]');
 const searchIndexes = new Map();
 let searchRequest = 0;
 
@@ -234,7 +236,13 @@ function openSearch(from = document.activeElement) {
     updateSearch();
 }
 
+// The floor guide is the sheet of the directory; it is in every tab's library.
+function openWorld(from = document.activeElement) {
+    openModal('directory-floor', from);
+}
+
 searchLaunch.addEventListener('click', () => openSearch(searchLaunch));
+document.querySelector('[data-shortcut="world"]').addEventListener('click', event => openWorld(event.currentTarget));
 searchQuery.addEventListener('input', updateSearch);
 searchDialog.addEventListener('click', event => {
     const link = event.target.closest('[data-search-key]');
@@ -366,14 +374,88 @@ function showTab(tab) {
         if (link.dataset.floor === tab) link.setAttribute('aria-current', 'true');
         else link.removeAttribute('aria-current');
     }
-    // The floors' menu says which is in view and closes once one is picked.
-    const pick = document.querySelector('.floor-pick');
+    // The dial brings the floor in view to its middle row. Scrolling it settles on this same
+    // floor, so the scroll that follows is a no-op.
     const shownLink = tabLinks.find(link => link.dataset.floor === tab);
-    if (pick && shownLink) {
-        pick.querySelector('.floor-now').innerHTML = shownLink.innerHTML;
-        pick.open = false;
+    if (floorDial && shownLink && tabLinks.length > 1) {
+        floorDial.scrollTo({ top: shownLink.offsetTop + shownLink.offsetHeight / 2 - floorDial.clientHeight / 2, behavior: 'smooth' });
     }
 }
+
+// A floor is picked by a click on its row or by a scroll that settles on it. Either way the
+// address names the floor, so Back returns to the one before.
+function selectFloor(tab) {
+    if (tab === currentTab) return;
+    showTab(tab);
+    const address = addressOf(tab, '');
+    history.pushState(null, '', address ? `#${address}` : location.pathname + location.search);
+}
+
+// The dial's click is synthesized rather than shipped as a file: a short burst of band-passed
+// noise with a ringing tick under it. The audio context is made on first use, which follows a
+// turn of the dial, so browsers allow it to play.
+let dialAudio = null;
+function playDialClick() {
+    if (!window.AudioContext) return;
+    dialAudio ??= new AudioContext();
+    if (dialAudio.state === 'suspended') dialAudio.resume();
+    const rate = dialAudio.sampleRate;
+    const length = Math.floor(rate * 0.014);
+    const noise = dialAudio.createBuffer(1, length, rate);
+    const samples = noise.getChannelData(0);
+    for (let i = 0; i < length; i++) samples[i] = (Math.random() * 2 - 1) * Math.exp(-i / (rate * 0.0022));
+    const source = dialAudio.createBufferSource();
+    source.buffer = noise;
+    const band = dialAudio.createBiquadFilter();
+    band.type = 'bandpass';
+    band.frequency.value = 2600;
+    band.Q.value = 1.4;
+    const level = dialAudio.createGain();
+    level.gain.value = 0.5;
+    source.connect(band).connect(level).connect(dialAudio.destination);
+    source.start();
+    const ring = dialAudio.createOscillator();
+    const ringLevel = dialAudio.createGain();
+    ring.frequency.value = 1900;
+    ringLevel.gain.setValueAtTime(0.12, dialAudio.currentTime);
+    ringLevel.gain.exponentialRampToValueAtTime(0.0001, dialAudio.currentTime + 0.03);
+    ring.connect(ringLevel).connect(dialAudio.destination);
+    ring.start();
+    ring.stop(dialAudio.currentTime + 0.03);
+}
+
+// The dial turns with its scroll. The row nearest the middle is the floor under the dial: each
+// change of that row clicks, and once the scroll settles that floor is selected. Scroll-snap
+// does the settling; rows tilt away from the middle as a drum's face would.
+function wireFloorDial(dial) {
+    let middle = -1;
+    let settled = 0;
+    const tilt = () => {
+        const centre = dial.scrollTop + dial.clientHeight / 2;
+        let nearest = 0;
+        let nearestGap = Infinity;
+        tabLinks.forEach((row, index) => {
+            const offset = (row.offsetTop + row.offsetHeight / 2 - centre) / row.offsetHeight;
+            row.style.setProperty('--tilt', `${Math.max(-60, Math.min(60, offset * 22))}deg`);
+            if (Math.abs(offset) < nearestGap) {
+                nearestGap = Math.abs(offset);
+                nearest = index;
+            }
+        });
+        return nearest;
+    };
+    dial.addEventListener('scroll', () => {
+        const nearest = tilt();
+        if (nearest !== middle) {
+            if (middle >= 0) playDialClick();
+            middle = nearest;
+        }
+        clearTimeout(settled);
+        settled = setTimeout(() => selectFloor(tabLinks[middle].dataset.floor), 120);
+    }, { passive: true });
+    tilt();
+}
+if (floorDial && tabLinks.length > 1) wireFloorDial(floorDial);
 // Finding a player by name leaves the selected ranking intact and counts the visible rows.
 document.addEventListener('input', event => {
     const box = event.target.closest?.('.directory-search');
@@ -388,11 +470,6 @@ document.addEventListener('input', event => {
 document.addEventListener('change', event => {
     const select = event.target.closest?.('.directory-sort');
     if (select) updatePlayerDirectory(select.closest('.player-directory'));
-});
-// The menu also closes when anything outside it is clicked.
-document.addEventListener('click', event => {
-    const pick = document.querySelector('.floor-pick[open]');
-    if (pick && !pick.contains(event.target)) pick.open = false;
 });
 
 function focusTop() {
@@ -481,11 +558,7 @@ document.addEventListener('click', event => {
     const tabLink = event.target.closest('.floor-tabs [data-floor]');
     if (tabLink) {
         event.preventDefault();
-        const tab = tabLink.dataset.floor;
-        if (tab === currentTab) return;
-        showTab(tab);
-        const address = addressOf(tab, '');
-        history.pushState(null, '', address ? `#${address}` : location.pathname + location.search);
+        selectFloor(tabLink.dataset.floor);
         return;
     }
     const mention = event.target.closest(MENTION);
@@ -507,6 +580,11 @@ document.addEventListener('keydown', event => {
     if (unmodified && !typing && event.key === '/') {
         event.preventDefault();
         openSearch();
+        return;
+    }
+    if (unmodified && !typing && event.key.toLowerCase() === 'w') {
+        event.preventDefault();
+        openWorld();
         return;
     }
     // Escape closes the topmost thing: a tooltip if one is up, else the topmost dialog.

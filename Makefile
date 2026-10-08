@@ -105,7 +105,8 @@ history: ## Re-render the newest run (or RUN=dir) from the report's files on dis
 		run_dir="$(RUN)"; \
 		if test -z "$$run_dir"; then run_dir=$$(ls -dt runs/run.*/ 2>/dev/null | head -n 1); fi; \
 		test -n "$$run_dir" || { echo "no runs/run.*: run 'make run' once first" >&2; exit 1; }; \
-		A2_WORKERS=$${A2_WORKERS:-$$(sysctl -n hw.ncpu 2>/dev/null || nproc)} "$$bin" history "$$run_dir" --assets crates/worldlab/src/report
+		A2_WORKERS=$${A2_WORKERS:-$$(sysctl -n hw.ncpu 2>/dev/null || nproc)} "$$bin" history "$$run_dir" --assets crates/worldlab/src/report; \
+		srv "$$run_dir/history.html"
 
 # ── CI ────────────────────────────────────────────────────────────────────────
 ci: ## Everything a change must pass: the determinism bans, tests, determinism, the battle suites

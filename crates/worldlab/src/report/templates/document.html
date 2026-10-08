@@ -33,17 +33,12 @@
     <noscript><style>#page { display: none; }</style><p>This report needs JavaScript to expand its shared content.</p></noscript>
     <div id="page">
         <aside class="world-sidebar">
-            <button class="search-launch" type="button" aria-haspopup="dialog" aria-controls="report-search" title="Search history (/)">Search <kbd>/</kbd></button>
-            {# With more than one tab the floors are a menu that shows the one in view: a row of ten would not fit the guide. #}
-            {% if pages|length > 1 %}
-                {% set shown = pages|selectattr("last")|first %}
-                <details class="floor-pick">
-                    <summary><span class="floor-now"><span>{{ shown.name }}</span><small>{{ shown.note }}</small></span></summary>
-                    {{ floor_tabs(pages) }}
-                </details>
-            {% else %}
-                {{ floor_tabs(pages) }}
-            {% endif %}
+            {# The shortcuts are buttons too: the keys open the same dialogs the buttons do. #}
+            <nav class="shortcuts" aria-label="Shortcuts">
+                <button class="shortcut" type="button" data-shortcut="search" aria-haspopup="dialog" aria-controls="report-search" title="Search history (/)"><kbd>/</kbd> search</button>
+                <button class="shortcut" type="button" data-shortcut="world" aria-haspopup="dialog" title="Floor guide (w)"><kbd>w</kbd> world</button>
+            </nav>
+            {{ floor_tabs(pages) }}
             {% for page in pages %}{{ floor_panel(page, page.guide) }}{% endfor %}
         </aside>
         <div class="reading">{% for page in pages %}{{ floor_panel(page, page.story) }}{% endfor %}</div>
