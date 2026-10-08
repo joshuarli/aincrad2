@@ -126,7 +126,7 @@ const FEATURED_DIRECTORY:usize=30;
 pub(super) const FACT_SHEETS:usize=40;
 /// How many kept fights a tab gives their own sheet: raids, then boss battles, then fatal
 /// ones, then the hard ones with the most fighters. Narration is the largest thing a sheet holds.
-pub(super) const FIGHT_SHEETS:usize=20;
+pub(super) const FIGHT_SHEETS:usize=8;
 
 /// How things stood when the floor before a tab's fell: what a later tab measures change against.
 pub(super) struct Before {
@@ -137,6 +137,25 @@ pub(super) struct Before {
     /// The economy then, which a later tab's economy is the difference from.
     pub(super) economy:a2_analysis::economy::Economy,
 }
+
+/// How much of a long dated timeline a sheet tells: its first `STORY_HEAD` lines and its
+/// last `STORY_TAIL`, with a line saying how many came between. A band's sworn promises or a
+/// busy life run to hundreds of lines nobody reads through, and every tab that mentions them stores them again.
+pub(super) const STORY_HEAD:usize=12;
+pub(super) const STORY_TAIL:usize=28;
+/// A brief sheet tells a shorter story.
+pub(super) const BRIEF_STORY_HEAD:usize=3;
+pub(super) const BRIEF_STORY_TAIL:usize=5;
+/// Items cut to `head` at the front and `tail` at the back, and how many lay between them.
+pub(super) fn trimmed<T>(mut items:Vec<T>,head:usize,tail:usize)->(Vec<T>,usize,Vec<T>) {
+    if items.len()<=head+tail+1 {return (items,0,Vec::new());}
+    let back=items.split_off(items.len()-tail);
+    let between=items.len()-head;
+    items.truncate(head);
+    (items,between,back)
+}
+/// The line a timeline tells in place of the lines left out.
+pub(super) fn gap_said(between:usize)->String {format!("{between} more lines between these, not told here")}
 
 /// The things of one category that get a sheet, chosen up front by rank, and how many of
 /// the category's candidates did not make it.

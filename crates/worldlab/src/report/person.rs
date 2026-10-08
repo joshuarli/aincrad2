@@ -40,12 +40,14 @@ const SECTIONS:&[Section]=&[
 const BRIEF:&[&str]=&["Figures","Life story"];
 
 impl Ctx<'_> {
+    /// Whether this person has the brief sheet in this tab.
+    pub(super) fn is_brief(&self,id:PlayerId)->bool {!self.all_full&&!(self.featured.borrow()[id.index()]&&self.standings.players[id.index()].rank<=super::sheets::FULL_SHEETS)}
     pub(super) fn player_sheet(&self,id:PlayerId)->Entry {
         let standing=self.standings.players[id.index()];
         let life_line=self.life_line(&self.saved.world.players[id.index()]);
         // In a very large world someone the page does not itself name has the brief sheet: who
         // they are in a line, their figures, their lifeline and their story.
-        let brief=!self.all_full&&!(self.featured.borrow()[id.index()]&&standing.rank<=super::sheets::FULL_SHEETS);
+        let brief=self.is_brief(id);
         // A section with nothing to say is left out; one that heads itself comes with no title here.
         let column=|name:&str,column:Column|minijinja::context! {
             name,brief=>brief&&column==Column::Main,
