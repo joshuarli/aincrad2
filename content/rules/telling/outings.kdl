@@ -1,0 +1,94 @@
+pack "telling"
+
+// How an outing is told: who went, how far, what it was for, how it went and the beat that made it so.
+// Each verdict has several wordings (`-2`, `-3`) and the outing's own number chooses between them.
+
+template "outing-how-alone" { text "alone" }
+template "outing-how-alone-of" { text "{leader}, alone" }
+template "outing-how-leading" { text "leading a party of {size}" }
+template "outing-how-party" { text "with {leader}'s party of {size}" }
+template "outing-how-raid" { text "on the raid against {boss}" }
+template "outing-how-raid-of" { text "on the raid against {boss}, led by {leader}" }
+template "outing-where-deep" { text "{place}, level {level} of the labyrinth" }
+
+template "outing-purpose-level-up" { text " to train" }
+template "outing-purpose-earn-col" { text " for coin" }
+template "outing-purpose-discover" { text " to see what lay past the known map" }
+template "outing-purpose-clear-boss" { text " to find the way to the boss" }
+template "outing-purpose-acquire-item" { text " after something they needed" }
+template "outing-purpose-upgrade-weapon" { text " for the materials of an upgrade" }
+
+template "outing-beat-boss" { text "the boss fell" }
+template "outing-beat-lost" { text "{who} did not come back" }
+template "outing-beat-hardest" { text "the hardest fight cost them dearly" }
+template "outing-beat-ran" { text "they ran from a fight they could not win" }
+template "outing-beat-found" { text "they turned up something worth the walk" }
+template "outing-beat-trap" { text "a trap turned them" }
+template "outing-beat-turned-hurt" { text "someone was too hurt to go on" }
+template "outing-beat-turned-pack" { text "a pack would hold no more" }
+template "outing-beat-turned-remedies" { text "there was nothing left on the belt" }
+template "outing-beat-turned-lost" { text "they had lost one of their own" }
+template "outing-beat-turned-trapped" { text "a trap was sprung on them" }
+template "outing-beat-turned-nerve" { text "nerve gave out" }
+template "outing-beat-nothing" { text "nothing came of it" }
+
+template "outing-triumph" { text "Went out {how}{purpose} and brought down the boss in {where}." }
+template "outing-triumph-2" { text "{where} fell to them: {how}{purpose}, and {beat}." }
+template "outing-triumph-3" { text "A triumph in {where}, going {how}{purpose}: {beat}." }
+
+template "outing-good-day" { text "A good day {how}{purpose}, as far as {where}: {beat}, and home unbroken." }
+template "outing-good-day-2" { text "Out {how}{purpose}, they got as far as {where}, and {beat}." }
+template "outing-good-day-3" { text "Came home from {where}, where they had gone {how}{purpose}, the better for it: {beat}." }
+
+template "outing-paid-for" { text "It paid, and not cheaply: out {how}{purpose} as far as {where}, and {beat}." }
+template "outing-paid-for-2" { text "Went out {how}{purpose} and came back from {where} with more than they lost, though {beat}." }
+template "outing-paid-for-3" { text "{where}, {how}{purpose}: worth the cost, though {beat}." }
+
+template "outing-narrow" { text "A narrow day {how}{purpose} at {where}: {beat}, and little to show for it." }
+template "outing-narrow-2" { text "Out {how}{purpose} as far as {where}, they came home hurt and empty-handed; {beat}." }
+template "outing-narrow-3" { text "Out {how}{purpose}, and {where} nearly cost more than it gave: {beat}." }
+
+template "outing-rout" { text "Driven out of {where}, out {how}{purpose}: {beat}." }
+template "outing-rout-2" { text "Went out {how}{purpose} and was routed at {where}; {beat}." }
+template "outing-rout-3" { text "{where} sent them running, {how}{purpose}: {beat}." }
+
+template "outing-disaster" { text "Went out {how}{purpose}, and it went badly in {where}: {beat}." }
+template "outing-disaster-2" { text "{where} took its price, {how}{purpose}: {beat}." }
+template "outing-disaster-3" { text "A day to forget {how}{purpose} at {where}; {beat}." }
+
+template "outing-wasted" { text "Turned back at {where}, out {how}{purpose}: {beat}, and nothing gained." }
+template "outing-wasted-2" { text "Got as far as {where} {how}{purpose}, and {beat}; they went home with nothing." }
+template "outing-wasted-3" { text "A wasted walk {how}{purpose}: {beat} at {where}." }
+
+template "outing-uneventful" { text "Out {how}{purpose} as far as {where}: {beat}." }
+
+// A raid company's name and the account its sheet opens with.
+template "ordinal-1" { text "first" }
+template "ordinal-2" { text "second" }
+template "ordinal-3" { text "third" }
+template "ordinal-4" { text "fourth" }
+template "ordinal-5" { text "fifth" }
+template "ordinal-6" { text "sixth" }
+template "ordinal-7" { text "seventh" }
+template "ordinal-8" { text "eighth" }
+template "ordinal-9" { text "ninth" }
+template "ordinal-10" { text "tenth" }
+template "ordinal-other" { text "{n}th" }
+
+template "raid-name-cleared" { text "The {ordinal} march on {boss}, which took it" }
+template "raid-name-repelled" { text "The {ordinal} march on {boss}, turned back in {place}" }
+template "raid-name-broke-up" { text "The {ordinal} call against {boss}, which never set out" }
+template "raid-name-mustered" { text "The {ordinal} march on {boss}, still mustered" }
+
+template "raid-story-call" { text "{leader} called the {ordinal} march on {boss} on day {day}, after {calls} that mustered nobody." }
+template "raid-story-first-call" { text "{leader} called the {ordinal} march on {boss} on day {day}." }
+template "raid-story-muster" { text "{count} answered at {place}: {people}." }
+template "raid-story-left" { text "{people} walked away before it was done." }
+template "raid-story-cleared" { text "They went in on day {day} and the boss fell." }
+template "raid-story-repelled" { text "They went in on day {day} and came away with {boss} still standing." }
+template "raid-story-broke-up" { text "It broke up without going in." }
+template "raid-story-mustered" { text "They are still mustered." }
+template "raid-story-march" { text "The march: {outing}" }
+
+// Several of the same thing in the same minute are one beat of the outing's log.
+template "outing-log-repeat" { text "{what} ({count} in the same minute)" }

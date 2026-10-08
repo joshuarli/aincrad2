@@ -127,9 +127,9 @@ fn a_raids_company_has_a_sheet_that_opens_its_fight_and_says_how_it_came_out() {
     assert_eq!((found[0].mustered.clone(),found[0].muster,found[0].calls_before,found[0].outcome),(vec![PlayerId(0),PlayerId(1)],muster,1,ties::RaidOutcome::Repelled(SimTime(320))),"the call that mustered them is not one that mustered nobody");
     let html=render(&saved);
     let sheet=sheet_in(&html,"r0");
-    assert!(unlinked(sheet).contains(" on day 0 against Illfang the Kobold Lord, under ")&&unlinked(sheet).contains(", after 1 call that mustered nobody. They went in on day 0 and came away with the boss standing."),"{}",unlinked(sheet));
+    assert!(unlinked(sheet).contains(" called the first march on Illfang the Kobold Lord on day 0, after 1 call that mustered nobody.")&&unlinked(sheet).contains("They went in on day 0 and came away with Illfang the Kobold Lord still standing."),"{}",unlinked(sheet));
     assert!(sheet.contains("<h3>The fight</h3><p class=\"fights\"><a class=\"chip\" data-ref=\"e0\""),"what the company did together opens the boss fight");
-    for member in [0,1] {assert!(sheet_in(&html,&format!("p{member}")).contains("<dt>Mustered for</dt><dd><a class=\"ref\" data-ref=\"r0\" data-kind=\"group\" data-result=\"defeated\">The day 0 raid on Illfang the Kobold Lord</a>"));}
+    for member in [0,1] {assert!(sheet_in(&html,&format!("p{member}")).contains("<dt>Mustered for</dt><dd><a class=\"ref\" data-ref=\"r0\" data-kind=\"group\" data-result=\"defeated\">The first march on Illfang the Kobold Lord, turned back in Town of Beginnings</a>"));}
     let section=html.split("<section id=\"groups\" class=\"groups\">").nth(1).unwrap().split("</section>").next().unwrap();
     assert!(section.contains("<h3>Raid companies</h3>")&&opened(section).contains(&"r0"));
 }

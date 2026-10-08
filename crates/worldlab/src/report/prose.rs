@@ -147,7 +147,7 @@ pub fn measure(saved:&SavedRun,render:bool)->Prose {
                     mine.insert(shape(&line.text,&line.mentions));shapes.insert(shape(&line.text,&line.mentions));biography_lines+=1;
                     covered.extend(line.evidence.iter().filter_map(|event|world.chronicle.get(event.index()).and_then(|event|event.expedition)));
                 },
-                StoryItem::Outing(expedition)=>sentences.life.push(Sentence {text:plain(&ctx.expedition_told(expedition).1),evidence:true}),
+                StoryItem::Outing(expedition)=>sentences.life.push(Sentence {text:plain(&ctx.expedition_told(expedition,player.id).1),evidence:true}),
             }
         }
         // An outing a line tells and the page also tells as an item of its own is a doubled line.
@@ -207,10 +207,12 @@ pub fn measure(saved:&SavedRun,render:bool)->Prose {
     }
     let noisy:Vec<String>=by_pattern.iter().filter(|(_,lives)|share(lives.len(),world.players.len())>MAX_STORYLET_LIVES).map(|(pattern,lives)|format!("{} ({} lives)",program.definition.patterns[usize::from(*pattern)].name,lives.len())).collect();
     let read:BTreeSet<&str>=program.definition.patterns.iter().flat_map(|pattern|pattern.stages.iter().chain(pattern.unless.iter().map(|negative|&negative.stage))).flat_map(|stage|stage.kinds.iter().map(String::as_str)).collect();
+    let unjudged=world.expeditions.iter().filter(|outing|!outing.open()&&ctx.outings.tell(outing,None).is_none()).count();
     let mut measures=vec![
         Measure {name:"lives with a told story",now:format!("{told_lives} of {}",world.players.len()),gate:"all".into(),met:Some(told_lives==world.players.len())},
         Measure {name:"dated life lines carrying a count",now:permille(share(counted,lines_told)),gate:format!("under {}",permille(MAX_COUNTED_LINES)),met:Some(share(counted,lines_told)<MAX_COUNTED_LINES)},
         Measure {name:"lives sharing their commonest line",now:format!("{} ({:?})",permille(share(commonest,told_lives)),commonest_shape.trim()),gate:format!("under {}",permille(MAX_COMMONEST_LINE)),met:Some(share(commonest,told_lives)<MAX_COMMONEST_LINE)},
+        Measure {name:"ended outings told without a verdict",now:unjudged.to_string(),gate:"0".into(),met:Some(unjudged==0)},
         Measure {name:"outings told twice in one life",now:doubled.to_string(),gate:"0".into(),met:Some(doubled==0)},
         Measure {name:"tie rows cut off with 'and N more'",now:format!("{} ({cut} of {rows})",permille(share(cut,rows))),gate:"0".into(),met:Some(cut==0)},
         Measure {name:"modal descriptor triple, share of told tie rows",now:permille(share(modal,rows)),gate:format!("under {}",permille(MAX_MODAL_DESCRIPTORS)),met:Some(share(modal,rows)<MAX_MODAL_DESCRIPTORS)},
@@ -290,7 +292,7 @@ pub fn packet(saved:&SavedRun)->String {
         for item in ctx.story_items(id) {
             match item {
                 StoryItem::Line(line)=>writeln!(out,"{}",line.render(false)).expect("string write"),
-                StoryItem::Outing(expedition)=>{let (days,told)=ctx.expedition_told(expedition);writeln!(out,"{days} · {}",plain(&told)).expect("string write");},
+                StoryItem::Outing(expedition)=>{let (days,told)=ctx.expedition_told(expedition,id);writeln!(out,"{days} · {}",plain(&told)).expect("string write");},
             }
         }
         for line in ctx.biographies.nerve(id) {writeln!(out,"{}",line.render(false)).expect("string write");}

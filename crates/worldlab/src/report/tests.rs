@@ -738,13 +738,13 @@ fn the_design_system_adapts_to_color_scheme_motion_and_print() {
 #[test]
 fn recurring_group_narrative_has_real_joint_hunts_and_deduplicated_cast() {
     let mut saved=fixture();
-    for time in 1..=5 {event(&mut saved,"party-hunt",vec![PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3)],time);}
+    for time in 1..=8 {event(&mut saved,"party-hunt",vec![PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3)],time);}
     recognise_again(&mut saved);
     let html=render(&saved);
     // Four people are four trios, and the history tells the shape once.
     // The floor's tab and the world's each tell it once.
     assert_eq!(html.matches("A recurring hunting group").count(),2);
-    assert!(html.contains("they had hunted together five times"));
+    assert!(html.contains("they had hunted together eight times"));
     assert!(!html.contains("id=\"event-4\""));
 }
 #[test]

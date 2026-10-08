@@ -15,6 +15,18 @@ use crate::TemplateDef;
 pub const TELLING_FORMAT: u32 = 2;
 const TELLING_MAGIC: [u8; 4] = *b"A2TL";
 
+/// Templates a teller asks for by name, so that a pack lacking one is refused when it is
+/// compiled and not when a page is written. Where a template has more wordings (`-2`, `-3`)
+/// the first is the one required.
+pub const REQUIRED_TEMPLATES: &[&str] = &[
+    "outing-how-alone", "outing-how-alone-of", "outing-how-leading", "outing-how-party", "outing-how-raid", "outing-how-raid-of", "outing-where-deep",
+    "outing-beat-boss", "outing-beat-lost", "outing-beat-hardest", "outing-beat-ran", "outing-beat-found", "outing-beat-trap",
+    "outing-beat-turned-hurt", "outing-beat-turned-pack", "outing-beat-turned-remedies", "outing-beat-turned-lost", "outing-beat-turned-trapped", "outing-beat-turned-nerve", "outing-beat-nothing",
+    "outing-log-repeat", "ordinal-other", "raid-name-cleared", "raid-name-repelled", "raid-name-broke-up", "raid-name-mustered",
+    "raid-story-call", "raid-story-first-call", "raid-story-muster", "raid-story-left", "raid-story-cleared", "raid-story-repelled", "raid-story-broke-up", "raid-story-mustered", "raid-story-march",
+    "outing-triumph", "outing-good-day", "outing-paid-for", "outing-narrow", "outing-rout", "outing-disaster", "outing-wasted", "outing-uneventful",
+];
+
 /// What a pack tells in. `sentences` has one entry for each chronicle kind of the world
 /// pack, in kind id order, so a kind's sentence is found by its id; `stakes` is how much a
 /// kind puts at risk when it happens to someone (a life, a limb, a tie that turned), in the

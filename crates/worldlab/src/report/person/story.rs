@@ -34,7 +34,7 @@ impl Ctx<'_> {
         // A long life is cut before anything in the cut part is mentioned, so it queues no entries of its own.
         let (front,between,back)=super::super::sheets::trimmed(merged,super::super::sheets::STORY_HEAD,super::super::sheets::STORY_TAIL);
         let told=|item:StoryItem|match item {
-            StoryItem::Outing(expedition)=>{let (days,told)=self.expedition_told(expedition);context! {days,told=>html(told),why=>"",opens=>""}},
+            StoryItem::Outing(expedition)=>{let (days,told)=self.expedition_told(expedition,id);context! {days,told=>html(told),why=>"",opens=>""}},
             StoryItem::Line(line)=>context! {
                 days=>if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())},
                 told=>html(self.told(&line.text,&line.mentions)),why=>html(self.why_link(id,line)),

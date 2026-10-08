@@ -56,7 +56,7 @@ impl BiographyIndex {
         assert!(by_id.windows(2).all(|pair|pair[0].0!=pair[1].0),"chronicle event IDs are unique");
         let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let ledgers=work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(content,PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect());
-        let context=Context {world,content,templates,by_id,events:&events,stories,promoted,causes:history::Causes::new(world),clears:crate::floors::clears(world,content),ledgers};
+        let context=Context {world,content,templates,events:&events,stories,promoted,causes:history::Causes::new(world),clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content)};
         let lives:Vec<Vec<Candidate>>=events.iter().enumerate().map(|(index,events)|context.candidates(PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect();
         let mut common=Commonness::default();
         for life in &lives {
@@ -137,7 +137,6 @@ const KEPT_FIGHT:&str="kept-fight";
 const RECOGNISED:&str="recognised";
 struct Context<'a> {
     world:&'a World,content:&'a Content,templates:HashMap<&'a str,&'a a2_content::TemplateDef>,
-    by_id:Vec<(EventId,&'a ChronicleEvent)>,
     /// Each person's events retain chronicle order, including those where they are
     /// a secondary actor; personal outcome queries still check the primary actor.
     events:&'a [Vec<(&'a ChronicleEvent,i64)>],
@@ -148,6 +147,7 @@ struct Context<'a> {
     clears:Vec<crate::floors::Clear>,
     /// What each person's days came to.
     ledgers:work::Ledgers,
+    outings:crate::outings::Outings<'a>,
 }
 impl Context<'_> {
     fn kind(&self,event:&ChronicleEvent)->&str {&self.content.chronicle_kinds[event.kind.index()].name}
@@ -446,12 +446,12 @@ impl Context<'_> {
             "room-found" if event.actors.contains(&player)&&self.has("biography-room-found")=>Some((self.point(event,"biography-room-found",&[("{room}",crate::expeditions::room_words(self.content,event.value).as_str().into())]),Emphasis::Recognition,Theme::Discovery)),
             "expedition-ended" if event.actors.contains(&player)=>{
                 let expedition=u32::try_from(event.value).ok().and_then(|id|self.world.expedition(a2_base::ids::ExpeditionId(id)))?;
-                // A walk that only weighed something for a chest or a wound is in the lines those leave.
-                if expedition.depth==0&&expedition.lost.is_empty()&&expedition.raid().is_none()&&expedition.tally.finds==0&&expedition.tally.sprung==0 {return None;}
-                let template=if expedition.raid().is_some() {"biography-raid"} else {"biography-expedition"};
-                if !self.has(template) {return None;}
-                let (how,place,what)=crate::expeditions::life_pieces(self.world,self.content,expedition,player);
-                Some((self.point(event,template,&[("{how}",how.as_str().into()),("{where}",place.as_str().into()),("{what}",what.as_str().into())]),if expedition.lost.is_empty() {Emphasis::Recognition} else {Emphasis::Consequence},Theme::Discovery))
+                let (verdict,told)=self.outings.tell(expedition,Some(player))?;
+                // An outing that came to nothing is a day of the working stretch, and told there.
+                if verdict==crate::verdicts::Verdict::Uneventful {return None;}
+                let mut line=self.point(event,"biography-outing",&[("{outing}",told)]);
+                line.shape=verdict.name().to_owned();
+                Some((line,if expedition.lost.is_empty() {Emphasis::Recognition} else {Emphasis::Consequence},Theme::Discovery))
             },
             "chest-opened" if personal=>Some((self.point(event,"biography-chest-opened",&[("{chest}",self.chest(event))]),Emphasis::Consequence,Theme::Discovery)),
             "chest-empty" if personal=>Some((self.point(event,"biography-chest-empty",&[("{chest}",self.chest(event))]),Emphasis::Consequence,Theme::Discovery)),
@@ -660,14 +660,14 @@ mod tests {
     fn only_recognized_sustained_arcs_use_date_ranges() {
         let (mut content,mut world)=fixture();world.players[0].name=a2_base::ids::NameId(0);content.names[0]="Shun Ito".into();
         world.players[1].name=a2_base::ids::NameId(1);world.players[2].name=a2_base::ids::NameId(2);
-        for day in 1..6 {world.chronicle.push(recorded(&content,day-1,day*1440,"party-hunt",&[0,1,2],1));}
-        world.chronicle.push(recorded(&content,5,7*1440,"near-death",&[0],10));world.time=SimTime(8*1440);
+        for day in 1..9 {world.chronicle.push(recorded(&content,day-1,day*1440,"party-hunt",&[0,1,2],1));}
+        world.chronicle.push(recorded(&content,8,10*1440,"near-death",&[0],10));world.time=SimTime(11*1440);
         let biography=recognising(&world,&content);let lines=biography.lines(PlayerId(0));
-        let arc=lines.iter().find(|line|line.evidence.len()==5).unwrap();
-        assert_eq!((arc.from.day(),arc.to.day()),(1,5));assert!(arc.render(false).starts_with("Days 1–5"));
-        let close_call=lines.iter().find(|line|line.evidence.first()==Some(&EventId(5))).unwrap();
-        assert_eq!(close_call.from,SimTime(7*1440));assert_eq!(close_call.from,close_call.to);
-        assert!(close_call.render(false).starts_with("Day 7"));
+        let arc=lines.iter().find(|line|line.evidence.len()==8).unwrap();
+        assert_eq!((arc.from.day(),arc.to.day()),(1,8));assert!(arc.render(false).starts_with("Days 1–8"));
+        let close_call=lines.iter().find(|line|line.evidence.first()==Some(&EventId(8))).unwrap();
+        assert_eq!(close_call.from,SimTime(10*1440));assert_eq!(close_call.from,close_call.to);
+        assert!(close_call.render(false).starts_with("Day 10"));
         assert!(lines.iter().all(|line|!line.text.contains("Shun Ito")));
     }
     #[test]
@@ -831,8 +831,8 @@ mod tests {
         world.time=SimTime(30*1440);
         let lives=recognising(&world,&content);
         let told=|player:u32|lives.lines(PlayerId(player)).iter().filter(|line|!line.evidence.is_empty()).map(|line|(line.text.clone(),line.evidence.clone())).collect::<Vec<_>>();
-        // The first refusal of each is the story; the second of the same person, citing the same break, is not one more.
-        assert_eq!(told(0),[("Refused Mio Abe's proposal, citing an earlier broken promise.".to_owned(),[2,3,4].map(EventId).to_vec()),("Refused Riku Sasaki's proposal, citing an earlier broken promise.".to_owned(),[0,1,6].map(EventId).to_vec())]);
+        // Two people each turned away with a break cited is one counted line of a life, naming both; the second refusal of the same person is not one more.
+        assert_eq!(told(0),[("Turned away proposals from Riku Sasaki and Mio Abe, 2 in all, each citing a promise already broken.".to_owned(),[0,1,2,3,4,6].map(EventId).to_vec())]);
         // Whoever was turned away has it from their side, each naming the other and never themself.
         assert_eq!(told(2),[("Had a proposal refused by Shun Ito, who cited an earlier broken promise.".to_owned(),[2,3,4].map(EventId).to_vec())]);
         assert_eq!(told(1),[("Had a proposal refused by Shun Ito, who cited an earlier broken promise.".to_owned(),[0,1,6].map(EventId).to_vec())]);
@@ -952,11 +952,11 @@ mod tests {
         let career=u32::try_from(world.chronicle.len()).unwrap();
         let mut changed=recorded(&content,career,40,"career-change",&[0],i32::from(content.careers.iter().find(|career|career.name=="smith").unwrap().id.0));
         changed.reasons.push(Reason {reference:ReasonRef::Event(*all_broken.last().unwrap()),weight:100});world.chronicle.push(changed);
-        for time in 41..46 {
+        for time in 41..50 {
             let id=u32::try_from(world.chronicle.len()).unwrap();world.chronicle.push(recorded(&content,id,time,"party-hunt",&[0,1,2],1));
         }
-        let death=u32::try_from(world.chronicle.len()).unwrap();world.chronicle.push(recorded(&content,death,50,"death",&[0],0));
-        world.players[0].life=Life::Dead {at:SimTime(50),event:EventId(death)};world.time=SimTime(60);
+        let death=u32::try_from(world.chronicle.len()).unwrap();world.chronicle.push(recorded(&content,death,60,"death",&[0],0));
+        world.players[0].life=Life::Dead {at:SimTime(60),event:EventId(death)};world.time=SimTime(70);
         let biography=recognising(&world,&content);let lines=biography.lines(PlayerId(0));
         assert!(lines.len()<=MAX_BIOGRAPHY_LINES);
         assert!(lines.iter().any(|line|line.text.contains("profession")));

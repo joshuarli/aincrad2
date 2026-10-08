@@ -71,6 +71,24 @@ impl Told {
         Told { text: label.to_owned(), mentions: vec![Mentioned { range: 0..label.len(), entity }] }
     }
 
+    /// `text` with each `{token}` replaced by its value, which keeps what it names. An "a"
+    /// before a value takes the value's sound. A token with no value is a defect in the
+    /// template `name`, and stops the telling.
+    pub fn fill(name: &str, text: &str, values: &[(&str, Told)]) -> Told {
+        let mut rest = text;
+        let mut told = Told::default();
+        while let Some(open) = rest.find('{') {
+            let close = open + rest[open..].find('}').unwrap_or_else(|| panic!("unclosed token in template {name}"));
+            let token = &rest[open..=close];
+            let value = &values.iter().find(|(known, _)| *known == token).unwrap_or_else(|| panic!("unresolved token {token} in template {name}")).1;
+            told.push(a2_base::prose::agree_trailing(&rest[..open], &value.text).as_str());
+            told.push(value.clone());
+            rest = &rest[close + 1..];
+        }
+        told.push(rest);
+        told
+    }
+
     pub fn push(&mut self, part: impl Into<Told>) {
         let part = part.into();
         let base = self.text.len();

@@ -294,7 +294,7 @@ impl Prose {
 /// Everything needed to render mentions and entries from one completed run.
 pub(super) struct Ctx<'a> {
     pub(super) saved:&'a SavedRun,pub(super) standings:Standings,
-    pub(super) biographies:BiographyIndex,battles:BattleIndex,library:RefCell<Library>,
+    pub(super) biographies:BiographyIndex,pub(super) outings:a2_analysis::outings::Outings<'a>,battles:BattleIndex,library:RefCell<Library>,
     link_metadata:RefCell<HashMap<String,LinkMetadata>>,
     /// The notable works of this history.
     pub(super) works:super::works::WorkIndex,
@@ -369,7 +369,7 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_to_date:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),fact_budget:OnceCell::new(),fight_budget:OnceCell::new(),band_budget:OnceCell::new(),expedition_budget:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default()}
+        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,outings:a2_analysis::outings::Outings::new(&saved.world,&saved.content),decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_to_date:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),fact_budget:OnceCell::new(),fight_budget:OnceCell::new(),band_budget:OnceCell::new(),expedition_budget:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default()}
     }
     /// The events whose first actor is `who`, in the order the chronicle holds them.
     pub(super) fn events_led_by(&self,who:PlayerId)->&[&'a a2_sim::state::ChronicleEvent] {
@@ -640,6 +640,24 @@ impl<'a> Ctx<'a> {
     }
     /// Prose that knows which of its words name entities: those words are links, and the
     /// rest is escaped text.
+    /// A template of the telling pack with each `{token}` replaced by plain text, for a label.
+    pub(super) fn say_plain(&self,name:&str,values:&[(&str,String)])->String {
+        let mut text=self.saved.world.telling.template(name).unwrap_or_else(||panic!("missing template {name}")).text.clone();
+        for (token,value) in values {text=text.replace(token,value);}
+        text
+    }
+    /// The same with values that are already markup: the template's own words are escaped.
+    pub(super) fn say_html(&self,name:&str,values:&[(&str,String)])->String {
+        let text=&self.saved.world.telling.template(name).unwrap_or_else(||panic!("missing template {name}")).text;
+        let (mut out,mut rest)=(String::new(),text.as_str());
+        while let Some(open)=rest.find('{') {
+            let close=open+rest[open..].find('}').expect("a token closes");
+            out.push_str(&escape(&rest[..open]));
+            out.push_str(&values.iter().find(|(token,_)|*token==&rest[open..=close]).unwrap_or_else(||panic!("unresolved token in {name}")).1);
+            rest=&rest[close+1..];
+        }
+        out.push_str(&escape(rest));out
+    }
     pub(super) fn told(&self,text:&str,mentions:&[Mentioned])->String {
         let mut out=String::new();let mut at=0;
         for mention in mentions {

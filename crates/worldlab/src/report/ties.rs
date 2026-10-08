@@ -112,7 +112,12 @@ impl<'a> Ctx<'a> {
         match target {
             Ref::Company(hunt)=>self.roster_label(&self.company(hunt).members),
             Ref::Household(dwelling)=>proper_name(&self.saved.content.dwellings[dwelling.index()].name),
-            Ref::Raid(raid)=>{let company=self.raid(raid);format!("The day {} raid on {}",company.formed.day(),self.label(Ref::Boss(company.boss)))},
+            Ref::Raid(raid)=>{
+                let company=self.raid(raid);
+                let place=self.saved.world.expeditions_of_raid(raid).map(|outing|outing.deepest).last().map_or_else(||self.label(Ref::Location(company.place)),|place|self.label(Ref::Location(place)));
+                let name=match company.outcome {RaidOutcome::Cleared(_)=>"raid-name-cleared",RaidOutcome::Repelled(_)=>"raid-name-repelled",RaidOutcome::BrokeUp=>"raid-name-broke-up",RaidOutcome::Mustered=>"raid-name-mustered"};
+                self.say_plain(name,&[("{ordinal}",self.raid_ordinal(company)),("{boss}",self.label(Ref::Boss(company.boss))),("{place}",place)])
+            },
             _=>unreachable!("only a group has a group's name"),
         }
     }
@@ -306,16 +311,41 @@ impl<'a> Ctx<'a> {
         match self.raid(raid).outcome {RaidOutcome::Cleared(_)=>"won",RaidOutcome::Repelled(_)=>"defeated",RaidOutcome::BrokeUp=>"retreated",RaidOutcome::Mustered=>"out"}
     }
 
+    /// Which march on its boss a raid company was, counting from the first called.
+    fn raid_ordinal(&self,company:&RaidCompany)->String {
+        let nth=self.groups().raids.iter().filter(|other|other.boss==company.boss&&(other.formed,other.raid)<=(company.formed,company.raid)).count();
+        let name=if (1..=10).contains(&nth) {format!("ordinal-{nth}")} else {"ordinal-other".to_owned()};
+        self.say_plain(&name,&[("{n}",nth.to_string())])
+    }
+
+    /// The raid's account in the telling pack's words: the call, who answered and who walked away,
+    /// how it ended, and how the march itself went.
+    fn raid_story(&self,company:&RaidCompany)->String {
+        let (world,boss)=(&self.saved.world,self.mention(Ref::Boss(company.boss)));
+        let ordinal=self.raid_ordinal(company);
+        let calls=if company.calls_before==0 {None} else {Some(plural(i64::from(company.calls_before),"call","calls"))};
+        let mut parts=vec![match calls {
+            Some(calls)=>self.say_html("raid-story-call",&[("{leader}",self.mention(Ref::Player(company.leader))),("{ordinal}",ordinal),("{boss}",boss.clone()),("{day}",company.formed.day().to_string()),("{calls}",calls)]),
+            None=>self.say_html("raid-story-first-call",&[("{leader}",self.mention(Ref::Player(company.leader))),("{ordinal}",ordinal),("{boss}",boss.clone()),("{day}",company.formed.day().to_string())]),
+        }];
+        parts.push(self.say_html("raid-story-muster",&[("{count}",company.mustered.len().to_string()),("{place}",self.mention(Ref::Location(company.place))),("{people}",self.people(&company.mustered))]));
+        if !company.left.is_empty() {parts.push(self.say_html("raid-story-left",&[("{people}",self.people(&company.left.iter().map(|(who,_)|*who).collect::<Vec<_>>()))]));}
+        parts.push(match company.outcome {
+            RaidOutcome::Cleared(at)=>self.say_html("raid-story-cleared",&[("{day}",at.day().to_string())]),
+            RaidOutcome::Repelled(at)=>self.say_html("raid-story-repelled",&[("{day}",at.day().to_string()),("{boss}",boss)]),
+            RaidOutcome::BrokeUp=>self.say_html("raid-story-broke-up",&[]),
+            RaidOutcome::Mustered=>self.say_html("raid-story-mustered",&[]),
+        });
+        if let Some(outing)=world.expeditions_of_raid(company.raid).find(|outing|!outing.open()) {
+            if let Some((_,told))=self.outings.tell(outing,None) {parts.push(self.say_html("raid-story-march",&[("{outing}",self.told(&told.text,&told.mentions))]));}
+        }
+        parts.join(" ")
+    }
+
     pub(super) fn raid_sheet(&self,raid:RaidId)->Entry {
         let company=self.raid(raid);
-        let outcome=match company.outcome {
-            RaidOutcome::Cleared(at)=>format!("They went in on day {} and the boss fell.",at.day()),
-            RaidOutcome::Repelled(at)=>format!("They went in on day {} and came away with the boss standing.",at.day()),
-            RaidOutcome::BrokeUp=>"They broke up without going in.".to_owned(),
-            RaidOutcome::Mustered=>format!("They are still mustered {}.",self.moment.when()),
-        };
         let tip=format!("{} mustered on day {} · {}",company.mustered.len(),company.formed.day(),match company.outcome {RaidOutcome::Cleared(_)=>"the boss fell",RaidOutcome::Repelled(_)=>"the boss stood",RaidOutcome::BrokeUp=>"broke up without going in",RaidOutcome::Mustered=>"still mustered"});
-        let lede=format!("{} mustered at {} on day {} against {}, under {}, after {} that mustered nobody. {outcome}",self.people(&company.mustered),self.mention(Ref::Location(company.place)),company.formed.day(),self.mention(Ref::Boss(company.boss)),self.mention(Ref::Player(company.leader)),plural(i64::from(company.calls_before),"call","calls"));
+        let lede=self.raid_story(company);
         let (battles,missing)=self.raid_battle_log(company);
         let body=self.assets.render("raid-sheet.html",context! {
             lede=>html(lede),badge=>match company.outcome {RaidOutcome::Cleared(_)=>"Boss fell",RaidOutcome::Repelled(_)=>"Boss stood",RaidOutcome::BrokeUp=>"Broke up",RaidOutcome::Mustered=>"Mustered"},result=>self.raid_result(raid),battles,missing,

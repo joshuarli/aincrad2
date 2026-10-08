@@ -117,7 +117,7 @@ fn a_raids_sheet_tells_it_from_the_call_to_what_came_after_and_its_fight_opens_a
     let listed=crate::report::expedition::section(&ctx,|_|true,"expeditions");
     assert!(listed.starts_with("<section id=\"expeditions\" class=\"works expeditions\">")&&crate::report::expedition::any(&ctx,|_|true));
     assert!(listed.contains("<h3>Raids on a boss</h3>")&&listed.contains("<li data-note=\"raid\"><span class=\"day\">Day 3</span>")&&listed.contains("data-ref=\"x0\""));
-    assert!(plain(&listed).contains(&format!("{} led 3 people against {boss} from",name(0))));
+    assert!(plain(&listed).contains(&format!("on the raid against {boss}"))&&plain(&listed).contains(&name(0)),"{}",plain(&listed));
     assert_eq!(crate::report::expedition::section(&ctx,|time|time<SimTime(4000),"expeditions"),"","an outing is listed in the stretch it set out in and no other");
     // A life that was on it carries its chip on the line that came of it.
     let life=sheet_in(&library,"p0");

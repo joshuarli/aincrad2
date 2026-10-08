@@ -26,6 +26,8 @@ pub mod character;
 pub mod trait_value;
 pub mod works;
 pub mod notability;
+pub mod verdicts;
+pub mod outings;
 pub mod things;
 pub mod timeline;
 pub mod ties;

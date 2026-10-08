@@ -42,34 +42,6 @@ pub fn lines<'a>(world:&'a World,content:&Content,expedition:&Expedition)->Vec<L
     }
 }
 
-/// An outing as one life tells it, in three pieces: how they went ("alone", "with Klein's
-/// party of 4", "on the raid against Illfang"), how far, and what it came to.
-pub fn life_pieces(world:&World,content:&Content,expedition:&Expedition,player:PlayerId)->(String,String,String) {
-    let name=|id:PlayerId|crate::history::player_name(world,content,id).to_owned();
-    let how=match expedition.company {
-        Band::Raid {boss,..}=>format!("on the raid against {}",content.bosses[boss.index()].name),
-        Band::Party(_) if expedition.leader==player=>format!("leading a party of {}",expedition.members.len()),
-        Band::Party(_)=>format!("with {}'s party of {}",name(expedition.leader),expedition.members.len()),
-        Band::Alone=>"alone".to_owned(),
-    };
-    let place=&content.locations[expedition.deepest.index()].name;
-    let place=if expedition.depth==0 {place.clone()} else {format!("{place}, level {} of the labyrinth",expedition.depth)};
-    let tally=&expedition.tally;
-    let mut what=Vec::new();
-    match expedition.lost.as_slice() {
-        []=>{},
-        lost if lost.contains(&player)=>what.push("did not come back".to_owned()),
-        [one]=>what.push(format!("lost {}",name(*one))),
-        lost=>what.push(format!("lost {} of them",lost.len())),
-    }
-    if tally.sprung>0 {what.push(if tally.sprung==1 {"walked into a trap".to_owned()} else {format!("walked into {} traps",tally.sprung)});}
-    if tally.finds>0 {what.push(if tally.finds==1 {"found something hidden".to_owned()} else {format!("found {} hidden things",tally.finds)});}
-    if tally.chests>0 {what.push(if tally.chests==1 {"opened a chest".to_owned()} else {format!("opened {} chests",tally.chests)});}
-    if tally.fights()>0 {what.push(format!("fought {} {}",tally.fights(),if tally.fights()==1 {"fight"} else {"fights"}));}
-    if !expedition.lost.contains(&player) {what.push(ending_words(content,expedition).1);}
-    (how,place,what.join(", "))
-}
-
 /// Writes `expedition.*`, `trap.*`, `room.*` and `chance.*`.
 pub fn measure(world:&World,content:&Content,values:&mut std::collections::BTreeMap<String,i64>) {
     let counts=&world.outings;
@@ -278,20 +250,28 @@ mod tests {
     }
 
     #[test]
-    fn a_life_tells_an_outing_by_how_they_went_how_far_and_what_it_came_to() {
+    fn a_life_tells_an_outing_by_how_they_went_how_far_and_how_it_went() {
         let (content,mut world)=shipped();
-        let mut delve=outing(&content,0,Band::Party(PartyId(0)),&[1,2,3],"Sunken Spider Den",3,Tally {won:6,fled:1,sprung:1,chests:1,finds:1,..Tally::default()});
+        let mut delve=outing(&content,0,Band::Party(PartyId(0)),&[1,2,3],"Burrow Depths",3,Tally {won:6,fled:1,sprung:1,chests:1,finds:1,..Tally::default()});
         delve.lost=vec![PlayerId(3)];delve.ending=Ending::TurnedBack(a2_sim::expedition::Why::LostSomeone);
         world.players[3].life=Life::Dead {at:SimTime(50),event:EventId(0)};world.players[3].body.hp=0;
         let name=|id:u32|crate::history::player_name(&world,&content,PlayerId(id)).to_owned();
-        let (leader,follower,lost)=(life_pieces(&world,&content,&delve,PlayerId(1)),life_pieces(&world,&content,&delve,PlayerId(2)),life_pieces(&world,&content,&delve,PlayerId(3)));
-        assert_eq!(leader,("leading a party of 3".to_owned(),"Sunken Spider Den, level 3 of the labyrinth".to_owned(),format!("lost {}, walked into a trap, found something hidden, opened a chest, fought 7 fights, turned back, having lost one of its own",name(3))));
-        assert_eq!((follower.0,follower.2==leader.2),(format!("with {}'s party of 3",name(1)),true));
-        assert_eq!(lost.2,"did not come back, walked into a trap, found something hidden, opened a chest, fought 7 fights");
+        let outings=crate::outings::Outings::new(&world,&content);
+        let told=|outing:&Expedition,who:u32|outings.tell(outing,Some(PlayerId(who))).map(|(verdict,told)|(verdict,told.text));
+        let (verdict,leader)=told(&delve,1).unwrap();
+        assert_eq!(verdict,crate::verdicts::Verdict::PaidFor,"someone was lost, and a chest and a find came of it");
+        assert!(leader.contains("leading a party of 3")&&leader.contains("Burrow Depths, level 3 of the labyrinth")&&leader.contains(&format!("{} did not come back",name(3))),"{leader}");
+        let (_,follower)=told(&delve,2).unwrap();
+        assert!(follower.contains(&format!("with {}'s party of 3",name(1))),"{follower}");
+        let (_,anonymous)=outings.tell(&delve,None).map(|(v,t)|(v,t.text)).unwrap();
+        assert!(anonymous.contains(&format!("with {}'s party of 3",name(1))),"{anonymous}");
         let raid=outing(&content,1,Band::Raid {raid:RaidId(0),boss:BossId(0)},&[0,1],"Illfang's Chamber",5,Tally {won:1,..Tally::default()});
-        assert_eq!(life_pieces(&world,&content,&raid,PlayerId(0)),(format!("on the raid against {}",content.bosses[0].name),"Illfang's Chamber, level 5 of the labyrinth".to_owned(),"fought 1 fight, came home".to_owned()));
+        let (_,marched)=told(&raid,0).unwrap();
+        assert!(marched.contains(&format!("on the raid against {}",content.bosses[0].name))&&marched.contains("Illfang's Chamber, level 5 of the labyrinth"),"{marched}");
         let walk=outing(&content,2,Band::Alone,&[4],"West Field",0,Tally::default());
-        assert_eq!(life_pieces(&world,&content,&walk,PlayerId(4)),("alone".to_owned(),"West Field".to_owned(),"came home".to_owned()));
+        let (verdict,walked)=told(&walk,4).unwrap();
+        assert_eq!(verdict,crate::verdicts::Verdict::Uneventful);
+        assert!(walked.contains("alone")&&walked.contains("West Field"),"{walked}");
         // A trap and a hidden room are told by what they are.
         let pit=content.traps.iter().find(|trap|trap.kind==a2_content::TrapKind::Pit).unwrap();
         assert_eq!((trap_words(&content,i32::from(pit.id.0)),room_words(&content,0),trap_words(&content,-1)),("pit".to_owned(),"dry cistern".to_owned(),"trap".to_owned()));
@@ -301,7 +281,7 @@ mod tests {
     fn the_run_measures_its_outings_its_traps_and_its_rooms_and_lists_the_ones_worth_opening() {
         let (content,mut world)=shipped();
         let deep=outing(&content,3,Band::Party(PartyId(0)),&[1,2],"Burrow Depths",4,Tally {won:9,col:900,chests:2,finds:3,..Tally::default()});
-        let mut dead=outing(&content,5,Band::Party(PartyId(1)),&[2,3],"Kobold Warrens",2,Tally {lost:2,sprung:2,..Tally::default()});
+        let mut dead=outing(&content,5,Band::Party(PartyId(1)),&[2,3],"Horunka Forest",2,Tally {lost:2,sprung:2,..Tally::default()});
         dead.lost=vec![PlayerId(2),PlayerId(3)];dead.ending=Ending::WipedOut;dead.detail=Some(Box::new(Detail::default()));
         for dead in [2,3] {world.players[dead].life=Life::Dead {at:SimTime(550),event:EventId(0)};world.players[dead].body.hp=0;}
         let mut raid=outing(&content,7,Band::Raid {raid:RaidId(0),boss:BossId(0)},&[0,4],"Illfang's Chamber",5,Tally {won:1,col:4800,..Tally::default()});

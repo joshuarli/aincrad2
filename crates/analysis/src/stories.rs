@@ -210,7 +210,6 @@ impl Teller<'_> {
         let mut singles = BTreeMap::<(u16, usize, PlayerId), Vec<&StoryMatch>>::new();
         let mut lines = Vec::new();
         for matched in matches.iter().filter(|matched| !matched.repeat) {
-            let weight = self.program.definition.patterns[usize::from(matched.pattern)].weight;
             for (index, line) in self.program.told(matched.pattern).iter().enumerate() {
                 for variable in &line.of {
                     let Some(Value::Entity(named)) = &matched.values[*variable] else { continue; };

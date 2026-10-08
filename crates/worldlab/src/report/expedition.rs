@@ -68,28 +68,26 @@ impl<'a> Ctx<'a> {
     pub(super) fn expeditions_of(&self,player:PlayerId)->Vec<&Expedition> {
         self.saved.world.expeditions.iter().filter(|expedition|expedition.members.contains(&player)&&(expedition.detail.is_some()&&!expedition.open()||expedition.raid().is_some())).collect()
     }
-    /// One outing as a line of a life story: the days it lasted, what opens it, and how far it got and what it fought.
-    pub(super) fn expedition_told(&self,expedition:&Expedition)->(String,String) {
+    /// One outing as a line of a life story: the days it lasted, and the sentence the one teller gives it.
+    pub(super) fn expedition_told(&self,expedition:&Expedition,whose:PlayerId)->(String,String) {
         let (from,to)=(expedition.started.day(),expedition.ended.map_or(expedition.started.day(),|at|at.day()));
-        (if from==to {format!("Day {from}")} else {format!("Days {from}–{to}")},
-            format!("{} as far as {}, {}.",self.mention(Ref::Expedition(expedition.id)),self.place_with_depth(expedition),plural(i64::from(expedition.tally.fights()),"fight","fights")))
+        (if from==to {format!("Day {from}")} else {format!("Days {from}–{to}")},self.outing_said(expedition,Some(whose),true))
+    }
+    /// The outing in the teller's sentence, with its links and a chip that opens it.
+    fn outing_said(&self,expedition:&Expedition,viewpoint:Option<PlayerId>,chip:bool)->String {
+        match self.outings.tell(expedition,viewpoint) {
+            Some((_,told)) if !chip=>self.told(&told.text,&told.mentions),
+            Some((_,told))=>format!("{} {}",self.told(&told.text,&told.mentions),self.mention(Ref::Expedition(expedition.id))),
+            None=>format!("{} is still out.",self.mention(Ref::Expedition(expedition.id))),
+        }
     }
     /// A place, with how far down the labyrinth it is when it is in one.
     fn place_with_depth(&self,expedition:&Expedition)->String {
         let place=self.mention(Ref::Location(expedition.deepest));
         if expedition.depth==0 {place} else {format!("{place}, level {} of the labyrinth",expedition.depth)}
     }
-    /// One outing in a sentence, for the page's list.
-    pub(super) fn expedition_line(&self,expedition:&Expedition)->String {
-        let content=&self.saved.content;
-        let who=match expedition.company {
-            Band::Raid {boss,..}=>format!("{} led {} against {}",self.mention(Ref::Player(expedition.leader)),plural(i64::try_from(expedition.members.len()).expect("a raid fits"),"person","people"),self.mention(Ref::Boss(boss))),
-            Band::Party(_)=>format!("{} led a party of {}",self.mention(Ref::Player(expedition.leader)),expedition.members.len()),
-            Band::Alone=>format!("{} went alone",self.mention(Ref::Player(expedition.leader))),
-        };
-        let fights=expedition.tally.fights();
-        format!("{who} from {} as far as {}, fought {}, and {}.",self.mention(Ref::Location(expedition.origin)),self.place_with_depth(expedition),plural(i64::from(fights),"fight","fights"),expeditions::ending_words(content,expedition).1)
-    }
+    /// One outing in a sentence, for the page's list, told by its leader's name.
+    pub(super) fn expedition_line(&self,expedition:&Expedition)->String {self.outing_said(expedition,None,false)}
 
     /// The raid around a march: the call, who signed and who came, the plan and whether it held.
     fn raid_part(&self,expedition:&Expedition)->Option<Value> {
@@ -173,10 +171,13 @@ impl<'a> Ctx<'a> {
         })
     }
 
-    /// The outing's log: every line dated, in order.
+    /// The outing's log: every line dated, in order. Several events of one kind in one minute, such as
+    /// five traps unseen at once, are one beat that says how many.
     fn expedition_log(&self,expedition:&Expedition,lines:&[Line<'_>])->Vec<Value> {
         let saved=self.saved;let content=&saved.content;
-        lines.iter().map(|line| {
+        let mut beats:Vec<(String,SimTime,String,Option<String>,usize)>=Vec::new();
+        let mut last:Option<(SimTime,Mark)>=None;
+        for line in lines {
             let (kind,told,fight)=match *line {
                 Line::Fight {fight,place,monster,count,boss,result,harm,remedies,xp,col:won,..}=>{
                     let met=match boss {Some(boss)=>self.mention(Ref::Boss(boss)),None=>format!("{} ×{count}",self.mention(Ref::Monster(monster)))};
@@ -187,7 +188,7 @@ impl<'a> Ctx<'a> {
                     if won>0 {came.push(col(i64::from(won)));}
                     // A fight the run kept ends in what opens it.
                     let kept=saved.world.fights.binary_search_by_key(&fight,|kept|kept.id).is_ok();
-                    ("fight",format!("Met {met} at {} and {how}: {}.",self.mention(Ref::Location(place)),came.join(", ")),kept.then(||html(self.mention(Ref::Fight(fight)))))
+                    ("fight",format!("Met {met} at {} and {how}: {}.",self.mention(Ref::Location(place)),came.join(", ")),kept.then(||html(self.mention(Ref::Fight(fight))).to_string()))
                 },
                 // An arrival is told of whoever arrived: all of them, unless the group had parted.
                 Line::Event {mark:mark @ (Mark::Came|Mark::Reached),event,..}=>{
@@ -197,7 +198,18 @@ impl<'a> Ctx<'a> {
                 },
                 Line::Event {event,..}=>("event",self.told_event(event),None),
             };
-            context! {kind,when=>clock(line.time()),told=>html(told),fight}
+            let this=match *line {Line::Event {mark,time,..}=>Some((time,mark)),Line::Fight {..}=>None};
+            if this.is_some()&&this==last {
+                let beat=beats.last_mut().expect("a run has a first beat");
+                beat.4+=1;
+            } else {
+                beats.push((kind.to_owned(),line.time(),told,fight,1));
+            }
+            last=this;
+        }
+        beats.into_iter().map(|(kind,time,told,fight,count)|{
+            let told=if count>1 {self.say_html("outing-log-repeat",&[("{what}",told.trim_end_matches('.').to_owned()),("{count}",count.to_string())])+"."} else {told};
+            context! {kind,when=>clock(time),told=>html(told),fight=>fight.map(html)}
         }).collect()
     }
 
