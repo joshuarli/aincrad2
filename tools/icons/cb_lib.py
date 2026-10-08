@@ -22,3 +22,13 @@ def fit(items, lo=2.2, hi=21.8):
     k = min((hi - lo) / (max(xs) - min(xs)), (hi - lo) / (max(ys) - min(ys)))
     cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
     return [[(12 + (p[0] - cx) * k, 12 + (p[1] - cy) * k) + tuple(p[2:]) for p in it] for it in items]
+
+def tube(center, w0, w1=None, n=8, taper_head=0.0):
+    """a ribbon along a Catmull-Rom path; widths run w0 at the first point to w1 at the last. Returns (polygon points, centre samples, left, right)."""
+    w1 = w0 if w1 is None else w1
+    c = path_through(center, n); m = len(c)
+    ws = [w0 + (w1 - w0) * (i / (m - 1)) for i in range(m)]
+    L, R = ribbon(c, ws)
+    return L + R[::-1], c, L, R
+def cross(L, R, step=4, start=2, end=2, gap=1):
+    return ''.join(seg(L[i], R[i]) for i in range(start, len(L) - end, step))

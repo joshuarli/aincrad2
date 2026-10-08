@@ -6,5 +6,5 @@ KINDS.update({'radish': {'a': 'plant', 'b': 'plant'}, 'root': {'a': 'plant', 'b'
 P = 'plant'
 KINDS.update({'clover': {'a': P, 'b': P}, 'mint': {'a': P, 'b': P}, 'thyme': {'a': P, 'b': W_}, 'umbel': {'a': P, 'b': P}, 'fern': {'a': P, 'b': P}, 'greens': {'a': P, 'b': P},
     'grass': {'a': P, 'b': P}, 'moss': {'a': P, 'b': 'stone'}, 'poppy': {'a': 'smooth', 'b': P}, 'pod': {'a': P, 'b': 'smooth'}, 'seeds': {'a': 'smooth', 'b': P}, 'chili': {'a': 'smooth', 'b': P}})
-KINDS.update({'rush': {'a': P, 'b': 'food'}, 'shoot': {'a': 'food', 'b': P}, 'weed': {'a': P, 'b': P}, 'duckweed': {'a': P, 'b': P}, 'ear-fungus': {'a': 'food', 'b': W_},
-    'claw': {'a': 'smooth', 'b': 'food'}, 'flakes': {'a': 'food', 'b': 'smooth'}, 'drumstick': {'a': 'food', 'b': 'bone', 'c': 'smooth'}})
+KINDS.update({'rush': {'a': P, 'b': 'food'}, 'shoot': {'a': 'food', 'b': P}, 'weed': {'a': P, 'b': P}, 'ear-fungus': {'a': 'food', 'b': W_},
+    'flakes': {'a': 'food', 'b': 'smooth'}})

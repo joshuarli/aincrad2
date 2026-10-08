@@ -1,4 +1,4 @@
-"""Ingredients (a): marsh, water and fungus things; shellfish and fowl meat: rush, shoot, weed, duckweed, ear-fungus, claw, flakes, drumstick."""
+"""Ingredients (a): marsh, water and fungus things; shellfish and fowl meat: rush, shoot, weed, ear-fungus, flakes."""
 from ia_lib import *
 
 def rush():
@@ -29,34 +29,23 @@ def weed():
             lv.append(lf(x, y, x + s * 2.6, y - 1.2, 0.6))
     raw('weed', 'a: fronds  b: leaflets', [('a', ''.join(fr)), ('b', ''.join(lv))], check=False)
 
-def duckweed():
-    pads = [(7.0,10.6,3.0),(13.8,9.6,3.4),(18.4,12.0,2.4),(10.4,14.4,2.6)]
-    raw('duckweed', 'a: pads  b: roots', [
-        ('b', ''.join(stem(x, y + 0.8, x + dx, y + 6.0, 0.18) for (x, y, r), dx in zip(pads, (-0.8, 0.6, 0.6, -0.4)))),
-        ('a', ''.join(smooth(ell(x, y, r, r * 0.55, 0, 10), True) for x, y, r in pads)),
-        ('a-light', ''.join(smooth(ell(x - r * 0.3, y - r * 0.15, r * 0.4, r * 0.18, 0, 8), True) for x, y, r in pads)),
-    ], lines=['M2.6 15.8L6.0 15.8M9.0 18.4L14.0 18.4M17.0 16.0L21.4 16.0M3.4 19.4L6.4 19.4'], check=False)
-
 def ear_fungus():
-    out = smooth([(15.4,5.0),(18.6,6.6),(20.4,10.0),(19.8,13.6),(17.0,16.0),(14.0,18.4),(11.0,17.6),(8.4,18.8),(7.2,15.8),(8.0,12.6),(7.4,9.6),(9.6,7.4),(12.4,7.6)], True)
+    pts = []
+    for k in range(28):
+        a = 2 * math.pi * k / 28; r = 1 + 0.2 * math.sin(7 * a + 0.6)
+        x, y = 6.8 * r * math.cos(a), 7.6 * r * math.sin(a); c, s = math.cos(0.35), math.sin(0.35)
+        pts.append((13.2 + x * c - y * s, 11.2 + x * s + y * c))
+    inner = []
+    for k in range(12):
+        a = 2 * math.pi * k / 12; x, y = 3.6 * math.cos(a), 4.6 * math.sin(a); c, s = math.cos(0.35), math.sin(0.35)
+        inner.append((12.0 + x * c - y * s, 11.6 + x * s + y * c))
     raw('ear-fungus', 'a: ear  b: wood', [
         ('b', smooth([(3.0,19.4),(3.4,17.6),(8.0,17.4),(14.0,19.0),(21.0,20.2),(21.0,21.6),(12.0,21.4),(3.4,21.2)], True)),
-        ('a', out),
-        ('a-light', smooth([(9.4,8.2),(12.2,8.2),(15.2,5.8),(11.4,9.6),(8.8,12.2),(8.4,10.0)], True)),
-        ('a-shade', smooth([(17.0,8.0),(19.8,10.4),(19.2,13.8),(16.6,16.0),(14.0,18.0),(16.0,12.4)], True)),
-    ], lines=['M10.4 15Q12.6 11.6 15.4 10.4M12.0 16.2Q14.6 13.6 17.2 12.2'], check=False)
-
-def claw():
-    palm = smooth(ell(13.4,13.6,5.6,4.4,-0.5,12), True)
-    f1 = smooth([(10.4,10.6),(7.6,8.2),(5.0,4.6),(3.6,3.0,'k'),(5.4,7.8),(8.4,13.0)], True)
-    f2 = smooth([(13.0,9.8),(10.8,6.4),(10.6,3.2,'k'),(12.6,4.6),(15.4,8.4)], True)
-    arm = smooth([(14.8,16.6),(18.2,18.0),(21.4,20.4),(20.0,21.4),(16.0,20.6),(12.6,17.6)], True)
-    raw('claw', 'a: shell  b: meat', [
-        ('a', arm), ('a', f1), ('a', f2), ('a', palm),
-        ('a-light', smooth([(9.4,11.4),(11.4,9.4),(14.4,8.6),(11.0,11.6),(9.6,14.4)], True)),
-        ('a-shade', smooth([(15.8,11.6),(18.0,14.0),(16.6,17.0),(13.2,17.6),(15.4,14.6)], True)),
-        ('b', smooth([(19.6,20.0),(21.4,20.4),(20.0,21.6),(18.8,21.2)], True), True),
-    ], lines=['M6.2 5.8L7.6 6.6M7.4 7.8L9.0 8.4M8.6 9.4L10.0 10.2', 'M10.9 5.4L12.4 6.4M12.0 7.4L13.6 8.4', 'M16.8 18.6L17.6 20.4'], check=False)
+        ('a', smooth(pts, True)),
+        ('a-light', smooth([(8.0,7.4),(11.0,5.4),(14.6,4.8),(10.6,7.6),(7.4,11.0)], True)),
+        ('a-shade', smooth(inner, True)),
+        ('a-shade', smooth([(17.6,8.4),(20.0,11.4),(18.4,16.0),(14.6,18.0),(17.0,13.0)], True)),
+    ], lines=['M10 12Q12 9.6 15 10M9.6 14.4Q12 12.6 14.4 12.6'], check=False)
 
 def flakes():
     pos = [(7.0,18.0,3.0,2.2,0.3),(12.2,18.6,3.2,2.2,-0.2),(17.2,17.6,3.0,2.2,0.4),(9.6,13.6,2.8,2.1,-0.4),(14.8,13.4,2.9,2.2,0.3),(12.2,8.6,2.8,2.2,0.1)]
@@ -68,15 +57,4 @@ def flakes():
         ('a-shade', ''.join(smooth(ell(x + 1.0, y + 0.8, rx * 0.4, ry * 0.3, r, 8), True) for x, y, rx, ry, r in pos)),
     ], lines=[''.join(seg((x - 1.4, y + 0.2), (x + 0.2, y - 0.6)) for x, y, rx, ry, r in pos)], check=False)
 
-def drumstick():
-    meat = smooth([(8.0,12.0),(10.0,7.2),(14.4,4.4),(18.6,5.4),(20.4,9.2),(18.8,13.6),(14.6,16.4),(11.0,16.6)], True)
-    bone = smooth([(10.4,14.6,'k'),(12.6,16.2,'k'),(8.0,20.0),(6.6,20.8),(5.6,20.8,'k'),(4.2,20.4),(3.4,19.0),(4.2,17.6),(5.6,17.8,'k'),(5.0,18.8),(6.0,19.4),(8.6,15.6)], True)
-    raw('drumstick', 'a: meat  b: bone  c: skin', [
-        ('b', bone), ('b-shade', smooth([(11.4,15.4,'k'),(12.6,16.2,'k'),(8.0,20.0),(6.8,20.8,'k'),(8.0,18.0)], True)),
-        ('a', meat),
-        ('a-light', smooth([(10.2,8.6),(12.6,5.8),(15.6,5.0),(12.0,7.8),(9.6,11.6)], True)),
-        ('a-shade', smooth([(16.0,8.0),(19.8,9.0),(18.6,13.4),(14.6,16.2),(11.4,16.4),(15.6,12.6)], True)),
-        ('c', smooth([(18.0,5.2),(20.4,8.6),(19.6,12.2),(18.2,13.8),(19.0,9.8),(17.4,6.6)], True), True),
-    ], lines=['M10.6 12.4Q13 9.6 16.4 9.6', 'M11.4 14.6Q14 12.4 17 12.0'], check=False)
-
-for f in (rush, shoot, weed, duckweed, ear_fungus, claw, flakes, drumstick): f()
+for f in (rush, shoot, weed, ear_fungus, flakes): f()
