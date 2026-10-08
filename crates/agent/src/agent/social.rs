@@ -370,6 +370,10 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
     let consent=match proposal {
         Proposal::Membership=>view.me.group.as_ref().is_none_or(|group|!group.members.contains(&message.from)
             &&!view.here.players.iter().any(|seen|seen.player==message.from&&seen.group==Some(group.group))),
+        // Regard cannot give a read or unreadable recipe book something new to teach.
+        Proposal::Loan {item,..} if view.commitments.iter().flat_map(|commitment|&commitment.offered_items)
+            .find(|offered|offered.item==*item).and_then(|offered|content.book(offered.kind)).is_some_and(|book|book.craft.is_some())
+            =>super::life::loan_value(view,content,*item)>=0,
         Proposal::Bribe {amount,purpose,..}=>super::renown::bribe_value(view,content,*amount,purpose)>=0,
         Proposal::Duel {terms,..}=>super::renown::duel_value(view,content,message.from,*terms)>=0,
         _=>true,
@@ -450,6 +454,39 @@ mod tests {
     use super::*;
     use crate::agent::fixtures::{runtime_step,review,review_with_cause,decide,trace,goal_reasons,reply_reasons,subjective,pack,view,zone_belief,raid_planning_fixture,tempering,forge};
     use a2_content::*;
+
+    #[test]
+    fn craft_book_loan_consent_uses_own_recipes_despite_friendship_and_fame() {
+        let mut content=pack();let mut actor=view();let lender=PlayerId(1);let item=ItemId(7);let craft=SkillId(1);let recipe=RecipeId(0);
+        let book_kind=ItemKindId(0);let guide_kind=ItemKindId(1);
+        for (kind,class) in [(book_kind,ItemKind::Book),(guide_kind,ItemKind::Guide)] {
+            content.items.push(ItemKindDef {id:kind,name:format!("loan-{class:?}"),kind:class,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:150,sell_price:37,weapon_type:None});
+        }
+        content.recipes.push(RecipeDef {id:recipe,name:"plain fittings".into(),craft,station:Station::Forge,tier:ItemRarity::Common,makes:Made::Part(a2_base::Part::Fittings),quantity:1,difficulty:0,minutes:30,fuel:Vec::new(),parts:Vec::new(),keys:Vec::new(),ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false});
+        content.books.push(BookDef {item:book_kind,craft:Some(craft),teaches:vec![recipe],facts:Vec::new(),min_proficiency:300,from:Origin::Shop(None),copies:None,price:Some(150)});
+        let deed_kind=FactKindId(u16::try_from(content.facts.len()).unwrap());
+        content.facts.push(FactKindDef {id:deed_kind,name:"deed".into(),args:vec![FactType::Player,FactType::Deed],value:FactType::Yield,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:true,truth:None,track:true,floor:0,cap:24});
+        content.deeds.push(DeedDef {id:DeedKindId(0),name:"kept-word".into(),describe:"Kept word.".into(),witness:DeedWitness::LocalAudience,unit:DeedUnit::Event,every:1,weight:100,regard:400,news:Permille::ONE,decay_per_day:0});
+        content.renown.proposal_weight=1000;
+        let fame=FactRef {kind:deed_kind,a:lender.0,b:0};
+        actor.beliefs.push(BeliefStatus {fact:fame.clone(),value:100,confidence:Permille::ONE,source:BeliefSource::Observed,learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:0});actor.beliefs.sort_by_key(|belief|(belief.fact.kind,belief.fact.a,belief.fact.b));
+        actor.relationships.push(RelationshipStatus {fights:0,player:lender,affinity:1000,trust:1000,respect:0,familiarity:Permille::ONE,friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
+        actor.me.skills.push(SkillStatus {slot:1,skill:craft,proficiency:Permille::new(500)});actor.me.making.recipes.push(recipe);
+        let window=Window {start:SimTime::ZERO,end:SimTime(120)};let proposal=Proposal::Loan {item,at:actor.me.location,window:window.clone()};
+        let offer=InboxMessage {id:MessageId(0),from:lender,time:SimTime::ZERO,content:MessageContent::Proposal(proposal.clone()),via:None,appeal:0};actor.inbox.push(offer.clone());
+        actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:lender,recipient:actor.me.id,proposal:proposal.clone(),state:CommitmentState::Proposed,obligations:Vec::new(),offered_items:vec![OfferedItem {item,kind:book_kind,plus:0,durability:0,facts:Vec::new(),author:None}],window:Some(window),location:Some(actor.me.location)});
+        let score=|actor:&Observation,content:&mut Content| {let held=subjective(actor,content);proposal_score(&Deliberation::new(&held,content),content,&offer,&proposal)};
+        let known=score(&actor,&mut content);
+        assert!(known.utility>=i32::from(content.tuning.proposal_threshold),"friendship and held kept-word claims outweigh the negative loan value");
+        assert!(known.terms.iter().any(|reason|reason.reference==ReasonRef::Belief(fame.clone())&&reason.weight>0));
+        assert!(!known.accept,"knowing every recipe leaves nothing to borrow a craft book for");
+        actor.me.making.recipes.clear();
+        assert!(score(&actor,&mut content).accept,"a readable book teaching an unknown recipe remains worth borrowing");
+        actor.me.skills.retain(|held|held.skill!=craft);
+        assert!(!score(&actor,&mut content).accept,"a friend's fame cannot make an unreadable craft book useful");
+        actor.commitments[0].offered_items[0].kind=guide_kind;
+        assert!(score(&actor,&mut content).accept,"a Guide loan retains its existing proposal scoring");
+    }
 
     #[test]
     fn poaching_replies_weigh_own_company_loyalty_and_held_relationships() {
