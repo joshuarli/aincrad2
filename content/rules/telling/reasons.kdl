@@ -1,0 +1,202 @@
+pack "telling"
+
+// Why a person did what they did, a clause for each consideration that counted for it and one for each that counted against.
+
+template "reason-bold" { text "they were bold" }
+template "reason-bold-against" { text "they were not bold enough" }
+template "reason-ambitious" { text "they were ambitious" }
+template "reason-ambitious-against" { text "they had little ambition for it" }
+template "reason-curious" { text "they were curious" }
+template "reason-curious-against" { text "they were not curious enough" }
+template "reason-social" { text "they liked company" }
+template "reason-social-against" { text "they preferred to be alone" }
+template "reason-loyal" { text "they were loyal" }
+template "reason-loyal-against" { text "they were not loyal enough" }
+template "reason-greedy" { text "they wanted the gain" }
+template "reason-greedy-against" { text "they cared little for the gain" }
+template "reason-timid" { text "they were careful" }
+template "reason-timid-against" { text "they were more careful than it asked" }
+template "reason-can-slot-smithing" { text "they were free to take up smithing" }
+template "reason-can-slot-smithing-against" { text "they had no room to take up smithing" }
+template "reason-smith-slot-cost" { text "taking up smithing would cost them little" }
+template "reason-smith-slot-cost-against" { text "taking up smithing would cost them what they had learned" }
+template "reason-search-slot-cost" { text "taking up searching would cost them little" }
+template "reason-search-slot-cost-against" { text "taking up searching would cost them what they had learned" }
+template "reason-risk-fits" { text "the hunting ground was no more dangerous than they would bear" }
+template "reason-risk-fits-against" { text "the hunting ground was more dangerous than they liked to risk" }
+template "reason-needs-money" { text "their purse was thin" }
+template "reason-needs-money-against" { text "their purse was full enough" }
+template "reason-smith-experience" { text "they were skilled at smithing" }
+template "reason-smith-experience-against" { text "they were new to smithing" }
+template "reason-combat-experience" { text "they were practised in a fight" }
+template "reason-combat-experience-against" { text "they were new to fighting" }
+template "reason-known-smith" { text "they knew a smith" }
+template "reason-known-smith-against" { text "they knew no smith" }
+template "reason-valuable-facts" { text "they held knowledge worth selling" }
+template "reason-valuable-facts-against" { text "they had nothing worth selling" }
+template "reason-healthy" { text "they were in good health" }
+template "reason-healthy-against" { text "they were hurt" }
+template "reason-boss-prepared" { text "they were sure of the boss's ways" }
+template "reason-boss-prepared-against" { text "they were not sure of the boss's ways" }
+template "reason-smith-interest" { text "the money in smithing drew them" }
+template "reason-smith-interest-against" { text "the money in smithing did not draw them" }
+template "reason-smith-motivation" { text "the money kept them at the work" }
+template "reason-smith-motivation-against" { text "the money was not enough to keep them at it" }
+template "reason-smith-independence" { text "they liked working alone" }
+template "reason-smith-independence-against" { text "they did not like working alone" }
+template "reason-frontier-risk-fits" { text "the frontier was no more dangerous than they would bear" }
+template "reason-frontier-risk-fits-against" { text "the frontier was more dangerous than they liked to risk" }
+template "reason-knows-npc-smith" { text "they knew a town smith" }
+template "reason-knows-npc-smith-against" { text "they knew no town smith" }
+template "reason-boss-navigation-needed" { text "they still had to learn a way to the boss" }
+template "reason-boss-navigation-needed-against" { text "they already knew a way to the boss" }
+template "reason-frontier-information-gain" { text "the frontier still had more to show them" }
+template "reason-frontier-information-gain-against" { text "the frontier had little left to show them" }
+template "reason-recruitment-frontier-information-gain" { text "company could let them learn of a place they feared to enter alone" }
+template "reason-recruitment-frontier-information-gain-against" { text "company would not help them learn of it" }
+template "reason-known-zone-information-gain" { text "known ground still had more to teach them" }
+template "reason-known-zone-information-gain-against" { text "known ground had little left to teach them" }
+template "reason-raid-training-needed" { text "their level fell short of the raid's" }
+template "reason-raid-training-needed-against" { text "their level was past what the raid asked" }
+template "reason-raid-level-ready" { text "their level was ready for the raid" }
+template "reason-raid-level-ready-against" { text "their level was not ready for the raid" }
+template "reason-upgrade-materials-needed" { text "they lacked the materials to temper their weapon" }
+template "reason-upgrade-materials-needed-against" { text "they already had the materials" }
+template "reason-upgrade-materials-ready" { text "they had the materials to temper their weapon" }
+template "reason-upgrade-materials-ready-against" { text "they did not have the materials to temper their weapon" }
+template "reason-weapon-upgrade-possible" { text "their weapon could be tempered further" }
+template "reason-weapon-upgrade-possible-against" { text "their weapon could be tempered no further" }
+template "reason-training-source-known" { text "they knew ground that could still train them" }
+template "reason-training-source-known-against" { text "they knew no ground that could still train them" }
+template "reason-needs-training-ground" { text "they had outgrown the ground they trained on" }
+template "reason-needs-training-ground-against" { text "their ground still served" }
+template "reason-training-risk-fits" { text "the training ground was no more dangerous than they would bear" }
+template "reason-training-risk-fits-against" { text "the training ground was more dangerous than they liked to risk" }
+template "reason-needs-frontier-training" { text "they needed more levels before the frontier" }
+template "reason-needs-frontier-training-against" { text "they were ready for the frontier" }
+template "reason-armor-available" { text "better armor was for sale" }
+template "reason-armor-available-against" { text "no better armor was for sale" }
+template "reason-armor-benefit" { text "better armor would help them a good deal" }
+template "reason-armor-benefit-against" { text "better armor would help them little" }
+template "reason-upgrade-material-source-unknown" { text "they did not know where tempering materials are found" }
+template "reason-upgrade-material-source-unknown-against" { text "they knew where tempering materials are found" }
+template "reason-formed-raid-member" { text "they were pledged to a raid already formed" }
+template "reason-formed-raid-member-against" { text "they were not pledged to a raid" }
+template "reason-guild-raid-resolve" { text "they were leading guildmates toward the boss they had agreed to face" }
+template "reason-guild-raid-resolve-against" { text "their guildmates were not behind the raid" }
+
+// The other things a decision can rest on.
+template "reason-belief" { text "they believed {fact}" }
+template "reason-memory" { text "they remembered {other}" }
+template "reason-commitment" { text "of a promise they had made" }
+template "reason-event" { text "of what had happened on day {day}" }
+template "reason-trait" { text "of their {trait}" }
+template "reason-appeal" { text "of how {other} put it" }
+template "reason-condition" { text "they were {condition}" }
+
+// Three reasons, one sentence.
+template "reasons-for" { text "Because {for}." }
+template "reasons-against" { text "Though {against}." }
+template "reasons-both" { text "Because {for}, though {against}." }
+template "reasons-derived" { text "This followed from {cause}; the reasons are that event's own." }
+template "reasons-unscored" { text "This run was saved without the scoring of its decisions, so the pages of its whys keep only the reasons recorded on the events." }
+
+// The considerations of the crafts, the water and the market.
+template "reason-at-home-here" { text "they felt at home here" }
+template "reason-at-home-here-against" { text "they did not feel at home here" }
+template "reason-brewer-company" { text "they liked company at the work" }
+template "reason-brewer-company-against" { text "they did not want company at the work" }
+template "reason-brewer-experience" { text "they were skilled at mixing draughts" }
+template "reason-brewer-experience-against" { text "they were new to mixing draughts" }
+template "reason-brewer-interest" { text "longing for the world outside drew them to mixing draughts" }
+template "reason-brewer-interest-against" { text "it did not draw them to mixing draughts" }
+template "reason-brewer-motivation" { text "longing for the world outside kept them at the work" }
+template "reason-brewer-motivation-against" { text "it was not enough to keep them at the work" }
+template "reason-brewer-slot-cost" { text "taking up mixing draughts would cost them little" }
+template "reason-brewer-slot-cost-against" { text "taking up mixing draughts would cost them what they had learned" }
+template "reason-can-fish-somewhere" { text "they had somewhere to fish" }
+template "reason-can-fish-somewhere-against" { text "they had nowhere to fish" }
+template "reason-can-make" { text "they were able to make something" }
+template "reason-can-make-against" { text "they could make nothing" }
+template "reason-can-slot-carpentry" { text "they were free to take up carpentry" }
+template "reason-can-slot-carpentry-against" { text "they had no room to take up carpentry" }
+template "reason-can-slot-cooking" { text "they were free to take up cooking" }
+template "reason-can-slot-cooking-against" { text "they had no room to take up cooking" }
+template "reason-can-slot-first-aid" { text "they were free to take up first aid" }
+template "reason-can-slot-first-aid-against" { text "they had no room to take up first aid" }
+template "reason-can-slot-mixing" { text "they were free to take up mixing draughts" }
+template "reason-can-slot-mixing-against" { text "they had no room to take up mixing draughts" }
+template "reason-can-slot-tailoring" { text "they were free to take up tailoring" }
+template "reason-can-slot-tailoring-against" { text "they had no room to take up tailoring" }
+template "reason-carpenter-contentment" { text "they were content with steady work" }
+template "reason-carpenter-contentment-against" { text "they were restless for something other than steady work" }
+template "reason-carpenter-experience" { text "they were skilled at carpentry" }
+template "reason-carpenter-experience-against" { text "they were new to carpentry" }
+template "reason-carpenter-interest" { text "curiosity drew them to carpentry" }
+template "reason-carpenter-interest-against" { text "curiosity did not draw them to carpentry" }
+template "reason-carpenter-motivation" { text "curiosity kept them at the work" }
+template "reason-carpenter-motivation-against" { text "curiosity was not enough to keep them at it" }
+template "reason-carpenter-slot-cost" { text "taking up carpentry would cost them little" }
+template "reason-carpenter-slot-cost-against" { text "taking up carpentry would cost them what they had learned" }
+template "reason-catch-buyer-known" { text "they knew someone who buys a catch" }
+template "reason-catch-buyer-known-against" { text "they knew no one who buys a catch" }
+template "reason-catch-for-buyer" { text "they had a catch to sell" }
+template "reason-catch-for-buyer-against" { text "they had no catch to sell" }
+template "reason-content-with-little" { text "they were content with little" }
+template "reason-content-with-little-against" { text "they wanted more than little" }
+template "reason-cook-care" { text "they cared for other people" }
+template "reason-cook-care-against" { text "they cared little for other people" }
+template "reason-cook-experience" { text "they were skilled at cooking" }
+template "reason-cook-experience-against" { text "they were new to cooking" }
+template "reason-cook-interest" { text "sociability drew them to cooking" }
+template "reason-cook-interest-against" { text "it did not draw them to cooking" }
+template "reason-cook-motivation" { text "sociability kept them at the stove" }
+template "reason-cook-motivation-against" { text "it was not enough to keep them at the stove" }
+template "reason-cook-slot-cost" { text "taking up cooking would cost them little" }
+template "reason-cook-slot-cost-against" { text "taking up cooking would cost them what they had learned" }
+template "reason-craft-material-needed" { text "their craft needed materials" }
+template "reason-craft-material-needed-against" { text "their craft needed none" }
+template "reason-craft-supplies-known" { text "they knew where to buy supplies for their craft" }
+template "reason-craft-supplies-known-against" { text "they did not know where to buy supplies for their craft" }
+template "reason-curious-about-water" { text "they were curious about the water" }
+template "reason-curious-about-water-against" { text "they were not curious about the water" }
+template "reason-fishing-experience" { text "they were skilled at fishing" }
+template "reason-fishing-experience-against" { text "they were new to fishing" }
+template "reason-fishing-slot-cost" { text "taking up fishing would cost them little" }
+template "reason-fishing-slot-cost-against" { text "taking up fishing would cost them what they had learned" }
+template "reason-fishing-water-known" { text "they knew a water to fish" }
+template "reason-fishing-water-known-against" { text "they knew no water to fish" }
+template "reason-has-wares" { text "they had wares to sell" }
+template "reason-has-wares-against" { text "they had no wares to sell" }
+template "reason-longs-for-outside" { text "they longed for the world outside" }
+template "reason-longs-for-outside-against" { text "they did not long for the world outside" }
+template "reason-medic-care" { text "they felt for other people" }
+template "reason-medic-care-against" { text "they felt little for other people" }
+template "reason-medic-experience" { text "they were skilled at first aid" }
+template "reason-medic-experience-against" { text "they were new to first aid" }
+template "reason-medic-interest" { text "loyalty drew them to first aid" }
+template "reason-medic-interest-against" { text "it did not draw them to first aid" }
+template "reason-medic-motivation" { text "loyalty kept them at the work" }
+template "reason-medic-motivation-against" { text "it was not enough to keep them at the work" }
+template "reason-medic-slot-cost" { text "taking up first aid would cost them little" }
+template "reason-medic-slot-cost-against" { text "taking up first aid would cost them what they had learned" }
+template "reason-named-fish-within-reach" { text "a named fish was within reach" }
+template "reason-named-fish-within-reach-against" { text "no named fish was within reach" }
+template "reason-stock-dearer-elsewhere" { text "goods sold dearer in another town" }
+template "reason-stock-dearer-elsewhere-against" { text "goods sold no dearer in another town" }
+template "reason-tailor-experience" { text "they were skilled at tailoring" }
+template "reason-tailor-experience-against" { text "they were new to tailoring" }
+template "reason-tailor-interest" { text "loyalty drew them to tailoring" }
+template "reason-tailor-interest-against" { text "it did not draw them to tailoring" }
+template "reason-tailor-motivation" { text "loyalty kept them at the work" }
+template "reason-tailor-motivation-against" { text "it was not enough to keep them at the work" }
+template "reason-tailor-patience" { text "they had the patience for slow, careful work" }
+template "reason-tailor-patience-against" { text "they lacked the patience for slow, careful work" }
+template "reason-tailor-slot-cost" { text "taking up tailoring would cost them little" }
+template "reason-tailor-slot-cost-against" { text "taking up tailoring would cost them what they had learned" }
+template "reason-unsearched-place-known" { text "they knew a place not yet searched" }
+template "reason-unsearched-place-known-against" { text "they knew of no place left to search" }
+template "reason-weapon-available" { text "a better weapon was for sale" }
+template "reason-weapon-available-against" { text "no better weapon was for sale" }
+template "reason-weapon-benefit" { text "a better weapon would help them a good deal" }
+template "reason-weapon-benefit-against" { text "a better weapon would help them little" }

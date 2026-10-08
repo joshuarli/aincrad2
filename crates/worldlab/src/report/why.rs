@@ -153,21 +153,36 @@ impl<'a> Ctx<'a> {
         if choice.is_none()&&decision.beliefs.is_empty() {return String::new();}
         self.assets.render("decision.html",context! {choice,beliefs=>decision.beliefs.iter().map(|believed|self.believed_said(believed)).collect::<Vec<_>>()})
     }
-    /// The reasons an event records: what its first actor was acting on when it happened.
+    /// The reasons an event records, in one sentence: what counted for it, then what counted against.
     fn reasons_said(&self,event:&ChronicleEvent)->String {
         if event.reasons.is_empty() {return String::new();}
-        let reasons:Vec<_>=event.reasons.iter().map(|reason| {
-            // A consideration says under the pointer how much it counted.
-            let (said,counted)=match &reason.reference {
-                ReasonRef::Consideration {id,..}=>(format!("{} {}",self.consideration(*id),if reason.weight<0 {"weighed against it"} else {"weighed for it"}),signed(reason.weight)),
-                ReasonRef::Belief(fact)=>(format!("a belief: {}",self.fact_said(a2_sim::state::FactKey::from(fact))),String::new()),
-                ReasonRef::Memory {about,..}=>(format!("a memory of {}",self.mention(Ref::Player(*about))),String::new()),
-                ReasonRef::Event(cause)=>(format!("what happened on day {}: {}",self.event(*cause).time.day(),self.told_event(self.event(*cause))),String::new()),
-                other=>(escape(&readable(&format!("{other:?}").split(|letter:char|!letter.is_alphanumeric()).next().unwrap_or_default().to_lowercase())),String::new()),
+        let content=&self.saved.content;
+        let (mut counted_for,mut counted_against)=(Vec::new(),Vec::new());
+        let mut figures=Vec::new();
+        for reason in &event.reasons {
+            let said=match &reason.reference {
+                ReasonRef::Consideration {id,..}=>{
+                    let name=format!("reason-{}{}",content.considerations[id.index()].name,if reason.weight<0 {"-against"} else {""});
+                    figures.push(signed(reason.weight));
+                    self.say_html(&name,&[])
+                },
+                ReasonRef::Belief(fact)=>self.say_html("reason-belief",&[("{fact}",self.fact_said(a2_sim::state::FactKey::from(fact)))]),
+                ReasonRef::Memory {about,..}=>self.say_html("reason-memory",&[("{other}",self.mention(Ref::Player(*about)))]),
+                ReasonRef::Commitment(_)=>self.say_html("reason-commitment",&[]),
+                ReasonRef::Event(cause)=>self.say_html("reason-event",&[("{day}",self.event(*cause).time.day().to_string())]),
+                ReasonRef::Trait(kind)=>self.say_html("reason-trait",&[("{trait}",escape(&content.traits[kind.index()].name.to_lowercase()))]),
+                ReasonRef::Appeal(by)=>self.say_html("reason-appeal",&[("{other}",self.mention(Ref::Player(*by)))]),
+                ReasonRef::Condition(kind)=>self.say_html("reason-condition",&[("{condition}",escape(&content.conditions[kind.index()].title.to_lowercase()))]),
             };
-            context! {said=>html(said),counted}
-        }).collect();
-        self.assets.render("reasons.html",context! {reasons})
+            if reason.weight<0 {counted_against.push(said);} else {counted_for.push(said);}
+        }
+        let join=|parts:&[String]|match parts {[]=>String::new(),[one]=>one.clone(),[first,second]=>format!("{first} and {second}"),_=>format!("{} and {}",parts[..parts.len()-1].join(", "),parts[parts.len()-1])};
+        let sentence=match (counted_for.is_empty(),counted_against.is_empty()) {
+            (false,true)=>self.say_html("reasons-for",&[("{for}",join(&counted_for))]),
+            (true,false)=>self.say_html("reasons-against",&[("{against}",join(&counted_against))]),
+            _=>self.say_html("reasons-both",&[("{for}",join(&counted_for)),("{against}",join(&counted_against))]),
+        };
+        self.assets.render("reasons.html",context! {sentence=>html(sentence),figures})
     }
     /// The why after a line of the chronicle, where someone did what it tells and their reasons were recorded.
     pub(super) fn why_of(&self,event:&ChronicleEvent)->String {
@@ -187,7 +202,12 @@ impl<'a> Ctx<'a> {
         let event=self.event(id);let saved=self.saved;
         let kind=readable(&saved.content.chronicle_kinds[event.kind.index()].name);
         let who=event.actors.first().map_or_else(||"Nobody".to_owned(),|actor|self.label(Ref::Player(*actor)));
-        let decision=self.decisions.behind(&saved.content,event);
+        // A decision is behind only what a person did on purpose; a consequence shows what it came of, and no other choice's reasons.
+        let decision=if explains(event) {self.decisions.behind(&saved.content,event)} else {None};
+        let derived:Vec<String>=event.reasons.iter().filter_map(|reason|match reason.reference {ReasonRef::Event(cause) if !explains(event)=>Some(cause),_=>None}).map(|cause|{
+            let said=self.told_event(self.event(cause));
+            self.say_html("reasons-derived",&[("{cause}",if explains(self.event(cause)) {format!("{said} {}",self.mention(Ref::Why(cause)))} else {said})])
+        }).collect();
         let tip=match decision {
             Some(decision)=>match (decision.method,decision.tipped()) {
                 (Some(method),Some((term,_)))=>format!("Chose to {} · decided most by {}",saved.content.methods[method.index()].says,saved.content.considerations[term.index()].says),
@@ -198,13 +218,13 @@ impl<'a> Ctx<'a> {
         };
         let body=self.assets.render("why-sheet.html",context! {
             told=>html(self.told_event(event)),chosen=>explains(event),decision=>decision.map(|decision|html(self.decision_said(decision))),reasons=>html(self.reasons_said(event)),
-            unkept=>if saved.decisions.is_empty() {"This run was saved without the scoring of its decisions: only the reasons on the event remain."} else {"A run keeps the scoring of the decisions its page links to, and the one behind this lies further back than an episode reaches, or was another's to make."},
+            derived=>derived.into_iter().map(html).collect::<Vec<_>>(),
         });
         Entry {kind:"why",eyebrow:format!("Why · day {}",event.time.day()),title:format!("{who}: {kind}"),tip,body,attrs:String::new()}
     }
 
     /// What killed them, in a clause.
-    fn killed_by(&self,story:&why::DeathStory)->String {
+    pub(super) fn killed_by(&self,story:&why::DeathStory)->String {
         match (story.monster,story.boss,story.of) {
             (Some(monster),_,_)=>format!("killed by {}",self.mention_as(Ref::Monster(monster),&format!("a {}",self.label(Ref::Monster(monster))))),
             (None,Some(boss),_)=>format!("killed by {}",self.mention(Ref::Boss(boss))),
@@ -282,15 +302,44 @@ impl<'a> Ctx<'a> {
             ahead=>decision.margin().map_or_else(||"·".to_owned(),|(margin,_)|signed(margin)),
         }).collect();
         let body=self.assets.render("death-sheet.html",context! {
-            lede=>html(lede),verdicts,also_wrong,strip=>html(self.death_strip(&story)),steps,chain,close_said=>html(close_said),
+            lede=>html(lede),obituary=>html(self.obituary(&story)),aftermath=>html(self.aftermath_said(id)),verdicts,also_wrong,strip=>html(self.death_strip(&story)),steps,chain,close_said=>html(close_said),
             chain_count=>plural(i64::try_from(story.chain.len()).expect("decisions fit"),"decision","decisions"),
-            unchosen=>if saved.decisions.is_empty() {"This run was saved without the scoring of its decisions, so what they chose between in their last half day is not told."} else {"No decision of theirs falls in the half day before: they were following another's lead, or had been set on this since before it."},
+            unchosen=>if saved.decisions.is_empty() {""} else {"No decision of theirs falls in the half day before: they were following another's lead, or had been set on this since before it."},
             last_decision=>html(story.chain.last().map_or(String::new(),|last|self.decision_said(last))),
             reasons=>html(self.reasons_said(self.event(story.event))),
             own=>Facts::default().add("Their own sheet",self.mention(Ref::Player(id))).rows(),
         });
         let tip=format!("Day {} · {}{}",story.at.day(),match (story.monster,story.boss) {(Some(monster),_)=>format!("killed by a {}",self.label(Ref::Monster(monster))),(None,Some(boss))=>format!("killed by {}",self.label(Ref::Boss(boss))),(None,None)=>"not in a fight".to_owned()},if story.underrated() {" · followed from a false belief"} else {""});
         Entry {kind:"death",eyebrow:format!("Death · day {}",story.at.day()),title:format!("The death of {name}"),tip:capital(&tip),body,attrs:String::new()}
+    }
+    /// Who they were to anyone, in the telling pack's words: what they are remembered for, who was with them, and what they believed that was wrong.
+    fn obituary(&self,story:&why::DeathStory)->String {
+        let (saved,id)=(self.saved,story.player);
+        let reckoning=self.notability();
+        // What they are remembered for is the most notable thing told of their life apart from its end.
+        let known=self.biographies.lines(id).iter().filter(|line|line.evidence.iter().all(|event|*event!=story.event)).max_by_key(|line|line.evidence.iter().map(|event|reckoning.parts(event.index()).total()).max().unwrap_or(0));
+        let mut parts=vec![match known {
+            Some(line)=>self.say_html("obit-known",&[("{line}",self.told(&line.text,&line.mentions))]),
+            None=>self.say_html("obit-unknown",&[]),
+        }];
+        parts.push(if story.with.is_empty() {self.say_html("obit-alone",&[])} else {
+            let said:Vec<String>=story.with.iter().map(|(other,did)|self.say_html(match did {Did::Fled=>"obit-did-fled",Did::LeftThem=>"obit-did-left-them",Did::Fell=>"obit-did-fell",Did::Stood=>"obit-did-stood"},&[("{who}",self.mention(Ref::Player(*other)))])).collect();
+            self.say_html("obit-with",&[("{people}",said.join("; "))])
+        });
+        if matches!((story.danger.believed,story.danger.actual),(Some(believed),Some(actual)) if believed<actual) {parts.push(self.say_html("obit-false",&[("{place}",self.mention(Ref::Location(story.place)))]));}
+        parts.join(" ")
+    }
+    /// What followed a death, from the record: who mourned, who was left what, who took the room.
+    fn aftermath_said(&self,dead:PlayerId)->String {
+        let Some(after)=a2_analysis::aftermath::of(&self.saved.world,&self.saved.content,dead) else {return String::new();};
+        let mut parts=Vec::new();
+        if !after.mourners.is_empty() {parts.push(self.say_html("after-mourned",&[("{people}",self.people(&after.mourners.iter().map(|(who,_)|*who).collect::<Vec<_>>()))]));}
+        for (heir,item,_) in after.heirs.iter().take(3) {parts.push(self.say_html("after-heir",&[("{heir}",self.mention(Ref::Player(*heir))),("{thing}",self.mention(Ref::Gear(*item)))]));}
+        if let Some((heir,_))=after.home_left_to {parts.push(self.say_html("after-home",&[("{heir}",self.mention(Ref::Player(heir)))]));}
+        for (who,_) in after.took_the_room.iter().take(2) {parts.push(self.say_html("after-room",&[("{who}",self.mention(Ref::Player(*who)))]));}
+        for (who,_) in after.changed_course.iter().take(2) {parts.push(self.say_html("after-course",&[("{who}",self.mention(Ref::Player(*who)))]));}
+        if parts.is_empty() {parts.push(self.say_html("after-nothing",&[]));}
+        parts.join(" ")
     }
     /// What a mention of a why or a death is called where a passage has no words of its own.
     pub(super) fn why_label(&self,target:Ref)->String {

@@ -1,0 +1,7 @@
+{% from "ui.html" import worklist %}
+{# Every death of a stretch, in order. #}
+<section id="{{ anchor }}" class="groups monument">
+    <h2>{{ title }}</h2>
+    <p class="note">{{ note }}</p>
+    {{ worklist(rows) }}
+</section>

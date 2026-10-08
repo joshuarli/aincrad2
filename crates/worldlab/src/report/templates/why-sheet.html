@@ -1,4 +1,5 @@
 {# The why of one thing the chronicle tells: what happened, what it was chosen from, and the reasons recorded. #}
 <p class="lede">{{ told }}</p>
-{% if decision is not none %}{{ decision }}{% elif chosen %}<p class="note">What this was chosen from was not kept. {{ unkept }}</p>{% endif %}
+{% if decision is not none %}{{ decision }}{% endif %}
+{% for line in derived %}<p class="note">{{ line }}</p>{% endfor %}
 {{ reasons }}

@@ -22,8 +22,8 @@ template "tie-bereaved-2" { text "{other} is gone, and they know it." }
 template "tie-brief" { text "{other} was a passing acquaintance." }
 template "tie-brief-2" { text "They scarcely knew {other}." }
 
-template "tie-often" { text "{act} It came again and again: {count} times, from day {from} to day {to}." }
-template "tie-often-one-day" { text "{act} It happened {count} times that day." }
+template "tie-often" { text "{act} It came again and again, {times}, from day {from} to day {to}." }
+template "tie-often-one-day" { text "{act} It happened {times} that day." }
 template "tie-friend-against-record" { text "They still count {other} a friend, against the record." }
 
 template "tie-scale-warmth" { text "warmth" }

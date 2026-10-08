@@ -48,7 +48,7 @@ pub fn arc(tie: &Tie, mourned: bool) -> Arc {
 }
 
 /// Where each scale's figures fall across every tie of a world, for saying a standing relative to it.
-pub struct Relative { sorted: [Vec<i32>; 3], crowded: [Option<String>; 3] }
+pub struct Relative { sorted: [Vec<i32>; 3], crowded: [Option<String>; 3], common: [std::collections::BTreeSet<String>; 3] }
 impl Relative {
     pub fn new(world: &World, content: &Content) -> Self {
         let mut sorted = [Vec::new(), Vec::new(), Vec::new()];
@@ -58,12 +58,19 @@ impl Relative {
             }
         }
         for figures in &mut sorted { figures.sort_unstable(); }
+        // A word that more than a seventh of all ties wear tells one tie from another very little.
+        let mut common: [std::collections::BTreeSet<String>; 3] = Default::default();
+        for (at, name) in [ScaleName::Warmth, ScaleName::Trust, ScaleName::Respect].into_iter().enumerate() {
+            let mut counts = std::collections::BTreeMap::<String, usize>::new();
+            for value in &sorted[at] { *counts.entry(scales::read(content, name, *value).short()).or_default() += 1; }
+            common[at] = counts.into_iter().filter(|(_, count)| count * 7 > sorted[at].len()).map(|(word, _)| word).collect();
+        }
         let crowded = {
             let crowding = crate::ties::descriptor_crowding(world, content);
             let find = |scale: &str| crowding.iter().find(|crowd| crowd.scale == scale).filter(|crowd| u64::from(crowd.held) * 1000 > u64::from(crowd.of) * 600).map(|crowd| crowd.word.clone());
             [find("warmth"), find("trust"), find("respect")]
         };
-        Self { sorted, crowded }
+        Self { sorted, crowded, common }
     }
     /// How far up this world's figures a value stands, in thousandths.
     fn percentile(&self, scale: usize, value: i32) -> i64 {
@@ -86,7 +93,8 @@ pub enum Stands {
 }
 
 /// A tie told, with the parts a gate or a page looks at.
-pub struct TieTale { pub arc: Arc, pub told: Told, pub stands: Stands, pub contradicts_friend: bool }
+/// `skeleton` is the sentence with its people and days taken out: how it began, what it turned on and where it stands.
+pub struct TieTale { pub arc: Arc, pub told: Told, pub stands: Stands, pub contradicts_friend: bool, pub skeleton: String }
 
 pub struct TieTeller<'a> { world: &'a World, content: &'a Content, relative: Relative }
 
@@ -108,7 +116,7 @@ impl<'a> TieTeller<'a> {
         for (index, (scale, name, value)) in scales.into_iter().enumerate() {
             let word = scales::read(content, name, value).short();
             let percentile = self.relative.percentile(index, value);
-            let (distance, stands) = if self.relative.crowded[index].as_deref() == Some(word.as_str()) {
+            let (distance, stands) = if self.relative.common[index].contains(&word) {
                 // The word is the one most ties wear, so it says nothing: say how this tie stands among the rest.
                 (percentile.abs_diff(500) as i64, if percentile >= 800 { Stands::Than { scale, high: true } } else if percentile <= 200 { Stands::Than { scale, high: false } } else { Stands::Nothing })
             } else {
@@ -128,9 +136,11 @@ impl<'a> TieTeller<'a> {
     pub fn tell(&self, from: PlayerId, tie: &Tie, standing: Option<&Standing>) -> TieTale {
         let other = Told::naming(crate::history::player_name(self.world, self.content, tie.other), Entity::Player(tie.other));
         let shape = arc(tie, tie.outlived.is_some() || !self.world.players[tie.other.index()].is_alive());
+        let mut began_kind = String::new();
         let began = match tie.met {
             Some(event) => {
                 let kind = &self.content.chronicle_kinds[self.world.chronicle[event.index()].kind.index()].name;
+                began_kind = kind.clone();
                 let name = format!("tie-began-{kind}");
                 let name = if self.world.telling.template(&name).is_some() { name } else { "tie-began-other".to_owned() };
                 self.fill(&name, &[("{day}", self.number(self.day(event))), ("{other}", other.clone())])
@@ -148,7 +158,7 @@ impl<'a> TieTeller<'a> {
                 let act = self.fill(&format!("tie-act-{}", passed.bond.name()), &[("{other}", other.clone()), ("{day}", self.number(self.day(passed.first)))]);
                 if passed.count > 1 {
                     let (from_day, to_day) = (self.day(passed.first), self.day(passed.last));
-                    let often = self.fill(if from_day == to_day { "tie-often-one-day" } else { "tie-often" }, &[("{act}", act), ("{count}", self.number(passed.count)), ("{from}", self.number(self.day(passed.first))), ("{to}", self.number(self.day(passed.last)))]);
+                    let often = self.fill(if from_day == to_day { "tie-often-one-day" } else { "tie-often" }, &[("{act}", act), ("{times}", Told::from(crate::history::times_word(self.world, usize::try_from(passed.count).expect("a count fits")).as_str())), ("{from}", self.number(self.day(passed.first))), ("{to}", self.number(self.day(passed.last)))]);
                     often
                 } else { act }
             }
@@ -173,7 +183,7 @@ impl<'a> TieTeller<'a> {
         };
         let lead = self.fill(&wording, &[("{other}", other)]);
         let told = Told::join([lead, began, turn, friend, said].into_iter().filter(|part| !part.text.is_empty()), " ");
-        TieTale { arc: shape, told, stands, contradicts_friend }
+        TieTale { arc: shape, told, skeleton: format!("{}|{began_kind}|{}|{stands:?}", shape.name(), turning.map_or("-", |bond| bond.name())), stands, contradicts_friend }
     }
 }
 

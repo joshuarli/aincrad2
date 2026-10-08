@@ -61,6 +61,9 @@ template "biography-col-thousands" {
 template "biography-col-many-thousands" {
     text "tens of thousands of"
 }
+template "biography-times-0" {
+    text "never"
+}
 template "biography-times" {
     text "{count} times"
 }
@@ -69,6 +72,9 @@ template "biography-times-1" {
 }
 template "biography-times-2" {
     text "twice"
+}
+template "biography-count-0" {
+    text "no"
 }
 template "biography-count-1" {
     text "one"
@@ -192,3 +198,20 @@ template "biography-loot-claim" {
     text "Did most of the killing in {location} and watched the prize go to {other}."
     many "Did most of the killing in {location} and watched the prize go to {other}, {times} in all."
 }
+
+// A life's shape: a line that rests on the one before it, and where the living stand at the end.
+template "life-because" { text "{earlier}, and because of that, {later}" }
+template "life-because-2" { text "{earlier}; because of it, {later}" }
+template "life-now" { text "By the end they were a {career}, level {level}{after}." }
+template "life-now-unsettled" { text "By the end they had settled on no way of getting by, and stood at level {level}{after}." }
+template "life-after-level-up" { text ", still after the next level" }
+template "life-after-upgrade-weapon" { text ", still after a better blade" }
+template "life-after-acquire-item" { text ", still after something they needed" }
+template "life-after-earn-col" { text ", still after coin" }
+template "life-after-practice-craft" { text ", still at their craft" }
+template "life-after-discover" { text ", still after what lay past the known map" }
+template "life-after-clear-boss" { text ", still set on the boss" }
+template "life-after-sell-knowledge" { text ", still selling what they knew" }
+template "life-after-trade-for-profit" { text ", still trading for a profit" }
+template "life-after-keep-company" { text ", still keeping company" }
+template "life-after-stay-safe" { text ", still keeping out of harm's way" }

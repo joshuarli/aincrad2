@@ -1,0 +1,24 @@
+pack "telling"
+
+// A death told as an obituary and an aftermath, and the Monument that lists every one.
+
+template "obit-known" { text "They are remembered for this: {line}" }
+template "obit-unknown" { text "Little is told of them beyond the day they died." }
+template "obit-alone" { text "Nobody was with them." }
+template "obit-with" { text "{people}." }
+template "obit-did-fled" { text "{who} left the fight while it was going" }
+template "obit-did-left-them" { text "{who} ran and left them on the ground" }
+template "obit-did-fell" { text "{who} died in it too" }
+template "obit-did-stood" { text "{who} was there to the end and lived" }
+template "obit-false" { text "They had believed something of {place} that was not so." }
+
+template "after-mourned" { text "{people} mourned them." }
+template "after-heir" { text "{heir} was left {thing}." }
+template "after-home" { text "{heir} was left their home." }
+template "after-room" { text "{who} took the room they had slept in." }
+template "after-course" { text "{who} changed their way of getting by within days." }
+template "after-nothing" { text "Nothing in the record followed from it." }
+
+template "monument-row" { text "{who} died in {place}, {cause}." }
+template "monument-row-mourned" { text "{who} died in {place}, {cause}. {people} mourned them." }
+template "monument-note" { text "Every death in this stretch, in the order they came. Each opens how it came about, and what followed." }

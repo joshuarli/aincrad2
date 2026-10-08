@@ -26,29 +26,52 @@ impl Ctx<'_> {
         merged
     }
 
+    /// The life as paragraphs: each chapter of the biography with the outings that fell within its days.
+    fn story_chapters(&self,id:PlayerId)->Vec<Vec<StoryItem<'_,'_>>> {
+        let chapters=self.biographies.chapters(id);
+        let covered:BTreeSet<_>=self.biographies.lines(id).iter().flat_map(|line|&line.evidence).filter_map(|event|self.saved.world.chronicle.get(event.index()).and_then(|event|event.expedition)).collect();
+        let mut outings=self.expeditions_of(id).into_iter().filter(|expedition|!covered.contains(&expedition.id)).peekable();
+        let mut out:Vec<Vec<StoryItem>>=Vec::new();
+        for (at,chapter) in chapters.iter().enumerate() {
+            let until=chapters.get(at+1).map(|next|next[0].from);
+            let mut items=Vec::new();
+            for line in *chapter {
+                while let Some(expedition)=outings.next_if(|expedition|expedition.started<line.from) {items.push(StoryItem::Outing(expedition));}
+                items.push(StoryItem::Line(line));
+            }
+            // An outing that began before the next chapter does, and after this one's last line, ends this chapter.
+            while let Some(expedition)=outings.next_if(|expedition|until.is_none_or(|until|expedition.started<until)) {items.push(StoryItem::Outing(expedition));}
+            out.push(items);
+        }
+        let rest:Vec<_>=outings.map(StoryItem::Outing).collect();
+        if !rest.is_empty() {out.push(rest);}
+        out
+    }
+
     pub(super) fn person_story(&self,id:PlayerId)->String {
-        let merged=self.story_items(id);
+        let chapters=self.story_chapters(id);
         let nerve=self.biographies.nerve(id);
-        if merged.is_empty()&&nerve.is_empty() {return String::new();}
+        if chapters.is_empty()&&nerve.is_empty() {return String::new();}
         let opening=self.biographies.opening(id);
-        // A long life is cut before anything in the cut part is mentioned, so it queues no entries of its own.
-        let (front,between,back)=super::super::sheets::trimmed(merged,super::super::sheets::STORY_HEAD,super::super::sheets::STORY_TAIL);
-        let told=|item:StoryItem|match item {
-            StoryItem::Outing(expedition)=>{let (days,told)=self.expedition_told(expedition,id);context! {days,told=>html(told),why=>"",opens=>""}},
+        let told=|item:&StoryItem|match item {
+            StoryItem::Outing(expedition)=>{let (_,told)=self.expedition_told(expedition,id);context! {told=>html(told),why=>"",opens=>""}},
             StoryItem::Line(line)=>context! {
-                days=>if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())},
                 told=>html(self.told(&line.text,&line.mentions)),why=>html(self.why_link(id,line)),
                 opens=>html(self.fights(&line.evidence,&mut BTreeSet::new())+&self.work_chips(&line.evidence)+&self.expedition_chips(&line.evidence)),
             },
         };
-        let mut lines:Vec<_>=front.into_iter().map(told).collect();
-        if between>0 {lines.push(context! {days=>"",told=>super::super::sheets::gap_said(between),why=>"",opens=>""});}
-        lines.extend(back.into_iter().map(told));
+        let days=|items:&[StoryItem]|{
+            let day=|item:&StoryItem|match item {StoryItem::Line(line)=>(line.from.day(),line.to.day()),StoryItem::Outing(e)=>(e.started.day(),e.ended.map_or(e.started.day(),|at|at.day()))};
+            let (from,to)=(items.iter().map(|item|day(item).0).min().unwrap_or(0),items.iter().map(|item|day(item).1).max().unwrap_or(0));
+            if from==to {format!("Day {from}")} else {format!("Days {from}–{to}")}
+        };
+        let paragraphs:Vec<_>=chapters.iter().map(|items|context! {days=>days(items),lines=>items.iter().map(told).collect::<Vec<_>>()}).collect();
         let nerve:Vec<_>=nerve.iter().map(|line|context! {
             days=>if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())},
             told=>html(self.told(&line.text,&line.mentions)),why=>html(self.why_link(id,line)),
             opens=>html(self.fights(&line.evidence,&mut BTreeSet::new())),
         }).collect();
-        self.assets.render("life-story.html",context! {opening=>html(self.told(&opening.text,&opening.mentions)),lines,nerve})
+        let closing=self.biographies.closing(id).map(|closing|html(self.told(&closing.text,&closing.mentions)));
+        self.assets.render("life-story.html",context! {opening=>html(self.told(&opening.text,&opening.mentions)),paragraphs,closing,nerve})
     }
 }

@@ -40,6 +40,7 @@ mod renown;
 mod places;
 mod strata;
 mod presentation;
+mod monument;
 pub mod prose;
 pub use assets::Assets;
 use assets::html;
@@ -251,7 +252,7 @@ fn standing(saved:&SavedRun,world:&World)->SavedRun {
 
 /// The tabs of a run, in order: one for each floor completed, the floor the run was on when
 /// it stopped if anything was recorded after the last completion, and last the world.
-fn tabs(saved:&SavedRun)->Vec<Tab> {
+pub(crate) fn tabs(saved:&SavedRun)->Vec<Tab> {
     let content=&saved.content;let completed=floors::clears(&saved.world,content);
     let mut tabs=Vec::new();let mut since=None;
     for (index,clear) in completed.iter().enumerate() {
@@ -607,7 +608,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
         context! {anchor=>tab.anchor(index),title=>chapter.title,paragraphs}
     }).collect();
     let story=assets.render("story.html",context! {
-        dek,
+        dek,unscored=>if saved.decisions.is_empty() {Some(ctx.say_plain("reasons-unscored",&[]))} else {None},
         header=>html(panels::render(&ctx,tab,panels::Place::Header)),before=>html(panels::render(&ctx,tab,panels::Place::BeforeChapters)),
         chapters=>told,after=>html(panels::render(&ctx,tab,panels::Place::AfterChapters)),
     });

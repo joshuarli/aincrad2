@@ -1574,7 +1574,7 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
     for term in [Term::Background(background.id),Term::Trait(bold.id),Term::Trait(hardy.id),Term::Trait(insects.id),Term::Trait(sword.id),Term::Trait(parry.id)] {assert!(who.contains(&format!("data-term=\"{}\"",key(term))),"{} opens from the sheet",key(term));}
     // The life story opens on who they were, before its first day.
     let story=unlinked(sheet.split("<h3>Life story</h3>").nth(1).unwrap());
-    assert!(story.starts_with(&format!("<ol class=\"story\"><li>{outside}, {} and hardy, afraid of insects</li><li><span class=\"day\">",bold.low[3].to_lowercase())),"{story}");
+    assert!(story.starts_with(&format!("<div class=\"story life\"><p class=\"lede\">{outside}, {} and hardy, afraid of insects</p><p class=\"chapter\"><span class=\"day\">",bold.low[3].to_lowercase())),"{story}");
     // Each entry says what its kind of trait is, in the pack's words and the stats' own.
     let row=|text:&str,label:&str|text.split(&format!("<dt>{label}</dt><dd>")).nth(1).map(|rest|rest.split("</dd>").next().unwrap().to_owned());
     let entry=|term:Term|{let key=key(term);(sheet_in(&library,&key).split("data-eyebrow=\"").nth(1).unwrap().split('"').next().unwrap().to_owned(),entry_text(&library,&key))};
@@ -1949,7 +1949,7 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     let (lower,upper)=(unlinked(lower_story),unlinked(upper_story));
     let (world_guide,world_story)=tab_panels(&html,"world");let whole=unlinked(world_story);
     assert!(lower.contains("6 players began in Town of Beginnings.")&&lower.contains("On day 5, the players defeated Illfang the Kobold Lord and cleared floor 1. 6 of 6 players were alive to go on."),"{lower}");
-    assert!(lower.contains("A history of 6 players as it stood when floor 1 fell, on day 5.")&&lower.contains("By the time floor 1 fell, players had visited")&&!lower.contains("died"),"{lower}");
+    assert!(lower.contains("A history of 6 players as it stood when floor 1 fell, on day 5.")&&lower.contains("By the time floor 1 fell, players had visited")&&!lower.contains("died"),"{}",lower.find("died").map(|at|lower[at.saturating_sub(120)..(at+60).min(lower.len())].to_owned()).unwrap_or_default());
     assert!(upper.contains("6 of 6 players were alive when floor 1 fell on day 5. The objective that followed was Asterius the Taurus King, the floor boss of floor 2;"),"{upper}");
     assert!(upper.contains("The first death after floor 1 fell was")&&upper.contains("on day 7")&&upper.contains("On day 9, the players defeated Asterius the Taurus King and cleared floor 2. 5 of 6 players were alive to go on."),"{upper}");
     assert!(upper.contains("By the time floor 2 fell, players had visited")&&!upper.contains("began in"),"a floor's tab stands where its boss fell");

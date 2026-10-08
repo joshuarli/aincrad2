@@ -86,7 +86,8 @@ impl Bond {
     pub fn valence(self)->Valence {
         match self {
             Self::Befriended|Self::SavedBy|Self::Saved|Self::KeptWordTo|Self::WordKeptBy|Self::Tended|Self::TendedBy|Self::KeptCompany|Self::Taught|Self::TaughtBy|Self::NamedHeir|Self::NamedHeirBy|Self::InheritedFrom|Self::LeftTo=>Valence::Warm,
-            Self::LeftBehindBy|Self::LeftBehind|Self::BrokeWordTo|Self::WordBrokenBy|Self::TurnedAway|Self::TurnedAwayBy|Self::MisledBy|Self::Misled=>Valence::Harm,
+            // A proposal turned down is how a crowded world says no, and is no harm to a tie: faith broken, abandonment and lies are.
+            Self::LeftBehindBy|Self::LeftBehind|Self::BrokeWordTo|Self::WordBrokenBy|Self::MisledBy|Self::Misled=>Valence::Harm,
             _=>Valence::Neutral,
         }
     }

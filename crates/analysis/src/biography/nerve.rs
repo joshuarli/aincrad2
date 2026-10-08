@@ -12,7 +12,7 @@ impl Context<'_> {
             let held=tests.iter().filter(|event|self.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::Held)).count();
             let highest=tests.iter().map(|event|self.content.nerve_entries[usize::try_from(event.value).expect("nerve entry fits")].level).max().expect("at least one test");
             let marks=self.list(tests.iter().map(|event|self.content.nerve_entries[usize::try_from(event.value).expect("nerve entry fits")].mark).collect::<std::collections::BTreeSet<_>>().into_iter().map(|kind|crate::told::Told::naming(&self.content.traits[kind.index()].title.to_lowercase(),crate::told::Entity::Trait(kind))));
-            lines.push(self.told(first.time,last.time,"biography-nerve-course",vec![("{level}",crate::scales::numeral(highest).into()),("{breaks}",(tests.len()-held).to_string().into()),("{holds}",held.to_string().into()),("{marks}",marks)],tests.iter().map(|event|event.id).collect()).line);
+            lines.push(self.told(first.time,last.time,"biography-nerve-course",vec![("{level}",crate::scales::numeral(highest).into()),("{breaks}",self.times(tests.len()-held)),("{holds}",self.times(held)),("{marks}",marks)],tests.iter().map(|event|event.id).collect()).line);
         }
         for kind in [ChronicleName::Confided,ChronicleName::TurnedBack,ChronicleName::PushedOn] {
             if let Some(event)=events.iter().rev().find(|event|self.content.runtime.chronicle_name(event.kind)==Some(kind)) {
@@ -39,7 +39,7 @@ mod tests {
         world.chronicle=vec![ChronicleEvent {id:EventId(0),time:SimTime(1440),kind:broke,actors:vec![PlayerId(0)],location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,fact:None,value:entry(1,false),second:Some(0),expedition:None},ChronicleEvent {id:EventId(1),time:SimTime(2880),kind:held,actors:vec![PlayerId(0)],location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,fact:None,value:entry(3,true),second:Some(0),expedition:None}];
         world.time=SimTime(3000);world.players[0].nerve.course.marks.clear();
         let index=BiographyIndex::new(&world,&content,&[100,100]);let chapter=index.nerve(PlayerId(0));assert_eq!(chapter.len(),1);
-        assert!(chapter[0].text.contains("level III"));assert!(chapter[0].text.contains("1 broken, 1 held"));assert_eq!(chapter[0].evidence,vec![EventId(0),EventId(1)]);
+        assert!(chapter[0].text.contains("level III"));assert!(chapter[0].text.contains("broke once and held once"));assert_eq!(chapter[0].evidence,vec![EventId(0),EventId(1)]);
         assert!(index.nerve(PlayerId(1)).is_empty());
     }
 }

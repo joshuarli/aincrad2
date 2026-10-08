@@ -23,6 +23,8 @@ fn packing(scene:&Scene,id:PlayerId,to:LocationId)->Vec<Act> {
     pack(&Deliberation::new(&view,&scene.content),&scene.content,&Action::Travel {to},&mut acts);
     acts
 }
+/// Emptying a full pack is no packing for a trip: nothing is taken, bought or hung.
+fn only_shedding(acts:&[Act])->bool {acts.iter().all(|act|matches!(act,Act::SellStock {..}|Act::Sell {..}|Act::Stow {..}))}
 fn believe(scene:&mut Scene,id:PlayerId,name:FactName,place:LocationId,value:i32) {scene.believe(id,name,u32::from(place.0),0,value);}
 
 fn full_pack_scene()->Scene {
@@ -156,9 +158,9 @@ fn unload_full_pack_prepares_the_held_unsafe_trip_before_its_first_safe_hop() {
     let mut scene=market_via_village();
     scene.observers[0].me.location=LocationId(2);
     let plan=|steps:Vec<BoundStep>|IntentionStatus {goal:0,method:MethodId(0),step:0,steps:steps.try_into().unwrap(),last_step_at:SimTime::ZERO,assumptions:[].into(),utility:4000,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:[].into()};
-    assert!(packing(&scene,PlayerId(0),LocationId(0)).is_empty(),"a direct safe journey asks for no wilderness packing");
+    assert!(only_shedding(&packing(&scene,PlayerId(0),LocationId(0))),"a direct safe journey asks for no wilderness packing");
     scene.observers[0].mind.intention=Some(plan(vec![BoundStep::Action(Action::Travel {to:LocationId(0)}),BoundStep::Action(Action::Travel {to:LocationId(1)})]));
-    assert!(packing(&scene,PlayerId(0),LocationId(0)).is_empty(),"a later unsafe step does not change the current safe trip");
+    assert!(only_shedding(&packing(&scene,PlayerId(0),LocationId(0))),"a later unsafe step does not change the current safe trip");
     scene.observers[0].mind.intention=Some(plan(vec![BoundStep::Action(Action::Travel {to:LocationId(1)})]));
     assert!(packing(&scene,PlayerId(0),LocationId(0)).contains(&Act::SellStock {vendor:VendorId(1),stock:Stock::Metal,amount:20}),"the market must shed the load before travel through the village resumes");
 }
@@ -175,7 +177,7 @@ fn unload_full_pack_prepares_resumed_fieldwork_before_its_first_safe_hop() {
         assert!(packing(&scene,PlayerId(0),LocationId(0)).contains(&Act::SellStock {vendor:VendorId(1),stock:Stock::Metal,amount:20}),"returning to the prior fieldwork site must shed the load at the market");
     }
     scene.observers[0].mind.intention=Some(plan(vec![BoundStep::Action(Action::Travel {to:LocationId(1)}),BoundStep::Action(Action::Wait {minutes:10}),BoundStep::Action(Action::Travel {to:LocationId(1)})]));
-    assert!(packing(&scene,PlayerId(0),LocationId(0)).is_empty(),"waiting does not resume a prior site or prepare a future wilderness trip");
+    assert!(only_shedding(&packing(&scene,PlayerId(0),LocationId(0))),"waiting does not resume a prior site or prepare a future wilderness trip");
 }
 
 #[test]
@@ -376,4 +378,19 @@ fn shelf_index_brew_candidates_and_diagnostic_counts_equal_the_full_recipe_scan(
         let mut reference_tallies=Tallies::new(0);reference_tallies.merge(&mut reference_counts);
         assert_eq!(actual_tallies,reference_tallies,"diagnostic case {case}");
     }
+}
+
+/// Two hubs reach each other in no time, so a person at one could be sent to the other to unload and sent
+/// straight back by a trip whose next stop is safe: arriving must do what the return came for.
+#[test]
+fn a_full_pack_is_emptied_where_it_can_be_whatever_the_trip_does_next() {
+    use a2_base::SimTime;
+    use a2_protocol::IntentionStatus;
+    let mut scene=market_via_village();
+    scene.observers[0].me.location=LocationId(2);
+    scene.observers[0].mind.intention=Some(IntentionStatus {goal:0,method:MethodId(0),step:0,steps:vec![BoundStep::Action(Action::Travel {to:LocationId(0)})].try_into().unwrap(),last_step_at:SimTime::ZERO,assumptions:[].into(),utility:4000,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:Default::default()});
+    assert_eq!(unloading_trip(&scene),None,"it is standing where the load can be shed");
+    let acts=packing(&scene,PlayerId(0),LocationId(0));
+    assert!(acts.contains(&Act::SellStock {vendor:VendorId(1),stock:Stock::Metal,amount:20}),"so it is shed, though the next stop is safe and nothing is packed for it: {acts:?}");
+    assert!(only_shedding(&acts));
 }

@@ -9,6 +9,7 @@ use crate::{character,history,stories::StoryLine,told::{Entity,Mentioned,Told}};
 mod fare;
 mod work;
 mod nerve;
+pub mod shape;
 
 // This is a display ceiling, never a target number of beats for a life.
 pub const MAX_BIOGRAPHY_LINES:usize=12;
@@ -38,7 +39,7 @@ impl BiographyLine {
 
 /// Build once per saved run so all cards share event indexing and story recognition.
 /// Text never uses current memory-ring slots to explain an earlier decision.
-pub struct BiographyIndex {players:Vec<Vec<BiographyLine>>,openings:Vec<Told>,nerve:Vec<Vec<BiographyLine>>}
+pub struct BiographyIndex {players:Vec<Vec<BiographyLine>>,starts:Vec<Vec<usize>>,openings:Vec<Told>,closings:Vec<Option<Told>>,nerve:Vec<Vec<BiographyLine>>}
 impl BiographyIndex {
     /// The lives as the chronicle alone tells them, with no recognised shape and no kept fight.
     pub fn new(world:&World,content:&Content,scores:&[i64])->Self {Self::with(world,content,scores,&[],&[])}
@@ -65,13 +66,26 @@ impl BiographyIndex {
             for candidate in life.iter().filter(|candidate|!candidate.mandatory) {*several.entry(candidate.line.kind).or_default()+=1;}
             for (kind,count) in several {common.several.entry(kind).or_default().push(count);}
         }
-        let players=lives.into_iter().map(|life|select(context.merged(life,&common),world.players.len())).collect();
+        let mut players=Vec::with_capacity(lives.len());let mut starts=Vec::with_capacity(lives.len());
+        for life in lives {
+            let joined=context.join_caused(select(context.merged(life,&common),world.players.len()));
+            let (lines,turns):(Vec<_>,Vec<_>)=joined.into_iter().unzip();
+            starts.push(shape::cut(&turns));players.push(lines);
+        }
         let openings=world.players.iter().map(|player|context.opening(player.id)).collect();
+        let closings=world.players.iter().map(|player|context.closing(player.id)).collect();
         let nerve=world.players.iter().map(|player|context.nerve_chapter(player.id)).collect();
-        Self {players,openings,nerve}
+        Self {players,starts,openings,closings,nerve}
     }
     pub fn nerve(&self,player:PlayerId)->&[BiographyLine] {&self.nerve[player.index()]}
     pub fn lines(&self,player:PlayerId)->&[BiographyLine] {&self.players[player.index()]}
+    /// The life cut into chapters at its turns: a change of way of getting by, a break of nerve.
+    pub fn chapters(&self,player:PlayerId)->Vec<&[BiographyLine]> {
+        let (lines,starts)=(&self.players[player.index()],&self.starts[player.index()]);
+        starts.iter().enumerate().map(|(at,from)|&lines[*from..starts.get(at+1).copied().unwrap_or(lines.len())]).filter(|chapter|!chapter.is_empty()).collect()
+    }
+    /// Where a living person stands at the end of what is told.
+    pub fn closing(&self,player:PlayerId)->Option<&Told> {self.closings[player.index()].as_ref()}
     /// Who the person was when they arrived, which a life story opens on. It is of no day
     /// and no event, so it stands apart from the lines and is never one of the twelve.
     pub fn opening(&self,player:PlayerId)->&Told {&self.openings[player.index()]}
@@ -116,9 +130,9 @@ struct Weighed {candidate:Candidate,held:usize}
 /// told first whatever it is. Two lines of a theme at most, and one of a theme whose lines
 /// say the same thing differently, keep one part of a life from crowding out the rest.
 /// Nothing is added to fill spare space.
-fn select(mut candidates:Vec<Weighed>,lives:usize)->Vec<BiographyLine> {
+fn select(mut candidates:Vec<Weighed>,lives:usize)->Vec<(BiographyLine,bool)> {
     candidates.sort_by_key(|Weighed {candidate,held}|(std::cmp::Reverse(candidate.mandatory),*held,std::cmp::Reverse(candidate.emphasis),std::cmp::Reverse(candidate.score),candidate.line.from,candidate.line.evidence.clone()));
-    let mut selected:Vec<BiographyLine>=Vec::new();let mut covered=BTreeSet::new();let mut texts=BTreeSet::new();
+    let mut selected:Vec<(BiographyLine,bool)>=Vec::new();let mut covered=BTreeSet::new();let mut texts=BTreeSet::new();
     let mut themes=BTreeMap::<Theme,usize>::new();
     for Weighed {candidate,held} in candidates {
         if selected.len()==MAX_BIOGRAPHY_LINES{break;}
@@ -127,9 +141,14 @@ fn select(mut candidates:Vec<Weighed>,lives:usize)->Vec<BiographyLine> {
             if themes.get(&candidate.theme).is_some_and(|count|*count>=room)||held*(selected.len()+1)>lives{continue;}
             if !candidate.line.evidence.is_empty()&&candidate.line.evidence.iter().all(|id|covered.contains(id))||texts.contains(&candidate.line.text){continue;}
         }
-        texts.insert(candidate.line.text.clone());covered.extend(candidate.line.evidence.iter().copied());*themes.entry(candidate.theme).or_default()+=1;selected.push(candidate.line.line);
+        texts.insert(candidate.line.text.clone());covered.extend(candidate.line.evidence.iter().copied());*themes.entry(candidate.theme).or_default()+=1;selected.push((candidate.line.line,matches!(candidate.theme,Theme::Career|Theme::Nerve)));
     }
-    selected.sort_by_key(|line|(line.from,line.evidence.first().copied().unwrap_or(EventId(u32::MAX))));selected
+    selected.sort_by_key(|(line,_)|(line.from,line.evidence.first().copied().unwrap_or(EventId(u32::MAX))));selected
+}
+/// The wording of a template that `key` chooses among its numbered wordings (`-2`, `-3`), the same every time.
+fn shape_name(base:&str,key:u32)->String {
+    // Two wordings are authored for each template of a life's shape.
+    if key%2==0 {base.to_owned()} else {format!("{base}-2")}
 }
 /// What a line read out of a kept fight is counted as: it is the narrator's sentence and comes of no template here.
 const KEPT_FIGHT:&str="kept-fight";
@@ -842,7 +861,7 @@ mod tests {
         let lives=recognising(&world,&content);
         let told=|player:u32|lives.lines(PlayerId(player)).iter().filter(|line|!line.evidence.is_empty()).map(|line|(line.text.clone(),line.evidence.clone())).collect::<Vec<_>>();
         // Two people each turned away with a break cited is one counted line of a life, naming both; the second refusal of the same person is not one more.
-        assert_eq!(told(0),[("Turned away proposals from Riku Sasaki and Mio Abe, 2 in all, each citing a promise already broken.".to_owned(),[0,1,2,3,4,6].map(EventId).to_vec())]);
+        assert_eq!(told(0),[("Turned away proposals from Riku Sasaki and Mio Abe, two in all, each citing a promise already broken.".to_owned(),[0,1,2,3,4,6].map(EventId).to_vec())]);
         // Whoever was turned away has it from their side, each naming the other and never themself.
         assert_eq!(told(2),[("Had a proposal refused by Shun Ito, who cited an earlier broken promise.".to_owned(),[2,3,4].map(EventId).to_vec())]);
         assert_eq!(told(1),[("Had a proposal refused by Shun Ito, who cited an earlier broken promise.".to_owned(),[0,1,6].map(EventId).to_vec())]);

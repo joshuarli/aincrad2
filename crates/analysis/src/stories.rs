@@ -192,7 +192,7 @@ impl Teller<'_> {
         for piece in pieces {
             match piece {
                 Piece::Text(text) => told.push(text.as_str()),
-                Piece::Count => told.push(matches.len().to_string().as_str()),
+                Piece::Count => told.push(crate::history::amount_word(self.world, matches.len()).as_str()),
                 Piece::FirstDay => told.push(self.day(first)),
                 Piece::LastDay => told.push(self.day(last)),
                 Piece::Others => told.push(self.row(others.iter().map(|other| self.person(*other)).collect())),

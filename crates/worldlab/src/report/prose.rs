@@ -159,11 +159,12 @@ pub fn measure(saved:&SavedRun,render:bool)->Prose {
             rows+=1;
             let words:Vec<&str>=tale.told.text.split_whitespace().collect();
             if words.windows(3).any(|run|run[0]=="and"&&run[1].chars().all(|letter|letter.is_ascii_digit())&&run[2].starts_with("more")) {cut+=1;}
-            *triples.entry(format!("{:?} {:?}",tale.arc,tale.stands)).or_default()+=1;
+            *triples.entry(tale.skeleton.clone()).or_default()+=1;
             if ctx.tie_teller().shows_crowded(&tale.stands) {crowded_shown+=1;}
             sentences.ties.push(Sentence {text:tale.told.text.clone(),evidence:true});
         }
     }
+    if std::env::var_os("A2_PROSE_DEBUG").is_some() {let mut v:Vec<_>=triples.iter().collect();v.sort_by_key(|(_,n)|std::cmp::Reverse(**n));for (k,n) in v.iter().take(8) {eprintln!("{n:5} {k}");}}
     let modal=triples.values().copied().max().unwrap_or(0);
     // Fame is read on the people rather than on ties.
     let mut fame=BTreeMap::<&'static str,usize>::new();
@@ -205,7 +206,7 @@ pub fn measure(saved:&SavedRun,render:bool)->Prose {
         Measure {name:"ended outings told without a verdict",now:unjudged.to_string(),gate:"0".into(),met:Some(unjudged==0)},
         Measure {name:"outings told twice in one life",now:doubled.to_string(),gate:"0".into(),met:Some(doubled==0)},
         Measure {name:"tie rows cut off with 'and N more'",now:format!("{} ({cut} of {rows})",permille(share(cut,rows))),gate:"0".into(),met:Some(cut==0)},
-        Measure {name:"modal descriptor triple, share of told tie rows",now:permille(share(modal,rows)),gate:format!("under {}",permille(MAX_MODAL_DESCRIPTORS)),met:Some(share(modal,rows)<MAX_MODAL_DESCRIPTORS)},
+        Measure {name:"modal tie sentence skeleton, share of told tie rows",now:permille(share(modal,rows)),gate:format!("under {}",permille(MAX_MODAL_DESCRIPTORS)),met:Some(share(modal,rows)<MAX_MODAL_DESCRIPTORS)},
         Measure {name:"crowded words shown as if they told ties apart",now:crowded.to_string(),gate:"0".into(),met:Some(crowded==0)},
         Measure {name:"grammar defect hits in told sentences",now:found.values().map(|(hits,_)|hits).sum::<usize>().to_string(),gate:"0".into(),met:Some(found.is_empty())},
         Measure {name:"grammar defect hits in chronicle sentences",now:chronicle_found.values().map(|(hits,_)|hits).sum::<usize>().to_string(),gate:"0".into(),met:Some(chronicle_found.is_empty())},
@@ -282,7 +283,7 @@ pub fn packet(saved:&SavedRun)->String {
         for item in ctx.story_items(id) {
             match item {
                 StoryItem::Line(line)=>writeln!(out,"{}",line.render(false)).expect("string write"),
-                StoryItem::Outing(expedition)=>{let (days,told)=ctx.expedition_told(expedition,id);writeln!(out,"{days} · {}",plain(&told)).expect("string write");},
+                StoryItem::Outing(expedition)=>{let days=ctx.expedition_told(expedition,id).0;writeln!(out,"{days} · {}",ctx.outings.tell(expedition,Some(id)).map_or_else(String::new,|(_,told)|told.text)).expect("string write");},
             }
         }
         for line in ctx.biographies.nerve(id) {writeln!(out,"{}",line.render(false)).expect("string write");}

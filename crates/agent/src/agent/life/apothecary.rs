@@ -76,6 +76,11 @@ fn unload_destination(view:&Deliberation,content:&Content)->Option<LocationId> {
         })
         .filter_map(|place|route(view,content,place.id).map(|(_,minutes)|(minutes,place.id!=view.me.location,place.id))).min().map(|(_,_,place)|place)
 }
+// A full pack at a place that can take what is surplus is emptied there, whatever the trip does next:
+// the return that sent them here only helps if arriving does what it came for.
+fn sheds_here(view:&Deliberation,content:&Content)->bool {
+    view.me.pack.used>=view.me.pack.places&&!group_follower(view)&&view.me.raid.is_none()&&unload_destination(view,content)==Some(view.me.location)
+}
 fn share(amount:u32,permille:u16)->u32 {u32::try_from(mul_div(i64::from(amount),i64::from(permille),1000)).expect("a share fits")}
 
 pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
@@ -207,7 +212,8 @@ pub(in crate::agent) fn pack(view:&Deliberation,content:&Content,action:&Action,
     let here=view.me.location;
     if !content.locations[here.index()].safe {return;}
     let leaving=match action {Action::Travel {to}=>packing_destination(view,content,*to),_=>None};
-    let Some(to)=leaving.or_else(||if group_follower(view)&&!view.me.pack.packed {hunting_zone(view,content,false)}else{None}) else {return;};
+    let unload_only=leaving.is_none()&&sheds_here(view,content);
+    let Some(to)=leaving.or_else(||if group_follower(view)&&!view.me.pack.packed {hunting_zone(view,content,false)}else{None}).or(unload_only.then_some(here)) else {return;};
     // How much: by how far the place is believed to be above them, whether anyone comes
     // along, and how far it is to go back for more.
     let margin=u32::try_from((zone_danger(view,content,to).unwrap_or(i32::from(view.me.level))-i32::from(view.me.level)).clamp(0,i32::from(rules.belt_places))).expect("clamped");
@@ -221,6 +227,8 @@ pub(in crate::agent) fn pack(view:&Deliberation,content:&Content,action:&Action,
         if !list.contains(kind)&&(alone||*kind!=RemedyKind::FireFlask) {list.push(*kind);}
     }
     list.truncate(places);
+    // Emptying a full pack is not a trip, so nothing is hung or bought for one.
+    if unload_only {list.clear();}
     let home=view.me.home.as_deref().filter(|home|content.dwellings[home.dwelling.index()].location==here);
     let mut budget=share(super::discretionary_col(view,content,acts),rules.spend_share);
     let mut free=u32::from(view.me.pack.places.saturating_sub(view.me.pack.used));

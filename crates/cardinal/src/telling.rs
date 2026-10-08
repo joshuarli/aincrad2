@@ -67,6 +67,12 @@ pub fn compile(tree: &Path, world: &Content) -> Result<TellingPack> {
     for (kind, said) in world.chronicle_kinds.iter().zip(sentences) {
         told.push(said.ok_or_else(|| Error::new(format!("chronicle kind {} has no sentence; every kind is told in words", kind.name)))?);
     }
+    // A reason is said in a clause that counted for a choice and one that counted against it, for every consideration there is.
+    for consideration in &world.considerations {
+        for name in [format!("reason-{}", consideration.name), format!("reason-{}-against", consideration.name)] {
+            if !templates.iter().any(|template| template.name == name) { return Err(Error::new(format!("the telling pack has no template {name}: consideration {} must be said both ways", consideration.name))); }
+        }
+    }
     for required in a2_content::telling::REQUIRED_TEMPLATES { if !templates.iter().any(|template| template.name == *required) { return Err(Error::new(format!("the telling pack has no template {required}, which a teller asks for"))); } }
     for storylet in world.storylets.iter().filter(|def| !world.is_retired(def.id)) {
         if !templates.iter().any(|template| template.name == storylet.present) { return Err(Error::new(format!("storylet {} presents itself as {}, which is no template", storylet.name, storylet.present))); }
@@ -138,6 +144,7 @@ mod tests {
             }
             for storylet in &world.storylets { text.push_str(&format!("template {:?} {{ text \"offer\" }}\n", storylet.present)); }
             for name in a2_content::telling::REQUIRED_TEMPLATES { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); }
+            for consideration in &world.considerations { for name in [format!("reason-{}", consideration.name), format!("reason-{}-against", consideration.name)] { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); } }
             text
         };
         let missing = compile(&only("missing", &every("death", "unused")), &world).unwrap_err().to_string();

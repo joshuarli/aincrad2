@@ -4,6 +4,9 @@
   something false, where they were, who was with them, what they carried, and what they chose.
 #}
 <p class="lede">{{ lede }}</p>
+<p class="obituary">{{ obituary }}</p>
+{% if aftermath %}<h3>Afterwards</h3>
+<p class="aftermath">{{ aftermath }}</p>{% endif %}
 {# Said plainly: whether the death followed from something false, and whose word it was. #}
 {% for verdict in verdicts %}<p class="verdict"{% if verdict.false %} data-verdict="false"{% endif %}>{{ verdict.said }}</p>{% endfor %}
 {% for held in also_wrong %}<p class="verdict" data-verdict="false">In the half day before, they also acted on this: {{ belief(held) }}.</p>{% endfor %}
@@ -15,7 +18,7 @@
 </ol>
 {# The decisions of the half day before, earliest first, and the first that was close. #}
 {% if not chain %}
-    <p class="note">{{ unchosen }}</p>
+    {% if unchosen %}<p class="note">{{ unchosen }}</p>{% endif %}
 {% else %}
     <h3>Close calls</h3>
     <p>{{ close_said }}</p>

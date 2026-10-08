@@ -171,6 +171,18 @@ pub fn cause_shares(world:&World,content:&Content)->Vec<CauseShare> {
     shares.retain(|share|share.events>0);shares
 }
 
+/// How many, said as the telling pack says a count: in a word up to three and by how much past that,
+/// since a figure is for a record, a first or a last.
+pub fn amount_word(world: &World, count: usize) -> String {
+    let word = |name: String| world.telling.template(&name).unwrap_or_else(|| panic!("missing template {name}")).text.clone();
+    match count { 0..=3 => word(format!("biography-count-{count}")), 4..=9 => word("biography-amount-several".into()), 10..=29 => word("biography-amount-many".into()), 30..=99 => word("biography-amount-dozens".into()), 100..=999 => word("biography-amount-hundreds".into()), _ => word("biography-amount-thousands".into()) }
+}
+
+/// How often, in the same terms: "twice", "three times", "many times".
+pub fn times_word(world: &World, count: usize) -> String {
+    match count { 1 => "once".to_owned(), 2 => "twice".to_owned(), _ => format!("{} times", amount_word(world, count)) }
+}
+
 /// One event's chain. Whoever asks about many events builds a `Causes` once instead.
 pub fn causal_chain(world: &World, event: EventId) -> Vec<&ChronicleEvent> { Causes::new(world).chain(event) }
 

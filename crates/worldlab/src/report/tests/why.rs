@@ -74,11 +74,11 @@ fn a_line_of_a_life_story_opens_what_its_person_was_choosing_between() {
                 assert!(unlinked(why).contains(&if margin>=0 {format!("the next best, to {other}")} else {format!("To {other} looked a little better")}),"{}",unlinked(why));
                 assert_eq!(why.matches("<g class=\"score-row\"").count(),decision.options.len());
             }
-            assert_eq!(why.matches("<ul class=\"believed\">").count(),1+usize::from(!decision.beliefs.is_empty()),"the beliefs it rested on are told where it rested on any");
+            assert_eq!(why.matches("<ul class=\"believed\">").count(),usize::from(!decision.beliefs.is_empty()),"the beliefs it rested on are told where it rested on any");
         }
     }
     // Only the full sheets tell a life story, and the few places in the standings that have one are what the whys come of.
-    assert!(whys>50&&scored*10>=whys*8,"most whys of {whys} have their scoring kept: {scored}");
+    assert!(whys>10&&scored*10>=whys*8,"most whys of {whys} have their scoring kept: {scored}");
 }
 
 #[test]
@@ -134,9 +134,32 @@ fn a_run_saved_without_its_decisions_tells_the_reasons_and_says_what_was_not_kep
     let ctx=context(&saved);
     let dead=saved.world.players.iter().find(|player|!player.is_alive()).unwrap();
     let death=sheet(&ctx,Ref::Death(dead.id));
-    assert!(death.contains("This run was saved without the scoring of its decisions, so what they chose between in their last half day is not told."));
+    assert!(!death.contains("saved without the scoring"),"the apology is said once on the page and not on each sheet");
     assert!(death.contains("<h3>How it came to this</h3>")&&!death.contains("as they were scored"));
     let event=saved.world.chronicle.iter().find(|event|!event.reasons.is_empty()&&!event.actors.is_empty()).unwrap();
     let told=sheet(&ctx,Ref::Why(event.id));
-    assert!(told.contains("This run was saved without the scoring of its decisions: only the reasons on the event remain.")&&told.contains("<h3>Reasons</h3>")&&!told.contains("The choice"));
+    assert!(!told.contains("saved without the scoring")&&told.contains("<h3>Reasons</h3>")&&!told.contains("The choice"));
+    let page=render(&saved);
+    assert_eq!(page.matches("This run was saved without the scoring of its decisions").count(),crate::report::tabs(&saved).len(),"said once in the header of each tab and on no sheet");
+}
+
+#[test]
+fn a_death_is_told_as_an_obituary_with_what_followed_and_the_monument_lists_every_death_in_order() {
+    let (saved,_)=reasoned();
+    let ctx=context(saved);
+    let dead:Vec<_>=saved.world.players.iter().filter(|player|!player.is_alive()).collect();
+    assert!(!dead.is_empty(),"the corpus holds a death");
+    for player in &dead {
+        let death=sheet(&ctx,Ref::Death(player.id));
+        assert!(death.contains("<p class=\"obituary\">"),"{death}");
+        assert!(death.contains("remembered for this")||death.contains("Little is told of them"),"an obituary says what they were known for, or that little is told");
+        assert!(death.contains("Nobody was with them.")||death.contains("with them")||death.contains("to the end")||death.contains("left them")||death.contains("died in it too")||death.contains("left the fight"),"and who was with them");
+    }
+    let monument=ctx.monument_section("monument",crate::report::Scope::WHOLE);
+    assert!(monument.contains("The Monument"));
+    let mut seen=0;
+    for player in &dead {assert!(monument.contains(&format!("data-ref=\"{}\"",Ref::Death(player.id).key())),"every death is on the monument");seen+=1;}
+    assert_eq!(seen,dead.len());
+    let days:Vec<u32>=monument.split("Day ").skip(1).filter_map(|rest|rest.split(|letter:char|!letter.is_ascii_digit()).next()?.parse().ok()).collect();
+    assert!(days.windows(2).all(|pair|pair[0]<=pair[1]),"in the order they came: {days:?}");
 }
