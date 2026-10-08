@@ -89,6 +89,17 @@ fn make_fixture()->SavedRun {
     let (story,story_program,recognised)=story_runtime(&content,&world);
     SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]}
 }
+/// The worlds of the floors a corpus run completed, as a saved run keeps them: each as the run stood when its boss fell.
+fn floors_completed(world:&World,seed:u64)->Vec<crate::storage::FloorSnapshot> {
+    static THEN:[std::sync::OnceLock<Vec<crate::storage::FloorSnapshot>>;4]=[const {std::sync::OnceLock::new()};4];
+    THEN[usize::try_from(seed-1).unwrap()].get_or_init(||{
+        floors::clears(world,world.content.as_ref()).into_iter().map(|clear|{
+            let mut then=World::new(crate::test_support::content(),&battle().0,seed);
+            then.run_until(clear.time);
+            crate::storage::FloorSnapshot {floor:clear.floor,boss:clear.boss,time:clear.time,world:then}
+        }).collect()
+    }).clone()
+}
 /// Recorded fights from a fixed eight-day corpus, reused without rerunning decisions.
 fn corpus(seed:u64)->&'static World {
     static WORLDS:[std::sync::OnceLock<World>;4]=[const {std::sync::OnceLock::new()};4];
@@ -112,9 +123,10 @@ fn fame_fixture()->&'static SavedRun {
             final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new(),
         };
         let (story,story_program,recognised)=story_runtime(&content,&world);
+        let floors=floors_completed(&world,world.seed);
         SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),
             codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},
-            story,story_program,recognised,world,inputs:vec![],floors:vec![]}
+            story,story_program,recognised,world,inputs:vec![],floors}
     })
 }
 /// Reads the run's chronicle for stories again, after a test has written events into it.
@@ -764,7 +776,8 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
         assert!(world.fights.len()>=10,"seed {seed} kept only {} fights",world.fights.len());
         let meta=RunMeta {format:RUN_FORMAT,seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         let (story,story_program,recognised)=story_runtime(&content,&world);
-        let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]};
+        let floors=floors_completed(&world,seed);
+        let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors};
         let ctx=context(&saved);
         // What the tellings recall from before each fight is in the dossier, or this fails naming the sentence.
         let recollection=a2_analysis::fights::recollection(&saved.world,&saved.content,text).unwrap();
@@ -1283,7 +1296,8 @@ fn a_player_sheet_lists_only_what_is_worn_and_a_fighter_does_not_list_what_was_c
 #[test]
 fn every_armor_slot_names_its_worn_piece_and_empty_slots_are_clear() {
     let mut saved=fame_fixture().clone();
-    let player=saved.world.players.iter().find(|player|player.is_alive()&&player.weapon.is_some()).unwrap().id;
+    // Someone among the first in the standings, who alone have a kit on their sheet.
+    let player=Standings::new(&saved).order.iter().copied().take(10).find(|id|saved.world.players[id.index()].is_alive()&&saved.world.players[id.index()].weapon.is_some()).unwrap();
     let page=format!("p{}",player.0);
     saved.world.players[player.index()].armor=Default::default();
     let mut pieces=Vec::new();
@@ -1293,10 +1307,12 @@ fn every_armor_slot_names_its_worn_piece_and_empty_slots_are_clear() {
         let mut piece=saved.world.items[saved.world.players[player.index()].weapon.unwrap().index()].clone();
         piece.id=item;piece.kind=kind;piece.plus=0;piece.durability=u16::try_from(31+index).unwrap();
         saved.world.items.push(piece);saved.world.players[player.index()].unique_items.push(item);
+        // The piece is made out of nothing, and the world's books are told so, as the page checks them.
+        saved.world.ledger.items[kind.index()].sources[a2_sim::ledger::Source::Made as usize]+=1;
         saved.world.players[player.index()].armor.set(slot,Some(item));
         pieces.push((slot,item,kind));
     }
-    let html=render(&saved);let sheet=sheet_in(&html,&page);
+    let html=render(&saved);let sheet=entry_in(&html,"world",&page);
     for &(slot,item,kind) in &pieces {
         let label=proper_name(slot.name());
         let row=sheet.split(&format!("<span class=\"kit-label\">{label}</span>")).nth(1).unwrap().split("</div>").next().unwrap();
@@ -1304,7 +1320,7 @@ fn every_armor_slot_names_its_worn_piece_and_empty_slots_are_clear() {
         assert!(row.contains(&format!("Durability {} / {} · Defense {}",saved.world.items[item.index()].durability,saved.content.items[kind.index()].durability,saved.content.items[kind.index()].defense)),"{label} gives that piece's wear and defense: {row}");
     }
     saved.world.players[player.index()].armor=Default::default();
-    let empty=render(&saved);let sheet=sheet_in(&empty,&page);
+    let empty=render(&saved);let sheet=entry_in(&empty,"world",&page);
     for &(slot,item,_) in &pieces {
         let label=proper_name(slot.name());
         let row=sheet.split(&format!("<span class=\"kit-label\">{label}</span>")).nth(1).unwrap().split("</div>").next().unwrap();
@@ -1446,7 +1462,7 @@ fn a_real_runs_report_says_quantities_in_words_outside_its_calculation_views() {
     let mut world=corpus(3).clone();
     // Someone the standings name, alive and practiced at a slotted skill, so their sheet is in the page.
     let (story,story_program,recognised)=story_runtime(&content,&world);
-    let run=SavedRun {decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.clone(),inputs:vec![],floors:vec![]};
+    let run=SavedRun {decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.clone(),inputs:vec![],floors:floors_completed(&world,3)};
     let practiced=|player:&a2_sim::state::Player|player.slots.iter().flatten().find_map(|skill|player.proficiency.get(skill).filter(|held|held.get()>0).map(|held|(*skill,i32::from(held.get()))));
     let (player,(skill,held))=Standings::new(&run).order.iter().take(10).find_map(|id|{let player=&world.players[id.index()];practiced(player).filter(|_|player.is_alive()).map(|found|(*id,found))}).expect("one of the ten strongest is alive and practiced");
     let condition=content.conditions.iter().find(|condition|condition.graded).expect("the pack has a graded condition");
@@ -1461,17 +1477,18 @@ fn a_real_runs_report_says_quantities_in_words_outside_its_calculation_views() {
         let at=told.find(counted);
         assert!(at.is_none(),"the page says {counted} outside a calculation: …{}…",at.map_or("",|at|{let from=told[..at].char_indices().rev().nth(160).map_or(0,|(index,_)|index);&told[from..(at+160).min(told.len())]}));
     }
-    let sheet=unlinked(sheet_in(&html,&Ref::Player(player).key()));
+    let sheet=unlinked(entry_in(&html,"world",&Ref::Player(player).key()));
     assert!(sheet.contains(&format!("{} {} ",condition.title,scales::numeral(3)))&&sheet.contains(" h left"),"the condition, its grade and how long it runs: {sheet}");
     let reading=scales::read(content,ScaleName::SkillProficiency,held);
     assert!(reading.rank().is_some(),"a practiced skill has a rank");
     assert!(sheet.contains(&format!("{} {}",content.skills[skill.index()].name.replace('-'," "),reading.short())),"a skill reads as its rank and word, {}: {sheet}",reading.short());
     assert!(sheet.contains(&format!("{} {}",habit.title,scales::read(content,ScaleName::Habit,i32::from(saved.world.habit_level(player,habit.id))).short())),"a habit reads as how far it has hold: {sheet}");
     // The words open what they mean, and the figure is behind the word for whoever asks.
-    let linked=sheet_in(&html,&Ref::Player(player).key());
+    let linked=entry_in(&html,"world",&Ref::Player(player).key());
     assert!(linked.contains(&format!("data-term=\"{}\"",Ref::Term(Term::Condition(condition.id)).key()))&&linked.contains(&format!("data-term=\"{}\"",Ref::Term(Term::Habit(habit.id)).key())));
     assert!(linked.contains(&format!("data-note=\"{}: {}; ",reading.word(),reading.range()))&&linked.contains(&format!("stands at {held}.\"")),"{linked}");
-    for key in [Ref::Term(Term::Condition(condition.id)).key(),Ref::Term(Term::Habit(habit.id)).key(),Ref::Term(Term::Scale(reading.scale().def.id)).key()] {assert_eq!(html.matches(&format!("data-sheet=\"{key}\"")).count(),1,"{key} is explained once");}
+    // Each is explained once in a tab.
+    for key in [Ref::Term(Term::Condition(condition.id)).key(),Ref::Term(Term::Habit(habit.id)).key(),Ref::Term(Term::Scale(reading.scale().def.id)).key()] {entry_in(&html,"world",&key);}
 }
 #[test]
 fn a_condition_is_explained_from_its_definition_and_shown_on_whoever_enters_a_fight_in_it() {
