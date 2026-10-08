@@ -23,7 +23,7 @@ add('bracers', [('Mason Bracers', 'cowhide', 'bog-iron'), ('Stachion Plain Armgu
 add('leggings', [('Stachion Plain Leggings', 'cowhide', 'boar-brown'), ('Rixio Plain Leggings', 'red-sand', 'cowhide')])
 add('vest', [('Redscale Vest', 'red-scale', 'wolf-grey')]); add('coat', [('Lizard Scale Coat', 'wolf-grey', 'cowhide')])
 add('cap', [('Sailcloth Brow Cap', 'linen', 'cowhide')])
-add('helm', [('Cedar Brow Guard', 'bog-iron', 'oak'), ('Quarry Helm', 'bog-iron', 'cowhide'), ('Riverguard Helm', 'bog-iron', 'reed')])
+add('helm', [('Cedar Brow Guard', 'bog-iron', 'oak', 'bog-iron'), ('Quarry Helm', 'bog-iron', 'steel', 'bog-iron'), ('Riverguard Helm', 'bog-iron', 'reed', 'bog-iron')])
 # remedies
 add('bottle', [('Canyon Thyme Draught', 'fern', 'ash', 'glass'), ('Dust Eye Wash', 'canal', 'ash', 'glass'), ('Pentagon Slow Draught', 'amber', 'oak', 'glass'), ('Quarry Draught', 'leaf', 'ash', 'glass'),
     ('Strong Canyon Thyme Draught', 'fern', 'oak', 'glass'), ('Coast Draught', 'palm', 'ash', 'glass'), ('Glasswort Herb Draught', 'fern', 'ash', 'glass'), ('Strong Glasswort Herb Draught', 'leaf', 'oak', 'glass'),
