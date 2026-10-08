@@ -370,6 +370,5 @@ creature "Vein Tender" {
 icon "Vein Tender" shape="taurus-hammer" a="wolf-grey" b="linen" c="stone"
 
 
-// Things the codex does not describe yet; these are drawn from the world pack recipe.
 item "Seal Head Staff" "A plain oak staff weighted at the butt to the book's rule, with the herd clerk's blank horn seal pinned through the head. The Urbus smith balances each so it hangs level from one finger."
 icon "Seal Head Staff" shape="staff" a="oak" b="horn"

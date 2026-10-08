@@ -196,7 +196,7 @@ for _f in sorted(f for f in os.listdir(os.path.dirname(os.path.abspath(__file__)
     _cur[0] = _f
     exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), _f)).read())
 
-ORPHANS = {2: ['Seal Head Staff'], 3: ['Rootfather Splitter']}
+ORPHANS = {}  # the codex now describes the two things that used to be orphans
 ORPHAN_NOTE = '// Things the codex does not describe yet; these are drawn from the world pack recipe.'
 SLOTS = {}  # shape -> number of slots, read from the shape file's comment
 def slots_of(shape):
