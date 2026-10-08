@@ -496,7 +496,9 @@ mod snapshot_tests {
         assert_eq!(*restored.world.content, content);
         restored.world.content.validate_runtime_cache().unwrap();
         restored.world.validate_invariants().unwrap();
-        assert_eq!(nearest_snapshot(&restored, SimTime::ZERO).unwrap().time, SimTime::ZERO);
+        let initial=nearest_snapshot(&restored, SimTime::ZERO).unwrap();
+        assert_eq!(initial.time, SimTime::ZERO);
+        assert_eq!(initial.telling,restored.world.telling,"restoring a checkpoint retains the run's telling pack");
         let mut changed = world.clone();
         changed.time = SimTime(1441);
         write_snapshot(&root.join("snapshots/final.bin"), &changed).unwrap();

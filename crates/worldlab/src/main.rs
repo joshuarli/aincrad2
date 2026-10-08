@@ -1564,7 +1564,7 @@ mod tests {
         let rules=&BattleRules {pack:Arc::new(first.battle.clone()),text:first.text.clone()};let boss=content.floors[0].boss.unwrap();
         // One seasoned fighter walks in on a lord with a sliver of strength left; some seed's fight is a win.
         let poised=|seed:u64|{
-            let mut world=World::new(&content,&rules.pack,seed);
+            let mut world=test_support::told_world(&content,&rules.pack,seed);
             let lair=content.bosses[boss.index()].location;
             let fighter=&mut world.players[0];fighter.body.location=lair;fighter.map.stand_in(lair);fighter.body.level=12;fighter.body.hp_max=680;fighter.body.hp=680;
             world.bosses[boss.index()].hp=1;
@@ -1604,7 +1604,7 @@ mod tests {
         let rules=battle_rules();let boss=content.floors[0].boss.unwrap();
         // The simulation ends a run at its first clear, so the clear is written into the
         // chronicle by hand at minute 500 and the run then goes on for two more days.
-        let mut world=World::new(&content,&rules.pack,5);
+        let mut world=test_support::told_world(&content,&rules.pack,5);
         let root=std::env::temp_dir().join(format!("a2-floor-then-on-{}",std::process::id()));
         let story=story_pack(&content);
         storage::create(&root,&content,&rules.pack,&rules.text,&story,&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();

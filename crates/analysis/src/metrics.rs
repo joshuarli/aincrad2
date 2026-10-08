@@ -978,7 +978,7 @@ mod tests {
         assert_eq!(measured.values["misinformation_harm_attribution_unknown_episodes"],i64::try_from(unknown.len()).unwrap());
         assert_eq!(measured.values["misinformation_recorded_context_coverage_permille"],0);
         assert!(!measured.unavailable.iter().any(|name|name=="misinformation_caused_harms"));
-        let restored=World::restore(&world.content,battle_pack(),&world.snapshot()).unwrap();
+        let restored=World::restore(&world.content,battle_pack(),&world.snapshot()).unwrap().told_in(world.telling.clone());
         assert_eq!(measure(&restored,&restored.content).values,measured.values);
     }
 
