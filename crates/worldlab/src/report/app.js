@@ -589,6 +589,12 @@ function openTip(target, pointer) {
         // A mention may carry a line of its own, said before the entry's words: the figure behind a word.
         if (target.dataset.note) el.append(tipLine('tip-note', target.dataset.note));
         el.append(text);
+        // What a sheet lists as effects, a tooltip lists too: the figures are the point of pointing at it.
+        for (const list of entry.content.querySelectorAll('.effects')) {
+            const copy = list.cloneNode(true);
+            dress(copy, currentTab);
+            el.append(copy);
+        }
     }
     tips.append(el);
     target.setAttribute('aria-describedby', el.id);

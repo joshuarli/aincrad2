@@ -8,6 +8,8 @@ use a2_sim::bridge::{FightRecord,FightResult};
 use a2_sim::{World,state::{ChronicleEvent,EndReason}};
 
 mod board;
+mod crime;
+mod effects;
 mod expedition;
 mod economy;
 mod livelihood;
@@ -18,6 +20,7 @@ mod ties;
 mod timeline;
 mod why;
 mod whimsy;
+mod work_bouts;
 
 fn render(saved:&SavedRun)->String { super::fragments::expand_for_test(&compact_render(saved)) }
 

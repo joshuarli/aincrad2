@@ -5,10 +5,12 @@ use minijinja::context;
 use super::assets::html;
 use a2_analysis::places::{self,Layout,PlaceFigures,Spot};
 use a2_base::fixed::mul_div;
-use a2_base::ids::LocationId;
-use a2_content::{EdgeDef,FloorDef,LocationDef,Opens,runtime::ChronicleName};
+use a2_base::ids::{LocationId,PlayerId};
+use a2_content::{EdgeDef,FloorDef,LocationDef,LocationKind,Opens,runtime::ChronicleName};
+use a2_sim::bridge::FightResult;
 use super::codex::{place_name,Term,Word};
 use super::sheets::{level_band,Ctx,Entry,Facts,Ref};
+use super::strata::{bead_x,room,Strata,BAND,LEFT,NARROW};
 use super::timeline::ground;
 use super::works::{capital,plural};
 use super::{escape,grouped,proper_name};
@@ -20,6 +22,12 @@ const EDGE:i64=58;
 const TOP:i64=30;
 /// How many of anything a place's sheet lists before it counts the rest.
 const LISTED:usize=8;
+/// How many outings through a place its drawing reads, the latest ones, so that a long
+/// run costs no more to draw than a short one.
+const OUTINGS_READ:usize=2000;
+/// How many deaths and how many fights of note the drawing marks at one place.
+const DEATHS_DRAWN:usize=6;
+const FIGHTS_DRAWN:usize=3;
 /// The least a chronicle kind must weigh for its events to be told as a place's own.
 const TOLD_FROM:u16=500;
 
@@ -115,6 +123,76 @@ impl<'a> Ctx<'a> {
         }).collect();
         self.assets.render("danger.html",context! {width=>i64::from(high-low+1)*18,bars})
     }
+    /// What a death was of, in a few words: the creature or the boss, or that it was not in a fight.
+    fn death_cause(&self,player:PlayerId)->String {
+        let story=a2_analysis::why::death_story(&self.saved.world,&self.saved.content,&self.decisions,player).expect("the dead have a story");
+        match (story.monster,story.boss) {(Some(monster),_)=>format!("a {}",self.label(Ref::Monster(monster))),(None,Some(boss))=>self.label(Ref::Boss(boss)),(None,None)=>"not in a fight".into()}
+    }
+    /// Everyone's recorded outings through a place, drawn on the ground of its floor as an
+    /// outing's route is: each way walked a stroke that thickens and darkens with the outings
+    /// that walked it and opens the weightiest of them, the dead a square where they fell, and
+    /// a boss's fight or a lost one a mark that opens the fight where the run kept it. A place
+    /// no recorded outing went through, or one that is not out in the open, has no drawing.
+    fn place_routes(&self,id:LocationId,held:&PlaceFigures)->Option<String> {
+        let saved=self.saved;let (world,content)=(&saved.world,&saved.content);
+        if !matches!(content.locations[id.index()].kind,LocationKind::Field|LocationKind::Labyrinth|LocationKind::Boss)||held.outings.is_empty() {return None;}
+        let floor=a2_analysis::floors::of_location(content,id)?;
+        let figures=self.place_figures();
+        let traffic=places::traffic(world,figures,floor,id,OUTINGS_READ,FIGHTS_DRAWN);
+        let strata=Strata::new(world,content,traffic.stood.keys().copied());
+        let mut order:Vec<LocationId>=traffic.stood.keys().copied().collect();
+        order.sort_by_key(|place|(strata.y(*place),*place));
+        let day=|at:a2_base::SimTime|at.day();
+        // A stop for each place the outings stood in, left to right from the highest ground down, each with its marks.
+        let mut x=LEFT;let mut marked=false;
+        let mut at:std::collections::BTreeMap<LocationId,i64>=std::collections::BTreeMap::new();
+        let stops:Vec<_>=order.iter().map(|place| {
+            let here=*place==id;let name=self.label(Ref::Location(*place));
+            let mut marks=Vec::new();
+            let fell=&figures[place.index()].fell;
+            for (player,when,_) in fell.iter().take(DEATHS_DRAWN) {
+                marks.push(("death",Some(self.key(Ref::Death(*player))),"death","",format!("{} died on day {}, of {}",self.label(Ref::Player(*player)),day(*when),self.death_cause(*player))));
+            }
+            if fell.len()>DEATHS_DRAWN {marks.push(("note",None,"","",format!("{} more died here",fell.len()-DEATHS_DRAWN)));}
+            for fought in traffic.notable.iter().filter(|fought|fought.place==*place) {
+                let met=match fought.boss {Some(boss)=>self.label(Ref::Boss(boss)),None=>self.label(Ref::Monster(fought.monster))};
+                let how=match fought.result {FightResult::Won=>"won",FightResult::Fled=>"ran",FightResult::Defeated=>"lost",FightResult::Stalemate=>"broke off with nothing settled"};
+                marks.push((if fought.boss.is_some() {"boss"} else {"fight"},fought.kept.then(||self.key(Ref::Fight(fought.fight))),"battle",super::fight::result_name(fought.result).1,
+                    format!("Met {met} and {how}, {} HP lost, on {}",grouped(u64::from(fought.harm)),self.expedition_label(fought.expedition))));
+            }
+            marked|=!marks.is_empty();
+            let (stood,fought)=(traffic.stood[place],traffic.fought.get(place).copied().unwrap_or(0));
+            let mut note=vec![format!("{stood} of {} outings stood here",traffic.read)];
+            if fought>0 {note.push(plural(i64::from(fought),"fight","fights"));}
+            if !fell.is_empty() {note.push(format!("{} died here",fell.len()));}
+            let here_x=x;at.insert(*place,here_x);
+            x+=room(marks.len(),Some(&name));
+            context! {
+                x=>here_x,y=>strata.y(*place),here,key=>(!here).then(||self.key(Ref::Location(*place))),ground=>ground(content.locations[place.index()].kind),note=>note.join(" · "),name,
+                marks=>marks.into_iter().enumerate().map(|(index,(shape,key,kind,result,said))|context! {shape,key,kind,result,said,x=>bead_x(here_x,index)}).collect::<Vec<_>>(),
+            }
+        }).collect();
+        // A way is as thick and as dark as it is busy, against the busiest.
+        let busiest=i64::from(traffic.corridors.iter().map(|corridor|corridor.walked).max().unwrap_or(1));
+        let ways:Vec<_>=traffic.corridors.iter().map(|corridor| {
+            let ((x0,y0),(x1,y1))=((at[&corridor.a],strata.y(corridor.a)),(at[&corridor.b],strata.y(corridor.b)));
+            let middle=(y0+y1)/2;
+            let busy=i64::from(corridor.walked);
+            context! {
+                key=>self.key(Ref::Expedition(corridor.weightiest)),d=>format!("M{x0} {y0}C{x0} {middle} {x1} {middle} {x1} {y1}"),
+                width=>2+mul_div(busy,8,busiest),opacity=>format!("0.{:02}",30+mul_div(busy,55,busiest)),
+                said=>format!("{} and {}: walked {} by the outings read; opens the weightiest, {}",self.label(Ref::Location(corridor.a)),self.label(Ref::Location(corridor.b)),plural(i64::from(corridor.walked),"time","times"),self.expedition_label(corridor.weightiest)),
+            }
+        }).collect();
+        if ways.is_empty()&&!marked {return None;}
+        let width=(x+8).max(NARROW);
+        Some(self.assets.render("place-routes.html",context! {
+            width,height=>strata.height(),band=>BAND,levels=>strata.levels(),ways,stops,
+            scroll=>if width>NARROW {width} else {0},
+            read=>traffic.read,unread=>traffic.unread,
+            said=>format!("Routes through {}: {} walked by {}",self.label(Ref::Location(id)),plural(i64::try_from(traffic.corridors.len()).expect("ways fit"),"way","ways"),plural(i64::try_from(traffic.read).expect("outings fit"),"outing","outings")),
+        }))
+    }
     pub(super) fn place_sheet(&self,id:LocationId)->Entry {
         let saved=self.saved;let (world,content)=(&saved.world,&saved.content);
         let place:&LocationDef=&content.locations[id.index()];let held=&self.place_figures()[id.index()];
@@ -124,6 +202,7 @@ impl<'a> Ctx<'a> {
             .add("Visited by",format!("{} of {people} players",held.visitors)).add(format!("Here {}",self.moment.when()),held.here.len());
         if content.floors.len()>1&&let Some(floor)=a2_analysis::floors::of_location(content,id) {facts=facts.add("Floor",floor.number);}
         let figures=facts.rows();
+        let routes=self.place_routes(id,held);
         let mut wide=Facts::default();
         if let Some(text)=saved.codex.place(id) {wide=wide.described_as(super::escape(text));}
         // What lives there, with the numbers its encounters run on.
@@ -136,10 +215,10 @@ impl<'a> Ctx<'a> {
         if !held.hunters.is_empty() {
             wide=wide.add(format!("Who hunted here most ({} hunts by {})",grouped(u64::from(held.hunts)),plural(i64::try_from(held.hunters.len()).expect("hunters fit"),"person","people")),held.hunters.iter().take(5).map(|(player,hunts,wins)|self.meta(self.mention(Ref::Player(*player)),format!("{hunts} hunts, {wins} fights won"))).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets)));
         }
-        if !held.fell.is_empty() {
+        // The drawing marks every death here that it has room for, each opening its sheet, so the row would only say it again.
+        if !held.fell.is_empty()&&!(routes.is_some()&&held.fell.len()<=DEATHS_DRAWN) {
             let told=held.fell.iter().take(LISTED).map(|(player,at,_)|{
-                let story=a2_analysis::why::death_story(world,content,&self.decisions,*player).expect("the dead have a story");
-                self.meta(self.mention_as(Ref::Death(*player),&self.label(Ref::Player(*player))),format!("day {}, {}",at.day(),match (story.monster,story.boss) {(Some(monster),_)=>format!("a {}",self.label(Ref::Monster(monster))),(None,Some(boss))=>self.label(Ref::Boss(boss)),(None,None)=>"not in a fight".into()}))
+                self.meta(self.mention_as(Ref::Death(*player),&self.label(Ref::Player(*player))),format!("day {}, {}",at.day(),self.death_cause(*player)))
             }).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets));
             wide=wide.add(format!("Died here ({}): who, the day, and of what",held.fell.len()),self.more(told,held.fell.len(),LISTED));
         }
@@ -193,7 +272,7 @@ impl<'a> Ctx<'a> {
         told.retain(|event|{let count=&mut of_kind[event.kind.index()];*count+=1;*count<=2});
         told.truncate(LISTED);told.sort_by_key(|event|event.id);
         let body=self.assets.render("place-sheet.html",context! {
-            figures,told_rows=>wide.rows(),of=>all,of_said=>grouped(u64::try_from(all).expect("events fit")),
+            routes=>routes.map(html),figures,told_rows=>wide.rows(),of=>all,of_said=>grouped(u64::try_from(all).expect("events fit")),
             chronicle=>told.iter().map(|event|context! {day=>event.time.day(),told=>html(self.told_event(event)),fights=>html(self.fights(&[event.id],&mut std::collections::BTreeSet::new()))}).collect::<Vec<_>>(),
         });
         let mut tip=vec![self.term_label(Term::Word(ground_word)),level_band(place),format!("{} here",held.here.len())];

@@ -1,5 +1,6 @@
 {% from "ui.html" import facts %}
 {# A place's sheet: its figures, what takes a line to say of it, and the weightiest things recorded there. #}
+{% if routes %}<h3>Routes through here</h3>{{ routes }}{% endif %}
 {{ facts(figures, "") }}
 {{ facts(told_rows, "wide") }}
 {% if chronicle %}

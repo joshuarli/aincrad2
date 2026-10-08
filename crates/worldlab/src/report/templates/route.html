@@ -5,32 +5,11 @@
   place it happened. A place is tinted by its ground as on the floor's map; a fight is a
   dot tinted by how it came out, a find a diamond, a trap a triangle, a death a square.
 #}
-{# One thing that happened, as a bead on the path. What has a sheet opens it; the rest says itself under the pointer. #}
-{% macro bead(mark, y) %}
-{% if mark.key %}<a class="tl-mark" data-ref="{{ mark.key }}" data-kind="{{ mark.kind }}"{% if mark.result %} data-result="{{ mark.result }}"{% endif %} data-note="{{ mark.said }}">{{ shape(mark, y) }}</a>
-{% else %}<g{% if mark.result %} data-result="{{ mark.result }}"{% endif %}><title>{{ mark.said }}</title>{{ shape(mark, y) }}</g>{% endif %}
-{% endmacro %}
-
-{% macro shape(mark, y) %}
-{% if mark.shape == "fight" %}<circle class="tl-fight" cx="{{ mark.x }}" cy="{{ y }}" r="4"/>
-{% elif mark.shape == "find" %}<path class="tl-work" d="M{{ mark.x }} {{ y - 4 }}l4 4l-4 4l-4-4z"/>
-{% elif mark.shape == "trap" %}<path class="route-trap" d="M{{ mark.x }} {{ y - 4 }}l4 8h-8z"/>
-{% elif mark.shape == "trap-safe" %}<path class="route-trap" data-safe d="M{{ mark.x }} {{ y - 4 }}l4 8h-8z"/>
-{% elif mark.shape == "death" %}<rect class="tl-death" x="{{ mark.x - 3 }}" y="{{ y - 3 }}" width="6" height="6"/>
-{% elif mark.shape == "boss" %}<circle class="tl-boss" cx="{{ mark.x }}" cy="{{ y }}" r="5"/>
-{% else %}<circle class="route-note" cx="{{ mark.x }}" cy="{{ y }}" r="2"/>{% endif %}
-{% endmacro %}
-
+{% from "route-marks.html" import bead, stratum %}
 <figure class="route">
     <div class="route-scroll">
         <svg class="tl-plot" viewBox="0 0 {{ width }} {{ height }}" style="--route-width:{{ scroll }}" role="img" aria-label="{{ said }}">
-            {% for level in levels %}
-                <g class="route-level" data-ground="{{ level.ground }}">
-                    {# Closed in full: a shared piece of the page is parsed as HTML first, where a bare `/>` would swallow the text after it. #}
-                    <rect x="0" y="{{ level.y - band // 2 }}" width="{{ width }}" height="{{ band - 2 }}"></rect>
-                    <text x="8" y="{{ level.y + 3 }}">{{ level.name }}</text>
-                </g>
-            {% endfor %}
+            {% for level in levels %}{{ stratum(level, width, band) }}{% endfor %}
             <path class="route-path" d="{{ path }}"/>
             {% for stop in stops %}
                 {% if stop.name %}

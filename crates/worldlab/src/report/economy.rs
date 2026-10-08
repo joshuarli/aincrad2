@@ -1,7 +1,6 @@
 //! Economy: how the world's col and its work changed from day to day.
-//! One chart draws the col in circulation by each day. Under it, what was made, caught, eaten and sold, where the col went and
-//! where it came from are each a row with a small line of its own days and its total;
-//! where the col went is also one bar split by where. A town's price for each stock is
+//! One chart draws the col in circulation by each day, and one flow drawing shows where it came from and went. Under them, what was
+//! made, caught, eaten and sold is a row for each sort with a small line of its own days and its total. A town's price for each stock is
 //! a line through its weeks. A day is drawn where the run kept its state at that day's
 //! start, so every point is the world's own figure and none is reckoned between.
 //! Nothing here needs the page's script: every figure is in the text or a mark's title.
@@ -168,18 +167,14 @@ impl Ctx<'_> {
         let economy=self.economy();
         if economy.is_quiet() {return String::new();}
         let moments=self.economy_moments();
-        let tallies:Vec<_>=economy.tallies.iter().enumerate().map(|(at,tally)|context! {
+        let tallies:Vec<_>=economy.tallies.iter().map(|tally|context! {
             title=>tally.title,counts=>tally.counts,
-            // The catch is counted by rarity, and its rows wear each rarity's own colour.
-            by_rarity=>tally.title=="Caught",
-            lines=>tally.lines.iter().enumerate().map(|(line,held)|context! {label=>held.label,amount=>grouped(held.amount),
-                course=>course(moments,&held.label,|economy|economy.tallies[at].lines.get(line).filter(|known|known.label==held.label).map_or(0,|known|known.amount))}).collect::<Vec<_>>(),
+            // A tally counted by rarity has rows that wear each rarity's own colour.
+            by_rarity=>tally.rarity,
+            // A line is found by its label: a day before a sort first happened has no line for it.
+            lines=>tally.lines.iter().map(|held|context! {label=>held.label,amount=>grouped(held.amount),
+                course=>course(moments,&held.label,|economy|economy.tallies.iter().find(|known|known.title==tally.title).and_then(|known|known.lines.iter().find(|known|known.label==held.label)).map_or(0,|known|known.amount))}).collect::<Vec<_>>(),
         }).collect();
-        let flow=|flow:&economy::Flow,of:fn(&Economy)->&economy::Flow|context! {
-            total=>grouped(flow.total),
-            parts=>flow.parts.iter().map(|part|context! {label=>part.label,col=>part.amount,amount=>grouped(part.amount),share=>share(part.amount,flow.total),
-                course=>course(moments,&part.label,|economy|of(economy).parts.iter().find(|known|known.label==part.label).map_or(0,|known|known.amount))}).collect::<Vec<_>>(),
-        };
         let stocks:Vec<Value>=economy.markets.first().map_or(Vec::new(),|first|first.stocks.iter().enumerate().map(|(row,(stock,_))| {
             // A stock's lines share the scale of the lowest and highest price any town charged for it.
             let all=||economy.markets.iter().flat_map(|market|market.stocks[row].1.iter().copied());
@@ -193,9 +188,10 @@ impl Ctx<'_> {
         self.assets.render("economy.html",context! {
             anchor,title=>TITLE,col=>html(self.mention(Word::Col)),col_word=>html(self.mention_as(Word::Col,"Col")),
             began_with=>grouped(economy.began_with),held=>grouped(economy.held),estates=>grouped(economy.estates_held),
+            earned=>grouped(economy.earned.total),spent=>grouped(economy.spent.total),
             // How many of the run's days have a point of their own: every one, where the run kept each day's state.
             kept=>moments.len().saturating_sub(2),days=>self.saved.world.time.day(),
-            chart=>self.col_chart(moments),flow=>self.col_flow(economy),tallies,spent=>flow(&economy.spent,|economy|&economy.spent),earned=>flow(&economy.earned,|economy|&economy.earned),
+            chart=>self.col_chart(moments),flow=>self.col_flow(economy),tallies,
             towns=>economy.markets.iter().map(|market|html(self.mention(Ref::Location(market.location)))).collect::<Vec<_>>(),
             weeks=>economy.markets.first().and_then(|first|first.stocks.first()).map_or(0,|(_,prices)|prices.len()),stocks,
         })

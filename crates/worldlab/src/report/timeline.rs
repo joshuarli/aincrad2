@@ -110,13 +110,14 @@ fn steps(scale:&Scale,points:impl IntoIterator<Item=(SimTime,i64)>,y:impl Fn(i64
 }
 
 /// One course of a lifeline: a value over the run on a scale between `low` and `high`, with a
-/// dot at each moment worth a word, given as when, the value it left, and what it says when pointed at.
-struct Trace {name:&'static str,figure:String,said:String,points:Vec<(SimTime,i64)>,low:i64,high:i64,zero:Option<i64>,dots:Vec<(SimTime,i64,String)>}
+/// dot at each moment worth a word, given as when, the value it left, what it says when pointed at, and the
+/// key of the event it opens when clicked.
+struct Trace {name:&'static str,figure:String,said:String,points:Vec<(SimTime,i64)>,low:i64,high:i64,zero:Option<i64>,dots:Vec<(SimTime,i64,String,Option<String>)>}
 fn trace(scale:&Scale,end:SimTime,trace:Trace)->Value {
     let y=|value:i64|lane_y(value,trace.low,trace.high,TRACE_HEIGHT,4);
     context! {
         name=>trace.name,figure=>trace.figure,said=>trace.said,path=>steps(scale,trace.points.iter().copied(),y,end),zero=>trace.zero.map(y),
-        dots=>trace.dots.iter().map(|(time,value,said)|context! {x=>scale.x(*time),y=>y(*value),said}).collect::<Vec<_>>(),
+        dots=>trace.dots.iter().map(|(time,value,said,opens)|context! {x=>scale.x(*time),y=>y(*value),said,opens}).collect::<Vec<_>>(),
     }
 }
 
@@ -289,15 +290,16 @@ impl Ctx<'_> {
         // The courses of stress, karma and fame: each a line with a dot at the few changes that moved it most.
         let mut traces=Vec::new();
         let up_to_end=|time:SimTime|time<=end;
-        let changes:Vec<_>=self.nerve_histories()[id.index()].changes.iter().filter(|change|up_to_end(SimTime(change.minute))).collect();
-        if let Some(last)=changes.last() {
-            let mut largest=changes.clone();largest.sort_by_key(|change|(std::cmp::Reverse(change.change.unsigned_abs()),change.minute));
-            let peak=changes.iter().max_by_key(|change|(change.after,std::cmp::Reverse(change.minute))).expect("a change");
+        let history=&self.nerve_histories()[id.index()];
+        let changes:Vec<_>=history.changes.iter().zip(&history.events).filter(|(change,_)|up_to_end(SimTime(change.minute))).collect();
+        if let Some((last,_))=changes.last() {
+            let mut largest=changes.clone();largest.sort_by_key(|(change,_)|(std::cmp::Reverse(change.change.unsigned_abs()),change.minute));
+            let peak=changes.iter().map(|(change,_)|change).max_by_key(|change|(change.after,std::cmp::Reverse(change.minute))).expect("a change");
             traces.push(trace(&scale,end,Trace {
                 name:"Stress",figure:format!("{} of 100",last.after.min(100)),zero:None,low:0,high:100,
                 said:format!("Stress {} of 100 on day {}; the highest was {} on day {}",last.after.min(100),end.day(),peak.after.min(100),peak.minute/MINUTES_PER_DAY),
-                points:std::iter::once((SimTime(0),0)).chain(changes.iter().map(|change|(SimTime(change.minute),i64::from(change.after.min(100))))).collect(),
-                dots:largest.into_iter().take(NOTABLE).map(|change|(SimTime(change.minute),i64::from(change.after.min(100)),format!("Day {} · {} · {:+} · leaving {} of 100",SimTime(change.minute).day(),change.cause.map_or("Relief",|cause|content.stress_causes[cause.index()].title.as_str()),change.change,change.after))).collect(),
+                points:std::iter::once((SimTime(0),0)).chain(changes.iter().map(|(change,_)|(SimTime(change.minute),i64::from(change.after.min(100))))).collect(),
+                dots:largest.into_iter().take(NOTABLE).map(|(change,event)|(SimTime(change.minute),i64::from(change.after.min(100)),format!("Day {} · {} · {:+} · leaving {} of 100",SimTime(change.minute).day(),change.cause.map_or("Relief",|cause|content.stress_causes[cause.index()].title.as_str()),change.change,change.after),Some(self.key(Ref::Why(*event))))).collect(),
             }));
         }
         if !content.deeds.is_empty() {
@@ -312,7 +314,7 @@ impl Ctx<'_> {
                     name:"Karma",figure:format!("{:+}",course.last().expect("a start").1),zero:Some(0),low:-limit,high:limit,
                     said:format!("Hidden karma {:+} on day {}; it ranged from {lowest:+} to {highest:+} of ±{limit}",course.last().expect("a start").1,end.day()),
                     points:course.iter().map(|(time,karma)|(*time,i64::from(*karma))).collect(),
-                    dots:largest.into_iter().take(NOTABLE).map(|judged|(judged.time,after(judged.time),format!("Day {} · {} · {:+} · karma {:+} of ±{limit}",judged.time.day(),readable(&content.chronicle_kinds[judged.kind.index()].name),judged.amount,after(judged.time)))).collect(),
+                    dots:largest.into_iter().take(NOTABLE).map(|judged|(judged.time,after(judged.time),format!("Day {} · {} · {:+} · karma {:+} of ±{limit}",judged.time.day(),readable(&content.chronicle_kinds[judged.kind.index()].name),judged.amount,after(judged.time)),Some(self.key(Ref::Why(judged.event))))).collect(),
                 }));
             }
             let fame=self.fame_course(id);
@@ -332,7 +334,7 @@ impl Ctx<'_> {
                     points,
                     dots:rises.into_iter().take(NOTABLE).map(|(day,rise,value)| {
                         let heard=self.fame_deed_on_day(id,day).map_or(String::new(),|deed|format!(" · heard: {}",deed_words(&content.deeds[deed.index()])));
-                        (at(day),i64::from(value),format!("Day {day} · {rise:+} since day {} · fame {value}{heard}",day-1))
+                        (at(day),i64::from(value),format!("Day {day} · {rise:+} since day {} · fame {value}{heard}",day-1),self.fame_deed_event(id,day).map(|event|self.key(Ref::Why(event))))
                     }).collect(),
                 }));
             }

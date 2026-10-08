@@ -211,7 +211,7 @@ pub(super) fn each_effect<'e>(effects:&'e [Effect],visit:&mut dyn FnMut(&'e Effe
 fn any_effect(effects:&[Effect],test:impl Fn(&Effect)->bool)->bool {let mut found=false;each_effect(effects,&mut |effect|found|=test(effect));found}
 
 impl<'a> Ctx<'a> {
-    fn pack(&self)->&'a BattlePack {&self.saved.battle}
+    pub(super) fn pack(&self)->&'a BattlePack {&self.saved.battle}
     /// One of the pack's scales with what its figures count. Carried stress is counted
     /// against the most the fight rules' stress gauge holds.
     pub(super) fn scale(&self,name:ScaleName)->scales::Scale<'a> {
@@ -318,7 +318,7 @@ impl<'a> Ctx<'a> {
     /// to every weapon and technique that shares a stat, gauge or tell.
     fn related(&self,terms:impl IntoIterator<Item=Term>)->Prose {cut(terms.into_iter().map(|term|Prose::new(self.term_label(term))))}
     /// A tag as a word. A namespaced tag (`treat:bleed`) is called by what follows the namespace.
-    fn tag(&self,tag:TagId)->String {let name=&self.pack().tags[tag.index()];readable(name.rsplit(':').next().unwrap_or(name))}
+    pub(super) fn tag(&self,tag:TagId)->String {let name=&self.pack().tags[tag.index()];readable(name.rsplit(':').next().unwrap_or(name))}
     fn tags(&self,tags:&[TagId])->String {tags.iter().map(|tag|self.tag(*tag)).collect::<Vec<_>>().join(", ")}
     fn modifier(&self,modifier:&Modifier)->Prose {
         let amount=match modifier.kind {ModKind::Flat=>format!(" {:+}",modifier.amount),ModKind::Stage=>format!(" {:+} stage{}",modifier.amount,if modifier.amount.abs()==1 {""} else {"s"}),ModKind::Permille=>format!(" {}",signed_percent(i64::from(modifier.amount)))};
@@ -423,7 +423,7 @@ impl<'a> Ctx<'a> {
             Predicate::SwitchOpening=>Prose::new("a timely switch leaves an opening for a full technique"),
         }
     }
-    fn effect(&self,effect:&Effect)->Prose {
+    pub(super) fn effect(&self,effect:&Effect)->Prose {
         let pack=self.pack();
         let on=|who:&Who|if *who==Who::Actor {" (self)"} else {""};
         let bands=|bands:&u8|count(*bands,"band");

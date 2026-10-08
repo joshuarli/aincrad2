@@ -1,4 +1,4 @@
-{# The world's knowledge: a few cards of what stands out, then the facts that travelled. #}
+{# The world's knowledge: a few cards of what stands out. #}
 <section id="{{ anchor }}" class="knowledge">
     <h2>{{ title }}</h2>
     <p class="note">What the world's record of who learned what, when and from whom comes to {{ when }}. Each fact opens how it travelled.</p>
@@ -11,13 +11,4 @@
             </article>
         {% endfor %}
     </div>
-    {% for list in lists %}
-        <h3>{{ list.title }}</h3>
-        <ul class="worklist">
-            {% for fact in list.facts %}
-                <li><span class="day">Day {{ fact.day }}</span><span class="told">{{ fact.name }}: {{ fact.heard }} of {{ people }} {{ list.verb }}{% if fact.sold %}, sold {{ fact.sold }}{% endif %}.</span></li>
-            {% endfor %}
-        </ul>
-        {% if list.more %}<p class="note">{{ list.more }} more are linked from the sheets of the people who hold them.</p>{% endif %}
-    {% endfor %}
 </section>

@@ -1,23 +1,30 @@
-//! A retained work contest's telling comes from its actual engine events.
+//! What a retained work contest came to, read from its actual engine events.
 use a2_battle::{Recorder,record::EventKind};
 use a2_sim::bridge::work::Record;
 
-pub fn telling(pack:&a2_battle::BattlePack,content:&a2_content::Content,record:&Record)->Vec<String> {
+/// The worker's side of one contest: how many of the challenge's signs were answered in time,
+/// and what each missed one left behind.
+pub struct Reading {
+    pub signs:u8,
+    pub answered:u8,
+    /// One line for each mishap the worker ended with: the phase that went wrong and what it left.
+    pub slips:Vec<String>,
+}
+
+pub fn reading(pack:&a2_battle::BattlePack,record:&Record)->Reading {
     let profile=&pack.work[record.profile.index()];
     let outcome=record.replay(pack,Recorder::Log);
-    let mut lines=Vec::new();
+    let worker=a2_battle::ActorId(0);
+    let mut answered=0u8;
+    let mut slips=Vec::new();
     for event in &outcome.log.events {
         match event.kind {
-            EventKind::ActionIntentObserved {observer,cue,specificity,..} if observer==a2_battle::ActorId(0)=>lines.push(format!("At tick {}, they read {} (clarity {}).",event.tick,pack.cues[cue.index()].name.replace('-'," "),specificity)),
-            EventKind::ActionStarted {actor,ability,..} if actor==a2_battle::ActorId(1)=>if let Some(phase)=profile.phases.iter().find(|phase|phase.ability==ability) {lines.push(format!("At tick {}, {} began.",event.tick,phase.name));},
-            EventKind::ActionResolved {actor,ability} if actor==a2_battle::ActorId(0)&&ability!=pack.core.wait=>lines.push(format!("At tick {}, {} finished.",event.tick,pack.abilities[ability.index()].name.trim_start_matches("work-").replace('-'," "))),
-            EventKind::StatusApplied {actor,status,..} if actor==a2_battle::ActorId(0)&&profile.phases.iter().any(|phase|phase.mishap==status)=>lines.push(format!("At tick {}, {} left {}.",event.tick,profile.phases.iter().find(|phase|phase.mishap==status).expect("phase was found").name,pack.statuses[status.index()].name.trim_start_matches(&format!("{}-",profile.name)).replace('-'," "))),
-            EventKind::TideChanged {to,..}=>lines.push(format!("At tick {}, the run of the work moved to {}.",event.tick,if to>0 {"their favour"}else if to<0 {"against them"}else{"even"})),
-            EventKind::MoraleStateChanged {actor,state} if actor==a2_battle::ActorId(0)=>lines.push(format!("At tick {}, their nerve became {}.",event.tick,format!("{state:?}").to_lowercase())),
+            EventKind::ActionResolved {actor,ability} if actor==worker&&profile.phases.iter().any(|phase|phase.response==ability)=>answered=answered.checked_add(1).expect("a profile has few phases"),
+            EventKind::StatusApplied {actor,status,..} if actor==worker=>if let Some(phase)=profile.phases.iter().find(|phase|phase.mishap==status) {
+                slips.push(format!("{} left {}",phase.name,pack.statuses[status.index()].name.trim_start_matches(&format!("{}-",profile.name)).replace('-'," ")));
+            },
             _=>{},
         }
     }
-    lines.push(format!("The contest ended at tick {}, at grade {}.",outcome.duration,record.grade));
-    if let Some(product)=&record.product {lines.push(format!("It made {} servings of {}, grade {}.",product.qty,content.items[product.kind.index()].name,product.grade));}
-    lines
+    Reading {signs:u8::try_from(profile.phases.len()).expect("a profile has few phases"),answered,slips}
 }

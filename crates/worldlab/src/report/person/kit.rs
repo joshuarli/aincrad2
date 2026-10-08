@@ -11,9 +11,9 @@ impl Ctx<'_> {
         let thing=|target:Ref,note:String|context! {name=>html(self.mention(target)),note};
         let piece=|item|thing(Ref::Gear(item),String::new());
         // The belt is the part of the pack a fight can reach.
-        let belt:Vec<Value>=player.apothecary.belt.iter().map(|(kind,grade)|thing(Ref::Kind(*kind),format!("grade {grade}"))).collect();
+        let belt:Vec<Value>=player.apothecary.belt.iter().map(|(kind,grade)|thing(Ref::Graded(*kind,*grade),String::new())).collect();
         let pack:Vec<Value>=player.inventory.iter().map(|(kind,quantity)|thing(Ref::Kind(*kind),format!("×{quantity}")))
-            .chain(player.larder.pantry.iter().filter(|held|content.remedy(held.kind).is_some()).map(|held|thing(Ref::Kind(held.kind),format!("grade {} ×{}",held.grade,held.qty)))).collect();
+            .chain(player.larder.pantry.iter().filter(|held|content.remedy(held.kind).is_some()).map(|held|thing(Ref::Graded(held.kind,held.grade),format!("×{}",held.qty)))).collect();
         // A pack that says nothing of places bounds nobody, and so has no count to give.
         let places=a2_sim::life::apothecary::pack_places(content,player);
         // Someone with nothing on them at all has no drawing.

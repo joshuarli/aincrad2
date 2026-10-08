@@ -11,6 +11,11 @@ impl Ctx<'_> {
     pub(super) fn fight_chips(&self,said:impl AsRef<str>)->String {
         self.assets.render_inline("inline-fights.html",&[("said",said.as_ref())])
     }
+    /// A word for how something came out, coloured by the outcome vocabulary (`won`,
+    /// `defeated`, `retreated`; anything else stays neutral).
+    pub(super) fn outcome(&self,said:impl AsRef<str>,result:&str)->String {
+        self.assets.render_inline("inline-outcome.html",&[("said",said.as_ref()),("result",result)])
+    }
     pub(super) fn bold(&self,said:impl AsRef<str>)->String {
         self.assets.render_inline("inline-bold.html",&[("said",said.as_ref())])
     }

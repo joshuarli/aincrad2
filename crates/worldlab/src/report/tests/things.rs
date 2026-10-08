@@ -197,3 +197,18 @@ fn a_things_sheet_follows_the_tab_and_tells_its_story_as_far_as_that_floors_fall
     assert_eq!(upper.len(),5,"{upper:#?}");
     assert!(upper[3].starts_with(&format!("Day 9 · {seller} sold it to {buyer} for 250 col at "))&&upper[4]==format!("Day 9 · At the end of the run it is {buyer}'s."),"{upper:#?}");
 }
+
+#[test]
+fn the_strip_leaves_out_a_thing_whose_story_is_only_the_ordinary_traffic_of_a_run() {
+    let mut saved=fixture();
+    // Handed on once and tempered once: something happened to it, but nothing that stands out.
+    let weapon=saved.world.players[2].weapon.unwrap();
+    thing_event(&mut saved,"item-transferred",vec![PlayerId(3),PlayerId(2)],3*1440,Some(weapon),TRANSFER_TO_SOMEONE);
+    thing_event(&mut saved,"upgrade",vec![PlayerId(2),PlayerId(3)],4*1440,Some(weapon),1);
+    saved.world.items[weapon.index()].plus=1;
+    let ctx=context(&saved);
+    let story=ctx.noted().items.iter().find(|story|story.item==weapon).expect("a tempered thing is of note");
+    assert!(story.history>0&&story.weight<crate::report::things::WORTH_LISTING,"{} of {}",story.history,story.weight);
+    assert_eq!(crate::report::things::section(&ctx,|_|true,"things"),"");
+    assert!(!crate::report::things::any(&ctx,|_|true));
+}

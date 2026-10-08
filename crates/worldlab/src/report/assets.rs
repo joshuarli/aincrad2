@@ -18,8 +18,8 @@ const TEMPLATES:&str="templates";
 /// The templates compiled in, by name. A file added to the directory is added here.
 macro_rules! built_in_templates {($($name:literal),* $(,)?)=>{[$(($name,include_str!(concat!("templates/",$name)))),*]};}
 const BUILT_IN:&[(&str,&str)]=&built_in_templates![
-    "band-sheet.html","bands-sheet.html","bands.html","blocks.html","company-sheet.html","craft-sheet.html","danger.html","death-sheet.html","death-strip.html","decision.html","document.html","economy.html","expedition-sheet.html","fact-sheet.html","facts.html","fight-rewards.html","fight-roster.html","fight-summary.html","fight-tempo.html","figures.html","floor-guide.html","floor-map.html","groups.html","household-sheet.html","karma-bar.html","kit.html","knowledge.html","life-story.html","lifeline.html","moments.html","nerve-bar.html","person-sheet.html","place-sheet.html","places.html","raid-sheet.html","reading-bar.html","reasons.html","records.html","renown.html","route.html","sidebar.html","sparks.html","story.html","ties-of.html","timeline.html","travel-tree.html","ui.html","way-sheet.html","why-sheet.html",
-    "inline-meta.html","inline-meta-only.html","inline-fights.html","inline-bold.html","inline-aside.html","line-break.html","mention.html","term-mention.html","library-entry.html","spark-line.html","fragment-bank.html","fragment.html","fragment-marker.html","icon-defs.html","work-bouts.html","crime-ledger.html","data-attribute.html","entry-head.html","packed-region.html",
+    "band-sheet.html","bands-sheet.html","bands.html","blocks.html","company-sheet.html","craft-sheet.html","danger.html","death-sheet.html","death-strip.html","decision.html","document.html","economy.html","effects.html","expedition-sheet.html","fact-sheet.html","facts.html","fight-rewards.html","fight-roster.html","fight-summary.html","fight-tempo.html","figures.html","floor-guide.html","floor-map.html","groups.html","household-sheet.html","karma-bar.html","kit.html","knowledge.html","life-story.html","lifeline.html","moments.html","nerve-bar.html","person-sheet.html","place-routes.html","place-sheet.html","places.html","raid-sheet.html","reading-bar.html","reasons.html","records.html","renown.html","route.html","route-marks.html","sidebar.html","sparks.html","story.html","ties-of.html","timeline.html","travel-tree.html","ui.html","way-sheet.html","why-sheet.html",
+    "inline-meta.html","inline-meta-only.html","inline-fights.html","inline-bold.html","inline-outcome.html","inline-aside.html","line-break.html","mention.html","term-mention.html","library-entry.html","spark-line.html","fragment-bank.html","fragment.html","fragment-marker.html","icon-defs.html","work-bouts.html","crime-ledger.html","data-attribute.html","entry-head.html","packed-region.html",
 ];
 
 pub struct Assets {
@@ -153,7 +153,7 @@ mod tests {
             ("title","a \"aside\""),("head","data-sheet=\"p1\""),("floors"," data-floors=\"f1\""),
             ("body","<p>body</p>"),("width","12"),("height","24"),("points","0,0 1,2"),("x","1"),("y","2"),
             ("fragments","<template>piece</template>"),("id","17"),("space"," "),
-            ("name","title"),("value","<&'\""),("eyebrow","Person"),("tip","a tip")];
+            ("name","title"),("result","won"),("value","<&'\""),("eyebrow","Person"),("tip","a tip")];
         let context:Value=values.iter().map(|(name,value)|((*name).to_owned(),Value::from(*value))).collect();
         for &name in scalar::NAMES {assert_eq!(assets.render_inline(name,values),assets.render(name,context.clone()),"{name}");}
     }

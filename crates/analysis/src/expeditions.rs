@@ -139,32 +139,64 @@ pub fn ending_words(content:&Content,expedition:&Expedition)->(&'static str,Stri
 
 /// Why an outing is on the page's list.
 #[derive(Clone,Copy,Debug,PartialEq,Eq,PartialOrd,Ord)]
-pub enum Note {Raid,Deepest,Deadliest,Richest,Finds,Traps}
+pub enum Note {Raid,Deepest,Deadliest,Richest,Finds}
 impl Note {
-    pub const ALL:[Note;6]=[Note::Raid,Note::Deepest,Note::Deadliest,Note::Richest,Note::Finds,Note::Traps];
-    pub fn title(self)->&'static str {match self {Note::Raid=>"Raids on a boss",Note::Deepest=>"The deepest",Note::Deadliest=>"The deadliest",Note::Richest=>"The richest",Note::Finds=>"What was found",Note::Traps=>"Traps met"}}
-    pub fn name(self)->&'static str {match self {Note::Raid=>"raid",Note::Deepest=>"deepest",Note::Deadliest=>"deadliest",Note::Richest=>"richest",Note::Finds=>"finds",Note::Traps=>"traps"}}
+    pub const ALL:[Note;5]=[Note::Raid,Note::Deepest,Note::Deadliest,Note::Richest,Note::Finds];
+    pub fn title(self)->&'static str {match self {Note::Raid=>"Raids on a boss",Note::Deepest=>"The furthest down",Note::Deadliest=>"The deadliest",Note::Richest=>"The richest",Note::Finds=>"What was found"}}
+    pub fn name(self)->&'static str {match self {Note::Raid=>"raid",Note::Deepest=>"deepest",Note::Deadliest=>"deadliest",Note::Richest=>"richest",Note::Finds=>"finds"}}
 }
 
-/// The outings of a run worth listing, by why: every raid that marched, then under each
-/// other heading the `per` that lead it, the earlier first among equals. Only outings
-/// that began in the stretch `tells` covers are listed, and none under a heading it has
-/// nothing of.
+/// The fewest people a raid's march carries to be listed when it neither brought down its
+/// boss nor lost anyone: the raid call is signed by one person as often as by a company,
+/// and a lone signer who walks out and home again is an errand, not an assault.
+pub const RAID_COMPANY:usize=3;
+/// The fewest people an outing loses to be listed as the deadliest: one death is the
+/// ordinary price of going out alone and is on that person's own story.
+pub const DEADLIEST_LOST:usize=2;
+/// The fewest hidden things one outing finds to be listed for its finds. Most outings that
+/// find anything find one or two; a chest is not a find.
+pub const FINDS_LEAST:u8=3;
+
+/// The outings of a run worth listing, by why: the raids that brought down their boss,
+/// lost someone or went in force, and under each other heading the `per` that lead it,
+/// the earlier first among equals. The deepest and the richest are records: an outing
+/// is in the running only if it went further down, or took more col, than every outing
+/// held before it, so the list says who first got somewhere rather than who got there
+/// again. Only outings that began in the stretch `tells` covers are listed, and none under
+/// a heading it has nothing of.
 pub fn notable(world:&World,content:&Content,tells:impl Fn(SimTime)->bool,per:usize)->Vec<(Note,ExpeditionId)> {
+    // Records are set against everything the history holds, not only this stretch.
+    let record=|measure:&dyn Fn(&Expedition)->u64|->std::collections::BTreeSet<ExpeditionId> {
+        let mut order:Vec<&Expedition>=world.expeditions.iter().collect();
+        order.sort_by_key(|expedition|(expedition.started,expedition.id));
+        let mut best=0;let mut set=std::collections::BTreeSet::new();
+        for expedition in order {let measured=measure(expedition);if measured>best {best=measured;set.insert(expedition.id);}}
+        set
+    };
+    let depth=|expedition:&Expedition|->u64 {if expedition.depth==0 {0} else {u64::from(content.runtime.floor_of(expedition.deepest))*1000+u64::from(expedition.depth)}};
+    let col=|expedition:&Expedition|u64::from(expedition.tally.col);
+    let (deepest,richest)=(record(&depth),record(&col));
     let told:Vec<&Expedition>=world.expeditions.iter().filter(|expedition|tells(expedition.started)).collect();
     let mut listed=Vec::new();
     for note in Note::ALL {
-        let measure=|expedition:&Expedition|->u64 {match note {
-            Note::Raid=>u64::from(expedition.raid().is_some()),
-            // Higher floors over lower, then how far down.
-            Note::Deepest=>if expedition.depth==0 {0} else {u64::from(content.runtime.floor_of(expedition.deepest))*1000+u64::from(expedition.depth)},
-            Note::Deadliest=>expedition.lost.len() as u64,
-            Note::Richest=>u64::from(expedition.tally.col),
-            Note::Finds=>u64::from(expedition.tally.finds)*1000+u64::from(expedition.tally.chests),
-            Note::Traps=>u64::from(expedition.tally.sprung)+u64::from(expedition.tally.spotted)+u64::from(expedition.tally.disarmed),
-        }};
-        let mut ranked:Vec<(u64,ExpeditionId)>=told.iter().map(|expedition|(measure(expedition),expedition.id)).filter(|(measured,_)|*measured>0).collect();
-        if note==Note::Raid {ranked.sort_by_key(|(_,id)|*id);} else {ranked.sort_by_key(|(measured,id)|(std::cmp::Reverse(*measured),*id));ranked.truncate(per);}
+        // What ranks an outing under a heading, or nothing when it does not qualify for it.
+        let measure=|expedition:&Expedition|->Option<(u64,u64,u64)> {
+            let fights=u64::from(expedition.tally.fights());
+            match note {
+                // A boss brought down first, then the dead, then the size of the company and the fights it fought.
+                Note::Raid=>expedition.raid().and_then(|_|{
+                    let fell=matches!(expedition.ending,Ending::BossFell(_));
+                    (fell||!expedition.lost.is_empty()||expedition.members.len()>=RAID_COMPANY).then_some((u64::from(fell)*(1<<32)+expedition.lost.len() as u64,expedition.members.len() as u64,fights))
+                }),
+                // Higher floors over lower, then how far down.
+                Note::Deepest=>deepest.contains(&expedition.id).then(||(depth(expedition),0,0)),
+                Note::Deadliest=>(expedition.lost.len()>=DEADLIEST_LOST).then(||(expedition.lost.len() as u64,0,0)),
+                Note::Richest=>richest.contains(&expedition.id).then(||(col(expedition),0,0)),
+                Note::Finds=>(expedition.tally.finds>=FINDS_LEAST).then(||(u64::from(expedition.tally.finds),u64::from(expedition.tally.chests),0)),
+            }
+        };
+        let mut ranked:Vec<_>=told.iter().filter_map(|expedition|measure(expedition).map(|measured|(measured,expedition.id))).collect();
+        ranked.sort_by_key(|(measured,id)|(std::cmp::Reverse(*measured),*id));ranked.truncate(per);
         listed.extend(ranked.into_iter().map(|(_,id)|(note,id)));
     }
     listed
@@ -268,12 +300,14 @@ mod tests {
     #[test]
     fn the_run_measures_its_outings_its_traps_and_its_rooms_and_lists_the_ones_worth_opening() {
         let (content,mut world)=shipped();
-        let deep=outing(&content,3,Band::Party(PartyId(0)),&[1,2],"Burrow Depths",4,Tally {won:9,col:900,chests:2,..Tally::default()});
-        let mut dead=outing(&content,5,Band::Alone,&[3],"Kobold Warrens",2,Tally {lost:1,sprung:2,..Tally::default()});
-        dead.lost=vec![PlayerId(3)];dead.ending=Ending::WipedOut;dead.detail=Some(Box::new(Detail::default()));
-        world.players[3].life=Life::Dead {at:SimTime(550),event:EventId(0)};world.players[3].body.hp=0;
-        let raid=outing(&content,7,Band::Raid {raid:RaidId(0),boss:BossId(0)},&[0,4],"Illfang's Chamber",5,Tally {won:1,col:4800,..Tally::default()});
-        let rich=outing(&content,8,Band::Alone,&[4],"West Field",0,Tally {won:3,col:5000,finds:1,..Tally::default()});
+        let deep=outing(&content,3,Band::Party(PartyId(0)),&[1,2],"Burrow Depths",4,Tally {won:9,col:900,chests:2,finds:3,..Tally::default()});
+        let mut dead=outing(&content,5,Band::Party(PartyId(1)),&[2,3],"Kobold Warrens",2,Tally {lost:2,sprung:2,..Tally::default()});
+        dead.lost=vec![PlayerId(2),PlayerId(3)];dead.ending=Ending::WipedOut;dead.detail=Some(Box::new(Detail::default()));
+        for dead in [2,3] {world.players[dead].life=Life::Dead {at:SimTime(550),event:EventId(0)};world.players[dead].body.hp=0;}
+        let mut raid=outing(&content,7,Band::Raid {raid:RaidId(0),boss:BossId(0)},&[0,4],"Illfang's Chamber",5,Tally {won:1,col:4800,..Tally::default()});
+        raid.ending=Ending::BossFell(BossId(0));
+        // It took more than the first and less than the raid before it: no record, so not among the richest.
+        let rich=outing(&content,8,Band::Alone,&[4],"West Field",0,Tally {won:3,col:4000,finds:1,..Tally::default()});
         world.expeditions=vec![deep,dead,raid,rich];world.told=vec![ExpeditionId(5)];world.expedition_count=40;world.time=SimTime(2000);
         world.outings=a2_sim::expedition::OutingCounts {ended:40,sizes:[30,6,3,1],depths:[33,2,2,1,1,1,0,0],endings:[35,2,1,1,1],fights:120,lost:1,minutes:12000,col:20000};
         world.traps[0].sprung=3;world.traps[1].spotted=2;world.traps[1].disarmed=1;world.rooms[0].found=Some(a2_sim::state::Opening {at:SimTime(10),by:Some(PlayerId(1))});
@@ -283,12 +317,26 @@ mod tests {
         assert_eq!((read("expedition.size.1"),read("expedition.size.5-plus"),read("expedition.depth.0"),read("expedition.depth.5"),read("expedition.ending.wiped-out"),read("expedition.minutes_mean")),(30,1,33,1,1,300));
         assert_eq!((read("trap.set"),read("trap.sprung"),read("trap.spotted"),read("trap.disarmed"),read("trap.deaths"),read("room.found"),read("room.hidden")),(i64::try_from(content.traps.len()).unwrap(),3,2,1,0,1,i64::try_from(content.hidden_rooms.len()).unwrap()));
         assert_eq!(read(&format!("trap.sprung.{}",content.traps[0].kind.name())),3);
-        // What the run holds of them: four records of 136 B, seven 4 B names, one empty log of 56 B, shared among five.
-        assert_eq!(read("expedition.state_bytes_per_player"),(4*136+4*7+56)/5);
-        // The list: every raid, then what leads each heading, the earlier first among equals; nothing under a heading it has nothing of.
+        // What the run holds of them: four records, nine 4 B names, one empty log of 56 B, shared among five.
+        assert_eq!(read("expedition.state_bytes_per_player"),(i64::try_from(4*size_of::<Expedition>()).unwrap()+4*9+56)/5);
+        // The list: the raids that count, then what leads each heading, the earlier first among equals; nothing under a heading it has nothing of.
         let listed=notable(&world,&content,|_|true,2);
         let under=|note:Note|listed.iter().filter(|(of,_)|*of==note).map(|(_,id)|id.0).collect::<Vec<_>>();
-        assert_eq!((under(Note::Raid),under(Note::Deepest),under(Note::Deadliest),under(Note::Richest),under(Note::Finds),under(Note::Traps)),(vec![7],vec![7,3],vec![5],vec![8,7],vec![8,3],vec![5]));
+        assert_eq!((under(Note::Raid),under(Note::Deepest),under(Note::Deadliest),under(Note::Richest),under(Note::Finds)),(vec![7],vec![7,3],vec![5],vec![7,3],vec![3]));
         assert_eq!(notable(&world,&content,|time|time<SimTime(400),2).iter().map(|(note,id)|(*note,id.0)).collect::<Vec<_>>(),vec![(Note::Deepest,3),(Note::Richest,3),(Note::Finds,3)],"an outing is listed in the stretch it set out in");
+    }
+
+    #[test]
+    fn a_raid_is_listed_for_felling_its_boss_losing_someone_or_going_in_force_and_never_for_a_lone_walk() {
+        let (content,mut world)=shipped();
+        let raid=|id:u32,members:&[u32],tally:Tally|outing(&content,id,Band::Raid {raid:RaidId(0),boss:BossId(0)},members,"Illfang's Chamber",5,tally);
+        let errand=raid(1,&[0],Tally::default());
+        let company=raid(2,&[0,1,2],Tally {won:2,..Tally::default()});
+        let mut costly=raid(3,&[0,1],Tally {lost:1,..Tally::default()});costly.lost=vec![PlayerId(1)];costly.ending=Ending::WipedOut;
+        let mut felled=raid(4,&[0],Tally {won:1,..Tally::default()});felled.ending=Ending::BossFell(BossId(0));
+        world.expeditions=vec![errand,company,costly,felled];
+        let raids=|per:usize|notable(&world,&content,|_|true,per).into_iter().filter(|(note,_)|*note==Note::Raid).map(|(_,id)|id.0).collect::<Vec<_>>();
+        assert_eq!(raids(9),vec![4,3,2],"a boss's fall first, then a loss, then the company; the lone walk is left out");
+        assert_eq!(raids(2),vec![4,3],"a heading is capped");
     }
 }

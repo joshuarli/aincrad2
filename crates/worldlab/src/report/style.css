@@ -80,6 +80,8 @@
 
     --tip-bg: #22282a;
     --tip-text: #f4f0e6;
+    --tip-good: #6fcf94;
+    --tip-bad: #ef8a7b;
     --scrim: rgba(24, 30, 28, .42);
     --shadow-1: 0 1px 2px rgba(41, 48, 44, .08);
     --shadow-2: 0 18px 50px rgba(41, 48, 44, .22);
@@ -148,6 +150,8 @@
 
         --tip-bg: #efebe0;
         --tip-text: #1a1d1e;
+        --tip-good: #2c7a4b;
+        --tip-bad: #b03a2a;
         --scrim: rgba(0, 0, 0, .55);
         --shadow-1: none;
         --shadow-2: 0 18px 50px rgba(0, 0, 0, .55);
@@ -482,9 +486,24 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 }
 .chip::before { content: "⚔"; color: var(--result); font: 600 .9em / 1 var(--font-sans); }
 .chip:hover { background: color-mix(in srgb, var(--c-battle) 15%, var(--surface)); border-color: var(--c-battle); }
+/* How a fight, an outing or a raid came out, in one vocabulary wherever it is shown. Mark the
+   thing `data-result` with won (green), defeated (red) or retreated (amber); any other word
+   (an outing that came home, a stalemate, a raid still mustered) has settled nothing and stays
+   neutral. A thing with no named outcome that is simply to someone's good or ill takes
+   `data-valence` good, bad or mixed instead, and reads in the same three colours. Every element
+   that carries one re-declares --result, so a neutral one never borrows the colour of the sheet
+   it sits in. */
+[data-result] { --result: var(--text-muted); }
 [data-result="won"] { --result: var(--good); }
 [data-result="defeated"] { --result: var(--bad); }
 [data-result="retreated"] { --result: var(--warn); }
+/* A chip wears its outcome all over (text, rim and tint), not in its icon alone. */
+.chip[data-result] { --c-battle: var(--result); color: color-mix(in srgb, var(--result) 78%, var(--text)); }
+/* A mention of a raid takes its outcome the same way; one that settled nothing stays the colour of its kind. */
+.ref[data-kind]:is([data-result="won"], [data-result="defeated"], [data-result="retreated"]) { --ref: var(--result); color: color-mix(in srgb, var(--result) 70%, var(--text)); }
+.outcome[data-result] { color: color-mix(in srgb, var(--result) 78%, var(--text)); }
+.modal[data-result] { --modal-rule: var(--result); }
+.gearlist .slot[data-valence] { color: color-mix(in srgb, var(--tone) 72%, var(--text)); }
 
 /* A work chip opens a notable work: a fight chip in another tint, for what was
    caught, made, found or kept and not fought. */
@@ -496,7 +515,6 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 /* An expedition chip opens one outing beyond a safe place: a fight chip with a road
    for a sword, coloured by how the outing ended. */
 .chip.outing::before { content: "➤"; }
-.modal[data-kind="expedition"] { --modal-rule: var(--result, var(--line-strong)); }
 .modal[data-kind="expedition"] .story .fights { display: inline-flex; margin: 0 0 0 var(--space-2); }
 /* The page's list of them: a day, what the chronicle says, and the chip. */
 .worklist { list-style: none; padding: 0; border-top: 1px solid var(--line); }
@@ -569,6 +587,7 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 [data-term^="trait-"] { --term: var(--k-rule); }
 [data-valence="good"] { --term: var(--good); --tone: var(--good); }
 [data-valence="bad"] { --term: var(--bad); --tone: var(--bad); }
+[data-valence="mixed"] { --term: var(--warn); --tone: var(--warn); }
 :is(b, strong, small, span, td)[data-valence] { color: color-mix(in srgb, var(--tone) 72%, var(--text)); }
 
 /* Flowing glows only while its battle sheet is open. */
@@ -617,6 +636,20 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .tip-title { font: 600 var(--text-sm) / 1.3 var(--font-sans); }
 .tip-text:empty { display: none; }
 .tip-note { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* What a thing does when used, a signed line each: green where it is to the good of whoever it
+   lands on, red where to the ill. The tooltip's ground is the opposite of the page's, so it
+   takes the other theme's greens and reds. */
+.effects { display: grid; gap: .15em; margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.effects li { font-weight: 600; }
+.effects li[data-tone="gain"] { color: var(--good); }
+.effects li[data-tone="loss"] { color: var(--bad); }
+.effects li[data-tone="plain"] { font-weight: 400; }
+.effects a { color: inherit; }
+.tip .effects { margin-top: .35em; }
+.tip .effects::before { content: attr(data-when); opacity: .68; font-weight: 600; letter-spacing: var(--track-label); text-transform: uppercase; }
+.tip .effects li[data-tone="gain"] { color: var(--tip-good); }
+.tip .effects li[data-tone="loss"] { color: var(--tip-bad); }
 
 /* ── Dialogs ─────────────────────────────────────────────────────────────── */
 /* A sheet opens as a dialog over the page. Opening something from inside one
@@ -714,7 +747,6 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .modal-title h2 { margin: var(--space-1) 0 0; font: 600 var(--text-lg) / 1.25 var(--font-sans); letter-spacing: -.01em; overflow-wrap: anywhere; }
 /* A term's sheet wears its family's colour; a fight's, how it came out. */
 .modal[data-kind] .modal-title .label { color: color-mix(in srgb, var(--term, var(--text-muted)) 70%, var(--text-muted)); }
-.modal[data-kind="battle"] { --modal-rule: var(--result, var(--line-strong)); }
 .modal[data-kind="item"] .modal-title h2 { color: var(--rarity, inherit); }
 /* Top-ten players read as such at a glance; the podium gets its metal. */
 .modal[data-rank] { --modal-rule: var(--accent); }
@@ -1165,11 +1197,12 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .tl-work { fill: var(--k-lore); stroke: var(--tl-surface); stroke-width: 1.5; }
 /* A dot on a course says what moved it when it is pointed at or focused; its hit area is wider than the dot. */
 .tl-zero { fill: none; stroke: var(--line-strong); stroke-dasharray: 1 3; }
-.tl-dot { cursor: pointer; }
+.tl-dot { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; user-select: none; }
+.tl-dot:focus { outline: none; }
 .tl-hit { fill: transparent; }
 .tl-pip { fill: var(--tl-surface); stroke: var(--text); stroke-width: 1.5; }
 .tl-dot:hover .tl-pip, .tl-dot:focus-visible .tl-pip, .tl-dot[aria-describedby] .tl-pip { fill: var(--text); }
-.tl-dot:focus-visible { outline: none; }
+.tl-dot:focus-visible .tl-pip { stroke: var(--focus); stroke-width: 2.5; }
 .reading-gauge:focus-visible, .karma-reading:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-1); }
 .tl-spell { fill: none; stroke: var(--text-muted); stroke-width: 4; stroke-linecap: round; }
 .tl-died { fill: none; stroke: var(--bad); stroke-width: 2; }
@@ -1434,3 +1467,89 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .stress-bar { width: 100px; height: 12px; vertical-align: middle; }
 .gauge-chip[data-stress="true"] { background: color-mix(in srgb, currentColor 12%, transparent); }
 .fight-telling li[data-tide-turn="true"] { margin-block: 1.2em; }
+
+/* ── The kitchen and the line ────────────────────────────────────────────── */
+/* A bout is a small square: its grade as a digit and a colour from bad to good, so the colour is never the only
+   word for it. A dot marks a bout in which something slipped, and a ring the best of its side. */
+.wb-mark {
+    --wb: var(--text-muted);
+    position: relative; display: inline-flex; align-items: center; justify-content: center;
+    box-sizing: border-box; width: 1.45rem; height: 1.45rem; border: 1px solid var(--wb); border-radius: var(--radius-1);
+    background: color-mix(in srgb, var(--wb) 20%, var(--surface)); color: var(--text);
+    font: 600 var(--text-xs) / 1 var(--font-sans); font-style: normal; font-variant-numeric: tabular-nums; text-decoration: none;
+}
+.wb-mark[data-grade="1"] { --wb: var(--bad); }
+.wb-mark[data-grade="2"] { --wb: var(--warn); }
+.wb-mark[data-grade="4"] { --wb: color-mix(in srgb, var(--good) 65%, var(--text-muted)); }
+.wb-mark[data-grade="5"] { --wb: var(--good); background: var(--wb); color: var(--bg); }
+.wb-mark[data-slips]::after, .wb-dot {
+    width: .38rem; height: .38rem; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 1px var(--surface);
+}
+.wb-mark[data-slips]::after { content: ""; position: absolute; top: -.14rem; right: -.14rem; }
+.wb-mark[data-best="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--wb); }
+a.wb-mark { cursor: pointer; }
+a.wb-mark:hover, a.wb-mark:focus-visible, a.wb-mark[aria-describedby] { border-color: var(--text); }
+a.wb-mark:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.wb-tally { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin: var(--space-2) 0 var(--space-3); font: var(--text-sm) / 1.4 var(--font-sans); }
+.wb-keys { display: inline-flex; gap: var(--space-3); }
+.wb-key { display: inline-flex; align-items: center; gap: var(--space-1); font-variant-numeric: tabular-nums; }
+.wb-dot { display: inline-block; margin-right: .1rem; }
+.wb-tally small, .wb-side > small, .wb-fold, .wb-note small { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-sans); }
+.wb-side { margin-top: var(--space-4); }
+.wb-side h3 { display: inline; }
+.wb-rows { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
+.wb-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-1) 0; border-top: 1px solid var(--line); font: var(--text-sm) / 1.4 var(--font-sans); }
+.wb-name { flex: 0 0 11rem; min-width: 0; overflow-wrap: anywhere; }
+.wb-run { display: flex; flex-wrap: wrap; gap: .3rem; }
+.wb-fold { margin: var(--space-1) 0 0; }
+.wb-notes { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
+.wb-note { --tone: var(--text-muted); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-1) 0; font: var(--text-sm) / 1.4 var(--font-sans); }
+.wb-note[data-tone="good"] { --tone: var(--good); }
+.wb-note[data-tone="bad"] { --tone: var(--bad); }
+.wb-tag { width: 1rem; color: var(--tone); font-weight: 700; text-align: center; }
+@media (max-width: 40rem) { .wb-name { flex-basis: 7rem; } }
+
+/* ── Crime ledger ────────────────────────────────────────────────────────── */
+/* Each kind of wrongdoing is a disclosure, open, with figures over a short list of the acts worth reading. */
+.crime-ledger { margin-top: var(--space-6); }
+.crime-key { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); margin-left: var(--space-2); vertical-align: middle; }
+.crime-part { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 2px solid var(--line-strong); }
+.crime-part > summary { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-3); font: 600 var(--text-md) / 1.3 var(--font-sans); cursor: pointer; }
+.crime-part > summary small { padding: 0 .6em; border-radius: var(--radius-pill); background: var(--sunken); color: var(--text-muted); font: 600 var(--text-xs) / 1.7 var(--font-sans); font-variant-numeric: tabular-nums; }
+.crime-part h4 { margin-top: var(--space-4); font: 600 var(--text-sm) / 1.3 var(--font-sans); }
+.crime-tally { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin-top: var(--space-3); font: var(--text-xs) / 1.5 var(--font-sans); color: var(--text-muted); }
+.crime-chip { padding: .05em .6em; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-variant-numeric: tabular-nums; }
+.crime-chip b { color: var(--bad); }
+/* A line is a day, who did what with the small facts under it, and how it ended. */
+.crime-list { list-style: none; display: grid; margin: var(--space-2) 0 0; padding: 0; border-top: 1px solid var(--line); }
+.crime-list > li { display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; padding: var(--space-2) 0 var(--space-2) var(--space-2); border-bottom: 1px solid var(--line); border-left: 3px solid var(--line-strong); }
+.crime-list[data-undated] > li { grid-template-columns: minmax(0, 1fr) auto; }
+.crime-list > li[data-tone="good"] { border-left-color: var(--good); }
+.crime-list > li[data-tone="warn"] { border-left-color: var(--warn); }
+.crime-list > li[data-tone="bad"] { border-left-color: var(--bad); }
+.crime-day { font: 600 var(--text-xs) / 1.4 var(--font-sans); letter-spacing: var(--track-stamp); text-transform: uppercase; color: var(--accent); white-space: nowrap; }
+.crime-body { min-width: 0; }
+.crime-head { font: var(--text-sm) / 1.5 var(--font-sans); overflow-wrap: anywhere; }
+.crime-meta { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font: var(--text-xs) / 1.6 var(--font-sans); color: var(--text-muted); }
+.crime-meta > span + span::before { content: "·"; margin-right: var(--space-3); }
+.crime-badge { display: inline-block; padding: .1em .65em; border-radius: var(--radius-pill); font: 600 var(--text-xs) / 1.6 var(--font-sans); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+.crime-badge[data-tone="good"] { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
+.crime-badge[data-tone="warn"] { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
+.crime-badge[data-tone="bad"] { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
+.crime-more { margin-top: var(--space-2); font: italic var(--text-xs) / 1.5 var(--font-sans); color: var(--text-muted); }
+@media (max-width: 36rem) {
+    .crime-list > li { grid-template-columns: minmax(0, 1fr) auto; }
+    .crime-day { grid-column: 1 / -1; }
+}
+
+/* ── Worn routes through a place ─────────────────────────────────────────── */
+/* Drawn on the same ground as an outing's route. A way is a stroke whose width and
+   opacity the renderer sets from how many outings walked it, so overlapping strokes
+   darken further; its hit path is wider and invisible so a thin way can still be pointed at. */
+.place-route { fill: none; stroke: var(--text); stroke-linecap: round; }
+.place-routes .place-route-hit { fill: none; stroke: transparent; stroke-width: 12; }
+.place-routes .tl-mark:hover > .place-route-hit, .place-routes .tl-mark:focus-visible > .place-route-hit { stroke: transparent; }
+.place-routes .tl-mark:hover > .place-route, .place-routes .tl-mark:focus-visible > .place-route { stroke: var(--accent); stroke-opacity: 1; }
+.place-routes .route-stop[data-here] circle { stroke: var(--accent); stroke-width: 3; }
+.place-routes .route-name[data-here] { font-weight: 700; fill: var(--text); }
+.route-legend .place-route { stroke: var(--text); }

@@ -24,7 +24,12 @@ use super::{escape,proper_name,rarity_name};
 
 /// The most things a person's sheet names in one row, and the most the page's strip lists.
 const PER_ROW:usize=6;
-const IN_STRIP:usize=8;
+const IN_STRIP:usize=5;
+/// How much story a thing needs before the page's strip lists it: two changes of hands and a
+/// boss's fall, or four changes of hands. Nearly every made or bought thing is handed on
+/// or tempered once, so below this the strip is the ordinary traffic of the run, not the few
+/// things that stand out; those stay on the sheets of whoever made or carried them.
+pub(super) const WORTH_LISTING:i64=800;
 
 fn days(from:SimTime,until:SimTime)->String {if from.day()==until.day() {format!("Day {}",from.day())} else {format!("Days {}–{}",from.day(),until.day())}}
 
@@ -438,19 +443,19 @@ impl<'a> Ctx<'a> {
 
 /// What the guide's chapter list calls the strip.
 pub(super) const TITLE:&str="Notable things";
-/// The things and followed counts of a stretch that something happened to after they came
-/// into the world, the weightiest first.
+/// The things and followed counts of a stretch whose story weighs at least `WORTH_LISTING`,
+/// the weightiest first.
 fn with_a_history<'c>(ctx:&'c Ctx,tells:&impl Fn(SimTime)->bool)->Vec<(i64,Ref,SimTime,String)> {
     let world=&ctx.saved.world;
     let noted=ctx.noted();
-    let mut found:Vec<(i64,Ref,SimTime,String)>=noted.items.iter().filter(|story|story.history>0&&story.steps.iter().any(|step|tells(step.until)))
+    let mut found:Vec<(i64,Ref,SimTime,String)>=noted.items.iter().filter(|story|story.history>0&&story.weight>=WORTH_LISTING&&story.steps.iter().any(|step|tells(step.until)))
         .map(|story|(story.weight,Ref::Gear(story.item),story.steps[0].time,ctx.item_summary(&world.items[story.item.index()],story,true))).collect();
-    found.extend(noted.lots.iter().filter(|story|story.history>0&&story.steps.iter().any(|step|tells(step.time))).map(|story|(story.weight,Ref::Lot(story.lot),story.steps[0].time,ctx.lot_summary(story,true))));
+    found.extend(noted.lots.iter().filter(|story|story.history>0&&story.weight>=WORTH_LISTING&&story.steps.iter().any(|step|tells(step.time))).map(|story|(story.weight,Ref::Lot(story.lot),story.steps[0].time,ctx.lot_summary(story,true))));
     found.sort_by_key(|(weight,target,..)|(std::cmp::Reverse(*weight),target.key()));
     found
 }
 pub(super) fn any(ctx:&Ctx,tells:impl Fn(SimTime)->bool)->bool {!with_a_history(ctx,&tells).is_empty()}
-/// The page's strip of things with a history, beside the notable works: each a line of
+/// The page's strip of the things with the most history, beside the notable works: each a line of
 /// summary under the thing's own name, which opens its story.
 pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String {
     let found=with_a_history(ctx,&tells);
@@ -459,7 +464,7 @@ pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String
     if found.len()>IN_STRIP {rows.push(minijinja::context! {when=>"",told=>format!("And {} more, each on the sheet of whoever made or carried it.",found.len()-IN_STRIP),lean=>"",opens=>""});}
     ctx.assets.render("records.html",minijinja::context! {
         anchor,class=>"works things",title=>TITLE,key=>"",
-        note=>html("The made, won and found things of this stretch that went on to have something happen to them: a change of hands, a tempering, a kept fight, someone's supper. Each opens its own story, in order."),
+        note=>html("The few made, won and found things of this stretch with the most happening to them: changes of hands, temperings, kept fights, a boss's fall, someone's supper. Each opens its own story, in order."),
         lists=>[minijinja::context! {title=>"",rows}],
     })
 }

@@ -24,7 +24,9 @@
             {% if trace.zero is not none %}<path class="tl-zero" d="M0 {{ trace.zero }}H{{ width }}"/>{% endif %}
             <path class="tl-line" d="{{ trace.path }}"><title>{{ trace.said }}</title></path>
             {% for dot in trace.dots %}
-                <g class="tl-dot" tabindex="0" data-reveal="{{ dot.said }}"><circle class="tl-hit" cx="{{ dot.x }}" cy="{{ dot.y }}" r="7"/><circle class="tl-pip" cx="{{ dot.x }}" cy="{{ dot.y }}" r="3"/></g>
+                {# A dot opens the event it marks; one whose event the chronicle does not hold only says what it was. #}
+                {% if dot.opens %}<a class="tl-dot" data-ref="{{ dot.opens }}" data-kind="why" data-reveal="{{ dot.said }}"><circle class="tl-hit" cx="{{ dot.x }}" cy="{{ dot.y }}" r="7"/><circle class="tl-pip" cx="{{ dot.x }}" cy="{{ dot.y }}" r="3"/></a>
+                {% else %}<g class="tl-dot" tabindex="0" data-reveal="{{ dot.said }}"><circle class="tl-hit" cx="{{ dot.x }}" cy="{{ dot.y }}" r="7"/><circle class="tl-pip" cx="{{ dot.x }}" cy="{{ dot.y }}" r="3"/></g>{% endif %}
             {% endfor %}
         {% endcall %}
     {% endfor %}

@@ -1,18 +1,17 @@
 {#
   The economy as it changed from day to day. One chart draws the col in circulation;
-  under it every count and every flow of col
-  is a row with a small line of its own days. Every figure is in the text or a mark's
+  under it every count is a row with a small line of its own days. Every figure is in the text or a mark's
   title; a mark only repeats it.
 #}
 
-{# What each day added to a count, as a small line ending on a dot. `series` tints it where its row has a colour. #}
+{# What each day added to a count, as a small line ending on a dot. A row counted by rarity tints it with that rarity's colour in the stylesheet. #}
 {% macro course(drawn) %}
 <svg class="spark" viewBox="0 0 {{ drawn.width }} {{ drawn.height }}" width="{{ drawn.width }}" height="{{ drawn.height }}" role="img" aria-label="{{ drawn.said }}"><title>{{ drawn.said }}</title><polyline points="{{ drawn.points }}"/><circle cx="{{ drawn.x }}" cy="{{ drawn.y }}" r="3"/></svg>
 {% endmacro %}
 
 <section id="{{ anchor }}" class="economy">
     <h2>{{ title }}</h2>
-    <p class="note">The world began with {{ began_with }} {{ col }} in its purses. {{ earned.total }} more came in and {{ spent.total }} went out for good; purses hold {{ held }}, including {{ estates }} in estates.</p>
+    <p class="note">The world began with {{ began_with }} {{ col }} in its purses. {{ earned }} more came in and {{ spent }} went out for good; purses hold {{ held }}, including {{ estates }} in estates.</p>
     <figure class="econ-chart">
         <svg class="tl-plot" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="{{ chart.said }}">
             {% for rule in chart.rules %}
@@ -62,26 +61,6 @@
                 </ul>
             </article>
         {% endfor %}
-        {% if spent.parts %}
-            <article class="econ">
-                <h3>Where the col went</h3>
-                <p class="field-by">{{ spent.total }} {{ col }} paid to shops, inns, landlords and stations: none of it came back.</p>
-                <ul class="courses legend">
-                    {% for part in spent.parts %}
-                        <li data-category="{{ part.label }}"><span class="bar-label"><i data-series="{{ loop.index }}" data-category="{{ part.label }}" aria-hidden="true"></i>{{ part.label }}</span>{{ course(part.course) }}<b>{{ part.amount }} col</b><small>{{ part.share }}</small></li>
-                    {% endfor %}
-                </ul>
-            </article>
-        {% endif %}
-        {% if earned.parts %}
-            <article class="econ">
-                <h3>Where the col came from</h3>
-                <p class="field-by">{{ earned.total }} {{ col }} that entered the world after its first day.</p>
-                <ul class="courses legend">
-                    {% for part in earned.parts %}<li><span class="bar-label">{{ part.label }}</span>{{ course(part.course) }}<b>{{ part.amount }} col</b><small>{{ part.share }}</small></li>{% endfor %}
-                </ul>
-            </article>
-        {% endif %}
         {# Each town's price for a unit of each stock: a row to a stock, a column to a town. #}
         {% if towns %}
             <article class="econ">

@@ -54,6 +54,8 @@ pub(super) fn raided()->SavedRun {
     fight.time=SimTime(4600);fight.location=room;fight.expedition=Some(id);fight.raid=Some(RaidId(0));fight.events=vec![attempt,fell];
     fight.rewards=people.iter().map(|player|a2_sim::bridge::FightReward {player:*player,xp:600,col:233,loot:Vec::new()}).collect();
     saved.world.fight_count=1;
+    // The boss's fall is what makes the company's go-in a clearing rather than a repelling.
+    saved.world.bosses[0].fallen=Some((SimTime(4600),PlayerId(0)));
     let harm=u32::try_from(outcome.carryover[..3].iter().map(|carry|i64::from(carry.vitality_start-carry.vitality.max(0))).sum::<i64>().max(0)).unwrap();
     let line=|time:u32,what:Logged|LogEntry {time:SimTime(time),what};
     let log=vec![line(4500,Logged::Event {mark:Mark::Reached,event:arrived}),line(4600,Logged::Event {mark:Mark::BossAttempt,event:attempt}),
@@ -121,7 +123,7 @@ fn a_raids_sheet_tells_it_from_the_call_to_what_came_after_and_its_fight_opens_a
     let life=sheet_in(&library,"p0");
     assert!(life.contains("data-ref=\"x0\""),"the raid is opened from the life of someone who was on it");
     // The raid's two sheets open each other: the march names its company, and the company each time it set out.
-    assert!(sheet.contains("<dt>Company</dt><dd><a class=\"ref\" data-ref=\"r0\" data-kind=\"group\">"),"the march opens its company");
+    assert!(sheet.contains("<dt>Company</dt><dd><a class=\"ref\" data-ref=\"r0\" data-kind=\"group\" data-result=\"won\">"),"the march opens its company");
     assert!(sheet_in(&library,"r0").contains("<h3>The march</h3><p class=\"fights\" data-marches><a class=\"chip outing\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"),"the company opens its march");
 }
 
@@ -134,18 +136,24 @@ fn an_outing_whose_log_was_not_kept_is_told_from_the_chronicle_and_says_so() {
     let other=event(&mut saved,"travel-arrived",vec![PlayerId(3)],300);
     stamp(&mut saved,out,id,field);stamp(&mut saved,back,id,town);stamp(&mut saved,other,ExpeditionId(3),field);
     saved.world.expeditions.push(Expedition {nerve:Vec::new(),id,started:SimTime(180),ended:Some(SimTime(400)),origin:town,deepest:field,depth:0,leader:PlayerId(2),company:Band::Party(PartyId(0)),members:vec![PlayerId(2),PlayerId(5)],lost:Vec::new(),
-        ending:Ending::Fled,tally:Tally {won:3,fled:1,harm:120,chests:1,..Tally::default()},significance:2,detail:None});
+        ending:Ending::Fled,tally:Tally {won:3,fled:1,harm:120,chests:1,finds:3,..Tally::default()},significance:2,detail:None});
     saved.world.expedition_count=5;saved.world.outings.ended=5;
     let ctx=context(&saved);
     let sheet=sheet(&ctx,Ref::Expedition(id));let said=plain(&sheet);
     assert!(sheet.contains("data-eyebrow=\"Party expedition · day 0\"")&&sheet.contains("data-result=\"retreated\""));
     assert_eq!(summary_fights(&sheet),[3,1,0,0]);
-    for fact in ["Fights3 won · 1 run from","Found1 chest opened","was driven off"] {assert!(said.contains(fact),"{fact}: {said}");}
+    for fact in ["Fights3 won · 1 run from","Found1 chest opened · 3 hidden things found","was driven off"] {assert!(said.contains(fact),"{fact}: {said}");}
     let listed=crate::report::expedition::section(&ctx,|_|true,"expeditions");
-    assert!(listed.contains("data-ref=\"x4\""),"an outing with a chest is listed even outside the labyrinth");
+    assert!(listed.contains("data-ref=\"x4\"")&&listed.contains("<h3>What was found</h3>"),"an outing that found several hidden things is listed even outside the labyrinth");
     assert!(plain(&listed).contains("The history keeps 1 of them in this stretch."),"the count describes retained outings, rather than all five that ended");
     assert!(crate::report::expedition::any(&ctx,|_|true),"every listed outing has a chapter link in the guide");
     assert!(!crate::report::expedition::any(&ctx,|time|time<SimTime(180)),"the guide only covers the outings in its stretch");
+    // The same outing with fewer finds is an ordinary one: nothing stands out, so there is no list.
+    let mut ordinary=saved.clone();
+    ordinary.world.expeditions[0].tally.finds=2;
+    let quiet=context(&ordinary);
+    assert_eq!(crate::report::expedition::section(&quiet,|_|true,"expeditions"),"");
+    assert!(!crate::report::expedition::any(&quiet,|_|true));
     assert!(said.contains("This outing's log was not kept: its fights are counted above, and what follows is what the chronicle holds of it."));
     // Only what names this outing is in its log: one of the two who went arrived, and is named.
     let lines=log_lines(&sheet);

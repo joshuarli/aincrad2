@@ -4,9 +4,11 @@
 //! at every moment; the figures are read from the world and its chronicle. Nothing is
 //! resolved again.
 use std::collections::BTreeMap;
-use a2_base::{SimTime,ids::{EventId,LocationId,PlayerId}};
+use a2_base::{SimTime,ids::{BossId,EventId,ExpeditionId,FightId,LocationId,MonsterId,PlayerId}};
 use a2_content::{Content,EdgeDef,FloorDef,LocationKind,Opens,runtime::{ChronicleName,FactName}};
 use a2_sim::World;
+use a2_sim::bridge::FightResult;
+use a2_sim::expedition::{Expedition,Logged};
 use a2_sim::state::{FactKey,Life};
 
 /// Whether a way can be walked at the world's moment: from the start, once its boss has
@@ -87,6 +89,9 @@ pub struct PlaceFigures {
     pub hunts:u32,pub hunters:Vec<(PlayerId,u32,u32)>,
     /// What each of the living who hold a belief of its danger takes it for, ascending, and what it is.
     pub believed:Vec<i32>,pub actual:Option<i32>,
+    /// The outings whose kept path stood there, ascending by id. An outing that weighed
+    /// too little to keep a path is not among them.
+    pub outings:Vec<ExpeditionId>,
 }
 impl PlaceFigures {
     /// How many of those beliefs take the place for less dangerous than it is.
@@ -112,6 +117,9 @@ pub fn figures(world:&World,content:&Content)->Vec<PlaceFigures> {
         all[event.location.index()].hunts+=1;
         for actor in &event.actors {let entry=hunters[event.location.index()].entry(*actor).or_default();entry.0+=1;entry.1+=u32::try_from(event.value.max(0)).expect("wins fit");}
     }
+    for expedition in world.expeditions.iter().filter(|expedition|expedition.detail.is_some()) {
+        for place in stood(world,expedition) {all[place.index()].outings.push(expedition.id);}
+    }
     for (index,(place,hunters)) in all.iter_mut().zip(hunters).enumerate() {
         place.fell.sort_by_key(|(player,at,_)|(*at,*player));
         place.believed.sort_unstable();
@@ -122,6 +130,88 @@ pub fn figures(world:&World,content:&Content)->Vec<PlaceFigures> {
     all
 }
 
+/// The places an outing's kept path walked, in order from where it set out, a place not
+/// repeated back to back. Empty for an outing whose path was not kept.
+pub fn walked(expedition:&Expedition)->Vec<LocationId> {
+    let Some(detail)=&expedition.detail else {return Vec::new();};
+    let mut places=vec![expedition.origin];
+    for (_,place) in &detail.path {if places.last()!=Some(place) {places.push(*place);}}
+    places
+}
+
+/// Every place an outing's kept record stood in, ascending: the places it walked and any
+/// a fight or a logged event happened in that the path has no arrival for.
+pub fn stood(world:&World,expedition:&Expedition)->Vec<LocationId> {
+    let mut places=walked(expedition);
+    if let Some(detail)=&expedition.detail {
+        for entry in &detail.log {
+            places.push(match entry.what {Logged::Fight {place,..}=>place,Logged::Event {event,..}=>world.chronicle[event.index()].location});
+        }
+    }
+    places.sort_unstable();places.dedup();
+    places
+}
+
+/// How often a way between two places of a floor was walked, either direction, by the
+/// outings whose paths were kept, and the weightiest of those outings to open.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub struct Corridor {pub a:LocationId,pub b:LocationId,pub walked:u32,pub weightiest:ExpeditionId}
+
+/// A fight on an outing that stands out: a boss's, or one that was lost. `kept` says
+/// whether the run kept the fight itself.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub struct Notable {pub place:LocationId,pub expedition:ExpeditionId,pub fight:FightId,pub kept:bool,pub boss:Option<BossId>,pub monster:MonsterId,pub result:FightResult,pub harm:u32}
+
+/// Everyone's recorded outings through one place, on the floor it stands on.
+#[derive(Clone,Debug,Default,PartialEq,Eq)]
+pub struct Traffic {
+    /// How many outings are read, and how many older ones went unread for the cap.
+    pub read:usize,pub unread:usize,
+    /// For each place of the floor they stood in, how many of them did, and how many of their fights were fought there.
+    pub stood:BTreeMap<LocationId,u32>,pub fought:BTreeMap<LocationId,u32>,
+    /// The ways walked, ascending by place pair.
+    pub corridors:Vec<Corridor>,
+    /// The notable fights, at most `per_place` of each place, the weightiest first and then by fight id.
+    pub notable:Vec<Notable>,
+}
+
+/// The outings of `place`'s floor that stood in `place`, read for how they walked it.
+/// At most `cap` are read, the latest ones, so that the work stays bounded however long
+/// the run; every count is of those. Nothing is drawn from an outing that was not kept.
+pub fn traffic(world:&World,figures:&[PlaceFigures],floor:&FloorDef,place:LocationId,cap:usize,per_place:usize)->Traffic {
+    let all=&figures[place.index()].outings;
+    let unread=all.len().saturating_sub(cap);
+    let mut traffic=Traffic {read:all.len()-unread,unread,..Traffic::default()};
+    let here=|place:LocationId|floor.locations.contains(&place);
+    let mut corridors:BTreeMap<(LocationId,LocationId),(u32,(std::cmp::Reverse<u32>,ExpeditionId))>=BTreeMap::new();
+    let mut notable:Vec<Notable>=Vec::new();
+    for id in &all[unread..] {
+        let expedition=world.expedition(*id).expect("an outing in the figures is one the world holds");
+        for stood in stood(world,expedition).into_iter().filter(|stood|here(*stood)) {*traffic.stood.entry(stood).or_default()+=1;}
+        let weight=(std::cmp::Reverse(expedition.significance),expedition.id);
+        for pair in walked(expedition).windows(2).filter(|pair|pair[0]!=pair[1]&&here(pair[0])&&here(pair[1])) {
+            let entry=corridors.entry((pair[0].min(pair[1]),pair[0].max(pair[1]))).or_insert((0,weight));
+            entry.0+=1;entry.1=entry.1.min(weight);
+        }
+        let Some(detail)=&expedition.detail else {continue;};
+        for entry in &detail.log {
+            let Logged::Fight {fight,place:at,monster,boss,result,harm,..}=entry.what else {continue;};
+            if !here(at) {continue;}
+            *traffic.fought.entry(at).or_default()+=1;
+            let kept=world.fights.binary_search_by_key(&fight,|kept|kept.id).is_ok();
+            if boss.is_some()||(kept&&result==FightResult::Defeated) {notable.push(Notable {place:at,expedition:expedition.id,fight,kept,boss,monster,result,harm});}
+        }
+    }
+    traffic.corridors=corridors.into_iter().map(|((a,b),(walked,(_,weightiest)))|Corridor {a,b,walked,weightiest}).collect();
+    // A boss's fall first, then the rest of its fights, then what cost most; ties by fight id.
+    notable.sort_by_key(|fought|(fought.place,std::cmp::Reverse(fought.boss.is_some()&&fought.result==FightResult::Won),std::cmp::Reverse(fought.boss.is_some()),std::cmp::Reverse(fought.harm),fought.fight));
+    let mut at=None;let mut taken=0;
+    for fought in notable {
+        if at!=Some(fought.place) {at=Some(fought.place);taken=0;}
+        if taken<per_place {traffic.notable.push(fought);taken+=1;}
+    }
+    traffic
+}
 
 #[cfg(test)]
 mod tests {
@@ -165,6 +255,27 @@ mod tests {
             if content.locations[index].safe {assert_eq!((place.actual,place.hunts),(Some(0),0),"a safe place is of no danger and nobody hunts in it");}
         }
         assert!(all.iter().any(|place|!place.believed.is_empty()&&place.actual.is_some_and(|actual|actual>0)));
+    }
+
+    #[test]
+    fn the_traffic_through_a_place_counts_the_ways_its_outings_walked_and_reads_no_more_than_the_cap() {
+        let (content,world)=twelve_days();
+        let all=figures(world,content);
+        let mut drawn=0;
+        for place in content.locations.iter().filter(|place|!place.safe&&!all[place.id.index()].outings.is_empty()) {
+            let floor=crate::floors::of_location(content,place.id).unwrap();
+            let outings=&all[place.id.index()].outings;
+            let traffic=super::traffic(world,&all,floor,place.id,usize::MAX,3);
+            assert_eq!((traffic.read,traffic.unread,traffic.stood[&place.id] as usize),(outings.len(),0,outings.len()),"every outing through a place stood in it");
+            assert!(traffic.corridors.windows(2).all(|pair|(pair[0].a,pair[0].b)<(pair[1].a,pair[1].b))&&traffic.corridors.iter().all(|way|way.a<way.b&&way.walked>0&&traffic.stood.contains_key(&way.a)&&traffic.stood.contains_key(&way.b)),"ways are ascending, once each, between places stood in");
+            for way in &traffic.corridors {assert!(all[way.a.index()].outings.contains(&way.weightiest)&&all[way.b.index()].outings.contains(&way.weightiest),"the outing a way opens stood at both its ends");}
+            assert!(traffic.notable.iter().all(|fought|traffic.stood.contains_key(&fought.place))&&traffic.notable.iter().filter(|fought|fought.place==place.id).count()<=3);
+            let capped=super::traffic(world,&all,floor,place.id,1,3);
+            assert_eq!((capped.read,capped.unread),(1,outings.len()-1),"only the latest outing is read under a cap of one");
+            assert_eq!(capped.stood[&place.id],1);
+            drawn+=1;
+        }
+        assert!(drawn>0,"the run walked some open ground");
     }
 
     #[test]

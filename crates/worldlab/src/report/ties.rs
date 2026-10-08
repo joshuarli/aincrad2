@@ -275,13 +275,20 @@ impl<'a> Ctx<'a> {
             context! {
                 id=>battle.id.0,result_key,day=>battle.time.day(),clock=>format!("{:02}:{:02}",battle.time.minute_of_day()/60,battle.time.minute_of_day()%60),
                 enemy=>html(enemy),place=>html(self.mention(Ref::Location(battle.place))),receipt,
-                result=>match battle.result {FightResult::Won=>"won",FightResult::Fled=>"ran",FightResult::Defeated=>"lost",FightResult::Stalemate=>"broke off with nothing settled"},
+                result=>html(self.outcome(match battle.result {FightResult::Won=>"won",FightResult::Fled=>"ran",FightResult::Defeated=>"lost",FightResult::Stalemate=>"broke off with nothing settled"},result_key)),
                 sheet=>world.fights.binary_search_by_key(&battle.id,|kept|kept.id).ok().map(|_|html(self.mention_as(Ref::Fight(battle.id),"Full battle sheet"))),
             }
         }).collect();
         // Battles the outing totals count whose own log entries were not kept.
         let expected:u32=outings.iter().map(|expedition|expedition.tally.fights()).sum();
         (told,expected.saturating_sub(u32::try_from(battles.len()).expect("raid battles fit")))
+    }
+
+    /// How a raid came out, in the report's one outcome vocabulary: the boss fell is a win,
+    /// going in and leaving it standing a defeat, breaking up without going in a retreat, and
+    /// a company still mustered has settled nothing.
+    pub(super) fn raid_result(&self,raid:RaidId)->&'static str {
+        match self.raid(raid).outcome {RaidOutcome::Cleared(_)=>"won",RaidOutcome::Repelled(_)=>"defeated",RaidOutcome::BrokeUp=>"retreated",RaidOutcome::Mustered=>"out"}
     }
 
     pub(super) fn raid_sheet(&self,raid:RaidId)->Entry {
@@ -296,13 +303,13 @@ impl<'a> Ctx<'a> {
         let lede=format!("{} mustered at {} on day {} against {}, under {}, after {} that mustered nobody. {outcome}",self.people(&company.mustered),self.mention(Ref::Location(company.place)),company.formed.day(),self.mention(Ref::Boss(company.boss)),self.mention(Ref::Player(company.leader)),plural(i64::from(company.calls_before),"call","calls"));
         let (battles,missing)=self.raid_battle_log(company);
         let body=self.assets.render("raid-sheet.html",context! {
-            lede=>html(lede),battles,missing,
+            lede=>html(lede),badge=>match company.outcome {RaidOutcome::Cleared(_)=>"Boss fell",RaidOutcome::Repelled(_)=>"Boss stood",RaidOutcome::BrokeUp=>"Broke up",RaidOutcome::Mustered=>"Mustered"},result=>self.raid_result(raid),battles,missing,
             left=>if company.left.is_empty() {Vec::new()} else {Facts::default().add("Walked away",company.left.iter().map(|(who,at)|self.meta(self.mention(Ref::Player(*who)),format!("day {}",at.day()))).collect::<Vec<_>>().join(" · ")).rows()},
             fights=>html(company.fights.iter().map(|fight|self.mention(Ref::Fight(*fight))).collect::<String>()),
             // Each time they set out is told whole on its own sheet, from the call to what came after, where the run still holds it.
             marches=>html(self.saved.world.expeditions_of_raid(raid).map(|expedition|self.mention(Ref::Expedition(expedition.id))).collect::<String>()),
         });
-        Entry {kind:"group",eyebrow:"Raid company".into(),title:self.group_label(Ref::Raid(raid)),tip,body,attrs:String::new()}
+        Entry {kind:"group",eyebrow:"Raid company".into(),title:self.group_label(Ref::Raid(raid)),tip,body,attrs:self.data("result",self.raid_result(raid))}
     }
 
     /// The notable groups of a history as a section of the story: the companies with the

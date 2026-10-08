@@ -197,7 +197,7 @@ impl<'a> Ctx<'a> {
             None=>"Reasons".to_owned(),
         };
         let body=self.assets.render("why-sheet.html",context! {
-            told=>html(self.told_event(event)),decision=>decision.map(|decision|html(self.decision_said(decision))),reasons=>html(self.reasons_said(event)),
+            told=>html(self.told_event(event)),chosen=>explains(event),decision=>decision.map(|decision|html(self.decision_said(decision))),reasons=>html(self.reasons_said(event)),
             unkept=>if saved.decisions.is_empty() {"This run was saved without the scoring of its decisions: only the reasons on the event remain."} else {"A run keeps the scoring of the decisions its page links to, and the one behind this lies further back than an episode reaches, or was another's to make."},
         });
         Entry {kind:"why",eyebrow:format!("Why · day {}",event.time.day()),title:format!("{who}: {kind}"),tip,body,attrs:String::new()}
@@ -246,7 +246,7 @@ impl<'a> Ctx<'a> {
             story.with.iter().map(|(other,did)|format!("{} {}",self.mention(Ref::Player(*other)),match did {Did::Fled=>"left the fight while it was going",Did::LeftThem=>"ran and left them on the ground",Did::Fell=>"died in it too",Did::Stood=>"was there to the end and lived"})).collect::<Vec<_>>().join("; ")+"."
         });
         // What they carried and had run out of.
-        let mut carried:Vec<String>=player.apothecary.belt.iter().map(|(item,grade)|self.meta(self.mention(Ref::Kind(*item)),format!("grade {grade}, on the belt"))).collect();
+        let mut carried:Vec<String>=player.apothecary.belt.iter().map(|(item,grade)|self.meta(self.mention(Ref::Graded(*item,*grade)),"on the belt".to_owned())).collect();
         carried.extend(player.inventory.iter().filter(|(kind,_)|saved.content.remedy(**kind).is_some()).map(|(kind,quantity)|format!("{} ×{quantity}",self.mention(Ref::Kind(*kind)))));
         let ran_out=story.ran_out.iter().map(|(kind,event)|self.meta(self.mention(Ref::Kind(*kind)),clock(self.event(*event).time))).collect::<Vec<_>>();
         step("Carried",format!("{} {}",if carried.is_empty() {"Nothing to drink or bind with was on them at the end.".to_owned()} else {format!("Still on them at the end: {}.",carried.join(" · "))},if ran_out.is_empty() {"They are not recorded running out of anything in the half day before.".to_owned()} else {format!("They had run out of {}.",ran_out.join(" · "))}));

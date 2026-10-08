@@ -30,6 +30,8 @@ pub(super) enum Directory {Floor}
 /// Everything the report can open.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 pub(super) enum Ref {Directory(Directory),Group(a2_base::ids::GroupId),Player(PlayerId),Location(LocationId),Boss(BossId),Monster(MonsterId),Kind(ItemKindId),Gear(ItemId),Fight(FightId),Term(Term),
+    /// A kind of item at one grade, as carried: its figures are reckoned at that grade.
+    Graded(ItemKindId,u8),
     /// A notable work, by the chronicle event it is told at.
     Work(EventId),
     /// A followed count of something made or caught: one making, or one catch.
@@ -73,7 +75,7 @@ impl Ref {
             Self::Directory(Directory::Floor)=>"directory-floor".into(),
             Self::Group(id)=>format!("u{}",id.0),
             Self::Player(id)=>format!("p{}",id.0),Self::Location(id)=>format!("l{}",id.0),Self::Boss(id)=>format!("b{}",id.0),Self::Monster(id)=>format!("m{}",id.0),
-            Self::Kind(id)=>format!("k{}",id.0),Self::Gear(id)=>format!("g{}",id.0),Self::Fight(id)=>format!("e{}",id.0),Self::Term(term)=>term.key(),
+            Self::Kind(id)=>format!("k{}",id.0),Self::Graded(id,grade)=>format!("k{}g{grade}",id.0),Self::Gear(id)=>format!("g{}",id.0),Self::Fight(id)=>format!("e{}",id.0),Self::Term(term)=>term.key(),
             Self::Work(id)=>format!("w{}",id.0),Self::Lot(id)=>format!("s{}",id.0),Self::Expedition(id)=>format!("x{}",id.0),
             Self::Company(id)=>format!("c{}",id.0),Self::Household(id)=>format!("h{}",id.0),Self::Raid(id)=>format!("r{}",id.0),
             Self::Why(id)=>format!("y{}",id.0),Self::Death(id)=>format!("d{}",id.0),
@@ -381,9 +383,10 @@ impl<'a> Ctx<'a> {
                 // Death and standing follow the moment this history represents.
                 ("ref","player",format!("{}{}{}",self.data("tier",standing.strength),rank_attrs(self.assets,standing.rank),if self.saved.world.players[id.index()].is_alive() {String::new()} else {self.data("gone","true")}))
             },
-            Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>("ref","item",self.data("rarity",rarity_name(self.item_of(target).rarity))),
+            Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>("ref","item",self.data("rarity",rarity_name(self.item_of(target).rarity))),
             Ref::Way(_,kind)=>("ref","record",self.valence_attr(Term::Trait(kind))),
-            Ref::Directory(_)|Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)|Ref::Fact(_)|Ref::Craft(..)|Ref::Bands(_)=>("ref",entity_kind(target),String::new()),
+            Ref::Directory(_)|Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Fact(_)|Ref::Craft(..)|Ref::Bands(_)=>("ref",entity_kind(target),String::new()),
+            Ref::Raid(id)=>("ref",entity_kind(target),self.data("result",self.raid_result(id))),
             Ref::Fight(id)=>("chip","battle",self.data("result",super::fight::result_name(self.fight(id).result).1)),
             Ref::Why(_)=>("why","why",String::new()),
             Ref::Death(_)=>("ref","death",String::new()),
@@ -442,6 +445,7 @@ impl<'a> Ctx<'a> {
             Ref::Boss(id)=>proper_name(&saved.content.bosses[id.index()].name),
             Ref::Monster(id)=>proper_name(&saved.content.monsters[id.index()].name),
             Ref::Kind(id)=>proper_name(&saved.content.items[id.index()].name),
+            Ref::Graded(id,grade)=>format!("{} {}",proper_name(&saved.content.items[id.index()].name),scales::numeral(grade)),
             Ref::Gear(id)=>gear_name(saved,id),
             Ref::Fight(id)=>{let fight=self.fight(id);format!("{} · {}",super::fight::label(self,fight),super::fight::result_name(fight.result).0)},
             Ref::Term(term)=>self.term_label(term),
@@ -459,7 +463,7 @@ impl<'a> Ctx<'a> {
     }
     fn item_of(&self,target:Ref)->&'a a2_content::ItemKindDef {
         match target {
-            Ref::Kind(id)=>&self.saved.content.items[id.index()],
+            Ref::Kind(id)|Ref::Graded(id,_)=>&self.saved.content.items[id.index()],
             Ref::Gear(id)=>&self.saved.content.items[self.saved.world.items[id.index()].kind.index()],
             Ref::Lot(id)=>&self.saved.content.items[self.saved.world.lots[id.index()].kind.index()],
             _=>unreachable!("only items have a kind of item"),
@@ -523,8 +527,9 @@ impl<'a> Ctx<'a> {
             Ref::Location(id)=>self.place_sheet(id),
             Ref::Boss(id)=>self.boss_sheet(id),
             Ref::Monster(id)=>self.monster_sheet(id),
-            Ref::Kind(id)=>self.item_sheet(id,None),
-            Ref::Gear(id)=>{let instance=&saved.world.items[id.index()];self.item_sheet(instance.kind,Some(id))},
+            Ref::Kind(id)=>self.item_sheet(id,None,None),
+            Ref::Graded(id,grade)=>self.item_sheet(id,None,Some(grade)),
+            Ref::Gear(id)=>{let instance=&saved.world.items[id.index()];self.item_sheet(instance.kind,Some(id),None)},
             Ref::Fight(id)=>self.fight_sheet(self.fight(id)),
             Ref::Term(term)=>self.term_entry(term),
             Ref::Work(id)=>self.work_sheet(id),
@@ -702,8 +707,11 @@ impl<'a> Ctx<'a> {
         }
     }
 
-    fn item_sheet(&self,id:ItemKindId,instance:Option<ItemId>)->Entry {
+    /// An item, a piece of it, or a kind of it at the grade it is carried at. A graded thing
+    /// says what it does at that grade; a plain kind says it at the plain grade.
+    fn item_sheet(&self,id:ItemKindId,instance:Option<ItemId>,grade:Option<u8>)->Entry {
         let saved=self.saved;let item=&saved.content.items[id.index()];let links=&saved.world.links;
+        let quality=i32::try_from(a2_sim::life::apothecary::remedy_quality(&saved.content,id,grade.unwrap_or(a2_content::making::PLAIN))).expect("quality fits");
         // The kind line already says the rarity and the class.
         let mut facts=Facts::default();
         if let Some(text)=saved.codex.item(id) {facts=facts.described_as(escape(text));}
@@ -717,13 +725,9 @@ impl<'a> Ctx<'a> {
             let (rules,places)=(&saved.content.apothecary,&saved.content.household.places);
             facts=facts.add("Kind",remedy.kind.name().replace('-'," "));
             if remedy.potency!=1000 {facts=facts.add("Potency",format!("{}% of the usual for its kind",remedy.potency/10));}
-            let mut outside=Vec::new();
-            if remedy.heals>0 {outside.push(format!("+{} {}",remedy.heals,self.mention_as(Word::Health,"HP")));}
-            if remedy.eases>0 {outside.push(format!("-{} stress",remedy.eases));}
-            if let Some(condition)=remedy.condition {let def=&saved.content.conditions[condition.index()];outside.push(format!("{} for {} minutes",def.title.to_lowercase(),def.lasts_minutes));}
-            if remedy.kind==a2_content::RemedyKind::Poultice {outside.push("sets one unset wound, as a healer would".to_owned());}
-            if remedy.kind.sickens() && let Some(sick)=rules.draught_sick {outside.push(format!("draught-sick for {} minutes, when another draught restores only {}%",saved.content.conditions[sick.index()].lasts_minutes,rules.sick_share/10));}
-            facts=facts.add("Outside a fight",if outside.is_empty() {"no effect".to_owned()} else {outside.join("; ")});
+            if let Some(grade)=grade {facts=facts.add("Grade",format!("{} · {}",scales::numeral(grade),self.grade(id,grade)));}
+            let outside=self.remedy_lines(remedy,quality);
+            facts=facts.add("Outside a fight",if outside.is_empty() {"no effect".to_owned()} else {self.effect_list("Outside a fight",&outside)});
             facts=facts.add("Per grade",format!("±{}% effect for each grade above or below plain",rules.per_grade/10));
             facts=facts.add("Carried",format!("{} per pack place{}",places.remedy,if remedy.kind.fought_with() {format!("; {} per belt place in a fight, of {} places",places.remedy,rules.belt_places)} else {"; not on a belt".to_owned()}));
         }
@@ -737,8 +741,8 @@ impl<'a> Ctx<'a> {
         if let Some(draught)=links.consumables.get(id.index()).copied().flatten() {
             // What it does when used, said here so the reader need not open the fight's own entry.
             let used=&saved.battle.abilities[saved.battle.items[draught.index()].ability.index()];
-            let does=self.prose(&self.effects(&used.effects));
-            facts=facts.add("In a fight",if does.is_empty() {self.mention(Term::Consumable(draught))} else {format!("{does} ({})",self.mention(Term::Consumable(draught)))});
+            if !used.effects.is_empty() {facts=facts.add("In a fight",self.effect_list("In a fight",&self.effect_lines(&used.effects,quality)));}
+            facts=facts.add("Fight rules",self.mention(Term::Consumable(draught)));
         }
         if let Some(made)=links.prosthetics.get(id.index()).copied().flatten() {facts=facts.add("In a fight",self.mention(Rule::Prosthetic(made)));}
         let col=self.mention(Word::Col);
@@ -779,13 +783,13 @@ impl<'a> Ctx<'a> {
             None=>Blocks::default().facts(facts,"wide"),
         }.html(self.assets);
         let tip=preview.join(" · ");
-        Entry {kind:"item",eyebrow:class,title:instance.map(|instance|gear_name(saved,instance)).unwrap_or_else(||proper_name(&item.name)),tip,body,attrs:format!("{}{}",self.data("rarity",rarity_name(item.rarity)),self.icon_attr(saved.codex.item_icon(id)))}
+        Entry {kind:"item",eyebrow:class,title:match (instance,grade) {(Some(instance),_)=>gear_name(saved,instance),(None,Some(grade))=>self.label(Ref::Graded(id,grade)),(None,None)=>proper_name(&item.name)},tip,body,attrs:format!("{}{}",self.data("rarity",rarity_name(item.rarity)),self.icon_attr(saved.codex.item_icon(id)))}
     }
 }
 
 
 fn entity_kind(target:Ref)->&'static str {
-    match target {Ref::Directory(_)=>"directory",Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition",Ref::Craft(..)|Ref::Way(..)|Ref::Bands(_)=>"record"}
+    match target {Ref::Directory(_)=>"directory",Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition",Ref::Craft(..)|Ref::Way(..)|Ref::Bands(_)=>"record"}
 }
 
 /// Podium styling hooks: the top ten carry their rank and the top three a medal.

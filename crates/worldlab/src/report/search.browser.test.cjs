@@ -52,7 +52,8 @@ test('/ opens search, typing stays literal, and x closes only the top dialog', (
     assert.equal(await page.locator('#search-query').inputValue(), '/x');
     assert.equal(await page.locator('#search-layer').isVisible(), true);
     // The standings live in the floor guide, which is in the page's library until it is opened.
-    const name = await page.evaluate(() => servingShownTab('directory-floor').content.querySelector('.leaderboard-row [data-ref]').textContent);
+    const player = await page.evaluate(() => { const link = servingShownTab('directory-floor').content.querySelector('.directory-player [data-ref]'); return { name: link.textContent, key: link.dataset.ref }; });
+    const name = player.name;
     await page.locator('#search-query').fill(name);
     await page.locator('#search-results a').first().waitFor();
     await page.keyboard.press('ArrowDown');
@@ -60,12 +61,14 @@ test('/ opens search, typing stays literal, and x closes only the top dialog', (
     await page.locator('#search-layer').waitFor({ state: 'hidden' });
     await page.keyboard.press('/');
     await page.locator('#search-results a').first().waitFor();
-    const tip = await page.locator('#search-results a').first().locator('.search-result-tip').textContent();
-    const key = await page.locator('#search-results a').first().getAttribute('data-search-key');
+    const result = page.locator(`#search-results a[data-search-key="${player.key}"]`);
+    await result.waitFor();
+    const tip = await result.locator('.search-result-tip').textContent();
+    const key = await result.getAttribute('data-search-key');
     const expectedTip = await page.evaluate(entry => servingShownTab(entry).dataset.tip, key);
     assert.equal(tip, expectedTip);
     assert.match(tip, /#1.*Alive.*level/i);
-    await page.locator('#search-results a').first().click();
+    await result.click();
     await page.locator('.modal:not(.search-dialog)').waitFor();
     assert.equal(await page.locator('#search-layer').isVisible(), true);
     assert.equal(await page.locator('#search-layer').evaluate(layer => layer.inert), true);

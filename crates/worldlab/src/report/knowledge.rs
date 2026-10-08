@@ -19,8 +19,6 @@ const DRAWN:usize=36;
 const PITCH:i64=14;
 /// How many of anything a list tells before it says how many more there are.
 const LISTED:usize=6;
-/// How many travelled facts a tab lists.
-const FACTS_LISTED:usize=12;
 
 impl<'a> Ctx<'a> {
     pub(super) fn travels(&self)->&[Travel] {self.travels.get_or_init(||knowledge::travels(&self.saved.world,&self.saved.content))}
@@ -148,7 +146,7 @@ impl<'a> Ctx<'a> {
         if known.is_empty() {String::new()} else {super::sheets::Blocks::default().heading("Knowledge").markup(known.html(self.assets)).html(self.assets)}
     }
 
-    /// The world's knowledge as a section of the story: a few cards, then the facts that travelled.
+    /// The world's knowledge as a section of the story: a few cards of what stands out.
     pub(super) fn knowledge_section(&self,anchor:&str)->String {
         let saved=self.saved;let world=&saved.world;let travels=self.travels();
         if travels.is_empty() {return String::new();}
@@ -172,18 +170,7 @@ impl<'a> Ctx<'a> {
         if let Some((who,times))=board.first {
             card("Most often first to know","The first of anyone to hold a fact the world tracks.",self.mention(Ref::Player(who)),plural(i64::from(times),"fact","facts"));
         }
-        let mut lists=Vec::new();
-        for (title,tracked) in [("Facts that travelled",true),("Held, and not tracked hearing by hearing",false)] {
-            let mut listed:Vec<&Travel>=travels.iter().filter(|travel|travel.tracked==tracked).collect();
-            if listed.is_empty() {continue;}
-            listed.sort_by_key(|travel|(std::cmp::Reverse(travel.hearings.len()),travel.key));
-            let facts:Vec<_>=listed.iter().take(FACTS_LISTED).map(|travel|context! {
-                day=>travel.found().expect("a fact that travelled was held by someone").time.day(),name=>html(self.mention(Ref::Fact(travel.key))),heard=>travel.hearings.len(),
-                sold=>(!travel.sales.is_empty()).then(||plural(i64::try_from(travel.sales.len()).expect("sales fit"),"time","times")),
-            }).collect();
-            lists.push(context! {title,facts,verb=>if tracked {"came to hold it"} else {"hold it"},more=>listed.len().saturating_sub(FACTS_LISTED)});
-        }
-        self.assets.render("knowledge.html",context! {anchor,title=>TITLE,when=>self.moment.when(),people,cards,lists})
+        self.assets.render("knowledge.html",context! {anchor,title=>TITLE,when=>self.moment.when(),cards})
     }
 }
 

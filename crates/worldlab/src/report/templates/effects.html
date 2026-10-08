@@ -1,0 +1,7 @@
+{#
+  What a thing does when used, one signed line each, toned by whether it is to the good or
+  the ill of whoever it lands on. A tooltip lifts the whole list from the sheet.
+#}
+<ul class="effects" data-when="{{ when }}">
+    {% for line in lines %}<li data-tone="{{ line.tone }}">{{ line.said }}</li>{% endfor %}
+</ul>

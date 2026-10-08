@@ -157,8 +157,10 @@ fn a_lifeline_shows_what_a_life_held_and_the_courses_of_stress_karma_and_fame_wi
         // A course has at most five dots, each saying what it was when pointed at.
         for name in ["Stress","Karma","Fame"] {
             if let Some((_,drawing))=lane(life,name) {
-                let count=drawing.matches("<g class=\"tl-dot\" tabindex=\"0\" data-reveal=\"Day ").count();
+                let count=drawing.matches("class=\"tl-dot\"").count();
                 assert!(count<=5,"{name}: {count}");dots+=count;
+                // A dot opens the event it marks; stress and karma always know theirs.
+                if name!="Fame" {assert_eq!(drawing.matches("<a class=\"tl-dot\" data-ref=\"y").count(),count,"{name}: every dot opens its event");}
             }
         }
         // The life story is one chronology: no marker on the lifeline points at its lines.

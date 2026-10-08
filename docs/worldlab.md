@@ -1068,14 +1068,48 @@ and the rest of the story as dated lines. Whatever is read of a person is said a
 the tab's moment. A work chip also follows any life-story line or chapter paragraph
 whose evidence is the work, and a person's sheet lists the works they are first in.
 
+### The kitchen and the line
+
+A run that kept cooking or fishing contests (`world.work.records`) has a panel for
+them after the notable works, under `#work-bouts`. It is a glance, not a log. A
+tally gives the kept bouts by grade, 1 to 5, as small squares coloured from red
+through amber and grey to green with the grade as a digit (so colour is never the
+only word for it), and how many bouts had something slip. Below it, a Kitchen strip
+and a Line strip hold one row per dish or fish, best work first, up to six rows a
+side (the rest are counted, "+2 more dishes, 5 bouts"). A row is a mark for each kept bout in
+order: a dot on the corner means a sign was missed and left a mishap, and a ring marks the
+best grade of that side. Each mark names its day, person, grade, signs read, mishaps and
+product when pointed at, and opens the person's sheet. The dish or fish is a mention of the
+thing. Under each strip are at most three best bouts (grade 3 or better, starred, green) and
+two worst (grade 2 or worse, crossed, red), each with its signs read and mishaps. The engine's
+own events are replayed only to count signs answered and read the mishaps; no per-tick
+telling is shown.
+
 ### Notable expeditions
 
 Every time a person or a group leaves a safe place is one expedition
 ([architecture.md §3](architecture.md#expeditions)). After the notable works a tab
 lists the notable expeditions of its stretch, under `#expeditions`
 (`crates/worldlab/src/report/expedition.rs`; what is listed is
-`a2_analysis::expeditions::notable`): every raid that marched, then the five that went
-deepest, lost most people, took most col, found most, and met most traps. An outing is
+`a2_analysis::expeditions::notable`). The list is for what stands out, so each heading
+has a bar and shows at most three outings (`PER_NOTE`):
+
+- **Raids on a boss**: a march that brought down its boss, lost someone, or went in
+  force (three people or more, `RAID_COMPANY`). A raid call is often signed and walked
+  by one person who comes home having fought nothing; that is not listed. A boss's fall
+  ranks first, then the dead, then the company's size and fights.
+- **The furthest down** and **The richest**: records. An outing is in the running only
+  if it went deeper (higher floor, then level), or took more col, than every outing the
+  history holds that set out before it, so these name who first got somewhere, not
+  everyone who got there again.
+- **The deadliest**: outings that lost two people or more. One death is the ordinary
+  price of going out alone and is on that person's own story.
+- **What was found**: outings that found three hidden things or more (`FINDS_LEAST`);
+  a chest does not count.
+
+Traps met is no longer a heading: a trap count is incidental to an outing, and many outings tie at
+four or five. A heading with nothing that
+clears its bar is not shown, and a stretch with none has no list. An outing is
 listed in the tab of the stretch it set out in. Each line says who went, from where,
 how far, how many fights and how it ended, and ends in a chip that opens its sheet.
 
@@ -1106,7 +1140,8 @@ how far, how many fights and how it ended, and ends in a chip that opens its she
   out, a find or an opened chest as a diamond, a trap as a triangle (hollow when
   spotted or made safe), a death as a square, a boss's fall as a ring, anything else as
   a small dot. A place, a kept fight and a death open their sheets; every mark names
-  itself under the pointer. A place is named under its first stop. A long outing keeps
+  itself under the pointer. A place's sheet draws the same ground with everyone's routes
+  worn into it (see *Where it happened*). A place is named under its first stop. A long outing keeps
   its scale and scrolls sideways.
 - **Who went**, each with what became of them.
 - **The log**, behind a disclosure. Every line dated to the minute, in the order things happened: each place
@@ -1177,10 +1212,14 @@ pantry what is of no lot is used first, and then the oldest lot.
 A person's sheet has a block of the things of note they made, the lots they cooked,
 brewed, mixed or landed, the things of note they carried, and the lots they hold. A
 kind's sheet names the lots of that kind. After the notable works a tab lists its
-**things with a history** (`#things`): the things and lots of the stretch that
-something happened to after they came into the world, ranked by how much (hands, kept
-fights, a boss's fall, temperings, people who had some), each under its own name with
-its story in a line.
+**notable things** (`#things`): the things and lots of the stretch whose story weighs
+at least `WORTH_LISTING` (800: two changes of hands and a boss's fall, or four changes of
+hands), ranked by how much (hands, kept fights, a boss's fall, temperings, people
+who had some), the first five each under its own name with its story in a line, and the
+count of the rest. Almost every made or bought thing is handed on or tempered once, so
+a lower bar listed the run's ordinary traffic (92 things with a history in a 60-day
+run, seven of them at or above the bar); the rest stay on the sheets of whoever made or
+carried them.
 
 ### A tab per floor
 
@@ -1242,29 +1281,21 @@ out, and what the living hold. Then it shows change over the run's days:
   thick as its col and titled with its figure and share. Ways out wear their category
   colours, ways in the page's good, and what was and is held the text's ink.
 - **Made, Caught, Eaten and drunk, Sold**: a row for each sort: its name, a small
-  line of what each kept day added to it, and the count it came to. The catch is counted by rarity and each row wears its rarity's colour. The line's
-  title says every day's figure. Made has a row for every craft of the pack, so a craft
-  nobody practised shows as 0; the other three list only what happened. Fish
-  are counted by rarity from the waters' tallies; what was sold is the catch
-  sold to shops and, between people, the goods of kept sales by kind.
-- **Where the col went**: one bar divided into food and drink, beds at an inn,
-  rent, goods from shops and estate sales (the `buy` and `estate-bought`
-  events), and fees (everything else that left a purse for good: repairs,
-  tempering, stations, pastimes). The parts are named under it with their col
-  and share, each with a line of its own days in its part's colour, and add up
-  to the world's `money_sinks`. Should the parts the
-  records tell apart ever come to more than that total, the card shows them as
-  they are and says by how much the records disagree.
-- **Where the col came from**: loot and stock sold to shops (`sell` events),
-  the catch sold to shops, and the rest (fights, quests, chests and sales no
-  record tells apart), adding up to `money_sources`. No bar: a row each, with its line.
+  line of what each kept day added to it, and the count it came to. Made, caught
+  and eaten are counted by rarity, and each row wears its rarity's colour; only the
+  rarities something reached have a row. The line's title says every day's figure.
+  Made is the units of each kind of item that entered the world made, by the
+  rarity of the kind (parts and stock are not kinds of item and are not counted);
+  Caught is fish by rarity from the waters' tallies; Eaten and drunk is the units
+  of each kind taken as food or drink, by rarity; Sold lists only what happened:
+  the catch sold to shops and, between people, the goods of kept sales by kind.
 - **Town prices for stock**: a row for each stock and a column for each town
   with a market, each cell a line through the weekly prices
   (`World::stock_prices_by_week`) ending on this week's figure. A row shares
   one scale, so towns can be compared within a stock.
 
 It is plain HTML, CSS and inline SVG with no script: every figure is in the
-text, a divided bar's parts carry a `title`, and a price line an `aria-label`
+text, a flow band carries a `title`, and a price line an `aria-label`
 with every week's price. The bar colours are roles of the stylesheet
 (`--series-1` to `--series-5`), stepped separately for light and dark. A world
 in which nothing was made, sold, earned or spent has no section. A later tab tells
@@ -1479,8 +1510,8 @@ After the groups a tab has the world's knowledge under `#knowledge`: the
 best-kept secret (of the tracked facts the pack calls secret, the most days of
 people not knowing it since it was found), the most-sold fact, the costliest
 falsehood (or that nobody is recorded hurt by one), whose word was most often
-found false, and who was most often first to know; then the twelve tracked facts
-the most people came to hold and the twelve untracked ones the most hold now.
+found false, and who was most often first to know. The section lists no facts of its
+own; each fact's sheet opens from the cards and from the sheets of the people who hold it.
 
 ### Where it happened
 
@@ -1500,7 +1531,26 @@ row, the same square as a death on the timeline. A place is a link: its tooltip
 adds how many are there, how many died there and how many hunts it has seen, and
 a click opens its sheet.
 
-A **place's sheet** gives its ground, level band, how many have ever stood there
+A **place's sheet** of open ground (a field, a labyrinth level or a boss room) that any
+recorded outing went through opens on **the routes through it**
+(`templates/place-routes.html`), drawn on the same ground as an outing's route
+(`report/strata.rs` is the geometry both share): safe ground, the field and each level
+of the labyrinth the outings stood on, with a stop for each place of the floor they
+stood in, left to right from the highest ground down. Every way two stops were walked
+between, in either direction, is one stroke whose width and opacity rise with how many
+outings walked it, against the busiest, so a worn corridor is thick and a rare one a
+thread; it opens the weightiest outing that walked it. The place whose sheet it is is
+ringed. Beside each stop, where the deaths are: a square for each of those who died
+there (six at most, then a mark that counts the rest), opening their death; and the fights
+of note, a boss's fight as a ring and a fight that was lost as a dot tinted by how it
+ended, three at most, each opening the fight where the run kept it. Every mark says what
+it is under the pointer. Only outings whose path the run kept are read
+(`a2_analysis::places::traffic`), and only the latest 2,000 of them, the note under the
+drawing saying so when it applies. A place no such outing went through, and safe ground,
+have no drawing. Where the drawing marks all of a place's deaths, the place's facts no
+longer list them again.
+
+It then gives its ground, level band, how many have ever stood there
 and how many are there at the tab's moment; what lives there (each group of its
 encounter table with its creature, how many, their level and its share of
 meetings; meetings an hour, and how many groups stand at once and return an
@@ -1835,7 +1885,19 @@ the sheets it opens:
   everyone's hidden karma as columns either side of zero with those below it
   named, and the last Registry posting (one list for towns that posted the same
   names) with the weeks each name has been posted. The chance ceilings are
-  behind a disclosure.
+  behind a disclosure. Under them is the crime ledger, which shows the reader acts no one in
+  the world discovered. It is curated, not exhaustive: Wanted names, Thefts, Bribes and
+  accusations, and Duels and killings are each an open disclosure with a strip of
+  figures over every act of the kind, the five most notable as lines, and "and N more".
+  Notable means the largest haul (col plus shop price of what was taken, then most
+  witnesses) for thefts, the largest sum for bribes (refused offers included) and the
+  heaviest accusation for postings, the most dead then most watched then most famous for
+  fights, and Red before Orange then the largest open bounty for the wanted. A line is a
+  day, who did what as links, small facts, and an outcome badge: green where the harm
+  was answered (caught, refused, atoned, yielded), amber where it was part answered or is
+  open (seen, broken, removed, survived, drawn), red where it stands (got away, taken,
+  posted, killed). A kind with nothing in it is not shown, and a history with no
+  wrongdoing has no ledger.
 - **Small wonders** are cards in the order they were first seen.
 - **A person's renown** is a table of what they are known for, how often they did
   it, how many living people believe it (and how many wrongly, and on which

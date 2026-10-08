@@ -82,9 +82,15 @@ fn a_place_has_a_sheet_of_what_lives_there_who_hunted_and_died_there_and_how_dan
                     },
                     None=>assert!(held.hunters.is_empty()),
                 }
-                // Who died there, each opening their death.
+                // Who died there, each opening their death: in the row below the drawing of routes through the place, or in the drawing itself when it has room for all of them.
+                let drawn=sheet.contains("class=\"route place-routes\"");
                 match sheet.split(&format!("<dt>Died here ({})",held.fell.len())).nth(1) {
                     Some(rest)=>{assert_eq!(opened(rest.split("</dd>").next().unwrap()),held.fell.iter().take(8).map(|(player,_,_)|Ref::Death(*player).key()).collect::<Vec<_>>());died+=1;},
+                    None if drawn&&held.fell.len()<=6=>{
+                        let routes=sheet.split("class=\"route place-routes\"").nth(1).unwrap().split("</figure>").next().unwrap();
+                        for (player,_,_) in &held.fell {assert!(routes.contains(&format!("data-ref=\"{}\" data-kind=\"death\"",Ref::Death(*player).key())),"{tab}: {} draws the death of {}",def.name,player.0);}
+                        died+=1;
+                    },
                     None=>assert!(held.fell.is_empty(),"{tab}: {} lists its dead",def.name),
                 }
                 // How dangerous it is taken to be against how dangerous it is, for ground that has a danger.
@@ -102,4 +108,38 @@ fn a_place_has_a_sheet_of_what_lives_there_who_hunted_and_died_there_and_how_dan
         }
         assert!(hunted>0&&died>0&&believed>0,"{tab}: places were hunted in, died in and judged");
     }
+}
+
+#[test]
+fn a_places_sheet_draws_every_recorded_outing_through_it_as_worn_routes_and_marks_where_the_dead_fell() {
+    use a2_base::ids::ExpeditionId;
+    use a2_sim::expedition::{Detail,Ending,Expedition,Tally,Band};
+    let mut saved=super::expedition::raided();
+    let (town,room)=(saved.content.population.start,saved.content.bosses[0].location);
+    // A second, lighter outing walks the same way, so the way is worn by two.
+    let lone=Expedition {nerve:Vec::new(),id:ExpeditionId(1),started:SimTime(5000),ended:Some(SimTime(5100)),origin:town,deepest:room,depth:saved.world.depth_of(room),leader:PlayerId(3),company:Band::Alone,members:vec![PlayerId(3)],lost:Vec::new(),
+        ending:Ending::Home,tally:Tally::default(),significance:50,detail:Some(Box::new(Detail {nerve:Vec::new(),path:vec![(SimTime(5040),room),(SimTime(5100),town)],log:Vec::new(),unlogged:0}))};
+    saved.world.expeditions.push(lone);saved.world.expedition_count=2;
+    // Someone who never went with either of them fell in the room.
+    let death=event(&mut saved,"death",vec![PlayerId(4)],5200);saved.world.chronicle[death.index()].location=room;
+    saved.world.players[4].life=a2_sim::state::Life::Dead {at:SimTime(5200),event:death};
+    let ctx=context(&saved);
+    let figures=ctx.place_figures();
+    assert_eq!(figures[room.index()].outings,vec![ExpeditionId(0),ExpeditionId(1)]);
+    let drawn=sheet(&ctx,Ref::Location(room));
+    let route=drawn.split("<h3>Routes through here</h3><figure class=\"route place-routes\">").nth(1).expect("the room's sheet draws the routes through it").split("</figure>").next().unwrap();
+    // The one way between the town and the room was walked four times, and opens the weightier outing.
+    assert_eq!(route.matches("class=\"place-route\"").count(),2,"one stroke in the drawing and one in its legend: {route}");
+    let way=route.split("<a class=\"tl-mark\" data-ref=\"x0\" data-kind=\"expedition\" data-note=\"").nth(1).expect("the way opens the weightiest outing that walked it").split("</a>").next().unwrap();
+    assert!(way.contains("walked 4 times")&&way.contains("stroke-width=\"10\""),"the busiest way is the thickest: {way}");
+    // The boss fought there opens its kept fight; the dead opens their death; the town and the room are the two stops.
+    assert!(route.contains("data-ref=\"e0\" data-kind=\"battle\" data-result=\"won\"")&&route.contains("<circle class=\"tl-boss\""),"{route}");
+    assert!(route.contains("data-ref=\"d4\" data-kind=\"death\"")&&route.contains("<rect class=\"tl-death\""),"{route}");
+    assert_eq!(route.matches("class=\"route-stop\"").count()+route.matches("class=\"tl-mark route-stop\"").count(),2);
+    assert!(route.contains("<g class=\"route-stop\" data-here data-ground=\"boss\">"),"the place itself is marked, not linked: {route}");
+    // What the drawing says, the facts below it do not say again.
+    assert!(drawn.contains("<dt>Visited by</dt>")&&!drawn.contains("<dt>Died here"),"the death is in the drawing");
+    // A place nobody went through, and safe ground, are told as before.
+    let quiet=saved.content.locations.iter().find(|place|!place.safe&&place.id!=room&&figures[place.id.index()].outings.is_empty()).expect("a place no outing reached").id;
+    for place in [quiet,town] {assert!(!sheet(&ctx,Ref::Location(place)).contains("place-routes"));}
 }

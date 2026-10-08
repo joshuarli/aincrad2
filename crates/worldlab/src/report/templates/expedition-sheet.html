@@ -9,7 +9,10 @@
     <dl class="facts wide">
         {# Fights by outcome, as the tally has them, with how many of them the run kept. #}
         <div><dt>Fights</dt><dd>
-            {%- if fights.said %}<span data-fights="{{ fights.counts|join(" ") }}">{{ fights.said }}</span>{% if fights.kept %} <span class="meta">({{ fights.kept }} kept)</span>{% endif %}{% else %}none{% endif -%}
+            {%- if fights.said %}<span data-fights="{{ fights.counts|join(" ") }}">
+                {%- set words = ["won", "run from", "lost", "unresolved"] %}{% set results = ["won", "retreated", "defeated", "unresolved"] %}{% set shown = namespace(any=false) %}
+                {%- for count in fights.counts %}{% if count %}{% if shown.any %} · {% endif %}<span class="outcome" data-result="{{ results[loop.index0] }}">{{ count }} {{ words[loop.index0] }}</span>{% set shown.any = true %}{% endif %}{% endfor -%}
+            </span>{% if fights.kept %} <span class="meta">({{ fights.kept }} kept)</span>{% endif %}{% else %}none{% endif -%}
         </dd></div>
         <div><dt>Cost</dt><dd>{{ cost }}</dd></div>
         <div><dt>Takings</dt><dd>{{ takings.xp }} XP · {{ takings.col }} <span class="meta">({{ takings.xp_a_head }} XP and {{ takings.col_a_head }} a head)</span></dd></div>
@@ -32,7 +35,7 @@
     {% endif %}
     {% if raid.signed %}
         <ul class="gearlist" data-signed>
-            {% for one in raid.signed %}<li><span>{{ one.who }}</span><span class="slot">{{ one.kept }}</span></li>{% endfor %}
+            {% for one in raid.signed %}<li><span>{{ one.who }}</span><span class="slot"{% if one.kept == "came" %} data-valence="good"{% elif one.kept in ["did not come", "broke the promise"] %} data-valence="bad"{% elif one.kept == "withdrew beforehand" %} data-valence="mixed"{% endif %}>{{ one.kept }}</span></li>{% endfor %}
         </ul>
     {% endif %}
     {% if raid.muster %}<p>It mustered on day {{ raid.muster.day }} at {{ raid.muster.place }} with {{ raid.muster.count }}: {{ raid.muster.people }}.</p>{% endif %}
@@ -54,7 +57,7 @@
 {% endif %}
 <h3>Who went</h3>
 <ul class="gearlist" data-members>
-    {% for member in members %}<li><span>{{ member.name }}</span><span class="slot">{{ member.fate }}</span></li>{% endfor %}
+    {% for member in members %}<li><span>{{ member.name }}</span><span class="slot"{% if member.fate == "came back" %} data-valence="good"{% elif member.fate == "died" %} data-valence="bad"{% endif %}>{{ member.fate }}</span></li>{% endfor %}
 </ul>
 {# What a boss's fall paid, where its fight was kept: who got what. #}
 {{ rewards }}

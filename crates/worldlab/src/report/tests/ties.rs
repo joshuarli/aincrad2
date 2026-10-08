@@ -1,7 +1,7 @@
 //! Who knew whom: the people who mattered on a sheet, the drawing of them, and group sheets.
 use super::*;
 use a2_analysis::ties::{self,Ties};
-use a2_base::ids::RaidId;
+use a2_base::ids::{ExpeditionId,RaidId};
 
 /// The block of a person's sheet that tells who mattered to them, where it has one.
 fn mattered(sheet:&str)->Option<&str> {sheet.split("<h3>Relationships</h3>").nth(1).map(|rest|rest.split("<h3>Lifeline</h3>").next().unwrap())}
@@ -119,7 +119,36 @@ fn a_raids_company_has_a_sheet_that_opens_its_fight_and_says_how_it_came_out() {
     let sheet=sheet_in(&html,"r0");
     assert!(unlinked(sheet).contains(" on day 0 against Illfang the Kobold Lord, under ")&&unlinked(sheet).contains(", after 1 call that mustered nobody. They went in on day 0 and came away with the boss standing."),"{}",unlinked(sheet));
     assert!(sheet.contains("<h3>The fight</h3><p class=\"fights\"><a class=\"chip\" data-ref=\"e0\""),"what the company did together opens the boss fight");
-    for member in [0,1] {assert!(sheet_in(&html,&format!("p{member}")).contains("<dt>Mustered for</dt><dd><a class=\"ref\" data-ref=\"r0\" data-kind=\"group\">The day 0 raid on Illfang the Kobold Lord</a>"));}
+    for member in [0,1] {assert!(sheet_in(&html,&format!("p{member}")).contains("<dt>Mustered for</dt><dd><a class=\"ref\" data-ref=\"r0\" data-kind=\"group\" data-result=\"defeated\">The day 0 raid on Illfang the Kobold Lord</a>"));}
     let section=html.split("<section id=\"groups\" class=\"groups\">").nth(1).unwrap().split("</section>").next().unwrap();
     assert!(section.contains("<h3>Raid companies</h3>")&&opened(section).contains(&"r0"));
+}
+
+/// A chip or mention of an outing or a raid says how it came out in the one outcome vocabulary,
+/// so that success and failure read in different colours; its sheet and the words about it agree.
+#[test]
+fn outing_and_raid_mentions_carry_how_they_came_out() {
+    let mut saved=super::expedition::raided();
+    {
+        let ctx=context(&saved);
+        assert!(ctx.mention(Ref::Expedition(ExpeditionId(0))).contains("class=\"chip outing\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\""));
+        assert!(ctx.mention(Ref::Raid(RaidId(0))).contains("data-ref=\"r0\" data-kind=\"group\" data-result=\"won\""));
+        let raid=sheet(&ctx,Ref::Raid(RaidId(0)));
+        assert!(raid.contains("data-result=\"won\""),"the company's own sheet is ruled in the colour of the outcome: {raid}");
+        assert!(raid.contains("<span class=\"badge\" data-result=\"won\">Boss fell</span>"));
+        assert!(raid.contains("and <span class=\"outcome\" data-result=\"won\">won</span>"),"{raid}");
+    }
+    // The same march, wiped out by a boss left standing.
+    saved.world.bosses[0].fallen=None;saved.world.fights[0].result=FightResult::Defeated;
+    saved.world.expeditions[0].ending=a2_sim::expedition::Ending::WipedOut;
+    let ctx=context(&saved);
+    assert!(ctx.mention(Ref::Expedition(ExpeditionId(0))).contains("data-result=\"defeated\""));
+    assert!(ctx.mention(Ref::Raid(RaidId(0))).contains("data-result=\"defeated\""));
+    let raid=sheet(&ctx,Ref::Raid(RaidId(0)));
+    assert!(raid.contains("<span class=\"badge\" data-result=\"defeated\">Boss stood</span>"),"{raid}");
+    // Turned back is partial, and coming home with nothing to show settled nothing.
+    for (ending,result) in [(a2_sim::expedition::Ending::Fled,"retreated"),(a2_sim::expedition::Ending::Home,"home")] {
+        let mut saved=saved.clone();saved.world.expeditions[0].ending=ending;
+        assert!(context(&saved).mention(Ref::Expedition(ExpeditionId(0))).contains(&format!("data-result=\"{result}\"")));
+    }
 }

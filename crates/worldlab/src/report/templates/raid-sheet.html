@@ -1,6 +1,6 @@
 {% from "ui.html" import facts %}
 {# A raid company's sheet: the muster, who walked away, the fight, every battle its outings still identify, and each march. #}
-<p class="lede">{{ lede }}</p>
+<p class="lede"><span class="badge" data-result="{{ result }}">{{ badge }}</span>{{ lede }}</p>
 {% if left %}{{ facts(left, "wide") }}{% endif %}
 {# What they did together is the boss fight: its sheet tells it blow by blow. #}
 {% if fights %}<h3>The fight</h3><p class="fights">{{ fights }}</p>{% endif %}

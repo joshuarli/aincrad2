@@ -27,7 +27,7 @@ pub(super) fn fame_level(fame:u32)->&'static str {
 
 /// Hidden karma as a bar either side of zero: where it starts, how far it runs, its figure, and
 /// the figure against its limit for a reader who points at it.
-fn karma_bar(value:i16,limit:i16)->Value {
+pub(super) fn karma_bar(value:i16,limit:i16)->Value {
     let width=if limit>0 {mul_div(i64::from(value).abs(),58,i64::from(limit)).min(58)}else{0};
     context! {signed=>format!("{value:+}"),reveal=>format!("Hidden karma {value:+} of ±{limit}"),positive=>value>=0,start=>if value>=0 {60}else{60-width},width}
 }
@@ -92,13 +92,14 @@ pub(super) fn section(ctx:&Ctx,anchor:&str)->String {
         famous=>famous.iter().take(RANKED).enumerate().map(|(index,(fame,id))|context! {name=>name(*id),level=>fame_level(*fame),moved=>ctx.before.as_ref().and_then(|before|super::board::moved(before.famous.iter().position(|known|known==id).map(|at|at+1),index+1))}).collect::<Vec<_>>(),
         people=>karma.len(),limit=>limit.max(1),spread=>karma_spread(&karma,limit),
         lowest=>lowest.iter().take(RANKED).map(|(value,id)|context! {name=>name(*id),karma=>karma_bar(*value,limit)}).collect::<Vec<_>>(),
-        registries,crime=>html(crime_section(ctx)),
+        registries,crime=>html(super::crime::section(ctx)),
     })
 }
 /// One judgment of someone's karma by the chronicle, before the day's settling.
-pub(super) struct KarmaMove {pub time:SimTime,pub kind:ChronicleKindId,pub amount:i16}
+pub(super) struct KarmaMove {pub time:SimTime,pub event:EventId,pub kind:ChronicleKindId,pub amount:i16}
 #[derive(Default)]
-struct PersonRenown {karma_moves:Vec<KarmaMove>,heard_deeds:BTreeMap<u32,(i64,DeedKindId)>}
+/// `deed_events` are the chronicle events that made someone the subject of a deed, in order.
+struct PersonRenown {karma_moves:Vec<KarmaMove>,heard_deeds:BTreeMap<u32,(i64,DeedKindId)>,deed_events:Vec<(SimTime,DeedKindId,EventId)>}
 pub(super) struct RenownIndex {people:Vec<PersonRenown>}
 
 impl RenownIndex {
@@ -126,9 +127,10 @@ impl RenownIndex {
         for event in &world.chronicle {
             let def=&content.chronicle_kinds[event.kind.index()];
             for line in &def.consequences {
+                if let a2_content::ChronicleConsequence::Deed {role,kind}=line&&let Some(subject)=event.actors.get(usize::from(*role)) {people[subject.index()].deed_events.push((event.time,*kind,event.id));}
                 let a2_content::ChronicleConsequence::Karma {role,amount}=line else {continue;};
                 let start=usize::from(*role);
-                let judged=KarmaMove {time:event.time,kind:event.kind,amount:*amount};
+                let judged=KarmaMove {time:event.time,event:event.id,kind:event.kind,amount:*amount};
                 if matches!(def.schema.roles[start].value_type,a2_content::ChronicleValueType::Group {..}) {
                     if let Some(actors)=event.actors.get(start..) {
                         let unique:BTreeSet<_>=actors.iter().copied().collect();
@@ -165,6 +167,14 @@ impl Ctx<'_> {
     /// Optional context for a daily rise: the strongest positive account heard that
     /// day, with equal weights resolved by ascending deed ID. It supplies no fame value.
     pub(super) fn fame_deed_on_day(&self,id:PlayerId,day:u32)->Option<DeedKindId> {self.renown_index().people[id.index()].heard_deeds.get(&day).map(|(_,deed)|*deed)}
+    /// The event that made someone the subject of the deed their fame was raised by on a day: the
+    /// latest of that deed's events by the end of the day. Nothing where the deed's account
+    /// reached them from an event the chronicle does not hold.
+    pub(super) fn fame_deed_event(&self,id:PlayerId,day:u32)->Option<EventId> {
+        let person=&self.renown_index().people[id.index()];
+        let (_,deed)=person.heard_deeds.get(&day)?;
+        person.deed_events.iter().rev().find(|(time,kind,_)|kind==deed&&time.day()<=day).map(|(_,_,event)|*event)
+    }
     /// Their hidden karma through the days up to `until`, as the world reckoned it: each judgment
     /// adds to it within the limits, and each new day settles it toward zero.
     pub(super) fn karma_course(&self,id:PlayerId,until:SimTime)->Vec<(SimTime,i16)> {
@@ -192,38 +202,4 @@ impl Ctx<'_> {
     pub(super) fn karma_judgments(&self,id:PlayerId,until:SimTime)->Vec<&KarmaMove> {
         self.renown_index().people[id.index()].karma_moves.iter().take_while(|judged|judged.time<=until).collect()
     }
-}
-
-// These ledgers are a reader projection. A controller never receives them.
-fn crime_section(ctx:&Ctx)->String {
-    let world=&ctx.saved.world;
-    let wanted=world.players.iter().filter(|person|person.renown.mark!=a2_protocol::Mark::Clear).map(|person| {
-        let bounty:u64=world.crimes.bounties.iter().filter(|bounty|bounty.target==person.id&&bounty.collected.is_none()).map(|bounty|u64::from(bounty.amount)).sum();
-        context! {person=>html(ctx.mention(Ref::Player(person.id))),mark=>format!("{:?}",person.renown.mark),bounty,karma=>html(ctx.assets.render("karma-bar.html",context! {karma=>karma_bar(person.renown.karma,ctx.saved.content.renown.karma_limit)}))}
-    }).collect::<Vec<_>>();
-    let thefts=world.crimes.ledger.iter().map(|crime| {
-        let event=&world.chronicle[crime.event.index()];
-        let witnesses=if crime.witnesses.is_empty() {"Unseen".into()} else {crime.witnesses.iter().map(|id|ctx.mention(Ref::Player(*id))).collect::<Vec<_>>().join(", ")};
-        let told=world.propagation.iter().filter(|record|Some(record.key.kind)==ctx.saved.content.runtime.fact(FactName::Deed)&&record.key.a==crime.thief.0&&record.time>=event.time&&!matches!(record.source,a2_sim::state::Source::Observed)).count();
-        context! {day=>event.time.day(),thief=>html(ctx.mention(Ref::Player(crime.thief))),victim=>html(crime.victim.map_or_else(||"Store".into(),|id|ctx.mention(Ref::Player(id)))),witnesses=>html(witnesses),told,recognitions=>crime.recognised.len()}
-    }).collect::<Vec<_>>();
-    let bribes=world.crimes.bribes.iter().map(|bribe|context! {
-        briber=>html(ctx.mention(Ref::Player(bribe.briber))),taker=>html(ctx.mention(Ref::Player(bribe.taker))),
-        purpose=>match bribe.purpose {a2_protocol::BribePurpose::Silence {..}=>"silence",a2_protocol::BribePurpose::FalseWitness {..}=>"false testimony",a2_protocol::BribePurpose::Vote {..}=>"a vote",a2_protocol::BribePurpose::BlindEye {..}=>"a blind eye"},
-        state=>if bribe.broken.is_some() {"broken"} else {"kept so far"}
-    }).collect::<Vec<_>>();
-    let postings=world.crimes.postings.iter().map(|posting|context! {person=>html(ctx.mention(Ref::Player(posting.person))),location=>html(ctx.mention(Ref::Location(posting.location))),weight=>posting.weight,state=>if posting.fell.is_some() {"removed"} else {"standing"}}).collect::<Vec<_>>();
-    let mut killings:BTreeMap<String,u32>=BTreeMap::new();
-    let fights=world.violence.fights.iter().map(|fight| {
-        let kind=match &fight.kind {
-            a2_sim::violence::ViolenceKind::Duel {terms,public,..}=>format!("{:?}, {}",terms,if *public {"public"} else {"private"}),
-            a2_sim::violence::ViolenceKind::Attack {situation,..}=>format!("{:?}",situation),
-        };
-        let deaths=fight.dead.iter().filter(|dead|**dead).count();
-        if deaths>0 {*killings.entry(kind.clone()).or_default()+=u32::try_from(deaths).expect("two deaths fit");}
-        let kept=if world.fights.iter().any(|kept|kept.id==fight.fight) {ctx.mention(Ref::Fight(fight.fight))}else{"No kept fight".into()};
-        context! {day=>fight.time.day(),first=>html(ctx.mention(Ref::Player(fight.pair[0]))),second=>html(ctx.mention(Ref::Player(fight.pair[1]))),kind,witnesses=>fight.witnesses.len(),deaths,kept=>html(kept)}
-    }).collect::<Vec<_>>();
-    let killings=killings.into_iter().map(|(situation,count)|context! {situation,count}).collect::<Vec<_>>();
-    ctx.assets.render("crime-ledger.html",context! {wanted,thefts,bribes,postings,fights,killings})
 }

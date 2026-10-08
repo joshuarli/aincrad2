@@ -1,0 +1,35 @@
+{#
+  Everyone's recorded outings through a place, on the ground of its floor as an outing's
+  route is drawn: safe ground at the top, the field, then each level of the labyrinth. Each
+  place the outings stood in is a stop, left to right from the highest ground down. A way
+  walked is a stroke between two stops that thickens and darkens with every outing that
+  walked it and opens the weightiest of them; a death is a square at the place it happened and
+  a boss's fight or a lost one a mark beside it. The place whose sheet this is is ringed.
+#}
+{% from "route-marks.html" import bead, stratum %}
+<figure class="route place-routes">
+    <div class="route-scroll">
+        <svg class="tl-plot" viewBox="0 0 {{ width }} {{ height }}" style="--route-width:{{ scroll }}" role="img" aria-label="{{ said }}">
+            {% for level in levels %}{{ stratum(level, width, band) }}{% endfor %}
+            {% for way in ways %}
+                <a class="tl-mark" data-ref="{{ way.key }}" data-kind="expedition" data-note="{{ way.said }}"><path class="place-route-hit" d="{{ way.d }}"/><path class="place-route" d="{{ way.d }}" stroke-width="{{ way.width }}" stroke-opacity="{{ way.opacity }}"/></a>
+            {% endfor %}
+            {% for stop in stops %}
+                <path class="tl-guide" d="M{{ stop.x }} {{ stop.y }}V{{ height - 16 }}"/>
+                <text class="route-name"{% if stop.here %} data-here{% endif %} x="{{ stop.x - 4 }}" y="{{ height - 4 }}">{{ stop.name }}</text>
+                {% if stop.key %}<a class="tl-mark route-stop" data-ref="{{ stop.key }}" data-kind="location" data-ground="{{ stop.ground }}" data-note="{{ stop.note }}"><circle cx="{{ stop.x }}" cy="{{ stop.y }}" r="6"/></a>
+                {% else %}<g class="route-stop" data-here data-ground="{{ stop.ground }}"><title>{{ stop.note }}</title><circle cx="{{ stop.x }}" cy="{{ stop.y }}" r="6"/></g>{% endif %}
+                {% for mark in stop.marks %}{{ bead(mark, stop.y) }}{% endfor %}
+            {% endfor %}
+        </svg>
+    </div>
+    <figcaption>
+        <ul class="route-legend">
+            <li><svg viewBox="0 0 10 10" aria-hidden="true"><path class="place-route" d="M0 5H10" stroke-width="3" stroke-opacity="0.6"/></svg>a way walked, thicker the more it was</li>
+            <li><svg viewBox="0 0 10 10" aria-hidden="true"><circle class="tl-boss" cx="5" cy="5" r="4"/></svg>a boss fought</li>
+            <li><svg viewBox="0 0 10 10" aria-hidden="true"><circle class="tl-fight" cx="5" cy="5" r="4"/></svg>a fight lost, by how it came out</li>
+            <li><svg viewBox="0 0 10 10" aria-hidden="true"><rect class="tl-death" x="2" y="2" width="6" height="6"/></svg>a death</li>
+        </ul>
+        <p class="note">Drawn from the {{ read }} outings the run kept a path for that went through here{% if unread %} (the latest; {{ unread }} earlier ones are not read){% endif %}. A way opens the weightiest outing that walked it, either direction; a place, a kept fight and a death open their sheets.</p>
+    </figcaption>
+</figure>

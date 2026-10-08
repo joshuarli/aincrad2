@@ -258,8 +258,9 @@ Work records store typed identity, immutable engine inputs, the skill and stress
 at entry, the actual output and the engine digest. Restore validates the setup
 and replays the digest. Their separate retention bound is the authored retained
 fight count, and replacement preserves the last cooking and fishing record.
-The history opens each retained record under “The kitchen and the line” and
-reconstructs its phases, signs, techniques, mishaps and shifts from engine events.
+The history shows the retained records under “The kitchen and the line” as a
+grade-coloured strip per dish or fish, with a tally and a few best and worst bouts;
+each mark opens its person's sheet. Signs read and mishaps are replayed from engine events.
 Counters are `whimsy.cooking_bouts`, `whimsy.fishing_bouts` and
 `whimsy.kept_work_bouts`.
 

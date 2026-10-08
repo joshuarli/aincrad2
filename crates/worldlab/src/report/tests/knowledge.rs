@@ -7,7 +7,7 @@ fn opened(fragment:&str)->Vec<&str> {fragment.split("data-ref=\"").skip(1).map(|
 fn knew(sheet:&str)->Option<&str> {sheet.split("<h3>Knowledge</h3>").nth(1).map(|rest|rest.split("</dl>").next().unwrap())}
 
 #[test]
-fn every_fact_of_note_has_a_sheet_that_draws_how_it_travelled_as_the_record_has_it() {
+fn every_fact_of_note_that_is_opened_has_a_sheet_that_draws_how_it_travelled_as_the_record_has_it() {
     let (saved,html)=climb();
     for (tab,world) in [("floor-1",&saved.floors[0].world),("floor-2",&saved.world)] {
         let (guide,story)=tab_panels(html,tab);
@@ -16,18 +16,17 @@ fn every_fact_of_note_has_a_sheet_that_draws_how_it_travelled_as_the_record_has_
         let anchor=if tab=="floor-2" {"knowledge".to_owned()} else {format!("{tab}/knowledge")};
         assert!(guide.contains(&format!("<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">What was known</a></li>")));
         let section=story.split(&format!("<section id=\"{anchor}\" class=\"knowledge\">")).nth(1).expect("the knowledge section").split("</section>").next().unwrap();
-        // The page lists the tracked facts the most people came to hold, most first.
-        let mut tracked:Vec<&knowledge::Travel>=travels.iter().filter(|travel|travel.tracked).collect();
-        tracked.sort_by_key(|travel|(std::cmp::Reverse(travel.hearings.len()),travel.key));
-        let listed=section.split("<h3>Facts that travelled</h3>").nth(1).unwrap().split("</ul>").next().unwrap();
-        assert_eq!(opened(listed),tracked.iter().take(12).map(|travel|Ref::Fact(travel.key).key()).collect::<Vec<_>>());
+        // The section lists no facts of its own: it is a few cards.
+        assert!(!section.contains("<h3>Facts that travelled</h3>")&&!section.contains("<ul class=\"worklist\">"));
         let people=world.players.len();
+        let mut reached=[0usize;2];
         for travel in &travels {
             let key=Ref::Fact(travel.key).key();
             // A fact not listed is still reached from the sheet of whoever holds it.
             let Some(sheet)=templates(html).into_iter().filter(|(known,tabs,_)|*known==key&&tabs.as_ref().is_none_or(|tabs|tabs.contains(&tab))).map(|(_,_,body)|body).next() else {
-                assert!(!opened(listed).contains(&key.as_str()));continue;
+                continue;
             };
+            reached[usize::from(travel.tracked)]+=1;
             let heard=travel.hearings.len();
             if travel.tracked {assert!(unlinked(sheet).contains(&format!("{heard} of {people} people came to hold it and {} never heard; {} hold it ",people-heard,travel.holders)),"{}",unlinked(sheet));}
             else {assert!(unlinked(sheet).contains(&format!(": {heard} of {people} people hold it "))&&sheet.contains("The pack does not record each hearing of this kind of fact"));}
@@ -43,8 +42,7 @@ fn every_fact_of_note_has_a_sheet_that_draws_how_it_travelled_as_the_record_has_
             assert_eq!(sheet.contains("<dt>Sold</dt>"),!travel.sales.is_empty());
             assert_eq!(sheet.contains("<h3>Who heard it wrong</h3>"),!travel.misheard.is_empty());
         }
-        let found=tracked.iter().filter(|travel|html.contains(&format!("data-sheet=\"{}\"",Ref::Fact(travel.key).key()))).count();
-        assert!(found>=tracked.len().min(12));
+        assert!(reached[0]>0&&reached[1]>0,"{tab}: sheets of both kinds of fact are opened from somewhere ({reached:?})");
     }
 }
 
