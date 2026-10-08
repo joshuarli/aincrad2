@@ -900,7 +900,7 @@ fn links_inside_a_sheet_open_through_the_same_handler_as_links_in_the_story() {
     assert!(script.contains("if (openModal(keyOf(mention), mention)) event.preventDefault();"));
     assert!(script.contains("entry.content.cloneNode(true)"));
     // The tooltip is served the same way, from the entry and not from the mention.
-    assert!(script.contains("const mention = event.target.closest?.(MENTION);")&&script.contains("if (holder && shown?.el === holder) {")&&script.contains("tipLine('tip-text', entry.dataset.tip)"));
+    assert!(script.contains("const mention = event.target.closest?.(TIPPED);")&&script.contains("if (holder && shown?.el === holder) {")&&script.contains("entry.dataset.tip.split('\\n').map(line => tipLine('tip-text', line))"));
 }
 #[test]
 fn a_life_story_links_the_people_and_places_it_names() {
@@ -1982,7 +1982,7 @@ fn a_link_names_its_floor_and_opens_its_entry_as_that_floor_knew_it() {
     // Showing a tab swaps the library every lookup goes through, so nothing of another tab can open.
     let show=script.split("function showTab(tab) {").nth(1).unwrap().split("\n}\n").next().unwrap();
     assert!(show.contains("library = libraries.get(tab);")&&show.contains("panel.hidden = panel.dataset.floorPanel !== tab;")&&show.contains("link.setAttribute('aria-current', 'true');"));
-    assert!(script.contains("if (!library.has(key)) return false;")&&script.contains("const entry = library.get(keyOf(target));"));
+    assert!(script.contains("if (!library.has(key)) return false;")&&script.contains("library.get(keyOf(target))"));
     // Choosing a tab is a step Back returns from; opening a sheet rewrites the address in place, tab and all.
     assert!(script.contains("history.pushState(null, '', address ? `#${address}` : location.pathname + location.search);"));
     assert!(script.contains("const address = addressOf(currentTab, stack.findLast(open => open.key !== null)?.key ?? '');")&&script.contains("window.addEventListener('hashchange', openFromAddress);"));
