@@ -206,6 +206,13 @@ When a new belief arrives for a key the player already holds:
   ([agents.md §2](agents.md#2-traits)). A belief with more hops, or from a book, blames no one.
 - **Different value, hearsay, the held belief is an observation made today**: keep the observation,
   ignore the hearsay, flag it `contested`.
+- **Different raid meeting time or location, another direct notice from its owner**:
+  when the held and incoming claims are both one-hop tells from the organizer
+  named in the key, a later receipt replaces the earlier appointment at the
+  incoming trust-adjusted confidence. Equal-minute receipts follow causal delivery
+  order. Confidence in the old appointment is not evidence for its replacement.
+  Below-floor notices remain ignored; books, relays, other organizers and observed
+  claims retain the normal rules.
 - **Different value otherwise**: the higher-confidence one wins (ties keep the held belief);
   the winner's confidence drops by the loser's divided by `conflicting-evidence-divisor` (2).
   Contested beliefs are flagged.
@@ -660,8 +667,9 @@ round and those who hear it can get there. This validates
 the boss, meeting place and future window through the same resolver for every
 controller. A second open meeting for the same organizer is rejected. The boss and
 organizer keys identify that organizer's current call; they are not a permanent
-call ID. A later call by the same organizer reuses the keys, so stale time or
-location claims still use the normal belief conflict rules.
+call ID. A later direct notice from that same organizer revises an earlier direct
+notice at its current conveyed confidence. Relayed or otherwise conflicting
+time and location claims still use the normal belief conflict rules.
 The organizer observes `raid-meeting` and `raid-meeting-location` facts, both keyed
 by boss and organizer. Concurrent organizers keep separate appointments even when
 they gather at the same place. A signup requires sufficiently confident time and
@@ -671,8 +679,12 @@ ID, then the lower organizer ID. These facts are then
 spread by ordinary explicit messages or information exchange, and
 players join by proposing to the organizer, which creates obligations in one
 `Raid sign-up` commitment. Heuristic organizers with their own live announcement
-tell their held meeting time and location facts, plus the boss location when
-known, to local raid-ready players and friends. Planned acts and inbox replies
+tell their held meeting time and location facts, the boss location when known,
+the shortest held routes into the venue, and sufficiently confident held news
+that preceding bosses fell, to local raid-ready players and friends. Unknown,
+uncertain and later clears supply no progress news. Each ordinary Tell preserves
+the listener's trust and confidence rules; hearing a call does not compel signup.
+Planned acts and inbox replies
 retain priority within the shared turn budget. This recruitment works while
 automatic tavern gossip is disabled. When its window opens at the meeting place
 (Tolbana, by convention rather than rule) and the grace period passes, the members present

@@ -111,11 +111,11 @@ impl RenownIndex {
         // A daily dot can say which deed's strongest reported account was heard that
         // day. This is context from retained receipts, never an estimate of the fame rise.
         let deed_kind=content.runtime.fact(FactName::Deed);
-        for record in world.propagation.iter().filter(|record|Some(record.key.kind)==deed_kind&&record.value>0) {
-            let deed=&content.deeds[record.key.b as usize];
+        for record in world.propagation.iter().filter(|record|Some(record.key().kind)==deed_kind&&record.value>0) {
+            let deed=&content.deeds[record.key().b as usize];
             let weight=mul_div(i64::from(deed.weight)*i64::from(record.value),i64::from(record.confidence.get()),1000);
             if weight==0 {continue;}
-            let heard=&mut people[record.key.a as usize].heard_deeds;
+            let heard=&mut people[record.key().a as usize].heard_deeds;
             let candidate=(weight,deed.id);
             match heard.entry(record.time.day()) {
                 std::collections::btree_map::Entry::Vacant(entry)=>{entry.insert(candidate);},

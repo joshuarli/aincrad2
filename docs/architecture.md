@@ -600,7 +600,7 @@ both to reach the saved hash. Behavior drift is judged separately with multi-see
 | Tier | Content | When | Who reads it |
 |---|---|---|---|
 | 0 | `meta.json` (seed, content and battle fingerprints, executable digest, players, day cap, end reason, final hash), the compiled packs including `story.pack`, and the input log | always | replay and analysis |
-| 1 | initial, final and floor snapshots: full `World`; weekly checkpoints share the final chronicle | initial state, elapsed-week boundaries, floor completions and the end | replay, worldlab |
+| 1 | initial snapshot: full `World`; weekly, final and floor checkpoints: live state plus a shared chronicle prefix and complete world hash | initial state, elapsed-week boundaries, floor completions and the end | replay, worldlab |
 | 1 | weekly aggregate state, prices and classified flow differences | initial state, elapsed-week boundaries and one replaceable final checkpoint | worldlab inspection |
 | 2 | chronicle: significant events with reason codes; fight records; propagation records; derived typed story matches (never read by the simulation) | always, bounded | biographies, worldlab |
 | 3 | decision traces with full consideration breakdowns | on demand, by replaying between two snapshots with a trace player set | worldlab only |
@@ -618,10 +618,16 @@ runs/<name>/
   observations.json  peak-state-bytes.txt                    emergence detections; peak of the memory bound
 ```
 
-Intermediate week checkpoints store a chronicle prefix length and the complete
-world's hash. Restoring adds that prefix from the final snapshot, checks its hash
-and validates the reconstructed world before replaying. The simulation snapshot
-format remains a complete world; the checkpoint envelope belongs to run storage.
+Weekly, final and floor checkpoints store a chronicle prefix length and the complete
+world's hash. Restoring adds that prefix from the shared `chronicle.bin`, checks its
+hash and validates the reconstructed world before replaying. Run format 15 stores
+that history through the lossless `A2CH` codec: a version and content fingerprint,
+first-appearance dictionaries for event headers, typed tails, ordered reasons and
+names, and reversible integer distances for times and causal references. Every
+event field, reason, weight and name is retained. Dictionaries live outside `World`;
+its canonical serialization and hashing remain unchanged. Initial snapshots retain
+the complete canonical format; later saved checkpoints do not duplicate the raw
+chronicle. The checkpoint envelope and codec belong to run storage.
 
 Run output paths must be new directories. Loading a run checks `RUN_FORMAT`, both
 fingerprints, the final hash and the input log against the final snapshot, and
@@ -640,6 +646,27 @@ hashes otherwise. `verify` replays the whole run to its final hash.
 names one compiled program (toolchain, profile and features included), so evidence
 from different builds cannot be taken for one build's. It is never a replay guard:
 two builds with different digests may still reproduce each other's runs.
+
+### Fidelity and retention
+
+Scalability and fidelity are balanced together. Lossless encoding, grouping and
+lossy compaction are all permitted; keeping every intermediate historical receipt
+is not an invariant. A retention policy must identify what stays exact, what is
+summarized and what detail is discarded, and report both its cost and its effect
+on causal explanations and biographies.
+
+Authoritative current state, the subjective evidence used by decisions, active
+commitments and the seed/input record needed for deterministic replay remain exact.
+Consequential events retain causal anchors. Grouped history records its time range,
+participants and aggregate meaning honestly, without inventing an individual event
+or redirecting an existing reference to unrelated history. A policy must account
+for references retained by items, relationships, commitments, stories and replay
+checkpoints before removing or combining their source records.
+
+Grouping and eviction follow deterministic domain rules and simulation time. Their
+policy belongs to the versioned run inputs; camera activity, wall clock, allocator
+pressure and machine load cannot change a run. A change to retention or history
+semantics is a contract change with explicit documentation and behavior checks.
 
 ## 11. Memory budget (per player)
 
@@ -971,6 +998,13 @@ so their allocation bounds cannot reconstruct these peak components. The observe
 uses the same conservative tree-node bound as the rest of the world, including
 empty retained roots, the boxed trace and every owned nested buffer.
 
+Each native propagation record occupies 32 B, down from 36 B by sharing padding
+between its typed fact and source fields. Every observation and its order remain
+exact. The Rust API constructs a record with typed `FactKey` and `Source` values
+and reads them through `key()` and `source()`; its serialized fields and bytes are
+unchanged, including registry provenance. This changes no per-player state or
+snapshot/protocol format.
+
 **Peak verification.** Build worldlab with `--features memory-audit` and run
 `worldlab audit-memory RUN`. It replays the seed and input log, requires the exact
 saved final hash, and writes `memory-audit.json` (carrying the run's `code`) with the
@@ -984,8 +1018,13 @@ threads or saved fields. Normal builds compile the hooks out; take release timin
 from the normal build.
 
 **Chronicle.** Chronicle storage is measured separately against **< 2 KB per player
-per sim-day**, using the serialized events (`chronicle_bytes_per_player_day`; seed 1
-is 874 B). An event's `expedition` is one byte when it has none and two to four when it has one, as a varint behind its tag. Each empty typed slot adds one byte; populated fact and second-number slots add at most 14 and 6 bytes respectively with postcard's varints. The chronicle gate measures the resulting bytes per player-day.
+per sim-day**, using `chronicle_storage_bytes_per_player_day`: the actual lossless
+encoding, including its version, fingerprint and every dictionary. The encoder is
+the same one that writes `chronicle.bin`. `chronicle_bytes` and
+`chronicle_bytes_per_player_day` retain their original meaning: raw postcard
+serialization of the decoded events, reported as diagnostics rather than the
+storage gate. Encoding temporaries and runtime are separate costs; the resident
+state bound does not qualify them.
 
 ## 12. Modules
 

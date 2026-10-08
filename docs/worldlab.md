@@ -609,7 +609,7 @@ Keys in `metrics.csv` (`summary` prints them all):
 | Commitments | `commitments.<kind>.<state>`; `obligations.*`; `raid_attendance_rate_permille` |
 | Cognition | `voluntary_switches_per_player_day_milli`; `completed_intention_duration_*`; `career_aligned_waking_share_permille`; `method_5gram_diversity_permille` |
 | Evaluated gates | `funnel.<stage>.attempts`, `.passed`, `.rate_permille`, `.refused.<reason>`; per boss, `funnel.boss<ID>.<stage>.*`; `funnel.boss_count`; `instrumentation.state_bytes` |
-| Cost | `elapsed_micros`; `decisions_per_second`; `ns_per_decision`; `beliefs_p50/p99`; `edges_p50/p99`; `chronicle_bytes_per_player_day`; `snapshot_bytes`; `peak_allocation_bound_bytes` |
+| Cost | `elapsed_micros`; `decisions_per_second`; `ns_per_decision`; `beliefs_p50/p99`; `edges_p50/p99`; `chronicle_bytes_per_player_day` (raw); `chronicle_storage_bytes_per_player_day` (encoded); `snapshot_bytes`; `peak_allocation_bound_bytes` |
 | Memory of the living | `beliefs.living_p50`, `_p90`, `_p99` and `_max`: beliefs held by those alive at the end; `beliefs.at_limit_permille`: the share of them at their limit; `beliefs.kind.<kind>`: beliefs of a kind held among them all; `beliefs.kind_most.<kind>`: the most of a kind one of them holds, to set against its cap |
 | Narration | `narration.kept_fights`, `narration.summaries_citing` |
 
@@ -742,7 +742,7 @@ The MVP's go/no-go ([README.md](worldlab.md#success-criteria)) is decided from
 | `replay` | replaying each run from its initial snapshot with its input log ends at the stored hash; `external_input_runs` counts runs with inputs. External replay is checked by the scripted client ([protocol.md §6](protocol.md#external-replay-check)) and reads `pending-local-scripted-inputs` here |
 | `speed` | every run under 5,000,000 µs; `pending-release-build` unless worldlab was built in the `release` profile, and `pending-uninstrumented-build` when an audit feature is enabled |
 | `memory` | the sampled peak allocation bound is under 393,216 bytes per player. It counts content and all world state except chronicle backing, sampled at the start, daily and at the end, and can miss an intra-day peak |
-| `chronicle` | the largest `chronicle_bytes_per_player_day` is under 2,048 |
+| `chronicle` | the largest `chronicle_storage_bytes_per_player_day` is under 2,048, including the codec envelope and every dictionary |
 | `invariants` | `validate_invariants` finds no error in any final world |
 
 `cargo run -p a2-worldlab --features memory-audit -- audit-memory runs/my-world`
@@ -816,7 +816,7 @@ describes the evaluation.
 | Replay | A run with an external player replays from its input log to the same hash | The evaluation replays every saved run from its snapshots and input log to its saved hash, and reports `external_replay` as pending until a scripted external run (`experiments/external_replay.py`) is verified |
 | Speed | 100-player run to first clear (or 365 days) in **< 5 s** | Elapsed time of each run; the gate reads `pending-release-build` unless worldlab is a release build |
 | Memory | Peak simulation state **< 384 KB per player** (excluding chronicle) | The sampled allocation bound ([architecture.md](architecture.md#11-memory-budget-per-player)); `audit-memory` gives the instrumented peak |
-| Chronicle | **< 2 KB per player per sim-day** average | `chronicle_bytes_per_player_day`, from the serialized Tier 2 events |
+| Chronicle | **< 2 KB per player per sim-day** average | `chronicle_storage_bytes_per_player_day`, from the actual lossless encoded history; raw postcard size remains a diagnostic |
 | Invariants | Property tests pass; no run's final world fails validation: col conserved except at documented sources and sinks, every item has exactly one owner or location, no player in two places, every commitment ends in exactly one terminal state | `cargo test`, and `validate_invariants` on every run |
 
 #### Required emergence (across three seeds; each item in at least 2 of them, none hardcoded)

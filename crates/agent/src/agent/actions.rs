@@ -887,6 +887,14 @@ fn raid_call_facts(view: &AgentView<'_>, content: &Content, boss: BossId, at: Lo
         ways.sort_by_key(|belief|(belief.value,belief.fact.a,belief.fact.b));
         facts.extend(ways.into_iter().take(usize::from(content.agent_scoring.raid_call_route_limit)).map(|belief|belief.fact));
     }
+    // A later objective needs the caller's news of earlier clears, or listeners
+    // can still plan against those bosses. Unknown or uncertain falls stay unsaid.
+    if let Some(kind)=fact_kind(content,FactName::BossFallen) {
+        facts.extend(content.runtime.boss_order().iter().copied().take_while(|prior|*prior!=boss)
+            .filter_map(|prior|view.knowledge_of(content,&FactRef {kind,a:u32::from(prior.0),b:0}))
+            .filter(|held|held.value>0&&held.confidence.get()>=content.tuning.assumption_confidence)
+            .map(|held|held.fact));
+    }
     Some(facts)
 }
 
@@ -1428,6 +1436,49 @@ mod tests {
             assert_eq!(facts[..2], [FactRef { kind: FactKindId(3), a: 0, b: actor.me.id.0 }, FactRef { kind: FactKindId(4), a: 0, b: actor.me.id.0 }]);
             assert_eq!(facts.iter().filter(|fact| fact.kind == kind).map(|fact| fact.b).collect::<Vec<_>>(), destinations);
         }
+    }
+
+    #[test]
+    fn raid_calls_include_only_confident_held_news_of_prior_clears() {
+        let (mut content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
+        let fallen = FactKindId(u16::try_from(content.facts.len()).unwrap());
+        content.facts.push(FactKindDef {id:fallen,name:"boss-fallen".into(),args:vec![FactType::Boss],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:100,cap:16});
+        for id in 1..=5 {
+            let mut boss = content.bosses[0].clone();
+            boss.id = BossId(id);
+            boss.name = format!("boss-{id}");
+            boss.field = id != 2;
+            content.bosses.push(boss);
+        }
+        let clear = |id| FactRef {kind:fallen,a:id,b:0};
+        for (id, value, confidence) in [(1, 1, 1000), (2, 1, 1000), (3, 1, i32::from(content.tuning.assumption_confidence)-1), (4, 0, 1000)] {
+            actor.beliefs.push(BeliefStatus {fact:clear(id),value,confidence:Permille::new(confidence),..zone_belief(0,0)});
+        }
+        let held = subjective(&actor, &mut content);
+        let facts = raid_call_facts(&held, &content, BossId(0), LocationId(0)).unwrap();
+        assert_eq!(facts.iter().filter(|fact|fact.kind==fallen).cloned().collect::<Vec<_>>(), vec![clear(1)], "a later, uncertain, standing or unknown boss cannot supply progress news");
+
+        actor.beliefs.iter_mut().find(|belief|belief.fact==clear(3)).unwrap().confidence=Permille::new(i32::from(content.tuning.assumption_confidence));
+        let held = subjective(&actor, &mut content);
+        let facts = raid_call_facts(&held, &content, BossId(0), LocationId(0)).unwrap();
+        assert_eq!(facts.iter().filter(|fact|fact.kind==fallen).cloned().collect::<Vec<_>>(), vec![clear(1),clear(3)]);
+    }
+
+    #[test]
+    fn a_queued_raid_call_tells_held_progress_without_asserting_new_knowledge() {
+        let (mut content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
+        let fallen = FactKindId(u16::try_from(content.facts.len()).unwrap());
+        content.facts.push(FactKindDef {id:fallen,name:"boss-fallen".into(),args:vec![FactType::Boss],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:100,cap:16});
+        let mut predecessor=content.bosses[0].clone();predecessor.id=BossId(1);predecessor.field=true;content.bosses.push(predecessor);
+        let clear=FactRef {kind:fallen,a:1,b:0};
+        actor.beliefs.push(BeliefStatus {fact:clear.clone(),value:1,..zone_belief(0,0)});
+        actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None,asked_turnback:false,nerve_band:0,hurt:Default::default(),player:PlayerId(1),level:8,weapon:None,party:None,raid:None,missing_parts:Vec::new()});
+        let call=Act::AnnounceRaid {boss:BossId(0),at:actor.me.location,window:Window {start:SimTime(60),end:SimTime(360)}};
+        let held=subjective(&actor,&mut content);
+        let turn=finish_decision(&Deliberation::new(&held,&content),&content,vec![call.clone()],Action::Wait {minutes:60},false,true).0;
+        assert_eq!(turn.acts[0],call);
+        assert!(turn.acts.iter().any(|act|matches!(act,Act::Tell {to:PlayerId(1),facts,via:None} if facts.iter().any(|assertion|assertion.fact==clear&&assertion.value.is_none()))));
+        assert_eq!(actor.beliefs.iter().find(|belief|belief.fact==clear).unwrap().source,BeliefSource::Observed);
     }
 
     fn recovering_raid_caller() -> (Content, Observation) {

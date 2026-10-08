@@ -178,17 +178,17 @@ pub fn causal_chain(world: &World, event: EventId) -> Vec<&ChronicleEvent> { Cau
 /// observation roots. Index ordering also disambiguates simultaneous gossip.
 pub fn propagation_chain(world: &World, learner: PlayerId, key: a2_sim::state::FactKey, at: SimTime) -> Vec<&a2_sim::state::PropagationRecord> {
     use a2_sim::state::Source;
-    let Some(mut index)=world.propagation.iter().rposition(|record|record.learner==learner&&record.key==key&&record.time<=at) else{return Vec::new();};
+    let Some(mut index)=world.propagation.iter().rposition(|record|record.learner==learner&&record.key()==key&&record.time<=at) else{return Vec::new();};
     let mut chain=Vec::new();
     loop {
         let record=&world.propagation[index];chain.push(record);
-        let source=match record.source {
+        let source=match record.source() {
             Source::Told(player)=>Some(player),
             Source::Book(item)=>world.items.get(item.index()).and_then(|book|book.author),
             Source::Observed|Source::Registry(_)=>None,
         };
         let Some(source)=source else{break;};
-        let Some(prior)=world.propagation[..index].iter().rposition(|prior|prior.learner==source&&prior.key==record.key&&prior.value==record.value&&prior.time<=record.time) else{break;};
+        let Some(prior)=world.propagation[..index].iter().rposition(|prior|prior.learner==source&&prior.key()==record.key()&&prior.value==record.value&&prior.time<=record.time) else{break;};
         index=prior;
     }
     chain
@@ -304,7 +304,7 @@ mod tests {
         let mut world=crate::test_run::told_world(&Content::empty("propagation"),&a2_battle::BattlePack::default(),1);
         let key=FactKey {kind:FactKindId(0),a:0,b:0};
         for (time,learner,value,source) in [(1,0,7,Source::Observed),(2,1,7,Source::Told(PlayerId(0))),(3,0,9,Source::Observed),(4,2,7,Source::Told(PlayerId(1)))] {
-            world.propagation.push(PropagationRecord {time:SimTime(time),learner:PlayerId(learner),key,value,confidence:a2_base::Permille::new(800),source,hops:0});
+            world.propagation.push(PropagationRecord::new(SimTime(time),PlayerId(learner),key,value,a2_base::Permille::new(800),source,0));
         }
         let chain=propagation_chain(&world,PlayerId(2),key,SimTime(4));
         assert_eq!(chain.iter().map(|record|(record.learner,record.value)).collect::<Vec<_>>(),vec![(PlayerId(2),7),(PlayerId(1),7),(PlayerId(0),7)]);

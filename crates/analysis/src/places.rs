@@ -284,12 +284,14 @@ mod tests {
         let mut world=run.clone();
         let gate=content.edges.iter().find(|edge|matches!(edge.opens,Opens::Fallen(_))).unwrap();
         let Opens::Fallen(boss)=gate.opens else {unreachable!()};
+        world.bosses[boss.index()].fallen=None;
         assert!(!way_open(&world,content,gate)&&content.edges.iter().filter(|edge|edge.opens==Opens::Always).all(|edge|way_open(&world,content,edge)));
         world.bosses[boss.index()].fallen=Some((world.time,PlayerId(0)));
         assert!(way_open(&world,content,gate));
-        let town_gate=content.edges.iter().find(|edge|matches!(edge.opens,Opens::Reached(2))).unwrap();
-        assert!(!way_open(&world,content,town_gate));
-        world.floors[1].reached=Some(a2_sim::state::Opening {at:world.time,by:None});
-        assert!(way_open(&world,content,town_gate));
+        let floor=1;let mut town_gate=gate.clone();town_gate.opens=Opens::Reached(content.floors[floor].number);
+        world.floors[floor].reached=None;
+        assert!(!way_open(&world,content,&town_gate));
+        world.floors[floor].reached=Some(a2_sim::state::Opening {at:world.time,by:None});
+        assert!(way_open(&world,content,&town_gate));
     }
 }

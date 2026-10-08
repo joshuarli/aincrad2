@@ -227,7 +227,7 @@ simulation, day-100 cost, directory size and state; fight cost is the mean acros
 all retained fights. These are machine measurements, not portable performance
 promises.
 
-The run storage format is now 11. A run keeps its initial state, exact weekly
+That performance guard used run storage format 11. A run kept its initial state, exact weekly
 checkpoints, the final state and each floor's completion. Intermediate checkpoints
 hold the live state, a chronicle prefix length and the complete world's hash. They
 share the chronicle stored with the final run, instead of repeating its growing
@@ -235,6 +235,16 @@ history every week. Restoring reconstructs that prefix, verifies the hash, then
 validates the complete world through the ordinary snapshot reader. Final and floor
 snapshots retain complete ordinary world bytes. Old run directories are rejected;
 there is no migration.
+
+Run format 15 shares encoded history with final and floor checkpoints as well.
+The lossless chronicle dictionaries retain every event field and ordered reason;
+the canonical simulation snapshot and world hash remain unchanged. The current
+chronicle storage gate measures actual encoded bytes, including the version,
+fingerprint and dictionaries. Raw postcard event size remains a separate
+diagnostic. Propagation records retain their original serialized bytes with a
+32 B native backing instead of 36 B. These storage changes do not establish
+release speed or transient encoding-memory bounds; both costs need their own
+measurement.
 
 `trace`, `why` and the decisions kept for the page choose the nearest stored
 checkpoint and replay the intervening days. Filename minutes select the checkpoint

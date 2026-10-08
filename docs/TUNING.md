@@ -35,7 +35,9 @@ Both world and battle pack fingerprints include the effective calibration
 identity. A saved pack is not recalibrated when loaded. World pack format 49 and
 battle pack format 14 require older compiled packs to be rebuilt; use their frozen
 producer to inspect older run evidence. Controller protocol 26, world save format
-46 and run format 14 are unchanged.
+46 are unchanged. Run format 15 stores one lossless encoded chronicle and makes
+final and floor checkpoints reference its verified prefixes. Inspect older runs
+with their frozen producer.
 
 Shared world mechanics include modifier source limits, fallback retail markup,
 guild deadlines, recovery shares, forage quality, trait acquisition and evidence

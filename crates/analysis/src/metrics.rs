@@ -100,7 +100,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
         let count=world.chronicle.iter().filter(|event|matches!(content.chronicle_kinds[event.kind.index()].name.as_str(),"moment-found"|"moment-echo")&&content.moments[usize::try_from(event.value).expect("moment id is nonnegative")].flavour==*flavour).count();
         values.insert(format!("whimsy.inspired_{}",flavour.name()),i64::try_from(count).expect("inspirations fit"));
     }
-    let told=content.runtime.fact(a2_content::runtime::FactName::MomentPlace).map_or(0,|kind|world.propagation.iter().filter(|record|record.key.kind==kind&&matches!(record.source,a2_sim::Source::Told(_))).count());
+    let told=content.runtime.fact(a2_content::runtime::FactName::MomentPlace).map_or(0,|kind|world.propagation.iter().filter(|record|record.key().kind==kind&&matches!(record.source(),a2_sim::Source::Told(_))).count());
     values.insert("whimsy.moment_place_told".into(),i64::try_from(told).expect("tellings fit"));
     let mut travel=vec![0u32;world.players.len()];let mut moments=vec![0u32;world.players.len()];
     for event in &world.chronicle {
@@ -331,8 +331,11 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     }
     let chronicle_bytes = postcard::to_allocvec(&world.chronicle).expect("chronicle serializes").len() as i64;
     values.insert("chronicle_bytes".into(), chronicle_bytes);
+    let chronicle_storage_bytes = crate::chronicle_storage::encode(&world.chronicle,&content.fingerprint()).expect("chronicle storage encodes").len() as i64;
+    values.insert("chronicle_storage_bytes".into(), chronicle_storage_bytes);
     if !world.players.is_empty() && world.time.0 > 0 {
         values.insert("chronicle_bytes_per_player_day".into(), mul_div(chronicle_bytes, 1440, world.players.len() as i64 * i64::from(world.time.0)));
+        values.insert("chronicle_storage_bytes_per_player_day".into(), mul_div(chronicle_storage_bytes, 1440, world.players.len() as i64 * i64::from(world.time.0)));
     }
     values.insert("snapshot_bytes".into(), world.snapshot().len() as i64);
     for kind in ["duel","bribe","exchange","commission","pay","meet","escort","party-invite","friend","raid-signup","date","marriage","intimacy","reconcile"] {
@@ -568,8 +571,8 @@ fn hidden_knowledge(world:&World,content:&Content,values:&mut BTreeMap<String,i6
         .map(|location|(u32::from(location.id.0),BTreeMap::new())).collect();
     if learned.is_empty() {return;}
     for record in &world.propagation {
-        if record.key.kind!=fact.id||record.value<=0||record.time.day()>horizon {continue;}
-        if let Some(people)=learned.get_mut(&record.key.a) {
+        if record.key().kind!=fact.id||record.value<=0||record.time.day()>horizon {continue;}
+        if let Some(people)=learned.get_mut(&record.key().a) {
             people.entry(record.learner).and_modify(|day|*day=(*day).min(record.time.day())).or_insert(record.time.day());
         }
     }
@@ -606,7 +609,7 @@ fn water(world:&World,content:&Content,values:&mut BTreeMap<String,i64>) {
     values.insert("water.sold_to_vendors".into(),anglers().map(|angling|i64::from(angling.sold)).sum());
     values.insert("water.col_from_vendors".into(),anglers().map(|angling|i64::from(angling.earned)).sum());
     let hidden=content.facts.iter().find(|fact|fact.name=="hidden-water").map(|fact|fact.id);
-    let told:BTreeSet<_>=world.propagation.iter().filter(|record|Some(record.key.kind)==hidden&&record.value!=0&&matches!(record.source,a2_sim::state::Source::Told(_))).map(|record|(record.learner,record.key.a)).collect();
+    let told:BTreeSet<_>=world.propagation.iter().filter(|record|Some(record.key().kind)==hidden&&record.value!=0&&matches!(record.source(),a2_sim::state::Source::Told(_))).map(|record|(record.learner,record.key().a)).collect();
     values.insert("water.hidden.found".into(),world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name=="hidden-water-found").count() as i64);
     values.insert("water.hidden.told".into(),told.len() as i64);
     values.insert("water.hidden.sold".into(),world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name=="water-secret-sold").count() as i64);
@@ -768,7 +771,10 @@ mod tests {
     }
     fn encounter_world(players:u16,lethal:bool)->World {
         let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
-        content.population.count=players;
+        content.population.count=players;content.population.cast=false;
+        // These receipts require exactly the requested number of encounters, regardless
+        // of the shipped frequency multiplier or any authored named-player advantages.
+        content.encounter_frequency=a2_base::calibration::Calibration::default().supplies.encounter_frequency;
         // Nobody arrives fed: the queue is cleared below, and the meal's end would go with it.
         content.fare=None;
         let location=content.locations.iter().find(|location|location.kind==a2_content::LocationKind::Field&&!content.is_retired(location.id)).unwrap().id;
@@ -778,13 +784,16 @@ mod tests {
         // The lethal meeting is three of them at once; the world's own level is what the bands are counted from.
         let group=&mut content.encounter_tables[table.index()].groups[0];group.count=if lethal {3}else{1};group.weight=1;
         let monster=&mut content.monsters[group.monster.index()];monster.level=if lethal {3}else{1};
-        if !lethal {content.tuning.xp_first_level=10;content.tuning.xp_growth=1150;content.tuning.encounter_xp=10;content.tuning.xp_danger=vec![(-255,1000)];}
+        // Each victory crosses one level, without the shipped solo reward bonus.
+        if !lethal {content.tuning.xp_first_level=10;content.tuning.xp_growth=1150;content.tuning.encounter_xp=11;content.tuning.xp_danger=vec![(-255,1000)];content.tuning.party_xp[0]=1000;}
         let mut world=crate::test_run::told_world(&content,battle_pack(),0);world.setup_external(PlayerId(0),0).unwrap();world.queue.clear();
-        for player in &mut world.players {player.body.location=location;player.policy.retreat_below=a2_base::Permille::ZERO;player.apothecary.belt.clear();}
+        // The fixture measures entering fights; a favorable opening must not let the
+        // leader decline the deliberately stronger encounter before anyone enters it.
+        for player in &mut world.players {player.body.location=location;player.policy.encounters=a2_protocol::EncounterPolicy::AlwaysFight;player.policy.retreat_below=a2_base::Permille::ZERO;player.apothecary.belt.clear();}
         if players==2 {
             world.parties.push(Party {id:PartyId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],pending_members:vec![],active:true,suspended:false,hunts:0,loot_cursor:0});
             for player in &mut world.players {player.party=Some(PartyId(0));}
-            // One goes in all but dead and falls to the first blow; the other leaves at the first scratch, and with that the field.
+            // One goes in all but dead; the companion leaves as the fight turns against them.
             world.players[0].body.hp=1;
             world.players[1].body.level=4;world.players[1].body.hp_max=360;world.players[1].body.hp=360;world.players[1].policy.retreat_below=a2_base::Permille::new(990);
         }
@@ -815,7 +824,7 @@ mod tests {
         for location in content.locations.iter().filter(|location|location.hidden) {
             if let Some(fact)=content.facts.iter().find(|fact|fact.name=="location-exists") {
                 for day in 0..=world.time.day() {
-                    let learners:BTreeSet<_>=world.propagation.iter().filter(|record|record.key.kind==fact.id&&record.key.a==u32::from(location.id.0)&&record.value>0&&record.time.day()<=day).map(|record|record.learner).collect();
+                    let learners:BTreeSet<_>=world.propagation.iter().filter(|record|record.key().kind==fact.id&&record.key().a==u32::from(location.id.0)&&record.value>0&&record.time.day()<=day).map(|record|record.learner).collect();
                     if !world.players.is_empty() {values.insert(format!("hidden_knowledge_ever_share.{}.d{day}",location.name),mul_div(learners.len() as i64,1000,world.players.len() as i64));}
                 }
             }
@@ -836,7 +845,7 @@ mod tests {
         let hidden:Vec<_>=world.content.locations.iter().filter(|location|location.hidden).map(|location|location.id).take(2).collect();
         assert_eq!(hidden.len(),2);
         let fact=world.content.facts.iter().find(|fact|fact.name=="location-exists").unwrap().id;
-        let learned=|day:u32,person:u32,location:a2_base::ids::LocationId,value:i32|PropagationRecord {time:a2_base::SimTime(day*1440),learner:PlayerId(person),key:FactKey {kind:fact,a:u32::from(location.0),b:0},value,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0};
+        let learned=|day:u32,person:u32,location:a2_base::ids::LocationId,value:i32|PropagationRecord::new(a2_base::SimTime(day*1440),PlayerId(person),FactKey {kind:fact,a:u32::from(location.0),b:0},value,a2_base::Permille::ONE,Source::Observed,0);
         world.propagation=vec![learned(3,0,hidden[0],1),learned(1,0,hidden[0],1),learned(2,0,hidden[0],0),learned(0,1,hidden[0],2),learned(4,2,hidden[0],1),
             learned(2,0,hidden[1],1),learned(4,0,hidden[1],-1),learned(1,1,hidden[1],0),learned(9,2,hidden[1],1),learned(0,2,world.players[0].body.location,1)];
         world.players[1].life=a2_sim::state::Life::Dead {at:a2_base::SimTime(2*1440),event:a2_base::ids::EventId(0)};
@@ -958,10 +967,15 @@ mod tests {
     #[test]
     fn injured_external_party_members_are_unclassified_without_recorded_belief_use() {
         let world=encounter_world(2,true);
+        assert!(!world.players[0].is_alive());assert!(world.players[1].is_alive());
+        assert_eq!(world.players[1].body.hp,world.players[1].body.hp_max);assert!(world.players[1].fighting.injuries.is_empty());
+        let unknown=world.chronicle.iter().filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::MisinformationAttributionUnknown)).collect::<Vec<_>>();
+        assert_eq!(unknown.iter().map(|event|event.actors.as_slice()).collect::<Vec<_>>(),vec![&[PlayerId(0)][..]],"the casualty needs attribution; the companion routed without taking damage");
+        let harmed=i64::try_from(world.players.iter().filter(|player|!player.is_alive()||player.body.hp<player.body.hp_max||!player.fighting.injuries.is_empty()).count()).unwrap();
         let measured=measure(&world,&world.content);
-        assert_eq!(measured.values["misinformation_injured_episodes"],2);
+        assert_eq!(measured.values["misinformation_injured_episodes"],harmed);
         assert_eq!(measured.values["misinformation_caused_harms"],0);
-        assert_eq!(measured.values["misinformation_harm_attribution_unknown_episodes"],2);
+        assert_eq!(measured.values["misinformation_harm_attribution_unknown_episodes"],i64::try_from(unknown.len()).unwrap());
         assert_eq!(measured.values["misinformation_recorded_context_coverage_permille"],0);
         assert!(!measured.unavailable.iter().any(|name|name=="misinformation_caused_harms"));
         let restored=World::restore(&world.content,battle_pack(),&world.snapshot()).unwrap();
@@ -988,7 +1002,7 @@ mod tests {
         let event=|id:u32,name:&str,actors:&[u32]|ChronicleEvent {id:EventId(id),time:a2_base::SimTime(10),kind:kind(name),actors:actors.iter().copied().map(PlayerId).collect(),location:LocationId(0),reasons:vec![],item:None,commitment:None,value:1,expedition:None,fact:None,second:None};
         world.chronicle=vec![event(0,"hidden-water-found",&[0]),event(1,"water-secret-sold",&[0,1])];
         let secret=FactKey {kind:content.facts.iter().find(|fact|fact.name=="hidden-water").unwrap().id,a:1,b:0};
-        let learned=|learner:u32,source|PropagationRecord {time:a2_base::SimTime(10),learner:PlayerId(learner),key:secret,value:1,confidence:a2_base::Permille::ONE,source,hops:1};
+        let learned=|learner:u32,source|PropagationRecord::new(a2_base::SimTime(10),PlayerId(learner),secret,1,a2_base::Permille::ONE,source,1);
         // Found by one, told to two, one of whom heard it twice.
         world.propagation=vec![learned(0,Source::Observed),learned(1,Source::Told(PlayerId(0))),learned(2,Source::Told(PlayerId(1))),learned(2,Source::Told(PlayerId(0)))];
         let measured=measure(&world,&content).values;

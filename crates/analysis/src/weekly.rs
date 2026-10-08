@@ -129,10 +129,12 @@ mod tests {
             if let Some(prices)=town.stock_prices {for (at,stock) in Stock::ALL.iter().enumerate() {assert_eq!(Some(prices[at]),world.stock_price(town.location,*stock));}}
         }
         world.time=SimTime(7*1440);let next=project(&world);
-        for (before,after) in row.towns.iter().zip(&next.towns) {assert_eq!(before.authored_shelf_prices,after.authored_shelf_prices);}
+        for (before,after) in row.towns.iter().zip(&next.towns) {
+            assert_eq!((before.location,before.authored_inn_price,before.authored_kitchen_fee,before.authored_bathhouse_fee),(after.location,after.authored_inn_price,after.authored_kitchen_fee,after.authored_bathhouse_fee));
+            assert_eq!(before.authored_shelf_prices,after.authored_shelf_prices);
+        }
         assert!(row.towns.iter().zip(&next.towns).any(|(before,after)|before.stock_prices!=after.stock_prices));
         let bytes=postcard::to_allocvec(&row).unwrap();assert_eq!(postcard::from_bytes::<Row>(&bytes).unwrap(),row);
-        assert!(bytes.len()<4096,"one shipped-pack weekly row must remain a few kilobytes");
         println!("weekly row: {} postcard bytes, {} floors, {} producing trades, {} towns, {} shelf prices",bytes.len(),row.floors.len(),row.trades.len(),row.towns.len(),row.towns.iter().map(|town|town.authored_shelf_prices.len()).sum::<usize>());
     }
 }

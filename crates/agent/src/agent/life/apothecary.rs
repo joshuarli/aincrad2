@@ -13,7 +13,7 @@ use a2_protocol::{Act, Action, BeltPlace, BoundStep, Bundle, Good, Graded, MAX_A
 use super::Candidate;
 use crate::agent::actions::group_follower;
 use crate::agent::craft::{can_follow, shortfall, station_here};
-use crate::agent::routes::{hunting_zone, route, safe_town, zone_danger};
+use crate::agent::routes::{hunting_zone, knows_location, route, zone_danger};
 use crate::agent::{belief, Deliberation};
 use a2_model::stock::stock_spare;
 use crate::view::AgentView;
@@ -42,6 +42,39 @@ pub(in crate::agent) fn wanted_remedy(view:&AgentView<'_>,content:&Content)->Opt
 }
 fn holds(view:&AgentView<'_>,condition:Option<ConditionId>)->bool {condition.is_some_and(|condition|view.me.conditions.iter().any(|held|held.kind==condition))}
 fn slotted(view:&AgentView<'_>,skill:SkillId)->bool {view.me.skills.iter().any(|held|held.skill==skill)}
+
+fn surplus_ingredients<'a>(view:&'a AgentView<'_>,content:&Content)->Vec<&'a Graded> {
+    let cooks=[SkillName::Cooking,SkillName::Mixing].into_iter().any(|name|content.runtime.skill(name).is_some_and(|skill|slotted(view,skill)));
+    view.me.larder.pantry.iter().filter(|held|!cooks&&content.items[held.kind.index()].kind==ItemKind::Ingredient).collect()
+}
+
+// Storage accepts whole carried lots and has both a place limit and an entry limit.
+// A home elsewhere supplies no room at the town the person stands in.
+fn home_store_room(view:&AgentView<'_>,content:&Content,at:LocationId)->u32 {
+    view.me.home.as_deref().filter(|home|content.dwellings[home.dwelling.index()].location==at).map_or(0,|home|
+        u32::from(home.places.saturating_sub(home.places_used)).min(u32::try_from(a2_model::reckon::MAX_STORE.saturating_sub(home.store.len())).expect("a store fits")))
+}
+
+// Returning must make room for the trip to continue. Public markets and shops are
+// considered only at known places with a usable subjective route; home storage
+// uses the person's own remaining capacity and the same whole-lot order as packing.
+fn unload_destination(view:&Deliberation,content:&Content)->Option<LocationId> {
+    let spare=stock_spare(view,content);
+    let raw=surplus_ingredients(view,content);
+    let has_stock=spare.iter().any(|amount|*amount>0);
+    if !has_stock&&raw.is_empty() {return None;}
+    let per=u32::from(content.household.places.stock.max(1));
+    content.locations.iter().filter(|place|place.safe&&!content.is_retired(place.id)&&knows_location(view,content,place.id))
+        .filter(|place| {
+            let room=home_store_room(view,content,place.id);
+            let stows=room>0&&(spare.iter().find(|amount|**amount>0).is_some_and(|amount|amount.div_ceil(per)<=room)
+                ||raw.first().is_some_and(|held|content.item_places(held.kind,u32::from(held.qty))<=room));
+            let sells=content.vendors.iter().any(|vendor|vendor.location==place.id&&!content.is_retired(vendor.id))
+                &&(has_stock&&content.stock_market(place.id).is_some()||!raw.is_empty());
+            stows||sells
+        })
+        .filter_map(|place|route(view,content,place.id).map(|(_,minutes)|(minutes,place.id))).min().map(|(_,place)|place)
+}
 fn share(amount:u32,permille:u16)->u32 {u32::try_from(mul_div(i64::from(amount),i64::from(permille),1000)).expect("a share fits")}
 
 pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
@@ -77,13 +110,12 @@ pub(super) fn candidates(view:&Deliberation,content:&Content)->Vec<Candidate> {
         && !view.me.conditions.iter().any(|known|content.conditions[known.kind.index()].slot==Some(a2_content::stats::ConditionSlot::Sleep)&&Some(known.kind)==condition_of(&held)) {
         offered.push(passing(content.agent_scoring.sleeping_remedy_priority,on_self(&held)));
     }
-    // Out in the fields a full pack is the end of the trip, for whoever carries something
-    // a town would take off their hands: with nothing to sell or put by, going back
-    // changes nothing, and what will not fit is left where it falls.
-    let cooks=[SkillName::Cooking,SkillName::Mixing].into_iter().any(|name|content.runtime.skill(name).is_some_and(|skill|slotted(view,skill)));
-    let sheds=stock_spare(view,content).iter().any(|spare|*spare>0)||!cooks&&view.me.larder.pantry.iter().any(|held|content.items[held.kind.index()].kind==ItemKind::Ingredient);
-    if !safe&&sheds&&view.me.pack.used>=view.me.pack.places&&!group_follower(view)&&view.me.raid.is_none()
-        && let Some((to,_))=safe_town(view,content,false).filter(|town|*town!=view.me.location).and_then(|town|route(view,content,town)) {
+    // A full pack returns only where something can be shed. An incapable safe
+    // stop can lie on that route, so the return continues there. At the destination
+    // packing makes room before the held trip resumes; no useful return means that
+    // what will not fit is left where it falls.
+    if view.me.pack.used>=view.me.pack.places&&!group_follower(view)&&view.me.raid.is_none()
+        && let Some((to,_))=unload_destination(view,content).filter(|town|*town!=view.me.location).and_then(|town|route(view,content,town)) {
         offered.push(Candidate {score:content.agent_scoring.unload_full_pack_priority,acts:Vec::new(),action:Some(Action::Travel {to})});
     }
     // Someone with a turn for tending people, or who goes out in company and holds to
@@ -144,6 +176,20 @@ fn destination(view:&Deliberation,content:&Content,first:LocationId)->LocationId
         .max_by_key(|place|(zone_danger(view,content,*place).unwrap_or(0),std::cmp::Reverse(*place))).unwrap_or(first)
 }
 
+// A safe first hop can still begin the current held wilderness journey. Only
+// that step's own route supplies the connection; unrelated safe travel and a
+// later wilderness step do not ask for preparation now.
+fn packing_destination(view:&Deliberation,content:&Content,first:LocationId)->Option<LocationId> {
+    if !content.locations[first.index()].safe {return Some(destination(view,content,first));}
+    let intention=view.mind.intention.as_ref()?;
+    let target=match intention.steps.get(usize::from(intention.step))? {
+        BoundStep::Action(Action::Travel {to})|BoundStep::Repeat {action:Action::Travel {to},..}=>*to,
+        _=>return None,
+    };
+    if content.locations[target.index()].safe||route(view,content,target).is_none_or(|(hop,_)|hop!=first) {return None;}
+    Some(destination(view,content,target))
+}
+
 /// Packing: before leaving a safe place, the acts that take from the home's store and
 /// from the shops here what the trip asks for, hang it on the belt, and make room for
 /// what will be brought back. `action` is what the turn is about to do. Someone who
@@ -154,7 +200,7 @@ pub(in crate::agent) fn pack(view:&Deliberation,content:&Content,action:&Action,
     if content.remedies.is_empty()||rules.belt_places==0||!view.me.alive {return;}
     let here=view.me.location;
     if !content.locations[here.index()].safe {return;}
-    let leaving=match action {Action::Travel {to} if !content.locations[to.index()].safe=>Some(destination(view,content,*to)),_=>None};
+    let leaving=match action {Action::Travel {to}=>packing_destination(view,content,*to),_=>None};
     let Some(to)=leaving.or_else(||if group_follower(view)&&!view.me.pack.packed {hunting_zone(view,content,false)}else{None}) else {return;};
     // How much: by how far the place is believed to be above them, whether anyone comes
     // along, and how far it is to go back for more.
@@ -218,12 +264,11 @@ pub(in crate::agent) fn pack(view:&Deliberation,content:&Content,action:&Action,
         let per=u32::from(content.household.places.stock.max(1));
         let wanted=u32::from(rules.loot_room);
         // Whoever does not cook has no use on the road for what a cook would.
-        let cooks=[SkillName::Cooking,SkillName::Mixing].into_iter().any(|name|content.runtime.skill(name).is_some_and(|skill|slotted(view,skill)));
         let stocks:Vec<(Stock,u16)>=Stock::ALL.iter().map(|stock|(*stock,u16::try_from(spare[stock.index()]).unwrap_or(u16::MAX))).filter(|(_,amount)|*amount>0).collect();
-        let raw:Vec<&Graded>=view.me.larder.pantry.iter().filter(|held|!cooks&&content.items[held.kind.index()].kind==ItemKind::Ingredient).collect();
+        let raw=surplus_ingredients(view,content);
         let (mut kept_stocks,mut kept_raw)=(0,0);
-        if let Some(home)=home {
-            let mut room=u32::from(home.places.saturating_sub(home.places_used)).min(u32::try_from(a2_model::reckon::MAX_STORE.saturating_sub(home.store.len())).expect("a store fits"));
+        if home.is_some() {
+            let mut room=home_store_room(view,content,here);
             for &(stock,amount) in &stocks {
                 let needs=u32::from(amount).div_ceil(per);
                 if room<needs||free>=wanted {break;}

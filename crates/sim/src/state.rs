@@ -188,8 +188,47 @@ pub struct PendingBattle { pub player:PlayerId, pub episode:EpisodeId, pub index
     /// The people in the fight, in the order of their ids in it. Earlier fights of the same
     /// episode may already have cost the group someone, so this is not read from the group.
     pub party:Vec<PlayerId> }
+/// Every tracked learning keeps its typed fact and provenance. Flattening their
+/// backing shares alignment padding while serialization retains the field order.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct PropagationRecord { pub time:SimTime, pub learner:PlayerId, pub key:FactKey, pub value:i32, pub confidence:Permille, pub source:Source, pub hops:u8 }
+#[serde(from="PropagationFields",into="PropagationFields")]
+pub struct PropagationRecord {
+    pub time:SimTime, pub learner:PlayerId, pub value:i32, pub confidence:Permille, pub hops:u8,
+    kind:FactKindId, a:u32, b:u32, source_kind:PropagationSourceKind, source_id:u32,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[repr(u8)]
+enum PropagationSourceKind {Observed,Told,Book,Registry}
+impl PropagationRecord {
+    pub fn new(time:SimTime,learner:PlayerId,key:FactKey,value:i32,confidence:Permille,source:Source,hops:u8)->Self {
+        let (source_kind,source_id)=match source {
+            Source::Observed=>(PropagationSourceKind::Observed,0),
+            Source::Told(player)=>(PropagationSourceKind::Told,player.0),
+            Source::Book(item)=>(PropagationSourceKind::Book,item.0),
+            Source::Registry(location)=>(PropagationSourceKind::Registry,u32::from(location.0)),
+        };
+        Self {time,learner,value,confidence,hops,kind:key.kind,a:key.a,b:key.b,source_kind,source_id}
+    }
+    pub fn key(&self)->FactKey {FactKey {kind:self.kind,a:self.a,b:self.b}}
+    pub fn source(&self)->Source {
+        match self.source_kind {
+            PropagationSourceKind::Observed=>Source::Observed,
+            PropagationSourceKind::Told=>Source::Told(PlayerId(self.source_id)),
+            PropagationSourceKind::Book=>Source::Book(ItemId(self.source_id)),
+            PropagationSourceKind::Registry=>Source::Registry(LocationId(u16::try_from(self.source_id).expect("registry source was constructed from a location ID"))),
+        }
+    }
+}
+// The serialized fields keep the domain types, independent of their compact backing.
+#[derive(Serialize, Deserialize)]
+#[serde(rename="PropagationRecord")]
+struct PropagationFields {time:SimTime,learner:PlayerId,key:FactKey,value:i32,confidence:Permille,source:Source,hops:u8}
+impl From<PropagationFields> for PropagationRecord {
+    fn from(fields:PropagationFields)->Self {Self::new(fields.time,fields.learner,fields.key,fields.value,fields.confidence,fields.source,fields.hops)}
+}
+impl From<PropagationRecord> for PropagationFields {
+    fn from(record:PropagationRecord)->Self {Self {time:record.time,learner:record.learner,key:record.key(),value:record.value,confidence:record.confidence,source:record.source(),hops:record.hops}}
+}
 /// A fight target needs one event domain even though monster and boss IDs each start at zero.
 #[derive(Clone,Copy,PartialEq,Eq,Debug)]
 pub enum Combatant { Monster(MonsterId), Boss(BossId) }
@@ -208,3 +247,43 @@ pub struct BeliefUsed {pub key:FactKey,pub value:i32,pub truth:Option<i32>,pub h
 /// `method` is what they were pursuing once it was made.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct DecisionRecord {pub time:SimTime,pub player:PlayerId,pub trace:crate::agent::DecisionTrace,pub turn:Turn,pub report:a2_protocol::TurnReport,pub recorded:u32,pub method:Option<MethodId>,pub beliefs:Vec<BeliefUsed>}
+
+#[cfg(test)]
+mod propagation_tests {
+    use super::*;
+
+    #[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
+    struct OriginalPropagationRecord {time:SimTime,learner:PlayerId,key:FactKey,value:i32,confidence:Permille,source:Source,hops:u8}
+
+    fn originals()->Vec<OriginalPropagationRecord> {
+        [Source::Observed,Source::Told(PlayerId(0)),Source::Told(PlayerId(u32::MAX)),Source::Book(ItemId(0)),Source::Book(ItemId(u32::MAX)),Source::Registry(LocationId(0)),Source::Registry(LocationId(u16::MAX))].into_iter().flat_map(|source| {
+            [(0,0,0,0,0,i32::MIN,Permille::ZERO,0),(u32::MAX,u32::MAX,u16::MAX,u32::MAX,u32::MAX,i32::MAX,Permille::ONE,u8::MAX),(17,31,47,63,79,-97,Permille::new(531),7)].into_iter().map(move |(time,learner,kind,a,b,value,confidence,hops)|OriginalPropagationRecord {time:SimTime(time),learner:PlayerId(learner),key:FactKey {kind:FactKindId(kind),a,b},value,confidence,source:source.clone(),hops})
+        }).collect()
+    }
+    fn records()->Vec<PropagationRecord> {originals().into_iter().map(|record|PropagationRecord::new(record.time,record.learner,record.key,record.value,record.confidence,record.source,record.hops)).collect()}
+
+    #[test]
+    fn propagation_record_uses_32_bytes_without_heap_backing() {
+        assert_eq!(std::mem::size_of::<PropagationRecord>(),32);
+    }
+
+    #[test]
+    fn propagation_record_preserves_original_postcard_fields_and_order() {
+        let records=records();
+        let originals=originals();
+        let bytes=postcard::to_allocvec(&originals).unwrap();
+        assert_eq!(postcard::to_allocvec(&records).unwrap(),bytes);
+        assert_eq!(postcard::from_bytes::<Vec<PropagationRecord>>(&bytes).unwrap(),records);
+        assert_eq!(postcard::from_bytes::<Vec<OriginalPropagationRecord>>(&postcard::to_allocvec(&records).unwrap()).unwrap(),originals);
+    }
+
+    #[test]
+    fn propagation_records_survive_world_snapshot_without_changing_bytes() {
+        let content=crate::tests::empty_content("propagation snapshot");let battle=a2_battle::BattlePack::default();
+        let mut world=crate::World::new(&content,&battle,17);world.propagation=records();
+        let bytes=world.snapshot();let restored=crate::World::restore(&content,&battle,&bytes).unwrap();
+        assert_eq!(restored.propagation,world.propagation);
+        assert_eq!(restored.snapshot(),bytes);
+        assert_eq!(restored.hash(),world.hash());
+    }
+}

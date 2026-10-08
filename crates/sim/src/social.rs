@@ -60,6 +60,13 @@ impl World {
         let old=existing.map(|i|self.players[player.index()].beliefs[i].clone());
         let mut misinformation=None;
         if let Some(old)=old {
+            // A caller's changed appointment supersedes their earlier direct notice.
+            // Keep this delivery's trust-adjusted confidence: certainty about the old
+            // appointment is no evidence for its replacement. Equal-minute deliveries
+            // follow the causal order in which the caller announces and tells them.
+            let owner_revised_notice=matches!(self.content.runtime.fact_name(incoming.key.kind),Some(FactName::RaidMeeting|FactName::RaidMeetingLocation))
+                &&matches!(incoming.source,Source::Told(owner) if owner.0==incoming.key.b)
+                &&old.source==incoming.source&&old.hops==1&&incoming.hops==1&&incoming.learned>=old.learned;
             if old.value==incoming.value {
                 incoming.confidence=Permille::new(i32::from(old.confidence.get())+mul_div(i64::from(1000-old.confidence.get()),i64::from(incoming.confidence.get()),1000) as i32);
                 // Reinforcement increases confidence without renewing the selected source's
@@ -75,7 +82,7 @@ impl World {
                 incoming.contested=true;
             } else if old.source==Source::Observed && old.learned.day()==self.time.day() {
                 let mut retained=old;retained.contested=true;incoming=retained;
-            } else {
+            } else if !owner_revised_notice {
                 let losing=old.confidence.min(incoming.confidence);
                 if old.confidence>=incoming.confidence {incoming=old;}
                 incoming.confidence=Permille::new(i32::from(incoming.confidence.get())-mul_div(i64::from(losing.get()),1,i64::from(self.content.tuning.conflicting_evidence_divisor)) as i32);
@@ -140,7 +147,7 @@ impl World {
         if let Some(before)=fame_before {self.update_held_fame(player,before);}
         if changed && tracked && self.players[player.index()].beliefs.binary_search_by_key(&incoming.key,|b|b.key).is_ok() {
             crate::world::room_for_one(&mut self.propagation);
-            self.propagation.push(PropagationRecord {time:self.time,learner:player,key:incoming.key,value:incoming.value,confidence:incoming.confidence,source:incoming.source.clone(),hops:incoming.hops});
+            self.propagation.push(PropagationRecord::new(self.time,player,incoming.key,incoming.value,incoming.confidence,incoming.source.clone(),incoming.hops));
             let causes=causes.iter().copied().map(|event|Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}).collect();
             self.record_with_causes(Receipt::FactLearned {learner:player,what:incoming.key,value:incoming.value,hops:i32::from(incoming.hops)},self.players[player.index()].body.location,Some(Vec::new()),causes,None);
         }
@@ -1200,6 +1207,99 @@ mod tests {
     }
 
     #[test]
+    fn renewed_raid_notice_replaces_previous_direct_owner_claims_at_current_trust() {
+        for (trust,confidence) in [(0,540),(-500,270)] {
+            let mut world=fixture();let caller=PlayerId(0);let listener=PlayerId(2);
+            let edge=world.ensure_relationship(listener,caller).unwrap();world.players[listener.index()].relations[edge].trust=Signed::new(trust);
+            world.announce_raid(caller,BossId(0),LocationId(0),Window {start:SimTime(60),end:SimTime(90)}).unwrap();
+            let previous:Vec<_>=world.players[caller.index()].beliefs.iter().filter(|held|matches!(held.key.kind,FactKindId(2)|FactKindId(3))).cloned().collect();
+            world.time=SimTime(1);
+            for _ in 0..12 {for held in &previous {world.tell_fact(caller,listener,held.clone());}}
+            assert!(world.players[listener.index()].beliefs.iter().filter(|held|matches!(held.key.kind,FactKindId(2)|FactKindId(3))).all(|held|held.confidence.get()>900));
+            world.time=SimTime(100);world.deadline(CommitmentId(0));
+            world.announce_raid(caller,BossId(0),LocationId(1),Window {start:SimTime(160),end:SimTime(190)}).unwrap();
+            let current:Vec<_>=world.players[caller.index()].beliefs.iter().filter(|held|matches!(held.key.kind,FactKindId(2)|FactKindId(3))).cloned().collect();
+            let misinformation=world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="misinformed").count();
+            for held in current {world.tell_fact(caller,listener,held);}
+            for (kind,value) in [(FactKindId(2),160),(FactKindId(3),1)] {
+                let held=world.knowledge_of(listener,&FactKey {kind,a:0,b:caller.0}).unwrap();
+                assert_eq!(held.value,value,"a successor call replaces the owner's previous appointment");
+                assert_eq!(held.confidence,Permille::new(confidence),"previous agreement cannot lend confidence to a different appointment");
+                assert_eq!(held.source,Source::Told(caller));assert_eq!(held.hops,1);assert_eq!(held.learned,world.time);
+            }
+            assert_eq!(i32::from(world.players[listener.index()].relations[edge].trust.get()),trust);
+            assert_eq!(world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="misinformed").count(),misinformation);
+            assert!(world.players[listener.index()].standing.commitments.is_empty());assert!(world.players[listener.index()].raid.is_none());
+        }
+    }
+
+    #[test]
+    fn renewed_raid_notice_below_retention_floor_preserves_the_previous_claim() {
+        let mut world=fixture();let caller=PlayerId(0);let listener=PlayerId(2);
+        let edge=world.ensure_relationship(listener,caller).unwrap();world.players[listener.index()].relations[edge].trust=Signed::new(-900);
+        world.time=SimTime(1);
+        for (kind,value) in [(FactKindId(2),60),(FactKindId(3),0)] {
+            std::sync::Arc::make_mut(&mut world.content).facts[kind.index()].floor=100;
+            world.learn(listener,Belief {key:FactKey {kind,a:0,b:caller.0},value,confidence:Permille::new(900),source:Source::Told(caller),hops:1,learned:SimTime(1),contested:false});
+        }
+        let previous=world.players[listener.index()].beliefs.clone();let propagated=world.propagation.len();let events=world.chronicle.len();
+        world.time=SimTime(100);
+        for (kind,value) in [(FactKindId(2),160),(FactKindId(3),1)] {
+            world.tell_fact(caller,listener,Belief {key:FactKey {kind,a:0,b:caller.0},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});
+        }
+        assert_eq!(world.players[listener.index()].beliefs,previous);assert_eq!(world.propagation.len(),propagated);assert_eq!(world.chronicle.len(),events);
+    }
+
+    #[test]
+    fn raid_notice_revision_requires_direct_claims_from_the_same_keyed_owner() {
+        for kind in [FactKindId(2),FactKindId(3)] {
+            for (old_source,old_hops,source,hops,owner,learned) in [
+                (Source::Told(PlayerId(0)),1,Source::Told(PlayerId(1)),1,0,20),
+                (Source::Told(PlayerId(0)),1,Source::Told(PlayerId(0)),2,0,20),
+                (Source::Told(PlayerId(1)),1,Source::Told(PlayerId(0)),1,0,20),
+                (Source::Told(PlayerId(0)),2,Source::Told(PlayerId(0)),1,0,20),
+                (Source::Book(ItemId(0)),1,Source::Told(PlayerId(0)),1,0,20),
+                (Source::Told(PlayerId(0)),1,Source::Told(PlayerId(0)),1,1,20),
+                (Source::Told(PlayerId(0)),1,Source::Told(PlayerId(0)),1,0,1),
+            ] {
+                let mut world=fixture();let listener=PlayerId(2);let key=FactKey {kind,a:0,b:owner};world.time=SimTime(20);
+                world.learn(listener,Belief {key,value:0,confidence:Permille::new(900),source:old_source,hops:old_hops,learned:SimTime(10),contested:false});
+                world.learn(listener,Belief {key,value:1,confidence:Permille::new(300),source,hops,learned:SimTime(learned),contested:false});
+                let held=world.knowledge_of(listener,&key).unwrap();assert_eq!(held.value,0);assert_eq!(held.confidence,Permille::new(750));assert!(held.contested);
+            }
+            let mut world=fixture();let listener=PlayerId(2);let key=FactKey {kind,a:0,b:0};world.time=SimTime(20);
+            world.learn(listener,Belief {key,value:0,confidence:Permille::new(900),source:Source::Observed,hops:0,learned:SimTime(10),contested:false});
+            world.learn(listener,Belief {key,value:1,confidence:Permille::new(300),source:Source::Told(PlayerId(0)),hops:1,learned:world.time,contested:false});
+            let held=world.knowledge_of(listener,&key).unwrap();assert_eq!(held.value,0);assert_eq!(held.confidence,Permille::new(900));assert_eq!(held.source,Source::Observed);assert!(held.contested);
+        }
+    }
+
+    #[test]
+    fn raid_notice_revision_in_the_same_minute_follows_withdraw_announce_tell_order() {
+        let mut world=fixture();let caller=PlayerId(0);let listener=PlayerId(2);let key=FactKey {kind:FactKindId(2),a:0,b:caller.0};
+        world.announce_raid(caller,BossId(0),LocationId(0),Window {start:SimTime(60),end:SimTime(90)}).unwrap();
+        world.tell_fact(caller,listener,world.knowledge_of(caller,&key).unwrap());
+        let report=world.apply(caller,a2_protocol::Turn {acts:vec![
+            a2_protocol::Act::Withdraw {commitment:CommitmentId(0)},
+            a2_protocol::Act::AnnounceRaid {boss:BossId(0),at:LocationId(0),window:Window {start:SimTime(120),end:SimTime(150)}},
+            a2_protocol::Act::Tell {to:listener,facts:vec![a2_protocol::Assertion {fact:key.into(),value:None}],via:None}],action:Action::Wait {minutes:1}});
+        assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());
+        let held=world.knowledge_of(listener,&key).unwrap();assert_eq!(held.value,120);assert_eq!(held.confidence,Permille::new(540));assert_eq!(held.learned,SimTime::ZERO);
+    }
+
+    #[test]
+    fn observed_raid_notice_contradictions_still_blame_the_previous_direct_teller() {
+        for kind in [FactKindId(2),FactKindId(3)] {
+            let mut world=fixture();let listener=PlayerId(2);let caller=PlayerId(0);let key=FactKey {kind,a:0,b:caller.0};
+            world.learn(listener,Belief {key,value:0,confidence:Permille::new(800),source:Source::Told(caller),hops:1,learned:SimTime::ZERO,contested:false});
+            world.time=SimTime(1);world.learn(listener,Belief {key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});
+            let held=world.knowledge_of(listener,&key).unwrap();assert_eq!(held.value,1);assert_eq!(held.confidence,Permille::ONE);assert_eq!(held.source,Source::Observed);assert!(held.contested);
+            assert_eq!(world.players[listener.index()].relations.iter().find(|edge|edge.to==caller).unwrap().trust.get(),-160);
+            assert_eq!(world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="misinformed").count(),1);
+        }
+    }
+
+    #[test]
     fn an_announcement_can_tell_its_new_facts_in_the_same_turn() {
         let mut world=fixture();let caller=PlayerId(0);let recruit=PlayerId(1);let boss=BossId(0);
         let meeting=FactKey {kind:FactKindId(2),a:0,b:0};let organizer=FactKey {kind:FactKindId(3),a:0,b:0};
@@ -1372,7 +1472,7 @@ mod tests {
     fn observed_contradiction_corrects_belief_and_blames_direct_source() {
         let mut w=fixture();w.players[0].beliefs.clear();w.learn(PlayerId(0),belief(9,800,Source::Told(PlayerId(1))));w.learn(PlayerId(0),belief(1,1000,Source::Observed));
         let held=w.players[0].beliefs.iter().find(|b|b.key.kind==FactKindId(0)).unwrap();assert_eq!(held.value,1);assert_eq!(held.source,Source::Observed);assert!(held.contested);
-        let relation=w.players[0].relations.iter().find(|r|r.to==PlayerId(1)).unwrap();assert_eq!(relation.trust.get(),-160);assert_eq!(relation.memories.len(),1);assert!(w.propagation.iter().any(|p|p.learner==PlayerId(0)&&p.source==Source::Told(PlayerId(1))));
+        let relation=w.players[0].relations.iter().find(|r|r.to==PlayerId(1)).unwrap();assert_eq!(relation.trust.get(),-160);assert_eq!(relation.memories.len(),1);assert!(w.propagation.iter().any(|p|p.learner==PlayerId(0)&&p.source()==Source::Told(PlayerId(1))));
     }
     #[test]
     fn correcting_mutually_sourced_reputations_commits_before_relationship_feedback() {

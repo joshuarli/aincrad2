@@ -374,13 +374,13 @@ mod tests {
     #[test]
     fn a_matrix_seed_can_be_inspected_as_one_saved_run() {
         let root=std::env::temp_dir().join(format!("a2-health-matrix-seed-{}",std::process::id())).join("baseline/s1");
-        let content=Content::empty("health matrix seed");let world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        let content=Content::empty("health matrix seed");let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
         let text=a2_battle_text::NarrationPack {battle:world.battle_fp,..Default::default()};
         let story=a2_story::StoryPack {world_fingerprint:content.fingerprint(),definition:a2_story::ProgramDef::default()};
         storage::create(&root,&content,&world.battle,&text,&story,&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();
         storage::write_binary(&root.join("story-log.bin"),&Vec::<a2_story::StoryMatch>::new()).unwrap();
         let meta=RunMeta {format:storage::RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:"test".into(),players:0,day_cap:180,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
-        storage::finish(&root,&meta,&world,&[]).unwrap();
+        storage::finish(&root,&meta,&mut world).unwrap();
         fs::write(root.join("job.json"),serde_json::to_vec(&json!({"variant":"baseline","seed":1,"status":"complete"})).unwrap()).unwrap();
         let report=assemble(&root).unwrap();
         assert_eq!(report.format,2);assert_eq!(report.balance["gate_markers"],28);

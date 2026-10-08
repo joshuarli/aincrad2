@@ -77,7 +77,7 @@ fn thefts(ctx:&Ctx,scope:super::Scope)->Option<Value> {
             (None,TheftTarget::Home(home))=>escape(&content.dwellings[home.index()].name),
         };
         // Later accounts of the thief's deeds that no one saw for themselves.
-        let told=world.propagation.iter().filter(|record|Some(record.key.kind)==deed&&record.key.a==crime.thief.0&&record.time>=event.time&&!matches!(record.source,Source::Observed)).count();
+        let told=world.propagation.iter().filter(|record|Some(record.key().kind)==deed&&record.key().a==crime.thief.0&&record.time>=event.time&&!matches!(record.source(),Source::Observed)).count();
         let mut meta=vec![format!("took {}",ctx.goods(&crime.goods))];
         meta.push(if crime.witnesses.is_empty() {"unseen".to_owned()}else{format!("seen by {}",named(ctx,&crime.witnesses,NAMED_WITNESSES))});
         if !crime.recognised.is_empty() {meta.push(plural(counted(crime.recognised.len()),"recognition","recognitions"));}

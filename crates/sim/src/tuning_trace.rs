@@ -436,7 +436,7 @@ mod tests {
         let learned_kind=base.content.chronicle_kinds.iter().find(|kind|kind.name=="fact-learned").unwrap().id;
         let sold_kind=base.content.chronicle_kinds.iter().find(|kind|kind.name=="fact-sold").unwrap().id;
         let receipt=|id,time,kind,fact|crate::ChronicleEvent {id:EventId(id),time:SimTime(time),kind,actors:vec![provider,learner],location:LocationId(0),reasons:Vec::new(),item:None,commitment:None,value:20,expedition:None,fact:Some(fact),second:None};
-        let record=|time,learner,key,value,source|crate::PropagationRecord {time:SimTime(time),learner,key,value,confidence:a2_base::Permille::ONE,source,hops:1};
+        let record=|time,learner,key,value,source|crate::PropagationRecord::new(SimTime(time),learner,key,value,a2_base::Permille::ONE,source,1);
         for with_receipt in [true,false] {
             base.chronicle=if with_receipt {vec![receipt(0,99,learned_kind,key),receipt(1,100,learned_kind,key),receipt(2,100,sold_kind,key),receipt(3,100,sold_kind,other),receipt(4,101,sold_kind,key)]}else{Vec::new()};
             let histories=[Vec::new(),vec![record(100,learner,key,20,crate::Source::Observed)],vec![record(99,learner,key,20,crate::Source::Told(provider)),record(100,learner,key,21,crate::Source::Told(provider)),record(100,provider,key,20,crate::Source::Told(learner)),record(100,learner,other,20,crate::Source::Told(provider)),record(101,learner,key,20,crate::Source::Told(provider))],vec![record(100,learner,key,20,crate::Source::Told(provider)),record(100,learner,key,20,crate::Source::Book(ItemId(0))),record(101,learner,key,21,crate::Source::Observed)]];

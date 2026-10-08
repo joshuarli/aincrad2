@@ -2114,11 +2114,7 @@ fn a_names_course_uses_recorded_daily_fame_and_marks_its_biggest_rises() {
     let deeds:Vec<_>=saved.content.deeds.iter().filter(|deed|deed.weight>0).take(2).collect();
     assert_eq!(deeds.len(),2);
     let day=rises[0].0;let kind=saved.content.runtime.fact(a2_content::runtime::FactName::Deed).unwrap();
-    let account=|deed:a2_base::ids::DeedKindId,value:i32|a2_sim::state::PropagationRecord {
-        time:super::timeline::day_start(day).plus_minutes(1),learner:PlayerId(1),
-        key:a2_sim::state::FactKey {kind,a:subject.0,b:u32::from(deed.0)},value,
-        confidence:a2_base::Permille::ONE,source:a2_sim::state::Source::Observed,hops:0,
-    };
+    let account=|deed:a2_base::ids::DeedKindId,value:i32|a2_sim::state::PropagationRecord::new(super::timeline::day_start(day).plus_minutes(1),PlayerId(1),a2_sim::state::FactKey {kind,a:subject.0,b:u32::from(deed.0)},value,a2_base::Permille::ONE,a2_sim::state::Source::Observed,0);
     let mut known_claim=without_accounts.clone();
     known_claim.world.propagation=vec![account(deeds[1].id,i32::from(deeds[0].weight)),account(deeds[0].id,i32::from(deeds[1].weight)),account(deeds[1].id,-1)];
     let known=context(&known_claim);let labelled=known.lifeline(subject,ctx.biographies.lines(subject));

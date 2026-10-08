@@ -75,9 +75,9 @@ pub fn costs(world:&World,content:&Content)->Vec<Cost> {
             let Some(key)=cause.fact else {continue;};
             let Some(believed)=cause.second else {continue;};
             // Whose word it was: the last telling of that value to them before they acted on it, or how they hold it still.
-            let told=world.propagation.iter().rev().find(|record|record.learner==victim&&record.key==key&&record.value==believed&&record.time<=cause.time).map(|record|&record.source)
-                .or_else(||world.players[victim.index()].beliefs.iter().find(|belief|belief.key==key&&belief.value==believed).map(|belief|&belief.source));
-            found.push(Cost {key,victim,harm:event.id,time:event.time,hp:u32::try_from(event.value.max(0)).expect("harm fits"),died,believed,actual:cause.value,from:told.and_then(|source|match source {Source::Told(by)=>Some(*by),_=>None})});
+            let told=world.propagation.iter().rev().find(|record|record.learner==victim&&record.key()==key&&record.value==believed&&record.time<=cause.time).map(|record|record.source())
+                .or_else(||world.players[victim.index()].beliefs.iter().find(|belief|belief.key==key&&belief.value==believed).map(|belief|belief.source.clone()));
+            found.push(Cost {key,victim,harm:event.id,time:event.time,hp:u32::try_from(event.value.max(0)).expect("harm fits"),died,believed,actual:cause.value,from:told.and_then(|source|match source {Source::Told(by)=>Some(by),_=>None})});
         }
     }
     found
@@ -97,17 +97,17 @@ pub fn travels(world:&World,content:&Content)->Vec<Travel> {
     let mut told=BTreeMap::<(FactKey,PlayerId),(PlayerId,SimTime,i32)>::new();
     let mut heard=BTreeSet::<(FactKey,PlayerId)>::new();
     for record in &world.propagation {
-        let travel=found.entry(record.key).or_insert_with(||fresh(record.key,true));
-        let from=match record.source {Source::Told(by)=>Some(by),_=>None};
+        let travel=found.entry(record.key()).or_insert_with(||fresh(record.key(),true));
+        let from=match record.source() {Source::Told(by)=>Some(by),_=>None};
         if from.is_some() {travel.tellings+=1;}
-        if heard.insert((record.key,record.learner)) {
-            travel.hearings.push(Hearing {registry:match record.source {Source::Registry(location)=>Some(location),_=>None},time:record.time,learner:record.learner,value:record.value,from,read:matches!(record.source,Source::Book(_)),hops:record.hops,sold:None});
+        if heard.insert((record.key(),record.learner)) {
+            travel.hearings.push(Hearing {registry:match record.source() {Source::Registry(location)=>Some(location),_=>None},time:record.time,learner:record.learner,value:record.value,from,read:matches!(record.source(),Source::Book(_)),hops:record.hops,sold:None});
         }
-        match (from,told.get(&(record.key,record.learner))) {
-            (Some(by),_)=>{told.insert((record.key,record.learner),(by,record.time,record.value));},
-            (None,Some(&(by,at,value))) if record.source==Source::Observed&&value!=record.value=>{
+        match (from,told.get(&(record.key(),record.learner))) {
+            (Some(by),_)=>{told.insert((record.key(),record.learner),(by,record.time,record.value));},
+            (None,Some(&(by,at,value))) if record.source()==Source::Observed&&value!=record.value=>{
                 travel.misheard.push(Misheard {learner:record.learner,from:by,heard:at,value,found:record.time,actual:record.value});
-                told.remove(&(record.key,record.learner));
+                told.remove(&(record.key(),record.learner));
             },
             _=>{},
         }
@@ -157,7 +157,7 @@ pub fn dealings_all(world:&World,content:&Content,travels:&[Travel])->Vec<Dealin
     }
     let mut hearers=vec![BTreeSet::new();world.players.len()];
     for record in &world.propagation {
-        if let Source::Told(teller)=record.source {
+        if let Source::Told(teller)=record.source() {
             dealings[teller.index()].told=dealings[teller.index()].told.checked_add(1).expect("tellings fit");
             hearers[teller.index()].insert(record.learner);
         }
@@ -234,20 +234,20 @@ mod tests {
         let (content,world)=twelve_days();
         let travels=travels(world,content);
         let tracked:Vec<&Travel>=travels.iter().filter(|travel|travel.tracked).collect();
-        let keys:BTreeSet<FactKey>=world.propagation.iter().map(|record|record.key).collect();
+        let keys:BTreeSet<FactKey>=world.propagation.iter().map(|record|record.key()).collect();
         assert_eq!(tracked.iter().map(|travel|travel.key).collect::<BTreeSet<_>>(),keys,"every fact anyone learned and no other");
         assert!(!tracked.is_empty());
         for travel in &tracked {
-            let records:Vec<_>=world.propagation.iter().filter(|record|record.key==travel.key).collect();
+            let records:Vec<_>=world.propagation.iter().filter(|record|record.key()==travel.key).collect();
             let learners:BTreeSet<PlayerId>=records.iter().map(|record|record.learner).collect();
             assert_eq!(travel.hearings.len(),learners.len(),"one first hearing for each who ever learned it");
             assert!(travel.hearings.windows(2).all(|pair|pair[0].time<=pair[1].time));
             assert_eq!(travel.found().map(|found|(found.time,found.learner)),records.iter().map(|record|(record.time,record.learner)).min());
-            assert_eq!(travel.tellings as usize,records.iter().filter(|record|matches!(record.source,Source::Told(_))).count());
+            assert_eq!(travel.tellings as usize,records.iter().filter(|record|matches!(record.source(),Source::Told(_))).count());
             assert_eq!(travel.holders,world.players.iter().filter(|player|player.beliefs.iter().any(|belief|belief.key==travel.key)).count());
             for hearing in &travel.hearings {
                 let first=records.iter().find(|record|record.learner==hearing.learner).unwrap();
-                assert_eq!((hearing.time,hearing.value,hearing.from),(first.time,first.value,match first.source {Source::Told(by)=>Some(by),_=>None}));
+                assert_eq!((hearing.time,hearing.value,hearing.from),(first.time,first.value,match first.source() {Source::Told(by)=>Some(by),_=>None}));
                 if let Some((col,sale))=hearing.sold {assert!(world.chronicle[sale.index()].actors==vec![hearing.from.unwrap(),hearing.learner]&&world.chronicle[sale.index()].value==i32::try_from(col).unwrap());}
             }
             for misheard in &travel.misheard {assert!(misheard.heard<=misheard.found&&misheard.value!=misheard.actual&&misheard.learner!=misheard.from);}
@@ -294,7 +294,7 @@ mod tests {
         for (index,fact) in [Some(keys[1]),None,Some(keys[0])].into_iter().enumerate() {
             world.chronicle.push(ChronicleEvent {id:EventId(index as u32),time:SimTime(10),kind:content.runtime.chronicle(ChronicleName::FactSold).unwrap(),actors:vec![seller,buyer],location:LocationId(0),reasons:vec![],item:None,commitment:None,value:17,expedition:None,fact,second:None});
         }
-        for learner in [buyer,buyer,other] {world.propagation.push(PropagationRecord {time:SimTime(10),learner,key:keys[0],value:1,confidence:Permille::ONE,source:Source::Told(seller),hops:1});}
+        for learner in [buyer,buyer,other] {world.propagation.push(PropagationRecord::new(SimTime(10),learner,keys[0],1,Permille::ONE,Source::Told(seller),1));}
         let travels:Vec<_>=keys.into_iter().rev().map(|key|Travel {key,tracked:true,hearings:vec![Hearing {registry:None,time:SimTime(0),learner:seller,value:1,from:None,read:false,hops:0,sold:None}],tellings:0,sales:vec![],misheard:vec![],costs:vec![],holders:1}).collect();
         let expected=Dealings {sold:vec![(EventId(0),buyer,Some(keys[1]),17),(EventId(1),buyer,None,17),(EventId(2),buyer,Some(keys[0]),17)],told:3,told_to:2,first:vec![keys[1],keys[0]]};
         let dealings=dealings_all(&world,content,&travels);
@@ -313,7 +313,7 @@ mod tests {
         let danger=content.runtime.fact(FactName::ZoneDanger).unwrap();
         let key=FactKey {kind:danger,a:1,b:0};
         let (victim,teller)=(PlayerId(0),PlayerId(1));
-        world.propagation.push(PropagationRecord {time:SimTime(10),learner:victim,key,value:2,confidence:Permille::ONE,source:Source::Told(teller),hops:1});
+        world.propagation.push(PropagationRecord::new(SimTime(10),victim,key,2,Permille::ONE,Source::Told(teller),1));
         let mut push=|name:ChronicleName,value:i32,fact:Option<FactKey>,second:Option<i32>,reasons:Vec<Reason>|{
             let id=EventId(u32::try_from(world.chronicle.len()).unwrap());
             world.chronicle.push(ChronicleEvent {id,time:world.time,kind:content.runtime.chronicle(name).unwrap(),actors:vec![victim],location:LocationId(1),reasons,item:None,commitment:None,value,expedition:None,fact,second});id

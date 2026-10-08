@@ -177,6 +177,7 @@ mod run_tests {
     fn the_worlds_timeline_counts_the_dead_the_world_has_and_holds_nothing_later_than_its_moment() {
         let (content,world)=twelve_days();
         let timeline=world_timeline(world,content);
+        assert_eq!(timeline.end,world.time);
         let dead=world.players.iter().filter(|player|!player.is_alive()).count();
         assert!(dead>0,"twelve days of this seed cost lives");
         assert_eq!((timeline.deaths.len(),timeline.living_after(timeline.deaths.len())),(dead,world.players.len()-dead));
@@ -186,8 +187,20 @@ mod run_tests {
             assert_eq!((event.time,event.actors.first()),(death.time,Some(&death.player)),"a death is the event that records it");
         }
         // The floor everyone began on is open from the first minute; a floor nobody has opened is not drawn.
-        assert_eq!((timeline.floors[0].floor,timeline.floors[0].opened,timeline.floors[0].cleared),(1,SimTime::ZERO,None));
-        assert_eq!(timeline.floors.len(),1);
+        assert_eq!((timeline.floors[0].floor,timeline.floors[0].opened),(content.floors[0].number,SimTime::ZERO));
+        assert_eq!(timeline.floors.iter().map(|span|span.floor).collect::<Vec<_>>(),content.floors.iter().zip(&world.floors).filter(|(_,state)|state.opened.is_some()).map(|(floor,_)|floor.number).collect::<Vec<_>>());
+        for span in &timeline.floors {
+            let index=content.floors.iter().position(|floor|floor.number==span.floor).unwrap();
+            let floor=&content.floors[index];let state=&world.floors[index];
+            assert_eq!(span.opened,state.opened.unwrap().at);
+            assert_eq!(span.reached,state.reached.map(|reached|(reached.at,reached.by)));
+            assert_eq!(span.boss,floor.boss);
+            assert_eq!(span.cleared,floor.boss.and_then(|boss|world.bosses[boss.index()].fallen.map(|(at,_)|at)));
+            let mut field_bosses:Vec<_>=content.bosses.iter().filter(|boss|boss.field&&floor.locations.contains(&boss.location)).filter_map(|boss|world.bosses[boss.id.index()].fallen.map(|(at,_)|(boss.id,at))).collect();
+            field_bosses.sort_by_key(|(boss,at)|(*at,*boss));assert_eq!(span.field_bosses,field_bosses);
+            assert!(span.opened<=timeline.end&&span.reached.is_none_or(|(at,_)|at<=timeline.end)&&span.cleared.is_none_or(|at|at<=timeline.end)&&span.field_bosses.iter().all(|(_,at)|*at<=timeline.end));
+        }
+        assert!(timeline.deaths.iter().all(|death|death.time<=timeline.end));
         assert!(timeline.raids.iter().all(|mark|mark.time<=timeline.end&&mark.company>=1));
         let said=|step|timeline.raids.iter().filter(|mark|mark.step==step).count();
         let recorded=|name:&str|world.chronicle.iter().filter(|event|content.chronicle_kinds[event.kind.index()].name==name).count();

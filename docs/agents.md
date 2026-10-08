@@ -537,6 +537,15 @@ so a joiner does not start work the party will not share. Information that arriv
 a message or a trade updates beliefs in the world ([knowledge-and-social.md §3](knowledge-and-social.md#3-beliefs)), not in
 the decision.
 
+A full pack's unloading trip selects a known reachable place that can accept its
+spare goods: a bulk market with a vendor, a vendor for unused ingredients, or the
+person's own home with room for a whole carried lot. It continues through safe
+intermediate stops that cannot unload that load. Preparation also recognizes a
+held wilderness journey whose first hop is safe, so the capable endpoint can
+sell or stow goods before that journey resumes. Unrelated safe trips do not ask
+for wilderness preparation; party followers and formed raids keep their existing
+group constraints.
+
 ## 10. Social policy (opportunistic acts)
 
 Step 9 evaluates **offer storylets** ([STORYLETS.md](STORYLETS.md)): authored

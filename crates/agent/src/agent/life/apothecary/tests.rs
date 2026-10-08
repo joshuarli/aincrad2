@@ -25,6 +25,144 @@ fn packing(scene:&Scene,id:PlayerId,to:LocationId)->Vec<Act> {
 }
 fn believe(scene:&mut Scene,id:PlayerId,name:FactName,place:LocationId,value:i32) {scene.believe(id,name,u32::from(place.0),0,value);}
 
+fn full_pack_scene()->Scene {
+    use a2_content::{EdgeDef,LocationKind,StockMarketDef,VendorDef};
+    use a2_protocol::MapWay;
+    let Shelved {mut scene,me,..}=shelf_scene();
+    for (raw,name,safe) in [(2,"Market",true),(3,"Market road",false)] {
+        let mut place=scene.content.locations[usize::from(!safe)].clone();
+        place.id=LocationId(raw);place.name=name.into();place.safe=safe;
+        place.kind=if safe {LocationKind::Town}else{LocationKind::Field};
+        scene.content.locations.push(place);
+    }
+    scene.content.edges.push(EdgeDef {id:EdgeId(1),from:LocationId(1),to:LocationId(3),minutes:25,hidden:false,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always});
+    scene.content.edges.push(EdgeDef {id:EdgeId(2),from:LocationId(3),to:LocationId(2),minutes:25,hidden:false,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always});
+    scene.content.vendors.push(VendorDef {id:VendorId(1),name:"Market shop".into(),location:LocationId(2),smith:false,stock:Vec::new()});
+    scene.content.stock_markets.push(StockMarketDef {location:LocationId(2),prices:[20;5]});
+    scene.content.resolve_runtime().unwrap();
+    let actor=&mut scene.observers[me.index()];
+    actor.me.location=LocationId(1);actor.me.col=0;
+    actor.me.making.stocks[Stock::Metal.index()]=20;
+    actor.me.pack.used=2;actor.me.pack.places=2;
+    actor.map.places=vec![LocationId(0),LocationId(1),LocationId(2),LocationId(3)];
+    actor.map.ways=scene.content.edges.iter().map(|edge|MapWay {from:edge.from,to:edge.to,minutes:edge.minutes,open:true}).collect();
+    scene
+}
+
+fn unloading_trip(scene:&Scene)->Option<Action> {
+    offered(scene,PlayerId(0)).into_iter().filter_map(|candidate|candidate.action).find(|action|matches!(action,Action::Travel {..}))
+}
+
+fn pack_home(scene:&mut Scene,at:LocationId,places:u16,used:u16) {
+    use a2_content::{DwellingDef,DwellingRung};
+    use a2_protocol::HomeStatus;
+    scene.content.dwellings=vec![DwellingDef {id:DwellingId(0),name:"Own store".into(),location:at,rung:DwellingRung::LetRoom,rent_weekly:Some(10),price:None,beds:1,comfort:1,features:Vec::new(),furnish_slots:0,describe:String::new(),drawback:String::new()}];
+    scene.observers[0].me.home=Some(HomeStatus {dwelling:DwellingId(0),housemates:Vec::new(),paid_through_day:10,share:10,missed:0,owed:0,nights_away:0,comfort:1,furnishings:Vec::new(),store:Vec::new(),places,places_used:used});
+    scene.content.resolve_runtime().unwrap();
+}
+
+#[test]
+fn unload_full_pack_goes_to_a_bulk_market_instead_of_the_nearest_village() {
+    let mut scene=full_pack_scene();
+    assert_eq!(unloading_trip(&scene),Some(Action::Travel {to:LocationId(3)}),"the nearer village cannot accept the carried metal");
+    scene.observers[0].me.location=LocationId(2);
+    assert!(packing(&scene,PlayerId(0),LocationId(3)).contains(&Act::SellStock {vendor:VendorId(1),stock:Stock::Metal,amount:20}),"the chosen destination actually frees pack space");
+}
+
+#[test]
+fn unload_full_pack_requires_a_known_reachable_market_with_a_vendor() {
+    for refusal in ["unknown","unreachable","no-vendor"] {
+        let mut scene=full_pack_scene();
+        match refusal {
+            "unknown"=>{scene.observers[0].map.places.retain(|place|*place!=LocationId(2));scene.observers[0].map.ways.retain(|way|way.from!=LocationId(2)&&way.to!=LocationId(2));},
+            "unreachable"=>scene.observers[0].map.ways.retain(|way|way.from!=LocationId(2)&&way.to!=LocationId(2)),
+            "no-vendor"=>scene.content.vendors.retain(|vendor|vendor.location!=LocationId(2)),
+            _=>unreachable!(),
+        }
+        assert_eq!(unloading_trip(&scene),None,"{refusal}: no useful return trip exists");
+    }
+}
+
+#[test]
+fn unload_full_pack_uses_home_only_when_its_store_accepts_the_whole_lot() {
+    let mut scene=full_pack_scene();
+    pack_home(&mut scene,LocationId(0),2,1);
+    assert_eq!(unloading_trip(&scene),Some(Action::Travel {to:LocationId(0)}));
+    scene.observers[0].me.location=LocationId(0);
+    assert!(packing(&scene,PlayerId(0),LocationId(1)).contains(&Act::Stow {goods:Bundle {goods:vec![Good::Stock {stock:Stock::Metal,amount:20}]}}));
+    scene.observers[0].me.location=LocationId(1);
+    scene.observers[0].me.home.as_mut().unwrap().places_used=2;
+    assert_eq!(unloading_trip(&scene),Some(Action::Travel {to:LocationId(3)}),"a full home cannot unload this trip");
+    scene.observers[0].me.home.as_mut().unwrap().places_used=1;
+    scene.observers[0].me.making.stocks[Stock::Metal.index()]=40;
+    scene.observers[0].me.pack.used=3;scene.observers[0].me.pack.places=3;
+    assert_eq!(unloading_trip(&scene),Some(Action::Travel {to:LocationId(3)}),"one free place does not accept the two-place metal lot");
+}
+
+#[test]
+fn unload_full_pack_can_reach_its_home_elsewhere_and_keeps_company_constraints() {
+    use a2_protocol::{PartyStatus,RaidStatus};
+    let mut scene=full_pack_scene();
+    scene.content.stock_markets.clear();scene.content.vendors.retain(|vendor|vendor.location!=LocationId(2));
+    pack_home(&mut scene,LocationId(2),2,0);
+    assert_eq!(unloading_trip(&scene),Some(Action::Travel {to:LocationId(3)}),"the nearby village cannot use a home in another town");
+    scene.observers[0].me.party=Some(PartyStatus {id:PartyId(0),leader:PlayerId(1),members:vec![PlayerId(0),PlayerId(1)],suspended:false,next_action:None});
+    assert_eq!(unloading_trip(&scene),None,"a follower keeps following");
+    scene.observers[0].me.party=None;
+    scene.observers[0].me.raid=Some(RaidStatus {id:RaidId(0),boss:BossId(0),leader:PlayerId(0),members:vec![PlayerId(0)],next_action:None});
+    assert_eq!(unloading_trip(&scene),None,"a raid keeps its shared journey");
+}
+
+#[test]
+fn unload_full_pack_sells_unused_ingredients_without_requiring_a_bulk_market() {
+    use a2_content::{FoodGroup,IngredientDef,Origin};
+    let mut scene=full_pack_scene();
+    let raw=ItemKindId(u16::try_from(scene.content.items.len()).unwrap());
+    let mut item=scene.content.items[1].clone();item.id=raw;item.name="Unneeded greens".into();item.kind=ItemKind::Ingredient;
+    scene.content.items.push(item);
+    scene.content.ingredients.push(IngredientDef {item:raw,group:FoodGroup::Greens,from:Origin::Shop(None),raw_risk:None});
+    scene.content.resolve_runtime().unwrap();
+    scene.observers[0].me.making.stocks[Stock::Metal.index()]=0;
+    scene.observers[0].me.larder.pantry.push(Graded {kind:raw,grade:PLAIN,qty:1});
+    assert_eq!(unloading_trip(&scene),Some(Action::Travel {to:LocationId(0)}));
+    scene.observers[0].me.location=LocationId(0);
+    assert!(packing(&scene,PlayerId(0),LocationId(1)).contains(&Act::Sell {vendor:VendorId(0),item:raw,qty:1}));
+}
+
+fn market_via_village()->Scene {
+    use a2_content::EdgeDef;
+    use a2_protocol::MapWay;
+    let mut scene=full_pack_scene();
+    scene.content.edges.push(EdgeDef {id:EdgeId(3),from:LocationId(0),to:LocationId(2),minutes:10,hidden:false,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always});
+    scene.content.resolve_runtime().unwrap();
+    scene.observers[0].map.ways=scene.content.edges.iter().map(|edge|MapWay {from:edge.from,to:edge.to,minutes:edge.minutes,open:true}).collect();
+    scene
+}
+
+#[test]
+fn unload_full_pack_continues_through_a_safe_village_until_the_market() {
+    let mut scene=market_via_village();
+    assert_eq!(unloading_trip(&scene),Some(Action::Travel {to:LocationId(0)}));
+    scene.observers[0].me.location=LocationId(0);
+    assert_eq!(unloading_trip(&scene),Some(Action::Travel {to:LocationId(2)}),"the safe intermediary still cannot unload this metal");
+    scene.observers[0].me.location=LocationId(2);
+    assert_eq!(unloading_trip(&scene),None,"the capable market is the end of the return trip");
+}
+
+#[test]
+fn unload_full_pack_prepares_the_held_unsafe_trip_before_its_first_safe_hop() {
+    use a2_base::SimTime;
+    use a2_protocol::IntentionStatus;
+    let mut scene=market_via_village();
+    scene.observers[0].me.location=LocationId(2);
+    let plan=|steps:Vec<BoundStep>|IntentionStatus {goal:0,method:MethodId(0),step:0,steps:steps.try_into().unwrap(),last_step_at:SimTime::ZERO,assumptions:[].into(),utility:4000,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:[].into()};
+    assert!(packing(&scene,PlayerId(0),LocationId(0)).is_empty(),"a direct safe journey asks for no wilderness packing");
+    scene.observers[0].mind.intention=Some(plan(vec![BoundStep::Action(Action::Travel {to:LocationId(0)}),BoundStep::Action(Action::Travel {to:LocationId(1)})]));
+    assert!(packing(&scene,PlayerId(0),LocationId(0)).is_empty(),"a later unsafe step does not change the current safe trip");
+    scene.observers[0].mind.intention=Some(plan(vec![BoundStep::Action(Action::Travel {to:LocationId(1)})]));
+    assert!(packing(&scene,PlayerId(0),LocationId(0)).contains(&Act::SellStock {vendor:VendorId(1),stock:Stock::Metal,amount:20}),"the market must shed the load before travel through the village resumes");
+}
+
 #[test]
 fn packed_sleep_purchase_cutoff_changes_the_bought_remedy() {
     let Shelved {mut scene,me,bandage,..}=shelf_scene();

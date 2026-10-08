@@ -164,13 +164,20 @@ Current versions:
 | `STORY_FORMAT` | 4 | `crates/story/src/lib.rs` |
 | `SCENARIO_FORMAT` | 5 | `crates/battle/src/scenario.rs` |
 | `SAVE_FORMAT` | 46 | `crates/sim/src/world.rs` |
-| `RUN_FORMAT` | 14 | `crates/worldlab/src/storage.rs` |
+| `RUN_FORMAT` | 15 | `crates/worldlab/src/storage.rs` |
 
 Protocol 26 replaces the single optional armor piece with five named slots. Pack
 46 adds each armor item's slot and the authored general nerve gain share.
 Snapshot 46 stores the five equipped item IDs and dungeon strain fractions in
 permille-minute units. These changes do not migrate earlier packs or snapshots;
-the run directory metadata format remains 14.
+the run directory metadata format remained 14 for that change.
+
+Run format 15 stores a lossless, versioned `A2CH` chronicle with the content
+fingerprint and complete dictionaries. Final and floor checkpoints reference a
+prefix of that shared history, as weekly checkpoints do, and restoring requires
+the complete canonical world hash and invariants. Public event/protocol types and
+the canonical simulation snapshot format are unchanged. Earlier run formats are
+not migrated or loaded by the new reader.
 
 Any other value is rejected with a clear error before decoding. Packs are rebuilt
 from KDL; runs and snapshots are not migrated. Protocol 24 and snapshot 43 add each

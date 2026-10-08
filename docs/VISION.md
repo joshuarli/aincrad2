@@ -93,6 +93,14 @@ added only when they create consequences for those.
     against what actually happened, casting their roles from the simulation.
     They recognize or offer; only the game system itself may intervene, and only
     through its own actors ([STORYLETS.md](STORYLETS.md)).
+13. **Balance fidelity with scalability.** Grouping and lossy compaction are valid
+    ways to keep long runs affordable. Keep the authoritative state and the detail
+    needed for decisions exact; retain causal anchors for consequential events.
+    Repeated low-value history may become summaries, with the loss of detail made
+    explicit. An aggregate must never be presented as an exact individual event.
+    Retention follows deterministic domain rules and simulation time, never the
+    camera, wall clock or machine load. Judge each policy by both its measured cost
+    and the quality of the lives and consequences it preserves.
 
 ## Layers
 

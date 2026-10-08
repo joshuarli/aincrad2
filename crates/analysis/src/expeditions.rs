@@ -252,7 +252,11 @@ mod tests {
     #[test]
     fn a_life_tells_an_outing_by_how_they_went_how_far_and_how_it_went() {
         let (content,mut world)=shipped();
-        let mut delve=outing(&content,0,Band::Party(PartyId(0)),&[1,2,3],"Burrow Depths",3,Tally {won:6,fled:1,sprung:1,chests:1,finds:1,..Tally::default()});
+        let deepest=content.floors[0].locations.iter().copied().filter(|place|content.locations[place.index()].kind==a2_content::LocationKind::Labyrinth).max_by_key(|place|world.depth_of(*place)).unwrap();
+        let depth=world.depth_of(deepest);let place=&content.locations[deepest.index()].name;
+        let boss=content.floors[0].boss.unwrap();let room=content.bosses[boss.index()].location;
+        let boss_depth=world.depth_of(room);let boss_room=&content.locations[room.index()].name;
+        let mut delve=outing(&content,0,Band::Party(PartyId(0)),&[1,2,3],place,depth,Tally {won:6,fled:1,sprung:1,chests:1,finds:1,..Tally::default()});
         delve.lost=vec![PlayerId(3)];delve.ending=Ending::TurnedBack(a2_sim::expedition::Why::LostSomeone);
         world.players[3].life=Life::Dead {at:SimTime(50),event:EventId(0)};world.players[3].body.hp=0;
         let name=|id:u32|crate::history::player_name(&world,&content,PlayerId(id)).to_owned();
@@ -260,14 +264,14 @@ mod tests {
         let told=|outing:&Expedition,who:u32|outings.tell(outing,Some(PlayerId(who))).map(|(verdict,told)|(verdict,told.text));
         let (verdict,leader)=told(&delve,1).unwrap();
         assert_eq!(verdict,crate::verdicts::Verdict::PaidFor,"someone was lost, and a chest and a find came of it");
-        assert!(leader.contains("leading a party of 3")&&leader.contains("Burrow Depths, level 3 of the labyrinth")&&leader.contains(&format!("{} did not come back",name(3))),"{leader}");
+        assert!(leader.contains("leading a party of 3")&&leader.contains(&format!("{place}, level {depth} of the labyrinth"))&&leader.contains(&format!("{} did not come back",name(3))),"{leader}");
         let (_,follower)=told(&delve,2).unwrap();
         assert!(follower.contains(&format!("with {}'s party of 3",name(1))),"{follower}");
         let (_,anonymous)=outings.tell(&delve,None).map(|(v,t)|(v,t.text)).unwrap();
         assert!(anonymous.contains(&format!("with {}'s party of 3",name(1))),"{anonymous}");
-        let raid=outing(&content,1,Band::Raid {raid:RaidId(0),boss:BossId(0)},&[0,1],"Illfang's Chamber",5,Tally {won:1,..Tally::default()});
+        let raid=outing(&content,1,Band::Raid {raid:RaidId(0),boss},&[0,1],boss_room,boss_depth,Tally {won:1,..Tally::default()});
         let (_,marched)=told(&raid,0).unwrap();
-        assert!(marched.contains(&format!("on the raid against {}",content.bosses[0].name))&&marched.contains("Illfang's Chamber, level 5 of the labyrinth"),"{marched}");
+        assert!(marched.contains(&format!("on the raid against {}",content.bosses[boss.index()].name))&&marched.contains(&format!("{boss_room}, level {boss_depth} of the labyrinth")),"{marched}");
         let walk=outing(&content,2,Band::Alone,&[4],"West Field",0,Tally::default());
         let (verdict,walked)=told(&walk,4).unwrap();
         assert_eq!(verdict,crate::verdicts::Verdict::Uneventful);
@@ -280,12 +284,15 @@ mod tests {
     #[test]
     fn the_run_measures_its_outings_its_traps_and_its_rooms_and_lists_the_ones_worth_opening() {
         let (content,mut world)=shipped();
-        let deep=outing(&content,3,Band::Party(PartyId(0)),&[1,2],"Burrow Depths",4,Tally {won:9,col:900,chests:2,finds:3,..Tally::default()});
-        let mut dead=outing(&content,5,Band::Party(PartyId(1)),&[2,3],"Horunka Forest",2,Tally {lost:2,sprung:2,..Tally::default()});
+        let levels=||content.floors[0].locations.iter().copied().filter(|place|content.locations[place.index()].kind==a2_content::LocationKind::Labyrinth);
+        let deepest=levels().max_by_key(|place|world.depth_of(*place)).unwrap();let first=levels().min_by_key(|place|world.depth_of(*place)).unwrap();
+        let boss=content.floors[0].boss.unwrap();let room=content.bosses[boss.index()].location;
+        let deep=outing(&content,3,Band::Party(PartyId(0)),&[1,2],&content.locations[deepest.index()].name,world.depth_of(deepest),Tally {won:9,col:900,chests:2,finds:3,..Tally::default()});
+        let mut dead=outing(&content,5,Band::Party(PartyId(1)),&[2,3],&content.locations[first.index()].name,world.depth_of(first),Tally {lost:2,sprung:2,..Tally::default()});
         dead.lost=vec![PlayerId(2),PlayerId(3)];dead.ending=Ending::WipedOut;dead.detail=Some(Box::new(Detail::default()));
         for dead in [2,3] {world.players[dead].life=Life::Dead {at:SimTime(550),event:EventId(0)};world.players[dead].body.hp=0;}
-        let mut raid=outing(&content,7,Band::Raid {raid:RaidId(0),boss:BossId(0)},&[0,4],"Illfang's Chamber",5,Tally {won:1,col:4800,..Tally::default()});
-        raid.ending=Ending::BossFell(BossId(0));
+        let mut raid=outing(&content,7,Band::Raid {raid:RaidId(0),boss},&[0,4],&content.locations[room.index()].name,world.depth_of(room),Tally {won:1,col:4800,..Tally::default()});
+        raid.ending=Ending::BossFell(boss);
         // It took more than the first and less than the raid before it: no record, so not among the richest.
         let rich=outing(&content,8,Band::Alone,&[4],"West Field",0,Tally {won:3,col:4000,finds:1,..Tally::default()});
         world.expeditions=vec![deep,dead,raid,rich];world.told=vec![ExpeditionId(5)];world.expedition_count=40;world.time=SimTime(2000);

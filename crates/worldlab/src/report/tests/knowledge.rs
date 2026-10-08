@@ -2,6 +2,24 @@
 use super::*;
 use a2_analysis::knowledge;
 
+#[test]
+fn propagation_record_preserves_original_json_fields_and_order() {
+    use a2_base::{Permille,ids::{FactKindId,ItemId,LocationId}};
+    use a2_sim::state::{FactKey,PropagationRecord,Source};
+    #[derive(serde::Serialize,serde::Deserialize)]
+    struct OriginalPropagationRecord {time:SimTime,learner:PlayerId,key:FactKey,value:i32,confidence:Permille,source:Source,hops:u8}
+    for source in [Source::Observed,Source::Told(PlayerId(0)),Source::Told(PlayerId(u32::MAX)),Source::Book(ItemId(0)),Source::Book(ItemId(u32::MAX)),Source::Registry(LocationId(0)),Source::Registry(LocationId(u16::MAX))] {
+        for (time,learner,kind,a,b,value,confidence,hops) in [(0,0,0,0,0,i32::MIN,Permille::ZERO,0),(u32::MAX,u32::MAX,u16::MAX,u32::MAX,u32::MAX,i32::MAX,Permille::ONE,u8::MAX),(17,31,47,63,79,-97,Permille::new(531),7)] {
+            let original=OriginalPropagationRecord {time:SimTime(time),learner:PlayerId(learner),key:FactKey {kind:FactKindId(kind),a,b},value,confidence,source:source.clone(),hops};
+            let record=PropagationRecord::new(original.time,original.learner,original.key,value,confidence,source.clone(),hops);
+            let json=serde_json::to_string(&original).unwrap();
+            assert_eq!(serde_json::to_string(&record).unwrap(),json);
+            assert_eq!(serde_json::from_str::<PropagationRecord>(&json).unwrap(),record);
+            assert_eq!(serde_json::to_string(&serde_json::from_str::<OriginalPropagationRecord>(&serde_json::to_string(&record).unwrap()).unwrap()).unwrap(),json);
+        }
+    }
+}
+
 fn opened(fragment:&str)->Vec<&str> {fragment.split("data-ref=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect()}
 /// A person's block of what they knew, where their sheet has one.
 fn knew(sheet:&str)->Option<&str> {sheet.split("<h3>Knowledge</h3>").nth(1).map(|rest|rest.split("</dl>").next().unwrap())}
@@ -88,7 +106,7 @@ fn the_board_names_the_costliest_falsehood_with_what_it_cost_and_whose_word_it_w
     let danger=saved.content.runtime.fact(a2_content::runtime::FactName::ZoneDanger).unwrap();
     let field=saved.content.locations.iter().find(|place|!place.safe).unwrap().id;
     let key=FactKey {kind:danger,a:u32::from(field.0),b:0};
-    saved.world.propagation.push(PropagationRecord {time:SimTime(10),learner:PlayerId(0),key,value:2,confidence:Permille::ONE,source:Source::Told(PlayerId(1)),hops:1});
+    saved.world.propagation.push(PropagationRecord::new(SimTime(10),PlayerId(0),key,2,Permille::ONE,Source::Told(PlayerId(1)),1));
     let used=event(&mut saved,"wrong-belief-use",vec![PlayerId(0)],300);
     saved.world.chronicle[used.index()].fact=Some(key);saved.world.chronicle[used.index()].second=Some(2);saved.world.chronicle[used.index()].value=5;
     let harm=event(&mut saved,"misinformation-harm",vec![PlayerId(0)],300);

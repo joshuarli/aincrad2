@@ -89,7 +89,7 @@ pub fn write_snapshot(path: &Path, world: &World) -> Result<()> {
     fs::write(path,bytes).map_err(Into::into)
 }
 
-/// Intermediate checkpoints share the run's append-only chronicle. Their hash covers
+/// Checkpoints share the run's append-only chronicle. Their hash covers
 /// the complete world, so a wrong prefix cannot produce a trusted replay boundary.
 #[derive(Serialize)]
 struct CheckpointRef<'a> { save_format:u32, chronicle_len:u32, hash:[u8;32], world:&'a World }
@@ -105,7 +105,16 @@ pub fn write_checkpoint(path:&Path,world:&mut World)->Result<()> {
 pub fn restore_snapshot(content:&Content,battle:&a2_battle::BattlePack,path:&Path,chronicle:&[a2_sim::ChronicleEvent])->Result<World> {
     let bytes=fs::read(path)?;
     if !bytes.starts_with(CHECKPOINT_MAGIC) {return World::restore(content,battle,&bytes).map_err(|error|error.into());}
-    let mut checkpoint:Checkpoint=postcard::from_bytes(&bytes[CHECKPOINT_MAGIC.len()..])?;
+    restore_checkpoint_bytes(content,battle,path,chronicle,&bytes)
+}
+fn restore_shared_checkpoint(content:&Content,battle:&a2_battle::BattlePack,path:&Path,chronicle:&[a2_sim::ChronicleEvent])->Result<World> {
+    let bytes=fs::read(path)?;
+    if !bytes.starts_with(CHECKPOINT_MAGIC) {return Err(format!("saved checkpoint {} must reference shared chronicle storage",path.display()).into());}
+    restore_checkpoint_bytes(content,battle,path,chronicle,&bytes)
+}
+fn restore_checkpoint_bytes(content:&Content,battle:&a2_battle::BattlePack,path:&Path,chronicle:&[a2_sim::ChronicleEvent],bytes:&[u8])->Result<World> {
+    let (mut checkpoint,tail):(Checkpoint,&[u8])=postcard::take_from_bytes(&bytes[CHECKPOINT_MAGIC.len()..])?;
+    if !tail.is_empty() {return Err("trailing bytes in checkpoint".into());}
     if checkpoint.save_format!=a2_sim::world::SAVE_FORMAT {return Err(format!("checkpoint save format {}, expected {}",checkpoint.save_format,a2_sim::world::SAVE_FORMAT).into());}
     if !checkpoint.world.chronicle.is_empty() {return Err("checkpoint duplicates its shared chronicle".into());}
     checkpoint.world.chronicle=chronicle.get(..usize::try_from(checkpoint.chronicle_len)?).ok_or("checkpoint chronicle prefix exceeds saved history")?.to_vec();
@@ -124,8 +133,8 @@ pub fn floor_path(root: &Path, floor: u8) -> PathBuf {
 }
 
 /// Stores the world at a floor's completion and returns its entry for the run's metadata.
-pub fn write_floor(root: &Path, clear: &Clear, world: &World) -> Result<FloorMeta> {
-    write_snapshot(&floor_path(root, clear.floor), world)?;
+pub fn write_floor(root: &Path, clear: &Clear, world: &mut World) -> Result<FloorMeta> {
+    write_checkpoint(&floor_path(root, clear.floor), world)?;
     Ok(floor_meta(clear, world))
 }
 
@@ -186,10 +195,12 @@ pub fn create(root: &Path, content: &Content, battle: &a2_battle::BattlePack, te
     crate::weekly::Writer::begin(root,world)?.finish(world)
 }
 
-pub fn finish(root: &Path, meta: &RunMeta, world: &World, inputs: &[Input]) -> Result<()> {
+pub fn finish(root: &Path, meta: &RunMeta, world: &mut World) -> Result<()> {
     crate::weekly::read(root,world)?;
-    write_snapshot(&root.join("snapshots/final.bin"), world)?;
-    write_inputs(&root.join("inputs.log"), inputs)?;
+    world.validate_invariants().map_err(|error|format!("final world violates an invariant: {error}"))?;
+    fs::write(root.join("chronicle.bin"),a2_analysis::chronicle_storage::encode(&world.chronicle,&world.content_fp)?)?;
+    write_checkpoint(&root.join("snapshots/final.bin"), world)?;
+    write_inputs(&root.join("inputs.log"), &world.input_log)?;
     fs::write(root.join("meta.json"), serde_json::to_vec_pretty(meta)?)
         .map_err(Into::into)
 }
@@ -217,8 +228,9 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     let telling = std::sync::Arc::new(a2_content::telling::TellingPack::from_bytes(&fs::read(root.join("telling.pack"))?)
         .map_err(|error| error.to_string())?);
     telling.check_world(&content.fingerprint()).map_err(|error| error.to_string())?;
-    let mut world = World::restore(&content, &battle, &fs::read(root.join("snapshots/final.bin"))?)
-        .map_err(|error| error.to_string())?;
+    let chronicle=a2_analysis::chronicle_storage::decode(&fs::read(root.join("chronicle.bin"))?,&content.fingerprint())?;
+    let mut world = restore_shared_checkpoint(&content, &battle, &root.join("snapshots/final.bin"),&chronicle)?;
+    if world.chronicle.len()!=chronicle.len() {return Err("final checkpoint does not use the complete saved chronicle".into());}
     world.set_telling(telling.clone());
     if a2_sim::world::hex(&content.fingerprint()) != meta.content_fingerprint
         || world.content_fp != content.fingerprint() {
@@ -253,7 +265,7 @@ fn load_floors(root: &Path, meta: &RunMeta, content: &Content, battle: &a2_battl
     let mut stored = Vec::with_capacity(meta.floors.len());
     for listed in &meta.floors {
         let mismatch = |what: &str| format!("stored snapshot of floor {} {what}", listed.floor);
-        let mut snapshot = World::restore(content, battle, &fs::read(floor_path(root, listed.floor))?)
+        let mut snapshot = restore_shared_checkpoint(content, battle, &floor_path(root, listed.floor),&world.chronicle)
             .map_err(|error| mismatch(&format!("cannot be restored: {error}")))?;
         snapshot.set_telling(telling.clone());
         if snapshot.content_fp != world.content_fp || snapshot.seed != meta.seed || snapshot.players.len() != meta.players as usize
@@ -293,7 +305,7 @@ fn snapshot_paths(run: &SavedRun) -> Result<Vec<(SimTime, PathBuf)>> {
     Ok(paths)
 }
 fn restore_checkpoint(run: &SavedRun, time: SimTime, path: &Path) -> Result<World> {
-    let world = restore_snapshot(&run.content,&run.battle,path,&run.world.chronicle)?;
+    let world = restore_snapshot(&run.content,&run.battle,path,&run.world.chronicle)?.told_in(run.world.telling.clone());
     if world.time != time || world.seed != run.meta.seed || !run.inputs.starts_with(&world.input_log) {
         return Err(format!("checkpoint {} does not belong to its recorded minute and run",path.display()).into());
     }
@@ -343,10 +355,10 @@ mod tests {
     fn run_format_rejects_old_snapshots_before_loading_content() {
         let root=std::env::temp_dir().join(format!("a2-old-run-format-test-{}",std::process::id()));
         fs::create_dir(&root).unwrap();
-        let meta=RunMeta {format:1,seed:0,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),players:0,day_cap:0,end_reason:String::new(),final_hash:String::new(),elapsed_micros:0,profile:None,floors:Vec::new()};
+        let meta=RunMeta {format:14,seed:0,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),players:0,day_cap:0,end_reason:String::new(),final_hash:String::new(),elapsed_micros:0,profile:None,floors:Vec::new()};
         fs::write(root.join("meta.json"),serde_json::to_vec(&meta).unwrap()).unwrap();
         let error=load(&root).err().expect("old run formats must fail");
-        assert_eq!(error.to_string(),format!("run format 1, expected {RUN_FORMAT}"));
+        assert_eq!(error.to_string(),format!("run format 14, expected {RUN_FORMAT}"));
         fs::remove_dir_all(root).unwrap();
     }
     #[test]
@@ -416,7 +428,7 @@ mod snapshot_tests {
         let meta=RunMeta {format:RUN_FORMAT,seed:19,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:"another executable".into(),players:0,day_cap:3,end_reason:"day-cap".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         weekly.checkpoint(&world).unwrap();
         write_binary(&root.join("story-log.bin"),&Vec::<a2_story::StoryMatch>::new()).unwrap();
-        finish(&root,&meta,&world,&[]).unwrap();load(&root).unwrap()
+        finish(&root,&meta,&mut world).unwrap();load(&root).unwrap()
     }
     #[test]
     fn invalid_world_is_rejected_before_a_snapshot_or_checkpoint_is_written() {
@@ -454,7 +466,8 @@ mod snapshot_tests {
     #[test]
     fn saved_pack_restores_runtime_content_and_rejects_snapshot_tampering() {
         let root = std::env::temp_dir().join(format!("a2-snapshot-test-{}", std::process::id()));
-        let content = Content::empty("storage test");
+        let mut content = Content::empty("storage test");
+        content.resolve_runtime().unwrap();
         let mut world = World::new(&content,&a2_battle::BattlePack::default(),19);
         let text = a2_battle_text::NarrationPack { battle: world.battle_fp, ..Default::default() };
         let story = a2_story::StoryPack { world_fingerprint: content.fingerprint(), definition: a2_story::ProgramDef::default() };
@@ -468,10 +481,21 @@ mod snapshot_tests {
             elapsed_micros: 0, profile: None, floors: Vec::new() };
         weekly.checkpoint(&world).unwrap();
         write_binary(&root.join("story-log.bin"), &Vec::<a2_story::StoryMatch>::new()).unwrap();
-        finish(&root, &meta, &world, &[]).unwrap();
+        finish(&root, &meta, &mut world).unwrap();
         let restored = load(&root).unwrap();
         assert_eq!(restored.world.hash(), world.hash());
+        let shared=fs::read(root.join("chronicle.bin")).unwrap();
+        assert_eq!(a2_analysis::chronicle_storage::decode(&shared,&content.fingerprint()).unwrap(),world.chronicle);
+        let checkpoint=fs::read(root.join("snapshots/final.bin")).unwrap();
+        assert!(checkpoint.starts_with(CHECKPOINT_MAGIC));
+        let decoded:Checkpoint=postcard::from_bytes(&checkpoint[CHECKPOINT_MAGIC.len()..]).unwrap();
+        assert!(decoded.world.chronicle.is_empty(),"final snapshots reference history instead of duplicating it");
+        let mut wrong=shared.clone();wrong[5]^=1;fs::write(root.join("chronicle.bin"),wrong).unwrap();
+        assert!(load(&root).err().unwrap().to_string().contains("fingerprint"));
+        fs::write(root.join("chronicle.bin"),shared).unwrap();
         assert_eq!(*restored.world.content, content);
+        restored.world.content.validate_runtime_cache().unwrap();
+        restored.world.validate_invariants().unwrap();
         assert_eq!(nearest_snapshot(&restored, SimTime::ZERO).unwrap().time, SimTime::ZERO);
         let mut changed = world.clone();
         changed.time = SimTime(1441);
@@ -482,14 +506,14 @@ mod snapshot_tests {
 
     #[test]
     fn required_weekly_evidence_is_checked_before_saving_and_loading_a_run() {
-        let saved=day_fixture("weekly-required");let path=saved.root.join("weekly.bin");let bytes=fs::read(&path).unwrap();
+        let mut saved=day_fixture("weekly-required");let path=saved.root.join("weekly.bin");let bytes=fs::read(&path).unwrap();
         fs::remove_file(&path).unwrap();assert!(load(&saved.root).is_err());
-        assert!(finish(&saved.root,&saved.meta,&saved.world,&saved.inputs).is_err());
+        assert!(finish(&saved.root,&saved.meta,&mut saved.world).is_err());
         fs::write(&path,&bytes[..bytes.len()-1]).unwrap();assert!(load(&saved.root).is_err());
         fs::write(&path,&bytes).unwrap();assert_eq!(load(&saved.root).unwrap().world.hash(),saved.world.hash());
         let mut changed=saved.world.clone();changed.next_episode+=1;
         let mut meta=saved.meta.clone();meta.final_hash=a2_sim::world::hex(&changed.hash());
-        assert!(finish(&saved.root,&meta,&changed,&saved.inputs).is_err());
+        assert!(finish(&saved.root,&meta,&mut changed).is_err());
         assert_eq!(load(&saved.root).unwrap().world.hash(),saved.world.hash(),"a missing current checkpoint must not overwrite the last valid snapshot");
         fs::remove_dir_all(saved.root).unwrap();
     }

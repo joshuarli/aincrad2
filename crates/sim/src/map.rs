@@ -52,7 +52,7 @@ impl World {
         self.settle_belief(player,key,1);
         if known_before||held||!self.content.facts[kind.index()].track||!self.content.locations[place.index()].hidden {return;}
         crate::world::room_for_one(&mut self.propagation);
-        self.propagation.push(PropagationRecord {time:self.time,learner:player,key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0});
+        self.propagation.push(PropagationRecord::new(self.time,player,key,1,Permille::ONE,Source::Observed,0));
         self.record(Receipt::FactLearned {learner:player,what:key,value:1,hops:0},self.players[player.index()].body.location);
     }
     /// Puts a way on `player`'s map as they see it now, open or barred, with the places
@@ -176,7 +176,7 @@ mod tests {
         world.players[OTHER.index()].body.location=FIELD;world.observe_facts(OTHER);
         let track=world.content.edges[TRACK.index()].clone();world.chart_way(OTHER,&track);
         assert!(world.players[OTHER.index()].beliefs.is_empty()&&world.players[OTHER.index()].map.open(TRACK)&&!world.players[OTHER.index()].map.been(HOLLOW));
-        assert_eq!(world.propagation.iter().map(|record|(record.learner,record.key.kind,record.key.a,record.hops)).collect::<Vec<_>>(),[(OTHER,EXISTS,u32::from(HOLLOW.0),0)],"the first knowledge of a hidden place is on record");
+        assert_eq!(world.propagation.iter().map(|record|(record.learner,record.key().kind,record.key().a,record.hops)).collect::<Vec<_>>(),[(OTHER,EXISTS,u32::from(HOLLOW.0),0)],"the first knowledge of a hidden place is on record");
         // Back in town they say so, both that the hollow is there and how long the track is; what the hearer's own map shows is not kept.
         world.players[OTHER.index()].body.location=TOWN;
         let report=world.apply(OTHER,Turn {acts:vec![a2_protocol::Act::Tell {to:ME,facts:[route(FIELD,HOLLOW),FactKey {kind:EXISTS,a:u32::from(HOLLOW.0),b:0},route(TOWN,FIELD)].into_iter().map(|key|a2_protocol::Assertion {fact:key.into(),value:None}).collect(),via:None}],action:Action::Wait {minutes:10}});
