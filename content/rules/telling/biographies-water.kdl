@@ -9,10 +9,14 @@ template "biography-rare-catch" {
     text "Landed a first {fish} at {location}."
     many "Landed {count} kinds of fish for the first time at {location}: {fish}."
 }
+template "biography-rare-catch-2" { text "Brought in a first {fish} at {location}." }
+template "biography-rare-catch-3" { text "Their first {fish} came up at {location}." }
 template "biography-trophy-catch" {
     text "Landed a trophy {fish} at {location}."
     many "Landed {count} trophy fish at {location}: {fish}."
 }
+template "biography-trophy-catch-2" { text "Brought in a trophy {fish} at {location}." }
+template "biography-trophy-catch-3" { text "A trophy {fish} came up at {location}." }
 template "biography-named-fish-lost" {
     text "Hooked {fish} at {location}, and lost it."
     many "Hooked {fish} at {location} {times}, and lost the fight each time."
@@ -35,6 +39,8 @@ template "biography-water-secret-bought" {
 template "biography-water-trade" {
     text "Lived by the line: {clauses}."
 }
+template "biography-water-trade-2" { text "Made a living at the water: {clauses}." }
+template "biography-water-trade-3" { text "The water was their trade: {clauses}." }
 template "biography-water-leisure" {
     text "Fished when there was time: {clauses}."
 }

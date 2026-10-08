@@ -12,6 +12,8 @@ template "biography-lifestyle-earned" {
     text "Came to be known as {trait}."
     many "Came to be known as {trait}."
 }
+template "biography-lifestyle-earned-2" { text "Was taken, in time, for {trait}."; many "Was taken, in time, for {trait}." }
+template "biography-lifestyle-earned-3" { text "People came to call them {trait}."; many "People came to call them {trait}." }
 template "biography-lifestyle-lost" {
     text "Was {trait} no longer."
     many "Was {trait} no longer."
@@ -29,6 +31,8 @@ template "biography-outing-kept" {
     text "Took to spending time with {other}: {pastime}."
     many "Took to spending time with {other}: {pastime}."
 }
+template "biography-outing-kept-2" { text "Grew used to spending time with {other}: {pastime}."; many "Grew used to spending time with {other}: {pastime}." }
+template "biography-outing-kept-3" { text "Spent their hours with {other}: {pastime}."; many "Spent their hours with {other}: {pastime}." }
 template "biography-outing-broken" {
     text "Left {other} waiting in {location}."
     many "Left {other} waiting in {location}, {times} in all."
@@ -58,9 +62,13 @@ template "biography-vista-found" {
 template "biography-pastime" {
     text "What they went back to with a free hour was {pastime}: {days} days of it."
 }
+template "biography-pastime-2" { text "A free hour meant {pastime} for them: {days} days of it." }
+template "biography-pastime-3" { text "Time to spare went to {pastime}, {days} days in all." }
 template "biography-pastimes" {
     text "Went back with a free hour to {pastimes}."
 }
+template "biography-pastimes-2" { text "Spent a free hour on {pastimes}." }
+template "biography-pastimes-3" { text "Their free hours went to {pastimes}." }
 template "biography-pastime-days" {
     text "{pastime} on {days} days"
 }

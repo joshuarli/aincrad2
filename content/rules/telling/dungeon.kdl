@@ -7,6 +7,8 @@ template "biography-trap-sprung" {
     text "Walked into a {trap} in {location}."
     many "Walked into {count} traps: {trap}, in {location}."
 }
+template "biography-trap-sprung-2" { text "Stepped on a {trap} in {location}."; many "Stepped on {count} traps: {trap}, in {location}." }
+template "biography-trap-sprung-3" { text "A {trap} caught them out in {location}."; many "{count} traps caught them out: {trap}, in {location}." }
 template "biography-trap-disarmed" {
     text "Made a {trap} safe in {location}."
     many "Made {count} traps safe: {trap}, in {location}."

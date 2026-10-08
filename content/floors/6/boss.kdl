@@ -303,5 +303,5 @@ text {
     term "ability" "the-irrational-cube-false-corner-retreat" "false corner retreat"
     term "equipment" "the-irrational-cube-weapon-1" "stone fists"
     term "equipment" "the-irrational-cube-weapon-2" "claws"
-    term "species" "the-irrational-cube" "the irrational cube" plural="the irrational cubes"
+    term "species" "the-irrational-cube" "irrational cube" plural="irrational cubes"
 }

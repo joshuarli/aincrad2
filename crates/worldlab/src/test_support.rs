@@ -7,6 +7,11 @@ pub(crate) fn content() -> &'static Content {
     CONTENT.get_or_init(|| a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap())
 }
 
+/// The shipped words of the telling pack, compiled against `content` for a world a test builds for itself.
+pub(crate) fn telling(content: &Content) -> std::sync::Arc<a2_content::telling::TellingPack> {
+    std::sync::Arc::new(a2_cardinal::telling::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"), content).unwrap())
+}
+
 /// The three packs of a world that is the shipped first floor and nothing above it.
 pub(crate) struct FirstFloor { pub content: Content, pub battle: a2_battle::BattlePack, pub text: a2_battle_text::NarrationPack }
 

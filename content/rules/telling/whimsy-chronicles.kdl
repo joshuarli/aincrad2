@@ -8,6 +8,8 @@ template "biography-look-alike-taken" {
     text "Mistook {thing} for its harmless double in {location}."
     many "Mistook {thing} for its harmless double in {location}."
 }
+template "biography-look-alike-taken-2" { text "In {location} they took {thing} for its harmless double."; many "In {location} they took {thing} for its harmless double." }
+template "biography-look-alike-taken-3" { text "{thing} fooled them in {location}: it was not the harmless thing it looked."; many "{thing} fooled them in {location}: it was not the harmless thing it looked." }
 template "biography-look-alike-spotted" {
     text "Recognized {thing} and left it growing in {location}."
     many "Recognized {thing} and left it growing in {location}."

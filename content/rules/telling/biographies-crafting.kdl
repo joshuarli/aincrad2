@@ -6,6 +6,8 @@ template "biography-first-made" {
     text "Was the first in the world to make {thing}, in {location}."
     many "Was the first in the world to make {count} things: {thing}."
 }
+template "biography-first-made-2" { text "Was the first anywhere to make {thing}, in {location}."; many "Was the first anywhere to make several things: {thing}." }
+template "biography-first-made-3" { text "Made {thing} before anyone else in the world, in {location}."; many "Made several things before anyone else in the world: {thing}." }
 template "biography-made-rare" {
     text "Made {thing} in {location}, {grade} work of a kind no shop sells."
     many "Made {count} pieces of a kind no shop sells, in {location}: {thing}, {grade} work."

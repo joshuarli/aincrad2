@@ -49,13 +49,15 @@ use minijinja::context;
 use codex::{Term,Word};
 use sheets::{Ctx,Moment,Ref,Template};
 
-struct ChapterParagraph {text:String,evidence:Vec<EventId>}
+/// `counts` says the paragraph is a count over the whole run, which rests on no one event.
+struct ChapterParagraph {text:String,evidence:Vec<EventId>,counts:bool}
 struct Chapter {title:String,paragraphs:Vec<ChapterParagraph>}
 impl Chapter {
     fn new(title:impl Into<String>)->Self {Self {title:title.into(),paragraphs:vec![]}}
     fn add(&mut self,text:String,events:impl IntoIterator<Item=EventId>) {
-        self.paragraphs.push(ChapterParagraph {text,evidence:events.into_iter().collect()});
+        self.paragraphs.push(ChapterParagraph {text,evidence:events.into_iter().collect(),counts:false});
     }
+    fn add_counts(&mut self,text:String) {self.paragraphs.push(ChapterParagraph {text,evidence:Vec::new(),counts:true});}
 }
 fn escape(text:&str)->String {
     let mut out=String::with_capacity(text.len());
@@ -417,7 +419,7 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
     let mut chapters=Vec::new();
     let mut opening=Chapter::new("Overview");
     match tab.since {
-        None=>opening.add(format!("{} players began in {}. The shared objective was to defeat the {boss}; the paths toward it passed through hunting grounds, workshops, markets and meetings between players. Some lives stayed close to the opening town; others reached the farthest paths.",world.players.len(),ltok(content.population.start),boss=wtok(Word::FloorBoss,"floor boss")),[]),
+        None=>opening.add_counts(format!("{} players began in {}. The shared objective was to defeat the {boss}; the paths toward it passed through hunting grounds, workshops, markets and meetings between players. Some lives stayed close to the opening town; others reached the farthest paths.",world.players.len(),ltok(content.population.start),boss=wtok(Word::FloorBoss,"floor boss")),),
         Some(before)=>{
             let alive=world.players.iter().filter(|player|match player.life {a2_sim::state::Life::Alive=>true,a2_sim::state::Life::Dead {at,..}=>at>before.time}).count();
             let objective=match floor.and_then(|floor|floor.boss) {Some(boss)=>format!("The objective that followed was {}, the {} of {}",btok(boss),wtok(Word::FloorBoss,"floor boss"),the_floor(false)),None=>"No floor stood above it to clear".into()};
@@ -434,10 +436,10 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
     let mut roles:Vec<_>=careers.into_iter().collect();roles.sort_by_key(|(role,count)|(std::cmp::Reverse(*count),role.clone()));
     let roles=roles.iter().take(3).map(|((role,id),count)|format!("{count} {}",ctok(**id,&format!("{role}{}",if *count==1 {""}else{"s"})))).collect::<Vec<_>>().join(", ");
     let roles=if roles.is_empty(){"no settled careers"}else{&roles};
-    beginnings.add(match fell {
+    beginnings.add_counts(match fell {
         None=>format!("Across the run, players visited {} different places, and the highest {level} reached was {}. Their careers at the ending included {}.",visited.len(),highest,roles,level=wtok(Word::Level,"level")),
         Some(number)=>format!("By the time floor {number} fell, players had visited {} different places, and the highest {level} reached was {}. Their careers then included {}.",visited.len(),highest,roles,level=wtok(Word::Level,"level")),
-    },[]);
+    });
     if let Some(first)=deaths.first() {
         beginnings.add(match tab.since {
             None=>format!("The first recorded death was {} on day {}, in {}, {} the opening days.",names(saved,&first.actors),first.time.day(),ltok(first.location),if first.time.day()<=3 {"within"}else{"after"}),

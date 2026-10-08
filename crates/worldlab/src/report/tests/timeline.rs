@@ -44,7 +44,9 @@ fn the_run_in_time_is_drawn_under_the_masthead_in_lanes_whose_figures_are_the_wo
     // The tab gives sheets to the first few of its fights; each mark is one of the stretch's, in the order they were fought.
     let kept_keys:Vec<_>=fought.iter().map(|fight|Ref::Fight(fight.id).key()).collect();
     let marks=marked(fights);
-    assert_eq!(marks.len(),fought.len().min(crate::report::sheets::FIGHT_SHEETS),"a mark for each fight that has a sheet");
+    // Every attempt on a boss has a sheet; of the others, the first few.
+    let sheets=fought.iter().filter(|fight|fight.boss.is_none()).count().min(crate::report::sheets::FIGHT_SHEETS)+fought.iter().filter(|fight|fight.boss.is_some()).count();
+    assert_eq!(marks.len(),sheets,"a mark for each fight that has a sheet");
     assert_eq!(marks,kept_keys.iter().map(String::as_str).filter(|key|marks.contains(key)).collect::<Vec<_>>(),"each mark is a fight kept in the stretch, in the order they were fought");
     // A floor's tab draws its own floor alone, on the days it was told in.
     let floors=lane(drawn,"Floors").unwrap().1;
@@ -56,13 +58,13 @@ fn the_run_in_time_is_drawn_under_the_masthead_in_lanes_whose_figures_are_the_wo
     let all=lane(whole,"Floors").unwrap().1;
     assert!(all.contains(&format!(">Floor 1 · opened day 0 · fell day {fell}</text>"))&&all.contains(&format!(">Floor 2 · opened day {fell} · standing</text>")),"{all}");
     assert_eq!(all.matches("class=\"tl-floor\"").count(),2,"a floor nobody has opened is not drawn");
-    assert_eq!(marked(all),vec![Ref::Boss(BossId(0)).key()],"the fall opens the boss where no fight of it was kept");
+    assert_eq!(marked(all),vec![Ref::Boss(BossId(0)).key(),Ref::Boss(BossId(2)).key()],"the fall opens the boss where no fight of it was kept, and a field boss that fell has a mark of its own");
     assert!(drawn.contains(&format!("aria-label=\"Days {fell} to {}\"",world.time.day())),"the days under the lanes are the stretch's");
     // The raids lane counts the stretch's own musters and fights, and is there all the same when there are none.
     let in_stretch=|step:RaidStep|told.raids.iter().filter(|mark|mark.step==step&&mark.time>since).count();
     assert_eq!(lane(drawn,"Raids").unwrap().0,format!("{} mustered · {} fought",in_stretch(RaidStep::Mustered),in_stretch(RaidStep::Fought)));
     // The fights drawn (those with a sheet) are counted against the fights fought in it, not in the whole run.
-    assert_eq!(kept,format!("{} of {}",fought.len().min(crate::report::sheets::FIGHT_SHEETS),grouped(u64::from(world.fight_count)-u64::from(saved.floors[0].world.fight_count))));
+    assert_eq!(kept,format!("{} of {}",sheets,grouped(u64::from(world.fight_count)-u64::from(saved.floors[0].world.fight_count))));
 }
 
 #[test]
@@ -116,7 +118,7 @@ fn a_tab_draws_time_up_to_its_own_moment_and_every_mark_opens_an_entry_of_that_t
         assert!(drawn.contains(&format!("aria-label=\"Days {} to {}\"",since.map_or(0,|since:SimTime|since.day()),world.time.day())),"{tab} runs from where its stretch began to its own day");
         let dead=world.players.iter().filter(|player|matches!(player.life,Life::Dead {at,..} if within(at))).count();
         assert_eq!(drawn.matches("class=\"tl-death\"").count(),dead,"{tab} counts the dead of its stretch");
-        assert_eq!(drawn.matches("class=\"tl-fight\"").count(),world.fights.iter().filter(|fight|within(fight.time)).count().min(crate::report::sheets::FIGHT_SHEETS));
+        assert_eq!(drawn.matches("class=\"tl-fight\"").count(),world.fights.iter().filter(|fight|within(fight.time)&&fight.boss.is_none()).count().min(crate::report::sheets::FIGHT_SHEETS)+world.fights.iter().filter(|fight|within(fight.time)&&fight.boss.is_some()).count());
         let mut keys=marked(drawn);
         for player in &world.players {
             let sheet=entry_in(html,tab,&Ref::Player(player.id).key());

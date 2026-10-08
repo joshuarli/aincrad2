@@ -90,7 +90,12 @@ the story system back. In order of how much each matters:
    seeds 1 to 3, with about 3,000 invitations kept and 2,000 to 2,700 party hunts a
    world, but there are no full-length figures from before the rule to set them
    against.
-4. **A storylet's line is poorer than the biography's own.** It has no counted form, so
+4. **A storylet's line is poorer than the biography's own.** (Counted forms now exist:
+   `told "x" "line" many="line with {count}, {first-day}, {last-day}, {others}"` tells several
+   matches in one life as one line, and a storylet may cast fewer roles than it binds, so that
+   only some of those it is about are told it. At sixty-three storylets, written for the
+   intrigue, the guilds and the shape of a life, 109 of the 292 chronicle kinds are read.)
+   Before them it had no counted form, so
    several matches in one life are several lines; every recognised line has the one
    theme, of which a life is told two at most; and a storylet cannot say how it stands
    against the hand-written lines beyond its weight. At thirty storylets this will

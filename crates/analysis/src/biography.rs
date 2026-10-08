@@ -24,6 +24,8 @@ pub struct BiographyLine {
     /// Which words of `text` name players and places, for a page that links them.
     pub mentions:Vec<Mentioned>,
     pub evidence:Vec<EventId>,
+    /// Told from the person's own running totals, which no single event stands for, so it rests on none.
+    pub tally:bool,
 }
 impl BiographyLine {
     pub fn render(&self,why:bool)->String {
@@ -192,10 +194,25 @@ impl Context<'_> {
     /// A line said with `template`. What kind of line it is does not turn on its row of
     /// clauses, which is there or not by what there was to count.
     fn told(&self,from:SimTime,to:SimTime,template:&'static str,values:Vec<(&'static str,Told)>,evidence:Vec<EventId>)->Telling {
-        let told=self.template(template,&values);
+        // Where the pack has several wordings of a line, the event or the figures choose one, and always the same.
+        let key=evidence.first().map_or(0,|event|event.0).wrapping_add(u32::try_from(values.iter().map(|(_,value)|value.text.len()).sum::<usize>()).unwrap_or(0));
+        let wording=self.wording(template,key);
+        let told=self.template(&wording,&values);
         let bare:Vec<(&str,Told)>=values.iter().map(|(token,value)|(*token,if *token=="{clauses}" {Told::default()} else {value.clone()})).collect();
-        let frame=self.template(template,&bare);
-        Telling {line:BiographyLine {from,to,text:told.text,mentions:told.mentions,evidence},kind:template,values,shape:shape(&frame.text,&frame.mentions)}
+        let frame=self.template(&wording,&bare);
+        Telling {line:BiographyLine {from,to,text:told.text,mentions:told.mentions,evidence,tally:false},kind:template,values,shape:shape(&frame.text,&frame.mentions)}
+    }
+    /// A line said with `template` from the person's own totals, which rest on no event.
+    fn tallied(&self,from:SimTime,to:SimTime,template:&'static str,values:Vec<(&'static str,Told)>)->Telling {
+        let mut told=self.told(from,to,template,values,Vec::new());
+        told.line.tally=true;
+        told
+    }
+    /// The wording of a template that `key` chooses among its numbered wordings (`-2`, `-3`, ...) and itself.
+    fn wording(&self,name:&str,key:u32)->String {
+        let count=1+(2..).take_while(|number|self.templates.contains_key(format!("{name}-{number}").as_str())).count();
+        let at=usize::try_from(key).expect("a key fits")%count;
+        if at==0 {name.to_owned()} else {format!("{name}-{}",at+1)}
     }
     /// A count as the pack says it: in a word where it has one for the number, and in figures past those.
     fn count(&self,count:usize)->Told {
@@ -260,12 +277,16 @@ impl Context<'_> {
                 (token,self.list(named))
             }).collect();
             values.push(("{count}",self.count(several.len())));values.push(("{times}",self.times(several.len())));
-            let told=self.filled(kind,self.authored(kind).many.as_deref().expect("only a kind with a counted form is gathered"),&values);
+            let key=several[0].line.evidence.first().map_or(0,|event|event.0).wrapping_add(u32::try_from(several.len()).unwrap_or(0));
+            let wording=self.wording(kind,key);
+            // A wording without a counted form of its own uses the base template's.
+            let many=self.authored(&wording).many.as_deref().or(self.authored(kind).many.as_deref()).expect("only a kind with a counted form is gathered");
+            let told=self.filled(kind,many,&values);
             let mut evidence=Vec::new();
             for id in several.iter().flat_map(|candidate|&candidate.line.evidence) {if !evidence.contains(id) {evidence.push(*id);}}
             let (from,to)=(several.iter().map(|candidate|candidate.line.from).min().expect("several lines"),several.iter().map(|candidate|candidate.line.to).max().expect("several lines"));
             let shape=shape(&told.text,&told.mentions);
-            out.push(Weighed {held:rarest,candidate:Candidate {line:Telling {line:BiographyLine {from,to,text:told.text,mentions:told.mentions,evidence},kind,values,shape},
+            out.push(Weighed {held:rarest,candidate:Candidate {line:Telling {line:BiographyLine {from,to,text:told.text,mentions:told.mentions,evidence,tally:false},kind,values,shape},
                 emphasis:several.iter().map(|candidate|candidate.emphasis).max().expect("several lines"),theme:several[0].theme,score:several.iter().map(|candidate|candidate.score).max().expect("several lines"),mandatory:false,living:false}});
         }
         out
@@ -599,11 +620,11 @@ impl Context<'_> {
         }
         // What the story program recognised in a life is told in its storylet's words, weighed as the storylet says.
         for story in self.stories.iter().filter(|story|story.player==player) {
-            candidates.push(Candidate {line:Telling {line:BiographyLine {from:story.from,to:story.to,text:story.told.text.clone(),mentions:story.told.mentions.clone(),evidence:story.evidence.clone()},kind:RECOGNISED,values:Vec::new(),shape:shape(&story.told.text,&story.told.mentions)},emphasis:Emphasis::Recognition,theme:Theme::Recognition,score:i64::from(story.weight),mandatory:false,living:false});
+            candidates.push(Candidate {line:Telling {line:BiographyLine {from:story.from,to:story.to,text:story.told.text.clone(),mentions:story.told.mentions.clone(),evidence:story.evidence.clone(),tally:false},kind:RECOGNISED,values:Vec::new(),shape:shape(&story.told.text,&story.told.mentions)},emphasis:Emphasis::Recognition,theme:Theme::Recognition,score:i64::from(story.weight),mandatory:false,living:false});
         }
         // What a kept fight was read as is part of the life of whoever was in it, in the narrator's own words.
         for told in self.promoted.iter().filter(|told|told.player==player) {
-            candidates.push(Candidate {line:Telling {line:BiographyLine {from:told.time,to:told.time,text:told.text.clone(),mentions:told.mentions.clone(),evidence:told.evidence.clone()},kind:KEPT_FIGHT,values:Vec::new(),shape:shape(&told.text,&told.mentions)},emphasis:Emphasis::Consequence,theme:Theme::Survival,score:i64::from(told.weight),mandatory:false,living:false});
+            candidates.push(Candidate {line:Telling {line:BiographyLine {from:told.time,to:told.time,text:told.text.clone(),mentions:told.mentions.clone(),evidence:told.evidence.clone(),tally:false},kind:KEPT_FIGHT,values:Vec::new(),shape:shape(&told.text,&told.mentions)},emphasis:Emphasis::Consequence,theme:Theme::Survival,score:i64::from(told.weight),mandatory:false,living:false});
         }
         candidates.extend(self.fare_lines(player));
         candidates
@@ -844,7 +865,7 @@ mod tests {
     }
 
     #[test]
-    fn a_refusal_over_a_broken_promise_is_told_once_of_each_pair_and_from_both_sides() {
+    fn a_refusal_over_a_broken_promise_is_told_once_of_the_one_who_refused() {
         let (mut content,mut world)=fixture();
         for (player,name) in ["Shun Ito","Riku Sasaki","Mio Abe"].into_iter().enumerate() {world.players[player].name=a2_base::ids::NameId(u16::try_from(player).unwrap());content.names[player]=name.into();}
         // Two people each broke a promise to the first, who then turned the second of them away twice and the other once.
@@ -862,12 +883,11 @@ mod tests {
         let told=|player:u32|lives.lines(PlayerId(player)).iter().filter(|line|!line.evidence.is_empty()).map(|line|(line.text.clone(),line.evidence.clone())).collect::<Vec<_>>();
         // Two people each turned away with a break cited is one counted line of a life, naming both; the second refusal of the same person is not one more.
         assert_eq!(told(0),[("Turned away proposals from Riku Sasaki and Mio Abe, two in all, each citing a promise already broken.".to_owned(),[0,1,2,3,4,6].map(EventId).to_vec())]);
-        // Whoever was turned away has it from their side, each naming the other and never themself.
-        assert_eq!(told(2),[("Had a proposal refused by Shun Ito, who cited an earlier broken promise.".to_owned(),[2,3,4].map(EventId).to_vec())]);
-        assert_eq!(told(1),[("Had a proposal refused by Shun Ito, who cited an earlier broken promise.".to_owned(),[0,1,6].map(EventId).to_vec())]);
-        // Each name is still a name a page can link.
-        let lines=lives.lines(PlayerId(1));let line=lines.iter().find(|line|!line.evidence.is_empty()).unwrap();
-        assert_eq!(line.mentions.iter().map(|mention|(&line.text[mention.range.clone()],mention.entity)).collect::<Vec<_>>(),[("Shun Ito",Entity::Player(PlayerId(0)))]);
+        // Whoever was turned away has the broken promise itself told, and no line for the refusal.
+        assert!(told(2).is_empty()&&told(1).is_empty(),"the one turned away is not told the refusal");
+        // The name in the counted line is still a name a page can link.
+        let lines=lives.lines(PlayerId(0));let line=lines.iter().find(|line|!line.evidence.is_empty()).unwrap();
+        assert_eq!(line.mentions.iter().map(|mention|(&line.text[mention.range.clone()],mention.entity)).collect::<Vec<_>>(),[("Riku Sasaki",Entity::Player(PlayerId(1))),("Mio Abe",Entity::Player(PlayerId(2)))]);
     }
 
     #[test]
@@ -949,7 +969,7 @@ mod tests {
         world.chronicle.push(recorded(&content,27,30,"death",&[0],0));
         world.players[0].life=Life::Dead {at:SimTime(30),event:EventId(27)};world.time=SimTime(30);
         let biography=index(&world,&content);let lines=biography.lines(PlayerId(0));
-        assert_eq!(lines.len(),3);assert_eq!(lines.iter().filter(|line|line.text.contains("Died")).count(),1);
+        assert_eq!(lines.len(),3);assert_eq!(lines.iter().filter(|line|line.evidence.contains(&EventId(27))).count(),1,"{:?}",lines.iter().map(|line|&line.text).collect::<Vec<_>>());
         // Twenty-six close calls are one line, from the first of them to the last and resting on them all.
         let near_death=lines.iter().position(|line|line.evidence==(0..26).map(EventId).collect::<Vec<_>>()).unwrap();
         assert_eq!((lines[near_death].from,lines[near_death].to),(SimTime(0),SimTime(30)));assert!(lines[near_death].text.contains("many close calls"),"{}",lines[near_death].text);
@@ -1051,7 +1071,7 @@ mod tests {
         world.players[2].life=Life::Dead {at:SimTime(4*1440),event:EventId(4)};world.time=SimTime(6*1440);
         let lives=index(&world,&content);
         let told=|player:u32|lives.lines(PlayerId(player)).iter().filter(|line|line.text.contains("floor")||line.text.contains("clear")).map(|line|(line.from.day(),line.text.as_str(),line.evidence.clone())).collect::<Vec<_>>();
-        let (missed,helped)=("Missed the clear of the floor, though their heart was set on it.","Helped defeat the floor boss.");
+        let (missed,helped)=("Missed the clear of the floor, though their heart was set on it.","Was among those who brought down the floor boss.");
         assert_eq!(told(0),[(SimTime(2*1440).day(),missed,vec![EventId(3)]),(SimTime(6*1440).day(),helped,vec![EventId(5)])]);
         assert_eq!(told(1),[(SimTime(2*1440).day(),helped,vec![EventId(2)])]);
         assert!(told(2).is_empty(),"a floor that fell while they lived, without them, is nothing to say of every other life");

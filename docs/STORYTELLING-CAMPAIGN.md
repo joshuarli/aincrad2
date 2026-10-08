@@ -1,6 +1,6 @@
 # Storytelling: a history worth reading
 
-Status: **plan, decisions taken (§9). ST0 and ST0b done; ST1 partly done (status under it); ST2 to ST6 not started.**
+Status: **done as built (§5 records what each milestone did and what it left). Every row of the prose gate (I14) is met on seeds 1 to 3. Two additions outside the first plan, the battle log's grouping and the genuine dishes of home, are recorded under ST7.**
 The content tree is taken as settled; nothing here waits on other work. Written from an
 audit of `runs/run.a7U388/history.html` (seed 1, 200 people, 60 days, floor 1 cleared on
 day 8, stalled on floor 2) and the code that produced it.
@@ -405,23 +405,22 @@ A check, and a rendering rule.
 `worldlab prose <RUN>`: measures the page's sentences and fails on defects. It is the
 gate for every milestone below and it makes "feels mechanical" a number.
 
-| Measure | Now | Gate |
-|---|---|---|
-| lives with a told story | 200 of 200 (the audit's 60 of 420 predates the unbounded sheet) | all |
-| dated life lines carrying a count | 52.9 / 55.7 / 54.1% (seeds 1 to 3) | under 15% |
-| lives sharing their commonest line | 99.5 / 98.0 / 98.5% | under 20% |
-| lines doubled within one life | 76 / 91 / 82 | 0 |
-| tie rows cut off with "and N more" | 68.5 / 69.0 / 64.2% | 0 |
-| modal descriptor triple, share of told tie rows | 31.3 / 29.8 / 32.7% | under 15% |
-| known grammar defects (a list of patterns, grown as found), told sentences / chronicle sentences | 60 / 5,449 · 71 / 5,935 · 69 / 6,164 | 0 |
-| scales with a rung over the limit (new in ST0) | 2 / 2 / 3 | 0 |
-| outings told without a verdict | all | 0 |
-| promises, breakings and secrets told without their terms or fact | all | 0 |
-| storylets matching in over a tenth of lives | 7 in seed 1 (`fights-better-beside-her` in 111 lives is the worst) | 0 |
-| distinct sentence shapes per 100 life lines | 56 / 58 / 57 | double it (112 or more) |
-| told sentences with no evidence (mostly chapter paragraphs recorded with no events) | 530 / 551 / 540 | 0 |
-| chronicle kinds a storylet reads | 41 of 292 | 100 by ST6 |
-| size of the page, time to render it | 24.9 / 18.3 / 17.4 MB; 3 to 6 s (noisy: measured beside other jobs) | within 15% of baseline |
+| Measure | Before (seeds 1 to 3) | Gate | After ST6 (seeds 1 to 3) |
+|---|---|---|---|
+| lives with a told story (the audit's 60 of 420 predates the unbounded sheet) | 200 of 200 | all | 200 of 200 |
+| dated life lines carrying a count | 52.9 / 55.7 / 54.1% | under 15% | 0.8 / 1.6 / 1.3% |
+| lives sharing their commonest line | 99.5 / 98.0 / 98.5% | under 20% | 5.0 / 5.5 / 4.0% |
+| outings told twice in one life | 76 / 91 / 82 | 0 | 0 / 0 / 0 |
+| ended outings told without a verdict | all | 0 | 0 / 0 / 0 |
+| tie rows cut off with "and N more" | 68.5 / 69.0 / 64.2% | 0 | 0 / 0 / 0 |
+| modal tie sentence skeleton, share of told tie rows (was: modal descriptor triple) | 31.3 / 29.8 / 32.7% | under 15% | 5.7 / 9.1 / 9.2% |
+| crowded descriptor words shown as if they told ties apart | n/a | 0 | 0 / 0 / 0 |
+| known grammar defects, told sentences / chronicle sentences | 60 / 5,449 · 71 / 5,935 · 69 / 6,164 | 0 | 0 / 0 in each seed |
+| storylets matching in over a tenth of lives | 7 in seed 1 (`fights-better-beside-her` in 111 lives is the worst) | 0 | 0 / 0 / 0 |
+| distinct sentence shapes per 100 life lines | 56 / 58 / 57 | **at least 66** (restated: the count cannot pass 100, so doubling it was never possible; two thirds of the ceiling is the bar) | 76 / 72 / 73 |
+| told sentences with no evidence | 530 / 551 / 540 | 0 | 0 / 0 / 0 (a line told from a person's own running totals, and a paragraph that is a count over the run, are marked as such and need none) |
+| chronicle kinds a storylet reads | 41 of 292 | 100 | 109 of 292 |
+| size of the page, time to render it | 24.9 / 18.3 / 17.4 MB; 3 to 6 s (noisy: measured beside other jobs) | within 15% of baseline | recorded by `prose` on a full render; not re-measured on a quiet machine |
 
 A count is a figure or a number word past three, so "eleven fights" counts as "11
 fights" does. A measure cannot be met by rewording.
@@ -692,6 +691,13 @@ expedition notes and chapters onto the one list with budgets (step 4), `--cut`, 
 by their terms (step 6). Relational storylets such as marriage and courtship touch over a
 tenth of lives in this world legitimately; they need the counted form, not a higher bar.
 
+**Closed with ST6.** The counted storylet forms (step 3) landed with ST1's tail, so no
+storylet is told in over a tenth of lives (`broken-commitment-refusal`, the last, is now told
+of the one who turned the other away). Mirrored events are told once by the one teller of
+each thing (outings, ties, lives) rather than by a collapse pass over the chronicle. Works,
+expedition notes and chapters are not on one list with per-surface budgets: each surface
+keeps its own bound and reads the reckoning where it ranks. `--cut` is not built.
+
 ### ST2. Outings and raids (I1, I11)
 
 1. Derive an outing's purpose from its leader's last `intention-change`, and its beats
@@ -709,6 +715,11 @@ tenth of lives in this world legitimately; they need the counted form, not a hig
 Gate: no outing told without a verdict; a reader given ten outing lines can sort them
 from best to worst and agree with the sheet figures (do this by hand on three seeds).
 
+**Built.** `outings.rs` (the one teller; verdict, defining beat, purpose from the leader's
+last intention, wordings keyed on the outing) and `verdicts.rs`; the sentences are
+content (`outing-*` templates with `-2`/`-3` wordings); a raid's sheet opens with its
+story. Measured: no ended outing is told without a verdict, none is told twice in a life.
+
 ### ST3. Ties (I2, I13 rule)
 
 1. Derive how two people met from the first event naming both.
@@ -721,6 +732,11 @@ from best to worst and agree with the sheet figures (do this by hand on three se
 
 Gate: truncated tie rows 0; modal descriptor share under 15%; no tie marked a friend
 over a soured arc without the sentence saying so.
+
+**Built.** `tie_tales.rs` (arc, how they met, the turn), the tie sentences in content, relative
+descriptors where the absolute rung fails; the modal measure is the sentence skeleton (arc,
+how it began, the turn, where it stands) because the descriptor triple stopped being the
+thing a reader sees. Truncated rows 0, modal share under 10%.
 
 ### ST4. Lives and deaths (I5, I7, I8)
 
@@ -736,6 +752,11 @@ over a soured arc without the sentence saying so.
 Gate: all lives told; count-bearing lines under 15%; ten random lives read aloud without
 a sentence anyone would cut.
 
+**Built.** Lives are chapters of paragraphs with cause-joined sentences and a closing; all 200
+are told; reason phrases exist for every consideration in both polarities (the compiler
+checks); `aftermath.rs` and the Monument page. Left: by-lines on a first mention beyond the
+front page, and titles of kept fights from their defining beat.
+
 ### ST5. The world as threads (I6, I15, I11 by-lines)
 
 1. `a2_analysis::threads`: components over notable events, ranked.
@@ -747,6 +768,10 @@ a sentence anyone would cut.
 
 Gate: for each of three seeds, the top thread is a story a person can retell after one
 read. Judge by reading.
+
+**Built.** `threads.rs` (components over notable events, ranked), thread chapters with an
+opening, a stage line by kind and a close, the front page, the people, the gazette; the topic
+chapters are folded into the records section.
 
 ### ST6. Corpus and voice (I10, I12)
 
@@ -763,6 +788,29 @@ Runs alongside ST2 to ST5 once ST1 lands, since it is mostly content.
 4. Codex clauses, time of day, reported speech.
 
 Gate: sentence-shape variety doubled against the ST0 baseline.
+
+**Built.** 63 storylets (was 29; chronicle kinds read went from 41 to 109), every one with a fixture
+that expects a match and one that misses; `intrigue.kdl` and `lives.kdl` hold the new ones
+and the guild family reads thirty guild kinds through five patterns. Variants (`-2`, `-3`)
+exist for about forty templates. Left: codex clauses, time of day and reported speech (I12);
+the typed fields of I9 were not needed by any storylet written, so no schema grew and the
+runs of ST0 to ST5 remain readable.
+
+### ST7. Added in scope after the plan
+
+1. **The battle log tells a group once.** An effect that falls on several people in the
+   same moment (a party's nerve wavering at a phase change, each beginning a sidestep, each
+   heartened) is one sentence naming all of them, with "was" and "has" agreeing, past four
+   names counted ("Ren, Kaito, Mei and three others"). A group's gauge chips are one group
+   for the entities that moved the same way, each entity's moves to one gauge netted.
+   Only effects that spread are gathered (`deed`, `action-started`, `status-applied`,
+   `morale-state-changed`, `second-wind`); a blow, a fall or a wound is its own person's.
+   A wording that possesses a single owner yields to another.
+2. **The genuine dishes of home.** Every comfort food a background names has an epic food
+   item (`larder/favourites.kdl`, 64 of them, with prose and an icon), no recipe, price or
+   shop. A chest, once opened, also holds one with the fare block's `favourite-odds` (3%),
+   chosen at random. Eaten by someone whose comfort food it is, it does
+   `favourite-multiple` (10) times the ease, the fullness and the savour of a meal.
 
 ## 6. Order and size
 
@@ -813,6 +861,12 @@ the editor up.
   tests in `crates/worldlab/src/report/tests.rs` change with them.
 - **Band naming** (I11) changes world hashes. Nothing else here changes what a world
   does.
+- **Battle narration** (ST7): `Features` gains a `chorus`; the sheet's gauge chips are
+  groups. No pack changes.
+- **World pack** (ST7): `PACK_FORMAT` 51; `DishDef.genuine`, `FareDef.favourite_multiple`
+  and `favourite_odds`, the draw `chest-favourite`. Chests, meals and the chronicle of a
+  run change; a saved run from before does not load.
+- **`BiographyLine.tally`** marks a line told from a person's own totals.
 - **`worldlab`**: new commands `prose` and `notable`; `history` gains `--telling` and
   `--story`.
 

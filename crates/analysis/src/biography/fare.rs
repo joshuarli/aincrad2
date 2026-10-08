@@ -50,7 +50,7 @@ impl Context<'_> {
         let Some(fare)=self.content.fare.as_ref() else {return Vec::new();};
         let person=&self.world.players[player.index()];
         let at=match person.life {Life::Alive=>self.world.time,Life::Dead {at,..}=>at};
-        let line=|template:&'static str,values:Vec<(&'static str,Told)>,theme:Theme|Candidate {line:self.told(at,at,template,values,Vec::new()),emphasis:Emphasis::Recognition,theme,score:0,mandatory:false,living:false};
+        let line=|template:&'static str,values:Vec<(&'static str,Told)>,theme:Theme|Candidate {line:self.tallied(at,at,template,values),emphasis:Emphasis::Recognition,theme,score:0,mandatory:false,living:false};
         let mut lines=Vec::new();
         let unfed=person.larder.tally.days-person.larder.tally.fed_days;
         if u32::from(unfed)*2>u32::from(person.larder.tally.days) {lines.push(line("biography-table",vec![("{days}",self.count(usize::from(unfed)))],Theme::Table));}

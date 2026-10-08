@@ -38,16 +38,22 @@ template "biography-became-dependent" {
     text "Could no longer go a day without {habit}."
     many "Could no longer go a day without {habit}."
 }
+template "biography-became-dependent-2" { text "Reached the point of needing {habit} every day."; many "Reached the point of needing {habit} every day." }
+template "biography-became-dependent-3" { text "{habit} became a daily need."; many "{habit} became a daily need." }
 template "biography-got-out" {
     text "Went without {habit} until it let go."
     many "Went without {habit} until it let go."
 }
+template "biography-got-out-2" { text "Did without {habit} until it let go."; many "Did without {habit} until it let go." }
+template "biography-got-out-3" { text "Kept away from {habit} until it let go."; many "Kept away from {habit} until it let go." }
 template "biography-table" {
     text "Went without a proper meal on {days} days, more than not."
 }
 template "biography-habit" {
     text "Was a {word} user of {habit} by the end."
 }
+template "biography-habit-2" { text "{habit} had them in its hold by the end, to a {word} degree." }
+template "biography-habit-3" { text "By the end {habit} was a {word} part of their days." }
 // What someone drank over the whole life and what it cost them.
 template "biography-cup" {
     text "Drank {times} and was never drunk; {col} col went on it."

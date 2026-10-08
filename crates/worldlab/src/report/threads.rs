@@ -62,7 +62,7 @@ pub(super) fn chapters(tab:&Tab,reckoning:&Reckoning,stories:Vec<Story>)->Vec<Ch
     headlines.retain(|id|{let count=seen.entry(event(*id).kind).or_default();*count+=1;*count<=2});
     headlines.truncate(HEADLINES);
     if !headlines.is_empty() {
-        front.add(fill(tab,"front-headlines",&[]),[]);
+        front.add(fill(tab,"front-headlines",&[]),headlines.iter().copied());
         for id in &headlines {front.add(staged(tab,event(*id)),[*id]);}
         // The people: whoever appears first in the most notable events, with the deed that sets them apart.
         let mut weight=HashMap::<PlayerId,(i64,EventId)>::new();
@@ -75,7 +75,7 @@ pub(super) fn chapters(tab:&Tab,reckoning:&Reckoning,stories:Vec<Story>)->Vec<Ch
         let mut kinds=HashMap::<a2_base::ids::ChronicleKindId,usize>::new();
         people.retain(|(_,(_,deed))|{let count=kinds.entry(event(*deed).kind).or_default();*count+=1;*count<=2});
         people.truncate(PEOPLE);
-        front.add(fill(tab,"front-people",&[]),[]);
+        front.add(fill(tab,"front-people",&[]),people.iter().map(|(_,(_,deed))|*deed));
         for (who,(_,deed)) in people {front.add(fill(tab,"front-person",&[("{who}",ptok(who)),("{sentence}",said(tab,event(deed)))]),[deed]);}
         out.push(front);
     }
@@ -87,7 +87,7 @@ pub(super) fn chapters(tab:&Tab,reckoning:&Reckoning,stories:Vec<Story>)->Vec<Ch
         let who=history::player_name(world,content,thread.cast[0]).to_owned();
         let mut chapter=Chapter::new(fill(tab,&title_name,&[("{who}",who)]));
         let (first,last)=(event(thread.events[0]).time.day(),event(*thread.events.last().expect("a thread has events")).time.day());
-        chapter.add(fill(tab,"thread-open",&[("{first}",first.to_string()),("{last}",last.to_string()),("{cast}",names(saved,&thread.cast))]),[]);
+        chapter.add(fill(tab,"thread-open",&[("{first}",first.to_string()),("{last}",last.to_string()),("{cast}",names(saved,&thread.cast))]),thread.events.iter().copied().take(threads::STAGES));
         // The stages: its most notable events in the order they happened, with the stories of the story program that rest on it.
         let mut ranked:Vec<EventId>=thread.events.clone();ranked.sort_by_key(|id|(std::cmp::Reverse(score(*id)),*id));ranked.truncate(threads::STAGES);
         // The same thing said again and again is said once, with how often.
@@ -112,7 +112,7 @@ pub(super) fn chapters(tab:&Tab,reckoning:&Reckoning,stories:Vec<Story>)->Vec<Ch
         }
         items.sort_by_key(|(time,id,_,_)|(*time,*id));
         for (_,_,text,evidence) in items {chapter.add(text,evidence);}
-        chapter.add(fill(tab,"thread-close",&[("{day}",last.to_string())]),[]);
+        chapter.add(fill(tab,"thread-close",&[("{day}",last.to_string())]),thread.events.last().copied());
         out.push(chapter);
     }
     // Meanwhile: single notable events no thread holds, and stories none of them took in.

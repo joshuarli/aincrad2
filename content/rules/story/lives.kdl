@@ -1,0 +1,385 @@
+pack "story"
+
+// Shapes of homes, tables, outings, books and nerve in ordinary lives, written after they were seen in saved runs.
+
+storylet "named-heir-came-into-it" {
+    kind "observe"
+    stage "named" { kind "heir-named"; bind "owner" "o"; bind "heir" "h"; }
+    stage "left" { kind "loot-after-death"; bind "deceased" "o"; bind "heir" "h"; }
+    cast "h" "o"
+    weight 900
+    told "h" "Came into what {o} left them, as {o} had named them heir."
+    told "o" "Named {h} heir, and {h} came into what was left."
+    history "consequences" "{o} named {h} heir on day {named.day}, and {h} was left their belongings on day {left.day}."
+}
+fixture "named-heir-came-into-it" {
+    event "named" kind="heir-named" day=1 { owner 1; heir 2 }
+    event "left" kind="loot-after-death" day=6 { heir 2; deceased 1; piece 0; piece-kind 0 }
+    event "other" kind="loot-after-death" day=7 { heir 3; deceased 1; piece 1; piece-kind 0 }
+    expect "left" 2 1
+    miss "other" at="named"
+}
+
+storylet "the-one-who-came-every-time" {
+    kind "observe"
+    stage "outing" { kind "outing-kept"; bind "organizer" "o"; bind "guest" "g"; bind "outing" "c"; }
+    per "o" "g"
+    distinct "c"
+    at-least 4
+    cast "g" "o"
+    weight 700
+    told "g" "Came to every outing {o} asked them to." many="Came whenever {others} asked, {count} times over."
+    told "o" "Could count on {g} to come to their outings."
+    history "company" "{g} came to {o}'s outings again and again, the fourth by day {last-day}."
+}
+fixture "the-one-who-came-every-time" {
+    event "o1" kind="outing-kept" day=1 { organizer 1; guest 2; outing 1; pastime 0 }
+    event "o2" kind="outing-kept" day=2 { organizer 1; guest 2; outing 2; pastime 0 }
+    event "o3" kind="outing-kept" day=3 { organizer 1; guest 2; outing 3; pastime 0 }
+    event "o4" kind="outing-kept" day=4 { organizer 1; guest 2; outing 4; pastime 0 }
+    event "elsewhere" kind="outing-kept" day=5 { organizer 3; guest 2; outing 5; pastime 0 }
+    expect "o4" 2 1
+    miss "o3" at="tally"
+}
+
+storylet "stopped-coming-after-a-break" {
+    kind "observe"
+    stage "kept" { kind "outing-kept"; bind "organizer" "o"; bind "guest" "g"; }
+    stage "missed" { kind "outing-broken"; bind "absentee" "g"; bind "waiter" "o"; }
+    cast "o" "g"
+    weight 750
+    told "o" "Waited for {g}, who had come before and did not come this time."
+    told "g" "Had come to {o}'s outings, and then did not come."
+    history "company" "{g} had come to {o}'s outings, and on day {missed.day} did not."
+}
+fixture "stopped-coming-after-a-break" {
+    event "kept" kind="outing-kept" day=1 { organizer 1; guest 2; outing 0; pastime 0 }
+    event "missed" kind="outing-broken" day=4 { absentee 2; waiter 1; outing 1; pastime 0 }
+    event "stranger" kind="outing-broken" day=5 { absentee 3; waiter 1; outing 2; pastime 0 }
+    expect "missed" 1 2
+    miss "stranger" at="kept"
+}
+
+storylet "an-outing-made-up" {
+    kind "observe"
+    stage "missed" { kind "outing-broken"; bind "absentee" "a"; bind "waiter" "w"; }
+    stage "made-up" { kind "outing-kept"; bind "organizer" "w"; bind "guest" "a"; within "missed" days=14 }
+    cast "w" "a"
+    weight 700
+    told "w" "Was kept waiting by {a}, who made it up to them."
+    told "a" "Missed an outing with {w}, and made it up."
+    history "company" "{a} missed an outing with {w} on day {missed.day} and made it up on day {made-up.day}."
+}
+fixture "an-outing-made-up" {
+    event "missed" kind="outing-broken" day=1 { absentee 2; waiter 1; outing 0; pastime 0 }
+    event "made-up" kind="outing-kept" day=5 { organizer 1; guest 2; outing 1; pastime 0 }
+    event "other" kind="outing-kept" day=6 { organizer 3; guest 2; outing 2; pastime 0 }
+    expect "made-up" 1 2
+    miss "other" at="missed"
+}
+
+storylet "eating-alone-again-and-again" {
+    kind "observe"
+    stage "feast" { kind "feast-alone"; bind "celebrant" "p"; bind "event" "f"; }
+    per "p"
+    distinct "f"
+    at-least 8
+    cast "p"
+    weight 650
+    told "p" "Kept the feast days alone, again and again." many="Kept the feast days alone, {count} times."
+    history "company" "{p} kept eight feast days alone by day {last-day}."
+}
+fixture "eating-alone-again-and-again" {
+    event "f1" kind="feast-alone" day=1 { celebrant 1; feast 0 }
+    event "f2" kind="feast-alone" day=2 { celebrant 1; feast 0 }
+    event "f3" kind="feast-alone" day=3 { celebrant 1; feast 0 }
+    event "f4" kind="feast-alone" day=4 { celebrant 1; feast 0 }
+    event "f5" kind="feast-alone" day=5 { celebrant 1; feast 0 }
+    event "f6" kind="feast-alone" day=6 { celebrant 1; feast 0 }
+    event "f7" kind="feast-alone" day=7 { celebrant 1; feast 0 }
+    event "f8" kind="feast-alone" day=8 { celebrant 1; feast 0 }
+    expect "f8" 1
+    miss "f7" at="tally"
+}
+
+storylet "feasts-with-the-same-friend" {
+    kind "observe"
+    stage "feast" { kind "feast-kept"; bind "celebrant" "p"; bind "companion" "q"; bind "event" "f"; where "ne(p, q)"; }
+    per "p" "q"
+    distinct "f"
+    at-least 3
+    cast "p" "q"
+    weight 700
+    told "p" "Kept the feast days with {q}, three times over."
+    told "q" "Kept the feast days with {p}, three times over."
+    history "company" "{p} and {q} kept three feast days together by day {last-day}."
+}
+fixture "feasts-with-the-same-friend" {
+    event "f1" kind="feast-kept" day=1 { celebrant 1; companion 2; feast 0 }
+    event "f2" kind="feast-kept" day=3 { celebrant 1; companion 2; feast 1 }
+    event "f3" kind="feast-kept" day=5 { celebrant 1; companion 2; feast 2 }
+    event "elsewhere" kind="feast-kept" day=6 { celebrant 1; companion 3; feast 3 }
+    expect "f3" 1 2
+    miss "f2" at="tally"
+}
+
+storylet "the-rent-and-then-the-door" {
+    kind "observe"
+    stage "behind" { kind "rent-missed"; bind "tenant" "t"; bind "dwelling" "d"; }
+    stage "out" { kind "evicted"; bind "tenant" "t"; bind "dwelling" "d"; }
+    cast "t"
+    weight 800
+    told "t" "Fell behind with the rent, and was put out."
+    history "consequences" "{t} fell behind with the rent on day {behind.day} and was put out on day {out.day}."
+}
+fixture "the-rent-and-then-the-door" {
+    event "behind" kind="rent-missed" day=1 { tenant 1; housemates 2; dwelling 4 }
+    event "out" kind="evicted" day=8 { tenant 1; housemates 2; dwelling 4 }
+    event "elsewhere" kind="evicted" day=9 { tenant 1; housemates 2; dwelling 5 }
+    expect "out" 1
+    miss "elsewhere" at="behind"
+}
+
+storylet "a-shared-home-given-up" {
+    kind "observe"
+    stage "moved-in" { kind "household-formed"; bind "joiner" "j"; bind "dwelling" "d"; }
+    stage "moved-out" { kind "household-split"; bind "leaver" "j"; bind "dwelling" "d"; within "moved-in" days=20 }
+    cast "j"
+    weight 650
+    told "j" "Moved into a shared home, and moved out of it again."
+    history "company" "{j} moved into a shared home on day {moved-in.day} and out of it on day {moved-out.day}."
+}
+fixture "a-shared-home-given-up" {
+    event "in" kind="household-formed" day=1 { joiner 1; housemates 2; dwelling 4 }
+    event "out" kind="household-split" day=9 { leaver 1; housemates 2; dwelling 4 }
+    event "late" kind="household-split" day=40 { leaver 1; housemates 2; dwelling 4 }
+    expect "out" 1
+    miss "late" at="moved-in"
+}
+
+storylet "a-name-earned-and-lost" {
+    kind "observe"
+    stage "earned" { kind "lifestyle-earned"; bind "holder" "p"; bind "lifestyle" "l"; }
+    stage "lost" { kind "lifestyle-lost"; bind "holder" "p"; bind "lifestyle" "l"; }
+    cast "p"
+    weight 650
+    told "p" "Came to be known for a way of life, and then let it go."
+    history "company" "{p} earned a name for a way of life on day {earned.day} and lost it on day {lost.day}."
+}
+fixture "a-name-earned-and-lost" {
+    event "earned" kind="lifestyle-earned" day=1 { holder 1; lifestyle 4 }
+    event "lost" kind="lifestyle-lost" day=9 { holder 1; lifestyle 4 }
+    event "another" kind="lifestyle-lost" day=10 { holder 1; lifestyle 5 }
+    expect "lost" 1
+    miss "another" at="earned"
+}
+
+storylet "changed-a-great-deal" {
+    kind "observe"
+    stage "drift" { kind "trait-drift"; bind "who" "p"; bind "event" "d"; }
+    per "p"
+    distinct "d"
+    at-least 4
+    cast "p"
+    weight 600
+    told "p" "Was changed by what happened to them, more than once." many="Was changed by what happened to them, {count} times over."
+    history "company" "{p} had been changed by events four times by day {last-day}."
+}
+fixture "changed-a-great-deal" {
+    event "d1" kind="trait-drift" day=1 { who 1; change 100; trait 0 }
+    event "d2" kind="trait-drift" day=2 { who 1; change -100; trait 1 }
+    event "d3" kind="trait-drift" day=3 { who 1; change 100; trait 0 }
+    event "d4" kind="trait-drift" day=4 { who 1; change 100; trait 2 }
+    expect "d4" 1
+    miss "d3" at="tally"
+}
+
+storylet "behind-with-the-rent-again-and-again" {
+    kind "observe"
+    stage "behind" { kind "rent-missed"; bind "tenant" "t"; bind "event" "r"; }
+    per "t"
+    distinct "r"
+    at-least 3
+    cast "t"
+    weight 600
+    told "t" "Fell behind with the rent again and again."
+    history "consequences" "{t} fell behind with the rent three times by day {last-day}."
+}
+fixture "behind-with-the-rent-again-and-again" {
+    event "r1" kind="rent-missed" day=1 { tenant 1; housemates 2; dwelling 4 }
+    event "r2" kind="rent-missed" day=8 { tenant 1; housemates 2; dwelling 4 }
+    event "r3" kind="rent-missed" day=15 { tenant 1; housemates 2; dwelling 4 }
+    expect "r3" 1
+    miss "r2" at="tally"
+}
+
+storylet "luck-ran-their-way" {
+    kind "observe"
+    stage "turn" { kind "fortune"; bind "who" "p"; bind "event" "f"; }
+    per "p"
+    distinct "f"
+    at-least 3
+    cast "p"
+    weight 600
+    told "p" "Met a turn of fortune three times over."
+    history "company" "{p} met a turn of fortune for the third time by day {last-day}."
+}
+fixture "luck-ran-their-way" {
+    event "t1" kind="fortune" day=1 { who 1; turn 0; lean 10 }
+    event "t2" kind="fortune" day=3 { who 1; turn 1; lean 10 }
+    event "t3" kind="fortune" day=5 { who 1; turn 0; lean 10 }
+    expect "t3" 1
+    miss "t2" at="tally"
+}
+
+storylet "comeback-after-comeback" {
+    kind "observe"
+    stage "back" { kind "fight-comeback"; bind "who" "p"; bind "event" "c"; }
+    per "p"
+    distinct "c"
+    at-least 12
+    cast "p"
+    weight 700
+    told "p" "Won fights from behind again and again." many="Won fights from behind {count} times."
+    history "company" "{p} won twelve fights from behind by day {last-day}."
+}
+fixture "comeback-after-comeback" {
+    event "c1" kind="fight-comeback" day=1 { who 1 }
+    event "c2" kind="fight-comeback" day=1 minute=10 { who 1 }
+    event "c3" kind="fight-comeback" day=1 minute=20 { who 1 }
+    event "c4" kind="fight-comeback" day=1 minute=30 { who 1 }
+    event "c5" kind="fight-comeback" day=2 { who 1 }
+    event "c6" kind="fight-comeback" day=2 minute=10 { who 1 }
+    event "c7" kind="fight-comeback" day=2 minute=20 { who 1 }
+    event "c8" kind="fight-comeback" day=2 minute=30 { who 1 }
+    event "c9" kind="fight-comeback" day=3 { who 1 }
+    event "c10" kind="fight-comeback" day=3 minute=10 { who 1 }
+    event "c11" kind="fight-comeback" day=3 minute=20 { who 1 }
+    event "c12" kind="fight-comeback" day=3 minute=30 { who 1 }
+    expect "c12" 1
+    miss "c11" at="tally"
+}
+
+
+storylet "a-book-bought-and-read" {
+    kind "observe"
+    stage "bought" { kind "book-bought"; bind "buyer" "b"; bind "book" "k"; }
+    stage "read" { kind "book-read"; bind "reader" "b"; bind "book" "k"; }
+    cast "b"
+    weight 650
+    told "b" "Bought a book, and read it."
+    history "work" "{b} bought a book on day {bought.day} and read it on day {read.day}."
+}
+fixture "a-book-bought-and-read" {
+    event "bought" kind="book-bought" day=1 { buyer 1; book 0; book-kind 0 }
+    event "read" kind="book-read" day=2 { reader 1; book 0; book-kind 0; lessons-learned 1 }
+    event "other" kind="book-read" day=3 { reader 1; book 1; book-kind 0; lessons-learned 1 }
+    expect "read" 1
+    miss "other" at="bought"
+}
+
+storylet "a-book-sold-and-read" {
+    kind "observe"
+    stage "sold" { kind "book-sold"; bind "seller" "s"; bind "buyer" "b"; bind "book" "k"; }
+    stage "read" { kind "book-read"; bind "reader" "b"; bind "book" "k"; }
+    cast "s" "b"
+    weight 700
+    told "s" "Sold a book to {b}, who read it."
+    told "b" "Bought a book from {s}, and read it."
+    history "work" "{s} sold a book to {b} on day {sold.day}, and {b} read it on day {read.day}."
+}
+fixture "a-book-sold-and-read" {
+    event "sold" kind="book-sold" day=1 { seller 1; buyer 2; book 0; book-kind 0; sale 0; price 30 }
+    event "read" kind="book-read" day=3 { reader 2; book 0; book-kind 0; lessons-learned 1 }
+    event "other" kind="book-read" day=4 { reader 3; book 0; book-kind 0; lessons-learned 1 }
+    expect "read" 1 2
+    miss "other" at="sold"
+}
+
+storylet "an-errand-seen-through" {
+    kind "observe"
+    stage "taken" { kind "quest-taken"; bind "quester" "q"; bind "quest" "n"; }
+    stage "done" { kind "quest-completed"; bind "quester" "q"; bind "quest" "n"; }
+    cast "q"
+    weight 600
+    told "q" "Took an errand and saw it through."
+    history "work" "{q} took an errand on day {taken.day} and finished it on day {done.day}."
+}
+fixture "an-errand-seen-through" {
+    event "taken" kind="quest-taken" day=1 { quester 1; quest 2 }
+    event "done" kind="quest-completed" day=4 { quester 1; quest 2; reward 0; reward-kind 0 }
+    event "other" kind="quest-completed" day=5 { quester 1; quest 3; reward 0; reward-kind 0 }
+    expect "done" 1
+    miss "other" at="taken"
+}
+
+storylet "the-march-that-was-surprised" {
+    kind "observe"
+    stage "surprise" { kind "boss-surprise"; bind "raiders" "a"; }
+    stage "retreat" { kind "boss-retreat"; bind "raiders" "a"; within "surprise" days=1 }
+    cast "a"
+    weight 800
+    told "a" "Was caught out by the boss's ways, and turned back with the rest."
+    history "reach" "A march was caught out by the boss's ways and turned back on day {retreat.day}."
+}
+fixture "the-march-that-was-surprised" {
+    event "surprise" kind="boss-surprise" day=1 { raiders 1 2; phase 1; plan "location-exists" "Hidden Hollow"; confidence 500 }
+    event "retreat" kind="boss-retreat" day=1 minute=30 { raiders 1 2; boss 0 }
+    event "stranger" kind="boss-retreat" day=2 { raiders 3 4; boss 0 }
+    expect "retreat" 1
+    miss "stranger" at="surprise"
+}
+
+
+
+storylet "friendship-that-became-more" {
+    kind "observe"
+    stage "friends" { kind "friend-added"; bind "befriender" "a"; bind "friend" "b"; }
+    stage "close" { kind "intimacy-shared"; bind "lover" "a"; bind "partner" "b"; within "friends" days=30 }
+    cast "a" "b"
+    weight 700
+    told "a" "Made a friend of {b}, and grew closer."
+    told "b" "Was befriended by {a}, and grew closer to them."
+    history "company" "{a} befriended {b} on day {friends.day}, and they grew close on day {close.day}."
+}
+fixture "friendship-that-became-more" {
+    event "friends" kind="friend-added" day=1 { befriender 1; friend 2; promise 0 }
+    event "close" kind="intimacy-shared" day=9 { lover 1; partner 2; promise 1 }
+    event "other" kind="intimacy-shared" day=10 { lover 3; partner 2; promise 2 }
+    expect "close" 1 2
+    miss "other" at="friends"
+}
+
+storylet "a-fortune-lost-then-the-roof" {
+    kind "observe"
+    stage "loss" { kind "wealth-loss"; bind "who" "p"; }
+    stage "out" { kind "evicted"; bind "tenant" "p"; within "loss" days=20 }
+    cast "p"
+    weight 800
+    told "p" "Lost most of what they had, and then their home."
+    history "consequences" "{p} lost most of their wealth on day {loss.day} and their home on day {out.day}."
+}
+fixture "a-fortune-lost-then-the-roof" {
+    event "loss" kind="wealth-loss" day=1 { who 1; loss 600 }
+    event "out" kind="evicted" day=9 { tenant 1; housemates 2; dwelling 4 }
+    event "other" kind="evicted" day=10 { tenant 3; housemates 2; dwelling 4 }
+    expect "out" 1
+    miss "other" at="loss"
+}
+
+storylet "died-soon-after-a-level" {
+    kind "observe"
+    stage "level" { kind "level-reached"; bind "who" "p"; }
+    stage "death" { kind "death"; bind "who" "p"; within "level" days=2 }
+    cast "p"
+    weight 850
+    told "p" "Died within two days of reaching a new level."
+    history "consequences" "{p} reached a new level on day {level.day} and died on day {death.day}."
+}
+fixture "died-soon-after-a-level" {
+    event "level" kind="level-reached" day=1 { who 1; value 5 }
+    event "death" kind="death" day=2 { who 1; cause 0 }
+    event "late" kind="death" day=9 { who 1; cause 0 }
+    expect "death" 1
+    miss "late" at="level"
+}

@@ -88,7 +88,7 @@ impl Context<'_> {
     }
     fn last_day(&self,player:PlayerId)->SimTime {match self.world.players[player.index()].life {Life::Alive=>self.world.time,Life::Dead {at,..}=>at}}
     fn chapter(&self,from:SimTime,to:SimTime,frame:&'static str,values:Vec<(&'static str,Told)>,theme:Theme,score:i64)->Candidate {
-        Candidate {line:self.told(from,to,frame,values,Vec::new()),emphasis:Emphasis::Recognition,theme,score,mandatory:false,living:false}
+        Candidate {line:self.tallied(from,to,frame,values),emphasis:Emphasis::Recognition,theme,score,mandatory:false,living:false}
     }
     /// Every line a working life could be told in. The frames of the chapter that was the
     /// person's living are marked, so that one of them is told whatever else is: a trade

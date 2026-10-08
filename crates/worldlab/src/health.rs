@@ -330,7 +330,7 @@ mod tests {
 
     #[test]
     fn an_uncleared_floor_has_no_clear_time_rank_observation() {
-        let mut content=crate::test_support::content().clone();content.population.count=1000;let world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        let mut content=crate::test_support::content().clone();content.population.count=1000;let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.set_telling(crate::test_support::telling(&content));
         let story=a2_story::StoryPack {world_fingerprint:content.fingerprint(),definition:a2_story::ProgramDef::default()};
         let mut saved=SavedRun {root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:1,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),players:world.players.len() as u32,day_cap:180,end_reason:"running".into(),final_hash:String::new(),elapsed_micros:0,profile:None,floors:Vec::new()},
             battle:(*world.battle).clone(),text:a2_battle_text::NarrationPack::default(),story_program:story.program().unwrap(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,recognised:Default::default(),content,world,inputs:Vec::new(),floors:Vec::new(),decisions:Vec::new()};

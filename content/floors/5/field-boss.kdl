@@ -204,5 +204,5 @@ text {
     term "ability" "the-buried-centurion-false-crest-lift" "false crest lift"
     term "equipment" "the-buried-centurion-weapon-1" "stone fists"
     term "equipment" "the-buried-centurion-weapon-2" "claws"
-    term "species" "the-buried-centurion" "the buried centurion" plural="the buried centurions"
+    term "species" "the-buried-centurion" "buried centurion" plural="buried centurions"
 }

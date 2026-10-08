@@ -453,6 +453,17 @@ told ties (five by rank, five by a seeded draw, the same for one run every time)
 every death, as plain text. A grammar defect found by reading is added to the pattern
 list in `report/prose.rs` with the sentence that showed it.
 
+`prose` states its gates as numbers (shapes at least 66 per 100 life lines, at least 100 chronicle
+kinds read by a storylet). A line a person's own totals tell (`BiographyLine.tally`) and a paragraph
+that is a count over the run need no event; every other sentence must carry one.
+
+### `notable`
+
+`notable <run> [--top N] [--explain EVENT]` prints the most notable events of a run with the
+parts of each score (rarity, consequence, stakes, novelty, closure), and `--explain` says why
+one event scored as it did. The history page's threads, front page, people and gazette, the
+Monument and every life's editor read the same reckoning.
+
 `health` also reports, per seed, the share of events with a recorded cause and with a
 second link (by kind in `health.json`) and the crowding of the warmth, trust and respect
 words.

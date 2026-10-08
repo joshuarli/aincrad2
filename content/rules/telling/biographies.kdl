@@ -88,6 +88,8 @@ template "biography-count-3" {
 template "biography-death" {
     text "Died in {location}."
 }
+template "biography-death-2" { text "Died in {location}." }
+template "biography-death-3" { text "Their life ended in {location}." }
 template "biography-death-misinformed" {
     text "Died in {location} after acting on misinformation."
 }
@@ -133,6 +135,8 @@ template "biography-cause-other-close-call" {
 template "biography-boss-clear" {
     text "Helped defeat the floor boss."
 }
+template "biography-boss-clear-2" { text "Was among those who brought down the floor boss." }
+template "biography-boss-clear-3" { text "Stood in the room when the floor boss fell." }
 template "biography-boss-attempt" {
     text "Joined an attempt on the floor boss."
     many "Joined {count} attempts on the floor boss."
@@ -194,6 +198,8 @@ template "biography-treated" {
     text "Had wounds set and dressed by {other} in {location}."
     many "Had wounds set and dressed by {other} in {location}, {times} in all."
 }
+template "biography-treated-2" { text "{other} set and dressed their wounds in {location}."; many "{other} set and dressed their wounds in {location}, {times} in all." }
+template "biography-treated-3" { text "Was patched up by {other} in {location}."; many "Was patched up by {other} in {location}, {times} in all." }
 template "biography-loot-claim" {
     text "Did most of the killing in {location} and watched the prize go to {other}."
     many "Did most of the killing in {location} and watched the prize go to {other}, {times} in all."
