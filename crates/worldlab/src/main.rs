@@ -14,6 +14,7 @@ mod stage_health;
 mod balance_markers;
 mod marker_life;
 mod marker_catalogue;
+mod marker_campaigns;
 mod marker_economy;
 mod marker_combat;
 mod marker_knowledge;

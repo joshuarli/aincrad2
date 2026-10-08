@@ -305,7 +305,7 @@ mod tests {
         let wake=u32::from(world.content.leisure.day.wake);
         let first_morning=a2_base::time::MINUTES_PER_DAY-a2_base::time::T0_MINUTE_OF_DAY+wake;
         for (at,until) in [(SimTime::ZERO,first_morning),(SimTime(first_morning-1),first_morning),(SimTime(first_morning),first_morning+a2_base::time::MINUTES_PER_DAY)] {
-            world.time=at;
+            world.move_clock(at);
             let source=cause(&world);
             let event=world.record(Receipt::Broke {who:P,entry:row.id,strain:source},world.players[P.index()].body.location);
             world.nerve_outcome(P,&row,event);
@@ -318,7 +318,7 @@ mod tests {
         assert_eq!(restored.hash(),world.hash());
         let mut previous=world.snapshot();previous[4..8].copy_from_slice(&39u32.to_le_bytes());
         assert!(World::restore(&world.content,&world.battle,&previous).unwrap_err().contains(&format!("snapshot format 39, expected {}",crate::world::SAVE_FORMAT)));
-        world.time=world.players[P.index()].nerve.course.no_rest_until;
+        world.move_clock(world.players[P.index()].nerve.course.no_rest_until);
         assert_eq!(world.observe_nerve(P).no_rest_until,None);
     }
 

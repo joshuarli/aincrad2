@@ -50,6 +50,7 @@ pub(super) fn observe(context:&Context<'_>)->Result<Value> {
     rows.extend(marker_combat::observe(context)?);
     rows.extend(marker_knowledge::observe(context)?);
     rows.extend(marker_mind::observe(context)?);
+    rows.extend(marker_campaigns::observe(context)?);
     for row in &mut rows {
         let day=row["day"].as_u64().and_then(|day|u32::try_from(day).ok());
         let world=if let Some(day)=day {context.day(day)} else {

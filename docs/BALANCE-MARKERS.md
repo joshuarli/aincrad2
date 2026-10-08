@@ -477,3 +477,99 @@ Not balance, but nothing above can be read without it.
 | Turns the world refused | at most 1% | at most 1% | at most 1% |
 | Living people at their belief limit | at most 5% | at most 5% | at most 5% |
 | People in sustained waiting that health flags | at most 1% | at most 0.5% | at most 0.5% |
+
+## Integrated mechanics
+
+These are watch markers for the integrated company and personal mechanics. Uptake
+and function are reported separately: membership is not evidence of a standard's
+use, publishing an order is not proof of obedience, an accusation is not a crime,
+and a permanent nerve mark is not a current nerve grade. No numeric uptake targets
+are invented here. `listed` retains the reading and its opportunity denominator for
+review. Effective nerve V remains operationally absent through day 30; that watch
+band diagnoses its distribution and causes and imposes no simulation cap.
+
+Each row includes a stable `mechanic_id`, typed source, cohort and dimensions. Day
+readings use the existing checkpoint rules. Event readings are cumulative through
+the actual read minute. No eligible opportunities means unobserved, with a reason;
+a known empty uptake numerator over a nonempty population is an observed zero.
+
+| Marker | Day 7 | Day 14 | Day 30 |
+|---|---:|---:|---:|
+| Living members of travelling companies | listed | listed | listed |
+| Companies registered as guilds | listed | listed | listed |
+| Registered guilds with occupied offices | listed | listed | listed |
+| Registered guilds with squads | listed | listed | listed |
+| Combat standards actually used | listed | listed | listed |
+| Guild orders entering fights | listed | listed | listed |
+| Guild bounties collected | listed | listed | listed |
+| Registered guilds with halls | listed | listed | listed |
+| Built guild works currently lit | listed | listed | listed |
+| Thefts with witness or possession testimony | listed | listed | listed |
+| Accused people reaching a posting | listed | listed | listed |
+| Living people carrying an orange or red mark | listed | listed | listed |
+| Duel invitations ending in a completed duel | listed | listed | listed |
+| Player attacks ending in a kill | listed | listed | listed |
+| Living people who found a moment | listed | listed | listed |
+| Moment findings shared with someone | listed | listed | listed |
+| Made keepsakes given to someone else | listed | listed | listed |
+| Living people with an earned journal way | listed | listed | listed |
+| Living people currently inspired | listed | listed | listed |
+| Recorded cooking and fishing contests | listed | listed | listed |
+| Retained work contests yielding above-plain quality | listed | listed | listed |
+| Living people who completed a date | listed | listed | listed |
+| Living people currently married | listed | listed | listed |
+| Marriages whose partners shared intimacy | listed | listed | listed |
+| Marriages with a recorded fidelity breach | listed | listed | listed |
+| Recorded fidelity breaches learned by a nonparticipant | listed | listed | listed |
+| Marriages ending in separation | listed | listed | listed |
+| Marriages ending in widowhood | listed | listed | listed |
+| Fame history covers every subject and calendar day | listed | listed | listed |
+| Fame history agrees with sparse held deeds and sealed checkpoints | listed | listed | listed |
+| Retained group fights with cover or switch teamwork | listed | listed | listed |
+| Current effective nerve V among living people | none | none | none |
+| Reached effective nerve V among initial people | none | none | none |
+| Reached effective nerve V among people still living | none | none | none |
+| First effective nerve V, in days | listed | listed | listed |
+| Recorded strain and relief with exact source attribution | listed | listed | listed |
+
+Guild standards join distinct company/standard choices to completed-fight use
+receipts. Order readings examine recipients in retained frozen fight setups and
+report entry into combat, without attributing obedience or causal benefit. Bounties
+use their objective guild-funded escrow ledger. Halls and lit works report present
+availability; no facility-use benefit is inferred. Crime and violence use objective
+ledgers, while testimony is explicitly the share of distinct accused people reaching
+a posting. Duel denominators exclude invitations still pending before their window
+ends. Relationship readings use actual bonds and completed private receipts;
+nonparticipant discovery must name an actual recorded breach and a positive claim.
+
+Whimsy covers discovered and shared moments, keepsakes, earned journal ways,
+unexpired inspiration, and committed cooking/fishing contest counts. Work-quality
+readings use retained records with grade 4 or 5, above plain grade 3; they are labelled
+as a retained sample. Group teamwork replays only retained, verified fight inputs,
+checks their digest, and counts cover of another player or a timely same-side switch.
+The read-side replay cache avoids repeating a retained fight across checkpoints.
+Unretained fights cannot be credited with a replayed outcome or population rate.
+
+The nerve rows include an early series at days 1, 3, 7, 14 and 30 with exact available
+snapshot minutes, current effective-band counts and unique lifetime incidence.
+Nerve V is band 5, never character level 5 or a permanent mark's grade. Incidence
+counts each person once, separately among the initial population and people living
+at the checkpoint. Crossing receipts and retained crossing peaks preserve interim
+combat V that can ease before the terminal passive sample. Complete initial passive
+capture also preserves effective-band changes due to modifiers. The first attainment
+minute is the earliest live crossing receipt or passive V observation; missing
+attainment time is unobserved, never zero days.
+
+Strain and relief retain gross changes from every ordered resulting-stress receipt,
+starting from the initial passive stress, rather than subtracting two distant
+snapshots. Source IDs come from typed stress-cause fields. Changes after a recorded
+death are excluded, inconsistent or unknown preceding values are reported, and
+unattributed relief keeps an explicit null source. This exposes fight, betrayal and
+other causes without confusing a changed band with a changed stress value.
+
+Fame coverage checks every original subject's calendar cells, including deceased
+subjects and days without a decision. Parity reduces living holders' sparse deed
+subjects once, then compares current totals and sealed previous-day checkpoint
+cells. It never calls `World::fame` once per person per day. The current calendar day
+is explicitly partial; earlier days are compared after their following boundary.
+Missing historical checkpoints keep parity unobserved with the unchecked days listed.

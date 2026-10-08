@@ -472,7 +472,9 @@ impl World {
             let ground=match c.proposal {Proposal::RaidSignup {boss}=>Some(self.content.bosses[boss.index()].location),Proposal::Escort {to,..}=>Some(to),Proposal::Meet {at,..}=>Some(at),_=>None};
             let event=self.record_with_evidence(Receipt::CommitmentRefused {refuser:player,proposer:msg.from,promise:c.id,ground},self.players[player.index()].body.location,reasons,None);
             self.relation_effect(msg.from,player,RelRuleName::RefusedMyProposal,event,Some(c.id));
-            self.witness_refusal(event,player);
+            // Only these proposals ask the recipient to provide assistance.
+            // Declining an invitation or negotiation breaks no accepted word.
+            if matches!(c.proposal,Proposal::Commission {..}|Proposal::Escort {..}) {self.witness_refusal(event,player);}
         }
         self.standing.messages[message.index()].read=true;self.players[player.index()].standing.inbox.retain(|id|*id!=message);
         Ok(())
@@ -1237,6 +1239,52 @@ mod tests {
     fn belief(value:i32,confidence:i32,source:Source)->Belief {Belief {key:FactKey {kind:FactKindId(0),a:0,b:0},value,confidence:Permille::new(confidence),source,hops:1,learned:SimTime::ZERO,contested:false}}
     fn window()->Window {Window {start:SimTime(10),end:SimTime(100)}}
     fn reply_latest(w:&mut World,to:PlayerId) {let msg=*w.players[to.index()].standing.inbox.last().unwrap();w.reply(to,msg,true).unwrap();}
+
+    fn known_help_recipient()->(World,LocationId,Window,FactKey) {
+        static CONTENT:std::sync::OnceLock<Content>=std::sync::OnceLock::new();
+        let mut content=CONTENT.get_or_init(||a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap()).clone();
+        content.population.count=3;content.population.cast=false;content.population.friend_count=0;
+        let mut world=World::new(&content,crate::combat::tests::battle_pack(),751);world.queue.clear();
+        let at=world.content.locations.iter().find(|location|location.kind==LocationKind::Town).unwrap().id;
+        for person in &mut world.players {person.body.location=at;person.activity=None;person.beliefs.clear();person.sheet.traits.clear();person.nerve.stress=0;}
+        let deed=world.content.deeds.iter().find(|deed|deed.name=="boss-last-attack").unwrap().id;
+        let key=FactKey {kind:world.content.runtime.fact(FactName::Deed).unwrap(),a:1,b:u32::from(deed.0)};
+        world.learn(PlayerId(0),Belief {key,value:2,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});world.sync_fame_fixture();
+        assert!(world.fame(PlayerId(1))>=world.content.renown.cost_threshold);
+        let window=Window {start:world.time.plus_minutes(1),end:world.time.plus_minutes(60)};(world,at,window,key)
+    }
+
+    #[test]
+    fn ordinary_invitation_and_negotiation_refusals_do_not_claim_refused_help_or_strain() {
+        let (base,at,window,fact)=known_help_recipient();
+        for proposal in [Proposal::PartyInvite,Proposal::Meet {at,window:window.clone()},Proposal::Exchange {give:Bundle {goods:vec![Good::Col {amount:1}]},want:Bundle {goods:vec![Good::Col {amount:1}]},at,window:window.clone()},Proposal::Bribe {amount:1,purpose:a2_protocol::BribePurpose::Silence {fact:fact.into()},at,window:window.clone()}] {
+            let mut world=base.clone();let label=format!("{proposal:?}");world.propose(PlayerId(0),PlayerId(1),proposal,None).unwrap();
+            let message=*world.players[1].standing.inbox.last().unwrap();let before=world.players[1].nerve.stress;world.reply(PlayerId(1),message,false).unwrap();
+            let refusal=world.content.renown.refusal_deed.unwrap();assert_eq!(world.players[1].nerve.stress,before,"{label}");assert_eq!(world.players[1].renown.deeds.get(refusal.index()).copied().unwrap_or(0),0,"{label}");
+            assert!(!world.players.iter().any(|person|person.beliefs.iter().any(|belief|belief.key==FactKey {kind:fact.kind,a:1,b:u32::from(refusal.0)})),"{label}");
+            assert!(world.chronicle.iter().any(|event|world.content.chronicle_kinds[event.kind.index()].name=="commitment-refused"&&event.actors==vec![PlayerId(1),PlayerId(0)]),"{label}");
+            assert!(world.standing.commitments[0].obligations.iter().all(|obligation|obligation.status==OStatus::Void),"{label}");
+            assert!(world.players[0].relations.iter().any(|tie|tie.to==PlayerId(1)),"{label}");
+        }
+    }
+
+    #[test]
+    fn known_commission_and_escort_refusals_still_cost_name_and_strain() {
+        let (base,at,window,_)=known_help_recipient();
+        let recipe=base.content.recipes.iter().find(|recipe|recipe.batch_days==0&&matches!(base.content.output(recipe),Some(a2_content::making::Output::Graded(_)))).unwrap().id;
+        for proposal in [Proposal::Commission {recipe,item:None,materials:Bundle {goods:Vec::new()},payment:Bundle {goods:Vec::new()},at,window:window.clone()},Proposal::Escort {to:at,payment:Bundle {goods:Vec::new()},window:window.clone()}] {
+            let mut world=base.clone();world.propose(PlayerId(0),PlayerId(1),proposal,None).unwrap();let message=*world.players[1].standing.inbox.last().unwrap();let before=world.players[1].nerve.stress;
+            world.reply(PlayerId(1),message,false).unwrap();assert!(world.players[1].nerve.stress>before);let deed=world.content.renown.refusal_deed.unwrap();assert_eq!(world.players[1].renown.deeds[deed.index()],1);
+        }
+    }
+
+    #[test]
+    fn a_known_accepted_meeting_failure_still_costs_name_and_strain() {
+        let (mut world,at,window,_)=known_help_recipient();world.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at,window:window.clone()},None).unwrap();reply_latest(&mut world,PlayerId(1));
+        world.players[1].body.location=world.content.locations.iter().find(|location|location.id!=at).unwrap().id;world.time=window.end;let before=world.players[1].nerve.stress;world.deadline(CommitmentId(0));
+        assert!(world.standing.commitments[0].obligations.iter().any(|obligation|obligation.who==PlayerId(1)&&matches!(obligation.status,OStatus::Broken(_))));assert!(world.players[1].nerve.stress>before);
+        let deed=world.content.deeds.iter().find(|deed|deed.name=="broken-word").unwrap().id;assert!(world.players[1].renown.deeds[deed.index()]>0);
+    }
 
     #[test]
     fn retained_learning_keeps_receipt_cause_order_with_repeated_inputs() {

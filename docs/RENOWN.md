@@ -29,8 +29,8 @@ Existing discoveries, rescues, last attacks, leadership of clears, first floors,
 abandonment, masterworks, named catches, lessons and a hundred wounds mended carry authored deeds. Deeds
 retain the existing belief cap, gossip, confidence and per-kind decay machinery.
 Name and regard influence proposals with belief reasons, raid distrust, selecting a
-smith or material seller, and invitations. Known refusals and failures cost their
-name and strain; rival names bring envy. The board retains its weekly history and
+smith or material seller, and invitations. Known refusals of assistance and failures
+cost their name and strain; rival names bring envy. The board retains its weekly history and
 teaches its delayed claims when read in town.
 
 Karma consequences are private and settle each day. Every chance row has an explicit
@@ -161,8 +161,12 @@ a brag's confidence.
 
 ### 2.4 What it costs
 
-- **Asked.** The known are asked for help, for col, to lead, to settle things. A
-  refusal is noticed, and enough of them is a small deed of its own.
+- **Asked.** The known are asked to provide assistance. Refusing a commission or
+  escort is noticed and carries the authored `refused-help` deed and failure strain.
+  Ordinary invitations, negotiations and offers of goods or training remain
+  unaccepted proposals when declined: their receipts and relationship effects
+  remain, but they carry no refused-help deed or its strain. A broken accepted
+  promise or another damaging deed still carries the authored failure cost.
 - **Watched.** A known person's failure is a deed where a nobody's is nothing, and it
   strains them more ([STRESS.md](STRESS.md) §6.1).
 - **Envied.** A great name sours the ties of those who think it was theirs to have.
