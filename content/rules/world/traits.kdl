@@ -1,2 +1,965 @@
 pack "world"
 
+// Maintained by hand: the ways of life a tavern's house events earn are traits no card describes.
+// Who a person can be: the temperament axes everyone stands somewhere on, the gifts, flaws, fears, aptitudes and knacks a character sheet is bought from, and the ways of living a person comes by.
+
+trait "boldness" {
+    family "temperament"
+    title "Courage"
+    describe "The line between avoiding danger and stepping toward it when the danger is understood."
+    low "Wary" "Cautious" "Timid" "Fearful" "Craven"
+    levels "Bold" "Brave" "Daring" "Fearless" "Audacious"
+}
+
+trait "ambition" {
+    family "temperament"
+    title "Drive"
+    describe "The pull between being satisfied with enough and continually turning enough into the next objective."
+    low "Content" "Easygoing" "Unhurried" "Unambitious" "Complacent"
+    levels "Purposeful" "Ambitious" "Driven" "Relentless" "Consumed"
+}
+
+trait "curiosity" {
+    family "temperament"
+    title "Curiosity"
+    describe "Whether an unknown road, locked door or half-heard fact feels like needless trouble or an invitation."
+    low "Settled" "Conventional" "Uninquiring" "Habit-bound" "Incurious"
+    levels "Interested" "Inquisitive" "Curious" "Exploring" "Restless"
+}
+
+trait "sociability" {
+    family "temperament"
+    title "Sociability"
+    describe "How much a person seeks other people when there is no practical reason to be together."
+    low "Reserved" "Private" "Solitary" "Withdrawn" "Reclusive"
+    levels "Companionable" "Sociable" "Gregarious" "Outgoing" "Crowd-seeking"
+}
+
+trait "loyalty" {
+    family "temperament"
+    title "Steadfastness"
+    describe "How readily a promise, plan or allegiance survives boredom, inconvenience and a better-looking alternative."
+    low "Changeable" "Fickle" "Flighty" "Unreliable" "Mercurial"
+    levels "Reliable" "Steady" "Steadfast" "Loyal" "Unyielding"
+}
+
+trait "greed" {
+    family "temperament"
+    title "Grasping"
+    describe "The distance between giving freely when there is enough and measuring every advantage as something to keep."
+    low "Generous" "Open-handed" "Free-giving" "Lavish" "Prodigal"
+    levels "Careful" "Possessive" "Grasping" "Avaricious" "Miserly"
+}
+
+trait "longing" {
+    family "temperament"
+    title "Longing"
+    describe "How strongly ordinary sights in Aincrad turn the mind back toward the life, rooms and people left in Japan."
+    low "Present" "Settled" "At Home Here" "Rooted" "Reconciled"
+    levels "Nostalgic" "Homesick" "Longing" "Yearning" "Haunted"
+}
+
+trait "keen-eyed" {
+    family "gift"
+    title "Keen-eyed"
+    describe "Notices the bent grass beside a path, the new scratch on a lock and the float moving before anyone else does."
+    weight 2
+    levels "Keen-eyed"
+    modifier stat="reach:searching" kind="scale" amount=30 per-level=#true
+    modifier stat="perception" kind="flat" amount=1 per-level=#true
+}
+
+trait "quick-study" {
+    family "gift"
+    title "Quick study"
+    describe "Needs fewer repetitions before a new routine becomes usable, and is good at spotting what an instructor is actually correcting."
+    weight 2
+    levels "Quick study"
+    modifier stat="xp-gain" kind="scale" amount=20 per-level=#true
+    opposite "slow-learner"
+}
+
+trait "steady-hands" {
+    family "gift"
+    title "Steady hands"
+    describe "Can keep pressure and alignment constant through fiddly work even when the room is noisy or time is short."
+    weight 1
+    levels "Steady hands"
+    modifier stat="speed:smithing" kind="scale" amount=10 per-level=#true
+    modifier stat="speed:carpentry" kind="scale" amount=10 per-level=#true
+    opposite "clumsy"
+}
+
+trait "strong-backed" {
+    family "gift"
+    title "Strong-backed"
+    describe "Treats a loaded pack as an inconvenience rather than a problem and is usually the one handed the extra bundle."
+    weight 2
+    levels "Strong-backed"
+    modifier stat="carry" kind="flat" amount=1 per-level=#true
+    modifier stat="might" kind="flat" amount=1 per-level=#true
+    opposite "slight-build"
+}
+
+trait "hardy" {
+    family "gift"
+    title "Hardy"
+    describe "Can work through cold mornings, long roads and missed comforts without paying for each inconvenience immediately."
+    weight 2
+    levels "Hardy"
+    modifier stat="fatigue-rate" kind="scale" amount=-20 per-level=#true
+    modifier stat="rest-rate" kind="scale" amount=10 per-level=#true
+    modifier stat="endurance" kind="flat" amount=1 per-level=#true
+    opposite "tires-easily"
+}
+
+trait "cool-under-pressure" {
+    family "gift"
+    title "Cool under pressure"
+    describe "When a plan breaks in blood and shouting, attention narrows onto the next useful act instead of the worst possibility."
+    weight 3
+    levels "Cool under pressure"
+    modifier stat="stress-gain:near-death" kind="scale" amount=-20 per-level=#true
+    modifier stat="steadiness" kind="flat" amount=1 per-level=#true
+    opposite "rattled-easily"
+}
+
+trait "persuasive" {
+    family "gift"
+    title "Persuasive"
+    describe "Finds the sentence that makes another person see why cooperation serves them too, without needing to raise the voice."
+    weight 2
+    levels "Persuasive"
+    modifier stat="persuasion" kind="flat" amount=1 per-level=#true
+    opposite "tongue-tied"
+}
+
+trait "sharp-dealer" {
+    family "gift"
+    title "Sharp dealer"
+    describe "Keeps track of what has actually been offered, what is merely implied and when the other side is ready to move."
+    weight 1
+    levels "Sharp dealer"
+    modifier stat="haggle" kind="flat" amount=1 per-level=#true
+    opposite "easy-mark"
+}
+
+trait "fast-healer" {
+    family "gift"
+    title "Fast healer"
+    describe "Cuts stop throbbing sooner and the stiffness after a hard fight leaves by the next morning more often than it should."
+    weight 3
+    levels "Fast healer"
+    modifier stat="mending-rate" kind="scale" amount=20 per-level=#true
+    modifier stat="hp-recovery" kind="scale" amount=15 per-level=#true
+    opposite "slow-healer"
+}
+
+trait "capacious-memory" {
+    family "gift"
+    title "Capacious memory"
+    describe "Can keep more names, promises, routes and provisional explanations active without one quietly pushing another out."
+    weight 2
+    levels "Capacious memory"
+    modifier stat="belief-capacity" kind="flat" amount=1 per-level=#true
+    opposite "forgetful"
+}
+
+trait "warm-hearted" {
+    family "gift"
+    title "Warm-hearted"
+    describe "Affection comes easily once someone has shown good faith, and small kindnesses are remembered longer than slights."
+    weight 1
+    levels "Warm-hearted"
+    modifier stat="warmth-gain" kind="scale" amount=20 per-level=#true
+    opposite "cold-natured"
+}
+
+trait "restful-sleeper" {
+    family "gift"
+    title "Restful sleeper"
+    describe "Once safe enough to sleep, stays asleep through ordinary inn noise and gets more from an unremarkable bed than most."
+    weight 1
+    levels "Restful sleeper"
+    modifier stat="rest-rate" kind="scale" amount=20 per-level=#true
+    opposite "restless-sleeper"
+}
+
+trait "light-footed" {
+    family "gift"
+    title "Light-footed"
+    describe "Moves economically over bad ground and through a crowd, rarely wasting strength on a step that did not need taking."
+    weight 2
+    levels "Light-footed"
+    modifier stat="agility" kind="flat" amount=1 per-level=#true
+    modifier stat="fatigue-rate" kind="scale" amount=-10 per-level=#true
+    opposite "heavy-footed"
+}
+
+trait "iron-will" {
+    family "gift"
+    title "Iron will"
+    describe "Can be frightened, hurt or bereaved without immediately surrendering the next decision to the feeling."
+    weight 3
+    levels "Iron will"
+    modifier stat="stress-gain" kind="scale" amount=-15 per-level=#true
+    modifier stat="will" kind="flat" amount=1
+    opposite "weak-nerve"
+}
+
+trait "deft-fingers" {
+    family "gift"
+    title "Deft fingers"
+    describe "Thread, knots, corks and small fastenings behave as though there is more room around them when this person works."
+    weight 2
+    levels "Deft fingers"
+    modifier stat="speed:tailoring" kind="scale" amount=20 per-level=#true
+    modifier stat="speed:mixing" kind="scale" amount=10 per-level=#true
+    opposite "fumble-fingered"
+}
+
+trait "field-sense" {
+    family "gift"
+    title "Field sense"
+    describe "Reads a place as a set of recent events: where traffic bends, where animals avoid, where a search should begin rather than end."
+    weight 2
+    levels "Field sense"
+    modifier stat="yield:searching" kind="scale" amount=20 per-level=#true
+    modifier stat="reach:searching" kind="scale" amount=15 per-level=#true
+}
+
+trait "slow-learner" {
+    family "flaw"
+    title "Slow learner"
+    describe "Can learn anything given time, but the first dozen repetitions leave less behind than they seem to for everyone else."
+    weight -2
+    levels "Slow learner"
+    modifier stat="xp-gain" kind="scale" amount=-20 per-level=#true
+    opposite "quick-study"
+}
+
+trait "clumsy" {
+    family "flaw"
+    title "Clumsy"
+    describe "Bumps the bench, sets a tool down badly and loses time recovering from small mistakes that careful hands avoid."
+    weight -1
+    levels "Clumsy"
+    modifier stat="speed:smithing" kind="scale" amount=-10 per-level=#true
+    modifier stat="speed:carpentry" kind="scale" amount=-10 per-level=#true
+    opposite "steady-hands"
+}
+
+trait "slight-build" {
+    family "flaw"
+    title "Slight build"
+    describe "A second bundle changes the pace of a journey quickly, so carrying for other people is a real sacrifice."
+    weight -2
+    levels "Slight build"
+    modifier stat="carry" kind="flat" amount=-1 per-level=#true
+    modifier stat="might" kind="flat" amount=-1 per-level=#true
+    opposite "strong-backed"
+}
+
+trait "tires-easily" {
+    family "flaw"
+    title "Tires easily"
+    describe "A long day begins taking interest before it is over; the last hill or last hour costs more than the first."
+    weight -2
+    levels "Tires easily"
+    modifier stat="fatigue-rate" kind="scale" amount=20 per-level=#true
+    modifier stat="rest-rate" kind="scale" amount=-10 per-level=#true
+    modifier stat="endurance" kind="flat" amount=-1 per-level=#true
+    opposite "hardy"
+}
+
+trait "rattled-easily" {
+    family "flaw"
+    title "Rattled easily"
+    describe "A sudden reversal keeps echoing after it is understood, making the second problem harder to face than the first."
+    weight -3
+    levels "Rattled easily"
+    modifier stat="stress-gain:near-death" kind="scale" amount=20 per-level=#true
+    modifier stat="steadiness" kind="flat" amount=-1 per-level=#true
+    opposite "cool-under-pressure"
+}
+
+trait "tongue-tied" {
+    family "flaw"
+    title "Tongue-tied"
+    describe "Knows what ought to be said after the moment has passed and can make a simple request sound more uncertain than it is."
+    weight -2
+    levels "Tongue-tied"
+    modifier stat="persuasion" kind="flat" amount=-1 per-level=#true
+    opposite "persuasive"
+}
+
+trait "easy-mark" {
+    family "flaw"
+    title "Easy mark"
+    describe "Tends to accept the first plausible price, especially when refusing it would mean an awkward conversation."
+    weight -1
+    levels "Easy mark"
+    modifier stat="haggle" kind="flat" amount=-1 per-level=#true
+    opposite "sharp-dealer"
+}
+
+trait "slow-healer" {
+    family "flaw"
+    title "Slow healer"
+    describe "Bruises linger, stiffness returns after sleep and ordinary wounds demand more quiet days than companions expect."
+    weight -3
+    levels "Slow healer"
+    modifier stat="mending-rate" kind="scale" amount=-20 per-level=#true
+    modifier stat="hp-recovery" kind="scale" amount=-15 per-level=#true
+    opposite "fast-healer"
+}
+
+trait "forgetful" {
+    family "flaw"
+    title "Forgetful"
+    describe "Small obligations and unrefreshed facts fall away first, especially when several plans are being held at once."
+    weight -2
+    levels "Forgetful"
+    modifier stat="belief-capacity" kind="flat" amount=-1 per-level=#true
+    opposite "capacious-memory"
+}
+
+trait "cold-natured" {
+    family "flaw"
+    title "Cold-natured"
+    describe "Trust may come, but affection follows slowly; friendliness is more likely to be read as politeness than invitation."
+    weight -1
+    levels "Cold-natured"
+    modifier stat="warmth-gain" kind="scale" amount=-20 per-level=#true
+    opposite "warm-hearted"
+}
+
+trait "restless-sleeper" {
+    family "flaw"
+    title "Restless sleeper"
+    describe "Wakes for footsteps in the corridor, a door downstairs or the memory of something unfinished."
+    weight -1
+    levels "Restless sleeper"
+    modifier stat="rest-rate" kind="scale" amount=-20 per-level=#true
+    opposite "restful-sleeper"
+}
+
+trait "heavy-footed" {
+    family "flaw"
+    title "Heavy-footed"
+    describe "Climbs, turns and rough footing all consume a little more motion than they should, and a long day records every bit of it."
+    weight -2
+    levels "Heavy-footed"
+    modifier stat="agility" kind="flat" amount=-1 per-level=#true
+    modifier stat="fatigue-rate" kind="scale" amount=10 per-level=#true
+    opposite "light-footed"
+}
+
+trait "weak-nerve" {
+    family "flaw"
+    title "Weak nerve"
+    describe "Fear arrives as a command rather than information, and once shaken it takes deliberate effort to think past it."
+    weight -3
+    levels "Weak nerve"
+    modifier stat="stress-gain" kind="scale" amount=15 per-level=#true
+    modifier stat="will" kind="flat" amount=-1
+    opposite "iron-will"
+}
+
+trait "fumble-fingered" {
+    family "flaw"
+    title "Fumble-fingered"
+    describe "Fine thread, wet glassware and little fittings become slow jobs because a dropped piece is always a possibility."
+    weight -2
+    levels "Fumble-fingered"
+    modifier stat="speed:tailoring" kind="scale" amount=-20 per-level=#true
+    modifier stat="speed:mixing" kind="scale" amount=-10 per-level=#true
+    opposite "deft-fingers"
+}
+
+trait "afraid-of-deep-water" {
+    family "fear"
+    title "Afraid of deep water"
+    describe "Will fish from a firm bank for hours and still refuse a boat once the bottom can no longer be seen."
+    weight -1
+    levels "Afraid of deep water"
+    feared "water too deep to stand in: lakes, canals and the open sea"
+    fears-place "deep-water"
+    modifier stat="stress-gain:fear" kind="scale" amount=25 per-level=#true
+}
+
+trait "afraid-of-dark-places" {
+    family "fear"
+    title "Afraid of dark places"
+    describe "A cellar with a lamp is tolerable; a tunnel beyond the lamp's reach demands company or a very good reason."
+    weight -2
+    levels "Afraid of dark places"
+    feared "unlit caves, buried rooms and tunnels beyond visible exits"
+    fears-place "labyrinth" "boss" "dark"
+    modifier stat="stress-gain:fear" kind="scale" amount=25 per-level=#true
+}
+
+trait "afraid-of-heights" {
+    family "fear"
+    title "Afraid of heights"
+    describe "Can climb when the route is enclosed, but an exposed ledge turns every downward glance into a fresh argument to go back."
+    weight -1
+    levels "Afraid of heights"
+    feared "cliff edges, high bridges and exposed drops"
+    fears-place "heights"
+    modifier stat="stress-gain:fear" kind="scale" amount=25 per-level=#true
+}
+
+trait "afraid-of-insects" {
+    family "fear"
+    title "Afraid of insects"
+    describe "The sound of wings close to the face can undo careful plans faster than the sight of a much larger beast."
+    weight -1
+    levels "Afraid of insects"
+    feared "large insects, swarms and webbed nests"
+    fears-creature "insect"
+    modifier stat="stress-gain:fear" kind="scale" amount=25 per-level=#true
+}
+
+trait "afraid-of-blood" {
+    family "fear"
+    title "Afraid of blood"
+    describe "Can understand that wounds are only damage and still find attention narrowing when someone nearby is bleeding badly."
+    weight -2
+    levels "Afraid of blood"
+    feared "visible bleeding and badly wounded people"
+    modifier stat="stress-gain:fear" kind="scale" amount=25 per-level=#true
+}
+
+trait "aptitude-curved-sword" {
+    family "aptitude"
+    title "Curved Sword Aptitude"
+    describe "The draw-cut and changing edge angles of curved swords make intuitive sense, so corrections that feel awkward to others settle quickly."
+    weight 1
+    levels "Curved Sword Aptitude"
+    about-weapon "curved-sword"
+    modifier stat="family-gain:curved-sword" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-greataxe" {
+    family "aptitude"
+    title "Greataxe Aptitude"
+    describe "Understands how to let a heavy axe head travel instead of muscling it through every arc, preserving both balance and stamina."
+    weight 1
+    levels "Greataxe Aptitude"
+    about-weapon "greataxe"
+    modifier stat="family-gain:greataxe" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-greatsword" {
+    family "aptitude"
+    title "Greatsword Aptitude"
+    describe "Finds the long blade's leverage and two-handed changes of line natural, especially the moment when a committed cut must become a guard."
+    weight 1
+    levels "Greatsword Aptitude"
+    about-weapon "greatsword"
+    modifier stat="family-gain:greatsword" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-halberd" {
+    family "aptitude"
+    title "Halberd Aptitude"
+    describe "Keeps track of hook, point and blade as one weapon rather than three, learning transitions between their distances unusually fast."
+    weight 1
+    levels "Halberd Aptitude"
+    about-weapon "halberd"
+    modifier stat="family-gain:halberd" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-hammer" {
+    family "aptitude"
+    title "Hammer Aptitude"
+    describe "Reads blunt impact through the hands and learns where a hammer must land to matter without overcommitting the whole body."
+    weight 1
+    levels "Hammer Aptitude"
+    about-weapon "hammer"
+    modifier stat="family-gain:hammer" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-hand-axe" {
+    family "aptitude"
+    title "Hand Axe Aptitude"
+    describe "Takes readily to the hand axe's short recovery and off-line cuts, making a compact weapon feel less cramped."
+    weight 1
+    levels "Hand Axe Aptitude"
+    about-weapon "hand-axe"
+    modifier stat="family-gain:hand-axe" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-katana" {
+    family "aptitude"
+    title "Katana Aptitude"
+    describe "Learns the economy of draw, cut and recovery quickly, with little wasted motion between the scabbard line and the next guard."
+    weight 1
+    levels "Katana Aptitude"
+    about-weapon "katana"
+    modifier stat="family-gain:katana" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-knife" {
+    family "aptitude"
+    title "Knife Aptitude"
+    describe "Understands knife distance instinctively: close enough to work, not so close that the free hand and feet stop mattering."
+    weight 1
+    levels "Knife Aptitude"
+    about-weapon "knife"
+    modifier stat="family-gain:knife" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-mace" {
+    family "aptitude"
+    title "Mace Aptitude"
+    describe "Judges the head-heavy timing of a mace well and learns to use shields, limbs and armor edges as targets rather than obstacles."
+    weight 1
+    levels "Mace Aptitude"
+    about-weapon "mace"
+    modifier stat="family-gain:mace" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-rapier" {
+    family "aptitude"
+    title "Rapier Aptitude"
+    describe "Feels point alignment and measure clearly, so thrusting lines that depend on inches rather than strength become repeatable sooner."
+    weight 1
+    levels "Rapier Aptitude"
+    about-weapon "rapier"
+    modifier stat="family-gain:rapier" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-spear" {
+    family "aptitude"
+    title "Spear Aptitude"
+    describe "Takes naturally to keeping the point between self and danger, learning reach, withdrawal and butt-end recovery as one rhythm."
+    weight 1
+    levels "Spear Aptitude"
+    about-weapon "spear"
+    modifier stat="family-gain:spear" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-staff" {
+    family "aptitude"
+    title "Staff Aptitude"
+    describe "Learns to move both ends of a staff without tangling the hands, making changes of grip feel like choices instead of repairs."
+    weight 1
+    levels "Staff Aptitude"
+    about-weapon "staff"
+    modifier stat="family-gain:staff" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-sword" {
+    family "aptitude"
+    title "Sword Aptitude"
+    describe "The ordinary one-handed sword fits the body quickly: edge, point, guard and footwork begin cooperating after comparatively little practice."
+    weight 1
+    levels "Sword Aptitude"
+    about-weapon "sword"
+    modifier stat="family-gain:sword" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-unarmed" {
+    family "aptitude"
+    title "Unarmed Aptitude"
+    describe "Reads balance, hips and shoulders at touching distance, learning throws, breaks and evasions without needing a weapon as a reference."
+    weight 1
+    levels "Unarmed Aptitude"
+    about-weapon "unarmed"
+    modifier stat="family-gain:unarmed" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-war-pick" {
+    family "aptitude"
+    title "War Pick Aptitude"
+    describe "Grasps the narrow striking lines of a war pick and the discipline of recovering a point that bites instead of glancing."
+    weight 1
+    levels "War Pick Aptitude"
+    about-weapon "war-pick"
+    modifier stat="family-gain:war-pick" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-smithing" {
+    family "aptitude"
+    title "Smithing Aptitude"
+    describe "Learns heat, hammer rhythm and the small visual signs of metal state with fewer ruined pieces than most beginners."
+    weight 1
+    levels "Smithing Aptitude"
+    about-skill "smithing"
+    modifier stat="proficiency-gain:smithing" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-tailoring" {
+    family "aptitude"
+    title "Tailoring Aptitude"
+    describe "Pattern, tension and fit are easier to hold in mind together, so cloth and leather work advances without each new shape feeling unrelated."
+    weight 1
+    levels "Tailoring Aptitude"
+    about-skill "tailoring"
+    modifier stat="proficiency-gain:tailoring" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-carpentry" {
+    family "aptitude"
+    title "Carpentry Aptitude"
+    describe "Sees square, grain and load paths quickly enough that joinery lessons become habits rather than memorized steps."
+    weight 1
+    levels "Carpentry Aptitude"
+    about-skill "carpentry"
+    modifier stat="proficiency-gain:carpentry" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-cooking" {
+    family "aptitude"
+    title "Cooking Aptitude"
+    describe "Can taste a dish and connect the result to heat, timing and proportion, turning mistakes into useful instruction."
+    weight 1
+    levels "Cooking Aptitude"
+    about-skill "cooking"
+    modifier stat="proficiency-gain:cooking" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-mixing" {
+    family "aptitude"
+    title "Mixing Aptitude"
+    describe "Keeps ratios, cleanliness and aging conditions straight across batches, which makes brewing and draught work unusually teachable."
+    weight 1
+    levels "Mixing Aptitude"
+    about-skill "mixing"
+    modifier stat="proficiency-gain:mixing" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-fishing" {
+    family "aptitude"
+    title "Fishing Aptitude"
+    describe "Feels changes in line tension and water behavior early, so each missed bite teaches something instead of simply being a miss."
+    weight 1
+    levels "Fishing Aptitude"
+    about-skill "fishing"
+    modifier stat="proficiency-gain:fishing" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-searching" {
+    family "aptitude"
+    title "Searching Aptitude"
+    describe "Builds a systematic picture of what has and has not been checked, learning search habits that waste less time with experience."
+    weight 1
+    levels "Searching Aptitude"
+    about-skill "searching"
+    modifier stat="proficiency-gain:searching" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-first-aid" {
+    family "aptitude"
+    title "First Aid Aptitude"
+    describe "Steady with other people's blood and quick to see what a hurt needs first, so every wound tended teaches the hands something."
+    weight 1
+    levels "First Aid Aptitude"
+    about-skill "first-aid"
+    modifier stat="proficiency-gain:first-aid" kind="scale" amount=20 per-level=#true
+}
+
+trait "aptitude-combat" {
+    family "aptitude"
+    title "Combat Aptitude"
+    describe "Absorbs spacing, timing and threat recognition across weapons quickly, even when the specific technique is new."
+    weight 1
+    levels "Combat Aptitude"
+    about-skill "combat"
+    modifier stat="proficiency-gain:combat" kind="scale" amount=20 per-level=#true
+}
+
+trait "knack-riposte" {
+    family "knack"
+    title "Riposte"
+    describe "Sees the instant after a committed attack as an opening rather than a relief, answering before the opponent has fully recovered."
+    weight 1
+    levels "Riposte"
+    node "knack-riposte"
+    // speed:combat (scale 10 per level) is left out: what a knack does in a fight is given to it later
+}
+
+trait "knack-parry" {
+    family "knack"
+    title "Parry"
+    describe "Has a feel for meeting force at the right angle and distance instead of trying to stop every blow squarely."
+    weight 1
+    levels "Parry"
+    node "knack-parry"
+    // reach:combat (scale 10 per level) is left out: what a knack does in a fight is given to it later
+}
+
+trait "knack-feint" {
+    family "knack"
+    title "Feint"
+    describe "Can sell the beginning of one intention with enough conviction that an opponent starts solving the wrong problem."
+    weight 1
+    levels "Feint"
+    node "knack-feint"
+    // speed:combat (scale 10 per level) is left out: what a knack does in a fight is given to it later
+}
+
+trait "knack-charge" {
+    family "knack"
+    title "Charge"
+    describe "Commits the whole body cleanly when closing distance, arriving with balance instead of merely arriving fast."
+    weight 1
+    levels "Charge"
+    node "knack-charge"
+    modifier stat="might" kind="flat" amount=1
+}
+
+trait "knack-aimed-blow" {
+    family "knack"
+    title "Aimed Blow"
+    describe "Can wait the extra fraction of a second for a precise opening without losing the attack to hesitation."
+    weight 1
+    levels "Aimed Blow"
+    node "knack-aimed-blow"
+    modifier stat="perception" kind="flat" amount=1
+}
+
+trait "knack-guard" {
+    family "knack"
+    title "Guard"
+    describe "Settles naturally into positions that protect another action, making defense feel active rather than like waiting."
+    weight 1
+    levels "Guard"
+    node "knack-guard"
+    modifier stat="endurance" kind="flat" amount=1
+}
+
+trait "knack-dodge" {
+    family "knack"
+    title "Dodge"
+    describe "Moves just far enough from a line of attack and is unusually good at finishing the evasion ready to act."
+    weight 1
+    levels "Dodge"
+    node "knack-dodge"
+    modifier stat="agility" kind="flat" amount=1
+}
+
+trait "knack-first-strike" {
+    family "knack"
+    title "First Strike"
+    describe "Reads the last harmless moment before a fight begins and is comfortable acting there instead of waiting for proof."
+    weight 1
+    levels "First Strike"
+    node "knack-first-strike"
+    // speed:combat (scale 15 per level) is left out: what a knack does in a fight is given to it later
+}
+
+trait "small-appetite" {
+    family "appetite"
+    title "Small appetite"
+    describe "Is satisfied by a modest plate and rarely plans the next meal while the present one is still being cleared."
+    weight 1
+    levels "Small appetite"
+    modifier stat="fatigue-rate" kind="scale" amount=-10 per-level=#true
+    opposite "hearty-appetite"
+}
+
+trait "hearty-appetite" {
+    family "appetite"
+    title "Hearty appetite"
+    describe "Treats a full meal as part of being ready for the day and notices quickly when portions have been cut short."
+    weight 1
+    levels "Hearty appetite"
+    modifier stat="hp-recovery" kind="scale" amount=10 per-level=#true
+    opposite "small-appetite"
+}
+
+trait "travels-light" {
+    family "keeping"
+    title "Travels light"
+    describe "Owns little that is not used often, can leave a room quickly and does not need much furniture before a place feels sufficient."
+    weight 1
+    levels "Travels light"
+    modifier stat="comfort-need" kind="flat" amount=-1 per-level=#true
+    opposite "keeps-everything"
+}
+
+trait "keeps-everything" {
+    family "keeping"
+    title "Keeps everything"
+    describe "Stores spare cord, old notes, cracked mugs and sentimental rubbish because throwing away a potentially useful thing feels premature."
+    weight 1
+    levels "Keeps everything"
+    modifier stat="comfort-need" kind="flat" amount=1 per-level=#true
+    opposite "travels-light"
+}
+
+trait "angler" {
+    family "lifestyle"
+    title "Angler"
+    describe "Knows what the water is doing before the float moves and would rather wait beside it than hurry somewhere else."
+    levels "Angler"
+    modifier stat="enjoys:fishing" kind="scale" amount=60 per-level=#true
+    modifier stat="yield:fishing" kind="scale" amount=15 per-level=#true
+    earned-by "Twenty hours with a line in the water earns the first level; each later level asks for twenty more hours than the one before."
+}
+
+trait "tavern-regular" {
+    family "lifestyle"
+    title "Tavern regular"
+    describe "Has a usual sort of table, notices who pours generously and feels the evening begin properly when other voices fill the room."
+    levels "Tavern regular"
+    modifier stat="enjoys:evening-drinking" kind="scale" amount=60 per-level=#true
+    earned-by "Ten separate evenings spent drinking in taverns are enough for the first level, with another ten evenings needed for each level after."
+}
+
+trait "bath-regular" {
+    family "lifestyle"
+    title "Bath regular"
+    describe "Plans around hot water when it is available and has learned exactly how much better armor feels after an hour out of it."
+    levels "Bath regular"
+    modifier stat="enjoys:bath" kind="scale" amount=60 per-level=#true
+    modifier stat="stress-fade" kind="scale" amount=10 per-level=#true
+    earned-by "Eight paid or private baths establish the habit; every further eight baths raise it one level."
+}
+
+trait "field-napper" {
+    family "lifestyle"
+    title "Field napper"
+    describe "Can judge a safe patch of sun or grass at a glance and is willing to use half an idle hour there instead of carrying tiredness onward."
+    levels "Field napper"
+    modifier stat="enjoys:nap-in-grass" kind="scale" amount=60 per-level=#true
+    modifier stat="rest-rate" kind="scale" amount=10 per-level=#true
+    earned-by "Ten daytime naps taken away from a proper bed earn the first level, and ten more are required for every later level."
+}
+
+trait "sparring-hand" {
+    family "lifestyle"
+    title "Sparring hand"
+    describe "Looks at an hour without danger and thinks it is a good chance to find out which habits fail against someone who can answer back."
+    levels "Sparring hand"
+    modifier stat="enjoys:sparring" kind="scale" amount=60 per-level=#true
+    modifier stat="proficiency-gain:combat" kind="scale" amount=10 per-level=#true
+    earned-by "Twenty hours of voluntary sparring produce the first level; each additional twenty hours produces the next."
+}
+
+trait "dice-regular" {
+    family "lifestyle"
+    title "Dice regular"
+    describe "Knows common throws, table manners and when a cheerful game is turning into a serious one, but still likes hearing the dice leave the cup."
+    levels "Dice regular"
+    modifier stat="enjoys:dice" kind="scale" amount=60 per-level=#true
+    modifier stat="habit-gain:dice" kind="scale" amount=10 per-level=#true
+    earned-by "Fifteen hours actually spent at dice unlock the first level, then every additional fifteen hours advances it again."
+}
+
+trait "walker" {
+    family "lifestyle"
+    title "Walker"
+    describe "Will take the longer road for a ridge, a grove or an evening breeze and judges distance by how the feet will feel afterward."
+    levels "Walker"
+    modifier stat="enjoys:walk-to-view" kind="scale" amount=60 per-level=#true
+    modifier stat="fatigue-rate" kind="scale" amount=-10 per-level=#true
+    earned-by "Fifty kilometres walked without an errand earn the first level; add another fifty kilometres for each later level."
+}
+
+trait "reader" {
+    family "lifestyle"
+    title "Reader"
+    describe "Uses spare light for pages, remembers which borrowed book belongs to whom and notices when an inn has a shelf no one else opens."
+    levels "Reader"
+    modifier stat="enjoys:reading" kind="scale" amount=60 per-level=#true
+    modifier stat="belief-capacity" kind="flat" amount=1 per-level=#true
+    earned-by "Twenty hours of voluntary reading produce level one; every forty further hours raise the trait by one more level."
+}
+
+trait "table-companion" {
+    family "lifestyle"
+    title "Table companion"
+    describe "Lingers when plates are empty because the point was partly the people at the table, not only what was on it."
+    levels "Table companion"
+    modifier stat="enjoys:eating-together" kind="scale" amount=60 per-level=#true
+    modifier stat="warmth-gain" kind="scale" amount=10 per-level=#true
+    earned-by "Twenty meals deliberately shared with company earn the first level, and another twenty shared meals earn each later one."
+}
+
+trait "homebody" {
+    family "lifestyle"
+    title "Homebody"
+    describe "Once a room feels like theirs, an evening with a lamp, a chair and familiar company competes well with almost any public amusement."
+    levels "Homebody"
+    modifier stat="enjoys:evening-in" kind="scale" amount=60 per-level=#true
+    modifier stat="comfort-need" kind="flat" amount=1 per-level=#true
+    earned-by "Fourteen evenings spent by choice at the same address establish level one; fourteen more such evenings raise each later level."
+}
+
+trait "gardener" {
+    family "lifestyle"
+    title "Gardener"
+    describe "Notices dry soil, weeds and first shoots on the way past, and finds half an hour tending a plot easier to justify than half an hour idle."
+    levels "Gardener"
+    modifier stat="enjoys:tending-plot" kind="scale" amount=60 per-level=#true
+    earned-by "Twenty hours spent tending a garden or food plot earn the first level; every next thirty hours earn another."
+}
+
+trait "home-cook" {
+    family "lifestyle"
+    title "Home cook"
+    describe "Keeps a mental inventory of what is left in the larder and would rather turn it into supper than pay someone else to do so."
+    levels "Home cook"
+    modifier stat="enjoys:cooking-at-home" kind="scale" amount=60 per-level=#true
+    modifier stat="proficiency-gain:cooking" kind="scale" amount=10 per-level=#true
+    earned-by "Twenty meals cooked in a dwelling kitchen establish level one, with twenty-five further home-cooked meals required per later level."
+}
+
+trait "market-regular" {
+    family "lifestyle"
+    title "Market regular"
+    describe "Knows which stalls sell out first, which sellers remember faces and when browsing for nothing becomes useful knowledge later."
+    levels "Market regular"
+    modifier stat="enjoys:market-browsing" kind="scale" amount=60 per-level=#true
+    modifier stat="haggle" kind="flat" amount=1 per-level=#true
+    earned-by "Eight market days visited for at least an hour earn the first level; six more market days are needed for each later level."
+}
+
+trait "restaurant-regular" {
+    family "lifestyle"
+    title "Restaurant regular"
+    describe "Keeps track of good kitchens and seasonal dishes, and thinks paying for a meal can be paying for an evening rather than only for food."
+    levels "Restaurant regular"
+    modifier stat="enjoys:meal-out" kind="scale" amount=60 per-level=#true
+    earned-by "Twelve tavern or inn meals bought for pleasure rather than necessity earn level one; every twelve more raise it again."
+}
+
+trait "song-night-regular" {
+    family "lifestyle"
+    title "Song-night regular"
+    describe "Knows the words to most of what a tavern sings, and the harmony to some of it, and turns up on the night whatever the day was like."
+    levels "Song-night regular"
+    modifier stat="enjoys:singing" kind="scale" amount=60 per-level=#true
+    earned-by "Four song nights at a tavern earn the first level, and every four more the next."
+}
+
+trait "quiz-night-regular" {
+    family "lifestyle"
+    title "Quiz-night regular"
+    describe "Has a table and a team, keeps a running grudge against whoever won last week, and remembers things nobody asked about until the quiz does."
+    levels "Quiz-night regular"
+    modifier stat="enjoys:quiz" kind="scale" amount=60 per-level=#true
+    earned-by "Four quiz nights at a tavern earn the first level, and every four more the next."
+}
+
+trait "storyteller" {
+    family "lifestyle"
+    title "Storyteller"
+    describe "Has told the one about the boar three times and it gets better each time; listens to other people's stories for what can be borrowed."
+    levels "Storyteller"
+    modifier stat="enjoys:storytelling" kind="scale" amount=60 per-level=#true
+    earned-by "Four storytelling nights at a tavern earn the first level, and every four more the next."
+}
+
+trait "feast-goer" {
+    family "lifestyle"
+    title "Feast-goer"
+    describe "Keeps the feast days at the tavern's long table rather than alone, and counts the year by them."
+    levels "Feast-goer"
+    modifier stat="enjoys:feasting" kind="scale" amount=60 per-level=#true
+    earned-by "Two feast-day gatherings at a tavern earn the first level, and every two more the next."
+}

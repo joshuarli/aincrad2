@@ -1,2 +1,686 @@
 pack "world"
 
+// Maintained by hand: cooked food is made by cooks and no shop sells it, so the cards' shop meals, kitchen fees and food conditions no longer describe this file.
+// What floor 1 adds to the larder: its meat, forage and bait, and its dishes and drinks with how each is made.
+
+item "Boar Loin" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 12
+    sell-price 3
+}
+
+ingredient "Boar Loin" {
+    group "red-meat"
+    from how="drop" id="Frenzy Boar"
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Wolf Haunch" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 9
+    sell-price 2
+}
+
+ingredient "Wolf Haunch" {
+    group "red-meat"
+    from how="drop" id="Dire Wolf"
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Nepent Shoots" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 6
+    sell-price 1
+}
+
+ingredient "Nepent Shoots" {
+    group "greens"
+    from how="drop" id="Little Nepent"
+    raw-risk "food-poisoned"
+}
+
+item "Field Hare" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 14
+    sell-price 3
+}
+
+ingredient "Field Hare" {
+    group "game"
+    from how="game" id="Field Hare"
+    raw-risk "violent-sickness" chance=400
+}
+
+item "Mutton" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 16
+    sell-price 4
+}
+
+ingredient "Mutton" {
+    group "red-meat"
+    from how="shop" id="tolbana-general"
+    raw-risk "food-poisoned"
+}
+
+item "Hill Thyme" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 5
+    sell-price 1
+}
+
+ingredient "Hill Thyme" {
+    group "greens"
+    from how="forage" id="East Hills"
+}
+
+item "Watercress" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 4
+    sell-price 1
+}
+
+ingredient "Watercress" {
+    group "greens"
+    from how="forage" id="West Field"
+    season "autumn"
+    season "winter"
+    season "spring"
+}
+
+item "Brown Cap Mushroom" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 8
+    sell-price 2
+}
+
+ingredient "Brown Cap Mushroom" {
+    group "mushroom"
+    from how="forage" id="Horunka Forest"
+    raw-risk "food-poisoned"
+    season "summer"
+    season "autumn"
+}
+
+item "Wild Honey" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 22
+    sell-price 5
+}
+
+ingredient "Wild Honey" {
+    group "sweet"
+    from how="forage" id="Horunka Forest"
+    season "summer"
+    season "autumn"
+}
+
+item "Crab Apples" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 3
+    sell-price 0
+}
+
+ingredient "Crab Apples" {
+    group "fruit"
+    from how="forage" id="Horunka Forest"
+    season "autumn"
+    season "winter"
+}
+
+item "Wasp Grubs" {
+    rarity "uncommon"
+    kind "ingredient"
+    buy-price 10
+    sell-price 2
+}
+
+ingredient "Wasp Grubs" {
+    group "bait"
+    from how="drop" id="Thornback Wasp"
+}
+
+item "Red Worms" {
+    rarity "common"
+    kind "ingredient"
+    buy-price 2
+    sell-price 0
+}
+
+ingredient "Red Worms" {
+    group "bait"
+    from how="shop" id="tob-general"
+    raw-risk "food-poisoned"
+}
+
+item "Hunter's Stew" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 32
+    sell-price 8
+}
+
+dish "Hunter's Stew" {
+    savour "red-meat"
+    price 32
+    soothes "unreliable-in-a-pinch" eases=8
+}
+
+recipe "hunters-stew" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Hunter's Stew" qty=1
+    difficulty 220
+    minutes 90
+    ingredient "Wolf Haunch" 2
+    ingredient "Field Hare" 1
+    ingredient "Nepent Shoots" 2
+    ingredient "Brown Cap Mushroom" 1
+    ingredient "Salt" 1
+    servings 6
+}
+
+item "Mutton Pie" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 38
+    sell-price 9
+}
+
+dish "Mutton Pie" {
+    savour "red-meat"
+    price 38
+}
+
+recipe "mutton-pie" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Mutton Pie" qty=1
+    difficulty 240
+    minutes 90
+    ingredient "Mutton" 2
+    ingredient "Flour" 2
+    ingredient "Butter" 1
+    ingredient "Hill Thyme" 1
+    ingredient "Salt" 1
+    servings 4
+}
+
+item "Sardines on Toast" {
+    rarity "common"
+    kind "food"
+    buy-price 150
+    sell-price 65
+}
+
+dish "Sardines on Toast" {
+    savour "fish"
+    price 150
+}
+
+recipe "sardines-on-toast" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Sardines on Toast" qty=1
+    difficulty 60
+    minutes 25
+    ingredient "Silver Sardine" 6
+    ingredient "Flour" 1
+    ingredient "Butter" 1
+    ingredient "Salt" 1
+    servings 2
+}
+
+item "Black Bread with Cream" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Black Bread with Cream" {
+    savour "dairy"
+}
+
+recipe "black-bread-with-cream" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Black Bread with Cream" qty=1
+    difficulty 40
+    minutes 90
+    ingredient "Flour" 2
+    ingredient "Leaven" 1
+    ingredient "Salt" 1
+    ingredient "Cream" 1
+    servings 4
+    in-book "A Forester's Table"
+}
+
+item "Boar Skewers" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Boar Skewers" {
+    savour "red-meat"
+}
+
+recipe "boar-skewers" {
+    craft "cooking"
+    station "campfire"
+    tier "common"
+    makes "Boar Skewers" qty=1
+    difficulty 50
+    minutes 30
+    ingredient "Boar Loin" 2
+    ingredient "Salt" 1
+    servings 2
+    in-book "A Forester's Table"
+}
+
+item "Grilled Rainbow Trout with Herb Butter" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Grilled Rainbow Trout with Herb Butter" {
+    savour "fish"
+}
+
+recipe "grilled-trout-with-herb-butter" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Grilled Rainbow Trout with Herb Butter" qty=1
+    difficulty 260
+    minutes 35
+    ingredient "Rainbow Trout" 1
+    ingredient "Butter" 1
+    ingredient "Hill Thyme" 1
+    ingredient "Salt" 1
+    servings 2
+    in-book "Lake and Pan"
+}
+
+item "Eel over Rice" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Eel over Rice" {
+    savour "fish"
+    home-food "unadon"
+}
+
+recipe "eel-over-rice" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Eel over Rice" qty=1
+    difficulty 320
+    minutes 60
+    ingredient "River Eel" 1
+    ingredient "Rice" 2
+    ingredient "Sugar" 1
+    ingredient "Vinegar" 1
+    servings 2
+    in-book "Lake and Pan"
+}
+
+item "Fisherman's Chowder" {
+    rarity "uncommon"
+    kind "food"
+    buy-price 120
+    sell-price 45
+}
+
+dish "Fisherman's Chowder" {
+    savour "fish"
+    soothes "holds-grudges" eases=8
+}
+
+recipe "fishermans-chowder" {
+    craft "cooking"
+    station "kitchen"
+    tier "uncommon"
+    makes "Fisherman's Chowder" qty=1
+    difficulty 230
+    minutes 70
+    ingredient "Whiskered Catfish" 1
+    ingredient "Brown Perch" 2
+    ingredient "Crayfish" 4
+    ingredient "Milk" 2
+    ingredient "Butter" 1
+    servings 6
+    in-book "A Forester's Table"
+}
+
+item "Mushroom Soup" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Mushroom Soup" {
+    savour "greens"
+    soothes "dreams-of-it" eases=8
+}
+
+recipe "mushroom-soup" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Mushroom Soup" qty=1
+    difficulty 120
+    minutes 45
+    ingredient "Brown Cap Mushroom" 4
+    ingredient "Butter" 1
+    ingredient "Milk" 1
+    ingredient "Salt" 1
+    servings 4
+    in-book "A Forester's Table"
+}
+
+item "Honey Cakes" {
+    rarity "common"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Honey Cakes" {
+    savour "sweet"
+}
+
+recipe "honey-cakes" {
+    craft "cooking"
+    station "kitchen"
+    tier "common"
+    makes "Honey Cakes" qty=1
+    difficulty 140
+    minutes 50
+    ingredient "Flour" 2
+    ingredient "Wild Honey" 1
+    ingredient "Butter" 1
+    ingredient "Eggs" 2
+    servings 6
+    in-book "A Forester's Table"
+}
+
+item "Salt-Baked Koi" {
+    rarity "rare"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Salt-Baked Koi" {
+    savour "fish"
+}
+
+recipe "salt-baked-koi" {
+    craft "cooking"
+    station "kitchen"
+    tier "rare"
+    makes "Salt-Baked Koi" qty=1
+    difficulty 480
+    minutes 90
+    ingredient "Golden Koi" 1
+    ingredient "Salt" 4
+    ingredient "Eggs" 2
+    ingredient "Hill Thyme" 2
+    servings 4
+    in-book "Lake and Pan"
+}
+
+item "Salt Salmon and Rice" {
+    rarity "rare"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Salt Salmon and Rice" {
+    savour "fish"
+    home-food "grilled salted salmon with rice"
+}
+
+recipe "salt-salmon-and-rice" {
+    craft "cooking"
+    station "kitchen"
+    tier "rare"
+    makes "Salt Salmon and Rice" qty=1
+    difficulty 420
+    minutes 40
+    ingredient "Moonscale Salmon" 1
+    ingredient "Salt" 2
+    ingredient "Rice" 2
+    servings 2
+    in-book "Lake and Pan"
+}
+
+item "Poached Glass Pike with Cress" {
+    rarity "rare"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "Poached Glass Pike with Cress" {
+    savour "fish"
+}
+
+recipe "poached-glass-pike" {
+    craft "cooking"
+    station "kitchen"
+    tier "rare"
+    makes "Poached Glass Pike with Cress" qty=1
+    difficulty 450
+    minutes 50
+    ingredient "Glass Pike" 1
+    ingredient "Watercress" 3
+    ingredient "Butter" 1
+    ingredient "Vinegar" 1
+    servings 4
+    in-book "Lake and Pan"
+}
+
+item "The Old King, Served Whole" {
+    rarity "epic"
+    kind "food"
+    buy-price 0
+    sell-price 0
+}
+
+dish "The Old King, Served Whole" {
+    savour "fish"
+}
+
+recipe "the-old-king-served-whole" {
+    craft "cooking"
+    station "kitchen"
+    tier "epic"
+    makes "The Old King, Served Whole" qty=1
+    difficulty 620
+    minutes 90
+    ingredient "The Old King of the Mere" 1
+    ingredient "Butter" 3
+    ingredient "Hill Thyme" 3
+    ingredient "Watercress" 3
+    ingredient "Salt" 2
+    servings 12
+    in-book "Lake and Pan"
+}
+
+item "Horunka Cider" {
+    rarity "common"
+    kind "drink"
+    buy-price 14
+    sell-price 3
+}
+
+drink "Horunka Cider" {
+    kind "cider"
+    strength 300
+}
+
+recipe "horunka-cider" {
+    craft "mixing"
+    station "cellar"
+    tier "common"
+    makes "Horunka Cider" qty=1
+    difficulty 130
+    minutes 60
+    ingredient "Crab Apples" 8
+    ingredient "Leaven" 1
+    batch-days 6
+    ages #true
+    needs-cask #true
+}
+
+item "Tolbana Black Ale" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 16
+    sell-price 4
+}
+
+drink "Tolbana Black Ale" {
+    kind "ale"
+    strength 280
+}
+
+recipe "tolbana-black-ale" {
+    craft "mixing"
+    station "cellar"
+    tier "uncommon"
+    makes "Tolbana Black Ale" qty=1
+    difficulty 230
+    minutes 60
+    ingredient "Barley" 5
+    ingredient "Hops" 2
+    ingredient "Leaven" 1
+    batch-days 4
+    needs-cask #true
+}
+
+item "Honey Milk" {
+    rarity "common"
+    kind "drink"
+    buy-price 9
+    sell-price 2
+}
+
+drink "Honey Milk" {
+    kind "soft"
+    strength 0
+}
+
+recipe "honey-milk" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Honey Milk" qty=1
+    difficulty 10
+    minutes 10
+    ingredient "Milk" 1
+    ingredient "Wild Honey" 1
+}
+
+item "Hill Tea" {
+    rarity "common"
+    kind "drink"
+    buy-price 4
+    sell-price 1
+}
+
+drink "Hill Tea" {
+    kind "soft"
+    strength 0
+}
+
+recipe "hill-tea" {
+    craft "mixing"
+    station "kitchen"
+    tier "common"
+    makes "Hill Tea" qty=1
+    difficulty 10
+    minutes 10
+    ingredient "Hill Thyme" 1
+}
+
+item "Forest Mead" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 60
+    sell-price 15
+}
+
+drink "Forest Mead" {
+    kind "mead"
+    strength 450
+}
+
+recipe "forest-mead" {
+    craft "mixing"
+    station "cellar"
+    tier "uncommon"
+    makes "Forest Mead" qty=1
+    difficulty 300
+    minutes 60
+    ingredient "Wild Honey" 4
+    ingredient "Leaven" 1
+    batch-days 10
+    ages #true
+    needs-cask #true
+    in-book "The Cellarman's Hand"
+}
+
+item "Old Mill Clear" {
+    rarity "uncommon"
+    kind "drink"
+    buy-price 90
+    sell-price 22
+}
+
+drink "Old Mill Clear" {
+    kind "spirit"
+    strength 800
+}
+
+recipe "old-mill-clear" {
+    craft "mixing"
+    station "still"
+    tier "uncommon"
+    makes "Old Mill Clear" qty=1
+    difficulty 340
+    minutes 60
+    ingredient "Barley" 6
+    ingredient "Crab Apples" 4
+    ingredient "Leaven" 1
+    batch-days 14
+    ages #true
+    needs-cask #true
+    in-book "The Cellarman's Hand"
+}
