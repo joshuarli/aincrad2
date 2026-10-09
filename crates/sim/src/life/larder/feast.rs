@@ -21,10 +21,14 @@ pub struct Entry { pub cook:PlayerId, pub dish:ItemKindId, pub recipe:RecipeId, 
 pub struct CookOff { pub at:LocationId, pub day:u32, pub entries:Vec<Entry> }
 
 impl World {
-    /// The minute today's cook-off is judged, if today is a feast day that holds one.
+    /// The minute today's cook-off is judged, if today is a feast day that holds one. The judging
+    /// minute is a minute of the day, and the clock counts from the evening of day 0, so a
+    /// judging that would fall before the clock began holds no cook-off.
     fn cook_off_judged_at(&self)->Option<a2_base::SimTime> {
-        let judged=self.content.feast_on(self.time.day())?.cook_off?;
-        Some(a2_base::SimTime(self.time.day()*a2_base::time::MINUTES_PER_DAY+u32::from(judged)))
+        let day=self.time.day();
+        let judged=self.content.feast_on(day)?.cook_off?;
+        let minute=day.checked_mul(a2_base::time::MINUTES_PER_DAY).and_then(|start|start.checked_add(u32::from(judged))).expect("a judging minute fits the clock");
+        minute.checked_sub(a2_base::time::T0_MINUTE_OF_DAY).map(a2_base::SimTime)
     }
     /// Whether a cook-off is open where someone stands: a town, on a feast day that holds one,
     /// before it is judged.

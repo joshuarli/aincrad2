@@ -1,12 +1,21 @@
 use a2_base::SimTime;
 use a2_base::ids::*;
-use a2_base::time::MINUTES_PER_DAY;
+use a2_base::time::{MINUTES_PER_DAY, T0_MINUTE_OF_DAY};
 use a2_protocol::{Failure, MealMemory};
-use crate::life::larder::provisions::{cook, give, kind, open_ground, recipe, world, P, Q};
+use crate::life::larder::provisions::{cook, give, kind, open_ground, recipe, P, Q};
 use super::{CookOff, Entry};
 use crate::World;
 
 const R: PlayerId = PlayerId(2);
+
+/// The shipped world with its battle rules, whose cooking bouts judge a cook-off, nobody deciding
+/// anything and nobody holding a craft.
+fn world() -> World {
+    let mut world = World::new(crate::tests::shipped_pack(), crate::combat::tests::battle_pack(), 3);
+    world.queue.clear();
+    for player in &mut world.players { player.slots.fill(None); player.proficiency.clear(); player.conditions.clear(); }
+    world
+}
 
 /// The midwinter feast, the morning of it.
 fn midwinter(world: &World) -> (u32, FeastDayId) {
@@ -32,7 +41,8 @@ fn porridge(world: &mut World, id: PlayerId) -> (ItemKindId, u8) {
 fn told(world: &World, name: &str) -> Vec<(Vec<PlayerId>, i32, Option<i32>)> {
     world.chronicle.iter().filter(|event| world.content.chronicle_kinds[event.kind.index()].name == name).map(|event| (event.actors.clone(), event.value, event.second)).collect()
 }
-fn at(day: u32, minute: u32) -> SimTime { SimTime(day * MINUTES_PER_DAY + minute) }
+/// The minute of the day on a day, on the clock that counts from the evening of day 0.
+fn at(day: u32, minute: u32) -> SimTime { SimTime(day * MINUTES_PER_DAY + minute - T0_MINUTE_OF_DAY) }
 
 #[test]
 fn a_cooked_serving_is_entered_once_in_a_town_on_the_feast_day_before_the_judging_and_put_to_the_bout() {
