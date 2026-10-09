@@ -367,12 +367,12 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     // Thirty practice bouts among six people are nobody's news.
     let bouts:Vec<EventId>=(0..30).map(|bout|work_event(&mut saved,"spar",vec![PlayerId(bout%6),PlayerId((bout+1)%6)],3100+bout,1,start)).collect();
     let ctx=context(&saved);
-    let listed=works::section(&ctx,|_|true,"works");
+    let listed=works::section(&ctx,works::Shelf::Events,|_|true,"events");
     let finder=ctx.mention(Ref::Player(PlayerId(2)));
     assert!(listed.contains(&format!("<span class=\"day\">Day 2</span><span class=\"told\">{finder} found {} at {} and opened it.</span>",a2_sim::life::making::chest_words(&saved.content,chest.id),ctx.mention(Ref::Location(chest.location)))),"{listed}");
     assert_eq!(listed.matches("class=\"chip work\"").count(),1,"one work is notable: {listed}");
     assert!(listed.contains(&format!("data-ref=\"w{}\" data-kind=\"work\" data-field=\"finds\"",opened.0))&&!listed.contains("practice bout"));
-    assert!(works::section(&ctx,|time|time.0<3000,"works").is_empty(),"a stretch with nothing notable has no section");
+    assert!(works::section(&ctx,works::Shelf::Events,|time|time.0<3000,"events").is_empty(),"a stretch with nothing notable has no section");
     // The chip follows the evidence it is told in, as a fight's does, and a common event has none.
     assert_eq!(ctx.work_chips(&[opened,opened,bouts[0]]).matches("class=\"chip work\"").count(),1);
     assert!(ctx.work_chips(&bouts).is_empty());
@@ -383,12 +383,12 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     assert!(sheet.contains("data-kind=\"work\"")&&sheet.contains("data-field=\"finds\""));
     assert!(tip_of(&library,&format!("w{}",opened.0)).starts_with("Day 2 · "));
     // Whoever it happened to carries it on their own sheet.
-    assert!(sheet_in(&library,"p2").contains(&format!("<h3>Notable works</h3><span class=\"fights\"><a class=\"chip work\" data-ref=\"w{}\"",opened.0)));
-    assert!(!sheet_in(&library,"p1").contains("<h3>Notable works</h3>"));
+    assert!(sheet_in(&library,"p2").contains(&format!("<h3>Notable events</h3><span class=\"fights\"><a class=\"chip work\" data-ref=\"w{}\"",opened.0)));
+    assert!(!sheet_in(&library,"p1").contains("<h3>Notable events</h3>"));
     // The page lists it after its chapters and names the section in its guide.
     let scores=history::significance_scores(&saved.world,&saved.content);
     let page=one_tab(&saved,&[],&scores);
-    assert!(page.contains("<section id=\"works\" class=\"works\">")&&page.contains("<a href=\"#works\" data-chapter=\"works\">Notable works</a>"));
+    assert!(page.contains("<section id=\"events\" class=\"works\">")&&page.contains("<a href=\"#events\" data-chapter=\"events\">Notable events</a>"));
 }
 #[test]
 fn a_work_is_listed_in_the_tab_of_the_stretch_it_happened_in() {
@@ -400,13 +400,13 @@ fn a_work_is_listed_in_the_tab_of_the_stretch_it_happened_in() {
     saved.floors=vec![first];
     let html=render(&saved);
     // A floor's tab names its sections under its own name; the world's stand bare.
-    for (tab,anchor) in [("floor-2","floor-2/works"),("world","works")] {
+    for (tab,anchor) in [("floor-2","floor-2/events"),("world","events")] {
         let (guide,story)=tab_panels(&html,tab);
         assert!(story.contains(&format!("<section id=\"{anchor}\" class=\"works\">"))&&story.contains(&format!("data-ref=\"w{}\"",opened.0)),"{tab}");
-        assert!(guide.contains(&format!("<a href=\"#{anchor}\" data-chapter=\"{anchor}\">Notable works</a>")),"{tab}");
+        assert!(guide.contains(&format!("<a href=\"#{anchor}\" data-chapter=\"{anchor}\">Notable events</a>")),"{tab}");
     }
     let (guide,story)=tab_panels(&html,"floor-1");
-    assert!(!story.contains("class=\"works\"")&&!guide.contains("Notable works"),"nothing notable had happened when floor 1 fell");
+    assert!(!story.contains("class=\"works\"")&&!guide.contains("Notable events"),"nothing notable had happened when floor 1 fell");
     let key=format!("w{}",opened.0);
     let serving:Vec<_>=templates(&html).into_iter().filter(|(known,_,_)|*known==key).map(|(_,serves,_)|serves).collect();
     assert_eq!(serving,vec![Some(vec!["floor-2","world"])],"the sheet is stored once, for the tabs that tell it: the floor and the world that stands where it ends");

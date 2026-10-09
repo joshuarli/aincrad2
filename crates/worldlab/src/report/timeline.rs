@@ -16,6 +16,7 @@ use a2_base::{SimTime,ids::{LocationId,PlayerId}};
 use a2_content::LocationKind;
 use a2_sim::state::{DayMark,Life};
 use super::sheets::{Ctx,Ref};
+use super::works::Shelf;
 use super::{grouped,readable};
 use super::renown::{deed_words,fame_level};
 
@@ -263,13 +264,14 @@ impl Ctx<'_> {
                 said=>format!("{} fights kept of {fought} fought",kept.len()),
             }
         };
-        let listed:Vec<_>=self.listed_works().into_iter().filter(|(_,time)|within(*time)).collect();
-        let works={
+        let lane=|shelf:Shelf|{
+            let listed:Vec<_>=self.listed_works(shelf).into_iter().filter(|(_,time)|within(*time)).collect();
             let mut seen=HashMap::new();
             let marks:Vec<_>=listed.iter().map(|(work,time)|{let (key,kind,result)=self.opens(Ref::Work(*work),"work");context! {key,kind,result,x=>scale.x(*time),y=>row_y(&mut seen,time.day())}}).collect();
-            context! {height,marks,falls=>self.guides(&scale,height),figure=>listed.len(),said=>format!("{} notable works",listed.len())}
+            context! {height,marks,falls=>self.guides(&scale,height),figure=>listed.len(),said=>format!("{} {}",listed.len(),shelf.title().to_lowercase())}
         };
-        self.assets.render("timeline.html",context! {anchor,width=>WORLD_WIDTH,floors,falls=>self.guides(&scale,34),alive,deaths,raids,fights,works,days=>axis(&scale,days),since=>(from.0>0).then(||from.day())})
+        let (events,works)=(lane(Shelf::Events),lane(Shelf::Works));
+        self.assets.render("timeline.html",context! {anchor,width=>WORLD_WIDTH,floors,falls=>self.guides(&scale,34),alive,deaths,raids,fights,events,works,days=>axis(&scale,days),since=>(from.0>0).then(||from.day())})
     }
 
     /// One life on the scale of the run: level and purse as two lines, a bar for each state

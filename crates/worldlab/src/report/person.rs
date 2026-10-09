@@ -1,6 +1,7 @@
 //! A person's sheet sections, in the order the reader encounters them.
 use a2_base::ids::PlayerId;
 use super::sheets::{Ctx,Entry,Ref,rank_attrs};
+use super::works::Shelf;
 mod facts;
 mod identity;
 mod lifeline;
@@ -25,7 +26,8 @@ struct Section {
 const SECTIONS:&[Section]=&[
     Section {title:"Lifeline",headed:true,column:Column::Main,render:|ctx,id|ctx.person_lifeline(id)},
     Section {title:"Life story",headed:true,column:Column::Main,render:|ctx,id|ctx.person_story(id)},
-    Section {title:"Notable works",headed:true,column:Column::Main,render:|ctx,id|ctx.person_works(id)},
+    Section {title:"Notable events",headed:true,column:Column::Main,render:|ctx,id|ctx.person_works(id,Shelf::Events)},
+    Section {title:"Notable works",headed:true,column:Column::Main,render:|ctx,id|ctx.person_works(id,Shelf::Works)},
     Section {title:"Relationships",headed:false,column:Column::Main,render:|ctx,id|ctx.ties_of(id)},
     Section {title:"Knowledge",headed:false,column:Column::Main,render:|ctx,id|ctx.knowledge_of(id)},
     Section {title:"Figures",headed:false,column:Column::Aside,render:|ctx,id|ctx.person_figures(id)},

@@ -1066,9 +1066,13 @@ with entities and terms rather than with mentions. The term library contains
 only terms reachable from the rendered history, entity sheets and their nested
 explanations; it does not eagerly render the entire content vocabulary.
 
-### Notable works
+### Notable events and notable works
 
-After its chapters a tab lists the notable works of its stretch, under `#works`: what
+After its chapters a tab lists the notable things of its stretch in two sections, chosen
+alike: **Notable works** under `#works` holds only what was made (a first of a recipe,
+the finest work of a craft yet, a masterwork, a piece made to order or a prosthetic; the
+kinds in `a2_analysis::works`'s tangible list), and **Notable events** under `#events`
+holds the rest. Person sheets and the timeline carry the same two lists. What
 was caught, made, found, kept and lost that few in the world did, beside the kept
 fights and chosen the same way, by a threshold and not by hand. `a2_analysis::works`
 reads them from the chronicle and resolves nothing again. Each kind of event the

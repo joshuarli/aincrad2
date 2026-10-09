@@ -25,6 +25,16 @@ pub(super) const PER_KIND:usize=2;
 /// The most events of a work's story its sheet lists.
 const STORY_LINES:usize=12;
 
+/// Which of a history's notable things a list holds: what happened, or what was made.
+#[derive(Clone,Copy,PartialEq,Eq)]
+pub(super) enum Shelf {Events,Works}
+impl Shelf {
+    pub(super) const ALL:[Shelf;2]=[Shelf::Events,Shelf::Works];
+    pub(super) const fn title(self)->&'static str {match self {Shelf::Events=>"Notable events",Shelf::Works=>"Notable works"}}
+    pub(super) const fn anchor(self)->&'static str {match self {Shelf::Events=>"events",Shelf::Works=>"works"}}
+    fn holds(self,work:&Work)->bool {work.is_tangible()==(self==Shelf::Works)}
+}
+
 /// The notable works of one history, by the event each is told at.
 pub(super) struct WorkIndex {works:Vec<Work>,by_event:Vec<(EventId,usize)>}
 impl WorkIndex {
@@ -46,8 +56,8 @@ pub(super) fn plural(count:impl Into<i64>,one:&str,many:&str)->String {let count
 impl<'a> Ctx<'a> {
     pub(super) fn chronicled(&self,id:EventId)->&'a ChronicleEvent {&self.saved.world.chronicle[id.index()]}
     /// The works a tab would list were its stretch the whole of this history, each with its minute.
-    pub(super) fn listed_works(&self)->Vec<(EventId,SimTime)> {
-        works::shown(&self.works.works,|_|true,PER_FIELD,PER_KIND).into_iter().map(|work|(work.event,self.chronicled(work.event).time)).collect()
+    pub(super) fn listed_works(&self,shelf:Shelf)->Vec<(EventId,SimTime)> {
+        works::shown(&self.works.works,|work|shelf.holds(work),PER_FIELD,PER_KIND).into_iter().map(|work|(work.event,self.chronicled(work.event).time)).collect()
     }
     fn work(&self,id:EventId)->&Work {self.works.of(id).expect("a mentioned work is one of the history's")}
     /// The field a work's chip is tinted by.
@@ -213,9 +223,9 @@ impl<'a> Ctx<'a> {
         if shown.is_empty() {return String::new();}
         self.fight_chips(shown.into_iter().map(|event|self.mention(Ref::Work(event))).collect::<String>())
     }
-    /// Chips for the notable works someone is first in, in the order they happened.
-    pub(super) fn works_of(&self,player:PlayerId)->String {
-        let mut theirs:Vec<EventId>=self.works.works.iter().filter(|work|self.chronicled(work.event).actors.first()==Some(&player)).map(|work|work.event).collect();
+    /// Chips for the notable things of a shelf someone is first in, in the order they happened.
+    pub(super) fn works_of(&self,player:PlayerId,shelf:Shelf)->String {
+        let mut theirs:Vec<EventId>=self.works.works.iter().filter(|work|shelf.holds(work)&&self.chronicled(work.event).actors.first()==Some(&player)).map(|work|work.event).collect();
         theirs.sort();
         self.work_chips(&theirs)
     }
@@ -259,7 +269,7 @@ impl<'a> Ctx<'a> {
             body=body.heading("The rest of it").story(rest);
         }
         let body=body.html(self.assets);
-        Entry {kind:"work",eyebrow:format!("Notable work · {}",work.field.title().to_lowercase()),title,tip:format!("Day {} · {told} · {}",event.time.day(),capital(&rarity)),body,attrs:format!("{}{}",self.data("field",work.field.name()),self.work_valence_attr(id))}
+        Entry {kind:"work",eyebrow:format!("{} · {}",if work.is_tangible() {"Notable work"} else {"Notable event"},work.field.title().to_lowercase()),title,tip:format!("Day {} · {told} · {}",event.time.day(),capital(&rarity)),body,attrs:format!("{}{}",self.data("field",work.field.name()),self.work_valence_attr(id))}
     }
 
     /// The rule a work came by and the figures in it, from the packs and from what the
@@ -535,11 +545,11 @@ impl<'a> Ctx<'a> {
 
 fn ordinal(n:u8)->String {match n {1=>"first".into(),2=>"second".into(),3=>"third".into(),4=>"fourth".into(),n=>format!("{n}th")}}
 
-/// The page's list of notable works: the best of each field that `tells` admits, each a
+/// The page's list of a shelf's notable things: the best of each field that `tells` admits, each a
 /// dated line of the chronicle with a chip that opens its sheet. Empty when nothing of
 /// the stretch is notable.
-pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String {
-    let shown=works::shown(&ctx.works.works,|work|tells(ctx.chronicled(work.event).time),PER_FIELD,PER_KIND);
+pub(super) fn section(ctx:&Ctx,shelf:Shelf,tells:impl Fn(SimTime)->bool,anchor:&str)->String {
+    let shown=works::shown(&ctx.works.works,|work|shelf.holds(work)&&tells(ctx.chronicled(work.event).time),PER_FIELD,PER_KIND);
     if shown.is_empty() {return String::new();}
     let people=ctx.saved.world.players.len();
     // A heading for each field, in the order the fields come.
@@ -550,13 +560,11 @@ pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String
         lists.last_mut().expect("a list was begun").1.push(minijinja::context! {kind=>work.field.name(),when=>format!("Day {}",event.time.day()),lean=>html(ctx.work_valence_attr(work.event)),told=>html(ctx.told_event(event)+&ctx.why_of(event)),opens=>html(ctx.mention(Ref::Work(work.event)))});
     }
     ctx.assets.render("records.html",minijinja::context! {
-        anchor,class=>"works",title=>TITLE,key=>"field",
-        note=>html(format!("What was caught, made, found, kept and lost that few in this world did. Whatever happened more than {} among {people} people is left to the tallies, unless it was the first or the largest of its kind; what came of a thing counts for it. Each entry opens who, where, when and the figures behind it.",plural(works::rare_limit(people),"time","times"))),
+        anchor,class=>"works",title=>shelf.title(),key=>"field",
+        note=>html(format!("{} Whatever happened more than {} among {people} people is left to the tallies, unless it was the first or the largest of its kind; what came of a thing counts for it. Each entry opens who, where, when and the figures behind it.",match shelf {Shelf::Events=>"What was caught, found, kept and lost that few in this world did.",Shelf::Works=>"What was made, and made well, that few in this world did."},plural(works::rare_limit(people),"time","times"))),
         lists=>lists.into_iter().map(|(field,rows)|minijinja::context! {title=>field.title(),rows}).collect::<Vec<_>>(),
     })
 }
 
-/// What the guide's chapter list calls the section.
-pub(super) const TITLE:&str="Notable works";
-/// Whether a history has anything for the section to list.
-pub(super) fn any(ctx:&Ctx,tells:impl Fn(SimTime)->bool)->bool {ctx.works.works.iter().any(|work|tells(ctx.chronicled(work.event).time))}
+/// Whether a history has anything for a shelf's section to list.
+pub(super) fn any(ctx:&Ctx,shelf:Shelf,tells:impl Fn(SimTime)->bool)->bool {ctx.works.works.iter().any(|work|shelf.holds(work)&&tells(ctx.chronicled(work.event).time))}

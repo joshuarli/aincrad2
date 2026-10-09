@@ -129,6 +129,13 @@ const FOLLOWS: &[ChronicleName] = &[
     ChronicleName::ItemTransferred, ChronicleName::LootAfterDeath, ChronicleName::Upgrade, ChronicleName::NpcUpgrade, ChronicleName::Death,
 ];
 
+/// Kinds whose event is the making of a thing someone can hold. Every other notable kind
+/// is an event in a life: something that happened, with nothing left in the world to show for it.
+const TANGIBLE: &[ChronicleName] = &[
+    ChronicleName::Made, ChronicleName::FinestYet, ChronicleName::RecipeFirst, ChronicleName::MadeRare,
+    ChronicleName::Masterwork, ChronicleName::MadeToOrder, ChronicleName::ProstheticMade,
+];
+
 /// A thing is rare while it has happened no more than once for every this many people.
 const PEOPLE_PER_RARE: usize = 10;
 /// What came of a work counts for it by this share of each following event's weight,
@@ -164,6 +171,11 @@ pub struct Work {
     pub score: i64,
     /// The rest of its story, in the order it happened: what led to it and what came of it.
     pub story: Vec<EventId>,
+}
+
+impl Work {
+    /// Whether the work is a made thing and not an event in a life.
+    pub fn is_tangible(&self) -> bool { TANGIBLE.contains(&self.kind) }
 }
 
 /// The most times something can have happened in a world of `people` and still be rare.
